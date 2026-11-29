@@ -260,6 +260,18 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
             return 1;
         }
     };
+    // Keep synthetic streams outside the staged evidence tree. A real file can have
+    // the same name, and unrelated parsers must never discover these private copies.
+    let scratch = match tempfile::Builder::new()
+        .prefix("juntei-streams-")
+        .tempdir_in(staging_parent)
+    {
+        Ok(dir) => dir,
+        Err(e) => {
+            error_msg(no_color, &format!("Could not prepare index staging: {e}"));
+            return 1;
+        }
+    };
     let mut inputs = Images {
         directory_name: root
             .canonicalize()
@@ -270,10 +282,10 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
         problems: Vec::new(),
         metadata: crate::image_metadata::Snapshot::default(),
         placeholders: HashMap::new(),
+        indexes: Vec::new(),
         sources: crate::image_files::Sources {
             workspace,
             volumes: Vec::new(),
-            streams: Vec::new(),
         },
     };
     p_label(
@@ -388,7 +400,8 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
                 index,
                 &image_path,
                 &volume_root,
-                base.path(),
+                scratch.path(),
+                opts.image_layout,
                 &source,
                 &point,
                 &mut inputs,
@@ -456,6 +469,17 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
         return 1;
     }
     inner.image_source_metadata = Some(metadata_path);
+    if !inputs.indexes.is_empty() {
+        let path = control.path().join("ImageIndexes.json");
+        if let Err(error) = super::write_pretty_json(&path, &inputs.indexes) {
+            error_msg(
+                no_color,
+                &format!("Could not record image index sources: {error}"),
+            );
+            return 1;
+        }
+        inner.image_indexes = Some(path);
+    }
     let sources_path = control.path().join("ImageFiles.json");
     if let Err(error) = super::write_pretty_json(&sources_path, &inputs.sources) {
         error_msg(
@@ -616,8 +640,8 @@ fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent
 /// Stage one NTFS volume. Copy the files the parsers can read, and make every other file an
 /// empty placeholder with the original's timestamps: host discovery, paths and existence checks
 /// still see the whole filesystem, without the disk space of programs, documents and caches.
-/// persistence-hunter reads a placeholder's content from the image when it needs it. Each
-/// directory's index, which is no file's content, is staged as a file too: as `$I30` in it.
+/// persistence-hunter reads a placeholder's content from the image when it needs it. Native
+/// index streams are kept in a separate private directory and passed only to the I30 parser.
 #[allow(clippy::too_many_arguments)]
 fn stage_volume(
     image: &Arc<Image>,
@@ -625,6 +649,7 @@ fn stage_volume(
     image_path: &Path,
     root: &Path,
     scratch: &Path,
+    layout: crate::cli::ImageLayout,
     source: &str,
     point: &Path,
     inputs: &mut Images,
@@ -659,6 +684,7 @@ fn stage_volume(
     // A directory record, its staged directory, and whether to copy every file under it.
     let mut pending = vec![(ROOT_RECORD, root.to_path_buf(), false)];
     let mut visited = HashSet::new();
+    let mut native_indexes = layout == crate::cli::ImageLayout::Disk;
     // Each record's first staged path, and whether that path holds its content.
     let mut files: HashMap<u64, (PathBuf, bool)> = HashMap::new();
     while let Some((record, directory, copy_all)) = pending.pop() {
@@ -686,6 +712,18 @@ fn stage_volume(
                 Arc::default()
             }
         };
+        if record == ROOT_RECORD && layout == crate::cli::ImageLayout::Auto {
+            // A Windows folder below C/, uploads/ or a host folder belongs to a logical
+            // collection. Its NTFS indexes describe the collector's output filesystem.
+            native_indexes = entries
+                .iter()
+                .any(|e| e.directory && e.name.eq_ignore_ascii_case("Windows"))
+                && !entries.iter().any(|e| {
+                    ["Run.json", "Seal.json", "client_info.json", "uploads"]
+                        .iter()
+                        .any(|n| e.name.eq_ignore_ascii_case(n))
+                });
+        }
         let mut names = HashSet::new();
         let mut accepted = Vec::new();
         for entry in entries.iter() {
@@ -813,39 +851,18 @@ fn stage_volume(
                 }
             }
         }
-        crate::interrupt::check()?;
-        let index = Stream::IndexAllocation(I30.into());
-        let relative = format!("{display}/{I30}")
-            .trim_start_matches('/')
-            .to_string();
-        // Never replace a file of the image, nor stage the index under its name.
-        if entries.iter().any(|e| e.name.eq_ignore_ascii_case(I30)) {
-            let staged = match crate::image_files::stream_has_data(image, volume, record, &index) {
-                Err(e) if e.kind() == io::ErrorKind::Interrupted => return Err(e),
-                staged => staged,
-            };
-            if let Some(error) = unstaged_stream_problem(&index, staged) {
-                problem(inputs, source, &relative, error);
-            }
-            continue;
-        }
-        let output = directory.join(I30);
-        match stage_stream(image, volume, record, &index, &output, scratch) {
-            Ok(None) => {}
-            Ok(Some(time_error)) => {
-                if let Some(error) = time_error {
-                    problem(inputs, source, &relative, error);
-                }
-                if let Ok(within) = output.strip_prefix(root) {
-                    inputs.sources.streams.push(canonical_root.join(within));
-                }
-            }
-            Err(e) => {
-                if e.kind() == io::ErrorKind::Interrupted {
-                    return Err(e);
-                }
+        if native_indexes {
+            crate::interrupt::check()?;
+            let index = Stream::IndexAllocation(I30.into());
+            let relative = format!("{display}:{index}");
+            if let Err(e) = stage_index(
+                image, volume, record, &directory, scratch, inputs, source, &relative,
+            ) {
                 problem(inputs, source, &relative, e.to_string());
-                if e.kind() == io::ErrorKind::StorageFull {
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::StorageFull | io::ErrorKind::Interrupted
+                ) {
                     return Err(e);
                 }
             }
@@ -854,41 +871,42 @@ fn stage_volume(
     Ok(())
 }
 
-/// What to report of `stream`, not staged because a file of the image has its staged name, from
-/// whether it would have been staged ([`crate::image_files::stream_has_data`]) or why it could
-/// not be read. Nothing when there is no stream or it is empty or entirely zeros, as
-/// [`crate::image_files::copy_stream`] stages nothing then.
-fn unstaged_stream_problem(stream: &Stream, staged: io::Result<bool>) -> Option<String> {
-    match staged {
-        Ok(false) => None,
-        Ok(true) => Some(format!(
-            "A file of the image has this name, so {stream} was not staged under it"
-        )),
-        Err(e) => Some(e.to_string()),
-    }
-}
-
-/// A directory's file-name index allocation, staged in it under this name as forensic collectors
-/// give it. A directory whose index fits in its record has none.
 const I30: &str = "$I30";
 
-/// Stage a named stream of `record` as `output`. `None` when the record has no such stream or it
-/// is empty; otherwise why its timestamps could not be preserved, if they could not.
-fn stage_stream(
+#[allow(clippy::too_many_arguments)]
+fn stage_index(
     image: &Arc<Image>,
     volume: usize,
     record: u64,
-    stream: &Stream,
-    output: &Path,
+    directory: &Path,
     scratch: &Path,
-) -> io::Result<Option<Option<String>>> {
-    let Some((temporary, time_error)) =
-        crate::image_files::copy_stream(image, volume, record, stream, scratch)?
+    inputs: &mut Images,
+    source: &str,
+    relative: &str,
+) -> io::Result<()> {
+    let stream = Stream::IndexAllocation(I30.into());
+    let Some(temp) = crate::image_files::copy_stream(image, volume, record, &stream, scratch)?
     else {
-        return Ok(None);
+        return Ok(());
     };
-    temporary.persist_noclobber(output).map_err(|e| e.error)?;
-    Ok(Some(time_error))
+    let size = temp.as_file().metadata()?.len();
+    let bitmap = match image.volumes[volume].index_allocation_bitmap(record, I30, size) {
+        Ok(map) => Some(map),
+        Err(error) => {
+            problem(inputs, source, relative, error.to_string());
+            None
+        }
+    };
+    let directory = directory.canonicalize()?;
+    let file = temp.path().canonicalize()?;
+    temp.keep().map_err(|e| e.error)?;
+    inputs.indexes.push(crate::i30::NativeIndex {
+        directory,
+        file,
+        size,
+        bitmap,
+    });
+    Ok(())
 }
 
 fn stage_file(
@@ -1181,10 +1199,10 @@ mod tests {
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
+            indexes: Vec::new(),
             sources: crate::image_files::Sources {
                 workspace: base.canonicalize().unwrap(),
                 volumes: Vec::new(),
-                streams: Vec::new(),
             },
         };
         stage_volume(
@@ -1192,7 +1210,8 @@ mod tests {
             0,
             &image_path,
             &point,
-            &base,
+            dir.path(),
+            crate::cli::ImageLayout::Disk,
             "./sample.vhdx",
             &point,
             &mut inputs,
@@ -1228,21 +1247,16 @@ mod tests {
         assert!(len(&point.join("$MFT")) > 0);
         assert!(len(&point.join("$LogFile")) > 0);
 
-        // Each directory index allocation is staged as `$I30` in its directory, INDX records as
-        // on disk; a directory whose index fits in its record has none. These are not
-        // placeholders. No other named stream is staged: not `$Secure:$SDS`, nor a USN journal
-        // (the sample volume has none).
         for directory in [point.clone(), c.join("Users/sample/Data")] {
-            let index = directory.join("$I30");
-            let bytes = fs::read(&index).unwrap();
-            assert!(crate::i30::is_i30_head(&bytes), "{}", index.display());
-            assert_eq!(bytes.len() % 4096, 0);
-            assert_eq!(original(&index), None);
+            let index = inputs
+                .indexes
+                .iter()
+                .find(|i| i.directory == directory.canonicalize().unwrap())
+                .unwrap();
+            assert!(crate::i30::is_i30_head(&fs::read(&index.file).unwrap()));
+            assert!(index.bitmap.is_some());
+            assert!(!directory.join("$I30").exists());
         }
-        assert!(!c.join("$I30").exists());
-        assert!(!point.join("$Extend/$I30").exists());
-        assert!(!point.join("$Secure_$SDS").exists());
-        assert!(!point.join("$Extend/$UsnJrnl_$J").exists());
 
         // A selected name can appear after another name of the same record was left empty.
         // Promoting it must populate the earlier name without changing its file identity.
@@ -1291,13 +1305,7 @@ mod tests {
             crate::image_files::len(&fragmented, 0),
             8 * (16 * 1024 + 123)
         );
-        // The staged streams are no file of the image: persistence-hunter skips them.
-        assert_eq!(inputs.sources.streams.len(), 2);
-        for stream in ["$I30", "C/Users/sample/Data/$I30"] {
-            assert!(crate::image_files::is_staged_stream(&point.join(stream)));
-        }
-        assert!(!crate::image_files::is_staged_stream(&point.join("$MFT")));
-        assert!(!crate::image_files::is_staged_stream(&fragmented));
+
         let sha256 = |path: &Path| crate::util::hex_lower(&Sha256::digest(fs::read(path).unwrap()));
         // Hydration must not detach other names of the same NTFS file. Consumers deduplicate
         // hives and payloads by identity, not just by their bytes.
@@ -1368,31 +1376,7 @@ mod tests {
     }
 
     #[test]
-    fn directory_indexes_are_staged_under_the_name_i30_reads() {
-        assert!(crate::i30::is_i30_name(I30));
-    }
-
-    #[test]
-    fn a_stream_kept_out_by_a_file_of_its_name_is_reported_only_when_there_is_one() {
-        let i30 = Stream::IndexAllocation("$I30".into());
-        // no index, or one that is empty or entirely zeros, which would not have been staged
-        assert_eq!(unstaged_stream_problem(&i30, Ok(false)), None);
-        assert_eq!(
-            unstaged_stream_problem(&i30, Ok(true)).as_deref(),
-            Some(
-                "A file of the image has this name, so $INDEX_ALLOCATION:$I30 was not staged under it"
-            )
-        );
-        // the stream's own error, not the name collision
-        let error = io::Error::other("the $INDEX_ALLOCATION:$I30 of record 5 is incomplete");
-        assert_eq!(
-            unstaged_stream_problem(&i30, Err(error)).as_deref(),
-            Some("the $INDEX_ALLOCATION:$I30 of record 5 is incomplete")
-        );
-    }
-
-    #[test]
-    fn a_file_named_like_a_staged_stream_is_kept_and_reported() {
+    fn a_real_file_and_a_native_stream_can_share_a_name() {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
         let dir = tempfile::tempdir().unwrap();
         let mut image = Vec::new();
@@ -1430,10 +1414,10 @@ mod tests {
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
+            indexes: Vec::new(),
             sources: crate::image_files::Sources {
                 workspace: base.canonicalize().unwrap(),
                 volumes: Vec::new(),
-                streams: Vec::new(),
             },
         };
         stage_volume(
@@ -1441,31 +1425,23 @@ mod tests {
             0,
             &image_path,
             &point,
-            &base,
+            dir.path(),
+            crate::cli::ImageLayout::Disk,
             "./sample.vhdx",
             &point,
             &mut inputs,
         )
         .unwrap();
-        // The image's file keeps its name and content; the index is reported, not staged.
+        // The real file keeps its bytes; the native stream has its own private location.
         let staged = fs::read(point.join("$I30")).unwrap();
         assert!(staged.starts_with(b"FILE"));
-        let problems: Vec<_> = inputs
-            .problems
+        assert!(inputs.problems.is_empty());
+        let native = inputs
+            .indexes
             .iter()
-            .map(|p| (p.path.as_str(), p.error.as_str()))
-            .collect();
-        assert_eq!(
-            problems,
-            [(
-                "$I30",
-                "A file of the image has this name, so $INDEX_ALLOCATION:$I30 was not staged under it"
-            )]
-        );
-        // Other directories' indexes are staged as before.
-        assert!(crate::i30::is_i30_head(
-            &fs::read(point.join("C/Users/sample/Data/$I30")).unwrap()
-        ));
+            .find(|i| i.directory == point.canonicalize().unwrap())
+            .unwrap();
+        assert!(crate::i30::is_i30_head(&fs::read(&native.file).unwrap()));
     }
 
     #[test]
@@ -1526,10 +1502,10 @@ mod tests {
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
+            indexes: Vec::new(),
             sources: crate::image_files::Sources {
                 workspace: base.canonicalize().unwrap(),
                 volumes: Vec::new(),
-                streams: Vec::new(),
             },
         };
         stage_volume(
@@ -1537,7 +1513,8 @@ mod tests {
             0,
             &image_path,
             &point,
-            &base,
+            dir.path(),
+            crate::cli::ImageLayout::Disk,
             "./sample.vhdx",
             &point,
             &mut inputs,
@@ -1546,13 +1523,12 @@ mod tests {
         // The listing is reported; the index, damaged as on disk, is staged all the same.
         let problems: Vec<_> = inputs.problems.iter().map(|p| p.path.as_str()).collect();
         assert_eq!(problems, ["C/Users/sample/Data"]);
-        let staged = point.join("C/Users/sample/Data/$I30");
-        assert_eq!(fs::read(&staged).unwrap(), damaged);
-        assert!(
-            inputs
-                .sources
-                .streams
-                .contains(&staged.canonicalize().unwrap())
-        );
+        let directory = point.join("C/Users/sample/Data").canonicalize().unwrap();
+        let native = inputs
+            .indexes
+            .iter()
+            .find(|i| i.directory == directory)
+            .unwrap();
+        assert_eq!(fs::read(&native.file).unwrap(), damaged);
     }
 }

@@ -31,7 +31,7 @@ use mft::attribute::FileAttributeFlags;
 use mft::attribute::x30::FileNamespace;
 use mft::i30::{IndexEntry, IndexRecord, index_records};
 use serde::Serialize;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{self, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -47,6 +47,45 @@ const CHUNK: u64 = 64 << 20;
 /// are at most 64 KiB).
 const LOOKAHEAD: u64 = 64 << 10;
 
+/// Private image metadata produced by the parent process. The staged bytes live outside
+/// the evidence tree. Only the NTFS directory and stream name appear in exported records.
+#[derive(Serialize, serde::Deserialize)]
+pub(crate) struct NativeIndex {
+    pub directory: PathBuf,
+    pub file: PathBuf,
+    pub size: u64,
+    pub bitmap: Option<(u32, Vec<u8>)>,
+}
+
+impl NativeIndex {
+    fn allocated(&self, offset: u64) -> Option<bool> {
+        let (size, bits) = self.bitmap.as_ref()?;
+        let block = offset.checked_div(u64::from(*size))?;
+        let byte = bits.get(usize::try_from(block / 8).ok()?)?;
+        let allocated = byte & (1 << (block % 8)) != 0;
+        // A carved INDX signature inside a live block is not its allocated block header.
+        (!allocated || offset.is_multiple_of(u64::from(*size))).then_some(allocated)
+    }
+}
+
+fn native_files(
+    root: &Path,
+    manifest: &Path,
+) -> io::Result<BTreeMap<PathBuf, (NativeIndex, String)>> {
+    let canonical = root.canonicalize()?;
+    let indexes: Vec<NativeIndex> =
+        serde_json::from_reader(io::BufReader::new(File::open(manifest)?))?;
+    let mut files = BTreeMap::new();
+    for index in indexes {
+        if let Ok(relative) = index.directory.strip_prefix(&canonical) {
+            let dir = root.join(relative);
+            let source = format!("{}:$INDEX_ALLOCATION:$I30", dir.display());
+            files.insert(index.file.clone(), (index, source));
+        }
+    }
+    Ok(files)
+}
+
 /// Run the command; returns the exit status.
 pub fn run(opts: &I30Options) -> i32 {
     let no_color = opts.common.no_color;
@@ -60,6 +99,16 @@ pub fn run(opts: &I30Options) -> i32 {
     };
 
     // --- inputs ---------------------------------------------------------------------------
+    let native = match (&opts.directory, &opts.image_indexes) {
+        (Some(root), Some(manifest)) => match native_files(root, manifest) {
+            Ok(files) => files,
+            Err(e) => {
+                report_error(None, &format!("Could not read image index sources: {e}"));
+                return 1;
+            }
+        },
+        _ => BTreeMap::new(),
+    };
     let files = match (&opts.filepath, &opts.directory) {
         (Some(f), _) if f.is_file() => vec![f.clone()],
         (Some(f), _) => {
@@ -74,7 +123,10 @@ pub fn run(opts: &I30Options) -> i32 {
             return 1;
         }
         (None, Some(d)) => {
-            let found = find_i30_files(d);
+            let mut found = find_i30_files(d);
+            let mut streams: Vec<_> = native.iter().collect();
+            streams.sort_by(|(_, a), (_, b)| a.1.cmp(&b.1));
+            found.extend(streams.into_iter().map(|(path, _)| path.clone()));
             if found.is_empty() {
                 report_error(
                     None,
@@ -130,16 +182,33 @@ pub fn run(opts: &I30Options) -> i32 {
     // --- parse and write -------------------------------------------------------------------
     let mut stats = Stats::default();
     for path in &files {
+        let displayed = path.to_string_lossy();
+        let stream = native.get(path);
+        let source = stream.map_or(displayed.as_ref(), |(_, source)| source.as_str());
         if let Some(b) = &bar {
-            b.set_message(progress::message(path));
+            b.set_message(match stream {
+                Some((index, _)) => format!(
+                    "{:?} ({})",
+                    source.replace('\\', "/"),
+                    util::size_display(index.size)
+                ),
+                None => progress::message(path),
+            });
         }
-        match read_file(path, opts, &mut stats, writer.as_mut()) {
+        match read_file(
+            path,
+            source,
+            stream.map(|(i, _)| i),
+            opts,
+            &mut stats,
+            writer.as_mut(),
+        ) {
             Ok(0) => {
                 stats.failed += 1;
                 if stats.failed <= MAX_PRINTED_ERRORS {
                     report_error(
                         bar.as_ref(),
-                        &format!("Could not parse {}: no INDX records", path.display()),
+                        &format!("Could not parse {source}: no INDX records"),
                     );
                 }
             }
@@ -147,16 +216,13 @@ pub fn run(opts: &I30Options) -> i32 {
             Err(Failure::Read(e)) => {
                 stats.failed += 1;
                 if stats.failed <= MAX_PRINTED_ERRORS {
-                    report_error(
-                        bar.as_ref(),
-                        &format!("Could not read {}: {e}", path.display()),
-                    );
+                    report_error(bar.as_ref(), &format!("Could not read {source}: {e}"));
                 }
             }
             Err(Failure::Write(e)) => {
                 report_error(
                     bar.as_ref(),
-                    &format!("Could not write the entries of {}: {e}", path.display()),
+                    &format!("Could not write the entries of {source}: {e}"),
                 );
                 return 1;
             }
@@ -251,28 +317,47 @@ enum Failure {
 /// Read the INDX records of the file at `path`, writing their entries; how many records it has.
 fn read_file(
     path: &Path,
+    source: &str,
+    native: Option<&NativeIndex>,
     opts: &I30Options,
     stats: &mut Stats,
     mut writer: Option<&mut RecordWriter>,
 ) -> Result<usize, Failure> {
     let mut file = File::open(path).map_err(Failure::Read)?;
     let len = file.metadata().map_err(Failure::Read)?.len();
-    let source = path.to_string_lossy().to_string();
     let mut found = 0;
-    each_chunk(&mut file, len, CHUNK, |base, records| {
-        for record in &records {
+    each_chunk(&mut file, len, CHUNK, native, |base, mut records| {
+        for record in &mut records {
+            let allocation = native.and_then(|i| i.allocated(base + record.offset));
+            if native.is_some() && allocation.is_none() {
+                for entry in &mut record.slack {
+                    entry.copy_of_entry_in_use = false;
+                }
+            }
+            if allocation == Some(false) {
+                // A free block can retain an intact INDX header and old entry array.
+                // None of the comparisons inside that block establishes an in-use entry.
+                for entry in record.entries.iter_mut().chain(&mut record.slack) {
+                    entry.from_slack = true;
+                    entry.copy_of_entry_in_use = false;
+                }
+            }
             found += 1;
-            stats.record(&source, base, record);
+            stats.record(source, base, record);
             for entry in record.entries.iter().chain(&record.slack) {
                 // the summary counts every entry; --slack-only and --no-copies choose those written
-                stats.entry(&source, entry);
+                if native.is_some() && allocation.is_none() && !entry.from_slack {
+                    stats.unverified += 1;
+                } else {
+                    stats.entry(source, entry);
+                }
                 if (opts.slack_only && !entry.from_slack)
                     || (opts.no_copies && entry.copy_of_entry_in_use)
                 {
                     continue;
                 }
                 stats.written += 1;
-                let r = Record::new(&source, base, record, entry);
+                let r = Record::new(source, base, record, entry, allocation);
                 match writer.as_deref_mut() {
                     Some(w) if w.is_csv() => w.csv(&r.csv()).map_err(Failure::Write)?,
                     Some(w) => w.json(&r).map_err(Failure::Write)?,
@@ -291,6 +376,7 @@ fn each_chunk(
     file: &mut (impl Read + Seek),
     len: u64,
     chunk: u64,
+    native: Option<&NativeIndex>,
     mut each: impl FnMut(u64, Vec<IndexRecord>) -> Result<(), Failure>,
 ) -> Result<(), Failure> {
     let mut base = 0;
@@ -299,7 +385,7 @@ fn each_chunk(
         let mut data = vec![0u8; usize::try_from(want).unwrap_or(0)];
         file.seek(SeekFrom::Start(base)).map_err(Failure::Read)?;
         file.read_exact(&mut data).map_err(Failure::Read)?;
-        let records = index_records(&data)
+        let records = index_chunk(&mut data, base, native)
             .into_iter()
             .filter(|r| r.offset < chunk)
             .collect();
@@ -307,6 +393,40 @@ fn each_chunk(
         base += chunk;
     }
     Ok(())
+}
+
+/// The carving library compares slack with entry arrays across the whole chunk. When
+/// some arrays are in freed blocks, exclude those bytes from its live-copy comparison.
+fn index_chunk(data: &mut [u8], base: u64, native: Option<&NativeIndex>) -> Vec<IndexRecord> {
+    let mut records = index_records(data);
+    let Some(index) = native else { return records };
+    let Some((block, _)) = &index.bitmap else {
+        return records;
+    };
+    if *block == 0
+        || !records
+            .iter()
+            .any(|r| index.allocated(base + r.offset) == Some(false))
+        || !records.iter().any(|r| {
+            index.allocated(base + r.offset) == Some(true)
+                && r.slack.iter().any(|e| e.copy_of_entry_in_use)
+        })
+    {
+        return records;
+    }
+    records.retain(|r| index.allocated(base + r.offset) != Some(true));
+    for (i, block_data) in data.chunks_mut(*block as usize).enumerate() {
+        if index.allocated(base + (i as u64) * u64::from(*block)) == Some(false) {
+            block_data.fill(0);
+        }
+    }
+    records.extend(
+        index_records(data)
+            .into_iter()
+            .filter(|r| index.allocated(base + r.offset) == Some(true)),
+    );
+    records.sort_by_key(|r| r.offset);
+    records
 }
 
 // --- records ----------------------------------------------------------------------------------
@@ -386,9 +506,11 @@ struct Record<'a> {
     reparse_value: u32,
     #[serde(rename = "Problems")]
     problems: &'a [String],
+    #[serde(rename = "IndexBlockAllocated")]
+    block_allocated: Option<bool>,
 }
 
-const CSV_HEADER: [&str; 22] = [
+const CSV_HEADER: [&str; 23] = [
     "SourcePath",
     "RecordOffset",
     "RecordVCN",
@@ -411,15 +533,23 @@ const CSV_HEADER: [&str; 22] = [
     "FileAttributes",
     "ReparseValue",
     "Problems",
+    "IndexBlockAllocated",
 ];
 
 impl<'a> Record<'a> {
-    fn new(source: &'a str, base: u64, record: &'a IndexRecord, e: &'a IndexEntry) -> Self {
+    fn new(
+        source: &'a str,
+        base: u64,
+        record: &'a IndexRecord,
+        e: &'a IndexEntry,
+        block_allocated: Option<bool>,
+    ) -> Self {
         Record {
             source_path: source,
             record_offset: base + record.offset,
             record_vcn: record.vcn,
             record_lsn: record.lsn,
+            block_allocated,
             entry_offset: base + e.offset,
             from_slack: e.from_slack,
             copy_of_entry_in_use: e.copy_of_entry_in_use,
@@ -468,6 +598,7 @@ impl<'a> Record<'a> {
             self.file_attributes.clone(),
             self.reparse_value.to_string(),
             self.problems.join("; "),
+            self.block_allocated.map(flag).unwrap_or_default(),
         ]
     }
 }
@@ -482,6 +613,7 @@ struct Stats {
     records: usize,
     written_in_part: usize,
     in_use: usize,
+    unverified: usize,
     slack: usize,
     copies: usize,
     headerless: usize,
@@ -538,6 +670,13 @@ impl Stats {
         }
         p_label(no_color, "INDX records: ", &records);
         p_label(no_color, "Entries in use: ", &fmt_num(self.in_use));
+        if self.unverified > 0 {
+            p_label(
+                no_color,
+                "Entries with unverified block allocation: ",
+                &fmt_num(self.unverified),
+            );
+        }
         p_label(
             no_color,
             "Entries in slack: ",
@@ -610,14 +749,20 @@ mod tests {
         assert_eq!(whole.len(), 7);
         let mut chunked = Vec::new();
         let mut cursor = io::Cursor::new(&data);
-        let read = each_chunk(&mut cursor, data.len() as u64, 8192, |base, records| {
-            chunked.extend(
-                records
-                    .iter()
-                    .map(|r| (base + r.offset, r.entries.len(), r.slack.len())),
-            );
-            Ok(())
-        });
+        let read = each_chunk(
+            &mut cursor,
+            data.len() as u64,
+            8192,
+            None,
+            |base, records| {
+                chunked.extend(
+                    records
+                        .iter()
+                        .map(|r| (base + r.offset, r.entries.len(), r.slack.len())),
+                );
+                Ok(())
+            },
+        );
         assert!(read.is_ok());
         assert_eq!(chunked, whole);
     }

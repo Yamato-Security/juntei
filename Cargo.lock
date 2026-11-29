@@ -3059,7 +3059,7 @@ source = "git+https://github.com/Yamato-Security/ys-srum-parser#91f4add08dc110cf
 [[package]]
 name = "ys-vhdx-mount"
 version = "1.1.0"
-source = "git+https://github.com/Yamato-Security/ys-vhdx-parser?branch=main#193b5ba467301c25f34bddbe938e153f069995d5"
+source = "git+https://github.com/Yamato-Security/ys-vhdx-parser?branch=fix%2Fdirectory-index-allocation#e759fb86046b141f60d34b474c22ba14a12cc170"
 dependencies = [
  "ctrlc",
  "fuser",
@@ -3070,7 +3070,7 @@ dependencies = [
 [[package]]
 name = "ys-vhdx-parser"
 version = "1.1.0"
-source = "git+https://github.com/Yamato-Security/ys-vhdx-parser?branch=main#193b5ba467301c25f34bddbe938e153f069995d5"
+source = "git+https://github.com/Yamato-Security/ys-vhdx-parser?branch=fix%2Fdirectory-index-allocation#e759fb86046b141f60d34b474c22ba14a12cc170"
 dependencies = [
  "thiserror 2.0.21",
 ]

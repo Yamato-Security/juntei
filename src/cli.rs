@@ -743,6 +743,14 @@ fn parse_auto_threads(value: &str) -> Result<usize, String> {
         .ok_or_else(|| "threads must be at least 1".to_string())
 }
 
+#[derive(ValueEnum, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ImageLayout {
+    #[default]
+    Auto,
+    Disk,
+    Collection,
+}
+
 #[derive(Args, Clone, Debug)]
 pub struct AutoParseOptions {
     #[arg(skip)]
@@ -750,6 +758,13 @@ pub struct AutoParseOptions {
 
     #[arg(skip)]
     pub(crate) image_files: Option<PathBuf>,
+
+    #[arg(skip)]
+    pub(crate) image_indexes: Option<PathBuf>,
+
+    /// Source layout for native directory indexes (auto detects Windows at the volume root)
+    #[arg(help_heading = Some("Input"), long, value_enum, value_name = "LAYOUT", display_order = 105, default_value_t = ImageLayout::Auto)]
+    pub image_layout: ImageLayout,
 
     /// Save RDP bitmap cache collages (off for the JSONL timeline's second run of the parsers)
     #[arg(skip = true)]
@@ -1326,6 +1341,10 @@ pub enum I30OutputType {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct I30Options {
+    /// Private map of native image index streams supplied by auto-parse.
+    #[arg(long, hide = true)]
+    pub(crate) image_indexes: Option<PathBuf>,
+
     /// Directory to search recursively for $I30 files (with $I30 in their name, or starting with an INDX record)
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,

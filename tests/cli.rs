@@ -10941,6 +10941,7 @@ fn i30_csv_json_and_jsonl() {
             "FileAttributes",
             "ReparseValue",
             "Problems",
+            "IndexBlockAllocated",
         ]
     );
     let rows: Vec<csv::StringRecord> = rows.records().map(|r| r.unwrap()).collect();
@@ -11004,6 +11005,7 @@ fn i30_csv_json_and_jsonl() {
         "FileAttributes",
         "ReparseValue",
         "Problems",
+        "IndexBlockAllocated",
     ];
     assert!(order.windows(2).all(|w| at(w[0]) < at(w[1])), "{first}");
     assert_eq!(deleted["FromSlack"], true);
@@ -22676,4 +22678,90 @@ fn auto_parse_saves_rdp_cache_collages_and_tiles_on_request() {
         7,
         "6 tiles and the end of an earlier one: {files:?}"
     );
+}
+
+#[test]
+fn native_indexes_are_separate_from_collected_evidence() {
+    let dir = tempfile::tempdir().unwrap();
+    let image = dir.path().join("triage.vhdx");
+    sample_vhdx(&image);
+    for (layout, expected) in [("auto", 0), ("collection", 0), ("disk", 7)] {
+        let out = dir.path().join(layout);
+        let r = run(&[
+            "auto-parse",
+            "--vhdx",
+            "-d",
+            image.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+            "--image-layout",
+            layout,
+            "-K",
+        ]);
+        assert_eq!(r.code, 0, "{} {}", r.stdout, r.stderr);
+        let file = out.join("triage/FileSystem/I30.csv");
+        if expected == 0 {
+            assert!(!file.exists());
+        } else {
+            let (_, rows) = csv_rows(&file);
+            assert_eq!(rows.len(), expected);
+            for row in rows {
+                assert_eq!(row["IndexBlockAllocated"], "True");
+                assert_eq!(
+                    row["SourcePath"].replace('\\', "/"),
+                    "./triage/C/Users/sample/Data:$INDEX_ALLOCATION:$I30"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn freed_native_index_and_export_with_same_name_have_separate_provenance() {
+    let dir = tempfile::tempdir().unwrap();
+    let evidence = dir.path().join("host");
+    std::fs::create_dir(&evidence).unwrap();
+    std::fs::copy(PHOTOS_I30, evidence.join("$I30")).unwrap();
+    let bytes_path = dir.path().join("private-index");
+    std::fs::copy(PHOTOS_I30, &bytes_path).unwrap();
+    let manifest = dir.path().join("streams.json");
+    let canonical = evidence.canonicalize().unwrap();
+    let index = serde_json::json!({"directory":canonical,"file":bytes_path,"size":4096,"bitmap":[4096,[0]]});
+    std::fs::write(&manifest, serde_json::to_vec(&vec![index]).unwrap()).unwrap();
+
+    for (filters, exported_count) in [(Vec::new(), 6), (vec!["--slack-only", "--no-copies"], 1)] {
+        let mut args = vec![
+            "parse-ntfs",
+            "i30",
+            "-d",
+            evidence.to_str().unwrap(),
+            "--image-indexes",
+            manifest.to_str().unwrap(),
+            "-t",
+            "jsonl",
+            "-K",
+            "-q",
+        ];
+        args.extend(filters);
+        let r = run(&args);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        let rows: Vec<serde_json::Value> = r
+            .stdout
+            .lines()
+            .map(|s| serde_json::from_str(s).unwrap())
+            .collect();
+        let (native, exported): (Vec<_>, Vec<_>) = rows.iter().partition(|r| {
+            r["SourcePath"]
+                .as_str()
+                .unwrap()
+                .ends_with(":$INDEX_ALLOCATION:$I30")
+        });
+        assert_eq!(exported.len(), exported_count);
+        assert!(exported.iter().all(|r| r["IndexBlockAllocated"].is_null()));
+        assert_eq!(native.len(), 6);
+        assert!(native.iter().all(|r| r["IndexBlockAllocated"] == false
+            && r["FromSlack"] == true
+            && r["CopyOfEntryInUse"] == false));
+        assert!(!r.stdout.contains("private-index"));
+    }
 }

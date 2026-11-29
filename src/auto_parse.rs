@@ -479,6 +479,7 @@ pub(crate) struct Images {
     placeholders: HashMap<PathBuf, u64>,
     /// Where each staged volume came from, for reading placeholders on demand.
     sources: crate::image_files::Sources,
+    indexes: Vec<crate::i30::NativeIndex>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -505,6 +506,13 @@ impl Images {
 pub fn run(opts: &AutoParseOptions) -> i32 {
     if opts.vhdx || opts.e01 {
         return disk_images::run(opts);
+    }
+    if opts.image_layout != crate::cli::ImageLayout::Auto {
+        error_msg(
+            opts.common.no_color,
+            "--image-layout requires --vhdx or --e01",
+        );
+        return 1;
     }
     if opts.temp_dir.is_some() {
         error_msg(opts.common.no_color, "--temp-dir requires --vhdx or --e01");
@@ -630,7 +638,21 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     let task_paths = TaskPaths::new(parser_directory.clone(), &source_roots, &output_root);
     let inventories: Vec<InputInventory> = hosts
         .iter()
-        .map(|host| InputInventory::scan(&host.root, images.map(|images| &images.placeholders)))
+        .map(|host| {
+            let mut inventory =
+                InputInventory::scan(&host.root, images.map(|images| &images.placeholders));
+            if let Some(images) = images {
+                for index in images
+                    .indexes
+                    .iter()
+                    .filter(|i| i.directory.starts_with(&host.root))
+                {
+                    inventory.add_size("i30", index.size);
+                    inventory.total = inventory.total.saturating_add(index.size);
+                }
+            }
+            inventory
+        })
         .collect();
     let evidence_bytes: u64 = inventories.iter().map(|inputs| inputs.total).sum();
 
@@ -1463,6 +1485,12 @@ fn build_tasks(
                     && let Some(path) = &opts.image_source_metadata
                 {
                     args.push("--image-source-metadata".into());
+                    args.push(path.clone().into_os_string());
+                }
+                if artifact == "i30"
+                    && let Some(path) = &opts.image_indexes
+                {
+                    args.push("--image-indexes".into());
                     args.push(path.clone().into_os_string());
                 }
                 if artifact == "persistence-hunter"
