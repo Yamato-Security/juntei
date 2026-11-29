@@ -32,9 +32,11 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
+У режимі `--image-layout auto` Juntei розпізнає диск за каталогом `Windows` у корені, якщо немає ознак контейнера збору. Для логічних колекцій, зокрема розпакованих у корінь, `--image-layout collection` читає лише експортовані індекси. `--image-layout disk` читає індекси диска із суфіксом шляху `:$INDEX_ALLOCATION:$I30`.
+
 Парсерам потрібні шляхи: Juntei копіює файли, які читають парсери, у приватний тимчасовий каталог з обмеженими буферами: кущі реєстру та їхні журнали транзакцій, файли метаданих NTFS, бази даних, файли Prefetch, ярлики, Jump Lists, файли Outlook, файли історії PSReadLine, індексні файли кошика, кеші растрових зображень RDP, файли історії виявлень Defender і папки карантину Defender. Кожен інший файл стає порожнім заповнювачем з початковим часом зміни, тож каталоги й шляхи виглядають так само, як на диску. persistence-hunter читає вміст заповнювача з образу лише тоді, коли він потрібен, наприклад виконуваний файл, на який вказує запис персистентності. **Потрібне місце для скопійованих файлів**, окрім результатів. Нульові області записуються як розріджені, якщо це підтримується. Зберігаються імена, структура, жорсткі посилання та час зміни. Часи джерел LNK і Jump Lists беруться зі знімка оригінальних метаданих NTFS, ніколи з тимчасових копій. Нормальне завершення, навіть з помилками парсерів, видаляє копії; примусове завершення може залишити їх. Джерело лише для читання; незастосований журнал VHDX відтворюється тільки в пам’яті.
 
-Пошук хостів, CSV/JSON/JSONL і `-j` використовують звичайний конвеєр. `Image` у `manifest.json` позначає оригінальний образ, `EvidenceRoot` — внутрішній відносний шлях. Помилки читання й небезпечні імена записуються в `ImageErrors` та рядки помилок `manifest.csv`. Читабельні результати зберігаються; неповний ввід повертає код 1. Небезпечні чи неоднозначні імена не перейменовуються. Іменовані потоки NTFS не видобуваються як окремі файли; артефакти, зібрані як звичайні файли, доступні.
+Пошук хостів, CSV/JSON/JSONL і `-j` використовують звичайний конвеєр. `Image` у `manifest.json` позначає оригінальний образ, `EvidenceRoot` — внутрішній відносний шлях. Помилки читання й небезпечні імена записуються в `ImageErrors` та рядки помилок `manifest.csv`. Читабельні результати зберігаються; неповний ввід повертає код 1. Небезпечні чи неоднозначні імена не перейменовуються. Крім описаних вище індексів каталогів, іменовані потоки NTFS, як-от альтернативний потік даних `Zone.Identifier`, не видобуваються; артефакти, зібрані як звичайні файли, доступні.
 
 Окрема [команда `mount`](mount.md) надає файлову систему іншим програмам і досі потребує Linux FUSE. `auto-parse --vhdx` її не використовує.
 
@@ -567,11 +569,12 @@ Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
 Input:
-  -d, --directory <EVIDENCE>  Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>     Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                  Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                   Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>        Directory for private image staging (default: output filesystem)
+  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

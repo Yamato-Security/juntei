@@ -32,9 +32,11 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
+Dengan `--image-layout auto`, Juntei mengenali disk dari direktori `Windows` di akar tanpa penanda koleksi. Untuk koleksi logis, termasuk yang diekstrak langsung ke akar, `--image-layout collection` hanya membaca indeks yang telah diekspor. `--image-layout disk` membaca indeks asli dengan akhiran jalur `:$INDEX_ALLOCATION:$I30`.
+
 Parser memerlukan jalur: Juntei menyalin berkas yang dibaca parser ke ruang sementara privat dengan buffer terbatas: hive registri beserta log transaksinya, berkas metadata NTFS, basis data, berkas prefetch, pintasan, Jump List, berkas Outlook, berkas riwayat PSReadLine, berkas indeks Recycle Bin, cache bitmap RDP, berkas riwayat deteksi Defender, dan folder karantina Defender. Berkas lain menjadi placeholder kosong dengan waktu modifikasi aslinya, sehingga direktori dan jalur terlihat sama seperti di disk. persistence-hunter membaca isi placeholder dari image hanya saat diperlukan, misalnya berkas eksekusi yang dirujuk entri persistensi. **Sediakan ruang untuk berkas yang disalin**, selain untuk hasil. Wilayah nol ditulis sebagai lubang jika didukung. Nama, struktur, hard link, dan waktu modifikasi dipertahankan. Waktu sumber LNK dan Jump List berasal dari snapshot metadata NTFS asli, bukan salinan sementara. Penyelesaian normal, termasuk kesalahan parser, menghapus salinan; penghentian paksa dapat meninggalkannya. Sumber tetap hanya-baca; log VHDX tertunda diterapkan hanya di memori.
 
-Penemuan host, CSV/JSON/JSONL, dan `-j` memakai alur biasa. `Image` dalam `manifest.json` menunjukkan image asli; `EvidenceRoot` menunjukkan jalur relatif di dalamnya. Kesalahan baca dan nama tidak aman dicatat dalam `ImageErrors` dan baris gagal `manifest.csv`. Hasil yang terbaca dipertahankan; input tidak lengkap mengembalikan 1. Nama berbahaya atau ambigu tidak diganti. Stream NTFS bernama tidak diekstrak sebagai berkas tambahan; artefak yang sudah dikumpulkan sebagai berkas biasa tetap tersedia.
+Penemuan host, CSV/JSON/JSONL, dan `-j` memakai alur biasa. `Image` dalam `manifest.json` menunjukkan image asli; `EvidenceRoot` menunjukkan jalur relatif di dalamnya. Kesalahan baca dan nama tidak aman dicatat dalam `ImageErrors` dan baris gagal `manifest.csv`. Hasil yang terbaca dipertahankan; input tidak lengkap mengembalikan 1. Nama berbahaya atau ambigu tidak diganti. Selain indeks direktori di atas, stream NTFS bernama seperti alternate data stream `Zone.Identifier` tidak diekstrak; artefak yang sudah dikumpulkan sebagai berkas biasa tetap tersedia.
 
 Perintah [`mount` terpisah](mount.md) menyediakan sistem berkas bagi program lain dan tetap memerlukan Linux FUSE. `auto-parse --vhdx` tidak memakainya.
 
@@ -568,11 +570,12 @@ Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
 Input:
-  -d, --directory <EVIDENCE>  Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>     Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                  Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                   Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>        Directory for private image staging (default: output filesystem)
+  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

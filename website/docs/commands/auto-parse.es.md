@@ -32,9 +32,11 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
+Con `--image-layout auto`, Juntei reconoce un disco por la carpeta `Windows` en la raíz sin marcas de recopilación. Para recopilaciones lógicas, incluidas las de estructura plana, `--image-layout collection` solo lee índices exportados. `--image-layout disk` lee índices nativos cuya ruta termina en `:$INDEX_ALLOCATION:$I30`.
+
 Los parsers necesitan rutas: Juntei copia los archivos que leen los parsers a un espacio temporal privado con búferes limitados: hives del registro y sus registros de transacciones, archivos de metadatos NTFS, bases de datos, archivos de prefetch, accesos directos, Jump Lists, archivos de Outlook, archivos de historial de PSReadLine, archivos de índice de la Papelera de reciclaje, cachés de mapas de bits de RDP, archivos del historial de detecciones de Defender y carpetas de cuarentena de Defender. Cualquier otro archivo queda como un marcador vacío con su fecha de modificación original, de modo que directorios y rutas se ven como en el disco. persistence-hunter lee el contenido de un marcador desde la imagen solo cuando lo necesita, por ejemplo un ejecutable al que apunta una entrada de persistencia. **Reserve espacio para los archivos copiados**, además de los resultados. Las regiones nulas se escriben como huecos cuando se admite. Se conservan nombres, estructura, enlaces físicos y fechas de modificación. Las fechas de origen de LNK y Jump Lists provienen de los metadatos NTFS originales, nunca de las copias temporales. La finalización normal, incluso con errores de parser, elimina las copias; una terminación forzada puede dejarlas. La fuente es solo lectura y los registros VHDX pendientes se aplican únicamente en memoria.
 
-La detección de hosts, CSV/JSON/JSONL y `-j` usan el flujo habitual. `Image` en `manifest.json` identifica la imagen original; `EvidenceRoot`, la ruta relativa interna. Los errores de lectura y nombres inseguros se registran en `ImageErrors` y filas fallidas de `manifest.csv`. Se conservan los resultados legibles; una entrada incompleta devuelve 1. No se renombran nombres peligrosos o ambiguos. Los flujos NTFS con nombre no se extraen como archivos adicionales; los artefactos recogidos como archivos normales siguen disponibles.
+La detección de hosts, CSV/JSON/JSONL y `-j` usan el flujo habitual. `Image` en `manifest.json` identifica la imagen original; `EvidenceRoot`, la ruta relativa interna. Los errores de lectura y nombres inseguros se registran en `ImageErrors` y filas fallidas de `manifest.csv`. Se conservan los resultados legibles; una entrada incompleta devuelve 1. No se renombran nombres peligrosos o ambiguos. Salvo los índices de directorio indicados arriba, los flujos NTFS con nombre, como el flujo de datos alternativo `Zone.Identifier`, no se extraen; los artefactos recogidos como archivos normales siguen disponibles.
 
 El [`mount` independiente](mount.md) expone un sistema de archivos a otros programas y sigue necesitando Linux FUSE. `auto-parse --vhdx` no lo utiliza.
 
@@ -601,11 +603,12 @@ Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
 Input:
-  -d, --directory <EVIDENCE>  Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>     Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                  Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                   Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>        Directory for private image staging (default: output filesystem)
+  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

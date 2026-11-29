@@ -34,6 +34,8 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
+With `--image-layout auto`, a volume with `Windows` at its root and no collection markers is treated as a disk for directory-index recovery. Use `--image-layout collection` for a logical collection, especially if it has been flattened to the volume root. This reads only exported indexes. Use `--image-layout disk` to recover native indexes explicitly. Native sources end in `:$INDEX_ALLOCATION:$I30`.
+
 The artifact parsers need filesystem paths. Juntei therefore copies the files they read from the
 reader's NTFS volumes into a private staging workspace, then runs the usual parsers: registry
 hives and their transaction logs, NTFS metadata files, databases, prefetch files, shortcuts, jump
@@ -54,7 +56,8 @@ ordinary evidence directories. `Image` in `manifest.json` identifies the origina
 volumes, files, and filenames that cannot be represented safely are reported in `ImageErrors`
 and failed rows of `manifest.csv`. Readable evidence is still parsed, and the process exits with
 status 1 if any image input was incomplete. Unsafe or ambiguous names are rejected rather than
-silently renamed. Named NTFS streams are not synthesized as extra files; already-collected
+silently renamed. Apart from the directory indexes staged as described above, named NTFS
+streams such as the alternate data stream `Zone.Identifier` are not extracted; already-collected
 artifacts stored as ordinary files inside a triage image remain available.
 
 The separate [`mount` command](mount.md) exposes a filesystem to other programs and still needs
@@ -594,11 +597,12 @@ Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
 Input:
-  -d, --directory <EVIDENCE>  Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>     Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                  Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                   Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>        Directory for private image staging (default: output filesystem)
+  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

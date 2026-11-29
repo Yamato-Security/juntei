@@ -22,7 +22,7 @@ use std::fs::{self, File, FileTimes, OpenOptions};
 use std::io::{self, BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
-use vhdx_mount::image::{Image, ROOT_RECORD, Stat};
+use vhdx_mount::image::{Image, ROOT_RECORD, Stat, Stream};
 
 /// Where each staged volume came from. Written by image staging; read by persistence-hunter.
 #[derive(Default, Serialize, Deserialize)]
@@ -71,6 +71,37 @@ pub(crate) fn copy_record(
     Ok((temporary, time_error))
 }
 
+/// Copy the raw named stream into private scratch space. Its container timestamps
+/// are irrelevant to the embedded filename timestamps. Skip empty and all-zero streams.
+pub(crate) fn copy_stream(
+    image: &Arc<Image>,
+    volume: usize,
+    record: u64,
+    stream: &Stream,
+    scratch: &Path,
+) -> io::Result<Option<tempfile::NamedTempFile>> {
+    let Some(mut reader) = image.stream_reader(volume, record, stream)? else {
+        return Ok(None);
+    };
+    if reader.is_empty() {
+        return Ok(None);
+    }
+    let size = reader.len();
+    copy_unless_zeros(&mut reader, size, scratch)
+}
+
+/// Copy `size` bytes of `reader` into a new temporary file in `scratch`; `None`, and no file
+/// left behind, when every byte is zero.
+fn copy_unless_zeros(
+    reader: &mut impl Read,
+    size: u64,
+    scratch: &Path,
+) -> io::Result<Option<tempfile::NamedTempFile>> {
+    let mut temporary = tempfile::NamedTempFile::new_in(scratch)?;
+    let data = copy_sparse(reader, temporary.as_file_mut(), size)?;
+    Ok(data.then_some(temporary))
+}
+
 /// Preserve the filesystem mtime used by persistence-hunter; parsed artifact timestamps still
 /// come from the evidence bytes, never these staging files.
 pub(crate) fn set_times(file: &File, stat: &Stat) -> io::Result<()> {
@@ -84,13 +115,16 @@ pub(crate) fn set_times(file: &File, stat: &Stat) -> io::Result<()> {
     file.set_times(times)
 }
 
+/// Copy `expected` bytes of `reader` to `output`, leaving runs of zeros as holes. Returns whether
+/// any byte was not zero.
 pub(crate) fn copy_sparse(
     reader: &mut impl Read,
     output: &mut File,
     expected: u64,
-) -> io::Result<()> {
+) -> io::Result<bool> {
     let mut buffer = vec![0; 256 * 1024];
     let mut copied = 0u64;
+    let mut data = false;
     loop {
         crate::interrupt::check()?;
         let count = reader.read(&mut buffer)?;
@@ -107,6 +141,7 @@ pub(crate) fn copy_sparse(
             output.seek(SeekFrom::Current(count as i64))?;
         } else {
             output.write_all(&buffer[..count])?;
+            data = true;
         }
     }
     if copied != expected {
@@ -115,7 +150,8 @@ pub(crate) fn copy_sparse(
             "NTFS stream ended before its declared length",
         ));
     }
-    output.set_len(expected)
+    output.set_len(expected)?;
+    Ok(data)
 }
 
 /// Fill the existing inode so all hard links retain their identity and content. Callers must
@@ -414,12 +450,39 @@ mod tests {
         bytes[42] = 1;
         bytes[599_999] = 2;
         let mut file = tempfile::tempfile().unwrap();
-        copy_sparse(&mut bytes.as_slice(), &mut file, bytes.len() as u64).unwrap();
+        assert!(copy_sparse(&mut bytes.as_slice(), &mut file, bytes.len() as u64).unwrap());
         file.rewind().unwrap();
         let mut actual = Vec::new();
         file.read_to_end(&mut actual).unwrap();
         assert_eq!(actual, bytes);
         assert!(copy_sparse(&mut b"x".as_slice(), &mut file, 2).is_err());
         assert!(copy_sparse(&mut b"xx".as_slice(), &mut file, 1).is_err());
+        // only zeros: copied as a hole, and reported as no data
+        let zeros = vec![0; 600_001];
+        let mut file = tempfile::tempfile().unwrap();
+        assert!(!copy_sparse(&mut zeros.as_slice(), &mut file, zeros.len() as u64).unwrap());
+        assert_eq!(file.metadata().unwrap().len(), zeros.len() as u64);
+    }
+
+    #[test]
+    fn a_stream_of_only_zeros_is_not_staged() {
+        let scratch = tempfile::tempdir().unwrap();
+        let zeros = vec![0; 600_001];
+        assert!(
+            copy_unless_zeros(&mut zeros.as_slice(), zeros.len() as u64, scratch.path())
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            fs::read_dir(scratch.path()).unwrap().count(),
+            0,
+            "no file left"
+        );
+        let mut bytes = zeros.clone();
+        bytes[599_999] = 1;
+        let staged = copy_unless_zeros(&mut bytes.as_slice(), bytes.len() as u64, scratch.path())
+            .unwrap()
+            .unwrap();
+        assert_eq!(fs::read(staged.path()).unwrap(), bytes);
     }
 }

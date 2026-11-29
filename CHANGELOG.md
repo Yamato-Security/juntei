@@ -105,6 +105,12 @@
   them were missed. An index that can't be read whole is reported as an image read problem.
   (#160) (@YamatoSecurity)
 
+- `auto-parse --e01` and `--vhdx` recover native NTFS directory indexes from disk images.
+  `IndexBlockAllocated` records the directory bitmap state, including freed blocks that still
+  hold filenames. Logical collections use their exported indexes. `--image-layout disk` and
+  `--image-layout collection` override layout detection. Native streams and exported files keep
+  separate source paths even when both are named `$I30`. (#230) (@tuttimann)
+
 ## 1.1.0 [2026/11/11] - CODE BLUE Release
 
 **New Features:**
