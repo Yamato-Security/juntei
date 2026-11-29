@@ -811,7 +811,8 @@ mod tests {
     fn a_native_index_is_named_after_its_directory() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("host1");
-        std::fs::create_dir_all(root.join("Users/alice")).unwrap();
+        let alice = |base: &Path| base.join("Users").join("alice");
+        std::fs::create_dir_all(alice(&root)).unwrap();
         let canonical = root.canonicalize().unwrap();
         let index = |directory: PathBuf, file: &str| NativeIndex {
             directory,
@@ -822,7 +823,7 @@ mod tests {
         let manifest = dir.path().join("ImageIndexes.json");
         let indexes = [
             index(canonical.clone(), "root"),
-            index(canonical.join("Users/alice"), "alice"),
+            index(alice(&canonical), "alice"),
             // another volume's directory is not under this root
             index(dir.path().canonicalize().unwrap(), "outside"),
         ];
@@ -836,10 +837,7 @@ mod tests {
         );
         assert_eq!(
             source("alice"),
-            format!(
-                "{}:$INDEX_ALLOCATION:$I30",
-                root.join("Users/alice").display()
-            )
+            format!("{}:$INDEX_ALLOCATION:$I30", alice(&root).display())
         );
     }
 
