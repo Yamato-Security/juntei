@@ -331,10 +331,7 @@ fn read_file(
     let mut file = File::open(path).map_err(Failure::Read)?;
     let len = file.metadata().map_err(Failure::Read)?.len();
     let mut found = 0;
-    each_chunk(&mut file, len, CHUNK, |base, mut records| {
-        if let Some(index) = native {
-            classify_native_records(&mut records, base, index);
-        }
+    each_classified_chunk(&mut file, len, CHUNK, native, |base, records| {
         for record in &records {
             let allocation = native.and_then(|i| i.allocated(base + record.offset));
             found += 1;
@@ -389,65 +386,110 @@ fn each_chunk(
     Ok(())
 }
 
-/// Raw carving treats every intact entry array as active. Once a bitmap is available,
-/// compare recovered names only with entries in blocks known to be allocated.
-fn classify_native_records(records: &mut [IndexRecord], base: u64, index: &NativeIndex) {
-    // Without a bitmap nothing is known about the blocks: keep the carving's classification,
-    // including the slack entries it found to copy an entry in use.
-    if index.bitmap.is_none()
-        || records
-            .iter()
-            .all(|r| index.allocated(base + r.offset) == Some(true))
-    {
-        return;
-    }
-    let identity = |e: &IndexEntry, parent| {
-        (
-            e.name.clone(),
-            e.namespace as u8,
-            parent,
-            [e.created, e.modified, e.mft_modified, e.accessed],
-        )
-    };
-    let mut names = std::collections::HashSet::new();
-    let mut references = std::collections::HashSet::new();
-    for record in records
-        .iter()
-        .filter(|r| index.allocated(base + r.offset) == Some(true))
-    {
+type FileReference = (u64, u16);
+type NameIdentity = (FileReference, u8, [u64; 4], Box<str>);
+type LiveEntry = (NameIdentity, Option<FileReference>);
+
+fn name_identity(entry: &IndexEntry, parent: FileReference) -> NameIdentity {
+    (
+        parent,
+        entry.namespace as u8,
+        [
+            entry.created,
+            entry.modified,
+            entry.mft_modified,
+            entry.accessed,
+        ],
+        entry.name.as_str().into(),
+    )
+}
+
+/// Only the identifying fields of live entries survive the first pass. The sorted list
+/// supports both exact matches and slack entries whose file reference was overwritten.
+fn collect_live_entries(
+    live: &mut Vec<LiveEntry>,
+    records: &[IndexRecord],
+    base: u64,
+    bitmap: Option<&NativeIndex>,
+) {
+    for record in records {
+        if bitmap.is_some_and(|index| index.allocated(base + record.offset) != Some(true)) {
+            continue;
+        }
         for entry in &record.entries {
             if let Some(parent) = entry.parent {
-                let key = identity(entry, parent);
-                if let Some(file) = entry.file_reference {
-                    references.insert((key.clone(), file));
-                }
-                names.insert(key);
+                live.push((
+                    name_identity(entry, (parent.entry, parent.sequence)),
+                    entry.file_reference.map(|r| (r.entry, r.sequence)),
+                ));
             }
         }
     }
-    for record in records {
-        let allocated = index.allocated(base + record.offset);
-        let mut parents = record
-            .entries
-            .iter()
-            .chain(&record.slack)
-            .filter_map(|e| e.parent);
-        let parent = parents.next().filter(|first| parents.all(|p| p == *first));
-        for entry in record.entries.iter_mut().chain(&mut record.slack) {
-            if allocated == Some(false) {
-                entry.from_slack = true;
+}
+
+fn each_classified_chunk(
+    file: &mut (impl Read + Seek),
+    len: u64,
+    chunk: u64,
+    native: Option<&NativeIndex>,
+    mut each: impl FnMut(u64, Vec<IndexRecord>) -> Result<(), Failure>,
+) -> Result<(), Failure> {
+    let bitmap = native.filter(|index| index.bitmap.is_some());
+    let mut live = Vec::new();
+    if len > chunk {
+        // A slack copy can occur before or after its live entry, in any chunk of this stream.
+        each_chunk(file, len, chunk, |base, records| {
+            collect_live_entries(&mut live, &records, base, bitmap);
+            Ok(())
+        })?;
+        live.sort_unstable();
+    }
+    each_chunk(file, len, chunk, |base, mut records| {
+        if len <= chunk {
+            // The carver already compared the entire stream. Only a bitmap that changes
+            // which records count as live can change that result.
+            if bitmap.is_none_or(|index| {
+                records
+                    .iter()
+                    .all(|r| index.allocated(r.offset) == Some(true))
+            }) {
+                return each(base, records);
             }
-            if !entry.from_slack {
-                continue;
-            }
-            entry.copy_of_entry_in_use = entry.parent.or(parent).is_some_and(|p| {
-                let key = identity(entry, p);
-                match entry.file_reference {
-                    Some(file) => references.contains(&(key, file)),
-                    None => names.contains(&key),
-                }
-            });
+            collect_live_entries(&mut live, &records, base, bitmap);
+            live.sort_unstable();
         }
+        for record in &mut records {
+            let freed =
+                bitmap.is_some_and(|index| index.allocated(base + record.offset) == Some(false));
+            classify_slack(record, freed, &live);
+        }
+        each(base, records)
+    })
+}
+
+fn classify_slack(record: &mut IndexRecord, freed: bool, live: &[LiveEntry]) {
+    let mut parents = record
+        .entries
+        .iter()
+        .chain(&record.slack)
+        .filter_map(|e| e.parent);
+    let parent = parents.next().filter(|first| parents.all(|p| p == *first));
+    for entry in record.entries.iter_mut().chain(&mut record.slack) {
+        if freed {
+            entry.from_slack = true;
+        }
+        if !entry.from_slack {
+            continue;
+        }
+        entry.copy_of_entry_in_use = entry.parent.or(parent).is_some_and(|p| {
+            let name = name_identity(entry, (p.entry, p.sequence));
+            match entry.file_reference {
+                Some(r) => live
+                    .binary_search(&(name, Some((r.entry, r.sequence))))
+                    .is_ok(),
+                None => live.binary_search_by(|(key, _)| key.cmp(&name)).is_ok(),
+            }
+        });
     }
 }
 
@@ -783,10 +825,26 @@ mod tests {
         assert_eq!(chunked, whole);
     }
 
+    fn classified(data: &[u8], chunk: u64, index: Option<&NativeIndex>) -> Vec<IndexRecord> {
+        let mut records = Vec::new();
+        let result = each_classified_chunk(
+            &mut io::Cursor::new(data),
+            data.len() as u64,
+            chunk,
+            index,
+            |_, batch| {
+                records.extend(batch);
+                Ok(())
+            },
+        );
+        assert!(result.is_ok());
+        records
+    }
+
     #[test]
     fn without_a_bitmap_the_carving_classification_is_kept() {
         let sample = std::fs::read("test_files/i30/Photos_I30").unwrap();
-        let mut records = index_records(&sample);
+        let records = index_records(&sample);
         let flags = |records: &[IndexRecord]| -> Vec<(bool, bool)> {
             records
                 .iter()
@@ -803,8 +861,7 @@ mod tests {
             size: sample.len() as u64,
             bitmap: None,
         };
-        classify_native_records(&mut records, 0, &index);
-        assert_eq!(flags(&records), carved);
+        assert_eq!(flags(&classified(&sample, CHUNK, Some(&index))), carved);
     }
 
     #[test]
@@ -844,14 +901,14 @@ mod tests {
     #[test]
     fn slack_copies_are_compared_only_to_allocated_index_blocks() {
         let sample = std::fs::read("test_files/i30/Photos_I30").unwrap();
-        let mut records = index_records(&[sample.as_slice(), sample.as_slice()].concat());
+        let data = [sample.as_slice(), sample.as_slice()].concat();
         let mut source = NativeIndex {
             directory: PathBuf::new(),
             file: PathBuf::new(),
             size: 8192,
             bitmap: Some((4096, vec![2])),
         };
-        classify_native_records(&mut records, 0, &source);
+        let records = classified(&data, CHUNK, Some(&source));
         assert!(
             records[0]
                 .entries
@@ -860,13 +917,72 @@ mod tests {
         );
         assert!(records[1].entries.iter().all(|e| !e.from_slack));
         source.bitmap = Some((4096, vec![0]));
-        classify_native_records(&mut records, 0, &source);
+        let records = classified(&data, CHUNK, Some(&source));
         assert!(
             records
                 .iter()
                 .flat_map(|r| r.entries.iter().chain(&r.slack))
                 .all(|e| e.from_slack && !e.copy_of_entry_in_use)
         );
+    }
+
+    #[test]
+    fn freed_entries_match_live_entries_in_earlier_or_later_chunks() {
+        let sample = std::fs::read("test_files/i30/Photos_I30").unwrap();
+        let data = sample.repeat(2);
+        for (live, freed) in [(0, 1), (1, 0)] {
+            let index = NativeIndex {
+                directory: PathBuf::new(),
+                file: PathBuf::new(),
+                size: data.len() as u64,
+                bitmap: Some((4096, vec![1 << live])),
+            };
+            let records = classified(&data, 4096, Some(&index));
+            assert_eq!(records[freed].entries.len(), 4);
+            assert!(
+                records[freed]
+                    .entries
+                    .iter()
+                    .all(|e| e.from_slack && e.copy_of_entry_in_use)
+            );
+            assert!(records[live].entries.iter().all(|e| !e.from_slack));
+        }
+    }
+
+    #[test]
+    fn a_freed_block_in_lookahead_cannot_hide_a_genuine_slack_entry() {
+        let sample = std::fs::read("test_files/i30/Photos_I30").unwrap();
+        let name = "東京タワー.jpg";
+        let utf16: Vec<_> = name.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        let mut data = sample.repeat(2);
+        // Rename the live entry in block 0. Its slack still holds the original name,
+        // and the only remaining exact match in an entry array is in the freed block.
+        let offset = sample
+            .windows(utf16.len())
+            .position(|s| s == utf16)
+            .unwrap();
+        data[offset..offset + 2].copy_from_slice(&('北' as u16).to_le_bytes());
+        let index = NativeIndex {
+            directory: PathBuf::new(),
+            file: PathBuf::new(),
+            size: data.len() as u64,
+            bitmap: Some((4096, vec![1])),
+        };
+        for chunk in [4096, 8192] {
+            let records = classified(&data, chunk, Some(&index));
+            let entry = records[0].slack.iter().find(|e| e.name == name).unwrap();
+            assert!(entry.from_slack && !entry.copy_of_entry_in_use);
+        }
+        // Without a bitmap both entry arrays count as live under raw carving semantics.
+        for chunk in [4096, 8192] {
+            let records = classified(&data, chunk, None);
+            assert!(
+                records[0]
+                    .slack
+                    .iter()
+                    .any(|e| e.name == name && e.copy_of_entry_in_use)
+            );
+        }
     }
 
     #[test]
