@@ -326,22 +326,12 @@ fn read_file(
     let mut file = File::open(path).map_err(Failure::Read)?;
     let len = file.metadata().map_err(Failure::Read)?.len();
     let mut found = 0;
-    each_chunk(&mut file, len, CHUNK, native, |base, mut records| {
-        for record in &mut records {
+    each_chunk(&mut file, len, CHUNK, |base, mut records| {
+        if let Some(index) = native {
+            classify_native_records(&mut records, base, index);
+        }
+        for record in &records {
             let allocation = native.and_then(|i| i.allocated(base + record.offset));
-            if native.is_some() && allocation.is_none() {
-                for entry in &mut record.slack {
-                    entry.copy_of_entry_in_use = false;
-                }
-            }
-            if allocation == Some(false) {
-                // A free block can retain an intact INDX header and old entry array.
-                // None of the comparisons inside that block establishes an in-use entry.
-                for entry in record.entries.iter_mut().chain(&mut record.slack) {
-                    entry.from_slack = true;
-                    entry.copy_of_entry_in_use = false;
-                }
-            }
             found += 1;
             stats.record(source, base, record);
             for entry in record.entries.iter().chain(&record.slack) {
@@ -376,7 +366,6 @@ fn each_chunk(
     file: &mut (impl Read + Seek),
     len: u64,
     chunk: u64,
-    native: Option<&NativeIndex>,
     mut each: impl FnMut(u64, Vec<IndexRecord>) -> Result<(), Failure>,
 ) -> Result<(), Failure> {
     let mut base = 0;
@@ -385,7 +374,7 @@ fn each_chunk(
         let mut data = vec![0u8; usize::try_from(want).unwrap_or(0)];
         file.seek(SeekFrom::Start(base)).map_err(Failure::Read)?;
         file.read_exact(&mut data).map_err(Failure::Read)?;
-        let records = index_chunk(&mut data, base, native)
+        let records = index_records(&data)
             .into_iter()
             .filter(|r| r.offset < chunk)
             .collect();
@@ -395,38 +384,63 @@ fn each_chunk(
     Ok(())
 }
 
-/// The carving library compares slack with entry arrays across the whole chunk. When
-/// some arrays are in freed blocks, exclude those bytes from its live-copy comparison.
-fn index_chunk(data: &mut [u8], base: u64, native: Option<&NativeIndex>) -> Vec<IndexRecord> {
-    let mut records = index_records(data);
-    let Some(index) = native else { return records };
-    let Some((block, _)) = &index.bitmap else {
-        return records;
-    };
-    if *block == 0
-        || !records
-            .iter()
-            .any(|r| index.allocated(base + r.offset) == Some(false))
-        || !records.iter().any(|r| {
-            index.allocated(base + r.offset) == Some(true)
-                && r.slack.iter().any(|e| e.copy_of_entry_in_use)
-        })
+/// Raw carving treats every intact entry array as active. Once a bitmap is available,
+/// compare recovered names only with entries in blocks known to be allocated.
+fn classify_native_records(records: &mut [IndexRecord], base: u64, index: &NativeIndex) {
+    if records
+        .iter()
+        .all(|r| index.allocated(base + r.offset) == Some(true))
     {
-        return records;
+        return;
     }
-    records.retain(|r| index.allocated(base + r.offset) != Some(true));
-    for (i, block_data) in data.chunks_mut(*block as usize).enumerate() {
-        if index.allocated(base + (i as u64) * u64::from(*block)) == Some(false) {
-            block_data.fill(0);
+    let identity = |e: &IndexEntry, parent| {
+        (
+            e.name.clone(),
+            e.namespace as u8,
+            parent,
+            [e.created, e.modified, e.mft_modified, e.accessed],
+        )
+    };
+    let mut names = std::collections::HashSet::new();
+    let mut references = std::collections::HashSet::new();
+    for record in records
+        .iter()
+        .filter(|r| index.allocated(base + r.offset) == Some(true))
+    {
+        for entry in &record.entries {
+            if let Some(parent) = entry.parent {
+                let key = identity(entry, parent);
+                if let Some(file) = entry.file_reference {
+                    references.insert((key.clone(), file));
+                }
+                names.insert(key);
+            }
         }
     }
-    records.extend(
-        index_records(data)
-            .into_iter()
-            .filter(|r| index.allocated(base + r.offset) == Some(true)),
-    );
-    records.sort_by_key(|r| r.offset);
-    records
+    for record in records {
+        let allocated = index.allocated(base + record.offset);
+        let mut parents = record
+            .entries
+            .iter()
+            .chain(&record.slack)
+            .filter_map(|e| e.parent);
+        let parent = parents.next().filter(|first| parents.all(|p| p == *first));
+        for entry in record.entries.iter_mut().chain(&mut record.slack) {
+            if allocated == Some(false) {
+                entry.from_slack = true;
+            }
+            if !entry.from_slack {
+                continue;
+            }
+            entry.copy_of_entry_in_use = entry.parent.or(parent).is_some_and(|p| {
+                let key = identity(entry, p);
+                match entry.file_reference {
+                    Some(file) => references.contains(&(key, file)),
+                    None => names.contains(&key),
+                }
+            });
+        }
+    }
 }
 
 // --- records ----------------------------------------------------------------------------------
@@ -749,22 +763,44 @@ mod tests {
         assert_eq!(whole.len(), 7);
         let mut chunked = Vec::new();
         let mut cursor = io::Cursor::new(&data);
-        let read = each_chunk(
-            &mut cursor,
-            data.len() as u64,
-            8192,
-            None,
-            |base, records| {
-                chunked.extend(
-                    records
-                        .iter()
-                        .map(|r| (base + r.offset, r.entries.len(), r.slack.len())),
-                );
-                Ok(())
-            },
-        );
+        let read = each_chunk(&mut cursor, data.len() as u64, 8192, |base, records| {
+            chunked.extend(
+                records
+                    .iter()
+                    .map(|r| (base + r.offset, r.entries.len(), r.slack.len())),
+            );
+            Ok(())
+        });
         assert!(read.is_ok());
         assert_eq!(chunked, whole);
+    }
+
+    #[test]
+    fn slack_copies_are_compared_only_to_allocated_index_blocks() {
+        let sample = std::fs::read("test_files/i30/Photos_I30").unwrap();
+        let mut records = index_records(&[sample.as_slice(), sample.as_slice()].concat());
+        let mut source = NativeIndex {
+            directory: PathBuf::new(),
+            file: PathBuf::new(),
+            size: 8192,
+            bitmap: Some((4096, vec![2])),
+        };
+        classify_native_records(&mut records, 0, &source);
+        assert!(
+            records[0]
+                .entries
+                .iter()
+                .all(|e| e.from_slack && e.copy_of_entry_in_use)
+        );
+        assert!(records[1].entries.iter().all(|e| !e.from_slack));
+        source.bitmap = Some((4096, vec![0]));
+        classify_native_records(&mut records, 0, &source);
+        assert!(
+            records
+                .iter()
+                .flat_map(|r| r.entries.iter().chain(&r.slack))
+                .all(|e| e.from_slack && !e.copy_of_entry_in_use)
+        );
     }
 
     #[test]
