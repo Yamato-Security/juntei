@@ -78,7 +78,12 @@ fn native_files(
     let mut files = BTreeMap::new();
     for index in indexes {
         if let Ok(relative) = index.directory.strip_prefix(&canonical) {
-            let dir = root.join(relative);
+            // The root's own index is `<root>:$INDEX_ALLOCATION:$I30`, not `<root>/:...`.
+            let dir = if relative.as_os_str().is_empty() {
+                root.to_path_buf()
+            } else {
+                root.join(relative)
+            };
             let source = format!("{}:$INDEX_ALLOCATION:$I30", dir.display());
             files.insert(index.file.clone(), (index, source));
         }
@@ -387,9 +392,12 @@ fn each_chunk(
 /// Raw carving treats every intact entry array as active. Once a bitmap is available,
 /// compare recovered names only with entries in blocks known to be allocated.
 fn classify_native_records(records: &mut [IndexRecord], base: u64, index: &NativeIndex) {
-    if records
-        .iter()
-        .all(|r| index.allocated(base + r.offset) == Some(true))
+    // Without a bitmap nothing is known about the blocks: keep the carving's classification,
+    // including the slack entries it found to copy an entry in use.
+    if index.bitmap.is_none()
+        || records
+            .iter()
+            .all(|r| index.allocated(base + r.offset) == Some(true))
     {
         return;
     }
@@ -773,6 +781,66 @@ mod tests {
         });
         assert!(read.is_ok());
         assert_eq!(chunked, whole);
+    }
+
+    #[test]
+    fn without_a_bitmap_the_carving_classification_is_kept() {
+        let sample = std::fs::read("test_files/i30/Photos_I30").unwrap();
+        let mut records = index_records(&sample);
+        let flags = |records: &[IndexRecord]| -> Vec<(bool, bool)> {
+            records
+                .iter()
+                .flat_map(|r| r.entries.iter().chain(&r.slack))
+                .map(|e| (e.from_slack, e.copy_of_entry_in_use))
+                .collect()
+        };
+        let carved = flags(&records);
+        // the sample has a slack copy of an entry in use, which must survive
+        assert!(carved.contains(&(true, true)));
+        let index = NativeIndex {
+            directory: PathBuf::new(),
+            file: PathBuf::new(),
+            size: sample.len() as u64,
+            bitmap: None,
+        };
+        classify_native_records(&mut records, 0, &index);
+        assert_eq!(flags(&records), carved);
+    }
+
+    #[test]
+    fn a_native_index_is_named_after_its_directory() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("host1");
+        std::fs::create_dir_all(root.join("Users/alice")).unwrap();
+        let canonical = root.canonicalize().unwrap();
+        let index = |directory: PathBuf, file: &str| NativeIndex {
+            directory,
+            file: dir.path().join(file),
+            size: 4096,
+            bitmap: None,
+        };
+        let manifest = dir.path().join("ImageIndexes.json");
+        let indexes = [
+            index(canonical.clone(), "root"),
+            index(canonical.join("Users/alice"), "alice"),
+            // another volume's directory is not under this root
+            index(dir.path().canonicalize().unwrap(), "outside"),
+        ];
+        std::fs::write(&manifest, serde_json::to_vec(&indexes).unwrap()).unwrap();
+        let files = native_files(&root, &manifest).unwrap();
+        let source = |file: &str| files[&dir.path().join(file)].1.clone();
+        assert_eq!(files.len(), 2);
+        assert_eq!(
+            source("root"),
+            format!("{}:$INDEX_ALLOCATION:$I30", root.display())
+        );
+        assert_eq!(
+            source("alice"),
+            format!(
+                "{}:$INDEX_ALLOCATION:$I30",
+                root.join("Users/alice").display()
+            )
+        );
     }
 
     #[test]
