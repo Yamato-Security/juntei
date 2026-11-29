@@ -111,7 +111,7 @@
   that is empty or only zeros, such as one whose blocks are all unused, is not staged. A directory
   that can't be listed, as with a damaged INDX record, is reported and still has its index staged.
   A file of the image named `$I30` is kept, and an index it keeps out is reported as an image read
-  problem. `defender-quarantine` and `defender-history` skip files named `$I30`. (@tuttimann)
+  problem. `defender-quarantine` and `defender-history` skip files named `$I30`. (#230) (@tuttimann)
 
 ## 1.1.0 [2026/11/11] - CODE BLUE Release
 
