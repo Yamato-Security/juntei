@@ -424,12 +424,12 @@ Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
 Input:
-  -d, --directory <EVIDENCE>  Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>     Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                  Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                   Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>        Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>   Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results
