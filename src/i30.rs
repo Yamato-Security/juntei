@@ -434,7 +434,14 @@ fn each_classified_chunk(
     native: Option<&NativeIndex>,
     mut each: impl FnMut(u64, Vec<IndexRecord>) -> Result<(), Failure>,
 ) -> Result<(), Failure> {
-    let bitmap = native.filter(|index| index.bitmap.is_some());
+    // Any other input (a disk image, unallocated space, an exported `$I30` file) keeps the
+    // carver's classification within each chunk: it is read once, and memory stays bounded by
+    // the chunk size however large the file is. A native index is one directory's stream, small
+    // enough to compare whole.
+    let Some(native) = native else {
+        return each_chunk(file, len, chunk, each);
+    };
+    let bitmap = Some(native).filter(|index| index.bitmap.is_some());
     let mut live = Vec::new();
     if len > chunk {
         // A slack copy can occur before or after its live entry, in any chunk of this stream.
@@ -983,6 +990,61 @@ mod tests {
                     .any(|e| e.name == name && e.copy_of_entry_in_use)
             );
         }
+    }
+
+    #[test]
+    fn other_inputs_are_read_once_and_classified_by_the_carver() {
+        /// Counts the bytes read through it.
+        struct Counting<R> {
+            inner: R,
+            read: u64,
+        }
+        impl<R: Read> Read for Counting<R> {
+            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+                let n = self.inner.read(buf)?;
+                self.read += n as u64;
+                Ok(n)
+            }
+        }
+        impl<R: Seek> Seek for Counting<R> {
+            fn seek(&mut self, pos: SeekFrom) -> io::Result<u64> {
+                self.inner.seek(pos)
+            }
+        }
+        let flags = |records: &[IndexRecord]| -> Vec<(String, bool, bool)> {
+            records
+                .iter()
+                .flat_map(|r| r.entries.iter().chain(&r.slack))
+                .map(|e| (e.name.clone(), e.from_slack, e.copy_of_entry_in_use))
+                .collect()
+        };
+        let sample = std::fs::read("test_files/i30/Photos_I30").unwrap();
+        let data = sample.repeat(4);
+        let len = data.len() as u64;
+        // a file larger than a chunk, without a native index: as the carver gives it, read once
+        let mut carved = Vec::new();
+        let mut file = Counting {
+            inner: io::Cursor::new(&data),
+            read: 0,
+        };
+        let result = each_chunk(&mut file, len, 4096, |_, batch| {
+            carved.extend(batch);
+            Ok(())
+        });
+        assert!(result.is_ok());
+        let once = file.read;
+        let mut classified = Vec::new();
+        let mut file = Counting {
+            inner: io::Cursor::new(&data),
+            read: 0,
+        };
+        let result = each_classified_chunk(&mut file, len, 4096, None, |_, batch| {
+            classified.extend(batch);
+            Ok(())
+        });
+        assert!(result.is_ok());
+        assert_eq!(file.read, once);
+        assert_eq!(flags(&classified), flags(&carved));
     }
 
     #[test]
