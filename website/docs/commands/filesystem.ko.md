@@ -67,8 +67,9 @@ Usage:
   juntei parse-ntfs i30 <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for $I30 files (with $I30 in their name, or starting with an INDX record)
-  -f, --file <FILE>      File path to one $I30 file (a directory's $INDEX_ALLOCATION:$I30 stream), or any file holding INDX records (a disk image, unallocated space)
+  -d, --directory <DIR>    Directory to search recursively for named $I30 exports or files starting with an INDX record
+  -f, --file <FILE>        File path to one $I30 file (a directory's $INDEX_ALLOCATION:$I30 stream), or any file holding INDX records (a disk image, unallocated space)
+      --input-kind <KIND>  Standalone input kind: auto (by filename), index (one directory per file), or raw (chunked carving) [default: auto]
 
 Filtering:
       --slack-only  Only the entries found in slack (possible deleted or renamed file names, and copies of entries in use)
@@ -91,6 +92,7 @@ Display Settings:
 juntei parse-ntfs i30 -f 'Users_$I30'
 juntei parse-ntfs i30 -d evidence/ -o i30.csv
 juntei parse-ntfs i30 -f 'Users_$I30' --slack-only --no-copies -t jsonl
+juntei parse-ntfs i30 -f export.bin --input-kind index --slack-only --no-copies -t jsonl
 juntei parse-ntfs i30 -f disk.raw -o carved-i30.csv
 ```
 
