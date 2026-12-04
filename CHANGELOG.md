@@ -94,6 +94,10 @@
 
 **Bug Fixes:**
 
+- `parse-ntfs i30` now matches slack copies across read boundaries in exported directory
+  indexes. Use `--input-kind index` for renamed exports or `--input-kind raw` for
+  single-pass carving. (#233) (@YamatoSecurity)
+
 - Skip non-Outlook files that share Outlook extensions during directory scans, including Tcl
   message catalogs. Keep explicit-file, unreadable-file and recognizable corrupt-container errors,
   and report the actual parser failure in automatic-parser manifests instead of timing footers.

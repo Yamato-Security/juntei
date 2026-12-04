@@ -20,7 +20,7 @@
 //! a disk image, unallocated space) is read in chunks.
 
 use crate::cli::RegistryOutputType;
-use crate::cli::{I30Options, I30OutputType};
+use crate::cli::{I30InputKind, I30Options, I30OutputType};
 use crate::color::JunteiColor;
 use crate::lnk::filetime;
 use crate::progress;
@@ -295,9 +295,44 @@ pub(crate) fn is_i30_file(path: &Path) -> bool {
     }
 }
 
-/// Whether a file name is a `$I30` file's.
+/// Names selected for discovery also include collector-specific filenames containing `$I30`.
 pub(crate) fn is_i30_name(name: &str) -> bool {
-    name.to_uppercase().contains("$I30")
+    let upper = name.to_ascii_uppercase();
+    upper.contains("$I30") || exported_index_name(&upper)
+}
+
+/// Conventional single-directory export names. A raw image may also start with INDX
+/// or contain "$I30" somewhere in its filename, so discovery alone is insufficient.
+fn exported_index_name(upper: &str) -> bool {
+    upper == "$I30"
+        || ["_$I30", "_I30", ".I30", ":$I30", ":$I30:$INDEX_ALLOCATION"]
+            .iter()
+            .any(|suffix| upper.ends_with(suffix))
+}
+
+enum IndexSource<'a> {
+    Directory(Option<&'a NativeIndex>),
+    Raw,
+}
+
+impl<'a> IndexSource<'a> {
+    fn resolve(path: &Path, kind: I30InputKind, native: Option<&'a NativeIndex>) -> Self {
+        if let Some(index) = native {
+            return Self::Directory(Some(index));
+        }
+        let is_index = match kind {
+            I30InputKind::Index => true,
+            I30InputKind::Raw => false,
+            I30InputKind::Auto => path.file_name().is_some_and(|name| {
+                exported_index_name(&name.to_string_lossy().to_ascii_uppercase())
+            }),
+        };
+        if is_index {
+            Self::Directory(None)
+        } else {
+            Self::Raw
+        }
+    }
 }
 
 /// Whether a file's first bytes are an INDX record's.
@@ -331,7 +366,8 @@ fn read_file(
     let mut file = File::open(path).map_err(Failure::Read)?;
     let len = file.metadata().map_err(Failure::Read)?.len();
     let mut found = 0;
-    each_classified_chunk(&mut file, len, CHUNK, native, |base, records| {
+    let input = IndexSource::resolve(path, opts.input_kind, native);
+    each_classified_chunk(&mut file, len, CHUNK, input, |base, records| {
         for record in &records {
             let allocation = native.and_then(|i| i.allocated(base + record.offset));
             found += 1;
@@ -431,17 +467,15 @@ fn each_classified_chunk(
     file: &mut (impl Read + Seek),
     len: u64,
     chunk: u64,
-    native: Option<&NativeIndex>,
+    source: IndexSource<'_>,
     mut each: impl FnMut(u64, Vec<IndexRecord>) -> Result<(), Failure>,
 ) -> Result<(), Failure> {
-    // Any other input (a disk image, unallocated space, an exported `$I30` file) keeps the
-    // carver's classification within each chunk: it is read once, and memory stays bounded by
-    // the chunk size however large the file is. A native index is one directory's stream, small
-    // enough to compare whole.
-    let Some(native) = native else {
+    // Unknown and raw inputs can span many directories or volumes. Keep their carving
+    // single-pass and avoid building a file-wide table of unrelated live entries.
+    let IndexSource::Directory(native) = source else {
         return each_chunk(file, len, chunk, each);
     };
-    let bitmap = Some(native).filter(|index| index.bitmap.is_some());
+    let bitmap = native.filter(|index| index.bitmap.is_some());
     let mut live = Vec::new();
     if len > chunk {
         // A slack copy can occur before or after its live entry, in any chunk of this stream.
@@ -838,7 +872,7 @@ mod tests {
             &mut io::Cursor::new(data),
             data.len() as u64,
             chunk,
-            index,
+            IndexSource::Directory(index),
             |_, batch| {
                 records.extend(batch);
                 Ok(())
@@ -993,7 +1027,7 @@ mod tests {
     }
 
     #[test]
-    fn other_inputs_are_read_once_and_classified_by_the_carver() {
+    fn raw_inputs_are_read_once_and_classified_by_the_carver() {
         /// Counts the bytes read through it.
         struct Counting<R> {
             inner: R,
@@ -1038,13 +1072,36 @@ mod tests {
             inner: io::Cursor::new(&data),
             read: 0,
         };
-        let result = each_classified_chunk(&mut file, len, 4096, None, |_, batch| {
+        let result = each_classified_chunk(&mut file, len, 4096, IndexSource::Raw, |_, batch| {
             classified.extend(batch);
             Ok(())
         });
         assert!(result.is_ok());
         assert_eq!(file.read, once);
         assert_eq!(flags(&classified), flags(&carved));
+    }
+
+    #[test]
+    fn auto_mode_uses_only_the_export_basename() {
+        for path in [
+            "$i30",
+            "Users_$I30",
+            "Photos_I30",
+            "dir.i30",
+            "dir:$I30:$INDEX_ALLOCATION",
+        ] {
+            assert!(is_i30_name(path));
+            assert!(matches!(
+                IndexSource::resolve(Path::new(path), I30InputKind::Auto, None),
+                IndexSource::Directory(None)
+            ));
+        }
+        for path in ["full_$I30.raw", "$I30/disk.img", "exported.bin"] {
+            assert!(matches!(
+                IndexSource::resolve(Path::new(path), I30InputKind::Auto, None),
+                IndexSource::Raw
+            ));
+        }
     }
 
     #[test]

@@ -10849,6 +10849,110 @@ fn i30_triage() -> tempfile::TempDir {
 }
 
 #[test]
+fn i30_exported_copies_across_chunk_boundary() {
+    use std::io::{Seek, SeekFrom, Write};
+
+    const FAR: u64 = (64 << 20) + (128 << 10); // beyond the first chunk and its lookahead
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Photos_$I30");
+    let sample = std::fs::read(repo(PHOTOS_I30)).unwrap();
+    let name = "東京タワー.jpg";
+    let encoded: Vec<_> = name.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let at = sample
+        .windows(encoded.len())
+        .position(|s| s == encoded)
+        .unwrap();
+    let mut renamed = sample.clone();
+    // The original name survives in slack; only the other block has its live entry.
+    renamed[at..at + 2].copy_from_slice(&('北' as u16).to_le_bytes());
+
+    for recovered_at in [0, FAR] {
+        let mut output = std::fs::File::create(&path).unwrap();
+        for offset in [0, FAR] {
+            let mut block = if offset == recovered_at {
+                &renamed
+            } else {
+                &sample
+            }
+            .clone();
+            block[16..24].copy_from_slice(&(offset / 4096).to_le_bytes());
+            output.seek(SeekFrom::Start(offset)).unwrap();
+            output.write_all(&block).unwrap();
+        }
+        drop(output);
+
+        let result = run(&[
+            "parse-ntfs",
+            "i30",
+            "-f",
+            path.to_str().unwrap(),
+            "-t",
+            "csv",
+        ]);
+        assert_eq!(result.code, 0, "{}", result.stderr);
+        let mut csv = csv::Reader::from_reader(result.stdout.as_bytes());
+        let rows: Vec<_> = csv
+            .deserialize::<std::collections::HashMap<String, String>>()
+            .map(Result::unwrap)
+            .collect();
+        let matches: Vec<_> = rows
+            .iter()
+            .filter(|r| r["RecordOffset"] == recovered_at.to_string() && r["Filename"] == name)
+            .collect();
+        assert_eq!(matches.len(), 1);
+        assert_eq!(matches[0]["FromSlack"], "True");
+        assert_eq!(matches[0]["CopyOfEntryInUse"], "True");
+        assert_eq!(matches[0]["IndexBlockAllocated"], "");
+
+        let result = run(&[
+            "parse-ntfs",
+            "i30",
+            "-d",
+            dir.path().to_str().unwrap(),
+            "--slack-only",
+            "--no-copies",
+            "-t",
+            "jsonl",
+        ]);
+        assert_eq!(result.code, 0, "{}", result.stderr);
+        let rows = json_documents(&result.stdout);
+        assert_eq!(rows.len(), 2);
+        assert!(
+            rows.iter()
+                .all(|row| row["Filename"] == "桜.jpg" && row["CopyOfEntryInUse"] == false)
+        );
+    }
+
+    // The same bytes with an ambiguous name keep raw carving by default. An explicit
+    // input kind can override either filename convention.
+    let keeps_copy = |file: &Path, kind: Option<&str>| {
+        let mut args = vec![
+            "parse-ntfs",
+            "i30",
+            "-f",
+            file.to_str().unwrap(),
+            "--slack-only",
+            "--no-copies",
+            "-t",
+            "jsonl",
+        ];
+        if let Some(kind) = kind {
+            args.extend(["--input-kind", kind]);
+        }
+        let result = run(&args);
+        assert_eq!(result.code, 0, "{}", result.stderr);
+        let rows = json_documents(&result.stdout);
+        rows.iter()
+            .any(|r| r["Filename"] == name && r["RecordOffset"] == FAR)
+    };
+    assert!(keeps_copy(&path, Some("raw")));
+    let ambiguous = dir.path().join("unknown.raw");
+    std::fs::rename(&path, &ambiguous).unwrap();
+    assert!(keeps_copy(&ambiguous, None));
+    assert!(!keeps_copy(&ambiguous, Some("index")));
+}
+
+#[test]
 fn i30_summary_on_the_terminal() {
     let r = run(&["parse-ntfs", "i30", "-f", LOGS_I30, "-K"]);
     assert_eq!(r.code, 0, "{}", r.stderr);

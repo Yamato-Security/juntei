@@ -1338,6 +1338,14 @@ pub enum I30OutputType {
     Jsonl,
 }
 
+#[derive(ValueEnum, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum I30InputKind {
+    #[default]
+    Auto,
+    Index,
+    Raw,
+}
+
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct I30Options {
@@ -1345,13 +1353,17 @@ pub struct I30Options {
     #[arg(long, hide = true)]
     pub(crate) image_indexes: Option<PathBuf>,
 
-    /// Directory to search recursively for $I30 files (with $I30 in their name, or starting with an INDX record)
+    /// Directory to search recursively for named $I30 exports or files starting with an INDX record
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
     /// File path to one $I30 file (a directory's $INDEX_ALLOCATION:$I30 stream), or any file holding INDX records (a disk image, unallocated space)
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
+
+    /// Standalone input kind: auto (by filename), index (one directory per file), or raw (chunked carving)
+    #[arg(help_heading = Some("Input"), long, value_name = "KIND", value_enum, hide_possible_values = true, default_value = "auto", display_order = 102)]
+    pub input_kind: I30InputKind,
 
     /// Only the entries found in slack (possible deleted or renamed file names, and copies of entries in use)
     #[arg(help_heading = Some("Filtering"), long, display_order = 200)]
