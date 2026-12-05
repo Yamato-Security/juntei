@@ -30,6 +30,12 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Compressed with gzip: any output name ending in .gz
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -71,15 +77,35 @@ Auf eine eigenständige Eingabe wird durch ihren Dateinamen verwiesen. Eingaben 
 | `TimestampType` | Bedeutung des Zeitstempels, etwa `MFT SI Data modified`. |
 | `User` | Gespeichertes Konto oder SID, sofern verfügbar; kann leer sein. |
 | `Path` | Betroffene Datei, Registrierungsschlüssel oder anderes artefaktspezifisches Objekt. |
-| `Message` | Kurzbeschreibung für Timeline-Betrachter. |
+| `Message` | Kurzbeschreibung für Timeline-Betrachter. Das native Profil lässt das Feld leer, wenn es nur `TimestampType: Path` wiederholen würde; das Timesketch-Profil füllt es immer. |
 | `SourceFile` | Beweisrelativer Rohquellenverweis oder ein relativer Quellenbezeichner, wenn dessen Wurzel unbekannt ist; andernfalls der oben beschriebene Fallback für geparste Dateien. |
 | `SourceField` | Tatsächlich verwendetes Parser-Feld oder verschachtelte Position des Zeitstempels. |
 | `RecordID` | Artefaktspezifische Datensatzkennung; nicht zwingend eine EVTX-Datensatz-ID. |
-| `Details` | Strukturierter Kontext: Originalzeit, Genauigkeit, Zeitbasis/-rolle, geparste Datei, Eingabedatensatz/-position und verfügbare Wiederherstellungs-/Regelmetadaten. |
+| `Details` | Strukturierter Kontext: Originalzeit, Genauigkeit, Zeitbasis/-rolle, geparste Datei, Eingabedatensatz/-position und verfügbare Wiederherstellungs-/Regelmetadaten. Werte, die ihrem Standardwert entsprechen, werden weggelassen, wie unten aufgeführt. |
 
 In CSV ist `Details` eine zitierte JSON-Zelle, in JSONL ein Objekt. Das Timesketch-Profil benennt `Timestamp`, `TimestampType` und `Message` in `datetime`, `timestamp_desc` und `message` um; die übrigen Herkunftsfelder bleiben erhalten. Dies sind die [drei erforderlichen Timesketch-Importfelder](https://timesketch.org/guides/user/import-from-json-csv/).
 
-`Details` enthält ausgewählten Kontext statt vollständiger Binärdaten oder sämtlicher nativer Felder. Lange Zeichenfolgen und Strukturen werden begrenzt und mit `ProjectionOmitted` markiert. `Details.ParsedFile`, `InputRecord` und `Location` führen zum vollständigen Datensatz. Bei CSV zählt die Nummer CSV-Datensätze nach der Kopfzeile, keine physischen Zeilen in Zellen; bei JSONL Zeilen und bei JSON Dokumentnummer plus verschachtelte Position.
+`Details` enthält ausgewählten Kontext statt vollständiger Binärdaten oder sämtlicher nativer Felder. Lange Zeichenfolgen und Strukturen werden begrenzt und mit `ProjectionOmitted` markiert. `Details.ParsedFile`, `InputRecord` und, falls vorhanden, `Location` führen zum vollständigen Datensatz. Bei CSV zählt die Nummer CSV-Datensätze nach der Kopfzeile, keine physischen Zeilen in Zellen; bei JSONL Zeilen und bei JSON Dokumentnummer plus verschachtelte Position.
+
+### In `Details` weggelassene Werte { #values-left-out-of-details }
+
+Damit die Timeline klein bleibt, lässt `Details` einen Wert weg, der seinem Standardwert entspricht oder eine andere Spalte wiederholt. Ein fehlender Schlüssel bedeutet:
+
+| Schlüssel | Bedeutung, wenn er fehlt |
+|---|---|
+| `Location` | Leer. |
+| `RawSourceAvailable` | `true`. |
+| `TimeBasis` | `Explicit UTC offset`: Der Originalwert hatte einen UTC-Offset oder `Z`. |
+| `Image` | Das Abbild, das am Anfang von `SourceFile` vor `!` genannt ist. |
+| `OriginalTimestamp` | `Timestamp` mit so vielen Nachkommastellen, wie `TimePrecision` angibt, endend auf `Z`. |
+| MFT `EntryNum`, `SN` | Die Eintrags- und Sequenznummer aus `RecordID` (`MFT:<entry>:<sequence>`). |
+| MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
+| MFT `InUse` | `True`. |
+| MFT `SI-Flags` | `None`. |
+
+Diese MFT-Standardwerte gelten für die MFT-CSV von Juntei, die diese Spalten immer enthält. Native MFT-JSON-Datensätze haben keine solchen Felder, daher führen ihre Ereignisse sie nie auf.
+
+`TimePrecision` gibt die Einheit der letzten gespeicherten Ziffer an: `1s`, `100ms`, `10ms`, `1ms`, `100us`, `10us`, `1us`, `100ns`, `10ns` oder `1ns`, bei einem Datum `day`. Die Angabe beschreibt den gespeicherten Wert, nicht die Auflösung der Uhr, die ihn geschrieben hat.
 
 ## Bedeutung der Zeitangaben { #what-the-times-mean }
 
@@ -87,7 +113,7 @@ Ein Zeitstempel beschreibt ein gespeichertes Objekt und beweist allein weder Aus
 
 | Artefakte | Interpretation in der Timeline |
 |---|---|
-| MFT | Getrennte SI-/FN-Zeiten für Änderung, Zugriff, Metadatenänderung und Erstellung; benannte FN-Attribute bleiben unterscheidbar. Mit `--sort` werden wiederholte SI-Felder zusammengeführt; gemeinsame Basisdateizeiten von ADS-Zeilen entfallen in beiden Modi. Wiederhergestellte Namen aus FILE-Datensatz-Slack erhalten eigene wiederhergestellte FN-Ereignisse. |
+| MFT | Getrennte SI-/FN-Zeiten für Änderung, Zugriff, Metadatenänderung und Erstellung; benannte FN-Attribute bleiben unterscheidbar. Mit `--sort` werden wiederholte SI-Felder zusammengeführt; gemeinsame Basisdateizeiten von ADS-Zeilen entfallen in beiden Modi. Wiederhergestellte Namen aus FILE-Datensatz-Slack erhalten eigene wiederhergestellte FN-Ereignisse. Ein 8.3-Kurzname, dessen FN-Zeiten alle mit denen seines Langnamens im selben Verzeichnis übereinstimmen, wird als `Details.ShortName` an den Ereignissen des Langnamens vermerkt statt als eigene Ereignisse; ein Kurzname mit einer abweichenden Zeit behält seine eigenen Ereignisse. |
 | I30 | Gespeicherte FN-/Indexmetadaten mit verfügbarem Slack-/Wiederherstellungskontext, keine Zeitpunkte des Schreibens des Verzeichnisindexes. |
 | USN-Journal | Journalzeit und Änderungsgründe; ein Datensatz kann mehrere Änderungen beschreiben, ohne deren exakten Beginn festzuhalten. |
 | LogFile | Gespeicherte Redo-/Undo-Zeitschnappschüsse und Dateinamenmetadaten bleiben getrennt. LSNs und Dateioffsets sind Kennungen, keine Datumswerte. |
@@ -117,7 +143,9 @@ Ein Zeitstempel beschreibt ein gespeichertes Objekt und beweist allein weder Aus
 | Persistence Hunter | Schlüssel-Schreib- und korrelierte Änderungszeiten. Ein Fund beweist allein weder zeitlich bestimmte Installation noch Kompromittierung. |
 | Hayabusa | Ereignis-/Alarmzeit mit Regel, Schweregrad, Kanal, Ereignis-ID und Kontext. Verschiedene Regeln und Korrelationszeilen bleiben getrennt. |
 
-Der Standardexport enthält alle Zeitstempelprojektionen, auch wiederholte Metadaten. Er sortiert nicht global und führt keine Duplikate zusammen. Mit `--sort` werden doppelte Projektionen zusammengeführt; die Ausgabe kann dadurch weniger Zeilen haben als ein unsortierter Export derselben Eingaben. Gleiche Zeiten mit unterschiedlicher Bedeutung oder Herkunft bleiben in beiden Modi erhalten. Die Duplikatidentität berücksichtigt Rechner, Quelle, Artefakt, Datensatz, Zeitrolle und Wiederherstellungszustand. Zusammengeführte Zeilen enthalten `DuplicateCount` und begrenzte Alternativpfade/-felder. Ähnlichkeit allein führt nie zum Zusammenführen verschiedener Quellen. Bei unbekannter Rohquelle verhindert die Eingabedatensatzkennung das Vermischen verschiedener Erfassungen.
+Der Standardexport enthält jede Zeitstempelprojektion, auch wiederholte Metadaten; nur die FN-Zeiten eines 8.3-Kurznamens, die die seines Langnamens wiederholen, werden wie oben beschrieben einmal geschrieben. Er sortiert nicht global und führt keine Duplikate zusammen. Mit `--sort` werden doppelte Projektionen zusammengeführt; die Ausgabe kann dadurch weniger Zeilen haben als ein unsortierter Export derselben Eingaben. Gleiche Zeiten mit unterschiedlicher Bedeutung oder Herkunft bleiben in beiden Modi erhalten. Die Duplikatidentität berücksichtigt Rechner, Quelle, Artefakt, Datensatz, Zeitrolle und Wiederherstellungszustand. Zusammengeführte Zeilen enthalten `DuplicateCount` und begrenzte Alternativpfade/-felder. Ähnlichkeit allein führt nie zum Zusammenführen verschiedener Quellen. Bei unbekannter Rohquelle verhindert die Eingabedatensatzkennung das Vermischen verschiedener Erfassungen.
+
+`--merge-times` schreibt die Ereignisse eines Datensatzes mit derselben Zeit in eine Zeile, wenn sie sich nur in Bedeutung und Quellfeld unterscheiden. `TimestampType` und `SourceField` listen dann jeden zusammengeführten Wert in Projektionsreihenfolge auf, getrennt durch ` | `, zum Beispiel `MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`. Ein Filter nach einer einzelnen Bedeutung muss innerhalb dieser Liste danach suchen. Ereignisse mit abweichendem Pfad, abweichender Quelle oder abweichenden `Details` bleiben in eigenen Zeilen.
 
 ### Genauigkeit, Ortszeiten und Annahmen { #precision-local-times-and-assumptions }
 
@@ -141,9 +169,9 @@ Standardmäßig sind zwei optionale Kategorien ausgeschlossen:
 
 ## Ausgegebene und übersprungene Datensätze { #output-and-skipped-records }
 
-Der Befehl schreibt **nur die mit `-o` ausgewählte Zeitleiste** in dem mit `-t` gewählten Format (standardmäßig `csv` oder `jsonl`). Es werden keine zeitunabhängigen Diagnose- oder Zusammenfassungs-Begleitdateien oder datensatzbezogenen Diagnose-Spools erstellt. Vorhandene Begleitdateien aus früheren Läufen bleiben unberührt.
+Der Befehl schreibt **nur die mit `-o` ausgewählte Zeitleiste** in dem mit `-t` gewählten Format (standardmäßig `csv` oder `jsonl`). Es werden keine zeitunabhängigen Diagnose- oder Zusammenfassungs-Begleitdateien oder datensatzbezogenen Diagnose-Spools erstellt. Vorhandene Begleitdateien aus früheren Läufen bleiben unberührt. Ein Ausgabename mit der Endung `.gz`, etwa `SuperTimeline.csv.gz`, schreibt die Zeitleiste gzip-komprimiert. Werkzeuge wie DuckDB, Python und `zcat` lesen sie direkt; für einen Betrachter, der nur unkomprimierte Dateien öffnet, muss sie zuerst entpackt werden.
 
-Die Terminalzusammenfassung meldet die Anzahl der Zeitleistenereignisse und nicht zeitgesteuerten Datensätze. Ungültige Zeitstempel ungleich Null und die Anzahl der nicht aufgelösten Zeitzonen werden separat angezeigt. Mit `--sort` wird auch die Anzahl der konsolidierten Duplikate gemeldet. Behalten Sie die ursprünglichen Analyseergebnisse für Datensätze bei, die kein Zeitachsenereignis erzeugen, und für den gesamten Artefaktkontext.
+Die Terminalzusammenfassung meldet die Anzahl der Zeitleistenereignisse und nicht zeitgesteuerten Datensätze. Ungültige Zeitstempel ungleich Null und die Anzahl der nicht aufgelösten Zeitzonen werden separat angezeigt. Mit `--sort` wird auch die Anzahl der konsolidierten Duplikate gemeldet. Außerdem meldet sie, wie viele Kurznamenzeiten beim Langnamen vermerkt wurden, und mit `--merge-times`, wie viele Ereignisse in die Zeile eines anderen Ereignisses zusammengeführt wurden. Behalten Sie die ursprünglichen Analyseergebnisse für Datensätze bei, die kein Zeitachsenereignis erzeugen, und für den gesamten Artefaktkontext.
 
 Gültige Daten, die auf eine begründete Zeitzonenannahme warten, gelten als unaufgelöste Zeitzonen und nicht als ungültige Zeitstempel. Es wird kein Zeitstempel erfunden und Datensätze ohne nutzbare zugeordnete Zeit werden nicht als synthetische Epochenereignisse in die Zeitleiste eingefügt.
 

@@ -30,6 +30,12 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Compressed with gzip: any output name ending in .gz
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -71,15 +77,35 @@ Bağımsız bir girişe dosya adıyla başvurulur. Aynı dosya adına sahip giri
 | `TimestampType` | `MFT SI Data modified` gibi zaman damgasının anlamı. |
 | `User` | Varsa kayıtlı hesap veya SID; boş olabilir. |
 | `Path` | İlgili dosya, kayıt defteri anahtarı veya artefakta özgü nesne. |
-| `Message` | Zaman çizelgesi görüntüleyicisi için kısa açıklama. |
+| `Message` | Zaman çizelgesi görüntüleyicisi için kısa açıklama. Yerel profil, yalnızca `TimestampType: Path` tekrarı olacaksa bunu boş bırakır; Timesketch profili her zaman doldurur. |
 | `SourceFile` | Kanıta dayalı ham kaynak referansı veya kökü bilinmediğinde göreceli kaynak tanımlayıcı; aksi takdirde yukarıda açıklanan ayrıştırılmış dosya geri dönüşü. |
 | `SourceField` | Zamanı sağlayan tam alan veya iç içe konum. |
 | `RecordID` | Artefakta özgü kayıt kimliği; mutlaka EVTX kayıt ID değeri değildir. |
-| `Details` | Özgün zaman, hassasiyet, zaman temeli/rolü, dosya, kayıt/konum ve kurtarma/kural metaverilerinin yapılandırılmış bağlamı. |
+| `Details` | Özgün zaman, hassasiyet, zaman temeli/rolü, dosya, kayıt/konum ve kurtarma/kural metaverilerinin yapılandırılmış bağlamı. Varsayılan değerindeki öğeler, aşağıda listelendiği gibi yazılmaz. |
 
 CSV içinde `Details`, tırnaklı JSON hücresidir; JSONL içinde nesnedir. Timesketch profili `Timestamp`, `TimestampType`, `Message` alanlarını `datetime`, `timestamp_desc`, `message` olarak adlandırır; diğer kaynak alanlarını korur. Bunlar [Timesketch'in zorunlu üç alanıdır](https://timesketch.org/guides/user/import-from-json-csv/).
 
-`Details` tüm ikili veriyi ve yerel alanları değil, seçilen bağlamı içerir. Uzun metin ve yapılar sınırlandırılıp `ProjectionOmitted` ile işaretlenir. Tam kayıt için `Details.ParsedFile`, `InputRecord`, `Location` kullanılır. CSV numarası başlıktan sonraki CSV kayıtlarını sayar, hücre içindeki fiziksel satırları değil. JSONL için satır; JSON için üst belge numarası ve iç konumdur.
+`Details` tüm ikili veriyi ve yerel alanları değil, seçilen bağlamı içerir. Uzun metin ve yapılar sınırlandırılıp `ProjectionOmitted` ile işaretlenir. Tam kayıt için `Details.ParsedFile`, `InputRecord` ve varsa `Location` kullanılır. CSV numarası başlıktan sonraki CSV kayıtlarını sayar, hücre içindeki fiziksel satırları değil. JSONL için satır; JSON için üst belge numarası ve iç konumdur.
+
+### `Details` içinde yazılmayan değerler { #values-left-out-of-details }
+
+Zaman çizelgesini küçük tutmak için `Details`, varsayılan değerindeki veya başka bir sütunu tekrarlayan değerleri yazmaz. Bulunmayan bir anahtarın anlamı:
+
+| Anahtar | Yoksa |
+|---|---|
+| `Location` | Boş. |
+| `RawSourceAvailable` | `true`. |
+| `TimeBasis` | `Explicit UTC offset`: özgün değerde UTC ofseti veya `Z` vardı. |
+| `Image` | `SourceFile` başında, `!` öncesinde adı geçen görüntü. |
+| `OriginalTimestamp` | `TimePrecision` değerinin verdiği kadar ondalık basamakla yazılmış, `Z` ile biten `Timestamp`. |
+| MFT `EntryNum`, `SN` | `RecordID` içindeki giriş ve sıra numaraları (`MFT:<entry>:<sequence>`). |
+| MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
+| MFT `InUse` | `True`. |
+| MFT `SI-Flags` | `None`. |
+
+Bu MFT varsayılanları, bu sütunları her zaman içeren Juntei MFT CSV çıktısı için geçerlidir. Yerel MFT JSON kayıtlarında bu alanlar yoktur; bu nedenle olayları bunları hiçbir zaman listelemez.
+
+`TimePrecision` kaydedilen son basamağın birimini verir: `1s`, `100ms`, `10ms`, `1ms`, `100us`, `10us`, `1us`, `100ns`, `10ns` veya `1ns`; tarih için `day`. Kaydedilen değeri tanımlar, onu yazan saatin çözünürlüğünü değil.
 
 ## Zamanların anlamı { #what-the-times-mean }
 
@@ -87,7 +113,7 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 
 | Artefaktlar | Zaman çizelgesindeki yorum |
 |---|---|
-| MFT | SI/FN değiştirme, erişim, metaveri değişimi ve oluşturma zamanları ayrıdır; adlandırılmış FN öznitelikleri korunur. `--sort` ile yinelenen SI alanları birleştirilir. ADS satırlarının ortak temel dosya zamanları her iki modda da dışlanır. FILE kayıt boşluğundan kurtarılan adlar ayrı kurtarılmış FN olaylarıdır. |
+| MFT | SI/FN değiştirme, erişim, metaveri değişimi ve oluşturma zamanları ayrıdır; adlandırılmış FN öznitelikleri korunur. `--sort` ile yinelenen SI alanları birleştirilir. ADS satırlarının ortak temel dosya zamanları her iki modda da dışlanır. FILE kayıt boşluğundan kurtarılan adlar ayrı kurtarılmış FN olaylarıdır. Aynı dizinde tüm FN zamanları uzun adınınkilerle eşleşen bir 8.3 kısa ad, ayrı olaylar yerine uzun adın olaylarında `Details.ShortName` olarak yazılır; herhangi bir zamanı farklı olan kısa ad kendi olaylarını korur. |
 | I30 | Kaydedilmiş FN/indeks metaverileri ve varsa boşluk/kurtarma bağlamı; dizin indeksinin yazılma zamanı değildir. |
 | USN Günlüğü | Günlük zamanı ve değişiklik nedenleri; bir kayıt birden fazla değişikliği tam başlangıç saati olmadan açıklayabilir. |
 | LogFile | Saklı redo/undo zaman görüntüleri ve dosya adları ayrı tutulur. LSN ve dosya ofsetleri kimliktir, tarihe çevrilmez. |
@@ -117,7 +143,9 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | Persistence Hunter | Destekleyici anahtar yazımı ve ilişkili değişim. Bulgu tek başına zamanlanmış kurulum veya ihlal hükmü değildir. |
 | Hayabusa | Kural, seviye, kanal, olay ID ve bağlamla olay/uyarı zamanı. Farklı kurallar ve korelasyon satırları ayrı kalır. |
 
-Varsayılan dışa aktarım, yinelenen metaveriler dahil zaman damgalarından üretilen tüm olayları korur; genel sıralama yapmaz ve yinelenenleri birleştirmez. `--sort` ile yinelenen olaylar birleştirildiğinden aynı girdilerin sıralanmamış dışa aktarımından daha az satır çıkabilir. Eşit zamanlı fakat anlamı veya kaynağı farklı olaylar her iki modda da korunur. Kimlik; bilgisayar, kaynak, artefakt, kayıt, zaman anlamı ve kurtarma durumunu içerir. Birleştirmeler `DuplicateCount` ve sınırlı alternatif referansları taşır. Yalnızca benzer yol/zamanla farklı kaynaklar birleşmez. Ham kaynak yoksa girdi kimliği ayrı toplamaları korur.
+Varsayılan dışa aktarım, yinelenen metaveriler dahil zaman damgalarından üretilen her olayı korur; yalnızca 8.3 kısa adın uzun adınkini tekrarlayan FN zamanları, yukarıda açıklandığı gibi bir kez yazılır. Genel sıralama yapmaz ve yinelenenleri birleştirmez. `--sort` ile yinelenen olaylar birleştirildiğinden aynı girdilerin sıralanmamış dışa aktarımından daha az satır çıkabilir. Eşit zamanlı fakat anlamı veya kaynağı farklı olaylar her iki modda da korunur. Kimlik; bilgisayar, kaynak, artefakt, kayıt, zaman anlamı ve kurtarma durumunu içerir. Birleştirmeler `DuplicateCount` ve sınırlı alternatif referansları taşır. Yalnızca benzer yol/zamanla farklı kaynaklar birleşmez. Ham kaynak yoksa girdi kimliği ayrı toplamaları korur.
+
+`--merge-times`, bir kaydın aynı zamandaki olayları yalnızca anlam ve kaynak alanı bakımından farklıysa bunları tek satıra yazar. Bu durumda `TimestampType` ve `SourceField`, birleştirilen tüm değerleri yansıtma sırasıyla ` | ` ile ayırarak listeler; örneğin `MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`. Tek bir anlamı arayan filtre onu liste içinde aramalıdır. Yolu, kaynağı veya `Details` değeri farklı olaylar kendi satırlarında kalır.
 
 ### Hassasiyet, yerel saat ve varsayımlar { #precision-local-times-and-assumptions }
 
@@ -141,9 +169,9 @@ Yalnızca tarihler de bu seçeneği gerektirir; gece yarısı **gün hassasiyetl
 
 ## Çıktı ve atlanan kayıtlar { #output-and-skipped-records }
 
-Komut, **yalnızca `-o` ile seçilen zaman çizelgesini**, `-t` (varsayılan olarak `csv` veya `jsonl`) ile seçilen formatta yazar. Zamanlanmamış, tanılayıcı veya özet tamamlayıcı dosyalar ya da kayıt başına tanılama biriktiricileri oluşturmaz. Daha önceki çalıştırmalardan mevcut tamamlayıcı dosyalara dokunulmaz.
+Komut, **yalnızca `-o` ile seçilen zaman çizelgesini**, `-t` (varsayılan olarak `csv` veya `jsonl`) ile seçilen formatta yazar. Zamanlanmamış, tanılayıcı veya özet tamamlayıcı dosyalar ya da kayıt başına tanılama biriktiricileri oluşturmaz. Daha önceki çalıştırmalardan mevcut tamamlayıcı dosyalara dokunulmaz. `SuperTimeline.csv.gz` gibi `.gz` ile biten bir çıktı adı, zaman çizelgesini gzip ile sıkıştırılmış olarak yazar. DuckDB, Python ve `zcat` gibi araçlar onu doğrudan okur; yalnızca sıkıştırılmamış dosyaları açabilen bir görüntüleyici için önce sıkıştırmanın açılması gerekir.
 
-Terminal özeti, zaman çizelgesi olaylarının ve zamanlanmamış kayıtların sayısını rapor eder. Sıfırdan farklı geçersiz zaman damgası ve çözümlenmemiş saat dilimi sayıları ayrı ayrı gösterilir. `--sort` ile birleştirilmiş kopyaların sayısını da rapor eder. Bir zaman çizelgesi olayı oluşturmayan kayıtlar ve tüm yapı bağlamı için orijinal ayrıştırılmış sonuçları saklayın.
+Terminal özeti, zaman çizelgesi olaylarının ve zamanlanmamış kayıtların sayısını rapor eder. Sıfırdan farklı geçersiz zaman damgası ve çözümlenmemiş saat dilimi sayıları ayrı ayrı gösterilir. `--sort` ile birleştirilmiş kopyaların sayısını da rapor eder. Uzun adda tutulan kısa ad zamanlarının sayısını ve `--merge-times` ile başka bir olayın satırına birleştirilen olayların sayısını da bildirir. Bir zaman çizelgesi olayı oluşturmayan kayıtlar ve tüm yapı bağlamı için orijinal ayrıştırılmış sonuçları saklayın.
 
 Gerekçeli bir saat dilimi varsayımını bekleyen geçerli tarihler, geçersiz zaman damgaları yerine çözümlenmemiş saat dilimleri olarak sayılır. Hiçbir zaman damgası icat edilmez ve kullanılabilir bir eşlenmiş zamanı olmayan kayıtlar, sentetik çağ olayları olarak zaman çizelgesine eklenmez.
 

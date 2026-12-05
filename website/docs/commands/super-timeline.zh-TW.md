@@ -30,6 +30,12 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Compressed with gzip: any output name ending in .gz
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -71,15 +77,35 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | `TimestampType` | 說明該時間戳記代表的意義，例如 `MFT SI Data modified`。 |
 | `User` | 轉換器能取得時所記錄的帳戶或 SID；可能為空白。 |
 | `Path` | 受影響的檔案、登錄機碼，或其他跡證特有的物件。 |
-| `Message` | 供時間軸檢視器顯示的簡短說明。 |
+| `Message` | 供時間軸檢視器顯示的簡短說明。若內容只會重複 `TimestampType: Path`，原生設定檔會將其留空；Timesketch 設定檔則一律會填入。 |
 | `SourceFile` | 相對於證據的原始來源參照；若其根目錄不明，則為相對的來源識別碼；兩者皆無時，則為前述以剖析後檔案替代的參照。 |
 | `SourceField` | 該時間戳記所取自的確切剖析欄位或巢狀位置。 |
 | `RecordID` | 跡證特有的記錄識別值。不一定是 EVTX 的 Record ID。 |
-| `Details` | 結構化的脈絡，包括原始時間戳記、精度、時間基準、時間角色、剖析後的檔案、輸入記錄／位置，以及可取得的復原／規則中繼資料。 |
+| `Details` | 結構化的脈絡，包括原始時間戳記、精度、時間基準、時間角色、剖析後的檔案、輸入記錄／位置，以及可取得的復原／規則中繼資料。維持預設值的項目會省略，如下文所列。 |
 
 在 CSV 中，`Details` 是一個加上引號的 JSON 儲存格；在 JSONL 中則是物件。Timesketch 設定檔會將 `Timestamp`、`TimestampType` 與 `Message` 分別改為 `datetime`、`timestamp_desc` 與 `message`，同時保留其他出處欄位。這三個欄位就是 [Timesketch 匯入時必要的三個欄位](https://timesketch.org/guides/user/import-from-json-csv/)。
 
-`Details` 刻意只包含經過挑選的脈絡，而不是完整的二進位資料或原生記錄的每個欄位。過長的字串、陣列與物件會受到大小限制，並標記為 `ProjectionOmitted`。若要檢視完整的原生記錄，請查閱 `Details.ParsedFile`、`InputRecord` 與 `Location`。對 CSV 而言，記錄編號計算的是標題列之後的 CSV 記錄，而不是加上引號的儲存格內的實體行。對 JSONL 而言，它是行號；對 JSON 而言，它是頂層文件的編號再加上巢狀位置。
+`Details` 刻意只包含經過挑選的脈絡，而不是完整的二進位資料或原生記錄的每個欄位。過長的字串、陣列與物件會受到大小限制，並標記為 `ProjectionOmitted`。若要檢視完整的原生記錄，請查閱 `Details.ParsedFile`、`InputRecord`，以及（若有的話）`Location`。對 CSV 而言，記錄編號計算的是標題列之後的 CSV 記錄，而不是加上引號的儲存格內的實體行。對 JSONL 而言，它是行號；對 JSON 而言，它是頂層文件的編號再加上巢狀位置。
+
+### `Details` 中省略的值 { #values-left-out-of-details }
+
+為了讓時間軸保持精簡，`Details` 會省略維持預設值或與其他欄位重複的值。缺少某個鍵時，其意義如下：
+
+| 鍵 | 缺少時的意義 |
+|---|---|
+| `Location` | 空白。 |
+| `RawSourceAvailable` | `true`。 |
+| `TimeBasis` | `Explicit UTC offset`：原始值帶有 UTC 時差或 `Z`。 |
+| `Image` | `SourceFile` 開頭、`!` 之前所指名的映像檔。 |
+| `OriginalTimestamp` | 將 `Timestamp` 的小數寫到 `TimePrecision` 所示的位數，並以 `Z` 結尾的值。 |
+| MFT `EntryNum`、`SN` | `RecordID`（`MFT:<entry>:<sequence>`）中的項目編號與序號。 |
+| MFT `HasADS`、`uSecZeros`、`SI<FN`、`Copied` | `False`。 |
+| MFT `InUse` | `True`。 |
+| MFT `SI-Flags` | `None`。 |
+
+這些 MFT 預設值適用於 Juntei 的 MFT CSV，該 CSV 一律含有這些欄位。原生 MFT JSON 記錄沒有這類欄位，因此其事件絕不會列出它們。
+
+`TimePrecision` 表示最後一個記錄位數的單位：`1s`、`100ms`、`10ms`、`1ms`、`100us`、`10us`、`1us`、`100ns`、`10ns` 或 `1ns`，日期則為 `day`。它描述的是所記錄的值，而不是寫入該值的時鐘解析度。
 
 ## 各時間代表的意義 { #what-the-times-mean }
 
@@ -87,7 +113,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | 跡證 | 在時間軸上的判讀 |
 |---|---|
-| MFT | SI 與 FN 的修改、存取、中繼資料變更與建立時間各自分開；各個名稱的 FN 屬性也維持各自獨立。使用 `--sort` 時，檔名資料列上重複的 SI 欄位會被合併。兩種模式都會排除 ADS 資料列中與基底檔案共用的時間。從 FILE 記錄 slack 復原的名稱，會保留各自獨立的已復原 FN 事件。 |
+| MFT | SI 與 FN 的修改、存取、中繼資料變更與建立時間各自分開；各個名稱的 FN 屬性也維持各自獨立。使用 `--sort` 時，檔名資料列上重複的 SI 欄位會被合併。兩種模式都會排除 ADS 資料列中與基底檔案共用的時間。從 FILE 記錄 slack 復原的名稱，會保留各自獨立的已復原 FN 事件。若 8.3 短檔名的 FN 時間全都與同一目錄中其長檔名的時間相同，就會以 `Details.ShortName` 寫在長檔名的事件上，而不另外產生事件；只要有任何一個時間不同，該短檔名就會保留自己的事件。 |
 | I30 | 所儲存的 FN／索引中繼資料，並在可取得時附上 slack／復原脈絡。這些並不是目錄索引寫入當下的時間戳記。 |
 | USN Journal | 日誌記錄的時間戳記與更新原因。一筆記錄可能描述多項變更；它不一定記錄了這些變更確切的開始時間。 |
 | LogFile | 所儲存的 redo／undo 時間戳記快照與檔名中繼資料。redo 與 undo 維持分開。LSN 與檔案位移是識別碼，絕不會被轉換為日期。 |
@@ -117,7 +143,9 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | Persistence Hunter | 作為佐證的機碼最後寫入時間，以及相關聯的變更時間。發現項目本身既不是帶有時間戳記的安裝事件，也不是已遭入侵的判定。 |
 | Hayabusa | 事件／警示時間戳記，並附上規則、等級、通道、事件 ID 與可取得的詳細脈絡。多條規則以及不同的關聯規則資料列都會分開保留。 |
 
-預設匯出會保留所有時間戳記投影，包括重複的中繼資料。它不會進行全域排序，也不會合併重複項。使用 `--sort` 時，重複的投影會被合併；因此資料列數可能少於以相同輸入產生的未排序匯出。時間相同、但意義或證據來源不同的多個時間戳記，在兩種模式中都會保留。判定是否重複的識別依據包括電腦、來源、跡證、記錄、時間意義與復原狀態。合併後的資料列會記錄 `DuplicateCount`，以及數量有上限的替代路徑／來源欄位。不同的來源絕不會只因路徑與時間戳記看起來相似就被合併。無法解析原始來源時，會保留輸入記錄的識別值，以免將不同次收集的資料合而為一。
+預設匯出會保留所有時間戳記投影，包括重複的中繼資料；只有與長檔名重複的 8.3 短檔名 FN 時間，會如上所述只寫入一次。它不會進行全域排序，也不會合併重複項。使用 `--sort` 時，重複的投影會被合併；因此資料列數可能少於以相同輸入產生的未排序匯出。時間相同、但意義或證據來源不同的多個時間戳記，在兩種模式中都會保留。判定是否重複的識別依據包括電腦、來源、跡證、記錄、時間意義與復原狀態。合併後的資料列會記錄 `DuplicateCount`，以及數量有上限的替代路徑／來源欄位。不同的來源絕不會只因路徑與時間戳記看起來相似就被合併。無法解析原始來源時，會保留輸入記錄的識別值，以免將不同次收集的資料合而為一。
+
+`--merge-times` 會將同一筆記錄在相同時間、只有意義與來源欄位不同的事件，寫成單一資料列。此時 `TimestampType` 與 `SourceField` 會依投影順序列出所有合併的值，並以 ` | ` 分隔，例如 `MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`。若要篩選某一種意義，必須在該清單中尋找。路徑、來源或 `Details` 不同的事件，仍會各自保留在自己的資料列中。
 
 ### 精度、當地時間與假設 { #precision-local-times-and-assumptions }
 
@@ -141,9 +169,9 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 ## 輸出和跳過的記錄 { #output-and-skipped-records }
 
-此指令僅以 `-t` 選擇的格式寫入 **僅使用 `-o` 選擇的時間軸**（預設為 `csv`，或 `jsonl`）。它不會創建不定時的診斷或摘要伴隨文件或每筆記錄的診斷假脫機。早期運行的現有伴隨文件保持不變。
+此指令僅以 `-t` 選擇的格式寫入 **僅使用 `-o` 選擇的時間軸**（預設為 `csv`，或 `jsonl`）。它不會創建不定時的診斷或摘要伴隨文件或每筆記錄的診斷假脫機。早期運行的現有伴隨文件保持不變。輸出檔名若以 `.gz` 結尾（例如 `SuperTimeline.csv.gz`），時間軸會以 gzip 壓縮後寫入。DuckDB、Python 與 `zcat` 等工具可以直接讀取；只能開啟一般檔案的檢視器則需要先解壓縮。
 
-終端摘要報告時間軸事件和未計時記錄的數量。非零無效時間戳記和未解析時區計數單獨顯示。對於 `--sort`，它還報告合併的重複項的數量。保留不產生時間軸事件的記錄和完整工件上下文的原始解析結果。
+終端摘要報告時間軸事件和未計時記錄的數量。非零無效時間戳記和未解析時區計數單獨顯示。對於 `--sort`，它還報告合併的重複項的數量。它也會回報有多少短檔名時間併入長檔名的事件，以及在使用 `--merge-times` 時，有多少事件被合併到另一個事件的資料列中。保留不產生時間軸事件的記錄和完整工件上下文的原始解析結果。
 
 等待合理時區假設的有效日期算是未解析的時區，而不是無效時間戳記。沒有發明時間戳，也沒有可用映射時間的記錄不會作為合成紀元事件插入時間軸。
 
