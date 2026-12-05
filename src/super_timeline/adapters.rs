@@ -541,11 +541,7 @@ impl<'a, 'b> Builder<'a, 'b> {
         } else {
             label.to_string()
         };
-        let message = if path.is_empty() {
-            title
-        } else {
-            format!("{title}: {}", path.chars().take(1024).collect::<String>())
-        };
+        let message = super::compact::message_for(&title, path);
         let row = SortRow {
             time: time.point,
             identity,
@@ -599,6 +595,60 @@ impl<'a, 'b> Builder<'a, 'b> {
     }
 }
 
+/// The record ID of an MFT filename attribute's events:
+/// `MFT:<entry>:<sequence>:FN:<name>:<namespace>:<parent entry>:<parent sequence>`.
+pub struct FileNameId {
+    pub name: String,
+    pub namespace: String,
+    pub parent: (String, String),
+}
+
+impl FileNameId {
+    fn format(
+        entry_id: &str,
+        name: &str,
+        namespace: &str,
+        parent_entry: &str,
+        parent_sequence: &str,
+    ) -> String {
+        format!("{entry_id}:FN:{name}:{namespace}:{parent_entry}:{parent_sequence}")
+    }
+
+    /// The name is the only part that can contain a colon (POSIX names), so the parts after it
+    /// are taken from the right.
+    pub fn parse(id: &str) -> Option<Self> {
+        let mut tail = id.rsplitn(4, ':');
+        let parent_sequence = tail.next()?;
+        let parent_entry = tail.next()?;
+        let namespace = tail.next()?;
+        let mut head = tail.next()?.splitn(5, ':');
+        if head.next()? != "MFT" {
+            return None;
+        }
+        head.next()?;
+        head.next()?;
+        if head.next()? != "FN" {
+            return None;
+        }
+        Some(Self {
+            name: head.next()?.to_string(),
+            namespace: namespace.to_string(),
+            parent: (parent_entry.to_string(), parent_sequence.to_string()),
+        })
+    }
+
+    /// An 8.3 short name stored in its own attribute (`Dos` in CSV, `DOS` in JSON).
+    pub fn is_dos(&self) -> bool {
+        self.namespace.eq_ignore_ascii_case("dos")
+    }
+
+    /// A long name that has a separate short-name attribute (`Windows` in CSV, `Win32` in JSON).
+    pub fn is_long(&self) -> bool {
+        self.namespace.eq_ignore_ascii_case("windows")
+            || self.namespace.eq_ignore_ascii_case("win32")
+    }
+}
+
 const MACB: [(&str, &str); 4] = [
     ("Modified", "Data modified"),
     ("Accessed", "Accessed"),
@@ -644,15 +694,13 @@ fn mft(b: &mut Builder<'_, '_>) {
             let id = if group == "SI" {
                 entry_id.clone()
             } else {
-                format!(
-                    "{entry_id}:FN:{}:{}:{}:{}",
-                    text(data, &["Name"]),
-                    text(data, &["Namespace"]),
-                    text(get(data, &["Parent"]).unwrap_or(&Value::Null), &["Entry"]),
-                    text(
-                        get(data, &["Parent"]).unwrap_or(&Value::Null),
-                        &["Sequence", "SN", "SequenceNumber"]
-                    )
+                let parent = get(data, &["Parent"]).unwrap_or(&Value::Null);
+                FileNameId::format(
+                    &entry_id,
+                    &text(data, &["Name"]),
+                    &text(data, &["Namespace"]),
+                    &text(parent, &["Entry"]),
+                    &text(parent, &["Sequence", "SN", "SequenceNumber"]),
                 )
             };
             for (timestamp_field, label) in MACB {
@@ -702,12 +750,12 @@ fn mft(b: &mut Builder<'_, '_>) {
         let id = if group == "SI" {
             entry_id.clone()
         } else {
-            format!(
-                "{entry_id}:FN:{}:{}:{}:{}",
-                text(b.value, &["File", "FileName"]),
-                text(b.value, &["Type", "NameType"]),
-                text(b.value, &["ParentEntryNum", "ParentEntryNumber"]),
-                text(b.value, &["ParentSN", "ParentSequenceNumber"])
+            FileNameId::format(
+                &entry_id,
+                &text(b.value, &["File", "FileName"]),
+                &text(b.value, &["Type", "NameType"]),
+                &text(b.value, &["ParentEntryNum", "ParentEntryNumber"]),
+                &text(b.value, &["ParentSN", "ParentSequenceNumber"]),
             )
         };
         for (old, new, label) in [

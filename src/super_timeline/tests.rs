@@ -97,6 +97,34 @@ fn native_mft_attributes_keep_si_and_fn_even_when_times_match() {
 }
 
 #[test]
+fn native_mft_short_name_times_are_kept_on_the_long_name() {
+    let v = json!({"FullPath":"Program Files","Header":{"RecordNumber":10,"Sequence":3},"Attributes":[
+        {"Header":{"TypeCode":"StandardInformation"},"Data":{"Created":DATE}},
+        {"Header":{"TypeCode":"FileName"},"Data":{"Created":DATE,"Name":"PROGRA~1","Namespace":"DOS","Parent":{"Entry":5,"Sequence":5}}},
+        {"Header":{"TypeCode":"FileName"},"Data":{"Created":DATE,"Name":"Program Files","Namespace":"Win32","Parent":{"Entry":5,"Sequence":5}}}
+    ]});
+    let p = project(&v, &ctx("mft"), &policy());
+    assert_eq!(p.events.len(), 3);
+    let mut out = Vec::new();
+    let mut compactor = super::compact::Compactor::new(false);
+    compactor
+        .record(p.events, &mut |row| {
+            out.push(row);
+            Ok(())
+        })
+        .unwrap();
+    compactor
+        .flush(&mut |row| {
+            out.push(row);
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(out.len(), 2);
+    assert!(out[1].event.record_id.contains(":FN:Program Files:Win32:"));
+    assert_eq!(out[1].event.details["ShortName"], "PROGRA~1");
+}
+
+#[test]
 fn prefetch_native_csv_and_timeline_share_execution_identity() {
     let native =
         json!({"SourceFile":"/evidence/x.pf","ExecutablePath":"C:\\x.exe","LastRunTimes":[DATE]});

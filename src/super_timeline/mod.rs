@@ -13,6 +13,7 @@
 
 //! Semantically labeled projections of existing parsed evidence, with optional chronological sorting.
 mod adapters;
+mod compact;
 mod input;
 mod model;
 mod output;
@@ -189,6 +190,17 @@ fn process(
         .transpose()?;
     let mut counts = ArtifactCounts::new();
     let mut previous_source = String::new();
+    let mut compactor = compact::Compactor::new(opts.merge_times);
+    let mut record_events = Vec::new();
+    let mut deliver = |row: SortRow| -> io::Result<()> {
+        if let Some(buffer) = &mut buffer {
+            buffer.push(row)
+        } else if let Some(writer) = &mut direct {
+            writer.event(&row.event)
+        } else {
+            Ok(())
+        }
+    };
     input::records(input, opts.max_record_size * 1024 * 1024, |value, ctx| {
         crate::interrupt::check()?;
         if !opts.artifacts.is_empty()
@@ -230,11 +242,7 @@ fn process(
                         previous_source = event.event.source_file.clone();
                     }
                     references.event(&mut event.event);
-                    if let Some(buffer) = &mut buffer {
-                        buffer.push(event)?;
-                    } else if let Some(writer) = &mut direct {
-                        writer.event(&event.event)?;
-                    }
+                    record_events.push(event);
                 }
                 // The original parsed records retain untimed data and diagnostic context.
                 // Aggregate counts below, without creating a second copy on disk.
@@ -242,6 +250,7 @@ fn process(
             }
             Ok(())
         })?;
+        compactor.record(std::mem::take(&mut record_events), &mut deliver)?;
         let name = if ctx.artifact == "prefetch-timeline" {
             "prefetch"
         } else {
@@ -250,6 +259,16 @@ fn process(
         counts.entry(name.into()).or_default().add(&projected);
         Ok(())
     })?;
+    compactor.flush(&mut deliver)?;
+    drop(deliver);
+    for (name, reduced) in compactor.counts {
+        let counts = counts.entry(name).or_default();
+        counts.emitted_events = counts
+            .emitted_events
+            .saturating_sub(reduced.short_name_duplicates + reduced.merged_events);
+        counts.short_name_duplicates += reduced.short_name_duplicates;
+        counts.merged_events += reduced.merged_events;
+    }
     if let Some(buffer) = &mut buffer {
         buffer.flush()?;
     }
@@ -289,10 +308,13 @@ fn write_sorted(
     let result = (|| {
         let (chunks, passes) = sort::reduce(chunks, scratch, memory, largest, || bar.inc(1))?;
         let mut writer = output::Writer::new(
-            OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(timeline)?,
+            output::Sink::for_output(
+                OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(timeline)?,
+                &opts.output,
+            ),
             opts.output_type,
             opts.profile,
         )?;
@@ -335,13 +357,18 @@ fn write_unsorted(
     opts: &SuperTimelineOptions,
     timeline: &Path,
 ) -> io::Result<u64> {
-    let mut file = OpenOptions::new()
+    let file = OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(timeline)?;
     // Emit the single CSV header first; JSONL has no header. Then copy already-formatted
     // fragments without parsing or serializing their events a second time.
-    output::Writer::new(file.try_clone()?, opts.output_type, opts.profile)?.finish()?;
+    let mut file = output::Writer::new(
+        output::Sink::for_output(file, &opts.output),
+        opts.output_type,
+        opts.profile,
+    )?
+    .into_sink()?;
     let mut buffer = vec![0u8; 256 * 1024];
     let mut written = 0;
     for input in completed {
@@ -360,7 +387,7 @@ fn write_unsorted(
         }
         written += input.counts.values().map(|c| c.emitted_events).sum::<u64>();
     }
-    file.flush()?;
+    file.finish()?;
     Ok(written)
 }
 
@@ -522,7 +549,7 @@ fn execute(opts: &SuperTimelineOptions) -> io::Result<Value> {
         "Output":format!("./{}",targets.timeline.file_name().unwrap().to_string_lossy()),
         "Format":match opts.output_type { crate::cli::TimelineOutputType::Csv=>"csv",crate::cli::TimelineOutputType::Jsonl=>"jsonl" },
         "Profile":match opts.profile { crate::cli::TimelineProfile::Native=>"native",crate::cli::TimelineProfile::Timesketch=>"timesketch" },
-        "Workers":workers,"Sorted":opts.sort,"DuplicateConsolidation":opts.sort,
+        "Workers":workers,"Sorted":opts.sort,"DuplicateConsolidation":opts.sort,"MergedTimes":opts.merge_times,
         "SortMemoryBudgetMiB":opts.sort.then_some(opts.memory_limit),"LargestSerializedSortRowBytes":largest,
         "InitialSortChunks":original_chunks,"MergePasses":passes,"OutputEvents":written,
         "Counts":total,"Artifacts":counts,"ElapsedSeconds":started.elapsed().as_secs_f64(),
@@ -557,6 +584,24 @@ pub fn run(opts: &SuperTimelineOptions) -> i32 {
                     opts.common.no_color,
                     "Duplicate events consolidated: ",
                     &summary["Counts"]["DuplicateEvents"].to_string(),
+                );
+            }
+            if summary["Counts"]["ShortNameDuplicates"]
+                .as_u64()
+                .unwrap_or(0)
+                > 0
+            {
+                util::p_label(
+                    opts.common.no_color,
+                    "Short-name times kept on the long name: ",
+                    &summary["Counts"]["ShortNameDuplicates"].to_string(),
+                );
+            }
+            if opts.merge_times {
+                util::p_label(
+                    opts.common.no_color,
+                    "Same-time events merged: ",
+                    &summary["Counts"]["MergedEvents"].to_string(),
                 );
             }
             util::p_label(

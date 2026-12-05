@@ -381,7 +381,8 @@ fn portable_v2_manifest_resolves_a_unique_srum_source_without_using_the_cwd() {
         rows[0]["SourceFile"],
         "./HOST/C/Windows/System32/sru/SRUDB.dat"
     );
-    assert_eq!(rows[0]["Details"]["RawSourceAvailable"], true);
+    // A resolved raw source is the default, so RawSourceAvailable is left out.
+    assert!(rows[0]["Details"].get("RawSourceAvailable").is_none());
 }
 
 #[test]

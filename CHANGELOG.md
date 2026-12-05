@@ -92,6 +92,17 @@
 - Upgrade `quick-xml` to 0.42.0, preserving Persistence Hunter's XML evidence values,
   line endings and principal/context attribute matching. (@YamatoSecurity)
 
+- `super-timeline` output is about half the size, with every timestamp kept. `Details` leaves out
+  values at their defaults or that repeat another column: an empty `Location`,
+  `RawSourceAvailable: true`, `TimeBasis: "Explicit UTC offset"`, an `Image` already named in
+  `SourceFile`, an `OriginalTimestamp` that `Timestamp` restores, and MFT CSV flags that are not
+  set. `TimePrecision` gives the unit of the last digit, such as `100ns`. The native profile leaves
+  `Message` empty when it would only repeat `TimestampType: Path`. When an 8.3 short name's FN
+  times all match its long name's, they are recorded once, as `ShortName` on the long name's
+  events. `--merge-times` writes one row for a record's events at the same time, and an output
+  name ending in `.gz` is compressed with gzip. On six public test hosts the timeline fell from
+  13.3 GB to 6.8 GB, 4.0 GB with `--merge-times` and 179 MB with gzip. (#153) (@YamatoSecurity)
+
 **Bug Fixes:**
 
 - `parse-ntfs i30` now matches slack copies across read boundaries in exported directory

@@ -13,9 +13,12 @@
 
 use super::model::{Event, SortRow};
 use crate::cli::{TimelineOutputType, TimelineProfile};
-use serde_json::Value;
+use flate2::write::GzEncoder;
+use serde::Serialize;
+use serde_json::{Map, Value};
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
+use std::path::Path;
 
 pub const HEADERS: [&str; 11] = [
     "Timestamp",
@@ -31,19 +34,88 @@ pub const HEADERS: [&str; 11] = [
     "Details",
 ];
 
+/// Where a timeline is written: a name ending in `.gz` is compressed with gzip.
+pub enum Sink {
+    Plain(BufWriter<File>),
+    Gzip(Box<GzEncoder<BufWriter<File>>>),
+}
+
+impl Sink {
+    pub fn plain(file: File) -> Self {
+        Self::Plain(BufWriter::new(file))
+    }
+
+    pub fn for_output(file: File, output: &Path) -> Self {
+        let gzip = output
+            .extension()
+            .is_some_and(|extension| extension.eq_ignore_ascii_case("gz"));
+        if gzip {
+            Self::Gzip(Box::new(GzEncoder::new(
+                BufWriter::new(file),
+                flate2::Compression::default(),
+            )))
+        } else {
+            Self::plain(file)
+        }
+    }
+
+    /// Completes the gzip stream; dropping an unfinished encoder would hide write errors.
+    pub fn finish(self) -> io::Result<()> {
+        match self {
+            Self::Plain(mut out) => out.flush(),
+            Self::Gzip(encoder) => (*encoder).finish()?.flush(),
+        }
+    }
+}
+
+impl Write for Sink {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        match self {
+            Self::Plain(out) => out.write(buf),
+            Self::Gzip(out) => out.write(buf),
+        }
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        match self {
+            Self::Plain(out) => out.flush(),
+            Self::Gzip(out) => out.flush(),
+        }
+    }
+}
+
+/// A native JSONL event, written without copying it to change `Message`.
+#[derive(Serialize)]
+#[serde(rename_all = "PascalCase")]
+struct NativeEvent<'a> {
+    timestamp: &'a str,
+    #[serde(rename = "Comp")]
+    computer: &'a str,
+    artifact: &'a str,
+    timestamp_type: &'a str,
+    user: &'a str,
+    path: &'a str,
+    message: &'a str,
+    source_file: &'a str,
+    source_field: &'a str,
+    #[serde(rename = "RecordID")]
+    record_id: &'a str,
+    details: &'a Map<String, Value>,
+}
+
 pub struct Writer {
-    csv: Option<csv::Writer<BufWriter<File>>>,
-    jsonl: Option<BufWriter<File>>,
+    csv: Option<csv::Writer<Sink>>,
+    jsonl: Option<Sink>,
     profile: TimelineProfile,
 }
 
 impl Writer {
     pub fn new(
-        file: File,
+        sink: Sink,
         format: TimelineOutputType,
         profile: TimelineProfile,
     ) -> io::Result<Self> {
-        Self::with_header(file, format, profile, true)
+        Self::with_header(sink, format, profile, true)
     }
 
     /// Per-input fragments concatenate without repeating the CSV header.
@@ -52,11 +124,11 @@ impl Writer {
         format: TimelineOutputType,
         profile: TimelineProfile,
     ) -> io::Result<Self> {
-        Self::with_header(file, format, profile, false)
+        Self::with_header(Sink::plain(file), format, profile, false)
     }
 
     fn with_header(
-        file: File,
+        sink: Sink,
         format: TimelineOutputType,
         profile: TimelineProfile,
         include_header: bool,
@@ -67,7 +139,7 @@ impl Writer {
             profile,
         };
         if format == TimelineOutputType::Csv {
-            let mut csv = csv::Writer::from_writer(BufWriter::new(file));
+            let mut csv = csv::Writer::from_writer(sink);
             let mut header = HEADERS;
             if profile == TimelineProfile::Timesketch {
                 header[0] = "datetime";
@@ -79,25 +151,33 @@ impl Writer {
             }
             writer.csv = Some(csv);
         } else {
-            writer.jsonl = Some(BufWriter::new(file));
+            writer.jsonl = Some(sink);
         }
         Ok(writer)
     }
 
     pub fn event(&mut self, event: &Event) -> io::Result<()> {
+        // Timesketch requires a message. The native profile leaves it empty when it would only
+        // repeat TimestampType and Path.
+        let message =
+            if self.profile == TimelineProfile::Native && super::compact::derived_message(event) {
+                ""
+            } else {
+                event.message.as_str()
+            };
         if let Some(csv) = &mut self.csv {
             csv.write_record([
-                event.timestamp.clone(),
-                event.computer.clone(),
-                event.artifact.clone(),
-                event.timestamp_type.clone(),
-                event.user.clone(),
-                event.path.clone(),
-                event.message.clone(),
-                event.source_file.clone(),
-                event.source_field.clone(),
-                event.record_id.clone(),
-                serde_json::to_string(&event.details)?,
+                event.timestamp.as_str(),
+                &event.computer,
+                &event.artifact,
+                &event.timestamp_type,
+                &event.user,
+                &event.path,
+                message,
+                &event.source_file,
+                &event.source_field,
+                &event.record_id,
+                &serde_json::to_string(&event.details)?,
             ])?;
         } else if let Some(out) = &mut self.jsonl {
             if self.profile == TimelineProfile::Timesketch {
@@ -113,21 +193,40 @@ impl Writer {
                 }
                 serde_json::to_writer(&mut *out, &value)?;
             } else {
-                serde_json::to_writer(&mut *out, event)?;
+                serde_json::to_writer(
+                    &mut *out,
+                    &NativeEvent {
+                        timestamp: &event.timestamp,
+                        computer: &event.computer,
+                        artifact: &event.artifact,
+                        timestamp_type: &event.timestamp_type,
+                        user: &event.user,
+                        path: &event.path,
+                        message,
+                        source_file: &event.source_file,
+                        source_field: &event.source_field,
+                        record_id: &event.record_id,
+                        details: &event.details,
+                    },
+                )?;
             }
             out.write_all(b"\n")?;
         }
         Ok(())
     }
 
-    pub fn finish(mut self) -> io::Result<()> {
-        if let Some(csv) = &mut self.csv {
-            csv.flush()?;
+    /// The sink after the header and events, for appending already formatted fragments.
+    pub fn into_sink(self) -> io::Result<Sink> {
+        if let Some(csv) = self.csv {
+            csv.into_inner()
+                .map_err(|error| io::Error::other(error.to_string()))
+        } else {
+            Ok(self.jsonl.unwrap())
         }
-        if let Some(out) = &mut self.jsonl {
-            out.flush()?;
-        }
-        Ok(())
+    }
+
+    pub fn finish(self) -> io::Result<()> {
+        self.into_sink()?.finish()
     }
 }
 

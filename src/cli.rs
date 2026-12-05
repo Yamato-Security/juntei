@@ -232,7 +232,7 @@ pub struct SuperTimelineOptions {
     /// Offset for timestamps without a time zone; date-only values retain day precision
     #[arg(help_heading = "Input", long, value_name = "OFFSET", value_parser = parse_assumed_offset, allow_hyphen_values = true, display_order = 105)]
     pub assume_offset: Option<String>,
-    /// Write the timeline
+    /// Write the timeline (a name ending in .gz is compressed with gzip)
     #[arg(
         help_heading = "Output",
         short = 'o',
@@ -266,6 +266,9 @@ pub struct SuperTimelineOptions {
     /// Sort chronologically and consolidate duplicate timestamp projections
     #[arg(help_heading = "Output", long, display_order = 204)]
     pub sort: bool,
+    /// Write one row for a record's events at the same time, listing every TimestampType
+    #[arg(help_heading = "Output", long, display_order = 205)]
+    pub merge_times: bool,
     /// Include only these artifact identifiers (comma separated; repeatable)
     #[arg(
         help_heading = "Filtering",

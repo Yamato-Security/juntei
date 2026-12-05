@@ -245,6 +245,10 @@ pub struct Counts {
     pub unsupported_records: u64,
     pub interpreted_times_omitted: u64,
     pub duplicate_events: u64,
+    /// 8.3 short-name FN events that repeated their long name's times.
+    pub short_name_duplicates: u64,
+    /// Events written in another event's row by `--merge-times`.
+    pub merged_events: u64,
 }
 
 impl Counts {
@@ -258,6 +262,8 @@ impl Counts {
         self.unsupported_records += other.unsupported_records;
         self.interpreted_times_omitted += other.interpreted_times_omitted;
         self.duplicate_events += other.duplicate_events;
+        self.short_name_duplicates += other.short_name_duplicates;
+        self.merged_events += other.merged_events;
     }
 }
 
