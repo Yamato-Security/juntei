@@ -36,6 +36,15 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -92,11 +101,11 @@ paths, remain unchanged.
 | `TimestampType` | Description of the timestamp's meaning, such as `MFT SI Data modified`. |
 | `User` | Recorded account or SID when the adapter has one; may be empty. |
 | `Path` | Affected file, registry key or other artifact-specific object. |
-| `Message` | Short description for a timeline viewer. |
+| `Message` | Short description for a timeline viewer. The native profile leaves it empty when it would only repeat `TimestampType: Path`; the Timesketch profile always fills it. |
 | `SourceFile` | Evidence-relative raw-source reference, or a relative source identifier when its root is unknown; otherwise the parsed-file fallback described above. |
 | `SourceField` | Exact parsed field or nested location used for the timestamp. |
 | `RecordID` | Artifact-specific record identity. It is not necessarily an EVTX Record ID. |
-| `Details` | Structured context including the original timestamp, precision, time basis, time role, parsed file, input record/location and available recovery/rule metadata. |
+| `Details` | Structured context including the original timestamp, precision, time basis, time role, parsed file, input record/location and available recovery/rule metadata. Values at their defaults are left out, as listed below. |
 
 In CSV, `Details` is a quoted JSON cell. In JSONL it is an object. The Timesketch profile changes
 `Timestamp`, `TimestampType` and `Message` to `datetime`, `timestamp_desc` and `message`, respectively,
@@ -105,10 +114,34 @@ while keeping the other provenance fields. Those are the
 
 `Details` deliberately contains selected context, rather than full binary data or every native
 record field. Long strings, arrays and objects are bounded and marked `ProjectionOmitted`.
-Look up `Details.ParsedFile`, `InputRecord` and `Location` to inspect the complete native record.
+Look up `Details.ParsedFile`, `InputRecord` and, when present, `Location` to inspect the complete native record.
 For CSV, the record number counts CSV records after the header, not physical lines inside quoted
 cells. For JSONL it is the line number; for JSON it is the top-level document number plus a nested
 location.
+
+### Values left out of `Details` { #values-left-out-of-details }
+
+To keep the timeline small, `Details` leaves out a value that is at its default or repeats another
+column. An absent key means:
+
+| Key | When absent |
+|---|---|
+| `Location` | Empty. |
+| `RawSourceAvailable` | `true`. |
+| `TimeBasis` | `Explicit UTC offset`: the original value had a UTC offset or `Z`. |
+| `Image` | The image named at the start of `SourceFile`, before `!/`. |
+| `OriginalTimestamp` | `Timestamp` with as many fractional digits as `TimePrecision` gives, ending in `Z`. |
+| MFT `EntryNum`, `SN` | The entry and sequence numbers in `RecordID` (`MFT:<entry>:<sequence>`). |
+| MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
+| MFT `InUse` | `True`. |
+| MFT `SI-Flags` | `None`. |
+
+These MFT defaults apply to Juntei's MFT CSV, which always has those columns. Native MFT JSON records
+have no such fields, so their events never list them.
+
+`TimePrecision` gives the unit of the last recorded digit: `1s`, `100ms`, `10ms`, `1ms`, `100us`,
+`10us`, `1us`, `100ns`, `10ns` or `1ns`, or `day` for a date. It describes the recorded value, not
+the resolution of the clock that wrote it.
 
 ## What the times mean
 
@@ -117,7 +150,7 @@ attack. The adapters intentionally keep these distinctions:
 
 | Artifacts | Timeline interpretation |
 |---|---|
-| MFT | Separate SI and FN modification, access, metadata-change and creation times; named FN attributes remain distinct. With `--sort`, repeated SI fields on filename rows are consolidated. ADS rows' shared base-file times are excluded in both modes. Recovered FILE-record slack names keep separate recovered-FN events. |
+| MFT | Separate SI and FN modification, access, metadata-change and creation times; named FN attributes remain distinct. With `--sort`, repeated SI fields on filename rows are consolidated. ADS rows' shared base-file times are excluded in both modes. Recovered FILE-record slack names keep separate recovered-FN events. An 8.3 short name whose FN times all match its long name's in the same directory is written as `Details.ShortName` on the long name's events instead of as separate events. A short name with any different time keeps its own events, and so does each short name when the directory holds several of the entry's hard links with short names. |
 | I30 | Stored FN/index metadata, with slack/recovery context when available. These are not timestamps of the directory-index write. |
 | USN Journal | Journal record timestamp and update reasons. A record can describe several changes; it does not necessarily record their precise start time. |
 | LogFile | Stored redo/undo timestamp snapshots and filename metadata. Redo and undo remain separate. LSNs and file offsets are identifiers, never converted to dates. |
@@ -147,14 +180,22 @@ attack. The adapters intentionally keep these distinctions:
 | Persistence Hunter | Supporting key last write and correlated change time. A finding is not itself a timestamped installation or a verdict of compromise. |
 | Hayabusa | Event/alert timestamp with rule, level, channel, event ID and available detail context. Multiple rules and distinct correlation rows remain separate. |
 
-The default export retains all timestamp projections, including repeated metadata. It performs no
-global sorting or duplicate consolidation. With `--sort`, duplicate projections are consolidated;
+The default export retains every timestamp projection, including repeated metadata; only an 8.3
+short name's FN times that repeat its long name's are written once, as described above. It performs
+no global sorting or duplicate consolidation. With `--sort`, duplicate projections are consolidated;
 this can produce fewer rows than an unsorted export of the same inputs. Multiple equal timestamps
 with different meanings or evidence sources are retained in both modes. Duplicate identity
 includes the computer, source, artifact, record, time meaning and recovery state. Consolidated rows
 record `DuplicateCount` and bounded alternative paths/source fields. Distinct sources are never
 merged merely because their paths and timestamps look alike. When the raw source cannot be resolved,
 input-record identity is retained to avoid collapsing different captures.
+
+`--merge-times` writes one row for a record's events at the same time when nothing but their
+meaning and source field differs. `TimestampType` and `SourceField` then list every merged value in
+projection order, separated by ` | `, for example
+`MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`. A filter for one meaning must
+look for it within the list. Events with a different path, source or `Details` stay in their own
+rows.
 
 ### Precision, local times and assumptions
 
@@ -193,9 +234,16 @@ The command writes **only the timeline** selected with `-o`, in the format chose
 (`csv` by default, or `jsonl`). It does not create untimed, diagnostic or summary companion files,
 or per-record diagnostic spools. Existing companion files from earlier runs are left untouched.
 
+Output is compact and gzip-compressed by default. For example, `-o SuperTimeline.csv` writes `SuperTimeline.csv.gz`. Use `--no-compression` with a filename without a `.gz` suffix for a plain file. Use `--full` to retain every original message, detail and separate MFT short-name row. The two switches work independently.
+
+Compact output folds an MFT short name only when the pairing is unique in both directions and the FN timestamps match before date filtering. Ambiguous names retain separate rows.
+
+A folded name uses the long-name row's parsed file, input record, location and source field. When a reference differs, read `ShortNameInputRecord`, `ShortNameLocation` or `ShortNameSourceField` in `Details` to locate the short name. Timesketch retains its required message in both modes.
+
 The terminal summary reports the number of timeline events and untimed records. Nonzero invalid
 timestamp and unresolved-time-zone counts are shown separately. With `--sort`, it also reports the
-number of consolidated duplicates. Keep the original parsed results for records that do not produce
+number of consolidated duplicates. It reports how many short-name times were kept on the long name
+and, with `--merge-times`, how many events were merged into another event's row. Keep the original parsed results for records that do not produce
 a timeline event and for the full artifact context.
 
 Valid dates awaiting a justified time-zone assumption count as unresolved time zones, rather than

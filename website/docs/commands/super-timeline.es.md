@@ -30,6 +30,15 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -71,15 +80,35 @@ Una entrada independiente se referencia por su nombre de archivo. Las entradas c
 | `TimestampType` | Descripción del significado de la marca de tiempo, como `MFT SI Data modified`. |
 | `User` | Cuenta o SID registrados, cuando el adaptador dispone de ellos; puede estar vacío. |
 | `Path` | Archivo, clave del Registro u otro objeto afectado, según el artefacto. |
-| `Message` | Descripción breve para un visor de líneas de tiempo. |
+| `Message` | Descripción breve para un visor de líneas de tiempo. El perfil nativo lo deja vacío cuando solo repetiría `TimestampType: Path`; el perfil de Timesketch siempre lo rellena. |
 | `SourceFile` | Referencia al origen sin procesar relativa a las evidencias, o un identificador de origen relativo cuando se desconoce su raíz; en los demás casos, el archivo analizado como alternativa, tal como se describe más arriba. |
 | `SourceField` | Campo analizado exacto o ubicación anidada de la que procede la marca de tiempo. |
 | `RecordID` | Identidad del registro, propia de cada artefacto. No es necesariamente un Record ID de EVTX. |
-| `Details` | Contexto estructurado que incluye la marca de tiempo original, la precisión, la base horaria, el papel de la hora, el archivo analizado, el registro o la ubicación de entrada y los metadatos de recuperación o de reglas disponibles. |
+| `Details` | Contexto estructurado que incluye la marca de tiempo original, la precisión, la base horaria, el papel de la hora, el archivo analizado, el registro o la ubicación de entrada y los metadatos de recuperación o de reglas disponibles. Se omiten los valores que tienen su valor predeterminado, como se indica más abajo. |
 
 En CSV, `Details` es una celda JSON entre comillas. En JSONL es un objeto. El perfil de Timesketch cambia `Timestamp`, `TimestampType` y `Message` por `datetime`, `timestamp_desc` y `message`, respectivamente, y mantiene los demás campos de procedencia. Esos son los [tres campos obligatorios para importar en Timesketch](https://timesketch.org/guides/user/import-from-json-csv/).
 
-`Details` contiene deliberadamente un contexto seleccionado, no los datos binarios completos ni todos los campos del registro nativo. Las cadenas, matrices y objetos largos se acotan y se marcan con `ProjectionOmitted`. Para examinar el registro nativo completo, consulte `Details.ParsedFile`, `InputRecord` y `Location`. En CSV, el número de registro cuenta los registros CSV posteriores al encabezado, no las líneas físicas dentro de celdas entre comillas. En JSONL es el número de línea; en JSON es el número de documento de nivel superior más una ubicación anidada.
+`Details` contiene deliberadamente un contexto seleccionado, no los datos binarios completos ni todos los campos del registro nativo. Las cadenas, matrices y objetos largos se acotan y se marcan con `ProjectionOmitted`. Para examinar el registro nativo completo, consulte `Details.ParsedFile`, `InputRecord` y, cuando existe, `Location`. En CSV, el número de registro cuenta los registros CSV posteriores al encabezado, no las líneas físicas dentro de celdas entre comillas. En JSONL es el número de línea; en JSON es el número de documento de nivel superior más una ubicación anidada.
+
+### Valores omitidos en `Details` { #values-left-out-of-details }
+
+Para que la línea de tiempo ocupe poco, `Details` omite los valores que tienen su valor predeterminado o que repiten otra columna. Una clave ausente significa:
+
+| Clave | Si no aparece |
+|---|---|
+| `Location` | Vacío. |
+| `RawSourceAvailable` | `true`. |
+| `TimeBasis` | `Explicit UTC offset`: el valor original tenía un desplazamiento UTC o `Z`. |
+| `Image` | La imagen indicada al principio de `SourceFile`, antes de `!/`. |
+| `OriginalTimestamp` | `Timestamp` con tantos dígitos fraccionarios como indique `TimePrecision`, terminado en `Z`. |
+| MFT `EntryNum`, `SN` | Los números de entrada y de secuencia de `RecordID` (`MFT:<entry>:<sequence>`). |
+| MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
+| MFT `InUse` | `True`. |
+| MFT `SI-Flags` | `None`. |
+
+Estos valores predeterminados de la MFT se aplican al CSV de la MFT de Juntei, que siempre tiene esas columnas. Los registros JSON nativos de la MFT no tienen esos campos, por lo que sus eventos nunca los incluyen.
+
+`TimePrecision` indica la unidad del último dígito registrado: `1s`, `100ms`, `10ms`, `1ms`, `100us`, `10us`, `1us`, `100ns`, `10ns` o `1ns`, o `day` para una fecha. Describe el valor registrado, no la resolución del reloj que lo escribió.
 
 ## Qué significan las marcas de tiempo { #what-the-times-mean }
 
@@ -87,7 +116,7 @@ Una marca de tiempo es una evidencia sobre un objeto registrado. Por sí sola, n
 
 | Artefactos | Interpretación en la línea de tiempo |
 |---|---|
-| MFT | Las horas de modificación, acceso, cambio de metadatos y creación de SI y de FN se mantienen separadas; cada atributo FN con nombre sigue siendo distinto. Con `--sort`, se consolidan los campos SI repetidos en las filas de nombres de archivo. En ambos modos se excluyen las horas del archivo base que comparten las filas de ADS. Los nombres recuperados del espacio residual (slack) de los registros FILE conservan sus propios eventos de FN recuperado. |
+| MFT | Las horas de modificación, acceso, cambio de metadatos y creación de SI y de FN se mantienen separadas; cada atributo FN con nombre sigue siendo distinto. Con `--sort`, se consolidan los campos SI repetidos en las filas de nombres de archivo. En ambos modos se excluyen las horas del archivo base que comparten las filas de ADS. Los nombres recuperados del espacio residual (slack) de los registros FILE conservan sus propios eventos de FN recuperado. Un nombre corto 8.3 cuyas horas de FN coinciden todas con las de su nombre largo en el mismo directorio se escribe como `Details.ShortName` en los eventos del nombre largo, en lugar de generar eventos propios. Un nombre corto con alguna hora distinta conserva sus propios eventos, y lo mismo ocurre con cada nombre corto cuando el directorio contiene varios vínculos físicos (hard links) de la entrada con nombres cortos. |
 | I30 | Metadatos de FN o del índice almacenados, con el contexto de espacio residual o de recuperación cuando está disponible. No son marcas de tiempo de la escritura en el índice del directorio. |
 | Diario USN | Marca de tiempo del registro del diario y motivos de actualización. Un registro puede describir varios cambios; no registra necesariamente la hora exacta en que empezaron. |
 | LogFile | Instantáneas almacenadas de marcas de tiempo en los datos de rehacer y deshacer (redo/undo), y metadatos de nombres de archivo. Rehacer y deshacer se mantienen separados. Los LSN y los desplazamientos dentro del archivo son identificadores y nunca se convierten en fechas. |
@@ -117,7 +146,9 @@ Una marca de tiempo es una evidencia sobre un objeto registrado. Por sí sola, n
 | Persistence Hunter | Última escritura de la clave que respalda el hallazgo y hora del cambio correlacionado. Un hallazgo no es en sí mismo una instalación con marca de tiempo ni un veredicto de que el sistema esté comprometido. |
 | Hayabusa | Marca de tiempo del evento o de la alerta con la regla, el nivel, el canal, el ID de evento y el contexto de detalle disponible. Las coincidencias de varias reglas y las filas de correlación distintas se mantienen separadas. |
 
-La exportación predeterminada conserva todas las proyecciones de marcas de tiempo, incluidos los metadatos repetidos. No realiza ninguna ordenación global ni consolidación de duplicados. Con `--sort`, las proyecciones duplicadas se consolidan, por lo que puede haber menos filas que en una exportación sin ordenar de las mismas entradas. En ambos modos se conservan las marcas de tiempo iguales que tienen significados o fuentes de evidencia diferentes. Para identificar un duplicado se tienen en cuenta el equipo, el origen, el artefacto, el registro, el significado de la hora y el estado de recuperación. Las filas consolidadas registran `DuplicateCount` y un número limitado de rutas y campos de origen alternativos. Nunca se fusionan orígenes distintos solo porque sus rutas y marcas de tiempo se parezcan. Cuando no se puede resolver el origen sin procesar, se conserva la identidad del registro de entrada para no fusionar capturas diferentes.
+La exportación predeterminada conserva todas las proyecciones de marcas de tiempo, incluidos los metadatos repetidos; solo las horas de FN de un nombre corto 8.3 que repiten las de su nombre largo se escriben una sola vez, como se describe más arriba. No realiza ninguna ordenación global ni consolidación de duplicados. Con `--sort`, las proyecciones duplicadas se consolidan, por lo que puede haber menos filas que en una exportación sin ordenar de las mismas entradas. En ambos modos se conservan las marcas de tiempo iguales que tienen significados o fuentes de evidencia diferentes. Para identificar un duplicado se tienen en cuenta el equipo, el origen, el artefacto, el registro, el significado de la hora y el estado de recuperación. Las filas consolidadas registran `DuplicateCount` y un número limitado de rutas y campos de origen alternativos. Nunca se fusionan orígenes distintos solo porque sus rutas y marcas de tiempo se parezcan. Cuando no se puede resolver el origen sin procesar, se conserva la identidad del registro de entrada para no fusionar capturas diferentes.
+
+`--merge-times` escribe una sola fila para los eventos de un registro con la misma hora cuando solo difieren en su significado y su campo de origen. `TimestampType` y `SourceField` enumeran entonces todos los valores fusionados en el orden de proyección, separados por ` | `, por ejemplo `MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`. Un filtro por un único significado debe buscarlo dentro de la lista. Los eventos con una ruta, un origen o un `Details` distintos permanecen en sus propias filas.
 
 ### Precisión, horas locales y supuestos { #precision-local-times-and-assumptions }
 
@@ -143,7 +174,13 @@ Dos categorías opcionales se excluyen de forma predeterminada:
 
 El comando escribe **solo la línea de tiempo** seleccionada con `-o`, en el formato elegido con `-t` (`csv` por defecto, o `jsonl`). No crea archivos complementarios de resumen, de diagnóstico o sin tiempo, ni spools de diagnóstico por registro. Los archivos complementarios existentes de ejecuciones anteriores no se modifican.
 
-El resumen del terminal informa la cantidad de eventos de la línea de tiempo y registros sin tiempo. La marca de tiempo no válida distinta de cero y los recuentos de zonas horarias no resueltas se muestran por separado. Con `--sort`, también informa el número de duplicados consolidados. Conserve los resultados analizados originales para los registros que no producen un evento de línea de tiempo y para el contexto completo del artefacto.
+Por defecto, la salida es compacta y se comprime con gzip. `-o SuperTimeline.csv` crea `SuperTimeline.csv.gz`. Para un archivo sin comprimir, usa `--no-compression` y un nombre sin el sufijo `.gz`. `--full` conserva los mensajes, los detalles y las filas individuales de los nombres cortos de la MFT. Las opciones son independientes.
+
+Un nombre corto de la MFT solo se agrupa si la correspondencia es única en ambos sentidos y las marcas de tiempo FN coinciden antes de filtrar por fecha. Los nombres ambiguos conservan filas independientes.
+
+Si la referencia del nombre corto difiere de la del nombre largo, consulta `ShortNameInputRecord`, `ShortNameLocation` o `ShortNameSourceField` en `Details`.
+
+El resumen del terminal informa la cantidad de eventos de la línea de tiempo y registros sin tiempo. La marca de tiempo no válida distinta de cero y los recuentos de zonas horarias no resueltas se muestran por separado. Con `--sort`, también informa el número de duplicados consolidados. Indica además cuántas horas de nombres cortos se conservaron en el nombre largo y, con `--merge-times`, cuántos eventos se fusionaron en la fila de otro evento. Conserve los resultados analizados originales para los registros que no producen un evento de línea de tiempo y para el contexto completo del artefacto.
 
 Las fechas válidas que esperan una suposición justificada de zona horaria cuentan como zonas horarias no resueltas, en lugar de marcas de tiempo no válidas. No se inventa ninguna marca de tiempo y los registros sin un tiempo mapeado utilizable no se insertan en la línea de tiempo como eventos de época sintéticos.
 

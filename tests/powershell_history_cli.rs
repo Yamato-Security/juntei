@@ -1049,6 +1049,7 @@ fn auto_parse_saves_histories_under_shell_history_and_counts_them_as_untimed() {
     let super_timeline = dir.path().join("super.jsonl");
     let r = run(&[
         "super-timeline",
+        "--no-compression",
         "-d",
         output.to_str().unwrap(),
         "-o",
@@ -1074,6 +1075,7 @@ fn auto_parse_saves_histories_under_shell_history_and_counts_them_as_untimed() {
         (
             vec![
                 "super-timeline",
+                "--no-compression",
                 "-d",
                 output.to_str().unwrap(),
                 "--artifact",
@@ -1084,6 +1086,7 @@ fn auto_parse_saves_histories_under_shell_history_and_counts_them_as_untimed() {
         (
             vec![
                 "super-timeline",
+                "--no-compression",
                 "-f",
                 csv.to_str().unwrap(),
                 "--input-artifact",
@@ -1176,6 +1179,7 @@ fn auto_parse_json_outputs_keep_the_commands_and_join_the_combined_timeline() {
         let untimed = dir.path().join(format!("untimed-{output_type}.csv"));
         let r = run(&[
             "super-timeline",
+            "--no-compression",
             "-f",
             output
                 .join(format!(

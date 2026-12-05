@@ -27,6 +27,18 @@ pub struct Point {
     pub nanos: u32,
 }
 
+#[derive(Clone, Copy, Default)]
+pub struct TimeWindow {
+    pub start: Option<Point>,
+    pub end: Option<Point>,
+}
+
+impl TimeWindow {
+    pub fn contains(self, point: Point) -> bool {
+        self.start.is_none_or(|start| point >= start) && self.end.is_none_or(|end| point <= end)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ParsedTime {
     pub point: Point,
@@ -245,6 +257,10 @@ pub struct Counts {
     pub unsupported_records: u64,
     pub interpreted_times_omitted: u64,
     pub duplicate_events: u64,
+    /// 8.3 short-name FN events that repeated their long name's times.
+    pub short_name_duplicates: u64,
+    /// Events written in another event's row by `--merge-times`.
+    pub merged_events: u64,
 }
 
 impl Counts {
@@ -258,6 +274,8 @@ impl Counts {
         self.unsupported_records += other.unsupported_records;
         self.interpreted_times_omitted += other.interpreted_times_omitted;
         self.duplicate_events += other.duplicate_events;
+        self.short_name_duplicates += other.short_name_duplicates;
+        self.merged_events += other.merged_events;
     }
 }
 
@@ -280,6 +298,9 @@ pub fn field<'a>(value: &'a Value, name: &str) -> Option<(&'a str, &'a Value)> {
                 "OSProductType" => "OS-ProductType",
                 "VmGuid" => "VmGUID",
                 "BiosGuid" => "BIOS-GUID",
+                // Older MFT CSV layouts spell these two flag columns differently.
+                "ADS" => "HasAds",
+                "SI-Flags" => "SiFlags",
                 _ => return None,
             };
             object.get_key_value(current)

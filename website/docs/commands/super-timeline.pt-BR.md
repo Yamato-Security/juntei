@@ -37,6 +37,15 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -89,11 +98,11 @@ evidências, como os caminhos de executáveis do Windows, permanecem inalterados
 | `TimestampType` | Descrição do que o carimbo de data/hora significa, como `MFT SI Data modified`. |
 | `User` | Conta ou SID registrado, quando o adaptador dispõe dessa informação; pode ficar vazio. |
 | `Path` | Arquivo, chave do Registro ou outro objeto específico do artefato a que o evento se refere. |
-| `Message` | Descrição curta para um visualizador de linha do tempo. |
+| `Message` | Descrição curta para um visualizador de linha do tempo. O perfil nativo o deixa vazio quando ele apenas repetiria `TimestampType: Path`; o perfil do Timesketch sempre o preenche. |
 | `SourceFile` | Referência à origem bruta relativa às evidências ou, quando a raiz é desconhecida, um identificador relativo de origem; caso contrário, o arquivo analisado usado como alternativa, conforme descrito acima. |
 | `SourceField` | Campo analisado exato, ou localização aninhada, de onde vem o carimbo de data/hora. |
 | `RecordID` | Identidade do registro, específica de cada artefato. Não é necessariamente um Record ID do EVTX. |
-| `Details` | Contexto estruturado com o carimbo de data/hora original, a precisão, a base de tempo, o papel do horário, o arquivo analisado, o registro/a localização de entrada e os metadados de recuperação/regra disponíveis. |
+| `Details` | Contexto estruturado com o carimbo de data/hora original, a precisão, a base de tempo, o papel do horário, o arquivo analisado, o registro/a localização de entrada e os metadados de recuperação/regra disponíveis. Valores iguais ao padrão são omitidos, conforme a lista abaixo. |
 
 No CSV, `Details` é uma célula JSON entre aspas. No JSONL, é um objeto. O perfil do Timesketch troca
 `Timestamp`, `TimestampType` e `Message` por `datetime`, `timestamp_desc` e `message`, respectivamente, e
@@ -103,9 +112,33 @@ mantém os demais campos de procedência. Esses são os
 `Details` traz, de propósito, um contexto selecionado, e não os dados binários completos nem todos os campos
 do registro nativo. Cadeias de caracteres longas, arrays e objetos têm o tamanho limitado e são marcados com
 `ProjectionOmitted`. Para inspecionar o registro nativo completo, consulte `Details.ParsedFile`, `InputRecord`
-e `Location`. No CSV, o número do registro conta os registros CSV depois do cabeçalho, e não as linhas físicas
-dentro de células entre aspas. No JSONL, é o número da linha; no JSON, é o número do documento de nível
-superior mais uma localização aninhada.
+e, quando presente, `Location`. No CSV, o número do registro conta os registros CSV depois do cabeçalho, e não
+as linhas físicas dentro de células entre aspas. No JSONL, é o número da linha; no JSON, é o número do
+documento de nível superior mais uma localização aninhada.
+
+### Valores omitidos de `Details` { #values-left-out-of-details }
+
+Para manter a linha do tempo pequena, `Details` omite um valor que está no padrão ou que repete outra coluna.
+Uma chave ausente significa:
+
+| Chave | Quando ausente |
+|---|---|
+| `Location` | Vazio. |
+| `RawSourceAvailable` | `true`. |
+| `TimeBasis` | `Explicit UTC offset`: o valor original tinha um deslocamento UTC ou `Z`. |
+| `Image` | A imagem indicada no início de `SourceFile`, antes de `!/`. |
+| `OriginalTimestamp` | `Timestamp` com tantos dígitos fracionários quantos `TimePrecision` indicar, terminando em `Z`. |
+| MFT `EntryNum`, `SN` | Os números de entrada e de sequência contidos em `RecordID` (`MFT:<entry>:<sequence>`). |
+| MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
+| MFT `InUse` | `True`. |
+| MFT `SI-Flags` | `None`. |
+
+Esses valores padrão da MFT se aplicam ao CSV da MFT do Juntei, que sempre tem essas colunas. Os registros
+JSON nativos da MFT não têm esses campos, então seus eventos nunca os listam.
+
+`TimePrecision` indica a unidade do último dígito registrado: `1s`, `100ms`, `10ms`, `1ms`, `100us`,
+`10us`, `1us`, `100ns`, `10ns` ou `1ns`, ou `day` para uma data. Ele descreve o valor registrado, e não a
+resolução do relógio que o gravou.
 
 ## Como interpretar os horários { #what-the-times-mean }
 
@@ -114,7 +147,7 @@ um ataque. Os adaptadores preservam intencionalmente estas distinções:
 
 | Artefatos | Interpretação na linha do tempo |
 |---|---|
-| MFT | Horários de modificação, acesso, alteração de metadados e criação, com SI e FN em eventos separados; cada atributo FN nomeado permanece distinto. Com `--sort`, os campos SI repetidos nas linhas de cada nome de arquivo são consolidados. Nas linhas de ADS, os horários compartilhados com o arquivo base são excluídos nos dois modos. Os nomes recuperados do slack de registros FILE geram eventos próprios de FN recuperado. |
+| MFT | Horários de modificação, acesso, alteração de metadados e criação, com SI e FN em eventos separados; cada atributo FN nomeado permanece distinto. Com `--sort`, os campos SI repetidos nas linhas de cada nome de arquivo são consolidados. Nas linhas de ADS, os horários compartilhados com o arquivo base são excluídos nos dois modos. Os nomes recuperados do slack de registros FILE geram eventos próprios de FN recuperado. Um nome curto 8.3 cujos horários FN coincidem todos com os do nome longo no mesmo diretório é gravado como `Details.ShortName` nos eventos do nome longo, em vez de gerar eventos próprios. Um nome curto com qualquer horário diferente mantém seus próprios eventos, assim como cada nome curto quando o diretório contém vários hard links da entrada com nomes curtos. |
 | I30 | Metadados FN/de índice armazenados, com contexto de slack/recuperação quando disponível. Não são carimbos de data/hora da gravação no índice do diretório. |
 | Diário USN | Carimbo de data/hora do registro do diário e motivos da atualização. Um registro pode descrever várias alterações; ele não registra necessariamente o momento exato em que elas começaram. |
 | LogFile | Instantâneos de carimbos de data/hora armazenados nos dados de redo/undo e metadados de nome de arquivo. Redo e undo permanecem separados. LSNs e deslocamentos de arquivo são identificadores e nunca são convertidos em datas. |
@@ -144,15 +177,22 @@ um ataque. Os adaptadores preservam intencionalmente estas distinções:
 | Persistence Hunter | Última gravação da chave que sustenta a constatação e horário da alteração correlacionada. Uma constatação não é, por si só, uma instalação com data e hora nem um veredicto de comprometimento. |
 | Hayabusa | Carimbo de data/hora do evento/alerta com regra, nível, canal, ID do evento e o contexto de detalhes disponível. Várias regras e linhas de correlação distintas permanecem separadas. |
 
-A exportação padrão mantém todas as projeções de carimbos de data/hora, incluindo metadados repetidos. Ela não
-faz ordenação global nem consolidação de duplicatas. Com `--sort`, as projeções duplicadas são consolidadas;
-isso pode gerar menos linhas do que uma exportação não ordenada das mesmas entradas. Carimbos de data/hora
-iguais com significados ou fontes de evidência diferentes são mantidos nos dois modos. A identidade usada para
-reconhecer duplicatas inclui o computador, a origem, o artefato, o registro, o significado do horário e o
-estado de recuperação. As linhas consolidadas registram `DuplicateCount` e uma quantidade limitada de
-caminhos/campos de origem alternativos. Fontes distintas nunca são mescladas só porque seus caminhos e
+A exportação padrão mantém todas as projeções de carimbos de data/hora, incluindo metadados repetidos; apenas
+os horários FN de um nome curto 8.3 que repetem os do nome longo são gravados uma única vez, conforme descrito
+acima. Ela não faz ordenação global nem consolidação de duplicatas. Com `--sort`, as projeções duplicadas são
+consolidadas; isso pode gerar menos linhas do que uma exportação não ordenada das mesmas entradas. Carimbos de
+data/hora iguais com significados ou fontes de evidência diferentes são mantidos nos dois modos. A identidade
+usada para reconhecer duplicatas inclui o computador, a origem, o artefato, o registro, o significado do
+horário e o estado de recuperação. As linhas consolidadas registram `DuplicateCount` e uma quantidade limitada
+de caminhos/campos de origem alternativos. Fontes distintas nunca são mescladas só porque seus caminhos e
 carimbos de data/hora parecem iguais. Quando a origem bruta não pode ser resolvida, a identidade do registro
 de entrada é mantida para não fundir capturas diferentes.
+
+`--merge-times` grava uma única linha para os eventos de um registro no mesmo horário quando só o significado
+e o campo de origem diferem. `TimestampType` e `SourceField` passam então a listar cada valor mesclado na
+ordem de projeção, separados por ` | `, por exemplo
+`MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`. Um filtro por um único significado precisa
+procurá-lo dentro da lista. Eventos com caminho, origem ou `Details` diferentes ficam em linhas próprias.
 
 ### Precisão, horários locais e suposições { #precision-local-times-and-assumptions }
 
@@ -190,7 +230,13 @@ Duas categorias opcionais ficam de fora por padrão:
 
 O comando grava **apenas a linha do tempo** selecionada com `-o`, no formato escolhido com `-t` (`csv` por padrão, ou `jsonl`). Ele não cria arquivos complementares de diagnóstico ou resumo de duração indeterminada, nem spools de diagnóstico por registro. Os arquivos complementares existentes de execuções anteriores permanecem intactos.
 
-O resumo do terminal informa o número de eventos da linha do tempo e registros de duração indeterminada. O carimbo de data/hora inválido diferente de zero e as contagens de fuso horário não resolvido são mostrados separadamente. Com `--sort`, também informa o número de duplicatas consolidadas. Mantenha os resultados originais analisados ​​para registros que não produzem um evento de linha do tempo e para o contexto completo do artefato.
+Por padrão, a saída é compacta e comprimida com gzip. `-o SuperTimeline.csv` cria `SuperTimeline.csv.gz`. Para gravar sem compressão, use `--no-compression` com um nome sem o sufixo `.gz`. `--full` preserva as mensagens, os detalhes e as linhas individuais dos nomes curtos da MFT. As opções são independentes.
+
+Um nome curto da MFT só é agrupado se a associação for única nos dois sentidos e os horários FN coincidirem antes do filtro de datas. Nomes ambíguos mantêm linhas separadas.
+
+Se a referência de origem do nome curto diferir da referência do nome longo, consulte `ShortNameInputRecord`, `ShortNameLocation` ou `ShortNameSourceField` em `Details`.
+
+O resumo do terminal informa o número de eventos da linha do tempo e registros de duração indeterminada. O carimbo de data/hora inválido diferente de zero e as contagens de fuso horário não resolvido são mostrados separadamente. Com `--sort`, também informa o número de duplicatas consolidadas. Ele informa ainda quantos horários de nomes curtos foram mantidos no nome longo e, com `--merge-times`, quantos eventos foram mesclados na linha de outro evento. Mantenha os resultados originais analisados ​​para registros que não produzem um evento de linha do tempo e para o contexto completo do artefato.
 
 As datas válidas que aguardam uma suposição justificada de fuso horário contam como fusos horários não resolvidos, em vez de carimbos de data e hora inválidos. Nenhum carimbo de data e hora é inventado e registros sem um tempo mapeado utilizável não são inseridos na linha do tempo como eventos de época sintéticos.
 

@@ -13,6 +13,7 @@
 
 //! Semantically labeled projections of existing parsed evidence, with optional chronological sorting.
 mod adapters;
+mod compact;
 mod input;
 mod model;
 mod output;
@@ -189,6 +190,23 @@ fn process(
         .transpose()?;
     let mut counts = ArtifactCounts::new();
     let mut previous_source = String::new();
+    let mut compactor = compact::Compactor::new(opts.merge_times, policy.window);
+    let mut record_events = Vec::new();
+    let mut deliver = |mut row: SortRow| -> io::Result<()> {
+        if !opts.full
+            && opts.profile == crate::cli::TimelineProfile::Native
+            && compact::omitted_message(&row.event)
+        {
+            row.event.message.clear();
+        }
+        if let Some(buffer) = &mut buffer {
+            buffer.push(row)
+        } else if let Some(writer) = &mut direct {
+            writer.event(&row.event)
+        } else {
+            Ok(())
+        }
+    };
     input::records(input, opts.max_record_size * 1024 * 1024, |value, ctx| {
         crate::interrupt::check()?;
         if !opts.artifacts.is_empty()
@@ -230,10 +248,10 @@ fn process(
                         previous_source = event.event.source_file.clone();
                     }
                     references.event(&mut event.event);
-                    if let Some(buffer) = &mut buffer {
-                        buffer.push(event)?;
-                    } else if let Some(writer) = &mut direct {
-                        writer.event(&event.event)?;
+                    if opts.full {
+                        deliver(event)?;
+                    } else {
+                        record_events.push(event);
                     }
                 }
                 // The original parsed records retain untimed data and diagnostic context.
@@ -242,6 +260,7 @@ fn process(
             }
             Ok(())
         })?;
+        compactor.record(std::mem::take(&mut record_events), &mut deliver)?;
         let name = if ctx.artifact == "prefetch-timeline" {
             "prefetch"
         } else {
@@ -250,6 +269,16 @@ fn process(
         counts.entry(name.into()).or_default().add(&projected);
         Ok(())
     })?;
+    compactor.flush(&mut deliver)?;
+    drop(deliver);
+    for (name, reduced) in compactor.counts {
+        let counts = counts.entry(name).or_default();
+        counts.emitted_events = counts
+            .emitted_events
+            .saturating_sub(reduced.short_name_duplicates + reduced.merged_events);
+        counts.short_name_duplicates += reduced.short_name_duplicates;
+        counts.merged_events += reduced.merged_events;
+    }
     if let Some(buffer) = &mut buffer {
         buffer.flush()?;
     }
@@ -289,10 +318,13 @@ fn write_sorted(
     let result = (|| {
         let (chunks, passes) = sort::reduce(chunks, scratch, memory, largest, || bar.inc(1))?;
         let mut writer = output::Writer::new(
-            OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(timeline)?,
+            output::Sink::for_output(
+                OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(timeline)?,
+                !opts.no_compression,
+            ),
             opts.output_type,
             opts.profile,
         )?;
@@ -335,13 +367,18 @@ fn write_unsorted(
     opts: &SuperTimelineOptions,
     timeline: &Path,
 ) -> io::Result<u64> {
-    let mut file = OpenOptions::new()
+    let file = OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(timeline)?;
     // Emit the single CSV header first; JSONL has no header. Then copy already-formatted
     // fragments without parsing or serializing their events a second time.
-    output::Writer::new(file.try_clone()?, opts.output_type, opts.profile)?.finish()?;
+    let mut file = output::Writer::new(
+        output::Sink::for_output(file, !opts.no_compression),
+        opts.output_type,
+        opts.profile,
+    )?
+    .into_sink()?;
     let mut buffer = vec![0u8; 256 * 1024];
     let mut written = 0;
     for input in completed {
@@ -360,11 +397,31 @@ fn write_unsorted(
         }
         written += input.counts.values().map(|c| c.emitted_events).sum::<u64>();
     }
-    file.flush()?;
+    file.finish()?;
     Ok(written)
 }
 
-fn execute(opts: &SuperTimelineOptions) -> io::Result<Value> {
+fn output_path(opts: &SuperTimelineOptions) -> io::Result<PathBuf> {
+    let path = &opts.output;
+    if path.file_name().is_none() || path.is_dir() {
+        return Err(io::Error::other("Timeline output needs a filename"));
+    }
+    let gz_suffix = path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("gz"));
+    if opts.no_compression && gz_suffix {
+        return Err(io::Error::other(
+            "Remove the .gz suffix when using --no-compression",
+        ));
+    }
+    if opts.no_compression || gz_suffix {
+        Ok(path.clone())
+    } else {
+        Ok(path.with_added_extension("gz"))
+    }
+}
+
+fn execute(opts: &SuperTimelineOptions, output: &Path) -> io::Result<Value> {
     crate::interrupt::check()?;
     let started = Instant::now();
     let inventory = input::discover(opts)?;
@@ -393,7 +450,7 @@ fn execute(opts: &SuperTimelineOptions) -> io::Result<Value> {
     }
     let policy =
         adapters::Policy::new(opts, inventory.references.clone()).map_err(io::Error::other)?;
-    let targets = Targets::new(&opts.output)?;
+    let targets = Targets::new(output)?;
     targets.check(&inventory, opts.clobber)?;
     let temp_base = crate::auto_parse::absolute_candidate(
         &opts.temp_dir.clone().unwrap_or_else(std::env::temp_dir),
@@ -522,7 +579,7 @@ fn execute(opts: &SuperTimelineOptions) -> io::Result<Value> {
         "Output":format!("./{}",targets.timeline.file_name().unwrap().to_string_lossy()),
         "Format":match opts.output_type { crate::cli::TimelineOutputType::Csv=>"csv",crate::cli::TimelineOutputType::Jsonl=>"jsonl" },
         "Profile":match opts.profile { crate::cli::TimelineProfile::Native=>"native",crate::cli::TimelineProfile::Timesketch=>"timesketch" },
-        "Workers":workers,"Sorted":opts.sort,"DuplicateConsolidation":opts.sort,
+        "Workers":workers,"Sorted":opts.sort,"DuplicateConsolidation":opts.sort,"MergedTimes":opts.merge_times,
         "SortMemoryBudgetMiB":opts.sort.then_some(opts.memory_limit),"LargestSerializedSortRowBytes":largest,
         "InitialSortChunks":original_chunks,"MergePasses":passes,"OutputEvents":written,
         "Counts":total,"Artifacts":counts,"ElapsedSeconds":started.elapsed().as_secs_f64(),
@@ -544,8 +601,8 @@ pub fn run(opts: &SuperTimelineOptions) -> i32 {
         util::error_msg(opts.common.no_color, &error.to_string());
         return 1;
     }
-    match execute(opts) {
-        Ok(summary) => {
+    match output_path(opts).and_then(|path| execute(opts, &path).map(|summary| (path, summary))) {
+        Ok((path, summary)) => {
             util::p(None, "", true);
             util::p_label(
                 opts.common.no_color,
@@ -557,6 +614,24 @@ pub fn run(opts: &SuperTimelineOptions) -> i32 {
                     opts.common.no_color,
                     "Duplicate events consolidated: ",
                     &summary["Counts"]["DuplicateEvents"].to_string(),
+                );
+            }
+            if summary["Counts"]["ShortNameDuplicates"]
+                .as_u64()
+                .unwrap_or(0)
+                > 0
+            {
+                util::p_label(
+                    opts.common.no_color,
+                    "Short-name times kept on the long name: ",
+                    &summary["Counts"]["ShortNameDuplicates"].to_string(),
+                );
+            }
+            if opts.merge_times {
+                util::p_label(
+                    opts.common.no_color,
+                    "Same-time events merged: ",
+                    &summary["Counts"]["MergedEvents"].to_string(),
                 );
             }
             util::p_label(
@@ -581,8 +656,8 @@ pub fn run(opts: &SuperTimelineOptions) -> i32 {
                 "Results saved: ",
                 &format!(
                     "{} ( {} )",
-                    crate::auto_parse::shown(&opts.output),
-                    util::file_size_display(&opts.output)
+                    crate::auto_parse::shown(&path),
+                    util::file_size_display(&path)
                 ),
             );
             0

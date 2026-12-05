@@ -30,6 +30,15 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -71,15 +80,35 @@ Input mandiri direferensikan berdasarkan nama filenya. Input dengan nama file ya
 | `TimestampType` | Arti waktu, misalnya `MFT SI Data modified`. |
 | `User` | Akun atau SID yang tercatat jika tersedia; dapat kosong. |
 | `Path` | Berkas, kunci registry atau objek khusus artefak. |
-| `Message` | Deskripsi singkat untuk penampil linimasa. |
+| `Message` | Deskripsi singkat untuk penampil linimasa. Profil asli mengosongkannya jika isinya hanya akan mengulang `TimestampType: Path`; profil Timesketch selalu mengisinya. |
 | `SourceFile` | Referensi sumber mentah relatif bukti, atau pengidentifikasi sumber relatif ketika akarnya tidak diketahui; jika tidak, fallback file yang diurai dijelaskan di atas. |
 | `SourceField` | Nama bidang atau lokasi bertingkat persis yang menyediakan waktu. |
 | `RecordID` | Identitas rekaman artefak, tidak harus ID rekaman EVTX ID. |
-| `Details` | Konteks terstruktur: waktu asli, presisi, dasar/peran waktu, berkas, rekaman/lokasi dan metadata pemulihan/aturan. |
+| `Details` | Konteks terstruktur: waktu asli, presisi, dasar/peran waktu, berkas, rekaman/lokasi dan metadata pemulihan/aturan. Nilai yang sama dengan default-nya dihilangkan, seperti tercantum di bawah. |
 
 Dalam CSV, `Details` adalah sel JSON berpetik; dalam JSONL berupa objek. Profil Timesketch mengganti `Timestamp`, `TimestampType`, `Message` menjadi `datetime`, `timestamp_desc`, `message` sambil mempertahankan asal lainnya. Ini [tiga bidang wajib Timesketch](https://timesketch.org/guides/user/import-from-json-csv/).
 
-`Details` menyimpan konteks terpilih, bukan seluruh data biner atau bidang asli. Struktur panjang dibatasi dan ditandai `ProjectionOmitted`. Cari `Details.ParsedFile`, `InputRecord`, `Location` untuk rekaman lengkap. Nomor CSV menghitung rekaman CSV setelah header, bukan baris fisik di sel. Untuk JSONL berupa nomor baris; JSON berupa nomor dokumen dan lokasi bertingkat.
+`Details` menyimpan konteks terpilih, bukan seluruh data biner atau bidang asli. Struktur panjang dibatasi dan ditandai `ProjectionOmitted`. Cari `Details.ParsedFile`, `InputRecord` dan, jika ada, `Location` untuk rekaman lengkap. Nomor CSV menghitung rekaman CSV setelah header, bukan baris fisik di sel. Untuk JSONL berupa nomor baris; JSON berupa nomor dokumen dan lokasi bertingkat.
+
+### Nilai yang dihilangkan dari `Details` { #values-left-out-of-details }
+
+Agar linimasa tetap kecil, `Details` menghilangkan nilai yang sama dengan default-nya atau mengulang kolom lain. Kunci yang tidak ada berarti:
+
+| Kunci | Jika tidak ada |
+|---|---|
+| `Location` | Kosong. |
+| `RawSourceAvailable` | `true`. |
+| `TimeBasis` | `Explicit UTC offset`: nilai asli memiliki offset UTC atau `Z`. |
+| `Image` | Citra yang disebut di awal `SourceFile`, sebelum `!/`. |
+| `OriginalTimestamp` | `Timestamp` dengan digit pecahan sebanyak yang ditunjukkan `TimePrecision`, diakhiri `Z`. |
+| MFT `EntryNum`, `SN` | Nomor entri dan nomor urut dalam `RecordID` (`MFT:<entry>:<sequence>`). |
+| MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
+| MFT `InUse` | `True`. |
+| MFT `SI-Flags` | `None`. |
+
+Nilai default MFT ini berlaku untuk CSV MFT Juntei, yang selalu memiliki kolom-kolom tersebut. Rekaman JSON MFT asli tidak memiliki bidang tersebut, sehingga peristiwanya tidak pernah mencantumkannya.
+
+`TimePrecision` menunjukkan satuan digit terakhir yang tercatat: `1s`, `100ms`, `10ms`, `1ms`, `100us`, `10us`, `1us`, `100ns`, `10ns` atau `1ns`, atau `day` untuk tanggal. Nilai ini menggambarkan nilai yang tercatat, bukan resolusi jam yang menulisnya.
 
 ## Memahami waktu { #what-the-times-mean }
 
@@ -87,7 +116,7 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 
 | Artefak | Interpretasi linimasa |
 |---|---|
-| MFT | Waktu modifikasi, akses, perubahan metadata dan pembuatan SI/FN terpisah. Atribut FN bernama tetap berbeda; dengan `--sort`, SI berulang digabung. Waktu dasar bersama dari baris ADS dikecualikan di kedua mode. Nama slack rekaman FILE yang dipulihkan memiliki peristiwa FN pemulihan tersendiri. |
+| MFT | Waktu modifikasi, akses, perubahan metadata dan pembuatan SI/FN terpisah. Atribut FN bernama tetap berbeda; dengan `--sort`, SI berulang digabung. Waktu dasar bersama dari baris ADS dikecualikan di kedua mode. Nama slack rekaman FILE yang dipulihkan memiliki peristiwa FN pemulihan tersendiri. Nama pendek 8.3 yang semua waktu FN-nya sama dengan waktu nama panjangnya di direktori yang sama ditulis sebagai `Details.ShortName` pada peristiwa nama panjang, bukan sebagai peristiwa tersendiri. Nama pendek dengan waktu yang berbeda tetap memiliki peristiwa sendiri, begitu pula setiap nama pendek jika direktori berisi beberapa hard link entri tersebut yang memiliki nama pendek. |
 | I30 | Metadata FN/indeks dengan konteks slack/pemulihan, bukan waktu penulisan indeks direktori. |
 | Jurnal USN | Waktu jurnal dan alasan pembaruan; satu rekaman dapat berisi beberapa perubahan tanpa awal yang tepat. |
 | LogFile | Snapshot waktu redo/undo dan nama berkas tetap terpisah. LSN dan offset berkas adalah ID, bukan tanggal. |
@@ -117,7 +146,9 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | Persistence Hunter | Penulisan kunci dan perubahan terkait. Temuan bukan otomatis instalasi bertanggal atau putusan kompromi. |
 | Hayabusa | Waktu peristiwa/alert dengan aturan, tingkat, kanal, ID dan konteks. Aturan serta korelasi berbeda tidak digabung. |
 
-Ekspor default mempertahankan semua proyeksi waktu, termasuk metadata berulang, tanpa pengurutan global atau konsolidasi duplikat. Dengan `--sort`, proyeksi duplikat digabung sehingga jumlah barisnya bisa lebih sedikit daripada ekspor tak terurut dari masukan yang sama. Waktu sama dengan makna/sumber berbeda tetap dipertahankan di kedua mode. Identitas duplikat mencakup komputer, sumber, artefak, rekaman, makna waktu dan pemulihan. Hasil gabungan menyimpan `DuplicateCount` dan referensi alternatif terbatas. Sumber berbeda tidak digabung hanya karena jalur/waktu mirip. Tanpa sumber mentah, identitas masukan mencegah penggabungan koleksi berbeda.
+Ekspor default mempertahankan semua proyeksi waktu, termasuk metadata berulang; hanya waktu FN nama pendek 8.3 yang mengulang waktu nama panjangnya yang ditulis sekali, seperti dijelaskan di atas. Ekspor ini tidak melakukan pengurutan global atau konsolidasi duplikat. Dengan `--sort`, proyeksi duplikat digabung sehingga jumlah barisnya bisa lebih sedikit daripada ekspor tak terurut dari masukan yang sama. Waktu sama dengan makna/sumber berbeda tetap dipertahankan di kedua mode. Identitas duplikat mencakup komputer, sumber, artefak, rekaman, makna waktu dan pemulihan. Hasil gabungan menyimpan `DuplicateCount` dan referensi alternatif terbatas. Sumber berbeda tidak digabung hanya karena jalur/waktu mirip. Tanpa sumber mentah, identitas masukan mencegah penggabungan koleksi berbeda.
+
+`--merge-times` menulis satu baris untuk peristiwa satu rekaman pada waktu yang sama jika yang berbeda hanya makna dan bidang sumbernya. `TimestampType` dan `SourceField` lalu mencantumkan setiap nilai yang digabung sesuai urutan proyeksi, dipisahkan oleh ` | `, misalnya `MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`. Filter untuk satu makna harus mencarinya di dalam daftar tersebut. Peristiwa dengan jalur, sumber, atau `Details` berbeda tetap berada di barisnya sendiri.
 
 ### Presisi, waktu lokal dan asumsi { #precision-local-times-and-assumptions }
 
@@ -143,7 +174,13 @@ Dua kategori dikecualikan secara default:
 
 Perintah ini menulis **hanya garis waktu** yang dipilih dengan `-o`, dalam format yang dipilih dengan `-t` (`csv` secara default, atau `jsonl`). Itu tidak membuat file pendamping tanpa batas waktu, diagnostik atau ringkasan, atau gulungan diagnostik per rekaman. File pendamping yang ada dari proses sebelumnya tidak tersentuh.
 
-Ringkasan terminal melaporkan jumlah peristiwa garis waktu dan catatan tanpa batas waktu. Stempel waktu tidak valid bukan nol dan jumlah zona waktu yang belum terselesaikan ditampilkan secara terpisah. Dengan `--sort`, ia juga melaporkan jumlah duplikat terkonsolidasi. Simpan hasil penguraian asli untuk rekaman yang tidak menghasilkan peristiwa garis waktu dan untuk konteks artefak lengkap.
+Secara bawaan, keluaran menggunakan format ringkas dan kompresi gzip. `-o SuperTimeline.csv` menghasilkan `SuperTimeline.csv.gz`. Untuk berkas tanpa kompresi, gunakan `--no-compression` dengan nama tanpa akhiran `.gz`. `--full` mempertahankan pesan asli, detail, dan baris terpisah untuk nama pendek MFT. Kedua opsi dapat digunakan secara terpisah.
+
+Nama pendek MFT hanya digabungkan jika pasangannya unik di kedua arah dan waktu FN cocok sebelum penyaringan tanggal. Nama yang ambigu tetap berada di baris terpisah.
+
+Jika rujukan sumber nama pendek berbeda dari nama panjangnya, periksa `ShortNameInputRecord`, `ShortNameLocation`, atau `ShortNameSourceField` di `Details`.
+
+Ringkasan terminal melaporkan jumlah peristiwa garis waktu dan catatan tanpa batas waktu. Stempel waktu tidak valid bukan nol dan jumlah zona waktu yang belum terselesaikan ditampilkan secara terpisah. Dengan `--sort`, ia juga melaporkan jumlah duplikat terkonsolidasi. Selain itu, ringkasan melaporkan berapa banyak waktu nama pendek yang disimpan pada nama panjang dan, dengan `--merge-times`, berapa banyak peristiwa yang digabung ke baris peristiwa lain. Simpan hasil penguraian asli untuk rekaman yang tidak menghasilkan peristiwa garis waktu dan untuk konteks artefak lengkap.
 
 Tanggal valid yang menunggu asumsi zona waktu yang dibenarkan dihitung sebagai zona waktu yang belum terselesaikan, bukan stempel waktu yang tidak valid. Tidak ada stempel waktu yang ditemukan, dan catatan tanpa waktu yang dapat dipetakan tidak dimasukkan ke dalam garis waktu sebagai peristiwa zaman sintetis.
 

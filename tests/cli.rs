@@ -21843,6 +21843,7 @@ fn auto_parse_saves_recycle_bin_items_for_the_timelines() {
     let timeline = dir.path().join("Timeline.jsonl");
     let r = run(&[
         "super-timeline",
+        "--no-compression",
         "-d",
         out.to_str().unwrap(),
         "-o",
@@ -22747,6 +22748,7 @@ fn auto_parse_saves_rdp_cache_collages_and_tiles_on_request() {
     let st = dir.path().join("st.jsonl");
     let r = run(&[
         "super-timeline",
+        "--no-compression",
         "-f",
         timeline.to_str().unwrap(),
         "-o",

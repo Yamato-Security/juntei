@@ -690,6 +690,7 @@ fn auto_parse_saves_detection_history_under_security_products_and_the_timelines(
         let out = dir.path().join("super.jsonl");
         let mut args = vec![
             "super-timeline",
+            "--no-compression",
             "-d",
             output.to_str().unwrap(),
             "--artifact",
