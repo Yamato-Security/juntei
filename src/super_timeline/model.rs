@@ -27,6 +27,18 @@ pub struct Point {
     pub nanos: u32,
 }
 
+#[derive(Clone, Copy, Default)]
+pub struct TimeWindow {
+    pub start: Option<Point>,
+    pub end: Option<Point>,
+}
+
+impl TimeWindow {
+    pub fn contains(self, point: Point) -> bool {
+        self.start.is_none_or(|start| point >= start) && self.end.is_none_or(|end| point <= end)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ParsedTime {
     pub point: Point,

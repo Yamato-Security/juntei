@@ -30,8 +30,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -169,7 +172,13 @@ Standardmäßig sind zwei optionale Kategorien ausgeschlossen:
 
 ## Ausgegebene und übersprungene Datensätze { #output-and-skipped-records }
 
-Der Befehl schreibt **nur die mit `-o` ausgewählte Zeitleiste** in dem mit `-t` gewählten Format (standardmäßig `csv` oder `jsonl`). Es werden keine zeitunabhängigen Diagnose- oder Zusammenfassungs-Begleitdateien oder datensatzbezogenen Diagnose-Spools erstellt. Vorhandene Begleitdateien aus früheren Läufen bleiben unberührt. Ein Ausgabename mit der Endung `.gz`, etwa `SuperTimeline.csv.gz`, schreibt die Zeitleiste gzip-komprimiert. Werkzeuge wie DuckDB, Python und `zcat` lesen sie direkt; für einen Betrachter, der nur unkomprimierte Dateien öffnet, muss sie zuerst entpackt werden.
+Der Befehl schreibt **nur die mit `-o` ausgewählte Zeitleiste** in dem mit `-t` gewählten Format (standardmäßig `csv` oder `jsonl`). Es werden keine zeitunabhängigen Diagnose- oder Zusammenfassungs-Begleitdateien oder datensatzbezogenen Diagnose-Spools erstellt. Vorhandene Begleitdateien aus früheren Läufen bleiben unberührt.
+
+Standardmäßig ist die Ausgabe kompakt und gzip-komprimiert. `-o SuperTimeline.csv` erzeugt `SuperTimeline.csv.gz`. Für eine unkomprimierte Datei verwende `--no-compression` und einen Namen ohne `.gz`. `--full` erhält alle ursprünglichen Meldungen, Details und separaten MFT-Kurznamenzeilen. Beide Optionen sind unabhängig.
+
+Ein MFT-Kurzname wird nur zusammengeführt, wenn die Zuordnung in beiden Richtungen eindeutig ist und die FN-Zeitstempel vor dem Datumsfilter übereinstimmen. Mehrdeutige Namen behalten eigene Zeilen.
+
+Abweichende Quellverweise des Kurznamens stehen in `Details` unter `ShortNameInputRecord`, `ShortNameLocation` oder `ShortNameSourceField`.
 
 Die Terminalzusammenfassung meldet die Anzahl der Zeitleistenereignisse und nicht zeitgesteuerten Datensätze. Ungültige Zeitstempel ungleich Null und die Anzahl der nicht aufgelösten Zeitzonen werden separat angezeigt. Mit `--sort` wird auch die Anzahl der konsolidierten Duplikate gemeldet. Außerdem meldet sie, wie viele Kurznamenzeiten beim Langnamen vermerkt wurden, und mit `--merge-times`, wie viele Ereignisse in die Zeile eines anderen Ereignisses zusammengeführt wurden. Behalten Sie die ursprünglichen Analyseergebnisse für Datensätze bei, die kein Zeitachsenereignis erzeugen, und für den gesamten Artefaktkontext.
 

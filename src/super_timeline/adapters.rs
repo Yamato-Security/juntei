@@ -20,8 +20,8 @@ mod activity;
 
 pub struct Policy {
     pub assumed: Option<chrono::FixedOffset>,
-    pub start: Option<Point>,
-    pub end: Option<Point>,
+    pub window: TimeWindow,
+    pub fold_short_names: bool,
     pub collection: bool,
     pub interpreted: bool,
     /// Keep detailed adapter diagnostics for inspection; exports need only aggregate counts.
@@ -53,8 +53,8 @@ impl Policy {
         }
         Ok(Self {
             assumed: offset(opts.assume_offset.as_deref()),
-            start,
-            end,
+            window: TimeWindow { start, end },
+            fold_short_names: !opts.full,
             collection: opts.include_collection_times,
             interpreted: opts.include_interpreted_times,
             diagnostics: false,
@@ -398,11 +398,16 @@ impl<'a, 'b> Builder<'a, 'b> {
             }
         };
         self.valid += 1;
-        if self.policy.start.is_some_and(|start| time.point < start)
-            || self.policy.end.is_some_and(|end| time.point > end)
-        {
+        let in_window = self.policy.window.contains(time.point);
+        if !in_window {
             self.projection.counts.filtered_events += 1;
-            return;
+            // The compactor compares every FN time before discarding out-of-window events.
+            if !(self.policy.fold_short_names
+                && self.artifact == "mft"
+                && label.starts_with("MFT FN "))
+            {
+                return;
+            }
         }
         let mut details = self.extra.clone();
         for key in [
@@ -564,7 +569,7 @@ impl<'a, 'b> Builder<'a, 'b> {
             },
         };
         self.deliver(Item::Event(row));
-        self.projection.counts.emitted_events += 1;
+        self.projection.counts.emitted_events += u64::from(in_window);
     }
 
     fn named(&mut self, keys: &[&str], label: &str, role: &str, utc: bool) {

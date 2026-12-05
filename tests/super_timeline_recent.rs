@@ -197,6 +197,7 @@ fn newer_parsers_csv_and_jsonl_have_the_same_timestamp_events() {
         let native = dir.path().join("native-timeline.jsonl");
         run(&[
             "super-timeline",
+            "--no-compression",
             "-f",
             json.to_str().unwrap(),
             "--input-artifact",
@@ -229,6 +230,7 @@ fn newer_parsers_csv_and_jsonl_have_the_same_timestamp_events() {
             let output = dir.path().join(format!("table-{index}.jsonl"));
             run(&[
                 "super-timeline",
+                "--no-compression",
                 "-f",
                 file.to_str().unwrap(),
                 "--input-artifact",
@@ -306,6 +308,7 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
     let output = root.path().join("FromManifest.jsonl");
     run(&[
         "super-timeline",
+        "--no-compression",
         "-d",
         parsed.to_str().unwrap(),
         "-o",
@@ -325,6 +328,7 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
     let output = root.path().join("FromNative.jsonl");
     run(&[
         "super-timeline",
+        "--no-compression",
         "-f",
         native.to_str().unwrap(),
         "-o",
@@ -366,6 +370,7 @@ fn portable_v2_manifest_resolves_a_unique_srum_source_without_using_the_cwd() {
     let output = root.path().join("timeline.jsonl");
     run(&[
         "super-timeline",
+        "--no-compression",
         "-d",
         parsed.to_str().unwrap(),
         "-o",
@@ -419,6 +424,7 @@ fn parsed_vhdx_and_e01_keep_image_provenance_without_the_staging_workspace() {
         let output = root.path().join("timeline.jsonl");
         run(&[
             "super-timeline",
+            "--no-compression",
             "-d",
             parsed.to_str().unwrap(),
             "-o",

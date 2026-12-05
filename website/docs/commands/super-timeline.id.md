@@ -30,8 +30,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -169,7 +172,13 @@ Dua kategori dikecualikan secara default:
 
 ## Keluaran dan lewati catatan { #output-and-skipped-records }
 
-Perintah ini menulis **hanya garis waktu** yang dipilih dengan `-o`, dalam format yang dipilih dengan `-t` (`csv` secara default, atau `jsonl`). Itu tidak membuat file pendamping tanpa batas waktu, diagnostik atau ringkasan, atau gulungan diagnostik per rekaman. File pendamping yang ada dari proses sebelumnya tidak tersentuh. Nama keluaran yang berakhiran `.gz`, seperti `SuperTimeline.csv.gz`, menulis garis waktu dalam bentuk terkompresi gzip. Alat seperti DuckDB, Python, dan `zcat` dapat membacanya langsung; penampil yang hanya membuka berkas biasa perlu berkas itu didekompresi terlebih dahulu.
+Perintah ini menulis **hanya garis waktu** yang dipilih dengan `-o`, dalam format yang dipilih dengan `-t` (`csv` secara default, atau `jsonl`). Itu tidak membuat file pendamping tanpa batas waktu, diagnostik atau ringkasan, atau gulungan diagnostik per rekaman. File pendamping yang ada dari proses sebelumnya tidak tersentuh.
+
+Secara bawaan, keluaran menggunakan format ringkas dan kompresi gzip. `-o SuperTimeline.csv` menghasilkan `SuperTimeline.csv.gz`. Untuk berkas tanpa kompresi, gunakan `--no-compression` dengan nama tanpa akhiran `.gz`. `--full` mempertahankan pesan asli, detail, dan baris terpisah untuk nama pendek MFT. Kedua opsi dapat digunakan secara terpisah.
+
+Nama pendek MFT hanya digabungkan jika pasangannya unik di kedua arah dan waktu FN cocok sebelum penyaringan tanggal. Nama yang ambigu tetap berada di baris terpisah.
+
+Jika rujukan sumber nama pendek berbeda dari nama panjangnya, periksa `ShortNameInputRecord`, `ShortNameLocation`, atau `ShortNameSourceField` di `Details`.
 
 Ringkasan terminal melaporkan jumlah peristiwa garis waktu dan catatan tanpa batas waktu. Stempel waktu tidak valid bukan nol dan jumlah zona waktu yang belum terselesaikan ditampilkan secara terpisah. Dengan `--sort`, ia juga melaporkan jumlah duplikat terkonsolidasi. Selain itu, ringkasan melaporkan berapa banyak waktu nama pendek yang disimpan pada nama panjang dan, dengan `--merge-times`, berapa banyak peristiwa yang digabung ke baris peristiwa lain. Simpan hasil penguraian asli untuk rekaman yang tidak menghasilkan peristiwa garis waktu dan untuk konteks artefak lengkap.
 

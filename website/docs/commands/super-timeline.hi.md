@@ -30,8 +30,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -169,7 +172,13 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 ## आउटपुट और छोड़े गए रिकॉर्ड { #output-and-skipped-records }
 
-कमांड **केवल टाइमलाइन** के साथ चयनित लिखता है `-o`, के साथ चुने गए प्रारूप में `-t` (`csv` डिफ़ॉल्ट रूप से, या `jsonl`). यह असमय, डायग्नोस्टिक या सारांश सहयोगी फ़ाइलें, या प्रति-रिकॉर्ड डायग्नोस्टिक स्पूल नहीं बनाता है। पिछले रन की मौजूदा सहयोगी फ़ाइलें अछूती रह गई हैं। `.gz` पर समाप्त होने वाला आउटपुट नाम, जैसे `SuperTimeline.csv.gz`, टाइमलाइन को gzip से संपीड़ित करके लिखता है। DuckDB, Python और `zcat` जैसे टूल इसे सीधे पढ़ लेते हैं; जो व्यूअर केवल सामान्य (असंपीड़ित) फ़ाइलें खोलता है, उसके लिए इसे पहले डीकंप्रेस करना होगा।
+कमांड **केवल टाइमलाइन** के साथ चयनित लिखता है `-o`, के साथ चुने गए प्रारूप में `-t` (`csv` डिफ़ॉल्ट रूप से, या `jsonl`). यह असमय, डायग्नोस्टिक या सारांश सहयोगी फ़ाइलें, या प्रति-रिकॉर्ड डायग्नोस्टिक स्पूल नहीं बनाता है। पिछले रन की मौजूदा सहयोगी फ़ाइलें अछूती रह गई हैं।
+
+डिफ़ॉल्ट आउटपुट संक्षिप्त होता है और gzip से संपीड़ित होता है। `-o SuperTimeline.csv` से `SuperTimeline.csv.gz` बनती है। असंपीड़ित फ़ाइल के लिए `--no-compression` और बिना `.gz` वाला नाम दें। `--full` मूल संदेश, विवरण और MFT के छोटे नामों की अलग पंक्तियाँ बनाए रखता है। दोनों विकल्प स्वतंत्र हैं।
+
+MFT का छोटा नाम तभी मिलाया जाता है जब दोनों दिशाओं में केवल एक मिलान हो और तारीख़ का फ़िल्टर लगाने से पहले FN टाइमस्टैम्प मेल खाते हों। अस्पष्ट नाम अलग पंक्तियों में रहते हैं।
+
+यदि छोटे नाम का स्रोत संदर्भ लंबे नाम से अलग है, तो `Details` में `ShortNameInputRecord`, `ShortNameLocation` या `ShortNameSourceField` देखें।
 
 टर्मिनल सारांश समयरेखा घटनाओं और असमयबद्ध रिकॉर्ड की संख्या की रिपोर्ट करता है। गैर-शून्य अमान्य टाइमस्टैम्प और अनसुलझे-समय-क्षेत्र गणनाएं अलग-अलग दिखाई जाती हैं। `--sort` के साथ, यह समेकित डुप्लिकेट की संख्या भी रिपोर्ट करता है। साथ ही यह बताता है कि छोटे नामों के कितने समय लंबे नाम पर रखे गए और, `--merge-times` के साथ, कितने ईवेंट किसी दूसरे ईवेंट की पंक्ति में मर्ज किए गए। उन रिकॉर्ड्स के लिए मूल पार्स किए गए परिणाम रखें जो टाइमलाइन ईवेंट उत्पन्न नहीं करते हैं और पूर्ण आर्टिफैक्ट संदर्भ के लिए रखें।
 

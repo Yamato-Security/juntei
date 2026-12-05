@@ -36,8 +36,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -230,9 +233,12 @@ Two optional categories are excluded by default:
 The command writes **only the timeline** selected with `-o`, in the format chosen with `-t`
 (`csv` by default, or `jsonl`). It does not create untimed, diagnostic or summary companion files,
 or per-record diagnostic spools. Existing companion files from earlier runs are left untouched.
-An output name ending in `.gz`, such as `SuperTimeline.csv.gz`, writes the timeline compressed with
-gzip. Tools such as DuckDB, Python and `zcat` read it directly; a viewer that only opens plain files
-needs it decompressed first.
+
+Output is compact and gzip-compressed by default. For example, `-o SuperTimeline.csv` writes `SuperTimeline.csv.gz`. Use `--no-compression` with a filename without a `.gz` suffix for a plain file. Use `--full` to retain every original message, detail and separate MFT short-name row. The two switches work independently.
+
+Compact output folds an MFT short name only when the pairing is unique in both directions and the FN timestamps match before date filtering. Ambiguous names retain separate rows.
+
+A folded name uses the long-name row’s parsed file, input record, location and source field. When a reference differs, read `ShortNameInputRecord`, `ShortNameLocation` or `ShortNameSourceField` in `Details` to locate the short name. Timesketch retains its required message in both modes.
 
 The terminal summary reports the number of timeline events and untimed records. Nonzero invalid
 timestamp and unresolved-time-zone counts are shown separately. With `--sort`, it also reports the

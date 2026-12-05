@@ -868,6 +868,7 @@ fn auto_parse_saves_the_index_under_file_existence_and_the_timelines() {
     let timeline = temp.path().join("timeline.jsonl");
     let r = run(&[
         "super-timeline",
+        "--no-compression",
         "-d",
         arg(&output),
         "--artifact",

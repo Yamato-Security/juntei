@@ -17,7 +17,7 @@
 //! the same time in one row.
 
 use super::adapters::FileNameId;
-use super::model::{ArtifactCounts, Event, SortRow, fingerprint};
+use super::model::{ArtifactCounts, Event, SortRow, TimeWindow, fingerprint};
 use serde_json::{Map, Value};
 use std::io;
 
@@ -201,7 +201,7 @@ fn same_but_name(a: &Event, b: &Event) -> bool {
 
 /// Removes an 8.3 short name's FN events when the long name in the same directory has the same
 /// times, and records the short name on the long name's events instead.
-fn short_names(events: &mut Vec<SortRow>) -> u64 {
+fn short_names(events: &mut Vec<SortRow>, window: TimeWindow) -> u64 {
     struct Attribute {
         id: String,
         name: FileNameId,
@@ -224,40 +224,98 @@ fn short_names(events: &mut Vec<SortRow>) -> u64 {
             }),
         }
     }
-    let mut remove = vec![false; events.len()];
-    let mut paired = vec![false; attributes.len()];
-    let mut removed = 0;
-    for short in attributes.iter().filter(|a| a.name.is_dos()) {
-        let long = attributes.iter().enumerate().find(|(i, long)| {
-            !paired[*i]
-                && long.name.is_long()
-                && long.name.parent == short.name.parent
+    // Match the original attributes in both directions. Two hard links can have the same
+    // parent and all four FN times. Input order cannot establish which one owns a DOS name.
+    let mut candidates = vec![None; attributes.len()];
+    let mut match_count = vec![0; attributes.len()];
+    for (s, short) in attributes
+        .iter()
+        .enumerate()
+        .filter(|(_, a)| a.name.is_dos())
+    {
+        // Repeated timestamp meanings indicate multiple observations of the same attribute ID.
+        // Keep their individual records rather than folding them onto the first observation.
+        if short.events.len() > 4
+            || short.events.iter().enumerate().any(|(i, current)| {
+                short.events[..i].iter().any(|previous| {
+                    events[*previous].event.timestamp_type == events[*current].event.timestamp_type
+                })
+            })
+        {
+            continue;
+        }
+        for (l, long) in attributes
+            .iter()
+            .enumerate()
+            .filter(|(_, a)| a.name.is_long())
+        {
+            if long.name.parent == short.name.parent
                 && long.events.len() == short.events.len()
                 && short.events.iter().all(|s| {
                     long.events
                         .iter()
                         .any(|l| same_but_name(&events[*s].event, &events[*l].event))
                 })
-        });
-        let Some((index, long)) = long else {
+            {
+                candidates[s] = Some(l);
+                match_count[s] += 1;
+                match_count[l] += 1;
+            }
+        }
+    }
+
+    let mut remove = vec![false; events.len()];
+    let mut removed = 0;
+    for (s, candidate) in candidates.into_iter().enumerate() {
+        let Some(l) = candidate else { continue };
+        if match_count[s] != 1 || match_count[l] != 1 {
             continue;
-        };
-        paired[index] = true;
-        for l in &long.events {
-            events[*l]
-                .event
-                .details
-                .insert("ShortName".into(), Value::from(short.name.name.clone()));
         }
-        for s in &short.events {
-            remove[*s] = true;
-            removed += 1;
+        let short = &attributes[s];
+        let long = &attributes[l];
+        for &short_index in &short.events {
+            let short_row = &events[short_index];
+            let long_index = *long
+                .events
+                .iter()
+                .find(|&&i| events[i].event.timestamp_type == short_row.event.timestamp_type)
+                .unwrap(); // The bijection was checked above.
+            let long_row = &events[long_index];
+            let mut refs = Map::new();
+            refs.insert("ShortName".into(), Value::from(short.name.name.clone()));
+            for (key, alias_key) in [
+                ("InputRecord", "ShortNameInputRecord"),
+                ("Location", "ShortNameLocation"),
+            ] {
+                if short_row.event.details.get(key) != long_row.event.details.get(key) {
+                    refs.insert(
+                        alias_key.into(),
+                        short_row
+                            .event
+                            .details
+                            .get(key)
+                            .cloned()
+                            .unwrap_or_else(|| Value::from("")),
+                    );
+                }
+            }
+            if short_row.event.source_field != long_row.event.source_field {
+                refs.insert(
+                    "ShortNameSourceField".into(),
+                    Value::from(short_row.event.source_field.clone()),
+                );
+            }
+            // Sorted consolidation must not discard the reference to another folded observation.
+            let identity =
+                fingerprint(&[&long_row.identity, &short_row.identity, &short_row.origin]);
+            removed += u64::from(window.contains(short_row.time));
+            remove[short_index] = true;
+            events[long_index].event.details.extend(refs);
+            events[long_index].identity = identity;
         }
     }
-    if removed > 0 {
-        let mut flags = remove.into_iter();
-        events.retain(|_| !flags.next().unwrap());
-    }
+    let mut flags = remove.into_iter();
+    events.retain(|_| !flags.next().unwrap());
     removed
 }
 
@@ -319,6 +377,7 @@ fn merge_times(events: Vec<SortRow>) -> (Vec<SortRow>, u64) {
 /// their entry ends, because an entry's filename attributes can arrive as separate CSV rows.
 pub struct Compactor {
     merge: bool,
+    window: TimeWindow,
     entry: Option<String>,
     pending: Vec<SortRow>,
     /// Short-name duplicates and merged events per artifact.
@@ -326,9 +385,10 @@ pub struct Compactor {
 }
 
 impl Compactor {
-    pub fn new(merge: bool) -> Self {
+    pub fn new(merge: bool, window: TimeWindow) -> Self {
         Self {
             merge,
+            window,
             entry: None,
             pending: Vec::new(),
             counts: ArtifactCounts::new(),
@@ -371,7 +431,8 @@ impl Compactor {
         if events.is_empty() {
             return Ok(());
         }
-        let removed = short_names(&mut events);
+        let removed = short_names(&mut events, self.window);
+        events.retain(|row| self.window.contains(row.time));
         if removed > 0 {
             self.counts
                 .entry("mft".into())
@@ -386,7 +447,7 @@ impl Compactor {
         events: Vec<SortRow>,
         out: &mut dyn FnMut(SortRow) -> io::Result<()>,
     ) -> io::Result<()> {
-        let events = if self.merge {
+        let events = if self.merge && !events.is_empty() {
             let artifact = events[0].event.artifact.clone();
             let (events, merged) = merge_times(events);
             if merged > 0 {
@@ -537,7 +598,7 @@ mod tests {
 
     #[test]
     fn short_name_times_that_repeat_the_long_name_are_kept_once() {
-        let mut compactor = Compactor::new(false);
+        let mut compactor = Compactor::new(false, Default::default());
         let out = run(
             &mut compactor,
             vec![
@@ -554,7 +615,7 @@ mod tests {
         assert_eq!(compactor.counts["mft"].short_name_duplicates, 2);
 
         // A short name with its own times stays, and so does one in another directory.
-        let mut compactor = Compactor::new(false);
+        let mut compactor = Compactor::new(false, Default::default());
         let out = run(
             &mut compactor,
             vec![
@@ -572,7 +633,7 @@ mod tests {
             r.event.record_id = "MFT:42:3:FN:PROGRA~1:Dos:6:1".into();
         }
         let out = run(
-            &mut Compactor::new(false),
+            &mut Compactor::new(false, Default::default()),
             vec![fn_events("Program Files", "Windows", TIME), other],
         );
         assert_eq!(out.len(), 4);
@@ -583,7 +644,7 @@ mod tests {
             r.event.record_id = "MFT:43:3:FN:PROGRA~1:Dos:5:5".into();
         }
         let out = run(
-            &mut Compactor::new(false),
+            &mut Compactor::new(false, Default::default()),
             vec![fn_events("Program Files", "Windows", TIME), next],
         );
         assert_eq!(out.len(), 4);
@@ -625,7 +686,7 @@ mod tests {
             "OriginalTimestamp".into(),
             json!("2026-10-20T17:46:38.2001668+09:00"),
         );
-        let mut compactor = Compactor::new(true);
+        let mut compactor = Compactor::new(true, Default::default());
         let out = run(
             &mut compactor,
             vec![vec![

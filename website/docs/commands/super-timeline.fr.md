@@ -30,8 +30,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -169,7 +172,13 @@ Deux catégories sont exclues par défaut :
 
 ## Sortie et enregistrements ignorés { #output-and-skipped-records }
 
-La commande écrit **uniquement la timeline** sélectionnée avec `-o`, au format choisi avec `-t` (`csv` par défaut, ou `jsonl`). Il ne crée pas de fichiers compagnons non chronométrés, de diagnostic ou de résumé, ni de spools de diagnostic par enregistrement. Les fichiers compagnon existants des exécutions précédentes restent intacts. Un nom de sortie se terminant par `.gz`, comme `SuperTimeline.csv.gz`, écrit la chronologie compressée avec gzip. Des outils comme DuckDB, Python et `zcat` la lisent directement ; une visionneuse qui n'ouvre que des fichiers non compressés exige qu'elle soit d'abord décompressée.
+La commande écrit **uniquement la timeline** sélectionnée avec `-o`, au format choisi avec `-t` (`csv` par défaut, ou `jsonl`). Il ne crée pas de fichiers compagnons non chronométrés, de diagnostic ou de résumé, ni de spools de diagnostic par enregistrement. Les fichiers compagnon existants des exécutions précédentes restent intacts.
+
+Par défaut, la sortie est compacte et compressée avec gzip. `-o SuperTimeline.csv` crée `SuperTimeline.csv.gz`. Pour un fichier non compressé, utilisez `--no-compression` avec un nom sans suffixe `.gz`. `--full` conserve les messages, les détails et les lignes distinctes des noms courts de la MFT. Les deux options sont indépendantes.
+
+Un nom court de la MFT est regroupé uniquement si la correspondance est unique dans les deux sens et si les horodatages FN concordent avant le filtrage par date. Les noms ambigus conservent leurs propres lignes.
+
+Si la référence du nom court diffère de celle du nom long, consultez `ShortNameInputRecord`, `ShortNameLocation` ou `ShortNameSourceField` dans `Details`.
 
 Le résumé du terminal indique le nombre d'événements chronologiques et d'enregistrements non chronométrés. L'horodatage non valide différent de zéro et le nombre de fuseaux horaires non résolus sont affichés séparément. Avec `--sort`, il indique également le nombre de doublons consolidés. Il indique aussi combien de dates de noms courts ont été conservées sur le nom long et, avec `--merge-times`, combien d'événements ont été fusionnés dans la ligne d'un autre événement. Conservez les résultats analysés d'origine pour les enregistrements qui ne produisent pas d'événement de chronologie et pour le contexte complet de l'artefact.
 

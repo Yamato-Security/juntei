@@ -36,8 +36,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -215,7 +218,13 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 ## 출력 및 건너뛴 레코드 { #output-and-skipped-records }
 
-이 명령은 `-o`로 선택한 **타임라인**만 `-t`(기본적으로 `csv` 또는 `jsonl`)로 선택한 형식으로 씁니다. 시간이 지정되지 않은 진단 또는 요약 동반 파일이나 레코드별 진단 스풀은 생성되지 않습니다. 이전 실행의 기존 동반 파일은 그대로 유지됩니다. 출력 이름이 `SuperTimeline.csv.gz`처럼 `.gz`로 끝나면 타임라인을 gzip으로 압축하여 씁니다. DuckDB, Python, `zcat` 같은 도구는 이 파일을 바로 읽을 수 있지만, 일반 파일만 여는 뷰어에서는 먼저 압축을 풀어야 합니다.
+이 명령은 `-o`로 선택한 **타임라인**만 `-t`(기본적으로 `csv` 또는 `jsonl`)로 선택한 형식으로 씁니다. 시간이 지정되지 않은 진단 또는 요약 동반 파일이나 레코드별 진단 스풀은 생성되지 않습니다. 이전 실행의 기존 동반 파일은 그대로 유지됩니다.
+
+기본 출력은 간결한 형식이며 gzip으로 압축합니다. `-o SuperTimeline.csv`는 `SuperTimeline.csv.gz`를 만듭니다. 압축하지 않으려면 `.gz`가 없는 파일명에 `--no-compression`을 지정합니다. `--full`은 원래 메시지와 세부 정보, MFT 짧은 이름의 개별 행을 보존합니다. 두 옵션은 독립적입니다.
+
+MFT 짧은 이름은 양방향 대응이 유일하고 날짜 필터를 적용하기 전의 FN 타임스탬프가 일치할 때만 병합합니다. 대응이 모호한 이름은 별도 행으로 유지합니다.
+
+짧은 이름의 출처가 긴 이름과 다르면 `Details`의 `ShortNameInputRecord`, `ShortNameLocation`, `ShortNameSourceField`에서 해당 참조를 확인합니다.
 
 터미널 요약은 타임라인 이벤트 및 시간 제한이 없는 기록의 수를 보고합니다. 0이 아닌 유효하지 않은 타임스탬프와 확인되지 않은 시간대 수는 별도로 표시됩니다. `--sort`를 사용하면 통합된 중복 항목 수도 보고됩니다. 긴 이름에 함께 기록된 짧은 이름 시간의 수와, `--merge-times`를 사용한 경우 다른 이벤트의 행에 병합된 이벤트 수도 보고됩니다. 타임라인 이벤트를 생성하지 않는 레코드와 전체 아티팩트 컨텍스트에 대해 원래 구문 분석된 결과를 유지합니다.
 

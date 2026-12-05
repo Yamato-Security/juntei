@@ -190,9 +190,15 @@ fn process(
         .transpose()?;
     let mut counts = ArtifactCounts::new();
     let mut previous_source = String::new();
-    let mut compactor = compact::Compactor::new(opts.merge_times);
+    let mut compactor = compact::Compactor::new(opts.merge_times, policy.window);
     let mut record_events = Vec::new();
-    let mut deliver = |row: SortRow| -> io::Result<()> {
+    let mut deliver = |mut row: SortRow| -> io::Result<()> {
+        if !opts.full
+            && opts.profile == crate::cli::TimelineProfile::Native
+            && compact::derived_message(&row.event)
+        {
+            row.event.message.clear();
+        }
         if let Some(buffer) = &mut buffer {
             buffer.push(row)
         } else if let Some(writer) = &mut direct {
@@ -242,7 +248,11 @@ fn process(
                         previous_source = event.event.source_file.clone();
                     }
                     references.event(&mut event.event);
-                    record_events.push(event);
+                    if opts.full {
+                        deliver(event)?;
+                    } else {
+                        record_events.push(event);
+                    }
                 }
                 // The original parsed records retain untimed data and diagnostic context.
                 // Aggregate counts below, without creating a second copy on disk.
@@ -313,7 +323,7 @@ fn write_sorted(
                     .write(true)
                     .create_new(true)
                     .open(timeline)?,
-                &opts.output,
+                !opts.no_compression,
             ),
             opts.output_type,
             opts.profile,
@@ -364,7 +374,7 @@ fn write_unsorted(
     // Emit the single CSV header first; JSONL has no header. Then copy already-formatted
     // fragments without parsing or serializing their events a second time.
     let mut file = output::Writer::new(
-        output::Sink::for_output(file, &opts.output),
+        output::Sink::for_output(file, !opts.no_compression),
         opts.output_type,
         opts.profile,
     )?
@@ -391,7 +401,27 @@ fn write_unsorted(
     Ok(written)
 }
 
-fn execute(opts: &SuperTimelineOptions) -> io::Result<Value> {
+fn output_path(opts: &SuperTimelineOptions) -> io::Result<PathBuf> {
+    let path = &opts.output;
+    if path.file_name().is_none() || path.is_dir() {
+        return Err(io::Error::other("Timeline output needs a filename"));
+    }
+    let gz_suffix = path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("gz"));
+    if opts.no_compression && gz_suffix {
+        return Err(io::Error::other(
+            "Remove the .gz suffix when using --no-compression",
+        ));
+    }
+    if opts.no_compression || gz_suffix {
+        Ok(path.clone())
+    } else {
+        Ok(path.with_added_extension("gz"))
+    }
+}
+
+fn execute(opts: &SuperTimelineOptions, output: &Path) -> io::Result<Value> {
     crate::interrupt::check()?;
     let started = Instant::now();
     let inventory = input::discover(opts)?;
@@ -420,7 +450,7 @@ fn execute(opts: &SuperTimelineOptions) -> io::Result<Value> {
     }
     let policy =
         adapters::Policy::new(opts, inventory.references.clone()).map_err(io::Error::other)?;
-    let targets = Targets::new(&opts.output)?;
+    let targets = Targets::new(output)?;
     targets.check(&inventory, opts.clobber)?;
     let temp_base = crate::auto_parse::absolute_candidate(
         &opts.temp_dir.clone().unwrap_or_else(std::env::temp_dir),
@@ -571,8 +601,8 @@ pub fn run(opts: &SuperTimelineOptions) -> i32 {
         util::error_msg(opts.common.no_color, &error.to_string());
         return 1;
     }
-    match execute(opts) {
-        Ok(summary) => {
+    match output_path(opts).and_then(|path| execute(opts, &path).map(|summary| (path, summary))) {
+        Ok((path, summary)) => {
             util::p(None, "", true);
             util::p_label(
                 opts.common.no_color,
@@ -626,8 +656,8 @@ pub fn run(opts: &SuperTimelineOptions) -> i32 {
                 "Results saved: ",
                 &format!(
                     "{} ( {} )",
-                    crate::auto_parse::shown(&opts.output),
-                    util::file_size_display(&opts.output)
+                    crate::auto_parse::shown(&path),
+                    util::file_size_display(&path)
                 ),
             );
             0

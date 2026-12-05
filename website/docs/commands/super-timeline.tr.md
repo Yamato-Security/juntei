@@ -30,8 +30,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -169,7 +172,13 @@ Yalnızca tarihler de bu seçeneği gerektirir; gece yarısı **gün hassasiyetl
 
 ## Çıktı ve atlanan kayıtlar { #output-and-skipped-records }
 
-Komut, **yalnızca `-o` ile seçilen zaman çizelgesini**, `-t` (varsayılan olarak `csv` veya `jsonl`) ile seçilen formatta yazar. Zamanlanmamış, tanılayıcı veya özet tamamlayıcı dosyalar ya da kayıt başına tanılama biriktiricileri oluşturmaz. Daha önceki çalıştırmalardan mevcut tamamlayıcı dosyalara dokunulmaz. `SuperTimeline.csv.gz` gibi `.gz` ile biten bir çıktı adı, zaman çizelgesini gzip ile sıkıştırılmış olarak yazar. DuckDB, Python ve `zcat` gibi araçlar onu doğrudan okur; yalnızca sıkıştırılmamış dosyaları açabilen bir görüntüleyici için önce sıkıştırmanın açılması gerekir.
+Komut, **yalnızca `-o` ile seçilen zaman çizelgesini**, `-t` (varsayılan olarak `csv` veya `jsonl`) ile seçilen formatta yazar. Zamanlanmamış, tanılayıcı veya özet tamamlayıcı dosyalar ya da kayıt başına tanılama biriktiricileri oluşturmaz. Daha önceki çalıştırmalardan mevcut tamamlayıcı dosyalara dokunulmaz.
+
+Varsayılan çıktı kompakt biçimdedir ve gzip ile sıkıştırılır. `-o SuperTimeline.csv` ile `SuperTimeline.csv.gz` yazılır. Sıkıştırmasız çıktı için `.gz` ile bitmeyen bir ad ve `--no-compression` kullanın. `--full` özgün iletileri, ayrıntıları ve MFT kısa adlarının ayrı satırlarını korur. İki seçenek birbirinden bağımsızdır.
+
+MFT kısa adı yalnızca eşleşme her iki yönde de tekse ve tarih filtresinden önce FN zaman damgaları eşleşiyorsa birleştirilir. Belirsiz adlar ayrı satırlarda kalır.
+
+Kısa adın kaynak başvurusu uzun adınkinden farklıysa `Details` içindeki `ShortNameInputRecord`, `ShortNameLocation` veya `ShortNameSourceField` alanına bakın.
 
 Terminal özeti, zaman çizelgesi olaylarının ve zamanlanmamış kayıtların sayısını rapor eder. Sıfırdan farklı geçersiz zaman damgası ve çözümlenmemiş saat dilimi sayıları ayrı ayrı gösterilir. `--sort` ile birleştirilmiş kopyaların sayısını da rapor eder. Uzun adda tutulan kısa ad zamanlarının sayısını ve `--merge-times` ile başka bir olayın satırına birleştirilen olayların sayısını da bildirir. Bir zaman çizelgesi olayı oluşturmayan kayıtlar ve tüm yapı bağlamı için orijinal ayrıştırılmış sonuçları saklayın.
 

@@ -30,8 +30,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -169,7 +172,13 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 ## 輸出和跳過的記錄 { #output-and-skipped-records }
 
-此指令僅以 `-t` 選擇的格式寫入 **僅使用 `-o` 選擇的時間軸**（預設為 `csv`，或 `jsonl`）。它不會創建不定時的診斷或摘要伴隨文件或每筆記錄的診斷假脫機。早期運行的現有伴隨文件保持不變。輸出檔名若以 `.gz` 結尾（例如 `SuperTimeline.csv.gz`），時間軸會以 gzip 壓縮後寫入。DuckDB、Python 與 `zcat` 等工具可以直接讀取；只能開啟一般檔案的檢視器則需要先解壓縮。
+此指令僅以 `-t` 選擇的格式寫入 **僅使用 `-o` 選擇的時間軸**（預設為 `csv`，或 `jsonl`）。它不會創建不定時的診斷或摘要伴隨文件或每筆記錄的診斷假脫機。早期運行的現有伴隨文件保持不變。
+
+預設輸出採精簡格式並使用 gzip 壓縮。例如 `-o SuperTimeline.csv` 會產生 `SuperTimeline.csv.gz`。若要輸出未壓縮檔案，請使用 `--no-compression`，檔名不要加上 `.gz`。`--full` 會保留原始訊息、詳細資料及 MFT 短檔名的獨立資料列。兩個選項可獨立使用。
+
+精簡輸出只會在雙向配對唯一，且依日期篩選前的 FN 時間戳記相符時，才合併 MFT 短檔名。配對不明確的名稱會保留為獨立資料列。
+
+短檔名與長檔名的來源位置不同時，請查看 `Details` 中的 `ShortNameInputRecord`、`ShortNameLocation` 或 `ShortNameSourceField`。
 
 終端摘要報告時間軸事件和未計時記錄的數量。非零無效時間戳記和未解析時區計數單獨顯示。對於 `--sort`，它還報告合併的重複項的數量。它也會回報有多少短檔名時間併入長檔名的事件，以及在使用 `--merge-times` 時，有多少事件被合併到另一個事件的資料列中。保留不產生時間軸事件的記錄和完整工件上下文的原始解析結果。
 

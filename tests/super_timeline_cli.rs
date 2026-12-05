@@ -21,6 +21,11 @@ fn run(args: &[&str]) -> Output {
     invoke(args, true)
 }
 fn invoke(args: &[&str], sort: bool) -> Output {
+    let mut plain = args.to_vec();
+    plain.push("--no-compression");
+    invoke_with_compression(&plain, sort)
+}
+fn invoke_with_compression(args: &[&str], sort: bool) -> Output {
     let mut args = args.to_vec();
     if sort {
         args.push("--sort");
@@ -987,7 +992,7 @@ fn compact_rows_keep_every_time_and_gzip_output_decompresses() {
         "-o",
         output.to_str().unwrap(),
     ];
-    let result = invoke(&args, false);
+    let result = invoke_with_compression(&args, false);
     ok(result.clone());
     assert!(
         String::from_utf8_lossy(&result.stdout)
@@ -1072,4 +1077,175 @@ fn compact_rows_keep_every_time_and_gzip_output_decompresses() {
             "MFT FN Created"
         ]
     );
+}
+
+#[test]
+fn compact_aliases_are_unambiguous_and_independent_of_the_date_filter() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("MFT.csv");
+    const T: &str = "2026-10-01T00:00:00Z";
+    const AFTER: &str = "2026-10-03T00:00:00Z";
+    const LATER: &str = "2026-10-04T00:00:00Z";
+    let mut writer = csv::Writer::from_path(&input).unwrap();
+    writer
+        .write_record([
+            "EntryNum",
+            "SN",
+            "File",
+            "Type",
+            "ParentEntryNum",
+            "ParentSN",
+            "ParentPath",
+            "Created (FN)",
+            "Accessed (FN)",
+            "SourceFile",
+        ])
+        .unwrap();
+    for (entry, name, ns, created) in [
+        ("10", "Annual Report.txt", "Windows", T),
+        ("10", "MEETIN~1.TXT", "Dos", T),
+        ("10", "Meeting Notes.txt", "Windows", T),
+        ("11", "Long filename.txt", "Windows", AFTER),
+        ("11", "LONGFI~1.TXT", "Dos", LATER),
+        ("12", "Project Notes.txt", "Windows", AFTER),
+        ("12", "PROJEC~1.TXT", "Dos", AFTER),
+        ("13", "Shared Folder", "Windows", T),
+        ("13", "SHARED~1", "Dos", T),
+        ("13", "SHARED~2", "Dos", T),
+    ] {
+        writer
+            .write_record([
+                entry,
+                "3",
+                name,
+                ns,
+                "5",
+                "1",
+                ".",
+                created,
+                T,
+                "capture/$MFT",
+            ])
+            .unwrap();
+    }
+    writer.flush().unwrap();
+    for sort in [false, true] {
+        let export = |name: &str, filter| {
+            let out = dir.path().join(name);
+            let mut args = vec![
+                "-f",
+                input.to_str().unwrap(),
+                "--input-artifact",
+                "mft",
+                "--computer",
+                "HOST",
+                "-t",
+                "jsonl",
+                "-o",
+                out.to_str().unwrap(),
+                "-C",
+            ];
+            if filter {
+                args.extend(["--timeline-end", "2026-10-02T00:00:00Z"]);
+            }
+            ok(invoke(&args, sort));
+            jsonl(&out)
+        };
+        let all = export("all.jsonl", false);
+        let filtered = export("filtered.jsonl", true);
+        let expected: Vec<_> = all
+            .into_iter()
+            .filter(|r| r["Timestamp"] == "2026-10-01T00:00:00.000000000Z")
+            .collect();
+        assert_eq!(filtered, expected);
+        let aliases: Vec<_> = filtered
+            .iter()
+            .filter(|r| r["Details"].get("ShortName").is_some())
+            .collect();
+        assert_eq!(aliases.len(), 1);
+        assert_eq!(aliases[0]["Details"]["ShortName"], "PROJEC~1.TXT");
+        assert_eq!(
+            aliases[0]["Details"]["ShortNameInputRecord"].as_u64(),
+            Some(aliases[0]["Details"]["InputRecord"].as_u64().unwrap() + 1)
+        );
+        for name in ["MEETIN~1.TXT", "LONGFI~1.TXT", "SHARED~1", "SHARED~2"] {
+            assert!(
+                filtered
+                    .iter()
+                    .any(|r| r["Path"].as_str().unwrap().ends_with(name)),
+                "{name}"
+            );
+        }
+    }
+}
+
+#[test]
+fn full_and_compression_modes_are_independent_and_protect_the_final_path() {
+    use std::io::Read;
+    let dir = tempfile::tempdir().unwrap();
+    let input = mft_csv(dir.path());
+    for format in ["csv", "jsonl"] {
+        for sort in [false, true] {
+            for full in [false, true] {
+                let path = dir.path().join(format!("timeline-{sort}-{full}.{format}"));
+                let gzip_path = path.with_added_extension("gz");
+                let mut args = vec![
+                    "-f",
+                    input.to_str().unwrap(),
+                    "--computer",
+                    "HOST",
+                    "--input-artifact",
+                    "mft",
+                    "-t",
+                    format,
+                    "-o",
+                    path.to_str().unwrap(),
+                ];
+                if full {
+                    args.push("--full");
+                }
+                let result = invoke_with_compression(&args, sort);
+                assert!(
+                    String::from_utf8_lossy(&result.stdout)
+                        .contains(gzip_path.file_name().unwrap().to_str().unwrap())
+                );
+                ok(result);
+                assert!(!path.exists());
+                bad(invoke_with_compression(&args, sort), "Output exists");
+                let mut decoded = Vec::new();
+                flate2::read::GzDecoder::new(fs::File::open(&gzip_path).unwrap())
+                    .read_to_end(&mut decoded)
+                    .unwrap();
+                args.push("--no-compression");
+                ok(invoke_with_compression(&args, sort));
+                assert_eq!(fs::read(&path).unwrap(), decoded);
+                let rows = if format == "csv" {
+                    csv(&path)
+                } else {
+                    jsonl(&path)
+                };
+                if full {
+                    assert_eq!(rows.len(), 24);
+                    assert!(rows.iter().all(|r| r["Message"] != ""
+                        && r["Details"]["RawSourceAvailable"] == true
+                        && r["Details"]["TimePrecision"] == "7 fractional decimal digits"));
+                    assert!(rows.iter().any(|r| r["Path"] == r".\PROGRA~1"));
+                } else {
+                    assert_eq!(rows.len(), 20);
+                    assert!(rows.iter().any(|r| r["Details"]["ShortName"] == "PROGRA~1"));
+                }
+            }
+        }
+    }
+    let out = dir.path().join("invalid.csv.gz");
+    let args = [
+        "-f",
+        input.to_str().unwrap(),
+        "--input-artifact",
+        "mft",
+        "-o",
+        out.to_str().unwrap(),
+    ];
+    bad(invoke(&args, false), "Remove the .gz suffix");
+    assert!(!out.exists());
 }

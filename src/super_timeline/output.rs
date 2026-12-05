@@ -14,11 +14,9 @@
 use super::model::{Event, SortRow};
 use crate::cli::{TimelineOutputType, TimelineProfile};
 use flate2::write::GzEncoder;
-use serde::Serialize;
-use serde_json::{Map, Value};
+use serde_json::Value;
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
-use std::path::Path;
 
 pub const HEADERS: [&str; 11] = [
     "Timestamp",
@@ -34,7 +32,7 @@ pub const HEADERS: [&str; 11] = [
     "Details",
 ];
 
-/// Where a timeline is written: a name ending in `.gz` is compressed with gzip.
+/// Final output can be compressed; intermediate fragments stay plain.
 pub enum Sink {
     Plain(BufWriter<File>),
     Gzip(Box<GzEncoder<BufWriter<File>>>),
@@ -45,10 +43,7 @@ impl Sink {
         Self::Plain(BufWriter::new(file))
     }
 
-    pub fn for_output(file: File, output: &Path) -> Self {
-        let gzip = output
-            .extension()
-            .is_some_and(|extension| extension.eq_ignore_ascii_case("gz"));
+    pub fn for_output(file: File, gzip: bool) -> Self {
         if gzip {
             Self::Gzip(Box::new(GzEncoder::new(
                 BufWriter::new(file),
@@ -82,25 +77,6 @@ impl Write for Sink {
             Self::Gzip(out) => out.flush(),
         }
     }
-}
-
-/// A native JSONL event, written without copying it to change `Message`.
-#[derive(Serialize)]
-#[serde(rename_all = "PascalCase")]
-struct NativeEvent<'a> {
-    timestamp: &'a str,
-    #[serde(rename = "Comp")]
-    computer: &'a str,
-    artifact: &'a str,
-    timestamp_type: &'a str,
-    user: &'a str,
-    path: &'a str,
-    message: &'a str,
-    source_file: &'a str,
-    source_field: &'a str,
-    #[serde(rename = "RecordID")]
-    record_id: &'a str,
-    details: &'a Map<String, Value>,
 }
 
 pub struct Writer {
@@ -157,14 +133,6 @@ impl Writer {
     }
 
     pub fn event(&mut self, event: &Event) -> io::Result<()> {
-        // Timesketch requires a message. The native profile leaves it empty when it would only
-        // repeat TimestampType and Path.
-        let message =
-            if self.profile == TimelineProfile::Native && super::compact::derived_message(event) {
-                ""
-            } else {
-                event.message.as_str()
-            };
         if let Some(csv) = &mut self.csv {
             csv.write_record([
                 event.timestamp.as_str(),
@@ -173,7 +141,7 @@ impl Writer {
                 &event.timestamp_type,
                 &event.user,
                 &event.path,
-                message,
+                &event.message,
                 &event.source_file,
                 &event.source_field,
                 &event.record_id,
@@ -193,22 +161,7 @@ impl Writer {
                 }
                 serde_json::to_writer(&mut *out, &value)?;
             } else {
-                serde_json::to_writer(
-                    &mut *out,
-                    &NativeEvent {
-                        timestamp: &event.timestamp,
-                        computer: &event.computer,
-                        artifact: &event.artifact,
-                        timestamp_type: &event.timestamp_type,
-                        user: &event.user,
-                        path: &event.path,
-                        message,
-                        source_file: &event.source_file,
-                        source_field: &event.source_field,
-                        record_id: &event.record_id,
-                        details: &event.details,
-                    },
-                )?;
+                serde_json::to_writer(&mut *out, event)?;
             }
             out.write_all(b"\n")?;
         }

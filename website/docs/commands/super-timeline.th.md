@@ -37,8 +37,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -226,7 +229,13 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 ## Output and skipped records { #output-and-skipped-records }
 
-คำสั่งเขียน **เฉพาะไทม์ไลน์** ที่เลือกด้วย `-o` ในรูปแบบที่เลือกด้วย `-t` (`csv` ตามค่าเริ่มต้น หรือ `jsonl`) จะไม่สร้างไฟล์ร่วมที่ยังไม่กำหนดเวลา การวินิจฉัย หรือสรุป หรือสปูลการวินิจฉัยต่อเรกคอร์ด ไฟล์ที่แสดงร่วมที่มีอยู่จากการรันครั้งก่อนๆ จะไม่ถูกแตะต้อง ชื่อเอาต์พุตที่ลงท้ายด้วย `.gz` เช่น `SuperTimeline.csv.gz` จะเขียนไทม์ไลน์แบบบีบอัดด้วย gzip เครื่องมืออย่าง DuckDB, Python และ `zcat` อ่านไฟล์นี้ได้โดยตรง ส่วนโปรแกรมดูที่เปิดได้เฉพาะไฟล์ธรรมดาต้องคลายการบีบอัดก่อน
+คำสั่งเขียน **เฉพาะไทม์ไลน์** ที่เลือกด้วย `-o` ในรูปแบบที่เลือกด้วย `-t` (`csv` ตามค่าเริ่มต้น หรือ `jsonl`) จะไม่สร้างไฟล์ร่วมที่ยังไม่กำหนดเวลา การวินิจฉัย หรือสรุป หรือสปูลการวินิจฉัยต่อเรกคอร์ด ไฟล์ที่แสดงร่วมที่มีอยู่จากการรันครั้งก่อนๆ จะไม่ถูกแตะต้อง
+
+ค่าเริ่มต้นคือรูปแบบย่อและบีบอัดด้วย gzip เมื่อระบุ `-o SuperTimeline.csv` จะได้ไฟล์ `SuperTimeline.csv.gz` หากต้องการไฟล์ที่ไม่บีบอัด ให้ใช้ `--no-compression` และชื่อไฟล์ที่ไม่ลงท้ายด้วย `.gz` ส่วน `--full` จะเก็บข้อความ รายละเอียด และแถวของชื่อสั้นใน MFT ไว้ครบถ้วน ทั้งสองตัวเลือกใช้แยกกันได้
+
+ชื่อสั้นใน MFT จะถูกรวมเมื่อจับคู่ได้เพียงคู่เดียวทั้งสองทิศทาง และเวลา FN ตรงกันก่อนกรองตามวันที่ หากจับคู่ได้หลายแบบจะเก็บเป็นแถวแยกกัน
+
+หากตำแหน่งต้นทางของชื่อสั้นต่างจากชื่อยาว ให้ดู `ShortNameInputRecord`, `ShortNameLocation` หรือ `ShortNameSourceField` ใน `Details`
 
 สรุปเทอร์มินัลจะรายงานจำนวนเหตุการณ์ในไทม์ไลน์และบันทึกที่ไม่กำหนดเวลา การประทับเวลาไม่ถูกต้องที่ไม่ใช่ศูนย์และจำนวนเขตเวลาที่ยังไม่ได้แก้ไขจะแสดงแยกกัน ด้วย `--sort` ยังรายงานจำนวนรายการซ้ำที่รวมไว้ด้วย นอกจากนี้ยังรายงานจำนวนเวลาของชื่อสั้นที่ถูกเก็บไว้บนชื่อยาว และเมื่อใช้ `--merge-times` จะรายงานจำนวนเหตุการณ์ที่ถูกรวมเข้าในแถวของเหตุการณ์อื่น เก็บผลลัพธ์ที่แยกวิเคราะห์ดั้งเดิมไว้สำหรับเรกคอร์ดที่ไม่สร้างเหตุการณ์ไทม์ไลน์และสำหรับบริบทของสิ่งประดิษฐ์ทั้งหมด
 

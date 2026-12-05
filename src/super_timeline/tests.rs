@@ -31,8 +31,8 @@ fn ctx(artifact: &str) -> Context {
 fn policy() -> Policy {
     Policy {
         assumed: None,
-        start: None,
-        end: None,
+        window: Default::default(),
+        fold_short_names: false,
         collection: false,
         interpreted: false,
         diagnostics: true,
@@ -106,7 +106,7 @@ fn native_mft_short_name_times_are_kept_on_the_long_name() {
     let p = project(&v, &ctx("mft"), &policy());
     assert_eq!(p.events.len(), 3);
     let mut out = Vec::new();
-    let mut compactor = super::compact::Compactor::new(false);
+    let mut compactor = super::compact::Compactor::new(false, Default::default());
     compactor
         .record(p.events, &mut |row| {
             out.push(row);
@@ -122,6 +122,11 @@ fn native_mft_short_name_times_are_kept_on_the_long_name() {
     assert_eq!(out.len(), 2);
     assert!(out[1].event.record_id.contains(":FN:Program Files:Win32:"));
     assert_eq!(out[1].event.details["ShortName"], "PROGRA~1");
+    assert_eq!(out[1].event.source_field, "Attributes[2].Data.Created");
+    assert_eq!(
+        out[1].event.details["ShortNameSourceField"],
+        "Attributes[1].Data.Created"
+    );
 }
 
 #[test]
@@ -336,7 +341,7 @@ fn invalid_missing_filtered_and_unknown_times_are_reported_separately() {
     assert_eq!(p.counts.invalid_timestamps, 1);
     assert_eq!(p.counts.untimed_records, 0);
     let mut settings = policy();
-    settings.start = Some(Point {
+    settings.window.start = Some(Point {
         seconds: 1,
         nanos: 0,
     });

@@ -30,8 +30,11 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
-# Compressed with gzip: any output name ending in .gz
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
 juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
 
 # One row for a record's events at the same time, listing every meaning
 juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
@@ -169,7 +172,13 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 ## إخراج وتخطي السجلات { #output-and-skipped-records }
 
-يكتب الأمر **الخط الزمني فقط** المحدد باستخدام `-o`، بالتنسيق المختار باستخدام `-t` (`csv` بشكل افتراضي، أو `jsonl`). ولا يقوم بإنشاء ملفات مصاحبة غير محددة التوقيت أو تشخيصية أو ملخصة، أو مكبات تشخيصية لكل سجل. يتم ترك الملفات المصاحبة الموجودة من عمليات التشغيل السابقة دون تغيير. وإذا انتهى اسم الإخراج بـ `.gz`، مثل `SuperTimeline.csv.gz`، فيُكتب الجدول الزمني مضغوطًا بـ gzip. وتقرؤه أدوات مثل DuckDB وPython و`zcat` مباشرةً؛ أما العارض الذي لا يفتح إلا الملفات غير المضغوطة فيحتاج إلى فك ضغطه أولًا.
+يكتب الأمر **الخط الزمني فقط** المحدد باستخدام `-o`، بالتنسيق المختار باستخدام `-t` (`csv` بشكل افتراضي، أو `jsonl`). ولا يقوم بإنشاء ملفات مصاحبة غير محددة التوقيت أو تشخيصية أو ملخصة، أو مكبات تشخيصية لكل سجل. يتم ترك الملفات المصاحبة الموجودة من عمليات التشغيل السابقة دون تغيير.
+
+يُكتب الناتج افتراضيًا بصيغة موجزة ويُضغط باستخدام gzip. يُنتج `-o SuperTimeline.csv` الملف `SuperTimeline.csv.gz`. لحفظ ملف غير مضغوط استخدم `--no-compression` مع اسم لا ينتهي بـ `.gz`. يحفظ `--full` الرسائل والتفاصيل الأصلية وصفوف الأسماء القصيرة في MFT كلًا على حدة. يمكن استخدام الخيارين بصورة مستقلة.
+
+يُدمج الاسم القصير في MFT فقط إذا كانت المطابقة فريدة في الاتجاهين وتطابقت طوابع FN الزمنية قبل التصفية حسب التاريخ. تبقى الأسماء الملتبسة في صفوف منفصلة.
+
+إذا اختلف مرجع الاسم القصير عن مرجع الاسم الطويل، فتحقّق من الحقول `ShortNameInputRecord` و`ShortNameLocation` و`ShortNameSourceField` في `Details`.
 
 يُبلغ الملخص النهائي عن عدد أحداث الجدول الزمني والسجلات غير المحددة بوقت. يتم عرض الطابع الزمني غير الصالح وأعداد المناطق الزمنية التي لم يتم حلها بشكل منفصل. باستخدام `--sort`، يقوم أيضًا بالإبلاغ عن عدد التكرارات المدمجة. ويُبلغ كذلك عن عدد أوقات الأسماء القصيرة التي أُبقيت على الاسم الطويل، ومع `--merge-times`، عن عدد الأحداث التي دُمجت في صف حدث آخر. احتفظ بالنتائج الأصلية التي تم تحليلها للسجلات التي لا تنتج حدثًا للخط الزمني وللسياق الكامل للعناصر.
 
