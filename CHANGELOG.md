@@ -94,9 +94,12 @@
 
 - `super-timeline` now writes compact CSV or JSONL with gzip compression by default and appends
   `.gz` to the filename when needed. Use `--full` for the original messages, details and MFT rows,
-  and `--no-compression` for plain output. Compact mode folds an 8.3 name only when its FN
-  timestamps uniquely match a long name before date filtering, and preserves its source references.
-  Use `--merge-times` to combine equal-time events in compact mode. (#153) (@YamatoSecurity)
+  and `--no-compression` for plain output. Compact rows leave out `Details` values that are at
+  their documented defaults or repeat another column, so a missing key means its default value. The
+  native profile leaves `Message` empty when it only repeats the timestamp type and path. Compact
+  mode folds an 8.3 name only when its FN timestamps uniquely match a long name before date
+  filtering, and preserves its source references. Use `--merge-times` to combine equal-time events
+  in compact mode. (#153) (@YamatoSecurity)
 
 **Bug Fixes:**
 
