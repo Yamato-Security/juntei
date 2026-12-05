@@ -99,7 +99,7 @@ Zaman çizelgesini küçük tutmak için `Details`, varsayılan değerindeki vey
 | `Location` | Boş. |
 | `RawSourceAvailable` | `true`. |
 | `TimeBasis` | `Explicit UTC offset`: özgün değerde UTC ofseti veya `Z` vardı. |
-| `Image` | `SourceFile` başında, `!` öncesinde adı geçen görüntü. |
+| `Image` | `SourceFile` başında, `!/` öncesinde adı geçen görüntü. |
 | `OriginalTimestamp` | `TimePrecision` değerinin verdiği kadar ondalık basamakla yazılmış, `Z` ile biten `Timestamp`. |
 | MFT `EntryNum`, `SN` | `RecordID` içindeki giriş ve sıra numaraları (`MFT:<entry>:<sequence>`). |
 | MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
@@ -116,7 +116,7 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 
 | Artefaktlar | Zaman çizelgesindeki yorum |
 |---|---|
-| MFT | SI/FN değiştirme, erişim, metaveri değişimi ve oluşturma zamanları ayrıdır; adlandırılmış FN öznitelikleri korunur. `--sort` ile yinelenen SI alanları birleştirilir. ADS satırlarının ortak temel dosya zamanları her iki modda da dışlanır. FILE kayıt boşluğundan kurtarılan adlar ayrı kurtarılmış FN olaylarıdır. Aynı dizinde tüm FN zamanları uzun adınınkilerle eşleşen bir 8.3 kısa ad, ayrı olaylar yerine uzun adın olaylarında `Details.ShortName` olarak yazılır; herhangi bir zamanı farklı olan kısa ad kendi olaylarını korur. |
+| MFT | SI/FN değiştirme, erişim, metaveri değişimi ve oluşturma zamanları ayrıdır; adlandırılmış FN öznitelikleri korunur. `--sort` ile yinelenen SI alanları birleştirilir. ADS satırlarının ortak temel dosya zamanları her iki modda da dışlanır. FILE kayıt boşluğundan kurtarılan adlar ayrı kurtarılmış FN olaylarıdır. Aynı dizinde tüm FN zamanları uzun adınınkilerle eşleşen bir 8.3 kısa ad, ayrı olaylar yerine uzun adın olaylarında `Details.ShortName` olarak yazılır. Herhangi bir zamanı farklı olan kısa ad kendi olaylarını korur; dizin, girişin kısa adlı birden çok sabit bağlantısını (hard link) içerdiğinde her kısa ad da kendi olaylarını korur. |
 | I30 | Kaydedilmiş FN/indeks metaverileri ve varsa boşluk/kurtarma bağlamı; dizin indeksinin yazılma zamanı değildir. |
 | USN Günlüğü | Günlük zamanı ve değişiklik nedenleri; bir kayıt birden fazla değişikliği tam başlangıç saati olmadan açıklayabilir. |
 | LogFile | Saklı redo/undo zaman görüntüleri ve dosya adları ayrı tutulur. LSN ve dosya ofsetleri kimliktir, tarihe çevrilmez. |

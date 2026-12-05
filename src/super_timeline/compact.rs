@@ -30,9 +30,22 @@ pub fn message_for(title: &str, path: &str) -> String {
     }
 }
 
-/// Whether `Message` only repeats `TimestampType` and `Path`.
+/// Whether `Message` only repeats `TimestampType` and `Path` (or `TimestampType` alone).
 pub fn derived_message(event: &Event) -> bool {
     event.message == message_for(&event.timestamp_type, &event.path)
+}
+
+/// Whether the native profile leaves `Message` empty: it is exactly `TimestampType: Path`. A
+/// message that is only the label stays, so an empty cell always means `TimestampType: Path`.
+pub fn omitted_message(event: &Event) -> bool {
+    !event.path.is_empty() && derived_message(event)
+}
+
+/// Record IDs of unresolved sources end with the input record; MFT grouping ignores it.
+fn without_unresolved_record(record_id: &str) -> &str {
+    record_id
+        .rsplit_once(";UnresolvedSourceRecord=")
+        .map_or(record_id, |(id, _)| id)
 }
 
 /// The recorded number of fractional digits as the unit of the last digit.
@@ -110,10 +123,11 @@ pub fn trim(event: &mut Event) {
         .get("Image")
         .and_then(Value::as_str)
         .is_some_and(|image| {
-            event
-                .source_file
-                .strip_prefix(image)
-                .is_some_and(|rest| rest.starts_with('!'))
+            !image.contains("!/")
+                && event
+                    .source_file
+                    .strip_prefix(image)
+                    .is_some_and(|rest| rest.starts_with("!/"))
         })
     {
         details.shift_remove("Image");
@@ -163,11 +177,14 @@ fn mft_defaults(record_id: &str, details: &mut Map<String, Value>) {
     }
 }
 
-/// `MFT:<entry>:<sequence>`, shared by every event of one MFT entry.
+/// `MFT:<entry>:<sequence>`, shared by every event of one MFT entry. Records without both
+/// numbers are not grouped.
 fn mft_entry(record_id: &str) -> Option<String> {
-    let mut parts = record_id.splitn(4, ':');
+    let mut parts = without_unresolved_record(record_id).splitn(4, ':');
     (parts.next()? == "MFT").then_some(())?;
-    Some(format!("MFT:{}:{}", parts.next()?, parts.next()?))
+    let entry = parts.next().filter(|p| !p.is_empty())?;
+    let sequence = parts.next().filter(|p| !p.is_empty())?;
+    Some(format!("MFT:{entry}:{sequence}"))
 }
 
 /// Whether two events of different filename attributes say the same thing apart from the name.
@@ -212,7 +229,7 @@ fn short_names(events: &mut Vec<SortRow>, window: TimeWindow) -> u64 {
         if !row.event.timestamp_type.starts_with("MFT FN ") {
             continue;
         }
-        let Some(name) = FileNameId::parse(&row.event.record_id) else {
+        let Some(name) = FileNameId::parse(without_unresolved_record(&row.event.record_id)) else {
             continue;
         };
         match attributes.iter_mut().find(|a| a.id == row.event.record_id) {
@@ -242,6 +259,25 @@ fn short_names(events: &mut Vec<SortRow>, window: TimeWindow) -> u64 {
                 })
             })
         {
+            continue;
+        }
+        // Unique matching alone can still pair a short name with another hard link's long name
+        // whose times happen to match. Fold only when the directory holds exactly one long and
+        // one short name of this entry, as for a file without other hard links there.
+        let in_directory = |long: bool| {
+            attributes
+                .iter()
+                .filter(|a| {
+                    a.name.parent == short.name.parent
+                        && if long {
+                            a.name.is_long()
+                        } else {
+                            a.name.is_dos()
+                        }
+                })
+                .count()
+        };
+        if in_directory(true) != 1 || in_directory(false) != 1 {
             continue;
         }
         for (l, long) in attributes
@@ -432,7 +468,6 @@ impl Compactor {
             return Ok(());
         }
         let removed = short_names(&mut events, self.window);
-        events.retain(|row| self.window.contains(row.time));
         if removed > 0 {
             self.counts
                 .entry("mft".into())
@@ -444,9 +479,12 @@ impl Compactor {
 
     fn deliver(
         &mut self,
-        events: Vec<SortRow>,
+        mut events: Vec<SortRow>,
         out: &mut dyn FnMut(SortRow) -> io::Result<()>,
     ) -> io::Result<()> {
+        // MFT FN events outside --timeline-start/--timeline-end arrive only so that short names
+        // can be compared; none of them is written, whichever path the record took.
+        events.retain(|row| self.window.contains(row.time));
         let events = if self.merge && !events.is_empty() {
             let artifact = events[0].event.artifact.clone();
             let (events, merged) = merge_times(events);
@@ -648,6 +686,122 @@ mod tests {
             vec![fn_events("Program Files", "Windows", TIME), next],
         );
         assert_eq!(out.len(), 4);
+    }
+
+    #[test]
+    fn short_names_are_paired_only_when_the_directory_has_one_long_and_one_short_name() {
+        // Two hard links in one directory, each with a short name: which short name belongs to
+        // which long name is not recorded, so nothing is folded.
+        let mut compactor = Compactor::new(false, Default::default());
+        let out = run(
+            &mut compactor,
+            vec![
+                fn_events("LongA", "Windows", TIME),
+                fn_events("LongB", "Windows", TIME),
+                fn_events("LONGA~1", "Dos", TIME),
+                fn_events("LONGB~1", "Dos", TIME),
+            ],
+        );
+        assert_eq!(out.len(), 8);
+        assert!(
+            out.iter()
+                .all(|r| r.event.details.get("ShortName").is_none())
+        );
+        assert!(compactor.counts.is_empty());
+    }
+
+    #[test]
+    fn records_without_entry_numbers_are_not_held_and_unresolved_ids_still_pair() {
+        let mut compactor = Compactor::new(false, Default::default());
+        let mut out = Vec::new();
+        let mut loose = fn_events("x.txt", "Windows", TIME);
+        for r in &mut loose {
+            r.event.record_id = "MFT::".into();
+        }
+        compactor
+            .record(loose, &mut |row| {
+                out.push(row);
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(
+            out.len(),
+            2,
+            "delivered without waiting for the entry to end"
+        );
+
+        // Unresolved sources append the input record to the record ID.
+        let records = [("Program Files", "Windows", 1), ("PROGRA~1", "Dos", 2)]
+            .into_iter()
+            .map(|(name, namespace, record)| {
+                let mut events = fn_events(name, namespace, TIME);
+                for r in &mut events {
+                    r.event.record_id = format!(
+                        "MFT:42:3:FN:{name}:{namespace}:5:5;UnresolvedSourceRecord={record}:"
+                    );
+                }
+                events
+            })
+            .collect();
+        let out = run(&mut Compactor::new(false, Default::default()), records);
+        assert_eq!(out.len(), 2);
+        assert!(
+            out.iter()
+                .all(|r| r.event.details["ShortName"] == "PROGRA~1")
+        );
+    }
+
+    #[test]
+    fn events_outside_the_time_window_are_never_written() {
+        let window = TimeWindow {
+            start: Some(Point {
+                seconds: 2,
+                nanos: 0,
+            }),
+            end: None,
+        };
+        // A record without entry numbers is not held, and still loses its out-of-window events.
+        let mut loose = fn_events("x.txt", "Windows", TIME);
+        for r in &mut loose {
+            r.event.record_id = "MFT::".into();
+        }
+        let out = run(&mut Compactor::new(false, window), vec![loose]);
+        assert!(out.is_empty());
+        let out = run(
+            &mut Compactor::new(false, window),
+            vec![fn_events("Program Files", "Windows", TIME)],
+        );
+        assert!(out.is_empty());
+    }
+
+    #[test]
+    fn only_a_message_that_repeats_type_and_path_is_omitted() {
+        let mut event = row("MFT SI Created", "MFT:42:3", r".\x.exe", json!({})).event;
+        assert!(omitted_message(&event));
+        event.path.clear();
+        event.message = event.timestamp_type.clone();
+        assert!(derived_message(&event));
+        assert!(!omitted_message(&event));
+        event.message = "Rule title".into();
+        assert!(!derived_message(&event));
+    }
+
+    #[test]
+    fn an_image_path_containing_the_separator_is_kept() {
+        let mut event = row(
+            "MFT SI Created",
+            "MFT:42:3",
+            r".\x.exe",
+            json!({"Image":"./case!/disk.E01"}),
+        )
+        .event;
+        event.source_file = "./case!/disk.E01!/C/$MFT".into();
+        trim(&mut event);
+        assert_eq!(event.details["Image"], "./case!/disk.E01");
+        event.details.insert("Image".into(), json!("./disk.E01"));
+        event.source_file = "./disk.E01!C/$MFT".into();
+        trim(&mut event);
+        assert_eq!(event.details["Image"], "./disk.E01");
     }
 
     #[test]

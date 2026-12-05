@@ -99,7 +99,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | `Location` | 空白。 |
 | `RawSourceAvailable` | `true`。 |
 | `TimeBasis` | `Explicit UTC offset`：原始值帶有 UTC 時差或 `Z`。 |
-| `Image` | `SourceFile` 開頭、`!` 之前所指名的映像檔。 |
+| `Image` | `SourceFile` 開頭、`!/` 之前所指名的映像檔。 |
 | `OriginalTimestamp` | 將 `Timestamp` 的小數寫到 `TimePrecision` 所示的位數，並以 `Z` 結尾的值。 |
 | MFT `EntryNum`、`SN` | `RecordID`（`MFT:<entry>:<sequence>`）中的項目編號與序號。 |
 | MFT `HasADS`、`uSecZeros`、`SI<FN`、`Copied` | `False`。 |
@@ -116,7 +116,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 | 跡證 | 在時間軸上的判讀 |
 |---|---|
-| MFT | SI 與 FN 的修改、存取、中繼資料變更與建立時間各自分開；各個名稱的 FN 屬性也維持各自獨立。使用 `--sort` 時，檔名資料列上重複的 SI 欄位會被合併。兩種模式都會排除 ADS 資料列中與基底檔案共用的時間。從 FILE 記錄 slack 復原的名稱，會保留各自獨立的已復原 FN 事件。若 8.3 短檔名的 FN 時間全都與同一目錄中其長檔名的時間相同，就會以 `Details.ShortName` 寫在長檔名的事件上，而不另外產生事件；只要有任何一個時間不同，該短檔名就會保留自己的事件。 |
+| MFT | SI 與 FN 的修改、存取、中繼資料變更與建立時間各自分開；各個名稱的 FN 屬性也維持各自獨立。使用 `--sort` 時，檔名資料列上重複的 SI 欄位會被合併。兩種模式都會排除 ADS 資料列中與基底檔案共用的時間。從 FILE 記錄 slack 復原的名稱，會保留各自獨立的已復原 FN 事件。若 8.3 短檔名的 FN 時間全都與同一目錄中其長檔名的時間相同，就會以 `Details.ShortName` 寫在長檔名的事件上，而不另外產生事件。只要有任何一個時間不同，該短檔名就會保留自己的事件；若目錄中有該項目的多個具短檔名的硬連結，每個短檔名也都會保留自己的事件。 |
 | I30 | 所儲存的 FN／索引中繼資料，並在可取得時附上 slack／復原脈絡。這些並不是目錄索引寫入當下的時間戳記。 |
 | USN Journal | 日誌記錄的時間戳記與更新原因。一筆記錄可能描述多項變更；它不一定記錄了這些變更確切的開始時間。 |
 | LogFile | 所儲存的 redo／undo 時間戳記快照與檔名中繼資料。redo 與 undo 維持分開。LSN 與檔案位移是識別碼，絕不會被轉換為日期。 |

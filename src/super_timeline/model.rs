@@ -298,6 +298,9 @@ pub fn field<'a>(value: &'a Value, name: &str) -> Option<(&'a str, &'a Value)> {
                 "OSProductType" => "OS-ProductType",
                 "VmGuid" => "VmGUID",
                 "BiosGuid" => "BIOS-GUID",
+                // Older MFT CSV layouts spell these two flag columns differently.
+                "ADS" => "HasAds",
+                "SI-Flags" => "SiFlags",
                 _ => return None,
             };
             object.get_key_value(current)

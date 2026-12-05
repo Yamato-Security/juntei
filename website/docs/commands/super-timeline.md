@@ -129,7 +129,7 @@ column. An absent key means:
 | `Location` | Empty. |
 | `RawSourceAvailable` | `true`. |
 | `TimeBasis` | `Explicit UTC offset`: the original value had a UTC offset or `Z`. |
-| `Image` | The image named at the start of `SourceFile`, before `!`. |
+| `Image` | The image named at the start of `SourceFile`, before `!/`. |
 | `OriginalTimestamp` | `Timestamp` with as many fractional digits as `TimePrecision` gives, ending in `Z`. |
 | MFT `EntryNum`, `SN` | The entry and sequence numbers in `RecordID` (`MFT:<entry>:<sequence>`). |
 | MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
@@ -150,7 +150,7 @@ attack. The adapters intentionally keep these distinctions:
 
 | Artifacts | Timeline interpretation |
 |---|---|
-| MFT | Separate SI and FN modification, access, metadata-change and creation times; named FN attributes remain distinct. With `--sort`, repeated SI fields on filename rows are consolidated. ADS rows' shared base-file times are excluded in both modes. Recovered FILE-record slack names keep separate recovered-FN events. An 8.3 short name whose FN times all match its long name's in the same directory is written as `Details.ShortName` on the long name's events instead of as separate events; a short name with any different time keeps its own events. |
+| MFT | Separate SI and FN modification, access, metadata-change and creation times; named FN attributes remain distinct. With `--sort`, repeated SI fields on filename rows are consolidated. ADS rows' shared base-file times are excluded in both modes. Recovered FILE-record slack names keep separate recovered-FN events. An 8.3 short name whose FN times all match its long name's in the same directory is written as `Details.ShortName` on the long name's events instead of as separate events. A short name with any different time keeps its own events, and so does each short name when the directory holds several of the entry's hard links with short names. |
 | I30 | Stored FN/index metadata, with slack/recovery context when available. These are not timestamps of the directory-index write. |
 | USN Journal | Journal record timestamp and update reasons. A record can describe several changes; it does not necessarily record their precise start time. |
 | LogFile | Stored redo/undo timestamp snapshots and filename metadata. Redo and undo remain separate. LSNs and file offsets are identifiers, never converted to dates. |
@@ -238,7 +238,7 @@ Output is compact and gzip-compressed by default. For example, `-o SuperTimeline
 
 Compact output folds an MFT short name only when the pairing is unique in both directions and the FN timestamps match before date filtering. Ambiguous names retain separate rows.
 
-A folded name uses the long-name row’s parsed file, input record, location and source field. When a reference differs, read `ShortNameInputRecord`, `ShortNameLocation` or `ShortNameSourceField` in `Details` to locate the short name. Timesketch retains its required message in both modes.
+A folded name uses the long-name row's parsed file, input record, location and source field. When a reference differs, read `ShortNameInputRecord`, `ShortNameLocation` or `ShortNameSourceField` in `Details` to locate the short name. Timesketch retains its required message in both modes.
 
 The terminal summary reports the number of timeline events and untimed records. Nonzero invalid
 timestamp and unresolved-time-zone counts are shown separately. With `--sort`, it also reports the

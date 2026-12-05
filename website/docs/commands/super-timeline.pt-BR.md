@@ -126,7 +126,7 @@ Uma chave ausente significa:
 | `Location` | Vazio. |
 | `RawSourceAvailable` | `true`. |
 | `TimeBasis` | `Explicit UTC offset`: o valor original tinha um deslocamento UTC ou `Z`. |
-| `Image` | A imagem indicada no início de `SourceFile`, antes de `!`. |
+| `Image` | A imagem indicada no início de `SourceFile`, antes de `!/`. |
 | `OriginalTimestamp` | `Timestamp` com tantos dígitos fracionários quantos `TimePrecision` indicar, terminando em `Z`. |
 | MFT `EntryNum`, `SN` | Os números de entrada e de sequência contidos em `RecordID` (`MFT:<entry>:<sequence>`). |
 | MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
@@ -147,7 +147,7 @@ um ataque. Os adaptadores preservam intencionalmente estas distinções:
 
 | Artefatos | Interpretação na linha do tempo |
 |---|---|
-| MFT | Horários de modificação, acesso, alteração de metadados e criação, com SI e FN em eventos separados; cada atributo FN nomeado permanece distinto. Com `--sort`, os campos SI repetidos nas linhas de cada nome de arquivo são consolidados. Nas linhas de ADS, os horários compartilhados com o arquivo base são excluídos nos dois modos. Os nomes recuperados do slack de registros FILE geram eventos próprios de FN recuperado. Um nome curto 8.3 cujos horários FN coincidem todos com os do nome longo no mesmo diretório é gravado como `Details.ShortName` nos eventos do nome longo, em vez de gerar eventos próprios; um nome curto com qualquer horário diferente mantém seus próprios eventos. |
+| MFT | Horários de modificação, acesso, alteração de metadados e criação, com SI e FN em eventos separados; cada atributo FN nomeado permanece distinto. Com `--sort`, os campos SI repetidos nas linhas de cada nome de arquivo são consolidados. Nas linhas de ADS, os horários compartilhados com o arquivo base são excluídos nos dois modos. Os nomes recuperados do slack de registros FILE geram eventos próprios de FN recuperado. Um nome curto 8.3 cujos horários FN coincidem todos com os do nome longo no mesmo diretório é gravado como `Details.ShortName` nos eventos do nome longo, em vez de gerar eventos próprios. Um nome curto com qualquer horário diferente mantém seus próprios eventos, assim como cada nome curto quando o diretório contém vários hard links da entrada com nomes curtos. |
 | I30 | Metadados FN/de índice armazenados, com contexto de slack/recuperação quando disponível. Não são carimbos de data/hora da gravação no índice do diretório. |
 | Diário USN | Carimbo de data/hora do registro do diário e motivos da atualização. Um registro pode descrever várias alterações; ele não registra necessariamente o momento exato em que elas começaram. |
 | LogFile | Instantâneos de carimbos de data/hora armazenados nos dados de redo/undo e metadados de nome de arquivo. Redo e undo permanecem separados. LSNs e deslocamentos de arquivo são identificadores e nunca são convertidos em datas. |

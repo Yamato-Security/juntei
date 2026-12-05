@@ -130,6 +130,17 @@ fn native_mft_short_name_times_are_kept_on_the_long_name() {
 }
 
 #[test]
+fn older_mft_csv_flag_spellings_reach_details() {
+    let row = json!({"EntryNumber":"10","SequenceNumber":"3","FileName":"x.exe","NameType":"Win32",
+        "HasAds":"True","SiFlags":"Archive","Created0x10":DATE});
+    let p = project(&row, &ctx("mft"), &policy());
+    assert_eq!(p.events.len(), 1);
+    let details = &p.events[0].event.details;
+    assert_eq!(details["HasADS"], "True");
+    assert_eq!(details["SI-Flags"], "Archive");
+}
+
+#[test]
 fn prefetch_native_csv_and_timeline_share_execution_identity() {
     let native =
         json!({"SourceFile":"/evidence/x.pf","ExecutablePath":"C:\\x.exe","LastRunTimes":[DATE]});

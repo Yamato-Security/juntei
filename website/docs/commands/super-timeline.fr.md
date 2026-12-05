@@ -99,7 +99,7 @@ Pour limiter la taille de la chronologie, `Details` omet une valeur égale à sa
 | `Location` | Vide. |
 | `RawSourceAvailable` | `true`. |
 | `TimeBasis` | `Explicit UTC offset` : la valeur originale comportait un décalage UTC ou `Z`. |
-| `Image` | L'image nommée au début de `SourceFile`, avant `!`. |
+| `Image` | L'image nommée au début de `SourceFile`, avant `!/`. |
 | `OriginalTimestamp` | `Timestamp` avec autant de décimales que l'indique `TimePrecision`, terminé par `Z`. |
 | MFT `EntryNum`, `SN` | Les numéros d'entrée et de séquence contenus dans `RecordID` (`MFT:<entry>:<sequence>`). |
 | MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
@@ -116,7 +116,7 @@ Une date renseigne sur un objet enregistré ; elle ne prouve seule ni exécution
 
 | Artefacts | Interprétation chronologique |
 |---|---|
-| MFT | Dates SI et FN de modification, accès, changement de métadonnées et création ; les attributs FN nommés restent distincts. Avec `--sort`, les SI répétés sont consolidés. Les dates partagées du fichier de base des lignes ADS sont exclues dans les deux modes. Les noms récupérés dans le slack d'enregistrements FILE conservent leurs événements FN récupérés. Un nom court 8.3 dont toutes les dates FN correspondent à celles de son nom long dans le même répertoire est écrit comme `Details.ShortName` sur les événements du nom long, au lieu de produire ses propres événements ; un nom court dont une date diffère conserve ses propres événements. |
+| MFT | Dates SI et FN de modification, accès, changement de métadonnées et création ; les attributs FN nommés restent distincts. Avec `--sort`, les SI répétés sont consolidés. Les dates partagées du fichier de base des lignes ADS sont exclues dans les deux modes. Les noms récupérés dans le slack d'enregistrements FILE conservent leurs événements FN récupérés. Un nom court 8.3 dont toutes les dates FN correspondent à celles de son nom long dans le même répertoire est écrit comme `Details.ShortName` sur les événements du nom long, au lieu de produire ses propres événements. Un nom court dont une date diffère conserve ses propres événements, de même que chaque nom court lorsque le répertoire contient plusieurs liens physiques de l'entrée dotés de noms courts. |
 | I30 | Métadonnées FN/index avec contexte de récupération ou slack, pas dates d'écriture de l'index de répertoire. |
 | Journal USN | Date du journal et motifs de changement : plusieurs modifications peuvent partager une entrée sans heure de début exacte. |
 | LogFile | Instantanés temporels et noms des opérations redo/undo, conservés séparément. LSN et positions de fichier sont des identifiants, jamais des dates. |

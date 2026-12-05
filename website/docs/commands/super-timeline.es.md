@@ -99,7 +99,7 @@ Para que la línea de tiempo ocupe poco, `Details` omite los valores que tienen 
 | `Location` | Vacío. |
 | `RawSourceAvailable` | `true`. |
 | `TimeBasis` | `Explicit UTC offset`: el valor original tenía un desplazamiento UTC o `Z`. |
-| `Image` | La imagen indicada al principio de `SourceFile`, antes de `!`. |
+| `Image` | La imagen indicada al principio de `SourceFile`, antes de `!/`. |
 | `OriginalTimestamp` | `Timestamp` con tantos dígitos fraccionarios como indique `TimePrecision`, terminado en `Z`. |
 | MFT `EntryNum`, `SN` | Los números de entrada y de secuencia de `RecordID` (`MFT:<entry>:<sequence>`). |
 | MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
@@ -116,7 +116,7 @@ Una marca de tiempo es una evidencia sobre un objeto registrado. Por sí sola, n
 
 | Artefactos | Interpretación en la línea de tiempo |
 |---|---|
-| MFT | Las horas de modificación, acceso, cambio de metadatos y creación de SI y de FN se mantienen separadas; cada atributo FN con nombre sigue siendo distinto. Con `--sort`, se consolidan los campos SI repetidos en las filas de nombres de archivo. En ambos modos se excluyen las horas del archivo base que comparten las filas de ADS. Los nombres recuperados del espacio residual (slack) de los registros FILE conservan sus propios eventos de FN recuperado. Un nombre corto 8.3 cuyas horas de FN coinciden todas con las de su nombre largo en el mismo directorio se escribe como `Details.ShortName` en los eventos del nombre largo, en lugar de generar eventos propios; un nombre corto con alguna hora distinta conserva sus propios eventos. |
+| MFT | Las horas de modificación, acceso, cambio de metadatos y creación de SI y de FN se mantienen separadas; cada atributo FN con nombre sigue siendo distinto. Con `--sort`, se consolidan los campos SI repetidos en las filas de nombres de archivo. En ambos modos se excluyen las horas del archivo base que comparten las filas de ADS. Los nombres recuperados del espacio residual (slack) de los registros FILE conservan sus propios eventos de FN recuperado. Un nombre corto 8.3 cuyas horas de FN coinciden todas con las de su nombre largo en el mismo directorio se escribe como `Details.ShortName` en los eventos del nombre largo, en lugar de generar eventos propios. Un nombre corto con alguna hora distinta conserva sus propios eventos, y lo mismo ocurre con cada nombre corto cuando el directorio contiene varios vínculos físicos (hard links) de la entrada con nombres cortos. |
 | I30 | Metadatos de FN o del índice almacenados, con el contexto de espacio residual o de recuperación cuando está disponible. No son marcas de tiempo de la escritura en el índice del directorio. |
 | Diario USN | Marca de tiempo del registro del diario y motivos de actualización. Un registro puede describir varios cambios; no registra necesariamente la hora exacta en que empezaron. |
 | LogFile | Instantáneas almacenadas de marcas de tiempo en los datos de rehacer y deshacer (redo/undo), y metadatos de nombres de archivo. Rehacer y deshacer se mantienen separados. Los LSN y los desplazamientos dentro del archivo son identificadores y nunca se convierten en fechas. |

@@ -171,8 +171,7 @@ impl Writer {
     /// The sink after the header and events, for appending already formatted fragments.
     pub fn into_sink(self) -> io::Result<Sink> {
         if let Some(csv) = self.csv {
-            csv.into_inner()
-                .map_err(|error| io::Error::other(error.to_string()))
+            csv.into_inner().map_err(|error| error.into_error())
         } else {
             Ok(self.jsonl.unwrap())
         }

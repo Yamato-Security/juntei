@@ -99,7 +99,7 @@ Damit die Timeline klein bleibt, lässt `Details` einen Wert weg, der seinem Sta
 | `Location` | Leer. |
 | `RawSourceAvailable` | `true`. |
 | `TimeBasis` | `Explicit UTC offset`: Der Originalwert hatte einen UTC-Offset oder `Z`. |
-| `Image` | Das Abbild, das am Anfang von `SourceFile` vor `!` genannt ist. |
+| `Image` | Das Abbild, das am Anfang von `SourceFile` vor `!/` genannt ist. |
 | `OriginalTimestamp` | `Timestamp` mit so vielen Nachkommastellen, wie `TimePrecision` angibt, endend auf `Z`. |
 | MFT `EntryNum`, `SN` | Die Eintrags- und Sequenznummer aus `RecordID` (`MFT:<entry>:<sequence>`). |
 | MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
@@ -116,7 +116,7 @@ Ein Zeitstempel beschreibt ein gespeichertes Objekt und beweist allein weder Aus
 
 | Artefakte | Interpretation in der Timeline |
 |---|---|
-| MFT | Getrennte SI-/FN-Zeiten für Änderung, Zugriff, Metadatenänderung und Erstellung; benannte FN-Attribute bleiben unterscheidbar. Mit `--sort` werden wiederholte SI-Felder zusammengeführt; gemeinsame Basisdateizeiten von ADS-Zeilen entfallen in beiden Modi. Wiederhergestellte Namen aus FILE-Datensatz-Slack erhalten eigene wiederhergestellte FN-Ereignisse. Ein 8.3-Kurzname, dessen FN-Zeiten alle mit denen seines Langnamens im selben Verzeichnis übereinstimmen, wird als `Details.ShortName` an den Ereignissen des Langnamens vermerkt statt als eigene Ereignisse; ein Kurzname mit einer abweichenden Zeit behält seine eigenen Ereignisse. |
+| MFT | Getrennte SI-/FN-Zeiten für Änderung, Zugriff, Metadatenänderung und Erstellung; benannte FN-Attribute bleiben unterscheidbar. Mit `--sort` werden wiederholte SI-Felder zusammengeführt; gemeinsame Basisdateizeiten von ADS-Zeilen entfallen in beiden Modi. Wiederhergestellte Namen aus FILE-Datensatz-Slack erhalten eigene wiederhergestellte FN-Ereignisse. Ein 8.3-Kurzname, dessen FN-Zeiten alle mit denen seines Langnamens im selben Verzeichnis übereinstimmen, wird als `Details.ShortName` an den Ereignissen des Langnamens vermerkt statt als eigene Ereignisse. Ein Kurzname mit einer abweichenden Zeit behält seine eigenen Ereignisse, ebenso jeder Kurzname, wenn das Verzeichnis mehrere Hardlinks des Eintrags mit Kurznamen enthält. |
 | I30 | Gespeicherte FN-/Indexmetadaten mit verfügbarem Slack-/Wiederherstellungskontext, keine Zeitpunkte des Schreibens des Verzeichnisindexes. |
 | USN-Journal | Journalzeit und Änderungsgründe; ein Datensatz kann mehrere Änderungen beschreiben, ohne deren exakten Beginn festzuhalten. |
 | LogFile | Gespeicherte Redo-/Undo-Zeitschnappschüsse und Dateinamenmetadaten bleiben getrennt. LSNs und Dateioffsets sind Kennungen, keine Datumswerte. |

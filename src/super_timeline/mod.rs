@@ -195,7 +195,7 @@ fn process(
     let mut deliver = |mut row: SortRow| -> io::Result<()> {
         if !opts.full
             && opts.profile == crate::cli::TimelineProfile::Native
-            && compact::derived_message(&row.event)
+            && compact::omitted_message(&row.event)
         {
             row.event.message.clear();
         }

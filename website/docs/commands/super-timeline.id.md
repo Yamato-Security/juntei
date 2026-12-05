@@ -99,7 +99,7 @@ Agar linimasa tetap kecil, `Details` menghilangkan nilai yang sama dengan defaul
 | `Location` | Kosong. |
 | `RawSourceAvailable` | `true`. |
 | `TimeBasis` | `Explicit UTC offset`: nilai asli memiliki offset UTC atau `Z`. |
-| `Image` | Citra yang disebut di awal `SourceFile`, sebelum `!`. |
+| `Image` | Citra yang disebut di awal `SourceFile`, sebelum `!/`. |
 | `OriginalTimestamp` | `Timestamp` dengan digit pecahan sebanyak yang ditunjukkan `TimePrecision`, diakhiri `Z`. |
 | MFT `EntryNum`, `SN` | Nomor entri dan nomor urut dalam `RecordID` (`MFT:<entry>:<sequence>`). |
 | MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
@@ -116,7 +116,7 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 
 | Artefak | Interpretasi linimasa |
 |---|---|
-| MFT | Waktu modifikasi, akses, perubahan metadata dan pembuatan SI/FN terpisah. Atribut FN bernama tetap berbeda; dengan `--sort`, SI berulang digabung. Waktu dasar bersama dari baris ADS dikecualikan di kedua mode. Nama slack rekaman FILE yang dipulihkan memiliki peristiwa FN pemulihan tersendiri. Nama pendek 8.3 yang semua waktu FN-nya sama dengan waktu nama panjangnya di direktori yang sama ditulis sebagai `Details.ShortName` pada peristiwa nama panjang, bukan sebagai peristiwa tersendiri; nama pendek dengan waktu yang berbeda tetap memiliki peristiwa sendiri. |
+| MFT | Waktu modifikasi, akses, perubahan metadata dan pembuatan SI/FN terpisah. Atribut FN bernama tetap berbeda; dengan `--sort`, SI berulang digabung. Waktu dasar bersama dari baris ADS dikecualikan di kedua mode. Nama slack rekaman FILE yang dipulihkan memiliki peristiwa FN pemulihan tersendiri. Nama pendek 8.3 yang semua waktu FN-nya sama dengan waktu nama panjangnya di direktori yang sama ditulis sebagai `Details.ShortName` pada peristiwa nama panjang, bukan sebagai peristiwa tersendiri. Nama pendek dengan waktu yang berbeda tetap memiliki peristiwa sendiri, begitu pula setiap nama pendek jika direktori berisi beberapa hard link entri tersebut yang memiliki nama pendek. |
 | I30 | Metadata FN/indeks dengan konteks slack/pemulihan, bukan waktu penulisan indeks direktori. |
 | Jurnal USN | Waktu jurnal dan alasan pembaruan; satu rekaman dapat berisi beberapa perubahan tanpa awal yang tepat. |
 | LogFile | Snapshot waktu redo/undo dan nama berkas tetap terpisah. LSN dan offset berkas adalah ID, bukan tanggal. |
