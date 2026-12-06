@@ -203,17 +203,10 @@ for coverage reporting, resource limits, and interpreting matches.
 ## Contributing
 
 Read the [contribution guide](CONTRIBUTING.md) before submitting changes.
-Contributors must sign the [Contributor License Agreement](CLA.md), which lets
-Zachary Mathis and Shirofune Security Co., Ltd. use covered contributions in
-paid, proprietary, closed-source editions while contributors retain ownership.
-**Accepted contributions will also remain available in the free, open-source
-community edition.** Commercial editions may include the same code alongside
-proprietary additions or modifications that need not be published under the CLA.
 
 ## License
 
-Juntei is released under the [Reciprocal Public License 1.5](LICENSE) (RPL-1.5) and copyright
-Shirofune Security Co., Ltd.
+Juntei is released under the [Reciprocal Public License 1.5](LICENSE) (RPL-1.5).
 The licenses of the crates and other third-party code and data that Juntei is built with are in
 [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES/), and the licenses of the test files are next to them
 in [`test_files`](test_files/).

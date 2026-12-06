@@ -1,13 +1,13 @@
 # Contributing to Juntei
 
-Bug reports, fixes, documentation, tests, and new artifact support are welcome.
+Bug reports, fixes, documentation, tests, and new artifact support are very welcome.
 Keep pull requests focused, describe the forensic behavior being changed, and
 include meaningful validation for parser changes. Do not upload private evidence,
 credentials, or data You do not have permission to share.
 
 ## Contributor License Agreement
 
-We use [Yamato Security CLA v2.0](https://github.com/Yamato-Security/yamato-security.github.io/blob/468e7435ba6446d211feaacb2885efc12c8b69ae/CLA.md) for past and future submissions across public and private projects. The rights holder keeps ownership. Zachary Mathis and Shirofune Security Co., Ltd. may each sell and sublicense the contribution in closed-source products. The accepted contribution also remains freely available as open-source code, including when submitted directly to a private repository. A report that only describes a problem requires no signature.
+We use [Yamato Security CLA v2.0](https://github.com/Yamato-Security/yamato-security.github.io/blob/468e7435ba6446d211feaacb2885efc12c8b69ae/CLA.md) for past and future submissions across public and private projects. The rights holder keeps ownership. Zachary Mathis and Shirofune Security Co., Ltd. may each sell and sublicense the contribution in closed-source products. The accepted contribution also remains freely available as open-source code. Reports via GitHub Issues that only describes a problem requires no signature.
 
 ## How to sign
 

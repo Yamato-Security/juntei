@@ -200,16 +200,9 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 ## コントリビューション
 
 変更を提出する前に[コントリビューションガイド](CONTRIBUTING.md)を確認してください。
-コントリビューターは[Contributor License Agreement（CLA、英語）](CLA.md)への署名が必要です。
-この契約により、Zachary Mathis と Shirofune Security Co., Ltd. は、対象となる貢献を有料の
-プロプライエタリ・クローズドソース版でも使用できます。貢献の著作権は貢献者に残ります。
-**受け入れられた貢献は、無料のオープンソース・コミュニティ版でも引き続き利用できます。**
-同じコードを商用版で販売・使用することもできます。商用版独自の追加機能や後の改変については、
-この CLA によるソースコードの公開義務はありません。
 
 ## ライセンス
 
-Juntei は [Reciprocal Public License 1.5](LICENSE)（RPL-1.5）で公開されており、著作権は
-Shirofune Security Co., Ltd. が保有しています。
+Juntei は [Reciprocal Public License 1.5](LICENSE)（RPL-1.5）で公開されています。
 使用するクレート、サードパーティのコードとデータのライセンスは [`THIRD_PARTY_NOTICES`](THIRD_PARTY_NOTICES/) を、
 テストファイルのライセンスは [`test_files`](test_files/) 内の各ファイルに付属する文書を参照してください。
