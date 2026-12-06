@@ -19,7 +19,7 @@ use std::process::{Command, Output};
 
 fn run(args: &[&str]) -> Output {
     let output = Command::new(env!("CARGO_BIN_EXE_juntei"))
-        .arg("super-timeline")
+        .args(["super-timeline", "--no-compression"])
         .args(args)
         .args(["-q", "-K"])
         .output()
@@ -287,6 +287,7 @@ fn signals_clean_normalization_and_merge_workspaces_and_preserve_existing_output
             let mut child = Command::new(env!("CARGO_BIN_EXE_juntei"))
                 .args([
                     "super-timeline",
+                    "--no-compression",
                     "-d",
                     selected.to_str().unwrap(),
                     "-o",
@@ -429,6 +430,7 @@ fn cancellation_during_json_deserialization_does_not_retry_interrupted_reads_for
     let mut child = Command::new(env!("CARGO_BIN_EXE_juntei"))
         .args([
             "super-timeline",
+            "--no-compression",
             "-f",
             input.to_str().unwrap(),
             "-o",

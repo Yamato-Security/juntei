@@ -96,7 +96,7 @@ pub fn run(opts: &MftOptions) -> i32 {
     if opts.recover_slack && opts.output_type() == MftOutputType::YsNtfsParserCsv {
         report_error(
             None,
-            "--recover-slack adds rows to the CSV (-t csv) and slack_file_names to JSON and JSONL; ys-ntfs-parser-csv has one row per entry.",
+            "--recover-slack adds rows to the CSV (-t csv) and SlackFileNames to JSON and JSONL; ys-ntfs-parser-csv has one row per entry.",
         );
         return 1;
     }

@@ -5,7 +5,7 @@ Verzeichnisindizes, den Bootsektor und Sicherheitsbeschreibungen. Optionen und A
 für jedes Artefakt spezifisch.
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -27,7 +27,7 @@ Options:
 ## `parse-ntfs boot` { #parse-ntfs-boot }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -61,15 +61,16 @@ Siehe [Bootsektor ($Boot)](../artifacts/boot.md).
 ## `parse-ntfs i30` { #parse-ntfs-i30 }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
   juntei parse-ntfs i30 <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for $I30 files (with $I30 in their name, or starting with an INDX record)
-  -f, --file <FILE>      File path to one $I30 file (a directory's $INDEX_ALLOCATION:$I30 stream), or any file holding INDX records (a disk image, unallocated space)
+  -d, --directory <DIR>    Directory to search recursively for named $I30 exports or files starting with an INDX record
+  -f, --file <FILE>        File path to one $I30 file (a directory's $INDEX_ALLOCATION:$I30 stream), or any file holding INDX records (a disk image, unallocated space)
+      --input-kind <KIND>  Standalone input kind: auto (by filename), index (one directory per file), or raw (chunked carving) [default: auto]
 
 Filtering:
       --slack-only  Only the entries found in slack (possible deleted or renamed file names, and copies of entries in use)
@@ -92,6 +93,7 @@ Display Settings:
 juntei parse-ntfs i30 -f 'Users_$I30'
 juntei parse-ntfs i30 -d evidence/ -o i30.csv
 juntei parse-ntfs i30 -f 'Users_$I30' --slack-only --no-copies -t jsonl
+juntei parse-ntfs i30 -f export.bin --input-kind index --slack-only --no-copies -t jsonl
 juntei parse-ntfs i30 -f disk.raw -o carved-i30.csv
 ```
 
@@ -100,7 +102,7 @@ Siehe [Verzeichnisindizes ($I30)](../artifacts/i30.md).
 ## `parse-ntfs logfile` { #parse-ntfs-logfile }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -145,7 +147,7 @@ Die Bedeutung der Felder und die forensischen Grenzen finden Sie unter [NTFS-Tra
 ## `parse-ntfs mft` { #parse-ntfs-mft }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -170,7 +172,7 @@ CSV Output:
       --cutoff <DATE>  Only records whose $STANDARD_INFORMATION created or modified time is on or after DATE, in UTC unless an offset is given (ex: 2025-10-19, 2025-10-19T13:45:30Z)
 
 Records:
-  -x, --recover-slack  Recover the file names left in the slack of FILE records (past their attributes): rows marked FromSlack, or slack_file_names in JSON
+  -x, --recover-slack  Recover the file names left in the slack of FILE records (past their attributes): rows marked FromSlack, or SlackFileNames in JSON
 
 Resident Data:
   -i, --include-resident-data      Include resident $DATA (the content of small files and of alternate data streams such as Zone.Identifier) in the CSV
@@ -203,7 +205,7 @@ Siehe [Master File Table](../artifacts/mft.md).
 ## `parse-ntfs secure-sds` { #parse-ntfs-secure-sds }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -237,7 +239,7 @@ Siehe [Sicherheitsbeschreibungen ($Secure:$SDS)](../artifacts/secure-sds.md).
 ## `parse-ntfs usn-journal` { #parse-ntfs-usn-journal }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

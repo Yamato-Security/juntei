@@ -30,6 +30,15 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -71,15 +80,35 @@ Une entrée autonome est référencée par son nom de fichier. Les entrées port
 | `TimestampType` | Sens de l'horodatage, par exemple `MFT SI Data modified`. |
 | `User` | Compte ou SID enregistré si disponible ; peut être vide. |
 | `Path` | Fichier, clé de registre ou autre objet propre à l'artefact. |
-| `Message` | Description courte pour la visualisation. |
+| `Message` | Description courte pour la visualisation. Le profil natif le laisse vide lorsqu'il ne ferait que répéter `TimestampType: Path` ; le profil Timesketch le remplit toujours. |
 | `SourceFile` | Référence de source brute relative aux preuves, ou un identifiant de source relatif lorsque sa racine est inconnue ; sinon, la solution de secours du fichier analysé décrite ci-dessus. |
 | `SourceField` | Champ exact ou emplacement imbriqué fournissant la date. |
 | `RecordID` | Identité propre à l'artefact, pas nécessairement un identifiant d'enregistrement EVTX ID. |
-| `Details` | Contexte structuré : date originale, précision, base et rôle temporels, fichier analysé, position et métadonnées de récupération/règle disponibles. |
+| `Details` | Contexte structuré : date originale, précision, base et rôle temporels, fichier analysé, position et métadonnées de récupération/règle disponibles. Les valeurs par défaut sont omises, comme indiqué ci-dessous. |
 
 En CSV, `Details` est une cellule JSON entre guillemets ; en JSONL, un objet. Le profil Timesketch renomme `Timestamp`, `TimestampType` et `Message` en `datetime`, `timestamp_desc` et `message` sans perdre les autres références. Ce sont les [trois champs requis par Timesketch](https://timesketch.org/guides/user/import-from-json-csv/).
 
-`Details` contient un contexte sélectionné, pas toutes les données natives ou binaires. Les chaînes et structures longues sont limitées et marquées `ProjectionOmitted`. Consultez `Details.ParsedFile`, `InputRecord` et `Location` pour retrouver l'original. En CSV, le numéro compte les enregistrements CSV après l'en-tête, pas les lignes internes des cellules ; en JSONL, les lignes ; en JSON, le document et la position imbriquée.
+`Details` contient un contexte sélectionné, pas toutes les données natives ou binaires. Les chaînes et structures longues sont limitées et marquées `ProjectionOmitted`. Consultez `Details.ParsedFile`, `InputRecord` et, s'il est présent, `Location` pour retrouver l'original. En CSV, le numéro compte les enregistrements CSV après l'en-tête, pas les lignes internes des cellules ; en JSONL, les lignes ; en JSON, le document et la position imbriquée.
+
+### Valeurs omises dans `Details` { #values-left-out-of-details }
+
+Pour limiter la taille de la chronologie, `Details` omet une valeur égale à sa valeur par défaut ou qui répète une autre colonne. Une clé absente signifie :
+
+| Clé | En cas d'absence |
+|---|---|
+| `Location` | Vide. |
+| `RawSourceAvailable` | `true`. |
+| `TimeBasis` | `Explicit UTC offset` : la valeur originale comportait un décalage UTC ou `Z`. |
+| `Image` | L'image nommée au début de `SourceFile`, avant `!/`. |
+| `OriginalTimestamp` | `Timestamp` avec autant de décimales que l'indique `TimePrecision`, terminé par `Z`. |
+| MFT `EntryNum`, `SN` | Les numéros d'entrée et de séquence contenus dans `RecordID` (`MFT:<entry>:<sequence>`). |
+| MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
+| MFT `InUse` | `True`. |
+| MFT `SI-Flags` | `None`. |
+
+Ces valeurs par défaut MFT s'appliquent au CSV MFT de Juntei, qui contient toujours ces colonnes. Les enregistrements MFT JSON natifs n'ont pas ces champs ; leurs événements ne les mentionnent donc jamais.
+
+`TimePrecision` indique l'unité du dernier chiffre enregistré : `1s`, `100ms`, `10ms`, `1ms`, `100us`, `10us`, `1us`, `100ns`, `10ns` ou `1ns`, ou `day` pour une date. Elle décrit la valeur enregistrée, pas la résolution de l'horloge qui l'a écrite.
 
 ## Interpréter les dates { #what-the-times-mean }
 
@@ -87,7 +116,7 @@ Une date renseigne sur un objet enregistré ; elle ne prouve seule ni exécution
 
 | Artefacts | Interprétation chronologique |
 |---|---|
-| MFT | Dates SI et FN de modification, accès, changement de métadonnées et création ; les attributs FN nommés restent distincts. Avec `--sort`, les SI répétés sont consolidés. Les dates partagées du fichier de base des lignes ADS sont exclues dans les deux modes. Les noms récupérés dans le slack d'enregistrements FILE conservent leurs événements FN récupérés. |
+| MFT | Dates SI et FN de modification, accès, changement de métadonnées et création ; les attributs FN nommés restent distincts. Avec `--sort`, les SI répétés sont consolidés. Les dates partagées du fichier de base des lignes ADS sont exclues dans les deux modes. Les noms récupérés dans le slack d'enregistrements FILE conservent leurs événements FN récupérés. Un nom court 8.3 dont toutes les dates FN correspondent à celles de son nom long dans le même répertoire est écrit comme `Details.ShortName` sur les événements du nom long, au lieu de produire ses propres événements. Un nom court dont une date diffère conserve ses propres événements, de même que chaque nom court lorsque le répertoire contient plusieurs liens physiques de l'entrée dotés de noms courts. |
 | I30 | Métadonnées FN/index avec contexte de récupération ou slack, pas dates d'écriture de l'index de répertoire. |
 | Journal USN | Date du journal et motifs de changement : plusieurs modifications peuvent partager une entrée sans heure de début exacte. |
 | LogFile | Instantanés temporels et noms des opérations redo/undo, conservés séparément. LSN et positions de fichier sont des identifiants, jamais des dates. |
@@ -101,6 +130,11 @@ Une date renseigne sur un objet enregistré ; elle ne prouve seule ni exécution
 | SRUM | Date/intervalle du fournisseur, début de connexion, bornes explicites et métadonnées d'application. Octets, durées et compteurs ne sont pas des dates. |
 | LNK | Dates MAC de la cible, création des identifiants de suivi et éléments shell : métadonnées stockées, pas forcément ouverture du raccourci. |
 | Jump Lists | Dernière utilisation, identifiant de suivi et dates de cible LNK intégrées. Les dates du conteneur sur le système de collecte sont omises par défaut. |
+| Cache bitmap RDP | Aucun événement : les tuiles mises en cache n'ont pas de dates. Leurs enregistrements restent dans les entrées analysées. |
+| Historique PowerShell | Aucun événement : les lignes de l'historique n'ont pas de dates, et `FileLastWriteTime` est la date du fichier, pas celle d'une commande. Leurs enregistrements restent dans les entrées analysées. |
+| Corbeille | Date à laquelle chaque élément a été déplacé dans la Corbeille, avec l'utilisateur de la corbeille, le chemin d'origine et la présence ou non du contenu supprimé dans la collecte. Ce n'est ni la date à laquelle la Corbeille a été vidée, ni les dates de fichier propres à l'élément. |
+| Index de Windows Search | Les dates de création, de modification et d'accès que l'indexeur a copiées depuis chaque élément, le moment où il a indexé l'élément, la date de visite d'un élément de l'historique d'Internet Explorer et le début et la fin d'une activité ; la date de modification du collecteur uniquement pour un élément dont le magasin de propriétés ne contient aucune date de modification. Une date d'indexation est le moment où l'indexeur a lu l'élément, pas celui où un utilisateur l'a ouvert. |
+| Historique des détections Defender | Dates de première détection, de dernier changement de statut et de correction, sur l'enregistrement de chaque ressource. La date de début du suivi est un entier lu comme un FILETIME, utilisé uniquement avec `--include-interpreted-times`. |
 | Quarantaine Defender | Date de l'entrée et création/accès/écriture de la ressource. L'extraction n'est pas une activité du poste d'origine. |
 | BAM, UserAssist, FeatureUsage | Activité enregistrée et écriture de clé distinguées. Un compteur sans date ne produit aucun événement. |
 | RecentDocs, MRU, ouverture/enregistrement MRU, ShellBags, Office | Utilisation, confiance, éléments shell et contexte de clé. La date de la clé d'une liste n'est pas la dernière utilisation de chaque élément. |
@@ -112,7 +146,9 @@ Une date renseigne sur un objet enregistré ; elle ne prouve seule ni exécution
 | Persistence Hunter | Écriture de clé et changement corrélé. Un résultat ne prouve seul ni installation datée ni compromission. |
 | Hayabusa | Date d'événement/alerte, règle, niveau, canal, ID et contexte. Les règles et lignes de corrélation distinctes restent séparées. |
 
-L'export par défaut conserve toutes les projections de dates, y compris les métadonnées répétées, sans tri global ni consolidation des doublons. Avec `--sort`, les projections en double sont consolidées ; un export trié peut donc compter moins de lignes qu'un export non trié des mêmes entrées. Les dates égales de sens ou de sources différents restent distinctes dans les deux modes. L'identité des doublons inclut ordinateur, source, artefact, enregistrement, sens et récupération. Les consolidations indiquent `DuplicateCount` et des références alternatives limitées. Des sources différentes ne fusionnent jamais sur la seule similarité des chemins/dates. Sans source brute, l'identité d'entrée protège les captures distinctes.
+L'export par défaut conserve toutes les projections de dates, y compris les métadonnées répétées ; seules les dates FN d'un nom court 8.3 qui répètent celles de son nom long sont écrites une seule fois, comme décrit ci-dessus. Il n'effectue ni tri global ni consolidation des doublons. Avec `--sort`, les projections en double sont consolidées ; un export trié peut donc compter moins de lignes qu'un export non trié des mêmes entrées. Les dates égales de sens ou de sources différents restent distinctes dans les deux modes. L'identité des doublons inclut ordinateur, source, artefact, enregistrement, sens et récupération. Les consolidations indiquent `DuplicateCount` et des références alternatives limitées. Des sources différentes ne fusionnent jamais sur la seule similarité des chemins/dates. Sans source brute, l'identité d'entrée protège les captures distinctes.
+
+`--merge-times` écrit une seule ligne pour les événements d'un enregistrement qui partagent le même horodatage, lorsque seuls leur sens et leur champ source diffèrent. `TimestampType` et `SourceField` listent alors chaque valeur fusionnée dans l'ordre de projection, séparées par ` | `, par exemple `MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`. Un filtre portant sur un seul sens doit le rechercher dans la liste. Les événements dont le chemin, la source ou `Details` diffèrent restent sur leurs propres lignes.
 
 ### Précision, heure locale et hypothèses { #precision-local-times-and-assumptions }
 
@@ -138,7 +174,13 @@ Deux catégories sont exclues par défaut :
 
 La commande écrit **uniquement la timeline** sélectionnée avec `-o`, au format choisi avec `-t` (`csv` par défaut, ou `jsonl`). Il ne crée pas de fichiers compagnons non chronométrés, de diagnostic ou de résumé, ni de spools de diagnostic par enregistrement. Les fichiers compagnon existants des exécutions précédentes restent intacts.
 
-Le résumé du terminal indique le nombre d'événements chronologiques et d'enregistrements non chronométrés. L'horodatage non valide différent de zéro et le nombre de fuseaux horaires non résolus sont affichés séparément. Avec `--sort`, il indique également le nombre de doublons consolidés. Conservez les résultats analysés d'origine pour les enregistrements qui ne produisent pas d'événement de chronologie et pour le contexte complet de l'artefact.
+Par défaut, la sortie est compacte et compressée avec gzip. `-o SuperTimeline.csv` crée `SuperTimeline.csv.gz`. Pour un fichier non compressé, utilisez `--no-compression` avec un nom sans suffixe `.gz`. `--full` conserve les messages, les détails et les lignes distinctes des noms courts de la MFT. Les deux options sont indépendantes.
+
+Un nom court de la MFT est regroupé uniquement si la correspondance est unique dans les deux sens et si les horodatages FN concordent avant le filtrage par date. Les noms ambigus conservent leurs propres lignes.
+
+Si la référence du nom court diffère de celle du nom long, consultez `ShortNameInputRecord`, `ShortNameLocation` ou `ShortNameSourceField` dans `Details`.
+
+Le résumé du terminal indique le nombre d'événements chronologiques et d'enregistrements non chronométrés. L'horodatage non valide différent de zéro et le nombre de fuseaux horaires non résolus sont affichés séparément. Avec `--sort`, il indique également le nombre de doublons consolidés. Il indique aussi combien de dates de noms courts ont été conservées sur le nom long et, avec `--merge-times`, combien d'événements ont été fusionnés dans la ligne d'un autre événement. Conservez les résultats analysés d'origine pour les enregistrements qui ne produisent pas d'événement de chronologie et pour le contexte complet de l'artefact.
 
 Les dates valides en attente d'une hypothèse de fuseau horaire justifiée comptent comme des fuseaux horaires non résolus, plutôt que comme des horodatages invalides. Aucun horodatage n'est inventé et les enregistrements sans heure cartographiée utilisable ne sont pas insérés dans la chronologie en tant qu'événements d'époque synthétiques.
 

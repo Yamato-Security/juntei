@@ -20,7 +20,7 @@ use std::path::PathBuf;
 
 /// The version that the banner, every help screen and `--version` show: the version from
 /// Cargo.toml and the release name after it. Change the release name with each release.
-pub const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (CODE BLUE Release)");
+pub const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (Momiji Release)");
 const AUTHOR: &str =
     "Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)";
 
@@ -46,6 +46,16 @@ pub enum Commands {
         disable_version_flag = true
     )]
     AutoParse(AutoParseOptions),
+
+    /// Carve event-log chunks from disk images and memory
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei carve-evtx -f <FILE> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    CarveEvtx(crate::carve_evtx::Options),
 
     /// Mount a VHDX or E01 disk image read-only (FUSE)
     #[command(
@@ -131,6 +141,11 @@ pub enum Commands {
         disable_version_flag = true
     )]
     SuperTimeline(SuperTimelineOptions),
+
+    /// Scan collected files with local or YARA Forge rules
+    #[command(author = AUTHOR, version = VERSION, disable_help_flag = true,
+        disable_version_flag = true)]
+    YaraScan(crate::yara_scan::Options),
 }
 
 #[derive(ValueEnum, Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -217,7 +232,7 @@ pub struct SuperTimelineOptions {
     /// Offset for timestamps without a time zone; date-only values retain day precision
     #[arg(help_heading = "Input", long, value_name = "OFFSET", value_parser = parse_assumed_offset, allow_hyphen_values = true, display_order = 105)]
     pub assume_offset: Option<String>,
-    /// Write the timeline
+    /// Write the timeline (gzip by default; adds .gz if needed)
     #[arg(
         help_heading = "Output",
         short = 'o',
@@ -251,6 +266,20 @@ pub struct SuperTimelineOptions {
     /// Sort chronologically and consolidate duplicate timestamp projections
     #[arg(help_heading = "Output", long, display_order = 204)]
     pub sort: bool,
+    /// Write one row for a record's events at the same time, listing every TimestampType
+    #[arg(help_heading = "Output", long, display_order = 205)]
+    pub merge_times: bool,
+    /// Keep all details, messages, and separate MFT short-name events
+    #[arg(
+        help_heading = "Output",
+        long,
+        conflicts_with = "merge_times",
+        display_order = 206
+    )]
+    pub full: bool,
+    /// Write an uncompressed timeline to the specified filename
+    #[arg(help_heading = "Output", long, display_order = 207)]
+    pub no_compression: bool,
     /// Include only these artifact identifiers (comma separated; repeatable)
     #[arg(
         help_heading = "Filtering",
@@ -570,6 +599,16 @@ pub enum EseCommands {
         disable_version_flag = true
     )]
     Webcache(WebCacheOptions),
+
+    /// Parse Windows Search indexes (Windows.edb)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-ese windows-search <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    WindowsSearch(WindowsSearchOptions),
 }
 
 #[derive(Args)]
@@ -581,6 +620,16 @@ pub struct FileCommand {
 
 #[derive(Subcommand)]
 pub enum FileCommands {
+    /// Parse Defender detection history
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file defender-history <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    DefenderHistory(DefenderHistoryOptions),
+
     /// Parse Defender quarantine
     #[command(
         author = AUTHOR,
@@ -621,6 +670,17 @@ pub enum FileCommands {
     )]
     Outlook(OutlookOptions),
 
+    /// Parse PowerShell command history (PSReadLine)
+    #[command(
+        name = "powershell-history",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file powershell-history <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    PowerShellHistory(PowerShellHistoryOptions),
+
     /// Parse Prefetch files
     #[command(
         author = AUTHOR,
@@ -630,6 +690,26 @@ pub enum FileCommands {
         disable_version_flag = true
     )]
     Prefetch(PrefetchOptions),
+
+    /// Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file rdp-cache <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    RdpCache(RdpCacheOptions),
+
+    /// Parse Recycle Bin index files ($I files and INFO2)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file recycle-bin <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    RecycleBin(RecycleBinOptions),
 }
 
 /// What `auto-parse` writes.
@@ -677,6 +757,14 @@ fn parse_auto_threads(value: &str) -> Result<usize, String> {
         .ok_or_else(|| "threads must be at least 1".to_string())
 }
 
+#[derive(ValueEnum, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum ImageLayout {
+    #[default]
+    Auto,
+    Disk,
+    Collection,
+}
+
 #[derive(Args, Clone, Debug)]
 pub struct AutoParseOptions {
     #[arg(skip)]
@@ -684,6 +772,17 @@ pub struct AutoParseOptions {
 
     #[arg(skip)]
     pub(crate) image_files: Option<PathBuf>,
+
+    #[arg(skip)]
+    pub(crate) image_indexes: Option<PathBuf>,
+
+    /// Source layout for native directory indexes (auto detects Windows at the volume root)
+    #[arg(help_heading = Some("Input"), long, value_enum, value_name = "LAYOUT", display_order = 105, default_value_t = ImageLayout::Auto)]
+    pub image_layout: ImageLayout,
+
+    /// Save RDP bitmap cache collages (off for the JSONL timeline's second run of the parsers)
+    #[arg(skip = true)]
+    pub(crate) rdp_cache_images: bool,
 
     /// Evidence directory containing one or more collected Windows systems
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "EVIDENCE", display_order = 100)]
@@ -728,6 +827,10 @@ pub struct AutoParseOptions {
     #[arg(help_heading = Some("Output"), short = 'x', long, display_order = 204)]
     pub extract_defender_quarantined: bool,
 
+    /// Save each RDP bitmap cache tile as a BMP image too, not only the collages
+    #[arg(help_heading = Some("Output"), long, display_order = 205)]
+    pub extract_rdp_tiles: bool,
+
     /// Parser processes to run at once (default: logical CPU count)
     #[arg(help_heading = Some("Performance"), short = 'T', long, value_name = "N", value_parser = parse_auto_threads, display_order = 300)]
     pub threads: Option<usize>,
@@ -762,11 +865,11 @@ pub struct CommonOptions {
 /// What `parse-registry amcache` writes.
 #[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OutputType {
-    /// One CSV table per record type (summary, findings, files, devices); needs -o <DIR>
+    /// One CSV table per record type (summary, files, devices); needs -o <DIR>
     Csv,
     /// One pretty-printed JSON document per hive
     Json,
-    /// One JSON object per line: summary, findings, files, devices
+    /// One JSON object per line: summary, files, devices
     Jsonl,
     /// The human-readable report
     Text,
@@ -822,7 +925,7 @@ impl AmcacheOptions {
     }
 
     /// Which detailed records to include: the selectors, otherwise every record except for the
-    /// text report on the terminal (summary and findings only, like ys-amcache-parser).
+    /// text report on the terminal (inventory summary).
     pub fn records(&self) -> (bool, bool) {
         if self.all || (!self.files && !self.devices && self.saves_records_by_default()) {
             (true, true)
@@ -1249,16 +1352,32 @@ pub enum I30OutputType {
     Jsonl,
 }
 
+#[derive(ValueEnum, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum I30InputKind {
+    #[default]
+    Auto,
+    Index,
+    Raw,
+}
+
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct I30Options {
-    /// Directory to search recursively for $I30 files (with $I30 in their name, or starting with an INDX record)
+    /// Private map of native image index streams supplied by auto-parse.
+    #[arg(long, hide = true)]
+    pub(crate) image_indexes: Option<PathBuf>,
+
+    /// Directory to search recursively for named $I30 exports or files starting with an INDX record
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
     /// File path to one $I30 file (a directory's $INDEX_ALLOCATION:$I30 stream), or any file holding INDX records (a disk image, unallocated space)
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
+
+    /// Standalone input kind: auto (by filename), index (one directory per file), or raw (chunked carving)
+    #[arg(help_heading = Some("Input"), long, value_name = "KIND", value_enum, hide_possible_values = true, default_value = "auto", display_order = 102)]
+    pub input_kind: I30InputKind,
 
     /// Only the entries found in slack (possible deleted or renamed file names, and copies of entries in use)
     #[arg(help_heading = Some("Filtering"), long, display_order = 200)]
@@ -1485,6 +1604,60 @@ pub struct MountOptions {
 
     #[clap(flatten)]
     pub common: CommonOptions,
+}
+
+/// What `parse-ese windows-search` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowsSearchOutputType {
+    /// One CSV row per indexed item
+    Csv,
+    /// One pretty-printed JSON object per indexed item, with every property
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct WindowsSearchOptions {
+    /// Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one Windows.edb
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every indexed item to this file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<WindowsSearchOutputType>,
+
+    /// Overwrite the output file when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl WindowsSearchOptions {
+    pub fn output_type(&self) -> WindowsSearchOutputType {
+        self.output_type.unwrap_or(WindowsSearchOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t json` or `-t jsonl` without `-o`): nothing but the data may be
+    /// printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none()
+            && matches!(
+                self.output_type,
+                Some(WindowsSearchOutputType::Json | WindowsSearchOutputType::Jsonl)
+            )
+    }
 }
 
 /// What `parse-ese ual` writes.
@@ -1773,6 +1946,184 @@ impl LnkOptions {
     }
 }
 
+/// What `parse-file powershell-history` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PowerShellHistoryOutputType {
+    /// One row per line of each history file
+    Csv,
+    /// One pretty-printed JSON object per line of each history file
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct PowerShellHistoryOptions {
+    /// Internal snapshot of original source timestamps for image parsing.
+    #[arg(long = "image-source-metadata", hide = true)]
+    pub image_source_metadata: Option<PathBuf>,
+
+    /// Directory to search recursively for PSReadLine history files (PSReadLine\*_history.txt)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one history file (ConsoleHost_history.txt)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<PowerShellHistoryOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl PowerShellHistoryOptions {
+    pub fn output_type(&self) -> PowerShellHistoryOutputType {
+        self.output_type.unwrap_or(PowerShellHistoryOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file rdp-cache` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RdpCacheOutputType {
+    /// One row per tile
+    Csv,
+    /// One pretty-printed JSON object per tile
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+#[clap(group(ArgGroup::new("destination").args(["output", "extract"]).multiple(true)))]
+pub struct RdpCacheOptions {
+    /// Directory to search recursively for RDP bitmap caches (Cache????.bin, bcache*.bmc)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one RDP bitmap cache file
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every tile's record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<RdpCacheOutputType>,
+
+    /// Save each cache file's tiles as BMP images (for RdpCacheStitcher) and a PNG collage, a folder per cache file
+    #[arg(help_heading = Some("Output"), short = 'x', long, value_name = "DIR", display_order = 302)]
+    pub extract: Option<PathBuf>,
+
+    /// With --extract, save only the collages
+    #[arg(help_heading = Some("Output"), long, requires = "extract", display_order = 303)]
+    pub collage_only: bool,
+
+    /// Tiles per row of the collages
+    #[arg(help_heading = Some("Output"), long, value_name = "N", requires = "extract", default_value_t = 64, value_parser = clap::value_parser!(u16).range(1..=1024), display_order = 304)]
+    pub collage_width: u16,
+
+    /// The directory as TileImage, RemnantImage and Collage show it, in place of --extract's
+    /// (auto-parse gives it from its output directory, so that its results name no absolute path)
+    #[arg(
+        long = "extract-shown-as",
+        value_name = "DIR",
+        requires = "extract",
+        hide = true
+    )]
+    pub extract_shown_as: Option<PathBuf>,
+
+    /// Overwrite files when saving or extracting
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "destination", display_order = 305)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl RdpCacheOptions {
+    pub fn output_type(&self) -> RdpCacheOutputType {
+        self.output_type.unwrap_or(RdpCacheOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file recycle-bin` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RecycleBinOutputType {
+    /// One row per deleted item
+    Csv,
+    /// One pretty-printed JSON object per deleted item
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct RecycleBinOptions {
+    /// Directory to search recursively for Recycle Bin index files ($I files, INFO2)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one $I or INFO2 file
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Code page of INFO2's ANSI paths: the system's ANSI code page (932 for Japanese)
+    #[arg(help_heading = Some("Input"), long = "code-page", value_name = "CP", default_value_t = 1252, display_order = 102)]
+    pub code_page: u16,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<RecycleBinOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl RecycleBinOptions {
+    pub fn output_type(&self) -> RecycleBinOutputType {
+        self.output_type.unwrap_or(RecycleBinOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
 /// What `parse-file jump-lists` writes.
 #[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum JumpListOutputType {
@@ -1883,6 +2234,55 @@ impl ShimcacheOptions {
     }
 
     /// Entries on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file defender-history` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DefenderHistoryOutputType {
+    /// One row per resource of each detection (and per detection without resources)
+    Csv,
+    /// One pretty-printed JSON object per record, with every typed value
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct DefenderHistoryOptions {
+    /// Directory to search recursively for detection history files (Scans\History\Service\DetectionHistory\<nn>\<GUID>)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one detection history file (DetectionHistory\<nn>\<GUID>)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<DefenderHistoryOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl DefenderHistoryOptions {
+    pub fn output_type(&self) -> DefenderHistoryOutputType {
+        self.output_type.unwrap_or(DefenderHistoryOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
     pub fn data_on_stdout(&self) -> bool {
         self.output.is_none() && self.output_type.is_some()
     }
@@ -3269,10 +3669,6 @@ pub struct RegistrySecuritySettingsOptions {
     /// Every control set of a SYSTEM hive (ControlSet001, ControlSet002, ...), not only the one Windows used last
     #[arg(help_heading = Some("Filtering"), long, display_order = 200)]
     pub all_control_sets: bool,
-
-    /// Only settings whose value weakens what Windows does by default
-    #[arg(help_heading = Some("Filtering"), long, display_order = 201)]
-    pub weakened_only: bool,
 
     /// Save every record to a file
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]

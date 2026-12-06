@@ -32,7 +32,7 @@ The image is opened read-only and the mount refuses writes. A VHDX that was not 
 ## Usage
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -63,10 +63,12 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
+With `--image-layout auto`, a volume with `Windows` at its root and no collection markers is treated as a disk for directory-index recovery. Use `--image-layout collection` for a logical collection, especially if it has been flattened to the volume root. This reads only exported indexes. Use `--image-layout disk` to recover native indexes explicitly. Native sources end in `:$INDEX_ALLOCATION:$I30`.
+
 The artifact parsers need filesystem paths. Juntei therefore copies the files they read from the
 reader's NTFS volumes into a private staging workspace, then runs the usual parsers: registry
 hives and their transaction logs, NTFS metadata files, databases, prefetch files, shortcuts, jump
-lists, Outlook files and Defender quarantine folders. Every other file is an empty placeholder
+lists, Outlook files, Recycle Bin index files, RDP bitmap caches and Defender quarantine folders. Every other file is an empty placeholder
 with its original modification time, so directories and paths look as they do on the disk.
 persistence-hunter reads a placeholder's content from the image only when it needs it, such as
 an executable that a persistence entry refers to.
@@ -83,7 +85,8 @@ ordinary evidence directories. `Image` in `manifest.json` identifies the origina
 volumes, files, and filenames that cannot be represented safely are reported in `ImageErrors`
 and failed rows of `manifest.csv`. Readable evidence is still parsed, and the process exits with
 status 1 if any image input was incomplete. Unsafe or ambiguous names are rejected rather than
-silently renamed. Named NTFS streams are not synthesized as extra files; already-collected
+silently renamed. Apart from the directory indexes staged as described above, named NTFS
+streams such as the alternate data stream `Zone.Identifier` are not extracted; already-collected
 artifacts stored as ordinary files inside a triage image remain available.
 
 The separate [`mount` command](mount.md) exposes a filesystem to other programs and still needs

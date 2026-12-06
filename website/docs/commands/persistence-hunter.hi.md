@@ -16,7 +16,7 @@ PowerShell projects का वर्णन करते हैं।
 ## उपयोग { #usage }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

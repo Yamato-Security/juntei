@@ -1,5 +1,125 @@
 # Changes
 
+## 1.2.0 [2026/12/06] - Momiji Release
+
+**New Features:**
+
+- `carve-evtx` recovers event-log chunks that remain after a log was cleared or deleted, from E01
+  and VHDX images, raw disks and volumes, pagefiles, memory images and any other file. Chunks are
+  found at any byte offset, NTFS-compressed ones included, and are kept when their checksums fail.
+  Records are walked by offset, so a repeated record ID or a damaged record does not hide the rest
+  of a chunk. On NTFS, each chunk is placed in free space, a deleted log, a live log or another file
+  (such as the pagefile), deleted logs whose clusters were not reused are rebuilt whole from
+  `$MFT`, and the live logs are read for comparison. A chunk is written only when it adds a record
+  that the live logs and the other chunks do not hold, into one rebuilt `.evtx` per channel that
+  Hayabusa and Event Viewer open, with chunk and record reports in CSV or JSONL. (#223)
+  (@YamatoSecurity)
+
+- `parse-file defender-history` parses Microsoft Defender's detection history
+  (`Scans\History\Service\DetectionHistory\<nn>\<GUID>`), which also records threats that were
+  never quarantined. One record per resource of each detection keeps the threat, severity,
+  category, status and its error code, execution status, detection source, user, process,
+  quarantine entry, Defender's detection, status-change and remediation times, and each resource's
+  tracking hashes and size. Values whose meaning is not known stay in the output by position, and
+  JSON keeps every tracking value with its type. Damaged and version-less files keep what can be
+  read and report the rest. `auto-parse` reads the files from directories, VHDX and E01 images
+  into `SecurityProducts`, and `super-timeline` makes events from Defender's own times. (#193)
+  (@YamatoSecurity)
+
+- `parse-ese windows-search` parses the Windows Search index (`Windows.edb`) of Windows 7 to
+  Windows 11 21H2: every indexed file, folder, e-mail, web page and activity with its path, name,
+  type, size, attributes, owner, the created, modified and accessed times the indexer copied, the
+  time it was indexed, title, author, text extract and computer name, joined with the gatherer's
+  record of the item (its path, modification time, crawl number and flags). Windows 7's
+  `SystemIndex_0A` schema and its compressed string encoding are read, and the SQLite index of
+  Windows 11 22H2 and later is reported as unsupported. The user is attributed from the profile in
+  the item's path, with its basis in `UserSource`. A dirty database keeps the rows that only its
+  leaf pages reach, including gaps between branch-referenced leaves. Damaged Windows 7 text is
+  retained as hex with a diagnostic; table membership remains accurate even when properties are
+  all NULL. `auto-parse` reads the index from directories, VHDX and E01 images into
+  `FileExistence`, and `super-timeline` makes events from the item's file times and the time it
+  was indexed. (#188) (@YamatoSecurity)
+
+- `parse-file powershell-history` streams PSReadLine history to CSV, JSON or JSONL, retaining
+  raw continuation lines with source line numbers and `EntryStartLine`, user, shell host and
+  clearly named file metadata. UTF-8 and BOM-marked UTF-16 are supported; damaged text and
+  truncated lines are reported in `Problems`. `auto-parse` discovers and stages history files
+  from directories, VHDX and E01 images into `ShellHistory`, and the combined `-j` timeline
+  includes the rows. Commands have no execution timestamps, so `super-timeline` counts them as
+  untimed records. (@tuttimann)
+
+- `parse-file recycle-bin` parses Recycle Bin deletion metadata: the `$I` files of Windows Vista
+  and later (format versions 1 and 2) and the `INFO2` files of Windows 95 to Server 2003. Each
+  deleted item has its deletion time, original path, size, the user named by the bin's SID, and
+  whether the recycled content was collected. `INFO2` records of items removed from the bin are
+  marked and their paths restored. Damaged files keep what can be read and report the damage.
+  `auto-parse` saves the results in `FileExistence` and adds them to the `-j` timeline, and
+  `super-timeline` makes one event per deleted item. (#157) (@YamatoSecurity)
+
+- `parse-file rdp-cache` parses the Remote Desktop client's persistent bitmap caches: the
+  `Cache????.bin` files of Windows 7 and later and the `bcache*.bmc` files of Windows XP and
+  earlier (8, 16, 24 and 32 bits per pixel, with RLE-compressed tiles decompressed as
+  MS-RDPBCGR specifies). One record per tile with its user, size, key and whether it is a single
+  color; `--extract` saves each tile as a BMP image at its own size, named for RdpCacheStitcher,
+  a PNG collage of each cache file, and the ends of earlier tiles left in `.bmc` slots.
+  `auto-parse` saves the records and collages in `LateralMovement`, and every tile with
+  `--extract-rdp-tiles`. (#169) (@YamatoSecurity)
+
+- Add opt-in `yara-scan` for collected files on Windows, macOS and Linux, using local rules offline
+  or downloading YARA Forge Core (default), Extended or Full. Files are memory-mapped rather than
+  read into memory, so memory use does not grow with file size or with parallel scans. Include
+  parallel scans, per-file timeouts and opt-in file-size caps (unlimited by default), CSV/JSONL
+  detections and coverage, source hashes and rule snapshots. Scan each MFT's raw bytes and then
+  every FILE record one at a time, scanning each resident DATA stream as a file of its own and
+  saving the matching ones as quarantined files with record and stream provenance; nonresident
+  data is counted and damaged records are reported. (@YamatoSecurity)
+
+**Improvements:**
+
+- `parse-registry services` adds each service's dependencies (`DependOnService`,
+  `DependOnGroup`), `RequiredPrivileges`, `ServiceSidType`, `UserServiceFlags`, `RebootMessage`
+  and `FailureActionsOnNonCrashFailures`. A dependency stored as a single string is read as one
+  dependency. CSV stores all three lists as JSON arrays in registry order, using `[]` for an
+  explicitly empty list and a blank cell for a missing value. `FailureActions` recognizes Task
+  Scheduler's own-restart action (`own_restart`, formerly `0x4`). When bytes follow the declared
+  actions, the parser reports them and keeps the original bytes in `FailureActionsRaw`. (#229)
+  (@YamatoSecurity)
+
+- Upgrade `quick-xml` to 0.42.0, preserving Persistence Hunter's XML evidence values,
+  line endings and principal/context attribute matching. (@YamatoSecurity)
+
+- `super-timeline` now writes compact CSV or JSONL with gzip compression by default and appends
+  `.gz` to the filename when needed. Use `--full` for the original messages, details and MFT rows,
+  and `--no-compression` for plain output. Compact rows leave out `Details` values that are at
+  their documented defaults or repeat another column, so a missing key means its default value. The
+  native profile leaves `Message` empty when it only repeats the timestamp type and path. Compact
+  mode folds an 8.3 name only when its FN timestamps uniquely match a long name before date
+  filtering, and preserves its source references. Use `--merge-times` to combine equal-time events
+  in compact mode. (#153) (@YamatoSecurity)
+
+**Bug Fixes:**
+
+- `parse-ntfs i30` now matches slack copies across read boundaries in exported directory
+  indexes. Use `--input-kind index` for renamed exports or `--input-kind raw` for
+  single-pass carving. (#233) (@YamatoSecurity)
+
+- Skip non-Outlook files that share Outlook extensions during directory scans, including Tcl
+  message catalogs. Keep explicit-file, unreadable-file and recognizable corrupt-container errors,
+  and report the actual parser failure in automatic-parser manifests instead of timing footers.
+  (@YamatoSecurity)
+
+- Disk-image reads (`mount`, `auto-parse --e01`/`--vhdx` and Persistence Hunter) list directories
+  whose index is in MFT extension records. Such directories, for example `Windows\System32` on
+  Windows XP, were listed with only a few entries, so the live registry hives and other files in
+  them were missed. An index that can't be read whole is reported as an image read problem.
+  (#160) (@YamatoSecurity)
+
+- `auto-parse --e01` and `--vhdx` recover native NTFS directory indexes from disk images.
+  `IndexBlockAllocated` records the directory bitmap state, including freed blocks that still
+  hold filenames. Logical collections use their exported indexes. `--image-layout disk` and
+  `--image-layout collection` override layout detection. Native streams and exported files keep
+  separate source paths even when both are named `$I30`. (#230) (@tuttimann)
+
 ## 1.1.0 [2026/11/11] - CODE BLUE Release
 
 **New Features:**

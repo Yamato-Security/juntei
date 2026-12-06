@@ -30,6 +30,15 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -71,15 +80,35 @@ Bağımsız bir girişe dosya adıyla başvurulur. Aynı dosya adına sahip giri
 | `TimestampType` | `MFT SI Data modified` gibi zaman damgasının anlamı. |
 | `User` | Varsa kayıtlı hesap veya SID; boş olabilir. |
 | `Path` | İlgili dosya, kayıt defteri anahtarı veya artefakta özgü nesne. |
-| `Message` | Zaman çizelgesi görüntüleyicisi için kısa açıklama. |
+| `Message` | Zaman çizelgesi görüntüleyicisi için kısa açıklama. Yerel profil, yalnızca `TimestampType: Path` tekrarı olacaksa bunu boş bırakır; Timesketch profili her zaman doldurur. |
 | `SourceFile` | Kanıta dayalı ham kaynak referansı veya kökü bilinmediğinde göreceli kaynak tanımlayıcı; aksi takdirde yukarıda açıklanan ayrıştırılmış dosya geri dönüşü. |
 | `SourceField` | Zamanı sağlayan tam alan veya iç içe konum. |
 | `RecordID` | Artefakta özgü kayıt kimliği; mutlaka EVTX kayıt ID değeri değildir. |
-| `Details` | Özgün zaman, hassasiyet, zaman temeli/rolü, dosya, kayıt/konum ve kurtarma/kural metaverilerinin yapılandırılmış bağlamı. |
+| `Details` | Özgün zaman, hassasiyet, zaman temeli/rolü, dosya, kayıt/konum ve kurtarma/kural metaverilerinin yapılandırılmış bağlamı. Varsayılan değerindeki öğeler, aşağıda listelendiği gibi yazılmaz. |
 
 CSV içinde `Details`, tırnaklı JSON hücresidir; JSONL içinde nesnedir. Timesketch profili `Timestamp`, `TimestampType`, `Message` alanlarını `datetime`, `timestamp_desc`, `message` olarak adlandırır; diğer kaynak alanlarını korur. Bunlar [Timesketch'in zorunlu üç alanıdır](https://timesketch.org/guides/user/import-from-json-csv/).
 
-`Details` tüm ikili veriyi ve yerel alanları değil, seçilen bağlamı içerir. Uzun metin ve yapılar sınırlandırılıp `ProjectionOmitted` ile işaretlenir. Tam kayıt için `Details.ParsedFile`, `InputRecord`, `Location` kullanılır. CSV numarası başlıktan sonraki CSV kayıtlarını sayar, hücre içindeki fiziksel satırları değil. JSONL için satır; JSON için üst belge numarası ve iç konumdur.
+`Details` tüm ikili veriyi ve yerel alanları değil, seçilen bağlamı içerir. Uzun metin ve yapılar sınırlandırılıp `ProjectionOmitted` ile işaretlenir. Tam kayıt için `Details.ParsedFile`, `InputRecord` ve varsa `Location` kullanılır. CSV numarası başlıktan sonraki CSV kayıtlarını sayar, hücre içindeki fiziksel satırları değil. JSONL için satır; JSON için üst belge numarası ve iç konumdur.
+
+### `Details` içinde yazılmayan değerler { #values-left-out-of-details }
+
+Zaman çizelgesini küçük tutmak için `Details`, varsayılan değerindeki veya başka bir sütunu tekrarlayan değerleri yazmaz. Bulunmayan bir anahtarın anlamı:
+
+| Anahtar | Yoksa |
+|---|---|
+| `Location` | Boş. |
+| `RawSourceAvailable` | `true`. |
+| `TimeBasis` | `Explicit UTC offset`: özgün değerde UTC ofseti veya `Z` vardı. |
+| `Image` | `SourceFile` başında, `!/` öncesinde adı geçen görüntü. |
+| `OriginalTimestamp` | `TimePrecision` değerinin verdiği kadar ondalık basamakla yazılmış, `Z` ile biten `Timestamp`. |
+| MFT `EntryNum`, `SN` | `RecordID` içindeki giriş ve sıra numaraları (`MFT:<entry>:<sequence>`). |
+| MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`. |
+| MFT `InUse` | `True`. |
+| MFT `SI-Flags` | `None`. |
+
+Bu MFT varsayılanları, bu sütunları her zaman içeren Juntei MFT CSV çıktısı için geçerlidir. Yerel MFT JSON kayıtlarında bu alanlar yoktur; bu nedenle olayları bunları hiçbir zaman listelemez.
+
+`TimePrecision` kaydedilen son basamağın birimini verir: `1s`, `100ms`, `10ms`, `1ms`, `100us`, `10us`, `1us`, `100ns`, `10ns` veya `1ns`; tarih için `day`. Kaydedilen değeri tanımlar, onu yazan saatin çözünürlüğünü değil.
 
 ## Zamanların anlamı { #what-the-times-mean }
 
@@ -87,7 +116,7 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 
 | Artefaktlar | Zaman çizelgesindeki yorum |
 |---|---|
-| MFT | SI/FN değiştirme, erişim, metaveri değişimi ve oluşturma zamanları ayrıdır; adlandırılmış FN öznitelikleri korunur. `--sort` ile yinelenen SI alanları birleştirilir. ADS satırlarının ortak temel dosya zamanları her iki modda da dışlanır. FILE kayıt boşluğundan kurtarılan adlar ayrı kurtarılmış FN olaylarıdır. |
+| MFT | SI/FN değiştirme, erişim, metaveri değişimi ve oluşturma zamanları ayrıdır; adlandırılmış FN öznitelikleri korunur. `--sort` ile yinelenen SI alanları birleştirilir. ADS satırlarının ortak temel dosya zamanları her iki modda da dışlanır. FILE kayıt boşluğundan kurtarılan adlar ayrı kurtarılmış FN olaylarıdır. Aynı dizinde tüm FN zamanları uzun adınınkilerle eşleşen bir 8.3 kısa ad, ayrı olaylar yerine uzun adın olaylarında `Details.ShortName` olarak yazılır. Herhangi bir zamanı farklı olan kısa ad kendi olaylarını korur; dizin, girişin kısa adlı birden çok sabit bağlantısını (hard link) içerdiğinde her kısa ad da kendi olaylarını korur. |
 | I30 | Kaydedilmiş FN/indeks metaverileri ve varsa boşluk/kurtarma bağlamı; dizin indeksinin yazılma zamanı değildir. |
 | USN Günlüğü | Günlük zamanı ve değişiklik nedenleri; bir kayıt birden fazla değişikliği tam başlangıç saati olmadan açıklayabilir. |
 | LogFile | Saklı redo/undo zaman görüntüleri ve dosya adları ayrı tutulur. LSN ve dosya ofsetleri kimliktir, tarihe çevrilmez. |
@@ -101,6 +130,11 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | SRUM | Sağlayıcı zamanı/aralığı, bağlantı başlangıcı, açık başlangıç/bitiş ve uygulama kimlikleri. Bayt, süre ve sayaçlar tarih değildir. |
 | LNK | Hedef MAC, izleme kimliği ve shell öğesi zamanları saklı hedef metaverisidir; kısayolun açılma zamanı olmayabilir. |
 | Jump Lists | Son kullanım, izleme kimliği ve gömülü LNK hedef zamanları. Toplama sistemindeki kapsayıcı dosya zamanları varsayılan olarak dışlanır. |
+| RDP bitmap önbelleği | Olay oluşturulmaz: önbellekteki karoların zamanı yoktur. Kayıtları ayrıştırılmış girdide kalır. |
+| PowerShell geçmişi | Olay oluşturulmaz: geçmiş satırlarının zamanı yoktur ve `FileLastWriteTime` bir komutun değil, dosyanın zamanıdır. Kayıtları ayrıştırılmış girdide kalır. |
+| Geri Dönüşüm Kutusu | Her öğenin Geri Dönüşüm Kutusu'na taşındığı zaman; Geri Dönüşüm Kutusu klasörünün kullanıcısı, özgün yol ve silinen içeriğin toplanıp toplanmadığı da verilir. Kutunun boşaltıldığı zaman veya öğenin kendi dosya zamanları değildir. |
+| Windows Search dizini | Dizin oluşturucunun her öğeden kopyaladığı oluşturma, değiştirme ve erişim zamanları, öğeyi dizine eklediği zaman, bir Internet Explorer geçmiş öğesinin ziyaret zamanı ve bir etkinliğin başlangıcı ile bitişi; toplayıcının değiştirme zamanı yalnızca özellik deposunda değiştirme zamanı bulunmayan bir öğe için kullanılır. Dizine ekleme zamanı, dizin oluşturucunun öğeyi okuduğu zamandır; bir kullanıcının onu açtığı zaman değildir. |
+| Defender tespit geçmişi | Her kaynağın kaydında ilk tespit, son durum değişikliği ve düzeltme zamanları. İzleme başlangıç zamanı FILETIME olarak okunan bir tamsayıdır ve yalnızca `--include-interpreted-times` ile kullanılır. |
 | Defender karantinası | Kayıt zamanı ve kaynak oluşturma/erişim/yazma zamanları. Çıkarma saati uç nokta etkinliği değildir. |
 | BAM, UserAssist, FeatureUsage | Kayıtlı etkinlik ve ayrı anahtar yazma bağlamı. Zamansız sayaç olay üretmez. |
 | RecentDocs, MRU, Aç/Kaydet MRU, ShellBags, Office | Kullanım/güven/shell zamanları ve anahtar bağlamı. Liste anahtarının zamanı her öğenin son kullanımı değildir. |
@@ -112,7 +146,9 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | Persistence Hunter | Destekleyici anahtar yazımı ve ilişkili değişim. Bulgu tek başına zamanlanmış kurulum veya ihlal hükmü değildir. |
 | Hayabusa | Kural, seviye, kanal, olay ID ve bağlamla olay/uyarı zamanı. Farklı kurallar ve korelasyon satırları ayrı kalır. |
 
-Varsayılan dışa aktarım, yinelenen metaveriler dahil zaman damgalarından üretilen tüm olayları korur; genel sıralama yapmaz ve yinelenenleri birleştirmez. `--sort` ile yinelenen olaylar birleştirildiğinden aynı girdilerin sıralanmamış dışa aktarımından daha az satır çıkabilir. Eşit zamanlı fakat anlamı veya kaynağı farklı olaylar her iki modda da korunur. Kimlik; bilgisayar, kaynak, artefakt, kayıt, zaman anlamı ve kurtarma durumunu içerir. Birleştirmeler `DuplicateCount` ve sınırlı alternatif referansları taşır. Yalnızca benzer yol/zamanla farklı kaynaklar birleşmez. Ham kaynak yoksa girdi kimliği ayrı toplamaları korur.
+Varsayılan dışa aktarım, yinelenen metaveriler dahil zaman damgalarından üretilen her olayı korur; yalnızca 8.3 kısa adın uzun adınkini tekrarlayan FN zamanları, yukarıda açıklandığı gibi bir kez yazılır. Genel sıralama yapmaz ve yinelenenleri birleştirmez. `--sort` ile yinelenen olaylar birleştirildiğinden aynı girdilerin sıralanmamış dışa aktarımından daha az satır çıkabilir. Eşit zamanlı fakat anlamı veya kaynağı farklı olaylar her iki modda da korunur. Kimlik; bilgisayar, kaynak, artefakt, kayıt, zaman anlamı ve kurtarma durumunu içerir. Birleştirmeler `DuplicateCount` ve sınırlı alternatif referansları taşır. Yalnızca benzer yol/zamanla farklı kaynaklar birleşmez. Ham kaynak yoksa girdi kimliği ayrı toplamaları korur.
+
+`--merge-times`, bir kaydın aynı zamandaki olayları yalnızca anlam ve kaynak alanı bakımından farklıysa bunları tek satıra yazar. Bu durumda `TimestampType` ve `SourceField`, birleştirilen tüm değerleri yansıtma sırasıyla ` | ` ile ayırarak listeler; örneğin `MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`. Tek bir anlamı arayan filtre onu liste içinde aramalıdır. Yolu, kaynağı veya `Details` değeri farklı olaylar kendi satırlarında kalır.
 
 ### Hassasiyet, yerel saat ve varsayımlar { #precision-local-times-and-assumptions }
 
@@ -138,7 +174,13 @@ Yalnızca tarihler de bu seçeneği gerektirir; gece yarısı **gün hassasiyetl
 
 Komut, **yalnızca `-o` ile seçilen zaman çizelgesini**, `-t` (varsayılan olarak `csv` veya `jsonl`) ile seçilen formatta yazar. Zamanlanmamış, tanılayıcı veya özet tamamlayıcı dosyalar ya da kayıt başına tanılama biriktiricileri oluşturmaz. Daha önceki çalıştırmalardan mevcut tamamlayıcı dosyalara dokunulmaz.
 
-Terminal özeti, zaman çizelgesi olaylarının ve zamanlanmamış kayıtların sayısını rapor eder. Sıfırdan farklı geçersiz zaman damgası ve çözümlenmemiş saat dilimi sayıları ayrı ayrı gösterilir. `--sort` ile birleştirilmiş kopyaların sayısını da rapor eder. Bir zaman çizelgesi olayı oluşturmayan kayıtlar ve tüm yapı bağlamı için orijinal ayrıştırılmış sonuçları saklayın.
+Varsayılan çıktı kompakt biçimdedir ve gzip ile sıkıştırılır. `-o SuperTimeline.csv` ile `SuperTimeline.csv.gz` yazılır. Sıkıştırmasız çıktı için `.gz` ile bitmeyen bir ad ve `--no-compression` kullanın. `--full` özgün iletileri, ayrıntıları ve MFT kısa adlarının ayrı satırlarını korur. İki seçenek birbirinden bağımsızdır.
+
+MFT kısa adı yalnızca eşleşme her iki yönde de tekse ve tarih filtresinden önce FN zaman damgaları eşleşiyorsa birleştirilir. Belirsiz adlar ayrı satırlarda kalır.
+
+Kısa adın kaynak başvurusu uzun adınkinden farklıysa `Details` içindeki `ShortNameInputRecord`, `ShortNameLocation` veya `ShortNameSourceField` alanına bakın.
+
+Terminal özeti, zaman çizelgesi olaylarının ve zamanlanmamış kayıtların sayısını rapor eder. Sıfırdan farklı geçersiz zaman damgası ve çözümlenmemiş saat dilimi sayıları ayrı ayrı gösterilir. `--sort` ile birleştirilmiş kopyaların sayısını da rapor eder. Uzun adda tutulan kısa ad zamanlarının sayısını ve `--merge-times` ile başka bir olayın satırına birleştirilen olayların sayısını da bildirir. Bir zaman çizelgesi olayı oluşturmayan kayıtlar ve tüm yapı bağlamı için orijinal ayrıştırılmış sonuçları saklayın.
 
 Gerekçeli bir saat dilimi varsayımını bekleyen geçerli tarihler, geçersiz zaman damgaları yerine çözümlenmemiş saat dilimleri olarak sayılır. Hiçbir zaman damgası icat edilmez ve kullanılabilir bir eşlenmiş zamanı olmayan kayıtlar, sentetik çağ olayları olarak zaman çizelgesine eklenmez.
 

@@ -31,8 +31,8 @@ fn ctx(artifact: &str) -> Context {
 fn policy() -> Policy {
     Policy {
         assumed: None,
-        start: None,
-        end: None,
+        window: Default::default(),
+        fold_short_names: false,
         collection: false,
         interpreted: false,
         diagnostics: true,
@@ -94,6 +94,50 @@ fn native_mft_attributes_keep_si_and_fn_even_when_times_match() {
             .len(),
         3
     );
+}
+
+#[test]
+fn native_mft_short_name_times_are_kept_on_the_long_name() {
+    let v = json!({"FullPath":"Program Files","Header":{"RecordNumber":10,"Sequence":3},"Attributes":[
+        {"Header":{"TypeCode":"StandardInformation"},"Data":{"Created":DATE}},
+        {"Header":{"TypeCode":"FileName"},"Data":{"Created":DATE,"Name":"PROGRA~1","Namespace":"DOS","Parent":{"Entry":5,"Sequence":5}}},
+        {"Header":{"TypeCode":"FileName"},"Data":{"Created":DATE,"Name":"Program Files","Namespace":"Win32","Parent":{"Entry":5,"Sequence":5}}}
+    ]});
+    let p = project(&v, &ctx("mft"), &policy());
+    assert_eq!(p.events.len(), 3);
+    let mut out = Vec::new();
+    let mut compactor = super::compact::Compactor::new(false, Default::default());
+    compactor
+        .record(p.events, &mut |row| {
+            out.push(row);
+            Ok(())
+        })
+        .unwrap();
+    compactor
+        .flush(&mut |row| {
+            out.push(row);
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(out.len(), 2);
+    assert!(out[1].event.record_id.contains(":FN:Program Files:Win32:"));
+    assert_eq!(out[1].event.details["ShortName"], "PROGRA~1");
+    assert_eq!(out[1].event.source_field, "Attributes[2].Data.Created");
+    assert_eq!(
+        out[1].event.details["ShortNameSourceField"],
+        "Attributes[1].Data.Created"
+    );
+}
+
+#[test]
+fn older_mft_csv_flag_spellings_reach_details() {
+    let row = json!({"EntryNumber":"10","SequenceNumber":"3","FileName":"x.exe","NameType":"Win32",
+        "HasAds":"True","SiFlags":"Archive","Created0x10":DATE});
+    let p = project(&row, &ctx("mft"), &policy());
+    assert_eq!(p.events.len(), 1);
+    let details = &p.events[0].event.details;
+    assert_eq!(details["HasADS"], "True");
+    assert_eq!(details["SI-Flags"], "Archive");
 }
 
 #[test]
@@ -308,7 +352,7 @@ fn invalid_missing_filtered_and_unknown_times_are_reported_separately() {
     assert_eq!(p.counts.invalid_timestamps, 1);
     assert_eq!(p.counts.untimed_records, 0);
     let mut settings = policy();
-    settings.start = Some(Point {
+    settings.window.start = Some(Point {
         seconds: 1,
         nanos: 0,
     });

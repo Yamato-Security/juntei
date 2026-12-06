@@ -109,6 +109,12 @@ fn newer_parsers_csv_and_jsonl_have_the_same_timestamp_events() {
             "WebCacheV01.dat",
         ),
         (
+            "windows-search",
+            "parse-ese",
+            "test_files/windows_search/plaso/Windows.edb.gz",
+            "Windows.edb",
+        ),
+        (
             "outlook",
             "parse-file",
             "test_files/outlook/apache-poi/msgClassAppointment.msg",
@@ -191,6 +197,7 @@ fn newer_parsers_csv_and_jsonl_have_the_same_timestamp_events() {
         let native = dir.path().join("native-timeline.jsonl");
         run(&[
             "super-timeline",
+            "--no-compression",
             "-f",
             json.to_str().unwrap(),
             "--input-artifact",
@@ -207,12 +214,25 @@ fn newer_parsers_csv_and_jsonl_have_the_same_timestamp_events() {
         let a = events(&native);
         assert!(!a.is_empty(), "No timestamp events from {name}");
         let mut b = Vec::new();
-        for (index, file) in fs::read_dir(&csv).unwrap().map(Result::unwrap).enumerate() {
+        // A directory of CSV tables, or the one CSV file of a single-table parser (given its
+        // extension back, which names the format to super-timeline)
+        let tables: Vec<std::path::PathBuf> = if csv.is_dir() {
+            fs::read_dir(&csv)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .collect()
+        } else {
+            let table = csv.with_extension("csv");
+            fs::rename(&csv, &table).unwrap();
+            vec![table]
+        };
+        for (index, file) in tables.iter().enumerate() {
             let output = dir.path().join(format!("table-{index}.jsonl"));
             run(&[
                 "super-timeline",
+                "--no-compression",
                 "-f",
-                file.path().to_str().unwrap(),
+                file.to_str().unwrap(),
                 "--input-artifact",
                 artifact,
                 "--computer",
@@ -251,6 +271,12 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
         &repo("test_files/webcache/plaso/WebCacheV01.dat.gz"),
         &webcache.join("WebCacheV01.dat"),
     );
+    let search = evidence.join("HOST/C/ProgramData/Microsoft/Search/Data/Applications/Windows");
+    fs::create_dir_all(&search).unwrap();
+    unpack(
+        &repo("test_files/windows_search/plaso/Windows.edb.gz"),
+        &search.join("Windows.edb"),
+    );
     fs::create_dir_all(user.join("Documents")).unwrap();
     fs::copy(
         repo("test_files/outlook/apache-poi/msgClassAppointment.msg"),
@@ -282,6 +308,7 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
     let output = root.path().join("FromManifest.jsonl");
     run(&[
         "super-timeline",
+        "--no-compression",
         "-d",
         parsed.to_str().unwrap(),
         "-o",
@@ -292,7 +319,7 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
         "-q",
     ]);
     let rows = events(&output);
-    for artifact in ["browser", "outlook", "ual", "webcache"] {
+    for artifact in ["browser", "outlook", "ual", "webcache", "windows-search"] {
         assert!(
             rows.iter().any(|row| row["Artifact"] == artifact),
             "No {artifact} events"
@@ -301,6 +328,7 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
     let output = root.path().join("FromNative.jsonl");
     run(&[
         "super-timeline",
+        "--no-compression",
         "-f",
         native.to_str().unwrap(),
         "-o",
@@ -311,7 +339,7 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
         "-q",
     ]);
     let rows = events(&output);
-    for artifact in ["browser", "outlook", "ual", "webcache"] {
+    for artifact in ["browser", "outlook", "ual", "webcache", "windows-search"] {
         assert!(
             rows.iter().any(|row| row["Artifact"] == artifact),
             "No {artifact} native events"
@@ -342,6 +370,7 @@ fn portable_v2_manifest_resolves_a_unique_srum_source_without_using_the_cwd() {
     let output = root.path().join("timeline.jsonl");
     run(&[
         "super-timeline",
+        "--no-compression",
         "-d",
         parsed.to_str().unwrap(),
         "-o",
@@ -357,7 +386,8 @@ fn portable_v2_manifest_resolves_a_unique_srum_source_without_using_the_cwd() {
         rows[0]["SourceFile"],
         "./HOST/C/Windows/System32/sru/SRUDB.dat"
     );
-    assert_eq!(rows[0]["Details"]["RawSourceAvailable"], true);
+    // A resolved raw source is the default, so RawSourceAvailable is left out.
+    assert!(rows[0]["Details"].get("RawSourceAvailable").is_none());
 }
 
 #[test]
@@ -394,6 +424,7 @@ fn parsed_vhdx_and_e01_keep_image_provenance_without_the_staging_workspace() {
         let output = root.path().join("timeline.jsonl");
         run(&[
             "super-timeline",
+            "--no-compression",
             "-d",
             parsed.to_str().unwrap(),
             "-o",

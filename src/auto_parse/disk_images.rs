@@ -24,7 +24,7 @@ use std::fs::{self, File};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use vhdx_mount::image::{Entry, Image, ROOT_RECORD, Stat};
+use vhdx_mount::image::{Entry, Image, ROOT_RECORD, Stat, Stream};
 
 fn kinds(opts: &AutoParseOptions) -> Vec<Kind> {
     let mut selected = Vec::new();
@@ -260,6 +260,18 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
             return 1;
         }
     };
+    // Keep synthetic streams outside the staged evidence tree. A real file can have
+    // the same name, and unrelated parsers must never discover these private copies.
+    let scratch = match tempfile::Builder::new()
+        .prefix("juntei-streams-")
+        .tempdir_in(staging_parent)
+    {
+        Ok(dir) => dir,
+        Err(e) => {
+            error_msg(no_color, &format!("Could not prepare index staging: {e}"));
+            return 1;
+        }
+    };
     let mut inputs = Images {
         directory_name: root
             .canonicalize()
@@ -270,6 +282,7 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
         problems: Vec::new(),
         metadata: crate::image_metadata::Snapshot::default(),
         placeholders: HashMap::new(),
+        indexes: Vec::new(),
         sources: crate::image_files::Sources {
             workspace,
             volumes: Vec::new(),
@@ -387,7 +400,8 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
                 index,
                 &image_path,
                 &volume_root,
-                base.path(),
+                scratch.path(),
+                opts.image_layout,
                 &source,
                 &point,
                 &mut inputs,
@@ -455,6 +469,17 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
         return 1;
     }
     inner.image_source_metadata = Some(metadata_path);
+    if !inputs.indexes.is_empty() {
+        let path = control.path().join("ImageIndexes.json");
+        if let Err(error) = super::write_pretty_json(&path, &inputs.indexes) {
+            error_msg(
+                no_color,
+                &format!("Could not record image index sources: {error}"),
+            );
+            return 1;
+        }
+        inner.image_indexes = Some(path);
+    }
     let sources_path = control.path().join("ImageFiles.json");
     if let Err(error) = super::write_pretty_json(&sources_path, &inputs.sources) {
         error_msg(
@@ -583,8 +608,16 @@ enum Plan {
     Placeholder(Stat),
 }
 
-fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool) -> Plan {
-    if copy_all || named_input(&entry.name) {
+fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent: &Path) -> Plan {
+    if copy_all
+        || named_input(&entry.name)
+        || (entry.name.eq_ignore_ascii_case("INFO")
+            && crate::recycle_bin::is_legacy_info_path(&parent.join(&entry.name)))
+        // `*_history.txt` is PowerShell's only in a PSReadLine folder.
+        || crate::powershell_history::is_history_path(&parent.join(&entry.name))
+        // Defender's detection history files are small, and recognized by their content.
+        || crate::defender_history::is_history_path(&parent.join(&entry.name))
+    {
         return Plan::Copy;
     }
     // Copying reports a file that can't be read, as it always has.
@@ -607,7 +640,8 @@ fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool) -> Pla
 /// Stage one NTFS volume. Copy the files the parsers can read, and make every other file an
 /// empty placeholder with the original's timestamps: host discovery, paths and existence checks
 /// still see the whole filesystem, without the disk space of programs, documents and caches.
-/// persistence-hunter reads a placeholder's content from the image when it needs it.
+/// persistence-hunter reads a placeholder's content from the image when it needs it. Native
+/// index streams are kept in a separate private directory and passed only to the I30 parser.
 #[allow(clippy::too_many_arguments)]
 fn stage_volume(
     image: &Arc<Image>,
@@ -615,6 +649,7 @@ fn stage_volume(
     image_path: &Path,
     root: &Path,
     scratch: &Path,
+    layout: crate::cli::ImageLayout,
     source: &str,
     point: &Path,
     inputs: &mut Images,
@@ -649,6 +684,7 @@ fn stage_volume(
     // A directory record, its staged directory, and whether to copy every file under it.
     let mut pending = vec![(ROOT_RECORD, root.to_path_buf(), false)];
     let mut visited = HashSet::new();
+    let mut native_indexes = layout == crate::cli::ImageLayout::Disk;
     // Each record's first staged path, and whether that path holds its content.
     let mut files: HashMap<u64, (PathBuf, bool)> = HashMap::new();
     while let Some((record, directory, copy_all)) = pending.pop() {
@@ -667,13 +703,27 @@ fn stage_volume(
             );
             continue;
         }
+        // A directory that can't be listed still has its index staged: a damaged index is what
+        // `parse-ntfs i30` reads its INDX records for.
         let entries = match image.volumes[volume].list(record) {
             Ok(entries) => entries,
             Err(e) => {
                 problem(inputs, source, &display, e.to_string());
-                continue;
+                Arc::default()
             }
         };
+        if record == ROOT_RECORD && layout == crate::cli::ImageLayout::Auto {
+            // A Windows folder below C/, uploads/ or a host folder belongs to a logical
+            // collection. Its NTFS indexes describe the collector's output filesystem.
+            native_indexes = entries
+                .iter()
+                .any(|e| e.directory && e.name.eq_ignore_ascii_case("Windows"))
+                && !entries.iter().any(|e| {
+                    ["Run.json", "Seal.json", "client_info.json", "uploads"]
+                        .iter()
+                        .any(|n| e.name.eq_ignore_ascii_case(n))
+                });
+        }
         let mut names = HashSet::new();
         let mut accepted = Vec::new();
         for entry in entries.iter() {
@@ -695,7 +745,8 @@ fn stage_volume(
         let mut plans = Vec::with_capacity(accepted.len());
         for (entry, _) in &accepted {
             crate::interrupt::check()?;
-            plans.push((!entry.directory).then(|| plan(image, volume, entry, copy_all)));
+            plans
+                .push((!entry.directory).then(|| plan(image, volume, entry, copy_all, &directory)));
         }
         let copied: HashSet<String> = accepted
             .iter()
@@ -764,9 +815,12 @@ fn stage_volume(
                             .placeholders
                             .insert(canonical_root.join(within), stat.size);
                     }
+                    // The parsers that report a source file's own times read them from here,
+                    // never from the staged copy.
                     if has_content
                         && (crate::lnk::is_lnk_name(&entry.name)
-                            || crate::jump_lists::is_jump_list_name(&entry.name))
+                            || crate::jump_lists::is_jump_list_name(&entry.name)
+                            || crate::powershell_history::is_history_path(&output))
                     {
                         let result = image.volumes[volume].stat(entry.record).and_then(|stat| {
                             inputs
@@ -797,7 +851,61 @@ fn stage_volume(
                 }
             }
         }
+        if native_indexes {
+            crate::interrupt::check()?;
+            let index = Stream::IndexAllocation(I30.into());
+            let relative = format!("{display}:{index}");
+            if let Err(e) = stage_index(
+                image, volume, record, &directory, scratch, inputs, source, &relative,
+            ) {
+                problem(inputs, source, &relative, e.to_string());
+                if matches!(
+                    e.kind(),
+                    io::ErrorKind::StorageFull | io::ErrorKind::Interrupted
+                ) {
+                    return Err(e);
+                }
+            }
+        }
     }
+    Ok(())
+}
+
+const I30: &str = "$I30";
+
+#[allow(clippy::too_many_arguments)]
+fn stage_index(
+    image: &Arc<Image>,
+    volume: usize,
+    record: u64,
+    directory: &Path,
+    scratch: &Path,
+    inputs: &mut Images,
+    source: &str,
+    relative: &str,
+) -> io::Result<()> {
+    let stream = Stream::IndexAllocation(I30.into());
+    let Some(temp) = crate::image_files::copy_stream(image, volume, record, &stream, scratch)?
+    else {
+        return Ok(());
+    };
+    let size = temp.as_file().metadata()?.len();
+    let bitmap = match image.volumes[volume].index_allocation_bitmap(record, I30, size) {
+        Ok(map) => Some(map),
+        Err(error) => {
+            problem(inputs, source, relative, error.to_string());
+            None
+        }
+    };
+    let directory = directory.canonicalize()?;
+    let file = temp.path().canonicalize()?;
+    temp.keep().map_err(|e| e.error)?;
+    inputs.indexes.push(crate::i30::NativeIndex {
+        directory,
+        file,
+        size,
+        bitmap,
+    });
     Ok(())
 }
 
@@ -945,6 +1053,130 @@ mod tests {
     }
 
     #[test]
+    fn recycle_bin_review_stages_windows95_info_indexes() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        entry.name = "INFO".into();
+        let header = fs::read(repo.join("test_files/recycle_bin/rifiuti2/INFO-95-ja-1")).unwrap();
+        assert!(!content_input("INFO", &header));
+        assert!(matches!(
+            plan(&image, 0, &entry, false, Path::new("C/RECYCLED")),
+            Plan::Copy
+        ));
+        assert!(matches!(
+            plan(&image, 0, &entry, false, Path::new("C/Documents")),
+            Plan::Placeholder(_)
+        ));
+    }
+
+    #[test]
+    fn powershell_history_is_staged_only_from_psreadline_folders() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let history = "C/Users/sample/AppData/Roaming/Microsoft/Windows/PowerShell/PSReadLine";
+        for name in [
+            "ConsoleHost_history.txt",
+            "Visual Studio Code Host_history.txt",
+        ] {
+            entry.name = name.into();
+            assert!(!named_input(name), "{name}");
+            assert!(matches!(
+                plan(&image, 0, &entry, false, Path::new(history)),
+                Plan::Copy
+            ));
+            // The same name elsewhere is some other program's file.
+            assert!(matches!(
+                plan(
+                    &image,
+                    0,
+                    &entry,
+                    false,
+                    Path::new("C/Users/sample/Documents")
+                ),
+                Plan::Placeholder(_)
+            ));
+        }
+        entry.name = "notes.txt".into();
+        assert!(matches!(
+            plan(&image, 0, &entry, false, Path::new(history)),
+            Plan::Placeholder(_)
+        ));
+    }
+
+    #[test]
+    fn defender_history_is_staged_only_from_detection_history_folders() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        entry.name = "6AFE33A0-19BA-4FFF-892F-B700539D7D63".into();
+        assert!(!named_input(&entry.name));
+        let history =
+            "C/ProgramData/Microsoft/Windows Defender/Scans/History/Service/DetectionHistory/02";
+        assert!(matches!(
+            plan(&image, 0, &entry, false, Path::new(history)),
+            Plan::Copy
+        ));
+        // The same name elsewhere is not read: the parser reads DetectionHistory folders only.
+        assert!(matches!(
+            plan(
+                &image,
+                0,
+                &entry,
+                false,
+                Path::new("C/ProgramData/Microsoft/Windows Defender/Scans/History/Service")
+            ),
+            Plan::Placeholder(_)
+        ));
+    }
+
+    #[test]
     fn staging_copies_parser_inputs_and_reads_placeholders_from_the_image() {
         use sha2::{Digest, Sha256};
         let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -967,6 +1199,7 @@ mod tests {
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
+            indexes: Vec::new(),
             sources: crate::image_files::Sources {
                 workspace: base.canonicalize().unwrap(),
                 volumes: Vec::new(),
@@ -977,7 +1210,8 @@ mod tests {
             0,
             &image_path,
             &point,
-            &base,
+            dir.path(),
+            crate::cli::ImageLayout::Disk,
             "./sample.vhdx",
             &point,
             &mut inputs,
@@ -1012,6 +1246,17 @@ mod tests {
         }
         assert!(len(&point.join("$MFT")) > 0);
         assert!(len(&point.join("$LogFile")) > 0);
+
+        for directory in [point.clone(), c.join("Users/sample/Data")] {
+            let index = inputs
+                .indexes
+                .iter()
+                .find(|i| i.directory == directory.canonicalize().unwrap())
+                .unwrap();
+            assert!(crate::i30::is_i30_head(&fs::read(&index.file).unwrap()));
+            assert!(index.bitmap.is_some());
+            assert!(!directory.join("$I30").exists());
+        }
 
         // A selected name can appear after another name of the same record was left empty.
         // Promoting it must populate the earlier name without changing its file identity.
@@ -1060,6 +1305,7 @@ mod tests {
             crate::image_files::len(&fragmented, 0),
             8 * (16 * 1024 + 123)
         );
+
         let sha256 = |path: &Path| crate::util::hex_lower(&Sha256::digest(fs::read(path).unwrap()));
         // Hydration must not detach other names of the same NTFS file. Consumers deduplicate
         // hives and payloads by identity, not just by their bytes.
@@ -1127,5 +1373,162 @@ mod tests {
             .filter(|name| name != "host1")
             .collect();
         assert!(leftovers.is_empty(), "{leftovers:?}");
+    }
+
+    #[test]
+    fn a_real_file_and_a_native_stream_can_share_a_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let dir = tempfile::tempdir().unwrap();
+        let mut image = Vec::new();
+        flate2::read::GzDecoder::new(
+            File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap(),
+        )
+        .read_to_end(&mut image)
+        .unwrap();
+        // Rename `$MFT` in the root directory, which has an index allocation, to `$I30`: in its
+        // records' `$FILE_NAME` (name length 4, Win32 and DOS namespace) and the root's index.
+        let utf16 =
+            |name: &str| -> Vec<u8> { name.encode_utf16().flat_map(u16::to_le_bytes).collect() };
+        let (from, to) = (
+            [&[4u8, 3][..], &utf16("$MFT")].concat(),
+            [&[4u8, 3][..], &utf16("$I30")].concat(),
+        );
+        let mut renamed = 0;
+        for at in 0..image.len() - from.len() {
+            if image[at..at + from.len()] == from[..] {
+                image[at..at + to.len()].copy_from_slice(&to);
+                renamed += 1;
+            }
+        }
+        assert!(renamed >= 2, "{renamed}");
+        let image_path = dir.path().join("sample.vhdx");
+        fs::write(&image_path, image).unwrap();
+        let image_path = image_path.canonicalize().unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let base = dir.path().join("work");
+        fs::create_dir(&base).unwrap();
+        let point = base.join("host1");
+        let mut inputs = Images {
+            directory_name: ".".into(),
+            mounts: Vec::new(),
+            problems: Vec::new(),
+            metadata: crate::image_metadata::Snapshot::default(),
+            placeholders: HashMap::new(),
+            indexes: Vec::new(),
+            sources: crate::image_files::Sources {
+                workspace: base.canonicalize().unwrap(),
+                volumes: Vec::new(),
+            },
+        };
+        stage_volume(
+            &image,
+            0,
+            &image_path,
+            &point,
+            dir.path(),
+            crate::cli::ImageLayout::Disk,
+            "./sample.vhdx",
+            &point,
+            &mut inputs,
+        )
+        .unwrap();
+        // The real file keeps its bytes; the native stream has its own private location.
+        let staged = fs::read(point.join("$I30")).unwrap();
+        assert!(staged.starts_with(b"FILE"));
+        assert!(inputs.problems.is_empty());
+        let native = inputs
+            .indexes
+            .iter()
+            .find(|i| i.directory == point.canonicalize().unwrap())
+            .unwrap();
+        assert!(crate::i30::is_i30_head(&fs::read(&native.file).unwrap()));
+    }
+
+    #[test]
+    fn a_directory_that_cannot_be_listed_still_has_its_index_staged() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let dir = tempfile::tempdir().unwrap();
+        let mut bytes = Vec::new();
+        flate2::read::GzDecoder::new(
+            File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap(),
+        )
+        .read_to_end(&mut bytes)
+        .unwrap();
+        let image_path = dir.path().join("sample.vhdx");
+        fs::write(&image_path, &bytes).unwrap();
+        let index = Stream::IndexAllocation(I30.into());
+        let (record, block) = {
+            let image = Arc::new(Image::open(&image_path).unwrap());
+            let mut record = ROOT_RECORD;
+            for name in ["C", "Users", "sample", "Data"] {
+                record = image.volumes[0]
+                    .lookup(record, name)
+                    .unwrap()
+                    .unwrap()
+                    .record;
+            }
+            let mut stream = Vec::new();
+            image
+                .stream_reader(0, record, &index)
+                .unwrap()
+                .unwrap()
+                .read_to_end(&mut stream)
+                .unwrap();
+            (record, stream[..4096].to_vec())
+        };
+        // Damage the directory's first INDX record: an update sequence count of zero.
+        let at: Vec<_> = (0..bytes.len() - block.len())
+            .filter(|&at| bytes[at..at + block.len()] == block[..])
+            .collect();
+        assert_eq!(at.len(), 1);
+        bytes[at[0] + 6..at[0] + 8].copy_from_slice(&[0, 0]);
+        fs::write(&image_path, &bytes).unwrap();
+        let image_path = image_path.canonicalize().unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        assert!(image.volumes[0].list(record).is_err());
+        let mut damaged = Vec::new();
+        image
+            .stream_reader(0, record, &index)
+            .unwrap()
+            .unwrap()
+            .read_to_end(&mut damaged)
+            .unwrap();
+        let base = dir.path().join("work");
+        fs::create_dir(&base).unwrap();
+        let point = base.join("host1");
+        let mut inputs = Images {
+            directory_name: ".".into(),
+            mounts: Vec::new(),
+            problems: Vec::new(),
+            metadata: crate::image_metadata::Snapshot::default(),
+            placeholders: HashMap::new(),
+            indexes: Vec::new(),
+            sources: crate::image_files::Sources {
+                workspace: base.canonicalize().unwrap(),
+                volumes: Vec::new(),
+            },
+        };
+        stage_volume(
+            &image,
+            0,
+            &image_path,
+            &point,
+            dir.path(),
+            crate::cli::ImageLayout::Disk,
+            "./sample.vhdx",
+            &point,
+            &mut inputs,
+        )
+        .unwrap();
+        // The listing is reported; the index, damaged as on disk, is staged all the same.
+        let problems: Vec<_> = inputs.problems.iter().map(|p| p.path.as_str()).collect();
+        assert_eq!(problems, ["C/Users/sample/Data"]);
+        let directory = point.join("C/Users/sample/Data").canonicalize().unwrap();
+        let native = inputs
+            .indexes
+            .iter()
+            .find(|i| i.directory == directory)
+            .unwrap();
+        assert_eq!(fs::read(&native.file).unwrap(), damaged);
     }
 }

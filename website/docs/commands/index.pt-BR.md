@@ -32,16 +32,21 @@ continua mantendo os registros nativos.
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Registro de acesso do usuário (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer e Edge legado](../artifacts/webcache.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` | [Índice do Windows Search](../artifacts/windows-search.md) |
 
 ## [Comandos de arquivos](execution.md) { #file-commands }
 
 | Comando | Artefato de entrada | Guia detalhado |
 |---|---|---|
+| `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Histórico de detecções do Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Árvore ou entrada de quarentena do Defender | [Quarentena do Defender](../artifacts/defender-quarantine.md) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Atalhos LNK](../artifacts/lnk.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
+| `parse-file powershell-history` | `PSReadLine\*_history.txt` | [Histórico do PowerShell](../artifacts/powershell-history.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
+| `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [Cache de bitmaps do RDP](../artifacts/rdp-cache.md) |
+| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Lixeira](../artifacts/recycle-bin.md) |
 
 ## [Comandos NTFS](filesystem.md) { #ntfs-commands }
 
@@ -108,6 +113,14 @@ mantêm seus nomes.
 nível superior. Ele complementa o inventário completo de configurações de `parse-registry persistence` com
 131 verificações, classificação por lista de permissão/bloqueio, metadados da carga útil, cobertura e correlação de carimbos de data/hora.
 
+## [Carving de logs de eventos](carve-evtx.md) { #event-log-carving }
+
+`juntei carve-evtx -f <FILE> -o <RESULTS>` recupera chunks de logs de eventos que restam depois que um log foi limpo ou excluído, a partir de uma imagem de disco, do espaço livre, de um arquivo de paginação ou de uma imagem de memória, e grava um log `.evtx` por canal para o Hayabusa. Em imagens de disco NTFS, omite os chunks dos logs ativos e reconstrói os logs excluídos a partir do `$MFT`.
+
+## [Varredura YARA](yara-scan.md) { #yara-scan }
+
+`juntei yara-scan -d <EVIDENCE> -o <RESULTS>` verifica os arquivos coletados, incluindo cargas de quarentena recuperadas e dados residentes da `$MFT`, com regras YARA. Por padrão, baixa o pacote YARA Forge Core; `--ruleset extended` ou `--ruleset full` selecionam um pacote mais amplo, e `--rules <FILE_OR_DIRECTORY>` verifica offline com regras locais. A verificação é opcional e separada do `auto-parse`.
+
 ## Uso no nível superior { #top-level-usage }
 
 ```text
@@ -115,6 +128,7 @@ Usage: juntei <COMMAND>
 
 Commands:
   auto-parse          Discover and parse Windows evidence
+  carve-evtx          Carve event-log chunks from disk images and memory
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases
@@ -123,6 +137,8 @@ Commands:
   parse-registry      Parse registry hives
   parse-sqlite        Parse SQLite databases
   persistence-hunter  Hunt offline Windows persistence
+  super-timeline      Build a forensic timeline (optionally sorted)
+  yara-scan           Scan collected files with local or YARA Forge rules
 
 Options:
   -h, --help     Print help

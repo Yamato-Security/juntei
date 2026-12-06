@@ -36,6 +36,15 @@ juntei super-timeline -f NativeRecords.jsonl --hayabusa Hayabusa.jsonl \
 # Timesketch import profile; also available with CSV
 juntei super-timeline -d parsed/ -o Timesketch.jsonl -t jsonl --profile timesketch
 
+# Default: compact rows, gzip output (SuperTimeline.csv.gz)
+juntei super-timeline -d parsed/ -o SuperTimeline.csv.gz
+
+# Full detail, plain CSV
+juntei super-timeline -d parsed/ -o FullTimeline.csv --full --no-compression
+
+# One row for a record's events at the same time, listing every meaning
+juntei super-timeline -d parsed/ -o SuperTimeline.csv --merge-times
+
 # One standalone CSV needs an artifact identifier and, if unavailable, a computer name
 juntei super-timeline -f MFT.csv --input-artifact mft --computer HOST01 \
   -o Host01Timeline.csv
@@ -88,11 +97,11 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | `TimestampType` | `MFT SI Data modified`처럼 타임스탬프가 무엇을 의미하는지 나타내는 설명입니다. |
 | `User` | 어댑터에 해당 정보가 있으면 기록된 계정 또는 SID입니다. 비어 있을 수 있습니다. |
 | `Path` | 영향을 받은 파일, 레지스트리 키 또는 그 밖의 아티팩트별 개체입니다. |
-| `Message` | 타임라인 뷰어에 표시할 짧은 설명입니다. |
+| `Message` | 타임라인 뷰어에 표시할 짧은 설명입니다. 네이티브 프로필은 이 값이 `TimestampType: Path`를 반복할 뿐이면 비워 두고, Timesketch 프로필은 항상 채웁니다. |
 | `SourceFile` | 증거 디렉터리 기준 상대 경로로 나타낸 원시 소스 참조이며, 루트를 알 수 없으면 상대 소스 식별자입니다. 둘 다 아니면 위에서 설명한 대로 파싱된 파일을 대신 가리킵니다. |
 | `SourceField` | 타임스탬프를 가져온 정확한 파싱 필드 또는 중첩 위치입니다. |
 | `RecordID` | 아티팩트별 레코드 식별자입니다. 반드시 EVTX의 Record ID인 것은 아닙니다. |
-| `Details` | 원래 타임스탬프, 정밀도, 시간 기준, 시간 역할, 파싱된 파일, 입력 레코드/위치, 그리고 가능한 경우 복구/규칙 메타데이터를 담은 구조화된 컨텍스트입니다. |
+| `Details` | 원래 타임스탬프, 정밀도, 시간 기준, 시간 역할, 파싱된 파일, 입력 레코드/위치, 그리고 가능한 경우 복구/규칙 메타데이터를 담은 구조화된 컨텍스트입니다. 기본값 그대로인 값은 아래에 나열한 대로 생략됩니다. |
 
 CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체입니다. Timesketch 프로필은 나머지 출처 필드를
 그대로 두고 `Timestamp`, `TimestampType`, `Message`를 각각 `datetime`, `timestamp_desc`, `message`로 바꿉니다.
@@ -100,9 +109,33 @@ CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체
 
 `Details`에는 전체 바이너리 데이터나 네이티브 레코드의 모든 필드가 아니라, 선별한 컨텍스트만 의도적으로 담습니다.
 긴 문자열, 배열, 개체는 크기를 제한하고 `ProjectionOmitted`로 표시합니다. 네이티브 레코드 전체를 확인하려면
-`Details.ParsedFile`, `InputRecord`, `Location`을 찾아보십시오. CSV의 레코드 번호는 따옴표로 묶인 셀 안의 물리적
-줄이 아니라 머리글 다음의 CSV 레코드를 셉니다. JSONL에서는 줄 번호이고, JSON에서는 최상위 문서 번호와 중첩
-위치입니다.
+`Details.ParsedFile`, `InputRecord`, 그리고 있는 경우 `Location`을 찾아보십시오. CSV의 레코드 번호는 따옴표로 묶인
+셀 안의 물리적 줄이 아니라 머리글 다음의 CSV 레코드를 셉니다. JSONL에서는 줄 번호이고, JSON에서는 최상위 문서
+번호와 중첩 위치입니다.
+
+### `Details`에서 생략되는 값 { #values-left-out-of-details }
+
+타임라인을 작게 유지하기 위해 `Details`는 기본값 그대로이거나 다른 열과 중복되는 값을 생략합니다. 키가 없으면
+다음을 의미합니다.
+
+| 키 | 없을 때의 의미 |
+|---|---|
+| `Location` | 비어 있습니다. |
+| `RawSourceAvailable` | `true`입니다. |
+| `TimeBasis` | `Explicit UTC offset`입니다. 원래 값에 UTC 오프셋이나 `Z`가 있었다는 뜻입니다. |
+| `Image` | `SourceFile`의 시작 부분에서 `!/` 앞에 적힌 이미지입니다. |
+| `OriginalTimestamp` | `Timestamp`의 소수부를 `TimePrecision`이 나타내는 자릿수만큼 쓰고 끝에 `Z`를 붙인 값입니다. |
+| MFT `EntryNum`, `SN` | `RecordID`(`MFT:<entry>:<sequence>`)에 들어 있는 엔트리 번호와 시퀀스 번호입니다. |
+| MFT `HasADS`, `uSecZeros`, `SI<FN`, `Copied` | `False`입니다. |
+| MFT `InUse` | `True`입니다. |
+| MFT `SI-Flags` | `None`입니다. |
+
+이러한 MFT 기본값은 항상 해당 열이 있는 Juntei의 MFT CSV에 적용됩니다. 네이티브 MFT JSON 레코드에는 이러한 필드가
+없으므로, 그 이벤트에는 이 값들이 나열되지 않습니다.
+
+`TimePrecision`은 마지막으로 기록된 자릿수의 단위를 나타냅니다. `1s`, `100ms`, `10ms`, `1ms`, `100us`,
+`10us`, `1us`, `100ns`, `10ns`, `1ns` 중 하나이며, 날짜인 경우 `day`입니다. 이 값은 기록된 값을 설명하며, 그 값을
+기록한 시계의 해상도를 나타내지 않습니다.
 
 ## 타임스탬프의 의미 { #what-the-times-mean }
 
@@ -111,7 +144,7 @@ CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체
 
 | 아티팩트 | 타임라인에서의 해석 |
 |---|---|
-| MFT | SI와 FN의 수정, 액세스, 메타데이터 변경, 생성 시간을 각각 따로 다루며, FN 속성은 이름별로 구분되어 유지됩니다. `--sort`를 사용하면 파일 이름 행마다 반복되는 SI 필드가 통합됩니다. ADS 행이 기본 파일과 공유하는 시간은 두 모드 모두에서 제외됩니다. FILE 레코드 슬랙에서 복구한 이름은 복구된 FN 이벤트로 따로 유지됩니다. |
+| MFT | SI와 FN의 수정, 액세스, 메타데이터 변경, 생성 시간을 각각 따로 다루며, FN 속성은 이름별로 구분되어 유지됩니다. `--sort`를 사용하면 파일 이름 행마다 반복되는 SI 필드가 통합됩니다. ADS 행이 기본 파일과 공유하는 시간은 두 모드 모두에서 제외됩니다. FILE 레코드 슬랙에서 복구한 이름은 복구된 FN 이벤트로 따로 유지됩니다. 같은 디렉터리에 있는 긴 이름과 FN 시간이 모두 일치하는 8.3 짧은 이름은 별도의 이벤트로 기록되지 않고, 긴 이름의 이벤트에 `Details.ShortName`으로 기록됩니다. 시간이 하나라도 다른 짧은 이름은 자체 이벤트를 유지하며, 디렉터리에 짧은 이름이 있는 해당 엔트리의 하드 링크가 여러 개 있으면 각 짧은 이름도 자체 이벤트를 유지합니다. |
 | I30 | 저장된 FN/인덱스 메타데이터이며, 가능한 경우 슬랙/복구 컨텍스트를 함께 담습니다. 이는 디렉터리 인덱스가 기록된 시각이 아닙니다. |
 | USN 저널 | 저널 레코드의 타임스탬프와 업데이트 이유입니다. 레코드 하나가 여러 변경을 설명할 수 있으며, 그 변경이 정확히 언제 시작되었는지를 반드시 기록하지는 않습니다. |
 | LogFile | redo/undo에 저장된 타임스탬프 스냅샷과 파일 이름 메타데이터입니다. redo와 undo는 별도로 유지됩니다. LSN과 파일 오프셋은 식별자이므로 날짜로 변환하지 않습니다. |
@@ -125,6 +158,11 @@ CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체
 | SRUM | 공급자 타임스탬프/버킷, 연결 시작, 명시적인 시작/종료 구간 필드, 애플리케이션 식별자 메타데이터입니다. 바이트 수, 지속 시간 등의 카운터는 날짜가 아닙니다. |
 | LNK | 대상의 MAC 타임스탬프, 추적 식별자 생성 시간, 셸 항목 시간입니다. 이는 저장된 대상 메타데이터를 나타내며, 바로 가기가 열린 시각을 반드시 의미하지는 않습니다. |
 | Jump Lists | 항목의 마지막 사용 메타데이터, 추적 식별자 생성 시간, 포함된 LNK의 대상 시간입니다. 기본적으로 수집 측 컨테이너 파일의 시간은 생략합니다. |
+| RDP 비트맵 캐시 | 이벤트 없음: 캐시된 타일에는 시간이 없습니다. 해당 레코드는 파싱된 입력에 그대로 남습니다. |
+| PowerShell 기록 | 이벤트 없음: 기록의 줄에는 시간이 없으며, `FileLastWriteTime`은 명령이 아니라 파일의 시간입니다. 해당 레코드는 파싱된 입력에 그대로 남습니다. |
+| 휴지통 | 각 항목이 휴지통으로 옮겨진 시각과 함께 휴지통의 사용자, 원래 경로, 삭제된 콘텐츠의 수집 여부를 담습니다. 휴지통을 비운 시각이 아니며, 항목 자체의 파일 시간도 아닙니다. |
+| Windows Search 색인 | 인덱서가 각 항목에서 복사한 생성, 수정, 액세스 시간, 항목을 색인한 시간, Internet Explorer 방문 기록 항목의 방문 시간, 활동의 시작과 종료를 담습니다. 수집기의 수정 시간은 속성 저장소에 수정 시간이 없는 항목에 대해서만 사용됩니다. 색인 시간은 인덱서가 항목을 읽은 시간이지 사용자가 연 시간이 아닙니다. |
+| Defender 탐지 기록 | 각 리소스 레코드에 있는 최초 탐지, 마지막 상태 변경 및 치료 시간입니다. 추적 시작 시간은 FILETIME으로 읽은 정수이며, `--include-interpreted-times`를 지정한 경우에만 사용됩니다. |
 | Defender 격리 데이터 | 항목 타임스탬프와 저장된 리소스의 생성/액세스/쓰기 시간입니다. 추출 시간은 엔드포인트 활동의 증거가 아닙니다. |
 | BAM, UserAssist, FeatureUsage | 기록된 활동 필드가 있으면 사용하며, 키의 마지막 쓰기 컨텍스트는 별도로 구분합니다. 시간이 없는 카운터로는 이벤트를 만들지 않습니다. |
 | RecentDocs, MRU, Open/Save MRU, ShellBags, Office | 기록된 사용/신뢰/셸 항목 시간과 키 컨텍스트입니다. 목록 키의 시간은 목록에 있는 각 항목의 개별 마지막 사용 시간이 아닙니다. |
@@ -136,13 +174,18 @@ CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체
 | Persistence Hunter | 근거가 되는 키의 마지막 쓰기 시간과 상관된 변경 시간입니다. 탐지 결과 자체는 타임스탬프가 있는 설치 기록도, 침해 판정도 아닙니다. |
 | Hayabusa | 규칙, 수준, 채널, 이벤트 ID, 가능한 세부 컨텍스트를 포함한 이벤트/경보 타임스탬프입니다. 여러 규칙과 서로 다른 상관 규칙 행은 각각 별도로 유지됩니다. |
 
-기본 내보내기는 반복되는 메타데이터를 포함하여 모든 타임스탬프 투영을 유지하며, 전역 정렬이나 중복 통합을 수행하지
-않습니다. `--sort`를 사용하면 중복된 투영이 통합되므로, 같은 입력을 정렬하지 않고 내보낼 때보다 행 수가 적을 수
-있습니다. 값은 같지만 의미나 증거 소스가 다른 타임스탬프는 두 모드 모두에서 유지됩니다. 중복을 판별하는 식별
+기본 내보내기는 반복되는 메타데이터를 포함하여 모든 타임스탬프 투영을 유지합니다. 단, 위에서 설명한 대로 긴 이름의
+시간과 같은 8.3 짧은 이름의 FN 시간은 한 번만 기록됩니다. 전역 정렬이나 중복 통합은 수행하지 않습니다. `--sort`를
+사용하면 중복된 투영이 통합되므로, 같은 입력을 정렬하지 않고 내보낼 때보다 행 수가 적을 수 있습니다. 값은 같지만 의미나 증거 소스가 다른 타임스탬프는 두 모드 모두에서 유지됩니다. 중복을 판별하는 식별
 기준에는 컴퓨터, 소스, 아티팩트, 레코드, 시간의 의미, 복구 상태가 포함됩니다. 통합된 행에는 `DuplicateCount`와
 개수가 제한된 대체 경로/소스 필드가 기록됩니다. 경로와 타임스탬프가 비슷해 보인다는 이유만으로 서로 다른 소스를
 병합하는 일은 없습니다. 원시 소스를 확인할 수 없으면 서로 다른 수집본이 하나로 합쳐지지 않도록 입력 레코드의 식별
 정보를 유지합니다.
+
+`--merge-times`는 한 레코드에서 시각이 같은 이벤트들이 의미와 소스 필드 외에는 다른 점이 없을 때 이를 한 행으로
+기록합니다. 이때 `TimestampType`과 `SourceField`에는 병합된 모든 값이 투영 순서대로 ` | `로 구분되어 나열됩니다.
+예를 들면 `MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`와 같습니다. 한 가지 의미로 필터링하려면
+이 목록 안에서 해당 의미를 찾아야 합니다. 경로, 소스 또는 `Details`가 다른 이벤트는 각자의 행에 남습니다.
 
 ### 정밀도, 로컬 시간과 가정 { #precision-local-times-and-assumptions }
 
@@ -177,7 +220,13 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 이 명령은 `-o`로 선택한 **타임라인**만 `-t`(기본적으로 `csv` 또는 `jsonl`)로 선택한 형식으로 씁니다. 시간이 지정되지 않은 진단 또는 요약 동반 파일이나 레코드별 진단 스풀은 생성되지 않습니다. 이전 실행의 기존 동반 파일은 그대로 유지됩니다.
 
-터미널 요약은 타임라인 이벤트 및 시간 제한이 없는 기록의 수를 보고합니다. 0이 아닌 유효하지 않은 타임스탬프와 확인되지 않은 시간대 수는 별도로 표시됩니다. `--sort`를 사용하면 통합된 중복 항목 수도 보고됩니다. 타임라인 이벤트를 생성하지 않는 레코드와 전체 아티팩트 컨텍스트에 대해 원래 구문 분석된 결과를 유지합니다.
+기본 출력은 간결한 형식이며 gzip으로 압축합니다. `-o SuperTimeline.csv`는 `SuperTimeline.csv.gz`를 만듭니다. 압축하지 않으려면 `.gz`가 없는 파일명에 `--no-compression`을 지정합니다. `--full`은 원래 메시지와 세부 정보, MFT 짧은 이름의 개별 행을 보존합니다. 두 옵션은 독립적입니다.
+
+MFT 짧은 이름은 양방향 대응이 유일하고 날짜 필터를 적용하기 전의 FN 타임스탬프가 일치할 때만 병합합니다. 대응이 모호한 이름은 별도 행으로 유지합니다.
+
+짧은 이름의 출처가 긴 이름과 다르면 `Details`의 `ShortNameInputRecord`, `ShortNameLocation`, `ShortNameSourceField`에서 해당 참조를 확인합니다.
+
+터미널 요약은 타임라인 이벤트 및 시간 제한이 없는 기록의 수를 보고합니다. 0이 아닌 유효하지 않은 타임스탬프와 확인되지 않은 시간대 수는 별도로 표시됩니다. `--sort`를 사용하면 통합된 중복 항목 수도 보고됩니다. 긴 이름에 함께 기록된 짧은 이름 시간의 수와, `--merge-times`를 사용한 경우 다른 이벤트의 행에 병합된 이벤트 수도 보고됩니다. 타임라인 이벤트를 생성하지 않는 레코드와 전체 아티팩트 컨텍스트에 대해 원래 구문 분석된 결과를 유지합니다.
 
 정당한 시간대 가정을 기다리는 유효한 날짜는 잘못된 타임스탬프가 아니라 해결되지 않은 시간대로 계산됩니다. 타임스탬프가 만들어지지 않으며, 사용 가능한 매핑 시간이 없는 기록은 합성 에포크 이벤트로 타임라인에 삽입되지 않습니다.
 
