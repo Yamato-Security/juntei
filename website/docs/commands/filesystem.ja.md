@@ -3,7 +3,7 @@
 `parse-ntfs` は、NTFS メタデータ (ファイル レコード、ファイル システム トランザクション、変更ジャーナル、ディレクトリ インデックス、ブート セクター、セキュリティ記述子) を処理します。オプションと出力フィールドは各アーティファクトに固有のままです。
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -25,7 +25,7 @@ Options:
 ## `parse-ntfs boot` { #parse-ntfs-boot }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -59,7 +59,7 @@ juntei parse-ntfs boot -f volume.dd -t json
 ## `parse-ntfs i30` { #parse-ntfs-i30 }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -100,7 +100,7 @@ juntei parse-ntfs i30 -f disk.raw -o carved-i30.csv
 ## `parse-ntfs logfile` { #parse-ntfs-logfile }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -143,7 +143,7 @@ juntei parse-ntfs logfile -f '$LogFile' --raw-data -t jsonl
 ## `parse-ntfs mft` { #parse-ntfs-mft }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -168,7 +168,7 @@ CSV Output:
       --cutoff <DATE>  Only records whose $STANDARD_INFORMATION created or modified time is on or after DATE, in UTC unless an offset is given (ex: 2025-10-19, 2025-10-19T13:45:30Z)
 
 Records:
-  -x, --recover-slack  Recover the file names left in the slack of FILE records (past their attributes): rows marked FromSlack, or slack_file_names in JSON
+  -x, --recover-slack  Recover the file names left in the slack of FILE records (past their attributes): rows marked FromSlack, or SlackFileNames in JSON
 
 Resident Data:
   -i, --include-resident-data      Include resident $DATA (the content of small files and of alternate data streams such as Zone.Identifier) in the CSV
@@ -201,7 +201,7 @@ juntei parse-ntfs mft -f '$MFT' -L '\Windows\System32'
 ## `parse-ntfs secure-sds` { #parse-ntfs-secure-sds }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -235,7 +235,7 @@ juntei parse-ntfs secure-sds -f '$Secure_$SDS' -t jsonl
 ## `parse-ntfs usn-journal` { #parse-ntfs-usn-journal }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

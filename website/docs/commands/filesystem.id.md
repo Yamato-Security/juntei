@@ -5,7 +5,7 @@ indeks direktori, sektor boot, dan deskriptor keamanan. Opsi dan field keluaran 
 spesifik untuk setiap artefak.
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -27,7 +27,7 @@ Options:
 ## `parse-ntfs boot` { #parse-ntfs-boot }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -61,7 +61,7 @@ Lihat [Sektor boot ($Boot)](../artifacts/boot.md).
 ## `parse-ntfs i30` { #parse-ntfs-i30 }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -102,7 +102,7 @@ Lihat [Indeks direktori ($I30)](../artifacts/i30.md).
 ## `parse-ntfs logfile` { #parse-ntfs-logfile }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -147,7 +147,7 @@ Lihat [Log transaksi NTFS](../artifacts/logfile.md) untuk arti field dan keterba
 ## `parse-ntfs mft` { #parse-ntfs-mft }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -172,7 +172,7 @@ CSV Output:
       --cutoff <DATE>  Only records whose $STANDARD_INFORMATION created or modified time is on or after DATE, in UTC unless an offset is given (ex: 2025-10-19, 2025-10-19T13:45:30Z)
 
 Records:
-  -x, --recover-slack  Recover the file names left in the slack of FILE records (past their attributes): rows marked FromSlack, or slack_file_names in JSON
+  -x, --recover-slack  Recover the file names left in the slack of FILE records (past their attributes): rows marked FromSlack, or SlackFileNames in JSON
 
 Resident Data:
   -i, --include-resident-data      Include resident $DATA (the content of small files and of alternate data streams such as Zone.Identifier) in the CSV
@@ -205,7 +205,7 @@ Lihat [Master File Table](../artifacts/mft.md).
 ## `parse-ntfs secure-sds` { #parse-ntfs-secure-sds }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -239,7 +239,7 @@ Lihat [Deskriptor keamanan ($Secure:$SDS)](../artifacts/secure-sds.md).
 ## `parse-ntfs usn-journal` { #parse-ntfs-usn-journal }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

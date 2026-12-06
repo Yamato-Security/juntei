@@ -32,7 +32,7 @@ A imagem é aberta somente para leitura e a montagem recusa gravações. Em um V
 ## Uso { #usage }
 
 ```text
-Version: 1.1.0 (CODE BLUE Release)
+Version: 1.2.0 (Momiji Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

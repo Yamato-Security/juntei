@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 1.2.0 [2026/12/06] - Momiji Release
 
 **Changes:**
 
