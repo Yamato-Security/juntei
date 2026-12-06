@@ -2,7 +2,6 @@
 *.csv
 *.json
 *.jsonl
-!.github/cla/policy.json
 !.github/cla/signatures.json
 !test_files/**
 .DS_Store
