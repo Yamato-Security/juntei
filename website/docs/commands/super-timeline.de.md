@@ -144,6 +144,7 @@ Ein Zeitstempel beschreibt ein gespeichertes Objekt und beweist allein weder Aus
 | Systeminformationen, installierte Programme, AppCompat, Anwendungsverlauf | Explizite Installations-, Herunterfahr-, Inventar-/Aktivitäts- und Schlüsselmetadaten. Native Systeminformations-Arrays behalten verschachtelte Profil-/Versionszeiten. |
 | Überwachungsrichtlinien, Sicherheitseinstellungen, MuiCache, allgemeine Registrierung | Schlüssel-Schreibzeiten, sofern vorhanden; zeitlose Werte/Zähler bleiben im nativen Eingang. |
 | Persistence Hunter | Schlüssel-Schreib- und korrelierte Änderungszeiten. Ein Fund beweist allein weder zeitlich bestimmte Installation noch Kompromittierung. |
+| IIS | Protokollierte Zeit jeder Anfrage, die eine Sigma-Regel ausgelöst hat; der Regeltitel ist der Zeitstempeltyp. Anfragen ohne Treffer bleiben in `IIS-Requests` und kommen nur mit `--include-iis-requests` hinzu. Ein Treffer kann eine Sondierung oder ein erfolgloser Versuch sein; prüfen Sie den HTTP-Status. |
 | Hayabusa | Ereignis-/Alarmzeit mit Regel, Schweregrad, Kanal, Ereignis-ID und Kontext. Verschiedene Regeln und Korrelationszeilen bleiben getrennt. |
 
 Der Standardexport enthält jede Zeitstempelprojektion, auch wiederholte Metadaten; nur die FN-Zeiten eines 8.3-Kurznamens, die die seines Langnamens wiederholen, werden wie oben beschrieben einmal geschrieben. Er sortiert nicht global und führt keine Duplikate zusammen. Mit `--sort` werden doppelte Projektionen zusammengeführt; die Ausgabe kann dadurch weniger Zeilen haben als ein unsortierter Export derselben Eingaben. Gleiche Zeiten mit unterschiedlicher Bedeutung oder Herkunft bleiben in beiden Modi erhalten. Die Duplikatidentität berücksichtigt Rechner, Quelle, Artefakt, Datensatz, Zeitrolle und Wiederherstellungszustand. Zusammengeführte Zeilen enthalten `DuplicateCount` und begrenzte Alternativpfade/-felder. Ähnlichkeit allein führt nie zum Zusammenführen verschiedener Quellen. Bei unbekannter Rohquelle verhindert die Eingabedatensatzkennung das Vermischen verschiedener Erfassungen.
@@ -165,10 +166,11 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 Reine Datumswerte benötigen diese Option ebenfalls; ihr Mitternachtsanker ist eine Annahme mit **Tagesgenauigkeit**, kein beobachtetes Ereignis. Zeitzonennamen und Sommerzeitregeln sind unzulässig. Fehlende, Null-, ungültige oder außerhalb des Bereichs liegende Werte erzeugen keine künstlichen Epochenereignisse; gültige explizite 1970-Daten bleiben erhalten.
 
-Standardmäßig sind zwei optionale Kategorien ausgeschlossen:
+Standardmäßig sind drei optionale Kategorien ausgeschlossen:
 
 - `--include-collection-times`: LNK-/Jump-List-Quelldateimetadaten des Erfassungs-/Analysesystems. Mit `collection_filesystem` markiert und von Endpunktaktivität getrennt.
 - `--include-interpreted-times`: allgemeine Registrierungs-QWORD-Werte, vom Leser als FILETIME interpretiert. Markierung `interpreted_value`, da viele tatsächlich Zähler sind.
+- `--include-iis-requests`: IIS-Anfragen ohne Treffer einer Sigma-Regel, markiert als `IIS HTTP request`. Ein stark genutzter Webserver kann Millionen davon protokollieren.
 
 ## Ausgegebene und übersprungene Datensätze { #output-and-skipped-records }
 

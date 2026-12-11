@@ -24,6 +24,7 @@ pub struct Policy {
     pub fold_short_names: bool,
     pub collection: bool,
     pub interpreted: bool,
+    pub iis_requests: bool,
     /// Keep detailed adapter diagnostics for inspection; exports need only aggregate counts.
     pub diagnostics: bool,
     /// Exported (portable) references, so event identity does not depend on where the parsed
@@ -57,6 +58,7 @@ impl Policy {
             fold_short_names: !opts.full,
             collection: opts.include_collection_times,
             interpreted: opts.include_interpreted_times,
+            iis_requests: opts.include_iis_requests,
             diagnostics: false,
             references,
         })
@@ -1792,9 +1794,15 @@ fn build(
             );
         }
         "iis" => {
+            let title = text(value, &["RuleTitle"]);
+            // A busy server logs millions of requests, and they all stay in IIS-Requests.
+            // By default only the Sigma matches become events.
+            if title.is_empty() && !b.policy.iis_requests {
+                b.projection.counts.iis_requests_omitted += 1;
+                return (b.projection, b.failure);
+            }
             b.path = text(value, &["URIStem"]);
             b.user = text(value, &["User"]);
-            let title = text(value, &["RuleTitle"]);
             b.id = format!(
                 "{}:{}:{}",
                 text(value, &["SourceFile"]),

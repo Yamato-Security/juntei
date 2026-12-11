@@ -98,7 +98,7 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 ## `parse-file iis` { #parse-file-iis }
 
-依每筆請求當時的欄位標頭解析 IIS W3C 記錄。存取時間為 UTC，路徑與查詢保留原始編碼。可用來源檔案與行號核對證據。
+依每筆要求當時的欄位標頭解析 IIS W3C 記錄。存取時間為 UTC，路徑與查詢保留原始編碼。可用來源檔案與行號核對證據。
 
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
@@ -106,7 +106,9 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-可選用 Sigma 掃描，內建規則含 NemesIIS 請求指標。探測或失敗的嘗試也會觸發警示，請核對 HTTP 狀態與端點證據再判斷是否執行程式碼。
+可選用 Sigma 掃描，內建規則含 NemesIIS 要求指標。探測或失敗的嘗試也會觸發警示，請核對 HTTP 狀態與端點證據再判斷是否執行程式碼。
+
+位於 `FTPSVC` 資料夾、或含有 `x-session` 與 `x-fullpath` 欄位的 IIS FTP 站台記錄會略過。流量大的伺服器可能記錄數百萬筆要求，因此 [`super-timeline`](super-timeline.md) 預設只加入 Sigma 警示；若要加入所有要求，請使用 `--include-iis-requests`。
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

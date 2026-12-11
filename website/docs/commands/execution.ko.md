@@ -98,7 +98,7 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 ## `parse-file iis` { #parse-file-iis }
 
-각 요청에 적용되는 필드 헤더로 IIS W3C 로그를 분석한다. 접근 시각은 UTC이며 경로와 쿼리는 기록된 인코딩을 유지한다. 원본 파일과 행 번호로 증거를 확인할 수 있다.
+각 요청에 적용되는 필드 헤더로 IIS W3C 로그를 분석합니다. 접근 시각은 UTC이며 경로와 쿼리는 기록된 인코딩을 유지합니다. 원본 파일과 행 번호로 증거를 확인할 수 있습니다.
 
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
@@ -106,7 +106,9 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-선택 사항인 Sigma 검사에는 NemesIIS 요청 지표가 포함된다. 탐색이나 실패한 시도에서도 경보가 발생할 수 있다. 코드 실행 여부는 HTTP 상태와 엔드포인트 증거를 대조해 판단한다.
+선택 사항인 Sigma 검사에는 NemesIIS 요청 지표가 포함됩니다. 탐색이나 실패한 시도에서도 경보가 발생할 수 있습니다. 코드 실행 여부는 HTTP 상태와 엔드포인트 증거를 대조해 판단하십시오.
+
+`FTPSVC` 폴더에 있거나 `x-session` 및 `x-fullpath` 필드가 있는 IIS FTP 사이트 로그는 건너뜁니다. 요청이 많은 서버는 수백만 건을 기록할 수 있으므로 [`super-timeline`](super-timeline.md)은 기본적으로 Sigma 경보만 추가합니다. 모든 요청을 추가하려면 `--include-iis-requests`를 지정하십시오.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

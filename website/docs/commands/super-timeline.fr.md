@@ -144,6 +144,7 @@ Une date renseigne sur un objet enregistré ; elle ne prouve seule ni exécution
 | Informations système, programmes installés, AppCompat, historique applicatif | Installation, arrêt, inventaire/activité et clés. Les tableaux natifs de profils/versions conservent leurs dates imbriquées. |
 | Audit, paramètres de sécurité, MuiCache, registre générique | Dernière écriture de clé si disponible ; valeurs et compteurs sans date restent dans l'entrée native. |
 | Persistence Hunter | Écriture de clé et changement corrélé. Un résultat ne prouve seul ni installation datée ni compromission. |
+| IIS | Heure journalisée de chaque requête correspondant à une règle Sigma ; le titre de la règle sert de type d'horodatage. Les requêtes sans correspondance restent dans `IIS-Requests` et ne sont ajoutées qu'avec `--include-iis-requests`. Une correspondance peut venir d'une sonde ou d'une tentative infructueuse : vérifiez le statut HTTP. |
 | Hayabusa | Date d'événement/alerte, règle, niveau, canal, ID et contexte. Les règles et lignes de corrélation distinctes restent séparées. |
 
 L'export par défaut conserve toutes les projections de dates, y compris les métadonnées répétées ; seules les dates FN d'un nom court 8.3 qui répètent celles de son nom long sont écrites une seule fois, comme décrit ci-dessus. Il n'effectue ni tri global ni consolidation des doublons. Avec `--sort`, les projections en double sont consolidées ; un export trié peut donc compter moins de lignes qu'un export non trié des mêmes entrées. Les dates égales de sens ou de sources différents restent distinctes dans les deux modes. L'identité des doublons inclut ordinateur, source, artefact, enregistrement, sens et récupération. Les consolidations indiquent `DuplicateCount` et des références alternatives limitées. Des sources différentes ne fusionnent jamais sur la seule similarité des chemins/dates. Sans source brute, l'identité d'entrée protège les captures distinctes.
@@ -165,10 +166,11 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 Les dates seules exigent aussi cette option : leur minuit est une hypothèse de **précision journalière**, pas un événement observé. Noms de fuseaux et heure d'été sont refusés. Absence, zéro, erreur ou dépassement ne créent pas d'événement d'époque artificiel ; une vraie date 1970 reste acceptée.
 
-Deux catégories sont exclues par défaut :
+Trois catégories sont exclues par défaut :
 
 - `--include-collection-times` : métadonnées des fichiers sources LNK/Jump List sur le système de collecte/analyse, étiquetées `collection_filesystem` et séparées de l'activité du poste.
 - `--include-interpreted-times` : valeurs QWORD du registre générique interprétées en FILETIME. Elles portent `interpreted_value` car beaucoup sont des compteurs.
+- `--include-iis-requests` : requêtes IIS qui ne correspondent à aucune règle Sigma, étiquetées `IIS HTTP request`. Un serveur web très sollicité peut en journaliser des millions.
 
 ## Sortie et enregistrements ignorés { #output-and-skipped-records }
 

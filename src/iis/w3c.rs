@@ -27,6 +27,14 @@ pub(super) struct Stats {
     pub files: usize,
     pub requests: usize,
     pub rejected: usize,
+    /// FTP field headers, whose records are skipped.
+    pub ftp: usize,
+}
+
+/// IIS FTP sites write the same W3C format to `u_ex*.log` files. Their `#Software` line names
+/// only Internet Information Services, so these FTP-only fields, logged by default, identify them.
+fn is_ftp_field(name: &str) -> bool {
+    matches!(name, "x-session" | "x-fullpath")
 }
 
 fn hex(bytes: &[u8]) -> Option<u32> {
@@ -224,8 +232,10 @@ pub(super) fn parse<R: BufRead>(
         }
         if let Some(fields) = raw.strip_prefix("#Fields:") {
             header = fields.split_ascii_whitespace().map(field_name).collect();
-            if ftp
-                || !header.iter().any(|s| s == "cs-uri-stem")
+            if ftp || header.iter().any(|s| is_ftp_field(s)) {
+                stats.ftp += 1;
+                header.clear();
+            } else if !header.iter().any(|s| s == "cs-uri-stem")
                 || header.iter().any(|s| s == "s-reason")
                 || header.iter().collect::<HashSet<_>>().len() != header.len()
             {

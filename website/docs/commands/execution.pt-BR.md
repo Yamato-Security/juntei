@@ -108,6 +108,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 A análise Sigma opcional inclui indicadores de solicitações NemesIIS. Sondagens e tentativas sem sucesso podem gerar alertas. Verifique o status HTTP e os registros do servidor para confirmar a execução.
 
+Logs de sites FTP do IIS, em pastas `FTPSVC` ou com os campos `x-session` e `x-fullpath`, são ignorados. Como um servidor movimentado pode registrar milhões de solicitações, o [`super-timeline`](super-timeline.md) adiciona por padrão apenas os alertas Sigma; use `--include-iis-requests` para adicionar todas as solicitações.
+
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
 ## `parse-file jump-lists` { #parse-file-jump-lists }

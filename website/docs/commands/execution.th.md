@@ -108,6 +108,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 เลือกสแกนด้วย Sigma เพื่อตรวจหาตัวบ่งชี้คำขอ NemesIIS ได้ การสำรวจระบบหรือความพยายามที่ล้มเหลวอาจทำให้เกิดการแจ้งเตือน ควรตรวจสอบสถานะ HTTP และหลักฐานบนเครื่องเพื่อยืนยันการรันโค้ด
 
+ระบบจะข้ามบันทึกของไซต์ FTP ของ IIS ซึ่งอยู่ในโฟลเดอร์ `FTPSVC` หรือมีฟิลด์ `x-session` และ `x-fullpath` เนื่องจากเซิร์ฟเวอร์ที่มีผู้ใช้มากอาจบันทึกคำขอได้หลายล้านรายการ [`super-timeline`](super-timeline.md) จึงเพิ่มเฉพาะการแจ้งเตือน Sigma โดยค่าเริ่มต้น ใช้ `--include-iis-requests` เพื่อเพิ่มคำขอทั้งหมด
+
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
 ## `parse-file jump-lists` { #parse-file-jump-lists }

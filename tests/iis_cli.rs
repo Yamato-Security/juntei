@@ -150,14 +150,119 @@ fn recovery_after_oversized_lines_and_exclusion_of_non_http_logs() {
     .unwrap();
     success(run(&file, &out, &["-t", "jsonl"]));
     assert_eq!(rows(&out, "Requests", "jsonl")[0]["SourceLine"], 3);
-    for header in [
-        "#Software: Microsoft Internet Information Services FTP\n#Fields: cs-uri-stem",
-        "#Fields: cs-uri s-reason sc-status",
+    for (header, error) in [
+        (
+            "#Software: Microsoft Internet Information Services FTP\n#Fields: cs-uri-stem",
+            "FTP logs are not supported",
+        ),
+        (FTP_HEADER, "FTP logs are not supported"),
+        (
+            "#Fields: cs-uri s-reason sc-status",
+            "No supported IIS W3C logs",
+        ),
     ] {
         fs::write(&file, format!("{header}\n/x\n")).unwrap();
-        assert!(!run(&file, &out, &["-t", "jsonl", "-C"]).status.success());
+        let result = run(&file, &out, &["-t", "jsonl", "-C"]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains(error));
         assert_eq!(rows(&out, "Requests", "jsonl")[0]["SourceLine"], 3);
     }
+}
+
+/// The header of an IIS 10 FTP site log with the default fields. Its `#Software` line is the
+/// same as a web site's.
+const FTP_HEADER: &str = concat!(
+    "#Software: Microsoft Internet Information Services 10.0\n",
+    "#Version: 1.0\n",
+    "#Date: 2026-12-09 00:00:00\n",
+    "#Fields: date time c-ip cs-username s-ip s-port cs-method cs-uri-stem sc-status ",
+    "sc-win32-status sc-substatus x-session x-fullpath"
+);
+
+fn ftp_log() -> String {
+    format!(
+        "{FTP_HEADER}\n{}",
+        concat!(
+            "2026-12-09 00:00:01 192.0.2.10 - 192.0.2.1 21 USER administrator 331 0 0 ",
+            "1b2c3d4e-0000-0000-0000-000000000001 -\n",
+            "2026-12-09 00:00:02 192.0.2.10 user1 192.0.2.1 21 RETR /../../Windows/win.ini 550 2 0 ",
+            "1b2c3d4e-0000-0000-0000-000000000001 /../../Windows/win.ini\n"
+        )
+    )
+}
+
+#[test]
+fn ftp_logs_are_skipped_by_folder_or_fields() {
+    let dir = tempdir().unwrap();
+    let logs = dir.path().join("evidence/inetpub/logs/LogFiles");
+    let write = |path: &str, data: &str| {
+        let path = logs.join(path);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, data).unwrap();
+    };
+    write(
+        "W3SVC1/u_ex261209.log",
+        "#Fields: date time cs-method cs-uri-stem sc-status\n2026-12-09 00:00:05 GET /index.aspx 200\n",
+    );
+    write("FTPSVC2/u_ex261209.log", &ftp_log());
+    // IIS 6 logged FTP without the x- fields, so only its folder identifies it.
+    write(
+        "MSFTPSVC1/ex081209.log",
+        "#Software: Microsoft Internet Information Services 6.0\n#Fields: time c-ip cs-method cs-uri-stem sc-status\n00:00:01 192.0.2.10 [1]USER anonymous 331\n",
+    );
+    // A copy outside its folder keeps its fields.
+    write("copied/u_ex261209.log", &ftp_log());
+    let out = dir.path().join("out");
+    let result = Command::new(env!("CARGO_BIN_EXE_juntei"))
+        .args(["parse-file", "iis", "-q", "-K", "-t", "jsonl", "-d"])
+        .arg(dir.path().join("evidence"))
+        .arg("-o")
+        .arg(&out)
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&result.stdout).contains("IIS W3C logs: 1\n"));
+    success(result);
+    let requests = rows(&out, "Requests", "jsonl");
+    assert_eq!(requests.len(), 1);
+    assert_eq!(
+        requests[0]["SourceFile"],
+        "inetpub/logs/LogFiles/W3SVC1/u_ex261209.log"
+    );
+    for file in ["FTPSVC2/u_ex261209.log", "MSFTPSVC1/ex081209.log"] {
+        let result = run(&logs.join(file), &out, &["-t", "jsonl", "-C"]);
+        assert!(!result.status.success());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("FTP logs are not supported"));
+    }
+
+    // On a host with only FTP logs, the IIS task is skipped rather than failed.
+    let evidence = dir.path().join("ftp-only");
+    let drive = evidence.join("FTP01_F.IIS/uploads/auto/C%3A");
+    fs::create_dir_all(drive.join("Windows/System32")).unwrap();
+    for folder in ["FTPSVC2", "copied"] {
+        let path = drive.join("inetpub/logs/LogFiles").join(folder);
+        fs::create_dir_all(&path).unwrap();
+        fs::write(path.join("u_ex261209.log"), ftp_log()).unwrap();
+    }
+    let parsed = dir.path().join("parsed");
+    success(
+        Command::new(env!("CARGO_BIN_EXE_juntei"))
+            .args(["auto-parse", "-q", "-K", "-T", "2", "--sigma", "-d"])
+            .arg(&evidence)
+            .arg("-o")
+            .arg(&parsed)
+            .output()
+            .unwrap(),
+    );
+    let manifest: Value =
+        serde_json::from_str(&fs::read_to_string(parsed.join("manifest.json")).unwrap()).unwrap();
+    let tasks: Vec<_> = manifest["Tasks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|t| t["Artifact"] == "iis")
+        .collect();
+    assert_eq!(tasks.len(), 1);
+    assert_eq!(tasks[0]["Status"], "skipped");
 }
 
 #[test]
@@ -284,17 +389,34 @@ fn auto_parse_and_super_timeline_keep_requests_and_alerts_separate_in_all_format
                     .contains("WEB01_F.IIS/uploads/auto/C%3A/relocated/custom.log")
             );
         }
-        let timeline = root.path().join(format!("{format}-timeline.jsonl"));
-        success(
-            Command::new(env!("CARGO_BIN_EXE_juntei"))
-                .args(["super-timeline", "-q", "-K", "-d"])
+        // Only the Sigma match by default; the request too with --include-iis-requests.
+        for (extra, requests) in [(None, 0), (Some("--include-iis-requests"), 1)] {
+            let timeline = root.path().join(format!("{format}-timeline.jsonl"));
+            let result = Command::new(env!("CARGO_BIN_EXE_juntei"))
+                .args(["super-timeline", "-K", "-C", "-d"])
                 .arg(&out)
                 .args(["--no-compression", "-t", "jsonl", "-o"])
                 .arg(&timeline)
+                .args(extra)
                 .output()
-                .unwrap(),
-        );
-        assert_eq!(fs::read_to_string(timeline).unwrap().lines().count(), 2);
+                .unwrap();
+            assert_eq!(
+                String::from_utf8_lossy(&result.stdout).contains("IIS requests left out"),
+                extra.is_none()
+            );
+            success(result);
+            let types: Vec<String> = fs::read_to_string(timeline)
+                .unwrap()
+                .lines()
+                .map(|s| serde_json::from_str::<Value>(s).unwrap())
+                .map(|e| e["TimestampType"].as_str().unwrap().to_owned())
+                .collect();
+            assert_eq!(types.len(), 1 + requests);
+            assert_eq!(
+                types.iter().filter(|t| *t == "IIS HTTP request").count(),
+                requests
+            );
+        }
     }
 }
 

@@ -144,6 +144,7 @@ Una marca de tiempo es una evidencia sobre un objeto registrado. Por sí sola, n
 | Información del sistema, programas instalados, AppCompat, historial de aplicaciones | Campos explícitos de instalación, apagado, inventario o actividad, y metadatos de las claves. Las matrices nativas de perfiles y versiones de Información del sistema conservan sus horas anidadas. |
 | Directiva de auditoría, configuración de seguridad, MuiCache, Registro genérico | Horas de última escritura de las claves, cuando se proporcionan; los valores y contadores sin hora siguen disponibles en la entrada nativa. |
 | Persistence Hunter | Última escritura de la clave que respalda el hallazgo y hora del cambio correlacionado. Un hallazgo no es en sí mismo una instalación con marca de tiempo ni un veredicto de que el sistema esté comprometido. |
+| IIS | Hora registrada de cada solicitud que coincidió con una regla Sigma; el título de la regla es el tipo de marca de tiempo. Las solicitudes sin coincidencia permanecen en `IIS-Requests` y solo se añaden con `--include-iis-requests`. Una coincidencia puede ser un sondeo o un intento fallido, así que compruebe el estado HTTP. |
 | Hayabusa | Marca de tiempo del evento o de la alerta con la regla, el nivel, el canal, el ID de evento y el contexto de detalle disponible. Las coincidencias de varias reglas y las filas de correlación distintas se mantienen separadas. |
 
 La exportación predeterminada conserva todas las proyecciones de marcas de tiempo, incluidos los metadatos repetidos; solo las horas de FN de un nombre corto 8.3 que repiten las de su nombre largo se escriben una sola vez, como se describe más arriba. No realiza ninguna ordenación global ni consolidación de duplicados. Con `--sort`, las proyecciones duplicadas se consolidan, por lo que puede haber menos filas que en una exportación sin ordenar de las mismas entradas. En ambos modos se conservan las marcas de tiempo iguales que tienen significados o fuentes de evidencia diferentes. Para identificar un duplicado se tienen en cuenta el equipo, el origen, el artefacto, el registro, el significado de la hora y el estado de recuperación. Las filas consolidadas registran `DuplicateCount` y un número limitado de rutas y campos de origen alternativos. Nunca se fusionan orígenes distintos solo porque sus rutas y marcas de tiempo se parezcan. Cuando no se puede resolver el origen sin procesar, se conserva la identidad del registro de entrada para no fusionar capturas diferentes.
@@ -165,10 +166,11 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 Los valores que solo contienen una fecha también requieren esa opción. Su anclaje a medianoche se etiqueta como un supuesto con **precisión de día**; no es un evento observado a medianoche. No se aceptan nombres de zonas horarias ni reglas de horario de verano. Los valores ausentes, cero, no válidos o fuera de rango no generan eventos sintéticos en la fecha de época (epoch). Sí se conserva una fecha válida de 1970 registrada explícitamente.
 
-Dos categorías opcionales se excluyen de forma predeterminada:
+Tres categorías opcionales se excluyen de forma predeterminada:
 
 - `--include-collection-times`: metadatos de los archivos de origen LNK y Jump List en el sistema de archivos de recopilación o de análisis. Estos eventos se etiquetan como `collection_filesystem`, separados de la actividad del equipo investigado.
 - `--include-interpreted-times`: valores QWORD genéricos del Registro que el lector del Registro representa como FILETIME. Se etiquetan como `interpreted_value` porque muchos de esos valores son en realidad contadores.
+- `--include-iis-requests`: solicitudes de IIS que no coincidieron con ninguna regla Sigma. Se etiquetan como `IIS HTTP request`. Un servidor web con mucho tráfico puede registrar millones.
 
 ## Registros de salida y omitidos { #output-and-skipped-records }
 
