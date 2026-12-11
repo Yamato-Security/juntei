@@ -9,10 +9,16 @@
   includes the Sigma alerts; add `--include-iis-requests` to include every request. The bundled
   pack contains 13 SigmaHQ webserver rules and five NemesIIS rules. (#200, #240)
 
+- IIS Sigma scanning detects IIS2Bleed (CVE-2026-145705): requests for the 8.3 short name of a
+  config file such as `WEB~1.CON`, 206 replies with Win32 status 998, and a correlation rule for a
+  short-name 404 followed by a 206 reply to the same client within five minutes. `--sigma-rules`
+  also loads Sigma correlation rules (`event_count`, `value_count`, `temporal` and
+  `temporal_ordered`), which can refer to bundled rules. (#242) (@YamatoSecurity)
+
 **Dependencies:**
 
 - Updated Rust crates and Yamato Security parser dependencies, including the EVTX reader,
-  directory traversal, HTTPS downloads, and ZIP handling.
+  directory traversal, HTTPS downloads, ZIP handling and the Sigma engine.
 
 ## 1.2.0 [2026/12/06] - Momiji Release
 

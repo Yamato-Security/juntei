@@ -1949,8 +1949,8 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "sigma-rust"
-version = "0.7.2"
-source = "git+https://github.com/Yamato-Security/sigma-rust?tag=v0.7.2#7f000888180b8f276d384992ef58a442eed1c2e2"
+version = "0.7.3"
+source = "git+https://github.com/Yamato-Security/sigma-rust?rev=5f1408bd2e21ec8a584f49a85b60d82dd530df78#5f1408bd2e21ec8a584f49a85b60d82dd530df78"
 dependencies = [
  "anyhow",
  "base64",

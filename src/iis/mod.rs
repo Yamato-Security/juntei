@@ -20,6 +20,7 @@ use anyhow::{Context, Result, ensure};
 use clap::{ArgGroup, Args};
 use serde_json::{Map, Value, json};
 use std::{
+    collections::BTreeSet,
     fs::{self, File},
     io::BufReader,
     path::{Path, PathBuf},
@@ -216,10 +217,12 @@ pub fn run(opts: &Options) -> Result<()> {
     };
     ensure!(!files.is_empty(), "No IIS W3C log files were found");
     let scan = opts.scan.sigma || opts.scan.sigma_rules.is_some();
+    // Tags a kept correlation event with its row in `kept_rows`.
+    const KEPT_INDEX: &str = "JunteiKeptRow";
     let rules = if scan {
         sigma::load(opts.scan.sigma_rules.as_deref())?
     } else {
-        Vec::new()
+        sigma::RuleSet::default()
     };
     let label = match opts.code_page {
         932 => "shift_jis".to_string(),
@@ -271,6 +274,10 @@ pub fn run(opts: &Options) -> Result<()> {
     let mut stats = w3c::Stats::default();
     let mut hits = 0;
     let mut read_errors = 0;
+    // Matches of rules that correlations refer to, and the alert columns of their requests.
+    // Correlations are evaluated once every log has been read.
+    let mut kept: Vec<sigma_rust::TimestampedEvent> = Vec::new();
+    let mut kept_rows: Vec<Map<String, Value>> = Vec::new();
     for file in files {
         let relative = file.strip_prefix(root)?;
         let source = opts
@@ -322,8 +329,23 @@ pub fn run(opts: &Options) -> Result<()> {
             row.insert("SourceLine".into(), json!(r.line));
             if let Some(alerts) = &mut alerts {
                 let event = r.event();
-                for d in &rules {
-                    if d.rule.is_match(&event) {
+                for d in &rules.detections {
+                    if !d.rule.is_match(&event) {
+                        continue;
+                    }
+                    if d.referenced
+                        && let Some(timestamp) = r.datetime()
+                    {
+                        let mut event = sigma::correlation_event(d, &event);
+                        event.insert(KEPT_INDEX, kept_rows.len() as i64);
+                        kept.push(sigma_rust::TimestampedEvent {
+                            event,
+                            timestamp,
+                            rule: &d.rule,
+                        });
+                        kept_rows.push(row.clone());
+                    }
+                    if d.standalone {
                         let mut hit = row.clone();
                         for (key, v) in [
                             ("RuleTitle", json!(d.rule.title)),
@@ -381,6 +403,41 @@ pub fn run(opts: &Options) -> Result<()> {
             "No supported IIS W3C logs were found (expected a #Fields header with cs-uri-stem)"
         }
     );
+    if let Some(alerts) = &mut alerts {
+        // One alert per request that took part in a correlation, in request order.
+        let mut fired = BTreeSet::new();
+        for (c, correlation) in rules.correlations.iter().enumerate() {
+            let results = correlation.engine.process_events(&kept).with_context(|| {
+                format!("Evaluating correlation rule {:?}", correlation.rule.title)
+            })?;
+            for result in results.iter().filter(|r| r.matched) {
+                for event in &result.events {
+                    if let Some(i) = event
+                        .event
+                        .get(KEPT_INDEX)
+                        .and_then(|v| v.value_to_string().parse::<usize>().ok())
+                    {
+                        fired.insert((i, c));
+                    }
+                }
+            }
+        }
+        for (i, c) in fired {
+            let rule = &rules.correlations[c].rule;
+            let mut hit = kept_rows[i].clone();
+            for (key, v) in [
+                ("RuleTitle", json!(rule.title)),
+                ("RuleID", json!(rule.id)),
+                ("Level", json!(rule.level)),
+                ("RuleAuthor", json!(rule.author)),
+                ("RuleSource", json!(rules.correlations[c].source)),
+            ] {
+                hit.insert(key.into(), v);
+            }
+            alerts.row(&hit)?;
+            hits += 1;
+        }
+    }
     // Finish both temporary tables before replacing any previous result.
     requests.finish_writing()?;
     if let Some(alerts) = &mut alerts {

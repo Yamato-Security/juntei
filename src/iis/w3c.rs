@@ -12,7 +12,7 @@
 // and limitations under the RPL.
 
 use anyhow::Result;
-use chrono::{NaiveDateTime, SecondsFormat};
+use chrono::{DateTime, NaiveDateTime, SecondsFormat, Utc};
 use serde_json::{Map, Value};
 use sigma_rust::Event;
 use std::{
@@ -233,13 +233,17 @@ impl Record<'_> {
     pub fn get(&self, s: &str) -> &str {
         self.fields.get(s).and_then(Value::as_str).unwrap_or("")
     }
-    pub fn timestamp(&self) -> Option<String> {
+    pub fn datetime(&self) -> Option<DateTime<Utc>> {
         NaiveDateTime::parse_from_str(
             &format!("{} {}", self.get("date"), self.get("time")),
             "%Y-%m-%d %H:%M:%S%.f",
         )
         .ok()
-        .map(|v| v.and_utc().to_rfc3339_opts(SecondsFormat::AutoSi, true))
+        .map(|v| v.and_utc())
+    }
+    pub fn timestamp(&self) -> Option<String> {
+        self.datetime()
+            .map(|v| v.to_rfc3339_opts(SecondsFormat::AutoSi, true))
     }
     pub fn event(&self) -> Event {
         let mut event = Event::new();

@@ -108,7 +108,7 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-İsteğe bağlı Sigma taraması NemesIIS istek göstergelerini içerir. Yoklama ve başarısız girişimler de uyarı oluşturabilir. Kod yürütüldüğünü doğrulamak için HTTP durumunu ve uç nokta kanıtlarını inceleyin.
+İsteğe bağlı Sigma taraması NemesIIS ve IIS2Bleed istek göstergelerini içerir. Yoklama ve başarısız girişimler de uyarı oluşturabilir. Kod yürütüldüğünü doğrulamak için HTTP durumunu ve uç nokta kanıtlarını inceleyin. `--sigma-rules` Sigma korelasyon kurallarını da yükler. Yerleşik IIS2Bleed korelasyonu, 8.3 kısa ad isteğinin ardından aynı istemciye bir aralık yanıtı gönderildiğinde uyarı verir.
 
 Juntei, IIS günlüklerinde FTP, SMTP veya NNTP olarak tanımlanabilen trafiği atlar. Yoğun bir sunucu milyonlarca istek kaydedebildiğinden [`super-timeline`](super-timeline.md) varsayılan olarak yalnızca Sigma uyarılarını ekler; tüm istekleri eklemek için `--include-iis-requests` kullanın.
 

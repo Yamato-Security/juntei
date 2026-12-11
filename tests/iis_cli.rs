@@ -103,6 +103,133 @@ fn rotation_fields_utc_and_matching_agree_across_exports() {
     assert_eq!(fs::read_to_string(file).unwrap(), log);
 }
 
+/// IIS2Bleed (CVE-2026-145705) as documented by iis2bleed.com and Elastic: client A requests
+/// `web.config` by its 8.3 short name (404, Win32 status 0) and then gets a 206 range reply with
+/// Win32 status 998. B only makes ordinary range requests, C guesses a short name that doesn't
+/// exist (Win32 status 2), D's address is not logged, and A's last reply falls in a later
+/// five-minute interval.
+const IIS2BLEED_LOG: &str = concat!(
+    "#Software: Microsoft Internet Information Services 10.0\n",
+    "#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port c-ip cs-version sc-status sc-substatus sc-win32-status\n",
+    "2026-12-10 16:21:38 192.0.2.10 GET /assets/logo.png - 443 198.51.100.10 HTTP/2 200 0 0\n",
+    "2026-12-10 16:21:39 192.0.2.10 GET /WEB~1.CON - 443 198.51.100.10 HTTP/2 404 0 0\n",
+    "2026-12-10 16:21:39 192.0.2.10 GET /WEB~1.CON - 443 198.51.100.10 HTTP/2 404 0 0\n",
+    "2026-12-10 16:21:44 192.0.2.10 GET /assets/logo.png - 443 198.51.100.10 HTTP/2 206 0 998\n",
+    "2026-12-10 16:21:50 192.0.2.10 GET /media/intro.mp4 - 443 198.51.100.20 HTTP/2 206 0 0\n",
+    "2026-12-10 16:22:00 192.0.2.10 GET /WEB~2.CON - 443 198.51.100.30 HTTP/2 404 0 2\n",
+    "2026-12-10 16:22:05 192.0.2.10 GET /media/intro.mp4 - 443 198.51.100.30 HTTP/2 206 0 0\n",
+    "2026-12-10 16:22:10 192.0.2.10 GET /web~1.con - 443 - HTTP/2 404 0 0\n",
+    "2026-12-10 16:22:11 192.0.2.10 GET /media/intro.mp4 - 443 - HTTP/2 206 0 0\n",
+    "2026-12-10 16:31:00 192.0.2.10 GET /assets/logo.png - 443 198.51.100.10 HTTP/2 206 0 0\n",
+);
+const SHORT_NAME_RULE: &str = "460d1c7a-c03f-453d-a63d-14299ab913ae";
+const NOACCESS_RULE: &str = "400eee67-cd0f-490c-bcc3-7fd1aadd0cad";
+const IIS2BLEED_CORRELATION: &str = "fdac4a89-1a1d-4875-ac74-fdb3b7a126ed";
+
+fn alert_lines(out: &Path) -> BTreeSet<(String, u64)> {
+    rows(out, "SigmaAlerts", "jsonl")
+        .iter()
+        .map(|r| {
+            (
+                r["RuleID"].as_str().unwrap().to_owned(),
+                r["SourceLine"].as_u64().unwrap(),
+            )
+        })
+        .collect()
+}
+
+fn expected(alerts: &[(&str, &[u64])]) -> BTreeSet<(String, u64)> {
+    alerts
+        .iter()
+        .flat_map(|(id, lines)| lines.iter().map(|l| (id.to_string(), *l)))
+        .collect()
+}
+
+#[test]
+fn iis2bleed_short_names_noaccess_replies_and_their_correlation() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("u_ex261210.log");
+    fs::write(&file, IIS2BLEED_LOG).unwrap();
+    let out = dir.path().join("out");
+    success(run(&file, &out, &["-t", "jsonl", "--sigma"]));
+    assert_eq!(
+        alert_lines(&out),
+        expected(&[
+            // Every config short name, in any case, guessed or not.
+            (SHORT_NAME_RULE, &[4, 5, 8, 10]),
+            (NOACCESS_RULE, &[6]),
+            // Only A staged an existing name and then got a range reply in the same interval.
+            (IIS2BLEED_CORRELATION, &[4, 5, 6]),
+        ])
+    );
+    let alerts = rows(&out, "SigmaAlerts", "jsonl");
+    // The correlation's base rules are not alerts on their own.
+    assert!(alerts.iter().all(|r| r["Level"] == "high"));
+    let correlation = alerts
+        .iter()
+        .find(|r| r["RuleID"] == IIS2BLEED_CORRELATION)
+        .unwrap();
+    assert!(
+        correlation["RuleAuthor"]
+            .as_str()
+            .unwrap()
+            .contains("Equixly")
+    );
+    assert!(
+        correlation["RuleSource"]
+            .as_str()
+            .unwrap()
+            .ends_with("rules/yamato/iis2bleed_staging_then_partial_content.yml")
+    );
+    // Correlation alerts follow the single-request alerts, in request order.
+    let tail: Vec<_> = alerts[alerts.len() - 3..]
+        .iter()
+        .map(|r| r["SourceLine"].as_u64().unwrap())
+        .collect();
+    assert_eq!(tail, [4, 5, 6]);
+}
+
+#[test]
+fn custom_correlations_refer_to_bundled_rules_by_id() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("u_ex261210.log");
+    fs::write(&file, IIS2BLEED_LOG).unwrap();
+    let rules = dir.path().join("rules");
+    fs::create_dir(&rules).unwrap();
+    let correlation = |generate: bool| {
+        format!(
+            "title: Repeated short-name requests\nid: 6f0e0e7e-0000-4000-8000-000000000001\ncorrelation:\n  type: event_count\n  rules:\n    - {SHORT_NAME_RULE}\n  group-by:\n    - c-ip\n  timespan: 1h\n  condition:\n    gte: 2\n  generate: {generate}\nlevel: critical\n"
+        )
+    };
+    // Event-log correlations and their base rules don't apply to IIS and are skipped.
+    fs::write(
+        rules.join("windows.yml"),
+        "title: Failed logons\ncorrelation:\n  type: event_count\n  rules:\n    - Failed logon\n  timespan: 1h\n  condition:\n    gte: 1\n---\ntitle: Failed logon\nlogsource:\n  product: windows\n  service: security\ndetection:\n  selection:\n    EventID: 4625\n  condition: selection\n",
+    )
+    .unwrap();
+    for (generate, short_name_alerts) in [(true, &[4, 5, 8, 10][..]), (false, &[][..])] {
+        fs::write(rules.join("repeated.yml"), correlation(generate)).unwrap();
+        let out = dir.path().join(format!("out-{generate}"));
+        success(run(
+            &file,
+            &out,
+            &["-t", "jsonl", "--sigma-rules", rules.to_str().unwrap()],
+        ));
+        // Only A requested a short name twice. D's requests have no address to group by.
+        // Without `generate: true`, the referenced rule only feeds the correlation.
+        assert_eq!(
+            alert_lines(&out),
+            expected(&[
+                (SHORT_NAME_RULE, short_name_alerts),
+                (NOACCESS_RULE, &[6]),
+                (IIS2BLEED_CORRELATION, &[4, 5, 6]),
+                ("6f0e0e7e-0000-4000-8000-000000000001", &[4, 5]),
+            ]),
+            "generate: {generate}"
+        );
+    }
+}
+
 #[test]
 fn custom_rules_enable_scan_and_leave_old_tables_intact_on_compile_error() {
     let dir = tempdir().unwrap();
@@ -472,6 +599,11 @@ fn independently_labelled_public_logs() {
             "4459170de49e248b62c439f60ae2c2aef78bf6de4af87a90c0416815aebb2866",
             55,
         ),
+        (
+            "splunk_iis2bleed.log",
+            "e3a340dd631d1e3deec826bddb7e1f783a474f62120e1cc647924e4e2d42dbe0",
+            18,
+        ),
     ] {
         let file = src.join(name);
         assert_eq!(
@@ -490,6 +622,12 @@ fn independently_labelled_public_logs() {
                 assert_eq!(alerts.len(), 1);
                 assert_eq!(alerts[0]["SourceLine"], 2);
             }
+            // Two runs of the exploit, each requesting WEB~1.CON twice. IIS logged the range
+            // reads as 200, not 206, so the correlation has nothing to pair them with.
+            "splunk_iis2bleed.log" => assert_eq!(
+                alert_lines(dir.path()),
+                expected(&[(SHORT_NAME_RULE, &[9, 10, 17, 18])])
+            ),
             "w3c_lab.log" => {
                 let high: BTreeSet<_> = alerts
                     .iter()

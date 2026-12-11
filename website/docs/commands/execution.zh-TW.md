@@ -107,7 +107,7 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-可選用 Sigma 掃描，內建規則含 NemesIIS 要求指標。探測或失敗的嘗試也會觸發警示，請核對 HTTP 狀態與端點證據再判斷是否執行程式碼。
+可選用 Sigma 掃描，內建規則含 NemesIIS 與 IIS2Bleed 要求指標。探測或失敗的嘗試也會觸發警示，請核對 HTTP 狀態與端點證據再判斷是否執行程式碼。`--sigma-rules` 也能載入 Sigma 關聯規則。內建的 IIS2Bleed 關聯規則會在同一用戶端先要求 8.3 短檔名、隨後收到範圍回應時發出警示。
 
 Juntei 會略過 IIS 記錄中可識別為 FTP、SMTP 或 NNTP 的流量。流量大的伺服器可能記錄數百萬筆要求，因此 [`super-timeline`](super-timeline.md) 預設只加入 Sigma 警示；若要加入所有要求，請使用 `--include-iis-requests`。
 

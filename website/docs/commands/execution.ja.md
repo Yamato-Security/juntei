@@ -103,7 +103,7 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-Sigma スキャンは任意です。同梱ルールには NemesIIS のリクエスト指標が含まれます。探索や失敗した試行でも検知されるため、コード実行の有無は HTTP ステータスと端末側の証拠を照合して判断してください。
+Sigma スキャンは任意です。同梱ルールには NemesIIS と IIS2Bleed のリクエスト指標が含まれます。探索や失敗した試行でも検知されるため、コード実行の有無は HTTP ステータスと端末側の証拠を照合して判断してください。`--sigma-rules` では Sigma の相関ルールも読み込めます。同梱の IIS2Bleed 相関ルールは、8.3 形式の短いファイル名へのリクエストに続いて、同じクライアントに範囲応答が返された場合に検知します。
 
 Juntei は IIS ログで FTP、SMTP、NNTP と識別できた通信を解析対象から除外します。アクセスの多いサーバーではリクエストが数百万件になることがあるため、[`super-timeline`](super-timeline.md) は既定では Sigma アラートだけを追加します。すべてのリクエストを追加するには `--include-iis-requests` を指定してください。
 

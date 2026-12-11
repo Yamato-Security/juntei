@@ -108,7 +108,7 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-Pemindaian Sigma opsional mencakup indikator permintaan NemesIIS. Penjajakan atau percobaan yang gagal juga bisa memicu peringatan. Periksa status HTTP dan bukti pada endpoint untuk memastikan eksekusi kode.
+Pemindaian Sigma opsional mencakup indikator permintaan NemesIIS dan IIS2Bleed. Penjajakan atau percobaan yang gagal juga bisa memicu peringatan. Periksa status HTTP dan bukti pada endpoint untuk memastikan eksekusi kode. `--sigma-rules` juga memuat aturan korelasi Sigma. Korelasi IIS2Bleed bawaan memberi peringatan saat permintaan nama pendek 8.3 diikuti respons rentang byte ke klien yang sama.
 
 Juntei melewati lalu lintas IIS yang teridentifikasi sebagai FTP, SMTP, atau NNTP. Karena server yang sibuk dapat mencatat jutaan permintaan, [`super-timeline`](super-timeline.md) secara default hanya menambahkan peringatan Sigma; gunakan `--include-iis-requests` untuk menambahkan semua permintaan.
 

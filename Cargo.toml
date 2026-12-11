@@ -30,7 +30,7 @@ winresource = "0.1.34"
 # own and follow their main branches: Cargo.lock records the commits used, and `cargo update`
 # moves to the latest.
 [dependencies]
-sigma-rust = { git = "https://github.com/Yamato-Security/sigma-rust", tag = "v0.7.2" }
+sigma-rust = { git = "https://github.com/Yamato-Security/sigma-rust", rev = "5f1408bd2e21ec8a584f49a85b60d82dd530df78" }
 # Portable file-based YARA scanning; keep the evaluator aligned with Kumade.
 boreal = { version = "=1.4.0", default-features = false, features = ["hash", "object", "authenticode"] }
 boreal-parser = "=1.2.0"
