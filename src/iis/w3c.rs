@@ -27,14 +27,64 @@ pub(super) struct Stats {
     pub files: usize,
     pub requests: usize,
     pub rejected: usize,
-    /// FTP field headers, whose records are skipped.
+    /// FTP indicators seen in paths, headers or individual records.
     pub ftp: usize,
 }
 
-/// IIS FTP sites write the same W3C format to `u_ex*.log` files. Their `#Software` line names
-/// only Internet Information Services, so these FTP-only fields, logged by default, identify them.
-fn is_ftp_field(name: &str) -> bool {
-    matches!(name, "x-session" | "x-fullpath")
+/// Normalize a W3C declaration before using it for discovery or row parsing.
+pub(super) fn columns(fields: &str) -> Vec<String> {
+    let header: Vec<_> = fields.split_ascii_whitespace().map(field_name).collect();
+    if header.iter().any(|s| s == "cs-uri-stem")
+        && !header.iter().any(|s| s == "s-reason")
+        && header.iter().collect::<HashSet<_>>().len() == header.len()
+    {
+        header
+    } else {
+        Vec::new()
+    }
+}
+
+fn is_ftp_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) -> bool {
+    if let Some(service) = super::site_service(record.get("s-sitename")) {
+        return service == super::Service::Ftp;
+    }
+    if web_folder
+        || record
+            .get("cs-version")
+            .get(..5)
+            .is_some_and(|s| s.eq_ignore_ascii_case("HTTP/"))
+    {
+        return false;
+    }
+    let method = record.get("cs-method");
+    // IIS 6 can prefix the FTP command with a bracketed session number.
+    let method = method
+        .strip_prefix('[')
+        .and_then(|s| s.split_once(']'))
+        .filter(|(id, _)| !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()))
+        .map_or(method, |(_, cmd)| cmd);
+    // Both protocols allow extension methods. Preserve unknown methods on web-shaped rows.
+    // Only fall back to the paired FTP columns when the method itself is unavailable.
+    if method.is_empty() {
+        return ftp_columns;
+    }
+    const FTP_COMMANDS: &[&str] = &[
+        "ABOR", "ACCT", "ALLO", "APPE", "AUTH", "CCC", "CDUP", "CLNT", "CWD", "DELE", "EPRT",
+        "EPSV", "FEAT", "HELP", "LANG", "LIST", "MDTM", "MFMT", "MKD", "MLSD", "MLST", "MODE",
+        "NLST", "NOOP", "OPTS", "PASS", "PASV", "PBSZ", "PORT", "PROT", "PWD", "QUIT", "REIN",
+        "REST", "RETR", "RMD", "RNFR", "RNTO", "SITE", "SIZE", "SMNT", "STAT", "STOR", "STOU",
+        "STRU", "SYST", "TYPE", "USER", "XCUP", "XCWD", "XMKD", "XPWD", "XRMD",
+    ];
+    const IIS_FTP_EVENTS: &[&str] = &[
+        "ControlChannelOpened",
+        "ControlChannelClosed",
+        "DataChannelOpened",
+        "DataChannelClosed",
+    ];
+    FTP_COMMANDS
+        .iter()
+        .chain(IIS_FTP_EVENTS)
+        .any(|cmd| method.eq_ignore_ascii_case(cmd))
 }
 
 fn hex(bytes: &[u8]) -> Option<u32> {
@@ -199,14 +249,18 @@ impl std::error::Error for ReadFailure {}
 pub(super) fn parse<R: BufRead>(
     mut reader: R,
     encoding: &'static encoding_rs::Encoding,
+    web_folder: bool,
     stats: &mut Stats,
     mut consume: impl FnMut(Record<'_>) -> Result<()>,
 ) -> Result<bool> {
     let mut header: Vec<String> = vec![];
     let mut buf = vec![];
     let mut num = 0;
-    let mut recognized = false;
-    let mut ftp = false;
+    let mut web_header = false;
+    let mut ftp_software = false;
+    let mut ftp_columns = false;
+    let mut saw_record = false;
+    let initial_requests = stats.requests;
     while let Some(valid) = line(&mut reader, &mut buf).map_err(ReadFailure)? {
         num += 1;
         if !valid {
@@ -226,29 +280,28 @@ pub(super) fn parse<R: BufRead>(
         };
         let raw = raw.trim_end_matches('\r');
         if let Some(software) = raw.strip_prefix("#Software:") {
-            ftp = software.to_ascii_lowercase().contains("ftp");
+            ftp_software = software.to_ascii_lowercase().contains("ftp");
             header.clear();
             continue;
         }
         if let Some(fields) = raw.strip_prefix("#Fields:") {
-            header = fields.split_ascii_whitespace().map(field_name).collect();
-            if ftp || header.iter().any(|s| is_ftp_field(s)) {
-                stats.ftp += 1;
-                header.clear();
-            } else if !header.iter().any(|s| s == "cs-uri-stem")
-                || header.iter().any(|s| s == "s-reason")
-                || header.iter().collect::<HashSet<_>>().len() != header.len()
-            {
+            header = columns(fields);
+            ftp_columns =
+                header.iter().any(|s| s == "x-session") && header.iter().any(|s| s == "x-fullpath");
+            if ftp_software {
                 header.clear();
             }
-            recognized |= !header.is_empty();
+            if ftp_software || ftp_columns && !web_folder {
+                stats.ftp += 1;
+            }
+            web_header |= !header.is_empty() && (web_folder || !ftp_columns);
             continue;
         }
         if raw.is_empty() || raw.starts_with('#') {
             continue;
         }
         if header.is_empty() {
-            if recognized {
+            if web_header && !ftp_software {
                 stats.rejected += 1;
             }
             continue;
@@ -270,13 +323,19 @@ pub(super) fn parse<R: BufRead>(
             stats.rejected += 1;
             continue;
         }
-        stats.requests += 1;
-        consume(Record {
+        let record = Record {
             fields,
             raw,
             line: num,
             ansi_c1,
-        })?;
+        };
+        saw_record = true;
+        if is_ftp_request(&record, web_folder, ftp_columns) {
+            stats.ftp += 1;
+            continue;
+        }
+        stats.requests += 1;
+        consume(record)?;
     }
-    Ok(recognized)
+    Ok(stats.requests > initial_requests || web_header && !saw_record)
 }

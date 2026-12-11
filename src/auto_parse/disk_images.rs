@@ -577,8 +577,7 @@ const HEAD_BYTES: u64 = 4096;
 /// Files the parsers recognize by content wherever they are: registry hives, `$I30` files,
 /// `$Boot` copies and `$SDS` streams.
 fn content_input(name: &str, head: &[u8]) -> bool {
-    crate::iis::is_w3c_head(name, head)
-        || crate::registry::is_hive_head(name, head)
+    crate::registry::is_hive_head(name, head)
         || crate::i30::is_i30_head(head)
         || crate::boot::is_boot_head(head)
         || crate::secure_sds::is_sds_head(head)
@@ -632,8 +631,15 @@ fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent
             .file_reader(volume, entry.record)
             .and_then(|reader| reader.take(HEAD_BYTES).read_to_end(&mut head))
         {
-            Ok(_) if !content_input(&entry.name, &head) => {}
-            _ => return Plan::Copy,
+            Ok(_) => {
+                if content_input(&entry.name, &head)
+                    || (crate::iis::is_w3c_head(&entry.name, &head)
+                        && !crate::iis::in_ftp_folder(&parent.join(&entry.name)))
+                {
+                    return Plan::Copy;
+                }
+            }
+            Err(_) => return Plan::Copy,
         }
     }
     Plan::Placeholder(stat)

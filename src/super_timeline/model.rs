@@ -256,7 +256,7 @@ pub struct Counts {
     pub unresolved_time_zones: u64,
     pub unsupported_records: u64,
     pub interpreted_times_omitted: u64,
-    /// IIS requests without a Sigma match, left out unless `--include-iis-requests` is given.
+    /// Raw IIS request rows, left out unless `--include-iis-requests` is given.
     pub iis_requests_omitted: u64,
     pub duplicate_events: u64,
     /// 8.3 short-name FN events that repeated their long name's times.

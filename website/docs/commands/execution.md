@@ -109,7 +109,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Sigma scanning is optional. The bundled rules include NemesIIS request indicators. An alert can identify a probe or an unsuccessful attempt. Check HTTP status and endpoint evidence before concluding that code ran.
 
-Logs from IIS FTP sites, in `FTPSVC` folders or with the `x-session` and `x-fullpath` fields, are skipped. A busy server can log millions of requests, so [`super-timeline`](super-timeline.md) adds only the Sigma alerts unless you give it `--include-iis-requests`.
+Juntei skips IIS FTP traffic. A busy server can log millions of requests, so [`super-timeline`](super-timeline.md) adds only the Sigma alerts unless you give it `--include-iis-requests`.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

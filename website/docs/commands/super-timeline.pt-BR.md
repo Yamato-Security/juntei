@@ -175,7 +175,7 @@ um ataque. Os adaptadores preservam intencionalmente estas distinções:
 | Informações do sistema, programas instalados, AppCompat, histórico de aplicativos | Campos explícitos de instalação, desligamento, inventário/atividade e metadados de chave. Nos dados nativos das Informações do sistema, os arrays de perfis/versões mantêm seus horários aninhados. |
 | Política de auditoria, configurações de segurança, MuiCache, Registro genérico | Horários de última gravação das chaves, quando fornecidos; valores/contadores sem horário continuam disponíveis na entrada nativa. |
 | Persistence Hunter | Última gravação da chave que sustenta a constatação e horário da alteração correlacionada. Uma constatação não é, por si só, uma instalação com data e hora nem um veredicto de comprometimento. |
-| IIS | Horário registrado de cada solicitação que correspondeu a uma regra Sigma, com o título da regra como tipo de carimbo de data/hora. Solicitações sem correspondência ficam em `IIS-Requests` e só são adicionadas com `--include-iis-requests`. Uma correspondência pode ser uma sondagem ou uma tentativa sem sucesso; verifique o status HTTP. |
+| IIS | Horário registrado de cada solicitação que correspondeu a uma regra Sigma, com o título da regra como tipo de carimbo de data/hora. Use `--include-iis-requests` para adicionar todas as linhas de `IIS-Requests` junto com os alertas. Uma correspondência pode ser uma sondagem ou uma tentativa sem sucesso; verifique o status HTTP. |
 | Hayabusa | Carimbo de data/hora do evento/alerta com regra, nível, canal, ID do evento e o contexto de detalhes disponível. Várias regras e linhas de correlação distintas permanecem separadas. |
 
 A exportação padrão mantém todas as projeções de carimbos de data/hora, incluindo metadados repetidos; apenas
@@ -226,7 +226,7 @@ Três categorias opcionais ficam de fora por padrão:
   coleta/análise. Esses eventos recebem o rótulo `collection_filesystem`, separados da atividade do endpoint.
 - `--include-interpreted-times`: valores QWORD genéricos do Registro que o leitor do Registro exibe como
   FILETIME. Eles recebem o rótulo `interpreted_value` porque muitos desses valores são, na verdade, contadores.
-- `--include-iis-requests`: solicitações do IIS que não corresponderam a nenhuma regra Sigma. Elas recebem o rótulo `IIS HTTP request`. Um servidor web movimentado pode registrar milhões delas.
+- `--include-iis-requests`: todas as solicitações do IIS, inclusive as que geraram alertas. Elas recebem o rótulo `IIS HTTP request`. Um servidor web movimentado pode registrar milhões delas.
 
 ## Registros de saída e ignorados { #output-and-skipped-records }
 

@@ -178,7 +178,7 @@ attack. The adapters intentionally keep these distinctions:
 | System Info, installed programs, AppCompat, application history | Explicit install, shutdown, inventory/activity and key metadata fields. Native System Info profile/version arrays retain their nested times. |
 | Audit policy, security settings, MuiCache, generic registry | Key last-write times when supplied; untimed values/counters remain available in native input. |
 | Persistence Hunter | Supporting key last write and correlated change time. A finding is not itself a timestamped installation or a verdict of compromise. |
-| IIS | The logged time of each request that matched a Sigma rule, with the rule title as the timestamp type. Requests without a match stay in `IIS-Requests` and are added only with `--include-iis-requests`. A match can be a probe or a failed attempt, so check the HTTP status. |
+| IIS | The logged time of each request that matched a Sigma rule, with the rule title as the timestamp type. Use `--include-iis-requests` to add every row from `IIS-Requests` alongside the alerts. A match can be a probe or a failed attempt, so check the HTTP status. |
 | Hayabusa | Event/alert timestamp with rule, level, channel, event ID and available detail context. Multiple rules and distinct correlation rows remain separate. |
 
 The default export retains every timestamp projection, including repeated metadata; only an 8.3
@@ -228,7 +228,7 @@ Three optional categories are excluded by default:
   filesystem. These events are labeled `collection_filesystem`, separate from endpoint activity.
 - `--include-interpreted-times`: generic registry QWORD values rendered as FILETIME by the registry
   reader. They are labeled `interpreted_value` because many such values are actually counters.
-- `--include-iis-requests`: IIS requests that matched no Sigma rule, labeled `IIS HTTP request`. A
+- `--include-iis-requests`: all IIS requests, including those that generated alerts, labeled `IIS HTTP request`. A
   busy web server can log millions of them.
 
 ## Output and skipped records { #output-and-skipped-records }

@@ -109,7 +109,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Der optionale Sigma-Scan enthält Regeln für NemesIIS. Auch Sondierungen und fehlgeschlagene Versuche können Treffer auslösen. HTTP-Status und Endpunktdaten helfen zu klären, ob Code ausgeführt wurde.
 
-Protokolle von IIS-FTP-Sites, in `FTPSVC`-Ordnern oder mit den Feldern `x-session` und `x-fullpath`, werden übersprungen. Da ein stark genutzter Server Millionen Anfragen protokollieren kann, fügt [`super-timeline`](super-timeline.md) standardmäßig nur die Sigma-Treffer hinzu; mit `--include-iis-requests` kommen alle Anfragen hinzu.
+Juntei überspringt IIS-FTP-Verkehr. Da ein stark genutzter Server Millionen Anfragen protokollieren kann, fügt [`super-timeline`](super-timeline.md) standardmäßig nur die Sigma-Treffer hinzu; mit `--include-iis-requests` kommen alle Anfragen hinzu.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

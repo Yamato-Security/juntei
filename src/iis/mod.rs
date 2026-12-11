@@ -84,31 +84,35 @@ enum Service {
     Ftp,
 }
 
-/// The nearest IIS log folder: `W3SVC<id>` for a web site, and `FTPSVC<id>` (`MSFTPSVC<id>` in
-/// IIS 6) for an FTP site. Without an ID, it holds the server's central log.
+fn site_service(name: &str) -> Option<Service> {
+    for (prefix, service) in [
+        ("W3SVC", Service::Web),
+        ("FTPSVC", Service::Ftp),
+        ("MSFTPSVC", Service::Ftp),
+    ] {
+        if let Some((kind, id)) = name.split_at_checked(prefix.len())
+            && kind.eq_ignore_ascii_case(prefix)
+            && id.bytes().all(|b| b.is_ascii_digit())
+        {
+            return Some(service);
+        }
+    }
+    None
+}
+
+/// The nearest IIS site folder. A service name without an ID denotes its central log.
 fn log_folder(path: &Path) -> Option<(&str, Service)> {
     path.ancestors()
         .skip(1)
         .filter_map(|p| p.file_name()?.to_str())
-        .find_map(|s| {
-            let lower = s.to_ascii_lowercase();
-            let (service, id) = if let Some(id) = lower.strip_prefix("w3svc") {
-                (Service::Web, id)
-            } else {
-                let ftp = lower.strip_prefix("ms").unwrap_or(&lower);
-                (Service::Ftp, ftp.strip_prefix("ftpsvc")?)
-            };
-            id.bytes()
-                .all(|b| b.is_ascii_digit())
-                .then_some((s, service))
-        })
+        .find_map(|name| Some((name, site_service(name)?)))
 }
 fn site(path: &Path) -> Option<&str> {
     log_folder(path)
         .filter(|(_, service)| *service == Service::Web)
         .map(|(name, _)| name)
 }
-fn in_ftp_folder(path: &Path) -> bool {
+pub(crate) fn in_ftp_folder(path: &Path) -> bool {
     log_folder(path).is_some_and(|(_, service)| service == Service::Ftp)
 }
 pub(crate) fn is_log_path(path: &Path) -> bool {
@@ -135,17 +139,19 @@ fn has_log_suffix(name: &str) -> bool {
         .is_some_and(|s| s.eq_ignore_ascii_case(b".log"))
 }
 
-/// Match relocated W3C logs with a custom filename using the same bounded prefix as image staging.
-/// The parser itself checks the prefix, so both accept the same field headers.
+/// Discovery checks the layout only. A prefix can end before the first web request in a mixed log.
 pub(crate) fn is_w3c_head(name: &str, head: &[u8]) -> bool {
     has_log_suffix(name)
-        && w3c::parse(
-            head,
-            encoding_rs::WINDOWS_1252,
-            &mut w3c::Stats::default(),
-            |_| Ok(()),
-        )
-        .unwrap_or(false)
+        && head.split(|b| *b == b'\n').any(|line| {
+            let line = line.strip_prefix(b"\xef\xbb\xbf").unwrap_or(line);
+            line.strip_prefix(b"#Fields:").is_some_and(|fields| {
+                // Non-ASCII custom field names can use the system ANSI encoding.
+                let fields = encoding_rs::WINDOWS_1252
+                    .decode_without_bom_handling(fields)
+                    .0;
+                !w3c::columns(&fields).is_empty()
+            })
+        })
 }
 
 pub(crate) fn is_directory_input(path: &Path) -> bool {
@@ -154,11 +160,11 @@ pub(crate) fn is_directory_input(path: &Path) -> bool {
     if !has_log_suffix(name) {
         return false;
     }
-    match log_folder(path) {
-        Some((_, Service::Web)) => return true,
-        Some((_, Service::Ftp)) => return false,
-        // FTP logs share the u_ex names, so outside a site folder only the header tells.
-        None => {}
+    if is_log_path(path) {
+        return true;
+    }
+    if in_ftp_folder(path) {
+        return false;
     }
     let mut head = Vec::new();
     File::open(path)
@@ -284,7 +290,9 @@ pub fn run(opts: &Options) -> Result<()> {
                 continue;
             }
         };
-        let parsed = w3c::parse(BufReader::new(input), encoding, &mut stats, |r| {
+        let web_site = site(&file);
+        let reader = BufReader::new(input);
+        let parsed = w3c::parse(reader, encoding, web_site.is_some(), &mut stats, |r| {
             let mut row = Map::new();
             for (out, key) in [
                 ("Site", "s-sitename"),
@@ -298,7 +306,7 @@ pub fn run(opts: &Options) -> Result<()> {
                 row.insert(out.into(), r.fields.get(key).cloned().unwrap_or_default());
             }
             if row["Site"].is_null() {
-                row.insert("Site".into(), json!(site(&file)));
+                row.insert("Site".into(), json!(web_site));
             }
             let comp = r
                 .fields

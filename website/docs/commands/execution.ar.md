@@ -109,7 +109,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 يتضمن فحص Sigma الاختياري مؤشرات طلبات NemesIIS. قد يصدر التنبيه عند الاستطلاع أو عند فشل المحاولة. راجع حالة HTTP وأدلة الجهاز للتحقق من تنفيذ التعليمات البرمجية.
 
-تُتخطّى سجلات مواقع FTP في IIS، الموجودة في مجلدات `FTPSVC` أو التي تحتوي على الحقلين `x-session` و`x-fullpath`. ولأن الخادم المزدحم قد يسجّل ملايين الطلبات، لا يضيف [`super-timeline`](super-timeline.md) افتراضيًا إلا تنبيهات Sigma؛ ولإضافة جميع الطلبات استخدم `--include-iis-requests`.
+يتخطى Juntei حركة FTP في IIS. ولأن الخادم المزدحم قد يسجّل ملايين الطلبات، لا يضيف [`super-timeline`](super-timeline.md) افتراضيًا إلا تنبيهات Sigma؛ ولإضافة جميع الطلبات استخدم `--include-iis-requests`.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

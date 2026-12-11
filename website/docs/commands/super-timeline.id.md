@@ -144,7 +144,7 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | Informasi sistem, program terpasang, AppCompat, riwayat aplikasi | Metadata pemasangan, shutdown, inventaris/aktivitas dan kunci. Array profil/versi asli mempertahankan waktu bertingkat. |
 | Kebijakan audit, keamanan, MuiCache, registry umum | Penulisan terakhir kunci jika ada; nilai/penghitung tanpa waktu tetap dalam masukan asli. |
 | Persistence Hunter | Penulisan kunci dan perubahan terkait. Temuan bukan otomatis instalasi bertanggal atau putusan kompromi. |
-| IIS | Waktu tercatat setiap permintaan yang cocok dengan aturan Sigma, dengan judul aturan sebagai jenis timestamp. Permintaan tanpa kecocokan tetap ada di `IIS-Requests` dan hanya ditambahkan dengan `--include-iis-requests`. Kecocokan bisa berupa penjajakan atau percobaan yang gagal, jadi periksa status HTTP. |
+| IIS | Waktu tercatat setiap permintaan yang cocok dengan aturan Sigma, dengan judul aturan sebagai jenis timestamp. Gunakan `--include-iis-requests` untuk menambahkan semua baris dari `IIS-Requests` bersama peringatan. Kecocokan bisa berupa penjajakan atau percobaan yang gagal, jadi periksa status HTTP. |
 | Hayabusa | Waktu peristiwa/alert dengan aturan, tingkat, kanal, ID dan konteks. Aturan serta korelasi berbeda tidak digabung. |
 
 Ekspor default mempertahankan semua proyeksi waktu, termasuk metadata berulang; hanya waktu FN nama pendek 8.3 yang mengulang waktu nama panjangnya yang ditulis sekali, seperti dijelaskan di atas. Ekspor ini tidak melakukan pengurutan global atau konsolidasi duplikat. Dengan `--sort`, proyeksi duplikat digabung sehingga jumlah barisnya bisa lebih sedikit daripada ekspor tak terurut dari masukan yang sama. Waktu sama dengan makna/sumber berbeda tetap dipertahankan di kedua mode. Identitas duplikat mencakup komputer, sumber, artefak, rekaman, makna waktu dan pemulihan. Hasil gabungan menyimpan `DuplicateCount` dan referensi alternatif terbatas. Sumber berbeda tidak digabung hanya karena jalur/waktu mirip. Tanpa sumber mentah, identitas masukan mencegah penggabungan koleksi berbeda.
@@ -170,7 +170,7 @@ Tiga kategori dikecualikan secara default:
 
 - `--include-collection-times`: metadata berkas LNK/Jump List di sistem koleksi/analisis, ditandai `collection_filesystem` dan dibedakan dari aktivitas endpoint.
 - `--include-interpreted-times`: nilai registry umum QWORD ditafsir sebagai FILETIME dan berlabel `interpreted_value` karena banyak sebenarnya penghitung.
-- `--include-iis-requests`: permintaan IIS yang tidak cocok dengan aturan Sigma mana pun, berlabel `IIS HTTP request`. Server web yang sibuk dapat mencatat jutaan permintaan.
+- `--include-iis-requests`: semua permintaan IIS, termasuk yang memicu peringatan, berlabel `IIS HTTP request`. Server web yang sibuk dapat mencatat jutaan permintaan.
 
 ## Keluaran dan lewati catatan { #output-and-skipped-records }
 

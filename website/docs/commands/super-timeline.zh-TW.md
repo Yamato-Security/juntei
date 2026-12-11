@@ -144,7 +144,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | 系統資訊、已安裝程式、AppCompat、應用程式歷程 | 明確的安裝、關機、清冊／活動以及機碼中繼資料欄位。原生系統資訊的設定檔／版本陣列會保留其巢狀時間。 |
 | 稽核原則、安全性設定、MuiCache、一般登錄區 | 有提供時採用機碼最後寫入時間；無時間戳記的值／計數器仍保留在原生輸入中。 |
 | Persistence Hunter | 作為佐證的機碼最後寫入時間，以及相關聯的變更時間。發現項目本身既不是帶有時間戳記的安裝事件，也不是已遭入侵的判定。 |
-| IIS | 符合 Sigma 規則之每筆要求的記錄時間，並以規則標題作為時間戳記類型。未符合的要求保留在 `IIS-Requests` 中，只有在使用 `--include-iis-requests` 時才會加入。探測或失敗的嘗試也可能符合規則，請確認 HTTP 狀態。 |
+| IIS | 符合 Sigma 規則之每筆要求的記錄時間，並以規則標題作為時間戳記類型。使用 `--include-iis-requests` 即可在警示之外加入 `IIS-Requests` 的所有資料列。探測或失敗的嘗試也可能符合規則，請確認 HTTP 狀態。 |
 | Hayabusa | 事件／警示時間戳記，並附上規則、等級、通道、事件 ID 與可取得的詳細脈絡。多條規則以及不同的關聯規則資料列都會分開保留。 |
 
 預設匯出會保留所有時間戳記投影，包括重複的中繼資料；只有與長檔名重複的 8.3 短檔名 FN 時間，會如上所述只寫入一次。它不會進行全域排序，也不會合併重複項。使用 `--sort` 時，重複的投影會被合併；因此資料列數可能少於以相同輸入產生的未排序匯出。時間相同、但意義或證據來源不同的多個時間戳記，在兩種模式中都會保留。判定是否重複的識別依據包括電腦、來源、跡證、記錄、時間意義與復原狀態。合併後的資料列會記錄 `DuplicateCount`，以及數量有上限的替代路徑／來源欄位。不同的來源絕不會只因路徑與時間戳記看起來相似就被合併。無法解析原始來源時，會保留輸入記錄的識別值，以免將不同次收集的資料合而為一。
@@ -170,7 +170,7 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 - `--include-collection-times`：收集／分析環境檔案系統上的 LNK／Jump List 來源檔案中繼資料。這些事件會標示為 `collection_filesystem`，與端點活動區隔開來。
 - `--include-interpreted-times`：登錄讀取器將一般登錄 QWORD 值呈現為 FILETIME 的結果。這些事件會標示為 `interpreted_value`，因為許多這類值實際上是計數器。
-- `--include-iis-requests`：未符合任何 Sigma 規則的 IIS 要求。這些事件會標示為 `IIS HTTP request`。流量大的網頁伺服器可能記錄數百萬筆。
+- `--include-iis-requests`：所有 IIS 要求，包括觸發警示的要求。這些事件會標示為 `IIS HTTP request`。流量大的網頁伺服器可能記錄數百萬筆。
 
 ## 輸出和跳過的記錄 { #output-and-skipped-records }
 

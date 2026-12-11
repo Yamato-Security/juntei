@@ -172,7 +172,7 @@ CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체
 | 시스템 정보, 설치된 프로그램, AppCompat, 애플리케이션 기록 | 명시적인 설치, 종료, 인벤토리/활동 필드와 키 메타데이터 필드입니다. 네이티브 시스템 정보 출력의 프로필/버전 배열은 중첩된 시간을 유지합니다. |
 | 감사 정책, 보안 설정, MuiCache, 일반 레지스트리 | 제공된 경우 키의 마지막 쓰기 시간입니다. 시간 정보가 없는 값/카운터는 네이티브 입력에서 계속 확인할 수 있습니다. |
 | Persistence Hunter | 근거가 되는 키의 마지막 쓰기 시간과 상관된 변경 시간입니다. 탐지 결과 자체는 타임스탬프가 있는 설치 기록도, 침해 판정도 아닙니다. |
-| IIS | Sigma 규칙과 일치한 각 요청의 기록 시간이며, 규칙 제목이 타임스탬프 유형이 됩니다. 일치하지 않은 요청은 `IIS-Requests`에 남으며 `--include-iis-requests`를 지정한 경우에만 추가됩니다. 탐색이나 실패한 시도도 일치할 수 있으므로 HTTP 상태를 확인하십시오. |
+| IIS | Sigma 규칙과 일치한 각 요청의 기록 시간이며, 규칙 제목이 타임스탬프 유형이 됩니다. `--include-iis-requests`를 지정하면 경보와 함께 `IIS-Requests`의 모든 행이 추가됩니다. 탐색이나 실패한 시도도 일치할 수 있으므로 HTTP 상태를 확인하십시오. |
 | Hayabusa | 규칙, 수준, 채널, 이벤트 ID, 가능한 세부 컨텍스트를 포함한 이벤트/경보 타임스탬프입니다. 여러 규칙과 서로 다른 상관 규칙 행은 각각 별도로 유지됩니다. |
 
 기본 내보내기는 반복되는 메타데이터를 포함하여 모든 타임스탬프 투영을 유지합니다. 단, 위에서 설명한 대로 긴 이름의
@@ -216,7 +216,7 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
   이벤트에는 `collection_filesystem` 레이블이 붙어 엔드포인트 활동과 구분됩니다.
 - `--include-interpreted-times`: 레지스트리 리더가 FILETIME으로 해석해 표시한 일반 레지스트리 QWORD 값입니다.
   이러한 값 중 상당수는 실제로는 카운터이므로 `interpreted_value` 레이블이 붙습니다.
-- `--include-iis-requests`: Sigma 규칙과 일치하지 않은 IIS 요청입니다. `IIS HTTP request` 레이블이 붙습니다. 요청이 많은 웹 서버에서는 수백만 건이 될 수 있습니다.
+- `--include-iis-requests`: 경보를 생성한 요청을 포함하여 모든 IIS 요청을 추가합니다. `IIS HTTP request` 레이블이 붙습니다. 요청이 많은 웹 서버에서는 수백만 건이 될 수 있습니다.
 
 ## 출력 및 건너뛴 레코드 { #output-and-skipped-records }
 

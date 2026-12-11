@@ -11,7 +11,7 @@ Juntei runs these single-request rules locally with Yamato Security's [sigma-rus
 
 ## Investigating an alert
 
-The default IIS site location is `%SystemDrive%\inetpub\logs\LogFiles\W3SVC<site-id>`. Directory and image scans also recognize relocated W3C `.log` files whose first 4 KiB include the field header. Pass any explicitly named W3C file with `-f`. The parser follows in-file field declarations and log rotation. It reads UTF-8 and uses `--code-page` for ANSI input (Windows-1252 by default). Columns depend on the site's logging configuration.
+The default IIS site location is `%SystemDrive%\inetpub\logs\LogFiles\W3SVC<site-id>`. Directory and image scans also read relocated IIS logs with standard names such as `u_ex261210.log`, even after a long preamble. For custom filenames outside an IIS site directory, discovery looks for a W3C `#Fields` declaration in the first 4 KiB. Pass any explicitly named W3C file with `-f`. The parser follows in-file field declarations and log rotation. It reads UTF-8 and uses `--code-page` for ANSI input (Windows-1252 by default). Columns depend on the site's logging configuration.
 
 - In `auto-parse --sigma` CSV output, open `<host>/NetworkActivity/IIS-SigmaAlerts.csv`. Join an alert to `IIS-Requests.csv` on `SourceFile` and `SourceLine`. Several rules may match the same request.
 - `Timestamp` combines the W3C UTC date and time. A request without a usable timestamp remains in the artifact table. `Comp` uses the logged server name or the supplied computer identity in the standalone command. Automatic analysis assigns the collection host to `Comp`. The original logged server name is also available in `ServerComputer`.

@@ -311,7 +311,7 @@ pub struct SuperTimelineOptions {
     /// Include generic registry QWORD values interpreted as FILETIME
     #[arg(help_heading = "Records", long, display_order = 321)]
     pub include_interpreted_times: bool,
-    /// Include every IIS web request, not only Sigma matches
+    /// Add all IIS request rows alongside Sigma alert rows
     #[arg(help_heading = "Records", long, display_order = 322)]
     pub include_iis_requests: bool,
     /// Maximum parallel input workers

@@ -266,6 +266,83 @@ fn ftp_logs_are_skipped_by_folder_or_fields() {
 }
 
 #[test]
+fn directory_and_single_file_keep_web_evidence_and_exclude_ftp_rows() {
+    let dir = tempdir().unwrap();
+    let logs = dir.path().join("evidence");
+    let web = logs.join("W3sVc1");
+    fs::create_dir_all(&web).unwrap();
+    // Web admins can choose custom logging field names, including FTP's usual ones.
+    let custom = web.join("custom.log");
+    fs::write(
+        &custom,
+        "#Fields: cs-uri-stem cs-method X-Session X-FullPath\n/web CUSTOM trace /web\n",
+    )
+    .unwrap();
+    let central = logs.join("mixed.log");
+    let mut mixed = String::from("#Fields: s-sitename s-port cs-method cs-uri-stem\n");
+    // Fill the discovery prefix with FTP before the first HTTP row.
+    for _ in 0..150 {
+        mixed.push_str("fTpSvC1 21 RETR /.git/config\n");
+    }
+    mixed.push_str("W3SVC2 21 GET /first\nMSFTPSVC3 80 GET /.git/config\n");
+    mixed.push_str("#Fields: s-sitename cs-method cs-uri-stem X-Session X-FullPath\n");
+    mixed.push_str("W3Svc3 CUSTOM /second trace /second\n- MOVE /third trace /third\n");
+    mixed.push_str("#Fields: cs-method cs-uri-stem\n[12]RETR /.git/config\nGET /last\n");
+    fs::write(&central, mixed).unwrap();
+    let late_header = logs.join("u_ex261210.log");
+    fs::write(
+        &late_header,
+        format!(
+            "#Remark: {}\n#Fields: cs-method cs-uri-stem X-Session\nGET /late trace\n",
+            "a".repeat(5000)
+        ),
+    )
+    .unwrap();
+    let opts = ["-t", "jsonl", "--sigma"];
+    for (file, expected) in [
+        (&custom, vec!["/web"]),
+        (&central, vec!["/first", "/second", "/third", "/last"]),
+        (&late_header, vec!["/late"]),
+    ] {
+        let out = dir.path().join(file.file_stem().unwrap());
+        success(run(file, &out, &opts));
+        let data = rows(&out, "Requests", "jsonl");
+        assert_eq!(
+            data.iter()
+                .map(|row| row["URIStem"].as_str().unwrap())
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert!(rows(&out, "SigmaAlerts", "jsonl").is_empty());
+    }
+    let out = dir.path().join("all");
+    let result = Command::new(env!("CARGO_BIN_EXE_juntei"))
+        .args(["parse-file", "iis", "-q", "-K", "-d"])
+        .arg(&logs)
+        .arg("-o")
+        .arg(&out)
+        .args(opts)
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&result.stdout).contains("Malformed rows skipped: 0"));
+    success(result);
+    let data = rows(&out, "Requests", "jsonl");
+    assert_eq!(data.len(), 6);
+    assert_eq!(data.iter().filter(|r| r["URIStem"] == "/late").count(), 1);
+    assert!(rows(&out, "SigmaAlerts", "jsonl").is_empty());
+
+    let only_ftp = logs.join("relocated.log");
+    fs::write(
+        &only_ftp,
+        "#Fields: s-sitename cs-method cs-uri-stem\nFTPSVC1 RETR /.git/config\n",
+    )
+    .unwrap();
+    let result = run(&only_ftp, &dir.path().join("ftp"), &opts);
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("FTP logs are not supported"));
+}
+
+#[test]
 #[ignore = "requires the public offline W3C fixtures; see THIRD_PARTY_NOTICES/iis/README.md"]
 fn independently_labelled_public_logs() {
     use sha2::{Digest, Sha256};
@@ -344,7 +421,7 @@ fn auto_parse_and_super_timeline_keep_requests_and_alerts_separate_in_all_format
     fs::create_dir_all(&logs).unwrap();
     fs::write(
         logs.join("custom.log"),
-        "#Fields: date time cs-uri-stem\n2026-01-01 12:00:00 /.git/config\n",
+        "#Fields: date time cs-uri-stem\n2026-01-01 12:00:00 /.git/config\n2026-01-01 12:00:01 /health\n",
     )
     .unwrap();
     for format in ["csv", "json", "jsonl"] {
@@ -378,10 +455,13 @@ fn auto_parse_and_super_timeline_keep_requests_and_alerts_separate_in_all_format
             .map(|s| serde_json::from_str(s).unwrap())
             .filter(|r: &Value| r["Artifact"] == "iis")
             .collect();
-        assert_eq!(docs.len(), 2);
+        assert_eq!(docs.len(), 3);
         for row in &docs {
             assert_eq!(row["Comp"], "WEB01");
-            assert_eq!(row["SourceLine"], 2);
+            assert_eq!(
+                row["SourceLine"],
+                if row["URIStem"] == "/health" { 3 } else { 2 }
+            );
             assert!(
                 row["SourceFile"]
                     .as_str()
@@ -390,7 +470,7 @@ fn auto_parse_and_super_timeline_keep_requests_and_alerts_separate_in_all_format
             );
         }
         // Only the Sigma match by default; the request too with --include-iis-requests.
-        for (extra, requests) in [(None, 0), (Some("--include-iis-requests"), 1)] {
+        for (extra, requests) in [(None, 0), (Some("--include-iis-requests"), 2)] {
             let timeline = root.path().join(format!("{format}-timeline.jsonl"));
             let result = Command::new(env!("CARGO_BIN_EXE_juntei"))
                 .args(["super-timeline", "-K", "-C", "-d"])
