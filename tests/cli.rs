@@ -239,7 +239,7 @@ fn banner_and_help() {
     assert!(r.stdout.contains("parse-registry"));
     // The release name follows the version, and the usage follows them.
     let version = format!(
-        "Version: {} (NemesIIS Detection Release)",
+        "Version: {} (IIS Armageddon Release)",
         env!("CARGO_PKG_VERSION")
     );
     assert!(
@@ -261,7 +261,7 @@ fn banner_and_help() {
     assert_eq!(
         r.stdout,
         format!(
-            "juntei {} (NemesIIS Detection Release)\n",
+            "juntei {} (IIS Armageddon Release)\n",
             env!("CARGO_PKG_VERSION")
         )
     );
@@ -283,7 +283,7 @@ fn banner_is_logo_blank_version_and_start_time_then_blank() {
         out
     };
     let version = format!(
-        "Version: {} (NemesIIS Detection Release)",
+        "Version: {} (IIS Armageddon Release)",
         env!("CARGO_PKG_VERSION")
     );
     // The help screen: the logo, a blank line, the version, a blank line and the usage.

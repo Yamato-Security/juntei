@@ -16,7 +16,7 @@ PowerShell projects का वर्णन करते हैं।
 ## उपयोग { #usage }
 
 ```text
-Version: 1.3.0 (NemesIIS Detection Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

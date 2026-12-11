@@ -539,7 +539,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## 사용법 { #usage }
 
 ```text
-Version: 1.3.0 (NemesIIS Detection Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
