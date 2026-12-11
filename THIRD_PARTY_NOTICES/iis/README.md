@@ -1,6 +1,6 @@
 # IIS rule sources and validation
 
-Juntei runs these rules locally with Yamato Security's [sigma-rust](https://github.com/Yamato-Security/sigma-rust/tree/5f1408bd2e21ec8a584f49a85b60d82dd530df78), which also evaluates Sigma correlation rules. The collecting server does not need an Internet connection. Rule IDs, authors and source links appear in the alert output. The upstream rules retain their respective licenses, included in this directory.
+Juntei runs these rules locally with Yamato Security's [sigma-rust](https://github.com/Yamato-Security/sigma-rust/tree/v0.7.3), which also evaluates Sigma correlation rules. The collecting server does not need an Internet connection. Rule IDs, authors and source links appear in the alert output. The upstream rules retain their respective licenses, included in this directory.
 
 | Source | Included | Adaptation |
 |---|---:|---|
