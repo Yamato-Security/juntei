@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added IIS W3C request timelines and optional Sigma scanning to `parse-file iis` and
+  `auto-parse`, including NemesIIS request indicators and source line references. (#200)
+
 ## 1.2.0 [2026/12/06] - Momiji Release
 
 **New Features:**

@@ -577,7 +577,8 @@ const HEAD_BYTES: u64 = 4096;
 /// Files the parsers recognize by content wherever they are: registry hives, `$I30` files,
 /// `$Boot` copies and `$SDS` streams.
 fn content_input(name: &str, head: &[u8]) -> bool {
-    crate::registry::is_hive_head(name, head)
+    crate::iis::is_w3c_head(name, head)
+        || crate::registry::is_hive_head(name, head)
         || crate::i30::is_i30_head(head)
         || crate::boot::is_boot_head(head)
         || crate::secure_sds::is_sds_head(head)
@@ -611,6 +612,7 @@ enum Plan {
 fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent: &Path) -> Plan {
     if copy_all
         || named_input(&entry.name)
+        || crate::iis::is_log_path(&parent.join(&entry.name))
         || (entry.name.eq_ignore_ascii_case("INFO")
             && crate::recycle_bin::is_legacy_info_path(&parent.join(&entry.name)))
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.

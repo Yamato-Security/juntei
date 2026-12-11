@@ -97,6 +97,20 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 Видобування зберігає двійкові потоки безпеки, а також створює зручні для читання звіти `.security_descriptor.txt` із
 відомостями про власника, дозволи та SDDL. Див. [Карантин Defender](../artifacts/defender-quarantine.md).
 
+## `parse-file iis` { #parse-file-iis }
+
+Кожен запит IIS W3C аналізується за чинним на той момент заголовком полів. Час подано в UTC. Шлях і запит зберігають вихідне кодування. Файл та номер рядка вказують на джерело доказу.
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+Необов’язкове сканування Sigma охоплює індикатори запитів NemesIIS. Сповіщення може відповідати розвідці або невдалій спробі. Перевірте статус HTTP та дані кінцевої точки для підтвердження виконання коду.
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text

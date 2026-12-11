@@ -38,6 +38,8 @@ fn table_name<'a>(artifact: &str, name: &'a str) -> Option<&'a str> {
         ("amcache", "Amcache_summary.csv") => Some("Summary"),
         ("jump-lists", "AutomaticDestinations.csv") => Some("AutomaticDestinations"),
         ("jump-lists", "CustomDestinations.csv") => Some("CustomDestinations"),
+        ("iis", "IIS-Requests.csv") => Some("Requests"),
+        ("iis", "IIS-SigmaAlerts.csv") => Some("SigmaAlerts"),
         ("browser", "Browser-History.csv") => Some("History"),
         ("browser", "Browser-Downloads.csv") => Some("Downloads"),
         ("browser", "Browser-Cookies.csv") => Some("Cookies"),
@@ -168,7 +170,7 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
         let stem = artifact_filename(task.artifact);
         if !matches!(
             task.artifact,
-            "amcache" | "browser" | "jump-lists" | "outlook" | "ual" | "webcache"
+            "amcache" | "browser" | "iis" | "jump-lists" | "outlook" | "ual" | "webcache"
         ) && !stem.starts_with("Registry-")
         {
             continue;
@@ -214,6 +216,23 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
                         .filter_map(Value::as_str)
                         .map(|path| super::recorded_path(root, path, from_output))
                     {
+                        // The IIS JSON manifest lists both tables for super-timeline. Their
+                        // generated directory is removed below; never follow a directory link
+                        // to delete individual children.
+                        if task.artifact == "iis"
+                            && path.parent() == Some(category.join(stem).as_path())
+                            && matches!(
+                                path.file_name().and_then(|n| n.to_str()),
+                                Some(
+                                    "IIS-Requests.json"
+                                        | "IIS-SigmaAlerts.json"
+                                        | "IIS-Requests.jsonl"
+                                        | "IIS-SigmaAlerts.jsonl"
+                                )
+                            )
+                        {
+                            continue;
+                        }
                         if !flat_table_path(&host, &path, task.artifact) {
                             return Err(io::Error::other(
                                 "Previous table manifest contains an invalid output path",
@@ -230,7 +249,13 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
                     for name in [old_stem, stem] {
                         if matches!(
                             task.artifact,
-                            "amcache" | "browser" | "jump-lists" | "outlook" | "ual" | "webcache"
+                            "amcache"
+                                | "browser"
+                                | "iis"
+                                | "jump-lists"
+                                | "outlook"
+                                | "ual"
+                                | "webcache"
                         ) && path == category.join(name)
                         {
                             remove_generated_path(&path, root)?;

@@ -1,0 +1,272 @@
+// Copyright (C) 2026 Shirofune Security Co., Ltd.
+//
+// Unless explicitly acquired and licensed from Licensor under another license, the contents of this
+// file are subject to the Reciprocal Public License ("RPL") Version 1.5, or subsequent versions as
+// allowed by the RPL, and You may not copy or use this file in either source code or executable
+// form, except in compliance with the terms and conditions of the RPL.
+//
+// All software distributed under the RPL is provided strictly on an "AS IS" basis, WITHOUT WARRANTY
+// OF ANY KIND, EITHER EXPRESS OR IMPLIED, AND LICENSOR HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+// INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+// PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
+// and limitations under the RPL.
+
+use anyhow::Result;
+use chrono::{NaiveDateTime, SecondsFormat};
+use serde_json::{Map, Value};
+use sigma_rust::Event;
+use std::{
+    collections::HashSet,
+    io::{self, BufRead},
+};
+
+const MAX_LINE: usize = 1024 * 1024;
+
+#[derive(Default)]
+pub(super) struct Stats {
+    pub files: usize,
+    pub requests: usize,
+    pub rejected: usize,
+}
+
+fn hex(bytes: &[u8]) -> Option<u32> {
+    bytes
+        .iter()
+        .try_fold(0, |v, b| char::from(*b).to_digit(16).map(|n| v * 16 + n))
+}
+
+fn decoded_path(path: &str) -> String {
+    let mut current = path.replace('+', " ").into_bytes();
+    for _ in 0..4 {
+        if !current.contains(&b'%') {
+            break;
+        }
+        let mut next = Vec::with_capacity(current.len());
+        let mut i = 0;
+        while i < current.len() {
+            if current[i] == b'%' {
+                if current
+                    .get(i + 1)
+                    .is_some_and(|c| c.eq_ignore_ascii_case(&b'u'))
+                    && let Some(c) = current
+                        .get(i + 2..i + 6)
+                        .and_then(hex)
+                        .and_then(char::from_u32)
+                {
+                    next.extend_from_slice(c.encode_utf8(&mut [0; 4]).as_bytes());
+                    i += 6;
+                    continue;
+                }
+                if let Some(b) = current.get(i + 1..i + 3).and_then(hex) {
+                    next.push(b as u8);
+                    i += 3;
+                    continue;
+                }
+            }
+            next.push(current[i]);
+            i += 1;
+        }
+        if next == current {
+            break;
+        }
+        current = next;
+    }
+    String::from_utf8_lossy(&current).into_owned()
+}
+
+fn field_name(s: &str) -> String {
+    let name = s.to_ascii_lowercase();
+    match name.as_str() {
+        "cs(user-agent)" => "cs-user-agent".into(),
+        "cs(referer)" | "cs(referrer)" | "cs-referrer" => "cs-referer".into(),
+        _ => name,
+    }
+}
+
+pub(super) struct Record<'a> {
+    pub fields: Map<String, Value>,
+    pub raw: &'a str,
+    pub line: usize,
+    ansi_c1: bool,
+}
+impl Record<'_> {
+    pub fn get(&self, s: &str) -> &str {
+        self.fields.get(s).and_then(Value::as_str).unwrap_or("")
+    }
+    pub fn timestamp(&self) -> Option<String> {
+        NaiveDateTime::parse_from_str(
+            &format!("{} {}", self.get("date"), self.get("time")),
+            "%Y-%m-%d %H:%M:%S%.f",
+        )
+        .ok()
+        .map(|v| v.and_utc().to_rfc3339_opts(SecondsFormat::AutoSi, true))
+    }
+    pub fn event(&self) -> Event {
+        let mut event = Event::new();
+        for (key, v) in &self.fields {
+            if let Some(s) = v.as_str() {
+                if matches!(
+                    key.as_str(),
+                    "sc-status"
+                        | "sc-substatus"
+                        | "sc-win32-status"
+                        | "s-port"
+                        | "c-port"
+                        | "time-taken"
+                ) && let Ok(n) = s.parse::<i64>()
+                {
+                    event.insert(key, n);
+                } else {
+                    event.insert(key, s);
+                }
+            }
+        }
+        let stem = self.get("cs-uri-stem");
+        let query = self.get("cs-uri-query");
+        let uri = if query.is_empty() {
+            stem.into()
+        } else {
+            format!("{stem}?{query}")
+        };
+        event.insert("c-uri", uri);
+        event.insert("IISDecodedPath", decoded_path(stem));
+        // In legacy IIS text the byte 0x85 may represent either a typographic
+        // ellipsis in Windows ANSI or a C1 next-line marker. Offer the latter
+        // interpretation to the structural signature; keep the logged text intact.
+        if self.ansi_c1 && stem.contains('…') {
+            event.insert(
+                "IISAnsiControlPath",
+                decoded_path(&stem.replace('…', "\u{0085}")),
+            );
+        }
+        // Some IIS collectors transcode UTF-8 bytes as Windows-1252 and then save UTF-8.
+        // Make a second view only when the inverse conversion succeeds losslessly.
+        if !stem.is_ascii() {
+            let (bytes, _, had_errors) = encoding_rs::WINDOWS_1252.encode(stem);
+            if !had_errors
+                && let Ok(recovered) = std::str::from_utf8(&bytes)
+                && recovered != stem
+            {
+                event.insert("IISRecoveredPath", decoded_path(recovered));
+            }
+        }
+        event.insert("IISRawRequest", self.raw);
+        event
+    }
+}
+
+// A corrupt file without newlines must not cause an unbounded allocation.
+fn line<R: BufRead>(reader: &mut R, buf: &mut Vec<u8>) -> io::Result<Option<bool>> {
+    buf.clear();
+    let mut oversized = false;
+    loop {
+        let bytes = reader.fill_buf()?;
+        if bytes.is_empty() {
+            return Ok((oversized || !buf.is_empty()).then_some(!oversized));
+        }
+        let end = bytes.iter().position(|c| *c == b'\n');
+        let n = end.unwrap_or(bytes.len());
+        if buf.len() + n > MAX_LINE {
+            oversized = true;
+        }
+        if !oversized {
+            buf.extend_from_slice(&bytes[..n]);
+        }
+        reader.consume(n + usize::from(end.is_some()));
+        if end.is_some() {
+            return Ok(Some(!oversized));
+        }
+    }
+}
+
+#[derive(Debug)]
+pub(super) struct ReadFailure(io::Error);
+impl std::fmt::Display for ReadFailure {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl std::error::Error for ReadFailure {}
+
+pub(super) fn parse<R: BufRead>(
+    mut reader: R,
+    encoding: &'static encoding_rs::Encoding,
+    stats: &mut Stats,
+    mut consume: impl FnMut(Record<'_>) -> Result<()>,
+) -> Result<bool> {
+    let mut header: Vec<String> = vec![];
+    let mut buf = vec![];
+    let mut num = 0;
+    let mut recognized = false;
+    let mut ftp = false;
+    while let Some(valid) = line(&mut reader, &mut buf).map_err(ReadFailure)? {
+        num += 1;
+        if !valid {
+            stats.rejected += 1;
+            if buf.starts_with(b"#") {
+                header.clear();
+            }
+            continue;
+        }
+        let bytes = buf.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&buf);
+        let (raw, ansi_c1) = match std::str::from_utf8(bytes) {
+            Ok(s) => (std::borrow::Cow::Borrowed(s), false),
+            Err(_) => (
+                encoding.decode_without_bom_handling(bytes).0,
+                encoding == encoding_rs::WINDOWS_1252 || encoding == encoding_rs::WINDOWS_1257,
+            ),
+        };
+        let raw = raw.trim_end_matches('\r');
+        if let Some(software) = raw.strip_prefix("#Software:") {
+            ftp = software.to_ascii_lowercase().contains("ftp");
+            header.clear();
+            continue;
+        }
+        if let Some(fields) = raw.strip_prefix("#Fields:") {
+            header = fields.split_ascii_whitespace().map(field_name).collect();
+            if ftp
+                || !header.iter().any(|s| s == "cs-uri-stem")
+                || header.iter().any(|s| s == "s-reason")
+                || header.iter().collect::<HashSet<_>>().len() != header.len()
+            {
+                header.clear();
+            }
+            recognized |= !header.is_empty();
+            continue;
+        }
+        if raw.is_empty() || raw.starts_with('#') {
+            continue;
+        }
+        if header.is_empty() {
+            if recognized {
+                stats.rejected += 1;
+            }
+            continue;
+        }
+        let mut parts = raw.split_ascii_whitespace();
+        let mut fields = Map::new();
+        for key in &header {
+            let Some(value) = parts.next() else { break };
+            fields.insert(
+                key.clone(),
+                if value == "-" {
+                    Value::Null
+                } else {
+                    Value::String(value.into())
+                },
+            );
+        }
+        if fields.len() != header.len() || parts.next().is_some() {
+            stats.rejected += 1;
+            continue;
+        }
+        stats.requests += 1;
+        consume(Record {
+            fields,
+            raw,
+            line: num,
+            ansi_c1,
+        })?;
+    }
+    Ok(recognized)
+}

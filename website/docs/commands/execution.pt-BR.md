@@ -96,6 +96,20 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 A extração preserva os fluxos binários de segurança e também cria relatórios `.security_descriptor.txt` legíveis com
 proprietário, permissões e SDDL. Consulte [Quarentena do Defender](../artifacts/defender-quarantine.md).
 
+## `parse-file iis` { #parse-file-iis }
+
+Cada solicitação no log IIS W3C segue o cabeçalho de campos vigente. A hora é UTC. O caminho e a consulta mantêm sua codificação. Localize a evidência pelo arquivo original e pelo número da linha.
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+A análise Sigma opcional inclui indicadores de solicitações NemesIIS. Sondagens e tentativas sem sucesso podem gerar alertas. Verifique o status HTTP e os registros do servidor para confirmar a execução.
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text

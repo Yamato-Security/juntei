@@ -88,6 +88,7 @@ pub const ARTIFACTS: &[&str] = &[
     "featureusage",
     "hayabusa",
     "i30",
+    "iis",
     "installed-programs",
     "jump-lists",
     "lnk",
@@ -1789,6 +1790,22 @@ fn build(
                 "file_metadata",
                 true,
             );
+        }
+        "iis" => {
+            b.path = text(value, &["URIStem"]);
+            b.user = text(value, &["User"]);
+            let title = text(value, &["RuleTitle"]);
+            b.id = format!(
+                "{}:{}:{}",
+                text(value, &["SourceFile"]),
+                text(value, &["SourceLine"]),
+                text(value, &["RuleID"])
+            );
+            if title.is_empty() {
+                b.named(&["Timestamp"], "IIS HTTP request", "web_request", true);
+            } else {
+                b.named(&["Timestamp"], &title, "web_detection", true);
+            }
         }
         "hayabusa" => {
             let detail = get(value, &["Details"]).unwrap_or(&Value::Null);

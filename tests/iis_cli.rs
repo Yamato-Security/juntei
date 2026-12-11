@@ -1,0 +1,315 @@
+// Copyright (C) 2026 Shirofune Security Co., Ltd.
+//
+// Unless explicitly acquired and licensed from Licensor under another license, the contents of this
+// file are subject to the Reciprocal Public License ("RPL") Version 1.5, or subsequent versions as
+// allowed by the RPL, and You may not copy or use this file in either source code or executable
+// form, except in compliance with the terms and conditions of the RPL.
+//
+// All software distributed under the RPL is provided strictly on an "AS IS" basis, WITHOUT WARRANTY
+// OF ANY KIND, EITHER EXPRESS OR IMPLIED, AND LICENSOR HEREBY DISCLAIMS ALL SUCH WARRANTIES,
+// INCLUDING WITHOUT LIMITATION, ANY WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+// PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
+// and limitations under the RPL.
+
+use serde_json::Value;
+use std::{
+    collections::BTreeSet,
+    fs,
+    path::Path,
+    process::{Command, Output},
+};
+use tempfile::tempdir;
+
+fn run(file: &Path, out: &Path, opts: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_juntei"))
+        .args(["parse-file", "iis", "-q", "-K", "-f"])
+        .arg(file)
+        .arg("-o")
+        .arg(out)
+        .args(opts)
+        .output()
+        .unwrap()
+}
+fn success(result: Output) {
+    assert!(
+        result.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&result.stdout),
+        String::from_utf8_lossy(&result.stderr)
+    );
+}
+fn rows(dir: &Path, table: &str, ext: &str) -> Vec<Value> {
+    let data = fs::read_to_string(dir.join(format!("IIS-{table}.{ext}"))).unwrap();
+    if ext == "json" {
+        serde_json::from_str(&data).unwrap()
+    } else {
+        data.split_terminator('\n')
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect()
+    }
+}
+
+#[test]
+fn rotation_fields_utc_and_matching_agree_across_exports() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("custom.log");
+    let log = concat!(
+        "#Fields: date time c-ip cs-method cs-uri-stem cs-uri-query cs(User-Agent) sc-status\n",
+        "2026-01-01 01:02:03 192.0.2.1 GET /docs/.git/ - reader 200\n",
+        "broken row\n",
+        "\u{feff}#Fields: sc-status cs-uri-stem cs-uri-query cs-method date time cs-bytes s-computername\n",
+        "404 /search q=%E2%80%9Chello%E2%80%9D GET 2026-01-01 01:02:04 23 web01\n",
+        "#Fields: cs-uri-stem cs-method\n",
+        "/untimed GET\n"
+    );
+    fs::write(&file, log).unwrap();
+    let out = dir.path().join("out");
+    for ext in ["jsonl", "json", "csv"] {
+        let result = run(
+            &file,
+            &out,
+            &["--sigma", "--computer", "collector", "-t", ext],
+        );
+        assert!(String::from_utf8_lossy(&result.stdout).contains("Malformed rows skipped: 1"));
+        success(result);
+        if ext == "csv" {
+            let mut r = csv::Reader::from_path(out.join("IIS-Requests.csv")).unwrap();
+            assert_eq!(
+                r.deserialize::<std::collections::HashMap<String, String>>()
+                    .map(|r| r.unwrap()["SourceLine"].clone())
+                    .collect::<Vec<_>>(),
+                ["2", "5", "7"]
+            );
+            continue;
+        }
+        let records = rows(&out, "Requests", ext);
+        assert_eq!(records.len(), 3);
+        assert_eq!(records[0]["Comp"], "collector");
+        assert_eq!(records[0]["Timestamp"], "2026-01-01T01:02:03Z");
+        assert_eq!(records[0]["SourceFile"], "custom.log");
+        assert_eq!(records[1]["ServerComputer"], "web01");
+        assert_eq!(records[1]["BytesReceived"], "23");
+        assert_eq!(records[1]["SourceLine"], 5);
+        assert!(records[2]["Timestamp"].is_null());
+        let matches = rows(&out, "SigmaAlerts", ext);
+        assert!(matches.iter().any(|r| r["RuleTitle"]
+            == "Source Code Enumeration Detection by Keyword"
+            && r["SourceLine"] == 2
+            && r["RuleAuthor"].is_string()));
+        assert!(!matches.iter().any(|r| r["SourceLine"] == 5));
+    }
+    success(run(&file, &out, &["-C", "-t", "jsonl"]));
+    assert!(!out.join("IIS-SigmaAlerts.jsonl").exists());
+    assert_eq!(fs::read_to_string(file).unwrap(), log);
+}
+
+#[test]
+fn custom_rules_enable_scan_and_leave_old_tables_intact_on_compile_error() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("sample.log");
+    let out = dir.path().join("out");
+    fs::write(&file, "#Fields: cs-uri-stem sc-status\n/demo 200\n").unwrap();
+    let rule = dir.path().join("rule.yml");
+    fs::write(&rule,"title: Test\nlogsource: { category: webserver }\ndetection:\n  selection: {sc-status: 200}\n  condition: selection\n").unwrap();
+    success(run(
+        &file,
+        &out,
+        &["--sigma-rules", rule.to_str().unwrap(), "-t", "jsonl"],
+    ));
+    assert!(
+        rows(&out, "SigmaAlerts", "jsonl")
+            .iter()
+            .any(|r| r["RuleTitle"] == "Test")
+    );
+    fs::write(&rule, "[invalid").unwrap();
+    assert!(
+        !run(
+            &file,
+            &out,
+            &["-C", "--sigma-rules", rule.to_str().unwrap(), "-t", "jsonl"]
+        )
+        .status
+        .success()
+    );
+    assert!(
+        rows(&out, "SigmaAlerts", "jsonl")
+            .iter()
+            .any(|r| r["RuleTitle"] == "Test")
+    );
+}
+
+#[test]
+fn recovery_after_oversized_lines_and_exclusion_of_non_http_logs() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("sample.log");
+    let out = dir.path().join("out");
+    fs::write(
+        &file,
+        format!("#Fields: cs-uri-stem\n/{}\n/ok\n", "a".repeat(1024 * 1024)),
+    )
+    .unwrap();
+    success(run(&file, &out, &["-t", "jsonl"]));
+    assert_eq!(rows(&out, "Requests", "jsonl")[0]["SourceLine"], 3);
+    for header in [
+        "#Software: Microsoft Internet Information Services FTP\n#Fields: cs-uri-stem",
+        "#Fields: cs-uri s-reason sc-status",
+    ] {
+        fs::write(&file, format!("{header}\n/x\n")).unwrap();
+        assert!(!run(&file, &out, &["-t", "jsonl", "-C"]).status.success());
+        assert_eq!(rows(&out, "Requests", "jsonl")[0]["SourceLine"], 3);
+    }
+}
+
+#[test]
+#[ignore = "requires the public offline W3C fixtures; see THIRD_PARTY_NOTICES/iis/README.md"]
+fn independently_labelled_public_logs() {
+    use sha2::{Digest, Sha256};
+    let dir = tempdir().unwrap();
+    let src = std::path::PathBuf::from(
+        std::env::var_os("JUNTEI_IIS_FIXTURES").expect("set JUNTEI_IIS_FIXTURES"),
+    );
+    for (name, sha, n) in [
+        (
+            "w3c_lab.log",
+            "a4e1c162bc299716f98f829b1b890adab133812f27581569a96294d7c8424f0f",
+            31,
+        ),
+        (
+            "benign.log",
+            "18cca6032c0479034bb549a1cc3a35de5022f6c49bd5f373e5beb125c7850407",
+            16,
+        ),
+        (
+            "ansi_cp1252.log",
+            "c6143674393f2c0c78d3758c2cd1967b316b42b4f289a0286716c25662595a70",
+            2,
+        ),
+        (
+            "w3svc.log",
+            "4459170de49e248b62c439f60ae2c2aef78bf6de4af87a90c0416815aebb2866",
+            55,
+        ),
+    ] {
+        let file = src.join(name);
+        assert_eq!(
+            Sha256::digest(fs::read(&file).unwrap())
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>(),
+            sha
+        );
+        success(run(&file, dir.path(), &["-t", "jsonl", "--sigma", "-C"]));
+        assert_eq!(rows(dir.path(), "Requests", "jsonl").len(), n);
+        let alerts = rows(dir.path(), "SigmaAlerts", "jsonl");
+        match name {
+            "benign.log" => assert!(alerts.is_empty()),
+            "ansi_cp1252.log" => {
+                assert_eq!(alerts.len(), 1);
+                assert_eq!(alerts[0]["SourceLine"], 2);
+            }
+            "w3c_lab.log" => {
+                let high: BTreeSet<_> = alerts
+                    .iter()
+                    .filter(|r| matches!(r["Level"].as_str(), Some("high" | "critical")))
+                    .map(|r| r["SourceLine"].as_u64().unwrap())
+                    .collect();
+                assert_eq!(high, BTreeSet::from([21, 22, 23, 29, 30, 31, 32, 33]));
+                assert!(alerts.iter().any(|r| r["SourceLine"] == 29
+                    && r["RuleID"] == "909e6939-c402-44fe-a22d-9aa41143ddda"));
+            }
+            _ => assert_eq!(
+                alerts
+                    .iter()
+                    .map(|r| r["RuleID"].as_str().unwrap())
+                    .collect::<BTreeSet<_>>()
+                    .len(),
+                5
+            ),
+        }
+    }
+}
+
+#[test]
+fn auto_parse_and_super_timeline_keep_requests_and_alerts_separate_in_all_formats() {
+    let root = tempdir().unwrap();
+    let evidence = root.path().join("evidence");
+    let drive = evidence.join("WEB01_F.IIS/uploads/auto/C%3A");
+    fs::create_dir_all(drive.join("Windows/System32")).unwrap();
+    let logs = drive.join("relocated");
+    fs::create_dir_all(&logs).unwrap();
+    fs::write(
+        logs.join("custom.log"),
+        "#Fields: date time cs-uri-stem\n2026-01-01 12:00:00 /.git/config\n",
+    )
+    .unwrap();
+    for format in ["csv", "json", "jsonl"] {
+        let out = root.path().join(format);
+        let joined = root.path().join(format!("{format}-joined.jsonl"));
+        success(
+            Command::new(env!("CARGO_BIN_EXE_juntei"))
+                .args(["auto-parse", "-q", "-K", "-T", "2", "--sigma", "-d"])
+                .arg(&evidence)
+                .arg("-o")
+                .arg(&out)
+                .args(["-t", format, "-j"])
+                .arg(&joined)
+                .output()
+                .unwrap(),
+        );
+        success(
+            Command::new(env!("CARGO_BIN_EXE_juntei"))
+                .args(["auto-parse", "-q", "-K", "-T", "2", "--sigma", "-C", "-d"])
+                .arg(&evidence)
+                .arg("-o")
+                .arg(&out)
+                .args(["-t", format, "-j"])
+                .arg(&joined)
+                .output()
+                .unwrap(),
+        );
+        let docs: Vec<Value> = fs::read_to_string(&joined)
+            .unwrap()
+            .lines()
+            .map(|s| serde_json::from_str(s).unwrap())
+            .filter(|r: &Value| r["Artifact"] == "iis")
+            .collect();
+        assert_eq!(docs.len(), 2);
+        for row in &docs {
+            assert_eq!(row["Comp"], "WEB01");
+            assert_eq!(row["SourceLine"], 2);
+            assert!(
+                row["SourceFile"]
+                    .as_str()
+                    .unwrap()
+                    .contains("WEB01_F.IIS/uploads/auto/C%3A/relocated/custom.log")
+            );
+        }
+        let timeline = root.path().join(format!("{format}-timeline.jsonl"));
+        success(
+            Command::new(env!("CARGO_BIN_EXE_juntei"))
+                .args(["super-timeline", "-q", "-K", "-d"])
+                .arg(&out)
+                .args(["--no-compression", "-t", "jsonl", "-o"])
+                .arg(&timeline)
+                .output()
+                .unwrap(),
+        );
+        assert_eq!(fs::read_to_string(timeline).unwrap().lines().count(), 2);
+    }
+}
+
+#[test]
+fn bundled_notices_available_offline_without_evidence() {
+    let result = Command::new(env!("CARGO_BIN_EXE_juntei"))
+        .args(["parse-file", "iis", "--rule-notices"])
+        .output()
+        .unwrap();
+    let text = String::from_utf8_lossy(&result.stdout);
+    assert!(
+        text.contains("OffSeq")
+            && text.contains("Lars Ostmann")
+            && text.contains("Apache License")
+            && text.contains("Detection Rule License")
+    );
+    success(result);
+}
