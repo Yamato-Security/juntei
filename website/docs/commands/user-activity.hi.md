@@ -7,7 +7,7 @@ User Access Logging databases (`Current.mdb`, `{GUID}.mdb` और `SystemIdentit
 और `Windows.edb` भी, जो Windows Search index है।
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -27,7 +27,7 @@ Options:
 ## `parse-ese srum` { #parse-ese-srum }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -62,7 +62,7 @@ juntei parse-ese srum -f SRUDB.dat -t jsonl | jq 'select(.Provider == "NetworkUs
 ## `parse-ese ual` { #parse-ese-ual }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -95,7 +95,7 @@ juntei parse-ese ual -d Sum -t jsonl | jq 'select(.Table == "CLIENTS")'
 ## `parse-ese webcache` { #parse-ese-webcache }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

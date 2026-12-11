@@ -7,7 +7,7 @@ también son bases de datos ESE, como lo es `WebCacheV01.dat`, donde Internet Ex
 historial, sus descargas, sus cookies y su caché, y `Windows.edb`, el índice de Windows Search.
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -27,7 +27,7 @@ Options:
 ## `parse-ese srum` { #parse-ese-srum }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -62,7 +62,7 @@ Consulte [SRUM](../artifacts/srum.md).
 ## `parse-ese ual` { #parse-ese-ual }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -95,7 +95,7 @@ Consulte [Registro de acceso de usuarios (UAL)](../artifacts/ual.md).
 ## `parse-ese webcache` { #parse-ese-webcache }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

@@ -7,7 +7,7 @@
 الإدخالات المحذوفة.
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -24,7 +24,7 @@ Options:
 ## `parse-sqlite browser` { #parse-sqlite-browser }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

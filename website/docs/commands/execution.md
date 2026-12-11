@@ -6,7 +6,7 @@ container; custom Jump Lists use a different binary layout. Both belong to the s
 command.
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -16,6 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
+  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -31,7 +32,7 @@ Options:
 ## `parse-file defender-history`
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -65,7 +66,7 @@ One record per resource of each detection, including threats Defender never quar
 ## `parse-file defender-quarantine`
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -116,7 +117,7 @@ Juntei skips IIS log entries that it can identify as FTP, SMTP or NNTP. A busy s
 ## `parse-file jump-lists`
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -150,7 +151,7 @@ See [Jump Lists](../artifacts/jump-lists.md).
 ## `parse-file lnk`
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -184,7 +185,7 @@ See [LNK Shortcuts](../artifacts/lnk.md).
 ## `parse-file outlook`
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -252,7 +253,7 @@ for encoding and interpretation.
 ## `parse-file prefetch`
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -288,7 +289,7 @@ See [Prefetch](../artifacts/prefetch.md).
 ## `parse-file rdp-cache`
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -324,7 +325,7 @@ See [RDP Bitmap Cache](../artifacts/rdp-cache.md).
 ## `parse-file recycle-bin`
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

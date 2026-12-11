@@ -7,7 +7,7 @@ de dados ESE, assim como o `WebCacheV01.dat`, onde o Internet Explorer e o Edge 
 downloads, cookies e cache, e o `Windows.edb`, o índice do Windows Search.
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -27,7 +27,7 @@ Options:
 ## `parse-ese srum` { #parse-ese-srum }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -62,7 +62,7 @@ Consulte [SRUM](../artifacts/srum.md).
 ## `parse-ese ual` { #parse-ese-ual }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -95,7 +95,7 @@ Consulte [Registro de acesso do usuário (UAL)](../artifacts/ual.md).
 ## `parse-ese webcache` { #parse-ese-webcache }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (NemesIIS Detection Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

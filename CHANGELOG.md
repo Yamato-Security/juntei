@@ -1,10 +1,18 @@
 # Changes
 
-## Unreleased
+## 1.3.0 [2026/12/12] - NemesIIS Detection Release
+
+**New Features:**
 
 - Added IIS W3C request timelines and optional Sigma scanning to `parse-file iis` and
   `auto-parse`, including NemesIIS request indicators and source line references. `super-timeline`
-  includes the Sigma alerts; add `--include-iis-requests` to include every request. (#200)
+  includes the Sigma alerts; add `--include-iis-requests` to include every request. The bundled
+  pack contains 13 SigmaHQ webserver rules and five NemesIIS rules. (#200, #240)
+
+**Dependencies:**
+
+- Updated Rust crates and Yamato Security parser dependencies, including the EVTX reader,
+  directory traversal, HTTPS downloads, and ZIP handling.
 
 ## 1.2.0 [2026/12/06] - Momiji Release
 
