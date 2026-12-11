@@ -44,24 +44,74 @@ pub(super) fn columns(fields: &str) -> Vec<String> {
     }
 }
 
+fn non_web_protocol(name: &str) -> bool {
+    ["FTP", "FTPS", "SMTP", "ESMTP", "SMTPS", "NNTP", "NNTPS"]
+        .iter()
+        .any(|p| name.eq_ignore_ascii_case(p))
+}
+
 fn is_non_web_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) -> bool {
     if let Some(service) = super::site_service(record.get("s-sitename")) {
         return service != super::Service::Web;
     }
-    if web_folder
-        || record
-            .get("cs-version")
-            .get(..5)
-            .is_some_and(|s| s.eq_ignore_ascii_case("HTTP/"))
-    {
-        return false;
-    }
-    // IIS FTP logs these two fields by default, so a row under them that names no web site or
-    // HTTP version is FTP, whatever command the client sent.
-    if ftp_columns {
+    let version = record.get("cs-version");
+    let protocol = version.split('/').next().unwrap_or_default();
+    if non_web_protocol(protocol) {
         return true;
     }
+    if web_folder || protocol.eq_ignore_ascii_case("HTTP") {
+        return false;
+    }
     let method = record.get("cs-method");
+    if ftp_columns {
+        // IIS web sites can use x-session and x-fullpath as custom fields. Where the
+        // service and protocol are absent, retain registered HTTP methods (case-sensitive).
+        // Other verbs under the paired FTP columns still include vendor FTP extensions.
+        // https://www.iana.org/assignments/http-methods/
+        const HTTP_METHODS: &[&str] = &[
+            "ACL",
+            "BASELINE-CONTROL",
+            "BIND",
+            "CHECKIN",
+            "CHECKOUT",
+            "CONNECT",
+            "COPY",
+            "DELETE",
+            "GET",
+            "HEAD",
+            "LABEL",
+            "LINK",
+            "LOCK",
+            "MERGE",
+            "MKACTIVITY",
+            "MKCALENDAR",
+            "MKCOL",
+            "MKREDIRECTREF",
+            "MKWORKSPACE",
+            "MOVE",
+            "OPTIONS",
+            "ORDERPATCH",
+            "PATCH",
+            "POST",
+            "PRI",
+            "PROPFIND",
+            "PROPPATCH",
+            "PUT",
+            "QUERY",
+            "REBIND",
+            "REPORT",
+            "SEARCH",
+            "TRACE",
+            "UNBIND",
+            "UNCHECKOUT",
+            "UNLINK",
+            "UNLOCK",
+            "UPDATE",
+            "UPDATEREDIRECTREF",
+            "VERSION-CONTROL",
+        ];
+        return !HTTP_METHODS.contains(&method);
+    }
     // IIS 6 FTP puts the connection ID before each method, as in `[2]sent` for a download and
     // `[2]created` for an upload. HTTP methods never start with a bracket.
     if method
@@ -74,10 +124,10 @@ fn is_non_web_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) 
     // HTTP allows extension methods, so a method missing from these lists stays a web request.
     const FTP_COMMANDS: &[&str] = &[
         "ABOR", "ACCT", "ALLO", "APPE", "AUTH", "CCC", "CDUP", "CLNT", "CWD", "DELE", "EPRT",
-        "EPSV", "FEAT", "HELP", "LANG", "LIST", "MDTM", "MFMT", "MKD", "MLSD", "MLST", "MODE",
-        "NLST", "NOOP", "OPTS", "PASS", "PASV", "PBSZ", "PORT", "PROT", "PWD", "QUIT", "REIN",
-        "REST", "RETR", "RMD", "RNFR", "RNTO", "SITE", "SIZE", "SMNT", "STAT", "STOR", "STOU",
-        "STRU", "SYST", "TYPE", "USER", "XCUP", "XCWD", "XMKD", "XPWD", "XRMD",
+        "EPSV", "FEAT", "HELP", "HOST", "LANG", "LIST", "MDTM", "MFMT", "MKD", "MLSD", "MLST",
+        "MODE", "NLST", "NOOP", "OPTS", "PASS", "PASV", "PBSZ", "PORT", "PROT", "PWD", "QUIT",
+        "REIN", "REST", "RETR", "RMD", "RNFR", "RNTO", "SITE", "SIZE", "SMNT", "STAT", "STOR",
+        "STOU", "STRU", "SYST", "TYPE", "USER", "XCUP", "XCWD", "XMKD", "XPWD", "XRMD",
     ];
     const IIS_FTP_EVENTS: &[&str] = &[
         "ControlChannelOpened",
@@ -85,16 +135,37 @@ fn is_non_web_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) 
         "DataChannelOpened",
         "DataChannelClosed",
     ];
-    // SMTP commands the FTP list lacks. Outside its SMTPSVC folder, an IIS SMTP log has no
-    // other marker.
+    // Recognizable commands also occur in relocated logs without service or protocol fields.
     const SMTP_COMMANDS: &[&str] = &[
         "ATRN", "BDAT", "DATA", "EHLO", "ETRN", "EXPN", "HELO", "MAIL", "RCPT", "RSET", "STARTTLS",
         "TURN", "VRFY", "XEXCH50",
+    ];
+    // HEAD and POST also belong to HTTP, so neither identifies NNTP by itself.
+    const NNTP_COMMANDS: &[&str] = &[
+        "ARTICLE",
+        "AUTHINFO",
+        "BODY",
+        "CAPABILITIES",
+        "CHECK",
+        "DATE",
+        "GROUP",
+        "HDR",
+        "IHAVE",
+        "LAST",
+        "LISTGROUP",
+        "NEWGROUPS",
+        "NEWNEWS",
+        "NEXT",
+        "OVER",
+        "TAKETHIS",
+        "XHDR",
+        "XOVER",
     ];
     FTP_COMMANDS
         .iter()
         .chain(IIS_FTP_EVENTS)
         .chain(SMTP_COMMANDS)
+        .chain(NNTP_COMMANDS)
         .any(|cmd| method.eq_ignore_ascii_case(cmd))
 }
 
@@ -268,7 +339,7 @@ pub(super) fn parse<R: BufRead>(
     let mut buf = vec![];
     let mut num = 0;
     let mut web_header = false;
-    let mut ftp_software = false;
+    let mut non_web_software = false;
     let mut ftp_columns = false;
     let mut saw_record = false;
     let initial_requests = stats.requests;
@@ -291,7 +362,12 @@ pub(super) fn parse<R: BufRead>(
         };
         let raw = raw.trim_end_matches('\r');
         if let Some(software) = raw.strip_prefix("#Software:") {
-            ftp_software = software.to_ascii_lowercase().contains("ftp");
+            non_web_software = software
+                .split(|c: char| !c.is_ascii_alphanumeric())
+                .any(|word| {
+                    non_web_protocol(word)
+                        || super::site_service(word) == Some(super::Service::Other)
+                });
             header.clear();
             continue;
         }
@@ -299,10 +375,10 @@ pub(super) fn parse<R: BufRead>(
             header = columns(fields);
             ftp_columns =
                 header.iter().any(|s| s == "x-session") && header.iter().any(|s| s == "x-fullpath");
-            if ftp_software {
+            if non_web_software {
                 header.clear();
             }
-            if ftp_software || ftp_columns && !web_folder {
+            if non_web_software || ftp_columns && !web_folder {
                 stats.non_web += 1;
             }
             web_header |= !header.is_empty() && (web_folder || !ftp_columns);
@@ -312,7 +388,7 @@ pub(super) fn parse<R: BufRead>(
             continue;
         }
         if header.is_empty() {
-            if web_header && !ftp_software {
+            if web_header && !non_web_software {
                 stats.rejected += 1;
             }
             continue;

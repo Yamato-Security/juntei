@@ -109,7 +109,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Pemindaian Sigma opsional mencakup indikator permintaan NemesIIS. Penjajakan atau percobaan yang gagal juga bisa memicu peringatan. Periksa status HTTP dan bukti pada endpoint untuk memastikan eksekusi kode.
 
-Juntei melewati lalu lintas FTP dan SMTP IIS. Karena server yang sibuk dapat mencatat jutaan permintaan, [`super-timeline`](super-timeline.md) secara default hanya menambahkan peringatan Sigma; gunakan `--include-iis-requests` untuk menambahkan semua permintaan.
+Juntei melewati lalu lintas IIS yang teridentifikasi sebagai FTP, SMTP, atau NNTP. Karena server yang sibuk dapat mencatat jutaan permintaan, [`super-timeline`](super-timeline.md) secara default hanya menambahkan peringatan Sigma; gunakan `--include-iis-requests` untuk menambahkan semua permintaan.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

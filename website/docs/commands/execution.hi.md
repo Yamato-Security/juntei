@@ -109,7 +109,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 वैकल्पिक Sigma स्कैन में NemesIIS अनुरोधों के संकेतक शामिल हैं। जाँच या विफल प्रयास पर भी अलर्ट आ सकता है। कोड चलने की पुष्टि के लिए HTTP स्थिति और एंडपॉइंट साक्ष्य देखें।
 
-Juntei IIS का FTP और SMTP ट्रैफ़िक छोड़ देता है। व्यस्त सर्वर लाखों अनुरोध लॉग कर सकता है, इसलिए [`super-timeline`](super-timeline.md) डिफ़ॉल्ट रूप से केवल Sigma अलर्ट जोड़ता है; सभी अनुरोध जोड़ने के लिए `--include-iis-requests` दें।
+Juntei IIS का पहचान योग्य FTP, SMTP और NNTP ट्रैफ़िक छोड़ देता है। व्यस्त सर्वर लाखों अनुरोध लॉग कर सकता है, इसलिए [`super-timeline`](super-timeline.md) डिफ़ॉल्ट रूप से केवल Sigma अलर्ट जोड़ता है; सभी अनुरोध जोड़ने के लिए `--include-iis-requests` दें।
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

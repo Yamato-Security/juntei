@@ -376,14 +376,19 @@ pub fn run(opts: &Options) -> Result<()> {
         "{}",
         if stats.non_web > 0 {
             // auto-parse reports "No ... were found" as a skipped task.
-            "No IIS web logs were found; FTP and SMTP logs are not supported"
+            "No IIS web logs were found; FTP, SMTP and NNTP logs are not supported"
         } else {
             "No supported IIS W3C logs were found (expected a #Fields header with cs-uri-stem)"
         }
     );
-    requests.finish(opts.clobber)?;
+    // Finish both temporary tables before replacing any previous result.
+    requests.finish_writing()?;
+    if let Some(alerts) = &mut alerts {
+        alerts.finish_writing()?;
+    }
+    requests.publish(opts.clobber)?;
     if let Some(alerts) = alerts {
-        alerts.finish(opts.clobber)?;
+        alerts.publish(opts.clobber)?;
     } else if opts.clobber && alert_path.try_exists()? {
         fs::remove_file(alert_path)?;
     }

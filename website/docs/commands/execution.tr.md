@@ -109,7 +109,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 İsteğe bağlı Sigma taraması NemesIIS istek göstergelerini içerir. Yoklama ve başarısız girişimler de uyarı oluşturabilir. Kod yürütüldüğünü doğrulamak için HTTP durumunu ve uç nokta kanıtlarını inceleyin.
 
-Juntei, IIS FTP ve SMTP trafiğini atlar. Yoğun bir sunucu milyonlarca istek kaydedebildiğinden [`super-timeline`](super-timeline.md) varsayılan olarak yalnızca Sigma uyarılarını ekler; tüm istekleri eklemek için `--include-iis-requests` kullanın.
+Juntei, IIS günlüklerinde FTP, SMTP veya NNTP olarak tanımlanabilen trafiği atlar. Yoğun bir sunucu milyonlarca istek kaydedebildiğinden [`super-timeline`](super-timeline.md) varsayılan olarak yalnızca Sigma uyarılarını ekler; tüm istekleri eklemek için `--include-iis-requests` kullanın.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

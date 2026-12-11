@@ -153,9 +153,9 @@ fn recovery_after_oversized_lines_and_exclusion_of_non_http_logs() {
     for (header, error) in [
         (
             "#Software: Microsoft Internet Information Services FTP\n#Fields: cs-uri-stem",
-            "FTP and SMTP logs are not supported",
+            "FTP, SMTP and NNTP logs are not supported",
         ),
-        (FTP_HEADER, "FTP and SMTP logs are not supported"),
+        (FTP_HEADER, "FTP, SMTP and NNTP logs are not supported"),
         (
             "#Fields: cs-uri s-reason sc-status",
             "No supported IIS W3C logs",
@@ -185,7 +185,7 @@ fn ftp_log() -> String {
         concat!(
             "2026-12-09 00:00:01 192.0.2.10 - 192.0.2.1 21 USER administrator 331 0 0 ",
             "1b2c3d4e-0000-0000-0000-000000000001 -\n",
-            // Not on the FTP command list, but the x-session and x-fullpath fields mark it.
+            // HOST selects an FTP virtual host.
             "2026-12-09 00:00:01 192.0.2.10 - 192.0.2.1 21 HOST ftp.example.com 220 0 0 ",
             "1b2c3d4e-0000-0000-0000-000000000001 -\n",
             "2026-12-09 00:00:02 192.0.2.10 user1 192.0.2.1 21 RETR /../../Windows/win.ini 550 2 0 ",
@@ -265,7 +265,8 @@ fn ftp_and_smtp_logs_are_skipped_by_folder_or_rows() {
         let result = run(&logs.join(file), &out, &["-t", "jsonl", "-C", "--sigma"]);
         assert!(!result.status.success(), "{file}");
         assert!(
-            String::from_utf8_lossy(&result.stderr).contains("FTP and SMTP logs are not supported"),
+            String::from_utf8_lossy(&result.stderr)
+                .contains("FTP, SMTP and NNTP logs are not supported"),
             "{file}"
         );
     }
@@ -322,7 +323,7 @@ fn directory_and_single_file_keep_web_evidence_and_exclude_ftp_rows() {
     }
     mixed.push_str("W3SVC2 21 GET /first\nMSFTPSVC3 80 GET /.git/config\n");
     mixed.push_str("SMTPSVC1 25 MAIL /.git/config\n");
-    // Under FTP's usual fields, only a web site name keeps a row.
+    // The explicit web site and the WebDAV method each identify a web request.
     mixed.push_str("#Fields: s-sitename cs-method cs-uri-stem X-Session X-FullPath\n");
     mixed.push_str("W3Svc3 CUSTOM /second trace /second\n- MOVE /third trace /third\n");
     mixed.push_str("#Fields: cs-method cs-uri-stem\n[12]RETR /.git/config\nGET /last\n");
@@ -339,7 +340,7 @@ fn directory_and_single_file_keep_web_evidence_and_exclude_ftp_rows() {
     let opts = ["-t", "jsonl", "--sigma"];
     for (file, expected) in [
         (&custom, vec!["/web"]),
-        (&central, vec!["/first", "/second", "/last"]),
+        (&central, vec!["/first", "/second", "/third", "/last"]),
         (&late_header, vec!["/late"]),
     ] {
         let out = dir.path().join(file.file_stem().unwrap());
@@ -365,7 +366,7 @@ fn directory_and_single_file_keep_web_evidence_and_exclude_ftp_rows() {
     assert!(String::from_utf8_lossy(&result.stdout).contains("Malformed rows skipped: 0"));
     success(result);
     let data = rows(&out, "Requests", "jsonl");
-    assert_eq!(data.len(), 5);
+    assert_eq!(data.len(), 6);
     assert_eq!(data.iter().filter(|r| r["URIStem"] == "/late").count(), 1);
     assert!(rows(&out, "SigmaAlerts", "jsonl").is_empty());
 
@@ -378,8 +379,68 @@ fn directory_and_single_file_keep_web_evidence_and_exclude_ftp_rows() {
     let result = run(&only_ftp, &dir.path().join("ftp"), &opts);
     assert!(!result.status.success());
     assert!(
-        String::from_utf8_lossy(&result.stderr).contains("FTP and SMTP logs are not supported")
+        String::from_utf8_lossy(&result.stderr)
+            .contains("FTP, SMTP and NNTP logs are not supported")
     );
+}
+
+#[test]
+fn relocated_w3c_uses_protocol_and_rotating_software_headers_before_guessing() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("u_ex261211.log");
+    let out = dir.path().join("out");
+    fs::write(
+        &file,
+        concat!(
+            "#Fields: cs-version cs-method cs-uri-stem\n",
+            "SMTP XCLIENT /.git/config\n",
+            "NNTP/2 POST /.git/config\n",
+            "FTP HOST /.git/config\n",
+            "HTTP/1.1 POST /keep-http\n",
+            "#Fields: cs-method cs-uri-stem\n",
+            "ARTICLE /.git/config\n",
+            "HOST /.git/config\n",
+            "#Software: Microsoft NNTP Service\n#Fields: cs-method cs-uri-stem\n",
+            "HEAD /.git/config\n",
+            "#Software: Microsoft SMTP Service\n#Fields: cs-method cs-uri-stem\n",
+            "XCLIENT /.git/config\n",
+            "#Software: Microsoft Internet Information Services 10.0\n",
+            "#Fields: cs-method cs-uri-stem X-Session X-FullPath\n",
+            "GET /keep-get trace -\n",
+            "MOVE /keep-webdav trace -\n",
+            "HOST /.git/config trace -\n",
+            "X-PRIVATE-FTP /.git/config trace -\n",
+            "#Fields: cs-method cs-uri-stem\n",
+            "POST /keep-post\n",
+        ),
+    )
+    .unwrap();
+    success(run(&file, &out, &["-t", "jsonl", "--sigma"]));
+    let data = rows(&out, "Requests", "jsonl");
+    assert_eq!(
+        data.iter()
+            .map(|r| r["URIStem"].as_str().unwrap())
+            .collect::<Vec<_>>(),
+        ["/keep-http", "/keep-get", "/keep-webdav", "/keep-post"]
+    );
+    assert!(rows(&out, "SigmaAlerts", "jsonl").is_empty());
+}
+
+#[test]
+fn invalid_alert_destination_preserves_previous_request_table() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("web.log");
+    fs::write(&file, "#Fields: cs-method cs-uri-stem\nGET /before\n").unwrap();
+    let out = dir.path().join("out");
+    success(run(&file, &out, &["-t", "jsonl"]));
+    fs::create_dir(out.join("IIS-SigmaAlerts.jsonl")).unwrap();
+    fs::write(&file, "#Fields: cs-method cs-uri-stem\nGET /after\n").unwrap();
+    assert!(
+        !run(&file, &out, &["-t", "jsonl", "--sigma", "-C"])
+            .status
+            .success()
+    );
+    assert_eq!(rows(&out, "Requests", "jsonl")[0]["URIStem"], "/before");
 }
 
 #[test]

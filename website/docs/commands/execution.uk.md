@@ -109,7 +109,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Необов’язкове сканування Sigma охоплює індикатори запитів NemesIIS. Сповіщення може відповідати розвідці або невдалій спробі. Перевірте статус HTTP та дані кінцевої точки для підтвердження виконання коду.
 
-Juntei пропускає FTP- і SMTP-трафік IIS. Завантажений сервер може записати мільйони запитів, тому [`super-timeline`](super-timeline.md) за замовчуванням додає лише сповіщення Sigma; щоб додати всі запити, вкажіть `--include-iis-requests`.
+Juntei пропускає трафік IIS, який можна ідентифікувати як FTP, SMTP або NNTP. Завантажений сервер може записати мільйони запитів, тому [`super-timeline`](super-timeline.md) за замовчуванням додає лише сповіщення Sigma; щоб додати всі запити, вкажіть `--include-iis-requests`.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

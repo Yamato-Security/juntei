@@ -88,11 +88,18 @@ impl Table {
             ("IIS-Requests", REQUEST)
         };
         let dest = root.join(format!("{name}.{}", format.as_str()));
-        anyhow::ensure!(
-            opts.clobber || !dest.try_exists()?,
-            "Output already exists: {}",
-            dest.display()
-        );
+        match std::fs::symlink_metadata(&dest) {
+            Ok(meta) => {
+                anyhow::ensure!(opts.clobber, "Output already exists: {}", dest.display());
+                anyhow::ensure!(
+                    meta.is_file(),
+                    "Output is not a regular file: {}",
+                    dest.display()
+                );
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e.into()),
+        }
         let temp = NamedTempFile::new_in(root)?;
         let writer = if format == AutoOutputType::Csv {
             let mut w = csv::Writer::from_writer(temp.reopen()?);
@@ -134,7 +141,7 @@ impl Table {
         self.rows += 1;
         Ok(())
     }
-    pub fn finish(mut self, clobber: bool) -> Result<()> {
+    pub fn finish_writing(&mut self) -> Result<()> {
         match &mut self.writer {
             Writer::Csv(w) => w.flush()?,
             Writer::Json(w) => {
@@ -144,6 +151,10 @@ impl Table {
                 w.flush()?;
             }
         }
+        Ok(())
+    }
+
+    pub fn publish(self, clobber: bool) -> Result<()> {
         drop(self.writer);
         if clobber {
             self.temp.persist(self.dest)?;

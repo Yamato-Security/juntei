@@ -108,7 +108,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 可選用 Sigma 掃描，內建規則含 NemesIIS 要求指標。探測或失敗的嘗試也會觸發警示，請核對 HTTP 狀態與端點證據再判斷是否執行程式碼。
 
-Juntei 會略過 IIS 的 FTP 與 SMTP 流量。流量大的伺服器可能記錄數百萬筆要求，因此 [`super-timeline`](super-timeline.md) 預設只加入 Sigma 警示；若要加入所有要求，請使用 `--include-iis-requests`。
+Juntei 會略過 IIS 記錄中可識別為 FTP、SMTP 或 NNTP 的流量。流量大的伺服器可能記錄數百萬筆要求，因此 [`super-timeline`](super-timeline.md) 預設只加入 Sigma 警示；若要加入所有要求，請使用 `--include-iis-requests`。
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
