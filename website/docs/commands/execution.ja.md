@@ -92,6 +92,22 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 抽出ではバイナリ セキュリティ ストリームが保存され、所有権、権限、および SDDL を含む読み取り可能な `.security_descriptor.txt` レポートも作成されます。 「[Defender 隔離」](../artifacts/defender-quarantine.md) を参照してください。
 
+## `parse-file iis` { #parse-file-iis }
+
+IIS W3C ログは、各リクエストの時点で有効なフィールドヘッダーに従って解析します。アクセス時刻は UTC です。パスとクエリのエンコードは記録どおりに保持します。元の証拠はファイル名と行番号で確認できます。
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+Sigma スキャンは任意です。同梱ルールには NemesIIS のリクエスト指標が含まれます。探索や失敗した試行でも検知されるため、コード実行の有無は HTTP ステータスと端末側の証拠を照合して判断してください。
+
+Juntei は IIS ログで FTP、SMTP、NNTP と識別できた通信を解析対象から除外します。アクセスの多いサーバーではリクエストが数百万件になることがあるため、[`super-timeline`](super-timeline.md) は既定では Sigma アラートだけを追加します。すべてのリクエストを追加するには `--include-iis-requests` を指定してください。
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text

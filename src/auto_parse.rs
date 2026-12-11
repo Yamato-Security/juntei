@@ -74,7 +74,7 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-        "networks" => "NetworkActivity",
+        "iis" | "networks" => "NetworkActivity",
         "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
         "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => "Persistence",
         "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch" | "prefetch-timeline"
@@ -121,6 +121,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "prefetch" => "Prefetch",
         "prefetch-timeline" => "PrefetchTimeline",
         "recentdocs" => "Registry-RecentDocs",
+        "iis" => "IIS",
         "rdp-cache" => "RdpCache",
         "recycle-bin" => "RecycleBin",
         "registry" => "Registry-Dump",
@@ -836,7 +837,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     for (task, result) in tasks.iter().zip(&mut results) {
         if matches!(
             task.artifact,
-            "amcache" | "browser" | "jump-lists" | "outlook" | "ual" | "webcache"
+            "amcache" | "browser" | "iis" | "jump-lists" | "outlook" | "ual" | "webcache"
         ) && task.output_type == AutoOutputType::Csv
             && result.status == TaskStatus::Succeeded
         {
@@ -924,6 +925,12 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
                 });
             }
             if result.status == TaskStatus::Succeeded {
+                if task.artifact == "iis" && !task.timeline_only {
+                    result.output_files = annotated
+                        .iter()
+                        .map(|f| f.path.to_string_lossy().into_owned())
+                        .collect();
+                }
                 data_files.extend(annotated);
             }
         }
@@ -1423,6 +1430,12 @@ fn build_tasks(
     // `link/..` to where the link points, as the containment check does, while removing it from
     // the text would name another directory, which can be inside the evidence. `TaskPaths`
     // spells it the same way, so that the parsers' messages show it as `.`.
+    let custom_iis_rules = opts
+        .iis_sigma
+        .sigma_rules
+        .as_deref()
+        .map(std::path::absolute)
+        .transpose()?;
     let parser_work = std::path::absolute(work)?;
     let parser_output = std::path::absolute(&opts.output)?;
     let mut tasks = Vec::new();
@@ -1468,6 +1481,21 @@ fn build_tasks(
                     // `ExtractedFile` from the output directory, as the manifests write paths
                     args.push("--extract-shown-as".into());
                     args.push(dot_relative(&parser_output, &extract).into_os_string());
+                }
+                if artifact == "iis" {
+                    args.extend(["--computer".into(), host.computer.clone().into()]);
+                    args.extend([
+                        "--source-prefix".into(),
+                        root.clone().into_os_string(),
+                        "--code-page".into(),
+                        opts.code_page.to_string().into(),
+                    ]);
+                    if opts.iis_sigma.sigma {
+                        args.push("--sigma".into());
+                    }
+                    if let Some(path) = &custom_iis_rules {
+                        args.extend(["--sigma-rules".into(), path.as_os_str().into()]);
+                    }
                 }
                 if artifact == "rdp-cache" && opts.rdp_cache_images {
                     let images = rdp_cache_image_directory(&parser_output, &host.folder);
@@ -1553,6 +1581,7 @@ fn build_tasks(
             OutputShape::Directory,
             srum_extra,
         );
+        add("iis", &["parse-file", "iis"], OutputShape::Directory, &[]);
         add("ual", &["parse-ese", "ual"], OutputShape::CsvDirectory, &[]);
         add(
             "webcache",
@@ -1889,6 +1918,9 @@ impl InputInventory {
             }
             if name.eq_ignore_ascii_case("INFO") && crate::recycle_bin::is_legacy_info_path(&path) {
                 found.add_size("recycle-bin", size);
+            }
+            if crate::iis::is_directory_input(&path) {
+                found.add_size("iis", size);
             }
             if crate::powershell_history::is_history_path(&path) {
                 found.add_size("powershell-history", size);

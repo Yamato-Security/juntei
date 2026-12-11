@@ -311,6 +311,9 @@ pub struct SuperTimelineOptions {
     /// Include generic registry QWORD values interpreted as FILETIME
     #[arg(help_heading = "Records", long, display_order = 321)]
     pub include_interpreted_times: bool,
+    /// Add all IIS request rows alongside Sigma alert rows
+    #[arg(help_heading = "Records", long, display_order = 322)]
+    pub include_iis_requests: bool,
     /// Maximum parallel input workers
     #[arg(help_heading = "Performance", short = 'T', long, value_name = "N", value_parser = parse_auto_threads, display_order = 350)]
     pub threads: Option<usize>,
@@ -620,6 +623,10 @@ pub struct FileCommand {
 
 #[derive(Subcommand)]
 pub enum FileCommands {
+    /// Parse IIS W3C access logs and optionally evaluate Sigma rules
+    #[command(author = AUTHOR, version = VERSION, disable_help_flag = true)]
+    Iis(crate::iis::Options),
+
     /// Parse Defender detection history
     #[command(
         author = AUTHOR,
@@ -767,6 +774,9 @@ pub enum ImageLayout {
 
 #[derive(Args, Clone, Debug)]
 pub struct AutoParseOptions {
+    #[command(flatten)]
+    pub iis_sigma: crate::iis::ScanOptions,
+
     #[arg(skip)]
     pub(crate) image_source_metadata: Option<PathBuf>,
 

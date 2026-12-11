@@ -96,6 +96,22 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 การแยกไฟล์ออกมา (extraction) จะเก็บรักษาสตรีมความปลอดภัยแบบไบนารีไว้ และยังสร้างรายงาน `.security_descriptor.txt` ที่อ่านได้
 ซึ่งแสดงความเป็นเจ้าของ สิทธิ์ และ SDDL ดู [ข้อมูลที่ Defender กักกัน](../artifacts/defender-quarantine.md)
 
+## `parse-file iis` { #parse-file-iis }
+
+อ่านคำขอแต่ละรายการในบันทึก IIS W3C ตามหัวฟิลด์ที่ใช้อยู่ในขณะนั้น เวลาเป็น UTC พาธและคิวรีคงรูปแบบการเข้ารหัสเดิม ตรวจสอบหลักฐานได้จากไฟล์ต้นทางและเลขบรรทัด
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+เลือกสแกนด้วย Sigma เพื่อตรวจหาตัวบ่งชี้คำขอ NemesIIS ได้ การสำรวจระบบหรือความพยายามที่ล้มเหลวอาจทำให้เกิดการแจ้งเตือน ควรตรวจสอบสถานะ HTTP และหลักฐานบนเครื่องเพื่อยืนยันการรันโค้ด
+
+Juntei ข้ามทราฟฟิกในบันทึก IIS ที่ระบุได้ว่าเป็น FTP, SMTP หรือ NNTP เนื่องจากเซิร์ฟเวอร์ที่มีผู้ใช้มากอาจบันทึกคำขอได้หลายล้านรายการ [`super-timeline`](super-timeline.md) จึงเพิ่มเฉพาะการแจ้งเตือน Sigma โดยค่าเริ่มต้น ใช้ `--include-iis-requests` เพื่อเพิ่มคำขอทั้งหมด
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text

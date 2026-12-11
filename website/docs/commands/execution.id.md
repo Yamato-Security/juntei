@@ -97,6 +97,22 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 Ekstraksi mempertahankan stream keamanan biner dan juga membuat laporan `.security_descriptor.txt` yang mudah dibaca berisi
 kepemilikan, izin, dan SDDL. Lihat [Karantina Defender](../artifacts/defender-quarantine.md).
 
+## `parse-file iis` { #parse-file-iis }
+
+Setiap permintaan IIS W3C dibaca sesuai header bidang yang berlaku saat itu. Waktu menggunakan UTC. Jalur dan kueri mempertahankan pengodean aslinya. Berkas sumber dan nomor baris menunjukkan letak bukti.
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+Pemindaian Sigma opsional mencakup indikator permintaan NemesIIS. Penjajakan atau percobaan yang gagal juga bisa memicu peringatan. Periksa status HTTP dan bukti pada endpoint untuk memastikan eksekusi kode.
+
+Juntei melewati lalu lintas IIS yang teridentifikasi sebagai FTP, SMTP, atau NNTP. Karena server yang sibuk dapat mencatat jutaan permintaan, [`super-timeline`](super-timeline.md) secara default hanya menambahkan peringatan Sigma; gunakan `--include-iis-requests` untuk menambahkan semua permintaan.
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text

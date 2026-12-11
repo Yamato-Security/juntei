@@ -26,6 +26,7 @@ mod defender_quarantine;
 mod disk_image;
 mod hive;
 mod i30;
+mod iis;
 mod image_files;
 mod image_metadata;
 mod interrupt;
@@ -250,6 +251,18 @@ fn main() {
             }
         },
         Commands::ParseFile(source) => match &source.cmd {
+            FileCommands::Iis(opts) => {
+                display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                let code = match iis::run(opts) {
+                    Ok(()) => 0,
+                    Err(error) => {
+                        eprintln!("{error:#}");
+                        1
+                    }
+                };
+                print_elapsed(start, opts.common.no_color);
+                code
+            }
             FileCommands::Prefetch(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {

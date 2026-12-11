@@ -611,6 +611,7 @@ enum Plan {
 fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent: &Path) -> Plan {
     if copy_all
         || named_input(&entry.name)
+        || crate::iis::is_log_path(&parent.join(&entry.name))
         || (entry.name.eq_ignore_ascii_case("INFO")
             && crate::recycle_bin::is_legacy_info_path(&parent.join(&entry.name)))
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.
@@ -630,8 +631,15 @@ fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent
             .file_reader(volume, entry.record)
             .and_then(|reader| reader.take(HEAD_BYTES).read_to_end(&mut head))
         {
-            Ok(_) if !content_input(&entry.name, &head) => {}
-            _ => return Plan::Copy,
+            Ok(_) => {
+                if content_input(&entry.name, &head)
+                    || (crate::iis::is_w3c_head(&entry.name, &head)
+                        && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
+                {
+                    return Plan::Copy;
+                }
+            }
+            Err(_) => return Plan::Copy,
         }
     }
     Plan::Placeholder(stat)

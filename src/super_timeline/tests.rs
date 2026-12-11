@@ -35,6 +35,7 @@ fn policy() -> Policy {
         fold_short_names: false,
         collection: false,
         interpreted: false,
+        iis_requests: false,
         diagnostics: true,
         references: Default::default(),
     }
@@ -177,6 +178,28 @@ fn registry_values_do_not_become_key_write_events_and_qword_times_are_opt_in() {
     assert_eq!(p.events[0].event.details["TimeRole"], "interpreted_value");
     let key = json!({"RecordType":"key","KeyPath":"A\\B","KeyLastWritten":DATE});
     assert_eq!(project(&key, &ctx("registry"), &policy()).events.len(), 1);
+}
+
+#[test]
+fn iis_requests_are_opt_in_but_sigma_matches_are_not() {
+    let request =
+        json!({"Timestamp":DATE,"SourceFile":"W3SVC1/u_ex261020.log","SourceLine":5,"URIStem":"/"});
+    let p = project(&request, &ctx("iis"), &policy());
+    assert!(p.events.is_empty());
+    assert_eq!(p.counts.iis_requests_omitted, 1);
+    assert_eq!(p.counts.untimed_records, 0);
+    let mut settings = policy();
+    settings.iis_requests = true;
+    let p = project(&request, &ctx("iis"), &settings);
+    assert_eq!(p.events.len(), 1);
+    assert_eq!(p.events[0].event.details["TimeRole"], "web_request");
+    let mut alert = request.clone();
+    alert["RuleTitle"] = json!("Webshell Request");
+    alert["RuleID"] = json!("00000000-0000-0000-0000-000000000001");
+    let p = project(&alert, &ctx("iis"), &policy());
+    assert_eq!(p.events.len(), 1);
+    assert_eq!(p.events[0].event.details["TimeRole"], "web_detection");
+    assert_eq!(p.counts.iis_requests_omitted, 0);
 }
 
 #[test]

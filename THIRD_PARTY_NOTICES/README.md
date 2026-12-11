@@ -6,6 +6,7 @@ directory with every copy of Juntei, in source or binary form.
 
 | File | Covers |
 |---|---|
+| [IIS Sigma rules](iis/README.md) | Sources, authors, licenses, adaptations and offline validation data for the IIS rule pack. |
 | [`crates.txt`](crates.txt) | Every Rust crate Juntei is built with, Yamato Security's parsers included: each license text once, followed by the crates under it, with the license files found inside the crates. |
 | [`PyrsistenceSniper-LICENSE.txt`](PyrsistenceSniper-LICENSE.txt) | `persistence-hunter` (`src/persistence_hunter/`), adapted from Hexastrike's PyrsistenceSniper (MIT): its check catalogue, default profile and LOLBAS name snapshot. |
 | [`mft-csv-LICENSE.txt`](mft-csv-LICENSE.txt) | The parts of `parse-ntfs mft`'s CSV (`src/mft_csv.rs`) adapted from MIT-licensed code. |

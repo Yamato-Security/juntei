@@ -97,6 +97,22 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 ထုတ်ယူခြင်း (extraction) သည် binary security stream များကို ထိန်းသိမ်းထားပြီး ပိုင်ဆိုင်မှု၊ ခွင့်ပြုချက်များနှင့် SDDL
 ပါဝင်သော ဖတ်ရှုနိုင်သည့် `.security_descriptor.txt` အစီရင်ခံစာများကိုလည်း ဖန်တီးပေးသည်။ [Defender သီးခြားခွဲထားသော ဒေတာ](../artifacts/defender-quarantine.md) ကို ကြည့်ပါ။
 
+## `parse-file iis` { #parse-file-iis }
+
+IIS W3C တောင်းဆိုချက်တစ်ခုစီကို ထိုအချိန်ရှိ အကွက်အမည်များအတိုင်း ဖတ်သည်။ အချိန်ကို UTC ဖြင့်ပြပြီး လမ်းကြောင်းနှင့် query ၏ မူရင်း encoding ကို ထိန်းထားသည်။ မူရင်းဖိုင်နှင့် စာကြောင်းနံပါတ်ဖြင့် သက်သေကို ရှာနိုင်သည်။
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+လိုအပ်လျှင် Sigma ဖြင့် စစ်ဆေးနိုင်ပြီး NemesIIS တောင်းဆိုချက်ဆိုင်ရာ အညွှန်းများ ပါဝင်သည်။ စမ်းသပ်မှု သို့မဟုတ် မအောင်မြင်သော ကြိုးပမ်းမှုလည်း သတိပေးချက် ထွက်နိုင်သည်။ ကုဒ် အလုပ်လုပ်ခဲ့ခြင်းကို HTTP အခြေအနေနှင့် စက်ပေါ်ရှိ သက်သေဖြင့် အတည်ပြုပါ။
+
+Juntei သည် IIS မှတ်တမ်းများထဲတွင် FTP၊ SMTP သို့မဟုတ် NNTP ဟု ခွဲခြားနိုင်သော traffic ကို ကျော်သွားပါသည်။ အသုံးများသော server တစ်ခုသည် တောင်းဆိုချက် သန်းပေါင်းများစွာကို မှတ်တမ်းတင်နိုင်သောကြောင့် [`super-timeline`](super-timeline.md) သည် မူလအားဖြင့် Sigma သတိပေးချက်များကိုသာ ထည့်ပါသည်။ တောင်းဆိုချက်အားလုံးကို ထည့်ရန် `--include-iis-requests` ကို သုံးပါ။
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text

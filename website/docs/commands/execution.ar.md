@@ -97,6 +97,22 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 يحتفظ الاستخراج بتدفقات الأمان الثنائية، وينشئ أيضًا تقارير `.security_descriptor.txt` مقروءة تتضمن
 الملكية والأذونات وSDDL. راجع [حجر Defender](../artifacts/defender-quarantine.md).
 
+## `parse-file iis` { #parse-file-iis }
+
+يُقرأ كل طلب في سجل IIS W3C وفق ترويسة الحقول السارية حين تسجيله. التوقيت UTC ويحتفظ المسار والاستعلام بالترميز الأصلي. يحدد الملف المصدر ورقم السطر موضع الدليل.
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+يتضمن فحص Sigma الاختياري مؤشرات طلبات NemesIIS. قد يصدر التنبيه عند الاستطلاع أو عند فشل المحاولة. راجع حالة HTTP وأدلة الجهاز للتحقق من تنفيذ التعليمات البرمجية.
+
+يتخطى Juntei حركة FTP وSMTP وNNTP التي يمكن تمييزها في IIS. ولأن الخادم المزدحم قد يسجّل ملايين الطلبات، لا يضيف [`super-timeline`](super-timeline.md) افتراضيًا إلا تنبيهات Sigma؛ ولإضافة جميع الطلبات استخدم `--include-iis-requests`.
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
