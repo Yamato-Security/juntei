@@ -27,8 +27,8 @@ pub(super) struct Stats {
     pub files: usize,
     pub requests: usize,
     pub rejected: usize,
-    /// FTP indicators seen in paths, headers or individual records.
-    pub ftp: usize,
+    /// FTP, SMTP and NNTP indicators seen in paths, headers or individual records.
+    pub non_web: usize,
 }
 
 /// Normalize a W3C declaration before using it for discovery or row parsing.
@@ -44,9 +44,9 @@ pub(super) fn columns(fields: &str) -> Vec<String> {
     }
 }
 
-fn is_ftp_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) -> bool {
+fn is_non_web_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) -> bool {
     if let Some(service) = super::site_service(record.get("s-sitename")) {
-        return service == super::Service::Ftp;
+        return service != super::Service::Web;
     }
     if web_folder
         || record
@@ -56,18 +56,22 @@ fn is_ftp_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) -> b
     {
         return false;
     }
+    // IIS FTP logs these two fields by default, so a row under them that names no web site or
+    // HTTP version is FTP, whatever command the client sent.
+    if ftp_columns {
+        return true;
+    }
     let method = record.get("cs-method");
-    // IIS 6 can prefix the FTP command with a bracketed session number.
-    let method = method
+    // IIS 6 FTP puts the connection ID before each method, as in `[2]sent` for a download and
+    // `[2]created` for an upload. HTTP methods never start with a bracket.
+    if method
         .strip_prefix('[')
         .and_then(|s| s.split_once(']'))
-        .filter(|(id, _)| !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()))
-        .map_or(method, |(_, cmd)| cmd);
-    // Both protocols allow extension methods. Preserve unknown methods on web-shaped rows.
-    // Only fall back to the paired FTP columns when the method itself is unavailable.
-    if method.is_empty() {
-        return ftp_columns;
+        .is_some_and(|(id, _)| !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit()))
+    {
+        return true;
     }
+    // HTTP allows extension methods, so a method missing from these lists stays a web request.
     const FTP_COMMANDS: &[&str] = &[
         "ABOR", "ACCT", "ALLO", "APPE", "AUTH", "CCC", "CDUP", "CLNT", "CWD", "DELE", "EPRT",
         "EPSV", "FEAT", "HELP", "LANG", "LIST", "MDTM", "MFMT", "MKD", "MLSD", "MLST", "MODE",
@@ -81,9 +85,16 @@ fn is_ftp_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) -> b
         "DataChannelOpened",
         "DataChannelClosed",
     ];
+    // SMTP commands the FTP list lacks. Outside its SMTPSVC folder, an IIS SMTP log has no
+    // other marker.
+    const SMTP_COMMANDS: &[&str] = &[
+        "ATRN", "BDAT", "DATA", "EHLO", "ETRN", "EXPN", "HELO", "MAIL", "RCPT", "RSET", "STARTTLS",
+        "TURN", "VRFY", "XEXCH50",
+    ];
     FTP_COMMANDS
         .iter()
         .chain(IIS_FTP_EVENTS)
+        .chain(SMTP_COMMANDS)
         .any(|cmd| method.eq_ignore_ascii_case(cmd))
 }
 
@@ -292,7 +303,7 @@ pub(super) fn parse<R: BufRead>(
                 header.clear();
             }
             if ftp_software || ftp_columns && !web_folder {
-                stats.ftp += 1;
+                stats.non_web += 1;
             }
             web_header |= !header.is_empty() && (web_folder || !ftp_columns);
             continue;
@@ -330,8 +341,8 @@ pub(super) fn parse<R: BufRead>(
             ansi_c1,
         };
         saw_record = true;
-        if is_ftp_request(&record, web_folder, ftp_columns) {
-            stats.ftp += 1;
+        if is_non_web_request(&record, web_folder, ftp_columns) {
+            stats.non_web += 1;
             continue;
         }
         stats.requests += 1;

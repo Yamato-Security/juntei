@@ -108,7 +108,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 L’analyse Sigma facultative inclut des indicateurs de requêtes NemesIIS. Une sonde ou une tentative infructueuse peut déclencher une alerte. Vérifier le statut HTTP et les traces sur le serveur avant de conclure à une exécution.
 
-Juntei ignore le trafic FTP d’IIS. Un serveur très sollicité pouvant journaliser des millions de requêtes, [`super-timeline`](super-timeline.md) n’ajoute par défaut que les alertes Sigma ; `--include-iis-requests` ajoute toutes les requêtes.
+Juntei ignore le trafic FTP et SMTP d’IIS. Un serveur très sollicité pouvant journaliser des millions de requêtes, [`super-timeline`](super-timeline.md) n’ajoute par défaut que les alertes Sigma ; `--include-iis-requests` ajoute toutes les requêtes.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 

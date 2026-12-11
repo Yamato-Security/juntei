@@ -634,7 +634,7 @@ fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent
             Ok(_) => {
                 if content_input(&entry.name, &head)
                     || (crate::iis::is_w3c_head(&entry.name, &head)
-                        && !crate::iis::in_ftp_folder(&parent.join(&entry.name)))
+                        && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
                 {
                     return Plan::Copy;
                 }

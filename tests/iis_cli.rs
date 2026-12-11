@@ -153,9 +153,9 @@ fn recovery_after_oversized_lines_and_exclusion_of_non_http_logs() {
     for (header, error) in [
         (
             "#Software: Microsoft Internet Information Services FTP\n#Fields: cs-uri-stem",
-            "FTP logs are not supported",
+            "FTP and SMTP logs are not supported",
         ),
-        (FTP_HEADER, "FTP logs are not supported"),
+        (FTP_HEADER, "FTP and SMTP logs are not supported"),
         (
             "#Fields: cs-uri s-reason sc-status",
             "No supported IIS W3C logs",
@@ -185,14 +185,36 @@ fn ftp_log() -> String {
         concat!(
             "2026-12-09 00:00:01 192.0.2.10 - 192.0.2.1 21 USER administrator 331 0 0 ",
             "1b2c3d4e-0000-0000-0000-000000000001 -\n",
+            // Not on the FTP command list, but the x-session and x-fullpath fields mark it.
+            "2026-12-09 00:00:01 192.0.2.10 - 192.0.2.1 21 HOST ftp.example.com 220 0 0 ",
+            "1b2c3d4e-0000-0000-0000-000000000001 -\n",
             "2026-12-09 00:00:02 192.0.2.10 user1 192.0.2.1 21 RETR /../../Windows/win.ini 550 2 0 ",
             "1b2c3d4e-0000-0000-0000-000000000001 /../../Windows/win.ini\n"
         )
     )
 }
 
+/// An IIS 6 FTP log. Downloads are `sent` and uploads `created`.
+const IIS6_FTP_LOG: &str = concat!(
+    "#Software: Microsoft Internet Information Services 6.0\n",
+    "#Fields: time c-ip cs-method cs-uri-stem sc-status\n",
+    "00:00:01 192.0.2.10 [1]USER anonymous 331\n",
+    "00:00:02 192.0.2.10 [1]sent /site/.git/config 226\n",
+    "00:00:03 192.0.2.10 [1]created /wwwroot/shell.aspx 226\n",
+);
+/// An IIS SMTP log, which uses the same W3C format and `ex` filenames.
+const SMTP_LOG: &str = concat!(
+    "#Software: Microsoft Internet Information Services 6.0\n",
+    "#Fields: time c-ip cs-method cs-uri-stem sc-status\n",
+    "00:00:01 192.0.2.20 EHLO - 250\n",
+    "00:00:02 192.0.2.20 MAIL - 250\n",
+    "00:00:03 192.0.2.20 RCPT - 250\n",
+    "00:00:04 192.0.2.20 DATA - 250\n",
+    "00:00:05 192.0.2.20 QUIT - 240\n",
+);
+
 #[test]
-fn ftp_logs_are_skipped_by_folder_or_fields() {
+fn ftp_and_smtp_logs_are_skipped_by_folder_or_rows() {
     let dir = tempdir().unwrap();
     let logs = dir.path().join("evidence/inetpub/logs/LogFiles");
     let write = |path: &str, data: &str| {
@@ -210,8 +232,12 @@ fn ftp_logs_are_skipped_by_folder_or_fields() {
         "MSFTPSVC1/ex081209.log",
         "#Software: Microsoft Internet Information Services 6.0\n#Fields: time c-ip cs-method cs-uri-stem sc-status\n00:00:01 192.0.2.10 [1]USER anonymous 331\n",
     );
-    // A copy outside its folder keeps its fields.
+    write("SMTPSVC1/ex261209.log", SMTP_LOG);
+    // Copies outside their folders: the FTP fields, the IIS 6 connection IDs and the SMTP
+    // commands identify them.
     write("copied/u_ex261209.log", &ftp_log());
+    write("copied/ex081209.log", IIS6_FTP_LOG);
+    write("copied/ex261208.log", SMTP_LOG);
     let out = dir.path().join("out");
     let result = Command::new(env!("CARGO_BIN_EXE_juntei"))
         .args(["parse-file", "iis", "-q", "-K", "-t", "jsonl", "-d"])
@@ -228,10 +254,20 @@ fn ftp_logs_are_skipped_by_folder_or_fields() {
         requests[0]["SourceFile"],
         "inetpub/logs/LogFiles/W3SVC1/u_ex261209.log"
     );
-    for file in ["FTPSVC2/u_ex261209.log", "MSFTPSVC1/ex081209.log"] {
-        let result = run(&logs.join(file), &out, &["-t", "jsonl", "-C"]);
-        assert!(!result.status.success());
-        assert!(String::from_utf8_lossy(&result.stderr).contains("FTP logs are not supported"));
+    for file in [
+        "FTPSVC2/u_ex261209.log",
+        "MSFTPSVC1/ex081209.log",
+        "SMTPSVC1/ex261209.log",
+        "copied/u_ex261209.log",
+        "copied/ex081209.log",
+        "copied/ex261208.log",
+    ] {
+        let result = run(&logs.join(file), &out, &["-t", "jsonl", "-C", "--sigma"]);
+        assert!(!result.status.success(), "{file}");
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains("FTP and SMTP logs are not supported"),
+            "{file}"
+        );
     }
 
     // On a host with only FTP logs, the IIS task is skipped rather than failed.
@@ -285,6 +321,8 @@ fn directory_and_single_file_keep_web_evidence_and_exclude_ftp_rows() {
         mixed.push_str("fTpSvC1 21 RETR /.git/config\n");
     }
     mixed.push_str("W3SVC2 21 GET /first\nMSFTPSVC3 80 GET /.git/config\n");
+    mixed.push_str("SMTPSVC1 25 MAIL /.git/config\n");
+    // Under FTP's usual fields, only a web site name keeps a row.
     mixed.push_str("#Fields: s-sitename cs-method cs-uri-stem X-Session X-FullPath\n");
     mixed.push_str("W3Svc3 CUSTOM /second trace /second\n- MOVE /third trace /third\n");
     mixed.push_str("#Fields: cs-method cs-uri-stem\n[12]RETR /.git/config\nGET /last\n");
@@ -301,7 +339,7 @@ fn directory_and_single_file_keep_web_evidence_and_exclude_ftp_rows() {
     let opts = ["-t", "jsonl", "--sigma"];
     for (file, expected) in [
         (&custom, vec!["/web"]),
-        (&central, vec!["/first", "/second", "/third", "/last"]),
+        (&central, vec!["/first", "/second", "/last"]),
         (&late_header, vec!["/late"]),
     ] {
         let out = dir.path().join(file.file_stem().unwrap());
@@ -327,7 +365,7 @@ fn directory_and_single_file_keep_web_evidence_and_exclude_ftp_rows() {
     assert!(String::from_utf8_lossy(&result.stdout).contains("Malformed rows skipped: 0"));
     success(result);
     let data = rows(&out, "Requests", "jsonl");
-    assert_eq!(data.len(), 6);
+    assert_eq!(data.len(), 5);
     assert_eq!(data.iter().filter(|r| r["URIStem"] == "/late").count(), 1);
     assert!(rows(&out, "SigmaAlerts", "jsonl").is_empty());
 
@@ -339,7 +377,9 @@ fn directory_and_single_file_keep_web_evidence_and_exclude_ftp_rows() {
     .unwrap();
     let result = run(&only_ftp, &dir.path().join("ftp"), &opts);
     assert!(!result.status.success());
-    assert!(String::from_utf8_lossy(&result.stderr).contains("FTP logs are not supported"));
+    assert!(
+        String::from_utf8_lossy(&result.stderr).contains("FTP and SMTP logs are not supported")
+    );
 }
 
 #[test]

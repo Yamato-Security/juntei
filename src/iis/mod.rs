@@ -81,14 +81,17 @@ pub struct Options {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Service {
     Web,
-    Ftp,
+    /// FTP, SMTP and NNTP sites write the same W3C format.
+    Other,
 }
 
 fn site_service(name: &str) -> Option<Service> {
     for (prefix, service) in [
         ("W3SVC", Service::Web),
-        ("FTPSVC", Service::Ftp),
-        ("MSFTPSVC", Service::Ftp),
+        ("FTPSVC", Service::Other),
+        ("MSFTPSVC", Service::Other),
+        ("SMTPSVC", Service::Other),
+        ("NNTPSVC", Service::Other),
     ] {
         if let Some((kind, id)) = name.split_at_checked(prefix.len())
             && kind.eq_ignore_ascii_case(prefix)
@@ -112,8 +115,8 @@ fn site(path: &Path) -> Option<&str> {
         .filter(|(_, service)| *service == Service::Web)
         .map(|(name, _)| name)
 }
-pub(crate) fn in_ftp_folder(path: &Path) -> bool {
-    log_folder(path).is_some_and(|(_, service)| service == Service::Ftp)
+pub(crate) fn in_non_web_folder(path: &Path) -> bool {
+    log_folder(path).is_some_and(|(_, service)| service == Service::Other)
 }
 pub(crate) fn is_log_path(path: &Path) -> bool {
     let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
@@ -163,7 +166,7 @@ pub(crate) fn is_directory_input(path: &Path) -> bool {
     if is_log_path(path) {
         return true;
     }
-    if in_ftp_folder(path) {
+    if in_non_web_folder(path) {
         return false;
     }
     let mut head = Vec::new();
@@ -278,8 +281,8 @@ pub fn run(opts: &Options) -> Result<()> {
             .to_string_lossy()
             .replace(std::path::MAIN_SEPARATOR, "/");
         // Directory discovery never selects these, so only an explicit -f file gets here.
-        if in_ftp_folder(&file) {
-            stats.ftp += 1;
+        if in_non_web_folder(&file) {
+            stats.non_web += 1;
             continue;
         }
         let input = match File::open(&file) {
@@ -371,9 +374,9 @@ pub fn run(opts: &Options) -> Result<()> {
     ensure!(
         stats.files > 0 || stats.requests > 0,
         "{}",
-        if stats.ftp > 0 {
+        if stats.non_web > 0 {
             // auto-parse reports "No ... were found" as a skipped task.
-            "No IIS web logs were found; FTP logs are not supported"
+            "No IIS web logs were found; FTP and SMTP logs are not supported"
         } else {
             "No supported IIS W3C logs were found (expected a #Fields header with cs-uri-stem)"
         }
