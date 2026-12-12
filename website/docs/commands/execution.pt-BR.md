@@ -107,7 +107,7 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-A análise Sigma opcional inclui indicadores de solicitações NemesIIS e IIS2Bleed. Sondagens e tentativas sem sucesso podem gerar alertas. Verifique o status HTTP e os registros do servidor para confirmar a execução. `--sigma-rules` também carrega regras de correlação do Sigma. A correlação de IIS2Bleed incluída alerta quando uma solicitação de nome curto 8.3 é seguida de uma resposta parcial (intervalo de bytes) ao mesmo cliente.
+A análise Sigma opcional inclui indicadores de solicitações NemesIIS e IIS2Bleed. Sondagens e tentativas sem sucesso podem gerar alertas. Verifique o status HTTP e os registros do servidor para confirmar a execução. `--sigma-rules` também carrega regras de correlação do Sigma. A correlação de IIS2Bleed incluída alerta quando uma solicitação de nome curto 8.3 é seguida de uma resposta parcial (intervalo de bytes) ao mesmo cliente. O Juntei correlaciona as solicitações por servidor e site. Se o IIS omitir esses campos, agrupe os arquivos de log rotacionados de cada site em um diretório próprio.
 
 O Juntei ignora o tráfego do IIS identificável como FTP, SMTP ou NNTP. Como um servidor movimentado pode registrar milhões de solicitações, o [`super-timeline`](super-timeline.md) adiciona por padrão apenas os alertas Sigma; use `--include-iis-requests` para adicionar todas as solicitações.
 

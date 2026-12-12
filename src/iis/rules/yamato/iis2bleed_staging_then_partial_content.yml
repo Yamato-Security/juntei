@@ -2,12 +2,11 @@ title: IIS2Bleed CVE-2026-145705 Short-Name Staging Followed by a Partial-Conten
 id: fdac4a89-1a1d-4875-ac74-fdb3b7a126ed
 status: experimental
 description: |
-  Detects the IIS log pattern of the IIS2Bleed (CVE-2026-145705) web.config leak. A client
-  requests the 8.3 short name of a config file, which IIS caches and then refuses with a 404
-  and Win32 status 0, and the same client receives a 206 (Partial Content) reply: the
-  multi-range read whose extra part runs past the end of a cached file. Short-name 404s alone
-  also come from 8.3 enumeration scanners, and 206 replies alone from ordinary range requests,
-  so the pair is the signal. Both requests must fall in the same five-minute interval.
+  A short-name request returns 404 with Win32 status 0, followed by a 206
+  (Partial Content) reply to the same client on the same IIS server and site.
+  Juntei derives IISLogScope from the available server, site and log directory
+  information. The sequence warrants investigation. A 206 alone cannot prove
+  a multi-range read or disclosure of configuration data.
 references:
   - https://iis2bleed.com/
   - https://equixly.com/blog/2026/12/08/iis2bleed-cve-2026-145705-how-an-http-sys-crash-became-rce-on-iis/
@@ -20,12 +19,13 @@ tags:
   - attack.t1190
   - attack.collection
 correlation:
-  type: temporal
+  type: temporal_ordered
   rules:
     - iis2bleed_short_name_staging
     - iis2bleed_partial_content_reply
   group-by:
     - c-ip
+    - IISLogScope
   timespan: 5m
 falsepositives:
   - Authorized testing for CVE-2026-145705

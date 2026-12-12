@@ -20,7 +20,6 @@ use anyhow::{Context, Result, ensure};
 use clap::{ArgGroup, Args};
 use serde_json::{Map, Value, json};
 use std::{
-    collections::BTreeSet,
     fs::{self, File},
     io::BufReader,
     path::{Path, PathBuf},
@@ -217,8 +216,6 @@ pub fn run(opts: &Options) -> Result<()> {
     };
     ensure!(!files.is_empty(), "No IIS W3C log files were found");
     let scan = opts.scan.sigma || opts.scan.sigma_rules.is_some();
-    // Tags a kept correlation event with its row in `kept_rows`.
-    const KEPT_INDEX: &str = "JunteiKeptRow";
     let rules = if scan {
         sigma::load(opts.scan.sigma_rules.as_deref())?
     } else {
@@ -330,6 +327,9 @@ pub fn run(opts: &Options) -> Result<()> {
             row.insert("SourceLine".into(), json!(r.line));
             if let Some(alerts) = &mut alerts {
                 let event = r.event();
+                // Every base-rule hit for this physical source line shares one
+                // identity, even if another line has identical content and time.
+                let mut request = None;
                 for &(rule, d) in &detections {
                     if !rule.is_match(&event) {
                         continue;
@@ -337,14 +337,23 @@ pub fn run(opts: &Options) -> Result<()> {
                     if d.referenced
                         && let Some(timestamp) = r.datetime()
                     {
+                        let id = *request.get_or_insert_with(|| {
+                            kept_rows.push(row.clone());
+                            kept_rows.len() - 1
+                        });
                         let mut event = sigma::correlation_event(d, &event);
-                        event.insert(KEPT_INDEX, kept_rows.len() as i64);
+                        if d.correlation_fields.iter().any(|f| f == sigma::LOG_SCOPE) {
+                            event.insert(
+                                sigma::LOG_SCOPE,
+                                sigma::log_scope(&r, comp, web_site, relative)?,
+                            );
+                        }
+                        event.insert(sigma::REQUEST_ID, id as i64);
                         kept.push(sigma_rust::TimestampedEvent {
                             event,
                             timestamp,
                             rule,
                         });
-                        kept_rows.push(row.clone());
                     }
                     if d.standalone {
                         let mut hit = row.clone();
@@ -406,30 +415,7 @@ pub fn run(opts: &Options) -> Result<()> {
     );
     if let Some(alerts) = &mut alerts {
         // One alert per request that took part in a correlation, in request order.
-        let mut fired = BTreeSet::new();
-        let results = rules
-            .engine
-            .process_events(&kept)
-            .context("Evaluating IIS correlations")?;
-        for result in results.iter().filter(|r| r.matched) {
-            let c = result
-                .rule
-                .id
-                .as_deref()
-                .and_then(|id| id.parse::<usize>().ok())
-                .filter(|&c| c < rules.correlations.len())
-                .context("Unknown IIS correlation result")?;
-            for event in &result.events {
-                if let Some(i) = event
-                    .event
-                    .get(KEPT_INDEX)
-                    .and_then(|v| v.value_to_string().parse::<usize>().ok())
-                {
-                    fired.insert((i, c));
-                }
-            }
-        }
-        for (i, c) in fired {
+        for (i, c) in rules.fired(&kept).context("Evaluating IIS correlations")? {
             let rule = &rules.correlations[c].rule;
             let mut hit = kept_rows[i].clone();
             for (key, v) in [

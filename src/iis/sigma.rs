@@ -14,13 +14,58 @@
 use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
 use serde_yaml_ng::{Mapping, Value};
-use sigma_rust::{CorrelationEngine, Event, Rule, SigmaCorrelationRule};
+use sigma_rust::{
+    CorrelationEngine, Event, Rule, SigmaCorrelationRule, TimestampedEvent,
+    correlation::CorrelationType,
+};
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeSet, HashMap, HashSet},
     fs,
     path::Path,
 };
 use walkdir::WalkDir;
+
+pub(super) const REQUEST_ID: &str = "JunteiKeptRow";
+pub(super) const LOG_SCOPE: &str = "IISLogScope";
+
+/// Keep the recorded W3C fields intact. The built-in correlation needs an
+/// identity even for the common layouts that omit server or site names.
+pub(super) fn log_scope(
+    record: &super::w3c::Record<'_>,
+    computer: Option<&str>,
+    folder_site: Option<&str>,
+    relative: &Path,
+) -> Result<String> {
+    let recorded_site = record.get("s-sitename");
+    let site = if recorded_site.is_empty() {
+        folder_site.unwrap_or_default()
+    } else {
+        recorded_site
+    };
+    // W3SVC without a numeric suffix is a central log, not one site's ID.
+    let unknown_site = site.is_empty() || site.eq_ignore_ascii_case("W3SVC");
+    let server_ip = record.get("s-ip");
+    let host = record.get("cs-host");
+    let binding = unknown_site.then(|| {
+        let host = if host.is_empty() {
+            record.get("cs(host)")
+        } else {
+            host
+        };
+        (host.to_ascii_lowercase(), record.get("s-port"))
+    });
+    // A shared server address or a repeated W3SVC1 folder name is insufficient
+    // to join different evidence trees. Keep rotated files in one folder together.
+    let folder = (computer.is_none() || unknown_site)
+        .then(|| relative.parent().unwrap_or(Path::new("")).to_string_lossy());
+    Ok(serde_json::to_string(&(
+        computer.map(str::to_ascii_lowercase),
+        server_ip.to_ascii_lowercase(),
+        site.to_ascii_lowercase(),
+        binding,
+        folder,
+    ))?)
+}
 
 pub(super) struct Detection {
     pub source: String,
@@ -38,13 +83,15 @@ pub(super) struct Detection {
 pub(super) struct Correlation {
     pub rule: SigmaCorrelationRule,
     pub source: String,
+    /// Base rule indices in the correlation's declared order.
+    steps: Vec<usize>,
 }
 
 #[derive(Default)]
 pub(super) struct RuleSet {
     detections: Vec<Detection>,
     pub correlations: Vec<Correlation>,
-    pub engine: CorrelationEngine,
+    engine: CorrelationEngine,
 }
 
 impl RuleSet {
@@ -60,6 +107,136 @@ impl RuleSet {
             .map(|(i, d)| (&self.engine.base_rules[&i.to_string()], d))
             .collect()
     }
+
+    pub fn fired(&self, kept: &[TimestampedEvent]) -> Result<BTreeSet<(usize, usize)>> {
+        let mut fired = BTreeSet::new();
+        for result in self
+            .engine
+            .process_events(kept)?
+            .iter()
+            .filter(|r| r.matched)
+        {
+            let c = result
+                .rule
+                .id
+                .as_deref()
+                .and_then(|id| id.parse::<usize>().ok())
+                .filter(|&c| c < self.correlations.len())
+                .context("Unknown IIS correlation result")?;
+            let mut rows = result
+                .events
+                .iter()
+                .map(|e| {
+                    e.event
+                        .get(REQUEST_ID)
+                        .context("Missing IIS request identity")?
+                        .value_to_string()
+                        .parse::<usize>()
+                        .context("Invalid IIS request identity")
+                })
+                .collect::<Result<Vec<_>>>()?;
+            let kind = &result.rule.correlation.correlation_type;
+            // Hits from one request are consecutive, including after the engine's
+            // stable timestamp sort. Only overlapping temporal rules need a second
+            // check that each step can be supplied by a different source line.
+            if matches!(
+                kind,
+                CorrelationType::Temporal | CorrelationType::TemporalOrdered
+            ) && rows.windows(2).any(|pair| pair[0] == pair[1])
+            {
+                let steps: Vec<_> = self.correlations[c]
+                    .steps
+                    .iter()
+                    .map(|i| &self.engine.base_rules[&i.to_string()])
+                    .collect();
+                let mut hits = result.events.iter();
+                let candidates: Vec<Vec<_>> = rows
+                    .chunk_by(|a, b| a == b)
+                    .map(|group| {
+                        let mut choices = Vec::new();
+                        for event in hits.by_ref().take(group.len()) {
+                            for (step, base) in steps.iter().enumerate() {
+                                if std::ptr::eq(*base, event.rule) {
+                                    choices.push(step);
+                                }
+                            }
+                        }
+                        choices
+                    })
+                    .collect();
+                rows.dedup();
+                if *kind == CorrelationType::TemporalOrdered {
+                    retain_ordered(&mut rows, &candidates, steps.len());
+                } else if !distinct_steps(&candidates, steps.len()) {
+                    continue;
+                }
+            }
+            fired.extend(rows.into_iter().map(|i| (i, c)));
+        }
+        Ok(fired)
+    }
+}
+
+/// Each request can advance the sequence by at most one step. Keep it if
+/// some step has a complete prefix before it and a complete suffix after it.
+fn retain_ordered(rows: &mut Vec<usize>, candidates: &[Vec<usize>], steps: usize) {
+    let mut next = 0;
+    let mut prefix = Vec::with_capacity(rows.len());
+    for choices in candidates {
+        prefix.push(next);
+        if choices.contains(&next) {
+            next += 1;
+        }
+    }
+    let mut suffix = steps;
+    let mut keep = vec![false; rows.len()];
+    for (i, choices) in candidates.iter().enumerate().rev() {
+        keep[i] = choices.iter().any(|&j| j <= prefix[i] && j + 1 >= suffix);
+        if suffix > 0 && choices.contains(&(suffix - 1)) {
+            suffix -= 1;
+        }
+    }
+    let mut flags = keep.into_iter();
+    rows.retain(|_| flags.next() == Some(true));
+}
+
+/// For unordered correlations, find a distinct request for each step. A greedy
+/// first match fails for [A or B, A]. Reassign earlier choices along a path
+/// to a free step, without recursing on the length of a user-supplied rule.
+fn distinct_steps(candidates: &[Vec<usize>], steps: usize) -> bool {
+    if candidates.len() < steps {
+        return false;
+    }
+    let mut owner = vec![None; steps];
+    let mut matched = 0;
+    for row in 0..candidates.len() {
+        let mut pending = vec![(row, None)];
+        let mut via = vec![None; steps];
+        'search: while let Some((request, previous)) = pending.pop() {
+            for &step in &candidates[request] {
+                if via[step].is_some() {
+                    continue;
+                }
+                via[step] = Some((request, previous));
+                if let Some(other) = owner[step] {
+                    pending.push((other, Some(step)));
+                } else {
+                    let mut free = Some(step);
+                    while let Some(i) = free {
+                        let (request, previous) = via[i].expect("visited step on matching path");
+                        owner[i] = Some(request);
+                        free = previous;
+                    }
+                    matched += 1;
+                    if matched == steps {
+                        return true;
+                    }
+                    break 'search;
+                }
+            }
+        }
+    }
+    false
 }
 
 /// A rule file's correlation, before its references are resolved.
@@ -233,7 +410,11 @@ fn targets(bases: &[&Rule], references: &[String]) -> Option<Vec<usize>> {
         }
         bound.insert(i, label);
     }
-    Some(bound.into_keys().collect())
+    let by_label: HashMap<_, _> = bound.into_iter().map(|(i, label)| (label, i)).collect();
+    references
+        .iter()
+        .map(|r| by_label.get(r.as_str()).copied())
+        .collect()
 }
 
 /// Keep the correlations whose base rules are all loaded, and mark those rules. A user rule
@@ -255,8 +436,10 @@ fn resolve(rules: &mut RuleSet, pending: Vec<Pending>, custom: &mut usize) -> Re
             continue;
         };
         let index = rules.correlations.len();
-        for t in targets {
-            referenced[t].push(index);
+        for &t in &targets {
+            if referenced[t].last() != Some(&index) {
+                referenced[t].push(index);
+            }
         }
         if !p.bundled {
             *custom += 1;
@@ -264,6 +447,7 @@ fn resolve(rules: &mut RuleSet, pending: Vec<Pending>, custom: &mut usize) -> Re
         rules.correlations.push(Correlation {
             rule: p.rule,
             source: p.source,
+            steps: targets,
         });
     }
     // Correlation IDs are optional. Give only the engine's copy an internal index
@@ -271,6 +455,20 @@ fn resolve(rules: &mut RuleSet, pending: Vec<Pending>, custom: &mut usize) -> Re
     for (i, c) in rules.correlations.iter().enumerate() {
         let mut compiled = c.rule.clone();
         compiled.id = Some(i.to_string());
+        // sigma-rust receives one hit per matching base rule. Count distinct
+        // requests before testing the threshold, including upper bounds and eq.
+        if compiled.correlation.correlation_type == CorrelationType::EventCount && c.steps.len() > 1
+        {
+            compiled.correlation.correlation_type = CorrelationType::ValueCount;
+            if let Some(aliases) = &mut compiled.correlation.aliases {
+                aliases.aliases.remove(REQUEST_ID);
+            }
+            compiled
+                .correlation
+                .condition
+                .get_or_insert_with(Default::default)
+                .field = Some(REQUEST_ID.into());
+        }
         rules.engine.add_correlation_rule(compiled);
     }
     for (detection, by) in rules.detections.iter_mut().zip(referenced) {
