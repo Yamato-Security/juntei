@@ -12,7 +12,7 @@
 **Dependencies:**
 
 - Updated Rust crates and Yamato Security parser dependencies, including the EVTX reader,
-  directory traversal, HTTPS downloads, ZIP handling and the Sigma engine.
+  directory traversal, HTTPS downloads, ZIP handling and the Sigma engine (`sigma-rust` v0.7.4).
 
 ## 1.2.0 [2026/12/06] - Momiji Release
 
