@@ -7,7 +7,7 @@ serta `WebCacheV01.dat`, tempat Internet Explorer dan Edge lama menyimpan riwaya
 dan `Windows.edb`, indeks Windows Search.
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -27,7 +27,7 @@ Options:
 ## `parse-ese srum` { #parse-ese-srum }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -62,7 +62,7 @@ Lihat [SRUM](../artifacts/srum.md).
 ## `parse-ese ual` { #parse-ese-ual }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -95,7 +95,7 @@ Lihat [Pencatatan Akses Pengguna (UAL)](../artifacts/ual.md).
 ## `parse-ese webcache` { #parse-ese-webcache }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

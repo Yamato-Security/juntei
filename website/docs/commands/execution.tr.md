@@ -6,7 +6,7 @@ kapsayıcısı kullanır; özel Jump Lists farklı bir ikili düzen kullanır. H
 komutuna aittir.
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -16,6 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
+  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -31,7 +32,7 @@ Options:
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -65,7 +66,7 @@ Bkz. [Defender Tespit Geçmişi](../artifacts/defender-history.md).
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -97,10 +98,26 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 Çıkarma işlemi ikili güvenlik akışlarını korur ve ayrıca sahiplik, izinler ve SDDL içeren okunabilir
 `.security_descriptor.txt` raporları oluşturur. Bkz. [Defender Karantinası](../artifacts/defender-quarantine.md).
 
+## `parse-file iis` { #parse-file-iis }
+
+Her IIS W3C isteği o sırada geçerli olan alan başlığına göre ayrıştırılır. Zaman UTC cinsindendir. Yol ve sorgunun kodlaması korunur. Kaynak dosya ve satır numarası kanıtı bulmayı sağlar.
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+İsteğe bağlı Sigma taraması NemesIIS ve IIS2Bleed istek göstergelerini içerir. Yoklama ve başarısız girişimler de uyarı oluşturabilir. Kod yürütüldüğünü doğrulamak için HTTP durumunu ve uç nokta kanıtlarını inceleyin. `--sigma-rules` Sigma korelasyon kurallarını da yükler. Yerleşik IIS2Bleed korelasyonu, 8.3 kısa ad isteğinin ardından aynı istemciye bir aralık yanıtı gönderildiğinde uyarı verir. Juntei istekleri sunucu ve siteye göre eşleştirir. IIS bu alanları kaydetmiyorsa her sitenin dönüşümlü günlük dosyalarını o siteye ait ayrı bir dizinde bir arada tutun.
+
+Juntei, IIS günlüklerinde FTP, SMTP veya NNTP olarak tanımlanabilen trafiği atlar. Yoğun bir sunucu milyonlarca istek kaydedebildiğinden [`super-timeline`](super-timeline.md) varsayılan olarak yalnızca Sigma uyarılarını ekler; tüm istekleri eklemek için `--include-iis-requests` kullanın.
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -134,7 +151,7 @@ Bkz. [Jump Lists](../artifacts/jump-lists.md).
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -168,7 +185,7 @@ Bkz. [LNK Kısayolları](../artifacts/lnk.md).
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -233,7 +250,7 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -269,7 +286,7 @@ Bkz. [Prefetch](../artifacts/prefetch.md).
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -305,7 +322,7 @@ Bkz. [RDP Bitmap Önbelleği](../artifacts/rdp-cache.md).
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

@@ -256,6 +256,8 @@ pub struct Counts {
     pub unresolved_time_zones: u64,
     pub unsupported_records: u64,
     pub interpreted_times_omitted: u64,
+    /// Raw IIS request rows, left out unless `--include-iis-requests` is given.
+    pub iis_requests_omitted: u64,
     pub duplicate_events: u64,
     /// 8.3 short-name FN events that repeated their long name's times.
     pub short_name_duplicates: u64,
@@ -273,6 +275,7 @@ impl Counts {
         self.unresolved_time_zones += other.unresolved_time_zones;
         self.unsupported_records += other.unsupported_records;
         self.interpreted_times_omitted += other.interpreted_times_omitted;
+        self.iis_requests_omitted += other.iis_requests_omitted;
         self.duplicate_events += other.duplicate_events;
         self.short_name_duplicates += other.short_name_duplicates;
         self.merged_events += other.merged_events;

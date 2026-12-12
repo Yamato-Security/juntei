@@ -6,7 +6,7 @@ die PST-, OST-, MSG- und OFT-Dateien von Outlook sowie die Indexdateien des Papi
 binäres Layout. Beide gehören zum selben Artefaktbefehl.
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -16,6 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
+  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -31,7 +32,7 @@ Options:
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -65,7 +66,7 @@ Ein Datensatz je Ressource jeder Erkennung, einschließlich Bedrohungen, die Def
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -97,10 +98,26 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 Die Extraktion bewahrt binäre Sicherheitsstreams und erstellt zusätzlich lesbare `.security_descriptor.txt`-Berichte mit
 Besitzer, Berechtigungen und SDDL. Siehe [Defender-Quarantäne](../artifacts/defender-quarantine.md).
 
+## `parse-file iis` { #parse-file-iis }
+
+Für jede Anfrage gilt die zuletzt gelesene Feldliste des IIS-W3C-Protokolls. Zeitangaben sind UTC. Pfad und Abfrage behalten ihre ursprüngliche Kodierung. Quelldatei und Zeilennummer verweisen auf den Beleg.
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+Der optionale Sigma-Scan enthält Regeln für NemesIIS und IIS2Bleed. Auch Sondierungen und fehlgeschlagene Versuche können Treffer auslösen. HTTP-Status und Endpunktdaten helfen zu klären, ob Code ausgeführt wurde. `--sigma-rules` lädt auch Sigma-Korrelationsregeln. Die mitgelieferte IIS2Bleed-Korrelation meldet eine Anfrage nach einem 8.3-Kurznamen, auf die derselbe Client eine Bereichsantwort erhält. Juntei verknüpft Anfragen nach Server und Website. Fehlen diese Felder im IIS-Protokoll, legen Sie die rotierten Protokolle jeder Website zusammen in einem eigenen Verzeichnis ab.
+
+Juntei überspringt erkennbaren FTP-, SMTP- und NNTP-Verkehr von IIS. Da ein stark genutzter Server Millionen Anfragen protokollieren kann, fügt [`super-timeline`](super-timeline.md) standardmäßig nur die Sigma-Treffer hinzu; mit `--include-iis-requests` kommen alle Anfragen hinzu.
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -134,7 +151,7 @@ Siehe [Jump Lists](../artifacts/jump-lists.md).
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -168,7 +185,7 @@ Siehe [LNK-Verknüpfungen](../artifacts/lnk.md).
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -233,7 +250,7 @@ Geben Sie ohne `-o` die Option `-t` an, um Datensätze auf stdout zu schreiben; 
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -269,7 +286,7 @@ Siehe [Prefetch](../artifacts/prefetch.md).
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -305,7 +322,7 @@ Siehe [RDP-Bitmap-Cache](../artifacts/rdp-cache.md).
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

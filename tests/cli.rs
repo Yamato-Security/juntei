@@ -238,7 +238,10 @@ fn banner_and_help() {
     assert!(r.stdout.contains("by Yamato Security"));
     assert!(r.stdout.contains("parse-registry"));
     // The release name follows the version, and the usage follows them.
-    let version = format!("Version: {} (Momiji Release)", env!("CARGO_PKG_VERSION"));
+    let version = format!(
+        "Version: {} (IIS Armageddon Release)",
+        env!("CARGO_PKG_VERSION")
+    );
     assert!(
         r.stdout
             .contains(&format!("{version}\n\nUsage: juntei <COMMAND>")),
@@ -257,7 +260,10 @@ fn banner_and_help() {
     let r = run(&["--version"]);
     assert_eq!(
         r.stdout,
-        format!("juntei {} (Momiji Release)\n", env!("CARGO_PKG_VERSION"))
+        format!(
+            "juntei {} (IIS Armageddon Release)\n",
+            env!("CARGO_PKG_VERSION")
+        )
     );
 }
 
@@ -276,7 +282,10 @@ fn banner_is_logo_blank_version_and_start_time_then_blank() {
         }
         out
     };
-    let version = format!("Version: {} (Momiji Release)", env!("CARGO_PKG_VERSION"));
+    let version = format!(
+        "Version: {} (IIS Armageddon Release)",
+        env!("CARGO_PKG_VERSION")
+    );
     // The help screen: the logo, a blank line, the version, a blank line and the usage.
     let help = plain(&run(&[]).stdout);
     assert!(
@@ -748,7 +757,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "shellbags" => "FileAndFolderOpening",
             "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
             "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-            "networks" => "NetworkActivity",
+            "iis" | "networks" => "NetworkActivity",
             "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
             "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => {
                 "Persistence"
@@ -798,6 +807,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "lnk"
             | "jump-lists"
             | "defender-history"
+            | "iis"
             | "defender-quarantine"
             | "outlook"
             | "powershell-history"
@@ -1153,7 +1163,7 @@ fn auto_parse_csv_json_and_jsonl_export_the_same_native_siem_records() {
                     .iter()
                     .filter(|task| task["Purpose"] == "json_timeline")
                     .count(),
-                49
+                50
             );
             assert!(
                 output
@@ -1299,7 +1309,7 @@ fn auto_parse_csv_manifest_includes_failed_and_skipped_tasks() {
     ]);
     assert_eq!(r.code, 1, "stdout:\n{}\nstderr:\n{}", r.stdout, r.stderr);
     let (_, tasks) = csv_rows(&output.join("manifest.csv"));
-    assert_eq!(tasks.len(), 98);
+    assert_eq!(tasks.len(), 100);
     assert!(tasks.iter().any(|task| task["Status"] == "skipped"));
     let failed = tasks
         .iter()
@@ -18772,7 +18782,11 @@ fn registry_auditpol_csv_and_summary() {
 
 #[test]
 fn registry_auditpol_layouts_and_errors() {
-    let dir = tempfile::tempdir().unwrap();
+    // A runner's temporary path can contain either fixture name.
+    let dir = tempfile::Builder::new()
+        .prefix("xp-odd-")
+        .tempdir()
+        .unwrap();
     // Windows XP's layout with auditing off; an unknown layout; no PolAdtEv
     let mut xp = 0u32.to_le_bytes().to_vec();
     for v in [3u32, 1, 2, 0, 0, 3, 3, 0, 1, 9] {
@@ -18794,7 +18808,7 @@ fn registry_auditpol_layouts_and_errors() {
     let records = auditpol_read(&["-d", dir.path().to_str().unwrap()]);
     let odd: Vec<&Value> = records
         .iter()
-        .filter(|r| r["SourcePath"].as_str().unwrap().contains("odd"))
+        .filter(|r| Path::new(r["SourcePath"].as_str().unwrap()).ends_with("odd/SECURITY"))
         .collect();
     assert_eq!(odd.len(), 1);
     assert_eq!(
@@ -18807,7 +18821,7 @@ fn registry_auditpol_layouts_and_errors() {
     );
     let xp: Vec<&Value> = records
         .iter()
-        .filter(|r| r["SourcePath"].as_str().unwrap().contains("xp"))
+        .filter(|r| Path::new(r["SourcePath"].as_str().unwrap()).ends_with("xp/SECURITY"))
         .collect();
     assert_eq!(xp.len(), 9);
     assert!(xp.iter().all(|r| r["Layout"] == "categories"

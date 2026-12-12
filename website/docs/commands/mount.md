@@ -32,7 +32,7 @@ The image is opened read-only and the mount refuses writes. A VHDX that was not 
 ## Usage
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

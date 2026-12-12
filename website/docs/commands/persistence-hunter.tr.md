@@ -18,7 +18,7 @@ ve PowerShell projelerini açıklar.
 ## Kullanım { #usage }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

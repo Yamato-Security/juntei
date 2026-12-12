@@ -6,7 +6,7 @@ detection history နှင့် quarantine၊ PowerShell မှတ်တမ်
 ညွှန်ကြားချက်တစ်ခုတည်းတွင် ပါဝင်သည်။
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -16,6 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
+  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -31,7 +32,7 @@ Options:
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -65,7 +66,7 @@ Detection တစ်ခုစီ၏ resource တစ်ခုလျှင် recor
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -97,10 +98,26 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 ထုတ်ယူခြင်း (extraction) သည် binary security stream များကို ထိန်းသိမ်းထားပြီး ပိုင်ဆိုင်မှု၊ ခွင့်ပြုချက်များနှင့် SDDL
 ပါဝင်သော ဖတ်ရှုနိုင်သည့် `.security_descriptor.txt` အစီရင်ခံစာများကိုလည်း ဖန်တီးပေးသည်။ [Defender သီးခြားခွဲထားသော ဒေတာ](../artifacts/defender-quarantine.md) ကို ကြည့်ပါ။
 
+## `parse-file iis` { #parse-file-iis }
+
+IIS W3C တောင်းဆိုချက်တစ်ခုစီကို ထိုအချိန်ရှိ အကွက်အမည်များအတိုင်း ဖတ်သည်။ အချိန်ကို UTC ဖြင့်ပြပြီး လမ်းကြောင်းနှင့် query ၏ မူရင်း encoding ကို ထိန်းထားသည်။ မူရင်းဖိုင်နှင့် စာကြောင်းနံပါတ်ဖြင့် သက်သေကို ရှာနိုင်သည်။
+
+```sh
+juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
+juntei auto-parse -d evidence -o parsed --sigma
+```
+
+လိုအပ်လျှင် Sigma ဖြင့် စစ်ဆေးနိုင်ပြီး NemesIIS နှင့် IIS2Bleed တောင်းဆိုချက်ဆိုင်ရာ အညွှန်းများ ပါဝင်သည်။ စမ်းသပ်မှု သို့မဟုတ် မအောင်မြင်သော ကြိုးပမ်းမှုလည်း သတိပေးချက် ထွက်နိုင်သည်။ ကုဒ် အလုပ်လုပ်ခဲ့ခြင်းကို HTTP အခြေအနေနှင့် စက်ပေါ်ရှိ သက်သေဖြင့် အတည်ပြုပါ။ `--sigma-rules` ဖြင့် Sigma correlation စည်းမျဉ်းများကိုလည်း ဖွင့်နိုင်သည်။ ပါဝင်သော IIS2Bleed correlation စည်းမျဉ်းသည် 8.3 အတိုအမည် တောင်းဆိုချက်နောက်တွင် တူညီသော client ထံ byte-range တုံ့ပြန်ချက် ပြန်သွားသည့်အခါ သတိပေးသည်။ Juntei သည် ဆာဗာနှင့် ဝဘ်ဆိုက်အလိုက် တောင်းဆိုချက်များကို တွဲဖက်သည်။ IIS တွင် ထိုအချက်အလက်များ မပါလျှင် ဝဘ်ဆိုက်တစ်ခုစီအတွက် သီးခြားဖိုင်တွဲထားပြီး ထိုဆိုက်၏ မှတ်တမ်းဖိုင်အဟောင်းနှင့် အသစ်များကို အတူသိမ်းပါ။
+
+Juntei သည် IIS မှတ်တမ်းများထဲတွင် FTP၊ SMTP သို့မဟုတ် NNTP ဟု ခွဲခြားနိုင်သော traffic ကို ကျော်သွားပါသည်။ အသုံးများသော server တစ်ခုသည် တောင်းဆိုချက် သန်းပေါင်းများစွာကို မှတ်တမ်းတင်နိုင်သောကြောင့် [`super-timeline`](super-timeline.md) သည် မူလအားဖြင့် Sigma သတိပေးချက်များကိုသာ ထည့်ပါသည်။ တောင်းဆိုချက်အားလုံးကို ထည့်ရန် `--include-iis-requests` ကို သုံးပါ။
+
+[IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
+
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -134,7 +151,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -168,7 +185,7 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -233,7 +250,7 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -269,7 +286,7 @@ juntei parse-file prefetch -d evidence/ -T -o prefetch-timeline.csv
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -305,7 +322,7 @@ juntei parse-file rdp-cache -f Cache0000.bin --extract rdp-cache/ --collage-only
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.2.0 (Momiji Release)
+Version: 1.3.0 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

@@ -1,6 +1,6 @@
 [package]
 name = "juntei"
-version = "1.2.0"
+version = "1.3.0"
 repository = "https://github.com/Yamato-Security/juntei"
 authors = ["Yamato Security @SecurityYamato"]
 description = "Windows forensics artifact parser"
@@ -30,13 +30,14 @@ winresource = "0.1.34"
 # own and follow their main branches: Cargo.lock records the commits used, and `cargo update`
 # moves to the latest.
 [dependencies]
+sigma-rust = { git = "https://github.com/Yamato-Security/sigma-rust", tag = "v0.7.4" }
 # Portable file-based YARA scanning; keep the evaluator aligned with Kumade.
 boreal = { version = "=1.4.0", default-features = false, features = ["hash", "object", "authenticode"] }
 boreal-parser = "=1.2.0"
 anyhow = "1"
-walkdir = "2.5"
-ureq = { version = "3.5", default-features = false, features = ["rustls"] }
-zip = { version = "9.8", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+walkdir = "3.1"
+ureq = { version = "3.6", default-features = false, features = ["rustls"] }
+zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 # Amcache parsing and output: Yamato Security's ys-amcache-parser (Apache-2.0).
 amcache-forensic = { package = "ys-amcache-parser", git = "https://github.com/Yamato-Security/ys-amcache-parser" }
 bytesize = "2"
@@ -67,11 +68,12 @@ rayon = "1.12"
 # YAML profiles, and inspect embedded PE certificate metadata without a runtime.
 sha2 = "0.11"
 quick-xml = "0.42"
+encoding_rs = "0.8"
 serde_yaml_ng = "0.10"
 cms = "0.2"
 x509-cert = "0.2"
 der = { version = "0.7", features = ["alloc", "std"] }
-evtx = { version = "0.12.3", default-features = false }
+evtx = { version = "0.16.1", default-features = false }
 goblin = "0.10"
 sha1 = "0.11"
 # LNK parsing: Yamato Security's ys-lnk-parser, a fork of sootmark-shell (MIT OR Apache-2.0),
@@ -132,7 +134,7 @@ flate2 = "1"
 
 [dev-dependencies]
 # Build synthetic Outlook files for end-to-end export regressions.
-cfb = "0.16"
+cfb = "0.17"
 
 [profile.release]
 lto = "fat"

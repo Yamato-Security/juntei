@@ -99,12 +99,12 @@ jobs:
           toolchain: stable
           targets: ${{ matrix.info.target }}
 
-      # Juntei has no C dependencies, so the musl builds need only the musl tools.
+      # The TLS provider includes native code. Build it with the musl toolchain for static targets.
       - name: Install musl tools
         if: contains(matrix.info.target, 'linux-musl')
         run: |
           sudo apt-get update
-          sudo apt-get install -y musl-tools
+          sudo apt-get install -y musl-tools cmake
 
       # No RUSTFLAGS here: it would replace .cargo/config.toml's static C runtime for Windows.
       - name: Build Juntei binary

@@ -471,7 +471,7 @@ impl Collector {
             let Ok(mut chunk_data) = EvtxChunkData::new(data.to_vec(), false) else {
                 return out;
             };
-            // evtx 0.12.3 stops at the first matching last ID. Constrain its temporary
+            // The EVTX reader stops at the first matching last ID. Constrain its temporary
             // view to the structurally verified records and use an unused ID as its stop marker.
             let Some(last) = records.allocated().last() else {
                 return out;

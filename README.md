@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei currently supports 47 of the most popular Windows forensic artifacts and we continue to add more.
+Juntei currently supports 48 of the most popular Windows forensic artifacts and we continue to add more.
 
 Use `juntei auto-parse -d <EVIDENCE> -o <OUTPUT>` to discover multiple collected Windows systems
 and parse every supported artifact in parallel. It groups results by computer and artifact category,
@@ -190,6 +190,7 @@ for coverage reporting, resource limits, and interpreting matches.
 
 | Artifact | Type |
 | --- | --- |
+| **IIS W3C access logs** — HTTP requests, responses and optional Sigma alerts with source line numbers. | File |
 | **Networks** (`SOFTWARE`, `SYSTEM`) — Networks joined with first and last connection times in UTC, gateway MAC addresses and DNS suffixes, interfaces and DHCP leases, shares, port proxies and persistent routes. | Registry |
 
 ### Security Products
