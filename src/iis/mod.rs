@@ -224,6 +224,7 @@ pub fn run(opts: &Options) -> Result<()> {
     } else {
         sigma::RuleSet::default()
     };
+    let detections = rules.detections();
     let label = match opts.code_page {
         932 => "shift_jis".to_string(),
         936 => "gbk".into(),
@@ -329,8 +330,8 @@ pub fn run(opts: &Options) -> Result<()> {
             row.insert("SourceLine".into(), json!(r.line));
             if let Some(alerts) = &mut alerts {
                 let event = r.event();
-                for d in &rules.detections {
-                    if !d.rule.is_match(&event) {
+                for &(rule, d) in &detections {
+                    if !rule.is_match(&event) {
                         continue;
                     }
                     if d.referenced
@@ -341,17 +342,17 @@ pub fn run(opts: &Options) -> Result<()> {
                         kept.push(sigma_rust::TimestampedEvent {
                             event,
                             timestamp,
-                            rule: &d.rule,
+                            rule,
                         });
                         kept_rows.push(row.clone());
                     }
                     if d.standalone {
                         let mut hit = row.clone();
                         for (key, v) in [
-                            ("RuleTitle", json!(d.rule.title)),
-                            ("RuleID", json!(d.rule.id)),
+                            ("RuleTitle", json!(rule.title)),
+                            ("RuleID", json!(rule.id)),
                             ("Level", json!(d.level)),
-                            ("RuleAuthor", json!(d.rule.author)),
+                            ("RuleAuthor", json!(rule.author)),
                             ("RuleSource", json!(d.source)),
                         ] {
                             hit.insert(key.into(), v);
@@ -406,19 +407,25 @@ pub fn run(opts: &Options) -> Result<()> {
     if let Some(alerts) = &mut alerts {
         // One alert per request that took part in a correlation, in request order.
         let mut fired = BTreeSet::new();
-        for (c, correlation) in rules.correlations.iter().enumerate() {
-            let results = correlation.engine.process_events(&kept).with_context(|| {
-                format!("Evaluating correlation rule {:?}", correlation.rule.title)
-            })?;
-            for result in results.iter().filter(|r| r.matched) {
-                for event in &result.events {
-                    if let Some(i) = event
-                        .event
-                        .get(KEPT_INDEX)
-                        .and_then(|v| v.value_to_string().parse::<usize>().ok())
-                    {
-                        fired.insert((i, c));
-                    }
+        let results = rules
+            .engine
+            .process_events(&kept)
+            .context("Evaluating IIS correlations")?;
+        for result in results.iter().filter(|r| r.matched) {
+            let c = result
+                .rule
+                .id
+                .as_deref()
+                .and_then(|id| id.parse::<usize>().ok())
+                .filter(|&c| c < rules.correlations.len())
+                .context("Unknown IIS correlation result")?;
+            for event in &result.events {
+                if let Some(i) = event
+                    .event
+                    .get(KEPT_INDEX)
+                    .and_then(|v| v.value_to_string().parse::<usize>().ok())
+                {
+                    fired.insert((i, c));
                 }
             }
         }

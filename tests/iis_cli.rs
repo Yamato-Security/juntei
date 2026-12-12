@@ -231,6 +231,140 @@ fn custom_correlations_refer_to_bundled_rules_by_id() {
 }
 
 #[test]
+fn correlations_use_registered_rule_names_even_when_the_named_rule_has_no_hits() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("access.log");
+    let rules = dir.path().join("rules.yml");
+    let successes = r#"title: Sign-in succeeded
+name: signin
+logsource: {category: webserver}
+detection:
+  selection: {sc-status: 200}
+  condition: selection
+---
+title: signin
+name: denial
+logsource: {category: webserver}
+detection:
+  selection: {sc-status: 403}
+  condition: selection
+---
+title: Two successes
+correlation:
+  type: event_count
+  rules: signin
+  group-by: c-ip
+  timespan: 5m
+  condition: {gte: 2}
+"#;
+    let denials = r#"---
+title: Two denials
+correlation:
+  type: event_count
+  rules: denial
+  generate: true
+  group-by: c-ip
+  timespan: 5m
+  condition: {gte: 2}
+"#;
+    for (name, additional, status, expected) in [
+        // A shadowed title is still an independent detection.
+        ("standalone", "", 403, vec!["signin", "signin"]),
+        // Even when denials feed a second correlation, they are never successes.
+        (
+            "denied",
+            denials,
+            403,
+            vec!["signin", "signin", "Two denials", "Two denials"],
+        ),
+        (
+            "granted",
+            denials,
+            200,
+            vec!["Two successes", "Two successes"],
+        ),
+    ] {
+        fs::write(&rules, format!("{successes}{additional}")).unwrap();
+        fs::write(
+            &file,
+            format!(
+                "#Fields: date time c-ip cs-method cs-uri-stem sc-status\n\
+                 2026-12-10 01:00:00 192.0.2.1 GET /login {status}\n\
+                 2026-12-10 01:00:01 192.0.2.1 GET /login {status}\n"
+            ),
+        )
+        .unwrap();
+        let out = dir.path().join(name);
+        success(run(
+            &file,
+            &out,
+            &["--sigma-rules", rules.to_str().unwrap(), "-t", "jsonl"],
+        ));
+        let alerts = rows(&out, "SigmaAlerts", "jsonl");
+        let titles: Vec<_> = alerts
+            .iter()
+            .map(|r| r["RuleTitle"].as_str().unwrap())
+            .collect();
+        assert_eq!(titles, expected);
+        assert!(alerts.iter().all(|r| r["RuleID"].is_null()));
+    }
+}
+
+#[test]
+fn legacy_title_aliases_keep_only_complete_ordered_evidence() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("access.log");
+    let rules = dir.path().join("legacy.yml");
+    let out = dir.path().join("out");
+    fs::write(
+        &file,
+        "#Fields: date time c-ip cs-method cs-uri-stem sc-status\n\
+         2026-12-10 01:00:00 192.0.2.1 GET /end 200\n\
+         2026-12-10 01:00:01 192.0.2.1 GET /start 200\n\
+         2026-12-10 01:00:02 192.0.2.1 GET /end 200\n\
+         2026-12-10 01:04:00 192.0.2.1 GET /start 200\n",
+    )
+    .unwrap();
+    fs::write(
+        &rules,
+        r#"title: Begin
+name: open_request
+logsource: {category: webserver}
+detection:
+  selection: {cs-uri-stem: /start}
+  condition: selection
+---
+title: End
+name: Begin
+logsource: {category: webserver}
+detection:
+  selection: {cs-uri-stem: /end}
+  condition: selection
+---
+title: Session pair
+id: 204121e1-9021-4814-821f-ccc34e4b2801
+correlation:
+  type: temporal_ordered
+  rules: [Begin, End]
+  aliases:
+    client: {Begin: c-ip, End: c-ip}
+  group-by: client
+  timespan: 5m
+"#,
+    )
+    .unwrap();
+    success(run(
+        &file,
+        &out,
+        &["--sigma-rules", rules.to_str().unwrap(), "-t", "jsonl"],
+    ));
+    assert_eq!(
+        alert_lines(&out),
+        expected(&[("204121e1-9021-4814-821f-ccc34e4b2801", &[3, 4])])
+    );
+}
+
+#[test]
 fn custom_rules_enable_scan_and_leave_old_tables_intact_on_compile_error() {
     let dir = tempdir().unwrap();
     let file = dir.path().join("sample.log");

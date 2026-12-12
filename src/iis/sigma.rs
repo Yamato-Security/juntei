@@ -15,11 +15,14 @@ use anyhow::{Context, Result, bail, ensure};
 use serde::Deserialize;
 use serde_yaml_ng::{Mapping, Value};
 use sigma_rust::{CorrelationEngine, Event, Rule, SigmaCorrelationRule};
-use std::{collections::HashSet, fs, path::Path};
+use std::{
+    collections::{HashMap, HashSet},
+    fs,
+    path::Path,
+};
 use walkdir::WalkDir;
 
 pub(super) struct Detection {
-    pub rule: Rule,
     pub source: String,
     pub level: String,
     /// Whether a match is an alert by itself. A rule that correlations refer to is not, unless
@@ -34,20 +37,28 @@ pub(super) struct Detection {
 
 pub(super) struct Correlation {
     pub rule: SigmaCorrelationRule,
-    /// An engine holding only this rule, so each result belongs to it.
-    pub engine: CorrelationEngine,
     pub source: String,
 }
 
 #[derive(Default)]
 pub(super) struct RuleSet {
-    pub detections: Vec<Detection>,
+    detections: Vec<Detection>,
     pub correlations: Vec<Correlation>,
+    pub engine: CorrelationEngine,
 }
 
 impl RuleSet {
     pub fn len(&self) -> usize {
         self.detections.len() + self.correlations.len()
+    }
+
+    /// Borrow the engine's rules in load order once per scan.
+    pub fn detections(&self) -> Vec<(&Rule, &Detection)> {
+        self.detections
+            .iter()
+            .enumerate()
+            .map(|(i, d)| (&self.engine.base_rules[&i.to_string()], d))
+            .collect()
     }
 }
 
@@ -65,7 +76,7 @@ macro_rules! bundled {
 }
 
 pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
-    let mut rules = Vec::new();
+    let mut rules = RuleSet::default();
     let mut pending = Vec::new();
     let mut ids = HashSet::new();
     let upstream = bundled!(
@@ -165,7 +176,7 @@ pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
             )?;
         }
     }
-    let correlations = resolve(&mut rules, pending, &mut custom)?;
+    resolve(&mut rules, pending, &mut custom)?;
     if let Some(path) = extra {
         ensure!(
             custom > 0,
@@ -173,80 +184,102 @@ pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
             path.display()
         );
     }
-    Ok(RuleSet {
-        detections: rules,
-        correlations,
-    })
+    Ok(rules)
 }
 
-/// Whether `reference`, an entry of a correlation's `rules` list, refers to `rule`. The Sigma
-/// specification uses the rule's `name` or `id`; sigma-rust also accepts the title.
-fn refers_to(reference: &str, rule: &Rule) -> bool {
-    [
-        rule.name.as_deref(),
-        rule.id.as_deref(),
-        Some(rule.title.as_str()),
-    ]
-    .into_iter()
-    .flatten()
-    .any(|key| key == reference)
+/// Resolve the rules whose hits need retaining and whose standalone alerts `generate`
+/// controls. Use the same precedence as sigma-rust 0.7.3, including legacy titles.
+/// A display title shadowed by a name or ID must not hide a standalone detection.
+fn targets(bases: &[&Rule], references: &[String]) -> Option<Vec<usize>> {
+    let title = |label: &str| {
+        let mut hits = bases
+            .iter()
+            .enumerate()
+            .filter(|(_, rule)| rule.title == label);
+        let (i, _) = hits.next()?;
+        hits.next().is_none().then_some(i)
+    };
+    let mut bound = HashMap::new();
+    let mut legacy = Vec::new();
+    for reference in references {
+        let label = reference.as_str();
+        if let Some(i) = bases.iter().position(|r| r.id.as_deref() == Some(label)) {
+            bound.insert(i, label);
+            continue;
+        }
+        let mut names = bases
+            .iter()
+            .enumerate()
+            .filter_map(|(i, rule)| (rule.name.as_deref() == Some(label)).then_some(i));
+        match (names.next(), names.next()) {
+            (None, _) => legacy.push(label),
+            (Some(i), None) => {
+                bound.entry(i).or_insert(label);
+            }
+            (Some(_), Some(_)) => return None,
+        }
+    }
+    // If [A, B] are titles and B is also named A, keep both title owners.
+    while let Some(label) = legacy.pop() {
+        let i = title(label)?;
+        if let Some(&previous) = bound.get(&i) {
+            if previous == label
+                || bases[i].id.as_deref() == Some(previous)
+                || title(previous).is_none_or(|other| other == i)
+            {
+                continue;
+            }
+            legacy.push(previous);
+        }
+        bound.insert(i, label);
+    }
+    Some(bound.into_keys().collect())
 }
 
 /// Keep the correlations whose base rules are all loaded, and mark those rules. A user rule
 /// directory can hold correlations over Windows event rules, which this scan skips with their
 /// base rules.
-fn resolve(
-    rules: &mut [Detection],
-    pending: Vec<Pending>,
-    custom: &mut usize,
-) -> Result<Vec<Correlation>> {
-    let mut correlations = Vec::new();
-    let mut referenced = vec![Vec::new(); rules.len()];
+fn resolve(rules: &mut RuleSet, pending: Vec<Pending>, custom: &mut usize) -> Result<()> {
+    let bases: Vec<_> = (0..rules.detections.len())
+        .map(|i| &rules.engine.base_rules[&i.to_string()])
+        .collect();
+    let mut referenced = vec![Vec::new(); bases.len()];
     for p in pending {
-        let mut targets = Vec::new();
-        for reference in &p.rule.correlation.rules {
-            let found: Vec<_> = rules
-                .iter()
-                .enumerate()
-                .filter(|(_, d)| refers_to(reference, &d.rule))
-                .map(|(i, _)| i)
-                .collect();
-            if found.is_empty() {
-                ensure!(
-                    !p.bundled,
-                    "Bundled correlation {:?} refers to an unknown rule {reference:?}",
-                    p.rule.title
-                );
-                targets.clear();
-                break;
-            }
-            targets.extend(found);
-        }
-        if targets.is_empty() {
+        let Some(targets) = targets(&bases, &p.rule.correlation.rules).filter(|t| !t.is_empty())
+        else {
+            ensure!(
+                !p.bundled,
+                "Bundled correlation {:?} has an unknown or ambiguous base rule",
+                p.rule.title
+            );
             continue;
-        }
-        let index = correlations.len();
+        };
+        let index = rules.correlations.len();
         for t in targets {
             referenced[t].push(index);
         }
         if !p.bundled {
             *custom += 1;
         }
-        let mut engine = CorrelationEngine::new();
-        engine.add_correlation_rule(p.rule.clone());
-        correlations.push(Correlation {
+        rules.correlations.push(Correlation {
             rule: p.rule,
-            engine,
             source: p.source,
         });
     }
-    for (detection, by) in rules.iter_mut().zip(referenced) {
+    // Correlation IDs are optional. Give only the engine's copy an internal index
+    // so the original ID, title and source can always be exported together.
+    for (i, c) in rules.correlations.iter().enumerate() {
+        let mut compiled = c.rule.clone();
+        compiled.id = Some(i.to_string());
+        rules.engine.add_correlation_rule(compiled);
+    }
+    for (detection, by) in rules.detections.iter_mut().zip(referenced) {
         if by.is_empty() {
             continue;
         }
         let mut fields = Vec::new();
         for c in &by {
-            let section = &correlations[*c].rule.correlation;
+            let section = &rules.correlations[*c].rule.correlation;
             fields.extend(section.group_by.iter().flatten().cloned());
             fields.extend(section.condition.as_ref().and_then(|c| c.field.clone()));
             if let Some(aliases) = &section.aliases {
@@ -259,9 +292,9 @@ fn resolve(
         detection.correlation_fields = fields;
         detection.standalone = by
             .iter()
-            .any(|c| correlations[*c].rule.correlation.generate == Some(true));
+            .any(|c| rules.correlations[*c].rule.correlation.generate == Some(true));
     }
-    Ok(correlations)
+    Ok(())
 }
 
 /// The part of a matched event that its correlations read.
@@ -279,7 +312,7 @@ fn add(
     data: &str,
     source: &str,
     ids: &mut HashSet<String>,
-    rules: &mut Vec<Detection>,
+    rules: &mut RuleSet,
     pending: &mut Vec<Pending>,
     bundled: bool,
 ) -> Result<usize> {
@@ -355,8 +388,12 @@ fn add(
         {
             bail!("Duplicate Sigma rule ID {id} in {source}");
         }
-        rules.push(Detection {
-            rule,
+        // The engine needs the full namespace even for rules with no hits. Use a
+        // separate storage key so a title cannot replace another rule's name or ID.
+        rules
+            .engine
+            .add_base_rule(rules.detections.len().to_string(), rule);
+        rules.detections.push(Detection {
             level,
             source: source.to_owned(),
             standalone: true,
