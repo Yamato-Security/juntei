@@ -365,7 +365,7 @@ pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
 }
 
 /// Resolve the rules whose hits need retaining and whose standalone alerts `generate`
-/// controls. Use the same precedence as sigma-rust 0.7.3, including legacy titles.
+/// controls. Use the same precedence as sigma-rust, including legacy titles.
 /// A display title shadowed by a name or ID must not hide a standalone detection.
 fn targets(bases: &[&Rule], references: &[String]) -> Option<Vec<usize>> {
     let title = |label: &str| {

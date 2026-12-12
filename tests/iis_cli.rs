@@ -106,8 +106,8 @@ fn rotation_fields_utc_and_matching_agree_across_exports() {
 /// IIS2Bleed (CVE-2026-145705) as documented by iis2bleed.com and Elastic: client A requests
 /// `web.config` by its 8.3 short name (404, Win32 status 0) and then gets a 206 range reply with
 /// Win32 status 998. B only makes ordinary range requests, C guesses a short name that doesn't
-/// exist (Win32 status 2), D's address is not logged, and A's last reply falls in a later
-/// five-minute interval.
+/// exist (Win32 status 2), D's address is not logged, and A's last reply arrives more than
+/// five minutes after staging.
 const IIS2BLEED_LOG: &str = concat!(
     "#Software: Microsoft Internet Information Services 10.0\n",
     "#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port c-ip cs-version sc-status sc-substatus sc-win32-status\n",
@@ -158,7 +158,7 @@ fn iis2bleed_short_names_noaccess_replies_and_their_correlation() {
             // Every config short name, in any case, guessed or not.
             (SHORT_NAME_RULE, &[4, 5, 8, 10]),
             (NOACCESS_RULE, &[6]),
-            // Only A staged an existing name and then got a range reply in the same interval.
+            // Only A staged an existing name and got a range reply less than five minutes later.
             (IIS2BLEED_CORRELATION, &[4, 5, 6]),
         ])
     );
@@ -187,6 +187,32 @@ fn iis2bleed_short_names_noaccess_replies_and_their_correlation() {
         .map(|r| r["SourceLine"].as_u64().unwrap())
         .collect();
     assert_eq!(tail, [4, 5, 6]);
+}
+
+#[test]
+fn iis2bleed_uses_elapsed_time_and_expires_at_exactly_five_minutes() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("u_ex261210.log");
+    let out = dir.path().join("out");
+    fs::write(
+        &file,
+        concat!(
+            "#Fields: date time c-ip cs-method cs-uri-stem sc-status sc-win32-status\n",
+            "2026-12-10 12:04:59 192.0.2.1 GET /WEB~1.CON 404 0\n",
+            "2026-12-10 12:05:00 192.0.2.1 GET /movie 206 0\n",
+            "2026-12-10 12:09:58 192.0.2.1 GET /movie 206 0\n",
+            "2026-12-10 12:09:59 192.0.2.1 GET /movie 206 0\n",
+        ),
+    )
+    .unwrap();
+    success(run(&file, &out, &["-t", "jsonl", "--sigma"]));
+    let lines: Vec<_> = rows(&out, "SigmaAlerts", "jsonl")
+        .iter()
+        .filter(|r| r["RuleID"] == IIS2BLEED_CORRELATION)
+        .map(|r| r["SourceLine"].as_u64().unwrap())
+        .collect();
+    // The requests at +1 s and +299 s match. The one at +300 s does not.
+    assert_eq!(lines, [2, 3, 4]);
 }
 
 #[test]

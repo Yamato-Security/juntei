@@ -29,7 +29,7 @@ correlation:
   timespan: 5m
 falsepositives:
   - Authorized testing for CVE-2026-145705
-  - A client that runs an 8.3 short-name scan and also requests byte ranges, such as video or a resumed download, in the same five minutes
+  - A client that runs an 8.3 short-name scan and requests a byte range less than five minutes later, for example when resuming a download
 level: high
 ---
 title: IIS2Bleed CVE-2026-145705 Short-Name Staging Request
