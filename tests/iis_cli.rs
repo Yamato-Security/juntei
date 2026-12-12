@@ -103,6 +103,501 @@ fn rotation_fields_utc_and_matching_agree_across_exports() {
     assert_eq!(fs::read_to_string(file).unwrap(), log);
 }
 
+/// IIS2Bleed (CVE-2026-145705) as documented by iis2bleed.com and Elastic: client A requests
+/// `web.config` by its 8.3 short name (404, Win32 status 0) and then gets a 206 range reply with
+/// Win32 status 998. B only makes ordinary range requests, C guesses a short name that doesn't
+/// exist (Win32 status 2), D's address is not logged, and A's last reply arrives more than
+/// five minutes after staging.
+const IIS2BLEED_LOG: &str = concat!(
+    "#Software: Microsoft Internet Information Services 10.0\n",
+    "#Fields: date time s-ip cs-method cs-uri-stem cs-uri-query s-port c-ip cs-version sc-status sc-substatus sc-win32-status\n",
+    "2026-12-10 16:21:38 192.0.2.10 GET /assets/logo.png - 443 198.51.100.10 HTTP/2 200 0 0\n",
+    "2026-12-10 16:21:39 192.0.2.10 GET /WEB~1.CON - 443 198.51.100.10 HTTP/2 404 0 0\n",
+    "2026-12-10 16:21:39 192.0.2.10 GET /WEB~1.CON - 443 198.51.100.10 HTTP/2 404 0 0\n",
+    "2026-12-10 16:21:44 192.0.2.10 GET /assets/logo.png - 443 198.51.100.10 HTTP/2 206 0 998\n",
+    "2026-12-10 16:21:50 192.0.2.10 GET /media/intro.mp4 - 443 198.51.100.20 HTTP/2 206 0 0\n",
+    "2026-12-10 16:22:00 192.0.2.10 GET /WEB~2.CON - 443 198.51.100.30 HTTP/2 404 0 2\n",
+    "2026-12-10 16:22:05 192.0.2.10 GET /media/intro.mp4 - 443 198.51.100.30 HTTP/2 206 0 0\n",
+    "2026-12-10 16:22:10 192.0.2.10 GET /web~1.con - 443 - HTTP/2 404 0 0\n",
+    "2026-12-10 16:22:11 192.0.2.10 GET /media/intro.mp4 - 443 - HTTP/2 206 0 0\n",
+    "2026-12-10 16:31:00 192.0.2.10 GET /assets/logo.png - 443 198.51.100.10 HTTP/2 206 0 0\n",
+);
+const SHORT_NAME_RULE: &str = "460d1c7a-c03f-453d-a63d-14299ab913ae";
+const NOACCESS_RULE: &str = "400eee67-cd0f-490c-bcc3-7fd1aadd0cad";
+const IIS2BLEED_CORRELATION: &str = "fdac4a89-1a1d-4875-ac74-fdb3b7a126ed";
+
+fn alert_lines(out: &Path) -> BTreeSet<(String, u64)> {
+    rows(out, "SigmaAlerts", "jsonl")
+        .iter()
+        .map(|r| {
+            (
+                r["RuleID"].as_str().unwrap().to_owned(),
+                r["SourceLine"].as_u64().unwrap(),
+            )
+        })
+        .collect()
+}
+
+fn expected(alerts: &[(&str, &[u64])]) -> BTreeSet<(String, u64)> {
+    alerts
+        .iter()
+        .flat_map(|(id, lines)| lines.iter().map(|l| (id.to_string(), *l)))
+        .collect()
+}
+
+#[test]
+fn iis2bleed_short_names_noaccess_replies_and_their_correlation() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("u_ex261210.log");
+    fs::write(&file, IIS2BLEED_LOG).unwrap();
+    let out = dir.path().join("out");
+    success(run(&file, &out, &["-t", "jsonl", "--sigma"]));
+    assert_eq!(
+        alert_lines(&out),
+        expected(&[
+            // Every config short name, in any case, guessed or not.
+            (SHORT_NAME_RULE, &[4, 5, 8, 10]),
+            (NOACCESS_RULE, &[6]),
+            // Only A staged an existing name and got a range reply less than five minutes later.
+            (IIS2BLEED_CORRELATION, &[4, 5, 6]),
+        ])
+    );
+    let alerts = rows(&out, "SigmaAlerts", "jsonl");
+    // The correlation's base rules are not alerts on their own.
+    assert!(alerts.iter().all(|r| r["Level"] == "high"));
+    let correlation = alerts
+        .iter()
+        .find(|r| r["RuleID"] == IIS2BLEED_CORRELATION)
+        .unwrap();
+    assert!(
+        correlation["RuleAuthor"]
+            .as_str()
+            .unwrap()
+            .contains("Equixly")
+    );
+    assert!(
+        correlation["RuleSource"]
+            .as_str()
+            .unwrap()
+            .ends_with("rules/yamato/iis2bleed_staging_then_partial_content.yml")
+    );
+    // Correlation alerts follow the single-request alerts, in request order.
+    let tail: Vec<_> = alerts[alerts.len() - 3..]
+        .iter()
+        .map(|r| r["SourceLine"].as_u64().unwrap())
+        .collect();
+    assert_eq!(tail, [4, 5, 6]);
+}
+
+#[test]
+fn iis2bleed_uses_elapsed_time_and_expires_at_exactly_five_minutes() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("u_ex261210.log");
+    let out = dir.path().join("out");
+    fs::write(
+        &file,
+        concat!(
+            "#Fields: date time c-ip cs-method cs-uri-stem sc-status sc-win32-status\n",
+            "2026-12-10 12:04:59 192.0.2.1 GET /WEB~1.CON 404 0\n",
+            "2026-12-10 12:05:00 192.0.2.1 GET /movie 206 0\n",
+            "2026-12-10 12:09:58 192.0.2.1 GET /movie 206 0\n",
+            "2026-12-10 12:09:59 192.0.2.1 GET /movie 206 0\n",
+        ),
+    )
+    .unwrap();
+    success(run(&file, &out, &["-t", "jsonl", "--sigma"]));
+    let lines: Vec<_> = rows(&out, "SigmaAlerts", "jsonl")
+        .iter()
+        .filter(|r| r["RuleID"] == IIS2BLEED_CORRELATION)
+        .map(|r| r["SourceLine"].as_u64().unwrap())
+        .collect();
+    // The requests at +1 s and +299 s match. The one at +300 s does not.
+    assert_eq!(lines, [2, 3, 4]);
+}
+
+#[test]
+fn iis2bleed_requires_order_and_the_same_server_and_site() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("central.log");
+    let out = dir.path().join("out");
+    let mut log = String::from(
+        "#Fields: date time c-ip s-computername s-ip s-sitename cs-method cs-uri-stem sc-status sc-win32-status\n",
+    );
+    for (client, second, server, ip, site, status) in [
+        // An ordinary range response before a short-name request is not a sequence.
+        (1, 1, "web1", 1, 1, 206),
+        (1, 2, "web1", 1, 1, 404),
+        // Don't pair different servers, addresses, or sites behind one client IP.
+        (2, 1, "web1", 1, 1, 404),
+        (2, 2, "web2", 1, 1, 206),
+        (3, 1, "web1", 1, 1, 404),
+        (3, 2, "web1", 2, 1, 206),
+        (4, 1, "web1", 1, 1, 404),
+        (4, 2, "web1", 1, 2, 206),
+        // Logs need not arrive in time order. Only the middle two requests contribute.
+        (5, 1, "web1", 1, 1, 206),
+        (5, 3, "WEB1", 1, 1, 206),
+        (5, 2, "web1", 1, 1, 404),
+        (5, 4, "web1", 1, 1, 404),
+    ] {
+        let path = if status == 404 {
+            "/WEB~1.CON"
+        } else {
+            "/movie"
+        };
+        log.push_str(&format!(
+            "2026-12-10 12:01:{second:02} 192.0.2.{client} {server} 198.51.100.{ip} W3SVC{site} GET {path} {status} 0\n"
+        ));
+    }
+    fs::write(&file, log).unwrap();
+    success(run(&file, &out, &["--sigma", "-t", "jsonl"]));
+    let alerts = rows(&out, "SigmaAlerts", "jsonl");
+    let lines = |id: &str| {
+        alerts
+            .iter()
+            .filter(|r| r["RuleID"] == id)
+            .map(|r| r["SourceLine"].as_u64().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(lines(SHORT_NAME_RULE), [3, 4, 6, 8, 12, 13]);
+    assert_eq!(lines(IIS2BLEED_CORRELATION), [11, 12]);
+}
+
+#[test]
+fn iis2bleed_follows_rotations_without_joining_unrelated_sparse_logs() {
+    let dir = tempdir().unwrap();
+    let input = dir.path().join("input");
+    let out = dir.path().join("out");
+    for (folder, filename, host, status) in [
+        ("server1/W3SVC1", "a.log", "-", 404),
+        ("server2/W3SVC1", "b.log", "-", 206),
+        ("server1/W3SVC2", "b.log", "-", 206),
+        ("server1/W3SVC1", "c.log", "-", 206),
+        ("central", "u_ex1.log", "one.example", 404),
+        ("central", "u_ex2.log", "two.example", 206),
+    ] {
+        let folder = input.join(folder);
+        fs::create_dir_all(&folder).unwrap();
+        let (time, path) = if status == 404 {
+            ("01", "/WEB~1.CON")
+        } else {
+            ("02", "/movie")
+        };
+        fs::write(
+            folder.join(filename),
+            format!(
+                "#Fields: date time c-ip cs-host cs-method cs-uri-stem sc-status sc-win32-status\n\
+             2026-12-10 12:01:{time} 192.0.2.1 {host} GET {path} {status} 0\n"
+            ),
+        )
+        .unwrap();
+    }
+    success(
+        Command::new(env!("CARGO_BIN_EXE_juntei"))
+            .args(["parse-file", "iis", "--sigma", "-t", "jsonl", "-d"])
+            .arg(&input)
+            .arg("-o")
+            .arg(&out)
+            .output()
+            .unwrap(),
+    );
+    let alerts = rows(&out, "SigmaAlerts", "jsonl");
+    let sources: Vec<_> = alerts
+        .iter()
+        .filter(|r| r["RuleID"] == IIS2BLEED_CORRELATION)
+        .map(|r| r["SourceFile"].as_str().unwrap())
+        .collect();
+    assert_eq!(sources, ["server1/W3SVC1/a.log", "server1/W3SVC1/c.log"]);
+}
+
+#[test]
+fn overlapping_base_rules_count_and_report_each_request_once() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("requests.log");
+    let out = dir.path().join("out");
+    let rules = dir.path().join("rules.yml");
+    let mut yaml = String::from(
+        r#"title: Media
+name: media
+logsource: {category: webserver}
+detection:
+  selection: {cs-uri-stem|startswith: /media/}
+  condition: selection
+---
+title: Download
+name: download
+logsource: {category: webserver}
+detection:
+  selection: {cs-method: GET}
+  condition: selection
+"#,
+    );
+    for (kind, condition) in [
+        ("event_count", "  condition: {eq: 2}\n"),
+        ("value_count", "  condition: {field: cs-uri-stem, gte: 2}\n"),
+        ("temporal", ""),
+        ("temporal_ordered", ""),
+    ] {
+        yaml.push_str(&format!(
+            "---\ntitle: {kind}\ncorrelation:\n  type: {kind}\n  rules: [media, download]\n  group-by: c-ip\n  timespan: 5m\n{condition}"
+        ));
+    }
+    fs::write(&rules, yaml).unwrap();
+    fs::write(
+        &file,
+        "#Fields: date time c-ip cs-method cs-uri-stem sc-status\n\
+        2026-12-10 12:01:01 192.0.2.1 GET /media/a 200\n\
+        2026-12-10 12:01:02 192.0.2.2 GET /media/a 200\n\
+        2026-12-10 12:01:02 192.0.2.2 GET /media/b 200\n",
+    )
+    .unwrap();
+    success(run(
+        &file,
+        &out,
+        &["--sigma-rules", rules.to_str().unwrap(), "-t", "jsonl"],
+    ));
+    let alerts = rows(&out, "SigmaAlerts", "jsonl");
+    for kind in ["event_count", "value_count", "temporal", "temporal_ordered"] {
+        let lines: Vec<_> = alerts
+            .iter()
+            .filter(|r| r["RuleTitle"] == kind)
+            .map(|r| r["SourceLine"].as_u64().unwrap())
+            .collect();
+        assert_eq!(lines, [3, 4], "{kind}");
+    }
+}
+
+#[test]
+fn overlapping_steps_can_use_only_distinct_requests() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("requests.log");
+    let out = dir.path().join("out");
+    let rules = dir.path().join("rules.yml");
+    let mut yaml = String::new();
+    for (name, selection) in [
+        ("media", "cs-uri-stem|startswith: /media/"),
+        ("download", "cs-method: GET"),
+        ("metadata", "cs-method: HEAD"),
+    ] {
+        yaml.push_str(&format!(
+            "---\ntitle: {name}\nname: {name}\nlogsource: {{category: webserver}}\ndetection:\n  selection: {{{selection}}}\n  condition: selection\n"
+        ));
+    }
+    for kind in ["temporal", "temporal_ordered"] {
+        yaml.push_str(&format!(
+            "---\ntitle: {kind}\ncorrelation:\n  type: {kind}\n  rules: [media, download, metadata]\n  group-by: c-ip\n  timespan: 5m\n"
+        ));
+    }
+    fs::write(&rules, yaml).unwrap();
+    // Client 1 has three requests but only one for the first two steps.
+    // Client 2 can match by using the first request as the second step.
+    // Client 3 can also match in order.
+    fs::write(
+        &file,
+        "#Fields: date time c-ip cs-method cs-uri-stem sc-status\n\
+        2026-12-10 12:01:01 192.0.2.1 GET /media/a 200\n\
+        2026-12-10 12:01:02 192.0.2.1 HEAD /a 200\n\
+        2026-12-10 12:01:03 192.0.2.1 HEAD /b 200\n\
+        2026-12-10 12:01:01 192.0.2.2 GET /media/a 200\n\
+        2026-12-10 12:01:02 192.0.2.2 POST /media/b 200\n\
+        2026-12-10 12:01:03 192.0.2.2 HEAD /c 200\n\
+        2026-12-10 12:01:01 192.0.2.3 POST /media/a 200\n\
+        2026-12-10 12:01:02 192.0.2.3 GET /media/b 200\n\
+        2026-12-10 12:01:03 192.0.2.3 HEAD /c 200\n",
+    )
+    .unwrap();
+    success(run(
+        &file,
+        &out,
+        &["--sigma-rules", rules.to_str().unwrap(), "-t", "jsonl"],
+    ));
+    let alerts = rows(&out, "SigmaAlerts", "jsonl");
+    let lines = |kind: &str| {
+        alerts
+            .iter()
+            .filter(|r| r["RuleTitle"] == kind)
+            .map(|r| r["SourceLine"].as_u64().unwrap())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(lines("temporal"), [5, 6, 7, 8, 9, 10]);
+    assert_eq!(lines("temporal_ordered"), [8, 9, 10]);
+}
+
+#[test]
+fn custom_correlations_refer_to_bundled_rules_by_id() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("u_ex261210.log");
+    fs::write(&file, IIS2BLEED_LOG).unwrap();
+    let rules = dir.path().join("rules");
+    fs::create_dir(&rules).unwrap();
+    let correlation = |generate: bool| {
+        format!(
+            "title: Repeated short-name requests\nid: 6f0e0e7e-0000-4000-8000-000000000001\ncorrelation:\n  type: event_count\n  rules:\n    - {SHORT_NAME_RULE}\n  group-by:\n    - c-ip\n  timespan: 1h\n  condition:\n    gte: 2\n  generate: {generate}\nlevel: critical\n"
+        )
+    };
+    // Event-log correlations and their base rules don't apply to IIS and are skipped.
+    fs::write(
+        rules.join("windows.yml"),
+        "title: Failed logons\ncorrelation:\n  type: event_count\n  rules:\n    - Failed logon\n  timespan: 1h\n  condition:\n    gte: 1\n---\ntitle: Failed logon\nlogsource:\n  product: windows\n  service: security\ndetection:\n  selection:\n    EventID: 4625\n  condition: selection\n",
+    )
+    .unwrap();
+    for (generate, short_name_alerts) in [(true, &[4, 5, 8, 10][..]), (false, &[][..])] {
+        fs::write(rules.join("repeated.yml"), correlation(generate)).unwrap();
+        let out = dir.path().join(format!("out-{generate}"));
+        success(run(
+            &file,
+            &out,
+            &["-t", "jsonl", "--sigma-rules", rules.to_str().unwrap()],
+        ));
+        // Only A requested a short name twice. D's requests have no address to group by.
+        // Without `generate: true`, the referenced rule only feeds the correlation.
+        assert_eq!(
+            alert_lines(&out),
+            expected(&[
+                (SHORT_NAME_RULE, short_name_alerts),
+                (NOACCESS_RULE, &[6]),
+                (IIS2BLEED_CORRELATION, &[4, 5, 6]),
+                ("6f0e0e7e-0000-4000-8000-000000000001", &[4, 5]),
+            ]),
+            "generate: {generate}"
+        );
+    }
+}
+
+#[test]
+fn correlations_use_registered_rule_names_even_when_the_named_rule_has_no_hits() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("access.log");
+    let rules = dir.path().join("rules.yml");
+    let successes = r#"title: Sign-in succeeded
+name: signin
+logsource: {category: webserver}
+detection:
+  selection: {sc-status: 200}
+  condition: selection
+---
+title: signin
+name: denial
+logsource: {category: webserver}
+detection:
+  selection: {sc-status: 403}
+  condition: selection
+---
+title: Two successes
+correlation:
+  type: event_count
+  rules: signin
+  group-by: c-ip
+  timespan: 5m
+  condition: {gte: 2}
+"#;
+    let denials = r#"---
+title: Two denials
+correlation:
+  type: event_count
+  rules: denial
+  generate: true
+  group-by: c-ip
+  timespan: 5m
+  condition: {gte: 2}
+"#;
+    for (name, additional, status, expected) in [
+        // A shadowed title is still an independent detection.
+        ("standalone", "", 403, vec!["signin", "signin"]),
+        // Even when denials feed a second correlation, they are never successes.
+        (
+            "denied",
+            denials,
+            403,
+            vec!["signin", "signin", "Two denials", "Two denials"],
+        ),
+        (
+            "granted",
+            denials,
+            200,
+            vec!["Two successes", "Two successes"],
+        ),
+    ] {
+        fs::write(&rules, format!("{successes}{additional}")).unwrap();
+        fs::write(
+            &file,
+            format!(
+                "#Fields: date time c-ip cs-method cs-uri-stem sc-status\n\
+                 2026-12-10 01:00:00 192.0.2.1 GET /login {status}\n\
+                 2026-12-10 01:00:01 192.0.2.1 GET /login {status}\n"
+            ),
+        )
+        .unwrap();
+        let out = dir.path().join(name);
+        success(run(
+            &file,
+            &out,
+            &["--sigma-rules", rules.to_str().unwrap(), "-t", "jsonl"],
+        ));
+        let alerts = rows(&out, "SigmaAlerts", "jsonl");
+        let titles: Vec<_> = alerts
+            .iter()
+            .map(|r| r["RuleTitle"].as_str().unwrap())
+            .collect();
+        assert_eq!(titles, expected);
+        assert!(alerts.iter().all(|r| r["RuleID"].is_null()));
+    }
+}
+
+#[test]
+fn legacy_title_aliases_keep_only_complete_ordered_evidence() {
+    let dir = tempdir().unwrap();
+    let file = dir.path().join("access.log");
+    let rules = dir.path().join("legacy.yml");
+    let out = dir.path().join("out");
+    fs::write(
+        &file,
+        "#Fields: date time c-ip cs-method cs-uri-stem sc-status\n\
+         2026-12-10 01:00:00 192.0.2.1 GET /end 200\n\
+         2026-12-10 01:00:01 192.0.2.1 GET /start 200\n\
+         2026-12-10 01:00:02 192.0.2.1 GET /end 200\n\
+         2026-12-10 01:04:00 192.0.2.1 GET /start 200\n",
+    )
+    .unwrap();
+    fs::write(
+        &rules,
+        r#"title: Begin
+name: open_request
+logsource: {category: webserver}
+detection:
+  selection: {cs-uri-stem: /start}
+  condition: selection
+---
+title: End
+name: Begin
+logsource: {category: webserver}
+detection:
+  selection: {cs-uri-stem: /end}
+  condition: selection
+---
+title: Session pair
+id: 204121e1-9021-4814-821f-ccc34e4b2801
+correlation:
+  type: temporal_ordered
+  rules: [Begin, End]
+  aliases:
+    client: {Begin: c-ip, End: c-ip}
+  group-by: client
+  timespan: 5m
+"#,
+    )
+    .unwrap();
+    success(run(
+        &file,
+        &out,
+        &["--sigma-rules", rules.to_str().unwrap(), "-t", "jsonl"],
+    ));
+    assert_eq!(
+        alert_lines(&out),
+        expected(&[("204121e1-9021-4814-821f-ccc34e4b2801", &[3, 4])])
+    );
+}
+
 #[test]
 fn custom_rules_enable_scan_and_leave_old_tables_intact_on_compile_error() {
     let dir = tempdir().unwrap();
@@ -472,6 +967,11 @@ fn independently_labelled_public_logs() {
             "4459170de49e248b62c439f60ae2c2aef78bf6de4af87a90c0416815aebb2866",
             55,
         ),
+        (
+            "splunk_iis2bleed.log",
+            "e3a340dd631d1e3deec826bddb7e1f783a474f62120e1cc647924e4e2d42dbe0",
+            18,
+        ),
     ] {
         let file = src.join(name);
         assert_eq!(
@@ -490,6 +990,12 @@ fn independently_labelled_public_logs() {
                 assert_eq!(alerts.len(), 1);
                 assert_eq!(alerts[0]["SourceLine"], 2);
             }
+            // Two runs of the exploit, each requesting WEB~1.CON twice. IIS logged the range
+            // reads as 200, not 206, so the correlation has nothing to pair them with.
+            "splunk_iis2bleed.log" => assert_eq!(
+                alert_lines(dir.path()),
+                expected(&[(SHORT_NAME_RULE, &[9, 10, 17, 18])])
+            ),
             "w3c_lab.log" => {
                 let high: BTreeSet<_> = alerts
                     .iter()

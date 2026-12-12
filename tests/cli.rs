@@ -18782,7 +18782,11 @@ fn registry_auditpol_csv_and_summary() {
 
 #[test]
 fn registry_auditpol_layouts_and_errors() {
-    let dir = tempfile::tempdir().unwrap();
+    // A runner's temporary path can contain either fixture name.
+    let dir = tempfile::Builder::new()
+        .prefix("xp-odd-")
+        .tempdir()
+        .unwrap();
     // Windows XP's layout with auditing off; an unknown layout; no PolAdtEv
     let mut xp = 0u32.to_le_bytes().to_vec();
     for v in [3u32, 1, 2, 0, 0, 3, 3, 0, 1, 9] {
@@ -18804,7 +18808,7 @@ fn registry_auditpol_layouts_and_errors() {
     let records = auditpol_read(&["-d", dir.path().to_str().unwrap()]);
     let odd: Vec<&Value> = records
         .iter()
-        .filter(|r| r["SourcePath"].as_str().unwrap().contains("odd"))
+        .filter(|r| Path::new(r["SourcePath"].as_str().unwrap()).ends_with("odd/SECURITY"))
         .collect();
     assert_eq!(odd.len(), 1);
     assert_eq!(
@@ -18817,7 +18821,7 @@ fn registry_auditpol_layouts_and_errors() {
     );
     let xp: Vec<&Value> = records
         .iter()
-        .filter(|r| r["SourcePath"].as_str().unwrap().contains("xp"))
+        .filter(|r| Path::new(r["SourcePath"].as_str().unwrap()).ends_with("xp/SECURITY"))
         .collect();
     assert_eq!(xp.len(), 9);
     assert!(xp.iter().all(|r| r["Layout"] == "categories"

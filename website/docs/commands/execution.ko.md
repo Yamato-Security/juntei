@@ -107,7 +107,7 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-선택 사항인 Sigma 검사에는 NemesIIS 요청 지표가 포함됩니다. 탐색이나 실패한 시도에서도 경보가 발생할 수 있습니다. 코드 실행 여부는 HTTP 상태와 엔드포인트 증거를 대조해 판단하십시오.
+선택 사항인 Sigma 검사에는 NemesIIS 및 IIS2Bleed 요청 지표가 포함됩니다. 탐색이나 실패한 시도에서도 경보가 발생할 수 있습니다. 코드 실행 여부는 HTTP 상태와 엔드포인트 증거를 대조해 판단하십시오. `--sigma-rules`로 Sigma 상관 규칙도 불러올 수 있습니다. 내장된 IIS2Bleed 상관 규칙은 8.3 짧은 이름 요청 뒤에 같은 클라이언트로 범위 응답이 이어지면 탐지합니다. Juntei는 서버와 사이트가 같은 요청을 연결합니다. IIS에 해당 필드가 없으면 사이트별로 디렉터리를 나누고 같은 사이트의 순환 로그를 한곳에 모으세요.
 
 Juntei는 IIS 로그에서 FTP, SMTP 또는 NNTP로 식별되는 트래픽을 건너뜁니다. 요청이 많은 서버는 수백만 건을 기록할 수 있으므로 [`super-timeline`](super-timeline.md)은 기본적으로 Sigma 경보만 추가합니다. 모든 요청을 추가하려면 `--include-iis-requests`를 지정하십시오.
 

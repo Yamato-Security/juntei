@@ -108,7 +108,7 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-Der optionale Sigma-Scan enthält Regeln für NemesIIS. Auch Sondierungen und fehlgeschlagene Versuche können Treffer auslösen. HTTP-Status und Endpunktdaten helfen zu klären, ob Code ausgeführt wurde.
+Der optionale Sigma-Scan enthält Regeln für NemesIIS und IIS2Bleed. Auch Sondierungen und fehlgeschlagene Versuche können Treffer auslösen. HTTP-Status und Endpunktdaten helfen zu klären, ob Code ausgeführt wurde. `--sigma-rules` lädt auch Sigma-Korrelationsregeln. Die mitgelieferte IIS2Bleed-Korrelation meldet eine Anfrage nach einem 8.3-Kurznamen, auf die derselbe Client eine Bereichsantwort erhält. Juntei verknüpft Anfragen nach Server und Website. Fehlen diese Felder im IIS-Protokoll, legen Sie die rotierten Protokolle jeder Website zusammen in einem eigenen Verzeichnis ab.
 
 Juntei überspringt erkennbaren FTP-, SMTP- und NNTP-Verkehr von IIS. Da ein stark genutzter Server Millionen Anfragen protokollieren kann, fügt [`super-timeline`](super-timeline.md) standardmäßig nur die Sigma-Treffer hinzu; mit `--include-iis-requests` kommen alle Anfragen hinzu.
 
