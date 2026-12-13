@@ -6,7 +6,7 @@ container; custom Jump Lists use a different binary layout. Both belong to the s
 command.
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -32,7 +32,7 @@ Options:
 ## `parse-file defender-history`
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -66,7 +66,7 @@ One record per resource of each detection, including threats Defender never quar
 ## `parse-file defender-quarantine`
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -119,7 +119,7 @@ Juntei skips IIS log entries that it can identify as FTP, SMTP or NNTP. A busy s
 ## `parse-file jump-lists`
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -153,7 +153,7 @@ See [Jump Lists](../artifacts/jump-lists.md).
 ## `parse-file lnk`
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -187,7 +187,7 @@ See [LNK Shortcuts](../artifacts/lnk.md).
 ## `parse-file outlook`
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -255,7 +255,7 @@ for encoding and interpretation.
 ## `parse-file prefetch`
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -291,7 +291,7 @@ See [Prefetch](../artifacts/prefetch.md).
 ## `parse-file rdp-cache`
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -327,7 +327,7 @@ See [RDP Bitmap Cache](../artifacts/rdp-cache.md).
 ## `parse-file recycle-bin`
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

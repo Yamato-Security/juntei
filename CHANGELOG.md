@@ -1,8 +1,10 @@
 # Changes
 
-## Unreleased
+## 1.3.1 [2026/12/13] - IIS Armageddon Release
 
-- `parse-file iis` and `auto-parse` can read IIS W3C excerpts that start without `#Fields`. Juntei reports inferred 15-column rows and keeps the original line numbers in requests and Sigma alerts.
+**Improvements:**
+
+- `parse-file iis` and `auto-parse` can read IIS W3C excerpts that start without `#Fields`. Juntei reports inferred 15-column rows and keeps the original line numbers in requests and Sigma alerts. (#243) (@YamatoSecurity)
 
 ## 1.3.0 [2026/12/12] - IIS Armageddon Release
 

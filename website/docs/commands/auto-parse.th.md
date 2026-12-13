@@ -564,7 +564,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## การใช้งาน { #usage }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
