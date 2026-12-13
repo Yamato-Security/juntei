@@ -43,7 +43,7 @@ pub struct Options {
     /// IIS W3C access log (any filename)
     #[arg(short = 'f', long)]
     file: Option<PathBuf>,
-    /// Recursively search for IIS site and central W3C log files
+    /// Recursively search for IIS W3C logs and .txt exports with a field header
     #[arg(short = 'd', long)]
     directory: Option<PathBuf>,
     /// Windows ANSI code page for non-UTF-8 records
@@ -142,9 +142,19 @@ fn has_log_suffix(name: &str) -> bool {
         .is_some_and(|s| s.eq_ignore_ascii_case(b".log"))
 }
 
+// Text exports always need a W3C header. Keep is_log_path restricted to
+// .log because it also authorizes headerless inference and image staging.
+fn has_w3c_suffix(name: &str) -> bool {
+    has_log_suffix(name)
+        || name
+            .as_bytes()
+            .last_chunk::<4>()
+            .is_some_and(|s| s.eq_ignore_ascii_case(b".txt"))
+}
+
 /// Discovery checks the layout only. A prefix can end before the first web request in a mixed log.
 pub(crate) fn is_w3c_head(name: &str, head: &[u8]) -> bool {
-    has_log_suffix(name)
+    has_w3c_suffix(name)
         && head.split(|b| *b == b'\n').any(|line| {
             let line = line.strip_prefix(b"\xef\xbb\xbf").unwrap_or(line);
             line.strip_prefix(b"#Fields:").is_some_and(|fields| {
@@ -160,7 +170,7 @@ pub(crate) fn is_w3c_head(name: &str, head: &[u8]) -> bool {
 pub(crate) fn is_directory_input(path: &Path) -> bool {
     use std::io::Read;
     let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
-    if !has_log_suffix(name) {
+    if !has_w3c_suffix(name) {
         return false;
     }
     if is_log_path(path) {

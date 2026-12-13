@@ -1138,6 +1138,96 @@ const IIS_FRAGMENT: &str = concat!(
 );
 
 #[test]
+fn directory_and_auto_parse_discover_text_exports_without_guessing_text_layouts() {
+    let dir = tempdir().unwrap();
+    let evidence = dir.path().join("evidence");
+    let drive = evidence.join("WEB01_F.IIS/uploads/auto/C%3A");
+    let web = drive.join("W3SVC1");
+    let other = drive.join("FTPSVC1");
+    for path in [&web, &other, &drive.join("Windows/System32")] {
+        fs::create_dir_all(path).unwrap();
+    }
+    let export = concat!(
+        "\u{feff}#Fields: date time cs-method cs-uri-stem sc-status\r\n",
+        "2026-01-02 01:02:03 GET /.git/config 404\r\n",
+    );
+    fs::write(drive.join("export.TxT"), export).unwrap();
+    fs::write(
+        drive.join("notes.txt"),
+        "See the #Fields: cs-uri-stem header",
+    )
+    .unwrap();
+    fs::write(
+        drive.join("httperr.txt"),
+        "#Fields: cs-uri s-reason\n/ Timeout\n",
+    )
+    .unwrap();
+    fs::write(other.join("ftp.txt"), export).unwrap();
+    // Neither the IIS name nor the site folder permits inference for a .txt file.
+    let first = IIS_FRAGMENT.lines().next().unwrap();
+    fs::write(web.join("u_ex260102.txt"), first).unwrap();
+    fs::write(
+        web.join("late.txt"),
+        format!("#{}\n{export}", "x".repeat(4096)),
+    )
+    .unwrap();
+    fs::write(web.join("u_ex260102.log"), first).unwrap();
+
+    let out = dir.path().join("direct");
+    let result = Command::new(env!("CARGO_BIN_EXE_juntei"))
+        .args(["parse-file", "iis", "-K", "-d"])
+        .arg(&evidence)
+        .args(["--sigma", "-t", "jsonl", "-o"])
+        .arg(&out)
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&result.stdout).contains("IIS W3C logs: 2"));
+    success(result);
+    let requests = rows(&out, "Requests", "jsonl");
+    assert_eq!(requests.len(), 2);
+    let alerts = rows(&out, "SigmaAlerts", "jsonl");
+    assert_eq!(alerts.len(), 1);
+    assert_eq!(alerts[0]["SourceLine"], 2);
+    assert!(
+        alerts[0]["SourceFile"]
+            .as_str()
+            .unwrap()
+            .ends_with("/export.TxT")
+    );
+
+    let joined = dir.path().join("joined.jsonl");
+    success(
+        Command::new(env!("CARGO_BIN_EXE_juntei"))
+            .args(["auto-parse", "-q", "-K", "-T", "2", "--sigma", "-d"])
+            .arg(&evidence)
+            .arg("-o")
+            .arg(dir.path().join("auto"))
+            .arg("-j")
+            .arg(&joined)
+            .output()
+            .unwrap(),
+    );
+    let records: Vec<Value> = fs::read_to_string(joined)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .filter(|row: &Value| row["Artifact"] == "iis")
+        .collect();
+    assert_eq!(records.len(), 3);
+    assert_eq!(
+        records
+            .iter()
+            .filter(|row| row["SourceFile"]
+                .as_str()
+                .unwrap()
+                .ends_with(alerts[0]["SourceFile"].as_str().unwrap())
+                && row["SourceLine"] == 2)
+            .count(),
+        2
+    );
+}
+
+#[test]
 fn iis_fragment_keeps_physical_lines_and_reports_inferred_layout() {
     let dir = tempdir().unwrap();
     let source = dir.path().join("u_ex260102.log");
