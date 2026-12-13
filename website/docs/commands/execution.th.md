@@ -101,6 +101,8 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 อ่านคำขอแต่ละรายการในบันทึก IIS W3C ตามหัวฟิลด์ที่ใช้อยู่ในขณะนั้น เวลาเป็น UTC พาธและคิวรีคงรูปแบบการเข้ารหัสเดิม ตรวจสอบหลักฐานได้จากไฟล์ต้นทางและเลขบรรทัด
 
+หากส่วนที่ตัดมาจากบันทึกไม่มี `#Fields` ที่ต้นไฟล์ Juntei จะตรวจสอบแต่ละบรรทัดตามรูปแบบ IIS 15 คอลัมน์ที่ใช้กันทั่วไป พร้อมรายงานจำนวนบรรทัดที่อนุมานรูปแบบและคงหมายเลขบรรทัดเดิมไว้ ใช้ชื่อไฟล์มาตรฐานของ IIS หรือโฟลเดอร์ของไซต์ แล้วตรวจสอบลำดับคอลัมน์กับบันทึกฉบับเต็มของไซต์เดียวกัน
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules

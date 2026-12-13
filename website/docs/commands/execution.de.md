@@ -102,6 +102,8 @@ Besitzer, Berechtigungen und SDDL. Siehe [Defender-Quarantäne](../artifacts/def
 
 Für jede Anfrage gilt die zuletzt gelesene Feldliste des IIS-W3C-Protokolls. Zeitangaben sind UTC. Pfad und Abfrage behalten ihre ursprüngliche Kodierung. Quelldatei und Zeilennummer verweisen auf den Beleg.
 
+Beginnt der Auszug ohne `#Fields`, prüft Juntei jede Zeile auf ein gängiges IIS-Format mit 15 Spalten. Es meldet die Anzahl der so erkannten Zeilen und behält die ursprünglichen Zeilennummern bei. Verwenden Sie einen üblichen IIS-Dateinamen oder einen IIS-Websiteordner und prüfen Sie die Spaltenfolge anhand eines vollständigen Protokolls derselben Website.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules

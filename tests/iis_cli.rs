@@ -1122,3 +1122,65 @@ fn bundled_notices_available_offline_without_evidence() {
     );
     success(result);
 }
+
+// Synthetic punctuation only. No compiler directive or executable content.
+const IIS_FRAGMENT: &str = concat!(
+    "\u{feff}2026-01-02 01:02:03 192.0.2.10 GET / - 443 - 192.0.2.11 TestAgent - 200 0 0 2\r\n",
+    "2026-01-02 01:02:04 2001:db8::1 GET /notes/%22%2C99%29%0A.txt - 443 - 2001:db8::2 TestAgent - 500 0 0 5\r\n",
+    // A new value in the port column must fail even after valid requests.
+    "2026-01-02 01:02:05 192.0.2.10 GET /docs/.git/ - invalid - 192.0.2.11 TestAgent - 200 0 0 2\n",
+    // A valid declaration takes priority. The record following the unsupported
+    // declaration is the second skipped row and must not trigger inference.
+    "#Fields: cs-uri-stem sc-status\n",
+    "/account 302\n",
+    "#Fields: date time cs-uri s-reason\n",
+    "2026-01-02 01:02:06 192.0.2.10 GET /docs/.git/ - 443 - 192.0.2.11 TestAgent - 200 0 0 2\n"
+);
+
+#[test]
+fn iis_fragment_keeps_physical_lines_and_reports_inferred_layout() {
+    let dir = tempdir().unwrap();
+    let source = dir.path().join("u_ex260102.log");
+    fs::write(&source, IIS_FRAGMENT).unwrap();
+    let out = dir.path().join("out");
+    let result = run(&source, &out, &["--sigma", "-t", "jsonl"]);
+    assert!(
+        String::from_utf8_lossy(&result.stderr).contains("Inferred 15-column IIS W3C layout for 2")
+    );
+    assert!(String::from_utf8_lossy(&result.stdout).contains("Malformed rows skipped: 2"));
+    success(result);
+    let req = rows(&out, "Requests", "jsonl");
+    assert_eq!(req.len(), 3);
+    assert_eq!(req[0]["SourceLine"], 1);
+    assert_eq!(req[1]["ClientIP"], "2001:db8::2");
+    assert_eq!(req[1]["ServerIP"], "2001:db8::1");
+    assert_eq!(req[1]["UserAgent"], "TestAgent");
+    assert_eq!(req[1]["Status"], "500");
+    assert_eq!(req[1]["TimeTaken"], "5");
+    assert_eq!(req[2]["SourceLine"], 5);
+    assert_eq!(req[2]["URIStem"], "/account");
+    let alerts = rows(&out, "SigmaAlerts", "jsonl");
+    assert_eq!(alerts.len(), 1);
+    assert_eq!(alerts[0]["RuleID"], "743a11fa-6b51-4205-83f3-29783b17fb49");
+    assert_eq!(alerts[0]["SourceLine"], 2);
+    assert_eq!(fs::read_to_string(source).unwrap(), IIS_FRAGMENT);
+}
+#[test]
+fn inference_requires_a_site_or_log_name_and_never_overrides_non_web_metadata() {
+    let temp = tempdir().unwrap();
+    let first = IIS_FRAGMENT.lines().next().unwrap();
+    let source = temp.path().join("random.log");
+    fs::write(&source, first).unwrap();
+    assert!(
+        !run(&source, &temp.path().join("unknown"), &[])
+            .status
+            .success()
+    );
+    let source = temp.path().join("u_ex260103.log");
+    fs::write(
+        &source,
+        format!("#Software: Microsoft Internet Information Services FTP\n{first}"),
+    )
+    .unwrap();
+    assert!(!run(&source, &temp.path().join("ftp"), &[]).status.success());
+}

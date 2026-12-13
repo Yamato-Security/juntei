@@ -101,6 +101,8 @@ le propriétaire, les autorisations et le SDDL. Voir [Quarantaine Defender](../a
 
 Chaque requête du journal IIS W3C suit la dernière déclaration de champs. L’heure est en UTC. Le chemin et la requête conservent leur encodage. Le fichier source et le numéro de ligne permettent de retrouver la preuve.
 
+Si l’extrait commence sans `#Fields`, Juntei vérifie chaque ligne selon une disposition IIS courante de 15 colonnes. Il indique le nombre de lignes interprétées ainsi et conserve les numéros de ligne d’origine. Utilisez un nom de fichier IIS standard ou un dossier de site et vérifiez l’ordre des colonnes dans un journal complet du même site.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules

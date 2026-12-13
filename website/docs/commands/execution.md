@@ -102,6 +102,8 @@ ownership, permissions and SDDL. See [Defender Quarantine](../artifacts/defender
 
 Parse IIS W3C logs using the field header in effect for each request. The access timestamp is UTC. The request path and query keep their logged encoding. Use the source file and line number to find the original evidence.
 
+If the extract starts without `#Fields`, Juntei checks each row against a common 15-column IIS layout. It reports inferred rows and preserves the original line numbers. Use a standard IIS filename or site folder and verify the order against a complete log from that site.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules

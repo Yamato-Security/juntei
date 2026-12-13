@@ -101,6 +101,8 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 각 요청에 적용되는 필드 헤더로 IIS W3C 로그를 분석합니다. 접근 시각은 UTC이며 경로와 쿼리는 기록된 인코딩을 유지합니다. 원본 파일과 행 번호로 증거를 확인할 수 있습니다.
 
+발췌한 로그의 시작 부분에 `#Fields`가 없으면 Juntei는 각 행이 일반적인 IIS 15열 형식과 일치하는지 확인합니다. 열을 추정한 행 수를 표시하고 원본 행 번호를 유지합니다. 표준 IIS 파일 이름이나 사이트 폴더를 사용하고 같은 사이트의 전체 로그와 열 순서를 비교하세요.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules

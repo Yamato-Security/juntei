@@ -300,7 +300,8 @@ pub fn run(opts: &Options) -> Result<()> {
         };
         let web_site = site(&file);
         let reader = BufReader::new(input);
-        let parsed = w3c::parse(reader, encoding, web_site.is_some(), &mut stats, |r| {
+        let prior_inferred = stats.inferred;
+        let parsed = w3c::parse(reader, encoding, &file, &mut stats, |r| {
             let mut row = Map::new();
             for (out, key) in [
                 ("Site", "s-sitename"),
@@ -389,6 +390,12 @@ pub fn run(opts: &Options) -> Result<()> {
             row.insert("Fields".into(), Value::Object(r.fields));
             requests.row(&row)
         });
+        let inferred = stats.inferred - prior_inferred;
+        if inferred > 0 {
+            eprintln!(
+                "Inferred 15-column IIS W3C layout for {inferred} request(s) without #Fields in {source}"
+            );
+        }
         match parsed {
             Ok(true) => stats.files += 1,
             Ok(false) => {}
@@ -446,6 +453,9 @@ pub fn run(opts: &Options) -> Result<()> {
         "IIS W3C logs: {}\nRequests: {}\nMalformed rows skipped: {}",
         stats.files, stats.requests, stats.rejected
     );
+    if stats.inferred > 0 {
+        println!("Requests with inferred IIS fields: {}", stats.inferred);
+    }
     if scan {
         println!("Sigma rules: {}\nRule matches: {hits}", rules.len());
     }

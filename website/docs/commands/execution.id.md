@@ -102,6 +102,8 @@ kepemilikan, izin, dan SDDL. Lihat [Karantina Defender](../artifacts/defender-qu
 
 Setiap permintaan IIS W3C dibaca sesuai header bidang yang berlaku saat itu. Waktu menggunakan UTC. Jalur dan kueri mempertahankan pengodean aslinya. Berkas sumber dan nomor baris menunjukkan letak bukti.
 
+Jika cuplikan diawali tanpa `#Fields`, Juntei memeriksa setiap baris berdasarkan format IIS 15 kolom yang umum. Juntei melaporkan jumlah baris yang formatnya disimpulkan dan mempertahankan nomor baris asli. Gunakan nama berkas IIS standar atau folder situs dan cocokkan urutan kolom dengan log lengkap dari situs yang sama.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules

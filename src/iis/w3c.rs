@@ -26,6 +26,7 @@ const MAX_LINE: usize = 1024 * 1024;
 pub(super) struct Stats {
     pub files: usize,
     pub requests: usize,
+    pub inferred: usize,
     pub rejected: usize,
     /// FTP, SMTP and NNTP indicators seen in paths, headers or individual records.
     pub non_web: usize,
@@ -50,6 +51,102 @@ fn non_web_protocol(name: &str) -> bool {
         .any(|p| name.eq_ignore_ascii_case(p))
 }
 
+fn registered_http_method(method: &str) -> bool {
+    // https://www.iana.org/assignments/http-methods/
+    const HTTP_METHODS: &[&str] = &[
+        "ACL",
+        "BASELINE-CONTROL",
+        "BIND",
+        "CHECKIN",
+        "CHECKOUT",
+        "CONNECT",
+        "COPY",
+        "DELETE",
+        "GET",
+        "HEAD",
+        "LABEL",
+        "LINK",
+        "LOCK",
+        "MERGE",
+        "MKACTIVITY",
+        "MKCALENDAR",
+        "MKCOL",
+        "MKREDIRECTREF",
+        "MKWORKSPACE",
+        "MOVE",
+        "OPTIONS",
+        "ORDERPATCH",
+        "PATCH",
+        "POST",
+        "PRI",
+        "PROPFIND",
+        "PROPPATCH",
+        "PUT",
+        "QUERY",
+        "REBIND",
+        "REPORT",
+        "SEARCH",
+        "TRACE",
+        "UNBIND",
+        "UNCHECKOUT",
+        "UNLINK",
+        "UNLOCK",
+        "UPDATE",
+        "UPDATEREDIRECTREF",
+        "VERSION-CONTROL",
+    ];
+    HTTP_METHODS.contains(&method)
+}
+
+// A copied section of an IIS log may start after its #Fields line. Recognize
+// only this common 15-column site layout. A real declaration always wins.
+const SITE_FIELDS: &str = "date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken";
+
+fn matches_site_layout(raw: &str) -> bool {
+    use std::net::IpAddr;
+
+    let mut parts = raw.split_ascii_whitespace();
+    let [
+        date,
+        time,
+        server,
+        method,
+        stem,
+        _,
+        port,
+        _,
+        client,
+        _,
+        _,
+        status,
+        sub,
+        win32,
+        elapsed,
+    ] = std::array::from_fn(|_| parts.next().unwrap_or_default());
+    // Validate every row, even after the first match. Do not accidentally
+    // map an unrelated record, a truncated line or an undeclared layout change.
+    parts.next().is_none()
+        && date.len() == 10
+        && time.len() == 8
+        && chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d").is_ok()
+        && chrono::NaiveTime::parse_from_str(time, "%H:%M:%S").is_ok()
+        && server.parse::<IpAddr>().is_ok()
+        && client.parse::<IpAddr>().is_ok()
+        && registered_http_method(method)
+        && (stem.starts_with('/') || (method == "OPTIONS" && stem == "*"))
+        && [port, status, sub, win32, elapsed]
+            .iter()
+            .all(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()))
+        && port.parse::<u16>().is_ok_and(|p| p != 0)
+        && status.len() == 3
+        && status
+            .parse::<u16>()
+            .is_ok_and(|s| (100..=599).contains(&s))
+        && sub.parse::<u32>().is_ok()
+        && win32.parse::<u32>().is_ok()
+        && elapsed.parse::<u64>().is_ok()
+}
+
 fn is_non_web_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) -> bool {
     if let Some(service) = super::site_service(record.get("s-sitename")) {
         return service != super::Service::Web;
@@ -67,50 +164,7 @@ fn is_non_web_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) 
         // IIS web sites can use x-session and x-fullpath as custom fields. Where the
         // service and protocol are absent, retain registered HTTP methods (case-sensitive).
         // Other verbs under the paired FTP columns still include vendor FTP extensions.
-        // https://www.iana.org/assignments/http-methods/
-        const HTTP_METHODS: &[&str] = &[
-            "ACL",
-            "BASELINE-CONTROL",
-            "BIND",
-            "CHECKIN",
-            "CHECKOUT",
-            "CONNECT",
-            "COPY",
-            "DELETE",
-            "GET",
-            "HEAD",
-            "LABEL",
-            "LINK",
-            "LOCK",
-            "MERGE",
-            "MKACTIVITY",
-            "MKCALENDAR",
-            "MKCOL",
-            "MKREDIRECTREF",
-            "MKWORKSPACE",
-            "MOVE",
-            "OPTIONS",
-            "ORDERPATCH",
-            "PATCH",
-            "POST",
-            "PRI",
-            "PROPFIND",
-            "PROPPATCH",
-            "PUT",
-            "QUERY",
-            "REBIND",
-            "REPORT",
-            "SEARCH",
-            "TRACE",
-            "UNBIND",
-            "UNCHECKOUT",
-            "UNLINK",
-            "UNLOCK",
-            "UPDATE",
-            "UPDATEREDIRECTREF",
-            "VERSION-CONTROL",
-        ];
-        return !HTTP_METHODS.contains(&method);
+        return !registered_http_method(method);
     }
     // IIS 6 FTP puts the connection ID before each method, as in `[2]sent` for a download and
     // `[2]created` for an upload. HTTP methods never start with a bracket.
@@ -335,10 +389,12 @@ impl std::error::Error for ReadFailure {}
 pub(super) fn parse<R: BufRead>(
     mut reader: R,
     encoding: &'static encoding_rs::Encoding,
-    web_folder: bool,
+    path: &std::path::Path,
     stats: &mut Stats,
     mut consume: impl FnMut(Record<'_>) -> Result<()>,
 ) -> Result<bool> {
+    let web_folder = super::site(path).is_some();
+    let mut infer_layout = super::is_log_path(path);
     let mut header: Vec<String> = vec![];
     let mut buf = vec![];
     let mut num = 0;
@@ -351,7 +407,12 @@ pub(super) fn parse<R: BufRead>(
         num += 1;
         if !valid {
             stats.rejected += 1;
-            if buf.starts_with(b"#") {
+            if buf
+                .strip_prefix(b"\xef\xbb\xbf")
+                .unwrap_or(&buf)
+                .starts_with(b"#")
+            {
+                infer_layout = false;
                 header.clear();
             }
             continue;
@@ -366,6 +427,7 @@ pub(super) fn parse<R: BufRead>(
         };
         let raw = raw.trim_end_matches('\r');
         if let Some(software) = raw.strip_prefix("#Software:") {
+            infer_layout = false;
             non_web_software = software
                 .split(|c: char| !c.is_ascii_alphanumeric())
                 .any(|word| {
@@ -376,6 +438,7 @@ pub(super) fn parse<R: BufRead>(
             continue;
         }
         if let Some(fields) = raw.strip_prefix("#Fields:") {
+            infer_layout = false;
             header = columns(fields);
             ftp_columns =
                 header.iter().any(|s| s == "x-session") && header.iter().any(|s| s == "x-fullpath");
@@ -390,6 +453,16 @@ pub(super) fn parse<R: BufRead>(
         }
         if raw.is_empty() || raw.starts_with('#') {
             continue;
+        }
+        if infer_layout {
+            if !matches_site_layout(raw) {
+                stats.rejected += 1;
+                continue;
+            }
+            if header.is_empty() {
+                header = columns(SITE_FIELDS);
+            }
+            stats.inferred += 1;
         }
         if header.is_empty() {
             if web_header && !non_web_software {
@@ -429,4 +502,32 @@ pub(super) fn parse<R: BufRead>(
         consume(record)?;
     }
     Ok(stats.requests > initial_requests || web_header && !saw_record)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn inference_requires_all_fifteen_fields_in_order() {
+        let row =
+            "2026-01-02 01:02:03 192.0.2.10 GET /home - 443 - 192.0.2.11 TestAgent - 200 0 0 2";
+        assert!(matches_site_layout(row));
+        for (a, b) in [
+            ("01-02", "02-31"),
+            ("01:02:03", "25:00:00"),
+            ("192.0.2.10", "bad"),
+            ("GET", "RETR"),
+            ("/home", "relative"),
+            ("443", "70000"),
+            ("192.0.2.11", "-"),
+            ("200", "999"),
+            ("0 0 2", "0 0 -1"),
+            ("0 0 2", "0 0"),
+            ("0 0 2", "0 0 2 3"),
+        ] {
+            let invalid = row.replace(a, b);
+            assert!(!matches_site_layout(&invalid), "{invalid}");
+        }
+    }
 }

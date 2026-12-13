@@ -102,6 +102,8 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 Her IIS W3C isteği o sırada geçerli olan alan başlığına göre ayrıştırılır. Zaman UTC cinsindendir. Yol ve sorgunun kodlaması korunur. Kaynak dosya ve satır numarası kanıtı bulmayı sağlar.
 
+Kesit `#Fields` ile başlamıyorsa Juntei her satırı yaygın 15 sütunlu IIS düzenine göre denetler. Sütunları tahmin edilen satır sayısını bildirir ve özgün satır numaralarını korur. Standart bir IIS dosya adı veya site klasörü kullanın ve sütun sırasını aynı sitenin tam günlüğüyle doğrulayın.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules

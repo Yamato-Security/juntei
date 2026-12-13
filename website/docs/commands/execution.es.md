@@ -101,6 +101,8 @@ el propietario, los permisos y el SDDL. Consulte [Cuarentena de Defender](../art
 
 Cada solicitud del registro IIS W3C se interpreta con su cabecera de campos vigente. La hora es UTC. La ruta y la consulta conservan su codificación. El archivo fuente y el número de línea permiten localizar la evidencia.
 
+Cuando el fragmento empieza sin `#Fields`, Juntei comprueba cada línea con un formato habitual de IIS de 15 columnas. Indica cuántas líneas interpretó de este modo y conserva la numeración original. Utilice un nombre de archivo estándar de IIS o una carpeta de sitio y compruebe el orden de las columnas en un registro completo del mismo sitio.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules

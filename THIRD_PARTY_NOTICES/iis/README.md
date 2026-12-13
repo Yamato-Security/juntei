@@ -15,6 +15,12 @@ Juntei runs these rules locally with Yamato Security's [sigma-rust](https://gith
 
 The default IIS site location is `%SystemDrive%\inetpub\logs\LogFiles\W3SVC<site-id>`. Directory and image scans also read relocated IIS logs with standard names such as `u_ex261210.log`, even after a long preamble. For custom filenames outside an IIS site directory, discovery looks for a W3C `#Fields` declaration in the first 4 KiB. Pass any explicitly named W3C file with `-f`. The parser follows in-file field declarations and log rotation. It reads UTF-8 and uses `--code-page` for ANSI input (Windows-1252 by default). Columns depend on the site's logging configuration.
 
+For extracts beginning without a field declaration, Juntei accepts the following layout only in IIS site folders or files with standard IIS log names. It checks the timestamp, addresses, HTTP method, request path, port, status and numeric fields on every inferred row. No header is inserted. A `#Fields` or `#Software` line ends inference, including an unsupported declaration. The parser reports inferred counts per file. Confirm the order against a complete log from the same site because a different site configuration can produce ambiguous records.
+
+```text
+date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status time-taken
+```
+
 Keep site directories and W3C headers with the evidence. The parser uses the recorded service and protocol to distinguish web traffic from FTP, SMTP and NNTP. In relocated logs with limited fields, command names provide a fallback. A `POST` record alone can represent HTTP or NNTP and is retained as a potential web request if its origin cannot be determined. IIS web sites can also use [custom W3C fields](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/customfields/).
 
 - In `auto-parse --sigma` CSV output, open `<host>/NetworkActivity/IIS-SigmaAlerts.csv`. Join an alert to `IIS-Requests.csv` on `SourceFile` and `SourceLine`. Several rules may match the same request.

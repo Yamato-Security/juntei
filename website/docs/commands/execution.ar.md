@@ -102,6 +102,8 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 يُقرأ كل طلب في سجل IIS W3C وفق ترويسة الحقول السارية حين تسجيله. التوقيت UTC ويحتفظ المسار والاستعلام بالترميز الأصلي. يحدد الملف المصدر ورقم السطر موضع الدليل.
 
+إذا بدأ المقتطف من دون `#Fields`، يتحقق Juntei من مطابقة كل سطر لتنسيق IIS شائع يتألف من 15 عمودًا. يعرض عدد الأسطر التي استنتج تنسيقها ويحتفظ بأرقام الأسطر الأصلية. استخدم اسم ملف IIS قياسيًا أو مجلد الموقع، وتحقق من ترتيب الأعمدة بمقارنته بسجل كامل للموقع نفسه.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
