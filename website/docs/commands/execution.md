@@ -16,7 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -104,8 +104,11 @@ Parse IIS W3C logs using the field header in effect for each request. The access
 
 Use IIS `.log` files with a `#Fields:` header that includes `cs-uri-stem`. Juntei skips rows before the first supported header.
 
+Juntei also reads HTTP.sys error logs with a `#Fields:` header declaring `cs-uri` and `s-reason`. Look in `Windows/System32/LogFiles/HTTPERR`. Filter `LogType` for `HTTPERR`, then check `ErrorReason` and `QueueName`. HTTP.sys can record an error before the request reaches IIS. A missing status does not establish the outcome. Single-record Sigma rules run on these errors. IIS correlations exclude them.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

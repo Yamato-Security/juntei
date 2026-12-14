@@ -13,7 +13,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -99,8 +99,11 @@ IIS W3C ログは、各リクエストの時点で有効なフィールドヘッ
 
 `cs-uri-stem` を含む `#Fields:` ヘッダーがある IIS の `.log` ファイルを使用します。Juntei は、最初の対応するヘッダーより前の行をスキップします。
 
+Juntei は、`#Fields:` ヘッダーに `cs-uri` と `s-reason` がある HTTP.sys のエラーログにも対応しています。既定の保存先は `Windows/System32/LogFiles/HTTPERR` です。`LogType` を `HTTPERR` に絞り、`ErrorReason` と `QueueName` を確認してください。IIS に届く前にエラーが記録されることがあります。ステータスが空欄なら、応答の有無は判断できません。単一レコードの Sigma ルールを適用し、IIS の相関分析からは除外します。
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

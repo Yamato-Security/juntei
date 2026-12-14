@@ -1164,3 +1164,191 @@ fn iis_requires_a_log_file_and_uses_only_declared_fields() {
         assert_eq!(records[0]["SourceLine"], 3);
     }
 }
+
+// Modern HTTP.sys logs write a single cs-uri and can include a stream ID.
+// Simulate rotation, one damaged row and an invalid layout, then resume site logging.
+const HTTPERR: &str = concat!(
+    "\u{feff}#Software: Microsoft HTTP API 2.0\r\n",
+    "#Fields: date time c-ip c-port s-ip s-port cs-version cs-method cs-uri streamid sc-status s-siteid s-reason s-queuename\r\n",
+    "2026-01-01 04:01:02 192.0.2.3 51234 192.0.2.8 443 HTTP/2 GET /a%3Fb?k=one?two 7 - 12 QueueFull Pool+A\r\n",
+    "2026-01-01 04:01:03 ::1 51235 ::1 443 - - - - - - Timer_ConnectionIdle -\r\n",
+    "a short line\n",
+    "#Fields: time date cs-uri c-ip cs-method sc-status s-reason\n",
+    "04:01:04 2026-01-01 /page.aspx?tag=#End+ExternalSource?ref=HttpContext.Current 192.0.2.3 GET 503 Connection_Abandoned_By_ReqQueue\n",
+    "04:01:05 2026-01-01 /info? 192.0.2.3 GET 503 QueueFull\n",
+    "#Fields: date time cs-uri cs-uri-stem c-ip cs-method sc-status s-reason\n",
+    "2026-01-01 04:01:06 /bad /bad 192.0.2.3 GET 503 QueueFull\n",
+    "#Fields: date time c-ip cs-method cs-uri-stem sc-status sc-win32-status\n",
+    "2026-01-01 04:01:07 192.0.2.3 GET /WEB~1.CON 404 0\n",
+    "#Fields: date time c-ip cs-method cs-uri sc-status s-reason\n",
+    "2026-01-01 04:01:08 192.0.2.3 GET /x 206 Client_Reset\n",
+    "2026-01-01 04:01:09 192.0.2.3 GET /docs?q=#End+ExternalSource 503 QueueFull\n",
+);
+const ERROR_RULE: &str = r#"title: Inspect HTTP error URI
+logsource: {category: webserver, service: iis}
+detection:
+  uri:
+    IISLogType: HTTPERR
+    cs-uri|re: '^/a%3Fb\?k=one\?two$'
+    c-uri|re: '^/a%3Fb\?k=one\?two$'
+    cs-uri-stem: '/a%3Fb'
+    cs-uri-query|re: '^k=one\?two$'
+    s-reason: QueueFull
+  trailing:
+    c-uri|re: '^/info\?$'
+  idle:
+    s-reason: Timer_ConnectionIdle
+  condition: uri or trailing or idle
+level: low
+"#;
+
+fn check_error_matches(alerts: &[Value]) {
+    let selected: Vec<_> = alerts
+        .iter()
+        .filter(|a| a["RuleTitle"] == "Inspect HTTP error URI")
+        .collect();
+    assert_eq!(
+        selected
+            .iter()
+            .map(|a| a["SourceLine"].as_u64().unwrap())
+            .collect::<Vec<_>>(),
+        [3, 4, 8]
+    );
+    let first = selected[0];
+    assert_eq!(first["LogType"], "HTTPERR");
+    assert_eq!(first["Timestamp"], "2026-01-01T04:01:02Z");
+    assert_eq!(first["URIStem"], "/a%3Fb");
+    assert_eq!(first["URIQuery"], "k=one?two");
+    assert!(first["Status"].is_null() && first["Site"].is_null());
+    assert_eq!(first["ErrorReason"], "QueueFull");
+    assert_eq!(first["QueueName"], "Pool+A");
+    assert_eq!(first["SiteID"], "12");
+    assert_eq!(first["StreamID"], "7");
+    assert_eq!(first["ClientPort"], "51234");
+    assert_eq!(first["HTTPVersion"], "HTTP/2");
+    assert!(selected[1]["URIStem"].is_null() && selected[1]["URIQuery"].is_null());
+    assert_eq!(selected[2]["URIQuery"], "");
+    assert!(selected[2]["QueueName"].is_null());
+    // The HTTP.sys disconnect on line 14 must never complete the access-log
+    // staging request on line 12, even with the same client, time and directory.
+    assert!(alerts.iter().all(|a| a["RuleID"] != IIS2BLEED_CORRELATION));
+    assert!(
+        alerts
+            .iter()
+            .any(|a| a["SourceLine"] == 12 && a["LogType"] == "IIS")
+    );
+}
+
+#[test]
+fn httperr_preserves_recorded_fields_and_separates_site_requests() {
+    let temp = tempdir().unwrap();
+    let file = temp.path().join("httperr1.log");
+    fs::write(&file, HTTPERR).unwrap();
+    let rule = temp.path().join("rule.yml");
+    fs::write(&rule, ERROR_RULE).unwrap();
+    for ext in ["jsonl", "json", "csv"] {
+        let out = temp.path().join(ext);
+        let result = run(
+            &file,
+            &out,
+            &["--sigma-rules", rule.to_str().unwrap(), "-t", ext],
+        );
+        let stdout = String::from_utf8_lossy(&result.stdout);
+        assert!(
+            stdout.contains("Requests: 1\nHTTPERR records: 6\nMalformed rows skipped: 2"),
+            "{stdout}"
+        );
+        success(result);
+        if ext == "csv" {
+            for name in ["Requests", "SigmaAlerts"] {
+                let mut reader =
+                    csv::Reader::from_path(out.join(format!("IIS-{name}.csv"))).unwrap();
+                let first = reader
+                    .deserialize::<std::collections::HashMap<String, String>>()
+                    .next()
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(first["LogType"], "HTTPERR");
+                assert_eq!(first["ErrorReason"], "QueueFull");
+                assert_eq!(first["URIQuery"], "k=one?two");
+            }
+            continue;
+        }
+        let requests = rows(&out, "Requests", ext);
+        assert_eq!(requests.len(), 7);
+        assert_eq!(requests[0]["Fields"]["cs-uri"], "/a%3Fb?k=one?two");
+        assert!(requests[0]["Fields"].get("cs-uri-stem").is_none());
+        assert!(requests[1]["Fields"]["cs-uri"].is_null());
+        let alerts = rows(&out, "SigmaAlerts", ext);
+        check_error_matches(&alerts);
+        let evidence: Vec<_> = alerts
+            .iter()
+            .filter(|a| a["RuleID"] == "071e6ce5-f1f9-448c-88ae-f0864a558d04")
+            .collect();
+        assert_eq!(evidence.len(), 1);
+        assert_eq!(evidence[0]["SourceLine"], 7);
+        assert_eq!(evidence[0]["Status"], "503");
+    }
+}
+
+#[test]
+fn auto_parse_and_timeline_label_httperr_without_a_site_access_log() {
+    let temp = tempdir().unwrap();
+    let root = temp.path();
+    let logs = root.join("evidence/WEB01/C/Windows/System32/LogFiles/HTTPERR");
+    fs::create_dir_all(&logs).unwrap();
+    let log = format!(
+        "#Remark: {}\n#Fields: date time c-ip cs-method cs-uri sc-status s-reason\n2026-01-01 01:00:00 192.0.2.8 GET /docs/.git/ 503 QueueFull\n",
+        "x".repeat(4200)
+    );
+    fs::write(logs.join("HTTPERR2.LOG"), log).unwrap();
+    success(
+        Command::new(env!("CARGO_BIN_EXE_juntei"))
+            .current_dir(root)
+            .args([
+                "auto-parse",
+                "-K",
+                "-q",
+                "--sigma",
+                "-d",
+                "evidence",
+                "-o",
+                "out",
+                "-t",
+                "jsonl",
+            ])
+            .output()
+            .unwrap(),
+    );
+    for include in [false, true] {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_juntei"));
+        cmd.current_dir(root).args([
+            "super-timeline",
+            "-K",
+            "-C",
+            "-d",
+            "out",
+            "--no-compression",
+            "-t",
+            "jsonl",
+            "-o",
+            "events.jsonl",
+        ]);
+        if include {
+            cmd.arg("--include-iis-requests");
+        }
+        success(cmd.output().unwrap());
+        let content = fs::read_to_string(root.join("events.jsonl")).unwrap();
+        let events: Vec<Value> = content
+            .lines()
+            .map(|s| serde_json::from_str(s).unwrap())
+            .collect();
+        assert_eq!(events.len(), 1 + usize::from(include));
+        assert!(events.iter().all(|e| {
+            e["TimestampType"]
+                .as_str()
+                .unwrap()
+                .starts_with("HTTP.sys error (QueueFull)")
+        }));
+    }
+}

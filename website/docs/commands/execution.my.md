@@ -16,7 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -104,8 +104,11 @@ IIS W3C တောင်းဆိုချက်တစ်ခုစီကို �
 
 `#Fields:` ခေါင်းစီးတွင် `cs-uri-stem` ပါဝင်သော IIS `.log` ဖိုင်များကို အသုံးပြုပါ။ Juntei သည် ပထမဆုံး ပံ့ပိုးထားသော ခေါင်းစီးမတိုင်မီ အတန်းများကို ကျော်သွားသည်။
 
+Juntei သည် `Windows/System32/LogFiles/HTTPERR` ရှိ HTTP.sys အမှားမှတ်တမ်းများကိုလည်း ဖတ်နိုင်သည်။ `#Fields:` ခေါင်းစီးတွင် `cs-uri` နှင့် `s-reason` ပါရမည်။ `LogType` တွင် `HTTPERR` ကိုရွေးပြီး `ErrorReason` နှင့် `QueueName` ကိုစစ်ပါ။ တောင်းဆိုမှု IIS သို့ မရောက်မီ အမှားဖြစ်နိုင်သည်။ အခြေအနေကုဒ် မပါလျှင် ရလဒ်ကို မသိနိုင်ပါ။ မှတ်တမ်းတစ်ခုချင်းစီကို Sigma စည်းမျဉ်းများဖြင့် စစ်ပြီး IIS ဆက်စပ်စစ်ဆေးမှုတွင် ချန်လှပ်ထားသည်။
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

@@ -16,7 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -104,8 +104,11 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 Використовуйте файли IIS із розширенням `.log` і заголовком `#Fields:`, що містить `cs-uri-stem`. Juntei пропускає рядки до першого підтримуваного заголовка.
 
+Juntei також читає журнали помилок HTTP.sys у `Windows/System32/LogFiles/HTTPERR`, якщо заголовок `#Fields:` містить `cs-uri` і `s-reason`. Відфільтруйте `LogType` за значенням `HTTPERR` та перевірте `ErrorReason` і `QueueName`. Помилка може виникнути до того, як запит надійде до IIS. Якщо код стану відсутній, результат невідомий. Правила Sigma перевіряють кожен запис окремо. Кореляція IIS ці помилки не враховує.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

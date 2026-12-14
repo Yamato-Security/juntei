@@ -15,7 +15,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -103,8 +103,11 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 請使用 `#Fields:` 標頭包含 `cs-uri-stem` 的 IIS `.log` 檔案。Juntei 會略過第一個支援的標頭之前的資料列。
 
+Juntei 也能讀取 `Windows/System32/LogFiles/HTTPERR` 下的 HTTP.sys 錯誤記錄，前提是 `#Fields:` 標頭列出 `cs-uri` 和 `s-reason`。將 `LogType` 篩選為 `HTTPERR`，再檢查 `ErrorReason` 和 `QueueName`。要求可能在到達 IIS 之前就發生錯誤。沒有狀態碼時，無法判定結果。Sigma 規則逐筆檢查這些記錄，IIS 關聯分析則會略過這些錯誤。
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

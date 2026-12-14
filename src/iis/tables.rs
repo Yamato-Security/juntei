@@ -44,6 +44,13 @@ const REQUEST: &[&str] = &[
     "Referer",
     "TimeTaken",
     "Fields",
+    "LogType",
+    "ErrorReason",
+    "QueueName",
+    "SiteID",
+    "StreamID",
+    "ClientPort",
+    "HTTPVersion",
 ];
 const ALERT: &[&str] = &[
     "Comp",
@@ -62,6 +69,13 @@ const ALERT: &[&str] = &[
     "Level",
     "RuleAuthor",
     "RuleSource",
+    "LogType",
+    "ErrorReason",
+    "QueueName",
+    "SiteID",
+    "StreamID",
+    "ClientPort",
+    "HTTPVersion",
 ];
 
 enum Writer {

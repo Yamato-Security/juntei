@@ -40,10 +40,10 @@ pub struct ScanOptions {
 #[derive(Args, Debug, Clone)]
 #[command(group(ArgGroup::new("iis-source").args(["file","directory"])))]
 pub struct Options {
-    /// IIS W3C access log (.log) with a #Fields header
+    /// IIS W3C or HTTPERR log (.log) with a #Fields header
     #[arg(short = 'f', long)]
     file: Option<PathBuf>,
-    /// Recursively search for IIS site and central W3C log files
+    /// Recursively search for IIS W3C and HTTPERR logs
     #[arg(short = 'd', long)]
     directory: Option<PathBuf>,
     /// Windows ANSI code page for non-UTF-8 records
@@ -128,7 +128,15 @@ pub(crate) fn is_log_path(path: &Path) -> bool {
     match log_folder(path) {
         Some((_, service)) => service == Service::Web,
         None => {
-            name.get(..4)
+            // Standard HTTPERR logs may have a long preamble. The parser still
+            // requires a supported #Fields declaration before reading any rows.
+            let stem = &name.as_bytes()[..name.len() - 4];
+            stem.split_at_checked(7).is_some_and(|(kind, n)| {
+                kind.eq_ignore_ascii_case(b"httperr")
+                    && !n.is_empty()
+                    && n.iter().all(u8::is_ascii_digit)
+            }) || name
+                .get(..4)
                 .is_some_and(|s| s.eq_ignore_ascii_case("u_ex"))
                 || name.get(..2).is_some_and(|s| s.eq_ignore_ascii_case("ex"))
                     && name.as_bytes().get(2).is_some_and(u8::is_ascii_digit)
@@ -214,12 +222,15 @@ pub fn run(opts: &Options) -> Result<()> {
         ensure!(
             file.extension()
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("log")),
-            "Expected an IIS W3C .log file with a #Fields header"
+            "Expected an IIS W3C or HTTPERR .log file with a #Fields header"
         );
         files.push(file.clone());
         file.parent().unwrap_or(Path::new(""))
     };
-    ensure!(!files.is_empty(), "No IIS W3C log files were found");
+    ensure!(
+        !files.is_empty(),
+        "No IIS W3C or HTTPERR log files were found"
+    );
     let scan = opts.scan.sigma || opts.scan.sigma_rules.is_some();
     let rules = if scan {
         sigma::load(opts.scan.sigma_rules.as_deref())?
@@ -318,7 +329,8 @@ pub fn run(opts: &Options) -> Result<()> {
             ] {
                 row.insert(out.into(), r.fields.get(key).cloned().unwrap_or_default());
             }
-            if row["Site"].is_null() {
+            r.add_log_fields(&mut row);
+            if !r.is_http_error() && row["Site"].is_null() {
                 row.insert("Site".into(), json!(web_site));
             }
             let comp = r
@@ -339,7 +351,10 @@ pub fn run(opts: &Options) -> Result<()> {
                     if !rule.is_match(&event) {
                         continue;
                     }
+                    // HTTP.sys errors can describe connections that never reached a site.
+                    // Do not turn them into stages of an IIS request correlation.
                     if d.referenced
+                        && !r.is_http_error()
                         && let Some(timestamp) = r.datetime()
                     {
                         let id = *request.get_or_insert_with(|| {
@@ -405,17 +420,17 @@ pub fn run(opts: &Options) -> Result<()> {
         }
     }
     ensure!(
-        read_errors == 0 || stats.files > 0 || stats.requests > 0,
+        read_errors == 0 || stats.files > 0 || stats.requests > 0 || stats.http_errors > 0,
         "Could not read {read_errors} IIS log(s)"
     );
     ensure!(
-        stats.files > 0 || stats.requests > 0,
+        stats.files > 0 || stats.requests > 0 || stats.http_errors > 0,
         "{}",
         if stats.non_web > 0 {
             // auto-parse reports "No ... were found" as a skipped task.
             "No IIS web logs were found; FTP, SMTP and NNTP logs are not supported"
         } else {
-            "No supported IIS W3C logs were found (expected a #Fields header with cs-uri-stem)"
+            "No supported IIS W3C logs or HTTPERR logs were found (expected a #Fields header)"
         }
     );
     if let Some(alerts) = &mut alerts {
@@ -447,10 +462,16 @@ pub fn run(opts: &Options) -> Result<()> {
     } else if opts.clobber && alert_path.try_exists()? {
         fs::remove_file(alert_path)?;
     }
-    println!(
-        "IIS W3C logs: {}\nRequests: {}\nMalformed rows skipped: {}",
-        stats.files, stats.requests, stats.rejected
-    );
+    let label = if stats.http_errors > 0 {
+        "IIS and HTTPERR logs"
+    } else {
+        "IIS W3C logs"
+    };
+    println!("{label}: {}\nRequests: {}", stats.files, stats.requests);
+    if stats.http_errors > 0 {
+        println!("HTTPERR records: {}", stats.http_errors);
+    }
+    println!("Malformed rows skipped: {}", stats.rejected);
     if scan {
         println!("Sigma rules: {}\nRule matches: {hits}", rules.len());
     }

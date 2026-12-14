@@ -1,0 +1,33 @@
+title: ASP.NET Compiler Directives in HTTPERR - Possible NemesIIS
+id: 071e6ce5-f1f9-448c-88ae-f0864a558d04
+status: experimental
+description: |
+  Detects a Visual Basic source directive together with ASP.NET code markers
+  in the URI recorded by HTTP.sys. Inspect the entire URI because characters
+  in an error record can be lossy. A queued or rejected request is evidence
+  of an attempt. Check application and host records for execution.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/
+  - https://learn.microsoft.com/en-us/windows/win32/http/format-of-the-http-server-api-error-logs
+author: Yamato Security
+date: 2026-12-14
+tags:
+  - attack.initial-access
+  - attack.t1190
+  - cve.2026-142748
+logsource:
+  category: webserver
+  service: iis
+detection:
+  directive:
+    IISLogType: HTTPERR
+    cs-uri|re: '(?i)(?:#|%23)end(?:[+]|%20|%09)+externalsource\b'
+  code:
+    cs-uri|contains:
+      - 'HttpContext.Current'
+      - 'Response.Write'
+      - 'WScript.Shell'
+  condition: directive and code
+falsepositives:
+  - Authorized security testing or searches for ASP.NET code examples
+level: high

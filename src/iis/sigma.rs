@@ -273,6 +273,11 @@ pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
         "web_win_webshells_in_access_logs",
         "web_xss_in_access_logs"
     );
+    let http_error = bundled!(
+        "yamato",
+        "https://github.com/Yamato-Security/juntei/blob/main/src/iis/rules/yamato/httperr_aspnet_directives.yml",
+        "httperr_aspnet_directives"
+    );
     let community = bundled!(
         "community",
         "https://github.com/BLuef0x27/IIS2Bleed-Nemesiis-detection-kit/tree/c3092750cd02a2e7207a2312aff2008522d62ddf",
@@ -298,6 +303,7 @@ pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
     );
     for (source, data) in upstream
         .into_iter()
+        .chain(http_error)
         .chain(community)
         .chain(iis2bleed_kit)
         .chain(offseq)

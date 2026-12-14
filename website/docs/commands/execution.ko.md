@@ -15,7 +15,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -103,8 +103,11 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 `#Fields:` 헤더에 `cs-uri-stem`이 포함된 IIS `.log` 파일을 사용하세요. Juntei는 지원되는 첫 번째 헤더 앞의 행을 건너뜁니다.
 
+Juntei는 `#Fields:` 헤더에 `cs-uri`와 `s-reason`이 있는 HTTP.sys 오류 로그도 읽습니다. 기본 위치는 `Windows/System32/LogFiles/HTTPERR`입니다. `LogType`을 `HTTPERR`로 필터링한 뒤 `ErrorReason`과 `QueueName`을 확인하세요. 요청이 IIS에 도달하기 전에 오류가 발생할 수 있습니다. 상태 코드가 없으면 결과를 알 수 없습니다. 개별 레코드에 Sigma 규칙을 적용하고 IIS 상관 분석에서는 제외합니다.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```
