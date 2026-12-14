@@ -112,6 +112,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 يتضمن فحص Sigma الاختياري مؤشرات طلبات NemesIIS وIIS2Bleed. قد يصدر التنبيه عند الاستطلاع أو عند فشل المحاولة. راجع حالة HTTP وأدلة الجهاز للتحقق من تنفيذ التعليمات البرمجية. يحمّل `--sigma-rules` أيضًا قواعد ارتباط Sigma. وتنبّه قاعدة ارتباط IIS2Bleed المضمّنة عندما يعقب طلبَ اسمٍ قصير بصيغة 8.3 ردٌّ جزئي بنطاق بايتات إلى العميل نفسه. يربط Juntei الطلبات بحسب الخادم والموقع. إذا أغفل IIS هذين الحقلين، فاجمع ملفات السجل الناتجة عن التدوير لكل موقع في مجلد منفصل خاص به.
 
+تجمع قاعدة CVE-2026-105519 بين `cs-uri-stem` و`cs-uri-query` للبحث عن نمط اجتياز المجلدات عند الحد الفاصل بين المسار والاستعلام. ترصد القاعدة المحاولات حتى لو أعاد الخادم خطأً. لا تكفي الاستجابة `200` وحدها لإثبات تجاوز التحقق من الصلاحيات.
+
 يتخطى Juntei حركة FTP وSMTP وNNTP التي يمكن تمييزها في IIS. ولأن الخادم المزدحم قد يسجّل ملايين الطلبات، لا يضيف [`super-timeline`](super-timeline.md) افتراضيًا إلا تنبيهات Sigma؛ ولإضافة جميع الطلبات استخدم `--include-iis-requests`.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)

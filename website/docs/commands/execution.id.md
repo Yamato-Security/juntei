@@ -112,6 +112,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Pemindaian Sigma opsional mencakup indikator permintaan NemesIIS dan IIS2Bleed. Penjajakan atau percobaan yang gagal juga bisa memicu peringatan. Periksa status HTTP dan bukti pada endpoint untuk memastikan eksekusi kode. `--sigma-rules` juga memuat aturan korelasi Sigma. Korelasi IIS2Bleed bawaan memberi peringatan saat permintaan nama pendek 8.3 diikuti respons rentang byte ke klien yang sama. Juntei mencocokkan permintaan berdasarkan server dan situs. Jika IIS tidak mencatat kolom tersebut, kelompokkan semua log hasil rotasi dari setiap situs dalam direktori tersendiri.
 
+Aturan CVE-2026-105519 menggabungkan `cs-uri-stem` dan `cs-uri-query` untuk mencari pola penelusuran direktori di batas jalur dan kueri. Aturan ini juga menandai upaya yang menghasilkan respons kesalahan dari server. Respons `200` saja tidak membuktikan bahwa pemeriksaan otorisasi berhasil dilewati.
+
 Juntei melewati lalu lintas IIS yang teridentifikasi sebagai FTP, SMTP, atau NNTP. Karena server yang sibuk dapat mencatat jutaan permintaan, [`super-timeline`](super-timeline.md) secara default hanya menambahkan peringatan Sigma; gunakan `--include-iis-requests` untuk menambahkan semua permintaan.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)

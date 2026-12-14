@@ -112,6 +112,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 वैकल्पिक Sigma स्कैन में NemesIIS और IIS2Bleed अनुरोधों के संकेतक शामिल हैं। जाँच या विफल प्रयास पर भी अलर्ट आ सकता है। कोड चलने की पुष्टि के लिए HTTP स्थिति और एंडपॉइंट साक्ष्य देखें। `--sigma-rules` Sigma सहसंबंध नियम भी लोड करता है। साथ आने वाला IIS2Bleed सहसंबंध नियम तब अलर्ट देता है जब 8.3 छोटे नाम के अनुरोध के बाद उसी क्लाइंट को बाइट-रेंज उत्तर मिलता है। Juntei सर्वर और साइट के आधार पर अनुरोधों का मिलान करता है। अगर IIS इन फ़ील्ड को दर्ज नहीं करता है, तो हर साइट के रोटेट हुए लॉग उसकी अलग डायरेक्टरी में एक साथ रखें।
 
+CVE-2026-105519 का नियम `cs-uri-stem` और `cs-uri-query` को जोड़कर पाथ और क्वेरी की सीमा पर डायरेक्टरी ट्रैवर्सल का पैटर्न खोजता है। सर्वर से त्रुटि मिलने पर भी यह प्रयास को चिह्नित करता है। केवल `200` प्रतिक्रिया से यह साबित नहीं होता कि प्राधिकरण जाँच को दरकिनार कर दिया गया।
+
 Juntei IIS का पहचान योग्य FTP, SMTP और NNTP ट्रैफ़िक छोड़ देता है। व्यस्त सर्वर लाखों अनुरोध लॉग कर सकता है, इसलिए [`super-timeline`](super-timeline.md) डिफ़ॉल्ट रूप से केवल Sigma अलर्ट जोड़ता है; सभी अनुरोध जोड़ने के लिए `--include-iis-requests` दें।
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)

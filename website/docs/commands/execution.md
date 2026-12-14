@@ -112,6 +112,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Sigma scanning is optional. The bundled rules include NemesIIS and IIS2Bleed request indicators. An alert can identify a probe or an unsuccessful attempt. Check HTTP status and endpoint evidence before concluding that code ran. `--sigma-rules` also loads Sigma correlation rules. The bundled IIS2Bleed correlation flags a short-name request followed by a range reply to the same client. Juntei pairs requests by server and site. If IIS omits those fields, keep each site's rotated logs together in a separate directory.
 
+The CVE-2026-105519 rule checks `cs-uri-stem` and `cs-uri-query` together for a traversal pattern at the query boundary. It flags attempts even if the server returns an error. A `200` response alone cannot prove an authorization bypass.
+
 Juntei skips IIS log entries that it can identify as FTP, SMTP or NNTP. A busy server can log millions of requests, so [`super-timeline`](super-timeline.md) adds only the Sigma alerts unless you give it `--include-iis-requests`.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
