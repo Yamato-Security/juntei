@@ -2,9 +2,9 @@
 
 ## 1.3.1 [2026/12/13] - IIS Armageddon Release
 
-**Improvements:**
+**Other Changes:**
 
-- `parse-file iis` and `auto-parse` read IIS `.log` files using the recorded W3C `#Fields:` declarations. Rows without a supported field layout are skipped to avoid assigning data to the wrong fields. (@YamatoSecurity)
+- `parse-file iis -f` now accepts only `.log` files, like directory and image scans. Juntei parses only the rows that follow a W3C `#Fields:` declaration with `cs-uri-stem`, so keep the headers when you copy IIS logs. (#244) (@YamatoSecurity)
 
 ## 1.3.0 [2026/12/12] - IIS Armageddon Release
 
