@@ -1183,6 +1183,10 @@ const HTTPERR: &str = concat!(
     "#Fields: date time c-ip cs-method cs-uri sc-status s-reason\n",
     "2026-01-01 04:01:08 192.0.2.3 GET /x 206 Client_Reset\n",
     "2026-01-01 04:01:09 192.0.2.3 GET /docs?q=#End+ExternalSource 503 QueueFull\n",
+    // The HTTP API 1.0 layout in Microsoft's HTTP 400 example omits c-ip.
+    "#Software: Microsoft HTTP API 1.0\n",
+    "#Fields: date time cs-version cs-method cs-uri sc-status s-reason\n",
+    "2026-01-01 04:01:10 HTTP/1.1 GET /example 400 FieldLength\n",
 );
 const ERROR_RULE: &str = r#"title: Inspect HTTP error URI
 logsource: {category: webserver, service: iis}
@@ -1198,7 +1202,10 @@ detection:
     c-uri|re: '^/info\?$'
   idle:
     s-reason: Timer_ConnectionIdle
-  condition: uri or trailing or idle
+  short_layout:
+    IISLogType: HTTPERR
+    s-reason: FieldLength
+  condition: uri or trailing or idle or short_layout
 level: low
 "#;
 
@@ -1212,7 +1219,7 @@ fn check_error_matches(alerts: &[Value]) {
             .iter()
             .map(|a| a["SourceLine"].as_u64().unwrap())
             .collect::<Vec<_>>(),
-        [3, 4, 8]
+        [3, 4, 8, 18]
     );
     let first = selected[0];
     assert_eq!(first["LogType"], "HTTPERR");
@@ -1229,6 +1236,10 @@ fn check_error_matches(alerts: &[Value]) {
     assert!(selected[1]["URIStem"].is_null() && selected[1]["URIQuery"].is_null());
     assert_eq!(selected[2]["URIQuery"], "");
     assert!(selected[2]["QueueName"].is_null());
+    assert!(selected[3]["ClientIP"].is_null());
+    assert_eq!(selected[3]["HTTPVersion"], "HTTP/1.1");
+    assert_eq!(selected[3]["URIStem"], "/example");
+    assert_eq!(selected[3]["Status"], "400");
     // The HTTP.sys disconnect on line 14 must never complete the access-log
     // staging request on line 12, even with the same client, time and directory.
     assert!(alerts.iter().all(|a| a["RuleID"] != IIS2BLEED_CORRELATION));
@@ -1255,7 +1266,7 @@ fn httperr_preserves_recorded_fields_and_separates_site_requests() {
         );
         let stdout = String::from_utf8_lossy(&result.stdout);
         assert!(
-            stdout.contains("Requests: 1\nHTTPERR records: 6\nMalformed rows skipped: 2"),
+            stdout.contains("Requests: 1\nHTTPERR records: 7\nMalformed rows skipped: 2"),
             "{stdout}"
         );
         success(result);
@@ -1275,10 +1286,12 @@ fn httperr_preserves_recorded_fields_and_separates_site_requests() {
             continue;
         }
         let requests = rows(&out, "Requests", ext);
-        assert_eq!(requests.len(), 7);
+        assert_eq!(requests.len(), 8);
         assert_eq!(requests[0]["Fields"]["cs-uri"], "/a%3Fb?k=one?two");
         assert!(requests[0]["Fields"].get("cs-uri-stem").is_none());
         assert!(requests[1]["Fields"]["cs-uri"].is_null());
+        assert!(requests[7]["Fields"].get("c-ip").is_none());
+        assert!(requests[7]["ClientIP"].is_null());
         let alerts = rows(&out, "SigmaAlerts", ext);
         check_error_matches(&alerts);
         let evidence: Vec<_> = alerts
