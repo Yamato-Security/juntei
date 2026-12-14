@@ -5,7 +5,7 @@ Outlook 的 PST、OST、MSG 與 OFT 檔案，以及資源回收筒的索引檔�
 二進位配置。兩者都屬於同一個跡證命令。
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -31,7 +31,7 @@ Options:
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -65,7 +65,7 @@ juntei parse-file defender-history -f DetectionHistory/02/6AFE33A0-19BA-4FFF-892
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -101,6 +101,10 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 依每筆要求當時的欄位標頭解析 IIS W3C 記錄。存取時間為 UTC，路徑與查詢保留原始編碼。可用來源檔案與行號核對證據。
 
+掃描目錄時，如果前 4 KiB 內的 W3C `#Fields` 標頭含有 `cs-uri-stem`，也會讀取匯出的 `.txt` 檔案。只有 `.log` 檔案才會推斷欄位順序。
+
+若擷取的日誌開頭沒有 `#Fields`，Juntei 會逐行檢查是否符合常見的 IIS 15 欄格式，回報推斷欄位的行數並保留原始行號。請使用標準的 IIS 檔名或網站資料夾，並與同一網站的完整日誌核對欄位順序。
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
@@ -116,7 +120,7 @@ Juntei 會略過 IIS 記錄中可識別為 FTP、SMTP 或 NNTP 的流量。流�
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -150,7 +154,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -184,7 +188,7 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -249,7 +253,7 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -285,7 +289,7 @@ juntei parse-file prefetch -d evidence/ -T -o prefetch-timeline.csv
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -321,7 +325,7 @@ juntei parse-file rdp-cache -f Cache0000.bin --extract rdp-cache/ --collage-only
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

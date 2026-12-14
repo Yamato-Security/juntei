@@ -6,7 +6,7 @@ container का उपयोग करती हैं; custom Jump Lists ए�
 आर्टिफ़ैक्ट command के अंतर्गत आती हैं।
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -32,7 +32,7 @@ Options:
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -66,7 +66,7 @@ juntei parse-file defender-history -f DetectionHistory/02/6AFE33A0-19BA-4FFF-892
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -102,6 +102,10 @@ Extraction binary security streams को सुरक्षित रखता 
 
 हर IIS W3C अनुरोध को उस समय लागू फ़ील्ड हेडर के अनुसार पढ़ा जाता है। समय UTC में है। पथ और क्वेरी की मूल एन्कोडिंग सुरक्षित रहती है। स्रोत फ़ाइल और पंक्ति संख्या से साक्ष्य ढूँढ़ें।
 
+डायरेक्टरी स्कैन करते समय Juntei उन `.txt` फ़ाइलों को भी पहचानता है जिनके पहले 4 KiB में `cs-uri-stem` वाला W3C `#Fields` हेडर हो। कॉलम के क्रम का अनुमान केवल `.log` फ़ाइलों में लगाया जाता है।
+
+अगर लॉग का अंश `#Fields` के बिना शुरू होता है, तो Juntei हर पंक्ति को IIS के प्रचलित 15-कॉलम वाले प्रारूप से मिलाता है। यह इस तरह पहचानी गई पंक्तियों की संख्या बताता है और मूल पंक्ति क्रमांक बनाए रखता है। IIS का मानक फ़ाइल नाम या साइट फ़ोल्डर इस्तेमाल करें और उसी साइट के पूरे लॉग से कॉलम का क्रम जाँचें।
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
@@ -117,7 +121,7 @@ Juntei IIS का पहचान योग्य FTP, SMTP और NNTP ट्�
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -151,7 +155,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -185,7 +189,7 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -250,7 +254,7 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -286,7 +290,7 @@ juntei parse-file prefetch -d evidence/ -T -o prefetch-timeline.csv
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -322,7 +326,7 @@ juntei parse-file rdp-cache -f Cache0000.bin --extract rdp-cache/ --collage-only
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.3.0 (IIS Armageddon Release)
+Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
