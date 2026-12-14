@@ -1031,6 +1031,8 @@ fn auto_parse_and_super_timeline_keep_requests_and_alerts_separate_in_all_format
         "#Fields: date time cs-uri-stem\n2026-01-01 12:00:00 /.git/config\n2026-01-01 12:00:01 /health\n",
     )
     .unwrap();
+    // A text copy alongside the log must not duplicate requests or Sigma alerts.
+    fs::copy(logs.join("custom.log"), logs.join("export.TxT")).unwrap();
     for format in ["csv", "json", "jsonl"] {
         let out = root.path().join(format);
         let joined = root.path().join(format!("{format}-joined.jsonl"));
@@ -1123,154 +1125,42 @@ fn bundled_notices_available_offline_without_evidence() {
     success(result);
 }
 
-// Synthetic punctuation only. No compiler directive or executable content.
-const IIS_FRAGMENT: &str = concat!(
-    "\u{feff}2026-01-02 01:02:03 192.0.2.10 GET / - 443 - 192.0.2.11 TestAgent - 200 0 0 2\r\n",
-    "2026-01-02 01:02:04 2001:db8::1 GET /notes/%22%2C99%29%0A.txt - 443 - 2001:db8::2 TestAgent - 500 0 0 5\r\n",
-    // A new value in the port column must fail even after valid requests.
-    "2026-01-02 01:02:05 192.0.2.10 GET /docs/.git/ - invalid - 192.0.2.11 TestAgent - 200 0 0 2\n",
-    // A valid declaration takes priority. The record following the unsupported
-    // declaration is the second skipped row and must not trigger inference.
-    "#Fields: cs-uri-stem sc-status\n",
-    "/account 302\n",
-    "#Fields: date time cs-uri s-reason\n",
-    "2026-01-02 01:02:06 192.0.2.10 GET /docs/.git/ - 443 - 192.0.2.11 TestAgent - 200 0 0 2\n"
-);
-
 #[test]
-fn directory_and_auto_parse_discover_text_exports_without_guessing_text_layouts() {
+fn iis_requires_a_log_file_and_uses_only_declared_fields() {
     let dir = tempdir().unwrap();
-    let evidence = dir.path().join("evidence");
-    let drive = evidence.join("WEB01_F.IIS/uploads/auto/C%3A");
-    let web = drive.join("W3SVC1");
-    let other = drive.join("FTPSVC1");
-    for path in [&web, &other, &drive.join("Windows/System32")] {
-        fs::create_dir_all(path).unwrap();
-    }
-    let export = concat!(
-        "\u{feff}#Fields: date time cs-method cs-uri-stem sc-status\r\n",
-        "2026-01-02 01:02:03 GET /.git/config 404\r\n",
-    );
-    fs::write(drive.join("export.TxT"), export).unwrap();
-    fs::write(
-        drive.join("notes.txt"),
-        "See the #Fields: cs-uri-stem header",
-    )
-    .unwrap();
-    fs::write(
-        drive.join("httperr.txt"),
-        "#Fields: cs-uri s-reason\n/ Timeout\n",
-    )
-    .unwrap();
-    fs::write(other.join("ftp.txt"), export).unwrap();
-    // Neither the IIS name nor the site folder permits inference for a .txt file.
-    let first = IIS_FRAGMENT.lines().next().unwrap();
-    fs::write(web.join("u_ex260102.txt"), first).unwrap();
-    fs::write(
-        web.join("late.txt"),
-        format!("#{}\n{export}", "x".repeat(4096)),
-    )
-    .unwrap();
-    fs::write(web.join("u_ex260102.log"), first).unwrap();
+    let site = dir.path().join("W3SVC1");
+    fs::create_dir(&site).unwrap();
+    let row =
+        "2026-01-02 01:02:03 192.0.2.10 GET /docs/.git/ - 443 - 192.0.2.11 Agent - 404 0 0 2\n";
+    let declared = "#Fields: cs-uri-stem sc-status\n/docs/.git/ 404\n";
+    let log = site.join("u_ex260102.LoG");
+    let text = site.join("u_ex260102.TxT");
+    fs::write(&text, declared).unwrap();
+    fs::write(&log, row).unwrap();
 
-    let out = dir.path().join("direct");
-    let result = Command::new(env!("CARGO_BIN_EXE_juntei"))
-        .args(["parse-file", "iis", "-K", "-d"])
-        .arg(&evidence)
-        .args(["--sigma", "-t", "jsonl", "-o"])
-        .arg(&out)
-        .output()
-        .unwrap();
-    assert!(String::from_utf8_lossy(&result.stdout).contains("IIS W3C logs: 2"));
-    success(result);
-    let requests = rows(&out, "Requests", "jsonl");
-    assert_eq!(requests.len(), 2);
-    let alerts = rows(&out, "SigmaAlerts", "jsonl");
-    assert_eq!(alerts.len(), 1);
-    assert_eq!(alerts[0]["SourceLine"], 2);
-    assert!(
-        alerts[0]["SourceFile"]
-            .as_str()
-            .unwrap()
-            .ends_with("/export.TxT")
-    );
+    let single = run(&text, &dir.path().join("text"), &[]);
+    assert!(!single.status.success());
+    assert!(String::from_utf8_lossy(&single.stderr).contains(".log"));
+    let single = run(&log, &dir.path().join("undeclared"), &[]);
+    assert!(!single.status.success());
+    assert!(String::from_utf8_lossy(&single.stderr).contains("#Fields"));
 
-    let joined = dir.path().join("joined.jsonl");
+    // An IIS name and a plausible default row cannot establish the site's field order.
+    fs::write(&log, format!("{row}{declared}#Software: IIS\n{row}")).unwrap();
+    let out = dir.path().join("out");
     success(
         Command::new(env!("CARGO_BIN_EXE_juntei"))
-            .args(["auto-parse", "-q", "-K", "-T", "2", "--sigma", "-d"])
-            .arg(&evidence)
-            .arg("-o")
-            .arg(dir.path().join("auto"))
-            .arg("-j")
-            .arg(&joined)
+            .args(["parse-file", "iis", "-K", "-d"])
+            .arg(&site)
+            .args(["--sigma", "-t", "jsonl", "-o"])
+            .arg(&out)
             .output()
             .unwrap(),
     );
-    let records: Vec<Value> = fs::read_to_string(joined)
-        .unwrap()
-        .lines()
-        .map(|line| serde_json::from_str(line).unwrap())
-        .filter(|row: &Value| row["Artifact"] == "iis")
-        .collect();
-    assert_eq!(records.len(), 3);
-    assert_eq!(
-        records
-            .iter()
-            .filter(|row| row["SourceFile"]
-                .as_str()
-                .unwrap()
-                .ends_with(alerts[0]["SourceFile"].as_str().unwrap())
-                && row["SourceLine"] == 2)
-            .count(),
-        2
-    );
-}
-
-#[test]
-fn iis_fragment_keeps_physical_lines_and_reports_inferred_layout() {
-    let dir = tempdir().unwrap();
-    let source = dir.path().join("u_ex260102.log");
-    fs::write(&source, IIS_FRAGMENT).unwrap();
-    let out = dir.path().join("out");
-    let result = run(&source, &out, &["--sigma", "-t", "jsonl"]);
-    assert!(
-        String::from_utf8_lossy(&result.stderr).contains("Inferred 15-column IIS W3C layout for 2")
-    );
-    assert!(String::from_utf8_lossy(&result.stdout).contains("Malformed rows skipped: 2"));
-    success(result);
-    let req = rows(&out, "Requests", "jsonl");
-    assert_eq!(req.len(), 3);
-    assert_eq!(req[0]["SourceLine"], 1);
-    assert_eq!(req[1]["ClientIP"], "2001:db8::2");
-    assert_eq!(req[1]["ServerIP"], "2001:db8::1");
-    assert_eq!(req[1]["UserAgent"], "TestAgent");
-    assert_eq!(req[1]["Status"], "500");
-    assert_eq!(req[1]["TimeTaken"], "5");
-    assert_eq!(req[2]["SourceLine"], 5);
-    assert_eq!(req[2]["URIStem"], "/account");
-    let alerts = rows(&out, "SigmaAlerts", "jsonl");
-    assert_eq!(alerts.len(), 1);
-    assert_eq!(alerts[0]["RuleID"], "743a11fa-6b51-4205-83f3-29783b17fb49");
-    assert_eq!(alerts[0]["SourceLine"], 2);
-    assert_eq!(fs::read_to_string(source).unwrap(), IIS_FRAGMENT);
-}
-#[test]
-fn inference_requires_a_site_or_log_name_and_never_overrides_non_web_metadata() {
-    let temp = tempdir().unwrap();
-    let first = IIS_FRAGMENT.lines().next().unwrap();
-    let source = temp.path().join("random.log");
-    fs::write(&source, first).unwrap();
-    assert!(
-        !run(&source, &temp.path().join("unknown"), &[])
-            .status
-            .success()
-    );
-    let source = temp.path().join("u_ex260103.log");
-    fs::write(
-        &source,
-        format!("#Software: Microsoft Internet Information Services FTP\n{first}"),
-    )
-    .unwrap();
-    assert!(!run(&source, &temp.path().join("ftp"), &[]).status.success());
+    for table in ["Requests", "SigmaAlerts"] {
+        let records = rows(&out, table, "jsonl");
+        assert_eq!(records.len(), 1, "{table}: {records:?}");
+        assert_eq!(records[0]["SourceFile"], "u_ex260102.LoG");
+        assert_eq!(records[0]["SourceLine"], 3);
+    }
 }

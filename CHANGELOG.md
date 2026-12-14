@@ -4,8 +4,7 @@
 
 **Improvements:**
 
-- `parse-file iis` and `auto-parse` also discover `.txt` exports with a W3C `#Fields` header containing `cs-uri-stem` in the first 4 KiB. (#243) (@YamatoSecurity)
-- `parse-file iis` and `auto-parse` can read IIS W3C excerpts that start without `#Fields`. Juntei reports inferred 15-column rows and keeps the original line numbers in requests and Sigma alerts. (#243) (@YamatoSecurity)
+- `parse-file iis` and `auto-parse` read IIS `.log` files using the recorded W3C `#Fields:` declarations. Rows without a supported field layout are skipped to avoid assigning data to the wrong fields. (@YamatoSecurity)
 
 ## 1.3.0 [2026/12/12] - IIS Armageddon Release
 

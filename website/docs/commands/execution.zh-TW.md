@@ -101,9 +101,7 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 依每筆要求當時的欄位標頭解析 IIS W3C 記錄。存取時間為 UTC，路徑與查詢保留原始編碼。可用來源檔案與行號核對證據。
 
-掃描目錄時，如果前 4 KiB 內的 W3C `#Fields` 標頭含有 `cs-uri-stem`，也會讀取匯出的 `.txt` 檔案。只有 `.log` 檔案才會推斷欄位順序。
-
-若擷取的日誌開頭沒有 `#Fields`，Juntei 會逐行檢查是否符合常見的 IIS 15 欄格式，回報推斷欄位的行數並保留原始行號。請使用標準的 IIS 檔名或網站資料夾，並與同一網站的完整日誌核對欄位順序。
+請使用 `#Fields:` 標頭包含 `cs-uri-stem` 的 IIS `.log` 檔案。Juntei 會略過第一個支援的標頭之前的資料列。
 
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
