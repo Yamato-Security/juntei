@@ -2,10 +2,9 @@
 
 ## 1.3.1 [2026/12/13] - IIS Armageddon Release
 
-**Improvements:**
+**Other Changes:**
 
-- `parse-file iis` and `auto-parse` also discover `.txt` exports with a W3C `#Fields` header containing `cs-uri-stem` in the first 4 KiB. (#243) (@YamatoSecurity)
-- `parse-file iis` and `auto-parse` can read IIS W3C excerpts that start without `#Fields`. Juntei reports inferred 15-column rows and keeps the original line numbers in requests and Sigma alerts. (#243) (@YamatoSecurity)
+- `parse-file iis -f` now accepts only `.log` files, like directory and image scans. Juntei parses only the rows that follow a W3C `#Fields:` declaration with `cs-uri-stem`, so keep the headers when you copy IIS logs. (#244) (@YamatoSecurity)
 
 ## 1.3.0 [2026/12/12] - IIS Armageddon Release
 

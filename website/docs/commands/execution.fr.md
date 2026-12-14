@@ -101,9 +101,7 @@ le propriétaire, les autorisations et le SDDL. Voir [Quarantaine Defender](../a
 
 Chaque requête du journal IIS W3C suit la dernière déclaration de champs. L’heure est en UTC. Le chemin et la requête conservent leur encodage. Le fichier source et le numéro de ligne permettent de retrouver la preuve.
 
-Lors du parcours d’un répertoire, Juntei reconnaît aussi les exports `.txt` si les 4 premiers Kio contiennent un en-tête W3C `#Fields` avec `cs-uri-stem`. Seuls les fichiers `.log` permettent de déduire l’ordre des colonnes.
-
-Si l’extrait commence sans `#Fields`, Juntei vérifie chaque ligne selon une disposition IIS courante de 15 colonnes. Il indique le nombre de lignes interprétées ainsi et conserve les numéros de ligne d’origine. Utilisez un nom de fichier IIS standard ou un dossier de site et vérifiez l’ordre des colonnes dans un journal complet du même site.
+Utilisez des fichiers IIS `.log` dont l’en-tête `#Fields:` contient `cs-uri-stem`. Juntei ignore les lignes qui précèdent le premier en-tête pris en charge.
 
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma

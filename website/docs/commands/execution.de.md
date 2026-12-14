@@ -102,9 +102,7 @@ Besitzer, Berechtigungen und SDDL. Siehe [Defender-Quarantäne](../artifacts/def
 
 Für jede Anfrage gilt die zuletzt gelesene Feldliste des IIS-W3C-Protokolls. Zeitangaben sind UTC. Pfad und Abfrage behalten ihre ursprüngliche Kodierung. Quelldatei und Zeilennummer verweisen auf den Beleg.
 
-Bei der Verzeichnissuche werden auch `.txt`-Exporte erkannt, wenn die ersten 4 KiB eine W3C-Kopfzeile `#Fields` mit `cs-uri-stem` enthalten. Nur bei `.log`-Dateien wird die Spaltenfolge abgeleitet.
-
-Beginnt der Auszug ohne `#Fields`, prüft Juntei jede Zeile auf ein gängiges IIS-Format mit 15 Spalten. Es meldet die Anzahl der so erkannten Zeilen und behält die ursprünglichen Zeilennummern bei. Verwenden Sie einen üblichen IIS-Dateinamen oder einen IIS-Websiteordner und prüfen Sie die Spaltenfolge anhand eines vollständigen Protokolls derselben Website.
+Verwenden Sie IIS-Dateien mit der Endung `.log` und einer `#Fields:`-Zeile mit `cs-uri-stem`. Juntei überspringt die Zeilen vor der ersten unterstützten Felddeklaration.
 
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
