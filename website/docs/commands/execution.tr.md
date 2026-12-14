@@ -106,6 +106,10 @@ Her IIS W3C isteği o sırada geçerli olan alan başlığına göre ayrıştır
 
 Juntei, `#Fields:` başlığında `cs-uri` ve `s-reason` bulunan HTTP.sys hata günlüklerini de `Windows/System32/LogFiles/HTTPERR` dizininden okur. `LogType` alanını `HTTPERR` değerine göre filtreleyip `ErrorReason` ve `QueueName` alanlarını inceleyin. İstek IIS’e ulaşmadan önce hata oluşabilir. Durum kodu yoksa sonuç bilinmez. Sigma kuralları her kaydı ayrı ayrı değerlendirir. IIS ilişkilendirmeleri bu hataları dışarıda bırakır.
 
+`LoggedURI`, HTTP.sys tarafından kaydedilen `cs-uri` değerinin tamamını saklar. HTTP.sys değerin kodunu çözmüş veya değeri kısaltmış olabileceğinden ilk `?` işaretinde `URIStem` ve `URIQuery` olarak yapılan ayrım yaklaşık bir sonuç verir.
+
+Bir HTTPERR kaydı özel bir korelasyonun temel kuralıyla eşleşirse her taramada bir kez bastırılan uyarı sayısı bildirilir. Tekil uyarıları korumak için Sigma'nın `correlation` bloğuna `generate: true` ekleyin. HTTPERR kayıtları korelasyon dışında kalır.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

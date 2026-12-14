@@ -105,6 +105,10 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 Juntei는 `#Fields:` 헤더에 `cs-uri`와 `s-reason`이 있는 HTTP.sys 오류 로그도 읽습니다. 기본 위치는 `Windows/System32/LogFiles/HTTPERR`입니다. `LogType`을 `HTTPERR`로 필터링한 뒤 `ErrorReason`과 `QueueName`을 확인하세요. 요청이 IIS에 도달하기 전에 오류가 발생할 수 있습니다. 상태 코드가 없으면 결과를 알 수 없습니다. 개별 레코드에 Sigma 규칙을 적용하고 IIS 상관 분석에서는 제외합니다.
 
+`LoggedURI`에는 HTTP.sys가 기록한 `cs-uri` 값 전체가 보존됩니다. HTTP.sys가 이미 값을 디코딩하거나 잘랐을 수 있으므로 첫 번째 `?`를 기준으로 구분한 `URIStem`과 `URIQuery`는 추정값입니다.
+
+HTTPERR 레코드가 사용자 지정 상관 분석 규칙에서 참조하는 기본 규칙과 일치하면 스캔당 한 번 억제된 알림 수와 함께 경고가 표시됩니다. 개별 알림을 유지하려면 Sigma의 `correlation` 블록에 `generate: true`를 추가하세요. HTTPERR 레코드는 계속 상관 분석에서 제외됩니다.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

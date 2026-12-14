@@ -105,6 +105,10 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 Juntei อ่านบันทึกข้อผิดพลาดของ HTTP.sys ใน `Windows/System32/LogFiles/HTTPERR` ได้เช่นกัน หากส่วนหัว `#Fields:` ระบุ `cs-uri` และ `s-reason` ให้กรอง `LogType` ด้วยค่า `HTTPERR` แล้วตรวจสอบ `ErrorReason` และ `QueueName` ข้อผิดพลาดอาจเกิดก่อนที่คำขอจะไปถึง IIS หากไม่มีรหัสสถานะ จะสรุปผลไม่ได้ กฎ Sigma ตรวจสอบแต่ละระเบียนแยกกันและไม่นำข้อผิดพลาดเหล่านี้ไปวิเคราะห์ความสัมพันธ์ของคำขอ IIS
 
+`LoggedURI` เก็บค่า `cs-uri` ทั้งหมดตามที่ HTTP.sys บันทึกไว้ HTTP.sys อาจถอดรหัสหรือตัดทอนค่านี้แล้ว การแบ่งเป็น `URIStem` และ `URIQuery` ที่ `?` ตัวแรกจึงเป็นเพียงการประมาณ
+
+หากระเบียน HTTPERR ตรงกับกฎพื้นฐานที่กฎสหสัมพันธ์แบบกำหนดเองอ้างถึง ระบบจะแสดงคำเตือนหนึ่งครั้งต่อการสแกนพร้อมจำนวนการแจ้งเตือนที่ถูกระงับ หากต้องการเก็บการแจ้งเตือนแต่ละรายการ ให้เพิ่ม `generate: true` ในบล็อก `correlation` ของ Sigma ระเบียน HTTPERR จะยังคงถูกแยกออกจากการวิเคราะห์สหสัมพันธ์
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

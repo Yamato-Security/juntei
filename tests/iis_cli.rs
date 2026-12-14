@@ -1224,6 +1224,7 @@ fn check_error_matches(alerts: &[Value]) {
     let first = selected[0];
     assert_eq!(first["LogType"], "HTTPERR");
     assert_eq!(first["Timestamp"], "2026-01-01T04:01:02Z");
+    assert_eq!(first["LoggedURI"], "/a%3Fb?k=one?two");
     assert_eq!(first["URIStem"], "/a%3Fb");
     assert_eq!(first["URIQuery"], "k=one?two");
     assert!(first["Status"].is_null() && first["Site"].is_null());
@@ -1234,6 +1235,8 @@ fn check_error_matches(alerts: &[Value]) {
     assert_eq!(first["ClientPort"], "51234");
     assert_eq!(first["HTTPVersion"], "HTTP/2");
     assert!(selected[1]["URIStem"].is_null() && selected[1]["URIQuery"].is_null());
+    assert!(selected[1]["LoggedURI"].is_null());
+    assert_eq!(selected[2]["LoggedURI"], "/info?");
     assert_eq!(selected[2]["URIQuery"], "");
     assert!(selected[2]["QueueName"].is_null());
     assert!(selected[3]["ClientIP"].is_null());
@@ -1246,7 +1249,7 @@ fn check_error_matches(alerts: &[Value]) {
     assert!(
         alerts
             .iter()
-            .any(|a| a["SourceLine"] == 12 && a["LogType"] == "IIS")
+            .any(|a| a["SourceLine"] == 12 && a["LogType"] == "IIS" && a["LoggedURI"].is_null())
     );
 }
 
@@ -1281,12 +1284,14 @@ fn httperr_preserves_recorded_fields_and_separates_site_requests() {
                     .unwrap();
                 assert_eq!(first["LogType"], "HTTPERR");
                 assert_eq!(first["ErrorReason"], "QueueFull");
+                assert_eq!(first["LoggedURI"], "/a%3Fb?k=one?two");
                 assert_eq!(first["URIQuery"], "k=one?two");
             }
             continue;
         }
         let requests = rows(&out, "Requests", ext);
         assert_eq!(requests.len(), 8);
+        assert_eq!(requests[0]["LoggedURI"], "/a%3Fb?k=one?two");
         assert_eq!(requests[0]["Fields"]["cs-uri"], "/a%3Fb?k=one?two");
         assert!(requests[0]["Fields"].get("cs-uri-stem").is_none());
         assert!(requests[1]["Fields"]["cs-uri"].is_null());
@@ -1311,7 +1316,7 @@ fn auto_parse_and_timeline_label_httperr_without_a_site_access_log() {
     let logs = root.join("evidence/WEB01/C/Windows/System32/LogFiles/HTTPERR");
     fs::create_dir_all(&logs).unwrap();
     let log = format!(
-        "#Remark: {}\n#Fields: date time c-ip cs-method cs-uri sc-status s-reason\n2026-01-01 01:00:00 192.0.2.8 GET /docs/.git/ 503 QueueFull\n",
+        "#Remark: {}\n#Fields: date time c-ip cs-method cs-uri sc-status s-reason\n2026-01-01 01:00:00 192.0.2.8 GET /docs/.git/?a=b?c 503 QueueFull\n",
         "x".repeat(4200)
     );
     fs::write(logs.join("HTTPERR2.LOG"), log).unwrap();
@@ -1357,11 +1362,134 @@ fn auto_parse_and_timeline_label_httperr_without_a_site_access_log() {
             .map(|s| serde_json::from_str(s).unwrap())
             .collect();
         assert_eq!(events.len(), 1 + usize::from(include));
+        assert!(
+            events
+                .iter()
+                .all(|e| e["Details"]["LoggedURI"] == "/docs/.git/?a=b?c")
+        );
         assert!(events.iter().all(|e| {
             e["TimestampType"]
                 .as_str()
                 .unwrap()
                 .starts_with("HTTP.sys error (QueueFull)")
         }));
+    }
+}
+
+#[test]
+fn httperr_directives_need_context_and_do_not_imply_a_site_response() {
+    let temp = tempdir().unwrap();
+    let root = temp.path();
+    let log = concat!(
+        "#Fields: date time c-ip cs-method cs-uri sc-status s-reason\n",
+        "2026-01-01 01:01:01 192.0.2.3 GET /ref/#End+ExternalSource+HttpContext.Current 503 QueueFull\n",
+        "2026-01-01 01:01:02 192.0.2.3 GET /ref?x=%23End%20ExternalSource+Response.Write - Client_Reset\n",
+        "2026-01-01 01:01:03 192.0.2.3 GET /ref?x=WScript.Shell+%23END%09EXTERNALSOURCE 200 Client_Reset\n",
+        "2026-01-01 01:01:04 192.0.2.3 GET /docs?q=#End+ExternalSource 503 QueueFull\n",
+        "2026-01-01 01:01:05 192.0.2.3 GET /docs?term=Response.Write 200 Client_Reset\n",
+        "2026-01-01 01:01:06 192.0.2.3 GET /docs?q=%23End%20ExternalSource 200 Client_Reset\n",
+    );
+    fs::write(root.join("httperr1.log"), log).unwrap();
+    let out = root.join("out");
+    let result = run(
+        &root.join("httperr1.log"),
+        &out,
+        &["-t", "jsonl", "--sigma"],
+    );
+    let stderr = String::from_utf8_lossy(&result.stderr).into_owned();
+    success(result);
+    let alerts = rows(&out, "SigmaAlerts", "jsonl");
+    assert!(!stderr.contains("custom IIS correlations"), "{stderr}");
+    assert_eq!(alerts.len(), 3, "{alerts:?}");
+    for (i, row) in alerts.iter().enumerate() {
+        assert_eq!(row["SourceLine"], i + 2);
+        assert_eq!(row["RuleID"], "071e6ce5-f1f9-448c-88ae-f0864a558d04");
+        assert_eq!(row["Level"], "high");
+    }
+}
+
+#[test]
+fn httperr_custom_correlation_warns_once_and_respects_generate() {
+    let temp = tempdir().unwrap();
+    let root = temp.path();
+    let errors = concat!(
+        "#Fields: date time c-ip cs-method cs-uri sc-status s-reason\n",
+        "2026-01-01 01:01:01 192.0.2.3 GET /report 503 QueueFull\n",
+        "2026-01-01 01:01:02 192.0.2.3 GET /report 503 QueueFull\n",
+    );
+    let site = concat!(
+        "#Fields: date time c-ip cs-method cs-uri-stem sc-status\n",
+        "2026-01-01 01:01:03 192.0.2.3 GET /report 200\n",
+        "2026-01-01 01:01:04 192.0.2.3 GET /report 200\n",
+    );
+    let policy = r#"title: Report request
+name: report_get
+logsource: {category: webserver, service: iis}
+detection:
+  selection:
+    cs-uri-stem: /report
+  condition: selection
+level: low
+---
+title: Two reports
+correlation:
+  type: event_count
+  rules: [report_get]
+  group-by: c-ip
+  timespan: 5m
+  condition: {gte: 2}
+GENERATE
+level: medium
+"#;
+    for (dir, input, generate, excluded, hidden, count) in [
+        ("default", errors, "", true, true, 0),
+        ("retained", errors, "  generate: true", true, false, 2),
+        ("ordinary", site, "", false, false, 2),
+        (
+            "unrelated",
+            &errors.replace("/report", "/other"),
+            "",
+            false,
+            false,
+            0,
+        ),
+    ] {
+        fs::write(root.join("requests.log"), input).unwrap();
+        fs::write(root.join("rules.yml"), policy.replace("GENERATE", generate)).unwrap();
+        let out = root.join(dir);
+        let result = run(
+            &root.join("requests.log"),
+            &out,
+            &[
+                "-t",
+                "jsonl",
+                "--sigma-rules",
+                root.join("rules.yml").to_str().unwrap(),
+            ],
+        );
+        let stderr = String::from_utf8_lossy(&result.stderr).into_owned();
+        success(result);
+        let alerts = rows(&out, "SigmaAlerts", "jsonl");
+        assert_eq!(
+            stderr.matches("custom IIS correlations").count(),
+            usize::from(excluded),
+            "{stderr}"
+        );
+        assert_eq!(stderr.contains("generate: true"), hidden, "{stderr}");
+        if excluded {
+            assert!(stderr.contains("base-rule matches: 2"), "{stderr}");
+            let suppressed = if hidden { 2 } else { 0 };
+            assert!(
+                stderr.contains(&format!("standalone alerts suppressed: {suppressed}")),
+                "{stderr}"
+            );
+        }
+        assert_eq!(alerts.len(), count, "{alerts:?}");
+        let title = if excluded {
+            "Report request"
+        } else {
+            "Two reports"
+        };
+        assert!(alerts.iter().all(|r| r["RuleTitle"] == title));
     }
 }

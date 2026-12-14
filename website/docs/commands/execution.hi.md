@@ -106,6 +106,10 @@ IIS की ऐसी `.log` फ़ाइलें इस्तेमाल क�
 
 Juntei `Windows/System32/LogFiles/HTTPERR` में HTTP.sys के त्रुटि लॉग भी पढ़ता है, बशर्ते `#Fields:` हेडर में `cs-uri` और `s-reason` हों। `LogType` में `HTTPERR` चुनकर `ErrorReason` और `QueueName` देखें। अनुरोध IIS तक पहुँचने से पहले त्रुटि हो सकती है। स्थिति कोड न होने पर नतीजा अज्ञात है। हर रिकॉर्ड पर अलग से Sigma नियम लागू होते हैं। IIS सहसंबंध में ये त्रुटियाँ शामिल नहीं होतीं।
 
+`LoggedURI` में HTTP.sys द्वारा दर्ज `cs-uri` का पूरा मान रहता है। HTTP.sys इसे पहले ही डिकोड या छोटा कर सकता है, इसलिए पहले `?` पर `URIStem` और `URIQuery` में किया गया विभाजन अनुमानित है।
+
+जब कोई HTTPERR रिकॉर्ड कस्टम सहसंबंध में इस्तेमाल किए गए मूल नियम से मेल खाता है, तो हर स्कैन में एक बार चेतावनी के साथ दबाए गए अलर्ट की संख्या दिखती है। अलग-अलग अलर्ट बनाए रखने के लिए Sigma के `correlation` खंड में `generate: true` जोड़ें। HTTPERR रिकॉर्ड सहसंबंध से बाहर रहेंगे।
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

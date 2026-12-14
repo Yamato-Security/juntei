@@ -105,6 +105,10 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 Juntei 也能讀取 `Windows/System32/LogFiles/HTTPERR` 下的 HTTP.sys 錯誤記錄，前提是 `#Fields:` 標頭列出 `cs-uri` 和 `s-reason`。將 `LogType` 篩選為 `HTTPERR`，再檢查 `ErrorReason` 和 `QueueName`。要求可能在到達 IIS 之前就發生錯誤。沒有狀態碼時，無法判定結果。Sigma 規則逐筆檢查這些記錄，IIS 關聯分析則會略過這些錯誤。
 
+`LoggedURI` 會保留 HTTP.sys 記錄的完整 `cs-uri` 值。HTTP.sys 可能已解碼或截斷該值，因此以第一個 `?` 分隔出的 `URIStem` 和 `URIQuery` 僅供參考。
+
+若 HTTPERR 記錄符合自訂關聯規則參照的基礎規則，每次掃描會顯示一次警告，列出遭抑制的警示數量。若要保留個別警示，請在 Sigma 的 `correlation` 區塊中加入 `generate: true`。HTTPERR 記錄仍會排除在關聯分析之外。
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

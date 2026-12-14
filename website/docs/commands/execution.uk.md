@@ -106,6 +106,10 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 Juntei також читає журнали помилок HTTP.sys у `Windows/System32/LogFiles/HTTPERR`, якщо заголовок `#Fields:` містить `cs-uri` і `s-reason`. Відфільтруйте `LogType` за значенням `HTTPERR` та перевірте `ErrorReason` і `QueueName`. Помилка може виникнути до того, як запит надійде до IIS. Якщо код стану відсутній, результат невідомий. Правила Sigma перевіряють кожен запис окремо. Кореляція IIS ці помилки не враховує.
 
+`LoggedURI` зберігає повне значення `cs-uri`, записане HTTP.sys. Оскільки HTTP.sys могла декодувати або скоротити його, поділ на `URIStem` та `URIQuery` за першим знаком `?` є приблизним.
+
+Якщо запис HTTPERR відповідає базовому правилу власної кореляції, один раз за сканування з’являється попередження з кількістю прихованих сповіщень. Щоб зберегти окремі сповіщення, додайте `generate: true` до блоку `correlation` у Sigma. Записи HTTPERR і надалі не беруть участі в кореляції.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

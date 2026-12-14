@@ -285,6 +285,9 @@ impl Record<'_> {
                 ("StreamID", "streamid"),
                 ("ClientPort", "c-port"),
                 ("HTTPVersion", "cs-version"),
+                // HTTP.sys may already have decoded a question mark in the path.
+                // Preserve the whole logged value alongside the best-effort split.
+                ("LoggedURI", "cs-uri"),
             ] {
                 row.insert(
                     out.into(),

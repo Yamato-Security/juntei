@@ -51,6 +51,7 @@ const REQUEST: &[&str] = &[
     "StreamID",
     "ClientPort",
     "HTTPVersion",
+    "LoggedURI",
 ];
 const ALERT: &[&str] = &[
     "Comp",
@@ -76,6 +77,7 @@ const ALERT: &[&str] = &[
     "StreamID",
     "ClientPort",
     "HTTPVersion",
+    "LoggedURI",
 ];
 
 enum Writer {

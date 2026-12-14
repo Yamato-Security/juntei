@@ -106,6 +106,10 @@ Gunakan berkas `.log` IIS dengan header `#Fields:` yang memuat `cs-uri-stem`. Ju
 
 Juntei juga membaca log kesalahan HTTP.sys di `Windows/System32/LogFiles/HTTPERR` jika header `#Fields:` memuat `cs-uri` dan `s-reason`. Filter `LogType` dengan nilai `HTTPERR`, lalu periksa `ErrorReason` dan `QueueName`. Kesalahan dapat terjadi sebelum permintaan mencapai IIS. Jika status kosong, hasilnya belum diketahui. Aturan Sigma memeriksa setiap catatan secara terpisah. Korelasi IIS mengabaikan catatan kesalahan ini.
 
+`LoggedURI` menyimpan nilai `cs-uri` lengkap yang dicatat HTTP.sys. HTTP.sys mungkin telah mendekode atau memotong nilai tersebut, sehingga pemisahan `URIStem` dan `URIQuery` pada `?` pertama hanya perkiraan.
+
+Jika entri HTTPERR cocok dengan aturan dasar dalam korelasi khusus, satu peringatan per pemindaian menampilkan jumlah peringatan deteksi yang disembunyikan. Tambahkan `generate: true` ke blok `correlation` Sigma untuk mempertahankan peringatan individual. Entri HTTPERR tetap dikecualikan dari korelasi.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

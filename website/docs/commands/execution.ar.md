@@ -106,6 +106,10 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 يقرأ Juntei أيضًا سجلات أخطاء HTTP.sys في `Windows/System32/LogFiles/HTTPERR` إذا تضمّن الرأس `#Fields:` الحقلين `cs-uri` و`s-reason`. اختر القيمة `HTTPERR` في `LogType` وراجع `ErrorReason` و`QueueName`. قد يقع الخطأ قبل وصول الطلب إلى IIS. لا تدل خانة الحالة الفارغة على نتيجة الطلب. تنطبق قواعد Sigma للسجل الواحد فقط وتُستبعد هذه الأخطاء من الربط بين طلبات IIS.
 
+يحفظ `LoggedURI` قيمة `cs-uri` كما سجّلها HTTP.sys. قد يحدث فك الترميز أو الاقتطاع قبل التسجيل، لذا فإن تقسيمها عند أول `?` إلى `URIStem` و`URIQuery` تقريبي.
+
+إذا طابق سجل HTTPERR قاعدة أساسية يستخدمها ارتباط مخصّص، يظهر تحذير واحد لكل فحص مع عدد التنبيهات المحجوبة. للاحتفاظ بالتنبيهات الفردية أضف `generate: true` إلى قسم `correlation` في Sigma. تظل سجلات HTTPERR خارج الارتباط.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

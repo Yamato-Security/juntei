@@ -292,6 +292,7 @@ pub fn run(opts: &Options) -> Result<()> {
     // Correlations are evaluated once every log has been read.
     let mut kept: Vec<sigma_rust::TimestampedEvent> = Vec::new();
     let mut kept_rows: Vec<Map<String, Value>> = Vec::new();
+    let mut excluded = sigma::HttpErrorExclusions::default();
     for file in files {
         let relative = file.strip_prefix(root)?;
         let source = opts
@@ -353,8 +354,9 @@ pub fn run(opts: &Options) -> Result<()> {
                     }
                     // HTTP.sys errors can describe connections that never reached a site.
                     // Do not turn them into stages of an IIS request correlation.
-                    if d.referenced
-                        && !r.is_http_error()
+                    if r.is_http_error() {
+                        excluded.record(d);
+                    } else if d.referenced
                         && let Some(timestamp) = r.datetime()
                     {
                         let id = *request.get_or_insert_with(|| {
@@ -434,6 +436,9 @@ pub fn run(opts: &Options) -> Result<()> {
         }
     );
     if let Some(alerts) = &mut alerts {
+        if let Some(warning) = excluded.warning() {
+            eprintln!("Warning: {warning}");
+        }
         // One alert per request that took part in a correlation, in request order.
         for (i, c) in rules.fired(&kept).context("Evaluating IIS correlations")? {
             let rule = &rules.correlations[c].rule;

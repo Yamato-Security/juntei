@@ -105,6 +105,10 @@ Usa archivos `.log` de IIS con un encabezado `#Fields:` que incluya `cs-uri-stem
 
 Juntei también lee los errores de HTTP.sys en `Windows/System32/LogFiles/HTTPERR` si la cabecera `#Fields:` declara `cs-uri` y `s-reason`. Filtra `LogType` por `HTTPERR` y comprueba `ErrorReason` y `QueueName`. Puede producirse un error antes de que IIS reciba la solicitud. Si falta el estado, se desconoce el resultado. Se aplican las reglas de Sigma para registros individuales. Las correlaciones de IIS excluyen estos errores.
 
+`LoggedURI` conserva el valor completo de `cs-uri` registrado por HTTP.sys. HTTP.sys puede haberlo decodificado o truncado, por lo que la división en `URIStem` y `URIQuery` en el primer `?` es aproximada.
+
+Si un registro HTTPERR coincide con una regla base de una correlación personalizada, aparece un aviso por análisis con el número de alertas suprimidas. Añade `generate: true` al bloque `correlation` de Sigma para conservar las alertas individuales. Los registros HTTPERR siguen excluidos de la correlación.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

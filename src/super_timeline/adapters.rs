@@ -494,6 +494,7 @@ impl<'a, 'b> Builder<'a, 'b> {
                 "StreamID",
                 "ClientPort",
                 "HTTPVersion",
+                "LoggedURI",
             ] {
                 if let Some(v) = get(self.value, &[key]) {
                     details.insert(key.into(), compact(v, 0));

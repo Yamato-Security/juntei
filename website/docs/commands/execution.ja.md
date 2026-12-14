@@ -101,6 +101,10 @@ IIS W3C ログは、各リクエストの時点で有効なフィールドヘッ
 
 Juntei は、`#Fields:` ヘッダーに `cs-uri` と `s-reason` がある HTTP.sys のエラーログにも対応しています。既定の保存先は `Windows/System32/LogFiles/HTTPERR` です。`LogType` を `HTTPERR` に絞り、`ErrorReason` と `QueueName` を確認してください。IIS に届く前にエラーが記録されることがあります。ステータスが空欄なら、応答の有無は判断できません。単一レコードの Sigma ルールを適用し、IIS の相関分析からは除外します。
 
+`LoggedURI` には HTTP.sys が記録した `cs-uri` の値全体が入ります。記録時にデコードや切り詰めが行われている場合があるため、最初の `?` を境に分けた `URIStem` と `URIQuery` は目安です。
+
+HTTPERR のレコードが独自の相関ルールの参照先に一致すると、スキャンごとに 1 回、抑制されたアラートの件数を含む警告が表示されます。個別のアラートを残すには、Sigma の `correlation` 内に `generate: true` を指定します。HTTPERR は引き続き相関分析の対象外です。
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma
