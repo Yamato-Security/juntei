@@ -110,6 +110,8 @@ Juntei juga membaca log kesalahan HTTP.sys di `Windows/System32/LogFiles/HTTPERR
 
 Jika entri HTTPERR cocok dengan aturan dasar dalam korelasi khusus, satu peringatan per pemindaian menampilkan jumlah peringatan deteksi yang disembunyikan. Tambahkan `generate: true` ke blok `correlation` Sigma untuk mempertahankan peringatan individual. Entri HTTPERR tetap dikecualikan dari korelasi.
 
+Aturan IIS2heal menandai agen pengguna yang mencurigakan, fragmen muatan, dan kemungkinan jalur web shell. Salah satu aturan korelasi mencari pengalihan atau penolakan yang diikuti respons `200` dalam waktu kurang dari 30 menit untuk klien dan situs yang sama. Kedua jalur harus ditulis berbeda tetapi sama setelah normalisasi. Permintaan kedua harus mencatat `-` di kolom `cs-username`. Jika kolom tidak ada, syarat ini tidak terpenuhi.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

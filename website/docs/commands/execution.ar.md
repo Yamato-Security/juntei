@@ -110,6 +110,8 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 إذا طابق سجل HTTPERR قاعدة أساسية يستخدمها ارتباط مخصّص، يظهر تحذير واحد لكل فحص مع عدد التنبيهات المحجوبة. للاحتفاظ بالتنبيهات الفردية أضف `generate: true` إلى قسم `correlation` في Sigma. تظل سجلات HTTPERR خارج الارتباط.
 
+ترصد قواعد IIS2heal وكلاء المستخدم المشبوهين وأجزاء الحمولات والمسارات المحتملة لأصداف الويب. تبحث إحدى قواعد الارتباط عن إعادة توجيه أو رفض تتبعه استجابة `200` خلال أقل من 30 دقيقة للعميل والموقع نفسيهما. يجب أن يختلف المساران في الكتابة ويتطابقا بعد توحيد الصيغة. يجب أن يسجل الطلب الثاني القيمة `-` في عمود `cs-username`. إذا كان العمود غائبًا فلا يتحقق الشرط.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

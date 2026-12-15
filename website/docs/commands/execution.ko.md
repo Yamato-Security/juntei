@@ -109,6 +109,8 @@ Juntei는 `#Fields:` 헤더에 `cs-uri`와 `s-reason`이 있는 HTTP.sys 오류 
 
 HTTPERR 레코드가 사용자 지정 상관 분석 규칙에서 참조하는 기본 규칙과 일치하면 스캔당 한 번 억제된 알림 수와 함께 경고가 표시됩니다. 개별 알림을 유지하려면 Sigma의 `correlation` 블록에 `generate: true`를 추가하세요. HTTPERR 레코드는 계속 상관 분석에서 제외됩니다.
 
+IIS2heal 규칙은 의심스러운 사용자 에이전트, 페이로드 조각, 웹 셸로 의심되는 경로를 탐지합니다. 상관 규칙 중 하나는 동일한 클라이언트와 사이트에서 리디렉션 또는 접근 거부 후 30분이 지나기 전에 `200` 응답이 반환된 경우를 찾습니다. 두 경로는 표기가 달라도 정규화하면 같아야 합니다. 두 번째 요청의 `cs-username` 열에 `-`가 기록되어야 하며 열 자체가 없으면 조건을 충족하지 않습니다.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

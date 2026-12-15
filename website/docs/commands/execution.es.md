@@ -109,6 +109,8 @@ Juntei también lee los errores de HTTP.sys en `Windows/System32/LogFiles/HTTPER
 
 Si un registro HTTPERR coincide con una regla base de una correlación personalizada, aparece un aviso por análisis con el número de alertas suprimidas. Añade `generate: true` al bloque `correlation` de Sigma para conservar las alertas individuales. Los registros HTTPERR siguen excluidos de la correlación.
 
+Las reglas de IIS2heal detectan agentes de usuario sospechosos, fragmentos de carga útil y posibles rutas de web shells. Una correlación busca una redirección o denegación seguida, en menos de 30 minutos, de una respuesta `200` para el mismo cliente y sitio. Las rutas deben diferir en su escritura y coincidir tras la normalización. La segunda solicitud debe registrar `-` en `cs-username`. Si falta la columna, no se cumple la condición.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

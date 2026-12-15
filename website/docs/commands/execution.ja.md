@@ -105,6 +105,8 @@ Juntei は、`#Fields:` ヘッダーに `cs-uri` と `s-reason` がある HTTP.s
 
 HTTPERR のレコードが独自の相関ルールの参照先に一致すると、スキャンごとに 1 回、抑制されたアラートの件数を含む警告が表示されます。個別のアラートを残すには、Sigma の `correlation` 内に `generate: true` を指定します。HTTPERR は引き続き相関分析の対象外です。
 
+IIS2heal 由来のルールは、不審なユーザーエージェント、ペイロードの断片、Web シェルの可能性があるパスを検出します。相関ルールの一つは、同じクライアントとサイトでリダイレクトまたはアクセス拒否の後、30 分未満で `200` が返されたリクエストを調べます。二つのパスは表記が異なり、正規化すると一致する必要があります。後のリクエストの `cs-username` に `-` が記録されている場合が対象です。列自体がない場合は対象外です。
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

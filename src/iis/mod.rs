@@ -184,6 +184,19 @@ pub(crate) fn is_directory_input(path: &Path) -> bool {
         && is_w3c_head(name, &head)
 }
 
+// Keep distinct directory names distinct even when they contain invalid UTF-8.
+// The same label identifies both the exported evidence and its correlation scope.
+fn source_label(path: &Path) -> String {
+    const MARKER: &str = "escaped:";
+    match path.to_str() {
+        Some(s) if !s.starts_with(MARKER) => s.replace(std::path::MAIN_SEPARATOR, "/"),
+        _ => format!(
+            "{MARKER}{}",
+            path.as_os_str().as_encoded_bytes().escape_ascii()
+        ),
+    }
+}
+
 pub fn run(opts: &Options) -> Result<()> {
     if opts.rule_notices {
         print!(
@@ -198,6 +211,8 @@ pub fn run(opts: &Options) -> Result<()> {
                 include_str!("../../THIRD_PARTY_NOTICES/iis/uniqu3.txt"),
                 "\n",
                 include_str!("../../THIRD_PARTY_NOTICES/iis/offseq.txt"),
+                "\n",
+                include_str!("../../THIRD_PARTY_NOTICES/iis/iis2heal.txt"),
                 "\n"
             )
         );
@@ -295,13 +310,13 @@ pub fn run(opts: &Options) -> Result<()> {
     let mut excluded = sigma::HttpErrorExclusions::default();
     for file in files {
         let relative = file.strip_prefix(root)?;
-        let source = opts
-            .source_prefix
-            .as_deref()
-            .unwrap_or(Path::new(""))
-            .join(relative)
-            .to_string_lossy()
-            .replace(std::path::MAIN_SEPARATOR, "/");
+        let source = source_label(
+            &opts
+                .source_prefix
+                .as_deref()
+                .unwrap_or(Path::new(""))
+                .join(relative),
+        );
         // Directory discovery never selects these, so only an explicit -f file gets here.
         if in_non_web_folder(&file) {
             stats.non_web += 1;
@@ -364,11 +379,10 @@ pub fn run(opts: &Options) -> Result<()> {
                             kept_rows.len() - 1
                         });
                         let mut event = sigma::correlation_event(d, &event);
-                        if d.correlation_fields.iter().any(|f| f == sigma::LOG_SCOPE) {
-                            event.insert(
-                                sigma::LOG_SCOPE,
-                                sigma::log_scope(&r, comp, web_site, relative)?,
-                            );
+                        if d.correlation_fields.iter().any(|f| f == sigma::LOG_SCOPE)
+                            && let Some(scope) = sigma::log_scope(&r, comp, web_site, relative)?
+                        {
+                            event.insert(sigma::LOG_SCOPE, scope);
                         }
                         event.insert(sigma::REQUEST_ID, id as i64);
                         kept.push(sigma_rust::TimestampedEvent {
@@ -440,7 +454,12 @@ pub fn run(opts: &Options) -> Result<()> {
             eprintln!("Warning: {warning}");
         }
         // One alert per request that took part in a correlation, in request order.
-        for (i, c) in rules.fired(&kept).context("Evaluating IIS correlations")? {
+        for (i, c) in rules
+            .fired(&kept, |i| {
+                kept_rows[i]["URIStem"].as_str().unwrap_or_default()
+            })
+            .context("Evaluating IIS correlations")?
+        {
             let rule = &rules.correlations[c].rule;
             let mut hit = kept_rows[i].clone();
             for (key, v) in [

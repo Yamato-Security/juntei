@@ -110,6 +110,8 @@ Juntei liest auch HTTP.sys-Fehlerprotokolle aus `Windows/System32/LogFiles/HTTPE
 
 Trifft eine Basisregel einer eigenen Korrelation auf einen HTTPERR-Eintrag zu, erscheint pro Scan eine Warnung mit der Anzahl unterdrückter Alarme. Mit `generate: true` im Sigma-Block `correlation` bleiben einzelne Alarme erhalten. HTTPERR-Einträge bleiben von der Korrelation ausgeschlossen.
 
+Die IIS2heal-Regeln erkennen verdächtige User-Agents, Payload-Fragmente und mögliche Webshell-Pfade. Eine Korrelation sucht für denselben Client und dieselbe Website nach einer Umleitung oder Ablehnung, auf die weniger als 30 Minuten später eine `200` folgt. Die Pfade müssen unterschiedlich geschrieben sein und nach der Normalisierung übereinstimmen. Die zweite Anfrage muss `-` in `cs-username` enthalten. Eine fehlende Spalte reicht nicht aus.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

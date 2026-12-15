@@ -13,11 +13,13 @@
 
 use anyhow::Result;
 use chrono::{DateTime, NaiveDateTime, SecondsFormat, Utc};
+use regex::Regex;
 use serde_json::{Map, Value};
 use sigma_rust::Event;
 use std::{
     collections::HashSet,
     io::{self, BufRead},
+    sync::LazyLock,
 };
 
 const MAX_LINE: usize = 1024 * 1024;
@@ -229,6 +231,38 @@ fn decoded_path(path: &str) -> String {
     String::from_utf8_lossy(&current).into_owned()
 }
 
+/// The page a request names, spelled the way ASP.NET URL authorization reads it. Path
+/// equivalence (CVE-2026-105519) reaches a protected page through another spelling, so a
+/// correlation can group a refused request and a later 200 by this field. Adapted from
+/// `ConvertTo-NormalPath` in IIS2heal's Find-IISCompromise.ps1 (MIT, Axon Consulting
+/// Services), applied to the decoded path so that encoded separators are covered too.
+/// 8.3 short names cannot be mapped without the file system and are left as they are.
+fn canonical_path(decoded: &str) -> String {
+    // Cookieless tokens such as (S(...)), (F(...)) or (X(A)): one letter, then a group.
+    static COOKIELESS: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\([a-z]\([^()]*\)\)/?").expect("valid regex"));
+    let lower = decoded
+        .to_lowercase()
+        .replace('\\', "/")
+        .replace("::$data", "");
+    let path = COOKIELESS.replace_all(&lower, "");
+    let mut out = String::with_capacity(path.len() + 1);
+    for segment in path.split('/') {
+        // Path parameters after ';', then trailing dots and spaces (IIS logs spaces as '+').
+        let segment = segment.split(';').next().unwrap_or_default();
+        let trimmed = segment.trim_end_matches(['.', ' ', '+']);
+        let segment = if trimmed.is_empty() { segment } else { trimmed };
+        if !segment.is_empty() {
+            out.push('/');
+            out.push_str(segment);
+        }
+    }
+    if out.is_empty() || path.ends_with('/') {
+        out.push('/');
+    }
+    out
+}
+
 fn field_name(s: &str) -> String {
     let name = s.to_ascii_lowercase();
     match name.as_str() {
@@ -353,7 +387,14 @@ impl Record<'_> {
             event.insert("c-uri", uri);
             stem
         };
-        event.insert("IISDecodedPath", decoded_path(stem));
+        // A dash in a declared cs-username column is distinct from an absent
+        // column. Neither tells us about authentication inside the application.
+        if self.fields.get("cs-username") == Some(&Value::Null) {
+            event.insert("IISUsernameDash", true);
+        }
+        let decoded = decoded_path(stem);
+        event.insert("IISCanonicalPath", canonical_path(&decoded));
+        event.insert("IISDecodedPath", decoded);
         // In legacy IIS text the byte 0x85 may represent either a typographic
         // ellipsis in Windows ANSI or a C1 next-line marker. Offer the latter
         // interpretation to the structural signature; keep the logged text intact.

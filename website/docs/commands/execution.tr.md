@@ -110,6 +110,8 @@ Juntei, `#Fields:` başlığında `cs-uri` ve `s-reason` bulunan HTTP.sys hata g
 
 Bir HTTPERR kaydı özel bir korelasyonun temel kuralıyla eşleşirse her taramada bir kez bastırılan uyarı sayısı bildirilir. Tekil uyarıları korumak için Sigma'nın `correlation` bloğuna `generate: true` ekleyin. HTTPERR kayıtları korelasyon dışında kalır.
 
+IIS2heal kuralları şüpheli kullanıcı aracılarını, yük parçalarını ve olası web kabuğu yollarını işaretler. Bir korelasyon kuralı, aynı istemci ve site için yönlendirme veya ret sonrasında 30 dakika dolmadan gelen `200` yanıtını arar. Yollar farklı yazılmış olmalı ve normalleştirildikten sonra eşleşmelidir. İkinci isteğin `cs-username` sütununda `-` bulunmalıdır. Sütun yoksa koşul sağlanmaz.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

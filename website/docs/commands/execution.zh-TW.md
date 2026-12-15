@@ -109,6 +109,8 @@ Juntei 也能讀取 `Windows/System32/LogFiles/HTTPERR` 下的 HTTP.sys 錯誤�
 
 若 HTTPERR 記錄符合自訂關聯規則參照的基礎規則，每次掃描會顯示一次警告，列出遭抑制的警示數量。若要保留個別警示，請在 Sigma 的 `correlation` 區塊中加入 `generate: true`。HTTPERR 記錄仍會排除在關聯分析之外。
 
+IIS2heal 規則會偵測可疑的使用者代理程式、攻擊酬載片段和可能的 Web Shell 路徑。其中一條關聯規則會檢查同一用戶端與網站在重新導向或拒絕存取後，不到 30 分鐘就收到 `200` 回應的情況。兩個路徑的寫法必須不同，且正規化後必須相同。第二筆要求的 `cs-username` 欄位必須記錄 `-`。若缺少該欄位，就不符合條件。
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma

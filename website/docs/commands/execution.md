@@ -110,6 +110,8 @@ Juntei also reads HTTP.sys error logs with a `#Fields:` header declaring `cs-uri
 
 If an HTTPERR record matches a base rule used in a custom correlation, the scanner warns once per scan and counts suppressed alerts. Set `generate: true` in the Sigma `correlation` block to keep individual alerts. HTTPERR records remain outside the correlation.
 
+The IIS2heal rules flag suspicious user agents, payload fragments and possible web shell paths. One correlation looks for a redirect or denial followed less than 30 minutes later by a `200` for the same client and site. The path must be spelled differently but normalize to the same value. The second request must record `-` in `cs-username`. A missing column does not qualify.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
 juntei parse-file iis -f httperr1.log -o http-errors --sigma
