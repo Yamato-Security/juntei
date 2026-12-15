@@ -1,16 +1,28 @@
 # Changes
 
-## Unreleased
+## 1.3.1 [2026/12/15] - IIS Armageddon Release
+
+**New Features:**
+
+- `parse-file iis` and `auto-parse` read HTTP.sys error logs (`HTTPERR`) that have a `#Fields:` header. `LogType`, `ErrorReason`, `QueueName` and the complete `LoggedURI` identify these rows in the request table, Sigma alerts and `super-timeline`. Single-record Sigma rules run on them. Request correlations leave them out and print a warning when a custom correlation would have used them. (#246) (@YamatoSecurity)
 
 **Enhancements:**
 
-- Detect CVE-2026-105519 attempts across the IIS path and query fields in `parse-file iis --sigma` and `auto-parse --sigma`. Keep independent NemesIIS indicators while avoiding a second alert for the same traversal pattern.
+- Detect CVE-2026-105519 attempts across the IIS path and query fields in `parse-file iis --sigma` and `auto-parse --sigma`. Keep independent NemesIIS indicators while avoiding a second alert for the same traversal pattern. (#245) (@YamatoSecurity)
+- The bundled IIS rules now include IIS2heal's NemesIIS and CVE-2026-105519 checks: seven request rules and a correlation of a redirect or denial followed by a 200 for a different spelling of the same normalized path. Juntei and Kumade now bundle the same IIS rules. (#246) (@YamatoSecurity)
 
-## 1.3.1 [2026/12/13] - IIS Armageddon Release
+**Bug Fixes:**
+
+- The NemesIIS traversal check treated the `?` in `..?\` as a Sigma wildcard, so it also matched any other character in that position. It now matches only a literal question mark. (#245) (@YamatoSecurity)
+- A `-` in a declared W3C field is now passed to Sigma as `null`, so the SigmaHQ ReGeorg rule can match requests that log a dash for both the user agent and the referer. (#246) (@YamatoSecurity)
 
 **Other Changes:**
 
 - `parse-file iis -f` now accepts only `.log` files, like directory and image scans. Juntei parses only the rows that follow a W3C `#Fields:` declaration with `cs-uri-stem`, so keep the headers when you copy IIS logs. (#244) (@YamatoSecurity)
+
+**Dependencies:**
+
+- Updated Rust crates, including the EVTX reader (`evtx` 0.17.0).
 
 ## 1.3.0 [2026/12/12] - IIS Armageddon Release
 
