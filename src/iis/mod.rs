@@ -40,10 +40,10 @@ pub struct ScanOptions {
 #[derive(Args, Debug, Clone)]
 #[command(group(ArgGroup::new("iis-source").args(["file","directory"])))]
 pub struct Options {
-    /// IIS W3C access log (.log) with a #Fields header
+    /// IIS W3C or HTTPERR log (.log) with a #Fields header
     #[arg(short = 'f', long)]
     file: Option<PathBuf>,
-    /// Recursively search for IIS site and central W3C log files
+    /// Recursively search for IIS W3C and HTTPERR logs
     #[arg(short = 'd', long)]
     directory: Option<PathBuf>,
     /// Windows ANSI code page for non-UTF-8 records
@@ -128,7 +128,15 @@ pub(crate) fn is_log_path(path: &Path) -> bool {
     match log_folder(path) {
         Some((_, service)) => service == Service::Web,
         None => {
-            name.get(..4)
+            // Standard HTTPERR logs may have a long preamble. The parser still
+            // requires a supported #Fields declaration before reading any rows.
+            let stem = &name.as_bytes()[..name.len() - 4];
+            stem.split_at_checked(7).is_some_and(|(kind, n)| {
+                kind.eq_ignore_ascii_case(b"httperr")
+                    && !n.is_empty()
+                    && n.iter().all(u8::is_ascii_digit)
+            }) || name
+                .get(..4)
                 .is_some_and(|s| s.eq_ignore_ascii_case("u_ex"))
                 || name.get(..2).is_some_and(|s| s.eq_ignore_ascii_case("ex"))
                     && name.as_bytes().get(2).is_some_and(u8::is_ascii_digit)
@@ -176,6 +184,19 @@ pub(crate) fn is_directory_input(path: &Path) -> bool {
         && is_w3c_head(name, &head)
 }
 
+// Keep distinct directory names distinct even when they contain invalid UTF-8.
+// The same label identifies both the exported evidence and its correlation scope.
+fn source_label(path: &Path) -> String {
+    const MARKER: &str = "escaped:";
+    match path.to_str() {
+        Some(s) if !s.starts_with(MARKER) => s.replace(std::path::MAIN_SEPARATOR, "/"),
+        _ => format!(
+            "{MARKER}{}",
+            path.as_os_str().as_encoded_bytes().escape_ascii()
+        ),
+    }
+}
+
 pub fn run(opts: &Options) -> Result<()> {
     if opts.rule_notices {
         print!(
@@ -190,6 +211,8 @@ pub fn run(opts: &Options) -> Result<()> {
                 include_str!("../../THIRD_PARTY_NOTICES/iis/uniqu3.txt"),
                 "\n",
                 include_str!("../../THIRD_PARTY_NOTICES/iis/offseq.txt"),
+                "\n",
+                include_str!("../../THIRD_PARTY_NOTICES/iis/iis2heal.txt"),
                 "\n"
             )
         );
@@ -214,12 +237,15 @@ pub fn run(opts: &Options) -> Result<()> {
         ensure!(
             file.extension()
                 .is_some_and(|ext| ext.eq_ignore_ascii_case("log")),
-            "Expected an IIS W3C .log file with a #Fields header"
+            "Expected an IIS W3C or HTTPERR .log file with a #Fields header"
         );
         files.push(file.clone());
         file.parent().unwrap_or(Path::new(""))
     };
-    ensure!(!files.is_empty(), "No IIS W3C log files were found");
+    ensure!(
+        !files.is_empty(),
+        "No IIS W3C or HTTPERR log files were found"
+    );
     let scan = opts.scan.sigma || opts.scan.sigma_rules.is_some();
     let rules = if scan {
         sigma::load(opts.scan.sigma_rules.as_deref())?
@@ -281,15 +307,16 @@ pub fn run(opts: &Options) -> Result<()> {
     // Correlations are evaluated once every log has been read.
     let mut kept: Vec<sigma_rust::TimestampedEvent> = Vec::new();
     let mut kept_rows: Vec<Map<String, Value>> = Vec::new();
+    let mut excluded = sigma::HttpErrorExclusions::default();
     for file in files {
         let relative = file.strip_prefix(root)?;
-        let source = opts
-            .source_prefix
-            .as_deref()
-            .unwrap_or(Path::new(""))
-            .join(relative)
-            .to_string_lossy()
-            .replace(std::path::MAIN_SEPARATOR, "/");
+        let source = source_label(
+            &opts
+                .source_prefix
+                .as_deref()
+                .unwrap_or(Path::new(""))
+                .join(relative),
+        );
         // Directory discovery never selects these, so only an explicit -f file gets here.
         if in_non_web_folder(&file) {
             stats.non_web += 1;
@@ -318,7 +345,8 @@ pub fn run(opts: &Options) -> Result<()> {
             ] {
                 row.insert(out.into(), r.fields.get(key).cloned().unwrap_or_default());
             }
-            if row["Site"].is_null() {
+            r.add_log_fields(&mut row);
+            if !r.is_http_error() && row["Site"].is_null() {
                 row.insert("Site".into(), json!(web_site));
             }
             let comp = r
@@ -339,7 +367,11 @@ pub fn run(opts: &Options) -> Result<()> {
                     if !rule.is_match(&event) {
                         continue;
                     }
-                    if d.referenced
+                    // HTTP.sys errors can describe connections that never reached a site.
+                    // Do not turn them into stages of an IIS request correlation.
+                    if r.is_http_error() {
+                        excluded.record(d);
+                    } else if d.referenced
                         && let Some(timestamp) = r.datetime()
                     {
                         let id = *request.get_or_insert_with(|| {
@@ -347,11 +379,10 @@ pub fn run(opts: &Options) -> Result<()> {
                             kept_rows.len() - 1
                         });
                         let mut event = sigma::correlation_event(d, &event);
-                        if d.correlation_fields.iter().any(|f| f == sigma::LOG_SCOPE) {
-                            event.insert(
-                                sigma::LOG_SCOPE,
-                                sigma::log_scope(&r, comp, web_site, relative)?,
-                            );
+                        if d.correlation_fields.iter().any(|f| f == sigma::LOG_SCOPE)
+                            && let Some(scope) = sigma::log_scope(&r, comp, web_site, relative)?
+                        {
+                            event.insert(sigma::LOG_SCOPE, scope);
                         }
                         event.insert(sigma::REQUEST_ID, id as i64);
                         kept.push(sigma_rust::TimestampedEvent {
@@ -405,22 +436,30 @@ pub fn run(opts: &Options) -> Result<()> {
         }
     }
     ensure!(
-        read_errors == 0 || stats.files > 0 || stats.requests > 0,
+        read_errors == 0 || stats.files > 0 || stats.requests > 0 || stats.http_errors > 0,
         "Could not read {read_errors} IIS log(s)"
     );
     ensure!(
-        stats.files > 0 || stats.requests > 0,
+        stats.files > 0 || stats.requests > 0 || stats.http_errors > 0,
         "{}",
         if stats.non_web > 0 {
             // auto-parse reports "No ... were found" as a skipped task.
             "No IIS web logs were found; FTP, SMTP and NNTP logs are not supported"
         } else {
-            "No supported IIS W3C logs were found (expected a #Fields header with cs-uri-stem)"
+            "No supported IIS W3C logs or HTTPERR logs were found (expected a #Fields header)"
         }
     );
     if let Some(alerts) = &mut alerts {
+        if let Some(warning) = excluded.warning() {
+            eprintln!("Warning: {warning}");
+        }
         // One alert per request that took part in a correlation, in request order.
-        for (i, c) in rules.fired(&kept).context("Evaluating IIS correlations")? {
+        for (i, c) in rules
+            .fired(&kept, |i| {
+                kept_rows[i]["URIStem"].as_str().unwrap_or_default()
+            })
+            .context("Evaluating IIS correlations")?
+        {
             let rule = &rules.correlations[c].rule;
             let mut hit = kept_rows[i].clone();
             for (key, v) in [
@@ -447,10 +486,16 @@ pub fn run(opts: &Options) -> Result<()> {
     } else if opts.clobber && alert_path.try_exists()? {
         fs::remove_file(alert_path)?;
     }
-    println!(
-        "IIS W3C logs: {}\nRequests: {}\nMalformed rows skipped: {}",
-        stats.files, stats.requests, stats.rejected
-    );
+    let label = if stats.http_errors > 0 {
+        "IIS and HTTPERR logs"
+    } else {
+        "IIS W3C logs"
+    };
+    println!("{label}: {}\nRequests: {}", stats.files, stats.requests);
+    if stats.http_errors > 0 {
+        println!("HTTPERR records: {}", stats.http_errors);
+    }
+    println!("Malformed rows skipped: {}", stats.rejected);
     if scan {
         println!("Sigma rules: {}\nRule matches: {hits}", rules.len());
     }

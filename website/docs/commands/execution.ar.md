@@ -16,7 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -104,8 +104,17 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 استخدم ملفات IIS ذات الامتداد `.log` التي تحتوي على الحقل `cs-uri-stem` في ترويسة `#Fields:`. يتخطى Juntei الصفوف التي تسبق أول ترويسة مدعومة.
 
+يقرأ Juntei أيضًا سجلات أخطاء HTTP.sys في `Windows/System32/LogFiles/HTTPERR` إذا تضمّن الرأس `#Fields:` الحقلين `cs-uri` و`s-reason`. اختر القيمة `HTTPERR` في `LogType` وراجع `ErrorReason` و`QueueName`. قد يقع الخطأ قبل وصول الطلب إلى IIS. لا تدل خانة الحالة الفارغة على نتيجة الطلب. تنطبق قواعد Sigma للسجل الواحد فقط وتُستبعد هذه الأخطاء من الربط بين طلبات IIS.
+
+يحفظ `LoggedURI` قيمة `cs-uri` كما سجّلها HTTP.sys. قد يحدث فك الترميز أو الاقتطاع قبل التسجيل، لذا فإن تقسيمها عند أول `?` إلى `URIStem` و`URIQuery` تقريبي.
+
+إذا طابق سجل HTTPERR قاعدة أساسية يستخدمها ارتباط مخصّص، يظهر تحذير واحد لكل فحص مع عدد التنبيهات المحجوبة. للاحتفاظ بالتنبيهات الفردية أضف `generate: true` إلى قسم `correlation` في Sigma. تظل سجلات HTTPERR خارج الارتباط.
+
+ترصد قواعد IIS2heal وكلاء المستخدم المشبوهين وأجزاء الحمولات والمسارات المحتملة لأصداف الويب. تبحث إحدى قواعد الارتباط عن إعادة توجيه أو رفض تتبعه استجابة `200` خلال أقل من 30 دقيقة للعميل والموقع نفسيهما. يجب أن يختلف المساران في الكتابة ويتطابقا بعد توحيد الصيغة. يجب أن يسجل الطلب الثاني القيمة `-` في عمود `cs-username`. إذا كان العمود غائبًا فلا يتحقق الشرط.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

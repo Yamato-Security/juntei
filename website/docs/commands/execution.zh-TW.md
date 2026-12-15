@@ -15,7 +15,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -103,8 +103,17 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 請使用 `#Fields:` 標頭包含 `cs-uri-stem` 的 IIS `.log` 檔案。Juntei 會略過第一個支援的標頭之前的資料列。
 
+Juntei 也能讀取 `Windows/System32/LogFiles/HTTPERR` 下的 HTTP.sys 錯誤記錄，前提是 `#Fields:` 標頭列出 `cs-uri` 和 `s-reason`。將 `LogType` 篩選為 `HTTPERR`，再檢查 `ErrorReason` 和 `QueueName`。要求可能在到達 IIS 之前就發生錯誤。沒有狀態碼時，無法判定結果。Sigma 規則逐筆檢查這些記錄，IIS 關聯分析則會略過這些錯誤。
+
+`LoggedURI` 會保留 HTTP.sys 記錄的完整 `cs-uri` 值。HTTP.sys 可能已解碼或截斷該值，因此以第一個 `?` 分隔出的 `URIStem` 和 `URIQuery` 僅供參考。
+
+若 HTTPERR 記錄符合自訂關聯規則參照的基礎規則，每次掃描會顯示一次警告，列出遭抑制的警示數量。若要保留個別警示，請在 Sigma 的 `correlation` 區塊中加入 `generate: true`。HTTPERR 記錄仍會排除在關聯分析之外。
+
+IIS2heal 規則會偵測可疑的使用者代理程式、攻擊酬載片段和可能的 Web Shell 路徑。其中一條關聯規則會檢查同一用戶端與網站在重新導向或拒絕存取後，不到 30 分鐘就收到 `200` 回應的情況。兩個路徑的寫法必須不同，且正規化後必須相同。第二筆要求的 `cs-username` 欄位必須記錄 `-`。若缺少該欄位，就不符合條件。
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

@@ -13,11 +13,13 @@
 
 use anyhow::Result;
 use chrono::{DateTime, NaiveDateTime, SecondsFormat, Utc};
+use regex::Regex;
 use serde_json::{Map, Value};
 use sigma_rust::Event;
 use std::{
     collections::HashSet,
     io::{self, BufRead},
+    sync::LazyLock,
 };
 
 const MAX_LINE: usize = 1024 * 1024;
@@ -26,6 +28,7 @@ const MAX_LINE: usize = 1024 * 1024;
 pub(super) struct Stats {
     pub files: usize,
     pub requests: usize,
+    pub http_errors: usize,
     pub rejected: usize,
     /// FTP, SMTP and NNTP indicators seen in paths, headers or individual records.
     pub non_web: usize,
@@ -34,10 +37,19 @@ pub(super) struct Stats {
 /// Normalize a W3C declaration before using it for discovery or row parsing.
 pub(super) fn columns(fields: &str) -> Vec<String> {
     let header: Vec<_> = fields.split_ascii_whitespace().map(field_name).collect();
-    if header.iter().any(|s| s == "cs-uri-stem")
-        && !header.iter().any(|s| s == "s-reason")
-        && header.iter().collect::<HashSet<_>>().len() == header.len()
-    {
+    let keys: HashSet<_> = header.iter().map(String::as_str).collect();
+    // HTTP.sys declares a combined URI. The client IP is optional in the
+    // reduced HTTP API 1.0 layout. Never guess from a filename or row width.
+    let supported = if keys.contains("s-reason") {
+        !keys.contains("cs-uri-stem")
+            && !keys.contains("cs-uri-query")
+            && ["date", "time", "cs-method", "cs-uri", "sc-status"]
+                .iter()
+                .all(|key| keys.contains(key))
+    } else {
+        keys.contains("cs-uri-stem")
+    };
+    if supported && keys.len() == header.len() {
         header
     } else {
         Vec::new()
@@ -106,7 +118,8 @@ fn is_non_web_request(record: &Record<'_>, web_folder: bool, ftp_columns: bool) 
     if non_web_protocol(protocol) {
         return true;
     }
-    if web_folder || protocol.eq_ignore_ascii_case("HTTP") {
+    // HTTP.sys can log a missing or unrecognized verb before a site sees it.
+    if web_folder || record.is_http_error() || protocol.eq_ignore_ascii_case("HTTP") {
         return false;
     }
     let method = record.get("cs-method");
@@ -218,6 +231,38 @@ fn decoded_path(path: &str) -> String {
     String::from_utf8_lossy(&current).into_owned()
 }
 
+/// The page a request names, spelled the way ASP.NET URL authorization reads it. Path
+/// equivalence (CVE-2026-105519) reaches a protected page through another spelling, so a
+/// correlation can group a refused request and a later 200 by this field. Adapted from
+/// `ConvertTo-NormalPath` in IIS2heal's Find-IISCompromise.ps1 (MIT, Axon Consulting
+/// Services), applied to the decoded path so that encoded separators are covered too.
+/// 8.3 short names cannot be mapped without the file system and are left as they are.
+fn canonical_path(decoded: &str) -> String {
+    // Cookieless tokens such as (S(...)), (F(...)) or (X(A)): one letter, then a group.
+    static COOKIELESS: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\([a-z]\([^()]*\)\)/?").expect("valid regex"));
+    let lower = decoded
+        .to_lowercase()
+        .replace('\\', "/")
+        .replace("::$data", "");
+    let path = COOKIELESS.replace_all(&lower, "");
+    let mut out = String::with_capacity(path.len() + 1);
+    for segment in path.split('/') {
+        // Path parameters after ';', then trailing dots and spaces (IIS logs spaces as '+').
+        let segment = segment.split(';').next().unwrap_or_default();
+        let trimmed = segment.trim_end_matches(['.', ' ', '+']);
+        let segment = if trimmed.is_empty() { segment } else { trimmed };
+        if !segment.is_empty() {
+            out.push('/');
+            out.push_str(segment);
+        }
+    }
+    if out.is_empty() || path.ends_with('/') {
+        out.push('/');
+    }
+    out
+}
+
 fn field_name(s: &str) -> String {
     let name = s.to_ascii_lowercase();
     match name.as_str() {
@@ -237,6 +282,55 @@ impl Record<'_> {
     pub fn get(&self, s: &str) -> &str {
         self.fields.get(s).and_then(Value::as_str).unwrap_or("")
     }
+    pub fn is_http_error(&self) -> bool {
+        self.fields.contains_key("s-reason")
+    }
+
+    fn log_type(&self) -> &'static str {
+        if self.is_http_error() {
+            "HTTPERR"
+        } else {
+            "IIS"
+        }
+    }
+
+    // Split once on the literal delimiter. Never decode before splitting and
+    // keep the original cs-uri (including a trailing '?') for Sigma.
+    fn error_uri(&self) -> (Option<&str>, Option<&str>) {
+        match self.fields.get("cs-uri").and_then(Value::as_str) {
+            Some(uri) => match uri.split_once('?') {
+                Some((path, query)) => (Some(path), Some(query)),
+                None => (Some(uri), None),
+            },
+            None => (None, None),
+        }
+    }
+
+    pub fn add_log_fields(&self, row: &mut Map<String, Value>) {
+        row.insert("LogType".into(), self.log_type().into());
+        if self.is_http_error() {
+            let (stem, query) = self.error_uri();
+            row.insert("URIStem".into(), stem.into());
+            row.insert("URIQuery".into(), query.into());
+            for (out, key) in [
+                ("ErrorReason", "s-reason"),
+                ("QueueName", "s-queuename"),
+                ("SiteID", "s-siteid"),
+                ("StreamID", "streamid"),
+                ("ClientPort", "c-port"),
+                ("HTTPVersion", "cs-version"),
+                // HTTP.sys may already have decoded a question mark in the path.
+                // Preserve the whole logged value alongside the best-effort split.
+                ("LoggedURI", "cs-uri"),
+            ] {
+                row.insert(
+                    out.into(),
+                    self.fields.get(key).cloned().unwrap_or_default(),
+                );
+            }
+        }
+    }
+
     pub fn datetime(&self) -> Option<DateTime<Utc>> {
         NaiveDateTime::parse_from_str(
             &format!("{} {}", self.get("date"), self.get("time")),
@@ -252,7 +346,11 @@ impl Record<'_> {
     pub fn event(&self) -> Event {
         let mut event = Event::new();
         for (key, v) in &self.fields {
-            if let Some(s) = v.as_str() {
+            if v.is_null() {
+                // A W3C dash is an explicit null (e.g. ReGeorg's two header checks).
+                // A column absent from #Fields stays absent from the Sigma event.
+                event.insert(key, None);
+            } else if let Some(s) = v.as_str() {
                 if matches!(
                     key.as_str(),
                     "sc-status"
@@ -269,15 +367,38 @@ impl Record<'_> {
                 }
             }
         }
-        let stem = self.get("cs-uri-stem");
-        let query = self.get("cs-uri-query");
-        let uri = if query.is_empty() {
-            stem.into()
+        event.insert("IISLogType", self.log_type());
+        event.insert("IISRawRequest", self.raw);
+        let stem = if self.is_http_error() {
+            let (Some(stem), query) = self.error_uri() else {
+                // Timeouts and malformed requests can have no URI at all.
+                return event;
+            };
+            event.insert("cs-uri-stem", stem);
+            if let Some(query) = query {
+                event.insert("cs-uri-query", query);
+            }
+            event.insert("c-uri", self.get("cs-uri"));
+            stem
         } else {
-            format!("{stem}?{query}")
+            let stem = self.get("cs-uri-stem");
+            let query = self.get("cs-uri-query");
+            let uri = if query.is_empty() {
+                stem.into()
+            } else {
+                format!("{stem}?{query}")
+            };
+            event.insert("c-uri", uri);
+            stem
         };
-        event.insert("c-uri", uri);
-        event.insert("IISDecodedPath", decoded_path(stem));
+        // A dash in a declared cs-username column is distinct from an absent
+        // column. Neither tells us about authentication inside the application.
+        if self.fields.get("cs-username") == Some(&Value::Null) {
+            event.insert("IISUsernameDash", true);
+        }
+        let decoded = decoded_path(stem);
+        event.insert("IISCanonicalPath", canonical_path(&decoded));
+        event.insert("IISDecodedPath", decoded);
         // In legacy IIS text the byte 0x85 may represent either a typographic
         // ellipsis in Windows ANSI or a C1 next-line marker. Offer the latter
         // interpretation to the structural signature; keep the logged text intact.
@@ -298,7 +419,6 @@ impl Record<'_> {
                 event.insert("IISRecoveredPath", decoded_path(recovered));
             }
         }
-        event.insert("IISRawRequest", self.raw);
         event
     }
 }
@@ -350,7 +470,7 @@ pub(super) fn parse<R: BufRead>(
     let mut non_web_software = false;
     let mut ftp_columns = false;
     let mut saw_record = false;
-    let initial_requests = stats.requests;
+    let initial_records = stats.requests + stats.http_errors;
     while let Some(valid) = line(&mut reader, &mut buf).map_err(ReadFailure)? {
         num += 1;
         if !valid {
@@ -433,8 +553,12 @@ pub(super) fn parse<R: BufRead>(
             stats.non_web += 1;
             continue;
         }
-        stats.requests += 1;
+        if record.is_http_error() {
+            stats.http_errors += 1;
+        } else {
+            stats.requests += 1;
+        }
         consume(record)?;
     }
-    Ok(stats.requests > initial_requests || web_header && !saw_record)
+    Ok(stats.requests + stats.http_errors > initial_records || web_header && !saw_record)
 }

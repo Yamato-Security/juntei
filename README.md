@@ -190,7 +190,7 @@ for coverage reporting, resource limits, and interpreting matches.
 
 | Artifact | Type |
 | --- | --- |
-| **IIS W3C access logs** — HTTP requests, responses and optional Sigma alerts with source line numbers. | File |
+| **IIS W3C and HTTPERR logs** — Site requests, HTTP.sys errors and optional Sigma alerts with source line numbers. | File |
 | **Networks** (`SOFTWARE`, `SYSTEM`) — Networks joined with first and last connection times in UTC, gateway MAC addresses and DNS suffixes, interfaces and DHCP leases, shares, port proxies and persistent routes. | Registry |
 
 ### Security Products

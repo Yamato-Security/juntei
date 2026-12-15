@@ -311,7 +311,7 @@ pub struct SuperTimelineOptions {
     /// Include generic registry QWORD values interpreted as FILETIME
     #[arg(help_heading = "Records", long, display_order = 321)]
     pub include_interpreted_times: bool,
-    /// Add all IIS request rows alongside Sigma alert rows
+    /// Add all IIS request and HTTPERR rows alongside Sigma alert rows
     #[arg(help_heading = "Records", long, display_order = 322)]
     pub include_iis_requests: bool,
     /// Maximum parallel input workers
@@ -623,7 +623,7 @@ pub struct FileCommand {
 
 #[derive(Subcommand)]
 pub enum FileCommands {
-    /// Parse IIS W3C access logs and optionally evaluate Sigma rules
+    /// Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
     #[command(author = AUTHOR, version = VERSION, disable_help_flag = true)]
     Iis(crate::iis::Options),
 

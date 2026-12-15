@@ -16,7 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -104,8 +104,17 @@ Für jede Anfrage gilt die zuletzt gelesene Feldliste des IIS-W3C-Protokolls. Ze
 
 Verwenden Sie IIS-Dateien mit der Endung `.log` und einer `#Fields:`-Zeile mit `cs-uri-stem`. Juntei überspringt die Zeilen vor der ersten unterstützten Felddeklaration.
 
+Juntei liest auch HTTP.sys-Fehlerprotokolle aus `Windows/System32/LogFiles/HTTPERR`, wenn `#Fields:` die Felder `cs-uri` und `s-reason` enthält. Filtere `LogType` nach `HTTPERR` und prüfe `ErrorReason` und `QueueName`. Fehler können vor der Übergabe an IIS auftreten. Ein fehlender Status lässt den Ausgang offen. Sigma prüft einzelne Fehler. Die IIS-Korrelation lässt sie aus.
+
+`LoggedURI` enthält den vollständigen von HTTP.sys protokollierten Wert von `cs-uri`. HTTP.sys kann ihn bereits dekodiert oder gekürzt haben. Die Aufteilung am ersten `?` in `URIStem` und `URIQuery` ist daher nur eine Annäherung.
+
+Trifft eine Basisregel einer eigenen Korrelation auf einen HTTPERR-Eintrag zu, erscheint pro Scan eine Warnung mit der Anzahl unterdrückter Alarme. Mit `generate: true` im Sigma-Block `correlation` bleiben einzelne Alarme erhalten. HTTPERR-Einträge bleiben von der Korrelation ausgeschlossen.
+
+Die IIS2heal-Regeln erkennen verdächtige User-Agents, Payload-Fragmente und mögliche Webshell-Pfade. Eine Korrelation sucht für denselben Client und dieselbe Website nach einer Umleitung oder Ablehnung, auf die weniger als 30 Minuten später eine `200` folgt. Die Pfade müssen unterschiedlich geschrieben sein und nach der Normalisierung übereinstimmen. Die zweite Anfrage muss `-` in `cs-username` enthalten. Eine fehlende Spalte reicht nicht aus.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

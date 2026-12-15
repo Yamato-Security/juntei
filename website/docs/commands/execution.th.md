@@ -15,7 +15,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -103,8 +103,17 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 ใช้ไฟล์ `.log` ของ IIS ที่มี `cs-uri-stem` ในส่วนหัว `#Fields:` โดย Juntei จะข้ามแถวก่อนส่วนหัวแรกที่รองรับ
 
+Juntei อ่านบันทึกข้อผิดพลาดของ HTTP.sys ใน `Windows/System32/LogFiles/HTTPERR` ได้เช่นกัน หากส่วนหัว `#Fields:` ระบุ `cs-uri` และ `s-reason` ให้กรอง `LogType` ด้วยค่า `HTTPERR` แล้วตรวจสอบ `ErrorReason` และ `QueueName` ข้อผิดพลาดอาจเกิดก่อนที่คำขอจะไปถึง IIS หากไม่มีรหัสสถานะ จะสรุปผลไม่ได้ กฎ Sigma ตรวจสอบแต่ละระเบียนแยกกันและไม่นำข้อผิดพลาดเหล่านี้ไปวิเคราะห์ความสัมพันธ์ของคำขอ IIS
+
+`LoggedURI` เก็บค่า `cs-uri` ทั้งหมดตามที่ HTTP.sys บันทึกไว้ HTTP.sys อาจถอดรหัสหรือตัดทอนค่านี้แล้ว การแบ่งเป็น `URIStem` และ `URIQuery` ที่ `?` ตัวแรกจึงเป็นเพียงการประมาณ
+
+หากระเบียน HTTPERR ตรงกับกฎพื้นฐานที่กฎสหสัมพันธ์แบบกำหนดเองอ้างถึง ระบบจะแสดงคำเตือนหนึ่งครั้งต่อการสแกนพร้อมจำนวนการแจ้งเตือนที่ถูกระงับ หากต้องการเก็บการแจ้งเตือนแต่ละรายการ ให้เพิ่ม `generate: true` ในบล็อก `correlation` ของ Sigma ระเบียน HTTPERR จะยังคงถูกแยกออกจากการวิเคราะห์สหสัมพันธ์
+
+กฎ IIS2heal ตรวจหาตัวแทนผู้ใช้ที่น่าสงสัย ส่วนของเพย์โหลด และเส้นทางที่อาจเป็นเว็บเชลล์ กฎความสัมพันธ์ข้อหนึ่งมองหาการเปลี่ยนเส้นทางหรือการปฏิเสธที่ตามด้วยการตอบกลับ `200` ภายในเวลาไม่ถึง 30 นาทีสำหรับไคลเอนต์และเว็บไซต์เดียวกัน เส้นทางทั้งสองต้องเขียนต่างกันแต่ตรงกันหลังปรับให้อยู่ในรูปมาตรฐาน คำขอที่สองต้องมีค่า `-` ในคอลัมน์ `cs-username` หากไม่มีคอลัมน์นี้จะไม่เข้าเงื่อนไข
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

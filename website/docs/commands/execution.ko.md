@@ -15,7 +15,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -103,8 +103,17 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 `#Fields:` 헤더에 `cs-uri-stem`이 포함된 IIS `.log` 파일을 사용하세요. Juntei는 지원되는 첫 번째 헤더 앞의 행을 건너뜁니다.
 
+Juntei는 `#Fields:` 헤더에 `cs-uri`와 `s-reason`이 있는 HTTP.sys 오류 로그도 읽습니다. 기본 위치는 `Windows/System32/LogFiles/HTTPERR`입니다. `LogType`을 `HTTPERR`로 필터링한 뒤 `ErrorReason`과 `QueueName`을 확인하세요. 요청이 IIS에 도달하기 전에 오류가 발생할 수 있습니다. 상태 코드가 없으면 결과를 알 수 없습니다. 개별 레코드에 Sigma 규칙을 적용하고 IIS 상관 분석에서는 제외합니다.
+
+`LoggedURI`에는 HTTP.sys가 기록한 `cs-uri` 값 전체가 보존됩니다. HTTP.sys가 이미 값을 디코딩하거나 잘랐을 수 있으므로 첫 번째 `?`를 기준으로 구분한 `URIStem`과 `URIQuery`는 추정값입니다.
+
+HTTPERR 레코드가 사용자 지정 상관 분석 규칙에서 참조하는 기본 규칙과 일치하면 스캔당 한 번 억제된 알림 수와 함께 경고가 표시됩니다. 개별 알림을 유지하려면 Sigma의 `correlation` 블록에 `generate: true`를 추가하세요. HTTPERR 레코드는 계속 상관 분석에서 제외됩니다.
+
+IIS2heal 규칙은 의심스러운 사용자 에이전트, 페이로드 조각, 웹 셸로 의심되는 경로를 탐지합니다. 상관 규칙 중 하나는 동일한 클라이언트와 사이트에서 리디렉션 또는 접근 거부 후 30분이 지나기 전에 `200` 응답이 반환된 경우를 찾습니다. 두 경로는 표기가 달라도 정규화하면 같아야 합니다. 두 번째 요청의 `cs-username` 열에 `-`가 기록되어야 하며 열 자체가 없으면 조건을 충족하지 않습니다.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

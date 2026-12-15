@@ -4,7 +4,7 @@ status: experimental
 description: |
   A short-name request returns 404 with Win32 status 0, followed by a 206
   (Partial Content) reply to the same client on the same IIS server and site.
-  Juntei derives IISLogScope from the available server, site and log directory
+  The scanner derives IISLogScope from the available server, site and log directory
   information. The sequence warrants investigation. A 206 alone cannot prove
   a multi-range read or disclosure of configuration data.
 references:

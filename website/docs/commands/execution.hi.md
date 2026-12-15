@@ -16,7 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -104,8 +104,17 @@ Extraction binary security streams को सुरक्षित रखता 
 
 IIS की ऐसी `.log` फ़ाइलें इस्तेमाल करें जिनके `#Fields:` हेडर में `cs-uri-stem` शामिल हो। Juntei पहले समर्थित हेडर से पहले की पंक्तियों को छोड़ देता है।
 
+Juntei `Windows/System32/LogFiles/HTTPERR` में HTTP.sys के त्रुटि लॉग भी पढ़ता है, बशर्ते `#Fields:` हेडर में `cs-uri` और `s-reason` हों। `LogType` में `HTTPERR` चुनकर `ErrorReason` और `QueueName` देखें। अनुरोध IIS तक पहुँचने से पहले त्रुटि हो सकती है। स्थिति कोड न होने पर नतीजा अज्ञात है। हर रिकॉर्ड पर अलग से Sigma नियम लागू होते हैं। IIS सहसंबंध में ये त्रुटियाँ शामिल नहीं होतीं।
+
+`LoggedURI` में HTTP.sys द्वारा दर्ज `cs-uri` का पूरा मान रहता है। HTTP.sys इसे पहले ही डिकोड या छोटा कर सकता है, इसलिए पहले `?` पर `URIStem` और `URIQuery` में किया गया विभाजन अनुमानित है।
+
+जब कोई HTTPERR रिकॉर्ड कस्टम सहसंबंध में इस्तेमाल किए गए मूल नियम से मेल खाता है, तो हर स्कैन में एक बार चेतावनी के साथ दबाए गए अलर्ट की संख्या दिखती है। अलग-अलग अलर्ट बनाए रखने के लिए Sigma के `correlation` खंड में `generate: true` जोड़ें। HTTPERR रिकॉर्ड सहसंबंध से बाहर रहेंगे।
+
+IIS2heal के नियम संदिग्ध यूज़र एजेंट, पेलोड के अंश और संभावित वेब शेल पथों को चिह्नित करते हैं। एक सहसंबंध नियम उसी क्लाइंट और साइट के लिए रीडायरेक्ट या पहुँच अस्वीकृत होने के 30 मिनट से कम समय में मिले `200` उत्तर को खोजता है। दोनों पथ अलग तरह से लिखे होने चाहिए और सामान्यीकरण के बाद एक जैसे होने चाहिए। दूसरे अनुरोध में `cs-username` कॉलम में `-` दर्ज होना चाहिए। कॉलम न होने पर यह शर्त पूरी नहीं होती।
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

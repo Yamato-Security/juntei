@@ -16,7 +16,7 @@ Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
   help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C access logs and optionally evaluate Sigma rules
+  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
@@ -104,8 +104,17 @@ Her IIS W3C isteği o sırada geçerli olan alan başlığına göre ayrıştır
 
 `#Fields:` başlığında `cs-uri-stem` bulunan IIS `.log` dosyalarını kullanın. Juntei, desteklenen ilk başlıktan önceki satırları atlar.
 
+Juntei, `#Fields:` başlığında `cs-uri` ve `s-reason` bulunan HTTP.sys hata günlüklerini de `Windows/System32/LogFiles/HTTPERR` dizininden okur. `LogType` alanını `HTTPERR` değerine göre filtreleyip `ErrorReason` ve `QueueName` alanlarını inceleyin. İstek IIS’e ulaşmadan önce hata oluşabilir. Durum kodu yoksa sonuç bilinmez. Sigma kuralları her kaydı ayrı ayrı değerlendirir. IIS ilişkilendirmeleri bu hataları dışarıda bırakır.
+
+`LoggedURI`, HTTP.sys tarafından kaydedilen `cs-uri` değerinin tamamını saklar. HTTP.sys değerin kodunu çözmüş veya değeri kısaltmış olabileceğinden ilk `?` işaretinde `URIStem` ve `URIQuery` olarak yapılan ayrım yaklaşık bir sonuç verir.
+
+Bir HTTPERR kaydı özel bir korelasyonun temel kuralıyla eşleşirse her taramada bir kez bastırılan uyarı sayısı bildirilir. Tekil uyarıları korumak için Sigma'nın `correlation` bloğuna `generate: true` ekleyin. HTTPERR kayıtları korelasyon dışında kalır.
+
+IIS2heal kuralları şüpheli kullanıcı aracılarını, yük parçalarını ve olası web kabuğu yollarını işaretler. Bir korelasyon kuralı, aynı istemci ve site için yönlendirme veya ret sonrasında 30 dakika dolmadan gelen `200` yanıtını arar. Yollar farklı yazılmış olmalı ve normalleştirildikten sonra eşleşmelidir. İkinci isteğin `cs-username` sütununda `-` bulunmalıdır. Sütun yoksa koşul sağlanmaz.
+
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
+juntei parse-file iis -f httperr1.log -o http-errors --sigma
 juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules local-rules
 juntei auto-parse -d evidence -o parsed --sigma
 ```

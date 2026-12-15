@@ -485,6 +485,22 @@ impl<'a, 'b> Builder<'a, 'b> {
                 details.insert(crate::output_schema::field_name(key).into(), compact(v, 0));
             }
         }
+        if self.ctx.artifact == "iis" && text(self.value, &["LogType"]) == "HTTPERR" {
+            for key in [
+                "LogType",
+                "ErrorReason",
+                "QueueName",
+                "SiteID",
+                "StreamID",
+                "ClientPort",
+                "HTTPVersion",
+                "LoggedURI",
+            ] {
+                if let Some(v) = get(self.value, &[key]) {
+                    details.insert(key.into(), compact(v, 0));
+                }
+            }
+        }
         if let Some(image) = &self.ctx.image {
             details.insert("Image".into(), json!(image.image));
         }
@@ -1809,7 +1825,22 @@ fn build(
                 text(value, &["SourceLine"]),
                 text(value, &["RuleID"])
             );
-            if title.is_empty() {
+            if text(value, &["LogType"]) == "HTTPERR" {
+                let mut label = "HTTP.sys error".to_owned();
+                let reason = text(value, &["ErrorReason"]);
+                if !reason.is_empty() {
+                    label.push_str(&format!(" ({reason})"));
+                }
+                if !title.is_empty() {
+                    label.push_str(&format!(" / {title}"));
+                }
+                let role = if title.is_empty() {
+                    "http_error"
+                } else {
+                    "web_detection"
+                };
+                b.named(&["Timestamp"], &label, role, true);
+            } else if title.is_empty() {
                 b.named(&["Timestamp"], "IIS HTTP request", "web_request", true);
             } else {
                 b.named(&["Timestamp"], &title, "web_detection", true);
