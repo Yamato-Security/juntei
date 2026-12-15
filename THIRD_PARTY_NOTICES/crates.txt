@@ -4,7 +4,7 @@ Third-party crates in Juntei
 Juntei is built with the Rust crates below. Each license text is given once, followed by the
 crates under it. Generated from Cargo.lock by cargo-about: see README.md in this directory.
 
-MIT License: 279
+MIT License: 278
 Apache License 2.0: 31
 BSD 3-Clause "New" or "Revised" License: 4
 ISC License: 4
@@ -6126,7 +6126,6 @@ THE SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- nix 0.31.4 (https://github.com/nix-rust/nix)
 - nix 0.32.0 (https://github.com/nix-rust/nix)
 
 The MIT License (MIT)
@@ -6599,7 +6598,7 @@ SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- fuser 0.19.0 (https://github.com/cberner/fuser)
+- fuser 0.20.0 (https://github.com/cberner/fuser)
 
 The MIT License (MIT)
 =====================
