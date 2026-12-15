@@ -107,6 +107,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Sigma スキャンは任意です。同梱ルールには NemesIIS と IIS2Bleed のリクエスト指標が含まれます。探索や失敗した試行でも検知されるため、コード実行の有無は HTTP ステータスと端末側の証拠を照合して判断してください。`--sigma-rules` では Sigma の相関ルールも読み込めます。同梱の IIS2Bleed 相関ルールは、8.3 形式の短いファイル名へのリクエストに続いて、同じクライアントに範囲応答が返された場合に検知します。サーバーとサイトが一致するリクエストを関連付けます。IIS ログにこれらの項目がない場合は、サイトごとにディレクトリを分け、ローテーションしたログを同じディレクトリにまとめてください。
 
+CVE-2026-105519 のルールは、`cs-uri-stem` と `cs-uri-query` を結合し、パスとクエリの境界に現れるトラバーサルのパターンを検知します。サーバーがエラーを返した試行も検知対象です。`200` 応答だけでは認可の回避に成功したとは判断できません。
+
 Juntei は IIS ログで FTP、SMTP、NNTP と識別できた通信を解析対象から除外します。アクセスの多いサーバーではリクエストが数百万件になることがあるため、[`super-timeline`](super-timeline.md) は既定では Sigma アラートだけを追加します。すべてのリクエストを追加するには `--include-iis-requests` を指定してください。
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)

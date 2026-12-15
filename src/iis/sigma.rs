@@ -296,12 +296,18 @@ pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
         "web_cve_2026_142748_aspnet_path_code_injection",
         "web_cve_2026_142748_winsxs_traversal"
     );
+    let path_query = bundled!(
+        "yamato",
+        "https://github.com/Yamato-Security/juntei/blob/main/src/iis/rules/yamato/iis_path_query_confusion.yml",
+        "iis_path_query_confusion"
+    );
     for (source, data) in upstream
         .into_iter()
         .chain(community)
         .chain(iis2bleed_kit)
         .chain(offseq)
         .chain(ostmann)
+        .chain(path_query)
     {
         ensure!(
             add(data, source, &mut ids, &mut rules, &mut pending, true)? == 1,

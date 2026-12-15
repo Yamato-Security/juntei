@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+**Enhancements:**
+
+- Detect CVE-2026-105519 attempts across the IIS path and query fields in `parse-file iis --sigma` and `auto-parse --sigma`. Keep independent NemesIIS indicators while avoiding a second alert for the same traversal pattern.
+
 ## 1.3.1 [2026/12/13] - IIS Armageddon Release
 
 **Other Changes:**

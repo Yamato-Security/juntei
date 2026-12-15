@@ -111,6 +111,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 L’analyse Sigma facultative inclut des indicateurs de requêtes NemesIIS et IIS2Bleed. Une sonde ou une tentative infructueuse peut déclencher une alerte. Vérifier le statut HTTP et les traces sur le serveur avant de conclure à une exécution. `--sigma-rules` charge aussi des règles de corrélation Sigma. La corrélation IIS2Bleed fournie signale une requête de nom court 8.3 suivie d’une réponse partielle (plage d’octets) au même client. Juntei rapproche les requêtes par serveur et par site. Si IIS omet ces champs, regroupez les journaux issus de la rotation dans un répertoire distinct pour chaque site.
 
+La règle CVE-2026-105519 combine `cs-uri-stem` et `cs-uri-query` pour détecter une traversée de répertoires à la jonction du chemin et de la chaîne de requête. Elle signale aussi les tentatives qui entraînent une erreur du serveur. Une réponse `200` ne suffit pas à prouver un contournement des contrôles d’accès.
+
 Juntei ignore le trafic IIS identifiable comme FTP, SMTP ou NNTP. Un serveur très sollicité pouvant journaliser des millions de requêtes, [`super-timeline`](super-timeline.md) n’ajoute par défaut que les alertes Sigma ; `--include-iis-requests` ajoute toutes les requêtes.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
