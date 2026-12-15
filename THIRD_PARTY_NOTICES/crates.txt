@@ -6732,7 +6732,7 @@ authorization of the copyright holder.
 zlib License (Zlib)
 
 Used by:
-- zlib-rs 0.6.9 (https://github.com/trifectatechfoundation/zlib-rs)
+- zlib-rs 0.6.10 (https://github.com/trifectatechfoundation/zlib-rs)
 
 (C) 2024 Trifecta Tech Foundation 
 
@@ -6785,7 +6785,7 @@ the following restrictions:
 bzip2 and libbzip2 License v1.0.6 (bzip2-1.0.6)
 
 Used by:
-- libbz2-rs-sys 0.2.7 (https://github.com/trifectatechfoundation/libbzip2-rs)
+- libbz2-rs-sys 0.2.8 (https://github.com/trifectatechfoundation/libbzip2-rs)
 
 
 --------------------------------------------------------------------------

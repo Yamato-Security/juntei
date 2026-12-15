@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- Read WOF-compressed files from VHDX, E01 and Ex01 images in `auto-parse` and Linux `mount`. Skip app execution aliases and directory junctions during staging. Handle uninitialized LZNT1 ranges.
+- Update the shared NTFS image reader and refresh compatible Cargo dependencies and notices.
+
 ## 1.3.1 [2026/12/15] - IIS Armageddon Release
 
 **New Features:**

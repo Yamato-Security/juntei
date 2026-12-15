@@ -23,7 +23,7 @@ Unmount करने के लिए पहले terminal में Ctrl+C द
   `$STANDARD_INFORMATION` times होते हैं।
 - नाम वैसे ही सूचीबद्ध होते हैं जैसे NTFS उन्हें संग्रहीत करता है, और उन्हें exact match से खोजा जाता है।
   DOS 8.3 नाम और alternate data streams नहीं दिखाए जाते।
-- Compressed files decompress की जाती हैं (हर file अधिकतम 1 GiB तक)। EFS-encrypted files पढ़ी नहीं जा सकतीं।
+- स्थानीय WOF फ़ाइलें (XPRESS4K, XPRESS8K, XPRESS16K और LZX) ज़रूरत के अनुसार डीकंप्रेस होती हैं। प्रति फ़ाइल 1 GiB की सीमा सामान्य LZNT1 डीकंप्रेशन पर लागू होती है। EFS फ़ाइलें और ऐप चलाने वाले उपनाम सामान्य फ़ाइलों की तरह नहीं खोले जा सकते।
 
 ## साक्ष्य नहीं बदला जाता { #the-evidence-is-not-changed }
 

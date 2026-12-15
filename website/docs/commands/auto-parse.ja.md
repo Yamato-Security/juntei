@@ -17,6 +17,8 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## VHDX ディスクイメージ { #vhdx-disk-images }
 
+VHDX、E01、Ex01 内の NTFS で Windows Overlay Filter（WOF）による圧縮データがローカルにある場合、Juntei はチャンク単位で展開します（XPRESS4K、XPRESS8K、XPRESS16K、LZX）。展開後の内容を調べ、アプリ実行エイリアスとディレクトリのジャンクションはスキップします。読み取れないファイルは `ImageErrors` に記録します。
+
 `--vhdx` を指定すると、`auto-parse` は [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) を使用して
 **Linux、macOS、Windows** で VHDX をネイティブに読み取ります。OS へのマウント、FUSE ドライバー、管理者権限は不要です。
 

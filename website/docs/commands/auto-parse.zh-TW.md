@@ -21,6 +21,8 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## VHDX 磁碟映像檔 { #vhdx-disk-images }
 
+對於 VHDX、E01 和 Ex01 映像內的 NTFS，Juntei 會逐區塊讀取儲存在本機的 Windows Overlay Filter（WOF）壓縮檔案（XPRESS4K、XPRESS8K、XPRESS16K 及 LZX），檢查解壓縮後的內容，略過應用程式執行別名及目錄連接點，並在 `ImageErrors` 記錄無法讀取的檔案。
+
 使用 `--vhdx` 時，`auto-parse` 透過 [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) 在 **Linux、macOS、Windows** 原生讀取 VHDX，無需 OS 掛載、FUSE 或系統管理員權限。
 
 ```bash

@@ -24,8 +24,7 @@ komutunu çalıştırın.
   `$STANDARD_INFORMATION` zamanlarıdır.
 - Adlar NTFS'in sakladığı şekliyle listelenir ve birebir eşleşmeyle aranır. DOS 8.3 adları ve
   alternatif veri akışları gösterilmez.
-- Sıkıştırılmış dosyaların sıkıştırması açılır (her biri için en fazla 1 GiB). EFS ile şifrelenmiş
-  dosyalar okunamaz.
+- Yerel WOF dosyaları (XPRESS4K, XPRESS8K, XPRESS16K ve LZX) gerektiğinde açılır. Dosya başına 1 GiB sınırı standart LZNT1 açma işlemi için geçerlidir. EFS dosyaları ve uygulama yürütme diğer adları normal dosya olarak açılamaz.
 
 ## Kanıt değiştirilmez { #the-evidence-is-not-changed }
 

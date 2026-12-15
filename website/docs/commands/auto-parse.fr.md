@@ -23,6 +23,8 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## Images disque VHDX { #vhdx-disk-images }
 
+Sur les volumes NTFS des images VHDX, E01 et Ex01, Juntei lit par blocs les fichiers Windows Overlay Filter (WOF) stockés localement (XPRESS4K, XPRESS8K, XPRESS16K et LZX). Il examine le contenu décompressé, ignore les alias d’exécution d’applications et les jonctions de répertoires et signale les fichiers illisibles dans `ImageErrors`.
+
 Avec `--vhdx`, `auto-parse` lit VHDX nativement sous **Linux, macOS et Windows**, via [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser). Aucun montage système, FUSE ou droit administrateur n’est nécessaire.
 
 ```bash

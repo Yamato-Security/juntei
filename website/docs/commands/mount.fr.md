@@ -23,8 +23,7 @@ Appuyez sur Ctrl+C dans le premier terminal pour démonter, ou exécutez `fuserm
   fichiers sont les horodatages NTFS `$STANDARD_INFORMATION`.
 - Les noms sont listés tels que NTFS les stocke et sont recherchés à l'identique. Les noms courts DOS 8.3 et les
   flux de données alternatifs ne sont pas affichés.
-- Les fichiers compressés sont décompressés (jusqu'à 1 Gio chacun). Les fichiers chiffrés par EFS ne peuvent pas
-  être lus.
+- Les fichiers WOF locaux (XPRESS4K, XPRESS8K, XPRESS16K et LZX) sont décompressés à la demande. La limite de 1 Gio par fichier s’applique à la décompression LZNT1 classique. Les fichiers EFS et les alias d’exécution d’applications ne s’ouvrent pas comme des fichiers ordinaires.
 
 ## Les preuves ne sont pas modifiées { #the-evidence-is-not-changed }
 
