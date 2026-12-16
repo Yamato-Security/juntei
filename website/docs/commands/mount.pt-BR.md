@@ -23,7 +23,7 @@ Pressione Ctrl+C no primeiro terminal para desmontar ou execute `fusermount3 -u 
   arquivos são os de `$STANDARD_INFORMATION` do NTFS.
 - Os nomes são listados como o NTFS os armazena e são procurados de forma exata. Nomes DOS 8.3 e fluxos de dados
   alternativos não são mostrados.
-- Arquivos compactados são descompactados (até 1 GiB cada). Arquivos criptografados com EFS não podem ser lidos.
+- Os arquivos WOF locais (XPRESS4K, XPRESS8K, XPRESS16K e LZX) são descompactados sob demanda. O limite de 1 GiB por arquivo se aplica à descompactação LZNT1 convencional. Arquivos EFS e aliases de execução de aplicativos não podem ser abertos como arquivos comuns. Arquivos baixados do OneDrive abrem normalmente, mas links simbólicos e arquivos somente online não têm dados locais e não podem ser abertos.
 
 ## As evidências não são alteradas { #the-evidence-is-not-changed }
 

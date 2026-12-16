@@ -22,7 +22,7 @@ juntei auto-parse -d /mnt/host1 -o host1-juntei
 - 每個檔案都是唯讀的，且屬於掛載點的擁有者。檔案時間為 NTFS 的
   `$STANDARD_INFORMATION` 時間。
 - 名稱依 NTFS 儲存的原樣列出，並以完全相符的方式查找。不會顯示 DOS 8.3 名稱與替代資料流。
-- 壓縮的檔案會被解壓縮（每個檔案最多 1 GiB）。以 EFS 加密的檔案無法讀取。
+- 本機 WOF 檔案（XPRESS4K、XPRESS8K、XPRESS16K 及 LZX）會按需解壓縮。每個檔案 1 GiB 的限制適用於一般 LZNT1 解壓縮。EFS 檔案及應用程式執行別名無法當作一般檔案開啟。 已從 OneDrive 下載的檔案可正常開啟，但符號連結及僅線上提供的檔案沒有本機資料，因此無法開啟。
 
 ## 證據不會被變更 { #the-evidence-is-not-changed }
 

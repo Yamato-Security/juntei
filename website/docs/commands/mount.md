@@ -23,7 +23,7 @@ Press Ctrl+C in the first terminal to unmount, or run `fusermount3 -u /mnt/host1
   `$STANDARD_INFORMATION` times.
 - Names are listed as NTFS stores them and are looked up exactly. DOS 8.3 names and alternate
   data streams are not shown.
-- Compressed files are decompressed (up to 1 GiB each). EFS-encrypted files can't be read.
+- Local WOF files (XPRESS4K, XPRESS8K, XPRESS16K and LZX) are decoded on demand. The 1 GiB per-file limit applies to ordinary LZNT1 decompression. EFS files and app execution aliases cannot be opened as ordinary files. Downloaded OneDrive files open normally, but symbolic links and online-only files have no local data and cannot be opened.
 
 ## The evidence is not changed
 

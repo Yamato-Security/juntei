@@ -345,7 +345,15 @@ impl State {
                 return Ok(());
             };
             let stat = opened.image.volumes[volume].stat(record)?;
-            if stat.directory || stat.size == 0 {
+            if stat.directory {
+                return Ok(());
+            }
+            if stat.size == 0 {
+                // A link or an online-only placeholder may also have length zero.
+                // Validate it without copying or following the link.
+                if stat.reparse_point {
+                    opened.image.file_reader(volume, record)?;
+                }
                 return Ok(());
             }
             let (mut temporary, time_error) = copy_record(
@@ -411,6 +419,72 @@ pub(crate) fn materialize(path: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn empty_placeholder(root: &Path, point: Option<&[u8]>) -> (State, PathBuf) {
+        let root = root.canonicalize().unwrap();
+        let image_path = root.join("sample.vhdx");
+        let mut disk = Vec::new();
+        let compressed = File::open(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("test_files/vhdx/sample.vhdx.gz"),
+        )
+        .unwrap();
+        flate2::read::GzDecoder::new(compressed)
+            .read_to_end(&mut disk)
+            .unwrap();
+        // Record 80 is C/Users/sample/Data/empty.bin in the bundled image.
+        if let Some(point) = point {
+            crate::auto_parse::add_reparse_point(&mut disk, 80, point);
+        }
+        fs::write(&image_path, &disk).unwrap();
+        let path = root.join("C/Users/sample/Data/empty.bin");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, []).unwrap();
+        let state = State {
+            sources: Sources {
+                workspace: root.clone(),
+                volumes: vec![VolumeSource {
+                    root,
+                    image: image_path,
+                    source: "./sample.vhdx".into(),
+                    path_prefix: ".".into(),
+                    volume: 0,
+                }],
+            },
+            images: Mutex::new(HashMap::new()),
+            copying: Mutex::new(()),
+            problems: Mutex::new(Vec::new()),
+        };
+        (state, path)
+    }
+
+    #[test]
+    fn zero_length_files_remain_readable_with_or_without_a_cloud_tag() {
+        let cloud = [0x1a, 0x60, 0, 0x90, 8, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+        for point in [None, Some(cloud.as_slice())] {
+            let tmp = tempfile::tempdir().unwrap();
+            let (state, path) = empty_placeholder(tmp.path(), point);
+            state.materialize(&path).unwrap();
+            assert_eq!(fs::metadata(&path).unwrap().len(), 0);
+            assert!(state.problems.lock().unwrap().is_empty());
+        }
+    }
+
+    #[test]
+    fn zero_length_symlink_must_still_pass_reparse_check() {
+        let tmp = tempfile::tempdir().unwrap();
+        let link = [0x0c, 0, 0, 0xa0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        let (state, path) = empty_placeholder(tmp.path(), Some(&link));
+        for _ in 0..2 {
+            assert_eq!(
+                state.materialize(&path).unwrap_err().kind(),
+                io::ErrorKind::Unsupported
+            );
+            assert_eq!(fs::metadata(&path).unwrap().len(), 0);
+        }
+        let problems = state.problems.lock().unwrap();
+        assert_eq!(problems.len(), 1);
+        assert!(problems[0].path.ends_with("C/Users/sample/Data/empty.bin"));
+    }
 
     #[test]
     fn failed_lazy_reads_are_reported_once_and_leave_the_placeholder_empty() {

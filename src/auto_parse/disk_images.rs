@@ -24,7 +24,7 @@ use std::fs::{self, File};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use vhdx_mount::image::{Entry, Image, ROOT_RECORD, Stat, Stream};
+use vhdx_mount::image::{Entry, Image, ROOT_RECORD, ReparsePoint, Stat, Stream};
 
 fn kinds(opts: &AutoParseOptions) -> Vec<Kind> {
     let mut selected = Vec::new();
@@ -601,15 +601,49 @@ fn is_companion(name: &str, copied: &HashSet<String>) -> bool {
 /// recognizes it by its entries' content, so copy all three wherever an `Entries` folder is.
 const QUARANTINE_FOLDERS: [&str; 3] = ["Entries", "ResourceData", "Resources"];
 
-/// What to do with a file of the image.
+/// How to stage an image entry. Never create links in the workspace.
 enum Plan {
+    Directory,
     Copy,
     /// An empty file with the original's timestamps.
     Placeholder(Stat),
 }
 
-fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent: &Path) -> Plan {
-    if copy_all
+fn plan(
+    image: &Arc<Image>,
+    volume: usize,
+    entry: &Entry,
+    copy_all: bool,
+    parent: &Path,
+) -> io::Result<Option<Plan>> {
+    let vol = &image.volumes[volume];
+    let stat = vol.stat(entry.record)?;
+    if stat.directory != entry.directory {
+        return Err(io::Error::other(
+            "NTFS directory entry and record disagree on file type",
+        ));
+    }
+    // Inspect the tag before selecting by name. A local WOF stream, or another provider's
+    // data that is all on the volume (a downloaded OneDrive file or a OneDrive folder), is
+    // read as it is. No provider is called and no link target is followed.
+    let local = if stat.reparse_point {
+        match vol.reparse_point(entry.record)? {
+            Some(ReparsePoint::LocalData(_)) => true,
+            Some(ReparsePoint::Wof(_)) if !stat.directory => true,
+            // An execution alias has no file bytes.
+            Some(ReparsePoint::AppExecLink(_)) if !stat.directory => return Ok(None),
+            // Junctions, symbolic links and mount points stand for another path.
+            _ if stat.directory => return Ok(None),
+            // A link or an online-only file has no local data.
+            _ => false,
+        }
+    } else {
+        true
+    };
+    if stat.directory {
+        return Ok(Some(Plan::Directory));
+    }
+    let selected = copy_all
         || named_input(&entry.name)
         || crate::iis::is_log_path(&parent.join(&entry.name))
         || (entry.name.eq_ignore_ascii_case("INFO")
@@ -617,14 +651,21 @@ fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
         // Defender's detection history files are small, and recognized by their content.
-        || crate::defender_history::is_history_path(&parent.join(&entry.name))
-    {
-        return Plan::Copy;
+        || crate::defender_history::is_history_path(&parent.join(&entry.name));
+    if !local {
+        // Keep the name and times. Report the file only when a parser would have read it.
+        return if selected {
+            Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "NTFS reparse point without local file data. No link target was followed.",
+            ))
+        } else {
+            Ok(Some(Plan::Placeholder(stat)))
+        };
     }
-    // Copying reports a file that can't be read, as it always has.
-    let Ok(stat) = image.volumes[volume].stat(entry.record) else {
-        return Plan::Copy;
-    };
+    if selected {
+        return Ok(Some(Plan::Copy));
+    }
     if stat.size > 0 {
         let mut head = Vec::new();
         match image
@@ -636,13 +677,13 @@ fn plan(image: &Arc<Image>, volume: usize, entry: &Entry, copy_all: bool, parent
                     || (crate::iis::is_w3c_head(&entry.name, &head)
                         && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
                 {
-                    return Plan::Copy;
+                    return Ok(Some(Plan::Copy));
                 }
             }
-            Err(_) => return Plan::Copy,
+            Err(error) => return Err(error),
         }
     }
-    Plan::Placeholder(stat)
+    Ok(Some(Plan::Placeholder(stat)))
 }
 
 /// Stage one NTFS volume. Copy the files the parsers can read, and make every other file an
@@ -733,8 +774,10 @@ fn stage_volume(
                 });
         }
         let mut names = HashSet::new();
-        let mut accepted = Vec::new();
+        // Decide every file first. A companion depends on the files beside it.
+        let mut accepted = Vec::with_capacity(entries.len());
         for entry in entries.iter() {
+            crate::interrupt::check()?;
             let relative = format!("{display}/{}", entry.name)
                 .trim_start_matches('/')
                 .to_string();
@@ -747,55 +790,52 @@ fn stage_volume(
                 );
                 continue;
             }
-            accepted.push((entry, relative));
-        }
-        // Decide every file first: a companion depends on the files beside it.
-        let mut plans = Vec::with_capacity(accepted.len());
-        for (entry, _) in &accepted {
-            crate::interrupt::check()?;
-            plans
-                .push((!entry.directory).then(|| plan(image, volume, entry, copy_all, &directory)));
+            match plan(image, volume, entry, copy_all, &directory) {
+                Ok(Some(selection)) => accepted.push((entry, relative, selection)),
+                Ok(None) => continue,
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => return Err(e),
+                Err(e) => problem(inputs, source, &relative, e.to_string()),
+            }
         }
         let copied: HashSet<String> = accepted
             .iter()
-            .zip(&plans)
-            .filter(|(_, plan)| matches!(plan, Some(Plan::Copy)))
-            .map(|((entry, _), _)| entry.name.to_lowercase())
+            .filter(|(_, _, plan)| matches!(plan, Plan::Copy))
+            .map(|(entry, _, _)| entry.name.to_lowercase())
             .collect();
-        for ((entry, _), plan) in accepted.iter().zip(plans.iter_mut()) {
-            if matches!(plan, Some(Plan::Placeholder(_))) && is_companion(&entry.name, &copied) {
-                *plan = Some(Plan::Copy);
+        for (entry, _, plan) in &mut accepted {
+            if matches!(plan, Plan::Placeholder(_)) && is_companion(&entry.name, &copied) {
+                *plan = Plan::Copy;
             }
         }
-        let quarantine = entries
-            .iter()
-            .any(|e| e.directory && e.name.eq_ignore_ascii_case("Entries"));
-        for ((entry, relative), plan) in accepted.into_iter().zip(plans) {
+        let quarantine = accepted.iter().any(|(e, _, plan)| {
+            matches!(plan, Plan::Directory) && e.name.eq_ignore_ascii_case("Entries")
+        });
+        for (entry, relative, plan) in accepted {
             crate::interrupt::check()?;
             let output = directory.join(&entry.name);
-            let Some(plan) = plan else {
-                match fs::create_dir(&output) {
-                    Ok(()) => {
-                        let all = copy_all
-                            || (quarantine
-                                && QUARANTINE_FOLDERS
-                                    .iter()
-                                    .any(|name| entry.name.eq_ignore_ascii_case(name)));
-                        pending.push((entry.record, output, all));
-                    }
-                    Err(e) => {
-                        problem(inputs, source, &relative, e.to_string());
-                        if e.kind() == io::ErrorKind::StorageFull {
-                            return Err(e);
-                        }
-                    }
-                }
-                continue;
-            };
             // Preserve NTFS file identity so hive deduplication behaves as it does when the
             // image is exposed through FUSE.
             let first = files.get(&entry.record).cloned();
             let result = match (&plan, &first) {
+                (Plan::Directory, _) => {
+                    match fs::create_dir(&output) {
+                        Ok(()) => {
+                            let all = copy_all
+                                || (quarantine
+                                    && QUARANTINE_FOLDERS
+                                        .iter()
+                                        .any(|name| entry.name.eq_ignore_ascii_case(name)));
+                            pending.push((entry.record, output, all));
+                        }
+                        Err(e) => {
+                            problem(inputs, source, &relative, e.to_string());
+                            if e.kind() == io::ErrorKind::StorageFull {
+                                return Err(e);
+                            }
+                        }
+                    }
+                    continue;
+                }
                 (Plan::Copy, Some((first, true))) | (Plan::Placeholder(_), Some((first, _))) => {
                     fs::hard_link(first, &output).map(|()| None)
                 }
@@ -957,7 +997,7 @@ fn placeholder(output: &Path, stat: &Stat) -> io::Result<Option<String>> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     #[test]
@@ -1085,11 +1125,11 @@ mod tests {
         assert!(!content_input("INFO", &header));
         assert!(matches!(
             plan(&image, 0, &entry, false, Path::new("C/RECYCLED")),
-            Plan::Copy
+            Ok(Some(Plan::Copy))
         ));
         assert!(matches!(
             plan(&image, 0, &entry, false, Path::new("C/Documents")),
-            Plan::Placeholder(_)
+            Ok(Some(Plan::Placeholder(_)))
         ));
     }
 
@@ -1122,7 +1162,7 @@ mod tests {
             assert!(!named_input(name), "{name}");
             assert!(matches!(
                 plan(&image, 0, &entry, false, Path::new(history)),
-                Plan::Copy
+                Ok(Some(Plan::Copy))
             ));
             // The same name elsewhere is some other program's file.
             assert!(matches!(
@@ -1133,13 +1173,13 @@ mod tests {
                     false,
                     Path::new("C/Users/sample/Documents")
                 ),
-                Plan::Placeholder(_)
+                Ok(Some(Plan::Placeholder(_)))
             ));
         }
         entry.name = "notes.txt".into();
         assert!(matches!(
             plan(&image, 0, &entry, false, Path::new(history)),
-            Plan::Placeholder(_)
+            Ok(Some(Plan::Placeholder(_)))
         ));
     }
 
@@ -1169,7 +1209,7 @@ mod tests {
             "C/ProgramData/Microsoft/Windows Defender/Scans/History/Service/DetectionHistory/02";
         assert!(matches!(
             plan(&image, 0, &entry, false, Path::new(history)),
-            Plan::Copy
+            Ok(Some(Plan::Copy))
         ));
         // The same name elsewhere is not read: the parser reads DetectionHistory folders only.
         assert!(matches!(
@@ -1180,8 +1220,216 @@ mod tests {
                 false,
                 Path::new("C/ProgramData/Microsoft/Windows Defender/Scans/History/Service")
             ),
-            Plan::Placeholder(_)
+            Ok(Some(Plan::Placeholder(_)))
         ));
+    }
+
+    #[test]
+    fn wof_content_is_sniffed_and_an_app_alias_is_never_staged() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut disk = Vec::new();
+        let gz = File::open(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("test_files/vhdx/sample.vhdx.gz"),
+        )
+        .unwrap();
+        flate2::read::GzDecoder::new(gz)
+            .read_to_end(&mut disk)
+            .unwrap();
+        // Records 79 (small.txt) and 80 (empty.bin) in the bundled VHDX payload.
+        let file_at = 4_323_840;
+        let alias_at = file_at + 1024;
+        let data_at = 344;
+        let alias_rp = 344 + 24;
+
+        // A sparse 4 KiB file, a resident WofCompressedData stream compressed
+        // by wimlib (LZX, "regf" and 4092 zeros), and its WOF file-provider tag.
+        let file = &mut disk[file_at..file_at + 1024];
+        assert_eq!(&file[..4], b"FILE");
+        assert_eq!(file[data_at], 0x80);
+        let fixup = [file[510], file[511]];
+        let a = &mut file[data_at..data_at + 256];
+        a.fill(0);
+        a[..16].copy_from_slice(&[128, 0, 0, 0, 80, 0, 0, 0, 1, 0, 0, 0, 0, 128, 2, 0]);
+        a[24] = 1 - 1;
+        a[32] = 72;
+        for i in [40, 48, 56] {
+            a[i..i + 8].copy_from_slice(&4096u64.to_le_bytes());
+        }
+        a[72..75].copy_from_slice(&[1, 1, 0]);
+        a[80..104].copy_from_slice(&[
+            128, 0, 0, 0, 120, 0, 0, 0, 0, 17, 24, 0, 0, 0, 4, 0, 56, 0, 0, 0, 64, 0, 0, 0,
+        ]);
+        let name: Vec<_> = "WofCompressedData"
+            .encode_utf16()
+            .flat_map(u16::to_le_bytes)
+            .collect();
+        a[104..104 + name.len()].copy_from_slice(&name);
+        a[144..200].copy_from_slice(&[
+            0, 33, 0, 0, 0, 0, 0, 0, 50, 0, 49, 0, 251, 12, 187, 186, 190, 79, 0, 152, 0, 0, 0, 0,
+            0, 0, 16, 1, 115, 134, 190, 239, 0, 249, 0, 0, 0, 0, 0, 0, 2, 0, 31, 2, 255, 255, 160,
+            241, 179, 111, 85, 149, 85, 85, 0, 0,
+        ]);
+        a[200..224].copy_from_slice(&[
+            192, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 24, 0, 0, 0, 24, 0, 0, 0,
+        ]);
+        a[224..248].copy_from_slice(&[
+            23, 0, 0, 128, 16, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
+        ]);
+        a[248..252].fill(255);
+        file[24..28].copy_from_slice(&((data_at + 256) as u32).to_le_bytes());
+        file.copy_within(510..512, 50);
+        file[510..512].copy_from_slice(&fixup);
+        let alias = &mut disk[alias_at..alias_at + 1024];
+        assert_eq!(&alias[..4], b"FILE");
+        assert_eq!(alias[alias_rp], 255);
+        let raw = [27, 0, 0, 128, 4, 0, 0, 0, 3, 0, 0, 0];
+        let attr = &mut alias[alias_rp..alias_rp + 48];
+        attr.fill(0);
+        attr[..24].copy_from_slice(&[
+            192, 0, 0, 0, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 12, 0, 0, 0, 24, 0, 0, 0,
+        ]);
+        attr[24..36].copy_from_slice(&raw);
+        attr[40..44].fill(255);
+        alias[24..28].copy_from_slice(&((alias_rp + 48) as u32).to_le_bytes());
+
+        let path = dir.path().join("case.vhdx");
+        fs::write(&path, disk).unwrap();
+        let image = Arc::new(Image::open(&path).unwrap());
+        let mut parent = ROOT_RECORD;
+        for part in ["C", "Users", "sample", "Data"] {
+            parent = image.volumes[0]
+                .lookup(parent, part)
+                .unwrap()
+                .unwrap()
+                .record;
+        }
+        let entry = image.volumes[0]
+            .lookup(parent, "small.txt")
+            .unwrap()
+            .unwrap();
+        // A neutral filename only qualifies when its logical header is read.
+        assert!(matches!(
+            plan(&image, 0, &entry, false, dir.path()),
+            Ok(Some(Plan::Copy))
+        ));
+        let output = dir.path().join("out");
+        stage_file(&image, 0, entry.record, &output, dir.path()).unwrap();
+        let mut expected = vec![0; 4096];
+        expected[..4].copy_from_slice(b"regf");
+        assert_eq!(fs::read(output).unwrap(), expected);
+        let mut alias = image.volumes[0]
+            .lookup(parent, "empty.bin")
+            .unwrap()
+            .unwrap();
+        alias.name = "SYSTEM".into();
+        assert!(plan(&image, 0, &alias, true, dir.path()).unwrap().is_none());
+    }
+
+    /// Append a resident `$REPARSE_POINT` attribute to MFT record `record` of the bundled VHDX,
+    /// whose records 64-86 are stored in order from record 79 at byte 4,323,840.
+    pub(crate) fn add_reparse_point(disk: &mut [u8], record: usize, point: &[u8]) {
+        let at = 4_323_840 + record * 1024 - 79 * 1024;
+        let rec = &mut disk[at..at + 1024];
+        assert_eq!(&rec[..4], b"FILE");
+        assert_eq!(
+            u32::from_le_bytes(rec[44..48].try_into().unwrap()),
+            record as u32
+        );
+        let usa = usize::from(u16::from_le_bytes([rec[4], rec[5]]));
+        for i in 1..3 {
+            rec.copy_within(usa + 2 * i..usa + 2 * i + 2, i * 512 - 2);
+        }
+        let mut end = usize::from(u16::from_le_bytes([rec[20], rec[21]]));
+        while rec[end..end + 4] != [0xff; 4] {
+            end += u32::from_le_bytes(rec[end + 4..end + 8].try_into().unwrap()) as usize;
+        }
+        let id = u16::from_le_bytes([rec[40], rec[41]]);
+        let length = (24 + point.len()).next_multiple_of(8);
+        let mut attr = vec![0; length];
+        attr[..4].copy_from_slice(&0xc0u32.to_le_bytes());
+        attr[4..8].copy_from_slice(&(length as u32).to_le_bytes());
+        attr[14..16].copy_from_slice(&id.to_le_bytes());
+        attr[16..20].copy_from_slice(&(point.len() as u32).to_le_bytes());
+        attr[20] = 24;
+        attr[24..24 + point.len()].copy_from_slice(point);
+        attr.extend([0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0]);
+        rec[end..end + attr.len()].copy_from_slice(&attr);
+        rec[24..28].copy_from_slice(&((end + attr.len()) as u32).to_le_bytes());
+        rec[40..42].copy_from_slice(&(id + 1).to_le_bytes());
+        let usn = [rec[usa], rec[usa + 1]];
+        for i in 1..3 {
+            rec.copy_within(i * 512 - 2..i * 512, usa + 2 * i);
+            rec[i * 512 - 2..i * 512].copy_from_slice(&usn);
+        }
+    }
+
+    #[test]
+    fn onedrive_folders_and_downloaded_files_are_staged_but_links_are_not_followed() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut disk = Vec::new();
+        let gz = File::open(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("test_files/vhdx/sample.vhdx.gz"),
+        )
+        .unwrap();
+        flate2::read::GzDecoder::new(gz)
+            .read_to_end(&mut disk)
+            .unwrap();
+        let path = dir.path().join("case.vhdx");
+        fs::write(&path, &disk).unwrap();
+        let original = {
+            let image = Arc::new(Image::open(&path).unwrap());
+            let output = dir.path().join("original");
+            stage_file(&image, 0, 79, &output, dir.path()).unwrap();
+            fs::read(output).unwrap()
+        };
+        // OneDrive tags its folders and files with IO_REPARSE_TAG_CLOUD_* (here CLOUD_6).
+        let cloud = [0x1a, 0x60, 0, 0x90, 8, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+        add_reparse_point(&mut disk, 78, &cloud); // C/Users/sample/Data
+        add_reparse_point(&mut disk, 79, &cloud); // Data/small.txt
+        add_reparse_point(&mut disk, 85, &[3, 0, 0, 0xa0, 0, 0, 0, 0]); // Data/compressed
+        let link = [0x0c, 0, 0, 0xa0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        add_reparse_point(&mut disk, 82, &link); // Data/fragmented.bin
+        fs::write(&path, &disk).unwrap();
+
+        let image = Arc::new(Image::open(&path).unwrap());
+        let vol = &image.volumes[0];
+        let mut parent = ROOT_RECORD;
+        for part in ["C", "Users", "sample"] {
+            parent = vol.lookup(parent, part).unwrap().unwrap().record;
+        }
+        let folder = vol.lookup(parent, "Data").unwrap().unwrap();
+        assert_eq!(folder.record, 78);
+        assert!(vol.stat(78).unwrap().reparse_point);
+        assert!(matches!(
+            plan(&image, 0, &folder, false, dir.path()),
+            Ok(Some(Plan::Directory))
+        ));
+        let entry = |name: &str| vol.lookup(78, name).unwrap().unwrap();
+        // A downloaded file keeps its bytes on the volume.
+        assert!(matches!(
+            plan(&image, 0, &entry("small.txt"), true, dir.path()),
+            Ok(Some(Plan::Copy))
+        ));
+        let output = dir.path().join("small.txt");
+        stage_file(&image, 0, 79, &output, dir.path()).unwrap();
+        assert_eq!(fs::read(output).unwrap(), original);
+        // A junction is never walked.
+        assert!(
+            plan(&image, 0, &entry("compressed"), true, dir.path())
+                .unwrap()
+                .is_none()
+        );
+        // A link keeps its name and times, and is reported only when it would be read.
+        assert!(matches!(
+            plan(&image, 0, &entry("fragmented.bin"), false, dir.path()),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+        assert_eq!(
+            plan(&image, 0, &entry("fragmented.bin"), true, dir.path())
+                .err()
+                .map(|e| e.kind()),
+            Some(io::ErrorKind::Unsupported)
+        );
     }
 
     #[test]

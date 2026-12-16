@@ -24,8 +24,7 @@ Drücken Sie im ersten Terminal Strg+C, um die Einbindung aufzuheben, oder führ
   NTFS-Zeiten aus `$STANDARD_INFORMATION`.
 - Namen werden so aufgelistet, wie NTFS sie speichert, und exakt nachgeschlagen. DOS-8.3-Namen und
   alternative Datenströme werden nicht angezeigt.
-- Komprimierte Dateien werden dekomprimiert (bis zu 1 GiB pro Datei). EFS-verschlüsselte Dateien können nicht
-  gelesen werden.
+- Lokale WOF-Dateien (XPRESS4K, XPRESS8K, XPRESS16K und LZX) werden bei Bedarf dekomprimiert. Das Limit von 1 GiB pro Datei gilt für die normale LZNT1-Dekomprimierung. EFS-Dateien und App-Ausführungsaliase lassen sich nicht als reguläre Dateien öffnen. Heruntergeladene OneDrive-Dateien lassen sich normal öffnen. Symbolische Links und nur online verfügbare Dateien haben keine lokalen Daten und lassen sich nicht öffnen.
 
 ## Die Beweise werden nicht verändert { #the-evidence-is-not-changed }
 
