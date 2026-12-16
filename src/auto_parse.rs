@@ -39,6 +39,9 @@ mod srum_outputs;
 mod timeline;
 mod timestamps;
 
+#[cfg(test)]
+pub(crate) use disk_images::tests::add_reparse_point;
+
 const WORK_DIR_PREFIX: &str = ".juntei-work-";
 
 const CATEGORIES: &[&str] = &[

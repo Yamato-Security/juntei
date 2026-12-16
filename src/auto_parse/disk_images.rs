@@ -997,7 +997,7 @@ fn placeholder(output: &Path, stat: &Stat) -> io::Result<Option<String>> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     #[test]
@@ -1327,7 +1327,7 @@ mod tests {
 
     /// Append a resident `$REPARSE_POINT` attribute to MFT record `record` of the bundled VHDX,
     /// whose records 64-86 are stored in order from record 79 at byte 4,323,840.
-    fn add_reparse_point(disk: &mut [u8], record: usize, point: &[u8]) {
+    pub(crate) fn add_reparse_point(disk: &mut [u8], record: usize, point: &[u8]) {
         let at = 4_323_840 + record * 1024 - 79 * 1024;
         let rec = &mut disk[at..at + 1024];
         assert_eq!(&rec[..4], b"FILE");

@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Read WOF-compressed files from VHDX, E01 and Ex01 images in `auto-parse` and Linux `mount`. Skip app execution aliases and directory junctions during staging. Handle uninitialized LZNT1 ranges.
-- Read downloaded OneDrive files and walk OneDrive folders in disk images. Symbolic links and online-only files become empty placeholders and are listed in `ImageErrors` only when a parser would read them.
+- Read downloaded OneDrive files and walk OneDrive folders in disk images. Symbolic links and online-only files become empty placeholders and are listed in `ImageErrors` only when a parser would read them, even for zero-byte links.
 - Update the shared NTFS image reader and refresh compatible Cargo dependencies and notices.
 
 ## 1.3.1 [2026/12/15] - IIS Armageddon Release
