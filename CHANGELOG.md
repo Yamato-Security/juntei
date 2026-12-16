@@ -5,6 +5,7 @@
 - Read WOF-compressed files from VHDX, E01 and Ex01 images in `auto-parse` and Linux `mount`. Skip app execution aliases and directory junctions during staging. Handle uninitialized LZNT1 ranges.
 - Read downloaded OneDrive files and walk OneDrive folders in disk images. Symbolic links and online-only files become empty placeholders and are listed in `ImageErrors` only when a parser would read them, even for zero-byte links.
 - Update the shared NTFS image reader to ys-vhdx-parser 1.4.0 and refresh compatible Cargo dependencies and notices.
+- Use the release tags of the ys-*-parser crates instead of their main branches: v1.0.1 of ys-jump-lists-parser and ys-browser-parser, and v1.0.0 of the others.
 
 ## 1.3.1 [2026/12/15] - IIS Armageddon Release
 
