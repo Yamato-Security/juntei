@@ -5402,7 +5402,7 @@ MIT License (MIT)
 
 Used by:
 - ys-defender-history-parser 1.0.0 (https://github.com/Yamato-Security/ys-defender-history-parser)
-- ys-jump-lists-parser 1.0.0 (https://github.com/Yamato-Security/ys-jump-lists-parser)
+- ys-jump-lists-parser 1.0.1 (https://github.com/Yamato-Security/ys-jump-lists-parser)
 - ys-ntfs-parser 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
 - ys-ntfs-parser 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
 - ys-ntfs-parser 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
@@ -5466,7 +5466,7 @@ SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- ys-jump-lists-parser 1.0.0 (https://github.com/Yamato-Security/ys-jump-lists-parser)
+- ys-jump-lists-parser 1.0.1 (https://github.com/Yamato-Security/ys-jump-lists-parser)
 
 MIT License
 
@@ -5582,11 +5582,11 @@ SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- ys-browser-parser 1.0.0 (https://github.com/Yamato-Security/ys-browser-parser)
-- ys-browser-parser-plist 1.0.0 (https://github.com/Yamato-Security/ys-browser-parser)
-- ys-browser-parser-sqlite 1.0.0 (https://github.com/Yamato-Security/ys-browser-parser)
+- ys-browser-parser 1.0.1 (https://github.com/Yamato-Security/ys-browser-parser)
+- ys-browser-parser-plist 1.0.1 (https://github.com/Yamato-Security/ys-browser-parser)
+- ys-browser-parser-sqlite 1.0.1 (https://github.com/Yamato-Security/ys-browser-parser)
 - ys-defender-history-parser 1.0.0 (https://github.com/Yamato-Security/ys-defender-history-parser)
-- ys-jump-lists-parser 1.0.0 (https://github.com/Yamato-Security/ys-jump-lists-parser)
+- ys-jump-lists-parser 1.0.1 (https://github.com/Yamato-Security/ys-jump-lists-parser)
 - ys-lnk-parser 1.0.0 (https://github.com/Yamato-Security/ys-lnk-parser)
 - ys-ntfs-parser 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
 - ys-ntfs-parser 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
@@ -6274,7 +6274,7 @@ SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- ys-jump-lists-parser 1.0.0 (https://github.com/Yamato-Security/ys-jump-lists-parser)
+- ys-jump-lists-parser 1.0.1 (https://github.com/Yamato-Security/ys-jump-lists-parser)
 - ys-lnk-parser 1.0.0 (https://github.com/Yamato-Security/ys-lnk-parser)
 
 The MIT License (MIT)
@@ -6511,7 +6511,7 @@ THE SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- ys-jump-lists-parser 1.0.0 (https://github.com/Yamato-Security/ys-jump-lists-parser)
+- ys-jump-lists-parser 1.0.1 (https://github.com/Yamato-Security/ys-jump-lists-parser)
 
 The MIT License (MIT)
 

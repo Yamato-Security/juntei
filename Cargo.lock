@@ -2713,7 +2713,7 @@ dependencies = [
 [[package]]
 name = "ys-amcache-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-amcache-parser#737eb47852c7a808e7144354b4caef9d1a3ef25d"
+source = "git+https://github.com/Yamato-Security/ys-amcache-parser?tag=v1.0.0#e4ca37916a419d368e7092786fe6ce50e0ba028f"
 dependencies = [
  "csv",
  "forensicnomicon",
@@ -2727,15 +2727,15 @@ dependencies = [
 [[package]]
 name = "ys-amcache-parser-core"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-amcache-parser#737eb47852c7a808e7144354b4caef9d1a3ef25d"
+source = "git+https://github.com/Yamato-Security/ys-amcache-parser?tag=v1.0.0#e4ca37916a419d368e7092786fe6ce50e0ba028f"
 dependencies = [
  "winreg-core",
 ]
 
 [[package]]
 name = "ys-browser-parser"
-version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-browser-parser#1224feabce7ea0fbf375a9841fb7cf03bcaede9d"
+version = "1.0.1"
+source = "git+https://github.com/Yamato-Security/ys-browser-parser?tag=v1.0.1#128a43bd9c207484071d8afbc756d10dcb739cc7"
 dependencies = [
  "sootmark-common",
  "ys-browser-parser-plist",
@@ -2745,21 +2745,21 @@ dependencies = [
 
 [[package]]
 name = "ys-browser-parser-plist"
-version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-browser-parser#1224feabce7ea0fbf375a9841fb7cf03bcaede9d"
+version = "1.0.1"
+source = "git+https://github.com/Yamato-Security/ys-browser-parser?tag=v1.0.1#128a43bd9c207484071d8afbc756d10dcb739cc7"
 dependencies = [
  "sootmark-common",
 ]
 
 [[package]]
 name = "ys-browser-parser-sqlite"
-version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-browser-parser#1224feabce7ea0fbf375a9841fb7cf03bcaede9d"
+version = "1.0.1"
+source = "git+https://github.com/Yamato-Security/ys-browser-parser?tag=v1.0.1#128a43bd9c207484071d8afbc756d10dcb739cc7"
 
 [[package]]
 name = "ys-defender-history-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-defender-history-parser#f5fae9c96030baaca39923cd63e7c1e03ea70e25"
+source = "git+https://github.com/Yamato-Security/ys-defender-history-parser?tag=v1.0.0#f46a7fdde2d371bf249a5764a60a656d625058fd"
 dependencies = [
  "sootmark-common",
 ]
@@ -2767,7 +2767,7 @@ dependencies = [
 [[package]]
 name = "ys-e01-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-e01-parser?branch=main#c132e6ea6f32bf2b771312cb2d435cee36524838"
+source = "git+https://github.com/Yamato-Security/ys-e01-parser?tag=v1.0.0#9c48972923556400f80f8440adc0169ab98b23ed"
 dependencies = [
  "aes",
  "bzip2",
@@ -2787,8 +2787,8 @@ dependencies = [
 
 [[package]]
 name = "ys-jump-lists-parser"
-version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-jump-lists-parser#a9b123e90034b05af661200cab53a93b4a6a0505"
+version = "1.0.1"
+source = "git+https://github.com/Yamato-Security/ys-jump-lists-parser?tag=v1.0.1#9b108a235944382bade09753c84994aad90da5c9"
 dependencies = [
  "ys-lnk-parser",
 ]
@@ -2796,7 +2796,7 @@ dependencies = [
 [[package]]
 name = "ys-lnk-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-lnk-parser#8a5e1729a6314c3131cdf8dc5e576f9ea01776f3"
+source = "git+https://github.com/Yamato-Security/ys-lnk-parser?tag=v1.0.0#359e7518f796ff8f49a9fb730848ee6d92740706"
 dependencies = [
  "codepage",
  "encoding_rs",
@@ -2805,7 +2805,7 @@ dependencies = [
 [[package]]
 name = "ys-ntfs-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?branch=main#3feab00acf57ca51c74a2ba86138f973fd090ffd"
+source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?tag=v1.0.0#bd1a8d21d53835b5b95b8b3857e4e0265ac1003f"
 dependencies = [
  "ys-ntfs-parser-boot",
  "ys-ntfs-parser-logfile",
@@ -2817,17 +2817,17 @@ dependencies = [
 [[package]]
 name = "ys-ntfs-parser-boot"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?branch=main#3feab00acf57ca51c74a2ba86138f973fd090ffd"
+source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?tag=v1.0.0#bd1a8d21d53835b5b95b8b3857e4e0265ac1003f"
 
 [[package]]
 name = "ys-ntfs-parser-common"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?branch=main#3feab00acf57ca51c74a2ba86138f973fd090ffd"
+source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?tag=v1.0.0#bd1a8d21d53835b5b95b8b3857e4e0265ac1003f"
 
 [[package]]
 name = "ys-ntfs-parser-logfile"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?branch=main#3feab00acf57ca51c74a2ba86138f973fd090ffd"
+source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?tag=v1.0.0#bd1a8d21d53835b5b95b8b3857e4e0265ac1003f"
 dependencies = [
  "ys-ntfs-parser-common",
 ]
@@ -2835,7 +2835,7 @@ dependencies = [
 [[package]]
 name = "ys-ntfs-parser-mft"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?branch=main#3feab00acf57ca51c74a2ba86138f973fd090ffd"
+source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?tag=v1.0.0#bd1a8d21d53835b5b95b8b3857e4e0265ac1003f"
 dependencies = [
  "bitflags",
  "byteorder",
@@ -2855,12 +2855,12 @@ dependencies = [
 [[package]]
 name = "ys-ntfs-parser-secure"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?branch=main#3feab00acf57ca51c74a2ba86138f973fd090ffd"
+source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?tag=v1.0.0#bd1a8d21d53835b5b95b8b3857e4e0265ac1003f"
 
 [[package]]
 name = "ys-ntfs-parser-usn"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?branch=main#3feab00acf57ca51c74a2ba86138f973fd090ffd"
+source = "git+https://github.com/Yamato-Security/ys-ntfs-parser?tag=v1.0.0#bd1a8d21d53835b5b95b8b3857e4e0265ac1003f"
 dependencies = [
  "ys-ntfs-parser-common",
  "ys-ntfs-parser-mft",
@@ -2869,7 +2869,7 @@ dependencies = [
 [[package]]
 name = "ys-outlook-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-outlook-parser#df479628ced7461c3ffa73a80e5774a7b3aa59c3"
+source = "git+https://github.com/Yamato-Security/ys-outlook-parser?tag=v1.0.0#8fc9df7559e85d73cd8de27f4e5ba798d993d1ce"
 dependencies = [
  "ys-outlook-parser-msg",
  "ys-outlook-parser-pst",
@@ -2878,7 +2878,7 @@ dependencies = [
 [[package]]
 name = "ys-outlook-parser-msg"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-outlook-parser#df479628ced7461c3ffa73a80e5774a7b3aa59c3"
+source = "git+https://github.com/Yamato-Security/ys-outlook-parser?tag=v1.0.0#8fc9df7559e85d73cd8de27f4e5ba798d993d1ce"
 dependencies = [
  "cfb 0.16.0",
  "encoding_rs",
@@ -2889,7 +2889,7 @@ dependencies = [
 [[package]]
 name = "ys-outlook-parser-pst"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-outlook-parser#df479628ced7461c3ffa73a80e5774a7b3aa59c3"
+source = "git+https://github.com/Yamato-Security/ys-outlook-parser?tag=v1.0.0#8fc9df7559e85d73cd8de27f4e5ba798d993d1ce"
 dependencies = [
  "byteorder",
  "flate2",
@@ -2900,7 +2900,7 @@ dependencies = [
 [[package]]
 name = "ys-outlook-parser-rtf"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-outlook-parser#df479628ced7461c3ffa73a80e5774a7b3aa59c3"
+source = "git+https://github.com/Yamato-Security/ys-outlook-parser?tag=v1.0.0#8fc9df7559e85d73cd8de27f4e5ba798d993d1ce"
 dependencies = [
  "byteorder",
  "thiserror",
@@ -2909,7 +2909,7 @@ dependencies = [
 [[package]]
 name = "ys-prefetch-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-prefetch-parser#1f33585cd6029382a69f63bef2181a5506315919"
+source = "git+https://github.com/Yamato-Security/ys-prefetch-parser?tag=v1.0.0#b9ad16fa4a375dd68801ff33fea6bc385a7c2ffa"
 dependencies = [
  "crc32fast",
  "forensic-rs",
@@ -2918,12 +2918,12 @@ dependencies = [
 [[package]]
 name = "ys-registry-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-registry-parser#fac82de044415d369ae7b80061c59c6f277c1eb0"
+source = "git+https://github.com/Yamato-Security/ys-registry-parser?tag=v1.0.0#1dac636b66f58fa4b3e582bda6a035d3d2d3001c"
 
 [[package]]
 name = "ys-shimcache-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-shimcache-parser#23d9447a109aaba464785bdd34b2cf65470afc50"
+source = "git+https://github.com/Yamato-Security/ys-shimcache-parser?tag=v1.0.0#715396dffda658342b8654aa0737b860014ba01c"
 dependencies = [
  "forensicnomicon",
  "ys-shimcache-parser-core",
@@ -2932,12 +2932,12 @@ dependencies = [
 [[package]]
 name = "ys-shimcache-parser-core"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-shimcache-parser#23d9447a109aaba464785bdd34b2cf65470afc50"
+source = "git+https://github.com/Yamato-Security/ys-shimcache-parser?tag=v1.0.0#715396dffda658342b8654aa0737b860014ba01c"
 
 [[package]]
 name = "ys-srum-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-srum-parser#6dad26eaf7ed481ac1326175352cd2cb6e6c5d03"
+source = "git+https://github.com/Yamato-Security/ys-srum-parser?tag=v1.0.0#b9bed2aefaf5577e090417720ad6bb25bd90cc8c"
 dependencies = [
  "ys-srum-parser-ese",
 ]
@@ -2945,7 +2945,7 @@ dependencies = [
 [[package]]
 name = "ys-srum-parser-ese"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-srum-parser#6dad26eaf7ed481ac1326175352cd2cb6e6c5d03"
+source = "git+https://github.com/Yamato-Security/ys-srum-parser?tag=v1.0.0#b9bed2aefaf5577e090417720ad6bb25bd90cc8c"
 
 [[package]]
 name = "ys-vhdx-mount"

@@ -39,7 +39,7 @@ walkdir = "3.1"
 ureq = { version = "3.6", default-features = false, features = ["rustls"] }
 zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 # Amcache parsing and output: Yamato Security's ys-amcache-parser (Apache-2.0).
-amcache-forensic = { package = "ys-amcache-parser", git = "https://github.com/Yamato-Security/ys-amcache-parser" }
+amcache-forensic = { package = "ys-amcache-parser", git = "https://github.com/Yamato-Security/ys-amcache-parser", tag = "v1.0.0" }
 bytesize = "2"
 chrono = { version = "0.4", features = ["clock"] }
 clap = { version = "4.5", features = ["derive"] }
@@ -51,10 +51,10 @@ indicatif = "0.18"
 # its own, without its ys-ntfs-parser command. Keep every artifact on the main-branch workspace
 # (including its shared byte/text/time helpers). Cargo.lock records the exact commit used by
 # locked builds; cargo update advances it.
-ys-ntfs-parser = { git = "https://github.com/Yamato-Security/ys-ntfs-parser", branch = "main", default-features = false }
+ys-ntfs-parser = { git = "https://github.com/Yamato-Security/ys-ntfs-parser", tag = "v1.0.0", default-features = false }
 # Prefetch parsing: Yamato Security's ys-prefetch-parser, a fork of Samuel Garcés Marín's
 # frnsc-prefetch crate (MIT).
-frnsc-prefetch = { package = "ys-prefetch-parser", git = "https://github.com/Yamato-Security/ys-prefetch-parser" }
+frnsc-prefetch = { package = "ys-prefetch-parser", git = "https://github.com/Yamato-Security/ys-prefetch-parser", tag = "v1.0.0" }
 # Preserve field order and exact float values when auto-parse rewrites generated JSON.
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # Refuse to overwrite an input through the same path, a symlink or a hard link.
@@ -78,43 +78,43 @@ goblin = "0.10"
 sha1 = "0.11"
 # LNK parsing: Yamato Security's ys-lnk-parser, a fork of sootmark-shell (MIT OR Apache-2.0),
 # with its code pages for links from non-Western systems.
-shell = { package = "ys-lnk-parser", git = "https://github.com/Yamato-Security/ys-lnk-parser", features = ["codepages"] }
+shell = { package = "ys-lnk-parser", git = "https://github.com/Yamato-Security/ys-lnk-parser", tag = "v1.0.0", features = ["codepages"] }
 # Jump list parsing: Yamato Security's ys-jump-lists-parser (from sootmark-shell's jump list and
 # compound file code, MIT OR Apache-2.0); it reads links with the same ys-lnk-parser as above.
-jumplist = { package = "ys-jump-lists-parser", git = "https://github.com/Yamato-Security/ys-jump-lists-parser", features = ["codepages"] }
+jumplist = { package = "ys-jump-lists-parser", git = "https://github.com/Yamato-Security/ys-jump-lists-parser", tag = "v1.0.1", features = ["codepages"] }
 # ShimCache parsing: Yamato Security's ys-shimcache-parser, a fork of Security Ronin's
 # shimcache-forensic (Apache-2.0): its own SYSTEM hive reader with transaction log replay, every
 # control set, with recovery metadata.
-shimcache-forensic = { package = "ys-shimcache-parser", git = "https://github.com/Yamato-Security/ys-shimcache-parser" }
+shimcache-forensic = { package = "ys-shimcache-parser", git = "https://github.com/Yamato-Security/ys-shimcache-parser", tag = "v1.0.0" }
 # Registry hives for parse-registry: Yamato Security's ys-registry-parser (Apache-2.0): keys and
 # values, transaction log replay, deleted keys and values, registry autostart locations, UserAssist,
 # BAM, installed software, MuiCache, Open/Save MRU, ShellBags and USB.
-registry = { package = "ys-registry-parser", git = "https://github.com/Yamato-Security/ys-registry-parser" }
+registry = { package = "ys-registry-parser", git = "https://github.com/Yamato-Security/ys-registry-parser", tag = "v1.0.0" }
 # The order of parse-ese srum's JSON columns, and parse-ntfs mft's JSON entries (as ys-ntfs-parser's command writes them).
 serde = { version = "1", features = ["derive"] }
 # SRUM parsing: Yamato Security's ys-srum-parser, a fork of Sootmark's ese and srum crates
 # (MIT OR Apache-2.0).
 # Its main branch includes the dirty-database leaf-chain recovery fix (ys-srum-parser#13).
-srum = { package = "ys-srum-parser", git = "https://github.com/Yamato-Security/ys-srum-parser" }
+srum = { package = "ys-srum-parser", git = "https://github.com/Yamato-Security/ys-srum-parser", tag = "v1.0.0" }
 # User Access Logging parsing: the ESE reader of ys-srum-parser (the fork of Sootmark's ese crate).
-ese = { package = "ys-srum-parser-ese", git = "https://github.com/Yamato-Security/ys-srum-parser" }
+ese = { package = "ys-srum-parser-ese", git = "https://github.com/Yamato-Security/ys-srum-parser", tag = "v1.0.0" }
 # Windows Search indexes are mapped, not read into memory: real Windows.edb files are gigabytes.
 memmap2 = "0.9"
 # Browser history, downloads, cookies and form history: Yamato Security's ys-browser-parser, a
 # fork of Sootmark's browser, sqlite and plist crates (MIT OR Apache-2.0); its timestamps are
 # sootmark-common's.
-browser = { package = "ys-browser-parser", git = "https://github.com/Yamato-Security/ys-browser-parser" }
+browser = { package = "ys-browser-parser", git = "https://github.com/Yamato-Security/ys-browser-parser", tag = "v1.0.1" }
 # Use the same reader for detection: the committed schema may exist only in the WAL.
-browser-sqlite = { package = "ys-browser-parser-sqlite", git = "https://github.com/Yamato-Security/ys-browser-parser" }
+browser-sqlite = { package = "ys-browser-parser-sqlite", git = "https://github.com/Yamato-Security/ys-browser-parser", tag = "v1.0.1" }
 common = { package = "sootmark-common", version = "0.3.7" }
 termcolor = "1"
 # Defender quarantine parsing: Yamato Security's ys-defender-history-parser, a fork of
 # sootmark-defender (MIT OR Apache-2.0).
-defender = { package = "ys-defender-history-parser", git = "https://github.com/Yamato-Security/ys-defender-history-parser" }
+defender = { package = "ys-defender-history-parser", git = "https://github.com/Yamato-Security/ys-defender-history-parser", tag = "v1.0.0" }
 # Outlook PST and OST stores and MSG and OFT files: Yamato Security's ys-outlook-parser, whose PST
 # and compressed RTF readers are a fork of Microsoft's outlook-pst-rs (MIT). Named outlook-parser
 # here so that its library does not clash with parse-file outlook's module.
-outlook-parser = { package = "ys-outlook-parser", git = "https://github.com/Yamato-Security/ys-outlook-parser" }
+outlook-parser = { package = "ys-outlook-parser", git = "https://github.com/Yamato-Security/ys-outlook-parser", tag = "v1.0.0" }
 
 # Native read-only VHDX/NTFS access on Linux, macOS and Windows. The separate
 # OS-visible mount command uses the SDK's Linux-only FUSE adapter.
@@ -126,7 +126,7 @@ vhdx = { package = "ys-vhdx-parser", git = "https://github.com/Yamato-Security/y
 memchr = "2"
 lznt1 = "0.1"
 tempfile = "3"
-ewf_image = { package = "ys-e01-parser", git = "https://github.com/Yamato-Security/ys-e01-parser", branch = "main" }
+ewf_image = { package = "ys-e01-parser", git = "https://github.com/Yamato-Security/ys-e01-parser", tag = "v1.0.0" }
 ctrlc = { version = "3.5", features = ["termination"] }
 # Deflate and CRC-32 for the PNG collages of RDP bitmap caches (already used by the E01 and
 # Outlook parsers); the tests also read the gzipped SYSTEM hive of test_files/shimcache/.
