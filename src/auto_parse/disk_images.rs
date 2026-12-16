@@ -623,24 +623,27 @@ fn plan(
             "NTFS directory entry and record disagree on file type",
         ));
     }
-    if stat.directory {
-        return Ok((!stat.reparse_point).then_some(Plan::Directory));
-    }
-    // Inspect the tag before selecting by name. An execution alias has no
-    // file bytes. Only a local WOF stream can supply the logical content.
-    if stat.reparse_point {
+    // Inspect the tag before selecting by name. A local WOF stream, or another provider's
+    // data that is all on the volume (a downloaded OneDrive file or a OneDrive folder), is
+    // read as it is. No provider is called and no link target is followed.
+    let local = if stat.reparse_point {
         match vol.reparse_point(entry.record)? {
-            Some(ReparsePoint::Wof(_)) => {}
-            Some(ReparsePoint::AppExecLink(_)) => return Ok(None),
-            _ => {
-                return Err(io::Error::new(
-                    io::ErrorKind::Unsupported,
-                    "Unsupported NTFS file reparse point. No link target was followed.",
-                ));
-            }
+            Some(ReparsePoint::LocalData(_)) => true,
+            Some(ReparsePoint::Wof(_)) if !stat.directory => true,
+            // An execution alias has no file bytes.
+            Some(ReparsePoint::AppExecLink(_)) if !stat.directory => return Ok(None),
+            // Junctions, symbolic links and mount points stand for another path.
+            _ if stat.directory => return Ok(None),
+            // A link or an online-only file has no local data.
+            _ => false,
         }
+    } else {
+        true
+    };
+    if stat.directory {
+        return Ok(Some(Plan::Directory));
     }
-    if copy_all
+    let selected = copy_all
         || named_input(&entry.name)
         || crate::iis::is_log_path(&parent.join(&entry.name))
         || (entry.name.eq_ignore_ascii_case("INFO")
@@ -648,8 +651,19 @@ fn plan(
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
         // Defender's detection history files are small, and recognized by their content.
-        || crate::defender_history::is_history_path(&parent.join(&entry.name))
-    {
+        || crate::defender_history::is_history_path(&parent.join(&entry.name));
+    if !local {
+        // Keep the name and times. Report the file only when a parser would have read it.
+        return if selected {
+            Err(io::Error::new(
+                io::ErrorKind::Unsupported,
+                "NTFS reparse point without local file data. No link target was followed.",
+            ))
+        } else {
+            Ok(Some(Plan::Placeholder(stat)))
+        };
+    }
+    if selected {
         return Ok(Some(Plan::Copy));
     }
     if stat.size > 0 {
@@ -1309,6 +1323,113 @@ mod tests {
             .unwrap();
         alias.name = "SYSTEM".into();
         assert!(plan(&image, 0, &alias, true, dir.path()).unwrap().is_none());
+    }
+
+    /// Append a resident `$REPARSE_POINT` attribute to MFT record `record` of the bundled VHDX,
+    /// whose records 64-86 are stored in order from record 79 at byte 4,323,840.
+    fn add_reparse_point(disk: &mut [u8], record: usize, point: &[u8]) {
+        let at = 4_323_840 + record * 1024 - 79 * 1024;
+        let rec = &mut disk[at..at + 1024];
+        assert_eq!(&rec[..4], b"FILE");
+        assert_eq!(
+            u32::from_le_bytes(rec[44..48].try_into().unwrap()),
+            record as u32
+        );
+        let usa = usize::from(u16::from_le_bytes([rec[4], rec[5]]));
+        for i in 1..3 {
+            rec.copy_within(usa + 2 * i..usa + 2 * i + 2, i * 512 - 2);
+        }
+        let mut end = usize::from(u16::from_le_bytes([rec[20], rec[21]]));
+        while rec[end..end + 4] != [0xff; 4] {
+            end += u32::from_le_bytes(rec[end + 4..end + 8].try_into().unwrap()) as usize;
+        }
+        let id = u16::from_le_bytes([rec[40], rec[41]]);
+        let length = (24 + point.len()).next_multiple_of(8);
+        let mut attr = vec![0; length];
+        attr[..4].copy_from_slice(&0xc0u32.to_le_bytes());
+        attr[4..8].copy_from_slice(&(length as u32).to_le_bytes());
+        attr[14..16].copy_from_slice(&id.to_le_bytes());
+        attr[16..20].copy_from_slice(&(point.len() as u32).to_le_bytes());
+        attr[20] = 24;
+        attr[24..24 + point.len()].copy_from_slice(point);
+        attr.extend([0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0]);
+        rec[end..end + attr.len()].copy_from_slice(&attr);
+        rec[24..28].copy_from_slice(&((end + attr.len()) as u32).to_le_bytes());
+        rec[40..42].copy_from_slice(&(id + 1).to_le_bytes());
+        let usn = [rec[usa], rec[usa + 1]];
+        for i in 1..3 {
+            rec.copy_within(i * 512 - 2..i * 512, usa + 2 * i);
+            rec[i * 512 - 2..i * 512].copy_from_slice(&usn);
+        }
+    }
+
+    #[test]
+    fn onedrive_folders_and_downloaded_files_are_staged_but_links_are_not_followed() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut disk = Vec::new();
+        let gz = File::open(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("test_files/vhdx/sample.vhdx.gz"),
+        )
+        .unwrap();
+        flate2::read::GzDecoder::new(gz)
+            .read_to_end(&mut disk)
+            .unwrap();
+        let path = dir.path().join("case.vhdx");
+        fs::write(&path, &disk).unwrap();
+        let original = {
+            let image = Arc::new(Image::open(&path).unwrap());
+            let output = dir.path().join("original");
+            stage_file(&image, 0, 79, &output, dir.path()).unwrap();
+            fs::read(output).unwrap()
+        };
+        // OneDrive tags its folders and files with IO_REPARSE_TAG_CLOUD_* (here CLOUD_6).
+        let cloud = [0x1a, 0x60, 0, 0x90, 8, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+        add_reparse_point(&mut disk, 78, &cloud); // C/Users/sample/Data
+        add_reparse_point(&mut disk, 79, &cloud); // Data/small.txt
+        add_reparse_point(&mut disk, 85, &[3, 0, 0, 0xa0, 0, 0, 0, 0]); // Data/compressed
+        let link = [0x0c, 0, 0, 0xa0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        add_reparse_point(&mut disk, 82, &link); // Data/fragmented.bin
+        fs::write(&path, &disk).unwrap();
+
+        let image = Arc::new(Image::open(&path).unwrap());
+        let vol = &image.volumes[0];
+        let mut parent = ROOT_RECORD;
+        for part in ["C", "Users", "sample"] {
+            parent = vol.lookup(parent, part).unwrap().unwrap().record;
+        }
+        let folder = vol.lookup(parent, "Data").unwrap().unwrap();
+        assert_eq!(folder.record, 78);
+        assert!(vol.stat(78).unwrap().reparse_point);
+        assert!(matches!(
+            plan(&image, 0, &folder, false, dir.path()),
+            Ok(Some(Plan::Directory))
+        ));
+        let entry = |name: &str| vol.lookup(78, name).unwrap().unwrap();
+        // A downloaded file keeps its bytes on the volume.
+        assert!(matches!(
+            plan(&image, 0, &entry("small.txt"), true, dir.path()),
+            Ok(Some(Plan::Copy))
+        ));
+        let output = dir.path().join("small.txt");
+        stage_file(&image, 0, 79, &output, dir.path()).unwrap();
+        assert_eq!(fs::read(output).unwrap(), original);
+        // A junction is never walked.
+        assert!(
+            plan(&image, 0, &entry("compressed"), true, dir.path())
+                .unwrap()
+                .is_none()
+        );
+        // A link keeps its name and times, and is reported only when it would be read.
+        assert!(matches!(
+            plan(&image, 0, &entry("fragmented.bin"), false, dir.path()),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+        assert_eq!(
+            plan(&image, 0, &entry("fragmented.bin"), true, dir.path())
+                .err()
+                .map(|e| e.kind()),
+            Some(io::ErrorKind::Unsupported)
+        );
     }
 
     #[test]

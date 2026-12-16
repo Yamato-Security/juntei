@@ -23,7 +23,7 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## VHDX disk imajları { #vhdx-disk-images }
 
-Juntei, VHDX, E01 ve Ex01 imajlarındaki NTFS birimlerinde yerel Windows Overlay Filter (WOF) dosyalarını bloklar halinde okur (XPRESS4K, XPRESS8K, XPRESS16K ve LZX). Açılmış içeriği inceler, uygulama yürütme diğer adlarını ve dizin bağlantı noktalarını atlar ve okunamayan dosyaları `ImageErrors` alanında bildirir.
+Juntei, VHDX, E01 ve Ex01 imajlarındaki NTFS birimlerinde yerel Windows Overlay Filter (WOF) dosyalarını bloklar halinde okur (XPRESS4K, XPRESS8K, XPRESS16K ve LZX). Açılmış içeriği inceler, uygulama yürütme diğer adlarını ve dizin bağlantı noktalarını atlar ve okunamayan dosyaları `ImageErrors` alanında bildirir. İndirilmiş OneDrive dosyaları ve OneDrive klasörleri diğer dosya ve klasörler gibi okunur. Sembolik bağlantıların ve yalnızca çevrimiçi dosyaların yerel verisi yoktur; bunlar boş yer tutucu olur ve yalnızca bir ayrıştırıcı onları okuyacaksa `ImageErrors` alanında bildirilir.
 
 `--vhdx` ile `auto-parse`, [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) üzerinden **Linux, macOS ve Windows** üzerinde VHDX’i yerel olarak okur. OS bağlaması, FUSE veya yönetici yetkisi gerekmez.
 

@@ -22,7 +22,7 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## VHDX 디스크 이미지 { #vhdx-disk-images }
 
-VHDX, E01, Ex01 이미지의 NTFS에서 Juntei는 로컬 Windows Overlay Filter(WOF) 압축 파일을 청크 단위로 읽습니다(XPRESS4K, XPRESS8K, XPRESS16K, LZX). 압축을 푼 내용을 검사하고 앱 실행 별칭과 디렉터리 정션은 건너뜁니다. 읽을 수 없는 파일은 `ImageErrors`에 기록합니다.
+VHDX, E01, Ex01 이미지의 NTFS에서 Juntei는 로컬 Windows Overlay Filter(WOF) 압축 파일을 청크 단위로 읽습니다(XPRESS4K, XPRESS8K, XPRESS16K, LZX). 압축을 푼 내용을 검사하고 앱 실행 별칭과 디렉터리 정션은 건너뜁니다. 읽을 수 없는 파일은 `ImageErrors`에 기록합니다. OneDrive에서 다운로드한 파일과 OneDrive 폴더는 다른 파일 및 폴더처럼 읽습니다. 심볼릭 링크와 온라인 전용 파일에는 로컬 데이터가 없으므로 빈 자리 표시자가 되며, 파서가 읽어야 하는 경우에만 `ImageErrors`에 기록합니다.
 
 `--vhdx`를 지정하면 `auto-parse`는 [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser)로 **Linux, macOS, Windows**에서 VHDX를 네이티브로 읽습니다. OS 마운트, FUSE, 관리자 권한이 필요하지 않습니다.
 

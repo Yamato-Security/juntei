@@ -23,7 +23,7 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## Image disk VHDX { #vhdx-disk-images }
 
-Pada volume NTFS dalam citra VHDX, E01, dan Ex01, Juntei membaca berkas Windows Overlay Filter (WOF) lokal per blok (XPRESS4K, XPRESS8K, XPRESS16K, dan LZX). Juntei memeriksa isi setelah dekompresi, melewati alias eksekusi aplikasi dan titik sambung direktori, serta melaporkan berkas yang tidak dapat dibaca di `ImageErrors`.
+Pada volume NTFS dalam citra VHDX, E01, dan Ex01, Juntei membaca berkas Windows Overlay Filter (WOF) lokal per blok (XPRESS4K, XPRESS8K, XPRESS16K, dan LZX). Juntei memeriksa isi setelah dekompresi, melewati alias eksekusi aplikasi dan titik sambung direktori, serta melaporkan berkas yang tidak dapat dibaca di `ImageErrors`. Berkas OneDrive yang sudah diunduh dan folder OneDrive dibaca seperti berkas dan folder lain. Tautan simbolis dan berkas yang hanya tersedia online tidak memiliki data lokal, sehingga menjadi placeholder kosong dan hanya dilaporkan di `ImageErrors` jika parser perlu membacanya.
 
 Dengan `--vhdx`, `auto-parse` membaca VHDX secara native di **Linux, macOS, dan Windows** melalui [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser). Tidak perlu mount OS, FUSE, atau hak administrator.
 

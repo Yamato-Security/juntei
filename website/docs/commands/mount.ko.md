@@ -23,7 +23,7 @@ juntei auto-parse -d /mnt/host1 -o host1-juntei
   `$STANDARD_INFORMATION` 시간입니다.
 - 이름은 NTFS에 저장된 그대로 나열되며, 정확히 일치하는 이름으로 조회됩니다. DOS 8.3 이름과 대체 데이터
   스트림은 표시되지 않습니다.
-- 로컬 WOF 파일(XPRESS4K, XPRESS8K, XPRESS16K, LZX)은 필요한 부분만 압축을 풉니다. 파일당 1 GiB 제한은 일반 LZNT1 압축 해제에 적용됩니다. EFS 파일과 앱 실행 별칭은 일반 파일로 열 수 없습니다.
+- 로컬 WOF 파일(XPRESS4K, XPRESS8K, XPRESS16K, LZX)은 필요한 부분만 압축을 풉니다. 파일당 1 GiB 제한은 일반 LZNT1 압축 해제에 적용됩니다. EFS 파일과 앱 실행 별칭은 일반 파일로 열 수 없습니다. OneDrive에서 다운로드한 파일은 정상적으로 열리지만, 심볼릭 링크와 온라인 전용 파일에는 로컬 데이터가 없으므로 열 수 없습니다.
 
 ## 증거는 변경되지 않음 { #the-evidence-is-not-changed }
 

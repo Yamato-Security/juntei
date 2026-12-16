@@ -24,7 +24,7 @@ komutunu çalıştırın.
   `$STANDARD_INFORMATION` zamanlarıdır.
 - Adlar NTFS'in sakladığı şekliyle listelenir ve birebir eşleşmeyle aranır. DOS 8.3 adları ve
   alternatif veri akışları gösterilmez.
-- Yerel WOF dosyaları (XPRESS4K, XPRESS8K, XPRESS16K ve LZX) gerektiğinde açılır. Dosya başına 1 GiB sınırı standart LZNT1 açma işlemi için geçerlidir. EFS dosyaları ve uygulama yürütme diğer adları normal dosya olarak açılamaz.
+- Yerel WOF dosyaları (XPRESS4K, XPRESS8K, XPRESS16K ve LZX) gerektiğinde açılır. Dosya başına 1 GiB sınırı standart LZNT1 açma işlemi için geçerlidir. EFS dosyaları ve uygulama yürütme diğer adları normal dosya olarak açılamaz. İndirilmiş OneDrive dosyaları normal şekilde açılır; sembolik bağlantıların ve yalnızca çevrimiçi dosyaların yerel verisi olmadığından bunlar açılamaz.
 
 ## Kanıt değiştirilmez { #the-evidence-is-not-changed }
 

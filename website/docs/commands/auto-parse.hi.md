@@ -22,7 +22,7 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## VHDX डिस्क इमेज { #vhdx-disk-images }
 
-VHDX, E01 और Ex01 इमेज के NTFS वॉल्यूम पर Juntei स्थानीय Windows Overlay Filter (WOF) फ़ाइलें खंडों में पढ़ता है (XPRESS4K, XPRESS8K, XPRESS16K और LZX)। यह डीकंप्रेस की गई सामग्री की जाँच करता है, ऐप चलाने वाले उपनामों और डायरेक्टरी जंक्शन को छोड़ता है और जो फ़ाइलें पढ़ी नहीं जा सकीं उन्हें `ImageErrors` में दर्ज करता है।
+VHDX, E01 और Ex01 इमेज के NTFS वॉल्यूम पर Juntei स्थानीय Windows Overlay Filter (WOF) फ़ाइलें खंडों में पढ़ता है (XPRESS4K, XPRESS8K, XPRESS16K और LZX)। यह डीकंप्रेस की गई सामग्री की जाँच करता है, ऐप चलाने वाले उपनामों और डायरेक्टरी जंक्शन को छोड़ता है और जो फ़ाइलें पढ़ी नहीं जा सकीं उन्हें `ImageErrors` में दर्ज करता है। डाउनलोड की गई OneDrive फ़ाइलें और OneDrive फ़ोल्डर अन्य फ़ाइलों और फ़ोल्डरों की तरह पढ़े जाते हैं। सिम्बॉलिक लिंक और केवल ऑनलाइन उपलब्ध फ़ाइलों में स्थानीय डेटा नहीं होता, इसलिए वे खाली प्लेसहोल्डर बनती हैं और `ImageErrors` में केवल तभी दर्ज होती हैं जब किसी पार्सर को उन्हें पढ़ना हो।
 
 `--vhdx` के साथ `auto-parse`, [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) द्वारा **Linux, macOS और Windows** पर VHDX को नेटिव रूप से पढ़ता है। OS माउंट, FUSE या प्रशासक अधिकार आवश्यक नहीं हैं।
 

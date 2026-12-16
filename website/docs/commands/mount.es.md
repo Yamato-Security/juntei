@@ -23,7 +23,7 @@ Pulse Ctrl+C en la primera terminal para desmontar, o ejecute `fusermount3 -u /m
   de los archivos son las de `$STANDARD_INFORMATION` de NTFS.
 - Los nombres se enumeran tal como los almacena NTFS y se buscan de forma exacta. No se muestran los nombres
   DOS 8.3 ni los flujos de datos alternativos.
-- Los archivos WOF locales (XPRESS4K, XPRESS8K, XPRESS16K y LZX) se descomprimen bajo demanda. El límite de 1 GiB por archivo se aplica a la descompresión LZNT1 convencional. Los archivos EFS y los alias de ejecución de aplicaciones no se pueden abrir como archivos normales.
+- Los archivos WOF locales (XPRESS4K, XPRESS8K, XPRESS16K y LZX) se descomprimen bajo demanda. El límite de 1 GiB por archivo se aplica a la descompresión LZNT1 convencional. Los archivos EFS y los alias de ejecución de aplicaciones no se pueden abrir como archivos normales. Los archivos descargados de OneDrive se abren con normalidad, pero los enlaces simbólicos y los archivos solo en línea no tienen datos locales y no se pueden abrir.
 
 ## Las evidencias no se modifican { #the-evidence-is-not-changed }
 

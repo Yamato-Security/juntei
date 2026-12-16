@@ -23,7 +23,7 @@ Tekan Ctrl+C di terminal pertama untuk melepas mount, atau jalankan `fusermount3
   `$STANDARD_INFORMATION` NTFS.
 - Nama dicantumkan sebagaimana NTFS menyimpannya dan dicari secara persis. Nama DOS 8.3 dan alternate
   data stream tidak ditampilkan.
-- Berkas WOF lokal (XPRESS4K, XPRESS8K, XPRESS16K, dan LZX) didekompresi sesuai kebutuhan. Batas 1 GiB per berkas berlaku untuk dekompresi LZNT1 biasa. Berkas EFS dan alias eksekusi aplikasi tidak dapat dibuka sebagai berkas biasa.
+- Berkas WOF lokal (XPRESS4K, XPRESS8K, XPRESS16K, dan LZX) didekompresi sesuai kebutuhan. Batas 1 GiB per berkas berlaku untuk dekompresi LZNT1 biasa. Berkas EFS dan alias eksekusi aplikasi tidak dapat dibuka sebagai berkas biasa. Berkas OneDrive yang sudah diunduh dapat dibuka seperti biasa, tetapi tautan simbolis dan berkas yang hanya tersedia online tidak memiliki data lokal dan tidak dapat dibuka.
 
 ## Bukti tidak diubah { #the-evidence-is-not-changed }
 
