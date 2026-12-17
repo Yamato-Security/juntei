@@ -75,7 +75,7 @@ Juntei는 SQLite를 사용하지 않고 데이터베이스를 변경하지 않�
 | `User`, `UserSource` | 사용자입니다. 데이터베이스 경로에 있는 프로필 폴더(`ProfilePath`)이며, 없으면 `L.<name>` 계정 폴더의 이름(`AccountFolder`)입니다. |
 | `AccountFolder` | 데이터베이스가 들어 있는 `ConnectedDevicesPlatform` 안의 폴더로, `L.<name>`, `AAD.<identifier>` 또는 Microsoft 계정 식별자입니다. |
 | `RecordType` | `Activity` 또는 `ActivityOperation`(업로드 대기열에 넣은 변경 사항)입니다. |
-| `Status` | `Live`는 현재 행, `Deleted`는 복구한 삭제 행을 나타낸다. `Uncommitted`는 커밋되지 않은 트랜잭션에서, `InvalidWAL`은 유효하지 않은 로그 프레임에서 가져온 행이다. 두 유형 모두 내보내기에는 포함하지만 삭제 건수와 `super-timeline`에서는 제외한다. |
+| `Status` | `Live`는 현재 행, `Deleted`는 복구한 삭제 행을 나타냅니다. `Uncommitted`는 커밋되지 않은 트랜잭션에서, `InvalidWAL`은 유효하지 않은 로그 프레임에서 가져온 행입니다. 두 유형 모두 내보내기에는 포함되지만 삭제 건수와 `super-timeline`에서는 제외됩니다. |
 | `StartTime`, `EndTime` | 활동이 시작되고 끝난 시간(UTC)입니다. 설정되지 않은 경우 `EndTime`은 비어 있습니다. |
 | `ActiveDurationSeconds` | 페이로드의 `activeDurationSeconds`: 사용 중인 애플리케이션에서 사용자가 실제로 활동한 초 수입니다. |
 | `ActivityType`, `ActivityTypeName` | 유형 번호와, 알려진 경우 그 이름입니다. 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`이며, 그 밖의 번호에는 이름이 없습니다. |
