@@ -96,9 +96,9 @@ serde = { version = "1", features = ["derive"] }
 # SRUM parsing: Yamato Security's ys-srum-parser, a fork of Sootmark's ese and srum crates
 # (MIT OR Apache-2.0).
 # Its main branch includes the dirty-database leaf-chain recovery fix (ys-srum-parser#13).
-srum = { package = "ys-srum-parser", git = "https://github.com/Yamato-Security/ys-srum-parser", rev = "297782e332b9ba806785f64c7859673eaf1f6ca4" }
+srum = { package = "ys-srum-parser", git = "https://github.com/Yamato-Security/ys-srum-parser", tag = "v1.1.0" }
 # User Access Logging parsing: the ESE reader of ys-srum-parser (the fork of Sootmark's ese crate).
-ese = { package = "ys-srum-parser-ese", git = "https://github.com/Yamato-Security/ys-srum-parser", rev = "297782e332b9ba806785f64c7859673eaf1f6ca4" }
+ese = { package = "ys-srum-parser-ese", git = "https://github.com/Yamato-Security/ys-srum-parser", tag = "v1.1.0" }
 # Windows Search indexes are mapped, not read into memory: real Windows.edb files are gigabytes.
 memmap2 = "0.9"
 # Browser history, downloads, cookies and form history: Yamato Security's ys-browser-parser, a

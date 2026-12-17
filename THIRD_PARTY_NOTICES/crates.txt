@@ -5407,9 +5407,9 @@ Used by:
 - ys-ntfs-parser 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
 - ys-ntfs-parser 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
 - ys-ntfs-parser-logfile 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
-- ys-srum-parser 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
 - ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
-- ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
+- ys-srum-parser 1.1.0 (https://github.com/Yamato-Security/ys-srum-parser)
+- ys-srum-parser-ese 1.1.0 (https://github.com/Yamato-Security/ys-srum-parser)
 
 MIT License
 
@@ -5595,9 +5595,9 @@ Used by:
 - ys-ntfs-parser-common 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
 - ys-ntfs-parser-logfile 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
 - ys-ntfs-parser-usn 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
-- ys-srum-parser 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
 - ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
-- ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
+- ys-srum-parser 1.1.0 (https://github.com/Yamato-Security/ys-srum-parser)
+- ys-srum-parser-ese 1.1.0 (https://github.com/Yamato-Security/ys-srum-parser)
 - sootmark-common 0.3.7 (https://github.com/Sootmark/common)
 
 MIT License
@@ -5706,7 +5706,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
+- ys-srum-parser-ese 1.1.0 (https://github.com/Yamato-Security/ys-srum-parser)
 
 MIT License
 
