@@ -17,12 +17,14 @@
 //! the local files File Explorer opened), the downloads of its `iedownload` containers, the cookies
 //! Windows 10 and later keep in it, the entries of every other container (cached files, cookie
 //! files, web storage, compatibility lists, …) and the containers themselves. One CSV table per
-//! kind of record, or one JSON object per row. Hayabusa's input options, progress bar and results
-//! summary around it.
+//! kind of record, or one JSON object per row. A dirty database (one copied while Windows had it
+//! open) is read with its transaction logs (`V01*.log`, `V01.chk`) replayed in memory. Hayabusa's
+//! input options, progress bar and results summary around it.
 
 use crate::browser::{host, optional, path_user, text, time};
 use crate::cli::{WebCacheOptions, WebCacheOutputType};
 use crate::color::JunteiColor;
+use crate::ese_replay;
 use crate::progress;
 use crate::srum::{Ordered, cell};
 use crate::util::{self, check_output, error_msg, fmt_num, p, p_label};
@@ -292,15 +294,27 @@ pub fn run(opts: &WebCacheOptions) -> i32 {
     });
 
     // --- parse and write ---------------------------------------------------------------------
-    let mut sink = Sink::new(opts, output_type, databases.clone());
+    // The transaction logs beside the databases are inputs too.
+    let mut protected = databases.clone();
+    protected.extend(databases.iter().flat_map(|d| ese_replay::log_files(d)));
+    let mut sink = Sink::new(opts, output_type, protected);
     let mut stats = Stats::default();
     for database in &databases {
         if let Some(b) = &bar {
             b.set_message(progress::message(database));
         }
         let source = database.to_string_lossy().to_string();
-        match parse(database, &mut stats) {
-            Ok(parsed) => {
+        match parse(database, !opts.no_log_replay, &mut stats) {
+            Ok((parsed, replay)) => {
+                if let Some(note) = replay.note(&source) {
+                    if data_on_stdout {
+                        eprintln!("{note}");
+                    } else {
+                        progress::suspended(bar.as_ref(), || p(None, &note, true));
+                    }
+                }
+                replay.emit(&source);
+                stats.replays.add(&replay);
                 stats.problems += parsed.problems.len();
                 for problem in parsed.problems.iter().take(MAX_PRINTED_PROBLEMS) {
                     report_error(bar.as_ref(), &format!("{source}: {problem}"));
@@ -378,19 +392,31 @@ struct Parsed {
     problems: Vec<String>,
 }
 
-/// Read one database.
-fn parse(database: &Path, stats: &mut Stats) -> Result<Parsed, String> {
-    let data = std::fs::read(database).map_err(|e| e.to_string())?;
+/// Read one database: a dirty one with its transaction logs replayed in memory (`replay`).
+fn parse(
+    database: &Path,
+    replay: bool,
+    stats: &mut Stats,
+) -> Result<(Parsed, ese_replay::Replay), String> {
+    // The browser reader accepts bytes, so hand it the recovered copy only
+    // after successful replay. Keep its diagnostics for non-ESE inputs.
+    let original = std::fs::read(database).map_err(|e| e.to_string())?;
+    let (recovered, replayed) = match ese_replay::open(&original, database, replay) {
+        Ok(opened) => (opened.db.recovered_file(), opened.replay),
+        Err(_) => (None, ese_replay::Replay::NotNeeded),
+    };
+    let data = recovered.unwrap_or(original);
     let cache = browser::read_webcache(&data).map_err(|e| e.to_string())?;
     let context = Context {
         source: database.to_string_lossy().to_string(),
         user: path_user(database),
     };
     stats.add(&context, &cache);
-    Ok(Parsed {
+    let parsed = Parsed {
         rows: rows(&context, &cache),
         problems: cache.problems,
-    })
+    };
+    Ok((parsed, replayed))
 }
 
 /// Every row of a database, table by table.
@@ -700,6 +726,7 @@ struct Stats {
     databases: usize,
     failed: usize,
     dirty: usize,
+    replays: ese_replay::Counts,
     problems: usize,
     users: BTreeSet<String>,
     history: usize,
@@ -744,6 +771,7 @@ fn print_summary(s: &Stats, no_color: bool) {
         parsed.push_str(&format!(" (could not parse: {})", fmt_num(s.failed)));
     }
     p_label(no_color, "WebCache databases parsed: ", &parsed);
+    s.replays.print(no_color);
     if s.dirty > 0 {
         p_label(
             no_color,

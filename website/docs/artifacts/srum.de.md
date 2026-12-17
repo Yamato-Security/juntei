@@ -25,12 +25,16 @@ C:\Windows\System32\config\SOFTWARE   (context for account and Wi-Fi names)
 SRUM gibt es ab Windows 8. Kopieren Sie `SRUDB.dat` konsistent, idealerweise aus einem Snapshot oder mit
 einem forensischen Sicherungswerkzeug. Sichern Sie außerdem `SOFTWARE` sowie die ESE-Transaktions-/Protokolldateien im Verzeichnis `sru`.
 
-Der zugehörige SOFTWARE-Hive ist von der ESE-Datenbank getrennt: Juntei spielt bei einem nicht konsistent gespeicherten Hive dessen benachbarte Registry-Protokolle `SOFTWARE.LOG`, `.LOG1` und `.LOG2` automatisch im Arbeitsspeicher ein. Sichern Sie diese ebenfalls. Wiederherstellungsdetails und Warnungen werden angezeigt; ohne Protokolle können Konto- oder WLAN-Namen fehlen oder veraltet sein. Die SRUM-Datenbankprotokolle werden dadurch nicht eingespielt.
+Der zugehörige SOFTWARE-Hive ist von der ESE-Datenbank getrennt: Juntei spielt bei einem nicht konsistent gespeicherten Hive dessen benachbarte Registry-Protokolle `SOFTWARE.LOG`, `.LOG1` und `.LOG2` automatisch im Arbeitsspeicher ein. Sichern Sie diese ebenfalls. Wiederherstellungsdetails und Warnungen werden angezeigt; ohne Protokolle können Konto- oder WLAN-Namen fehlen oder veraltet sein.
 
 !!! warning "„Dirty“-Datenbanken"
-    Juntei liest eine „dirty“ `SRUDB.dat` so, wie sie gesichert wurde, und meldet dies. Derzeit spielt es
-    `SRU*.log` nicht ein, sodass Änderungen, die nur in diesen Protokollen existieren, fehlen. Beschreiben Sie eine
-    „dirty“ Datenbank nicht stillschweigend als vollständig.
+    Eine von einem laufenden System kopierte `SRUDB.dat` ist meist „dirty“: Ihre neuesten Änderungen stehen nur
+    in `SRU*.log`. Liegen diese Protokolle und `SRU.chk` neben der Datenbank, spielt Juntei sie im
+    Arbeitsspeicher ein, ohne eine Datei zu verändern, und weist darauf hin; `--no-log-replay` liest die
+    Datenbank so, wie sie gesichert wurde. Fehlen die Protokolle oder wird das Einspielen abgelehnt, wird die
+    Datenbank so gelesen, wie sie gesichert wurde, und der Grund gemeldet: Änderungen, die nur in den
+    Protokollen existieren, fehlen. Beschreiben Sie eine solche Datenbank nicht stillschweigend als vollständig.
+    Siehe [ESE-Log-Wiedergabe](../commands/ese-recover.md).
 
 ## Hinweise für die Analyse { #analyst-cautions }
 
@@ -156,7 +160,8 @@ und den dekodierten Programm-/SID-/Objekttext, auf den die Provider-Zeilen verwe
 2. Gruppieren Sie Netzwerkzeilen nach Programm, Benutzer, Profil, Schnittstelle und Zeitintervall.
 3. Vergleichen Sie gesendete/empfangene Bytes mit normalen Baselines und anderen Hosts.
 4. Korrelieren Sie verdächtige Intervalle mit Prefetch, Ereignisprotokollen, DNS-/Proxy-/Firewall-Daten und Dateizugriffen.
-5. Melden Sie den „dirty“-Status der Datenbank und das fehlende Einspielen der Transaktionsprotokolle als Einschränkung der Sicherung.
+5. Melden Sie eine „dirty“ Datenbank, deren Protokolle fehlten oder nicht eingespielt werden konnten, als
+   Einschränkung der Sicherung.
 
 ## Weitere Informationen { #further-details }
 

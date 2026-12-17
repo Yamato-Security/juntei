@@ -45,10 +45,12 @@ Containers जिन files के नाम देते हैं (cache की
 होते हैं।
 
 !!! warning "Transaction logs"
-    Juntei ESE transaction logs को replay नहीं करता। जो database ठीक से बंद नहीं हुआ, उसे summary में dirty
-    छोड़े गए database के रूप में गिना जाता है और problem के रूप में रिपोर्ट किया जाता है: जो बदलाव अब भी केवल
-    उसके logs में हैं, वे अनुपस्थित रहते हैं। उन्हें शामिल करने के लिए पहले folder की एक copy में logs को replay
-    करें: उस copy में Windows का `esentutl /r V01 /d` चलाएँ।
+    Juntei dirty database के पास मौजूद `V01*.log` transaction logs और `V01.chk` को मेमोरी में replay करता
+    है, जैसे Windows का `esentutl /r V01 /d` folder की copy में करता, और किसी भी file को नहीं बदलता।
+    Summary इस तरह recover हुए databases को गिनता है। जब logs नहीं होते या replay अस्वीकार हो जाता है, तो
+    database को dirty छोड़े गए database के रूप में गिना जाता है और problem के रूप में रिपोर्ट किया जाता है:
+    जो बदलाव अब भी केवल उसके logs में हैं, वे अनुपस्थित रहते हैं। `--no-log-replay` database को जैसा है वैसा
+    पढ़ता है। [ESE लॉग रीप्ले](../commands/ese-recover.md) देखें।
 
 ## विश्लेषक के लिए सावधानियाँ { #analyst-cautions }
 

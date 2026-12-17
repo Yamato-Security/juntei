@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 Bei `--image-layout auto` erkennt Juntei Datenträger an `Windows` im Stammverzeichnis ohne Sammlungsmerkmale. Für logische Sammlungen, auch mit flacher Struktur, liest `--image-layout collection` nur exportierte Indizes. `--image-layout disk` liest die nativen Indizes; deren Quellpfad endet auf `:$INDEX_ALLOCATION:$I30`.
 
-Die Parser benötigen Dateipfade. Daher kopiert Juntei die Dateien, die die Parser lesen, mit begrenzten Puffern in ein privates temporäres Verzeichnis: Registry-Hives und ihre Transaktionsprotokolle, NTFS-Metadatendateien, Datenbanken, Prefetch-Dateien, Verknüpfungen, Sprunglisten, Outlook-Dateien, PSReadLine-Verlaufsdateien, Indexdateien des Papierkorbs, RDP-Bitmap-Caches, Dateien des Defender-Erkennungsverlaufs und Defender-Quarantäneordner. Jede andere Datei wird ein leerer Platzhalter mit ihrer ursprünglichen Änderungszeit, sodass Verzeichnisse und Pfade wie auf dem Datenträger aussehen. persistence-hunter liest den Inhalt eines Platzhalters nur bei Bedarf aus dem Abbild, etwa eine ausführbare Datei, auf die ein Persistenzeintrag verweist. **Es muss Platz für die kopierten Dateien vorhanden sein**, zusätzlich zu den Ergebnissen. Nullbereiche werden, soweit unterstützt, als Löcher geschrieben. Namen, Struktur, Hardlinks und Änderungszeiten bleiben erhalten. LNK- und Sprunglisten-Quellzeiten stammen aus einem Snapshot der ursprünglichen NTFS-Metadaten, niemals aus den temporären Dateien. Regulärer Abschluss, auch mit Parserfehlern, entfernt die Kopien; erzwungene Beendigung kann sie zurücklassen. Die Quelle bleibt schreibgeschützt; ausstehende VHDX-Logs werden nur im Speicher angewendet.
+Die Parser benötigen Dateipfade. Daher kopiert Juntei die Dateien, die die Parser lesen, mit begrenzten Puffern in ein privates temporäres Verzeichnis: Registry-Hives und ihre Transaktionsprotokolle, NTFS-Metadatendateien, Datenbanken, Prefetch-Dateien, Verknüpfungen, Sprunglisten, Outlook-Dateien, PSReadLine-Verlaufsdateien, Indexdateien des Papierkorbs, RDP-Bitmap-Caches, Dateien des Defender-Erkennungsverlaufs und Defender-Quarantäneordner. Die Transaktionsprotokolle und Checkpoint-Dateien neben einer ESE-Datenbank werden mit ihr kopiert, sodass eine „dirty“ Datenbank mit eingespielten Protokollen gelesen wird (siehe [ESE-Log-Wiedergabe](ese-recover.md)). Jede andere Datei wird ein leerer Platzhalter mit ihrer ursprünglichen Änderungszeit, sodass Verzeichnisse und Pfade wie auf dem Datenträger aussehen. persistence-hunter liest den Inhalt eines Platzhalters nur bei Bedarf aus dem Abbild, etwa eine ausführbare Datei, auf die ein Persistenzeintrag verweist. **Es muss Platz für die kopierten Dateien vorhanden sein**, zusätzlich zu den Ergebnissen. Nullbereiche werden, soweit unterstützt, als Löcher geschrieben. Namen, Struktur, Hardlinks und Änderungszeiten bleiben erhalten. LNK- und Sprunglisten-Quellzeiten stammen aus einem Snapshot der ursprünglichen NTFS-Metadaten, niemals aus den temporären Dateien. Regulärer Abschluss, auch mit Parserfehlern, entfernt die Kopien; erzwungene Beendigung kann sie zurücklassen. Die Quelle bleibt schreibgeschützt; ausstehende VHDX-Logs werden nur im Speicher angewendet.
 
 Hosterkennung, CSV/JSON/JSONL und `-j` nutzen dieselbe Verarbeitung wie normale Beweisverzeichnisse. `Image` in `manifest.json` bezeichnet das Originalimage, `EvidenceRoot` den internen relativen Pfad. Lesefehler und unsichere Namen erscheinen in `ImageErrors` sowie Fehlerzeilen von `manifest.csv`. Lesbare Ergebnisse bleiben erhalten; unvollständige Eingaben ergeben Exitcode 1. Unsichere oder mehrdeutige Namen werden nicht umbenannt. Außer den oben genannten Verzeichnisindizes werden benannte NTFS-Streams wie der alternative Datenstrom `Zone.Identifier` nicht extrahiert; als normale Dateien gesammelte Artefakte bleiben verfügbar.
 
@@ -444,7 +444,9 @@ in `SystemInformation`.
 die Herkunft des Hostnamens, Beweispfade, die Artefaktkategorie `Category`, Befehlszeilen, Dauer, Exit-Code,
 Ergebnispfad, Protokollpfad, die angeforderte JSONL-Zeitleiste und etwaige Exportfehler, ob eine Defender-Extraktion angefordert wurde,
 und ob jede Aufgabe
-erfolgreich war, übersprungen wurde oder fehlgeschlagen ist.
+erfolgreich war, übersprungen wurde oder fehlgeschlagen ist. Eine Aufgabe, die „dirty“ ESE-Datenbanken gelesen hat,
+führt sie in `EseLogReplay` auf, mit den eingespielten Transaktionsprotokollen oder dem Grund, aus dem sie nicht
+eingespielt wurden.
 
 Auto-parse schreibt keine absoluten Pfade, sodass Ergebnisse weitergegeben werden können, ohne preiszugeben, wo die Beweise,
 die Ergebnisse oder Juntei auf dem Analysesystem liegen:
@@ -589,6 +591,7 @@ Input:
       --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
       --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
       --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --no-log-replay          Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

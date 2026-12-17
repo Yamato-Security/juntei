@@ -45,10 +45,12 @@ eine Kopie von einem laufenden System ist daher meist „dirty“: Ihre neuesten
 Transaktionsprotokollen `V01*.log`.
 
 !!! warning "Transaktionsprotokolle"
-    Juntei spielt keine ESE-Transaktionsprotokolle ein. Eine Datenbank, die nicht sauber heruntergefahren wurde, wird
-    in der Zusammenfassung als „dirty“ gezählt und als Problem gemeldet: Änderungen, die noch nur in ihren Protokollen
-    stehen, fehlen. Um sie einzubeziehen, spielen Sie die Protokolle zuerst in eine Kopie des Ordners ein, mit dem
-    Windows-Befehl `esentutl /r V01 /d`, ausgeführt in dieser Kopie.
+    Juntei spielt die Transaktionsprotokolle `V01*.log` und die Datei `V01.chk` neben einer „dirty“ Datenbank im
+    Arbeitsspeicher ein, so wie es der Windows-Befehl `esentutl /r V01 /d` in einer Kopie des Ordners tun würde,
+    ohne eine Datei zu verändern. Die Zusammenfassung zählt die auf diese Weise wiederhergestellten Datenbanken.
+    Fehlen die Protokolle oder wird das Einspielen abgelehnt, wird die Datenbank als „dirty“ gezählt und als
+    Problem gemeldet: Änderungen, die noch nur in ihren Protokollen stehen, fehlen. `--no-log-replay` liest die
+    Datenbank so, wie sie ist. Siehe [ESE-Log-Wiedergabe](../commands/ese-recover.md).
 
 ## Hinweise für die Analyse { #analyst-cautions }
 

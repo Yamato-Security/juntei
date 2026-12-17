@@ -34,6 +34,10 @@ continua mantendo os registros nativos.
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer e Edge legado](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 ao Windows 11 21H2) | [Índice do Windows Search](../artifacts/windows-search.md) |
 
+Os comandos `parse-ese` reproduzem em memória os logs de transação ao lado de um banco de dados sujo.
+`juntei ese-recover -f <FILE> -o <FILE>` grava uma cópia recuperada de um banco de dados sujo para outras
+ferramentas. Consulte [Reprodução de logs do ESE](ese-recover.md).
+
 ## [Comandos de arquivos](execution.md) { #file-commands }
 
 | Comando | Artefato de entrada | Guia detalhado |
@@ -134,6 +138,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

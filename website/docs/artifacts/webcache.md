@@ -45,10 +45,12 @@ so a copy from a running system is usually dirty: its newest changes are only in
 transaction logs.
 
 !!! warning "Transaction logs"
-    Juntei does not replay ESE transaction logs. A database that wasn't shut down cleanly is
-    counted in the summary as left dirty and reported as a problem: changes still only in its logs
-    are missing. To include them, replay the logs into a copy of the folder first, with Windows'
-    `esentutl /r V01 /d` run in that copy.
+    Juntei replays the `V01*.log` transaction logs and `V01.chk` beside a dirty database in memory,
+    as Windows' `esentutl /r V01 /d` would in a copy of the folder, without changing any file. The
+    summary counts the databases recovered this way. When the logs are missing or the replay is
+    refused, the database is counted as left dirty and reported as a problem: changes still only in
+    its logs are missing. `--no-log-replay` reads the database as it is. See
+    [ESE Log Replay](../commands/ese-recover.md).
 
 ## Analyst cautions
 

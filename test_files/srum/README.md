@@ -12,3 +12,6 @@ Every column of every entry `parse-ese srum` writes for these and nine other rea
 (45,255 entries) equals a decoding written independently from dissect.esedb's values.
 
 The SOFTWARE hives of the tests (account and Wi-Fi names) are built by `tests/cli.rs`.
+
+`replay/` holds a dirty SRUM-like database with its transaction logs and the database Windows
+recovered from them, which we generated; its README says how.

@@ -26,12 +26,15 @@ O SRUM existe no Windows 8 e posteriores. Copie o `SRUDB.dat` de forma consisten
 um coletor forense. Colete também o `SOFTWARE` e os arquivos de transação/log do ESE no diretório
 `sru`.
 
-O hive SOFTWARE correspondente é separado do banco ESE: quando está sujo, o Juntei reaplica automaticamente em memória seus logs de transações do Registro adjacentes `SOFTWARE.LOG`, `.LOG1` e `.LOG2`. Colete-os também. Os detalhes da recuperação e avisos são exibidos; sem esses logs, nomes de contas ou Wi-Fi podem estar incompletos ou desatualizados. Isso não reaplica os logs do banco SRUM.
+O hive SOFTWARE correspondente é separado do banco ESE: quando está sujo, o Juntei reaplica automaticamente em memória seus logs de transações do Registro adjacentes `SOFTWARE.LOG`, `.LOG1` e `.LOG2`. Colete-os também. Os detalhes da recuperação e avisos são exibidos; sem esses logs, nomes de contas ou Wi-Fi podem estar incompletos ou desatualizados.
 
 !!! warning "Bancos de dados sujos"
-    O Juntei lê um `SRUDB.dat` sujo (dirty) como foi coletado e relata essa condição. Atualmente, ele não reproduz
-    os `SRU*.log`, de modo que as alterações existentes apenas nesses logs ficam de fora. Não descreva silenciosamente um
-    banco de dados sujo como completo.
+    Um `SRUDB.dat` copiado de um sistema em execução costuma estar sujo (dirty): suas alterações mais recentes ficam
+    apenas nos `SRU*.log`. O Juntei reproduz esses logs e o `SRU.chk` em memória quando eles estão ao lado do banco de
+    dados, sem alterar nenhum arquivo, e informa isso; `--no-log-replay` lê o banco de dados como foi coletado. Quando
+    os logs estão ausentes ou a reprodução é recusada, o banco de dados é lido como foi coletado e o motivo é
+    relatado: as alterações existentes apenas nos logs ficam de fora. Não descreva silenciosamente um banco de dados
+    nessa condição como completo. Consulte [Reprodução de logs do ESE](../commands/ese-recover.md).
 
 ## Cuidados para o analista { #analyst-cautions }
 
@@ -157,7 +160,8 @@ e o texto decodificado do programa/SID/objeto usado pelas linhas dos provedores.
 2. Agrupe as linhas de rede por programa, usuário, perfil, interface e intervalo de tempo.
 3. Compare os bytes enviados/recebidos com as linhas de base normais e com outros hosts.
 4. Correlacione os intervalos suspeitos com Prefetch, logs de eventos, dados de DNS/proxy/firewall e acesso a arquivos.
-5. Relate o status de banco de dados sujo e a falta de reprodução dos logs de transação como uma limitação da coleta.
+5. Relate como uma limitação da coleta um banco de dados sujo cujos logs estavam ausentes ou não puderam ser
+   reproduzidos.
 
 ## Mais detalhes { #further-details }
 

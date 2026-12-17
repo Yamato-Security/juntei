@@ -29,9 +29,11 @@ C:\Windows\System32\LogFiles\Sum\Svc*.log, Svc.chk   (transaction logs)
 रखती है: पूरी `Sum` directory को forensic collector से या volume snapshot से संग्रहित करें।
 
 !!! warning "Dirty databases"
-    चल रहे server से संग्रहित करने पर `Current.mdb` अक्सर dirty होता है। Juntei इसे जैसा संग्रहित किया गया वैसा
-    पढ़ता है और इसकी रिपोर्ट करता है, लेकिन `Svc*.log` को replay नहीं करता: केवल transaction logs में मौजूद
-    गतिविधि अनुपस्थित रहती है।
+    चल रहे server से संग्रहित करने पर `Current.mdb` अक्सर dirty होता है। जब `Svc*.log` और `Svc.chk` उसके
+    पास होते हैं, तो Juntei किसी भी file को बदले बिना उन्हें मेमोरी में replay करता है और यह बताता है। जब
+    logs नहीं होते या replay अस्वीकार हो जाता है, तो वह database को जैसा संग्रहित किया गया वैसा पढ़ता है
+    और इसकी रिपोर्ट करता है: केवल transaction logs में मौजूद गतिविधि अनुपस्थित रहती है।
+    [ESE लॉग रीप्ले](../commands/ese-recover.md) देखें।
 
 ## विश्लेषक के लिए सावधानियाँ { #analyst-cautions }
 
@@ -43,7 +45,8 @@ C:\Windows\System32\LogFiles\Sum\Svc*.log, Svc.chk   (transaction logs)
 - `Sum` directory के हर database को parse करें: एक ही client की rows `Current.mdb` में भी और उसके वर्ष के
   `{GUID}.mdb` में भी हो सकती हैं।
 - Rows का न होना यह सिद्ध नहीं करता कि किसी ने connect नहीं किया: UAL बंद किया जा सकता है (`Disable-Ual` से, या
-  User Access Logging Service को रोककर), और dirty database में उसके सबसे नए बदलाव नहीं होते।
+  User Access Logging Service को रोककर), और अपने logs के बिना पढ़े गए dirty database में उसके
+  सबसे नए बदलाव नहीं होते।
 - `SystemIdentity.mdb` के बिना, `RoleName` उन नामों से आता है जो Windows Server अपने roles को देता है।
 - शून्य या अमान्य `LastAccess` से वर्ष निर्धारित नहीं होता। Juntei तब मान्य `InsertDate` और उसके बाद वार्षिक डेटाबेस के मेटाडेटा का उपयोग करता है; मान्य वर्ष न होने पर `DayOfYear` बनाए रखता है।
 - सारांश के कुल सभी स्रोत पंक्तियों को जोड़ते हैं। `Current.mdb`, वार्षिक डेटाबेस और स्नैपशॉट में एक ही गतिविधि दोबारा आ सकती है; ये डुप्लिकेट हटाने के बाद की कनेक्शन या लॉगऑन संख्याएँ नहीं हैं।

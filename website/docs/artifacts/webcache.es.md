@@ -45,10 +45,12 @@ iniciada, por lo que una copia de un sistema en ejecución suele estar sucia (di
 están en los registros de transacciones `V01*.log`.
 
 !!! warning "Registros de transacciones"
-    Juntei no reproduce los registros de transacciones de ESE. Una base de datos que no se cerró correctamente se cuenta
-    en el resumen como sucia y se notifica como un problema: faltan los cambios que todavía solo están en sus registros.
-    Para incluirlos, reproduzca primero los registros en una copia de la carpeta, con el comando `esentutl /r V01 /d` de
-    Windows ejecutado en esa copia.
+    Juntei reproduce en memoria los registros de transacciones `V01*.log` y `V01.chk` que están junto a una base de
+    datos sucia, como lo haría el comando `esentutl /r V01 /d` de Windows en una copia de la carpeta, sin modificar
+    ningún archivo. El resumen cuenta las bases de datos recuperadas de esta forma. Cuando faltan los registros o se
+    rechaza la reproducción, la base de datos se cuenta como sucia y se notifica como un problema: faltan los cambios
+    que todavía solo están en sus registros. `--no-log-replay` lee la base de datos tal como está. Consulte
+    [Reproducción de registros de ESE](../commands/ese-recover.md).
 
 ## Precauciones para el analista { #analyst-cautions }
 

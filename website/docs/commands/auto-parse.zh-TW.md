@@ -34,7 +34,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 預設的 `--image-layout auto` 將根目錄含有 `Windows` 且沒有收集容器標記的磁碟區視為磁碟。邏輯收集資料（包含直接展開至根目錄的情形）請使用 `--image-layout collection`，只讀取已匯出的索引。`--image-layout disk` 讀取原生索引，來源路徑以 `:$INDEX_ALLOCATION:$I30` 結尾。
 
-解析器需要檔案路徑，因此會將讀取器公開的 NTFS 檔案中解析器會讀取的檔案（登錄 Hive 及其交易記錄、NTFS 中繼資料檔、資料庫、Prefetch 檔、捷徑、Jump List、Outlook 檔案、PSReadLine 歷程記錄檔案、資源回收筒索引檔、RDP 點陣圖快取、Defender 偵測歷程記錄檔案與 Defender 隔離資料夾）串流複製至專用暫存目錄。其他檔案則成為保留原始更新時刻的空白預留位置，因此目錄與路徑看起來與磁碟上相同。persistence-hunter 僅在需要時才從映像檔讀取預留位置的內容，例如持續性項目所指向的執行檔。**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；LNK 與 Jump List 的來源建立、更新、存取時刻使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
+解析器需要檔案路徑，因此會將讀取器公開的 NTFS 檔案中解析器會讀取的檔案（登錄 Hive 及其交易記錄、NTFS 中繼資料檔、資料庫、Prefetch 檔、捷徑、Jump List、Outlook 檔案、PSReadLine 歷程記錄檔案、資源回收筒索引檔、RDP 點陣圖快取、Defender 偵測歷程記錄檔案與 Defender 隔離資料夾）串流複製至專用暫存目錄。ESE 資料庫旁的交易記錄檔與檢查點檔案會隨資料庫一併複製，因此 dirty 資料庫會在重播其記錄檔後讀取（請參閱 [ESE 交易記錄重播](ese-recover.md)）。其他檔案則成為保留原始更新時刻的空白預留位置，因此目錄與路徑看起來與磁碟上相同。persistence-hunter 僅在需要時才從映像檔讀取預留位置的內容，例如持續性項目所指向的執行檔。**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；LNK 與 Jump List 的來源建立、更新、存取時刻使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
 
 主機偵測、CSV/JSON/JSONL 和 `-j` 使用一般證據目錄的解析流程。`manifest.json` 中的 `Image` 識別原始映像；`EvidenceRoot` 識別內部相對路徑。讀取失敗或不安全的名稱會記錄在 `ImageErrors` 與 `manifest.csv` 的失敗列。保留可讀取資料的結果；輸入不完整時結束代碼為 1。不會擅自重新命名不安全或曖昧的名稱，除上述目錄索引外，也不會抽取具名 NTFS 串流（例如替代資料串流 `Zone.Identifier`）；初步蒐證映像中已收集為一般檔案的證據仍可使用。
 
@@ -442,7 +442,7 @@ Outlook 的資料表位於 `Communication`：`Outlook-Files.csv`、`Outlook-Fold
 身分、主機名稱的出處、證據路徑、跡證 `Category`、命令列、執行時間、結束
 代碼、結果路徑、記錄檔路徑、所要求的 JSONL 時間軸與任何匯出錯誤、是否要求擷取 Defender，
 以及每個工作是
-成功、略過還是失敗。
+成功、略過還是失敗。讀取了 dirty ESE 資料庫的工作會在 `EseLogReplay` 中列出這些資料庫，並附上已重播的交易記錄檔，或未重播的原因。
 
 Auto-parse 不會寫入任何絕對路徑，因此分享結果時不會暴露證據、
 結果或 Juntei 在分析系統上的位置：
@@ -587,6 +587,7 @@ Input:
       --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
       --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
       --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --no-log-replay          Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

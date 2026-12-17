@@ -46,10 +46,12 @@ session ouverte ; une copie prise sur un système en cours d'exécution est don
 modifications les plus récentes ne se trouvent que dans les journaux de transactions `V01*.log`.
 
 !!! warning "Journaux de transactions"
-    Juntei ne rejoue pas les journaux de transactions ESE. Une base de données qui n'a pas été fermée proprement est
-    comptée dans le résumé comme laissée dans un état « dirty » et signalée comme un problème : les modifications qui ne
-    se trouvent encore que dans ses journaux sont absentes. Pour les inclure, rejouez d'abord les journaux dans une copie
-    du dossier, avec la commande Windows `esentutl /r V01 /d` exécutée dans cette copie.
+    Juntei rejoue en mémoire les journaux de transactions `V01*.log` et `V01.chk` situés à côté d'une base de
+    données « dirty », comme le ferait la commande Windows `esentutl /r V01 /d` dans une copie du dossier, sans
+    modifier aucun fichier. Le résumé compte les bases de données récupérées de cette façon. Lorsque les journaux sont
+    absents ou que le rejeu est refusé, la base de données est comptée comme laissée dans un état « dirty » et
+    signalée comme un problème : les modifications qui ne se trouvent encore que dans ses journaux sont absentes.
+    `--no-log-replay` lit la base de données telle quelle. Voir [Rejeu des journaux ESE](../commands/ese-recover.md).
 
 ## Précautions d'analyse { #analyst-cautions }
 

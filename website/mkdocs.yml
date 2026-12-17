@@ -123,6 +123,7 @@ plugins:
         Automatic Collection Parsing: 収集データの自動解析
         Mounting Disk Images: ディスクイメージのマウント
         ESE: ESE
+        ESE Log Replay: "ESE ログの再生"
         Files: ファイル
         NTFS: NTFS
         SQLite: SQLite
@@ -279,6 +280,7 @@ plugins:
         Parser Validation: 剖析器驗證
         DFIR Glossary: DFIR 詞彙表
         ESE: ESE
+        ESE Log Replay: "ESE 交易記錄重播"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -378,6 +380,7 @@ plugins:
         Parser Validation: 파서 검증
         DFIR Glossary: DFIR 용어집
         ESE: ESE
+        ESE Log Replay: "ESE 로그 재생"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -477,6 +480,7 @@ plugins:
         Parser Validation: Parservalidierung
         DFIR Glossary: DFIR-Glossar
         ESE: ESE
+        ESE Log Replay: "ESE-Log-Wiedergabe"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -576,6 +580,7 @@ plugins:
         Parser Validation: Ayrıştırıcı Doğrulaması
         DFIR Glossary: DFIR Sözlüğü
         ESE: ESE
+        ESE Log Replay: "ESE Günlüklerinin Yeniden Oynatılması"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -675,6 +680,7 @@ plugins:
         Parser Validation: Validation des parseurs
         DFIR Glossary: Glossaire DFIR
         ESE: ESE
+        ESE Log Replay: "Rejeu des journaux ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -774,6 +780,7 @@ plugins:
         Parser Validation: Validación de analizadores
         DFIR Glossary: Glosario DFIR
         ESE: ESE
+        ESE Log Replay: "Reproducción de registros de ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -873,6 +880,7 @@ plugins:
         Parser Validation: Validação dos analisadores
         DFIR Glossary: Glossário DFIR
         ESE: ESE
+        ESE Log Replay: "Reprodução de logs do ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -972,6 +980,7 @@ plugins:
         Parser Validation: Перевірка парсерів
         DFIR Glossary: Глосарій DFIR
         ESE: ESE
+        ESE Log Replay: "Відтворення журналів ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1071,6 +1080,7 @@ plugins:
         Parser Validation: पार्सर सत्यापन
         DFIR Glossary: DFIR शब्दावली
         ESE: ESE
+        ESE Log Replay: "ESE लॉग रीप्ले"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1170,6 +1180,7 @@ plugins:
         Parser Validation: Validasi parser
         DFIR Glossary: Glosarium DFIR
         ESE: ESE
+        ESE Log Replay: "Pemutaran Ulang Log ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1269,6 +1280,7 @@ plugins:
         Parser Validation: Parser မှန်ကန်မှု စစ်ဆေးခြင်း
         DFIR Glossary: DFIR ဝေါဟာရစာရင်း
         ESE: ESE
+        ESE Log Replay: "ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1368,6 +1380,7 @@ plugins:
         Parser Validation: การตรวจสอบความถูกต้องของพาร์เซอร์
         DFIR Glossary: อภิธานศัพท์ DFIR
         ESE: ESE
+        ESE Log Replay: "การเล่นซ้ำล็อก ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1467,6 +1480,7 @@ plugins:
         Parser Validation: التحقق من المحللات
         DFIR Glossary: مسرد DFIR
         ESE: ESE
+        ESE Log Replay: "إعادة تشغيل سجلات ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1510,6 +1524,7 @@ nav:
       - Automatic Collection Parsing: commands/auto-parse.md
       - Mounting Disk Images: commands/mount.md
       - ESE: commands/user-activity.md
+      - ESE Log Replay: commands/ese-recover.md
       - Files: commands/execution.md
       - NTFS: commands/filesystem.md
       - Registry: commands/security-registry.md

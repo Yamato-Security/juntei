@@ -33,6 +33,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer와 레거시 Edge](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb`(Windows 7부터 Windows 11 21H2까지) | [Windows Search 색인](../artifacts/windows-search.md) |
 
+`parse-ese` 명령어는 더티 데이터베이스 옆에 있는 트랜잭션 로그를 메모리에서 재생합니다.
+`juntei ese-recover -f <FILE> -o <FILE>`는 다른 도구에서 사용할 수 있도록 더티 데이터베이스의 복구된 사본을
+기록합니다. [ESE 로그 재생](ese-recover.md)을 참조하십시오.
+
 ## [파일 명령어](execution.md) { #file-commands }
 
 | 명령어 | 입력 아티팩트 | 상세 가이드 |
@@ -132,6 +136,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

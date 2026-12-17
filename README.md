@@ -34,6 +34,14 @@ For individual artifacts, choose `parse-ese`, `parse-file`, `parse-ntfs`, `parse
 `parse-sqlite`.
 For example: `juntei parse-file prefetch -d <EVIDENCE> -o prefetch.csv`.
 
+ESE databases copied from a running system (`SRUDB.dat`, `WebCacheV01.dat`, `Windows.edb` and the
+UAL `.mdb` files) are usually dirty: their newest changes are only in their transaction logs.
+Juntei replays the logs beside a dirty database in memory, as `esentutl /r` would on a copy,
+without changing any file. `juntei ese-recover -f <FILE> -o <FILE>` writes a recovered copy for
+other tools.
+[Read the ESE log replay guide](https://yamato-security.github.io/juntei/commands/ese-recover/)
+for what is replayed, when replay is refused and how it compares with `esentutl /r`.
+
 Use `juntei auto-parse --vhdx -d <IMAGE_OR_DIR> -o <OUTPUT>` to parse VHDX images
 natively on **Linux, macOS and Windows**, without FUSE, an OS mount or administrator privileges.
 The parsers use private temporary file copies on the output filesystem by default; allow enough

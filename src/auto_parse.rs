@@ -391,6 +391,9 @@ struct TaskResult {
     /// Structured diagnostics emitted by a child while reading a staged placeholder.
     #[serde(skip)]
     image_errors: Vec<ImageProblem>,
+    /// The dirty ESE databases the parser read, and what became of their transaction logs.
+    #[serde(rename = "EseLogReplay", skip_serializing_if = "Vec::is_empty")]
+    ese_log_replay: Vec<Value>,
 }
 
 impl TaskResult {
@@ -1480,6 +1483,9 @@ fn build_tasks(
                 args.push("-t".into());
                 args.push(opts.output_type.as_str().into());
                 args.extend(extra.iter().map(OsString::from));
+                if opts.no_log_replay && command.first() == Some(&"parse-ese") {
+                    args.push("--no-log-replay".into());
+                }
                 if artifact == "defender-quarantine" && opts.extract_defender_quarantined {
                     let extract = defender_extraction_directory(&parser_output, &host.folder);
                     args.push("--extract".into());
@@ -2283,15 +2289,19 @@ fn run_task(
     let output = crate::interrupt::output(
         Command::new(executable)
             .current_dir(&paths.directory)
+            .env(crate::ese_replay::REPORT_ENV, "1")
             .args(&task.args),
     );
     let mut error = None;
     let mut image_errors = Vec::new();
+    let mut ese_log_replay = Vec::new();
     let (mut status, exit_code, stdout, stderr) = match output {
         Ok(output) => {
             let stdout = paths.text(&String::from_utf8_lossy(&output.stdout));
-            let (stderr, problems) =
-                image_diagnostics(&String::from_utf8_lossy(&output.stderr), paths);
+            let (stderr, replays) =
+                ese_replay_diagnostics(&String::from_utf8_lossy(&output.stderr), paths);
+            ese_log_replay = replays;
+            let (stderr, problems) = image_diagnostics(&stderr, paths);
             image_errors = problems;
             let combined = format!("{stdout}{stderr}");
             let skipped = !output.status.success() && no_artifact_message(&combined);
@@ -2366,7 +2376,33 @@ fn run_task(
         log: task.log.to_string_lossy().to_string(),
         error,
         image_errors,
+        ese_log_replay,
     }
+}
+
+/// Take the ESE log replay records (`crate::ese_replay::REPORT_PREFIX` lines) out of a child's
+/// stderr: the parser printed the same as a note. Decoded before path sanitizing, as
+/// [`image_diagnostics`] does; each record's database path is then sanitized.
+fn ese_replay_diagnostics(stderr: &str, paths: &TaskPaths) -> (String, Vec<Value>) {
+    let mut text = String::new();
+    let mut records = Vec::new();
+    for line in stderr.split_inclusive('\n') {
+        let record = line
+            .trim_end_matches(['\r', '\n'])
+            .strip_prefix(crate::ese_replay::REPORT_PREFIX)
+            .and_then(|json| serde_json::from_str::<Value>(json).ok())
+            .filter(Value::is_object);
+        match record {
+            Some(mut record) => {
+                if let Some(database) = record["Database"].as_str() {
+                    record["Database"] = Value::String(paths.text(database));
+                }
+                records.push(record);
+            }
+            None => text.push_str(line),
+        }
+    }
+    (text, records)
 }
 
 /// Decode before path sanitizing: Windows backslashes inside JSON are escaped and would not

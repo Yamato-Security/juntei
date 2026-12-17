@@ -29,8 +29,7 @@ C:\Windows\System32\LogFiles\Sum\Svc*.log, Svc.chk   (transaction logs)
 或從磁碟區快照收集整個 `Sum` 目錄。
 
 !!! warning "Dirty 資料庫"
-    從執行中的伺服器收集到的 `Current.mdb` 經常處於 dirty 狀態。Juntei 會依收集時的狀態讀取並加以回報，
-    但不會重播 `Svc*.log`：僅存在於交易記錄檔中的活動將會缺漏。
+    從執行中的伺服器收集到的 `Current.mdb` 經常處於 dirty 狀態。當 `Svc*.log` 與 `Svc.chk` 位於其旁時，Juntei 會在記憶體中重播它們，不會變更任何檔案，並會加以說明。若記錄檔遺失或重播遭拒絕，則會依收集時的狀態讀取資料庫並加以回報：僅存在於交易記錄檔中的活動將會缺漏。請參閱 [ESE 交易記錄重播](../commands/ese-recover.md)。
 
 ## 分析注意事項 { #analyst-cautions }
 
@@ -42,7 +41,7 @@ C:\Windows\System32\LogFiles\Sum\Svc*.log, Svc.chk   (transaction logs)
 - 請剖析 `Sum` 目錄中的每一個資料庫：同一個用戶端可能同時在 `Current.mdb` 與其所屬年度的
   `{GUID}.mdb` 中都有資料列。
 - 沒有資料列並不能證明沒有任何連線：UAL 可以被關閉（`Disable-Ual`，或停止 User Access Logging
-  Service），而 dirty 資料庫會缺少最新的變更。
+  Service），而在沒有記錄檔的情況下讀取的 dirty 資料庫會缺少最新的變更。
 - 若沒有 `SystemIdentity.mdb`，`RoleName` 會採用 Windows Server 為其角色所定的名稱。
 - 若 `LastAccess` 為零或無效，Juntei 不會以此判定年份，而會依序使用有效的 `InsertDate` 和年度資料庫中繼資料；若仍無法判定年份，則保留 `DayOfYear`。
 - 摘要總數會加總所有來源資料列。`Current.mdb`、年度資料庫及快照可能重疊，因此這些總數不是去除重複後的連線或登入次數。

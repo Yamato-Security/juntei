@@ -29,12 +29,15 @@ directory.
 The matching SOFTWARE hive is separate from the ESE database: Juntei automatically replays its
 adjacent `SOFTWARE.LOG`, `.LOG1` and `.LOG2` registry transaction logs in memory when the hive is
 dirty. Collect those files too. Recovery details and warnings are reported; missing logs can leave
-account or Wi-Fi names incomplete or out of date. This does not replay the SRUM database logs.
+account or Wi-Fi names incomplete or out of date.
 
 !!! warning "Dirty databases"
-    Juntei reads a dirty `SRUDB.dat` as collected and reports it. It does not currently replay
-    `SRU*.log`, so changes existing only in those logs are missing. Do not silently describe a
-    dirty database as complete.
+    A `SRUDB.dat` copied from a running system is usually dirty: its newest changes are only in
+    `SRU*.log`. Juntei replays those logs and `SRU.chk` in memory when they are beside the database,
+    without changing any file, and says so; `--no-log-replay` reads the database as collected. When
+    the logs are missing or the replay is refused, the database is read as collected and the reason
+    is reported: changes existing only in the logs are missing. Do not silently describe such a
+    database as complete. See [ESE Log Replay](../commands/ese-recover.md).
 
 ## Analyst cautions
 
@@ -160,7 +163,8 @@ and decoded program/SID/object text used by provider rows.
 2. Group network rows by program, user, profile, interface, and time interval.
 3. Compare bytes sent/received with normal baselines and other hosts.
 4. Correlate suspicious intervals with Prefetch, event logs, DNS/proxy/firewall data, and file access.
-5. Report dirty-database status and missing transaction-log replay as a collection limitation.
+5. Report a dirty database whose logs were missing or could not be replayed as a collection
+   limitation.
 
 ## Further Details
 

@@ -46,10 +46,12 @@ sehingga salinan dari sistem yang sedang berjalan biasanya dirty: perubahan terb
 transaksi `V01*.log`.
 
 !!! warning "Log transaksi"
-    Juntei tidak memutar ulang log transaksi ESE. Database yang tidak ditutup dengan bersih dihitung dalam
-    ringkasan sebagai dibiarkan dirty dan dilaporkan sebagai masalah: perubahan yang masih hanya ada di
-    log-nya tidak akan muncul. Untuk menyertakannya, putar ulang terlebih dahulu log tersebut ke dalam
-    salinan folder, dengan menjalankan `esentutl /r V01 /d` milik Windows di dalam salinan itu.
+    Juntei memutar ulang log transaksi `V01*.log` dan `V01.chk` yang ada di sebelah database yang dirty di
+    memori, seperti yang akan dilakukan `esentutl /r V01 /d` milik Windows di dalam salinan folder, tanpa
+    mengubah berkas apa pun. Ringkasan menghitung database yang dipulihkan dengan cara ini. Jika log tidak
+    ada atau pemutaran ulang ditolak, database dihitung sebagai dibiarkan dirty dan dilaporkan sebagai
+    masalah: perubahan yang masih hanya ada di log-nya tidak akan muncul. `--no-log-replay` membaca
+    database apa adanya. Lihat [Pemutaran Ulang Log ESE](../commands/ese-recover.md).
 
 ## Peringatan bagi analis { #analyst-cautions }
 

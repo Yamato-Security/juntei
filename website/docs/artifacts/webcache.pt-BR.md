@@ -43,10 +43,12 @@ cópia de um sistema em execução costuma estar suja (dirty): suas alterações
 transação `V01*.log`.
 
 !!! warning "Logs de transação"
-    O Juntei não reproduz os logs de transação do ESE. Um banco de dados que não foi fechado corretamente é contado no
-    resumo como sujo e relatado como um problema: as alterações que ainda estão apenas em seus logs ficam de fora. Para
-    incluí-las, reproduza primeiro os logs em uma cópia da pasta, com o comando `esentutl /r V01 /d` do Windows
-    executado nessa cópia.
+    O Juntei reproduz em memória os logs de transação `V01*.log` e o `V01.chk` que estão ao lado de um banco de dados
+    sujo, como faria o comando `esentutl /r V01 /d` do Windows em uma cópia da pasta, sem alterar nenhum arquivo. O
+    resumo conta os bancos de dados recuperados dessa forma. Quando os logs estão ausentes ou a reprodução é recusada,
+    o banco de dados é contado como sujo e relatado como um problema: as alterações que ainda estão apenas em seus
+    logs ficam de fora. `--no-log-replay` lê o banco de dados como ele está. Consulte
+    [Reprodução de logs do ESE](../commands/ese-recover.md).
 
 ## Cuidados para o analista { #analyst-cautions }
 
