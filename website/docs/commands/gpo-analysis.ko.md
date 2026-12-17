@@ -141,6 +141,17 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - 클라이언트는 보통 GPO의 AD 확장 목록에 이름이 있는 클라이언트 쪽 확장만 처리합니다. 목록에 없는 확장의
   설정이 SYSVOL에 들어 있는 GPO는 한 번도 실행되지 않았을 수 있습니다. 이는 호스트 증거와 그룹 정책
   이벤트 로그로 판단합니다.
+- 글로벌 카탈로그인 도메인 컨트롤러는 포리스트의 다른 도메인에 대한 읽기 전용 사본도 보관하며, 이 사본에는
+  부분 특성 집합의 특성만 들어 있습니다. 그 GPO, 컨테이너, 링크는 `PartialReplica`가 설정된 채 나열되지만
+  SYSVOL이나 컴퓨터와 비교되지 않으며, 그 사용자와 컴퓨터도 해석되지 않습니다. 각 도메인은 그 도메인 자체의
+  도메인 컨트롤러 중 하나의 데이터베이스로 분석하십시오.
+- 모든 도메인에는 각자의 Default Domain Policy와 Default Domain Controllers Policy가 있고, 그 GUID는 모든
+  도메인에서 같습니다. 그래서 GPO 폴더와 컴퓨터의 항목은 도메인과 GUID로 대조합니다.
+  `SYSVOL\domain\Policies`는 도메인 컨트롤러 자신의 도메인으로 간주하며, `SYSVOL\<domain>\Policies`와
+  캐시의 `sysvol\<domain>\Policies`는 경로에 도메인이 나타납니다. 컴퓨터의 항목은 GPO의 `DSPath`, SYSVOL
+  경로 또는 링크에서 도메인을 가져오고, 이것들이 없으면 컴퓨터 자신의 DN에서 가져옵니다. 데이터베이스가
+  완전히 보관하지 않은 도메인의 항목은 `AppliedOnHosts`에 `Other domain (not analyzed)`로 나열되며, 개수에
+  포함되지 않고 고아 항목으로도 취급되지 않습니다.
 
 ## 더티 데이터베이스 { #a-dirty-database }
 

@@ -147,6 +147,18 @@ leer ist (nur die Tabelle Affected kann auf Wunsch weggelassen werden):
 - Clients verarbeiten normalerweise nur die clientseitigen Erweiterungen, die die Erweiterungslisten des GPO in AD
   nennen; ein GPO, dessen SYSVOL-Ordner Einstellungen für eine dort nicht aufgeführte Erweiterung enthält, wurde
   möglicherweise nie ausgeführt. Die Belege der Hosts und die Gruppenrichtlinien-Ereignisprotokolle entscheiden.
+- Ein Domänencontroller, der ein globaler Katalog ist, enthält außerdem schreibgeschützte Kopien der übrigen Domänen
+  der Gesamtstruktur, mit nur den Attributen des partiellen Attributsatzes. Deren GPOs, Container und Verknüpfungen
+  werden mit gesetztem `PartialReplica` aufgelistet, aber weder mit SYSVOL noch mit den Computern verglichen, und
+  ihre Benutzer und Computer werden nicht aufgelöst. Analysieren Sie jede Domäne mit der Datenbank eines ihrer
+  eigenen Domänencontroller.
+- Jede Domäne hat ihre eigene Default Domain Policy und Default Domain Controllers Policy, mit denselben GUIDs in
+  jeder Domäne; daher werden GPO-Ordner und die Einträge der Computer anhand von Domäne und GUID zugeordnet.
+  `SYSVOL\domain\Policies` gilt als die eigene Domäne des Domänencontrollers; `SYSVOL\<domain>\Policies` und
+  `sysvol\<domain>\Policies` im Cache nennen die Domäne. Der Eintrag eines Computers erhält seine Domäne aus dem
+  `DSPath` des GPO, seinem SYSVOL-Pfad oder seiner Verknüpfung, andernfalls aus dem eigenen DN des Computers.
+  Einträge für Domänen, die die Datenbank nicht vollständig enthält, werden in `AppliedOnHosts` als
+  `Other domain (not analyzed)` aufgeführt; sie werden nicht gezählt und gelten nicht als verwaist.
 
 ## Eine „dirty“ Datenbank { #a-dirty-database }
 

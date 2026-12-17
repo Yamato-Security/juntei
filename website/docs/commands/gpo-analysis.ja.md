@@ -107,6 +107,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - WMI フィルターは、`Win32_OperatingSystem` と `Win32_ComputerSystem` に対する単純なクエリの場合に限り、コンピューター オブジェクトから推定します。結果にはその旨が示され、ユーザーは `Unknown` になります。推定が `Fail` の場合も行は残ります。
 - セキュリティ フィルター処理では、アカウント、そのグループ (入れ子のグループとプライマリ グループを含みます)、Everyone、Authenticated Users、およびドメイン コントローラーの場合は ENTERPRISE DOMAIN CONTROLLERS とドメインの BUILTIN グループをモデル化します。ログオン セッションの SID (INTERACTIVE、NETWORK、This Organization) はモデル化しません。
 - クライアントは通常、GPO の AD 上の拡張機能リストに名前があるクライアント側の拡張機能だけを処理します。リストにない拡張機能の設定を SYSVOL に持つ GPO は、一度も実行されていない可能性があります。それを判断するのは、ホストの証拠とグループ ポリシーのイベント ログです。
+- グローバル カタログを兼ねるドメイン コントローラーは、フォレスト内のほかのドメインの読み取り専用のコピーも保持しています。これらのコピーには、部分属性セットに含まれる属性しかありません。それらの GPO、コンテナー、リンクは `PartialReplica` を設定して一覧にしますが、SYSVOL やコンピューターとは比較せず、そのユーザーとコンピューターも解決しません。各ドメインは、そのドメイン自身のドメイン コントローラーのいずれかのデータベースで分析してください。
+- すべてのドメインがそれぞれ独自の Default Domain Policy と Default Domain Controllers Policy を持ち、その GUID はどのドメインでも同じです。そのため、GPO フォルダーとコンピューターのエントリは、ドメインと GUID で照合します。`SYSVOL\domain\Policies` はドメイン コントローラー自身のドメインのものとみなし、`SYSVOL\<domain>\Policies` とキャッシュの `sysvol\<domain>\Policies` はパスでドメインを示します。コンピューターのエントリのドメインは、GPO の `DSPath`、SYSVOL のパス、またはリンクから取得し、いずれもなければコンピューター自身の DN から取得します。データベースが完全には保持していないドメインのエントリは、`AppliedOnHosts` に `Other domain (not analyzed)` として一覧にします。これらは数に含めず、孤立したものとしても扱いません。
 
 ## ダーティなデータベース { #a-dirty-database }
 

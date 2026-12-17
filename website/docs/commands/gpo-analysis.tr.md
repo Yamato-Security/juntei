@@ -148,6 +148,19 @@ olarak yazar (istek üzerine yalnızca Affected tablosu dışarıda bırakılabi
 - İstemciler normalde yalnızca GPO'nun AD'deki uzantı listelerinde adı geçen istemci tarafı uzantılarını
   işler; SYSVOL'unda listelenmemiş bir uzantıya ait ayarlar bulunan bir GPO hiç çalışmamış olabilir. Buna
   bilgisayar kanıtları ve Grup İlkesi olay günlükleri karar verir.
+- Genel katalog olan bir etki alanı denetleyicisi, ormandaki diğer etki alanlarının yalnızca kısmi öznitelik
+  kümesindeki öznitelikleri içeren salt okunur kopyalarını da tutar. Bunların GPO'ları, kapsayıcıları ve
+  bağlantıları `PartialReplica` ayarlanmış olarak listelenir, ancak SYSVOL ile veya bilgisayarlarla
+  karşılaştırılmaz; kullanıcıları ve bilgisayarları da çözümlenmez. Her etki alanını, kendi etki alanı
+  denetleyicilerinden birinin veritabanıyla analiz edin.
+- Her etki alanının kendi Default Domain Policy ve Default Domain Controllers Policy GPO'ları vardır ve
+  bunların GUID'leri her etki alanında aynıdır; bu nedenle GPO klasörleri ve bilgisayarların girdileri etki
+  alanı ve GUID ile eşleştirilir. `SYSVOL\domain\Policies`, etki alanı denetleyicisinin kendi etki alanı
+  olarak kabul edilir; `SYSVOL\<domain>\Policies` ve önbellekteki `sysvol\<domain>\Policies` etki alanını
+  adlandırır. Bir bilgisayarın girdisi etki alanını GPO'nun `DSPath` değerinden, SYSVOL yolundan veya
+  bağlantısından, bunlar yoksa bilgisayarın kendi DN'sinden alır. Veritabanının tam olarak tutmadığı etki
+  alanlarına ait girdiler `AppliedOnHosts` içinde `Other domain (not analyzed)` olarak listelenir; bunlar
+  sayılmaz ve yetim (orphan) kabul edilmez.
 
 ## Kirli bir veritabanı { #a-dirty-database }
 

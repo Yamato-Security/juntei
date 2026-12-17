@@ -148,6 +148,18 @@ alguma delas está vazia (apenas a tabela Affected pode ser omitida, se solicita
 - Normalmente os clientes processam apenas as extensões do lado do cliente nomeadas nas listas de extensões
   do GPO no AD; um GPO cujo SYSVOL contém configurações para uma extensão não listada pode nunca ter sido
   executado. As evidências do host e os logs de eventos da Política de Grupo decidem.
+- Um controlador de domínio que é catálogo global também guarda cópias somente leitura dos demais domínios da
+  floresta, apenas com os atributos do conjunto parcial de atributos. Seus GPOs, contêineres e vínculos são
+  listados com `PartialReplica` definido, mas não são comparados com o SYSVOL nem com os computadores, e seus
+  usuários e computadores não são resolvidos. Analise cada domínio com o banco de dados de um dos seus próprios
+  controladores de domínio.
+- Cada domínio tem sua própria Default Domain Policy e sua própria Default Domain Controllers Policy, com os mesmos
+  GUIDs em todos os domínios, por isso as pastas de GPO e as entradas dos computadores são associadas por domínio e
+  GUID. `SYSVOL\domain\Policies` é considerado o domínio do próprio controlador de domínio;
+  `SYSVOL\<domain>\Policies` e o `sysvol\<domain>\Policies` do cache nomeiam o domínio. A entrada de um computador
+  obtém seu domínio do `DSPath` do GPO, do seu caminho no SYSVOL ou do seu vínculo; caso contrário, do próprio DN do
+  computador. As entradas de domínios que o banco de dados não contém por completo são listadas em `AppliedOnHosts`
+  como `Other domain (not analyzed)`; elas não são contadas e não são consideradas órfãs.
 
 ## Um banco de dados sujo { #a-dirty-database }
 

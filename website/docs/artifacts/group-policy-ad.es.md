@@ -77,6 +77,9 @@ cuyos registros no se reprodujeron, consulte [Una base de datos sucia](../comman
 
 ### GPOs { #gpos }
 
+- `Domain` es el dominio del GPO. `PartialReplica` marca la copia de solo lectura que un catálogo global tiene del
+  GPO de otro dominio: se enumera, pero sus recuentos y sus columnas de SYSVOL y de hosts quedan vacíos (consulte
+  los límites de la interpretación de [gpo-analysis](../commands/gpo-analysis.md)).
 - `Status`, `Flags`, `VersionNumber`, `UserVersion` y `ComputerVersion` tal como los almacena AD. Una mitad cuya
   versión es 0 no tiene configuración para el cliente (`HalfEmpty` cuenta las cuentas que quedan fuera por ello).
 - `MachineExtensions` y `UserExtensions` nombran las extensiones del lado cliente que necesitan las mitades. Un
@@ -97,7 +100,8 @@ cuyos registros no se reprodujeron, consulte [Una base de datos sucia](../comman
   `HostsApplied`, `HostsDenied`, `HostsNotListed` y `HostVersions`; `HostVersionDiffers` cuenta los
   equipos que aplicaron una versión distinta de la de AD, lo que ayuda a fechar un cambio.
 - `Tags`: `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`.
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`.
 
 ### Links { #links }
 
@@ -106,8 +110,11 @@ Una fila por entrada de `gPLink`, en el orden almacenado (`Position`). `LinkOrde
 `gPOptions` del contenedor) y `Applies`, que indica si el cliente usa el vínculo: los vínculos en contenedores
 eliminados o en contenedores `CN=`, los vínculos deshabilitados y los vínculos a GPO que faltan o están eliminados
 no se aplican, y los vínculos de sitio no se pueden determinar sin conexión. `DuplicateLink` marca un GPO que vuelve
-a aparecer en el mismo `gPLink` (solo cuenta su primera entrada). `LinksChanged`, `LinksChangedOn` y
-`LinksVersion` son el último cambio del `gPLink` del contenedor; `BlockInheritanceChanged`, el de su `gPOptions`.
+a aparecer en el mismo `gPLink` (solo cuenta su primera entrada). `PartialReplica` marca un vínculo en un
+contenedor de la copia de otro dominio que tiene un catálogo global, o a un GPO de esa copia, que no se analiza; un
+vínculo a un GPO de un dominio que la base de datos no contiene tiene como destino `GPO of another domain`.
+`LinksChanged`, `LinksChangedOn` y `LinksVersion` son el último cambio del `gPLink` del contenedor;
+`BlockInheritanceChanged`, el de su `gPOptions`.
 
 ### Permissions { #permissions }
 
@@ -160,10 +167,11 @@ archivos de las carpetas, con `Source` (`SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `
 ### AppliedOnHosts, Orphans y los registros de transacciones { #appliedonhosts-orphans-and-the-transaction-logs }
 
 `AppliedOnHosts` tiene una fila por GPO de las listas de un equipo, a partir de los registros de
-`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), con la
-versión aplicada frente a la de AD, el vínculo, el sitio del equipo, la hora de
-la última escritura de la clave y las horas del último procesamiento. `Orphans` enumera
-`SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`,
+`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), con el
+`Domain` del GPO, la versión aplicada frente a la de AD, el vínculo, el sitio del equipo, la hora de
+la última escritura de la clave y las horas del último procesamiento. `InAD` es `Yes`, `Deleted`, `No` o, para un
+GPO de un dominio que la base de datos no contiene por completo, `Other domain (not analyzed)`. `Orphans` enumera,
+con el `Domain` del GPO, `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`,
 `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`, `Applied on a host but not in ntds.dit` y
 `In a host's Group Policy cache but not in ntds.dit`. En el caso de un GPO malicioso, una fila así puede ser la única
 evidencia. `TransactionLogHits` cuenta cada GUID de GPO en cada registro de transacciones, en UTF-16 y en ASCII;

@@ -77,6 +77,9 @@ logs were not replayed.
 
 ### GPOs
 
+- `Domain` is the GPO's domain. `PartialReplica` marks a global catalog's read-only copy of
+  another domain's GPO: it is listed, but its counts and its SYSVOL and host columns stay empty
+  (see the interpretation limits of [gpo-analysis](../commands/gpo-analysis.md)).
 - `Status`, `Flags`, `VersionNumber`, `UserVersion` and `ComputerVersion` as AD holds them. A half
   whose version is 0 has no settings for the client (`HalfEmpty` counts the accounts this leaves
   out).
@@ -98,7 +101,8 @@ logs were not replayed.
   `HostsApplied`, `HostsDenied`, `HostsNotListed` and `HostVersions`; `HostVersionDiffers` counts
   computers that applied a version other than AD's, which helps date a change.
 - `Tags`: `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`.
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`.
 
 ### Links
 
@@ -107,9 +111,11 @@ the highest precedence, the last entry). `LinkEnabled`, `Enforced`, `BlockInheri
 container's `gPOptions`) and `Applies`, which says whether the client uses the link: links on
 deleted containers, on `CN=` containers, disabled links and links to missing or deleted GPOs
 don't apply, and site links can't be decided offline. `DuplicateLink` marks a GPO listed again in
-the same `gPLink` (only its first entry counts). `LinksChanged`, `LinksChangedOn` and
-`LinksVersion` are the last change of the container's `gPLink`; `BlockInheritanceChanged` that of
-its `gPOptions`.
+the same `gPLink` (only its first entry counts). `PartialReplica` marks a link on a container of a
+global catalog's copy of another domain, or to a GPO of one, which isn't analyzed; a link to a GPO
+of a domain the database doesn't hold has the target `GPO of another domain`. `LinksChanged`,
+`LinksChangedOn` and `LinksVersion` are the last change of the container's `gPLink`;
+`BlockInheritanceChanged` that of its `gPOptions`.
 
 ### Permissions
 
@@ -164,9 +170,11 @@ the files' own NTFS times, use the volume's `$MFT`.
 
 `AppliedOnHosts` has one row per GPO in a computer's lists, from the records of
 `parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`,
-`User History`), with the applied version against AD's, the link, the computer's site, the key's
-last write time and the last processing times. `Orphans` lists `SYSVOL folder without a GPO in
-ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`, `Link to a GPO that
+`User History`), with the GPO's `Domain`, the applied version against AD's, the link, the
+computer's site, the key's last write time and the last processing times. `InAD` is `Yes`,
+`Deleted`, `No` or, for a GPO of a domain the database doesn't hold completely,
+`Other domain (not analyzed)`. `Orphans` lists, with the GPO's `Domain`, `SYSVOL folder without a
+GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`, `Link to a GPO that
 isn't in ntds.dit`, `Link to a deleted GPO`, `Applied on a host but not in ntds.dit` and `In a
 host's Group Policy cache but not in ntds.dit`. For a malicious GPO such a row can be the only
 evidence. `TransactionLogHits` counts each GPO GUID in each transaction log, in UTF-16 and ASCII;

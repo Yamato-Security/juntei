@@ -69,6 +69,9 @@ C:\Windows\System32\GroupPolicy\
 
 ### GPOs { #gpos }
 
+- `Domain` 是 GPO 所屬的網域。`PartialReplica` 標示通用類別目錄所保存的另一個網域之 GPO 唯讀副本：它會
+  被列出，但其計數以及 SYSVOL 與主機欄位都保持空白（請參閱 [gpo-analysis](../commands/gpo-analysis.md)
+  的判讀限制）。
 - `Status`、`Flags`、`VersionNumber`、`UserVersion` 與 `ComputerVersion` 為 AD 所保存的值。版本為 0
   的半部對用戶端而言沒有任何設定（`HalfEmpty` 計算因此被排除的帳戶數）。
 - `MachineExtensions` 與 `UserExtensions` 列出各半部所需的用戶端延伸。用戶端通常只會執行這些延伸。
@@ -87,7 +90,8 @@ C:\Windows\System32\GroupPolicy\
   `HostsNotListed` 與 `HostVersions`；`HostVersionDiffers` 計算套用了與 AD 不同版本的電腦數，有助於
   推定變更的日期。
 - `Tags`：`VersionMismatch`、`NoSysvolFolder`、`Unlinked`、`UnexpectedEditor`、`Deleted`、
-  `HostVersionDiffers`、`InTransactionLog`、`UnregisteredExtension`、`VersionZeroWithSettings`。
+  `HostVersionDiffers`、`InTransactionLog`、`UnregisteredExtension`、`VersionZeroWithSettings`、
+  `PartialReplica`。
 
 ### Links { #links }
 
@@ -95,7 +99,9 @@ C:\Windows\System32\GroupPolicy\
 最高，即最後一個項目）。另有 `LinkEnabled`、`Enforced`、`BlockInheritance`（容器的 `gPOptions`）與
 `Applies`，後者表示用戶端是否會使用該連結：已刪除容器上的連結、`CN=` 容器上的連結、已停用的連結，以及
 指向不存在或已刪除之 GPO 的連結都不會套用，而站台連結無法離線判定。`DuplicateLink` 標示在同一個
-`gPLink` 中再次列出的 GPO（只有其第一個項目有效）。`LinksChanged`、`LinksChangedOn` 與
+`gPLink` 中再次列出的 GPO（只有其第一個項目有效）。`PartialReplica` 標示通用類別目錄所保存的另一個
+網域副本中容器上的連結，或指向這類網域之 GPO 的連結，這些連結不會被分析；指向資料庫未保存之網域的 GPO
+的連結，其目標為 `GPO of another domain`。`LinksChanged`、`LinksChangedOn` 與
 `LinksVersion` 是容器 `gPLink` 的最後一次變更；`BlockInheritanceChanged` 則是其 `gPOptions` 的最後
 一次變更。
 
@@ -147,8 +153,10 @@ AD 中的名稱），後面接著 `Tags`。`RecordType` 說明讀取了什麼：
 ### AppliedOnHosts、Orphans 與交易記錄檔 { #appliedonhosts-orphans-and-the-transaction-logs }
 
 `AppliedOnHosts` 依據 `parse-registry group-policy` 的記錄，為電腦清單中的每個 GPO 各建立一列
-（`List`：`State`、`History`、`Shadow`、`DataStore`、`User History`），附上已套用的版本與 AD 版本的比較、
-連結、電腦的站台、機碼的最後寫入時間，以及最後一次處理的時間。`Orphans` 列出 `SYSVOL folder without a GPO in ntds.dit`、
+（`List`：`State`、`History`、`Shadow`、`DataStore`、`User History`），附上 GPO 的 `Domain`、已套用的版本與
+AD 版本的比較、連結、電腦的站台、機碼的最後寫入時間，以及最後一次處理的時間。`InAD` 為 `Yes`、`Deleted`、
+`No`，或在 GPO 屬於資料庫未完整保存的網域時為 `Other domain (not analyzed)`。`Orphans` 連同 GPO 的
+`Domain` 列出 `SYSVOL folder without a GPO in ntds.dit`、
 `SYSVOL folder of a deleted GPO`、`GPO without a SYSVOL folder`、
 `Link to a GPO that isn't in ntds.dit`、`Link to a deleted GPO`、
 `Applied on a host but not in ntds.dit` 與 `In a host's Group Policy cache but not in ntds.dit`。對惡意

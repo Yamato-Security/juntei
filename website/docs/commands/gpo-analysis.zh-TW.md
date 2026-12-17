@@ -130,6 +130,15 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   NETWORK、This Organization）不在模型範圍內。
 - 用戶端通常只會處理 GPO 在 AD 中的延伸清單所列出的用戶端延伸；SYSVOL 中含有未列出之延伸設定的 GPO，
   可能從未執行過。這要由主機證據與群組原則事件記錄來判定。
+- 身為通用類別目錄的網域控制站，也會保存樹系中其他網域的唯讀副本，而這些副本只含部分屬性集中的屬性。
+  其 GPO、容器與連結會被列出並設定 `PartialReplica`，但不會與 SYSVOL 或電腦比較，其使用者與電腦也不會
+  解析。請以每個網域本身某一台網域控制站的資料庫來分析該網域。
+- 每個網域都有自己的 Default Domain Policy 與 Default Domain Controllers Policy，而且其 GUID 在每個網域
+  中都相同，因此 GPO 資料夾與電腦的項目會依網域與 GUID 比對。`SYSVOL\domain\Policies` 會被視為網域
+  控制站本身所屬的網域；`SYSVOL\<domain>\Policies` 與快取的 `sysvol\<domain>\Policies` 則在路徑中指明
+  網域。電腦的項目會從 GPO 的 `DSPath`、其 SYSVOL 路徑或其連結取得網域，若都沒有，則取自電腦本身的 DN。
+  資料庫未完整保存之網域的項目，會在 `AppliedOnHosts` 中列為 `Other domain (not analyzed)`；這些項目不會
+  被計數，也不算是孤立項目。
 
 ## Dirty 資料庫 { #a-dirty-database }
 

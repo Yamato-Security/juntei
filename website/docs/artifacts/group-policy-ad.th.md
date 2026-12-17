@@ -72,6 +72,9 @@ dirty](../commands/gpo-analysis.md#a-dirty-database) สำหรับสำเ
 
 ### GPOs { #gpos }
 
+- `Domain` คือโดเมนของ GPO ส่วน `PartialReplica`
+  ทำเครื่องหมายสำเนาแบบอ่านอย่างเดียวของ GPO ของโดเมนอื่นที่อยู่ในแค็ตตาล็อกส่วนกลาง (global catalog)
+  โดย GPO นั้นจะถูกแสดงรายการ แต่จำนวนนับ รวมถึงคอลัมน์ SYSVOL และคอลัมน์โฮสต์ของ GPO นั้นจะว่างเปล่า (ดูข้อจำกัดในการตีความของ [gpo-analysis](../commands/gpo-analysis.md))
 - `Status`, `Flags`, `VersionNumber`, `UserVersion` และ `ComputerVersion` ตามที่ AD เก็บไว้ ส่วนของ GPO
   ที่มีเวอร์ชันเป็น 0 ไม่มีการตั้งค่าสำหรับไคลเอนต์ (`HalfEmpty` นับบัญชีที่ถูกตัดออกด้วยเหตุนี้)
 - `MachineExtensions` และ `UserExtensions` ระบุส่วนขยายฝั่งไคลเอนต์ที่แต่ละส่วนต้องใช้
@@ -92,7 +95,8 @@ dirty](../commands/gpo-analysis.md#a-dirty-database) สำหรับสำเ
   `HostsDenied`, `HostsNotListed` และ `HostVersions` ส่วน `HostVersionDiffers`
   นับคอมพิวเตอร์ที่นำเวอร์ชันอื่นที่ไม่ใช่ของ AD ไปใช้ ซึ่งช่วยระบุช่วงเวลาของการเปลี่ยนแปลงได้
 - `Tags`: `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`
 
 ### Links { #links }
 
@@ -100,8 +104,10 @@ dirty](../commands/gpo-analysis.md#a-dirty-database) สำหรับสำเ
 ลำดับความสำคัญสูงสุด ซึ่งคือรายการสุดท้าย) จากนั้นคือ `LinkEnabled`, `Enforced`, `BlockInheritance` (`gPOptions`
 ของคอนเทนเนอร์) และ `Applies` ซึ่งระบุว่าไคลเอนต์ใช้ลิงก์นั้นหรือไม่ ลิงก์บนคอนเทนเนอร์ที่ถูกลบ ลิงก์บนคอนเทนเนอร์ `CN=`
 ลิงก์ที่ปิดใช้งาน และลิงก์ไปยัง GPO ที่ไม่มีอยู่หรือถูกลบจะไม่มีผล ส่วนลิงก์ของไซต์ไม่สามารถตัดสินได้แบบออฟไลน์ `DuplicateLink`
-ทำเครื่องหมาย GPO ที่ถูกระบุซ้ำใน `gPLink` เดียวกัน (นับเฉพาะรายการแรก) `LinksChanged`, `LinksChangedOn` และ
-`LinksVersion` คือการเปลี่ยนแปลงครั้งล่าสุดของ `gPLink` ของคอนเทนเนอร์ ส่วน `BlockInheritanceChanged`
+ทำเครื่องหมาย GPO ที่ถูกระบุซ้ำใน `gPLink` เดียวกัน (นับเฉพาะรายการแรก) `PartialReplica`
+ทำเครื่องหมายลิงก์บนคอนเทนเนอร์ของสำเนาโดเมนอื่นในแค็ตตาล็อกส่วนกลาง หรือลิงก์ไปยัง GPO ของสำเนาดังกล่าว
+ซึ่งไม่ได้ถูกวิเคราะห์ ส่วนลิงก์ไปยัง GPO ของโดเมนที่ฐานข้อมูลไม่มีจะมีเป้าหมายเป็น `GPO of another domain` `LinksChanged`,
+`LinksChangedOn` และ `LinksVersion` คือการเปลี่ยนแปลงครั้งล่าสุดของ `gPLink` ของคอนเทนเนอร์ ส่วน `BlockInheritanceChanged`
 คือการเปลี่ยนแปลงครั้งล่าสุดของ `gPOptions`
 
 ### Permissions { #permissions }
@@ -154,8 +160,10 @@ SHA-256 เวลาของสำเนาที่เก็บรวบรว
 
 `AppliedOnHosts` มีหนึ่งแถวต่อหนึ่ง GPO ในรายการของคอมพิวเตอร์ โดยมาจากเรคคอร์ดของ `parse-registry group-policy`
 (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`)
-พร้อมเวอร์ชันที่นำไปใช้เทียบกับของ AD ลิงก์ ไซต์ของคอมพิวเตอร์ เวลาเขียนล่าสุดของคีย์ และเวลาการประมวลผลครั้งล่าสุด
-`Orphans` แสดงรายการ `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`,
+พร้อม `Domain` ของ GPO เวอร์ชันที่นำไปใช้เทียบกับของ AD ลิงก์ ไซต์ของคอมพิวเตอร์ เวลาเขียนล่าสุดของคีย์
+และเวลาการประมวลผลครั้งล่าสุด `InAD` มีค่าเป็น `Yes`, `Deleted`, `No` หรือสำหรับ GPO ของโดเมนที่ฐานข้อมูลมีไม่ครบถ้วน
+จะเป็น `Other domain (not analyzed)` `Orphans` แสดงรายการพร้อม `Domain` ของ GPO ได้แก่
+`SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`,
 `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`,
 `Applied on a host but not in ntds.dit` และ `In a host's Group Policy cache but not in ntds.dit`
 สำหรับ GPO ที่เป็นอันตราย แถวลักษณะนี้อาจเป็นหลักฐานเพียงอย่างเดียวที่มี `TransactionLogHits` นับ GUID ของ GPO

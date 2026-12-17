@@ -78,6 +78,9 @@ Zu einer Kopie, deren Protokolle nicht eingespielt wurden, siehe
 
 ### GPOs { #gpos }
 
+- `Domain` ist die Domäne des GPO. `PartialReplica` markiert die schreibgeschützte Kopie eines GPO einer anderen
+  Domäne in einem globalen Katalog: Sie wird aufgelistet, aber ihre Zählungen sowie ihre SYSVOL- und Host-Spalten
+  bleiben leer (siehe die Grenzen der Interpretation von [gpo-analysis](../commands/gpo-analysis.md)).
 - `Status`, `Flags`, `VersionNumber`, `UserVersion` und `ComputerVersion` geben die Werte so wieder, wie AD sie
   speichert. Eine Hälfte mit der Version 0 hat keine Einstellungen für den Client (`HalfEmpty` zählt die Konten,
   die dadurch herausfallen).
@@ -99,7 +102,8 @@ Zu einer Kopie, deren Protokolle nicht eingespielt wurden, siehe
   `HostsApplied`, `HostsDenied`, `HostsNotListed` und `HostVersions`; `HostVersionDiffers` zählt
   Computer, die eine andere Version als die in AD angewendet haben, was bei der Datierung einer Änderung hilft.
 - `Tags`: `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`.
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`.
 
 ### Links { #links }
 
@@ -109,8 +113,11 @@ die GPMC anzeigt (1 = die höchste Priorität, der letzte Eintrag). Dazu kommen 
 verwendet: Verknüpfungen auf gelöschten Containern und auf `CN=`-Containern, deaktivierte Verknüpfungen und
 Verknüpfungen zu fehlenden oder gelöschten GPOs gelten nicht, und über Standortverknüpfungen lässt sich offline
 nicht entscheiden. `DuplicateLink` markiert ein GPO, das im selben `gPLink` erneut aufgeführt ist (nur sein erster
-Eintrag zählt). `LinksChanged`, `LinksChangedOn` und `LinksVersion` beschreiben die letzte Änderung des
-`gPLink` des Containers, `BlockInheritanceChanged` die seines `gPOptions`.
+Eintrag zählt). `PartialReplica` markiert eine Verknüpfung auf einem Container der Kopie einer anderen Domäne in
+einem globalen Katalog oder zu einem GPO einer solchen Kopie, die nicht analysiert wird; eine Verknüpfung zu einem
+GPO einer Domäne, die die Datenbank nicht enthält, hat das Ziel `GPO of another domain`. `LinksChanged`,
+`LinksChangedOn` und `LinksVersion` beschreiben die letzte Änderung des `gPLink` des Containers,
+`BlockInheritanceChanged` die seines `gPOptions`.
 
 ### Permissions { #permissions }
 
@@ -165,9 +172,11 @@ Datei der Ordner auf, mit `Source` (`SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP c
 
 `AppliedOnHosts` hat eine Zeile pro GPO in den Listen eines Computers, aus den Datensätzen von
 `parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), mit der
-angewendeten Version im Vergleich zur Version in AD, der Verknüpfung, dem Standort des
-Computers, dem letzten Schreibzeitpunkt des Schlüssels und den Zeitpunkten der letzten Verarbeitung. `Orphans`
-listet `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`,
+`Domain` des GPO, der angewendeten Version im Vergleich zur Version in AD, der Verknüpfung, dem Standort des
+Computers, dem letzten Schreibzeitpunkt des Schlüssels und den Zeitpunkten der letzten Verarbeitung. `InAD` ist
+`Yes`, `Deleted`, `No` oder, bei einem GPO einer Domäne, die die Datenbank nicht vollständig enthält,
+`Other domain (not analyzed)`. `Orphans` listet mit der `Domain` des GPO `SYSVOL folder without a GPO in ntds.dit`,
+`SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`,
 `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`, `Applied on a host but not in ntds.dit` und
 `In a host's Group Policy cache but not in ntds.dit` auf. Bei einem bösartigen GPO kann eine solche Zeile der
 einzige Beweis sein. `TransactionLogHits` zählt jede GPO-GUID in jedem Transaktionsprotokoll, in UTF-16 und ASCII;

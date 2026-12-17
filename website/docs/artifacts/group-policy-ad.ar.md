@@ -76,6 +76,9 @@ C:\Windows\System32\GroupPolicy\
 
 ### GPOs { #gpos }
 
+- `Domain` هو مجال GPO. ويَسِم `PartialReplica` نسخة للقراءة فقط في الكتالوج العمومي (global catalog)
+  من كائن GPO تابع لمجال آخر: فهي تُسرد، لكن أعدادها وأعمدة SYSVOL والمضيفين الخاصة بها تبقى فارغة (راجع
+  حدود التفسير في [gpo-analysis](../commands/gpo-analysis.md)).
 - `Status` و`Flags` و`VersionNumber` و`UserVersion` و`ComputerVersion` كما يحتفظ بها AD. والنصف الذي
   إصداره 0 لا يحتوي على إعدادات للعميل (ويعدّ `HalfEmpty` الحسابات التي يستبعدها ذلك).
 - يسمّي `MachineExtensions` و`UserExtensions` ملحقات جانب العميل التي يحتاجها النصفان. ولا يشغّل العميل
@@ -96,7 +99,8 @@ C:\Windows\System32\GroupPolicy\
   و`HostsApplied` و`HostsDenied` و`HostsNotListed` و`HostVersions`؛ ويعدّ `HostVersionDiffers` أجهزة
   الكمبيوتر التي طبّقت إصدارًا غير إصدار AD، وهو ما يساعد على تأريخ التغيير.
 - `Tags`: `VersionMismatch`، `NoSysvolFolder`، `Unlinked`، `UnexpectedEditor`، `Deleted`،
-  `HostVersionDiffers`، `InTransactionLog`، `UnregisteredExtension`، `VersionZeroWithSettings`.
+  `HostVersionDiffers`، `InTransactionLog`، `UnregisteredExtension`، `VersionZeroWithSettings`،
+  `PartialReplica`.
 
 ### Links { #links }
 
@@ -105,7 +109,10 @@ C:\Windows\System32\GroupPolicy\
 `gPOptions` للحاوية) و`Applies`، الذي يذكر ما إذا كان العميل يستخدم الارتباط: فالارتباطات الموجودة على
 حاويات محذوفة أو على حاويات `CN=`، والارتباطات المعطّلة، والارتباطات بكائنات GPO مفقودة أو محذوفة لا
 تنطبق، ولا يمكن الحسم في ارتباطات المواقع دون اتصال. ويَسِم `DuplicateLink` كائن GPO المدرج مرة أخرى في
-`gPLink` نفسه (لا يُحتسب إلا إدخاله الأول). و`LinksChanged` و`LinksChangedOn` و`LinksVersion` هي آخر
+`gPLink` نفسه (لا يُحتسب إلا إدخاله الأول). ويَسِم `PartialReplica` الارتباط الموجود على حاوية من
+نسخة الكتالوج العمومي لمجال آخر، أو الارتباط بكائن GPO من تلك النسخة، وهو ارتباط لا يُحلَّل؛ أما الارتباط
+بكائن GPO من مجال لا تحتفظ به قاعدة البيانات فيكون هدفه `GPO of another domain`. و`LinksChanged`
+و`LinksChangedOn` و`LinksVersion` هي آخر
 تغيير لـ `gPLink` الخاص بالحاوية؛ و`BlockInheritanceChanged` آخر تغيير لـ `gPOptions` الخاص بها.
 
 ### Permissions { #permissions }
@@ -158,8 +165,10 @@ Policy وعبر أي مجموعات، مثل `alice -> CORP\Helpdesk -> CORP\IT`
 
 يحتوي `AppliedOnHosts` على صف واحد لكل GPO في قوائم كمبيوتر ما، من سجلات
 `parse-registry group-policy` (`List`: `State` و`History` و`Shadow` و`DataStore`
-و`User History`)، مع الإصدار المطبّق مقارنةً بإصدار AD، والارتباط، وموقع الكمبيوتر، ووقت آخر
-كتابة للمفتاح، وأوقات آخر معالجة. ويسرد `Orphans` القيم `SYSVOL folder without a GPO in ntds.dit`
+و`User History`)، مع `Domain` الخاص بـ GPO، والإصدار المطبّق مقارنةً بإصدار AD، والارتباط، وموقع
+الكمبيوتر، ووقت آخر كتابة للمفتاح، وأوقات آخر معالجة. وتكون قيمة `InAD` هي `Yes` أو `Deleted` أو `No`،
+أو `Other domain (not analyzed)` لكائن GPO من مجال لا تحتفظ به قاعدة البيانات كاملًا. ويسرد `Orphans`،
+مع `Domain` الخاص بـ GPO، القيم `SYSVOL folder without a GPO in ntds.dit`
 و`SYSVOL folder of a deleted GPO` و`GPO without a SYSVOL folder` و`Link to a GPO that isn't in ntds.dit`
 و`Link to a deleted GPO` و`Applied on a host but not in ntds.dit`
 و`In a host's Group Policy cache but not in ntds.dit`. وفي حالة GPO خبيث، قد يكون مثل هذا الصف هو الدليل

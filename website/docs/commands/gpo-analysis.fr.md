@@ -148,6 +148,18 @@ est vide (seule la table Affected peut être omise sur demande) :
 - Les clients ne traitent normalement que les extensions côté client que nomment les listes d'extensions du GPO dans
   AD ; un GPO dont le dossier SYSVOL contient des paramètres pour une extension non listée ne s'est peut-être jamais
   exécuté. Les preuves des hôtes et les journaux d'événements de stratégie de groupe permettent de trancher.
+- Un contrôleur de domaine qui est aussi catalogue global contient en outre des copies en lecture seule des autres
+  domaines de la forêt, avec seulement les attributs du jeu d'attributs partiel. Leurs GPO, conteneurs et liens sont
+  listés avec `PartialReplica` défini, mais ils ne sont comparés ni avec SYSVOL ni avec les ordinateurs, et leurs
+  utilisateurs et ordinateurs ne sont pas résolus. Analysez chaque domaine avec la base de données de l'un de ses
+  propres contrôleurs de domaine.
+- Chaque domaine a ses propres Default Domain Policy et Default Domain Controllers Policy, avec les mêmes GUID dans
+  tous les domaines ; les dossiers de GPO et les entrées des ordinateurs sont donc associés par domaine et par GUID.
+  `SYSVOL\domain\Policies` est rattaché au domaine du contrôleur de domaine lui-même ;
+  `SYSVOL\<domain>\Policies` et le `sysvol\<domain>\Policies` du cache nomment le domaine. L'entrée d'un ordinateur
+  tire son domaine du `DSPath` du GPO, de son chemin SYSVOL ou de son lien, sinon du DN de l'ordinateur lui-même.
+  Les entrées des domaines que la base de données ne contient pas entièrement sont listées dans `AppliedOnHosts`
+  comme `Other domain (not analyzed)` ; elles ne sont pas comptées et ne sont pas considérées comme orphelines.
 
 ## Une base de données « dirty » { #a-dirty-database }
 

@@ -74,6 +74,9 @@ C:\Windows\System32\GroupPolicy\
 
 ### GPOs { #gpos }
 
+- `Domain`은 GPO의 도메인입니다. `PartialReplica`는 글로벌 카탈로그가 보관하는 다른 도메인 GPO의 읽기 전용
+  사본을 표시합니다. 이 GPO는 나열되지만 개수와 SYSVOL 및 호스트 열은 비어 있습니다
+  ([gpo-analysis](../commands/gpo-analysis.md)의 해석의 한계 참조).
 - `Status`, `Flags`, `VersionNumber`, `UserVersion`, `ComputerVersion`은 AD에 보관된 그대로입니다.
   버전이 0인 부분에는 클라이언트가 사용할 설정이 없습니다(`HalfEmpty`는 이 때문에 제외되는 계정 수를
   셉니다).
@@ -95,8 +98,8 @@ C:\Windows\System32\GroupPolicy\
   `HostsNotListed`, `HostVersions`가 채워집니다. `HostVersionDiffers`는 AD와 다른 버전을 적용한 컴퓨터
   수를 세며, 변경 시점을 추정하는 데 도움이 됩니다.
 - `Tags`에는 `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`가
-  있습니다.
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`가 있습니다.
 
 ### Links { #links }
 
@@ -106,6 +109,9 @@ C:\Windows\System32\GroupPolicy\
 있습니다. 삭제된 컨테이너의 링크, `CN=` 컨테이너의 링크, 사용하지 않도록 설정된 링크, 존재하지
 않거나 삭제된 GPO에 대한 링크는 적용되지 않으며, 사이트 링크는 오프라인으로 판단할 수 없습니다.
 `DuplicateLink`는 같은 `gPLink`에 다시 나열된 GPO를 표시합니다(첫 번째 항목만 유효합니다).
+`PartialReplica`는 글로벌 카탈로그가 보관하는 다른 도메인 사본의 컨테이너에 있는 링크 또는 그런 도메인의
+GPO에 대한 링크를 표시하며, 이런 링크는 분석되지 않습니다. 데이터베이스가 보관하지 않은 도메인의 GPO에 대한
+링크는 대상이 `GPO of another domain`입니다.
 `LinksChanged`, `LinksChangedOn`, `LinksVersion`은 컨테이너 `gPLink`의 마지막 변경이고,
 `BlockInheritanceChanged`는 `gPOptions`의 마지막 변경입니다.
 
@@ -160,8 +166,10 @@ NTFS 시간은 볼륨의 `$MFT`를 사용하십시오.
 ### AppliedOnHosts, Orphans 및 트랜잭션 로그 { #appliedonhosts-orphans-and-the-transaction-logs }
 
 `AppliedOnHosts`에는 `parse-registry group-policy`의 레코드에서 가져온, 컴퓨터의 목록(`List`: `State`,
-`History`, `Shadow`, `DataStore`, `User History`)에 있는 GPO마다 한 행이 있으며, AD 버전과 비교한 적용 버전,
-링크, 컴퓨터의 사이트, 키의 마지막 쓰기 시간, 마지막 처리 시간을 담습니다. `Orphans`는 `SYSVOL folder without a GPO in ntds.dit`,
+`History`, `Shadow`, `DataStore`, `User History`)에 있는 GPO마다 한 행이 있으며, GPO의 `Domain`, AD 버전과
+비교한 적용 버전, 링크, 컴퓨터의 사이트, 키의 마지막 쓰기 시간, 마지막 처리 시간을 담습니다. `InAD`는 `Yes`,
+`Deleted`, `No`이거나, 데이터베이스가 완전히 보관하지 않은 도메인의 GPO인 경우
+`Other domain (not analyzed)`입니다. `Orphans`는 GPO의 `Domain`과 함께 `SYSVOL folder without a GPO in ntds.dit`,
 `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`,
 `Link to a deleted GPO`, `Applied on a host but not in ntds.dit`,
 `In a host's Group Policy cache but not in ntds.dit`를 나열합니다. 악성 GPO의 경우 이런 행이 유일한 증거일

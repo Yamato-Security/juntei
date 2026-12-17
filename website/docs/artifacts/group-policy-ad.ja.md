@@ -43,17 +43,18 @@ C:\Windows\System32\GroupPolicy\
 
 ### GPOs { #gpos }
 
+- `Domain` は GPO のドメインです。`PartialReplica` は、グローバル カタログが保持している、ほかのドメインの GPO の読み取り専用のコピーを示します。一覧には含めますが、数と、SYSVOL およびホストの列は空のままです ([gpo-analysis](../commands/gpo-analysis.md) の解釈の限界を参照してください)。
 - `Status`、`Flags`、`VersionNumber`、`UserVersion`、`ComputerVersion` は、AD が保持しているとおりの値です。バージョンが 0 の構成には、クライアント向けの設定がありません (`HalfEmpty` は、これによって除外されるアカウントを数えます)。
 - `MachineExtensions` と `UserExtensions` は、各構成が必要とするクライアント側の拡張機能を示します。クライアントは通常、これらだけを実行します。
 - `Created` と `Changed` は `whenCreated` と `whenChanged` です。`VersionChanged`、`FlagsChanged`、`PermissionsChanged`、`MachineExtensionsChanged`、`UserExtensionsChanged`、`WMI-FilterLinkChanged`、`FileSysPathChanged`、`NameChanged` は、レプリケーション メタデータから得た各属性の最後の変更です。`LastChangeDC` は、それらのうち最新の変更を行ったドメイン コントローラーです。
 - `Links` は有効なリンクを数え、`LinkedTo` はすべてのリンクを列挙します。`InScopeUsers` と `InScopeComputers` はリンクの下にあるアカウントを、`AffectedUsers` と `AffectedComputers` は GPO が適用されるアカウントを数えます。`DeniedBySecurityFiltering`、`NotGranted`、`HalfDisabled`、`HalfEmpty` はそれ以外のアカウントを、`WMI-FilterPass`、`WMI-FilterFail`、`WMI-FilterUnknown` は WMI フィルターの推定結果を数えます。
 - SYSVOL がある場合は、`SysvolFolder`、`SysvolVersion` (構成ごとのバージョンを含みます)、`VersionMismatch` があります。`GPT.INI` のバージョンが AD のバージョンと異なる場合は、SYSVOL がグループ ポリシーのツールを使わずに編集された可能性があります。`UnregisteredExtensions` は、SYSVOL の内容が必要とするものの、AD に記載されていない拡張機能を列挙します。
 - 収集済みのコンピューターがある場合は、`CacheVersions` (各コンピューターのキャッシュにあるバージョン)、`HostsApplied`、`HostsDenied`、`HostsNotListed`、`HostVersions` があります。`HostVersionDiffers` は AD とは異なるバージョンを適用したコンピューターを数えます。これは変更の日時を絞り込むのに役立ちます。
-- `Tags` は `VersionMismatch`、`NoSysvolFolder`、`Unlinked`、`UnexpectedEditor`、`Deleted`、`HostVersionDiffers`、`InTransactionLog`、`UnregisteredExtension`、`VersionZeroWithSettings` です。
+- `Tags` は `VersionMismatch`、`NoSysvolFolder`、`Unlinked`、`UnexpectedEditor`、`Deleted`、`HostVersionDiffers`、`InTransactionLog`、`UnregisteredExtension`、`VersionZeroWithSettings`、`PartialReplica` です。
 
 ### Links { #links }
 
-`gPLink` のエントリごとに、保存されている順序 (`Position`) で 1 行です。`LinkOrder` は GPMC が表示する順序です (1 が最も優先順位が高く、最後のエントリです)。ほかに `LinkEnabled`、`Enforced`、`BlockInheritance` (コンテナーの `gPOptions`)、および、クライアントがそのリンクを使うかどうかを示す `Applies` があります。削除されたコンテナーや `CN=` コンテナーのリンク、無効なリンク、存在しない GPO または削除された GPO へのリンクは適用されず、サイトのリンクはオフラインでは判断できません。`DuplicateLink` は、同じ `gPLink` に重ねて記載された GPO を示します (最初のエントリだけが有効です)。`LinksChanged`、`LinksChangedOn`、`LinksVersion` はコンテナーの `gPLink` の最後の変更を、`BlockInheritanceChanged` は `gPOptions` の最後の変更を示します。
+`gPLink` のエントリごとに、保存されている順序 (`Position`) で 1 行です。`LinkOrder` は GPMC が表示する順序です (1 が最も優先順位が高く、最後のエントリです)。ほかに `LinkEnabled`、`Enforced`、`BlockInheritance` (コンテナーの `gPOptions`)、および、クライアントがそのリンクを使うかどうかを示す `Applies` があります。削除されたコンテナーや `CN=` コンテナーのリンク、無効なリンク、存在しない GPO または削除された GPO へのリンクは適用されず、サイトのリンクはオフラインでは判断できません。`DuplicateLink` は、同じ `gPLink` に重ねて記載された GPO を示します (最初のエントリだけが有効です)。`PartialReplica` は、グローバル カタログが保持している、ほかのドメインのコピーにあるコンテナーのリンク、またはそのようなドメインの GPO へのリンクを示します。これらは分析しません。データベースが保持していないドメインの GPO へのリンクは、リンク先が `GPO of another domain` になります。`LinksChanged`、`LinksChangedOn`、`LinksVersion` はコンテナーの `gPLink` の最後の変更を、`BlockInheritanceChanged` は `gPOptions` の最後の変更を示します。
 
 ### Permissions { #permissions }
 
@@ -73,7 +74,7 @@ GPO、リンクしているコンテナー (`gPLink` と `gPOptions` のみ)、W
 
 ### AppliedOnHosts、Orphans、トランザクション ログ { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts` には、`parse-registry group-policy` のレコードから得た、コンピューターのリスト (`List`: `State`、`History`、`Shadow`、`DataStore`、`User History`) にある GPO ごとに 1 行あります。AD のバージョンと比較した適用済みのバージョン、リンク、コンピューターのサイト、キーの最終書き込み時刻、最後の処理時刻を含みます。`Orphans` は、`SYSVOL folder without a GPO in ntds.dit`、`SYSVOL folder of a deleted GPO`、`GPO without a SYSVOL folder`、`Link to a GPO that isn't in ntds.dit`、`Link to a deleted GPO`、`Applied on a host but not in ntds.dit`、`In a host's Group Policy cache but not in ntds.dit` を列挙します。悪意のある GPO では、このような行が唯一の証拠になることがあります。`TransactionLogHits` は、各トランザクション ログでの各 GPO の GUID の出現回数を、UTF-16 と ASCII で数えます。`ntds.dit` にない GUID の場合、その GPO のオブジェクトは再生されていないログにしか存在しない可能性があります。
+`AppliedOnHosts` には、`parse-registry group-policy` のレコードから得た、コンピューターのリスト (`List`: `State`、`History`、`Shadow`、`DataStore`、`User History`) にある GPO ごとに 1 行あります。GPO の `Domain`、AD のバージョンと比較した適用済みのバージョン、リンク、コンピューターのサイト、キーの最終書き込み時刻、最後の処理時刻を含みます。`InAD` は `Yes`、`Deleted`、`No` のいずれかで、データベースが完全には保持していないドメインの GPO の場合は `Other domain (not analyzed)` です。`Orphans` は、GPO の `Domain` とともに、`SYSVOL folder without a GPO in ntds.dit`、`SYSVOL folder of a deleted GPO`、`GPO without a SYSVOL folder`、`Link to a GPO that isn't in ntds.dit`、`Link to a deleted GPO`、`Applied on a host but not in ntds.dit`、`In a host's Group Policy cache but not in ntds.dit` を列挙します。悪意のある GPO では、このような行が唯一の証拠になることがあります。`TransactionLogHits` は、各トランザクション ログでの各 GPO の GUID の出現回数を、UTF-16 と ASCII で数えます。`ntds.dit` にない GUID の場合、その GPO のオブジェクトは再生されていないログにしか存在しない可能性があります。
 
 ## 分析時の注意点 { #analyst-cautions }
 

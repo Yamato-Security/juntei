@@ -77,6 +77,9 @@ oynatılmamış bir kopya için bkz. [Kirli bir veritabanı](../commands/gpo-ana
 
 ### GPOs { #gpos }
 
+- `Domain`, GPO'nun etki alanıdır. `PartialReplica`, başka bir etki alanına ait bir GPO'nun genel
+  katalogdaki salt okunur kopyasını işaretler: bu kopya listelenir, ancak sayıları ile SYSVOL ve bilgisayar
+  sütunları boş kalır (bkz. [gpo-analysis](../commands/gpo-analysis.md) sayfasının yorumlama sınırları).
 - `Status`, `Flags`, `VersionNumber`, `UserVersion` ve `ComputerVersion`, AD'de tutulduğu haliyledir.
   Sürümü 0 olan bir yarının istemci için ayarı yoktur (`HalfEmpty` bunun dışarıda bıraktığı hesapları
   sayar).
@@ -98,7 +101,8 @@ oynatılmamış bir kopya için bkz. [Kirli bir veritabanı](../commands/gpo-ana
   `HostsDenied`, `HostsNotListed` ve `HostVersions`; `HostVersionDiffers`, AD'dekinden farklı bir sürümü
   uygulamış bilgisayarları sayar ve bir değişikliği tarihlendirmeye yardımcı olur.
 - `Tags`: `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`.
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`.
 
 ### Bağlantılar (Links) { #links }
 
@@ -108,6 +112,9 @@ sıradır (1 = en yüksek öncelik, son girdi). `LinkEnabled`, `Enforced`, `Bloc
 kapsayıcılardaki ve `CN=` kapsayıcılarındaki bağlantılar, devre dışı bağlantılar ve eksik ya da silinmiş
 GPO'lara giden bağlantılar uygulanmaz; site bağlantılarına ise çevrimdışı karar verilemez. `DuplicateLink`,
 aynı `gPLink` içinde yeniden listelenen bir GPO'yu işaretler (yalnızca ilk girdisi geçerlidir).
+`PartialReplica`, başka bir etki alanının genel katalogdaki kopyasına ait bir kapsayıcıdaki ya da böyle bir
+kopyanın GPO'suna giden ve analiz edilmeyen bir bağlantıyı işaretler; veritabanının tutmadığı bir etki
+alanının GPO'suna giden bağlantının hedefi `GPO of another domain` olur.
 `LinksChanged`, `LinksChangedOn` ve `LinksVersion` kapsayıcının `gPLink` değerinin son değişikliğidir;
 `BlockInheritanceChanged` ise `gPOptions` değerinin son değişikliğidir.
 
@@ -165,9 +172,12 @@ etiketleriyle listeler; dosyaların kendi NTFS zamanları için birimin `$MFT` d
 ### AppliedOnHosts, Orphans ve işlem günlükleri { #appliedonhosts-orphans-and-the-transaction-logs }
 
 `AppliedOnHosts`, `parse-registry group-policy` kayıtlarından alınarak bir bilgisayarın listelerindeki
-(`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`) her GPO için bir satır içerir; AD'dekiyle karşılaştırılan uygulanmış sürüm,
-bağlantı, bilgisayarın sitesi, anahtarın son yazılma zamanı ve son işleme zamanları da yer alır.
-`Orphans`; `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`,
+(`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`) her GPO için bir satır içerir; GPO'nun
+`Domain` değeri, AD'dekiyle karşılaştırılan uygulanmış sürüm, bağlantı, bilgisayarın sitesi, anahtarın son
+yazılma zamanı ve son işleme zamanları da yer alır. `InAD` değeri `Yes`, `Deleted`, `No` ya da
+veritabanının tam olarak tutmadığı bir etki alanına ait GPO için `Other domain (not analyzed)` olur.
+`Orphans`, GPO'nun `Domain` değeriyle birlikte `SYSVOL folder without a GPO in ntds.dit`,
+`SYSVOL folder of a deleted GPO`,
 `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`,
 `Applied on a host but not in ntds.dit` ve `In a host's Group Policy cache but not in ntds.dit`
 durumlarını listeler. Kötü amaçlı bir GPO için böyle bir satır tek kanıt olabilir. `TransactionLogHits`,

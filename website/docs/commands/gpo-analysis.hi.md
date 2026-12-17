@@ -143,6 +143,17 @@ parsers से पढ़ी जाती हैं; देखें
 - Clients सामान्यतः केवल वही client-side extensions process करते हैं जिनके नाम GPO की AD extension lists में
   हैं; जिस GPO के SYSVOL में किसी असूचीबद्ध extension की settings हैं, वह शायद कभी चला ही न हो। इसका निर्णय host
   evidence और समूह नीति event logs करते हैं।
+- जो domain controller global catalog भी है, वह forest के अन्य domains की read-only copies भी रखता है, जिनमें केवल
+  partial attribute set के attributes होते हैं। उनके GPOs, containers और links `PartialReplica` set करके सूचीबद्ध
+  किए जाते हैं, लेकिन उनकी तुलना SYSVOL या computers से नहीं की जाती, और उनके उपयोगकर्ता और computers resolve नहीं
+  किए जाते। हर domain का विश्लेषण उसके अपने किसी domain controller के database से करें।
+- हर domain की अपनी Default Domain Policy और Default Domain Controllers Policy होती है, जिनके GUIDs हर domain में
+  एक जैसे होते हैं, इसलिए GPO folders और computers की entries का मिलान domain और GUID से किया जाता है।
+  `SYSVOL\domain\Policies` को domain controller का अपना domain माना जाता है; `SYSVOL\<domain>\Policies` और cache
+  का `sysvol\<domain>\Policies` domain का नाम बताते हैं। किसी computer की entry अपना domain GPO के `DSPath`, उसके
+  SYSVOL path या उसके link से लेती है, अन्यथा computer के अपने DN से। जिन domains को database पूरी तरह नहीं रखता,
+  उनकी entries `AppliedOnHosts` में `Other domain (not analyzed)` के रूप में सूचीबद्ध की जाती हैं; उन्हें गिना नहीं
+  जाता और वे orphans नहीं होतीं।
 
 ## Dirty database { #a-dirty-database }
 

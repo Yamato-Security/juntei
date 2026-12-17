@@ -81,6 +81,10 @@ SYSVOL ကို တူညီသော domain controller မှ စုဆော�
 
 ### GPOs { #gpos }
 
+- `Domain` သည် GPO ၏ domain ဖြစ်သည်။ `PartialReplica` သည် global catalog တွင်ရှိသော အခြား domain ၏ GPO ၏
+  read-only မိတ္တူကို အမှတ်အသားပြုသည်- ၎င်းကို စာရင်းပြုစုသော်လည်း ၎င်း၏ အရေအတွက်များနှင့် ၎င်း၏ SYSVOL နှင့်
+  host column များသည် ဗလာ ဖြစ်နေသည် ([gpo-analysis](../commands/gpo-analysis.md) ၏ အဓိပ္ပာယ်ဖွင့်ဆိုမှု
+  ကန့်သတ်ချက်များကို ကြည့်ပါ)။
 - `Status`၊ `Flags`၊ `VersionNumber`၊ `UserVersion` နှင့် `ComputerVersion` တို့ကို AD သိမ်းထားသည့်အတိုင်း
   ပြသည်။ Version 0 ဖြစ်သော အပိုင်းတွင် client အတွက် setting မရှိပါ (`HalfEmpty` သည် ဤအကြောင်းကြောင့်
   ချန်လှပ်ခံရသော account များကို ရေတွက်သည်)။
@@ -105,7 +109,8 @@ SYSVOL ကို တူညီသော domain controller မှ စုဆော�
   မှလွဲ၍ အခြား version ကို apply လုပ်ခဲ့သော ကွန်ပျူတာများကို ရေတွက်ပြီး ၎င်းသည် ပြောင်းလဲမှုတစ်ခု၏ အချိန်ကို
   ခန့်မှန်းရာတွင် အထောက်အကူ ဖြစ်သည်။
 - `Tags`: `VersionMismatch`၊ `NoSysvolFolder`၊ `Unlinked`၊ `UnexpectedEditor`၊ `Deleted`၊
-  `HostVersionDiffers`၊ `InTransactionLog`၊ `UnregisteredExtension`၊ `VersionZeroWithSettings`။
+  `HostVersionDiffers`၊ `InTransactionLog`၊ `UnregisteredExtension`၊ `VersionZeroWithSettings`၊
+  `PartialReplica`။
 
 ### Links { #links }
 
@@ -115,7 +120,9 @@ GPMC ပြသသည့် အစီအစဉ် ဖြစ်သည် (1 = အ�
 ပါဝင်သည်- ဖျက်ထားသော container များပေါ်ရှိ link များ၊ `CN=` container များပေါ်ရှိ link များ၊ disable လုပ်ထားသော
 link များနှင့် မရှိသော သို့မဟုတ် ဖျက်ထားသော GPO များသို့ ညွှန်သော link များ မသက်ရောက်ပါ။ site link များကို offline
 ဆုံးဖြတ်၍ မရပါ။ `DuplicateLink` သည် တူညီသော `gPLink` တွင် ထပ်မံ စာရင်းဝင်နေသော GPO ကို အမှတ်အသားပြုသည် (၎င်း၏
-ပထမ entry ကိုသာ ထည့်တွက်သည်)။ `LinksChanged`၊ `LinksChangedOn` နှင့် `LinksVersion` တို့သည် container ၏ `gPLink`
+ပထမ entry ကိုသာ ထည့်တွက်သည်)။ `PartialReplica` သည် global catalog တွင်ရှိသော အခြား domain ၏ မိတ္တူရှိ container
+ပေါ်ရှိ link သို့မဟုတ် ထိုမိတ္တူ၏ GPO သို့ ညွှန်သော link ကို အမှတ်အသားပြုပြီး ၎င်းကို ခွဲခြမ်းစိတ်ဖြာခြင်း မပြုပါ။
+Database တွင် မရှိသော domain ၏ GPO သို့ ညွှန်သော link ၏ target သည် `GPO of another domain` ဖြစ်သည်။ `LinksChanged`၊ `LinksChangedOn` နှင့် `LinksVersion` တို့သည် container ၏ `gPLink`
 ၏ နောက်ဆုံး ပြောင်းလဲမှု ဖြစ်ပြီး `BlockInheritanceChanged` သည် ၎င်း၏ `gPOptions` ၏ နောက်ဆုံး ပြောင်းလဲမှု ဖြစ်သည်။
 
 ### Permissions { #permissions }
@@ -172,9 +179,10 @@ local policy ၏ ကွန်ပျူတာ) နှင့် `GPO` (AD ရှ�
 ### AppliedOnHosts၊ Orphans နှင့် transaction log များ { #appliedonhosts-orphans-and-the-transaction-logs }
 
 `AppliedOnHosts` တွင် `parse-registry group-policy` ၏ record များမှ ကွန်ပျူတာ၏ list များ (`List`: `State`၊
-`History`၊ `Shadow`၊ `DataStore`၊ `User History`) ရှိ GPO တစ်ခုလျှင် row တစ်ခု ရှိပြီး AD ၏ version နှင့်
-နှိုင်းယှဉ်ထားသော apply လုပ်ခဲ့သည့် version၊ link၊
-ကွန်ပျူတာ၏ site၊ key ၏ last write time နှင့် နောက်ဆုံး processing အချိန်များ ပါဝင်သည်။ `Orphans` သည်
+`History`၊ `Shadow`၊ `DataStore`၊ `User History`) ရှိ GPO တစ်ခုလျှင် row တစ်ခု ရှိပြီး GPO ၏ `Domain`၊ AD ၏
+version နှင့် နှိုင်းယှဉ်ထားသော apply လုပ်ခဲ့သည့် version၊ link၊ ကွန်ပျူတာ၏ site၊ key ၏ last write time နှင့်
+နောက်ဆုံး processing အချိန်များ ပါဝင်သည်။ `InAD` သည် `Yes`၊ `Deleted`၊ `No` သို့မဟုတ် database က အပြည့်အစုံ
+မသိမ်းထားသော domain ၏ GPO အတွက် `Other domain (not analyzed)` ဖြစ်သည်။ `Orphans` သည် GPO ၏ `Domain` နှင့်အတူ
 `SYSVOL folder without a GPO in ntds.dit`၊ `SYSVOL folder of a deleted GPO`၊ `GPO without a SYSVOL folder`၊
 `Link to a GPO that isn't in ntds.dit`၊ `Link to a deleted GPO`၊ `Applied on a host but not in ntds.dit` နှင့်
 `In a host's Group Policy cache but not in ntds.dit` တို့ကို စာရင်းပြုစုသည်။ အန္တရာယ်ရှိသော GPO အတွက် ထိုကဲ့သို့သော

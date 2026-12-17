@@ -78,6 +78,9 @@ foram reproduzidos.
 
 ### GPOs { #gpos }
 
+- `Domain` é o domínio do GPO. `PartialReplica` marca a cópia somente leitura que um catálogo global tem do
+  GPO de outro domínio: ela é listada, mas suas contagens e suas colunas de SYSVOL e de host ficam vazias
+  (veja os limites da interpretação do [gpo-analysis](../commands/gpo-analysis.md)).
 - `Status`, `Flags`, `VersionNumber`, `UserVersion` e `ComputerVersion` como o AD os guarda. Uma metade
   cuja versão é 0 não tem configurações para o cliente (`HalfEmpty` conta as contas que isso deixa de
   fora).
@@ -99,7 +102,8 @@ foram reproduzidos.
   `HostsApplied`, `HostsDenied`, `HostsNotListed` e `HostVersions`; `HostVersionDiffers` conta os
   computadores que aplicaram uma versão diferente da do AD, o que ajuda a datar uma alteração.
 - `Tags`: `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`.
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`.
 
 ### Vínculos (Links) { #links }
 
@@ -108,8 +112,11 @@ mostra (1 = a maior precedência, a última entrada). `LinkEnabled`, `Enforced`,
 `gPOptions` do contêiner) e `Applies`, que indica se o cliente usa o vínculo: vínculos em contêineres
 excluídos ou em contêineres `CN=`, vínculos desabilitados e vínculos para GPOs ausentes ou excluídos não se
 aplicam, e vínculos de site não podem ser decididos offline. `DuplicateLink` marca um GPO listado novamente
-no mesmo `gPLink` (só a primeira entrada conta). `LinksChanged`, `LinksChangedOn` e `LinksVersion` são a
-última alteração do `gPLink` do contêiner; `BlockInheritanceChanged`, a do seu `gPOptions`.
+no mesmo `gPLink` (só a primeira entrada conta). `PartialReplica` marca um vínculo em um contêiner da cópia
+de outro domínio mantida por um catálogo global, ou para um GPO de uma dessas cópias, que não é analisada; um
+vínculo para um GPO de um domínio que o banco de dados não contém tem o destino `GPO of another domain`.
+`LinksChanged`, `LinksChangedOn` e `LinksVersion` são a última alteração do `gPLink` do contêiner;
+`BlockInheritanceChanged`, a do seu `gPOptions`.
 
 ### Permissões (Permissions) { #permissions }
 
@@ -164,10 +171,11 @@ do volume.
 ### AppliedOnHosts, Orphans e os logs de transação { #appliedonhosts-orphans-and-the-transaction-logs }
 
 `AppliedOnHosts` tem uma linha por GPO nas listas de um computador, a partir dos registros do
-`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), com a
-versão aplicada em relação à do AD, o vínculo, o site do computador, o horário da
-última gravação da chave e os horários do último processamento. `Orphans` lista
-`SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`,
+`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), com o
+`Domain` do GPO, a versão aplicada em relação à do AD, o vínculo, o site do computador, o horário da
+última gravação da chave e os horários do último processamento. `InAD` é `Yes`, `Deleted`, `No` ou, para um
+GPO de um domínio que o banco de dados não contém por completo, `Other domain (not analyzed)`. `Orphans` lista,
+com o `Domain` do GPO, `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`,
 `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`, `Applied on a host but not in ntds.dit` e
 `In a host's Group Policy cache but not in ntds.dit`. Para um GPO malicioso, uma linha dessas pode ser a
 única evidência. `TransactionLogHits` conta cada GUID de GPO em cada log de transação, em UTF-16 e ASCII;

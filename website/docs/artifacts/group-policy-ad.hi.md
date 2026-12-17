@@ -74,6 +74,9 @@ controller से संग्रहित करें, और अन्य com
 
 ### GPOs { #gpos }
 
+- `Domain` GPO का domain है। `PartialReplica` किसी global catalog में किसी अन्य domain के GPO की read-only copy को
+  चिह्नित करता है: वह सूचीबद्ध होता है, लेकिन उसकी counts और उसके SYSVOL और host columns खाली रहते हैं
+  ([gpo-analysis](../commands/gpo-analysis.md) की व्याख्या की सीमाएँ देखें)।
 - `Status`, `Flags`, `VersionNumber`, `UserVersion` और `ComputerVersion` वैसे ही हैं जैसे AD उन्हें रखता है। जिस
   भाग का version 0 है, उसमें client के लिए कोई settings नहीं हैं (`HalfEmpty` उन accounts को गिनता है जो इस कारण
   बाहर रह जाते हैं)।
@@ -96,7 +99,8 @@ controller से संग्रहित करें, और अन्य com
   `HostsApplied`, `HostsDenied`, `HostsNotListed` और `HostVersions`; `HostVersionDiffers` उन computers को गिनता है
   जिन्होंने AD के version के अलावा कोई अन्य version लागू किया, जो किसी बदलाव का समय तय करने में मदद करता है।
 - `Tags`: `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`।
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`।
 
 ### Links { #links }
 
@@ -105,7 +109,10 @@ controller से संग्रहित करें, और अन्य com
 `gPOptions`) और `Applies`, जो बताता है कि client link का उपयोग करता है या नहीं: deleted containers पर links,
 `CN=` containers पर links, disabled links और अनुपस्थित या deleted GPOs के links लागू नहीं होते, और site links का
 निर्णय offline नहीं किया जा सकता। `DuplicateLink` उसी `gPLink` में दोबारा सूचीबद्ध GPO को चिह्नित करता है (केवल
-उसकी पहली entry मानी जाती है)। `LinksChanged`, `LinksChangedOn` और `LinksVersion` container के `gPLink` का अंतिम
+उसकी पहली entry मानी जाती है)। `PartialReplica` किसी global catalog में किसी अन्य domain की copy के container पर
+link को, या ऐसी copy के GPO के link को, चिह्नित करता है, जिसका विश्लेषण नहीं किया जाता; जिस domain को database नहीं
+रखता, उसके GPO के link का target `GPO of another domain` होता है।
+`LinksChanged`, `LinksChangedOn` और `LinksVersion` container के `gPLink` का अंतिम
 बदलाव हैं; `BlockInheritanceChanged` उसके `gPOptions` का।
 
 ### Permissions { #permissions }
@@ -158,8 +165,11 @@ copy के समयों और `ExecutableOrScript` व `SoftwareInstallatio
 ### AppliedOnHosts, Orphans और transaction logs { #appliedonhosts-orphans-and-the-transaction-logs }
 
 `AppliedOnHosts` में `parse-registry group-policy` के records से, किसी computer की lists (`List`: `State`,
-`History`, `Shadow`, `DataStore`, `User History`) के हर GPO के लिए एक row होती है, साथ में AD के मुकाबले लागू किया गया version, link, computer की site, key का last write time और
-अंतिम processing के समय। `Orphans` ये सूचीबद्ध करता है: `SYSVOL folder without a GPO in ntds.dit`,
+`History`, `Shadow`, `DataStore`, `User History`) के हर GPO के लिए एक row होती है, साथ में GPO का `Domain`, AD के
+मुकाबले लागू किया गया version, link, computer की site, key का last write time और अंतिम processing के समय। `InAD`
+`Yes`, `Deleted`, `No` होता है, या ऐसे domain के GPO के लिए जिसे database पूरी तरह नहीं रखता,
+`Other domain (not analyzed)`। `Orphans` GPO के `Domain` के साथ ये सूचीबद्ध करता है:
+`SYSVOL folder without a GPO in ntds.dit`,
 `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`,
 `Link to a deleted GPO`, `Applied on a host but not in ntds.dit` और
 `In a host's Group Policy cache but not in ntds.dit`। किसी malicious GPO के लिए ऐसी row एकमात्र साक्ष्य हो सकती

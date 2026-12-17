@@ -144,6 +144,18 @@ kosong (hanya tabel Affected yang dapat dihilangkan bila diminta):
 - Klien biasanya hanya memproses ekstensi sisi klien yang namanya tercantum di daftar ekstensi AD milik GPO; GPO yang
   SYSVOL-nya memuat pengaturan untuk ekstensi yang tidak tercantum mungkin tidak pernah berjalan. Bukti dari host dan
   log peristiwa Kebijakan Grup yang menentukannya.
+- Domain controller yang juga merupakan katalog global menyimpan salinan hanya-baca dari domain lain di forest, yang
+  hanya memuat atribut dari partial attribute set. GPO, container, dan link domain tersebut didaftar dengan
+  `PartialReplica` diisi, tetapi tidak dibandingkan dengan SYSVOL maupun dengan komputer, dan pengguna serta
+  komputernya tidak di-resolve. Analisis setiap domain dengan database dari salah satu domain controller milik domain
+  itu sendiri.
+- Setiap domain memiliki Default Domain Policy dan Default Domain Controllers Policy sendiri, dengan GUID yang sama di
+  setiap domain, sehingga folder GPO dan entri komputer dicocokkan berdasarkan domain dan GUID.
+  `SYSVOL\domain\Policies` dianggap sebagai domain milik domain controller itu sendiri; `SYSVOL\<domain>\Policies`
+  dan `sysvol\<domain>\Policies` di cache menyebutkan nama domainnya. Entri sebuah komputer mengambil domainnya dari
+  `DSPath` milik GPO, path SYSVOL-nya, atau link-nya, dan jika tidak ada, dari DN komputer itu sendiri. Entri untuk
+  domain yang tidak dimuat sepenuhnya oleh database didaftar di `AppliedOnHosts` sebagai
+  `Other domain (not analyzed)`; entri tersebut tidak dihitung dan bukan orphan.
 
 ## Database yang dirty { #a-dirty-database }
 

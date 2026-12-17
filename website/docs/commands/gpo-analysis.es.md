@@ -146,6 +146,17 @@ Cada ejecución escribe las mismas 13 tablas, `GPO-<Table>.csv` (o `.json` o `.j
 - Los clientes normalmente solo procesan las extensiones del lado cliente que nombran las listas de extensiones del
   GPO en AD; un GPO cuya carpeta de SYSVOL contiene configuración para una extensión que no figura en ellas puede no
   haberse ejecutado nunca. Las evidencias de los hosts y los registros de eventos de directiva de grupo deciden.
+- Un controlador de dominio que es catálogo global también contiene copias de solo lectura de los demás dominios del
+  bosque, únicamente con los atributos del conjunto de atributos parcial. Sus GPO, contenedores y vínculos se
+  enumeran con `PartialReplica` establecido, pero no se comparan con SYSVOL ni con los equipos, y sus usuarios y
+  equipos no se resuelven. Analice cada dominio con la base de datos de uno de sus propios controladores de dominio.
+- Cada dominio tiene su propia Default Domain Policy y su propia Default Domain Controllers Policy, con los mismos
+  GUID en todos los dominios, por lo que las carpetas de GPO y las entradas de los equipos se asocian por dominio y
+  GUID. `SYSVOL\domain\Policies` se toma como el dominio del propio controlador de dominio;
+  `SYSVOL\<domain>\Policies` y el `sysvol\<domain>\Policies` de la caché indican el dominio. La entrada de un equipo
+  toma su dominio del `DSPath` del GPO, de su ruta de SYSVOL o de su vínculo y, si no, del DN del propio equipo. Las
+  entradas de dominios que la base de datos no contiene por completo se enumeran en `AppliedOnHosts` como
+  `Other domain (not analyzed)`; no se cuentan y no se consideran huérfanas.
 
 ## Una base de datos sucia { #a-dirty-database }
 

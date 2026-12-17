@@ -73,6 +73,9 @@ log-nya belum diputar ulang.
 
 ### GPOs { #gpos }
 
+- `Domain` adalah domain milik GPO. `PartialReplica` menandai salinan hanya-baca GPO domain lain di katalog global:
+  GPO tersebut didaftar, tetapi hitungannya serta kolom SYSVOL dan host-nya tetap kosong (lihat batas interpretasi
+  [gpo-analysis](../commands/gpo-analysis.md)).
 - `Status`, `Flags`, `VersionNumber`, `UserVersion`, dan `ComputerVersion` sebagaimana disimpan AD. Bagian yang
   versinya 0 tidak memiliki pengaturan untuk klien (`HalfEmpty` menghitung akun yang tidak tercakup karena hal
   ini).
@@ -94,7 +97,8 @@ log-nya belum diputar ulang.
   `HostsApplied`, `HostsDenied`, `HostsNotListed`, dan `HostVersions`; `HostVersionDiffers` menghitung komputer yang
   menerapkan versi selain versi AD, yang membantu menentukan waktu sebuah perubahan.
 - `Tags`: `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`.
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`.
 
 ### Links { #links }
 
@@ -103,8 +107,10 @@ GPMC (1 = prioritas tertinggi, entri terakhir). `LinkEnabled`, `Enforced`, `Bloc
 container), dan `Applies`, yang menyatakan apakah klien menggunakan link tersebut: link pada container yang terhapus,
 pada container `CN=`, link yang dinonaktifkan, dan link ke GPO yang tidak ada atau terhapus tidak berlaku, dan link
 site tidak dapat ditentukan secara offline. `DuplicateLink` menandai GPO yang tercantum lagi di `gPLink` yang sama
-(hanya entri pertamanya yang dihitung). `LinksChanged`, `LinksChangedOn`, dan `LinksVersion` adalah perubahan
-terakhir `gPLink` milik container; `BlockInheritanceChanged` adalah perubahan terakhir `gPOptions`-nya.
+(hanya entri pertamanya yang dihitung). `PartialReplica` menandai link pada container dari salinan domain lain di
+katalog global, atau link ke GPO dari salinan tersebut, yang tidak dianalisis; link ke GPO dari domain yang tidak
+dimuat database memiliki target `GPO of another domain`. `LinksChanged`, `LinksChangedOn`, dan `LinksVersion` adalah
+perubahan terakhir `gPLink` milik container; `BlockInheritanceChanged` adalah perubahan terakhir `gPOptions`-nya.
 
 ### Permissions { #permissions }
 
@@ -155,8 +161,11 @@ folder-folder tersebut, dengan `Source` (`SYSVOL`, `SYSVOL (DfsrPrivate copy)`, 
 ### AppliedOnHosts, Orphans, dan log transaksi { #appliedonhosts-orphans-and-the-transaction-logs }
 
 `AppliedOnHosts` memiliki satu baris per GPO dalam daftar sebuah komputer, dari record
-`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), dengan versi yang diterapkan dibandingkan dengan versi AD, link, site komputer, waktu
-tulis terakhir kunci, dan waktu pemrosesan terakhir. `Orphans` mencantumkan `SYSVOL folder without a GPO in ntds.dit`,
+`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), dengan `Domain`
+milik GPO, versi yang diterapkan dibandingkan dengan versi AD, link, site komputer, waktu tulis terakhir kunci, dan
+waktu pemrosesan terakhir. `InAD` bernilai `Yes`, `Deleted`, `No`, atau, untuk GPO dari domain yang tidak dimuat
+sepenuhnya oleh database, `Other domain (not analyzed)`. `Orphans` mencantumkan, dengan `Domain` milik GPO,
+`SYSVOL folder without a GPO in ntds.dit`,
 `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`,
 `Link to a deleted GPO`, `Applied on a host but not in ntds.dit`, dan
 `In a host's Group Policy cache but not in ntds.dit`. Untuk GPO berbahaya, baris seperti itu bisa menjadi satu-satunya

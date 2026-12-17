@@ -150,6 +150,19 @@ Run တိုင်းသည် table တစ်ခု ဗလာ ဖြစ်န�
 - Client များသည် ပုံမှန်အားဖြင့် GPO ၏ AD extension list များတွင် အမည်ပါသော client-side extension များကိုသာ
   process လုပ်သည်။ SYSVOL တွင် စာရင်းမဝင်သော extension အတွက် setting များ ပါဝင်သော GPO သည် ဘယ်တော့မျှ run
   ခဲ့ခြင်း မရှိနိုင်ပါ။ Host အထောက်အထားနှင့် Group Policy event log များက ဆုံးဖြတ်သည်။
+- Global catalog ဖြစ်သော domain controller သည် forest ၏ အခြား domain များ၏ read-only မိတ္တူများကိုလည်း partial
+  attribute set ၏ attribute များဖြင့်သာ သိမ်းထားသည်။ ၎င်းတို့၏ GPO များ၊ container များနှင့် link များကို
+  `PartialReplica` သတ်မှတ်၍ စာရင်းပြုစုသော်လည်း SYSVOL သို့မဟုတ် ကွန်ပျူတာများနှင့် နှိုင်းယှဉ်ခြင်း မပြုပါ။
+  ၎င်းတို့၏ user များနှင့် ကွန်ပျူတာများကိုလည်း resolve မလုပ်ပါ။ Domain တစ်ခုစီကို ၎င်း၏ ကိုယ်ပိုင် domain
+  controller တစ်ခု၏ database ဖြင့် ခွဲခြမ်းစိတ်ဖြာပါ။
+- Domain တိုင်းတွင် ကိုယ်ပိုင် Default Domain Policy နှင့် Default Domain Controllers Policy ရှိပြီး ၎င်းတို့၏ GUID
+  များသည် domain တိုင်းတွင် တူညီသဖြင့် GPO folder များနှင့် ကွန်ပျူတာများ၏ entry များကို domain နှင့် GUID
+  ဖြင့် ကိုက်ညီမှု စစ်ဆေးသည်။ `SYSVOL\domain\Policies` ကို domain controller ၏ ကိုယ်ပိုင် domain အဖြစ် ယူဆသည်။
+  `SYSVOL\<domain>\Policies` နှင့် cache ၏ `sysvol\<domain>\Policies` တို့သည် domain ကို အမည်ဖော်ပြသည်။
+  ကွန်ပျူတာ၏ entry သည် ၎င်း၏ domain ကို GPO ၏ `DSPath`၊ ၎င်း၏ SYSVOL path သို့မဟုတ် ၎င်း၏ link မှ ယူပြီး
+  မရှိပါက ကွန်ပျူတာ၏ ကိုယ်ပိုင် DN မှ ယူသည်။ Database က အပြည့်အစုံ မသိမ်းထားသော domain များအတွက် entry များကို
+  `AppliedOnHosts` တွင် `Other domain (not analyzed)` အဖြစ် စာရင်းပြုစုသည်။ ၎င်းတို့ကို ရေတွက်ခြင်း မပြုဘဲ
+  orphan များလည်း မဟုတ်ပါ။
 
 ## Dirty database { #a-dirty-database }
 

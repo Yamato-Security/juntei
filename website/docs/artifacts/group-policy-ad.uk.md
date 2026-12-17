@@ -75,6 +75,9 @@ SYSVOL з того самого контролера домену, а з інш�
 
 ### GPOs { #gpos }
 
+- `Domain` — домен GPO. `PartialReplica` позначає копію GPO іншого домену лише для читання в глобальному
+  каталозі: її перелічено, але її лічильники та стовпці SYSVOL і комп'ютерів залишаються порожніми (див.
+  межі інтерпретації в [gpo-analysis](../commands/gpo-analysis.md)).
 - `Status`, `Flags`, `VersionNumber`, `UserVersion` і `ComputerVersion` у тому вигляді, у якому їх
   зберігає AD. Половина з версією 0 не має параметрів для клієнта (`HalfEmpty` підраховує облікові
   записи, які через це залишаються поза дією).
@@ -96,7 +99,8 @@ SYSVOL з того самого контролера домену, а з інш�
   `HostsDenied`, `HostsNotListed` і `HostVersions`; `HostVersionDiffers` підраховує комп'ютери, які
   застосували версію, відмінну від версії в AD, що допомагає датувати зміну.
 - `Tags`: `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`.
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`.
 
 ### Посилання (Links) { #links }
 
@@ -105,7 +109,10 @@ GPMC (1 = найвищий пріоритет, останній запис). `Li
 (`gPOptions` контейнера) і `Applies`, що вказує, чи використовує клієнт посилання: посилання на видалених
 контейнерах і на контейнерах `CN=`, вимкнені посилання та посилання на відсутні або видалені GPO не
 застосовуються, а щодо посилань на сайтах офлайн вирішити неможливо. `DuplicateLink` позначає GPO,
-повторно вказаний у тому самому `gPLink` (враховується лише його перший запис). `LinksChanged`,
+повторно вказаний у тому самому `gPLink` (враховується лише його перший запис). `PartialReplica`
+позначає посилання на контейнері копії іншого домену в глобальному каталозі або на GPO такої копії, яке не
+аналізується; посилання на GPO домену, якого немає в базі даних, має ціль `GPO of another domain`.
+`LinksChanged`,
 `LinksChangedOn` і `LinksVersion` — остання зміна `gPLink` контейнера; `BlockInheritanceChanged` — остання
 зміна його `gPOptions`.
 
@@ -162,9 +169,10 @@ WMI. `Version` підраховує зміни атрибута (1: не змі�
 
 `AppliedOnHosts` містить один рядок на GPO у списках комп'ютера, узятий із записів
 `parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), із
-застосованою версією порівняно з версією в AD, посиланням, сайтом комп'ютера, часом останнього запису
-ключа та часом останньої обробки. `Orphans` перелічує
-`SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`,
+доменом GPO у `Domain`, застосованою версією порівняно з версією в AD, посиланням, сайтом комп'ютера,
+часом останнього запису ключа та часом останньої обробки. `InAD` має значення `Yes`, `Deleted`, `No` або,
+для GPO домену, якого база даних не містить повністю, `Other domain (not analyzed)`. `Orphans` перелічує
+(із доменом GPO у `Domain`) `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`,
 `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`,
 `Applied on a host but not in ntds.dit` і `In a host's Group Policy cache but not in ntds.dit`. Для
 шкідливого GPO такий рядок може бути єдиним доказом. `TransactionLogHits` підраховує кожен GUID об'єкта

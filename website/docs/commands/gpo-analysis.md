@@ -146,6 +146,19 @@ empty (only the Affected table can be left out on request):
 - Clients normally process only the client-side extensions that the GPO's AD extension lists
   name; a GPO whose SYSVOL holds settings for an unlisted extension may never have run. The host
   evidence and the Group Policy event logs decide.
+- A domain controller that is a global catalog also holds read-only copies of the forest's other
+  domains, with only the attributes of the partial attribute set. Their GPOs, containers and links
+  are listed with `PartialReplica` set, but they aren't compared with SYSVOL or with the
+  computers, and their users and computers aren't resolved. Analyze each domain with the database
+  of one of its own domain controllers.
+- Every domain has its own Default Domain Policy and Default Domain Controllers Policy, with the
+  same GUIDs in every domain, so GPO folders and the computers' entries are matched by domain and
+  GUID. `SYSVOL\domain\Policies` is taken as the domain controller's own domain;
+  `SYSVOL\<domain>\Policies` and the cache's `sysvol\<domain>\Policies` name the domain. A
+  computer's entry takes its domain from the GPO's `DSPath`, its SYSVOL path or its link, else
+  from the computer's own DN. Entries for domains the database doesn't hold completely are
+  listed in `AppliedOnHosts` as `Other domain (not analyzed)`; they aren't counted and aren't
+  orphans.
 
 ## A dirty database { #a-dirty-database }
 

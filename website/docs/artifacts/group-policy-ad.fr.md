@@ -78,6 +78,9 @@ leur dossier `System32\GroupPolicy`. Pour une copie dont les journaux n'ont pas 
 
 ### GPOs { #gpos }
 
+- `Domain` est le domaine du GPO. `PartialReplica` marque la copie en lecture seule, détenue par un catalogue global,
+  d'un GPO d'un autre domaine : elle est listée, mais ses compteurs et ses colonnes SYSVOL et hôtes restent vides
+  (voir les limites d'interprétation de [gpo-analysis](../commands/gpo-analysis.md)).
 - `Status`, `Flags`, `VersionNumber`, `UserVersion` et `ComputerVersion` tels qu'AD les stocke. Une moitié dont la
   version est 0 n'a aucun paramètre pour le client (`HalfEmpty` compte les comptes ainsi exclus).
 - `MachineExtensions` et `UserExtensions` nomment les extensions côté client dont les moitiés ont besoin. Un client
@@ -98,7 +101,8 @@ leur dossier `System32\GroupPolicy`. Pour une copie dont les journaux n'ont pas 
   `HostsApplied`, `HostsDenied`, `HostsNotListed` et `HostVersions` ; `HostVersionDiffers` compte les
   ordinateurs qui ont appliqué une version différente de celle d'AD, ce qui aide à dater une modification.
 - `Tags` : `VersionMismatch`, `NoSysvolFolder`, `Unlinked`, `UnexpectedEditor`, `Deleted`,
-  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`.
+  `HostVersionDiffers`, `InTransactionLog`, `UnregisteredExtension`, `VersionZeroWithSettings`,
+  `PartialReplica`.
 
 ### Links { #links }
 
@@ -107,9 +111,11 @@ Une ligne par entrée `gPLink`, dans l'ordre de stockage (`Position`). `LinkOrde
 (le `gPOptions` du conteneur) et `Applies`, qui indique si le client utilise le lien : les liens situés sur des
 conteneurs supprimés ou sur des conteneurs `CN=`, les liens désactivés et les liens vers des GPO manquants ou
 supprimés ne s'appliquent pas, et les liens de site ne peuvent pas être tranchés hors ligne. `DuplicateLink` marque
-un GPO listé une nouvelle fois dans le même `gPLink` (seule sa première entrée compte). `LinksChanged`,
-`LinksChangedOn` et `LinksVersion` décrivent la dernière modification du `gPLink` du conteneur ;
-`BlockInheritanceChanged`, celle de son `gPOptions`.
+un GPO listé une nouvelle fois dans le même `gPLink` (seule sa première entrée compte). `PartialReplica` marque un
+lien situé sur un conteneur de la copie d'un autre domaine détenue par un catalogue global, ou vers un GPO d'une
+telle copie, qui n'est pas analysée ; un lien vers un GPO d'un domaine que la base de données ne contient pas a pour
+cible `GPO of another domain`. `LinksChanged`, `LinksChangedOn` et `LinksVersion` décrivent la dernière
+modification du `gPLink` du conteneur ; `BlockInheritanceChanged`, celle de son `gPOptions`.
 
 ### Permissions { #permissions }
 
@@ -163,9 +169,11 @@ modification d'un élément de préférence, en UTC selon MS-GPPREF. `Tags` nomm
 ### AppliedOnHosts, Orphans et les journaux de transactions { #appliedonhosts-orphans-and-the-transaction-logs }
 
 `AppliedOnHosts` comporte une ligne par GPO figurant dans les listes d'un ordinateur, d'après les enregistrements de
-`parse-registry group-policy` (`List` : `State`, `History`, `Shadow`, `DataStore`, `User History`), avec la
-version appliquée comparée à celle d'AD, le lien, le site de
-l'ordinateur, l'heure de dernière écriture de la clé et les heures du dernier traitement. `Orphans` liste
+`parse-registry group-policy` (`List` : `State`, `History`, `Shadow`, `DataStore`, `User History`), avec le
+`Domain` du GPO, la version appliquée comparée à celle d'AD, le lien, le site de
+l'ordinateur, l'heure de dernière écriture de la clé et les heures du dernier traitement. `InAD` vaut `Yes`,
+`Deleted`, `No` ou, pour un GPO d'un domaine que la base de données ne contient pas entièrement,
+`Other domain (not analyzed)`. `Orphans` liste, avec le `Domain` du GPO,
 `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`,
 `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`, `Applied on a host but not in ntds.dit` et
 `In a host's Group Policy cache but not in ntds.dit`. Pour un GPO malveillant, une telle ligne peut être la seule
