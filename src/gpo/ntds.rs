@@ -155,11 +155,7 @@ pub fn header(data: &[u8]) -> Option<DbHeader> {
         attach_time: time(0x48),
         attach_generation: generation(0x50),
         detach_time: time(0x58),
-        required_generations: {
-            let min = u32_at(296).unwrap_or_default();
-            let max = u32_at(300).max(u32_at(416)).unwrap_or_default();
-            (min != 0 && max >= min).then_some((min, max))
-        },
+        required_generations: None,
     })
 }
 
@@ -339,7 +335,7 @@ pub fn replication_metadata(
         return Err(format!("replication metadata of version {version}"));
     }
     let count = u32_at(8).ok_or("replication metadata is cut short")? as usize;
-    if 16 + count.saturating_mul(48) > data.len() {
+    if data.len() < 16 || count > (data.len() - 16) / 48 {
         return Err(format!(
             "replication metadata of {count} entries in {} bytes",
             data.len()
@@ -395,9 +391,8 @@ struct CrossRef {
     system_flags: i64,
 }
 
-/// Read the database. `data` is the whole file (memory-mapped by the caller).
-pub fn read(data: &[u8]) -> Result<Directory, String> {
-    let db = Database::open(data).map_err(|e| e.to_string())?;
+/// Read the caller's database view, including any pages recovered in memory.
+pub fn read(db: Database<'_>) -> Result<Directory, String> {
     // the caller reports the dirty state with the header's times
     let mut problems: Vec<String> = db
         .problems
@@ -997,7 +992,7 @@ mod tests {
             return;
         };
         let data = std::fs::read(input).unwrap();
-        let dir = read(&data).unwrap();
+        let dir = read(Database::open(&data).unwrap()).unwrap();
         let principals: Vec<serde_json::Value> = dir
             .principals
             .iter()

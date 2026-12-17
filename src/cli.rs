@@ -518,6 +518,10 @@ pub struct GpoAnalysisOptions {
     #[arg(help_heading = Some("Input"), long, value_name = "DIR", display_order = 103)]
     pub hosts: Option<PathBuf>,
 
+    /// Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
+    #[arg(help_heading = Some("Input"), long, display_order = 104)]
+    pub no_log_replay: bool,
+
     /// Directory to save the tables in
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "DIR", display_order = 300)]
     pub output: Option<PathBuf>,
@@ -887,6 +891,10 @@ pub struct AutoParseOptions {
     /// Source layout for native directory indexes (auto detects Windows at the volume root)
     #[arg(help_heading = Some("Input"), long, value_enum, value_name = "LAYOUT", display_order = 105, default_value_t = ImageLayout::Auto)]
     pub image_layout: ImageLayout,
+
+    /// Read ESE databases without replaying transaction logs
+    #[arg(help_heading = Some("Input"), long, display_order = 106)]
+    pub no_log_replay: bool,
 
     /// Save RDP bitmap cache collages (off for the JSONL timeline's second run of the parsers)
     #[arg(skip = true)]

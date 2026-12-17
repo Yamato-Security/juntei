@@ -166,7 +166,13 @@ fn the_museum_database_alone() {
         "-K",
     ]);
     assert_eq!(r.code, 0, "{}", r.out);
-    assert!(r.out.contains("Dirty database"), "{}", r.out);
+    assert!(
+        r.out
+            .contains("Recovered with transaction logs (in memory): 1"),
+        "{}",
+        r.out
+    );
+    assert!(!r.out.contains("Dirty database:"), "{}", r.out);
     assert!(r.out.contains("GPOs: 3 (0 deleted)"), "{}", r.out);
     let after: Vec<String> = ["ntds.dit", "edb.log", "edb.chk"]
         .iter()
@@ -268,7 +274,7 @@ fn the_museum_database_alone() {
         .collect();
     assert!(
         text.iter()
-            .any(|t| t.contains("not shut down cleanly") && t.contains("2020-09-19T01:22:40Z")),
+            .any(|t| t.contains("recovered the dirty database in memory") && t.contains("edb.log")),
         "{text:?}"
     );
     assert!(
@@ -531,6 +537,7 @@ fn auto_parse_and_super_timeline() {
         .unwrap();
     assert_eq!(task["Status"], "succeeded");
     assert_eq!(task["Category"], "LateralMovement");
+    assert_eq!(task["EseLogReplay"][0]["Replay"], "applied");
     assert_eq!(task["OutputFiles"].as_array().unwrap().len(), 13);
 
     let timeline = temp.path().join("timeline.csv");
@@ -670,4 +677,47 @@ fn clobber_replaces_a_table_without_modifying_its_other_hard_links() {
     assert_eq!(r.code, 0, "{}", r.out);
     assert_eq!(std::fs::read(&unrelated).unwrap().len(), 8);
     assert_eq!(csv_rows(&out.join("GPO-GPOs.csv")).1.len(), 3);
+}
+
+#[test]
+fn split_ntds_logs_replay_only_for_their_database_and_raw_mode_still_searches() {
+    let temp = tempfile::tempdir().unwrap();
+    let windows = temp.path().join("DC/Windows");
+    let ntds = unpack(&windows.join("NTDS"));
+    let logs = windows.join("Logs");
+    std::fs::create_dir(&logs).unwrap();
+    let log = logs.join("edb.log");
+    std::fs::rename(windows.join("NTDS/edb.log"), &log).unwrap();
+    let hashes = (sha256(&ntds), sha256(&log));
+    for raw in [false, true] {
+        let out = temp.path().join(if raw { "raw" } else { "replayed" });
+        let mut args = vec!["gpo-analysis", "-f", arg(&ntds), "-o", arg(&out), "-K"];
+        if raw {
+            args.push("--no-log-replay");
+        }
+        let r = run(&args);
+        assert_eq!(r.code, 0, "{}", r.out);
+        assert_eq!(r.out.contains("Dirty database:"), raw, "{}", r.out);
+        assert_eq!(
+            r.out.contains("recovered the dirty database in memory"),
+            !raw,
+            "{}",
+            r.out
+        );
+        let (_, records) = csv_rows(&out.join("GPO-TransactionLogs.csv"));
+        assert!(records.iter().any(|r| r["File"] == "edb.log"));
+        assert_eq!(csv_rows(&out.join("GPO-GPOs.csv")).1.len(), 3);
+    }
+    // A different stream with the same name is neither recovery nor GUID evidence.
+    std::fs::write(logs.join("edb00008.log"), [0; 4096]).unwrap();
+    let out = temp.path().join("unrelated");
+    let r = run(&["gpo-analysis", "-f", arg(&ntds), "-o", arg(&out), "-K"]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    assert!(
+        !csv_rows(&out.join("GPO-TransactionLogs.csv"))
+            .1
+            .iter()
+            .any(|r| r["File"] == "edb00008.log")
+    );
+    assert_eq!(hashes, (sha256(&ntds), sha256(&log)));
 }

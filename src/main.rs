@@ -25,6 +25,7 @@ mod color;
 mod defender_history;
 mod defender_quarantine;
 mod disk_image;
+mod ese_replay;
 mod gpo;
 mod group_policy;
 mod hive;

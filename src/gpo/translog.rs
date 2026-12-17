@@ -14,7 +14,7 @@
 //! The ESE transaction logs beside a database (`edb.log`, `edbNNNNN.log`, `edbtmp.log`, the
 //! checkpoint `edb.chk`). A database copied from a running domain controller is in dirty
 //! shutdown state: its latest changes, such as a GPO created shortly before the image was
-//! taken, may exist only in these logs. The logs are not replayed; they are searched, byte for
+//! taken, may exist only in these logs. Independently of replay, search the original logs byte for
 //! byte and without interpreting their records, for the GUIDs of GPOs that other evidence
 //! names, in UTF-16LE (how ESE stores directory strings) and in ASCII.
 
@@ -41,18 +41,16 @@ pub struct LogFile {
     pub generation: Option<u32>,
 }
 
-/// The log files beside `database`, in name order.
+/// Materialize candidate logs for the ESE reader and for independent GUID searches.
+/// Some collections have a separate Windows/Logs beside Windows/NTDS.
 pub fn find(database: &Path) -> Vec<LogFile> {
-    let dir = match database.parent() {
-        Some(d) if !d.as_os_str().is_empty() => d.to_path_buf(),
-        _ => PathBuf::from("."),
-    };
-    let Ok(entries) = fs::read_dir(&dir) else {
-        return Vec::new();
-    };
     let mut out = Vec::new();
-    for entry in entries.flatten() {
-        let name = entry.file_name().to_string_lossy().to_string();
+    for path in crate::ese_replay::log_files(database) {
+        let name = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_string();
         let lower = name.to_ascii_lowercase();
         let role = if lower == "edb.log" {
             "current log"
@@ -73,8 +71,7 @@ pub fn find(database: &Path) -> Vec<LogFile> {
         } else {
             continue;
         };
-        let path = entry.path();
-        if !entry.file_type().is_ok_and(|t| t.is_file()) {
+        if !path.symlink_metadata().is_ok_and(|m| m.is_file()) {
             continue;
         }
         let _ = crate::image_files::materialize(&path);
@@ -107,6 +104,26 @@ pub fn find(database: &Path) -> Vec<LogFile> {
             .cmp(&b.name.to_ascii_lowercase())
     });
     out
+}
+
+/// A sibling Logs directory can contain unrelated streams. Retain only a
+/// matching stream's headers there, even for a raw, no-replay comparison.
+pub fn select_sibling_logs(logs: &mut Vec<LogFile>, database: &Path, header: &ese::Header) {
+    let Some(sibling) = crate::ese_replay::ntds_logs(database) else {
+        return;
+    };
+    logs.retain(|log| {
+        if log.path.parent() != Some(&sibling) {
+            return true;
+        }
+        let mut bytes = [0; ese::log::SEGMENT_SIZE];
+        matches!(log.role, "current log" | "older log")
+            && fs::File::open(&log.path)
+                .and_then(|mut f| f.read_exact(&mut bytes))
+                .is_ok()
+            && ese::log::LogFileHeader::parse(&bytes)
+                .is_ok_and(|h| h.signature == header.log_signature)
+    });
 }
 
 /// What the logs say about recovery: which generations the database needs from its header,

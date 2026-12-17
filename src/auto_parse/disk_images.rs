@@ -584,7 +584,8 @@ fn content_input(name: &str, head: &[u8]) -> bool {
 }
 
 /// Files read together with a selected file beside them: registry transaction logs, and
-/// SQLite write-ahead logs and journals.
+/// SQLite write-ahead logs and journals. The log stream files of an ESE database
+/// ([`crate::ese_replay::is_log_name`]) are copied beside a copied ESE database.
 const COMPANION_SUFFIXES: [&str; 6] = [".log", ".log1", ".log2", "-wal", "-journal", "-shm"];
 
 /// Whether a file is read together with a copied file beside it (`copied`: lower-case names).
@@ -595,6 +596,17 @@ fn is_companion(name: &str, copied: &HashSet<String>) -> bool {
             .strip_suffix(suffix)
             .is_some_and(|base| copied.contains(base))
     })
+}
+
+/// Whether a file not selected by itself is copied for a copied file beside it (`copied`:
+/// lower-case names): a companion ([`is_companion`]), or a file of an ESE log stream beside an
+/// ESE database, so that a dirty database is read with its transaction logs and checkpoint.
+fn copied_with(name: &str, copied: &HashSet<String>) -> bool {
+    is_companion(name, copied)
+        || (crate::ese_replay::is_log_name(name)
+            && copied
+                .iter()
+                .any(|copied| crate::ese_replay::is_database_name(copied)))
 }
 
 /// A Defender quarantine folder holds `Entries`, `ResourceData` and `Resources`. The parser
@@ -804,7 +816,7 @@ fn stage_volume(
             .map(|(entry, _, _)| entry.name.to_lowercase())
             .collect();
         for (entry, _, plan) in &mut accepted {
-            if matches!(plan, Plan::Placeholder(_)) && is_companion(&entry.name, &copied) {
+            if matches!(plan, Plan::Placeholder(_)) && copied_with(&entry.name, &copied) {
                 *plan = Plan::Copy;
             }
         }
@@ -1122,6 +1134,46 @@ pub(super) mod tests {
         for name in ["other.LOG1", "setupapi.log", "History", "Historywal"] {
             assert!(!is_companion(name, &copied), "{name}");
         }
+    }
+
+    #[test]
+    fn ese_log_streams_are_copied_beside_ese_databases() {
+        for database in [
+            "srudb.dat",
+            "webcachev01.dat",
+            "windows.edb",
+            "current.mdb",
+            "systemidentity.mdb",
+            "ntds.dit",
+        ] {
+            let copied = HashSet::from([database.to_string()]);
+            for name in [
+                "SRU.log",
+                "SRU00059.log",
+                "SRU.chk",
+                "SRUres00001.jrs",
+                "V01.log",
+                "V010000A.log",
+                "V01.chk",
+                "MSS00012.log",
+                "edb.jtx",
+                "edb0000A.JTX",
+                "edb.jcp",
+                "Svc.chk",
+                "edb.log",
+            ] {
+                assert!(copied_with(name, &copied), "{name} beside {database}");
+            }
+            for name in ["setupapi.dev.log", "WindowsUpdate.log", "SRUDB.jfm"] {
+                assert!(!copied_with(name, &copied), "{name} beside {database}");
+            }
+        }
+        // Not beside a database the parsers read.
+        let copied = HashSet::from(["ntuser.dat".to_string()]);
+        for name in ["SRU.log", "edb.chk", "V01.log"] {
+            assert!(!copied_with(name, &copied), "{name}");
+        }
+        assert!(!copied_with("SRU.log", &HashSet::new()));
     }
 
     #[test]

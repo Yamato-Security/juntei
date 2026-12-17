@@ -31,6 +31,7 @@ pub mod wql;
 
 use crate::cli::{GpoAnalysisOptions, GpoOutputType};
 use crate::color::JunteiColor;
+use crate::ese_replay::{self, Replay};
 use crate::util::{self, error_msg, fmt_num, p, p_label};
 use hosts::HostIndex;
 use model::*;
@@ -86,6 +87,7 @@ struct Summary {
     databases: usize,
     failed: usize,
     dirty: Vec<String>,
+    replays: ese_replay::Counts,
     gpos: usize,
     deleted_gpos: usize,
     links: usize,
@@ -209,6 +211,7 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     }
     let absolute = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     let mut seen = HashSet::new();
+    roots.sort_by_cached_key(|r| absolute(r));
     roots.retain(|r| seen.insert(absolute(r)));
 
     // SYSVOL/domain/Policies does not identify a DNS domain. Pair each copy with the
@@ -484,14 +487,28 @@ fn analyse(
 ) -> Result<(), String> {
     let mapped = open(path)?;
     let data = mapped.bytes();
-    let header = ntds::header(data);
-    let dir = ntds::read(data)?;
-    let logs = translog::find(path);
+    let mut header = ntds::header(data);
+    let mut logs = translog::find(path);
+    let opened = ese_replay::open(data, path, !opts.no_log_replay).map_err(|e| e.to_string())?;
+    if let Some(h) = &mut header {
+        let (min, max) = opened.db.header.log_generations_required;
+        let max = max.max(opened.db.header.log_generation_committed);
+        h.required_generations = (min != 0 && max >= min).then_some((min, max));
+    }
+    translog::select_sibling_logs(&mut logs, path, &opened.db.header);
+    let dir = ntds::read(opened.db)?;
+    let shown = path.display().to_string();
+    if let Some(note) = opened.replay.note(&shown) {
+        p(None, &note, true);
+    }
+    opened.replay.emit(&shown);
+    summary.replays.add(&opened.replay);
     let db = Database {
         dir: &dir,
         header: header.as_ref(),
         logs: &logs,
-        shown: path.display().to_string(),
+        replay: &opened.replay,
+        shown,
     };
     write_report(&db, folders, hosts, out, opts, summary)
 }
@@ -501,6 +518,7 @@ struct Database<'a> {
     dir: &'a Directory,
     header: Option<&'a ntds::DbHeader>,
     logs: &'a [translog::LogFile],
+    replay: &'a Replay,
     shown: String,
 }
 
@@ -546,9 +564,14 @@ fn write_report(
     let mut problems: Vec<Row> = Vec::new();
     let mut problem = |source: &str, text: String| problems.push(vec![s(source), s(text)]);
 
-    // The database's state and its transaction logs.
+    // A raw GUID occurrence is not proof of a committed change. Keep the source
+    // state distinct from the recovered view used for policy analysis.
+    let recovered = matches!(db.replay, Replay::Applied { .. });
+    if let Some(note) = db.replay.note("ntds.dit") {
+        problem("Transaction log replay", note);
+    }
     if let Some(h) = header {
-        if h.dirty() {
+        if h.dirty() && !recovered {
             let attach = h
                 .attach_time
                 .clone()
@@ -556,7 +579,7 @@ fn write_report(
             problem(
                 "Database",
                 format!(
-                    "The database was not shut down cleanly (state: {}). Changes made after {attach} may exist only in the transaction logs, which are not replayed: re-run on a copy recovered with esentutl (see the documentation). Last consistent: {}.",
+                    "The database was not shut down cleanly (state: {}). Changes made after {attach} may exist only in the transaction logs. This report uses the original pages. Last consistent: {}.",
                     h.state_name(),
                     h.consistent_time.as_deref().unwrap_or("unknown")
                 ),
@@ -1327,7 +1350,7 @@ fn write_report(
         problem("Transaction logs", p);
     }
     let mut hits_by_key: HashMap<String, u64> = HashMap::new();
-    let dirty = header.is_some_and(|h| h.dirty());
+    let dirty = !recovered && header.is_some_and(|h| h.dirty());
     let mut hit_rows = Vec::new();
     for h in &hits {
         *hits_by_key.entry(h.key.clone()).or_default() += h.utf16 + h.ascii;
@@ -1337,14 +1360,17 @@ fn write_report(
             None => "No",
         };
         let meaning = match (in_ntds, dirty) {
-            ("No", _) => {
-                "Not in ntds.dit: the GPO's directory object may exist only in the unreplayed transaction log"
+            ("No", true) => {
+                "Not in ntds.dit: the GUID occurs in an unreplayed log. It does not prove a committed change."
+            }
+            ("No", false) => {
+                "Not in ntds.dit: a log reference alone does not prove a committed GPO."
             }
             (_, true) => {
-                "The logs record changes to this GPO that may be newer than the dirty database shows"
+                "The GUID occurs in an unreplayed log. The database may lack recent changes."
             }
             _ => {
-                "The logs record changes to this GPO; the database was shut down cleanly, so they are in it"
+                "The GUID is also in the database. This log reference alone does not prove a committed change."
             }
         };
         hit_rows.push(vec![
@@ -1583,6 +1609,7 @@ fn write_report(
                 None => {}
             }
         }
+        host_versions.sort();
         let mut tags = Vec::new();
         if mismatch.as_deref().is_some_and(|m| m.starts_with("Yes")) {
             tags.push("VersionMismatch".to_owned());
@@ -1759,6 +1786,7 @@ fn print_summary(s: &Summary, opts: &GpoAnalysisOptions, no_color: bool) {
         );
     }
     p_label(no_color, "Databases analyzed: ", &fmt_num(s.databases));
+    s.replays.print(no_color);
     if s.failed > 0 {
         p_label(
             no_color,
@@ -1833,7 +1861,7 @@ fn print_summary(s: &Summary, opts: &GpoAnalysisOptions, no_color: bool) {
             ),
         );
     }
-    p_label(no_color, "Problems: ", &fmt_num(s.problems));
+    p_label(no_color, "Notes and problems: ", &fmt_num(s.problems));
     match &opts.output {
         Some(out) => p_label(
             no_color,
@@ -2028,6 +2056,7 @@ mod tests {
             dir: &b.dir,
             header: None,
             logs: &[],
+            replay: &Replay::NotNeeded,
             shown: "ntds.dit".into(),
         };
         let mut summary = Summary::default();
