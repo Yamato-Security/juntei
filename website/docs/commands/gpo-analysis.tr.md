@@ -31,6 +31,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -65,8 +66,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Girdiler { #inputs }
 
-- `-f` tek bir `ntds.dit` okur. Yanındaki işlem günlükleri ve denetim noktası dosyası (`edb.log`,
-  `edbNNNNN.log`, `edb.chk`) listelenir ve aranır; yeniden oynatılmazlar.
+- `-f` tek bir `ntds.dit` dosyasını okur, ilgili işlem günlüklerini ve denetim noktasını arar.
 - `-d`, dizin altındaki her `ntds.dit` veritabanını (birden fazla varsa her veritabanı için çıktıda bir
   alt klasör), SYSVOL'un GPO klasörlerini (`Policies\{GUID}`, `SYSVOL_DFSR` altında olanlar da) ve
   toplanan her bilgisayarı okur; bunlar `auto-parse` komutunun bulduğu şekilde bulunur.
@@ -164,12 +164,7 @@ olarak yazar (istek üzerine yalnızca Affected tablosu dışarıda bırakılabi
 
 ## Kirli bir veritabanı { #a-dirty-database }
 
-Bir etki alanı denetleyicisinin imajı veya çalışan bir sistemden alınan bir kopya genellikle yalnızca
-çökme tutarlıdır (crash-consistent): `ntds.dit` kirli kapatma durumundadır ve en son değişiklikler
-(kopyadan kısa süre önce oluşturulan bir GPO, onun bağlantıları) yalnızca yanındaki işlem günlüklerinde
-bulunabilir. Juntei durumu veritabanının ekleme (attach) zamanıyla birlikte raporlar, mevcut ve eksik
-günlükleri listeler ve diğer kanıtların adını verdiği GPO'ların GUID'lerini günlüklerde arar. Günlükleri
-yeniden oynatmaz.
+Son Grup İlkesi değişiklikleri yalnızca günlüklerde bulunabilir. Juntei eşleşen günlükleri önce `Windows\NTDS`, sonra `Windows\Logs` içinde arar. Kanıtları değiştirmeden günlükleri bellekte yeniden yürütür. Bu işlem güvenli değilse veya `--no-log-replay` kullanırsanız özgün sayfaları okur. Günlüklerde GPO GUID'lerini aramaya devam eder. Bir GUID tek başına işlemin kaydedildiğini kanıtlamaz.
 
 Tutarlı bir kopya elde etmek için klasörün tamamının bir kopyasını bir Windows bilgisayarında kurtarın. Bunu
 asla özgün kanıt üzerinde çalıştırmayın:

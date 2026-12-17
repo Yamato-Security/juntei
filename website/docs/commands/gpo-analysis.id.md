@@ -30,6 +30,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -64,8 +65,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Masukan { #inputs }
 
-- `-f` membaca satu `ntds.dit`. Log transaksi dan checkpoint di sebelahnya (`edb.log`,
-  `edbNNNNN.log`, `edb.chk`) didaftar dan ditelusuri; semuanya tidak diputar ulang.
+- `-f` membaca satu berkas `ntds.dit` dan mencari log transaksi serta titik pemeriksaannya.
 - `-d` membaca setiap `ntds.dit` di bawah direktori tersebut (satu subfolder keluaran per database bila ada
   beberapa), folder GPO di SYSVOL (`Policies\{GUID}`, juga di bawah `SYSVOL_DFSR`), dan setiap komputer yang
   dikumpulkan, yang ditemukan dengan cara yang sama seperti `auto-parse` menemukannya.
@@ -159,11 +159,7 @@ kosong (hanya tabel Affected yang dapat dihilangkan bila diminta):
 
 ## Database yang dirty { #a-dirty-database }
 
-Image domain controller atau salinan yang diambil dari sistem yang sedang berjalan biasanya bersifat crash-consistent:
-`ntds.dit`-nya berada dalam status dirty shutdown, dan perubahan terbaru (GPO yang dibuat sesaat sebelum penyalinan,
-beserta link-nya) mungkin hanya ada di log transaksi di sebelahnya. Juntei melaporkan status tersebut beserta waktu
-attach database, mendaftar log yang ada dan yang hilang, dan menelusuri log untuk mencari GUID GPO yang disebut oleh
-bukti lain. Juntei tidak memutar ulang log.
+Perubahan Kebijakan Grup terbaru mungkin hanya ada di log. Juntei mencari log yang cocok di `Windows\NTDS` lalu `Windows\Logs` dan memutar ulang log di memori tanpa mengubah bukti. Jika pemutaran ulang tidak aman atau Anda menggunakan `--no-log-replay`, Juntei membaca halaman asli. Pencarian GUID GPO di log tetap berjalan. GUID saja tidak membuktikan bahwa transaksi telah dikomit.
 
 Untuk mendapatkan salinan yang konsisten, pulihkan salinan seluruh folder di komputer Windows. Jangan pernah
 menjalankan ini pada bukti asli:

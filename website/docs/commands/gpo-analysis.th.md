@@ -30,6 +30,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -64,8 +65,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## อินพุต { #inputs }
 
-- `-f` อ่าน `ntds.dit` หนึ่งไฟล์ บันทึกธุรกรรมและไฟล์ checkpoint ที่อยู่ข้างกัน (`edb.log`, `edbNNNNN.log`,
-  `edb.chk`) จะถูกแสดงรายการและค้นหา แต่ไม่ถูกเล่นซ้ำ (replay)
+- `-f` อ่านไฟล์ `ntds.dit` หนึ่งไฟล์และค้นหาบันทึกธุรกรรมกับจุดตรวจสอบที่เกี่ยวข้อง
 - `-d` อ่าน `ntds.dit` ทุกไฟล์ภายใต้ไดเรกทอรี (แยกหนึ่งโฟลเดอร์ย่อยของเอาต์พุตต่อหนึ่งฐานข้อมูลเมื่อมีหลายไฟล์) โฟลเดอร์
   GPO ของ SYSVOL (`Policies\{GUID}` รวมถึงที่อยู่ภายใต้ `SYSVOL_DFSR`) และคอมพิวเตอร์ทุกเครื่องที่เก็บรวบรวมมา
   โดยค้นหาด้วยวิธีเดียวกับที่ `auto-parse` ใช้
@@ -153,10 +153,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## ฐานข้อมูลที่อยู่ในสถานะ dirty { #a-dirty-database }
 
-อิมเมจของ domain controller หรือสำเนาที่ได้จากระบบที่กำลังทำงานมักอยู่ในสถานะ crash-consistent กล่าวคือ
-`ntds.dit` อยู่ในสถานะ dirty shutdown และการเปลี่ยนแปลงล่าสุด (เช่น GPO ที่สร้างขึ้นไม่นานก่อนการทำสำเนาและลิงก์ของ
-GPO นั้น) อาจมีอยู่เฉพาะในบันทึกธุรกรรมที่อยู่ข้างกัน Juntei รายงานสถานะพร้อมเวลาที่ฐานข้อมูลถูก attach
-แสดงรายการล็อกที่มีอยู่และที่ขาดหาย และค้นหา GUID ของ GPO ที่หลักฐานอื่นระบุถึงในล็อก แต่จะไม่เล่นซ้ำล็อก
+การเปลี่ยนแปลงนโยบายกลุ่มล่าสุดอาจอยู่ในบันทึกเท่านั้น Juntei ค้นหาบันทึกที่ตรงกันใน `Windows\NTDS` แล้วจึงค้นใน `Windows\Logs` และเล่นซ้ำในหน่วยความจำโดยไม่แก้ไขหลักฐาน หากเล่นซ้ำอย่างปลอดภัยไม่ได้หรือใช้ `--no-log-replay` โปรแกรมจะอ่านหน้าข้อมูลเดิมและยังคงค้นหา GUID ของ GPO ในบันทึก การพบ GUID เพียงอย่างเดียวไม่ได้ยืนยันว่าธุรกรรมถูกคอมมิตแล้ว
 
 หากต้องการสำเนาที่สอดคล้องกัน ให้กู้คืน (recover) สำเนาของทั้งโฟลเดอร์บนคอมพิวเตอร์ Windows
 ห้ามรันขั้นตอนนี้กับหลักฐานต้นฉบับโดยเด็ดขาด

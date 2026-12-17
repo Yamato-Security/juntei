@@ -24,6 +24,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -58,7 +59,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## 入力 { #inputs }
 
-- `-f` は 1 つの `ntds.dit` を読み取ります。その隣にあるトランザクション ログとチェックポイント (`edb.log`、`edbNNNNN.log`、`edb.chk`) は一覧にして検索しますが、再生はしません。
+- `-f` は 1 つの `ntds.dit` を読み取り、対応するトランザクションログとチェックポイントを探します。
 - `-d` は、ディレクトリ以下のすべての `ntds.dit` (複数ある場合は、データベースごとに出力のサブフォルダーを 1 つ作成します)、SYSVOL の GPO フォルダー (`Policies\{GUID}`。`SYSVOL_DFSR` の下にあるものも含みます)、収集済みのすべてのコンピューターを、`auto-parse` と同じ方法で見つけて読み取ります。
 - `--sysvol` は、SYSVOL が別の場所にある場合にその場所を指定します。`Policies` フォルダー、`SYSVOL` フォルダー、またはそれを含むコレクションを指定できます。DFS レプリケーションのプライベート フォルダー (`DfsrPrivate`) にあるコピーも読み取り、その旨のラベルを付けます。
 - `--hosts` は、コンピューターのコレクションを指定します。Juntei は、各コンピューターの `SOFTWARE` ハイブ、そのユーザーの `NTUSER.DAT`、グループ ポリシーのキャッシュ、ローカル ポリシー (`System32\GroupPolicy`) を、ハイブのトランザクション ログを再生したうえで読み取ります。
@@ -112,7 +113,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## ダーティなデータベース { #a-dirty-database }
 
-ドメイン コントローラーのイメージや、稼働中のシステムから取得したコピーは、通常はクラッシュ整合性しかありません。その `ntds.dit` はダーティ シャットダウン状態で、最新の変更 (コピーの直前に作成された GPO やそのリンク) は、隣にあるトランザクション ログにしか存在しないことがあります。Juntei は、データベースのアタッチ時刻とともにその状態を報告し、存在するログと存在しないログを一覧にし、ほかの証拠に名前が出てくる GPO の GUID をログの中で検索します。ログは再生しません。
+グループポリシーの最新の変更がログにしか残っていない場合があります。Juntei は `Windows\NTDS`、次に `Windows\Logs` で対応するログを探し、証拠を変更せずにメモリ上で再生します。安全に再生できない場合や `--no-log-replay` を指定した場合は、元のページを読み取ります。この場合もログ内で GPO の GUID を検索します。GUID が見つかっただけでは、トランザクションがコミットされたとは断定できません。
 
 整合性のあるコピーを得るには、Windows コンピューター上で、フォルダー全体のコピーを回復します。元の証拠に対しては絶対に実行しないでください。
 

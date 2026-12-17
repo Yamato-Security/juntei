@@ -56,6 +56,7 @@ Juntei는 이들을 SYSVOL과 같은 방식으로 읽습니다.
 
 ```text
 C:\Windows\NTDS\ntds.dit, edb.log, edbNNNNN.log, edb.chk
+C:\Windows\Logs\edb*.log
 C:\Windows\SYSVOL\domain\Policies\{GUID}\
 C:\Windows\SYSVOL_DFSR\domain\Policies\{GUID}\
 C:\Windows\System32\config\SOFTWARE

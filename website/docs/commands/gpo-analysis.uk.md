@@ -31,6 +31,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -65,8 +66,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Вхідні дані { #inputs }
 
-- `-f` читає один `ntds.dit`. Журнали транзакцій і файл контрольної точки поруч із ним (`edb.log`,
-  `edbNNNNN.log`, `edb.chk`) перелічуються, і в них виконується пошук, але вони не відтворюються.
+- `-f` читає один файл `ntds.dit` і шукає його журнали транзакцій і контрольну точку.
 - `-d` читає кожен `ntds.dit` у каталозі (якщо баз даних кілька, для кожної створюється окрема підпапка
   виводу), папки GPO в SYSVOL (`Policies\{GUID}`, зокрема в `SYSVOL_DFSR`) і кожен зібраний комп'ютер,
   знайдений так само, як їх знаходить `auto-parse`.
@@ -163,11 +163,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## «Брудна» база даних { #a-dirty-database }
 
-Образ контролера домену або копія, знята з працюючої системи, зазвичай узгоджена лише як після збою
-(crash-consistent): її `ntds.dit` перебуває в стані «брудного» завершення роботи, а найновіші зміни (GPO,
-створений незадовго до копіювання, його посилання) можуть існувати лише в журналах транзакцій поруч із
-ним. Juntei повідомляє про стан разом із часом підключення бази даних, перелічує наявні та відсутні
-журнали і шукає в журналах GUID тих GPO, які згадуються в інших доказах. Журнали він не відтворює.
+Останні зміни групової політики можуть бути лише в журналах. Juntei шукає відповідні журнали спочатку в `Windows\NTDS`, а потім у `Windows\Logs` і відтворює їх у пам’яті, не змінюючи доказів. Якщо безпечне відтворення неможливе або задано `--no-log-replay`, Juntei читає вихідні сторінки. Пошук GUID об’єктів GPO у журналах триває. Сам GUID не доводить, що транзакцію зафіксовано.
 
 Щоб отримати узгоджену копію, відновіть копію всієї папки на комп'ютері з Windows. Ніколи не виконуйте це
 на оригінальних доказах:

@@ -30,6 +30,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -64,8 +65,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Inputs
 
-- `-f` reads one `ntds.dit`. The transaction logs and the checkpoint beside it (`edb.log`,
-  `edbNNNNN.log`, `edb.chk`) are listed and searched; they are not replayed.
+- `-f` reads one `ntds.dit` and looks for its transaction logs and checkpoint.
 - `-d` reads every `ntds.dit` under the directory (one subfolder of the output per database when
   there are several), the GPO folders of SYSVOL (`Policies\{GUID}`, also under `SYSVOL_DFSR`) and
   every collected computer, found as `auto-parse` finds them.
@@ -162,11 +162,7 @@ empty (only the Affected table can be left out on request):
 
 ## A dirty database { #a-dirty-database }
 
-A domain controller image or a copy taken from a running system is usually crash-consistent: its
-`ntds.dit` is in dirty shutdown state, and the latest changes (a GPO created shortly before the
-copy, its links) may exist only in the transaction logs beside it. Juntei reports the state with
-the database's attach time, lists the logs present and missing, and searches the logs for the
-GUIDs of the GPOs other evidence names. It does not replay the logs.
+Recent Group Policy changes can exist only in the logs. Juntei looks for matching logs in `Windows\NTDS` and then `Windows\Logs`. It replays them in memory and leaves the evidence unchanged. If replay is unsafe or you use `--no-log-replay`, Juntei reads the original pages. It still searches the logs for GPO GUIDs. A GUID alone does not establish that a transaction committed.
 
 To get a consistent copy, recover a copy of the whole folder on a Windows computer. Never run
 this on the original evidence:

@@ -30,6 +30,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -64,8 +65,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Entradas { #inputs }
 
-- `-f` lee un único `ntds.dit`. Los registros de transacciones y el archivo de punto de control que están a su lado
-  (`edb.log`, `edbNNNNN.log`, `edb.chk`) se enumeran y se examinan; no se reproducen.
+- `-f` lee un solo archivo `ntds.dit` y busca sus registros de transacciones y su punto de control.
 - `-d` lee todos los `ntds.dit` que hay bajo el directorio (una subcarpeta de la salida por base de datos cuando
   hay varias), las carpetas de GPO de SYSVOL (`Policies\{GUID}`, también bajo `SYSVOL_DFSR`) y todos los equipos
   recopilados, que se localizan igual que los localiza `auto-parse`.
@@ -160,12 +160,7 @@ Cada ejecución escribe las mismas 13 tablas, `GPO-<Table>.csv` (o `.json` o `.j
 
 ## Una base de datos sucia { #a-dirty-database }
 
-Una imagen de un controlador de dominio o una copia tomada de un sistema en ejecución suele ser coherente solo
-frente a bloqueos (crash-consistent): su `ntds.dit` está en estado de apagado incorrecto (dirty shutdown), y los
-cambios más recientes (un GPO creado poco antes de la copia, sus vínculos) pueden existir solo en los registros de
-transacciones que están a su lado. Juntei informa del estado junto con la hora de conexión (attach) de la base de
-datos, enumera los registros presentes y los que faltan, y busca en los registros los GUID de los GPO que nombran
-otras evidencias. No reproduce los registros.
+Es posible que los últimos cambios de directiva de grupo solo figuren en los registros. Juntei busca los registros correspondientes en `Windows\NTDS` y después en `Windows\Logs`. Los reproduce en memoria sin modificar las evidencias. Si no es seguro reproducirlos o se usa `--no-log-replay`, Juntei lee las páginas originales. En ambos casos busca los GUID de los GPO en los registros. Un GUID por sí solo no demuestra que una transacción se haya confirmado.
 
 Para obtener una copia coherente, recupere una copia de la carpeta completa en un equipo Windows. No ejecute nunca
 esto sobre las evidencias originales:

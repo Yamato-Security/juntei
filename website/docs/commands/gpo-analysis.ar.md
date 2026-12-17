@@ -29,6 +29,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -63,8 +64,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## المدخلات { #inputs }
 
-- يقرأ `-f` ملف `ntds.dit` واحدًا. وتُسرد سجلات المعاملات وملف نقطة التفتيش (checkpoint) المجاورة له
-  (`edb.log` و`edbNNNNN.log` و`edb.chk`) ويُبحث فيها، لكنها لا يُعاد تشغيلها.
+- يقرأ `-f` ملف `ntds.dit` واحدًا ويبحث عن سجلات المعاملات ونقطة التحقق الخاصة به.
 - يقرأ `-d` كل ملفات `ntds.dit` تحت المجلد (مع مجلد فرعي في الإخراج لكل قاعدة بيانات عندما تكون هناك
   عدة قواعد)، ومجلدات GPO في SYSVOL ‏(`Policies\{GUID}`، وكذلك تحت `SYSVOL_DFSR`)، وكل كمبيوتر مجمّع،
   ويعثر عليها كما يعثر عليها `auto-parse`.
@@ -159,11 +159,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## قاعدة بيانات غير متسقة { #a-dirty-database }
 
-تكون صورة وحدة التحكم بالمجال أو النسخة المأخوذة من نظام قيد التشغيل عادةً متسقة عند الانهيار
-(crash-consistent): أي أن `ntds.dit` فيها في حالة إيقاف تشغيل غير نظيف، وقد لا توجد أحدث التغييرات (GPO
-أُنشئ قبل النسخ بقليل، وارتباطاته) إلا في سجلات المعاملات المجاورة لها. ويُبلغ Juntei عن الحالة مع وقت
-إرفاق قاعدة البيانات، ويسرد السجلات الموجودة والمفقودة، ويبحث في السجلات عن معرّفات GUID لكائنات GPO التي
-تذكرها الأدلة الأخرى. ولا يعيد تشغيل السجلات.
+قد لا تظهر أحدث تغييرات نهج المجموعة إلا في السجلات. يبحث Juntei عن السجلات المطابقة في `Windows\NTDS` ثم `Windows\Logs` ويعيد تشغيلها في الذاكرة دون تغيير الأدلة. إذا تعذر ذلك بأمان أو استخدمت `--no-log-replay`، يقرأ الصفحات الأصلية ويواصل البحث في السجلات عن معرّفات GUID لكائنات نهج المجموعة. وجود المعرّف وحده لا يثبت تثبيت المعاملة.
 
 للحصول على نسخة متسقة، استرد نسخة من المجلد بأكمله على كمبيوتر يعمل بنظام Windows. ولا تشغّل هذا أبدًا على
 الأدلة الأصلية:

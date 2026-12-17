@@ -30,6 +30,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -64,8 +65,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Entrées { #inputs }
 
-- `-f` lit un seul `ntds.dit`. Les journaux de transactions et le fichier de point de contrôle situés à côté
-  (`edb.log`, `edbNNNNN.log`, `edb.chk`) sont listés et explorés ; ils ne sont pas rejoués.
+- `-f` lit un seul fichier `ntds.dit` et recherche ses journaux de transactions et son point de contrôle.
 - `-d` lit chaque `ntds.dit` du répertoire (un sous-dossier de la sortie par base de données lorsqu'il y en a
   plusieurs), les dossiers de GPO de SYSVOL (`Policies\{GUID}`, y compris sous `SYSVOL_DFSR`) et chaque ordinateur
   collecté, trouvés de la même manière que `auto-parse` les trouve.
@@ -163,12 +163,7 @@ est vide (seule la table Affected peut être omise sur demande) :
 
 ## Une base de données « dirty » { #a-dirty-database }
 
-Une image de contrôleur de domaine ou une copie prise sur un système en cours d'exécution est généralement dans un état
-cohérent après plantage (crash-consistent) : son `ntds.dit` est dans l'état « dirty shutdown », et les modifications les plus
-récentes (un GPO créé peu avant la copie, ses liens) peuvent n'exister que dans les journaux de transactions situés à
-côté. Juntei signale cet état avec l'heure d'attachement de la base de données, liste les journaux présents et
-manquants, et recherche dans les journaux les GUID des GPO que nomment les autres preuves. Il ne rejoue pas les
-journaux.
+Les dernières modifications de stratégie de groupe peuvent ne figurer que dans les journaux. Juntei recherche les journaux correspondants dans `Windows\NTDS`, puis dans `Windows\Logs`. Il les rejoue en mémoire sans modifier les preuves. Si la relecture est risquée ou si vous utilisez `--no-log-replay`, Juntei lit les pages d’origine. Il recherche toujours les GUID des GPO dans les journaux. Un GUID seul ne prouve pas la validation d’une transaction.
 
 Pour obtenir une copie cohérente, récupérez une copie du dossier entier sur un ordinateur Windows. N'exécutez jamais
 ces commandes sur les preuves originales :

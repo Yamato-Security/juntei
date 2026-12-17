@@ -59,6 +59,7 @@ d'événements est le journal
 
 ```text
 C:\Windows\NTDS\ntds.dit, edb.log, edbNNNNN.log, edb.chk
+C:\Windows\Logs\edb*.log
 C:\Windows\SYSVOL\domain\Policies\{GUID}\
 C:\Windows\SYSVOL_DFSR\domain\Policies\{GUID}\
 C:\Windows\System32\config\SOFTWARE

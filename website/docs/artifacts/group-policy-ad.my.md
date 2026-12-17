@@ -62,6 +62,7 @@ Group Policy cache (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domai
 
 ```text
 C:\Windows\NTDS\ntds.dit, edb.log, edbNNNNN.log, edb.chk
+C:\Windows\Logs\edb*.log
 C:\Windows\SYSVOL\domain\Policies\{GUID}\
 C:\Windows\SYSVOL_DFSR\domain\Policies\{GUID}\
 C:\Windows\System32\config\SOFTWARE

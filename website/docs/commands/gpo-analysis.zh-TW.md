@@ -27,6 +27,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -61,8 +62,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## 輸入 { #inputs }
 
-- `-f` 讀取一個 `ntds.dit`。其旁的交易記錄檔與檢查點檔案（`edb.log`、`edbNNNNN.log`、`edb.chk`）
-  會被列出並加以搜尋，但不會重播。
+- `-f` 讀取一個 `ntds.dit` 檔案，並尋找對應的交易記錄和檢查點。
 - `-d` 讀取目錄下的每一個 `ntds.dit`（有多個資料庫時，每個資料庫各占輸出的一個子資料夾）、SYSVOL 的
   GPO 資料夾（`Policies\{GUID}`，包括位於 `SYSVOL_DFSR` 之下者），以及每一台已收集的電腦，尋找方式與
   `auto-parse` 相同。
@@ -142,10 +142,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Dirty 資料庫 { #a-dirty-database }
 
-網域控制站的映像檔，或從執行中系統取得的副本，通常只具有當機一致性：其 `ntds.dit` 處於 dirty shutdown
-狀態，而最新的變更（例如在複製前不久建立的 GPO 及其連結）可能只存在於其旁的交易記錄檔中。Juntei 會
-回報該狀態與資料庫的附加時間，列出存在與遺失的記錄檔，並在記錄檔中搜尋其他證據所提及之 GPO 的
-GUID。它不會重播記錄檔。
+最新的群組原則變更可能只存在於記錄中。Juntei 依序在 `Windows\NTDS` 和 `Windows\Logs` 尋找相符的記錄，在記憶體中重播，保留原始證據。若無法安全重播或指定 `--no-log-replay`，Juntei 會讀取原始頁面，並繼續在記錄中搜尋 GPO 的 GUID。僅憑 GUID 無法證明交易已認可。
 
 若要取得一致的副本，請在 Windows 電腦上對整個資料夾的副本進行復原。絕對不要對原始證據執行此操作：
 

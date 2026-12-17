@@ -55,6 +55,7 @@ tersaring beserta alasannya, seperti `Denied (WMI Filter)` atau `Denied (Securit
 
 ```text
 C:\Windows\NTDS\ntds.dit, edb.log, edbNNNNN.log, edb.chk
+C:\Windows\Logs\edb*.log
 C:\Windows\SYSVOL\domain\Policies\{GUID}\
 C:\Windows\SYSVOL_DFSR\domain\Policies\{GUID}\
 C:\Windows\System32\config\SOFTWARE

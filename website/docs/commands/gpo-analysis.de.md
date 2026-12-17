@@ -31,6 +31,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -65,8 +66,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Eingaben { #inputs }
 
-- `-f` liest eine `ntds.dit`. Die Transaktionsprotokolle und die Prüfpunktdatei daneben (`edb.log`,
-  `edbNNNNN.log`, `edb.chk`) werden aufgelistet und durchsucht; sie werden nicht eingespielt.
+- `-f` liest eine einzelne `ntds.dit` und sucht die zugehörigen Transaktionsprotokolle und den Prüfpunkt.
 - `-d` liest jede `ntds.dit` unterhalb des Verzeichnisses (bei mehreren Datenbanken ein Unterordner der Ausgabe pro
   Datenbank), die GPO-Ordner von SYSVOL (`Policies\{GUID}`, auch unter `SYSVOL_DFSR`) und jeden gesicherten
   Computer; alles wird so gefunden, wie `auto-parse` es findet.
@@ -162,12 +162,7 @@ leer ist (nur die Tabelle Affected kann auf Wunsch weggelassen werden):
 
 ## Eine „dirty“ Datenbank { #a-dirty-database }
 
-Ein Image eines Domänencontrollers oder eine von einem laufenden System erstellte Kopie ist in der Regel nur
-absturzkonsistent: Ihre `ntds.dit` befindet sich im Zustand „Dirty Shutdown“, und die neuesten Änderungen (ein GPO,
-das kurz vor der Kopie erstellt wurde, seine Verknüpfungen) existieren möglicherweise nur in den
-Transaktionsprotokollen daneben. Juntei meldet den Zustand zusammen mit der Attach-Zeit der Datenbank, listet die
-vorhandenen und fehlenden Protokolle auf und durchsucht die Protokolle nach den GUIDs der GPOs, die andere Beweise
-nennen. Die Protokolle werden nicht eingespielt.
+Die neuesten Änderungen an Gruppenrichtlinien können nur in den Protokollen stehen. Juntei sucht passende Protokolle zuerst in `Windows\NTDS` und dann in `Windows\Logs`. Die Wiedergabe erfolgt im Arbeitsspeicher, ohne das Beweismaterial zu verändern. Ist eine sichere Wiedergabe nicht möglich oder ist `--no-log-replay` gesetzt, liest Juntei die ursprünglichen Seiten. Die Suche nach GPO-GUIDs in den Protokollen läuft trotzdem. Eine GUID allein belegt keinen Transaktionsabschluss.
 
 Um eine konsistente Kopie zu erhalten, stellen Sie eine Kopie des gesamten Ordners auf einem Windows-Computer wieder
 her. Führen Sie dies niemals auf den Originalbeweisen aus:

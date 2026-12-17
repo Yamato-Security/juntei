@@ -33,6 +33,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -67,8 +68,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Input များ { #inputs }
 
-- `-f` သည် `ntds.dit` တစ်ခုကို ဖတ်သည်။ ၎င်းဘေးရှိ transaction log များနှင့် checkpoint (`edb.log`၊
-  `edbNNNNN.log`၊ `edb.chk`) တို့ကို စာရင်းပြုစုပြီး ရှာဖွေသည်။ ၎င်းတို့ကို replay မလုပ်ပါ။
+- `-f` သည် `ntds.dit` ဖိုင်တစ်ခုကို ဖတ်ပြီး သက်ဆိုင်ရာ လုပ်ဆောင်ချက်မှတ်တမ်းများနှင့် စစ်ဆေးမှတ်ကို ရှာသည်။
 - `-d` သည် directory အောက်ရှိ `ntds.dit` တိုင်း (database များစွာ ရှိပါက database တစ်ခုလျှင် output subfolder
   တစ်ခုစီ)၊ SYSVOL ၏ GPO ဖိုင်တွဲများ (`Policies\{GUID}`၊ `SYSVOL_DFSR` အောက်တွင်လည်း) နှင့် စုဆောင်းထားသော
   ကွန်ပျူတာတိုင်းကို ဖတ်သည်။ ၎င်းတို့ကို `auto-parse` ရှာဖွေသည့်နည်းအတိုင်း ရှာဖွေသည်။
@@ -166,12 +166,7 @@ Run တိုင်းသည် table တစ်ခု ဗလာ ဖြစ်န�
 
 ## Dirty database { #a-dirty-database }
 
-Domain controller image သို့မဟုတ် လည်ပတ်နေသော စနစ်မှ ကူးယူထားသော မိတ္တူသည် များသောအားဖြင့် crash-consistent
-ဖြစ်သည်- ၎င်း၏ `ntds.dit` သည် dirty shutdown state တွင် ရှိပြီး နောက်ဆုံး ပြောင်းလဲမှုများ (မိတ္တူ မကူးမီ
-မကြာမီက ဖန်တီးခဲ့သော GPO၊ ၎င်း၏ link များ) သည် ၎င်းဘေးရှိ transaction log များတွင်သာ ရှိနိုင်သည်။ Juntei သည်
-database ၏ attach time နှင့်အတူ state ကို အစီရင်ခံပြီး ရှိနေသော log များနှင့် ပျောက်နေသော log များကို
-စာရင်းပြုစုကာ အခြား အထောက်အထားများက ဖော်ပြသော GPO များ၏ GUID များကို log များထဲတွင် ရှာဖွေသည်။ ၎င်းသည် log
-များကို replay မလုပ်ပါ။
+နောက်ဆုံး Group Policy ပြောင်းလဲမှုများသည် မှတ်တမ်းများတွင်သာ ရှိနိုင်သည်။ Juntei သည် ကိုက်ညီသော မှတ်တမ်းများကို `Windows\NTDS` တွင် ဦးစွာရှာပြီး `Windows\Logs` တွင် ဆက်ရှာသည်။ မူရင်းသက်သေကို မပြောင်းလဲဘဲ မမ်မိုရီထဲတွင် ပြန်လည်လုပ်ဆောင်သည်။ ဘေးကင်းစွာ ပြန်လည်လုပ်ဆောင်နိုင်ခြင်းမရှိလျှင် သို့မဟုတ် `--no-log-replay` ကိုသုံးလျှင် မူရင်းစာမျက်နှာများကို ဖတ်သည်။ မှတ်တမ်းများတွင် GPO ၏ GUID များကိုလည်း ဆက်ရှာသည်။ GUID တစ်ခုတွေ့ရုံဖြင့် လုပ်ဆောင်ချက်ကို အတည်ပြုခဲ့ကြောင်း မသက်သေပြနိုင်ပါ။
 
 Consistent ဖြစ်သော မိတ္တူကို ရရှိရန် ဖိုင်တွဲတစ်ခုလုံး၏ မိတ္တူကို Windows ကွန်ပျူတာတစ်လုံးပေါ်တွင် recover
 လုပ်ပါ။ ၎င်းကို မူရင်း အထောက်အထားပေါ်တွင် ဘယ်တော့မျှ မ run ပါနှင့်-

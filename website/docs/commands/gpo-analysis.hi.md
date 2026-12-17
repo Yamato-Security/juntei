@@ -30,6 +30,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -64,8 +65,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## इनपुट { #inputs }
 
-- `-f` एक `ntds.dit` पढ़ता है। उसके बगल वाले transaction logs और checkpoint (`edb.log`,
-  `edbNNNNN.log`, `edb.chk`) सूचीबद्ध किए जाते हैं और उनमें खोज की जाती है; उन्हें replay नहीं किया जाता।
+- `-f` एक `ntds.dit` फ़ाइल पढ़ता है और उसके ट्रांज़ैक्शन लॉग और चेकपॉइंट खोजता है।
 - `-d` directory के अंतर्गत हर `ntds.dit` (कई databases होने पर हर database के लिए output का एक
   subfolder), SYSVOL के GPO folders (`Policies\{GUID}`, `SYSVOL_DFSR` के अंतर्गत भी) और हर संग्रहित computer
   पढ़ता है, जिन्हें उसी तरह खोजा जाता है जैसे `auto-parse` खोजता है।
@@ -157,11 +157,7 @@ parsers से पढ़ी जाती हैं; देखें
 
 ## Dirty database { #a-dirty-database }
 
-किसी domain controller की image या चलते system से ली गई copy आमतौर पर crash-consistent होती है: उसका
-`ntds.dit` dirty shutdown स्थिति में होता है, और सबसे नए बदलाव (copy से कुछ समय पहले बनाया गया GPO, उसके links)
-केवल उसके बगल वाले transaction logs में हो सकते हैं। Juntei database के attach time के साथ उसकी स्थिति रिपोर्ट करता
-है, मौजूद और अनुपस्थित logs सूचीबद्ध करता है, और अन्य साक्ष्यों में नामित GPOs के GUIDs के लिए logs में खोज करता है।
-यह logs को replay नहीं करता।
+ग्रुप पॉलिसी के सबसे हाल के बदलाव केवल लॉग में हो सकते हैं। Juntei पहले `Windows\NTDS` में और फिर `Windows\Logs` में मेल खाने वाले लॉग खोजता है। यह साक्ष्य बदले बिना मेमोरी में लॉग रीप्ले करता है। अगर रीप्ले सुरक्षित नहीं है या आपने `--no-log-replay` दिया है, तो Juntei मूल पेज पढ़ता है। यह तब भी लॉग में GPO के GUID खोजता है। केवल GUID मिलने से यह साबित नहीं होता कि ट्रांज़ैक्शन कमिट हुआ था।
 
 Consistent copy पाने के लिए, पूरे folder की एक copy को किसी Windows computer पर recover करें। इसे कभी मूल
 साक्ष्य पर न चलाएँ:

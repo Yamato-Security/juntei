@@ -29,6 +29,7 @@ Input:
   -f, --file <FILE>      File path to one ntds.dit (the transaction logs beside it are searched as well)
       --sysvol <DIR>     SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
       --hosts <DIR>      Collected computers whose registry and Group Policy cache confirm what applied
+      --no-log-replay    Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
 
 Output:
   -o, --output <DIR>        Directory to save the tables in
@@ -63,8 +64,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## 입력 { #inputs }
 
-- `-f`는 `ntds.dit` 하나를 읽습니다. 그 옆에 있는 트랜잭션 로그와 체크포인트(`edb.log`,
-  `edbNNNNN.log`, `edb.chk`)는 나열하고 검색하지만 재생하지는 않습니다.
+- `-f`는 `ntds.dit` 파일 하나를 읽고 해당 트랜잭션 로그와 체크포인트를 찾습니다.
 - `-d`는 디렉터리 아래의 모든 `ntds.dit`(데이터베이스가 여러 개이면 데이터베이스마다 출력의 하위 폴더를
   하나씩 사용합니다), SYSVOL의 GPO 폴더(`Policies\{GUID}`, `SYSVOL_DFSR` 아래의 폴더 포함), 그리고
   수집된 모든 컴퓨터를 읽습니다. 이들은 `auto-parse`와 같은 방식으로 찾습니다.
@@ -155,11 +155,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## 더티 데이터베이스 { #a-dirty-database }
 
-도메인 컨트롤러 이미지나 실행 중인 시스템에서 가져온 사본은 보통 크래시 일관성만 갖습니다. 그 `ntds.dit`는
-더티 종료(dirty shutdown) 상태이며, 최신 변경 사항(사본을 만들기 직전에 생성된 GPO와 그 링크 등)은 옆에
-있는 트랜잭션 로그에만 있을 수 있습니다. Juntei는 데이터베이스의 연결(attach) 시간과 함께 그 상태를
-보고하고, 있는 로그와 누락된 로그를 나열하며, 다른 증거가 가리키는 GPO의 GUID를 로그에서 검색합니다.
-로그를 재생하지는 않습니다.
+최신 그룹 정책 변경 사항은 로그에만 남아 있을 수 있습니다. Juntei는 `Windows\NTDS`와 `Windows\Logs` 순으로 일치하는 로그를 찾아 증거를 변경하지 않고 메모리에서 재생합니다. 안전하게 재생할 수 없거나 `--no-log-replay`를 지정하면 원본 페이지를 읽습니다. 이 경우에도 로그에서 GPO GUID를 검색합니다. GUID만으로는 트랜잭션이 커밋되었다고 단정할 수 없습니다.
 
 일관된 사본을 얻으려면 Windows 컴퓨터에서 폴더 전체의 사본을 복구하십시오. 원본 증거에서는 절대로
 실행하지 마십시오.
