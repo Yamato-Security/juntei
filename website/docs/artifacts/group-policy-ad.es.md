@@ -47,7 +47,10 @@ Cada equipo registra el resultado de su último procesamiento de directivas de g
 
 La caché de directiva de grupo (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)
 conserva copias de las carpetas de GPO que aplicó un equipo, y `C:\Windows\System32\GroupPolicy\` contiene la
-directiva local. Juntei las lee igual que SYSVOL. Su equivalente en los registros de eventos es el registro
+directiva local. Juntei las lee igual que SYSVOL. La
+[guía de archivos de directiva de grupo y estado de las directivas en el Registro](group-policy.md) describe estas
+claves y archivos; `gpo-analysis` los lee con los mismos analizadores. Su equivalente en los registros de eventos
+es el registro
 `Microsoft-Windows-GroupPolicy/Operational`: los eventos 5312 y 5313 enumeran los GPO aplicados y los filtrados con
 el motivo, como `Denied (WMI Filter)` o `Denied (Security)`. Analícelo con
 [Hayabusa](https://github.com/Yamato-Security/hayabusa); `gpo-analysis` no lee registros de eventos.
@@ -141,22 +144,24 @@ reversión a una instantánea de máquina virtual), con `InvocationRetiredTime`.
 
 ### Settings y Files { #settings-and-files }
 
-`Source` es `SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` o
-`Local policy on <computer>`. `Area` indica qué se leyó: `Preferences: ScheduledTasks` (con `Command`, `Args` y
-`RunAs` de la tarea), `Preferences: Groups` (miembros agregados y quitados),
-`Scripts (Startup)`, `Registry.pol`, `Security template [Privilege Rights]`, etc.
-`ItemChanged` es la hora del último cambio de un elemento de preferencia, en UTC según MS-GPPREF. `Targeting`
-enumera los filtros de selección de destinatarios de nivel de elemento, que no se evalúan. `Tags` nombran lo que es
-una configuración (`ImmediateTask`, `ScheduledTask`, `Script`, `LocalAdminChange`, `LocalAccount`, `LocalGroup`,
-`cpassword`, `UserRight`, `GroupMembership`, `Service`, `FileCopy`, `Autostart`, `DefenderPolicy`,
-`FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`,
-`SoftwareInstallation`); no dicen nada de la intención. `Files` enumera todos los archivos de las carpetas con su
-SHA-256 y las horas de la copia recopilada; para las horas NTFS propias de los archivos, use la `$MFT` del volumen.
+`Settings` contiene los registros de `parse-file group-policy` de cada carpeta de GPO, con las mismas columnas
+(consulte [Archivos de directiva de grupo](group-policy.md#files)), precedidas de `Host` (el equipo de una caché o
+de una directiva local) y `GPO` (el nombre del GPO en AD), y seguidas de `Tags`. `RecordType` indica qué se leyó:
+`Preference` (con el elemento en `Section` y, para una tarea, `Command` y `Parameters`), `Script`,
+`RegistryPolicy`, `SecurityTemplate`, `PolicyMetadata`, etc. `Changed` es la hora del último cambio de un elemento
+de preferencia, en UTC según MS-GPPREF. `Tags` nombran lo que es una configuración (`ImmediateTask`,
+`ScheduledTask`, `Script`, `LocalAdminChange`, `LocalAccount`, `LocalGroup`, `cpassword`, `UserRight`,
+`GroupMembership`, `Service`, `FileCopy`, `Autostart`, `DefenderPolicy`, `FirewallPolicy`, `CredentialSetting`,
+`RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`); no dicen nada de la intención. `Files` enumera todos los
+archivos de las carpetas, con `Source` (`SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` o
+`Local policy on <computer>`), su SHA-256, las horas de la copia recopilada y las etiquetas `ExecutableOrScript` y
+`SoftwareInstallation`; para las horas NTFS propias de los archivos, use la `$MFT` del volumen.
 
 ### AppliedOnHosts, Orphans y los registros de transacciones { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts` tiene una fila por GPO de las listas de un equipo (`List`: `State`, `History`, `Shadow`,
-`DataStore`, `User History`), con la versión aplicada frente a la de AD, el vínculo, el sitio del equipo, la hora de
+`AppliedOnHosts` tiene una fila por GPO de las listas de un equipo, a partir de los registros de
+`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), con la
+versión aplicada frente a la de AD, el vínculo, el sitio del equipo, la hora de
 la última escritura de la clave y las horas del último procesamiento. `Orphans` enumera
 `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`,
 `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`, `Applied on a host but not in ntds.dit` y

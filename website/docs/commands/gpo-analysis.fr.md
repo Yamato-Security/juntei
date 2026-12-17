@@ -76,6 +76,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT` de ses utilisateurs, son cache de stratégie de groupe et sa stratégie locale (`System32\GroupPolicy`),
   en rejouant les journaux de transactions des ruches.
 
+Les fichiers de stratégie et l'état de la stratégie de groupe des ordinateurs sont lus avec les parseurs de
+`parse-file group-policy` et `parse-registry group-policy` ; consultez le
+[guide des fichiers de stratégie de groupe et de l'état des stratégies dans le registre](../artifacts/group-policy.md).
+
 Rien n'est déchiffré : les hachages de mots de passe et la clé de chiffrement de la base de données ne sont jamais
 lus, et un `cpassword` des préférences de stratégie de groupe (Group Policy Preferences, GPP) est signalé comme
 présent, sans sa valeur. Les entrées sont uniquement lues, et le répertoire de sortie doit se trouver en dehors
@@ -94,7 +98,7 @@ est vide (seule la table Affected peut être omise sur demande) :
 | `WMIFilters` | Filtre WMI : nom, auteur, requêtes, heures, GPO qui l'utilisent |
 | `Affected` | Moitié de GPO et utilisateur ou ordinateur auquel elle s'applique (ou qu'une entrée de refus exclut), avec le lien, la chaîne de groupes qui l'accorde, l'estimation du filtre WMI et la confirmation par l'hôte |
 | `Changes` | Attribut d'un GPO, d'un conteneur qui le lie (`gPLink`, `gPOptions`) ou d'un filtre WMI, tiré des métadonnées de réplication : date de sa dernière modification, sa version et le contrôleur de domaine d'origine |
-| `Settings` | Paramètre lu dans un dossier de GPO de SYSVOL, dans le cache de stratégie de groupe d'un ordinateur ou dans la stratégie locale |
+| `Settings` | Enregistrement de `parse-file group-policy` pour un dossier de GPO de SYSVOL, du cache de stratégie de groupe d'un ordinateur ou de la stratégie locale, avec le nom du GPO et des étiquettes |
 | `Files` | Fichier de ces dossiers, avec sa taille, ses heures telles que trouvées et son SHA-256 |
 | `AppliedOnHosts` | GPO qu'un ordinateur collecté indique comme appliqué ou refusé, pour l'ordinateur ou pour un utilisateur |
 | `Orphans` | GUID de GPO trouvé dans une source mais absent d'une autre |
@@ -116,7 +120,7 @@ est vide (seule la table Affected peut être omise sur demande) :
    partie des éditeurs par défaut.
 5. Dans `Settings`, filtrez sur les étiquettes `ImmediateTask`, `ScheduledTask`, `Script`,
    `LocalAdminChange`, `cpassword`, `UserRight`, `Autostart` et `DefenderPolicy`, et comparez
-   `ItemChanged` avec les heures de `Changes`.
+   `Changed` avec les heures de `Changes`.
 6. Dans `Orphans` et `TransactionLogHits`, cherchez les GPO que seuls SYSVOL, un ordinateur ou les journaux de
    transactions connaissent.
 7. Dans `Affected`, voyez à qui un GPO s'applique, puis confirmez-le avec `HostEvidence` et
@@ -174,5 +178,6 @@ pour cette méthode.
 `ntds.dit`, avec `--hosts` défini sur l'ensemble des preuves, de sorte que chaque ordinateur collecté confirme ce qui
 a été appliqué. Les tables se trouvent dans `LateralMovement` sous la forme `GPO-<Table>.csv` (JSON dans
 `LateralMovement/GPO/`), avec `GPO-logs.txt`. [`super-timeline`](super-timeline.md) étiquette la création et la
-modification des GPO et des filtres WMI, la dernière modification de chaque attribut, les modifications d'éléments de
-préférences et le traitement de la stratégie de groupe de chaque ordinateur.
+modification des GPO et des filtres WMI ainsi que la dernière modification de chaque attribut. Les modifications de
+préférences et le traitement de la stratégie de groupe de chaque ordinateur proviennent des fichiers de stratégie de
+groupe et de l'état des stratégies dans le registre, que `auto-parse` analyse également pour chaque ordinateur.

@@ -44,7 +44,9 @@ Setiap komputer mencatat hasil pemrosesan Kebijakan Grup terakhirnya di hive `SO
 
 Cache Kebijakan Grup (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)
 menyimpan salinan folder GPO yang diterapkan sebuah komputer, dan `C:\Windows\System32\GroupPolicy\` menyimpan
-kebijakan lokal. Juntei membacanya seperti SYSVOL. Padanannya di log peristiwa adalah log
+kebijakan lokal. Juntei membacanya seperti SYSVOL.
+[Panduan Kebijakan Grup tentang berkas dan status di registri](group-policy.md) menjelaskan kunci dan berkas ini;
+`gpo-analysis` membacanya dengan parser yang sama. Padanannya di log peristiwa adalah log
 `Microsoft-Windows-GroupPolicy/Operational`: peristiwa 5312 dan 5313 mencantumkan GPO yang diterapkan dan yang
 tersaring beserta alasannya, seperti `Denied (WMI Filter)` atau `Denied (Security)`. Analisis log tersebut dengan
 [Hayabusa](https://github.com/Yamato-Security/hayabusa); `gpo-analysis` tidak membaca log peristiwa.
@@ -137,22 +139,23 @@ tersebut kemudian diberi invocation ID baru (setelah restore atau setelah snapsh
 
 ### Settings dan Files { #settings-and-files }
 
-`Source` bernilai `SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>`, atau
-`Local policy on <computer>`. `Area` menyatakan apa yang dibaca: `Preferences: ScheduledTasks` (dengan `Command`,
-`Args`, dan `RunAs` milik tugas tersebut), `Preferences: Groups` (anggota yang ditambahkan dan dihapus),
-`Scripts (Startup)`, `Registry.pol`, `Security template [Privilege Rights]`, dan seterusnya. `ItemChanged` adalah
-waktu terakhir sebuah item preferensi diubah, dalam UTC menurut MS-GPPREF. `Targeting` mencantumkan filter
-item-level targeting, yang tidak dievaluasi. `Tags` menyebutkan jenis sebuah pengaturan (`ImmediateTask`,
-`ScheduledTask`, `Script`, `LocalAdminChange`, `LocalAccount`, `LocalGroup`, `cpassword`, `UserRight`,
-`GroupMembership`, `Service`, `FileCopy`, `Autostart`, `DefenderPolicy`, `FirewallPolicy`, `CredentialSetting`,
-`RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`, `SoftwareInstallation`); tag tidak mengatakan apa pun tentang
-niat. `Files` mencantumkan setiap berkas di folder-folder tersebut dengan SHA-256-nya dan waktu salinan yang
-dikumpulkan; untuk waktu NTFS milik berkas itu sendiri, gunakan `$MFT` volume tersebut.
+`Settings` memuat record `parse-file group-policy` untuk setiap folder GPO, dengan kolom yang sama (lihat
+[Berkas Kebijakan Grup](group-policy.md#files)), setelah `Host` (komputer pemilik cache atau kebijakan lokal) dan
+`GPO` (nama GPO di AD), serta sebelum `Tags`. `RecordType` menyatakan apa yang dibaca: `Preference` (dengan item di
+`Section` serta `Command` dan `Parameters` milik sebuah tugas), `Script`, `RegistryPolicy`, `SecurityTemplate`,
+`PolicyMetadata`, dan seterusnya. `Changed` adalah waktu terakhir sebuah item preferensi diubah, dalam UTC menurut
+MS-GPPREF. `Tags` menyebutkan jenis sebuah pengaturan (`ImmediateTask`, `ScheduledTask`, `Script`,
+`LocalAdminChange`, `LocalAccount`, `LocalGroup`, `cpassword`, `UserRight`, `GroupMembership`, `Service`,
+`FileCopy`, `Autostart`, `DefenderPolicy`, `FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`,
+`Shortcut`, `DriveMap`); tag tidak mengatakan apa pun tentang niat. `Files` mencantumkan setiap berkas di
+folder-folder tersebut, dengan `Source` (`SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>`, atau
+`Local policy on <computer>`), SHA-256-nya, waktu salinan yang dikumpulkan, serta tag `ExecutableOrScript` dan
+`SoftwareInstallation`; untuk waktu NTFS milik berkas itu sendiri, gunakan `$MFT` volume tersebut.
 
 ### AppliedOnHosts, Orphans, dan log transaksi { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts` memiliki satu baris per GPO dalam daftar sebuah komputer (`List`: `State`, `History`, `Shadow`,
-`DataStore`, `User History`), dengan versi yang diterapkan dibandingkan dengan versi AD, link, site komputer, waktu
+`AppliedOnHosts` memiliki satu baris per GPO dalam daftar sebuah komputer, dari record
+`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), dengan versi yang diterapkan dibandingkan dengan versi AD, link, site komputer, waktu
 tulis terakhir kunci, dan waktu pemrosesan terakhir. `Orphans` mencantumkan `SYSVOL folder without a GPO in ntds.dit`,
 `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`,
 `Link to a deleted GPO`, `Applied on a host but not in ntds.dit`, dan

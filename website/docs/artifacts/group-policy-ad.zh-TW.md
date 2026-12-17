@@ -41,7 +41,9 @@ Users 擁有這兩項權限，而 Domain Admins、Enterprise Admins 與 SYSTEM �
 
 群組原則快取（`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`）
 保存電腦已套用之 GPO 資料夾的副本，而 `C:\Windows\System32\GroupPolicy\` 保存本機原則。Juntei 會以讀取
-SYSVOL 的方式讀取它們。對應的事件記錄是 `Microsoft-Windows-GroupPolicy/Operational` 記錄：事件 5312 與
+SYSVOL 的方式讀取它們。[群組原則檔案與登錄狀態指南](group-policy.md)說明了這些機碼與檔案；
+`gpo-analysis` 以相同的剖析器讀取它們。對應的事件記錄是
+`Microsoft-Windows-GroupPolicy/Operational` 記錄：事件 5312 與
 5313 列出已套用的 GPO，以及被篩選掉的 GPO 與其原因，例如 `Denied (WMI Filter)` 或
 `Denied (Security)`。請使用 [Hayabusa](https://github.com/Yamato-Security/hayabusa) 分析該記錄；
 `gpo-analysis` 不會讀取事件記錄。
@@ -129,22 +131,24 @@ GPO、連結容器（僅 `gPLink`、`gPOptions`）或 WMI 篩選器的每個屬�
 
 ### Settings 與 Files { #settings-and-files }
 
-`Source` 為 `SYSVOL`、`SYSVOL (DfsrPrivate copy)`、`GP cache on <computer>` 或
-`Local policy on <computer>`。`Area` 說明讀取了什麼：`Preferences: ScheduledTasks`（附上工作的
-`Command`、`Args` 與 `RunAs`）、`Preferences: Groups`（新增與移除的成員）、`Scripts (Startup)`、
-`Registry.pol`、`Security template [Privilege Rights]` 等等。`ItemChanged` 是喜好設定項目最後一次變更的
-時間，依 MS-GPPREF 為 UTC。`Targeting` 列出項目層級目標設定的篩選條件，這些條件不會被評估。`Tags` 說明
-設定的類型（`ImmediateTask`、`ScheduledTask`、`Script`、`LocalAdminChange`、`LocalAccount`、
-`LocalGroup`、`cpassword`、`UserRight`、`GroupMembership`、`Service`、`FileCopy`、`Autostart`、
-`DefenderPolicy`、`FirewallPolicy`、`CredentialSetting`、`RemoteDesktop`、`Loopback`、`Shortcut`、
-`DriveMap`、`SoftwareInstallation`）；它們不代表任何意圖。`Files` 列出這些資料夾中的每一個檔案，附上其
-SHA-256 與所收集副本的時間；若要取得檔案本身的 NTFS 時間，請使用該磁碟區的 `$MFT`。
+`Settings` 保存每個 GPO 資料夾的 `parse-file group-policy` 記錄，欄位相同（請參閱
+[群組原則檔案](group-policy.md#files)），前面加上 `Host`（快取或本機原則所屬的電腦）與 `GPO`（GPO 在
+AD 中的名稱），後面接著 `Tags`。`RecordType` 說明讀取了什麼：`Preference`（項目位於 `Section`，工作則
+附上 `Command` 與 `Parameters`）、`Script`、`RegistryPolicy`、`SecurityTemplate`、`PolicyMetadata`
+等等。`Changed` 是喜好設定項目最後一次變更的時間，依 MS-GPPREF 為 UTC。`Tags` 說明設定的類型
+（`ImmediateTask`、`ScheduledTask`、`Script`、`LocalAdminChange`、`LocalAccount`、`LocalGroup`、
+`cpassword`、`UserRight`、`GroupMembership`、`Service`、`FileCopy`、`Autostart`、`DefenderPolicy`、
+`FirewallPolicy`、`CredentialSetting`、`RemoteDesktop`、`Loopback`、`Shortcut`、`DriveMap`）；它們不
+代表任何意圖。`Files` 列出這些資料夾中的每一個檔案，附上 `Source`（`SYSVOL`、
+`SYSVOL (DfsrPrivate copy)`、`GP cache on <computer>` 或 `Local policy on <computer>`）、其 SHA-256、
+所收集副本的時間，以及 `ExecutableOrScript` 與 `SoftwareInstallation` 標籤；若要取得檔案本身的 NTFS
+時間，請使用該磁碟區的 `$MFT`。
 
 ### AppliedOnHosts、Orphans 與交易記錄檔 { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts` 為電腦清單中的每個 GPO 各建立一列（`List`：`State`、`History`、`Shadow`、
-`DataStore`、`User History`），附上已套用的版本與 AD 版本的比較、連結、電腦的站台、機碼的最後寫入時間，以及最後一次
-處理的時間。`Orphans` 列出 `SYSVOL folder without a GPO in ntds.dit`、
+`AppliedOnHosts` 依據 `parse-registry group-policy` 的記錄，為電腦清單中的每個 GPO 各建立一列
+（`List`：`State`、`History`、`Shadow`、`DataStore`、`User History`），附上已套用的版本與 AD 版本的比較、
+連結、電腦的站台、機碼的最後寫入時間，以及最後一次處理的時間。`Orphans` 列出 `SYSVOL folder without a GPO in ntds.dit`、
 `SYSVOL folder of a deleted GPO`、`GPO without a SYSVOL folder`、
 `Link to a GPO that isn't in ntds.dit`、`Link to a deleted GPO`、
 `Applied on a host but not in ntds.dit` 與 `In a host's Group Policy cache but not in ntds.dit`。對惡意

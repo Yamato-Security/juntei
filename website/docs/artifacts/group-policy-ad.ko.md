@@ -44,7 +44,9 @@ GPO를 편집할 수 있습니다.
 
 그룹 정책 캐시(`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)에는
 컴퓨터가 적용한 GPO 폴더의 사본이 보관되며, `C:\Windows\System32\GroupPolicy\`에는 로컬 정책이 있습니다.
-Juntei는 이들을 SYSVOL과 같은 방식으로 읽습니다. 이에 대응하는 이벤트 로그는
+Juntei는 이들을 SYSVOL과 같은 방식으로 읽습니다.
+[그룹 정책 파일과 레지스트리의 그룹 정책 상태 가이드](group-policy.md)에서 이 키와 파일을 설명하며,
+`gpo-analysis`는 같은 파서로 이들을 읽습니다. 이에 대응하는 이벤트 로그는
 `Microsoft-Windows-GroupPolicy/Operational` 로그입니다. 이벤트 5312와 5313은 적용된 GPO와, 필터링되어
 제외된 GPO를 `Denied (WMI Filter)` 또는 `Denied (Security)` 같은 이유와 함께 나열합니다. 이 로그는
 [Hayabusa](https://github.com/Yamato-Security/hayabusa)로 분석하십시오. `gpo-analysis`는 이벤트 로그를
@@ -141,24 +143,25 @@ GPO, 연결 컨테이너(`gPLink`, `gPOptions`만) 또는 WMI 필터의 특성�
 
 ### Settings와 Files { #settings-and-files }
 
-`Source`는 `SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` 또는
-`Local policy on <computer>`입니다. `Area`는 무엇을 읽었는지를 나타냅니다. `Preferences: ScheduledTasks`
-(작업의 `Command`, `Args`, `RunAs` 포함), `Preferences: Groups`(추가 및 제거된 구성원),
-`Scripts (Startup)`, `Registry.pol`, `Security template [Privilege Rights]` 등이 있습니다.
-`ItemChanged`는 기본 설정 항목이 마지막으로 변경된 시간이며, MS-GPPREF에 따라 UTC입니다. `Targeting`은
-항목 수준 대상 지정 필터를 나열하며, 이 필터는 평가하지 않습니다. `Tags`는 설정의 종류를 나타냅니다
+`Settings`에는 모든 GPO 폴더에 대한 `parse-file group-policy`의 레코드가 같은 열로 들어 있습니다
+([그룹 정책 파일](group-policy.md#files) 참조). 이 열들 앞에는 `Host`(캐시 또는 로컬 정책의 컴퓨터)와
+`GPO`(AD에서의 GPO 이름)가, 뒤에는 `Tags`가 있습니다. `RecordType`은 무엇을 읽었는지를 나타냅니다.
+`Preference`(항목은 `Section`에 있으며, 작업의 경우 `Command`와 `Parameters` 포함), `Script`,
+`RegistryPolicy`, `SecurityTemplate`, `PolicyMetadata` 등이 있습니다. `Changed`는 기본 설정 항목이
+마지막으로 변경된 시간이며, MS-GPPREF에 따라 UTC입니다. `Tags`는 설정의 종류를 나타냅니다
 (`ImmediateTask`, `ScheduledTask`, `Script`, `LocalAdminChange`, `LocalAccount`, `LocalGroup`,
 `cpassword`, `UserRight`, `GroupMembership`, `Service`, `FileCopy`, `Autostart`, `DefenderPolicy`,
-`FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`,
-`SoftwareInstallation`). 태그는 의도에 대해서는 아무것도 알려 주지 않습니다. `Files`는 그 폴더들의 모든
-파일을 SHA-256 및 수집된 사본의 시간과 함께 나열합니다. 파일 자체의 NTFS 시간은 볼륨의 `$MFT`를
-사용하십시오.
+`FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`). 태그는
+의도에 대해서는 아무것도 알려 주지 않습니다. `Files`는 그 폴더들의 모든 파일을 `Source`(`SYSVOL`,
+`SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` 또는 `Local policy on <computer>`), SHA-256,
+수집된 사본의 시간, `ExecutableOrScript` 및 `SoftwareInstallation` 태그와 함께 나열합니다. 파일 자체의
+NTFS 시간은 볼륨의 `$MFT`를 사용하십시오.
 
 ### AppliedOnHosts, Orphans 및 트랜잭션 로그 { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts`에는 컴퓨터의 목록(`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`)에 있는
-GPO마다 한 행이 있으며, AD 버전과 비교한 적용 버전, 링크, 컴퓨터의 사이트, 키의 마지막 쓰기 시간, 마지막
-처리 시간을 담습니다. `Orphans`는 `SYSVOL folder without a GPO in ntds.dit`,
+`AppliedOnHosts`에는 `parse-registry group-policy`의 레코드에서 가져온, 컴퓨터의 목록(`List`: `State`,
+`History`, `Shadow`, `DataStore`, `User History`)에 있는 GPO마다 한 행이 있으며, AD 버전과 비교한 적용 버전,
+링크, 컴퓨터의 사이트, 키의 마지막 쓰기 시간, 마지막 처리 시간을 담습니다. `Orphans`는 `SYSVOL folder without a GPO in ntds.dit`,
 `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`,
 `Link to a deleted GPO`, `Applied on a host but not in ntds.dit`,
 `In a host's Group Policy cache but not in ntds.dit`를 나열합니다. 악성 GPO의 경우 이런 행이 유일한 증거일

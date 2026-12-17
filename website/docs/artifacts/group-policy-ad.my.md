@@ -50,7 +50,9 @@ Scope အတွင်းရှိ GPO သည် ၎င်း၏ permission မ�
 Group Policy cache (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)
 သည် ကွန်ပျူတာတစ်လုံး apply လုပ်ခဲ့သော GPO ဖိုင်တွဲများ၏ မိတ္တူများကို ထိန်းသိမ်းထားပြီး
 `C:\Windows\System32\GroupPolicy\` တွင် local policy ရှိသည်။ Juntei သည် ၎င်းတို့ကို SYSVOL ကဲ့သို့ ဖတ်သည်။
-Event log ဘက်တွင် ၎င်းနှင့် သက်ဆိုင်သည့်အရာမှာ `Microsoft-Windows-GroupPolicy/Operational` log ဖြစ်သည်- event 5312
+[အုပ်စုမူဝါဒဖိုင်များနှင့် Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ လမ်းညွှန်](group-policy.md) သည် ဤ key များနှင့် ဖိုင်များကို
+ဖော်ပြပြီး `gpo-analysis` သည် ၎င်းတို့ကို တူညီသော parser များဖြင့် ဖတ်သည်။ Event log ဘက်တွင် ၎င်းနှင့် သက်ဆိုင်သည့်အရာမှာ
+`Microsoft-Windows-GroupPolicy/Operational` log ဖြစ်သည်- event 5312
 နှင့် 5313 တို့သည် apply လုပ်ခဲ့သော GPO များနှင့် filter ဖြင့် ဖယ်ထုတ်ခံရသော GPO များကို `Denied (WMI Filter)`
 သို့မဟုတ် `Denied (Security)` ကဲ့သို့သော အကြောင်းရင်းနှင့်အတူ စာရင်းပြုစုသည်။ ၎င်းကို
 [Hayabusa](https://github.com/Yamato-Security/hayabusa) ဖြင့် ခွဲခြမ်းစိတ်ဖြာပါ။ `gpo-analysis` သည် event log
@@ -153,23 +155,25 @@ GPO၊ link လုပ်ထားသော container (`gPLink`၊ `gPOptions` �
 
 ### Settings နှင့် Files { #settings-and-files }
 
-`Source` သည် `SYSVOL`၊ `SYSVOL (DfsrPrivate copy)`၊ `GP cache on <computer>` သို့မဟုတ်
-`Local policy on <computer>` ဖြစ်သည်။ `Area` သည် ဖတ်ခဲ့သည့်အရာကို ဖော်ပြသည်- `Preferences: ScheduledTasks`
-(task ၏ `Command`၊ `Args` နှင့် `RunAs` တို့နှင့်အတူ)၊ `Preferences: Groups` (ထည့်ခဲ့သော နှင့် ဖယ်ရှားခဲ့သော member
-များ)၊ `Scripts (Startup)`၊ `Registry.pol`၊ `Security template [Privilege Rights]` စသည်တို့။ `ItemChanged` သည်
-preference item ကို နောက်ဆုံး ပြောင်းလဲခဲ့သည့်အချိန် ဖြစ်ပြီး MS-GPPREF အရ UTC ဖြစ်သည်။ `Targeting` သည်
-item-level targeting filter များကို စာရင်းပြုစုပြီး ၎င်းတို့ကို အကဲမဖြတ်ပါ။ `Tags` တို့သည် setting တစ်ခု၏
-အမျိုးအစားကို အမည်ဖော်ပြသည် (`ImmediateTask`၊ `ScheduledTask`၊ `Script`၊ `LocalAdminChange`၊ `LocalAccount`၊
-`LocalGroup`၊ `cpassword`၊ `UserRight`၊ `GroupMembership`၊ `Service`၊ `FileCopy`၊ `Autostart`၊ `DefenderPolicy`၊
-`FirewallPolicy`၊ `CredentialSetting`၊ `RemoteDesktop`၊ `Loopback`၊ `Shortcut`၊ `DriveMap`၊
-`SoftwareInstallation`)။ ၎င်းတို့သည် ရည်ရွယ်ချက်အကြောင်း ဘာမျှ မဖော်ပြပါ။ `Files` သည် ဖိုင်တွဲများရှိ ဖိုင်တိုင်းကို
-၎င်း၏ SHA-256 နှင့် စုဆောင်းထားသော မိတ္တူ၏ အချိန်များနှင့်အတူ စာရင်းပြုစုသည်။ ဖိုင်များ၏ ကိုယ်ပိုင် NTFS
-အချိန်များအတွက် volume ၏ `$MFT` ကို အသုံးပြုပါ။
+`Settings` တွင် GPO ဖိုင်တွဲတိုင်းအတွက် `parse-file group-policy` ၏ record များကို တူညီသော column များဖြင့်
+([အုပ်စုမူဝါဒဖိုင်များ](group-policy.md#files) ကို ကြည့်ပါ) ထားရှိသည်။ ထို column များ၏ ရှေ့တွင် `Host` (cache သို့မဟုတ်
+local policy ၏ ကွန်ပျူတာ) နှင့် `GPO` (AD ရှိ GPO ၏ အမည်) ရှိပြီး နောက်တွင် `Tags` ရှိသည်။ `RecordType` သည်
+ဖတ်ခဲ့သည့်အရာကို ဖော်ပြသည်- `Preference` (item ကို `Section` တွင်၊ task ၏ `Command` နှင့် `Parameters` တို့နှင့်အတူ)၊
+`Script`၊ `RegistryPolicy`၊ `SecurityTemplate`၊ `PolicyMetadata` စသည်တို့။ `Changed` သည် preference item ကို
+နောက်ဆုံး ပြောင်းလဲခဲ့သည့်အချိန် ဖြစ်ပြီး MS-GPPREF အရ UTC ဖြစ်သည်။ `Tags` တို့သည် setting တစ်ခု၏ အမျိုးအစားကို
+အမည်ဖော်ပြသည် (`ImmediateTask`၊ `ScheduledTask`၊ `Script`၊ `LocalAdminChange`၊ `LocalAccount`၊ `LocalGroup`၊
+`cpassword`၊ `UserRight`၊ `GroupMembership`၊ `Service`၊ `FileCopy`၊ `Autostart`၊ `DefenderPolicy`၊
+`FirewallPolicy`၊ `CredentialSetting`၊ `RemoteDesktop`၊ `Loopback`၊ `Shortcut`၊ `DriveMap`)။ ၎င်းတို့သည်
+ရည်ရွယ်ချက်အကြောင်း ဘာမျှ မဖော်ပြပါ။ `Files` သည် ဖိုင်တွဲများရှိ ဖိုင်တိုင်းကို `Source` (`SYSVOL`၊
+`SYSVOL (DfsrPrivate copy)`၊ `GP cache on <computer>` သို့မဟုတ် `Local policy on <computer>`)၊ ၎င်း၏ SHA-256၊
+စုဆောင်းထားသော မိတ္တူ၏ အချိန်များနှင့် `ExecutableOrScript` နှင့် `SoftwareInstallation` tag များနှင့်အတူ
+စာရင်းပြုစုသည်။ ဖိုင်များ၏ ကိုယ်ပိုင် NTFS အချိန်များအတွက် volume ၏ `$MFT` ကို အသုံးပြုပါ။
 
 ### AppliedOnHosts၊ Orphans နှင့် transaction log များ { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts` တွင် ကွန်ပျူတာ၏ list များ (`List`: `State`၊ `History`၊ `Shadow`၊ `DataStore`၊ `User History`)
-ရှိ GPO တစ်ခုလျှင် row တစ်ခု ရှိပြီး AD ၏ version နှင့် နှိုင်းယှဉ်ထားသော apply လုပ်ခဲ့သည့် version၊ link၊
+`AppliedOnHosts` တွင် `parse-registry group-policy` ၏ record များမှ ကွန်ပျူတာ၏ list များ (`List`: `State`၊
+`History`၊ `Shadow`၊ `DataStore`၊ `User History`) ရှိ GPO တစ်ခုလျှင် row တစ်ခု ရှိပြီး AD ၏ version နှင့်
+နှိုင်းယှဉ်ထားသော apply လုပ်ခဲ့သည့် version၊ link၊
 ကွန်ပျူတာ၏ site၊ key ၏ last write time နှင့် နောက်ဆုံး processing အချိန်များ ပါဝင်သည်။ `Orphans` သည်
 `SYSVOL folder without a GPO in ntds.dit`၊ `SYSVOL folder of a deleted GPO`၊ `GPO without a SYSVOL folder`၊
 `Link to a GPO that isn't in ntds.dit`၊ `Link to a deleted GPO`၊ `Applied on a host but not in ntds.dit` နှင့်

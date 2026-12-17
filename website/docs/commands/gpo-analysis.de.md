@@ -77,6 +77,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT` seiner Benutzer, seinen Gruppenrichtliniencache und seine lokale Richtlinie (`System32\GroupPolicy`)
   und spielt dabei die Transaktionsprotokolle der Hives ein.
 
+Die Richtliniendateien und der Gruppenrichtlinienzustand der Computer werden mit den Parsern von
+`parse-file group-policy` und `parse-registry group-policy` gelesen; siehe den
+[Leitfaden zu Gruppenrichtliniendateien und Gruppenrichtlinien in der Registrierung](../artifacts/group-policy.md).
+
 Es wird nichts entschlüsselt: Kennwort-Hashes und der Verschlüsselungsschlüssel der Datenbank werden nie gelesen,
 und ein `cpassword` der Gruppenrichtlinieneinstellungen (Group Policy Preferences, GPP) wird als vorhanden gemeldet,
 ohne seinen Wert. Die Eingaben werden nur gelesen, und das Ausgabeverzeichnis muss außerhalb von ihnen liegen.
@@ -94,7 +98,7 @@ leer ist (nur die Tabelle Affected kann auf Wunsch weggelassen werden):
 | `WMIFilters` | WMI-Filter: Name, Autor, Abfragen, Zeitpunkte, die GPOs, die ihn verwenden |
 | `Affected` | GPO-Hälfte und Benutzer oder Computer, für den sie gilt (oder den ein Verweigerungseintrag ausschließt), mit der Verknüpfung, der Gruppenkette, die sie gewährt, der Schätzung des WMI-Filters und der Bestätigung durch den Host |
 | `Changes` | Attribut eines GPO, eines verknüpfenden Containers (`gPLink`, `gPOptions`) oder eines WMI-Filters, aus den Replikationsmetadaten: wann es zuletzt geändert wurde, seine Version und der Domänencontroller, auf dem die Änderung erfolgte |
-| `Settings` | Einstellung aus einem GPO-Ordner von SYSVOL, aus dem Gruppenrichtliniencache eines Computers oder aus der lokalen Richtlinie |
+| `Settings` | Datensatz von `parse-file group-policy` zu einem GPO-Ordner von SYSVOL, des Gruppenrichtliniencaches eines Computers oder der lokalen Richtlinie, mit dem Namen des GPO und Tags |
 | `Files` | Datei dieser Ordner, mit Größe, Zeitpunkten wie vorgefunden und SHA-256 |
 | `AppliedOnHosts` | GPO, das ein gesicherter Computer für den Computer oder einen Benutzer als angewendet oder verweigert aufführt |
 | `Orphans` | GPO-GUID, die in einer Quelle gefunden wurde, in einer anderen aber fehlt |
@@ -116,7 +120,7 @@ leer ist (nur die Tabelle Affected kann auf Wunsch weggelassen werden):
    den Standardbearbeitern gehören.
 5. Filtern Sie `Settings` nach den Tags `ImmediateTask`, `ScheduledTask`, `Script`,
    `LocalAdminChange`, `cpassword`, `UserRight`, `Autostart` und `DefenderPolicy`, und vergleichen Sie
-   `ItemChanged` mit den Zeitpunkten in `Changes`.
+   `Changed` mit den Zeitpunkten in `Changes`.
 6. Suchen Sie in `Orphans` und `TransactionLogHits` nach GPOs, die nur SYSVOL, ein Computer oder die
    Transaktionsprotokolle kennen.
 7. Sehen Sie in `Affected` nach, für wen ein GPO gilt, und bestätigen Sie dies anschließend mit `HostEvidence` und
@@ -173,5 +177,6 @@ für dieses Verfahren verloren.
 enthält, und setzt `--hosts` auf die gesamten Beweise, sodass jeder gesicherte Computer bestätigt, was angewendet
 wurde. Die Tabellen liegen in `LateralMovement` als `GPO-<Table>.csv` (JSON in `LateralMovement/GPO/`), zusammen
 mit `GPO-logs.txt`. [`super-timeline`](super-timeline.md) kennzeichnet die Erstellung und Änderung von GPOs und
-WMI-Filtern, die letzte Änderung jedes Attributs, Änderungen an GPP-Elementen und die Gruppenrichtlinienverarbeitung
-jedes Computers.
+WMI-Filtern sowie die letzte Änderung jedes Attributs. Bearbeitungen von GPP-Elementen und die
+Gruppenrichtlinienverarbeitung jedes Computers stammen aus den Gruppenrichtliniendateien und den Gruppenrichtlinien
+in der Registrierung, die `auto-parse` ebenfalls für jeden Computer parst.

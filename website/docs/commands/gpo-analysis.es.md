@@ -76,6 +76,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   sus usuarios, su caché de directiva de grupo y su directiva local (`System32\GroupPolicy`), con los registros de
   transacciones de los hives reproducidos.
 
+Los archivos de directiva y el estado de la directiva de grupo de los equipos se leen con los analizadores de
+`parse-file group-policy` y `parse-registry group-policy`; consulte la
+[guía de archivos de directiva de grupo y estado de las directivas en el Registro](../artifacts/group-policy.md).
+
 No se descifra nada: los hashes de contraseñas y la clave de cifrado de la base de datos nunca se leen, y un
 `cpassword` de las preferencias de directiva de grupo (Group Policy Preferences, GPP) se notifica como presente,
 sin su valor. Las entradas solo se leen, y el directorio de salida debe estar fuera de ellas.
@@ -93,7 +97,7 @@ Cada ejecución escribe las mismas 13 tablas, `GPO-<Table>.csv` (o `.json` o `.j
 | `WMIFilters` | Filtro WMI: nombre, autor, consultas, horas, los GPO que lo usan |
 | `Affected` | Mitad de GPO y usuario o equipo al que se aplica (o al que excluye una entrada de denegación), con el vínculo, la cadena de grupos que lo concede, la estimación del filtro WMI y la confirmación del host |
 | `Changes` | Atributo de un GPO, de un contenedor que lo vincula (`gPLink`, `gPOptions`) o de un filtro WMI, a partir de los metadatos de replicación: cuándo cambió por última vez, su versión y el controlador de dominio de origen |
-| `Settings` | Configuración leída de una carpeta de GPO de SYSVOL, de la caché de directiva de grupo de un equipo o de la directiva local |
+| `Settings` | Registro de `parse-file group-policy` de una carpeta de GPO de SYSVOL, de la caché de directiva de grupo de un equipo o de la directiva local, con el nombre del GPO y etiquetas |
 | `Files` | Archivo de esas carpetas, con su tamaño, sus horas tal como se encontraron y su SHA-256 |
 | `AppliedOnHosts` | GPO que un equipo recopilado indica como aplicado o denegado, para el equipo o para un usuario |
 | `Orphans` | GUID de GPO encontrado en una fuente pero ausente en otra |
@@ -115,7 +119,7 @@ Cada ejecución escribe las mismas 13 tablas, `GPO-<Table>.csv` (o `.json` o `.j
    predeterminados.
 5. En `Settings`, filtre por las etiquetas `ImmediateTask`, `ScheduledTask`, `Script`,
    `LocalAdminChange`, `cpassword`, `UserRight`, `Autostart` y `DefenderPolicy`, y compare
-   `ItemChanged` con las horas de `Changes`.
+   `Changed` con las horas de `Changes`.
 6. En `Orphans` y `TransactionLogHits`, busque GPO que solo conocen SYSVOL, un equipo o los registros de
    transacciones.
 7. En `Affected`, vea a quién se aplica un GPO y confírmelo después con `HostEvidence` y
@@ -171,6 +175,7 @@ método.
 [`auto-parse`](auto-parse.md) ejecuta `gpo-analysis` en cada equipo recopilado que contiene un
 `ntds.dit`, con `--hosts` apuntando a todas las evidencias, de modo que cada equipo recopilado confirma lo que se
 aplicó. Las tablas están en `LateralMovement` como `GPO-<Table>.csv` (JSON en `LateralMovement/GPO/`), junto con
-`GPO-logs.txt`. [`super-timeline`](super-timeline.md) etiqueta la creación y el cambio de GPO y de filtros WMI, el
-último cambio de cada atributo, los cambios de elementos de preferencias y el procesamiento de directivas de grupo
-de cada equipo.
+`GPO-logs.txt`. [`super-timeline`](super-timeline.md) etiqueta la creación y el cambio de GPO y de filtros WMI y el
+último cambio de cada atributo. Las ediciones de preferencias y el procesamiento de directivas de grupo de cada
+equipo proceden de los archivos de directiva de grupo y del estado de las directivas en el Registro, que
+`auto-parse` también analiza en cada equipo.

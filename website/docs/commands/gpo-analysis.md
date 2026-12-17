@@ -76,6 +76,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   users' `NTUSER.DAT`, its Group Policy cache and its local policy (`System32\GroupPolicy`), with
   the hives' transaction logs replayed.
 
+The policy files and the computers' Group Policy state are read with the parsers of
+`parse-file group-policy` and `parse-registry group-policy`; see the
+[Group Policy guide for files and registry state](../artifacts/group-policy.md).
+
 Nothing is decrypted: password hashes and the database's encryption key are never read, and a
 Group Policy Preferences `cpassword` is reported as present without its value. The inputs are only
 read, and the output directory must be outside them.
@@ -93,7 +97,7 @@ empty (only the Affected table can be left out on request):
 | `WMIFilters` | WMI filter: name, author, queries, times, the GPOs that use it |
 | `Affected` | GPO half and user or computer it applies to (or that a deny entry excludes), with the link, the group chain that grants it, the WMI filter estimate and the host's confirmation |
 | `Changes` | Attribute of a GPO, of a linking container (`gPLink`, `gPOptions`) or of a WMI filter, from replication metadata: when it last changed, its version and the originating domain controller |
-| `Settings` | Setting read from a GPO folder of SYSVOL, of a computer's Group Policy cache or of local policy |
+| `Settings` | Record of `parse-file group-policy` for a GPO folder of SYSVOL, of a computer's Group Policy cache or of local policy, with the GPO's name and tags |
 | `Files` | File of those folders, with its size, times as found and SHA-256 |
 | `AppliedOnHosts` | GPO a collected computer lists as applied or denied, for the computer or a user |
 | `Orphans` | GPO GUID found in one source but missing from another |
@@ -115,7 +119,7 @@ empty (only the Affected table can be left out on request):
    the default editors.
 5. In `Settings`, filter on the tags `ImmediateTask`, `ScheduledTask`, `Script`,
    `LocalAdminChange`, `cpassword`, `UserRight`, `Autostart` and `DefenderPolicy`, and compare
-   `ItemChanged` with the times in `Changes`.
+   `Changed` with the times in `Changes`.
 6. In `Orphans` and `TransactionLogHits`, look for GPOs that only SYSVOL, a computer or the
    transaction logs know.
 7. In `Affected`, see who a GPO applies to, then confirm it with `HostEvidence` and
@@ -171,5 +175,6 @@ method.
 `ntds.dit`, with `--hosts` set to the whole evidence, so every collected computer confirms what
 applied. The tables are in `LateralMovement` as `GPO-<Table>.csv` (JSON in
 `LateralMovement/GPO/`), with `GPO-logs.txt`. [`super-timeline`](super-timeline.md) labels GPO
-and WMI filter creation and change, the last change of each attribute, preference item changes and
-each computer's Group Policy processing.
+and WMI filter creation and change and the last change of each attribute. Preference edits and
+each computer's Group Policy processing come from the policy files and registry state that
+`auto-parse` also parses for every computer.

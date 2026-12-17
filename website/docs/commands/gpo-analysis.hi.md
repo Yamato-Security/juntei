@@ -76,6 +76,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   उपयोगकर्ताओं के `NTUSER.DAT`, उसका समूह नीति cache और उसकी स्थानीय नीति (`System32\GroupPolicy`) पढ़ता है, और
   hives के transaction logs replay करता है।
 
+नीति files और computers की समूह नीति स्थिति `parse-file group-policy` और `parse-registry group-policy` के
+parsers से पढ़ी जाती हैं; देखें
+[समूह नीति की फ़ाइलों और रजिस्ट्री में उसकी स्थिति की guide](../artifacts/group-policy.md)।
+
 कुछ भी decrypt नहीं किया जाता: password hashes और database की encryption key कभी नहीं पढ़ी जातीं, और समूह नीति
 वरीयताओं (Group Policy Preferences) के `cpassword` को उसके मान के बिना केवल मौजूद होने के रूप में रिपोर्ट किया जाता
 है। Inputs को केवल पढ़ा जाता है, और output directory उनके बाहर होनी चाहिए।
@@ -92,7 +96,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 | `WMIFilters` | WMI filter: नाम, author, queries, समय, उसे उपयोग करने वाले GPOs |
 | `Affected` | GPO का एक भाग (computer या user settings) और वह उपयोगकर्ता या computer जिस पर वह लागू होता है (या जिसे कोई deny entry बाहर रखती है), साथ में link, अनुमति देने वाली group chain, WMI filter का अनुमान और host की पुष्टि |
 | `Changes` | Replication metadata से किसी GPO का, किसी linking container (`gPLink`, `gPOptions`) का या किसी WMI filter का attribute: वह आखिरी बार कब बदला, उसका version और originating domain controller |
-| `Settings` | SYSVOL के किसी GPO folder से, किसी computer के समूह नीति cache से या स्थानीय नीति से पढ़ी गई setting |
+| `Settings` | SYSVOL के, किसी computer के समूह नीति cache के या स्थानीय नीति के किसी GPO folder के लिए `parse-file group-policy` का record, GPO के नाम और tags के साथ |
 | `Files` | उन folders की file, उसके size, मिले हुए रूप के समयों और SHA-256 के साथ |
 | `AppliedOnHosts` | ऐसा GPO जिसे कोई संग्रहित computer, अपने लिए या किसी उपयोगकर्ता के लिए, applied या denied के रूप में सूचीबद्ध करता है |
 | `Orphans` | ऐसा GPO GUID जो एक स्रोत में मिला पर दूसरे में अनुपस्थित है |
@@ -113,7 +117,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
    editors नहीं हैं।
 5. `Settings` में tags `ImmediateTask`, `ScheduledTask`, `Script`,
    `LocalAdminChange`, `cpassword`, `UserRight`, `Autostart` और `DefenderPolicy` पर filter करें, और
-   `ItemChanged` की तुलना `Changes` के समयों से करें।
+   `Changed` की तुलना `Changes` के समयों से करें।
 6. `Orphans` और `TransactionLogHits` में ऐसे GPOs खोजें जिन्हें केवल SYSVOL, कोई computer या transaction logs
    जानते हैं।
 7. `Affected` में देखें कि कोई GPO किन पर लागू होता है, फिर `HostEvidence` और `AppliedOnHosts` से, और computers
@@ -166,5 +170,6 @@ logs संग्रहित नहीं किए गए थे, तो ज�
 [`auto-parse`](auto-parse.md) हर उस संग्रहित computer पर `gpo-analysis` चलाता है जिसमें `ntds.dit` हो, और
 `--hosts` को पूरे साक्ष्य पर set करता है, ताकि हर संग्रहित computer पुष्टि करे कि क्या लागू हुआ। Tables
 `LateralMovement` में `GPO-<Table>.csv` के रूप में होती हैं (JSON `LateralMovement/GPO/` में), साथ में
-`GPO-logs.txt`। [`super-timeline`](super-timeline.md) GPO और WMI filter के निर्माण और बदलाव, हर attribute के
-अंतिम बदलाव, preference item के बदलावों और हर computer की समूह नीति processing को label करता है।
+`GPO-logs.txt`। [`super-timeline`](super-timeline.md) GPO और WMI filter के निर्माण और बदलाव और हर attribute के
+अंतिम बदलाव को label करता है। Preference के संपादन और हर computer की समूह नीति processing उन नीति files और
+registry स्थिति से आते हैं, जिन्हें `auto-parse` हर computer के लिए भी parse करता है।

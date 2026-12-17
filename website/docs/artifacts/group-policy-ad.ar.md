@@ -47,7 +47,9 @@ Domain Admins وEnterprise Admins وSYSTEM تحرير GPO.
 
 تحتفظ ذاكرة التخزين المؤقت لنهج المجموعة (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)
 بنسخ من مجلدات GPO التي طبّقها الكمبيوتر، ويحتوي `C:\Windows\System32\GroupPolicy\` على النهج المحلي.
-ويقرأها Juntei كما يقرأ SYSVOL. والمقابل في سجلات الأحداث هو السجل
+ويقرأها Juntei كما يقرأ SYSVOL. ويصف
+[دليل ملفات نهج المجموعة وحالة نهج المجموعة في السجل](group-policy.md) هذه المفاتيح والملفات،
+ويقرأها `gpo-analysis` بالمحللات نفسها. والمقابل في سجلات الأحداث هو السجل
 `Microsoft-Windows-GroupPolicy/Operational`: إذ يسرد الحدثان 5312 و5313 كائنات GPO المطبّقة وتلك التي
 استُبعدت بالتصفية مع السبب، مثل `Denied (WMI Filter)` أو `Denied (Security)`. حلّل هذا السجل باستخدام
 [Hayabusa](https://github.com/Yamato-Security/hayabusa)؛ فـ `gpo-analysis` لا يقرأ سجلات الأحداث.
@@ -139,22 +141,24 @@ Policy وعبر أي مجموعات، مثل `alice -> CORP\Helpdesk -> CORP\IT`
 
 ### Settings وFiles { #settings-and-files }
 
-قيمة `Source` هي `SYSVOL` أو `SYSVOL (DfsrPrivate copy)` أو `GP cache on <computer>` أو
-`Local policy on <computer>`. ويذكر `Area` ما الذي قُرئ: `Preferences: ScheduledTasks` (مع `Command`
-و`Args` و`RunAs` الخاصة بالمهمة)، و`Preferences: Groups` (الأعضاء المضافون والمزالون)،
-و`Scripts (Startup)`، و`Registry.pol`، و`Security template [Privilege Rights]`، وغيرها. و`ItemChanged`
-هو وقت آخر تغيير لعنصر تفضيلات، بتوقيت UTC وفق MS-GPPREF. ويسرد `Targeting` عوامل تصفية الاستهداف على
-مستوى العنصر (item-level targeting)، التي لا تُقيَّم. وتسمّي `Tags` ماهية الإعداد
-(`ImmediateTask`، `ScheduledTask`، `Script`، `LocalAdminChange`، `LocalAccount`، `LocalGroup`،
-`cpassword`، `UserRight`، `GroupMembership`، `Service`، `FileCopy`، `Autostart`، `DefenderPolicy`،
-`FirewallPolicy`، `CredentialSetting`، `RemoteDesktop`، `Loopback`، `Shortcut`، `DriveMap`،
-`SoftwareInstallation`)؛ ولا تقول شيئًا عن النية. ويسرد `Files` كل ملف في المجلدات مع SHA-256 الخاص به
-وأوقات النسخة المجمّعة؛ أما أوقات NTFS الخاصة بالملفات نفسها، فاستخدم `$MFT` الخاص بوحدة التخزين.
+يحتوي `Settings` على سجلات `parse-file group-policy` لكل مجلد GPO، بالأعمدة نفسها (راجع
+[ملفات نهج المجموعة](group-policy.md#files))، بعد `Host` (كمبيوتر ذاكرة التخزين المؤقت أو النهج المحلي) و`GPO`
+(اسم GPO في AD)، وقبل `Tags`. ويذكر `RecordType` ما الذي قُرئ: `Preference` (مع العنصر في `Section`،
+و`Command` و`Parameters` الخاصة بالمهمة)، و`Script`، و`RegistryPolicy`، و`SecurityTemplate`،
+و`PolicyMetadata`، وغيرها. و`Changed` هو وقت آخر تغيير لعنصر تفضيلات، بتوقيت UTC وفق MS-GPPREF. وتسمّي
+`Tags` ماهية الإعداد (`ImmediateTask`، `ScheduledTask`، `Script`، `LocalAdminChange`، `LocalAccount`،
+`LocalGroup`، `cpassword`، `UserRight`، `GroupMembership`، `Service`، `FileCopy`، `Autostart`،
+`DefenderPolicy`، `FirewallPolicy`، `CredentialSetting`، `RemoteDesktop`، `Loopback`، `Shortcut`،
+`DriveMap`)؛ ولا تقول شيئًا عن النية. ويسرد `Files` كل ملف في المجلدات، مع `Source` (`SYSVOL` أو
+`SYSVOL (DfsrPrivate copy)` أو `GP cache on <computer>` أو `Local policy on <computer>`)، وSHA-256 الخاص به،
+وأوقات النسخة المجمّعة، والوسمين `ExecutableOrScript` و`SoftwareInstallation`؛ أما أوقات NTFS الخاصة
+بالملفات نفسها، فاستخدم `$MFT` الخاص بوحدة التخزين.
 
 ### AppliedOnHosts وOrphans وسجلات المعاملات { #appliedonhosts-orphans-and-the-transaction-logs }
 
-يحتوي `AppliedOnHosts` على صف واحد لكل GPO في قوائم كمبيوتر ما (`List`: `State` و`History` و`Shadow`
-و`DataStore` و`User History`)، مع الإصدار المطبّق مقارنةً بإصدار AD، والارتباط، وموقع الكمبيوتر، ووقت آخر
+يحتوي `AppliedOnHosts` على صف واحد لكل GPO في قوائم كمبيوتر ما، من سجلات
+`parse-registry group-policy` (`List`: `State` و`History` و`Shadow` و`DataStore`
+و`User History`)، مع الإصدار المطبّق مقارنةً بإصدار AD، والارتباط، وموقع الكمبيوتر، ووقت آخر
 كتابة للمفتاح، وأوقات آخر معالجة. ويسرد `Orphans` القيم `SYSVOL folder without a GPO in ntds.dit`
 و`SYSVOL folder of a deleted GPO` و`GPO without a SYSVOL folder` و`Link to a GPO that isn't in ntds.dit`
 و`Link to a deleted GPO` و`Applied on a host but not in ntds.dit`

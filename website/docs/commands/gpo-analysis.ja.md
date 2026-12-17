@@ -63,6 +63,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--sysvol` は、SYSVOL が別の場所にある場合にその場所を指定します。`Policies` フォルダー、`SYSVOL` フォルダー、またはそれを含むコレクションを指定できます。DFS レプリケーションのプライベート フォルダー (`DfsrPrivate`) にあるコピーも読み取り、その旨のラベルを付けます。
 - `--hosts` は、コンピューターのコレクションを指定します。Juntei は、各コンピューターの `SOFTWARE` ハイブ、そのユーザーの `NTUSER.DAT`、グループ ポリシーのキャッシュ、ローカル ポリシー (`System32\GroupPolicy`) を、ハイブのトランザクション ログを再生したうえで読み取ります。
 
+ポリシーのファイルとコンピューターのグループ ポリシーの状態は、`parse-file group-policy` と `parse-registry group-policy` のパーサーで読み取ります。[グループポリシーのファイルとレジストリに残る状態のガイド](../artifacts/group-policy.md) を参照してください。
+
 復号は一切行いません。パスワード ハッシュとデータベースの暗号化キーは読み取らず、グループ ポリシー基本設定の `cpassword` は、値を含めずに存在することだけを報告します。入力は読み取るだけで、出力ディレクトリは入力の外にある必要があります。
 
 ## 出力テーブル { #output-tables }
@@ -77,7 +79,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 | `WMIFilters` | WMI フィルターです。名前、作成者、クエリ、時刻、そのフィルターを使う GPO を含みます。 |
 | `Affected` | GPO の構成 (コンピューターの構成またはユーザーの構成) と、それが適用される (または拒否エントリによって除外される) ユーザーまたはコンピューターの組です。リンク、適用を許可するグループのつながり、WMI フィルターの推定、ホストでの確認を含みます。 |
 | `Changes` | GPO、リンクしているコンテナー (`gPLink`、`gPOptions`)、WMI フィルターの属性です。レプリケーション メタデータから得た最終変更日時、バージョン、変更元のドメイン コントローラーを含みます。 |
-| `Settings` | SYSVOL の GPO フォルダー、コンピューターのグループ ポリシーのキャッシュ、またはローカル ポリシーから読み取った設定です。 |
+| `Settings` | SYSVOL の GPO フォルダー、コンピューターのグループ ポリシーのキャッシュ、またはローカル ポリシーについての `parse-file group-policy` のレコードです。GPO の名前とタグを含みます。 |
 | `Files` | それらのフォルダーにあるファイルです。サイズ、見つかったときの時刻、SHA-256 を含みます。 |
 | `AppliedOnHosts` | 収集済みのコンピューターが、コンピューターまたはユーザーについて適用済みまたは拒否として記録している GPO です。 |
 | `Orphans` | あるソースで見つかり、別のソースにはない GPO の GUID です。 |
@@ -91,7 +93,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 2. `GPOs` を `Created`、`Changed`、`*Changed` 列で並べ替え、新しい GPO と最近変更された GPO を見つけます。`Tags` も確認します。`VersionMismatch`、`UnexpectedEditor`、`UnregisteredExtension`、`VersionZeroWithSettings`、`InTransactionLog`、`NoSysvolFolder` は確認する価値があります。
 3. `Changes` で、重要な属性 (コンテナーの `gPLink`、`versionNumber`、`nTSecurityDescriptor`、`gPCMachineExtensionNames`) の変更を、それぞれの変更を行ったドメイン コントローラーとあわせてたどります。
 4. `Permissions` で `UnexpectedEditor` の行を探します。GPO を編集できるものの、既定の編集者ではないアカウントです。
-5. `Settings` をタグ `ImmediateTask`、`ScheduledTask`、`Script`、`LocalAdminChange`、`cpassword`、`UserRight`、`Autostart`、`DefenderPolicy` で絞り込み、`ItemChanged` を `Changes` の時刻と比較します。
+5. `Settings` をタグ `ImmediateTask`、`ScheduledTask`、`Script`、`LocalAdminChange`、`cpassword`、`UserRight`、`Autostart`、`DefenderPolicy` で絞り込み、`Changed` を `Changes` の時刻と比較します。
 6. `Orphans` と `TransactionLogHits` で、SYSVOL、コンピューター、トランザクション ログだけが知っている GPO を探します。
 7. `Affected` で GPO の適用対象を確認し、`HostEvidence` と `AppliedOnHosts`、およびコンピューターのグループ ポリシーのイベント ログ ([Hayabusa](https://github.com/Yamato-Security/hayabusa) で分析します) で裏付けます。
 8. [統合タイムライン](super-timeline.md) を作成し、GPO の作成、リンクの変更、基本設定の変更をほかの証拠と並べて位置付けます。
@@ -123,4 +125,4 @@ esentutl /mh C:\Case\NTDS\ntds.dit
 
 ## auto-parse と super-timeline での扱い { #in-auto-parse-and-super-timeline }
 
-[`auto-parse`](auto-parse.md) は、`ntds.dit` を持つ収集済みのコンピューターごとに、`--hosts` に証拠全体を指定して `gpo-analysis` を実行します。そのため、収集済みのすべてのコンピューターで、何が適用されたかを確認できます。テーブルは `LateralMovement` に `GPO-<Table>.csv` として (JSON の場合は `LateralMovement/GPO/` に) 保存され、`GPO-logs.txt` も作成されます。[`super-timeline`](super-timeline.md) は、GPO と WMI フィルターの作成と変更、各属性の最終変更、基本設定のアイテムの変更、各コンピューターのグループ ポリシー処理にラベルを付けます。
+[`auto-parse`](auto-parse.md) は、`ntds.dit` を持つ収集済みのコンピューターごとに、`--hosts` に証拠全体を指定して `gpo-analysis` を実行します。そのため、収集済みのすべてのコンピューターで、何が適用されたかを確認できます。テーブルは `LateralMovement` に `GPO-<Table>.csv` として (JSON の場合は `LateralMovement/GPO/` に) 保存され、`GPO-logs.txt` も作成されます。[`super-timeline`](super-timeline.md) は、GPO と WMI フィルターの作成と変更、および各属性の最終変更にラベルを付けます。基本設定の編集と各コンピューターのグループ ポリシー処理は、`auto-parse` がすべてのコンピューターについてあわせて解析するポリシーのファイルとレジストリに残る状態から得られます。

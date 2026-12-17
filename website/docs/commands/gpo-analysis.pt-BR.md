@@ -77,6 +77,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT` de seus usuários, seu cache da Política de Grupo e sua política local
   (`System32\GroupPolicy`), reproduzindo os logs de transação dos hives.
 
+Os arquivos de política e o estado da Política de Grupo dos computadores são lidos com os analisadores do
+`parse-file group-policy` e do `parse-registry group-policy`; consulte o
+[guia de arquivos de Política de Grupo e estado das políticas no Registro](../artifacts/group-policy.md).
+
 Nada é descriptografado: os hashes de senha e a chave de criptografia do banco de dados nunca são lidos, e
 um `cpassword` das Preferências de Política de Grupo é relatado como presente, sem o seu valor. As entradas
 são apenas lidas, e o diretório de saída deve ficar fora delas.
@@ -94,7 +98,7 @@ alguma delas está vazia (apenas a tabela Affected pode ser omitida, se solicita
 | `WMIFilters` | Filtro WMI: nome, autor, consultas, horários, os GPOs que o usam |
 | `Affected` | Metade de um GPO e o usuário ou computador ao qual ela se aplica (ou que uma entrada de negação exclui), com o vínculo, a cadeia de grupos que concede a aplicação, a estimativa do filtro WMI e a confirmação do host |
 | `Changes` | Atributo de um GPO, de um contêiner que o vincula (`gPLink`, `gPOptions`) ou de um filtro WMI, segundo os metadados de replicação: quando mudou pela última vez, sua versão e o controlador de domínio de origem |
-| `Settings` | Configuração lida de uma pasta de GPO do SYSVOL, do cache da Política de Grupo de um computador ou da política local |
+| `Settings` | Registro do `parse-file group-policy` para uma pasta de GPO do SYSVOL, do cache da Política de Grupo de um computador ou da política local, com o nome do GPO e tags |
 | `Files` | Arquivo dessas pastas, com seu tamanho, seus horários como foram encontrados e seu SHA-256 |
 | `AppliedOnHosts` | GPO que um computador coletado lista como aplicado ou negado, para o computador ou para um usuário |
 | `Orphans` | GUID de GPO encontrado em uma fonte mas ausente de outra |
@@ -116,7 +120,7 @@ alguma delas está vazia (apenas a tabela Affected pode ser omitida, se solicita
    editores padrão.
 5. Em `Settings`, filtre pelas tags `ImmediateTask`, `ScheduledTask`, `Script`,
    `LocalAdminChange`, `cpassword`, `UserRight`, `Autostart` e `DefenderPolicy`, e compare
-   `ItemChanged` com os horários em `Changes`.
+   `Changed` com os horários em `Changes`.
 6. Em `Orphans` e `TransactionLogHits`, procure GPOs que apenas o SYSVOL, um computador ou os logs de
    transação conhecem.
 7. Em `Affected`, veja a quem um GPO se aplica e confirme isso com `HostEvidence` e
@@ -174,5 +178,6 @@ O [`auto-parse`](auto-parse.md) executa o `gpo-analysis` em cada computador cole
 `ntds.dit`, com `--hosts` apontando para toda a evidência, de modo que cada computador coletado confirme o
 que foi aplicado. As tabelas ficam em `LateralMovement` como `GPO-<Table>.csv` (JSON em
 `LateralMovement/GPO/`), com `GPO-logs.txt`. O [`super-timeline`](super-timeline.md) rotula a criação e a
-alteração de GPOs e de filtros WMI, a última alteração de cada atributo, as alterações de itens de
-preferências e o processamento da Política de Grupo de cada computador.
+alteração de GPOs e de filtros WMI e a última alteração de cada atributo. As edições de preferências e o
+processamento da Política de Grupo de cada computador vêm dos arquivos de Política de Grupo e do estado das
+políticas no Registro, que o `auto-parse` também analisa para cada computador.

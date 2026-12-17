@@ -43,7 +43,9 @@ Enterprise Admins และ SYSTEM สามารถแก้ไข GPO ได�
 
 แคชนโยบายกลุ่ม (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)
 เก็บสำเนาของโฟลเดอร์ GPO ที่คอมพิวเตอร์นำไปใช้ และ `C:\Windows\System32\GroupPolicy\` เก็บนโยบายภายในเครื่อง
-Juntei อ่านโฟลเดอร์เหล่านี้แบบเดียวกับ SYSVOL หลักฐานคู่กันใน event log คือล็อก
+Juntei อ่านโฟลเดอร์เหล่านี้แบบเดียวกับ SYSVOL
+[คู่มือไฟล์นโยบายกลุ่มและสถานะนโยบายกลุ่มในรีจิสทรี](group-policy.md) อธิบายคีย์และไฟล์เหล่านี้ และ `gpo-analysis`
+อ่านคีย์และไฟล์เหล่านี้ด้วยพาร์เซอร์ชุดเดียวกัน หลักฐานคู่กันใน event log คือล็อก
 `Microsoft-Windows-GroupPolicy/Operational` โดยเหตุการณ์ 5312 และ 5313 แสดงรายการ GPO ที่นำไปใช้และ GPO
 ที่ถูกกรองออกพร้อมเหตุผล เช่น `Denied (WMI Filter)` หรือ `Denied (Security)` ให้วิเคราะห์ล็อกนี้ด้วย
 [Hayabusa](https://github.com/Yamato-Security/hayabusa) เพราะ `gpo-analysis` ไม่อ่าน event log
@@ -135,22 +137,23 @@ controller ได้รับ invocation ID ใหม่ในภายหลั
 
 ### Settings และ Files { #settings-and-files }
 
-`Source` เป็น `SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` หรือ `Local policy on <computer>`
-ส่วน `Area` ระบุสิ่งที่ถูกอ่าน เช่น `Preferences: ScheduledTasks` (พร้อม `Command`, `Args` และ `RunAs`
-ของงาน), `Preferences: Groups` (สมาชิกที่ถูกเพิ่มและถูกนำออก), `Scripts (Startup)`, `Registry.pol`,
-`Security template [Privilege Rights]` เป็นต้น `ItemChanged`
-คือเวลาที่รายการของการกำหนดลักษณะถูกเปลี่ยนแปลงครั้งล่าสุด ซึ่งเป็น UTC ตาม MS-GPPREF `Targeting`
-แสดงรายการตัวกรองการกำหนดเป้าหมายระดับรายการ (item-level targeting) ซึ่งไม่ได้ถูกประเมิน `Tags`
-ระบุว่าการตั้งค่านั้นคืออะไร (`ImmediateTask`, `ScheduledTask`, `Script`, `LocalAdminChange`,
-`LocalAccount`, `LocalGroup`, `cpassword`, `UserRight`, `GroupMembership`, `Service`, `FileCopy`,
-`Autostart`, `DefenderPolicy`, `FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`,
-`Shortcut`, `DriveMap`, `SoftwareInstallation`) แท็กเหล่านี้ไม่ได้บอกถึงเจตนา `Files`
-แสดงรายการทุกไฟล์ในโฟลเดอร์พร้อม SHA-256 และเวลาของสำเนาที่เก็บรวบรวมมา สำหรับเวลา NTFS ของตัวไฟล์เอง ให้ใช้
-`$MFT` ของวอลุ่ม
+`Settings` เก็บเรคคอร์ดของ `parse-file group-policy` สำหรับทุกโฟลเดอร์ GPO โดยมีคอลัมน์เดียวกัน
+(ดู[ไฟล์นโยบายกลุ่ม](group-policy.md#files)) ซึ่งอยู่ต่อจาก `Host` (คอมพิวเตอร์ของแคชหรือนโยบายภายในเครื่อง) และ `GPO`
+(ชื่อของ GPO ใน AD) และอยู่ก่อน `Tags` ส่วน `RecordType` ระบุสิ่งที่ถูกอ่าน เช่น `Preference` (พร้อมรายการใน
+`Section` รวมถึง `Command` และ `Parameters` ของงาน), `Script`, `RegistryPolicy`, `SecurityTemplate`,
+`PolicyMetadata` เป็นต้น `Changed` คือเวลาที่รายการของการกำหนดลักษณะถูกเปลี่ยนแปลงครั้งล่าสุด ซึ่งเป็น UTC
+ตาม MS-GPPREF `Tags` ระบุว่าการตั้งค่านั้นคืออะไร (`ImmediateTask`, `ScheduledTask`, `Script`,
+`LocalAdminChange`, `LocalAccount`, `LocalGroup`, `cpassword`, `UserRight`, `GroupMembership`, `Service`,
+`FileCopy`, `Autostart`, `DefenderPolicy`, `FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`,
+`Loopback`, `Shortcut`, `DriveMap`) แท็กเหล่านี้ไม่ได้บอกถึงเจตนา `Files` แสดงรายการทุกไฟล์ในโฟลเดอร์ พร้อม
+`Source` (`SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` หรือ `Local policy on <computer>`)
+SHA-256 เวลาของสำเนาที่เก็บรวบรวมมา และแท็ก `ExecutableOrScript` และ `SoftwareInstallation` สำหรับเวลา NTFS
+ของตัวไฟล์เอง ให้ใช้ `$MFT` ของวอลุ่ม
 
 ### AppliedOnHosts, Orphans และบันทึกธุรกรรม { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts` มีหนึ่งแถวต่อหนึ่ง GPO ในรายการของคอมพิวเตอร์ (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`)
+`AppliedOnHosts` มีหนึ่งแถวต่อหนึ่ง GPO ในรายการของคอมพิวเตอร์ โดยมาจากเรคคอร์ดของ `parse-registry group-policy`
+(`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`)
 พร้อมเวอร์ชันที่นำไปใช้เทียบกับของ AD ลิงก์ ไซต์ของคอมพิวเตอร์ เวลาเขียนล่าสุดของคีย์ และเวลาการประมวลผลครั้งล่าสุด
 `Orphans` แสดงรายการ `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`,
 `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`,

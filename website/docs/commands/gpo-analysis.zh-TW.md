@@ -71,6 +71,9 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--hosts` 指定電腦的收集資料。Juntei 會讀取每台電腦的 `SOFTWARE` 登錄區、其使用者的 `NTUSER.DAT`、
   其群組原則快取與本機原則（`System32\GroupPolicy`），並重播登錄區的交易記錄檔。
 
+原則檔案與電腦的群組原則狀態，是以 `parse-file group-policy` 與 `parse-registry group-policy` 的
+剖析器讀取；請參閱[群組原則檔案與登錄狀態指南](../artifacts/group-policy.md)。
+
 不會解密任何內容：絕不讀取密碼雜湊與資料庫的加密金鑰，群組原則喜好設定的 `cpassword` 只會回報為存在，
 而不包含其值。輸入只會被讀取，且輸出目錄必須位於輸入之外。
 
@@ -87,7 +90,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 | `WMIFilters` | 一個 WMI 篩選器：名稱、作者、查詢、時間、使用它的 GPO |
 | `Affected` | GPO 的一個半部與其套用到的使用者或電腦（或被拒絕項目排除的對象），附上連結、授予權限的群組鏈、WMI 篩選器估計結果與主機的確認 |
 | `Changes` | 取自複寫中繼資料的 GPO 屬性、連結容器屬性（`gPLink`、`gPOptions`）或 WMI 篩選器屬性：最後一次變更的時間、其版本與原始網域控制站 |
-| `Settings` | 從 SYSVOL 的 GPO 資料夾、電腦的群組原則快取或本機原則讀取的一項設定 |
+| `Settings` | SYSVOL 的 GPO 資料夾、電腦的群組原則快取或本機原則的一筆 `parse-file group-policy` 記錄，附上 GPO 的名稱與標籤 |
 | `Files` | 上述資料夾中的一個檔案，附上其大小、找到時的時間與 SHA-256 |
 | `AppliedOnHosts` | 已收集的電腦針對電腦本身或某位使用者，列為已套用或已拒絕的一個 GPO |
 | `Orphans` | 在某個來源中找到、卻不在另一個來源中的一個 GPO GUID |
@@ -107,7 +110,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 4. 在 `Permissions` 中，尋找 `UnexpectedEditor` 資料列：可以編輯 GPO，卻不是預設編輯者的帳戶。
 5. 在 `Settings` 中，以 `ImmediateTask`、`ScheduledTask`、`Script`、
    `LocalAdminChange`、`cpassword`、`UserRight`、`Autostart` 與 `DefenderPolicy` 標籤篩選，並將
-   `ItemChanged` 與 `Changes` 中的時間進行比較。
+   `Changed` 與 `Changes` 中的時間進行比較。
 6. 在 `Orphans` 與 `TransactionLogHits` 中，尋找只有 SYSVOL、某台電腦或交易記錄檔才知道的 GPO。
 7. 在 `Affected` 中查看 GPO 套用到誰，然後以 `HostEvidence` 與 `AppliedOnHosts`，以及各電腦的群組原則
    事件記錄（以 [Hayabusa](https://github.com/Yamato-Security/hayabusa) 分析）加以確認。
@@ -152,5 +155,6 @@ esentutl /mh C:\Case\NTDS\ntds.dit
 [`auto-parse`](auto-parse.md) 會對每一台存有 `ntds.dit` 的已收集電腦執行 `gpo-analysis`，並將
 `--hosts` 設為整個證據，讓每一台已收集的電腦都能確認套用了什麼。資料表以 `GPO-<Table>.csv` 的名稱
 位於 `LateralMovement`（JSON 位於 `LateralMovement/GPO/`），並附有 `GPO-logs.txt`。
-[`super-timeline`](super-timeline.md) 會為 GPO 與 WMI 篩選器的建立與變更、每個屬性的最後一次變更、
-喜好設定項目的變更，以及每台電腦的群組原則處理加上標籤。
+[`super-timeline`](super-timeline.md) 會為 GPO 與 WMI 篩選器的建立與變更，以及每個屬性的最後一次變更
+加上標籤。喜好設定的編輯與每台電腦的群組原則處理，則來自 `auto-parse` 也會為每台電腦解析的原則檔案與
+登錄狀態。

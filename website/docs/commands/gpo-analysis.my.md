@@ -79,6 +79,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   ၎င်း၏ အသုံးပြုသူများ၏ `NTUSER.DAT`၊ ၎င်း၏ Group Policy cache နှင့် ၎င်း၏ local policy (`System32\GroupPolicy`)
   တို့ကို ဖတ်ပြီး hive များ၏ transaction log များကို replay လုပ်သည်။
 
+မူဝါဒဖိုင်များနှင့် ကွန်ပျူတာများ၏ Group Policy အခြေအနေကို `parse-file group-policy` နှင့်
+`parse-registry group-policy` ၏ parser များဖြင့် ဖတ်သည်-
+[အုပ်စုမူဝါဒဖိုင်များနှင့် Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ လမ်းညွှန်](../artifacts/group-policy.md) ကို ကြည့်ပါ။
+
 မည်သည့်အရာကိုမျှ decrypt မလုပ်ပါ- password hash များနှင့် database ၏ encryption key ကို ဘယ်တော့မျှ မဖတ်ဘဲ
 Group Policy Preferences ၏ `cpassword` ကို ၎င်း၏ တန်ဖိုး မပါဘဲ ရှိနေကြောင်းသာ အစီရင်ခံသည်။ Input များကို
 ဖတ်ရုံသာ ဖတ်ပြီး output directory သည် ၎င်းတို့၏ အပြင်ဘက်တွင် ရှိရမည်။
@@ -96,7 +100,7 @@ Run တိုင်းသည် table တစ်ခု ဗလာ ဖြစ်န�
 | `WMIFilters` | WMI filter: အမည်၊ author၊ query များ၊ အချိန်များ၊ ၎င်းကို အသုံးပြုသော GPO များ |
 | `Affected` | GPO ၏ အပိုင်း (computer သို့မဟုတ် user) နှင့် ၎င်း သက်ရောက်သော (သို့မဟုတ် deny entry က ဖယ်ထုတ်ထားသော) user သို့မဟုတ် computer၊ link၊ ၎င်းကို ခွင့်ပြုပေးသော group chain၊ WMI filter ခန့်မှန်းချက်နှင့် host ၏ အတည်ပြုချက်တို့နှင့်အတူ |
 | `Changes` | replication metadata မှ GPO၊ link လုပ်ထားသော container (`gPLink`၊ `gPOptions`) သို့မဟုတ် WMI filter ၏ attribute: ၎င်း နောက်ဆုံး ပြောင်းလဲခဲ့သည့်အချိန်၊ ၎င်း၏ version နှင့် originating domain controller |
-| `Settings` | SYSVOL ၏ GPO ဖိုင်တွဲ၊ ကွန်ပျူတာ၏ Group Policy cache သို့မဟုတ် local policy မှ ဖတ်ထားသော setting |
+| `Settings` | SYSVOL ၏ GPO ဖိုင်တွဲ၊ ကွန်ပျူတာ၏ Group Policy cache သို့မဟုတ် local policy အတွက် `parse-file group-policy` ၏ record၊ GPO ၏ အမည်နှင့် tag များနှင့်အတူ |
 | `Files` | ထိုဖိုင်တွဲများရှိ ဖိုင်၊ ၎င်း၏ size၊ တွေ့ရှိသည့်အတိုင်း အချိန်များနှင့် SHA-256 တို့နှင့်အတူ |
 | `AppliedOnHosts` | စုဆောင်းထားသော ကွန်ပျူတာက ကွန်ပျူတာအတွက် သို့မဟုတ် user အတွက် applied သို့မဟုတ် denied ဟု စာရင်းပြုစုထားသော GPO |
 | `Orphans` | source တစ်ခုတွင် တွေ့ရှိပြီး အခြား source တွင် မရှိသော GPO GUID |
@@ -119,7 +123,7 @@ Run တိုင်းသည် table တစ်ခု ဗလာ ဖြစ်န�
    မဟုတ်သော account များ။
 5. `Settings` တွင် `ImmediateTask`၊ `ScheduledTask`၊ `Script`၊
    `LocalAdminChange`၊ `cpassword`၊ `UserRight`၊ `Autostart` နှင့် `DefenderPolicy` tag များဖြင့် filter လုပ်ပြီး
-   `ItemChanged` ကို `Changes` ရှိ အချိန်များနှင့် နှိုင်းယှဉ်ပါ။
+   `Changed` ကို `Changes` ရှိ အချိန်များနှင့် နှိုင်းယှဉ်ပါ။
 6. `Orphans` နှင့် `TransactionLogHits` တွင် SYSVOL၊ ကွန်ပျူတာတစ်လုံး သို့မဟုတ် transaction log များကသာ သိသော
    GPO များကို ရှာပါ။
 7. `Affected` တွင် GPO တစ်ခု မည်သူ့အပေါ် သက်ရောက်သည်ကို ကြည့်ပြီး `HostEvidence` နှင့်
@@ -176,5 +180,6 @@ esentutl /mh C:\Case\NTDS\ntds.dit
 အထောက်အထား တစ်ခုလုံးသို့ သတ်မှတ်၍ `gpo-analysis` ကို run သဖြင့် စုဆောင်းထားသော ကွန်ပျူတာတိုင်းက မည်သည်ကို
 apply လုပ်ခဲ့သည်ကို အတည်ပြုသည်။ Table များသည် `LateralMovement` တွင် `GPO-<Table>.csv` အဖြစ် (JSON ကို
 `LateralMovement/GPO/` တွင်) `GPO-logs.txt` နှင့်အတူ ရှိသည်။ [`super-timeline`](super-timeline.md) သည် GPO နှင့်
-WMI filter ဖန်တီးခြင်းနှင့် ပြောင်းလဲခြင်း၊ attribute တစ်ခုစီ၏ နောက်ဆုံး ပြောင်းလဲမှု၊ preference item
-ပြောင်းလဲမှုများနှင့် ကွန်ပျူတာတစ်လုံးစီ၏ Group Policy processing တို့ကို label တပ်သည်။
+WMI filter ဖန်တီးခြင်းနှင့် ပြောင်းလဲခြင်းနှင့် attribute တစ်ခုစီ၏ နောက်ဆုံး ပြောင်းလဲမှုတို့ကို label တပ်သည်။
+Preference ပြင်ဆင်မှုများနှင့် ကွန်ပျူတာတစ်လုံးစီ၏ Group Policy processing တို့သည် `auto-parse` က ကွန်ပျူတာတိုင်းအတွက်
+ထပ်မံ parse လုပ်သော အုပ်စုမူဝါဒဖိုင်များနှင့် Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေမှ လာသည်။

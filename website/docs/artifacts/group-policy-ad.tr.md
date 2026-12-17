@@ -47,7 +47,9 @@ Her bilgisayar son Grup İlkesi işlemesinin sonucunu `SOFTWARE` kovanında,
 
 Grup İlkesi önbelleği (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`),
 bir bilgisayarın uyguladığı GPO klasörlerinin kopyalarını tutar; `C:\Windows\System32\GroupPolicy\` ise
-yerel ilkeyi içerir. Juntei bunları SYSVOL gibi okur. Olay günlüğündeki karşılığı
+yerel ilkeyi içerir. Juntei bunları SYSVOL gibi okur.
+[Dosyalar ve kayıt defteri durumu için Grup İlkesi kılavuzu](group-policy.md) bu anahtarları ve dosyaları
+açıklar; `gpo-analysis` bunları aynı ayrıştırıcılarla okur. Olay günlüğündeki karşılığı
 `Microsoft-Windows-GroupPolicy/Operational` günlüğüdür: 5312 ve 5313 olayları uygulanan GPO'ları ve
 filtrelenenleri `Denied (WMI Filter)` veya `Denied (Security)` gibi nedenleriyle listeler. Bu günlüğü
 [Hayabusa](https://github.com/Yamato-Security/hayabusa) ile analiz edin; `gpo-analysis` olay günlüklerini
@@ -146,23 +148,24 @@ yüklemeden veya bir sanal makine anlık görüntüsüne geri dönüldükten son
 
 ### Ayarlar (Settings) ve dosyalar (Files) { #settings-and-files }
 
-`Source`; `SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` veya
-`Local policy on <computer>` değerlerinden biridir. `Area` neyin okunduğunu söyler:
-`Preferences: ScheduledTasks` (görevin `Command`, `Args` ve `RunAs` değerleriyle),
-`Preferences: Groups` (eklenen ve kaldırılan üyeler), `Scripts (Startup)`, `Registry.pol`,
-`Security template [Privilege Rights]` vb. `ItemChanged`, bir tercih öğesinin son değiştirildiği
-zamandır; MS-GPPREF'e göre UTC'dir. `Targeting`, değerlendirilmeyen öğe düzeyi hedefleme filtrelerini
-listeler. `Tags` bir ayarın ne olduğunu adlandırır (`ImmediateTask`, `ScheduledTask`, `Script`,
-`LocalAdminChange`, `LocalAccount`, `LocalGroup`, `cpassword`, `UserRight`, `GroupMembership`,
-`Service`, `FileCopy`, `Autostart`, `DefenderPolicy`, `FirewallPolicy`, `CredentialSetting`,
-`RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`, `SoftwareInstallation`); niyet hakkında hiçbir şey
-söylemez. `Files`, klasörlerdeki her dosyayı SHA-256 değeri ve toplanan kopyanın zamanlarıyla listeler;
-dosyaların kendi NTFS zamanları için birimin `$MFT` dosyasını kullanın.
+`Settings`, her GPO klasörü için `parse-file group-policy` kayıtlarını aynı sütunlarla içerir (bkz.
+[Grup İlkesi dosyaları](group-policy.md#files)); bu sütunlar `Host` (önbelleğin veya yerel ilkenin
+bilgisayarı) ve `GPO` (GPO'nun AD'deki adı) sütunlarından sonra, `Tags` sütunundan önce gelir.
+`RecordType` neyin okunduğunu söyler: `Preference` (öğe `Section` içinde, bir görevin `Command` ve
+`Parameters` değerleriyle), `Script`, `RegistryPolicy`, `SecurityTemplate`, `PolicyMetadata` vb.
+`Changed`, bir tercih öğesinin son değiştirildiği zamandır; MS-GPPREF'e göre UTC'dir. `Tags` bir ayarın
+ne olduğunu adlandırır (`ImmediateTask`, `ScheduledTask`, `Script`, `LocalAdminChange`, `LocalAccount`,
+`LocalGroup`, `cpassword`, `UserRight`, `GroupMembership`, `Service`, `FileCopy`, `Autostart`,
+`DefenderPolicy`, `FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`, `Shortcut`,
+`DriveMap`); niyet hakkında hiçbir şey söylemez. `Files`, klasörlerdeki her dosyayı `Source`
+(`SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` veya `Local policy on <computer>`),
+SHA-256 değeri, toplanan kopyanın zamanları ve `ExecutableOrScript` ile `SoftwareInstallation`
+etiketleriyle listeler; dosyaların kendi NTFS zamanları için birimin `$MFT` dosyasını kullanın.
 
 ### AppliedOnHosts, Orphans ve işlem günlükleri { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts`, bir bilgisayarın listelerindeki (`List`: `State`, `History`, `Shadow`,
-`DataStore`, `User History`) her GPO için bir satır içerir; AD'dekiyle karşılaştırılan uygulanmış sürüm,
+`AppliedOnHosts`, `parse-registry group-policy` kayıtlarından alınarak bir bilgisayarın listelerindeki
+(`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`) her GPO için bir satır içerir; AD'dekiyle karşılaştırılan uygulanmış sürüm,
 bağlantı, bilgisayarın sitesi, anahtarın son yazılma zamanı ve son işleme zamanları da yer alır.
 `Orphans`; `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`,
 `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`,

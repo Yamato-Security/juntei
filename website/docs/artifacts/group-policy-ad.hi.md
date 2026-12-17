@@ -45,7 +45,9 @@ Domain Admins, Enterprise Admins और SYSTEM GPO को edit कर सकत�
 
 समूह नीति cache (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)
 उन GPO folders की copies रखता है जिन्हें किसी computer ने लागू किया, और `C:\Windows\System32\GroupPolicy\` में
-स्थानीय नीति होती है। Juntei इन्हें SYSVOL की तरह पढ़ता है। Event log में इसका समकक्ष
+स्थानीय नीति होती है। Juntei इन्हें SYSVOL की तरह पढ़ता है।
+[समूह नीति की फ़ाइलों और रजिस्ट्री में उसकी स्थिति की guide](group-policy.md) इन keys और files का वर्णन करती है;
+`gpo-analysis` इन्हें उन्हीं parsers से पढ़ता है। Event log में इसका समकक्ष
 `Microsoft-Windows-GroupPolicy/Operational` log है: events 5312 और 5313 लागू किए गए GPOs और filter करके बाहर किए
 गए GPOs को कारण सहित सूचीबद्ध करते हैं, जैसे `Denied (WMI Filter)` या `Denied (Security)`। इसका विश्लेषण
 [Hayabusa](https://github.com/Yamato-Security/hayabusa) से करें; `gpo-analysis` event logs नहीं पढ़ता।
@@ -140,22 +142,23 @@ invocation ID दिया गया हो (restore या revert किए ग
 
 ### Settings और Files { #settings-and-files }
 
-`Source` `SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` या `Local policy on <computer>` होता
-है। `Area` बताता है कि क्या पढ़ा गया: `Preferences: ScheduledTasks` (task के `Command`, `Args` और `RunAs` के
-साथ), `Preferences: Groups` (जोड़े और हटाए गए members), `Scripts (Startup)`, `Registry.pol`,
-`Security template [Privilege Rights]` आदि। `ItemChanged` वह समय है जब किसी preference item को आखिरी बार बदला
-गया, MS-GPPREF के अनुसार UTC में। `Targeting` item-level targeting filters सूचीबद्ध करता है, जिनका मूल्यांकन नहीं
-किया जाता। `Tags` बताते हैं कि कोई setting क्या है (`ImmediateTask`, `ScheduledTask`, `Script`,
-`LocalAdminChange`, `LocalAccount`, `LocalGroup`, `cpassword`, `UserRight`, `GroupMembership`, `Service`,
-`FileCopy`, `Autostart`, `DefenderPolicy`, `FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`,
-`Shortcut`, `DriveMap`, `SoftwareInstallation`); वे इरादे के बारे में कुछ नहीं कहते। `Files` उन folders की हर file को
-उसके SHA-256 और संग्रहित copy के समयों के साथ सूचीबद्ध करता है; files के अपने NTFS समयों के लिए volume के `$MFT` का
-उपयोग करें।
+`Settings` में हर GPO folder के लिए `parse-file group-policy` के records उन्हीं columns के साथ होते हैं (देखें
+[समूह नीति की फ़ाइलें](group-policy.md#files)), `Host` (cache या स्थानीय नीति का computer) और `GPO` (AD में GPO
+का नाम) के बाद और `Tags` से पहले। `RecordType` बताता है कि क्या पढ़ा गया: `Preference` (`Section` में item और
+task के `Command` और `Parameters` के साथ), `Script`, `RegistryPolicy`, `SecurityTemplate`, `PolicyMetadata`
+आदि। `Changed` वह समय है जब किसी preference item को आखिरी बार बदला गया, MS-GPPREF के अनुसार UTC में। `Tags`
+बताते हैं कि कोई setting क्या है (`ImmediateTask`, `ScheduledTask`, `Script`, `LocalAdminChange`,
+`LocalAccount`, `LocalGroup`, `cpassword`, `UserRight`, `GroupMembership`, `Service`, `FileCopy`, `Autostart`,
+`DefenderPolicy`, `FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`);
+वे इरादे के बारे में कुछ नहीं कहते। `Files` उन folders की हर file को `Source` (`SYSVOL`,
+`SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` या `Local policy on <computer>`), उसके SHA-256, संग्रहित
+copy के समयों और `ExecutableOrScript` व `SoftwareInstallation` tags के साथ सूचीबद्ध करता है; files के अपने NTFS
+समयों के लिए volume के `$MFT` का उपयोग करें।
 
 ### AppliedOnHosts, Orphans और transaction logs { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts` में किसी computer की lists (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`) के हर GPO के
-लिए एक row होती है, साथ में AD के मुकाबले लागू किया गया version, link, computer की site, key का last write time और
+`AppliedOnHosts` में `parse-registry group-policy` के records से, किसी computer की lists (`List`: `State`,
+`History`, `Shadow`, `DataStore`, `User History`) के हर GPO के लिए एक row होती है, साथ में AD के मुकाबले लागू किया गया version, link, computer की site, key का last write time और
 अंतिम processing के समय। `Orphans` ये सूचीबद्ध करता है: `SYSVOL folder without a GPO in ntds.dit`,
 `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`,
 `Link to a deleted GPO`, `Applied on a host but not in ntds.dit` और

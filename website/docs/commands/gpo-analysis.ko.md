@@ -75,6 +75,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT`, 그룹 정책 캐시와 로컬 정책(`System32\GroupPolicy`)을 읽으며, 하이브의 트랜잭션 로그를
   재생합니다.
 
+정책 파일과 컴퓨터의 그룹 정책 상태는 `parse-file group-policy`와 `parse-registry group-policy`의
+파서로 읽습니다. [그룹 정책 파일과 레지스트리의 그룹 정책 상태 가이드](../artifacts/group-policy.md)를
+참조하십시오.
+
 아무것도 복호화하지 않습니다. 암호 해시와 데이터베이스의 암호화 키는 절대 읽지 않으며, 그룹 정책 기본 설정의
 `cpassword`는 값 없이 존재한다는 사실만 보고합니다. 입력은 읽기만 하며, 출력 디렉터리는 입력 밖에 있어야
 합니다.
@@ -92,7 +96,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 | `WMIFilters` | WMI 필터 하나입니다. 이름, 작성자, 쿼리, 시간, 이를 사용하는 GPO를 담습니다. |
 | `Affected` | GPO의 한 부분과, 그것이 적용되는(또는 거부 항목이 제외하는) 사용자 또는 컴퓨터의 조합입니다. 링크, 권한을 부여하는 그룹 체인, WMI 필터 추정 결과, 호스트의 확인 결과를 함께 담습니다. |
 | `Changes` | 복제 메타데이터에서 가져온 GPO, 연결 컨테이너(`gPLink`, `gPOptions`) 또는 WMI 필터의 특성 하나입니다. 마지막으로 변경된 시간, 그 버전, 변경이 시작된 도메인 컨트롤러를 담습니다. |
-| `Settings` | SYSVOL의 GPO 폴더, 컴퓨터의 그룹 정책 캐시 또는 로컬 정책에서 읽은 설정 하나입니다. |
+| `Settings` | SYSVOL의 GPO 폴더, 컴퓨터의 그룹 정책 캐시 또는 로컬 정책에 대한 `parse-file group-policy` 레코드 하나입니다. GPO 이름과 태그를 함께 담습니다. |
 | `Files` | 그 폴더들에 있는 파일 하나입니다. 크기, 발견된 그대로의 시간, SHA-256을 담습니다. |
 | `AppliedOnHosts` | 수집된 컴퓨터가 컴퓨터 자체 또는 사용자에 대해 적용됨 또는 거부됨으로 나열한 GPO 하나입니다. |
 | `Orphans` | 한 소스에서는 발견되었지만 다른 소스에는 없는 GPO GUID 하나입니다. |
@@ -112,7 +116,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 4. `Permissions`에서 `UnexpectedEditor` 행을 찾으십시오. GPO를 편집할 수 있지만 기본 편집자는 아닌
    계정입니다.
 5. `Settings`에서 `ImmediateTask`, `ScheduledTask`, `Script`, `LocalAdminChange`, `cpassword`,
-   `UserRight`, `Autostart`, `DefenderPolicy` 태그로 필터링하고, `ItemChanged`를 `Changes`의 시간과
+   `UserRight`, `Autostart`, `DefenderPolicy` 태그로 필터링하고, `Changed`를 `Changes`의 시간과
    비교하십시오.
 6. `Orphans`와 `TransactionLogHits`에서 SYSVOL, 컴퓨터 또는 트랜잭션 로그만 알고 있는 GPO를 찾으십시오.
 7. `Affected`에서 GPO가 누구에게 적용되는지 확인한 다음, `HostEvidence`와 `AppliedOnHosts`, 그리고
@@ -165,5 +169,6 @@ esentutl /mh C:\Case\NTDS\ntds.dit
 [`auto-parse`](auto-parse.md)는 `ntds.dit`가 있는 수집된 모든 컴퓨터에 대해 `--hosts`를 전체 증거로
 설정하여 `gpo-analysis`를 실행하므로, 수집된 모든 컴퓨터가 무엇이 적용되었는지를 확인해 줍니다. 테이블은
 `LateralMovement`에 `GPO-<Table>.csv`로 저장되며(JSON은 `LateralMovement/GPO/`), `GPO-logs.txt`도 함께
-생성됩니다. [`super-timeline`](super-timeline.md)은 GPO 및 WMI 필터의 생성과 변경, 각 특성의 마지막 변경,
-기본 설정 항목의 변경, 각 컴퓨터의 그룹 정책 처리에 레이블을 붙입니다.
+생성됩니다. [`super-timeline`](super-timeline.md)은 GPO 및 WMI 필터의 생성과 변경, 그리고 각 특성의 마지막 변경에
+레이블을 붙입니다. 기본 설정 편집과 각 컴퓨터의 그룹 정책 처리는 `auto-parse`가 모든 컴퓨터에 대해 함께
+분석하는 정책 파일과 레지스트리의 그룹 정책 상태에서 가져옵니다.

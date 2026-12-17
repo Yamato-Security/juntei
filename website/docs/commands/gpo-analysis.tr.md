@@ -77,6 +77,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   kullanıcılarının `NTUSER.DAT` dosyalarını, Grup İlkesi önbelleğini ve yerel ilkesini
   (`System32\GroupPolicy`) okur; kovanların işlem günlükleri yeniden oynatılır.
 
+İlke dosyaları ve bilgisayarların Grup İlkesi durumu, `parse-file group-policy` ve
+`parse-registry group-policy` komutlarının ayrıştırıcılarıyla okunur; bkz.
+[dosyalar ve kayıt defteri durumu için Grup İlkesi kılavuzu](../artifacts/group-policy.md).
+
 Hiçbir şeyin şifresi çözülmez: parola karmaları ve veritabanının şifreleme anahtarı hiçbir zaman okunmaz,
 Grup İlkesi Tercihleri'ndeki bir `cpassword` ise değeri olmadan, yalnızca var olduğu bildirilerek
 raporlanır. Girdiler yalnızca okunur ve çıktı dizini bunların dışında olmalıdır.
@@ -94,7 +98,7 @@ olarak yazar (istek üzerine yalnızca Affected tablosu dışarıda bırakılabi
 | `WMIFilters` | Bir WMI filtresi: ad, yazar, sorgular, zamanlar, onu kullanan GPO'lar |
 | `Affected` | Bir GPO yarısı ve uygulandığı (veya bir reddetme girdisinin dışarıda bıraktığı) kullanıcı ya da bilgisayar; bağlantı, uygulamayı sağlayan grup zinciri, WMI filtresi tahmini ve bilgisayarın doğrulaması ile birlikte |
 | `Changes` | Bir GPO'nun, bağlayan bir kapsayıcının (`gPLink`, `gPOptions`) veya bir WMI filtresinin özniteliği, çoğaltma meta verilerinden: son değiştiği zaman, sürümü ve kaynak etki alanı denetleyicisi |
-| `Settings` | SYSVOL'daki bir GPO klasöründen, bir bilgisayarın Grup İlkesi önbelleğinden veya yerel ilkeden okunan bir ayar |
+| `Settings` | SYSVOL'un, bir bilgisayarın Grup İlkesi önbelleğinin veya yerel ilkenin bir GPO klasörü için bir `parse-file group-policy` kaydı; GPO'nun adı ve etiketleriyle birlikte |
 | `Files` | Bu klasörlerdeki bir dosya: boyutu, bulunduğu haliyle zamanları ve SHA-256 değeri |
 | `AppliedOnHosts` | Toplanan bir bilgisayarın, bilgisayar veya bir kullanıcı için uygulanmış ya da reddedilmiş olarak listelediği bir GPO |
 | `Orphans` | Bir kaynakta bulunup diğerinde bulunmayan bir GPO GUID'i |
@@ -116,7 +120,7 @@ olarak yazar (istek üzerine yalnızca Affected tablosu dışarıda bırakılabi
 4. `Permissions` tablosunda `UnexpectedEditor` satırlarını arayın: bir GPO'yu düzenleyebilen ancak
    varsayılan düzenleyiciler arasında olmayan hesaplar.
 5. `Settings` tablosunu `ImmediateTask`, `ScheduledTask`, `Script`, `LocalAdminChange`,
-   `cpassword`, `UserRight`, `Autostart` ve `DefenderPolicy` etiketlerine göre süzün ve `ItemChanged`
+   `cpassword`, `UserRight`, `Autostart` ve `DefenderPolicy` etiketlerine göre süzün ve `Changed`
    değerini `Changes` içindeki zamanlarla karşılaştırın.
 6. `Orphans` ve `TransactionLogHits` tablolarında yalnızca SYSVOL'un, bir bilgisayarın veya işlem
    günlüklerinin bildiği GPO'ları arayın.
@@ -174,5 +178,6 @@ getirilemez.
 `--hosts` tüm kanıtı gösterecek şekilde çalıştırır; böylece toplanan her bilgisayar neyin uygulandığını
 doğrular. Tablolar `LateralMovement` içinde `GPO-<Table>.csv` olarak (JSON için
 `LateralMovement/GPO/` içinde) `GPO-logs.txt` ile birlikte bulunur. [`super-timeline`](super-timeline.md),
-GPO ve WMI filtresi oluşturma ve değiştirme olaylarını, her özniteliğin son değişikliğini, tercih öğesi
-değişikliklerini ve her bilgisayarın Grup İlkesi işlemesini etiketler.
+GPO ve WMI filtresi oluşturma ve değiştirme olaylarını ve her özniteliğin son değişikliğini etiketler.
+Tercih düzenlemeleri ve her bilgisayarın Grup İlkesi işlemesi, `auto-parse` komutunun her bilgisayar için
+ayrıca ayrıştırdığı ilke dosyalarından ve kayıt defteri durumundan gelir.

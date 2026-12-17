@@ -46,7 +46,9 @@ Authenticated Users мають обидва права, а Domain Admins, Enterp
 
 Кеш групової політики (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)
 зберігає копії папок GPO, які застосував комп'ютер, а `C:\Windows\System32\GroupPolicy\` містить локальну
-політику. Juntei читає їх так само, як SYSVOL. Відповідником у журналах подій є журнал
+політику. Juntei читає їх так само, як SYSVOL.
+[Посібник із файлів групової політики та її стану в реєстрі](group-policy.md) описує ці ключі й файли;
+`gpo-analysis` читає їх тими самими парсерами. Відповідником у журналах подій є журнал
 `Microsoft-Windows-GroupPolicy/Operational`: події 5312 і 5313 перелічують застосовані GPO та ті, що їх
 відфільтровано, із причиною, як-от `Denied (WMI Filter)` або `Denied (Security)`. Аналізуйте його за
 допомогою [Hayabusa](https://github.com/Yamato-Security/hayabusa); `gpo-analysis` журналів подій не читає.
@@ -142,24 +144,26 @@ WMI. `Version` підраховує зміни атрибута (1: не змі�
 
 ### Параметри (Settings) і файли (Files) { #settings-and-files }
 
-`Source` має значення `SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` або
-`Local policy on <computer>`. `Area` показує, що саме прочитано: `Preferences: ScheduledTasks` (з
-`Command`, `Args` і `RunAs` завдання), `Preferences: Groups` (додані та вилучені члени),
-`Scripts (Startup)`, `Registry.pol`, `Security template [Privilege Rights]` тощо. `ItemChanged` — час
-останньої зміни елемента налаштувань, за UTC згідно з MS-GPPREF. `Targeting` перелічує фільтри
-націлювання на рівні елемента, які не обчислюються. `Tags` називають, чим є параметр (`ImmediateTask`,
+`Settings` містить записи `parse-file group-policy` для кожної папки GPO з тими самими стовпцями (див.
+[Файли групової політики](group-policy.md#files)), після `Host` (комп'ютер, якому належить кеш або
+локальна політика) і `GPO` (назва GPO в AD) та перед `Tags`. `RecordType` показує, що саме прочитано:
+`Preference` (з елементом у `Section` і `Command` та `Parameters` завдання), `Script`,
+`RegistryPolicy`, `SecurityTemplate`, `PolicyMetadata` тощо. `Changed` — час останньої зміни елемента
+налаштувань, за UTC згідно з MS-GPPREF. `Tags` називають, чим є параметр (`ImmediateTask`,
 `ScheduledTask`, `Script`, `LocalAdminChange`, `LocalAccount`, `LocalGroup`, `cpassword`,
 `UserRight`, `GroupMembership`, `Service`, `FileCopy`, `Autostart`, `DefenderPolicy`,
-`FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`,
-`SoftwareInstallation`); про намір вони нічого не говорять. `Files` перелічує кожен файл папок із його
-SHA-256 і часовими позначками зібраної копії; для власних часових позначок NTFS файлів використовуйте
-`$MFT` тому.
+`FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`); про
+намір вони нічого не говорять. `Files` перелічує кожен файл папок із `Source` (`SYSVOL`,
+`SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` або `Local policy on <computer>`), його SHA-256,
+часовими позначками зібраної копії та тегами `ExecutableOrScript` і `SoftwareInstallation`; для
+власних часових позначок NTFS файлів використовуйте `$MFT` тому.
 
 ### AppliedOnHosts, Orphans і журнали транзакцій { #appliedonhosts-orphans-and-the-transaction-logs }
 
-`AppliedOnHosts` містить один рядок на GPO у списках комп'ютера (`List`: `State`, `History`, `Shadow`,
-`DataStore`, `User History`) із застосованою версією порівняно з версією в AD, посиланням, сайтом
-комп'ютера, часом останнього запису ключа та часом останньої обробки. `Orphans` перелічує
+`AppliedOnHosts` містить один рядок на GPO у списках комп'ютера, узятий із записів
+`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`, `User History`), із
+застосованою версією порівняно з версією в AD, посиланням, сайтом комп'ютера, часом останнього запису
+ключа та часом останньої обробки. `Orphans` перелічує
 `SYSVOL folder without a GPO in ntds.dit`, `SYSVOL folder of a deleted GPO`,
 `GPO without a SYSVOL folder`, `Link to a GPO that isn't in ntds.dit`, `Link to a deleted GPO`,
 `Applied on a host but not in ntds.dit` і `In a host's Group Policy cache but not in ntds.dit`. Для

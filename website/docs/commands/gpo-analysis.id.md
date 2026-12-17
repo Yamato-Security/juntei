@@ -75,6 +75,10 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--hosts` menunjuk koleksi komputer. Juntei membaca hive `SOFTWARE` setiap komputer, `NTUSER.DAT` para penggunanya,
   cache Kebijakan Grup-nya, dan kebijakan lokalnya (`System32\GroupPolicy`), dengan log transaksi hive diputar ulang.
 
+Berkas kebijakan dan status Kebijakan Grup komputer dibaca dengan parser `parse-file group-policy` dan
+`parse-registry group-policy`; lihat
+[panduan Kebijakan Grup tentang berkas dan status di registri](../artifacts/group-policy.md).
+
 Tidak ada yang didekripsi: hash kata sandi dan kunci enkripsi database tidak pernah dibaca, dan `cpassword` pada
 Preferensi Kebijakan Grup hanya dilaporkan keberadaannya, tanpa nilainya. Masukan hanya dibaca, dan direktori keluaran
 harus berada di luarnya.
@@ -92,7 +96,7 @@ kosong (hanya tabel Affected yang dapat dihilangkan bila diminta):
 | `WMIFilters` | Filter WMI: nama, pembuat, kueri, waktu, GPO yang menggunakannya |
 | `Affected` | Bagian GPO (komputer atau pengguna) dan pengguna atau komputer yang dikenainya (atau yang dikecualikan oleh entri deny), dengan link, rantai grup yang memberikannya, perkiraan filter WMI, dan konfirmasi dari host |
 | `Changes` | Atribut sebuah GPO, container yang menautkan (`gPLink`, `gPOptions`), atau filter WMI, dari metadata replikasi: kapan terakhir berubah, versinya, dan domain controller asalnya |
-| `Settings` | Pengaturan yang dibaca dari folder GPO di SYSVOL, dari cache Kebijakan Grup sebuah komputer, atau dari kebijakan lokal |
+| `Settings` | Record `parse-file group-policy` untuk folder GPO di SYSVOL, di cache Kebijakan Grup sebuah komputer, atau di kebijakan lokal, beserta nama GPO dan tag |
 | `Files` | Berkas di folder-folder tersebut, dengan ukuran, waktu sebagaimana ditemukan, dan SHA-256 |
 | `AppliedOnHosts` | GPO yang dicantumkan oleh komputer yang dikumpulkan sebagai diterapkan atau ditolak, untuk komputer itu atau untuk seorang pengguna |
 | `Orphans` | GUID GPO yang ditemukan di satu sumber tetapi tidak ada di sumber lain |
@@ -113,7 +117,7 @@ kosong (hanya tabel Affected yang dapat dihilangkan bila diminta):
 4. Di `Permissions`, cari baris `UnexpectedEditor`: akun yang dapat mengedit GPO tetapi bukan editor default.
 5. Di `Settings`, filter berdasarkan tag `ImmediateTask`, `ScheduledTask`, `Script`,
    `LocalAdminChange`, `cpassword`, `UserRight`, `Autostart`, dan `DefenderPolicy`, lalu bandingkan
-   `ItemChanged` dengan waktu di `Changes`.
+   `Changed` dengan waktu di `Changes`.
 6. Di `Orphans` dan `TransactionLogHits`, cari GPO yang hanya diketahui oleh SYSVOL, sebuah komputer, atau log
    transaksi.
 7. Di `Affected`, lihat siapa yang dikenai sebuah GPO, lalu konfirmasikan dengan `HostEvidence` dan
@@ -169,5 +173,6 @@ kembali dengan metode ini.
 `ntds.dit`, dengan `--hosts` diatur ke seluruh bukti, sehingga setiap komputer yang dikumpulkan mengonfirmasi apa yang
 diterapkan. Tabel-tabelnya berada di `LateralMovement` sebagai `GPO-<Table>.csv` (JSON di
 `LateralMovement/GPO/`), beserta `GPO-logs.txt`. [`super-timeline`](super-timeline.md) memberi label pada pembuatan
-dan perubahan GPO dan filter WMI, perubahan terakhir setiap atribut, perubahan item preferensi, dan pemrosesan
-Kebijakan Grup di setiap komputer.
+dan perubahan GPO dan filter WMI serta perubahan terakhir setiap atribut. Penyuntingan preferensi dan pemrosesan
+Kebijakan Grup di setiap komputer berasal dari berkas kebijakan dan status registri yang juga diurai `auto-parse`
+untuk setiap komputer.

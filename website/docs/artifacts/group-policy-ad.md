@@ -46,7 +46,9 @@ Each computer records the result of its last Group Policy processing in its `SOF
 
 The Group Policy cache (`C:\Windows\System32\GroupPolicy\DataStore\<n>\sysvol\<domain>\Policies\{GUID}\`)
 keeps copies of the GPO folders a computer applied, and `C:\Windows\System32\GroupPolicy\` holds
-local policy. Juntei reads them like SYSVOL. The event log counterpart is the
+local policy. Juntei reads them like SYSVOL. The
+[Group Policy guide for files and registry state](group-policy.md) describes these keys and files;
+`gpo-analysis` reads them with the same parsers. The event log counterpart is the
 `Microsoft-Windows-GroupPolicy/Operational` log: events 5312 and 5313 list the GPOs applied and
 those filtered out with the reason, such as `Denied (WMI Filter)` or `Denied (Security)`. Analyze
 it with [Hayabusa](https://github.com/Yamato-Security/hayabusa); `gpo-analysis` doesn't read event
@@ -144,23 +146,25 @@ virtual machine snapshot), with `InvocationRetiredTime`.
 
 ### Settings and Files
 
-`Source` is `SYSVOL`, `SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` or
-`Local policy on <computer>`. `Area` says what was read: `Preferences: ScheduledTasks` (with the
-task's `Command`, `Args` and `RunAs`), `Preferences: Groups` (members added and removed),
-`Scripts (Startup)`, `Registry.pol`, `Security template [Privilege Rights]` and so on.
-`ItemChanged` is the time a preference item was last changed, UTC by MS-GPPREF. `Targeting` lists
-item-level targeting filters, which are not evaluated. `Tags` name what a setting is
+`Settings` holds the records of `parse-file group-policy` for every GPO folder, with the same
+columns (see [Group Policy files](group-policy.md#files)), after `Host` (the computer of a cache or
+local policy) and `GPO` (the GPO's name in AD), and before `Tags`. `RecordType` says what was read:
+`Preference` (with the item in `Section` and a task's `Command` and `Parameters`), `Script`,
+`RegistryPolicy`, `SecurityTemplate`, `PolicyMetadata` and so on. `Changed` is the time a
+preference item was last changed, UTC by MS-GPPREF. `Tags` name what a setting is
 (`ImmediateTask`, `ScheduledTask`, `Script`, `LocalAdminChange`, `LocalAccount`, `LocalGroup`,
 `cpassword`, `UserRight`, `GroupMembership`, `Service`, `FileCopy`, `Autostart`, `DefenderPolicy`,
-`FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`,
-`SoftwareInstallation`); they say nothing about intent. `Files` lists every file of the folders
-with its SHA-256 and the times of the collected copy; for the files' own NTFS times, use the
-volume's `$MFT`.
+`FirewallPolicy`, `CredentialSetting`, `RemoteDesktop`, `Loopback`, `Shortcut`, `DriveMap`); they
+say nothing about intent. `Files` lists every file of the folders, with `Source` (`SYSVOL`,
+`SYSVOL (DfsrPrivate copy)`, `GP cache on <computer>` or `Local policy on <computer>`), its SHA-256,
+the times of the collected copy and the tags `ExecutableOrScript` and `SoftwareInstallation`; for
+the files' own NTFS times, use the volume's `$MFT`.
 
 ### AppliedOnHosts, Orphans and the transaction logs
 
-`AppliedOnHosts` has one row per GPO in a computer's lists (`List`: `State`, `History`, `Shadow`,
-`DataStore`, `User History`), with the applied version against AD's, the link, the computer's site, the key's
+`AppliedOnHosts` has one row per GPO in a computer's lists, from the records of
+`parse-registry group-policy` (`List`: `State`, `History`, `Shadow`, `DataStore`,
+`User History`), with the applied version against AD's, the link, the computer's site, the key's
 last write time and the last processing times. `Orphans` lists `SYSVOL folder without a GPO in
 ntds.dit`, `SYSVOL folder of a deleted GPO`, `GPO without a SYSVOL folder`, `Link to a GPO that
 isn't in ntds.dit`, `Link to a deleted GPO`, `Applied on a host but not in ntds.dit` and `In a
