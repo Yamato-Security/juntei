@@ -3,8 +3,7 @@
 `parse-sqlite`, SQLite veritabanlarını işler. Web tarayıcıları geçmişlerini, indirmelerini, çerezlerini ve
 form girdilerini SQLite veritabanlarında saklar: Chromium tabanlı tarayıcıların `History`, `Cookies` ve
 `Web Data` dosyaları ile Firefox'un `places.sqlite`, `cookies.sqlite` ve `formhistory.sqlite` dosyaları.
-Windows ise her hesabın Zaman Çizelgesi etkinlik geçmişini `ActivitiesCache.db` içinde tutar. Juntei
-bunları SQLite kullanmadan, `-wal` dosyalarındaki en yeni değişikliklerle birlikte okur ve silinmiş
+Juntei bunları SQLite kullanmadan, `-wal` dosyalarındaki en yeni değişikliklerle birlikte okur ve silinmiş
 girdileri kurtarır.
 
 ```text
@@ -16,12 +15,47 @@ Usage:
 
 Commands:
   activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
-  browser           Parse browser history, downloads, cookies and form history
-  help              Print this message or the help of the given subcommand(s)
+  browser  Parse browser history, downloads, cookies and form history
+  help     Print this message or the help of the given subcommand(s)
 
 Options:
   -h, --help  Print help
 ```
+
+## `parse-sqlite activities-cache` { #parse-sqlite-activities-cache }
+
+Windows Zaman Çizelgesi (`ActivitiesCache.db`): etkinlikler, bekleyen yüklemeler ve kurtarılan silinmiş satırlar
+
+```text
+Version: 1.3.1 (IIS Armageddon Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite activities-cache <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Timeline databases (ActivitiesCache.db)
+  -f, --file <FILE>      File path to one ActivitiesCache.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite activities-cache -d Users -o timeline-activities.csv
+juntei parse-sqlite activities-cache -f ActivitiesCache.db -t jsonl | jq 'select(.ActivityTypeName == "Open")'
+```
+
+Bkz. [Windows Zaman Çizelgesi](../artifacts/activities-cache.md).
 
 ## `parse-sqlite browser` { #parse-sqlite-browser }
 
@@ -55,36 +89,3 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 Bkz. [Web Tarayıcıları](../artifacts/browser.md).
-
-## `parse-sqlite activities-cache` { #parse-sqlite-activities-cache }
-
-```text
-Version: 1.3.1 (IIS Armageddon Release)
-Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
-
-Usage:
-  juntei parse-sqlite activities-cache <INPUT> [OPTIONS]
-
-Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows Timeline databases (ActivitiesCache.db)
-  -f, --file <FILE>      File path to one ActivitiesCache.db (its -wal file next to it is read too)
-
-Output:
-  -o, --output <FILE>       Save every record to this file
-  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
-  -C, --clobber             Overwrite the output file when saving
-
-General Options:
-  -h, --help  Show the help menu
-
-Display Settings:
-  -K, --no-color  Disable color output
-  -q, --quiet     Quiet mode: do not display the launch banner
-```
-
-```bash
-juntei parse-sqlite activities-cache -d Users -o timeline-activities.csv
-juntei parse-sqlite activities-cache -f ActivitiesCache.db -t jsonl | jq 'select(.ActivityTypeName == "Open")'
-```
-
-Bkz. [Windows Zaman Çizelgesi](../artifacts/activities-cache.md).

@@ -163,10 +163,10 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - `$Boot` 開機磁區與 `$Secure:$SDS` 安全性描述元
 - SRUM
 - 使用者存取記錄 (UAL)
+- Windows 時間軸（`ActivitiesCache.db`）：活動、等待上傳的作業，以及復原的已刪除資料列
 - 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程（Chromium 與 Firefox 系列瀏覽器）
 - Internet Explorer 與舊版 Edge 的 WebCache：瀏覽歷程記錄、下載、Cookie 與快取項目
 - Windows Search 索引：每一個已建立索引的檔案、資料夾、電子郵件與網頁，連同其中繼資料與文字摘錄
-- Windows 時間軸（`ActivitiesCache.db`）：活動、等待上傳的作業，以及復原的已刪除資料列
 - Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作
 - LNK 捷徑
 - Jump Lists

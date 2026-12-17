@@ -495,6 +495,45 @@ pub(crate) fn companion(database: &Path, suffix: &str) -> Option<PathBuf> {
         .map(|entry| database.with_file_name(entry.file_name()))
 }
 
+/// Protect every SQLite companion, even files we do not parse (e.g. a rollback journal).
+/// Called lazily by the output identity check only when the destination already exists.
+pub(crate) fn sqlite_inputs(database: &Path) -> Vec<PathBuf> {
+    let mut files = vec![database.to_path_buf()];
+    let Some(name) = database.file_name() else {
+        return files;
+    };
+    let directory = database
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let suffixes = ["-wal", "-shm", "-journal"];
+    // Case variants can coexist on a case-sensitive copy of Windows evidence.
+    if let Ok(entries) = directory.read_dir() {
+        let wanted = suffixes.map(|suffix| {
+            let mut candidate = name.to_os_string();
+            candidate.push(suffix);
+            candidate
+        });
+        for entry in entries.flatten() {
+            let filename = entry.file_name();
+            if wanted
+                .iter()
+                .any(|candidate| filename.eq_ignore_ascii_case(candidate))
+            {
+                files.push(database.with_file_name(filename));
+            }
+        }
+    } else {
+        // A directory may be searchable even when we cannot enumerate it.
+        files.extend(
+            suffixes
+                .into_iter()
+                .filter_map(|suffix| companion(database, suffix)),
+        );
+    }
+    files
+}
+
 /// The rows of one database and the damage met.
 struct Parsed {
     rows: Vec<Row>,

@@ -134,7 +134,7 @@ bir dosya raporlanır ve atlanır; diğer veritabanları yine de okunur.
 | `User`, `UserSource` | Kullanıcı: veritabanının yolundaki profil klasörü (`ProfilePath`) ya da, bu yoksa, bir `L.<name>` hesap klasöründeki ad (`AccountFolder`). |
 | `AccountFolder` | `ConnectedDevicesPlatform` içinde veritabanını barındıran klasör: `L.<name>`, `AAD.<identifier>` veya bir Microsoft hesabı tanımlayıcısı. |
 | `RecordType` | `Activity` veya `ActivityOperation` (karşıya yüklenmek üzere kuyruğa alınmış bir değişiklik). |
-| `Status` | `Live` ya da kurtarılmış bir satır için `Deleted`. |
+| `Status` | `Live` mevcut satırları, `Deleted` kurtarılan silinmiş satırları gösterir. `Uncommitted` onaylanmamış bir işlemden, `InvalidWAL` geçersiz bir günlük çerçevesinden gelir. Bu iki tür dışa aktarılır ancak silinen satır sayısına ve `super-timeline` çıktısına dahil edilmez. |
 | `StartTime`, `EndTime` | Etkinliğin başladığı ve bittiği zaman (UTC). Ayarlanmamışsa `EndTime` boştur. |
 | `ActiveDurationSeconds` | Yükün `activeDurationSeconds` değeri: kullanıcının kullanımdaki bir uygulamada etkin olduğu saniyeler. |
 | `ActivityType`, `ActivityTypeName` | Tür numarası ve bilindiği durumlarda adı: 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`. Diğer numaraların adı yoktur. |

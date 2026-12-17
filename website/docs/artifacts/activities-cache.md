@@ -131,7 +131,7 @@ that is not a Timeline database is reported and skipped; the other databases are
 | `User`, `UserSource` | The user: the profile folder in the database's path (`ProfilePath`), or else the name in an `L.<name>` account folder (`AccountFolder`). |
 | `AccountFolder` | The folder in `ConnectedDevicesPlatform` that holds the database: `L.<name>`, `AAD.<identifier>` or a Microsoft account identifier. |
 | `RecordType` | `Activity` or `ActivityOperation` (a change queued for upload). |
-| `Status` | `Live`, or `Deleted` for a recovered row. |
+| `Status` | `Live` identifies current rows and `Deleted` identifies recovered deleted rows. `Uncommitted` marks rows from a transaction without a commit. `InvalidWAL` marks rows from an invalid log frame. Both remain in the export and are excluded from deletion counts and `super-timeline`. |
 | `StartTime`, `EndTime` | When the activity started and ended (UTC). `EndTime` is empty when not set. |
 | `ActiveDurationSeconds` | The payload's `activeDurationSeconds`: the seconds the user was active in an application in use. |
 | `ActivityType`, `ActivityTypeName` | The type number, and its name where known: 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`. Other numbers have no name. |

@@ -131,7 +131,7 @@ de la Escala de tiempo se notifica y se omite; las demás bases de datos se sigu
 | `User`, `UserSource` | El usuario: la carpeta del perfil en la ruta de la base de datos (`ProfilePath`) o, en su defecto, el nombre de una carpeta de cuenta `L.<name>` (`AccountFolder`). |
 | `AccountFolder` | La carpeta de `ConnectedDevicesPlatform` que contiene la base de datos: `L.<name>`, `AAD.<identifier>` o un identificador de cuenta Microsoft. |
 | `RecordType` | `Activity` o `ActivityOperation` (un cambio en cola para subirlo). |
-| `Status` | `Live`, o `Deleted` para una fila recuperada. |
+| `Status` | `Live` identifica filas actuales y `Deleted` filas eliminadas recuperadas. `Uncommitted` indica una transacción sin confirmar e `InvalidWAL` una trama de registro no válida. Ambas categorías se conservan en la exportación y se excluyen del recuento de eliminaciones y de `super-timeline`. |
 | `StartTime`, `EndTime` | Cuándo empezó y terminó la actividad (UTC). `EndTime` está vacío cuando no está establecido. |
 | `ActiveDurationSeconds` | El `activeDurationSeconds` de la carga útil: los segundos en que el usuario estuvo activo en una aplicación en uso. |
 | `ActivityType`, `ActivityTypeName` | El número de tipo y, cuando se conoce, su nombre: 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`. Los demás números no tienen nombre. |

@@ -33,7 +33,7 @@ use crate::color::JunteiColor;
 use crate::progress;
 use crate::srum::Ordered;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
-use browser_sqlite::{Database, Evidence, RecoveredRecord, Table, Value};
+use browser_sqlite::{Database, Evidence, PageState, RecoveredRecord, Table, Value};
 use chrono::{DateTime, SecondsFormat};
 use indicatif::ProgressBar;
 use serde_json::{Map, Value as Json, json};
@@ -384,7 +384,40 @@ impl Kind {
     }
 }
 
-/// How a deleted row was recovered.
+/// A transaction may never have committed. A frame with an invalid checksum or
+/// old salts is weaker evidence still. Neither establishes a deletion.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum RowState {
+    Live,
+    Deleted,
+    Uncommitted,
+    InvalidWal,
+}
+
+impl RowState {
+    fn recovered(record: &RecoveredRecord) -> Self {
+        match record.page_state {
+            PageState::Uncommitted { .. } => Self::Uncommitted,
+            PageState::Invalid { .. } => Self::InvalidWal,
+            _ => Self::Deleted,
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Live => "Live",
+            Self::Deleted => "Deleted",
+            Self::Uncommitted => "Uncommitted",
+            Self::InvalidWal => "InvalidWAL",
+        }
+    }
+
+    fn uncertain(self) -> bool {
+        matches!(self, Self::Uncommitted | Self::InvalidWal)
+    }
+}
+
+/// Where a recovered row was found.
 struct Recovery<'r> {
     record: &'r RecoveredRecord,
     lost: Vec<String>,
@@ -408,6 +441,8 @@ struct Stats {
     operations: usize,
     deleted_activities: usize,
     deleted_operations: usize,
+    uncommitted: usize,
+    invalid_wal: usize,
     types: BTreeMap<String, usize>,
     local_only: usize,
     created_in_cloud: usize,
@@ -443,11 +478,20 @@ impl Stats {
                 .find(|(column, _)| column == name)
                 .map_or(&Json::Null, |(_, value)| value)
         };
-        match (record.kind, record.deleted) {
-            (Kind::Activity, false) => self.activities += 1,
-            (Kind::Operation, false) => self.operations += 1,
-            (Kind::Activity, true) => self.deleted_activities += 1,
-            (Kind::Operation, true) => self.deleted_operations += 1,
+        match (record.kind, record.state) {
+            (Kind::Activity, RowState::Live) => self.activities += 1,
+            (Kind::Operation, RowState::Live) => self.operations += 1,
+            (Kind::Activity, RowState::Deleted) => self.deleted_activities += 1,
+            (Kind::Operation, RowState::Deleted) => self.deleted_operations += 1,
+            (_, RowState::Uncommitted) => self.uncommitted += 1,
+            (_, RowState::InvalidWal) => self.invalid_wal += 1,
+        }
+        if !get("Problems").is_null() {
+            self.with_problems += 1;
+        }
+        // Do not extend the activity time range or other counts with speculative rows.
+        if record.state.uncertain() {
+            return;
         }
         let kind = match (get("ActivityTypeName"), get("ActivityType")) {
             (Json::String(name), _) => name.clone(),
@@ -483,9 +527,6 @@ impl Stats {
         }
         if TIME_COLUMNS.iter().all(|name| get(name).is_null()) {
             self.untimed += 1;
-        }
-        if !get("Problems").is_null() {
-            self.with_problems += 1;
         }
     }
 }
@@ -638,7 +679,7 @@ fn parse(
         );
     }
 
-    // --- deleted rows ---
+    // --- recovered rows ---
     // The package rows of deleted activities, recovered too
     if let Some(table) = db.table("Activity_PackageId") {
         let columns = Columns::new(table);
@@ -647,6 +688,7 @@ fn parse(
             .iter()
             .chain(&recovered.older_versions)
             .filter(|record| record.table.as_deref() == Some(table.name.as_str()))
+            .filter(|record| !RowState::recovered(record).uncertain())
         {
             let values = recovered_values(record);
             let Some(id) = blob(columns.get(&values, "ActivityId")) else {
@@ -674,7 +716,9 @@ fn parse(
             .filter(|record| record.table.as_deref() == Some(table.name.as_str()))
             .map(|record| (record, recovered_values(record)))
             .collect();
-        for (record, values) in deleted(kind, &columns, found, &live_activities, &live_operations) {
+        for (record, values) in
+            recovered_rows(kind, &columns, found, &live_activities, &live_operations)
+        {
             let lost = columns
                 .names
                 .iter()
@@ -711,10 +755,10 @@ fn operation_key(columns: &Columns, values: &[Value]) -> Option<OperationKey> {
     ))
 }
 
-/// The recovered records that are deleted rows: those whose key no live row has (the others are
-/// earlier versions of live rows), each key once, the most complete and then the newest version
-/// kept. Records whose key was lost are all kept.
-fn deleted<'r>(
+/// Skip earlier versions of live rows. Deduplicate separately in each recovery
+/// state so an invalid or uncommitted frame cannot displace a deleted row with
+/// the same key. Records whose key was lost are kept individually.
+fn recovered_rows<'r>(
     kind: Kind,
     columns: &Columns,
     found: Vec<(&'r RecoveredRecord, Vec<Value>)>,
@@ -736,7 +780,7 @@ fn deleted<'r>(
         )
     };
     let mut kept: Vec<(&RecoveredRecord, Vec<Value>)> = Vec::new();
-    let mut at: HashMap<Vec<u8>, usize> = HashMap::new();
+    let mut at: HashMap<(RowState, Vec<u8>), usize> = HashMap::new();
     for (record, values) in found {
         let key = match kind {
             Kind::Activity => blob(columns.get(&values, "Id")).map(<[u8]>::to_vec),
@@ -760,6 +804,7 @@ fn deleted<'r>(
         if live {
             continue;
         }
+        let key = (RowState::recovered(record), key);
         match at.get(&key) {
             Some(&index) => {
                 if rank(record, &values) > rank(kept[index].0, &kept[index].1) {
@@ -1025,7 +1070,19 @@ fn clipboard_text(raw: &str, problems: &mut Vec<String>) -> Option<String> {
             continue;
         }
         match base64_decode(content) {
-            Some(bytes) => texts.push(decoded_text(&bytes, problems)),
+            Some(bytes) => {
+                let unicode = [
+                    "UnicodeText",
+                    "CF_UNICODETEXT",
+                    "Unicode Text",
+                    "text/unicode",
+                ]
+                .iter()
+                .any(|name| format.eq_ignore_ascii_case(name));
+                if let Some(text) = decoded_text(&bytes, unicode, problems) {
+                    texts.push(text);
+                }
+            }
             None => problems.push(format!(
                 "ClipboardPayload: the {format} content is not base64"
             )),
@@ -1034,67 +1091,40 @@ fn clipboard_text(raw: &str, problems: &mut Vec<String>) -> Option<String> {
     (!texts.is_empty()).then(|| texts.join("\n"))
 }
 
-/// Clipboard bytes as text: UTF-8 without NULs inside it (they would be UTF-16 text), else
-/// UTF-16LE, else UTF-8 with replacement characters. Trailing NULs are terminators.
-fn decoded_text(bytes: &[u8], problems: &mut Vec<String>) -> String {
-    let utf8 = std::str::from_utf8(bytes)
-        .ok()
-        .map(|text| text.trim_end_matches('\0'));
-    if let Some(text) = utf8.filter(|text| !text.contains('\0')) {
-        return text.to_string();
-    }
-    if bytes.len().is_multiple_of(2) {
-        let units: Vec<u16> = bytes
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .map(|pair| u16::from_le_bytes(*pair))
-            .collect();
-        if let Ok(text) = String::from_utf16(&units) {
-            return text.trim_end_matches('\0').to_string();
+/// Honor the clipboard format and BOM before guessing the encoding. Some
+/// Japanese UTF-16LE strings also decode as printable ASCII (`あいうえお`).
+fn decoded_text(bytes: &[u8], unicode: bool, problems: &mut Vec<String>) -> Option<String> {
+    let utf16 = unicode || bytes.starts_with(&[0xff, 0xfe]);
+    if !utf16 && let Ok(text) = std::str::from_utf8(bytes) {
+        let text = text.trim_end_matches('\0');
+        if !text.contains('\0') {
+            return Some(text.trim_start_matches('\u{feff}').to_string());
         }
     }
-    if let Some(text) = utf8 {
-        return text.to_string();
+    let bytes = bytes.strip_prefix(&[0xff, 0xfe]).unwrap_or(bytes);
+    let (pairs, extra) = bytes.as_chunks::<2>();
+    if extra.is_empty() {
+        let units = pairs.iter().copied().map(u16::from_le_bytes);
+        if let Ok(text) = char::decode_utf16(units).collect::<Result<String, _>>() {
+            return Some(text.trim_end_matches('\0').to_string());
+        }
     }
-    problems
-        .push("ClipboardPayload: the text is neither UTF-8 nor UTF-16; shown with U+FFFD".into());
-    String::from_utf8_lossy(bytes).into_owned()
+    problems.push("ClipboardPayload: invalid text encoding. See the original payload".into());
+    None
 }
 
-/// Standard base64 (RFC 4648), padding optional, white space ignored.
+/// Standard Base64, with optional canonical padding and ASCII whitespace.
 fn base64_decode(text: &str) -> Option<Vec<u8>> {
-    let mut out = Vec::with_capacity(text.len() / 4 * 3);
-    let mut buffer = 0u32;
-    let mut bits = 0u32;
-    let mut padding = false;
-    for byte in text.bytes() {
-        let value = match byte {
-            b'A'..=b'Z' => byte - b'A',
-            b'a'..=b'z' => byte - b'a' + 26,
-            b'0'..=b'9' => byte - b'0' + 52,
-            b'+' => 62,
-            b'/' => 63,
-            b'=' => {
-                padding = true;
-                continue;
-            }
-            b' ' | b'\t' | b'\r' | b'\n' => continue,
-            _ => return None,
-        };
-        if padding {
-            return None;
-        }
-        buffer = (buffer << 6) | u32::from(value);
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            out.push((buffer >> bits) as u8);
-            buffer &= (1 << bits) - 1;
-        }
+    use base64::{
+        Engine as _,
+        engine::general_purpose::{STANDARD, STANDARD_NO_PAD},
+    };
+    let bytes: Vec<u8> = text.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
+    if bytes.ends_with(b"=") {
+        STANDARD.decode(&bytes).ok()
+    } else {
+        STANDARD_NO_PAD.decode(&bytes).ok()
     }
-    // Leftover bits of a truncated group must be zero padding
-    (buffer == 0).then_some(out)
 }
 
 /// A JSON value as one CSV cell: lists joined with `, `, objects as compact JSON.
@@ -1112,7 +1142,7 @@ fn cell(value: &Json) -> String {
 /// One record: its columns in `CSV_HEADER` order.
 struct Record {
     kind: Kind,
-    deleted: bool,
+    state: RowState,
     columns: Vec<(String, Json)>,
 }
 
@@ -1156,9 +1186,10 @@ fn build(
     let mut problems: Vec<String> = Vec::new();
     let get = |name: &str| columns.get(values, name);
     let operation = kind == Kind::Operation;
+    let state = recovery.map_or(RowState::Live, |r| RowState::recovered(r.record));
     let mut record = Record {
         kind,
-        deleted: recovery.is_some(),
+        state,
         columns: Vec::with_capacity(CSV_HEADER.len()),
     };
 
@@ -1196,14 +1227,7 @@ fn build(
         source.account.as_deref().map_or(Json::Null, |a| json!(a)),
     );
     record.push("RecordType", json!(kind.table()));
-    record.push(
-        "Status",
-        json!(if recovery.is_some() {
-            "Deleted"
-        } else {
-            "Live"
-        }),
-    );
+    record.push("Status", json!(state.label()));
     record.push(
         "StartTime",
         unix_time("StartTime", get("StartTime"), &mut problems),
@@ -1315,7 +1339,12 @@ fn build(
     record.push("UserActionState", integer(get("UserActionState")));
     record.push("IsRead", integer(get("IsRead")));
     record.push("AppID", app_id.map_or(Json::Null, |text| json!(text)));
-    let package_list = blob(get("Id")).and_then(|id| packages.get(id));
+    // The package table reflects a different database state for these frames.
+    let package_list = if state.uncertain() {
+        None
+    } else {
+        blob(get("Id")).and_then(|id| packages.get(id))
+    };
     record.push(
         "PackageIDs",
         match package_list {
@@ -1503,13 +1532,7 @@ pub fn run(opts: &ActivitiesCacheOptions) -> i32 {
         match crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
             sources
                 .iter()
-                .flat_map(|source| {
-                    std::iter::once(source.path.clone()).chain(
-                        ["-wal", "-shm"]
-                            .into_iter()
-                            .filter_map(|suffix| crate::browser::companion(&source.path, suffix)),
-                    )
-                })
+                .flat_map(|source| crate::browser::sqlite_inputs(&source.path))
                 .collect()
         }) {
             Ok(sink) => sink,
@@ -1646,7 +1669,9 @@ pub fn run(opts: &ActivitiesCacheOptions) -> i32 {
         let total = stats.activities
             + stats.operations
             + stats.deleted_activities
-            + stats.deleted_operations;
+            + stats.deleted_operations
+            + stats.uncommitted
+            + stats.invalid_wal;
         if total > 0 {
             if let Some(out) = &opts.output {
                 p_label(
@@ -1713,6 +1738,20 @@ fn print_summary(stats: &Stats, no_color: bool) {
                 fmt_num(stats.deleted_activities),
                 fmt_num(stats.deleted_operations)
             ),
+        );
+    }
+    if stats.uncommitted > 0 {
+        p_label(
+            no_color,
+            "Uncommitted WAL rows: ",
+            &fmt_num(stats.uncommitted),
+        );
+    }
+    if stats.invalid_wal > 0 {
+        p_label(
+            no_color,
+            "Rows from invalid WAL frames: ",
+            &fmt_num(stats.invalid_wal),
         );
     }
     if !stats.types.is_empty() {
@@ -1874,6 +1913,10 @@ mod tests {
         assert_eq!(base64_decode("").as_deref(), Some(&b""[..]));
         assert_eq!(base64_decode("a$=="), None);
         assert_eq!(base64_decode("aG=Vs"), None);
+        for malformed in ["A", "QQ=", "QQ===", "AAAA=", "AB==", "=="] {
+            assert_eq!(base64_decode(malformed), None, "{malformed}");
+        }
+        assert_eq!(base64_decode(" Q Q =\n="), Some(vec![b'A']));
         let mut problems = Vec::new();
         assert_eq!(
             clipboard_text(
@@ -1892,6 +1935,23 @@ mod tests {
             .as_deref(),
             Some("hi")
         );
+        // All these UTF-16LE code units are also valid ASCII.
+        assert_eq!(
+            clipboard_text(
+                r#"[{"content":"QjBEMEYwSDBKMA==","formatName":"UnicodeText"}]"#,
+                &mut problems
+            )
+            .as_deref(),
+            Some("あいうえお")
+        );
+        assert_eq!(
+            decoded_text(&[0xff, 0xfe, 0x42, 0x30, 0, 0], false, &mut problems).as_deref(),
+            Some("あ")
+        );
+        assert!(problems.is_empty());
+        assert_eq!(decoded_text(b"A", true, &mut problems), None);
+        assert_eq!(problems.len(), 1);
+        problems.clear();
         // Other formats are left in the raw payload
         assert_eq!(
             clipboard_text(

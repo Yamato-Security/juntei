@@ -124,7 +124,7 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 | `User`، `UserSource` | المستخدم: مجلد ملف التعريف في مسار قاعدة البيانات (`ProfilePath`)، وإلا فالاسم الوارد في مجلد حساب من نوع `L.<name>` ‏(`AccountFolder`). |
 | `AccountFolder` | المجلد الموجود في `ConnectedDevicesPlatform` الذي يحتوي على قاعدة البيانات: `L.<name>` أو `AAD.<identifier>` أو معرّف حساب Microsoft. |
 | `RecordType` | `Activity` أو `ActivityOperation` (تغيير في قائمة انتظار الرفع). |
-| `Status` | `Live`، أو `Deleted` للصف المستعاد. |
+| `Status` | تشير `Live` إلى الصفوف الحالية و`Deleted` إلى الصفوف المحذوفة المستردة. تدل `Uncommitted` على معاملة غير مثبّتة و`InvalidWAL` على إطار سجل غير صالح. تظل الفئتان الأخيرتان في التصدير وتُستبعدان من عدد الصفوف المحذوفة ومن `super-timeline`. |
 | `StartTime`، `EndTime` | وقتا بدء النشاط وانتهائه (UTC). ويكون `EndTime` فارغًا إذا لم يُعيَّن. |
 | `ActiveDurationSeconds` | قيمة `activeDurationSeconds` في الحمولة: الثواني التي كان المستخدم نشطًا فيها داخل تطبيق قيد الاستخدام. |
 | `ActivityType`، `ActivityTypeName` | رقم النوع، واسمه حيث يكون معروفًا: 5 `Open`، 6 `AppInUse`، 10 `Clipboard`، 11 `Settings`، 16 `CopyPaste`. ولا اسم للأرقام الأخرى. |

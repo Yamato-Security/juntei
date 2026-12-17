@@ -165,11 +165,11 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - Sektor boot `$Boot` dan deskriptor keamanan `$Secure:$SDS`
 - SRUM
 - Pencatatan Akses Pengguna (UAL)
+- Linimasa Windows (`ActivitiesCache.db`): aktivitas, unggahan tertunda, dan baris terhapus yang dipulihkan
 - Riwayat, unduhan, cookie, dan riwayat formulir browser web (browser berbasis Chromium dan Firefox)
 - WebCache milik Internet Explorer dan Edge lama: riwayat, unduhan, cookie, dan entri cache
 - Indeks Windows Search: setiap berkas, folder, e-mail, dan halaman web yang diindeks beserta metadata dan
   cuplikan teksnya
-- Linimasa Windows (`ActivitiesCache.db`): aktivitas, unggahan tertunda, dan baris terhapus yang dipulihkan
 - Berkas PST, OST, MSG, dan OFT Outlook: folder, item, penerima, lampiran, kontak, item kalender, dan tugas
 - Pintasan LNK
 - Jump Lists

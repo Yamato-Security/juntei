@@ -75,7 +75,7 @@ Juntei は、SQLite を使わず、データベースを変更せずに読み取
 | `User`, `UserSource` | ユーザー。データベースのパスに含まれるプロファイル フォルダー (`ProfilePath`)、それがなければ `L.<name>` アカウント フォルダーの名前 (`AccountFolder`) です。 |
 | `AccountFolder` | データベースを含む `ConnectedDevicesPlatform` 内のフォルダー。`L.<name>`、`AAD.<identifier>`、または Microsoft アカウントの識別子です。 |
 | `RecordType` | `Activity` または `ActivityOperation` (アップロードを待つ変更)。 |
-| `Status` | `Live`、または復元された行では `Deleted`。 |
+| `Status` | `Live` は現存する行、`Deleted` は復元した削除済みの行を示す。`Uncommitted` はコミットされていないトランザクション、`InvalidWAL` は無効なログフレームに由来する。後者の 2 種類も出力されるが、削除件数と `super-timeline` の対象からは除外される。 |
 | `StartTime`, `EndTime` | アクティビティの開始時刻と終了時刻 (UTC)。`EndTime` は、設定されていない場合は空です。 |
 | `ActiveDurationSeconds` | ペイロードの `activeDurationSeconds`。使用中のアプリケーションでユーザーが実際に操作していた秒数です。 |
 | `ActivityType`, `ActivityTypeName` | 種類の番号と、わかっている場合はその名前。5 `Open`、6 `AppInUse`、10 `Clipboard`、11 `Settings`、16 `CopyPaste` です。それ以外の番号には名前がありません。 |

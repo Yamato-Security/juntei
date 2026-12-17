@@ -165,10 +165,10 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - Setores de inicialização `$Boot` e descritores de segurança `$Secure:$SDS`
 - SRUM
 - Registro de acesso do usuário (UAL)
+- Linha do tempo do Windows (`ActivitiesCache.db`): atividades, uploads pendentes e linhas excluídas recuperadas
 - Histórico, downloads, cookies e histórico de formulários de navegadores web (navegadores baseados no Chromium e no Firefox)
 - WebCache do Internet Explorer e do Edge legado: histórico, downloads, cookies e entradas do cache
 - Índice do Windows Search: cada arquivo, pasta, e-mail e página web indexados, com seus metadados e seu extrato de texto
-- Linha do tempo do Windows (`ActivitiesCache.db`): atividades, uploads pendentes e linhas excluídas recuperadas
 - Arquivos PST, OST, MSG e OFT do Outlook: pastas, itens, destinatários, anexos, contatos, itens de calendário e tarefas
 - Atalhos LNK
 - Jump Lists

@@ -277,6 +277,49 @@ def windows10(work, out):
     con.close()
 
 
+def rolled_back(work, out):
+    """Capture uncommitted cells in a WAL before rolling back the whole transaction."""
+    db = work / "rollback" / "ActivitiesCache.db"
+    db.parent.mkdir()
+    con = sqlite3.connect(db, isolation_level=None)
+    con.executescript("""
+        PRAGMA page_size=4096;
+        PRAGMA journal_mode=WAL;
+        PRAGMA wal_autocheckpoint=0;
+        PRAGMA cache_size=2;
+        PRAGMA cache_spill=1;
+    """)
+    for sql in [ACTIVITY, OPERATION, PACKAGE, "CREATE TABLE Other (value BLOB)"]:
+        con.execute(sql)
+    con.execute("ALTER TABLE Activity ADD COLUMN UnknownEventTime TEXT")
+    current = guid("11111111-2222-3333-4444-555555555555")
+    pending = guid("bbbbbbbb-0000-1111-2222-aaaaaaaaaaaa")
+    activity(con, Id=current, ActivityType=10, StartTime=T0, ETag=1,
+             UnknownEventTime="2024-12-31T22:30:00Z",
+             ClipboardPayload=json.dumps([{
+                 "formatName": "UnicodeText",
+                 "content": b64encode("あいうえお".encode("utf-16le")).decode(),
+             }]).encode())
+    operation(con, Id=pending, ActivityType=5, OperationType=1, StartTime=T0, ETag=2)
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+    con.execute("BEGIN")
+    activity(con, Id=pending, ActivityType=5, StartTime=T0+60, ETag=3,
+             Payload=payload(displayText="never-committed.txt"))
+    operation(con, Id=pending, ActivityType=5, OperationType=2, StartTime=T0+60, ETag=4)
+    packages(con, pending, T0+3600, ("windows_win32", "uncommitted.exe"))
+    # Force dirty pages to disk without a commit marker.
+    con.executemany("INSERT INTO Other VALUES (zeroblob(?))", [(1024,)] * 32)
+    reader = sqlite3.connect(db)
+    for table in ["Activity", "ActivityOperation", "Activity_PackageId"]:
+        assert reader.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == (0 if table == "Activity_PackageId" else 1)
+    reader.close()
+    snapshot(db, "rollback", out)
+    con.rollback()
+    assert con.execute("SELECT ETag FROM Activity").fetchall() == [(1,)]
+    assert con.execute("SELECT ETag FROM ActivityOperation").fetchall() == [(2,)]
+    con.close()
+
+
 def windows10_1803(work, out):
     """`windows10-1803/`: the first schema, with fewer columns and ActivityAssetCache."""
     db = work / "w1803" / "ActivitiesCache.db"
@@ -342,6 +385,7 @@ def main():
         work = Path(temp)
         windows10(work, out)
         windows10_1803(work, out)
+        rolled_back(work, out)
         damaged(work, out)
 
 

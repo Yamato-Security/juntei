@@ -777,6 +777,16 @@ pub(super) fn windows_search(b: &mut Builder<'_, '_>) {
 /// the scheduled removals. Synchronized activities can come from another device of the account,
 /// so none of these alone shows that something ran on the computer that kept the database.
 pub(super) fn activities_cache(b: &mut Builder<'_, '_>) {
+    // Preserve speculative WAL rows in the native export only. Earlier exports
+    // called these "Deleted" but still recorded the frame state in RecoveredFrom.
+    let status = text(b.value, &["Status"]);
+    let origin = text(b.value, &["RecoveredFrom"]);
+    if matches!(status.as_str(), "Uncommitted" | "InvalidWAL")
+        || origin.contains("uncommitted WAL frame")
+        || origin.contains("invalid WAL frame")
+    {
+        return;
+    }
     let table = match text(b.value, &["RecordType"]).as_str() {
         "" => "Activity".to_string(),
         table => table.to_string(),

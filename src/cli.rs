@@ -553,16 +553,6 @@ pub struct SqliteCommand {
 
 #[derive(Subcommand)]
 pub enum SqliteCommands {
-    /// Parse browser history, downloads, cookies and form history
-    #[command(
-        author = AUTHOR,
-        version = VERSION,
-        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-sqlite browser <INPUT> [OPTIONS]\n\n{all-args}",
-        disable_help_flag = true,
-        disable_version_flag = true
-    )]
-    Browser(BrowserOptions),
-
     /// Parse Windows Timeline databases (ActivitiesCache.db)
     #[command(
         author = AUTHOR,
@@ -572,6 +562,16 @@ pub enum SqliteCommands {
         disable_version_flag = true
     )]
     ActivitiesCache(ActivitiesCacheOptions),
+
+    /// Parse browser history, downloads, cookies and form history
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-sqlite browser <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    Browser(BrowserOptions),
 }
 
 #[derive(Args)]

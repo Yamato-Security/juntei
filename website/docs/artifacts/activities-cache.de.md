@@ -133,7 +133,7 @@ Zeitachse ist, wird gemeldet und übersprungen; die übrigen Datenbanken werden 
 | `User`, `UserSource` | Der Benutzer: der Profilordner im Pfad der Datenbank (`ProfilePath`), andernfalls der Name in einem Kontoordner `L.<name>` (`AccountFolder`). |
 | `AccountFolder` | Der Ordner in `ConnectedDevicesPlatform`, der die Datenbank enthält: `L.<name>`, `AAD.<identifier>` oder die Kennung eines Microsoft-Kontos. |
 | `RecordType` | `Activity` oder `ActivityOperation` (eine zum Hochladen eingereihte Änderung). |
-| `Status` | `Live` oder `Deleted` für eine wiederhergestellte Zeile. |
+| `Status` | `Live` bezeichnet vorhandene Zeilen und `Deleted` wiederhergestellte gelöschte Zeilen. `Uncommitted` stammt aus einer Transaktion ohne Commit, `InvalidWAL` aus einem ungültigen Log-Frame. Beide bleiben im Export, zählen aber weder als Löschungen noch als Ereignisse in `super-timeline`. |
 | `StartTime`, `EndTime` | Wann die Aktivität begann und endete (UTC). `EndTime` ist leer, wenn nicht gesetzt. |
 | `ActiveDurationSeconds` | `activeDurationSeconds` der Payload: die Sekunden, in denen der Benutzer in einer verwendeten Anwendung aktiv war. |
 | `ActivityType`, `ActivityTypeName` | Die Typnummer und, soweit bekannt, ihr Name: 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`. Andere Nummern haben keinen Namen. |

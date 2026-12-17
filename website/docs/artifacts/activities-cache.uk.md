@@ -132,7 +132,7 @@ Juntei читає базу даних без SQLite і не змінюючи ї�
 | `User`, `UserSource` | Користувач: папка профілю у шляху бази даних (`ProfilePath`), а якщо її немає — ім'я в папці облікового запису `L.<name>` (`AccountFolder`). |
 | `AccountFolder` | Папка в `ConnectedDevicesPlatform`, що містить базу даних: `L.<name>`, `AAD.<identifier>` або ідентифікатор облікового запису Microsoft. |
 | `RecordType` | `Activity` або `ActivityOperation` (зміна, поставлена в чергу на вивантаження). |
-| `Status` | `Live` або `Deleted` для відновленого рядка. |
+| `Status` | `Live` позначає наявні рядки, а `Deleted` — відновлені видалені рядки. `Uncommitted` вказує на незафіксовану транзакцію, а `InvalidWAL` — на недійсний кадр журналу. Обидва типи зберігаються в експорті, але не входять до числа видалених рядків і до `super-timeline`. |
 | `StartTime`, `EndTime` | Коли дія почалася й закінчилася (UTC). `EndTime` порожнє, якщо не задане. |
 | `ActiveDurationSeconds` | `activeDurationSeconds` корисного навантаження: секунди, протягом яких користувач був активний у використовуваній програмі. |
 | `ActivityType`, `ActivityTypeName` | Номер типу та його назва, якщо відома: 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`. Інші номери назви не мають. |

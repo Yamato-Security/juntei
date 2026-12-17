@@ -165,10 +165,10 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 - Secteurs de démarrage `$Boot` et descripteurs de sécurité `$Secure:$SDS`
 - SRUM
 - Journalisation des accès utilisateur (UAL)
+- Chronologie Windows (`ActivitiesCache.db`) : activités, envois en attente et lignes supprimées récupérées
 - Historique, téléchargements, cookies et historique des formulaires des navigateurs web (navigateurs basés sur Chromium et sur Firefox)
 - WebCache d'Internet Explorer et de l'ancien Edge : historique, téléchargements, cookies et entrées du cache
 - Index de Windows Search : chaque fichier, dossier, e-mail et page web indexé, avec ses métadonnées et son extrait de texte
-- Chronologie Windows (`ActivitiesCache.db`) : activités, envois en attente et lignes supprimées récupérées
 - Fichiers PST, OST, MSG et OFT d'Outlook : dossiers, éléments, destinataires, pièces jointes, contacts, éléments de calendrier et tâches
 - Raccourcis LNK
 - Jump Lists

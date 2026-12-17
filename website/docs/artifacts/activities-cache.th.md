@@ -131,7 +131,7 @@ Juntei อ่านฐานข้อมูลโดยไม่พึ่ง SQL
 | `User`, `UserSource` | ผู้ใช้ ได้แก่ โฟลเดอร์โปรไฟล์ในพาธของฐานข้อมูล (`ProfilePath`) หรือหากไม่มี จะใช้ชื่อในโฟลเดอร์บัญชี `L.<name>` (`AccountFolder`) |
 | `AccountFolder` | โฟลเดอร์ใน `ConnectedDevicesPlatform` ที่เก็บฐานข้อมูล ได้แก่ `L.<name>`, `AAD.<identifier>` หรือตัวระบุบัญชี Microsoft |
 | `RecordType` | `Activity` หรือ `ActivityOperation` (การเปลี่ยนแปลงที่อยู่ในคิวรออัปโหลด) |
-| `Status` | `Live` หรือ `Deleted` สำหรับแถวที่กู้คืน |
+| `Status` | `Live` คือแถวที่ยังอยู่ ส่วน `Deleted` คือแถวที่กู้คืนหลังถูกลบ `Uncommitted` มาจากธุรกรรมที่ยังไม่คอมมิต และ `InvalidWAL` มาจากเฟรมบันทึกที่ไม่ถูกต้อง ทั้งสองประเภทยังคงอยู่ในผลส่งออก แต่ไม่นับเป็นแถวที่ถูกลบและไม่รวมใน `super-timeline` |
 | `StartTime`, `EndTime` | เวลาที่กิจกรรมเริ่มต้นและสิ้นสุด (UTC) `EndTime` ว่างเปล่าเมื่อไม่ได้ตั้งค่า |
 | `ActiveDurationSeconds` | `activeDurationSeconds` ในเพย์โหลด คือจำนวนวินาทีที่ผู้ใช้ใช้งานจริงในแอปพลิเคชันที่กำลังใช้งาน |
 | `ActivityType`, `ActivityTypeName` | หมายเลขชนิด และชื่อหากทราบ ได้แก่ 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste` หมายเลขอื่นไม่มีชื่อ |

@@ -43,6 +43,7 @@ new run gives other bytes with the same contents.
 | --- | --- |
 | `synthetic/windows10/` | The current schema plus an invented `FutureColumn`. Five live activities: a document opened in Word with its content URI, Word in use for 42 seconds, clipboard text synchronized from another device (`CreatedInCloud` set), a copy, and an activity of an unknown type with a payload that is not valid JSON and an expiration time of -5. Two pending operations (an upload of the Word activity and the deletion of a deleted activity). The deleted activity and its package rows, and an operation removed after its upload, are only in free space and in older page versions. The deletions and the operations are in the `-wal` file only: without it the database reads 6 live activities. |
 | `synthetic/windows10-1803/` | The Windows 10 1803 schema (no `UserActionState`, `IsRead`, `GroupItems`, `LocalExpirationTime` or `DdsDeviceId`; `Attachments` in `ActivityOperation`; the old `ActivityAssetCache` table): one activity and one operation. |
+| `synthetic/rollback/` | A committed clipboard activity and queued operation. A second activity, operation and package were copied after a cache spill and before rollback. An independent SQLite reader saw only the committed rows. The CLI test also invalidates the first frame's salts to exercise stale WAL recovery. |
 | `synthetic/activity-only/` | Only an `Activity` table, without `StartTime`: one activity. |
 | `synthetic/not-timeline/` | Another program's SQLite database named `ActivitiesCache.db`. |
 

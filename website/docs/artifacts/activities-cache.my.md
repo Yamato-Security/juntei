@@ -139,7 +139,7 @@ local-only activity များ၊ cloud တွင် ဖန်တီးခဲ�
 | `User`, `UserSource` | အသုံးပြုသူ- database ၏ path ရှိ profile ဖိုင်တွဲ (`ProfilePath`) သို့မဟုတ် ၎င်းမရှိပါက `L.<name>` account ဖိုင်တွဲရှိ အမည် (`AccountFolder`)။ |
 | `AccountFolder` | Database ပါဝင်သော `ConnectedDevicesPlatform` အတွင်းရှိ ဖိုင်တွဲ- `L.<name>`၊ `AAD.<identifier>` သို့မဟုတ် Microsoft account identifier တစ်ခု။ |
 | `RecordType` | `Activity` သို့မဟုတ် `ActivityOperation` (upload အတွက် queue ထဲ ထည့်ထားသော ပြောင်းလဲမှု)။ |
-| `Status` | `Live` သို့မဟုတ် ပြန်လည်ရယူထားသော row အတွက် `Deleted`။ |
+| `Status` | `Live` သည် လက်ရှိရှိသော အတန်းများဖြစ်ပြီး `Deleted` သည် ဖျက်ပြီး ပြန်လည်ရယူထားသော အတန်းများဖြစ်သည်။ `Uncommitted` သည် commit မလုပ်ထားသော transaction မှ၊ `InvalidWAL` သည် မမှန်ကန်သော log frame မှ လာသည်။ နောက်ဆုံးနှစ်မျိုးကို ထုတ်ပေးသော်လည်း ဖျက်ထားသော အတန်းအရေအတွက်နှင့် `super-timeline` တွင် မထည့်ပါ။ |
 | `StartTime`, `EndTime` | Activity စတင်ခဲ့ပြီး ပြီးဆုံးခဲ့သည့်အချိန် (UTC)။ သတ်မှတ်မထားပါက `EndTime` သည် ဗလာ။ |
 | `ActiveDurationSeconds` | Payload ၏ `activeDurationSeconds`- အသုံးပြုနေသော application တွင် အသုံးပြုသူ active ဖြစ်နေခဲ့သည့် စက္ကန့်များ။ |
 | `ActivityType`, `ActivityTypeName` | အမျိုးအစား နံပါတ်နှင့် သိရှိထားပါက ၎င်း၏ အမည်- 5 `Open`၊ 6 `AppInUse`၊ 10 `Clipboard`၊ 11 `Settings`၊ 16 `CopyPaste`။ အခြား နံပါတ်များတွင် အမည် မရှိပါ။ |

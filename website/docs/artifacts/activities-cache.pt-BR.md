@@ -127,7 +127,7 @@ relatado e ignorado; os demais bancos de dados continuam sendo lidos.
 | `User`, `UserSource` | O usuário: a pasta do perfil no caminho do banco de dados (`ProfilePath`) ou, na falta dela, o nome em uma pasta de conta `L.<name>` (`AccountFolder`). |
 | `AccountFolder` | A pasta em `ConnectedDevicesPlatform` que contém o banco de dados: `L.<name>`, `AAD.<identifier>` ou um identificador de conta Microsoft. |
 | `RecordType` | `Activity` ou `ActivityOperation` (uma alteração na fila de upload). |
-| `Status` | `Live`, ou `Deleted` para uma linha recuperada. |
+| `Status` | `Live` indica linhas atuais e `Deleted` indica linhas excluídas recuperadas. `Uncommitted` indica uma transação não confirmada e `InvalidWAL` um quadro de log inválido. Essas duas categorias permanecem na exportação e ficam fora da contagem de exclusões e de `super-timeline`. |
 | `StartTime`, `EndTime` | Quando a atividade começou e terminou (UTC). `EndTime` fica vazio quando não está definido. |
 | `ActiveDurationSeconds` | O `activeDurationSeconds` da carga útil: os segundos em que o usuário esteve ativo em um aplicativo em uso. |
 | `ActivityType`, `ActivityTypeName` | O número do tipo e, quando conhecido, seu nome: 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`. Outros números não têm nome. |

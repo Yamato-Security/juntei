@@ -1086,22 +1086,28 @@ pub(super) mod tests {
             assert!(!content_input("file.bin", head));
         }
 
-        let copied: HashSet<String> = ["ntuser.dat", "history", "activitiescache.db"]
-            .map(String::from)
-            .into();
+        let copied: HashSet<String> = ["ntuser.dat", "history"].map(String::from).into();
         for name in [
             "NTUSER.DAT.LOG1",
             "ntuser.dat.LOG2",
             "NTUSER.DAT.LOG",
             "History-wal",
             "History-journal",
-            "ActivitiesCache.db-wal",
-            "ActivitiesCache.db-shm",
         ] {
             assert!(is_companion(name, &copied), "{name}");
         }
         for name in ["other.LOG1", "setupapi.log", "History", "Historywal"] {
             assert!(!is_companion(name, &copied), "{name}");
+        }
+    }
+
+    #[test]
+    fn activities_cache_companions_require_their_database() {
+        let copied = HashSet::from(["activitiescache.db".to_string()]);
+        for suffix in ["wal", "shm", "journal"] {
+            let name = format!("ActivitiesCache.db-{suffix}");
+            assert!(is_companion(&name, &copied));
+            assert!(!is_companion(&name, &HashSet::new()));
         }
     }
 

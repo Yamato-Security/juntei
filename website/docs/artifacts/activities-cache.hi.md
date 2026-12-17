@@ -131,7 +131,7 @@ database की `-wal` file लापता, अपठनीय या क्ष
 | `User`, `UserSource` | User: database के path में profile folder (`ProfilePath`), अन्यथा किसी `L.<name>` account folder में नाम (`AccountFolder`)। |
 | `AccountFolder` | `ConnectedDevicesPlatform` में वह folder जिसमें database है: `L.<name>`, `AAD.<identifier>` या कोई Microsoft account identifier। |
 | `RecordType` | `Activity` या `ActivityOperation` (upload के लिए queue में डाला गया बदलाव)। |
-| `Status` | `Live`, या recover की गई row के लिए `Deleted`। |
+| `Status` | `Live` मौजूदा पंक्तियाँ और `Deleted` पुनर्प्राप्त की गई हटाई गई पंक्तियाँ दर्शाता है। `Uncommitted` बिना कमिट वाले लेनदेन और `InvalidWAL` अमान्य लॉग फ़्रेम से मिली पंक्तियाँ दर्शाता है। ये दोनों निर्यात में रहती हैं, पर हटाई गई पंक्तियों की गिनती और `super-timeline` में शामिल नहीं होतीं। |
 | `StartTime`, `EndTime` | Activity कब शुरू और कब समाप्त हुई (UTC)। Set न होने पर `EndTime` खाली। |
 | `ActiveDurationSeconds` | Payload का `activeDurationSeconds`: उपयोग में रहे application में user के सक्रिय रहने के seconds। |
 | `ActivityType`, `ActivityTypeName` | Type number, और जहाँ ज्ञात हो उसका नाम: 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`। अन्य numbers का कोई नाम नहीं। |

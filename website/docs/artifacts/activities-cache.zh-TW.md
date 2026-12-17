@@ -75,7 +75,7 @@ Juntei 不依賴 SQLite 讀取資料庫，也不會變更它，並如同 SQLite 
 | `User`、`UserSource` | 使用者：資料庫路徑中的設定檔資料夾（`ProfilePath`），否則為 `L.<name>` 帳戶資料夾中的名稱（`AccountFolder`）。 |
 | `AccountFolder` | `ConnectedDevicesPlatform` 中存放該資料庫的資料夾：`L.<name>`、`AAD.<identifier>` 或 Microsoft 帳戶識別碼。 |
 | `RecordType` | `Activity` 或 `ActivityOperation`（排入佇列等待上傳的變更）。 |
-| `Status` | `Live`，或復原的資料列為 `Deleted`。 |
+| `Status` | `Live` 表示現存的資料列，`Deleted` 表示復原的已刪除資料列。`Uncommitted` 來自未提交的交易，`InvalidWAL` 來自無效的日誌框架。後兩者會保留在匯出結果中，但不計入刪除筆數，也不列入 `super-timeline`。 |
 | `StartTime`、`EndTime` | 活動開始與結束的時間（UTC）。未設定時 `EndTime` 為空。 |
 | `ActiveDurationSeconds` | 酬載中的 `activeDurationSeconds`：使用者在使用中的應用程式內實際操作的秒數。 |
 | `ActivityType`、`ActivityTypeName` | 類型編號，以及已知時其名稱：5 `Open`、6 `AppInUse`、10 `Clipboard`、11 `Settings`、16 `CopyPaste`。其他編號沒有名稱。 |

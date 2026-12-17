@@ -137,7 +137,7 @@ même lues.
 | `User`, `UserSource` | L'utilisateur : le dossier de profil dans le chemin de la base de données (`ProfilePath`), ou à défaut le nom dans un dossier de compte `L.<name>` (`AccountFolder`). |
 | `AccountFolder` | Le dossier de `ConnectedDevicesPlatform` qui contient la base de données : `L.<name>`, `AAD.<identifier>` ou un identifiant de compte Microsoft. |
 | `RecordType` | `Activity` ou `ActivityOperation` (une modification en attente d'envoi). |
-| `Status` | `Live`, ou `Deleted` pour une ligne récupérée. |
+| `Status` | `Live` désigne les lignes actuelles et `Deleted` les lignes supprimées récupérées. `Uncommitted` indique une transaction non validée et `InvalidWAL` une trame de journal invalide. Ces deux catégories restent dans l’export mais sont exclues du décompte des suppressions et de `super-timeline`. |
 | `StartTime`, `EndTime` | Le début et la fin de l'activité (UTC). `EndTime` est vide lorsqu'il n'est pas renseigné. |
 | `ActiveDurationSeconds` | L'`activeDurationSeconds` de la charge utile : les secondes pendant lesquelles l'utilisateur a été actif dans une application utilisée. |
 | `ActivityType`, `ActivityTypeName` | Le numéro de type et, lorsqu'il est connu, son nom : 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`. Les autres numéros n'ont pas de nom. |

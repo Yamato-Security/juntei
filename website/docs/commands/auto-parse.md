@@ -188,11 +188,11 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - `$Boot` boot sectors and `$Secure:$SDS` security descriptors
 - SRUM
 - User Access Logging (UAL)
+- Windows Timeline (`ActivitiesCache.db`): activities, pending uploads and recovered deleted rows
 - Web browser history, downloads, cookies and form history (Chromium- and Firefox-based browsers)
 - Internet Explorer and legacy Edge's WebCache: history, downloads, cookies and cache entries
 - Windows Search index: every indexed file, folder, e-mail and web page with its metadata and
   text extract
-- Windows Timeline (`ActivitiesCache.db`): activities, pending uploads and recovered deleted rows
 - Outlook PST, OST, MSG and OFT files: folders, items, recipients, attachments, contacts, calendar
   items and tasks
 - LNK shortcuts

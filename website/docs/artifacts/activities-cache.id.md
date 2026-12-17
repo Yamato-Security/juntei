@@ -132,7 +132,7 @@ berkas `-wal`-nya hilang, tidak dapat dibaca, atau rusak dilaporkan dan dibaca s
 | `User`, `UserSource` | Pengguna: folder profil dalam path database (`ProfilePath`), atau jika tidak ada, nama dalam folder akun `L.<name>` (`AccountFolder`). |
 | `AccountFolder` | Folder di dalam `ConnectedDevicesPlatform` yang memuat database: `L.<name>`, `AAD.<identifier>`, atau pengenal akun Microsoft. |
 | `RecordType` | `Activity` atau `ActivityOperation` (perubahan yang diantrekan untuk diunggah). |
-| `Status` | `Live`, atau `Deleted` untuk baris yang dipulihkan. |
+| `Status` | `Live` menandai baris saat ini dan `Deleted` baris terhapus yang dipulihkan. `Uncommitted` berasal dari transaksi yang belum di-commit dan `InvalidWAL` dari frame log yang tidak valid. Keduanya tetap diekspor tetapi tidak termasuk dalam jumlah penghapusan maupun `super-timeline`. |
 | `StartTime`, `EndTime` | Kapan aktivitas dimulai dan berakhir (UTC). `EndTime` kosong jika tidak diisi. |
 | `ActiveDurationSeconds` | `activeDurationSeconds` milik payload: berapa detik pengguna aktif dalam aplikasi yang sedang digunakan. |
 | `ActivityType`, `ActivityTypeName` | Nomor tipe, dan namanya jika diketahui: 5 `Open`, 6 `AppInUse`, 10 `Clipboard`, 11 `Settings`, 16 `CopyPaste`. Nomor lain tidak memiliki nama. |

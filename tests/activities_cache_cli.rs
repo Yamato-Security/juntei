@@ -1124,6 +1124,85 @@ fn auto_parse_saves_the_timeline_under_process_execution_and_the_timelines() {
 }
 
 #[test]
+fn speculative_wal_rows_are_leads_only_and_never_supply_package_evidence() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = unpack("synthetic/rollback", &temp.path().join("source"));
+    let wal = db.with_file_name("ActivitiesCache.db-wal");
+    let db_hash = sha256(&db);
+    for (state, summary) in [
+        ("Uncommitted", "Uncommitted WAL rows: 2"),
+        ("InvalidWAL", "Rows from invalid WAL frames: 2"),
+    ] {
+        if state == "InvalidWAL" {
+            let mut log = std::fs::read(&wal).unwrap();
+            log[40] ^= 1; // stale first-frame salt, record bytes untouched
+            std::fs::write(&wal, log).unwrap();
+        }
+        let wal_hash = sha256(&wal);
+        for format in ["csv", "jsonl"] {
+            let input = temp.path().join(format!("{state}.{format}"));
+            let r = run(&[
+                "parse-sqlite",
+                "activities-cache",
+                "-f",
+                arg(&db),
+                "-o",
+                arg(&input),
+                "-t",
+                format,
+                "-K",
+                "-q",
+            ]);
+            assert_eq!(r.code, 0, "{}", r.all());
+            assert!(r.all().contains(summary), "{}", r.all());
+            assert!(!r.all().contains("Deleted rows recovered"), "{}", r.all());
+            if format == "jsonl" {
+                let rows = jsonl(&std::fs::read_to_string(&input).unwrap());
+                assert_eq!(rows.len(), 4);
+                assert_eq!(rows.iter().filter(|r| r["Status"] == state).count(), 2);
+                assert_eq!(rows.iter().filter(|r| r["Status"] == "Live").count(), 2);
+                assert_eq!(
+                    rows.iter().find(|r| r["ETag"] == 1).unwrap()["ClipboardText"],
+                    "あいうえお"
+                );
+                assert!(rows.iter().all(|r| r["PackageIDs"].is_null()));
+                assert!(
+                    rows.iter()
+                        .any(|r| r["DisplayText"] == "never-committed.txt" && r["Status"] == state)
+                );
+                assert!(
+                    rows.iter()
+                        .any(|r| r["RecordType"] == "ActivityOperation" && r["Status"] == state)
+                );
+            }
+            let timeline = temp.path().join(format!("events-{state}-{format}.jsonl"));
+            let r = run(&[
+                "super-timeline",
+                "--no-compression",
+                "-f",
+                arg(&input),
+                "--input-artifact",
+                "activities-cache",
+                "--computer",
+                "HOST1",
+                "-o",
+                arg(&timeline),
+                "-t",
+                "jsonl",
+                "-K",
+                "-q",
+            ]);
+            assert_eq!(r.code, 0, "{}", r.all());
+            let events = jsonl(&std::fs::read_to_string(&timeline).unwrap());
+            assert!(!events.is_empty());
+            assert!(events.iter().all(|e| e["Details"]["Status"] == "Live"));
+        }
+        assert_eq!(sha256(&db), db_hash);
+        assert_eq!(sha256(&wal), wal_hash);
+    }
+}
+
+#[test]
 fn pending_operations_and_deleted_rows_get_their_own_timeline_events() {
     let temp = tempfile::tempdir().unwrap();
     let db = unpack(
@@ -1195,4 +1274,43 @@ fn pending_operations_and_deleted_rows_get_their_own_timeline_events() {
             .iter()
             .all(|e| e["Details"]["RecoveredFrom"].is_string())
     );
+}
+
+#[test]
+fn clobber_refuses_database_companions_and_their_aliases() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = unpack("synthetic/windows10", temp.path());
+    for base in ["ActivitiesCache.db"] {
+        for suffix in ["", "-wal", "-SHM", "-Journal"] {
+            let path = temp.path().join(format!("{base}{suffix}"));
+            if !path.exists() {
+                std::fs::write(&path, b"preserve this companion").unwrap();
+            }
+            let before = sha256(&path);
+            let alias = temp.path().join(format!("{base}{suffix}-report.csv"));
+            std::fs::hard_link(&path, &alias).unwrap();
+            let check = |out: &Path| {
+                let r = run(&[
+                    "parse-sqlite",
+                    "activities-cache",
+                    "-f",
+                    arg(&db),
+                    "-C",
+                    "-o",
+                    arg(out),
+                ]);
+                assert_eq!(r.code, 1, "{}", r.all());
+                assert!(r.all().contains("also an input file"), "{}", r.all());
+                assert_eq!(sha256(&path), before);
+            };
+            check(&path);
+            check(&alias);
+            #[cfg(unix)]
+            {
+                let link = temp.path().join(format!("{base}{suffix}-link.csv"));
+                std::os::unix::fs::symlink(&path, &link).unwrap();
+                check(&link);
+            }
+        }
+    }
 }
