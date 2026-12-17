@@ -105,14 +105,28 @@ impl Values {
             return Some(d.to_owned());
         }
         let parts: Vec<_> = self
-            .text("DSPath")?
+            .text("DSPath")
+            .unwrap_or_default()
             .split(',')
             .filter_map(|s| {
                 let (name, value) = s.trim().split_once('=')?;
                 (name.eq_ignore_ascii_case("DC") && !value.is_empty()).then_some(value)
             })
             .collect();
-        (!parts.is_empty()).then(|| parts.join("."))
+        if !parts.is_empty() {
+            return Some(parts.join("."));
+        }
+        // In a SYSVOL path the component after SYSVOL names the policy domain.
+        // The UNC server can be a DFS alias and the linked OU can be in a different domain.
+        let path: Vec<_> = self.text("FileSysPath")?.split(['\\', '/']).collect();
+        path.windows(3)
+            .find(|p| {
+                p[0].eq_ignore_ascii_case("sysvol")
+                    && !p[1].is_empty()
+                    && !p[1].eq_ignore_ascii_case("domain")
+                    && p[2].eq_ignore_ascii_case("policies")
+            })
+            .map(|p| p[1].to_owned())
     }
 }
 

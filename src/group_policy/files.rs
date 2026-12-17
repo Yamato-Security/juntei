@@ -164,27 +164,42 @@ impl Source<'_> {
                 })
             });
         // A home directory called "user" (including the analyst's own) is not a scope.
-        let root = parts
+        let root = parts.iter().rposition(|s| {
+            matches!(
+                s.as_str(),
+                "policies"
+                    | "history"
+                    | "grouppolicy"
+                    | "grouppolicyusers"
+                    | "sysvol"
+                    | "sysvol_dfsr"
+            ) || guid(s).is_some()
+        });
+        let file_name = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .to_ascii_lowercase();
+        let scope = parts
             .iter()
-            .rposition(|s| {
-                matches!(
-                    s.as_str(),
-                    "policies"
-                        | "history"
-                        | "grouppolicy"
-                        | "grouppolicyusers"
-                        | "sysvol"
-                        | "sysvol_dfsr"
-                ) || guid(s).is_some()
-            })
-            .unwrap_or_else(|| parts.len().saturating_sub(2));
-        let scope = parts[root..]
-            .iter()
+            .enumerate()
+            .skip(root.unwrap_or(0))
             .rev()
-            .find_map(|s| match s.as_str() {
-                "machine" => Some("Machine"),
-                "user" | "grouppolicyusers" => Some("User"),
-                _ => None,
+            .find_map(|(i, s)| {
+                // A partial export can start at User/Preferences or Machine/Scripts.
+                // Without a policy root require a scope-specific subpath or file.
+                if root.is_none() {
+                    match parts.get(i + 1).map(String::as_str) {
+                        Some("preferences" | "scripts" | "microsoft") => {}
+                        None if matches!(file_name.as_str(), "registry.pol" | "comment.cmtx") => {}
+                        _ => return None,
+                    }
+                }
+                match s.as_str() {
+                    "machine" => Some("Machine"),
+                    "user" | "grouppolicyusers" => Some("User"),
+                    _ => None,
+                }
             })
             .or_else(|| {
                 if history(&parts) {

@@ -131,7 +131,7 @@ fn parse(input: &str) -> io::Result<Node> {
     Ok(stack[0].children.pop().unwrap())
 }
 
-fn preference(item: &Node, props: &Node) -> Value {
+fn preference(item: &Node, props: &Node, order: usize) -> Value {
     let changed = item
         .attr("changed")
         .and_then(|s| NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M:%S").ok())
@@ -163,6 +163,7 @@ fn preference(item: &Node, props: &Node) -> Value {
         .or_else(|| props.attr("groupName"));
     json!({
         "Section": item.tag,
+        "Order": order,
         "Name": item.attr("name").or_else(|| props.attr("name")),
         "Action": action,
         "KeyPath": key,
@@ -179,22 +180,22 @@ fn preference(item: &Node, props: &Node) -> Value {
     })
 }
 
-fn items(node: &Node, source: &mut Source<'_>) -> io::Result<usize> {
+fn items(node: &Node, source: &mut Source<'_>, order: usize) -> io::Result<usize> {
     if let Some(props) = node
         .children
         .iter()
         .find(|c| c.tag.eq_ignore_ascii_case("Properties"))
     {
-        source.emit("Preference", preference(node, props))?;
+        source.emit("Preference", preference(node, props, order))?;
         return Ok(1);
     }
     // Collections can themselves be nested. Do not duplicate their children's settings.
     let mut n = 0;
     for child in &node.children {
-        n += items(child, source)?;
+        n += items(child, source, order + n)?;
     }
     if n == 0 && node.attr("uid").is_some() {
-        source.emit("Preference", preference(node, node))?;
+        source.emit("Preference", preference(node, node, order))?;
         n = 1;
     }
     Ok(n)
@@ -208,7 +209,7 @@ pub(super) fn read(text: &str, comments: bool, source: &mut Source<'_>) -> io::R
         }
         return source.emit("PolicyComment", json!({"Section":root.tag,"Raw":root}));
     }
-    if items(&root, source)? == 0 && root.attr("clsid").is_none() {
+    if items(&root, source, 0)? == 0 && root.attr("clsid").is_none() {
         return Err(invalid("No Group Policy preference items in XML"));
     }
     Ok(())

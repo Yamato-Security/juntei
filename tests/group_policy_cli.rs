@@ -93,6 +93,7 @@ fn policy_bytes_are_length_delimited_and_keep_types_directives_and_raw_evidence(
     assert!(!rows[7]["Problems"].as_array().unwrap().is_empty());
     assert_eq!(rows[8]["Action"], "SecureKey");
     assert_eq!(rows[9]["ValueData"], "ffee");
+    assert_eq!(rows[9]["Raw"]["TypeCode"], 99);
     let r = run(dir, &["-d", ".", "-t", "csv"]);
     assert!(r.status.success());
     let mut csv = csv::Reader::from_reader(&r.stdout[..]);
@@ -230,6 +231,84 @@ fn preference_xml_keeps_targeting_and_task_details_but_masks_passwords() {
     assert_eq!(rows[1]["Action"], "Replace");
     assert_eq!(rows[2]["Command"], "Example.exe");
     assert_eq!(rows[2]["Parameters"], "a & b");
+}
+
+#[test]
+fn standalone_metadata_does_not_treat_parent_folders_as_policy_scope() {
+    let d = tempfile::tempdir().unwrap();
+    let dir = d.path();
+    write(dir, "user/GPT.ini", "[General]\nVersion=1\n");
+    write(dir, "Machine/GPT.ini", "[General]\nVersion=2\n");
+    write(
+        dir,
+        "User/Preferences/Drives/Drives.xml",
+        r#"<Drives><Drive name="Test"><Properties action="D"/></Drive></Drives>"#,
+    );
+    let rows = json_rows(dir, &["-d", ".", "-t", "jsonl"]);
+    assert_eq!(rows.len(), 3);
+    for r in &rows {
+        if r["RecordType"] == "PolicyMetadata" {
+            assert!(r["Scope"].is_null());
+        } else {
+            assert_eq!(r["Scope"], "User");
+        }
+    }
+}
+
+#[test]
+fn sorted_timeline_keeps_same_name_preferences_with_the_same_edit_time() {
+    let d = tempfile::tempdir().unwrap();
+    let dir = d.path();
+    write(
+        dir,
+        "Drives.xml",
+        r#"<Drives>
+        <Drive name="Projects" changed="2026-05-01 12:13:14" uid="{11111111-2222-3333-4444-555555555555}"><Properties path="\\one\share"/></Drive>
+        <Drive name="Projects" changed="2026-05-01 12:13:14" uid="{22222222-3333-4444-5555-666666666666}"><Properties path="\\two\share"/></Drive>
+        <Drive name="Projects" changed="2026-05-01 12:13:14"><Properties path="\\three\share"/></Drive>
+        <Drive name="Projects" changed="2026-05-01 12:13:14"><Properties path="\\four\share"/></Drive>
+    </Drives>"#,
+    );
+    assert!(
+        run(dir, &["-f", "Drives.xml", "-o", "items.csv"])
+            .status
+            .success()
+    );
+    let r = Command::new(env!("CARGO_BIN_EXE_juntei"))
+        .current_dir(dir)
+        .args([
+            "super-timeline",
+            "-f",
+            "items.csv",
+            "--input-artifact",
+            "group-policy",
+            "--computer",
+            "PC",
+            "--sort",
+            "--no-compression",
+            "-t",
+            "jsonl",
+            "-o",
+            "events.jsonl",
+            "-K",
+        ])
+        .output()
+        .unwrap();
+    assert!(r.status.success(), "{}", String::from_utf8_lossy(&r.stderr));
+    let events = fs::read_to_string(dir.join("events.jsonl")).unwrap();
+    let rows: Vec<Value> = events
+        .lines()
+        .map(|s| serde_json::from_str(s).unwrap())
+        .collect();
+    assert_eq!(rows.len(), 4);
+    for target in [
+        r"\\one\share",
+        r"\\two\share",
+        r"\\three\share",
+        r"\\four\share",
+    ] {
+        assert!(rows.iter().any(|r| r["Path"] == target));
+    }
 }
 
 #[test]

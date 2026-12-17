@@ -1661,6 +1661,22 @@ fn build(
                 }
             }
             if ctx.artifact == "group-policy" {
+                // Edits have one-second precision. Items can share the same name,
+                // target and edit time in one XML file. Use the native ID and item
+                // position so sorting cannot consolidate them into one event.
+                for key in ["ItemUID", "Order"] {
+                    let part = text(value, &[key]);
+                    if !part.is_empty() {
+                        b.id.push_str(&format!(";{key}={part}"));
+                    }
+                }
+                b.path = match text(value, &["Section"]).to_ascii_lowercase().as_str() {
+                    "drive" | "file" | "folder" | "shortcut" | "networkshare" => {
+                        text(value, &["ValueData", "Name"])
+                    }
+                    _ => text(value, &["KeyPath", "Command", "Name"]),
+                };
+
                 // Only an item's own UTC edit time. A registered command has no execution time.
                 b.named(
                     &["Changed"],

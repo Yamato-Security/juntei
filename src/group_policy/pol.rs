@@ -106,7 +106,7 @@ pub(super) fn read(bytes: &[u8], source: &mut Source<'_>) -> io::Result<()> {
                 "ValueData": value,
                 "Action": instruction,
                 "Order": order,
-                "Raw": {"Offset": offset, "Size": size},
+                "Raw": {"Offset": offset, "Size": size, "TypeCode": kind},
                 "Problems": problem.into_iter().collect::<Vec<_>>()
             }),
         )?;

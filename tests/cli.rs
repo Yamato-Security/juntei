@@ -22976,6 +22976,7 @@ fn group_policy_registry_distinguishes_links_extensions_history_and_user_state()
     assert_eq!(h["Scope"], "User");
     assert_eq!(h["User"], "test");
     assert_eq!(h["DCName"], r"\\dc.example.org");
+    assert_eq!(h["Domain"], "example.org");
     assert_eq!(h["ExtensionGUID"], "DEADBEEF-0000-0000-0000-000000000000");
     assert_eq!(h["GPO-GUID"], "33333333-2222-3333-4444-555555555555");
     assert_eq!(h["ContainerVersion"], 3);

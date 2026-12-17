@@ -700,7 +700,7 @@ fn identity_does_not_depend_on_where_the_case_is_stored() {
 fn group_policy_times_keep_link_processing_and_preference_edits_separate() {
     let v = json!({"SourcePath":"PC/SOFTWARE","RecordType":"PolicyLink","GPO-GUID":"ABCD",
         "KeyPath":"Group Policy\\State\\Machine\\GPLink-List\\2","KeyLastWritten":DATE,
-        "RefreshLocal":"2026-10-20 17:46:38:200","Raw":{"Changed":DATE}});
+        "RefreshDateTimeRaw":"2026-10-20 17:46:38:200","Raw":{"Changed":DATE}});
     let p = project(&v, &ctx("registry-group-policy"), &policy());
     assert_eq!(p.events.len(), 1);
     let e = &p.events[0].event;
@@ -714,6 +714,12 @@ fn group_policy_times_keep_link_processing_and_preference_edits_separate() {
     assert_eq!(p.events.len(), 1);
     assert_eq!(p.events[0].event.details["TimeRole"], "preference_edit");
     assert_eq!(p.events[0].event.details["ItemUID"], "example");
+    let first = json!({"SourcePath":"Drives.xml","Changed":DATE,"Name":"same","ItemUID":"a"});
+    let second = json!({"ItemUID":"b","Name":"same","Changed":DATE,"SourcePath":"Drives.xml"});
+    assert_ne!(
+        project(&first, &ctx("group-policy"), &policy()).events[0].identity,
+        project(&second, &ctx("group-policy"), &policy()).events[0].identity
+    );
     let script = json!({"Command":"login.cmd","RecordType":"Script","SourcePath":"scripts.ini"});
     let p = project(&script, &ctx("group-policy"), &policy());
     assert!(p.events.is_empty());
