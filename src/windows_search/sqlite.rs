@@ -198,28 +198,32 @@ impl Pair {
     }
 }
 
-/// The file named `wanted` (case ignored) in the folder of `path`.
+/// The file named `wanted` (case ignored) in the folder of `path`, under its name on disk. An
+/// exact match wins over one that differs only in case. The folder is listed even when the exact
+/// name opens, because a case-insensitive file system (Windows, macOS) opens `wanted` under any
+/// spelling and the reported name would then not be the file's.
 fn beside(path: &Path, wanted: &str) -> Option<PathBuf> {
-    let exact = path.with_file_name(wanted);
-    if exact.is_file() {
-        return Some(exact);
-    }
     let directory = match path.parent() {
         Some(d) if !d.as_os_str().is_empty() => d,
         _ => Path::new("."),
     };
-    directory
-        .read_dir()
-        .ok()?
-        .flatten()
-        .find(|entry| {
-            entry
-                .file_name()
-                .to_string_lossy()
-                .eq_ignore_ascii_case(wanted)
-                && entry.path().is_file()
-        })
-        .map(|entry| path.with_file_name(entry.file_name()))
+    let Ok(entries) = directory.read_dir() else {
+        let exact = path.with_file_name(wanted);
+        return exact.is_file().then_some(exact);
+    };
+    let mut other_case = None;
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let shown = name.to_string_lossy();
+        if !shown.eq_ignore_ascii_case(wanted) || !entry.path().is_file() {
+            continue;
+        }
+        if shown == wanted {
+            return Some(path.with_file_name(name));
+        }
+        other_case.get_or_insert(name);
+    }
+    other_case.map(|name| path.with_file_name(name))
 }
 
 // --- reading ------------------------------------------------------------------------------------
