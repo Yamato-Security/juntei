@@ -465,8 +465,14 @@ pub fn find_databases(dir: &Path) -> Vec<PathBuf> {
 
 /// The `-wal` file of a database: its name with `-wal` after it, beside it (case ignored).
 fn wal_of(database: &Path) -> Option<PathBuf> {
+    companion(database, "-wal")
+}
+
+/// A file read with a database: its name with `suffix` (`-wal`, `-shm`) after it, beside it
+/// (case ignored).
+pub(crate) fn companion(database: &Path, suffix: &str) -> Option<PathBuf> {
     let name = database.file_name()?.to_string_lossy().to_string();
-    let wanted = format!("{name}-wal");
+    let wanted = format!("{name}{suffix}");
     let exact = database.with_file_name(&wanted);
     if exact.is_file() {
         return Some(exact);
@@ -1089,7 +1095,7 @@ fn row_id(own: i64, provenance: Option<&Provenance>) -> Json {
         .map_or(Json::Null, |id| json!(id))
 }
 
-fn confidence(value: Confidence) -> &'static str {
+pub(crate) fn confidence(value: Confidence) -> &'static str {
     match value {
         Confidence::High => "High",
         Confidence::Medium => "Medium",
@@ -1099,7 +1105,7 @@ fn confidence(value: Confidence) -> &'static str {
 
 /// Where a deleted entry's record was found, and how much of it was read: `Freeblock of in-use
 /// page 12, offset 3456`. WAL frames count from 0.
-fn recovered_from(p: &Provenance) -> String {
+pub(crate) fn recovered_from(p: &Provenance) -> String {
     let area = match p.area {
         Area::Cell => "Cell",
         Area::Freeblock => "Freeblock",

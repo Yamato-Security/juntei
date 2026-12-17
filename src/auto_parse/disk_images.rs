@@ -1044,6 +1044,7 @@ pub(super) mod tests {
             "Current.mdb",
             "History",
             "WebCacheV01.dat",
+            "ActivitiesCache.db",
             "Notes.lnk",
             "5f7b5f1e01b83767.automaticDestinations-ms",
             "mail.pst",
@@ -1085,13 +1086,17 @@ pub(super) mod tests {
             assert!(!content_input("file.bin", head));
         }
 
-        let copied: HashSet<String> = ["ntuser.dat", "history"].map(String::from).into();
+        let copied: HashSet<String> = ["ntuser.dat", "history", "activitiescache.db"]
+            .map(String::from)
+            .into();
         for name in [
             "NTUSER.DAT.LOG1",
             "ntuser.dat.LOG2",
             "NTUSER.DAT.LOG",
             "History-wal",
             "History-journal",
+            "ActivitiesCache.db-wal",
+            "ActivitiesCache.db-shm",
         ] {
             assert!(is_companion(name, &copied), "{name}");
         }

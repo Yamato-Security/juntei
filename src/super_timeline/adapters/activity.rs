@@ -11,7 +11,7 @@
 // PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
 // and limitations under the RPL.
 
-//! Explicit timestamp maps for browser, WebCache, Outlook and UAL exports.
+//! Explicit timestamp maps for browser, WebCache, Outlook, UAL and Windows Timeline exports.
 //! Scheduled, expiry, inventory and housekeeping clocks never imply an observed action.
 use super::*;
 
@@ -770,4 +770,111 @@ pub(super) fn windows_search(b: &mut Builder<'_, '_>) {
             true,
         );
     }
+}
+
+/// Windows Timeline (`ActivitiesCache.db`): an activity's own start and end, the times the
+/// service recorded a change to it, when the cloud created it, a pending upload's creation, and
+/// the scheduled removals. Synchronized activities can come from another device of the account,
+/// so none of these alone shows that something ran on the computer that kept the database.
+pub(super) fn activities_cache(b: &mut Builder<'_, '_>) {
+    let table = match text(b.value, &["RecordType"]).as_str() {
+        "" => "Activity".to_string(),
+        table => table.to_string(),
+    };
+    context(
+        b,
+        &table,
+        &[
+            "AccountFolder",
+            "ActivityType",
+            "ActivityTypeName",
+            "App",
+            "AppPlatform",
+            "AppPath",
+            "AppDisplayName",
+            "DisplayText",
+            "Description",
+            "ContentURI",
+            "ActiveDurationSeconds",
+            "PayloadType",
+            "UserTimezone",
+            "ClipboardText",
+            "Group",
+            "Tag",
+            "ActivityStatus",
+            "ActivityStatusName",
+            "OperationType",
+            "OperationTypeName",
+            "OperationOrder",
+            "IsLocalOnly",
+            "PlatformDeviceID",
+            "ParentActivityID",
+            "AppActivityID",
+            "ETag",
+            "Problems",
+        ],
+    );
+    b.path = text(b.value, &["ContentURI", "AppPath", "App", "DisplayText"]);
+    let operation = table == "ActivityOperation";
+    if operation {
+        identity(
+            b,
+            &table,
+            &["ID", "OperationOrder", "OperationType", "ETag"],
+        );
+    } else {
+        identity(b, &table, &["ID"]);
+    }
+    let kind = match (
+        text(b.value, &["ActivityTypeName"]),
+        text(b.value, &["ActivityType"]),
+    ) {
+        (name, _) if !name.is_empty() => name,
+        (_, number) if !number.is_empty() => format!("type {number}"),
+        _ => "type unknown".to_string(),
+    };
+    let prefix = if operation {
+        "Windows Timeline pending operation: activity"
+    } else {
+        "Windows Timeline activity"
+    };
+    let start = format!("{prefix} start ({kind})");
+    let end = format!("{prefix} end ({kind})");
+    let modified = format!("{prefix} last modified");
+    let client = format!("{prefix} last modified on the client device");
+    let original = format!("{prefix} originally last modified on the client device");
+    let cloud = format!("{prefix} created in the cloud");
+    let expiry = format!("{prefix} expiration (scheduled removal)");
+    let local_expiry = format!("{prefix} local expiration (scheduled removal)");
+    times(
+        b,
+        &[
+            ("StartTime", &start, "recorded_activity"),
+            ("EndTime", &end, "recorded_activity"),
+            ("LastModifiedTime", &modified, "activity_metadata"),
+            ("LastModifiedOnClient", &client, "activity_metadata"),
+            (
+                "OriginalLastModifiedOnClient",
+                &original,
+                "activity_metadata",
+            ),
+            ("CreatedInCloud", &cloud, "activity_metadata"),
+            ("ExpirationTime", &expiry, "configuration_metadata"),
+            (
+                "LocalExpirationTime",
+                &local_expiry,
+                "configuration_metadata",
+            ),
+            (
+                "CreatedTime",
+                "Windows Timeline pending operation created",
+                "activity_metadata",
+            ),
+            (
+                "OperationExpirationTime",
+                "Windows Timeline pending operation expiration (scheduled removal)",
+                "configuration_metadata",
+            ),
+        ],
+    );
 }

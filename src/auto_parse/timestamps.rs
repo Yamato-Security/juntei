@@ -84,6 +84,9 @@ fn timestamp_field(key: &str) -> bool {
                 | "CurrentSet"
                 | "OldSet"
                 | "SdbInstalled"
+                | "CreatedInCloud"
+                | "LastModifiedOnClient"
+                | "OriginalLastModifiedOnClient"
         )
         || ["LastRun", "PreviousRun"].iter().any(|prefix| {
             key.strip_prefix(prefix)
