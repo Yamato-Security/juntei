@@ -687,6 +687,7 @@ fn plan(
         {
             Ok(_) => {
                 if content_input(&entry.name, &head)
+                    || crate::ese_replay::is_ntds_log_head(&entry.name, &head)
                     || (crate::iis::is_w3c_head(&entry.name, &head)
                         && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
                 {

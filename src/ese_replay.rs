@@ -39,6 +39,8 @@ use serde_json::{Value, json};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
+mod ntds;
+
 /// Before the JSON of a replay a parser run by auto-parse writes to stderr, one line per dirty
 /// database, for the manifest's `EseLogReplay`.
 pub(crate) const REPORT_PREFIX: &str = "JUNTEI_ESE_LOG_REPLAY: ";
@@ -194,6 +196,9 @@ fn files(names: &[String]) -> String {
 pub struct Opened<'a> {
     pub db: Database<'a>,
     pub replay: Replay,
+    /// When the logs were found where a domain controller's registry says they are: which
+    /// value named the folder, and in which hive.
+    pub logs_named_by: Option<String>,
 }
 
 /// Open the ESE database `data`, read from `path`: when it was left dirty and `replay` is set,
@@ -312,37 +317,115 @@ fn jtx_set(folder: &Path, header: &ese::Header) -> io::Result<Option<LogSet<'sta
     Ok(Some(set))
 }
 
+/// Where the files of a log set are, when not in the folder searched first.
+#[derive(Default)]
+struct Placement {
+    /// The folder of the logs.
+    logs: Option<PathBuf>,
+    /// The folder of the checkpoint.
+    checkpoint: Option<PathBuf>,
+    /// The registry value that named the log folder ([`ntds::Folders::named_by`]).
+    named_by: Option<String>,
+}
+
 /// Only fall back when the primary location has no matching log stream. Never combine
 /// generations from different folders. The ESE reader verifies stream signatures.
 fn log_set(
     path: &Path,
     explicit: Option<&Path>,
     header: &ese::Header,
-) -> io::Result<(Option<LogSet<'static>>, Option<PathBuf>)> {
+) -> io::Result<(Option<LogSet<'static>>, Placement)> {
     let folder = directory_of(path);
     let search = explicit.unwrap_or(&folder);
     let local = LogSet::for_database(search, header)?;
-    if local.as_ref().is_none_or(LogSet::is_empty)
-        && let Some(set) = jtx_set(search, header)?
-    {
-        return Ok((Some(set), None));
+    if !local.as_ref().is_none_or(LogSet::is_empty) {
+        return Ok((local, Placement::default()));
     }
-    if explicit.is_none()
-        && local.as_ref().is_none_or(LogSet::is_empty)
-        && let Some(other) = ntds_logs(path)
+    if let Some(set) = jtx_set(search, header)? {
+        return Ok((Some(set), Placement::default()));
+    }
+    if explicit.is_some() {
+        return Ok((local, Placement::default()));
+    }
+    // A domain controller's registry names its log and checkpoint folders.
+    if let Some(found) = ntds::folders(path) {
+        let mut sets = Vec::new();
+        for dir in &found.logs {
+            if !same_folder(dir, &folder)
+                && let Some(set) = LogSet::for_database(dir, header)?
+                && !set.is_empty()
+            {
+                sets.push((dir.clone(), set));
+            }
+        }
+        // Two folders with the database's log stream: neither is chosen.
+        if sets.len() == 1
+            && let Some((dir, mut set)) = sets.pop()
+        {
+            let mut placement = Placement {
+                logs: Some(dir.clone()),
+                checkpoint: set.checkpoint_name().map(|_| dir),
+                named_by: Some(found.named_by()),
+            };
+            if set.checkpoint_name().is_none() {
+                for working in found.working.iter().chain([&folder]) {
+                    if let Some(name) = checkpoint_in(working, header, local.as_ref(), &folder)? {
+                        // Read just the primary and shadow checkpoint pages, like LogSet.
+                        let bytes = prefix(&working.join(&name), CHECKPOINT_BYTES)?;
+                        set.set_checkpoint(name, bytes);
+                        if !same_folder(working, &folder) {
+                            placement.checkpoint = Some(working.clone());
+                        }
+                        break;
+                    }
+                }
+            }
+            return Ok((Some(set), placement));
+        }
+    }
+    if let Some(other) = ntds_logs(path)
         && let Some(mut found) = LogSet::for_database(&other, header)?
         && !found.is_empty()
     {
+        let mut placement = Placement {
+            logs: Some(other.clone()),
+            checkpoint: found.checkpoint_name().map(|_| other.clone()),
+            named_by: None,
+        };
         if found.checkpoint_name().is_none()
             && let Some(checkpoint) = local.as_ref().and_then(LogSet::checkpoint_name)
         {
             // Read just the primary and shadow checkpoint pages, like LogSet.
             let bytes = prefix(&folder.join(checkpoint), CHECKPOINT_BYTES)?;
             found.set_checkpoint(checkpoint, bytes);
+            placement.checkpoint = None;
         }
-        return Ok((Some(found), Some(other)));
+        return Ok((Some(found), placement));
     }
-    Ok((local, None))
+    Ok((local, Placement::default()))
+}
+
+/// The name of the database's checkpoint in `dir`: the one already found in the database's
+/// folder (`local`), else one whose signature is the database's.
+fn checkpoint_in(
+    dir: &Path,
+    header: &ese::Header,
+    local: Option<&LogSet<'_>>,
+    folder: &Path,
+) -> io::Result<Option<String>> {
+    if same_folder(dir, folder) {
+        return Ok(local.and_then(LogSet::checkpoint_name).map(str::to_owned));
+    }
+    Ok(LogSet::for_database(dir, header)?
+        .as_ref()
+        .and_then(LogSet::checkpoint_name)
+        .map(str::to_owned))
+}
+
+/// Whether two paths are the same folder.
+fn same_folder(a: &Path, b: &Path) -> bool {
+    let full = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    full(a) == full(b)
 }
 
 /// [`open`] with an optional explicit log directory. An explicit directory is authoritative.
@@ -357,20 +440,23 @@ pub fn open_with_logs_in<'a>(
         return Ok(Opened {
             db,
             replay: Replay::NotNeeded,
+            logs_named_by: None,
         });
     }
     if !replay {
         return Ok(Opened {
             db,
             replay: Replay::Disabled,
+            logs_named_by: None,
         });
     }
-    let (set, alternate) = match log_set(path, explicit, &db.header) {
-        Ok((Some(set), alternate)) => (set, alternate),
+    let (set, placement) = match log_set(path, explicit, &db.header) {
+        Ok((Some(set), placement)) => (set, placement),
         Ok((None, _)) => {
             return Ok(Opened {
                 db,
                 replay: Replay::NoLogs,
+                logs_named_by: None,
             });
         }
         Err(e) => {
@@ -380,25 +466,19 @@ pub fn open_with_logs_in<'a>(
                     logs: Vec::new(),
                     reason: format!("the transaction logs could not be read: {e}"),
                 },
+                logs_named_by: None,
             });
         }
     };
+    let folder = directory_of(path);
     let mut names: Vec<String> = set
         .checkpoint_name()
+        .map(|name| shown_in(placement.checkpoint.as_deref(), &folder, name))
         .into_iter()
-        .chain(set.log_names())
-        .map(|name| {
-            if let Some(dir) = &alternate
-                && (set.checkpoint_name() != Some(name) || dir.join(name).is_file())
-            {
-                format!(
-                    "../{}/{name}",
-                    dir.file_name().unwrap_or_default().to_string_lossy()
-                )
-            } else {
-                name.to_owned()
-            }
-        })
+        .chain(
+            set.log_names()
+                .map(|name| shown_in(placement.logs.as_deref(), &folder, name)),
+        )
         .collect();
     names.sort_by_key(|name| name.to_ascii_lowercase());
     drop(db);
@@ -420,7 +500,24 @@ pub fn open_with_logs_in<'a>(
     Ok(Opened {
         db: replayed,
         replay,
+        logs_named_by: placement.named_by,
     })
+}
+
+/// How a log or checkpoint file is named in the replay's list: by its name when it is in the
+/// database's folder, `../Logs/edb.log` beside it, else by its full path.
+fn shown_in(dir: Option<&Path>, folder: &Path, name: &str) -> String {
+    let Some(dir) = dir.filter(|dir| !same_folder(dir, folder)) else {
+        return name.to_owned();
+    };
+    let full = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
+    let (dir_full, folder_full) = (full(dir), full(folder));
+    match dir_full.file_name() {
+        Some(last) if dir_full.parent().is_some() && dir_full.parent() == folder_full.parent() => {
+            format!("../{}/{name}", last.to_string_lossy())
+        }
+        _ => dir.join(name).display().to_string(),
+    }
 }
 
 /// The folder a database is in (`.` for a bare file name).
@@ -440,6 +537,18 @@ pub fn is_log_name(name: &str) -> bool {
         .is_some_and(|base| LogName::classify(name, base).is_some() || jtx_kind(name).is_some())
 }
 
+/// Whether a file is a domain controller's transaction log or checkpoint (`edb.log`,
+/// `edbNNNNN.log`, `edb.chk`), by its name and the first 4 KiB of it. Disk-image staging copies
+/// them wherever they are: a domain controller's registry can put them on another volume than
+/// `ntds.dit`.
+pub fn is_ntds_log_head(name: &str, head: &[u8]) -> bool {
+    match LogName::classify(name, "edb") {
+        Some(LogName::Current | LogName::Generation(_)) => LogFileHeader::parse(head).is_ok(),
+        Some(LogName::Checkpoint) => ese::log::Checkpoint::parse(head).is_ok(),
+        _ => false,
+    }
+}
+
 /// Whether a file name is one of the ESE databases Juntei's parsers read: `SRUDB.dat`, the UAL
 /// `.mdb` files, `WebCacheV01.dat`, `Windows.edb` and `ntds.dit`. Disk-image staging copies the log streams
 /// beside them.
@@ -454,9 +563,19 @@ pub fn is_database_name(name: &str) -> bool {
 /// The log stream files beside database `path` ([`is_log_name`]): inputs, never to be
 /// overwritten by an output.
 pub fn log_files(path: &Path) -> Vec<PathBuf> {
-    let mut files = log_files_in(&directory_of(path));
-    if let Some(logs) = ntds_logs(path) {
-        files.extend(log_files_in(&logs));
+    let folder = directory_of(path);
+    let mut files = log_files_in(&folder);
+    let mut others: Vec<PathBuf> = ntds_logs(path).into_iter().collect();
+    if let Some(found) = ntds::folders(path) {
+        others.extend(found.logs);
+        others.extend(found.working);
+    }
+    let mut seen = vec![folder];
+    for dir in others {
+        if !seen.iter().any(|done| same_folder(done, &dir)) {
+            files.extend(log_files_in(&dir));
+            seen.push(dir);
+        }
     }
     files
 }

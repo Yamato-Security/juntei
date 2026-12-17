@@ -106,23 +106,41 @@ pub fn find(database: &Path) -> Vec<LogFile> {
     out
 }
 
-/// A sibling Logs directory can contain unrelated streams. Retain only a
-/// matching stream's headers there, even for a raw, no-replay comparison.
+/// Another folder (`Windows\Logs`, or the folders a domain controller's registry names) can
+/// hold other streams. Keep only the database's own stream there, even for a raw, no-replay
+/// comparison: its logs, and its checkpoint.
 pub fn select_sibling_logs(logs: &mut Vec<LogFile>, database: &Path, header: &ese::Header) {
-    let Some(sibling) = crate::ese_replay::ntds_logs(database) else {
-        return;
+    let folder = database
+        .parent()
+        .filter(|d| !d.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let head = |path: &Path, len: u64| -> Option<Vec<u8>> {
+        let mut bytes = Vec::new();
+        fs::File::open(path)
+            .ok()?
+            .take(len)
+            .read_to_end(&mut bytes)
+            .ok()?;
+        Some(bytes)
     };
     logs.retain(|log| {
-        if log.path.parent() != Some(&sibling) {
+        if log.path.parent() == Some(folder) {
             return true;
         }
-        let mut bytes = [0; ese::log::SEGMENT_SIZE];
-        matches!(log.role, "current log" | "older log")
-            && fs::File::open(&log.path)
-                .and_then(|mut f| f.read_exact(&mut bytes))
-                .is_ok()
-            && ese::log::LogFileHeader::parse(&bytes)
-                .is_ok_and(|h| h.signature == header.log_signature)
+        match log.role {
+            "current log" | "older log" => head(&log.path, ese::log::SEGMENT_SIZE as u64)
+                .is_some_and(|bytes| {
+                    ese::log::LogFileHeader::parse(&bytes)
+                        .is_ok_and(|h| h.signature == header.log_signature)
+                }),
+            "checkpoint" => {
+                head(&log.path, 2 * ese::log::SEGMENT_SIZE as u64).is_some_and(|bytes| {
+                    ese::log::Checkpoint::parse(&bytes)
+                        .is_ok_and(|c| c.signature == header.log_signature)
+                })
+            }
+            _ => false,
+        }
     });
 }
 

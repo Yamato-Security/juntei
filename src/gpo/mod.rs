@@ -501,6 +501,13 @@ fn analyse(
     if let Some(note) = opened.replay.note(&shown) {
         p(None, &note, true);
     }
+    if let Some(named_by) = &opened.logs_named_by {
+        p(
+            None,
+            &format!("{shown}: transaction log folder named by {named_by}"),
+            true,
+        );
+    }
     opened.replay.emit(&shown);
     summary.replays.add(&opened.replay);
     let db = Database {
@@ -508,6 +515,7 @@ fn analyse(
         header: header.as_ref(),
         logs: &logs,
         replay: &opened.replay,
+        logs_named_by: opened.logs_named_by.as_deref(),
         shown,
     };
     write_report(&db, folders, hosts, out, opts, summary)
@@ -519,6 +527,8 @@ struct Database<'a> {
     header: Option<&'a ntds::DbHeader>,
     logs: &'a [translog::LogFile],
     replay: &'a Replay,
+    /// The registry value that named the log folder, when it isn't beside the database.
+    logs_named_by: Option<&'a str>,
     shown: String,
 }
 
@@ -569,6 +579,12 @@ fn write_report(
     let recovered = matches!(db.replay, Replay::Applied { .. });
     if let Some(note) = db.replay.note("ntds.dit") {
         problem("Transaction log replay", note);
+    }
+    if let Some(named_by) = db.logs_named_by {
+        problem(
+            "Transaction log replay",
+            format!("The transaction logs are in the folder named by {named_by}."),
+        );
     }
     if let Some(h) = header {
         if h.dirty() && !recovered {
@@ -2057,6 +2073,7 @@ mod tests {
             header: None,
             logs: &[],
             replay: &Replay::NotNeeded,
+            logs_named_by: None,
             shown: "ntds.dit".into(),
         };
         let mut summary = Summary::default();
