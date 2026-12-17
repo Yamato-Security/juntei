@@ -104,16 +104,42 @@ fn find(database: &Path) -> Option<Folders> {
     let (hive, system) = system_hive(database)?;
     let values = parameters(&hive)?;
     let logs_value = values.logs.unwrap_or_default();
+    let layout = database_layout(database, values.database.as_deref()?, &hive, &system)?;
+    let logs = layout.map(&logs_value);
+    let working = values
+        .working
+        .as_deref()
+        .map(|w| layout.map(w))
+        .unwrap_or_default();
+    Some(Folders {
+        logs,
+        working,
+        logs_value,
+        hive,
+    })
+}
+
+fn database_layout(
+    database: &Path,
+    configured: &str,
+    hive: &Path,
+    system: &Path,
+) -> Option<Layout> {
     // Trust the hive only for the ntds.dit it names: collected at that path, under a volume
     // folder of the same collection as the hive's.
-    let (letter, parts) = split_drive(values.database.as_deref()?)?;
+    if configured.starts_with('%') {
+        let layout = Layout::system(hive, system);
+        let parts = layout.system_parts(configured)?;
+        return (strip_suffix(database, &parts)? == system).then_some(layout);
+    }
+    let (letter, parts) = split_drive(configured)?;
     let volume = strip_suffix(database, &parts)?;
     if letter_of(&volume).is_some_and(|actual| actual != letter)
         || (volume != system
             && (!is_volume(&volume)
-                || !is_volume(&system)
+                || !is_volume(system)
                 || volume.parent() != system.parent()
-                || letter_of(&system) == Some(letter)))
+                || letter_of(system) == Some(letter)))
     {
         return None;
     }
@@ -127,19 +153,7 @@ fn find(database: &Path) -> Option<Folders> {
     {
         return None;
     }
-    let layout = Layout::new((volume, letter), &hive, &system);
-    let logs = layout.map(&logs_value);
-    let working = values
-        .working
-        .as_deref()
-        .map(|w| layout.map(w))
-        .unwrap_or_default();
-    Some(Folders {
-        logs,
-        working,
-        logs_value,
-        hive,
-    })
+    Some(Layout::new((volume, letter), hive, system))
 }
 
 /// A host discovered from C/Windows can have its directory database on D:.
@@ -316,13 +330,20 @@ fn resolve(dir: &Path, parts: &[impl AsRef<str>]) -> Option<PathBuf> {
 /// relative paths, and for paths that climb with `..`.
 fn split_drive(value: &str) -> Option<(u8, Vec<String>)> {
     let value = value.strip_prefix(r"\\?\").unwrap_or(value);
-    let [drive, b':', rest @ ..] = value.as_bytes() else {
+    let [drive, b':', ..] = value.as_bytes() else {
         return None;
     };
-    if !drive.is_ascii_alphabetic() || !rest.first().is_none_or(|b| matches!(b, b'\\' | b'/')) {
+    if !drive.is_ascii_alphabetic() {
         return None;
     }
-    let parts: Vec<String> = value[2..]
+    Some((drive.to_ascii_uppercase(), path_parts(&value[2..])?))
+}
+
+fn path_parts(rest: &str) -> Option<Vec<String>> {
+    if !(rest.is_empty() || rest.starts_with(['\\', '/'])) {
+        return None;
+    }
+    let parts: Vec<String> = rest
         .split(['\\', '/'])
         .filter(|p| !p.is_empty() && *p != ".")
         .map(str::to_owned)
@@ -330,7 +351,7 @@ fn split_drive(value: &str) -> Option<(u8, Vec<String>)> {
     if parts.iter().any(|p| p == ".." || p.contains(':')) {
         return None;
     }
-    Some((drive.to_ascii_uppercase(), parts))
+    Some(parts)
 }
 
 /// The drive letter a volume folder is named after: `C` as a live collection names it.
@@ -403,10 +424,9 @@ impl Layout {
         }
     }
 
-    /// The folders the Windows path `value` may be in the collection: on a volume whose letter
-    /// is known, else in the volume folders named after its letter, else in any volume folder.
-    fn map(&self, value: &str) -> Vec<PathBuf> {
-        let value = value.trim();
+    /// Resolve only variables with an unambiguous meaning on the captured system.
+    /// Never expand environment variables from the analyst's own computer.
+    fn system_parts(&self, value: &str) -> Option<Vec<String>> {
         for (variable, under_windows) in [
             ("%SystemRoot%", true),
             ("%windir%", true),
@@ -416,17 +436,29 @@ impl Layout {
                 && start.eq_ignore_ascii_case(variable)
             {
                 let rest = &value[variable.len()..];
-                if !(rest.is_empty() || rest.starts_with(['\\', '/'])) || rest.contains('%') {
-                    return Vec::new();
+                if rest.contains('%') {
+                    return None;
                 }
-                let Some((_, mut parts)) = split_drive(&format!("C:{rest}")) else {
-                    return Vec::new();
-                };
+                let mut parts = path_parts(rest)?;
                 if under_windows {
                     parts.insert(0, self.windows.clone());
                 }
-                return resolve(&self.system, &parts).into_iter().collect();
+                return Some(parts);
             }
+        }
+        None
+    }
+
+    /// The folders the Windows path `value` may be in the collection: on a volume whose letter
+    /// is known, else in the volume folders named after its letter, else in any volume folder.
+    fn map(&self, value: &str) -> Vec<PathBuf> {
+        let value = value.trim();
+        if value.starts_with('%') {
+            return self
+                .system_parts(value)
+                .and_then(|parts| resolve(&self.system, &parts))
+                .into_iter()
+                .collect();
         }
         let Some((letter, parts)) = split_drive(value) else {
             return Vec::new();
@@ -668,6 +700,45 @@ mod tests {
                 working: Some(r"D:\NTDS".into()),
             })
         );
+    }
+
+    #[test]
+    fn a_database_under_a_system_variable_uses_the_registered_external_logs() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = canonical(dir.path());
+        let system = root.join("Volume-1");
+        let db = collection(
+            &root,
+            "Volume-1",
+            "Volume-1/Windows/NTDS",
+            "E/Logs",
+            (r"%SystemRoot%\NTDS\ntds.dit", r"E:\Logs", r"%windir%\NTDS"),
+        );
+        let hive = hive_in(&system).unwrap();
+        for configured in [
+            r"%SystemRoot%\NTDS\ntds.dit",
+            r"%WINDIR%\NTDS\ntds.dit",
+            r"%systemdrive%\Windows\NTDS\ntds.dit",
+        ] {
+            let layout = database_layout(&db, configured, &hive, &system).unwrap();
+            assert_eq!(layout.map(r"E:\Logs"), [root.join("E/Logs")]);
+            let copy = root.join("D/Windows/NTDS/ntds.dit");
+            assert!(database_layout(&copy, configured, &hive, &system).is_none());
+        }
+        for invalid in [
+            r"%SystemRoot%NTDS\ntds.dit",
+            r"%SystemDrive%\..\Windows\NTDS\ntds.dit",
+            r"%USERPROFILE%\Windows\NTDS\ntds.dit",
+            r"%windir%\%UNKNOWN%\ntds.dit",
+        ] {
+            assert!(database_layout(&db, invalid, &hive, &system).is_none());
+        }
+        let opened = replayed(&db);
+        assert!(matches!(
+            opened.replay,
+            super::super::Replay::Applied { .. }
+        ));
+        assert!(opened.logs_named_by.is_some());
     }
 
     #[test]
