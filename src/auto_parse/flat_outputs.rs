@@ -58,6 +58,10 @@ fn table_name<'a>(artifact: &str, name: &'a str) -> Option<&'a str> {
         ("outlook", "Outlook-Calendar.csv") => Some("Calendar"),
         ("outlook", "Outlook-Tasks.csv") => Some("Tasks"),
         ("outlook", "Outlook-Properties.csv") => Some("Properties"),
+        ("gpo-analysis", name) => name
+            .strip_prefix("GPO-")
+            .and_then(|table| table.strip_suffix(".csv"))
+            .filter(|table| crate::gpo::tables::all().iter().any(|(t, _)| t == table)),
         // `parse-ese ual` names each table's file `UAL-<table>.csv`, a table it doesn't know
         // under its own name, in letters, digits and `-_{}` only
         ("ual", name) => name
@@ -170,7 +174,14 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
         let stem = artifact_filename(task.artifact);
         if !matches!(
             task.artifact,
-            "amcache" | "browser" | "iis" | "jump-lists" | "outlook" | "ual" | "webcache"
+            "amcache"
+                | "browser"
+                | "gpo-analysis"
+                | "iis"
+                | "jump-lists"
+                | "outlook"
+                | "ual"
+                | "webcache"
         ) && !stem.starts_with("Registry-")
         {
             continue;
@@ -233,6 +244,22 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
                         {
                             continue;
                         }
+                        // The same for gpo-analysis's JSON tables.
+                        if task.artifact == "gpo-analysis"
+                            && path.parent() == Some(category.join(stem).as_path())
+                            && path
+                                .file_name()
+                                .and_then(|n| n.to_str())
+                                .and_then(|n| n.strip_prefix("GPO-"))
+                                .and_then(|n| {
+                                    n.strip_suffix(".json").or_else(|| n.strip_suffix(".jsonl"))
+                                })
+                                .is_some_and(|t| {
+                                    crate::gpo::tables::all().iter().any(|(n, _)| *n == t)
+                                })
+                        {
+                            continue;
+                        }
                         if !flat_table_path(&host, &path, task.artifact) {
                             return Err(io::Error::other(
                                 "Previous table manifest contains an invalid output path",
@@ -251,6 +278,7 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
                             task.artifact,
                             "amcache"
                                 | "browser"
+                                | "gpo-analysis"
                                 | "iis"
                                 | "jump-lists"
                                 | "outlook"

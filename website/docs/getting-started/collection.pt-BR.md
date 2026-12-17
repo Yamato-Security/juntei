@@ -28,6 +28,9 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
 | Lixeira | `$Recycle.Bin\<SID>\$I*` e `$R*` em cada volume (`RECYCLER\<SID>\INFO2` e `D*` no Windows XP e anteriores) |
 | ShimCache | Hive `SYSTEM`: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Quarentena do Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Banco de dados do Active Directory (controladores de domínio) | `C:\Windows\NTDS\ntds.dit` com `edb*.log` e `edb.chk` |
+| SYSVOL (controladores de domínio) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` em domínios migrados) |
+| Cache da Política de Grupo e política local | `C:\Windows\System32\GroupPolicy\` |
 | Registro da máquina | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Registro do usuário | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -62,6 +65,10 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
   sombra de volume: o Outlook os mantém abertos enquanto está em execução. Procure PSTs também fora das pastas padrão: os
   usuários movem os PSTs de arquivamento para outras pastas, unidades e compartilhamentos de rede.
 - Colete a árvore `Quarantine` inteira do Defender para que Entries, ResourceData e Resources possam ser associados.
+- Colete a pasta NTDS inteira de um controlador de domínio (`ntds.dit`, todos os `edb*.log` e o `edb.chk`) em
+  um mesmo momento, com o SYSVOL do mesmo controlador de domínio. As alterações mais recentes do banco de dados
+  podem estar apenas nos logs, que o Juntei pesquisa, mas não reproduz: consulte
+  [Um banco de dados sujo](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Cuidados com sistemas ativos { #live-system-cautions }
 

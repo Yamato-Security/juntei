@@ -87,13 +87,22 @@ aux protocoles NTFS/SAM, aux structures du Registre, des services et des tâches
 auteurs des recherches forensiques sur AppCompatCache, Amcache, SRUM, Prefetch, le Registre et NTFS, qui ont rendu
 ces artefacts compréhensibles pour les praticiens.
 
+L'analyse des stratégies de groupe suit les spécifications
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) et
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) de Microsoft.
+
 ## Preuves de test { #test-evidence }
 
 Les preuves publiques du
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) d'Andrew Rathbun, de NIST CFReDS, de Plaso,
 de rifiuti2, de Regipy, d'Artemis, du wddh-parser d'Orange Cyberdefense, des dépôts de test de parseurs et d'autres collections dûment licenciées permettent d'effectuer des tests
 de non-régression sur de véritables données Windows. Juntei conserve les notes d'attribution et de licence à côté des fichiers
-de test inclus.
+de test inclus. La base de données du contrôleur de domaine provient de
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) de James
+Smith, que le DFIR Artifact Museum redistribue avec son autorisation.
 
 ## Contributeurs { #contributors }
 

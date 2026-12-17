@@ -87,13 +87,22 @@
 مؤلفي الأبحاث الجنائية حول AppCompatCache وAmcache وSRUM وPrefetch وسجل Windows وNTFS، التي جعلت
 هذه الآثار الرقمية مفهومة للممارسين.
 
+يتّبع تحليل نهج المجموعة مواصفات Microsoft التالية:
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)،
+و[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/)،
+و[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/)،
+و[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/)،
+و[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## أدلة الاختبار { #test-evidence }
 
 تتيح الأدلة العامة من
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) الخاص بـ Andrew Rathbun، وNIST CFReDS، وPlaso،
 وrifiuti2، وRegipy، وArtemis، وwddh-parser من Orange Cyberdefense، ومستودعات اختبار المحللات، وغيرها من المجموعات المرخصة على النحو الصحيح، إجراءَ اختبارات
 الانحدار على بيانات Windows حقيقية. ويحتفظ Juntei بملاحظات الإسناد/الترخيص بجانب ملفات
-الاختبار المضمّنة.
+الاختبار المضمّنة. وتأتي قاعدة بيانات وحدة التحكم بالمجال من
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) الخاصة بـ James Smith،
+التي يعيد DFIR Artifact Museum توزيعها بإذنه.
 
 ## المساهمون { #contributors }
 

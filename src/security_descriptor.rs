@@ -199,31 +199,36 @@ struct Sid {
     size: usize,
 }
 
+/// Names of the well-known SIDs a descriptor commonly holds.
+const WELL_KNOWN: &[(&str, &str)] = &[
+    ("S-1-0-0", "Nobody"),
+    ("S-1-1-0", "Everyone"),
+    ("S-1-2-0", "LOCAL"),
+    ("S-1-3-0", "CREATOR OWNER"),
+    ("S-1-3-1", "CREATOR GROUP"),
+    ("S-1-3-4", "OWNER RIGHTS"),
+    ("S-1-5-7", "NT AUTHORITY\\ANONYMOUS LOGON"),
+    ("S-1-5-11", "NT AUTHORITY\\Authenticated Users"),
+    ("S-1-5-18", "NT AUTHORITY\\SYSTEM"),
+    ("S-1-5-19", "NT AUTHORITY\\LOCAL SERVICE"),
+    ("S-1-5-20", "NT AUTHORITY\\NETWORK SERVICE"),
+    ("S-1-5-32-544", "BUILTIN\\Administrators"),
+    ("S-1-5-32-545", "BUILTIN\\Users"),
+    ("S-1-5-32-546", "BUILTIN\\Guests"),
+    ("S-1-16-0", "Untrusted integrity"),
+    ("S-1-16-4096", "Low integrity"),
+    ("S-1-16-8192", "Medium integrity"),
+    ("S-1-16-8448", "Medium Plus integrity"),
+    ("S-1-16-12288", "High integrity"),
+    ("S-1-16-16384", "System integrity"),
+];
+
 impl Sid {
     fn label(&self) -> String {
-        let name = match self.value.as_str() {
-            "S-1-0-0" => "Nobody",
-            "S-1-1-0" => "Everyone",
-            "S-1-2-0" => "LOCAL",
-            "S-1-3-0" => "CREATOR OWNER",
-            "S-1-3-1" => "CREATOR GROUP",
-            "S-1-3-4" => "OWNER RIGHTS",
-            "S-1-5-7" => "NT AUTHORITY\\ANONYMOUS LOGON",
-            "S-1-5-11" => "NT AUTHORITY\\Authenticated Users",
-            "S-1-5-18" => "NT AUTHORITY\\SYSTEM",
-            "S-1-5-19" => "NT AUTHORITY\\LOCAL SERVICE",
-            "S-1-5-20" => "NT AUTHORITY\\NETWORK SERVICE",
-            "S-1-5-32-544" => "BUILTIN\\Administrators",
-            "S-1-5-32-545" => "BUILTIN\\Users",
-            "S-1-5-32-546" => "BUILTIN\\Guests",
-            "S-1-16-0" => "Untrusted integrity",
-            "S-1-16-4096" => "Low integrity",
-            "S-1-16-8192" => "Medium integrity",
-            "S-1-16-8448" => "Medium Plus integrity",
-            "S-1-16-12288" => "High integrity",
-            "S-1-16-16384" => "System integrity",
-            _ => "account name not resolved",
-        };
+        let name = WELL_KNOWN
+            .iter()
+            .find(|(sid, _)| *sid == self.value)
+            .map_or("account name not resolved", |(_, name)| name);
         format!("{} ({name})", self.value)
     }
 }
@@ -558,6 +563,74 @@ fn rights(mask: u32, kind: u8) -> String {
         ));
     }
     names.join(", ")
+}
+
+/// A descriptor's owner and DACL as data, for callers that evaluate access themselves
+/// (`gpo-analysis`'s security filtering). The SACL is not kept.
+pub(crate) struct Parsed {
+    pub owner: Option<String>,
+    pub dacl: ParsedAcl,
+}
+
+/// A DACL: not present (no restriction, like NULL), NULL, or its entries in their order.
+pub(crate) enum ParsedAcl {
+    Absent,
+    Null,
+    Entries(Vec<ParsedAce>),
+}
+
+/// One ACE. `sid`, `mask` and the GUIDs are `None` when its type or payload is not one this
+/// decoder reads (callback ACEs, conditions); such an entry grants and denies nothing here.
+pub(crate) struct ParsedAce {
+    pub kind: u8,
+    pub flags: u8,
+    pub mask: Option<u32>,
+    pub sid: Option<String>,
+    pub object: Option<String>,
+    pub inherited_object: Option<String>,
+}
+
+/// Decode a self-relative descriptor into [`Parsed`]. Damage gives an error, never a panic.
+pub(crate) fn parse(bytes: &[u8]) -> Result<Parsed, String> {
+    let header = bytes
+        .get(..20)
+        .ok_or("descriptor header is shorter than 20 bytes")?;
+    if header[0] != 1 {
+        return Err(format!("unsupported descriptor revision {}", header[0]));
+    }
+    let control = u16_at(header, 2)?;
+    if control & 0x8000 == 0 {
+        return Err("descriptor is not self-relative".into());
+    }
+    let owner = optional_sid(bytes, u32_at(header, 4)?)
+        .map_err(|e| format!("owner: {e}"))?
+        .map(|s| s.value);
+    let dacl = match acl(bytes, control & 0x0004 != 0, u32_at(header, 16)?)
+        .map_err(|e| format!("DACL: {e}"))?
+    {
+        Acl::Absent => ParsedAcl::Absent,
+        Acl::Null => ParsedAcl::Null,
+        Acl::Entries(entries) => ParsedAcl::Entries(
+            entries
+                .into_iter()
+                .map(|ace| {
+                    let (mask, sid, object, inherited_object) = match ace.data {
+                        Some(d) => (Some(d.mask), Some(d.sid.value), d.object, d.inherited),
+                        None => (None, None, None, None),
+                    };
+                    ParsedAce {
+                        kind: ace.kind,
+                        flags: ace.flags,
+                        mask,
+                        sid,
+                        object,
+                        inherited_object,
+                    }
+                })
+                .collect(),
+        ),
+    };
+    Ok(Parsed { owner, dacl })
 }
 
 #[cfg(test)]

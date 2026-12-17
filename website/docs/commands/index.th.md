@@ -121,6 +121,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 คำสั่งนี้เสริม inventory การกำหนดค่าแบบครบถ้วนจาก `parse-registry persistence` ด้วย
 การตรวจสอบ 131 รายการ การจำแนกแบบ allow/block เมทาดาทาของ payload ความครอบคลุม (coverage) และการเชื่อมโยง timestamp
 
+## [การวิเคราะห์นโยบายกลุ่ม](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` สร้างนโยบายกลุ่มขึ้นใหม่แบบออฟไลน์จากฐานข้อมูลของ domain controller พร้อม SYSVOL และคอมพิวเตอร์ที่เก็บรวบรวมมาเมื่อมีอยู่ ได้แก่ GPO พร้อมการเปลี่ยนแปลง ลิงก์ สิทธิ์ และตัวกรอง WMI ของ GPO เหล่านั้น GPO แต่ละรายการมีผลกับใคร การตั้งค่าในโฟลเดอร์ SYSVOL ของ GPO และสิ่งที่คอมพิวเตอร์แต่ละเครื่องระบุว่าได้นำไปใช้แล้ว
+
 ## [การกู้คืนล็อกเหตุการณ์แบบ carving](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` กู้คืนชังก์ของล็อกเหตุการณ์ที่ยังหลงเหลืออยู่หลังจากล็อกถูกล้างหรือถูกลบ จากอิมเมจดิสก์ พื้นที่ว่าง ไฟล์เพจ หรืออิมเมจหน่วยความจำ แล้วเขียนล็อก `.evtx` หนึ่งไฟล์ต่อหนึ่งแชนเนลสำหรับ Hayabusa บนอิมเมจดิสก์ NTFS คำสั่งนี้จะตัดชังก์ของล็อกที่ใช้งานอยู่ออก และสร้างล็อกที่ถูกลบขึ้นใหม่จาก `$MFT`
@@ -138,6 +142,7 @@ Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
   ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

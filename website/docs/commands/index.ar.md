@@ -121,6 +121,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 وهو يكمّل الجرد الكامل للتكوين الذي يوفره `parse-registry persistence` بما يلي: 131 فحصًا،
 وتصنيف السماح/الحظر، والبيانات الوصفية للحمولة، والتغطية، والربط بين الطوابع الزمنية.
 
+## [تحليل نهج المجموعة](gpo-analysis.md) { #group-policy-analysis }
+
+يعيد `juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` بناء نهج المجموعة دون اتصال من قاعدة بيانات وحدة تحكم بالمجال، مع SYSVOL وأجهزة الكمبيوتر المجمّعة عند توفرها: كائنات GPO وتغييراتها، وارتباطاتها، وأذوناتها، وعوامل تصفية WMI الخاصة بها، ومن ينطبق عليه كل GPO، والإعدادات الموجودة في مجلده على SYSVOL، وما يذكر كل كمبيوتر أنه طبّقه.
+
 ## [استخلاص سجلات الأحداث](carve-evtx.md) { #event-log-carving }
 
 يستعيد `juntei carve-evtx -f <FILE> -o <RESULTS>` مقاطع سجلات الأحداث التي تبقى بعد مسح ملف سجل أو حذفه، من صورة قرص أو مساحة حرة أو ملف ترحيل الصفحات أو صورة ذاكرة، ويكتب ملف سجل `.evtx` واحدًا لكل قناة لاستخدامه في Hayabusa. وفي صور أقراص NTFS يستبعد مقاطع سجلات الأحداث النشطة ويعيد بناء ملفات السجل المحذوفة من `$MFT`.
@@ -138,6 +142,7 @@ Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
   ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

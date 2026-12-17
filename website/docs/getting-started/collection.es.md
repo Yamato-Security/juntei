@@ -28,6 +28,9 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
 | Papelera de reciclaje | `$Recycle.Bin\<SID>\$I*` y `$R*` en cada volumen (`RECYCLER\<SID>\INFO2` y `D*` en Windows XP y versiones anteriores) |
 | ShimCache | Hive `SYSTEM`: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Cuarentena de Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Base de datos de Active Directory (controladores de dominio) | `C:\Windows\NTDS\ntds.dit` con `edb*.log` y `edb.chk` |
+| SYSVOL (controladores de dominio) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` en dominios migrados) |
+| Caché de directiva de grupo y directiva local | `C:\Windows\System32\GroupPolicy\` |
 | Registro del equipo | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Registro del usuario | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -69,6 +72,10 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
   predeterminadas: los usuarios mueven los PST archivados a otras carpetas, unidades y recursos compartidos de red.
 - Recopile todo el árbol `Quarantine` de Defender para poder relacionar Entries, ResourceData y
   Resources.
+- Recopile toda la carpeta NTDS de un controlador de dominio (`ntds.dit`, todos los `edb*.log` y `edb.chk`) en un
+  mismo momento, junto con SYSVOL del mismo controlador de dominio. Los cambios más recientes de la base de datos
+  pueden estar solo en los registros, que Juntei examina pero no reproduce: consulte
+  [Una base de datos sucia](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Precauciones en sistemas en vivo { #live-system-cautions }
 

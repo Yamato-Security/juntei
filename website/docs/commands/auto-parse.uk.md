@@ -167,6 +167,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - завантажувальні сектори `$Boot` і дескриптори безпеки `$Secure:$SDS`
 - SRUM
 - журналювання доступу користувачів (UAL)
+- аналіз групової політики з `ntds.dit` контролера домену разом із SYSVOL і кожним зібраним комп'ютером
 - часова шкала Windows (`ActivitiesCache.db`): дії, очікувані вивантаження та відновлені видалені рядки
 - історія, завантаження, файли cookie та історія форм веб-браузерів (браузери на основі Chromium і Firefox)
 - WebCache Internet Explorer і застарілого Edge: історія, завантаження, файли cookie та записи кешу
@@ -306,6 +307,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -385,7 +388,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `FileExistence` | Amcache, кошик, ShimCache, індекс Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
 | `NetworkActivity` | Мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM |
-| `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера) |
+| `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену |
 | `Persistence` | Конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache |
 | `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
 | `Registry` | Загальні ключі та значення кущів, включно з відновленими записами |
@@ -420,6 +423,9 @@ Registry-Amcache-Files.csv і `Registry-Amcache-Summary.csv`. Jump Lists вик�
 Таблиці журналювання доступу користувачів розміщуються в `LateralMovement`, по одному файлу на таблицю, наприклад
 `UAL-Clients.csv` і `UAL-SystemIdentity.csv`, разом із `UAL-logs.txt`; див.
 [Журналювання доступу користувачів (UAL)](../artifacts/ual.md#automatic-parsing).
+Таблиці групової політики розміщуються в `LateralMovement`, по одному файлу на таблицю, наприклад `GPO-GPOs.csv` і
+`GPO-Affected.csv`, разом із `GPO-logs.txt`; див.
+[Аналіз групової політики](gpo-analysis.md#in-auto-parse-and-super-timeline).
 Записи кешу растрових зображень RDP розміщуються в `LateralMovement/RdpCache.csv`, а колаж кожного файлу кешу —
 у `LateralMovement/RdpCache/<user>/<cache file>/`, поруч з усіма плитками, якщо задано
 `--extract-rdp-tiles`; див. [Кеш растрових зображень RDP](../artifacts/rdp-cache.md#automatic-parsing).

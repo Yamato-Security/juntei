@@ -725,3 +725,43 @@ fn group_policy_times_keep_link_processing_and_preference_edits_separate() {
     assert!(p.events.is_empty());
     assert_eq!(p.counts.untimed_records, 1);
 }
+
+#[test]
+fn gpo_analysis_tables_project_only_recorded_times() {
+    let mut context = ctx("gpo-analysis");
+    context.parsed_file = PathBuf::from("LateralMovement/GPO-Changes-Source2.csv");
+    let change = json!({"ObjectType":"GPO","ObjectDN":"CN={D4FC302A-E668-4E39-B591-8727A952E04C},CN=Policies,CN=System,DC=C137,DC=local",
+        "GPO-GUID":"{D4FC302A-E668-4E39-B591-8727A952E04C}","Name":"RDP Available","Attribute":"versionNumber","Version":2,
+        "Changed":"2020-09-18T22:32:40Z","OriginatingDC":"CITADEL-DC01"});
+    let p = project(&change, &context, &policy());
+    assert_eq!(p.events.len(), 1);
+    let event = &p.events[0].event;
+    assert_eq!(
+        event.timestamp_type,
+        "GPO versionNumber last changed (replication metadata)"
+    );
+    assert_eq!(event.details["Table"], "Changes");
+    assert_eq!(event.details["OriginatingDC"], "CITADEL-DC01");
+    assert!(event.path.starts_with("CN={D4FC302A"));
+    context.parsed_file = PathBuf::from("GPO/GPO-GPOs.jsonl");
+    let gpo = json!({"GUID":"{D4FC302A-E668-4E39-B591-8727A952E04C}","DisplayName":"RDP Available",
+        "Created":"2020-09-18T22:31:05Z","Changed":"2020-09-18T22:32:40Z","DN":"CN=x"});
+    let p = project(&gpo, &context, &policy());
+    let types: Vec<&str> = p
+        .events
+        .iter()
+        .map(|e| e.event.timestamp_type.as_str())
+        .collect();
+    assert_eq!(types, ["GPO created", "GPO changed (whenChanged)"]);
+    // the files' and the computers' rows are the other Group Policy artifacts' events
+    context.parsed_file = PathBuf::from("GPO-AppliedOnHosts.csv");
+    let applied = json!({"Host":"PC1","Scope":"Machine","List":"State","Entry":"0","KeyLastWrite":DATE,
+        "ProcessingStartTime":"2020-09-19T04:48:26.143325800Z"});
+    assert!(project(&applied, &context, &policy()).events.is_empty());
+    // tables without recorded times give no events
+    context.parsed_file = PathBuf::from("GPO-Files.csv");
+    let file = json!({"Path":"Machine\\Registry.pol","Modified":DATE});
+    let p = project(&file, &context, &policy());
+    assert!(p.events.is_empty());
+    assert_eq!(p.counts.untimed_records, 1);
+}

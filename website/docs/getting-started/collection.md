@@ -28,6 +28,9 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
 | Recycle Bin | `$Recycle.Bin\<SID>\$I*` and `$R*` on every volume (`RECYCLER\<SID>\INFO2` and `D*` on Windows XP and earlier) |
 | ShimCache | `SYSTEM` hive: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender quarantine | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory database (domain controllers) | `C:\Windows\NTDS\ntds.dit` with `edb*.log` and `edb.chk` |
+| SYSVOL (domain controllers) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` on migrated domains) |
+| Group Policy cache and local policy | `C:\Windows\System32\GroupPolicy\` |
 | Machine registry | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | User registry | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -63,6 +66,10 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
   copy: Outlook keeps them open while it runs. Look for PSTs beyond the default folders too: users
   move archives to other folders, drives and file shares.
 - Collect the whole Defender `Quarantine` tree so Entries, ResourceData, and Resources can be matched.
+- Collect a domain controller's whole NTDS folder (`ntds.dit`, every `edb*.log` and `edb.chk`) at
+  one point in time, with SYSVOL from the same domain controller. The database's newest changes
+  can be only in the logs, which Juntei searches but does not replay: see
+  [A dirty database](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Live-system cautions
 

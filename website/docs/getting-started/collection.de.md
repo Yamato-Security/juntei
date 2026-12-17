@@ -28,6 +28,9 @@ Juntei parst bereits von Windows gesicherte Dateien. Verwenden Sie ein vertrauen
 | Papierkorb | `$Recycle.Bin\<SID>\$I*` und `$R*` auf jedem Volume (`RECYCLER\<SID>\INFO2` und `D*` unter Windows XP und älter) |
 | ShimCache | `SYSTEM`-Hive: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender-Quarantäne | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active-Directory-Datenbank (Domänencontroller) | `C:\Windows\NTDS\ntds.dit` mit `edb*.log` und `edb.chk` |
+| SYSVOL (Domänencontroller) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` in migrierten Domänen) |
+| Gruppenrichtliniencache und lokale Richtlinie | `C:\Windows\System32\GroupPolicy\` |
 | Maschinen-Registry | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Benutzer-Registry | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -62,6 +65,10 @@ Juntei parst bereits von Windows gesicherte Dateien. Verwenden Sie ein vertrauen
   Volumeschattenkopie: Outlook hält sie geöffnet, solange es läuft. Suchen Sie PSTs auch außerhalb der Standardordner:
   Benutzer verschieben Archive in andere Ordner, auf andere Laufwerke und auf Dateifreigaben.
 - Sichern Sie den gesamten Defender-Verzeichnisbaum `Quarantine`, damit Entries, ResourceData und Resources einander zugeordnet werden können.
+- Sichern Sie den gesamten NTDS-Ordner eines Domänencontrollers (`ntds.dit`, jede `edb*.log` und `edb.chk`) zu
+  einem einzigen Zeitpunkt, zusammen mit SYSVOL vom selben Domänencontroller. Die neuesten Änderungen der Datenbank
+  können nur in den Protokollen stehen, die Juntei durchsucht, aber nicht einspielt: siehe
+  [Eine „dirty“ Datenbank](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Hinweise zu Live-Systemen { #live-system-cautions }
 

@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei currently supports 51 of the most popular Windows forensic artifacts and we continue to add more.
+Juntei currently supports 52 of the most popular Windows forensic artifacts and we continue to add more.
 
 Use `juntei auto-parse -d <EVIDENCE> -o <OUTPUT>` to discover multiple collected Windows systems
 and parse every supported artifact in parallel. It groups results by computer and artifact category,
@@ -62,6 +62,14 @@ This native Rust port of [PyrsistenceSniper](https://github.com/hexastrike/Pyrsi
 provides 131 checks, configurable allow/block profiles, source evidence, and CSV, JSON, or JSONL
 results. Candidates describe persistence configuration; they do not by themselves prove compromise
 or execution. Per-check coverage identifies evidence that was missing or only partly readable.
+
+Use [`juntei gpo-analysis`](https://yamato-security.github.io/juntei/commands/gpo-analysis/) to
+reconstruct Group Policy offline from a domain controller's `ntds.dit`, with SYSVOL and collected
+computers: which GPOs changed and when (attribute by attribute, from replication metadata), where
+they are linked, who may edit them, who they apply to (block inheritance, enforced links, security
+filtering and an estimate of WMI filters), the scheduled tasks, scripts and local administrator
+changes in their SYSVOL folders, and what each computer says it applied. GPOs that only SYSVOL, a
+computer or the transaction logs of a dirty database know are listed too.
 
 Recover event logs that were cleared or deleted with `juntei carve-evtx -f <IMAGE> -o <RESULTS>`.
 It searches an E01 or VHDX image, a raw disk, a pagefile or a memory image for event-log chunks,
@@ -156,6 +164,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | --- | --- |
 | **Remote access, user side** (`NTUSER.DAT`) — Computers a user reached with Remote Desktop, PuTTY and WinSCP, the accounts used, accepted SSH host keys with their fingerprints, mapped drives and shares. | Registry |
 | **User Access Logging** (`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`) — The client addresses and accounts that used a Windows Server's roles (file shares, Active Directory, DHCP, IIS and more), with daily request counts. | ESE |
+| **Group Policy in Active Directory** (`ntds.dit`) — A domain controller's GPOs with the change time of each attribute, their links, permissions and WMI filters, and the users and computers they apply to, checked against SYSVOL and what each computer applied. | ESE |
 | **RDP bitmap cache** (`Cache????.bin`, `bcache*.bmc`) — Tiles of the remote screens a user saw with the Remote Desktop client, saved as images for RdpCacheStitcher and as a collage of each cache file, including Windows XP's compressed tiles. | File |
 
 ### System Information

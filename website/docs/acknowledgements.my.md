@@ -92,13 +92,22 @@ Remote Desktop Protocol နှင့် API စာတမ်းများအတ
 ဤ artifact များကို လက်တွေ့လုပ်ကိုင်သူများ နားလည်နိုင်စေခဲ့သော AppCompatCache၊ Amcache၊ SRUM၊ Prefetch၊
 registry နှင့် NTFS forensic သုတေသန စာရေးသူများကိုလည်း ကျေးဇူးတင်ပါသည်။
 
+Group Policy ခွဲခြမ်းစိတ်ဖြာခြင်းသည် Microsoft ၏
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)၊
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/)၊
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/)၊
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) နှင့်
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) တို့ကို လိုက်နာပါသည်။
+
 ## စမ်းသပ်အထောက်အထား { #test-evidence }
 
 Andrew Rathbun ၏
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum)၊ NIST CFReDS၊ Plaso၊
 rifiuti2၊ Regipy၊ Artemis၊ Orange Cyberdefense ၏ wddh-parser၊ parser စမ်းသပ် repository များနှင့် license မှန်ကန်စွာ ပါရှိသော အခြား collection များမှ
 အများသုံး အထောက်အထားများကြောင့် တကယ့် Windows ဒေတာဖြင့် regression စမ်းသပ်ခြင်း ပြုလုပ်နိုင်ပါသည်။
-Juntei သည် ထည့်သွင်းထားသော စမ်းသပ်ဖိုင်များ၏ ဘေးတွင် attribution/license မှတ်စုများကို ထားရှိပါသည်။
+Juntei သည် ထည့်သွင်းထားသော စမ်းသပ်ဖိုင်များ၏ ဘေးတွင် attribution/license မှတ်စုများကို ထားရှိပါသည်။ Domain controller database သည်
+James Smith ၏ [The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) မှ ဖြစ်ပြီး DFIR Artifact Museum က
+၎င်း၏ ခွင့်ပြုချက်ဖြင့် ပြန်လည်ဖြန့်ဝေထားပါသည်။
 
 ## ပါဝင်ကူညီသူများ { #contributors }
 

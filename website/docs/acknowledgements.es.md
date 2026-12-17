@@ -98,13 +98,23 @@ de las API. También agradecemos a los autores de las investigaciones forenses s
 Amcache, SRUM, Prefetch, el Registro y NTFS, que han hecho que estos artefactos resulten
 comprensibles para los profesionales.
 
+El análisis de directivas de grupo sigue las especificaciones
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) y
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) de Microsoft.
+
 ## Evidencias de prueba { #test-evidence }
 
 Las evidencias públicas del
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) de Andrew Rathbun, NIST
 CFReDS, Plaso, rifiuti2, Regipy, Artemis, wddh-parser de Orange Cyberdefense, los repositorios de pruebas de analizadores y otras colecciones con
 licencias adecuadas permiten realizar pruebas de regresión con datos reales de Windows. Juntei
-conserva notas de atribución y licencia junto a los archivos de prueba incluidos.
+conserva notas de atribución y licencia junto a los archivos de prueba incluidos. La base de datos del
+controlador de dominio procede de
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) de James
+Smith, que el DFIR Artifact Museum redistribuye con su permiso.
 
 ## Colaboradores { #contributors }
 

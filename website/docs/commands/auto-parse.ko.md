@@ -159,6 +159,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - `$Boot` 부트 섹터와 `$Secure:$SDS` 보안 설명자
 - SRUM
 - 사용자 액세스 로깅 (UAL)
+- 도메인 컨트롤러 `ntds.dit`의 그룹 정책 분석(SYSVOL 및 수집된 모든 컴퓨터와 함께)
 - Windows 타임라인(`ActivitiesCache.db`): 활동, 업로드 대기 중인 작업 및 복구된 삭제 행
 - 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록(Chromium 및 Firefox 기반 브라우저)
 - Internet Explorer와 레거시 Edge의 WebCache: 방문 기록, 다운로드, 쿠키 및 캐시 항목
@@ -294,6 +295,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -373,7 +376,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `FileExistence` | Amcache, 휴지통, ShimCache, Windows Search 색인 |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN 저널 |
 | `NetworkActivity` | 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로. SRUM 연결, 트래픽 및 푸시 알림 |
-| `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트) |
+| `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트). 도메인 컨트롤러의 `ntds.dit`와 SYSVOL에서 가져온 그룹 정책 |
 | `Persistence` | 부팅 구성(BCD), 레지스트리 자동 실행, 서비스, TaskCache |
 | `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
 | `Registry` | 복구된 레코드를 포함한 일반 하이브 키와 값 |
@@ -406,6 +409,9 @@ Amcache나 Jump Lists의 하위 디렉터리는 없습니다. SRUM 테이블은 
 사용자 액세스 로깅 테이블은 `LateralMovement`에 테이블마다 하나의 파일로 있으며(예: `UAL-Clients.csv`,
 `UAL-SystemIdentity.csv`), `UAL-logs.txt`도 함께 있습니다.
 [사용자 액세스 로깅 (UAL)](../artifacts/ual.md#automatic-parsing)을 참조하십시오.
+그룹 정책 테이블은 `LateralMovement`에 테이블마다 하나의 파일로 있으며(예: `GPO-GPOs.csv`,
+`GPO-Affected.csv`), `GPO-logs.txt`도 함께 있습니다.
+[그룹 정책 분석](gpo-analysis.md#in-auto-parse-and-super-timeline)을 참조하십시오.
 RDP 비트맵 캐시 레코드는 `LateralMovement/RdpCache.csv`에 있고, 각 캐시 파일의 콜라주는
 `LateralMovement/RdpCache/<user>/<cache file>/`에 있으며, `--extract-rdp-tiles`를 지정하면 모든 타일이
 그 옆에 저장됩니다. [RDP 비트맵 캐시](../artifacts/rdp-cache.md#automatic-parsing)를 참조하십시오.

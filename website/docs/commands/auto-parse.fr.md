@@ -167,6 +167,7 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 - Secteurs de démarrage `$Boot` et descripteurs de sécurité `$Secure:$SDS`
 - SRUM
 - Journalisation des accès utilisateur (UAL)
+- Analyse des stratégies de groupe du `ntds.dit` d'un contrôleur de domaine, avec SYSVOL et chaque ordinateur collecté
 - Chronologie Windows (`ActivitiesCache.db`) : activités, envois en attente et lignes supprimées récupérées
 - Historique, téléchargements, cookies et historique des formulaires des navigateurs web (navigateurs basés sur Chromium et sur Firefox)
 - WebCache d'Internet Explorer et de l'ancien Edge : historique, téléchargements, cookies et entrées du cache
@@ -307,6 +308,8 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -386,7 +389,7 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 | `FileExistence` | Amcache, Corbeille, ShimCache, index de Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Journal USN |
 | `NetworkActivity` | Profils réseau, interfaces, partages, proxys de ports et routes ; connexions, trafic et notifications push SRUM |
-| `LateralMovement` | Connexions sortantes Bureau à distance, PuTTY et WinSCP des utilisateurs, lecteurs mappés et partages ; caches bitmap RDP (les tuiles des écrans distants) ; journalisation des accès utilisateur (les clients des rôles d'un serveur) |
+| `LateralMovement` | Connexions sortantes Bureau à distance, PuTTY et WinSCP des utilisateurs, lecteurs mappés et partages ; caches bitmap RDP (les tuiles des écrans distants) ; journalisation des accès utilisateur (les clients des rôles d'un serveur) ; stratégies de groupe issues du `ntds.dit` et de SYSVOL d'un contrôleur de domaine |
 | `Persistence` | Configuration de démarrage (BCD), démarrages automatiques du Registre, services, TaskCache |
 | `ProcessExecution` | Compatibilité des applications, BAM et DAM, FeatureUsage et éléments épinglés, MuiCache, Prefetch, chronologie Prefetch, activité des applications/du CPU SRUM, UserAssist, Chronologie Windows (`ActivitiesCache.db`) |
 | `Registry` | Clés et valeurs générales des ruches, y compris les enregistrements récupérés |
@@ -421,6 +424,9 @@ Les tables SRUM utilisent des noms de fichiers `SRUM-` directement sous leur cat
 Les tables de la journalisation des accès utilisateur se trouvent dans `LateralMovement`, à raison d'un fichier par
 table, par exemple `UAL-Clients.csv` et `UAL-SystemIdentity.csv`, avec `UAL-logs.txt` ; consultez
 [Journalisation des accès utilisateur (UAL)](../artifacts/ual.md#automatic-parsing).
+Les tables des stratégies de groupe se trouvent dans `LateralMovement`, à raison d'un fichier par table, par
+exemple `GPO-GPOs.csv` et `GPO-Affected.csv`, avec `GPO-logs.txt` ; consultez
+[Analyse des stratégies de groupe](gpo-analysis.md#in-auto-parse-and-super-timeline).
 Les enregistrements du cache bitmap RDP se trouvent dans `LateralMovement/RdpCache.csv`, et le collage de chaque
 fichier de cache dans `LateralMovement/RdpCache/<user>/<cache file>/`, avec chaque tuile à côté lorsque
 `--extract-rdp-tiles` est indiqué ; consultez [Cache bitmap RDP](../artifacts/rdp-cache.md#automatic-parsing).

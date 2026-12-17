@@ -83,12 +83,21 @@ Shell Links, Compound Binary Files, NTFS/SAM 프로토콜, 레지스트리/서�
 프로토콜에 대한 Open Specifications와 API 문서를 공개한 Microsoft에 감사드립니다. 또한 이러한 아티팩트를 실무자가 이해할 수 있도록
 해 준 AppCompatCache, Amcache, SRUM, Prefetch, 레지스트리 및 NTFS 포렌식 연구의 저자들에게도 감사드립니다.
 
+그룹 정책 분석은 Microsoft의
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) 및
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) 사양을 따릅니다.
+
 ## 테스트 증거 { #test-evidence }
 
 Andrew Rathbun의 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum), NIST CFReDS,
 Plaso, rifiuti2, Regipy, Artemis, Orange Cyberdefense의 wddh-parser, 파서 테스트 저장소 및 기타 적절한 라이선스를 갖춘 컬렉션의 공개 증거 덕분에 실제
 Windows 데이터를 대상으로 한 회귀 테스트가 가능합니다. Juntei는 포함된 테스트 파일 옆에 출처/라이선스 고지를
-함께 보관합니다.
+함께 보관합니다. 도메인 컨트롤러 데이터베이스는 James Smith의
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/)에서 가져온
+것으로, DFIR Artifact Museum이 그의 허가를 받아 재배포합니다.
 
 ## 기여자 { #contributors }
 

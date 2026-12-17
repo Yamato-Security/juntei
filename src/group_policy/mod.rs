@@ -29,6 +29,8 @@ use std::collections::BTreeMap;
 use std::io;
 
 pub(crate) use files::is_policy_file;
+// gpo-analysis reads the same files into its Settings table.
+pub(crate) use files::{HEADER as FILE_HEADER, read as read_file};
 
 /// An extension CLSID, a preference item ID and a policy ID can all have the same
 /// syntax. Only call this on identifiers whose role the surrounding structure identifies.
@@ -77,9 +79,27 @@ pub(crate) struct Report {
     writer: Option<RecordWriter>,
     headers: &'static [&'static str],
     counts: BTreeMap<String, usize>,
+    /// Rows kept in memory instead of written (see [`Report::collect`]).
+    rows: Option<Vec<Value>>,
 }
 
 impl Report {
+    /// A report that keeps its rows, for callers that combine them with other evidence
+    /// (`gpo-analysis`).
+    pub(crate) fn collect(headers: &'static [&'static str]) -> Self {
+        Report {
+            writer: None,
+            headers,
+            counts: BTreeMap::new(),
+            rows: Some(Vec::new()),
+        }
+    }
+
+    /// The rows a [`Report::collect`] report kept.
+    pub(crate) fn into_rows(self) -> Vec<Value> {
+        self.rows.unwrap_or_default()
+    }
+
     /// Fixed columns for CSV and the same ordered keys for JSON. Keep arrays and
     /// compound values typed in JSON and use compact JSON in the matching CSV cell.
     pub(crate) fn emit(&mut self, mut row: Value) -> io::Result<()> {
@@ -87,6 +107,10 @@ impl Report {
             .counts
             .entry(row["RecordType"].as_str().unwrap_or("Other").to_owned())
             .or_default() += 1;
+        if let Some(rows) = &mut self.rows {
+            rows.push(row);
+            return Ok(());
+        }
         let Some(writer) = &mut self.writer else {
             return Ok(());
         };
@@ -189,6 +213,7 @@ fn process(
         writer,
         headers,
         counts: BTreeMap::new(),
+        rows: None,
     };
     let bar = (!stdout).then(|| {
         p_label(no_color, "Input files: ", &fmt_num(inputs.len()));

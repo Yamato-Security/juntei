@@ -25,6 +25,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Com quem um usuário trocou e-mails, e o que estava anexado? | [Outlook](outlook.md) | Logs de servidores e gateways de e-mail, `$MFT` e Diário USN, Defender, LNK e Jump Lists |
 | Quais clientes e contas usaram este servidor, e em quais dias? | [Registro de acesso do usuário (UAL)](ual.md) | Logs de eventos Security, logs de SMB e RDP, logs de firewall |
 | O que um usuário viu nos computadores que acessou pela Área de Trabalho Remota? | [Cache de bitmaps do RDP](rdp-cache.md) | [Acesso remoto (lado do usuário)](remote-access.md), [Jump Lists](jump-lists.md), os eventos de logon dos computadores remotos e o [UAL](ual.md) |
+| Um GPO distribuiu tarefas, scripts ou administradores para muitos computadores, e para quais? | [Política de Grupo no Active Directory](group-policy-ad.md) | Os logs de eventos da Política de Grupo dos computadores, [Cache do Agendador de Tarefas](taskcache.md), [Serviços](services.md), [SAM](sam.md) |
 | Foi configurada persistência? | [Serviços](services.md), [TaskCache](taskcache.md), [Registro](registry.md) | Logs de eventos, Prefetch, `$MFT` |
 | O que o Defender detectou, e o que ele fez a respeito? | [Histórico de detecções do Defender](defender-history.md) | [Quarentena do Defender](defender-quarantine.md), logs de eventos |
 | O que o Defender removeu? | [Quarentena do Defender](defender-quarantine.md) | Logs de eventos, `$MFT`, Diário USN |

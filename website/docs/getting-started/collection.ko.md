@@ -28,6 +28,9 @@ Juntei는 Windows에서 이미 수집한 파일을 파싱합니다. 신뢰할 �
 | 휴지통 | 모든 볼륨의 `$Recycle.Bin\<SID>\$I*` 및 `$R*`(Windows XP 이하에서는 `RECYCLER\<SID>\INFO2` 및 `D*`) |
 | ShimCache | `SYSTEM` 하이브: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender 격리 | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory 데이터베이스(도메인 컨트롤러) | `C:\Windows\NTDS\ntds.dit`와 `edb*.log` 및 `edb.chk` |
+| SYSVOL(도메인 컨트롤러) | `C:\Windows\SYSVOL\domain\Policies\`(마이그레이션된 도메인에서는 `SYSVOL_DFSR`) |
+| 그룹 정책 캐시와 로컬 정책 | `C:\Windows\System32\GroupPolicy\` |
 | 머신 레지스트리 | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | 사용자 레지스트리 | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -59,6 +62,10 @@ Juntei는 Windows에서 이미 수집한 파일을 파싱합니다. 신뢰할 �
   수집하십시오. Outlook은 실행 중에 이 파일들을 열어 둡니다. 기본 폴더 밖에 있는 PST도 찾아보십시오. 사용자는
   보관 파일을 다른 폴더, 드라이브, 파일 공유로 옮깁니다.
 - Entries, ResourceData, Resources를 대응시킬 수 있도록 Defender `Quarantine` 트리 전체를 수집하십시오.
+- 도메인 컨트롤러의 NTDS 폴더 전체(`ntds.dit`, 모든 `edb*.log` 및 `edb.chk`)를 같은 시점에 수집하고,
+  같은 도메인 컨트롤러에서 SYSVOL도 함께 수집하십시오. 데이터베이스의 최신 변경 사항은 로그에만 있을 수
+  있으며, Juntei는 로그를 검색하지만 재생하지는 않습니다.
+  [더티 데이터베이스](../commands/gpo-analysis.md#a-dirty-database)를 참조하십시오.
 
 ## 라이브 시스템에 관한 주의 사항 { #live-system-cautions }
 

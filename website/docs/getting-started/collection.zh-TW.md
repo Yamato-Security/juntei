@@ -28,6 +28,9 @@ Juntei 剖析已從 Windows 收集的檔案。請使用可信任的擷取工具�
 | 資源回收筒 | 每個磁碟區上的 `$Recycle.Bin\<SID>\$I*` 與 `$R*`（Windows XP 及更早版本為 `RECYCLER\<SID>\INFO2` 與 `D*`） |
 | ShimCache | `SYSTEM` 登錄區：`...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender 隔離資料 | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory 資料庫（網域控制站） | `C:\Windows\NTDS\ntds.dit`，連同 `edb*.log` 與 `edb.chk` |
+| SYSVOL（網域控制站） | `C:\Windows\SYSVOL\domain\Policies\`（已移轉的網域為 `SYSVOL_DFSR`） |
+| 群組原則快取與本機原則 | `C:\Windows\System32\GroupPolicy\` |
 | 電腦登錄檔 | `C:\Windows\System32\config\SYSTEM`、`SOFTWARE`、`SAM`、`SECURITY` |
 | 使用者登錄檔 | `%USERPROFILE%\NTUSER.DAT`、`%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -59,6 +62,9 @@ Juntei 剖析已從 Windows 收集的檔案。請使用可信任的擷取工具�
   期間會持續開啟這些檔案。也請在預設資料夾之外尋找 PST：使用者會將封存檔移到其他資料夾、磁碟機與
   檔案共用。
 - 請收集完整的 Defender `Quarantine` 樹狀結構，以便比對 Entries、ResourceData 與 Resources。
+- 請在同一時間點收集網域控制站的整個 NTDS 資料夾（`ntds.dit`、每一個 `edb*.log` 與 `edb.chk`），
+  並從同一台網域控制站收集 SYSVOL。資料庫最新的變更可能只存在於記錄檔中，Juntei 會搜尋這些記錄檔，
+  但不會重播：請參閱 [dirty 資料庫](../commands/gpo-analysis.md#a-dirty-database)。
 
 ## 執行中系統的注意事項 { #live-system-cautions }
 

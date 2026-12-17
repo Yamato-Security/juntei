@@ -118,6 +118,10 @@ parser options को आर्टिफ़ैक्ट नाम के बा�
 command है। यह `parse-registry persistence` की पूर्ण configuration inventory को
 131 checks, allow/block वर्गीकरण, payload metadata, coverage और timestamp correlation के साथ पूरक बनाता है।
 
+## [समूह नीति विश्लेषण](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` किसी domain controller के database से समूह नीति को offline दोबारा बनाता है, और उपलब्ध होने पर SYSVOL और संग्रहित computers का भी उपयोग करता है: GPOs और उनके बदलाव, links, permissions और WMI filters, हर GPO किन पर लागू होता है, उसके SYSVOL folder की settings, और हर computer के अनुसार उसने क्या लागू किया।
+
 ## [इवेंट लॉग कार्विंग](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` किसी लॉग को क्लियर या डिलीट किए जाने के बाद बचे इवेंट लॉग चंक को डिस्क इमेज, खाली स्थान, पेजफ़ाइल या मेमोरी इमेज से पुनर्प्राप्त करता है, और Hayabusa के लिए हर चैनल का एक `.evtx` लॉग लिखता है। NTFS डिस्क इमेज पर यह लाइव लॉग के चंक छोड़ देता है और डिलीट किए गए लॉग को `$MFT` से दोबारा बनाता है।
@@ -135,6 +139,7 @@ Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
   ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

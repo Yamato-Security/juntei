@@ -120,6 +120,10 @@ SQLite Amcache 인벤토리 데이터베이스를 지원한다는 의미는 아�
 `parse-registry persistence`의 전체 구성 인벤토리를 보완하여 131개의 검사, 허용/차단 분류, 페이로드
 메타데이터, 적용 범위 및 타임스탬프 상관 분석을 제공합니다.
 
+## [그룹 정책 분석](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>`는 도메인 컨트롤러의 데이터베이스에서 그룹 정책을 오프라인으로 재구성하며, SYSVOL과 수집된 컴퓨터가 있으면 함께 사용합니다. GPO와 그 변경 사항, 링크, 권한, WMI 필터, 각 GPO가 적용되는 대상, SYSVOL 폴더에 있는 설정, 그리고 각 컴퓨터가 적용했다고 기록한 내용을 보여 줍니다.
+
 ## [이벤트 로그 카빙](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>`는 로그가 지워지거나 삭제된 뒤에도 남아 있는 이벤트 로그 청크를 디스크 이미지, 비할당 영역, 페이지 파일 또는 메모리 이미지에서 복구하고, Hayabusa에서 사용할 수 있도록 채널마다 `.evtx` 로그를 하나씩 기록합니다. NTFS 디스크 이미지에서는 사용 중인 로그의 청크를 제외하고, 삭제된 로그를 `$MFT`로부터 재구성합니다.
@@ -137,6 +141,7 @@ Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
   ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

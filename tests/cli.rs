@@ -758,7 +758,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
             "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
             "iis" | "networks" => "NetworkActivity",
-            "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
+            "gpo-analysis" | "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
             "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => {
                 "Persistence"
             }
@@ -781,6 +781,19 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             }
         }
         let (source, command) = match artifact {
+            "gpo-analysis" => {
+                assert_eq!(task["Command"][1], "gpo-analysis", "{task}");
+                assert_eq!(task["Command"][2], "-d", "{task}");
+                let args = task["Command"].as_array().unwrap();
+                assert!(
+                    args.windows(2)
+                        .any(|pair| pair[0] == "--hosts" && pair[1] == "."),
+                    "{task}"
+                );
+                // no database in this collection
+                assert_eq!(task["Status"], "skipped", "{task}");
+                continue;
+            }
             "persistence-hunter" => {
                 assert_eq!(task["Command"][1], "persistence-hunter", "{task}");
                 assert_eq!(task["Command"][2], "-d", "{task}");
@@ -1165,7 +1178,7 @@ fn auto_parse_csv_json_and_jsonl_export_the_same_native_siem_records() {
                     .iter()
                     .filter(|task| task["Purpose"] == "json_timeline")
                     .count(),
-                53
+                54
             );
             assert!(
                 output
@@ -1311,7 +1324,7 @@ fn auto_parse_csv_manifest_includes_failed_and_skipped_tasks() {
     ]);
     assert_eq!(r.code, 1, "stdout:\n{}\nstderr:\n{}", r.stdout, r.stderr);
     let (_, tasks) = csv_rows(&output.join("manifest.csv"));
-    assert_eq!(tasks.len(), 106);
+    assert_eq!(tasks.len(), 108);
     assert!(tasks.iter().any(|task| task["Status"] == "skipped"));
     let failed = tasks
         .iter()

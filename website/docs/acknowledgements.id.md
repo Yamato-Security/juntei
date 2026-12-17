@@ -89,13 +89,22 @@ protokol NTFS/SAM, struktur registry/layanan/tugas, Remote Desktop Protocol, dan
 penulis riset forensik AppCompatCache, Amcache, SRUM, Prefetch, registry, dan NTFS yang membuat
 artefak-artefak ini dapat dipahami oleh para praktisi.
 
+Analisis Kebijakan Grup mengikuti spesifikasi Microsoft
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/), dan
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## Bukti uji { #test-evidence }
 
 Bukti publik dari
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) karya Andrew Rathbun, NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, wddh-parser dari Orange Cyberdefense, repositori uji parser, dan koleksi lain dengan lisensi yang sesuai memungkinkan pengujian regresi
 terhadap data Windows nyata. Juntei menyimpan catatan atribusi/lisensi di samping berkas uji
-yang disertakan.
+yang disertakan. Database domain controller berasal dari
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) karya James Smith, yang
+didistribusikan ulang oleh DFIR Artifact Museum dengan izinnya.
 
 ## Kontributor { #contributors }
 

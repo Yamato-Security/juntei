@@ -90,8 +90,12 @@ fn parse(input: &str) -> io::Result<Node> {
                     if item.attributes.len() >= 256 {
                         return Err(invalid("Too many attributes on preference item"));
                     }
-                    let v = if sensitive(k) {
+                    // An empty cpassword holds no secret; keep it empty so that a present
+                    // password stays distinguishable from none.
+                    let v = if sensitive(k) && !a.value.is_empty() {
                         "[redacted]".to_owned()
+                    } else if sensitive(k) {
+                        String::new()
                     } else {
                         unescape(&a.value)
                             .map_err(|_| invalid("Invalid XML attribute reference"))?

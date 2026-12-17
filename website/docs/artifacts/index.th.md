@@ -25,6 +25,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | ผู้ใช้รับส่งอีเมลกับใคร และมีอะไรแนบมาบ้าง | [Outlook](outlook.md) | บันทึกของเมลเซิร์ฟเวอร์และเกตเวย์, `$MFT` และ USN Journal, Defender, LNK และ Jump Lists |
 | ไคลเอนต์และบัญชีใดใช้งานเซิร์ฟเวอร์นี้ และในวันใดบ้าง | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](ual.md) | Security event log, บันทึกของ SMB และ RDP, บันทึกของไฟร์วอลล์ |
 | ผู้ใช้เห็นอะไรบนคอมพิวเตอร์ที่เชื่อมต่อด้วย Remote Desktop | [แคชบิตแมปของ RDP](rdp-cache.md) | [การเข้าถึงระยะไกล (ฝั่งผู้ใช้)](remote-access.md), [Jump Lists](jump-lists.md), เหตุการณ์การเข้าสู่ระบบบนคอมพิวเตอร์ระยะไกล และ [UAL](ual.md) |
+| GPO ได้ส่งงานตามกำหนดเวลา สคริปต์ หรือผู้ดูแลระบบไปยังคอมพิวเตอร์จำนวนมากหรือไม่ และส่งไปยังเครื่องใดบ้าง | [นโยบายกลุ่มใน Active Directory](group-policy-ad.md) | event log ของนโยบายกลุ่มบนคอมพิวเตอร์เหล่านั้น, [แคช Task Scheduler](taskcache.md), [บริการ](services.md), [SAM](sam.md) |
 | มีการกำหนดค่าการคงอยู่ (persistence) หรือไม่ | [บริการ](services.md), [TaskCache](taskcache.md), [รีจิสทรี](registry.md) | Event log, Prefetch, `$MFT` |
 | Defender ตรวจจับอะไรได้ และจัดการกับสิ่งนั้นอย่างไร | [ประวัติการตรวจจับของ Defender](defender-history.md) | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md), Event log |
 | Defender ลบอะไรออกไปบ้าง | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md) | Event log, `$MFT`, USN Journal |

@@ -122,6 +122,10 @@ artifact အမည်နောက်တွင် ဆက်ထားပါ။ `au
 ညွှန်ကြားချက် ဖြစ်သည်။ ၎င်းသည် `parse-registry persistence` မှ ပြင်ဆင်မှု စာရင်းအပြည့်အစုံကို စစ်ဆေးမှု 131 ခု၊
 allow/block အမျိုးအစားခွဲခြင်း၊ payload metadata၊ coverage နှင့် timestamp ချိတ်ဆက်စစ်ဆေးမှုတို့ဖြင့် ဖြည့်စွက်ပေးသည်။
 
+## [Group Policy ခွဲခြမ်းစိတ်ဖြာခြင်း](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` သည် domain controller ၏ database မှ Group Policy ကို offline ပြန်လည်တည်ဆောက်ပြီး SYSVOL နှင့် စုဆောင်းထားသော ကွန်ပျူတာများ ရရှိနိုင်ပါက ၎င်းတို့ကိုပါ အသုံးပြုသည်- GPO များနှင့် ၎င်းတို့၏ ပြောင်းလဲမှုများ၊ link များ၊ permission များနှင့် WMI filter များ၊ GPO တစ်ခုစီ သက်ရောက်သည့် account များ၊ ၎င်း၏ SYSVOL ဖိုင်တွဲရှိ setting များနှင့် ကွန်ပျူတာတစ်လုံးစီက apply လုပ်ခဲ့သည်ဟု ဖော်ပြသည့်အရာများ။
+
 ## [Event log များကို carve လုပ်ခြင်း](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` သည် log ကို clear လုပ်ပြီးနောက် သို့မဟုတ် ဖျက်ပြီးနောက် ကျန်ရှိနေသော event log chunk များကို disk image၊ free space၊ pagefile သို့မဟုတ် memory image မှ ပြန်လည်ရယူပြီး Hayabusa အတွက် channel တစ်ခုလျှင် `.evtx` log တစ်ခုစီ ရေးပေးသည်။ NTFS disk image များတွင် live log များ၏ chunk များကို ချန်လှပ်ပြီး ဖျက်ထားသော log များကို `$MFT` မှ ပြန်တည်ဆောက်သည်။
@@ -139,6 +143,7 @@ Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
   ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases
