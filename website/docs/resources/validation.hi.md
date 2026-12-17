@@ -111,6 +111,25 @@ ys-browser-parser के form history test databases। सभी 293 visits, 21
 मेल खाईं। Deleted entries केवल वहीं recover हुईं जहाँ entries सचमुच delete की गई थीं: Firefox 140 history से
 delete किए गए दो pages और दो visits, उनके समय, URLs और titles के साथ, और test databases की deleted form entries।
 
+## Windows टाइमलाइन { #windows-timeline }
+
+`parse-sqlite activities-cache` `ActivitiesCache.db` को
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) के SQLite reader से पढ़ता है, और
+`-wal` file लागू करता है। इसकी तुलना DFIR Artifact Museum के तीन सार्वजनिक databases (दो Windows 10 के और
+एक Windows 11 का, जिसकी सभी tables `-wal` file में हैं) और synthetic databases पर की गई:
+
+- Python की `sqlite3` library से, जो हर database की एक copy को उसकी `-wal` file के साथ पढ़ती है, और fields को
+  अलग से decode करके: 84 activities के सभी 2,637 values मेल खाए, और synthetic records के सभी 285 values;
+- `dissect.database` के अपने SQLite और WAL reader से: तुलना किए गए सभी 1,255 values मेल खाए;
+- Plaso के `windows_timeline` parser से: उसके 33 application-in-use events के start times, applications और
+  durations समान हैं, और उसके 44 अन्य events के start times, display names और descriptions समान हैं
+  (settings activities के बिना की copies से पढ़े गए, जिनके base64 payloads Plaso की query को रोक देते हैं)।
+
+Museum databases की `-wal` files की हर committed state (57 और 146 commits) को भी `sqlite3` से पढ़ा गया:
+उनमें कोई activity delete नहीं हुई थी, और Juntei भी कोई recover नहीं करता। Logs में रखे गए पुराने row versions
+उन activities की पहले की states हैं जो अब भी table में हैं। Synthetic database में, deleted activity और
+uploaded operation वे दो rows हैं जिन्हें Juntei recover करता है।
+
 ## Internet Explorer और लेगेसी Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` `WebCacheV01.dat` को

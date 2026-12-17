@@ -92,6 +92,7 @@ und organisiert Ergebnisse und Protokolle nach Computer und Untersuchungskategor
 
 | Befehl | Eingabeartefakt | Ausführlicher Leitfaden |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (mit seiner `-wal`-Datei) | [Windows-Zeitachse](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Webbrowser](../artifacts/browser.md) |
 
 ## Quelltypen und Formatänderungen { #source-types-and-format-changes }

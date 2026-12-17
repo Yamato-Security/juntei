@@ -124,6 +124,27 @@ y las bases de datos de prueba de historial de formularios de ys-browser-parser.
 habían eliminado entradas: las dos páginas y las dos visitas eliminadas del historial de Firefox 140, con sus horas,
 URL y títulos, y las entradas de formularios eliminadas de las bases de datos de prueba.
 
+## Escala de tiempo de Windows { #windows-timeline }
+
+`parse-sqlite activities-cache` lee `ActivitiesCache.db` con el lector SQLite de
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), aplicando el archivo `-wal`. Se comparó
+en las tres bases de datos públicas del DFIR Artifact Museum (dos de Windows 10 y una de Windows 11, cuyas tablas
+están todas en el archivo `-wal`) y en bases de datos sintéticas:
+
+- con la biblioteca `sqlite3` de Python leyendo una copia de cada base de datos con su archivo `-wal`, y los campos
+  decodificados por separado: coincidieron los 2637 valores de las 84 actividades y los 285 valores de los
+  registros sintéticos;
+- con el lector propio de SQLite y WAL de `dissect.database`: coincidieron los 1255 valores comparados;
+- con el analizador `windows_timeline` de Plaso: sus 33 eventos de aplicaciones en uso tienen las mismas horas de
+  inicio, aplicaciones y duraciones, y sus 44 eventos restantes, las mismas horas de inicio, nombres para mostrar y
+  descripciones (leídos de copias sin las actividades de configuración, cuyas cargas útiles en base64 hacen fallar
+  la consulta de Plaso).
+
+También se leyó con `sqlite3` cada estado confirmado de los archivos `-wal` de las bases de datos del museo (57 y
+146 commits): en ellos no se eliminó ninguna actividad, y Juntei no recupera ninguna. Las versiones anteriores de
+filas que conservan los WAL son estados anteriores de actividades que siguen en la tabla. En la base de datos
+sintética, la actividad eliminada y la operación subida son las dos filas que recupera Juntei.
+
 ## Internet Explorer y Edge heredado (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` lee `WebCacheV01.dat` con

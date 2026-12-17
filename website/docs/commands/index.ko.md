@@ -95,6 +95,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | 명령어 | 입력 아티팩트 | 상세 가이드 |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db`(`-wal` 파일 포함) | [Windows 타임라인](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [웹 브라우저](../artifacts/browser.md) |
 
 ## 소스 유형과 형식 변경 { #source-types-and-format-changes }

@@ -2,8 +2,9 @@
 
 `parse-sqlite` procesa bases de datos SQLite. Los navegadores web guardan su historial, sus descargas, sus cookies y sus
 entradas de formularios en bases de datos SQLite: `History`, `Cookies` y `Web Data` en los navegadores basados en
-Chromium, y `places.sqlite`, `cookies.sqlite` y `formhistory.sqlite` en Firefox. Juntei las lee sin SQLite, con los
-cambios más recientes de sus archivos `-wal`, y recupera las entradas eliminadas.
+Chromium, y `places.sqlite`, `cookies.sqlite` y `formhistory.sqlite` en Firefox. Windows guarda el historial de
+actividad de la Escala de tiempo de cada cuenta en `ActivitiesCache.db`. Juntei las lee sin SQLite, con los cambios
+más recientes de sus archivos `-wal`, y recupera las entradas eliminadas.
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -13,8 +14,9 @@ Usage:
   juntei parse-sqlite <COMMAND> [OPTIONS]
 
 Commands:
-  browser  Parse browser history, downloads, cookies and form history
-  help     Print this message or the help of the given subcommand(s)
+  activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
+  browser           Parse browser history, downloads, cookies and form history
+  help              Print this message or the help of the given subcommand(s)
 
 Options:
   -h, --help  Print help
@@ -52,3 +54,36 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 Consulte [Navegadores web](../artifacts/browser.md).
+
+## `parse-sqlite activities-cache` { #parse-sqlite-activities-cache }
+
+```text
+Version: 1.3.1 (IIS Armageddon Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite activities-cache <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Timeline databases (ActivitiesCache.db)
+  -f, --file <FILE>      File path to one ActivitiesCache.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite activities-cache -d Users -o timeline-activities.csv
+juntei parse-sqlite activities-cache -f ActivitiesCache.db -t jsonl | jq 'select(.ActivityTypeName == "Open")'
+```
+
+Consulte [Escala de tiempo de Windows](../artifacts/activities-cache.md).

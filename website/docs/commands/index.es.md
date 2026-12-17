@@ -96,6 +96,7 @@ registros nativos.
 
 | Comando | Artefacto de entrada | Guía detallada |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (con su archivo `-wal`) | [Escala de tiempo de Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navegadores web](../artifacts/browser.md) |
 
 ## Tipos de origen y cambios de formato { #source-types-and-format-changes }

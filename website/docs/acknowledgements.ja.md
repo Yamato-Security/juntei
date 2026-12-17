@@ -45,6 +45,7 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 - Orange Cyberdefense の **wddh-parser** は Defender の検出履歴の形式を明らかにし、そのサンプルには WMI が返した値が添えられています。Plaso の `windefender_history` パーサーと Velociraptor の `Windows.Applications.DefenderHistory` アーティファクトは、独立した参考実装となりました。
 - **Plaso**、**Chainsaw**、および **Velociraptor** は、複数のアーティファクトにわたるパーサー比較、テスト証拠、またはコレクション指向の参照動作を提供しました。
 - Obsidian Forensics の **Hindsight** と Velocidex の **SQLiteHunter** の定義は、ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴の参考資料となりました。
+- **Plaso** の `windows_timeline` パーサー、Velocidex の **SQLiteHunter** の ActivitiesCache 定義、**dissect.target** の activitiescache プラグインは Windows タイムラインのデータベースの参考資料となりました。Plaso と dissect.database は、独立した読み取り結果として照合に使用しています。DFIR Artifact Museum は公開テスト データベースを提供しています。
 - Abel Cheung の **rifiuti2** はごみ箱の `$I` ファイルと INFO2 の参考実装となり、libyal の **dtformats** の文書が両方の形式を説明しています。
 - ANSSI の **bmc-tools** と、その形式に関する CERT-FR の文書、BSI の **RdpCacheStitcher**、**Velociraptor** の RDPCache アーティファクト、**dissect.target** の RDP キャッシュ プラグインは、RDP ビットマップキャッシュの参考となりました。**FreeRDP** の永続ビットマップキャッシュとインターリーブ RLE デコーダーも参考にしています。
 

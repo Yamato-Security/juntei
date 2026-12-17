@@ -92,6 +92,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | Команда | Вхідний артефакт | Докладний посібник |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (разом із файлом `-wal`) | [Часова шкала Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Веб-браузери](../artifacts/browser.md) |
 
 ## Типи джерел і зміни форматів { #source-types-and-format-changes }

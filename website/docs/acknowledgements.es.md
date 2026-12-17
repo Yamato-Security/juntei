@@ -77,6 +77,10 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   prueba o comportamientos de referencia orientados a la recopilación en varios artefactos.
 - **Hindsight** de Obsidian Forensics y las definiciones de **SQLiteHunter** de Velocidex sirvieron de referencia
   para el historial, las descargas, las cookies y el historial de formularios de los navegadores.
+- El analizador `windows_timeline` de **Plaso**, la definición de **SQLiteHunter** de Velocidex para
+  ActivitiesCache y el plugin activitiescache de **dissect.target** sirvieron de referencia para la base de datos
+  de la Escala de tiempo de Windows, con Plaso y dissect.database como lecturas independientes; el DFIR Artifact
+  Museum aportó sus bases de datos de prueba públicas.
 - **rifiuti2** de Abel Cheung sirvió de referencia para los archivos `$I` e INFO2 de la Papelera de reciclaje, junto
   con la documentación **dtformats** de libyal sobre ambos formatos.
 - **bmc-tools** de la ANSSI y su boletín del CERT-FR sobre el formato, **RdpCacheStitcher** del BSI, el artefacto

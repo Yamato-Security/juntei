@@ -19,6 +19,7 @@ Juntei аналізує файли, уже зібрані з Windows. Викор
 | Журналювання доступу користувачів (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer і застарілий Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Індекс Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (від Windows 7 до 11 21H2; `Windows.db` і `Windows-gather.db` починаючи з 22H2) |
+| Часова шкала Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` разом із файлами `-wal` і `-shm` |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` до Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, а також файли `.msg`, де б їх не було збережено |
 | Веб-браузери | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` та папки профілів інших браузерів |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` та інші розташування користувача/системи |
@@ -47,6 +48,9 @@ Juntei аналізує файли, уже зібрані з Windows. Викор
 - Збирайте бази даних браузерів разом із файлами `-wal` поруч із ними (`places.sqlite-wal`,
   `cookies.sqlite-wal`): найновіші зміни, а також старіші версії сторінок, з яких відновлюються видалені
   записи, зберігаються там лише до контрольної точки браузера.
+- Збирайте `ActivitiesCache.db` разом із файлом `ActivitiesCache.db-wal` поруч із ним. Служба тримає
+  найновіші дії у файлі `-wal`, а у Windows 11 там можуть бути всі таблиці, тоді як файл бази даних —
+  порожня сторінка.
 - Збирайте всю папку `WebCache`: Windows тримає `WebCacheV01.dat` відкритим, поки користувач у системі,
   а його найновіші зміни є лише в журналах транзакцій `V01*.log`, які Juntei не відтворює.
 - Збирайте всю папку `Applications\Windows` Windows Search з образу, тіньової копії тому або після зупинки

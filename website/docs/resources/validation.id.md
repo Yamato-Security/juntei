@@ -113,6 +113,27 @@ Firefox 140, serta database uji riwayat formulir milik ys-browser-parser. Seluru
 dua halaman dan dua kunjungan yang dihapus dari riwayat Firefox 140, beserta waktu, URL, dan judulnya, serta
 entri formulir terhapus pada database uji.
 
+## Linimasa Windows { #windows-timeline }
+
+`parse-sqlite activities-cache` membaca `ActivitiesCache.db` dengan pembaca SQLite milik
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), dengan menerapkan berkas `-wal`.
+Perintah ini dibandingkan pada tiga database publik milik DFIR Artifact Museum (dua dari Windows 10 dan satu
+dari Windows 11, yang seluruh tabelnya berada di berkas `-wal`) serta pada database sintetis:
+
+- dengan pustaka `sqlite3` milik Python yang membaca salinan setiap database beserta berkas `-wal`-nya, dan
+  field yang didekode secara terpisah: seluruh 2.637 nilai dari 84 aktivitas cocok, begitu pula seluruh 285
+  nilai dari catatan sintetis;
+- dengan pembaca SQLite dan WAL milik `dissect.database` sendiri: seluruh 1.255 nilai yang dibandingkan cocok;
+- dengan parser `windows_timeline` milik Plaso: 33 peristiwa penggunaan aplikasinya memiliki waktu mulai,
+  aplikasi, dan durasi yang sama, dan 44 peristiwa lainnya memiliki waktu mulai, nama tampilan, dan deskripsi
+  yang sama (dibaca dari salinan tanpa aktivitas pengaturan, yang payload base64-nya menghentikan kueri Plaso).
+
+Setiap keadaan yang sudah di-commit dalam berkas `-wal` database museum tersebut (57 dan 146 commit) juga
+dibaca dengan `sqlite3`: tidak ada aktivitas yang dihapus di dalamnya, dan Juntei tidak memulihkan satu pun.
+Versi baris lama yang disimpan log adalah keadaan sebelumnya dari aktivitas yang masih ada di tabel. Pada
+database sintetis, aktivitas yang dihapus dan operasi yang telah diunggah adalah dua baris yang dipulihkan
+Juntei.
+
 ## Internet Explorer dan Edge lama (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` membaca `WebCacheV01.dat` dengan

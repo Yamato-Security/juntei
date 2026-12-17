@@ -150,6 +150,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: ごみ箱
         Windows Search Index: Windows Search のインデックス
+        Windows Timeline: Windows タイムライン
         File and Folder Opening: ファイルとフォルダのオープン
         LNK Shortcuts: LNK のショートカット
         Microsoft Office: Microsoft Office
@@ -286,6 +287,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: 資源回收筒
         Windows Search Index: Windows Search 索引
+        Windows Timeline: Windows 時間軸
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -383,6 +385,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: 휴지통
         Windows Search Index: Windows Search 색인
+        Windows Timeline: Windows 타임라인
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -480,6 +483,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Papierkorb
         Windows Search Index: Windows-Search-Index
+        Windows Timeline: Windows-Zeitachse
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -577,6 +581,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Geri Dönüşüm Kutusu
         Windows Search Index: Windows Search Dizini
+        Windows Timeline: Windows Zaman Çizelgesi
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -674,6 +679,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Corbeille
         Windows Search Index: Index de Windows Search
+        Windows Timeline: Chronologie Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -771,6 +777,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Papelera de reciclaje
         Windows Search Index: Índice de Windows Search
+        Windows Timeline: Escala de tiempo de Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -868,6 +875,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Lixeira
         Windows Search Index: Índice do Windows Search
+        Windows Timeline: Linha do tempo do Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -965,6 +973,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Кошик
         Windows Search Index: Індекс Windows Search
+        Windows Timeline: Часова шкала Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1062,6 +1071,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: रीसायकल बिन
         Windows Search Index: Windows Search इंडेक्स
+        Windows Timeline: Windows टाइमलाइन
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1159,6 +1169,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Keranjang Sampah (Recycle Bin)
         Windows Search Index: Indeks Windows Search
+        Windows Timeline: Linimasa Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1256,6 +1267,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: အမှိုက်ပုံး (Recycle Bin)
         Windows Search Index: Windows Search အညွှန်း
+        Windows Timeline: Windows အချိန်လိုင်း
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1353,6 +1365,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: ถังรีไซเคิล
         Windows Search Index: ดัชนี Windows Search
+        Windows Timeline: ไทม์ไลน์ของ Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1450,6 +1463,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: سلة المحذوفات
         Windows Search Index: فهرس Windows Search
+        Windows Timeline: المخطط الزمني لـ Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1501,6 +1515,7 @@ nav:
           - Prefetch: artifacts/prefetch.md
           - SRUM: artifacts/srum.md
           - UserAssist: artifacts/userassist.md
+          - Windows Timeline: artifacts/activities-cache.md
       - File System and File Existence:
           - Master File Table ($MFT): artifacts/mft.md
           - NTFS Transaction Log ($LogFile): artifacts/logfile.md

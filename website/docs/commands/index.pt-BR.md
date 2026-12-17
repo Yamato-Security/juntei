@@ -96,6 +96,7 @@ continua mantendo os registros nativos.
 
 | Comando | Artefato de entrada | Guia detalhado |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (com seu arquivo `-wal`) | [Linha do tempo do Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navegadores web](../artifacts/browser.md) |
 
 ## Tipos de fonte e mudanças de formato { #source-types-and-format-changes }

@@ -69,6 +69,10 @@ Juntei इसलिए अस्तित्व में है क्यों
   संग्रह-केंद्रित संदर्भ व्यवहार प्रदान किया।
 - Obsidian Forensics का **Hindsight** और Velocidex की **SQLiteHunter** definitions browser history,
   downloads, cookies और form history के लिए संदर्भ रहीं।
+- **Plaso** का `windows_timeline` parser, Velocidex की **SQLiteHunter** ActivitiesCache definition और
+  **dissect.target** का activitiescache plugin Windows टाइमलाइन database के लिए संदर्भ रहे, और Plaso तथा
+  dissect.database ने स्वतंत्र readings दीं; DFIR Artifact Museum ने अपने सार्वजनिक test databases उपलब्ध
+  कराए।
 - Abel Cheung का **rifiuti2**, libyal के **dtformats** में दोनों formats के documentation के साथ,
   रीसायकल बिन की `$I` files और INFO2 के लिए संदर्भ रहा।
 - ANSSI का **bmc-tools** और इस format पर उसका CERT-FR bulletin, BSI का **RdpCacheStitcher**,

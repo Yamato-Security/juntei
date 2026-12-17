@@ -72,6 +72,10 @@ kendisine başvurun.
   karşılaştırmaları, test kanıtları veya toplama odaklı referans davranış sağlamıştır.
 - Obsidian Forensics'in **Hindsight** aracı ve Velocidex'in **SQLiteHunter** tanımları, tarayıcı
   geçmişi, indirmeler, çerezler ve form geçmişi için referans olmuştur.
+- **Plaso**'nun `windows_timeline` ayrıştırıcısı, Velocidex'in **SQLiteHunter** ActivitiesCache tanımı ve
+  **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
+  olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
+  test veritabanlarını sağlamıştır.
 - Abel Cheung'un **rifiuti2** aracı, libyal'ın her iki biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
   Kutusu `$I` dosyaları ve INFO2 için referans olmuştur.
 - ANSSI'nin **bmc-tools** aracı ve biçim hakkındaki CERT-FR bülteni, BSI'nin **RdpCacheStitcher** aracı,

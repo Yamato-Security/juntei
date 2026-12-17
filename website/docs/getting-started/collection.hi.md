@@ -19,6 +19,7 @@ Juntei Windows से पहले ही एकत्र की गई files �
 | User Access Logging (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer और लेगेसी Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search index | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 से 11 21H2 तक; 22H2 से `Windows.db` और `Windows-gather.db`) |
+| Windows टाइमलाइन | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db`, उसकी `-wal` और `-shm` files के साथ |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (Outlook 2010 से पहले `%LOCALAPPDATA%\Microsoft\Outlook\*.pst`), `%APPDATA%\Microsoft\Templates\*.oft`, और `.msg` files, वे जहाँ कहीं भी save की गई हों |
 | वेब ब्राउज़र | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` और अन्य browsers के profile folders |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` और अन्य उपयोगकर्ता/system स्थान |
@@ -47,6 +48,9 @@ Juntei Windows से पहले ही एकत्र की गई files �
 - Browser databases को उनके बगल वाली `-wal` files (`places.sqlite-wal`, `cookies.sqlite-wal`) के साथ
   संग्रहित करें: सबसे नए बदलाव, और वे पुराने page versions जिनसे deleted entries recover की जाती हैं, केवल
   तब तक वहाँ रहते हैं जब तक browser checkpoint नहीं करता।
+- `ActivitiesCache.db` को उसके बगल वाली `ActivitiesCache.db-wal` file के साथ संग्रहित करें। Service सबसे
+  नई activities `-wal` file में रखती है, और Windows 11 पर हर table वहीं हो सकती है जबकि database file एक
+  खाली page होती है।
 - पूरा `WebCache` folder संग्रहित करें: उपयोगकर्ता के logged on रहते Windows `WebCacheV01.dat` को खुला
   रखता है, और उसके सबसे नए बदलाव केवल `V01*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता।
 - Windows Search का पूरा `Applications\Windows` folder किसी image, volume shadow copy से, या `WSearch`

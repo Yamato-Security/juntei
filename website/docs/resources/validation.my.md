@@ -113,6 +113,29 @@ Chromium 150 နှင့် Firefox 140 တို့က ဖန်တီးထ�
 စာမျက်နှာ နှစ်ခုနှင့် visit နှစ်ခု (၎င်းတို့၏ အချိန်၊ URL နှင့် title များနှင့်အတူ) နှင့် test database များ၏ ဖျက်ထားသော
 form entry များ ဖြစ်ပါသည်။
 
+## Windows အချိန်လိုင်း { #windows-timeline }
+
+`parse-sqlite activities-cache` သည် `ActivitiesCache.db` ကို
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ၏ SQLite reader ဖြင့် `-wal` ဖိုင်ကို
+အသုံးချကာ ဖတ်ပါသည်။ ၎င်းကို DFIR Artifact Museum ၏ အများသုံး database သုံးခု (Windows 10 မှ နှစ်ခုနှင့် table
+အားလုံး `-wal` ဖိုင်ထဲတွင် ရှိသော Windows 11 မှ တစ်ခု) နှင့် synthetic database များပေါ်တွင် နှိုင်းယှဉ်ခဲ့ပါသည်:
+
+- Database တစ်ခုစီ၏ မိတ္တူကို ၎င်း၏ `-wal` ဖိုင်နှင့်အတူ ဖတ်သော Python ၏ `sqlite3` library နှင့် field များကို
+  သီးခြား decode လုပ်ပြီး နှိုင်းယှဉ်ခဲ့ရာ activity 84 ခု၏ value 2,637 ခု အားလုံးနှင့် synthetic record များ၏ value
+  285 ခု အားလုံး ကိုက်ညီခဲ့ပါသည်။
+- `dissect.database` ၏ ကိုယ်ပိုင် SQLite နှင့် WAL reader နှင့် နှိုင်းယှဉ်ရာ နှိုင်းယှဉ်ခဲ့သော value 1,255 ခု အားလုံး
+  ကိုက်ညီခဲ့ပါသည်။
+- Plaso ၏ `windows_timeline` parser နှင့် နှိုင်းယှဉ်ရာ ၎င်း၏ application-in-use event 33 ခုတွင် တူညီသော
+  စတင်ချိန်များ၊ application များနှင့် ကြာချိန်များ ရှိပြီး ၎င်း၏ အခြား event 44 ခုတွင် တူညီသော စတင်ချိန်များ၊
+  display name များနှင့် description များ ရှိပါသည် (base64 payload များက Plaso ၏ query ကို ရပ်တန့်စေသော setting
+  activity များကို ဖယ်ထားသည့် မိတ္တူများမှ ဖတ်ခဲ့ပါသည်)။
+
+Museum database များ၏ `-wal` ဖိုင်များရှိ commit လုပ်ထားသော state တိုင်း (commit 57 ခုနှင့် 146 ခု) ကိုလည်း
+`sqlite3` ဖြင့် ဖတ်ခဲ့ပါသည်: ၎င်းတို့တွင် မည်သည့် activity ကိုမျှ မဖျက်ခဲ့ဘဲ Juntei ကလည်း တစ်ခုမျှ ပြန်လည်မရယူပါ။
+Log များက ထိန်းသိမ်းထားသော row ဗားရှင်းဟောင်းများသည် table ထဲတွင် ရှိနေဆဲ activity များ၏ ယခင် state များ
+ဖြစ်ပါသည်။ Synthetic database တွင် ဖျက်ထားသော activity နှင့် upload လုပ်ပြီးသော operation တို့သည် Juntei
+ပြန်လည်ရယူသော row နှစ်ခု ဖြစ်ပါသည်။
+
 ## Internet Explorer နှင့် legacy Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` သည် `WebCacheV01.dat` ကို

@@ -68,6 +68,10 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   ที่เน้นการเก็บรวบรวมข้อมูลสำหรับอาร์ติแฟกต์หลายประเภท
 - **Hindsight** ของ Obsidian Forensics และนิยามของ **SQLiteHunter** ของ Velocidex เป็นข้อมูลอ้างอิงสำหรับ
   ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเบราว์เซอร์
+- พาร์เซอร์ `windows_timeline` ของ **Plaso**, นิยาม ActivitiesCache ของ **SQLiteHunter** ของ Velocidex
+  และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
+  โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
+  ให้ฐานข้อมูลทดสอบสาธารณะของตน
 - **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` และ INFO2 ของถังรีไซเคิล ร่วมกับเอกสาร
   **dtformats** ของ libyal ที่อธิบายทั้งสองรูปแบบ
 - **bmc-tools** ของ ANSSI และประกาศของ CERT-FR เกี่ยวกับรูปแบบนี้, **RdpCacheStitcher** ของ BSI,

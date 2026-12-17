@@ -74,6 +74,10 @@ cada projeto para conhecer sua licença.
   de teste ou comportamento de referência orientado à coleta para vários artefatos.
 - O **Hindsight**, da Obsidian Forensics, e as definições do **SQLiteHunter**, da Velocidex, serviram de
   referência para histórico, downloads, cookies e histórico de formulários de navegadores.
+- O analisador `windows_timeline` do **Plaso**, a definição do **SQLiteHunter**, da Velocidex, para o
+  ActivitiesCache e o plugin activitiescache do **dissect.target** serviram de referência para o banco de dados
+  da Linha do tempo do Windows, com o Plaso e o dissect.database como leituras independentes; o DFIR Artifact
+  Museum forneceu seus bancos de dados de teste públicos.
 - O **rifiuti2**, de Abel Cheung, serviu de referência para os arquivos `$I` e o INFO2 da Lixeira, junto com a
   documentação **dtformats** da libyal sobre os dois formatos.
 - O **bmc-tools** da ANSSI e seu boletim do CERT-FR sobre o formato, o **RdpCacheStitcher** do BSI, o artefato

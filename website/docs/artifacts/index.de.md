@@ -17,7 +17,8 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Welcher Name oder Zeitstempel existierte vor einer Metadatenänderung? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN-Journal](usn-journal.md), [$I30](i30.md) |
 | Wem gehört eine Datei, und wer darf sie ändern? | [$Secure:$SDS](secure-sds.md) mit [$MFT](mft.md) | [SAM](sam.md), Security-Ereignisprotokolle |
 | Auf welchem Volume befand sich das Ziel einer Verknüpfung oder Prefetch-Datei? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [USB-Geräte](usb.md) |
-| Was hat ein Benutzer geöffnet? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| Was hat ein Benutzer geöffnet? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows-Zeitachse](activities-cache.md), SRUM, Prefetch |
+| Welche Programme und Dateien hat ein Benutzer geöffnet, und wie lange wurden die Programme verwendet? | [Windows-Zeitachse](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Hat ein Programm eine große Datenmenge übertragen? | [SRUM](srum.md) | Telemetrie von Firewall, Proxy, DNS, Paketmitschnitten oder EDR |
 | Welche Websites hat ein Benutzer besucht, und was hat er heruntergeladen? | [Webbrowser](browser.md), [Internet Explorer und Edge Legacy](webcache.md) | Proxy- und DNS-Protokolle, `$MFT` und USN-Journal, Defender, SRUM |
 | Mit wem hat ein Benutzer E-Mails ausgetauscht, und was war angehängt? | [Outlook](outlook.md) | Protokolle von Mailservern und Gateways, `$MFT` und USN-Journal, Defender, LNK und Jump Lists |

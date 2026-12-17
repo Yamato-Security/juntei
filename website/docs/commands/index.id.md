@@ -92,6 +92,7 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 
 | Perintah | Artefak input | Panduan terperinci |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (beserta berkas `-wal`-nya) | [Linimasa Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Browser web](../artifacts/browser.md) |
 
 ## Tipe sumber dan perubahan format { #source-types-and-format-changes }

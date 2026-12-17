@@ -108,6 +108,25 @@ ys-browser-parser의 양식 기록 테스트 데이터베이스를 대상으로,
 삭제된 페이지 2개와 방문 2건이 그 시각, URL, 제목과 함께 복구되었고, 테스트 데이터베이스의 삭제된 양식 항목도
 복구되었습니다.
 
+## Windows 타임라인 { #windows-timeline }
+
+`parse-sqlite activities-cache`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)의 SQLite 리더로
+`ActivitiesCache.db`를 읽고 `-wal` 파일을 적용합니다. DFIR Artifact Museum의 공개 데이터베이스 3개(Windows 10의
+것 2개와, 모든 테이블이 `-wal` 파일에 있는 Windows 11의 것 1개)와 합성 데이터베이스를 대상으로 다음과
+비교했습니다.
+
+- 각 데이터베이스의 사본을 `-wal` 파일과 함께 읽은 Python `sqlite3` 라이브러리의 결과(필드는 별도로 디코딩):
+  활동 84개의 값 2,637개가 모두 일치했고, 합성 레코드의 값 285개도 모두 일치했습니다.
+- `dissect.database` 자체의 SQLite 및 WAL 리더: 비교한 값 1,255개가 모두 일치했습니다.
+- Plaso의 `windows_timeline` 파서: 사용 중인 애플리케이션을 나타내는 이벤트 33개는 시작 시간, 애플리케이션,
+  지속 시간이 같았고, 그 밖의 이벤트 44개는 시작 시간, 표시 이름, 설명이 같았습니다(설정 활동을 제외한
+  사본에서 읽었습니다. 설정 활동의 base64 페이로드 때문에 Plaso의 쿼리가 중단되기 때문입니다).
+
+박물관 데이터베이스의 `-wal` 파일에 커밋된 모든 상태(커밋 57회와 146회)도 `sqlite3`로 읽었습니다. 그 안에서
+삭제된 활동은 없었으며, Juntei도 아무것도 복구하지 않습니다. 로그가 보관하는 이전 행 버전은 테이블에 아직
+있는 활동의 이전 상태입니다. 합성 데이터베이스에서는 삭제된 활동과 업로드된 작업이 Juntei가 복구하는 두
+행입니다.
+
 ## Internet Explorer와 레거시 Edge(WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)로

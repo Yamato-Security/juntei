@@ -19,6 +19,7 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
 | User Access Logging (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer and legacy Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search index | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 to 11 21H2; `Windows.db` and `Windows-gather.db` from 22H2) |
+| Windows Timeline | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` with its `-wal` and `-shm` files |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` before Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, and `.msg` files wherever they were saved |
 | Web browsers | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` and the other browsers' profile folders |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` and other user/system locations |
@@ -47,6 +48,9 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
 - Collect browser databases with the `-wal` files beside them (`places.sqlite-wal`,
   `cookies.sqlite-wal`): the newest changes, and the older page versions deleted entries are
   recovered from, are only there until the browser checkpoints.
+- Collect `ActivitiesCache.db` with the `ActivitiesCache.db-wal` file beside it. The service keeps
+  the newest activities in the `-wal` file, and on Windows 11 every table can be there while the
+  database file is an empty page.
 - Collect the whole `WebCache` folder: Windows keeps `WebCacheV01.dat` open while the user is
   logged on, and its newest changes are only in the `V01*.log` transaction logs, which Juntei does
   not replay.

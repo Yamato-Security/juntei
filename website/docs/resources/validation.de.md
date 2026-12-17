@@ -113,6 +113,28 @@ wiederhergestellt, wo Einträge gelöscht worden waren: die zwei Seiten und zwei
 Firefox 140 gelöscht worden waren, mit ihren Zeiten, URLs und Titeln, sowie die gelöschten Formulareinträge der
 Testdatenbanken.
 
+## Windows-Zeitachse { #windows-timeline }
+
+`parse-sqlite activities-cache` liest `ActivitiesCache.db` mit dem SQLite-Leser von
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) und wendet dabei die `-wal`-Datei an.
+Es wurde anhand der drei öffentlichen Datenbanken des DFIR Artifact Museum (zwei von Windows 10 und eine von
+Windows 11, deren Tabellen alle in der `-wal`-Datei stehen) sowie anhand synthetischer Datenbanken verglichen:
+
+- mit der Python-Bibliothek `sqlite3`, die eine Kopie jeder Datenbank mit ihrer `-wal`-Datei las, wobei die Felder
+  separat dekodiert wurden: Alle 2.637 Werte der 84 Aktivitäten stimmten überein, ebenso alle 285 Werte der
+  synthetischen Datensätze;
+- mit dem eigenen SQLite- und WAL-Leser von `dissect.database`: Alle 1.255 verglichenen Werte stimmten überein;
+- mit dem `windows_timeline`-Parser von Plaso: Seine 33 Ereignisse zu verwendeten Anwendungen haben dieselben
+  Startzeiten, Anwendungen und Dauern, seine 44 übrigen Ereignisse dieselben Startzeiten, Anzeigenamen und
+  Beschreibungen (gelesen aus Kopien ohne die Einstellungsaktivitäten, an deren Base64-Payloads die Abfrage von
+  Plaso scheitert).
+
+Außerdem wurde jeder festgeschriebene Zustand der `-wal`-Dateien der Museumsdatenbanken (57 und 146 Commits) mit
+`sqlite3` gelesen: In ihnen wurde keine Aktivität gelöscht, und Juntei stellt keine wieder her. Die älteren
+Zeilenversionen, die die Logs aufbewahren, sind frühere Zustände von Aktivitäten, die noch in der Tabelle stehen.
+In der synthetischen Datenbank sind die gelöschte Aktivität und der hochgeladene Vorgang die beiden Zeilen, die
+Juntei wiederherstellt.
+
 ## Internet Explorer und Edge Legacy (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` liest `WebCacheV01.dat` mit

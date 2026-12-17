@@ -92,6 +92,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | Command | Input आर्टिफ़ैक्ट | विस्तृत मार्गदर्शिका |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (उसकी `-wal` file के साथ) | [Windows टाइमलाइन](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [वेब ब्राउज़र](../artifacts/browser.md) |
 
 ## स्रोत types और format में बदलाव { #source-types-and-format-changes }

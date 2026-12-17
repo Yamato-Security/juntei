@@ -69,6 +69,10 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   sammlungsorientiertes Referenzverhalten für mehrere Artefakte.
 - **Hindsight** von Obsidian Forensics und die **SQLiteHunter**-Definitionen von Velocidex dienten als Referenz
   für Browserverlauf, Downloads, Cookies und Formularverlauf.
+- Der `windows_timeline`-Parser von **Plaso**, die **SQLiteHunter**-Definition von Velocidex für ActivitiesCache
+  und das activitiescache-Plugin von **dissect.target** dienten als Referenzen für die Datenbank der
+  Windows-Zeitachse, mit Plaso und dissect.database als unabhängigen Lesarten; das DFIR Artifact Museum stellte
+  seine öffentlichen Testdatenbanken bereit.
 - **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien und INFO2 des Papierkorbs, ergänzt durch die
   **dtformats**-Dokumentation von libyal zu beiden Formaten.
 - **bmc-tools** der ANSSI und ihr CERT-FR-Bulletin zum Format, **RdpCacheStitcher** des BSI, das RDPCache-Artefakt

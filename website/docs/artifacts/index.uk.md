@@ -17,7 +17,8 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Яке ім'я або часова позначка існували до зміни метаданих? | [$LogFile](logfile.md) | [$MFT](mft.md), [журнал USN](usn-journal.md), [$I30](i30.md) |
 | Кому належить файл і хто може його змінювати? | [$Secure:$SDS](secure-sds.md) разом із [$MFT](mft.md) | [SAM](sam.md), журнали подій Security |
 | На якому томі була ціль ярлика або файлу Prefetch? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [пристрої USB](usb.md) |
-| Що відкривав користувач? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| Що відкривав користувач? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Часова шкала Windows](activities-cache.md), SRUM, Prefetch |
+| Які програми й файли відкривав користувач і як довго використовувалися програми? | [Часова шкала Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Чи передавала програма великий обсяг даних? | [SRUM](srum.md) | Телеметрія брандмауера, проксі, DNS, пакетів або EDR |
 | Які вебсайти відвідував користувач і що він завантажував? | [Веб-браузери](browser.md), [Internet Explorer і застарілий Edge](webcache.md) | Журнали проксі та DNS, `$MFT` і журнал USN, Defender, SRUM |
 | З ким користувач обмінювався електронними листами і що було у вкладеннях? | [Outlook](outlook.md) | Журнали поштового сервера та поштового шлюзу, `$MFT` і журнал USN, Defender, LNK і Jump Lists |

@@ -92,6 +92,7 @@ komutları çağırır ve sonuçları ve günlükleri bilgisayara ve inceleme ka
 
 | Komut | Girdi artefaktı | Ayrıntılı kılavuz |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (`-wal` dosyasıyla birlikte) | [Windows Zaman Çizelgesi](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web Tarayıcıları](../artifacts/browser.md) |
 
 ## Kaynak türleri ve biçim değişiklikleri { #source-types-and-format-changes }

@@ -19,6 +19,7 @@
 | تسجيل وصول المستخدمين (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer وEdge القديم (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | فهرس Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` ‏(من Windows 7 حتى 11 21H2؛ و`Windows.db` و`Windows-gather.db` بدءًا من 22H2) |
+| المخطط الزمني لـ Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` مع ملفي `-wal` و`-shm` الخاصين به |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`، `%USERPROFILE%\Documents\Outlook Files\*.pst` ‏(`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` قبل Outlook 2010)، `%APPDATA%\Microsoft\Templates\*.oft`، وملفات `.msg` أينما حُفظت |
 | متصفحات الويب | `%LOCALAPPDATA%\Google\Chrome\User Data\`، و`%LOCALAPPDATA%\Microsoft\Edge\User Data\`، و`%APPDATA%\Mozilla\Firefox\Profiles\`، ومجلدات ملفات التعريف الخاصة بالمتصفحات الأخرى |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` ومواقع أخرى للمستخدم/النظام |
@@ -46,6 +47,8 @@
 - اجمع قواعد بيانات المتصفحات مع ملفات `-wal` المجاورة لها (`places.sqlite-wal`،
   `cookies.sqlite-wal`): فأحدث التغييرات، وإصدارات الصفحات الأقدم التي تُستعاد منها الإدخالات المحذوفة،
   لا توجد هناك إلا إلى أن ينفذ المتصفح نقطة تحقق (checkpoint).
+- اجمع `ActivitiesCache.db` مع ملف `ActivitiesCache.db-wal` المجاور له. فالخدمة تحتفظ بأحدث الأنشطة في
+  ملف `-wal`، وفي Windows 11 قد تكون كل الجداول هناك بينما ملف قاعدة البيانات صفحة فارغة.
 - اجمع مجلد `WebCache` بأكمله: فـ Windows يُبقي `WebCacheV01.dat` مفتوحًا ما دام المستخدم مسجلًا دخوله،
   ولا توجد أحدث تغييراته إلا في سجلات المعاملات `V01*.log`، التي لا يعيد Juntei تشغيلها.
 - اجمع مجلد `Applications\Windows` الخاص بـ Windows Search بأكمله من صورة، أو من نسخة ظل لوحدة التخزين، أو بعد

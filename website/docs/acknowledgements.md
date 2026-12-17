@@ -73,6 +73,10 @@ embedded in Juntei; consult each project for its license.
   collection-oriented reference behavior across several artifacts.
 - Obsidian Forensics' **Hindsight** and Velocidex's **SQLiteHunter** definitions were references
   for browser history, downloads, cookies and form history.
+- **Plaso**'s `windows_timeline` parser, Velocidex's **SQLiteHunter** ActivitiesCache definition and
+  **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
+  with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
+  public test databases.
 - Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files and INFO2, with libyal's
   **dtformats** documentation of both formats.
 - ANSSI's **bmc-tools** and its CERT-FR bulletin on the format, BSI's **RdpCacheStitcher**,
