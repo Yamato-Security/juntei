@@ -334,6 +334,18 @@ struct Gather {
     problems: Vec<String>,
 }
 
+impl Gather {
+    /// Both generations of the index use one tick for an unset time. Preserve
+    /// the sentinel in the raw gatherer columns without creating a 1601 event.
+    fn modified(&mut self, ticks: u64) -> Json {
+        if ticks <= 1 {
+            return json!(ticks);
+        }
+        self.last_modified = Some(ticks);
+        json!(crate::registry::filetime(ticks))
+    }
+}
+
 /// One indexed property of an item.
 struct Property {
     /// The property ID that prefixes the column name from Windows 8 on.
@@ -649,10 +661,7 @@ fn read_gathers(db: &Database<'_>, problems: &mut Vec<String>) -> HashMap<i64, G
             let json = if name.eq_ignore_ascii_case("LastModified") {
                 // The gatherer writes this FILETIME big-endian, in every version.
                 match value.as_bytes().and_then(filetime_be) {
-                    Some(ticks) => {
-                        gather.last_modified = Some(ticks);
-                        json!(crate::registry::filetime(ticks))
-                    }
+                    Some(ticks) => gather.modified(ticks),
                     None => json_value(value),
                 }
             } else {
@@ -1566,15 +1575,23 @@ pub fn run(opts: &WindowsSearchOptions, command: Command) -> i32 {
         }
         (None, None) => unreachable!("clap requires -f or -d"),
     };
-    // Every file read, the write-ahead logs too: none may become the output.
-    let read_files: Vec<PathBuf> = inputs.iter().flat_map(Input::read_paths).collect();
     let database_files = inputs
         .iter()
         .map(|input| input.files().len())
         .sum::<usize>();
     let sink =
         match crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
-            read_files.clone()
+            inputs
+                .iter()
+                .flat_map(|input| match input {
+                    Input::Ese(source) => vec![source.path.clone()],
+                    Input::Sqlite(pair) => pair
+                        .files()
+                        .into_iter()
+                        .flat_map(|source| crate::browser::sqlite_inputs(&source.path))
+                        .collect(),
+                })
+                .collect()
         }) {
             Ok(sink) => sink,
             Err(msg) => {
@@ -1593,8 +1610,9 @@ pub fn run(opts: &WindowsSearchOptions, command: Command) -> i32 {
         }
     };
     if !data_on_stdout {
-        let total: u64 = read_files
+        let total: u64 = inputs
             .iter()
+            .flat_map(Input::read_paths)
             .map(|path| path.metadata().map_or(0, |m| m.len()))
             .sum();
         p_label(

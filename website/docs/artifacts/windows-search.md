@@ -162,7 +162,7 @@ Windows Search index is reported and skipped. The other databases are still read
 | `DateCreated`, `DateModified`, `DateAccessed` | The file's times as the indexer copied them (UTC). |
 | `ItemDate` | `System_ItemDate`: the item's own date, such as a message's sent time or a photo's date taken; for a file usually its modification time to the second. |
 | `GatherTime` | `System_Search_GatherTime`: when the indexer read the item (UTC). |
-| `GatherLastModified` | The gatherer row's `LastModified`: the item's modification time when the crawler queued it (UTC). |
+| `GatherLastModified` | The gatherer row's `LastModified`: the item's modification time when the crawler queued it (UTC). Zero and one tick indicate an unset time and remain only in the raw gatherer data. |
 | `Title`, `Author` | `System_Title` and `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary`: the beginning of the item's text. |
 | `CompName` | `System_ComputerName`: the computer the index belongs to. |
@@ -176,7 +176,7 @@ Windows Search index is reported and skipped. The other databases are still read
 | `PropertyCount` | How many properties the property store holds for the item. |
 | `OtherProperties` | Every other property, as `Name=Value` separated by `; `. |
 | `SourceFile` | The database read, relative to the input directory, or its name with `-f`. For the SQLite index, `Windows.db`, or `Windows-gather.db` when it is read alone. |
-| `Problems` | Values that did not decode, times that are no times, duplicate rows, and damage. Do not suppress. |
+| `Problems` | Values that did not decode, times that are no times, duplicate rows, and damage. Do not suppress. Check the database warnings for missing WAL files or ignored frames. A missing WAL can be normal after a checkpoint. |
 
 JSON and JSONL keep the same fields with typed values: numbers stay numbers and missing values are
 `null`. Instead of `OtherProperties` they have `Properties`, every property of the item with its

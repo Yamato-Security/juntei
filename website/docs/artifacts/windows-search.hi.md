@@ -159,7 +159,7 @@ items, folders, deleted चिह्नित items, प्रति store items
 | `DateCreated`, `DateModified`, `DateAccessed` | फ़ाइल के समय जैसे indexer ने उन्हें copy किया (UTC)। |
 | `ItemDate` | `System_ItemDate`: item की अपनी date, जैसे किसी message का sent time या किसी photo की date taken; फ़ाइल के लिए आमतौर पर second तक उसका modification time। |
 | `GatherTime` | `System_Search_GatherTime`: जब indexer ने item को पढ़ा (UTC)। |
-| `GatherLastModified` | Gatherer row का `LastModified`: item का modification time जब crawler ने उसे queue में डाला (UTC)। |
+| `GatherLastModified` | Gatherer row का `LastModified`: item का modification time जब crawler ने उसे queue में डाला (UTC)। शून्य या एक टिक का मतलब है कि समय तय नहीं है। यह केवल संग्रहकर्ता के मूल डेटा में रहता है। |
 | `Title`, `Author` | `System_Title` और `System_Author`। |
 | `AutoSummary` | `System_Search_AutoSummary`: item के text की शुरुआत। |
 | `CompName` | `System_ComputerName`: वह computer जिसका यह index है। |
@@ -173,7 +173,7 @@ items, folders, deleted चिह्नित items, प्रति store items
 | `PropertyCount` | Property store में item के लिए कितनी properties हैं। |
 | `OtherProperties` | बाकी हर property, `; ` से अलग की गई `Name=Value` के रूप में। |
 | `SourceFile` | पढ़ा गया database, input directory के सापेक्ष, या `-f` के साथ उसका नाम। SQLite index के लिए `Windows.db`, या `Windows-gather.db` जब वह अकेले पढ़ा जाए। |
-| `Problems` | जो values decode नहीं हुईं, जो समय समय नहीं हैं, duplicate rows, और क्षति। इसे दबाएँ नहीं। |
+| `Problems` | जो values decode नहीं हुईं, जो समय समय नहीं हैं, duplicate rows, और क्षति। इसे दबाएँ नहीं। गायब WAL फ़ाइलों या छोड़े गए फ़्रेमों के लिए डेटाबेस की चेतावनियाँ देखें। चेकपॉइंट के बाद WAL का न होना सामान्य हो सकता है। |
 
 JSON और JSONL यही fields typed values के साथ रखते हैं: संख्याएँ संख्या ही रहती हैं और लापता values
 `null` होती हैं। `OtherProperties` के बजाय उनमें `Properties` होता है: item की हर property, उसके नाम,

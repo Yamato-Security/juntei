@@ -163,7 +163,7 @@ tetap dibaca.
 | `DateCreated`, `DateModified`, `DateAccessed` | Waktu berkas sebagaimana disalin pengindeks (UTC). |
 | `ItemDate` | `System_ItemDate`: tanggal milik item itu sendiri, seperti waktu kirim sebuah pesan atau tanggal pengambilan sebuah foto; untuk berkas biasanya waktu modifikasinya hingga ke detik. |
 | `GatherTime` | `System_Search_GatherTime`: saat pengindeks membaca item (UTC). |
-| `GatherLastModified` | `LastModified` pada baris gatherer: waktu modifikasi item saat crawler memasukkannya ke antrean (UTC). |
+| `GatherLastModified` | `LastModified` pada baris gatherer: waktu modifikasi item saat crawler memasukkannya ke antrean (UTC). Nol atau satu tick berarti waktu belum diatur. Nilai ini hanya disimpan dalam data mentah pengumpul. |
 | `Title`, `Author` | `System_Title` dan `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary`: awal teks item. |
 | `CompName` | `System_ComputerName`: komputer pemilik indeks. |
@@ -177,7 +177,7 @@ tetap dibaca.
 | `PropertyCount` | Berapa banyak properti yang dimuat property store untuk item tersebut. |
 | `OtherProperties` | Setiap properti lainnya, sebagai `Name=Value` yang dipisahkan dengan `; `. |
 | `SourceFile` | Database yang dibaca, relatif terhadap direktori masukan, atau namanya bila memakai `-f`. Untuk indeks SQLite, `Windows.db`, atau `Windows-gather.db` bila berkas itu dibaca tersendiri. |
-| `Problems` | Nilai yang tidak dapat didekode, waktu yang bukan waktu, baris duplikat, dan kerusakan. Jangan disembunyikan. |
+| `Problems` | Nilai yang tidak dapat didekode, waktu yang bukan waktu, baris duplikat, dan kerusakan. Jangan disembunyikan. Periksa peringatan basis data tentang berkas WAL yang hilang atau frame yang diabaikan. Tidak adanya WAL setelah checkpoint bisa jadi normal. |
 
 JSON dan JSONL mempertahankan field yang sama dengan nilai bertipe: angka tetap angka dan nilai yang hilang
 menjadi `null`. Sebagai ganti `OtherProperties`, keduanya memiliki `Properties`, yaitu setiap properti item

@@ -931,8 +931,8 @@ fn auto_parse_saves_the_index_under_file_existence_and_the_timelines() {
             "Indexed item last accessed (file system time recorded by Windows Search)",
             291,
         ),
-        // only for an item the property store has no modification time for
-        ("Indexed item last modified (gatherer record)", 3),
+        // All three gatherer-only fallback times in this sample are one-tick placeholders.
+        ("Indexed item last modified (gatherer record)", 0),
     ];
     for (label, count) in expected {
         assert_eq!(
@@ -941,7 +941,12 @@ fn auto_parse_saves_the_index_under_file_existence_and_the_timelines() {
             "{label}\n{types:?}"
         );
     }
-    assert_eq!(events.len(), 322 + 318 + 291 + 291 + 3, "{types:?}");
+    assert_eq!(events.len(), 322 + 318 + 291 + 291, "{types:?}");
+    assert!(
+        !events
+            .iter()
+            .any(|e| e["Timestamp"].as_str().unwrap().starts_with("1601-"))
+    );
     let first = events
         .iter()
         .find(|e| e["SourceField"] == "DateModified" && e["Details"]["InputRecord"] == 1)

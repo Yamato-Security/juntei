@@ -160,7 +160,7 @@ Windows Search é relatado e ignorado. Os demais bancos de dados continuam sendo
 | `DateCreated`, `DateModified`, `DateAccessed` | Os horários do arquivo como o indexador os copiou (UTC). |
 | `ItemDate` | `System_ItemDate`: a data própria do item, como o horário de envio de uma mensagem ou a data em que uma foto foi tirada; para um arquivo, normalmente seu horário de modificação com precisão de segundos. |
 | `GatherTime` | `System_Search_GatherTime`: quando o indexador leu o item (UTC). |
-| `GatherLastModified` | O `LastModified` da linha do coletor: o horário de modificação do item quando o rastreador o colocou na fila (UTC). |
+| `GatherLastModified` | O `LastModified` da linha do coletor: o horário de modificação do item quando o rastreador o colocou na fila (UTC). Zero ou um tick indica horário não definido e só aparece nos dados brutos do coletor. |
 | `Title`, `Author` | `System_Title` e `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary`: o início do texto do item. |
 | `CompName` | `System_ComputerName`: o computador ao qual o índice pertence. |
@@ -174,7 +174,7 @@ Windows Search é relatado e ignorado. Os demais bancos de dados continuam sendo
 | `PropertyCount` | Quantas propriedades o repositório de propriedades contém para o item. |
 | `OtherProperties` | Todas as outras propriedades, como `Name=Value` separadas por `; `. |
 | `SourceFile` | O banco de dados lido, relativo ao diretório de entrada, ou o seu nome com `-f`. Para o índice SQLite, o `Windows.db`, ou o `Windows-gather.db` quando ele é lido sozinho. |
-| `Problems` | Valores que não decodificaram, horários que não são horários, linhas duplicadas e danos. Não suprima. |
+| `Problems` | Valores que não decodificaram, horários que não são horários, linhas duplicadas e danos. Não suprima. Confira os avisos do banco de dados sobre arquivos WAL ausentes ou quadros ignorados. A ausência do WAL pode ser normal após um ponto de verificação. |
 
 JSON e JSONL mantêm os mesmos campos com valores tipados: números continuam sendo números e valores ausentes são
 `null`. Em vez de `OtherProperties`, eles têm `Properties`, cada propriedade do item com seu nome, identificador

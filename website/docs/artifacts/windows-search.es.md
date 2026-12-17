@@ -159,7 +159,7 @@ restantes, y el resumen indica lo que no se pudo leer. Un archivo llamado `Windo
 | `DateCreated`, `DateModified`, `DateAccessed` | Las horas del archivo tal como las copió el indizador (UTC). |
 | `ItemDate` | `System_ItemDate`: la fecha propia del elemento, como la hora de envío de un mensaje o la fecha de captura de una foto; en un archivo, normalmente su hora de modificación con precisión de segundos. |
 | `GatherTime` | `System_Search_GatherTime`: cuándo leyó el indizador el elemento (UTC). |
-| `GatherLastModified` | El `LastModified` de la fila del recopilador: la hora de modificación del elemento cuando el rastreador lo puso en cola (UTC). |
+| `GatherLastModified` | El `LastModified` de la fila del recopilador: la hora de modificación del elemento cuando el rastreador lo puso en cola (UTC). Cero o un tick indica una hora sin definir y solo se conserva en los datos originales del recopilador. |
 | `Title`, `Author` | `System_Title` y `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary`: el comienzo del texto del elemento. |
 | `CompName` | `System_ComputerName`: el equipo al que pertenece el índice. |
@@ -173,7 +173,7 @@ restantes, y el resumen indica lo que no se pudo leer. Un archivo llamado `Windo
 | `PropertyCount` | Cuántas propiedades contiene el almacén de propiedades para el elemento. |
 | `OtherProperties` | Todas las demás propiedades, como `Name=Value` separadas por `; `. |
 | `SourceFile` | La base de datos leída, relativa al directorio de entrada, o su nombre con `-f`. En el índice SQLite, `Windows.db`, o `Windows-gather.db` cuando se lee sola. |
-| `Problems` | Valores que no se decodificaron, horas que no son horas, filas duplicadas y daños. No lo suprima. |
+| `Problems` | Valores que no se decodificaron, horas que no son horas, filas duplicadas y daños. No lo suprima. Consulte las advertencias de la base de datos sobre archivos WAL ausentes y tramas omitidas. Es normal que el WAL no exista tras algunos puntos de control. |
 
 JSON y JSONL conservan los mismos campos con valores tipados: los números siguen siendo números y los valores ausentes son
 `null`. En lugar de `OtherProperties` tienen `Properties`, cada propiedad del elemento con su nombre, su

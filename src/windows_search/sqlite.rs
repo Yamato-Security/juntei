@@ -173,7 +173,8 @@ impl Pair {
         self.files()
             .into_iter()
             .flat_map(|source| {
-                std::iter::once(source.path.clone()).chain(crate::browser::wal_of(&source.path))
+                std::iter::once(source.path.clone())
+                    .chain(crate::browser::companion(&source.path, "-wal"))
             })
             .collect()
     }
@@ -247,7 +248,7 @@ fn load(source: &Source, problems: &mut Vec<String>) -> Result<Loaded, Skip> {
             "not an SQLite database (no SQLite signature)".into(),
         ));
     }
-    let wal = match crate::browser::wal_of(&source.path) {
+    let wal = match crate::browser::companion(&source.path, "-wal") {
         Some(path) => match open(&path) {
             Ok(wal) => Some(wal),
             Err(Skip::NotIndex(_)) => None,
@@ -276,9 +277,23 @@ impl Loaded {
 fn database_problems(source: &Source, db: &Database<'_>, problems: &mut Vec<String>) {
     let name = source.shown.rsplit('/').next().unwrap_or(&source.shown);
     problems.extend(db.problems.iter().map(|p| format!("{name}: {p}")));
-    if let Some(wal) = &db.wal
-        && wal.valid_frames > wal.committed_frames
-    {
+    let Some(wal) = &db.wal else {
+        if (db.header.write_version == 2 || db.header.read_version == 2)
+            && crate::browser::companion(&source.path, "-wal").is_none()
+        {
+            problems.push(format!(
+                "{name}-wal: missing. This database uses WAL mode. Changes since the last checkpoint may be absent"
+            ));
+        }
+        return;
+    };
+    if wal.valid_frames < wal.total_frames {
+        problems.push(format!(
+            "{name}-wal: ignored {} of {} frames from the first checksum or salt mismatch. These may be stale or damaged",
+            wal.total_frames - wal.valid_frames, wal.total_frames
+        ));
+    }
+    if wal.valid_frames > wal.committed_frames {
         problems.push(format!(
             "{name}-wal: {} frames after the last commit (a transaction that never committed) are not applied",
             wal.valid_frames - wal.committed_frames
@@ -429,10 +444,12 @@ pub(super) fn parse(
         _ => None,
     };
     if tables.is_none() && gather_from.is_none_or(|(db, _)| db.table(GATHER_TABLE).is_none()) {
-        return Err(Skip::NotIndex(
-            "no Windows Search property store (SystemIndex_1_PropertyStore) or gatherer table (SystemIndex_Gthr)"
-                .into(),
-        ));
+        let mut why = "no Windows Search property store (SystemIndex_1_PropertyStore) or gatherer table (SystemIndex_Gthr)".to_string();
+        if !problems.is_empty() {
+            why.push_str(". ");
+            why.push_str(&problems.join(". "));
+        }
+        return Err(Skip::NotIndex(why));
     }
     if tables.is_some() && gather_from.is_none() {
         problems.push(format!(
@@ -556,109 +573,92 @@ fn walk<'d>(db: &'d Database<'_>, table: &Table) -> Result<Walk<'d>, String> {
     }
 }
 
-/// Where each declared column of a `WITHOUT ROWID` table is in its records: the columns of the
-/// `PRIMARY KEY (…)` constraint first, then the others in declared order. Without such a
-/// constraint (a column's own `PRIMARY KEY`), the declared order.
+/// WITHOUT ROWID stores the primary key first, including an inline column key.
 fn record_order(table: &Table) -> Vec<usize> {
-    let declared = table.columns.len();
-    let key: Vec<usize> = table
-        .sql
-        .as_deref()
-        .map(primary_key_names)
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|name| {
-            table
-                .columns
-                .iter()
-                .position(|column| column.name.eq_ignore_ascii_case(name))
-        })
-        .collect();
-    let mut stored: Vec<usize> = key.clone();
-    stored.extend((0..declared).filter(|index| !key.contains(index)));
-    // `stored[i]` is the column at record position i; invert it.
-    let mut order = vec![0; declared];
-    for (position, column) in stored.into_iter().enumerate() {
-        order[column] = position;
+    let mut order = vec![usize::MAX; table.columns.len()];
+    let mut next = 0;
+    for name in primary_key_names(table.sql.as_deref().unwrap_or_default()) {
+        if let Some(index) = column(table, &name)
+            && order[index] == usize::MAX
+        {
+            order[index] = next;
+            next += 1;
+        }
+    }
+    for offset in &mut order {
+        if *offset == usize::MAX {
+            *offset = next;
+            next += 1;
+        }
     }
     order
 }
 
-/// The column names of a `CREATE TABLE` statement's `PRIMARY KEY (…)` table constraint.
+/// Read the key columns from the table definition. The page reader exposes column
+/// names but has no rowid alias to identify the key of a WITHOUT ROWID table.
+/// Only look for PRIMARY KEY at declaration depth, excluding comments, quoted
+/// identifiers and literal text in DEFAULT or CHECK expressions.
 fn primary_key_names(sql: &str) -> Vec<String> {
-    let upper = sql.to_ascii_uppercase();
-    let mut from = 0;
-    while let Some(found) = upper[from..].find("PRIMARY") {
-        let at = from + found;
-        from = at + "PRIMARY".len();
-        let rest = upper[from..].trim_start();
-        let Some(after_key) = rest.strip_prefix("KEY") else {
-            continue;
-        };
-        let open_at = upper.len() - after_key.trim_start().len();
-        if !upper[open_at..].starts_with('(') {
-            continue;
-        }
-        let mut depth = 0;
-        let mut terms = Vec::new();
-        let mut term = String::new();
-        let mut quote: Option<char> = None;
-        for c in sql[open_at..].chars() {
-            match (quote, c) {
-                (Some(q), _) if c == q => {
-                    quote = None;
-                    term.push(c);
-                }
-                (Some(_), _) => term.push(c),
-                (None, '"' | '`' | '\'') => {
-                    quote = Some(c);
-                    term.push(c);
-                }
-                (None, '[') => {
-                    quote = Some(']');
-                    term.push(c);
-                }
-                (None, '(') => {
-                    depth += 1;
-                    if depth > 1 {
-                        term.push(c);
+    static TOKEN: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(
+            r#"--[^\n]*|(?s:/\*.*?\*/)|"(?:[^"]|"")*"|'(?:[^']|'')*'|`(?:[^`]|``)*`|\[[^\]]*\]|[\w$]+|[(),]"#,
+        ).expect("SQLite declaration token pattern")
+    });
+    let mut tokens = TOKEN
+        .find_iter(sql)
+        .map(|m| m.as_str())
+        .filter(|s| !s.starts_with("--") && !s.starts_with("/*"))
+        .peekable();
+    let mut depth = 0usize;
+    let mut first = None;
+    while let Some(token) = tokens.next() {
+        match token {
+            "(" => depth += 1,
+            ")" if depth <= 1 => break,
+            ")" => depth -= 1,
+            "," if depth == 1 => first = None,
+            _ if depth == 1 => {
+                first.get_or_insert(token);
+                if token.eq_ignore_ascii_case("PRIMARY")
+                    && tokens.peek().is_some_and(|t| t.eq_ignore_ascii_case("KEY"))
+                {
+                    tokens.next();
+                    if tokens.next() != Some("(") {
+                        return first.map(unquote).into_iter().collect();
                     }
-                }
-                (None, ')') => {
-                    depth -= 1;
-                    if depth == 0 {
-                        terms.push(std::mem::take(&mut term));
-                        break;
+                    // Each table-key term starts with a column identifier,
+                    // optionally followed by a collation and sort order.
+                    let mut names = Vec::new();
+                    let mut start = true;
+                    for t in tokens {
+                        match t {
+                            ")" => break,
+                            "," => start = true,
+                            _ if start => {
+                                names.push(unquote(t));
+                                start = false;
+                            }
+                            _ => {}
+                        }
                     }
-                    term.push(c);
+                    return names;
                 }
-                (None, ',') if depth == 1 => terms.push(std::mem::take(&mut term)),
-                (None, _) => term.push(c),
             }
+            _ => {}
         }
-        return terms.iter().filter_map(|t| first_identifier(t)).collect();
     }
     Vec::new()
 }
 
-/// The first name in a term such as `FileName COLLATE "…" ASC`, unquoted.
-fn first_identifier(term: &str) -> Option<String> {
-    let term = term.trim_start();
-    let (open, close) = match term.chars().next()? {
-        '"' => ('"', '"'),
-        '`' => ('`', '`'),
-        '[' => ('[', ']'),
-        '\'' => ('\'', '\''),
-        _ => {
-            let name: String = term
-                .chars()
-                .take_while(|c| !c.is_whitespace() && *c != ',')
-                .collect();
-            return (!name.is_empty()).then_some(name);
+fn unquote(token: &str) -> String {
+    match token.as_bytes().first() {
+        Some(b'[') => token[1..token.len() - 1].to_string(),
+        Some(b'"' | b'\'' | b'`') => {
+            let quote = &token[..1];
+            token[1..token.len() - 1].replace(&quote.repeat(2), quote)
         }
-    };
-    let inner = term.strip_prefix(open)?;
-    inner.find(close).map(|end| inner[..end].to_string())
+        _ => token.to_string(),
+    }
 }
 
 /// The index of the column named `name` (case ignored).
@@ -756,11 +756,14 @@ fn read_gathers(db: &Database<'_>, file: &str, problems: &mut Vec<String>) -> Ha
             let json = match value {
                 Value::Blob(bytes) if name.eq_ignore_ascii_case("LastModified") => {
                     match gather_time(bytes, &mut gather.problems) {
-                        Some(ticks) => {
-                            gather.last_modified = Some(ticks);
-                            json!(crate::registry::filetime(ticks))
+                        Some(ticks) => gather.modified(ticks),
+                        None => {
+                            gather.problems.push(format!(
+                                "GatherLastModified: expected 8 bytes, got {}. Kept as hexadecimal",
+                                bytes.len()
+                            ));
+                            json!(hex(bytes))
                         }
-                        None => json!(hex(bytes)),
                     }
                 }
                 _ => gather_value(column, value),
@@ -1015,6 +1018,7 @@ enum Class {
     /// A floating-point number of this many bytes.
     Float(usize),
     Text,
+    NarrowText,
     Guid,
     /// A vector of strings.
     Strings,
@@ -1046,7 +1050,8 @@ impl Class {
             VT_UI8 => Class::Integer(8, false),
             VT_R4 => Class::Float(4),
             VT_R8 | VT_DATE => Class::Float(8),
-            VT_LPWSTR | VT_BSTR | VT_LPSTR => Class::Text,
+            VT_LPWSTR | VT_BSTR => Class::Text,
+            VT_LPSTR => Class::NarrowText,
             VT_CLSID => Class::Guid,
             _ => Class::Stored,
         }
@@ -1121,7 +1126,9 @@ fn decode(
         (Class::Bool, Value::Blob(bytes)) if bytes.len() == 2 => {
             Some((json!(bytes.iter().any(|b| *b != 0)), None))
         }
-        (Class::Integer(width, signed), Value::Integer(n)) => {
+        // Accept signed and unsigned representations of the same bits. Reject
+        // values that would lose high bits when narrowed to the declared width.
+        (Class::Integer(width, signed), Value::Integer(n)) if fits_integer(*n, width) => {
             Some((integer(*n, width, signed), None))
         }
         (Class::Integer(width, signed), Value::Blob(bytes)) if bytes.len() == width => {
@@ -1130,19 +1137,25 @@ fn decode(
             let n = i64::from_le_bytes(eight);
             Some((integer(n, width, signed), None))
         }
-        (Class::Float(_), Value::Real(f)) => Some((json!(*f), None)),
+        (Class::Float(_), Value::Real(f)) if f.is_finite() => Some((json!(*f), None)),
         (Class::Float(_), Value::Integer(n)) => Some((json!(*n as f64), None)),
-        (Class::Float(8), Value::Blob(bytes)) if bytes.len() == 8 => Some((
-            json!(f64::from_le_bytes(bytes[..].try_into().expect("8 bytes"))),
-            None,
-        )),
-        (Class::Float(4), Value::Blob(bytes)) if bytes.len() == 4 => Some((
-            json!(f64::from(f32::from_le_bytes(
-                bytes[..].try_into().expect("4 bytes")
-            ))),
-            None,
-        )),
-        (Class::Text, Value::Text(text)) => Some((json!(text), None)),
+        (Class::Float(8), Value::Blob(bytes)) if bytes.len() == 8 => {
+            let f = f64::from_le_bytes(bytes[..].try_into().expect("8 bytes"));
+            f.is_finite().then(|| (json!(f), None))
+        }
+        (Class::Float(4), Value::Blob(bytes)) if bytes.len() == 4 => {
+            let f = f32::from_le_bytes(bytes[..].try_into().expect("4 bytes"));
+            f.is_finite().then(|| (json!(f64::from(f)), None))
+        }
+        (Class::Text | Class::NarrowText, Value::Text(text)) => Some((json!(text), None)),
+        // VT_LPSTR uses a Windows code page that the index does not specify.
+        // Preserve ambiguous bytes rather than guessing the source's locale.
+        (Class::NarrowText, Value::Blob(bytes)) if bytes.is_ascii() => {
+            let text = std::str::from_utf8(bytes)
+                .expect("ASCII")
+                .trim_end_matches('\0');
+            (!text.contains('\0')).then(|| (json!(text), None))
+        }
         (Class::Text, Value::Blob(bytes)) => utf16_text(bytes).map(|text| (json!(text), None)),
         (Class::Guid, Value::Blob(bytes)) => <[u8; 16]>::try_from(&bytes[..])
             .ok()
@@ -1160,6 +1173,15 @@ fn decode(
         ));
         (storage_json(value), None)
     })
+}
+
+fn fits_integer(n: i64, width: usize) -> bool {
+    match width {
+        1 => (i64::from(i8::MIN)..=i64::from(u8::MAX)).contains(&n),
+        2 => (i64::from(i16::MIN)..=i64::from(u16::MAX)).contains(&n),
+        4 => (i64::from(i32::MIN)..=i64::from(u32::MAX)).contains(&n),
+        _ => true,
+    }
 }
 
 /// An integer of a variant type `width` bytes wide: an unsigned one that SQLite or the bytes
@@ -1227,6 +1249,7 @@ fn storage_json(value: &Value) -> Json {
     match value {
         Value::Null => Json::Null,
         Value::Integer(n) => json!(n),
+        Value::Real(f) if !f.is_finite() => json!(f.to_string()),
         Value::Real(f) => json!(*f),
         Value::Text(text) => json!(text),
         Value::Blob(bytes) => json!(hex(bytes)),
@@ -1328,6 +1351,16 @@ mod tests {
             &["a", "b"],
         );
         assert_eq!(record_order(&column_key), [0, 1]);
+        let inline = table(
+            "CREATE TABLE SystemIndex_Gthr (FileName TEXT, DocumentID INTEGER PRIMARY KEY, ScopeID INTEGER) WITHOUT ROWID",
+            &["FileName", "DocumentID", "ScopeID"],
+        );
+        assert_eq!(record_order(&inline), [1, 0, 2]);
+        let quoted = table(
+            r#"CREATE TABLE t (a DEFAULT 'PRIMARY KEY (a)', b decimal(6,2), "c""d" TEXT CONSTRAINT pk PrImArY /* a */ KEY DESC) WITHOUT ROWID"#,
+            &["a", "b", "c\"d"],
+        );
+        assert_eq!(record_order(&quoted), [1, 2, 0]);
     }
 
     #[test]
@@ -1472,6 +1505,41 @@ mod tests {
         let (_, time) = d!("System_DateModified", VT_FILETIME, Value::Blob(be));
         assert_eq!(time.as_deref(), Some("2022-05-07T05:24:54.092373300Z"));
         assert_eq!(problems.len(), 1);
+    }
+
+    #[test]
+    fn narrow_text_and_nonrepresentable_property_values() {
+        let mut problems = Vec::new();
+        let mut read = |vt, value| decode("Test", vt, &value, &mut problems).0;
+        assert_eq!(
+            read(VT_LPSTR, Value::Blob(b"report.txt\0".to_vec())),
+            "report.txt"
+        );
+        assert_eq!(read(VT_UI1, Value::Integer(-1)), 255);
+        assert_eq!(read(VT_I1, Value::Integer(255)), -1);
+        assert_eq!(read(VT_UI2, Value::Integer(65535)), 65535);
+        assert!(problems.is_empty());
+        for (vt, value, expected) in [
+            (VT_UI1, Value::Integer(256), json!(256)),
+            (VT_I2, Value::Integer(-32769), json!(-32769)),
+            (VT_UI4, Value::Integer(1 << 32), json!(1_u64 << 32)),
+            (VT_LPSTR, Value::Blob(vec![0x82, 0xA0]), json!("82A0")),
+            (
+                VT_R4,
+                Value::Blob(f32::INFINITY.to_le_bytes().to_vec()),
+                json!("0000807F"),
+            ),
+            (
+                VT_R8,
+                Value::Blob(f64::NAN.to_le_bytes().to_vec()),
+                json!(hex(&f64::NAN.to_le_bytes())),
+            ),
+            (VT_R8, Value::Real(f64::NEG_INFINITY), json!("-inf")),
+        ] {
+            problems.clear();
+            assert_eq!(decode("Test", vt, &value, &mut problems).0, expected);
+            assert_eq!(problems.len(), 1);
+        }
     }
 
     #[test]

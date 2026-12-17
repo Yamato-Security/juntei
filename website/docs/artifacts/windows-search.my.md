@@ -168,7 +168,7 @@ gatherer တွင်သာ ရှိသော item များနှင့် 
 | `DateCreated`, `DateModified`, `DateAccessed` | Indexer ကူးယူခဲ့သည့်အတိုင်း ဖိုင်၏ အချိန်များ (UTC)။ |
 | `ItemDate` | `System_ItemDate`- message တစ်ခု၏ ပေးပို့ချိန် သို့မဟုတ် ဓာတ်ပုံတစ်ပုံ၏ ရိုက်ကူးသည့်ရက်စွဲကဲ့သို့ item ၏ ကိုယ်ပိုင် ရက်စွဲ။ ဖိုင်တစ်ခုအတွက် များသောအားဖြင့် စက္ကန့်အထိ ၎င်း၏ ပြင်ဆင်ချိန်။ |
 | `GatherTime` | `System_Search_GatherTime`- indexer က item ကို ဖတ်ခဲ့သည့်အချိန် (UTC)။ |
-| `GatherLastModified` | Gatherer row ၏ `LastModified`- crawler က ၎င်းကို queue ထဲ ထည့်ခဲ့ချိန်က item ၏ ပြင်ဆင်ချိန် (UTC)။ |
+| `GatherLastModified` | Gatherer row ၏ `LastModified`- crawler က ၎င်းကို queue ထဲ ထည့်ခဲ့ချိန်က item ၏ ပြင်ဆင်ချိန် (UTC)။ သုည သို့မဟုတ် တစ် tick ဆိုလျှင် အချိန်မသတ်မှတ်ထားပါ။ ထိုတန်ဖိုးကို စုဆောင်းသူ၏ မူရင်းဒေတာတွင်သာ ထားသည်။ |
 | `Title`, `Author` | `System_Title` နှင့် `System_Author`။ |
 | `AutoSummary` | `System_Search_AutoSummary`- item ၏ စာသား အစပိုင်း။ |
 | `CompName` | `System_ComputerName`- အညွှန်း ပိုင်ဆိုင်သော ကွန်ပျူတာ။ |
@@ -182,7 +182,7 @@ gatherer တွင်သာ ရှိသော item များနှင့် 
 | `PropertyCount` | Item အတွက် property store တွင် ပါဝင်သော property အရေအတွက်။ |
 | `OtherProperties` | အခြား property တိုင်း၊ `; ` ဖြင့် ခြားထားသော `Name=Value` အဖြစ်။ |
 | `SourceFile` | ဖတ်ခဲ့သော database၊ input directory မှ relative path သို့မဟုတ် `-f` ဖြင့်ဆိုလျှင် ၎င်း၏ အမည်။ SQLite အညွှန်းအတွက် `Windows.db`၊ သို့မဟုတ် `Windows-gather.db` ကို သီးခြား ဖတ်သည့်အခါ ၎င်း။ |
-| `Problems` | Decode မလုပ်နိုင်ခဲ့သော value များ၊ အချိန်မဟုတ်သော အချိန်များ၊ ထပ်နေသော row များနှင့် ပျက်စီးမှု။ ဖုံးကွယ်မထားပါနှင့်။ |
+| `Problems` | Decode မလုပ်နိုင်ခဲ့သော value များ၊ အချိန်မဟုတ်သော အချိန်များ၊ ထပ်နေသော row များနှင့် ပျက်စီးမှု။ ဖုံးကွယ်မထားပါနှင့်။ WAL ဖိုင်ပျောက်နေခြင်းနှင့် ကျော်ထားသော frame များအတွက် ဒေတာဘေ့စ်သတိပေးချက်များကို စစ်ဆေးပါ။ checkpoint ပြီးနောက် WAL မရှိခြင်းမှာ ပုံမှန်ဖြစ်နိုင်သည်။ |
 
 JSON နှင့် JSONL သည် type ပါသော value များဖြင့် တူညီသော field များကို ထိန်းသိမ်းသည်- နံပါတ်များသည် နံပါတ်အဖြစ် ကျန်ပြီး
 ပျောက်နေသော value များသည် `null` ဖြစ်သည်။ `OtherProperties` အစား ၎င်းတို့တွင် `Properties` ပါသည်- item ၏

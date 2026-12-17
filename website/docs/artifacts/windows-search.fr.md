@@ -163,7 +163,7 @@ n'est pas un index Windows Search est signalé et ignoré. Les autres bases de d
 | `DateCreated`, `DateModified`, `DateAccessed` | Les dates du fichier telles que l'indexeur les a copiées (UTC). |
 | `ItemDate` | `System_ItemDate` : la date propre de l'élément, comme la date d'envoi d'un message ou la date de prise de vue d'une photo ; pour un fichier, généralement sa date de modification à la seconde près. |
 | `GatherTime` | `System_Search_GatherTime` : le moment où l'indexeur a lu l'élément (UTC). |
-| `GatherLastModified` | Le `LastModified` de la ligne du collecteur : la date de modification de l'élément lorsque le robot d'indexation l'a mis en file d'attente (UTC). |
+| `GatherLastModified` | Le `LastModified` de la ligne du collecteur : la date de modification de l'élément lorsque le robot d'indexation l'a mis en file d'attente (UTC). Une valeur de zéro ou un tick indique une heure non définie et figure uniquement dans les données brutes du collecteur. |
 | `Title`, `Author` | `System_Title` et `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary` : le début du texte de l'élément. |
 | `CompName` | `System_ComputerName` : l'ordinateur auquel l'index appartient. |
@@ -177,7 +177,7 @@ n'est pas un index Windows Search est signalé et ignoré. Les autres bases de d
 | `PropertyCount` | Le nombre de propriétés que le magasin de propriétés contient pour l'élément. |
 | `OtherProperties` | Toutes les autres propriétés, sous la forme `Name=Value` séparées par `; `. |
 | `SourceFile` | La base de données lue, relative au répertoire d'entrée, ou son nom avec `-f`. Pour l'index SQLite, `Windows.db`, ou `Windows-gather.db` lorsqu'elle est lue seule. |
-| `Problems` | Valeurs qui n'ont pas pu être décodées, dates qui n'en sont pas, lignes en double et dommages. Ne les masquez pas. |
+| `Problems` | Valeurs qui n'ont pas pu être décodées, dates qui n'en sont pas, lignes en double et dommages. Ne les masquez pas. Consultez les avertissements de la base concernant les fichiers WAL manquants et les trames ignorées. L’absence du WAL peut être normale après un point de contrôle. |
 
 JSON et JSONL conservent les mêmes champs avec des valeurs typées : les nombres restent des nombres et les valeurs
 manquantes valent `null`. À la place de `OtherProperties`, ils contiennent `Properties`, chaque propriété de

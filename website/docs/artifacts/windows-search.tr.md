@@ -163,7 +163,7 @@ dizini olmayan bir dosya raporlanır ve atlanır. Diğer veritabanları yine de 
 | `DateCreated`, `DateModified`, `DateAccessed` | Dizin oluşturucunun kopyaladığı hâliyle dosyanın zamanları (UTC). |
 | `ItemDate` | `System_ItemDate`: öğenin kendi tarihi; örneğin bir iletinin gönderilme zamanı veya bir fotoğrafın çekilme tarihi; bir dosya için genellikle saniye hassasiyetinde değiştirme zamanı. |
 | `GatherTime` | `System_Search_GatherTime`: dizin oluşturucunun öğeyi okuduğu zaman (UTC). |
-| `GatherLastModified` | Toplayıcı satırının `LastModified` değeri: tarayıcı öğeyi kuyruğa aldığında öğenin değiştirme zamanı (UTC). |
+| `GatherLastModified` | Toplayıcı satırının `LastModified` değeri: tarayıcı öğeyi kuyruğa aldığında öğenin değiştirme zamanı (UTC). Sıfır veya bir tik, zamanın ayarlanmadığını gösterir ve yalnızca toplayıcının ham verilerinde kalır. |
 | `Title`, `Author` | `System_Title` ve `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary`: öğenin metninin başlangıcı. |
 | `CompName` | `System_ComputerName`: dizinin ait olduğu bilgisayar. |
@@ -177,7 +177,7 @@ dizini olmayan bir dosya raporlanır ve atlanır. Diğer veritabanları yine de 
 | `PropertyCount` | Özellik deposunun öğe için tuttuğu özellik sayısı. |
 | `OtherProperties` | Diğer tüm özellikler, `; ` ile ayrılmış `Name=Value` biçiminde. |
 | `SourceFile` | Okunan veritabanı; girdi dizinine göre göreli yolu veya `-f` ile yalnızca adı. SQLite dizini için `Windows.db`, tek başına okunduğunda ise `Windows-gather.db`. |
-| `Problems` | Kodu çözülemeyen değerler, zaman olmayan zamanlar, yinelenen satırlar ve hasar. Gizlemeyin. |
+| `Problems` | Kodu çözülemeyen değerler, zaman olmayan zamanlar, yinelenen satırlar ve hasar. Gizlemeyin. Eksik WAL dosyaları ve atlanan çerçeveler için veritabanı uyarılarını inceleyin. Denetim noktasından sonra WAL dosyasının bulunmaması normal olabilir. |
 
 JSON ve JSONL aynı alanları türlü değerlerle tutar: sayılar sayı olarak kalır ve eksik değerler `null`
 olur. `OtherProperties` yerine `Properties` alanını içerirler; bu alan öğenin her özelliğini adı, sayısal

@@ -106,7 +106,7 @@ Juntei は、インデックス化された項目ごとに 1 つのレコード�
 | `DateCreated`, `DateModified`, `DateAccessed` | インデクサーがコピーした時点のファイルの日時 (UTC)。 |
 | `ItemDate` | `System_ItemDate`: 項目自身の日付。メッセージの送信時刻や写真の撮影日時などで、ファイルの場合は通常、秒単位の更新日時です。 |
 | `GatherTime` | `System_Search_GatherTime`: インデクサーが項目を読み取った日時 (UTC)。 |
-| `GatherLastModified` | ギャザラーの行の `LastModified`: クローラーが項目をキューに入れた時点の更新日時 (UTC)。 |
+| `GatherLastModified` | ギャザラーの行の `LastModified`: クローラーが項目をキューに入れた時点の更新日時 (UTC)。0 または 1 ティックは時刻未設定を表し、収集処理の生データにのみ残る。 |
 | `Title`, `Author` | `System_Title` と `System_Author`。 |
 | `AutoSummary` | `System_Search_AutoSummary`: 項目の本文の冒頭。 |
 | `CompName` | `System_ComputerName`: インデックスが属するコンピューター。 |
@@ -120,7 +120,7 @@ Juntei は、インデックス化された項目ごとに 1 つのレコード�
 | `PropertyCount` | プロパティ ストアがその項目について保持するプロパティの数。 |
 | `OtherProperties` | そのほかのすべてのプロパティ。`; ` で区切った `Name=Value` の形式です。 |
 | `SourceFile` | 読み取ったデータベース。入力ディレクトリからの相対パス、`-f` の場合はファイル名です。SQLite のインデックスでは `Windows.db`、または単独で読み取った場合の `Windows-gather.db` です。 |
-| `Problems` | デコードできなかった値、時刻ではない時刻、重複する行、破損。省略しないでください。 |
+| `Problems` | デコードできなかった値、時刻ではない時刻、重複する行、破損。省略しないでください。WAL ファイルの欠落や無視されたフレームについては、データベースの警告を確認する。チェックポイントの後は WAL がなくても正常な場合がある。 |
 
 JSON と JSONL は、同じフィールドを型付きの値で保持します。数値は数値のままで、ない値は `null` です。`OtherProperties` の代わりに `Properties` があり、項目のすべてのプロパティを名前、数値識別子、型 (ESE の列の型、または SQLite のインデックスでは `VT_LPWSTR` や `VT_FILETIME` などのバリアント型)、値とともに保持します。時刻については、読み取った時刻と並べて元の FILETIME のティック数を保持します。`Gather` はギャザラーの行の列を保持します。
 

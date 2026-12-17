@@ -106,7 +106,7 @@ Juntei 會為每個已建立索引的項目寫入一筆記錄，並以項目的�
 | `DateCreated`、`DateModified`、`DateAccessed` | 索引子複製當時的檔案時間（UTC）。 |
 | `ItemDate` | `System_ItemDate`：項目本身的日期，例如郵件的傳送時間或相片的拍攝日期；對檔案而言通常是精確到秒的修改時間。 |
 | `GatherTime` | `System_Search_GatherTime`：索引子讀取該項目的時間（UTC）。 |
-| `GatherLastModified` | 收集器資料列的 `LastModified`：編目器將該項目排入佇列時的修改時間（UTC）。 |
+| `GatherLastModified` | 收集器資料列的 `LastModified`：編目器將該項目排入佇列時的修改時間（UTC）。0 或 1 個刻度表示時間未設定，僅保留在收集器的原始資料中。 |
 | `Title`、`Author` | `System_Title` 與 `System_Author`。 |
 | `AutoSummary` | `System_Search_AutoSummary`：項目文字的開頭。 |
 | `CompName` | `System_ComputerName`：索引所屬的電腦。 |
@@ -120,7 +120,7 @@ Juntei 會為每個已建立索引的項目寫入一筆記錄，並以項目的�
 | `PropertyCount` | 屬性存放區為該項目保存的屬性數量。 |
 | `OtherProperties` | 其他所有屬性，以 `Name=Value` 表示並以 `; ` 分隔。 |
 | `SourceFile` | 所讀取的資料庫，為相對於輸入目錄的路徑；使用 `-f` 時則為其檔名。對 SQLite 索引而言為 `Windows.db`，或在單獨讀取時為 `Windows-gather.db`。 |
-| `Problems` | 無法解碼的值、不是時間的時間、重複的資料列，以及損毀。請勿隱藏。 |
+| `Problems` | 無法解碼的值、不是時間的時間、重複的資料列，以及損毀。請勿隱藏。請查看資料庫是否警告 WAL 檔案遺失或有框架被忽略。執行檢查點後沒有 WAL 可能是正常現象。 |
 
 JSON 與 JSONL 保留相同的欄位，但值帶有型別：數字維持為數字，缺少的值為 `null`。它們以 `Properties` 取代 `OtherProperties`，其中包含該項目的每一個屬性及其名稱、數值識別碼、型別（ESE 的資料行型別，或 SQLite 索引中的 variant 型別，例如 `VT_LPWSTR` 或 `VT_FILETIME`）與值；對時間而言，則會在其解讀出的時間旁保留原始的 FILETIME tick 數。`Gather` 保存收集器資料列的各資料行。
 

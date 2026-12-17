@@ -208,7 +208,15 @@ fn windows_11_22h2_pair_matches_sqlite3_and_leaves_the_sources_unchanged() {
         ] {
             assert!(r.all().contains(line), "{kind}: {line}\n{}", r.all());
         }
-        assert!(!r.all().contains("problems"), "{kind}: {}", r.all());
+        // The museum ships WAL-mode databases without the logs. They might
+        // be checkpointed, so warn about the gap without rejecting any rows.
+        assert!(r.all().contains("Windows.db-wal: missing"), "{}", r.all());
+        assert!(
+            r.all().contains("Windows-gather.db-wal: missing"),
+            "{}",
+            r.all()
+        );
+        assert!(r.all().contains("Database problems: 2"), "{}", r.all());
     }
     let header = std::fs::read_to_string(&out).unwrap();
     assert_eq!(header.lines().next().unwrap(), ESE_HEADER);
@@ -298,6 +306,10 @@ fn windows_11_22h2_pair_matches_sqlite3_and_leaves_the_sources_unchanged() {
             .map(Result::unwrap)
             .collect();
     assert_eq!(pretty, lines);
+    let root = lines.iter().find(|r| r["DocumentID"] == 3).unwrap();
+    assert_eq!(root["Gather"]["LastModified"], 1);
+    assert!(root["GatherLastModified"].is_null());
+    assert!(row(&rows, "3")["GatherLastModified"].is_empty());
     assert_eq!(lines.len(), rows.len());
     for (csv_row, record) in rows.iter().zip(&lines) {
         let object = record.as_object().unwrap();
@@ -565,6 +577,56 @@ fn write_ahead_logs_are_read_without_writing_and_undecodable_values_are_reported
 }
 
 #[test]
+fn bad_wal_checksums_report_each_affected_database_and_keep_readable_items() {
+    let temp = tempfile::tempdir().unwrap();
+    for (corrupt_store, corrupt_gather, expected) in [
+        (false, false, 4),
+        (true, false, 4),
+        (false, true, 3),
+        (true, true, 1),
+    ] {
+        synthetic(temp.path(), true);
+        for (corrupt, name) in [
+            (corrupt_store, "Windows.db-wal"),
+            (corrupt_gather, "Windows-gather.db-wal"),
+        ] {
+            if corrupt {
+                let path = temp.path().join(name);
+                let mut wal = std::fs::read(&path).unwrap();
+                wal[100] ^= 1; // Inside the first frame, length and header intact.
+                std::fs::write(path, wal).unwrap();
+            }
+        }
+        let before = snapshot(temp.path());
+        let r = run(&[
+            "parse-sqlite",
+            "windows-search",
+            "-d",
+            arg(temp.path()),
+            "-t",
+            "jsonl",
+        ]);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        let items = jsonl(&r.stdout);
+        assert_eq!(items.len(), expected);
+        assert_eq!(items[0]["PropertyCount"], 12);
+        assert_eq!(
+            r.stderr.contains("Windows.db-wal: ignored 1 of 1"),
+            corrupt_store,
+            "{}",
+            r.stderr
+        );
+        assert_eq!(
+            r.stderr.contains("Windows-gather.db-wal: ignored 2 of 2"),
+            corrupt_gather,
+            "{}",
+            r.stderr
+        );
+        assert_eq!(snapshot(temp.path()), before);
+    }
+}
+
+#[test]
 fn each_command_names_the_other_for_the_other_format() {
     let temp = tempfile::tempdir().unwrap();
     let edb = unpack("plaso/Windows.edb", &temp.path().join("old"), "Windows.edb");
@@ -783,6 +845,7 @@ fn auto_parse_writes_both_formats_to_one_table_and_the_timeline() {
     let mut types: BTreeMap<(&str, &str), usize> = BTreeMap::new();
     for event in &events {
         assert_eq!(event["Artifact"], "windows-search");
+        assert!(!event["Timestamp"].as_str().unwrap().starts_with("1601-"));
         if event["SourceFile"] == SOURCE_FILE {
             *types
                 .entry((
@@ -815,8 +878,8 @@ fn auto_parse_writes_both_formats_to_one_table_and_the_timeline() {
             ),
             567,
         ),
-        // the winrt root, whose property store holds no modification time
-        (("HOST1", "Indexed item last modified (gatherer record)"), 1),
+        // The WinRT root's one-tick placeholder is not a file modification.
+        (("HOST1", "Indexed item last modified (gatherer record)"), 0),
         (("HOST2", "Item indexed by Windows Search"), 3),
         (
             ("HOST2", "Indexed activity history start (Windows Search)"),
@@ -841,4 +904,44 @@ fn auto_parse_writes_both_formats_to_one_table_and_the_timeline() {
         .unwrap();
     assert_eq!(activity["Timestamp"], "2024-03-02T10:00:00.000000000Z");
     assert_eq!(activity["Details"]["ActivityApp"], "Notepad");
+}
+
+#[test]
+fn clobber_refuses_database_companions_and_their_aliases() {
+    let temp = tempfile::tempdir().unwrap();
+    synthetic(temp.path(), true);
+    let db = temp.path().join("Windows.db");
+    for base in ["Windows.db", "Windows-gather.db"] {
+        for suffix in ["", "-wal", "-SHM", "-Journal"] {
+            let path = temp.path().join(format!("{base}{suffix}"));
+            if !path.exists() {
+                std::fs::write(&path, b"preserve this companion").unwrap();
+            }
+            let before = sha256(&path);
+            let alias = temp.path().join(format!("{base}{suffix}-report.csv"));
+            std::fs::hard_link(&path, &alias).unwrap();
+            let check = |out: &Path| {
+                let r = run(&[
+                    "parse-sqlite",
+                    "windows-search",
+                    "-f",
+                    arg(&db),
+                    "-C",
+                    "-o",
+                    arg(out),
+                ]);
+                assert_eq!(r.code, 1, "{}", r.all());
+                assert!(r.all().contains("also an input file"), "{}", r.all());
+                assert_eq!(sha256(&path), before);
+            };
+            check(&path);
+            check(&alias);
+            #[cfg(unix)]
+            {
+                let link = temp.path().join(format!("{base}{suffix}-link.csv"));
+                std::os::unix::fs::symlink(&path, &link).unwrap();
+                check(&link);
+            }
+        }
+    }
 }

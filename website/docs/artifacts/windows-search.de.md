@@ -162,7 +162,7 @@ namens `Windows.edb` oder `Windows.db`, die kein Windows-Search-Index ist, wird 
 | `DateCreated`, `DateModified`, `DateAccessed` | Die Zeiten der Datei, wie der Indexer sie übernommen hat (UTC). |
 | `ItemDate` | `System_ItemDate`: das eigene Datum des Elements, etwa die Sendezeit einer Nachricht oder das Aufnahmedatum eines Fotos; bei einer Datei meist ihre Änderungszeit auf die Sekunde genau. |
 | `GatherTime` | `System_Search_GatherTime`: Zeitpunkt, zu dem der Indexer das Element gelesen hat (UTC). |
-| `GatherLastModified` | `LastModified` der Gatherer-Zeile: die Änderungszeit des Elements, als der Crawler es eingereiht hat (UTC). |
+| `GatherLastModified` | `LastModified` der Gatherer-Zeile: die Änderungszeit des Elements, als der Crawler es eingereiht hat (UTC). Null oder ein Tick steht für eine nicht gesetzte Zeit und bleibt nur in den Rohdaten des Gatherers erhalten. |
 | `Title`, `Author` | `System_Title` und `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary`: der Anfang des Textes des Elements. |
 | `CompName` | `System_ComputerName`: der Computer, zu dem der Index gehört. |
@@ -176,7 +176,7 @@ namens `Windows.edb` oder `Windows.db`, die kein Windows-Search-Index ist, wird 
 | `PropertyCount` | Anzahl der Eigenschaften, die der Property Store für das Element enthält. |
 | `OtherProperties` | Alle übrigen Eigenschaften als `Name=Value`, getrennt durch `; `. |
 | `SourceFile` | Die gelesene Datenbank, relativ zum Eingabeverzeichnis, oder bei `-f` ihr Name. Beim SQLite-Index ist es `Windows.db` oder, wenn sie allein gelesen wird, `Windows-gather.db`. |
-| `Problems` | Werte, die sich nicht dekodieren ließen, Zeiten, die keine Zeiten sind, doppelte Zeilen und Beschädigungen. Nicht unterdrücken. |
+| `Problems` | Werte, die sich nicht dekodieren ließen, Zeiten, die keine Zeiten sind, doppelte Zeilen und Beschädigungen. Nicht unterdrücken. Die Datenbankwarnungen weisen auf fehlende WAL-Dateien und ignorierte Frames hin. Nach einem Checkpoint kann das Fehlen der WAL-Datei normal sein. |
 
 JSON und JSONL haben dieselben Felder mit typisierten Werten: Zahlen bleiben Zahlen, fehlende Werte sind
 `null`. Statt `OtherProperties` enthalten sie `Properties`, jede Eigenschaft des Elements mit ihrem Namen, ihrer
