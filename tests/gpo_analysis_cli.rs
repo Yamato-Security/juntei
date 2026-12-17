@@ -441,9 +441,16 @@ fn options_and_refusals() {
     assert_eq!(r.code, 0, "{}", r.out);
     let (_, affected) = csv_rows(&out.join("GPO-Affected.csv"));
     assert_eq!(affected.len(), 2, "one row per GPO");
-    // output inside the evidence is refused
+    // output inside an evidence directory that is searched is refused
     let inside = temp.path().join("NTDS/out");
-    let r = run(&["gpo-analysis", "-f", arg(&ntds), "-o", arg(&inside), "-K"]);
+    let r = run(&[
+        "gpo-analysis",
+        "-d",
+        arg(&temp.path().join("NTDS")),
+        "-o",
+        arg(&inside),
+        "-K",
+    ]);
     assert_eq!(r.code, 1);
     assert!(r.out.contains("must be outside the evidence"), "{}", r.out);
     // a directory without a database: the message auto-parse reads as "skipped"

@@ -35,7 +35,7 @@ const USER_GROUP_POLICY: &str = r"Software\Microsoft\Windows\CurrentVersion\Grou
 pub struct Applied {
     /// `Machine`, or the user's SID.
     pub scope: String,
-    /// `State`, `History`, `Shadow` or `User History`.
+    /// `State`, `History`, `Shadow`, `DataStore` or `User History`.
     pub list: String,
     /// The client-side extension of a History or Shadow list.
     pub extension: String,
@@ -81,6 +81,8 @@ impl Applied {
             "Disabled"
         } else if self.list == "State" {
             "Applied"
+        } else if self.list == "DataStore" {
+            "Cached"
         } else {
             "Processed by the extension"
         }
@@ -160,7 +162,9 @@ impl HostIndex {
                 continue;
             }
             let state = entries.iter().find(|a| a.list == "State" && a.key == key);
-            let other = entries.iter().find(|a| a.list != "State" && a.key == key);
+            let other = entries
+                .iter()
+                .find(|a| !matches!(a.list.as_str(), "State" | "DataStore") && a.key == key);
             let (status, version) = match (state, other) {
                 (Some(s), _) => (
                     match s.status() {
@@ -304,6 +308,7 @@ fn last_write(key: &registry::Key<'_>) -> Option<String> {
 fn entry(key: &registry::Key<'_>, base: &Applied) -> Applied {
     let gpo = string(key, "GPOID")
         .or_else(|| string(key, "GPOName"))
+        .or_else(|| string(key, "szName"))
         .unwrap_or_default();
     let key_text = if is_guid(&gpo) {
         guid_key(&gpo)
@@ -372,6 +377,22 @@ pub fn read_software(hive: &registry::Hive, source: &str, host: &mut Host) {
             if let Some(list) = scope_key.subkey("GPO-List") {
                 for item in subkeys(&list) {
                     host.applied.push(entry(&item, &base(&scope, "State", "")));
+                }
+            }
+        }
+    }
+    // The registry side of the Group Policy cache, when Windows keeps one: an entry per cached
+    // GPO under the scope.
+    if let Some(store) = gp.subkey("DataStore") {
+        for scope_key in subkeys(&store) {
+            let scope = scope_key.name();
+            if scope != "Machine" && !scope.starts_with("S-1-") {
+                continue;
+            }
+            for item in subkeys(&scope_key) {
+                let applied = entry(&item, &base(&scope, "DataStore", ""));
+                if !applied.gpo.is_empty() {
+                    host.applied.push(applied);
                 }
             }
         }
@@ -700,6 +721,9 @@ mod tests {
         sw.text(&h, "DisplayName", "Default Domain Policy");
         sw.text(&h, "Link", "LDAP://DC=C137,DC=local");
         sw.text(&h, "FileSysPath", r"\\C137.local\sysvol\C137.local\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}\Machine");
+        let store = format!(r"{gp}\DataStore\Machine\0");
+        sw.text(&store, "szName", "{31B2F340-016D-11D2-945F-00C04FB984F9}");
+        sw.text(&store, "DisplayName", "Default Domain Policy");
         let sid = "S-1-5-21-2232410529-1445159330-2725690660-500";
         sw.text(
             &format!(r"{gp}\State\{sid}"),
@@ -761,6 +785,8 @@ mod tests {
                 ("RDP Available", "Denied (WMI filter)", Some(1)),
             ]
         );
+        let cached = host.applied.iter().find(|a| a.list == "DataStore").unwrap();
+        assert_eq!(cached.key, "31B2F340-016D-11D2-945F-00C04FB984F9");
         let history = host.applied.iter().find(|a| a.list == "History").unwrap();
         assert_eq!(
             history.extension,

@@ -162,13 +162,12 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
             report(&msg);
             return 1;
         }
-        let evidence: Vec<&PathBuf> = databases
+        let directories: Vec<&PathBuf> = evidence_dir
             .iter()
-            .chain(&evidence_dir)
             .chain(&opts.sysvol)
             .chain(&opts.hosts)
             .collect();
-        if let Err(msg) = outside_evidence(out, &evidence) {
+        if let Err(msg) = outside_evidence(out, &directories, &databases) {
             report(&msg);
             return 1;
         }
@@ -262,24 +261,25 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     i32::from(summary.databases == 0)
 }
 
-/// The output directory must not be, or be inside, the evidence (nor hold it).
-fn outside_evidence(out: &Path, evidence: &[&PathBuf]) -> Result<(), String> {
+/// The output directory must not be, or be inside, an evidence directory that is searched (nor
+/// hold one), and must not be a database given with -f.
+fn outside_evidence(out: &Path, directories: &[&PathBuf], files: &[PathBuf]) -> Result<(), String> {
     let absolute =
         |p: &Path| crate::auto_parse::absolute_candidate(p).unwrap_or_else(|_| p.to_path_buf());
     let out = absolute(out);
-    for e in evidence {
-        let e = absolute(e);
-        let dir = if e.is_file() {
-            e.parent().map(Path::to_path_buf).unwrap_or_default()
-        } else {
-            e
-        };
+    for dir in directories {
+        let dir = absolute(dir);
         if out.starts_with(&dir) || dir.starts_with(&out) {
             return Err(format!(
                 "The output directory {} must be outside the evidence ({}).",
                 out.display(),
                 dir.display()
             ));
+        }
+    }
+    for file in files {
+        if absolute(file) == out {
+            return Err(format!("{} is an input, not a directory.", out.display()));
         }
     }
     Ok(())
