@@ -96,11 +96,16 @@ impl Replay {
                     report.committed,
                     report.rolled_back.len()
                 ));
+                // Remarks (log files left out, an earlier start) as sentences.
                 for remark in &report.notes {
-                    note.push(' ');
-                    note.push_str(remark);
-                    if !remark.ends_with('.') {
-                        note.push('.');
+                    let mut chars = remark.chars();
+                    if let Some(first) = chars.next() {
+                        note.push(' ');
+                        note.extend(first.to_uppercase());
+                        note.push_str(chars.as_str());
+                        if !remark.ends_with('.') {
+                            note.push('.');
+                        }
                     }
                 }
                 Some(note)
