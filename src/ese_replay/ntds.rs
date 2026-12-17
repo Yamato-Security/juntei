@@ -49,6 +49,8 @@ pub struct Folders {
     pub logs_value: String,
     /// The `SYSTEM` hive the values were read from.
     pub hive: PathBuf,
+    /// The Windows volume whose SYSTEM hive registered this database.
+    pub(super) system: PathBuf,
 }
 
 impl Folders {
@@ -116,6 +118,7 @@ fn find(database: &Path) -> Option<Folders> {
         working,
         logs_value,
         hive,
+        system,
     })
 }
 

@@ -222,17 +222,24 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     roots.sort_by_cached_key(|r| absolute(r));
     roots.retain(|r| seen.insert(absolute(r)));
 
-    // SYSVOL/domain/Policies does not identify a DNS domain. Pair each copy with the
-    // nearest database in the same collection, even when two DCs serve the same domain.
+    // SYSVOL/domain/Policies does not identify a DNS domain. A controller can
+    // keep an old, closer database after moving the active one to another drive.
     let mut sysvols = vec![Vec::new(); databases.len()];
     if let Some(root) = opts.sysvol.as_ref().or(evidence_dir.as_ref()) {
         let paths: Vec<_> = databases.iter().map(|p| absolute(p)).collect();
-        for (path, key) in sysvol::find_gpo_folders(root) {
-            let controller = if databases.len() == 1 && opts.sysvol.is_some() {
+        let explicit_pair = databases.len() == 1 && opts.sysvol.is_some();
+        let policies = sysvol::find_gpo_folders(root);
+        let registered = if explicit_pair || seen.is_empty() || policies.is_empty() {
+            HashMap::new()
+        } else {
+            registered_controllers(&paths)
+        };
+        for (path, key) in policies {
+            let controller = if explicit_pair {
                 // An explicit --sysvol may accompany a recovered database stored elsewhere.
                 Some(0)
             } else {
-                sysvol_controller(&absolute(&path), &paths, &seen)
+                sysvol_controller(&absolute(&path), &paths, &seen, &registered)
             };
             if let Some(i) = controller {
                 sysvols[i].push((path, key));
@@ -310,13 +317,35 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     i32::from(summary.databases == 0)
 }
 
-/// Look for a unique database in the closest enclosing subtree. Stop at the host
-/// boundary rather than borrowing another computer's database from the parent directory.
+/// Match only databases supplied to this command. Compute the pairing once per
+/// database, not once per policy. Two matching copies on unlabeled volumes are ambiguous.
+fn registered_controllers(databases: &[PathBuf]) -> HashMap<PathBuf, Option<usize>> {
+    let mut registered = HashMap::new();
+    for (i, database) in databases.iter().enumerate() {
+        if let Some(system) = ese_replay::registered_system(database) {
+            // Match the canonical host paths, including the Windows extended path prefix.
+            registered
+                .entry(system.canonicalize().unwrap_or(system))
+                .and_modify(|entry| *entry = None)
+                .or_insert(Some(i));
+        }
+    }
+    registered
+}
+
+/// Prefer the registered database. If there is no registration, use the closest
+/// unambiguous database without crossing the host boundary.
 fn sysvol_controller(
     folder: &Path,
     databases: &[PathBuf],
     roots: &HashSet<PathBuf>,
+    registered: &HashMap<PathBuf, Option<usize>>,
 ) -> Option<usize> {
+    if let Some(system) = folder.ancestors().find(|parent| roots.contains(*parent))
+        && let Some(index) = registered.get(system)
+    {
+        return *index;
+    }
     for parent in folder.ancestors() {
         let mut found = databases
             .iter()
@@ -326,10 +355,7 @@ fn sysvol_controller(
             return found.next().is_none().then_some(i);
         }
         if roots.contains(parent) {
-            // SYSVOL can be on the system disk while ntds.dit is on another disk.
-            // Cross the host boundary only for its own registered database.
-            let db = ese_replay::external_database(parent)?;
-            return databases.iter().position(|path| path == &db);
+            return None;
         }
     }
     None
@@ -1910,6 +1936,63 @@ fn print_summary(s: &Summary, opts: &GpoAnalysisOptions, no_color: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn registered_dc(root: &Path, volumes: &[&str]) -> (PathBuf, Vec<PathBuf>) {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        let root = root.canonicalize().unwrap();
+        let system = root.join("C");
+        let config = system.join("Windows/System32/config");
+        std::fs::create_dir_all(&config).unwrap();
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"D:\Directory\ntds.dit",
+        );
+        std::fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let mut databases = vec![system.join("Windows/NTDS/ntds.dit")];
+        databases.extend(
+            volumes
+                .iter()
+                .map(|v| root.join(v).join("Directory/ntds.dit")),
+        );
+        for db in &databases {
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            std::fs::write(db, b"database").unwrap();
+        }
+        (system, databases)
+    }
+
+    #[test]
+    fn sysvol_follows_the_registered_database_over_a_stale_local_copy() {
+        let case = tempfile::tempdir().unwrap();
+        let (system, databases) = registered_dc(case.path(), &["D"]);
+        let sysvol = system.join("Windows/SYSVOL/domain/Policies");
+        let other = case.path().canonicalize().unwrap().join("DC02/C");
+        let roots = HashSet::from([system, other.clone()]);
+        let registered = registered_controllers(&databases);
+        let controller =
+            |folder: &Path, map: &HashMap<_, _>| sysvol_controller(folder, &databases, &roots, map);
+        assert_eq!(controller(&sysvol, &registered), Some(1));
+        assert_eq!(controller(&other.join("Windows/SYSVOL"), &registered), None);
+        // Without a registration, preserve the traditional local fallback.
+        assert_eq!(controller(&sysvol, &HashMap::new()), Some(0));
+    }
+
+    #[test]
+    fn duplicate_registered_paths_on_unknown_volumes_do_not_claim_sysvol() {
+        let case = tempfile::tempdir().unwrap();
+        let (system, databases) = registered_dc(case.path(), &["Volume-2", "Volume-3"]);
+        let registered = registered_controllers(&databases);
+        assert_eq!(registered.get(&system), Some(&None));
+        let sysvol = system.join("Windows/SYSVOL");
+        let roots = HashSet::from([system]);
+        assert_eq!(
+            sysvol_controller(&sysvol, &databases, &roots, &registered),
+            None
+        );
+    }
 
     #[test]
     fn cim_datetimes() {

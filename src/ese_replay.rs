@@ -42,6 +42,11 @@ use std::path::{Path, PathBuf};
 mod ntds;
 pub(crate) use ntds::external_database;
 
+/// Return the Windows volume only if its active NTDS settings identify this database.
+pub(crate) fn registered_system(database: &Path) -> Option<PathBuf> {
+    ntds::folders(database).map(|folders| folders.system)
+}
+
 pub(crate) fn registry_inputs(database: &Path) -> Vec<PathBuf> {
     ntds::registry_inputs(database)
 }
