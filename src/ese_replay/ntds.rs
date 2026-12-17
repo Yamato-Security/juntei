@@ -886,11 +886,14 @@ mod tests {
         let super::super::Replay::Applied { logs, .. } = &opened.replay else {
             panic!("{:?}", opened.replay);
         };
-        assert!(logs.contains(&checkpoint.display().to_string()), "{logs:?}");
+        assert!(
+            logs.iter().any(|name| Path::new(name) == checkpoint),
+            "{logs:?}"
+        );
         let bytes = fs::read(&db).unwrap();
         let explicit = super::super::open_with_logs_in(&bytes, &db, db.parent(), true).unwrap();
         assert!(
-            !matches!(explicit.replay, super::super::Replay::Applied { ref logs, .. } if logs.contains(&checkpoint.display().to_string()))
+            !matches!(explicit.replay, super::super::Replay::Applied { ref logs, .. } if logs.iter().any(|name| Path::new(name) == checkpoint))
         );
     }
 
