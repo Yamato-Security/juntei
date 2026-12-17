@@ -89,6 +89,7 @@ pub const ARTIFACTS: &[&str] = &[
     "defender-history",
     "defender-quarantine",
     "featureusage",
+    "group-policy",
     "hayabusa",
     "i30",
     "iis",
@@ -113,6 +114,7 @@ pub const ARTIFACTS: &[&str] = &[
     "recentdocs",
     "recycle-bin",
     "registry",
+    "registry-group-policy",
     "remote-access",
     "sam",
     "secure-sds",
@@ -1633,6 +1635,60 @@ fn build(
         "prefetch" | "prefetch-timeline" => prefetch(&mut b),
         "amcache" => amcache(&mut b),
         "srum" => srum(&mut b),
+        "group-policy" | "registry-group-policy" => {
+            for key in [
+                "GPO-GUID",
+                "PolicySource",
+                "Scope",
+                "UserSID",
+                "DisplayName",
+                "DCName",
+                "Domain",
+                "ExtensionGUID",
+                "ItemUID",
+                "Enabled",
+                "Disabled",
+                "AccessDenied",
+                "WQLFilterPass",
+                "Action",
+                "DSPath",
+            ] {
+                if let Some(v) = value
+                    .get(key)
+                    .filter(|v| !v.is_null() && v.as_str() != Some(""))
+                {
+                    b.extra.insert(key.into(), compact(v, 0));
+                }
+            }
+            if ctx.artifact == "group-policy" {
+                // Only an item's own UTC edit time. A registered command has no execution time.
+                b.named(
+                    &["Changed"],
+                    "Group Policy preference edited",
+                    "preference_edit",
+                    true,
+                );
+            } else {
+                b.named(
+                    &["KeyLastWritten"],
+                    "Group Policy registry key last write",
+                    "registry_key_last_write",
+                    true,
+                );
+                b.named(
+                    &["StartTime"],
+                    "Group Policy processing started",
+                    "policy_processing_start",
+                    true,
+                );
+                b.named(
+                    &["EndTime"],
+                    "Group Policy processing ended",
+                    "policy_processing_end",
+                    true,
+                );
+            }
+        }
         "browser" => activity::browser(&mut b),
         "activities-cache" => activity::activities_cache(&mut b),
         "outlook" => activity::outlook(&mut b),
