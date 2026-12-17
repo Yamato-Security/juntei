@@ -33,6 +33,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese webcache` | ملف ESE `WebCacheV01.dat` | [Internet Explorer وEdge القديم](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ملف ESE `Windows.edb` ‏(من Windows 7 حتى Windows 11 21H2) | [فهرس Windows Search](../artifacts/windows-search.md) |
 
+تعيد أوامر `parse-ese` تشغيل سجلات المعاملات الموجودة بجانب قاعدة بيانات غير متسقة في الذاكرة.
+ويكتب `juntei ese-recover -f <FILE> -o <FILE>` نسخة مستعادة من قاعدة بيانات غير متسقة لاستخدامها في أدوات
+أخرى. راجع [إعادة تشغيل سجلات ESE](ese-recover.md).
+
 ## [أوامر الملفات](execution.md) { #file-commands }
 
 | الأمر | الأثر الرقمي المُدخل | الدليل التفصيلي |
@@ -133,6 +137,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

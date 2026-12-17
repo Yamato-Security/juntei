@@ -31,9 +31,11 @@ selalu membuka database tersebut: kumpulkan seluruh direktori `Sum` dengan colle
 snapshot volume.
 
 !!! warning "Database dirty"
-    `Current.mdb` sering kali dirty ketika dikumpulkan dari server yang sedang berjalan. Juntei membacanya apa adanya saat dikumpulkan
-    dan melaporkannya, tetapi tidak memutar ulang `Svc*.log`: aktivitas yang hanya ada di log transaksi
-    tidak akan muncul.
+    `Current.mdb` sering kali dirty ketika dikumpulkan dari server yang sedang berjalan. Juntei memutar
+    ulang `Svc*.log` dan `Svc.chk` di memori jika keduanya ada di sebelahnya, tanpa mengubah berkas apa
+    pun, dan menyatakannya. Jika log tidak ada atau pemutaran ulang ditolak, Juntei membaca database apa
+    adanya saat dikumpulkan dan melaporkannya: aktivitas yang hanya ada di log transaksi tidak akan
+    muncul. Lihat [Pemutaran Ulang Log ESE](../commands/ese-recover.md).
 
 ## Peringatan bagi analis { #analyst-cautions }
 
@@ -45,7 +47,8 @@ snapshot volume.
 - Urai setiap database di direktori `Sum`: klien yang sama dapat memiliki baris di `Current.mdb` dan di
   `{GUID}.mdb` untuk tahunnya.
 - Tidak adanya baris tidak membuktikan bahwa tidak ada yang terhubung: UAL dapat dimatikan (`Disable-Ual`, atau dengan
-  menghentikan User Access Logging Service), dan database yang dirty kehilangan perubahan terbarunya.
+  menghentikan User Access Logging Service), dan database dirty yang dibaca tanpa
+  log-nya kehilangan perubahan terbarunya.
 - Tanpa `SystemIdentity.mdb`, `RoleName` berasal dari nama yang diberikan Windows Server untuk role-rolenya.
 - `LastAccess` bernilai nol atau tidak valid tidak menentukan tahun. Juntei kemudian memakai `InsertDate` yang valid, lalu metadata basis data tahunan; tanpa tahun yang valid, `DayOfYear` dipertahankan.
 - Total ringkasan menjumlahkan semua baris sumber. `Current.mdb`, basis data tahunan, dan snapshot dapat tumpang tindih; ini bukan jumlah koneksi atau logon yang telah dideduplikasi.

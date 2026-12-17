@@ -47,10 +47,12 @@ tutar; bu nedenle çalışan bir sistemden alınan kopya genellikle kirlidir: en
 `V01*.log` işlem günlüklerinde bulunur.
 
 !!! warning "İşlem günlükleri"
-    Juntei ESE işlem günlüklerini yeniden oynatmaz. Düzgün kapatılmamış bir veritabanı özette kirli
-    bırakılmış olarak sayılır ve bir sorun olarak raporlanır: hâlâ yalnızca günlüklerinde bulunan
-    değişiklikler eksik kalır. Bunları dahil etmek için günlükleri önce klasörün bir kopyasında yeniden
-    oynatın: Windows'un `esentutl /r V01 /d` komutunu o kopyanın içinde çalıştırın.
+    Juntei, kirli bir veritabanının yanındaki `V01*.log` işlem günlüklerini ve `V01.chk` dosyasını, Windows'un
+    `esentutl /r V01 /d` komutunun klasörün bir kopyasında yapacağı gibi, hiçbir dosyayı değiştirmeden bellekte
+    yeniden oynatır. Özet, bu yolla kurtarılan veritabanlarını sayar. Günlükler eksikse veya yeniden oynatma
+    reddedilirse veritabanı kirli bırakılmış olarak sayılır ve bir sorun olarak raporlanır: hâlâ yalnızca
+    günlüklerinde bulunan değişiklikler eksik kalır. `--no-log-replay` veritabanını olduğu haliyle okur. Bkz.
+    [ESE Günlüklerinin Yeniden Oynatılması](../commands/ese-recover.md).
 
 ## Analist için uyarılar { #analyst-cautions }
 

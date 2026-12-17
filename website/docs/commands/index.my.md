@@ -34,6 +34,10 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer နှင့် legacy Edge](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 မှ Windows 11 21H2 အထိ) | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
 
+`parse-ese` ညွှန်ကြားချက်များသည် dirty database ဘေးရှိ transaction log များကို memory ထဲတွင် replay လုပ်သည်။
+`juntei ese-recover -f <FILE> -o <FILE>` သည် အခြား tool များအတွက် dirty database ၏ recover လုပ်ထားသော မိတ္တူကို ရေးသည်။
+[ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ။
+
 ## [ဖိုင် ညွှန်ကြားချက်များ](execution.md) { #file-commands }
 
 | ညွှန်ကြားချက် | Input အထောက်အထား | အသေးစိတ် လမ်းညွှန် |
@@ -134,6 +138,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

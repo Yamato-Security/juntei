@@ -41,8 +41,9 @@ SQLite databases में रखते हैं, जिन्हें `parse-
 
 पूरा `Applications\Windows` folder किसी disk image, volume shadow copy से, या `WSearch` service को रोकने
 के बाद एकत्र करें: service के चलते रहते databases खुले रहते हैं। `Windows.edb` के सबसे नए बदलाव केवल
-`MSS*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता; चल रहे system से copy किया गया
-index dirty रह जाता है, और output यह बताता है और जो disk पर है उसे पढ़ता है। SQLite databases के सबसे नए
+`MSS*.log` transaction logs में होते हैं। जब ये और `MSS.chk` किसी dirty index के पास होते हैं, तो Juntei
+किसी भी file को बदले बिना उन्हें मेमोरी में replay करता है ([ESE लॉग रीप्ले](../commands/ese-recover.md)
+देखें); उनके बिना, या `--no-log-replay` के साथ, index dirty रह जाता है, और output यह बताता है और जो disk पर है उसे पढ़ता है। SQLite databases के सबसे नए
 बदलाव उनकी `-wal` files में होते हैं, जिन्हें Juntei उन्हें या databases को बदले बिना पढ़ता है; उन्हें
 databases के साथ एकत्र करें, वरना वे बदलाव नहीं मिलेंगे। `-d` के साथ, हर command किसी भी गहराई पर अपने
 format का हर index पढ़ता है और दूसरे format वाले indexes के नाम दूसरे command के लिए बताता है।
@@ -64,7 +65,7 @@ format का हर index पढ़ता है और दूसरे format 
   उसे किसने बनाया; `FileOwner` फ़ाइल का owner है जैसा indexer ने देखा।
 - `AutoSummary` item के text की शुरुआत है। यह ऐसे document को उद्धृत कर सकता है जो बाद में delete या
   encrypt कर दिया गया हो, और यह एक truncated extract है, document नहीं।
-- Dirty database में ऐसे pages हो सकते हैं जिन तक उसके branch pages अभी नहीं पहुँचते। Juntei leaf pages
+- अपने logs के बिना पढ़े गए dirty database में ऐसे pages हो सकते हैं जिन तक उसके branch pages अभी नहीं पहुँचते। Juntei leaf pages
   की अपनी chain का अनुसरण करता है और सारांश में बताता है कि उसने इस तरह कितने पढ़े। उसके सबसे नए बदलाव
   फिर भी transaction logs में ही रहते हैं।
 - Gatherer tables में मौजूद ऐसा item जिसकी property-store row नहीं है (`InTables` `Gthr` है), queue में

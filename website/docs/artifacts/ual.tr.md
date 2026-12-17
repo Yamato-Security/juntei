@@ -30,9 +30,10 @@ yılın verilerini tutan `{GUID}.mdb` dosyasını listeler (`CHAINED_DATABASES`)
 `Sum` dizininin tamamını bir adli bilişim toplayıcısıyla veya bir birim anlık görüntüsünden toplayın.
 
 !!! warning "Kirli veritabanları"
-    Çalışan bir sunucudan toplanan `Current.mdb` dosyası çoğu zaman kirlidir. Juntei onu toplandığı haliyle
-    okur ve bunu raporlar, ancak `Svc*.log` dosyalarını yeniden oynatmaz: yalnızca işlem günlüklerinde
-    bulunan etkinlik eksik kalır.
+    Çalışan bir sunucudan toplanan `Current.mdb` dosyası çoğu zaman kirlidir. `Svc*.log` ve `Svc.chk` yanındaysa
+    Juntei bunları hiçbir dosyayı değiştirmeden bellekte yeniden oynatır ve bunu belirtir. Günlükler eksikse veya
+    yeniden oynatma reddedilirse veritabanını toplandığı haliyle okur ve bunu raporlar: yalnızca işlem
+    günlüklerinde bulunan etkinlik eksik kalır. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](../commands/ese-recover.md).
 
 ## Analist için uyarılar { #analyst-cautions }
 
@@ -44,7 +45,8 @@ yılın verilerini tutan `{GUID}.mdb` dosyasını listeler (`CHAINED_DATABASES`)
 - `Sum` dizinindeki her veritabanını ayrıştırın: aynı istemcinin hem `Current.mdb` içinde hem de kendi
   yılına ait `{GUID}.mdb` içinde satırları olabilir.
 - Satırların bulunmaması hiçbir şeyin bağlanmadığını kanıtlamaz: UAL kapatılabilir (`Disable-Ual` ile veya
-  User Access Logging Service durdurularak) ve kirli bir veritabanında en yeni değişiklikler eksiktir.
+  User Access Logging Service durdurularak) ve günlükleri olmadan okunan kirli bir veritabanında en yeni
+  değişiklikler eksiktir.
 - `SystemIdentity.mdb` olmadığında `RoleName`, Windows Server'ın rollerine verdiği adlardan gelir.
 - Sıfır veya geçersiz `LastAccess` yılı belirlemez. Juntei önce geçerli bir `InsertDate`, ardından yıllık veritabanının meta verilerini kullanır; geçerli yıl yoksa `DayOfYear` korunur.
 - Özet toplamları tüm kaynak satırlarını toplar. `Current.mdb`, yıllık veritabanları ve anlık görüntüler örtüşebilir; bunlar yinelenenleri çıkarılmış bağlantı veya oturum açma sayıları değildir.

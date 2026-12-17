@@ -7,6 +7,8 @@
 Windows Search 索引 `Windows.edb` 亦然（22H2 及之後版本的 SQLite 索引由
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) 讀取）。
 
+從執行中系統複製的資料庫通常處於 dirty 狀態：其最新的變更仍只存在於交易記錄檔中。每個 `parse-ese` 命令預設都會在記憶體中重播 dirty 資料庫旁的記錄檔，不會變更任何檔案，並會說明重播了哪些內容；`--no-log-replay` 則會依原樣讀取資料庫。[`ese-recover`](ese-recover.md) 會寫出復原後的副本。請參閱 [ESE 交易記錄重播](ese-recover.md)。
+
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
@@ -38,6 +40,7 @@ Input:
   -d, --directory <DIR>  Directory to search recursively for SRUM databases (SRUDB.dat)
   -f, --file <FILE>      File path to one SRUM database (SRUDB.dat)
   -r, --software <FILE>  The SOFTWARE hive, for account and Wi-Fi names (default: config/SOFTWARE of the same Windows, or a SOFTWARE next to the database)
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (SRU*.log, SRU.chk)
 
 Output:
   -o, --output <PATH>        Save every entry: a directory of CSV tables, or a file (json, jsonl; with -d a directory with one file per database)
@@ -72,6 +75,7 @@ Usage:
 Input:
   -d, --directory <DIR>  Directory to search recursively for UAL databases (Current.mdb, {GUID}.mdb, SystemIdentity.mdb)
   -f, --file <FILE>      File path to one UAL database (role names come from the SystemIdentity.mdb next to it)
+      --no-log-replay    Read dirty databases as they are, without replaying their transaction logs (Svc*.log, Svc.chk)
 
 Output:
   -o, --output <PATH>       Save every row: a directory of CSV tables, or a file (json, jsonl)
@@ -104,7 +108,8 @@ Usage:
 
 Input:
   -d, --directory <DIR>  Directory to search recursively for WebCache databases (WebCacheV01.dat)
-  -f, --file <FILE>      File path to one WebCache database (its transaction logs are not read)
+  -f, --file <FILE>      File path to one WebCache database (a dirty one is read with the transaction logs beside it)
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (V01*.log, V01.chk)
 
 Output:
   -o, --output <PATH>       Save every row: a directory of CSV tables, or a file (json, jsonl)
@@ -135,6 +140,7 @@ Usage:
 Input:
   -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
+      --no-log-replay    Read a dirty Windows.edb as it is, without replaying its transaction logs (MSS*.log, MSS.chk)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file

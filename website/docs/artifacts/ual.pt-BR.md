@@ -32,9 +32,11 @@ bancos de dados abertos: colete o diretório `Sum` inteiro com um coletor forens
 de volume.
 
 !!! warning "Bancos de dados sujos"
-    O `Current.mdb` costuma estar sujo (dirty) quando é coletado de um servidor em execução. O Juntei o lê como
-    foi coletado e relata essa condição, mas não reproduz os `Svc*.log`: a atividade existente apenas nos logs
-    de transação fica de fora.
+    O `Current.mdb` costuma estar sujo (dirty) quando é coletado de um servidor em execução. O Juntei reproduz os
+    `Svc*.log` e o `Svc.chk` em memória quando eles estão ao lado dele, sem alterar nenhum arquivo, e informa isso.
+    Quando os logs estão ausentes ou a reprodução é recusada, ele lê o banco de dados como foi coletado e relata essa
+    condição: a atividade existente apenas nos logs de transação fica de fora. Consulte
+    [Reprodução de logs do ESE](../commands/ese-recover.md).
 
 ## Cuidados para o analista { #analyst-cautions }
 
@@ -46,7 +48,8 @@ de volume.
 - Analise todos os bancos de dados do diretório `Sum`: o mesmo cliente pode ter linhas no `Current.mdb` e no
   `{GUID}.mdb` do seu ano.
 - A ausência de linhas não prova que nada se conectou: o UAL pode ser desativado (`Disable-Ual`, ou parando o
-  serviço User Access Logging), e um banco de dados sujo não contém suas alterações mais recentes.
+  serviço User Access Logging), e um banco de dados sujo lido sem seus logs não contém suas alterações mais
+  recentes.
 - Sem o `SystemIdentity.mdb`, `RoleName` vem dos nomes que o Windows Server dá às suas funções.
 - Um `LastAccess` igual a zero ou inválido não determina o ano. O Juntei usa então um `InsertDate` válido e depois os metadados do banco anual; sem um ano válido, preserva `DayOfYear`.
 - Os totais do resumo somam todas as linhas de origem. `Current.mdb`, bancos anuais e instantâneos podem se sobrepor; esses valores não são contagens de conexões ou logons sem duplicatas.

@@ -41,8 +41,10 @@ conservar su antiguo `Windows.edb` junto a las nuevas bases de datos.
 
 Recopile toda la carpeta `Applications\Windows` desde una imagen de disco, una instantánea de volumen o tras detener
 el servicio `WSearch`: las bases de datos están abiertas mientras el servicio se ejecuta. Los cambios más recientes
-de `Windows.edb` solo están en los registros de transacciones `MSS*.log`, que Juntei no reproduce; un índice copiado
-de un sistema en ejecución queda sucio, y la salida lo indica y lee lo que hay en disco. Los cambios más recientes
+de `Windows.edb` solo están en los registros de transacciones `MSS*.log`. Juntei los reproduce en memoria cuando
+estos registros y `MSS.chk` están junto a un índice sucio, sin modificar ningún archivo (consulte
+[Reproducción de registros de ESE](../commands/ese-recover.md)); sin ellos, o con `--no-log-replay`, el índice queda sucio, y
+la salida lo indica y lee lo que hay en disco. Los cambios más recientes
 de las bases de datos SQLite están en sus archivos `-wal`, que Juntei lee sin modificarlos ni modificar las bases de
 datos; recopílelos con las bases de datos, o faltarán esos cambios. Con `-d`, cada comando lee todos los índices de
 su formato a cualquier profundidad y nombra los del otro formato para el otro comando. `auto-parse` lee ambos
@@ -64,7 +66,7 @@ formatos en la misma salida. Utilice `-f` para un solo archivo.
   no quién lo creó; `FileOwner` es el propietario del archivo tal como lo vio el indizador.
 - `AutoSummary` es el comienzo del texto del elemento. Puede citar un documento que desde entonces se eliminó o
   se cifró, y es un extracto truncado, no el documento.
-- Una base de datos sucia puede contener páginas a las que sus páginas de rama todavía no llegan. Juntei sigue la
+- Una base de datos sucia leída sin sus registros puede contener páginas a las que sus páginas de rama todavía no llegan. Juntei sigue la
   cadena propia de las páginas hoja e indica en el resumen cuántas leyó de esa forma. Sus cambios más recientes
   siguen estando en los registros de transacciones.
 - Un elemento en las tablas del recopilador sin fila en el almacén de propiedades (`InTables` es `Gthr`) se puso

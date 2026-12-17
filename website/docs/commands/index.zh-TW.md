@@ -30,6 +30,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer 與舊版 Edge](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb`（Windows 7 至 Windows 11 21H2） | [Windows Search 索引](../artifacts/windows-search.md) |
 
+`parse-ese` 命令會在記憶體中重播 dirty 資料庫旁的交易記錄檔。`juntei ese-recover -f <FILE> -o <FILE>` 會寫出 dirty 資料庫的已復原副本，供其他工具使用。請參閱 [ESE 交易記錄重播](ese-recover.md)。
+
 ## [檔案命令](execution.md) { #file-commands }
 
 | 命令 | 輸入跡證 | 詳細指南 |
@@ -129,6 +131,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

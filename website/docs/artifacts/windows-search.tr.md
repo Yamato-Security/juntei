@@ -43,9 +43,10 @@ veritabanlarının yanında tutabilir.
 
 `Applications\Windows` klasörünün tamamını bir disk imajından, bir birim gölge kopyasından veya
 `WSearch` hizmetini durdurduktan sonra toplayın: hizmet çalışırken veritabanları açıktır. `Windows.edb`
-dosyasının en yeni değişiklikleri yalnızca Juntei'nin yeniden oynatmadığı `MSS*.log` işlem
-günlüklerinde bulunur; çalışan bir sistemden kopyalanan dizin kirli kalır, çıktı bunu belirtir ve diskte
-olanı okur. SQLite veritabanlarının en yeni değişiklikleri, Juntei'nin onları veya veritabanlarını
+dosyasının en yeni değişiklikleri yalnızca `MSS*.log` işlem günlüklerinde bulunur. Bu günlükler ve `MSS.chk`
+kirli bir dizinin yanındaysa Juntei onları hiçbir dosyayı değiştirmeden bellekte yeniden oynatır (bkz.
+[ESE Günlüklerinin Yeniden Oynatılması](../commands/ese-recover.md)); bunlar yoksa veya `--no-log-replay`
+verilmişse dizin kirli kalır, çıktı bunu belirtir ve diskte olanı okur. SQLite veritabanlarının en yeni değişiklikleri, Juntei'nin onları veya veritabanlarını
 değiştirmeden okuduğu `-wal` dosyalarındadır; bunları veritabanlarıyla birlikte toplayın, aksi hâlde bu
 değişiklikler eksik kalır. `-d` ile her komut, kendi biçimindeki her dizini herhangi bir derinlikte okur
 ve diğer biçimdekileri diğer komut için adlandırır. `auto-parse` her iki biçimi de okuyup aynı çıktıya
@@ -68,7 +69,7 @@ yazar. Tek bir dosya için `-f` kullanın.
   kimin oluşturduğunu değil; `FileOwner`, dizin oluşturucunun gördüğü hâliyle dosyanın sahibidir.
 - `AutoSummary`, öğenin metninin başlangıcıdır. O zamandan beri silinmiş veya şifrelenmiş bir belgeden
   alıntı yapabilir; belgenin kendisi değil, kısaltılmış bir alıntıdır.
-- Kirli bir veritabanı, dal sayfalarının henüz ulaşmadığı sayfalar içerebilir. Juntei yaprak sayfaların
+- Günlükleri olmadan okunan kirli bir veritabanı, dal sayfalarının henüz ulaşmadığı sayfalar içerebilir. Juntei yaprak sayfaların
   kendi zincirini izler ve bu yolla kaç sayfa okuduğunu özette belirtir. Veritabanının en yeni
   değişiklikleri yine de işlem günlüklerindedir.
 - Toplayıcı tablolarında bulunup özellik deposunda satırı olmayan bir öğe (`InTables` değeri `Gthr`)

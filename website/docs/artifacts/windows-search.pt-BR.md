@@ -42,8 +42,10 @@ cada um com seu arquivo `-wal`. O `Windows-usn.db`, também presente ali, não �
 
 Colete a pasta `Applications\Windows` inteira a partir de uma imagem de disco, de uma cópia de sombra de volume ou
 após parar o serviço `WSearch`: os bancos de dados ficam abertos enquanto o serviço está em execução. As alterações
-mais recentes do `Windows.edb` ficam apenas nos logs de transação `MSS*.log`, que o Juntei não reproduz; um índice
-copiado de um sistema em execução fica sujo, e a saída informa isso e lê o que está no disco. As alterações mais
+mais recentes do `Windows.edb` ficam apenas nos logs de transação `MSS*.log`. O Juntei os reproduz em memória
+quando esses logs e o `MSS.chk` estão ao lado de um índice sujo, sem alterar nenhum arquivo (consulte
+[Reprodução de logs do ESE](../commands/ese-recover.md)); sem eles, ou com `--no-log-replay`, o índice fica sujo, e a saída
+informa isso e lê o que está no disco. As alterações mais
 recentes dos bancos de dados SQLite ficam em seus arquivos `-wal`, que o Juntei lê sem alterá-los nem alterar os
 bancos de dados; colete-os com os bancos de dados, ou essas alterações ficarão faltando. Com `-d`, cada comando lê
 todo índice do seu formato em qualquer profundidade e nomeia os do outro formato para o outro comando. O
@@ -65,7 +67,7 @@ todo índice do seu formato em qualquer profundidade e nomeia os do outro format
   `FileOwner` é o proprietário do arquivo como o indexador o viu.
 - `AutoSummary` é o início do texto do item. Ele pode citar um documento que desde então foi excluído ou
   criptografado, e é um extrato truncado, não o documento.
-- Um banco de dados sujo pode conter páginas que suas páginas de ramo ainda não alcançam. O Juntei segue a cadeia
+- Um banco de dados sujo lido sem seus logs pode conter páginas que suas páginas de ramo ainda não alcançam. O Juntei segue a cadeia
   própria das páginas folha e informa no resumo quantas leu dessa forma. Suas alterações mais recentes continuam
   nos logs de transação.
 - Um item nas tabelas do coletor sem linha no repositório de propriedades (`InTables` é `Gthr`) foi colocado na

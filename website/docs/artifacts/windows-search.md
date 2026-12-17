@@ -42,9 +42,10 @@ read. A system upgraded to 22H2 can keep its old `Windows.edb` beside the new da
 
 Collect the whole `Applications\Windows` folder from a disk image, a volume shadow copy, or after
 stopping the `WSearch` service: the databases are open while the service runs. The newest changes
-of `Windows.edb` are only in the `MSS*.log` transaction logs, which Juntei does not replay; an
-index copied from a running system is left dirty, and the output says so and reads what is on
-disk. The newest changes of the SQLite databases are in their `-wal` files, which Juntei reads
+of `Windows.edb` are only in the `MSS*.log` transaction logs. Juntei replays them in memory when
+they and `MSS.chk` are beside a dirty index, without changing any file (see
+[ESE Log Replay](../commands/ese-recover.md)); without them, or with `--no-log-replay`, the index
+is left dirty, and the output says so and reads what is on disk. The newest changes of the SQLite databases are in their `-wal` files, which Juntei reads
 without changing them or the databases; collect them with the databases, or those changes are
 missing. With `-d`, each command reads every index of its format at any depth and names those of
 the other format for the other command. `auto-parse` reads both formats into the same output. Use
@@ -67,9 +68,9 @@ the other format for the other command. `auto-parse` reads both formats into the
   not who created it; `FileOwner` is the file's owner as the indexer saw it.
 - `AutoSummary` is the beginning of the item's text. It can quote a document that has since been
   deleted or encrypted, and it is a truncated extract, not the document.
-- A dirty database can hold pages its branch pages do not reach yet. Juntei follows the leaf
-  pages' own chain and says in the summary how many it read that way. Its newest changes still sit
-  in the transaction logs.
+- A dirty database read without its logs can hold pages its branch pages do not reach yet. Juntei
+  follows the leaf pages' own chain and says in the summary how many it read that way. Its newest
+  changes still sit in the transaction logs.
 - An item in the gatherer tables without a property-store row (`InTables` is `Gthr`) was queued
   or crawled, and its properties were not written yet or have been removed. Its path, name and
   gatherer times are still there.

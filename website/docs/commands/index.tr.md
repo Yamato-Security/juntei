@@ -30,6 +30,10 @@ komutları çağırır ve sonuçları ve günlükleri bilgisayara ve inceleme ka
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer ve Eski Edge](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (Windows 7'den Windows 11 21H2'ye kadar) | [Windows Search Dizini](../artifacts/windows-search.md) |
 
+`parse-ese` komutları, kirli bir veritabanının yanındaki işlem günlüklerini bellekte yeniden oynatır.
+`juntei ese-recover -f <FILE> -o <FILE>`, kirli bir veritabanının kurtarılmış bir kopyasını diğer araçlar için
+yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
+
 ## [Dosya Komutları](execution.md) { #file-commands }
 
 | Komut | Girdi artefaktı | Ayrıntılı kılavuz |
@@ -131,6 +135,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases
