@@ -9,6 +9,7 @@
 - Update the shared NTFS image reader to ys-vhdx-parser 1.4.0 and refresh compatible Cargo dependencies and notices.
 - Use the release tags of the ys-*-parser crates instead of their main branches: v1.0.1 of ys-jump-lists-parser and ys-browser-parser, and v1.0.0 of the others.
 - Add `parse-sqlite windows-search` for the SQLite Windows Search index of Windows 11 22H2 and later: `Windows.db` joined with `Windows-gather.db`, read with their `-wal` files and without changing them. It writes the same fields as `parse-ese windows-search`, so results from Windows 7 to 11 fit in one table and `super-timeline` reads them the same way. `auto-parse` writes both formats to `FileExistence/WindowsSearch.csv` and stages the databases and their `-wal` and `-shm` files from disk images. (#250) (@YamatoSecurity)
+- Replay the transaction logs of dirty ESE databases in memory in `parse-ese srum`, `ual`, `webcache` and `windows-search`, as `esentutl /r` would on a copy, without changing the database or the logs. The log stream beside the database is found by its log signature; the console, the results summary and the `EseLogReplay` entries of the `auto-parse` manifest say what was replayed, or why the replay was refused and the database was read as it is. `--no-log-replay` reads the pages as they are. `auto-parse` stages the logs and checkpoint beside ESE databases from VHDX and E01 images. Add `ese-recover` to write a recovered copy of a dirty database for other tools. (#254) (@YamatoSecurity)
 
 ## 1.3.1 [2026/12/15] - IIS Armageddon Release
 

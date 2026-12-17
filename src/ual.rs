@@ -21,11 +21,12 @@
 
 use crate::cli::{UalOptions, UalOutputType};
 use crate::color::JunteiColor;
+use crate::ese_replay;
 use crate::progress;
 use crate::srum::{CsvTable, Ordered, cell, guid, json_value, safe_file_name};
 use crate::util::{self, check_output, error_msg, fmt_num, p, p_label};
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, SecondsFormat, TimeDelta, Utc};
-use ese::{Database, DatabaseState, Table, Value};
+use ese::{Database, Table, Value};
 use indicatif::ProgressBar;
 use serde_json::{Value as Json, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -203,6 +204,14 @@ pub fn run(opts: &UalOptions) -> i32 {
             progress::suspended(bar, || error_msg(no_color, msg));
         }
     };
+    let report_note = |bar: Option<&ProgressBar>, msg: &str| {
+        if data_on_stdout {
+            eprintln!("{msg}");
+        } else {
+            progress::suspended(bar, || p(None, msg, true));
+        }
+    };
+    let replay = !opts.no_log_replay;
     let output_type = opts.output_type();
     if output_type == UalOutputType::Csv && opts.output.is_none() && opts.output_type.is_some() {
         report_error(
@@ -246,6 +255,8 @@ pub fn run(opts: &UalOptions) -> i32 {
     };
     let mut protected = databases.clone();
     protected.extend(databases.iter().filter_map(|d| identity_database(d)));
+    // The transaction logs beside the databases are inputs too.
+    protected.extend(databases.iter().flat_map(|d| ese_replay::log_files(d)));
     let out_is_dir = output_type == UalOutputType::Csv;
     if let Some(out) = &opts.output
         && let Err(msg) = check_output(out, out_is_dir, opts.clobber)
@@ -288,12 +299,20 @@ pub fn run(opts: &UalOptions) -> i32 {
             let path = identity_database(database)?;
             match std::fs::read(&path)
                 .map_err(|e| e.to_string())
-                .and_then(|data| read_identity(&data))
-            {
-                Ok(identity) => {
+                .and_then(|data| {
+                    let opened =
+                        ese_replay::open(&data, &path, replay).map_err(|e| e.to_string())?;
+                    Ok((read_identity(&opened.db), opened.replay))
+                }) {
+                Ok((identity, identity_replay)) => {
                     // Directory input will report these problems when parsing this same database
                     // below. A sidecar read for -f must report its diagnostics here instead.
                     if !databases.contains(&path) {
+                        let source = path.display().to_string();
+                        if let Some(note) = identity_replay.note(&source) {
+                            report_note(bar.as_ref(), &note);
+                        }
+                        identity_replay.emit(&source);
                         stats.problems += identity.problems.len();
                         for problem in identity.problems.iter().take(MAX_PRINTED_PROBLEMS) {
                             report_error(bar.as_ref(), &format!("{}: {problem}", path.display()));
@@ -322,9 +341,21 @@ pub fn run(opts: &UalOptions) -> i32 {
             .unwrap_or_default();
         let result = std::fs::read(database)
             .map_err(|e| e.to_string())
-            .and_then(|data| read(&data, &name, identity.as_ref()).map_err(|e| e.to_string()));
+            .and_then(|data| {
+                // A dirty database is read with its transaction logs replayed in memory.
+                let opened =
+                    ese_replay::open(&data, database, replay).map_err(|e| e.to_string())?;
+                let parsed =
+                    read(&opened.db, &name, identity.as_ref()).map_err(|e| e.to_string())?;
+                Ok((parsed, opened.replay))
+            });
         match result {
-            Ok(database) => {
+            Ok((database, replay)) => {
+                if let Some(note) = replay.note(&source) {
+                    report_note(bar.as_ref(), &note);
+                }
+                replay.emit(&source);
+                stats.replays.add(&replay);
                 for problem in database.problems.iter().take(MAX_PRINTED_PROBLEMS) {
                     report_error(bar.as_ref(), &format!("{source}: {problem}"));
                 }
@@ -453,8 +484,7 @@ fn identity_database(database: &Path) -> Option<PathBuf> {
 }
 
 /// The role names and the years of the yearly databases in a `SystemIdentity.mdb`.
-fn read_identity(data: &[u8]) -> Result<Identity, String> {
-    let db = Database::open(data).map_err(|e| e.to_string())?;
+fn read_identity(db: &Database) -> Identity {
     let mut identity = Identity {
         problems: db.problems.clone(),
         ..Identity::default()
@@ -491,15 +521,14 @@ fn read_identity(data: &[u8]) -> Result<Identity, String> {
                 .map(|problem| format!("CHAINED_DATABASES: {problem}")),
         );
     }
-    Ok(identity)
+    identity
 }
 
 // --- rows ---------------------------------------------------------------------------------------
 
 /// Every row of every table of a database (not ESE's own `MSys` tables). `name` is its file name,
 /// for the year `identity` gives a yearly database.
-fn read(data: &[u8], name: &str, identity: Option<&Identity>) -> Result<Parsed, ese::Error> {
-    let db = Database::open(data)?;
+fn read(db: &Database, name: &str, identity: Option<&Identity>) -> Result<Parsed, ese::Error> {
     let mut problems = db.problems.clone();
     let year = identity.and_then(|i| i.years.get(&name.to_ascii_lowercase()).copied());
     let mut records = Vec::new();
@@ -536,7 +565,7 @@ fn read(data: &[u8], name: &str, identity: Option<&Identity>) -> Result<Parsed, 
     Ok(Parsed {
         tables,
         records,
-        dirty: db.header.state == DatabaseState::DirtyShutdown,
+        dirty: db.dirty(),
         problems,
     })
 }
@@ -841,6 +870,7 @@ struct Stats {
     databases: usize,
     failed: usize,
     dirty: usize,
+    replays: ese_replay::Counts,
     problems: usize,
     with_identity: usize,
     without_identity: usize,
@@ -908,6 +938,7 @@ fn print_summary(s: &Stats, no_color: bool) {
         parsed.push_str(&format!(" (could not parse: {})", fmt_num(s.failed)));
     }
     p_label(no_color, "UAL databases parsed: ", &parsed);
+    s.replays.print(no_color);
     if s.dirty > 0 {
         p_label(
             no_color,

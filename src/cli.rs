@@ -57,6 +57,16 @@ pub enum Commands {
     )]
     CarveEvtx(crate::carve_evtx::Options),
 
+    /// Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei ese-recover -f <FILE> -o <FILE> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    EseRecover(EseRecoverOptions),
+
     /// Mount a VHDX or E01 disk image read-only (FUSE)
     #[command(
         author = AUTHOR,
@@ -1596,6 +1606,10 @@ pub struct SrumOptions {
     #[arg(help_heading = Some("Input"), short = 'r', long = "software", value_name = "FILE", conflicts_with = "directory", display_order = 102)]
     pub software: Option<PathBuf>,
 
+    /// Read a dirty database as it is, without replaying its transaction logs (SRU*.log, SRU.chk)
+    #[arg(help_heading = Some("Input"), long, display_order = 103)]
+    pub no_log_replay: bool,
+
     /// Save every entry: a directory of CSV tables, or a file (json, jsonl; with -d a directory with one file per database)
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "PATH", display_order = 300)]
     pub output: Option<PathBuf>,
@@ -1633,6 +1647,28 @@ impl SrumOptions {
 }
 
 #[derive(Args, Clone, Debug, Default)]
+pub struct EseRecoverOptions {
+    /// The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 100)]
+    pub filepath: PathBuf,
+
+    /// The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+    #[arg(help_heading = Some("Input"), short = 'l', long = "logs", value_name = "DIR", display_order = 101)]
+    pub logs: Option<PathBuf>,
+
+    /// The recovered copy to write (never one of the inputs, which are only read)
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: PathBuf,
+
+    /// Overwrite the output file
+    #[arg(help_heading = Some("Output"), short = 'C', long, display_order = 301)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+#[derive(Args, Clone, Debug, Default)]
 pub struct MountOptions {
     /// The disk image (VHDX or E01; a split E01 image from its first segment)
     #[arg(help_heading = Some("Input"), value_name = "IMAGE", display_order = 100)]
@@ -1667,6 +1703,10 @@ pub struct WindowsSearchOptions {
     /// File path to one Windows.edb
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
+
+    /// Read a dirty Windows.edb as it is, without replaying its transaction logs (MSS*.log, MSS.chk)
+    #[arg(help_heading = Some("Input"), long, display_order = 102)]
+    pub no_log_replay: bool,
 
     /// auto-parse: read the SQLite index of Windows 11 22H2 and later too, into the same output
     #[arg(long, hide = true)]
@@ -1737,6 +1777,7 @@ impl SqliteWindowsSearchOptions {
         WindowsSearchOptions {
             directory: self.directory.clone(),
             filepath: self.filepath.clone(),
+            no_log_replay: false,
             include_sqlite: false,
             output: self.output.clone(),
             output_type: self.output_type,
@@ -1767,6 +1808,10 @@ pub struct UalOptions {
     /// File path to one UAL database (role names come from the SystemIdentity.mdb next to it)
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
+
+    /// Read dirty databases as they are, without replaying their transaction logs (Svc*.log, Svc.chk)
+    #[arg(help_heading = Some("Input"), long, display_order = 102)]
+    pub no_log_replay: bool,
 
     /// Save every row: a directory of CSV tables, or a file (json, jsonl)
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "PATH", display_order = 300)]
@@ -1818,9 +1863,13 @@ pub struct WebCacheOptions {
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
-    /// File path to one WebCache database (its transaction logs are not read)
+    /// File path to one WebCache database (a dirty one is read with the transaction logs beside it)
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
+
+    /// Read a dirty database as it is, without replaying its transaction logs (V01*.log, V01.chk)
+    #[arg(help_heading = Some("Input"), long, display_order = 102)]
+    pub no_log_replay: bool,
 
     /// Save every row: a directory of CSV tables, or a file (json, jsonl)
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "PATH", display_order = 300)]
