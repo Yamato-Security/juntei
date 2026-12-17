@@ -554,4 +554,4 @@ mod tests {
 
 #[cfg(test)]
 #[path = "registry_tests.rs"]
-mod registry_tests;
+pub(crate) mod registry_tests;

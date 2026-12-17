@@ -75,7 +75,7 @@ pub(super) fn gp_scripts(check: &mut Check<'_>) {
 }
 
 /// Preserve duplicate sections/keys instead of dropping every valid sibling.
-fn parse_ini(text: &str) -> (Vec<(String, String, String)>, Vec<usize>) {
+pub(crate) fn parse_ini(text: &str) -> (Vec<(String, String, String)>, Vec<usize>) {
     let mut section = String::new();
     let mut entries = Vec::<(String, String, String)>::new();
     let mut damaged = Vec::new();

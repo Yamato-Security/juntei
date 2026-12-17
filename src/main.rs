@@ -25,6 +25,7 @@ mod color;
 mod defender_history;
 mod defender_quarantine;
 mod disk_image;
+mod gpo;
 mod group_policy;
 mod hive;
 mod i30;
@@ -87,6 +88,12 @@ fn main() {
         Commands::CarveEvtx(opts) => {
             display_logo(opts.common.quiet, opts.common.no_color, true, false);
             let code = carve_evtx::run(opts);
+            print_elapsed(start, opts.common.no_color);
+            code
+        }
+        Commands::GpoAnalysis(opts) => {
+            display_logo(opts.common.quiet, opts.common.no_color, true, false);
+            let code = gpo::run(opts);
             print_elapsed(start, opts.common.no_color);
             code
         }

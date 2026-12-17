@@ -57,6 +57,16 @@ pub enum Commands {
     )]
     CarveEvtx(crate::carve_evtx::Options),
 
+    /// Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei gpo-analysis -f <NTDS.DIT> -o <DIR> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    GpoAnalysis(GpoAnalysisOptions),
+
     /// Mount a VHDX or E01 disk image read-only (FUSE)
     #[command(
         author = AUTHOR,
@@ -472,6 +482,64 @@ impl PersistenceHunterOptions {
     pub fn data_on_stdout(&self) -> bool {
         self.output.is_none() && self.output_type.is_some()
     }
+}
+
+/// What `gpo-analysis` writes: one file per table.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GpoOutputType {
+    /// One CSV file per table
+    Csv,
+    /// One pretty-printed JSON object per row, a file per table
+    Json,
+    /// One JSON object per line, a file per table
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct GpoAnalysisOptions {
+    /// Internal: the disk images of staged files that were not copied, read on demand.
+    #[arg(long = "image-files", hide = true)]
+    pub image_files: Option<PathBuf>,
+
+    /// Evidence directory: its ntds.dit databases, SYSVOL and collected computers are used
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one ntds.dit (the transaction logs beside it are searched as well)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
+    #[arg(help_heading = Some("Input"), long, value_name = "DIR", display_order = 102)]
+    pub sysvol: Option<PathBuf>,
+
+    /// Collected computers whose registry and Group Policy cache confirm what applied
+    #[arg(help_heading = Some("Input"), long, value_name = "DIR", display_order = 103)]
+    pub hosts: Option<PathBuf>,
+
+    /// Directory to save the tables in
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "DIR", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<GpoOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, display_order = 302)]
+    pub clobber: bool,
+
+    /// Save at most this many Affected rows per GPO (the counts in GPOs stay complete)
+    #[arg(help_heading = Some("Output"), long, value_name = "N", display_order = 303)]
+    pub affected_limit: Option<u64>,
+
+    /// Leave out the Affected table (the counts in GPOs stay complete)
+    #[arg(help_heading = Some("Output"), long, conflicts_with = "affected_limit", display_order = 304)]
+    pub no_affected: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
 }
 
 #[derive(Args)]

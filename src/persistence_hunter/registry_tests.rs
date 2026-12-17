@@ -18,39 +18,39 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 #[derive(Default)]
-struct Node {
+pub(crate) struct Node {
     children: BTreeMap<String, Node>,
     values: BTreeMap<String, (u32, Vec<u8>)>,
 }
 impl Node {
-    fn put(&mut self, path: &str, name: &str, kind: u32, data: Vec<u8>) {
+    pub(crate) fn put(&mut self, path: &str, name: &str, kind: u32, data: Vec<u8>) {
         let mut node = self;
         for part in path.split('\\').filter(|s| !s.is_empty()) {
             node = node.children.entry(part.to_string()).or_default();
         }
         node.values.insert(name.to_string(), (kind, data));
     }
-    fn text(&mut self, path: &str, name: &str, data: &str) {
+    pub(crate) fn text(&mut self, path: &str, name: &str, data: &str) {
         self.put(path, name, 1, utf16(data));
     }
-    fn number(&mut self, path: &str, name: &str, n: u32) {
+    pub(crate) fn number(&mut self, path: &str, name: &str, n: u32) {
         self.put(path, name, 4, n.to_le_bytes().to_vec());
     }
     fn multi(&mut self, path: &str, name: &str, values: &[&str]) {
         self.put(path, name, 7, utf16(&values.join("\0")));
     }
 }
-fn utf16(s: &str) -> Vec<u8> {
+pub(crate) fn utf16(s: &str) -> Vec<u8> {
     s.encode_utf16()
         .chain([0])
         .flat_map(u16::to_le_bytes)
         .collect()
 }
-struct Builder {
+pub(crate) struct Builder {
     bin: Vec<u8>,
 }
 impl Builder {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self { bin: vec![0; 32] }
     }
     fn cell(&mut self, data: &[u8]) -> u32 {
@@ -131,7 +131,7 @@ impl Builder {
         k.extend(name.as_bytes());
         self.cell(&k)
     }
-    fn hive(mut self, node: &Node, name: &str) -> Vec<u8> {
+    pub(crate) fn hive(mut self, node: &Node, name: &str) -> Vec<u8> {
         let root = self.key("ROOT", node, true);
         let size = (self.bin.len() + 8).next_multiple_of(4096);
         let remain = size - self.bin.len();
