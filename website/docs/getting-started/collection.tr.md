@@ -28,6 +28,9 @@ Juntei, Windows'tan önceden toplanmış dosyaları ayrıştırır. Güvenilir b
 | Geri Dönüşüm Kutusu | Her birimde `$Recycle.Bin\<SID>\$I*` ve `$R*` (Windows XP ve öncesinde `RECYCLER\<SID>\INFO2` ve `D*`) |
 | ShimCache | `SYSTEM` kovanı: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender karantinası | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory veritabanı (etki alanı denetleyicileri) | `C:\Windows\NTDS\ntds.dit` ile birlikte `edb*.log` ve `edb.chk` |
+| SYSVOL (etki alanı denetleyicileri) | `C:\Windows\SYSVOL\domain\Policies\` (geçişi yapılmış etki alanlarında `SYSVOL_DFSR`) |
+| Grup İlkesi önbelleği ve yerel ilke | `C:\Windows\System32\GroupPolicy\` |
 | Makine kayıt defteri | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Kullanıcı kayıt defteri | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -66,6 +69,10 @@ Juntei, Windows'tan önceden toplanmış dosyaları ayrıştırır. Güvenilir b
   dışında da arayın: kullanıcılar arşivleri başka klasörlere, sürücülere ve dosya paylaşımlarına taşır.
 - Entries, ResourceData ve Resources'ın eşleştirilebilmesi için Defender `Quarantine` ağacının
   tamamını toplayın.
+- Bir etki alanı denetleyicisinin NTDS klasörünün tamamını (`ntds.dit`, tüm `edb*.log` dosyaları ve
+  `edb.chk`) aynı anda ve aynı etki alanı denetleyicisinin SYSVOL'u ile birlikte toplayın. Veritabanının en
+  yeni değişiklikleri yalnızca günlüklerde olabilir; Juntei bu günlüklerde arama yapar ancak onları yeniden
+  oynatmaz: bkz. [Kirli bir veritabanı](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Canlı sistem uyarıları { #live-system-cautions }
 

@@ -115,6 +115,10 @@ adlarını korur.
 komutudur. `parse-registry persistence` komutunun sunduğu tam yapılandırma envanterini 131 kontrol, izin/engel
 sınıflandırması, yük (payload) meta verileri, kapsam ve zaman damgası ilişkilendirmesiyle tamamlar.
 
+## [Grup İlkesi Analizi](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>`, Grup İlkesi'ni bir etki alanı denetleyicisinin veritabanından, varsa SYSVOL ve toplanan bilgisayarlarla birlikte çevrimdışı olarak yeniden oluşturur: GPO'lar ve değişiklikleri, bağlantıları, izinleri ve WMI filtreleri, her GPO'nun kimlere uygulandığı, SYSVOL klasöründeki ayarları ve her bilgisayarın neyi uyguladığını söylediği.
+
 ## [Olay Günlüğü Oyma](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>`, temizlenen veya silinen bir günlükten geriye kalan olay günlüğü chunk'larını bir disk imajından, boş alandan, sayfa dosyasından veya bellek imajından kurtarır ve Hayabusa için kanal başına bir `.evtx` günlüğü yazar. NTFS disk imajlarında canlı günlüklerin chunk'larını dışarıda bırakır ve silinmiş günlükleri `$MFT` üzerinden yeniden oluşturur.
@@ -131,6 +135,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

@@ -28,6 +28,9 @@ Juntei พาร์สไฟล์ที่รวบรวมจาก Windows �
 | ถังรีไซเคิล | `$Recycle.Bin\<SID>\$I*` และ `$R*` บนทุกวอลุ่ม (`RECYCLER\<SID>\INFO2` และ `D*` บน Windows XP และรุ่นก่อนหน้า) |
 | ShimCache | ไฮฟ์ `SYSTEM`: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | การกักกันของ Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| ฐานข้อมูล Active Directory (domain controller) | `C:\Windows\NTDS\ntds.dit` พร้อม `edb*.log` และ `edb.chk` |
+| SYSVOL (domain controller) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` บนโดเมนที่ย้ายไปใช้ DFSR แล้ว) |
+| แคชนโยบายกลุ่มและนโยบายภายในเครื่อง | `C:\Windows\System32\GroupPolicy\` |
 | รีจิสทรีระดับเครื่อง | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | รีจิสทรีของผู้ใช้ | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -60,6 +63,10 @@ Juntei พาร์สไฟล์ที่รวบรวมจาก Windows �
   Copy เพราะ Outlook เปิดไฟล์เหล่านี้ค้างไว้ตลอดเวลาที่ทำงาน และให้ค้นหา PST นอกโฟลเดอร์เริ่มต้นด้วย
   เพราะผู้ใช้มักย้ายไฟล์เก็บถาวรไปไว้ในโฟลเดอร์ ไดรฟ์ และการแชร์ไฟล์อื่น
 - เก็บรวบรวมโครงสร้าง `Quarantine` ของ Defender ทั้งหมด เพื่อให้จับคู่ Entries, ResourceData และ Resources ได้
+- เก็บรวบรวมโฟลเดอร์ NTDS ทั้งหมดของ domain controller (`ntds.dit`, `edb*.log` ทุกไฟล์ และ `edb.chk`)
+  ณ จุดเวลาเดียวกัน พร้อม SYSVOL จาก domain controller เครื่องเดียวกัน การเปลี่ยนแปลงล่าสุดของฐานข้อมูล
+  อาจมีอยู่เฉพาะในบันทึกธุรกรรม ซึ่ง Juntei ค้นหาแต่ไม่ได้เล่นซ้ำ ดู
+  [ฐานข้อมูลที่อยู่ในสถานะ dirty](../commands/gpo-analysis.md#a-dirty-database)
 
 ## ข้อควรระวังสำหรับระบบที่กำลังทำงาน { #live-system-cautions }
 

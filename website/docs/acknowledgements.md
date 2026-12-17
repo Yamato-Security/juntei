@@ -92,13 +92,22 @@ documentation. We also thank the
 authors of AppCompatCache, Amcache, SRUM, Prefetch, registry, and NTFS forensic research that made
 these artifacts understandable to practitioners.
 
+Group Policy analysis follows Microsoft's
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) and
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## Test evidence
 
 Public evidence from Andrew Rathbun's
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum), NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, Orange Cyberdefense's wddh-parser, parser test repositories, and other properly licensed collections makes regression
 testing against real Windows data possible. Juntei keeps attribution/license notes beside included
-test files.
+test files. The domain controller database comes from James Smith's
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/), which
+the DFIR Artifact Museum redistributes with his permission.
 
 ## Contributors
 

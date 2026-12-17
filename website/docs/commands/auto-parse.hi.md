@@ -166,6 +166,7 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - `$Boot` boot sectors और `$Secure:$SDS` security descriptors
 - SRUM
 - User Access Logging (UAL)
+- किसी domain controller के `ntds.dit` का समूह नीति विश्लेषण, SYSVOL और हर संग्रहित computer के साथ
 - Windows टाइमलाइन (`ActivitiesCache.db`): activities, pending uploads और recover की गई deleted rows
 - Web browser का history, downloads, cookies और form history (Chromium- और Firefox-based browsers)
 - Internet Explorer और legacy Edge का WebCache: history, downloads, cookies और cache entries
@@ -306,6 +307,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -385,7 +388,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | Network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications |
-| `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients) |
+| `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache |
 | `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
 | `Registry` | सामान्य hive keys और values, recover किए गए records सहित |
@@ -420,6 +423,9 @@ SRUM tables अपनी श्रेणी के ठीक अंतर्ग�
 User Access Logging tables `LateralMovement` में होती हैं, हर table के लिए एक file, जैसे
 `UAL-Clients.csv` और `UAL-SystemIdentity.csv`, साथ में `UAL-logs.txt`;
 [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](../artifacts/ual.md#automatic-parsing) देखें।
+समूह नीति tables `LateralMovement` में होती हैं, हर table के लिए एक file, जैसे `GPO-GPOs.csv` और
+`GPO-Affected.csv`, साथ में `GPO-logs.txt`;
+[समूह नीति विश्लेषण](gpo-analysis.md#in-auto-parse-and-super-timeline) देखें।
 RDP bitmap cache records `LateralMovement/RdpCache.csv` में होते हैं, और हर cache file का collage
 `LateralMovement/RdpCache/<user>/<cache file>/` में होता है, और `--extract-rdp-tiles` दिए जाने पर उसके पास
 हर tile भी; [RDP बिटमैप कैश](../artifacts/rdp-cache.md#automatic-parsing) देखें।

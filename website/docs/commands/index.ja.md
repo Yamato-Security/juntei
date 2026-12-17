@@ -105,6 +105,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 `juntei persistence-hunter` は複数のソース形式をハントするため、トップレベルの分析コマンドです。これは、`parse-registry persistence` の完全な構成インベントリを 131 チェック、許可/ブロック分類、ペイロード メタデータ、カバレッジ、およびタイムスタンプ相関で補完します。
 
+## [グループ ポリシー分析](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` は、ドメイン コントローラーのデータベースから、利用できる場合は SYSVOL と収集済みのコンピューターも使って、グループ ポリシーをオフラインで再構築します。GPO とその変更、リンク、アクセス許可、WMI フィルター、各 GPO の適用対象、SYSVOL フォルダー内の設定、および各コンピューターが適用したと記録している内容がわかります。
+
 ## [イベントログのカービング](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` は、ログの消去や削除のあとに残ったイベントログのチャンクを、ディスクイメージ、空き領域、ページファイル、メモリイメージから復元し、Hayabusa 向けにチャネルごとに一つの `.evtx` ログを書き出します。NTFS のディスクイメージでは、現行ログのチャンクを除外し、削除されたログを `$MFT` から復元します。
@@ -121,6 +125,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

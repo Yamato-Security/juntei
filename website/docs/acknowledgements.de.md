@@ -88,13 +88,22 @@ NTFS-/SAM-Protokollen, Registry-, Dienst- und Aufgabenstrukturen, dem Remote Des
 Autorinnen und Autoren der forensischen Forschung zu AppCompatCache, Amcache, SRUM, Prefetch, Registry und NTFS, die
 diese Artefakte für Praktiker verständlich gemacht hat.
 
+Die Gruppenrichtlinienanalyse folgt den Microsoft-Spezifikationen
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) und
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## Testbeweismaterial { #test-evidence }
 
 Öffentliches Beweismaterial aus Andrew Rathbuns
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum), NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, wddh-parser von Orange Cyberdefense, Testrepositorys von Parsern und weiteren ordnungsgemäß lizenzierten Sammlungen ermöglicht Regressionstests
 mit echten Windows-Daten. Juntei hält Hinweise zu Urheberschaft und Lizenz neben den enthaltenen
-Testdateien vor.
+Testdateien vor. Die Datenbank des Domänencontrollers stammt aus James Smiths
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/), den das
+DFIR Artifact Museum mit seiner Genehmigung weiterverbreitet.
 
 ## Mitwirkende { #contributors }
 

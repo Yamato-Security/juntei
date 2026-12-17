@@ -114,6 +114,10 @@ tetap mempertahankan namanya.
 tingkat atas. Perintah ini melengkapi inventaris konfigurasi lengkap dari `parse-registry persistence` dengan
 131 pemeriksaan, klasifikasi allow/block, metadata payload, cakupan, dan korelasi timestamp.
 
+## [Analisis Kebijakan Grup](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` merekonstruksi Kebijakan Grup secara offline dari database domain controller, bersama SYSVOL dan komputer yang dikumpulkan bila tersedia: GPO beserta perubahannya, link, izin, dan filter WMI, siapa saja yang dikenai setiap GPO, pengaturan di folder SYSVOL-nya, serta apa yang menurut setiap komputer telah diterapkannya.
+
 ## [Carving Log Peristiwa](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` memulihkan chunk log peristiwa yang tersisa setelah sebuah log dikosongkan atau dihapus, dari image disk, ruang kosong, pagefile, atau image memori, lalu menulis satu log `.evtx` per channel untuk Hayabusa. Pada image disk NTFS, perintah ini tidak menyertakan chunk dari log aktif dan membangun ulang log yang terhapus dari `$MFT`.
@@ -130,6 +134,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

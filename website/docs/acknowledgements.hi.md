@@ -87,13 +87,22 @@ Protocol और API documentation के लिए Open Specifications प्र
 AppCompatCache, Amcache, SRUM, Prefetch, registry और NTFS forensic शोध के उन लेखकों का भी धन्यवाद करते हैं
 जिन्होंने इन आर्टिफ़ैक्ट को practitioners के लिए समझने योग्य बनाया।
 
+समूह नीति विश्लेषण Microsoft के
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) और
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) का पालन करता है।
+
 ## परीक्षण साक्ष्य { #test-evidence }
 
 Andrew Rathbun के
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum), NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, Orange Cyberdefense के wddh-parser, parser test repositories और अन्य उचित रूप से licensed संग्रहों के सार्वजनिक साक्ष्य
 वास्तविक Windows डेटा के विरुद्ध regression testing को संभव बनाते हैं। Juntei शामिल की गई test files के
-साथ attribution/license notes रखता है।
+साथ attribution/license notes रखता है। Domain controller database James Smith के
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) से आता है, जिसे
+DFIR Artifact Museum उनकी अनुमति से पुनर्वितरित करता है।
 
 ## योगदानकर्ता { #contributors }
 

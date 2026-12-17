@@ -92,13 +92,22 @@ protocolos NTFS/SAM, estruturas de Registro/serviços/tarefas, o Remote Desktop 
 APIs. Agradecemos também aos autores das pesquisas forenses sobre AppCompatCache, Amcache, SRUM, Prefetch,
 Registro e NTFS que tornaram esses artefatos compreensíveis para os profissionais da área.
 
+A análise de Política de Grupo segue as especificações
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) e
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) da Microsoft.
+
 ## Evidências de teste { #test-evidence }
 
 As evidências públicas do
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) de Andrew Rathbun, do NIST CFReDS, do Plaso,
 do rifiuti2, do Regipy, do Artemis, do wddh-parser da Orange Cyberdefense, de repositórios de teste de analisadores e de outras coleções devidamente
 licenciadas tornam possíveis os testes de regressão com dados reais do Windows. O Juntei mantém notas
-de atribuição/licença ao lado dos arquivos de teste incluídos.
+de atribuição/licença ao lado dos arquivos de teste incluídos. O banco de dados do controlador de domínio vem de
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/), de James Smith,
+que o DFIR Artifact Museum redistribui com a permissão dele.
 
 ## Colaboradores { #contributors }
 

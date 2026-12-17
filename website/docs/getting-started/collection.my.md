@@ -28,6 +28,9 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
 | Recycle Bin | volume တိုင်းပေါ်ရှိ `$Recycle.Bin\<SID>\$I*` နှင့် `$R*` (Windows XP နှင့် ယခင်ဗားရှင်းများတွင် `RECYCLER\<SID>\INFO2` နှင့် `D*`) |
 | ShimCache | `SYSTEM` hive: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender quarantine | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory database (domain controller များ) | `C:\Windows\NTDS\ntds.dit` နှင့်အတူ `edb*.log` နှင့် `edb.chk` |
+| SYSVOL (domain controller များ) | `C:\Windows\SYSVOL\domain\Policies\` (migrate လုပ်ထားသော domain များတွင် `SYSVOL_DFSR`) |
+| Group Policy cache နှင့် local policy | `C:\Windows\System32\GroupPolicy\` |
 | Machine registry | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | User registry | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -62,6 +65,10 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
   စုဆောင်းပါ။ Outlook သည် လည်ပတ်နေစဉ် ၎င်းတို့ကို ဖွင့်ထားပါသည်။ မူလ ဖိုင်တွဲများ အပြင်ဘက်တွင်လည်း PST များကို
   ရှာဖွေပါ။ အသုံးပြုသူများသည် archive များကို အခြား ဖိုင်တွဲများ၊ drive များနှင့် file share များသို့ ရွှေ့တတ်ပါသည်။
 - Entries၊ ResourceData နှင့် Resources တို့ကို ကိုက်ညီစေနိုင်ရန် Defender `Quarantine` tree တစ်ခုလုံးကို စုဆောင်းပါ။
+- domain controller ၏ NTDS ဖိုင်တွဲတစ်ခုလုံး (`ntds.dit`၊ `edb*.log` အားလုံးနှင့် `edb.chk`) ကို အချိန်တစ်ချိန်တည်းတွင်
+  တူညီသော domain controller မှ SYSVOL နှင့်အတူ စုဆောင်းပါ။ Database ၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် log များတွင်သာ
+  ရှိနိုင်ပြီး Juntei သည် ၎င်းတို့ကို ရှာဖွေသော်လည်း replay မလုပ်ပါ။
+  [Dirty database](../commands/gpo-analysis.md#a-dirty-database) ကို ကြည့်ပါ။
 
 ## Live စနစ်တွင် သတိပြုရန် { #live-system-cautions }
 

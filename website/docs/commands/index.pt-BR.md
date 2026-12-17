@@ -118,6 +118,10 @@ mantêm seus nomes.
 nível superior. Ele complementa o inventário completo de configurações de `parse-registry persistence` com
 131 verificações, classificação por lista de permissão/bloqueio, metadados da carga útil, cobertura e correlação de carimbos de data/hora.
 
+## [Análise de Política de Grupo](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` reconstrói a Política de Grupo offline a partir do banco de dados de um controlador de domínio, com o SYSVOL e os computadores coletados quando estão disponíveis: os GPOs e suas alterações, vínculos, permissões e filtros WMI, a quem cada GPO se aplica, as configurações em sua pasta do SYSVOL e o que cada computador diz ter aplicado.
+
 ## [Carving de logs de eventos](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` recupera chunks de logs de eventos que restam depois que um log foi limpo ou excluído, a partir de uma imagem de disco, do espaço livre, de um arquivo de paginação ou de uma imagem de memória, e grava um log `.evtx` por canal para o Hayabusa. Em imagens de disco NTFS, omite os chunks dos logs ativos e reconstrói os logs excluídos a partir do `$MFT`.
@@ -134,6 +138,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

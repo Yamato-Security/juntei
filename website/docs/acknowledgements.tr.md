@@ -92,13 +92,22 @@ Protocol ve API belgeleri için Open Specifications yayımladığı için Micros
 uygulayıcılar için anlaşılır kılan AppCompatCache, Amcache, SRUM, Prefetch, kayıt defteri ve NTFS adli
 bilişim araştırmalarının yazarlarına da teşekkür ederiz.
 
+Grup İlkesi analizi, Microsoft'un
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) ve
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) spesifikasyonlarını izler.
+
 ## Test kanıtları { #test-evidence }
 
 Andrew Rathbun'un
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) projesi, NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, Orange Cyberdefense'in wddh-parser projesi, ayrıştırıcı test depoları ve uygun şekilde lisanslanmış diğer koleksiyonlardaki herkese
 açık kanıtlar, gerçek Windows verilerine karşı regresyon testini mümkün kılar. Juntei, dahil edilen test
-dosyalarının yanında atıf/lisans notlarını tutar.
+dosyalarının yanında atıf/lisans notlarını tutar. Etki alanı denetleyicisi veritabanı, James Smith'in
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) vakasından gelir;
+DFIR Artifact Museum bu veritabanını onun izniyle yeniden dağıtır.
 
 ## Katkıda bulunanlar { #contributors }
 

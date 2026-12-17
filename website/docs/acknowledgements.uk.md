@@ -87,13 +87,22 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 авторам криміналістичних досліджень AppCompatCache, Amcache, SRUM, Prefetch, реєстру та NTFS, завдяки яким
 ці артефакти стали зрозумілими для практиків.
 
+Аналіз групової політики спирається на специфікації Microsoft
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) і
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## Тестові докази { #test-evidence }
 
 Публічні докази з
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) Ендрю Ратбана, NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, wddh-parser від Orange Cyberdefense, репозиторіїв тестів парсерів та інших колекцій із належним ліцензуванням роблять можливим
 регресійне тестування на реальних даних Windows. Juntei зберігає примітки щодо авторства та ліцензій поруч із
-включеними тестовими файлами.
+включеними тестовими файлами. База даних контролера домену походить із кейсу
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) Джеймса Сміта;
+DFIR Artifact Museum поширює її з його дозволу.
 
 ## Учасники { #contributors }
 

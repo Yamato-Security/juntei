@@ -28,6 +28,9 @@ Juntei аналізує файли, уже зібрані з Windows. Викор
 | Кошик | `$Recycle.Bin\<SID>\$I*` і `$R*` на кожному томі (`RECYCLER\<SID>\INFO2` і `D*` у Windows XP і старіших) |
 | ShimCache | Кущ `SYSTEM`: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Карантин Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| База даних Active Directory (контролери домену) | `C:\Windows\NTDS\ntds.dit` разом з `edb*.log` і `edb.chk` |
+| SYSVOL (контролери домену) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` у мігрованих доменах) |
+| Кеш групової політики та локальна політика | `C:\Windows\System32\GroupPolicy\` |
 | Реєстр машини | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Реєстр користувача | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -61,6 +64,10 @@ Juntei аналізує файли, уже зібрані з Windows. Викор
   Outlook тримає їх відкритими, поки працює. Шукайте PST і поза типовими папками: користувачі
   переносять архіви в інші папки, на інші диски та у спільні файлові ресурси.
 - Збирайте все дерево `Quarantine` Defender, щоб можна було зіставити Entries, ResourceData і Resources.
+- Збирайте всю папку NTDS контролера домену (`ntds.dit`, кожен `edb*.log` і `edb.chk`) на один момент часу
+  разом із SYSVOL з того самого контролера домену. Найновіші зміни бази даних можуть бути лише в журналах,
+  у яких Juntei шукає, але які не відтворює: див.
+  [«Брудна» база даних](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Застереження щодо працюючих систем { #live-system-cautions }
 

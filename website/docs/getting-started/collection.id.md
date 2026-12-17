@@ -28,6 +28,9 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
 | Recycle Bin | `$Recycle.Bin\<SID>\$I*` dan `$R*` di setiap volume (`RECYCLER\<SID>\INFO2` dan `D*` pada Windows XP dan versi sebelumnya) |
 | ShimCache | Hive `SYSTEM`: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Karantina Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Database Active Directory (domain controller) | `C:\Windows\NTDS\ntds.dit` beserta `edb*.log` dan `edb.chk` |
+| SYSVOL (domain controller) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` pada domain yang telah dimigrasikan) |
+| Cache Kebijakan Grup dan kebijakan lokal | `C:\Windows\System32\GroupPolicy\` |
 | Registry mesin | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Registry pengguna | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -61,6 +64,10 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
   copy: Outlook terus membukanya selama berjalan. Cari juga PST di luar folder default: pengguna
   memindahkan arsip ke folder, drive, dan share berkas lain.
 - Kumpulkan seluruh pohon `Quarantine` Defender agar Entries, ResourceData, dan Resources dapat dicocokkan.
+- Kumpulkan seluruh folder NTDS milik domain controller (`ntds.dit`, setiap `edb*.log`, dan `edb.chk`) pada
+  satu titik waktu yang sama, bersama SYSVOL dari domain controller yang sama. Perubahan terbaru database
+  bisa jadi hanya ada di log, yang dicari oleh Juntei tetapi tidak diputar ulang: lihat
+  [Database yang dirty](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Peringatan untuk sistem live { #live-system-cautions }
 

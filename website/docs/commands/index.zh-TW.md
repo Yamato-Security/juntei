@@ -113,6 +113,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 允許／封鎖分類、承載資料中繼資料、涵蓋範圍與時間戳記關聯，補足 `parse-registry persistence`
 所提供的完整設定清查。
 
+## [群組原則分析](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` 會從網域控制站的資料庫離線重建群組原則，並在有 SYSVOL 與已收集的電腦時一併使用：包括 GPO 及其變更、連結、權限與 WMI 篩選器、每個 GPO 套用的對象、其 SYSVOL 資料夾中的設定，以及每台電腦表示自己已套用的內容。
+
 ## [事件記錄擷取](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` 會從磁碟映像檔、未配置空間、分頁檔或記憶體映像檔中，還原記錄檔遭清除或刪除後仍殘留的事件記錄區塊，並為每個通道寫出一份 `.evtx` 記錄檔供 Hayabusa 使用。在 NTFS 磁碟映像檔上，它會排除使用中記錄檔的區塊，並從 `$MFT` 重建已刪除的記錄檔。
@@ -129,6 +133,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

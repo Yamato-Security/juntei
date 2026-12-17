@@ -28,6 +28,9 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
 | Corbeille | `$Recycle.Bin\<SID>\$I*` et `$R*` sur chaque volume (`RECYCLER\<SID>\INFO2` et `D*` sous Windows XP et versions antérieures) |
 | ShimCache | Ruche `SYSTEM` : `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Quarantaine Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Base de données Active Directory (contrôleurs de domaine) | `C:\Windows\NTDS\ntds.dit` avec `edb*.log` et `edb.chk` |
+| SYSVOL (contrôleurs de domaine) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` sur les domaines migrés) |
+| Cache de stratégie de groupe et stratégie locale | `C:\Windows\System32\GroupPolicy\` |
 | Registre de la machine | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Registre de l'utilisateur | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -64,6 +67,10 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
   instantané de volume : Outlook les garde ouverts tant qu'il s'exécute. Cherchez aussi des PST en dehors des dossiers
   par défaut : les utilisateurs déplacent les archives vers d'autres dossiers, lecteurs et partages de fichiers.
 - Collectez l'intégralité de l'arborescence `Quarantine` de Defender afin que Entries, ResourceData et Resources puissent être mis en correspondance.
+- Collectez l'intégralité du dossier NTDS d'un contrôleur de domaine (`ntds.dit`, chaque `edb*.log` et `edb.chk`)
+  à un même instant, avec SYSVOL provenant du même contrôleur de domaine. Les modifications les plus récentes de la
+  base de données peuvent ne se trouver que dans les journaux, que Juntei explore mais ne rejoue pas : consultez
+  [Une base de données « dirty »](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Précautions sur un système actif { #live-system-cautions }
 

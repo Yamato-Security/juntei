@@ -81,12 +81,21 @@ Juntei 中；授權條款請參閱各專案。
 遠端桌面通訊協定的 Open Specifications 以及 API 文件。同時也感謝 AppCompatCache、Amcache、SRUM、Prefetch、登錄檔與 NTFS
 鑑識研究的作者們，讓實務人員得以理解這些跡證。
 
+群組原則分析依循 Microsoft 的
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)、
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/)、
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/)、
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) 與
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) 規格。
+
 ## 測試證據 { #test-evidence }
 
 Andrew Rathbun 的
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum)、NIST CFReDS、Plaso、
 rifiuti2、Regipy、Artemis、Orange Cyberdefense 的 wddh-parser、各剖析器測試儲存庫以及其他授權妥當的資料集所提供的公開證據，使得以真實 Windows
-資料進行回歸測試成為可能。Juntei 會在所收錄的測試檔案旁保留出處與授權說明。
+資料進行回歸測試成為可能。Juntei 會在所收錄的測試檔案旁保留出處與授權說明。網域控制站的資料庫取自 James Smith 的
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/)，
+DFIR Artifact Museum 經其許可重新散布該資料庫。
 
 ## 貢獻者 { #contributors }
 

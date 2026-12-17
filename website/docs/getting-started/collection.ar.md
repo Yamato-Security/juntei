@@ -28,6 +28,9 @@
 | سلة المحذوفات | `$Recycle.Bin\<SID>\$I*` و`$R*` على كل وحدة تخزين (`RECYCLER\<SID>\INFO2` و`D*` في Windows XP والإصدارات الأقدم) |
 | ShimCache | خلية `SYSTEM`: ‏`...\Session Manager\AppCompatCache\AppCompatCache` |
 | حجر Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| قاعدة بيانات Active Directory (وحدات التحكم بالمجال) | `C:\Windows\NTDS\ntds.dit` مع `edb*.log` و`edb.chk` |
+| SYSVOL (وحدات التحكم بالمجال) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` في المجالات التي رُحّلت إلى DFSR) |
+| ذاكرة التخزين المؤقت لنهج المجموعة والنهج المحلي | `C:\Windows\System32\GroupPolicy\` |
 | سجل Windows للجهاز | `C:\Windows\System32\config\SYSTEM`، `SOFTWARE`، `SAM`، `SECURITY` |
 | سجل Windows للمستخدم | `%USERPROFILE%\NTUSER.DAT`، `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -60,6 +63,10 @@
   (volume shadow copy): فـ Outlook يُبقيها مفتوحة ما دام يعمل. وابحث أيضًا عن ملفات PST خارج المجلدات
   الافتراضية: فالمستخدمون ينقلون الأرشيفات إلى مجلدات ومحركات أقراص ومشاركات ملفات أخرى.
 - اجمع شجرة `Quarantine` الخاصة بـ Defender بأكملها حتى يمكن مطابقة Entries وResourceData وResources.
+- اجمع مجلد NTDS بأكمله من وحدة التحكم بالمجال (`ntds.dit` وكل ملفات `edb*.log` و`edb.chk`) في
+  لحظة زمنية واحدة، مع SYSVOL من وحدة التحكم بالمجال نفسها. فقد لا توجد أحدث تغييرات قاعدة البيانات إلا
+  في سجلات المعاملات، التي يبحث فيها Juntei لكنه لا يعيد تشغيلها: راجع
+  [قاعدة بيانات غير متسقة](../commands/gpo-analysis.md#a-dirty-database).
 
 ## تحذيرات للأنظمة الحية { #live-system-cautions }
 

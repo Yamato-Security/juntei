@@ -28,6 +28,9 @@ Juntei Windows से पहले ही एकत्र की गई files �
 | Recycle Bin | हर volume पर `$Recycle.Bin\<SID>\$I*` और `$R*` (Windows XP और उससे पहले `RECYCLER\<SID>\INFO2` और `D*`) |
 | ShimCache | `SYSTEM` hive: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender quarantine | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory database (domain controllers) | `C:\Windows\NTDS\ntds.dit`, साथ में `edb*.log` और `edb.chk` |
+| SYSVOL (domain controllers) | `C:\Windows\SYSVOL\domain\Policies\` (migrated domains पर `SYSVOL_DFSR`) |
+| समूह नीति cache और स्थानीय नीति | `C:\Windows\System32\GroupPolicy\` |
 | Machine registry | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | User registry | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -62,6 +65,10 @@ Juntei Windows से पहले ही एकत्र की गई files �
   करें: Outlook चलते समय उन्हें खुला रखता है। Default folders के बाहर भी PSTs खोजें: उपयोगकर्ता archives को
   अन्य folders, drives और file shares पर ले जाते हैं।
 - पूरा Defender `Quarantine` tree संग्रहित करें ताकि Entries, ResourceData और Resources का मिलान किया जा सके।
+- किसी domain controller का पूरा NTDS folder (`ntds.dit`, हर `edb*.log` और `edb.chk`) एक ही समय पर,
+  उसी domain controller के SYSVOL के साथ संग्रहित करें। Database के सबसे नए बदलाव केवल logs में हो सकते
+  हैं, जिन्हें Juntei खोजता है लेकिन replay नहीं करता:
+  [Dirty database](../commands/gpo-analysis.md#a-dirty-database) देखें।
 
 ## Live system के लिए सावधानियाँ { #live-system-cautions }
 

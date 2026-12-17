@@ -86,13 +86,22 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 ผู้เขียนงานวิจัยด้านนิติวิทยาศาสตร์ดิจิทัลเกี่ยวกับ AppCompatCache, Amcache, SRUM, Prefetch, รีจิสทรี และ NTFS ที่ทำให้
 ผู้ปฏิบัติงานสามารถเข้าใจอาร์ติแฟกต์เหล่านี้ได้
 
+การวิเคราะห์นโยบายกลุ่มเป็นไปตามข้อกำหนดของ Microsoft ได้แก่
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) และ
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/)
+
 ## หลักฐานสำหรับการทดสอบ { #test-evidence }
 
 หลักฐานสาธารณะจาก
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) ของ Andrew Rathbun, NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, wddh-parser ของ Orange Cyberdefense, รีโพซิทอรีชุดทดสอบของพาร์เซอร์ต่าง ๆ และคอลเลกชันอื่น ๆ ที่มีสัญญาอนุญาตอย่างถูกต้อง ทำให้สามารถทำ
 regression test กับข้อมูล Windows จริงได้ Juntei เก็บหมายเหตุด้านการระบุแหล่งที่มา/สัญญาอนุญาตไว้คู่กับ
-ไฟล์ทดสอบที่รวมไว้
+ไฟล์ทดสอบที่รวมไว้ ฐานข้อมูลของ domain controller มาจาก
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) ของ James Smith
+ซึ่ง DFIR Artifact Museum นำมาเผยแพร่ต่อโดยได้รับอนุญาตจากเขา
 
 ## ผู้มีส่วนร่วม { #contributors }
 

@@ -190,6 +190,7 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - `$Boot` boot sectors and `$Secure:$SDS` security descriptors
 - SRUM
 - User Access Logging (UAL)
+- Group Policy analysis of a domain controller's `ntds.dit`, with SYSVOL and every collected computer
 - Windows Timeline (`ActivitiesCache.db`): activities, pending uploads and recovered deleted rows
 - Web browser history, downloads, cookies and form history (Chromium- and Firefox-based browsers)
 - Internet Explorer and legacy Edge's WebCache: history, downloads, cookies and cache entries
@@ -334,6 +335,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -413,7 +416,7 @@ CSV keeps separate tables because each artifact has different columns:
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | Network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications |
-| `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles) |
+| `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache |
 | `ProcessExecution` | Application compatibility, BAM and DAM, FeatureUsage and pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU activity, UserAssist, Windows Timeline (`ActivitiesCache.db`) |
 | `Registry` | General hive keys and values, including recovered records |
@@ -448,6 +451,9 @@ SRUM tables use `SRUM-` filenames directly under their category, for example
 User Access Logging tables are in `LateralMovement`, one file per table, such as
 `UAL-Clients.csv` and `UAL-SystemIdentity.csv`, with `UAL-logs.txt`; see
 [User Access Logging (UAL)](../artifacts/ual.md#automatic-parsing).
+Group Policy tables are in `LateralMovement`, one file per table, such as `GPO-GPOs.csv` and
+`GPO-Affected.csv`, with `GPO-logs.txt`; see
+[Group Policy Analysis](gpo-analysis.md#in-auto-parse-and-super-timeline).
 RDP bitmap cache records are in `LateralMovement/RdpCache.csv`, and each cache file's collage is in
 `LateralMovement/RdpCache/<user>/<cache file>/`, with every tile beside it when
 `--extract-rdp-tiles` is given; see [RDP Bitmap Cache](../artifacts/rdp-cache.md#automatic-parsing).
