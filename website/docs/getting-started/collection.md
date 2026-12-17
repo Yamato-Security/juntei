@@ -52,7 +52,9 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
   not replay.
 - Collect Windows Search's whole `Applications\Windows` folder from an image, a volume shadow
   copy, or after stopping the `WSearch` service: `Windows.edb` is open while the service runs, and
-  its newest changes are only in the `MSS*.log` transaction logs, which Juntei does not replay.
+  its newest changes are only in the `MSS*.log` transaction logs, which Juntei does not replay. On
+  Windows 11 22H2 and later, the newest changes of `Windows.db` and `Windows-gather.db` are in
+  their `-wal` files, which Juntei reads: collect them too.
 - Collect Outlook's OST and PST files with Outlook closed, or from a disk image or a volume shadow
   copy: Outlook keeps them open while it runs. Look for PSTs beyond the default folders too: users
   move archives to other folders, drives and file shares.

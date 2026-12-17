@@ -52,7 +52,9 @@ kendisine başvurun.
   kullanılan bağımsız SRUM, UAL, `$Secure:$SDS`, SAM ve Defender yorumlarını sağlamıştır.
 - Stroz Friedberg'in **SIDR** aracı ve libyal'ın `esedbexport` aracı, Windows Search dizininin bağımsız
   okumaları olmuştur; libyal'ın dizinin tablolarına ilişkin **esedb-kb** notları ve kayıt biçimi için
-  Microsoft'un yayımladığı **Extensible Storage Engine** kaynak kodu da bunlara eşlik etmiştir.
+  Microsoft'un yayımladığı **Extensible Storage Engine** kaynak kodu da bunlara eşlik etmiştir. Python'un
+  **sqlite3** modülü ve Fox-IT'in **dissect.target** `search` eklentisi, dizinin SQLite biçiminin bağımsız
+  okumaları olmuştur.
 - **The Sleuth Kit**'in `fsstat` aracı, `mkntfs` ile oluşturulan birimlerin NTFS önyükleme sektörleri
   için referans olmuştur.
 - Eric Zimmerman'ın bazı araçları, karşılaştırmalarda kullanılan alan adlarını ve inceleyici

@@ -28,7 +28,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` | [使用者存取記錄 (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer 與舊版 Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search 索引](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb`（Windows 7 至 Windows 11 21H2） | [Windows Search 索引](../artifacts/windows-search.md) |
 
 ## [檔案命令](execution.md) { #file-commands }
 
@@ -93,6 +93,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | 命令 | 輸入跡證 | 詳細指南 |
 |---|---|---|
 | `parse-sqlite browser` | `History`、`Cookies`、`Web Data`、`places.sqlite`、`cookies.sqlite`、`formhistory.sqlite` | [網頁瀏覽器](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`、`Windows-gather.db`（Windows 11 22H2 及之後版本） | [Windows Search 索引](../artifacts/windows-search.md) |
 
 ## 來源類型與格式變更 { #source-types-and-format-changes }
 

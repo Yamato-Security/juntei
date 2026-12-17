@@ -31,7 +31,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer และ Edge รุ่นเก่า](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [ดัชนี Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 ถึง Windows 11 21H2) | [ดัชนี Windows Search](../artifacts/windows-search.md) |
 
 ## [คำสั่งสำหรับไฟล์](execution.md) { #file-commands }
 
@@ -96,6 +96,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | คำสั่ง | อาร์ติแฟกต์อินพุต | คู่มือโดยละเอียด |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [เว็บเบราว์เซอร์](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 ขึ้นไป) | [ดัชนี Windows Search](../artifacts/windows-search.md) |
 
 ## ชนิดของแหล่งข้อมูลและการเปลี่ยนแปลงรูปแบบ { #source-types-and-format-changes }
 

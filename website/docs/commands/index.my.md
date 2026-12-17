@@ -32,7 +32,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer နှင့် legacy Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 မှ Windows 11 21H2 အထိ) | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
 
 ## [ဖိုင် ညွှန်ကြားချက်များ](execution.md) { #file-commands }
 
@@ -97,6 +97,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | ညွှန်ကြားချက် | Input အထောက်အထား | အသေးစိတ် လမ်းညွှန် |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [ဝဘ် ဘရောက်ဇာများ](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 နှင့် နောက်ပိုင်း) | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
 
 ## Source အမျိုးအစားများနှင့် format ပြောင်းလဲမှုများ { #source-types-and-format-changes }
 

@@ -32,7 +32,7 @@ continua mantendo os registros nativos.
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Registro de acesso do usuário (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer e Edge legado](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Índice do Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 ao Windows 11 21H2) | [Índice do Windows Search](../artifacts/windows-search.md) |
 
 ## [Comandos de arquivos](execution.md) { #file-commands }
 
@@ -97,6 +97,7 @@ continua mantendo os registros nativos.
 | Comando | Artefato de entrada | Guia detalhado |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navegadores web](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 e posteriores) | [Índice do Windows Search](../artifacts/windows-search.md) |
 
 ## Tipos de fonte e mudanças de formato { #source-types-and-format-changes }
 

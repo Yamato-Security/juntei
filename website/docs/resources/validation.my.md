@@ -138,6 +138,18 @@ value 6,691 ခုကို `esedbexport` နှင့်၊ Windows 10 property
 ကလည်း ဖတ်ပါသည်။ Gatherer column တစ်ခုသည် ဒီဇိုင်းအရ ကွဲပြားပါသည်: item ကို crawl လုပ်ပြီးသည်နှင့် ESE က `Priority`
 ကို NULL အဖြစ် အမှတ်အသားပြုပြီး tool နှစ်ခုလုံးက ၎င်းကို record ထဲတွင် ကျန်ရှိသော byte များမှ ပုံနှိပ်ဖော်ပြပါသည်။
 
+`parse-sqlite windows-search` သည် Windows 11 22H2 နှင့် နောက်ပိုင်း၏ SQLite အညွှန်းကို
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ၏ SQLite reader ဖြင့် ဖတ်ပါသည်။ DFIR Artifact
+Museum ၏ 22H2 database အတွဲပေါ်တွင် ၎င်းကို `Windows-gather.db` ကို ဖွင့်ရန် gatherer ၏ linguistic collation ကို
+register လုပ်ထားရန် လိုအပ်သော Python ၏ `sqlite3` module နှင့်လည်းကောင်း၊ value တိုင်းကို ၎င်း၏ metadata row က
+အမည်ဖော်ပြထားသော variant type အတိုင်း သီးခြားလွတ်လပ်စွာ decode လုပ်ခြင်းနှင့်လည်းကောင်း နှိုင်းယှဉ်ခဲ့ပါသည်။ Item
+572 ခုလုံး ကိုက်ညီခဲ့ပြီး property value 20,646 ခုလုံးနှင့် gatherer row 572 ခုလည်း ကိုက်ညီခဲ့ပါသည်: CSV value 13,536
+ခုနှင့် JSON value 25,954 ခု ဖြစ်ပါသည်။ `Windows.db` ကိုသာ ဖတ်သော Fox-IT ၏ dissect.target `search` plugin သည်
+path၊ အရွယ်အစား၊ အမျိုးအစား၊ summary နှင့် အချိန် 3,736 ခုတွင် ကိုက်ညီခဲ့ပါသည် (၎င်း၏ floating-point ပြောင်းလဲမှုကြောင့်
+ဆုံးရှုံးသော 2 microsecond အတွင်း)။ ၎င်း၏ ကိုယ်ပိုင် SQLite reader သည် SQLite နှင့် Juntei ဖတ်သော interior b-tree
+cell များတွင် သိမ်းဆည်းထားသည့် value 227 ခုကို ကျော်သွားပါသည်။ နောက်ဆုံး row များသည် ၎င်း၏ write-ahead log များတွင်သာ
+ရှိသော synthetic database အတွဲကို မည်သည့် ဖိုင်ကိုမျှ မပြောင်းလဲဘဲ SQLite ဖတ်သကဲ့သို့ ဖတ်ခဲ့ပါသည်။
+
 ## Outlook { #outlook }
 
 `parse-file outlook` သည် PST၊ OST၊ `.msg` နှင့် `.oft` ဖိုင်များကို

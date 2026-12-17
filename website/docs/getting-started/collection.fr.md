@@ -54,7 +54,8 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
 - Collectez l'intégralité du dossier `Applications\Windows` de Windows Search à partir d'une image, d'un cliché
   instantané de volume, ou après avoir arrêté le service `WSearch` : `Windows.edb` est ouvert tant que le service
   s'exécute, et ses modifications les plus récentes ne se trouvent que dans les journaux de transactions `MSS*.log`,
-  que Juntei ne rejoue pas.
+  que Juntei ne rejoue pas. Sous Windows 11 22H2 et les versions ultérieures, les modifications les plus récentes de
+  `Windows.db` et de `Windows-gather.db` se trouvent dans leurs fichiers `-wal`, que Juntei lit : collectez-les aussi.
 - Collectez les fichiers OST et PST d'Outlook avec Outlook fermé, ou à partir d'une image disque ou d'un cliché
   instantané de volume : Outlook les garde ouverts tant qu'il s'exécute. Cherchez aussi des PST en dehors des dossiers
   par défaut : les utilisateurs déplacent les archives vers d'autres dossiers, lecteurs et partages de fichiers.

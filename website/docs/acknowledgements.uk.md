@@ -50,7 +50,8 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   UAL, `$Secure:$SDS`, SAM і Defender, використані під час перевірки.
 - **SIDR** від Stroz Friedberg і `esedbexport` від libyal були незалежними читаннями індексу Windows Search,
   разом із нотатками **esedb-kb** від libyal про його таблиці та опублікованим Microsoft вихідним кодом
-  **Extensible Storage Engine** для формату записів.
+  **Extensible Storage Engine** для формату записів. Модуль **sqlite3** мови Python і плагін `search` з
+  **dissect.target** від Fox-IT були незалежними читаннями його форми SQLite.
 - `fsstat` з **The Sleuth Kit** був еталоном для завантажувальних секторів NTFS томів, створених за допомогою
   `mkntfs`.
 - Деякі інструменти Еріка Ціммермана встановили назви полів і очікування експертів, використані для порівнянь.

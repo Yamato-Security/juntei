@@ -49,7 +49,8 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   `$Secure:$SDS`, SAM และ Defender โดยอิสระ ซึ่งใช้ระหว่างการตรวจสอบความถูกต้อง
 - **SIDR** ของ Stroz Friedberg และ `esedbexport` ของ libyal เป็นการอ่านดัชนี Windows Search โดยอิสระ
   ร่วมกับบันทึก **esedb-kb** ของ libyal เกี่ยวกับตารางของดัชนี และซอร์สโค้ด **Extensible Storage Engine**
-  ที่ Microsoft เผยแพร่สำหรับรูปแบบของเรคคอร์ด
+  ที่ Microsoft เผยแพร่สำหรับรูปแบบของเรคคอร์ด ส่วนโมดูล **sqlite3** ของ Python และปลั๊กอิน `search` ของ
+  **dissect.target** ของ Fox-IT เป็นการอ่านดัชนีในรูปแบบ SQLite โดยอิสระ
 - `fsstat` ของ **The Sleuth Kit** เป็นข้อมูลอ้างอิงสำหรับบูตเซกเตอร์ NTFS ของวอลุ่มที่สร้างด้วย
   `mkntfs`
 - เครื่องมือบางส่วนของ Eric Zimmerman เป็นที่มาของชื่อฟิลด์และความคาดหวังของผู้ตรวจพิสูจน์ที่ใช้ในการเปรียบเทียบ

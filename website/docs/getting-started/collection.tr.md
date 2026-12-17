@@ -55,6 +55,8 @@ Juntei, Windows'tan önceden toplanmış dosyaları ayrıştırır. Güvenilir b
 - Windows Search'ün `Applications\Windows` klasörünün tamamını bir imajdan, bir birim gölge kopyasından veya
   `WSearch` hizmetini durdurduktan sonra toplayın: hizmet çalışırken `Windows.edb` açıktır ve en yeni
   değişiklikleri yalnızca `MSS*.log` işlem günlüklerinde bulunur; Juntei bu günlükleri yeniden oynatmaz.
+  Windows 11 22H2 ve sonrasında `Windows.db` ve `Windows-gather.db` dosyalarının en yeni değişiklikleri,
+  Juntei'nin okuduğu `-wal` dosyalarındadır: bunları da toplayın.
 - Outlook'un OST ve PST dosyalarını Outlook kapalıyken ya da bir disk imajından veya bir birim gölge
   kopyasından toplayın: Outlook çalıştığı sürece bunları açık tutar. PST'leri varsayılan klasörlerin
   dışında da arayın: kullanıcılar arşivleri başka klasörlere, sürücülere ve dosya paylaşımlarına taşır.

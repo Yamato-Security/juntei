@@ -128,6 +128,17 @@ DFIR Artifact Museum의 Windows 10 및 Windows 11 색인(`SystemIndex_PropertySt
 일부는 브랜치 페이지가 가리키지 않는 리프 페이지에만 있습니다. 두 도구 모두 이 페이지를 읽으며, Juntei도
 마찬가지입니다. 수집기 열 하나는 설계상 다릅니다. 항목이 크롤링되면 ESE가 `Priority`를 NULL로 표시하는데, 두
 도구는 레코드에 남은 바이트에서 이 값을 출력합니다.
+
+`parse-sqlite windows-search`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)의 SQLite
+리더로 Windows 11 22H2 이후의 SQLite 색인을 읽습니다. DFIR Artifact Museum의 22H2 데이터베이스 쌍을 대상으로 Python의
+`sqlite3` 모듈, 그리고 각 값을 메타데이터 행이 지정한 variant 타입에 따라 독립적으로 디코딩한 결과와 비교했습니다.
+이 모듈로 `Windows-gather.db`를 열려면 수집기의 언어 데이터 정렬을 등록해야 합니다. 572개 항목이 모두 일치했으며,
+20,646개 속성 값과 572개 수집기 행도 모두 일치했습니다. CSV 값으로는 13,536개, JSON 값으로는 25,954개입니다.
+`Windows.db`만 읽는 Fox-IT의 dissect.target `search` 플러그인과는 경로, 크기, 유형, 요약, 시간 3,736개가
+일치했습니다(부동 소수점 변환에서 손실되는 2마이크로초 이내). 이 플러그인 자체의 SQLite 리더는 내부 B-트리 셀에
+저장된 값 227개를 건너뛰지만, SQLite와 Juntei는 이 값을 읽습니다. 최신 행이 미리 쓰기 로그에만 있는 합성
+데이터베이스 쌍은 어떤 파일도 변경하지 않고 SQLite가 읽는 것과 동일하게 읽었습니다.
+
 ## Outlook { #outlook }
 
 `parse-file outlook`은 [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser)로 PST, OST,

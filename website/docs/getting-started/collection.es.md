@@ -57,7 +57,9 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
   no reproduce.
 - Recopile toda la carpeta `Applications\Windows` de Windows Search desde una imagen, una instantánea de volumen
   o tras detener el servicio `WSearch`: `Windows.edb` está abierto mientras el servicio se ejecuta, y sus cambios
-  más recientes solo están en los registros de transacciones `MSS*.log`, que Juntei no reproduce.
+  más recientes solo están en los registros de transacciones `MSS*.log`, que Juntei no reproduce. En Windows 11 22H2
+  y posteriores, los cambios más recientes de `Windows.db` y `Windows-gather.db` están en sus archivos `-wal`, que
+  Juntei lee: recopílelos también.
 - Recopile los archivos OST y PST de Outlook con Outlook cerrado, o desde una imagen de disco o una instantánea de
   volumen: Outlook los mantiene abiertos mientras se ejecuta. Busque también archivos PST fuera de las carpetas
   predeterminadas: los usuarios mueven los PST archivados a otras carpetas, unidades y recursos compartidos de red.

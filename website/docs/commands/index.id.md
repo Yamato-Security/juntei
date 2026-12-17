@@ -28,7 +28,7 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Pencatatan Akses Pengguna (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer dan Edge lama](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Indeks Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 hingga Windows 11 21H2) | [Indeks Windows Search](../artifacts/windows-search.md) |
 
 ## [Perintah berkas](execution.md) { #file-commands }
 
@@ -93,6 +93,7 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 | Perintah | Artefak input | Panduan terperinci |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Browser web](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 dan yang lebih baru) | [Indeks Windows Search](../artifacts/windows-search.md) |
 
 ## Tipe sumber dan perubahan format { #source-types-and-format-changes }
 

@@ -137,6 +137,18 @@ branch pages do not reach; both tools read them, and so does Juntei. One gathere
 by design: ESE marks `Priority` NULL once an item is crawled, which both tools print from the
 bytes left in the record.
 
+`parse-sqlite windows-search` reads the SQLite index of Windows 11 22H2 and later with
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)'s SQLite reader. On the
+DFIR Artifact Museum's 22H2 pair it was compared with Python's `sqlite3` module, which needs the
+gatherer's linguistic collation registered to open `Windows-gather.db`, and with an independent
+decoding of every value by the variant type its metadata row names. All 572 items matched, with
+all 20,646 property values and the 572 gatherer rows: 13,536 CSV values and 25,954 JSON values.
+Fox-IT's dissect.target `search` plugin, which reads `Windows.db` alone, agreed on 3,736 paths,
+sizes, types, summaries and times (within the 2 microseconds its floating-point conversion
+loses). Its own SQLite reader skips the 227 values stored in interior b-tree cells, which SQLite
+and Juntei read. A synthetic pair whose newest rows are only in its write-ahead logs was read as
+SQLite reads it, without a change to any file.
+
 ## Outlook
 
 `parse-file outlook` reads PST, OST, `.msg` and `.oft` files with

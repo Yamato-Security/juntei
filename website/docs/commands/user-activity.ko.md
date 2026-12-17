@@ -3,8 +3,9 @@
 `parse-ese`는 ESE(Extensible Storage Engine) 데이터베이스를 처리합니다. SRUM의 `SRUDB.dat`는 ESE 데이터베이스이며,
 선택적으로 지정하는 SOFTWARE 하이브를 통해 계정 이름과 Wi-Fi 이름을 보강합니다. Windows Server의 사용자 액세스 로깅
 데이터베이스(`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`)도 ESE 데이터베이스이며, Internet Explorer와
-레거시 Edge가 방문 기록, 다운로드, 쿠키, 캐시를 저장하는 `WebCacheV01.dat`와 Windows Search 색인인 `Windows.edb`도
-마찬가지입니다.
+레거시 Edge가 방문 기록, 다운로드, 쿠키, 캐시를 저장하는 `WebCacheV01.dat`와 Windows 11 21H2까지의 Windows Search 색인인
+`Windows.edb`도 마찬가지입니다(22H2 이후의 SQLite 색인은
+[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)가 읽습니다).
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -18,7 +19,7 @@ Commands:
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
-  windows-search  Parse Windows Search indexes (Windows.edb)
+  windows-search  Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
 
 Options:
   -h, --help  Print help
@@ -132,7 +133,7 @@ Usage:
   juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
 
 Output:

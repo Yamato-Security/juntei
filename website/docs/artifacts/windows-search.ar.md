@@ -3,12 +3,15 @@
 ## ما الذي يسجله الفهرس { #what-the-index-records }
 
 يزحف Windows Search (خدمة `WSearch`) إلى ملفات تعريف المستخدمين، وقائمة ابدأ، وصناديق بريد Outlook،
-وسجل تصفح Internet Explorer، والملفات دون اتصال، وكل ما يقع ضمن نطاقه، ويحتفظ بما قرأه في
-`Windows.edb`، وهي قاعدة بيانات ESE. ويهم التحقيقَ جزآن منها:
+وسجل تصفح Internet Explorer، والملفات دون اتصال، وكل ما يقع ضمن نطاقه، ويحتفظ بما قرأه في فهرس.
+وحتى Windows 11 21H2 يكون الفهرس هو `Windows.edb`، وهي قاعدة بيانات ESE. أما Windows 11 22H2
+والإصدارات الأحدث فتحتفظ بالجداول نفسها في قواعد بيانات SQLite: مخزن الخصائص في `Windows.db` وجداول
+المجمّع في `Windows-gather.db`. ويهم التحقيقَ جزآن من الفهرس:
 
-- **مخزن الخصائص** (`SystemIndex_PropertyStore`؛ و`SystemIndex_0A` في Windows 7) بصف واحد لكل عنصر
-  مفهرس: مساره واسمه ونوعه وحجمه، ومالكه، وأوقات الإنشاء والتعديل والوصول التي نسخها المفهرس من الملف،
-  ووقت قراءة المفهرس له، وعنوان المستند ومؤلفه، وبداية نصه، واسم الكمبيوتر، ومئات الخصائص الأخرى؛
+- **مخزن الخصائص** (`SystemIndex_PropertyStore`؛ و`SystemIndex_0A` في Windows 7؛
+  و`SystemIndex_1_PropertyStore` في `Windows.db`، بصف واحد لكل قيمة) بالخصائص المفهرسة لكل عنصر:
+  مساره واسمه ونوعه وحجمه، ومالكه، وأوقات الإنشاء والتعديل والوصول التي نسخها المفهرس من الملف، ووقت
+  قراءة المفهرس له، وعنوان المستند ومؤلفه، وبداية نصه، واسم الكمبيوتر، ومئات الخصائص الأخرى؛
 - جداول **المجمّع** (`SystemIndex_Gthr`، `SystemIndex_GthrPth`) بسجل الزاحف (crawler) الخاص عن كل
   عنصر: مسار URL الخاص به، ووقت تعديله عند وضعه في قائمة الانتظار، ورقم الزحف وعلاماته، وعدّاد للحذف.
 
@@ -23,18 +26,24 @@
 
 ```text
 C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.db
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows-gather.db
 ```
 
 تحتفظ إصدارات Windows 7 حتى Windows 11 21H2، وإصدارات Windows Server من السنوات نفسها، بالفهرس في
-`Windows.edb`. أما Windows 11 22H2 والإصدارات الأحدث فتحتفظ به في قواعد بيانات SQLite في المجلد نفسه
-(`Windows.db` و`Windows-gather.db` و`Windows-usn.db`)؛ ويعثر Juntei عليها ويذكر أسماءها، ويبلّغ عنها
-بوصفها التنسيق الأحدث غير المدعوم.
+`Windows.edb`، الذي يقرؤه `parse-ese windows-search`. أما Windows 11 22H2 والإصدارات الأحدث فتحتفظ به
+في قواعد بيانات SQLite في المجلد نفسه، يقرؤها `parse-sqlite windows-search`: الملف `Windows.db` ومعه
+`Windows-gather.db` بجانبه، ولكل منهما ملف `-wal` الخاص به. أما `Windows-usn.db`، الموجود هناك أيضًا،
+فلا يُقرأ. وقد يحتفظ النظام الذي رُقّي إلى 22H2 بملف `Windows.edb` القديم بجانب قواعد البيانات الجديدة.
 
 اجمع مجلد `Applications\Windows` بأكمله من صورة قرص، أو من نسخة ظل لوحدة التخزين، أو بعد إيقاف خدمة
-`WSearch`: فقاعدة البيانات مفتوحة ما دامت الخدمة تعمل، ولا توجد أحدث تغييراتها إلا في سجلات المعاملات
-`MSS*.log`، التي لا يعيد Juntei تشغيلها. ويبقى الفهرس المنسوخ من نظام قيد التشغيل غير متسق (dirty)؛
-ويذكر الإخراج ذلك، ويقرأ ما هو موجود على القرص. ويقرأ إدخال المجلد و`auto-parse` كل ملف `Windows.edb`
-على أي عمق؛ استخدم `-f` لملف واحد.
+`WSearch`: فقواعد البيانات مفتوحة ما دامت الخدمة تعمل. ولا توجد أحدث تغييرات `Windows.edb` إلا في سجلات
+المعاملات `MSS*.log`، التي لا يعيد Juntei تشغيلها؛ ويبقى الفهرس المنسوخ من نظام قيد التشغيل غير متسق
+(dirty)، ويذكر الإخراج ذلك ويقرأ ما هو موجود على القرص. أما أحدث تغييرات قواعد بيانات SQLite فتوجد في
+ملفات `-wal` الخاصة بها، التي يقرؤها Juntei دون تغييرها أو تغيير قواعد البيانات؛ فاجمعها مع قواعد
+البيانات، وإلا فستكون تلك التغييرات مفقودة. ومع `-d`، يقرأ كل أمر كل فهرس بتنسيقه على أي عمق، ويذكر
+أسماء فهارس التنسيق الآخر للأمر الآخر. ويقرأ `auto-parse` التنسيقين كليهما في الإخراج نفسه. استخدم
+`-f` لملف واحد.
 
 ## تحذيرات للمحلل { #analyst-cautions }
 
@@ -60,6 +69,10 @@ C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb
   موجودة.
 - يخزّن Windows 7 السلاسل النصية بترميز خاص به مضغوط ومموَّه. ويفك Juntei ترميزه؛ والقيمة التي لا يُفك
   ترميزها تبقى ست عشرية، مع ملاحظة في `Problems`.
+- يذكر فهرس SQLite نوع كل خاصية في جدول البيانات الوصفية الخاص به، ويفك Juntei ترميز كل قيمة وفقًا
+  لهذا النوع. والقيمة التي لا تلائم نوعها تبقى كما هي مخزنة، مع ملاحظة في `Problems`. أما القيم التي
+  يخزنها فهرس ESE بوصفها 8 بايتات دون نوع، مثل `System_ThumbnailCacheId`، فتكون ست عشرية عند قراءتها
+  من `Windows.edb` وأرقامًا عند قراءتها من `Windows.db`.
 
 ## التحليل باستخدام Juntei { #parse-with-juntei }
 
@@ -68,8 +81,25 @@ Usage: juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
   -d, --directory <DIR>  Directory to search recursively for Windows Search indexes
-                         (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+                         (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is
+                         named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  csv (default), json, or jsonl
+  -C, --clobber             Overwrite the output file when saving
+```
+
+```text
+Usage: juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db
+                         with Windows-gather.db in the same folder; Windows.edb is named for
+                         parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and
+                         each one's -wal file next to it are read too)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file
@@ -79,7 +109,8 @@ Output:
 
 ```bash
 juntei parse-ese windows-search -f Windows.edb -o windows-search.csv
-juntei parse-ese windows-search -d evidence/ -t jsonl \
+juntei parse-sqlite windows-search -f Windows.db -o windows-search-22h2.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
   | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner, AutoSummary}'
 ```
 
@@ -87,20 +118,26 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 إلى stdout. عند غياب الخيارين، يُعرض ملخص فقط. أضف `-C` لاستبدال ناتج موجود. ولا يُكتب الإخراج أبدًا
 فوق أحد ملفات الإدخال، حتى مع `-C`.
 
-يكتب Juntei سجلًا واحدًا لكل عنصر مفهرس، رابطًا مخزن الخصائص بجداول المجمّع عبر معرّف العنصر. ويعدّ
-الملخص قواعد البيانات حسب المخطط، وغير المتسقة منها، والعناصر الموجودة في الجدولين معًا، وفي المجمّع
-فقط، وفي مخزن الخصائص فقط، والمجلدات، والعناصر المعلَّمة على أنها محذوفة، والعناصر لكل مخزن، والعناصر
-التي لا وقت مخزنًا لها، والمشكلات.
+يكتب Juntei سجلًا واحدًا لكل عنصر مفهرس، رابطًا مخزن الخصائص بجداول المجمّع عبر معرّف العنصر. ويكتب
+الأمران الحقول نفسها، بحيث تجتمع نتائج كل إصدارات Windows في جدول واحد. ويعدّ الملخص قواعد البيانات
+حسب المخطط، وغير المتسقة منها، وقواعد بيانات SQLite المقروءة مع سجلات الكتابة المسبقة الخاصة بها،
+والعناصر الموجودة في الجدولين معًا، وفي المجمّع فقط، وفي مخزن الخصائص فقط، والمجلدات، والعناصر
+المعلَّمة على أنها محذوفة، والعناصر لكل مخزن، والعناصر التي لا وقت مخزنًا لها، والمشكلات.
+
+يقبل `parse-sqlite windows-search -f` أيًّا من قاعدتي بيانات SQLite ويقرأ الأخرى الموجودة بجانبها، حتى
+عند إعادة تسميتهما بالطريقة نفسها (`Host-Windows.db` مع `Host-Windows-gather.db`). ودون
+`Windows-gather.db` لا تكون للعناصر حقول المجمّع؛ ودون `Windows.db` تُقرأ سجلات المجمّع وحدها.
 
 لا يوقف التلف التشغيل. فقاعدة البيانات المقتطعة تحتفظ بالعناصر التي تحملها صفحاتها المتبقية، ويذكر
-الملخص ما تعذّرت قراءته. ويُبلَّغ عن أي ملف يحمل الاسم `Windows.edb` وليس فهرس Windows Search ويُتخطّى.
+الملخص ما تعذّرت قراءته. ويُبلَّغ عن أي ملف يحمل الاسم `Windows.edb` أو `Windows.db` وليس فهرس Windows Search
+ويُتخطّى.
 وتُقرأ قواعد البيانات الأخرى مع ذلك.
 
 ## حقول الإخراج { #output-fields }
 
 | الحقل | التفسير |
 |---|---|
-| `DocumentID` | معرّف العنصر في الفهرس: `WorkID` في مخزن الخصائص (`DocID` في Windows 7) و`DocumentID` في صف المجمّع. |
+| `DocumentID` | معرّف العنصر في الفهرس: `WorkID` في مخزن الخصائص (`DocID` في Windows 7، و`WorkId` في `Windows.db`) و`DocumentID` في صف المجمّع. |
 | `InTables` | `Gthr+PropertyStore`، أو `Gthr` (عنصر في قائمة الانتظار أو زُحف إليه دون خصائص)، أو `PropertyStore`. |
 | `ItemPath` | `System_ItemPathDisplay`: المسار كما يعرضه Windows. يكون فارغًا عندما لا يوجد صف في مخزن الخصائص. |
 | `ItemURL` | `System_ItemUrl`: عنوان URL الذي يستخدمه الزاحف للعنصر (`file:`، `iehistory://`، `mapi://`، `csc://`، `winrt://`). |
@@ -127,21 +164,22 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 | `User`، `UserSource` | ملف التعريف المسمّى في مسار العنصر، والمسار الذي قُرئ منه (`ItemPath` أو `ItemURL` أو `GatherPath`). يكون فارغًا خارج ملف التعريف. |
 | `ScopeID`، `SDID` | معرّفا النطاق وواصف الأمان في صف المجمّع. |
 | `CrawlNumber` | قيمة `CrawlNumberCrawled` في صف المجمّع. |
-| `GatherFlags` | قيمة `TransactionFlags` في صف المجمّع. |
+| `GatherFlags` | قيمة `TransactionFlags` في صف المجمّع، بوصفها رقمًا بعلامة من 32 بت في التنسيقين كليهما. |
 | `Priority` | أولوية الزحف لعنصر لا يزال في قائمة الانتظار. ويعلّمه ESE بالقيمة NULL بمجرد الزحف إلى العنصر، لذا يكون فارغًا لمعظم العناصر. |
 | `PropertyCount` | عدد الخصائص التي يحتفظ بها مخزن الخصائص للعنصر. |
 | `OtherProperties` | كل الخصائص الأخرى، بصيغة `Name=Value` مفصولة بـ `; `. |
-| `SourceFile` | قاعدة البيانات المقروءة، نسبةً إلى مجلد الإدخال، أو اسمها مع `-f`. |
+| `SourceFile` | قاعدة البيانات المقروءة، نسبةً إلى مجلد الإدخال، أو اسمها مع `-f`. وبالنسبة إلى فهرس SQLite يكون `Windows.db`، أو `Windows-gather.db` عند قراءته وحده. |
 | `Problems` | القيم التي لم يُفك ترميزها، والأوقات التي ليست أوقاتًا، والصفوف المكررة، والتلف. لا تُخفِها. |
 
 تحتفظ JSON وJSONL بالحقول نفسها بقيم ذات أنواع: تبقى الأرقام أرقامًا، وتكون القيم المفقودة `null`.
 وبدلًا من `OtherProperties` تتضمنان `Properties`، أي كل خاصية من خصائص العنصر مع اسمها ومعرّفها الرقمي
-ونوع عمودها وقيمتها، وللوقت عدد نبضات FILETIME الخام بجانب الوقت الذي يُقرأ به. ويحمل `Gather` أعمدة
+ونوعها (نوع عمود ESE، أو نوع المتغير، مثل `VT_LPWSTR` أو `VT_FILETIME`، في فهرس SQLite)
+وقيمتها، وللوقت عدد نبضات FILETIME الخام بجانب الوقت الذي يُقرأ به. ويحمل `Gather` أعمدة
 صف المجمّع.
 
 ## سلوك الجدول الزمني { #timeline-behavior }
 
-يحفظ `auto-parse` السجلات بوصفها `FileExistence/WindowsSearch.csv` (أو `.json`/`.jsonl`) ويضيفها إلى
+يحفظ `auto-parse` سجلات التنسيقين كليهما بوصفها `FileExistence/WindowsSearch.csv` (أو `.json`/`.jsonl`) ويضيفها إلى
 الجدول الزمني المدمج `-j`. وينشئ `super-timeline` أحداثًا من `DateCreated` و`DateModified`
 و`DateAccessed` (أوقات الملف كما سجّلها Windows Search)، ومن `GatherTime` (وقت فهرسة العنصر)، ومن
 `DateVisited` لعنصر من سجل تصفح Internet Explorer، ومن `ActivityStartTime` و`ActivityEndTime` للنشاط.
@@ -169,14 +207,19 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
   ترميزات السلاسل النصية في Windows 7.
 - فهرس Windows 10 من DFIRArtifactMuseum، وقد تُرك غير متسق، مع مقارنته بأداة SIDR من Stroz Friedberg،
   وفهرس Windows 11 منه (مراجعة تنسيق ESE رقم 200)، مع مقارنته بـ `esedbexport`.
-- فهرس SQLite لنظام Windows 11 22H2 من DFIRArtifactMuseum، وقد أُبلغ عنه بوصفه التنسيق الأحدث غير
-  المدعوم.
+- فهرس SQLite لنظام Windows 11 22H2 من DFIRArtifactMuseum، مع مقارنته بوحدة `sqlite3` في Python
+  وبفك ترميز مستقل لكل قيمة (كل العناصر الـ 572 والقيم الـ 20,646)، وبإضافة `search` في dissect.target
+  من Fox-IT.
+- زوج SQLite اصطناعي لا توجد أحدث صفوفه إلا في سجلات الكتابة المسبقة الخاصة به، مع قيم لا تلائم
+  أنواعها.
 - قواعد بيانات مقتطعة، أو فارغة، أو من نوع آخر.
 
 ## مزيد من التفاصيل { #further-details }
 
 - [Microsoft — نظرة عامة على Windows Search](https://learn.microsoft.com/en-us/windows/win32/search/-search-3x-wds-overview)
 - [Microsoft — Extensible Storage Engine](https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/extensible-storage-engine)
+- [SQLite — تنسيق ملف قاعدة البيانات](https://www.sqlite.org/fileformat2.html)
+- [Microsoft — PROPVARIANT وأنواع المتغيرات فيه](https://learn.microsoft.com/en-us/windows/win32/api/propidlbase/ns-propidlbase-propvariant)
 - [libesedb — تنسيق ملف قاعدة بيانات ESE](https://github.com/libyal/libesedb/blob/main/documentation/Extensible%20Storage%20Engine%20%28ESE%29%20Database%20File%20%28EDB%29%20format.asciidoc)
 - [esedb-kb — Windows Search](https://github.com/libyal/esedb-kb/blob/main/documentation/Windows%20Search.asciidoc)
 - [Stroz Friedberg — SIDR](https://github.com/strozfriedberg/sidr)

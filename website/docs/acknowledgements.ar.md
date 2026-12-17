@@ -49,7 +49,8 @@
   و`$Secure:$SDS` وSAM وDefender استُخدمت أثناء التحقق.
 - كانت أداة **SIDR** من Stroz Friedberg وأداة `esedbexport` من libyal القراءتين المستقلتين لفهرس Windows Search،
   مع ملاحظات **esedb-kb** من libyal عن جداوله، والشفرة المصدرية لـ **Extensible Storage Engine** التي نشرتها
-  Microsoft لتنسيق السجلات.
+  Microsoft لتنسيق السجلات. وكانت وحدة **sqlite3** في Python وإضافة `search` في **dissect.target** من
+  Fox-IT القراءتين المستقلتين لصيغته في SQLite.
 - كانت أداة `fsstat` من **The Sleuth Kit** المرجعَ لقطاعات الإقلاع في NTFS لوحدات التخزين المنشأة باستخدام
   `mkntfs`.
 - حدّدت بعض أدوات Eric Zimmerman أسماء الحقول وتوقعات الفاحصين المستخدمة في المقارنات.

@@ -28,7 +28,7 @@ und organisiert Ergebnisse und Protokolle nach Computer und Untersuchungskategor
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Benutzerzugriffsprotokollierung (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer und Edge Legacy](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows-Search-Index](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 bis Windows 11 21H2) | [Windows-Search-Index](../artifacts/windows-search.md) |
 
 ## [Dateibefehle](execution.md) { #file-commands }
 
@@ -93,6 +93,7 @@ und organisiert Ergebnisse und Protokolle nach Computer und Untersuchungskategor
 | Befehl | Eingabeartefakt | Ausführlicher Leitfaden |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Webbrowser](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 und neuer) | [Windows-Search-Index](../artifacts/windows-search.md) |
 
 ## Quelltypen und Formatänderungen { #source-types-and-format-changes }
 

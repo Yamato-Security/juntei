@@ -50,7 +50,9 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
   dan perubahan terbarunya hanya ada di log transaksi `V01*.log`, yang tidak diputar ulang oleh Juntei.
 - Kumpulkan seluruh folder `Applications\Windows` milik Windows Search dari image, volume shadow copy,
   atau setelah menghentikan layanan `WSearch`: `Windows.edb` terbuka selama layanan berjalan, dan
-  perubahan terbarunya hanya ada di log transaksi `MSS*.log`, yang tidak diputar ulang oleh Juntei.
+  perubahan terbarunya hanya ada di log transaksi `MSS*.log`, yang tidak diputar ulang oleh Juntei. Pada
+  Windows 11 22H2 dan yang lebih baru, perubahan terbaru `Windows.db` dan `Windows-gather.db` ada di berkas
+  `-wal`-nya, yang dibaca oleh Juntei: kumpulkan juga berkas tersebut.
 - Kumpulkan berkas OST dan PST Outlook saat Outlook ditutup, atau dari image disk atau volume shadow
   copy: Outlook terus membukanya selama berjalan. Cari juga PST di luar folder default: pengguna
   memindahkan arsip ke folder, drive, dan share berkas lain.

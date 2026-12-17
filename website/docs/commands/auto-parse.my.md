@@ -167,7 +167,8 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 - ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history (Chromium-based နှင့် Firefox-based ဘရောက်ဇာများ)
 - Internet Explorer နှင့် legacy Edge ၏ WebCache: history၊ download များ၊ cookie များနှင့် cache entry များ
 - Windows Search အညွှန်း: index လုပ်ထားသော ဖိုင်၊ ဖိုင်တွဲ၊ e-mail နှင့် ဝဘ်စာမျက်နှာတိုင်းကို ၎င်း၏ metadata နှင့်
-  စာသား ကောက်နုတ်ချက်နှင့်အတူ
+  စာသား ကောက်နုတ်ချက်နှင့်အတူ `Windows.edb` မှနှင့် Windows 11 22H2 နှင့် နောက်ပိုင်း၏ SQLite database များမှ
+  table တစ်ခုတည်းတွင်
 - Outlook PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ: ဖိုင်တွဲများ၊ item များ၊ လက်ခံသူများ၊ ပူးတွဲဖိုင်များ၊ contact များ၊
   ပြက္ခဒိန် item များနှင့် task များ
 - LNK shortcut များ

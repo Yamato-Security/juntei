@@ -129,6 +129,16 @@ Windows 11 索引（`SystemIndex_PropertyStore`，ESE 格式修訂版 110 與 20
 SIDR 比對，Windows 7 三種編碼的字串則與 `esedbexport` 比對。Windows 10 索引的一部分只存在於其分支頁面未指向的
 葉頁面中；兩個工具都讀取了這些頁面，Juntei 亦然。有一個收集器資料行依設計而有所不同：項目一經編目，ESE 就會將
 `Priority` 標示為 NULL，而兩個工具都是從記錄中殘留的位元組印出此值。
+
+`parse-sqlite windows-search` 使用 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 的 SQLite
+讀取器讀取 Windows 11 22H2 及之後版本的 SQLite 索引。它曾在 DFIR Artifact Museum 的 22H2 資料庫組上，與 Python 的
+`sqlite3` 模組（須先註冊收集器的語言定序才能開啟 `Windows-gather.db`），以及依中繼資料列所指名的 variant 型別
+對每一個值進行的獨立解碼進行比較。全部 572 個項目均比對相符，包括全部 20,646 個屬性值與 572 個收集器資料列：
+即 13,536 個 CSV 值與 25,954 個 JSON 值。只讀取 `Windows.db` 的 Fox-IT dissect.target `search` 外掛程式，在 3,736 個
+路徑、大小、類型、摘要與時間上與之一致（誤差在其浮點數轉換所損失的 2 微秒以內）。該外掛程式自己的 SQLite 讀取器
+會略過儲存在 B 樹內部儲存格中的 227 個值，而 SQLite 與 Juntei 都會讀取這些值。一組最新資料列只存在於其預寫式記錄中
+的合成資料庫，其讀取結果與 SQLite 的讀取方式相同，且未變更任何檔案。
+
 ## Outlook { #outlook }
 
 `parse-file outlook` 使用 [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser)

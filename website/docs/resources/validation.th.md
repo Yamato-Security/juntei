@@ -136,6 +136,17 @@ browser, sqlite และ plist ของ Sootmark ซึ่งได้รั�
 อ่านเพจเหล่านั้นได้ และ Juntei ก็อ่านได้เช่นกัน มีคอลัมน์ gatherer หนึ่งคอลัมน์ที่ต่างกันโดยเจตนา คือ ESE จะทำ
 เครื่องหมาย `Priority` เป็น NULL เมื่อรายการถูกรวบรวมแล้ว ซึ่งเครื่องมือทั้งสองพิมพ์ค่าจากไบต์ที่เหลืออยู่ในเรคคอร์ด
 
+`parse-sqlite windows-search` อ่านดัชนี SQLite ของ Windows 11 22H2 ขึ้นไปด้วยตัวอ่าน SQLite ของ
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) และได้รับการเปรียบเทียบบนฐานข้อมูลคู่ของ
+22H2 ของ DFIR Artifact Museum กับโมดูล `sqlite3` ของ Python ซึ่งต้องลงทะเบียน collation ทางภาษา (linguistic
+collation) ของ gatherer ก่อนจึงจะเปิด `Windows-gather.db` ได้ และกับการถอดรหัสทุกค่าโดยอิสระตามชนิดของ variant
+ที่แถวเมทาดาทาของค่านั้นระบุไว้ รายการทั้ง 572 รายการตรงกัน พร้อมค่าคุณสมบัติทั้ง 20,646 ค่าและแถว gatherer
+572 แถว ได้แก่ ค่า CSV 13,536 ค่าและค่า JSON 25,954 ค่า ปลั๊กอิน `search` ของ dissect.target ของ Fox-IT ซึ่งอ่าน
+เฉพาะ `Windows.db` ให้ผลตรงกันในพาธ ขนาด ชนิด ข้อความสรุป และเวลา 3,736 ค่า (ภายใน 2 ไมโครวินาทีที่สูญหายไป
+จากการแปลงเลขทศนิยมแบบ floating-point ของปลั๊กอิน) ตัวอ่าน SQLite ของปลั๊กอินเองข้ามค่า 227 ค่าที่เก็บอยู่ใน
+เซลล์ภายใน (interior cell) ของ b-tree ซึ่ง SQLite และ Juntei อ่านได้ ฐานข้อมูลคู่สังเคราะห์ที่แถวล่าสุดมีอยู่เฉพาะใน
+write-ahead log ถูกอ่านแบบเดียวกับที่ SQLite อ่าน โดยไม่มีไฟล์ใดถูกเปลี่ยนแปลง
+
 ## Outlook { #outlook }
 
 `parse-file outlook` อ่านไฟล์ PST, OST, `.msg` และ `.oft` ด้วย

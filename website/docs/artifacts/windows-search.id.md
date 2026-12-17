@@ -4,12 +4,16 @@
 
 Windows Search (layanan `WSearch`) merayapi (crawl) profil pengguna, menu Start, kotak surat Outlook,
 riwayat Internet Explorer, berkas offline, dan apa pun lainnya yang berada dalam cakupannya, lalu menyimpan
-apa yang dibacanya di `Windows.edb`, sebuah database ESE. Dua bagiannya penting bagi investigasi:
+apa yang dibacanya di sebuah indeks. Hingga Windows 11 21H2, indeks itu adalah `Windows.edb`, sebuah
+database ESE. Windows 11 22H2 dan yang lebih baru menyimpan tabel yang sama di database SQLite: property
+store di `Windows.db` dan tabel gatherer di `Windows-gather.db`. Dua bagian indeks penting bagi
+investigasi:
 
-- **property store** (`SystemIndex_PropertyStore`; `SystemIndex_0A` di Windows 7) dengan satu baris
-  per item yang diindeks: path, nama, tipe, dan ukurannya, pemiliknya, waktu pembuatan, modifikasi, dan
-  akses yang disalin pengindeks (indexer) dari berkas, kapan pengindeks membacanya, judul dan penulis
-  sebuah dokumen, awal teksnya, nama komputer, dan ratusan properti lainnya;
+- **property store** (`SystemIndex_PropertyStore`; `SystemIndex_0A` di Windows 7;
+  `SystemIndex_1_PropertyStore` di `Windows.db`, satu baris per nilai) dengan properti yang diindeks
+  untuk setiap item: path, nama, tipe, dan ukurannya, pemiliknya, waktu pembuatan, modifikasi, dan akses
+  yang disalin pengindeks (indexer) dari berkas, kapan pengindeks membacanya, judul dan penulis sebuah
+  dokumen, awal teksnya, nama komputer, dan ratusan properti lainnya;
 - tabel **gatherer** (`SystemIndex_Gthr`, `SystemIndex_GthrPth`) dengan catatan milik crawler sendiri
   tentang setiap item: path URL-nya, waktu modifikasinya saat dimasukkan ke antrean, nomor dan flag
   perayapan (crawl), serta penghitung penghapusan.
@@ -26,18 +30,26 @@ menunjukkan bahwa berkas itu ada dan apa isinya. Indeks tidak menunjukkan bahwa 
 
 ```text
 C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.db
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows-gather.db
 ```
 
 Windows 7 hingga Windows 11 21H2, serta rilis Windows Server pada tahun-tahun yang sama, menyimpan indeks
-di `Windows.edb`. Windows 11 22H2 dan yang lebih baru menyimpannya dalam database SQLite di folder yang sama
-(`Windows.db`, `Windows-gather.db`, `Windows-usn.db`); Juntei menemukan dan menyebutkan namanya, dan
-melaporkannya sebagai format yang lebih baru yang tidak didukung.
+di `Windows.edb`, yang dibaca oleh `parse-ese windows-search`. Windows 11 22H2 dan yang lebih baru
+menyimpannya dalam database SQLite di folder yang sama, yang dibaca oleh `parse-sqlite windows-search`:
+`Windows.db` dengan `Windows-gather.db` di sampingnya, masing-masing dengan berkas `-wal`-nya.
+`Windows-usn.db`, yang juga ada di sana, tidak dibaca. Sistem yang di-upgrade ke 22H2 dapat tetap
+menyimpan `Windows.edb` lamanya di samping database yang baru.
 
 Kumpulkan seluruh folder `Applications\Windows` dari image disk, volume shadow copy, atau setelah
-menghentikan layanan `WSearch`: database ini terbuka selama layanan berjalan, dan perubahan terbarunya hanya
-ada di log transaksi `MSS*.log`, yang tidak diputar ulang oleh Juntei. Indeks yang disalin dari sistem yang
-sedang berjalan dibiarkan dirty; keluaran menyatakannya, dan membaca apa yang ada di disk. Masukan direktori
-dan `auto-parse` membaca setiap `Windows.edb` pada kedalaman berapa pun; gunakan `-f` untuk satu berkas.
+menghentikan layanan `WSearch`: database-database ini terbuka selama layanan berjalan. Perubahan terbaru
+`Windows.edb` hanya ada di log transaksi `MSS*.log`, yang tidak diputar ulang oleh Juntei; indeks yang
+disalin dari sistem yang sedang berjalan dibiarkan dirty, dan keluaran menyatakannya serta membaca apa yang
+ada di disk. Perubahan terbaru database SQLite ada di berkas `-wal`-nya, yang dibaca Juntei tanpa mengubah
+berkas itu maupun database-nya; kumpulkan berkas tersebut bersama database-nya, atau perubahan itu akan
+hilang. Dengan `-d`, setiap perintah membaca setiap indeks dalam formatnya pada kedalaman berapa pun dan
+menyebutkan indeks berformat lain untuk perintah yang lain. `auto-parse` membaca kedua format ke dalam
+keluaran yang sama. Gunakan `-f` untuk satu berkas.
 
 ## Peringatan bagi analis { #analyst-cautions }
 
@@ -63,6 +75,10 @@ dan `auto-parse` membaca setiap `Windows.edb` pada kedalaman berapa pun; gunakan
   gatherer-nya masih ada.
 - Windows 7 menyimpan string dalam pengodean terkompresi dan teracak (obfuscated) miliknya sendiri. Juntei
   mendekodenya; nilai yang tidak dapat didekode tetap dalam heksadesimal, dengan catatan di `Problems`.
+- Indeks SQLite menyebutkan tipe setiap properti di tabel metadatanya, dan Juntei mendekode setiap nilai
+  berdasarkan tipe itu. Nilai yang tidak sesuai dengan tipenya tetap seperti yang tersimpan, dengan catatan
+  di `Problems`. Nilai yang disimpan indeks ESE sebagai 8 byte tanpa tipe, seperti
+  `System_ThumbnailCacheId`, berupa heksadesimal dari `Windows.edb` dan berupa angka dari `Windows.db`.
 
 ## Mengurai dengan Juntei { #parse-with-juntei }
 
@@ -71,8 +87,25 @@ Usage: juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
   -d, --directory <DIR>  Directory to search recursively for Windows Search indexes
-                         (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+                         (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is
+                         named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  csv (default), json, or jsonl
+  -C, --clobber             Overwrite the output file when saving
+```
+
+```text
+Usage: juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db
+                         with Windows-gather.db in the same folder; Windows.edb is named for
+                         parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and
+                         each one's -wal file next to it are read too)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file
@@ -82,7 +115,8 @@ Output:
 
 ```bash
 juntei parse-ese windows-search -f Windows.edb -o windows-search.csv
-juntei parse-ese windows-search -d evidence/ -t jsonl \
+juntei parse-sqlite windows-search -f Windows.db -o windows-search-22h2.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
   | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner, AutoSummary}'
 ```
 
@@ -91,19 +125,27 @@ stdout. Tanpa kedua opsi tersebut, hanya ringkasan yang ditampilkan. Tambahkan `
 yang sudah ada. Keluaran tidak pernah ditulis menimpa salah satu berkas masukan, bahkan dengan `-C`.
 
 Juntei menulis satu catatan per item yang diindeks, dengan menggabungkan (join) property store dan tabel
-gatherer berdasarkan pengenal item. Ringkasan menghitung database menurut skema, database yang dirty, item
-yang ada di kedua tabel, hanya di gatherer, dan hanya di property store, folder, item yang ditandai
-terhapus, item per store, item tanpa waktu tersimpan, dan masalah.
+gatherer berdasarkan pengenal item. Kedua perintah menulis field yang sama, sehingga hasil dari setiap
+versi Windows muat dalam satu tabel. Ringkasan menghitung database menurut skema, database yang dirty,
+database SQLite yang dibaca beserta write-ahead log-nya, item yang ada di kedua tabel, hanya di gatherer,
+dan hanya di property store, folder, item yang ditandai terhapus, item per store, item tanpa waktu
+tersimpan, dan masalah.
+
+`parse-sqlite windows-search -f` menerima salah satu database SQLite dan membaca database lainnya yang ada
+di sampingnya, juga ketika keduanya diganti namanya dengan cara yang sama (`Host-Windows.db` dengan
+`Host-Windows-gather.db`). Tanpa `Windows-gather.db`, item tidak memiliki field gatherer; tanpa
+`Windows.db`, catatan gatherer dibaca tersendiri.
 
 Kerusakan tidak menghentikan proses. Database yang terpotong tetap mempertahankan item yang dimuat
 halaman-halamannya yang tersisa, dan ringkasan menyebutkan apa yang tidak dapat dibaca. Berkas bernama
-`Windows.edb` yang bukan indeks Windows Search dilaporkan dan dilewati. Database lainnya tetap dibaca.
+`Windows.edb` atau `Windows.db` yang bukan indeks Windows Search dilaporkan dan dilewati. Database lainnya
+tetap dibaca.
 
 ## Field keluaran { #output-fields }
 
 | Field | Interpretasi |
 |---|---|
-| `DocumentID` | Pengenal item dalam indeks: `WorkID` milik property store (`DocID` di Windows 7) dan `DocumentID` milik baris gatherer. |
+| `DocumentID` | Pengenal item dalam indeks: `WorkID` milik property store (`DocID` di Windows 7, `WorkId` di `Windows.db`) dan `DocumentID` milik baris gatherer. |
 | `InTables` | `Gthr+PropertyStore`, `Gthr` (item yang diantrekan atau dirayapi tanpa properti), atau `PropertyStore`. |
 | `ItemPath` | `System_ItemPathDisplay`: path sebagaimana ditampilkan Windows. Kosong bila property store tidak memiliki barisnya. |
 | `ItemURL` | `System_ItemUrl`: URL milik crawler untuk item tersebut (`file:`, `iehistory://`, `mapi://`, `csc://`, `winrt://`). |
@@ -130,22 +172,23 @@ halaman-halamannya yang tersisa, dan ringkasan menyebutkan apa yang tidak dapat 
 | `User`, `UserSource` | Profil yang disebutkan dalam path item, dan dari path mana nilai itu dibaca (`ItemPath`, `ItemURL`, atau `GatherPath`). Kosong di luar profil. |
 | `ScopeID`, `SDID` | Pengenal cakupan (scope) dan deskriptor keamanan pada baris gatherer. |
 | `CrawlNumber` | `CrawlNumberCrawled` pada baris gatherer. |
-| `GatherFlags` | `TransactionFlags` pada baris gatherer. |
+| `GatherFlags` | `TransactionFlags` pada baris gatherer, sebagai angka 32-bit bertanda (signed) di kedua format. |
 | `Priority` | Prioritas perayapan item yang masih dalam antrean. ESE menandainya NULL setelah item dirayapi, sehingga kosong untuk sebagian besar item. |
 | `PropertyCount` | Berapa banyak properti yang dimuat property store untuk item tersebut. |
 | `OtherProperties` | Setiap properti lainnya, sebagai `Name=Value` yang dipisahkan dengan `; `. |
-| `SourceFile` | Database yang dibaca, relatif terhadap direktori masukan, atau namanya bila memakai `-f`. |
+| `SourceFile` | Database yang dibaca, relatif terhadap direktori masukan, atau namanya bila memakai `-f`. Untuk indeks SQLite, `Windows.db`, atau `Windows-gather.db` bila berkas itu dibaca tersendiri. |
 | `Problems` | Nilai yang tidak dapat didekode, waktu yang bukan waktu, baris duplikat, dan kerusakan. Jangan disembunyikan. |
 
 JSON dan JSONL mempertahankan field yang sama dengan nilai bertipe: angka tetap angka dan nilai yang hilang
 menjadi `null`. Sebagai ganti `OtherProperties`, keduanya memiliki `Properties`, yaitu setiap properti item
-beserta nama, pengenal numerik, tipe kolom, dan nilainya, dan untuk waktu, jumlah tick FILETIME mentahnya
-di samping waktu hasil pembacaannya. `Gather` memuat kolom-kolom baris gatherer.
+beserta nama, pengenal numerik, tipe (tipe kolom ESE, atau tipe varian seperti `VT_LPWSTR` atau
+`VT_FILETIME` di indeks SQLite), dan nilainya, dan untuk waktu, jumlah tick FILETIME mentahnya di samping
+waktu hasil pembacaannya. `Gather` memuat kolom-kolom baris gatherer.
 
 ## Perilaku timeline { #timeline-behavior }
 
-`auto-parse` menyimpan catatan sebagai `FileExistence/WindowsSearch.csv` (atau `.json`/`.jsonl`) dan
-menambahkannya ke timeline gabungan `-j`. `super-timeline` membuat peristiwa dari `DateCreated`,
+`auto-parse` menyimpan catatan dari kedua format sebagai `FileExistence/WindowsSearch.csv` (atau
+`.json`/`.jsonl`) dan menambahkannya ke timeline gabungan `-j`. `super-timeline` membuat peristiwa dari `DateCreated`,
 `DateModified`, dan `DateAccessed` (waktu berkas sebagaimana dicatat Windows Search), dari `GatherTime`
 (saat item diindeks), dari `DateVisited` milik item riwayat Internet Explorer, serta dari
 `ActivityStartTime` dan `ActivityEndTime` milik sebuah aktivitas. `GatherLastModified` menjadi peristiwa
@@ -173,14 +216,19 @@ Pengujian menggunakan indeks publik yang hasilnya dibaca secara independen oleh 
   termasuk pengodean string Windows 7.
 - Indeks Windows 10 milik DFIRArtifactMuseum, yang dibiarkan dirty, diperiksa terhadap SIDR milik Stroz
   Friedberg, dan indeks Windows 11-nya (revisi format ESE 200), diperiksa terhadap `esedbexport`.
-- Indeks SQLite Windows 11 22H2 milik DFIRArtifactMuseum, dilaporkan sebagai format yang lebih baru yang
-  tidak didukung.
+- Indeks SQLite Windows 11 22H2 milik DFIRArtifactMuseum, diperiksa terhadap modul `sqlite3` milik Python
+  dan pendekodean independen atas setiap nilai (seluruh 572 item dan 20.646 nilai), serta terhadap plugin
+  `search` milik dissect.target dari Fox-IT.
+- Pasangan SQLite sintetis yang baris-baris terbarunya hanya ada di write-ahead log-nya, dengan nilai-nilai
+  yang tidak sesuai dengan tipenya.
 - Database yang terpotong, kosong, atau berjenis lain.
 
 ## Detail lebih lanjut { #further-details }
 
 - [Microsoft — Ikhtisar Windows Search](https://learn.microsoft.com/en-us/windows/win32/search/-search-3x-wds-overview)
 - [Microsoft — Extensible Storage Engine](https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/extensible-storage-engine)
+- [SQLite — Format berkas database](https://www.sqlite.org/fileformat2.html)
+- [Microsoft — PROPVARIANT dan tipe variannya](https://learn.microsoft.com/en-us/windows/win32/api/propidlbase/ns-propidlbase-propvariant)
 - [libesedb — Format berkas database ESE](https://github.com/libyal/libesedb/blob/main/documentation/Extensible%20Storage%20Engine%20%28ESE%29%20Database%20File%20%28EDB%29%20format.asciidoc)
 - [esedb-kb — Windows Search](https://github.com/libyal/esedb-kb/blob/main/documentation/Windows%20Search.asciidoc)
 - [Stroz Friedberg — SIDR](https://github.com/strozfriedberg/sidr)

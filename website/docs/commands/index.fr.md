@@ -28,7 +28,7 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Journalisation des accès utilisateur (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer et l'ancien Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Index de Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (de Windows 7 à Windows 11 21H2) | [Index de Windows Search](../artifacts/windows-search.md) |
 
 ## [Commandes de fichiers](execution.md) { #file-commands }
 
@@ -93,6 +93,7 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 | Commande | Artefact d'entrée | Guide détaillé |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navigateurs web](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 et versions ultérieures) | [Index de Windows Search](../artifacts/windows-search.md) |
 
 ## Types de sources et changements de format { #source-types-and-format-changes }
 

@@ -191,7 +191,8 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - Web browser history, downloads, cookies and form history (Chromium- and Firefox-based browsers)
 - Internet Explorer and legacy Edge's WebCache: history, downloads, cookies and cache entries
 - Windows Search index: every indexed file, folder, e-mail and web page with its metadata and
-  text extract
+  text extract, from `Windows.edb` and from the SQLite databases of Windows 11 22H2 and later, in
+  one table
 - Outlook PST, OST, MSG and OFT files: folders, items, recipients, attachments, contacts, calendar
   items and tasks
 - LNK shortcuts

@@ -51,7 +51,9 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
   e suas alterações mais recentes ficam apenas nos logs de transação `V01*.log`, que o Juntei não reproduz.
 - Colete a pasta `Applications\Windows` inteira do Windows Search a partir de uma imagem, de uma cópia de sombra de
   volume ou após parar o serviço `WSearch`: o `Windows.edb` fica aberto enquanto o serviço está em execução, e suas
-  alterações mais recentes ficam apenas nos logs de transação `MSS*.log`, que o Juntei não reproduz.
+  alterações mais recentes ficam apenas nos logs de transação `MSS*.log`, que o Juntei não reproduz. No Windows 11
+  22H2 e posteriores, as alterações mais recentes do `Windows.db` e do `Windows-gather.db` ficam em seus arquivos
+  `-wal`, que o Juntei lê: colete-os também.
 - Colete os arquivos OST e PST do Outlook com o Outlook fechado, ou a partir de uma imagem de disco ou de uma cópia de
   sombra de volume: o Outlook os mantém abertos enquanto está em execução. Procure PSTs também fora das pastas padrão: os
   usuários movem os PSTs de arquivamento para outras pastas, unidades e compartilhamentos de rede.

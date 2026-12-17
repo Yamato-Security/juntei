@@ -138,7 +138,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - ユーザーアクセスログ (UAL)
 - Web ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴 (Chromium 系および Firefox 系ブラウザ)
 - Internet Explorer と従来の Edge の WebCache: 閲覧履歴、ダウンロード、Cookie、キャッシュ エントリ
-- Windows Search のインデックス: インデックス化されたすべてのファイル、フォルダー、電子メール、Web ページと、そのメタデータおよび本文の抜粋
+- Windows Search のインデックス: インデックス化されたすべてのファイル、フォルダー、電子メール、Web ページと、そのメタデータおよび本文の抜粋 (`Windows.edb` と Windows 11 22H2 以降の SQLite データベースの両方から、1 つの表に出力)
 - Outlook の PST、OST、MSG、OFT ファイル: フォルダー、アイテム、受信者、添付ファイル、連絡先、予定表アイテム、タスク
 - LNK のショートカット
 - Jump Lists

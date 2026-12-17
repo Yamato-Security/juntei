@@ -4,7 +4,8 @@
 بـ SRUM قاعدة بيانات ESE؛ وتُثري خلية SOFTWARE الاختيارية أسماء الحسابات وشبكات Wi-Fi. وكذلك قواعد بيانات
 تسجيل وصول المستخدمين (User Access Logging) في Windows Server ‏(`Current.mdb` و`{GUID}.mdb` و`SystemIdentity.mdb`)، والملف
 `WebCacheV01.dat` الذي يحتفظ فيه Internet Explorer وEdge القديم بسجل التصفح والتنزيلات وملفات تعريف الارتباط
-وذاكرة التخزين المؤقت، والملف `Windows.edb`، وهو فهرس Windows Search.
+وذاكرة التخزين المؤقت، والملف `Windows.edb`، وهو فهرس Windows Search حتى Windows 11 21H2 (أما فهرس SQLite في 22H2 والإصدارات
+الأحدث فيقرؤه [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -18,7 +19,7 @@ Commands:
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
-  windows-search  Parse Windows Search indexes (Windows.edb)
+  windows-search  Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
 
 Options:
   -h, --help  Print help
@@ -132,7 +133,7 @@ Usage:
   juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
 
 Output:

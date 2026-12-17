@@ -138,6 +138,18 @@ que ses pages de branche n'atteignent pas ; les deux outils les lisent, et Junt
 diffère à dessein : ESE marque `Priority` NULL une fois un élément analysé, ce que les deux outils affichent à
 partir des octets restés dans l'enregistrement.
 
+`parse-sqlite windows-search` lit l'index SQLite de Windows 11 22H2 et des versions ultérieures avec le lecteur
+SQLite de [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser). Sur la paire 22H2 du DFIR
+Artifact Museum, il a été comparé au module `sqlite3` de Python, qui a besoin que la collation linguistique du
+collecteur soit enregistrée pour ouvrir `Windows-gather.db`, et à un décodage indépendant de chaque valeur selon le
+type de variant que nomme sa ligne de métadonnées. Les 572 éléments correspondaient tous, avec l'ensemble des
+20 646 valeurs de propriétés et les 572 lignes du collecteur : 13 536 valeurs CSV et 25 954 valeurs JSON. Le plugin
+`search` de dissect.target de Fox-IT, qui lit `Windows.db` seul, concordait sur 3 736 chemins, tailles, types,
+résumés et dates (à 2 microsecondes près, ce que perd sa conversion en virgule flottante). Son propre lecteur SQLite
+ignore les 227 valeurs stockées dans les cellules intérieures du B-tree, que SQLite et Juntei lisent. Une paire
+synthétique dont les lignes les plus récentes ne se trouvent que dans ses journaux d'écriture anticipée
+(write-ahead logs) a été lue comme SQLite la lit, sans modification d'aucun fichier.
+
 ## Outlook { #outlook }
 
 `parse-file outlook` lit les fichiers PST, OST, `.msg` et `.oft` avec

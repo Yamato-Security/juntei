@@ -159,7 +159,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 사용자 액세스 로깅 (UAL)
 - 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록(Chromium 및 Firefox 기반 브라우저)
 - Internet Explorer와 레거시 Edge의 WebCache: 방문 기록, 다운로드, 쿠키 및 캐시 항목
-- Windows Search 색인: 색인된 모든 파일, 폴더, 이메일, 웹 페이지와 그 메타데이터 및 텍스트 발췌
+- Windows Search 색인: 색인된 모든 파일, 폴더, 이메일, 웹 페이지와 그 메타데이터 및 텍스트 발췌(`Windows.edb`와 Windows 11 22H2 이후의 SQLite 데이터베이스 모두에서 읽어 하나의 표로 출력)
 - Outlook PST, OST, MSG 및 OFT 파일: 폴더, 항목, 받는 사람, 첨부 파일, 연락처, 일정 항목 및 작업
 - LNK 바로 가기
 - Jump Lists

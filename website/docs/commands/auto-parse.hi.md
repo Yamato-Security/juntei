@@ -167,7 +167,7 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - Web browser का history, downloads, cookies और form history (Chromium- और Firefox-based browsers)
 - Internet Explorer और legacy Edge का WebCache: history, downloads, cookies और cache entries
 - Windows Search index: हर indexed फ़ाइल, folder, e-mail और web page, उसके metadata और text extract के
-  साथ
+  साथ, `Windows.edb` से और Windows 11 22H2 और बाद के SQLite databases से, एक ही table में
 - Outlook PST, OST, MSG और OFT files: folders, items, recipients, attachments, contacts, calendar
   items और tasks
 - LNK shortcuts

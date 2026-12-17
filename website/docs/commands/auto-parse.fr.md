@@ -167,7 +167,9 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 - Journalisation des accès utilisateur (UAL)
 - Historique, téléchargements, cookies et historique des formulaires des navigateurs web (navigateurs basés sur Chromium et sur Firefox)
 - WebCache d'Internet Explorer et de l'ancien Edge : historique, téléchargements, cookies et entrées du cache
-- Index de Windows Search : chaque fichier, dossier, e-mail et page web indexé, avec ses métadonnées et son extrait de texte
+- Index de Windows Search : chaque fichier, dossier, e-mail et page web indexé, avec ses métadonnées et son extrait de texte,
+  depuis `Windows.edb` et depuis les bases de données SQLite de Windows 11 22H2 et des versions ultérieures, dans une seule
+  table
 - Fichiers PST, OST, MSG et OFT d'Outlook : dossiers, éléments, destinataires, pièces jointes, contacts, éléments de calendrier et tâches
 - Raccourcis LNK
 - Jump Lists

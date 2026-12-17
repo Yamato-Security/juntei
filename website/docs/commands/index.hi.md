@@ -28,7 +28,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer और लेगेसी Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search इंडेक्स](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 से Windows 11 21H2 तक) | [Windows Search इंडेक्स](../artifacts/windows-search.md) |
 
 ## [फ़ाइल कमांड](execution.md) { #file-commands }
 
@@ -93,6 +93,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | Command | Input आर्टिफ़ैक्ट | विस्तृत मार्गदर्शिका |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [वेब ब्राउज़र](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 और बाद के संस्करण) | [Windows Search इंडेक्स](../artifacts/windows-search.md) |
 
 ## स्रोत types और format में बदलाव { #source-types-and-format-changes }
 

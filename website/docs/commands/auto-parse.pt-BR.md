@@ -167,7 +167,7 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - Registro de acesso do usuário (UAL)
 - Histórico, downloads, cookies e histórico de formulários de navegadores web (navegadores baseados no Chromium e no Firefox)
 - WebCache do Internet Explorer e do Edge legado: histórico, downloads, cookies e entradas do cache
-- Índice do Windows Search: cada arquivo, pasta, e-mail e página web indexados, com seus metadados e seu extrato de texto
+- Índice do Windows Search: cada arquivo, pasta, e-mail e página web indexados, com seus metadados e seu extrato de texto, a partir do `Windows.edb` e dos bancos de dados SQLite do Windows 11 22H2 e posteriores, em uma única tabela
 - Arquivos PST, OST, MSG e OFT do Outlook: pastas, itens, destinatários, anexos, contatos, itens de calendário e tarefas
 - Atalhos LNK
 - Jump Lists

@@ -50,7 +50,8 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   de l'UAL, de `$Secure:$SDS`, de SAM et de Defender utilisées lors de la validation.
 - Le **SIDR** de Stroz Friedberg et l'`esedbexport` de libyal ont servi de lectures indépendantes de l'index de
   Windows Search, avec les notes **esedb-kb** de libyal sur ses tables et le code source de l'**Extensible Storage
-  Engine** publié par Microsoft pour le format des enregistrements.
+  Engine** publié par Microsoft pour le format des enregistrements. Le module **sqlite3** de Python et le plugin
+  `search` de **dissect.target** de Fox-IT ont servi de lectures indépendantes de sa forme SQLite.
 - `fsstat` de **The Sleuth Kit** a servi de référence pour les secteurs de démarrage NTFS des volumes créés avec
   `mkntfs`.
 - Certains outils d'Eric Zimmerman ont établi les noms de champs et les attentes des examinateurs utilisés pour les comparaisons.

@@ -51,7 +51,9 @@ Juntei Windows से पहले ही एकत्र की गई files �
   रखता है, और उसके सबसे नए बदलाव केवल `V01*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता।
 - Windows Search का पूरा `Applications\Windows` folder किसी image, volume shadow copy से, या `WSearch`
   service को रोकने के बाद संग्रहित करें: service के चलते रहते `Windows.edb` खुला रहता है, और उसके सबसे नए
-  बदलाव केवल `MSS*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता।
+  बदलाव केवल `MSS*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता। Windows 11 22H2 और
+  बाद में, `Windows.db` और `Windows-gather.db` के सबसे नए बदलाव उनकी `-wal` files में होते हैं, जिन्हें
+  Juntei पढ़ता है: उन्हें भी संग्रहित करें।
 - Outlook की OST और PST files को Outlook बंद करके, या disk image या volume shadow copy से संग्रहित
   करें: Outlook चलते समय उन्हें खुला रखता है। Default folders के बाहर भी PSTs खोजें: उपयोगकर्ता archives को
   अन्य folders, drives और file shares पर ले जाते हैं।

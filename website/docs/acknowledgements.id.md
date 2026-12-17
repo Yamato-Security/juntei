@@ -50,7 +50,9 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   `$Secure:$SDS`, SAM, dan Defender yang digunakan selama validasi.
 - **SIDR** dari Stroz Friedberg dan `esedbexport` dari libyal menjadi pembacaan independen atas indeks
   Windows Search, bersama catatan **esedb-kb** dari libyal tentang tabel-tabelnya dan kode sumber
-  **Extensible Storage Engine** yang dipublikasikan Microsoft untuk format record-nya.
+  **Extensible Storage Engine** yang dipublikasikan Microsoft untuk format record-nya. Modul **sqlite3**
+  dari Python dan plugin `search` pada **dissect.target** dari Fox-IT menjadi pembacaan independen atas
+  bentuk SQLite-nya.
 - `fsstat` dari **The Sleuth Kit** menjadi referensi untuk sektor boot NTFS pada volume yang dibuat dengan
   `mkntfs`.
 - Beberapa alat karya Eric Zimmerman menetapkan nama field dan ekspektasi pemeriksa yang digunakan untuk perbandingan.

@@ -25,7 +25,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` | [ユーザーアクセスログ (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer と従来の Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search のインデックス](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 から Windows 11 21H2 まで) | [Windows Search のインデックス](../artifacts/windows-search.md) |
 
 ## [ファイルコマンド](execution.md) { #file-commands }
 
@@ -90,6 +90,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | コマンド | 入力アーティファクト | 詳細ガイド |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web ブラウザ](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 以降) | [Windows Search のインデックス](../artifacts/windows-search.md) |
 
 ## ソースの種類とフォーマットの変更 { #source-types-and-format-changes }
 

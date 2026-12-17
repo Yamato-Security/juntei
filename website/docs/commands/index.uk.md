@@ -28,7 +28,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Журналювання доступу користувачів (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer і застарілий Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Індекс Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (від Windows 7 до Windows 11 21H2) | [Індекс Windows Search](../artifacts/windows-search.md) |
 
 ## [Команди для файлів](execution.md) { #file-commands }
 
@@ -93,6 +93,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | Команда | Вхідний артефакт | Докладний посібник |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Веб-браузери](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 і новіші) | [Індекс Windows Search](../artifacts/windows-search.md) |
 
 ## Типи джерел і зміни форматів { #source-types-and-format-changes }
 

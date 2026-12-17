@@ -4,12 +4,15 @@
 
 Windows Search (el servicio `WSearch`) rastrea los perfiles de usuario, el menú Inicio, los buzones de Outlook, el
 historial de Internet Explorer, los archivos sin conexión y todo lo demás que esté dentro de su ámbito, y guarda lo
-que leyó en `Windows.edb`, una base de datos ESE. Dos partes de ella importan en una investigación:
+que leyó en un índice. Hasta Windows 11 21H2, el índice es `Windows.edb`, una base de datos ESE. Windows 11 22H2 y
+posteriores guardan las mismas tablas en bases de datos SQLite: el almacén de propiedades en `Windows.db` y las tablas
+del recopilador en `Windows-gather.db`. Dos partes del índice importan en una investigación:
 
-- el **almacén de propiedades** (property store; `SystemIndex_PropertyStore`, o `SystemIndex_0A` en Windows 7),
-  con una fila por elemento indizado: su ruta, nombre, tipo y tamaño, su propietario, las horas de creación,
-  modificación y acceso que el indizador copió del archivo, cuándo lo leyó el indizador, el título y el autor de
-  un documento, el comienzo de su texto, el nombre del equipo y cientos de propiedades más;
+- el **almacén de propiedades** (property store; `SystemIndex_PropertyStore`, o `SystemIndex_0A` en Windows 7, o
+  `SystemIndex_1_PropertyStore` en `Windows.db`, con una fila por valor), con las propiedades indizadas de cada
+  elemento: su ruta, nombre, tipo y tamaño, su propietario, las horas de creación, modificación y acceso que el
+  indizador copió del archivo, cuándo lo leyó el indizador, el título y el autor de un documento, el comienzo de su
+  texto, el nombre del equipo y cientos de propiedades más;
 - las tablas del **recopilador** (gatherer; `SystemIndex_Gthr`, `SystemIndex_GthrPth`), con el registro propio del
   rastreador de cada elemento: su ruta URL, su hora de modificación cuando se puso en cola, el número y los
   indicadores del rastreo, y un contador de eliminaciones.
@@ -26,18 +29,24 @@ contenía. No demuestra que un usuario lo abriera.
 
 ```text
 C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.db
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows-gather.db
 ```
 
 De Windows 7 a Windows 11 21H2, y las versiones de Windows Server de los mismos años, guardan el índice en
-`Windows.edb`. Windows 11 22H2 y posteriores lo guardan en bases de datos SQLite en la misma carpeta
-(`Windows.db`, `Windows-gather.db`, `Windows-usn.db`); Juntei las encuentra y las nombra, y las notifica como el
-formato más reciente no admitido.
+`Windows.edb`, que lee `parse-ese windows-search`. Windows 11 22H2 y posteriores lo guardan en bases de datos SQLite
+en la misma carpeta, que lee `parse-sqlite windows-search`: `Windows.db` con `Windows-gather.db` junto a ella, cada
+una con su archivo `-wal`. `Windows-usn.db`, que también está ahí, no se lee. Un sistema actualizado a 22H2 puede
+conservar su antiguo `Windows.edb` junto a las nuevas bases de datos.
 
 Recopile toda la carpeta `Applications\Windows` desde una imagen de disco, una instantánea de volumen o tras detener
-el servicio `WSearch`: la base de datos está abierta mientras el servicio se ejecuta, y sus cambios más recientes
-solo están en los registros de transacciones `MSS*.log`, que Juntei no reproduce. Un índice copiado de un sistema en
-ejecución queda sucio; la salida lo indica y lee lo que hay en disco. La entrada de directorio y `auto-parse` leen
-cada `Windows.edb` a cualquier profundidad; utilice `-f` para un solo archivo.
+el servicio `WSearch`: las bases de datos están abiertas mientras el servicio se ejecuta. Los cambios más recientes
+de `Windows.edb` solo están en los registros de transacciones `MSS*.log`, que Juntei no reproduce; un índice copiado
+de un sistema en ejecución queda sucio, y la salida lo indica y lee lo que hay en disco. Los cambios más recientes
+de las bases de datos SQLite están en sus archivos `-wal`, que Juntei lee sin modificarlos ni modificar las bases de
+datos; recopílelos con las bases de datos, o faltarán esos cambios. Con `-d`, cada comando lee todos los índices de
+su formato a cualquier profundidad y nombra los del otro formato para el otro comando. `auto-parse` lee ambos
+formatos en la misma salida. Utilice `-f` para un solo archivo.
 
 ## Precauciones para el analista { #analyst-cautions }
 
@@ -63,6 +72,10 @@ cada `Windows.edb` a cualquier profundidad; utilice `-f` para un solo archivo.
   del recopilador siguen ahí.
 - Windows 7 almacena las cadenas en una codificación propia, comprimida y ofuscada. Juntei la decodifica; un valor
   que no se decodifica se queda en hexadecimal, con una nota en `Problems`.
+- El índice SQLite nombra el tipo de cada propiedad en su tabla de metadatos, y Juntei decodifica cada valor según
+  ese tipo. Un valor que no se ajusta a su tipo se queda tal como está almacenado, con una nota en `Problems`. Los
+  valores que el índice ESE almacena como 8 bytes sin tipo, como `System_ThumbnailCacheId`, son hexadecimales desde
+  `Windows.edb` y números desde `Windows.db`.
 
 ## Análisis con Juntei { #parse-with-juntei }
 
@@ -71,8 +84,25 @@ Usage: juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
   -d, --directory <DIR>  Directory to search recursively for Windows Search indexes
-                         (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+                         (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is
+                         named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  csv (default), json, or jsonl
+  -C, --clobber             Overwrite the output file when saving
+```
+
+```text
+Usage: juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db
+                         with Windows-gather.db in the same folder; Windows.edb is named for
+                         parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and
+                         each one's -wal file next to it are read too)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file
@@ -82,7 +112,8 @@ Output:
 
 ```bash
 juntei parse-ese windows-search -f Windows.edb -o windows-search.csv
-juntei parse-ese windows-search -d evidence/ -t jsonl \
+juntei parse-sqlite windows-search -f Windows.db -o windows-search-22h2.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
   | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner, AutoSummary}'
 ```
 
@@ -91,20 +122,26 @@ escriben en stdout. Sin ninguna de las dos opciones, solo se muestra un resumen.
 existente. La salida nunca se escribe sobre uno de los archivos de entrada, ni siquiera con `-C`.
 
 Juntei escribe un registro por cada elemento indizado, uniendo el almacén de propiedades y las tablas del
-recopilador por el identificador del elemento. El resumen cuenta las bases de datos por esquema, las sucias, los
-elementos presentes en ambas tablas, solo en el recopilador y solo en el almacén de propiedades, las carpetas, los
-elementos marcados como eliminados, los elementos por almacén, los elementos sin hora almacenada y los
-problemas.
+recopilador por el identificador del elemento. Ambos comandos escriben los mismos campos, por lo que los resultados
+de todas las versiones de Windows caben en una sola tabla. El resumen cuenta las bases de datos por esquema, las
+sucias, las bases de datos SQLite leídas con sus registros de escritura anticipada, los elementos presentes en ambas
+tablas, solo en el recopilador y solo en el almacén de propiedades, las carpetas, los elementos marcados como
+eliminados, los elementos por almacén, los elementos sin hora almacenada y los problemas.
+
+`parse-sqlite windows-search -f` acepta cualquiera de las dos bases de datos SQLite y lee la otra que está junto a
+ella, también cuando ambas se han renombrado de la misma forma (`Host-Windows.db` con `Host-Windows-gather.db`). Sin
+`Windows-gather.db`, los elementos no tienen campos del recopilador; sin `Windows.db`, los registros del recopilador
+se leen solos.
 
 Los daños no detienen la ejecución. Una base de datos truncada conserva los elementos que contienen sus páginas
-restantes, y el resumen indica lo que no se pudo leer. Un archivo llamado `Windows.edb` que no es un índice de
-Windows Search se notifica y se omite. Las demás bases de datos se siguen leyendo.
+restantes, y el resumen indica lo que no se pudo leer. Un archivo llamado `Windows.edb` o `Windows.db` que no es un
+índice de Windows Search se notifica y se omite. Las demás bases de datos se siguen leyendo.
 
 ## Campos de salida { #output-fields }
 
 | Campo | Interpretación |
 |---|---|
-| `DocumentID` | El identificador del elemento en el índice: el `WorkID` del almacén de propiedades (`DocID` en Windows 7) y el `DocumentID` de la fila del recopilador. |
+| `DocumentID` | El identificador del elemento en el índice: el `WorkID` del almacén de propiedades (`DocID` en Windows 7, `WorkId` en `Windows.db`) y el `DocumentID` de la fila del recopilador. |
 | `InTables` | `Gthr+PropertyStore`, `Gthr` (un elemento en cola o rastreado sin propiedades) o `PropertyStore`. |
 | `ItemPath` | `System_ItemPathDisplay`: la ruta tal como la muestra Windows. Vacío cuando el almacén de propiedades no tiene fila. |
 | `ItemURL` | `System_ItemUrl`: la URL del rastreador para el elemento (`file:`, `iehistory://`, `mapi://`, `csc://`, `winrt://`). |
@@ -131,22 +168,23 @@ Windows Search se notifica y se omite. Las demás bases de datos se siguen leyen
 | `User`, `UserSource` | El perfil nombrado en la ruta del elemento, y de qué ruta se leyó (`ItemPath`, `ItemURL` o `GatherPath`). Vacío fuera de un perfil. |
 | `ScopeID`, `SDID` | Los identificadores de ámbito y de descriptor de seguridad de la fila del recopilador. |
 | `CrawlNumber` | El `CrawlNumberCrawled` de la fila del recopilador. |
-| `GatherFlags` | Los `TransactionFlags` de la fila del recopilador. |
+| `GatherFlags` | Los `TransactionFlags` de la fila del recopilador, como número de 32 bits con signo en ambos formatos. |
 | `Priority` | La prioridad de rastreo de un elemento todavía en cola. ESE la marca como NULL en cuanto el elemento se rastrea, por lo que está vacía en la mayoría de los elementos. |
 | `PropertyCount` | Cuántas propiedades contiene el almacén de propiedades para el elemento. |
 | `OtherProperties` | Todas las demás propiedades, como `Name=Value` separadas por `; `. |
-| `SourceFile` | La base de datos leída, relativa al directorio de entrada, o su nombre con `-f`. |
+| `SourceFile` | La base de datos leída, relativa al directorio de entrada, o su nombre con `-f`. En el índice SQLite, `Windows.db`, o `Windows-gather.db` cuando se lee sola. |
 | `Problems` | Valores que no se decodificaron, horas que no son horas, filas duplicadas y daños. No lo suprima. |
 
 JSON y JSONL conservan los mismos campos con valores tipados: los números siguen siendo números y los valores ausentes son
 `null`. En lugar de `OtherProperties` tienen `Properties`, cada propiedad del elemento con su nombre, su
-identificador numérico, su tipo de columna y su valor, y en el caso de una hora su número bruto de ticks FILETIME
-junto a la hora que representa. `Gather` contiene las columnas de la fila del recopilador.
+identificador numérico, su tipo (el tipo de columna ESE, o el tipo de variante como `VT_LPWSTR` o `VT_FILETIME` en
+el índice SQLite) y su valor, y en el caso de una hora su número bruto de ticks FILETIME junto a la hora que
+representa. `Gather` contiene las columnas de la fila del recopilador.
 
 ## Comportamiento en la línea de tiempo { #timeline-behavior }
 
-`auto-parse` guarda los registros como `FileExistence/WindowsSearch.csv` (o `.json`/`.jsonl`) y los añade a la
-línea de tiempo combinada de `-j`. `super-timeline` genera eventos a partir de `DateCreated`, `DateModified` y
+`auto-parse` guarda los registros de ambos formatos como `FileExistence/WindowsSearch.csv` (o `.json`/`.jsonl`) y
+los añade a la línea de tiempo combinada de `-j`. `super-timeline` genera eventos a partir de `DateCreated`, `DateModified` y
 `DateAccessed` (las horas del archivo tal como las registró Windows Search), de `GatherTime` (cuándo se indizó el
 elemento), del `DateVisited` de un elemento del historial de Internet Explorer y de `ActivityStartTime` y
 `ActivityEndTime` de una actividad. `GatherLastModified` solo se convierte en evento en un elemento para el que el
@@ -174,13 +212,19 @@ Las pruebas usan índices públicos con resultados que otras herramientas leyero
   codificaciones de cadenas de Windows 7.
 - El índice de Windows 10 de DFIRArtifactMuseum, dejado sucio, cotejado con SIDR de Stroz Friedberg, y su índice
   de Windows 11 (revisión 200 del formato ESE), cotejado con `esedbexport`.
-- El índice SQLite de Windows 11 22H2 de DFIRArtifactMuseum, notificado como el formato más reciente no admitido.
+- El índice SQLite de Windows 11 22H2 de DFIRArtifactMuseum, cotejado con el módulo `sqlite3` de Python y con una
+  decodificación independiente de cada valor (los 572 elementos y los 20 646 valores), y con el complemento `search`
+  de dissect.target de Fox-IT.
+- Un par SQLite sintético cuyas filas más recientes solo están en sus registros de escritura anticipada, con valores
+  que no se ajustan a sus tipos.
 - Bases de datos truncadas, vacías o de otro tipo.
 
 ## Más información { #further-details }
 
 - [Microsoft: información general sobre Windows Search](https://learn.microsoft.com/en-us/windows/win32/search/-search-3x-wds-overview)
 - [Microsoft: Extensible Storage Engine](https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/extensible-storage-engine)
+- [SQLite: formato de archivo de base de datos](https://www.sqlite.org/fileformat2.html)
+- [Microsoft: PROPVARIANT y sus tipos de variante](https://learn.microsoft.com/en-us/windows/win32/api/propidlbase/ns-propidlbase-propvariant)
 - [libesedb: formato de archivo de las bases de datos ESE](https://github.com/libyal/libesedb/blob/main/documentation/Extensible%20Storage%20Engine%20%28ESE%29%20Database%20File%20%28EDB%29%20format.asciidoc)
 - [esedb-kb: Windows Search](https://github.com/libyal/esedb-kb/blob/main/documentation/Windows%20Search.asciidoc)
 - [Stroz Friedberg: SIDR](https://github.com/strozfriedberg/sidr)
