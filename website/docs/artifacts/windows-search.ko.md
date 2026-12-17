@@ -106,7 +106,7 @@ Juntei는 색인된 항목마다 레코드를 하나씩 기록하며, 속성 저
 | `DateCreated`, `DateModified`, `DateAccessed` | 인덱서가 복사한 시점의 파일 시간(UTC)입니다. |
 | `ItemDate` | `System_ItemDate`: 메시지의 보낸 시각이나 사진의 촬영 날짜 같은 항목 자체의 날짜입니다. 파일의 경우 보통 초 단위의 수정 시간입니다. |
 | `GatherTime` | `System_Search_GatherTime`: 인덱서가 항목을 읽은 시간(UTC)입니다. |
-| `GatherLastModified` | 수집기 행의 `LastModified`: 크롤러가 항목을 대기열에 넣었을 때의 수정 시간(UTC)입니다. 0틱과 1틱은 시각이 설정되지 않았음을 나타내며 수집기의 원본 데이터에만 남는다. |
+| `GatherLastModified` | 수집기 행의 `LastModified`: 크롤러가 항목을 대기열에 넣었을 때의 수정 시간(UTC)입니다. 0틱과 1틱은 시각이 설정되지 않았음을 나타내며 수집기의 원본 데이터에만 남습니다. |
 | `Title`, `Author` | `System_Title`과 `System_Author`입니다. |
 | `AutoSummary` | `System_Search_AutoSummary`: 항목 텍스트의 시작 부분입니다. |
 | `CompName` | `System_ComputerName`: 색인이 속한 컴퓨터입니다. |
@@ -120,7 +120,7 @@ Juntei는 색인된 항목마다 레코드를 하나씩 기록하며, 속성 저
 | `PropertyCount` | 속성 저장소가 해당 항목에 대해 보유한 속성 수입니다. |
 | `OtherProperties` | 그 밖의 모든 속성을 `; `로 구분한 `Name=Value` 형식으로 나타냅니다. |
 | `SourceFile` | 읽은 데이터베이스로, 입력 디렉터리 기준 상대 경로이며 `-f`에서는 파일 이름입니다. SQLite 색인에서는 `Windows.db`이며, 단독으로 읽은 경우에는 `Windows-gather.db`입니다. |
-| `Problems` | 디코딩되지 않은 값, 시간이 아닌 시간, 중복 행 및 손상입니다. 숨기지 마십시오. 데이터베이스 경고에서 WAL 파일 누락과 무시된 프레임을 확인한다. 체크포인트 이후에는 WAL이 없어도 정상일 수 있다. |
+| `Problems` | 디코딩되지 않은 값, 시간이 아닌 시간, 중복 행 및 손상입니다. 숨기지 마십시오. 데이터베이스 경고에서 WAL 파일 누락과 무시된 프레임을 확인하십시오. 체크포인트 이후에는 WAL이 없어도 정상일 수 있습니다. |
 
 JSON과 JSONL은 같은 필드를 타입이 지정된 값으로 유지합니다. 숫자는 숫자 그대로이고 누락된 값은 `null`입니다. `OtherProperties` 대신 `Properties`가 있으며, 여기에는 항목의 모든 속성이 이름, 숫자 식별자, 타입(ESE의 열 타입, 또는 SQLite 색인에서는 `VT_LPWSTR`, `VT_FILETIME` 같은 variant 타입), 값과 함께 들어 있고, 시간의 경우 해석된 시간 옆에 원래의 FILETIME 틱 수가 있습니다. `Gather`에는 수집기 행의 열이 들어 있습니다.
 
