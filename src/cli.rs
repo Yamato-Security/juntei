@@ -906,8 +906,12 @@ pub struct AutoParseOptions {
     #[arg(help_heading = Some("Input"), long, value_enum, value_name = "LAYOUT", display_order = 105, default_value_t = ImageLayout::Auto)]
     pub image_layout: ImageLayout,
 
+    /// Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+    #[arg(help_heading = Some("Input"), long, value_name = "LETTER=VOLUME", display_order = 106)]
+    pub map_drive: Vec<vhdx_mount::drives::DriveOverride>,
+
     /// Read ESE databases without replaying transaction logs
-    #[arg(help_heading = Some("Input"), long, display_order = 106)]
+    #[arg(help_heading = Some("Input"), long, display_order = 107)]
     pub no_log_replay: bool,
 
     /// Save RDP bitmap cache collages (off for the JSONL timeline's second run of the parsers)

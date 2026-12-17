@@ -6341,6 +6341,88 @@ fn mount_serves_an_e01_image_from_its_segments() {
 }
 
 #[test]
+fn auto_parse_records_one_explicit_volume_mapping_without_exposing_staging_paths() {
+    let evidence = tempfile::tempdir().unwrap();
+    let root = tempfile::tempdir().unwrap();
+    let image = sample_e01(evidence.path(), "mapped");
+    let output = root.path().join("mapped");
+    let r = run(&[
+        "auto-parse",
+        "--e01",
+        "-d",
+        image.to_str().unwrap(),
+        "--map-drive",
+        "d=Volume-1",
+        "-o",
+        output.to_str().unwrap(),
+        "-K",
+        "-q",
+        "-T",
+        "2",
+    ]);
+    assert_eq!(r.code, 0, "{}\n{}", r.stdout, r.stderr);
+    let manifest: Value =
+        serde_json::from_slice(&std::fs::read(output.join("manifest.json")).unwrap()).unwrap();
+    assert!(
+        r.stdout.contains("Volume-1 at byte ") && r.stdout.contains("D: (Manual)"),
+        "{}",
+        r.stdout
+    );
+    let drives = manifest["ImageDriveMappings"].as_array().unwrap();
+    assert_eq!(drives.len(), 1);
+    assert_eq!(drives[0]["DriveLetter"], "D");
+    assert_eq!(drives[0]["Source"], "Manual");
+    assert_eq!(drives[0]["Image"], "./mapped.E01");
+    assert_eq!(drives[0]["Volume"], "Volume-1");
+    assert!(drives[0]["OffsetBytes"].is_u64());
+    assert_eq!(manifest["Hosts"].as_array().unwrap().len(), 1);
+    assert_no_absolute_paths(&output, &r.stdout, &[evidence.path(), root.path()]);
+}
+
+#[test]
+fn auto_parse_refuses_ambiguous_or_impossible_drive_overrides() {
+    let evidence = tempfile::tempdir().unwrap();
+    let root = tempfile::tempdir().unwrap();
+    let image = sample_e01(evidence.path(), "first");
+    sample_e01(evidence.path(), "second");
+    let one = image.to_str().unwrap();
+    let many = evidence.path().to_str().unwrap();
+    for (case, options) in [
+        ("multiple", vec!["--e01", "-d", many]),
+        ("folder", vec!["-d", many]),
+        (
+            "missing",
+            vec!["--e01", "-d", one, "--map-drive", "C=Volume-2"],
+        ),
+        (
+            "duplicate",
+            vec!["--e01", "-d", one, "--map-drive", "C=Volume-1"],
+        ),
+    ] {
+        let output = root.path().join(case);
+        let mut args = vec![
+            "auto-parse",
+            "-K",
+            "-q",
+            "-o",
+            output.to_str().unwrap(),
+            "--map-drive",
+            "D=Volume-1",
+        ];
+        args.extend(options);
+        let r = run(&args);
+        assert_eq!(r.code, 1, "{case}\n{}\n{}", r.stdout, r.stderr);
+        assert!(
+            r.stdout.contains("--map-drive"),
+            "{case}\n{}\n{}",
+            r.stdout,
+            r.stderr
+        );
+        assert!(!output.join("manifest.json").exists());
+    }
+}
+
+#[test]
 fn auto_parse_e01_parses_the_systems_inside_every_image() {
     let evidence = tempfile::tempdir().unwrap();
     let r = run(&[

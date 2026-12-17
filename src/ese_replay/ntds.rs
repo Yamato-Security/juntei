@@ -117,6 +117,16 @@ fn find(database: &Path) -> Option<Folders> {
     {
         return None;
     }
+    // A matching filename in a numbered folder cannot supersede an identified drive.
+    if letter_of(&volume).is_none()
+        && volume_parent(&volume).is_some_and(|parent| {
+            subfolders(parent)
+                .iter()
+                .any(|v| letter_of(v) == Some(letter))
+        })
+    {
+        return None;
+    }
     let layout = Layout::new((volume, letter), &hive, &system);
     let logs = layout.map(&logs_value);
     let working = values
@@ -177,6 +187,10 @@ fn parameters(hive: &Path) -> Option<Parameters> {
     logs.retain(|p| p.symlink_metadata().is_ok_and(|m| m.is_file()));
     logs.sort_by_key(|p| p.to_string_lossy().to_ascii_uppercase());
     let opened = crate::registry::open(hive, crate::registry::Logs::Given(&logs)).ok()?;
+    // A dirty hive without successful log replay can point to a stale database.
+    if opened.recovery.dirty && !opened.recovery.recovered {
+        return None;
+    }
     parameters_in(&opened.hive)
 }
 
@@ -187,7 +201,10 @@ fn parameters_in(hive: &registry::Hive) -> Option<Parameters> {
     let text = |name: &str| {
         let value = key.value(name)?;
         match decode(value.data_type(), &value.data().ok()?) {
-            Data::Text { value, .. } => Some(value.trim().to_owned()).filter(|v| !v.is_empty()),
+            Data::Text {
+                value,
+                lossy: false,
+            } => Some(value.trim().to_owned()).filter(|v| !v.is_empty()),
             _ => None,
         }
     };
@@ -849,6 +866,50 @@ mod tests {
             (r"D:\NTDS\ntds.dit", r"E:\Logs", r"D:\NTDS"),
         );
         assert_eq!(folders(&db), None);
+    }
+
+    #[test]
+    fn an_unidentified_volume_cannot_borrow_a_known_drives_log_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = canonical(dir.path());
+        let db = collection(
+            &root,
+            "C",
+            "Volume-3/NTDS",
+            "E/Logs",
+            (r"D:\NTDS\ntds.dit", r"E:\Logs", r"D:\NTDS"),
+        );
+        mkdirs(&root, &["D/NTDS"]);
+        assert_eq!(find(&db), None);
+        let registered = root.join("D/NTDS/ntds.dit");
+        fs::copy(&db, &registered).unwrap();
+        assert!(find(&registered).is_some());
+        assert_eq!(external_database(&root.join("C")), Some(registered));
+    }
+
+    #[test]
+    fn an_unrecovered_system_hive_cannot_redirect_database_selection() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = canonical(dir.path());
+        let db = collection(
+            &root,
+            "C",
+            "D/NTDS",
+            "E/Logs",
+            (r"D:\NTDS\ntds.dit", r"E:\Logs", r"D:\NTDS"),
+        );
+        let hive = root.join("C/Windows/System32/config/SYSTEM");
+        let mut data = fs::read(&hive).unwrap();
+        data[4..8].copy_from_slice(&2u32.to_le_bytes());
+        let checksum = data[..508]
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .fold(0u32, |sum, bytes| sum ^ u32::from_le_bytes(*bytes));
+        data[508..512].copy_from_slice(&checksum.to_le_bytes());
+        fs::write(&hive, data).unwrap();
+        assert_eq!(find(&db), None);
+        assert_eq!(external_database(&root.join("C")), None);
     }
 
     #[test]

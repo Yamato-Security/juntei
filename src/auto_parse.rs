@@ -472,6 +472,11 @@ struct Manifest<'a> {
         skip_serializing_if = "<[ImageProblem]>::is_empty"
     )]
     image_errors: &'a [ImageProblem],
+    #[serde(
+        rename = "ImageDriveMappings",
+        skip_serializing_if = "<[ImageDriveMapping]>::is_empty"
+    )]
+    image_drive_mappings: &'a [ImageDriveMapping],
 }
 
 struct DataFile {
@@ -486,6 +491,7 @@ struct DataFile {
 pub(crate) struct Images {
     directory_name: String,
     mounts: Vec<(PathBuf, String)>,
+    drives: Vec<ImageDriveMapping>,
     problems: Vec<ImageProblem>,
     metadata: crate::image_metadata::Snapshot,
     /// Files that were not copied: canonical placeholder path → size in the image.
@@ -493,6 +499,17 @@ pub(crate) struct Images {
     /// Where each staged volume came from, for reading placeholders on demand.
     sources: crate::image_files::Sources,
     indexes: Vec<crate::i30::NativeIndex>,
+}
+
+/// Provenance for each verified drive letter in the private staging tree.
+#[derive(Serialize)]
+#[serde(rename_all = "PascalCase")]
+struct ImageDriveMapping {
+    image: String,
+    volume: String,
+    offset_bytes: u64,
+    drive_letter: char,
+    source: &'static str,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -519,6 +536,10 @@ impl Images {
 pub fn run(opts: &AutoParseOptions) -> i32 {
     if opts.vhdx || opts.e01 {
         return disk_images::run(opts);
+    }
+    if !opts.map_drive.is_empty() {
+        error_msg(opts.common.no_color, "--map-drive requires --vhdx or --e01");
+        return 1;
     }
     if opts.image_layout != crate::cli::ImageLayout::Auto {
         error_msg(
@@ -1046,6 +1067,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
             .collect(),
         tasks: &recorded,
         image_errors: &image_errors,
+        image_drive_mappings: images.map_or(&[], |i| i.drives.as_slice()),
     };
     let manifest_path = opts.output.join("manifest.json");
     if let Err(e) = write_pretty_json(&manifest_path, &manifest) {
@@ -1973,13 +1995,15 @@ impl InputInventory {
         placeholders: Option<&HashMap<PathBuf, u64>>,
     ) -> Self {
         let mut inventory = Self::scan(root, placeholders);
-        if !inventory.sizes.contains_key("gpo-analysis")
-            && root != evidence
+        // A stale local ntds.dit can survive a move to another drive. Prefer
+        // the registered file, but never cross the selected evidence boundary.
+        if root != evidence
             && let Some(db) = crate::ese_replay::external_database(root)
             && db.starts_with(evidence)
         {
             let size = db.metadata().map_or(0, |m| m.len());
-            inventory.add_size("gpo-analysis", size);
+            // The task uses -f for this file alone, even if other copies exist.
+            inventory.sizes.insert("gpo-analysis", size);
             inventory.total = inventory.total.saturating_add(size);
             inventory.external_ntds = Some(db);
         }
@@ -2931,6 +2955,8 @@ mod tests {
         fs::create_dir_all(database.parent().unwrap()).unwrap();
         fs::write(&database, b"test database").unwrap();
         fs::write(evidence.join("DC01/D/ntds.dit"), b"unrelated").unwrap();
+        fs::create_dir_all(system.join("Windows/NTDS")).unwrap();
+        fs::write(system.join("Windows/NTDS/ntds.dit"), b"stale copy").unwrap();
         let mut tree = Node::default();
         tree.number("Select", "Current", 1);
         tree.text(
