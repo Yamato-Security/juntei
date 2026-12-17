@@ -18,7 +18,7 @@ use std::fs::File;
 use std::io::{self, Read};
 use std::path::Path;
 
-pub(super) const HEADER: &[&str] = &[
+pub(crate) const HEADER: &[&str] = &[
     "RecordType",
     "PolicySource",
     "GPO-GUID",
@@ -269,7 +269,7 @@ fn text(bytes: &[u8]) -> io::Result<String> {
     Ok(value.to_owned())
 }
 
-pub(super) fn read(path: &Path, report: &mut Report) -> io::Result<()> {
+pub(crate) fn read(path: &Path, report: &mut Report) -> io::Result<()> {
     let name = path
         .file_name()
         .unwrap_or_default()
