@@ -1141,6 +1141,7 @@ pub(super) mod tests {
             "windows.edb",
             "current.mdb",
             "systemidentity.mdb",
+            "ntds.dit",
         ] {
             let copied = HashSet::from([database.to_string()]);
             for name in [
@@ -1152,6 +1153,9 @@ pub(super) mod tests {
                 "V010000A.log",
                 "V01.chk",
                 "MSS00012.log",
+                "edb.jtx",
+                "edb0000A.JTX",
+                "edb.jcp",
                 "Svc.chk",
                 "edb.log",
             ] {

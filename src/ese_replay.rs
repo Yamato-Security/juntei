@@ -32,11 +32,11 @@
 //! opened.replay.emit(&source); // the auto-parse manifest's EseLogReplay entry
 //! // read opened.db (an ese::Database) as before
 //! ```
-//!
-//! Readers that take the file's bytes ([`read`]) get the recovered copy's bytes instead.
 
+use ese::log::{LogFileHeader, LogName, MAX_LOG_BYTES, SEGMENT_SIZE};
 use ese::{Database, DatabaseState, LogSet, ReplayOutcome, ReplayReport};
 use serde_json::{Value, json};
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
 /// Before the JSON of a replay a parser run by auto-parse writes to stderr, one line per dirty
@@ -71,11 +71,16 @@ pub enum Replay {
 
 impl Replay {
     /// The console note for database `source`: what was replayed, or why a dirty database is
-    /// read as it is. `None` when there is nothing to say (a database not left dirty; a dirty
-    /// database without logs or with replay turned off already has its dirty-shutdown problem).
+    /// read as it is. The dirty-state warning alone does not explain why replay did not run.
     pub fn note(&self, source: &str) -> Option<String> {
         match self {
-            Self::NotNeeded | Self::Disabled | Self::NoLogs => None,
+            Self::NotNeeded => None,
+            Self::Disabled => Some(format!(
+                "{source}: transaction log replay disabled (--no-log-replay). Reading the original dirty database."
+            )),
+            Self::NoLogs => Some(format!(
+                "{source}: no matching transaction logs found. Reading the original dirty database."
+            )),
             Self::Applied { logs, report } => {
                 let mut note = format!(
                     "{source}: recovered the dirty database in memory with its transaction logs ({})",
@@ -167,9 +172,9 @@ impl Replay {
 
 /// `SRU.chk and 12 log files`, or the names when there are a few.
 fn files(names: &[String]) -> String {
-    let (checkpoints, logs): (Vec<&String>, Vec<&String>) = names
-        .iter()
-        .partition(|name| name.to_ascii_lowercase().ends_with(".chk"));
+    let (checkpoints, logs): (Vec<&String>, Vec<&String>) = names.iter().partition(|name| {
+        name.to_ascii_lowercase().ends_with(".chk") || name.to_ascii_lowercase().ends_with(".jcp")
+    });
     if logs.len() <= 3 {
         return names.join(", ");
     }
@@ -197,16 +202,154 @@ pub struct Opened<'a> {
 /// # Errors
 /// When it isn't an ESE database or its header can't be used.
 pub fn open<'a>(data: &'a [u8], path: &Path, replay: bool) -> Result<Opened<'a>, ese::Error> {
-    open_with_logs_in(data, &directory_of(path), replay)
+    open_with_logs_in(data, path, None, replay)
 }
 
-/// [`open`], with the logs looked for in `logs` instead of the database's folder.
-///
-/// # Errors
-/// When it isn't an ESE database or its header can't be used.
+/// Some DCs store their logs in Windows/Logs and the checkpoint in Windows/NTDS.
+/// Never traverse a link, search unrelated directories or choose between ambiguous names.
+pub fn ntds_logs(path: &Path) -> Option<PathBuf> {
+    let ntds = path.parent()?;
+    let windows = ntds.parent()?;
+    if !path.file_name()?.eq_ignore_ascii_case("ntds.dit")
+        || !ntds.file_name()?.eq_ignore_ascii_case("NTDS")
+        || !windows.file_name()?.eq_ignore_ascii_case("Windows")
+    {
+        return None;
+    }
+    let mut folders = std::fs::read_dir(windows).ok()?.flatten().filter(|e| {
+        e.file_name().eq_ignore_ascii_case("Logs") && e.file_type().is_ok_and(|t| t.is_dir())
+    });
+    let folder = folders.next()?.path();
+    folders.next().is_none().then_some(folder)
+}
+
+// Windows Search also uses .jtx and .jcp. Keep the original names and use
+// the same rules as .log and .chk for numbered generations and spare files.
+fn jtx_kind(name: &str) -> Option<LogName> {
+    let (stem, ext) = name.rsplit_once('.')?;
+    let base = stem.get(..3)?.as_bytes();
+    if !base.iter().all(u8::is_ascii_alphanumeric) {
+        return None;
+    }
+    if ext.eq_ignore_ascii_case("jcp") && stem.len() == 3 {
+        Some(LogName::Checkpoint)
+    } else if ext.eq_ignore_ascii_case("jtx") {
+        LogName::classify(&format!("{stem}.log"), &stem[..3])
+    } else {
+        None
+    }
+}
+
+const CHECKPOINT_BYTES: u64 = (2 * SEGMENT_SIZE) as u64;
+
+fn prefix(path: &Path, len: u64) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)?
+        .take(len)
+        .read_to_end(&mut bytes)?;
+    Ok(bytes)
+}
+
+/// Probe headers before loading a stream. The ESE reader validates signatures,
+/// checksums, continuity and replay operations exactly as for a .log stream.
+fn jtx_set(folder: &Path, header: &ese::Header) -> io::Result<Option<LogSet<'static>>> {
+    let mut candidates = Vec::new();
+    for entry in std::fs::read_dir(folder)? {
+        let entry = entry?;
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if let Some(kind) = jtx_kind(&name)
+            && kind != LogName::Spare
+            && entry.file_type()?.is_file()
+        {
+            candidates.push((name, kind));
+        }
+    }
+    candidates.sort_by(|a, b| a.0.cmp(&b.0));
+    let mut base = None;
+    for (name, kind) in &candidates {
+        if *kind != LogName::Checkpoint
+            && LogFileHeader::parse(&prefix(&folder.join(name), SEGMENT_SIZE as u64)?)
+                .is_ok_and(|log| log.signature == header.log_signature)
+        {
+            base = Some(name[..3].to_owned());
+            break;
+        }
+    }
+    let Some(base) = base else { return Ok(None) };
+    let mut set = LogSet::new();
+    let mut remaining = MAX_LOG_BYTES;
+    for (name, kind) in candidates {
+        if !name[..3].eq_ignore_ascii_case(&base) {
+            continue;
+        }
+        let path = folder.join(&name);
+        if kind == LogName::Checkpoint {
+            set.set_checkpoint(name, prefix(&path, CHECKPOINT_BYTES)?);
+            continue;
+        }
+        let len = path.metadata()?.len();
+        remaining = remaining
+            .checked_sub(len)
+            .ok_or_else(|| io::Error::other("the ESE log stream exceeds its size limit"))?;
+        let bytes = prefix(&path, len)?;
+        if bytes.len() as u64 != len {
+            return Err(io::Error::other(format!(
+                "{name} was truncated during reading"
+            )));
+        }
+        // The crate checks generation numbers in .log names only.
+        if let LogName::Generation(expected) = kind
+            && let Ok(log) = LogFileHeader::parse(&bytes)
+            && log.signature == header.log_signature
+            && log.generation != expected
+        {
+            return Err(io::Error::other(format!(
+                "{name}: log generation does not match its file name"
+            )));
+        }
+        set.add_log(name, bytes);
+    }
+    Ok(Some(set))
+}
+
+/// Only fall back when the primary location has no matching log stream. Never combine
+/// generations from different folders. The ESE reader verifies stream signatures.
+fn log_set(
+    path: &Path,
+    explicit: Option<&Path>,
+    header: &ese::Header,
+) -> io::Result<(Option<LogSet<'static>>, Option<PathBuf>)> {
+    let folder = directory_of(path);
+    let search = explicit.unwrap_or(&folder);
+    let local = LogSet::for_database(search, header)?;
+    if local.as_ref().is_none_or(LogSet::is_empty)
+        && let Some(set) = jtx_set(search, header)?
+    {
+        return Ok((Some(set), None));
+    }
+    if explicit.is_none()
+        && local.as_ref().is_none_or(LogSet::is_empty)
+        && let Some(other) = ntds_logs(path)
+        && let Some(mut found) = LogSet::for_database(&other, header)?
+        && !found.is_empty()
+    {
+        if found.checkpoint_name().is_none()
+            && let Some(checkpoint) = local.as_ref().and_then(LogSet::checkpoint_name)
+        {
+            // Read just the primary and shadow checkpoint pages, like LogSet.
+            let bytes = prefix(&folder.join(checkpoint), CHECKPOINT_BYTES)?;
+            found.set_checkpoint(checkpoint, bytes);
+        }
+        return Ok((Some(found), Some(other)));
+    }
+    Ok((local, None))
+}
+
+/// [`open`] with an optional explicit log directory. An explicit directory is authoritative.
 pub fn open_with_logs_in<'a>(
     data: &'a [u8],
-    logs: &Path,
+    path: &Path,
+    explicit: Option<&Path>,
     replay: bool,
 ) -> Result<Opened<'a>, ese::Error> {
     let db = Database::open(data)?;
@@ -222,9 +365,9 @@ pub fn open_with_logs_in<'a>(
             replay: Replay::Disabled,
         });
     }
-    let set = match LogSet::for_database(logs, &db.header) {
-        Ok(Some(set)) => set,
-        Ok(None) => {
+    let (set, alternate) = match log_set(path, explicit, &db.header) {
+        Ok((Some(set), alternate)) => (set, alternate),
+        Ok((None, _)) => {
             return Ok(Opened {
                 db,
                 replay: Replay::NoLogs,
@@ -244,9 +387,21 @@ pub fn open_with_logs_in<'a>(
         .checkpoint_name()
         .into_iter()
         .chain(set.log_names())
-        .map(str::to_owned)
+        .map(|name| {
+            if let Some(dir) = &alternate
+                && (set.checkpoint_name() != Some(name) || dir.join(name).is_file())
+            {
+                format!(
+                    "../{}/{name}",
+                    dir.file_name().unwrap_or_default().to_string_lossy()
+                )
+            } else {
+                name.to_owned()
+            }
+        })
         .collect();
     names.sort_by_key(|name| name.to_ascii_lowercase());
+    drop(db);
     let replayed = Database::open_with_logs(data, &set)?;
     let replay = match replayed.replay.clone() {
         Some(report) => match &report.outcome {
@@ -268,22 +423,6 @@ pub fn open_with_logs_in<'a>(
     })
 }
 
-/// The bytes of the ESE database at `path` for a reader that takes a file's bytes: when it was
-/// left dirty and its logs could be replayed (`replay` set), those of the recovered copy, marked
-/// as shut down cleanly; else the file's. A file that isn't an ESE database is returned as it is,
-/// for the reader to report.
-///
-/// # Errors
-/// When the file can't be read.
-pub fn read(path: &Path, replay: bool) -> std::io::Result<(Vec<u8>, Replay)> {
-    let data = std::fs::read(path)?;
-    let (recovered, status) = match open(&data, path, replay) {
-        Ok(opened) => (opened.db.recovered_file(), opened.replay),
-        Err(_) => (None, Replay::NotNeeded),
-    };
-    Ok((recovered.unwrap_or(data), status))
-}
-
 /// The folder a database is in (`.` for a bare file name).
 fn directory_of(path: &Path) -> PathBuf {
     path.parent()
@@ -293,27 +432,33 @@ fn directory_of(path: &Path) -> PathBuf {
 
 /// Whether a file name is one of an ESE log stream's (any 3-character base name): a log
 /// (`SRU.log`, `SRU00059.log`, `edb0000A.log`), a checkpoint (`SRU.chk`), a reserve log
-/// (`SRUres00001.jrs`) or the next log being prepared (`SRUtmp.log`).
+/// (`SRUres00001.jrs`) or the next log being prepared (`SRUtmp.log`). Windows Search may
+/// use `.jtx` and `.jcp` for its log and checkpoint files.
 pub fn is_log_name(name: &str) -> bool {
     name.get(..3)
         .filter(|base| base.bytes().all(|byte| byte.is_ascii_alphanumeric()))
-        .is_some_and(|base| ese::log::LogName::classify(name, base).is_some())
+        .is_some_and(|base| LogName::classify(name, base).is_some() || jtx_kind(name).is_some())
 }
 
 /// Whether a file name is one of the ESE databases Juntei's parsers read: `SRUDB.dat`, the UAL
-/// `.mdb` files, `WebCacheV01.dat` and `Windows.edb`. Disk-image staging copies the log streams
+/// `.mdb` files, `WebCacheV01.dat`, `Windows.edb` and `ntds.dit`. Disk-image staging copies the log streams
 /// beside them.
 pub fn is_database_name(name: &str) -> bool {
     crate::srum::is_database_name(name)
         || crate::ual::is_database_name(name)
         || crate::webcache::is_database_name(name)
         || name.eq_ignore_ascii_case("Windows.edb")
+        || name.eq_ignore_ascii_case("ntds.dit")
 }
 
 /// The log stream files beside database `path` ([`is_log_name`]): inputs, never to be
 /// overwritten by an output.
 pub fn log_files(path: &Path) -> Vec<PathBuf> {
-    log_files_in(&directory_of(path))
+    let mut files = log_files_in(&directory_of(path));
+    if let Some(logs) = ntds_logs(path) {
+        files.extend(log_files_in(&logs));
+    }
+    files
 }
 
 /// The log stream files in `directory` ([`is_log_name`]).
@@ -405,13 +550,14 @@ mod tests {
     }
 
     #[test]
-    fn the_four_parsers_databases_are_ese_databases() {
+    fn the_parsers_databases_are_ese_databases() {
         for name in [
             "SRUDB.dat",
             "Current.mdb",
             "SystemIdentity.mdb",
             "WebCacheV01.dat",
             "windows.edb",
+            "NTDS.dit",
         ] {
             assert!(is_database_name(name), "{name}");
         }
@@ -440,7 +586,18 @@ mod tests {
     fn a_database_not_left_dirty_has_no_note_or_record() {
         assert_eq!(Replay::NotNeeded.note("x"), None);
         assert_eq!(Replay::NotNeeded.to_json("x"), None);
-        assert_eq!(Replay::NoLogs.note("x"), None);
+        assert!(
+            Replay::NoLogs
+                .note("x")
+                .unwrap()
+                .contains("no matching transaction logs")
+        );
+        assert!(
+            Replay::Disabled
+                .note("x")
+                .unwrap()
+                .contains("--no-log-replay")
+        );
         let refused = Replay::Refused {
             logs: vec!["SRU.chk".into()],
             reason: "log generation 0x5A is missing".into(),

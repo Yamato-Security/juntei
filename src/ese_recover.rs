@@ -22,6 +22,8 @@ use crate::ese_replay::{self, Replay};
 use crate::util::{self, check_output, error_msg, fmt_num, p, p_label};
 use ese::DatabaseState;
 use sha2::{Digest, Sha256};
+use std::borrow::Cow;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 /// Run the command; returns the exit status.
@@ -47,10 +49,14 @@ pub fn run(opts: &EseRecoverOptions) -> i32 {
     if let Err(msg) = check_output(&opts.output, false, opts.clobber) {
         return fail(&msg);
     }
-    // The database and every log stream file beside it are inputs, never overwritten.
+    // -l selects which logs to replay. It must never make the original logs writable.
+    // Check hard links and links to both sets of inputs before opening an output.
     let inputs = || {
         let mut inputs = vec![database.clone()];
-        inputs.extend(ese_replay::log_files_in(&logs));
+        inputs.extend(ese_replay::log_files(database));
+        if opts.logs.is_some() {
+            inputs.extend(ese_replay::log_files_in(&logs));
+        }
         inputs
     };
     if let Err(msg) = crate::registry::check_not_read(&opts.output, inputs) {
@@ -65,11 +71,11 @@ pub fn run(opts: &EseRecoverOptions) -> i32 {
     p_label(no_color, "SHA-256: ", &hash(&data));
     p_label(
         no_color,
-        "Transaction logs from: ",
+        "Transaction log search directory: ",
         &logs.display().to_string(),
     );
     p(None, "", true);
-    let opened = match ese_replay::open_with_logs_in(&data, &logs, true) {
+    let opened = match ese_replay::open_with_logs_in(&data, database, opts.logs.as_deref(), true) {
         Ok(opened) => opened,
         Err(e) => {
             return fail(&format!(
@@ -78,14 +84,34 @@ pub fn run(opts: &EseRecoverOptions) -> i32 {
             ));
         }
     };
-    let copy = match (&opened.replay, opened.db.header.state) {
+    let copy: Cow<'_, [u8]> = match (&opened.replay, opened.db.header.state) {
         (Replay::NotNeeded, DatabaseState::CleanShutdown) => {
+            // Database::open is deliberately tolerant for forensic reading. A clean
+            // state field alone cannot establish that the header or file is intact.
+            let page_size = opened.db.header.page_size as usize;
+            if opened.db.header.from_shadow
+                || opened
+                    .db
+                    .problems
+                    .iter()
+                    .any(|p| p.starts_with("file header checksum mismatch"))
+            {
+                return fail("The primary database header is damaged. No copy was written.");
+            }
+            if data.len() < page_size * 3
+                || !data.len().is_multiple_of(page_size)
+                || opened.db.tables.is_empty()
+            {
+                return fail(
+                    "The database is incomplete or lacks a readable catalog. No copy was written.",
+                );
+            }
             p(
                 None,
                 "The database was shut down cleanly: there is nothing to replay, so the copy is identical.",
                 true,
             );
-            data.clone()
+            Cow::Borrowed(&data)
         }
         (Replay::NotNeeded, state) => {
             return fail(&format!(
@@ -162,10 +188,10 @@ pub fn run(opts: &EseRecoverOptions) -> i32 {
                 p(None, note, true);
             }
             p(None, "", true);
-            copy
+            Cow::Owned(copy)
         }
     };
-    if let Err(e) = std::fs::write(&opts.output, &copy) {
+    if let Err(e) = save_copy(&opts.output, &copy, opts.clobber) {
         return fail(&format!("Could not write {}: {e}", opts.output.display()));
     }
     p_label(
@@ -185,9 +211,25 @@ fn to_usize(n: u64) -> usize {
     usize::try_from(n).unwrap_or(usize::MAX)
 }
 
+// A failed write leaves the prior result intact. Replacing a file by name also
+// avoids truncating a second file through a hard link or a late symlink.
+fn save_copy(output: &Path, bytes: &[u8], clobber: bool) -> io::Result<()> {
+    let parent = output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    std::fs::create_dir_all(parent)?;
+    let mut temp = tempfile::NamedTempFile::new_in(parent)?;
+    temp.write_all(bytes)?;
+    temp.as_file().sync_all()?;
+    if clobber {
+        temp.persist(output)?;
+    } else {
+        temp.persist_noclobber(output)?;
+    }
+    Ok(())
+}
+
 fn hash(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    util::hex_lower(&Sha256::digest(bytes))
 }

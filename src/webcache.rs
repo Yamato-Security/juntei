@@ -398,7 +398,14 @@ fn parse(
     replay: bool,
     stats: &mut Stats,
 ) -> Result<(Parsed, ese_replay::Replay), String> {
-    let (data, replayed) = ese_replay::read(database, replay).map_err(|e| e.to_string())?;
+    // The browser reader accepts bytes, so hand it the recovered copy only
+    // after successful replay. Keep its diagnostics for non-ESE inputs.
+    let original = std::fs::read(database).map_err(|e| e.to_string())?;
+    let (recovered, replayed) = match ese_replay::open(&original, database, replay) {
+        Ok(opened) => (opened.db.recovered_file(), opened.replay),
+        Err(_) => (None, ese_replay::Replay::NotNeeded),
+    };
+    let data = recovered.unwrap_or(original);
     let cache = browser::read_webcache(&data).map_err(|e| e.to_string())?;
     let context = Context {
         source: database.to_string_lossy().to_string(),

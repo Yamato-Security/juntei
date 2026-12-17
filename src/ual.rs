@@ -313,6 +313,7 @@ pub fn run(opts: &UalOptions) -> i32 {
                             report_note(bar.as_ref(), &note);
                         }
                         identity_replay.emit(&source);
+                        stats.replays.add(&identity_replay);
                         stats.problems += identity.problems.len();
                         for problem in identity.problems.iter().take(MAX_PRINTED_PROBLEMS) {
                             report_error(bar.as_ref(), &format!("{}: {problem}", path.display()));

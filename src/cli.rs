@@ -830,6 +830,10 @@ pub struct AutoParseOptions {
     #[arg(help_heading = Some("Input"), long, value_enum, value_name = "LAYOUT", display_order = 105, default_value_t = ImageLayout::Auto)]
     pub image_layout: ImageLayout,
 
+    /// Read ESE databases without replaying transaction logs
+    #[arg(help_heading = Some("Input"), long, display_order = 106)]
+    pub no_log_replay: bool,
+
     /// Save RDP bitmap cache collages (off for the JSONL timeline's second run of the parsers)
     #[arg(skip = true)]
     pub(crate) rdp_cache_images: bool,
@@ -1652,7 +1656,7 @@ pub struct EseRecoverOptions {
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 100)]
     pub filepath: PathBuf,
 
-    /// The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+    /// Override log discovery with this folder (.log/.chk or .jtx/.jcp)
     #[arg(help_heading = Some("Input"), short = 'l', long = "logs", value_name = "DIR", display_order = 101)]
     pub logs: Option<PathBuf>,
 
@@ -1704,7 +1708,7 @@ pub struct WindowsSearchOptions {
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
 
-    /// Read a dirty Windows.edb as it is, without replaying its transaction logs (MSS*.log, MSS.chk)
+    /// Read Windows.edb without replaying transaction logs (.log/.chk or .jtx/.jcp)
     #[arg(help_heading = Some("Input"), long, display_order = 102)]
     pub no_log_replay: bool,
 

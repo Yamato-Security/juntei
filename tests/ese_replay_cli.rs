@@ -229,7 +229,7 @@ fn ese_recover_writes_a_clean_copy_and_never_overwrites_an_input() {
     let before = hashes(&temp.path().join("dirty"));
     let expected = entries(&recovered(&temp.path().join("recovered")), &[]).0;
 
-    let copy = temp.path().join("copy.dat");
+    let copy = temp.path().join("new").join("copy.dat");
     let r = run(&[
         "ese-recover",
         "-f",
@@ -402,4 +402,212 @@ fn auto_parse_replays_srum_logs_and_records_it_in_the_manifest() {
             .all(|task| task.get("EseLogReplay").is_none())
     );
     assert_eq!(hashes(&sru), before);
+}
+
+#[test]
+fn alternate_log_directory_does_not_unprotect_the_original_logs() {
+    let temp = tempfile::tempdir().unwrap();
+    let original = temp.path().join("original");
+    let logs = temp.path().join("separate");
+    let db = dirty_set(&original);
+    dirty_set(&logs);
+    let before = hashes(&original);
+    let other = hashes(&logs);
+    for path in [
+        original.join("SRU.log"),
+        original.join("SRU.chk"),
+        logs.join("SRU0000A.log"),
+    ] {
+        let r = run(&[
+            "ese-recover",
+            "-f",
+            arg(&db),
+            "-l",
+            arg(&logs),
+            "-o",
+            arg(&path),
+            "-C",
+            "-K",
+            "-q",
+        ]);
+        assert_eq!(r.code, 1, "{}", r.all());
+        assert!(r.all().contains("also an input file"), "{}", r.all());
+    }
+    assert_eq!(hashes(&original), before);
+    assert_eq!(hashes(&logs), other);
+}
+
+#[test]
+fn a_clean_state_bit_does_not_make_damaged_data_a_recovered_database() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = recovered(temp.path());
+    let out = temp.path().join("copy.dat");
+    let clean = std::fs::read(&db).unwrap();
+    let mut corrupt = clean.clone();
+    corrupt[0] ^= 1;
+    let page = u32::from_le_bytes(clean[236..240].try_into().unwrap()) as usize;
+    assert!(page >= 2048);
+    for bytes in [&corrupt[..], &clean[..page * 2], &clean[..clean.len() - 1]] {
+        std::fs::write(&db, bytes).unwrap();
+        let r = run(&["ese-recover", "-f", arg(&db), "-o", arg(&out), "-K", "-q"]);
+        assert_eq!(r.code, 1, "{}", r.all());
+        assert!(!out.exists());
+        assert_eq!(std::fs::read(&db).unwrap(), bytes);
+    }
+}
+
+#[test]
+fn clobber_replaces_only_the_named_result_and_leaves_hard_links_alone() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = recovered(&temp.path().join("source"));
+    let out = temp.path().join("copy.dat");
+    let alias = temp.path().join("previous-copy.dat");
+    std::fs::write(&out, b"existing data").unwrap();
+    std::fs::hard_link(&out, &alias).unwrap();
+    let r = run(&[
+        "ese-recover",
+        "-f",
+        arg(&db),
+        "-o",
+        arg(&out),
+        "-C",
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert_eq!(std::fs::read(&out).unwrap(), std::fs::read(&db).unwrap());
+    assert_eq!(std::fs::read(&alias).unwrap(), b"existing data");
+}
+
+#[test]
+fn auto_parse_can_disable_replay_for_tables_and_the_combined_timeline() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("evidence");
+    dirty_set(&root.join("HOST1/C/Windows/System32/sru"));
+    let output = temp.path().join("out");
+    let r = run(&[
+        "auto-parse",
+        "-d",
+        arg(&root),
+        "-o",
+        arg(&output),
+        "-T",
+        "2",
+        "-q",
+        "-K",
+        "--no-log-replay",
+        "-j",
+        arg(&temp.path().join("events.jsonl")),
+    ]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let manifest: Value =
+        serde_json::from_slice(&std::fs::read(output.join("manifest.json")).unwrap()).unwrap();
+    let srum = manifest["Tasks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|task| task["Artifact"] == "srum")
+        .collect::<Vec<_>>();
+    assert_eq!(srum.len(), 2);
+    for task in srum {
+        assert_eq!(task["Status"], "succeeded", "{task}");
+        assert_eq!(task["EseLogReplay"][0]["Replay"], "disabled", "{task}");
+    }
+}
+
+#[test]
+fn ntds_split_log_directory_is_matched_by_signature_and_protected() {
+    let temp = tempfile::tempdir().unwrap();
+    let win = temp.path().join("Windows");
+    let folder = win.join("ntds");
+    let logs = win.join("LOGS");
+    let local = dirty_set(&folder);
+    let db = folder.join("NTDS.DIT");
+    std::fs::rename(local, &db).unwrap();
+    std::fs::create_dir(&logs).unwrap();
+    // The stream signature, not the extension of the database, determines the match.
+    for entry in std::fs::read_dir(&folder).unwrap().flatten() {
+        if entry.path().extension().is_some_and(|ext| ext == "log") {
+            let name = entry.file_name().to_string_lossy().replace("SRU", "edb");
+            std::fs::rename(entry.path(), logs.join(name)).unwrap();
+        }
+    }
+    std::fs::rename(folder.join("SRU.chk"), folder.join("edb.chk")).unwrap();
+    let before = hashes(&logs);
+    let refused = run(&[
+        "ese-recover",
+        "-f",
+        arg(&db),
+        "-o",
+        arg(&logs.join("edb.log")),
+        "-C",
+        "-K",
+    ]);
+    assert_eq!(refused.code, 1, "{}", refused.all());
+    assert_eq!(before, hashes(&logs));
+    let result = temp.path().join("recovered.dat");
+    let r = run(&["ese-recover", "-f", arg(&db), "-o", arg(&result), "-K"]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert!(r.all().contains("LOGS"), "{}", r.all());
+    assert_eq!(entries(&result, &[]).0.len(), 330);
+    // An explicit log directory always overrides automatic discovery.
+    let r = run(&[
+        "ese-recover",
+        "-f",
+        arg(&db),
+        "-l",
+        arg(&folder),
+        "-o",
+        arg(&temp.path().join("ignored.dat")),
+        "-K",
+    ]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert_eq!(before, hashes(&logs));
+}
+
+#[test]
+fn alternate_jtx_and_jcp_extensions_preserve_generations_and_evidence() {
+    let temp = tempfile::tempdir().unwrap();
+    let folder = temp.path().join("search");
+    let dirty = dirty_set(&folder);
+    for entry in std::fs::read_dir(&folder).unwrap().flatten() {
+        let path = entry.path();
+        let ext = match path.extension().and_then(|s| s.to_str()) {
+            Some("log") => "JTX",
+            Some("chk") => "jcp",
+            _ => continue,
+        };
+        std::fs::rename(&path, path.with_extension(ext)).unwrap();
+    }
+    let before = hashes(&folder);
+    let (rows, r) = entries(&dirty, &[]);
+    assert_eq!(
+        rows,
+        entries(&recovered(&temp.path().join("reference")), &[]).0
+    );
+    assert!(
+        r.stderr.contains("SRU.jcp and 12 log files"),
+        "{}",
+        r.stderr
+    );
+    for name in ["SRU.JTX", "SRU00009.JTX", "SRU.jcp"] {
+        let r = run(&[
+            "ese-recover",
+            "-f",
+            arg(&dirty),
+            "-o",
+            arg(&folder.join(name)),
+            "-C",
+            "-K",
+        ]);
+        assert_eq!(r.code, 1, "{}", r.all());
+        assert!(r.all().contains("input file"), "{}", r.all());
+    }
+    assert_eq!(before, hashes(&folder));
+    std::fs::rename(folder.join("SRU00009.JTX"), folder.join("SRU00011.JTX")).unwrap();
+    let output = temp.path().join("refused.dat");
+    let r = run(&["ese-recover", "-f", arg(&dirty), "-o", arg(&output), "-K"]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(!output.exists());
+    assert!(r.all().contains("generation"), "{}", r.all());
 }
