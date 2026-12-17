@@ -43,8 +43,10 @@ lu. Un système mis à niveau vers 22H2 peut conserver son ancien `Windows.edb` 
 Collectez l'intégralité du dossier `Applications\Windows` à partir d'une image disque, d'un cliché instantané de
 volume, ou après avoir arrêté le service `WSearch` : les bases de données sont ouvertes tant que le service
 s'exécute. Les modifications les plus récentes de `Windows.edb` ne se trouvent que dans les journaux de transactions
-`MSS*.log`, que Juntei ne rejoue pas ; un index copié depuis un système en cours d'exécution reste dans un état
-« dirty », et la sortie le signale et lit ce qui se trouve sur le disque. Les modifications les plus récentes des
+`MSS*.log`. Lorsque ceux-ci et `MSS.chk` se trouvent à côté d'un index « dirty », Juntei les rejoue en mémoire, sans
+modifier aucun fichier (voir [Rejeu des journaux ESE](../commands/ese-recover.md)) ; sans eux, ou avec
+`--no-log-replay`, l'index reste dans un état « dirty », et la sortie le signale et lit ce qui se trouve sur le
+disque. Les modifications les plus récentes des
 bases de données SQLite se trouvent dans leurs fichiers `-wal`, que Juntei lit sans les modifier, ni eux ni les
 bases de données ; collectez-les avec les bases de données, sinon ces modifications manquent. Avec `-d`, chaque
 commande lit chaque index de son format à n'importe quelle profondeur et nomme ceux de l'autre format pour l'autre
@@ -67,8 +69,8 @@ commande. `auto-parse` lit les deux formats dans la même sortie. Utilisez `-f` 
   l'élément, pas qui l'a créé ; `FileOwner` est le propriétaire du fichier tel que l'indexeur l'a vu.
 - `AutoSummary` est le début du texte de l'élément. Il peut citer un document supprimé ou chiffré depuis, et c'est
   un extrait tronqué, pas le document.
-- Une base de données « dirty » peut contenir des pages que ses pages de branche n'atteignent pas encore. Juntei
-  suit le chaînage propre des pages feuilles et indique dans le résumé combien il en a lu de cette façon. Ses
+- Une base de données « dirty » lue sans ses journaux peut contenir des pages que ses pages de branche n'atteignent
+  pas encore. Juntei suit le chaînage propre des pages feuilles et indique dans le résumé combien il en a lu de cette façon. Ses
   modifications les plus récentes se trouvent toujours dans les journaux de transactions.
 - Un élément présent dans les tables du collecteur sans ligne dans le magasin de propriétés (`InTables` vaut
   `Gthr`) a été mis en file d'attente ou analysé, et ses propriétés n'ont pas encore été écrites ou ont été

@@ -43,8 +43,10 @@ menyimpan `Windows.edb` lamanya di samping database yang baru.
 
 Kumpulkan seluruh folder `Applications\Windows` dari image disk, volume shadow copy, atau setelah
 menghentikan layanan `WSearch`: database-database ini terbuka selama layanan berjalan. Perubahan terbaru
-`Windows.edb` hanya ada di log transaksi `MSS*.log`, yang tidak diputar ulang oleh Juntei; indeks yang
-disalin dari sistem yang sedang berjalan dibiarkan dirty, dan keluaran menyatakannya serta membaca apa yang
+`Windows.edb` hanya ada di log transaksi `MSS*.log`. Juntei memutar ulangnya di memori jika log tersebut
+dan `MSS.chk` ada di sebelah indeks yang dirty, tanpa mengubah berkas apa pun (lihat
+[Pemutaran Ulang Log ESE](../commands/ese-recover.md)); tanpa berkas tersebut, atau dengan `--no-log-replay`,
+indeks dibiarkan dirty, dan keluaran menyatakannya serta membaca apa yang
 ada di disk. Perubahan terbaru database SQLite ada di berkas `-wal`-nya, yang dibaca Juntei tanpa mengubah
 berkas itu maupun database-nya; kumpulkan berkas tersebut bersama database-nya, atau perubahan itu akan
 hilang. Dengan `-d`, setiap perintah membaca setiap indeks dalam formatnya pada kedalaman berapa pun dan
@@ -67,7 +69,7 @@ keluaran yang sama. Gunakan `-f` untuk satu berkas.
   berada, bukan siapa yang membuatnya; `FileOwner` adalah pemilik berkas sebagaimana dilihat pengindeks.
 - `AutoSummary` adalah awal teks item. Nilai ini dapat mengutip dokumen yang sejak itu telah dihapus atau
   dienkripsi, dan merupakan cuplikan yang terpotong, bukan dokumennya.
-- Database yang dirty dapat memuat halaman (page) yang belum dijangkau oleh halaman cabangnya (branch
+- Database dirty yang dibaca tanpa log-nya dapat memuat halaman (page) yang belum dijangkau oleh halaman cabangnya (branch
   page). Juntei mengikuti rantai halaman daun (leaf page) itu sendiri dan menyebutkan dalam ringkasan
   berapa banyak yang dibacanya dengan cara itu. Perubahan terbarunya masih berada di log transaksi.
 - Item dalam tabel gatherer tanpa baris property store (`InTables` bernilai `Gthr`) pernah dimasukkan ke

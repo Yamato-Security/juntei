@@ -27,6 +27,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer と従来の Edge](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 から Windows 11 21H2 まで) | [Windows Search のインデックス](../artifacts/windows-search.md) |
 
+`parse-ese` コマンドは、ダーティなデータベースの隣にあるトランザクション ログをメモリ上で再生します。`juntei ese-recover -f <FILE> -o <FILE>` は、他のツールのために、ダーティなデータベースの復旧済みコピーを書き出します。詳しくは [ESE ログの再生](ese-recover.md) を参照してください。
+
 ## [ファイルコマンド](execution.md) { #file-commands }
 
 | コマンド | 入力アーティファクト | 詳細ガイド |
@@ -125,6 +127,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)

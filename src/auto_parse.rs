@@ -1493,6 +1493,9 @@ fn build_tasks(
                 args.push("-t".into());
                 args.push(opts.output_type.as_str().into());
                 args.extend(extra.iter().map(OsString::from));
+                if opts.no_log_replay && command.first() == Some(&"parse-ese") {
+                    args.push("--no-log-replay".into());
+                }
                 if artifact == "defender-quarantine" && opts.extract_defender_quarantined {
                     let extract = defender_extraction_directory(&parser_output, &host.folder);
                     args.push("--extract".into());

@@ -33,6 +33,10 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer and Legacy Edge](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 to Windows 11 21H2) | [Windows Search Index](../artifacts/windows-search.md) |
 
+The `parse-ese` commands replay the transaction logs beside a dirty database in memory.
+`juntei ese-recover -f <FILE> -o <FILE>` writes a recovered copy of a dirty database for other
+tools. See [ESE Log Replay](ese-recover.md).
+
 ## [File commands](execution.md)
 
 | Command | Input artifact | Detailed guide |
@@ -137,6 +141,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)

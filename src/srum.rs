@@ -20,6 +20,7 @@
 
 use crate::cli::{SrumOptions, SrumOutputType};
 use crate::color::JunteiColor;
+use crate::ese_replay;
 use crate::hive::{Hive, Key};
 use crate::progress;
 use crate::util::{self, check_output, error_msg, fmt_num, p, p_label};
@@ -123,6 +124,12 @@ pub fn run(opts: &SrumOptions) -> i32 {
             .iter()
             .filter_map(|database| software_hive(database)),
     );
+    // The transaction logs beside the databases are inputs too.
+    protected.extend(
+        databases
+            .iter()
+            .flat_map(|database| ese_replay::log_files(database)),
+    );
     // The SOFTWARE hive's transaction logs are inputs too, including path aliases.
     protected = crate::registry::files_read(&protected, &[]);
     // CSV tables always go to a directory; JSON / JSONL with -d too (one file per database).
@@ -204,10 +211,25 @@ pub fn run(opts: &SrumOptions) -> i32 {
             .and_then(|data| {
                 let none = Context::default();
                 let context = context.as_ref().unwrap_or(&none);
-                srum::read_with_options(&data, context, &options).map_err(|e| e.to_string())
+                // A dirty database is read with its transaction logs replayed in memory.
+                let opened = ese_replay::open(&data, database, !opts.no_log_replay)
+                    .map_err(|e| e.to_string())?;
+                let srum = srum::read_database_with_options(&opened.db, context, &options);
+                Ok((srum, opened.replay))
             });
         let srum = match parsed {
-            Ok(srum) => srum,
+            Ok((srum, replay)) => {
+                if let Some(note) = replay.note(&source) {
+                    if data_on_stdout {
+                        eprintln!("{note}");
+                    } else {
+                        progress::suspended(bar.as_ref(), || p(None, &note, true));
+                    }
+                }
+                replay.emit(&source);
+                stats.replays.add(&replay);
+                srum
+            }
             Err(e) => {
                 stats.failed += 1;
                 report_error(bar.as_ref(), &format!("Could not parse {source}: {e}"));
@@ -868,6 +890,7 @@ struct Stats {
     databases: usize,
     failed: usize,
     dirty: usize,
+    replays: ese_replay::Counts,
     entries: BTreeMap<String, usize>,
     first: Option<Time>,
     last: Option<Time>,
@@ -939,6 +962,7 @@ fn print_summary(s: &Stats, no_color: bool) {
         parsed.push_str(&format!(" (could not parse: {})", fmt_num(s.failed)));
     }
     p_label(no_color, "SRUM databases parsed: ", &parsed);
+    s.replays.print(no_color);
     if s.dirty > 0 {
         p_label(
             no_color,

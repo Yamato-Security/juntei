@@ -25,6 +25,7 @@ mod color;
 mod defender_history;
 mod defender_quarantine;
 mod disk_image;
+mod ese_recover;
 mod ese_replay;
 mod gpo;
 mod group_policy;
@@ -89,6 +90,12 @@ fn main() {
         Commands::CarveEvtx(opts) => {
             display_logo(opts.common.quiet, opts.common.no_color, true, false);
             let code = carve_evtx::run(opts);
+            print_elapsed(start, opts.common.no_color);
+            code
+        }
+        Commands::EseRecover(opts) => {
+            display_logo(opts.common.quiet, opts.common.no_color, true, false);
+            let code = ese_recover::run(opts);
             print_elapsed(start, opts.common.no_color);
             code
         }

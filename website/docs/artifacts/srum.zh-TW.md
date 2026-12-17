@@ -25,12 +25,10 @@ C:\Windows\System32\config\SOFTWARE   (context for account and Wi-Fi names)
 SRUM 存在於 Windows 8 及更新版本。請以一致的方式複製 `SRUDB.dat`，最好從快照複製，或使用
 鑑識收集工具。也請收集 `SOFTWARE` 以及 `sru` 目錄中的 ESE 交易／記錄檔。
 
-對應的 SOFTWARE 登錄區與 ESE 資料庫不同：若登錄區處於 dirty 狀態，Juntei 會在記憶體中自動重播相鄰的登錄交易記錄 `SOFTWARE.LOG`、`.LOG1` 和 `.LOG2`，因此也請收集這些檔案。工具會顯示復原詳細資訊與警告；缺少記錄時，帳號或 Wi-Fi 名稱可能不完整或過時。這項處理不會重播 SRUM 資料庫的記錄。
+對應的 SOFTWARE 登錄區與 ESE 資料庫不同：若登錄區處於 dirty 狀態，Juntei 會在記憶體中自動重播相鄰的登錄交易記錄 `SOFTWARE.LOG`、`.LOG1` 和 `.LOG2`，因此也請收集這些檔案。工具會顯示復原詳細資訊與警告；缺少記錄時，帳號或 Wi-Fi 名稱可能不完整或過時。
 
 !!! warning "Dirty 資料庫"
-    Juntei 會依收集時的狀態讀取 dirty 的 `SRUDB.dat` 並加以回報。它目前不會重播
-    `SRU*.log`，因此僅存在於這些記錄檔中的變更將會缺漏。請勿在未說明的情況下將
-    dirty 資料庫描述為完整的資料。
+    從執行中系統複製的 `SRUDB.dat` 通常處於 dirty 狀態：其最新的變更只存在於 `SRU*.log` 中。當這些記錄檔與 `SRU.chk` 位於資料庫旁時，Juntei 會在記憶體中重播它們，不會變更任何檔案，並會加以說明；`--no-log-replay` 則會依收集時的狀態讀取資料庫。若記錄檔遺失或重播遭拒絕，資料庫會依收集時的狀態讀取，並回報原因：僅存在於記錄檔中的變更將會缺漏。請勿在未說明的情況下將這類資料庫描述為完整的資料。請參閱 [ESE 交易記錄重播](../commands/ese-recover.md)。
 
 ## 分析注意事項 { #analyst-cautions }
 
@@ -155,7 +153,7 @@ Juntei 的 PascalCase 欄位標籤**。下列欄位是穩定／共通的輸出�
 2. 依程式、使用者、設定檔、介面與時間區間將網路資料列分組。
 3. 將傳送／接收的位元組數與正常基準線及其他主機進行比較。
 4. 將可疑的時間區間與 Prefetch、事件記錄、DNS／Proxy／防火牆資料以及檔案存取交叉比對。
-5. 將 dirty 資料庫的狀態以及未重播交易記錄一事，作為收集限制記載於報告中。
+5. 將記錄檔遺失或無法重播的 dirty 資料庫，作為收集限制記載於報告中。
 
 ## 延伸資訊 { #further-details }
 

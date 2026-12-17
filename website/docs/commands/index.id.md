@@ -30,6 +30,10 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer dan Edge lama](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 hingga Windows 11 21H2) | [Indeks Windows Search](../artifacts/windows-search.md) |
 
+Perintah `parse-ese` memutar ulang log transaksi di sebelah basis data yang dirty di memori.
+`juntei ese-recover -f <FILE> -o <FILE>` menulis salinan terpulihkan dari basis data yang dirty untuk alat
+lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
+
 ## [Perintah berkas](execution.md) { #file-commands }
 
 | Perintah | Artefak input | Panduan terperinci |
@@ -134,6 +138,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)

@@ -29,9 +29,10 @@
 
 use crate::cli::{WindowsSearchOptions, WindowsSearchOutputType};
 use crate::color::JunteiColor;
+use crate::ese_replay;
 use crate::progress;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
-use ese::{Column, ColumnType, Database, DatabaseState, Value};
+use ese::{Column, ColumnType, Database, Value};
 use indicatif::ProgressBar;
 use serde_json::{Map, Value as Json, json};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -469,6 +470,8 @@ impl Scopes {
 struct Parsed {
     schema: Option<Schema>,
     dirty: bool,
+    /// What became of an ESE database's transaction logs.
+    replay: Option<ese_replay::Replay>,
     /// SQLite databases read with their write-ahead log.
     with_wal: usize,
     problems: Vec<String>,
@@ -487,6 +490,7 @@ struct Stats {
     not_index: usize,
     unreadable: usize,
     dirty: usize,
+    replays: ese_replay::Counts,
     items: usize,
     both: usize,
     gather_only: usize,
@@ -503,6 +507,7 @@ struct Stats {
 /// gatherer tables, which are small, are kept in memory to join against.
 fn parse(
     source: &Source,
+    replay: bool,
     records: &mut Option<Records>,
     stats: &mut Stats,
 ) -> Result<Parsed, Skip> {
@@ -516,7 +521,10 @@ fn parse(
             "not an ESE database (no ESE signature at offset 4)".into(),
         ));
     }
-    let db = Database::open(data).map_err(|e| Skip::NotIndex(format!("{e:?}")))?;
+    // A dirty index is read with its transaction logs replayed in memory.
+    let opened = ese_replay::open(data, &source.path, replay)
+        .map_err(|e| Skip::NotIndex(format!("{e:?}")))?;
+    let db = opened.db;
     let schema = [Schema::PropertyStore, Schema::Windows7]
         .into_iter()
         .find(|schema| db.table(schema.table()).is_some())
@@ -528,7 +536,8 @@ fn parse(
         })?;
     let mut parsed = Parsed {
         schema: Some(schema),
-        dirty: db.header.state == DatabaseState::DirtyShutdown,
+        dirty: db.dirty(),
+        replay: Some(opened.replay),
         problems: db.problems.clone(),
         ..Parsed::default()
     };
@@ -1584,7 +1593,10 @@ pub fn run(opts: &WindowsSearchOptions, command: Command) -> i32 {
             inputs
                 .iter()
                 .flat_map(|input| match input {
-                    Input::Ese(source) => vec![source.path.clone()],
+                    // The transaction logs beside the index are inputs too.
+                    Input::Ese(source) => std::iter::once(source.path.clone())
+                        .chain(ese_replay::log_files(&source.path))
+                        .collect::<Vec<_>>(),
                     Input::Sqlite(pair) => pair
                         .files()
                         .into_iter()
@@ -1660,7 +1672,9 @@ pub fn run(opts: &WindowsSearchOptions, command: Command) -> i32 {
             b.set_message(progress::message(&first.path));
         }
         let outcome = match input {
-            Input::Ese(source) if command.reads_ese() => parse(source, &mut records, &mut stats),
+            Input::Ese(source) if command.reads_ese() => {
+                parse(source, !opts.no_log_replay, &mut records, &mut stats)
+            }
             Input::Sqlite(pair) if command.reads_sqlite() => {
                 sqlite::parse(pair, &mut records, &mut stats)
             }
@@ -1670,6 +1684,17 @@ pub fn run(opts: &WindowsSearchOptions, command: Command) -> i32 {
         match outcome {
             Ok(parsed) => {
                 stats.databases += 1;
+                if let Some(replay) = &parsed.replay {
+                    if let Some(note) = replay.note(&shown) {
+                        if data_on_stdout {
+                            eprintln!("{note}");
+                        } else {
+                            progress::suspended(bar.as_ref(), || p(None, &note, true));
+                        }
+                    }
+                    replay.emit(&shown);
+                    stats.replays.add(replay);
+                }
                 match parsed.schema {
                     Some(Schema::Windows7) => stats.windows7 += 1,
                     Some(Schema::PropertyStore) => stats.property_store += 1,
@@ -1829,6 +1854,7 @@ fn print_summary(stats: &Stats, command: Command, no_color: bool) {
     if stats.unreadable > 0 {
         p_label(no_color, "Could not read: ", &fmt_num(stats.unreadable));
     }
+    stats.replays.print(no_color);
     if stats.dirty > 0 {
         p_label(
             no_color,

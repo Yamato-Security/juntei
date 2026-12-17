@@ -28,12 +28,16 @@ SRUM existe en Windows 8 y versiones posteriores. Copie `SRUDB.dat` de forma coh
 idealmente desde una instantánea o con un recopilador forense. Recopile también `SOFTWARE` y los
 archivos de transacciones y de registro de ESE del directorio `sru`.
 
-El hive SOFTWARE correspondiente es independiente de la base ESE: si está sucio, Juntei reproduce automáticamente en memoria sus registros de transacciones del Registro adyacentes `SOFTWARE.LOG`, `.LOG1` y `.LOG2`. Recopílelos también. Se muestran detalles de recuperación y advertencias; sin estos registros, los nombres de cuentas o Wi-Fi pueden estar incompletos o desactualizados. Esto no reproduce los registros de la base SRUM.
+El hive SOFTWARE correspondiente es independiente de la base ESE: si está sucio, Juntei reproduce automáticamente en memoria sus registros de transacciones del Registro adyacentes `SOFTWARE.LOG`, `.LOG1` y `.LOG2`. Recopílelos también. Se muestran detalles de recuperación y advertencias; sin estos registros, los nombres de cuentas o Wi-Fi pueden estar incompletos o desactualizados.
 
 !!! warning "Bases de datos sucias"
-    Juntei lee un `SRUDB.dat` sucio (dirty) tal como se recopiló e informa de ello. Actualmente no
-    reproduce `SRU*.log`, por lo que faltan los cambios que solo existen en esos archivos de
-    registro. No describa de forma tácita una base de datos sucia como completa.
+    Un `SRUDB.dat` copiado de un sistema en ejecución suele estar sucio (dirty): sus cambios más
+    recientes solo están en `SRU*.log`. Juntei reproduce esos registros y `SRU.chk` en memoria cuando
+    están junto a la base de datos, sin modificar ningún archivo, e informa de ello; `--no-log-replay`
+    lee la base de datos tal como se recopiló. Cuando faltan los registros o se rechaza la
+    reproducción, la base de datos se lee tal como se recopiló y se informa del motivo: faltan los
+    cambios que solo existen en los registros. No describa de forma tácita una base de datos así como
+    completa. Consulte [Reproducción de registros de ESE](../commands/ese-recover.md).
 
 ## Precauciones para el analista { #analyst-cautions }
 
@@ -170,8 +174,8 @@ y el texto decodificado del programa, SID u objeto que usan las filas de los pro
 3. Compare los bytes enviados y recibidos con las líneas base normales y con otros hosts.
 4. Correlacione los intervalos sospechosos con Prefetch, los registros de eventos, los datos de
    DNS/proxy/cortafuegos y el acceso a archivos.
-5. Indique en el informe el estado de base de datos sucia y la falta de reproducción de los
-   registros de transacciones como una limitación de la recopilación.
+5. Indique en el informe, como una limitación de la recopilación, una base de datos sucia cuyos
+   registros faltaban o no se pudieron reproducir.
 
 ## Más información { #further-details }
 

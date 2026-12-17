@@ -30,6 +30,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer और लेगेसी Edge](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 से Windows 11 21H2 तक) | [Windows Search इंडेक्स](../artifacts/windows-search.md) |
 
+`parse-ese` commands dirty database के पास मौजूद transaction logs को मेमोरी में replay करते हैं।
+`juntei ese-recover -f <FILE> -o <FILE>` अन्य tools के लिए dirty database की recover की गई copy लिखता है।
+[ESE लॉग रीप्ले](ese-recover.md) देखें।
+
 ## [फ़ाइल कमांड](execution.md) { #file-commands }
 
 | Command | Input आर्टिफ़ैक्ट | विस्तृत मार्गदर्शिका |
@@ -134,6 +138,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)

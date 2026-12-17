@@ -42,9 +42,10 @@ aktualisiertes System kann seine alte `Windows.edb` neben den neuen Datenbanken 
 
 Sichern Sie den gesamten Ordner `Applications\Windows` aus einem Datenträgerabbild, einer Volumeschattenkopie
 oder nach dem Beenden des Dienstes `WSearch`: Die Datenbanken sind geöffnet, solange der Dienst läuft. Die
-neuesten Änderungen von `Windows.edb` stehen nur in den Transaktionsprotokollen `MSS*.log`, die Juntei nicht
-einspielt; ein von einem laufenden System kopierter Index bleibt „dirty“, und die Ausgabe weist darauf hin und
-liest, was auf dem Datenträger steht. Die neuesten Änderungen der SQLite-Datenbanken stehen in ihren
+neuesten Änderungen von `Windows.edb` stehen nur in den Transaktionsprotokollen `MSS*.log`. Juntei spielt sie
+im Arbeitsspeicher ein, wenn sie und `MSS.chk` neben einem „dirty“ Index liegen, ohne eine Datei zu verändern
+(siehe [ESE-Log-Wiedergabe](../commands/ese-recover.md)); ohne sie oder mit `--no-log-replay` bleibt der Index
+„dirty“, und die Ausgabe weist darauf hin und liest, was auf dem Datenträger steht. Die neuesten Änderungen der SQLite-Datenbanken stehen in ihren
 `-wal`-Dateien, die Juntei liest, ohne sie oder die Datenbanken zu verändern; sichern Sie sie zusammen mit den
 Datenbanken, sonst fehlen diese Änderungen. Mit `-d` liest jeder Befehl jeden Index seines Formats in beliebiger
 Tiefe und nennt die des anderen Formats für den anderen Befehl. `auto-parse` liest beide Formate in dieselbe
@@ -67,7 +68,8 @@ Ausgabe. Verwenden Sie `-f` für eine einzelne Datei.
   befand, nicht, wer es erstellt hat; `FileOwner` ist der Besitzer der Datei, wie der Indexer ihn gesehen hat.
 - `AutoSummary` ist der Anfang des Textes des Elements. Er kann ein Dokument zitieren, das inzwischen gelöscht
   oder verschlüsselt wurde, und ist ein abgeschnittener Auszug, nicht das Dokument.
-- Eine „dirty“ Datenbank kann Seiten enthalten, die ihre Branch-Seiten noch nicht erreichen. Juntei folgt der
+- Eine ohne ihre Protokolle gelesene „dirty“ Datenbank kann Seiten enthalten, die ihre Branch-Seiten noch nicht
+  erreichen. Juntei folgt der
   eigenen Verkettung der Blattseiten und gibt in der Zusammenfassung an, wie viele es auf diesem Weg gelesen hat.
   Ihre neuesten Änderungen stehen weiterhin in den Transaktionsprotokollen.
 - Ein Element in den Gatherer-Tabellen ohne Zeile im Property Store (`InTables` ist `Gthr`) wurde eingereiht

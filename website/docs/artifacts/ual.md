@@ -31,9 +31,11 @@ keeps the databases open: collect the whole `Sum` directory with a forensic coll
 volume snapshot.
 
 !!! warning "Dirty databases"
-    `Current.mdb` is often dirty when collected from a running server. Juntei reads it as collected
-    and reports it, but does not replay `Svc*.log`: activity existing only in the transaction logs
-    is missing.
+    `Current.mdb` is often dirty when collected from a running server. Juntei replays `Svc*.log`
+    and `Svc.chk` in memory when they are beside it, without changing any file, and says so. When
+    the logs are missing or the replay is refused, it reads the database as collected and reports
+    it: activity existing only in the transaction logs is missing. See
+    [ESE Log Replay](../commands/ese-recover.md).
 
 ## Analyst cautions
 
@@ -45,7 +47,8 @@ volume snapshot.
 - Parse every database of the `Sum` directory: the same client can have rows in `Current.mdb` and in
   the `{GUID}.mdb` of its year.
 - Missing rows do not prove that nothing connected: UAL can be turned off (`Disable-Ual`, or by
-  stopping the User Access Logging Service), and a dirty database misses its newest changes.
+  stopping the User Access Logging Service), and a dirty database read without its logs misses its
+  newest changes.
 - Without `SystemIdentity.mdb`, `RoleName` comes from the names Windows Server gives its roles.
 - A zero or invalid `LastAccess` cannot establish the year. Juntei then uses a valid `InsertDate`, followed by the yearly database metadata; without a valid year it retains `DayOfYear`.
 - Summary totals add all source rows. `Current.mdb`, yearly databases and snapshots can overlap, so these are not deduplicated connection or logon counts.

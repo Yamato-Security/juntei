@@ -30,6 +30,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer і застарілий Edge](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (від Windows 7 до Windows 11 21H2) | [Індекс Windows Search](../artifacts/windows-search.md) |
 
+Команди `parse-ese` відтворюють у пам’яті журнали транзакцій, що лежать поруч із «брудною» базою
+даних. `juntei ese-recover -f <FILE> -o <FILE>` записує відновлену копію «брудної» бази даних для
+інших інструментів. Див. [Відтворення журналів ESE](ese-recover.md).
+
 ## [Команди для файлів](execution.md) { #file-commands }
 
 | Команда | Вхідний артефакт | Докладний посібник |
@@ -134,6 +138,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)

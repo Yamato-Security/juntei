@@ -26,12 +26,16 @@ SRUM existe sous Windows 8 et versions ultérieures. Copiez `SRUDB.dat` de mani�
 un collecteur forensique. Collectez également `SOFTWARE` ainsi que les fichiers de transactions/journaux ESE du répertoire
 `sru`.
 
-La ruche SOFTWARE correspondante est distincte de la base ESE : lorsqu’elle est non synchronisée, Juntei rejoue automatiquement en mémoire ses journaux de transactions du Registre voisins `SOFTWARE.LOG`, `.LOG1` et `.LOG2`. Collectez-les également. Les détails de récupération et avertissements sont affichés ; sans ces journaux, les noms de comptes ou Wi-Fi peuvent être incomplets ou anciens. Cela ne rejoue pas les journaux de la base SRUM.
+La ruche SOFTWARE correspondante est distincte de la base ESE : lorsqu’elle est non synchronisée, Juntei rejoue automatiquement en mémoire ses journaux de transactions du Registre voisins `SOFTWARE.LOG`, `.LOG1` et `.LOG2`. Collectez-les également. Les détails de récupération et avertissements sont affichés ; sans ces journaux, les noms de comptes ou Wi-Fi peuvent être incomplets ou anciens.
 
 !!! warning "Bases de données « dirty »"
-    Juntei lit un `SRUDB.dat` dans un état « dirty » tel qu'il a été collecté et le signale. Il ne rejoue pas actuellement
-    `SRU*.log` ; les modifications présentes uniquement dans ces journaux sont donc absentes. Ne décrivez pas implicitement une
-    base de données « dirty » comme complète.
+    Un `SRUDB.dat` copié depuis un système en cours d'exécution est généralement dans un état « dirty » : ses
+    modifications les plus récentes ne se trouvent que dans `SRU*.log`. Lorsque ces journaux et `SRU.chk` se trouvent
+    à côté de la base de données, Juntei les rejoue en mémoire, sans modifier aucun fichier, et l'indique ;
+    `--no-log-replay` lit la base de données telle qu'elle a été collectée. Lorsque les journaux sont absents ou que
+    le rejeu est refusé, la base de données est lue telle qu'elle a été collectée et la raison est signalée : les
+    modifications présentes uniquement dans les journaux sont absentes. Ne décrivez pas implicitement une telle base
+    de données comme complète. Voir [Rejeu des journaux ESE](../commands/ese-recover.md).
 
 ## Précautions d'analyse { #analyst-cautions }
 
@@ -157,7 +161,8 @@ et le texte décodé du programme/SID/objet utilisé par les lignes des fourniss
 2. Regroupez les lignes réseau par programme, utilisateur, profil, interface et intervalle de temps.
 3. Comparez les octets envoyés/reçus avec les références habituelles et avec d'autres hôtes.
 4. Corrélez les intervalles suspects avec Prefetch, les journaux d'événements, les données DNS/proxy/pare-feu et les accès aux fichiers.
-5. Signalez l'état « dirty » de la base de données et l'absence de relecture des journaux de transactions comme une limitation de la collecte.
+5. Signalez comme une limitation de la collecte une base de données « dirty » dont les journaux étaient absents ou
+   n'ont pas pu être rejoués.
 
 ## Plus de détails { #further-details }
 

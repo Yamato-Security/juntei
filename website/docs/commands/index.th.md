@@ -33,6 +33,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer และ Edge รุ่นเก่า](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 ถึง Windows 11 21H2) | [ดัชนี Windows Search](../artifacts/windows-search.md) |
 
+คำสั่ง `parse-ese` จะเล่นซ้ำบันทึกธุรกรรมที่อยู่ข้างฐานข้อมูลที่อยู่ในสถานะ dirty ในหน่วยความจำ
+`juntei ese-recover -f <FILE> -o <FILE>` จะเขียนสำเนาที่กู้คืนแล้วของฐานข้อมูลที่อยู่ในสถานะ dirty
+สำหรับเครื่องมืออื่น ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)
+
 ## [คำสั่งสำหรับไฟล์](execution.md) { #file-commands }
 
 | คำสั่ง | อาร์ติแฟกต์อินพุต | คู่มือโดยละเอียด |
@@ -137,6 +141,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)

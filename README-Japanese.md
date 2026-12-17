@@ -33,6 +33,14 @@ Juntei は現在、広く利用されている Windows フォレンジックア�
 個別に解析する場合は、`parse-ese`、`parse-file`、`parse-ntfs`、`parse-registry`、`parse-sqlite` を使用します。
 例: `juntei parse-file prefetch -d <EVIDENCE> -o prefetch.csv`。
 
+稼働中のシステムからコピーした ESE データベース (`SRUDB.dat`、`WebCacheV01.dat`、`Windows.edb`、UAL の
+`.mdb` ファイル) は、通常ダーティな状態です。最新の変更はトランザクションログにしか残っていません。
+Juntei は、ダーティなデータベースの隣にあるログを、`esentutl /r` がコピーに対して行うのと同じようにメモリ上で
+再生します。どのファイルも変更しません。`juntei ese-recover -f <FILE> -o <FILE>` は、他のツールのために
+復旧済みのコピーを書き出します。
+再生する内容、再生を拒否する場合、`esentutl /r` との違いについては
+[ESE ログの再生のガイド](https://yamato-security.github.io/juntei/commands/ese-recover/)を参照してください。
+
 `juntei auto-parse --vhdx -d <IMAGE_OR_DIR> -o <OUTPUT>` は、**Linux、macOS、Windows** で
 FUSE、OS へのマウントや管理者権限なしに VHDX を解析します。パーサー用の専用一時コピーを作成するため、
 十分な一時ディスク容量が必要です。`juntei mount <IMAGE> <MOUNTPOINT>` は、Linux の FUSE を使って

@@ -46,10 +46,12 @@ app များအတွက် `%LOCALAPPDATA%\Packages\` အောက်တွ
 `V01*.log` transaction log များတွင်သာ ရှိပါသည်။
 
 !!! warning "Transaction log များ"
-    Juntei သည် ESE transaction log များကို replay မလုပ်ပါ။ ပုံမှန်အတိုင်း ပိတ်ခြင်း မခံရသော database ကို summary
-    တွင် dirty အဖြစ် ကျန်နေသည်ဟု ရေတွက်ပြီး problem အဖြစ် အစီရင်ခံပါသည်။ ၎င်း၏ log များတွင်သာ ရှိနေသေးသော
-    ပြောင်းလဲမှုများ ပျောက်နေပါသည်။ ၎င်းတို့ကို ထည့်သွင်းလိုလျှင် ဖိုင်တွဲ၏ မိတ္တူတစ်ခုထဲသို့ log များကို ဦးစွာ replay
-    လုပ်ပါ။ ထိုမိတ္တူထဲတွင် Windows ၏ `esentutl /r V01 /d` ကို run ပါ။
+    Juntei သည် dirty database ဘေးရှိ `V01*.log` transaction log များနှင့် `V01.chk` ကို ဖိုင်တွဲ၏ မိတ္တူထဲတွင် Windows ၏
+    `esentutl /r V01 /d` က လုပ်မည့်အတိုင်း memory ထဲတွင် မည်သည့်ဖိုင်ကိုမျှ မပြောင်းလဲဘဲ replay လုပ်ပါသည်။ Summary သည်
+    ဤနည်းဖြင့် recover လုပ်ထားသော database များကို ရေတွက်ပါသည်။ Log များ မရှိလျှင် သို့မဟုတ် replay ကို ငြင်းပယ်လျှင်
+    database ကို dirty အဖြစ် ကျန်နေသည်ဟု ရေတွက်ပြီး problem အဖြစ် အစီရင်ခံပါသည်။ ၎င်း၏ log များတွင်သာ ရှိနေသေးသော
+    ပြောင်းလဲမှုများ ပျောက်နေပါသည်။ `--no-log-replay` သည် database ကို ရှိသည့်အတိုင်း ဖတ်ပါသည်။
+    [ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](../commands/ese-recover.md) ကို ကြည့်ပါ။
 
 ## စိစစ်သူများ သတိပြုရန် { #analyst-cautions }
 

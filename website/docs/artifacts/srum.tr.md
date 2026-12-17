@@ -27,12 +27,15 @@ SRUM, Windows 8 ve sonraki sürümlerde bulunur. `SRUDB.dat` dosyasını tutarl�
 anlık görüntüden veya bir adli bilişim toplayıcısıyla kopyalayın. Ayrıca `SOFTWARE` kovanını ve `sru`
 dizinindeki ESE işlem/günlük dosyalarını da toplayın.
 
-Eşleşen SOFTWARE kovanı ESE veritabanından ayrıdır: kovan dirty durumundaysa Juntei, yanındaki Registry işlem günlüklerini (`SOFTWARE.LOG`, `.LOG1`, `.LOG2`) bellekte otomatik olarak yeniden oynatır. Bu dosyaları da toplayın. Kurtarma ayrıntıları ve uyarılar gösterilir; günlükler yoksa hesap veya Wi-Fi adları eksik ya da eski olabilir. Bu işlem SRUM veritabanı günlüklerini yeniden oynatmaz.
+Eşleşen SOFTWARE kovanı ESE veritabanından ayrıdır: kovan dirty durumundaysa Juntei, yanındaki Registry işlem günlüklerini (`SOFTWARE.LOG`, `.LOG1`, `.LOG2`) bellekte otomatik olarak yeniden oynatır. Bu dosyaları da toplayın. Kurtarma ayrıntıları ve uyarılar gösterilir; günlükler yoksa hesap veya Wi-Fi adları eksik ya da eski olabilir.
 
 !!! warning "Kirli veritabanları"
-    Juntei, kirli bir `SRUDB.dat` dosyasını toplandığı haliyle okur ve bunu raporlar. Şu anda
-    `SRU*.log` dosyalarını yeniden oynatmaz; bu nedenle yalnızca bu günlüklerde bulunan değişiklikler
-    eksik kalır. Kirli bir veritabanını sessizce eksiksizmiş gibi tanımlamayın.
+    Çalışan bir sistemden kopyalanan `SRUDB.dat` dosyası genellikle kirlidir: en yeni değişiklikleri yalnızca
+    `SRU*.log` dosyalarındadır. Bu günlükler ve `SRU.chk` veritabanının yanındaysa Juntei onları hiçbir dosyayı
+    değiştirmeden bellekte yeniden oynatır ve bunu belirtir; `--no-log-replay` veritabanını toplandığı haliyle
+    okur. Günlükler eksikse veya yeniden oynatma reddedilirse veritabanı toplandığı haliyle okunur ve nedeni
+    raporlanır: yalnızca günlüklerde bulunan değişiklikler eksik kalır. Böyle bir veritabanını sessizce
+    eksiksizmiş gibi tanımlamayın. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](../commands/ese-recover.md).
 
 ## Analist için uyarılar { #analyst-cautions }
 
@@ -164,7 +167,7 @@ ve kodu çözülmüş program/SID/nesne metni.
 3. Gönderilen/alınan baytları normal temel değerlerle ve diğer ana bilgisayarlarla karşılaştırın.
 4. Şüpheli aralıkları Prefetch, olay günlükleri, DNS/proxy/güvenlik duvarı verileri ve dosya
    erişimiyle ilişkilendirin.
-5. Kirli veritabanı durumunu ve eksik işlem günlüğü yeniden oynatmasını bir toplama sınırlaması olarak
+5. Günlükleri eksik olan veya yeniden oynatılamayan kirli bir veritabanını bir toplama sınırlaması olarak
    raporlayın.
 
 ## Daha fazla ayrıntı { #further-details }

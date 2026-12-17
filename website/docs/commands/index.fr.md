@@ -30,6 +30,10 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer et l'ancien Edge](../artifacts/webcache.md) |
 | `parse-ese windows-search` | ESE `Windows.edb` (de Windows 7 à Windows 11 21H2) | [Index de Windows Search](../artifacts/windows-search.md) |
 
+Les commandes `parse-ese` rejouent en mémoire les journaux de transactions situés à côté d'une base de données
+« dirty ». `juntei ese-recover -f <FILE> -o <FILE>` écrit une copie récupérée d'une base de données « dirty » pour
+d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
+
 ## [Commandes de fichiers](execution.md) { #file-commands }
 
 | Commande | Artefact d'entrée | Guide détaillé |
@@ -134,6 +138,7 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
