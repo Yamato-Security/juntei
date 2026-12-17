@@ -26,8 +26,11 @@ Les journaux se trouvent à côté de la base de données et partagent un nom de
 |---|---|---|
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
-| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS` |
+| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
+
+`auto-parse --no-log-replay` utilise les pages d’origine pour les tables et la chronologie JSONL. Avec `-l`, `ese-recover` cherche uniquement dans le répertoire indiqué. Même avec `-C`, la sortie ne peut pas écraser la base source ni ses journaux.
 
 Collectez l'intégralité du dossier. Juntei utilise le flux de journaux dont les fichiers portent la signature de
 journal de la base de données, quel que soit son nom de base, et écarte les fichiers de tout autre flux.
@@ -85,7 +88,7 @@ Usage:
 
 Input:
   -f, --file <FILE>  The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
-  -l, --logs <DIR>   The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+  -l, --logs <DIR>   Override log discovery with this folder (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>  The recovered copy to write (never one of the inputs, which are only read)

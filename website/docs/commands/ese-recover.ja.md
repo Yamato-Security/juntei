@@ -19,8 +19,11 @@ Juntei はこれらのログを読み取り、Windows 自身のソフト リカ�
 |---|---|---|
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
-| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS` |
+| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
+
+`auto-parse --no-log-replay` は、各テーブルと JSONL タイムラインの両方に元のデータベースページを使用します。`ese-recover` で `-l` を指定すると、そのフォルダーだけを検索します。`-C` を指定しても、元のデータベースやログは上書きできません。
 
 フォルダー全体を収集してください。Juntei は、ベース名にかかわらず、データベースのログ シグネチャを持つファイルからなるログ ストリームを使用し、それ以外のストリームのファイルは除外します。
 
@@ -61,7 +64,7 @@ Usage:
 
 Input:
   -f, --file <FILE>  The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
-  -l, --logs <DIR>   The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+  -l, --logs <DIR>   Override log discovery with this folder (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>  The recovered copy to write (never one of the inputs, which are only read)

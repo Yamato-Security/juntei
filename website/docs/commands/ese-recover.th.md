@@ -25,8 +25,11 @@ Juntei อ่านบันทึกเหล่านั้นและเล�
 |---|---|---|
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
-| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS` |
+| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
+
+`auto-parse --no-log-replay` ใช้หน้าข้อมูลเดิมทั้งในตารางและไทม์ไลน์ JSONL เมื่อระบุ `-l` คำสั่ง `ese-recover` จะค้นหาเฉพาะโฟลเดอร์ที่ระบุ แม้ใช้ `-C` ก็ไม่สามารถเขียนทับฐานข้อมูลต้นฉบับหรือบันทึกได้
 
 ให้เก็บรวบรวมทั้งโฟลเดอร์ Juntei ใช้สตรีมบันทึกที่ไฟล์มีลายเซ็นบันทึก (log signature) ตรงกับฐานข้อมูล
 ไม่ว่าจะมีชื่อฐานใดก็ตาม และไม่นำไฟล์ของสตรีมอื่นมาใช้
@@ -81,7 +84,7 @@ Usage:
 
 Input:
   -f, --file <FILE>  The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
-  -l, --logs <DIR>   The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+  -l, --logs <DIR>   Override log discovery with this folder (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>  The recovered copy to write (never one of the inputs, which are only read)

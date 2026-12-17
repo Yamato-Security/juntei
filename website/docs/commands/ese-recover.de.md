@@ -25,8 +25,11 @@ Die Protokolle liegen neben der Datenbank und haben einen gemeinsamen Basisnamen
 |---|---|---|
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
-| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS` |
+| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
+
+`auto-parse --no-log-replay` verwendet die ursprünglichen Datenbankseiten für Tabellen und die JSONL-Zeitleiste. Mit `-l` durchsucht `ese-recover` nur das angegebene Verzeichnis. Auch mit `-C` lassen sich die Quelldatenbank und ihre Protokolle nicht überschreiben.
 
 Sichern Sie den gesamten Ordner. Juntei verwendet den Protokollstrom, dessen Dateien die Protokollsignatur der
 Datenbank tragen, unabhängig von seinem Basisnamen, und lässt die Dateien jedes anderen Stroms weg.
@@ -85,7 +88,7 @@ Usage:
 
 Input:
   -f, --file <FILE>  The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
-  -l, --logs <DIR>   The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+  -l, --logs <DIR>   Override log discovery with this folder (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>  The recovered copy to write (never one of the inputs, which are only read)

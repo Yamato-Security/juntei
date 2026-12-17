@@ -140,7 +140,7 @@ Usage:
 Input:
   -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
-      --no-log-replay    Read a dirty Windows.edb as it is, without replaying its transaction logs (MSS*.log, MSS.chk)
+      --no-log-replay    Read Windows.edb without replaying transaction logs (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file

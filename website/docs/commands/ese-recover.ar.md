@@ -24,8 +24,11 @@ Windows Search ‏(`Windows.edb`)، وتسجيل وصول المستخدمين U
 |---|---|---|
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
-| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS` |
+| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
+
+يستخدم `auto-parse --no-log-replay` الصفحات الأصلية للجداول والخط الزمني بصيغة JSONL. عند تحديد `-l` يبحث `ese-recover` في المجلد المحدد فقط. حتى مع `-C` لا يمكن استبدال قاعدة البيانات الأصلية أو سجلاتها.
 
 اجمع المجلد بأكمله. يستخدم Juntei دفق السجلات الذي تحمل ملفاته توقيع السجل الخاص بقاعدة البيانات، أيًا كان
 اسمه الأساسي، ويستبعد ملفات أي دفق آخر.
@@ -79,7 +82,7 @@ Usage:
 
 Input:
   -f, --file <FILE>  The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
-  -l, --logs <DIR>   The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+  -l, --logs <DIR>   Override log discovery with this folder (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>  The recovered copy to write (never one of the inputs, which are only read)

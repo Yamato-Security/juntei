@@ -25,8 +25,11 @@ Log များသည် database ဘေးတွင် ရှိပြီး �
 |---|---|---|
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
-| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS` |
+| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
+
+`auto-parse --no-log-replay` သည် ဇယားများနှင့် JSONL အချိန်လိုင်းအတွက် မူရင်းစာမျက်နှာများကို သုံးသည်။ `-l` ကိုသုံးလျှင် `ese-recover` သည် သတ်မှတ်ထားသော ဖိုင်တွဲ၌သာ ရှာသည်။ `-C` ဖြင့်ပင် မူရင်းဒေတာဘေ့စ်နှင့် မှတ်တမ်းများကို ထပ်ရေး၍မရပါ။
 
 ဖိုင်တွဲ တစ်ခုလုံးကို စုဆောင်းပါ။ Juntei သည် base name မည်သို့ပင် ဖြစ်စေ database ၏ log signature ပါသော ဖိုင်များရှိသည့်
 log stream ကို အသုံးပြုပြီး အခြား stream များ၏ ဖိုင်များကို ချန်လှပ်ထားသည်။
@@ -82,7 +85,7 @@ Usage:
 
 Input:
   -f, --file <FILE>  The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
-  -l, --logs <DIR>   The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+  -l, --logs <DIR>   Override log discovery with this folder (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>  The recovered copy to write (never one of the inputs, which are only read)

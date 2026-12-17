@@ -25,8 +25,11 @@ Log berada di sebelah basis data dan memakai nama dasar yang sama sepanjang tiga
 |---|---|---|
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
-| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS` |
+| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
+
+`auto-parse --no-log-replay` menggunakan halaman asli untuk tabel dan lini masa JSONL. Dengan `-l`, `ese-recover` hanya mencari di direktori yang ditentukan. Bahkan dengan `-C`, hasil tidak dapat menimpa basis data sumber atau lognya.
 
 Kumpulkan seluruh folder. Juntei memakai aliran log yang berkas-berkasnya membawa tanda tangan log (log
 signature) basis data tersebut, apa pun nama dasarnya, dan mengabaikan berkas dari aliran lain.
@@ -85,7 +88,7 @@ Usage:
 
 Input:
   -f, --file <FILE>  The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
-  -l, --logs <DIR>   The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+  -l, --logs <DIR>   Override log discovery with this folder (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>  The recovered copy to write (never one of the inputs, which are only read)

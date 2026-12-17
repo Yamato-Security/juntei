@@ -587,6 +587,7 @@ Input:
       --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
       --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
       --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --no-log-replay          Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

@@ -25,8 +25,11 @@ Juntei इन लॉग को पढ़ता है और उन्हें 
 |---|---|---|
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
-| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS` |
+| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
+
+`auto-parse --no-log-replay` टेबल और JSONL टाइमलाइन दोनों के लिए मूल पेज इस्तेमाल करता है। `-l` देने पर `ese-recover` केवल बताए गए फ़ोल्डर में खोजता है। `-C` देने पर भी मूल डेटाबेस और उसके लॉग ओवरराइट नहीं किए जा सकते।
 
 पूरा फ़ोल्डर एकत्र करें। Juntei उस लॉग स्ट्रीम का उपयोग करता है जिसकी फ़ाइलों में डेटाबेस का लॉग
 सिग्नेचर हो, चाहे उसका बेस नाम कुछ भी हो, और किसी अन्य स्ट्रीम की फ़ाइलों को छोड़ देता है।
@@ -85,7 +88,7 @@ Usage:
 
 Input:
   -f, --file <FILE>  The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
-  -l, --logs <DIR>   The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+  -l, --logs <DIR>   Override log discovery with this folder (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>  The recovered copy to write (never one of the inputs, which are only read)

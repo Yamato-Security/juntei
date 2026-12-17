@@ -24,8 +24,11 @@ Juntei는 이 로그를 읽어 Windows 자체의 소프트 복구(`esentutl /r`)
 |---|---|---|
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
-| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS` |
+| `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
+
+`auto-parse --no-log-replay`는 테이블과 JSONL 타임라인 모두에 원본 데이터베이스 페이지를 사용합니다. `ese-recover`에 `-l`을 지정하면 해당 디렉터리만 검색합니다. `-C`를 지정해도 원본 데이터베이스와 로그는 덮어쓸 수 없습니다.
 
 폴더 전체를 수집하십시오. Juntei는 기본 이름과 관계없이 데이터베이스의 로그 서명이 들어 있는 파일로 구성된
 로그 스트림을 사용하며, 다른 스트림의 파일은 제외합니다.
@@ -81,7 +84,7 @@ Usage:
 
 Input:
   -f, --file <FILE>  The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
-  -l, --logs <DIR>   The folder of its transaction logs (<base>*.log) and checkpoint file (<base>.chk) (default: the database's folder)
+  -l, --logs <DIR>   Override log discovery with this folder (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>  The recovered copy to write (never one of the inputs, which are only read)
