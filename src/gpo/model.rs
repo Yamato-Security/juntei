@@ -63,8 +63,7 @@ pub struct Object {
     pub class: String,
     pub deleted: bool,
     pub phantom: bool,
-    /// Index of the domain (into [`Directory::domains`]) whose writable naming context holds
-    /// the object.
+    /// Index of the domain (into [`Directory::domains`]) whose naming context holds the object.
     pub domain: Option<u32>,
 }
 
@@ -82,8 +81,9 @@ pub struct Principal {
     pub member_of: Vec<u32>,
 }
 
-/// A writable domain naming context of the database.
-#[derive(Clone, Debug)]
+/// A domain naming context of the database: the domain controller's own (writable), or a
+/// global catalog's read-only partial copy of another domain.
+#[derive(Clone, Debug, Default)]
 pub struct Domain {
     pub object: u32,
     pub dns_name: String,
@@ -91,6 +91,16 @@ pub struct Domain {
     pub sid: Option<String>,
     /// The computer object of the PDC emulator, when the FSMO owner resolves to one.
     pub pdc_computer: Option<u32>,
+    /// A global catalog's partial replica: only the attributes of the partial attribute set
+    /// are there, so its GPOs can't be compared with SYSVOL and its accounts aren't complete.
+    pub partial: bool,
+}
+
+impl Domain {
+    /// The DNS name in lower case: the key GPOs, SYSVOL folders and host entries share.
+    pub fn key(&self) -> String {
+        self.dns_name.to_ascii_lowercase()
+    }
 }
 
 /// One entry of an object's replication metadata: when an attribute last changed, and where.
@@ -327,6 +337,54 @@ impl Directory {
             .filter(|&i| !self.objects[i as usize].deleted)
     }
 
+    /// The domain holding an object, if any.
+    pub fn domain_of(&self, object: u32) -> Option<&Domain> {
+        self.object(object)
+            .domain
+            .and_then(|d| self.domains.get(d as usize))
+    }
+
+    /// The lower-case DNS name of the domain holding an object, empty when none does.
+    pub fn domain_key(&self, object: u32) -> String {
+        self.domain_of(object).map(Domain::key).unwrap_or_default()
+    }
+
+    /// A GPO's domain (lower case): its naming context's, else the one its gPCFileSysPath names,
+    /// else the domain controller's own.
+    pub fn gpo_domain(&self, gpo: &Gpo) -> String {
+        let nc = self.domain_key(gpo.object);
+        if !nc.is_empty() {
+            return nc;
+        }
+        let path = gpo
+            .file_sys_path
+            .as_deref()
+            .map(sysvol_path_domain)
+            .unwrap_or_default();
+        if !path.is_empty() {
+            return path;
+        }
+        self.own_domain().map(Domain::key).unwrap_or_default()
+    }
+
+    /// Whether an object is in a global catalog's partial copy of another domain.
+    pub fn is_partial(&self, object: u32) -> bool {
+        self.domain_of(object).is_some_and(|d| d.partial)
+    }
+
+    /// Whether the database holds this domain (lower-case DNS name) completely: the domain
+    /// controller's own domain.
+    pub fn fully_present(&self, domain: &str) -> bool {
+        self.domains.iter().any(|d| !d.partial && d.key() == domain)
+    }
+
+    /// The domain controller's own domain, when the database holds exactly one completely.
+    pub fn own_domain(&self) -> Option<&Domain> {
+        let mut own = self.domains.iter().filter(|d| !d.partial);
+        let first = own.next()?;
+        own.next().is_none().then_some(first)
+    }
+
     /// A trustee's name: the account name of the principal holding the SID, a well-known name,
     /// or nothing.
     pub fn sid_name(&self, sid: &str) -> Option<String> {
@@ -400,6 +458,41 @@ pub fn well_known_sid_name(sid: &str) -> Option<&'static str> {
         "S-1-5-20" => "NETWORK SERVICE",
         _ => return None,
     })
+}
+
+/// The DNS domain a DN (or an `LDAP://` path) names with its `DC=` components, in lower case.
+pub fn dn_domain(dn: &str) -> Option<String> {
+    let dn = dn.trim();
+    let dn = dn
+        .get(..7)
+        .filter(|p| p.eq_ignore_ascii_case("LDAP://"))
+        .map_or(dn, |_| &dn[7..]);
+    let parts: Vec<String> = dn
+        .split(',')
+        .filter_map(|p| p.split_once('='))
+        .filter(|(t, v)| t.trim().eq_ignore_ascii_case("DC") && !v.trim().is_empty())
+        .map(|(_, v)| v.trim().to_ascii_lowercase())
+        .collect();
+    (!parts.is_empty()).then(|| parts.join("."))
+}
+
+/// The domain a GPO folder path names, in lower case: `<dns-domain>` in
+/// `SYSVOL\<dns-domain>\Policies`, the layout of a domain controller's SYSVOL share, of a UNC
+/// gPCFileSysPath and of the client's Group Policy cache. Empty for `SYSVOL\domain\Policies`
+/// and other layouts, which don't name it.
+pub fn sysvol_path_domain(path: &str) -> String {
+    let parts: Vec<&str> = path.split(['\\', '/']).collect();
+    parts
+        .windows(3)
+        .rev()
+        .find(|p| {
+            p[0].eq_ignore_ascii_case("sysvol")
+                && !p[1].is_empty()
+                && !p[1].eq_ignore_ascii_case("domain")
+                && p[2].eq_ignore_ascii_case("policies")
+        })
+        .map(|p| p[1].to_ascii_lowercase())
+        .unwrap_or_default()
 }
 
 /// A GUID in upper case without braces.
@@ -682,6 +775,96 @@ mod tests {
         assert!(broken[1].enforced());
         assert!(parse_gp_link("").is_empty());
         assert!(parse_gp_link(" ").is_empty());
+    }
+
+    #[test]
+    fn domains_named_by_dns_and_sysvol_paths() {
+        assert_eq!(
+            dn_domain("cn={31B2F340-016D-11D2-945F-00C04FB984F9},cn=policies,cn=system,DC=Child,DC=corp,DC=local").as_deref(),
+            Some("child.corp.local")
+        );
+        assert_eq!(
+            dn_domain("LDAP://CN=Machine,cn={6AC1786C-016F-11D2-945F-00C04fB984F9},cn=policies,cn=system,DC=corp,DC=local").as_deref(),
+            Some("corp.local")
+        );
+        assert_eq!(dn_domain("CN=Policies,CN=System"), None);
+        // a domain controller's share, a UNC gPCFileSysPath and the client's cache name it
+        assert_eq!(
+            sysvol_path_domain(
+                r"C:\Windows\SYSVOL\sysvol\Child.corp.local\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}"
+            ),
+            "child.corp.local"
+        );
+        assert_eq!(
+            sysvol_path_domain(
+                r"\\corp.local\SysVol\corp.local\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}"
+            ),
+            "corp.local"
+        );
+        assert_eq!(
+            sysvol_path_domain(
+                "/evidence/PC9/Windows/System32/GroupPolicy/DataStore/0/sysvol/child.corp.local/Policies/{31B2F340-016D-11D2-945F-00C04FB984F9}"
+            ),
+            "child.corp.local"
+        );
+        // SYSVOL\domain is the domain controller's own domain, which the path doesn't name
+        assert_eq!(
+            sysvol_path_domain(
+                r"C:\Windows\SYSVOL\domain\Policies\{31B2F340-016D-11D2-945F-00C04FB984F9}"
+            ),
+            ""
+        );
+        assert_eq!(
+            sysvol_path_domain("/copy/Policies/{31B2F340-016D-11D2-945F-00C04FB984F9}"),
+            ""
+        );
+    }
+
+    #[test]
+    fn own_domain_and_partial_replicas() {
+        let mut dir = Directory::default();
+        dir.domains.push(Domain {
+            dns_name: "Child.corp.local".into(),
+            partial: true,
+            ..Domain::default()
+        });
+        assert!(dir.own_domain().is_none());
+        dir.domains.push(Domain {
+            dns_name: "corp.local".into(),
+            ..Domain::default()
+        });
+        assert_eq!(
+            dir.own_domain().map(Domain::key).as_deref(),
+            Some("corp.local")
+        );
+        assert!(dir.fully_present("corp.local"));
+        assert!(!dir.fully_present("child.corp.local"));
+        assert!(!dir.fully_present("other.example"));
+    }
+
+    /// The default GPOs' extension lists, as Windows writes them: the first GUID of each pair
+    /// is the client-side extension.
+    #[test]
+    fn real_extension_lists() {
+        let ddcp = "[{827D319E-6EAC-11D2-A4EA-00C04F79F83A}{803E14A0-B4FB-11D0-A0D0-00A0C90F574B}]";
+        assert_eq!(
+            extension_guids(ddcp),
+            ["827D319E-6EAC-11D2-A4EA-00C04F79F83A"]
+        );
+        let ddp = "[{35378EAC-683F-11D2-A89A-00C04FBBCFA2}{53D6AB1B-2488-11D1-A28C-00C04FB94F17}][{827D319E-6EAC-11D2-A4EA-00C04F79F83A}{803E14A0-B4FB-11D0-A0D0-00A0C90F574B}][{B1BE8D72-6EAC-11D2-A4EA-00C04F79F83A}{53D6AB1B-2488-11D1-A28C-00C04FB94F17}]";
+        assert_eq!(
+            extension_guids(ddp),
+            [
+                "35378EAC-683F-11D2-A89A-00C04FBBCFA2",
+                "827D319E-6EAC-11D2-A4EA-00C04F79F83A",
+                "B1BE8D72-6EAC-11D2-A4EA-00C04F79F83A"
+            ]
+        );
+        // lower case and a missing tool GUID
+        assert_eq!(
+            extension_guids("[{827d319e-6eac-11d2-a4ea-00c04f79f83a}]"),
+            ["827D319E-6EAC-11D2-A4EA-00C04F79F83A"]
+        );
     }
 
     #[test]

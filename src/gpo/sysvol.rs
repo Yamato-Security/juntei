@@ -20,7 +20,7 @@
 //! Tags name what a setting is (an immediate task, a script, a local administrators change, a
 //! cpassword, a user right); they say nothing about intent.
 
-use super::model::{guid_key, is_guid};
+use super::model::{guid_key, is_guid, sysvol_path_domain};
 use crate::group_policy::{FILE_HEADER, Report, is_policy_file, read_file};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -54,6 +54,9 @@ pub struct FileRow {
 pub struct Folder {
     pub path: PathBuf,
     pub gpo_key: String,
+    /// The domain the folder's path names (lower case), empty when it doesn't: see
+    /// [`sysvol_path_domain`].
+    pub domain: String,
     pub source: String,
     pub computer: String,
     pub version: Option<u32>,
@@ -193,6 +196,7 @@ pub fn read_folder(dir: &Path, gpo_key: &str, source: &str, computer: &str) -> F
     let mut folder = Folder {
         path: dir.to_path_buf(),
         gpo_key: gpo_key.to_owned(),
+        domain: sysvol_path_domain(&dir.to_string_lossy()),
         source: source.to_owned(),
         computer: computer.to_owned(),
         ..Folder::default()
@@ -296,12 +300,7 @@ pub fn read_folder(dir: &Path, gpo_key: &str, source: &str, computer: &str) -> F
             let mut report = Report::collect(FILE_HEADER);
             let result = read_file(&path, &mut report);
             let rows = report.into_rows();
-            let has_settings = rows.iter().any(|r| {
-                !matches!(
-                    r["RecordType"].as_str(),
-                    Some("PolicyMetadata" | "PolicyComment")
-                )
-            });
+            let has_settings = rows.iter().any(is_setting);
             if has_settings
                 && !half.is_empty()
                 && let Some(cse) = implied_extension(&lower)
@@ -334,6 +333,18 @@ pub fn read_folder(dir: &Path, gpo_key: &str, source: &str, computer: &str) -> F
 }
 
 /// The half a policy row is about: `Machine` or `User` scope.
+/// Whether a row of `parse-file group-policy` is a setting: not a file's version or comment,
+/// nor the `[Unicode]` and `[Version]` header every security template has, even an empty one.
+pub fn is_setting(row: &Value) -> bool {
+    match row["RecordType"].as_str() {
+        Some("PolicyMetadata" | "PolicyComment") => false,
+        Some("SecurityTemplate") => !row["Section"].as_str().is_some_and(|s| {
+            s.eq_ignore_ascii_case("Unicode") || s.eq_ignore_ascii_case("Version")
+        }),
+        _ => true,
+    }
+}
+
 pub fn half_of(row: &Value) -> &'static str {
     match row["Scope"].as_str() {
         Some("Machine") => "Computer",
@@ -555,5 +566,55 @@ mod tests {
                 "42B5FAAE-6536-11D2-AE5A-0000F87571E3"
             ]
         );
+    }
+
+    /// The Default Domain Controllers Policy as a domain controller stores it: an upper-case
+    /// `MACHINE` folder and a UTF-16 security template.
+    #[test]
+    fn default_gpo_layout_with_upper_case_machine() {
+        let root = tempfile::tempdir().unwrap();
+        let gpo = root.path().join(
+            "Windows/SYSVOL/sysvol/Corp.local/Policies/{6AC1786C-016F-11D2-945F-00C04fB984F9}",
+        );
+        let secedit = gpo.join("MACHINE/Microsoft/Windows NT/SecEdit");
+        std::fs::create_dir_all(&secedit).unwrap();
+        std::fs::create_dir_all(gpo.join("USER")).unwrap();
+        std::fs::write(gpo.join("GPT.INI"), "[General]\r\nVersion=1\r\n").unwrap();
+        std::fs::write(
+            secedit.join("GptTmpl.inf"),
+            utf16("[Unicode]\r\nUnicode=yes\r\n[Version]\r\nsignature=\"$CHICAGO$\"\r\nRevision=1\r\n[Privilege Rights]\r\nSeEnableDelegationPrivilege = *S-1-5-32-544\r\n"),
+        )
+        .unwrap();
+        let found = find_gpo_folders(root.path());
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].1, "6AC1786C-016F-11D2-945F-00C04FB984F9");
+        let folder = read_folder(&found[0].0, &found[0].1, "SYSVOL", "");
+        assert!(folder.problems.is_empty(), "{:?}", folder.problems);
+        assert_eq!(folder.domain, "corp.local");
+        assert_eq!(folder.version, Some(1));
+        assert_eq!(
+            folder.implied.iter().collect::<Vec<_>>(),
+            [&(
+                "Computer".to_owned(),
+                "827D319E-6EAC-11D2-A4EA-00C04F79F83A".to_owned()
+            )]
+        );
+        let right = folder
+            .settings
+            .iter()
+            .find(|(r, _)| r["Section"] == "Privilege Rights")
+            .unwrap();
+        assert_eq!(half_of(&right.0), "Computer");
+        assert!(is_setting(&right.0));
+
+        // a template left with only its header holds no setting
+        std::fs::write(
+            secedit.join("GptTmpl.inf"),
+            utf16("[Unicode]\r\nUnicode=yes\r\n[Version]\r\nsignature=\"$CHICAGO$\"\r\nRevision=1\r\n"),
+        )
+        .unwrap();
+        let folder = read_folder(&found[0].0, &found[0].1, "SYSVOL", "");
+        assert!(folder.implied.is_empty());
+        assert!(!folder.settings.iter().any(|(r, _)| is_setting(r)));
     }
 }

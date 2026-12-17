@@ -253,7 +253,7 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
             Ok(()) => summary.databases += 1,
             Err(e) => {
                 summary.failed += 1;
-                report(&format!("Could not analyse {}: {e}", database.display()));
+                report(&format!("Could not analyze {}: {e}", database.display()));
             }
         }
     }
@@ -433,20 +433,73 @@ fn analyse(
     let data = mapped.bytes();
     let header = ntds::header(data);
     let dir = ntds::read(data)?;
-    let names = gpo_names(&dir);
-    let index = resolve::gpo_index(&dir);
-    let all_keys: HashMap<String, bool> = dir
-        .gpos
-        .iter()
-        .map(|g| (g.key(), dir.object(g.object).deleted))
-        .collect();
-    let shown = path.display().to_string();
+    let logs = translog::find(path);
+    let db = Database {
+        dir: &dir,
+        header: header.as_ref(),
+        logs: &logs,
+        shown: path.display().to_string(),
+    };
+    write_report(&db, folders, hosts, out, opts, summary)
+}
+
+/// What one database's report is built from.
+struct Database<'a> {
+    dir: &'a Directory,
+    header: Option<&'a ntds::DbHeader>,
+    logs: &'a [translog::LogFile],
+    shown: String,
+}
+
+/// A GPO's identity across sources: its domain (lower-case DNS name) and GUID. Every domain's
+/// Default Domain Policy and Default Domain Controllers Policy have the same GUIDs.
+type GpoId = (String, String);
+
+fn write_report(
+    db: &Database,
+    folders: &[Folder],
+    hosts: &HostIndex,
+    out: Option<&Path>,
+    opts: &GpoAnalysisOptions,
+    summary: &mut Summary,
+) -> Result<(), String> {
+    let (dir, header, logs, shown) = (db.dir, db.header, db.logs, &db.shown);
+    let names = gpo_names(dir);
+    let index = resolve::gpo_index(dir);
+    // The domain controller's own domain; SYSVOL folders and host entries that don't name a
+    // domain belong to it.
+    let own = dir.own_domain().map(Domain::key).unwrap_or_default();
+    let or_own = |d: String| if d.is_empty() { own.clone() } else { d };
+    // A domain the database holds only partly (a global catalog's copy) or not at all: its
+    // GPOs, folders and host entries are listed but not compared.
+    let other_domain = |d: &str| !d.is_empty() && !dir.fully_present(d);
+    let gpo_id = |g: &Gpo| -> GpoId { (dir.gpo_domain(g), g.key()) };
+    // A SYSVOL copy holds its domain controller's domain: a path naming a domain the database
+    // doesn't know is a copy's own folder name. A client's cache names the GPO's domain.
+    let folder_id = |f: &Folder| -> GpoId {
+        let named = !f.domain.is_empty()
+            && (!f.source.starts_with("SYSVOL") || dir.domains.iter().any(|d| d.key() == f.domain));
+        let domain = if named { f.domain.clone() } else { own.clone() };
+        (domain, f.gpo_key.clone())
+    };
+    let mut all_keys: HashMap<GpoId, bool> = HashMap::new();
+    let mut guid_state: HashMap<String, bool> = HashMap::new();
+    for g in &dir.gpos {
+        let deleted = dir.object(g.object).deleted;
+        all_keys
+            .entry(gpo_id(g))
+            .and_modify(|d| *d &= deleted)
+            .or_insert(deleted);
+        guid_state
+            .entry(g.key())
+            .and_modify(|d| *d &= deleted)
+            .or_insert(deleted);
+    }
     let mut problems: Vec<Row> = Vec::new();
     let mut problem = |source: &str, text: String| problems.push(vec![s(source), s(text)]);
 
     // The database's state and its transaction logs.
-    let logs = translog::find(path);
-    if let Some(h) = &header {
+    if let Some(h) = header {
         if h.dirty() {
             let attach = h
                 .attach_time
@@ -466,7 +519,7 @@ fn analyse(
         }
         problem(
             "Transaction logs",
-            translog::coverage(&logs, h.attach_generation.or(h.consistent_generation)),
+            translog::coverage(logs, h.attach_generation.or(h.consistent_generation)),
         );
     }
     for p in &dir.problems {
@@ -487,21 +540,26 @@ fn analyse(
         .iter()
         .filter(|f| f.source.starts_with("SYSVOL"))
         .collect();
-    let mut by_key: BTreeMap<String, Vec<&Folder>> = BTreeMap::new();
+    let mut by_key: BTreeMap<GpoId, Vec<&Folder>> = BTreeMap::new();
     for f in &sysvol_folders {
-        by_key.entry(f.gpo_key.clone()).or_default().push(f);
+        by_key.entry(folder_id(f)).or_default().push(f);
     }
-    // the copy the GPO table compares: not a DFSR private copy, shortest path
-    let primary = |key: &str| -> Option<&Folder> {
-        by_key.get(key).and_then(|v| {
+    // The copy the GPO table compares: not a DFSR private copy, shortest path. A global
+    // catalog's partial copy of another domain's GPO isn't compared with any folder.
+    let primary = |g: &Gpo| -> Option<&Folder> {
+        if dir.is_partial(g.object) {
+            return None;
+        }
+        by_key.get(&gpo_id(g)).and_then(|v| {
             v.iter()
                 .min_by_key(|f| (f.source != "SYSVOL", f.path.as_os_str().len()))
                 .copied()
         })
     };
-    let sysvol_versions: HashMap<String, u32> = by_key
-        .keys()
-        .filter_map(|k| Some((k.clone(), primary(k)?.version?)))
+    let sysvol_versions: HashMap<u32, u32> = dir
+        .gpos
+        .iter()
+        .filter_map(|g| Some((g.object, primary(g)?.version?)))
         .collect();
 
     // Permissions.
@@ -518,7 +576,7 @@ fn analyse(
         };
         let name = gpo.display_name.clone().unwrap_or_default();
         if let Some(owner) = &security.owner {
-            let (default, note) = default_owner(&dir, owner);
+            let (default, note) = default_owner(dir, owner);
             if !default {
                 *unexpected.entry(gi).or_default() += 1;
             }
@@ -632,12 +690,14 @@ fn analyse(
 
     // Links.
     let mut link_rows = Vec::new();
-    let mut linked_to: HashMap<String, Vec<String>> = HashMap::new();
-    let mut enabled_links: HashMap<String, usize> = HashMap::new();
-    let mut link_refs: Vec<(String, String, String)> = Vec::new(); // key, container dn, state
+    let mut linked_to: HashMap<GpoId, Vec<String>> = HashMap::new();
+    let mut enabled_links: HashMap<GpoId, usize> = HashMap::new();
+    let mut link_refs: Vec<(GpoId, String, String)> = Vec::new(); // GPO, container dn, state
     for som in &dir.soms {
         let container = dir.object(som.object);
         let container_dn = dir.dn(som.object);
+        let container_domain = or_own(dir.domain_key(som.object));
+        let container_partial = dir.is_partial(som.object);
         let entries = som
             .gp_link
             .as_deref()
@@ -662,14 +722,29 @@ fn analyse(
                     }
                 }
             };
-            let target = match index.get(&e.guid) {
+            // the GPO in the domain the entry's DN names
+            let found = index.of_link(e, &container_domain);
+            let gpo = found.map(|i| &dir.gpos[i]);
+            let id: GpoId = match gpo {
+                Some(g) => gpo_id(g),
+                None => (
+                    dn_domain(&e.dn).unwrap_or_else(|| container_domain.clone()),
+                    e.guid.clone(),
+                ),
+            };
+            let gpo_partial = gpo.is_some_and(|g| dir.is_partial(g.object));
+            let target = match gpo {
                 Some(_) => "GPO",
-                None if all_keys.get(&e.guid) == Some(&true) => "Deleted GPO",
                 None if e.guid.is_empty() => "Not a GPO link",
+                None if all_keys.get(&id) == Some(&true) => "Deleted GPO",
+                None if other_domain(&id.0) => "GPO of another domain",
                 None => "Missing GPO (orphaned link)",
             };
             let applies = if container.deleted {
                 "No: the container is deleted".to_owned()
+            } else if container_partial {
+                "Not analyzed: the container is in a global catalog's partial copy of another domain"
+                    .to_owned()
             } else if container.kind == Kind::Site {
                 "Not decidable offline: computers' sites are unknown".to_owned()
             } else if container.rdn_type != "OU" && container.rdn_type != "DC" {
@@ -679,14 +754,20 @@ fn analyse(
                 "No: the link can't be read".to_owned()
             } else if e.disabled() {
                 "No: the link is disabled".to_owned()
+            } else if target == "GPO of another domain" {
+                "Not decidable offline: the GPO's domain isn't fully in this database".to_owned()
             } else if target != "GPO" {
                 format!("No: {}", target.to_ascii_lowercase())
+            } else if gpo_partial {
+                "Not decidable offline: the GPO is in a global catalog's partial copy of another domain"
+                    .to_owned()
             } else {
                 "Yes".to_owned()
             };
-            let gpo = index.get(&e.guid).map(|&i| &dir.gpos[i]);
+            // MS-GPOL 2.2.2: the order of the entries is the link order, and the last entry
+            // has the highest precedence (link order 1).
             let link_order = count + 1 - e.position;
-            if target != "GPO" {
+            if !matches!(target, "GPO" | "GPO of another domain") {
                 summary.orphaned_links += 1;
             }
             if !e.guid.is_empty() {
@@ -698,19 +779,17 @@ fn analyse(
                     state.push_str(", disabled");
                 }
                 state.push(')');
-                linked_to
-                    .entry(e.guid.clone())
-                    .or_default()
-                    .push(state.clone());
+                linked_to.entry(id.clone()).or_default().push(state.clone());
                 if !e.disabled() && !container.deleted && duplicate_of.is_none() {
-                    *enabled_links.entry(e.guid.clone()).or_default() += 1;
+                    *enabled_links.entry(id.clone()).or_default() += 1;
                 }
-                link_refs.push((e.guid.clone(), container_dn.clone(), target.to_owned()));
+                link_refs.push((id.clone(), container_dn.clone(), target.to_owned()));
             }
             link_rows.push(vec![
                 s(&container_dn),
-                s(kind_of(&dir, som.object)),
+                s(kind_of(dir, som.object)),
                 Json::Bool(container.deleted),
+                Json::Bool(container_partial || gpo_partial),
                 Json::Bool(som.blocks_inheritance()),
                 opt(som.gp_options),
                 Json::from(link_order),
@@ -751,8 +830,9 @@ fn analyse(
         if entries.is_empty() && som.gp_options.is_some() {
             link_rows.push(vec![
                 s(&container_dn),
-                s(kind_of(&dir, som.object)),
+                s(kind_of(dir, som.object)),
                 Json::Bool(container.deleted),
+                Json::Bool(container_partial),
                 Json::Bool(som.blocks_inheritance()),
                 opt(som.gp_options),
                 Json::Null,
@@ -805,11 +885,10 @@ fn analyse(
 
     // Extensions the SYSVOL content needs that AD doesn't list, and halves whose AD version is 0
     // although SYSVOL holds settings for them.
-    let mut consistency: HashMap<String, (Vec<String>, Vec<String>)> = HashMap::new();
-    let mut half_notes: HashMap<(String, &'static str), String> = HashMap::new();
+    let mut consistency: HashMap<u32, (Vec<String>, Vec<String>)> = HashMap::new();
+    let mut half_notes: HashMap<(u32, &'static str), String> = HashMap::new();
     for g in dir.gpos.iter().filter(|g| !dir.object(g.object).deleted) {
-        let key = g.key();
-        let Some(folder) = primary(&key) else {
+        let Some(folder) = primary(g) else {
             continue;
         };
         let (mut unregistered, mut tags) = (Vec::new(), Vec::new());
@@ -831,13 +910,10 @@ fn analyse(
                     None => format!("{half}: {{{cse}}}"),
                 })
                 .collect();
-            let has_settings = folder.settings.iter().any(|(r, _)| {
-                sysvol::half_of(r) == half
-                    && !matches!(
-                        r["RecordType"].as_str(),
-                        Some("PolicyMetadata" | "PolicyComment")
-                    )
-            });
+            let has_settings = folder
+                .settings
+                .iter()
+                .any(|(r, _)| sysvol::half_of(r) == half && sysvol::is_setting(r));
             let mut notes = Vec::new();
             if !missing.is_empty() {
                 notes.push(format!(
@@ -856,7 +932,7 @@ fn analyse(
             if !notes.is_empty() {
                 half_notes.insert(
                     (
-                        key.clone(),
+                        g.object,
                         if half == "Computer" {
                             "Computer"
                         } else {
@@ -870,7 +946,7 @@ fn analyse(
         if !unregistered.is_empty() {
             tags.push("UnregisteredExtension".to_owned());
         }
-        consistency.insert(key, (unregistered, tags));
+        consistency.insert(g.object, (unregistered, tags));
     }
 
     // Who each GPO applies to (streamed).
@@ -880,7 +956,7 @@ fn analyse(
         opts.affected_limit
     };
     let ctx = Context {
-        dir: &dir,
+        dir,
         sysvol_versions: &sysvol_versions,
         hosts,
         limit,
@@ -931,11 +1007,11 @@ fn analyse(
     let mut wmi_rows = Vec::new();
     for w in &dir.wmi_filters {
         let filter = wql::Filter::new(w.queries.as_deref());
-        let key = w.key(&dir);
+        let key = w.key(dir);
         let used_by: Vec<String> = dir
             .gpos
             .iter()
-            .filter(|g| resolve::wmi_filter_of(&dir, g).is_some_and(|(k, _)| guid_key(&k) == key))
+            .filter(|g| resolve::wmi_filter_of(dir, g).is_some_and(|(k, _)| guid_key(&k) == key))
             .map(|g| {
                 format!("{} {}", g.guid, g.display_name.clone().unwrap_or_default())
                     .trim()
@@ -1007,7 +1083,7 @@ fn analyse(
     for som in &dir.soms {
         for m in &som.meta {
             change(
-                kind_of(&dir, som.object),
+                kind_of(dir, som.object),
                 som.object,
                 "",
                 &dir.object(som.object).rdn.clone(),
@@ -1037,9 +1113,11 @@ fn analyse(
         } else {
             format!("{{{}}}", f.gpo_key)
         };
-        let name = names
-            .get(&f.gpo_key)
-            .cloned()
+        let (domain, key) = folder_id(f);
+        let name = index
+            .find(&domain, &key)
+            .and_then(|i| dir.gpos[i].display_name.clone())
+            .or_else(|| names.get(&f.gpo_key).cloned())
             .or_else(|| f.display_name.clone())
             .unwrap_or_default();
         for (row, row_tags) in &f.settings {
@@ -1089,7 +1167,13 @@ fn analyse(
         }
         for a in &host.applied {
             let scope = host.scopes.iter().find(|sc| sc.scope == a.scope);
-            let ad = index.get(&a.key).map(|&i| &dir.gpos[i]);
+            // only entries of the domain the database holds completely are compared
+            let domain = or_own(host.entry_domain(a));
+            let analyzed = !other_domain(&domain);
+            let ad = index
+                .find(&domain, &a.key)
+                .map(|i| &dir.gpos[i])
+                .filter(|_| analyzed);
             let ad_version = ad.and_then(|g| {
                 if a.scope == "Machine" {
                     g.computer_version()
@@ -1099,8 +1183,10 @@ fn analyse(
             });
             let in_ad = if a.key.is_empty() {
                 Json::Null
+            } else if !analyzed {
+                s("Other domain (not analyzed)")
             } else {
-                s(match (ad, all_keys.get(&a.key)) {
+                s(match (ad, all_keys.get(&(domain.clone(), a.key.clone()))) {
                     (Some(_), _) => "Yes",
                     (None, Some(true)) => "Deleted",
                     _ => "No",
@@ -1119,6 +1205,7 @@ fn analyse(
                 s(&a.entry),
                 s(&a.gpo),
                 s(&a.display_name),
+                s(&domain),
                 in_ad,
                 s(a.status()),
                 opt(a.version.map(|v| format!("0x{v:08x}"))),
@@ -1150,12 +1237,21 @@ fn analyse(
     write("AppliedOnHosts", &applied_rows)?;
 
     // Every GPO GUID any source names, and whether ntds.dit has it.
-    let host_keys = hosts.listed_keys();
+    let mut host_keys: HashMap<GpoId, Vec<String>> = HashMap::new();
+    for ((domain, key), names) in hosts.listed_keys() {
+        let listed = host_keys.entry((or_own(domain), key)).or_default();
+        for n in names {
+            if !listed.contains(&n) {
+                listed.push(n);
+            }
+        }
+    }
+    // the transaction log scan looks for GUIDs, whatever their domain
     let mut referenced: BTreeMap<String, BTreeSet<&'static str>> = BTreeMap::new();
     for g in &dir.gpos {
         referenced.entry(g.key()).or_default().insert("ntds.dit");
     }
-    for k in by_key.keys() {
+    for (_, k) in by_key.keys() {
         referenced.entry(k.clone()).or_default().insert("SYSVOL");
     }
     for f in folders
@@ -1167,26 +1263,26 @@ fn analyse(
             .or_default()
             .insert("GP cache");
     }
-    for (k, _, _) in &link_refs {
+    for ((_, k), _, _) in &link_refs {
         referenced.entry(k.clone()).or_default().insert("gPLink");
     }
-    for k in host_keys.keys() {
+    for (_, k) in host_keys.keys() {
         referenced
             .entry(k.clone())
             .or_default()
             .insert("host applied lists");
     }
     let keys: Vec<String> = referenced.keys().cloned().collect();
-    let (hits, scan_problems) = translog::scan(&logs, &keys);
+    let (hits, scan_problems) = translog::scan(logs, &keys);
     for p in scan_problems {
         problem("Transaction logs", p);
     }
     let mut hits_by_key: HashMap<String, u64> = HashMap::new();
-    let dirty = header.as_ref().is_some_and(ntds::DbHeader::dirty);
+    let dirty = header.is_some_and(|h| h.dirty());
     let mut hit_rows = Vec::new();
     for h in &hits {
         *hits_by_key.entry(h.key.clone()).or_default() += h.utf16 + h.ascii;
-        let in_ntds = match all_keys.get(&h.key) {
+        let in_ntds = match guid_state.get(&h.key) {
             Some(false) => "Yes",
             Some(true) => "Deleted",
             None => "No",
@@ -1240,39 +1336,42 @@ fn analyse(
     // Cross-source findings.
     let mut orphan_rows = Vec::new();
     let sysvol_read = !sysvol_folders.is_empty();
-    let linked_from = |k: &str| linked_to.get(k).cloned().unwrap_or_default();
-    let on_hosts = |k: &str| host_keys.get(k).cloned().unwrap_or_default();
-    let mut orphan =
-        |finding: &str, key: &str, name: String, source: &str, location: String, detail: String| {
-            orphan_rows.push(vec![
-                s(finding),
-                s(format!("{{{key}}}")),
-                s(name),
-                s(source),
-                s(location),
-                s(detail),
-                s(match all_keys.get(key) {
-                    Some(false) => "Yes",
-                    Some(true) => "Deleted",
-                    None => "No",
-                }),
-                if sysvol_read {
-                    s(if by_key.contains_key(key) {
-                        "Yes"
-                    } else {
-                        "No"
-                    })
-                } else {
-                    Json::Null
-                },
-                list(&linked_from(key)),
-                list(&on_hosts(key)),
-                opt(hits_by_key.get(key).copied()),
-            ]);
-        };
+    let linked_from = |id: &GpoId| linked_to.get(id).cloned().unwrap_or_default();
+    let on_hosts = |id: &GpoId| host_keys.get(id).cloned().unwrap_or_default();
+    let mut orphan = |finding: &str,
+                      id: &GpoId,
+                      name: String,
+                      source: &str,
+                      location: String,
+                      detail: String| {
+        orphan_rows.push(vec![
+            s(finding),
+            s(format!("{{{}}}", id.1)),
+            s(name),
+            s(&id.0),
+            s(source),
+            s(location),
+            s(detail),
+            s(match all_keys.get(id) {
+                Some(false) => "Yes",
+                Some(true) => "Deleted",
+                None => "No",
+            }),
+            if sysvol_read {
+                s(if by_key.contains_key(id) { "Yes" } else { "No" })
+            } else {
+                Json::Null
+            },
+            list(&linked_from(id)),
+            list(&on_hosts(id)),
+            opt(hits_by_key.get(&id.1).copied()),
+        ]);
+    };
+    // Only the domain the database holds completely is compared: a global catalog's partial
+    // copies of other domains, and other domains' folders and host entries, aren't orphans.
     for (key, copies) in &by_key {
         let in_ad = all_keys.get(key);
-        if in_ad == Some(&false) {
+        if in_ad == Some(&false) || other_domain(&key.0) {
             continue;
         }
         for f in copies {
@@ -1300,11 +1399,15 @@ fn analyse(
         }
     }
     if sysvol_read {
-        for g in dir.gpos.iter().filter(|g| !dir.object(g.object).deleted) {
-            if !by_key.contains_key(&g.key()) {
+        for g in dir
+            .gpos
+            .iter()
+            .filter(|g| !dir.object(g.object).deleted && !dir.is_partial(g.object))
+        {
+            if primary(g).is_none() {
                 orphan(
                     "GPO without a SYSVOL folder",
-                    &g.key(),
+                    &gpo_id(g),
                     g.display_name.clone().unwrap_or_default(),
                     "ntds.dit",
                     dir.dn(g.object),
@@ -1322,7 +1425,7 @@ fn analyse(
                     "Link to a GPO that isn't in ntds.dit"
                 },
                 key,
-                names.get(key).cloned().unwrap_or_default(),
+                names.get(&key.1).cloned().unwrap_or_default(),
                 "gPLink",
                 container.clone(),
                 String::new(),
@@ -1332,12 +1435,14 @@ fn analyse(
     for host in &hosts.hosts {
         let mut seen = HashSet::new();
         for a in host.applied.iter().filter(|a| !a.key.is_empty()) {
-            if index.contains_key(&a.key) || !seen.insert(a.key.clone()) {
+            let id = (or_own(host.entry_domain(a)), a.key.clone());
+            if other_domain(&id.0) || index.find(&id.0, &id.1).is_some() || !seen.insert(id.clone())
+            {
                 continue;
             }
             orphan(
                 "Applied on a host but not in ntds.dit",
-                &a.key,
+                &id,
                 a.display_name.clone(),
                 &format!("{} {}", host.computer, a.list),
                 a.link.clone(),
@@ -1351,10 +1456,11 @@ fn analyse(
         .iter()
         .filter(|f| !f.source.starts_with("SYSVOL") && !f.gpo_key.is_empty())
     {
-        if !index.contains_key(&f.gpo_key) {
+        let id = folder_id(f);
+        if !other_domain(&id.0) && index.find(&id.0, &id.1).is_none() {
             orphan(
                 "In a host's Group Policy cache but not in ntds.dit",
-                &f.gpo_key,
+                &id,
                 f.display_name.clone().unwrap_or_default(),
                 &f.source,
                 f.path.display().to_string(),
@@ -1368,20 +1474,23 @@ fn analyse(
     write("Orphans", &orphan_rows)?;
 
     // GPOs.
-    let cache_versions = |key: &str| -> Vec<String> {
+    let cache_versions = |id: &GpoId| -> Vec<String> {
         folders
             .iter()
-            .filter(|f| f.gpo_key == key && f.source.starts_with("GP cache"))
+            .filter(|f| f.source.starts_with("GP cache") && folder_id(f) == *id)
             .filter_map(|f| Some(format!("{}={}", f.computer, f.version?)))
             .collect()
     };
     let mut gpo_rows = Vec::new();
     for (gi, g) in dir.gpos.iter().enumerate() {
         let key = g.key();
+        let id = gpo_id(g);
         let c = &counts[gi];
         let deleted = dir.object(g.object).deleted;
-        let wmi = resolve::wmi_filter_of(&dir, g);
-        let sysvol = primary(&key);
+        // a global catalog's partial copy of another domain's GPO: listed, not compared
+        let partial = dir.is_partial(g.object);
+        let wmi = resolve::wmi_filter_of(dir, g);
+        let sysvol = primary(g);
         let mismatch = match (sysvol.and_then(|f| f.version), g.version) {
             (Some(sv), Some(ad)) if sv != ad => Some(format!(
                 "Yes (AD user {}, computer {}; GPT.INI user {}, computer {})",
@@ -1396,15 +1505,20 @@ fn analyse(
         };
         let mut host_versions = Vec::new();
         let (mut applied, mut denied, mut not_listed, mut differs) = (0, 0, 0, 0);
-        for host in &hosts.hosts {
-            let state = host
-                .applied
-                .iter()
-                .find(|a| a.scope == "Machine" && a.list == "State" && a.key == key);
-            let has_state = host
-                .applied
-                .iter()
-                .any(|a| a.scope == "Machine" && a.list == "State");
+        // A computer's list names GPOs of its own domain and of other domains with the same
+        // GUIDs; a computer of another domain not listing this domain's GPO says nothing.
+        for host in hosts.hosts.iter().filter(|_| !partial) {
+            let state = host.applied.iter().find(|a| {
+                a.scope == "Machine"
+                    && a.list == "State"
+                    && a.key == key
+                    && or_own(host.entry_domain(a)) == id.0
+            });
+            let has_state = or_own(host.domain()) == id.0
+                && host
+                    .applied
+                    .iter()
+                    .any(|a| a.scope == "Machine" && a.list == "State");
             match state {
                 Some(a) if a.status() == "Applied" => {
                     applied += 1;
@@ -1425,10 +1539,14 @@ fn analyse(
             tags.push("VersionMismatch".to_owned());
             summary.version_mismatches += 1;
         }
-        if sysvol_read && sysvol.is_none() && !deleted {
+        if partial {
+            tags.push("PartialReplica".to_owned());
+        }
+        if sysvol_read && sysvol.is_none() && !deleted && !partial {
             tags.push("NoSysvolFolder".to_owned());
         }
-        if enabled_links.get(&key).copied().unwrap_or(0) == 0 && !deleted {
+        // a global catalog doesn't hold every container's gPLink of other domains
+        if enabled_links.get(&id).copied().unwrap_or(0) == 0 && !deleted && !partial {
             tags.push("Unlinked".to_owned());
         }
         if unexpected.get(&gi).copied().unwrap_or(0) > 0 {
@@ -1445,7 +1563,8 @@ fn analyse(
         if hits_by_key.contains_key(&key) {
             tags.push("InTransactionLog".to_owned());
         }
-        let (unregistered, consistency_tags) = consistency.get(&key).cloned().unwrap_or_default();
+        let (unregistered, consistency_tags) =
+            consistency.get(&g.object).cloned().unwrap_or_default();
         tags.extend(consistency_tags);
         let changed = |attr: &str| opt(meta_of(&g.meta, attr).and_then(|m| dstime(m.time)));
         let last_dc = [
@@ -1474,15 +1593,14 @@ fn analyse(
         let filter = wmi.as_ref().and_then(|(_, f)| *f);
         summary.affected_users += c.applies_users;
         summary.affected_computers += c.applies_computers;
+        // not analyzed: empty rather than 0
+        let count = |n: u64| if partial { Json::Null } else { Json::from(n) };
         gpo_rows.push(vec![
             s(&g.guid),
             opt(g.display_name.clone()),
             s(dir.dn(g.object)),
-            opt(dir
-                .object(g.object)
-                .domain
-                .and_then(|d| dir.domains.get(d as usize))
-                .map(|d| d.dns_name.clone())),
+            opt(dir.domain_of(g.object).map(|d| d.dns_name.clone())),
+            Json::Bool(partial),
             s(status_text(g)),
             opt(g.flags),
             Json::Bool(deleted),
@@ -1518,37 +1636,37 @@ fn analyse(
             changed("gPCFileSysPath"),
             changed("displayName"),
             opt(last_dc),
-            Json::from(enabled_links.get(&key).copied().unwrap_or(0)),
-            list(&linked_from(&key)),
-            Json::from(c.in_scope_users),
-            Json::from(c.in_scope_computers),
-            Json::from(c.applies_users),
-            Json::from(c.applies_computers),
-            Json::from(c.denied),
-            Json::from(c.not_granted),
-            Json::from(c.half_disabled),
-            Json::from(c.half_empty),
-            Json::from(c.wmi_pass),
-            Json::from(c.wmi_fail),
-            Json::from(c.wmi_unknown),
-            Json::from(c.rows_left_out),
+            Json::from(enabled_links.get(&id).copied().unwrap_or(0)),
+            list(&linked_from(&id)),
+            count(c.in_scope_users),
+            count(c.in_scope_computers),
+            count(c.applies_users),
+            count(c.applies_computers),
+            count(c.denied),
+            count(c.not_granted),
+            count(c.half_disabled),
+            count(c.half_empty),
+            count(c.wmi_pass),
+            count(c.wmi_fail),
+            count(c.wmi_unknown),
+            count(c.rows_left_out),
             opt(sysvol.map(|f| f.path.display().to_string())),
             opt(sysvol.and_then(|f| f.version)),
             opt(sysvol.and_then(|f| f.version).map(|v| v >> 16)),
             opt(sysvol.and_then(|f| f.version).map(|v| v & 0xffff)),
             opt(mismatch),
-            if sysvol_read {
-                Json::from(by_key.get(&key).map_or(0, Vec::len))
+            if sysvol_read && !partial {
+                Json::from(by_key.get(&id).map_or(0, Vec::len))
             } else {
                 Json::Null
             },
             list(&unregistered),
-            list(&cache_versions(&key)),
-            Json::from(applied),
-            Json::from(denied),
-            Json::from(not_listed),
+            list(&cache_versions(&id)),
+            count(applied),
+            count(denied),
+            count(not_listed),
             list(&host_versions),
-            Json::from(differs),
+            count(differs),
             opt(hits_by_key.get(&key).copied()),
             list(&tags),
             s(gpo_problems.join("; ")),
@@ -1591,7 +1709,7 @@ fn print_summary(s: &Summary, opts: &GpoAnalysisOptions, no_color: bool) {
             ),
         );
     }
-    p_label(no_color, "Databases analysed: ", &fmt_num(s.databases));
+    p_label(no_color, "Databases analyzed: ", &fmt_num(s.databases));
     if s.failed > 0 {
         p_label(
             no_color,
@@ -1715,5 +1833,249 @@ mod tests {
         assert!(default_editor("S-1-5-18"));
         assert!(!default_editor("S-1-5-21-1-2-3-1105"));
         assert!(!default_editor("S-1-5-11"));
+    }
+
+    type Table = Vec<BTreeMap<String, String>>;
+
+    fn read_table(dir: &Path, table: &str) -> Table {
+        let mut reader = csv::Reader::from_path(dir.join(format!("GPO-{table}.csv"))).unwrap();
+        let header: Vec<String> = reader.headers().unwrap().iter().map(String::from).collect();
+        reader
+            .records()
+            .map(|r| {
+                header
+                    .iter()
+                    .cloned()
+                    .zip(r.unwrap().iter().map(String::from))
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn utf16(s: &str) -> Vec<u8> {
+        let mut out = vec![0xff, 0xfe];
+        out.extend(s.encode_utf16().flat_map(u16::to_le_bytes));
+        out
+    }
+
+    /// A GPO folder as Windows writes the default ones: upper-case `MACHINE`, a security
+    /// template and GPT.INI.
+    fn default_gpo_folder(policies: &Path, guid: &str, version: u32) -> PathBuf {
+        let gpo = policies.join(format!("{{{guid}}}"));
+        let secedit = gpo.join("MACHINE/Microsoft/Windows NT/SecEdit");
+        std::fs::create_dir_all(&secedit).unwrap();
+        std::fs::create_dir_all(gpo.join("USER")).unwrap();
+        std::fs::write(
+            gpo.join("GPT.INI"),
+            format!("[General]\r\nVersion={version}\r\n"),
+        )
+        .unwrap();
+        std::fs::write(
+            secedit.join("GptTmpl.inf"),
+            utf16("[Unicode]\r\nUnicode=yes\r\n[Version]\r\nsignature=\"$CHICAGO$\"\r\nRevision=1\r\n[Privilege Rights]\r\nSeBackupPrivilege = *S-1-5-32-544,*S-1-5-32-551\r\n"),
+        )
+        .unwrap();
+        gpo
+    }
+
+    /// A domain controller of corp.local that is also a global catalog: it holds a partial
+    /// copy of child.corp.local, whose default GPOs have the same GUIDs as corp.local's.
+    #[test]
+    fn global_catalog_copies_and_default_gpo_guids() {
+        use resolve::tests::{Builder, CHILD_SID, DDP, entry};
+        const DDCP: &str = "6AC1786C-016F-11D2-945F-00C04fB984F9";
+        const DDCP_EXTENSIONS: &str =
+            "[{827D319E-6EAC-11D2-A4EA-00C04F79F83A}{803E14A0-B4FB-11D0-A0D0-00A0C90F574B}]";
+        const DDP_EXTENSIONS: &str = "[{35378EAC-683F-11D2-A89A-00C04FBBCFA2}{53D6AB1B-2488-11D1-A28C-00C04FB94F17}][{827D319E-6EAC-11D2-A4EA-00C04F79F83A}{803E14A0-B4FB-11D0-A0D0-00A0C90F574B}][{B1BE8D72-6EAC-11D2-A4EA-00C04F79F83A}{53D6AB1B-2488-11D1-A28C-00C04FB94F17}]";
+
+        let mut b = Builder::new();
+        let child = b.domain(1, "child", "child.corp.local", CHILD_SID, true);
+        // the global catalog's copies come first; their extension lists aren't replicated
+        b.gpo_in(child, DDP, "Default Domain Policy", 5);
+        b.gpo_in(child, DDCP, "Default Domain Controllers Policy", 2);
+        let ddp = b.gpo(DDP, "Default Domain Policy", 3);
+        let ddcp = b.gpo(DDCP, "Default Domain Controllers Policy", 1);
+        b.dir.gpos[ddp].machine_extensions = Some(DDP_EXTENSIONS.into());
+        b.dir.gpos[ddcp].machine_extensions = Some(DDCP_EXTENSIONS.into());
+        let dcs = b.ou(1, "Domain Controllers");
+        b.computer(dcs, "DC1", 1000);
+        let desktops = b.ou(1, "Desktops");
+        b.computer(desktops, "PC1", 1001);
+        b.link(1, &entry(DDP, 0), None);
+        b.link(dcs, &entry(DDCP, 0), None);
+        b.link(
+            child,
+            &format!("[LDAP://cn={{{DDP}}},cn=policies,cn=system,DC=child,DC=corp,DC=local;0]"),
+            None,
+        );
+
+        let root = tempfile::tempdir().unwrap();
+        let policies = root.path().join("SYSVOL/domain/Policies");
+        let mut folders = vec![
+            sysvol::read_folder(
+                &default_gpo_folder(&policies, DDP, 3),
+                &guid_key(DDP),
+                "SYSVOL",
+                "",
+            ),
+            sysvol::read_folder(
+                &default_gpo_folder(&policies, DDCP, 1),
+                &guid_key(DDCP),
+                "SYSVOL",
+                "",
+            ),
+        ];
+        // the Group Policy cache of a child.corp.local computer
+        let cache = root
+            .path()
+            .join("PC9/Windows/System32/GroupPolicy/DataStore/0/sysvol/child.corp.local/Policies");
+        folders.push(sysvol::read_folder(
+            &default_gpo_folder(&cache, DDP, 5),
+            &guid_key(DDP),
+            "GP cache on PC9",
+            "PC9",
+        ));
+        assert!(folders.iter().all(|f| f.problems.is_empty()));
+
+        let machine = |dn: &str| hosts::Scope {
+            scope: "Machine".into(),
+            dn: Some(dn.into()),
+            ..hosts::Scope::default()
+        };
+        let state = |domain: &str, key: &str, version: u32| hosts::Applied {
+            scope: "Machine".into(),
+            list: "State".into(),
+            domain: domain.into(),
+            key: guid_key(key),
+            gpo: format!("{{{key}}}"),
+            version: Some(version),
+            access_denied: Some(false),
+            ..hosts::Applied::default()
+        };
+        let index = HostIndex {
+            hosts: vec![
+                hosts::Host {
+                    computer: "PC1".into(),
+                    scopes: vec![machine("CN=PC1,OU=Desktops,DC=corp,DC=local")],
+                    applied: vec![state("corp.local", DDP, 0xffff_0003)],
+                    ..hosts::Host::default()
+                },
+                hosts::Host {
+                    computer: "PC9".into(),
+                    scopes: vec![machine("CN=PC9,OU=Desktops,DC=child,DC=corp,DC=local")],
+                    applied: vec![
+                        state("child.corp.local", DDP, 0xffff_0005),
+                        // no domain recorded: the computer's own
+                        state("", "99999999-9999-9999-9999-999999999999", 0xffff_0001),
+                    ],
+                    ..hosts::Host::default()
+                },
+            ],
+        };
+
+        let out = root.path().join("out");
+        std::fs::create_dir(&out).unwrap();
+        let db = Database {
+            dir: &b.dir,
+            header: None,
+            logs: &[],
+            shown: "ntds.dit".into(),
+        };
+        let mut summary = Summary::default();
+        write_report(
+            &db,
+            &folders,
+            &index,
+            Some(&out),
+            &GpoAnalysisOptions::default(),
+            &mut summary,
+        )
+        .unwrap();
+
+        let gpos = read_table(&out, "GPOs");
+        let gpo = |domain: &str, guid: &str| {
+            gpos.iter()
+                .find(|r| r["Domain"] == domain && r["GUID"] == format!("{{{guid}}}"))
+                .unwrap()
+                .clone()
+        };
+        // this domain's GPOs are matched with their own folders, not the copies' GUIDs
+        let own = gpo("corp.local", DDCP);
+        assert_eq!(own["PartialReplica"], "false");
+        assert_eq!(own["SysvolVersion"], "1");
+        assert_eq!(own["VersionMismatch"], "No");
+        assert_eq!(own["UnregisteredExtensions"], "");
+        assert!(
+            !own["Tags"].contains("UnregisteredExtension"),
+            "{}",
+            own["Tags"]
+        );
+        assert_eq!(own["AffectedComputers"], "1");
+        let own = gpo("corp.local", DDP);
+        assert_eq!(own["UnregisteredExtensions"], "");
+        assert_eq!(own["Tags"], "");
+        assert_eq!(own["CacheVersions"], "", "the cache is child.corp.local's");
+        assert_eq!(own["HostsApplied"], "1");
+        assert_eq!(own["HostsNotListed"], "0", "PC9 is in another domain");
+        assert_eq!(own["HostVersions"], "PC1=3");
+        // the global catalog's copies: listed, not compared
+        for guid in [DDP, DDCP] {
+            let copy = gpo("child.corp.local", guid);
+            assert_eq!(copy["PartialReplica"], "true");
+            assert_eq!(copy["Tags"], "PartialReplica");
+            assert_eq!(copy["SysvolFolder"], "");
+            assert_eq!(copy["SysvolCopies"], "");
+            assert_eq!(copy["UnregisteredExtensions"], "");
+            assert_eq!(copy["AffectedUsers"], "");
+            assert_eq!(copy["HostsApplied"], "");
+        }
+
+        let orphans = read_table(&out, "Orphans");
+        assert!(orphans.is_empty(), "{orphans:?}");
+
+        let applied = read_table(&out, "AppliedOnHosts");
+        let on = |host: &str, guid: &str| {
+            applied
+                .iter()
+                .find(|r| r["Host"] == host && r["GPO-GUID"] == format!("{{{guid}}}"))
+                .unwrap()
+                .clone()
+        };
+        let pc1 = on("PC1", DDP);
+        assert_eq!(
+            (pc1["Domain"].as_str(), pc1["InAD"].as_str()),
+            ("corp.local", "Yes")
+        );
+        assert_eq!(pc1["VersionStatus"], "Same as AD");
+        for guid in [DDP, "99999999-9999-9999-9999-999999999999"] {
+            let pc9 = on("PC9", guid);
+            assert_eq!(pc9["Domain"], "child.corp.local");
+            assert_eq!(pc9["InAD"], "Other domain (not analyzed)");
+            assert_eq!(pc9["AD-Version"], "");
+        }
+
+        let links = read_table(&out, "Links");
+        let child_link = links
+            .iter()
+            .find(|r| r["ContainerDN"] == "DC=child,DC=corp,DC=local")
+            .unwrap();
+        assert_eq!(child_link["ContainerType"], "Domain");
+        assert_eq!(child_link["PartialReplica"], "true");
+        assert_eq!(child_link["Target"], "GPO");
+        assert!(child_link["Applies"].starts_with("Not analyzed"));
+        let own_link = links
+            .iter()
+            .find(|r| r["ContainerDN"] == "DC=corp,DC=local")
+            .unwrap();
+        assert_eq!(own_link["PartialReplica"], "false");
+        assert_eq!(own_link["Applies"], "Yes");
+
+        let affected = read_table(&out, "Affected");
+        let pc1 = affected
+            .iter()
+            .find(|r| r["AccountName"] == "PC1$" && r["GPO-GUID"] == format!("{{{DDP}}}"))
+            .unwrap();
+        assert_eq!(pc1["HostEvidence"], "Confirmed applied");
+        assert_eq!(summary.orphaned_links, 0);
     }
 }

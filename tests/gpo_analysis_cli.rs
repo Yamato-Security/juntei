@@ -476,7 +476,7 @@ fn options_and_refusals() {
     std::fs::write(&bogus, vec![0u8; 8192]).unwrap();
     let r = run(&["gpo-analysis", "-f", arg(&bogus), "-K"]);
     assert_eq!(r.code, 1);
-    assert!(r.out.contains("Could not analyse"), "{}", r.out);
+    assert!(r.out.contains("Could not analyze"), "{}", r.out);
 }
 
 /// auto-parse finds the domain controller's database and SYSVOL, puts the tables under

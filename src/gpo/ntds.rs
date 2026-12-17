@@ -651,20 +651,21 @@ pub fn read(data: &[u8]) -> Result<Directory, String> {
         }
     }
 
-    // Writable domain naming contexts: a crossRef flagged as a domain (FLAG_CR_NTDS_DOMAIN)
-    // whose nCName is a writable NC head here. Other domainDNS heads (DomainDnsZones, a global
-    // catalog's read-only copies of other domains) are containers.
+    // Domain naming contexts: a crossRef flagged as a domain (FLAG_CR_NTDS_DOMAIN) whose
+    // nCName is an NC head here. The domain controller's own domain is writable (instanceType
+    // 4); a global catalog also holds read-only partial copies of the forest's other domains.
+    // Other domainDNS heads (DomainDnsZones, ForestDnsZones) are containers.
     let mut domain_of_nc: HashMap<u32, u32> = HashMap::new();
     for cr in cross_refs.iter().filter(|c| c.system_flags & 2 != 0) {
         let Some(&object) = dir.by_dnt.get(&cr.nc) else {
             continue;
         };
-        let writable = pending[object as usize]
-            .instance_type
-            .is_some_and(|t| t & 5 == 5);
-        if !writable || dir.objects[object as usize].phantom {
+        if dir.objects[object as usize].phantom {
             continue;
         }
+        let Some(partial) = domain_replica(pending[object as usize].instance_type) else {
+            continue;
+        };
         let (sid, fsmo) = nc_heads.get(&cr.nc).cloned().unwrap_or((None, None));
         domain_of_nc.insert(cr.nc, dir.domains.len() as u32);
         dir.domains.push(Domain {
@@ -676,9 +677,10 @@ pub fn read(data: &[u8]) -> Result<Directory, String> {
             netbios: cr.netbios.clone(),
             sid,
             pdc_computer: fsmo.and_then(|d| dir.by_dnt.get(&d).copied()),
+            partial,
         });
     }
-    if dir.domains.is_empty() {
+    if dir.domains.iter().all(|d| d.partial) {
         problems.push(
             "No writable domain naming context was found (no crossRef flagged as a domain): GPOs are listed, but scope can't be resolved".into(),
         );
@@ -867,9 +869,33 @@ fn security(bytes: &[u8]) -> Result<Security, String> {
     })
 }
 
+/// How the database holds a domain naming context, from its head's instanceType
+/// ([MS-ADTS] 6.1.1.2.1.1.2.1): `Some(false)` writable (the domain controller's own domain),
+/// `Some(true)` a global catalog's read-only partial replica, `None` not an NC head.
+fn domain_replica(instance_type: Option<i64>) -> Option<bool> {
+    const NC_HEAD: i64 = 1;
+    const WRITE: i64 = 4;
+    let t = instance_type?;
+    (t & NC_HEAD != 0).then_some(t & WRITE == 0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn writable_domains_and_partial_replicas() {
+        // the domain controller's own domain: NC head, writable (and the NC above it held)
+        assert_eq!(domain_replica(Some(5)), Some(false));
+        assert_eq!(domain_replica(Some(13)), Some(false));
+        // a global catalog's copy of another domain: NC head, not writable
+        assert_eq!(domain_replica(Some(1)), Some(true));
+        assert_eq!(domain_replica(Some(9)), Some(true));
+        // ordinary objects
+        assert_eq!(domain_replica(Some(4)), None);
+        assert_eq!(domain_replica(Some(0)), None);
+        assert_eq!(domain_replica(None), None);
+    }
 
     fn header_page(state: u32) -> Vec<u8> {
         let mut page = vec![0u8; 4096];

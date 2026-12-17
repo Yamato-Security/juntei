@@ -34,6 +34,8 @@ use std::path::{Path, PathBuf};
 pub struct Applied {
     /// `Machine`, or the user's SID.
     pub scope: String,
+    /// The GPO's domain as the entry records it (lower case), empty when it doesn't.
+    pub domain: String,
     /// `State`, `History`, `Shadow`, `DataStore` or `User History`.
     pub list: String,
     /// The client-side extension of a History or Shadow list.
@@ -112,6 +114,27 @@ impl Host {
             .find(|s| s.scope == "Machine")
             .and_then(|s| s.dn.as_deref())
     }
+
+    /// The computer's own domain, from its DN at the last processing.
+    pub fn domain(&self) -> String {
+        self.machine_dn()
+            .and_then(super::model::dn_domain)
+            .unwrap_or_default()
+    }
+
+    /// The domain of an entry's GPO: as the entry records it, else the computer's own.
+    pub fn entry_domain(&self, entry: &Applied) -> String {
+        if entry.domain.is_empty() {
+            self.domain()
+        } else {
+            entry.domain.clone()
+        }
+    }
+}
+
+/// Whether two domains (lower-case DNS names, empty when unknown) can be the same.
+fn same_domain(a: &str, b: &str) -> bool {
+    a.is_empty() || b.is_empty() || a == b
 }
 
 /// Whether a computer's evidence confirms that a GPO applied.
@@ -139,7 +162,13 @@ fn version_status(host: Option<u32>, ad: Option<u32>) -> String {
 }
 
 impl HostIndex {
-    fn judge(&self, matches: &[(&Host, &str)], key: &str, ad: Option<u32>) -> Confirmation {
+    fn judge(
+        &self,
+        matches: &[(&Host, &str)],
+        domain: &str,
+        key: &str,
+        ad: Option<u32>,
+    ) -> Confirmation {
         if matches.is_empty() {
             return Confirmation {
                 evidence: "No host evidence".into(),
@@ -156,10 +185,11 @@ impl HostIndex {
             if entries.is_empty() {
                 continue;
             }
-            let state = entries.iter().find(|a| a.list == "State" && a.key == key);
+            let this = |a: &&&Applied| a.key == key && same_domain(&host.entry_domain(a), domain);
+            let state = entries.iter().find(|a| a.list == "State" && this(a));
             let other = entries
                 .iter()
-                .find(|a| !matches!(a.list.as_str(), "State" | "DataStore") && a.key == key);
+                .find(|a| !matches!(a.list.as_str(), "State" | "DataStore") && this(a));
             let (status, version) = match (state, other) {
                 (Some(s), _) => (
                     match s.status() {
@@ -213,6 +243,7 @@ impl HostIndex {
         &self,
         dn: &str,
         name: &str,
+        domain: &str,
         key: &str,
         ad: Option<u32>,
     ) -> Confirmation {
@@ -230,13 +261,19 @@ impl HostIndex {
                 .map(|h| (h, "Machine"))
                 .collect();
         }
-        self.judge(&matches, key, ad)
+        self.judge(&matches, domain, key, ad)
     }
 
     /// For a user (by SID) and a GPO's user half, on every computer the user's state is on.
-    pub fn confirm_user(&self, sid: &str, key: &str, ad: Option<u32>) -> Confirmation {
+    pub fn confirm_user(
+        &self,
+        sid: &str,
+        domain: &str,
+        key: &str,
+        ad: Option<u32>,
+    ) -> Confirmation {
         if sid.is_empty() {
-            return self.judge(&[], key, ad);
+            return self.judge(&[], domain, key, ad);
         }
         let matches: Vec<(&Host, &str)> = self
             .hosts
@@ -244,15 +281,18 @@ impl HostIndex {
             .filter(|h| h.applied.iter().any(|a| a.scope.eq_ignore_ascii_case(sid)))
             .map(|h| (h, sid))
             .collect();
-        self.judge(&matches, key, ad)
+        self.judge(&matches, domain, key, ad)
     }
 
-    /// Every GPO key a host lists, with the hosts that list it.
-    pub fn listed_keys(&self) -> HashMap<String, Vec<String>> {
-        let mut out: HashMap<String, Vec<String>> = HashMap::new();
+    /// Every GPO a host lists, by its domain (lower case, empty when unknown) and GUID, with
+    /// the hosts that list it.
+    pub fn listed_keys(&self) -> HashMap<(String, String), Vec<String>> {
+        let mut out: HashMap<(String, String), Vec<String>> = HashMap::new();
         for host in &self.hosts {
             for a in host.applied.iter().filter(|a| !a.key.is_empty()) {
-                let hosts = out.entry(a.key.clone()).or_default();
+                let hosts = out
+                    .entry((host.entry_domain(a), a.key.clone()))
+                    .or_default();
                 if !hosts.contains(&host.computer) {
                     hosts.push(host.computer.clone());
                 }
@@ -337,8 +377,20 @@ pub fn add_registry_rows(host: &mut Host, rows: &[Value]) {
                     .as_str()
                     .map(describe_extension)
                     .unwrap_or_default();
+                // the GPO's DN, else the domain its SYSVOL path names (a DNS name), else the
+                // domain of the container that linked it
+                let domain = super::model::dn_domain(&text(r, "DSPath"))
+                    .or_else(|| {
+                        r["Domain"]
+                            .as_str()
+                            .filter(|d| d.contains('.'))
+                            .map(str::to_ascii_lowercase)
+                    })
+                    .or_else(|| super::model::dn_domain(&text(r, "Link")))
+                    .unwrap_or_default();
                 host.applied.push(Applied {
                     scope: scope.clone(),
+                    domain,
                     list: list.to_owned(),
                     extension,
                     entry: text(r, "KeyPath")
@@ -506,6 +558,7 @@ pub fn read_host(root: &Path, shown: &str) -> Host {
 
 #[cfg(test)]
 mod tests {
+    use super::super::model::dn_domain;
     use super::*;
 
     fn applied(scope: &str, list: &str, key: &str, version: u32) -> Applied {
@@ -547,48 +600,101 @@ mod tests {
     fn host_lists_confirm_deny_or_miss() {
         let idx = index();
         let dn = "cn=pc1,ou=sales,dc=corp,dc=local";
-        let c = idx.confirm_computer(dn, "PC1", "G1", Some(3));
+        let c = idx.confirm_computer(dn, "PC1", "corp.local", "G1", Some(3));
         assert_eq!(c.evidence, "Confirmed applied");
         assert_eq!(c.host_version, Some(3));
         assert_eq!(c.version_status, "Same as AD");
-        let c = idx.confirm_computer(dn, "PC1", "G1", Some(5));
+        let c = idx.confirm_computer(dn, "PC1", "corp.local", "G1", Some(5));
         assert_eq!(c.version_status, "Older than AD (host 3, AD 5)");
         assert_eq!(
-            idx.confirm_computer(dn, "", "G2", Some(1)).evidence,
+            idx.confirm_computer(dn, "", "corp.local", "G2", Some(1))
+                .evidence,
             "Denied on host (security filtering)"
         );
         assert_eq!(
-            idx.confirm_computer(dn, "", "G3", Some(1)).evidence,
+            idx.confirm_computer(dn, "", "corp.local", "G3", Some(1))
+                .evidence,
             "Denied on host (WMI filter)"
         );
         assert_eq!(
-            idx.confirm_computer(dn, "", "G4", Some(2)).evidence,
+            idx.confirm_computer(dn, "", "corp.local", "G4", Some(2))
+                .evidence,
             "Applied earlier (extension history only)"
         );
         assert_eq!(
-            idx.confirm_computer(dn, "", "G9", Some(1)).evidence,
+            idx.confirm_computer(dn, "", "corp.local", "G9", Some(1))
+                .evidence,
             "Not in the host's applied list"
         );
         // another computer: no evidence; a DN match beats a name match
         assert_eq!(
-            idx.confirm_computer("CN=PC2,DC=corp,DC=local", "PC2", "G1", None)
+            idx.confirm_computer("CN=PC2,DC=corp,DC=local", "PC2", "corp.local", "G1", None)
                 .evidence,
             "No host evidence"
         );
         assert_eq!(
-            idx.confirm_computer("CN=PC1,OU=Other,DC=corp,DC=local", "PC1", "G1", None)
-                .evidence,
+            idx.confirm_computer(
+                "CN=PC1,OU=Other,DC=corp,DC=local",
+                "PC1",
+                "corp.local",
+                "G1",
+                None
+            )
+            .evidence,
             "No host evidence"
         );
-        let u = idx.confirm_user("S-1-5-21-1-2-3-1101", "G1", Some(2));
+        let u = idx.confirm_user("S-1-5-21-1-2-3-1101", "corp.local", "G1", Some(2));
         assert_eq!(u.evidence, "Confirmed applied");
         assert_eq!(u.host_version, Some(2));
         assert_eq!(u.hosts, "PC1: Confirmed applied");
         assert_eq!(
-            idx.confirm_user("S-1-5-21-1-2-3-9999", "G1", None).evidence,
+            idx.confirm_user("S-1-5-21-1-2-3-9999", "corp.local", "G1", None)
+                .evidence,
             "No host evidence"
         );
-        assert_eq!(idx.listed_keys()["G1"], ["PC1"]);
+        assert_eq!(
+            idx.listed_keys()[&("corp.local".to_owned(), "G1".to_owned())],
+            ["PC1"]
+        );
+    }
+
+    /// Every domain's default GPOs have the same GUIDs: a computer's entry for its own domain's
+    /// Default Domain Policy doesn't confirm another domain's.
+    #[test]
+    fn entries_are_matched_by_domain_and_guid() {
+        const DDP: &str = "31B2F340-016D-11D2-945F-00C04FB984F9";
+        let mut own = applied("Machine", "State", DDP, 0xffff_0003);
+        own.domain = dn_domain("LDAP://CN=Machine,cn={31B2F340-016D-11D2-945F-00C04FB984F9},cn=policies,cn=system,DC=child,DC=corp,DC=local").unwrap();
+        let unnamed = applied("Machine", "History", "G7", 0xffff_0001);
+        let host = Host {
+            computer: "PC9".into(),
+            scopes: vec![Scope {
+                scope: "Machine".into(),
+                dn: Some("CN=PC9,OU=Desktops,DC=child,DC=corp,DC=local".into()),
+                ..Scope::default()
+            }],
+            applied: vec![own, unnamed],
+            ..Host::default()
+        };
+        assert_eq!(host.domain(), "child.corp.local");
+        // an entry without a domain is the computer's own domain's
+        assert_eq!(host.entry_domain(&host.applied[1]), "child.corp.local");
+        let idx = HostIndex { hosts: vec![host] };
+        let dn = "CN=PC9,OU=Desktops,DC=child,DC=corp,DC=local";
+        assert_eq!(
+            idx.confirm_computer(dn, "PC9", "child.corp.local", DDP, Some(3))
+                .evidence,
+            "Confirmed applied"
+        );
+        assert_eq!(
+            idx.confirm_computer(dn, "PC9", "corp.local", DDP, Some(3))
+                .evidence,
+            "Not in the host's applied list"
+        );
+        let listed = idx.listed_keys();
+        assert_eq!(listed.len(), 2);
+        assert!(listed.contains_key(&("child.corp.local".to_owned(), DDP.to_owned())));
+        assert!(!listed.contains_key(&("corp.local".to_owned(), DDP.to_owned())));
     }
 
     /// A collected computer with the Group Policy state of the public Windows Server 2012 R2
@@ -757,18 +863,31 @@ mod tests {
         let dn = "CN=CITADEL-DC01,OU=Domain Controllers,DC=C137,DC=local";
         let key = "31B2F340-016D-11D2-945F-00C04FB984F9";
         assert_eq!(
-            index.confirm_computer(dn, "", key, Some(3)).evidence,
+            index
+                .confirm_computer(dn, "", "c137.local", key, Some(3))
+                .evidence,
             "Confirmed applied"
         );
         assert_eq!(
             index
-                .confirm_computer(dn, "", "D4FC302A-E668-4E39-B591-8727A952E04C", Some(1))
+                .confirm_computer(
+                    dn,
+                    "",
+                    "c137.local",
+                    "D4FC302A-E668-4E39-B591-8727A952E04C",
+                    Some(1)
+                )
                 .evidence,
             "Denied on host (WMI filter)"
         );
         assert_eq!(
             index
-                .confirm_user(sid, "AAAAAAAA-0000-0000-0000-000000000001", Some(2))
+                .confirm_user(
+                    sid,
+                    "c137.local",
+                    "AAAAAAAA-0000-0000-0000-000000000001",
+                    Some(2)
+                )
                 .evidence,
             "Applied earlier (extension history only)"
         );

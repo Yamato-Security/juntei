@@ -323,7 +323,7 @@ pub struct AffectedRow {
 }
 
 /// Counts per GPO, written to the GPOs table whatever the Affected table holds.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct GpoCounts {
     pub in_scope_users: u64,
     pub in_scope_computers: u64,
@@ -370,22 +370,56 @@ struct Candidate {
 pub struct Context<'a> {
     pub dir: &'a Directory,
     /// GPT.INI version per GPO key, when SYSVOL was read.
-    pub sysvol_versions: &'a HashMap<String, u32>,
+    /// GPT.INI version per GPO (by its object index), when SYSVOL was read.
+    pub sysvol_versions: &'a HashMap<u32, u32>,
     pub hosts: &'a HostIndex,
     /// The most Affected rows per GPO; `None` for all, `Some(0)` for none.
     pub limit: Option<u64>,
     /// Notes for a GPO's half (by GPO key and `Computer` or `User`): what SYSVOL and AD
     /// disagree on.
-    pub half_notes: &'a HashMap<(String, &'static str), String>,
+    pub half_notes: &'a HashMap<(u32, &'static str), String>,
 }
 
-/// The GPO a gPLink entry names: a live GPO of that GUID (in the domain the DN names, when
-/// several domains have one).
-pub fn gpo_index(dir: &Directory) -> HashMap<String, usize> {
-    let mut index = HashMap::new();
+/// The live GPOs by domain and GUID. Every domain has its own Default Domain Policy and Default
+/// Domain Controllers Policy with the same GUIDs, so a GUID alone doesn't name a GPO.
+#[derive(Default)]
+pub struct GpoIndex {
+    by_domain: HashMap<(String, String), usize>,
+    by_guid: HashMap<String, Vec<usize>>,
+}
+
+impl GpoIndex {
+    /// The GPO of `guid` in `domain` (lower-case DNS name), or of unknown domain; with an empty
+    /// domain, the only GPO of that GUID.
+    pub fn find(&self, domain: &str, guid: &str) -> Option<usize> {
+        if domain.is_empty() {
+            return match self.by_guid.get(guid).map(Vec::as_slice) {
+                Some([only]) => Some(*only),
+                _ => None,
+            };
+        }
+        self.by_domain
+            .get(&(domain.to_owned(), guid.to_owned()))
+            .or_else(|| self.by_domain.get(&(String::new(), guid.to_owned())))
+            .copied()
+    }
+
+    /// The GPO a gPLink entry names: in its DN's domain, else in the linking container's.
+    pub fn of_link(&self, entry: &LinkEntry, container_domain: &str) -> Option<usize> {
+        let domain = dn_domain(&entry.dn).unwrap_or_else(|| container_domain.to_owned());
+        self.find(&domain, &entry.guid)
+    }
+}
+
+pub fn gpo_index(dir: &Directory) -> GpoIndex {
+    let mut index = GpoIndex::default();
     for (i, gpo) in dir.gpos.iter().enumerate() {
         if !dir.object(gpo.object).deleted {
-            index.entry(gpo.key()).or_insert(i);
+            index
+                .by_domain
+                .entry((dir.gpo_domain(gpo), gpo.key()))
+                .or_insert(i);
+            index.by_guid.entry(gpo.key()).or_default().push(i);
         }
     }
     index
@@ -537,11 +571,20 @@ pub fn resolve(
         if object.deleted || object.phantom {
             continue;
         }
-        let Some(domain) = object.domain.and_then(|d| dir.domains.get(d as usize)) else {
+        // A global catalog's copy of another domain holds only some attributes of its
+        // accounts: their scope isn't resolved.
+        let Some(domain) = object
+            .domain
+            .and_then(|d| dir.domains.get(d as usize))
+            .filter(|d| !d.partial)
+        else {
             continue;
         };
         let soms = soms_above(dir, object_index, domain.object);
-        let candidates = candidates(&soms, &links, &index);
+        let candidates: Vec<Candidate> = candidates(&soms, &links, &index, &domain.key())
+            .into_iter()
+            .filter(|c| !dir.is_partial(dir.gpos[c.gpo].object))
+            .collect();
         if candidates.is_empty() {
             continue;
         }
@@ -567,7 +610,7 @@ pub fn resolve(
                 c.half_disabled += 1;
                 continue;
             }
-            let sysvol = ctx.sysvol_versions.get(&gpo.key()).map(|v| match half {
+            let sysvol = ctx.sysvol_versions.get(&gpo.object).map(|v| match half {
                 Half::User => v >> 16,
                 Half::Computer => v & 0xffff,
             });
@@ -650,7 +693,7 @@ pub fn resolve(
             if dc && half == Half::Computer {
                 notes.push("Domain controller".into());
             }
-            if let Some(note) = ctx.half_notes.get(&(gpo.key(), half.label())) {
+            if let Some(note) = ctx.half_notes.get(&(gpo.object, half.label())) {
                 notes.push(note.clone());
             }
             match &p.wmi {
@@ -685,10 +728,14 @@ pub fn resolve(
                 Half::Computer => ctx.hosts.confirm_computer(
                     &dn,
                     row.sam.trim_end_matches('$'),
+                    &dir.gpo_domain(gpo),
                     &gpo.key(),
                     ad_version,
                 ),
-                Half::User => ctx.hosts.confirm_user(&row.sid, &gpo.key(), ad_version),
+                Half::User => {
+                    ctx.hosts
+                        .confirm_user(&row.sid, &dir.gpo_domain(gpo), &gpo.key(), ad_version)
+                }
             };
             if row.status == "Applies" {
                 match row.host.evidence.as_str() {
@@ -723,7 +770,8 @@ pub fn resolve(
 fn candidates(
     soms: &[u32],
     links: &HashMap<u32, (Vec<LinkEntry>, bool)>,
-    index: &HashMap<String, usize>,
+    index: &GpoIndex,
+    domain: &str,
 ) -> Vec<Candidate> {
     let mut enforced = Vec::new();
     let mut normal = Vec::new();
@@ -738,7 +786,7 @@ fn candidates(
             if entry.disabled() || entry.options.is_none() {
                 continue;
             }
-            let Some(&gpo) = index.get(&entry.guid) else {
+            let Some(gpo) = index.of_link(entry, domain) else {
                 continue;
             };
             let candidate = Candidate {
@@ -838,6 +886,7 @@ pub(crate) mod tests {
                 netbios: Some("CORP".into()),
                 sid: Some(DOMAIN_SID.into()),
                 pdc_computer: None,
+                partial: false,
             });
             let mut b = Builder { dir };
             // the groups every domain has
@@ -873,10 +922,33 @@ pub(crate) mod tests {
                 .into(),
                 deleted: false,
                 phantom: false,
-                domain: Some(0),
+                domain: self.dir.objects[parent as usize].domain,
             });
             self.dir.by_dnt.insert(100 + i, i);
             i
+        }
+
+        /// Another domain of the forest below `parent` (a `DC=` object): its head object and
+        /// its index in [`Directory::domains`]. A global catalog holds it as a partial replica.
+        pub(crate) fn domain(
+            &mut self,
+            parent: u32,
+            rdn: &str,
+            dns_name: &str,
+            sid: &str,
+            partial: bool,
+        ) -> u32 {
+            let head = self.object(parent, "DC", rdn, Kind::Domain);
+            self.dir.objects[head as usize].class = "domainDNS".into();
+            self.dir.objects[head as usize].domain = Some(self.dir.domains.len() as u32);
+            self.dir.domains.push(Domain {
+                object: head,
+                dns_name: dns_name.into(),
+                sid: Some(sid.into()),
+                partial,
+                ..Domain::default()
+            });
+            head
         }
 
         pub(crate) fn ou(&mut self, parent: u32, name: &str) -> u32 {
@@ -959,7 +1031,13 @@ pub(crate) mod tests {
 
         /// A GPO with the default permissions (Authenticated Users: Read and Apply).
         pub(crate) fn gpo(&mut self, guid: &str, name: &str, version: u32) -> usize {
-            let policies = self.object(1, "CN", "Policies", Kind::Container);
+            self.gpo_in(1, guid, name, version)
+        }
+
+        /// A GPO in the domain whose head is `head`.
+        pub(crate) fn gpo_in(&mut self, head: u32, guid: &str, name: &str, version: u32) -> usize {
+            let system = self.object(head, "CN", "System", Kind::Container);
+            let policies = self.object(system, "CN", "Policies", Kind::Container);
             let object = self.object(policies, "CN", &format!("{{{guid}}}"), Kind::Gpo);
             self.dir.gpos.push(Gpo {
                 object,
@@ -1032,7 +1110,7 @@ pub(crate) mod tests {
 
     pub(crate) fn run_with(
         b: &Builder,
-        sysvol: &HashMap<String, u32>,
+        sysvol: &HashMap<u32, u32>,
         limit: Option<u64>,
     ) -> (Vec<AffectedRow>, Vec<GpoCounts>) {
         let hosts = HostIndex::default();
@@ -1174,7 +1252,7 @@ pub(crate) mod tests {
                 .all(|r| r.half == if r.sam == "alice" { "User" } else { "Computer" })
         );
         // a user version in GPT.INI makes the half not empty
-        let sysvol = HashMap::from([(G3.to_owned(), (1 << 16) | 4)]);
+        let sysvol = HashMap::from([(b.dir.gpos[empty_user].object, (1 << 16) | 4)]);
         let (rows, _) = run_with(&b, &sysvol, None);
         assert!(
             rows_for(&rows, "alice")
@@ -1441,6 +1519,66 @@ pub(crate) mod tests {
         assert_eq!(rows[0].all_links, "DC=corp,DC=local");
         assert_eq!(counts[0].in_scope_users, 1);
         assert_eq!(counts[0].applies_users, 1);
+    }
+
+    pub(crate) const DDP: &str = "31B2F340-016D-11D2-945F-00C04FB984F9";
+    pub(crate) const CHILD_SID: &str = "S-1-5-21-9-9-9";
+
+    /// A global catalog's partial copy of a child domain whose Default Domain Policy has the
+    /// same GUID as this domain's.
+    #[test]
+    fn partial_replicas_and_default_gpo_guids() {
+        let mut b = Builder::new();
+        let child = b.domain(1, "child", "child.corp.local", CHILD_SID, true);
+        // the child's copy first, as a global catalog often stores it
+        let child_ddp = b.gpo_in(child, DDP, "Default Domain Policy (child)", (1 << 16) | 7);
+        let child_g1 = b.gpo_in(child, G1, "Child policy", (1 << 16) | 1);
+        let own_ddp = b.gpo(DDP, "Default Domain Policy (corp)", (1 << 16) | 3);
+        let branch = b.ou(1, "Branch");
+        b.user(1, "alice", 1101);
+        b.computer(branch, "PC1", 1001);
+        b.principal(
+            child,
+            "carol",
+            Kind::User,
+            &format!("{CHILD_SID}-1105"),
+            Some(513),
+        );
+        b.link(1, &entry(DDP, 0), None);
+        b.link(
+            child,
+            &format!("[LDAP://cn={{{DDP}}},cn=policies,cn=system,DC=child,DC=corp,DC=local;0]"),
+            None,
+        );
+        // a link from this domain to the child's GPO: its settings aren't in this database
+        b.link(
+            branch,
+            &format!("[LDAP://cn={{{G1}}},cn=policies,cn=system,DC=child,DC=corp,DC=local;0]"),
+            None,
+        );
+        assert!(b.dir.is_partial(b.dir.gpos[child_ddp].object));
+        assert_eq!(
+            b.dir.domain_key(b.dir.gpos[child_ddp].object),
+            "child.corp.local"
+        );
+        let index = gpo_index(&b.dir);
+        assert_eq!(index.find("corp.local", DDP), Some(own_ddp));
+        assert_eq!(index.find("child.corp.local", DDP), Some(child_ddp));
+        assert_eq!(index.find("", DDP), None, "two domains have this GUID");
+        assert_eq!(index.find("", G1), Some(child_g1));
+
+        let (rows, counts) = run(&b);
+        assert!(
+            rows.iter()
+                .all(|r| r.gpo_name == "Default Domain Policy (corp)")
+        );
+        assert_eq!(rows_for(&rows, "alice").len(), 1);
+        assert_eq!(rows_for(&rows, "PC1").len(), 1);
+        assert!(rows_for(&rows, "carol").is_empty());
+        assert_eq!(counts[own_ddp].applies_users, 1);
+        assert_eq!(counts[own_ddp].applies_computers, 1);
+        assert_eq!(counts[child_ddp], GpoCounts::default());
+        assert_eq!(counts[child_g1], GpoCounts::default());
     }
 
     #[test]
