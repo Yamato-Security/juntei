@@ -69,6 +69,8 @@ controller เครื่องเดียวกัน และจากค�
 รวมถึงโฟลเดอร์ `System32\GroupPolicy` ดู [ฐานข้อมูลที่อยู่ในสถานะ
 dirty](../commands/gpo-analysis.md#a-dirty-database) สำหรับสำเนาที่ยังไม่ได้เล่นซ้ำล็อก
 
+คีย์เดียวกันยังระบุโฟลเดอร์ของบันทึกธุรกรรม (`Database log files path`) และของเช็กพอยต์ (`DSA Working Directory`) ซึ่งอาจอยู่บนวอลุ่มอื่น ให้เก็บรวบรวมโฟลเดอร์เหล่านี้ด้วย หากข้อมูลที่เก็บรวบรวมมีไฮฟ์ `SYSTEM` Juntei จะพบบันทึกจากที่นั่น
+
 ## การอ่านตาราง { #reading-the-tables }
 
 ### GPOs { #gpos }

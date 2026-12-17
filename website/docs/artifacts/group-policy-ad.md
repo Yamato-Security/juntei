@@ -74,6 +74,8 @@ the database. Collect SYSVOL from the same domain controller, and from the other
 folder. See [A dirty database](../commands/gpo-analysis.md#a-dirty-database) for a copy whose
 logs were not replayed.
 
+The same key names the folders of the transaction logs (`Database log files path`) and of the checkpoint (`DSA Working Directory`), which can be on another volume. Collect them too. When the collection holds the `SYSTEM` hive, Juntei finds the logs there.
+
 ## Reading the tables
 
 ### GPOs

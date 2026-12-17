@@ -31,6 +31,8 @@ Die Protokolle liegen neben der Datenbank und haben einen gemeinsamen Basisnamen
 
 `auto-parse --no-log-replay` verwendet die ursprünglichen Datenbankseiten für Tabellen und die JSONL-Zeitleiste. Mit `-l` durchsucht `ese-recover` nur das angegebene Verzeichnis. Auch mit `-C` lassen sich die Quelldatenbank und ihre Protokolle nicht überschreiben.
 
+Ein Domänencontroller kann seine Protokolle und seinen Checkpoint getrennt von `ntds.dit` ablegen. Sein `SYSTEM`-Hive nennt die Ordner unter `Services\NTDS\Parameters` (`Database log files path` und `DSA Working Directory`). Enthält die Sammlung diesen Hive und liegt `ntds.dit` unter dem Pfad, den er angibt, sucht Juntei in diesen Ordnern auf jedem Volume derselben Sammlung und verwendet einen Ordner nur, wenn er den Protokollstream der Datenbank enthält. Ohne den Hive sucht Juntei in `Windows\Logs`.
+
 Sichern Sie den gesamten Ordner. Juntei verwendet den Protokollstrom, dessen Dateien die Protokollsignatur der
 Datenbank tragen, unabhängig von seinem Basisnamen, und lässt die Dateien jedes anderen Stroms weg.
 

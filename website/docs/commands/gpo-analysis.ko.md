@@ -155,7 +155,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## 더티 데이터베이스 { #a-dirty-database }
 
-최신 그룹 정책 변경 사항은 로그에만 남아 있을 수 있습니다. Juntei는 `Windows\NTDS`와 `Windows\Logs` 순으로 일치하는 로그를 찾아 증거를 변경하지 않고 메모리에서 재생합니다. 안전하게 재생할 수 없거나 `--no-log-replay`를 지정하면 원본 페이지를 읽습니다. 이 경우에도 로그에서 GPO GUID를 검색합니다. GUID만으로는 트랜잭션이 커밋되었다고 단정할 수 없습니다.
+최신 그룹 정책 변경 사항은 로그에만 남아 있을 수 있습니다. Juntei는 `Windows\NTDS`, 도메인 컨트롤러의 레지스트리(`NTDS\Parameters`)가 지정한 폴더, `Windows\Logs` 순으로 일치하는 로그를 찾아 증거를 변경하지 않고 메모리에서 재생합니다. 안전하게 재생할 수 없거나 `--no-log-replay`를 지정하면 원본 페이지를 읽습니다. 이 경우에도 로그에서 GPO GUID를 검색합니다. GUID만으로는 트랜잭션이 커밋되었다고 단정할 수 없습니다.
 
 일관된 사본을 얻으려면 Windows 컴퓨터에서 폴더 전체의 사본을 복구하십시오. 원본 증거에서는 절대로
 실행하지 마십시오.

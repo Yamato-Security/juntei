@@ -73,6 +73,8 @@ C:\Windows\System32\GroupPolicy\
 بهما ومجلد `System32\GroupPolicy`. وراجع [قاعدة بيانات غير متسقة](../commands/gpo-analysis.md#a-dirty-database)
 بشأن النسخة التي لم يُعَد تشغيل سجلاتها.
 
+يحدد المفتاح نفسه مجلدي سجلات المعاملات (`Database log files path`) ونقطة التحقق (`DSA Working Directory`)، وقد يكونان على وحدة تخزين أخرى. اجمعهما أيضًا. إذا احتوت البيانات المجمعة على خلية `SYSTEM`، يجد Juntei السجلات هناك.
+
 ## قراءة الجداول { #reading-the-tables }
 
 ### GPOs { #gpos }

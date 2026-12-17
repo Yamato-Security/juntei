@@ -66,6 +66,8 @@ C:\Windows\System32\GroupPolicy\
 `NTUSER.DAT` 登錄區（連同其交易記錄檔）以及其 `System32\GroupPolicy` 資料夾。記錄檔未經重播的副本，請參閱
 [dirty 資料庫](../commands/gpo-analysis.md#a-dirty-database)。
 
+同一個機碼也記錄了交易記錄檔的資料夾（`Database log files path`）和檢查點的資料夾（`DSA Working Directory`），它們可能位於其他磁碟區。請一併收集。若收集資料中有 `SYSTEM` 登錄區，Juntei 會從中找到記錄檔。
+
 ## 判讀資料表 { #reading-the-tables }
 
 ### GPOs { #gpos }

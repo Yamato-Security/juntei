@@ -71,6 +71,8 @@ C:\Windows\System32\GroupPolicy\
 로그와 함께, 그리고 `System32\GroupPolicy` 폴더를 수집하십시오. 로그가 재생되지 않은 사본에 대해서는
 [더티 데이터베이스](../commands/gpo-analysis.md#a-dirty-database)를 참조하십시오.
 
+같은 키에는 트랜잭션 로그 폴더(`Database log files path`)와 체크포인트 폴더(`DSA Working Directory`)도 기록되며, 다른 볼륨에 있을 수 있습니다. 이 폴더도 수집하십시오. 수집된 데이터에 `SYSTEM` 하이브가 있으면 Juntei가 여기서 로그를 찾습니다.
+
 ## 테이블 읽기 { #reading-the-tables }
 
 ### GPOs { #gpos }

@@ -40,6 +40,8 @@ C:\Windows\System32\GroupPolicy\
 
 データベースのフォルダーは異なる場合があります (そのパスは、ドメイン コントローラーの `SYSTEM` ハイブの `Services\NTDS\Parameters` にあります)。フォルダー全体を収集してください。データベースはドメイン コントローラーの稼働中は開かれたままで、最新の変更は、データベースに書き込まれるまでトランザクション ログにしか存在しません。SYSVOL は同じドメイン コントローラーから収集し、ほかのコンピューターからは、`SOFTWARE` ハイブと `NTUSER.DAT` ハイブをそのトランザクション ログとともに、また `System32\GroupPolicy` フォルダーを収集してください。ログが再生されていないコピーについては、[ダーティなデータベース](../commands/gpo-analysis.md#a-dirty-database) を参照してください。
 
+同じキーには、トランザクション ログのフォルダー (`Database log files path`) とチェックポイントのフォルダー (`DSA Working Directory`) も記録されており、別のボリュームにある場合があります。これらも収集してください。収集したデータに `SYSTEM` ハイブがあれば、Juntei はそこからログを見つけます。
+
 ## テーブルの読み方 { #reading-the-tables }
 
 ### GPOs { #gpos }

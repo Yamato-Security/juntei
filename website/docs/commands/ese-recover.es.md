@@ -31,6 +31,8 @@ Los registros están junto a la base de datos y comparten un nombre base de tres
 
 `auto-parse --no-log-replay` usa las páginas originales para las tablas y la cronología JSONL. Con `-l`, `ese-recover` solo busca en el directorio indicado. Ni siquiera con `-C` se pueden sobrescribir la base de datos de origen ni sus registros.
 
+Un controlador de dominio puede guardar sus registros y su punto de control lejos de `ntds.dit`. Su hive `SYSTEM` indica sus carpetas en `Services\NTDS\Parameters` (`Database log files path` y `DSA Working Directory`). Si la colección contiene ese hive y `ntds.dit` está en la ruta que indica, Juntei busca en esas carpetas, en cualquier volumen de la misma colección, y solo usa una carpeta si contiene el flujo de registros de la base de datos. Sin el hive, Juntei busca en `Windows\Logs`.
+
 Recopile toda la carpeta. Juntei usa el flujo de registros cuyos archivos llevan la firma de registro de la base de
 datos, sea cual sea su nombre base, y descarta los archivos de cualquier otro flujo.
 
