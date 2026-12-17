@@ -176,7 +176,10 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
 
     let total: u64 = databases
         .iter()
-        .map(|d| d.metadata().map_or(0, |m| m.len()))
+        .map(|d| {
+            d.metadata()
+                .map_or(0, |m| crate::image_files::len(d, m.len()))
+        })
         .sum();
     p_label(
         no_color,

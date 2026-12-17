@@ -465,3 +465,95 @@ fn options_and_refusals() {
     assert_eq!(r.code, 1);
     assert!(r.out.contains("Could not analyse"), "{}", r.out);
 }
+
+/// auto-parse finds the domain controller's database and SYSVOL, puts the tables under
+/// LateralMovement, converts their times with -Z, and super-timeline labels their events.
+#[test]
+fn auto_parse_and_super_timeline() {
+    let temp = tempfile::tempdir().unwrap();
+    let evidence = temp.path().join("evidence");
+    let windows = evidence.join("CITADEL-DC01/C/Windows");
+    std::fs::create_dir_all(windows.join("System32")).unwrap();
+    unpack(&windows.join("NTDS"));
+    sysvol(&evidence.join("CITADEL-DC01/C"));
+    let out = temp.path().join("parsed");
+    let r = run(&[
+        "auto-parse",
+        "-d",
+        arg(&evidence),
+        "-o",
+        arg(&out),
+        "-K",
+        "-q",
+        "-Z",
+        "+09:00",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    let category = out.join("CITADEL-DC01/LateralMovement");
+    let (_, gpos) = csv_rows(&category.join("GPO-GPOs.csv"));
+    assert_eq!(gpos.len(), 3);
+    let rdp = gpos.iter().find(|g| g["GUID"] == RDP).unwrap();
+    assert_eq!(rdp["Created"], "2020-09-19T07:31:05+09:00");
+    assert!(rdp["VersionMismatch"].starts_with("Yes"));
+    for table in [
+        "Affected",
+        "Changes",
+        "Settings",
+        "Orphans",
+        "TransactionLogHits",
+        "Problems",
+    ] {
+        assert!(
+            category.join(format!("GPO-{table}.csv")).is_file(),
+            "{table}"
+        );
+    }
+    let manifest: Value =
+        serde_json::from_str(&std::fs::read_to_string(out.join("manifest.json")).unwrap()).unwrap();
+    let task = manifest["Tasks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["Artifact"] == "gpo-analysis")
+        .unwrap();
+    assert_eq!(task["Status"], "succeeded");
+    assert_eq!(task["Category"], "LateralMovement");
+    assert_eq!(task["OutputFiles"].as_array().unwrap().len(), 13);
+
+    let timeline = temp.path().join("timeline.csv");
+    let r = run(&[
+        "super-timeline",
+        "-d",
+        arg(&out),
+        "-o",
+        arg(&timeline),
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    let mut text = String::new();
+    GzDecoder::new(std::fs::File::open(temp.path().join("timeline.csv.gz")).unwrap())
+        .read_to_string(&mut text)
+        .unwrap();
+    assert!(text.contains("GPO created"), "{text}");
+    assert!(text.contains("GPO versionNumber last changed (replication metadata)"));
+    assert!(text.contains("Group Policy Preferences item changed"));
+
+    // JSON output keeps the tables in their own folder, each listed for super-timeline
+    let json_out = temp.path().join("parsed-json");
+    let r = run(&[
+        "auto-parse",
+        "-d",
+        arg(&evidence),
+        "-o",
+        arg(&json_out),
+        "-t",
+        "jsonl",
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    let gpos = jsonl(&json_out.join("CITADEL-DC01/LateralMovement/GPO/GPO-GPOs.jsonl"));
+    assert_eq!(gpos.len(), 3);
+    assert_eq!(gpos[0]["Artifact"], "gpo-analysis");
+}

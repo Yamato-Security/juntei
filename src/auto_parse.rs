@@ -78,7 +78,9 @@ fn artifact_category(artifact: &str) -> &'static str {
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
         "iis" | "networks" => "NetworkActivity",
-        "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
+        // Group Policy pushes settings, tasks and scripts from a domain controller to every
+        // computer in scope: like remote access, it is how actions reach other computers.
+        "gpo-analysis" | "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
         "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => "Persistence",
         "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
         | "prefetch-timeline" | "userassist" => "ProcessExecution",
@@ -106,6 +108,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "defender-history" => "DefenderHistory",
         "defender-quarantine" => "DefenderQuarantine",
         "featureusage" => "Registry-FeatureUsage",
+        "gpo-analysis" => "GPO",
         "group-policy" => "GroupPolicy",
         "registry-group-policy" => "Registry-GroupPolicy",
         "i30" => "I30",
@@ -843,7 +846,14 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     for (task, result) in tasks.iter().zip(&mut results) {
         if matches!(
             task.artifact,
-            "amcache" | "browser" | "iis" | "jump-lists" | "outlook" | "ual" | "webcache"
+            "amcache"
+                | "browser"
+                | "gpo-analysis"
+                | "iis"
+                | "jump-lists"
+                | "outlook"
+                | "ual"
+                | "webcache"
         ) && task.output_type == AutoOutputType::Csv
             && result.status == TaskStatus::Succeeded
         {
@@ -931,7 +941,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
                 });
             }
             if result.status == TaskStatus::Succeeded {
-                if task.artifact == "iis" && !task.timeline_only {
+                if matches!(task.artifact, "iis" | "gpo-analysis") && !task.timeline_only {
                     result.output_files = annotated
                         .iter()
                         .map(|f| f.path.to_string_lossy().into_owned())
@@ -1527,7 +1537,7 @@ fn build_tasks(
                     args.push("--image-indexes".into());
                     args.push(path.clone().into_os_string());
                 }
-                if artifact == "persistence-hunter"
+                if matches!(artifact, "persistence-hunter" | "gpo-analysis")
                     && let Some(path) = &opts.image_files
                 {
                     args.push("--image-files".into());
@@ -1589,6 +1599,15 @@ fn build_tasks(
         );
         add("iis", &["parse-file", "iis"], OutputShape::Directory, &[]);
         add("ual", &["parse-ese", "ual"], OutputShape::CsvDirectory, &[]);
+        // A domain controller's ntds.dit, with SYSVOL and the transaction logs beside the
+        // database in the same collection, and every collected computer of the evidence to
+        // confirm what applied (the parsers run in the evidence directory).
+        add(
+            "gpo-analysis",
+            &["gpo-analysis"],
+            OutputShape::Directory,
+            &["--hosts", "."],
+        );
         add(
             "webcache",
             &["parse-ese", "webcache"],
@@ -1889,6 +1908,7 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     ("prefetch-timeline", crate::prefetch::is_prefetch_name),
     ("srum", crate::srum::is_database_name),
     ("ual", crate::ual::is_database_name),
+    ("gpo-analysis", crate::gpo::is_database_name),
     ("browser", crate::browser::is_database_name),
     (
         "activities-cache",

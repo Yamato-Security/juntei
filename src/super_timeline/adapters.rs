@@ -17,6 +17,7 @@ use serde_json::{Map, Value, json};
 use std::io;
 
 mod activity;
+mod gpo;
 
 pub struct Policy {
     pub assumed: Option<chrono::FixedOffset>,
@@ -89,6 +90,7 @@ pub const ARTIFACTS: &[&str] = &[
     "defender-history",
     "defender-quarantine",
     "featureusage",
+    "gpo-analysis",
     "group-policy",
     "hayabusa",
     "i30",
@@ -1714,6 +1716,7 @@ fn build(
         // A history line has no time either: FileLastWriteTime is the file's, not a command's.
         "powershell-history" => {}
         "ual" => activity::ual(&mut b),
+        "gpo-analysis" => gpo::gpo(&mut b),
         "webcache" => activity::webcache(&mut b),
         "windows-search" => activity::windows_search(&mut b),
         "lnk" | "jump-lists" => links(&mut b),
