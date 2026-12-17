@@ -1050,7 +1050,6 @@ fn analyse(
             let mut out = vec![s(&f.computer), s(&name)];
             out.extend(crate::group_policy::FILE_HEADER.iter().map(|k| match *k {
                 "GPO-GUID" if !gpo_label.is_empty() => s(&gpo_label),
-                "PolicySource" => s(&f.source),
                 k => row[k].clone(),
             }));
             out.push(list(row_tags));
