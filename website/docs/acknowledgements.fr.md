@@ -70,6 +70,10 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   des comportements de référence orientés collecte pour plusieurs artefacts.
 - **Hindsight** d'Obsidian Forensics et les définitions **SQLiteHunter** de Velocidex ont servi de références pour
   l'historique, les téléchargements, les cookies et l'historique des formulaires des navigateurs.
+- Le parseur `windows_timeline` de **Plaso**, la définition **SQLiteHunter** de Velocidex pour ActivitiesCache et
+  le plugin activitiescache de **dissect.target** ont servi de références pour la base de données de la
+  Chronologie Windows, avec Plaso et dissect.database comme lectures indépendantes ; le DFIR Artifact Museum a
+  fourni ses bases de données de test publiques.
 - **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` et INFO2 de la Corbeille, avec la
   documentation **dtformats** de libyal sur ces deux formats.
 - **bmc-tools** de l'ANSSI et son bulletin du CERT-FR sur le format, **RdpCacheStitcher** du BSI, l'artefact RDPCache

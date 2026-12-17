@@ -77,6 +77,7 @@ pub struct Projection {
 }
 
 pub const ARTIFACTS: &[&str] = &[
+    "activities-cache",
     "amcache",
     "app-history",
     "appcompat",
@@ -1633,6 +1634,7 @@ fn build(
         "amcache" => amcache(&mut b),
         "srum" => srum(&mut b),
         "browser" => activity::browser(&mut b),
+        "activities-cache" => activity::activities_cache(&mut b),
         "outlook" => activity::outlook(&mut b),
         "recycle-bin" => activity::recycle_bin(&mut b),
         // Cached screen tiles have no times: their records stay in the parsed input only.

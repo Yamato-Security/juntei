@@ -113,6 +113,27 @@ visits, 21 downloads, 692 cookies and 41 form entries matched. Deleted entries w
 where entries had been deleted: the two pages and two visits deleted from the Firefox 140 history,
 with their times, URLs and titles, and the deleted form entries of the test databases.
 
+## Windows Timeline
+
+`parse-sqlite activities-cache` reads `ActivitiesCache.db` with the SQLite reader of
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), applying the `-wal`
+file. It was compared on the DFIR Artifact Museum's three public databases (two of Windows 10 and
+one of Windows 11, whose tables are all in the `-wal` file) and on synthetic ones:
+
+- with Python's `sqlite3` library reading a copy of each database with its `-wal` file, and the
+  fields decoded separately: all 2,637 values of the 84 activities matched, and all 285 values of
+  the synthetic records;
+- with `dissect.database`'s own SQLite and WAL reader: all 1,255 compared values matched;
+- with Plaso's `windows_timeline` parser: its 33 application-in-use events have the same start
+  times, applications and durations, and its 44 other events the same start times, display names
+  and descriptions (read from copies without the settings activities, whose base64 payloads stop
+  Plaso's query).
+
+Every committed state of the museum databases' `-wal` files (57 and 146 commits) was also read
+with `sqlite3`: no activity was deleted in them, and Juntei recovers none. The older row versions
+the logs keep are earlier states of activities still in the table. In the synthetic database, the
+deleted activity and the uploaded operation are the two rows Juntei recovers.
+
 ## Internet Explorer and legacy Edge (WebCache)
 
 `parse-ese webcache` reads `WebCacheV01.dat` with

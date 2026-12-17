@@ -17,7 +17,8 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | Metadata ပြောင်းလဲမှုမတိုင်မီ မည်သည့်အမည် သို့မဟုတ် timestamp ရှိခဲ့သနည်း။ | [$LogFile](logfile.md) | [$MFT](mft.md)၊ [USN ဂျာနယ်](usn-journal.md)၊ [$I30](i30.md) |
 | ဖိုင်တစ်ခုကို မည်သူပိုင်ဆိုင်ပြီး မည်သူ ပြောင်းလဲနိုင်သနည်း။ | [$MFT](mft.md) နှင့်အတူ [$Secure:$SDS](secure-sds.md) | [SAM](sam.md)၊ Security event log များ |
 | ဖြတ်လမ်း သို့မဟုတ် Prefetch ဖိုင်၏ ပစ်မှတ်သည် မည်သည့် volume ပေါ်တွင် ရှိခဲ့သနည်း။ | [$Boot](boot.md) | [LNK](lnk.md)၊ [Prefetch](prefetch.md)၊ [USB စက်ပစ္စည်းများ](usb.md) |
-| အသုံးပြုသူက မည်သည့်အရာကို ဖွင့်ခဲ့သနည်း။ | [Jump Lists](jump-lists.md)၊ [LNK](lnk.md)၊ [RecentDocs](recentdocs.md) | SRUM၊ Prefetch |
+| အသုံးပြုသူက မည်သည့်အရာကို ဖွင့်ခဲ့သနည်း။ | [Jump Lists](jump-lists.md)၊ [LNK](lnk.md)၊ [RecentDocs](recentdocs.md) | [Windows အချိန်လိုင်း](activities-cache.md)၊ SRUM၊ Prefetch |
+| အသုံးပြုသူက မည်သည့် program များနှင့် ဖိုင်များကို ဖွင့်ခဲ့ပြီး program များကို မည်မျှ ကြာကြာ အသုံးပြုခဲ့သနည်း။ | [Windows အချိန်လိုင်း](activities-cache.md) | [Prefetch](prefetch.md)၊ [UserAssist](userassist.md)၊ [Jump Lists](jump-lists.md)၊ [LNK](lnk.md) |
 | ပရိုဂရမ်တစ်ခုက ဒေတာ ပမာဏများစွာ လွှဲပြောင်းခဲ့သလား။ | [SRUM](srum.md) | Firewall၊ proxy၊ DNS၊ packet သို့မဟုတ် EDR telemetry |
 | အသုံးပြုသူက မည်သည့် website များကို ကြည့်ရှုခဲ့ပြီး မည်သည့်အရာများကို download လုပ်ခဲ့သနည်း။ | [ဝဘ် ဘရောက်ဇာများ](browser.md)၊ [Internet Explorer နှင့် legacy Edge](webcache.md) | Proxy နှင့် DNS log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ SRUM |
 | အသုံးပြုသူက မည်သူနှင့် e-mail အပြန်အလှန် ပေးပို့ခဲ့ပြီး မည်သည့်အရာများကို ပူးတွဲထားခဲ့သနည်း။ | [Outlook](outlook.md) | Mail server နှင့် gateway log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ LNK နှင့် Jump Lists |

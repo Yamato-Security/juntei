@@ -1044,6 +1044,7 @@ pub(super) mod tests {
             "Current.mdb",
             "History",
             "WebCacheV01.dat",
+            "ActivitiesCache.db",
             "Notes.lnk",
             "5f7b5f1e01b83767.automaticDestinations-ms",
             "mail.pst",
@@ -1116,6 +1117,16 @@ pub(super) mod tests {
         }
         for name in ["other.LOG1", "setupapi.log", "History", "Historywal"] {
             assert!(!is_companion(name, &copied), "{name}");
+        }
+    }
+
+    #[test]
+    fn activities_cache_companions_require_their_database() {
+        let copied = HashSet::from(["activitiescache.db".to_string()]);
+        for suffix in ["wal", "shm", "journal"] {
+            let name = format!("ActivitiesCache.db-{suffix}");
+            assert!(is_companion(&name, &copied));
+            assert!(!is_companion(&name, &HashSet::new()));
         }
     }
 

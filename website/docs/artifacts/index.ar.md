@@ -17,7 +17,8 @@
 | ما الاسم أو الطابع الزمني الذي كان موجودًا قبل تغيير البيانات الوصفية؟ | [$LogFile](logfile.md) | [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md)، [$I30](i30.md) |
 | من يملك الملف، ومن يحق له تغييره؟ | [$Secure:$SDS](secure-sds.md) مع [$MFT](mft.md) | [SAM](sam.md)، سجلات أحداث Security |
 | على أي وحدة تخزين كان هدف اختصار أو ملف Prefetch؟ | [$Boot](boot.md) | [LNK](lnk.md)، [Prefetch](prefetch.md)، [أجهزة USB](usb.md) |
-| ماذا فتح المستخدم؟ | [Jump Lists](jump-lists.md)، [LNK](lnk.md)، [RecentDocs](recentdocs.md) | SRUM، Prefetch |
+| ماذا فتح المستخدم؟ | [Jump Lists](jump-lists.md)، [LNK](lnk.md)، [RecentDocs](recentdocs.md) | [المخطط الزمني لـ Windows](activities-cache.md)، SRUM، Prefetch |
+| ما البرامج والملفات التي فتحها المستخدم، وكم من الوقت استُخدمت البرامج؟ | [المخطط الزمني لـ Windows](activities-cache.md) | [Prefetch](prefetch.md)، [UserAssist](userassist.md)، [Jump Lists](jump-lists.md)، [LNK](lnk.md) |
 | هل نقل برنامج ما كمية كبيرة من البيانات؟ | [SRUM](srum.md) | الجدار الناري، أو الوكيل (proxy)، أو DNS، أو الحزم، أو بيانات EDR |
 | ما مواقع الويب التي زارها المستخدم، وماذا نزّل؟ | [متصفحات الويب](browser.md)، [Internet Explorer وEdge القديم](webcache.md) | سجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN، وDefender، وSRUM |
 | مع من تبادل المستخدم رسائل البريد الإلكتروني، وماذا أُرفق بها؟ | [Outlook](outlook.md) | سجلات خادم البريد وبوابة البريد، و`$MFT` ودفتر يومية USN، وDefender، وLNK وJump Lists |

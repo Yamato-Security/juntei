@@ -17,7 +17,8 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | 메타데이터가 변경되기 전에 어떤 이름 또는 타임스탬프가 존재했는가? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN 저널](usn-journal.md), [$I30](i30.md) |
 | 파일의 소유자는 누구이며, 누가 변경할 수 있는가? | [$Secure:$SDS](secure-sds.md) 및 [$MFT](mft.md) | [SAM](sam.md), Security 이벤트 로그 |
 | 바로 가기 또는 Prefetch 파일의 대상은 어느 볼륨에 있었는가? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [USB 장치](usb.md) |
-| 사용자가 무엇을 열었는가? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| 사용자가 무엇을 열었는가? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows 타임라인](activities-cache.md), SRUM, Prefetch |
+| 사용자가 어떤 프로그램과 파일을 열었고, 프로그램을 얼마나 오래 사용했는가? | [Windows 타임라인](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | 프로그램이 대량의 데이터를 전송했는가? | [SRUM](srum.md) | 방화벽, 프록시, DNS, 패킷 또는 EDR 텔레메트리 |
 | 사용자가 어떤 웹사이트를 방문했고, 무엇을 다운로드했는가? | [웹 브라우저](browser.md), [Internet Explorer와 레거시 Edge](webcache.md) | 프록시 및 DNS 로그, `$MFT` 및 USN 저널, Defender, SRUM |
 | 사용자가 누구와 이메일을 주고받았고, 무엇이 첨부되었는가? | [Outlook](outlook.md) | 메일 서버 및 게이트웨이 로그, `$MFT` 및 USN 저널, Defender, LNK 및 Jump Lists |

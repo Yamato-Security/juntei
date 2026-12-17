@@ -165,6 +165,7 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - Setores de inicialização `$Boot` e descritores de segurança `$Secure:$SDS`
 - SRUM
 - Registro de acesso do usuário (UAL)
+- Linha do tempo do Windows (`ActivitiesCache.db`): atividades, uploads pendentes e linhas excluídas recuperadas
 - Histórico, downloads, cookies e histórico de formulários de navegadores web (navegadores baseados no Chromium e no Firefox)
 - WebCache do Internet Explorer e do Edge legado: histórico, downloads, cookies e entradas do cache
 - Índice do Windows Search: cada arquivo, pasta, e-mail e página web indexados, com seus metadados e seu extrato de texto, a partir do `Windows.edb` e dos bancos de dados SQLite do Windows 11 22H2 e posteriores, em uma única tabela
@@ -321,6 +322,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -377,7 +380,7 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `NetworkActivity` | Perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM |
 | `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor) |
 | `Persistence` | Configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache |
-| `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist |
+| `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
 | `Registry` | Chaves e valores gerais dos hives, incluindo registros recuperados |
 | `SecurityProducts` | Histórico de detecções do Defender; metadados da quarentena do Defender e conteúdo extraído opcional; configurações de segurança (Defender, UAC, proteção de credenciais, RDP, firewall, registro em log) |
 | `ShellHistory` | Histórico de comandos do PowerShell PSReadLine; o horário de modificação do arquivo é metadado, sem horários de execução dos comandos |
@@ -398,7 +401,7 @@ Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` e
-`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo
+`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` e `Registry-SystemInfo.csv`.
 As chaves e valores gerais dos hives ficam em `Registry-Dump.csv`. As tabelas do Amcache são
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,

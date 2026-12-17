@@ -95,6 +95,7 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 
 | Command | Input artifact | Detailed guide |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (with its `-wal` file) | [Windows Timeline](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web Browsers](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 and later) | [Windows Search Index](../artifacts/windows-search.md) |
 

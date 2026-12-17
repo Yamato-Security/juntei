@@ -68,6 +68,9 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   참조 동작을 제공했습니다.
 - Obsidian Forensics의 **Hindsight**와 Velocidex의 **SQLiteHunter** 정의는 브라우저 방문 기록, 다운로드, 쿠키 및
   양식 기록에 대한 참고 자료가 되었습니다.
+- **Plaso**의 `windows_timeline` 파서, Velocidex의 **SQLiteHunter** ActivitiesCache 정의, **dissect.target**의
+  activitiescache 플러그인은 Windows 타임라인 데이터베이스의 참고 자료가 되었으며, Plaso와 dissect.database는
+  독립적인 판독 결과를 제공했습니다. DFIR Artifact Museum은 공개 테스트 데이터베이스를 제공했습니다.
 - Abel Cheung의 **rifiuti2**는 휴지통 `$I` 파일과 INFO2의 참고 자료가 되었으며, libyal의 **dtformats**
   문서가 두 형식을 설명합니다.
 - ANSSI의 **bmc-tools**와 이 형식에 관한 CERT-FR 공지, BSI의 **RdpCacheStitcher**, **Velociraptor**의

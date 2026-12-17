@@ -165,6 +165,7 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - Sektor boot `$Boot` dan deskriptor keamanan `$Secure:$SDS`
 - SRUM
 - Pencatatan Akses Pengguna (UAL)
+- Linimasa Windows (`ActivitiesCache.db`): aktivitas, unggahan tertunda, dan baris terhapus yang dipulihkan
 - Riwayat, unduhan, cookie, dan riwayat formulir browser web (browser berbasis Chromium dan Firefox)
 - WebCache milik Internet Explorer dan Edge lama: riwayat, unduhan, cookie, dan entri cache
 - Indeks Windows Search: setiap berkas, folder, e-mail, dan halaman web yang diindeks beserta metadata dan
@@ -323,6 +324,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -379,7 +382,7 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 | `NetworkActivity` | Profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM |
 | `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server) |
 | `Persistence` | Konfigurasi boot (BCD), autostart registry, layanan, TaskCache |
-| `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist |
+| `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist, Linimasa Windows (`ActivitiesCache.db`) |
 | `Registry` | Key dan nilai hive umum, termasuk record yang dipulihkan |
 | `SecurityProducts` | Riwayat deteksi Defender; metadata karantina Defender dan konten hasil ekstraksi opsional; pengaturan keamanan (Defender, UAC, perlindungan kredensial, RDP, firewall, logging) |
 | `ShellHistory` | Riwayat perintah PowerShell PSReadLine; waktu modifikasi berkas adalah metadata, tanpa waktu eksekusi perintah |
@@ -400,7 +403,7 @@ Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, 
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, dan
-`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`. Tabel yang berasal dari registry menggunakan prefiks `Registry-`, termasuk
+`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Tabel yang berasal dari registry menggunakan prefiks `Registry-`, termasuk
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv`, dan `Registry-SystemInfo.csv`.
 Key dan nilai hive umum ada di `Registry-Dump.csv`. Tabel Amcache adalah
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,

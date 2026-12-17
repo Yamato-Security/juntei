@@ -17,7 +17,8 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Bir meta veri değişikliğinden önce hangi ad veya zaman damgası vardı? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN Günlüğü](usn-journal.md), [$I30](i30.md) |
 | Bir dosyanın sahibi kim ve onu kim değiştirebilir? | [$MFT](mft.md) ile birlikte [$Secure:$SDS](secure-sds.md) | [SAM](sam.md), Security olay günlükleri |
 | Bir kısayolun veya Prefetch dosyasının hedefi hangi birimdeydi? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [USB aygıtları](usb.md) |
-| Bir kullanıcı neyi açtı? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| Bir kullanıcı neyi açtı? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows Zaman Çizelgesi](activities-cache.md), SRUM, Prefetch |
+| Bir kullanıcı hangi programları ve dosyaları açtı, programlar ne kadar süre kullanıldı? | [Windows Zaman Çizelgesi](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Bir program büyük miktarda veri aktardı mı? | [SRUM](srum.md) | Güvenlik duvarı, proxy, DNS, paket veya EDR telemetrisi |
 | Bir kullanıcı hangi web sitelerini ziyaret etti ve neler indirdi? | [Web Tarayıcıları](browser.md), [Internet Explorer ve Eski Edge](webcache.md) | Proxy ve DNS günlükleri, `$MFT` ve USN Günlüğü, Defender, SRUM |
 | Bir kullanıcı kimlerle e-posta alışverişinde bulundu ve iletilere neler eklenmişti? | [Outlook](outlook.md) | Posta sunucusu ve ağ geçidi günlükleri, `$MFT` ve USN Günlüğü, Defender, LNK ve Jump Lists |

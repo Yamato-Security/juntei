@@ -95,6 +95,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | الأمر | الأثر الرقمي المُدخل | الدليل التفصيلي |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` ‏(مع ملف `-wal` الخاص به) | [المخطط الزمني لـ Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`، `Cookies`، `Web Data`، `places.sqlite`، `cookies.sqlite`، `formhistory.sqlite` | [متصفحات الويب](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`، `Windows-gather.db` ‏(Windows 11 22H2 والإصدارات الأحدث) | [فهرس Windows Search](../artifacts/windows-search.md) |
 

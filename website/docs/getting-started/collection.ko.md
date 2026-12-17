@@ -19,6 +19,7 @@ Juntei는 Windows에서 이미 수집한 파일을 파싱합니다. 신뢰할 �
 | 사용자 액세스 로깅(Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer와 레거시 Edge(WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search 색인 | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb`(Windows 7부터 11 21H2까지, 22H2부터는 `Windows.db`와 `Windows-gather.db`) |
+| Windows 타임라인 | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db`와 그 `-wal` 및 `-shm` 파일 |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst`(Outlook 2010 이전에는 `%LOCALAPPDATA%\Microsoft\Outlook\*.pst`), `%APPDATA%\Microsoft\Templates\*.oft`, 그리고 저장된 위치에 있는 `.msg` 파일 |
 | 웹 브라우저 | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` 및 기타 브라우저의 프로필 폴더 |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` 및 기타 사용자/시스템 위치 |
@@ -46,6 +47,8 @@ Juntei는 Windows에서 이미 수집한 파일을 파싱합니다. 신뢰할 �
 - 브라우저 데이터베이스는 옆에 있는 `-wal` 파일(`places.sqlite-wal`,
   `cookies.sqlite-wal`)과 함께 수집하십시오. 최신 변경 사항과, 삭제된 항목을 복구하는 데 쓰이는 이전 페이지
   버전은 브라우저가 체크포인트를 수행할 때까지만 그곳에 있습니다.
+- `ActivitiesCache.db`는 옆에 있는 `ActivitiesCache.db-wal` 파일과 함께 수집하십시오. 서비스는 최신 활동을
+  `-wal` 파일에 보관하며, Windows 11에서는 데이터베이스 파일이 빈 페이지이고 모든 테이블이 그 파일에 있을 수 있습니다.
 - `WebCache` 폴더 전체를 수집하십시오. Windows는 사용자가 로그온해 있는 동안 `WebCacheV01.dat`를 열어 두며,
   최신 변경 사항은 Juntei가 재생하지 않는 `V01*.log` 트랜잭션 로그에만 있습니다.
 - Windows Search의 `Applications\Windows` 폴더 전체를 이미지나 볼륨 섀도 복사본에서 수집하거나, `WSearch` 서비스를

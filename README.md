@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei currently supports 48 of the most popular Windows forensic artifacts and we continue to add more.
+Juntei currently supports 49 of the most popular Windows forensic artifacts and we continue to add more.
 
 Use `juntei auto-parse -d <EVIDENCE> -o <OUTPUT>` to discover multiple collected Windows systems
 and parse every supported artifact in parallel. It groups results by computer and artifact category,
@@ -79,6 +79,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **UserAssist** (`NTUSER.DAT`) — Programs and shortcuts a user started from Explorer, with run counts, focus time, and last run times. | Registry |
 | **FeatureUsage and pins** (`NTUSER.DAT`) — How often a user switched to, launched, or clicked each application; recent apps and their files; taskbar pins and the Start menu's programs. | Registry |
 | **MuiCache** (`UsrClass.dat`) — Program paths, descriptions and companies cached in a user's shell profile. | Registry |
+| **Windows Timeline** (`ActivitiesCache.db`) — Each account's activity history: applications and files opened, how long applications were in use, copies and pastes and synchronized clipboard text, with pending uploads and recovered deleted activities, read with the `-wal` file. A synchronized activity can come from another device. | SQLite |
 
 ### File System and File Existence
 

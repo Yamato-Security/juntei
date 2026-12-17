@@ -96,6 +96,7 @@ registros nativos.
 
 | Comando | Artefacto de entrada | Guía detallada |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (con su archivo `-wal`) | [Escala de tiempo de Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navegadores web](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 y posteriores) | [Índice de Windows Search](../artifacts/windows-search.md) |
 

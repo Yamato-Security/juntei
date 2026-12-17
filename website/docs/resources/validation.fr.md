@@ -114,6 +114,28 @@ récupérées que là où des entrées avaient été supprimées : les deux pag
 l'historique de Firefox 140, avec leurs heures, URL et titres, et les entrées de formulaires supprimées des bases de
 données de test.
 
+## Chronologie Windows { #windows-timeline }
+
+`parse-sqlite activities-cache` lit `ActivitiesCache.db` avec le lecteur SQLite de
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), en appliquant le fichier `-wal`. Il a
+été comparé sur les trois bases de données publiques du DFIR Artifact Museum (deux de Windows 10 et une de
+Windows 11, dont toutes les tables se trouvent dans le fichier `-wal`) et sur des bases synthétiques :
+
+- avec la bibliothèque `sqlite3` de Python lisant une copie de chaque base de données avec son fichier `-wal`, les
+  champs étant décodés séparément : les 2 637 valeurs des 84 activités correspondaient toutes, ainsi que les
+  285 valeurs des enregistrements synthétiques ;
+- avec le propre lecteur SQLite et WAL de `dissect.database` : les 1 255 valeurs comparées correspondaient
+  toutes ;
+- avec le parseur `windows_timeline` de Plaso : ses 33 événements d'application en cours d'utilisation ont les
+  mêmes heures de début, applications et durées, et ses 44 autres événements les mêmes heures de début, noms
+  d'affichage et descriptions (lus depuis des copies sans les activités de paramètres, dont les charges utiles
+  base64 font échouer la requête de Plaso).
+
+Chaque état validé des fichiers `-wal` des bases du musée (57 et 146 commits) a également été lu avec `sqlite3` :
+aucune activité n'y a été supprimée, et Juntei n'en récupère aucune. Les anciennes versions de lignes que les
+journaux conservent sont des états antérieurs d'activités toujours présentes dans la table. Dans la base de
+données synthétique, l'activité supprimée et l'opération envoyée sont les deux lignes que Juntei récupère.
+
 ## Internet Explorer et l'ancien Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` lit `WebCacheV01.dat` avec

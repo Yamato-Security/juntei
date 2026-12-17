@@ -19,6 +19,7 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
 | Registro de acceso de usuarios (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer y Edge heredado (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Índice de Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (de Windows 7 a 11 21H2; `Windows.db` y `Windows-gather.db` a partir de 22H2) |
+| Escala de tiempo de Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` con sus archivos `-wal` y `-shm` |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` antes de Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, y los archivos `.msg` dondequiera que se hayan guardado |
 | Navegadores web | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` y las carpetas de perfil de los demás navegadores |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` y otras ubicaciones de usuario/sistema |
@@ -52,6 +53,9 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
   (`places.sqlite-wal`, `cookies.sqlite-wal`): los cambios más recientes, y las versiones anteriores de las páginas
   de las que se recuperan las entradas eliminadas, solo están ahí hasta que el navegador ejecuta un punto de
   control.
+- Recopile `ActivitiesCache.db` junto con el archivo `ActivitiesCache.db-wal` que hay a su lado. El servicio
+  mantiene las actividades más recientes en el archivo `-wal`, y en Windows 11 todas las tablas pueden estar ahí
+  mientras el archivo de la base de datos es una página vacía.
 - Recopile toda la carpeta `WebCache`: Windows mantiene abierto `WebCacheV01.dat` mientras el usuario tiene la
   sesión iniciada, y sus cambios más recientes solo están en los registros de transacciones `V01*.log`, que Juntei
   no reproduce.

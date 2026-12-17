@@ -15,7 +15,8 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | メタデータが変更される前に存在していた名前またはタイムスタンプは何ですか? | [$LogFile](logfile.md) | [$MFT](mft.md)、[USN ジャーナル](usn-journal.md)、[$I30](i30.md) |
 | ファイルの所有者は誰ですか?また、ファイルを変更できるのは誰ですか? | [$Secure:$SDS](secure-sds.md) と [$MFT](mft.md) | [SAM](sam.md)、セキュリティ イベント ログ |
 | ショートカットまたは Prefetch ファイルのターゲットはどのボリュームにありましたか? | [$Boot](boot.md) | [LNK](lnk.md)、[Prefetch](prefetch.md)、[USB デバイス](usb.md) |
-| ユーザーは何を開きましたか? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| ユーザーは何を開きましたか? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows タイムライン](activities-cache.md), SRUM, Prefetch |
+| ユーザーはどのプログラムとファイルを開き、プログラムをどのくらいの時間使用しましたか? | [Windows タイムライン](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
 | プログラムが大量のデータを転送しましたか? | [SRUM](srum.md) | ファイアウォール、プロキシ、DNS、パケットまたは EDR テレメトリ |
 | ユーザーはどの Web サイトを閲覧し、何をダウンロードしましたか? | [Web ブラウザ](browser.md)、[Internet Explorer と従来の Edge](webcache.md) | プロキシと DNS のログ、`$MFT` と USN ジャーナル、Defender、SRUM |
 | ユーザーは誰と電子メールをやり取りし、何が添付されていましたか? | [Outlook](outlook.md) | メール サーバーとゲートウェイのログ、`$MFT` と USN ジャーナル、Defender、LNK と Jump Lists |

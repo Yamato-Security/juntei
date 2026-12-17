@@ -80,8 +80,8 @@ fn artifact_category(artifact: &str) -> &'static str {
         "iis" | "networks" => "NetworkActivity",
         "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
         "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => "Persistence",
-        "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch" | "prefetch-timeline"
-        | "userassist" => "ProcessExecution",
+        "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
+        | "prefetch-timeline" | "userassist" => "ProcessExecution",
         "registry" => "Registry",
         "defender-history" | "defender-quarantine" | "security-settings" => "SecurityProducts",
         "powershell-history" => "ShellHistory",
@@ -94,6 +94,7 @@ fn artifact_category(artifact: &str) -> &'static str {
 /// User-facing output names are independent of stable CLI and SIEM artifact identifiers.
 fn artifact_filename(artifact: &str) -> &'static str {
     match artifact {
+        "activities-cache" => "ActivitiesCache",
         "amcache" => "Registry-Amcache",
         "bcd" => "Registry-BCD",
         "boot" => "Boot",
@@ -1606,6 +1607,12 @@ fn build_tasks(
             OutputShape::CsvDirectory,
             &[],
         );
+        add(
+            "activities-cache",
+            &["parse-sqlite", "activities-cache"],
+            OutputShape::File,
+            &[],
+        );
         let code_page = opts.code_page.to_string();
         add(
             "lnk",
@@ -1869,6 +1876,10 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     ("srum", crate::srum::is_database_name),
     ("ual", crate::ual::is_database_name),
     ("browser", crate::browser::is_database_name),
+    (
+        "activities-cache",
+        crate::activities_cache::is_database_name,
+    ),
     ("webcache", crate::webcache::is_database_name),
     ("windows-search", crate::windows_search::is_staged_name),
     ("outlook", crate::outlook::is_outlook_name),

@@ -70,6 +70,10 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   еталонну поведінку, орієнтовану на збирання, для кількох артефактів.
 - **Hindsight** від Obsidian Forensics і визначення **SQLiteHunter** від Velocidex слугували еталоном
   для історії, завантажень, файлів cookie та історії форм браузерів.
+- Парсер `windows_timeline` від **Plaso**, визначення ActivitiesCache у **SQLiteHunter** від Velocidex і
+  плагін activitiescache від **dissect.target** слугували еталоном для бази даних часової шкали Windows,
+  а Plaso і dissect.database — незалежними прочитаннями; DFIR Artifact Museum надав свої публічні тестові
+  бази даних.
 - **rifiuti2** Абеля Чеунга разом з документацією обох форматів у **dtformats** від libyal слугував
   еталоном для файлів `$I` і INFO2 кошика.
 - **bmc-tools** від ANSSI та бюлетень CERT-FR про цей формат, **RdpCacheStitcher** від BSI, артефакт RDPCache

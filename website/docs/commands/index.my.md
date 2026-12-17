@@ -96,6 +96,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 
 | ညွှန်ကြားချက် | Input အထောက်အထား | အသေးစိတ် လမ်းညွှန် |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (၎င်း၏ `-wal` ဖိုင်နှင့်အတူ) | [Windows အချိန်လိုင်း](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [ဝဘ် ဘရောက်ဇာများ](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 နှင့် နောက်ပိုင်း) | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
 

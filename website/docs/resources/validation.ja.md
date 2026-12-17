@@ -52,6 +52,16 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) は、Sootmark の browser、sqlite、plist クレートの保守フォークで、同じデータベースを対象に別の Rust ライブラリ、および Plaso、Velociraptor (SQLiteHunter)、Hindsight と比較したうえで選定しました。`parse-sqlite browser` は、38 の公開データベースで、各データベースのコピーを `-wal` ファイルとともに読み取った `sqlite3` ライブラリの結果と比較しました。対象は、Plaso のテスト ファイル (Chrome 8 ～ 68、Firefox 2 ～ 118)、Chromium 150 と Firefox 140 で作成したプロファイル、および ys-browser-parser のフォーム入力履歴のテスト データベースです。293 件の閲覧、21 件のダウンロード、692 件の Cookie、41 件のフォーム入力がすべて一致しました。削除済みエントリが復元されたのは、実際にエントリが削除されていた箇所だけでした。すなわち、Firefox 140 の履歴から削除された 2 つのページと 2 件の閲覧 (時刻、URL、タイトルを含む) と、テスト データベースの削除されたフォーム入力です。
 
+## Windows タイムライン { #windows-timeline }
+
+`parse-sqlite activities-cache` は、[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) の SQLite リーダーで `ActivitiesCache.db` を読み取り、`-wal` ファイルを適用します。DFIR Artifact Museum の 3 つの公開データベース (Windows 10 のもの 2 つと、すべてのテーブルが `-wal` ファイルにある Windows 11 のもの 1 つ) と合成データベースを対象に、次のものと比較しました。
+
+- 各データベースのコピーを `-wal` ファイルとともに読み取った Python の `sqlite3` ライブラリの結果 (フィールドは別にデコード): 84 件のアクティビティの 2,637 個の値と、合成レコードの 285 個の値がすべて一致しました。
+- `dissect.database` 独自の SQLite および WAL リーダー: 比較した 1,255 個の値がすべて一致しました。
+- Plaso の `windows_timeline` パーサー: 使用中のアプリケーションを表す 33 件のイベントは開始時刻、アプリケーション、継続時間が同じで、それ以外の 44 件のイベントは開始時刻、表示名、説明が同じでした (設定のアクティビティを除いたコピーから読み取りました。その base64 のペイロードで Plaso のクエリが止まるためです)。
+
+ミュージアムのデータベースの `-wal` ファイルについては、コミットされたすべての状態 (57 回と 146 回のコミット) も `sqlite3` で読み取りました。その中で削除されたアクティビティはなく、Juntei も何も復元しません。ログに残る古いバージョンの行は、テーブルに現存するアクティビティの以前の状態です。合成データベースでは、削除されたアクティビティとアップロード済みの操作が、Juntei が復元する 2 つの行です。
+
 ## Internet Explorer と従来の Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` は、[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) を使用して `WebCacheV01.dat` を読み取ります。Plaso の 2 つの公開 WebCache データベース (Internet Explorer 11 のものと、従来の Edge の閲覧履歴、ダウンロード、Cookie を含む Windows 10 のダーティなもの) で、`dissect.database` の ESE リーダーと比較しました。4,156 行すべてが値ごとに一致しました。内訳は、44 のコンテナー、182 件の履歴エントリ、6 件のダウンロード、170 件の Cookie、3,754 件のその他のエントリです。比較側では、ダウンロード レコードを独自にデコードしました。データベースが削除済みとしてフラグを付けているレコードは、どちらからも除外しました。

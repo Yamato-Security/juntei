@@ -19,6 +19,7 @@ Juntei parst bereits von Windows gesicherte Dateien. Verwenden Sie ein vertrauen
 | Benutzerzugriffsprotokollierung (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer und Edge Legacy (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows-Search-Index | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 bis 11 21H2; `Windows.db` und `Windows-gather.db` ab 22H2) |
+| Windows-Zeitachse | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` mit den zugehörigen `-wal`- und `-shm`-Dateien |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` vor Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft` sowie `.msg`-Dateien, wo immer sie gespeichert wurden |
 | Webbrowser | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` und die Profilordner der anderen Browser |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` und weitere Benutzer-/Systemspeicherorte |
@@ -46,6 +47,9 @@ Juntei parst bereits von Windows gesicherte Dateien. Verwenden Sie ein vertrauen
 - Sichern Sie Browserdatenbanken zusammen mit den `-wal`-Dateien daneben (`places.sqlite-wal`,
   `cookies.sqlite-wal`): Die neuesten Änderungen und die älteren Seitenversionen, aus denen gelöschte Einträge
   wiederhergestellt werden, sind nur dort vorhanden, bis der Browser einen Checkpoint ausführt.
+- Sichern Sie `ActivitiesCache.db` zusammen mit der Datei `ActivitiesCache.db-wal` daneben. Der Dienst hält die
+  neuesten Aktivitäten in der `-wal`-Datei, und unter Windows 11 können alle Tabellen dort stehen, während die
+  Datenbankdatei eine leere Seite ist.
 - Sichern Sie den gesamten Ordner `WebCache`: Windows hält `WebCacheV01.dat` geöffnet, solange der Benutzer
   angemeldet ist, und die neuesten Änderungen stehen nur in den Transaktionsprotokollen `V01*.log`, die Juntei nicht
   einspielt.

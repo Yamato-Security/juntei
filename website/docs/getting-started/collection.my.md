@@ -19,6 +19,7 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
 | User Access Logging (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer နှင့် legacy Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search အညွှန်း | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 မှ 11 21H2 အထိ၊ 22H2 မှစ၍ `Windows.db` နှင့် `Windows-gather.db`) |
+| Windows အချိန်လိုင်း | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` နှင့် ၎င်း၏ `-wal` နှင့် `-shm` ဖိုင်များ |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (Outlook 2010 မတိုင်မီ `%LOCALAPPDATA%\Microsoft\Outlook\*.pst`), `%APPDATA%\Microsoft\Templates\*.oft` နှင့် သိမ်းဆည်းထားသည့် မည်သည့်နေရာတွင်မဆို ရှိသော `.msg` ဖိုင်များ |
 | ဝဘ် ဘရောက်ဇာများ | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` နှင့် အခြား ဘရောက်ဇာများ၏ profile ဖိုင်တွဲများ |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` နှင့် အခြား အသုံးပြုသူ/စနစ် တည်နေရာများ |
@@ -46,6 +47,9 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
 - ဘရောက်ဇာ database များကို ၎င်းတို့ဘေးရှိ `-wal` ဖိုင်များ (`places.sqlite-wal`၊ `cookies.sqlite-wal`) နှင့်အတူ
   စုဆောင်းပါ။ နောက်ဆုံး ပြောင်းလဲမှုများနှင့် ဖျက်ထားသော entry များကို ပြန်လည်ရယူရာ page ဗားရှင်းဟောင်းများသည်
   ဘရောက်ဇာ checkpoint မလုပ်မီအထိသာ ထိုနေရာတွင် ရှိပါသည်။
+- `ActivitiesCache.db` ကို ၎င်းဘေးရှိ `ActivitiesCache.db-wal` ဖိုင်နှင့်အတူ စုဆောင်းပါ။ ဝန်ဆောင်မှုသည် နောက်ဆုံး
+  activity များကို `-wal` ဖိုင်တွင် ထားပြီး Windows 11 တွင် database ဖိုင်သည် ဗလာ page တစ်ခု ဖြစ်နေစဉ် table
+  တိုင်းသည် ထိုဖိုင်ထဲတွင် ရှိနိုင်ပါသည်။
 - `WebCache` ဖိုင်တွဲတစ်ခုလုံးကို စုဆောင်းပါ။ အသုံးပြုသူ logon ဝင်ထားစဉ် Windows သည် `WebCacheV01.dat` ကို
   ဖွင့်ထားပြီး ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် Juntei က replay မလုပ်သော `V01*.log` transaction log များတွင်သာ
   ရှိပါသည်။

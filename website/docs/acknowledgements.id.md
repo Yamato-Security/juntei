@@ -71,6 +71,10 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   perilaku referensi yang berorientasi pengumpulan untuk berbagai artefak.
 - **Hindsight** dari Obsidian Forensics dan definisi **SQLiteHunter** dari Velocidex menjadi referensi untuk
   riwayat, unduhan, cookie, dan riwayat formulir browser.
+- Parser `windows_timeline` milik **Plaso**, definisi ActivitiesCache **SQLiteHunter** dari Velocidex, dan
+  plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
+  Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
+  publiknya.
 - **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` dan INFO2 Recycle Bin, bersama
   dokumentasi kedua format tersebut dalam **dtformats** milik libyal.
 - **bmc-tools** milik ANSSI beserta buletin CERT-FR-nya tentang format tersebut, **RdpCacheStitcher**

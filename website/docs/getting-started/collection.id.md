@@ -19,6 +19,7 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
 | Pencatatan Akses Pengguna (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer dan Edge lama (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Indeks Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 hingga 11 21H2; `Windows.db` dan `Windows-gather.db` sejak 22H2) |
+| Linimasa Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` beserta berkas `-wal` dan `-shm`-nya |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` sebelum Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, dan berkas `.msg` di mana pun berkas itu disimpan |
 | Browser web | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\`, dan folder profil browser lainnya |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` dan lokasi pengguna/sistem lainnya |
@@ -46,6 +47,9 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
 - Kumpulkan database browser beserta berkas `-wal` di sampingnya (`places.sqlite-wal`,
   `cookies.sqlite-wal`): perubahan terbaru, serta versi halaman lama yang menjadi sumber pemulihan entri
   terhapus, hanya ada di sana sampai browser melakukan checkpoint.
+- Kumpulkan `ActivitiesCache.db` beserta berkas `ActivitiesCache.db-wal` di sampingnya. Layanan menyimpan
+  aktivitas terbaru di berkas `-wal`, dan di Windows 11 setiap tabel dapat berada di sana sementara berkas
+  database-nya hanya berupa satu halaman kosong.
 - Kumpulkan seluruh folder `WebCache`: Windows terus membuka `WebCacheV01.dat` selama pengguna masuk (log on),
   dan perubahan terbarunya hanya ada di log transaksi `V01*.log`, yang tidak diputar ulang oleh Juntei.
 - Kumpulkan seluruh folder `Applications\Windows` milik Windows Search dari image, volume shadow copy,

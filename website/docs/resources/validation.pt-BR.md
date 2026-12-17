@@ -113,6 +113,27 @@ e 41 entradas de formulários coincidiram. Entradas excluídas só foram recuper
 excluídas: as duas páginas e as duas visitas excluídas do histórico do Firefox 140, com seus horários, URLs e
 títulos, e as entradas de formulários excluídas dos bancos de dados de teste.
 
+## Linha do tempo do Windows { #windows-timeline }
+
+O `parse-sqlite activities-cache` lê o `ActivitiesCache.db` com o leitor SQLite do
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), aplicando o arquivo `-wal`. Ele foi
+comparado nos três bancos de dados públicos do DFIR Artifact Museum (dois do Windows 10 e um do Windows 11, cujas
+tabelas estão todas no arquivo `-wal`) e em bancos de dados sintéticos:
+
+- com a biblioteca `sqlite3` do Python lendo uma cópia de cada banco de dados com seu arquivo `-wal`, e os campos
+  decodificados separadamente: todos os 2.637 valores das 84 atividades coincidiram, assim como todos os 285
+  valores dos registros sintéticos;
+- com o leitor próprio de SQLite e WAL do `dissect.database`: todos os 1.255 valores comparados coincidiram;
+- com o analisador `windows_timeline` do Plaso: seus 33 eventos de aplicativo em uso têm os mesmos horários de
+  início, aplicativos e durações, e seus 44 outros eventos, os mesmos horários de início, nomes de exibição e
+  descrições (lidos de cópias sem as atividades de configurações, cujas cargas úteis em base64 interrompem a
+  consulta do Plaso).
+
+Todo estado confirmado dos arquivos `-wal` dos bancos de dados do museu (57 e 146 commits) também foi lido com o
+`sqlite3`: nenhuma atividade foi excluída neles, e o Juntei não recupera nenhuma. As versões mais antigas de linhas
+que os logs guardam são estados anteriores de atividades que ainda estão na tabela. No banco de dados sintético, a
+atividade excluída e a operação enviada são as duas linhas que o Juntei recupera.
+
 ## Internet Explorer e Edge legado (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 O `parse-ese webcache` lê o `WebCacheV01.dat` com o

@@ -13,6 +13,7 @@
 
 //! Juntei: Windows forensics artifact parser.
 
+mod activities_cache;
 mod amcache;
 mod amcache_output;
 mod auto_parse;
@@ -192,6 +193,17 @@ fn main() {
             }
         },
         Commands::ParseSqlite(source) => match &source.cmd {
+            SqliteCommands::ActivitiesCache(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = activities_cache::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
             SqliteCommands::Browser(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {

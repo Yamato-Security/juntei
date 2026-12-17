@@ -1134,7 +1134,7 @@ fn row_id(own: i64, provenance: Option<&Provenance>) -> Json {
         .map_or(Json::Null, |id| json!(id))
 }
 
-fn confidence(value: Confidence) -> &'static str {
+pub(crate) fn confidence(value: Confidence) -> &'static str {
     match value {
         Confidence::High => "High",
         Confidence::Medium => "Medium",
@@ -1144,7 +1144,7 @@ fn confidence(value: Confidence) -> &'static str {
 
 /// Where a deleted entry's record was found, and how much of it was read: `Freeblock of in-use
 /// page 12, offset 3456`. WAL frames count from 0.
-fn recovered_from(p: &Provenance) -> String {
+pub(crate) fn recovered_from(p: &Provenance) -> String {
     let area = match p.area {
         Area::Cell => "Cell",
         Area::Freeblock => "Freeblock",
