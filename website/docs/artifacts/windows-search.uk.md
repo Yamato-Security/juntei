@@ -4,10 +4,13 @@
 
 Windows Search (служба `WSearch`) обходить профілі користувачів, меню «Пуск», поштові скриньки Outlook,
 історію Internet Explorer, автономні файли та все інше, що входить до його області, і зберігає прочитане
-у `Windows.edb` — базі даних ESE. Для розслідування мають значення дві її частини:
+в індексі. До Windows 11 21H2 індексом є `Windows.edb` — база даних ESE. Windows 11 22H2 і новіші
+зберігають ті самі таблиці в базах даних SQLite: сховище властивостей у `Windows.db`, а таблиці збирача
+у `Windows-gather.db`. Для розслідування мають значення дві частини індексу:
 
-- **сховище властивостей** (`SystemIndex_PropertyStore`; `SystemIndex_0A` у Windows 7) з одним рядком
-  на кожен проіндексований елемент: його шлях, назва, тип і розмір, власник, часи створення, зміни та
+- **сховище властивостей** (`SystemIndex_PropertyStore`; `SystemIndex_0A` у Windows 7;
+  `SystemIndex_1_PropertyStore` у `Windows.db`, по одному рядку на значення) з проіндексованими
+  властивостями кожного елемента: його шлях, назва, тип і розмір, власник, часи створення, зміни та
   доступу, які індексатор скопіював із файлу, час, коли індексатор його прочитав, назва й автор
   документа, початок його тексту, ім'я комп'ютера та сотні інших властивостей;
 - таблиці **збирача** (`SystemIndex_Gthr`, `SystemIndex_GthrPth`) із власним записом обхідника
@@ -26,18 +29,25 @@ Windows Search (служба `WSearch`) обходить профілі кори
 
 ```text
 C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.db
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows-gather.db
 ```
 
 Від Windows 7 до Windows 11 21H2, а також випуски Windows Server тих самих років, зберігають індекс у
-`Windows.edb`. Windows 11 22H2 і новіші зберігають його в базах даних SQLite у тій самій папці
-(`Windows.db`, `Windows-gather.db`, `Windows-usn.db`); Juntei знаходить і називає їх та повідомляє про
-них як про непідтримуваний новіший формат.
+`Windows.edb`, який читає `parse-ese windows-search`. Windows 11 22H2 і новіші зберігають його в базах
+даних SQLite у тій самій папці, які читає `parse-sqlite windows-search`: `Windows.db` з
+`Windows-gather.db` поруч, кожна зі своїм файлом `-wal`. `Windows-usn.db`, що теж лежить там, не
+читається. Система, оновлена до 22H2, може зберігати свій старий `Windows.edb` поруч із новими базами
+даних.
 
 Збирайте всю папку `Applications\Windows` з образу диска, тіньової копії тому або після зупинки служби
-`WSearch`: поки служба працює, база даних відкрита, а її найновіші зміни є лише в журналах транзакцій
-`MSS*.log`, які Juntei не відтворює. Індекс, скопійований із працюючої системи, залишається «брудним»;
-вивід повідомляє про це й читає те, що є на диску. Вхідний каталог і `auto-parse` читають кожен
-`Windows.edb` на будь-якій глибині; для одного файлу використовуйте `-f`.
+`WSearch`: поки служба працює, бази даних відкриті. Найновіші зміни `Windows.edb` є лише в журналах
+транзакцій `MSS*.log`, які Juntei не відтворює; індекс, скопійований із працюючої системи, залишається
+«брудним», а вивід повідомляє про це й читає те, що є на диску. Найновіші зміни баз даних SQLite є в
+їхніх файлах `-wal`, які Juntei читає, не змінюючи ні їх, ні самих баз даних; збирайте їх разом із базами
+даних, інакше цих змін бракуватиме. З `-d` кожна команда читає кожен індекс свого формату на будь-якій
+глибині й називає індекси іншого формату для іншої команди. `auto-parse` читає обидва формати в той
+самий вивід. Для одного файлу використовуйте `-f`.
 
 ## Застереження для аналітика { #analyst-cautions }
 
@@ -63,6 +73,11 @@ C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb
   шлях, назва та часи збирача все ще на місці.
 - Windows 7 зберігає рядки у власному стисненому, обфускованому кодуванні. Juntei декодує його; значення,
   яке не декодується, залишається шістнадцятковим, із приміткою в `Problems`.
+- Індекс SQLite називає тип кожної властивості у своїй таблиці метаданих, і Juntei декодує кожне
+  значення за цим типом. Значення, яке не відповідає своєму типу, залишається таким, як збережено, із
+  приміткою в `Problems`. Значення, які індекс ESE зберігає як 8 байтів без типу, як-от
+  `System_ThumbnailCacheId`, виводяться в шістнадцятковому вигляді з `Windows.edb` і як числа з
+  `Windows.db`.
 
 ## Аналіз за допомогою Juntei { #parse-with-juntei }
 
@@ -71,8 +86,25 @@ Usage: juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
   -d, --directory <DIR>  Directory to search recursively for Windows Search indexes
-                         (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+                         (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is
+                         named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  csv (default), json, or jsonl
+  -C, --clobber             Overwrite the output file when saving
+```
+
+```text
+Usage: juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db
+                         with Windows-gather.db in the same folder; Windows.edb is named for
+                         parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and
+                         each one's -wal file next to it are read too)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file
@@ -82,7 +114,8 @@ Output:
 
 ```bash
 juntei parse-ese windows-search -f Windows.edb -o windows-search.csv
-juntei parse-ese windows-search -d evidence/ -t jsonl \
+juntei parse-sqlite windows-search -f Windows.db -o windows-search-22h2.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
   | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner, AutoSummary}'
 ```
 
@@ -91,19 +124,25 @@ juntei parse-ese windows-search -d evidence/ -t jsonl \
 Вивід ніколи не записується поверх одного з вхідних файлів, навіть із `-C`.
 
 Juntei створює один запис на кожен проіндексований елемент, об'єднуючи сховище властивостей і таблиці
-збирача за ідентифікатором елемента. Підсумок підраховує бази даних за схемою, «брудні» бази, елементи в
-обох таблицях, лише у збирача та лише у сховищі властивостей, папки, елементи, позначені як видалені,
-елементи за кожним сховищем, елементи без збереженого часу, а також проблеми.
+збирача за ідентифікатором елемента. Обидві команди записують ті самі поля, тож результати з усіх версій
+Windows вміщуються в одну таблицю. Підсумок підраховує бази даних за схемою, «брудні» бази, бази даних
+SQLite, прочитані разом з їхніми журналами випереджального запису, елементи в обох таблицях, лише у
+збирача та лише у сховищі властивостей, папки, елементи, позначені як видалені, елементи за кожним
+сховищем, елементи без збереженого часу, а також проблеми.
+
+`parse-sqlite windows-search -f` приймає будь-яку з двох баз даних SQLite і читає іншу, що лежить поруч,
+зокрема коли обидві перейменовано однаково (`Host-Windows.db` з `Host-Windows-gather.db`). Без
+`Windows-gather.db` елементи не мають полів збирача; без `Windows.db` записи збирача читаються окремо.
 
 Пошкодження не зупиняє роботу. Обрізана база даних зберігає елементи, які містять її вцілілі сторінки,
-а підсумок повідомляє, чого не вдалося прочитати. Про файл із назвою `Windows.edb`, який не є індексом
-Windows Search, повідомляється, і його пропущено. Інші бази даних все одно читаються.
+а підсумок повідомляє, чого не вдалося прочитати. Про файл із назвою `Windows.edb` або `Windows.db`, який не
+є індексом Windows Search, повідомляється, і його пропущено. Інші бази даних все одно читаються.
 
 ## Поля виводу { #output-fields }
 
 | Поле | Інтерпретація |
 |---|---|
-| `DocumentID` | Ідентифікатор елемента в індексі: `WorkID` сховища властивостей (`DocID` у Windows 7) і `DocumentID` рядка збирача. |
+| `DocumentID` | Ідентифікатор елемента в індексі: `WorkID` сховища властивостей (`DocID` у Windows 7, `WorkId` у `Windows.db`) і `DocumentID` рядка збирача. |
 | `InTables` | `Gthr+PropertyStore`, `Gthr` (елемент у черзі або пройдений обходом, без властивостей) або `PropertyStore`. |
 | `ItemPath` | `System_ItemPathDisplay`: шлях так, як його показує Windows. Порожнє, якщо у сховищі властивостей немає рядка. |
 | `ItemURL` | `System_ItemUrl`: URL-адреса елемента в обхідника (`file:`, `iehistory://`, `mapi://`, `csc://`, `winrt://`). |
@@ -121,7 +160,7 @@ Windows Search, повідомляється, і його пропущено. І
 | `DateCreated`, `DateModified`, `DateAccessed` | Часи файлу так, як їх скопіював індексатор (UTC). |
 | `ItemDate` | `System_ItemDate`: власна дата елемента, як-от час надсилання повідомлення або дата зйомки фотографії; для файлу зазвичай його час зміни з точністю до секунди. |
 | `GatherTime` | `System_Search_GatherTime`: коли індексатор прочитав елемент (UTC). |
-| `GatherLastModified` | `LastModified` рядка збирача: час зміни елемента на момент, коли обхідник поставив його в чергу (UTC). |
+| `GatherLastModified` | `LastModified` рядка збирача: час зміни елемента на момент, коли обхідник поставив його в чергу (UTC). Нуль або один такт означає, що час не задано. Значення залишається лише в необроблених даних збирача. |
 | `Title`, `Author` | `System_Title` і `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary`: початок тексту елемента. |
 | `CompName` | `System_ComputerName`: комп'ютер, якому належить індекс. |
@@ -130,21 +169,22 @@ Windows Search, повідомляється, і його пропущено. І
 | `User`, `UserSource` | Профіль, названий у шляху елемента, і те, з якого шляху його прочитано (`ItemPath`, `ItemURL` або `GatherPath`). Порожнє поза профілем. |
 | `ScopeID`, `SDID` | Ідентифікатори області та дескриптора безпеки з рядка збирача. |
 | `CrawlNumber` | `CrawlNumberCrawled` рядка збирача. |
-| `GatherFlags` | `TransactionFlags` рядка збирача. |
+| `GatherFlags` | `TransactionFlags` рядка збирача як 32-бітне число зі знаком в обох форматах. |
 | `Priority` | Пріоритет обходу для елемента, який ще в черзі. ESE позначає його як NULL, щойно елемент пройдено обходом, тому для більшості елементів воно порожнє. |
 | `PropertyCount` | Скільки властивостей сховище властивостей містить для елемента. |
 | `OtherProperties` | Усі інші властивості у вигляді `Name=Value`, розділені `; `. |
-| `SourceFile` | Прочитана база даних: шлях відносно вхідного каталогу або її назва з `-f`. |
-| `Problems` | Значення, які не декодувалися, часи, що не є часами, дубльовані рядки та пошкодження. Не приховуйте. |
+| `SourceFile` | Прочитана база даних: шлях відносно вхідного каталогу або її назва з `-f`. Для індексу SQLite — `Windows.db` або `Windows-gather.db`, коли її прочитано окремо. |
+| `Problems` | Значення, які не декодувалися, часи, що не є часами, дубльовані рядки та пошкодження. Не приховуйте. Перевірте попередження бази даних про відсутні файли WAL та пропущені кадри. Після контрольної точки відсутність WAL може бути нормальною. |
 
 JSON і JSONL мають ті самі поля з типізованими значеннями: числа залишаються числами, а відсутні
 значення дорівнюють `null`. Замість `OtherProperties` вони мають `Properties` — кожну властивість
-елемента з її назвою, числовим ідентифікатором, типом стовпця та значенням, а для часу — сире число
+елемента з її назвою, числовим ідентифікатором, типом (тип стовпця ESE або тип варіанта, як-от `VT_LPWSTR` чи
+`VT_FILETIME`, в індексі SQLite) та значенням, а для часу — сире число
 тактів FILETIME поруч із часом, який із нього прочитано. `Gather` містить стовпці рядка збирача.
 
 ## Поведінка в хронології { #timeline-behavior }
 
-`auto-parse` зберігає записи як `FileExistence/WindowsSearch.csv` (або `.json`/`.jsonl`) і додає їх до
+`auto-parse` зберігає записи обох форматів як `FileExistence/WindowsSearch.csv` (або `.json`/`.jsonl`) і додає їх до
 об'єднаної хронології `-j`. `super-timeline` створює події з `DateCreated`, `DateModified` і
 `DateAccessed` (часи файлу, як їх записав Windows Search), з `GatherTime` (коли елемент було
 проіндексовано), з `DateVisited` елемента історії Internet Explorer і з `ActivityStartTime` та
@@ -173,14 +213,19 @@ JSON і JSONL мають ті самі поля з типізованими зн
   рядків Windows 7.
 - Індекс Windows 10 із DFIRArtifactMuseum, залишений «брудним», звірений із SIDR від Stroz Friedberg, і
   його індекс Windows 11 (ревізія формату ESE 200), звірений з `esedbexport`.
-- Індекс SQLite Windows 11 22H2 із DFIRArtifactMuseum, про який повідомлено як про непідтримуваний
-  новіший формат.
+- Індекс SQLite Windows 11 22H2 із DFIRArtifactMuseum, звірений з модулем `sqlite3` мови Python і з
+  незалежним декодуванням кожного значення (усі 572 елементи та 20 646 значень), а також із плагіном
+  `search` з dissect.target від Fox-IT.
+- Синтетична пара SQLite, найновіші рядки якої є лише в її журналах випереджального запису, зі
+  значеннями, що не відповідають своїм типам.
 - Обрізані й порожні бази даних, а також бази іншого типу.
 
 ## Додаткові відомості { #further-details }
 
 - [Microsoft — огляд Windows Search](https://learn.microsoft.com/en-us/windows/win32/search/-search-3x-wds-overview)
 - [Microsoft — Extensible Storage Engine](https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/extensible-storage-engine)
+- [SQLite — формат файлу бази даних](https://www.sqlite.org/fileformat2.html)
+- [Microsoft — PROPVARIANT і його типи варіантів](https://learn.microsoft.com/en-us/windows/win32/api/propidlbase/ns-propidlbase-propvariant)
 - [libesedb — формат файлу бази даних ESE](https://github.com/libyal/libesedb/blob/main/documentation/Extensible%20Storage%20Engine%20%28ESE%29%20Database%20File%20%28EDB%29%20format.asciidoc)
 - [esedb-kb — Windows Search](https://github.com/libyal/esedb-kb/blob/main/documentation/Windows%20Search.asciidoc)
 - [Stroz Friedberg — SIDR](https://github.com/strozfriedberg/sidr)

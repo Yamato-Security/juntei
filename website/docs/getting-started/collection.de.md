@@ -52,6 +52,8 @@ Juntei parst bereits von Windows gesicherte Dateien. Verwenden Sie ein vertrauen
 - Sichern Sie den gesamten Ordner `Applications\Windows` von Windows Search aus einem Abbild, einer
   Volumeschattenkopie oder nach dem Beenden des Dienstes `WSearch`: `Windows.edb` ist geöffnet, solange der Dienst
   läuft, und die neuesten Änderungen stehen nur in den Transaktionsprotokollen `MSS*.log`, die Juntei nicht einspielt.
+  Unter Windows 11 22H2 und neuer stehen die neuesten Änderungen von `Windows.db` und `Windows-gather.db` in ihren
+  `-wal`-Dateien, die Juntei liest: Sichern Sie diese ebenfalls.
 - Sichern Sie die OST- und PST-Dateien von Outlook bei geschlossenem Outlook oder aus einem Datenträgerabbild bzw. einer
   Volumeschattenkopie: Outlook hält sie geöffnet, solange es läuft. Suchen Sie PSTs auch außerhalb der Standardordner:
   Benutzer verschieben Archive in andere Ordner, auf andere Laufwerke und auf Dateifreigaben.

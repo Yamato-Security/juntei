@@ -134,6 +134,18 @@ Windows 10 index का एक हिस्सा केवल ऐसे leaf pa
 उन्हें पढ़ते हैं, और Juntei भी। Gatherer का एक column design के अनुसार भिन्न है: item के crawl हो जाने पर ESE
 `Priority` को NULL चिह्नित कर देता है, जिसे दोनों tools record में बचे bytes से print करते हैं।
 
+`parse-sqlite windows-search` Windows 11 22H2 और बाद के SQLite index को
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) के SQLite reader से पढ़ता है।
+DFIR Artifact Museum की 22H2 pair पर इसकी तुलना Python के `sqlite3` module से की गई, जिसे
+`Windows-gather.db` खोलने के लिए gatherer का linguistic collation register करना पड़ता है, और हर value की
+उस variant type के अनुसार एक स्वतंत्र decoding से, जिसका नाम उसकी metadata row बताती है। सभी 572 items मेल
+खाए, सभी 20,646 property values और 572 gatherer rows के साथ: 13,536 CSV values और 25,954 JSON values।
+Fox-IT का dissect.target `search` plugin, जो केवल `Windows.db` पढ़ता है, 3,736 paths, sizes, types,
+summaries और समयों पर सहमत रहा (उन 2 microseconds के भीतर जो उसका floating-point conversion खो देता है)।
+उसका अपना SQLite reader interior b-tree cells में संग्रहीत 227 values छोड़ देता है, जिन्हें SQLite और
+Juntei पढ़ते हैं। एक synthetic pair, जिसकी सबसे नई rows केवल उसके write-ahead logs में हैं, वैसे ही पढ़ा
+गया जैसे SQLite उसे पढ़ता है, किसी भी फ़ाइल को बदले बिना।
+
 ## Outlook { #outlook }
 
 `parse-file outlook` PST, OST, `.msg` और `.oft` files को

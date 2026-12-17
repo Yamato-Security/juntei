@@ -59,6 +59,9 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 ## Windows Search のインデックス { #windows-search-index }
 
 `parse-ese windows-search` は、[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) の ESE リーダーを使用して `Windows.edb` を読み取ります。3 つの公開インデックス (いずれもダーティなまま) で、libyal の `esedbexport` および Stroz Friedberg の SIDR と比較しました。対象は、Plaso の Windows 7 のインデックス (`SystemIndex_0A`) と、DFIR Artifact Museum の Windows 10 および Windows 11 のインデックス (`SystemIndex_PropertyStore`、ESE 形式リビジョン 110 と 200) です。すべてのパス、所有者、種類、コンピューター名、サイズ、日時が一致しました。内訳は、Windows 11 のプロパティ ストアの 6,691 個の値 (`esedbexport` と比較)、Windows 10 のプロパティ ストアの 6,332 個の値 (SIDR と比較)、および 3 種類のエンコーディングによる Windows 7 の文字列 (`esedbexport` と比較) です。Windows 10 のインデックスの一部は、ブランチ ページから到達できないリーフ ページにしか存在しません。両ツールともこれらを読み取っており、Juntei も同様です。ギャザラーの 1 つの列は設計上異なります。ESE は項目がクロールされると `Priority` を NULL にしますが、両ツールはレコードに残ったバイトからこの値を出力します。
+
+`parse-sqlite windows-search` は、[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) の SQLite リーダーを使用して、Windows 11 22H2 以降の SQLite のインデックスを読み取ります。DFIR Artifact Museum の 22H2 のデータベースのペアで、Python の `sqlite3` モジュール、および各値をそのメタデータ行が示すバリアント型に従って独立にデコードした結果と比較しました。このモジュールで `Windows-gather.db` を開くには、ギャザラーの言語照合順序を登録する必要があります。572 項目すべてが、20,646 個のプロパティ値すべておよび 572 行のギャザラー行とともに一致しました。CSV では 13,536 個、JSON では 25,954 個の値です。`Windows.db` だけを読み取る Fox-IT の dissect.target の `search` プラグインとは、3,736 個のパス、サイズ、種類、要約、日時が一致しました (その浮動小数点変換で失われる 2 マイクロ秒の範囲内)。このプラグイン独自の SQLite リーダーは、B ツリーの内部セルに格納された 227 個の値を読み飛ばしますが、SQLite と Juntei はこれらを読み取ります。最新の行がライトアヘッドログにしかない合成のペアは、どのファイルも変更することなく、SQLite が読み取るとおりに読み取られました。
+
 ## Outlook { #outlook }
 
 `parse-file outlook` は、[ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) を使用して PST、OST、`.msg`、`.oft` ファイルを読み取ります。その PST と OST のリーダーは Microsoft の [outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) のフォークで、`.msg` のリーダーは Microsoft のオープン仕様に基づいて作成されています。

@@ -5,7 +5,8 @@ la ruche SOFTWARE, facultative, enrichit les noms de comptes et de réseaux Wi-F
 journalisation des accès utilisateur de Windows Server (`Current.mdb`, `{GUID}.mdb` et `SystemIdentity.mdb`)
 sont, elles aussi, des bases de données ESE, tout comme `WebCacheV01.dat`, où Internet Explorer et l'ancien Edge
 conservent leur historique, leurs téléchargements, leurs cookies et leur cache, et `Windows.edb`, l'index de
-Windows Search.
+Windows Search jusqu'à Windows 11 21H2 (l'index SQLite de 22H2 et des versions ultérieures est lu par
+[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -19,7 +20,7 @@ Commands:
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
-  windows-search  Parse Windows Search indexes (Windows.edb)
+  windows-search  Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
 
 Options:
   -h, --help  Print help
@@ -133,7 +134,7 @@ Usage:
   juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
 
 Output:

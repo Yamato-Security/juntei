@@ -137,6 +137,18 @@ page) yang tidak dijangkau oleh halaman cabangnya (branch page); kedua alat memb
 Satu kolom gatherer berbeda memang karena rancangannya: ESE menandai `Priority` NULL setelah sebuah item
 dirayapi, yang dicetak kedua alat tersebut dari byte yang tersisa dalam record.
 
+`parse-sqlite windows-search` membaca indeks SQLite Windows 11 22H2 dan yang lebih baru dengan pembaca SQLite
+milik [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser). Pada pasangan 22H2 milik DFIR
+Artifact Museum, perintah ini dibandingkan dengan modul `sqlite3` milik Python, yang memerlukan collation
+linguistik milik gatherer didaftarkan terlebih dahulu agar dapat membuka `Windows-gather.db`, serta dengan
+pendekodean independen atas setiap nilai berdasarkan tipe varian yang disebutkan oleh baris metadatanya. Seluruh
+572 item cocok, beserta seluruh 20.646 nilai properti dan 572 baris gatherer: 13.536 nilai CSV dan 25.954 nilai
+JSON. Plugin `search` milik dissect.target dari Fox-IT, yang hanya membaca `Windows.db`, sepakat pada 3.736 path,
+ukuran, tipe, ringkasan, dan waktu (dalam batas 2 mikrodetik yang hilang akibat konversi floating-point-nya).
+Pembaca SQLite milik plugin itu sendiri melewatkan 227 nilai yang disimpan di sel interior b-tree, yang dibaca
+oleh SQLite dan Juntei. Pasangan sintetis yang baris-baris terbarunya hanya ada di write-ahead log-nya dibaca
+sebagaimana SQLite membacanya, tanpa mengubah satu berkas pun.
+
 ## Outlook { #outlook }
 
 `parse-file outlook` membaca berkas PST, OST, `.msg`, dan `.oft` dengan

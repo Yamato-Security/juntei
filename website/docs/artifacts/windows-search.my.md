@@ -4,13 +4,16 @@
 
 Windows Search (`WSearch` ဝန်ဆောင်မှု) သည် အသုံးပြုသူ profile များ၊ Start menu၊ Outlook ၏ mailbox များ၊ Internet
 Explorer ၏ history၊ offline ဖိုင်များနှင့် ၎င်း၏ scope အတွင်းရှိ အခြားအရာအားလုံးကို crawl လုပ်ပြီး ဖတ်ခဲ့သည့်အရာများကို
-ESE database တစ်ခုဖြစ်သော `Windows.edb` တွင် သိမ်းဆည်းသည်။ ၎င်း၏ အစိတ်အပိုင်း နှစ်ခုသည် စုံစမ်းစစ်ဆေးမှုအတွက်
-အရေးကြီးသည်-
+အညွှန်းတစ်ခုတွင် သိမ်းဆည်းသည်။ Windows 11 21H2 အထိ အညွှန်းသည် ESE database တစ်ခုဖြစ်သော `Windows.edb` ဖြစ်သည်။
+Windows 11 22H2 နှင့် နောက်ပိုင်းတို့သည် တူညီသော table များကို SQLite database များတွင် သိမ်းဆည်းသည်- property
+store ကို `Windows.db` တွင်နှင့် gatherer table များကို `Windows-gather.db` တွင် ဖြစ်သည်။ အညွှန်း၏ အစိတ်အပိုင်း
+နှစ်ခုသည် စုံစမ်းစစ်ဆေးမှုအတွက် အရေးကြီးသည်-
 
-- **property store** (`SystemIndex_PropertyStore`၊ Windows 7 တွင် `SystemIndex_0A`)- index လုပ်ထားသော item
-  တစ်ခုလျှင် row တစ်ခုစီဖြင့်- ၎င်း၏ path၊ အမည်၊ အမျိုးအစားနှင့် အရွယ်အစား၊ ၎င်း၏ ပိုင်ရှင်၊ indexer က ဖိုင်မှ
-  ကူးယူခဲ့သော ဖန်တီးချိန်၊ ပြင်ဆင်ချိန်နှင့် ဝင်ရောက်ချိန်များ၊ indexer က ၎င်းကို ဖတ်ခဲ့သည့်အချိန်၊ စာရွက်စာတမ်း၏
-  title နှင့် author၊ ၎င်း၏ စာသား အစပိုင်း၊ ကွန်ပျူတာ အမည်နှင့် အခြား property ရာပေါင်းများစွာ၊
+- **property store** (`SystemIndex_PropertyStore`၊ Windows 7 တွင် `SystemIndex_0A`၊ `Windows.db` တွင်
+  value တစ်ခုလျှင် row တစ်ခုဖြင့် `SystemIndex_1_PropertyStore`)- item တစ်ခုစီ၏ index လုပ်ထားသော property များဖြင့်-
+  ၎င်း၏ path၊ အမည်၊ အမျိုးအစားနှင့် အရွယ်အစား၊ ၎င်း၏ ပိုင်ရှင်၊ indexer က ဖိုင်မှ ကူးယူခဲ့သော ဖန်တီးချိန်၊
+  ပြင်ဆင်ချိန်နှင့် ဝင်ရောက်ချိန်များ၊ indexer က ၎င်းကို ဖတ်ခဲ့သည့်အချိန်၊ စာရွက်စာတမ်း၏ title နှင့် author၊ ၎င်း၏
+  စာသား အစပိုင်း၊ ကွန်ပျူတာ အမည်နှင့် အခြား property ရာပေါင်းများစွာ၊
 - **gatherer** table များ (`SystemIndex_Gthr`၊ `SystemIndex_GthrPth`)- item တစ်ခုစီအတွက် crawler ၏ ကိုယ်ပိုင်
   record ဖြင့်- ၎င်း၏ URL path၊ queue ထဲ ထည့်ခဲ့ချိန်က ၎င်း၏ ပြင်ဆင်ချိန်၊ crawl နံပါတ်နှင့် flag များနှင့် ဖျက်မှု
   counter တစ်ခု။
@@ -28,19 +31,26 @@ ESE database တစ်ခုဖြစ်သော `Windows.edb` တွင် သ
 
 ```text
 C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.db
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows-gather.db
 ```
 
 Windows 7 မှ Windows 11 21H2 အထိနှင့် တူညီသော နှစ်များ၏ Windows Server ထုတ်ဝေမှုများသည် အညွှန်းကို `Windows.edb`
-တွင် သိမ်းဆည်းသည်။ Windows 11 22H2 နှင့် နောက်ပိုင်းတို့သည် ၎င်းကို တူညီသော ဖိုင်တွဲအတွင်းရှိ SQLite database များ
-(`Windows.db`၊ `Windows-gather.db`၊ `Windows-usn.db`) တွင် သိမ်းဆည်းသည်။ Juntei သည် ၎င်းတို့ကို ရှာဖွေတွေ့ရှိပြီး
-အမည်ဖော်ပြကာ ပံ့ပိုးမထားသော ပိုသစ်သည့် format အဖြစ် ဖော်ပြသည်။
+တွင် သိမ်းဆည်းပြီး ၎င်းကို `parse-ese windows-search` က ဖတ်သည်။ Windows 11 22H2 နှင့် နောက်ပိုင်းတို့သည် ၎င်းကို
+တူညီသော ဖိုင်တွဲအတွင်းရှိ SQLite database များတွင် သိမ်းဆည်းပြီး ၎င်းတို့ကို `parse-sqlite windows-search` က ဖတ်သည်-
+`Windows.db` နှင့် ၎င်း၏ဘေးရှိ `Windows-gather.db` တို့ကို တစ်ခုစီ၏ `-wal` ဖိုင်နှင့်အတူ ဖတ်သည်။ ထိုနေရာတွင်
+ရှိသော `Windows-usn.db` ကိုမူ မဖတ်ပါ။ 22H2 သို့ upgrade လုပ်ထားသော စနစ်တစ်ခုသည် ၎င်း၏ `Windows.edb` ဟောင်းကို
+database အသစ်များ၏ ဘေးတွင် ဆက်ထားရှိနိုင်သည်။
 
 `Applications\Windows` ဖိုင်တွဲ တစ်ခုလုံးကို disk image၊ volume shadow copy မှ သို့မဟုတ် `WSearch` ဝန်ဆောင်မှုကို
-ရပ်တန့်ပြီးနောက် စုဆောင်းပါ- ဝန်ဆောင်မှု လည်ပတ်နေစဉ် database ကို ဖွင့်ထားပြီး ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများသည်
-Juntei က replay မလုပ်သော `MSS*.log` transaction log များတွင်သာ ရှိသည်။ လည်ပတ်နေသော စနစ်မှ ကူးယူထားသော
-အညွှန်းသည် dirty အဖြစ် ကျန်နေသည်။ Output က ထိုသို့ ဖော်ပြပြီး disk ပေါ်တွင် ရှိသည့်အရာကို ဖတ်သည်။ Directory
-input နှင့် `auto-parse` သည် မည်သည့်အဆင့်တွင်မဆို ရှိသော `Windows.edb` တိုင်းကို ဖတ်သည်။ ဖိုင်တစ်ခုတည်းအတွက် `-f`
-ကို အသုံးပြုပါ။
+ရပ်တန့်ပြီးနောက် စုဆောင်းပါ- ဝန်ဆောင်မှု လည်ပတ်နေစဉ် database များကို ဖွင့်ထားသည်။ `Windows.edb` ၏ နောက်ဆုံး
+ပြောင်းလဲမှုများသည် Juntei က replay မလုပ်သော `MSS*.log` transaction log များတွင်သာ ရှိသည်။ လည်ပတ်နေသော
+စနစ်မှ ကူးယူထားသော အညွှန်းသည် dirty အဖြစ် ကျန်နေပြီး output က ထိုသို့ ဖော်ပြကာ disk ပေါ်တွင် ရှိသည့်အရာကို
+ဖတ်သည်။ SQLite database များ၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် ၎င်းတို့၏ `-wal` ဖိုင်များတွင် ရှိပြီး Juntei သည်
+၎င်းတို့ကို ထိုဖိုင်များ သို့မဟုတ် database များကို မပြောင်းလဲဘဲ ဖတ်သည်။ ၎င်းတို့ကို database များနှင့်အတူ
+စုဆောင်းပါ၊ သို့မဟုတ်ပါက ထိုပြောင်းလဲမှုများ ပျောက်ဆုံးမည်။ `-d` ဖြင့် command တစ်ခုစီသည် မည်သည့်အဆင့်တွင်မဆို
+ရှိသော ၎င်း၏ format ရှိ အညွှန်းတိုင်းကို ဖတ်ပြီး အခြား format ရှိ အညွှန်းများကို အခြား command အတွက် အမည်ဖော်ပြသည်။
+`auto-parse` သည် format နှစ်မျိုးလုံးကို တူညီသော output ထဲသို့ ဖတ်သည်။ ဖိုင်တစ်ခုတည်းအတွက် `-f` ကို အသုံးပြုပါ။
 
 ## စိစစ်သူများ သတိပြုရန် { #analyst-cautions }
 
@@ -70,6 +80,10 @@ input နှင့် `auto-parse` သည် မည်သည့်အဆင့�
 - Windows 7 သည် string များကို ၎င်း၏ ကိုယ်ပိုင် compress လုပ်ထားပြီး obfuscate လုပ်ထားသော encoding ဖြင့်
   သိမ်းဆည်းသည်။ Juntei သည် ၎င်းကို decode လုပ်သည်။ Decode မလုပ်နိုင်သော value သည် hexadecimal အတိုင်း
   ကျန်ရှိပြီး `Problems` တွင် မှတ်ချက် ပါသည်။
+- SQLite အညွှန်းသည် property တစ်ခုစီ၏ type ကို ၎င်း၏ metadata table တွင် အမည်ဖော်ပြထားပြီး Juntei သည် value
+  တိုင်းကို ထို type အတိုင်း decode လုပ်သည်။ ၎င်း၏ type နှင့် မကိုက်ညီသော value သည် သိမ်းဆည်းထားသည့်အတိုင်း
+  ကျန်ရှိပြီး `Problems` တွင် မှတ်ချက် ပါသည်။ `System_ThumbnailCacheId` ကဲ့သို့ ESE အညွှန်းက type မပါဘဲ 8 byte
+  အဖြစ် သိမ်းဆည်းသော value များသည် `Windows.edb` မှဆိုလျှင် hexadecimal ဖြစ်ပြီး `Windows.db` မှဆိုလျှင် နံပါတ် ဖြစ်သည်။
 
 ## Juntei ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း { #parse-with-juntei }
 
@@ -78,8 +92,25 @@ Usage: juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
   -d, --directory <DIR>  Directory to search recursively for Windows Search indexes
-                         (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+                         (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is
+                         named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  csv (default), json, or jsonl
+  -C, --clobber             Overwrite the output file when saving
+```
+
+```text
+Usage: juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db
+                         with Windows-gather.db in the same folder; Windows.edb is named for
+                         parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and
+                         each one's -wal file next to it are read too)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file
@@ -89,7 +120,8 @@ Output:
 
 ```bash
 juntei parse-ese windows-search -f Windows.edb -o windows-search.csv
-juntei parse-ese windows-search -d evidence/ -t jsonl \
+juntei parse-sqlite windows-search -f Windows.db -o windows-search-22h2.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
   | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner, AutoSummary}'
 ```
 
@@ -98,21 +130,27 @@ juntei parse-ese windows-search -d evidence/ -t jsonl \
 ပါသော်လည်း output ကို input ဖိုင်တစ်ခုခုပေါ်သို့ ဘယ်တော့မှ ထပ်မရေးပါ။
 
 Juntei သည် index လုပ်ထားသော item တစ်ခုလျှင် record တစ်ခု ရေးပြီး property store နှင့် gatherer table များကို item
-၏ identifier ဖြင့် join လုပ်သည်။ Summary သည် database များကို schema အလိုက်၊ dirty ဖြစ်နေသော database များ၊
-table နှစ်ခုလုံးတွင် ရှိသော item များ၊ gatherer တွင်သာ ရှိသော item များနှင့် property store တွင်သာ ရှိသော item
-များ၊ ဖိုင်တွဲများ၊ ဖျက်ထားသည်ဟု အမှတ်အသားပြုထားသော item များ၊ store တစ်ခုစီရှိ item များ၊ သိမ်းဆည်းထားသော
+၏ identifier ဖြင့် join လုပ်သည်။ Command နှစ်ခုလုံးသည် တူညီသော field များကို ရေးသောကြောင့် Windows ဗားရှင်းတိုင်း၏
+ရလဒ်များသည် table တစ်ခုတည်းတွင် ဆံ့သည်။ Summary သည် database များကို schema အလိုက်၊ dirty ဖြစ်နေသော database များ၊
+၎င်းတို့၏ write-ahead log များနှင့်အတူ ဖတ်ခဲ့သော SQLite database များ၊ table နှစ်ခုလုံးတွင် ရှိသော item များ၊
+gatherer တွင်သာ ရှိသော item များနှင့် property store တွင်သာ ရှိသော item များ၊ ဖိုင်တွဲများ၊ ဖျက်ထားသည်ဟု အမှတ်အသားပြုထားသော item များ၊ store တစ်ခုစီရှိ item များ၊ သိမ်းဆည်းထားသော
 အချိန် မပါသော item များနှင့် problem များကို ရေတွက်သည်။
+
+`parse-sqlite windows-search -f` သည် SQLite database နှစ်ခုအနက် မည်သည့်တစ်ခုကိုမဆို လက်ခံပြီး ၎င်း၏ဘေးရှိ
+အခြားတစ်ခုကိုလည်း ဖတ်သည်။ နှစ်ခုလုံးကို တူညီစွာ အမည်ပြောင်းထားသည့်အခါ (`Host-Windows.db` နှင့်
+`Host-Windows-gather.db`) တွင်လည်း ဖတ်သည်။ `Windows-gather.db` မပါလျှင် item များတွင် gatherer field များ မပါပါ။
+`Windows.db` မပါလျှင် gatherer ၏ record များကိုသာ သီးခြား ဖတ်သည်။
 
 ပျက်စီးမှုက run ကို မရပ်တန့်စေပါ။ အဆုံးမတိုင်မီ ပြတ်တောက်နေသော database သည် ၎င်း၏ ကျန်ရှိသော page များတွင်
 ပါဝင်သော item များကို ထိန်းသိမ်းထားပြီး summary က မဖတ်နိုင်ခဲ့သည့်အရာကို ဖော်ပြသည်။ Windows Search အညွှန်း
-မဟုတ်သော `Windows.edb` ဟု အမည်ပေးထားသည့် ဖိုင်ကို ဖော်ပြပြီး ကျော်သွားသည်။ အခြား database များကို ဆက်လက်
+မဟုတ်သော `Windows.edb` သို့မဟုတ် `Windows.db` ဟု အမည်ပေးထားသည့် ဖိုင်ကို ဖော်ပြပြီး ကျော်သွားသည်။ အခြား database များကို ဆက်လက်
 ဖတ်သည်။
 
 ## ထုတ်ယူမှု field များ { #output-fields }
 
 | Field | အဓိပ္ပာယ်ဖော်ပုံ |
 |---|---|
-| `DocumentID` | အညွှန်းအတွင်း item ၏ identifier- property store ၏ `WorkID` (Windows 7 တွင် `DocID`) နှင့် gatherer row ၏ `DocumentID`။ |
+| `DocumentID` | အညွှန်းအတွင်း item ၏ identifier- property store ၏ `WorkID` (Windows 7 တွင် `DocID`၊ `Windows.db` တွင် `WorkId`) နှင့် gatherer row ၏ `DocumentID`။ |
 | `InTables` | `Gthr+PropertyStore`၊ `Gthr` (property မပါသော queue ထဲ ထည့်ထား သို့မဟုတ် crawl လုပ်ထားသော item) သို့မဟုတ် `PropertyStore`။ |
 | `ItemPath` | `System_ItemPathDisplay`- Windows က ပြသသည့်အတိုင်း path။ Property store တွင် row မရှိလျှင် ဗလာ။ |
 | `ItemURL` | `System_ItemUrl`- item အတွက် crawler ၏ URL (`file:`၊ `iehistory://`၊ `mapi://`၊ `csc://`၊ `winrt://`)။ |
@@ -130,7 +168,7 @@ table နှစ်ခုလုံးတွင် ရှိသော item မျ�
 | `DateCreated`, `DateModified`, `DateAccessed` | Indexer ကူးယူခဲ့သည့်အတိုင်း ဖိုင်၏ အချိန်များ (UTC)။ |
 | `ItemDate` | `System_ItemDate`- message တစ်ခု၏ ပေးပို့ချိန် သို့မဟုတ် ဓာတ်ပုံတစ်ပုံ၏ ရိုက်ကူးသည့်ရက်စွဲကဲ့သို့ item ၏ ကိုယ်ပိုင် ရက်စွဲ။ ဖိုင်တစ်ခုအတွက် များသောအားဖြင့် စက္ကန့်အထိ ၎င်း၏ ပြင်ဆင်ချိန်။ |
 | `GatherTime` | `System_Search_GatherTime`- indexer က item ကို ဖတ်ခဲ့သည့်အချိန် (UTC)။ |
-| `GatherLastModified` | Gatherer row ၏ `LastModified`- crawler က ၎င်းကို queue ထဲ ထည့်ခဲ့ချိန်က item ၏ ပြင်ဆင်ချိန် (UTC)။ |
+| `GatherLastModified` | Gatherer row ၏ `LastModified`- crawler က ၎င်းကို queue ထဲ ထည့်ခဲ့ချိန်က item ၏ ပြင်ဆင်ချိန် (UTC)။ သုည သို့မဟုတ် တစ် tick ဆိုလျှင် အချိန်မသတ်မှတ်ထားပါ။ ထိုတန်ဖိုးကို စုဆောင်းသူ၏ မူရင်းဒေတာတွင်သာ ထားသည်။ |
 | `Title`, `Author` | `System_Title` နှင့် `System_Author`။ |
 | `AutoSummary` | `System_Search_AutoSummary`- item ၏ စာသား အစပိုင်း။ |
 | `CompName` | `System_ComputerName`- အညွှန်း ပိုင်ဆိုင်သော ကွန်ပျူတာ။ |
@@ -139,22 +177,23 @@ table နှစ်ခုလုံးတွင် ရှိသော item မျ�
 | `User`, `UserSource` | Item ၏ path တွင် အမည်ဖော်ပြထားသော profile နှင့် ၎င်းကို မည်သည့် path မှ ဖတ်ခဲ့သည် (`ItemPath`၊ `ItemURL` သို့မဟုတ် `GatherPath`)။ Profile ပြင်ပတွင် ဗလာ။ |
 | `ScopeID`, `SDID` | Gatherer row ၏ scope နှင့် security descriptor identifier များ။ |
 | `CrawlNumber` | Gatherer row ၏ `CrawlNumberCrawled`။ |
-| `GatherFlags` | Gatherer row ၏ `TransactionFlags`။ |
+| `GatherFlags` | Gatherer row ၏ `TransactionFlags`၊ format နှစ်မျိုးလုံးတွင် signed 32-bit နံပါတ်အဖြစ်။ |
 | `Priority` | Queue ထဲတွင် ရှိနေသေးသော item ၏ crawl priority။ Item ကို crawl လုပ်ပြီးသည်နှင့် ESE က ၎င်းကို NULL အဖြစ် အမှတ်အသားပြုသောကြောင့် item အများစုအတွက် ဗလာ ဖြစ်သည်။ |
 | `PropertyCount` | Item အတွက် property store တွင် ပါဝင်သော property အရေအတွက်။ |
 | `OtherProperties` | အခြား property တိုင်း၊ `; ` ဖြင့် ခြားထားသော `Name=Value` အဖြစ်။ |
-| `SourceFile` | ဖတ်ခဲ့သော database၊ input directory မှ relative path သို့မဟုတ် `-f` ဖြင့်ဆိုလျှင် ၎င်း၏ အမည်။ |
-| `Problems` | Decode မလုပ်နိုင်ခဲ့သော value များ၊ အချိန်မဟုတ်သော အချိန်များ၊ ထပ်နေသော row များနှင့် ပျက်စီးမှု။ ဖုံးကွယ်မထားပါနှင့်။ |
+| `SourceFile` | ဖတ်ခဲ့သော database၊ input directory မှ relative path သို့မဟုတ် `-f` ဖြင့်ဆိုလျှင် ၎င်း၏ အမည်။ SQLite အညွှန်းအတွက် `Windows.db`၊ သို့မဟုတ် `Windows-gather.db` ကို သီးခြား ဖတ်သည့်အခါ ၎င်း။ |
+| `Problems` | Decode မလုပ်နိုင်ခဲ့သော value များ၊ အချိန်မဟုတ်သော အချိန်များ၊ ထပ်နေသော row များနှင့် ပျက်စီးမှု။ ဖုံးကွယ်မထားပါနှင့်။ WAL ဖိုင်ပျောက်နေခြင်းနှင့် ကျော်ထားသော frame များအတွက် ဒေတာဘေ့စ်သတိပေးချက်များကို စစ်ဆေးပါ။ checkpoint ပြီးနောက် WAL မရှိခြင်းမှာ ပုံမှန်ဖြစ်နိုင်သည်။ |
 
 JSON နှင့် JSONL သည် type ပါသော value များဖြင့် တူညီသော field များကို ထိန်းသိမ်းသည်- နံပါတ်များသည် နံပါတ်အဖြစ် ကျန်ပြီး
 ပျောက်နေသော value များသည် `null` ဖြစ်သည်။ `OtherProperties` အစား ၎င်းတို့တွင် `Properties` ပါသည်- item ၏
-property တိုင်းကို ၎င်း၏ အမည်၊ နံပါတ် identifier၊ column type နှင့် value တို့ဖြင့် ဖော်ပြပြီး အချိန်တစ်ခုအတွက် ၎င်းမှ
-ဖတ်ရသော အချိန်၏ ဘေးတွင် ၎င်း၏ raw FILETIME tick count ကို ထည့်သွင်းသည်။ `Gather` တွင် gatherer row ၏ column
+property တိုင်းကို ၎င်း၏ အမည်၊ နံပါတ် identifier၊ type (ESE column type သို့မဟုတ် SQLite အညွှန်းတွင်
+`VT_LPWSTR` သို့မဟုတ် `VT_FILETIME` ကဲ့သို့ variant type) နှင့် value တို့ဖြင့် ဖော်ပြပြီး အချိန်တစ်ခုအတွက်
+၎င်းမှ ဖတ်ရသော အချိန်၏ ဘေးတွင် ၎င်း၏ raw FILETIME tick count ကို ထည့်သွင်းသည်။ `Gather` တွင် gatherer row ၏ column
 များ ပါသည်။
 
 ## Timeline အပြုအမူ { #timeline-behavior }
 
-`auto-parse` သည် record များကို `FileExistence/WindowsSearch.csv` (သို့မဟုတ် `.json`/`.jsonl`) အဖြစ်
+`auto-parse` သည် format နှစ်မျိုးလုံး၏ record များကို `FileExistence/WindowsSearch.csv` (သို့မဟုတ် `.json`/`.jsonl`) အဖြစ်
 သိမ်းဆည်းပြီး ပေါင်းစပ်ထားသော `-j` timeline ထဲသို့ ထည့်သည်။ `super-timeline` သည် `DateCreated`၊ `DateModified`
 နှင့် `DateAccessed` (Windows Search က မှတ်တမ်းတင်ထားသည့်အတိုင်း ဖိုင်၏ အချိန်များ) တို့မှ၊ `GatherTime` (item ကို
 index လုပ်ခဲ့သည့်အချိန်) မှ၊ Internet Explorer history item တစ်ခု၏ `DateVisited` မှနှင့် activity တစ်ခု၏
@@ -184,13 +223,19 @@ store တွင် ပြင်ဆင်ချိန် မပါသော item 
   နှင့် တိုက်စစ်ထားသည်။
 - DFIRArtifactMuseum ၏ Windows 10 အညွှန်း (dirty အဖြစ် ထားရှိ)၊ Stroz Friedberg ၏ SIDR နှင့် တိုက်စစ်ထားပြီး ၎င်း၏
   Windows 11 အညွှန်း (ESE format revision 200) ကို `esedbexport` နှင့် တိုက်စစ်ထားသည်။
-- DFIRArtifactMuseum ၏ Windows 11 22H2 SQLite အညွှန်း၊ ပံ့ပိုးမထားသော ပိုသစ်သည့် format အဖြစ် ဖော်ပြသည်။
+- DFIRArtifactMuseum ၏ Windows 11 22H2 SQLite အညွှန်း၊ Python ၏ `sqlite3` module နှင့် value တိုင်းကို
+  သီးခြားလွတ်လပ်စွာ decode လုပ်ခြင်း (item 572 ခုလုံးနှင့် value 20,646 ခု) တို့နှင့် တိုက်စစ်ထားပြီး Fox-IT ၏
+  dissect.target `search` plugin နှင့်လည်း တိုက်စစ်ထားသည်။
+- နောက်ဆုံး row များသည် ၎င်း၏ write-ahead log များတွင်သာ ရှိပြီး ၎င်းတို့၏ type နှင့် မကိုက်ညီသော value များ ပါသော
+  synthetic SQLite database အတွဲ။
 - အဆုံးမတိုင်မီ ပြတ်တောက်နေသော၊ ဗလာဖြစ်နေသော သို့မဟုတ် အခြားအမျိုးအစား database များ။
 
 ## နောက်ထပ် အသေးစိတ်များ { #further-details }
 
 - [Microsoft — Windows Search overview](https://learn.microsoft.com/en-us/windows/win32/search/-search-3x-wds-overview)
 - [Microsoft — Extensible Storage Engine](https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/extensible-storage-engine)
+- [SQLite — Database file format](https://www.sqlite.org/fileformat2.html)
+- [Microsoft — PROPVARIANT and its variant types](https://learn.microsoft.com/en-us/windows/win32/api/propidlbase/ns-propidlbase-propvariant)
 - [libesedb — ESE database file format](https://github.com/libyal/libesedb/blob/main/documentation/Extensible%20Storage%20Engine%20%28ESE%29%20Database%20File%20%28EDB%29%20format.asciidoc)
 - [esedb-kb — Windows Search](https://github.com/libyal/esedb-kb/blob/main/documentation/Windows%20Search.asciidoc)
 - [Stroz Friedberg — SIDR](https://github.com/strozfriedberg/sidr)

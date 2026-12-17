@@ -93,7 +93,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **Amcache** (`Amcache.hve`) — Inventory of executable paths, hashes, publisher metadata, and devices; an entry alone does not prove execution. | Registry |
 | **ShimCache / AppCompatCache** (`SYSTEM` hive) — Cached application paths, timestamps, and compatibility flags; an entry alone does not prove execution. | Registry |
 | **Recycle Bin** (`$I` files, `INFO2`) — The files and folders users deleted to the Recycle Bin: original path, size, deletion time and user, whether the deleted content is still in the bin, and on Windows XP and earlier, items since restored or purged. | File |
-| **Windows Search index** (`Windows.edb`) — Every file, folder, e-mail and web page Windows Search indexed, with its path, size, owner, file times, the time it was indexed, title, author, an extract of its text and the computer name; items deleted since stay until the next crawl. Windows 7 to Windows 11 21H2 (the SQLite index of 22H2 and later is reported, not read). | ESE |
+| **Windows Search index** (`Windows.edb`, `Windows.db`, `Windows-gather.db`) — Every file, folder, e-mail and web page Windows Search indexed, with its path, size, owner, file times, the time it was indexed, title, author, an extract of its text and the computer name; items deleted since stay until the next crawl. Windows 7 to Windows 11 21H2 from `Windows.edb`, and Windows 11 22H2 and later from the SQLite databases with their write-ahead logs, in one table. | ESE, SQLite |
 
 ### File and Folder Opening
 

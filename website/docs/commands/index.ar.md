@@ -31,7 +31,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ملف ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ملفات ESE `Current.mdb` و`{GUID}.mdb` و`SystemIdentity.mdb` | [تسجيل وصول المستخدمين (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ملف ESE `WebCacheV01.dat` | [Internet Explorer وEdge القديم](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ملف ESE `Windows.edb` | [فهرس Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ملف ESE `Windows.edb` ‏(من Windows 7 حتى Windows 11 21H2) | [فهرس Windows Search](../artifacts/windows-search.md) |
 
 ## [أوامر الملفات](execution.md) { #file-commands }
 
@@ -96,6 +96,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | الأمر | الأثر الرقمي المُدخل | الدليل التفصيلي |
 |---|---|---|
 | `parse-sqlite browser` | `History`، `Cookies`، `Web Data`، `places.sqlite`، `cookies.sqlite`، `formhistory.sqlite` | [متصفحات الويب](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`، `Windows-gather.db` ‏(Windows 11 22H2 والإصدارات الأحدث) | [فهرس Windows Search](../artifacts/windows-search.md) |
 
 ## أنواع المصادر وتغييرات التنسيق { #source-types-and-format-changes }
 

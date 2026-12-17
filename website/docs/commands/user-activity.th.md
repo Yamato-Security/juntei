@@ -4,7 +4,8 @@
 และไฮฟ์ SOFTWARE (ไม่บังคับ) ช่วยเติมชื่อบัญชีและชื่อ Wi-Fi ให้สมบูรณ์ขึ้น ฐานข้อมูลการบันทึกการเข้าถึงของผู้ใช้
 (User Access Logging) ของ Windows Server (`Current.mdb`, `{GUID}.mdb` และ `SystemIdentity.mdb`) ก็เป็นฐานข้อมูล ESE เช่นกัน
 เช่นเดียวกับ `WebCacheV01.dat` ซึ่ง Internet Explorer และ Edge รุ่นเก่าใช้เก็บประวัติ การดาวน์โหลด คุกกี้ และแคช
-และ `Windows.edb` ซึ่งเป็นดัชนี Windows Search
+และ `Windows.edb` ซึ่งเป็นดัชนี Windows Search จนถึง Windows 11 21H2 (ดัชนี SQLite ของ 22H2 ขึ้นไปอ่านด้วย
+[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search))
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -18,7 +19,7 @@ Commands:
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
-  windows-search  Parse Windows Search indexes (Windows.edb)
+  windows-search  Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
 
 Options:
   -h, --help  Print help
@@ -132,7 +133,7 @@ Usage:
   juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
 
 Output:

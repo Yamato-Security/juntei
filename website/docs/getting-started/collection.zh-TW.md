@@ -50,7 +50,8 @@ Juntei 剖析已從 Windows 收集的檔案。請使用可信任的擷取工具�
   變更只存在於 `V01*.log` 交易記錄檔中，Juntei 不會重播這些記錄檔。
 - 請從映像、磁碟區陰影複製，或在停止 `WSearch` 服務之後，收集 Windows Search 的整個 `Applications\Windows`
   資料夾：服務執行期間 `Windows.edb` 處於開啟狀態，而其最新的變更只存在於 `MSS*.log` 交易記錄檔中，
-  Juntei 不會重播這些記錄檔。
+  Juntei 不會重播這些記錄檔。在 Windows 11 22H2 及之後的版本中，`Windows.db` 與 `Windows-gather.db` 最新的
+  變更位於其 `-wal` 檔案中，Juntei 會讀取這些檔案：請一併收集。
 - 請在 Outlook 關閉時收集其 OST 與 PST 檔案，或從磁碟映像或磁碟區陰影複製中收集：Outlook 執行
   期間會持續開啟這些檔案。也請在預設資料夾之外尋找 PST：使用者會將封存檔移到其他資料夾、磁碟機與
   檔案共用。

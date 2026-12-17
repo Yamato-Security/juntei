@@ -2,8 +2,10 @@
 
 `parse-sqlite` traite les bases de données SQLite. Les navigateurs web conservent leur historique, leurs téléchargements,
 leurs cookies et leurs entrées de formulaires dans des bases de données SQLite : `History`, `Cookies` et `Web Data` pour
-les navigateurs basés sur Chromium, `places.sqlite`, `cookies.sqlite` et `formhistory.sqlite` pour Firefox. Juntei les lit
-sans SQLite, avec les modifications les plus récentes de leurs fichiers `-wal`, et récupère les entrées supprimées.
+les navigateurs basés sur Chromium, `places.sqlite`, `cookies.sqlite` et `formhistory.sqlite` pour Firefox. Windows 11 22H2
+et les versions ultérieures conservent elles aussi l'index de Windows Search dans des bases de données SQLite : `Windows.db`
+et `Windows-gather.db`. Juntei les lit sans SQLite, avec les modifications les plus récentes de leurs fichiers `-wal`, et
+n'y écrit jamais. Dans les bases de données des navigateurs, il récupère aussi les entrées supprimées.
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -15,6 +17,7 @@ Usage:
 Commands:
   browser  Parse browser history, downloads, cookies and form history
   help     Print this message or the help of the given subcommand(s)
+  windows-search  Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
   -h, --help  Print help
@@ -52,3 +55,39 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 Voir [Navigateurs web](../artifacts/browser.md).
+
+## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
+
+```text
+Version: 1.3.1 (IIS Armageddon Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db with Windows-gather.db in the same folder; Windows.edb is named for parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and each one's -wal file next to it are read too)
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite windows-search -f Windows.db -o windows-search.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
+  | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner}'
+```
+
+Les enregistrements ont les mêmes champs que ceux de [`parse-ese windows-search`](user-activity.md#parse-ese-windows-search),
+qui lit le `Windows.edb` des versions antérieures. Voir
+[Index de Windows Search](../artifacts/windows-search.md).

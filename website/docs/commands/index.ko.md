@@ -31,7 +31,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [사용자 액세스 로깅 (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer와 레거시 Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search 색인](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb`(Windows 7부터 Windows 11 21H2까지) | [Windows Search 색인](../artifacts/windows-search.md) |
 
 ## [파일 명령어](execution.md) { #file-commands }
 
@@ -96,6 +96,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | 명령어 | 입력 아티팩트 | 상세 가이드 |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [웹 브라우저](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db`(Windows 11 22H2 이후) | [Windows Search 색인](../artifacts/windows-search.md) |
 
 ## 소스 유형과 형식 변경 { #source-types-and-format-changes }
 

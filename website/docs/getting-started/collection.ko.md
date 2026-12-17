@@ -50,7 +50,8 @@ Juntei는 Windows에서 이미 수집한 파일을 파싱합니다. 신뢰할 �
   최신 변경 사항은 Juntei가 재생하지 않는 `V01*.log` 트랜잭션 로그에만 있습니다.
 - Windows Search의 `Applications\Windows` 폴더 전체를 이미지나 볼륨 섀도 복사본에서 수집하거나, `WSearch` 서비스를
   중지한 뒤 수집하십시오. 서비스가 실행되는 동안 `Windows.edb`는 열려 있으며, 최신 변경 사항은 Juntei가 재생하지 않는
-  `MSS*.log` 트랜잭션 로그에만 있습니다.
+  `MSS*.log` 트랜잭션 로그에만 있습니다. Windows 11 22H2 이후에서는 `Windows.db`와 `Windows-gather.db`의 최신 변경
+  사항이 각각의 `-wal` 파일에 있으며, Juntei는 이 파일을 읽습니다. 이 파일들도 수집하십시오.
 - Outlook의 OST 및 PST 파일은 Outlook을 종료한 상태에서 수집하거나, 디스크 이미지 또는 볼륨 섀도 복사본에서
   수집하십시오. Outlook은 실행 중에 이 파일들을 열어 둡니다. 기본 폴더 밖에 있는 PST도 찾아보십시오. 사용자는
   보관 파일을 다른 폴더, 드라이브, 파일 공유로 옮깁니다.

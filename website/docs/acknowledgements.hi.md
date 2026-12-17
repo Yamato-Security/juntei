@@ -50,7 +50,8 @@ Juntei इसलिए अस्तित्व में है क्यों
   SRUM, UAL, `$Secure:$SDS`, SAM और Defender की स्वतंत्र व्याख्याएँ प्रदान कीं।
 - Stroz Friedberg का **SIDR** और libyal का `esedbexport` Windows Search index की स्वतंत्र readings थे, साथ में
   उसकी tables पर libyal के **esedb-kb** notes और record format के लिए Microsoft का प्रकाशित
-  **Extensible Storage Engine** source।
+  **Extensible Storage Engine** source। Python का **sqlite3** module और Fox-IT के **dissect.target** का
+  `search` plugin उसके SQLite रूप की स्वतंत्र readings थे।
 - **The Sleuth Kit** का `fsstat` उन volumes के NTFS boot sectors के लिए संदर्भ था जो
   `mkntfs` से बनाए गए थे।
 - Eric Zimmerman के कुछ tools ने तुलना में उपयोग किए गए field नाम और परीक्षक की अपेक्षाएँ स्थापित कीं।

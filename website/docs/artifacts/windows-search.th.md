@@ -2,9 +2,9 @@
 
 ## สิ่งที่ดัชนีบันทึกไว้ { #what-the-index-records }
 
-Windows Search (บริการ `WSearch`) จะรวบรวมข้อมูล (crawl) จากโปรไฟล์ผู้ใช้ เมนู Start กล่องจดหมายของ Outlook ประวัติของ Internet Explorer ไฟล์ออฟไลน์ และสิ่งอื่นใดที่อยู่ในขอบเขตของมัน แล้วเก็บสิ่งที่อ่านได้ไว้ใน `Windows.edb` ซึ่งเป็นฐานข้อมูล ESE สองส่วนของฐานข้อมูลนี้มีความสำคัญต่อการตรวจสอบ:
+Windows Search (บริการ `WSearch`) จะรวบรวมข้อมูล (crawl) จากโปรไฟล์ผู้ใช้ เมนู Start กล่องจดหมายของ Outlook ประวัติของ Internet Explorer ไฟล์ออฟไลน์ และสิ่งอื่นใดที่อยู่ในขอบเขตของมัน แล้วเก็บสิ่งที่อ่านได้ไว้ในดัชนี จนถึง Windows 11 21H2 ดัชนีคือ `Windows.edb` ซึ่งเป็นฐานข้อมูล ESE ส่วน Windows 11 22H2 ขึ้นไปเก็บตารางชุดเดียวกันไว้ในฐานข้อมูล SQLite ได้แก่ property store ใน `Windows.db` และตาราง gatherer ใน `Windows-gather.db` สองส่วนของดัชนีมีความสำคัญต่อการตรวจสอบ:
 
-- **property store** (`SystemIndex_PropertyStore` หรือ `SystemIndex_0A` บน Windows 7) ซึ่งมีหนึ่งแถวต่อรายการที่ทำดัชนีไว้ ได้แก่ พาธ ชื่อ ชนิด และขนาด เจ้าของ เวลาสร้าง แก้ไข และเข้าถึงที่ตัวสร้างดัชนี (indexer) คัดลอกมาจากไฟล์ เวลาที่ตัวสร้างดัชนีอ่านรายการนั้น ชื่อเรื่องและผู้เขียนของเอกสาร ส่วนต้นของข้อความ ชื่อคอมพิวเตอร์ และคุณสมบัติ (property) อื่นอีกหลายร้อยรายการ
+- **property store** (`SystemIndex_PropertyStore` หรือ `SystemIndex_0A` บน Windows 7 หรือ `SystemIndex_1_PropertyStore` ใน `Windows.db` ซึ่งมีหนึ่งแถวต่อหนึ่งค่า) ซึ่งเก็บคุณสมบัติที่ทำดัชนีไว้ของแต่ละรายการ ได้แก่ พาธ ชื่อ ชนิด และขนาด เจ้าของ เวลาสร้าง แก้ไข และเข้าถึงที่ตัวสร้างดัชนี (indexer) คัดลอกมาจากไฟล์ เวลาที่ตัวสร้างดัชนีอ่านรายการนั้น ชื่อเรื่องและผู้เขียนของเอกสาร ส่วนต้นของข้อความ ชื่อคอมพิวเตอร์ และคุณสมบัติ (property) อื่นอีกหลายร้อยรายการ
 - ตาราง **gatherer** (`SystemIndex_Gthr`, `SystemIndex_GthrPth`) ซึ่งเป็นระเบียนของ crawler เองสำหรับแต่ละรายการ ได้แก่ พาธแบบ URL เวลาแก้ไขขณะที่ถูกจัดเข้าคิว หมายเลขและแฟล็กของการรวบรวม (crawl) และตัวนับการลบ
 
 รายการจะยังคงอยู่ในดัชนีหลังจากไฟล์ ข้อความ หรือหน้าเว็บหายไปแล้ว จนกว่า crawler จะสังเกตเห็นการลบ ดัชนีจึงระบุชื่อไฟล์ที่ไม่มีอยู่แล้ว พร้อมเมทาดาทาและข้อความที่คัดมาบางส่วน ตามสภาพ ณ เวลาที่ทำดัชนี
@@ -15,11 +15,13 @@ Windows Search (บริการ `WSearch`) จะรวบรวมข้อ�
 
 ```text
 C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.db
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows-gather.db
 ```
 
-Windows 7 ถึง Windows 11 21H2 และ Windows Server รุ่นที่ออกในปีเดียวกัน เก็บดัชนีไว้ใน `Windows.edb` ส่วน Windows 11 22H2 ขึ้นไปเก็บไว้ในฐานข้อมูล SQLite ในโฟลเดอร์เดียวกัน (`Windows.db`, `Windows-gather.db`, `Windows-usn.db`) Juntei จะค้นหาและระบุชื่อไฟล์เหล่านี้ และรายงานว่าเป็นรูปแบบใหม่กว่าที่ยังไม่รองรับ
+Windows 7 ถึง Windows 11 21H2 และ Windows Server รุ่นที่ออกในปีเดียวกัน เก็บดัชนีไว้ใน `Windows.edb` ซึ่ง `parse-ese windows-search` เป็นผู้อ่าน ส่วน Windows 11 22H2 ขึ้นไปเก็บไว้ในฐานข้อมูล SQLite ในโฟลเดอร์เดียวกัน ซึ่ง `parse-sqlite windows-search` เป็นผู้อ่าน ได้แก่ `Windows.db` และ `Windows-gather.db` ที่อยู่ข้างกัน โดยแต่ละไฟล์มีไฟล์ `-wal` ของตนเอง ส่วน `Windows-usn.db` ที่อยู่ในโฟลเดอร์เดียวกันจะไม่ถูกอ่าน ระบบที่อัปเกรดเป็น 22H2 อาจยังเก็บ `Windows.edb` เดิมไว้ข้างฐานข้อมูลใหม่
 
-ให้เก็บรวบรวมโฟลเดอร์ `Applications\Windows` ทั้งหมดจากอิมเมจดิสก์ Volume Shadow Copy หรือหลังจากหยุดบริการ `WSearch` แล้ว เพราะฐานข้อมูลถูกเปิดค้างไว้ขณะที่บริการทำงาน และการเปลี่ยนแปลงล่าสุดจะมีอยู่เฉพาะในบันทึกธุรกรรม `MSS*.log` ซึ่ง Juntei ไม่ได้เล่นซ้ำ ดัชนีที่คัดลอกจากระบบที่กำลังทำงานจะอยู่ในสถานะ dirty เอาต์พุตจะระบุเช่นนั้น และอ่านสิ่งที่อยู่บนดิสก์ อินพุตแบบไดเรกทอรีและ `auto-parse` จะอ่าน `Windows.edb` ทุกไฟล์ไม่ว่าจะอยู่ลึกเพียงใด ใช้ `-f` สำหรับไฟล์เดียว
+ให้เก็บรวบรวมโฟลเดอร์ `Applications\Windows` ทั้งหมดจากอิมเมจดิสก์ Volume Shadow Copy หรือหลังจากหยุดบริการ `WSearch` แล้ว เพราะฐานข้อมูลถูกเปิดค้างไว้ขณะที่บริการทำงาน การเปลี่ยนแปลงล่าสุดของ `Windows.edb` จะมีอยู่เฉพาะในบันทึกธุรกรรม `MSS*.log` ซึ่ง Juntei ไม่ได้เล่นซ้ำ ดัชนีที่คัดลอกจากระบบที่กำลังทำงานจะอยู่ในสถานะ dirty และเอาต์พุตจะระบุเช่นนั้นและอ่านสิ่งที่อยู่บนดิสก์ ส่วนการเปลี่ยนแปลงล่าสุดของฐานข้อมูล SQLite จะอยู่ในไฟล์ `-wal` ของแต่ละฐานข้อมูล ซึ่ง Juntei อ่านโดยไม่เปลี่ยนแปลงทั้งไฟล์เหล่านั้นและตัวฐานข้อมูล ให้เก็บรวบรวมไฟล์เหล่านี้ไปพร้อมกับฐานข้อมูล มิฉะนั้นการเปลี่ยนแปลงเหล่านั้นจะขาดหายไป เมื่อใช้ `-d` แต่ละคำสั่งจะอ่านดัชนีทุกไฟล์ในรูปแบบของตนไม่ว่าจะอยู่ลึกเพียงใด และระบุชื่อดัชนีในอีกรูปแบบหนึ่งไว้สำหรับอีกคำสั่งหนึ่ง `auto-parse` อ่านทั้งสองรูปแบบลงในเอาต์พุตเดียวกัน ใช้ `-f` สำหรับไฟล์เดียว
 
 ## ข้อควรระวังสำหรับนักวิเคราะห์ { #analyst-cautions }
 
@@ -32,6 +34,7 @@ Windows 7 ถึง Windows 11 21H2 และ Windows Server รุ่นที�
 - ฐานข้อมูลที่อยู่ในสถานะ dirty อาจมีเพจที่เพจกิ่ง (branch page) ยังไปไม่ถึง Juntei จะไล่ตามสายโซ่ของเพจใบ (leaf page) เอง และระบุในสรุปว่าอ่านได้กี่เพจด้วยวิธีนี้ การเปลี่ยนแปลงล่าสุดของฐานข้อมูลยังคงอยู่ในบันทึกธุรกรรม
 - รายการในตาราง gatherer ที่ไม่มีแถวใน property store (`InTables` เป็น `Gthr`) คือรายการที่ถูกจัดเข้าคิวหรือถูกรวบรวมแล้ว แต่คุณสมบัติยังไม่ถูกเขียนหรือถูกลบออกไปแล้ว พาธ ชื่อ และเวลาของ gatherer ยังคงอยู่
 - Windows 7 เก็บสตริงในการเข้ารหัส (encoding) แบบบีบอัดและปิดบังของตนเอง Juntei ถอดรหัสค่าเหล่านี้ ค่าที่ถอดรหัสไม่ได้จะคงอยู่ในรูปเลขฐานสิบหก พร้อมหมายเหตุใน `Problems`
+- ดัชนี SQLite ระบุชนิดของแต่ละคุณสมบัติไว้ในตารางเมทาดาทา และ Juntei ถอดรหัสทุกค่าตามชนิดนั้น ค่าที่ไม่ตรงกับชนิดของตนจะคงอยู่ตามที่จัดเก็บไว้ พร้อมหมายเหตุใน `Problems` ค่าที่ดัชนี ESE เก็บเป็น 8 ไบต์โดยไม่มีชนิด เช่น `System_ThumbnailCacheId` จะเป็นเลขฐานสิบหกเมื่ออ่านจาก `Windows.edb` และเป็นตัวเลขเมื่ออ่านจาก `Windows.db`
 
 ## วิเคราะห์ด้วย Juntei { #parse-with-juntei }
 
@@ -40,8 +43,25 @@ Usage: juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
   -d, --directory <DIR>  Directory to search recursively for Windows Search indexes
-                         (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+                         (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is
+                         named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  csv (default), json, or jsonl
+  -C, --clobber             Overwrite the output file when saving
+```
+
+```text
+Usage: juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db
+                         with Windows-gather.db in the same folder; Windows.edb is named for
+                         parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and
+                         each one's -wal file next to it are read too)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file
@@ -51,21 +71,24 @@ Output:
 
 ```bash
 juntei parse-ese windows-search -f Windows.edb -o windows-search.csv
-juntei parse-ese windows-search -d evidence/ -t jsonl \
+juntei parse-sqlite windows-search -f Windows.db -o windows-search-22h2.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
   | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner, AutoSummary}'
 ```
 
 CSV เป็นรูปแบบไฟล์เริ่มต้น เมื่อใช้ `-t csv`, `-t json` หรือ `-t jsonl` โดยไม่มี `-o` จะเขียนระเบียนไปยัง stdout หากไม่มีทั้งสองตัวเลือกจะแสดงเพียงสรุป เพิ่ม `-C` เพื่อเขียนทับเอาต์พุตที่มีอยู่ เอาต์พุตจะไม่ถูกเขียนทับไฟล์อินพุตใด ๆ เลย แม้จะใช้ `-C`
 
-Juntei เขียนหนึ่งระเบียนต่อรายการที่ทำดัชนีไว้หนึ่งรายการ โดยเชื่อม (join) property store กับตาราง gatherer ด้วยตัวระบุของรายการ สรุปจะนับฐานข้อมูลตามสคีมา ฐานข้อมูลที่อยู่ในสถานะ dirty รายการที่อยู่ในทั้งสองตาราง รายการที่อยู่เฉพาะใน gatherer และเฉพาะใน property store โฟลเดอร์ รายการที่ถูกทำเครื่องหมายว่าลบแล้ว รายการต่อ store รายการที่ไม่มีเวลาที่จัดเก็บไว้ และปัญหา
+Juntei เขียนหนึ่งระเบียนต่อรายการที่ทำดัชนีไว้หนึ่งรายการ โดยเชื่อม (join) property store กับตาราง gatherer ด้วยตัวระบุของรายการ ทั้งสองคำสั่งเขียนฟิลด์ชุดเดียวกัน ผลลัพธ์จาก Windows ทุกเวอร์ชันจึงรวมอยู่ในตารางเดียวได้ สรุปจะนับฐานข้อมูลตามสคีมา ฐานข้อมูลที่อยู่ในสถานะ dirty ฐานข้อมูล SQLite ที่อ่านพร้อม write-ahead log รายการที่อยู่ในทั้งสองตาราง รายการที่อยู่เฉพาะใน gatherer และเฉพาะใน property store โฟลเดอร์ รายการที่ถูกทำเครื่องหมายว่าลบแล้ว รายการต่อ store รายการที่ไม่มีเวลาที่จัดเก็บไว้ และปัญหา
 
-ความเสียหายไม่ทำให้การทำงานหยุดลง ฐานข้อมูลที่ถูกตัดสั้นจะเก็บรายการที่เพจที่เหลืออยู่มีไว้ และสรุปจะบอกว่าอ่านอะไรไม่ได้ ไฟล์ชื่อ `Windows.edb` ที่ไม่ใช่ดัชนี Windows Search จะถูกรายงานและข้ามไป ฐานข้อมูลอื่นยังคงถูกอ่านตามปกติ
+`parse-sqlite windows-search -f` รับฐานข้อมูล SQLite ไฟล์ใดไฟล์หนึ่งก็ได้ และอ่านอีกไฟล์หนึ่งที่อยู่ข้างกันด้วย แม้ทั้งสองไฟล์จะถูกเปลี่ยนชื่อในแบบเดียวกัน (`Host-Windows.db` กับ `Host-Windows-gather.db`) หากไม่มี `Windows-gather.db` รายการจะไม่มีฟิลด์ของ gatherer หากไม่มี `Windows.db` จะอ่านเฉพาะระเบียนของ gatherer เพียงอย่างเดียว
+
+ความเสียหายไม่ทำให้การทำงานหยุดลง ฐานข้อมูลที่ถูกตัดสั้นจะเก็บรายการที่เพจที่เหลืออยู่มีไว้ และสรุปจะบอกว่าอ่านอะไรไม่ได้ ไฟล์ชื่อ `Windows.edb` หรือ `Windows.db` ที่ไม่ใช่ดัชนี Windows Search จะถูกรายงานและข้ามไป ฐานข้อมูลอื่นยังคงถูกอ่านตามปกติ
 
 ## ฟิลด์เอาต์พุต { #output-fields }
 
 | ฟิลด์ | การตีความ |
 |---|---|
-| `DocumentID` | ตัวระบุของรายการในดัชนี ได้แก่ `WorkID` ของ property store (`DocID` บน Windows 7) และ `DocumentID` ของแถว gatherer |
+| `DocumentID` | ตัวระบุของรายการในดัชนี ได้แก่ `WorkID` ของ property store (`DocID` บน Windows 7, `WorkId` ใน `Windows.db`) และ `DocumentID` ของแถว gatherer |
 | `InTables` | `Gthr+PropertyStore`, `Gthr` (รายการที่ถูกจัดเข้าคิวหรือรวบรวมแล้วแต่ไม่มีคุณสมบัติ) หรือ `PropertyStore` |
 | `ItemPath` | `System_ItemPathDisplay` คือพาธตามที่ Windows แสดง ว่างเปล่าเมื่อ property store ไม่มีแถวของรายการนั้น |
 | `ItemURL` | `System_ItemUrl` คือ URL ของ crawler สำหรับรายการ (`file:`, `iehistory://`, `mapi://`, `csc://`, `winrt://`) |
@@ -83,7 +106,7 @@ Juntei เขียนหนึ่งระเบียนต่อรายก�
 | `DateCreated`, `DateModified`, `DateAccessed` | เวลาของไฟล์ตามที่ตัวสร้างดัชนีคัดลอกมา (UTC) |
 | `ItemDate` | `System_ItemDate` คือวันที่ของตัวรายการเอง เช่น เวลาส่งของข้อความ หรือวันที่ถ่ายของรูปภาพ สำหรับไฟล์มักเป็นเวลาแก้ไขละเอียดถึงระดับวินาที |
 | `GatherTime` | `System_Search_GatherTime` คือเวลาที่ตัวสร้างดัชนีอ่านรายการ (UTC) |
-| `GatherLastModified` | `LastModified` ของแถว gatherer คือเวลาแก้ไขของรายการขณะที่ crawler จัดเข้าคิว (UTC) |
+| `GatherLastModified` | `LastModified` ของแถว gatherer คือเวลาแก้ไขของรายการขณะที่ crawler จัดเข้าคิว (UTC) ค่า 0 หรือ 1 ติกหมายถึงยังไม่ได้ตั้งเวลา และจะเก็บไว้เฉพาะในข้อมูลดิบของตัวรวบรวม |
 | `Title`, `Author` | `System_Title` และ `System_Author` |
 | `AutoSummary` | `System_Search_AutoSummary` คือส่วนต้นของข้อความในรายการ |
 | `CompName` | `System_ComputerName` คือคอมพิวเตอร์ที่เป็นเจ้าของดัชนี |
@@ -92,18 +115,18 @@ Juntei เขียนหนึ่งระเบียนต่อรายก�
 | `User`, `UserSource` | โปรไฟล์ที่ระบุชื่อในพาธของรายการ และพาธที่อ่านค่านั้นมา (`ItemPath`, `ItemURL` หรือ `GatherPath`) ว่างเปล่าเมื่ออยู่นอกโปรไฟล์ |
 | `ScopeID`, `SDID` | ตัวระบุขอบเขต (scope) และตัวบอกความปลอดภัยของแถว gatherer |
 | `CrawlNumber` | `CrawlNumberCrawled` ของแถว gatherer |
-| `GatherFlags` | `TransactionFlags` ของแถว gatherer |
+| `GatherFlags` | `TransactionFlags` ของแถว gatherer เป็นตัวเลข 32 บิตแบบมีเครื่องหมาย (signed) ในทั้งสองรูปแบบ |
 | `Priority` | ลำดับความสำคัญของการรวบรวมสำหรับรายการที่ยังอยู่ในคิว ESE จะทำเครื่องหมายเป็น NULL เมื่อรายการถูกรวบรวมแล้ว จึงว่างเปล่าสำหรับรายการส่วนใหญ่ |
 | `PropertyCount` | จำนวนคุณสมบัติที่ property store เก็บไว้สำหรับรายการนั้น |
 | `OtherProperties` | คุณสมบัติอื่นทั้งหมด ในรูป `Name=Value` คั่นด้วย `; ` |
-| `SourceFile` | ฐานข้อมูลที่อ่าน เป็นพาธสัมพัทธ์จากไดเรกทอรีอินพุต หรือชื่อไฟล์เมื่อใช้ `-f` |
-| `Problems` | ค่าที่ถอดรหัสไม่ได้ เวลาที่ไม่ใช่เวลา แถวซ้ำ และความเสียหาย ห้ามซ่อนไว้ |
+| `SourceFile` | ฐานข้อมูลที่อ่าน เป็นพาธสัมพัทธ์จากไดเรกทอรีอินพุต หรือชื่อไฟล์เมื่อใช้ `-f` สำหรับดัชนี SQLite คือ `Windows.db` หรือ `Windows-gather.db` เมื่ออ่านไฟล์นั้นเพียงไฟล์เดียว |
+| `Problems` | ค่าที่ถอดรหัสไม่ได้ เวลาที่ไม่ใช่เวลา แถวซ้ำ และความเสียหาย ห้ามซ่อนไว้ ตรวจสอบคำเตือนของฐานข้อมูลเกี่ยวกับไฟล์ WAL ที่หายไปหรือเฟรมที่ถูกข้าม หลังเช็กพอยต์ การไม่มีไฟล์ WAL อาจเป็นเรื่องปกติ |
 
-JSON และ JSONL มีฟิลด์เดียวกันโดยค่ามีชนิดข้อมูล ตัวเลขยังคงเป็นตัวเลข และค่าที่ขาดหายเป็น `null` แทนที่จะมี `OtherProperties` จะมี `Properties` ซึ่งเป็นคุณสมบัติทุกรายการของรายการนั้นพร้อมชื่อ ตัวระบุที่เป็นตัวเลข ชนิดคอลัมน์ และค่า และสำหรับเวลาจะมีจำนวน tick ดิบของ FILETIME ไว้ข้างเวลาที่อ่านได้ `Gather` เก็บคอลัมน์ของแถว gatherer
+JSON และ JSONL มีฟิลด์เดียวกันโดยค่ามีชนิดข้อมูล ตัวเลขยังคงเป็นตัวเลข และค่าที่ขาดหายเป็น `null` แทนที่จะมี `OtherProperties` จะมี `Properties` ซึ่งเป็นคุณสมบัติทุกรายการของรายการนั้นพร้อมชื่อ ตัวระบุที่เป็นตัวเลข ชนิด (ชนิดคอลัมน์ของ ESE หรือชนิดของ variant เช่น `VT_LPWSTR` หรือ `VT_FILETIME` ในดัชนี SQLite) และค่า และสำหรับเวลาจะมีจำนวน tick ดิบของ FILETIME ไว้ข้างเวลาที่อ่านได้ `Gather` เก็บคอลัมน์ของแถว gatherer
 
 ## พฤติกรรมในไทม์ไลน์ { #timeline-behavior }
 
-`auto-parse` บันทึกระเบียนเป็น `FileExistence/WindowsSearch.csv` (หรือ `.json`/`.jsonl`) และเพิ่มลงในไทม์ไลน์แบบรวม `-j` ส่วน `super-timeline` สร้างเหตุการณ์จาก `DateCreated`, `DateModified` และ `DateAccessed` (เวลาของไฟล์ตามที่ Windows Search บันทึกไว้) จาก `GatherTime` (เวลาที่รายการถูกทำดัชนี) จาก `DateVisited` ของรายการประวัติ Internet Explorer และจาก `ActivityStartTime` และ `ActivityEndTime` ของกิจกรรม `GatherLastModified` จะกลายเป็นเหตุการณ์เฉพาะสำหรับรายการที่ property store ไม่มีเวลาแก้ไขให้ รายการที่ไม่มีเวลาใดเลยในกลุ่มนี้จะยังอยู่ในเอาต์พุตที่วิเคราะห์แล้ว และนับเป็นรายการที่ไม่มีเวลา
+`auto-parse` บันทึกระเบียนของทั้งสองรูปแบบเป็น `FileExistence/WindowsSearch.csv` (หรือ `.json`/`.jsonl`) และเพิ่มลงในไทม์ไลน์แบบรวม `-j` ส่วน `super-timeline` สร้างเหตุการณ์จาก `DateCreated`, `DateModified` และ `DateAccessed` (เวลาของไฟล์ตามที่ Windows Search บันทึกไว้) จาก `GatherTime` (เวลาที่รายการถูกทำดัชนี) จาก `DateVisited` ของรายการประวัติ Internet Explorer และจาก `ActivityStartTime` และ `ActivityEndTime` ของกิจกรรม `GatherLastModified` จะกลายเป็นเหตุการณ์เฉพาะสำหรับรายการที่ property store ไม่มีเวลาแก้ไขให้ รายการที่ไม่มีเวลาใดเลยในกลุ่มนี้จะยังอยู่ในเอาต์พุตที่วิเคราะห์แล้ว และนับเป็นรายการที่ไม่มีเวลา
 
 ## กลยุทธ์การตรวจสอบ { #investigation-strategy }
 
@@ -119,13 +142,16 @@ JSON และ JSONL มีฟิลด์เดียวกันโดยค�
 
 - ดัชนี Windows 7 ของ plaso (`SystemIndex_0A`) ตรวจสอบเทียบกับ `esedbexport` ของ libyal รวมถึงการเข้ารหัสสตริงของ Windows 7
 - ดัชนี Windows 10 ของ DFIRArtifactMuseum ซึ่งปล่อยไว้ในสถานะ dirty ตรวจสอบเทียบกับ SIDR ของ Stroz Friedberg และดัชนี Windows 11 ของแหล่งเดียวกัน (รูปแบบ ESE รุ่นแก้ไข 200) ตรวจสอบเทียบกับ `esedbexport`
-- ดัชนี SQLite ของ Windows 11 22H2 ของ DFIRArtifactMuseum ซึ่งรายงานว่าเป็นรูปแบบใหม่กว่าที่ยังไม่รองรับ
+- ดัชนี SQLite ของ Windows 11 22H2 ของ DFIRArtifactMuseum ตรวจสอบเทียบกับโมดูล `sqlite3` ของ Python และการถอดรหัสทุกค่าโดยอิสระ (ครบทั้ง 572 รายการและ 20,646 ค่า) และเทียบกับปลั๊กอิน `search` ของ dissect.target ของ Fox-IT
+- ฐานข้อมูล SQLite คู่สังเคราะห์ที่แถวล่าสุดมีอยู่เฉพาะใน write-ahead log พร้อมค่าที่ไม่ตรงกับชนิดของตน
 - ฐานข้อมูลที่ถูกตัดสั้น ฐานข้อมูลว่าง หรือฐานข้อมูลชนิดอื่น
 
 ## รายละเอียดเพิ่มเติม { #further-details }
 
 - [Microsoft — ภาพรวม Windows Search](https://learn.microsoft.com/en-us/windows/win32/search/-search-3x-wds-overview)
 - [Microsoft — Extensible Storage Engine](https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/extensible-storage-engine)
+- [SQLite — รูปแบบไฟล์ฐานข้อมูล](https://www.sqlite.org/fileformat2.html)
+- [Microsoft — PROPVARIANT และชนิดของ variant](https://learn.microsoft.com/en-us/windows/win32/api/propidlbase/ns-propidlbase-propvariant)
 - [libesedb — รูปแบบไฟล์ฐานข้อมูล ESE](https://github.com/libyal/libesedb/blob/main/documentation/Extensible%20Storage%20Engine%20%28ESE%29%20Database%20File%20%28EDB%29%20format.asciidoc)
 - [esedb-kb — Windows Search](https://github.com/libyal/esedb-kb/blob/main/documentation/Windows%20Search.asciidoc)
 - [Stroz Friedberg — SIDR](https://github.com/strozfriedberg/sidr)

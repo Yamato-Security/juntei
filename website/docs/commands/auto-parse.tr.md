@@ -170,7 +170,8 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - Kullanıcı Erişim Günlüğü (UAL)
 - Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi (Chromium ve Firefox tabanlı tarayıcılar)
 - Internet Explorer'ın ve eski Edge'in WebCache verileri: geçmiş, indirmeler, çerezler ve önbellek girdileri
-- Windows Search dizini: dizine eklenen her dosya, klasör, e-posta ve web sayfası; meta verileri ve metin alıntısıyla birlikte
+- Windows Search dizini: dizine eklenen her dosya, klasör, e-posta ve web sayfası; meta verileri ve metin alıntısıyla birlikte;
+  `Windows.edb` dosyasından ve Windows 11 22H2 ve sonrasının SQLite veritabanlarından, tek bir tabloda
 - Outlook PST, OST, MSG ve OFT dosyaları: klasörler, öğeler, alıcılar, ekler, kişiler, takvim öğeleri ve görevler
 - LNK kısayolları
 - Jump Lists

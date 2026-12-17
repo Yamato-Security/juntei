@@ -1,6 +1,6 @@
 # SQLite コマンド { #sqlite-commands }
 
-`parse-sqlite` は、SQLite データベースを処理します。Web ブラウザは、閲覧履歴、ダウンロード、Cookie、フォーム入力を SQLite データベースに保存します。Chromium 系ブラウザの `History`、`Cookies`、`Web Data`、および Firefox の `places.sqlite`、`cookies.sqlite`、`formhistory.sqlite` です。Juntei は SQLite を使わずにこれらを読み取り、`-wal` ファイルにある最新の変更も反映したうえで、削除されたエントリを復元します。
+`parse-sqlite` は、SQLite データベースを処理します。Web ブラウザは、閲覧履歴、ダウンロード、Cookie、フォーム入力を SQLite データベースに保存します。Chromium 系ブラウザの `History`、`Cookies`、`Web Data`、および Firefox の `places.sqlite`、`cookies.sqlite`、`formhistory.sqlite` です。Windows 11 22H2 以降は、Windows Search のインデックスも SQLite データベースに保存します。`Windows.db` と `Windows-gather.db` です。Juntei は SQLite を使わずにこれらを読み取り、`-wal` ファイルにある最新の変更も反映します。これらのデータベースに書き込むことはありません。ブラウザのデータベースからは、削除されたエントリも復元します。
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -12,6 +12,7 @@ Usage:
 Commands:
   browser  Parse browser history, downloads, cookies and form history
   help     Print this message or the help of the given subcommand(s)
+  windows-search  Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
   -h, --help  Print help
@@ -49,3 +50,37 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 [Web ブラウザ](../artifacts/browser.md)を参照してください。
+
+## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
+
+```text
+Version: 1.3.1 (IIS Armageddon Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db with Windows-gather.db in the same folder; Windows.edb is named for parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and each one's -wal file next to it are read too)
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite windows-search -f Windows.db -o windows-search.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
+  | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner}'
+```
+
+レコードのフィールドは、以前のバージョンの `Windows.edb` を読み取る [`parse-ese windows-search`](user-activity.md#parse-ese-windows-search) のレコードと同じです。[Windows Search のインデックス](../artifacts/windows-search.md)を参照してください。

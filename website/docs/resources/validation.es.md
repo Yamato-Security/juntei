@@ -147,6 +147,17 @@ Windows 10 frente a SIDR, y las cadenas de Windows 7 en sus tres codificaciones 
 leen, y Juntei también. Una columna del recopilador difiere por diseño: ESE marca `Priority` como NULL en cuanto
 se rastrea un elemento, que ambas herramientas imprimen a partir de los bytes que quedan en el registro.
 
+`parse-sqlite windows-search` lee el índice SQLite de Windows 11 22H2 y posteriores con el lector SQLite de
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser). En el par 22H2 del DFIR Artifact Museum se
+comparó con el módulo `sqlite3` de Python, que necesita registrar la intercalación lingüística del recopilador para
+abrir `Windows-gather.db`, y con una decodificación independiente de cada valor según el tipo de variante que nombra
+su fila de metadatos. Coincidieron los 572 elementos, con los 20 646 valores de propiedades y las 572 filas del
+recopilador: 13 536 valores CSV y 25 954 valores JSON. El complemento `search` de dissect.target de Fox-IT, que lee
+solo `Windows.db`, coincidió en 3736 rutas, tamaños, tipos, resúmenes y horas (dentro de los 2 microsegundos que
+pierde su conversión de coma flotante). Su propio lector SQLite omite los 227 valores almacenados en celdas
+interiores del árbol B, que SQLite y Juntei leen. Un par sintético cuyas filas más recientes solo están en sus
+registros de escritura anticipada se leyó como lo lee SQLite, sin modificar ningún archivo.
+
 ## Outlook { #outlook }
 
 `parse-file outlook` lee archivos PST, OST, `.msg` y `.oft` con

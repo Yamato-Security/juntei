@@ -4,7 +4,8 @@
 वैकल्पिक SOFTWARE hive account और Wi-Fi के नामों से जानकारी को समृद्ध करता है। Windows Server के
 User Access Logging databases (`Current.mdb`, `{GUID}.mdb` और `SystemIdentity.mdb`) भी ESE databases हैं, और
 `WebCacheV01.dat` भी, जिसमें Internet Explorer और legacy Edge अपना history, downloads, cookies और cache रखते हैं,
-और `Windows.edb` भी, जो Windows Search index है।
+और `Windows.edb` भी, जो Windows 11 21H2 तक का Windows Search index है (22H2 और बाद का SQLite index
+[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) पढ़ता है)।
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -18,7 +19,7 @@ Commands:
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
-  windows-search  Parse Windows Search indexes (Windows.edb)
+  windows-search  Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
 
 Options:
   -h, --help  Print help
@@ -132,7 +133,7 @@ Usage:
   juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
 
 Output:

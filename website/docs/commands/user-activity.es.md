@@ -4,7 +4,8 @@
 el hive SOFTWARE opcional enriquece los nombres de cuentas y de redes Wi-Fi. Las bases de datos del
 registro de acceso de usuarios de Windows Server (`Current.mdb`, `{GUID}.mdb` y `SystemIdentity.mdb`)
 también son bases de datos ESE, como lo es `WebCacheV01.dat`, donde Internet Explorer y el Edge heredado guardan su
-historial, sus descargas, sus cookies y su caché, y `Windows.edb`, el índice de Windows Search.
+historial, sus descargas, sus cookies y su caché, y `Windows.edb`, el índice de Windows Search hasta Windows 11 21H2
+(el índice SQLite de 22H2 y posteriores lo lee [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -18,7 +19,7 @@ Commands:
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
-  windows-search  Parse Windows Search indexes (Windows.edb)
+  windows-search  Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
 
 Options:
   -h, --help  Print help
@@ -132,7 +133,7 @@ Usage:
   juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
 
 Output:

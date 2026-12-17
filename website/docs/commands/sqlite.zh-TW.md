@@ -2,8 +2,9 @@
 
 `parse-sqlite` 處理 SQLite 資料庫。網頁瀏覽器會將其瀏覽歷程、下載、Cookie 與表單項目保存在 SQLite
 資料庫中：Chromium 系列瀏覽器的 `History`、`Cookies` 與 `Web Data`，以及 Firefox 的 `places.sqlite`、
-`cookies.sqlite` 與 `formhistory.sqlite`。Juntei 不依賴 SQLite 即可讀取這些資料庫，會納入其 `-wal`
-檔案中的最新變更，並復原已刪除的項目。
+`cookies.sqlite` 與 `formhistory.sqlite`。Windows 11 22H2 及之後的版本也將 Windows Search 索引保存在
+SQLite 資料庫中：`Windows.db` 與 `Windows-gather.db`。Juntei 不依賴 SQLite 即可讀取這些資料庫，會納入其
+`-wal` 檔案中的最新變更，且絕不寫入這些資料庫。對於瀏覽器資料庫，它還會復原已刪除的項目。
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -15,6 +16,7 @@ Usage:
 Commands:
   browser  Parse browser history, downloads, cookies and form history
   help     Print this message or the help of the given subcommand(s)
+  windows-search  Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
   -h, --help  Print help
@@ -52,3 +54,38 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 請參閱 [網頁瀏覽器](../artifacts/browser.md)。
+
+## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
+
+```text
+Version: 1.3.1 (IIS Armageddon Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db with Windows-gather.db in the same folder; Windows.edb is named for parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and each one's -wal file next to it are read too)
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite windows-search -f Windows.db -o windows-search.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
+  | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner}'
+```
+
+其記錄的欄位與 [`parse-ese windows-search`](user-activity.md#parse-ese-windows-search) 的記錄相同，
+後者讀取較早版本的 `Windows.edb`。請參閱 [Windows Search 索引](../artifacts/windows-search.md)。

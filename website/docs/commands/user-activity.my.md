@@ -4,7 +4,8 @@
 ရွေးချယ်နိုင်သော SOFTWARE hive က အကောင့်နှင့် Wi-Fi အမည်များကို ဖြည့်စွက်ပေးသည်။ Windows Server ၏ အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း
 (User Access Logging) ဒေတာဘေ့စ်များ (`Current.mdb`၊ `{GUID}.mdb` နှင့် `SystemIdentity.mdb`) သည်လည်း ESE ဒေတာဘေ့စ်များ ဖြစ်သည်။
 Internet Explorer နှင့် legacy Edge တို့က ၎င်းတို့၏ history၊ download များ၊ cookie များနှင့် cache ကို သိမ်းဆည်းသော
-`WebCacheV01.dat` နှင့် Windows Search အညွှန်း ဖြစ်သော `Windows.edb` တို့သည်လည်း ESE ဒေတာဘေ့စ်များ ဖြစ်သည်။
+`WebCacheV01.dat` နှင့် Windows 11 21H2 အထိ Windows Search အညွှန်း ဖြစ်သော `Windows.edb` တို့သည်လည်း ESE ဒေတာဘေ့စ်များ
+ဖြစ်သည် (22H2 နှင့် နောက်ပိုင်း၏ SQLite အညွှန်းကို [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) က ဖတ်သည်)။
 
 ```text
 Version: 1.3.1 (IIS Armageddon Release)
@@ -18,7 +19,7 @@ Commands:
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
-  windows-search  Parse Windows Search indexes (Windows.edb)
+  windows-search  Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
 
 Options:
   -h, --help  Print help
@@ -132,7 +133,7 @@ Usage:
   juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
 
 Output:

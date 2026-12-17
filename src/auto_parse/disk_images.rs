@@ -1054,6 +1054,11 @@ pub(super) mod tests {
             "$Secure_$SDS",
             "Users_$I30",
             "client_info.json",
+            // Windows Search: the ESE index, and the SQLite databases of Windows 11 22H2 and later
+            "Windows.edb",
+            "Windows.db",
+            "Windows-gather.db",
+            "Windows-usn.db",
         ] {
             assert!(named_input(name), "{name}");
         }
@@ -1085,13 +1090,27 @@ pub(super) mod tests {
             assert!(!content_input("file.bin", head));
         }
 
-        let copied: HashSet<String> = ["ntuser.dat", "history"].map(String::from).into();
+        let copied: HashSet<String> = [
+            "ntuser.dat",
+            "history",
+            "windows.db",
+            "windows-gather.db",
+            "windows-usn.db",
+        ]
+        .map(String::from)
+        .into();
         for name in [
             "NTUSER.DAT.LOG1",
             "ntuser.dat.LOG2",
             "NTUSER.DAT.LOG",
             "History-wal",
             "History-journal",
+            "Windows.db-wal",
+            "Windows.db-shm",
+            "Windows-gather.db-wal",
+            "Windows-gather.db-shm",
+            "Windows-usn.db-wal",
+            "Windows-usn.db-shm",
         ] {
             assert!(is_companion(name, &copied), "{name}");
         }

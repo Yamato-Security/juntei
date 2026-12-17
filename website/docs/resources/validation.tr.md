@@ -145,6 +145,19 @@ sayfalarının ulaşmadığı yaprak sayfalardadır; iki araç da bunları okur,
 sütunu tasarım gereği farklıdır: ESE, bir öğe tarandığında `Priority` değerini NULL olarak işaretler;
 iki araç da bunu kayıtta kalan baytlardan yazdırır.
 
+`parse-sqlite windows-search`, Windows 11 22H2 ve sonrasının SQLite dizinini
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) kütüphanesinin SQLite
+okuyucusuyla okur. DFIR Artifact Museum'un 22H2 çiftinde, `Windows-gather.db` dosyasını açmak için
+toplayıcının dilsel karşılaştırma kuralının (collation) kaydedilmesini gerektiren Python'un `sqlite3`
+modülüyle ve her değerin, meta veri satırının adlandırdığı varyant türüne göre bağımsız olarak kodunun
+çözülmesiyle karşılaştırıldı. 572 öğenin tamamı, 20.646 özellik değerinin tamamı ve 572 toplayıcı
+satırıyla birlikte eşleşti: 13.536 CSV değeri ve 25.954 JSON değeri. Yalnızca `Windows.db` dosyasını
+okuyan Fox-IT'in dissect.target `search` eklentisi 3.736 yol, boyut, tür, özet ve zaman üzerinde
+uyuştu (kayan noktalı dönüşümünün kaybettiği 2 mikrosaniye içinde). Bu eklentinin kendi SQLite
+okuyucusu, iç B-ağacı hücrelerinde saklanan 227 değeri atlar; SQLite ve Juntei bunları okur. En yeni
+satırları yalnızca önceden yazma günlüklerinde bulunan yapay bir çift, hiçbir dosya değiştirilmeden
+SQLite'ın okuduğu gibi okundu.
+
 ## Outlook { #outlook }
 
 `parse-file outlook`, PST, OST, `.msg` ve `.oft` dosyalarını

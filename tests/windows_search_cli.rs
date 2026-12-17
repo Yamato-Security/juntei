@@ -525,7 +525,7 @@ fn newer_sqlite_indexes_damaged_and_other_files_are_reported_without_losing_the_
         &newer,
         "Windows-gather.db",
     );
-    // Only the SQLite index of Windows 11 22H2: found, named, not read
+    // Only the SQLite index of Windows 11 22H2: found and named for parse-sqlite windows-search
     let r = run(&["parse-ese", "windows-search", "-d", arg(&newer)]);
     assert_eq!(r.code, 1, "{}", r.all());
     assert!(
@@ -534,22 +534,30 @@ fn newer_sqlite_indexes_damaged_and_other_files_are_reported_without_losing_the_
         r.all()
     );
     assert!(
-        r.all().contains("Unsupported newer format, not read: Windows.db is the SQLite index of Windows 11 22H2 or later"),
-        "{}",
-        r.all()
-    );
-    assert!(
-        r.all().contains("Windows-gather.db is the SQLite index"),
+        r.all().contains("Not read: Windows.db, Windows-gather.db: the SQLite index of Windows 11 22H2 and later, which parse-sqlite windows-search reads"),
         "{}",
         r.all()
     );
     assert!(
         r.all()
-            .contains("Unsupported newer format (SQLite, Windows 11 22H2+): 2"),
+            .contains("SQLite indexes left for parse-sqlite windows-search: 1"),
         "{}",
         r.all()
     );
     assert!(r.all().contains("Indexed items: 0"), "{}", r.all());
+    // Given with -f, the same
+    let r = run(&[
+        "parse-ese",
+        "windows-search",
+        "-f",
+        arg(&newer.join("Windows.db")),
+    ]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(
+        r.all().contains("which parse-sqlite windows-search reads"),
+        "{}",
+        r.all()
+    );
     // Beside readable indexes: a truncated copy, an empty file, a text file and the SQLite pair
     let mixed = temp.path().join("mixed");
     let good = unpack("plaso/Windows.edb", &mixed.join("a"), "Windows.edb");
@@ -612,7 +620,8 @@ fn newer_sqlite_indexes_damaged_and_other_files_are_reported_without_losing_the_
         r.all()
     );
     assert!(
-        r.all().contains("new/Windows.db is the SQLite index"),
+        r.all()
+            .contains("Not read: new/Windows.db: the SQLite index"),
         "{}",
         r.all()
     );
@@ -623,7 +632,7 @@ fn newer_sqlite_indexes_damaged_and_other_files_are_reported_without_losing_the_
     );
     assert!(
         r.all()
-            .contains("Unsupported newer format (SQLite, Windows 11 22H2+): 1"),
+            .contains("SQLite indexes left for parse-sqlite windows-search: 1"),
         "{}",
         r.all()
     );
@@ -660,13 +669,24 @@ fn sqlite_usn_companion_is_reported_instead_of_silently_ignored() {
     let r = run(&["parse-ese", "windows-search", "-d", arg(temp.path())]);
     assert_eq!(r.code, 1, "{}", r.all());
     assert!(
-        r.all().contains("Windows-usn.db is the SQLite index"),
+        r.all()
+            .contains("Not read: Windows-usn.db: the SQLite index"),
         "{}",
         r.all()
     );
     assert!(
         r.all()
-            .contains("Unsupported newer format (SQLite, Windows 11 22H2+): 1"),
+            .contains("SQLite indexes left for parse-sqlite windows-search: 1"),
+        "{}",
+        r.all()
+    );
+    // The SQLite reader names what it is missing: the items are in the other two databases
+    let r = run(&["parse-sqlite", "windows-search", "-d", arg(temp.path())]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(
+        r.all().contains(
+            "Not read as a Windows Search index: Windows-usn.db: only Windows-usn.db was found"
+        ),
         "{}",
         r.all()
     );
@@ -911,8 +931,8 @@ fn auto_parse_saves_the_index_under_file_existence_and_the_timelines() {
             "Indexed item last accessed (file system time recorded by Windows Search)",
             291,
         ),
-        // only for an item the property store has no modification time for
-        ("Indexed item last modified (gatherer record)", 3),
+        // All three gatherer-only fallback times in this sample are one-tick placeholders.
+        ("Indexed item last modified (gatherer record)", 0),
     ];
     for (label, count) in expected {
         assert_eq!(
@@ -921,7 +941,12 @@ fn auto_parse_saves_the_index_under_file_existence_and_the_timelines() {
             "{label}\n{types:?}"
         );
     }
-    assert_eq!(events.len(), 322 + 318 + 291 + 291 + 3, "{types:?}");
+    assert_eq!(events.len(), 322 + 318 + 291 + 291, "{types:?}");
+    assert!(
+        !events
+            .iter()
+            .any(|e| e["Timestamp"].as_str().unwrap().starts_with("1601-"))
+    );
     let first = events
         .iter()
         .find(|e| e["SourceField"] == "DateModified" && e["Details"]["InputRecord"] == 1)

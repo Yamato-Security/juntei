@@ -31,7 +31,7 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [User Access Logging (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer and Legacy Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search Index](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 to Windows 11 21H2) | [Windows Search Index](../artifacts/windows-search.md) |
 
 ## [File commands](execution.md)
 
@@ -96,6 +96,7 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 | Command | Input artifact | Detailed guide |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web Browsers](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 and later) | [Windows Search Index](../artifacts/windows-search.md) |
 
 ## Source types and format changes
 

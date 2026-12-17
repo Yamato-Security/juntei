@@ -28,7 +28,7 @@ komutları çağırır ve sonuçları ve günlükleri bilgisayara ve inceleme ka
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Kullanıcı Erişim Günlüğü (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer ve Eski Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search Dizini](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7'den Windows 11 21H2'ye kadar) | [Windows Search Dizini](../artifacts/windows-search.md) |
 
 ## [Dosya Komutları](execution.md) { #file-commands }
 
@@ -93,6 +93,7 @@ komutları çağırır ve sonuçları ve günlükleri bilgisayara ve inceleme ka
 | Komut | Girdi artefaktı | Ayrıntılı kılavuz |
 |---|---|---|
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web Tarayıcıları](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 ve sonrası) | [Windows Search Dizini](../artifacts/windows-search.md) |
 
 ## Kaynak türleri ve biçim değişiklikleri { #source-types-and-format-changes }
 

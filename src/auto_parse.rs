@@ -1592,11 +1592,13 @@ fn build_tasks(
             OutputShape::CsvDirectory,
             &[],
         );
+        // One table for every Windows version: the SQLite index of Windows 11 22H2 and later is
+        // read into the same output as Windows.edb.
         add(
             "windows-search",
             &["parse-ese", "windows-search"],
             OutputShape::File,
-            &[],
+            &["--include-sqlite"],
         );
         add(
             "browser",

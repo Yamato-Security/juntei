@@ -54,7 +54,8 @@ cada projeto para conhecer sua licença.
   independentes de SRUM, UAL, `$Secure:$SDS`, SAM e Defender usadas durante a validação.
 - O **SIDR** da Stroz Friedberg e o `esedbexport` da libyal foram as leituras independentes do índice do
   Windows Search, com as notas **esedb-kb** da libyal sobre suas tabelas e o código-fonte do **Extensible Storage
-  Engine** publicado pela Microsoft para o formato dos registros.
+  Engine** publicado pela Microsoft para o formato dos registros. O módulo **sqlite3** do Python e o plugin
+  `search` do **dissect.target** da Fox-IT foram as leituras independentes da sua forma SQLite.
 - O `fsstat` do **The Sleuth Kit** foi a referência para os setores de inicialização NTFS de volumes
   criados com `mkntfs`.
 - Algumas das ferramentas de Eric Zimmerman estabeleceram nomes de campos e expectativas dos
