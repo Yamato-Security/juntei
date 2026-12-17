@@ -562,6 +562,16 @@ pub enum SqliteCommands {
         disable_version_flag = true
     )]
     Browser(BrowserOptions),
+
+    /// Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-sqlite windows-search <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    WindowsSearch(SqliteWindowsSearchOptions),
 }
 
 #[derive(Args)]
@@ -603,7 +613,7 @@ pub enum EseCommands {
     )]
     Webcache(WebCacheOptions),
 
-    /// Parse Windows Search indexes (Windows.edb)
+    /// Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
     #[command(
         author = AUTHOR,
         version = VERSION,
@@ -1616,7 +1626,7 @@ pub struct MountOptions {
     pub common: CommonOptions,
 }
 
-/// What `parse-ese windows-search` writes.
+/// What `parse-ese windows-search` and `parse-sqlite windows-search` write.
 #[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WindowsSearchOutputType {
     /// One CSV row per indexed item
@@ -1630,13 +1640,17 @@ pub enum WindowsSearchOutputType {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct WindowsSearchOptions {
-    /// Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+    /// Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
     /// File path to one Windows.edb
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
+
+    /// auto-parse: read the SQLite index of Windows 11 22H2 and later too, into the same output
+    #[arg(long, hide = true)]
+    pub include_sqlite: bool,
 
     /// Save every indexed item to this file
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
@@ -1667,6 +1681,48 @@ impl WindowsSearchOptions {
                 self.output_type,
                 Some(WindowsSearchOutputType::Json | WindowsSearchOutputType::Jsonl)
             )
+    }
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct SqliteWindowsSearchOptions {
+    /// Directory to search recursively for Windows Search indexes (Windows.db with Windows-gather.db in the same folder; Windows.edb is named for parse-ese windows-search)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one Windows.db or Windows-gather.db (the other one and each one's -wal file next to it are read too)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every indexed item to this file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<WindowsSearchOutputType>,
+
+    /// Overwrite the output file when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl SqliteWindowsSearchOptions {
+    /// The same options, as the shared reader of both index formats takes them.
+    pub fn as_windows_search(&self) -> WindowsSearchOptions {
+        WindowsSearchOptions {
+            directory: self.directory.clone(),
+            filepath: self.filepath.clone(),
+            include_sqlite: false,
+            output: self.output.clone(),
+            output_type: self.output_type,
+            clobber: self.clobber,
+            common: self.common.clone(),
+        }
     }
 }
 

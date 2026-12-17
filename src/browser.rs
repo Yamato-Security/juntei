@@ -464,7 +464,7 @@ pub fn find_databases(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// The `-wal` file of a database: its name with `-wal` after it, beside it (case ignored).
-fn wal_of(database: &Path) -> Option<PathBuf> {
+pub(crate) fn wal_of(database: &Path) -> Option<PathBuf> {
     let name = database.file_name()?.to_string_lossy().to_string();
     let wanted = format!("{name}-wal");
     let exact = database.with_file_name(&wanted);

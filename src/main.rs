@@ -203,6 +203,18 @@ fn main() {
                 }
                 code
             }
+            SqliteCommands::WindowsSearch(opts) => {
+                let opts = opts.as_windows_search();
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = windows_search::run(&opts, windows_search::Command::Sqlite);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
         },
         Commands::ParseEse(source) => match &source.cmd {
             EseCommands::Srum(opts) => {
@@ -243,7 +255,12 @@ fn main() {
                 if !data_only {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
-                let code = windows_search::run(opts);
+                let code = windows_search::run(
+                    opts,
+                    windows_search::Command::Ese {
+                        include_sqlite: opts.include_sqlite,
+                    },
+                );
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

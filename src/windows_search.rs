@@ -12,14 +12,16 @@
 // PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
 // and limitations under the RPL.
 
-//! `parse-ese windows-search`: the Windows Search index, `Windows.edb`.
+//! `parse-ese windows-search` and `parse-sqlite windows-search`: the Windows Search index.
 //!
-//! Windows Search keeps what it indexed in one ESE database: the gatherer's record of every
-//! crawled item (`SystemIndex_Gthr`, with its scope tree in `SystemIndex_GthrPth`) and the
-//! property store with the item's indexed properties (`SystemIndex_PropertyStore` from Windows 8
-//! on, `SystemIndex_0A` on Windows 7). One record is written per indexed item, joining the two by
-//! the document identifier. Windows 11 22H2 moved the index to SQLite (`Windows.db`); those files
-//! are recognized and reported, not read.
+//! Windows Search keeps what it indexed in the gatherer's record of every crawled item
+//! (`SystemIndex_Gthr`, with its scope tree in `SystemIndex_GthrPth`) and the property store with
+//! the item's indexed properties. Up to Windows 11 21H2 both are tables of one ESE database,
+//! `Windows.edb` (`SystemIndex_PropertyStore` from Windows 8 on, `SystemIndex_0A` on Windows 7).
+//! Windows 11 22H2 moved them to SQLite: the property store to `Windows.db`
+//! (`SystemIndex_1_PropertyStore`, one row per value), the gatherer tables to `Windows-gather.db`
+//! (read in [`sqlite`]). One record is written per indexed item, joining the two by the document
+//! identifier, with the same columns for both formats.
 //!
 //! The times are the ones Windows Search stored: the item's file system times as they were when
 //! it was indexed, and the moment the gatherer processed it. None of them says that a user opened
@@ -37,6 +39,8 @@ use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
+mod sqlite;
+
 /// Larger databases are refused: Windows Search indexes of many gigabytes exist, but the file is
 /// mapped whole and a corrupt size field must not become an unbounded read.
 const MAX_FILE_SIZE: u64 = 32 * 1024 * 1024 * 1024;
@@ -48,22 +52,19 @@ const MAX_PRINTED_ERRORS: usize = 10;
 const ESE_SIGNATURE: [u8; 4] = [0xEF, 0xCD, 0xAB, 0x89];
 const SQLITE_SIGNATURE: &[u8] = b"SQLite format 3\0";
 
-/// The ESE index and the SQLite databases of Windows 11 22H2 and later.
-/// SQLite files are found so that they can be reported as unsupported.
+/// The ESE index and the SQLite databases of Windows 11 22H2 and later, as `-d` finds them.
 pub fn is_database_name(name: &str) -> bool {
-    [
-        "Windows.edb",
-        "Windows.db",
-        "Windows-gather.db",
-        "Windows-usn.db",
-    ]
-    .iter()
-    .any(|n| n.eq_ignore_ascii_case(name))
+    is_ese_name(name) || sqlite::Role::of_name(name).is_some()
+}
+
+fn is_ese_name(name: &str) -> bool {
+    name.eq_ignore_ascii_case("Windows.edb")
 }
 
 /// What disk-image staging copies for this parser: the databases and the ESE companions written
 /// beside `Windows.edb` (`Windows.jfm`, `MSS*.log`, `MSS.chk`, `MSS*.jrs`), so that a staged
-/// folder shows the same files as the source.
+/// folder shows the same files as the source. The SQLite databases' `-wal` and `-shm` files are
+/// staged as the companions of any copied database.
 pub fn is_staged_name(name: &str) -> bool {
     if is_database_name(name) || name.eq_ignore_ascii_case("Windows.jfm") {
         return true;
@@ -75,15 +76,111 @@ pub fn is_staged_name(name: &str) -> bool {
             .any(|suffix| lower.ends_with(suffix))
 }
 
-/// The candidate files under `dir`, in path order.
-fn find_databases(dir: &Path) -> Vec<Source> {
-    util::find_files(dir, is_database_name)
-        .into_iter()
-        .map(|path| Source::under(dir, path))
-        .collect()
+/// Which command reads, and so which formats it parses.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Command {
+    /// `parse-ese windows-search`: `Windows.edb`; with `--include-sqlite` (auto-parse) the
+    /// SQLite index too.
+    Ese { include_sqlite: bool },
+    /// `parse-sqlite windows-search`: `Windows.db` with `Windows-gather.db`.
+    Sqlite,
 }
 
-/// One database to read.
+impl Command {
+    fn reads_ese(self) -> bool {
+        matches!(self, Command::Ese { .. })
+    }
+    fn reads_sqlite(self) -> bool {
+        matches!(
+            self,
+            Command::Sqlite
+                | Command::Ese {
+                    include_sqlite: true
+                }
+        )
+    }
+}
+
+/// One index to read: an ESE database, or the SQLite databases of one folder.
+enum Input {
+    Ese(Source),
+    Sqlite(sqlite::Pair),
+}
+
+impl Input {
+    fn files(&self) -> Vec<&Source> {
+        match self {
+            Input::Ese(source) => vec![source],
+            Input::Sqlite(pair) => pair.files(),
+        }
+    }
+
+    fn shown(&self) -> String {
+        match self {
+            Input::Ese(source) => source.shown.clone(),
+            Input::Sqlite(pair) => pair.shown_files(),
+        }
+    }
+
+    /// Every file read: the databases and the SQLite databases' write-ahead logs.
+    fn read_paths(&self) -> Vec<PathBuf> {
+        match self {
+            Input::Ese(source) => vec![source.path.clone()],
+            Input::Sqlite(pair) => pair.read_paths(),
+        }
+    }
+}
+
+/// The candidate indexes under `dir`, in path order: each `Windows.edb`, and the SQLite databases
+/// of each folder as one index.
+fn find_inputs(dir: &Path) -> Vec<Input> {
+    let mut inputs = Vec::new();
+    let mut folders: BTreeMap<PathBuf, sqlite::Pair> = BTreeMap::new();
+    for path in util::find_files(dir, is_database_name) {
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_default();
+        match sqlite::Role::of_name(&name) {
+            Some(role) => {
+                let folder = path.parent().map(Path::to_path_buf).unwrap_or_default();
+                folders
+                    .entry(folder)
+                    .or_default()
+                    .set(role, Source::under(dir, path));
+            }
+            None => inputs.push(Input::Ese(Source::under(dir, path))),
+        }
+    }
+    inputs.extend(folders.into_values().map(Input::Sqlite));
+    inputs.sort_by_key(Input::shown);
+    inputs
+}
+
+/// The index a file given with `-f` belongs to: told by its first bytes, so that a renamed copy
+/// is read as what it is. An SQLite database brings the other databases of its index from beside
+/// it.
+fn given_input(path: &Path) -> Input {
+    let mut head = Vec::with_capacity(SQLITE_SIGNATURE.len());
+    // An unreadable file is classified by its name; reading it reports why.
+    let _ = File::open(path).and_then(|file| {
+        file.take(SQLITE_SIGNATURE.len() as u64)
+            .read_to_end(&mut head)
+    });
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let sqlite = head.starts_with(SQLITE_SIGNATURE);
+    let ese = head.get(4..8) == Some(&ESE_SIGNATURE[..]);
+    if sqlite || (!ese && sqlite::Role::of_name(&name).is_some()) {
+        Input::Sqlite(sqlite::Pair::given(path))
+    } else {
+        Input::Ese(Source::given(path.to_path_buf()))
+    }
+}
+
+/// One database file to read.
 struct Source {
     path: PathBuf,
     /// `SourceFile`: the path below the input directory with `/` between its names, or the name
@@ -111,9 +208,11 @@ impl Source {
 
 /// Why a file produced no records.
 enum Skip {
-    /// The SQLite index of Windows 11 22H2 and later.
+    /// The SQLite index of Windows 11 22H2 and later, given to the ESE reader.
     Sqlite,
-    /// Not an ESE database, or not a Windows Search one.
+    /// An ESE database, given to the SQLite reader.
+    Ese,
+    /// Not a database of the format read, or not a Windows Search one.
     NotIndex(String),
     Unreadable(String),
 }
@@ -185,6 +284,9 @@ enum Schema {
     /// `SystemIndex_PropertyStore`, keyed by `WorkID`, columns prefixed with the property ID,
     /// little-endian times (Windows 8 through Windows 11 21H2).
     PropertyStore,
+    /// `SystemIndex_1_PropertyStore` of `Windows.db`, one row per value keyed by `WorkId` and
+    /// `ColumnId`, little-endian times (Windows 11 22H2 and later).
+    Sqlite,
 }
 
 impl Schema {
@@ -192,12 +294,14 @@ impl Schema {
         match self {
             Schema::Windows7 => "SystemIndex_0A",
             Schema::PropertyStore => "SystemIndex_PropertyStore",
+            Schema::Sqlite => "SystemIndex_1_PropertyStore",
         }
     }
     fn key(self) -> &'static str {
         match self {
             Schema::Windows7 => "DocID",
             Schema::PropertyStore => "WorkID",
+            Schema::Sqlite => "WorkId",
         }
     }
     fn big_endian(self) -> bool {
@@ -207,6 +311,7 @@ impl Schema {
         match self {
             Schema::Windows7 => "Windows 7 (SystemIndex_0A)",
             Schema::PropertyStore => "Windows 8 to 11 (SystemIndex_PropertyStore)",
+            Schema::Sqlite => "Windows 11 22H2 and later (SQLite)",
         }
     }
 }
@@ -225,6 +330,8 @@ struct Gather {
     deleted_count: Option<i64>,
     /// Every column of the row, for the JSON `Gather` object.
     columns: Vec<(String, Json)>,
+    /// What could not be read as expected, for the item's `Problems`.
+    problems: Vec<String>,
 }
 
 /// One indexed property of an item.
@@ -233,10 +340,32 @@ struct Property {
     id: Option<u32>,
     /// The property name as the schema spells it, e.g. `System_ItemPathDisplay`.
     name: String,
-    column_type: ColumnType,
+    kind: PropertyKind,
     value: Json,
     /// For a stored FILETIME: its RFC 3339 spelling (the `value` holds the ticks).
     time: Option<String>,
+}
+
+/// How a property is typed: by the ESE column holding it, or, in the SQLite index, by the
+/// variant type its metadata row names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum PropertyKind {
+    Column(ColumnType),
+    Variant(i64),
+    /// A value of the SQLite index whose metadata row is missing.
+    Unknown,
+}
+
+impl PropertyKind {
+    /// The JSON `Type`: the ESE column type (`LongText`, `Binary`, …) or the variant type
+    /// (`VT_LPWSTR`, `VT_FILETIME`, …).
+    fn name(self) -> String {
+        match self {
+            PropertyKind::Column(column_type) => format!("{column_type:?}"),
+            PropertyKind::Variant(vt) => sqlite::variant_name(vt),
+            PropertyKind::Unknown => "Unknown".into(),
+        }
+    }
 }
 
 /// One indexed item: its gatherer row, its property-store row, or both.
@@ -328,6 +457,8 @@ impl Scopes {
 struct Parsed {
     schema: Option<Schema>,
     dirty: bool,
+    /// SQLite databases read with their write-ahead log.
+    with_wal: usize,
     problems: Vec<String>,
 }
 
@@ -338,6 +469,9 @@ struct Stats {
     windows7: usize,
     property_store: usize,
     sqlite: usize,
+    /// Indexes of the format the other command reads, found or given.
+    other_format: usize,
+    with_wal: usize,
     not_index: usize,
     unreadable: usize,
     dirty: usize,
@@ -384,6 +518,7 @@ fn parse(
         schema: Some(schema),
         dirty: db.header.state == DatabaseState::DirtyShutdown,
         problems: db.problems.clone(),
+        ..Parsed::default()
     };
     let scopes = read_scopes(&db, &mut parsed.problems);
     let mut gathers = read_gathers(&db, &mut parsed.problems);
@@ -598,8 +733,43 @@ fn filetime_be(bytes: &[u8]) -> Option<u64> {
     bytes.try_into().ok().map(u64::from_be_bytes)
 }
 
-fn filetime_le(bytes: &[u8]) -> Option<u64> {
-    bytes.try_into().ok().map(u64::from_le_bytes)
+/// An 8-byte FILETIME as its ticks and, when it is a time, its RFC 3339 spelling: in the
+/// schema's byte order, unless only the other order gives a believable time. Zero is unset; a few
+/// ticks (the index writes 1 for an item that has no time) are no time either, and stay a number.
+fn stored_time(
+    name: &str,
+    bytes: [u8; 8],
+    big_endian: bool,
+    problems: &mut Vec<String>,
+) -> (Json, Option<String>) {
+    let (first, second) = if big_endian {
+        (u64::from_be_bytes(bytes), u64::from_le_bytes(bytes))
+    } else {
+        (u64::from_le_bytes(bytes), u64::from_be_bytes(bytes))
+    };
+    let ticks = if !plausible_filetime(first) && first != 0 && plausible_filetime(second) {
+        problems.push(format!(
+            "{name}: the time is stored in the other byte order than the schema's"
+        ));
+        second
+    } else {
+        first
+    };
+    if ticks == 0 || plausible_filetime(ticks) {
+        (json!(ticks), crate::registry::filetime(ticks))
+    } else {
+        problems.push(format!(
+            "{name}: {ticks} FILETIME ticks is not a time between 1980 and 2099, kept as a number"
+        ));
+        (json!(ticks), None)
+    }
+}
+
+/// Eight asterisks: how the index stores an unset time or size.
+fn unset_placeholder(name: &str, bytes: &[u8]) -> bool {
+    bytes.len() == 8
+        && bytes.iter().all(|b| *b == b'*')
+        && (is_time_property(name) || is_integer_property(name))
 }
 
 /// One property of a row, decoded by its name and column type.
@@ -613,45 +783,16 @@ fn property(
     let mut prop = Property {
         id,
         name: name.to_string(),
-        column_type: column.column_type,
+        kind: PropertyKind::Column(column.column_type),
         value: Json::Null,
         time: None,
     };
     match value {
         // Unset times and sizes are stored as eight asterisks.
-        Value::Binary(bytes)
-            if bytes.len() == 8
-                && bytes.iter().all(|b| *b == b'*')
-                && (is_time_property(name) || is_integer_property(name)) => {}
+        Value::Binary(bytes) if unset_placeholder(name, bytes) => {}
         Value::Binary(bytes) if bytes.len() == 8 && is_time_property(name) => {
-            let (first, second) = if schema.big_endian() {
-                (filetime_be(bytes), filetime_le(bytes))
-            } else {
-                (filetime_le(bytes), filetime_be(bytes))
-            };
-            // The schema's byte order, unless only the other order gives a believable time. Zero
-            // is unset; a few ticks (the index writes 1 for an item that has no time) are no
-            // time either, and stay a number.
-            let ticks = match (first, second) {
-                (Some(first), Some(second))
-                    if !plausible_filetime(first) && first != 0 && plausible_filetime(second) =>
-                {
-                    problems.push(format!(
-                        "{name}: the time is stored in the other byte order than the schema's"
-                    ));
-                    second
-                }
-                (Some(first), _) => first,
-                (None, _) => unreachable!("eight bytes"),
-            };
-            prop.value = json!(ticks);
-            if ticks == 0 || plausible_filetime(ticks) {
-                prop.time = crate::registry::filetime(ticks);
-            } else {
-                problems.push(format!(
-                    "{name}: {ticks} FILETIME ticks is not a time between 1980 and 2099, kept as a number"
-                ));
-            }
+            let eight: [u8; 8] = bytes[..].try_into().expect("eight bytes");
+            (prop.value, prop.time) = stored_time(name, eight, schema.big_endian(), problems);
         }
         Value::Binary(bytes) if bytes.len() == 8 && is_integer_property(name) => {
             let n = if schema.big_endian() {
@@ -1248,7 +1389,7 @@ impl Row<'_> {
                         let mut object = Map::new();
                         object.insert("ID".into(), json!(property.id));
                         object.insert("Name".into(), json!(property.name));
-                        object.insert("Type".into(), json!(format!("{:?}", property.column_type)));
+                        object.insert("Type".into(), json!(property.kind.name()));
                         if let Some(time) = &property.time {
                             object.insert("Time".into(), json!(time));
                             object.insert("Ticks".into(), property.value.clone());
@@ -1377,7 +1518,7 @@ impl Records {
 // --- command ------------------------------------------------------------------------------------
 
 /// Run the command; returns the exit status.
-pub fn run(opts: &WindowsSearchOptions) -> i32 {
+pub fn run(opts: &WindowsSearchOptions, command: Command) -> i32 {
     let no_color = opts.common.no_color;
     let data_on_stdout = opts.data_on_stdout();
     let report_error = |bar: Option<&ProgressBar>, msg: &str| {
@@ -1389,13 +1530,13 @@ pub fn run(opts: &WindowsSearchOptions) -> i32 {
     };
 
     // --- inputs ---------------------------------------------------------------------------
-    let sources = match (&opts.filepath, &opts.directory) {
+    let inputs = match (&opts.filepath, &opts.directory) {
         (Some(f), _) => {
             if !f.is_file() {
                 report_error(None, &format!("The file does not exist: {}", f.display()));
                 return 1;
             }
-            vec![Source::given(f.clone())]
+            vec![given_input(f)]
         }
         (None, Some(d)) => {
             if !d.is_dir() {
@@ -1405,12 +1546,17 @@ pub fn run(opts: &WindowsSearchOptions) -> i32 {
                 );
                 return 1;
             }
-            let found = find_databases(d);
+            let found = find_inputs(d);
             if found.is_empty() {
+                let names = if command.reads_ese() {
+                    "Windows.edb, Windows.db"
+                } else {
+                    "Windows.db, Windows-gather.db, Windows.edb"
+                };
                 report_error(
                     None,
                     &format!(
-                        "No Windows Search databases (Windows.edb, Windows.db) were found in {}",
+                        "No Windows Search databases ({names}) were found in {}",
                         d.display()
                     ),
                 );
@@ -1420,9 +1566,15 @@ pub fn run(opts: &WindowsSearchOptions) -> i32 {
         }
         (None, None) => unreachable!("clap requires -f or -d"),
     };
+    // Every file read, the write-ahead logs too: none may become the output.
+    let read_files: Vec<PathBuf> = inputs.iter().flat_map(Input::read_paths).collect();
+    let database_files = inputs
+        .iter()
+        .map(|input| input.files().len())
+        .sum::<usize>();
     let sink =
         match crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
-            sources.iter().map(|source| source.path.clone()).collect()
+            read_files.clone()
         }) {
             Ok(sink) => sink,
             Err(msg) => {
@@ -1441,14 +1593,14 @@ pub fn run(opts: &WindowsSearchOptions) -> i32 {
         }
     };
     if !data_on_stdout {
-        let total: u64 = sources
+        let total: u64 = read_files
             .iter()
-            .map(|source| source.path.metadata().map_or(0, |m| m.len()))
+            .map(|path| path.metadata().map_or(0, |m| m.len()))
             .sum();
         p_label(
             no_color,
             "Windows Search databases: ",
-            &fmt_num(sources.len()),
+            &fmt_num(database_files),
         );
         p_label(no_color, "Total file size: ", &util::size_display(total));
         p(None, "", true);
@@ -1460,7 +1612,7 @@ pub fn run(opts: &WindowsSearchOptions) -> i32 {
             true,
         );
         p(None, "", true);
-        progress::progress_bar(sources.len(), no_color)
+        progress::progress_bar(inputs.len(), no_color)
     });
 
     // --- read and write ---------------------------------------------------------------------
@@ -1472,50 +1624,74 @@ pub fn run(opts: &WindowsSearchOptions) -> i32 {
             report_error(bar, message);
         }
     };
-    for source in &sources {
-        if let Some(b) = &bar {
-            b.set_message(progress::message(&source.path));
+    let sqlite_elsewhere = |shown: &str| {
+        format!(
+            "Not read: {shown}: the SQLite index of Windows 11 22H2 and later, which parse-sqlite windows-search reads"
+        )
+    };
+    let ese_elsewhere = |shown: &str| {
+        format!(
+            "Not read: {shown}: the ESE index of Windows 7 to Windows 11 21H2, which parse-ese windows-search reads"
+        )
+    };
+    for input in &inputs {
+        let shown = input.shown();
+        if let Some(b) = &bar
+            && let Some(first) = input.files().first()
+        {
+            b.set_message(progress::message(&first.path));
         }
-        match parse(source, &mut records, &mut stats) {
+        let outcome = match input {
+            Input::Ese(source) if command.reads_ese() => parse(source, &mut records, &mut stats),
+            Input::Sqlite(pair) if command.reads_sqlite() => {
+                sqlite::parse(pair, &mut records, &mut stats)
+            }
+            Input::Ese(_) => Err(Skip::Ese),
+            Input::Sqlite(_) => Err(Skip::Sqlite),
+        };
+        match outcome {
             Ok(parsed) => {
                 stats.databases += 1;
                 match parsed.schema {
                     Some(Schema::Windows7) => stats.windows7 += 1,
                     Some(Schema::PropertyStore) => stats.property_store += 1,
+                    Some(Schema::Sqlite) => stats.sqlite += 1,
                     None => {}
                 }
                 if parsed.dirty {
                     stats.dirty += 1;
                 }
+                stats.with_wal += parsed.with_wal;
                 stats.problems += parsed.problems.len();
+                // An ESE database's problems follow its path; the SQLite index's name their file
+                // and follow its folder.
+                let prefix = match input {
+                    Input::Ese(_) => shown.clone(),
+                    Input::Sqlite(pair) => pair.folder(),
+                };
                 for problem in &parsed.problems {
-                    report(
-                        bar.as_ref(),
-                        &mut printed,
-                        &format!("{}: {problem}", source.shown),
-                    );
+                    let message = if prefix.is_empty() {
+                        problem.clone()
+                    } else {
+                        format!("{prefix}: {problem}")
+                    };
+                    report(bar.as_ref(), &mut printed, &message);
                 }
             }
             Err(Skip::Sqlite) => {
-                stats.sqlite += 1;
-                report(
-                    bar.as_ref(),
-                    &mut printed,
-                    &format!(
-                        "Unsupported newer format, not read: {} is the SQLite index of Windows 11 22H2 or later",
-                        source.shown
-                    ),
-                );
+                stats.other_format += 1;
+                report(bar.as_ref(), &mut printed, &sqlite_elsewhere(&shown));
+            }
+            Err(Skip::Ese) => {
+                stats.other_format += 1;
+                report(bar.as_ref(), &mut printed, &ese_elsewhere(&shown));
             }
             Err(Skip::NotIndex(why)) => {
                 stats.not_index += 1;
                 report(
                     bar.as_ref(),
                     &mut printed,
-                    &format!(
-                        "Not read as a Windows Search index: {}: {why}",
-                        source.shown
-                    ),
+                    &format!("Not read as a Windows Search index: {shown}: {why}"),
                 );
             }
             Err(Skip::Unreadable(why)) => {
@@ -1532,7 +1708,7 @@ pub fn run(opts: &WindowsSearchOptions) -> i32 {
                 report(
                     bar.as_ref(),
                     &mut printed,
-                    &format!("Could not read {}: {why}", source.shown),
+                    &format!("Could not read {shown}: {why}"),
                 );
             }
         }
@@ -1561,7 +1737,7 @@ pub fn run(opts: &WindowsSearchOptions) -> i32 {
 
     // --- summary ---------------------------------------------------------------------------
     if !data_on_stdout {
-        print_summary(&stats, no_color);
+        print_summary(&stats, command, no_color);
         if stats.items > 0 {
             if let Some(out) = &opts.output {
                 p_label(
@@ -1581,7 +1757,7 @@ pub fn run(opts: &WindowsSearchOptions) -> i32 {
     i32::from(stats.items == 0)
 }
 
-fn print_summary(stats: &Stats, no_color: bool) {
+fn print_summary(stats: &Stats, command: Command, no_color: bool) {
     p(None, "", true);
     let mut read = fmt_num(stats.databases);
     let mut versions = Vec::new();
@@ -1599,16 +1775,31 @@ fn print_summary(stats: &Stats, no_color: bool) {
             Schema::PropertyStore.name()
         ));
     }
+    if stats.sqlite > 0 {
+        versions.push(format!(
+            "{} {}",
+            fmt_num(stats.sqlite),
+            Schema::Sqlite.name()
+        ));
+    }
     if !versions.is_empty() {
         read = format!("{read} ({})", versions.join(", "));
     }
     p_label(no_color, "Databases read: ", &read);
-    if stats.sqlite > 0 {
+    if stats.with_wal > 0 {
         p_label(
             no_color,
-            "Unsupported newer format (SQLite, Windows 11 22H2+): ",
-            &fmt_num(stats.sqlite),
+            "Read with their write-ahead log (-wal): ",
+            &fmt_num(stats.with_wal),
         );
+    }
+    if stats.other_format > 0 {
+        let label = if command.reads_ese() {
+            "SQLite indexes left for parse-sqlite windows-search: "
+        } else {
+            "ESE indexes left for parse-ese windows-search: "
+        };
+        p_label(no_color, label, &fmt_num(stats.other_format));
     }
     if stats.not_index > 0 {
         p_label(
