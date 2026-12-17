@@ -133,16 +133,16 @@ pub struct Query {
     pub text: String,
 }
 
-/// The queries of `msWMI-Parm2`, by their lengths; when the lengths don't fit, by `;`.
+/// The length-prefixed queries of `msWMI-Parm2`, measured in Windows UTF-16 code units.
 pub fn parse_queries(value: &str) -> Result<Vec<Query>, String> {
-    let chars: Vec<char> = value.chars().collect();
+    let chars: Vec<u16> = value.encode_utf16().collect();
     let mut at = 0;
     let field = |at: &mut usize| -> Option<String> {
         let start = *at;
-        while *at < chars.len() && chars[*at] != ';' {
+        while *at < chars.len() && chars[*at] != u16::from(b';') {
             *at += 1;
         }
-        let text: String = chars.get(start..*at)?.iter().collect();
+        let text = String::from_utf16(chars.get(start..*at)?).ok()?;
         *at += 1;
         Some(text)
     };
@@ -160,15 +160,16 @@ pub fn parse_queries(value: &str) -> Result<Vec<Query>, String> {
         let lengths = lengths.ok_or_else(|| format!("query {}: lengths missing", n + 1))?;
         let mut texts = Vec::new();
         for length in lengths {
-            let text: String = chars
-                .get(at..at + length)
-                .ok_or_else(|| format!("query {}: shorter than its lengths", n + 1))?
-                .iter()
-                .collect();
-            if chars.get(at + length) != Some(&';') {
+            let end = at
+                .checked_add(length)
+                .filter(|&end| end < chars.len())
+                .ok_or_else(|| format!("query {}: shorter than its lengths", n + 1))?;
+            if chars[end] != u16::from(b';') {
                 return Err(format!("query {}: a length doesn't end at ';'", n + 1));
             }
-            at += length + 1;
+            let text = String::from_utf16(&chars[at..end])
+                .map_err(|_| format!("query {}: length splits a UTF-16 character", n + 1))?;
+            at = end + 1;
             texts.push(text);
         }
         queries.push(Query {
@@ -283,6 +284,21 @@ fn tokens(text: &str) -> Result<Vec<Token>, String> {
             }
             other => return Err(format!("unexpected character {other:?}")),
         }
+    }
+    // Bound both recursive descent and the depth of the resulting expression tree.
+    // A very long chain of ANDs also nests the tree, even without any parentheses.
+    let depth = out
+        .iter()
+        .filter(|token| match token {
+            Token::Open => true,
+            Token::Word(w) => ["AND", "OR", "NOT"]
+                .iter()
+                .any(|op| w.eq_ignore_ascii_case(op)),
+            _ => false,
+        })
+        .count();
+    if depth > 96 {
+        return Err("WQL expression is too complex to estimate".into());
     }
     Ok(out)
 }
@@ -533,26 +549,38 @@ pub fn like(text: &str, pattern: &str) -> bool {
         }
         Some((matched != negate, i + 1))
     }
-    fn go(t: &[char], p: &[char]) -> bool {
-        match p.first() {
-            None => t.is_empty(),
-            Some('%') => (0..=t.len()).any(|i| go(&t[i..], &p[1..])),
-            Some('_') => !t.is_empty() && go(&t[1..], &p[1..]),
-            Some('[') => match (t.first(), set_match(&p[1..], *t.first().unwrap_or(&'\0'))) {
-                (Some(_), Some((true, used))) => go(&t[1..], &p[1 + used..]),
-                (Some(_), Some((false, _))) => false,
-                // an unclosed '[' is a literal
-                (Some(&c), None) => c == '[' && go(&t[1..], &p[1..]),
-                (None, _) => false,
+    // On mismatch only the most recent '%' has to absorb another character.
+    // Trying every partition recursively can take exponential time.
+    let (mut i, mut j) = (0, 0);
+    let mut wildcard = None;
+    while i < t.len() {
+        if p.get(j) == Some(&'%') {
+            j += 1;
+            wildcard = Some((i, j));
+            continue;
+        }
+        let used = match p.get(j) {
+            Some('_') => 1,
+            Some('[') => match set_match(&p[j + 1..], t[i]) {
+                Some((true, n)) => n + 1,
+                Some((false, _)) => 0,
+                None => usize::from(t[i] == '['),
             },
-            Some(&c) => t.first() == Some(&c) && go(&t[1..], &p[1..]),
+            Some(&c) if c == t[i] => 1,
+            _ => 0,
+        };
+        if used > 0 {
+            i += 1;
+            j += used;
+        } else if let Some((start, after)) = wildcard {
+            i = start + 1;
+            j = after;
+            wildcard = Some((i, j));
+        } else {
+            return false;
         }
     }
-    // bounded: patterns in AD are short, but a crafted one must not take forever
-    if p.iter().filter(|&&c| c == '%').count() > 16 || t.len() > 4096 {
-        return false;
-    }
-    go(&t, &p)
+    p[j..].iter().all(|&c| c == '%')
 }
 
 /// A property's value as WMI would return it, or why it can't be known.
@@ -898,13 +926,39 @@ mod tests {
     fn parm2(queries: &[&str]) -> String {
         let mut s = format!("{};", queries.len());
         for q in queries {
-            s.push_str(&format!("3;10;{};WQL;root\\CIMv2;{q};", q.chars().count()));
+            s.push_str(&format!(
+                "3;10;{};WQL;root\\CIMv2;{q};",
+                q.encode_utf16().count()
+            ));
         }
         s
     }
 
     fn est(query: &str, facts: &ComputerFacts) -> Estimate {
         Filter::new(Some(&parm2(&[query]))).estimate(facts).0
+    }
+
+    #[test]
+    fn malformed_and_overly_deep_queries_return_unknown() {
+        let malformed = format!("1;3;10;{};WQL;root\\CIMv2;x;", usize::MAX);
+        assert!(parse_queries(&malformed).is_err());
+        let query = format!(
+            "SELECT * FROM Win32_OperatingSystem WHERE {}ProductType = 1",
+            "NOT ".repeat(160)
+        );
+        assert!(matches!(est(&query, &win10()), Estimate::Unknown(_)));
+        let deep = format!(
+            "SELECT * FROM Win32_OperatingSystem WHERE {}ProductType = 1{}",
+            "(".repeat(160),
+            ")".repeat(160)
+        );
+        assert!(matches!(est(&deep, &win10()), Estimate::Unknown(_)));
+    }
+
+    #[test]
+    fn parm2_lengths_count_utf16_units() {
+        let q = "SELECT * FROM Win32_ComputerSystem WHERE Name LIKE '🦊%'";
+        assert_eq!(parse_queries(&parm2(&[q])).unwrap()[0].text, q);
     }
 
     #[test]
@@ -1241,7 +1295,9 @@ mod tests {
         assert!(like("[x", "[x"));
         assert!(like("6.1.7601", "6.[0-3]%"));
         assert!(!like("6.4", "6.[0-3]%"));
-        assert!(!like(&"a".repeat(10), &"%".repeat(17)));
+        assert!(like(&"a".repeat(10), &"%".repeat(17)));
+        assert!(!like(&"a".repeat(100), &format!("{}b", "%a".repeat(16))));
+        assert!(like("aababcxyz", "%a%[b-c]c%y_"));
     }
 
     #[test]
