@@ -4,7 +4,7 @@ Third-party crates in Juntei
 Juntei is built with the Rust crates below. Each license text is given once, followed by the
 crates under it. Generated from Cargo.lock by cargo-about: see README.md in this directory.
 
-MIT License: 278
+MIT License: 281
 Apache License 2.0: 31
 BSD 3-Clause "New" or "Revised" License: 4
 ISC License: 4
@@ -5409,6 +5409,7 @@ Used by:
 - ys-ntfs-parser-logfile 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
 - ys-srum-parser 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
 - ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
+- ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
 
 MIT License
 
@@ -5596,6 +5597,7 @@ Used by:
 - ys-ntfs-parser-usn 1.0.0 (https://github.com/Yamato-Security/ys-ntfs-parser)
 - ys-srum-parser 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
 - ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
+- ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
 - sootmark-common 0.3.7 (https://github.com/Sootmark/common)
 
 MIT License
@@ -5698,6 +5700,35 @@ LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE A
 EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
 USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+================================================================================
+MIT License (MIT)
+
+Used by:
+- ys-srum-parser-ese 1.0.0 (https://github.com/Yamato-Security/ys-srum-parser)
+
+MIT License
+
+Copyright (c) Microsoft Corporation.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE
 
 
 ================================================================================

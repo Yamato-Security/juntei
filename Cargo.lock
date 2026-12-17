@@ -1147,7 +1147,7 @@ dependencies = [
  "ys-registry-parser",
  "ys-shimcache-parser",
  "ys-srum-parser",
- "ys-srum-parser-ese",
+ "ys-srum-parser-ese 1.0.0 (git+https://github.com/Yamato-Security/ys-srum-parser?rev=297782e332b9ba806785f64c7859673eaf1f6ca4)",
  "ys-vhdx-mount",
  "ys-vhdx-parser",
  "zip",
@@ -2741,7 +2741,7 @@ dependencies = [
  "sootmark-common",
  "ys-browser-parser-plist",
  "ys-browser-parser-sqlite",
- "ys-srum-parser-ese",
+ "ys-srum-parser-ese 1.0.0 (git+https://github.com/Yamato-Security/ys-srum-parser?tag=v1.0.0)",
 ]
 
 [[package]]
@@ -2938,15 +2938,20 @@ source = "git+https://github.com/Yamato-Security/ys-shimcache-parser?tag=v1.0.0#
 [[package]]
 name = "ys-srum-parser"
 version = "1.0.0"
-source = "git+https://github.com/Yamato-Security/ys-srum-parser?tag=v1.0.0#b9bed2aefaf5577e090417720ad6bb25bd90cc8c"
+source = "git+https://github.com/Yamato-Security/ys-srum-parser?rev=297782e332b9ba806785f64c7859673eaf1f6ca4#297782e332b9ba806785f64c7859673eaf1f6ca4"
 dependencies = [
- "ys-srum-parser-ese",
+ "ys-srum-parser-ese 1.0.0 (git+https://github.com/Yamato-Security/ys-srum-parser?rev=297782e332b9ba806785f64c7859673eaf1f6ca4)",
 ]
 
 [[package]]
 name = "ys-srum-parser-ese"
 version = "1.0.0"
 source = "git+https://github.com/Yamato-Security/ys-srum-parser?tag=v1.0.0#b9bed2aefaf5577e090417720ad6bb25bd90cc8c"
+
+[[package]]
+name = "ys-srum-parser-ese"
+version = "1.0.0"
+source = "git+https://github.com/Yamato-Security/ys-srum-parser?rev=297782e332b9ba806785f64c7859673eaf1f6ca4#297782e332b9ba806785f64c7859673eaf1f6ca4"
 
 [[package]]
 name = "ys-vhdx-mount"
