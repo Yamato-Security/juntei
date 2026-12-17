@@ -107,11 +107,16 @@ struct Summary {
     tag_counts: BTreeMap<String, usize>,
 }
 
-/// GUID → the GPO's display name, for rows that only have a GUID.
-fn gpo_names(dir: &model::Directory) -> HashMap<String, String> {
+/// Default GPOs share a GUID across domains, even in the same global catalog.
+fn gpo_names(dir: &model::Directory) -> HashMap<GpoId, String> {
     dir.gpos
         .iter()
-        .map(|g| (g.key(), g.display_name.clone().unwrap_or_default()))
+        .map(|g| {
+            (
+                (dir.gpo_domain(g), g.key()),
+                g.display_name.clone().unwrap_or_default(),
+            )
+        })
         .collect()
 }
 
@@ -194,15 +199,6 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     );
     p(None, "", true);
 
-    // SYSVOL: the given folder, else the GPO folders in the evidence directory.
-    let sysvol_root = opts.sysvol.clone().or_else(|| evidence_dir.clone());
-    let mut folders: Vec<Folder> = Vec::new();
-    if let Some(root) = &sysvol_root {
-        for (path, key) in sysvol::find_gpo_folders(root) {
-            let source = sysvol::sysvol_source(&path);
-            folders.push(sysvol::read_folder(&path, &key, &source, ""));
-        }
-    }
     // Collected computers: those of --hosts and of the evidence directory.
     let mut roots: Vec<PathBuf> = Vec::new();
     for dir in evidence_dir.iter().chain(&opts.hosts) {
@@ -211,8 +207,33 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
             Err(e) => report(&format!("Could not search {}: {e}", dir.display())),
         }
     }
+    let absolute = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     let mut seen = HashSet::new();
-    roots.retain(|r| seen.insert(r.canonicalize().unwrap_or_else(|_| r.clone())));
+    roots.retain(|r| seen.insert(absolute(r)));
+
+    // SYSVOL/domain/Policies does not identify a DNS domain. Pair each copy with the
+    // nearest database in the same collection, even when two DCs serve the same domain.
+    let mut sysvols = vec![Vec::new(); databases.len()];
+    if let Some(root) = opts.sysvol.as_ref().or(evidence_dir.as_ref()) {
+        let paths: Vec<_> = databases.iter().map(|p| absolute(p)).collect();
+        for (path, key) in sysvol::find_gpo_folders(root) {
+            let controller = if databases.len() == 1 && opts.sysvol.is_some() {
+                // An explicit --sysvol may accompany a recovered database stored elsewhere.
+                Some(0)
+            } else {
+                sysvol_controller(&absolute(&path), &paths, &seen)
+            };
+            if let Some(i) = controller {
+                sysvols[i].push((path, key));
+            } else {
+                report(&format!(
+                    "Skipping SYSVOL folder without an unambiguous database: {}. Use -f and --sysvol to pair them.",
+                    path.display()
+                ));
+            }
+        }
+    }
+    let mut folders = Vec::new();
     let mut index = HostIndex::default();
     for root in &roots {
         let host = hosts::read_host(root, &root.display().to_string());
@@ -227,7 +248,13 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
         ..Summary::default()
     };
     let mut used = HashSet::new();
-    for database in &databases {
+    let cache_count = folders.len();
+    for (database, sysvol) in databases.iter().zip(sysvols) {
+        folders.truncate(cache_count);
+        for (path, key) in sysvol {
+            let source = sysvol::sysvol_source(&path);
+            folders.push(sysvol::read_folder(&path, &key, &source, ""));
+        }
         let out_dir = opts.output.as_ref().map(|out| {
             if databases.len() == 1 {
                 out.clone()
@@ -236,11 +263,15 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
                 out.join(util::unique_name(root, database, &mut used))
             }
         });
-        if let Some(dir) = &out_dir
-            && let Err(e) = std::fs::create_dir_all(dir)
-        {
-            report(&format!("Could not create {}: {e}", dir.display()));
-            return 1;
+        if let Some(dir) = &out_dir {
+            if databases.len() > 1 && dir.symlink_metadata().is_ok_and(|m| !m.is_dir()) {
+                report(&format!("Invalid report subdirectory: {}", dir.display()));
+                return 1;
+            }
+            if let Err(e) = std::fs::create_dir_all(dir) {
+                report(&format!("Could not create {}: {e}", dir.display()));
+                return 1;
+            }
         }
         match analyse(
             database,
@@ -259,6 +290,28 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     }
     print_summary(&summary, opts, no_color);
     i32::from(summary.databases == 0)
+}
+
+/// Look for a unique database in the closest enclosing subtree. Stop at the host
+/// boundary rather than borrowing another computer's database from the parent directory.
+fn sysvol_controller(
+    folder: &Path,
+    databases: &[PathBuf],
+    roots: &HashSet<PathBuf>,
+) -> Option<usize> {
+    for parent in folder.ancestors() {
+        let mut found = databases
+            .iter()
+            .enumerate()
+            .filter(|(_, db)| db.starts_with(parent));
+        if let Some((i, _)) = found.next() {
+            return found.next().is_none().then_some(i);
+        }
+        if roots.contains(parent) {
+            break;
+        }
+    }
+    None
 }
 
 /// The output directory must not be, or be inside, an evidence directory that is searched (nor
@@ -474,14 +527,9 @@ fn write_report(
     // GPOs, folders and host entries are listed but not compared.
     let other_domain = |d: &str| !d.is_empty() && !dir.fully_present(d);
     let gpo_id = |g: &Gpo| -> GpoId { (dir.gpo_domain(g), g.key()) };
-    // A SYSVOL copy holds its domain controller's domain: a path naming a domain the database
-    // doesn't know is a copy's own folder name. A client's cache names the GPO's domain.
-    let folder_id = |f: &Folder| -> GpoId {
-        let named = !f.domain.is_empty()
-            && (!f.source.starts_with("SYSVOL") || dir.domains.iter().any(|d| d.key() == f.domain));
-        let domain = if named { f.domain.clone() } else { own.clone() };
-        (domain, f.gpo_key.clone())
-    };
+    // An explicit DNS domain remains authoritative even if this database has no
+    // objects from that domain, e.g. SYSVOL from a different forest.
+    let folder_id = |f: &Folder| -> GpoId { (or_own(f.domain.clone()), f.gpo_key.clone()) };
     let mut all_keys: HashMap<GpoId, bool> = HashMap::new();
     let mut guid_state: HashMap<String, bool> = HashMap::new();
     for g in &dir.gpos {
@@ -519,7 +567,7 @@ fn write_report(
         }
         problem(
             "Transaction logs",
-            translog::coverage(logs, h.attach_generation.or(h.consistent_generation)),
+            translog::coverage(logs, h.required_generations),
         );
     }
     for p in &dir.problems {
@@ -802,7 +850,7 @@ fn write_report(
                 }),
                 opt(gpo
                     .and_then(|g| g.display_name.clone())
-                    .or_else(|| names.get(&e.guid).cloned())),
+                    .or_else(|| names.get(&id).cloned())),
                 opt(gpo.map(status_text)),
                 Json::Bool(!e.disabled() && e.options.is_some()),
                 Json::Bool(e.enforced() && !e.disabled()),
@@ -866,7 +914,8 @@ fn write_report(
             let kind = opts.output_type.unwrap_or(GpoOutputType::Csv);
             writers.push((
                 table,
-                Writer::create(dir_out, table, columns, kind).map_err(|e| e.to_string())?,
+                Writer::create(dir_out, table, columns, kind, opts.clobber)
+                    .map_err(|e| e.to_string())?,
             ));
         }
     }
@@ -1117,7 +1166,7 @@ fn write_report(
         let name = index
             .find(&domain, &key)
             .and_then(|i| dir.gpos[i].display_name.clone())
-            .or_else(|| names.get(&f.gpo_key).cloned())
+            .or_else(|| names.get(&(domain, key)).cloned())
             .or_else(|| f.display_name.clone())
             .unwrap_or_default();
         for (row, row_tags) in &f.settings {
@@ -1155,7 +1204,7 @@ fn write_report(
         }
     }
     summary.settings += setting_rows.len();
-    summary.sysvol_folders = sysvol_folders.len();
+    summary.sysvol_folders += sysvol_folders.len();
     write("Settings", &setting_rows)?;
     write("Files", &file_rows)?;
 
@@ -1335,7 +1384,7 @@ fn write_report(
 
     // Cross-source findings.
     let mut orphan_rows = Vec::new();
-    let sysvol_read = !sysvol_folders.is_empty();
+    let sysvol_read = by_key.keys().any(|(domain, _)| !other_domain(domain));
     let linked_from = |id: &GpoId| linked_to.get(id).cloned().unwrap_or_default();
     let on_hosts = |id: &GpoId| host_keys.get(id).cloned().unwrap_or_default();
     let mut orphan = |finding: &str,
@@ -1425,7 +1474,7 @@ fn write_report(
                     "Link to a GPO that isn't in ntds.dit"
                 },
                 key,
-                names.get(&key.1).cloned().unwrap_or_default(),
+                names.get(key).cloned().unwrap_or_default(),
                 "gPLink",
                 container.clone(),
                 String::new(),

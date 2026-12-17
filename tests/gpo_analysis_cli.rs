@@ -569,3 +569,105 @@ fn auto_parse_and_super_timeline() {
     assert_eq!(gpos.len(), 3);
     assert_eq!(gpos[0]["Artifact"], "gpo-analysis");
 }
+
+#[test]
+fn each_controller_uses_only_its_own_sysvol() {
+    let temp = tempfile::tempdir().unwrap();
+    let evidence = temp.path().join("collection");
+    let out = temp.path().join("reports");
+    // Same domain and default GUIDs, but two different replicas of SYSVOL.
+    for (dc, version) in [("DC1", 3), ("DC2", 42)] {
+        let root = evidence.join(dc).join("C");
+        unpack(&root.join("Windows/NTDS"));
+        let policies = root.join("Windows/SYSVOL/domain/Policies");
+        std::fs::create_dir_all(policies.join(DDP)).unwrap();
+        std::fs::write(
+            policies.join(DDP).join("GPT.INI"),
+            format!("[General]\r\nVersion={version}\r\n"),
+        )
+        .unwrap();
+        if dc == "DC2" {
+            std::fs::create_dir_all(policies.join(ORPHAN)).unwrap();
+            std::fs::write(
+                policies.join(ORPHAN).join("GPT.INI"),
+                "[General]\r\nVersion=1\r\n",
+            )
+            .unwrap();
+        }
+    }
+    let r = run(&["gpo-analysis", "-d", arg(&evidence), "-o", arg(&out), "-K"]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    for (dc, version) in [("DC1", "3"), ("DC2", "42")] {
+        let report = out.join(format!("{dc}_C_Windows_NTDS_ntds"));
+        let (_, gpos) = csv_rows(&report.join("GPO-GPOs.csv"));
+        assert_eq!(
+            gpos.iter().find(|g| g["GUID"] == DDP).unwrap()["SysvolVersion"],
+            version
+        );
+        let (_, orphans) = csv_rows(&report.join("GPO-Orphans.csv"));
+        assert_eq!(orphans.iter().any(|g| g["GPO-GUID"] == ORPHAN), dc == "DC2");
+        let (_, files) = csv_rows(&report.join("GPO-Files.csv"));
+        assert_eq!(files.len(), if dc == "DC1" { 1 } else { 2 });
+        assert!(
+            files
+                .iter()
+                .all(|g| Path::new(&g["Folder"]).starts_with(evidence.join(dc)))
+        );
+    }
+    assert!(r.out.contains("SYSVOL GPO folders: 3 "), "{}", r.out);
+}
+
+#[test]
+fn a_foreign_sysvol_is_not_assigned_to_the_local_domain() {
+    let temp = tempfile::tempdir().unwrap();
+    let ntds = unpack(&temp.path().join("NTDS"));
+    let policies = temp.path().join("SYSVOL/foreign.example/Policies");
+    std::fs::create_dir_all(policies.join(DDP)).unwrap();
+    std::fs::write(
+        policies.join(DDP).join("GPT.INI"),
+        "[General]\r\nVersion=99\r\n",
+    )
+    .unwrap();
+    let out = temp.path().join("reports");
+    let r = run(&[
+        "gpo-analysis",
+        "-f",
+        arg(&ntds),
+        "--sysvol",
+        arg(&policies),
+        "-o",
+        arg(&out),
+        "-K",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    let (_, gpos) = csv_rows(&out.join("GPO-GPOs.csv"));
+    assert!(
+        gpos.iter()
+            .all(|g| g["SysvolVersion"].is_empty() && !g["Tags"].contains("NoSysvolFolder"))
+    );
+    assert!(csv_rows(&out.join("GPO-Orphans.csv")).1.is_empty());
+    assert!(csv_rows(&out.join("GPO-Files.csv")).1[0]["GPO"].is_empty());
+}
+
+#[test]
+fn clobber_replaces_a_table_without_modifying_its_other_hard_links() {
+    let temp = tempfile::tempdir().unwrap();
+    let ntds = unpack(&temp.path().join("NTDS"));
+    let out = temp.path().join("out");
+    std::fs::create_dir(&out).unwrap();
+    let unrelated = temp.path().join("original.csv");
+    std::fs::write(&unrelated, b"original").unwrap();
+    std::fs::hard_link(&unrelated, out.join("GPO-GPOs.csv")).unwrap();
+    let r = run(&[
+        "gpo-analysis",
+        "-f",
+        arg(&ntds),
+        "-o",
+        arg(&out),
+        "-C",
+        "-K",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    assert_eq!(std::fs::read(&unrelated).unwrap().len(), 8);
+    assert_eq!(csv_rows(&out.join("GPO-GPOs.csv")).1.len(), 3);
+}

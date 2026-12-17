@@ -99,6 +99,7 @@ pub struct DbHeader {
     /// The log generations of the consistent and attach positions.
     pub consistent_generation: Option<u32>,
     pub attach_generation: Option<u32>,
+    pub required_generations: Option<(u32, u32)>,
 }
 
 impl DbHeader {
@@ -154,6 +155,11 @@ pub fn header(data: &[u8]) -> Option<DbHeader> {
         attach_time: time(0x48),
         attach_generation: generation(0x50),
         detach_time: time(0x58),
+        required_generations: {
+            let min = u32_at(296).unwrap_or_default();
+            let max = u32_at(300).max(u32_at(416)).unwrap_or_default();
+            (min != 0 && max >= min).then_some((min, max))
+        },
     })
 }
 

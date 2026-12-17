@@ -74,7 +74,7 @@ pub fn find(database: &Path) -> Vec<LogFile> {
             continue;
         };
         let path = entry.path();
-        if !path.is_file() {
+        if !entry.file_type().is_ok_and(|t| t.is_file()) {
             continue;
         }
         let _ = crate::image_files::materialize(&path);
@@ -111,7 +111,7 @@ pub fn find(database: &Path) -> Vec<LogFile> {
 
 /// What the logs say about recovery: which generations the database needs from its header,
 /// and which of them are present.
-pub fn coverage(logs: &[LogFile], needed_from: Option<u32>) -> String {
+pub fn coverage(logs: &[LogFile], required: Option<(u32, u32)>) -> String {
     let mut present: Vec<u32> = logs
         .iter()
         .filter(|l| matches!(l.role, "current log" | "older log"))
@@ -136,23 +136,36 @@ pub fn coverage(logs: &[LogFile], needed_from: Option<u32>) -> String {
             "; no checkpoint edb.chk"
         }
     );
-    if let Some(from) = needed_from {
-        let last = *present.last().unwrap_or(&0);
-        let missing: Vec<u32> = (from..=last.max(from))
-            .filter(|g| !present.contains(g))
-            .collect();
+    if let Some((from, through)) = required {
+        // Generation numbers come from untrusted headers. Walk only the actual logs,
+        // even if a corrupt field would otherwise describe billions of missing files.
+        let mut next = u64::from(from);
+        let mut missing = Vec::new();
+        for generation in present
+            .iter()
+            .copied()
+            .filter(|&g| g >= from && g <= through)
+            .map(u64::from)
+            .chain([u64::from(through) + 1])
+        {
+            if generation > next {
+                let last = generation - 1;
+                missing.push(if next == last {
+                    next.to_string()
+                } else {
+                    format!("{next}-{last}")
+                });
+            }
+            next = generation + 1;
+        }
         if missing.is_empty() {
             text.push_str(&format!(
-                "; generations from {from} (the database's attach position) are all present"
+                "; required generations from {from} through {through} are all present"
             ));
         } else {
             text.push_str(&format!(
-                "; missing generations from {from} (the database's attach position): {}",
-                missing
-                    .iter()
-                    .map(u32::to_string)
-                    .collect::<Vec<_>>()
-                    .join(", ")
+                "; missing required generations from {from} through {through}: {}",
+                missing.join(", ")
             ));
         }
     }
@@ -307,13 +320,14 @@ mod tests {
             }]
         );
         assert_eq!(
-            coverage(&logs, Some(3)),
-            "Log generations present: 2, 3; checkpoint edb.chk present; generations from 3 (the database's attach position) are all present"
+            coverage(&logs, Some((3, 3))),
+            "Log generations present: 2, 3; checkpoint edb.chk present; required generations from 3 through 3 are all present"
         );
         assert!(
-            coverage(&logs, Some(1))
-                .contains("missing generations from 1 (the database's attach position): 1")
+            coverage(&logs, Some((1, 4)))
+                .contains("missing required generations from 1 through 4: 1, 4")
         );
-        assert!(coverage(&[], Some(1)).starts_with("No transaction logs"));
+        assert!(coverage(&logs, Some((1, u32::MAX))).ends_with(": 1, 4-4294967295"));
+        assert!(coverage(&[], Some((1, 1))).starts_with("No transaction logs"));
     }
 }

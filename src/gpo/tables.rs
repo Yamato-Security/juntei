@@ -18,7 +18,8 @@ use crate::cli::GpoOutputType;
 use serde_json::{Map, Value as Json};
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use tempfile::NamedTempFile;
 
 pub const GPOS: &[&str] = &[
     "GUID",
@@ -334,6 +335,9 @@ pub struct Writer {
     csv: Option<csv::Writer<BufWriter<File>>>,
     json: Option<BufWriter<File>>,
     rows: u64,
+    temp: NamedTempFile,
+    dest: PathBuf,
+    clobber: bool,
 }
 
 impl Writer {
@@ -342,15 +346,30 @@ impl Writer {
         table: &str,
         columns: &'static [&'static str],
         kind: GpoOutputType,
+        clobber: bool,
     ) -> io::Result<Self> {
         let extension = match kind {
             GpoOutputType::Csv => "csv",
             GpoOutputType::Json => "json",
             GpoOutputType::Jsonl => "jsonl",
         };
-        let path = dir.join(format!("GPO-{table}.{extension}"));
-        let file = BufWriter::new(File::create(&path)?);
+        let dest = dir.join(format!("GPO-{table}.{extension}"));
+        // Never truncate through a link, including a hard link to evidence. Publish
+        // the new table only after its full contents have been flushed successfully.
+        if let Ok(meta) = dest.symlink_metadata()
+            && (!clobber || !meta.is_file())
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                format!("Cannot overwrite {}", dest.display()),
+            ));
+        }
+        let temp = NamedTempFile::new_in(dir)?;
+        let file = BufWriter::new(temp.reopen()?);
         let mut writer = Writer {
+            dest,
+            temp,
+            clobber,
             columns,
             kind,
             csv: None,
@@ -397,6 +416,11 @@ impl Writer {
         if let Some(mut json) = self.json.take() {
             json.flush()?;
         }
+        if self.clobber {
+            self.temp.persist(self.dest)?;
+        } else {
+            self.temp.persist_noclobber(self.dest)?;
+        }
         Ok(self.rows)
     }
 }
@@ -428,7 +452,7 @@ mod tests {
             GpoOutputType::Json,
             GpoOutputType::Jsonl,
         ] {
-            let mut w = Writer::create(dir.path(), "Problems", PROBLEMS, kind).unwrap();
+            let mut w = Writer::create(dir.path(), "Problems", PROBLEMS, kind, false).unwrap();
             w.write(&vec![s("a"), list(&["x".into(), "y".into()])])
                 .unwrap();
             w.write(&vec![s(""), Json::from(3)]).unwrap();
