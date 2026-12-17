@@ -39,6 +39,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [سجل اكتشافات Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | شجرة حجر Defender أو أحد إدخالاتها | [حجر Defender](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [ملفات نهج المجموعة](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`، `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [اختصارات LNK](../artifacts/lnk.md) |
@@ -71,6 +72,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [نهج التدقيق](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage وRecentApps والعناصر المثبتة على شريط المهام](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [حالة نهج المجموعة في السجل](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [سجل التطبيقات](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [قوائم العناصر المستخدمة مؤخرًا (MRU)](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (مع `SAM` و`SOFTWARE` لأسماء المستخدمين) | [BAM / DAM](../artifacts/bam.md) |

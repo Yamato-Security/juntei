@@ -36,6 +36,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Історія виявлень Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Дерево або запис карантину Defender | [Карантин Defender](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Файли групової політики](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Ярлики LNK](../artifacts/lnk.md) |
@@ -68,6 +69,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [Політика аудиту](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps і закріплені на панелі завдань елементи](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [Стан групової політики в реєстрі](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [Історія програм](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Списки MRU](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (із `SAM`, `SOFTWARE` для імен користувачів) | [BAM / DAM](../artifacts/bam.md) |

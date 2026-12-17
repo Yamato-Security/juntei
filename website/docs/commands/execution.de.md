@@ -15,6 +15,7 @@ Usage:
 Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
+  group-policy         Read cached, local and SYSVOL Group Policy files
   help                 Print this message or the help of the given subcommand(s)
   iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
@@ -97,6 +98,41 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 Die Extraktion bewahrt binäre Sicherheitsstreams und erstellt zusätzlich lesbare `.security_descriptor.txt`-Berichte mit
 Besitzer, Berechtigungen und SDDL. Siehe [Defender-Quarantäne](../artifacts/defender-quarantine.md).
+
+## `parse-file group-policy` { #parse-file-group-policy }
+
+[Gruppenrichtliniendateien](../artifacts/group-policy.md#files) — Lokale Richtlinien, zwischengespeicherte Vorlagen, Registrierungseinstellungen, Sicherheitsvorlagen, Einstellungen und Skriptzuweisungen
+
+```text
+Version: 1.3.1 (IIS Armageddon Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file group-policy <INPUT> [OPTIONS]
+
+Read GPT.ini, Registry.pol, GptTmpl.inf, preference XML, policy comments and script registrations.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Group Policy evidence
+  -f, --file <FILE>      Path to one input file
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. With -t and without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```shell
+juntei parse-file group-policy -d evidence/ -o GroupPolicy.csv
+juntei parse-file group-policy -f Registry.pol -t jsonl
+```
 
 ## `parse-file iis` { #parse-file-iis }
 

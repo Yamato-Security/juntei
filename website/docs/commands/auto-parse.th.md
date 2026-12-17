@@ -157,6 +157,8 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` และ `parse-file prefetch`:
 
 - Amcache
+- [ไฟล์นโยบายกลุ่ม](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [สถานะนโยบายกลุ่มในรีจิสทรี](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - เรคคอร์ด redo/undo ของ NTFS ใน `$LogFile`
 - เรคคอร์ด Prefetch และไทม์ไลน์การเรียกใช้งานจาก Prefetch แยกต่างหาก
@@ -356,8 +358,12 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

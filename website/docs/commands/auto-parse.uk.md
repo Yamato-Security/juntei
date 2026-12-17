@@ -157,6 +157,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` і `parse-file prefetch`:
 
 - Amcache
+- [Файли групової політики](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Стан групової політики в реєстрі](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - записи redo/undo NTFS з `$LogFile`
 - записи Prefetch і окрема хронологія виконання Prefetch
@@ -356,8 +358,12 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei currently supports 49 of the most popular Windows forensic artifacts and we continue to add more.
+Juntei currently supports 51 of the most popular Windows forensic artifacts and we continue to add more.
 
 Use `juntei auto-parse -d <EVIDENCE> -o <OUTPUT>` to discover multiple collected Windows systems
 and parse every supported artifact in parallel. It groups results by computer and artifact category,
@@ -167,6 +167,8 @@ for coverage reporting, resource limits, and interpreting matches.
 | Artifact | Type |
 | --- | --- |
 | **Audit policy** (`SECURITY` `PolAdtEv`) — Which security events the system was set to log, per subcategory, and so which missing events say nothing. | Registry |
+| **Group Policy files** — Local policies, cached templates, registry settings, security templates, preferences and script registrations. | File |
+| **Group Policy registry state** — Machine and user links, policy lists, history, domain controllers and processing times. | Registry |
 
 ### Shell History
 

@@ -128,6 +128,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 1 つのパーサーが失敗しても、他のパーサーは停止しません。 `auto-parse` は、検出されたすべてのコンピューターに対してこれらのジョブを実行します。ジョブは、手動解析と同じソース グループ化されたコマンド (`parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum`、`parse-file prefetch` など) を使用します。
 
 - Amcache
+- [グループポリシーのファイル](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [レジストリに残るグループポリシーの状態](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS やり直し/元に戻すレコード
 - Prefetch レコードと別の Prefetch 実行タイムライン
@@ -311,8 +313,12 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

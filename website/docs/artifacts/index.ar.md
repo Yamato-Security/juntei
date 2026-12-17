@@ -8,6 +8,7 @@
 
 | سؤال التحقيق | ابدأ من هنا | أكّد باستخدام |
 |---|---|---|
+| ما النهج الذي ربما وزّع برنامجًا نصيًا لبدء التشغيل على هذا الحاسوب؟ | [حالة نهج المجموعة في السجل](group-policy.md#registry) | [ملفات نهج المجموعة](group-policy.md#files), [Prefetch](prefetch.md) |
 | ما أسطر أوامر PowerShell التي حُفظت؟ | [سجل PowerShell](powershell-history.md) | سجلات أحداث PowerShell، بيانات مراقبة العمليات، Prefetch |
 | هل شُغّل هذا الملف التنفيذي؟ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)، [SRUM](srum.md)، سجلات الأحداث |
 | هل كان هذا الملف موجودًا في أي وقت؟ | [Amcache](amcache.md)، [$MFT](mft.md) | [دفتر يومية USN](usn-journal.md)، [$I30](i30.md)، [فهرس Windows Search](windows-search.md)، ShimCache |

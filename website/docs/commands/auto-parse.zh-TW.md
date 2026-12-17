@@ -155,6 +155,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 `parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum` 與 `parse-file prefetch`：
 
 - Amcache
+- [群組原則檔案](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [群組原則登錄狀態](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS redo/undo 記錄
 - Prefetch 記錄，以及另外一份 Prefetch 執行時間軸
@@ -352,8 +354,12 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

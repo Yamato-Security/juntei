@@ -145,6 +145,8 @@ the resolution of the clock that wrote it.
 
 ## What the times mean
 
+[Group Policy](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — The timeline distinguishes a preference edit in UTC, the containing key's last write and processing start and end times. The original refresh string has no reliable offset. It stays out of the timeline, as do untimed script registrations.
+
 A timestamp is evidence about a recorded object. It is not, by itself, proof of execution or an
 attack. The adapters intentionally keep these distinctions:
 

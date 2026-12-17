@@ -149,6 +149,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 수동 파싱과 동일한 소스별 그룹 명령어를 사용합니다.
 
 - Amcache
+- [그룹 정책 파일](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [레지스트리의 그룹 정책 상태](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS 재실행/실행 취소(redo/undo) 레코드
 - Prefetch 레코드와 별도의 Prefetch 실행 타임라인
@@ -344,8 +346,12 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

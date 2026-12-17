@@ -51,6 +51,8 @@
 | SAM | `parse-registry sam` | Akun lokal, flag, RID, metadata logon/kata sandi | Hanya akun lokal; nilai last-logon bukan riwayat logon yang lengkap |
 | Rahasia LSA | `parse-registry lsa-secrets` | Rahasia apa yang disimpan LSA (autologon, akun layanan, akun mesin) dan kapan ditetapkan; logon domain yang di-cache yang sedang digunakan | Hanya nama dan waktu, tidak ada yang didekripsi; `DefaultPassword` ada meskipun tanpa autologon |
 | Kebijakan audit | `parse-registry auditpol` | Peristiwa keamanan mana yang diatur untuk dicatat oleh sistem, dan dengan demikian ketiadaan peristiwa mana yang tidak bermakna apa-apa | Kebijakan pada saat hive terakhir ditulis; perubahan dicatat oleh event 4719 |
+| Berkas Kebijakan Grup | `parse-file group-policy` | Kebijakan lokal, templat dalam cache, pengaturan registri, templat keamanan, preferensi, dan pendaftaran skrip | Windows dapat menyimpan tautan meski cache lokal tidak lengkap. Pendaftaran skrip saja tidak membuktikan bahwa skrip dijalankan. |
+| Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
 ## Jenis hasil pengumpulan { #collection-types }

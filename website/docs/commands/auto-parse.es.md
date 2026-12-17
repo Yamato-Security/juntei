@@ -165,6 +165,8 @@ equipo descubierto. Los trabajos usan los mismos comandos agrupados por fuente q
 manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `parse-file prefetch`:
 
 - Amcache
+- [Archivos de directiva de grupo](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Estado de las directivas en el Registro](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - Registros redo/undo de NTFS de `$LogFile`
 - Registros de Prefetch y una línea de tiempo de ejecución de Prefetch independiente
@@ -369,8 +371,12 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

@@ -8,6 +8,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 
 | Fragestellung der Untersuchung | Hier beginnen | Untermauern mit |
 |---|---|---|
+| Welche Richtlinie könnte ein Startskript auf diesem Computer verteilt haben? | [Gruppenrichtlinien in der Registrierung](group-policy.md#registry) | [Gruppenrichtliniendateien](group-policy.md#files), [Prefetch](prefetch.md) |
 | Welche PowerShell-Befehlszeilen wurden gespeichert? | [PowerShell-Verlauf](powershell-history.md) | PowerShell-Ereignisprotokolle, Prozesstelemetrie, Prefetch |
 | Wurde diese ausführbare Datei ausgeführt? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), Ereignisprotokolle |
 | War diese Datei jemals vorhanden? | [Amcache](amcache.md), [$MFT](mft.md) | [USN-Journal](usn-journal.md), [$I30](i30.md), [Windows-Search-Index](windows-search.md), ShimCache |

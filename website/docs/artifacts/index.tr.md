@@ -8,6 +8,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 
 | İnceleme sorusu | Buradan başlayın | Şunlarla doğrulayın |
 |---|---|---|
+| Hangi ilke bu bilgisayara bir başlangıç betiği dağıtmış olabilir? | [Grup İlkesi kayıt defteri durumu](group-policy.md#registry) | [Grup İlkesi dosyaları](group-policy.md#files), [Prefetch](prefetch.md) |
 | Hangi PowerShell komut satırları kaydedilmiş? | [PowerShell geçmişi](powershell-history.md) | PowerShell olay günlükleri, süreç telemetrisi, Prefetch |
 | Bu yürütülebilir dosya çalıştı mı? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), olay günlükleri |
 | Bu dosya hiç var oldu mu? | [Amcache](amcache.md), [$MFT](mft.md) | [USN Günlüğü](usn-journal.md), [$I30](i30.md), [Windows Search Dizini](windows-search.md), ShimCache |

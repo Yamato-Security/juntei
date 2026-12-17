@@ -15,6 +15,7 @@ Commands:
   bam                 Parse BAM and DAM last runs
   bcd                 Parse boot configuration
   feature-usage       Parse Explorer use counts and pins
+  group-policy        Read Group Policy history, links and processing state from SOFTWARE and NTUSER.DAT
   help                Print this message or the help of the given subcommand(s)
   installed-programs  Parse installed programs
   lsa-secrets         Parse LSA secrets' names and times
@@ -126,6 +127,44 @@ Display Settings:
 
 उपयोगकर्ताओं के नाम सिस्टम के `SAM` और `SOFTWARE` (`ProfileList`) से लिए जाते हैं, जो host की तरह ही खोजे जाते हैं।
 [BAM / DAM](../artifacts/bam.md) देखें।
+
+## `parse-registry group-policy` { #parse-registry-group-policy }
+
+[रजिस्ट्री में समूह नीति की स्थिति](../artifacts/group-policy.md#registry) — कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय
+
+```text
+Version: 1.3.1 (IIS Armageddon Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-registry group-policy <INPUT> [OPTIONS]
+
+Read the SOFTWARE and NTUSER.DAT hives with adjacent transaction logs.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Group Policy evidence
+  -f, --file <FILE>      Path to one input file
+      --log1 <FILE>      The hive's first transaction log (.LOG1), for -f. With --log1 or --log2, only the logs given are replayed (default: <hive>.LOG, .LOG1 and .LOG2 next to it)
+      --log2 <FILE>      The hive's second transaction log (.LOG2), for -f
+      --no-logs          Read a dirty hive as it is, without its transaction logs
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. With -t and without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```shell
+juntei parse-registry group-policy -d evidence/ -o Registry-GroupPolicy.csv
+juntei parse-registry group-policy -f SOFTWARE -t jsonl
+```
 
 ## `parse-registry installed-programs` { #parse-registry-installed-programs }
 

@@ -112,6 +112,8 @@ Nilai default MFT ini berlaku untuk CSV MFT Juntei, yang selalu memiliki kolom-k
 
 ## Memahami waktu { #what-the-times-mean }
 
+[Kebijakan Grup](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — Linimasa membedakan waktu penyuntingan preferensi dalam UTC, penulisan terakhir ke kunci, serta awal dan akhir pemrosesan. Waktu penyegaran tanpa offset yang pasti dan pendaftaran skrip tanpa waktu tidak masuk linimasa.
+
 Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan sendirinya. Perbedaannya:
 
 | Artefak | Interpretasi linimasa |
