@@ -112,6 +112,8 @@ Bu MFT varsayılanları, bu sütunları her zaman içeren Juntei MFT CSV çıkt�
 
 ## Zamanların anlamı { #what-the-times-mean }
 
+[Grup İlkesi](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — Zaman çizelgesi tercihin düzenlendiği UTC saatini, anahtara son yazma zamanını ve işlemenin başlangıç ve bitişini ayırır. Saat farkı bilinmeyen yenileme metni ve zaman damgasız betik kayıtları çizelgeye alınmaz.
+
 Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme veya saldırı kanıtı değildir. Adaptörler şu ayrımları korur:
 
 | Artefaktlar | Zaman çizelgesindeki yorum |

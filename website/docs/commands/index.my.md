@@ -40,6 +40,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Defender quarantine tree သို့မဟုတ် entry | [Defender သီးခြားခွဲထားသော ဒေတာ](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [အုပ်စုမူဝါဒဖိုင်များ](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK ဖြတ်လမ်းများ](../artifacts/lnk.md) |
@@ -72,6 +73,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-registry auditpol` | `SECURITY` | [စစ်ဆေးမှတ်တမ်း မူဝါဒ](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage၊ RecentApps နှင့် Taskbar တွင် ပင်ထိုးထားသော အရာများ](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [အပလီကေးရှင်း မှတ်တမ်း](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [နောက်ဆုံးအသုံးပြုထားသော စာရင်းများ](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (အသုံးပြုသူအမည်များအတွက် `SAM`, `SOFTWARE` နှင့်အတူ) | [BAM / DAM](../artifacts/bam.md) |

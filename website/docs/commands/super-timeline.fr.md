@@ -112,6 +112,8 @@ Ces valeurs par défaut MFT s'appliquent au CSV MFT de Juntei, qui contient touj
 
 ## Interpréter les dates { #what-the-times-mean }
 
+[Stratégie de groupe](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — La chronologie distingue la modification de la préférence en UTC, la dernière écriture de la clé et le début et la fin du traitement. Elle écarte la date d’actualisation sans décalage fiable et les scripts déclarés sans horodatage.
+
 Une date renseigne sur un objet enregistré ; elle ne prouve seule ni exécution ni attaque. Les adaptateurs distinguent :
 
 | Artefacts | Interprétation chronologique |

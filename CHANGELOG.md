@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `parse-file group-policy` and `parse-registry group-policy`. Compare local, cached and SYSVOL policy files with per-computer and per-user links, history and processing state. `auto-parse` saves both reports in `SystemInformation`, including from VHDX and E01 images. `super-timeline` distinguishes preference edits, registry writes and processing times. (@YamatoSecurity)
 - Add `parse-sqlite activities-cache` for Windows Timeline databases (`ActivitiesCache.db`), read with their `-wal` files: activities (applications, files, active durations, copies and pastes, clipboard text), pending uploads and recovered deleted rows, with the user and account folder from the path. `auto-parse` saves them in `ProcessExecution`; image staging copies the `-wal` and `-shm` files; `super-timeline` labels each stored time. (#184) (@YamatoSecurity)
 - Read WOF-compressed files from VHDX, E01 and Ex01 images in `auto-parse` and Linux `mount`. Skip app execution aliases and directory junctions during staging. Handle uninitialized LZNT1 ranges.
 - Read downloaded OneDrive files and walk OneDrive folders in disk images. Symbolic links and online-only files become empty placeholders and are listed in `ImageErrors` only when a parser would read them, even for zero-byte links.

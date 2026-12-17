@@ -36,6 +36,7 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Historique des détections Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Arborescence ou entrée de quarantaine Defender | [Quarantaine Defender](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Fichiers de stratégie de groupe](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Raccourcis LNK](../artifacts/lnk.md) |
@@ -68,6 +69,7 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 | `parse-registry auditpol` | `SECURITY` | [Stratégie d’audit](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps et éléments épinglés de la barre des tâches](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [État des stratégies dans le registre](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [Historique des applications](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Listes MRU (éléments récemment utilisés)](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (avec `SAM`, `SOFTWARE` pour les noms d'utilisateur) | [BAM / DAM](../artifacts/bam.md) |

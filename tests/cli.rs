@@ -768,7 +768,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "defender-history" | "defender-quarantine" | "security-settings" => "SecurityProducts",
             "powershell-history" => "ShellHistory",
             "system-info" | "srum" => "SystemInformation",
-            "auditpol" => "SystemInformation",
+            "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
             _ => panic!("unexpected artifact: {artifact}"),
         };
         assert_eq!(task["Category"], category);
@@ -810,10 +810,12 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "iis"
             | "defender-quarantine"
             | "outlook"
+            | "group-policy"
             | "powershell-history"
             | "rdp-cache"
             | "recycle-bin" => ("parse-file", artifact),
             "registry" => ("parse-registry", "read"),
+            "registry-group-policy" => ("parse-registry", "group-policy"),
             "appcompat" => ("parse-registry", "app-compat"),
             "featureusage" => ("parse-registry", "feature-usage"),
             "opensavemru" => ("parse-registry", "open-save-mru"),
@@ -1163,7 +1165,7 @@ fn auto_parse_csv_json_and_jsonl_export_the_same_native_siem_records() {
                     .iter()
                     .filter(|task| task["Purpose"] == "json_timeline")
                     .count(),
-                51
+                53
             );
             assert!(
                 output
@@ -1309,7 +1311,7 @@ fn auto_parse_csv_manifest_includes_failed_and_skipped_tasks() {
     ]);
     assert_eq!(r.code, 1, "stdout:\n{}\nstderr:\n{}", r.stdout, r.stderr);
     let (_, tasks) = csv_rows(&output.join("manifest.csv"));
-    assert_eq!(tasks.len(), 102);
+    assert_eq!(tasks.len(), 106);
     assert!(tasks.iter().any(|task| task["Status"] == "skipped"));
     let failed = tasks
         .iter()
@@ -22883,5 +22885,185 @@ fn freed_native_index_and_export_with_same_name_have_separate_provenance() {
             && r["FromSlack"] == true
             && r["CopyOfEntryInUse"] == false));
         assert!(!r.stdout.contains("private-index"));
+    }
+}
+#[test]
+fn group_policy_registry_distinguishes_links_extensions_history_and_user_state() {
+    let dir = tempfile::tempdir().unwrap();
+    let machine = dir.path().join("SOFTWARE");
+    std::fs::write(&machine, group_policy_hive()).unwrap();
+    let reg = |args: &[&str]| {
+        let mut a = vec!["parse-registry", "group-policy", "-t", "jsonl"];
+        a.extend_from_slice(args);
+        let r = run(&a);
+        assert_eq!(r.code, 0, "{}\n{}", r.stdout, r.stderr);
+        r.stdout
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .collect::<Vec<_>>()
+    };
+    let links = reg(&["-f", machine.to_str().unwrap(), "--no-logs"]);
+    assert_eq!(links.len(), 3);
+    assert!(links.iter().all(|r| r["RecordType"] == "PolicyLink"
+        && r["Domain"] == "corp.example"
+        && r["DCName"].is_null()
+        && r["Status"].is_null()
+        && r["Raw"]["Options"] == 0));
+    assert_eq!(links[0]["KeyLastWritten"], "2022-02-08T21:03:52Z");
+    assert_eq!(links[0]["Scope"], "Machine");
+    assert_eq!(links[2]["Scope"], "User");
+    assert_eq!(links[2]["UserSID"], "S-1-5-21-1-2-3-1001");
+    assert_eq!(links[0]["GPO-GUID"], "31B2F340-016D-11D2-945F-00C04FB984F9");
+    assert_eq!(links[0]["GPO-GUID"], links[2]["GPO-GUID"]);
+    assert!(links[2]["DSPath"].as_str().unwrap().contains("31b2f340"));
+
+    let profile = dir.path().join("Users").join("test");
+    std::fs::create_dir_all(&profile).unwrap();
+    let extension = r"Software\Microsoft\Windows\CurrentVersion\Group Policy\State\User\Extension-List\{00000000-0000-0000-0000-000000000000}";
+    let history = r"Software\Microsoft\Windows\CurrentVersion\Group Policy\History\{DEADBEEF-0000-0000-0000-000000000000}\0";
+    let user = reg_tree(
+        "USER",
+        &[
+            (
+                extension,
+                "StartTimeLo",
+                REG_DWORD,
+                (LINKED as u32).to_le_bytes().to_vec(),
+            ),
+            (
+                extension,
+                "StartTimeHi",
+                REG_DWORD,
+                ((LINKED >> 32) as u32).to_le_bytes().to_vec(),
+            ),
+            (
+                extension,
+                "EndTimeHi",
+                REG_DWORD,
+                ((LINKED >> 32) as u32).to_le_bytes().to_vec(),
+            ),
+            (extension, "Status", REG_DWORD, 5u32.to_le_bytes().to_vec()),
+            (
+                history,
+                "FileSysPath",
+                REG_SZ,
+                utf16z(
+                    r"\\example.org\SYSVOL\example.org\Policies\{33333333-2222-3333-4444-555555555555}\User",
+                ),
+            ),
+            (history, "DCName", REG_SZ, utf16z(r"\\dc.example.org")),
+            (
+                history,
+                "Version",
+                REG_DWORD,
+                0x00020003u32.to_le_bytes().to_vec(),
+            ),
+            (r"Software\Other", "DSPath", REG_SZ, utf16z("ignore")),
+        ],
+    );
+    std::fs::write(profile.join("NTUSER.DAT"), user).unwrap();
+    let all = reg(&["-d", dir.path().to_str().unwrap()]);
+    assert_eq!(all.len(), 5);
+    let e = all
+        .iter()
+        .find(|r| r["RecordType"] == "ExtensionState")
+        .unwrap();
+    assert!(e["GPO-GUID"].is_null());
+    assert!(e["EndTime"].is_null());
+    assert_eq!(e["Status"], 5);
+    assert_eq!(e["StartTime"], "2022-02-08T21:03:52Z");
+    let h = all.iter().find(|r| r["RecordType"] == "History").unwrap();
+    assert_eq!(h["Scope"], "User");
+    assert_eq!(h["User"], "test");
+    assert_eq!(h["DCName"], r"\\dc.example.org");
+    assert_eq!(h["Domain"], "example.org");
+    assert_eq!(h["ExtensionGUID"], "DEADBEEF-0000-0000-0000-000000000000");
+    assert_eq!(h["GPO-GUID"], "33333333-2222-3333-4444-555555555555");
+    assert_eq!(h["ContainerVersion"], 3);
+    assert_eq!(h["FileSystemVersion"], 2);
+    assert!(h.get("UserVersion").is_none());
+    let original = std::fs::read(&machine).unwrap();
+    let name = machine.to_str().unwrap();
+    let r = run(&[
+        "parse-registry",
+        "group-policy",
+        "-f",
+        name,
+        "-o",
+        name,
+        "-C",
+    ]);
+    assert_ne!(r.code, 0);
+    assert_eq!(std::fs::read(machine).unwrap(), original);
+}
+
+#[test]
+fn auto_parse_group_policy_keeps_each_source_and_respects_the_requested_offset() {
+    let dir = tempfile::tempdir().unwrap();
+    let host = dir.path().join("evidence/PC/C/Windows/System32");
+    let pref = host.join("GroupPolicy/Machine/Preferences/Drives");
+    std::fs::create_dir_all(&pref).unwrap();
+    std::fs::create_dir_all(host.join("config")).unwrap();
+    std::fs::write(host.join("config/SOFTWARE"), group_policy_hive()).unwrap();
+    std::fs::write(pref.join("Drives.xml"),r#"<Drives><Drive changed="2022-02-08 21:03:52" name="Z"><Properties action="U" path="\\files\public"/></Drive></Drives>"#).unwrap();
+    let r = run_at(
+        dir.path(),
+        &[
+            "auto-parse",
+            "-d",
+            "evidence",
+            "-o",
+            "out",
+            "-Z",
+            "+09:00",
+            "-j",
+            "combined.jsonl",
+            "-T",
+            "2",
+            "-K",
+        ],
+    );
+    assert_eq!(r.code, 0, "{}\n{}", r.stdout, r.stderr);
+    let timeline = std::fs::read_to_string(dir.path().join("combined.jsonl")).unwrap();
+    let rows: Vec<Value> = timeline
+        .lines()
+        .map(|s| serde_json::from_str(s).unwrap())
+        .collect();
+    for (artifact, filename, field, count) in [
+        ("group-policy", "GroupPolicy", "Changed", 1),
+        (
+            "registry-group-policy",
+            "Registry-GroupPolicy",
+            "KeyLastWritten",
+            3,
+        ),
+    ] {
+        let selected: Vec<_> = rows
+            .iter()
+            .filter(|row| row["Artifact"] == artifact)
+            .collect();
+        assert_eq!(selected.len(), count);
+        assert!(
+            selected[0][field]
+                .as_str()
+                .unwrap()
+                .starts_with("2022-02-09T06:03:52")
+        );
+        assert!(!Path::new(selected[0]["SourcePath"].as_str().unwrap()).is_absolute());
+        let results = dir
+            .path()
+            .join("out")
+            .join(selected[0]["Comp"].as_str().unwrap())
+            .join("SystemInformation");
+        let mut csv = csv::Reader::from_path(results.join(format!("{filename}.csv"))).unwrap();
+        let i = csv
+            .headers()
+            .unwrap()
+            .iter()
+            .position(|s| s == field)
+            .unwrap();
+        let records: Vec<_> = csv.records().map(Result::unwrap).collect();
+        assert_eq!(records.len(), count);
+        assert_eq!(records[0].get(i), selected[0][field].as_str());
     }
 }

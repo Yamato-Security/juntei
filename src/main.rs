@@ -25,6 +25,7 @@ mod color;
 mod defender_history;
 mod defender_quarantine;
 mod disk_image;
+mod group_policy;
 mod hive;
 mod i30;
 mod iis;
@@ -325,6 +326,17 @@ fn main() {
                 }
                 code
             }
+            FileCommands::GroupPolicy(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = group_policy::run(opts, None);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
             FileCommands::JumpLists(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {
@@ -612,6 +624,22 @@ fn main() {
                 let code = registry::featureusage::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            RegistryCommands::GroupPolicy(opts) => {
+                let data_only = opts.input.data_on_stdout();
+                if !data_only {
+                    display_logo(
+                        opts.input.common.quiet,
+                        opts.input.common.no_color,
+                        true,
+                        false,
+                    );
+                }
+                let code = group_policy::run(&opts.input, Some(opts));
+                if !data_only {
+                    print_elapsed(start, opts.input.common.no_color);
                 }
                 code
             }

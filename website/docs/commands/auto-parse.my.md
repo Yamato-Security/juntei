@@ -156,6 +156,8 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 `parse-file prefetch` ကဲ့သို့ manual parsing နှင့် တူညီသော ရင်းမြစ်အလိုက် အုပ်စုဖွဲ့ထားသည့် ညွှန်ကြားချက်များကို အသုံးပြုပါသည်။
 
 - Amcache
+- [အုပ်စုမူဝါဒဖိုင်များ](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS redo/undo record များ
 - Prefetch record များနှင့် သီးခြား Prefetch execution timeline
@@ -358,8 +360,12 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

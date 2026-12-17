@@ -142,6 +142,8 @@ resolução do relógio que o gravou.
 
 ## Como interpretar os horários { #what-the-times-mean }
 
+[Política de Grupo](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — A linha do tempo distingue a edição da preferência em UTC, a última gravação na chave e o início e fim do processamento. O horário de atualização sem deslocamento confiável e os scripts cadastrados sem horário ficam de fora.
+
 Um carimbo de data/hora é uma evidência sobre um objeto registrado. Por si só, ele não prova uma execução nem
 um ataque. Os adaptadores preservam intencionalmente estas distinções:
 

@@ -6,6 +6,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 
 | 調査質問 | ここから始めましょう | と裏付ける |
 |---|---|---|
+| この端末にスタートアップスクリプトを配布した可能性があるポリシーはどれですか。 | [レジストリに残るグループポリシーの状態](group-policy.md#registry) | [グループポリシーのファイル](group-policy.md#files), [Prefetch](prefetch.md) |
 | どの PowerShell コマンドラインが保存されたか？ | [PowerShell 履歴](powershell-history.md) | PowerShell イベントログ、プロセステレメトリ、Prefetch |
 | この実行可能ファイルは実行されましたか? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)、[SRUM](srum.md)、イベント ログ |
 | このファイルは存在したことがありますか? | [Amcache](amcache.md), [$MFT](mft.md) | [USN ジャーナル](usn-journal.md)、[$I30](i30.md)、[Windows Search のインデックス](windows-search.md)、ShimCache |

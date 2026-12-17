@@ -112,6 +112,8 @@ Diese MFT-Standardwerte gelten für die MFT-CSV von Juntei, die diese Spalten im
 
 ## Bedeutung der Zeitangaben { #what-the-times-mean }
 
+[Gruppenrichtlinien](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — Die Zeitleiste unterscheidet die Bearbeitung einer Einstellung in UTC, den letzten Schreibzugriff auf den Schlüssel sowie Beginn und Ende der Verarbeitung. Die Aktualisierungszeit ohne gesicherten UTC-Versatz und Skriptzuweisungen ohne Zeitangabe entfallen.
+
 Ein Zeitstempel beschreibt ein gespeichertes Objekt und beweist allein weder Ausführung noch Angriff. Die Adapter unterscheiden deshalb:
 
 | Artefakte | Interpretation in der Timeline |

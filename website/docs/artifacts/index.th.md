@@ -8,6 +8,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 
 | คำถามในการตรวจสอบ | เริ่มต้นที่ | ยืนยันด้วย |
 |---|---|---|
+| นโยบายใดอาจส่งสคริปต์เริ่มต้นระบบมายังคอมพิวเตอร์เครื่องนี้ | [สถานะนโยบายกลุ่มในรีจิสทรี](group-policy.md#registry) | [ไฟล์นโยบายกลุ่ม](group-policy.md#files), [Prefetch](prefetch.md) |
 | บันทึกบรรทัดคำสั่ง PowerShell ใดไว้บ้าง? | [ประวัติ PowerShell](powershell-history.md) | ล็อกเหตุการณ์ PowerShell, เทเลเมทรีของโปรเซส, Prefetch |
 | ไฟล์ปฏิบัติการนี้เคยทำงานหรือไม่ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event log |
 | ไฟล์นี้เคยมีอยู่หรือไม่ | [Amcache](amcache.md), [$MFT](mft.md) | [USN Journal](usn-journal.md), [$I30](i30.md), [ดัชนี Windows Search](windows-search.md), ShimCache |

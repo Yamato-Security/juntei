@@ -112,6 +112,8 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 ## 各時間代表的意義 { #what-the-times-mean }
 
+[群組原則](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — 時間軸區分喜好設定編輯時間（UTC）、登錄機碼最後寫入時間和處理開始與結束時間。原始重新整理字串缺少可靠的時區偏移量，與沒有時間的指令碼登錄記錄一樣不納入時間軸。
+
 時間戳記是關於某個被記錄物件的證據。單憑它本身，並不能證明有執行或攻擊發生。各轉換器刻意保留以下區別：
 
 | 跡證 | 在時間軸上的判讀 |

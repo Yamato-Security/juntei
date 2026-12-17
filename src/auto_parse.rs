@@ -86,7 +86,7 @@ fn artifact_category(artifact: &str) -> &'static str {
         "defender-history" | "defender-quarantine" | "security-settings" => "SecurityProducts",
         "powershell-history" => "ShellHistory",
         "system-info" | "srum" => "SystemInformation",
-        "auditpol" => "SystemInformation",
+        "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
         _ => unreachable!("unclassified auto-parse artifact: {artifact}"),
     }
 }
@@ -106,6 +106,8 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "defender-history" => "DefenderHistory",
         "defender-quarantine" => "DefenderQuarantine",
         "featureusage" => "Registry-FeatureUsage",
+        "group-policy" => "GroupPolicy",
+        "registry-group-policy" => "Registry-GroupPolicy",
         "i30" => "I30",
         "installed-programs" => "Registry-InstalledPrograms",
         "jump-lists" => "JumpLists",
@@ -1639,6 +1641,18 @@ fn build_tasks(
             &["--code-page", &code_page],
         );
         add(
+            "group-policy",
+            &["parse-file", "group-policy"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "registry-group-policy",
+            &["parse-registry", "group-policy"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "powershell-history",
             &["parse-file", "powershell-history"],
             OutputShape::File,
@@ -1938,6 +1952,9 @@ impl InputInventory {
             if crate::iis::is_directory_input(&path) {
                 found.add_size("iis", size);
             }
+            if crate::group_policy::is_policy_file(&path) {
+                found.add_size("group-policy", size);
+            }
             if crate::powershell_history::is_history_path(&path) {
                 found.add_size("powershell-history", size);
             }
@@ -1981,6 +1998,7 @@ impl InputInventory {
                 }
                 if matches!(kind.as_deref(), Some("SOFTWARE" | "NTUSER.DAT")) {
                     found.add_size("installed-programs", size);
+                    found.add_size("registry-group-policy", size);
                     found.add_size("appcompat", size);
                 }
                 if matches!(kind.as_deref(), Some("NTUSER.DAT" | "USRCLASS.DAT")) {

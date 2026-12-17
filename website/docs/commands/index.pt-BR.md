@@ -40,6 +40,7 @@ continua mantendo os registros nativos.
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Histórico de detecções do Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Árvore ou entrada de quarentena do Defender | [Quarentena do Defender](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Arquivos de Política de Grupo](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Atalhos LNK](../artifacts/lnk.md) |
@@ -72,6 +73,7 @@ continua mantendo os registros nativos.
 | `parse-registry auditpol` | `SECURITY` | [Política de auditoria](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps e itens fixados na barra de tarefas](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [Estado das políticas no Registro](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [Histórico de aplicativos](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Listas MRU](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (com `SAM`, `SOFTWARE` para nomes de usuário) | [BAM / DAM](../artifacts/bam.md) |

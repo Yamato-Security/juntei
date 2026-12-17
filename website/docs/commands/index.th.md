@@ -39,6 +39,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [ประวัติการตรวจจับของ Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | ทรีหรือรายการกักกันของ Defender | [ข้อมูลที่ Defender กักกัน](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [ไฟล์นโยบายกลุ่ม](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [ทางลัด LNK](../artifacts/lnk.md) |
@@ -71,6 +72,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [นโยบายการตรวจสอบ](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps และรายการที่ปักหมุดบนแถบงาน](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [สถานะนโยบายกลุ่มในรีจิสทรี](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [ประวัติแอปพลิเคชัน](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [รายการ MRU](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (พร้อม `SAM`, `SOFTWARE` สำหรับชื่อผู้ใช้) | [BAM / DAM](../artifacts/bam.md) |

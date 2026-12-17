@@ -156,6 +156,8 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` und `parse-file prefetch`:
 
 - Amcache
+- [Gruppenrichtliniendateien](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Gruppenrichtlinien in der Registrierung](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile`-Redo/Undo-Datensätze von NTFS
 - Prefetch-Datensätze und eine separate Prefetch-Ausführungszeitleiste
@@ -354,8 +356,12 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

@@ -22,6 +22,7 @@ pub mod auditpol;
 pub mod bam;
 pub mod bcd;
 pub mod featureusage;
+pub mod group_policy;
 pub mod installed_programs;
 pub mod lsa_secrets;
 pub mod mru;

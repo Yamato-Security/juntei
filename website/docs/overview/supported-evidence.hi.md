@@ -51,6 +51,8 @@
 | SAM | `parse-registry sam` | Local accounts, flags, RIDs, logon/password metadata | केवल local accounts; last-logon values पूर्ण logon इतिहास नहीं हैं |
 | LSA सीक्रेट | `parse-registry lsa-secrets` | LSA कौन-से secrets रखता है (autologon, service accounts, machine account) और वे कब सेट किए गए; उपयोग में cached domain logons | केवल नाम और समय, कुछ भी decrypt नहीं; `DefaultPassword` autologon के बिना भी मौजूद होता है |
 | ऑडिट नीति | `parse-registry auditpol` | सिस्टम किन security events को log करने के लिए सेट था, और इसलिए कौन-से लापता events कुछ नहीं बताते | Hive के आख़िरी बार लिखे जाने के समय की policy; बदलाव event 4719 द्वारा log किए जाते हैं |
+| समूह नीति की फ़ाइलें | `parse-file group-policy` | स्थानीय नीतियाँ, कैश में रखे टेम्पलेट, रजिस्ट्री सेटिंग, सुरक्षा टेम्पलेट, प्राथमिकताएँ और स्क्रिप्ट के पंजीकरण | स्थानीय कैश अधूरा होने पर भी Windows में लिंक बचा रह सकता है। केवल पंजीकरण से स्क्रिप्ट का चलना साबित नहीं होता। |
+| रजिस्ट्री में समूह नीति की स्थिति | `parse-registry group-policy` | कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय | रजिस्ट्री में संकेत होने पर भी फ़ाइल न मिलने का कारण अधूरा संग्रह या कैश अपडेट हो सकता है। स्क्रिप्ट चलने की पुष्टि के लिए उसी कंप्यूटर पर प्रोसेस बनने की घटनाएँ देखें। |
 | सिस्टम जानकारी | `parse-registry system-info` | Computer और domain नाम, Windows version और install तिथि, time zone, अंतिम shutdown, अंतिम उपयोगकर्ता, profiles, SIDs | Collection के समय का configuration; `InstallDate` feature upgrades के साथ बदलता है, और Windows 11 स्वयं को Windows 10 कहता है |
 
 ## Collection के प्रकार { #collection-types }

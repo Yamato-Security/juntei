@@ -8,6 +8,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 
 | စုံစမ်းစစ်ဆေးရေး မေးခွန်း | ဤနေရာမှ စတင်ပါ | အတည်ပြုရန် |
 |---|---|---|
+| ဤကွန်ပျူတာသို့ စက်ဖွင့်ချိန်တွင် အလုပ်လုပ်မည့် စခရစ်ကို မည်သည့်မူဝါဒမှ ပေးပို့ခဲ့နိုင်သနည်း။ | [Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ](group-policy.md#registry) | [အုပ်စုမူဝါဒဖိုင်များ](group-policy.md#files), [Prefetch](prefetch.md) |
 | မည်သည့် PowerShell command စာကြောင်းများကို သိမ်းထားသနည်း။ | [PowerShell မှတ်တမ်း](powershell-history.md) | PowerShell event log၊ process telemetry၊ Prefetch |
 | ဤ executable ကို run ခဲ့သလား။ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)၊ [SRUM](srum.md)၊ event log များ |
 | ဤဖိုင် တစ်ချိန်ချိန်တွင် တည်ရှိခဲ့သလား။ | [Amcache](amcache.md)၊ [$MFT](mft.md) | [USN ဂျာနယ်](usn-journal.md)၊ [$I30](i30.md)၊ [Windows Search အညွှန်း](windows-search.md)၊ ShimCache |

@@ -112,6 +112,8 @@ Estos valores predeterminados de la MFT se aplican al CSV de la MFT de Juntei, q
 
 ## Qué significan las marcas de tiempo { #what-the-times-mean }
 
+[Directiva de grupo](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — La cronología distingue la edición de la preferencia en UTC, la última escritura de la clave y el inicio y fin del procesamiento. Se omiten la fecha de actualización sin desfase fiable y los scripts configurados sin hora.
+
 Una marca de tiempo es una evidencia sobre un objeto registrado. Por sí sola, no prueba una ejecución ni un ataque. Los adaptadores mantienen deliberadamente estas distinciones:
 
 | Artefactos | Interpretación en la línea de tiempo |

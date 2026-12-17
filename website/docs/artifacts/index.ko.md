@@ -8,6 +8,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 
 | 조사 질문 | 시작점 | 교차 검증 |
 |---|---|---|
+| 어떤 정책이 이 컴퓨터에 시작 스크립트를 배포했을까요? | [레지스트리의 그룹 정책 상태](group-policy.md#registry) | [그룹 정책 파일](group-policy.md#files), [Prefetch](prefetch.md) |
 | 어떤 PowerShell 명령줄이 저장되었는가? | [PowerShell 기록](powershell-history.md) | PowerShell 이벤트 로그, 프로세스 원격 분석, Prefetch |
 | 이 실행 파일이 실행되었는가? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), 이벤트 로그 |
 | 이 파일이 존재한 적이 있는가? | [Amcache](amcache.md), [$MFT](mft.md) | [USN 저널](usn-journal.md), [$I30](i30.md), [Windows Search 색인](windows-search.md), ShimCache |

@@ -8,6 +8,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 
 | Pergunta da investigação | Comece por aqui | Corrobore com |
 |---|---|---|
+| Qual política pode ter distribuído um script de inicialização para este computador? | [Estado das políticas no Registro](group-policy.md#registry) | [Arquivos de Política de Grupo](group-policy.md#files), [Prefetch](prefetch.md) |
 | Quais linhas de comando do PowerShell foram salvas? | [Histórico do PowerShell](powershell-history.md) | Logs de eventos do PowerShell, telemetria de processos, Prefetch |
 | Este executável foi executado? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), logs de eventos |
 | Este arquivo chegou a existir? | [Amcache](amcache.md), [$MFT](mft.md) | [Diário USN](usn-journal.md), [$I30](i30.md), [Índice do Windows Search](windows-search.md), ShimCache |

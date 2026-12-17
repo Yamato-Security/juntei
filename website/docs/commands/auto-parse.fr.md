@@ -157,6 +157,8 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` et `parse-file prefetch` :
 
 - Amcache
+- [Fichiers de stratégie de groupe](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [État des stratégies dans le registre](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - Enregistrements redo/undo NTFS de `$LogFile`
 - Enregistrements Prefetch et une chronologie d'exécution Prefetch distincte
@@ -357,8 +359,12 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

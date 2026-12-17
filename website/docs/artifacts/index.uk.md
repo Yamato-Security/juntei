@@ -8,6 +8,7 @@ Windows зберігає сліди, що перетинаються, у фай�
 
 | Запитання розслідування | Почніть тут | Підтвердьте за допомогою |
 |---|---|---|
+| Яка політика могла розгорнути сценарій запуску на цьому комп’ютері? | [Стан групової політики в реєстрі](group-policy.md#registry) | [Файли групової політики](group-policy.md#files), [Prefetch](prefetch.md) |
 | Які командні рядки PowerShell було збережено? | [Історія PowerShell](powershell-history.md) | Журнали подій PowerShell, телеметрія процесів, Prefetch |
 | Чи запускався цей виконуваний файл? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), журнали подій |
 | Чи був цей файл колись присутній? | [Amcache](amcache.md), [$MFT](mft.md) | [Журнал USN](usn-journal.md), [$I30](i30.md), [Індекс Windows Search](windows-search.md), ShimCache |

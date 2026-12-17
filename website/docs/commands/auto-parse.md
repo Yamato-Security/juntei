@@ -180,6 +180,8 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, and `parse-file prefetch`:
 
 - Amcache
+- [Group Policy files](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Group Policy registry state](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS redo/undo records
 - Prefetch records and a separate Prefetch execution timeline
@@ -384,8 +386,12 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

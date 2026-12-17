@@ -8,6 +8,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 
 | Pertanyaan investigasi | Mulai di sini | Dukung dengan |
 |---|---|---|
+| Kebijakan mana yang mungkin mengirim skrip startup ke komputer ini? | [Status Kebijakan Grup di registri](group-policy.md#registry) | [Berkas Kebijakan Grup](group-policy.md#files), [Prefetch](prefetch.md) |
 | Baris perintah PowerShell apa yang disimpan? | [Riwayat PowerShell](powershell-history.md) | Log peristiwa PowerShell, telemetri proses, Prefetch |
 | Apakah executable ini berjalan? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), log peristiwa |
 | Apakah berkas ini pernah ada? | [Amcache](amcache.md), [$MFT](mft.md) | [Jurnal USN](usn-journal.md), [$I30](i30.md), [Indeks Windows Search](windows-search.md), ShimCache |

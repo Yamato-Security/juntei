@@ -186,6 +186,7 @@ plugins:
         LSA Secrets: LSA シークレット
         System Information: システム情報
         Audit Policy: 監査ポリシー
+        Group Policy: グループポリシー
         Applications: アプリケーション
         Application History: アプリケーション履歴
         Installed Programs: インストール済みプログラム
@@ -267,6 +268,7 @@ plugins:
         LSA Secrets: LSA 機密資訊
         System Information: 系統資訊
         Audit Policy: 稽核原則
+        Group Policy: 群組原則
         Applications: 應用程式
         Application History: 應用程式歷程
         Installed Programs: 已安裝程式
@@ -365,6 +367,7 @@ plugins:
         LSA Secrets: LSA 비밀 정보
         System Information: 시스템 정보
         Audit Policy: 감사 정책
+        Group Policy: 그룹 정책
         Applications: 애플리케이션
         Application History: 애플리케이션 기록
         Installed Programs: 설치된 프로그램
@@ -463,6 +466,7 @@ plugins:
         LSA Secrets: LSA-Secrets
         System Information: Systeminformationen
         Audit Policy: Überwachungsrichtlinie
+        Group Policy: Gruppenrichtlinien
         Applications: Anwendungen
         Application History: Anwendungsverlauf
         Installed Programs: Installierte Programme
@@ -561,6 +565,7 @@ plugins:
         LSA Secrets: LSA Sırları
         System Information: Sistem Bilgileri
         Audit Policy: Denetim İlkesi
+        Group Policy: Grup İlkesi
         Applications: Uygulamalar
         Application History: Uygulama Geçmişi
         Installed Programs: Yüklü Programlar
@@ -659,6 +664,7 @@ plugins:
         LSA Secrets: Secrets LSA
         System Information: Informations système
         Audit Policy: Stratégie d’audit
+        Group Policy: Stratégie de groupe
         Applications: Applications
         Application History: Historique des applications
         Installed Programs: Programmes installés
@@ -757,6 +763,7 @@ plugins:
         LSA Secrets: Secretos LSA
         System Information: Información del sistema
         Audit Policy: Directiva de auditoría
+        Group Policy: Directiva de grupo
         Applications: Aplicaciones
         Application History: Historial de aplicaciones
         Installed Programs: Programas instalados
@@ -855,6 +862,7 @@ plugins:
         LSA Secrets: Segredos LSA
         System Information: Informações do sistema
         Audit Policy: Política de auditoria
+        Group Policy: Política de Grupo
         Applications: Aplicativos
         Application History: Histórico de aplicativos
         Installed Programs: Programas instalados
@@ -953,6 +961,7 @@ plugins:
         LSA Secrets: Секрети LSA
         System Information: Відомості про систему
         Audit Policy: Політика аудиту
+        Group Policy: Групова політика
         Applications: Програми
         Application History: Історія програм
         Installed Programs: Встановлені програми
@@ -1051,6 +1060,7 @@ plugins:
         LSA Secrets: LSA सीक्रेट
         System Information: सिस्टम जानकारी
         Audit Policy: ऑडिट नीति
+        Group Policy: समूह नीति
         Applications: ऐप्लिकेशन
         Application History: ऐप्लिकेशन इतिहास
         Installed Programs: इंस्टॉल किए गए प्रोग्राम
@@ -1149,6 +1159,7 @@ plugins:
         LSA Secrets: Rahasia LSA
         System Information: Informasi sistem
         Audit Policy: Kebijakan audit
+        Group Policy: Kebijakan Grup
         Applications: Aplikasi
         Application History: Riwayat aplikasi
         Installed Programs: Program terinstal
@@ -1247,6 +1258,7 @@ plugins:
         LSA Secrets: LSA လျှို့ဝှက်ဒေတာ
         System Information: စနစ်အချက်အလက်
         Audit Policy: စစ်ဆေးမှတ်တမ်း မူဝါဒ
+        Group Policy: အုပ်စုမူဝါဒ
         Applications: အပလီကေးရှင်းများ
         Application History: အပလီကေးရှင်း မှတ်တမ်း
         Installed Programs: ထည့်သွင်းထားသော ပရိုဂရမ်များ
@@ -1345,6 +1357,7 @@ plugins:
         LSA Secrets: ความลับ LSA
         System Information: ข้อมูลระบบ
         Audit Policy: นโยบายการตรวจสอบ
+        Group Policy: นโยบายกลุ่ม
         Applications: แอปพลิเคชัน
         Application History: ประวัติแอปพลิเคชัน
         Installed Programs: โปรแกรมที่ติดตั้ง
@@ -1443,6 +1456,7 @@ plugins:
         LSA Secrets: أسرار LSA
         System Information: معلومات النظام
         Audit Policy: نهج التدقيق
+        Group Policy: نهج المجموعة
         Applications: التطبيقات
         Application History: سجل التطبيقات
         Installed Programs: البرامج المثبتة
@@ -1565,6 +1579,7 @@ nav:
           - LSA Secrets: artifacts/lsa-secrets.md
       - System Information:
           - Audit Policy: artifacts/auditpol.md
+          - Group Policy: artifacts/group-policy.md
       - Applications:
           - Application History: artifacts/app-history.md
       - System Information:

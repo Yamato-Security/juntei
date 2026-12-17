@@ -157,6 +157,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 `parse-ntfs mft` و`parse-registry amcache` و`parse-ese srum` و`parse-file prefetch`:
 
 - Amcache
+- [ملفات نهج المجموعة](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [حالة نهج المجموعة في السجل](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - سجلات الإعادة/التراجع (redo/undo) في NTFS ‏`$LogFile`
 - سجلات Prefetch وجدول زمني منفصل لتنفيذ Prefetch
@@ -355,8 +357,12 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

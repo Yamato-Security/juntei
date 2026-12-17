@@ -160,6 +160,8 @@ için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-re
 ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre gruplanmış komutları kullanır:
 
 - Amcache
+- [Grup İlkesi dosyaları](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Grup İlkesi kayıt defteri durumu](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS redo/undo kayıtları
 - Prefetch kayıtları ve ayrı bir Prefetch yürütme zaman çizelgesi
@@ -361,8 +363,12 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

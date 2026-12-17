@@ -8,6 +8,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 
 | जाँच का प्रश्न | यहाँ से शुरू करें | इनसे पुष्टि करें |
 |---|---|---|
+| इस कंप्यूटर पर स्टार्टअप स्क्रिप्ट किस नीति से आई हो सकती है? | [रजिस्ट्री में समूह नीति की स्थिति](group-policy.md#registry) | [समूह नीति की फ़ाइलें](group-policy.md#files), [Prefetch](prefetch.md) |
 | कौन-सी PowerShell कमांड लाइनें सहेजी गई थीं? | [PowerShell इतिहास](powershell-history.md) | PowerShell इवेंट लॉग, प्रोसेस टेलीमेट्री, Prefetch |
 | क्या यह executable चला? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event logs |
 | क्या यह फ़ाइल कभी मौजूद थी? | [Amcache](amcache.md), [$MFT](mft.md) | [USN जर्नल](usn-journal.md), [$I30](i30.md), [Windows Search इंडेक्स](windows-search.md), ShimCache |

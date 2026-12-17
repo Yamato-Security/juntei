@@ -8,6 +8,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 
 | Question d'investigation | Commencer par | Corroborer avec |
 |---|---|---|
+| Quelle stratégie a pu distribuer un script de démarrage à cet ordinateur ? | [État des stratégies dans le registre](group-policy.md#registry) | [Fichiers de stratégie de groupe](group-policy.md#files), [Prefetch](prefetch.md) |
 | Quelles lignes de commande PowerShell ont été sauvegardées ? | [Historique PowerShell](powershell-history.md) | Journaux d’événements PowerShell, télémétrie des processus, Prefetch |
 | Cet exécutable a-t-il été exécuté ? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), journaux d'événements |
 | Ce fichier a-t-il jamais été présent ? | [Amcache](amcache.md), [$MFT](mft.md) | [Journal USN](usn-journal.md), [$I30](i30.md), [Index de Windows Search](windows-search.md), ShimCache |

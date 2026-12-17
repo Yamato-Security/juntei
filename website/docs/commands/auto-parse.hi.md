@@ -156,6 +156,8 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` और `parse-file prefetch`:
 
 - Amcache
+- [समूह नीति की फ़ाइलें](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [रजिस्ट्री में समूह नीति की स्थिति](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS redo/undo records
 - Prefetch records और एक अलग Prefetch execution timeline
@@ -356,8 +358,12 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv

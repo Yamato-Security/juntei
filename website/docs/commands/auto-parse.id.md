@@ -157,6 +157,8 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, dan `parse-file prefetch`:
 
 - Amcache
+- [Berkas Kebijakan Grup](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Status Kebijakan Grup di registri](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - Record redo/undo NTFS `$LogFile`
 - Record Prefetch dan timeline eksekusi Prefetch terpisah
@@ -357,8 +359,12 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv
