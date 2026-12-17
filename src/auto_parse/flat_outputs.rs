@@ -61,7 +61,7 @@ fn table_name<'a>(artifact: &str, name: &'a str) -> Option<&'a str> {
         ("gpo-analysis", name) => name
             .strip_prefix("GPO-")
             .and_then(|table| table.strip_suffix(".csv"))
-            .filter(|table| crate::gpo::tables::ALL.iter().any(|(t, _)| t == table)),
+            .filter(|table| crate::gpo::tables::all().iter().any(|(t, _)| t == table)),
         // `parse-ese ual` names each table's file `UAL-<table>.csv`, a table it doesn't know
         // under its own name, in letters, digits and `-_{}` only
         ("ual", name) => name
@@ -255,7 +255,7 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
                                     n.strip_suffix(".json").or_else(|| n.strip_suffix(".jsonl"))
                                 })
                                 .is_some_and(|t| {
-                                    crate::gpo::tables::ALL.iter().any(|(n, _)| *n == t)
+                                    crate::gpo::tables::all().iter().any(|(n, _)| *n == t)
                                 })
                         {
                             continue;

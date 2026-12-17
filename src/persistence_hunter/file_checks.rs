@@ -18,7 +18,7 @@ mod accessibility;
 mod carve;
 mod start_menu;
 mod tasks;
-pub(crate) mod text;
+mod text;
 
 use super::checks::CheckDefinition;
 use super::context::{Context, EvidenceFile};
@@ -632,7 +632,7 @@ pub(super) fn decode_utf16(raw: &[u8], be: bool) -> Result<String, String> {
     String::from_utf16(&words).map_err(|e| e.to_string())
 }
 
-pub(crate) fn decode_text(raw: &[u8], ansi: bool) -> Result<String, String> {
+pub(super) fn decode_text(raw: &[u8], ansi: bool) -> Result<String, String> {
     if let Some(raw) = raw.strip_prefix(&[0xff, 0xfe]) {
         return decode_utf16(raw, false);
     }

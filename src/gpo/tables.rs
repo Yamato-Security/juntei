@@ -198,27 +198,14 @@ pub const CHANGES: &[&str] = &[
     "ObjectDeleted",
 ];
 
-pub const SETTINGS: &[&str] = &[
-    "Source",
-    "Host",
-    "GPO-GUID",
-    "GPO",
-    "Half",
-    "Area",
-    "File",
-    "Item",
-    "Action",
-    "Target",
-    "Value",
-    "Command",
-    "Args",
-    "RunAs",
-    "ItemChanged",
-    "Targeting",
-    "Tags",
-    "Details",
-    "Problems",
-];
+/// The Settings table: the computer and the GPO's name, then the columns of `parse-file
+/// group-policy` (whose parser reads the files), then the tags.
+pub static SETTINGS: std::sync::LazyLock<Vec<&'static str>> = std::sync::LazyLock::new(|| {
+    let mut columns = vec!["Host", "GPO"];
+    columns.extend(crate::group_policy::FILE_HEADER);
+    columns.push("Tags");
+    columns
+});
 
 pub const FILES: &[&str] = &[
     "Source", "Host", "GPO-GUID", "GPO", "Folder", "Path", "Size", "Created", "Modified",
@@ -283,21 +270,23 @@ pub const LOG_HITS: &[&str] = &[
 pub const PROBLEMS: &[&str] = &["Source", "Problem"];
 
 /// Every table, in the order the files are written and listed.
-pub const ALL: &[(&str, &[&str])] = &[
-    ("GPOs", GPOS),
-    ("Links", LINKS),
-    ("Permissions", PERMISSIONS),
-    ("WMIFilters", WMI_FILTERS),
-    ("Affected", AFFECTED),
-    ("Changes", CHANGES),
-    ("Settings", SETTINGS),
-    ("Files", FILES),
-    ("AppliedOnHosts", APPLIED),
-    ("Orphans", ORPHANS),
-    ("TransactionLogs", LOGS),
-    ("TransactionLogHits", LOG_HITS),
-    ("Problems", PROBLEMS),
-];
+pub fn all() -> [(&'static str, &'static [&'static str]); 13] {
+    [
+        ("GPOs", GPOS),
+        ("Links", LINKS),
+        ("Permissions", PERMISSIONS),
+        ("WMIFilters", WMI_FILTERS),
+        ("Affected", AFFECTED),
+        ("Changes", CHANGES),
+        ("Settings", SETTINGS.as_slice()),
+        ("Files", FILES),
+        ("AppliedOnHosts", APPLIED),
+        ("Orphans", ORPHANS),
+        ("TransactionLogs", LOGS),
+        ("TransactionLogHits", LOG_HITS),
+        ("Problems", PROBLEMS),
+    ]
+}
 
 /// A row: values in the table's column order.
 pub type Row = Vec<Json>;
@@ -415,7 +404,7 @@ mod tests {
     #[test]
     fn column_names_are_already_normalized_and_unique() {
         let mut wrong = Vec::new();
-        for (table, columns) in ALL {
+        for (table, columns) in all() {
             let normalized = crate::output_schema::headers(columns.iter().copied())
                 .unwrap_or_else(|e| panic!("{table}: {e}"));
             for (n, c) in normalized.iter().zip(columns.iter()) {

@@ -753,16 +753,11 @@ fn gpo_analysis_tables_project_only_recorded_times() {
         .map(|e| e.event.timestamp_type.as_str())
         .collect();
     assert_eq!(types, ["GPO created", "GPO changed (whenChanged)"]);
-    // processing times once per scope, on its first State entry
+    // the files' and the computers' rows are the other Group Policy artifacts' events
     context.parsed_file = PathBuf::from("GPO-AppliedOnHosts.csv");
-    let first = json!({"Host":"PC1","Scope":"Machine","List":"State","Entry":"0","KeyLastWrite":DATE,
-        "ProcessingStartTime":"2020-09-19T04:48:26.143325800Z","ProcessingEndTime":"2020-09-19T04:48:26.252977400Z"});
-    let p = project(&first, &context, &policy());
-    assert_eq!(p.events.len(), 3);
-    assert_eq!(p.events[0].event.computer, "PC1");
-    let mut second = first.clone();
-    second["Entry"] = json!("1");
-    assert_eq!(project(&second, &context, &policy()).events.len(), 1);
+    let applied = json!({"Host":"PC1","Scope":"Machine","List":"State","Entry":"0","KeyLastWrite":DATE,
+        "ProcessingStartTime":"2020-09-19T04:48:26.143325800Z"});
+    assert!(project(&applied, &context, &policy()).events.is_empty());
     // tables without recorded times give no events
     context.parsed_file = PathBuf::from("GPO-Files.csv");
     let file = json!({"Path":"Machine\\Registry.pol","Modified":DATE});

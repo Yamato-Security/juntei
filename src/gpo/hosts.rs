@@ -11,24 +11,23 @@
 // PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
 // and limitations under the RPL.
 
-//! What each collected computer says it applied: the Group Policy state its SOFTWARE hive keeps
-//! (`Microsoft\Windows\CurrentVersion\Group Policy\State\<Machine or SID>\GPO-List\<n>`, with
-//! the access and WMI filter results of the last processing), the per-extension lists
-//! (`History\{CSE}\<n>` and `Shadow\{CSE}\<n>`, and each user's `History` in NTUSER.DAT), and
-//! the files of the Group Policy cache (`System32\GroupPolicy\DataStore`) and of local policy.
+//! What each collected computer says it applied, from the rows of `parse-registry
+//! group-policy` ([`crate::registry::group_policy`]): the Group Policy state its SOFTWARE hive
+//! keeps (`State\<Machine or SID>\GPO-List\<n>`, with the access and WMI filter results of the
+//! last processing), the per-extension lists (`History`, `Shadow`, `DataStore`, and each user's
+//! `History` in NTUSER.DAT), and the folders of its Group Policy cache and local policy, read
+//! like SYSVOL. This module only matches them with AD's view: which computer object a host is,
+//! which GPO an entry is, and whether the entry confirms, denies or misses what AD implies.
 //!
-//! The value names were checked on a public Windows Server 2012 R2 SOFTWARE hive (the domain
-//! controller of the public ntds.dit sample). A GPO-List entry's `Version` holds the half that
-//! was applied: the computer version in the low 16 bits of a machine entry (the high 16 bits
-//! are 0xFFFF), the user version in the high 16 bits of a user entry.
+//! A list entry's `Version` holds, in its low 16 bits, the container version of the half that
+//! was processed (MS-GPOL 3.2.1.4); on the public Windows Server 2012 R2 sample the high 16 bits
+//! are 0xFFFF.
 
 use super::model::{guid_key, is_guid};
-use crate::persistence_hunter::context::{Context, HiveInput};
+use crate::group_policy::Report;
+use serde_json::Value;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-
-const GROUP_POLICY: &str = r"Microsoft\Windows\CurrentVersion\Group Policy";
-const USER_GROUP_POLICY: &str = r"Software\Microsoft\Windows\CurrentVersion\Group Policy";
 
 /// One GPO in a computer's applied lists.
 #[derive(Clone, Debug, Default)]
@@ -61,14 +60,10 @@ pub struct Applied {
 }
 
 impl Applied {
-    /// The applied half's version: low 16 bits of a machine entry, high of a user entry.
+    /// The version of the half that was processed: the GPO container version, in the low 16
+    /// bits for both modes (MS-GPOL 3.2.1.4).
     pub fn half_version(&self) -> Option<u32> {
-        let v = self.version?;
-        Some(if self.scope == "Machine" {
-            v & 0xffff
-        } else {
-            v >> 16
-        })
+        Some(self.version? & 0xffff)
     }
 
     /// The result of the last processing, from a State entry.
@@ -267,173 +262,112 @@ impl HostIndex {
     }
 }
 
-fn string(key: &registry::Key<'_>, name: &str) -> Option<String> {
-    let value = key.value(name)?;
-    let data = value.data().ok()?;
-    match value.data_type() {
-        1 | 2 => {
-            let units: Vec<u16> = data
-                .as_chunks::<2>()
-                .0
-                .iter()
-                .map(|u| u16::from_le_bytes(*u))
-                .take_while(|&u| u != 0)
-                .collect();
-            Some(String::from_utf16_lossy(&units))
+/// The GPO entries, scopes and processing times in the rows of `parse-registry group-policy`
+/// ([`crate::registry::group_policy`]) for one computer's hives.
+pub fn add_registry_rows(host: &mut Host, rows: &[Value]) {
+    let text = |r: &Value, k: &str| r[k].as_str().unwrap_or("").to_owned();
+    let raw = |r: &Value, k: &str| -> Value {
+        r["Raw"]
+            .as_object()
+            .and_then(|m| m.iter().find(|(name, _)| name.eq_ignore_ascii_case(k)))
+            .map_or(Value::Null, |(_, v)| v.clone())
+    };
+    let flag = |v: &Value| v.as_u64().map(|n| n != 0);
+    for r in rows {
+        if host.computer.is_empty()
+            && let Some(name) = r["Host"].as_str()
+        {
+            host.computer = name.to_owned();
         }
-        _ => None,
-    }
-}
-
-fn dword(key: &registry::Key<'_>, name: &str) -> Option<u32> {
-    let value = key.value(name)?;
-    let data = value.data().ok()?;
-    match value.data_type() {
-        4 if data.len() >= 4 => Some(u32::from_le_bytes([data[0], data[1], data[2], data[3]])),
-        11 if data.len() >= 4 => Some(u32::from_le_bytes([data[0], data[1], data[2], data[3]])),
-        _ => None,
-    }
-}
-
-fn filetime_of(hi: Option<u32>, lo: Option<u32>) -> Option<String> {
-    let ft = (u64::from(hi?) << 32) | u64::from(lo?);
-    (ft != 0).then(|| crate::registry::filetime(ft)).flatten()
-}
-
-fn last_write(key: &registry::Key<'_>) -> Option<String> {
-    crate::registry::filetime(key.last_written())
-}
-
-/// A GPO-List, History or Shadow entry.
-fn entry(key: &registry::Key<'_>, base: &Applied) -> Applied {
-    let gpo = string(key, "GPOID")
-        .or_else(|| string(key, "GPOName"))
-        .or_else(|| string(key, "szName"))
-        .unwrap_or_default();
-    let key_text = if is_guid(&gpo) {
-        guid_key(&gpo)
-    } else {
-        String::new()
-    };
-    let flag = |name: &str| dword(key, name).map(|v| v != 0);
-    Applied {
-        entry: key.name(),
-        key: key_text,
-        gpo,
-        display_name: string(key, "DisplayName").unwrap_or_default(),
-        version: dword(key, "Version"),
-        link: string(key, "SOM")
-            .or_else(|| string(key, "Link"))
-            .unwrap_or_default(),
-        link_type: dword(key, "GPOLink"),
-        file_sys_path: string(key, "FileSysPath").unwrap_or_default(),
-        extensions: string(key, "Extensions").unwrap_or_default(),
-        options: dword(key, "Options"),
-        access_denied: flag("AccessDenied"),
-        wmi_filter_pass: flag("WQLFilterPass"),
-        gpo_disabled: flag("GPO-Disabled"),
-        wmi_filter_id: string(key, "WQL-Id").unwrap_or_default(),
-        key_last_write: last_write(key),
-        ..base.clone()
-    }
-}
-
-fn subkeys<'h>(key: &registry::Key<'h>) -> Vec<registry::Key<'h>> {
-    key.subkeys().0
-}
-
-/// The GPO lists of a SOFTWARE hive.
-pub fn read_software(hive: &registry::Hive, source: &str, host: &mut Host) {
-    let base = |scope: &str, list: &str, extension: &str| Applied {
-        scope: scope.to_owned(),
-        list: list.to_owned(),
-        extension: extension.to_owned(),
-        source_file: source.to_owned(),
-        ..Applied::default()
-    };
-    let Some(gp) = hive.key(GROUP_POLICY) else {
-        return;
-    };
-    if let Some(state) = gp.subkey("State") {
-        for scope_key in subkeys(&state) {
-            let scope = scope_key.name();
-            if scope != "Machine" && !scope.starts_with("S-1-") {
-                continue;
-            }
-            let timing = scope_key
-                .subkey("Extension-List")
-                .and_then(|e| e.subkey("{00000000-0000-0000-0000-000000000000}"));
-            host.scopes.push(Scope {
-                scope: scope.clone(),
-                dn: string(&scope_key, "Distinguished-Name"),
-                site: string(&scope_key, "Site-Name"),
-                processing_start: timing
-                    .as_ref()
-                    .and_then(|t| filetime_of(dword(t, "StartTimeHi"), dword(t, "StartTimeLo"))),
-                processing_end: timing
-                    .as_ref()
-                    .and_then(|t| filetime_of(dword(t, "EndTimeHi"), dword(t, "EndTimeLo"))),
-            });
-            if let Some(list) = scope_key.subkey("GPO-List") {
-                for item in subkeys(&list) {
-                    host.applied.push(entry(&item, &base(&scope, "State", "")));
+        let scope = if r["Scope"] == "User" {
+            r["UserSID"]
+                .as_str()
+                .map(str::to_owned)
+                .or_else(|| r["User"].as_str().map(|u| format!("profile {u}")))
+                .unwrap_or_else(|| "User".into())
+        } else {
+            "Machine".into()
+        };
+        let scope_entry = |host: &mut Host| -> usize {
+            match host.scopes.iter().position(|s| s.scope == scope) {
+                Some(i) => i,
+                None => {
+                    host.scopes.push(Scope {
+                        scope: scope.clone(),
+                        ..Scope::default()
+                    });
+                    host.scopes.len() - 1
                 }
             }
-        }
-    }
-    // The registry side of the Group Policy cache, when Windows keeps one: an entry per cached
-    // GPO under the scope.
-    if let Some(store) = gp.subkey("DataStore") {
-        for scope_key in subkeys(&store) {
-            let scope = scope_key.name();
-            if scope != "Machine" && !scope.starts_with("S-1-") {
-                continue;
-            }
-            for item in subkeys(&scope_key) {
-                let applied = entry(&item, &base(&scope, "DataStore", ""));
-                if !applied.gpo.is_empty() {
-                    host.applied.push(applied);
+        };
+        let kind = text(r, "RecordType");
+        match kind.as_str() {
+            "ProcessingState" => {
+                if let Some(dn) = raw(r, "Distinguished-Name").as_str() {
+                    let i = scope_entry(host);
+                    host.scopes[i].dn = Some(dn.to_owned());
+                    host.scopes[i].site = raw(r, "Site-Name").as_str().map(str::to_owned);
                 }
             }
-        }
-    }
-    for list in ["History", "Shadow"] {
-        let Some(root) = gp.subkey(list) else {
-            continue;
-        };
-        for cse in subkeys(&root) {
-            let name = cse.name();
-            if !is_guid(&name) {
-                continue;
+            "ExtensionState" if r["ExtensionGUID"] == "00000000-0000-0000-0000-000000000000" => {
+                let i = scope_entry(host);
+                host.scopes[i].processing_start = r["StartTime"].as_str().map(str::to_owned);
+                host.scopes[i].processing_end = r["EndTime"].as_str().map(str::to_owned);
             }
-            let extension = describe_extension(&name);
-            for item in subkeys(&cse) {
-                host.applied
-                    .push(entry(&item, &base("Machine", list, &extension)));
+            "PolicyList" | "History" | "Shadow" | "DataStore" => {
+                let named = ["GPOID", "GPOName", "szName"]
+                    .iter()
+                    .find_map(|k| raw(r, k).as_str().map(str::to_owned));
+                let key = text(r, "GPO-GUID");
+                let Some(gpo) = named.or_else(|| (!key.is_empty()).then(|| format!("{{{key}}}")))
+                else {
+                    continue;
+                };
+                let key = if key.is_empty() && is_guid(&gpo) {
+                    guid_key(&gpo)
+                } else {
+                    key
+                };
+                let list = match kind.as_str() {
+                    "PolicyList" => "State",
+                    "History" if r["HiveType"] == "NTUSER.DAT" => "User History",
+                    other => other,
+                };
+                let extension = r["ExtensionGUID"]
+                    .as_str()
+                    .map(describe_extension)
+                    .unwrap_or_default();
+                host.applied.push(Applied {
+                    scope: scope.clone(),
+                    list: list.to_owned(),
+                    extension,
+                    entry: text(r, "KeyPath")
+                        .rsplit('\\')
+                        .next()
+                        .unwrap_or_default()
+                        .to_owned(),
+                    gpo,
+                    key,
+                    display_name: text(r, "DisplayName"),
+                    version: r["Version"].as_u64().and_then(|v| u32::try_from(v).ok()),
+                    link: text(r, "Link"),
+                    link_type: raw(r, "GPOLink")
+                        .as_u64()
+                        .and_then(|v| u32::try_from(v).ok()),
+                    file_sys_path: text(r, "FileSysPath"),
+                    extensions: raw(r, "Extensions").as_str().unwrap_or("").to_owned(),
+                    options: raw(r, "Options")
+                        .as_u64()
+                        .and_then(|v| u32::try_from(v).ok()),
+                    access_denied: flag(&r["AccessDenied"]),
+                    wmi_filter_pass: flag(&r["WQLFilterPass"]),
+                    gpo_disabled: flag(&r["Disabled"]),
+                    wmi_filter_id: raw(r, "WQL-Id").as_str().unwrap_or("").to_owned(),
+                    key_last_write: r["KeyLastWritten"].as_str().map(str::to_owned),
+                    source_file: text(r, "SourcePath"),
+                });
             }
-        }
-    }
-}
-
-/// The per-extension history of a user hive.
-pub fn read_user(hive: &registry::Hive, sid: &str, source: &str, host: &mut Host) {
-    let Some(root) = hive.key(&format!(r"{USER_GROUP_POLICY}\History")) else {
-        return;
-    };
-    for cse in subkeys(&root) {
-        let name = cse.name();
-        if !is_guid(&name) {
-            continue;
-        }
-        let base = Applied {
-            scope: sid.to_owned(),
-            list: "User History".into(),
-            extension: describe_extension(&name),
-            source_file: source.to_owned(),
-            ..Applied::default()
-        };
-        for item in subkeys(&cse) {
-            host.applied.push(entry(&item, &base));
+            _ => {}
         }
     }
 }
@@ -445,117 +379,128 @@ fn describe_extension(guid: &str) -> String {
     }
 }
 
-/// Profile folder name (lower case) → SID, from the SOFTWARE hive's profile list.
-fn profiles(hive: &registry::Hive) -> HashMap<String, String> {
-    let mut out = HashMap::new();
-    if let Some(list) = hive.key(r"Microsoft\Windows NT\CurrentVersion\ProfileList") {
-        for p in subkeys(&list) {
-            if let Some(path) = string(&p, "ProfileImagePath") {
-                let folder = path
-                    .rsplit(['\\', '/'])
-                    .next()
-                    .unwrap_or_default()
-                    .to_ascii_lowercase();
-                out.insert(folder, p.name());
-            }
-        }
-    }
-    out
-}
-
-/// GPO folders of the Group Policy cache and of local policy, from the collected files.
-fn policy_folders(ctx: &Context, computer: &str) -> Vec<(PathBuf, String, String)> {
-    let mut folders: HashMap<PathBuf, (String, String)> = HashMap::new();
-    for file in &ctx.files {
-        let lower = file.logical.to_ascii_lowercase();
-        let parts: Vec<&str> = lower.split('/').collect();
-        let Some(at) = parts.windows(3).position(|w| {
-            w[0] == "windows" && w[1] == "system32" && w[2].starts_with("grouppolicy")
-        }) else {
+/// Directories below `root` (at most `depth` levels) whose name passes `wanted`; symbolic
+/// links aren't followed.
+fn directories(root: &Path, depth: usize, wanted: &dyn Fn(&Path) -> bool) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut stack = vec![(root.to_path_buf(), 0usize)];
+    while let Some((dir, level)) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
             continue;
         };
-        let rest = &parts[at + 2..];
-        // levels of the physical path above the file that the folder is
-        let up = |levels: usize| -> Option<PathBuf> {
-            let mut p = file.physical.clone();
-            for _ in 0..levels {
-                p = p.parent()?.to_path_buf();
+        for entry in entries.flatten() {
+            if !entry.file_type().is_ok_and(|t| t.is_dir()) {
+                continue;
             }
-            Some(p)
-        };
-        if rest[0] == "grouppolicy"
-            && rest.get(1) == Some(&"datastore")
-            && let Some(pos) = rest.iter().position(|p| *p == "policies")
-            && let Some(guid) = rest.get(pos + 1).filter(|g| is_guid(g))
-        {
-            if let Some(dir) = up(rest.len() - pos - 2) {
-                folders.insert(dir, (guid_key(guid), format!("GP cache on {computer}")));
+            let path = entry.path();
+            if wanted(&path) {
+                out.push(path);
+            } else if level < depth {
+                stack.push((path, level + 1));
             }
-        } else if rest[0] == "grouppolicy" && rest.len() >= 2 && rest[1] != "datastore" {
-            if let Some(dir) = up(rest.len() - 1) {
-                folders.insert(dir, (String::new(), format!("Local policy on {computer}")));
-            }
-        } else if rest[0] == "grouppolicyusers"
-            && rest.len() >= 3
-            && let Some(dir) = up(rest.len() - 2)
-        {
-            folders.insert(
-                dir,
-                (
-                    String::new(),
-                    format!(
-                        "Local policy for {} on {computer}",
-                        rest[1].to_ascii_uppercase()
-                    ),
-                ),
-            );
         }
     }
-    let mut out: Vec<_> = folders.into_iter().map(|(d, (k, s))| (d, k, s)).collect();
     out.sort();
     out
 }
 
-/// Read one collected computer (a mounted volume or a collection of it).
-pub fn read_host(root: &Path, shown: &str) -> Host {
-    let mut host = Host::default();
-    let ctx = match Context::open(root, false) {
-        Ok(ctx) => ctx,
-        Err(e) => {
-            host.problems.push(format!("{shown}: {e}"));
-            return host;
+fn named(path: &Path, name: &str) -> bool {
+    path.file_name()
+        .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(name))
+}
+
+/// GPO folders of the Group Policy cache and of local policy: (folder, GPO key, source).
+fn policy_folders(root: &Path, computer: &str) -> Vec<(PathBuf, String, String)> {
+    let mut out = Vec::new();
+    let in_system32 = |p: &Path| p.parent().is_some_and(|d| named(d, "System32"));
+    for dir in directories(root, 10, &|p| {
+        (named(p, "GroupPolicy") || named(p, "GroupPolicyUsers")) && in_system32(p)
+    }) {
+        if named(&dir, "GroupPolicyUsers") {
+            for user in directories(&dir, 0, &|_| true) {
+                let sid = user
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_ascii_uppercase())
+                    .unwrap_or_default();
+                out.push((
+                    user,
+                    String::new(),
+                    format!("Local policy for {sid} on {computer}"),
+                ));
+            }
+            continue;
         }
-    };
-    host.computer = ctx.computer.clone();
-    host.problems.extend(
-        ctx.issues
-            .iter()
-            .filter(|i| i.contains("hive") || i.contains("transaction log"))
-            .cloned(),
-    );
-    let mut sids = HashMap::new();
-    if let Some(software) = ctx.machine_hive("SOFTWARE") {
-        let source = software.path.display().to_string();
-        read_software(&software.opened.hive, &source, &mut host);
-        sids = profiles(&software.opened.hive);
+        let local = ["gpt.ini", "Machine", "User"].iter().any(|n| {
+            std::fs::read_dir(&dir)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .any(|e| e.file_name().to_string_lossy().eq_ignore_ascii_case(n))
+        });
+        if local {
+            out.push((
+                dir.clone(),
+                String::new(),
+                format!("Local policy on {computer}"),
+            ));
+        }
+        for store in directories(&dir, 0, &|p| named(p, "DataStore")) {
+            for policies in directories(&store, 6, &|p| named(p, "Policies")) {
+                for gpo in directories(&policies, 0, &|p| {
+                    p.file_name().is_some_and(|n| is_guid(&n.to_string_lossy()))
+                }) {
+                    let key = guid_key(&gpo.file_name().unwrap_or_default().to_string_lossy());
+                    out.push((gpo, key, format!("GP cache on {computer}")));
+                }
+            }
+        }
     }
-    for h in ctx
-        .hives
-        .iter()
-        .filter(|h: &&HiveInput| h.kind == "NTUSER.DAT")
-    {
-        let sid = sids
-            .get(&h.user.to_ascii_lowercase())
-            .cloned()
-            .unwrap_or_else(|| format!("profile {}", h.user));
-        read_user(
-            &h.opened.hive,
-            &sid,
-            &h.path.display().to_string(),
-            &mut host,
-        );
+    out
+}
+
+/// Read one collected computer: its `SOFTWARE` and `NTUSER.DAT` hives with `parse-registry
+/// group-policy`'s reader, and its Group Policy cache and local policy folders.
+pub fn read_host(root: &Path, shown: &str) -> Host {
+    use crate::registry::group_policy::{Context, HEADER};
+    let mut host = Host::default();
+    let hives: Vec<PathBuf> = crate::registry::find_hives(root)
+        .into_iter()
+        .filter(|p| {
+            !p.components().any(|c| {
+                c.as_os_str()
+                    .to_string_lossy()
+                    .eq_ignore_ascii_case("RegBack")
+            })
+        })
+        .filter(|p| {
+            matches!(
+                crate::registry::hive_type_of_file(p).as_deref(),
+                Some("SOFTWARE" | "NTUSER.DAT")
+            )
+        })
+        .collect();
+    let mut context = Context::new(true);
+    for hive in &hives {
+        for file in std::iter::once(hive.clone()).chain(
+            ["LOG", "LOG1", "LOG2"]
+                .iter()
+                .map(|ext| hive.with_extension(ext)),
+        ) {
+            let _ = crate::image_files::materialize(&file);
+        }
+        let mut report = Report::collect(HEADER);
+        if let Err(e) = context.read(hive, crate::registry::Logs::NextToIt, &mut report) {
+            host.problems.push(format!("{}: {e}", hive.display()));
+        }
+        add_registry_rows(&mut host, &report.into_rows());
     }
-    host.folders = policy_folders(&ctx, &ctx.computer);
+    if host.computer.is_empty() {
+        host.computer = root
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_else(|| shown.to_owned());
+    }
+    host.folders = policy_folders(root, &host.computer);
     host
 }
 
@@ -583,7 +528,7 @@ mod tests {
         let mut wmi = applied("Machine", "State", "G3", 0xffff_0001);
         wmi.wmi_filter_pass = Some(false);
         let history = applied("Machine", "History", "G4", 0xffff_0002);
-        let user = applied("S-1-5-21-1-2-3-1101", "State", "G1", 0x0002_ffff);
+        let user = applied("S-1-5-21-1-2-3-1101", "State", "G1", 0xffff_0002);
         HostIndex {
             hosts: vec![Host {
                 computer: "PC1".into(),
@@ -649,6 +594,9 @@ mod tests {
     /// A collected computer with the Group Policy state of the public Windows Server 2012 R2
     /// SOFTWARE hive (the domain controller of the ntds.dit sample): the same keys and values,
     /// written into a synthetic hive, plus a user's history, the cache and local policy.
+    const GROUP_POLICY: &str = r"Microsoft\Windows\CurrentVersion\Group Policy";
+    const USER_GROUP_POLICY: &str = r"Software\Microsoft\Windows\CurrentVersion\Group Policy";
+
     #[test]
     fn a_collected_computer_lists_what_it_applied() {
         use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
@@ -743,7 +691,7 @@ mod tests {
         let mut user = Node::default();
         let uh = format!(r"{USER_GROUP_POLICY}\History\{{35378EAC-683F-11D2-A89A-00C04FBBCFA2}}\0");
         user.text(&uh, "GPOName", "{AAAAAAAA-0000-0000-0000-000000000001}");
-        user.number(&uh, "Version", 0x0002_ffff);
+        user.number(&uh, "Version", 0xffff_0002);
         let profile = root.path().join("Users/Administrator");
         std::fs::create_dir_all(&profile).unwrap();
         std::fs::write(
@@ -833,7 +781,7 @@ mod tests {
             Some(3)
         );
         assert_eq!(
-            applied("S-1-5-21-1", "State", "G", 0x0004_ffff).half_version(),
+            applied("S-1-5-21-1", "State", "G", 0xffff_0004).half_version(),
             Some(4)
         );
         assert_eq!(

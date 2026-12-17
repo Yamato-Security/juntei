@@ -779,8 +779,8 @@ fn analyse(
     // Writers: every table exists, even when empty.
     let mut writers: Vec<(&'static str, Writer)> = Vec::new();
     if let Some(dir_out) = out {
-        for (table, columns) in tables::ALL {
-            if *table == "Affected" && opts.no_affected {
+        for (table, columns) in tables::all() {
+            if table == "Affected" && opts.no_affected {
                 continue;
             }
             let kind = opts.output_type.unwrap_or(GpoOutputType::Csv);
@@ -831,10 +831,13 @@ fn analyse(
                     None => format!("{half}: {{{cse}}}"),
                 })
                 .collect();
-            let has_settings = folder
-                .settings
-                .iter()
-                .any(|st| st.half == half && st.area != "GPT.INI" && st.problem.is_empty());
+            let has_settings = folder.settings.iter().any(|(r, _)| {
+                sysvol::half_of(r) == half
+                    && !matches!(
+                        r["RecordType"].as_str(),
+                        Some("PolicyMetadata" | "PolicyComment")
+                    )
+            });
             let mut notes = Vec::new();
             if !missing.is_empty() {
                 notes.push(format!(
@@ -1039,31 +1042,19 @@ fn analyse(
             .cloned()
             .or_else(|| f.display_name.clone())
             .unwrap_or_default();
-        for st in &f.settings {
-            for t in &st.tags {
+        for (row, row_tags) in &f.settings {
+            for t in row_tags {
                 *summary.tag_counts.entry(t.clone()).or_default() += 1;
             }
-            setting_rows.push(vec![
-                s(&f.source),
-                s(&f.computer),
-                s(&gpo_label),
-                s(&name),
-                s(&st.half),
-                s(&st.area),
-                s(&st.file),
-                s(&st.item),
-                s(&st.action),
-                s(&st.target),
-                s(&st.value),
-                s(&st.command),
-                s(&st.arguments),
-                s(&st.run_as),
-                s(&st.item_changed),
-                s(&st.targeting),
-                list(&st.tags),
-                s(&st.details),
-                s(&st.problem),
-            ]);
+            // `parse-file group-policy`'s columns, between the computer and GPO name and the tags
+            let mut out = vec![s(&f.computer), s(&name)];
+            out.extend(crate::group_policy::FILE_HEADER.iter().map(|k| match *k {
+                "GPO-GUID" if !gpo_label.is_empty() => s(&gpo_label),
+                "PolicySource" => s(&f.source),
+                k => row[k].clone(),
+            }));
+            out.push(list(row_tags));
+            setting_rows.push(out);
         }
         for fr in &f.files {
             file_rows.push(vec![

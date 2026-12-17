@@ -340,21 +340,27 @@ fn sysvol_logs_and_cross_source_findings() {
         .unwrap();
     assert!(ddcp["Tags"].contains("NoSysvolFolder"));
 
-    let (_, settings) = csv_rows(&out.join("GPO-Settings.csv"));
+    // the rows of parse-file group-policy, with the GPO's name and tags
+    let (header, settings) = csv_rows(&out.join("GPO-Settings.csv"));
+    assert_eq!(header[..3], ["Host", "GPO", "RecordType"]);
+    assert_eq!(header.last().unwrap(), "Tags");
     let task = settings
         .iter()
-        .find(|s| s["Area"] == "Preferences: ScheduledTasks")
+        .find(|s| s["RecordType"] == "Preference" && s["Section"] == "ImmediateTaskV2")
         .unwrap();
     assert_eq!(task["GPO"], "RDP Available");
+    assert_eq!(task["GPO-GUID"], RDP);
+    assert_eq!(task["PolicySource"], "SYSVOL");
     assert_eq!(task["Command"], "powershell.exe");
-    assert_eq!(task["Args"], "-enc AAAA");
-    assert_eq!(task["ItemChanged"], "2020-09-18T22:40:00Z");
+    assert_eq!(task["Parameters"], "-enc AAAA");
+    assert_eq!(task["Changed"], "2020-09-18T22:40:00Z");
     assert_eq!(task["Tags"], "ImmediateTask");
     let script = settings
         .iter()
-        .find(|s| s["Area"] == "Scripts (Startup)")
+        .find(|s| s["RecordType"] == "Script")
         .unwrap();
     assert_eq!(script["Command"], "update.bat");
+    assert_eq!(script["Section"], "Startup");
     let (_, files) = csv_rows(&out.join("GPO-Files.csv"));
     let bat = files
         .iter()
@@ -544,7 +550,6 @@ fn auto_parse_and_super_timeline() {
         .unwrap();
     assert!(text.contains("GPO created"), "{text}");
     assert!(text.contains("GPO versionNumber last changed (replication metadata)"));
-    assert!(text.contains("Group Policy Preferences item changed"));
 
     // JSON output keeps the tables in their own folder, each listed for super-timeline
     let json_out = temp.path().join("parsed-json");

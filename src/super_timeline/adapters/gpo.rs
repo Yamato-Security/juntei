@@ -11,11 +11,11 @@
 // PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
 // and limitations under the RPL.
 
-//! `gpo-analysis` tables. Only times the directory or a computer recorded become events: GPO
-//! and WMI filter creation and change, the last change of each attribute from replication
-//! metadata (which DC, which version), Group Policy Preferences item changes (UTC by
-//! MS-GPPREF) and a computer's applied-GPO keys and last processing. The file times of SYSVOL
-//! copies are those of the collected copy and are left to the $MFT.
+//! `gpo-analysis` tables. Only times the directory recorded become events: GPO and WMI filter
+//! creation and change, and the last change of each attribute from replication metadata (which
+//! DC, which version). The policy files and the computers' Group Policy state are the
+//! `group-policy` and `registry-group-policy` artifacts' events; the file times of SYSVOL copies
+//! are those of the collected copy and are left to the $MFT.
 use super::*;
 
 /// The table a record comes from: `GPO-<Table>[-Source<n>]` of its file name.
@@ -105,87 +105,10 @@ pub(super) fn gpo(b: &mut Builder<'_, '_>) {
                 true,
             );
         }
-        "Settings" => {
-            keep(
-                b,
-                &[
-                    "Source", "Host", "GPO-GUID", "GPO", "Area", "Item", "Action", "Target",
-                    "Command", "Args", "RunAs", "Tags",
-                ],
-            );
-            b.path = text(b.value, &["Target", "File"]);
-            b.id = format!(
-                "Setting:{}:{}:{}:{}",
-                text(b.value, &["Source"]),
-                text(b.value, &["GPO-GUID"]),
-                text(b.value, &["File"]),
-                text(b.value, &["Item"])
-            );
-            b.named(
-                &["ItemChanged"],
-                "Group Policy Preferences item changed",
-                "configuration_change",
-                true,
-            );
-        }
-        "AppliedOnHosts" => {
-            keep(
-                b,
-                &[
-                    "Host",
-                    "Scope",
-                    "ScopeName",
-                    "List",
-                    "Extension",
-                    "GPO-GUID",
-                    "GPO",
-                    "Status",
-                    "AppliedVersion",
-                    "AD-Version",
-                    "VersionStatus",
-                    "Link",
-                ],
-            );
-            b.computer = text(b.value, &["Host"]);
-            b.user = text(b.value, &["Scope"]);
-            b.path = text(b.value, &["GPO", "GPO-GUID"]);
-            b.id = format!(
-                "Applied:{}:{}:{}:{}:{}",
-                text(b.value, &["Host"]),
-                text(b.value, &["Scope"]),
-                text(b.value, &["List"]),
-                text(b.value, &["Extension"]),
-                text(b.value, &["Entry"])
-            );
-            b.named(
-                &["KeyLastWrite"],
-                "Applied-GPO list entry key last written",
-                "registry_key_last_write",
-                true,
-            );
-            // the scope's processing times, once per scope (on its first State entry)
-            if text(b.value, &["List"]) == "State" && text(b.value, &["Entry"]) == "0" {
-                b.id = format!(
-                    "Processing:{}:{}",
-                    text(b.value, &["Host"]),
-                    text(b.value, &["Scope"])
-                );
-                b.named(
-                    &["ProcessingStartTime"],
-                    "Group Policy processing started",
-                    "policy_processing",
-                    true,
-                );
-                b.named(
-                    &["ProcessingEndTime"],
-                    "Group Policy processing ended",
-                    "policy_processing",
-                    true,
-                );
-            }
-        }
-        // links duplicate the Changes rows of gPLink and gPOptions; the other tables hold no
-        // recorded times
+        // Links duplicate the Changes rows of gPLink and gPOptions. Settings and AppliedOnHosts
+        // hold the rows of `parse-file group-policy` and `parse-registry group-policy`, whose
+        // own artifacts put their times in the timeline. The other tables hold no recorded
+        // times.
         _ => {}
     }
 }
