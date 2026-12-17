@@ -159,7 +159,7 @@ kosong (hanya tabel Affected yang dapat dihilangkan bila diminta):
 
 ## Database yang dirty { #a-dirty-database }
 
-Perubahan Kebijakan Grup terbaru mungkin hanya ada di log. Juntei mencari log yang cocok di `Windows\NTDS`, lalu di folder yang disebut registri domain controller (`NTDS\Parameters`), lalu di `Windows\Logs` dan memutar ulang log di memori tanpa mengubah bukti. Jika pemutaran ulang tidak aman atau Anda menggunakan `--no-log-replay`, Juntei membaca halaman asli. Pencarian GUID GPO di log tetap berjalan. GUID saja tidak membuktikan bahwa transaksi telah dikomit.
+Perubahan Kebijakan Grup terbaru mungkin hanya ada di log. Juntei memeriksa folder yang ditentukan oleh registri pengontrol domain (`NTDS\Parameters`) terlebih dahulu, lalu folder yang memuat `ntds.dit` (biasanya `Windows\NTDS`). Jika tidak ada konfigurasi registri yang cocok, Juntei juga dapat menggunakan `Windows\Logs` dan memutar ulang log di memori tanpa mengubah bukti. Jika pemutaran ulang tidak aman atau Anda menggunakan `--no-log-replay`, Juntei membaca halaman asli. Pencarian GUID GPO di log tetap berjalan. GUID saja tidak membuktikan bahwa transaksi telah dikomit.
 
 Untuk mendapatkan salinan yang konsisten, pulihkan salinan seluruh folder di komputer Windows. Jangan pernah
 menjalankan ini pada bukti asli:

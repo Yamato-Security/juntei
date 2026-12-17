@@ -824,6 +824,12 @@ fn stage_volume(
         let quarantine = accepted.iter().any(|(e, _, plan)| {
             matches!(plan, Plan::Directory) && e.name.eq_ignore_ascii_case("Entries")
         });
+        // GPO analysis also inventories arbitrary files (e.g. startup scripts)
+        // under SYSVOL and the host's cached Policies tree, even before copying them.
+        let policy_dir = directory.strip_prefix(root).is_ok_and(|path| {
+            path.components()
+                .any(|c| c.as_os_str().eq_ignore_ascii_case("Policies"))
+        });
         for (entry, relative, plan) in accepted {
             crate::interrupt::check()?;
             let output = directory.join(&entry.name);
@@ -879,10 +885,16 @@ fn stage_volume(
                     }
                     // The parsers that report a source file's own times read them from here,
                     // never from the staged copy.
-                    if has_content
-                        && (crate::lnk::is_lnk_name(&entry.name)
-                            || crate::jump_lists::is_jump_list_name(&entry.name)
-                            || crate::powershell_history::is_history_path(&output))
+                    if policy_dir
+                        || (entry
+                            .name
+                            .get(..3)
+                            .is_some_and(|s| s.eq_ignore_ascii_case("edb"))
+                            && crate::ese_replay::is_log_name(&entry.name))
+                        || has_content
+                            && (crate::lnk::is_lnk_name(&entry.name)
+                                || crate::jump_lists::is_jump_list_name(&entry.name)
+                                || crate::powershell_history::is_history_path(&output))
                     {
                         let result = image.volumes[volume].stat(entry.record).and_then(|stat| {
                             inputs

@@ -125,6 +125,14 @@ fn gpo_names(dir: &model::Directory) -> HashMap<GpoId, String> {
 pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     let no_color = opts.common.no_color;
     let report = |msg: &str| error_msg(no_color, msg);
+    let times =
+        match crate::image_metadata::SourceTimes::load(opts.image_source_metadata.as_deref()) {
+            Ok(times) => times,
+            Err(error) => {
+                report(&error);
+                return 1;
+            }
+        };
     if let Some(sources) = &opts.image_files
         && let Err(e) = crate::image_files::install(sources)
     {
@@ -241,7 +249,13 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     for root in &roots {
         let host = hosts::read_host(root, &root.display().to_string());
         for (dir, key, source) in &host.folders {
-            folders.push(sysvol::read_folder(dir, key, source, &host.computer));
+            folders.push(sysvol::read_folder(
+                dir,
+                key,
+                source,
+                &host.computer,
+                &times,
+            ));
         }
         index.hosts.push(host);
     }
@@ -256,7 +270,7 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
         folders.truncate(cache_count);
         for (path, key) in sysvol {
             let source = sysvol::sysvol_source(&path);
-            folders.push(sysvol::read_folder(&path, &key, &source, ""));
+            folders.push(sysvol::read_folder(&path, &key, &source, "", &times));
         }
         let out_dir = opts.output.as_ref().map(|out| {
             if databases.len() == 1 {
@@ -282,6 +296,7 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
             &index,
             out_dir.as_deref(),
             opts,
+            &times,
             &mut summary,
         ) {
             Ok(()) => summary.databases += 1,
@@ -311,7 +326,10 @@ fn sysvol_controller(
             return found.next().is_none().then_some(i);
         }
         if roots.contains(parent) {
-            break;
+            // SYSVOL can be on the system disk while ntds.dit is on another disk.
+            // Cross the host boundary only for its own registered database.
+            let db = ese_replay::external_database(parent)?;
+            return databases.iter().position(|path| path == &db);
         }
     }
     None
@@ -483,12 +501,13 @@ fn analyse(
     hosts: &HostIndex,
     out: Option<&Path>,
     opts: &GpoAnalysisOptions,
+    times: &crate::image_metadata::SourceTimes,
     summary: &mut Summary,
 ) -> Result<(), String> {
     let mapped = open(path)?;
     let data = mapped.bytes();
     let mut header = ntds::header(data);
-    let mut logs = translog::find(path);
+    let mut logs = translog::find(path, times);
     let opened = ese_replay::open(data, path, !opts.no_log_replay).map_err(|e| e.to_string())?;
     if let Some(h) = &mut header {
         let (min, max) = opened.db.header.log_generations_required;
@@ -1417,7 +1436,7 @@ fn write_report(
                 opt(l.generation),
                 Json::from(l.size),
                 opt(l.modified.clone()),
-                s(l.path.display().to_string()),
+                s(ese_replay::report_path(&l.path)),
             ]
         })
         .collect();
@@ -2010,12 +2029,14 @@ mod tests {
                 &guid_key(DDP),
                 "SYSVOL",
                 "",
+                &crate::image_metadata::SourceTimes::load(None).unwrap(),
             ),
             sysvol::read_folder(
                 &default_gpo_folder(&policies, DDCP, 1),
                 &guid_key(DDCP),
                 "SYSVOL",
                 "",
+                &crate::image_metadata::SourceTimes::load(None).unwrap(),
             ),
         ];
         // the Group Policy cache of a child.corp.local computer
@@ -2027,6 +2048,7 @@ mod tests {
             &guid_key(DDP),
             "GP cache on PC9",
             "PC9",
+            &crate::image_metadata::SourceTimes::load(None).unwrap(),
         ));
         assert!(folders.iter().all(|f| f.problems.is_empty()));
 

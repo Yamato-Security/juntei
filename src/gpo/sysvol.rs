@@ -169,10 +169,9 @@ pub fn sysvol_source(path: &Path) -> String {
     }
 }
 
-fn time(t: std::io::Result<std::time::SystemTime>) -> Option<String> {
-    let t = t.ok()?;
+fn time(t: std::time::SystemTime) -> String {
     let d: chrono::DateTime<chrono::Utc> = t.into();
-    Some(d.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, true))
+    d.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, true)
 }
 
 fn sha256(path: &Path) -> Result<String, String> {
@@ -192,7 +191,13 @@ fn sha256(path: &Path) -> Result<String, String> {
 
 /// Read a GPO folder: list its files, and read its policy files with `parse-file
 /// group-policy`'s parser.
-pub fn read_folder(dir: &Path, gpo_key: &str, source: &str, computer: &str) -> Folder {
+pub fn read_folder(
+    dir: &Path,
+    gpo_key: &str,
+    source: &str,
+    computer: &str,
+    times: &crate::image_metadata::SourceTimes,
+) -> Folder {
     let mut folder = Folder {
         path: dir.to_path_buf(),
         gpo_key: gpo_key.to_owned(),
@@ -242,13 +247,21 @@ pub fn read_folder(dir: &Path, gpo_key: &str, source: &str, computer: &str) -> F
             .as_ref()
             .map(|m| crate::image_files::len(&path, m.len()))
             .unwrap_or(0);
+        let [created, modified, accessed] = meta
+            .as_ref()
+            .map_err(|e| e.to_string())
+            .and_then(|m| times.for_file(&path, m))
+            .unwrap_or_else(|error| {
+                folder.problems.push(format!("{relative}: {error}"));
+                [None; 3]
+            });
         let mut row = FileRow {
             folder: dir.display().to_string(),
             path: relative.clone(),
             size,
-            created: meta.as_ref().ok().and_then(|m| time(m.created())),
-            modified: meta.as_ref().ok().and_then(|m| time(m.modified())),
-            accessed: meta.as_ref().ok().and_then(|m| time(m.accessed())),
+            created: created.map(time),
+            modified: modified.map(time),
+            accessed: accessed.map(time),
             ..FileRow::default()
         };
         if size <= MAX_HASHED_FILE {
@@ -460,6 +473,33 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    #[test]
+    fn gpo_times_come_from_the_image_even_for_on_demand_files() {
+        use crate::image_metadata::{Snapshot, SourceTimes};
+        let dir = tempfile::tempdir().unwrap();
+        let gpo = dir.path().join("policy");
+        fs::create_dir(&gpo).unwrap();
+        let script = gpo.join("startup.cmd");
+        fs::write(&script, "echo hello").unwrap();
+        let mut snapshot = Snapshot::default();
+        let epoch = 116_444_736_000_000_000;
+        snapshot
+            .insert(&script, [epoch, epoch + 10_000_000, 0])
+            .unwrap();
+        let metadata = dir.path().join("snapshot.json");
+        fs::write(&metadata, serde_json::to_vec(&snapshot).unwrap()).unwrap();
+        let times = SourceTimes::load(Some(&metadata)).unwrap();
+        let folder = read_folder(&gpo, "gpo", "SYSVOL", "", &times);
+        let row = &folder.files[0];
+        assert_eq!(row.created.as_deref(), Some("1970-01-01T00:00:00Z"));
+        assert_eq!(row.modified.as_deref(), Some("1970-01-01T00:00:01Z"));
+        assert_eq!(row.accessed, None);
+        fs::write(gpo.join("unrecorded.cmd"), "echo missing").unwrap();
+        let folder = read_folder(&gpo, "gpo", "SYSVOL", "", &times);
+        assert!(folder.problems.iter().any(|p| p.contains("unrecorded.cmd")));
+        assert_eq!(folder.files[1].created, None);
+    }
+
     fn utf16(s: &str) -> Vec<u8> {
         let mut out = vec![0xff, 0xfe];
         out.extend(s.encode_utf16().flat_map(u16::to_le_bytes));
@@ -528,7 +568,13 @@ mod tests {
         );
         assert_eq!(sysvol_source(&found[1].0), "SYSVOL (DfsrPrivate copy)");
         assert_eq!(find_gpo_folders(&gpo).len(), 1);
-        let folder = read_folder(&gpo, "11111111-1111-1111-1111-111111111111", "SYSVOL", "");
+        let folder = read_folder(
+            &gpo,
+            "11111111-1111-1111-1111-111111111111",
+            "SYSVOL",
+            "",
+            &crate::image_metadata::SourceTimes::load(None).unwrap(),
+        );
         assert!(folder.problems.is_empty(), "{:?}", folder.problems);
         assert_eq!(folder.version, Some(65539));
         assert_eq!(folder.display_name.as_deref(), Some("New GPO"));
@@ -588,7 +634,13 @@ mod tests {
         let found = find_gpo_folders(root.path());
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].1, "6AC1786C-016F-11D2-945F-00C04FB984F9");
-        let folder = read_folder(&found[0].0, &found[0].1, "SYSVOL", "");
+        let folder = read_folder(
+            &found[0].0,
+            &found[0].1,
+            "SYSVOL",
+            "",
+            &crate::image_metadata::SourceTimes::load(None).unwrap(),
+        );
         assert!(folder.problems.is_empty(), "{:?}", folder.problems);
         assert_eq!(folder.domain, "corp.local");
         assert_eq!(folder.version, Some(1));
@@ -613,7 +665,13 @@ mod tests {
             utf16("[Unicode]\r\nUnicode=yes\r\n[Version]\r\nsignature=\"$CHICAGO$\"\r\nRevision=1\r\n"),
         )
         .unwrap();
-        let folder = read_folder(&found[0].0, &found[0].1, "SYSVOL", "");
+        let folder = read_folder(
+            &found[0].0,
+            &found[0].1,
+            "SYSVOL",
+            "",
+            &crate::image_metadata::SourceTimes::load(None).unwrap(),
+        );
         assert!(folder.implied.is_empty());
         assert!(!folder.settings.iter().any(|(r, _)| is_setting(r)));
     }

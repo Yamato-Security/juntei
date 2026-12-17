@@ -508,6 +508,10 @@ pub enum GpoOutputType {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct GpoAnalysisOptions {
+    /// Internal: original timestamps of staged disk image files.
+    #[arg(long, hide = true)]
+    pub image_source_metadata: Option<PathBuf>,
+
     /// Internal: the disk images of staged files that were not copied, read on demand.
     #[arg(long = "image-files", hide = true)]
     pub image_files: Option<PathBuf>,

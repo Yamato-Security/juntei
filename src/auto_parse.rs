@@ -652,8 +652,11 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     let inventories: Vec<InputInventory> = hosts
         .iter()
         .map(|host| {
-            let mut inventory =
-                InputInventory::scan(&host.root, images.map(|images| &images.placeholders));
+            let mut inventory = InputInventory::for_host(
+                &host.root,
+                &evidence,
+                images.map(|images| &images.placeholders),
+            );
             if let Some(images) = images {
                 for index in images
                     .indexes
@@ -1483,8 +1486,20 @@ fn build_tasks(
             |artifact: &'static str, command: &[&str], shape: OutputShape, extra: &[&str]| {
                 let output = task_output(&data_dir, artifact, opts.output_type, shape);
                 let mut args: Vec<OsString> = command.iter().map(OsString::from).collect();
-                args.push("-d".into());
-                args.push(root.clone().into_os_string());
+                if artifact == "gpo-analysis"
+                    && let Some(db) = &inputs.external_ntds
+                {
+                    // Use only this DC's registered file, keeping its SYSVOL on the system volume.
+                    args.extend([
+                        "-f".into(),
+                        dot_relative(evidence, db).into_os_string(),
+                        "--sysvol".into(),
+                        root.clone().into_os_string(),
+                    ]);
+                } else {
+                    args.push("-d".into());
+                    args.push(root.clone().into_os_string());
+                }
                 args.push("-o".into());
                 args.push(
                     task_output(&parser_data_dir, artifact, opts.output_type, shape)
@@ -1531,8 +1546,10 @@ fn build_tasks(
                         args.push("--collage-only".into());
                     }
                 }
-                if matches!(artifact, "lnk" | "jump-lists" | "powershell-history")
-                    && let Some(path) = &opts.image_source_metadata
+                if matches!(
+                    artifact,
+                    "lnk" | "jump-lists" | "powershell-history" | "gpo-analysis"
+                ) && let Some(path) = &opts.image_source_metadata
                 {
                     args.push("--image-source-metadata".into());
                     args.push(path.clone().into_os_string());
@@ -1946,9 +1963,29 @@ struct InputInventory {
     mfts: Vec<PathBuf>,
     journals: Vec<PathBuf>,
     logfiles: Vec<PathBuf>,
+    external_ntds: Option<PathBuf>,
 }
 
 impl InputInventory {
+    fn for_host(
+        root: &Path,
+        evidence: &Path,
+        placeholders: Option<&HashMap<PathBuf, u64>>,
+    ) -> Self {
+        let mut inventory = Self::scan(root, placeholders);
+        if !inventory.sizes.contains_key("gpo-analysis")
+            && root != evidence
+            && let Some(db) = crate::ese_replay::external_database(root)
+            && db.starts_with(evidence)
+        {
+            let size = db.metadata().map_or(0, |m| m.len());
+            inventory.add_size("gpo-analysis", size);
+            inventory.total = inventory.total.saturating_add(size);
+            inventory.external_ntds = Some(db);
+        }
+        inventory
+    }
+
     /// `placeholders`: the sizes in their images of disk-image files that were not copied
     /// (canonical paths of empty placeholder files).
     fn scan(root: &Path, placeholders: Option<&HashMap<PathBuf, u64>>) -> Self {
@@ -2880,6 +2917,64 @@ fn normalize_absolute(path: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_registered_database_is_read_on_another_drive() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        use clap::Parser;
+        let case = tempfile::tempdir().unwrap();
+        let evidence = case.path().join("evidence");
+        let system = evidence.join("DC01/C");
+        let config = system.join("Windows/System32/config");
+        let database = evidence.join("DC01/D/Directory/ntds.dit");
+        fs::create_dir_all(&config).unwrap();
+        fs::create_dir_all(database.parent().unwrap()).unwrap();
+        fs::write(&database, b"test database").unwrap();
+        fs::write(evidence.join("DC01/D/ntds.dit"), b"unrelated").unwrap();
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"D:\Directory\ntds.dit",
+        );
+        fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let hosts = discover_hosts(&evidence, 10).unwrap();
+        assert_eq!(hosts.len(), 1);
+        let input = InputInventory::for_host(&hosts[0].root, &evidence, None);
+        assert_eq!(input.external_ntds.as_deref(), Some(database.as_path()));
+        assert_eq!(input.sizes["gpo-analysis"], 13);
+        // A user selecting just the system drive did not select its siblings.
+        assert!(
+            InputInventory::for_host(&system, &system, None)
+                .external_ntds
+                .is_none()
+        );
+        let output = case.path().join("output");
+        let cli = crate::cli::Cli::parse_from([
+            "juntei",
+            "auto-parse",
+            "-d",
+            evidence.to_str().unwrap(),
+            "-o",
+            output.to_str().unwrap(),
+            "--no-log-replay",
+        ]);
+        let crate::cli::Commands::AutoParse(opts) = cli.cmd else {
+            unreachable!()
+        };
+        let tasks = build_tasks(&hosts, &[input], &opts, &evidence, &output).unwrap();
+        let gpo = tasks.iter().find(|t| t.artifact == "gpo-analysis").unwrap();
+        let arg = |name: &str| {
+            gpo.args
+                .iter()
+                .position(|a| a == name)
+                .map(|i| Path::new(&gpo.args[i + 1]))
+        };
+        assert_eq!(arg("-f"), Some(Path::new("./DC01/D/Directory/ntds.dit")));
+        assert_eq!(arg("--sysvol"), Some(Path::new("./DC01/C")));
+        assert!(gpo.args.iter().any(|a| a == "--no-log-replay"));
+    }
 
     #[test]
     fn super_timeline_supports_every_scheduled_parser_artifact() {

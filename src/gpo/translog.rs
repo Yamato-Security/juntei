@@ -43,7 +43,7 @@ pub struct LogFile {
 
 /// Materialize candidate logs for the ESE reader and for independent GUID searches.
 /// Some collections have a separate Windows/Logs beside Windows/NTDS.
-pub fn find(database: &Path) -> Vec<LogFile> {
+pub fn find(database: &Path, times: &crate::image_metadata::SourceTimes) -> Vec<LogFile> {
     let mut out = Vec::new();
     for path in crate::ese_replay::log_files(database) {
         let name = path
@@ -89,10 +89,12 @@ pub fn find(database: &Path) -> Vec<LogFile> {
         out.push(LogFile {
             name,
             size,
-            modified: meta.and_then(|m| m.modified().ok()).map(|t| {
-                chrono::DateTime::<chrono::Utc>::from(t)
-                    .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
-            }),
+            modified: meta
+                .and_then(|m| times.for_file(&path, &m).ok()?[1])
+                .map(|t| {
+                    chrono::DateTime::<chrono::Utc>::from(t)
+                        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+                }),
             role,
             generation,
             path,
@@ -249,7 +251,10 @@ pub fn scan(logs: &[LogFile], keys: &[String]) -> (Vec<Hit>, Vec<String>) {
         let mut file = match fs::File::open(&log.path) {
             Ok(f) => f,
             Err(e) => {
-                problems.push(format!("{}: {e}", log.path.display()));
+                problems.push(format!(
+                    "{}: {e}",
+                    crate::ese_replay::report_path(&log.path)
+                ));
                 continue;
             }
         };
@@ -266,7 +271,10 @@ pub fn scan(logs: &[LogFile], keys: &[String]) -> (Vec<Hit>, Vec<String>) {
                 Ok(0) => break,
                 Ok(n) => n,
                 Err(e) => {
-                    problems.push(format!("{}: {e}", log.path.display()));
+                    problems.push(format!(
+                        "{}: {e}",
+                        crate::ese_replay::report_path(&log.path)
+                    ));
                     break;
                 }
             };
@@ -327,7 +335,10 @@ mod tests {
         std::fs::write(dir.path().join("edb.chk"), [0u8; 16]).unwrap();
         std::fs::write(dir.path().join("edbres00001.jrs"), utf16(&key)).unwrap();
         std::fs::write(dir.path().join("notes.log"), utf16(&key)).unwrap();
-        let logs = find(&db);
+        let logs = find(
+            &db,
+            &crate::image_metadata::SourceTimes::load(None).unwrap(),
+        );
         let names: Vec<(&str, &str, Option<u32>)> = logs
             .iter()
             .map(|l| (l.name.as_str(), l.role, l.generation))

@@ -142,7 +142,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Dirty 資料庫 { #a-dirty-database }
 
-最新的群組原則變更可能只存在於記錄中。Juntei 依序在 `Windows\NTDS`、網域控制站登錄（`NTDS\Parameters`）指定的資料夾和 `Windows\Logs` 尋找相符的記錄，在記憶體中重播，保留原始證據。若無法安全重播或指定 `--no-log-replay`，Juntei 會讀取原始頁面，並繼續在記錄中搜尋 GPO 的 GUID。僅憑 GUID 無法證明交易已認可。
+最新的群組原則變更可能只存在於記錄中。Juntei 先檢查網域控制站登錄（`NTDS\Parameters`）指定的資料夾，再檢查 `ntds.dit` 所在的資料夾（通常是 `Windows\NTDS`）。若無相符的登錄設定，也會檢查 `Windows\Logs`。Juntei 尋找相符的記錄，在記憶體中重播，保留原始證據。若無法安全重播或指定 `--no-log-replay`，Juntei 會讀取原始頁面，並繼續在記錄中搜尋 GPO 的 GUID。僅憑 GUID 無法證明交易已認可。
 
 若要取得一致的副本，請在 Windows 電腦上對整個資料夾的副本進行復原。絕對不要對原始證據執行此操作：
 

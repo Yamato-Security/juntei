@@ -40,6 +40,25 @@ use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
 mod ntds;
+pub(crate) use ntds::external_database;
+
+pub(crate) fn registry_inputs(database: &Path) -> Vec<PathBuf> {
+    ntds::registry_inputs(database)
+}
+
+fn is_ntds_database(path: &Path) -> bool {
+    path.file_name()
+        .is_some_and(|n| n.eq_ignore_ascii_case("ntds.dit"))
+}
+
+/// The discovery paths are canonical, but an auto-parse report must remain portable.
+pub(crate) fn report_path(path: &Path) -> String {
+    if std::env::var_os(REPORT_ENV).is_some() {
+        crate::auto_parse::shown(path)
+    } else {
+        path.display().to_string()
+    }
+}
 
 /// Before the JSON of a replay a parser run by auto-parse writes to stderr, one line per dirty
 /// database, for the manifest's `EseLogReplay`.
@@ -328,8 +347,81 @@ struct Placement {
     named_by: Option<String>,
 }
 
-/// Only fall back when the primary location has no matching log stream. Never combine
-/// generations from different folders. The ESE reader verifies stream signatures.
+/// Probe the headers before reading entire streams. A valid checkpoint by itself is
+/// insufficient: LogSet::for_database can otherwise return the unrelated logs next to it.
+fn registered_stream<'a>(
+    folders: &'a ntds::Folders,
+    header: &ese::Header,
+) -> io::Result<Option<(&'a Path, String)>> {
+    let mut selected: Option<(&Path, String)> = None;
+    for dir in &folders.logs {
+        for file in std::fs::read_dir(dir)? {
+            let file = file?;
+            let name = file.file_name();
+            let Some(name) = name.to_str() else { continue };
+            let Some(base) = name
+                .get(..3)
+                .filter(|b| b.bytes().all(|c| c.is_ascii_alphanumeric()))
+            else {
+                continue;
+            };
+            if !matches!(
+                LogName::classify(name, base),
+                Some(LogName::Current | LogName::Generation(_))
+            ) || !file.file_type()?.is_file()
+                || !LogFileHeader::parse(&prefix(&file.path(), SEGMENT_SIZE as u64)?)
+                    .is_ok_and(|log| log.signature == header.log_signature)
+            {
+                continue;
+            }
+            if let Some((other, other_base)) = &selected {
+                if *other != dir || !other_base.eq_ignore_ascii_case(base) {
+                    return Err(io::Error::other(
+                        "multiple matching NTDS log streams in the registered locations; select one with -l",
+                    ));
+                }
+            } else {
+                selected = Some((dir, base.to_owned()));
+            }
+        }
+    }
+    Ok(selected)
+}
+
+/// DSA Working Directory can be separate even when the logs and ntds.dit are together.
+/// Read only matching checkpoint headers, without loading a second set of log files.
+fn registered_checkpoint(
+    dirs: &[PathBuf],
+    header: &ese::Header,
+) -> io::Result<Option<(PathBuf, String, Vec<u8>)>> {
+    let mut found = None;
+    for dir in dirs {
+        for entry in std::fs::read_dir(dir)? {
+            let entry = entry?;
+            if !entry.file_name().eq_ignore_ascii_case("edb.chk") || !entry.file_type()?.is_file() {
+                continue;
+            }
+            let bytes = prefix(&entry.path(), CHECKPOINT_BYTES)?;
+            if ese::log::Checkpoint::parse(&bytes)
+                .is_ok_and(|c| c.signature == header.log_signature)
+            {
+                if found.is_some() {
+                    return Err(io::Error::other(
+                        "multiple matching NTDS checkpoints in the registered working directories",
+                    ));
+                }
+                found = Some((
+                    dir.clone(),
+                    entry.file_name().to_string_lossy().into_owned(),
+                    bytes,
+                ));
+            }
+        }
+    }
+    Ok(found)
+}
+
+/// Use one stream only, with an explicit directory taking priority over discovery.
 fn log_set(
     path: &Path,
     explicit: Option<&Path>,
@@ -337,89 +429,56 @@ fn log_set(
 ) -> io::Result<(Option<LogSet<'static>>, Placement)> {
     let folder = directory_of(path);
     let search = explicit.unwrap_or(&folder);
-    let local = LogSet::for_database(search, header)?;
-    if !local.as_ref().is_none_or(LogSet::is_empty) {
-        return Ok((local, Placement::default()));
-    }
-    if let Some(set) = jtx_set(search, header)? {
-        return Ok((Some(set), Placement::default()));
-    }
-    if explicit.is_some() {
-        return Ok((local, Placement::default()));
-    }
-    // A domain controller's registry names its log and checkpoint folders.
-    if let Some(found) = ntds::folders(path) {
-        let mut sets = Vec::new();
-        for dir in &found.logs {
-            if !same_folder(dir, &folder)
-                && let Some(set) = LogSet::for_database(dir, header)?
-                && !set.is_empty()
-            {
-                sets.push((dir.clone(), set));
-            }
-        }
-        // Two folders with the database's log stream: neither is chosen.
-        if sets.len() == 1
-            && let Some((dir, mut set)) = sets.pop()
-        {
-            let mut placement = Placement {
-                logs: Some(dir.clone()),
-                checkpoint: set.checkpoint_name().map(|_| dir),
-                named_by: Some(found.named_by()),
-            };
-            if set.checkpoint_name().is_none() {
-                for working in found.working.iter().chain([&folder]) {
-                    if let Some(name) = checkpoint_in(working, header, local.as_ref(), &folder)? {
-                        // Read just the primary and shadow checkpoint pages, like LogSet.
-                        let bytes = prefix(&working.join(&name), CHECKPOINT_BYTES)?;
-                        set.set_checkpoint(name, bytes);
-                        if !same_folder(working, &folder) {
-                            placement.checkpoint = Some(working.clone());
-                        }
-                        break;
-                    }
-                }
-            }
-            return Ok((Some(set), placement));
-        }
-    }
-    if let Some(other) = ntds_logs(path)
-        && let Some(mut found) = LogSet::for_database(&other, header)?
-        && !found.is_empty()
+    let registered = explicit.is_none().then(|| ntds::folders(path)).flatten();
+    let mut placement = Placement::default();
+    let mut set = if let Some(found) = &registered
+        && let Some((dir, base)) = registered_stream(found, header)?
     {
-        let mut placement = Placement {
-            logs: Some(other.clone()),
-            checkpoint: found.checkpoint_name().map(|_| other.clone()),
-            named_by: None,
-        };
-        if found.checkpoint_name().is_none()
-            && let Some(checkpoint) = local.as_ref().and_then(LogSet::checkpoint_name)
+        let stream = LogSet::from_directory(dir, &base)?;
+        if !same_folder(dir, &folder) {
+            placement.logs = Some(dir.to_path_buf());
+            placement.named_by = Some(found.named_by());
+        }
+        Some(stream)
+    } else {
+        let local = LogSet::for_database(search, header)?;
+        if local.as_ref().is_none_or(LogSet::is_empty)
+            && let Some(set) = jtx_set(search, header)?
         {
-            // Read just the primary and shadow checkpoint pages, like LogSet.
-            let bytes = prefix(&folder.join(checkpoint), CHECKPOINT_BYTES)?;
-            found.set_checkpoint(checkpoint, bytes);
+            return Ok((Some(set), Placement::default()));
+        }
+        if explicit.is_some() {
+            return Ok((local, Placement::default()));
+        }
+        if local.as_ref().is_none_or(LogSet::is_empty)
+            && registered.is_none()
+            && let Some(other) = ntds_logs(path)
+            && let Some(stream) = LogSet::for_database(&other, header)?
+            && !stream.is_empty()
+        {
+            placement.logs = Some(other);
+            Some(stream)
+        } else {
+            local
+        }
+    };
+
+    if let Some(stream) = set.as_mut().filter(|s| !s.is_empty()) {
+        placement.checkpoint = placement.logs.clone();
+        if let Some(found) = &registered
+            && let Some((dir, name, bytes)) = registered_checkpoint(&found.working, header)?
+        {
+            stream.set_checkpoint(name, bytes);
+            placement.checkpoint = Some(dir);
+        } else if placement.logs.is_some()
+            && stream.checkpoint_name().is_none()
+            && let Some((_, name, bytes)) = registered_checkpoint(&[folder], header)?
+        {
+            stream.set_checkpoint(name, bytes);
             placement.checkpoint = None;
         }
-        return Ok((Some(found), placement));
     }
-    Ok((local, Placement::default()))
-}
-
-/// The name of the database's checkpoint in `dir`: the one already found in the database's
-/// folder (`local`), else one whose signature is the database's.
-fn checkpoint_in(
-    dir: &Path,
-    header: &ese::Header,
-    local: Option<&LogSet<'_>>,
-    folder: &Path,
-) -> io::Result<Option<String>> {
-    if same_folder(dir, folder) {
-        return Ok(local.and_then(LogSet::checkpoint_name).map(str::to_owned));
-    }
-    Ok(LogSet::for_database(dir, header)?
-        .as_ref()
-        .and_then(LogSet::checkpoint_name)
-        .map(str::to_owned))
+    Ok((set, placement))
 }
 
 /// Whether two paths are the same folder.
@@ -516,7 +575,7 @@ fn shown_in(dir: Option<&Path>, folder: &Path, name: &str) -> String {
         Some(last) if dir_full.parent().is_some() && dir_full.parent() == folder_full.parent() => {
             format!("../{}/{name}", last.to_string_lossy())
         }
-        _ => dir.join(name).display().to_string(),
+        _ => report_path(&dir.join(name)),
     }
 }
 

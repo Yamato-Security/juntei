@@ -162,7 +162,7 @@ leer ist (nur die Tabelle Affected kann auf Wunsch weggelassen werden):
 
 ## Eine „dirty“ Datenbank { #a-dirty-database }
 
-Die neuesten Änderungen an Gruppenrichtlinien können nur in den Protokollen stehen. Juntei sucht passende Protokolle zuerst in `Windows\NTDS`, dann in den Ordnern, die die Registrierung des Domänencontrollers nennt (`NTDS\Parameters`), und zuletzt in `Windows\Logs`. Die Wiedergabe erfolgt im Arbeitsspeicher, ohne das Beweismaterial zu verändern. Ist eine sichere Wiedergabe nicht möglich oder ist `--no-log-replay` gesetzt, liest Juntei die ursprünglichen Seiten. Die Suche nach GPO-GUIDs in den Protokollen läuft trotzdem. Eine GUID allein belegt keinen Transaktionsabschluss.
+Die neuesten Änderungen an Gruppenrichtlinien können nur in den Protokollen stehen. Juntei prüft zuerst die in der Registrierung des Domänencontrollers angegebenen Ordner (`NTDS\Parameters`), dann den Ordner von `ntds.dit` (meist `Windows\NTDS`). Ohne passende Registrierungseinträge kommt auch `Windows\Logs` infrage. Die Wiedergabe erfolgt im Arbeitsspeicher, ohne das Beweismaterial zu verändern. Ist eine sichere Wiedergabe nicht möglich oder ist `--no-log-replay` gesetzt, liest Juntei die ursprünglichen Seiten. Die Suche nach GPO-GUIDs in den Protokollen läuft trotzdem. Eine GUID allein belegt keinen Transaktionsabschluss.
 
 Um eine konsistente Kopie zu erhalten, stellen Sie eine Kopie des gesamten Ordners auf einem Windows-Computer wieder
 her. Führen Sie dies niemals auf den Originalbeweisen aus:

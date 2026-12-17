@@ -162,7 +162,7 @@ empty (only the Affected table can be left out on request):
 
 ## A dirty database { #a-dirty-database }
 
-Recent Group Policy changes can exist only in the logs. Juntei looks for matching logs in `Windows\NTDS`, in the folders the domain controller's registry names (`NTDS\Parameters`) and then in `Windows\Logs`. It replays them in memory and leaves the evidence unchanged. If replay is unsafe or you use `--no-log-replay`, Juntei reads the original pages. It still searches the logs for GPO GUIDs. A GUID alone does not establish that a transaction committed.
+Recent Group Policy changes can exist only in the logs. Juntei first checks the folders named in the domain controller’s registry (`NTDS\Parameters`), then the folder containing `ntds.dit` (usually `Windows\NTDS`). Without a matching registry configuration, it can also use `Windows\Logs`. It replays them in memory and leaves the evidence unchanged. If replay is unsafe or you use `--no-log-replay`, Juntei reads the original pages. It still searches the logs for GPO GUIDs. A GUID alone does not establish that a transaction committed.
 
 To get a consistent copy, recover a copy of the whole folder on a Windows computer. Never run
 this on the original evidence:

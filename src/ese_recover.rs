@@ -54,6 +54,7 @@ pub fn run(opts: &EseRecoverOptions) -> i32 {
     let inputs = || {
         let mut inputs = vec![database.clone()];
         inputs.extend(ese_replay::log_files(database));
+        inputs.extend(ese_replay::registry_inputs(database));
         if opts.logs.is_some() {
             inputs.extend(ese_replay::log_files_in(&logs));
         }

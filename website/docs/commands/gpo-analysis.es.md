@@ -160,7 +160,7 @@ Cada ejecución escribe las mismas 13 tablas, `GPO-<Table>.csv` (o `.json` o `.j
 
 ## Una base de datos sucia { #a-dirty-database }
 
-Es posible que los últimos cambios de directiva de grupo solo figuren en los registros. Juntei busca los registros correspondientes en `Windows\NTDS`, después en las carpetas que indica el Registro del controlador de dominio (`NTDS\Parameters`) y por último en `Windows\Logs`. Los reproduce en memoria sin modificar las evidencias. Si no es seguro reproducirlos o se usa `--no-log-replay`, Juntei lee las páginas originales. En ambos casos busca los GUID de los GPO en los registros. Un GUID por sí solo no demuestra que una transacción se haya confirmado.
+Es posible que los últimos cambios de directiva de grupo solo figuren en los registros. Juntei busca primero en las carpetas que indica el Registro del controlador de dominio (`NTDS\Parameters`) y después junto a `ntds.dit` (normalmente en `Windows\NTDS`). Si no encuentra una configuración de Registro que corresponda a la base de datos, también puede usar `Windows\Logs`. Los reproduce en memoria sin modificar las evidencias. Si no es seguro reproducirlos o se usa `--no-log-replay`, Juntei lee las páginas originales. En ambos casos busca los GUID de los GPO en los registros. Un GUID por sí solo no demuestra que una transacción se haya confirmado.
 
 Para obtener una copia coherente, recupere una copia de la carpeta completa en un equipo Windows. No ejecute nunca
 esto sobre las evidencias originales:

@@ -163,7 +163,7 @@ alguma delas está vazia (apenas a tabela Affected pode ser omitida, se solicita
 
 ## Um banco de dados sujo { #a-dirty-database }
 
-As alterações mais recentes na Política de Grupo podem estar apenas nos logs. O Juntei procura os logs correspondentes em `Windows\NTDS`, depois nas pastas indicadas pelo Registro do controlador de domínio (`NTDS\Parameters`) e por fim em `Windows\Logs`. Ele os reproduz na memória sem alterar as evidências. Se a reprodução não for segura ou você usar `--no-log-replay`, o Juntei lê as páginas originais. A busca pelos GUIDs dos GPOs nos logs continua. Um GUID por si só não comprova que a transação foi confirmada.
+As alterações mais recentes na Política de Grupo podem estar apenas nos logs. O Juntei verifica primeiro as pastas indicadas pelo Registro do controlador de domínio (`NTDS\Parameters`) e depois a pasta de `ntds.dit` (normalmente `Windows\NTDS`). Se não houver configuração correspondente no Registro, também pode usar `Windows\Logs`. Ele os reproduz na memória sem alterar as evidências. Se a reprodução não for segura ou você usar `--no-log-replay`, o Juntei lê as páginas originais. A busca pelos GUIDs dos GPOs nos logs continua. Um GUID por si só não comprova que a transação foi confirmada.
 
 Para obter uma cópia consistente, recupere uma cópia da pasta inteira em um computador Windows. Nunca
 execute isto na evidência original:

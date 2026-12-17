@@ -33,7 +33,7 @@ const LOGS: &str = "Database log files path";
 const WORKING: &str = "DSA Working Directory";
 
 /// How many folders above the database's are searched for the system's `SYSTEM` hive.
-const MAX_UP: usize = 4;
+const MAX_UP: usize = 32;
 /// A folder with more subfolders than this isn't a collection's set of volume folders.
 const MAX_VOLUMES: usize = 64;
 
@@ -57,7 +57,7 @@ impl Folders {
         format!(
             "\"{LOGS}\" {} (NTDS\\Parameters in {})",
             self.logs_value,
-            self.hive.display()
+            super::report_path(&self.hive)
         )
     }
 }
@@ -65,10 +65,7 @@ impl Folders {
 /// The folders a domain controller's registry names for its `ntds.dit` at `database`, when the
 /// collection holds that system's `SYSTEM` hive and names it. Read once per database.
 pub fn folders(database: &Path) -> Option<Folders> {
-    if !database
-        .file_name()
-        .is_some_and(|name| name.eq_ignore_ascii_case("ntds.dit"))
-    {
+    if !super::is_ntds_database(database) {
         return None;
     }
     static CACHE: OnceLock<Mutex<HashMap<PathBuf, Option<Folders>>>> = OnceLock::new();
@@ -106,12 +103,18 @@ fn canonical(path: &Path) -> PathBuf {
 fn find(database: &Path) -> Option<Folders> {
     let (hive, system) = system_hive(database)?;
     let values = parameters(&hive)?;
-    let logs_value = values.logs?;
+    let logs_value = values.logs.unwrap_or_default();
     // Trust the hive only for the ntds.dit it names: collected at that path, under a volume
     // folder of the same collection as the hive's.
     let (letter, parts) = split_drive(values.database.as_deref()?)?;
     let volume = strip_suffix(database, &parts)?;
-    if volume != system && volume.parent() != system.parent() {
+    if letter_of(&volume).is_some_and(|actual| actual != letter)
+        || (volume != system
+            && (!is_volume(&volume)
+                || !is_volume(&system)
+                || volume.parent() != system.parent()
+                || letter_of(&system) == Some(letter)))
+    {
         return None;
     }
     let layout = Layout::new((volume, letter), &hive, &system);
@@ -129,6 +132,38 @@ fn find(database: &Path) -> Option<Folders> {
     })
 }
 
+/// A host discovered from C/Windows can have its directory database on D:.
+/// Look up only the file the registry names, without widening a scan to the parent
+/// of this host. This also avoids assigning a database from another collection.
+pub(crate) fn external_database(system: &Path) -> Option<PathBuf> {
+    if !subfolders(volume_parent(system)?)
+        .iter()
+        .any(|v| v != system && is_volume(v))
+    {
+        return None;
+    }
+    let hive = hive_in(system)?;
+    let (letter, mut parts) = split_drive(&parameters(&hive)?.database?)?;
+    let filename = parts.pop()?;
+    if !filename.eq_ignore_ascii_case("ntds.dit") || letter_of(system) == Some(letter) {
+        return None;
+    }
+    let layout = Layout::system(&hive, system);
+    let mut candidates = layout
+        .drive_paths(letter, &parts)
+        .into_iter()
+        .filter_map(|dir| child(&dir, &filename))
+        .filter(|p| p.symlink_metadata().is_ok_and(|m| m.is_file()));
+    let candidate = candidates.next()?;
+    if candidates.next().is_some()
+        || candidate.starts_with(system)
+        || system_hive(&candidate)?.0 != hive
+    {
+        return None;
+    }
+    Some(candidate)
+}
+
 /// The values of `NTDS\Parameters`, in the control set Windows used last.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct Parameters {
@@ -138,12 +173,16 @@ struct Parameters {
 }
 
 fn parameters(hive: &Path) -> Option<Parameters> {
-    let opened = crate::registry::open(hive, crate::registry::Logs::NextToIt).ok()?;
+    let mut logs = crate::registry::logs_next_to(hive);
+    logs.retain(|p| p.symlink_metadata().is_ok_and(|m| m.is_file()));
+    logs.sort_by_key(|p| p.to_string_lossy().to_ascii_uppercase());
+    let opened = crate::registry::open(hive, crate::registry::Logs::Given(&logs)).ok()?;
     parameters_in(&opened.hive)
 }
 
 fn parameters_in(hive: &registry::Hive) -> Option<Parameters> {
-    let set = ControlSets::read(hive).current_or_first()?;
+    // A stale control set can name an entirely different database or drive.
+    let set = ControlSets::read(hive).current?;
     let key = hive.key(&format!(r"{}\{PARAMETERS}", control_set_name(set)))?;
     let text = |name: &str| {
         let value = key.value(name)?;
@@ -159,19 +198,51 @@ fn parameters_in(hive: &registry::Hive) -> Option<Parameters> {
     })
 }
 
-/// The system's `SYSTEM` hive and the volume folder holding its `Windows` folder: in the
-/// nearest folder above the database that has one, either as a volume folder itself or among
-/// its volume folders. Two at the same level are two systems: neither is chosen.
+/// Protect the registry inputs even if the hive is dirty, unreadable or names a different
+/// database. The user can explicitly choose logs without making the source hive writable.
+pub(super) fn registry_inputs(database: &Path) -> Vec<PathBuf> {
+    if !super::is_ntds_database(database) {
+        return Vec::new();
+    }
+    let Some((hive, _)) = system_hive(&canonical(database)) else {
+        return Vec::new();
+    };
+    let mut inputs = crate::registry::logs_next_to(&hive);
+    inputs.push(hive);
+    inputs
+}
+
+/// The parser subprocess runs at the root selected with auto-parse -d.
+/// A scan of DC/C alone must not look inside DC/D or a parent collection.
+fn in_collection(path: &Path) -> bool {
+    std::env::var_os(super::REPORT_ENV).is_none()
+        || std::env::current_dir().is_ok_and(|root| path.starts_with(canonical(&root)))
+}
+
+fn volume_parent(volume: &Path) -> Option<&Path> {
+    volume
+        .parent()
+        .filter(|p| is_volume(volume) && in_collection(p))
+}
+
+/// Never interpret adjacent computer directories as additional disks. Only inspect
+/// siblings of a recognizable volume, and stop at its collection boundary.
 fn system_hive(database: &Path) -> Option<(PathBuf, PathBuf)> {
     for dir in database.parent()?.ancestors().take(MAX_UP + 1) {
+        if !in_collection(dir) {
+            break;
+        }
         if let Some(hive) = hive_in(dir) {
             return Some((hive, dir.to_path_buf()));
         }
-        let mut found = subfolders(dir)
-            .into_iter()
-            .filter_map(|volume| Some((hive_in(&volume)?, volume)));
-        if let Some(first) = found.next() {
-            return found.next().is_none().then_some(first);
+        if let Some(parent) = volume_parent(dir) {
+            let mut found = subfolders(parent)
+                .into_iter()
+                .filter(|v| is_volume(v))
+                .filter_map(|volume| Some((hive_in(&volume)?, volume)));
+            if let Some(first) = found.next() {
+                return found.next().is_none().then_some(first);
+            }
         }
     }
     None
@@ -239,7 +310,7 @@ fn split_drive(value: &str) -> Option<(u8, Vec<String>)> {
         .filter(|p| !p.is_empty() && *p != ".")
         .map(str::to_owned)
         .collect();
-    if parts.iter().any(|p| p == "..") {
+    if parts.iter().any(|p| p == ".." || p.contains(':')) {
         return None;
     }
     Some((drive.to_ascii_uppercase(), parts))
@@ -247,10 +318,31 @@ fn split_drive(value: &str) -> Option<(u8, Vec<String>)> {
 
 /// The drive letter a volume folder is named after: `C` as a live collection names it.
 fn letter_of(volume: &Path) -> Option<u8> {
-    match volume.file_name().and_then(OsStr::to_str)?.as_bytes() {
+    let name = volume.file_name().and_then(OsStr::to_str)?;
+    let name = name
+        .strip_suffix(':')
+        .or_else(|| name.strip_suffix("%3A"))
+        .or_else(|| name.strip_suffix("%3a"))
+        .unwrap_or(name);
+    match name.as_bytes() {
         [c] if c.is_ascii_alphabetic() => Some(c.to_ascii_uppercase()),
         _ => None,
     }
+}
+
+fn is_volume(path: &Path) -> bool {
+    if letter_of(path).is_some() {
+        return true;
+    }
+    let Some(name) = path.file_name().and_then(OsStr::to_str) else {
+        return false;
+    };
+    name.get(..6)
+        .is_some_and(|s| s.eq_ignore_ascii_case("volume"))
+        && {
+            let n = name[6..].strip_prefix('-').unwrap_or(&name[6..]);
+            !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit())
+        }
 }
 
 /// The volume folders of a collection, and the drive letters known for them.
@@ -267,8 +359,14 @@ struct Layout {
 impl Layout {
     /// `database`: the volume folder ntds.dit was collected in, and its drive letter.
     fn new(database: (PathBuf, u8), hive: &Path, system: &Path) -> Self {
-        let root = database.0.parent().map(Path::to_path_buf);
-        let mut known = vec![database];
+        let mut layout = Self::system(hive, system);
+        layout.known.push(database);
+        layout
+    }
+
+    fn system(hive: &Path, system: &Path) -> Self {
+        let root = volume_parent(system).map(Path::to_path_buf);
+        let mut known = Vec::new();
         if let Some(letter) = letter_of(system) {
             known.push((system.to_path_buf(), letter));
         }
@@ -316,9 +414,13 @@ impl Layout {
         let Some((letter, parts)) = split_drive(value) else {
             return Vec::new();
         };
+        self.drive_paths(letter, &parts)
+    }
+
+    fn drive_paths(&self, letter: u8, parts: &[String]) -> Vec<PathBuf> {
         let on = |volumes: &mut dyn Iterator<Item = &Path>| -> Vec<PathBuf> {
             let mut found: Vec<PathBuf> = volumes
-                .filter_map(|volume| resolve(volume, &parts))
+                .filter_map(|volume| resolve(volume, parts))
                 .collect();
             found.sort();
             found.dedup();
@@ -345,7 +447,9 @@ impl Layout {
         let other: Vec<&Path> = volumes
             .iter()
             .filter(|v| {
-                letter_of(v).is_none() && !self.known.iter().any(|(volume, _)| volume == *v)
+                is_volume(v)
+                    && letter_of(v).is_none()
+                    && !self.known.iter().any(|(volume, _)| volume == *v)
             })
             .map(PathBuf::as_path)
             .collect();
@@ -625,7 +729,7 @@ mod tests {
         let ntds = moved.join(ntds.strip_prefix(&root).unwrap());
         let opened = replayed(&ntds);
         assert!(
-            matches!(&opened.replay, super::super::Replay::Refused { logs, .. } if logs == &["edb.chk"]),
+            matches!(&opened.replay, super::super::Replay::Refused { reason, .. } if reason.contains("multiple")),
             "{:?}",
             opened.replay
         );
@@ -655,6 +759,24 @@ mod tests {
             opened.replay
         );
         assert_eq!(opened.logs_named_by, None);
+    }
+
+    #[test]
+    fn registered_database_discovery_is_limited_to_the_matching_volume() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = canonical(temp.path());
+        let system = root.join("Volume-1");
+        let db = collection(
+            &root,
+            "Volume-1",
+            "Volume-2/Directory",
+            "Volume-3/Logs",
+            (r"D:\directory\ntds.dit", r"E:\logs", r"D:\directory"),
+        );
+        put(&root, "AnotherDC/Directory/ntds.dit", b"unrelated");
+        assert_eq!(external_database(&system), Some(db));
+        put(&root, "Volume-4/Directory/ntds.dit", b"ambiguous");
+        assert_eq!(external_database(&system), None);
     }
 
     #[test]
@@ -698,5 +820,125 @@ mod tests {
         mkdirs(&root, &["X/Windows/System32/config"]);
         fs::write(root.join("X/Windows/System32/config/SYSTEM"), b"regf").unwrap();
         assert_eq!(system_hive(&root.join("D/NTDS/ntds.dit")), None);
+    }
+
+    #[test]
+    fn a_missing_current_set_must_not_select_an_old_ntds_location() {
+        for current in [None, Some(2)] {
+            let mut tree = Node::default();
+            if let Some(current) = current {
+                tree.number("Select", "Current", current);
+            }
+            let obsolete = r"ControlSet001\Services\NTDS\Parameters";
+            tree.text(obsolete, DATABASE, r"C:\NTDS\ntds.dit");
+            tree.text(obsolete, LOGS, r"E:\OldLogs");
+            let hive = registry::Hive::from_bytes(Builder::new().hive(&tree, "SYSTEM")).unwrap();
+            assert_eq!(parameters_in(&hive), None);
+        }
+    }
+
+    #[test]
+    fn the_registered_database_must_match_the_collected_drive_letter() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = canonical(dir.path());
+        let db = collection(
+            &root,
+            "C",
+            "F/NTDS",
+            "E/Logs",
+            (r"D:\NTDS\ntds.dit", r"E:\Logs", r"D:\NTDS"),
+        );
+        assert_eq!(folders(&db), None);
+    }
+
+    #[test]
+    fn a_sibling_computer_is_not_a_volume() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = canonical(dir.path());
+        let db = collection(
+            &root,
+            "DC01",
+            "DC02/Windows/NTDS",
+            "DC03/Logs",
+            (r"D:\Windows\NTDS\ntds.dit", r"E:\Logs", r"D:\Windows\NTDS"),
+        );
+        assert_eq!(folders(&db), None);
+        let layout = layout(&root, "D", b'D', "C");
+        assert!(layout.map(r"E:\Logs").is_empty());
+    }
+
+    #[test]
+    fn local_stream_uses_the_registered_working_directory_for_its_checkpoint() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = canonical(dir.path());
+        let db = collection(
+            &root,
+            "C",
+            "D/NTDS",
+            "D/NTDS",
+            (r"D:\NTDS\ntds.dit", r"D:\NTDS", r"E:\Working"),
+        );
+        let working = root.join("E/Working");
+        fs::create_dir_all(&working).unwrap();
+        let checkpoint = working.join("edb.chk");
+        fs::rename(root.join("D/NTDS/edb.chk"), &checkpoint).unwrap();
+        let opened = replayed(&db);
+        let super::super::Replay::Applied { logs, .. } = &opened.replay else {
+            panic!("{:?}", opened.replay);
+        };
+        assert!(logs.contains(&checkpoint.display().to_string()), "{logs:?}");
+        let bytes = fs::read(&db).unwrap();
+        let explicit = super::super::open_with_logs_in(&bytes, &db, db.parent(), true).unwrap();
+        assert!(
+            !matches!(explicit.replay, super::super::Replay::Applied { ref logs, .. } if logs.contains(&checkpoint.display().to_string()))
+        );
+    }
+
+    #[test]
+    fn no_fallback_to_a_stale_windows_log_after_ambiguous_registered_streams() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = canonical(dir.path());
+        let db = collection(
+            &root,
+            "Volume-2",
+            "Volume-2/Windows/NTDS",
+            "Volume-3/Logs",
+            (r"C:\Windows\NTDS\ntds.dit", r"E:\Logs", r"C:\Windows\NTDS"),
+        );
+        put(&root, "Volume-4/Logs/edb.log", &museum("edb.log"));
+        put(&root, "Volume-2/Windows/Logs/edb.log", &museum("edb.log"));
+        assert!(
+            matches!(replayed(&db).replay, super::super::Replay::Refused { ref reason, .. } if reason.contains("multiple"))
+        );
+    }
+
+    #[test]
+    fn ese_recover_protects_the_discovery_hive_and_its_logs_even_with_clobber() {
+        use crate::cli::EseRecoverOptions;
+        let dir = tempfile::tempdir().unwrap();
+        let root = canonical(dir.path());
+        let db = collection(
+            &root,
+            "C",
+            "D/NTDS",
+            "E/Logs",
+            (r"D:\NTDS\ntds.dit", r"E:\Logs", r"D:\NTDS"),
+        );
+        let config = root.join("C/Windows/System32/config");
+        for name in ["system.LOG1", "SYSTEM.log2", "SYSTEM.LOG", "SYSTEM"] {
+            let output = config.join(name);
+            if !output.is_file() {
+                fs::write(&output, b"original").unwrap();
+            }
+            let original = fs::read(&output).unwrap();
+            let code = crate::ese_recover::run(&EseRecoverOptions {
+                filepath: db.clone(),
+                output: output.clone(),
+                clobber: true,
+                ..Default::default()
+            });
+            assert_eq!(code, 1, "{name} was overwritten");
+            assert_eq!(fs::read(&output).unwrap(), original);
+        }
     }
 }
