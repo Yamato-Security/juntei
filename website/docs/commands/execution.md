@@ -157,6 +157,12 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Sigma scanning is optional. The bundled rules include NemesIIS and IIS2Bleed request indicators. An alert can identify a probe or an unsuccessful attempt. Check HTTP status and endpoint evidence before concluding that code ran. `--sigma-rules` also loads Sigma correlation rules. The bundled IIS2Bleed correlation flags a short-name request followed by a range reply to the same client. Juntei pairs requests by server and site. If IIS omits those fields, keep each site's rotated logs together in a separate directory.
 
+The [shared IIS rules](https://github.com/Yamato-Security/iis-sigma-rules) look for SQL injection, cross-site scripting, OS command injection, path traversal and server-side request forgery in the decoded URI. The six payload rules suppress ordinary `404` responses. When the payload matches, they still alert on `404.5`, `404.11`, `404.18` and `404.19` because IIS request filtering may have blocked the attempt. Keep `sc-substatus` when exporting logs. Standard W3C logs omit POST bodies.
+
+The rules also detect Exchange ProxyShell routing, unusual POSTs to static Exchange resources, SharePoint ToolShell indicators, wildcard probes for 8.3 filenames and POSTs to the F5 iControl Bash endpoint. These checks use IIS logs. Keep `cs-uri-query` and `cs(Referer)` when available.
+
+Other rules flag requests for sensitive paths, forced browsing, scripts in upload folders and scanner user agents. A `304` response contains no file content. A successful `PUT` to a script path has higher priority than a WebDAV `MOVE` or `COPY`. Check file activity to identify the destination. The password guessing rule looks for at least 20 failed IIS logons from one client on one site within five minutes.
+
 The CVE-2026-105519 rule checks `cs-uri-stem` and `cs-uri-query` together for a traversal pattern at the query boundary. It flags attempts even if the server returns an error. A `200` response alone cannot prove an authorization bypass.
 
 Juntei skips IIS log entries that it can identify as FTP, SMTP or NNTP. A busy server can log millions of requests, so [`super-timeline`](super-timeline.md) adds only the Sigma alerts unless you give it `--include-iis-requests`.

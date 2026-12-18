@@ -156,6 +156,12 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 可選用 Sigma 掃描，內建規則含 NemesIIS 與 IIS2Bleed 要求指標。探測或失敗的嘗試也會觸發警示，請核對 HTTP 狀態與端點證據再判斷是否執行程式碼。`--sigma-rules` 也能載入 Sigma 關聯規則。內建的 IIS2Bleed 關聯規則會在同一用戶端先要求 8.3 短檔名、隨後收到範圍回應時發出警示。Juntei 會依伺服器和站台比對要求。若 IIS 未記錄這些欄位，請將每個站台輪替後的記錄檔集中在各自的目錄中。
 
+[共用的 IIS 規則](https://github.com/Yamato-Security/iis-sigma-rules)會在解碼後的 URI 中尋找 SQL 隱碼攻擊、跨網站指令碼、作業系統命令注入、路徑周遊與伺服器端請求偽造的跡象。檢查攻擊內容的六條規則會略過一般的 `404` 回應。若內容符合規則，遇到 `404.5`、`404.11`、`404.18` 或 `404.19` 時仍會發出警示，因為 IIS 要求篩選可能已封鎖該次嘗試。匯出記錄時請保留 `sc-substatus`。標準 W3C 記錄不包含 POST 要求本文。
+
+這些規則也會從 IIS 記錄中偵測 Exchange ProxyShell 特有的路由模式、對 Exchange 靜態資源的異常 POST 要求、SharePoint ToolShell 的跡象、使用萬用字元探測 8.3 短檔名的行為，以及對 F5 iControl Bash 端點的 POST 要求。若有 `cs-uri-query` 和 `cs(Referer)` 欄位，請一併保留。
+
+其他規則會標記對敏感路徑的要求、強制瀏覽、上傳資料夾中的指令碼和掃描器的使用者代理程式。`304` 回應不包含檔案內容。對指令碼路徑成功執行 `PUT` 的優先順序高於 WebDAV 的 `MOVE` 或 `COPY`。請查看檔案操作記錄以確認目的地。密碼猜測規則會在同一用戶端於五分鐘內對同一網站的 IIS 登入失敗達 20 次時發出警示。
+
 CVE-2026-105519 規則會合併 `cs-uri-stem` 與 `cs-uri-query`，檢查路徑與查詢字串交界處的目錄遍歷特徵。即使伺服器回傳錯誤，規則仍會標示這類嘗試。單憑 `200` 回應無法證實已成功繞過授權檢查。
 
 Juntei 會略過 IIS 記錄中可識別為 FTP、SMTP 或 NNTP 的流量。流量大的伺服器可能記錄數百萬筆要求，因此 [`super-timeline`](super-timeline.md) 預設只加入 Sigma 警示；若要加入所有要求，請使用 `--include-iis-requests`。
