@@ -11,6 +11,7 @@
 // PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
 // and limitations under the RPL.
 
+mod kept_rows;
 mod sigma;
 mod tables;
 mod w3c;
@@ -306,7 +307,7 @@ pub fn run(opts: &Options) -> Result<()> {
     // Matches of rules that correlations refer to, and the alert columns of their requests.
     // Correlations are evaluated once every log has been read.
     let mut kept: Vec<sigma_rust::TimestampedEvent> = Vec::new();
-    let mut kept_rows: Vec<Map<String, Value>> = Vec::new();
+    let mut kept_rows = kept_rows::KeptRows::new(output);
     let mut excluded = sigma::HttpErrorExclusions::default();
     for file in files {
         let relative = file.strip_prefix(root)?;
@@ -374,10 +375,10 @@ pub fn run(opts: &Options) -> Result<()> {
                     } else if d.referenced
                         && let Some(timestamp) = r.datetime()
                     {
-                        let id = *request.get_or_insert_with(|| {
-                            kept_rows.push(row.clone());
-                            kept_rows.len() - 1
-                        });
+                        let id = match request {
+                            Some(id) => id,
+                            None => *request.insert(kept_rows.push(&row)?),
+                        };
                         let mut event = sigma::correlation_event(d, &event);
                         if d.correlation_fields.iter().any(|f| f == sigma::LOG_SCOPE)
                             && let Some(scope) = sigma::log_scope(&r, comp, web_site, relative)?
@@ -455,13 +456,11 @@ pub fn run(opts: &Options) -> Result<()> {
         }
         // One alert per request that took part in a correlation, in request order.
         for (i, c) in rules
-            .fired(&kept, |i| {
-                kept_rows[i]["URIStem"].as_str().unwrap_or_default()
-            })
+            .fired(&kept, |i| kept_rows.stem(i))
             .context("Evaluating IIS correlations")?
         {
             let rule = &rules.correlations[c].rule;
-            let mut hit = kept_rows[i].clone();
+            let mut hit = kept_rows.row(i)?;
             for (key, v) in [
                 ("RuleTitle", json!(rule.title)),
                 ("RuleID", json!(rule.id)),

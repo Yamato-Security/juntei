@@ -20,6 +20,8 @@ accepted = [
     # Juntei's own license (LICENSE), and that of Yamato Security's crates such as ys-ntfs-parser:
     # the template leaves it out, and lists the upstream licenses those crates also carry.
     "RPL-1.5",
+    # The Detection Rule License of the IIS Sigma rules in iis-sigma-rules, also used by SigmaHQ.
+    "DRL-1.1",
 ]
 # Test-only crates are not part of Juntei.
 ignore-dev-dependencies = true

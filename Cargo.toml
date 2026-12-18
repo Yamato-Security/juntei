@@ -31,6 +31,8 @@ winresource = "0.1.34"
 # moves to the latest.
 [dependencies]
 sigma-rust = { git = "https://github.com/Yamato-Security/sigma-rust", tag = "v0.7.4" }
+# The IIS Sigma rules shared with Kumade.
+iis-sigma-rules = { git = "https://github.com/Yamato-Security/iis-sigma-rules", rev = "b6226a825bfceec9cf91b84e967e233cd27d920a" }
 # Portable file-based YARA scanning; keep the evaluator aligned with Kumade.
 boreal = { version = "=1.4.0", default-features = false, features = ["hash", "object", "authenticode"] }
 boreal-parser = "=1.2.0"
