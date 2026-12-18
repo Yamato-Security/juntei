@@ -76,6 +76,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   users' `NTUSER.DAT`, its Group Policy cache and its local policy (`System32\GroupPolicy`), with
   the hives' transaction logs replayed.
 
+`auto-parse` follows the SYSVOL path in `Netlogon\Parameters\SysVol` even when `ntds.dit` and SYSVOL are on different drives. Select the folder containing the controller's volumes. `gpo-analysis -d` lists other copies in `Files` and `Settings` and explains exclusions in `Problems`. To compare a specific pair, use `-f` with `--sysvol`.
+
 The policy files and the computers' Group Policy state are read with the parsers of
 `parse-file group-policy` and `parse-registry group-policy`; see the
 [Group Policy guide for files and registry state](../artifacts/group-policy.md).
@@ -162,7 +164,7 @@ empty (only the Affected table can be left out on request):
 
 ## A dirty database { #a-dirty-database }
 
-Recent Group Policy changes can exist only in the logs. Juntei looks for matching logs in `Windows\NTDS` and then `Windows\Logs`. It replays them in memory and leaves the evidence unchanged. If replay is unsafe or you use `--no-log-replay`, Juntei reads the original pages. It still searches the logs for GPO GUIDs. A GUID alone does not establish that a transaction committed.
+Recent Group Policy changes can exist only in the logs. Juntei first checks the folders named in the domain controller’s registry (`NTDS\Parameters`), then the folder containing `ntds.dit` (usually `Windows\NTDS`). Without a matching registry configuration, it can also use `Windows\Logs`. It replays them in memory and leaves the evidence unchanged. If replay is unsafe or you use `--no-log-replay`, Juntei reads the original pages. It still searches the logs for GPO GUIDs. A GUID alone does not establish that a transaction committed.
 
 To get a consistent copy, recover a copy of the whole folder on a Windows computer. Never run
 this on the original evidence:

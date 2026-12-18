@@ -78,6 +78,8 @@ SYSVOL ကို တူညီသော domain controller မှ စုဆော�
 စုဆောင်းပါ။ Log များကို replay မလုပ်ရသေးသော မိတ္တူအတွက်
 [Dirty database](../commands/gpo-analysis.md#a-dirty-database) ကို ကြည့်ပါ။
 
+ထို key တည်းကပင် transaction မှတ်တမ်းများ (`Database log files path`) နှင့် checkpoint (`DSA Working Directory`) ၏ ဖိုင်တွဲများကိုလည်း ဖော်ပြပြီး ၎င်းတို့သည် အခြား volume တွင် ရှိနိုင်သည်။ ၎င်းတို့ကိုလည်း စုဆောင်းပါ။ စုဆောင်းထားသော အချက်အလက်တွင် `SYSTEM` hive ပါဝင်လျှင် Juntei သည် မှတ်တမ်းများကို ထိုနေရာမှ ရှာတွေ့သည်။
+
 ## Table များကို ဖတ်ရှုခြင်း { #reading-the-tables }
 
 ### GPOs { #gpos }

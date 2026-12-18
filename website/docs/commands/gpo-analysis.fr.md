@@ -76,6 +76,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT` de ses utilisateurs, son cache de stratégie de groupe et sa stratégie locale (`System32\GroupPolicy`),
   en rejouant les journaux de transactions des ruches.
 
+`auto-parse` suit le chemin SYSVOL inscrit dans `Netlogon\Parameters\SysVol` même si `ntds.dit` et SYSVOL se trouvent sur des lecteurs différents. Sélectionnez le dossier qui contient les volumes du contrôleur de domaine. `gpo-analysis -d` répertorie les autres copies dans `Files` et `Settings` et explique les exclusions dans `Problems`. Pour comparer une paire précise, combinez `-f` et `--sysvol`.
+
 Les fichiers de stratégie et l'état de la stratégie de groupe des ordinateurs sont lus avec les parseurs de
 `parse-file group-policy` et `parse-registry group-policy` ; consultez le
 [guide des fichiers de stratégie de groupe et de l'état des stratégies dans le registre](../artifacts/group-policy.md).
@@ -163,7 +165,7 @@ est vide (seule la table Affected peut être omise sur demande) :
 
 ## Une base de données « dirty » { #a-dirty-database }
 
-Les dernières modifications de stratégie de groupe peuvent ne figurer que dans les journaux. Juntei recherche les journaux correspondants dans `Windows\NTDS`, puis dans `Windows\Logs`. Il les rejoue en mémoire sans modifier les preuves. Si la relecture est risquée ou si vous utilisez `--no-log-replay`, Juntei lit les pages d’origine. Il recherche toujours les GUID des GPO dans les journaux. Un GUID seul ne prouve pas la validation d’une transaction.
+Les dernières modifications de stratégie de groupe peuvent ne figurer que dans les journaux. Juntei examine d’abord les dossiers indiqués par le Registre du contrôleur de domaine (`NTDS\Parameters`), puis celui de `ntds.dit` (généralement `Windows\NTDS`). Si aucune configuration du Registre ne correspond à la base, il peut aussi utiliser `Windows\Logs`. Il les rejoue en mémoire sans modifier les preuves. Si la relecture est risquée ou si vous utilisez `--no-log-replay`, Juntei lit les pages d’origine. Il recherche toujours les GUID des GPO dans les journaux. Un GUID seul ne prouve pas la validation d’une transaction.
 
 Pour obtenir une copie cohérente, récupérez une copie du dossier entier sur un ordinateur Windows. N'exécutez jamais
 ces commandes sur les preuves originales :

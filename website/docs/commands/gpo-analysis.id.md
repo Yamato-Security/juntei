@@ -75,6 +75,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--hosts` menunjuk koleksi komputer. Juntei membaca hive `SOFTWARE` setiap komputer, `NTUSER.DAT` para penggunanya,
   cache Kebijakan Grup-nya, dan kebijakan lokalnya (`System32\GroupPolicy`), dengan log transaksi hive diputar ulang.
 
+`auto-parse` mengikuti jalur SYSVOL yang tercatat di `Netlogon\Parameters\SysVol` meskipun `ntds.dit` dan SYSVOL berada di drive yang berbeda. Pilih folder yang berisi volume pengontrol domain. `gpo-analysis -d` mencantumkan salinan lain di `Files` dan `Settings` serta menjelaskan alasan pengecualian di `Problems`. Untuk membandingkan pasangan tertentu, gunakan `-f` bersama `--sysvol`.
+
 Berkas kebijakan dan status Kebijakan Grup komputer dibaca dengan parser `parse-file group-policy` dan
 `parse-registry group-policy`; lihat
 [panduan Kebijakan Grup tentang berkas dan status di registri](../artifacts/group-policy.md).
@@ -159,7 +161,7 @@ kosong (hanya tabel Affected yang dapat dihilangkan bila diminta):
 
 ## Database yang dirty { #a-dirty-database }
 
-Perubahan Kebijakan Grup terbaru mungkin hanya ada di log. Juntei mencari log yang cocok di `Windows\NTDS` lalu `Windows\Logs` dan memutar ulang log di memori tanpa mengubah bukti. Jika pemutaran ulang tidak aman atau Anda menggunakan `--no-log-replay`, Juntei membaca halaman asli. Pencarian GUID GPO di log tetap berjalan. GUID saja tidak membuktikan bahwa transaksi telah dikomit.
+Perubahan Kebijakan Grup terbaru mungkin hanya ada di log. Juntei memeriksa folder yang ditentukan oleh registri pengontrol domain (`NTDS\Parameters`) terlebih dahulu, lalu folder yang memuat `ntds.dit` (biasanya `Windows\NTDS`). Jika tidak ada konfigurasi registri yang cocok, Juntei juga dapat menggunakan `Windows\Logs` dan memutar ulang log di memori tanpa mengubah bukti. Jika pemutaran ulang tidak aman atau Anda menggunakan `--no-log-replay`, Juntei membaca halaman asli. Pencarian GUID GPO di log tetap berjalan. GUID saja tidak membuktikan bahwa transaksi telah dikomit.
 
 Untuk mendapatkan salinan yang konsisten, pulihkan salinan seluruh folder di komputer Windows. Jangan pernah
 menjalankan ini pada bukti asli:

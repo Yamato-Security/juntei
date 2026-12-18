@@ -25,6 +25,8 @@ Juntei 會讀取這些記錄檔，並如同 Windows 本身的軟復原（`esentu
 
 `auto-parse --no-log-replay` 會使用原始資料庫頁面產生表格和 JSONL 時間軸。為 `ese-recover` 指定 `-l` 時，只會搜尋指定的目錄。即使使用 `-C`，也無法覆寫來源資料庫及其記錄。
 
+網域控制站可能將記錄檔和檢查點放在 `ntds.dit` 以外的位置。這些資料夾記錄在 `SYSTEM` 登錄區的 `Services\NTDS\Parameters`（`Database log files path` 和 `DSA Working Directory`）。若收集資料中有此登錄區，且 `ntds.dit` 位於登錄區記錄的路徑，Juntei 會在同一份收集資料的任一磁碟區中尋找這些資料夾，並只使用含有該資料庫記錄串流的資料夾。Juntei 會將以磁碟機代號命名的資料夾（`C`、`C:`、`C%3A` 或 Velociraptor 的 `%5C%5C.%5CC%3A`）和編號資料夾（`Volume2` 或 `Volume-2`）視為磁碟區。若沒有此登錄區，Juntei 會在 `Windows\Logs` 中尋找。
+
 請收集整個資料夾。無論基本名稱為何，Juntei 都會使用檔案帶有該資料庫記錄簽章的記錄串流，並略過其他串流的檔案。
 
 ## 在解析器中 { #in-the-parsers }

@@ -70,6 +70,8 @@ yang sama, dan dari komputer lain kumpulkan hive `SOFTWARE` dan `NTUSER.DAT` bes
 `System32\GroupPolicy`. Lihat [Database yang dirty](../commands/gpo-analysis.md#a-dirty-database) untuk salinan yang
 log-nya belum diputar ulang.
 
+Kunci yang sama juga menyebut folder log transaksi (`Database log files path`) dan folder checkpoint (`DSA Working Directory`), yang bisa berada di volume lain. Kumpulkan juga folder tersebut. Jika koleksi berisi hive `SYSTEM`, Juntei menemukan log di sana.
+
 ## Membaca tabel { #reading-the-tables }
 
 ### GPOs { #gpos }

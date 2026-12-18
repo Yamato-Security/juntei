@@ -75,6 +75,8 @@ Datenbank geschrieben werden. Sichern Sie SYSVOL vom selben Domänencontroller u
 Zu einer Kopie, deren Protokolle nicht eingespielt wurden, siehe
 [Eine „dirty“ Datenbank](../commands/gpo-analysis.md#a-dirty-database).
 
+Derselbe Schlüssel nennt die Ordner der Transaktionsprotokolle (`Database log files path`) und des Checkpoints (`DSA Working Directory`), die auf einem anderen Volume liegen können. Sichern Sie auch diese. Enthält die Sammlung den `SYSTEM`-Hive, findet Juntei die Protokolle dort.
+
 ## Die Tabellen lesen { #reading-the-tables }
 
 ### GPOs { #gpos }

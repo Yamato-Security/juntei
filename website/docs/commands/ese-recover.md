@@ -31,6 +31,8 @@ The logs are beside the database and share a three-character base name:
 
 `auto-parse --no-log-replay` uses the original database pages for both the tables and the JSONL timeline. For `ese-recover`, `-l` selects the only directory to search. Even with `-C`, the output cannot replace the input database or its logs.
 
+A domain controller can keep its logs and checkpoint away from `ntds.dit`. Its `SYSTEM` hive names their folders in `Services\NTDS\Parameters` (`Database log files path` and `DSA Working Directory`). When the collection holds that hive and `ntds.dit` is at the path the hive gives, Juntei looks in those folders, on any volume of the same collection, and uses a folder only when it holds the database's log stream. Juntei treats a folder as a volume when it is named after a drive letter (`C`, `C:`, `C%3A` or Velociraptor's `%5C%5C.%5CC%3A`) or numbered (`Volume2` or `Volume-2`). Without the hive, Juntei looks in `Windows\Logs`.
+
 Collect the whole folder. Juntei uses the log stream whose files carry the database's log
 signature, whatever its base name, and leaves out the files of any other stream.
 

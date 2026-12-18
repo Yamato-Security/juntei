@@ -75,6 +75,8 @@ hives `SOFTWARE` e `NTUSER.DAT` com seus logs de transação e a pasta `System32
 [Um banco de dados sujo](../commands/gpo-analysis.md#a-dirty-database) sobre uma cópia cujos logs não
 foram reproduzidos.
 
+A mesma chave indica as pastas dos logs de transações (`Database log files path`) e do checkpoint (`DSA Working Directory`), que podem estar em outro volume. Colete-as também. Se a coleta tiver o hive `SYSTEM`, o Juntei encontra os logs ali.
+
 ## Leitura das tabelas { #reading-the-tables }
 
 ### GPOs { #gpos }

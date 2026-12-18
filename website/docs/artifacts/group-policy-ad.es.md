@@ -74,6 +74,8 @@ se escriben en la base de datos. Recopile SYSVOL del mismo controlador de domini
 `SOFTWARE` y `NTUSER.DAT` con sus registros de transacciones y su carpeta `System32\GroupPolicy`. Para una copia
 cuyos registros no se reprodujeron, consulte [Una base de datos sucia](../commands/gpo-analysis.md#a-dirty-database).
 
+La misma clave indica las carpetas de los registros de transacciones (`Database log files path`) y del punto de control (`DSA Working Directory`), que pueden estar en otro volumen. Recopílelas también. Si la colección contiene el hive `SYSTEM`, Juntei encuentra allí los registros.
+
 ## Lectura de las tablas { #reading-the-tables }
 
 ### GPOs { #gpos }

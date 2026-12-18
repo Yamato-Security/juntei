@@ -54,6 +54,7 @@ pub fn run(opts: &EseRecoverOptions) -> i32 {
     let inputs = || {
         let mut inputs = vec![database.clone()];
         inputs.extend(ese_replay::log_files(database));
+        inputs.extend(ese_replay::registry_inputs(database));
         if opts.logs.is_some() {
             inputs.extend(ese_replay::log_files_in(&logs));
         }
@@ -149,6 +150,9 @@ pub fn run(opts: &EseRecoverOptions) -> i32 {
                 true,
             );
             p_label(no_color, "Files: ", &logs.join(", "));
+            if let Some(named_by) = &opened.logs_named_by {
+                p_label(no_color, "Log folder named by: ", named_by);
+            }
             if let Some((first, last)) = report.generations {
                 p_label(
                     no_color,

@@ -142,6 +142,52 @@ pub(super) fn run(opts: &AutoParseOptions) -> i32 {
     }
 }
 
+/// Resolve only REG_BINARY drive-letter values from a clean or recovered hive.
+/// Ignore device paths and volume names. Preserve conflicting values for the
+/// resolver so a corrupt duplicate cannot turn into a unique assignment.
+fn mounted_devices(image: &Image) -> Result<Vec<(char, Vec<u8>)>, String> {
+    let Some(raw) = image.windows_system_hive().map_err(|e| e.to_string())? else {
+        return Ok(Vec::new());
+    };
+    drive_records(raw)
+}
+
+fn drive_records(raw: vhdx_mount::drives::SystemHive) -> Result<Vec<(char, Vec<u8>)>, String> {
+    let logs = raw
+        .logs
+        .into_iter()
+        .map(|(name, data)| registry::LogFile { name, data })
+        .collect::<Vec<_>>();
+    let (hive, recovery) = registry::Hive::open(raw.primary, &logs).map_err(|e| e.to_string())?;
+    if recovery.dirty && !recovery.recovered {
+        return Err("SYSTEM is dirty and could not be recovered".into());
+    }
+    let Some(key) = hive.key("MountedDevices") else {
+        return Ok(Vec::new());
+    };
+    let (values, problems) = key.values();
+    if !problems.is_empty() || values.len() != key.value_count() as usize {
+        return Err("SYSTEM\\MountedDevices has unreadable entries".into());
+    }
+    let mut devices = Vec::new();
+    for v in values {
+        let name = v.name();
+        let [prefix @ .., letter, b':'] = name.as_bytes() else {
+            continue;
+        };
+        if !prefix.eq_ignore_ascii_case(br"\DosDevices\") || !letter.is_ascii_alphabetic() {
+            continue;
+        }
+        let data = if v.value_type() == registry::ValueType::Binary && matches!(v.size(), 12 | 24) {
+            v.data().unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        devices.push((char::from(*letter), data));
+    }
+    Ok(devices)
+}
+
 fn run_inner(opts: &AutoParseOptions) -> i32 {
     let no_color = opts.common.no_color;
     let kinds = kinds(opts);
@@ -175,6 +221,13 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
                     .join(", "),
                 shown(&opts.directory)
             ),
+        );
+        return 1;
+    }
+    if paths.len() != 1 && !opts.map_drive.is_empty() {
+        error_msg(
+            no_color,
+            "--map-drive applies to one image at a time. Select one image with -d.",
         );
         return 1;
     }
@@ -279,6 +332,7 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
             .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
             .unwrap_or_else(|| ".".into()),
         mounts: Vec::new(),
+        drives: Vec::new(),
         problems: Vec::new(),
         metadata: crate::image_metadata::Snapshot::default(),
         placeholders: HashMap::new(),
@@ -389,8 +443,57 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
             storage_full = e.kind() == io::ErrorKind::StorageFull;
             continue;
         }
-        for index in 0..image.volumes.len() {
-            let volume_root = if image.volumes.len() == 1 {
+        let devices = mounted_devices(&image).unwrap_or_else(|why| {
+            p(
+                None,
+                &format!(
+                    "  {}: automatic drive mapping unavailable ({}). Use --map-drive for known assignments.",
+                    source.escape_debug(), why.escape_debug()
+                ),
+                true,
+            );
+            Vec::new()
+        });
+        let letters = match image.drive_letters(
+            devices
+                .iter()
+                .map(|(letter, bytes)| (*letter, bytes.as_slice())),
+            &opts.map_drive,
+        ) {
+            Ok(letters) => letters,
+            Err(error) => {
+                error_msg(
+                    no_color,
+                    &format!("Invalid --map-drive assignment: {error}"),
+                );
+                return 1;
+            }
+        };
+        // Name staging folders after verified letters so existing NTDS and
+        // persistence resolvers can distinguish identical paths on other disks.
+        for (index, drive) in letters.into_iter().enumerate() {
+            let volume = format!("Volume-{}", index + 1);
+            let offset_bytes = image.volumes[index].start;
+            // Show every volume, even a single one, so --map-drive can name it by its offset.
+            let assignment = drive.map_or_else(
+                || "unassigned".to_owned(),
+                |d| format!("{}: ({})", d.letter(), d.source()),
+            );
+            p(
+                None,
+                &format!("    {volume} at byte {offset_bytes}: {assignment}"),
+                true,
+            );
+            let volume_root = if let Some(drive) = drive {
+                inputs.drives.push(super::ImageDriveMapping {
+                    image: source.clone(),
+                    volume,
+                    offset_bytes,
+                    drive_letter: drive.letter(),
+                    source: drive.source(),
+                });
+                point.join(drive.letter().to_string())
+            } else if image.volumes.len() == 1 {
                 point.clone()
             } else {
                 point.join(format!("Volume{}", index + 1))
@@ -687,6 +790,7 @@ fn plan(
         {
             Ok(_) => {
                 if content_input(&entry.name, &head)
+                    || crate::ese_replay::is_ntds_log_head(&entry.name, &head)
                     || (crate::iis::is_w3c_head(&entry.name, &head)
                         && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
                 {
@@ -823,6 +927,9 @@ fn stage_volume(
         let quarantine = accepted.iter().any(|(e, _, plan)| {
             matches!(plan, Plan::Directory) && e.name.eq_ignore_ascii_case("Entries")
         });
+        let policy_dir = directory
+            .strip_prefix(root)
+            .is_ok_and(inventoried_by_gpo_analysis);
         for (entry, relative, plan) in accepted {
             crate::interrupt::check()?;
             let output = directory.join(&entry.name);
@@ -878,10 +985,16 @@ fn stage_volume(
                     }
                     // The parsers that report a source file's own times read them from here,
                     // never from the staged copy.
-                    if has_content
-                        && (crate::lnk::is_lnk_name(&entry.name)
-                            || crate::jump_lists::is_jump_list_name(&entry.name)
-                            || crate::powershell_history::is_history_path(&output))
+                    if policy_dir
+                        || (entry
+                            .name
+                            .get(..3)
+                            .is_some_and(|s| s.eq_ignore_ascii_case("edb"))
+                            && crate::ese_replay::is_log_name(&entry.name))
+                        || has_content
+                            && (crate::lnk::is_lnk_name(&entry.name)
+                                || crate::jump_lists::is_jump_list_name(&entry.name)
+                                || crate::powershell_history::is_history_path(&output))
                     {
                         let result = image.volumes[volume].stat(entry.record).and_then(|stat| {
                             inputs
@@ -1009,9 +1122,53 @@ fn placeholder(output: &Path, stat: &Stat) -> io::Result<Option<String>> {
         .map(|error| format!("Its filesystem timestamps could not be preserved: {error}")))
 }
 
+/// GPO analysis inventories every file, such as a startup script, of SYSVOL, of a
+/// host's cached `Policies` tree and of its local policy (`System32\GroupPolicy` and
+/// `System32\GroupPolicyUsers`), even before copying them. Record their own times.
+fn inventoried_by_gpo_analysis(relative: &Path) -> bool {
+    let names: Vec<_> = relative.components().map(|c| c.as_os_str()).collect();
+    names
+        .iter()
+        .any(|name| name.eq_ignore_ascii_case("Policies"))
+        || names.windows(2).any(|pair| {
+            pair[0].eq_ignore_ascii_case("System32")
+                && (pair[1].eq_ignore_ascii_case("GroupPolicy")
+                    || pair[1].eq_ignore_ascii_case("GroupPolicyUsers"))
+        })
+}
+
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
+
+    #[test]
+    fn mounted_devices_accepts_only_binary_dos_drive_ids() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        let mut tree = Node::default();
+        let key = "MountedDevices";
+        tree.put(key, r"\dosdevices\c:", 3, vec![1; 12]);
+        tree.put(key, r"\DosDevices\D:", 3, vec![2; 24]);
+        tree.put(key, r"\DosDevices\E:", 1, vec![3; 12]);
+        tree.put(key, r"\DosDevices\F:", 3, vec![4; 8]);
+        tree.put(key, r"\??\Volume{test}", 3, vec![5; 12]);
+        tree.put(key, r"\DosDevices\AB:", 3, vec![6; 12]);
+        let mut records = drive_records(vhdx_mount::drives::SystemHive {
+            primary: Builder::new().hive(&tree, "SYSTEM"),
+            logs: vec![],
+        })
+        .unwrap();
+        records.sort_by_key(|(letter, _)| letter.to_ascii_uppercase());
+        // Keep invalid records as empty entries so duplicate letters are still ambiguous.
+        assert_eq!(
+            records,
+            [
+                ('c', vec![1; 12]),
+                ('D', vec![2; 24]),
+                ('E', vec![]),
+                ('F', vec![])
+            ]
+        );
+    }
 
     #[test]
     fn portable_names_do_not_escape_or_alias_devices() {
@@ -1595,6 +1752,7 @@ pub(super) mod tests {
         let mut inputs = Images {
             directory_name: ".".into(),
             mounts: Vec::new(),
+            drives: Vec::new(),
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
@@ -1810,6 +1968,7 @@ pub(super) mod tests {
         let mut inputs = Images {
             directory_name: ".".into(),
             mounts: Vec::new(),
+            drives: Vec::new(),
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
@@ -1898,6 +2057,7 @@ pub(super) mod tests {
         let mut inputs = Images {
             directory_name: ".".into(),
             mounts: Vec::new(),
+            drives: Vec::new(),
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
@@ -1929,5 +2089,23 @@ pub(super) mod tests {
             .find(|i| i.directory == directory)
             .unwrap();
         assert_eq!(fs::read(&native.file).unwrap(), damaged);
+    }
+
+    #[test]
+    fn local_policy_files_keep_their_image_times() {
+        for path in [
+            "C/Windows/SYSVOL/domain/Policies/{GUID}/Machine/Scripts",
+            "Windows/System32/GroupPolicy/Machine",
+            "C/WINDOWS/system32/grouppolicy",
+            "C/Windows/System32/GroupPolicyUsers/S-1-5-21-1/User",
+        ] {
+            assert!(inventoried_by_gpo_analysis(Path::new(path)), "{path}");
+        }
+        assert!(!inventoried_by_gpo_analysis(Path::new(
+            "C/Windows/GroupPolicy"
+        )));
+        assert!(!inventoried_by_gpo_analysis(Path::new(
+            "C/Windows/System32/config"
+        )));
     }
 }

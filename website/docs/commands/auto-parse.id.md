@@ -66,6 +66,14 @@ juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
 ```
 
+Untuk citra VHDX dan E01, Juntei mencocokkan `SYSTEM\MountedDevices` dengan GUID partisi GPT atau dengan tanda tangan disk MBR dan offset awal dalam byte. Hanya kecocokan yang unik yang diberi huruf drive. Ini membantu menemukan basis data Active Directory dan lognya di volume yang berbeda. Lihat `ImageDriveMappings` di `manifest.json` untuk memeriksa setiap pemetaan dan sumbernya.
+
+Saat menganalisis satu citra, jika bukti lain menunjukkan bahwa volume NTFS ketiga yang dapat dibaca adalah drive D, periksa offset byte yang ditampilkan lalu gunakan `--map-drive D=Volume-3`. Ulangi opsi ini untuk drive lain tanpa mengulang huruf atau volume. Pemetaan manual diprioritaskan.
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
+```
+
 ## Zona waktu keluaran { #output-time-zone }
 
 Timestamp yang diurai secara default menggunakan UTC, terlepas dari zona waktu lokal komputer analis. UTC
@@ -593,13 +601,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
-      --no-log-replay          Read ESE databases without replaying transaction logs
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

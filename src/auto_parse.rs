@@ -472,6 +472,11 @@ struct Manifest<'a> {
         skip_serializing_if = "<[ImageProblem]>::is_empty"
     )]
     image_errors: &'a [ImageProblem],
+    #[serde(
+        rename = "ImageDriveMappings",
+        skip_serializing_if = "<[ImageDriveMapping]>::is_empty"
+    )]
+    image_drive_mappings: &'a [ImageDriveMapping],
 }
 
 struct DataFile {
@@ -486,6 +491,7 @@ struct DataFile {
 pub(crate) struct Images {
     directory_name: String,
     mounts: Vec<(PathBuf, String)>,
+    drives: Vec<ImageDriveMapping>,
     problems: Vec<ImageProblem>,
     metadata: crate::image_metadata::Snapshot,
     /// Files that were not copied: canonical placeholder path → size in the image.
@@ -493,6 +499,17 @@ pub(crate) struct Images {
     /// Where each staged volume came from, for reading placeholders on demand.
     sources: crate::image_files::Sources,
     indexes: Vec<crate::i30::NativeIndex>,
+}
+
+/// Provenance for each verified drive letter in the private staging tree.
+#[derive(Serialize)]
+#[serde(rename_all = "PascalCase")]
+struct ImageDriveMapping {
+    image: String,
+    volume: String,
+    offset_bytes: u64,
+    drive_letter: char,
+    source: &'static str,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -519,6 +536,10 @@ impl Images {
 pub fn run(opts: &AutoParseOptions) -> i32 {
     if opts.vhdx || opts.e01 {
         return disk_images::run(opts);
+    }
+    if !opts.map_drive.is_empty() {
+        error_msg(opts.common.no_color, "--map-drive requires --vhdx or --e01");
+        return 1;
     }
     if opts.image_layout != crate::cli::ImageLayout::Auto {
         error_msg(
@@ -652,8 +673,11 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
     let inventories: Vec<InputInventory> = hosts
         .iter()
         .map(|host| {
-            let mut inventory =
-                InputInventory::scan(&host.root, images.map(|images| &images.placeholders));
+            let mut inventory = InputInventory::for_host(
+                &host.root,
+                &evidence,
+                images.map(|images| &images.placeholders),
+            );
             if let Some(images) = images {
                 for index in images
                     .indexes
@@ -1043,6 +1067,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
             .collect(),
         tasks: &recorded,
         image_errors: &image_errors,
+        image_drive_mappings: images.map_or(&[], |i| i.drives.as_slice()),
     };
     let manifest_path = opts.output.join("manifest.json");
     if let Err(e) = write_pretty_json(&manifest_path, &manifest) {
@@ -1483,8 +1508,26 @@ fn build_tasks(
             |artifact: &'static str, command: &[&str], shape: OutputShape, extra: &[&str]| {
                 let output = task_output(&data_dir, artifact, opts.output_type, shape);
                 let mut args: Vec<OsString> = command.iter().map(OsString::from).collect();
-                args.push("-d".into());
-                args.push(root.clone().into_os_string());
+                if artifact == "gpo-analysis"
+                    && let Some(db) = &inputs.external_ntds
+                {
+                    args.extend(["-f".into(), dot_relative(evidence, db).into_os_string()]);
+                } else {
+                    args.push("-d".into());
+                    args.push(root.clone().into_os_string());
+                }
+                // SYSVOL and the database can move independently. A directory input
+                // already searches the system volume, whereas -f needs an explicit root.
+                if artifact == "gpo-analysis" {
+                    if let Some(dir) = &inputs.external_sysvol {
+                        args.extend([
+                            "--sysvol".into(),
+                            dot_relative(evidence, dir).into_os_string(),
+                        ]);
+                    } else if inputs.external_ntds.is_some() {
+                        args.extend(["--sysvol".into(), root.clone().into_os_string()]);
+                    }
+                }
                 args.push("-o".into());
                 args.push(
                     task_output(&parser_data_dir, artifact, opts.output_type, shape)
@@ -1531,8 +1574,10 @@ fn build_tasks(
                         args.push("--collage-only".into());
                     }
                 }
-                if matches!(artifact, "lnk" | "jump-lists" | "powershell-history")
-                    && let Some(path) = &opts.image_source_metadata
+                if matches!(
+                    artifact,
+                    "lnk" | "jump-lists" | "powershell-history" | "gpo-analysis"
+                ) && let Some(path) = &opts.image_source_metadata
                 {
                     args.push("--image-source-metadata".into());
                     args.push(path.clone().into_os_string());
@@ -1946,9 +1991,37 @@ struct InputInventory {
     mfts: Vec<PathBuf>,
     journals: Vec<PathBuf>,
     logfiles: Vec<PathBuf>,
+    external_ntds: Option<PathBuf>,
+    /// The SYSVOL folder the registry names, when it is not on the system volume.
+    external_sysvol: Option<PathBuf>,
 }
 
 impl InputInventory {
+    fn for_host(
+        root: &Path,
+        evidence: &Path,
+        placeholders: Option<&HashMap<PathBuf, u64>>,
+    ) -> Self {
+        let mut inventory = Self::scan(root, placeholders);
+        // A stale local ntds.dit can survive a move to another drive. Prefer
+        // the registered file, but never cross the selected evidence boundary.
+        if root != evidence
+            && let Some(db) = crate::ese_replay::external_database(root)
+            && db.starts_with(evidence)
+        {
+            let size = db.metadata().map_or(0, |m| m.len());
+            // The task uses -f for this file alone, even if other copies exist.
+            inventory.sizes.insert("gpo-analysis", size);
+            inventory.total = inventory.total.saturating_add(size);
+            inventory.external_ntds = Some(db);
+        }
+        if root != evidence && inventory.sizes.contains_key("gpo-analysis") {
+            inventory.external_sysvol =
+                crate::ese_replay::registered_sysvol(root).filter(|dir| dir.starts_with(evidence));
+        }
+        inventory
+    }
+
     /// `placeholders`: the sizes in their images of disk-image files that were not copied
     /// (canonical paths of empty placeholder files).
     fn scan(root: &Path, placeholders: Option<&HashMap<PathBuf, u64>>) -> Self {
@@ -2880,6 +2953,149 @@ fn normalize_absolute(path: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_the_registered_database_is_read_on_another_drive() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        use clap::Parser;
+        let case = tempfile::tempdir().unwrap();
+        let evidence = case.path().join("evidence");
+        let system = evidence.join("DC01/C");
+        let config = system.join("Windows/System32/config");
+        let database = evidence.join("DC01/D/Directory/ntds.dit");
+        fs::create_dir_all(&config).unwrap();
+        fs::create_dir_all(database.parent().unwrap()).unwrap();
+        fs::write(&database, b"test database").unwrap();
+        fs::write(evidence.join("DC01/D/ntds.dit"), b"unrelated").unwrap();
+        fs::create_dir_all(system.join("Windows/NTDS")).unwrap();
+        fs::write(system.join("Windows/NTDS/ntds.dit"), b"stale copy").unwrap();
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"D:\Directory\ntds.dit",
+        );
+        fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let hosts = discover_hosts(&evidence, 10).unwrap();
+        assert_eq!(hosts.len(), 1);
+        let input = InputInventory::for_host(&hosts[0].root, &evidence, None);
+        assert_eq!(input.external_ntds.as_deref(), Some(database.as_path()));
+        assert_eq!(input.sizes["gpo-analysis"], 13);
+        // A user selecting just the system drive did not select its siblings.
+        assert!(
+            InputInventory::for_host(&system, &system, None)
+                .external_ntds
+                .is_none()
+        );
+        let output = case.path().join("output");
+        let cli = crate::cli::Cli::parse_from([
+            "juntei",
+            "auto-parse",
+            "-d",
+            evidence.to_str().unwrap(),
+            "-o",
+            output.to_str().unwrap(),
+            "--no-log-replay",
+        ]);
+        let crate::cli::Commands::AutoParse(opts) = cli.cmd else {
+            unreachable!()
+        };
+        let tasks = build_tasks(&hosts, &[input], &opts, &evidence, &output).unwrap();
+        let gpo = tasks.iter().find(|t| t.artifact == "gpo-analysis").unwrap();
+        let arg = |name: &str| {
+            gpo.args
+                .iter()
+                .position(|a| a == name)
+                .map(|i| Path::new(&gpo.args[i + 1]))
+        };
+        assert_eq!(arg("-f"), Some(Path::new("./DC01/D/Directory/ntds.dit")));
+        assert_eq!(arg("--sysvol"), Some(Path::new("./DC01/C")));
+        assert!(gpo.args.iter().any(|a| a == "--no-log-replay"));
+
+        // SYSVOL moved with the database: use the folder the registry names.
+        tree.text(
+            r"ControlSet001\Services\Netlogon\Parameters",
+            "SysVol",
+            r"D:\SYSVOL\sysvol",
+        );
+        fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        fs::create_dir_all(evidence.join("DC01/D/SYSVOL/domain/Policies")).unwrap();
+        let input = InputInventory::for_host(&hosts[0].root, &evidence, None);
+        let tasks = build_tasks(&hosts, &[input], &opts, &evidence, &output).unwrap();
+        let gpo = tasks.iter().find(|t| t.artifact == "gpo-analysis").unwrap();
+        let sysvol = gpo.args.iter().position(|a| a == "--sysvol").unwrap();
+        assert_eq!(
+            Path::new(&gpo.args[sysvol + 1]),
+            Path::new("./DC01/D/SYSVOL")
+        );
+    }
+
+    #[test]
+    fn sysvol_can_move_without_moving_the_database() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        use clap::Parser;
+        let case = tempfile::tempdir().unwrap();
+        let evidence = case.path().join("evidence");
+        let system = evidence.join("DC01/C");
+        let config = system.join("Windows/System32/config");
+        let sysvol = evidence.join("DC01/D/SYSVOL");
+        for dir in [
+            config.clone(),
+            system.join("Windows/NTDS"),
+            system.join("Windows/SYSVOL/domain/Policies"),
+            sysvol.join("domain/Policies"),
+        ] {
+            fs::create_dir_all(dir).unwrap();
+        }
+        fs::write(system.join("Windows/NTDS/ntds.dit"), b"local").unwrap();
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"%SystemRoot%\NTDS\ntds.dit",
+        );
+        tree.text(
+            r"ControlSet001\Services\Netlogon\Parameters",
+            "SysVol",
+            r"D:\SYSVOL\sysvol",
+        );
+        fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let hosts = discover_hosts(&evidence, 10).unwrap();
+        let input = InputInventory::for_host(&hosts[0].root, &evidence, None);
+        assert_eq!(input.sizes["gpo-analysis"], 5);
+        assert_eq!(input.external_sysvol.as_ref(), Some(&sysvol));
+        assert!(
+            InputInventory::for_host(&system, &system, None)
+                .external_sysvol
+                .is_none()
+        );
+
+        let output = case.path().join("output");
+        let cli = crate::cli::Cli::parse_from([
+            "juntei",
+            "auto-parse",
+            "-d",
+            evidence.to_str().unwrap(),
+            "-o",
+            output.to_str().unwrap(),
+        ]);
+        let crate::cli::Commands::AutoParse(opts) = cli.cmd else {
+            unreachable!()
+        };
+        let tasks = build_tasks(&hosts, &[input], &opts, &evidence, &output).unwrap();
+        let gpo = tasks.iter().find(|t| t.artifact == "gpo-analysis").unwrap();
+        let arg = |name: &str| {
+            gpo.args
+                .iter()
+                .position(|a| a == name)
+                .map(|i| Path::new(&gpo.args[i + 1]))
+        };
+        assert_eq!(arg("-d"), Some(Path::new("./DC01/C")));
+        assert_eq!(arg("--sysvol"), Some(Path::new("./DC01/D/SYSVOL")));
+        assert_eq!(arg("--hosts"), Some(Path::new(".")));
+    }
 
     #[test]
     fn super_timeline_supports_every_scheduled_parser_artifact() {

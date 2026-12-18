@@ -77,6 +77,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   kullanıcılarının `NTUSER.DAT` dosyalarını, Grup İlkesi önbelleğini ve yerel ilkesini
   (`System32\GroupPolicy`) okur; kovanların işlem günlükleri yeniden oynatılır.
 
+`ntds.dit` ve SYSVOL farklı sürücülerde olsa bile `auto-parse`, `Netlogon\Parameters\SysVol` içinde kayıtlı SYSVOL yolunu izler. Etki alanı denetleyicisinin birimlerini içeren klasörü seçin. `gpo-analysis -d` diğer kopyaları `Files` ve `Settings` tablolarında listeler ve karşılaştırmaya alınmama nedenlerini `Problems` tablosunda açıklar. Belirli bir çifti karşılaştırmak için `-f` ile `--sysvol` seçeneklerini birlikte kullanın.
+
 İlke dosyaları ve bilgisayarların Grup İlkesi durumu, `parse-file group-policy` ve
 `parse-registry group-policy` komutlarının ayrıştırıcılarıyla okunur; bkz.
 [dosyalar ve kayıt defteri durumu için Grup İlkesi kılavuzu](../artifacts/group-policy.md).
@@ -164,7 +166,7 @@ olarak yazar (istek üzerine yalnızca Affected tablosu dışarıda bırakılabi
 
 ## Kirli bir veritabanı { #a-dirty-database }
 
-Son Grup İlkesi değişiklikleri yalnızca günlüklerde bulunabilir. Juntei eşleşen günlükleri önce `Windows\NTDS`, sonra `Windows\Logs` içinde arar. Kanıtları değiştirmeden günlükleri bellekte yeniden yürütür. Bu işlem güvenli değilse veya `--no-log-replay` kullanırsanız özgün sayfaları okur. Günlüklerde GPO GUID'lerini aramaya devam eder. Bir GUID tek başına işlemin kaydedildiğini kanıtlamaz.
+Son Grup İlkesi değişiklikleri yalnızca günlüklerde bulunabilir. Juntei önce etki alanı denetleyicisinin kayıt defterinde (`NTDS\Parameters`) belirtilen klasörleri, ardından `ntds.dit` dosyasının bulunduğu klasörü (genellikle `Windows\NTDS`) denetler. Eşleşen bir kayıt defteri yapılandırması yoksa `Windows\Logs` klasörünü de kullanabilir. Kanıtları değiştirmeden günlükleri bellekte yeniden yürütür. Bu işlem güvenli değilse veya `--no-log-replay` kullanırsanız özgün sayfaları okur. Günlüklerde GPO GUID'lerini aramaya devam eder. Bir GUID tek başına işlemin kaydedildiğini kanıtlamaz.
 
 Tutarlı bir kopya elde etmek için klasörün tamamının bir kopyasını bir Windows bilgisayarında kurtarın. Bunu
 asla özgün kanıt üzerinde çalıştırmayın:

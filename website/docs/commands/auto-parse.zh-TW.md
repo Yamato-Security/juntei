@@ -64,6 +64,14 @@ juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
 ```
 
+分析 VHDX 和 E01 映像時，Juntei 會將 `SYSTEM\MountedDevices` 與 GPT 分割區 GUID 或 MBR 磁碟簽章及起始位元組偏移量比對。只有唯一相符的磁碟區才會獲得代號。這有助於找出位於不同磁碟區的 Active Directory 資料庫和記錄檔。可在 `manifest.json` 的 `ImageDriveMappings` 查看各項對應及其來源。
+
+若只分析一個映像，且其他證據確認第三個可讀取的 NTFS 磁碟區為 D 槽，請先核對顯示的位元組偏移量，再使用 `--map-drive D=Volume-3`。可重複使用此選項來指定其他磁碟區，但代號和磁碟區都不能重複。手動指定的對應優先。
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
+```
+
 ## 輸出時區 { #output-time-zone }
 
 剖析出的時間戳記預設為 UTC，與分析人員電腦的當地時區無關。UTC
@@ -587,13 +595,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
-      --no-log-replay          Read ESE databases without replaying transaction logs
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

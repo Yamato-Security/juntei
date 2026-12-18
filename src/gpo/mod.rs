@@ -125,6 +125,14 @@ fn gpo_names(dir: &model::Directory) -> HashMap<GpoId, String> {
 pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     let no_color = opts.common.no_color;
     let report = |msg: &str| error_msg(no_color, msg);
+    let times =
+        match crate::image_metadata::SourceTimes::load(opts.image_source_metadata.as_deref()) {
+            Ok(times) => times,
+            Err(error) => {
+                report(&error);
+                return 1;
+            }
+        };
     if let Some(sources) = &opts.image_files
         && let Err(e) = crate::image_files::install(sources)
     {
@@ -214,20 +222,48 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     roots.sort_by_cached_key(|r| absolute(r));
     roots.retain(|r| seen.insert(absolute(r)));
 
-    // SYSVOL/domain/Policies does not identify a DNS domain. Pair each copy with the
-    // nearest database in the same collection, even when two DCs serve the same domain.
+    // A controller may have only SYSVOL on a sibling volume. Stop a proximity
+    // search at the collection that holds those volumes, even without an ntds.dit.
+    for root in &roots {
+        let system = absolute(root);
+        if ese_replay::is_volume(&system)
+            && let Some(parent) = system.parent()
+        {
+            seen.insert(parent.to_path_buf());
+        }
+    }
+
+    // SYSVOL/domain/Policies does not identify a DNS domain. A controller can
+    // keep an old, closer database after moving the active one to another drive.
     let mut sysvols = vec![Vec::new(); databases.len()];
     if let Some(root) = opts.sysvol.as_ref().or(evidence_dir.as_ref()) {
         let paths: Vec<_> = databases.iter().map(|p| absolute(p)).collect();
-        for (path, key) in sysvol::find_gpo_folders(root) {
-            let controller = if databases.len() == 1 && opts.sysvol.is_some() {
+        // Only a user-supplied pairing overrides the registry. Auto-parse also
+        // passes --sysvol when it needs to search a different volume.
+        let explicit_pair = databases.len() == 1
+            && opts.sysvol.is_some()
+            && std::env::var_os(ese_replay::REPORT_ENV).is_none();
+        let policies = sysvol::find_gpo_folders(root);
+        let registered = if explicit_pair || seen.is_empty() || policies.is_empty() {
+            RegisteredControllers::default()
+        } else {
+            registered_controllers(&paths)
+        };
+        for (path, key) in policies {
+            let full = absolute(&path);
+            let controller = if explicit_pair {
                 // An explicit --sysvol may accompany a recovered database stored elsewhere.
                 Some(0)
             } else {
-                sysvol_controller(&absolute(&path), &paths, &seen)
+                sysvol_controller(&full, &paths, &seen, &registered)
             };
             if let Some(i) = controller {
-                sysvols[i].push((path, key));
+                let other_copy = match registered.sysvol.get(&i) {
+                    Some(ese_replay::Sysvol::Found(dir)) => !full.starts_with(dir),
+                    Some(ese_replay::Sysvol::Unresolved) => true,
+                    _ => false,
+                };
+                sysvols[i].push((path, key, other_copy));
             } else {
                 report(&format!(
                     "Skipping SYSVOL folder without an unambiguous database: {}. Use -f and --sysvol to pair them.",
@@ -241,7 +277,13 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     for root in &roots {
         let host = hosts::read_host(root, &root.display().to_string());
         for (dir, key, source) in &host.folders {
-            folders.push(sysvol::read_folder(dir, key, source, &host.computer));
+            folders.push(sysvol::read_folder(
+                dir,
+                key,
+                source,
+                &host.computer,
+                &times,
+            ));
         }
         index.hosts.push(host);
     }
@@ -254,9 +296,19 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     let cache_count = folders.len();
     for (database, sysvol) in databases.iter().zip(sysvols) {
         folders.truncate(cache_count);
-        for (path, key) in sysvol {
+        for (path, key, other_copy) in sysvol {
             let source = sysvol::sysvol_source(&path);
-            folders.push(sysvol::read_folder(&path, &key, &source, ""));
+            let mut folder = sysvol::read_folder(&path, &key, &source, "", &times);
+            if other_copy {
+                folder.outside_registered_sysvol = true;
+                folder.problems.push(
+                    "This copy could not be matched to the SYSVOL path registered by Netlogon. \
+                     It is listed but excluded from AD comparisons. To select it explicitly, \
+                     use -f and --sysvol."
+                        .into(),
+                );
+            }
+            folders.push(folder);
         }
         let out_dir = opts.output.as_ref().map(|out| {
             if databases.len() == 1 {
@@ -282,6 +334,7 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
             &index,
             out_dir.as_deref(),
             opts,
+            &times,
             &mut summary,
         ) {
             Ok(()) => summary.databases += 1,
@@ -295,23 +348,88 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     i32::from(summary.databases == 0)
 }
 
-/// Look for a unique database in the closest enclosing subtree. Stop at the host
-/// boundary rather than borrowing another computer's database from the parent directory.
+#[derive(Default)]
+struct RegisteredControllers {
+    /// System volumes and registered SYSVOL folders. None denotes competing databases.
+    by_root: HashMap<PathBuf, Option<usize>>,
+    sysvol: HashMap<usize, ese_replay::Sysvol>,
+    /// These copies are outside their controller's registered NTDS path.
+    inactive: HashSet<usize>,
+}
+
+/// Match only databases supplied to this command. Compute the pairing once per
+/// database, not once per policy. Two matching copies on unlabeled volumes are ambiguous.
+fn registered_controllers(databases: &[PathBuf]) -> RegisteredControllers {
+    let mut registered = RegisteredControllers::default();
+    for (i, database) in databases.iter().enumerate() {
+        let folders = match ese_replay::registration(database) {
+            None => continue,
+            Some(ese_replay::Registration::OtherDatabase) => {
+                registered.inactive.insert(i);
+                continue;
+            }
+            Some(ese_replay::Registration::Matched(folders)) => folders,
+        };
+        // Match canonical paths, including the Windows extended path prefix.
+        let system = folders.system.canonicalize().unwrap_or(folders.system);
+        let mut sysvol = folders.sysvol;
+        let mut register = |root| {
+            registered
+                .by_root
+                .entry(root)
+                .and_modify(|entry| *entry = None)
+                .or_insert(Some(i));
+        };
+        if let ese_replay::Sysvol::Found(dir) = &mut sysvol {
+            if let Ok(full) = dir.canonicalize() {
+                *dir = full;
+            }
+            if *dir != system {
+                register(dir.clone());
+            }
+        }
+        register(system);
+        registered.sysvol.insert(i, sysvol);
+    }
+    registered
+}
+
+/// Prefer the registered database. If there is no registration, use the closest
+/// unambiguous database without crossing the host boundary.
 fn sysvol_controller(
     folder: &Path,
     databases: &[PathBuf],
     roots: &HashSet<PathBuf>,
+    registered: &RegisteredControllers,
 ) -> Option<usize> {
+    // A registration belongs to the Windows volume that holds this SYSVOL folder. The
+    // computer can be found above it, as with a Velociraptor collection's uploads/auto/C%3A.
+    if let Some(index) = folder
+        .ancestors()
+        .find_map(|parent| registered.by_root.get(parent))
+    {
+        return *index;
+    }
     for parent in folder.ancestors() {
         let mut found = databases
             .iter()
             .enumerate()
-            .filter(|(_, db)| db.starts_with(parent));
-        if let Some((i, _)) = found.next() {
+            .filter(|(i, db)| !registered.inactive.contains(i) && db.starts_with(parent));
+        if let Some((i, db)) = found.next() {
+            // A partial collection may contain only a data volume, with no
+            // Windows directory of its own. Never borrow another host's DB.
+            if !roots.contains(parent)
+                && db
+                    .ancestors()
+                    .take_while(|p| *p != parent)
+                    .any(|p| roots.contains(p))
+            {
+                return None;
+            }
             return found.next().is_none().then_some(i);
         }
         if roots.contains(parent) {
-            break;
+            return None;
         }
     }
     None
@@ -483,12 +601,13 @@ fn analyse(
     hosts: &HostIndex,
     out: Option<&Path>,
     opts: &GpoAnalysisOptions,
+    times: &crate::image_metadata::SourceTimes,
     summary: &mut Summary,
 ) -> Result<(), String> {
     let mapped = open(path)?;
     let data = mapped.bytes();
     let mut header = ntds::header(data);
-    let mut logs = translog::find(path);
+    let mut logs = translog::find(path, times);
     let opened = ese_replay::open(data, path, !opts.no_log_replay).map_err(|e| e.to_string())?;
     if let Some(h) = &mut header {
         let (min, max) = opened.db.header.log_generations_required;
@@ -501,6 +620,13 @@ fn analyse(
     if let Some(note) = opened.replay.note(&shown) {
         p(None, &note, true);
     }
+    if let Some(named_by) = &opened.logs_named_by {
+        p(
+            None,
+            &format!("{shown}: transaction log folder named by {named_by}"),
+            true,
+        );
+    }
     opened.replay.emit(&shown);
     summary.replays.add(&opened.replay);
     let db = Database {
@@ -508,6 +634,7 @@ fn analyse(
         header: header.as_ref(),
         logs: &logs,
         replay: &opened.replay,
+        logs_named_by: opened.logs_named_by.as_deref(),
         shown,
     };
     write_report(&db, folders, hosts, out, opts, summary)
@@ -519,6 +646,8 @@ struct Database<'a> {
     header: Option<&'a ntds::DbHeader>,
     logs: &'a [translog::LogFile],
     replay: &'a Replay,
+    /// The registry value that named the log folder, when it isn't beside the database.
+    logs_named_by: Option<&'a str>,
     shown: String,
 }
 
@@ -570,6 +699,12 @@ fn write_report(
     if let Some(note) = db.replay.note("ntds.dit") {
         problem("Transaction log replay", note);
     }
+    if let Some(named_by) = db.logs_named_by {
+        problem(
+            "Transaction log replay",
+            format!("The transaction logs are in the folder named by {named_by}."),
+        );
+    }
     if let Some(h) = header {
         if h.dirty() && !recovered {
             let attach = h
@@ -612,11 +747,16 @@ fn write_report(
         .filter(|f| f.source.starts_with("SYSVOL"))
         .collect();
     let mut by_key: BTreeMap<GpoId, Vec<&Folder>> = BTreeMap::new();
+    let mut copies = HashMap::new();
     for f in &sysvol_folders {
-        by_key.entry(folder_id(f)).or_default().push(f);
+        let id = folder_id(f);
+        *copies.entry(id.clone()).or_insert(0usize) += 1;
+        if !f.outside_registered_sysvol {
+            by_key.entry(id).or_default().push(f);
+        }
     }
-    // The copy the GPO table compares: not a DFSR private copy, shortest path. A global
-    // catalog's partial copy of another domain's GPO isn't compared with any folder.
+    // Keep every copy in Files and Settings. A stale copy must not stand in
+    // for the one registered with Netlogon, even when it has a shorter path.
     let primary = |g: &Gpo| -> Option<&Folder> {
         if dir.is_partial(g.object) {
             return None;
@@ -1401,7 +1541,7 @@ fn write_report(
                 opt(l.generation),
                 Json::from(l.size),
                 opt(l.modified.clone()),
-                s(l.path.display().to_string()),
+                s(ese_replay::report_path(&l.path)),
             ]
         })
         .collect();
@@ -1732,7 +1872,7 @@ fn write_report(
             opt(sysvol.and_then(|f| f.version).map(|v| v & 0xffff)),
             opt(mismatch),
             if sysvol_read && !partial {
-                Json::from(by_key.get(&id).map_or(0, Vec::len))
+                Json::from(copies.get(&id).copied().unwrap_or_default())
             } else {
                 Json::Null
             },
@@ -1876,6 +2016,174 @@ fn print_summary(s: &Summary, opts: &GpoAnalysisOptions, no_color: bool) {
 mod tests {
     use super::*;
 
+    fn registered_dc(root: &Path, volumes: &[&str]) -> (PathBuf, Vec<PathBuf>) {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        let root = root.canonicalize().unwrap();
+        let system = root.join("C");
+        let config = system.join("Windows/System32/config");
+        std::fs::create_dir_all(&config).unwrap();
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"D:\Directory\ntds.dit",
+        );
+        std::fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let mut databases = vec![system.join("Windows/NTDS/ntds.dit")];
+        databases.extend(
+            volumes
+                .iter()
+                .map(|v| root.join(v).join("Directory/ntds.dit")),
+        );
+        for db in &databases {
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            std::fs::write(db, b"database").unwrap();
+        }
+        (system, databases)
+    }
+
+    #[test]
+    fn sysvol_follows_the_registered_database_over_a_stale_local_copy() {
+        let case = tempfile::tempdir().unwrap();
+        let (system, databases) = registered_dc(case.path(), &["D"]);
+        let sysvol = system.join("Windows/SYSVOL/domain/Policies");
+        let other = case.path().canonicalize().unwrap().join("DC02/C");
+        let roots = HashSet::from([system, other.clone()]);
+        let registered = registered_controllers(&databases);
+        let controller = |folder: &Path, map: &RegisteredControllers| {
+            sysvol_controller(folder, &databases, &roots, map)
+        };
+        assert_eq!(controller(&sysvol, &registered), Some(1));
+        assert_eq!(controller(&other.join("Windows/SYSVOL"), &registered), None);
+        // Without a registration, preserve the traditional local fallback.
+        assert_eq!(
+            controller(&sysvol, &RegisteredControllers::default()),
+            Some(0)
+        );
+    }
+
+    #[test]
+    fn a_stale_database_alone_cannot_claim_registered_sysvol() {
+        let case = tempfile::tempdir().unwrap();
+        let (system, databases) = registered_dc(case.path(), &[]);
+        let registered = registered_controllers(&databases);
+        let sysvol = system.join("Windows/SYSVOL/domain/Policies");
+        let roots = HashSet::from([system]);
+        assert_eq!(
+            sysvol_controller(&sysvol, &databases, &roots, &registered),
+            None
+        );
+    }
+
+    #[test]
+    fn compare_the_registered_sysvol_even_when_a_shorter_copy_matches_ad() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        use flate2::read::GzDecoder;
+        const DDP: &str = "31B2F340-016D-11D2-945F-00C04FB984F9";
+        let case = tempfile::tempdir().unwrap();
+        let evidence = case.path().join("case");
+        let system = evidence.join("DC01/C");
+        let config = system.join("Windows/System32/config");
+        let ntds = system.join("Windows/NTDS");
+        std::fs::create_dir_all(&config).unwrap();
+        std::fs::create_dir_all(&ntds).unwrap();
+        let museum = Path::new(env!("CARGO_MANIFEST_DIR")).join("test_files/ntds/museum");
+        for name in ["ntds.dit", "edb.log", "edb.chk"] {
+            let file = File::open(museum.join(format!("{name}.gz"))).unwrap();
+            std::io::copy(
+                &mut GzDecoder::new(file),
+                &mut File::create(ntds.join(name)).unwrap(),
+            )
+            .unwrap();
+        }
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"C:\Windows\NTDS\ntds.dit",
+        );
+        tree.text(
+            r"ControlSet001\Services\Netlogon\Parameters",
+            "SysVol",
+            r"D:\Active\PoliciesShare\sysvol",
+        );
+        std::fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let old = system.join("Windows/SYSVOL");
+        let active = evidence.join("DC01/D/Active/PoliciesShare");
+        default_gpo_folder(&old.join("domain/Policies"), DDP, 3);
+        default_gpo_folder(&active.join("domain/Policies"), DDP, 10);
+
+        let analyze = |name: &str, opts: GpoAnalysisOptions| {
+            let out = case.path().join(name);
+            assert_eq!(
+                run(&GpoAnalysisOptions {
+                    output: Some(out.clone()),
+                    ..opts
+                }),
+                0
+            );
+            read_table(&out, "GPOs")
+                .into_iter()
+                .find(|r| r["GUID"] == format!("{{{DDP}}}"))
+                .unwrap()
+        };
+        let automatic = analyze(
+            "all",
+            GpoAnalysisOptions {
+                directory: Some(evidence),
+                ..Default::default()
+            },
+        );
+        assert_eq!(automatic["SysvolVersion"], "10");
+        assert_eq!(automatic["SysvolCopies"], "2");
+        assert!(automatic["VersionMismatch"].starts_with("Yes"));
+        assert!(
+            read_table(&case.path().join("all"), "Files")
+                .iter()
+                .any(|row| Path::new(&row["Folder"]).starts_with(&old))
+        );
+
+        // An incomplete acquisition does not make the leftover copy current.
+        let partial = analyze(
+            "system",
+            GpoAnalysisOptions {
+                directory: Some(system),
+                ..Default::default()
+            },
+        );
+        assert_eq!(partial["SysvolVersion"], "");
+        assert_eq!(partial["VersionMismatch"], "");
+        assert!(!partial["Tags"].contains("NoSysvolFolder"));
+
+        // An analyst can explicitly select the historical pair.
+        let explicit = analyze(
+            "manual",
+            GpoAnalysisOptions {
+                filepath: Some(ntds.join("ntds.dit")),
+                sysvol: Some(old),
+                ..Default::default()
+            },
+        );
+        assert_eq!(explicit["SysvolVersion"], "3");
+        assert_eq!(explicit["VersionMismatch"], "No");
+    }
+
+    #[test]
+    fn duplicate_registered_paths_on_unknown_volumes_do_not_claim_sysvol() {
+        let case = tempfile::tempdir().unwrap();
+        let (system, databases) = registered_dc(case.path(), &["Volume-2", "Volume-3"]);
+        let registered = registered_controllers(&databases);
+        assert_eq!(registered.by_root.get(&system), Some(&None));
+        let sysvol = system.join("Windows/SYSVOL");
+        let roots = HashSet::from([system]);
+        assert_eq!(
+            sysvol_controller(&sysvol, &databases, &roots, &registered),
+            None
+        );
+    }
+
     #[test]
     fn cim_datetimes() {
         assert_eq!(
@@ -1994,12 +2302,14 @@ mod tests {
                 &guid_key(DDP),
                 "SYSVOL",
                 "",
+                &crate::image_metadata::SourceTimes::load(None).unwrap(),
             ),
             sysvol::read_folder(
                 &default_gpo_folder(&policies, DDCP, 1),
                 &guid_key(DDCP),
                 "SYSVOL",
                 "",
+                &crate::image_metadata::SourceTimes::load(None).unwrap(),
             ),
         ];
         // the Group Policy cache of a child.corp.local computer
@@ -2011,6 +2321,7 @@ mod tests {
             &guid_key(DDP),
             "GP cache on PC9",
             "PC9",
+            &crate::image_metadata::SourceTimes::load(None).unwrap(),
         ));
         assert!(folders.iter().all(|f| f.problems.is_empty()));
 
@@ -2057,6 +2368,7 @@ mod tests {
             header: None,
             logs: &[],
             replay: &Replay::NotNeeded,
+            logs_named_by: None,
             shown: "ntds.dit".into(),
         };
         let mut summary = Summary::default();
@@ -2155,5 +2467,50 @@ mod tests {
             .unwrap();
         assert_eq!(pc1["HostEvidence"], "Confirmed applied");
         assert_eq!(summary.orphaned_links, 0);
+    }
+
+    #[test]
+    fn sysvol_follows_the_registered_database_in_a_velociraptor_collection() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        let case = tempfile::tempdir().unwrap();
+        let evidence = case.path().canonicalize().unwrap();
+        let collection = evidence.join("DC01-collection");
+        let system = collection.join("uploads/auto/C%3A");
+        let config = system.join("Windows/System32/config");
+        std::fs::create_dir_all(&config).unwrap();
+        std::fs::write(
+            collection.join("client_info.json"),
+            r#"{"hostname":"DC01"}"#,
+        )
+        .unwrap();
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"D:\Directory\ntds.dit",
+        );
+        std::fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let stale = system.join("Windows/NTDS/ntds.dit");
+        let live = collection.join("uploads/auto/D%3A/Directory/ntds.dit");
+        for db in [&stale, &live] {
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            std::fs::write(db, b"database").unwrap();
+        }
+        let databases = vec![stale, live];
+        let roots: HashSet<PathBuf> = crate::auto_parse::evidence_roots(&evidence, 10)
+            .unwrap()
+            .into_iter()
+            .map(|r| r.canonicalize().unwrap())
+            .collect();
+        // The computer is found at the collection root, above its volume folders.
+        assert_eq!(roots, HashSet::from([collection.clone()]));
+        let registered = registered_controllers(&databases);
+        let sysvol =
+            system.join("Windows/SYSVOL/domain/Policies/{31B2F340-016D-11D2-945F-00C04FB984F9}");
+        assert_eq!(
+            sysvol_controller(&sysvol, &databases, &roots, &registered),
+            Some(1)
+        );
     }
 }

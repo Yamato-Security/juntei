@@ -71,6 +71,8 @@ controller से संग्रहित करें, और अन्य com
 सहित, और उनका `System32\GroupPolicy` folder भी। जिस copy के logs replay नहीं किए गए, उसके लिए
 [Dirty database](../commands/gpo-analysis.md#a-dirty-database) देखें।
 
+यही key ट्रांज़ैक्शन लॉग (`Database log files path`) और checkpoint (`DSA Working Directory`) के फ़ोल्डर भी बताती है, जो किसी दूसरे volume पर हो सकते हैं। इन्हें भी संग्रहित करें। collection में `SYSTEM` hive होने पर Juntei लॉग वहीं से ढूँढ लेता है।
+
 ## Tables पढ़ना { #reading-the-tables }
 
 ### GPOs { #gpos }

@@ -71,6 +71,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--hosts` 指定電腦的收集資料。Juntei 會讀取每台電腦的 `SOFTWARE` 登錄區、其使用者的 `NTUSER.DAT`、
   其群組原則快取與本機原則（`System32\GroupPolicy`），並重播登錄區的交易記錄檔。
 
+即使 `ntds.dit` 和 SYSVOL 位於不同磁碟機，`auto-parse` 也會使用 `Netlogon\Parameters\SysVol` 中登錄的 SYSVOL 路徑。請選取包含該網域控制站各磁碟區的資料夾。`gpo-analysis -d` 會將其他複本列在 `Files` 和 `Settings` 中，並在 `Problems` 中說明排除比對的原因。若要指定比對的組合，請搭配使用 `-f` 和 `--sysvol`。
+
 原則檔案與電腦的群組原則狀態，是以 `parse-file group-policy` 與 `parse-registry group-policy` 的
 剖析器讀取；請參閱[群組原則檔案與登錄狀態指南](../artifacts/group-policy.md)。
 
@@ -142,7 +144,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Dirty 資料庫 { #a-dirty-database }
 
-最新的群組原則變更可能只存在於記錄中。Juntei 依序在 `Windows\NTDS` 和 `Windows\Logs` 尋找相符的記錄，在記憶體中重播，保留原始證據。若無法安全重播或指定 `--no-log-replay`，Juntei 會讀取原始頁面，並繼續在記錄中搜尋 GPO 的 GUID。僅憑 GUID 無法證明交易已認可。
+最新的群組原則變更可能只存在於記錄中。Juntei 先檢查網域控制站登錄（`NTDS\Parameters`）指定的資料夾，再檢查 `ntds.dit` 所在的資料夾（通常是 `Windows\NTDS`）。若無相符的登錄設定，也會檢查 `Windows\Logs`。Juntei 尋找相符的記錄，在記憶體中重播，保留原始證據。若無法安全重播或指定 `--no-log-replay`，Juntei 會讀取原始頁面，並繼續在記錄中搜尋 GPO 的 GUID。僅憑 GUID 無法證明交易已認可。
 
 若要取得一致的副本，請在 Windows 電腦上對整個資料夾的副本進行復原。絕對不要對原始證據執行此操作：
 

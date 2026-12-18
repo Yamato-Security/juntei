@@ -75,6 +75,8 @@ sur les autres ordinateurs, leurs ruches `SOFTWARE` et `NTUSER.DAT` avec leurs j
 leur dossier `System32\GroupPolicy`. Pour une copie dont les journaux n'ont pas été rejoués, consultez
 [Une base de données « dirty »](../commands/gpo-analysis.md#a-dirty-database).
 
+La même clé indique les dossiers des journaux de transactions (`Database log files path`) et du point de contrôle (`DSA Working Directory`), qui peuvent se trouver sur un autre volume. Collectez-les aussi. Si la collecte contient la ruche `SYSTEM`, Juntei y trouve les journaux.
+
 ## Lire les tables { #reading-the-tables }
 
 ### GPOs { #gpos }

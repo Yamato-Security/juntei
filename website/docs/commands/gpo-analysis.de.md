@@ -77,6 +77,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT` seiner Benutzer, seinen Gruppenrichtliniencache und seine lokale Richtlinie (`System32\GroupPolicy`)
   und spielt dabei die Transaktionsprotokolle der Hives ein.
 
+`auto-parse` folgt dem SYSVOL-Pfad in `Netlogon\Parameters\SysVol`, auch wenn `ntds.dit` und SYSVOL auf verschiedenen Laufwerken liegen. Wählen Sie den Ordner mit den Volumes des Domänencontrollers. `gpo-analysis -d` führt weitere Kopien in `Files` und `Settings` auf und erläutert Ausschlüsse in `Problems`. Mit `-f` und `--sysvol` wählen Sie ein bestimmtes Paar aus.
+
 Die Richtliniendateien und der Gruppenrichtlinienzustand der Computer werden mit den Parsern von
 `parse-file group-policy` und `parse-registry group-policy` gelesen; siehe den
 [Leitfaden zu Gruppenrichtliniendateien und Gruppenrichtlinien in der Registrierung](../artifacts/group-policy.md).
@@ -162,7 +164,7 @@ leer ist (nur die Tabelle Affected kann auf Wunsch weggelassen werden):
 
 ## Eine „dirty“ Datenbank { #a-dirty-database }
 
-Die neuesten Änderungen an Gruppenrichtlinien können nur in den Protokollen stehen. Juntei sucht passende Protokolle zuerst in `Windows\NTDS` und dann in `Windows\Logs`. Die Wiedergabe erfolgt im Arbeitsspeicher, ohne das Beweismaterial zu verändern. Ist eine sichere Wiedergabe nicht möglich oder ist `--no-log-replay` gesetzt, liest Juntei die ursprünglichen Seiten. Die Suche nach GPO-GUIDs in den Protokollen läuft trotzdem. Eine GUID allein belegt keinen Transaktionsabschluss.
+Die neuesten Änderungen an Gruppenrichtlinien können nur in den Protokollen stehen. Juntei prüft zuerst die in der Registrierung des Domänencontrollers angegebenen Ordner (`NTDS\Parameters`), dann den Ordner von `ntds.dit` (meist `Windows\NTDS`). Ohne passende Registrierungseinträge kommt auch `Windows\Logs` infrage. Die Wiedergabe erfolgt im Arbeitsspeicher, ohne das Beweismaterial zu verändern. Ist eine sichere Wiedergabe nicht möglich oder ist `--no-log-replay` gesetzt, liest Juntei die ursprünglichen Seiten. Die Suche nach GPO-GUIDs in den Protokollen läuft trotzdem. Eine GUID allein belegt keinen Transaktionsabschluss.
 
 Um eine konsistente Kopie zu erhalten, stellen Sie eine Kopie des gesamten Ordners auf einem Windows-Computer wieder
 her. Führen Sie dies niemals auf den Originalbeweisen aus:

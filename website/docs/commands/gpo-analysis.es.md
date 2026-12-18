@@ -76,6 +76,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   sus usuarios, su caché de directiva de grupo y su directiva local (`System32\GroupPolicy`), con los registros de
   transacciones de los hives reproducidos.
 
+`auto-parse` sigue la ruta de SYSVOL registrada en `Netlogon\Parameters\SysVol` aunque `ntds.dit` y SYSVOL estén en unidades distintas. Seleccione la carpeta que contiene los volúmenes del controlador de dominio. `gpo-analysis -d` incluye las demás copias en `Files` y `Settings` y explica las exclusiones en `Problems`. Para comparar un par concreto, combine `-f` con `--sysvol`.
+
 Los archivos de directiva y el estado de la directiva de grupo de los equipos se leen con los analizadores de
 `parse-file group-policy` y `parse-registry group-policy`; consulte la
 [guía de archivos de directiva de grupo y estado de las directivas en el Registro](../artifacts/group-policy.md).
@@ -160,7 +162,7 @@ Cada ejecución escribe las mismas 13 tablas, `GPO-<Table>.csv` (o `.json` o `.j
 
 ## Una base de datos sucia { #a-dirty-database }
 
-Es posible que los últimos cambios de directiva de grupo solo figuren en los registros. Juntei busca los registros correspondientes en `Windows\NTDS` y después en `Windows\Logs`. Los reproduce en memoria sin modificar las evidencias. Si no es seguro reproducirlos o se usa `--no-log-replay`, Juntei lee las páginas originales. En ambos casos busca los GUID de los GPO en los registros. Un GUID por sí solo no demuestra que una transacción se haya confirmado.
+Es posible que los últimos cambios de directiva de grupo solo figuren en los registros. Juntei busca primero en las carpetas que indica el Registro del controlador de dominio (`NTDS\Parameters`) y después junto a `ntds.dit` (normalmente en `Windows\NTDS`). Si no encuentra una configuración de Registro que corresponda a la base de datos, también puede usar `Windows\Logs`. Los reproduce en memoria sin modificar las evidencias. Si no es seguro reproducirlos o se usa `--no-log-replay`, Juntei lee las páginas originales. En ambos casos busca los GUID de los GPO en los registros. Un GUID por sí solo no demuestra que una transacción se haya confirmado.
 
 Para obtener una copia coherente, recupere una copia de la carpeta completa en un equipo Windows. No ejecute nunca
 esto sobre las evidencias originales:

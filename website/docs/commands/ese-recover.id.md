@@ -31,6 +31,8 @@ Log berada di sebelah basis data dan memakai nama dasar yang sama sepanjang tiga
 
 `auto-parse --no-log-replay` menggunakan halaman asli untuk tabel dan lini masa JSONL. Dengan `-l`, `ese-recover` hanya mencari di direktori yang ditentukan. Bahkan dengan `-C`, hasil tidak dapat menimpa basis data sumber atau lognya.
 
+Domain controller dapat menyimpan log dan checkpoint-nya terpisah dari `ntds.dit`. Hive `SYSTEM`-nya menyebut foldernya di `Services\NTDS\Parameters` (`Database log files path` dan `DSA Working Directory`). Jika koleksi berisi hive tersebut dan `ntds.dit` berada di jalur yang disebutnya, Juntei mencari di folder tersebut, di volume mana pun dalam koleksi yang sama, dan hanya memakai folder yang berisi aliran log database. Juntei menganggap folder sebagai volume jika namanya huruf drive (`C`, `C:`, `C%3A`, atau `%5C%5C.%5CC%3A` dari Velociraptor) atau bernomor (`Volume2` atau `Volume-2`). Tanpa hive itu, Juntei mencari di `Windows\Logs`.
+
 Kumpulkan seluruh folder. Juntei memakai aliran log yang berkas-berkasnya membawa tanda tangan log (log
 signature) basis data tersebut, apa pun nama dasarnya, dan mengabaikan berkas dari aliran lain.
 

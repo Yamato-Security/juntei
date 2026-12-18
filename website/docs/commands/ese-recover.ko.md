@@ -30,6 +30,8 @@ Juntei는 이 로그를 읽어 Windows 자체의 소프트 복구(`esentutl /r`)
 
 `auto-parse --no-log-replay`는 테이블과 JSONL 타임라인 모두에 원본 데이터베이스 페이지를 사용합니다. `ese-recover`에 `-l`을 지정하면 해당 디렉터리만 검색합니다. `-C`를 지정해도 원본 데이터베이스와 로그는 덮어쓸 수 없습니다.
 
+도메인 컨트롤러는 로그와 체크포인트를 `ntds.dit`와 다른 곳에 둘 수 있습니다. 그 폴더는 `SYSTEM` 하이브의 `Services\NTDS\Parameters`(`Database log files path`와 `DSA Working Directory`)에 기록됩니다. 수집된 데이터에 이 하이브가 있고 `ntds.dit`가 하이브에 기록된 경로에 있으면, Juntei는 같은 수집 데이터의 모든 볼륨에서 그 폴더를 찾고 데이터베이스의 로그 스트림이 있는 폴더만 사용합니다. Juntei는 드라이브 문자 이름의 폴더(`C`, `C:`, `C%3A`, Velociraptor의 `%5C%5C.%5CC%3A`)와 번호가 붙은 폴더(`Volume2` 또는 `Volume-2`)를 볼륨으로 취급합니다. 하이브가 없으면 `Windows\Logs`를 찾습니다.
+
 폴더 전체를 수집하십시오. Juntei는 기본 이름과 관계없이 데이터베이스의 로그 서명이 들어 있는 파일로 구성된
 로그 스트림을 사용하며, 다른 스트림의 파일은 제외합니다.
 

@@ -625,6 +625,31 @@ fn each_controller_uses_only_its_own_sysvol() {
 }
 
 #[test]
+fn sysvol_on_a_sibling_drive_cannot_cross_to_another_controller() {
+    let temp = tempfile::tempdir().unwrap();
+    let evidence = temp.path().join("collection");
+    let out = temp.path().join("reports");
+    unpack(&evidence.join("DC01/C/Windows/NTDS"));
+    for host in ["DC01", "DC02"] {
+        std::fs::create_dir_all(evidence.join(host).join("C/Windows/System32")).unwrap();
+    }
+    // Only DC01 has a database. DC02 has SYSVOL on its own, separate D: volume.
+    sysvol(&evidence.join("DC02/D"));
+    // Another incomplete collection lacks even a Windows directory.
+    sysvol(&evidence.join("DC03/D"));
+    let r = run(&["gpo-analysis", "-d", arg(&evidence), "-o", arg(&out), "-K"]);
+    assert_eq!(r.code, 0, "{}", r.out);
+    assert!(r.out.contains("SYSVOL GPO folders: 0 "), "{}", r.out);
+    assert!(r.out.contains("Skipping SYSVOL folder"), "{}", r.out);
+    assert!(
+        csv_rows(&out.join("GPO-GPOs.csv"))
+            .1
+            .iter()
+            .all(|g| g["SysvolFolder"].is_empty())
+    );
+}
+
+#[test]
 fn a_foreign_sysvol_is_not_assigned_to_the_local_domain() {
     let temp = tempfile::tempdir().unwrap();
     let ntds = unpack(&temp.path().join("NTDS"));

@@ -30,6 +30,8 @@ Günlükler veritabanının yanında bulunur ve üç karakterlik ortak bir temel
 
 `auto-parse --no-log-replay` hem tablolar hem JSONL zaman çizelgesi için özgün sayfaları kullanır. `-l` ile `ese-recover` yalnızca belirtilen dizini arar. `-C` ile bile kaynak veritabanı ve günlüklerinin üzerine yazılamaz.
 
+Bir etki alanı denetleyicisi günlüklerini ve denetim noktasını `ntds.dit` dosyasından ayrı bir yerde tutabilir. `SYSTEM` kovanı bu klasörleri `Services\NTDS\Parameters` altında (`Database log files path` ve `DSA Working Directory`) belirtir. Toplanan verilerde bu kovan varsa ve `ntds.dit` kovanın belirttiği yoldaysa Juntei bu klasörleri aynı toplanan verilerin her biriminde arar ve yalnızca veritabanının günlük akışını içeren klasörü kullanır. Juntei, sürücü harfiyle adlandırılmış (`C`, `C:`, `C%3A` veya Velociraptor'ın `%5C%5C.%5CC%3A`) ya da numaralı (`Volume2` veya `Volume-2`) klasörleri birim olarak kabul eder. Kovan yoksa Juntei `Windows\Logs` içinde arar.
+
 Klasörün tamamını toplayın. Juntei, temel adı ne olursa olsun, dosyaları veritabanının günlük imzasını taşıyan
 günlük akışını kullanır ve başka herhangi bir akışın dosyalarını dışarıda bırakır.
 

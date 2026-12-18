@@ -43,7 +43,7 @@ pub struct LogFile {
 
 /// Materialize candidate logs for the ESE reader and for independent GUID searches.
 /// Some collections have a separate Windows/Logs beside Windows/NTDS.
-pub fn find(database: &Path) -> Vec<LogFile> {
+pub fn find(database: &Path, times: &crate::image_metadata::SourceTimes) -> Vec<LogFile> {
     let mut out = Vec::new();
     for path in crate::ese_replay::log_files(database) {
         let name = path
@@ -89,10 +89,12 @@ pub fn find(database: &Path) -> Vec<LogFile> {
         out.push(LogFile {
             name,
             size,
-            modified: meta.and_then(|m| m.modified().ok()).map(|t| {
-                chrono::DateTime::<chrono::Utc>::from(t)
-                    .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
-            }),
+            modified: meta
+                .and_then(|m| times.for_file(&path, &m).ok()?[1])
+                .map(|t| {
+                    chrono::DateTime::<chrono::Utc>::from(t)
+                        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+                }),
             role,
             generation,
             path,
@@ -106,23 +108,41 @@ pub fn find(database: &Path) -> Vec<LogFile> {
     out
 }
 
-/// A sibling Logs directory can contain unrelated streams. Retain only a
-/// matching stream's headers there, even for a raw, no-replay comparison.
+/// Another folder (`Windows\Logs`, or the folders a domain controller's registry names) can
+/// hold other streams. Keep only the database's own stream there, even for a raw, no-replay
+/// comparison: its logs, and its checkpoint.
 pub fn select_sibling_logs(logs: &mut Vec<LogFile>, database: &Path, header: &ese::Header) {
-    let Some(sibling) = crate::ese_replay::ntds_logs(database) else {
-        return;
+    let folder = database
+        .parent()
+        .filter(|d| !d.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let head = |path: &Path, len: u64| -> Option<Vec<u8>> {
+        let mut bytes = Vec::new();
+        fs::File::open(path)
+            .ok()?
+            .take(len)
+            .read_to_end(&mut bytes)
+            .ok()?;
+        Some(bytes)
     };
     logs.retain(|log| {
-        if log.path.parent() != Some(&sibling) {
+        if log.path.parent() == Some(folder) {
             return true;
         }
-        let mut bytes = [0; ese::log::SEGMENT_SIZE];
-        matches!(log.role, "current log" | "older log")
-            && fs::File::open(&log.path)
-                .and_then(|mut f| f.read_exact(&mut bytes))
-                .is_ok()
-            && ese::log::LogFileHeader::parse(&bytes)
-                .is_ok_and(|h| h.signature == header.log_signature)
+        match log.role {
+            "current log" | "older log" => head(&log.path, ese::log::SEGMENT_SIZE as u64)
+                .is_some_and(|bytes| {
+                    ese::log::LogFileHeader::parse(&bytes)
+                        .is_ok_and(|h| h.signature == header.log_signature)
+                }),
+            "checkpoint" => {
+                head(&log.path, 2 * ese::log::SEGMENT_SIZE as u64).is_some_and(|bytes| {
+                    ese::log::Checkpoint::parse(&bytes)
+                        .is_ok_and(|c| c.signature == header.log_signature)
+                })
+            }
+            _ => false,
+        }
     });
 }
 
@@ -231,7 +251,10 @@ pub fn scan(logs: &[LogFile], keys: &[String]) -> (Vec<Hit>, Vec<String>) {
         let mut file = match fs::File::open(&log.path) {
             Ok(f) => f,
             Err(e) => {
-                problems.push(format!("{}: {e}", log.path.display()));
+                problems.push(format!(
+                    "{}: {e}",
+                    crate::ese_replay::report_path(&log.path)
+                ));
                 continue;
             }
         };
@@ -248,7 +271,10 @@ pub fn scan(logs: &[LogFile], keys: &[String]) -> (Vec<Hit>, Vec<String>) {
                 Ok(0) => break,
                 Ok(n) => n,
                 Err(e) => {
-                    problems.push(format!("{}: {e}", log.path.display()));
+                    problems.push(format!(
+                        "{}: {e}",
+                        crate::ese_replay::report_path(&log.path)
+                    ));
                     break;
                 }
             };
@@ -309,7 +335,10 @@ mod tests {
         std::fs::write(dir.path().join("edb.chk"), [0u8; 16]).unwrap();
         std::fs::write(dir.path().join("edbres00001.jrs"), utf16(&key)).unwrap();
         std::fs::write(dir.path().join("notes.log"), utf16(&key)).unwrap();
-        let logs = find(&db);
+        let logs = find(
+            &db,
+            &crate::image_metadata::SourceTimes::load(None).unwrap(),
+        );
         let names: Vec<(&str, &str, Option<u32>)> = logs
             .iter()
             .map(|l| (l.name.as_str(), l.role, l.generation))

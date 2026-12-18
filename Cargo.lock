@@ -2955,9 +2955,10 @@ source = "git+https://github.com/Yamato-Security/ys-srum-parser?tag=v1.1.0#8dc22
 
 [[package]]
 name = "ys-vhdx-mount"
-version = "1.4.0"
-source = "git+https://github.com/Yamato-Security/ys-vhdx-parser?tag=v1.4.0#83940589034c6eda7b9c554f615ebd625f738075"
+version = "1.5.0"
+source = "git+https://github.com/Yamato-Security/ys-vhdx-parser?tag=v1.5.0#49953b00dd5c4fad83141ca9ffa6ce0b662a43ed"
 dependencies = [
+ "crc32fast",
  "ctrlc",
  "fuser",
  "ntfs-core",
@@ -2966,8 +2967,8 @@ dependencies = [
 
 [[package]]
 name = "ys-vhdx-parser"
-version = "1.4.0"
-source = "git+https://github.com/Yamato-Security/ys-vhdx-parser?tag=v1.4.0#83940589034c6eda7b9c554f615ebd625f738075"
+version = "1.5.0"
+source = "git+https://github.com/Yamato-Security/ys-vhdx-parser?tag=v1.5.0#49953b00dd5c4fad83141ca9ffa6ce0b662a43ed"
 dependencies = [
  "thiserror",
 ]

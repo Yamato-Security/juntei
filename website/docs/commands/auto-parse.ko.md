@@ -65,6 +65,14 @@ juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
 ```
 
+VHDX 및 E01 이미지에서 Juntei는 `SYSTEM\MountedDevices` 값을 GPT 파티션 GUID 또는 MBR 디스크 서명과 시작 바이트 오프셋에 대조합니다. 일치하는 볼륨이 하나로 특정되는 경우에만 드라이브 문자를 할당합니다. Active Directory 데이터베이스와 로그가 서로 다른 볼륨에 있을 때 유용합니다. 할당 내역과 근거는 `manifest.json`의 `ImageDriveMappings`에서 확인할 수 있습니다.
+
+이미지가 하나이고 다른 증거로 읽을 수 있는 세 번째 NTFS 볼륨이 D 드라이브임을 확인했다면 표시된 바이트 오프셋을 확인한 후 `--map-drive D=Volume-3`을 지정합니다. 드라이브마다 옵션을 반복할 수 있으며 같은 문자나 볼륨을 두 번 지정할 수 없습니다. 수동 지정이 우선합니다.
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
+```
+
 ## 출력 표준 시간대 { #output-time-zone }
 
 파싱된 타임스탬프는 분석용 컴퓨터의 로컬 표준 시간대와 관계없이 기본적으로 UTC입니다. UTC는 Windows 이벤트
@@ -569,13 +577,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
-      --no-log-replay          Read ESE databases without replaying transaction logs
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

@@ -74,6 +74,8 @@ bulunur. SYSVOL'u aynı etki alanı denetleyicisinden, diğer bilgisayarlardan d
 kovanlarını işlem günlükleriyle birlikte ve `System32\GroupPolicy` klasörünü toplayın. Günlükleri yeniden
 oynatılmamış bir kopya için bkz. [Kirli bir veritabanı](../commands/gpo-analysis.md#a-dirty-database).
 
+Aynı anahtar, işlem günlüklerinin (`Database log files path`) ve denetim noktasının (`DSA Working Directory`) klasörlerini de belirtir; bunlar başka bir birimde olabilir. Bunları da toplayın. Toplanan verilerde `SYSTEM` kovanı varsa Juntei günlükleri orada bulur.
+
 ## Tabloları okuma { #reading-the-tables }
 
 ### GPOs { #gpos }
