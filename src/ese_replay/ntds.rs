@@ -1167,6 +1167,8 @@ mod tests {
                 opened.replay
             );
         }
+        // A decoded folder name. On Windows `\\.\F:` is a device path, not a folder.
+        #[cfg(unix)]
         assert_eq!(letter_of(Path::new(r"\\.\F:")), Some(b'F'));
         assert_eq!(letter_of(Path::new("%5C%5C.%5CVolume2")), None);
     }
