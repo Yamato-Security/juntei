@@ -200,6 +200,11 @@ struct Parameters {
 }
 
 fn parameters(hive: &Path) -> Option<Parameters> {
+    parameters_in(&recovered(hive)?)
+}
+
+/// The hive with its transaction logs replayed.
+fn recovered(hive: &Path) -> Option<registry::Hive> {
     let mut logs = crate::registry::logs_next_to(hive);
     logs.retain(|p| p.symlink_metadata().is_ok_and(|m| m.is_file()));
     logs.sort_by_key(|p| p.to_string_lossy().to_ascii_uppercase());
@@ -208,7 +213,49 @@ fn parameters(hive: &Path) -> Option<Parameters> {
     if opened.recovery.dirty && !opened.recovery.recovered {
         return None;
     }
-    parameters_in(&opened.hive)
+    Some(opened.hive)
+}
+
+/// The SYSVOL folder that the domain controller's registry names
+/// (`Services\Netlogon\Parameters\SysVol`, such as `D:\SYSVOL\sysvol`), when the collection
+/// holds it on another volume than `system`. This is the `SYSVOL` folder itself, which holds
+/// both `domain\Policies` and `sysvol\<domain>\Policies`.
+pub(crate) fn registered_sysvol(system: &Path) -> Option<PathBuf> {
+    let hive = hive_in(system)?;
+    let value = sysvol_in(&recovered(&hive)?)?;
+    let value = value.trim_end_matches(['\\', '/']);
+    // `SysVol` names SYSVOL\sysvol. Collections may keep only SYSVOL\domain beside it.
+    let value = match value.rsplit_once(['\\', '/']) {
+        Some((parent, last))
+            if last.eq_ignore_ascii_case("sysvol")
+                && parent
+                    .rsplit(['\\', '/'])
+                    .next()
+                    .is_some_and(|name| name.eq_ignore_ascii_case("sysvol")) =>
+        {
+            parent
+        }
+        _ => value,
+    };
+    let mut found = Layout::system(&hive, system).map(value).into_iter();
+    let folder = found.next()?;
+    (found.next().is_none() && !folder.starts_with(system)).then_some(folder)
+}
+
+fn sysvol_in(hive: &registry::Hive) -> Option<String> {
+    let set = ControlSets::read(hive).current?;
+    let key = hive.key(&format!(
+        r"{}\Services\Netlogon\Parameters",
+        control_set_name(set)
+    ))?;
+    let value = key.value("SysVol")?;
+    match decode(value.data_type(), &value.data().ok()?) {
+        Data::Text {
+            value,
+            lossy: false,
+        } => Some(value.trim().to_owned()).filter(|v| !v.is_empty()),
+        _ => None,
+    }
 }
 
 fn parameters_in(hive: &registry::Hive) -> Option<Parameters> {
@@ -357,9 +404,17 @@ fn path_parts(rest: &str) -> Option<Vec<String>> {
     Some(parts)
 }
 
-/// The drive letter a volume folder is named after: `C` as a live collection names it.
+/// The drive letter a volume folder is named after: `C`, `C:` or `C%3A` as collections name
+/// it, or `%5C%5C.%5CC%3A` (`\\.\C:`) for a volume Velociraptor read as raw NTFS.
 fn letter_of(volume: &Path) -> Option<u8> {
+    const DEVICE: &str = "%5C%5C.%5C";
     let name = volume.file_name().and_then(OsStr::to_str)?;
+    let name = name
+        .get(..DEVICE.len())
+        .filter(|prefix| prefix.eq_ignore_ascii_case(DEVICE))
+        .map(|_| &name[DEVICE.len()..])
+        .or_else(|| name.strip_prefix(r"\\.\"))
+        .unwrap_or(name);
     let name = name
         .strip_suffix(':')
         .or_else(|| name.strip_suffix("%3A"))
@@ -1077,6 +1132,74 @@ mod tests {
             });
             assert_eq!(code, 1, "{name} was overwritten");
             assert_eq!(fs::read(&output).unwrap(), original);
+        }
+    }
+
+    #[test]
+    fn velociraptor_volume_folders_are_volumes() {
+        for (system, database, logs) in [
+            (
+                "uploads/auto/C%3A",
+                "uploads/auto/D%3A/NTDS",
+                "uploads/auto/E%3A/Logs",
+            ),
+            (
+                "uploads/ntfs/%5C%5C.%5CC%3A",
+                "uploads/ntfs/%5c%5c.%5cD%3A/NTDS",
+                "uploads/ntfs/%5C%5C.%5CE%3A/Logs",
+            ),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let root = canonical(dir.path());
+            let db = collection(
+                &root,
+                system,
+                database,
+                logs,
+                (r"D:\NTDS\ntds.dit", r"E:\Logs", r"D:\NTDS"),
+            );
+            let found = folders(&db).unwrap_or_else(|| panic!("{system}"));
+            assert_eq!(found.logs, vec![root.join(logs)]);
+            let opened = replayed(&db);
+            assert!(
+                matches!(opened.replay, super::super::Replay::Applied { .. }),
+                "{system}: {:?}",
+                opened.replay
+            );
+        }
+        assert_eq!(letter_of(Path::new(r"\\.\F:")), Some(b'F'));
+        assert_eq!(letter_of(Path::new("%5C%5C.%5CVolume2")), None);
+    }
+
+    #[test]
+    fn the_registered_sysvol_folder_on_another_volume_is_found() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = canonical(dir.path()).join("DC01");
+        let config = root.join("C/Windows/System32/config");
+        for (sysvol, expected) in [
+            (r"D:\SYSVOL\sysvol", Some(root.join("D/SYSVOL"))),
+            (r"D:\SYSVOL", Some(root.join("D/SYSVOL"))),
+            (r"C:\Windows\SYSVOL\sysvol", None),
+            (r"%SystemRoot%\SYSVOL\sysvol", None),
+            (r"E:\SYSVOL\sysvol", None),
+        ] {
+            let mut tree = Node::default();
+            tree.number("Select", "Current", 1);
+            tree.text(
+                r"ControlSet001\Services\NTDS\Parameters",
+                DATABASE,
+                r"D:\NTDS\ntds.dit",
+            );
+            tree.text(
+                r"ControlSet001\Services\Netlogon\Parameters",
+                "SysVol",
+                sysvol,
+            );
+            put(&config, "SYSTEM", &Builder::new().hive(&tree, "SYSTEM"));
+            // Collections may skip the SYSVOL\sysvol junction and keep only SYSVOL\domain.
+            fs::create_dir_all(root.join("D/SYSVOL/domain/Policies")).unwrap();
+            fs::create_dir_all(root.join("C/Windows/SYSVOL/domain/Policies")).unwrap();
+            assert_eq!(registered_sysvol(&root.join("C")), expected, "{sysvol}");
         }
     }
 }

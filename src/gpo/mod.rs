@@ -341,9 +341,9 @@ fn sysvol_controller(
     roots: &HashSet<PathBuf>,
     registered: &HashMap<PathBuf, Option<usize>>,
 ) -> Option<usize> {
-    if let Some(system) = folder.ancestors().find(|parent| roots.contains(*parent))
-        && let Some(index) = registered.get(system)
-    {
+    // A registration belongs to the Windows volume that holds this SYSVOL folder. The
+    // computer can be found above it, as with a Velociraptor collection's uploads/auto/C%3A.
+    if let Some(index) = folder.ancestors().find_map(|parent| registered.get(parent)) {
         return *index;
     }
     for parent in folder.ancestors() {
@@ -2277,5 +2277,50 @@ mod tests {
             .unwrap();
         assert_eq!(pc1["HostEvidence"], "Confirmed applied");
         assert_eq!(summary.orphaned_links, 0);
+    }
+
+    #[test]
+    fn sysvol_follows_the_registered_database_in_a_velociraptor_collection() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        let case = tempfile::tempdir().unwrap();
+        let evidence = case.path().canonicalize().unwrap();
+        let collection = evidence.join("DC01-collection");
+        let system = collection.join("uploads/auto/C%3A");
+        let config = system.join("Windows/System32/config");
+        std::fs::create_dir_all(&config).unwrap();
+        std::fs::write(
+            collection.join("client_info.json"),
+            r#"{"hostname":"DC01"}"#,
+        )
+        .unwrap();
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"D:\Directory\ntds.dit",
+        );
+        std::fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let stale = system.join("Windows/NTDS/ntds.dit");
+        let live = collection.join("uploads/auto/D%3A/Directory/ntds.dit");
+        for db in [&stale, &live] {
+            std::fs::create_dir_all(db.parent().unwrap()).unwrap();
+            std::fs::write(db, b"database").unwrap();
+        }
+        let databases = vec![stale, live];
+        let roots: HashSet<PathBuf> = crate::auto_parse::evidence_roots(&evidence, 10)
+            .unwrap()
+            .into_iter()
+            .map(|r| r.canonicalize().unwrap())
+            .collect();
+        // The computer is found at the collection root, above its volume folders.
+        assert_eq!(roots, HashSet::from([collection.clone()]));
+        let registered = registered_controllers(&databases);
+        let sysvol =
+            system.join("Windows/SYSVOL/domain/Policies/{31B2F340-016D-11D2-945F-00C04FB984F9}");
+        assert_eq!(
+            sysvol_controller(&sysvol, &databases, &roots, &registered),
+            Some(1)
+        );
     }
 }

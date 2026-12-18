@@ -40,7 +40,7 @@ use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
 mod ntds;
-pub(crate) use ntds::external_database;
+pub(crate) use ntds::{external_database, registered_sysvol};
 
 /// Return the Windows volume only if its active NTDS settings identify this database.
 pub(crate) fn registered_system(database: &Path) -> Option<PathBuf> {

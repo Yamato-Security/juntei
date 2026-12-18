@@ -90,13 +90,18 @@ pub(crate) fn is_policy_file(path: &Path) -> bool {
         return false;
     };
     let lower = name.to_ascii_lowercase();
-    if !matches!(lower.as_str(), "scripts.ini" | "psscripts.ini") && !lower.ends_with(".xml") {
-        return true;
-    }
     let parts: Vec<_> = parents(path)
         .into_iter()
         .map(|s| s.to_ascii_lowercase())
         .collect();
+    // The component store keeps compressed copies of Windows' own files, such as a
+    // registry.pol template. They are not policy and do not parse.
+    if parts.iter().any(|s| s == "winsxs") {
+        return false;
+    }
+    if !matches!(lower.as_str(), "scripts.ini" | "psscripts.ini") && !lower.ends_with(".xml") {
+        return true;
+    }
     let policy = parts.iter().any(|s| {
         matches!(
             s.as_str(),
@@ -305,5 +310,26 @@ pub(crate) fn read(path: &Path, report: &mut Report) -> io::Result<()> {
         "comment.cmtx" => preferences::read(&value, true, &mut source),
         _ if name.ends_with(".xml") => preferences::read(&value, false, &mut source),
         _ => ini::read(&name, &value, &mut source),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn component_store_copies_are_not_policy_files() {
+        assert!(is_policy_file(Path::new(
+            "C/Windows/System32/GroupPolicy/Machine/Registry.pol"
+        )));
+        assert!(is_policy_file(Path::new(
+            "C/Windows/SYSVOL/domain/Policies/{31B2F340-016D-11D2-945F-00C04FB984F9}/GPT.INI"
+        )));
+        for path in [
+            "C/Windows/WinSxS/amd64_example_31bf3856ad364e35_10.0.17763.1_none_0123456789abcdef/registry.pol",
+            "C/Windows/winsxs/x86_example_31bf3856ad364e35_10.0.17763.1_none_0123456789abcdef/GPT.INI",
+        ] {
+            assert!(!is_policy_file(Path::new(path)), "{path}");
+        }
     }
 }

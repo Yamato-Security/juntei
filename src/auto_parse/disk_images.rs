@@ -474,17 +474,16 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
         for (index, drive) in letters.into_iter().enumerate() {
             let volume = format!("Volume-{}", index + 1);
             let offset_bytes = image.volumes[index].start;
-            if image.volumes.len() > 1 || drive.is_some() {
-                let assignment = drive.map_or_else(
-                    || "unassigned".to_owned(),
-                    |d| format!("{}: ({})", d.letter(), d.source()),
-                );
-                p(
-                    None,
-                    &format!("    {volume} at byte {offset_bytes}: {assignment}"),
-                    true,
-                );
-            }
+            // Show every volume, even a single one, so --map-drive can name it by its offset.
+            let assignment = drive.map_or_else(
+                || "unassigned".to_owned(),
+                |d| format!("{}: ({})", d.letter(), d.source()),
+            );
+            p(
+                None,
+                &format!("    {volume} at byte {offset_bytes}: {assignment}"),
+                true,
+            );
             let volume_root = if let Some(drive) = drive {
                 inputs.drives.push(super::ImageDriveMapping {
                     image: source.clone(),
@@ -928,12 +927,9 @@ fn stage_volume(
         let quarantine = accepted.iter().any(|(e, _, plan)| {
             matches!(plan, Plan::Directory) && e.name.eq_ignore_ascii_case("Entries")
         });
-        // GPO analysis also inventories arbitrary files (e.g. startup scripts)
-        // under SYSVOL and the host's cached Policies tree, even before copying them.
-        let policy_dir = directory.strip_prefix(root).is_ok_and(|path| {
-            path.components()
-                .any(|c| c.as_os_str().eq_ignore_ascii_case("Policies"))
-        });
+        let policy_dir = directory
+            .strip_prefix(root)
+            .is_ok_and(inventoried_by_gpo_analysis);
         for (entry, relative, plan) in accepted {
             crate::interrupt::check()?;
             let output = directory.join(&entry.name);
@@ -1124,6 +1120,21 @@ fn placeholder(output: &Path, stat: &Stat) -> io::Result<Option<String>> {
     Ok(crate::image_files::set_times(&file, stat)
         .err()
         .map(|error| format!("Its filesystem timestamps could not be preserved: {error}")))
+}
+
+/// GPO analysis inventories every file, such as a startup script, of SYSVOL, of a
+/// host's cached `Policies` tree and of its local policy (`System32\GroupPolicy` and
+/// `System32\GroupPolicyUsers`), even before copying them. Record their own times.
+fn inventoried_by_gpo_analysis(relative: &Path) -> bool {
+    let names: Vec<_> = relative.components().map(|c| c.as_os_str()).collect();
+    names
+        .iter()
+        .any(|name| name.eq_ignore_ascii_case("Policies"))
+        || names.windows(2).any(|pair| {
+            pair[0].eq_ignore_ascii_case("System32")
+                && (pair[1].eq_ignore_ascii_case("GroupPolicy")
+                    || pair[1].eq_ignore_ascii_case("GroupPolicyUsers"))
+        })
 }
 
 #[cfg(test)]
@@ -2078,5 +2089,23 @@ pub(super) mod tests {
             .find(|i| i.directory == directory)
             .unwrap();
         assert_eq!(fs::read(&native.file).unwrap(), damaged);
+    }
+
+    #[test]
+    fn local_policy_files_keep_their_image_times() {
+        for path in [
+            "C/Windows/SYSVOL/domain/Policies/{GUID}/Machine/Scripts",
+            "Windows/System32/GroupPolicy/Machine",
+            "C/WINDOWS/system32/grouppolicy",
+            "C/Windows/System32/GroupPolicyUsers/S-1-5-21-1/User",
+        ] {
+            assert!(inventoried_by_gpo_analysis(Path::new(path)), "{path}");
+        }
+        assert!(!inventoried_by_gpo_analysis(Path::new(
+            "C/Windows/GroupPolicy"
+        )));
+        assert!(!inventoried_by_gpo_analysis(Path::new(
+            "C/Windows/System32/config"
+        )));
     }
 }

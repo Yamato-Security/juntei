@@ -1511,12 +1511,17 @@ fn build_tasks(
                 if artifact == "gpo-analysis"
                     && let Some(db) = &inputs.external_ntds
                 {
-                    // Use only this DC's registered file, keeping its SYSVOL on the system volume.
+                    // Use only this DC's registered file, with the SYSVOL folder its registry
+                    // names when that is on another volume, else its system volume.
+                    let sysvol = inputs
+                        .external_sysvol
+                        .as_deref()
+                        .map_or_else(|| root.clone(), |dir| dot_relative(evidence, dir));
                     args.extend([
                         "-f".into(),
                         dot_relative(evidence, db).into_os_string(),
                         "--sysvol".into(),
-                        root.clone().into_os_string(),
+                        sysvol.into_os_string(),
                     ]);
                 } else {
                     args.push("-d".into());
@@ -1986,6 +1991,8 @@ struct InputInventory {
     journals: Vec<PathBuf>,
     logfiles: Vec<PathBuf>,
     external_ntds: Option<PathBuf>,
+    /// The SYSVOL folder the registry names, when it is not on the system volume.
+    external_sysvol: Option<PathBuf>,
 }
 
 impl InputInventory {
@@ -2006,6 +2013,8 @@ impl InputInventory {
             inventory.sizes.insert("gpo-analysis", size);
             inventory.total = inventory.total.saturating_add(size);
             inventory.external_ntds = Some(db);
+            inventory.external_sysvol =
+                crate::ese_replay::registered_sysvol(root).filter(|dir| dir.starts_with(evidence));
         }
         inventory
     }
@@ -3000,6 +3009,23 @@ mod tests {
         assert_eq!(arg("-f"), Some(Path::new("./DC01/D/Directory/ntds.dit")));
         assert_eq!(arg("--sysvol"), Some(Path::new("./DC01/C")));
         assert!(gpo.args.iter().any(|a| a == "--no-log-replay"));
+
+        // SYSVOL moved with the database: use the folder the registry names.
+        tree.text(
+            r"ControlSet001\Services\Netlogon\Parameters",
+            "SysVol",
+            r"D:\SYSVOL\sysvol",
+        );
+        fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        fs::create_dir_all(evidence.join("DC01/D/SYSVOL/domain/Policies")).unwrap();
+        let input = InputInventory::for_host(&hosts[0].root, &evidence, None);
+        let tasks = build_tasks(&hosts, &[input], &opts, &evidence, &output).unwrap();
+        let gpo = tasks.iter().find(|t| t.artifact == "gpo-analysis").unwrap();
+        let sysvol = gpo.args.iter().position(|a| a == "--sysvol").unwrap();
+        assert_eq!(
+            Path::new(&gpo.args[sysvol + 1]),
+            Path::new("./DC01/D/SYSVOL")
+        );
     }
 
     #[test]

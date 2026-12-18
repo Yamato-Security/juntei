@@ -907,7 +907,7 @@ pub struct AutoParseOptions {
     pub image_layout: ImageLayout,
 
     /// Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
-    #[arg(help_heading = Some("Input"), long, value_name = "LETTER=VOLUME", display_order = 106)]
+    #[arg(help_heading = Some("Input"), long, value_name = "LETTER=VOLUME", display_order = 106, value_parser = parse_drive_override)]
     pub map_drive: Vec<vhdx_mount::drives::DriveOverride>,
 
     /// Read ESE databases without replaying transaction logs
@@ -4340,6 +4340,23 @@ pub struct RegistryGroupPolicyOptions {
     pub no_logs: bool,
 }
 
+/// `D=Volume-3`, or `D=Volume3` as the staged folder of an unassigned volume is named.
+fn parse_drive_override(value: &str) -> Result<vhdx_mount::drives::DriveOverride, String> {
+    let dashed = value.split_once('=').and_then(|(letter, volume)| {
+        let number = volume
+            .get(..6)
+            .filter(|name| name.eq_ignore_ascii_case("Volume"))
+            .and_then(|_| volume.get(6..))
+            .filter(|n| n.starts_with(|c: char| c.is_ascii_digit()))?;
+        Some(format!("{letter}=Volume-{number}"))
+    });
+    dashed
+        .as_deref()
+        .unwrap_or(value)
+        .parse()
+        .map_err(|error: &str| error.to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -4683,5 +4700,21 @@ mod tests {
         assert!(parse(&["-f", "a", "-C"]).is_err(), "-C needs -o");
         assert!(parse(&["-f", "a", "-d", "b"]).is_err());
         assert!(parse(&[]).is_err());
+    }
+
+    #[test]
+    fn map_drive_accepts_the_staged_folder_name() {
+        for value in ["D=Volume-3", "D=Volume3", "d=volume3"] {
+            assert_eq!(
+                parse_drive_override(value),
+                "D=Volume-3"
+                    .parse::<vhdx_mount::drives::DriveOverride>()
+                    .map_err(str::to_owned),
+                "{value}"
+            );
+        }
+        for value in ["D=Volume", "D=Volume0", "D=Volumes3", "D=3", "D=Volume-03"] {
+            assert!(parse_drive_override(value).is_err(), "{value}");
+        }
     }
 }
