@@ -79,6 +79,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   ၎င်း၏ အသုံးပြုသူများ၏ `NTUSER.DAT`၊ ၎င်း၏ Group Policy cache နှင့် ၎င်း၏ local policy (`System32\GroupPolicy`)
   တို့ကို ဖတ်ပြီး hive များ၏ transaction log များကို replay လုပ်သည်။
 
+`ntds.dit` နှင့် SYSVOL သည် မတူညီသော drive များပေါ်တွင် ရှိနေလျှင်လည်း `auto-parse` သည် `Netlogon\Parameters\SysVol` တွင် မှတ်တမ်းတင်ထားသော SYSVOL လမ်းကြောင်းကို အသုံးပြုသည်။ Domain controller ၏ volume များ ပါဝင်သော ဖိုင်တွဲကို ရွေးပါ။ `gpo-analysis -d` သည် အခြားမိတ္တူများကို `Files` နှင့် `Settings` တွင် ဖော်ပြပြီး နှိုင်းယှဉ်မှုမှ ဖယ်ထားသည့် အကြောင်းရင်းကို `Problems` တွင် ရှင်းပြသည်။ သတ်မှတ်ထားသော အတွဲကို နှိုင်းယှဉ်ရန် `-f` နှင့် `--sysvol` ကို တွဲသုံးပါ။
+
 မူဝါဒဖိုင်များနှင့် ကွန်ပျူတာများ၏ Group Policy အခြေအနေကို `parse-file group-policy` နှင့်
 `parse-registry group-policy` ၏ parser များဖြင့် ဖတ်သည်-
 [အုပ်စုမူဝါဒဖိုင်များနှင့် Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ လမ်းညွှန်](../artifacts/group-policy.md) ကို ကြည့်ပါ။

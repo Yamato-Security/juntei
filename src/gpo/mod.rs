@@ -222,27 +222,48 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     roots.sort_by_cached_key(|r| absolute(r));
     roots.retain(|r| seen.insert(absolute(r)));
 
+    // A controller may have only SYSVOL on a sibling volume. Stop a proximity
+    // search at the collection that holds those volumes, even without an ntds.dit.
+    for root in &roots {
+        let system = absolute(root);
+        if ese_replay::is_volume(&system)
+            && let Some(parent) = system.parent()
+        {
+            seen.insert(parent.to_path_buf());
+        }
+    }
+
     // SYSVOL/domain/Policies does not identify a DNS domain. A controller can
     // keep an old, closer database after moving the active one to another drive.
     let mut sysvols = vec![Vec::new(); databases.len()];
     if let Some(root) = opts.sysvol.as_ref().or(evidence_dir.as_ref()) {
         let paths: Vec<_> = databases.iter().map(|p| absolute(p)).collect();
-        let explicit_pair = databases.len() == 1 && opts.sysvol.is_some();
+        // Only a user-supplied pairing overrides the registry. Auto-parse also
+        // passes --sysvol when it needs to search a different volume.
+        let explicit_pair = databases.len() == 1
+            && opts.sysvol.is_some()
+            && std::env::var_os(ese_replay::REPORT_ENV).is_none();
         let policies = sysvol::find_gpo_folders(root);
         let registered = if explicit_pair || seen.is_empty() || policies.is_empty() {
-            HashMap::new()
+            RegisteredControllers::default()
         } else {
             registered_controllers(&paths)
         };
         for (path, key) in policies {
+            let full = absolute(&path);
             let controller = if explicit_pair {
                 // An explicit --sysvol may accompany a recovered database stored elsewhere.
                 Some(0)
             } else {
-                sysvol_controller(&absolute(&path), &paths, &seen, &registered)
+                sysvol_controller(&full, &paths, &seen, &registered)
             };
             if let Some(i) = controller {
-                sysvols[i].push((path, key));
+                let other_copy = match registered.sysvol.get(&i) {
+                    Some(ese_replay::Sysvol::Found(dir)) => !full.starts_with(dir),
+                    Some(ese_replay::Sysvol::Unresolved) => true,
+                    _ => false,
+                };
+                sysvols[i].push((path, key, other_copy));
             } else {
                 report(&format!(
                     "Skipping SYSVOL folder without an unambiguous database: {}. Use -f and --sysvol to pair them.",
@@ -275,9 +296,19 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     let cache_count = folders.len();
     for (database, sysvol) in databases.iter().zip(sysvols) {
         folders.truncate(cache_count);
-        for (path, key) in sysvol {
+        for (path, key, other_copy) in sysvol {
             let source = sysvol::sysvol_source(&path);
-            folders.push(sysvol::read_folder(&path, &key, &source, "", &times));
+            let mut folder = sysvol::read_folder(&path, &key, &source, "", &times);
+            if other_copy {
+                folder.outside_registered_sysvol = true;
+                folder.problems.push(
+                    "This copy could not be matched to the SYSVOL path registered by Netlogon. \
+                     It is listed but excluded from AD comparisons. To select it explicitly, \
+                     use -f and --sysvol."
+                        .into(),
+                );
+            }
+            folders.push(folder);
         }
         let out_dir = opts.output.as_ref().map(|out| {
             if databases.len() == 1 {
@@ -317,18 +348,48 @@ pub fn run(opts: &GpoAnalysisOptions) -> i32 {
     i32::from(summary.databases == 0)
 }
 
+#[derive(Default)]
+struct RegisteredControllers {
+    /// System volumes and registered SYSVOL folders. None denotes competing databases.
+    by_root: HashMap<PathBuf, Option<usize>>,
+    sysvol: HashMap<usize, ese_replay::Sysvol>,
+    /// These copies are outside their controller's registered NTDS path.
+    inactive: HashSet<usize>,
+}
+
 /// Match only databases supplied to this command. Compute the pairing once per
 /// database, not once per policy. Two matching copies on unlabeled volumes are ambiguous.
-fn registered_controllers(databases: &[PathBuf]) -> HashMap<PathBuf, Option<usize>> {
-    let mut registered = HashMap::new();
+fn registered_controllers(databases: &[PathBuf]) -> RegisteredControllers {
+    let mut registered = RegisteredControllers::default();
     for (i, database) in databases.iter().enumerate() {
-        if let Some(system) = ese_replay::registered_system(database) {
-            // Match the canonical host paths, including the Windows extended path prefix.
+        let folders = match ese_replay::registration(database) {
+            None => continue,
+            Some(ese_replay::Registration::OtherDatabase) => {
+                registered.inactive.insert(i);
+                continue;
+            }
+            Some(ese_replay::Registration::Matched(folders)) => folders,
+        };
+        // Match canonical paths, including the Windows extended path prefix.
+        let system = folders.system.canonicalize().unwrap_or(folders.system);
+        let mut sysvol = folders.sysvol;
+        let mut register = |root| {
             registered
-                .entry(system.canonicalize().unwrap_or(system))
+                .by_root
+                .entry(root)
                 .and_modify(|entry| *entry = None)
                 .or_insert(Some(i));
+        };
+        if let ese_replay::Sysvol::Found(dir) = &mut sysvol {
+            if let Ok(full) = dir.canonicalize() {
+                *dir = full;
+            }
+            if *dir != system {
+                register(dir.clone());
+            }
         }
+        register(system);
+        registered.sysvol.insert(i, sysvol);
     }
     registered
 }
@@ -339,19 +400,32 @@ fn sysvol_controller(
     folder: &Path,
     databases: &[PathBuf],
     roots: &HashSet<PathBuf>,
-    registered: &HashMap<PathBuf, Option<usize>>,
+    registered: &RegisteredControllers,
 ) -> Option<usize> {
     // A registration belongs to the Windows volume that holds this SYSVOL folder. The
     // computer can be found above it, as with a Velociraptor collection's uploads/auto/C%3A.
-    if let Some(index) = folder.ancestors().find_map(|parent| registered.get(parent)) {
+    if let Some(index) = folder
+        .ancestors()
+        .find_map(|parent| registered.by_root.get(parent))
+    {
         return *index;
     }
     for parent in folder.ancestors() {
         let mut found = databases
             .iter()
             .enumerate()
-            .filter(|(_, db)| db.starts_with(parent));
-        if let Some((i, _)) = found.next() {
+            .filter(|(i, db)| !registered.inactive.contains(i) && db.starts_with(parent));
+        if let Some((i, db)) = found.next() {
+            // A partial collection may contain only a data volume, with no
+            // Windows directory of its own. Never borrow another host's DB.
+            if !roots.contains(parent)
+                && db
+                    .ancestors()
+                    .take_while(|p| *p != parent)
+                    .any(|p| roots.contains(p))
+            {
+                return None;
+            }
             return found.next().is_none().then_some(i);
         }
         if roots.contains(parent) {
@@ -673,11 +747,16 @@ fn write_report(
         .filter(|f| f.source.starts_with("SYSVOL"))
         .collect();
     let mut by_key: BTreeMap<GpoId, Vec<&Folder>> = BTreeMap::new();
+    let mut copies = HashMap::new();
     for f in &sysvol_folders {
-        by_key.entry(folder_id(f)).or_default().push(f);
+        let id = folder_id(f);
+        *copies.entry(id.clone()).or_insert(0usize) += 1;
+        if !f.outside_registered_sysvol {
+            by_key.entry(id).or_default().push(f);
+        }
     }
-    // The copy the GPO table compares: not a DFSR private copy, shortest path. A global
-    // catalog's partial copy of another domain's GPO isn't compared with any folder.
+    // Keep every copy in Files and Settings. A stale copy must not stand in
+    // for the one registered with Netlogon, even when it has a shorter path.
     let primary = |g: &Gpo| -> Option<&Folder> {
         if dir.is_partial(g.object) {
             return None;
@@ -1793,7 +1872,7 @@ fn write_report(
             opt(sysvol.and_then(|f| f.version).map(|v| v & 0xffff)),
             opt(mismatch),
             if sysvol_read && !partial {
-                Json::from(by_key.get(&id).map_or(0, Vec::len))
+                Json::from(copies.get(&id).copied().unwrap_or_default())
             } else {
                 Json::Null
             },
@@ -1972,12 +2051,123 @@ mod tests {
         let other = case.path().canonicalize().unwrap().join("DC02/C");
         let roots = HashSet::from([system, other.clone()]);
         let registered = registered_controllers(&databases);
-        let controller =
-            |folder: &Path, map: &HashMap<_, _>| sysvol_controller(folder, &databases, &roots, map);
+        let controller = |folder: &Path, map: &RegisteredControllers| {
+            sysvol_controller(folder, &databases, &roots, map)
+        };
         assert_eq!(controller(&sysvol, &registered), Some(1));
         assert_eq!(controller(&other.join("Windows/SYSVOL"), &registered), None);
         // Without a registration, preserve the traditional local fallback.
-        assert_eq!(controller(&sysvol, &HashMap::new()), Some(0));
+        assert_eq!(
+            controller(&sysvol, &RegisteredControllers::default()),
+            Some(0)
+        );
+    }
+
+    #[test]
+    fn a_stale_database_alone_cannot_claim_registered_sysvol() {
+        let case = tempfile::tempdir().unwrap();
+        let (system, databases) = registered_dc(case.path(), &[]);
+        let registered = registered_controllers(&databases);
+        let sysvol = system.join("Windows/SYSVOL/domain/Policies");
+        let roots = HashSet::from([system]);
+        assert_eq!(
+            sysvol_controller(&sysvol, &databases, &roots, &registered),
+            None
+        );
+    }
+
+    #[test]
+    fn compare_the_registered_sysvol_even_when_a_shorter_copy_matches_ad() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        use flate2::read::GzDecoder;
+        const DDP: &str = "31B2F340-016D-11D2-945F-00C04FB984F9";
+        let case = tempfile::tempdir().unwrap();
+        let evidence = case.path().join("case");
+        let system = evidence.join("DC01/C");
+        let config = system.join("Windows/System32/config");
+        let ntds = system.join("Windows/NTDS");
+        std::fs::create_dir_all(&config).unwrap();
+        std::fs::create_dir_all(&ntds).unwrap();
+        let museum = Path::new(env!("CARGO_MANIFEST_DIR")).join("test_files/ntds/museum");
+        for name in ["ntds.dit", "edb.log", "edb.chk"] {
+            let file = File::open(museum.join(format!("{name}.gz"))).unwrap();
+            std::io::copy(
+                &mut GzDecoder::new(file),
+                &mut File::create(ntds.join(name)).unwrap(),
+            )
+            .unwrap();
+        }
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"C:\Windows\NTDS\ntds.dit",
+        );
+        tree.text(
+            r"ControlSet001\Services\Netlogon\Parameters",
+            "SysVol",
+            r"D:\Active\PoliciesShare\sysvol",
+        );
+        std::fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let old = system.join("Windows/SYSVOL");
+        let active = evidence.join("DC01/D/Active/PoliciesShare");
+        default_gpo_folder(&old.join("domain/Policies"), DDP, 3);
+        default_gpo_folder(&active.join("domain/Policies"), DDP, 10);
+
+        let analyze = |name: &str, opts: GpoAnalysisOptions| {
+            let out = case.path().join(name);
+            assert_eq!(
+                run(&GpoAnalysisOptions {
+                    output: Some(out.clone()),
+                    ..opts
+                }),
+                0
+            );
+            read_table(&out, "GPOs")
+                .into_iter()
+                .find(|r| r["GUID"] == format!("{{{DDP}}}"))
+                .unwrap()
+        };
+        let automatic = analyze(
+            "all",
+            GpoAnalysisOptions {
+                directory: Some(evidence),
+                ..Default::default()
+            },
+        );
+        assert_eq!(automatic["SysvolVersion"], "10");
+        assert_eq!(automatic["SysvolCopies"], "2");
+        assert!(automatic["VersionMismatch"].starts_with("Yes"));
+        assert!(
+            read_table(&case.path().join("all"), "Files")
+                .iter()
+                .any(|row| Path::new(&row["Folder"]).starts_with(&old))
+        );
+
+        // An incomplete acquisition does not make the leftover copy current.
+        let partial = analyze(
+            "system",
+            GpoAnalysisOptions {
+                directory: Some(system),
+                ..Default::default()
+            },
+        );
+        assert_eq!(partial["SysvolVersion"], "");
+        assert_eq!(partial["VersionMismatch"], "");
+        assert!(!partial["Tags"].contains("NoSysvolFolder"));
+
+        // An analyst can explicitly select the historical pair.
+        let explicit = analyze(
+            "manual",
+            GpoAnalysisOptions {
+                filepath: Some(ntds.join("ntds.dit")),
+                sysvol: Some(old),
+                ..Default::default()
+            },
+        );
+        assert_eq!(explicit["SysvolVersion"], "3");
+        assert_eq!(explicit["VersionMismatch"], "No");
     }
 
     #[test]
@@ -1985,7 +2175,7 @@ mod tests {
         let case = tempfile::tempdir().unwrap();
         let (system, databases) = registered_dc(case.path(), &["Volume-2", "Volume-3"]);
         let registered = registered_controllers(&databases);
-        assert_eq!(registered.get(&system), Some(&None));
+        assert_eq!(registered.by_root.get(&system), Some(&None));
         let sysvol = system.join("Windows/SYSVOL");
         let roots = HashSet::from([system]);
         assert_eq!(

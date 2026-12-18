@@ -54,6 +54,8 @@ pub struct FileRow {
 pub struct Folder {
     pub path: PathBuf,
     pub gpo_key: String,
+    /// This copy could not be matched to the location named by Netlogon.
+    pub outside_registered_sysvol: bool,
     /// The domain the folder's path names (lower case), empty when it doesn't: see
     /// [`sysvol_path_domain`].
     pub domain: String,

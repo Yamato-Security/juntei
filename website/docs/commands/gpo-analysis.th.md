@@ -74,6 +74,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--hosts` ระบุชุดที่เก็บรวบรวมของคอมพิวเตอร์ Juntei อ่านไฮฟ์ `SOFTWARE` ของคอมพิวเตอร์แต่ละเครื่อง `NTUSER.DAT`
   ของผู้ใช้ แคชนโยบายกลุ่ม และนโยบายภายในเครื่อง (`System32\GroupPolicy`) โดยเล่นซ้ำบันทึกธุรกรรมของไฮฟ์ด้วย
 
+`auto-parse` ใช้เส้นทาง SYSVOL ที่ระบุใน `Netlogon\Parameters\SysVol` แม้ว่า `ntds.dit` และ SYSVOL จะอยู่คนละไดรฟ์ เลือกโฟลเดอร์ที่รวมวอลุ่มของตัวควบคุมโดเมนไว้ด้วยกัน `gpo-analysis -d` แสดงสำเนาอื่นใน `Files` และ `Settings` พร้อมอธิบายเหตุผลที่ไม่นำมาเปรียบเทียบใน `Problems` หากต้องการระบุคู่ที่จะเปรียบเทียบ ให้ใช้ `-f` ร่วมกับ `--sysvol`
+
 ไฟล์นโยบายกลุ่มและสถานะนโยบายกลุ่มของคอมพิวเตอร์จะถูกอ่านด้วยพาร์เซอร์ของ `parse-file group-policy` และ
 `parse-registry group-policy` ดู[คู่มือไฟล์นโยบายกลุ่มและสถานะนโยบายกลุ่มในรีจิสทรี](../artifacts/group-policy.md)
 

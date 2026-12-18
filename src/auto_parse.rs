@@ -1511,21 +1511,22 @@ fn build_tasks(
                 if artifact == "gpo-analysis"
                     && let Some(db) = &inputs.external_ntds
                 {
-                    // Use only this DC's registered file, with the SYSVOL folder its registry
-                    // names when that is on another volume, else its system volume.
-                    let sysvol = inputs
-                        .external_sysvol
-                        .as_deref()
-                        .map_or_else(|| root.clone(), |dir| dot_relative(evidence, dir));
-                    args.extend([
-                        "-f".into(),
-                        dot_relative(evidence, db).into_os_string(),
-                        "--sysvol".into(),
-                        sysvol.into_os_string(),
-                    ]);
+                    args.extend(["-f".into(), dot_relative(evidence, db).into_os_string()]);
                 } else {
                     args.push("-d".into());
                     args.push(root.clone().into_os_string());
+                }
+                // SYSVOL and the database can move independently. A directory input
+                // already searches the system volume, whereas -f needs an explicit root.
+                if artifact == "gpo-analysis" {
+                    if let Some(dir) = &inputs.external_sysvol {
+                        args.extend([
+                            "--sysvol".into(),
+                            dot_relative(evidence, dir).into_os_string(),
+                        ]);
+                    } else if inputs.external_ntds.is_some() {
+                        args.extend(["--sysvol".into(), root.clone().into_os_string()]);
+                    }
                 }
                 args.push("-o".into());
                 args.push(
@@ -2013,6 +2014,8 @@ impl InputInventory {
             inventory.sizes.insert("gpo-analysis", size);
             inventory.total = inventory.total.saturating_add(size);
             inventory.external_ntds = Some(db);
+        }
+        if root != evidence && inventory.sizes.contains_key("gpo-analysis") {
             inventory.external_sysvol =
                 crate::ese_replay::registered_sysvol(root).filter(|dir| dir.starts_with(evidence));
         }
@@ -3026,6 +3029,72 @@ mod tests {
             Path::new(&gpo.args[sysvol + 1]),
             Path::new("./DC01/D/SYSVOL")
         );
+    }
+
+    #[test]
+    fn sysvol_can_move_without_moving_the_database() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        use clap::Parser;
+        let case = tempfile::tempdir().unwrap();
+        let evidence = case.path().join("evidence");
+        let system = evidence.join("DC01/C");
+        let config = system.join("Windows/System32/config");
+        let sysvol = evidence.join("DC01/D/SYSVOL");
+        for dir in [
+            config.clone(),
+            system.join("Windows/NTDS"),
+            system.join("Windows/SYSVOL/domain/Policies"),
+            sysvol.join("domain/Policies"),
+        ] {
+            fs::create_dir_all(dir).unwrap();
+        }
+        fs::write(system.join("Windows/NTDS/ntds.dit"), b"local").unwrap();
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(
+            r"ControlSet001\Services\NTDS\Parameters",
+            "DSA Database file",
+            r"%SystemRoot%\NTDS\ntds.dit",
+        );
+        tree.text(
+            r"ControlSet001\Services\Netlogon\Parameters",
+            "SysVol",
+            r"D:\SYSVOL\sysvol",
+        );
+        fs::write(config.join("SYSTEM"), Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        let hosts = discover_hosts(&evidence, 10).unwrap();
+        let input = InputInventory::for_host(&hosts[0].root, &evidence, None);
+        assert_eq!(input.sizes["gpo-analysis"], 5);
+        assert_eq!(input.external_sysvol.as_ref(), Some(&sysvol));
+        assert!(
+            InputInventory::for_host(&system, &system, None)
+                .external_sysvol
+                .is_none()
+        );
+
+        let output = case.path().join("output");
+        let cli = crate::cli::Cli::parse_from([
+            "juntei",
+            "auto-parse",
+            "-d",
+            evidence.to_str().unwrap(),
+            "-o",
+            output.to_str().unwrap(),
+        ]);
+        let crate::cli::Commands::AutoParse(opts) = cli.cmd else {
+            unreachable!()
+        };
+        let tasks = build_tasks(&hosts, &[input], &opts, &evidence, &output).unwrap();
+        let gpo = tasks.iter().find(|t| t.artifact == "gpo-analysis").unwrap();
+        let arg = |name: &str| {
+            gpo.args
+                .iter()
+                .position(|a| a == name)
+                .map(|i| Path::new(&gpo.args[i + 1]))
+        };
+        assert_eq!(arg("-d"), Some(Path::new("./DC01/C")));
+        assert_eq!(arg("--sysvol"), Some(Path::new("./DC01/D/SYSVOL")));
+        assert_eq!(arg("--hosts"), Some(Path::new(".")));
     }
 
     #[test]

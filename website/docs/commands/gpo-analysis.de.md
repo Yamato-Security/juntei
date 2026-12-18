@@ -77,6 +77,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT` seiner Benutzer, seinen Gruppenrichtliniencache und seine lokale Richtlinie (`System32\GroupPolicy`)
   und spielt dabei die Transaktionsprotokolle der Hives ein.
 
+`auto-parse` folgt dem SYSVOL-Pfad in `Netlogon\Parameters\SysVol`, auch wenn `ntds.dit` und SYSVOL auf verschiedenen Laufwerken liegen. Wählen Sie den Ordner mit den Volumes des Domänencontrollers. `gpo-analysis -d` führt weitere Kopien in `Files` und `Settings` auf und erläutert Ausschlüsse in `Problems`. Mit `-f` und `--sysvol` wählen Sie ein bestimmtes Paar aus.
+
 Die Richtliniendateien und der Gruppenrichtlinienzustand der Computer werden mit den Parsern von
 `parse-file group-policy` und `parse-registry group-policy` gelesen; siehe den
 [Leitfaden zu Gruppenrichtliniendateien und Gruppenrichtlinien in der Registrierung](../artifacts/group-policy.md).

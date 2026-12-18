@@ -75,6 +75,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT`, 그룹 정책 캐시와 로컬 정책(`System32\GroupPolicy`)을 읽으며, 하이브의 트랜잭션 로그를
   재생합니다.
 
+`ntds.dit`과 SYSVOL이 서로 다른 드라이브에 있어도 `auto-parse`는 `Netlogon\Parameters\SysVol`에 등록된 SYSVOL 경로를 사용합니다. 도메인 컨트롤러의 볼륨을 모두 포함하는 폴더를 선택하세요. `gpo-analysis -d`는 다른 사본도 `Files`와 `Settings`에 기록하고 비교에서 제외한 이유를 `Problems`에 표시합니다. 특정 쌍을 비교하려면 `-f`와 `--sysvol`을 함께 사용하세요.
+
 정책 파일과 컴퓨터의 그룹 정책 상태는 `parse-file group-policy`와 `parse-registry group-policy`의
 파서로 읽습니다. [그룹 정책 파일과 레지스트리의 그룹 정책 상태 가이드](../artifacts/group-policy.md)를
 참조하십시오.

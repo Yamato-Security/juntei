@@ -76,6 +76,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   उपयोगकर्ताओं के `NTUSER.DAT`, उसका समूह नीति cache और उसकी स्थानीय नीति (`System32\GroupPolicy`) पढ़ता है, और
   hives के transaction logs replay करता है।
 
+`ntds.dit` और SYSVOL अलग-अलग ड्राइव पर होने पर भी `auto-parse`, `Netlogon\Parameters\SysVol` में दर्ज SYSVOL पथ का उपयोग करता है। वह फ़ोल्डर चुनें जिसमें डोमेन कंट्रोलर के सभी वॉल्यूम हैं। `gpo-analysis -d` अन्य प्रतियों को `Files` और `Settings` में सूचीबद्ध करता है और उन्हें तुलना से बाहर रखने का कारण `Problems` में बताता है। किसी विशेष जोड़ी की तुलना के लिए `-f` के साथ `--sysvol` का उपयोग करें।
+
 नीति files और computers की समूह नीति स्थिति `parse-file group-policy` और `parse-registry group-policy` के
 parsers से पढ़ी जाती हैं; देखें
 [समूह नीति की फ़ाइलों और रजिस्ट्री में उसकी स्थिति की guide](../artifacts/group-policy.md)।

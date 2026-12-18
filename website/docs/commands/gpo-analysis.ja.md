@@ -64,6 +64,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--sysvol` は、SYSVOL が別の場所にある場合にその場所を指定します。`Policies` フォルダー、`SYSVOL` フォルダー、またはそれを含むコレクションを指定できます。DFS レプリケーションのプライベート フォルダー (`DfsrPrivate`) にあるコピーも読み取り、その旨のラベルを付けます。
 - `--hosts` は、コンピューターのコレクションを指定します。Juntei は、各コンピューターの `SOFTWARE` ハイブ、そのユーザーの `NTUSER.DAT`、グループ ポリシーのキャッシュ、ローカル ポリシー (`System32\GroupPolicy`) を、ハイブのトランザクション ログを再生したうえで読み取ります。
 
+`ntds.dit` と SYSVOL が別のドライブにあっても、`auto-parse` は `Netlogon\Parameters\SysVol` に登録された SYSVOL のパスを参照します。ドメイン コントローラーの各ボリュームを含むフォルダーを指定してください。`gpo-analysis -d` は他のコピーも `Files` と `Settings` に記録し、比較から除外した理由を `Problems` に示します。比較する組み合わせを指定するには、`-f` と `--sysvol` を併用します。
+
 ポリシーのファイルとコンピューターのグループ ポリシーの状態は、`parse-file group-policy` と `parse-registry group-policy` のパーサーで読み取ります。[グループポリシーのファイルとレジストリに残る状態のガイド](../artifacts/group-policy.md) を参照してください。
 
 復号は一切行いません。パスワード ハッシュとデータベースの暗号化キーは読み取らず、グループ ポリシー基本設定の `cpassword` は、値を含めずに存在することだけを報告します。入力は読み取るだけで、出力ディレクトリは入力の外にある必要があります。

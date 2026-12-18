@@ -50,7 +50,19 @@ pub struct Folders {
     /// The `SYSTEM` hive the values were read from.
     pub hive: PathBuf,
     /// The Windows volume whose SYSTEM hive registered this database.
-    pub(super) system: PathBuf,
+    pub(crate) system: PathBuf,
+    /// The collected SYSVOL directory named by Netlogon for this controller.
+    pub(crate) sysvol: Sysvol,
+}
+
+/// An absent setting permits discovery by proximity. A named but missing
+/// folder cannot be replaced by a leftover SYSVOL on another volume.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub(crate) enum Sysvol {
+    #[default]
+    Unspecified,
+    Unresolved,
+    Found(PathBuf),
 }
 
 impl Folders {
@@ -64,13 +76,27 @@ impl Folders {
     }
 }
 
-/// The folders a domain controller's registry names for its `ntds.dit` at `database`, when the
-/// collection holds that system's `SYSTEM` hive and names it. Read once per database.
+/// Distinguish an absent registration from a registry pointing at another
+/// database. Only the first permits pairing a SYSVOL folder by proximity.
+#[derive(Clone)]
+pub(crate) enum Registration {
+    OtherDatabase,
+    Matched(Box<Folders>),
+}
+
 pub fn folders(database: &Path) -> Option<Folders> {
+    match registration(database)? {
+        Registration::Matched(folders) => Some(*folders),
+        Registration::OtherDatabase => None,
+    }
+}
+
+/// Share the same recovered SYSTEM hive lookup between GPO analysis and ESE replay.
+pub(crate) fn registration(database: &Path) -> Option<Registration> {
     if !super::is_ntds_database(database) {
         return None;
     }
-    static CACHE: OnceLock<Mutex<HashMap<PathBuf, Option<Folders>>>> = OnceLock::new();
+    static CACHE: OnceLock<Mutex<HashMap<PathBuf, Option<Registration>>>> = OnceLock::new();
     let database = canonical(database);
     let cache = CACHE.get_or_init(Mutex::default);
     if let Some(found) = cache.lock().ok()?.get(&database) {
@@ -102,24 +128,29 @@ fn canonical(path: &Path) -> PathBuf {
     full
 }
 
-fn find(database: &Path) -> Option<Folders> {
+fn find(database: &Path) -> Option<Registration> {
     let (hive, system) = system_hive(database)?;
-    let values = parameters(&hive)?;
+    let opened = recovered(&hive)?;
+    let values = parameters_in(&opened)?;
     let logs_value = values.logs.unwrap_or_default();
-    let layout = database_layout(database, values.database.as_deref()?, &hive, &system)?;
+    let Some(layout) = database_layout(database, values.database.as_deref()?, &hive, &system)
+    else {
+        return Some(Registration::OtherDatabase);
+    };
     let logs = layout.map(&logs_value);
     let working = values
         .working
         .as_deref()
         .map(|w| layout.map(w))
         .unwrap_or_default();
-    Some(Folders {
+    Some(Registration::Matched(Box::new(Folders {
         logs,
         working,
         logs_value,
+        sysvol: sysvol_folder(&layout, &opened),
         hive,
         system,
-    })
+    })))
 }
 
 fn database_layout(
@@ -222,24 +253,40 @@ fn recovered(hive: &Path) -> Option<registry::Hive> {
 /// both `domain\Policies` and `sysvol\<domain>\Policies`.
 pub(crate) fn registered_sysvol(system: &Path) -> Option<PathBuf> {
     let hive = hive_in(system)?;
-    let value = sysvol_in(&recovered(&hive)?)?;
+    match sysvol_folder(&Layout::system(&hive, system), &recovered(&hive)?) {
+        Sysvol::Found(folder) if !folder.starts_with(system) => Some(folder),
+        _ => None,
+    }
+}
+
+fn sysvol_folder(layout: &Layout, hive: &registry::Hive) -> Sysvol {
+    let Some(value) = sysvol_in(hive) else {
+        return Sysvol::Unspecified;
+    };
     let value = value.trim_end_matches(['\\', '/']);
     // `SysVol` names SYSVOL\sysvol. Collections may keep only SYSVOL\domain beside it.
-    let value = match value.rsplit_once(['\\', '/']) {
-        Some((parent, last))
-            if last.eq_ignore_ascii_case("sysvol")
-                && parent
-                    .rsplit(['\\', '/'])
-                    .next()
-                    .is_some_and(|name| name.eq_ignore_ascii_case("sysvol")) =>
-        {
-            parent
+    if let Some((parent, last)) = value.rsplit_once(['\\', '/'])
+        && last.eq_ignore_ascii_case("sysvol")
+        && let Some((_, name)) = parent.rsplit_once(['\\', '/'])
+    {
+        let parents = layout.map(parent);
+        if name.eq_ignore_ascii_case("sysvol") {
+            return match parents.as_slice() {
+                [dir] => Sysvol::Found(dir.clone()),
+                _ => Sysvol::Unresolved,
+            };
         }
-        _ => value,
-    };
-    let mut found = Layout::system(&hive, system).map(value).into_iter();
-    let folder = found.next()?;
-    (found.next().is_none() && !folder.starts_with(system)).then_some(folder)
+        // A custom root can also contain the domain and sysvol subfolders.
+        if let [dir] = parents.as_slice()
+            && resolve(dir, &["domain", "Policies"]).is_some()
+        {
+            return Sysvol::Found(dir.clone());
+        }
+    }
+    match layout.map(value).as_slice() {
+        [folder] => Sysvol::Found(folder.clone()),
+        _ => Sysvol::Unresolved,
+    }
 }
 
 fn sysvol_in(hive: &registry::Hive) -> Option<String> {
@@ -426,7 +473,7 @@ fn letter_of(volume: &Path) -> Option<u8> {
     }
 }
 
-fn is_volume(path: &Path) -> bool {
+pub(crate) fn is_volume(path: &Path) -> bool {
     if letter_of(path).is_some() {
         return true;
     }
@@ -1009,10 +1056,10 @@ mod tests {
             (r"D:\NTDS\ntds.dit", r"E:\Logs", r"D:\NTDS"),
         );
         mkdirs(&root, &["D/NTDS"]);
-        assert_eq!(find(&db), None);
+        assert_eq!(folders(&db), None);
         let registered = root.join("D/NTDS/ntds.dit");
         fs::copy(&db, &registered).unwrap();
-        assert!(find(&registered).is_some());
+        assert!(folders(&registered).is_some());
         assert_eq!(external_database(&root.join("C")), Some(registered));
     }
 
@@ -1037,7 +1084,7 @@ mod tests {
             .fold(0u32, |sum, bytes| sum ^ u32::from_le_bytes(*bytes));
         data[508..512].copy_from_slice(&checksum.to_le_bytes());
         fs::write(&hive, data).unwrap();
-        assert_eq!(find(&db), None);
+        assert_eq!(folders(&db), None);
         assert_eq!(external_database(&root.join("C")), None);
     }
 

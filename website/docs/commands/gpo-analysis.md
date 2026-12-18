@@ -76,6 +76,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   users' `NTUSER.DAT`, its Group Policy cache and its local policy (`System32\GroupPolicy`), with
   the hives' transaction logs replayed.
 
+`auto-parse` follows the SYSVOL path in `Netlogon\Parameters\SysVol` even when `ntds.dit` and SYSVOL are on different drives. Select the folder containing the controller's volumes. `gpo-analysis -d` lists other copies in `Files` and `Settings` and explains exclusions in `Problems`. To compare a specific pair, use `-f` with `--sysvol`.
+
 The policy files and the computers' Group Policy state are read with the parsers of
 `parse-file group-policy` and `parse-registry group-policy`; see the
 [Group Policy guide for files and registry state](../artifacts/group-policy.md).

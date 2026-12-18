@@ -76,6 +76,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT` de ses utilisateurs, son cache de stratégie de groupe et sa stratégie locale (`System32\GroupPolicy`),
   en rejouant les journaux de transactions des ruches.
 
+`auto-parse` suit le chemin SYSVOL inscrit dans `Netlogon\Parameters\SysVol` même si `ntds.dit` et SYSVOL se trouvent sur des lecteurs différents. Sélectionnez le dossier qui contient les volumes du contrôleur de domaine. `gpo-analysis -d` répertorie les autres copies dans `Files` et `Settings` et explique les exclusions dans `Problems`. Pour comparer une paire précise, combinez `-f` et `--sysvol`.
+
 Les fichiers de stratégie et l'état de la stratégie de groupe des ordinateurs sont lus avec les parseurs de
 `parse-file group-policy` et `parse-registry group-policy` ; consultez le
 [guide des fichiers de stratégie de groupe et de l'état des stratégies dans le registre](../artifacts/group-policy.md).

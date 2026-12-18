@@ -75,6 +75,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT` لمستخدميه، وذاكرة التخزين المؤقت لنهج المجموعة، والنهج المحلي (`System32\GroupPolicy`)،
   مع إعادة تشغيل سجلات معاملات الخلايا.
 
+يتبع `auto-parse` مسار SYSVOL المسجّل في `Netlogon\Parameters\SysVol` حتى عندما يكون `ntds.dit` وSYSVOL على محركي أقراص مختلفين. حدد المجلد الذي يضم وحدات تخزين وحدة تحكم المجال. يسرد `gpo-analysis -d` النسخ الأخرى في `Files` و`Settings` ويوضح أسباب استبعادها من المقارنة في `Problems`. لمقارنة زوج محدد، استخدم `-f` مع `--sysvol`.
+
 تُقرأ ملفات نهج المجموعة وحالة نهج المجموعة على أجهزة الكمبيوتر بمحللات `parse-file group-policy`
 و`parse-registry group-policy`؛ راجع
 [دليل ملفات نهج المجموعة وحالة نهج المجموعة في السجل](../artifacts/group-policy.md).

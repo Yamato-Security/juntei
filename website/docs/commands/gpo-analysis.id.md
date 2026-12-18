@@ -75,6 +75,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--hosts` menunjuk koleksi komputer. Juntei membaca hive `SOFTWARE` setiap komputer, `NTUSER.DAT` para penggunanya,
   cache Kebijakan Grup-nya, dan kebijakan lokalnya (`System32\GroupPolicy`), dengan log transaksi hive diputar ulang.
 
+`auto-parse` mengikuti jalur SYSVOL yang tercatat di `Netlogon\Parameters\SysVol` meskipun `ntds.dit` dan SYSVOL berada di drive yang berbeda. Pilih folder yang berisi volume pengontrol domain. `gpo-analysis -d` mencantumkan salinan lain di `Files` dan `Settings` serta menjelaskan alasan pengecualian di `Problems`. Untuk membandingkan pasangan tertentu, gunakan `-f` bersama `--sysvol`.
+
 Berkas kebijakan dan status Kebijakan Grup komputer dibaca dengan parser `parse-file group-policy` dan
 `parse-registry group-policy`; lihat
 [panduan Kebijakan Grup tentang berkas dan status di registri](../artifacts/group-policy.md).

@@ -77,6 +77,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   користувачів, кеш групової політики та локальну політику (`System32\GroupPolicy`), відтворюючи журнали
   транзакцій кущів.
 
+`auto-parse` використовує шлях до SYSVOL із `Netlogon\Parameters\SysVol`, навіть якщо `ntds.dit` і SYSVOL розташовані на різних дисках. Виберіть папку з томами контролера домену. `gpo-analysis -d` перелічує інші копії у `Files` і `Settings` та пояснює причини виключення з порівняння в `Problems`. Щоб порівняти конкретну пару, використовуйте `-f` разом із `--sysvol`.
+
 Файли політик і стан групової політики на комп'ютерах читаються парсерами `parse-file group-policy` і
 `parse-registry group-policy`; див.
 [посібник із файлів групової політики та її стану в реєстрі](../artifacts/group-policy.md).

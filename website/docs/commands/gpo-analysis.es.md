@@ -76,6 +76,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   sus usuarios, su caché de directiva de grupo y su directiva local (`System32\GroupPolicy`), con los registros de
   transacciones de los hives reproducidos.
 
+`auto-parse` sigue la ruta de SYSVOL registrada en `Netlogon\Parameters\SysVol` aunque `ntds.dit` y SYSVOL estén en unidades distintas. Seleccione la carpeta que contiene los volúmenes del controlador de dominio. `gpo-analysis -d` incluye las demás copias en `Files` y `Settings` y explica las exclusiones en `Problems`. Para comparar un par concreto, combine `-f` con `--sysvol`.
+
 Los archivos de directiva y el estado de la directiva de grupo de los equipos se leen con los analizadores de
 `parse-file group-policy` y `parse-registry group-policy`; consulte la
 [guía de archivos de directiva de grupo y estado de las directivas en el Registro](../artifacts/group-policy.md).

@@ -71,6 +71,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--hosts` 指定電腦的收集資料。Juntei 會讀取每台電腦的 `SOFTWARE` 登錄區、其使用者的 `NTUSER.DAT`、
   其群組原則快取與本機原則（`System32\GroupPolicy`），並重播登錄區的交易記錄檔。
 
+即使 `ntds.dit` 和 SYSVOL 位於不同磁碟機，`auto-parse` 也會使用 `Netlogon\Parameters\SysVol` 中登錄的 SYSVOL 路徑。請選取包含該網域控制站各磁碟區的資料夾。`gpo-analysis -d` 會將其他複本列在 `Files` 和 `Settings` 中，並在 `Problems` 中說明排除比對的原因。若要指定比對的組合，請搭配使用 `-f` 和 `--sysvol`。
+
 原則檔案與電腦的群組原則狀態，是以 `parse-file group-policy` 與 `parse-registry group-policy` 的
 剖析器讀取；請參閱[群組原則檔案與登錄狀態指南](../artifacts/group-policy.md)。
 

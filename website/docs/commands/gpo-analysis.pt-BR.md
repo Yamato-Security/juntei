@@ -77,6 +77,8 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
   `NTUSER.DAT` de seus usuários, seu cache da Política de Grupo e sua política local
   (`System32\GroupPolicy`), reproduzindo os logs de transação dos hives.
 
+`auto-parse` segue o caminho do SYSVOL registrado em `Netlogon\Parameters\SysVol` mesmo quando `ntds.dit` e SYSVOL estão em unidades diferentes. Selecione a pasta que contém os volumes do controlador de domínio. `gpo-analysis -d` lista as outras cópias em `Files` e `Settings` e explica as exclusões em `Problems`. Para comparar um par específico, combine `-f` com `--sysvol`.
+
 Os arquivos de política e o estado da Política de Grupo dos computadores são lidos com os analisadores do
 `parse-file group-policy` e do `parse-registry group-policy`; consulte o
 [guia de arquivos de Política de Grupo e estado das políticas no Registro](../artifacts/group-policy.md).
