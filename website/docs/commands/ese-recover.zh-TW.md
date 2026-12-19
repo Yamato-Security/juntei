@@ -72,7 +72,7 @@ Juntei 寧可拒絕也不猜測。拒絕時，它會依原樣讀取資料庫、�
 `juntei ese-recover` 會寫出 dirty 資料庫的已復原副本：重播其記錄檔，並將標頭標記為 Clean Shutdown，供只讀取一致資料庫的工具使用。資料庫與記錄檔只會被讀取，即使使用 `-C`，副本也絕不會寫入其中任何一個檔案。
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

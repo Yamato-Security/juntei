@@ -93,7 +93,7 @@ encabezado marcado como Clean Shutdown, para las herramientas que solo leen base
 datos y los registros solo se leen, y la copia nunca es uno de ellos, ni siquiera con `-C`.
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

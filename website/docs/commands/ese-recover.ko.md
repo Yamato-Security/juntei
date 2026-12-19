@@ -91,7 +91,7 @@ Juntei는 추측하지 않고 재생을 거부합니다. 이 경우 데이터베
 `-C`를 지정하더라도 사본이 그중 하나가 되는 일은 없습니다.
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

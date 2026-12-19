@@ -9,7 +9,7 @@ birlikte okur ve onlara hiçbir zaman yazmaz. Tarayıcı veritabanlarından ayr�
 kurtarır.
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -17,9 +17,9 @@ Usage:
 
 Commands:
   activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
-  browser  Parse browser history, downloads, cookies and form history
-  help     Print this message or the help of the given subcommand(s)
-  windows-search  Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
+  browser           Parse browser history, downloads, cookies and form history
+  help              Print this message or the help of the given subcommand(s)
+  windows-search    Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
   -h, --help  Print help
@@ -30,7 +30,7 @@ Options:
 Windows Zaman Çizelgesi (`ActivitiesCache.db`): etkinlikler, bekleyen yüklemeler ve kurtarılan silinmiş satırlar
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -63,7 +63,7 @@ Bkz. [Windows Zaman Çizelgesi](../artifacts/activities-cache.md).
 ## `parse-sqlite browser` { #parse-sqlite-browser }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -96,7 +96,7 @@ Bkz. [Web Tarayıcıları](../artifacts/browser.md).
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

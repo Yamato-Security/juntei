@@ -2919,11 +2919,11 @@ DEALINGS IN THE SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- cc 1.14.0 (https://github.com/rust-lang/cc-rs)
+- cc 1.15.0 (https://github.com/rust-lang/cc-rs)
 - cfg-if 1.0.5 (https://github.com/rust-lang/cfg-if)
 - cmake 0.1.58 (https://github.com/rust-lang/cmake-rs)
 - find-msvc-tools 0.1.18 (https://github.com/rust-lang/cc-rs)
-- jobserver 0.1.35 (https://github.com/rust-lang/jobserver-rs)
+- jobserver 0.1.36 (https://github.com/rust-lang/jobserver-rs)
 - js-sys 0.3.107 (https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys)
 - pkg-config 0.3.34 (https://github.com/rust-lang/pkg-config-rs)
 - wasm-bindgen-macro-support 0.2.130 (https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support)
@@ -4279,7 +4279,7 @@ DEALINGS IN THE SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- block-buffer 0.12.2 (https://github.com/RustCrypto/utils)
+- block-buffer 0.12.3 (https://github.com/RustCrypto/utils)
 
 Copyright (c) 2018-2025 The RustCrypto Project Developers
 
@@ -5029,7 +5029,7 @@ Used by:
 - serde_spanned 1.1.3 (https://github.com/toml-rs/toml)
 - toml 1.2.3+spec-1.1.0 (https://github.com/toml-rs/toml)
 - toml_datetime 1.1.3+spec-1.1.0 (https://github.com/toml-rs/toml)
-- toml_edit 0.25.21+spec-1.1.0 (https://github.com/toml-rs/toml)
+- toml_edit 0.25.22+spec-1.1.0 (https://github.com/toml-rs/toml)
 - toml_parser 1.1.7+spec-1.1.0 (https://github.com/toml-rs/toml)
 
 Copyright (c) Individual contributors
@@ -6174,7 +6174,7 @@ MIT License (MIT)
 
 Used by:
 - tracing-core 0.1.37 (https://github.com/tokio-rs/tracing)
-- zip 9.9.0 (https://github.com/zip-rs/zip2)
+- zip 9.10.0 (https://github.com/zip-rs/zip2)
 
 The MIT License (MIT)
 

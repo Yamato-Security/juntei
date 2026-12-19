@@ -93,7 +93,7 @@ marked Clean Shutdown, for tools that read only consistent databases. The databa
 are only read, and the copy is never one of them, even with `-C`.
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

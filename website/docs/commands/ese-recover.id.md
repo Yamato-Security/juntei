@@ -95,7 +95,7 @@ header-nya ditandai Clean Shutdown, untuk alat yang hanya membaca basis data yan
 log hanya dibaca, dan salinannya tidak pernah menjadi salah satu dari berkas tersebut, bahkan dengan `-C`.
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

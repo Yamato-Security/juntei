@@ -91,7 +91,7 @@ Juntei เลือกที่จะปฏิเสธแทนการคา�
 ฐานข้อมูลและบันทึกจะถูกอ่านเท่านั้น และสำเนาจะไม่ถูกเขียนลงบนไฟล์ใดไฟล์หนึ่งในนั้นเลย แม้จะใช้ `-C`
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

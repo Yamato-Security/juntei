@@ -14,7 +14,7 @@ database as it is. [`ese-recover`](ese-recover.md) writes a recovered copy. See
 [ESE Log Replay](ese-recover.md).
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -34,7 +34,7 @@ Options:
 ## `parse-ese srum`
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -70,7 +70,7 @@ See [SRUM](../artifacts/srum.md).
 ## `parse-ese ual`
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -104,7 +104,7 @@ See [User Access Logging (UAL)](../artifacts/ual.md).
 ## `parse-ese webcache`
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

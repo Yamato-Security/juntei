@@ -8,7 +8,7 @@ Juntei reads them without SQLite, with the newest changes of their `-wal` files,
 to them. From browser databases it also recovers deleted entries.
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -16,9 +16,9 @@ Usage:
 
 Commands:
   activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
-  browser  Parse browser history, downloads, cookies and form history
-  help     Print this message or the help of the given subcommand(s)
-  windows-search  Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
+  browser           Parse browser history, downloads, cookies and form history
+  help              Print this message or the help of the given subcommand(s)
+  windows-search    Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
   -h, --help  Print help
@@ -29,7 +29,7 @@ Options:
 Windows Timeline (`ActivitiesCache.db`): activities, pending uploads and recovered deleted rows
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -62,7 +62,7 @@ See [Windows Timeline](../artifacts/activities-cache.md).
 ## `parse-sqlite browser`
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -95,7 +95,7 @@ See [Web Browsers](../artifacts/browser.md).
 ## `parse-sqlite windows-search`
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

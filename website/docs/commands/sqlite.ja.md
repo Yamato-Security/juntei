@@ -3,7 +3,7 @@
 `parse-sqlite` は、SQLite データベースを処理します。Web ブラウザは、閲覧履歴、ダウンロード、Cookie、フォーム入力を SQLite データベースに保存します。Chromium 系ブラウザの `History`、`Cookies`、`Web Data`、および Firefox の `places.sqlite`、`cookies.sqlite`、`formhistory.sqlite` です。Windows 11 22H2 以降は、Windows Search のインデックスも SQLite データベースに保存します。`Windows.db` と `Windows-gather.db` です。Juntei は SQLite を使わずにこれらを読み取り、`-wal` ファイルにある最新の変更も反映します。これらのデータベースに書き込むことはありません。ブラウザのデータベースからは、削除されたエントリも復元します。
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -11,9 +11,9 @@ Usage:
 
 Commands:
   activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
-  browser  Parse browser history, downloads, cookies and form history
-  help     Print this message or the help of the given subcommand(s)
-  windows-search  Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
+  browser           Parse browser history, downloads, cookies and form history
+  help              Print this message or the help of the given subcommand(s)
+  windows-search    Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
   -h, --help  Print help
@@ -24,7 +24,7 @@ Options:
 Windows タイムライン (`ActivitiesCache.db`): アクティビティ、アップロード待ちの操作、復元された削除済みの行
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -57,7 +57,7 @@ juntei parse-sqlite activities-cache -f ActivitiesCache.db -t jsonl | jq 'select
 ## `parse-sqlite browser` { #parse-sqlite-browser }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -90,7 +90,7 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

@@ -92,7 +92,7 @@ problem အဖြစ် အစီရင်ခံပြီး database ကို 
 log များကို ဖတ်ရုံသာ ဖတ်ပြီး `-C` ဖြင့်ပင် မိတ္တူသည် ၎င်းတို့ထဲမှ တစ်ခု ဘယ်တော့မှ မဖြစ်ပါ။
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

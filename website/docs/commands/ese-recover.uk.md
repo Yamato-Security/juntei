@@ -95,7 +95,7 @@ Juntei радше відмовляється, ніж вгадує. У таком
 База даних і журнали лише читаються, а копія ніколи не може бути одним із цих файлів, навіть з `-C`.
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
