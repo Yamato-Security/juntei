@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+**Bug Fixes:**
+
+- Restore file creation times on Linux musl and read them on `ntfs-3g` mounts that expose the NTFS creation-time attribute. This fills `SourceCreated` for LNK files and Jump Lists, their collection times in `super-timeline --include-collection-times`, and `Created` for SYSVOL files in `gpo-analysis`. Unavailable creation times stay blank. (#263) (@YamatoSecurity)
+
 ## 1.4.0 [2026/12/19] - Arashi Release
 
 **New Features:**

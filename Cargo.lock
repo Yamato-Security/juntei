@@ -1126,6 +1126,7 @@ dependencies = [
  "quick-xml",
  "rayon",
  "regex",
+ "rustix",
  "same-file",
  "serde",
  "serde_json",
