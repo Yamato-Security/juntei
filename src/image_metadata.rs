@@ -14,6 +14,8 @@
 //! Original filesystem times for staged image inputs. A missing entry is an
 //! error: never fall back to a temporary file's creation/access timestamps.
 
+#[cfg(target_os = "linux")]
+use rustix::fs::{AtFlags, CWD, Statx, StatxFlags, makedev, statx};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fs::{File, Metadata};
@@ -70,33 +72,50 @@ impl SourceTimes {
     }
 }
 
-/// When the file was created. Rust's standard library reads this with `statx` only on Linux
-/// with glibc, so the musl builds ask the kernel directly. Links are followed, like
-/// `Path::metadata`.
+/// Prefer the creation time from the original metadata. On Linux, musl builds
+/// may need to ask the kernel for it separately.
 fn created(path: &Path, metadata: &Metadata) -> Option<SystemTime> {
-    metadata.created().ok().or_else(|| birth_time(path))
+    metadata
+        .created()
+        .ok()
+        .or_else(|| birth_time(path, metadata))
 }
 
 #[cfg(target_os = "linux")]
-fn birth_time(path: &Path) -> Option<SystemTime> {
-    use rustix::fs::{AtFlags, CWD, StatxFlags, statx};
-    let stat = statx(CWD, path, AtFlags::empty(), StatxFlags::BTIME).ok()?;
-    // A filesystem without creation times leaves BTIME out of the returned mask.
-    if !StatxFlags::from_bits_retain(stat.stx_mask).contains(StatxFlags::BTIME) {
+fn birth_time(path: &Path, metadata: &Metadata) -> Option<SystemTime> {
+    // Follow links like Path::metadata.
+    let flags = StatxFlags::BTIME | StatxFlags::INO | StatxFlags::CTIME;
+    let stat = statx(CWD, path, AtFlags::empty(), flags).ok()?;
+    statx_birth_time(&stat, metadata)
+}
+
+#[cfg(target_os = "linux")]
+fn statx_birth_time(stat: &Statx, metadata: &Metadata) -> Option<SystemTime> {
+    use std::os::unix::fs::MetadataExt;
+
+    // The path may have changed while the file was parsed. Also compare the
+    // change time when available, since a deleted file's inode can be reused.
+    let mask = StatxFlags::from_bits_retain(stat.stx_mask);
+    if !mask.contains(StatxFlags::BTIME | StatxFlags::INO)
+        || stat.stx_ino != metadata.ino()
+        || makedev(stat.stx_dev_major, stat.stx_dev_minor) != metadata.dev()
+        || (mask.contains(StatxFlags::CTIME)
+            && (stat.stx_ctime.tv_sec != metadata.ctime()
+                || i64::from(stat.stx_ctime.tv_nsec) != metadata.ctime_nsec()))
+    {
         return None;
     }
-    // The nanoseconds count forward from the seconds, even before 1970.
-    let seconds = Duration::from_secs(stat.stx_btime.tv_sec.unsigned_abs());
-    let whole = if stat.stx_btime.tv_sec >= 0 {
-        UNIX_EPOCH.checked_add(seconds)
-    } else {
-        UNIX_EPOCH.checked_sub(seconds)
-    }?;
-    whole.checked_add(Duration::from_nanos(u64::from(stat.stx_btime.tv_nsec)))
+    // statx nanoseconds must be below one second. Reject times outside the
+    // range that the output formatters can represent, too.
+    let time = stat.stx_btime;
+    if time.tv_nsec >= 1_000_000_000 {
+        return None;
+    }
+    chrono::DateTime::from_timestamp(time.tv_sec, time.tv_nsec).map(SystemTime::from)
 }
 
 #[cfg(not(target_os = "linux"))]
-fn birth_time(_: &Path) -> Option<SystemTime> {
+fn birth_time(_: &Path, _: &Metadata) -> Option<SystemTime> {
     None
 }
 
@@ -145,21 +164,84 @@ mod tests {
 
     #[test]
     #[cfg(target_os = "linux")]
-    fn creation_times_are_read_with_glibc_and_musl() {
+    fn replacement_file_cannot_supply_the_creation_time() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("input");
-        std::fs::write(&path, b"data").unwrap();
+        std::fs::write(&path, b"original").unwrap();
         let metadata = path.metadata().unwrap();
-        let [created, modified, _] = SourceTimes(None).for_file(&path, &metadata).unwrap();
-        // Without glibc, Rust's standard library has no creation time to offer.
-        assert_eq!(metadata.created().is_ok(), cfg!(target_env = "gnu"));
-        if cfg!(target_env = "gnu") {
-            assert_eq!(birth_time(&path), metadata.created().ok());
-        }
-        // Either way the creation time comes from statx, when the filesystem records one.
-        assert_eq!(created, birth_time(&path));
-        if let Some(created) = created {
-            assert!(created <= modified.unwrap());
-        }
+        // Keep the original inode alive while another file takes its place.
+        std::fs::rename(&path, dir.path().join("old")).unwrap();
+        std::fs::write(&path, b"replacement").unwrap();
+        assert_eq!(birth_time(&path, &metadata), None);
+        let [created, _, _] = SourceTimes(None).for_file(&path, &metadata).unwrap();
+        assert_eq!(created, metadata.created().ok());
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn creation_time_follows_links_when_available() {
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("input");
+        std::fs::write(&target, b"data").unwrap();
+        let path = dir.path().join("link");
+        std::os::unix::fs::symlink(&target, &path).unwrap();
+        let metadata = path.metadata().unwrap();
+        // Creation time availability depends on both the kernel and filesystem.
+        let flags = StatxFlags::BTIME | StatxFlags::INO;
+        let expected = statx(CWD, &target, AtFlags::empty(), flags)
+            .ok()
+            .filter(|s| StatxFlags::from_bits_retain(s.stx_mask).contains(flags))
+            .map(|s| (s.stx_btime.tv_sec, s.stx_btime.tv_nsec));
+        let fallback = birth_time(&path, &metadata);
+        assert_eq!(
+            fallback.map(|t| {
+                let t = chrono::DateTime::<chrono::Utc>::from(t);
+                (t.timestamp(), t.timestamp_subsec_nanos())
+            }),
+            expected
+        );
+        let [created, modified, accessed] = SourceTimes(None).for_file(&path, &metadata).unwrap();
+        assert_eq!(created, metadata.created().ok().or(fallback));
+        assert_eq!(modified, metadata.modified().ok());
+        assert_eq!(accessed, metadata.accessed().ok());
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn statx_rejects_missing_or_mismatched_times() {
+        use std::os::unix::fs::MetadataExt;
+
+        let file = tempfile::NamedTempFile::new().unwrap();
+        let metadata = file.path().metadata().unwrap();
+        let Ok(mut stat) = statx(CWD, file.path(), AtFlags::empty(), StatxFlags::BASIC_STATS)
+        else {
+            return; // No statx support on this kernel.
+        };
+        // Supply known fields even on filesystems that don't report all of them.
+        stat.stx_ino = metadata.ino();
+        stat.stx_mask = StatxFlags::INO.bits();
+        stat.stx_btime.tv_sec = -1;
+        stat.stx_btime.tv_nsec = 999_999_999;
+        assert_eq!(statx_birth_time(&stat, &metadata), None);
+        stat.stx_mask = StatxFlags::BTIME.bits();
+        assert_eq!(statx_birth_time(&stat, &metadata), None);
+        stat.stx_mask |= StatxFlags::INO.bits();
+        assert_eq!(
+            statx_birth_time(&stat, &metadata),
+            Some(UNIX_EPOCH - Duration::from_nanos(1))
+        );
+        let mut changed = stat;
+        changed.stx_dev_minor ^= 1;
+        assert_eq!(statx_birth_time(&changed, &metadata), None);
+        let mut reused = stat;
+        reused.stx_mask |= StatxFlags::CTIME.bits();
+        reused.stx_ctime.tv_sec = metadata.ctime();
+        reused.stx_ctime.tv_nsec = (metadata.ctime_nsec() as u32) ^ 1;
+        assert_eq!(statx_birth_time(&reused, &metadata), None);
+        stat.stx_btime.tv_nsec = 1_000_000_000;
+        assert_eq!(statx_birth_time(&stat, &metadata), None);
+        stat.stx_btime.tv_nsec = 0;
+        stat.stx_btime.tv_sec = i64::MAX;
+        assert_eq!(statx_birth_time(&stat, &metadata), None);
     }
 }
