@@ -135,6 +135,11 @@ ctrlc = { version = "3.5", features = ["termination"] }
 # Outlook parsers); the tests also read the gzipped SYSTEM hive of test_files/shimcache/.
 flate2 = "1"
 
+# File creation times on Linux: Rust's standard library reads them with statx only with glibc,
+# so the musl builds ask the kernel directly (already used by tempfile).
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1.1", features = ["fs"] }
+
 [dev-dependencies]
 # Build synthetic Outlook files for end-to-end export regressions.
 cfb = "0.17"

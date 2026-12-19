@@ -54,7 +54,7 @@ impl SourceTimes {
     ) -> Result<[Option<SystemTime>; 3], String> {
         match &self.0 {
             None => Ok([
-                metadata.created().ok(),
+                created(path, metadata),
                 metadata.modified().ok(),
                 metadata.accessed().ok(),
             ]),
@@ -68,6 +68,36 @@ impl SourceTimes {
             }
         }
     }
+}
+
+/// When the file was created. Rust's standard library reads this with `statx` only on Linux
+/// with glibc, so the musl builds ask the kernel directly. Links are followed, like
+/// `Path::metadata`.
+fn created(path: &Path, metadata: &Metadata) -> Option<SystemTime> {
+    metadata.created().ok().or_else(|| birth_time(path))
+}
+
+#[cfg(target_os = "linux")]
+fn birth_time(path: &Path) -> Option<SystemTime> {
+    use rustix::fs::{AtFlags, CWD, StatxFlags, statx};
+    let stat = statx(CWD, path, AtFlags::empty(), StatxFlags::BTIME).ok()?;
+    // A filesystem without creation times leaves BTIME out of the returned mask.
+    if !StatxFlags::from_bits_retain(stat.stx_mask).contains(StatxFlags::BTIME) {
+        return None;
+    }
+    // The nanoseconds count forward from the seconds, even before 1970.
+    let seconds = Duration::from_secs(stat.stx_btime.tv_sec.unsigned_abs());
+    let whole = if stat.stx_btime.tv_sec >= 0 {
+        UNIX_EPOCH.checked_add(seconds)
+    } else {
+        UNIX_EPOCH.checked_sub(seconds)
+    }?;
+    whole.checked_add(Duration::from_nanos(u64::from(stat.stx_btime.tv_nsec)))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn birth_time(_: &Path) -> Option<SystemTime> {
+    None
 }
 
 pub(crate) fn system_time(value: u64) -> Option<SystemTime> {
@@ -111,5 +141,25 @@ mod tests {
                 .for_file(&path, &metadata)
                 .is_err()
         );
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn creation_times_are_read_with_glibc_and_musl() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("input");
+        std::fs::write(&path, b"data").unwrap();
+        let metadata = path.metadata().unwrap();
+        let [created, modified, _] = SourceTimes(None).for_file(&path, &metadata).unwrap();
+        // Without glibc, Rust's standard library has no creation time to offer.
+        assert_eq!(metadata.created().is_ok(), cfg!(target_env = "gnu"));
+        if cfg!(target_env = "gnu") {
+            assert_eq!(birth_time(&path), metadata.created().ok());
+        }
+        // Either way the creation time comes from statx, when the filesystem records one.
+        assert_eq!(created, birth_time(&path));
+        if let Some(created) = created {
+            assert!(created <= modified.unwrap());
+        }
     }
 }

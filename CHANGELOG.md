@@ -1,5 +1,9 @@
 # Changes
 
+## Unreleased
+
+- The Linux musl builds now read file creation times from the filesystem, as the other builds do. `SourceCreated` in LNK and Jump List results and the creation time of SYSVOL files in `gpo-analysis` were always empty with musl when Juntei read files from a directory. (#263) (@YamatoSecurity)
+
 ## 1.4.0 [2026/12/19] - Arashi Release
 
 **New Features:**
