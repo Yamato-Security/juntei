@@ -85,8 +85,12 @@ fn created(path: &Path, metadata: &Metadata) -> Option<SystemTime> {
 fn birth_time(path: &Path, metadata: &Metadata) -> Option<SystemTime> {
     // Follow links like Path::metadata.
     let flags = StatxFlags::BTIME | StatxFlags::INO | StatxFlags::CTIME;
-    let stat = statx(CWD, path, AtFlags::empty(), flags).ok()?;
-    statx_birth_time(&stat, metadata)
+    if let Ok(stat) = statx(CWD, path, AtFlags::empty(), flags)
+        && StatxFlags::from_bits_retain(stat.stx_mask).contains(StatxFlags::BTIME)
+    {
+        return statx_birth_time(&stat, metadata);
+    }
+    ntfs_3g_birth_time(path, metadata)
 }
 
 #[cfg(target_os = "linux")]
@@ -112,6 +116,39 @@ fn statx_birth_time(stat: &Statx, metadata: &Metadata) -> Option<SystemTime> {
         return None;
     }
     chrono::DateTime::from_timestamp(time.tv_sec, time.tv_nsec).map(SystemTime::from)
+}
+
+/// ntfs-3g can expose the original NTFS creation time through a system
+/// attribute even when FUSE omits the birth time from statx.
+#[cfg(target_os = "linux")]
+fn ntfs_3g_birth_time(path: &Path, metadata: &Metadata) -> Option<SystemTime> {
+    use rustix::fs::{Mode, OFlags, fgetxattr, open, statfs};
+    use std::os::unix::fs::MetadataExt;
+
+    // Only probe regular files on FUSE (FUSE_SUPER_MAGIC).
+    if !metadata.is_file() || statfs(path).ok()?.f_type != 0x6573_5546 {
+        return None;
+    }
+    // Read the attribute and check identity on the same handle. Avoid blocking
+    // if a different file has taken the path since the first lookup.
+    let flags = OFlags::RDONLY | OFlags::NONBLOCK | OFlags::NOCTTY | OFlags::CLOEXEC;
+    let file = File::from(open(path, flags, Mode::empty()).ok()?);
+    let current = file.metadata().ok()?;
+    if current.dev() != metadata.dev()
+        || current.ino() != metadata.ino()
+        || current.ctime() != metadata.ctime()
+        || current.ctime_nsec() != metadata.ctime_nsec()
+    {
+        return None;
+    }
+    let mut bytes = [0; 8];
+    let len = fgetxattr(&file, "system.ntfs_crtime_be", &mut bytes[..]).ok()?;
+    ntfs_crtime(&bytes[..len])
+}
+
+#[cfg(target_os = "linux")]
+fn ntfs_crtime(bytes: &[u8]) -> Option<SystemTime> {
+    system_time(u64::from_be_bytes(bytes.try_into().ok()?))
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -180,6 +217,11 @@ mod tests {
     #[test]
     #[cfg(target_os = "linux")]
     fn creation_time_follows_links_when_available() {
+        fn parts(time: SystemTime) -> (i64, u32) {
+            let t = chrono::DateTime::<chrono::Utc>::from(time);
+            (t.timestamp(), t.timestamp_subsec_nanos())
+        }
+
         let dir = tempfile::tempdir().unwrap();
         let target = dir.path().join("input");
         std::fs::write(&target, b"data").unwrap();
@@ -191,19 +233,27 @@ mod tests {
         let expected = statx(CWD, &target, AtFlags::empty(), flags)
             .ok()
             .filter(|s| StatxFlags::from_bits_retain(s.stx_mask).contains(flags))
-            .map(|s| (s.stx_btime.tv_sec, s.stx_btime.tv_nsec));
+            .map(|s| (s.stx_btime.tv_sec, s.stx_btime.tv_nsec))
+            .or_else(|| ntfs_3g_birth_time(&target, &metadata).map(parts));
         let fallback = birth_time(&path, &metadata);
-        assert_eq!(
-            fallback.map(|t| {
-                let t = chrono::DateTime::<chrono::Utc>::from(t);
-                (t.timestamp(), t.timestamp_subsec_nanos())
-            }),
-            expected
-        );
+        assert_eq!(fallback.map(parts), expected);
         let [created, modified, accessed] = SourceTimes(None).for_file(&path, &metadata).unwrap();
         assert_eq!(created, metadata.created().ok().or(fallback));
         assert_eq!(modified, metadata.modified().ok());
         assert_eq!(accessed, metadata.accessed().ok());
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn ntfs_3g_requires_a_complete_big_endian_filetime() {
+        let ticks = 116_444_736_000_000_001u64.to_be_bytes();
+        assert_eq!(
+            ntfs_crtime(&ticks),
+            Some(UNIX_EPOCH + Duration::from_nanos(100))
+        );
+        assert_eq!(ntfs_crtime(&ticks[..7]), None);
+        assert_eq!(ntfs_crtime(&[0; 8]), None);
+        assert_eq!(ntfs_crtime(&[0xff; 8]), None);
     }
 
     #[test]
