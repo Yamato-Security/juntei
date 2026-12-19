@@ -31,7 +31,11 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [사용자 액세스 로깅 (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer와 레거시 Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search 색인](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb`(Windows 7부터 Windows 11 21H2까지) | [Windows Search 색인](../artifacts/windows-search.md) |
+
+`parse-ese` 명령어는 더티 데이터베이스 옆에 있는 트랜잭션 로그를 메모리에서 재생합니다.
+`juntei ese-recover -f <FILE> -o <FILE>`는 다른 도구에서 사용할 수 있도록 더티 데이터베이스의 복구된 사본을
+기록합니다. [ESE 로그 재생](ese-recover.md)을 참조하십시오.
 
 ## [파일 명령어](execution.md) { #file-commands }
 
@@ -39,6 +43,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender 탐지 기록](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Defender 격리 트리 또는 항목 | [Defender 격리 데이터](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [그룹 정책 파일](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK 바로 가기](../artifacts/lnk.md) |
@@ -71,6 +76,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [감사 정책](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps 및 작업 표시줄 고정 항목](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [레지스트리의 그룹 정책 상태](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [애플리케이션 기록](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [MRU(최근 사용) 목록](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM`(사용자 이름 확인용 `SAM`, `SOFTWARE` 포함) | [BAM / DAM](../artifacts/bam.md) |
@@ -95,7 +101,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | 명령어 | 입력 아티팩트 | 상세 가이드 |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db`(`-wal` 파일 포함) | [Windows 타임라인](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [웹 브라우저](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db`(Windows 11 22H2 이후) | [Windows Search 색인](../artifacts/windows-search.md) |
 
 ## 소스 유형과 형식 변경 { #source-types-and-format-changes }
 
@@ -111,6 +119,10 @@ SQLite Amcache 인벤토리 데이터베이스를 지원한다는 의미는 아�
 `juntei persistence-hunter`는 여러 소스 형식에 걸쳐 헌팅을 수행하므로 최상위 분석 명령어입니다.
 `parse-registry persistence`의 전체 구성 인벤토리를 보완하여 131개의 검사, 허용/차단 분류, 페이로드
 메타데이터, 적용 범위 및 타임스탬프 상관 분석을 제공합니다.
+
+## [그룹 정책 분석](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>`는 도메인 컨트롤러의 데이터베이스에서 그룹 정책을 오프라인으로 재구성하며, SYSVOL과 수집된 컴퓨터가 있으면 함께 사용합니다. GPO와 그 변경 사항, 링크, 권한, WMI 필터, 각 GPO가 적용되는 대상, SYSVOL 폴더에 있는 설정, 그리고 각 컴퓨터가 적용했다고 기록한 내용을 보여 줍니다.
 
 ## [이벤트 로그 카빙](carve-evtx.md) { #event-log-carving }
 
@@ -128,6 +140,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

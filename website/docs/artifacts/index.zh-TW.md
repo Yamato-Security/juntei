@@ -7,6 +7,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 
 | 調查問題 | 從這裡開始 | 佐證來源 |
 |---|---|---|
+| 哪個原則可能將啟動指令碼部署到這部電腦？ | [群組原則登錄狀態](group-policy.md#registry) | [群組原則檔案](group-policy.md#files), [Prefetch](prefetch.md) |
 | 儲存了哪些 PowerShell 命令列？ | [PowerShell 歷程記錄](powershell-history.md) | PowerShell 事件記錄、程序遙測、Prefetch |
 | 這個執行檔是否曾經執行？ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)、[SRUM](srum.md)、事件記錄 |
 | 這個檔案是否曾經存在？ | [Amcache](amcache.md)、[$MFT](mft.md) | [USN Journal](usn-journal.md)、[$I30](i30.md)、[Windows Search 索引](windows-search.md)、ShimCache |
@@ -16,12 +17,14 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 中繼資料變更之前存在的是什麼名稱或時間戳記？ | [$LogFile](logfile.md) | [$MFT](mft.md)、[USN Journal](usn-journal.md)、[$I30](i30.md) |
 | 檔案的擁有者是誰，誰可以變更它？ | [$Secure:$SDS](secure-sds.md) 搭配 [$MFT](mft.md) | [SAM](sam.md)、Security 事件記錄 |
 | 捷徑或 Prefetch 檔案的目標位於哪個磁碟區？ | [$Boot](boot.md) | [LNK](lnk.md)、[Prefetch](prefetch.md)、[USB 裝置](usb.md) |
-| 使用者開啟了什麼？ | [Jump Lists](jump-lists.md)、[LNK](lnk.md)、[RecentDocs](recentdocs.md) | SRUM、Prefetch |
+| 使用者開啟了什麼？ | [Jump Lists](jump-lists.md)、[LNK](lnk.md)、[RecentDocs](recentdocs.md) | [Windows 時間軸](activities-cache.md)、SRUM、Prefetch |
+| 使用者開啟了哪些程式與檔案，這些程式又使用了多久？ | [Windows 時間軸](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
 | 是否有程式傳輸了大量資料？ | [SRUM](srum.md) | 防火牆、Proxy、DNS、封包或 EDR 遙測資料 |
 | 使用者造訪了哪些網站，又下載了什麼？ | [網頁瀏覽器](browser.md)、[Internet Explorer 與舊版 Edge](webcache.md) | Proxy 與 DNS 記錄、`$MFT` 與 USN Journal、Defender、SRUM |
 | 使用者與誰往來電子郵件，又附加了什麼？ | [Outlook](outlook.md) | 郵件伺服器與閘道記錄、`$MFT` 與 USN Journal、Defender、LNK 與 Jump Lists |
 | 哪些用戶端與帳戶使用過這台伺服器，又是在哪幾天？ | [使用者存取記錄 (UAL)](ual.md) | Security 事件記錄、SMB 與 RDP 記錄、防火牆記錄 |
 | 使用者在透過遠端桌面連上的電腦上看到了什麼？ | [RDP 點陣圖快取](rdp-cache.md) | [遠端存取（使用者端）](remote-access.md)、[Jump Lists](jump-lists.md)、遠端電腦的登入事件與 [UAL](ual.md) |
+| GPO 是否將工作、指令碼或系統管理員推送到許多電腦上，又推送到了哪些電腦？ | [Active Directory 中的群組原則](group-policy-ad.md) | 各電腦的群組原則事件記錄、[工作排程器快取](taskcache.md)、[服務](services.md)、[SAM](sam.md) |
 | 是否設定了持續存取機制？ | [服務](services.md)、[TaskCache](taskcache.md)、[登錄](registry.md) | 事件記錄、Prefetch、`$MFT` |
 | Defender 偵測到了什麼，又採取了什麼處置？ | [Defender 偵測歷程記錄](defender-history.md) | [Defender 隔離資料](defender-quarantine.md)、事件記錄 |
 | Defender 移除了什麼？ | [Defender 隔離資料](defender-quarantine.md) | 事件記錄、`$MFT`、USN Journal |

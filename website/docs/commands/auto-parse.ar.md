@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 يتعرّف `--image-layout auto` على القرص بوجود مجلد `Windows` في الجذر وغياب علامات حاوية الجمع. للمجموعات المنطقية، بما فيها المفكوكة في الجذر مباشرة، يقرأ `--image-layout collection` الفهارس المصدّرة فقط. يقرأ `--image-layout disk` فهارس القرص الأصلية وينتهي مسار المصدر بـ `:$INDEX_ALLOCATION:$I30`.
 
-تحتاج المحللات إلى مسارات، لذلك ينسخ Juntei الملفات التي تقرؤها المحللات إلى مساحة مؤقتة خاصة بمخازن قراءة محدودة: خلايا السجل وسجلات معاملاتها، وملفات بيانات NTFS الوصفية، وقواعد البيانات، وملفات Prefetch، والاختصارات، وJump Lists، وملفات Outlook، وملفات سجل PSReadLine، وملفات الفهرس في سلة المحذوفات، وذاكرات التخزين المؤقت لصور RDP النقطية، وملفات سجل اكتشافات Defender، ومجلدات العزل في Defender. يصبح كل ملف آخر عنصراً نائباً فارغاً يحتفظ بوقت تعديله الأصلي، فتبدو المجلدات والمسارات كما هي على القرص. لا يقرأ persistence-hunter محتوى العنصر النائب من الصورة إلا عند الحاجة، مثل ملف تنفيذي يشير إليه إدخال استمرارية. **وفّر مساحة للملفات المنسوخة** إضافة إلى النتائج. تُكتب مناطق الأصفار كفجوات حيثما أمكن. تُحفظ الأسماء والبنية والروابط الصلبة وأوقات التعديل. تأتي أوقات مصادر LNK وJump Lists من لقطة بيانات NTFS الأصلية لا من النسخ المؤقتة. يحذف الانتهاء الطبيعي، بما فيه أخطاء المحللات، النسخ؛ وقد يتركها الإنهاء القسري. المصدر للقراءة فقط وتُطبّق سجلات VHDX المعلقة في الذاكرة وحدها.
+تحتاج المحللات إلى مسارات، لذلك ينسخ Juntei الملفات التي تقرؤها المحللات إلى مساحة مؤقتة خاصة بمخازن قراءة محدودة: خلايا السجل وسجلات معاملاتها، وملفات بيانات NTFS الوصفية، وقواعد البيانات، وملفات Prefetch، والاختصارات، وJump Lists، وملفات Outlook، وملفات سجل PSReadLine، وملفات الفهرس في سلة المحذوفات، وذاكرات التخزين المؤقت لصور RDP النقطية، وملفات سجل اكتشافات Defender، ومجلدات العزل في Defender. وتُنسخ سجلات المعاملات وملفات نقاط التحقق الموجودة بجانب قاعدة بيانات ESE معها، كي تُقرأ قاعدة البيانات غير المتسقة بعد إعادة تشغيل سجلاتها (راجع [إعادة تشغيل سجلات ESE](ese-recover.md)). يصبح كل ملف آخر عنصراً نائباً فارغاً يحتفظ بوقت تعديله الأصلي، فتبدو المجلدات والمسارات كما هي على القرص. لا يقرأ persistence-hunter محتوى العنصر النائب من الصورة إلا عند الحاجة، مثل ملف تنفيذي يشير إليه إدخال استمرارية. **وفّر مساحة للملفات المنسوخة** إضافة إلى النتائج. تُكتب مناطق الأصفار كفجوات حيثما أمكن. تُحفظ الأسماء والبنية والروابط الصلبة وأوقات التعديل. تأتي أوقات مصادر LNK وJump Lists من لقطة بيانات NTFS الأصلية لا من النسخ المؤقتة. يحذف الانتهاء الطبيعي، بما فيه أخطاء المحللات، النسخ؛ وقد يتركها الإنهاء القسري. المصدر للقراءة فقط وتُطبّق سجلات VHDX المعلقة في الذاكرة وحدها.
 
 يستخدم اكتشاف الأجهزة وCSV/JSON/JSONL و`-j` مسار المعالجة المعتاد. يحدد `Image` في `manifest.json` الصورة الأصلية، ويحدد `EvidenceRoot` المسار النسبي داخلها. تُسجّل أخطاء القراءة والأسماء غير الآمنة في `ImageErrors` وصفوف الفشل في `manifest.csv`. تُحفظ النتائج المقروءة ويُرجع الإدخال غير المكتمل الرمز 1. لا تُعاد تسمية الأسماء الخطرة أو الملتبسة. باستثناء فهارس المجلدات الموضحة أعلاه، لا تُستخرج تدفقات NTFS المسماة مثل تدفق البيانات البديل `Zone.Identifier`؛ وتبقى الآثار المجموعة كملفات عادية متاحة.
 
@@ -64,6 +64,14 @@ juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
 juntei auto-parse --e01 -d evidence -o parsed
 juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
+```
+
+في صور VHDX وE01، يقارن Juntei قيم `SYSTEM\MountedDevices` بمعرّفات GUID لأقسام GPT أو بتوقيعات أقراص MBR وإزاحات البداية بالبايت. يعيّن الحروف فقط عند وجود تطابق وحيد. يساعد ذلك على تحديد موقع قاعدة بيانات Active Directory وسجلاتها عندما تكون على وحدات تخزين مختلفة. راجع `ImageDriveMappings` في `manifest.json` لمعرفة كل تعيين ومصدره.
+
+عند تحليل صورة واحدة، إذا أثبتت أدلة أخرى أن وحدة NTFS الثالثة القابلة للقراءة هي محرك الأقراص D، فتحقق من الإزاحة المعروضة بالبايت ثم استخدم `--map-drive D=Volume-3`. كرر الخيار للمحركات الأخرى دون تكرار أي حرف أو وحدة تخزين. للتعيينات اليدوية الأولوية.
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
 ```
 
 ## المنطقة الزمنية للإخراج { #output-time-zone }
@@ -157,6 +165,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 `parse-ntfs mft` و`parse-registry amcache` و`parse-ese srum` و`parse-file prefetch`:
 
 - Amcache
+- [ملفات نهج المجموعة](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [حالة نهج المجموعة في السجل](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - سجلات الإعادة/التراجع (redo/undo) في NTFS ‏`$LogFile`
 - سجلات Prefetch وجدول زمني منفصل لتنفيذ Prefetch
@@ -165,9 +175,12 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - قطاعات الإقلاع `$Boot` وواصفات الأمان `$Secure:$SDS`
 - SRUM
 - تسجيل وصول المستخدمين (UAL)
+- تحليل نهج المجموعة من `ntds.dit` الخاص بوحدة تحكم بالمجال، مع SYSVOL وكل أجهزة الكمبيوتر المجمّعة
+- المخطط الزمني لـ Windows ‏(`ActivitiesCache.db`): الأنشطة، وعمليات الرفع المعلّقة، والصفوف المحذوفة المستعادة
 - سجل التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج في متصفحات الويب (المتصفحات المبنية على Chromium وFirefox)
 - قاعدة WebCache الخاصة بـ Internet Explorer وEdge القديم: سجل التصفح والتنزيلات وملفات تعريف الارتباط وإدخالات ذاكرة التخزين المؤقت
-- فهرس Windows Search: كل ملف ومجلد ورسالة بريد إلكتروني وصفحة ويب مفهرسة مع بياناتها الوصفية ومقتطف من نصها
+- فهرس Windows Search: كل ملف ومجلد ورسالة بريد إلكتروني وصفحة ويب مفهرسة مع بياناتها الوصفية ومقتطف من نصها،
+  من `Windows.edb` ومن قواعد بيانات SQLite في Windows 11 22H2 والإصدارات الأحدث، في جدول واحد
 - ملفات Outlook من نوع PST وOST وMSG وOFT: المجلدات والعناصر والمستلمون والمرفقات وجهات الاتصال وعناصر التقويم والمهام
 - اختصارات LNK
 - Jump Lists
@@ -301,6 +314,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -320,6 +335,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -351,8 +368,12 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv
@@ -374,9 +395,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `FileExistence` | Amcache، سلة المحذوفات، ShimCache، فهرس Windows Search |
 | `FileSystem` | `$Boot`، `$I30`، `$LogFile`، `$MFT`، `$Secure:$SDS`، دفتر يومية USN |
 | `NetworkActivity` | ملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية |
-| `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم) |
+| `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال |
 | `Persistence` | تكوين الإقلاع (BCD)، والتشغيل التلقائي عبر سجل Windows، والخدمات، وTaskCache |
-| `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist |
+| `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist، والمخطط الزمني لـ Windows ‏(`ActivitiesCache.db`) |
 | `Registry` | مفاتيح الخلايا وقيمها العامة، بما في ذلك السجلات المستعادة |
 | `SecurityProducts` | سجل اكتشافات Defender؛ والبيانات الوصفية لحجر Defender والمحتوى المستخرج الاختياري؛ وإعدادات الأمان (Defender، وUAC، وحماية بيانات الاعتماد، وRDP، وجدار الحماية، والتسجيل) |
 | `ShellHistory` | سجل أوامر PowerShell PSReadLine؛ وقت تعديل الملف بيانات وصفية، دون أوقات لتنفيذ الأوامر |
@@ -397,7 +418,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `I30.csv`، `MFT.csv`، `UsnJournal.csv`، `Boot.csv`، `SecureSDS.csv`، `Registry-Networks.csv`، `Registry-Persistence.csv`، `Registry-Services.csv`، `Registry-TaskCache.csv`، `Registry-BCD.csv`،
 `Registry-SecuritySettings.csv`،
 `PrefetchTimeline.csv`، `Prefetch.csv`، `Registry-UserAssist.csv`، `Registry-AppCompat.csv`، `Registry-Office.csv`، `Registry-FeatureUsage.csv`، `Registry-AppHistory.csv`، `Registry-MRU.csv`، `Registry-SystemInfo.csv`، `Registry-RemoteAccess.csv`، `Registry-OpenSaveMRU.csv`، `Registry-InstalledPrograms.csv`، `Registry-BAM.csv`، `Registry-MuiCache.csv`، `Registry-ShellBags.csv`، `Registry-USB.csv`، `Registry-SecuritySettings.csv`، `Registry-AuditPolicy.csv`، `Registry-Dump.csv`،
-`DefenderHistory.csv`، و`DefenderQuarantine.csv`، و`WindowsSearch.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
+`DefenderHistory.csv`، و`DefenderQuarantine.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
 `Registry-ShimCache.csv` و`Registry-UserAssist.csv` و`Registry-BAM.csv` و`Registry-SystemInfo.csv`.
 وتوجد مفاتيح الخلايا وقيمها العامة في `Registry-Dump.csv`. وجداول Amcache هي
 `FileExistence/Registry-Amcache-Devices.csv` و`Registry-Amcache-Files.csv`
@@ -409,6 +430,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 وتوجد جداول تسجيل وصول المستخدمين في `LateralMovement`، بملف واحد لكل جدول، مثل
 `UAL-Clients.csv` و`UAL-SystemIdentity.csv`، مع `UAL-logs.txt`؛ راجع
 [تسجيل وصول المستخدمين (UAL)](../artifacts/ual.md#automatic-parsing).
+وتوجد جداول نهج المجموعة في `LateralMovement`، بملف واحد لكل جدول، مثل
+`GPO-GPOs.csv` و`GPO-Affected.csv`، مع `GPO-logs.txt`؛ راجع
+[تحليل نهج المجموعة](gpo-analysis.md#in-auto-parse-and-super-timeline).
 وتوجد سجلات ذاكرة التخزين المؤقت لصور RDP النقطية في `LateralMovement/RdpCache.csv`، والصورة المجمّعة لكل
 ملف من ملفات ذاكرة التخزين المؤقت في `LateralMovement/RdpCache/<user>/<cache file>/`، ومعها كل المربعات
 عند تحديد `--extract-rdp-tiles`؛ راجع [ذاكرة التخزين المؤقت لصور RDP النقطية](../artifacts/rdp-cache.md#automatic-parsing).
@@ -435,7 +459,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 ومصدر اسم المضيف، ومسارات الأدلة، و`Category` للأثر الرقمي، وأسطر الأوامر، والمدة، ورمز
 الخروج، ومسار النتيجة، ومسار السجل، والجدول الزمني JSONL المطلوب وأي خطأ في التصدير، وما إذا كان استخراج Defender مطلوبًا،
 وما إذا كانت كل مهمة
-قد نجحت، أو تُخطيت، أو فشلت.
+قد نجحت، أو تُخطيت، أو فشلت. والمهمة التي قرأت قواعد بيانات ESE غير متسقة تسردها في
+`EseLogReplay`، مع سجلات المعاملات التي أُعيد تشغيلها أو سبب عدم إعادة تشغيلها.
 
 لا يكتب auto-parse أي مسار مطلق، لذا يمكن مشاركة النتائج دون إظهار مكان الأدلة أو
 النتائج أو Juntei على نظام التحليل:
@@ -563,7 +588,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## الاستخدام { #usage }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -574,12 +599,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

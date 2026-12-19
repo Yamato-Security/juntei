@@ -31,7 +31,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 既定の `--image-layout auto` は、ルートに `Windows` があり収集コンテナの目印がないボリュームをディスクとして扱います。論理収集データ、特にルート直下に展開したものには `--image-layout collection` を指定してください。収集時に書き出されたインデックスだけを読み取ります。ディスク自体のインデックスを解析するには `--image-layout disk` を指定します。ソースパスの末尾は `:$INDEX_ALLOCATION:$I30` です。
 
-各パーサーはファイルパスを必要とするため、リーダーが公開する NTFS ボリュームから、パーサーが読み取るファイル（レジストリハイブとそのトランザクションログ、NTFS メタデータファイル、データベース、Prefetch、ショートカット、Jump List、Outlook ファイル、PSReadLine 履歴ファイル、ごみ箱のインデックス ファイル、RDP ビットマップキャッシュ、Defender の検出履歴ファイル、Defender の検疫フォルダー）を専用の一時作業領域にコピーしてから通常の解析を行います。
+各パーサーはファイルパスを必要とするため、リーダーが公開する NTFS ボリュームから、パーサーが読み取るファイル（レジストリハイブとそのトランザクションログ、NTFS メタデータファイル、データベース、Prefetch、ショートカット、Jump List、Outlook ファイル、PSReadLine 履歴ファイル、ごみ箱のインデックス ファイル、RDP ビットマップキャッシュ、Defender の検出履歴ファイル、Defender の検疫フォルダー）を専用の一時作業領域にコピーしてから通常の解析を行います。ESE データベースの隣にあるトランザクションログとチェックポイント ファイルはデータベースと一緒にコピーされるため、ダーティなデータベースはログを再生したうえで読み取られます ([ESE ログの再生](ese-recover.md) を参照してください)。
 それ以外のファイルは、元の更新時刻を持つ空のプレースホルダーになるため、ディレクトリとパスはディスク上と同じに見えます。
 persistence-hunter は、永続化エントリが参照する実行ファイルなど、必要になったプレースホルダーの内容だけをイメージから読み取ります。
 **出力結果に加えて、コピーするファイルを保存する一時ディスク容量が必要です。**
@@ -73,6 +73,14 @@ juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
 juntei auto-parse --e01 -d evidence -o parsed
 juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
+```
+
+VHDX と E01 イメージでは、Juntei は `SYSTEM\MountedDevices` の値を GPT のパーティション GUID または MBR のディスク署名と開始バイトオフセットと照合し、一意に特定できたボリュームにだけドライブ文字を割り当てます。Active Directory のデータベースとログが別々のボリュームにある場合も保存場所を特定できます。割り当てとその根拠は `manifest.json` の `ImageDriveMappings` で確認できます。
+
+イメージが 1 つだけで、読み取れる NTFS ボリュームの 3 番目が D ドライブだと別の証跡から判明した場合は、表示されたバイトオフセットを確認してから `--map-drive D=Volume-3` を指定します。複数のドライブを指定するにはオプションを繰り返します。同じドライブ文字やボリュームは重複して指定できません。手動指定が優先されます。
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
 ```
 
 ## 出力タイムゾーン { #output-time-zone }
@@ -128,6 +136,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 1 つのパーサーが失敗しても、他のパーサーは停止しません。 `auto-parse` は、検出されたすべてのコンピューターに対してこれらのジョブを実行します。ジョブは、手動解析と同じソース グループ化されたコマンド (`parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum`、`parse-file prefetch` など) を使用します。
 
 - Amcache
+- [グループポリシーのファイル](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [レジストリに残るグループポリシーの状態](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS やり直し/元に戻すレコード
 - Prefetch レコードと別の Prefetch 実行タイムライン
@@ -136,9 +146,11 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - `$Boot` ブート セクターと `$Secure:$SDS` セキュリティ記述子
 - SRUM
 - ユーザーアクセスログ (UAL)
+- ドメイン コントローラーの `ntds.dit` を、SYSVOL とすべての収集済みコンピューターとあわせて使うグループ ポリシー分析
+- Windows タイムライン (`ActivitiesCache.db`): アクティビティ、アップロード待ちの操作、復元された削除済みの行
 - Web ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴 (Chromium 系および Firefox 系ブラウザ)
 - Internet Explorer と従来の Edge の WebCache: 閲覧履歴、ダウンロード、Cookie、キャッシュ エントリ
-- Windows Search のインデックス: インデックス化されたすべてのファイル、フォルダー、電子メール、Web ページと、そのメタデータおよび本文の抜粋
+- Windows Search のインデックス: インデックス化されたすべてのファイル、フォルダー、電子メール、Web ページと、そのメタデータおよび本文の抜粋 (`Windows.edb` と Windows 11 22H2 以降の SQLite データベースの両方から、1 つの表に出力)
 - Outlook の PST、OST、MSG、OFT ファイル: フォルダー、アイテム、受信者、添付ファイル、連絡先、予定表アイテム、タスク
 - LNK のショートカット
 - Jump Lists
@@ -258,6 +270,8 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -277,6 +291,8 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -308,8 +324,12 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv
@@ -331,9 +351,9 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 | `FileExistence` | Amcache、ごみ箱、ShimCache、Windows Search のインデックス |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN ジャーナル |
 | `NetworkActivity` | ネットワーク プロファイル、インターフェイス、共有、ポート プロキシ、およびルート。 SRUM 接続、トラフィック、プッシュ通知 |
-| `LateralMovement` | ユーザーの送信リモート デスクトップ、PuTTY および WinSCP 接続、マップされたドライブと共有。RDP ビットマップキャッシュ (リモート画面のタイル)。ユーザーアクセスログ (サーバーの役割のクライアント) |
+| `LateralMovement` | ユーザーの送信リモート デスクトップ、PuTTY および WinSCP 接続、マップされたドライブと共有。RDP ビットマップキャッシュ (リモート画面のタイル)。ユーザーアクセスログ (サーバーの役割のクライアント)。ドメイン コントローラーの `ntds.dit` と SYSVOL から得たグループ ポリシー |
 | `Persistence` | ブート構成 (BCD)、レジストリ自動起動、サービス、TaskCache |
-| `ProcessExecution` | アプリケーションの互換性、BAM および DAM、FeatureUsage とピン、MuiCache、Prefetch、Prefetch タイムライン、SRUM アプリケーション/CPU アクティビティ、UserAssist |
+| `ProcessExecution` | アプリケーションの互換性、BAM および DAM、FeatureUsage とピン、MuiCache、Prefetch、Prefetch タイムライン、SRUM アプリケーション/CPU アクティビティ、UserAssist、Windows タイムライン (`ActivitiesCache.db`) |
 | `Registry` | 一般的なハイブキーと値 (回復されたレコードを含む) |
 | `SecurityProducts` | Defender の検出履歴。Defender 隔離メタデータとオプションの抽出コンテンツ。セキュリティ設定 (Defender、UAC、資格情報の保護、RDP、ファイアウォール、ログ) |
 | `ShellHistory` | PowerShell PSReadLine のコマンド履歴。ファイル更新時刻はメタデータであり、コマンド実行時刻はありません |
@@ -343,12 +363,12 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 
 CSV、JSON、および JSONL は同じカテゴリを使用します。パーサー ジョブごとに 1 つの `<artifact>-logs.txt` ファイルには、その正確なコマンドとメッセージが含まれます。たとえば、`HOST1/FileSystem/MFT-logs.txt` や `HOST1/ProcessExecution/Prefetch-logs.txt` などです。 JSON と JSONL は同じログ ファイル名を使用します。 Amcache と Jump Lists にはそれぞれ、プレフィックス付きテーブルの横に 1 つの共有ログがあります。 SRUM プロバイダー テーブルは、共有 `SystemInformation/SRUM-logs.txt` ファイルを使用して、`NetworkActivity`、`ProcessExecution`、および `SystemInformation` に直接配置されます。 `logs/` サブディレクトリは作成されません。
 
-デフォルトの CSV ファイル名は、`Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、`I30.csv`、`MFT.csv`、`UsnJournal.csv`、 `Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、`Registry-SecuritySettings.csv`、`PrefetchTimeline.csv`、 `Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、 `Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderQuarantine.csv`、および `WindowsSearch.csv`。レジストリ派生テーブルでは、`Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv`、`Registry-SystemInfo.csv` など、`Registry-` プレフィックスが使用されます。一般的なハイブのキーと値は `Registry-Dump.csv` にあります。 Amcache テーブルは、`FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv`、および `Registry-Amcache-Summary.csv` です。 Jump Lists は `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` と `JumpLists-CustomDestinations.csv` を使用します。 Amcache または Jump Lists サブディレクトリはありません。 SRUM テーブルは、そのカテゴリの直下で `SRUM-` ファイル名を使用します (例: `NetworkActivity/SRUM-NetworkConnections.csv`)。ユーザーアクセスログのテーブルは `LateralMovement` にあり、`UAL-Clients.csv` や `UAL-SystemIdentity.csv` のようにテーブルごとに 1 つのファイルとなり、`UAL-logs.txt` も作成されます。[ユーザーアクセスログ (UAL)](../artifacts/ual.md#automatic-parsing) を参照してください。RDP ビットマップキャッシュのレコードは `LateralMovement/RdpCache.csv` にあり、各キャッシュ ファイルのコラージュは `LateralMovement/RdpCache/<user>/<cache file>/` にあります。`--extract-rdp-tiles` を指定した場合は、すべてのタイルがその横に保存されます。[RDP ビットマップキャッシュ](../artifacts/rdp-cache.md#automatic-parsing) を参照してください。Web ブラウザのテーブルは `BrowserActivity` にあり、`Browser-History.csv`、`Browser-Downloads.csv`、`Browser-Cookies.csv`、`Browser-FormHistory.csv` と `Browser-logs.txt` が作成されます。[Web ブラウザ](../artifacts/browser.md#automatic-parsing) を参照してください。Internet Explorer と従来の Edge の WebCache のテーブルも同じ場所にあり、`WebCache-History.csv`、`WebCache-Downloads.csv`、`WebCache-Cookies.csv`、`WebCache-Entries.csv`、`WebCache-Containers.csv` と `WebCache-logs.txt` が作成されます。[Internet Explorer と従来の Edge](../artifacts/webcache.md#automatic-parsing) を参照してください。 Outlook のテーブルは `Communication` にあり、`Outlook-Files.csv`、`Outlook-Folders.csv`、`Outlook-Items.csv`、`Outlook-Recipients.csv`、`Outlook-Attachments.csv`、`Outlook-Contacts.csv`、`Outlook-Calendar.csv`、`Outlook-Tasks.csv` と `Outlook-logs.txt` が作成されます。[Outlook](../artifacts/outlook.md#automatic-parsing) を参照してください。 [完全な SRUM 配置テーブル](../artifacts/srum.md#categorized-auto-parse-output) を参照してください。
+デフォルトの CSV ファイル名は、`Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、`I30.csv`、`MFT.csv`、`UsnJournal.csv`、 `Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、`Registry-SecuritySettings.csv`、`PrefetchTimeline.csv`、 `Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、 `Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv`、および `ActivitiesCache.csv`。レジストリ派生テーブルでは、`Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv`、`Registry-SystemInfo.csv` など、`Registry-` プレフィックスが使用されます。一般的なハイブのキーと値は `Registry-Dump.csv` にあります。 Amcache テーブルは、`FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv`、および `Registry-Amcache-Summary.csv` です。 Jump Lists は `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` と `JumpLists-CustomDestinations.csv` を使用します。 Amcache または Jump Lists サブディレクトリはありません。 SRUM テーブルは、そのカテゴリの直下で `SRUM-` ファイル名を使用します (例: `NetworkActivity/SRUM-NetworkConnections.csv`)。ユーザーアクセスログのテーブルは `LateralMovement` にあり、`UAL-Clients.csv` や `UAL-SystemIdentity.csv` のようにテーブルごとに 1 つのファイルとなり、`UAL-logs.txt` も作成されます。[ユーザーアクセスログ (UAL)](../artifacts/ual.md#automatic-parsing) を参照してください。グループ ポリシーのテーブルは `LateralMovement` にあり、`GPO-GPOs.csv` や `GPO-Affected.csv` のようにテーブルごとに 1 つのファイルとなり、`GPO-logs.txt` も作成されます。[グループ ポリシー分析](gpo-analysis.md#in-auto-parse-and-super-timeline) を参照してください。RDP ビットマップキャッシュのレコードは `LateralMovement/RdpCache.csv` にあり、各キャッシュ ファイルのコラージュは `LateralMovement/RdpCache/<user>/<cache file>/` にあります。`--extract-rdp-tiles` を指定した場合は、すべてのタイルがその横に保存されます。[RDP ビットマップキャッシュ](../artifacts/rdp-cache.md#automatic-parsing) を参照してください。Web ブラウザのテーブルは `BrowserActivity` にあり、`Browser-History.csv`、`Browser-Downloads.csv`、`Browser-Cookies.csv`、`Browser-FormHistory.csv` と `Browser-logs.txt` が作成されます。[Web ブラウザ](../artifacts/browser.md#automatic-parsing) を参照してください。Internet Explorer と従来の Edge の WebCache のテーブルも同じ場所にあり、`WebCache-History.csv`、`WebCache-Downloads.csv`、`WebCache-Cookies.csv`、`WebCache-Entries.csv`、`WebCache-Containers.csv` と `WebCache-logs.txt` が作成されます。[Internet Explorer と従来の Edge](../artifacts/webcache.md#automatic-parsing) を参照してください。 Outlook のテーブルは `Communication` にあり、`Outlook-Files.csv`、`Outlook-Folders.csv`、`Outlook-Items.csv`、`Outlook-Recipients.csv`、`Outlook-Attachments.csv`、`Outlook-Contacts.csv`、`Outlook-Calendar.csv`、`Outlook-Tasks.csv` と `Outlook-logs.txt` が作成されます。[Outlook](../artifacts/outlook.md#automatic-parsing) を参照してください。 [完全な SRUM 配置テーブル](../artifacts/srum.md#categorized-auto-parse-output) を参照してください。
 
 ログは、`Registry-SAM-logs.txt`、`PrefetchTimeline-logs.txt`、`Registry-UserAssist-logs.txt` などの大文字のアーティファクト名と一致します。 JSON/JSONL ファイルは同じステムを使用します (例: `MFT.jsonl`)。レコードの `Artifact` 識別子は、クエリの場合は `mft` です。マルチテーブル出力では、テーブルの横に `Registry-Amcache-logs.txt` または `JumpLists-logs.txt` が表示されます。共有 SRUM ログは `SystemInformation` にあります。
 
 
-`manifest.json` は、検出された元の `Hostname`、一意の出力/レコード `Comp` ID、ホスト名の来歴、証拠パス、アーティファクト `Category`、コマンド ライン、期間、終了コード、結果パス、ログ パス、要求された JSONL タイムライン、およびエクスポート エラー (Defender 抽出かどうか) を記録します。が要求されたか、各タスクが成功したか、スキップされたか、失敗したか。
+`manifest.json` は、検出された元の `Hostname`、一意の出力/レコード `Comp` ID、ホスト名の来歴、証拠パス、アーティファクト `Category`、コマンド ライン、期間、終了コード、結果パス、ログ パス、要求された JSONL タイムラインとエクスポート エラー、Defender の抽出が要求されたかどうか、各タスクが成功したか、スキップされたか、失敗したかを記録します。ダーティな ESE データベースを読み取ったタスクは、それらを `EseLogReplay` に列挙し、再生したトランザクションログ、または再生しなかった理由を示します。
 
 自動解析では絶対パスが書き込まれないため、証拠、結果、または Juntei が分析システム上のどこにあるかを示さずに結果を共有できます。
 
@@ -419,7 +439,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## 使用法 { #usage }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -430,12 +450,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

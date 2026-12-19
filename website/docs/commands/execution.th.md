@@ -5,7 +5,7 @@
 ส่วน custom Jump Lists ใช้โครงสร้างไบนารีที่ต่างออกไป ทั้งสองแบบอยู่ภายใต้คำสั่งอาร์ติแฟกต์เดียวกัน
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -14,6 +14,7 @@ Usage:
 Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
+  group-policy         Read cached, local and SYSVOL Group Policy files
   help                 Print this message or the help of the given subcommand(s)
   iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
@@ -31,7 +32,7 @@ Options:
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -65,7 +66,7 @@ juntei parse-file defender-history -f DetectionHistory/02/6AFE33A0-19BA-4FFF-892
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -97,6 +98,41 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 การแยกไฟล์ออกมา (extraction) จะเก็บรักษาสตรีมความปลอดภัยแบบไบนารีไว้ และยังสร้างรายงาน `.security_descriptor.txt` ที่อ่านได้
 ซึ่งแสดงความเป็นเจ้าของ สิทธิ์ และ SDDL ดู [ข้อมูลที่ Defender กักกัน](../artifacts/defender-quarantine.md)
 
+## `parse-file group-policy` { #parse-file-group-policy }
+
+[ไฟล์นโยบายกลุ่ม](../artifacts/group-policy.md#files) — นโยบายภายในเครื่อง แม่แบบในแคช การตั้งค่ารีจิสทรี แม่แบบความปลอดภัย การกำหนดลักษณะ และการลงทะเบียนสคริปต์
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file group-policy <INPUT> [OPTIONS]
+
+Read GPT.ini, Registry.pol, GptTmpl.inf, preference XML, policy comments and script registrations.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Group Policy evidence
+  -f, --file <FILE>      Path to one input file
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. With -t and without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```shell
+juntei parse-file group-policy -d evidence/ -o GroupPolicy.csv
+juntei parse-file group-policy -f Registry.pol -t jsonl
+```
+
 ## `parse-file iis` { #parse-file-iis }
 
 อ่านคำขอแต่ละรายการในบันทึก IIS W3C ตามหัวฟิลด์ที่ใช้อยู่ในขณะนั้น เวลาเป็น UTC พาธและคิวรีคงรูปแบบการเข้ารหัสเดิม ตรวจสอบหลักฐานได้จากไฟล์ต้นทางและเลขบรรทัด
@@ -120,6 +156,12 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 เลือกสแกนด้วย Sigma เพื่อตรวจหาตัวบ่งชี้คำขอ NemesIIS และ IIS2Bleed ได้ การสำรวจระบบหรือความพยายามที่ล้มเหลวอาจทำให้เกิดการแจ้งเตือน ควรตรวจสอบสถานะ HTTP และหลักฐานบนเครื่องเพื่อยืนยันการรันโค้ด `--sigma-rules` โหลดกฎความสัมพันธ์ (correlation) ของ Sigma ได้ด้วย กฎความสัมพันธ์ IIS2Bleed ที่มาพร้อมกันจะแจ้งเตือนเมื่อมีคำขอชื่อสั้นแบบ 8.3 ตามด้วยการตอบกลับแบบช่วงไบต์ไปยังไคลเอนต์เดียวกัน Juntei จับคู่คำขอตามเซิร์ฟเวอร์และเว็บไซต์ หาก IIS ไม่บันทึกข้อมูลเหล่านี้ ให้แยกไดเรกทอรีตามเว็บไซต์และเก็บไฟล์บันทึกทุกช่วงเวลาของเว็บไซต์เดียวกันไว้ด้วยกัน
 
+[กฎ IIS ที่ใช้ร่วมกัน](https://github.com/Yamato-Security/iis-sigma-rules) ตรวจหา SQL injection, cross-site scripting, การแทรกคำสั่งระบบปฏิบัติการ, การข้ามไดเรกทอรี และการปลอมคำขอฝั่งเซิร์ฟเวอร์ใน URI ที่ถอดรหัสแล้ว กฎตรวจเพย์โหลดทั้งหกข้อจะข้ามการตอบกลับ `404` ทั่วไป แต่จะแจ้งเตือนเมื่อเพย์โหลดตรงเงื่อนไขและได้รับ `404.5`, `404.11`, `404.18` หรือ `404.19` เพราะตัวกรองคำขอของ IIS อาจบล็อกความพยายามนั้นไว้ เก็บฟิลด์ `sc-substatus` เมื่อต้องส่งออกบันทึก บันทึก W3C มาตรฐานไม่มีเนื้อหาของคำขอ POST
+
+กฎเหล่านี้ยังตรวจหารูปแบบการกำหนดเส้นทางที่เกี่ยวข้องกับ ProxyShell บน Exchange คำขอ POST ที่ผิดปกติไปยังทรัพยากรแบบคงที่ของ Exchange ร่องรอยของ ToolShell บน SharePoint การค้นหาชื่อไฟล์แบบ 8.3 ด้วยอักขระตัวแทน และคำขอ POST ไปยังปลายทาง Bash ของ F5 iControl จากบันทึก IIS หากมีฟิลด์ `cs-uri-query` และ `cs(Referer)` ให้เก็บไว้ด้วย
+
+กฎอื่น ๆ จะระบุคำขอไปยังพาธที่มีข้อมูลสำคัญ การบังคับเรียกดู สคริปต์ในโฟลเดอร์อัปโหลด และตัวระบุ User-Agent ของเครื่องมือสแกน การตอบกลับ `304` ไม่มีเนื้อหาไฟล์ คำขอ `PUT` ที่สำเร็จไปยังพาธสคริปต์มีลำดับความสำคัญสูงกว่าการใช้ `MOVE` หรือ `COPY` ผ่าน WebDAV ตรวจสอบกิจกรรมของไฟล์เพื่อระบุปลายทาง กฎตรวจการเดารหัสผ่านจะแจ้งเตือนเมื่อไคลเอนต์เดียวเข้าสู่ระบบ IIS บนไซต์เดียวกันไม่สำเร็จอย่างน้อย 20 ครั้งภายในห้านาที
+
 กฎ CVE-2026-105519 ตรวจ `cs-uri-stem` และ `cs-uri-query` ร่วมกันเพื่อหารูปแบบการย้อนขึ้นไปยังไดเรกทอรีระดับบนตรงรอยต่อระหว่างพาธกับคิวรี กฎจะแจ้งเตือนแม้เซิร์ฟเวอร์จะส่งข้อผิดพลาดกลับมา การตอบกลับ `200` เพียงอย่างเดียวยืนยันไม่ได้ว่ามีการข้ามการตรวจสอบสิทธิ์สำเร็จ
 
 Juntei ข้ามทราฟฟิกในบันทึก IIS ที่ระบุได้ว่าเป็น FTP, SMTP หรือ NNTP เนื่องจากเซิร์ฟเวอร์ที่มีผู้ใช้มากอาจบันทึกคำขอได้หลายล้านรายการ [`super-timeline`](super-timeline.md) จึงเพิ่มเฉพาะการแจ้งเตือน Sigma โดยค่าเริ่มต้น ใช้ `--include-iis-requests` เพื่อเพิ่มคำขอทั้งหมด
@@ -129,7 +171,7 @@ Juntei ข้ามทราฟฟิกในบันทึก IIS ที่�
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -163,7 +205,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -197,7 +239,7 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -262,7 +304,7 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -298,7 +340,7 @@ juntei parse-file prefetch -d evidence/ -T -o prefetch-timeline.csv
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -334,7 +376,7 @@ juntei parse-file rdp-cache -f Cache0000.bin --extract rdp-cache/ --collage-only
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

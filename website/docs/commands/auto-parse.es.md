@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 Con `--image-layout auto`, Juntei reconoce un disco por la carpeta `Windows` en la raíz sin marcas de recopilación. Para recopilaciones lógicas, incluidas las de estructura plana, `--image-layout collection` solo lee índices exportados. `--image-layout disk` lee índices nativos cuya ruta termina en `:$INDEX_ALLOCATION:$I30`.
 
-Los parsers necesitan rutas: Juntei copia los archivos que leen los parsers a un espacio temporal privado con búferes limitados: hives del registro y sus registros de transacciones, archivos de metadatos NTFS, bases de datos, archivos de prefetch, accesos directos, Jump Lists, archivos de Outlook, archivos de historial de PSReadLine, archivos de índice de la Papelera de reciclaje, cachés de mapas de bits de RDP, archivos del historial de detecciones de Defender y carpetas de cuarentena de Defender. Cualquier otro archivo queda como un marcador vacío con su fecha de modificación original, de modo que directorios y rutas se ven como en el disco. persistence-hunter lee el contenido de un marcador desde la imagen solo cuando lo necesita, por ejemplo un ejecutable al que apunta una entrada de persistencia. **Reserve espacio para los archivos copiados**, además de los resultados. Las regiones nulas se escriben como huecos cuando se admite. Se conservan nombres, estructura, enlaces físicos y fechas de modificación. Las fechas de origen de LNK y Jump Lists provienen de los metadatos NTFS originales, nunca de las copias temporales. La finalización normal, incluso con errores de parser, elimina las copias; una terminación forzada puede dejarlas. La fuente es solo lectura y los registros VHDX pendientes se aplican únicamente en memoria.
+Los parsers necesitan rutas: Juntei copia los archivos que leen los parsers a un espacio temporal privado con búferes limitados: hives del registro y sus registros de transacciones, archivos de metadatos NTFS, bases de datos, archivos de prefetch, accesos directos, Jump Lists, archivos de Outlook, archivos de historial de PSReadLine, archivos de índice de la Papelera de reciclaje, cachés de mapas de bits de RDP, archivos del historial de detecciones de Defender y carpetas de cuarentena de Defender. Los registros de transacciones y los archivos de punto de control que están junto a una base de datos ESE se copian con ella, para que una base de datos sucia se lea con sus registros reproducidos (consulte [Reproducción de registros de ESE](ese-recover.md)). Cualquier otro archivo queda como un marcador vacío con su fecha de modificación original, de modo que directorios y rutas se ven como en el disco. persistence-hunter lee el contenido de un marcador desde la imagen solo cuando lo necesita, por ejemplo un ejecutable al que apunta una entrada de persistencia. **Reserve espacio para los archivos copiados**, además de los resultados. Las regiones nulas se escriben como huecos cuando se admite. Se conservan nombres, estructura, enlaces físicos y fechas de modificación. Las fechas de origen de LNK y Jump Lists provienen de los metadatos NTFS originales, nunca de las copias temporales. La finalización normal, incluso con errores de parser, elimina las copias; una terminación forzada puede dejarlas. La fuente es solo lectura y los registros VHDX pendientes se aplican únicamente en memoria.
 
 La detección de hosts, CSV/JSON/JSONL y `-j` usan el flujo habitual. `Image` en `manifest.json` identifica la imagen original; `EvidenceRoot`, la ruta relativa interna. Los errores de lectura y nombres inseguros se registran en `ImageErrors` y filas fallidas de `manifest.csv`. Se conservan los resultados legibles; una entrada incompleta devuelve 1. No se renombran nombres peligrosos o ambiguos. Salvo los índices de directorio indicados arriba, los flujos NTFS con nombre, como el flujo de datos alternativo `Zone.Identifier`, no se extraen; los artefactos recogidos como archivos normales siguen disponibles.
 
@@ -64,6 +64,14 @@ El comando independiente `mount` sigue necesitando Linux FUSE; el análisis nati
 juntei auto-parse --e01 -d evidence -o parsed
 juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
+```
+
+En las imágenes VHDX y E01, Juntei compara `SYSTEM\MountedDevices` con los GUID de las particiones GPT o con las firmas de disco MBR y los desplazamientos en bytes. Solo asigna letras si la correspondencia es única. Esto ayuda a localizar la base de datos de Active Directory y sus registros en volúmenes distintos. Consulta `ImageDriveMappings` en `manifest.json` para ver cada asignación y su origen.
+
+Si analizas una sola imagen y otras pruebas identifican el tercer volumen NTFS legible como unidad D, comprueba el desplazamiento en bytes indicado y usa `--map-drive D=Volume-3`. Repite la opción para otras unidades sin repetir letras ni volúmenes. Las asignaciones manuales tienen prioridad.
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
 ```
 
 ## Zona horaria de salida { #output-time-zone }
@@ -165,6 +173,8 @@ equipo descubierto. Los trabajos usan los mismos comandos agrupados por fuente q
 manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `parse-file prefetch`:
 
 - Amcache
+- [Archivos de directiva de grupo](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Estado de las directivas en el Registro](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - Registros redo/undo de NTFS de `$LogFile`
 - Registros de Prefetch y una línea de tiempo de ejecución de Prefetch independiente
@@ -173,9 +183,11 @@ manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `par
 - Sectores de arranque `$Boot` y descriptores de seguridad `$Secure:$SDS`
 - SRUM
 - Registro de acceso de usuarios (UAL)
+- Análisis de directivas de grupo del `ntds.dit` de un controlador de dominio, con SYSVOL y todos los equipos recopilados
+- Escala de tiempo de Windows (`ActivitiesCache.db`): actividades, subidas pendientes y filas eliminadas recuperadas
 - Historial, descargas, cookies e historial de formularios de los navegadores web (navegadores basados en Chromium y en Firefox)
 - WebCache de Internet Explorer y del Edge heredado: historial, descargas, cookies y entradas de la caché
-- Índice de Windows Search: cada archivo, carpeta, correo electrónico y página web indizados, con sus metadatos y su extracto de texto
+- Índice de Windows Search: cada archivo, carpeta, correo electrónico y página web indizados, con sus metadatos y su extracto de texto, de `Windows.edb` y de las bases de datos SQLite de Windows 11 22H2 y posteriores, en una sola tabla
 - Archivos PST, OST, MSG y OFT de Outlook: carpetas, elementos, destinatarios, adjuntos, contactos, elementos de calendario y tareas
 - Accesos directos LNK
 - Jump Lists
@@ -316,6 +328,8 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -335,6 +349,8 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -366,8 +382,12 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv
@@ -389,9 +409,9 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 | `FileExistence` | Amcache, Papelera de reciclaje, ShimCache, índice de Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diario USN |
 | `NetworkActivity` | Perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas; conexiones, tráfico y notificaciones push de SRUM |
-| `LateralMovement` | Conexiones salientes de Escritorio remoto, PuTTY y WinSCP de los usuarios, unidades asignadas y recursos compartidos; cachés de mapas de bits de RDP (las teselas de las pantallas remotas); registro de acceso de usuarios (los clientes de los roles de un servidor) |
+| `LateralMovement` | Conexiones salientes de Escritorio remoto, PuTTY y WinSCP de los usuarios, unidades asignadas y recursos compartidos; cachés de mapas de bits de RDP (las teselas de las pantallas remotas); registro de acceso de usuarios (los clientes de los roles de un servidor); directivas de grupo a partir del `ntds.dit` y de SYSVOL de un controlador de dominio |
 | `Persistence` | Configuración de arranque (BCD), inicios automáticos del Registro, servicios, TaskCache |
-| `ProcessExecution` | Compatibilidad de aplicaciones, BAM y DAM, FeatureUsage y elementos anclados, MuiCache, Prefetch, línea de tiempo de Prefetch, actividad de aplicaciones/CPU de SRUM, UserAssist |
+| `ProcessExecution` | Compatibilidad de aplicaciones, BAM y DAM, FeatureUsage y elementos anclados, MuiCache, Prefetch, línea de tiempo de Prefetch, actividad de aplicaciones/CPU de SRUM, UserAssist, Escala de tiempo de Windows (`ActivitiesCache.db`) |
 | `Registry` | Claves y valores generales de los hives, incluidos los registros recuperados |
 | `SecurityProducts` | Historial de detecciones de Defender; metadatos de la cuarentena de Defender y contenido extraído opcional; configuración de seguridad (Defender, UAC, protección de credenciales, RDP, cortafuegos, registro) |
 | `ShellHistory` | Historial de comandos de PowerShell PSReadLine; la fecha de modificación del archivo es metadatos, sin horas de ejecución de comandos |
@@ -413,7 +433,7 @@ Los nombres de archivo CSV predeterminados son `Registry-SAM.csv`, `LNK.csv`, `R
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` y
-`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`. Las tablas derivadas del Registro usan el prefijo `Registry-`, incluidas
+`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Las tablas derivadas del Registro usan el prefijo `Registry-`, incluidas
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` y `Registry-SystemInfo.csv`.
 Las claves y valores generales de los hives están en `Registry-Dump.csv`. Las tablas de Amcache son
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -425,6 +445,9 @@ Las tablas de SRUM usan nombres de archivo `SRUM-` directamente bajo su categor�
 Las tablas del registro de acceso de usuarios están en `LateralMovement`, un archivo por tabla, como
 `UAL-Clients.csv` y `UAL-SystemIdentity.csv`, junto con `UAL-logs.txt`; consulte
 [Registro de acceso de usuarios (UAL)](../artifacts/ual.md#automatic-parsing).
+Las tablas de directivas de grupo están en `LateralMovement`, un archivo por tabla, como `GPO-GPOs.csv` y
+`GPO-Affected.csv`, junto con `GPO-logs.txt`; consulte
+[Análisis de directivas de grupo](gpo-analysis.md#in-auto-parse-and-super-timeline).
 Los registros de la caché de mapas de bits de RDP están en `LateralMovement/RdpCache.csv`, y el collage de cada
 archivo de caché, en `LateralMovement/RdpCache/<user>/<cache file>/`, con cada tesela al lado cuando se indica
 `--extract-rdp-tiles`; consulte [Caché de mapas de bits de RDP](../artifacts/rdp-cache.md#automatic-parsing).
@@ -453,7 +476,8 @@ del artefacto, las líneas de comandos, la duración, el código de salida, la r
 ruta del registro, la línea de tiempo JSONL solicitada y cualquier error de exportación, si se
 solicitó la extracción de Defender,
 y si cada tarea
-se completó correctamente, se omitió o falló.
+se completó correctamente, se omitió o falló. Una tarea que leyó bases de datos ESE sucias las enumera en
+`EseLogReplay`, con los registros de transacciones reproducidos o el motivo por el que no se reprodujeron.
 
 Auto-parse no escribe ninguna ruta absoluta, por lo que los resultados pueden compartirse sin
 revelar dónde se encuentran las evidencias, los resultados o Juntei en el sistema de análisis:
@@ -598,7 +622,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## Uso { #usage }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -609,12 +633,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

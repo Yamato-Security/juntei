@@ -32,7 +32,11 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer နှင့် legacy Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 မှ Windows 11 21H2 အထိ) | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
+
+`parse-ese` ညွှန်ကြားချက်များသည် dirty database ဘေးရှိ transaction log များကို memory ထဲတွင် replay လုပ်သည်။
+`juntei ese-recover -f <FILE> -o <FILE>` သည် အခြား tool များအတွက် dirty database ၏ recover လုပ်ထားသော မိတ္တူကို ရေးသည်။
+[ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ။
 
 ## [ဖိုင် ညွှန်ကြားချက်များ](execution.md) { #file-commands }
 
@@ -40,6 +44,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Defender quarantine tree သို့မဟုတ် entry | [Defender သီးခြားခွဲထားသော ဒေတာ](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [အုပ်စုမူဝါဒဖိုင်များ](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK ဖြတ်လမ်းများ](../artifacts/lnk.md) |
@@ -72,6 +77,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-registry auditpol` | `SECURITY` | [စစ်ဆေးမှတ်တမ်း မူဝါဒ](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage၊ RecentApps နှင့် Taskbar တွင် ပင်ထိုးထားသော အရာများ](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [အပလီကေးရှင်း မှတ်တမ်း](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [နောက်ဆုံးအသုံးပြုထားသော စာရင်းများ](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (အသုံးပြုသူအမည်များအတွက် `SAM`, `SOFTWARE` နှင့်အတူ) | [BAM / DAM](../artifacts/bam.md) |
@@ -96,7 +102,9 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 
 | ညွှန်ကြားချက် | Input အထောက်အထား | အသေးစိတ် လမ်းညွှန် |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (၎င်း၏ `-wal` ဖိုင်နှင့်အတူ) | [Windows အချိန်လိုင်း](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [ဝဘ် ဘရောက်ဇာများ](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 နှင့် နောက်ပိုင်း) | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
 
 ## Source အမျိုးအစားများနှင့် format ပြောင်းလဲမှုများ { #source-types-and-format-changes }
 
@@ -114,6 +122,10 @@ artifact အမည်နောက်တွင် ဆက်ထားပါ။ `au
 ညွှန်ကြားချက် ဖြစ်သည်။ ၎င်းသည် `parse-registry persistence` မှ ပြင်ဆင်မှု စာရင်းအပြည့်အစုံကို စစ်ဆေးမှု 131 ခု၊
 allow/block အမျိုးအစားခွဲခြင်း၊ payload metadata၊ coverage နှင့် timestamp ချိတ်ဆက်စစ်ဆေးမှုတို့ဖြင့် ဖြည့်စွက်ပေးသည်။
 
+## [Group Policy ခွဲခြမ်းစိတ်ဖြာခြင်း](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` သည် domain controller ၏ database မှ Group Policy ကို offline ပြန်လည်တည်ဆောက်ပြီး SYSVOL နှင့် စုဆောင်းထားသော ကွန်ပျူတာများ ရရှိနိုင်ပါက ၎င်းတို့ကိုပါ အသုံးပြုသည်- GPO များနှင့် ၎င်းတို့၏ ပြောင်းလဲမှုများ၊ link များ၊ permission များနှင့် WMI filter များ၊ GPO တစ်ခုစီ သက်ရောက်သည့် account များ၊ ၎င်း၏ SYSVOL ဖိုင်တွဲရှိ setting များနှင့် ကွန်ပျူတာတစ်လုံးစီက apply လုပ်ခဲ့သည်ဟု ဖော်ပြသည့်အရာများ။
+
 ## [Event log များကို carve လုပ်ခြင်း](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` သည် log ကို clear လုပ်ပြီးနောက် သို့မဟုတ် ဖျက်ပြီးနောက် ကျန်ရှိနေသော event log chunk များကို disk image၊ free space၊ pagefile သို့မဟုတ် memory image မှ ပြန်လည်ရယူပြီး Hayabusa အတွက် channel တစ်ခုလျှင် `.evtx` log တစ်ခုစီ ရေးပေးသည်။ NTFS disk image များတွင် live log များ၏ chunk များကို ချန်လှပ်ပြီး ဖျက်ထားသော log များကို `$MFT` မှ ပြန်တည်ဆောက်သည်။
@@ -130,6 +142,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

@@ -8,6 +8,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 
 | คำถามในการตรวจสอบ | เริ่มต้นที่ | ยืนยันด้วย |
 |---|---|---|
+| นโยบายใดอาจส่งสคริปต์เริ่มต้นระบบมายังคอมพิวเตอร์เครื่องนี้ | [สถานะนโยบายกลุ่มในรีจิสทรี](group-policy.md#registry) | [ไฟล์นโยบายกลุ่ม](group-policy.md#files), [Prefetch](prefetch.md) |
 | บันทึกบรรทัดคำสั่ง PowerShell ใดไว้บ้าง? | [ประวัติ PowerShell](powershell-history.md) | ล็อกเหตุการณ์ PowerShell, เทเลเมทรีของโปรเซส, Prefetch |
 | ไฟล์ปฏิบัติการนี้เคยทำงานหรือไม่ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event log |
 | ไฟล์นี้เคยมีอยู่หรือไม่ | [Amcache](amcache.md), [$MFT](mft.md) | [USN Journal](usn-journal.md), [$I30](i30.md), [ดัชนี Windows Search](windows-search.md), ShimCache |
@@ -17,12 +18,14 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | ชื่อหรือ timestamp ใดมีอยู่ก่อนเมทาดาทาจะเปลี่ยนแปลง | [$LogFile](logfile.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [$I30](i30.md) |
 | ใครเป็นเจ้าของไฟล์ และใครสามารถเปลี่ยนแปลงไฟล์ได้ | [$Secure:$SDS](secure-sds.md) ร่วมกับ [$MFT](mft.md) | [SAM](sam.md), Security event log |
 | เป้าหมายของทางลัดหรือไฟล์ Prefetch อยู่บนวอลุ่มใด | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [อุปกรณ์ USB](usb.md) |
-| ผู้ใช้เปิดอะไรบ้าง | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| ผู้ใช้เปิดอะไรบ้าง | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [ไทม์ไลน์ของ Windows](activities-cache.md), SRUM, Prefetch |
+| ผู้ใช้เปิดโปรแกรมและไฟล์ใดบ้าง และใช้งานโปรแกรมเหล่านั้นนานเท่าใด | [ไทม์ไลน์ของ Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | โปรแกรมถ่ายโอนข้อมูลปริมาณมากหรือไม่ | [SRUM](srum.md) | telemetry จากไฟร์วอลล์ พร็อกซี DNS แพ็กเก็ต หรือ EDR |
 | ผู้ใช้เข้าชมเว็บไซต์ใดบ้าง และดาวน์โหลดอะไร | [เว็บเบราว์เซอร์](browser.md), [Internet Explorer และ Edge รุ่นเก่า](webcache.md) | บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal, Defender, SRUM |
 | ผู้ใช้รับส่งอีเมลกับใคร และมีอะไรแนบมาบ้าง | [Outlook](outlook.md) | บันทึกของเมลเซิร์ฟเวอร์และเกตเวย์, `$MFT` และ USN Journal, Defender, LNK และ Jump Lists |
 | ไคลเอนต์และบัญชีใดใช้งานเซิร์ฟเวอร์นี้ และในวันใดบ้าง | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](ual.md) | Security event log, บันทึกของ SMB และ RDP, บันทึกของไฟร์วอลล์ |
 | ผู้ใช้เห็นอะไรบนคอมพิวเตอร์ที่เชื่อมต่อด้วย Remote Desktop | [แคชบิตแมปของ RDP](rdp-cache.md) | [การเข้าถึงระยะไกล (ฝั่งผู้ใช้)](remote-access.md), [Jump Lists](jump-lists.md), เหตุการณ์การเข้าสู่ระบบบนคอมพิวเตอร์ระยะไกล และ [UAL](ual.md) |
+| GPO ได้ส่งงานตามกำหนดเวลา สคริปต์ หรือผู้ดูแลระบบไปยังคอมพิวเตอร์จำนวนมากหรือไม่ และส่งไปยังเครื่องใดบ้าง | [นโยบายกลุ่มใน Active Directory](group-policy-ad.md) | event log ของนโยบายกลุ่มบนคอมพิวเตอร์เหล่านั้น, [แคช Task Scheduler](taskcache.md), [บริการ](services.md), [SAM](sam.md) |
 | มีการกำหนดค่าการคงอยู่ (persistence) หรือไม่ | [บริการ](services.md), [TaskCache](taskcache.md), [รีจิสทรี](registry.md) | Event log, Prefetch, `$MFT` |
 | Defender ตรวจจับอะไรได้ และจัดการกับสิ่งนั้นอย่างไร | [ประวัติการตรวจจับของ Defender](defender-history.md) | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md), Event log |
 | Defender ลบอะไรออกไปบ้าง | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md) | Event log, `$MFT`, USN Journal |

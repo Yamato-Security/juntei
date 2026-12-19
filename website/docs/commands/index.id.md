@@ -28,7 +28,11 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Pencatatan Akses Pengguna (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer dan Edge lama](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Indeks Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 hingga Windows 11 21H2) | [Indeks Windows Search](../artifacts/windows-search.md) |
+
+Perintah `parse-ese` memutar ulang log transaksi di sebelah basis data yang dirty di memori.
+`juntei ese-recover -f <FILE> -o <FILE>` menulis salinan terpulihkan dari basis data yang dirty untuk alat
+lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 
 ## [Perintah berkas](execution.md) { #file-commands }
 
@@ -36,6 +40,7 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Riwayat Deteksi Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Pohon atau entri karantina Defender | [Karantina Defender](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Berkas Kebijakan Grup](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Pintasan LNK](../artifacts/lnk.md) |
@@ -68,6 +73,7 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 | `parse-registry auditpol` | `SECURITY` | [Kebijakan audit](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps, dan item yang disematkan di taskbar](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [Status Kebijakan Grup di registri](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [Riwayat aplikasi](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Daftar MRU (Most-Recently-Used)](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (dengan `SAM`, `SOFTWARE` untuk nama pengguna) | [BAM / DAM](../artifacts/bam.md) |
@@ -92,7 +98,9 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 
 | Perintah | Artefak input | Panduan terperinci |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (beserta berkas `-wal`-nya) | [Linimasa Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Browser web](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 dan yang lebih baru) | [Indeks Windows Search](../artifacts/windows-search.md) |
 
 ## Tipe sumber dan perubahan format { #source-types-and-format-changes }
 
@@ -110,6 +118,10 @@ tetap mempertahankan namanya.
 tingkat atas. Perintah ini melengkapi inventaris konfigurasi lengkap dari `parse-registry persistence` dengan
 131 pemeriksaan, klasifikasi allow/block, metadata payload, cakupan, dan korelasi timestamp.
 
+## [Analisis Kebijakan Grup](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` merekonstruksi Kebijakan Grup secara offline dari database domain controller, bersama SYSVOL dan komputer yang dikumpulkan bila tersedia: GPO beserta perubahannya, link, izin, dan filter WMI, siapa saja yang dikenai setiap GPO, pengaturan di folder SYSVOL-nya, serta apa yang menurut setiap komputer telah diterapkannya.
+
 ## [Carving Log Peristiwa](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` memulihkan chunk log peristiwa yang tersisa setelah sebuah log dikosongkan atau dihapus, dari image disk, ruang kosong, pagefile, atau image memori, lalu menulis satu log `.evtx` per channel untuk Hayabusa. Pada image disk NTFS, perintah ini tidak menyertakan chunk dari log aktif dan membangun ulang log yang terhapus dari `$MFT`.
@@ -126,6 +138,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

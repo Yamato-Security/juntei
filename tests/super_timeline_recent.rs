@@ -115,6 +115,12 @@ fn newer_parsers_csv_and_jsonl_have_the_same_timestamp_events() {
             "Windows.edb",
         ),
         (
+            "activities-cache",
+            "parse-sqlite",
+            "test_files/activities_cache/museum/Win10-APTSimulatorVM/ActivitiesCache.db.gz",
+            "ActivitiesCache.db",
+        ),
+        (
             "outlook",
             "parse-file",
             "test_files/outlook/apache-poi/msgClassAppointment.msg",
@@ -277,6 +283,12 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
         &repo("test_files/windows_search/plaso/Windows.edb.gz"),
         &search.join("Windows.edb"),
     );
+    let timeline = user.join("AppData/Local/ConnectedDevicesPlatform/L.alice");
+    fs::create_dir_all(&timeline).unwrap();
+    unpack(
+        &repo("test_files/activities_cache/museum/Win10-APTSimulatorVM/ActivitiesCache.db.gz"),
+        &timeline.join("ActivitiesCache.db"),
+    );
     fs::create_dir_all(user.join("Documents")).unwrap();
     fs::copy(
         repo("test_files/outlook/apache-poi/msgClassAppointment.msg"),
@@ -319,7 +331,14 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
         "-q",
     ]);
     let rows = events(&output);
-    for artifact in ["browser", "outlook", "ual", "webcache", "windows-search"] {
+    for artifact in [
+        "activities-cache",
+        "browser",
+        "outlook",
+        "ual",
+        "webcache",
+        "windows-search",
+    ] {
         assert!(
             rows.iter().any(|row| row["Artifact"] == artifact),
             "No {artifact} events"
@@ -339,7 +358,14 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
         "-q",
     ]);
     let rows = events(&output);
-    for artifact in ["browser", "outlook", "ual", "webcache", "windows-search"] {
+    for artifact in [
+        "activities-cache",
+        "browser",
+        "outlook",
+        "ual",
+        "webcache",
+        "windows-search",
+    ] {
         assert!(
             rows.iter().any(|row| row["Artifact"] == artifact),
             "No {artifact} native events"

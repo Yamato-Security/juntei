@@ -142,6 +142,52 @@ pub(super) fn run(opts: &AutoParseOptions) -> i32 {
     }
 }
 
+/// Resolve only REG_BINARY drive-letter values from a clean or recovered hive.
+/// Ignore device paths and volume names. Preserve conflicting values for the
+/// resolver so a corrupt duplicate cannot turn into a unique assignment.
+fn mounted_devices(image: &Image) -> Result<Vec<(char, Vec<u8>)>, String> {
+    let Some(raw) = image.windows_system_hive().map_err(|e| e.to_string())? else {
+        return Ok(Vec::new());
+    };
+    drive_records(raw)
+}
+
+fn drive_records(raw: vhdx_mount::drives::SystemHive) -> Result<Vec<(char, Vec<u8>)>, String> {
+    let logs = raw
+        .logs
+        .into_iter()
+        .map(|(name, data)| registry::LogFile { name, data })
+        .collect::<Vec<_>>();
+    let (hive, recovery) = registry::Hive::open(raw.primary, &logs).map_err(|e| e.to_string())?;
+    if recovery.dirty && !recovery.recovered {
+        return Err("SYSTEM is dirty and could not be recovered".into());
+    }
+    let Some(key) = hive.key("MountedDevices") else {
+        return Ok(Vec::new());
+    };
+    let (values, problems) = key.values();
+    if !problems.is_empty() || values.len() != key.value_count() as usize {
+        return Err("SYSTEM\\MountedDevices has unreadable entries".into());
+    }
+    let mut devices = Vec::new();
+    for v in values {
+        let name = v.name();
+        let [prefix @ .., letter, b':'] = name.as_bytes() else {
+            continue;
+        };
+        if !prefix.eq_ignore_ascii_case(br"\DosDevices\") || !letter.is_ascii_alphabetic() {
+            continue;
+        }
+        let data = if v.value_type() == registry::ValueType::Binary && matches!(v.size(), 12 | 24) {
+            v.data().unwrap_or_default()
+        } else {
+            Vec::new()
+        };
+        devices.push((char::from(*letter), data));
+    }
+    Ok(devices)
+}
+
 fn run_inner(opts: &AutoParseOptions) -> i32 {
     let no_color = opts.common.no_color;
     let kinds = kinds(opts);
@@ -175,6 +221,13 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
                     .join(", "),
                 shown(&opts.directory)
             ),
+        );
+        return 1;
+    }
+    if paths.len() != 1 && !opts.map_drive.is_empty() {
+        error_msg(
+            no_color,
+            "--map-drive applies to one image at a time. Select one image with -d.",
         );
         return 1;
     }
@@ -279,6 +332,7 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
             .and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned()))
             .unwrap_or_else(|| ".".into()),
         mounts: Vec::new(),
+        drives: Vec::new(),
         problems: Vec::new(),
         metadata: crate::image_metadata::Snapshot::default(),
         placeholders: HashMap::new(),
@@ -389,8 +443,57 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
             storage_full = e.kind() == io::ErrorKind::StorageFull;
             continue;
         }
-        for index in 0..image.volumes.len() {
-            let volume_root = if image.volumes.len() == 1 {
+        let devices = mounted_devices(&image).unwrap_or_else(|why| {
+            p(
+                None,
+                &format!(
+                    "  {}: automatic drive mapping unavailable ({}). Use --map-drive for known assignments.",
+                    source.escape_debug(), why.escape_debug()
+                ),
+                true,
+            );
+            Vec::new()
+        });
+        let letters = match image.drive_letters(
+            devices
+                .iter()
+                .map(|(letter, bytes)| (*letter, bytes.as_slice())),
+            &opts.map_drive,
+        ) {
+            Ok(letters) => letters,
+            Err(error) => {
+                error_msg(
+                    no_color,
+                    &format!("Invalid --map-drive assignment: {error}"),
+                );
+                return 1;
+            }
+        };
+        // Name staging folders after verified letters so existing NTDS and
+        // persistence resolvers can distinguish identical paths on other disks.
+        for (index, drive) in letters.into_iter().enumerate() {
+            let volume = format!("Volume-{}", index + 1);
+            let offset_bytes = image.volumes[index].start;
+            // Show every volume, even a single one, so --map-drive can name it by its offset.
+            let assignment = drive.map_or_else(
+                || "unassigned".to_owned(),
+                |d| format!("{}: ({})", d.letter(), d.source()),
+            );
+            p(
+                None,
+                &format!("    {volume} at byte {offset_bytes}: {assignment}"),
+                true,
+            );
+            let volume_root = if let Some(drive) = drive {
+                inputs.drives.push(super::ImageDriveMapping {
+                    image: source.clone(),
+                    volume,
+                    offset_bytes,
+                    drive_letter: drive.letter(),
+                    source: drive.source(),
+                });
+                point.join(drive.letter().to_string())
+            } else if image.volumes.len() == 1 {
                 point.clone()
             } else {
                 point.join(format!("Volume{}", index + 1))
@@ -584,7 +687,8 @@ fn content_input(name: &str, head: &[u8]) -> bool {
 }
 
 /// Files read together with a selected file beside them: registry transaction logs, and
-/// SQLite write-ahead logs and journals.
+/// SQLite write-ahead logs and journals. The log stream files of an ESE database
+/// ([`crate::ese_replay::is_log_name`]) are copied beside a copied ESE database.
 const COMPANION_SUFFIXES: [&str; 6] = [".log", ".log1", ".log2", "-wal", "-journal", "-shm"];
 
 /// Whether a file is read together with a copied file beside it (`copied`: lower-case names).
@@ -595,6 +699,17 @@ fn is_companion(name: &str, copied: &HashSet<String>) -> bool {
             .strip_suffix(suffix)
             .is_some_and(|base| copied.contains(base))
     })
+}
+
+/// Whether a file not selected by itself is copied for a copied file beside it (`copied`:
+/// lower-case names): a companion ([`is_companion`]), or a file of an ESE log stream beside an
+/// ESE database, so that a dirty database is read with its transaction logs and checkpoint.
+fn copied_with(name: &str, copied: &HashSet<String>) -> bool {
+    is_companion(name, copied)
+        || (crate::ese_replay::is_log_name(name)
+            && copied
+                .iter()
+                .any(|copied| crate::ese_replay::is_database_name(copied)))
 }
 
 /// A Defender quarantine folder holds `Entries`, `ResourceData` and `Resources`. The parser
@@ -645,6 +760,7 @@ fn plan(
     }
     let selected = copy_all
         || named_input(&entry.name)
+        || crate::group_policy::is_policy_file(&parent.join(&entry.name))
         || crate::iis::is_log_path(&parent.join(&entry.name))
         || (entry.name.eq_ignore_ascii_case("INFO")
             && crate::recycle_bin::is_legacy_info_path(&parent.join(&entry.name)))
@@ -674,6 +790,7 @@ fn plan(
         {
             Ok(_) => {
                 if content_input(&entry.name, &head)
+                    || crate::ese_replay::is_ntds_log_head(&entry.name, &head)
                     || (crate::iis::is_w3c_head(&entry.name, &head)
                         && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
                 {
@@ -803,13 +920,16 @@ fn stage_volume(
             .map(|(entry, _, _)| entry.name.to_lowercase())
             .collect();
         for (entry, _, plan) in &mut accepted {
-            if matches!(plan, Plan::Placeholder(_)) && is_companion(&entry.name, &copied) {
+            if matches!(plan, Plan::Placeholder(_)) && copied_with(&entry.name, &copied) {
                 *plan = Plan::Copy;
             }
         }
         let quarantine = accepted.iter().any(|(e, _, plan)| {
             matches!(plan, Plan::Directory) && e.name.eq_ignore_ascii_case("Entries")
         });
+        let policy_dir = directory
+            .strip_prefix(root)
+            .is_ok_and(inventoried_by_gpo_analysis);
         for (entry, relative, plan) in accepted {
             crate::interrupt::check()?;
             let output = directory.join(&entry.name);
@@ -865,10 +985,16 @@ fn stage_volume(
                     }
                     // The parsers that report a source file's own times read them from here,
                     // never from the staged copy.
-                    if has_content
-                        && (crate::lnk::is_lnk_name(&entry.name)
-                            || crate::jump_lists::is_jump_list_name(&entry.name)
-                            || crate::powershell_history::is_history_path(&output))
+                    if policy_dir
+                        || (entry
+                            .name
+                            .get(..3)
+                            .is_some_and(|s| s.eq_ignore_ascii_case("edb"))
+                            && crate::ese_replay::is_log_name(&entry.name))
+                        || has_content
+                            && (crate::lnk::is_lnk_name(&entry.name)
+                                || crate::jump_lists::is_jump_list_name(&entry.name)
+                                || crate::powershell_history::is_history_path(&output))
                     {
                         let result = image.volumes[volume].stat(entry.record).and_then(|stat| {
                             inputs
@@ -996,9 +1122,53 @@ fn placeholder(output: &Path, stat: &Stat) -> io::Result<Option<String>> {
         .map(|error| format!("Its filesystem timestamps could not be preserved: {error}")))
 }
 
+/// GPO analysis inventories every file, such as a startup script, of SYSVOL, of a
+/// host's cached `Policies` tree and of its local policy (`System32\GroupPolicy` and
+/// `System32\GroupPolicyUsers`), even before copying them. Record their own times.
+fn inventoried_by_gpo_analysis(relative: &Path) -> bool {
+    let names: Vec<_> = relative.components().map(|c| c.as_os_str()).collect();
+    names
+        .iter()
+        .any(|name| name.eq_ignore_ascii_case("Policies"))
+        || names.windows(2).any(|pair| {
+            pair[0].eq_ignore_ascii_case("System32")
+                && (pair[1].eq_ignore_ascii_case("GroupPolicy")
+                    || pair[1].eq_ignore_ascii_case("GroupPolicyUsers"))
+        })
+}
+
 #[cfg(test)]
 pub(super) mod tests {
     use super::*;
+
+    #[test]
+    fn mounted_devices_accepts_only_binary_dos_drive_ids() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        let mut tree = Node::default();
+        let key = "MountedDevices";
+        tree.put(key, r"\dosdevices\c:", 3, vec![1; 12]);
+        tree.put(key, r"\DosDevices\D:", 3, vec![2; 24]);
+        tree.put(key, r"\DosDevices\E:", 1, vec![3; 12]);
+        tree.put(key, r"\DosDevices\F:", 3, vec![4; 8]);
+        tree.put(key, r"\??\Volume{test}", 3, vec![5; 12]);
+        tree.put(key, r"\DosDevices\AB:", 3, vec![6; 12]);
+        let mut records = drive_records(vhdx_mount::drives::SystemHive {
+            primary: Builder::new().hive(&tree, "SYSTEM"),
+            logs: vec![],
+        })
+        .unwrap();
+        records.sort_by_key(|(letter, _)| letter.to_ascii_uppercase());
+        // Keep invalid records as empty entries so duplicate letters are still ambiguous.
+        assert_eq!(
+            records,
+            [
+                ('c', vec![1; 12]),
+                ('D', vec![2; 24]),
+                ('E', vec![]),
+                ('F', vec![])
+            ]
+        );
+    }
 
     #[test]
     fn portable_names_do_not_escape_or_alias_devices() {
@@ -1044,6 +1214,7 @@ pub(super) mod tests {
             "Current.mdb",
             "History",
             "WebCacheV01.dat",
+            "ActivitiesCache.db",
             "Notes.lnk",
             "5f7b5f1e01b83767.automaticDestinations-ms",
             "mail.pst",
@@ -1054,6 +1225,14 @@ pub(super) mod tests {
             "$Secure_$SDS",
             "Users_$I30",
             "client_info.json",
+            // gpo-analysis copies the database; its logs and SYSVOL are read on demand
+            "ntds.dit",
+            "NTDS.DIT",
+            // Windows Search: the ESE index, and the SQLite databases of Windows 11 22H2 and later
+            "Windows.edb",
+            "Windows.db",
+            "Windows-gather.db",
+            "Windows-usn.db",
         ] {
             assert!(named_input(name), "{name}");
         }
@@ -1085,18 +1264,82 @@ pub(super) mod tests {
             assert!(!content_input("file.bin", head));
         }
 
-        let copied: HashSet<String> = ["ntuser.dat", "history"].map(String::from).into();
+        let copied: HashSet<String> = [
+            "ntuser.dat",
+            "history",
+            "windows.db",
+            "windows-gather.db",
+            "windows-usn.db",
+        ]
+        .map(String::from)
+        .into();
         for name in [
             "NTUSER.DAT.LOG1",
             "ntuser.dat.LOG2",
             "NTUSER.DAT.LOG",
             "History-wal",
             "History-journal",
+            "Windows.db-wal",
+            "Windows.db-shm",
+            "Windows-gather.db-wal",
+            "Windows-gather.db-shm",
+            "Windows-usn.db-wal",
+            "Windows-usn.db-shm",
         ] {
             assert!(is_companion(name, &copied), "{name}");
         }
         for name in ["other.LOG1", "setupapi.log", "History", "Historywal"] {
             assert!(!is_companion(name, &copied), "{name}");
+        }
+    }
+
+    #[test]
+    fn ese_log_streams_are_copied_beside_ese_databases() {
+        for database in [
+            "srudb.dat",
+            "webcachev01.dat",
+            "windows.edb",
+            "current.mdb",
+            "systemidentity.mdb",
+            "ntds.dit",
+        ] {
+            let copied = HashSet::from([database.to_string()]);
+            for name in [
+                "SRU.log",
+                "SRU00059.log",
+                "SRU.chk",
+                "SRUres00001.jrs",
+                "V01.log",
+                "V010000A.log",
+                "V01.chk",
+                "MSS00012.log",
+                "edb.jtx",
+                "edb0000A.JTX",
+                "edb.jcp",
+                "Svc.chk",
+                "edb.log",
+            ] {
+                assert!(copied_with(name, &copied), "{name} beside {database}");
+            }
+            for name in ["setupapi.dev.log", "WindowsUpdate.log", "SRUDB.jfm"] {
+                assert!(!copied_with(name, &copied), "{name} beside {database}");
+            }
+        }
+        // Not beside a database the parsers read.
+        let copied = HashSet::from(["ntuser.dat".to_string()]);
+        for name in ["SRU.log", "edb.chk", "V01.log"] {
+            assert!(!copied_with(name, &copied), "{name}");
+        }
+        assert!(!copied_with("SRU.log", &HashSet::new()));
+    }
+
+    #[test]
+    fn activities_cache_companions_require_their_database() {
+        let copied = HashSet::from(["activitiescache.db".to_string()]);
+        for suffix in ["wal", "shm", "journal"] {
+            let name = format!("ActivitiesCache.db-{suffix}");
+            assert!(is_companion(&name, &copied));
+            assert!(!is_companion(&name, &HashSet::new()));
         }
     }
 
@@ -1129,6 +1372,63 @@ pub(super) mod tests {
         ));
         assert!(matches!(
             plan(&image, 0, &entry, false, Path::new("C/Documents")),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn group_policy_stages_local_domain_and_preference_files_but_not_unrelated_xml() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for (name, parent) in [
+            ("Registry.pol", "C/Windows/System32/GroupPolicy/Machine"),
+            (
+                "scripts.ini",
+                "C/Windows/SYSVOL/domain/Policies/{GUID}/Machine/Scripts",
+            ),
+            (
+                "Drives.xml",
+                "C/Users/sample/AppData/Local/Microsoft/Group Policy/History",
+            ),
+            (
+                "GptTmpl.inf",
+                "C/Windows/System32/GroupPolicy/DataStore/0/sysvol/example.test/Policies",
+            ),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(parent)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{name}"
+            );
+        }
+        entry.name = "Drives.xml".into();
+        assert!(matches!(
+            plan(
+                &image,
+                0,
+                &entry,
+                false,
+                Path::new("C/Users/sample/Documents")
+            ),
             Ok(Some(Plan::Placeholder(_)))
         ));
     }
@@ -1452,6 +1752,7 @@ pub(super) mod tests {
         let mut inputs = Images {
             directory_name: ".".into(),
             mounts: Vec::new(),
+            drives: Vec::new(),
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
@@ -1667,6 +1968,7 @@ pub(super) mod tests {
         let mut inputs = Images {
             directory_name: ".".into(),
             mounts: Vec::new(),
+            drives: Vec::new(),
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
@@ -1755,6 +2057,7 @@ pub(super) mod tests {
         let mut inputs = Images {
             directory_name: ".".into(),
             mounts: Vec::new(),
+            drives: Vec::new(),
             problems: Vec::new(),
             metadata: crate::image_metadata::Snapshot::default(),
             placeholders: HashMap::new(),
@@ -1786,5 +2089,23 @@ pub(super) mod tests {
             .find(|i| i.directory == directory)
             .unwrap();
         assert_eq!(fs::read(&native.file).unwrap(), damaged);
+    }
+
+    #[test]
+    fn local_policy_files_keep_their_image_times() {
+        for path in [
+            "C/Windows/SYSVOL/domain/Policies/{GUID}/Machine/Scripts",
+            "Windows/System32/GroupPolicy/Machine",
+            "C/WINDOWS/system32/grouppolicy",
+            "C/Windows/System32/GroupPolicyUsers/S-1-5-21-1/User",
+        ] {
+            assert!(inventoried_by_gpo_analysis(Path::new(path)), "{path}");
+        }
+        assert!(!inventoried_by_gpo_analysis(Path::new(
+            "C/Windows/GroupPolicy"
+        )));
+        assert!(!inventoried_by_gpo_analysis(Path::new(
+            "C/Windows/System32/config"
+        )));
     }
 }

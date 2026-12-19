@@ -34,7 +34,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 預設的 `--image-layout auto` 將根目錄含有 `Windows` 且沒有收集容器標記的磁碟區視為磁碟。邏輯收集資料（包含直接展開至根目錄的情形）請使用 `--image-layout collection`，只讀取已匯出的索引。`--image-layout disk` 讀取原生索引，來源路徑以 `:$INDEX_ALLOCATION:$I30` 結尾。
 
-解析器需要檔案路徑，因此會將讀取器公開的 NTFS 檔案中解析器會讀取的檔案（登錄 Hive 及其交易記錄、NTFS 中繼資料檔、資料庫、Prefetch 檔、捷徑、Jump List、Outlook 檔案、PSReadLine 歷程記錄檔案、資源回收筒索引檔、RDP 點陣圖快取、Defender 偵測歷程記錄檔案與 Defender 隔離資料夾）串流複製至專用暫存目錄。其他檔案則成為保留原始更新時刻的空白預留位置，因此目錄與路徑看起來與磁碟上相同。persistence-hunter 僅在需要時才從映像檔讀取預留位置的內容，例如持續性項目所指向的執行檔。**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；LNK 與 Jump List 的來源建立、更新、存取時刻使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
+解析器需要檔案路徑，因此會將讀取器公開的 NTFS 檔案中解析器會讀取的檔案（登錄 Hive 及其交易記錄、NTFS 中繼資料檔、資料庫、Prefetch 檔、捷徑、Jump List、Outlook 檔案、PSReadLine 歷程記錄檔案、資源回收筒索引檔、RDP 點陣圖快取、Defender 偵測歷程記錄檔案與 Defender 隔離資料夾）串流複製至專用暫存目錄。ESE 資料庫旁的交易記錄檔與檢查點檔案會隨資料庫一併複製，因此 dirty 資料庫會在重播其記錄檔後讀取（請參閱 [ESE 交易記錄重播](ese-recover.md)）。其他檔案則成為保留原始更新時刻的空白預留位置，因此目錄與路徑看起來與磁碟上相同。persistence-hunter 僅在需要時才從映像檔讀取預留位置的內容，例如持續性項目所指向的執行檔。**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；LNK 與 Jump List 的來源建立、更新、存取時刻使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
 
 主機偵測、CSV/JSON/JSONL 和 `-j` 使用一般證據目錄的解析流程。`manifest.json` 中的 `Image` 識別原始映像；`EvidenceRoot` 識別內部相對路徑。讀取失敗或不安全的名稱會記錄在 `ImageErrors` 與 `manifest.csv` 的失敗列。保留可讀取資料的結果；輸入不完整時結束代碼為 1。不會擅自重新命名不安全或曖昧的名稱，除上述目錄索引外，也不會抽取具名 NTFS 串流（例如替代資料串流 `Zone.Identifier`）；初步蒐證映像中已收集為一般檔案的證據仍可使用。
 
@@ -62,6 +62,14 @@ juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
 juntei auto-parse --e01 -d evidence -o parsed
 juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
+```
+
+分析 VHDX 和 E01 映像時，Juntei 會將 `SYSTEM\MountedDevices` 與 GPT 分割區 GUID 或 MBR 磁碟簽章及起始位元組偏移量比對。只有唯一相符的磁碟區才會獲得代號。這有助於找出位於不同磁碟區的 Active Directory 資料庫和記錄檔。可在 `manifest.json` 的 `ImageDriveMappings` 查看各項對應及其來源。
+
+若只分析一個映像，且其他證據確認第三個可讀取的 NTFS 磁碟區為 D 槽，請先核對顯示的位元組偏移量，再使用 `--map-drive D=Volume-3`。可重複使用此選項來指定其他磁碟區，但代號和磁碟區都不能重複。手動指定的對應優先。
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
 ```
 
 ## 輸出時區 { #output-time-zone }
@@ -155,6 +163,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 `parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum` 與 `parse-file prefetch`：
 
 - Amcache
+- [群組原則檔案](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [群組原則登錄狀態](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS redo/undo 記錄
 - Prefetch 記錄，以及另外一份 Prefetch 執行時間軸
@@ -163,9 +173,11 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - `$Boot` 開機磁區與 `$Secure:$SDS` 安全性描述元
 - SRUM
 - 使用者存取記錄 (UAL)
+- 網域控制站 `ntds.dit` 的群組原則分析，並結合 SYSVOL 與每一台已收集的電腦
+- Windows 時間軸（`ActivitiesCache.db`）：活動、等待上傳的作業，以及復原的已刪除資料列
 - 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程（Chromium 與 Firefox 系列瀏覽器）
 - Internet Explorer 與舊版 Edge 的 WebCache：瀏覽歷程記錄、下載、Cookie 與快取項目
-- Windows Search 索引：每一個已建立索引的檔案、資料夾、電子郵件與網頁，連同其中繼資料與文字摘錄
+- Windows Search 索引：每一個已建立索引的檔案、資料夾、電子郵件與網頁，連同其中繼資料與文字摘錄，來自 `Windows.edb` 以及 Windows 11 22H2 及之後版本的 SQLite 資料庫，並合併於同一個表格中
 - Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作
 - LNK 捷徑
 - Jump Lists
@@ -299,6 +311,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -318,6 +332,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -349,8 +365,12 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv
@@ -372,9 +392,9 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
 | `NetworkActivity` | 網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知 |
-| `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端） |
+| `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則 |
 | `Persistence` | 開機設定（BCD）、登錄自動啟動項目、服務、TaskCache |
-| `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist |
+| `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
 | `Registry` | 一般的登錄區機碼與值，包括復原的記錄 |
 | `SecurityProducts` | Defender 偵測歷程記錄；Defender 隔離中繼資料與選擇性擷取的內容；安全性設定（Defender、UAC、認證保護、RDP、防火牆、記錄） |
 | `ShellHistory` | PowerShell PSReadLine 命令歷程記錄；檔案修改時間是中繼資料，沒有命令執行時間 |
@@ -394,8 +414,8 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 預設的 CSV 檔名為 `Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、
 `I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、
 `Registry-SecuritySettings.csv`、
-`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderQuarantine.csv` 以及
-`WindowsSearch.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
+`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv` 以及
+`ActivitiesCache.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
 `Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv` 與 `Registry-SystemInfo.csv`。
 一般的登錄區機碼與值位於 `Registry-Dump.csv`。Amcache 資料表為
 `FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv`、
@@ -407,6 +427,9 @@ SRUM 資料表以 `SRUM-` 檔名直接放在其類別之下，例如
 使用者存取記錄的資料表位於 `LateralMovement`，每個資料表一個檔案，例如
 `UAL-Clients.csv` 與 `UAL-SystemIdentity.csv`，並附有 `UAL-logs.txt`；請參閱
 [使用者存取記錄 (UAL)](../artifacts/ual.md#automatic-parsing)。
+群組原則的資料表位於 `LateralMovement`，每個資料表一個檔案，例如 `GPO-GPOs.csv` 與
+`GPO-Affected.csv`，並附有 `GPO-logs.txt`；請參閱
+[群組原則分析](gpo-analysis.md#in-auto-parse-and-super-timeline)。
 RDP 點陣圖快取的記錄位於 `LateralMovement/RdpCache.csv`，每個快取檔案的拼貼圖則位於
 `LateralMovement/RdpCache/<user>/<cache file>/`；指定 `--extract-rdp-tiles` 時，每個圖塊也會存放在
 旁邊；請參閱 [RDP 點陣圖快取](../artifacts/rdp-cache.md#automatic-parsing)。
@@ -433,7 +456,7 @@ Outlook 的資料表位於 `Communication`：`Outlook-Files.csv`、`Outlook-Fold
 身分、主機名稱的出處、證據路徑、跡證 `Category`、命令列、執行時間、結束
 代碼、結果路徑、記錄檔路徑、所要求的 JSONL 時間軸與任何匯出錯誤、是否要求擷取 Defender，
 以及每個工作是
-成功、略過還是失敗。
+成功、略過還是失敗。讀取了 dirty ESE 資料庫的工作會在 `EseLogReplay` 中列出這些資料庫，並附上已重播的交易記錄檔，或未重播的原因。
 
 Auto-parse 不會寫入任何絕對路徑，因此分享結果時不會暴露證據、
 結果或 Juntei 在分析系統上的位置：
@@ -561,7 +584,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## 用法 { #usage }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -572,12 +595,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

@@ -52,7 +52,9 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   အသုံးပြုခဲ့သော SRUM၊ UAL၊ `$Secure:$SDS`၊ SAM နှင့် Defender တို့၏ လွတ်လပ်သော အဓိပ္ပာယ်ဖော်ချက်များကို ပေးခဲ့ပါသည်။
 - Stroz Friedberg ၏ **SIDR** နှင့် libyal ၏ `esedbexport` တို့သည် Windows Search အညွှန်း၏ လွတ်လပ်သော
   ဖတ်ရှုမှုများ ဖြစ်ခဲ့ပြီး ၎င်း၏ table များအကြောင်း libyal ၏ **esedb-kb** မှတ်စုများနှင့် record format အတွက်
-  Microsoft က ထုတ်ပြန်ထားသော **Extensible Storage Engine** source တို့ကို အသုံးပြုခဲ့ပါသည်။
+  Microsoft က ထုတ်ပြန်ထားသော **Extensible Storage Engine** source တို့ကို အသုံးပြုခဲ့ပါသည်။ Python ၏ **sqlite3**
+  module နှင့် Fox-IT ၏ **dissect.target** `search` plugin တို့သည် ၎င်း၏ SQLite ပုံစံ၏ လွတ်လပ်သော ဖတ်ရှုမှုများ
+  ဖြစ်ခဲ့ပါသည်။
 - `mkntfs` ဖြင့် ပြုလုပ်ထားသော volume များ၏ NTFS boot sector များအတွက် **The Sleuth Kit** ၏ `fsstat` သည်
   ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။
 - Eric Zimmerman ၏ tool အချို့သည် နှိုင်းယှဉ်ရာတွင် အသုံးပြုခဲ့သော field အမည်များနှင့် စစ်ဆေးသူများ၏ မျှော်လင့်ချက်များကို
@@ -72,6 +74,10 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   စမ်းသပ်အထောက်အထားများ သို့မဟုတ် စုဆောင်းမှုအခြေပြု ကိုးကားရန် အပြုအမူကို ပေးခဲ့ပါသည်။
 - Obsidian Forensics ၏ **Hindsight** နှင့် Velocidex ၏ **SQLiteHunter** definition များသည် ဘရောက်ဇာ history၊
   download များ၊ cookie များနှင့် form history အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
+- **Plaso** ၏ `windows_timeline` parser၊ Velocidex ၏ **SQLiteHunter** ActivitiesCache definition နှင့်
+  **dissect.target** ၏ activitiescache plugin တို့သည် Windows အချိန်လိုင်း database အတွက် ကိုးကားချက်များ
+  ဖြစ်ခဲ့ပြီး Plaso နှင့် dissect.database တို့သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုများ ဖြစ်ခဲ့ပါသည်။ DFIR Artifact
+  Museum က ၎င်း၏ အများသုံး test database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
 - Abel Cheung ၏ **rifiuti2** သည် Recycle Bin ၏ `$I` ဖိုင်များနှင့် INFO2 အတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး libyal ၏
   **dtformats** စာတမ်းက format နှစ်မျိုးလုံးကို ရှင်းပြထားပါသည်။
 - ANSSI ၏ **bmc-tools** နှင့် format အကြောင်း ၎င်း၏ CERT-FR bulletin၊ BSI ၏ **RdpCacheStitcher**၊
@@ -86,13 +92,22 @@ Remote Desktop Protocol နှင့် API စာတမ်းများအတ
 ဤ artifact များကို လက်တွေ့လုပ်ကိုင်သူများ နားလည်နိုင်စေခဲ့သော AppCompatCache၊ Amcache၊ SRUM၊ Prefetch၊
 registry နှင့် NTFS forensic သုတေသန စာရေးသူများကိုလည်း ကျေးဇူးတင်ပါသည်။
 
+Group Policy ခွဲခြမ်းစိတ်ဖြာခြင်းသည် Microsoft ၏
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)၊
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/)၊
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/)၊
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) နှင့်
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) တို့ကို လိုက်နာပါသည်။
+
 ## စမ်းသပ်အထောက်အထား { #test-evidence }
 
 Andrew Rathbun ၏
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum)၊ NIST CFReDS၊ Plaso၊
 rifiuti2၊ Regipy၊ Artemis၊ Orange Cyberdefense ၏ wddh-parser၊ parser စမ်းသပ် repository များနှင့် license မှန်ကန်စွာ ပါရှိသော အခြား collection များမှ
 အများသုံး အထောက်အထားများကြောင့် တကယ့် Windows ဒေတာဖြင့် regression စမ်းသပ်ခြင်း ပြုလုပ်နိုင်ပါသည်။
-Juntei သည် ထည့်သွင်းထားသော စမ်းသပ်ဖိုင်များ၏ ဘေးတွင် attribution/license မှတ်စုများကို ထားရှိပါသည်။
+Juntei သည် ထည့်သွင်းထားသော စမ်းသပ်ဖိုင်များ၏ ဘေးတွင် attribution/license မှတ်စုများကို ထားရှိပါသည်။ Domain controller database သည်
+James Smith ၏ [The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) မှ ဖြစ်ပြီး DFIR Artifact Museum က
+၎င်း၏ ခွင့်ပြုချက်ဖြင့် ပြန်လည်ဖြန့်ဝေထားပါသည်။
 
 ## ပါဝင်ကူညီသူများ { #contributors }
 

@@ -35,7 +35,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 डिफ़ॉल्ट `--image-layout auto` रूट में `Windows` और संग्रह के चिह्न न होने पर वॉल्यूम को डिस्क मानता है। रूट में सीधे रखे गए संग्रह सहित सभी तार्किक संग्रहों के लिए `--image-layout collection` केवल निर्यात किए गए इंडेक्स पढ़ता है। `--image-layout disk` मूल डिस्क इंडेक्स पढ़ता है, जिनके स्रोत पथ के अंत में `:$INDEX_ALLOCATION:$I30` होता है।
 
-पार्सरों को पथ चाहिए; Juntei पार्सरों द्वारा पढ़ी जाने वाली फ़ाइलों को सीमित बफ़र से निजी अस्थायी स्थान में कॉपी करता है: रजिस्ट्री हाइव और उनके ट्रांज़ैक्शन लॉग, NTFS मेटाडेटा फ़ाइलें, डेटाबेस, Prefetch फ़ाइलें, शॉर्टकट, Jump List, Outlook फ़ाइलें, PSReadLine इतिहास फ़ाइलें, रीसायकल बिन की इंडेक्स फ़ाइलें, RDP बिटमैप कैश, Defender पहचान इतिहास फ़ाइलें और Defender क्वारंटीन फ़ोल्डर। बाकी हर फ़ाइल अपने मूल संशोधन समय वाली खाली प्लेसहोल्डर बनती है, इसलिए डायरेक्टरी और पथ डिस्क जैसे ही दिखते हैं। persistence-hunter किसी प्लेसहोल्डर की सामग्री इमेज से तभी पढ़ता है जब उसे ज़रूरत हो, जैसे किसी परसिस्टेंस प्रविष्टि द्वारा संदर्भित निष्पादन योग्य फ़ाइल। **परिणामों के अलावा कॉपी की गई फ़ाइलों के लिए पर्याप्त स्थान रखें।** समर्थित होने पर शून्य क्षेत्रों को स्पार्स रूप में लिखा जाता है। नाम, संरचना, हार्ड लिंक और संशोधन समय सुरक्षित रहते हैं। LNK और Jump List के स्रोत समय मूल NTFS मेटाडेटा स्नैपशॉट से आते हैं, अस्थायी फ़ाइलों से नहीं। पार्सर त्रुटियों सहित सामान्य समापन प्रतियाँ हटाता है; जबरन समाप्ति उन्हें छोड़ सकती है। स्रोत केवल पढ़ने योग्य रहता है; लंबित VHDX लॉग सिर्फ़ मेमोरी में लागू होते हैं।
+पार्सरों को पथ चाहिए; Juntei पार्सरों द्वारा पढ़ी जाने वाली फ़ाइलों को सीमित बफ़र से निजी अस्थायी स्थान में कॉपी करता है: रजिस्ट्री हाइव और उनके ट्रांज़ैक्शन लॉग, NTFS मेटाडेटा फ़ाइलें, डेटाबेस, Prefetch फ़ाइलें, शॉर्टकट, Jump List, Outlook फ़ाइलें, PSReadLine इतिहास फ़ाइलें, रीसायकल बिन की इंडेक्स फ़ाइलें, RDP बिटमैप कैश, Defender पहचान इतिहास फ़ाइलें और Defender क्वारंटीन फ़ोल्डर। ESE डेटाबेस के पास मौजूद ट्रांज़ैक्शन लॉग और चेकपॉइंट फ़ाइलें उसके साथ कॉपी की जाती हैं, ताकि dirty डेटाबेस अपने लॉग रीप्ले करके पढ़ा जाए ([ESE लॉग रीप्ले](ese-recover.md) देखें)। बाकी हर फ़ाइल अपने मूल संशोधन समय वाली खाली प्लेसहोल्डर बनती है, इसलिए डायरेक्टरी और पथ डिस्क जैसे ही दिखते हैं। persistence-hunter किसी प्लेसहोल्डर की सामग्री इमेज से तभी पढ़ता है जब उसे ज़रूरत हो, जैसे किसी परसिस्टेंस प्रविष्टि द्वारा संदर्भित निष्पादन योग्य फ़ाइल। **परिणामों के अलावा कॉपी की गई फ़ाइलों के लिए पर्याप्त स्थान रखें।** समर्थित होने पर शून्य क्षेत्रों को स्पार्स रूप में लिखा जाता है। नाम, संरचना, हार्ड लिंक और संशोधन समय सुरक्षित रहते हैं। LNK और Jump List के स्रोत समय मूल NTFS मेटाडेटा स्नैपशॉट से आते हैं, अस्थायी फ़ाइलों से नहीं। पार्सर त्रुटियों सहित सामान्य समापन प्रतियाँ हटाता है; जबरन समाप्ति उन्हें छोड़ सकती है। स्रोत केवल पढ़ने योग्य रहता है; लंबित VHDX लॉग सिर्फ़ मेमोरी में लागू होते हैं।
 
 होस्ट खोज, CSV/JSON/JSONL और `-j` सामान्य पाइपलाइन इस्तेमाल करते हैं। `manifest.json` का `Image` मूल इमेज बताता है; `EvidenceRoot` अंदर का सापेक्ष पथ बताता है। पढ़ने की त्रुटियाँ और असुरक्षित नाम `ImageErrors` तथा `manifest.csv` की असफल पंक्तियों में दर्ज होते हैं। पढ़े जा सकने वाले परिणाम सुरक्षित रहते हैं; अधूरा इनपुट कोड 1 देता है। खतरनाक या अस्पष्ट नाम बदले नहीं जाते। ऊपर बताए गए डायरेक्टरी इंडेक्स के अलावा, नामित NTFS स्ट्रीम, जैसे वैकल्पिक डेटा स्ट्रीम `Zone.Identifier`, निकाली नहीं जातीं; सामान्य फ़ाइलों के रूप में एकत्र आर्टिफ़ैक्ट उपलब्ध रहते हैं।
 
@@ -63,6 +63,14 @@ juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
 juntei auto-parse --e01 -d evidence -o parsed
 juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
+```
+
+VHDX और E01 इमेज में Juntei, `SYSTEM\MountedDevices` का मिलान GPT पार्टीशन GUID या MBR डिस्क सिग्नेचर और बाइट ऑफसेट से करता है। ड्राइव अक्षर तभी मिलता है जब मिलान अद्वितीय हो। इससे अलग-अलग वॉल्यूम पर मौजूद Active Directory डेटाबेस और उसके लॉग ढूँढने में मदद मिलती है। प्रत्येक मैपिंग और उसका स्रोत `manifest.json` में `ImageDriveMappings` के अंतर्गत देखें।
+
+एक इमेज का विश्लेषण करते समय, अगर अन्य साक्ष्य से पुष्टि हो कि पढ़ा जा सकने वाला तीसरा NTFS वॉल्यूम ड्राइव D है, तो दिखाया गया बाइट ऑफसेट जाँचकर `--map-drive D=Volume-3` का उपयोग करें। अन्य ड्राइव के लिए विकल्प दोहराएँ। किसी अक्षर या वॉल्यूम को दो बार न दें। मैन्युअल मैपिंग को प्राथमिकता मिलती है।
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
 ```
 
 ## आउटपुट time zone { #output-time-zone }
@@ -156,6 +164,8 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` और `parse-file prefetch`:
 
 - Amcache
+- [समूह नीति की फ़ाइलें](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [रजिस्ट्री में समूह नीति की स्थिति](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS redo/undo records
 - Prefetch records और एक अलग Prefetch execution timeline
@@ -164,10 +174,12 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - `$Boot` boot sectors और `$Secure:$SDS` security descriptors
 - SRUM
 - User Access Logging (UAL)
+- किसी domain controller के `ntds.dit` का समूह नीति विश्लेषण, SYSVOL और हर संग्रहित computer के साथ
+- Windows टाइमलाइन (`ActivitiesCache.db`): activities, pending uploads और recover की गई deleted rows
 - Web browser का history, downloads, cookies और form history (Chromium- और Firefox-based browsers)
 - Internet Explorer और legacy Edge का WebCache: history, downloads, cookies और cache entries
 - Windows Search index: हर indexed फ़ाइल, folder, e-mail और web page, उसके metadata और text extract के
-  साथ
+  साथ, `Windows.edb` से और Windows 11 22H2 और बाद के SQLite databases से, एक ही table में
 - Outlook PST, OST, MSG और OFT files: folders, items, recipients, attachments, contacts, calendar
   items और tasks
 - LNK shortcuts
@@ -303,6 +315,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -322,6 +336,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -353,8 +369,12 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv
@@ -376,9 +396,9 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | Network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications |
-| `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients) |
+| `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache |
-| `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist |
+| `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
 | `Registry` | सामान्य hive keys और values, recover किए गए records सहित |
 | `SecurityProducts` | Defender detection history; Defender quarantine metadata और वैकल्पिक रूप से extract किया गया content; security settings (Defender, UAC, credential protection, RDP, firewall, logging) |
 | `ShellHistory` | PowerShell PSReadLine कमांड इतिहास; फ़ाइल संशोधन समय मेटाडेटा है, कमांड निष्पादन समय नहीं होते |
@@ -399,7 +419,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` और
-`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
+`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` और `Registry-SystemInfo.csv` शामिल हैं।
 सामान्य hive keys और values `Registry-Dump.csv` में होते हैं। Amcache tables
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -411,6 +431,9 @@ SRUM tables अपनी श्रेणी के ठीक अंतर्ग�
 User Access Logging tables `LateralMovement` में होती हैं, हर table के लिए एक file, जैसे
 `UAL-Clients.csv` और `UAL-SystemIdentity.csv`, साथ में `UAL-logs.txt`;
 [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](../artifacts/ual.md#automatic-parsing) देखें।
+समूह नीति tables `LateralMovement` में होती हैं, हर table के लिए एक file, जैसे `GPO-GPOs.csv` और
+`GPO-Affected.csv`, साथ में `GPO-logs.txt`;
+[समूह नीति विश्लेषण](gpo-analysis.md#in-auto-parse-and-super-timeline) देखें।
 RDP bitmap cache records `LateralMovement/RdpCache.csv` में होते हैं, और हर cache file का collage
 `LateralMovement/RdpCache/<user>/<cache file>/` में होता है, और `--extract-rdp-tiles` दिए जाने पर उसके पास
 हर tile भी; [RDP बिटमैप कैश](../artifacts/rdp-cache.md#automatic-parsing) देखें।
@@ -437,7 +460,8 @@ record का `Artifact` identifier `mft` है। Multi-table outputs की t
 पहचान, hostname का स्रोत, evidence paths, आर्टिफ़ैक्ट `Category`, command lines, अवधि, exit
 code, result path, log path, अनुरोधित JSONL timeline और कोई भी export error, क्या Defender extraction का अनुरोध किया गया था,
 और क्या प्रत्येक task
-सफल हुआ, skip हुआ या विफल हुआ, यह दर्ज करता है।
+सफल हुआ, skip हुआ या विफल हुआ, यह दर्ज करता है। जिस task ने dirty ESE databases पढ़े, वह उन्हें
+`EseLogReplay` में सूचीबद्ध करता है, साथ में replay किए गए transaction logs या उन्हें replay न करने का कारण।
 
 Auto-parse कोई absolute path नहीं लिखता, इसलिए परिणामों को यह दिखाए बिना साझा किया जा सकता है कि विश्लेषण system पर साक्ष्य,
 परिणाम या Juntei कहाँ हैं:
@@ -565,7 +589,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## उपयोग { #usage }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -576,12 +600,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

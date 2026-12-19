@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 Varsayılan `--image-layout auto`, kökünde `Windows` bulunan ve toplama işareti taşımayan birimi disk olarak tanır. Köke açılmış olanlar dahil mantıksal koleksiyonlarda `--image-layout collection` yalnızca dışa aktarılmış dizin indekslerini okur. `--image-layout disk` kaynak yolu `:$INDEX_ALLOCATION:$I30` ile biten yerel indeksleri okur.
 
-Ayrıştırıcılar dosya yolu gerektirir; Juntei ayrıştırıcıların okuduğu dosyaları sınırlı tamponlarla özel bir geçici dizine kopyalar: kayıt defteri hive'ları ve işlem günlükleri, NTFS meta veri dosyaları, veritabanları, Prefetch dosyaları, kısayollar, Jump List'ler, Outlook dosyaları, PSReadLine geçmiş dosyaları, Geri Dönüşüm Kutusu indeks dosyaları, RDP bitmap önbellekleri, Defender tespit geçmişi dosyaları ve Defender karantina klasörleri. Diğer her dosya özgün değiştirme zamanını koruyan boş bir yer tutucu olur; böylece dizinler ve yollar diskteki gibi görünür. persistence-hunter bir yer tutucunun içeriğini imajdan yalnızca gerektiğinde okur, örneğin bir kalıcılık kaydının gösterdiği yürütülebilir dosya. **Sonuçlara ek olarak kopyalanan dosyalar için alan gerekir.** Destekleniyorsa sıfır alanlar seyrek yazılır. Adlar, dizin yapısı, sabit bağlantılar ve değiştirme zamanları korunur. LNK ve Jump List kaynak zamanları geçici dosyalardan değil özgün NTFS metadata anlık görüntüsünden alınır. Ayrıştırıcı hatalarıyla da normal bitiş kopyaları siler; zorla sonlandırma dosya bırakabilir. Kaynak salt okunurdur; bekleyen VHDX günlükleri yalnızca bellekte uygulanır.
+Ayrıştırıcılar dosya yolu gerektirir; Juntei ayrıştırıcıların okuduğu dosyaları sınırlı tamponlarla özel bir geçici dizine kopyalar: kayıt defteri hive'ları ve işlem günlükleri, NTFS meta veri dosyaları, veritabanları, Prefetch dosyaları, kısayollar, Jump List'ler, Outlook dosyaları, PSReadLine geçmiş dosyaları, Geri Dönüşüm Kutusu indeks dosyaları, RDP bitmap önbellekleri, Defender tespit geçmişi dosyaları ve Defender karantina klasörleri. Bir ESE veritabanının yanındaki işlem günlükleri ve denetim noktası dosyaları da onunla birlikte kopyalanır; böylece kirli bir veritabanı günlükleri yeniden oynatılarak okunur (bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md)). Diğer her dosya özgün değiştirme zamanını koruyan boş bir yer tutucu olur; böylece dizinler ve yollar diskteki gibi görünür. persistence-hunter bir yer tutucunun içeriğini imajdan yalnızca gerektiğinde okur, örneğin bir kalıcılık kaydının gösterdiği yürütülebilir dosya. **Sonuçlara ek olarak kopyalanan dosyalar için alan gerekir.** Destekleniyorsa sıfır alanlar seyrek yazılır. Adlar, dizin yapısı, sabit bağlantılar ve değiştirme zamanları korunur. LNK ve Jump List kaynak zamanları geçici dosyalardan değil özgün NTFS metadata anlık görüntüsünden alınır. Ayrıştırıcı hatalarıyla da normal bitiş kopyaları siler; zorla sonlandırma dosya bırakabilir. Kaynak salt okunurdur; bekleyen VHDX günlükleri yalnızca bellekte uygulanır.
 
 Bilgisayar keşfi, CSV/JSON/JSONL ve `-j` normal işlem hattını kullanır. `manifest.json` içindeki `Image` özgün imajı, `EvidenceRoot` iç göreli yolu tanımlar. Okuma hataları ve güvensiz adlar `ImageErrors` ve `manifest.csv` içindeki başarısız satırlara yazılır. Okunabilir sonuçlar korunur; eksik girdiler 1 döndürür. Güvensiz veya belirsiz adlar yeniden adlandırılmaz. Yukarıda belirtilen dizin indeksleri dışında, alternatif veri akışı `Zone.Identifier` gibi adlandırılmış NTFS akışları çıkarılmaz; normal dosya olarak toplanmış eserler kullanılabilir.
 
@@ -64,6 +64,14 @@ Ayrı `mount` komutu hâlâ Linux FUSE gerektirir; yerel otomatik ayrıştırma 
 juntei auto-parse --e01 -d evidence -o parsed
 juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
+```
+
+Juntei, VHDX ve E01 imajlarında `SYSTEM\MountedDevices` değerlerini GPT bölüm GUID’leriyle veya MBR disk imzaları ve bayt cinsinden başlangıç konumlarıyla karşılaştırır. Yalnızca tek bir eşleşme varsa sürücü harfi atar. Bu, farklı birimlerde bulunan Active Directory veritabanını ve günlüklerini bulmaya yardımcı olur. Her atamayı ve kaynağını `manifest.json` içindeki `ImageDriveMappings` alanında görebilirsiniz.
+
+Tek bir imaj incelerken diğer kanıtlar okunabilen üçüncü NTFS biriminin D sürücüsü olduğunu doğruluyorsa gösterilen bayt konumunu kontrol edip `--map-drive D=Volume-3` seçeneğini kullanın. Diğer sürücüler için seçeneği tekrarlayın. Aynı harfi veya birimi iki kez belirtmeyin. Elle yapılan atamalar önceliklidir.
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
 ```
 
 ## Çıktı saat dilimi { #output-time-zone }
@@ -160,6 +168,8 @@ için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-re
 ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre gruplanmış komutları kullanır:
 
 - Amcache
+- [Grup İlkesi dosyaları](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Grup İlkesi kayıt defteri durumu](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - `$LogFile` NTFS redo/undo kayıtları
 - Prefetch kayıtları ve ayrı bir Prefetch yürütme zaman çizelgesi
@@ -168,9 +178,12 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - `$Boot` önyükleme sektörleri ve `$Secure:$SDS` güvenlik tanımlayıcıları
 - SRUM
 - Kullanıcı Erişim Günlüğü (UAL)
+- Bir etki alanı denetleyicisinin `ntds.dit` veritabanının SYSVOL ve toplanan her bilgisayarla birlikte Grup İlkesi analizi
+- Windows Zaman Çizelgesi (`ActivitiesCache.db`): etkinlikler, bekleyen yüklemeler ve kurtarılan silinmiş satırlar
 - Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi (Chromium ve Firefox tabanlı tarayıcılar)
 - Internet Explorer'ın ve eski Edge'in WebCache verileri: geçmiş, indirmeler, çerezler ve önbellek girdileri
-- Windows Search dizini: dizine eklenen her dosya, klasör, e-posta ve web sayfası; meta verileri ve metin alıntısıyla birlikte
+- Windows Search dizini: dizine eklenen her dosya, klasör, e-posta ve web sayfası; meta verileri ve metin alıntısıyla birlikte;
+  `Windows.edb` dosyasından ve Windows 11 22H2 ve sonrasının SQLite veritabanlarından, tek bir tabloda
 - Outlook PST, OST, MSG ve OFT dosyaları: klasörler, öğeler, alıcılar, ekler, kişiler, takvim öğeleri ve görevler
 - LNK kısayolları
 - Jump Lists
@@ -307,6 +320,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -326,6 +341,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -357,8 +374,12 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv
@@ -380,9 +401,9 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 | `FileExistence` | Amcache, Geri Dönüşüm Kutusu, ShimCache, Windows Search dizini |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | Ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar; SRUM bağlantıları, trafik ve anında iletme bildirimleri |
-| `LateralMovement` | Kullanıcıların giden Uzak Masaüstü, PuTTY ve WinSCP bağlantıları, eşlenmiş sürücüler ve paylaşımlar; RDP bitmap önbellekleri (uzak ekranların karoları); Kullanıcı Erişim Günlüğü (bir sunucunun rollerinin istemcileri) |
+| `LateralMovement` | Kullanıcıların giden Uzak Masaüstü, PuTTY ve WinSCP bağlantıları, eşlenmiş sürücüler ve paylaşımlar; RDP bitmap önbellekleri (uzak ekranların karoları); Kullanıcı Erişim Günlüğü (bir sunucunun rollerinin istemcileri); bir etki alanı denetleyicisinin `ntds.dit` veritabanından ve SYSVOL'dan Grup İlkesi |
 | `Persistence` | Önyükleme yapılandırması (BCD), kayıt defteri otomatik başlatmaları, hizmetler, TaskCache |
-| `ProcessExecution` | Uygulama uyumluluğu, BAM ve DAM, FeatureUsage ve sabitlenmiş öğeler, MuiCache, Prefetch, Prefetch zaman çizelgesi, SRUM uygulama/CPU etkinliği, UserAssist |
+| `ProcessExecution` | Uygulama uyumluluğu, BAM ve DAM, FeatureUsage ve sabitlenmiş öğeler, MuiCache, Prefetch, Prefetch zaman çizelgesi, SRUM uygulama/CPU etkinliği, UserAssist, Windows Zaman Çizelgesi (`ActivitiesCache.db`) |
 | `Registry` | Kurtarılmış kayıtlar dahil genel kovan anahtarları ve değerleri |
 | `SecurityProducts` | Defender tespit geçmişi; Defender karantina meta verileri ve isteğe bağlı çıkarılmış içerik; güvenlik ayarları (Defender, UAC, kimlik bilgisi koruması, RDP, güvenlik duvarı, günlük kaydı) |
 | `ShellHistory` | PowerShell PSReadLine komut geçmişi; dosya değiştirme zamanı meta veridir, komut yürütme zamanları yoktur |
@@ -404,7 +425,7 @@ Varsayılan CSV dosya adları şunlardır: `Registry-SAM.csv`, `LNK.csv`, `Recyc
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderQuarantine.csv` ve `WindowsSearch.csv`. Kayıt defterinden türetilen tablolar `Registry-` önekini kullanır; buna
+`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` ve `ActivitiesCache.csv`. Kayıt defterinden türetilen tablolar `Registry-` önekini kullanır; buna
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` ve `Registry-SystemInfo.csv`
 dahildir. Genel kovan anahtarları ve değerleri `Registry-Dump.csv` içindedir. Amcache tabloları
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -416,6 +437,9 @@ SRUM tabloları, kategorilerinin hemen altında `SRUM-` dosya adlarını kullan�
 Kullanıcı Erişim Günlüğü tabloları `LateralMovement` içindedir; her tablo için bir dosya vardır, örneğin
 `UAL-Clients.csv` ve `UAL-SystemIdentity.csv`, bunlarla birlikte `UAL-logs.txt` bulunur; bkz.
 [Kullanıcı Erişim Günlüğü (UAL)](../artifacts/ual.md#automatic-parsing).
+Grup İlkesi tabloları `LateralMovement` içindedir; her tablo için bir dosya vardır, örneğin `GPO-GPOs.csv` ve
+`GPO-Affected.csv`, bunlarla birlikte `GPO-logs.txt` bulunur; bkz.
+[Grup İlkesi Analizi](gpo-analysis.md#in-auto-parse-and-super-timeline).
 RDP bitmap önbelleği kayıtları `LateralMovement/RdpCache.csv` içindedir; her önbellek dosyasının kolajı
 `LateralMovement/RdpCache/<user>/<cache file>/` içindedir ve `--extract-rdp-tiles` verildiğinde tüm karolar da
 yanında bulunur; bkz. [RDP Bitmap Önbelleği](../artifacts/rdp-cache.md#automatic-parsing).
@@ -443,7 +467,9 @@ bilgisayar adının kökenini, kanıt yollarını, artefakt `Category` değerini
 çıkış kodunu, sonuç yolunu, günlük yolunu, istenen JSONL zaman çizelgesini ve herhangi bir dışa
 aktarma hatasını, Defender çıkarmanın istenip istenmediğini
 ve her görevin
-başarılı olup olmadığını, atlanıp atlanmadığını veya başarısız olup olmadığını kaydeder.
+başarılı olup olmadığını, atlanıp atlanmadığını veya başarısız olup olmadığını kaydeder. Kirli ESE
+veritabanlarını okuyan bir görev bunları `EseLogReplay` alanında, yeniden oynatılan işlem günlükleriyle veya
+bunların neden yeniden oynatılmadığıyla birlikte listeler.
 
 Auto-parse hiçbir mutlak yol yazmaz; böylece sonuçlar, kanıtların, sonuçların veya Juntei'nin analiz
 sisteminde nerede olduğu gösterilmeden paylaşılabilir:
@@ -576,7 +602,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## Kullanım { #usage }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -587,12 +613,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

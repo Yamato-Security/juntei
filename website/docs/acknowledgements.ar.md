@@ -49,7 +49,8 @@
   و`$Secure:$SDS` وSAM وDefender استُخدمت أثناء التحقق.
 - كانت أداة **SIDR** من Stroz Friedberg وأداة `esedbexport` من libyal القراءتين المستقلتين لفهرس Windows Search،
   مع ملاحظات **esedb-kb** من libyal عن جداوله، والشفرة المصدرية لـ **Extensible Storage Engine** التي نشرتها
-  Microsoft لتنسيق السجلات.
+  Microsoft لتنسيق السجلات. وكانت وحدة **sqlite3** في Python وإضافة `search` في **dissect.target** من
+  Fox-IT القراءتين المستقلتين لصيغته في SQLite.
 - كانت أداة `fsstat` من **The Sleuth Kit** المرجعَ لقطاعات الإقلاع في NTFS لوحدات التخزين المنشأة باستخدام
   `mkntfs`.
 - حدّدت بعض أدوات Eric Zimmerman أسماء الحقول وتوقعات الفاحصين المستخدمة في المقارنات.
@@ -68,6 +69,10 @@
   مرجعيًا موجهًا نحو الجمع عبر عدة آثار رقمية.
 - كانت أداة **Hindsight** من Obsidian Forensics وتعريفات **SQLiteHunter** من Velocidex مرجعين لسجل
   التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج.
+- كان المحلل `windows_timeline` في **Plaso** وتعريف ActivitiesCache في **SQLiteHunter** من Velocidex
+  والمكوّن الإضافي activitiescache في **dissect.target** مراجع لقاعدة بيانات المخطط الزمني لـ Windows،
+  وقدّم Plaso وdissect.database قراءات مستقلة؛ وأتاح DFIR Artifact Museum قواعد بيانات الاختبار العامة
+  الخاصة به.
 - كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` وINFO2 في سلة المحذوفات، إلى جانب
   توثيق libyal للتنسيقين في **dtformats**.
 - كانت أداة **bmc-tools** من ANSSI ونشرة CERT-FR عن التنسيق، وأداة **RdpCacheStitcher** من BSI، وأثر
@@ -82,13 +87,22 @@
 مؤلفي الأبحاث الجنائية حول AppCompatCache وAmcache وSRUM وPrefetch وسجل Windows وNTFS، التي جعلت
 هذه الآثار الرقمية مفهومة للممارسين.
 
+يتّبع تحليل نهج المجموعة مواصفات Microsoft التالية:
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)،
+و[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/)،
+و[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/)،
+و[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/)،
+و[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## أدلة الاختبار { #test-evidence }
 
 تتيح الأدلة العامة من
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) الخاص بـ Andrew Rathbun، وNIST CFReDS، وPlaso،
 وrifiuti2، وRegipy، وArtemis، وwddh-parser من Orange Cyberdefense، ومستودعات اختبار المحللات، وغيرها من المجموعات المرخصة على النحو الصحيح، إجراءَ اختبارات
 الانحدار على بيانات Windows حقيقية. ويحتفظ Juntei بملاحظات الإسناد/الترخيص بجانب ملفات
-الاختبار المضمّنة.
+الاختبار المضمّنة. وتأتي قاعدة بيانات وحدة التحكم بالمجال من
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) الخاصة بـ James Smith،
+التي يعيد DFIR Artifact Museum توزيعها بإذنه.
 
 ## المساهمون { #contributors }
 

@@ -113,6 +113,29 @@ Chromium 150 နှင့် Firefox 140 တို့က ဖန်တီးထ�
 စာမျက်နှာ နှစ်ခုနှင့် visit နှစ်ခု (၎င်းတို့၏ အချိန်၊ URL နှင့် title များနှင့်အတူ) နှင့် test database များ၏ ဖျက်ထားသော
 form entry များ ဖြစ်ပါသည်။
 
+## Windows အချိန်လိုင်း { #windows-timeline }
+
+`parse-sqlite activities-cache` သည် `ActivitiesCache.db` ကို
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ၏ SQLite reader ဖြင့် `-wal` ဖိုင်ကို
+အသုံးချကာ ဖတ်ပါသည်။ ၎င်းကို DFIR Artifact Museum ၏ အများသုံး database သုံးခု (Windows 10 မှ နှစ်ခုနှင့် table
+အားလုံး `-wal` ဖိုင်ထဲတွင် ရှိသော Windows 11 မှ တစ်ခု) နှင့် synthetic database များပေါ်တွင် နှိုင်းယှဉ်ခဲ့ပါသည်:
+
+- Database တစ်ခုစီ၏ မိတ္တူကို ၎င်း၏ `-wal` ဖိုင်နှင့်အတူ ဖတ်သော Python ၏ `sqlite3` library နှင့် field များကို
+  သီးခြား decode လုပ်ပြီး နှိုင်းယှဉ်ခဲ့ရာ activity 84 ခု၏ value 2,637 ခု အားလုံးနှင့် synthetic record များ၏ value
+  285 ခု အားလုံး ကိုက်ညီခဲ့ပါသည်။
+- `dissect.database` ၏ ကိုယ်ပိုင် SQLite နှင့် WAL reader နှင့် နှိုင်းယှဉ်ရာ နှိုင်းယှဉ်ခဲ့သော value 1,255 ခု အားလုံး
+  ကိုက်ညီခဲ့ပါသည်။
+- Plaso ၏ `windows_timeline` parser နှင့် နှိုင်းယှဉ်ရာ ၎င်း၏ application-in-use event 33 ခုတွင် တူညီသော
+  စတင်ချိန်များ၊ application များနှင့် ကြာချိန်များ ရှိပြီး ၎င်း၏ အခြား event 44 ခုတွင် တူညီသော စတင်ချိန်များ၊
+  display name များနှင့် description များ ရှိပါသည် (base64 payload များက Plaso ၏ query ကို ရပ်တန့်စေသော setting
+  activity များကို ဖယ်ထားသည့် မိတ္တူများမှ ဖတ်ခဲ့ပါသည်)။
+
+Museum database များ၏ `-wal` ဖိုင်များရှိ commit လုပ်ထားသော state တိုင်း (commit 57 ခုနှင့် 146 ခု) ကိုလည်း
+`sqlite3` ဖြင့် ဖတ်ခဲ့ပါသည်: ၎င်းတို့တွင် မည်သည့် activity ကိုမျှ မဖျက်ခဲ့ဘဲ Juntei ကလည်း တစ်ခုမျှ ပြန်လည်မရယူပါ။
+Log များက ထိန်းသိမ်းထားသော row ဗားရှင်းဟောင်းများသည် table ထဲတွင် ရှိနေဆဲ activity များ၏ ယခင် state များ
+ဖြစ်ပါသည်။ Synthetic database တွင် ဖျက်ထားသော activity နှင့် upload လုပ်ပြီးသော operation တို့သည် Juntei
+ပြန်လည်ရယူသော row နှစ်ခု ဖြစ်ပါသည်။
+
 ## Internet Explorer နှင့် legacy Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` သည် `WebCacheV01.dat` ကို
@@ -137,6 +160,18 @@ value 6,691 ခုကို `esedbexport` နှင့်၊ Windows 10 property
 ၎င်း၏ branch page များက မရောက်ရှိသော leaf page များတွင်သာ ရှိပါသည်။ Tool နှစ်ခုလုံးက ၎င်းတို့ကို ဖတ်ပြီး Juntei
 ကလည်း ဖတ်ပါသည်။ Gatherer column တစ်ခုသည် ဒီဇိုင်းအရ ကွဲပြားပါသည်: item ကို crawl လုပ်ပြီးသည်နှင့် ESE က `Priority`
 ကို NULL အဖြစ် အမှတ်အသားပြုပြီး tool နှစ်ခုလုံးက ၎င်းကို record ထဲတွင် ကျန်ရှိသော byte များမှ ပုံနှိပ်ဖော်ပြပါသည်။
+
+`parse-sqlite windows-search` သည် Windows 11 22H2 နှင့် နောက်ပိုင်း၏ SQLite အညွှန်းကို
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ၏ SQLite reader ဖြင့် ဖတ်ပါသည်။ DFIR Artifact
+Museum ၏ 22H2 database အတွဲပေါ်တွင် ၎င်းကို `Windows-gather.db` ကို ဖွင့်ရန် gatherer ၏ linguistic collation ကို
+register လုပ်ထားရန် လိုအပ်သော Python ၏ `sqlite3` module နှင့်လည်းကောင်း၊ value တိုင်းကို ၎င်း၏ metadata row က
+အမည်ဖော်ပြထားသော variant type အတိုင်း သီးခြားလွတ်လပ်စွာ decode လုပ်ခြင်းနှင့်လည်းကောင်း နှိုင်းယှဉ်ခဲ့ပါသည်။ Item
+572 ခုလုံး ကိုက်ညီခဲ့ပြီး property value 20,646 ခုလုံးနှင့် gatherer row 572 ခုလည်း ကိုက်ညီခဲ့ပါသည်: CSV value 13,536
+ခုနှင့် JSON value 25,954 ခု ဖြစ်ပါသည်။ `Windows.db` ကိုသာ ဖတ်သော Fox-IT ၏ dissect.target `search` plugin သည်
+path၊ အရွယ်အစား၊ အမျိုးအစား၊ summary နှင့် အချိန် 3,736 ခုတွင် ကိုက်ညီခဲ့ပါသည် (၎င်း၏ floating-point ပြောင်းလဲမှုကြောင့်
+ဆုံးရှုံးသော 2 microsecond အတွင်း)။ ၎င်း၏ ကိုယ်ပိုင် SQLite reader သည် SQLite နှင့် Juntei ဖတ်သော interior b-tree
+cell များတွင် သိမ်းဆည်းထားသည့် value 227 ခုကို ကျော်သွားပါသည်။ နောက်ဆုံး row များသည် ၎င်း၏ write-ahead log များတွင်သာ
+ရှိသော synthetic database အတွဲကို မည်သည့် ဖိုင်ကိုမျှ မပြောင်းလဲဘဲ SQLite ဖတ်သကဲ့သို့ ဖတ်ခဲ့ပါသည်။
 
 ## Outlook { #outlook }
 

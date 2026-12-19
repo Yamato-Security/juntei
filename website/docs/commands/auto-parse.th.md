@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 โหมด `--image-layout auto` ถือว่าเป็นดิสก์เมื่อพบ `Windows` ที่รากของโวลุ่มและไม่พบเครื่องหมายของชุดข้อมูลที่เก็บรวบรวม สำหรับชุดข้อมูลเชิงตรรกะ รวมถึงชุดที่แตกไว้ที่ราก ให้ใช้ `--image-layout collection` เพื่ออ่านเฉพาะดัชนีที่ส่งออกมาแล้ว ส่วน `--image-layout disk` อ่านดัชนีของดิสก์โดยตรง โดยเส้นทางต้นทางลงท้ายด้วย `:$INDEX_ALLOCATION:$I30`
 
-พาร์เซอร์ต้องใช้พาธ Juntei จึงคัดลอกไฟล์ที่พาร์เซอร์อ่านไปยังพื้นที่ชั่วคราวส่วนตัวด้วยบัฟเฟอร์จำกัด ได้แก่ ไฮฟ์รีจิสทรีและล็อกธุรกรรม ไฟล์เมทาดาทา NTFS ฐานข้อมูล ไฟล์ Prefetch ช็อตคัต Jump List ไฟล์ Outlook ไฟล์ประวัติ PSReadLine ไฟล์ดัชนีของถังรีไซเคิล แคชบิตแมปของ RDP ไฟล์ประวัติการตรวจจับของ Defender และโฟลเดอร์กักกันของ Defender ไฟล์อื่นทั้งหมดจะเป็นไฟล์แทนที่ว่างที่คงเวลาแก้ไขเดิมไว้ ไดเรกทอรีและพาธจึงดูเหมือนบนดิสก์ persistence-hunter จะอ่านเนื้อหาของไฟล์แทนที่จากอิมเมจเฉพาะเมื่อจำเป็น เช่น ไฟล์ปฏิบัติการที่รายการ persistence อ้างถึง **ต้องมีพื้นที่สำหรับไฟล์ที่คัดลอก** นอกเหนือจากผลลัพธ์ หากรองรับจะเขียนพื้นที่ศูนย์เป็นพื้นที่ sparse โดยรักษาชื่อ โครงสร้าง ฮาร์ดลิงก์ และเวลาแก้ไข เวลาแหล่งข้อมูล LNK และ Jump List มาจากสแนปช็อตเมทาดาทา NTFS เดิม ไม่ใช่สำเนาชั่วคราว เมื่อจบตามปกติรวมถึงกรณีพาร์เซอร์ผิดพลาดจะลบสำเนา แต่การบังคับหยุดอาจทิ้งไฟล์ไว้ ต้นฉบับอ่านอย่างเดียวและใช้ล็อก VHDX ที่ค้างในหน่วยความจำเท่านั้น
+พาร์เซอร์ต้องใช้พาธ Juntei จึงคัดลอกไฟล์ที่พาร์เซอร์อ่านไปยังพื้นที่ชั่วคราวส่วนตัวด้วยบัฟเฟอร์จำกัด ได้แก่ ไฮฟ์รีจิสทรีและล็อกธุรกรรม ไฟล์เมทาดาทา NTFS ฐานข้อมูล ไฟล์ Prefetch ช็อตคัต Jump List ไฟล์ Outlook ไฟล์ประวัติ PSReadLine ไฟล์ดัชนีของถังรีไซเคิล แคชบิตแมปของ RDP ไฟล์ประวัติการตรวจจับของ Defender และโฟลเดอร์กักกันของ Defender ล็อกธุรกรรมและไฟล์เช็กพอยต์ที่อยู่ข้างฐานข้อมูล ESE จะถูกคัดลอกไปพร้อมกับฐานข้อมูล เพื่อให้ฐานข้อมูลที่อยู่ในสถานะ dirty ถูกอ่านโดยเล่นซ้ำล็อกแล้ว (ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)) ไฟล์อื่นทั้งหมดจะเป็นไฟล์แทนที่ว่างที่คงเวลาแก้ไขเดิมไว้ ไดเรกทอรีและพาธจึงดูเหมือนบนดิสก์ persistence-hunter จะอ่านเนื้อหาของไฟล์แทนที่จากอิมเมจเฉพาะเมื่อจำเป็น เช่น ไฟล์ปฏิบัติการที่รายการ persistence อ้างถึง **ต้องมีพื้นที่สำหรับไฟล์ที่คัดลอก** นอกเหนือจากผลลัพธ์ หากรองรับจะเขียนพื้นที่ศูนย์เป็นพื้นที่ sparse โดยรักษาชื่อ โครงสร้าง ฮาร์ดลิงก์ และเวลาแก้ไข เวลาแหล่งข้อมูล LNK และ Jump List มาจากสแนปช็อตเมทาดาทา NTFS เดิม ไม่ใช่สำเนาชั่วคราว เมื่อจบตามปกติรวมถึงกรณีพาร์เซอร์ผิดพลาดจะลบสำเนา แต่การบังคับหยุดอาจทิ้งไฟล์ไว้ ต้นฉบับอ่านอย่างเดียวและใช้ล็อก VHDX ที่ค้างในหน่วยความจำเท่านั้น
 
 การค้นหาโฮสต์ CSV/JSON/JSONL และ `-j` ใช้ขั้นตอนปกติ `Image` ใน `manifest.json` ระบุอิมเมจต้นฉบับ ส่วน `EvidenceRoot` ระบุพาธสัมพัทธ์ภายใน ข้อผิดพลาดการอ่านและชื่อไม่ปลอดภัยอยู่ใน `ImageErrors` และแถวล้มเหลวของ `manifest.csv` จะเก็บผลที่อ่านได้และคืนรหัส 1 หากอินพุตไม่สมบูรณ์ ไม่เปลี่ยนชื่ออันตรายหรือกำกวม และนอกจากดัชนีไดเรกทอรีที่กล่าวไว้ข้างต้นแล้ว จะไม่แยกสตรีม NTFS ที่มีชื่อ เช่น alternate data stream `Zone.Identifier` อาร์ติแฟกต์ที่รวบรวมเป็นไฟล์ปกติยังใช้ได้
 
@@ -64,6 +64,14 @@ juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
 juntei auto-parse --e01 -d evidence -o parsed
 juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
+```
+
+สำหรับอิมเมจ VHDX และ E01 นั้น Juntei จะเทียบ `SYSTEM\MountedDevices` กับ GUID ของพาร์ทิชัน GPT หรือกับลายเซ็นดิสก์ MBR และตำแหน่งเริ่มต้นเป็นไบต์ โดยกำหนดอักษรไดรฟ์เมื่อจับคู่ได้เพียงรายการเดียว วิธีนี้ช่วยค้นหาฐานข้อมูล Active Directory และบันทึกที่อยู่คนละโวลุ่ม ตรวจสอบการจับคู่และที่มาได้ที่ `ImageDriveMappings` ใน `manifest.json`
+
+เมื่อวิเคราะห์อิมเมจเดียว หากหลักฐานอื่นยืนยันว่าโวลุ่ม NTFS ลำดับที่สามที่อ่านได้คือไดรฟ์ D ให้ตรวจสอบตำแหน่งไบต์ที่แสดงก่อนใช้ `--map-drive D=Volume-3` ระบุตัวเลือกนี้ซ้ำสำหรับไดรฟ์อื่นได้ ห้ามระบุอักษรหรือโวลุ่มเดิมซ้ำ การกำหนดเองมีลำดับความสำคัญสูงกว่า
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
 ```
 
 ## เขตเวลาของเอาต์พุต { #output-time-zone }
@@ -157,6 +165,8 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` และ `parse-file prefetch`:
 
 - Amcache
+- [ไฟล์นโยบายกลุ่ม](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [สถานะนโยบายกลุ่มในรีจิสทรี](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - เรคคอร์ด redo/undo ของ NTFS ใน `$LogFile`
 - เรคคอร์ด Prefetch และไทม์ไลน์การเรียกใช้งานจาก Prefetch แยกต่างหาก
@@ -165,10 +175,12 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - บูตเซกเตอร์ `$Boot` และตัวบอกความปลอดภัย `$Secure:$SDS`
 - SRUM
 - การบันทึกการเข้าถึงของผู้ใช้ (UAL)
+- การวิเคราะห์นโยบายกลุ่มจาก `ntds.dit` ของ domain controller พร้อม SYSVOL และคอมพิวเตอร์ทุกเครื่องที่เก็บรวบรวมมา
+- ไทม์ไลน์ของ Windows (`ActivitiesCache.db`): กิจกรรม การอัปโหลดที่รอดำเนินการ และแถวที่ถูกลบซึ่งกู้คืนได้
 - ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ (เบราว์เซอร์ที่ใช้ Chromium และ Firefox เป็นพื้นฐาน)
 - WebCache ของ Internet Explorer และ Edge รุ่นเก่า: ประวัติ การดาวน์โหลด คุกกี้ และรายการแคช
 - ดัชนี Windows Search: ไฟล์ โฟลเดอร์ อีเมล และหน้าเว็บทุกรายการที่ทำดัชนีไว้ พร้อมเมทาดาทาและ
-  ข้อความที่คัดมาบางส่วน
+  ข้อความที่คัดมาบางส่วน จาก `Windows.edb` และจากฐานข้อมูล SQLite ของ Windows 11 22H2 ขึ้นไป รวมไว้ในตารางเดียว
 - ไฟล์ PST, OST, MSG และ OFT ของ Outlook: โฟลเดอร์ รายการ ผู้รับ สิ่งที่แนบ ผู้ติดต่อ รายการปฏิทิน
   และงาน
 - ทางลัด LNK
@@ -303,6 +315,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -322,6 +336,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -353,8 +369,12 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv
@@ -377,9 +397,9 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, ดัชนี Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM |
-| `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); รวมถึงการบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์) |
+| `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); รวมถึงนโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller |
 | `Persistence` | การกำหนดค่าบูต (BCD), การเริ่มอัตโนมัติผ่านรีจิสทรี, บริการ, TaskCache |
-| `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist |
+| `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
 | `Registry` | คีย์และค่าของไฮฟ์ทั่วไป รวมถึงเรคคอร์ดที่กู้คืน |
 | `SecurityProducts` | ประวัติการตรวจจับของ Defender; เมทาดาทาการกักกันของ Defender และเนื้อหาที่แยกออกมา (ไม่บังคับ); การตั้งค่าความปลอดภัย (Defender, UAC, การป้องกันข้อมูลรับรอง, RDP, ไฟร์วอลล์, การบันทึก) |
 | `ShellHistory` | ประวัติคำสั่ง PowerShell PSReadLine เวลาแก้ไขไฟล์เป็นเมทาดาทา ไม่มีเวลาที่คำสั่งทำงาน |
@@ -399,8 +419,8 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 ชื่อไฟล์ CSV เริ่มต้นได้แก่ `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderQuarantine.csv` และ
-`WindowsSearch.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` และ
+`ActivitiesCache.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` และ `Registry-SystemInfo.csv`
 คีย์และค่าของไฮฟ์ทั่วไปอยู่ใน `Registry-Dump.csv` ตาราง Amcache ได้แก่
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -412,6 +432,9 @@ Registry-Amcache-Files.csv และ `Registry-Amcache-Summary.csv` Jump Lists �
 ตารางของการบันทึกการเข้าถึงของผู้ใช้อยู่ใน `LateralMovement` โดยแยกหนึ่งไฟล์ต่อหนึ่งตาราง เช่น
 `UAL-Clients.csv` และ `UAL-SystemIdentity.csv` พร้อม `UAL-logs.txt` ดู
 [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](../artifacts/ual.md#automatic-parsing)
+ตารางของนโยบายกลุ่มอยู่ใน `LateralMovement` โดยแยกหนึ่งไฟล์ต่อหนึ่งตาราง เช่น `GPO-GPOs.csv` และ
+`GPO-Affected.csv` พร้อม `GPO-logs.txt` ดู
+[การวิเคราะห์นโยบายกลุ่ม](gpo-analysis.md#in-auto-parse-and-super-timeline)
 เรคคอร์ดของแคชบิตแมปของ RDP อยู่ใน `LateralMovement/RdpCache.csv` และภาพคอลลาจของแคชแต่ละไฟล์อยู่ใน
 `LateralMovement/RdpCache/<user>/<cache file>/` โดยมีไทล์ทุกไทล์อยู่ข้างกันเมื่อระบุ
 `--extract-rdp-tiles` ดู [แคชบิตแมปของ RDP](../artifacts/rdp-cache.md#automatic-parsing)
@@ -438,7 +461,8 @@ Registry-Amcache-Files.csv และ `Registry-Amcache-Summary.csv` Jump Lists �
 ที่มาของชื่อโฮสต์ พาธของหลักฐาน `Category` ของอาร์ติแฟกต์ บรรทัดคำสั่ง ระยะเวลา exit
 code พาธของผลลัพธ์ พาธของบันทึก ไทม์ไลน์ JSONL ที่ร้องขอและข้อผิดพลาดในการส่งออก (ถ้ามี) มีการร้องขอให้แยกไฟล์ของ Defender หรือไม่
 และแต่ละงาน
-สำเร็จ ถูกข้าม หรือล้มเหลว
+สำเร็จ ถูกข้าม หรือล้มเหลว งานที่อ่านฐานข้อมูล ESE ที่อยู่ในสถานะ dirty จะแสดงรายการฐานข้อมูลเหล่านั้นใน
+`EseLogReplay` พร้อมบันทึกธุรกรรมที่เล่นซ้ำ หรือเหตุผลที่ไม่ได้เล่นซ้ำ
 
 Auto-parse ไม่เขียนพาธแบบสัมบูรณ์ใด ๆ ดังนั้นจึงสามารถแชร์ผลลัพธ์ได้โดยไม่เปิดเผยว่าหลักฐาน
 ผลลัพธ์ หรือ Juntei อยู่ที่ใดบนระบบที่ใช้วิเคราะห์
@@ -566,7 +590,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## การใช้งาน { #usage }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -577,12 +601,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

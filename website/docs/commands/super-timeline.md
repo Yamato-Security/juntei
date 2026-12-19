@@ -145,6 +145,8 @@ the resolution of the clock that wrote it.
 
 ## What the times mean
 
+[Group Policy](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — The timeline distinguishes a preference edit in UTC, the containing key's last write and processing start and end times. The original refresh string has no reliable offset. It stays out of the timeline, as do untimed script registrations.
+
 A timestamp is evidence about a recorded object. It is not, by itself, proof of execution or an
 attack. The adapters intentionally keep these distinctions:
 
@@ -159,15 +161,17 @@ attack. The adapters intentionally keep these distinctions:
 | Internet Explorer / legacy Edge WebCache | Stored entry access, creation/modification, expiry and synchronization, download starts, cookie metadata and container access/scavenging. Cache bookkeeping is not automatically evidence of a user opening a page. |
 | Outlook PST, OST, MSG and OFT | Message submission/delivery; folder, item and attachment creation/modification; calendar start/end/reminders; task start/due/completion/reminders; and explicitly typed time properties. Scheduled times do not prove a meeting occurred, a reminder fired or a program executed. A stored delivery time does not prove the message was read. |
 | User Access Logging (UAL) | First/last access metadata, database insertion/creation, first/last seen and stored operating-system boot time. Role, account, source address and daily counters remain context. Daily dates/counts are not invented midnight logons; untimed identity and DNS rows remain in the original parsed results. |
+| Group Policy analysis | GPO and WMI filter creation and change and the last change of each GPO, link and WMI filter attribute from replication metadata (with its version and domain controller). Preference edits and Group Policy processing are the Group Policy files' and registry state's events. A change time doesn't say who made the change; SYSVOL file times are left to the `$MFT`. |
 | Amcache | Inventory key last writes, parent volume key context, recorded install dates and PE link metadata. Inventory presence or LinkDate alone does not prove execution. |
 | ShimCache | Stored file modification, cache-update metadata and cache key last write. None is automatically an execution timestamp. |
 | SRUM | Provider timestamp/bucket, connection start, explicit start/end interval fields and application-identifier metadata. Bytes, duration and other counters are not dates. |
 | LNK | Target MAC timestamps, tracking-identifier creation and shell-item times. They describe stored target metadata, not necessarily when the shortcut was opened. |
 | Jump Lists | Entry last-use metadata, tracking-identifier creation and embedded LNK target times. The default omits collection-side container file times. |
 | RDP bitmap cache | No events: cached tiles have no times. Their records stay in the parsed input. |
+| Windows Timeline | An activity's start and end, when the service and the recording device last changed it, when the cloud created it, its scheduled expiration and a pending upload's creation and expiration, each labeled with what it means. A synchronized activity can come from another device of the account, so it does not by itself show that anything ran on this computer; expirations are scheduled deadlines. |
 | PowerShell history | No events: history lines have no times, and `FileLastWriteTime` is the file's, not a command's. Their records stay in the parsed input. |
 | Recycle Bin | When each item was moved to the bin, with the bin's user, the original path and whether the deleted content was collected. It is not when the bin was emptied, and not the item's own file times. |
-| Windows Search index | The created, modified and accessed times the indexer copied from each item, the time it indexed the item, an Internet Explorer history item's visit time and an activity's start and end; the gatherer's modification time only for an item the property store holds no modification time for. An indexing time is when the indexer read the item, not when a user opened it. |
+| Windows Search index | The created, modified and accessed times the indexer copied from each item, the time it indexed the item, an Internet Explorer history item's visit time and an activity's start and end; the gatherer's modification time only for an item the property store holds no modification time for. The same for the ESE and the SQLite index. An indexing time is when the indexer read the item, not when a user opened it. |
 | Defender detection history | Initial detection, last status change and remediation times, on each resource's record. The tracking start time is an integer read as a FILETIME, used only with `--include-interpreted-times`. |
 | Defender quarantine | Entry timestamp and stored resource creation/access/write times. Extraction times are not evidence of endpoint activity. |
 | BAM, UserAssist, FeatureUsage | Recorded activity fields where present, with key last-write context kept distinct. A counter without a time does not create an event. |

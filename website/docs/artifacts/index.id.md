@@ -8,6 +8,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 
 | Pertanyaan investigasi | Mulai di sini | Dukung dengan |
 |---|---|---|
+| Kebijakan mana yang mungkin mengirim skrip startup ke komputer ini? | [Status Kebijakan Grup di registri](group-policy.md#registry) | [Berkas Kebijakan Grup](group-policy.md#files), [Prefetch](prefetch.md) |
 | Baris perintah PowerShell apa yang disimpan? | [Riwayat PowerShell](powershell-history.md) | Log peristiwa PowerShell, telemetri proses, Prefetch |
 | Apakah executable ini berjalan? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), log peristiwa |
 | Apakah berkas ini pernah ada? | [Amcache](amcache.md), [$MFT](mft.md) | [Jurnal USN](usn-journal.md), [$I30](i30.md), [Indeks Windows Search](windows-search.md), ShimCache |
@@ -17,12 +18,14 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Nama atau timestamp apa yang ada sebelum perubahan metadata? | [$LogFile](logfile.md) | [$MFT](mft.md), [Jurnal USN](usn-journal.md), [$I30](i30.md) |
 | Siapa pemilik sebuah berkas, dan siapa yang boleh mengubahnya? | [$Secure:$SDS](secure-sds.md) dengan [$MFT](mft.md) | [SAM](sam.md), log peristiwa Security |
 | Di volume mana target sebuah pintasan atau berkas Prefetch berada? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [perangkat USB](usb.md) |
-| Apa yang dibuka oleh pengguna? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| Apa yang dibuka oleh pengguna? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Linimasa Windows](activities-cache.md), SRUM, Prefetch |
+| Program dan berkas apa yang dibuka pengguna, dan berapa lama program-program itu digunakan? | [Linimasa Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Apakah sebuah program mentransfer data dalam jumlah besar? | [SRUM](srum.md) | Telemetri firewall, proxy, DNS, paket, atau EDR |
 | Situs web mana yang dikunjungi pengguna, dan apa yang diunduhnya? | [Browser web](browser.md), [Internet Explorer dan Edge lama](webcache.md) | Log proxy dan DNS, `$MFT` dan Jurnal USN, Defender, SRUM |
 | Dengan siapa pengguna bertukar e-mail, dan apa yang dilampirkan? | [Outlook](outlook.md) | Log server dan gateway e-mail, `$MFT` dan Jurnal USN, Defender, LNK dan Jump Lists |
 | Klien dan akun mana yang menggunakan server ini, dan pada hari apa saja? | [Pencatatan Akses Pengguna (UAL)](ual.md) | Log peristiwa Security, log SMB dan RDP, log firewall |
 | Apa yang dilihat pengguna di komputer yang dijangkaunya dengan Remote Desktop? | [Cache Bitmap RDP](rdp-cache.md) | [Akses jarak jauh (sisi pengguna)](remote-access.md), [Jump Lists](jump-lists.md), peristiwa logon di komputer jarak jauh, dan [UAL](ual.md) |
+| Apakah sebuah GPO mendorong tugas, skrip, atau administrator ke banyak komputer, dan ke komputer mana saja? | [Kebijakan Grup di Active Directory](group-policy-ad.md) | Log peristiwa Kebijakan Grup di komputer-komputer tersebut, [Cache Penjadwal Tugas](taskcache.md), [Layanan](services.md), [SAM](sam.md) |
 | Apakah persistensi dikonfigurasi? | [Layanan](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Log peristiwa, Prefetch, `$MFT` |
 | Apa yang dideteksi Defender, dan apa tindakannya terhadap deteksi itu? | [Riwayat Deteksi Defender](defender-history.md) | [Karantina Defender](defender-quarantine.md), log peristiwa |
 | Apa yang dihapus oleh Defender? | [Karantina Defender](defender-quarantine.md) | Log peristiwa, `$MFT`, Jurnal USN |

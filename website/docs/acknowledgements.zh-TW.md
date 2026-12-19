@@ -47,6 +47,7 @@ Juntei 中；授權條款請參閱各專案。
   `$Secure:$SDS`、SAM 與 Defender 的獨立判讀結果。
 - Stroz Friedberg 的 **SIDR** 與 libyal 的 `esedbexport` 是 Windows Search 索引的獨立讀取依據，並輔以 libyal 的
   **esedb-kb** 對其資料表的筆記，以及 Microsoft 公開的 **Extensible Storage Engine** 原始碼所提供的記錄格式。
+  Python 的 **sqlite3** 模組與 Fox-IT 的 **dissect.target** `search` 外掛程式，則是其 SQLite 形式的獨立讀取依據。
 - **The Sleuth Kit** 的 `fsstat` 是以
   `mkntfs` 建立之磁碟區 NTFS 開機磁區的參考。
 - Eric Zimmerman 的部分工具確立了比較時所使用的欄位名稱與鑑識人員的預期。
@@ -65,6 +66,9 @@ Juntei 中；授權條款請參閱各專案。
   或以收集為導向的參考行為。
 - Obsidian Forensics 的 **Hindsight** 與 Velocidex 的 **SQLiteHunter** 定義，是瀏覽歷程、下載、
   Cookie 與表單歷程的參考依據。
+- **Plaso** 的 `windows_timeline` 剖析器、Velocidex 的 **SQLiteHunter** ActivitiesCache 定義，以及
+  **dissect.target** 的 activitiescache 外掛程式，是 Windows 時間軸資料庫的參考依據，Plaso 與
+  dissect.database 則提供了獨立的讀取結果；DFIR Artifact Museum 提供了其公開的測試資料庫。
 - Abel Cheung 的 **rifiuti2** 是資源回收筒 `$I` 檔案與 INFO2 的參考依據，libyal 的 **dtformats**
   文件則說明了這兩種格式。
 - ANSSI 的 **bmc-tools** 及其關於此格式的 CERT-FR 公告、BSI 的 **RdpCacheStitcher**、**Velociraptor** 的
@@ -77,12 +81,21 @@ Juntei 中；授權條款請參閱各專案。
 遠端桌面通訊協定的 Open Specifications 以及 API 文件。同時也感謝 AppCompatCache、Amcache、SRUM、Prefetch、登錄檔與 NTFS
 鑑識研究的作者們，讓實務人員得以理解這些跡證。
 
+群組原則分析依循 Microsoft 的
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/)、
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/)、
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/)、
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) 與
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) 規格。
+
 ## 測試證據 { #test-evidence }
 
 Andrew Rathbun 的
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum)、NIST CFReDS、Plaso、
 rifiuti2、Regipy、Artemis、Orange Cyberdefense 的 wddh-parser、各剖析器測試儲存庫以及其他授權妥當的資料集所提供的公開證據，使得以真實 Windows
-資料進行回歸測試成為可能。Juntei 會在所收錄的測試檔案旁保留出處與授權說明。
+資料進行回歸測試成為可能。Juntei 會在所收錄的測試檔案旁保留出處與授權說明。網域控制站的資料庫取自 James Smith 的
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/)，
+DFIR Artifact Museum 經其許可重新散布該資料庫。
 
 ## 貢獻者 { #contributors }
 

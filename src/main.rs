@@ -13,6 +13,7 @@
 
 //! Juntei: Windows forensics artifact parser.
 
+mod activities_cache;
 mod amcache;
 mod amcache_output;
 mod auto_parse;
@@ -24,6 +25,10 @@ mod color;
 mod defender_history;
 mod defender_quarantine;
 mod disk_image;
+mod ese_recover;
+mod ese_replay;
+mod gpo;
+mod group_policy;
 mod hive;
 mod i30;
 mod iis;
@@ -85,6 +90,18 @@ fn main() {
         Commands::CarveEvtx(opts) => {
             display_logo(opts.common.quiet, opts.common.no_color, true, false);
             let code = carve_evtx::run(opts);
+            print_elapsed(start, opts.common.no_color);
+            code
+        }
+        Commands::EseRecover(opts) => {
+            display_logo(opts.common.quiet, opts.common.no_color, true, false);
+            let code = ese_recover::run(opts);
+            print_elapsed(start, opts.common.no_color);
+            code
+        }
+        Commands::GpoAnalysis(opts) => {
+            display_logo(opts.common.quiet, opts.common.no_color, true, false);
+            let code = gpo::run(opts);
             print_elapsed(start, opts.common.no_color);
             code
         }
@@ -192,12 +209,35 @@ fn main() {
             }
         },
         Commands::ParseSqlite(source) => match &source.cmd {
+            SqliteCommands::ActivitiesCache(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = activities_cache::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
             SqliteCommands::Browser(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = browser::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            SqliteCommands::WindowsSearch(opts) => {
+                let opts = opts.as_windows_search();
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = windows_search::run(&opts, windows_search::Command::Sqlite);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }
@@ -243,7 +283,12 @@ fn main() {
                 if !data_only {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
-                let code = windows_search::run(opts);
+                let code = windows_search::run(
+                    opts,
+                    windows_search::Command::Ese {
+                        include_sqlite: opts.include_sqlite,
+                    },
+                );
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }
@@ -291,6 +336,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = lnk::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::GroupPolicy(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = group_policy::run(opts, None);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }
@@ -583,6 +639,22 @@ fn main() {
                 let code = registry::featureusage::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            RegistryCommands::GroupPolicy(opts) => {
+                let data_only = opts.input.data_on_stdout();
+                if !data_only {
+                    display_logo(
+                        opts.input.common.quiet,
+                        opts.input.common.no_color,
+                        true,
+                        false,
+                    );
+                }
+                let code = group_policy::run(&opts.input, Some(opts));
+                if !data_only {
+                    print_elapsed(start, opts.input.common.no_color);
                 }
                 code
             }

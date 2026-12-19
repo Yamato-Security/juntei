@@ -20,7 +20,7 @@ use std::path::PathBuf;
 
 /// The version that the banner, every help screen and `--version` show: the version from
 /// Cargo.toml and the release name after it. Change the release name with each release.
-pub const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (IIS Armageddon Release)");
+pub const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (Arashi Release)");
 const AUTHOR: &str =
     "Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)";
 
@@ -56,6 +56,26 @@ pub enum Commands {
         disable_version_flag = true
     )]
     CarveEvtx(crate::carve_evtx::Options),
+
+    /// Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei ese-recover -f <FILE> -o <FILE> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    EseRecover(EseRecoverOptions),
+
+    /// Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei gpo-analysis -f <NTDS.DIT> -o <DIR> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    GpoAnalysis(GpoAnalysisOptions),
 
     /// Mount a VHDX or E01 disk image read-only (FUSE)
     #[command(
@@ -474,6 +494,72 @@ impl PersistenceHunterOptions {
     }
 }
 
+/// What `gpo-analysis` writes: one file per table.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GpoOutputType {
+    /// One CSV file per table
+    Csv,
+    /// One pretty-printed JSON object per row, a file per table
+    Json,
+    /// One JSON object per line, a file per table
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct GpoAnalysisOptions {
+    /// Internal: original timestamps of staged disk image files.
+    #[arg(long, hide = true)]
+    pub image_source_metadata: Option<PathBuf>,
+
+    /// Internal: the disk images of staged files that were not copied, read on demand.
+    #[arg(long = "image-files", hide = true)]
+    pub image_files: Option<PathBuf>,
+
+    /// Evidence directory: its ntds.dit databases, SYSVOL and collected computers are used
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one ntds.dit (the transaction logs beside it are searched as well)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// SYSVOL: a Policies folder, the SYSVOL folder or a collection holding it
+    #[arg(help_heading = Some("Input"), long, value_name = "DIR", display_order = 102)]
+    pub sysvol: Option<PathBuf>,
+
+    /// Collected computers whose registry and Group Policy cache confirm what applied
+    #[arg(help_heading = Some("Input"), long, value_name = "DIR", display_order = 103)]
+    pub hosts: Option<PathBuf>,
+
+    /// Read ntds.dit without replaying logs. Still search the logs for GPO GUIDs
+    #[arg(help_heading = Some("Input"), long, display_order = 104)]
+    pub no_log_replay: bool,
+
+    /// Directory to save the tables in
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "DIR", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<GpoOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, display_order = 302)]
+    pub clobber: bool,
+
+    /// Save at most this many Affected rows per GPO (the counts in GPOs stay complete)
+    #[arg(help_heading = Some("Output"), long, value_name = "N", display_order = 303)]
+    pub affected_limit: Option<u64>,
+
+    /// Leave out the Affected table (the counts in GPOs stay complete)
+    #[arg(help_heading = Some("Output"), long, conflicts_with = "affected_limit", display_order = 304)]
+    pub no_affected: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
 #[derive(Args)]
 #[command(next_display_order = None)]
 pub struct NtfsCommand {
@@ -553,6 +639,16 @@ pub struct SqliteCommand {
 
 #[derive(Subcommand)]
 pub enum SqliteCommands {
+    /// Parse Windows Timeline databases (ActivitiesCache.db)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-sqlite activities-cache <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    ActivitiesCache(ActivitiesCacheOptions),
+
     /// Parse browser history, downloads, cookies and form history
     #[command(
         author = AUTHOR,
@@ -562,6 +658,16 @@ pub enum SqliteCommands {
         disable_version_flag = true
     )]
     Browser(BrowserOptions),
+
+    /// Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-sqlite windows-search <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    WindowsSearch(SqliteWindowsSearchOptions),
 }
 
 #[derive(Args)]
@@ -603,7 +709,7 @@ pub enum EseCommands {
     )]
     Webcache(WebCacheOptions),
 
-    /// Parse Windows Search indexes (Windows.edb)
+    /// Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
     #[command(
         author = AUTHOR,
         version = VERSION,
@@ -646,6 +752,16 @@ pub enum FileCommands {
         disable_version_flag = true
     )]
     DefenderQuarantine(DefenderQuarantineOptions),
+
+    /// Read cached, local and SYSVOL Group Policy files
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file group-policy <INPUT> [OPTIONS]\n\nRead GPT.ini, Registry.pol, GptTmpl.inf, preference XML, policy comments and script registrations.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    GroupPolicy(GroupPolicyOptions),
 
     /// Parse Jump Lists
     #[command(
@@ -789,6 +905,14 @@ pub struct AutoParseOptions {
     /// Source layout for native directory indexes (auto detects Windows at the volume root)
     #[arg(help_heading = Some("Input"), long, value_enum, value_name = "LAYOUT", display_order = 105, default_value_t = ImageLayout::Auto)]
     pub image_layout: ImageLayout,
+
+    /// Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+    #[arg(help_heading = Some("Input"), long, value_name = "LETTER=VOLUME", display_order = 106, value_parser = parse_drive_override)]
+    pub map_drive: Vec<vhdx_mount::drives::DriveOverride>,
+
+    /// Read ESE databases without replaying transaction logs
+    #[arg(help_heading = Some("Input"), long, display_order = 107)]
+    pub no_log_replay: bool,
 
     /// Save RDP bitmap cache collages (off for the JSONL timeline's second run of the parsers)
     #[arg(skip = true)]
@@ -1566,6 +1690,10 @@ pub struct SrumOptions {
     #[arg(help_heading = Some("Input"), short = 'r', long = "software", value_name = "FILE", conflicts_with = "directory", display_order = 102)]
     pub software: Option<PathBuf>,
 
+    /// Read a dirty database as it is, without replaying its transaction logs (SRU*.log, SRU.chk)
+    #[arg(help_heading = Some("Input"), long, display_order = 103)]
+    pub no_log_replay: bool,
+
     /// Save every entry: a directory of CSV tables, or a file (json, jsonl; with -d a directory with one file per database)
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "PATH", display_order = 300)]
     pub output: Option<PathBuf>,
@@ -1603,6 +1731,28 @@ impl SrumOptions {
 }
 
 #[derive(Args, Clone, Debug, Default)]
+pub struct EseRecoverOptions {
+    /// The dirty ESE database (SRUDB.dat, WebCacheV01.dat, Windows.edb, Current.mdb, ntds.dit, ...)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 100)]
+    pub filepath: PathBuf,
+
+    /// Override log discovery with this folder (.log/.chk or .jtx/.jcp)
+    #[arg(help_heading = Some("Input"), short = 'l', long = "logs", value_name = "DIR", display_order = 101)]
+    pub logs: Option<PathBuf>,
+
+    /// The recovered copy to write (never one of the inputs, which are only read)
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: PathBuf,
+
+    /// Overwrite the output file
+    #[arg(help_heading = Some("Output"), short = 'C', long, display_order = 301)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+#[derive(Args, Clone, Debug, Default)]
 pub struct MountOptions {
     /// The disk image (VHDX or E01; a split E01 image from its first segment)
     #[arg(help_heading = Some("Input"), value_name = "IMAGE", display_order = 100)]
@@ -1616,7 +1766,7 @@ pub struct MountOptions {
     pub common: CommonOptions,
 }
 
-/// What `parse-ese windows-search` writes.
+/// What `parse-ese windows-search` and `parse-sqlite windows-search` write.
 #[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WindowsSearchOutputType {
     /// One CSV row per indexed item
@@ -1630,13 +1780,21 @@ pub enum WindowsSearchOutputType {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct WindowsSearchOptions {
-    /// Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+    /// Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
     /// File path to one Windows.edb
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
+
+    /// Read Windows.edb without replaying transaction logs (.log/.chk or .jtx/.jcp)
+    #[arg(help_heading = Some("Input"), long, display_order = 102)]
+    pub no_log_replay: bool,
+
+    /// auto-parse: read the SQLite index of Windows 11 22H2 and later too, into the same output
+    #[arg(long, hide = true)]
+    pub include_sqlite: bool,
 
     /// Save every indexed item to this file
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
@@ -1670,6 +1828,49 @@ impl WindowsSearchOptions {
     }
 }
 
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct SqliteWindowsSearchOptions {
+    /// Directory to search recursively for Windows Search indexes (Windows.db with Windows-gather.db in the same folder; Windows.edb is named for parse-ese windows-search)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one Windows.db or Windows-gather.db (the other one and each one's -wal file next to it are read too)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every indexed item to this file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<WindowsSearchOutputType>,
+
+    /// Overwrite the output file when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl SqliteWindowsSearchOptions {
+    /// The same options, as the shared reader of both index formats takes them.
+    pub fn as_windows_search(&self) -> WindowsSearchOptions {
+        WindowsSearchOptions {
+            directory: self.directory.clone(),
+            filepath: self.filepath.clone(),
+            no_log_replay: false,
+            include_sqlite: false,
+            output: self.output.clone(),
+            output_type: self.output_type,
+            clobber: self.clobber,
+            common: self.common.clone(),
+        }
+    }
+}
+
 /// What `parse-ese ual` writes.
 #[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum UalOutputType {
@@ -1691,6 +1892,10 @@ pub struct UalOptions {
     /// File path to one UAL database (role names come from the SystemIdentity.mdb next to it)
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
+
+    /// Read dirty databases as they are, without replaying their transaction logs (Svc*.log, Svc.chk)
+    #[arg(help_heading = Some("Input"), long, display_order = 102)]
+    pub no_log_replay: bool,
 
     /// Save every row: a directory of CSV tables, or a file (json, jsonl)
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "PATH", display_order = 300)]
@@ -1742,9 +1947,13 @@ pub struct WebCacheOptions {
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
-    /// File path to one WebCache database (its transaction logs are not read)
+    /// File path to one WebCache database (a dirty one is read with the transaction logs beside it)
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
+
+    /// Read a dirty database as it is, without replaying its transaction logs (V01*.log, V01.chk)
+    #[arg(help_heading = Some("Input"), long, display_order = 102)]
+    pub no_log_replay: bool,
 
     /// Save every row: a directory of CSV tables, or a file (json, jsonl)
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "PATH", display_order = 300)]
@@ -1895,6 +2104,60 @@ impl BrowserOptions {
             && matches!(
                 self.output_type,
                 Some(BrowserOutputType::Json | BrowserOutputType::Jsonl)
+            )
+    }
+}
+
+/// What `parse-sqlite activities-cache` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ActivitiesCacheOutputType {
+    /// One CSV row per activity and pending operation
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct ActivitiesCacheOptions {
+    /// Directory to search recursively for Windows Timeline databases (ActivitiesCache.db)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one ActivitiesCache.db (its -wal file next to it is read too)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to this file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<ActivitiesCacheOutputType>,
+
+    /// Overwrite the output file when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl ActivitiesCacheOptions {
+    pub fn output_type(&self) -> ActivitiesCacheOutputType {
+        self.output_type.unwrap_or(ActivitiesCacheOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t json` or `-t jsonl` without `-o`): nothing but the data may be
+    /// printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none()
+            && matches!(
+                self.output_type,
+                Some(ActivitiesCacheOutputType::Json | ActivitiesCacheOutputType::Jsonl)
             )
     }
 }
@@ -2404,6 +2667,16 @@ pub enum RegistryCommands {
         disable_version_flag = true
     )]
     RemoteAccess(RegistryRemoteAccessOptions),
+
+    /// Read Group Policy history, links and processing state from SOFTWARE and NTUSER.DAT
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-registry group-policy <INPUT> [OPTIONS]\n\nRead the SOFTWARE and NTUSER.DAT hives with adjacent transaction logs.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    GroupPolicy(RegistryGroupPolicyOptions),
 
     /// Parse system information
     #[command(
@@ -4011,6 +4284,79 @@ impl RegistryNetworksOptions {
     }
 }
 
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct GroupPolicyOptions {
+    /// Directory to search recursively for Group Policy evidence
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// Path to one input file
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. With -t and without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<RegistryOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl GroupPolicyOptions {
+    pub fn output_type(&self) -> RegistryOutputType {
+        self.output_type.unwrap_or(RegistryOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+#[derive(Args, Clone, Debug, Default)]
+pub struct RegistryGroupPolicyOptions {
+    #[clap(flatten)]
+    pub input: GroupPolicyOptions,
+
+    /// The hive's first transaction log (.LOG1), for -f. With --log1 or --log2, only the logs given are replayed (default: <hive>.LOG, .LOG1 and .LOG2 next to it)
+    #[arg(help_heading = Some("Input"), long, value_name = "FILE", conflicts_with_all = ["directory", "no_logs"], display_order = 102)]
+    pub log1: Option<PathBuf>,
+
+    /// The hive's second transaction log (.LOG2), for -f
+    #[arg(help_heading = Some("Input"), long, value_name = "FILE", conflicts_with_all = ["directory", "no_logs"], display_order = 103)]
+    pub log2: Option<PathBuf>,
+
+    /// Read a dirty hive as it is, without its transaction logs
+    #[arg(help_heading = Some("Input"), long = "no-logs", display_order = 104)]
+    pub no_logs: bool,
+}
+
+/// `D=Volume-3`, or `D=Volume3` as the staged folder of an unassigned volume is named.
+fn parse_drive_override(value: &str) -> Result<vhdx_mount::drives::DriveOverride, String> {
+    let dashed = value.split_once('=').and_then(|(letter, volume)| {
+        let number = volume
+            .get(..6)
+            .filter(|name| name.eq_ignore_ascii_case("Volume"))
+            .and_then(|_| volume.get(6..))
+            .filter(|n| n.starts_with(|c: char| c.is_ascii_digit()))?;
+        Some(format!("{letter}=Volume-{number}"))
+    });
+    dashed
+        .as_deref()
+        .unwrap_or(value)
+        .parse()
+        .map_err(|error: &str| error.to_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -4354,5 +4700,21 @@ mod tests {
         assert!(parse(&["-f", "a", "-C"]).is_err(), "-C needs -o");
         assert!(parse(&["-f", "a", "-d", "b"]).is_err());
         assert!(parse(&[]).is_err());
+    }
+
+    #[test]
+    fn map_drive_accepts_the_staged_folder_name() {
+        for value in ["D=Volume-3", "D=Volume3", "d=volume3"] {
+            assert_eq!(
+                parse_drive_override(value),
+                "D=Volume-3"
+                    .parse::<vhdx_mount::drives::DriveOverride>()
+                    .map_err(str::to_owned),
+                "{value}"
+            );
+        }
+        for value in ["D=Volume", "D=Volume0", "D=Volumes3", "D=3", "D=Volume-03"] {
+            assert!(parse_drive_override(value).is_err(), "{value}");
+        }
     }
 }

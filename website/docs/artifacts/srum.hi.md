@@ -26,12 +26,15 @@ SRUM Windows 8 और बाद के संस्करणों पर मौ
 forensic collector से। `sru` directory में मौजूद `SOFTWARE` और ESE transaction/log files भी
 संग्रहित करें।
 
-संबंधित SOFTWARE hive, ESE database से अलग है: hive dirty होने पर Juntei उसके पास के Registry transaction logs `SOFTWARE.LOG`, `.LOG1` और `.LOG2` को मेमोरी में स्वतः replay करता है। इन्हें भी एकत्र करें। Recovery विवरण और चेतावनियाँ दिखाई जाती हैं; logs न होने पर account या Wi-Fi नाम अधूरे या पुराने हो सकते हैं। इससे SRUM database logs replay नहीं होते।
+संबंधित SOFTWARE hive, ESE database से अलग है: hive dirty होने पर Juntei उसके पास के Registry transaction logs `SOFTWARE.LOG`, `.LOG1` और `.LOG2` को मेमोरी में स्वतः replay करता है। इन्हें भी एकत्र करें। Recovery विवरण और चेतावनियाँ दिखाई जाती हैं; logs न होने पर account या Wi-Fi नाम अधूरे या पुराने हो सकते हैं।
 
 !!! warning "Dirty databases"
-    Juntei dirty `SRUDB.dat` को जैसा संग्रहित किया गया वैसा पढ़ता है और इसकी रिपोर्ट करता है। यह वर्तमान में
-    `SRU*.log` को replay नहीं करता, इसलिए केवल उन logs में मौजूद बदलाव अनुपस्थित रहते हैं। किसी
-    dirty database को चुपचाप पूर्ण के रूप में वर्णित न करें।
+    चल रहे system से copy किया गया `SRUDB.dat` आमतौर पर dirty होता है: उसके सबसे नए बदलाव केवल
+    `SRU*.log` में होते हैं। जब ये logs और `SRU.chk` database के पास होते हैं, तो Juntei किसी भी file को
+    बदले बिना उन्हें मेमोरी में replay करता है और यह बताता है; `--no-log-replay` database को जैसा संग्रहित
+    किया गया वैसा पढ़ता है। जब logs नहीं होते या replay अस्वीकार हो जाता है, तो database को जैसा संग्रहित
+    किया गया वैसा पढ़ा जाता है और कारण रिपोर्ट किया जाता है: केवल logs में मौजूद बदलाव अनुपस्थित रहते हैं।
+    ऐसे database को चुपचाप पूर्ण के रूप में वर्णित न करें। [ESE लॉग रीप्ले](../commands/ese-recover.md) देखें।
 
 ## विश्लेषक के लिए सावधानियाँ { #analyst-cautions }
 
@@ -157,7 +160,8 @@ Log मूल capture aliases को सुरक्षित रखता ह�
 2. Network rows को program, उपयोगकर्ता, profile, interface और समय अंतराल के अनुसार group करें।
 3. भेजे/प्राप्त bytes की तुलना सामान्य baselines और अन्य hosts से करें।
 4. संदिग्ध अंतरालों को Prefetch, event logs, DNS/proxy/firewall डेटा और file access से correlate करें।
-5. Dirty-database status और transaction-log replay की अनुपस्थिति को संग्रह सीमा के रूप में रिपोर्ट करें।
+5. जिस dirty database के logs नहीं थे या replay नहीं हो सके, उसे संग्रह सीमा के रूप में रिपोर्ट
+   करें।
 
 ## अधिक जानकारी { #further-details }
 

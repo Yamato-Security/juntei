@@ -17,6 +17,7 @@ use serde_json::{Map, Value, json};
 use std::io;
 
 mod activity;
+mod gpo;
 
 pub struct Policy {
     pub assumed: Option<chrono::FixedOffset>,
@@ -77,6 +78,7 @@ pub struct Projection {
 }
 
 pub const ARTIFACTS: &[&str] = &[
+    "activities-cache",
     "amcache",
     "app-history",
     "appcompat",
@@ -88,6 +90,8 @@ pub const ARTIFACTS: &[&str] = &[
     "defender-history",
     "defender-quarantine",
     "featureusage",
+    "gpo-analysis",
+    "group-policy",
     "hayabusa",
     "i30",
     "iis",
@@ -112,6 +116,7 @@ pub const ARTIFACTS: &[&str] = &[
     "recentdocs",
     "recycle-bin",
     "registry",
+    "registry-group-policy",
     "remote-access",
     "sam",
     "secure-sds",
@@ -1632,7 +1637,78 @@ fn build(
         "prefetch" | "prefetch-timeline" => prefetch(&mut b),
         "amcache" => amcache(&mut b),
         "srum" => srum(&mut b),
+        "group-policy" | "registry-group-policy" => {
+            for key in [
+                "GPO-GUID",
+                "PolicySource",
+                "Scope",
+                "UserSID",
+                "DisplayName",
+                "DCName",
+                "Domain",
+                "ExtensionGUID",
+                "ItemUID",
+                "Enabled",
+                "Disabled",
+                "AccessDenied",
+                "WQLFilterPass",
+                "Action",
+                "DSPath",
+            ] {
+                if let Some(v) = value
+                    .get(key)
+                    .filter(|v| !v.is_null() && v.as_str() != Some(""))
+                {
+                    b.extra.insert(key.into(), compact(v, 0));
+                }
+            }
+            if ctx.artifact == "group-policy" {
+                // Edits have one-second precision. Items can share the same name,
+                // target and edit time in one XML file. Use the native ID and item
+                // position so sorting cannot consolidate them into one event.
+                for key in ["ItemUID", "Order"] {
+                    let part = text(value, &[key]);
+                    if !part.is_empty() {
+                        b.id.push_str(&format!(";{key}={part}"));
+                    }
+                }
+                b.path = match text(value, &["Section"]).to_ascii_lowercase().as_str() {
+                    "drive" | "file" | "folder" | "shortcut" | "networkshare" => {
+                        text(value, &["ValueData", "Name"])
+                    }
+                    _ => text(value, &["KeyPath", "Command", "Name"]),
+                };
+
+                // Only an item's own UTC edit time. A registered command has no execution time.
+                b.named(
+                    &["Changed"],
+                    "Group Policy preference edited",
+                    "preference_edit",
+                    true,
+                );
+            } else {
+                b.named(
+                    &["KeyLastWritten"],
+                    "Group Policy registry key last write",
+                    "registry_key_last_write",
+                    true,
+                );
+                b.named(
+                    &["StartTime"],
+                    "Group Policy processing started",
+                    "policy_processing_start",
+                    true,
+                );
+                b.named(
+                    &["EndTime"],
+                    "Group Policy processing ended",
+                    "policy_processing_end",
+                    true,
+                );
+            }
+        }
         "browser" => activity::browser(&mut b),
+        "activities-cache" => activity::activities_cache(&mut b),
         "outlook" => activity::outlook(&mut b),
         "recycle-bin" => activity::recycle_bin(&mut b),
         // Cached screen tiles have no times: their records stay in the parsed input only.
@@ -1640,6 +1716,7 @@ fn build(
         // A history line has no time either: FileLastWriteTime is the file's, not a command's.
         "powershell-history" => {}
         "ual" => activity::ual(&mut b),
+        "gpo-analysis" => gpo::gpo(&mut b),
         "webcache" => activity::webcache(&mut b),
         "windows-search" => activity::windows_search(&mut b),
         "lnk" | "jump-lists" => links(&mut b),

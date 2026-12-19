@@ -28,7 +28,11 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Journalisation des accès utilisateur (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer et l'ancien Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Index de Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (de Windows 7 à Windows 11 21H2) | [Index de Windows Search](../artifacts/windows-search.md) |
+
+Les commandes `parse-ese` rejouent en mémoire les journaux de transactions situés à côté d'une base de données
+« dirty ». `juntei ese-recover -f <FILE> -o <FILE>` écrit une copie récupérée d'une base de données « dirty » pour
+d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 
 ## [Commandes de fichiers](execution.md) { #file-commands }
 
@@ -36,6 +40,7 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Historique des détections Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Arborescence ou entrée de quarantaine Defender | [Quarantaine Defender](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Fichiers de stratégie de groupe](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Raccourcis LNK](../artifacts/lnk.md) |
@@ -68,6 +73,7 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 | `parse-registry auditpol` | `SECURITY` | [Stratégie d’audit](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps et éléments épinglés de la barre des tâches](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [État des stratégies dans le registre](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [Historique des applications](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Listes MRU (éléments récemment utilisés)](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (avec `SAM`, `SOFTWARE` pour les noms d'utilisateur) | [BAM / DAM](../artifacts/bam.md) |
@@ -92,7 +98,9 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 
 | Commande | Artefact d'entrée | Guide détaillé |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (avec son fichier `-wal`) | [Chronologie Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navigateurs web](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 et versions ultérieures) | [Index de Windows Search](../artifacts/windows-search.md) |
 
 ## Types de sources et changements de format { #source-types-and-format-changes }
 
@@ -110,6 +118,10 @@ conservent leurs noms.
 de premier niveau. Elle complète l'inventaire complet de la configuration produit par `parse-registry persistence` avec
 131 vérifications, une classification autorisé/bloqué, les métadonnées des charges utiles, la couverture et la corrélation des horodatages.
 
+## [Analyse des stratégies de groupe](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` reconstruit la stratégie de groupe hors ligne à partir de la base de données d'un contrôleur de domaine, avec SYSVOL et les ordinateurs collectés lorsqu'ils sont disponibles : les GPO et leurs modifications, leurs liens, leurs autorisations et leurs filtres WMI, les comptes auxquels chaque GPO s'applique, les paramètres de son dossier SYSVOL et ce que chaque ordinateur indique avoir appliqué.
+
 ## [Carving des journaux d'événements](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` récupère les chunks de journaux d'événements qui subsistent après l'effacement ou la suppression d'un journal, depuis une image disque, l'espace libre, un fichier d'échange ou une image mémoire, et écrit un journal `.evtx` par canal pour Hayabusa. Sur les images disque NTFS, la commande exclut les chunks des journaux actifs et reconstruit les journaux supprimés à partir de la `$MFT`.
@@ -126,6 +138,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

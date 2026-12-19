@@ -8,6 +8,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 
 | စုံစမ်းစစ်ဆေးရေး မေးခွန်း | ဤနေရာမှ စတင်ပါ | အတည်ပြုရန် |
 |---|---|---|
+| ဤကွန်ပျူတာသို့ စက်ဖွင့်ချိန်တွင် အလုပ်လုပ်မည့် စခရစ်ကို မည်သည့်မူဝါဒမှ ပေးပို့ခဲ့နိုင်သနည်း။ | [Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ](group-policy.md#registry) | [အုပ်စုမူဝါဒဖိုင်များ](group-policy.md#files), [Prefetch](prefetch.md) |
 | မည်သည့် PowerShell command စာကြောင်းများကို သိမ်းထားသနည်း။ | [PowerShell မှတ်တမ်း](powershell-history.md) | PowerShell event log၊ process telemetry၊ Prefetch |
 | ဤ executable ကို run ခဲ့သလား။ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)၊ [SRUM](srum.md)၊ event log များ |
 | ဤဖိုင် တစ်ချိန်ချိန်တွင် တည်ရှိခဲ့သလား။ | [Amcache](amcache.md)၊ [$MFT](mft.md) | [USN ဂျာနယ်](usn-journal.md)၊ [$I30](i30.md)၊ [Windows Search အညွှန်း](windows-search.md)၊ ShimCache |
@@ -17,12 +18,14 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | Metadata ပြောင်းလဲမှုမတိုင်မီ မည်သည့်အမည် သို့မဟုတ် timestamp ရှိခဲ့သနည်း။ | [$LogFile](logfile.md) | [$MFT](mft.md)၊ [USN ဂျာနယ်](usn-journal.md)၊ [$I30](i30.md) |
 | ဖိုင်တစ်ခုကို မည်သူပိုင်ဆိုင်ပြီး မည်သူ ပြောင်းလဲနိုင်သနည်း။ | [$MFT](mft.md) နှင့်အတူ [$Secure:$SDS](secure-sds.md) | [SAM](sam.md)၊ Security event log များ |
 | ဖြတ်လမ်း သို့မဟုတ် Prefetch ဖိုင်၏ ပစ်မှတ်သည် မည်သည့် volume ပေါ်တွင် ရှိခဲ့သနည်း။ | [$Boot](boot.md) | [LNK](lnk.md)၊ [Prefetch](prefetch.md)၊ [USB စက်ပစ္စည်းများ](usb.md) |
-| အသုံးပြုသူက မည်သည့်အရာကို ဖွင့်ခဲ့သနည်း။ | [Jump Lists](jump-lists.md)၊ [LNK](lnk.md)၊ [RecentDocs](recentdocs.md) | SRUM၊ Prefetch |
+| အသုံးပြုသူက မည်သည့်အရာကို ဖွင့်ခဲ့သနည်း။ | [Jump Lists](jump-lists.md)၊ [LNK](lnk.md)၊ [RecentDocs](recentdocs.md) | [Windows အချိန်လိုင်း](activities-cache.md)၊ SRUM၊ Prefetch |
+| အသုံးပြုသူက မည်သည့် program များနှင့် ဖိုင်များကို ဖွင့်ခဲ့ပြီး program များကို မည်မျှ ကြာကြာ အသုံးပြုခဲ့သနည်း။ | [Windows အချိန်လိုင်း](activities-cache.md) | [Prefetch](prefetch.md)၊ [UserAssist](userassist.md)၊ [Jump Lists](jump-lists.md)၊ [LNK](lnk.md) |
 | ပရိုဂရမ်တစ်ခုက ဒေတာ ပမာဏများစွာ လွှဲပြောင်းခဲ့သလား။ | [SRUM](srum.md) | Firewall၊ proxy၊ DNS၊ packet သို့မဟုတ် EDR telemetry |
 | အသုံးပြုသူက မည်သည့် website များကို ကြည့်ရှုခဲ့ပြီး မည်သည့်အရာများကို download လုပ်ခဲ့သနည်း။ | [ဝဘ် ဘရောက်ဇာများ](browser.md)၊ [Internet Explorer နှင့် legacy Edge](webcache.md) | Proxy နှင့် DNS log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ SRUM |
 | အသုံးပြုသူက မည်သူနှင့် e-mail အပြန်အလှန် ပေးပို့ခဲ့ပြီး မည်သည့်အရာများကို ပူးတွဲထားခဲ့သနည်း။ | [Outlook](outlook.md) | Mail server နှင့် gateway log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ LNK နှင့် Jump Lists |
 | ဤ server ကို မည်သည့် client များနှင့် account များက မည်သည့်နေ့များတွင် အသုံးပြုခဲ့သနည်း။ | [အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)](ual.md) | Security event log များ၊ SMB နှင့် RDP log များ၊ firewall log များ |
 | အသုံးပြုသူက Remote Desktop ဖြင့် ရောက်ရှိခဲ့သော ကွန်ပျူတာများပေါ်တွင် မည်သည့်အရာများကို မြင်ခဲ့သနည်း။ | [RDP ဘစ်မက် ကက်ရှ်](rdp-cache.md) | [အဝေးမှ ဝင်ရောက်မှု (အသုံးပြုသူဘက်)](remote-access.md)၊ [Jump Lists](jump-lists.md)၊ အဝေးရှိ ကွန်ပျူတာများ၏ logon event များနှင့် [UAL](ual.md) |
+| GPO တစ်ခုသည် task များ၊ script များ သို့မဟုတ် administrator များကို ကွန်ပျူတာများစွာသို့ ဖြန့်ခဲ့သလား၊ မည်သည့် ကွန်ပျူတာများသို့နည်း။ | [Active Directory ရှိ Group Policy](group-policy-ad.md) | ကွန်ပျူတာများ၏ Group Policy event log များ၊ [Task Scheduler cache](taskcache.md)၊ [ဝန်ဆောင်မှုများ](services.md)၊ [SAM](sam.md) |
 | အမြဲတမ်းဝင်ရောက်နိုင်မှု (persistence) ကို ပြင်ဆင်ထားခဲ့သလား။ | [ဝန်ဆောင်မှုများ](services.md)၊ [TaskCache](taskcache.md)၊ [Registry](registry.md) | Event log များ၊ Prefetch၊ `$MFT` |
 | Defender က မည်သည့်အရာကို detect လုပ်ခဲ့ပြီး ၎င်းအပေါ် မည်သို့ ဆောင်ရွက်ခဲ့သနည်း။ | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](defender-history.md) | [Defender သီးခြားခွဲထားသော ဒေတာ](defender-quarantine.md)၊ event log များ |
 | Defender က မည်သည့်အရာကို ဖယ်ရှားခဲ့သနည်း။ | [Defender သီးခြားခွဲထားသော ဒေတာ](defender-quarantine.md) | Event log များ၊ `$MFT`၊ USN Journal |

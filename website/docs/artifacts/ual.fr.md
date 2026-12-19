@@ -31,9 +31,11 @@ garde les bases de données ouvertes : collectez l'intégralité du répertoire
 instantané de volume.
 
 !!! warning "Bases de données « dirty »"
-    `Current.mdb` est souvent dans un état « dirty » lorsqu'il est collecté sur un serveur en cours d'exécution. Juntei le lit
-    tel qu'il a été collecté et le signale, mais ne rejoue pas `Svc*.log` : l'activité présente uniquement dans les journaux de
-    transactions est absente.
+    `Current.mdb` est souvent dans un état « dirty » lorsqu'il est collecté sur un serveur en cours d'exécution.
+    Lorsque `Svc*.log` et `Svc.chk` se trouvent à côté, Juntei les rejoue en mémoire, sans modifier aucun fichier, et
+    l'indique. Lorsque les journaux sont absents ou que le rejeu est refusé, il lit la base de données telle qu'elle a
+    été collectée et le signale : l'activité présente uniquement dans les journaux de transactions est absente. Voir
+    [Rejeu des journaux ESE](../commands/ese-recover.md).
 
 ## Précautions d'analyse { #analyst-cautions }
 
@@ -45,7 +47,8 @@ instantané de volume.
 - Analysez toutes les bases de données du répertoire `Sum` : un même client peut avoir des lignes dans `Current.mdb` et dans
   le `{GUID}.mdb` de son année.
 - L'absence de lignes ne prouve pas que rien ne s'est connecté : l'UAL peut être désactivé (`Disable-Ual`, ou en
-  arrêtant le service User Access Logging), et une base de données « dirty » ne contient pas ses modifications les plus récentes.
+  arrêtant le service User Access Logging), et une base de données « dirty » lue sans ses journaux ne contient pas ses
+  modifications les plus récentes.
 - Sans `SystemIdentity.mdb`, `RoleName` provient des noms que Windows Server donne à ses rôles.
 - Un `LastAccess` nul ou invalide ne permet pas de déterminer l’année. Juntei utilise alors un `InsertDate` valide, puis les métadonnées de la base annuelle ; sans année valide, `DayOfYear` est conservé.
 - Les totaux du résumé additionnent toutes les lignes sources. `Current.mdb`, les bases annuelles et les instantanés peuvent se chevaucher : ces totaux ne sont pas des nombres dédupliqués de connexions ou d’ouvertures de session.

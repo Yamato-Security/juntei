@@ -22,6 +22,7 @@ pub mod auditpol;
 pub mod bam;
 pub mod bcd;
 pub mod featureusage;
+pub mod group_policy;
 pub mod installed_programs;
 pub mod lsa_secrets;
 pub mod mru;
@@ -534,7 +535,7 @@ fn find_in(dir: &Path, names: &[&str]) -> Option<PathBuf> {
 
 /// The transaction logs next to the hive at `path`: `<hive>.LOG`, `.LOG1` and `.LOG2`, in any
 /// case (the files `registry::find_logs` reads).
-fn logs_next_to(path: &Path) -> Vec<PathBuf> {
+pub(crate) fn logs_next_to(path: &Path) -> Vec<PathBuf> {
     let Some(name) = path.file_name().map(|n| n.to_string_lossy().to_uppercase()) else {
         return Vec::new();
     };

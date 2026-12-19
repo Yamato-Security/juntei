@@ -31,7 +31,11 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [User Access Logging (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer and Legacy Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search Index](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 to Windows 11 21H2) | [Windows Search Index](../artifacts/windows-search.md) |
+
+The `parse-ese` commands replay the transaction logs beside a dirty database in memory.
+`juntei ese-recover -f <FILE> -o <FILE>` writes a recovered copy of a dirty database for other
+tools. See [ESE Log Replay](ese-recover.md).
 
 ## [File commands](execution.md)
 
@@ -39,6 +43,7 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender Detection History](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Defender quarantine tree or entry | [Defender Quarantine](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Group Policy files](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK Shortcuts](../artifacts/lnk.md) |
@@ -71,6 +76,7 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 | `parse-registry auditpol` | `SECURITY` | [Audit Policy](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps and Taskbar Pins](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [Group Policy registry state](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [Application History](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Most-Recently-Used Lists](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (with `SAM`, `SOFTWARE` for user names) | [BAM and DAM](../artifacts/bam.md) |
@@ -95,7 +101,9 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 
 | Command | Input artifact | Detailed guide |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (with its `-wal` file) | [Windows Timeline](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web Browsers](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 and later) | [Windows Search Index](../artifacts/windows-search.md) |
 
 ## Source types and format changes
 
@@ -113,6 +121,10 @@ keep their names.
 command. It complements the full configuration inventory from `parse-registry persistence` with
 131 checks, allow/block classification, payload metadata, coverage, and timestamp correlation.
 
+## [Group Policy Analysis](gpo-analysis.md)
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` reconstructs Group Policy offline from a domain controller's database, with SYSVOL and collected computers when they are available: the GPOs and their changes, links, permissions and WMI filters, who each GPO applies to, the settings in its SYSVOL folder and what each computer says it applied.
+
 ## [Event Log Carving](carve-evtx.md)
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` recovers event-log chunks that remain after a log was cleared or deleted, from a disk image, free space, a pagefile or a memory image, and writes one `.evtx` log per channel for Hayabusa. On NTFS disk images it leaves out the chunks of the live logs and rebuilds deleted logs from `$MFT`.
@@ -129,6 +141,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

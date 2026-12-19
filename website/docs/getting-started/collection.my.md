@@ -19,6 +19,7 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
 | User Access Logging (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer နှင့် legacy Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search အညွှန်း | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 မှ 11 21H2 အထိ၊ 22H2 မှစ၍ `Windows.db` နှင့် `Windows-gather.db`) |
+| Windows အချိန်လိုင်း | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` နှင့် ၎င်း၏ `-wal` နှင့် `-shm` ဖိုင်များ |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (Outlook 2010 မတိုင်မီ `%LOCALAPPDATA%\Microsoft\Outlook\*.pst`), `%APPDATA%\Microsoft\Templates\*.oft` နှင့် သိမ်းဆည်းထားသည့် မည်သည့်နေရာတွင်မဆို ရှိသော `.msg` ဖိုင်များ |
 | ဝဘ် ဘရောက်ဇာများ | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` နှင့် အခြား ဘရောက်ဇာများ၏ profile ဖိုင်တွဲများ |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` နှင့် အခြား အသုံးပြုသူ/စနစ် တည်နေရာများ |
@@ -27,6 +28,9 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
 | Recycle Bin | volume တိုင်းပေါ်ရှိ `$Recycle.Bin\<SID>\$I*` နှင့် `$R*` (Windows XP နှင့် ယခင်ဗားရှင်းများတွင် `RECYCLER\<SID>\INFO2` နှင့် `D*`) |
 | ShimCache | `SYSTEM` hive: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender quarantine | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory database (domain controller များ) | `C:\Windows\NTDS\ntds.dit` နှင့်အတူ `edb*.log` နှင့် `edb.chk` |
+| SYSVOL (domain controller များ) | `C:\Windows\SYSVOL\domain\Policies\` (migrate လုပ်ထားသော domain များတွင် `SYSVOL_DFSR`) |
+| Group Policy cache နှင့် local policy | `C:\Windows\System32\GroupPolicy\` |
 | Machine registry | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | User registry | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -46,16 +50,25 @@ Juntei သည် Windows မှ စုဆောင်းထားပြီးသ
 - ဘရောက်ဇာ database များကို ၎င်းတို့ဘေးရှိ `-wal` ဖိုင်များ (`places.sqlite-wal`၊ `cookies.sqlite-wal`) နှင့်အတူ
   စုဆောင်းပါ။ နောက်ဆုံး ပြောင်းလဲမှုများနှင့် ဖျက်ထားသော entry များကို ပြန်လည်ရယူရာ page ဗားရှင်းဟောင်းများသည်
   ဘရောက်ဇာ checkpoint မလုပ်မီအထိသာ ထိုနေရာတွင် ရှိပါသည်။
+- `ActivitiesCache.db` ကို ၎င်းဘေးရှိ `ActivitiesCache.db-wal` ဖိုင်နှင့်အတူ စုဆောင်းပါ။ ဝန်ဆောင်မှုသည် နောက်ဆုံး
+  activity များကို `-wal` ဖိုင်တွင် ထားပြီး Windows 11 တွင် database ဖိုင်သည် ဗလာ page တစ်ခု ဖြစ်နေစဉ် table
+  တိုင်းသည် ထိုဖိုင်ထဲတွင် ရှိနိုင်ပါသည်။
 - `WebCache` ဖိုင်တွဲတစ်ခုလုံးကို စုဆောင်းပါ။ အသုံးပြုသူ logon ဝင်ထားစဉ် Windows သည် `WebCacheV01.dat` ကို
   ဖွင့်ထားပြီး ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် Juntei က replay မလုပ်သော `V01*.log` transaction log များတွင်သာ
   ရှိပါသည်။
 - Windows Search ၏ `Applications\Windows` ဖိုင်တွဲတစ်ခုလုံးကို image၊ volume shadow copy မှ သို့မဟုတ် `WSearch`
   ဝန်ဆောင်မှုကို ရပ်တန့်ပြီးနောက် စုဆောင်းပါ။ ဝန်ဆောင်မှု လည်ပတ်နေစဉ် `Windows.edb` ကို ဖွင့်ထားပြီး ၎င်း၏ နောက်ဆုံး
-  ပြောင်းလဲမှုများသည် Juntei က replay မလုပ်သော `MSS*.log` transaction log များတွင်သာ ရှိပါသည်။
+  ပြောင်းလဲမှုများသည် Juntei က replay မလုပ်သော `MSS*.log` transaction log များတွင်သာ ရှိပါသည်။ Windows 11 22H2 နှင့်
+  နောက်ပိုင်းတွင် `Windows.db` နှင့် `Windows-gather.db` ၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် Juntei ဖတ်သော ၎င်းတို့၏ `-wal`
+  ဖိုင်များတွင် ရှိပါသည်။ ၎င်းတို့ကိုလည်း စုဆောင်းပါ။
 - Outlook ၏ OST နှင့် PST ဖိုင်များကို Outlook ပိတ်ထားစဉ် သို့မဟုတ် disk image သို့မဟုတ် volume shadow copy မှ
   စုဆောင်းပါ။ Outlook သည် လည်ပတ်နေစဉ် ၎င်းတို့ကို ဖွင့်ထားပါသည်။ မူလ ဖိုင်တွဲများ အပြင်ဘက်တွင်လည်း PST များကို
   ရှာဖွေပါ။ အသုံးပြုသူများသည် archive များကို အခြား ဖိုင်တွဲများ၊ drive များနှင့် file share များသို့ ရွှေ့တတ်ပါသည်။
 - Entries၊ ResourceData နှင့် Resources တို့ကို ကိုက်ညီစေနိုင်ရန် Defender `Quarantine` tree တစ်ခုလုံးကို စုဆောင်းပါ။
+- domain controller ၏ NTDS ဖိုင်တွဲတစ်ခုလုံး (`ntds.dit`၊ `edb*.log` အားလုံးနှင့် `edb.chk`) ကို အချိန်တစ်ချိန်တည်းတွင်
+  တူညီသော domain controller မှ SYSVOL နှင့်အတူ စုဆောင်းပါ။ Database ၏ နောက်ဆုံး ပြောင်းလဲမှုများသည် log များတွင်သာ
+  ရှိနိုင်ပြီး Juntei သည် ၎င်းတို့ကို ရှာဖွေသော်လည်း replay မလုပ်ပါ။
+  [Dirty database](../commands/gpo-analysis.md#a-dirty-database) ကို ကြည့်ပါ။
 
 ## Live စနစ်တွင် သတိပြုရန် { #live-system-cautions }
 

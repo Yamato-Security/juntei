@@ -110,6 +110,23 @@ ys-browser-parser 的表單歷程測試資料庫。全部 293 筆造訪、21 筆
 皆一致。已刪除的項目只在確實有項目被刪除之處才被復原：即從 Firefox 140 歷程中刪除的兩個網頁與兩筆
 造訪（連同其時間、URL 與標題），以及測試資料庫中已刪除的表單項目。
 
+## Windows 時間軸 { #windows-timeline }
+
+`parse-sqlite activities-cache` 以 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 的 SQLite
+讀取器讀取 `ActivitiesCache.db`，並套用其 `-wal` 檔案。比較的對象是 DFIR Artifact Museum 的三個公開資料庫
+（兩個來自 Windows 10，一個來自 Windows 11，後者的資料表全都位於 `-wal` 檔案中）以及合成資料庫：
+
+- 與以 Python 的 `sqlite3` 函式庫讀取各資料庫連同其 `-wal` 檔案之複本、再另行解碼各欄位的結果比較：
+  84 筆活動的全部 2,637 個值皆一致，合成記錄的全部 285 個值亦然；
+- 與 `dissect.database` 自有的 SQLite 與 WAL 讀取器比較：比較的全部 1,255 個值皆一致；
+- 與 Plaso 的 `windows_timeline` 剖析器比較：其 33 個應用程式使用中事件的開始時間、應用程式與持續時間
+  皆相同，其他 44 個事件的開始時間、顯示名稱與描述亦相同（讀取的是不含設定活動的複本，因為這些活動的
+  base64 酬載會使 Plaso 的查詢中止）。
+
+另外也以 `sqlite3` 讀取了博物館資料庫 `-wal` 檔案的每一個已認可狀態（分別為 57 次與 146 次認可）：其中
+沒有任何活動被刪除，Juntei 也未復原任何活動。記錄檔保留的較舊資料列版本，是仍在資料表中之活動的較早
+狀態。在合成資料庫中，已刪除的活動與已上傳的作業，正是 Juntei 復原的兩個資料列。
+
 ## Internet Explorer 與舊版 Edge（WebCache） { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` 使用 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)
@@ -129,6 +146,16 @@ Windows 11 索引（`SystemIndex_PropertyStore`，ESE 格式修訂版 110 與 20
 SIDR 比對，Windows 7 三種編碼的字串則與 `esedbexport` 比對。Windows 10 索引的一部分只存在於其分支頁面未指向的
 葉頁面中；兩個工具都讀取了這些頁面，Juntei 亦然。有一個收集器資料行依設計而有所不同：項目一經編目，ESE 就會將
 `Priority` 標示為 NULL，而兩個工具都是從記錄中殘留的位元組印出此值。
+
+`parse-sqlite windows-search` 使用 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 的 SQLite
+讀取器讀取 Windows 11 22H2 及之後版本的 SQLite 索引。它曾在 DFIR Artifact Museum 的 22H2 資料庫組上，與 Python 的
+`sqlite3` 模組（須先註冊收集器的語言定序才能開啟 `Windows-gather.db`），以及依中繼資料列所指名的 variant 型別
+對每一個值進行的獨立解碼進行比較。全部 572 個項目均比對相符，包括全部 20,646 個屬性值與 572 個收集器資料列：
+即 13,536 個 CSV 值與 25,954 個 JSON 值。只讀取 `Windows.db` 的 Fox-IT dissect.target `search` 外掛程式，在 3,736 個
+路徑、大小、類型、摘要與時間上與之一致（誤差在其浮點數轉換所損失的 2 微秒以內）。該外掛程式自己的 SQLite 讀取器
+會略過儲存在 B 樹內部儲存格中的 227 個值，而 SQLite 與 Juntei 都會讀取這些值。一組最新資料列只存在於其預寫式記錄中
+的合成資料庫，其讀取結果與 SQLite 的讀取方式相同，且未變更任何檔案。
+
 ## Outlook { #outlook }
 
 `parse-file outlook` 使用 [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser)

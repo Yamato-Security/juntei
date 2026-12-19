@@ -50,7 +50,8 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   UAL, `$Secure:$SDS`, SAM і Defender, використані під час перевірки.
 - **SIDR** від Stroz Friedberg і `esedbexport` від libyal були незалежними читаннями індексу Windows Search,
   разом із нотатками **esedb-kb** від libyal про його таблиці та опублікованим Microsoft вихідним кодом
-  **Extensible Storage Engine** для формату записів.
+  **Extensible Storage Engine** для формату записів. Модуль **sqlite3** мови Python і плагін `search` з
+  **dissect.target** від Fox-IT були незалежними читаннями його форми SQLite.
 - `fsstat` з **The Sleuth Kit** був еталоном для завантажувальних секторів NTFS томів, створених за допомогою
   `mkntfs`.
 - Деякі інструменти Еріка Ціммермана встановили назви полів і очікування експертів, використані для порівнянь.
@@ -69,6 +70,10 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   еталонну поведінку, орієнтовану на збирання, для кількох артефактів.
 - **Hindsight** від Obsidian Forensics і визначення **SQLiteHunter** від Velocidex слугували еталоном
   для історії, завантажень, файлів cookie та історії форм браузерів.
+- Парсер `windows_timeline` від **Plaso**, визначення ActivitiesCache у **SQLiteHunter** від Velocidex і
+  плагін activitiescache від **dissect.target** слугували еталоном для бази даних часової шкали Windows,
+  а Plaso і dissect.database — незалежними прочитаннями; DFIR Artifact Museum надав свої публічні тестові
+  бази даних.
 - **rifiuti2** Абеля Чеунга разом з документацією обох форматів у **dtformats** від libyal слугував
   еталоном для файлів `$I` і INFO2 кошика.
 - **bmc-tools** від ANSSI та бюлетень CERT-FR про цей формат, **RdpCacheStitcher** від BSI, артефакт RDPCache
@@ -82,13 +87,22 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 авторам криміналістичних досліджень AppCompatCache, Amcache, SRUM, Prefetch, реєстру та NTFS, завдяки яким
 ці артефакти стали зрозумілими для практиків.
 
+Аналіз групової політики спирається на специфікації Microsoft
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) і
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## Тестові докази { #test-evidence }
 
 Публічні докази з
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) Ендрю Ратбана, NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, wddh-parser від Orange Cyberdefense, репозиторіїв тестів парсерів та інших колекцій із належним ліцензуванням роблять можливим
 регресійне тестування на реальних даних Windows. Juntei зберігає примітки щодо авторства та ліцензій поруч із
-включеними тестовими файлами.
+включеними тестовими файлами. База даних контролера домену походить із кейсу
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) Джеймса Сміта;
+DFIR Artifact Museum поширює її з його дозволу.
 
 ## Учасники { #contributors }
 

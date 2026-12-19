@@ -25,7 +25,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` | [ユーザーアクセスログ (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer と従来の Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search のインデックス](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 から Windows 11 21H2 まで) | [Windows Search のインデックス](../artifacts/windows-search.md) |
+
+`parse-ese` コマンドは、ダーティなデータベースの隣にあるトランザクション ログをメモリ上で再生します。`juntei ese-recover -f <FILE> -o <FILE>` は、他のツールのために、ダーティなデータベースの復旧済みコピーを書き出します。詳しくは [ESE ログの再生](ese-recover.md) を参照してください。
 
 ## [ファイルコマンド](execution.md) { #file-commands }
 
@@ -33,6 +35,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender の検出履歴](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Defender 隔離ツリーまたはエントリ | [Defender 隔離](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [グループポリシーのファイル](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK ショートカット](../artifacts/lnk.md) |
@@ -65,6 +68,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [監査ポリシー](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft オフィス](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage、RecentApps およびタスクバー ピン](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [レジストリに残るグループポリシーの状態](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [アプリケーション履歴](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [最近使用したリスト](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (ユーザー名には `SAM`、`SOFTWARE` を使用) | [BAM および DAM](../artifacts/bam.md) |
@@ -89,7 +93,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | コマンド | 入力アーティファクト | 詳細ガイド |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (`-wal` ファイルを含む) | [Windows タイムライン](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web ブラウザ](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 以降) | [Windows Search のインデックス](../artifacts/windows-search.md) |
 
 ## ソースの種類とフォーマットの変更 { #source-types-and-format-changes }
 
@@ -100,6 +106,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 ## [Persistence Hunter](persistence-hunter.md) { #persistence-hunter }
 
 `juntei persistence-hunter` は複数のソース形式をハントするため、トップレベルの分析コマンドです。これは、`parse-registry persistence` の完全な構成インベントリを 131 チェック、許可/ブロック分類、ペイロード メタデータ、カバレッジ、およびタイムスタンプ相関で補完します。
+
+## [グループ ポリシー分析](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` は、ドメイン コントローラーのデータベースから、利用できる場合は SYSVOL と収集済みのコンピューターも使って、グループ ポリシーをオフラインで再構築します。GPO とその変更、リンク、アクセス許可、WMI フィルター、各 GPO の適用対象、SYSVOL フォルダー内の設定、および各コンピューターが適用したと記録している内容がわかります。
 
 ## [イベントログのカービング](carve-evtx.md) { #event-log-carving }
 
@@ -117,6 +127,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

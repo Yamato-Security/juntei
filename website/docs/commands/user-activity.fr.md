@@ -5,10 +5,17 @@ la ruche SOFTWARE, facultative, enrichit les noms de comptes et de réseaux Wi-F
 journalisation des accès utilisateur de Windows Server (`Current.mdb`, `{GUID}.mdb` et `SystemIdentity.mdb`)
 sont, elles aussi, des bases de données ESE, tout comme `WebCacheV01.dat`, où Internet Explorer et l'ancien Edge
 conservent leur historique, leurs téléchargements, leurs cookies et leur cache, et `Windows.edb`, l'index de
-Windows Search.
+Windows Search jusqu'à Windows 11 21H2 (l'index SQLite de 22H2 et des versions ultérieures est lu par
+[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+
+Une base de données copiée depuis un système en cours d'exécution est généralement dans un état « dirty » : ses
+modifications les plus récentes ne se trouvent encore que dans ses journaux de transactions. Par défaut, chaque
+commande `parse-ese` rejoue en mémoire les journaux situés à côté d'une base de données « dirty », sans modifier aucun
+fichier, et indique ce qu'elle a rejoué ; `--no-log-replay` lit la base de données telle quelle.
+[`ese-recover`](ese-recover.md) écrit une copie récupérée. Voir [Rejeu des journaux ESE](ese-recover.md).
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -19,7 +26,7 @@ Commands:
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
-  windows-search  Parse Windows Search indexes (Windows.edb)
+  windows-search  Parse Windows Search indexes of Windows 7 to Windows 11 21H2 (Windows.edb)
 
 Options:
   -h, --help  Print help
@@ -28,7 +35,7 @@ Options:
 ## `parse-ese srum` { #parse-ese-srum }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -38,6 +45,7 @@ Input:
   -d, --directory <DIR>  Directory to search recursively for SRUM databases (SRUDB.dat)
   -f, --file <FILE>      File path to one SRUM database (SRUDB.dat)
   -r, --software <FILE>  The SOFTWARE hive, for account and Wi-Fi names (default: config/SOFTWARE of the same Windows, or a SOFTWARE next to the database)
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (SRU*.log, SRU.chk)
 
 Output:
   -o, --output <PATH>        Save every entry: a directory of CSV tables, or a file (json, jsonl; with -d a directory with one file per database)
@@ -63,7 +71,7 @@ Voir [SRUM](../artifacts/srum.md).
 ## `parse-ese ual` { #parse-ese-ual }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -72,6 +80,7 @@ Usage:
 Input:
   -d, --directory <DIR>  Directory to search recursively for UAL databases (Current.mdb, {GUID}.mdb, SystemIdentity.mdb)
   -f, --file <FILE>      File path to one UAL database (role names come from the SystemIdentity.mdb next to it)
+      --no-log-replay    Read dirty databases as they are, without replaying their transaction logs (Svc*.log, Svc.chk)
 
 Output:
   -o, --output <PATH>       Save every row: a directory of CSV tables, or a file (json, jsonl)
@@ -96,7 +105,7 @@ Voir [Journalisation des accès utilisateur (UAL)](../artifacts/ual.md).
 ## `parse-ese webcache` { #parse-ese-webcache }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -104,7 +113,8 @@ Usage:
 
 Input:
   -d, --directory <DIR>  Directory to search recursively for WebCache databases (WebCacheV01.dat)
-  -f, --file <FILE>      File path to one WebCache database (its transaction logs are not read)
+  -f, --file <FILE>      File path to one WebCache database (a dirty one is read with the transaction logs beside it)
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (V01*.log, V01.chk)
 
 Output:
   -o, --output <PATH>       Save every row: a directory of CSV tables, or a file (json, jsonl)
@@ -133,8 +143,9 @@ Usage:
   juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
+      --no-log-replay    Read Windows.edb without replaying transaction logs (.log/.chk or .jtx/.jcp)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file

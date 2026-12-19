@@ -234,7 +234,8 @@ pub fn headers<'a>(labels: impl IntoIterator<Item = &'a str>) -> io::Result<Vec<
 }
 
 /// Rename record fields without interpreting or changing any of their values. Dictionaries
-/// containing registry-value/Zone.Identifier names retain their original keys and spelling.
+/// containing registry-value/Zone.Identifier names, and database columns kept as stored
+/// (`OtherColumns`), retain their original keys and spelling.
 pub fn normalize(value: &mut Value) -> io::Result<()> {
     match value {
         Value::Array(values) => values.iter_mut().try_for_each(normalize),
@@ -242,7 +243,10 @@ pub fn normalize(value: &mut Value) -> io::Result<()> {
             let mut renamed = serde_json::Map::with_capacity(fields.len());
             for (key, mut child) in std::mem::take(fields) {
                 let label = name(&key);
-                if !matches!(label.as_str(), "Details" | "DataRaw" | "ZoneIdentifier") {
+                if !matches!(
+                    label.as_str(),
+                    "Details" | "DataRaw" | "ZoneIdentifier" | "OtherColumns"
+                ) {
                     normalize(&mut child)?;
                 }
                 if renamed.insert(label.clone(), child).is_some() {
@@ -266,7 +270,10 @@ pub fn rename_fields(value: &mut Value) -> io::Result<()> {
             let mut renamed = serde_json::Map::with_capacity(fields.len());
             for (key, mut child) in std::mem::take(fields) {
                 let label = field_name(&key).to_owned();
-                if !matches!(label.as_str(), "Details" | "DataRaw" | "ZoneIdentifier") {
+                if !matches!(
+                    label.as_str(),
+                    "Details" | "DataRaw" | "ZoneIdentifier" | "OtherColumns"
+                ) {
                     rename_fields(&mut child)?;
                 }
                 if renamed.insert(label.clone(), child).is_some() {
@@ -329,7 +336,8 @@ mod tests {
         let mut v = json!({"process_id":42,"details":{"raw_name":"x","ProcessId":"y"},
             "zone_identifier":{"HostUrl":"https://example.test"},
             "registry_values":[{"name":"some_name","raw_data_hex":"00"}],
-            "unknown_flags":["SOME_FLAG"],"data_raw":{"some_key":"00"}});
+            "unknown_flags":["SOME_FLAG"],"data_raw":{"some_key":"00"},
+            "OtherColumns":{"DdsDeviceId":"x"}});
         normalize(&mut v).unwrap();
         assert_eq!(v["ProcessID"], 42);
         assert_eq!(v["Details"]["raw_name"], "x");
@@ -338,6 +346,8 @@ mod tests {
         assert_eq!(v["RegistryValues"][0]["Name"], "some_name");
         assert_eq!(v["UnknownFlags"][0], "SOME_FLAG");
         assert_eq!(v["DataRaw"]["some_key"], "00");
+        // Database columns kept as stored keep their names
+        assert_eq!(v["OtherColumns"]["DdsDeviceId"], "x");
     }
     #[test]
     fn collisions_fail_instead_of_discarding_data() {

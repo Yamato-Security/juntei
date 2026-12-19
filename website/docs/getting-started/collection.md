@@ -19,6 +19,7 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
 | User Access Logging (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer and legacy Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search index | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 to 11 21H2; `Windows.db` and `Windows-gather.db` from 22H2) |
+| Windows Timeline | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` with its `-wal` and `-shm` files |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` before Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, and `.msg` files wherever they were saved |
 | Web browsers | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` and the other browsers' profile folders |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` and other user/system locations |
@@ -27,6 +28,9 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
 | Recycle Bin | `$Recycle.Bin\<SID>\$I*` and `$R*` on every volume (`RECYCLER\<SID>\INFO2` and `D*` on Windows XP and earlier) |
 | ShimCache | `SYSTEM` hive: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender quarantine | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory database (domain controllers) | `C:\Windows\NTDS\ntds.dit` with `edb*.log` and `edb.chk` |
+| SYSVOL (domain controllers) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` on migrated domains) |
+| Group Policy cache and local policy | `C:\Windows\System32\GroupPolicy\` |
 | Machine registry | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | User registry | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -47,16 +51,25 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
 - Collect browser databases with the `-wal` files beside them (`places.sqlite-wal`,
   `cookies.sqlite-wal`): the newest changes, and the older page versions deleted entries are
   recovered from, are only there until the browser checkpoints.
+- Collect `ActivitiesCache.db` with the `ActivitiesCache.db-wal` file beside it. The service keeps
+  the newest activities in the `-wal` file, and on Windows 11 every table can be there while the
+  database file is an empty page.
 - Collect the whole `WebCache` folder: Windows keeps `WebCacheV01.dat` open while the user is
   logged on, and its newest changes are only in the `V01*.log` transaction logs, which Juntei does
   not replay.
 - Collect Windows Search's whole `Applications\Windows` folder from an image, a volume shadow
   copy, or after stopping the `WSearch` service: `Windows.edb` is open while the service runs, and
-  its newest changes are only in the `MSS*.log` transaction logs, which Juntei does not replay.
+  its newest changes are only in the `MSS*.log` transaction logs, which Juntei does not replay. On
+  Windows 11 22H2 and later, the newest changes of `Windows.db` and `Windows-gather.db` are in
+  their `-wal` files, which Juntei reads: collect them too.
 - Collect Outlook's OST and PST files with Outlook closed, or from a disk image or a volume shadow
   copy: Outlook keeps them open while it runs. Look for PSTs beyond the default folders too: users
   move archives to other folders, drives and file shares.
 - Collect the whole Defender `Quarantine` tree so Entries, ResourceData, and Resources can be matched.
+- Collect a domain controller's whole NTDS folder (`ntds.dit`, every `edb*.log` and `edb.chk`) at
+  one point in time, with SYSVOL from the same domain controller. The database's newest changes
+  can be only in the logs, which Juntei searches but does not replay: see
+  [A dirty database](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Live-system cautions
 

@@ -6,7 +6,7 @@ menggunakan kontainer compound-file; Jump List kustom menggunakan tata letak bin
 Keduanya termasuk dalam perintah artefak yang sama.
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -15,6 +15,7 @@ Usage:
 Commands:
   defender-history     Parse Defender detection history
   defender-quarantine  Parse Defender quarantine
+  group-policy         Read cached, local and SYSVOL Group Policy files
   help                 Print this message or the help of the given subcommand(s)
   iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists           Parse Jump Lists
@@ -32,7 +33,7 @@ Options:
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -66,7 +67,7 @@ Satu catatan per resource dari setiap deteksi, termasuk ancaman yang tidak perna
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -98,6 +99,41 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 Ekstraksi mempertahankan stream keamanan biner dan juga membuat laporan `.security_descriptor.txt` yang mudah dibaca berisi
 kepemilikan, izin, dan SDDL. Lihat [Karantina Defender](../artifacts/defender-quarantine.md).
 
+## `parse-file group-policy` { #parse-file-group-policy }
+
+[Berkas Kebijakan Grup](../artifacts/group-policy.md#files) — Kebijakan lokal, templat dalam cache, pengaturan registri, templat keamanan, preferensi, dan pendaftaran skrip
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file group-policy <INPUT> [OPTIONS]
+
+Read GPT.ini, Registry.pol, GptTmpl.inf, preference XML, policy comments and script registrations.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Group Policy evidence
+  -f, --file <FILE>      Path to one input file
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. With -t and without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```shell
+juntei parse-file group-policy -d evidence/ -o GroupPolicy.csv
+juntei parse-file group-policy -f Registry.pol -t jsonl
+```
+
 ## `parse-file iis` { #parse-file-iis }
 
 Setiap permintaan IIS W3C dibaca sesuai header bidang yang berlaku saat itu. Waktu menggunakan UTC. Jalur dan kueri mempertahankan pengodean aslinya. Berkas sumber dan nomor baris menunjukkan letak bukti.
@@ -121,6 +157,12 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Pemindaian Sigma opsional mencakup indikator permintaan NemesIIS dan IIS2Bleed. Penjajakan atau percobaan yang gagal juga bisa memicu peringatan. Periksa status HTTP dan bukti pada endpoint untuk memastikan eksekusi kode. `--sigma-rules` juga memuat aturan korelasi Sigma. Korelasi IIS2Bleed bawaan memberi peringatan saat permintaan nama pendek 8.3 diikuti respons rentang byte ke klien yang sama. Juntei mencocokkan permintaan berdasarkan server dan situs. Jika IIS tidak mencatat kolom tersebut, kelompokkan semua log hasil rotasi dari setiap situs dalam direktori tersendiri.
 
+[Aturan IIS bersama](https://github.com/Yamato-Security/iis-sigma-rules) mencari tanda injeksi SQL, skrip lintas situs, injeksi perintah sistem operasi, penelusuran direktori, dan pemalsuan permintaan sisi server pada URI yang telah didekode. Enam aturan pemeriksa muatan mengabaikan respons `404` biasa. Jika muatan cocok, aturan tetap memberi peringatan untuk `404.5`, `404.11`, `404.18`, dan `404.19` karena filter permintaan IIS mungkin telah memblokir percobaan tersebut. Pertahankan `sc-substatus` saat mengekspor log. Log W3C standar tidak memuat isi permintaan POST.
+
+Aturan ini juga mendeteksi pola perutean ProxyShell di Exchange, POST yang tidak lazim ke sumber daya statis Exchange, indikasi ToolShell di SharePoint, pencarian nama berkas 8.3 dengan karakter pengganti, dan POST ke endpoint Bash F5 iControl dari log IIS. Pertahankan `cs-uri-query` dan `cs(Referer)` jika tersedia.
+
+Aturan lain menandai permintaan ke jalur sensitif, penelusuran paksa, skrip dalam folder unggahan, dan agen pengguna pemindai. Respons `304` tidak menyertakan isi berkas. Operasi `PUT` yang berhasil ke jalur skrip lebih diprioritaskan daripada `MOVE` atau `COPY` melalui WebDAV. Periksa aktivitas berkas untuk mengetahui tujuan operasi. Aturan penebakan kata sandi mendeteksi sedikitnya 20 kegagalan masuk IIS dari satu klien pada situs yang sama dalam lima menit.
+
 Aturan CVE-2026-105519 menggabungkan `cs-uri-stem` dan `cs-uri-query` untuk mencari pola penelusuran direktori di batas jalur dan kueri. Aturan ini juga menandai upaya yang menghasilkan respons kesalahan dari server. Respons `200` saja tidak membuktikan bahwa pemeriksaan otorisasi berhasil dilewati.
 
 Juntei melewati lalu lintas IIS yang teridentifikasi sebagai FTP, SMTP, atau NNTP. Karena server yang sibuk dapat mencatat jutaan permintaan, [`super-timeline`](super-timeline.md) secara default hanya menambahkan peringatan Sigma; gunakan `--include-iis-requests` untuk menambahkan semua permintaan.
@@ -130,7 +172,7 @@ Juntei melewati lalu lintas IIS yang teridentifikasi sebagai FTP, SMTP, atau NNT
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -164,7 +206,7 @@ Lihat [Jump Lists](../artifacts/jump-lists.md).
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -198,7 +240,7 @@ Lihat [Pintasan LNK](../artifacts/lnk.md).
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -263,7 +305,7 @@ Tanpa `-o`, tentukan `-t` untuk menulis rekaman ke stdout; tanpa kedua opsi ters
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -299,7 +341,7 @@ Lihat [Prefetch](../artifacts/prefetch.md).
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -335,7 +377,7 @@ Lihat [Cache Bitmap RDP](../artifacts/rdp-cache.md).
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

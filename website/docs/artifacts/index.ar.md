@@ -8,6 +8,7 @@
 
 | سؤال التحقيق | ابدأ من هنا | أكّد باستخدام |
 |---|---|---|
+| ما النهج الذي ربما وزّع برنامجًا نصيًا لبدء التشغيل على هذا الحاسوب؟ | [حالة نهج المجموعة في السجل](group-policy.md#registry) | [ملفات نهج المجموعة](group-policy.md#files), [Prefetch](prefetch.md) |
 | ما أسطر أوامر PowerShell التي حُفظت؟ | [سجل PowerShell](powershell-history.md) | سجلات أحداث PowerShell، بيانات مراقبة العمليات، Prefetch |
 | هل شُغّل هذا الملف التنفيذي؟ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)، [SRUM](srum.md)، سجلات الأحداث |
 | هل كان هذا الملف موجودًا في أي وقت؟ | [Amcache](amcache.md)، [$MFT](mft.md) | [دفتر يومية USN](usn-journal.md)، [$I30](i30.md)، [فهرس Windows Search](windows-search.md)، ShimCache |
@@ -17,12 +18,14 @@
 | ما الاسم أو الطابع الزمني الذي كان موجودًا قبل تغيير البيانات الوصفية؟ | [$LogFile](logfile.md) | [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md)، [$I30](i30.md) |
 | من يملك الملف، ومن يحق له تغييره؟ | [$Secure:$SDS](secure-sds.md) مع [$MFT](mft.md) | [SAM](sam.md)، سجلات أحداث Security |
 | على أي وحدة تخزين كان هدف اختصار أو ملف Prefetch؟ | [$Boot](boot.md) | [LNK](lnk.md)، [Prefetch](prefetch.md)، [أجهزة USB](usb.md) |
-| ماذا فتح المستخدم؟ | [Jump Lists](jump-lists.md)، [LNK](lnk.md)، [RecentDocs](recentdocs.md) | SRUM، Prefetch |
+| ماذا فتح المستخدم؟ | [Jump Lists](jump-lists.md)، [LNK](lnk.md)، [RecentDocs](recentdocs.md) | [المخطط الزمني لـ Windows](activities-cache.md)، SRUM، Prefetch |
+| ما البرامج والملفات التي فتحها المستخدم، وكم من الوقت استُخدمت البرامج؟ | [المخطط الزمني لـ Windows](activities-cache.md) | [Prefetch](prefetch.md)، [UserAssist](userassist.md)، [Jump Lists](jump-lists.md)، [LNK](lnk.md) |
 | هل نقل برنامج ما كمية كبيرة من البيانات؟ | [SRUM](srum.md) | الجدار الناري، أو الوكيل (proxy)، أو DNS، أو الحزم، أو بيانات EDR |
 | ما مواقع الويب التي زارها المستخدم، وماذا نزّل؟ | [متصفحات الويب](browser.md)، [Internet Explorer وEdge القديم](webcache.md) | سجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN، وDefender، وSRUM |
 | مع من تبادل المستخدم رسائل البريد الإلكتروني، وماذا أُرفق بها؟ | [Outlook](outlook.md) | سجلات خادم البريد وبوابة البريد، و`$MFT` ودفتر يومية USN، وDefender، وLNK وJump Lists |
 | ما العملاء والحسابات التي استخدمت هذا الخادم، وفي أي أيام؟ | [تسجيل وصول المستخدمين (UAL)](ual.md) | سجلات أحداث Security، وسجلات SMB وRDP، وسجلات الجدار الناري |
 | ماذا رأى المستخدم على أجهزة الكمبيوتر التي وصل إليها عبر سطح المكتب البعيد؟ | [ذاكرة التخزين المؤقت لصور RDP النقطية](rdp-cache.md) | [الوصول عن بُعد (جهة المستخدم)](remote-access.md)، و[Jump Lists](jump-lists.md)، وأحداث تسجيل الدخول على أجهزة الكمبيوتر البعيدة، و[UAL](ual.md) |
+| هل دفع GPO مهامّ مجدولة أو برامج نصية أو مسؤولين إلى أجهزة كمبيوتر كثيرة، وإلى أيها؟ | [نهج المجموعة في Active Directory](group-policy-ad.md) | سجلات أحداث نهج المجموعة على أجهزة الكمبيوتر، [ذاكرة التخزين المؤقت لجدولة المهام](taskcache.md)، [الخدمات](services.md)، [SAM](sam.md) |
 | هل جرى تكوين آلية استمرارية؟ | [الخدمات](services.md)، [TaskCache](taskcache.md)، [سجل Windows](registry.md) | سجلات الأحداث، Prefetch، `$MFT` |
 | ما الذي اكتشفه Defender، وماذا فعل حياله؟ | [سجل اكتشافات Defender](defender-history.md) | [حجر Defender](defender-quarantine.md)، سجلات الأحداث |
 | ما الذي أزاله Defender؟ | [حجر Defender](defender-quarantine.md) | سجلات الأحداث، `$MFT`، دفتر يومية USN |

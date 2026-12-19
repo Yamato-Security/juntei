@@ -8,6 +8,7 @@ Windows зберігає сліди, що перетинаються, у фай�
 
 | Запитання розслідування | Почніть тут | Підтвердьте за допомогою |
 |---|---|---|
+| Яка політика могла розгорнути сценарій запуску на цьому комп’ютері? | [Стан групової політики в реєстрі](group-policy.md#registry) | [Файли групової політики](group-policy.md#files), [Prefetch](prefetch.md) |
 | Які командні рядки PowerShell було збережено? | [Історія PowerShell](powershell-history.md) | Журнали подій PowerShell, телеметрія процесів, Prefetch |
 | Чи запускався цей виконуваний файл? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), журнали подій |
 | Чи був цей файл колись присутній? | [Amcache](amcache.md), [$MFT](mft.md) | [Журнал USN](usn-journal.md), [$I30](i30.md), [Індекс Windows Search](windows-search.md), ShimCache |
@@ -17,12 +18,14 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Яке ім'я або часова позначка існували до зміни метаданих? | [$LogFile](logfile.md) | [$MFT](mft.md), [журнал USN](usn-journal.md), [$I30](i30.md) |
 | Кому належить файл і хто може його змінювати? | [$Secure:$SDS](secure-sds.md) разом із [$MFT](mft.md) | [SAM](sam.md), журнали подій Security |
 | На якому томі була ціль ярлика або файлу Prefetch? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [пристрої USB](usb.md) |
-| Що відкривав користувач? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| Що відкривав користувач? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Часова шкала Windows](activities-cache.md), SRUM, Prefetch |
+| Які програми й файли відкривав користувач і як довго використовувалися програми? | [Часова шкала Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Чи передавала програма великий обсяг даних? | [SRUM](srum.md) | Телеметрія брандмауера, проксі, DNS, пакетів або EDR |
 | Які вебсайти відвідував користувач і що він завантажував? | [Веб-браузери](browser.md), [Internet Explorer і застарілий Edge](webcache.md) | Журнали проксі та DNS, `$MFT` і журнал USN, Defender, SRUM |
 | З ким користувач обмінювався електронними листами і що було у вкладеннях? | [Outlook](outlook.md) | Журнали поштового сервера та поштового шлюзу, `$MFT` і журнал USN, Defender, LNK і Jump Lists |
 | Які клієнти й облікові записи використовували цей сервер і в які дні? | [Журналювання доступу користувачів (UAL)](ual.md) | Журнали подій Security, журнали SMB і RDP, журнали брандмауера |
 | Що бачив користувач на комп'ютерах, до яких підключався через віддалений робочий стіл? | [Кеш растрових зображень RDP](rdp-cache.md) | [Віддалений доступ (з боку користувача)](remote-access.md), [Jump Lists](jump-lists.md), події входу на віддалених комп'ютерах і [UAL](ual.md) |
+| Чи розгорнув GPO завдання, скрипти або адміністраторів на багатьох комп'ютерах і на яких саме? | [Групові політики в Active Directory](group-policy-ad.md) | Журнали подій групової політики на комп'ютерах, [Кеш планувальника завдань](taskcache.md), [Служби](services.md), [SAM](sam.md) |
 | Чи було налаштовано закріплення? | [Служби](services.md), [TaskCache](taskcache.md), [Реєстр](registry.md) | Журнали подій, Prefetch, `$MFT` |
 | Що виявив Defender і що він із цим зробив? | [Історія виявлень Defender](defender-history.md) | [Карантин Defender](defender-quarantine.md), журнали подій |
 | Що видалив Defender? | [Карантин Defender](defender-quarantine.md) | Журнали подій, `$MFT`, журнал USN |

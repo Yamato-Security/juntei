@@ -19,6 +19,7 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
 | Journalisation des accès utilisateur (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer et l'ancien Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Index de Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (de Windows 7 à 11 21H2 ; `Windows.db` et `Windows-gather.db` à partir de 22H2) |
+| Chronologie Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` avec ses fichiers `-wal` et `-shm` |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` avant Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, et les fichiers `.msg` où qu'ils aient été enregistrés |
 | Navigateurs web | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` et les dossiers de profil des autres navigateurs |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` et d'autres emplacements utilisateur/système |
@@ -27,6 +28,9 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
 | Corbeille | `$Recycle.Bin\<SID>\$I*` et `$R*` sur chaque volume (`RECYCLER\<SID>\INFO2` et `D*` sous Windows XP et versions antérieures) |
 | ShimCache | Ruche `SYSTEM` : `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Quarantaine Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Base de données Active Directory (contrôleurs de domaine) | `C:\Windows\NTDS\ntds.dit` avec `edb*.log` et `edb.chk` |
+| SYSVOL (contrôleurs de domaine) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` sur les domaines migrés) |
+| Cache de stratégie de groupe et stratégie locale | `C:\Windows\System32\GroupPolicy\` |
 | Registre de la machine | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Registre de l'utilisateur | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -48,17 +52,25 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
   `cookies.sqlite-wal`) : les modifications les plus récentes, ainsi que les versions antérieures des pages à partir
   desquelles les entrées supprimées sont récupérées, ne s'y trouvent que jusqu'au prochain point de contrôle du
   navigateur.
+- Collectez `ActivitiesCache.db` avec le fichier `ActivitiesCache.db-wal` situé à côté. Le service conserve les
+  activités les plus récentes dans le fichier `-wal`, et sous Windows 11 toutes les tables peuvent s'y trouver
+  alors que le fichier de base de données n'est qu'une page vide.
 - Collectez l'intégralité du dossier `WebCache` : Windows garde `WebCacheV01.dat` ouvert tant que l'utilisateur a
   une session ouverte, et ses modifications les plus récentes ne se trouvent que dans les journaux de transactions
   `V01*.log`, que Juntei ne rejoue pas.
 - Collectez l'intégralité du dossier `Applications\Windows` de Windows Search à partir d'une image, d'un cliché
   instantané de volume, ou après avoir arrêté le service `WSearch` : `Windows.edb` est ouvert tant que le service
   s'exécute, et ses modifications les plus récentes ne se trouvent que dans les journaux de transactions `MSS*.log`,
-  que Juntei ne rejoue pas.
+  que Juntei ne rejoue pas. Sous Windows 11 22H2 et les versions ultérieures, les modifications les plus récentes de
+  `Windows.db` et de `Windows-gather.db` se trouvent dans leurs fichiers `-wal`, que Juntei lit : collectez-les aussi.
 - Collectez les fichiers OST et PST d'Outlook avec Outlook fermé, ou à partir d'une image disque ou d'un cliché
   instantané de volume : Outlook les garde ouverts tant qu'il s'exécute. Cherchez aussi des PST en dehors des dossiers
   par défaut : les utilisateurs déplacent les archives vers d'autres dossiers, lecteurs et partages de fichiers.
 - Collectez l'intégralité de l'arborescence `Quarantine` de Defender afin que Entries, ResourceData et Resources puissent être mis en correspondance.
+- Collectez l'intégralité du dossier NTDS d'un contrôleur de domaine (`ntds.dit`, chaque `edb*.log` et `edb.chk`)
+  à un même instant, avec SYSVOL provenant du même contrôleur de domaine. Les modifications les plus récentes de la
+  base de données peuvent ne se trouver que dans les journaux, que Juntei explore mais ne rejoue pas : consultez
+  [Une base de données « dirty »](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Précautions sur un système actif { #live-system-cautions }
 

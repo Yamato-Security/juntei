@@ -15,8 +15,9 @@
 | SRUM | `parse-ese srum` | 各應用程式／使用者的網路與資源使用情形 | 通常為彙總資料；無法作為封包或目的地層級的證明 |
 | 使用者存取記錄 (UAL) | `parse-ese ual` | 哪些用戶端位址與帳戶在哪幾天使用了 Windows Server 的角色（檔案共用、Active Directory、DHCP、IIS） | 要求以天為單位計數，而非逐筆記錄；位址可能是 NAT 或 Proxy；dirty 的 `Current.mdb` 會缺少最新的變更 |
 | Internet Explorer 與舊版 Edge（WebCache） | `parse-ese webcache` | 造訪過的網頁與在檔案總管中開啟的本機檔案、下載的檔案及其來源、Cookie、快取的檔案及其 HTTP 標頭 | 一筆歷程記錄項目是一個 URL 及其最後一次造訪，而非每一次造訪；不會復原已刪除的項目；dirty 的資料庫會缺少最新的變更 |
-| Windows Search 索引 | `parse-ese windows-search` | 索引子讀取過的每一個檔案、資料夾、電子郵件與網頁，連同其路徑、大小、擁有者、檔案時間、建立索引的時間、標題、作者、文字摘錄與電腦名稱；自上次編目以來已刪除的項目 | 這些時間是索引子複製的副本；索引顯示的是索引子曾讀取某個項目，而非使用者曾開啟它；dirty 的資料庫會缺少最新的變更；不會讀取 Windows 11 22H2 及之後版本的 SQLite 索引 |
+| Windows Search 索引 | `parse-ese windows-search`（`Windows.edb`）、`parse-sqlite windows-search`（`Windows.db`，Windows 11 22H2 及之後版本） | 索引子讀取過的每一個檔案、資料夾、電子郵件與網頁，連同其路徑、大小、擁有者、檔案時間、建立索引的時間、標題、作者、文字摘錄與電腦名稱；自上次編目以來已刪除的項目 | 這些時間是索引子複製的副本；索引顯示的是索引子曾讀取某個項目，而非使用者曾開啟它；dirty 的 `Windows.edb` 會缺少其交易記錄檔中的變更，而未連同其 `-wal` 檔案一起收集的 SQLite 資料庫會缺少其最新的變更 |
 | 網頁瀏覽器（Chromium 與 Firefox 系列） | `parse-sqlite browser` | 造訪過的網頁及造訪方式、下載的檔案及其來源、Cookie、在網頁表單中輸入的值；復原已刪除的造訪、下載與表單項目 | 一次造訪可能是重新導向、框架或其他程式開啟的網頁；Chromium 的 Cookie 值經過加密；瀏覽器將已刪除的項目清零或執行檢查點後，這些項目即無法復原 |
+| Windows 時間軸（`ActivitiesCache.db`） | `parse-sqlite activities-cache` | 使用者開啟的應用程式與檔案、應用程式的使用時間長度、複製與貼上，以及同步的剪貼簿文字，皆依帳戶區分；復原待上傳的作業與已刪除的活動 | 活動可能是從該帳戶的其他裝置同步而來；只有會回報活動的應用程式才會記下其開啟的檔案；記錄約在 30 天後到期（複製與貼上為 7 天） |
 | Outlook（PST、OST、MSG、OFT） | `parse-file outlook` | 電子郵件及其寄件者、收件者、時間與附件；連絡人、行事曆項目與工作；資料夾、隱藏的設定項目，以及依原樣儲存的每一個屬性 | 寄件者的地址可能遭偽造；已不在任何資料夾中的項目不會被復原；尚不讀取離線通訊錄、自動完成與其他 Outlook 檔案 |
 | LNK 捷徑 | `parse-file lnk` | 開啟過的目標、參數、磁碟區、共用資料夾、來源機器 | 即使目標從未執行，也可以建立捷徑 |
 | Jump Lists | `parse-file jump-lists` | 應用程式開啟過的項目、釘選、使用情形與內嵌的 LNK 資料 | 行為與保留方式因應用程式而異 |
@@ -50,6 +51,8 @@
 | SAM | `parse-registry sam` | 本機帳戶、旗標、RID、登入／密碼中繼資料 | 僅限本機帳戶；最後登入值並非完整的登入歷程 |
 | LSA 機密資訊 | `parse-registry lsa-secrets` | LSA 持有哪些機密資訊（自動登入、服務帳戶、電腦帳戶）及其設定時間；使用中的快取網域登入 | 只有名稱與時間，不解密任何內容；即使沒有自動登入，也會存在 `DefaultPassword` |
 | 稽核原則 | `parse-registry auditpol` | 系統被設定為記錄哪些安全性事件，從而得知哪些事件的缺席不具意義 | 這是登錄區最後一次寫入時的原則；變更會由事件 4719 記錄 |
+| 群組原則檔案 | `parse-file group-policy` | 本機原則、快取範本、登錄設定、安全性範本、喜好設定及指令碼登錄資訊 | 本機快取不完整時，Windows 仍可能保留連結。指令碼已登錄並不能證明它曾執行。 |
+| 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
 ## 收集資料的類型 { #collection-types }

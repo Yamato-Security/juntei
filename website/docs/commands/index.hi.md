@@ -28,7 +28,11 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer और लेगेसी Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search इंडेक्स](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 से Windows 11 21H2 तक) | [Windows Search इंडेक्स](../artifacts/windows-search.md) |
+
+`parse-ese` commands dirty database के पास मौजूद transaction logs को मेमोरी में replay करते हैं।
+`juntei ese-recover -f <FILE> -o <FILE>` अन्य tools के लिए dirty database की recover की गई copy लिखता है।
+[ESE लॉग रीप्ले](ese-recover.md) देखें।
 
 ## [फ़ाइल कमांड](execution.md) { #file-commands }
 
@@ -36,6 +40,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender पहचान इतिहास](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Defender क्वारंटीन tree या entry | [Defender क्वारंटीन](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [समूह नीति की फ़ाइलें](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK शॉर्टकट](../artifacts/lnk.md) |
@@ -68,6 +73,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [ऑडिट नीति](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps और Taskbar पिन](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [रजिस्ट्री में समूह नीति की स्थिति](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [ऐप्लिकेशन इतिहास](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [हाल में उपयोग की गई (MRU) सूचियाँ](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (उपयोगकर्ता नामों के लिए `SAM`, `SOFTWARE` के साथ) | [BAM / DAM](../artifacts/bam.md) |
@@ -92,7 +98,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | Command | Input आर्टिफ़ैक्ट | विस्तृत मार्गदर्शिका |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (उसकी `-wal` file के साथ) | [Windows टाइमलाइन](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [वेब ब्राउज़र](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 और बाद के संस्करण) | [Windows Search इंडेक्स](../artifacts/windows-search.md) |
 
 ## स्रोत types और format में बदलाव { #source-types-and-format-changes }
 
@@ -110,6 +118,10 @@ parser options को आर्टिफ़ैक्ट नाम के बा�
 command है। यह `parse-registry persistence` की पूर्ण configuration inventory को
 131 checks, allow/block वर्गीकरण, payload metadata, coverage और timestamp correlation के साथ पूरक बनाता है।
 
+## [समूह नीति विश्लेषण](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` किसी domain controller के database से समूह नीति को offline दोबारा बनाता है, और उपलब्ध होने पर SYSVOL और संग्रहित computers का भी उपयोग करता है: GPOs और उनके बदलाव, links, permissions और WMI filters, हर GPO किन पर लागू होता है, उसके SYSVOL folder की settings, और हर computer के अनुसार उसने क्या लागू किया।
+
 ## [इवेंट लॉग कार्विंग](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` किसी लॉग को क्लियर या डिलीट किए जाने के बाद बचे इवेंट लॉग चंक को डिस्क इमेज, खाली स्थान, पेजफ़ाइल या मेमोरी इमेज से पुनर्प्राप्त करता है, और Hayabusa के लिए हर चैनल का एक `.evtx` लॉग लिखता है। NTFS डिस्क इमेज पर यह लाइव लॉग के चंक छोड़ देता है और डिलीट किए गए लॉग को `$MFT` से दोबारा बनाता है।
@@ -126,6 +138,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

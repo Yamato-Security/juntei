@@ -33,9 +33,11 @@ UAL mantiene abiertas las bases de datos: recopile todo el directorio `Sum` con 
 desde una instantánea del volumen.
 
 !!! warning "Bases de datos sucias"
-    `Current.mdb` suele estar sucio (dirty) cuando se recopila de un servidor en ejecución. Juntei lo lee
-    tal como se recopiló e informa de ello, pero no reproduce `Svc*.log`: falta la actividad que solo
-    existe en los registros de transacciones.
+    `Current.mdb` suele estar sucio (dirty) cuando se recopila de un servidor en ejecución. Juntei
+    reproduce `Svc*.log` y `Svc.chk` en memoria cuando están junto a él, sin modificar ningún archivo, e
+    informa de ello. Cuando faltan los registros o se rechaza la reproducción, lee la base de datos tal
+    como se recopiló e informa de ello: falta la actividad que solo existe en los registros de
+    transacciones. Consulte [Reproducción de registros de ESE](../commands/ese-recover.md).
 
 ## Precauciones para el analista { #analyst-cautions }
 
@@ -47,8 +49,8 @@ desde una instantánea del volumen.
 - Analice todas las bases de datos del directorio `Sum`: el mismo cliente puede tener filas en
   `Current.mdb` y en el `{GUID}.mdb` de su año.
 - La ausencia de filas no demuestra que nada se conectara: UAL se puede desactivar (`Disable-Ual`, o
-  deteniendo el servicio User Access Logging), y a una base de datos sucia le faltan sus cambios más
-  recientes.
+  deteniendo el servicio User Access Logging), y a una base de datos sucia leída sin sus registros le
+  faltan sus cambios más recientes.
 - Sin `SystemIdentity.mdb`, `RoleName` procede de los nombres que Windows Server da a sus roles.
 - Un `LastAccess` igual a cero o no válido no determina el año. Juntei utiliza entonces un `InsertDate` válido y después los metadatos de la base anual; si no hay un año válido, conserva `DayOfYear`.
 - Los totales del resumen suman todas las filas de origen. `Current.mdb`, las bases anuales y las instantáneas pueden solaparse; estos valores no son recuentos de conexiones o inicios de sesión sin duplicados.

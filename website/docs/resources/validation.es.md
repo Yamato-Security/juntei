@@ -124,6 +124,27 @@ y las bases de datos de prueba de historial de formularios de ys-browser-parser.
 habían eliminado entradas: las dos páginas y las dos visitas eliminadas del historial de Firefox 140, con sus horas,
 URL y títulos, y las entradas de formularios eliminadas de las bases de datos de prueba.
 
+## Escala de tiempo de Windows { #windows-timeline }
+
+`parse-sqlite activities-cache` lee `ActivitiesCache.db` con el lector SQLite de
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), aplicando el archivo `-wal`. Se comparó
+en las tres bases de datos públicas del DFIR Artifact Museum (dos de Windows 10 y una de Windows 11, cuyas tablas
+están todas en el archivo `-wal`) y en bases de datos sintéticas:
+
+- con la biblioteca `sqlite3` de Python leyendo una copia de cada base de datos con su archivo `-wal`, y los campos
+  decodificados por separado: coincidieron los 2637 valores de las 84 actividades y los 285 valores de los
+  registros sintéticos;
+- con el lector propio de SQLite y WAL de `dissect.database`: coincidieron los 1255 valores comparados;
+- con el analizador `windows_timeline` de Plaso: sus 33 eventos de aplicaciones en uso tienen las mismas horas de
+  inicio, aplicaciones y duraciones, y sus 44 eventos restantes, las mismas horas de inicio, nombres para mostrar y
+  descripciones (leídos de copias sin las actividades de configuración, cuyas cargas útiles en base64 hacen fallar
+  la consulta de Plaso).
+
+También se leyó con `sqlite3` cada estado confirmado de los archivos `-wal` de las bases de datos del museo (57 y
+146 commits): en ellos no se eliminó ninguna actividad, y Juntei no recupera ninguna. Las versiones anteriores de
+filas que conservan los WAL son estados anteriores de actividades que siguen en la tabla. En la base de datos
+sintética, la actividad eliminada y la operación subida son las dos filas que recupera Juntei.
+
 ## Internet Explorer y Edge heredado (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` lee `WebCacheV01.dat` con
@@ -146,6 +167,17 @@ Windows 10 frente a SIDR, y las cadenas de Windows 7 en sus tres codificaciones 
 índice de Windows 10 solo está en páginas hoja a las que sus páginas de rama no llegan; ambas herramientas las
 leen, y Juntei también. Una columna del recopilador difiere por diseño: ESE marca `Priority` como NULL en cuanto
 se rastrea un elemento, que ambas herramientas imprimen a partir de los bytes que quedan en el registro.
+
+`parse-sqlite windows-search` lee el índice SQLite de Windows 11 22H2 y posteriores con el lector SQLite de
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser). En el par 22H2 del DFIR Artifact Museum se
+comparó con el módulo `sqlite3` de Python, que necesita registrar la intercalación lingüística del recopilador para
+abrir `Windows-gather.db`, y con una decodificación independiente de cada valor según el tipo de variante que nombra
+su fila de metadatos. Coincidieron los 572 elementos, con los 20 646 valores de propiedades y las 572 filas del
+recopilador: 13 536 valores CSV y 25 954 valores JSON. El complemento `search` de dissect.target de Fox-IT, que lee
+solo `Windows.db`, coincidió en 3736 rutas, tamaños, tipos, resúmenes y horas (dentro de los 2 microsegundos que
+pierde su conversión de coma flotante). Su propio lector SQLite omite los 227 valores almacenados en celdas
+interiores del árbol B, que SQLite y Juntei leen. Un par sintético cuyas filas más recientes solo están en sus
+registros de escritura anticipada se leyó como lo lee SQLite, sin modificar ningún archivo.
 
 ## Outlook { #outlook }
 

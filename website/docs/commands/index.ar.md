@@ -31,7 +31,11 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ملف ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ملفات ESE `Current.mdb` و`{GUID}.mdb` و`SystemIdentity.mdb` | [تسجيل وصول المستخدمين (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ملف ESE `WebCacheV01.dat` | [Internet Explorer وEdge القديم](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ملف ESE `Windows.edb` | [فهرس Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ملف ESE `Windows.edb` ‏(من Windows 7 حتى Windows 11 21H2) | [فهرس Windows Search](../artifacts/windows-search.md) |
+
+تعيد أوامر `parse-ese` تشغيل سجلات المعاملات الموجودة بجانب قاعدة بيانات غير متسقة في الذاكرة.
+ويكتب `juntei ese-recover -f <FILE> -o <FILE>` نسخة مستعادة من قاعدة بيانات غير متسقة لاستخدامها في أدوات
+أخرى. راجع [إعادة تشغيل سجلات ESE](ese-recover.md).
 
 ## [أوامر الملفات](execution.md) { #file-commands }
 
@@ -39,6 +43,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [سجل اكتشافات Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | شجرة حجر Defender أو أحد إدخالاتها | [حجر Defender](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [ملفات نهج المجموعة](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`، `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [اختصارات LNK](../artifacts/lnk.md) |
@@ -71,6 +76,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [نهج التدقيق](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage وRecentApps والعناصر المثبتة على شريط المهام](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [حالة نهج المجموعة في السجل](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [سجل التطبيقات](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [قوائم العناصر المستخدمة مؤخرًا (MRU)](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (مع `SAM` و`SOFTWARE` لأسماء المستخدمين) | [BAM / DAM](../artifacts/bam.md) |
@@ -95,7 +101,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | الأمر | الأثر الرقمي المُدخل | الدليل التفصيلي |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` ‏(مع ملف `-wal` الخاص به) | [المخطط الزمني لـ Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`، `Cookies`، `Web Data`، `places.sqlite`، `cookies.sqlite`، `formhistory.sqlite` | [متصفحات الويب](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`، `Windows-gather.db` ‏(Windows 11 22H2 والإصدارات الأحدث) | [فهرس Windows Search](../artifacts/windows-search.md) |
 
 ## أنواع المصادر وتغييرات التنسيق { #source-types-and-format-changes }
 
@@ -113,6 +121,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 وهو يكمّل الجرد الكامل للتكوين الذي يوفره `parse-registry persistence` بما يلي: 131 فحصًا،
 وتصنيف السماح/الحظر، والبيانات الوصفية للحمولة، والتغطية، والربط بين الطوابع الزمنية.
 
+## [تحليل نهج المجموعة](gpo-analysis.md) { #group-policy-analysis }
+
+يعيد `juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` بناء نهج المجموعة دون اتصال من قاعدة بيانات وحدة تحكم بالمجال، مع SYSVOL وأجهزة الكمبيوتر المجمّعة عند توفرها: كائنات GPO وتغييراتها، وارتباطاتها، وأذوناتها، وعوامل تصفية WMI الخاصة بها، ومن ينطبق عليه كل GPO، والإعدادات الموجودة في مجلده على SYSVOL، وما يذكر كل كمبيوتر أنه طبّقه.
+
 ## [استخلاص سجلات الأحداث](carve-evtx.md) { #event-log-carving }
 
 يستعيد `juntei carve-evtx -f <FILE> -o <RESULTS>` مقاطع سجلات الأحداث التي تبقى بعد مسح ملف سجل أو حذفه، من صورة قرص أو مساحة حرة أو ملف ترحيل الصفحات أو صورة ذاكرة، ويكتب ملف سجل `.evtx` واحدًا لكل قناة لاستخدامه في Hayabusa. وفي صور أقراص NTFS يستبعد مقاطع سجلات الأحداث النشطة ويعيد بناء ملفات السجل المحذوفة من `$MFT`.
@@ -129,6 +141,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

@@ -19,6 +19,7 @@ Juntei аналізує файли, уже зібрані з Windows. Викор
 | Журналювання доступу користувачів (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer і застарілий Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Індекс Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (від Windows 7 до 11 21H2; `Windows.db` і `Windows-gather.db` починаючи з 22H2) |
+| Часова шкала Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` разом із файлами `-wal` і `-shm` |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` до Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, а також файли `.msg`, де б їх не було збережено |
 | Веб-браузери | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` та папки профілів інших браузерів |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` та інші розташування користувача/системи |
@@ -27,6 +28,9 @@ Juntei аналізує файли, уже зібрані з Windows. Викор
 | Кошик | `$Recycle.Bin\<SID>\$I*` і `$R*` на кожному томі (`RECYCLER\<SID>\INFO2` і `D*` у Windows XP і старіших) |
 | ShimCache | Кущ `SYSTEM`: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Карантин Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| База даних Active Directory (контролери домену) | `C:\Windows\NTDS\ntds.dit` разом з `edb*.log` і `edb.chk` |
+| SYSVOL (контролери домену) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` у мігрованих доменах) |
+| Кеш групової політики та локальна політика | `C:\Windows\System32\GroupPolicy\` |
 | Реєстр машини | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Реєстр користувача | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -47,15 +51,23 @@ Juntei аналізує файли, уже зібрані з Windows. Викор
 - Збирайте бази даних браузерів разом із файлами `-wal` поруч із ними (`places.sqlite-wal`,
   `cookies.sqlite-wal`): найновіші зміни, а також старіші версії сторінок, з яких відновлюються видалені
   записи, зберігаються там лише до контрольної точки браузера.
+- Збирайте `ActivitiesCache.db` разом із файлом `ActivitiesCache.db-wal` поруч із ним. Служба тримає
+  найновіші дії у файлі `-wal`, а у Windows 11 там можуть бути всі таблиці, тоді як файл бази даних —
+  порожня сторінка.
 - Збирайте всю папку `WebCache`: Windows тримає `WebCacheV01.dat` відкритим, поки користувач у системі,
   а його найновіші зміни є лише в журналах транзакцій `V01*.log`, які Juntei не відтворює.
 - Збирайте всю папку `Applications\Windows` Windows Search з образу, тіньової копії тому або після зупинки
   служби `WSearch`: `Windows.edb` відкритий, поки служба працює, а його найновіші зміни є лише в журналах
-  транзакцій `MSS*.log`, які Juntei не відтворює.
+  транзакцій `MSS*.log`, які Juntei не відтворює. У Windows 11 22H2 і новіших найновіші зміни `Windows.db`
+  і `Windows-gather.db` є в їхніх файлах `-wal`, які Juntei читає: збирайте їх також.
 - Збирайте файли OST і PST Outlook із закритим Outlook або з образу диска чи тіньової копії тому:
   Outlook тримає їх відкритими, поки працює. Шукайте PST і поза типовими папками: користувачі
   переносять архіви в інші папки, на інші диски та у спільні файлові ресурси.
 - Збирайте все дерево `Quarantine` Defender, щоб можна було зіставити Entries, ResourceData і Resources.
+- Збирайте всю папку NTDS контролера домену (`ntds.dit`, кожен `edb*.log` і `edb.chk`) на один момент часу
+  разом із SYSVOL з того самого контролера домену. Найновіші зміни бази даних можуть бути лише в журналах,
+  у яких Juntei шукає, але які не відтворює: див.
+  [«Брудна» база даних](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Застереження щодо працюючих систем { #live-system-cautions }
 

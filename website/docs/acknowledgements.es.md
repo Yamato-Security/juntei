@@ -57,7 +57,9 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   independientes de SRUM, UAL, `$Secure:$SDS`, SAM y Defender que se utilizaron durante la validación.
 - **SIDR** de Stroz Friedberg y `esedbexport` de libyal fueron las lecturas independientes del índice de
   Windows Search, junto con las notas **esedb-kb** de libyal sobre sus tablas y el código fuente de
-  **Extensible Storage Engine** publicado por Microsoft para el formato de los registros.
+  **Extensible Storage Engine** publicado por Microsoft para el formato de los registros. El módulo **sqlite3** de
+  Python y el complemento `search` de **dissect.target** de Fox-IT fueron las lecturas independientes de su forma
+  SQLite.
 - `fsstat` de **The Sleuth Kit** fue la referencia para los sectores de arranque NTFS de volúmenes
   creados con `mkntfs`.
 - Algunas de las herramientas de Eric Zimmerman establecieron los nombres de campo y las
@@ -77,6 +79,10 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   prueba o comportamientos de referencia orientados a la recopilación en varios artefactos.
 - **Hindsight** de Obsidian Forensics y las definiciones de **SQLiteHunter** de Velocidex sirvieron de referencia
   para el historial, las descargas, las cookies y el historial de formularios de los navegadores.
+- El analizador `windows_timeline` de **Plaso**, la definición de **SQLiteHunter** de Velocidex para
+  ActivitiesCache y el plugin activitiescache de **dissect.target** sirvieron de referencia para la base de datos
+  de la Escala de tiempo de Windows, con Plaso y dissect.database como lecturas independientes; el DFIR Artifact
+  Museum aportó sus bases de datos de prueba públicas.
 - **rifiuti2** de Abel Cheung sirvió de referencia para los archivos `$I` e INFO2 de la Papelera de reciclaje, junto
   con la documentación **dtformats** de libyal sobre ambos formatos.
 - **bmc-tools** de la ANSSI y su boletín del CERT-FR sobre el formato, **RdpCacheStitcher** del BSI, el artefacto
@@ -92,13 +98,23 @@ de las API. También agradecemos a los autores de las investigaciones forenses s
 Amcache, SRUM, Prefetch, el Registro y NTFS, que han hecho que estos artefactos resulten
 comprensibles para los profesionales.
 
+El análisis de directivas de grupo sigue las especificaciones
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) y
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) de Microsoft.
+
 ## Evidencias de prueba { #test-evidence }
 
 Las evidencias públicas del
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) de Andrew Rathbun, NIST
 CFReDS, Plaso, rifiuti2, Regipy, Artemis, wddh-parser de Orange Cyberdefense, los repositorios de pruebas de analizadores y otras colecciones con
 licencias adecuadas permiten realizar pruebas de regresión con datos reales de Windows. Juntei
-conserva notas de atribución y licencia junto a los archivos de prueba incluidos.
+conserva notas de atribución y licencia junto a los archivos de prueba incluidos. La base de datos del
+controlador de dominio procede de
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) de James
+Smith, que el DFIR Artifact Museum redistribuye con su permiso.
 
 ## Colaboradores { #contributors }
 

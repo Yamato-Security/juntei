@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 У режимі `--image-layout auto` Juntei розпізнає диск за каталогом `Windows` у корені, якщо немає ознак контейнера збору. Для логічних колекцій, зокрема розпакованих у корінь, `--image-layout collection` читає лише експортовані індекси. `--image-layout disk` читає індекси диска із суфіксом шляху `:$INDEX_ALLOCATION:$I30`.
 
-Парсерам потрібні шляхи: Juntei копіює файли, які читають парсери, у приватний тимчасовий каталог з обмеженими буферами: кущі реєстру та їхні журнали транзакцій, файли метаданих NTFS, бази даних, файли Prefetch, ярлики, Jump Lists, файли Outlook, файли історії PSReadLine, індексні файли кошика, кеші растрових зображень RDP, файли історії виявлень Defender і папки карантину Defender. Кожен інший файл стає порожнім заповнювачем з початковим часом зміни, тож каталоги й шляхи виглядають так само, як на диску. persistence-hunter читає вміст заповнювача з образу лише тоді, коли він потрібен, наприклад виконуваний файл, на який вказує запис персистентності. **Потрібне місце для скопійованих файлів**, окрім результатів. Нульові області записуються як розріджені, якщо це підтримується. Зберігаються імена, структура, жорсткі посилання та час зміни. Часи джерел LNK і Jump Lists беруться зі знімка оригінальних метаданих NTFS, ніколи з тимчасових копій. Нормальне завершення, навіть з помилками парсерів, видаляє копії; примусове завершення може залишити їх. Джерело лише для читання; незастосований журнал VHDX відтворюється тільки в пам’яті.
+Парсерам потрібні шляхи: Juntei копіює файли, які читають парсери, у приватний тимчасовий каталог з обмеженими буферами: кущі реєстру та їхні журнали транзакцій, файли метаданих NTFS, бази даних, файли Prefetch, ярлики, Jump Lists, файли Outlook, файли історії PSReadLine, індексні файли кошика, кеші растрових зображень RDP, файли історії виявлень Defender і папки карантину Defender. Журнали транзакцій і файли контрольних точок, що лежать поруч із базою даних ESE, копіюються разом із нею, тож «брудна» база даних читається з відтвореними журналами (див. [Відтворення журналів ESE](ese-recover.md)). Кожен інший файл стає порожнім заповнювачем з початковим часом зміни, тож каталоги й шляхи виглядають так само, як на диску. persistence-hunter читає вміст заповнювача з образу лише тоді, коли він потрібен, наприклад виконуваний файл, на який вказує запис персистентності. **Потрібне місце для скопійованих файлів**, окрім результатів. Нульові області записуються як розріджені, якщо це підтримується. Зберігаються імена, структура, жорсткі посилання та час зміни. Часи джерел LNK і Jump Lists беруться зі знімка оригінальних метаданих NTFS, ніколи з тимчасових копій. Нормальне завершення, навіть з помилками парсерів, видаляє копії; примусове завершення може залишити їх. Джерело лише для читання; незастосований журнал VHDX відтворюється тільки в пам’яті.
 
 Пошук хостів, CSV/JSON/JSONL і `-j` використовують звичайний конвеєр. `Image` у `manifest.json` позначає оригінальний образ, `EvidenceRoot` — внутрішній відносний шлях. Помилки читання й небезпечні імена записуються в `ImageErrors` та рядки помилок `manifest.csv`. Читабельні результати зберігаються; неповний ввід повертає код 1. Небезпечні чи неоднозначні імена не перейменовуються. Крім описаних вище індексів каталогів, іменовані потоки NTFS, як-от альтернативний потік даних `Zone.Identifier`, не видобуваються; артефакти, зібрані як звичайні файли, доступні.
 
@@ -64,6 +64,14 @@ juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
 juntei auto-parse --e01 -d evidence -o parsed
 juntei auto-parse --e01 -d disk.E01 -o parsed
 juntei auto-parse --vhdx --e01 -d evidence -o parsed -j timeline.jsonl
+```
+
+В образах VHDX і E01 Juntei зіставляє `SYSTEM\MountedDevices` з ідентифікаторами GUID розділів GPT або з підписами дисків MBR і початковими зміщеннями в байтах. Літери призначаються лише за однозначного збігу. Це допомагає знайти базу даних Active Directory та її журнали на різних томах. Кожне призначення та його джерело наведено в `ImageDriveMappings` у файлі `manifest.json`.
+
+Якщо ви аналізуєте один образ і за іншими доказами встановили, що третій доступний для читання том NTFS має літеру D, перевірте вказане зміщення в байтах і скористайтеся `--map-drive D=Volume-3`. Повторіть параметр для інших дисків без повторення літер і томів. Ручні призначення мають пріоритет.
+
+```bash
+juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
 ```
 
 ## Часовий пояс виводу { #output-time-zone }
@@ -157,6 +165,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` і `parse-file prefetch`:
 
 - Amcache
+- [Файли групової політики](../artifacts/group-policy.md#files) (`parse-file group-policy`)
+- [Стан групової політики в реєстрі](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
 - записи redo/undo NTFS з `$LogFile`
 - записи Prefetch і окрема хронологія виконання Prefetch
@@ -165,9 +175,12 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - завантажувальні сектори `$Boot` і дескриптори безпеки `$Secure:$SDS`
 - SRUM
 - журналювання доступу користувачів (UAL)
+- аналіз групової політики з `ntds.dit` контролера домену разом із SYSVOL і кожним зібраним комп'ютером
+- часова шкала Windows (`ActivitiesCache.db`): дії, очікувані вивантаження та відновлені видалені рядки
 - історія, завантаження, файли cookie та історія форм веб-браузерів (браузери на основі Chromium і Firefox)
 - WebCache Internet Explorer і застарілого Edge: історія, завантаження, файли cookie та записи кешу
-- індекс Windows Search: кожен проіндексований файл, папка, лист електронної пошти та веб-сторінка з метаданими та витягом тексту
+- індекс Windows Search: кожен проіндексований файл, папка, лист електронної пошти та веб-сторінка з метаданими та витягом тексту,
+  із `Windows.edb` і з баз даних SQLite у Windows 11 22H2 і новіших, в одній таблиці
 - файли Outlook PST, OST, MSG і OFT: папки, елементи, одержувачі, вкладення, контакти, елементи календаря та завдання
 - ярлики LNK
 - Jump Lists
@@ -302,6 +315,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── SRUM-NetworkUsages.csv
 │   │   └── SRUM-PushNotifications.csv
 │   ├── LateralMovement/
+│   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
+│   │   ├── GPO-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -321,6 +336,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── Registry-TaskCache.csv
 │   │   └── Registry-TaskCache-logs.txt
 │   ├── ProcessExecution/
+│   │   ├── ActivitiesCache.csv
+│   │   ├── ActivitiesCache-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -352,8 +369,12 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── PowerShellHistory.csv
 │   │   └── PowerShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── GroupPolicy.csv
+│       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
 │       ├── Registry-AuditPolicy-logs.txt
+│       ├── Registry-GroupPolicy.csv
+│       ├── Registry-GroupPolicy-logs.txt
 │       ├── Registry-SystemInfo.csv
 │       ├── Registry-SystemInfo-logs.txt
 │       ├── SRUM-IdentityMap.csv
@@ -375,9 +396,9 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `FileExistence` | Amcache, кошик, ShimCache, індекс Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
 | `NetworkActivity` | Мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM |
-| `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера) |
+| `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену |
 | `Persistence` | Конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache |
-| `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist |
+| `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
 | `Registry` | Загальні ключі та значення кущів, включно з відновленими записами |
 | `SecurityProducts` | Історія виявлень Defender; метадані карантину Defender і необов'язково вилучений вміст; параметри безпеки (Defender, UAC, захист облікових даних, RDP, брандмауер, журналювання) |
 | `ShellHistory` | Історія команд PowerShell PSReadLine; час зміни файлу є метаданими, часів виконання команд немає |
@@ -398,7 +419,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderQuarantine.csv` і `WindowsSearch.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
+`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` і `ActivitiesCache.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` і `Registry-SystemInfo.csv`.
 Загальні ключі та значення кущів містяться в `Registry-Dump.csv`. Таблиці Amcache:
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -410,6 +431,9 @@ Registry-Amcache-Files.csv і `Registry-Amcache-Summary.csv`. Jump Lists вик�
 Таблиці журналювання доступу користувачів розміщуються в `LateralMovement`, по одному файлу на таблицю, наприклад
 `UAL-Clients.csv` і `UAL-SystemIdentity.csv`, разом із `UAL-logs.txt`; див.
 [Журналювання доступу користувачів (UAL)](../artifacts/ual.md#automatic-parsing).
+Таблиці групової політики розміщуються в `LateralMovement`, по одному файлу на таблицю, наприклад `GPO-GPOs.csv` і
+`GPO-Affected.csv`, разом із `GPO-logs.txt`; див.
+[Аналіз групової політики](gpo-analysis.md#in-auto-parse-and-super-timeline).
 Записи кешу растрових зображень RDP розміщуються в `LateralMovement/RdpCache.csv`, а колаж кожного файлу кешу —
 у `LateralMovement/RdpCache/<user>/<cache file>/`, поруч з усіма плитками, якщо задано
 `--extract-rdp-tiles`; див. [Кеш растрових зображень RDP](../artifacts/rdp-cache.md#automatic-parsing).
@@ -436,7 +460,9 @@ Internet Explorer і застарілого Edge: `WebCache-History.csv`, `WebCa
 походження імені хоста, шляхи до доказів, `Category` артефакту, командні рядки, тривалість, код
 виходу, шлях до результату, шлях до журналу, запитану хронологію JSONL і будь-яку помилку експорту, чи було запитано вилучення з Defender,
 а також чи кожне завдання
-виконалося успішно, було пропущене або завершилося збоєм.
+виконалося успішно, було пропущене або завершилося збоєм. Завдання, яке читало «брудні» бази даних ESE,
+перелічує їх у `EseLogReplay` разом із відтвореними журналами транзакцій або причиною, з якої їх
+не відтворено.
 
 Auto-parse не записує жодного абсолютного шляху, тому результатами можна ділитися, не показуючи, де в аналітичній системі розташовані докази,
 результати або Juntei:
@@ -564,7 +590,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## Використання { #usage }
 
 ```text
-Version: 1.3.1 (IIS Armageddon Release)
+Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -575,12 +601,14 @@ IIS Sigma:
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:
-  -d, --directory <EVIDENCE>   Evidence directory containing one or more collected Windows systems
-      --max-depth <DEPTH>      Maximum directory depth at which to discover a Windows directory [default: 10]
-      --vhdx                   Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
-      --e01                    Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
-      --temp-dir <DIR>         Directory for private image staging (default: output filesystem)
-      --image-layout <LAYOUT>  Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+  -d, --directory <EVIDENCE>       Evidence directory containing one or more collected Windows systems
+      --max-depth <DEPTH>          Maximum directory depth at which to discover a Windows directory [default: 10]
+      --vhdx                       Parse VHDX images natively on Linux, macOS and Windows (read-only; temporary disk space required)
+      --e01                        Parse E01/Ex01 images natively (split images from their first segment; temporary disk space required)
+      --temp-dir <DIR>             Directory for private image staging (default: output filesystem)
+      --image-layout <LAYOUT>      Source layout for native directory indexes (auto detects Windows at the volume root) [default: auto] [possible values: auto, disk, collection]
+      --map-drive <LETTER=VOLUME>  Assign a drive letter in one image, e.g. D=Volume-3 (repeatable)
+      --no-log-replay              Read ESE databases without replaying transaction logs
 
 Output:
   -o, --output <DIR>                  New directory in which to create per-computer results

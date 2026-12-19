@@ -28,7 +28,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` | [使用者存取記錄 (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer 與舊版 Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search 索引](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb`（Windows 7 至 Windows 11 21H2） | [Windows Search 索引](../artifacts/windows-search.md) |
+
+`parse-ese` 命令會在記憶體中重播 dirty 資料庫旁的交易記錄檔。`juntei ese-recover -f <FILE> -o <FILE>` 會寫出 dirty 資料庫的已復原副本，供其他工具使用。請參閱 [ESE 交易記錄重播](ese-recover.md)。
 
 ## [檔案命令](execution.md) { #file-commands }
 
@@ -36,6 +38,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender 偵測歷程記錄](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Defender 隔離資料樹狀結構或項目 | [Defender 隔離資料](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [群組原則檔案](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`、`*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK 捷徑](../artifacts/lnk.md) |
@@ -68,6 +71,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [稽核原則](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage、RecentApps 與工作列釘選項目](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [群組原則登錄狀態](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [應用程式歷程](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [最近使用（MRU）清單](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM`（搭配 `SAM`、`SOFTWARE` 以取得使用者名稱） | [BAM / DAM](../artifacts/bam.md) |
@@ -92,7 +96,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | 命令 | 輸入跡證 | 詳細指南 |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db`（連同其 `-wal` 檔案） | [Windows 時間軸](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`、`Cookies`、`Web Data`、`places.sqlite`、`cookies.sqlite`、`formhistory.sqlite` | [網頁瀏覽器](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`、`Windows-gather.db`（Windows 11 22H2 及之後版本） | [Windows Search 索引](../artifacts/windows-search.md) |
 
 ## 來源類型與格式變更 { #source-types-and-format-changes }
 
@@ -108,6 +114,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 `juntei persistence-hunter` 會橫跨多種來源格式進行獵捕，因此它是頂層的分析命令。它以 131 項檢查、
 允許／封鎖分類、承載資料中繼資料、涵蓋範圍與時間戳記關聯，補足 `parse-registry persistence`
 所提供的完整設定清查。
+
+## [群組原則分析](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` 會從網域控制站的資料庫離線重建群組原則，並在有 SYSVOL 與已收集的電腦時一併使用：包括 GPO 及其變更、連結、權限與 WMI 篩選器、每個 GPO 套用的對象、其 SYSVOL 資料夾中的設定，以及每台電腦表示自己已套用的內容。
 
 ## [事件記錄擷取](carve-evtx.md) { #event-log-carving }
 
@@ -125,6 +135,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

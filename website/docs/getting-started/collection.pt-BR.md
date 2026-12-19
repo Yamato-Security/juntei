@@ -19,6 +19,7 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
 | Registro de acesso do usuário (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer e Edge legado (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Índice do Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (do Windows 7 ao 11 21H2; `Windows.db` e `Windows-gather.db` a partir do 22H2) |
+| Linha do tempo do Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` com seus arquivos `-wal` e `-shm` |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` antes do Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, e os arquivos `.msg` onde quer que tenham sido salvos |
 | Navegadores web | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` e as pastas de perfil dos outros navegadores |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` e outros locais do usuário/do sistema |
@@ -27,6 +28,9 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
 | Lixeira | `$Recycle.Bin\<SID>\$I*` e `$R*` em cada volume (`RECYCLER\<SID>\INFO2` e `D*` no Windows XP e anteriores) |
 | ShimCache | Hive `SYSTEM`: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Quarentena do Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Banco de dados do Active Directory (controladores de domínio) | `C:\Windows\NTDS\ntds.dit` com `edb*.log` e `edb.chk` |
+| SYSVOL (controladores de domínio) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` em domínios migrados) |
+| Cache da Política de Grupo e política local | `C:\Windows\System32\GroupPolicy\` |
 | Registro da máquina | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | Registro do usuário | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -47,15 +51,24 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
 - Colete os bancos de dados dos navegadores com os arquivos `-wal` ao lado deles (`places.sqlite-wal`,
   `cookies.sqlite-wal`): as alterações mais recentes, e as versões mais antigas das páginas das quais as entradas
   excluídas são recuperadas, só ficam ali até o navegador fazer um checkpoint.
+- Colete o `ActivitiesCache.db` com o arquivo `ActivitiesCache.db-wal` ao lado dele. O serviço mantém as
+  atividades mais recentes no arquivo `-wal`, e no Windows 11 todas as tabelas podem estar lá enquanto o arquivo
+  do banco de dados é uma página vazia.
 - Colete a pasta `WebCache` inteira: o Windows mantém o `WebCacheV01.dat` aberto enquanto o usuário está conectado,
   e suas alterações mais recentes ficam apenas nos logs de transação `V01*.log`, que o Juntei não reproduz.
 - Colete a pasta `Applications\Windows` inteira do Windows Search a partir de uma imagem, de uma cópia de sombra de
   volume ou após parar o serviço `WSearch`: o `Windows.edb` fica aberto enquanto o serviço está em execução, e suas
-  alterações mais recentes ficam apenas nos logs de transação `MSS*.log`, que o Juntei não reproduz.
+  alterações mais recentes ficam apenas nos logs de transação `MSS*.log`, que o Juntei não reproduz. No Windows 11
+  22H2 e posteriores, as alterações mais recentes do `Windows.db` e do `Windows-gather.db` ficam em seus arquivos
+  `-wal`, que o Juntei lê: colete-os também.
 - Colete os arquivos OST e PST do Outlook com o Outlook fechado, ou a partir de uma imagem de disco ou de uma cópia de
   sombra de volume: o Outlook os mantém abertos enquanto está em execução. Procure PSTs também fora das pastas padrão: os
   usuários movem os PSTs de arquivamento para outras pastas, unidades e compartilhamentos de rede.
 - Colete a árvore `Quarantine` inteira do Defender para que Entries, ResourceData e Resources possam ser associados.
+- Colete a pasta NTDS inteira de um controlador de domínio (`ntds.dit`, todos os `edb*.log` e o `edb.chk`) em
+  um mesmo momento, com o SYSVOL do mesmo controlador de domínio. As alterações mais recentes do banco de dados
+  podem estar apenas nos logs, que o Juntei pesquisa, mas não reproduz: consulte
+  [Um banco de dados sujo](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Cuidados com sistemas ativos { #live-system-cautions }
 

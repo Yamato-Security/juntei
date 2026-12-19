@@ -28,7 +28,11 @@ und organisiert Ergebnisse und Protokolle nach Computer und Untersuchungskategor
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Benutzerzugriffsprotokollierung (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer und Edge Legacy](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows-Search-Index](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 bis Windows 11 21H2) | [Windows-Search-Index](../artifacts/windows-search.md) |
+
+Die `parse-ese`-Befehle spielen die Transaktionsprotokolle neben einer „dirty“ Datenbank im Arbeitsspeicher ein.
+`juntei ese-recover -f <FILE> -o <FILE>` schreibt eine wiederhergestellte Kopie einer „dirty“ Datenbank für andere
+Werkzeuge. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 
 ## [Dateibefehle](execution.md) { #file-commands }
 
@@ -36,6 +40,7 @@ und organisiert Ergebnisse und Protokolle nach Computer und Untersuchungskategor
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender-Erkennungsverlauf](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Defender-Quarantäneverzeichnis oder -eintrag | [Defender-Quarantäne](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Gruppenrichtliniendateien](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK-Verknüpfungen](../artifacts/lnk.md) |
@@ -68,6 +73,7 @@ und organisiert Ergebnisse und Protokolle nach Computer und Untersuchungskategor
 | `parse-registry auditpol` | `SECURITY` | [Überwachungsrichtlinie](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps und an die Taskleiste angeheftete Elemente](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [Gruppenrichtlinien in der Registrierung](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [Anwendungsverlauf](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Listen zuletzt verwendeter Elemente (MRU)](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (mit `SAM`, `SOFTWARE` für Benutzernamen) | [BAM / DAM](../artifacts/bam.md) |
@@ -92,7 +98,9 @@ und organisiert Ergebnisse und Protokolle nach Computer und Untersuchungskategor
 
 | Befehl | Eingabeartefakt | Ausführlicher Leitfaden |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (mit seiner `-wal`-Datei) | [Windows-Zeitachse](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Webbrowser](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 und neuer) | [Windows-Search-Index](../artifacts/windows-search.md) |
 
 ## Quelltypen und Formatänderungen { #source-types-and-format-changes }
 
@@ -110,6 +118,10 @@ behalten ihre Namen.
 der obersten Ebene. Er ergänzt das vollständige Konfigurationsinventar aus `parse-registry persistence` um
 131 Prüfungen, Allow-/Block-Klassifizierung, Payload-Metadaten, Abdeckung und Zeitstempelkorrelation.
 
+## [Gruppenrichtlinienanalyse](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` rekonstruiert Gruppenrichtlinien offline aus der Datenbank eines Domänencontrollers, zusammen mit SYSVOL und gesicherten Computern, sofern diese vorliegen: die GPOs und ihre Änderungen, Verknüpfungen, Berechtigungen und WMI-Filter, für wen jedes GPO gilt, die Einstellungen in seinem SYSVOL-Ordner und was jeder Computer als angewendet angibt.
+
 ## [Ereignisprotokoll-Carving](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` stellt Ereignisprotokoll-Chunks wieder her, die nach dem Leeren oder Löschen eines Protokolls in einem Disk-Image, im freien Speicherplatz, in einer Auslagerungsdatei oder in einem Arbeitsspeicherabbild zurückbleiben, und schreibt für Hayabusa ein `.evtx`-Protokoll pro Kanal. Bei NTFS-Disk-Images lässt der Befehl die Chunks der aktiven Protokolle aus und baut gelöschte Protokolle anhand von `$MFT` neu auf.
@@ -126,6 +138,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

@@ -19,6 +19,7 @@
 | تسجيل وصول المستخدمين (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer وEdge القديم (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | فهرس Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` ‏(من Windows 7 حتى 11 21H2؛ و`Windows.db` و`Windows-gather.db` بدءًا من 22H2) |
+| المخطط الزمني لـ Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` مع ملفي `-wal` و`-shm` الخاصين به |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`، `%USERPROFILE%\Documents\Outlook Files\*.pst` ‏(`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` قبل Outlook 2010)، `%APPDATA%\Microsoft\Templates\*.oft`، وملفات `.msg` أينما حُفظت |
 | متصفحات الويب | `%LOCALAPPDATA%\Google\Chrome\User Data\`، و`%LOCALAPPDATA%\Microsoft\Edge\User Data\`، و`%APPDATA%\Mozilla\Firefox\Profiles\`، ومجلدات ملفات التعريف الخاصة بالمتصفحات الأخرى |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` ومواقع أخرى للمستخدم/النظام |
@@ -27,6 +28,9 @@
 | سلة المحذوفات | `$Recycle.Bin\<SID>\$I*` و`$R*` على كل وحدة تخزين (`RECYCLER\<SID>\INFO2` و`D*` في Windows XP والإصدارات الأقدم) |
 | ShimCache | خلية `SYSTEM`: ‏`...\Session Manager\AppCompatCache\AppCompatCache` |
 | حجر Defender | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| قاعدة بيانات Active Directory (وحدات التحكم بالمجال) | `C:\Windows\NTDS\ntds.dit` مع `edb*.log` و`edb.chk` |
+| SYSVOL (وحدات التحكم بالمجال) | `C:\Windows\SYSVOL\domain\Policies\` (`SYSVOL_DFSR` في المجالات التي رُحّلت إلى DFSR) |
+| ذاكرة التخزين المؤقت لنهج المجموعة والنهج المحلي | `C:\Windows\System32\GroupPolicy\` |
 | سجل Windows للجهاز | `C:\Windows\System32\config\SYSTEM`، `SOFTWARE`، `SAM`، `SECURITY` |
 | سجل Windows للمستخدم | `%USERPROFILE%\NTUSER.DAT`، `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -46,15 +50,23 @@
 - اجمع قواعد بيانات المتصفحات مع ملفات `-wal` المجاورة لها (`places.sqlite-wal`،
   `cookies.sqlite-wal`): فأحدث التغييرات، وإصدارات الصفحات الأقدم التي تُستعاد منها الإدخالات المحذوفة،
   لا توجد هناك إلا إلى أن ينفذ المتصفح نقطة تحقق (checkpoint).
+- اجمع `ActivitiesCache.db` مع ملف `ActivitiesCache.db-wal` المجاور له. فالخدمة تحتفظ بأحدث الأنشطة في
+  ملف `-wal`، وفي Windows 11 قد تكون كل الجداول هناك بينما ملف قاعدة البيانات صفحة فارغة.
 - اجمع مجلد `WebCache` بأكمله: فـ Windows يُبقي `WebCacheV01.dat` مفتوحًا ما دام المستخدم مسجلًا دخوله،
   ولا توجد أحدث تغييراته إلا في سجلات المعاملات `V01*.log`، التي لا يعيد Juntei تشغيلها.
 - اجمع مجلد `Applications\Windows` الخاص بـ Windows Search بأكمله من صورة، أو من نسخة ظل لوحدة التخزين، أو بعد
   إيقاف خدمة `WSearch`: فالملف `Windows.edb` مفتوح ما دامت الخدمة تعمل، ولا توجد أحدث تغييراته إلا في
-  سجلات المعاملات `MSS*.log`، التي لا يعيد Juntei تشغيلها.
+  سجلات المعاملات `MSS*.log`، التي لا يعيد Juntei تشغيلها. وفي Windows 11 22H2 والإصدارات الأحدث، توجد
+  أحدث تغييرات `Windows.db` و`Windows-gather.db` في ملفات `-wal` الخاصة بهما، التي يقرؤها Juntei: فاجمعها
+  أيضًا.
 - اجمع ملفات OST وPST الخاصة بـ Outlook وOutlook مغلق، أو من صورة قرص أو نسخة ظل لوحدة التخزين
   (volume shadow copy): فـ Outlook يُبقيها مفتوحة ما دام يعمل. وابحث أيضًا عن ملفات PST خارج المجلدات
   الافتراضية: فالمستخدمون ينقلون الأرشيفات إلى مجلدات ومحركات أقراص ومشاركات ملفات أخرى.
 - اجمع شجرة `Quarantine` الخاصة بـ Defender بأكملها حتى يمكن مطابقة Entries وResourceData وResources.
+- اجمع مجلد NTDS بأكمله من وحدة التحكم بالمجال (`ntds.dit` وكل ملفات `edb*.log` و`edb.chk`) في
+  لحظة زمنية واحدة، مع SYSVOL من وحدة التحكم بالمجال نفسها. فقد لا توجد أحدث تغييرات قاعدة البيانات إلا
+  في سجلات المعاملات، التي يبحث فيها Juntei لكنه لا يعيد تشغيلها: راجع
+  [قاعدة بيانات غير متسقة](../commands/gpo-analysis.md#a-dirty-database).
 
 ## تحذيرات للأنظمة الحية { #live-system-cautions }
 

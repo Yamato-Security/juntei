@@ -52,7 +52,9 @@ kendisine başvurun.
   kullanılan bağımsız SRUM, UAL, `$Secure:$SDS`, SAM ve Defender yorumlarını sağlamıştır.
 - Stroz Friedberg'in **SIDR** aracı ve libyal'ın `esedbexport` aracı, Windows Search dizininin bağımsız
   okumaları olmuştur; libyal'ın dizinin tablolarına ilişkin **esedb-kb** notları ve kayıt biçimi için
-  Microsoft'un yayımladığı **Extensible Storage Engine** kaynak kodu da bunlara eşlik etmiştir.
+  Microsoft'un yayımladığı **Extensible Storage Engine** kaynak kodu da bunlara eşlik etmiştir. Python'un
+  **sqlite3** modülü ve Fox-IT'in **dissect.target** `search` eklentisi, dizinin SQLite biçiminin bağımsız
+  okumaları olmuştur.
 - **The Sleuth Kit**'in `fsstat` aracı, `mkntfs` ile oluşturulan birimlerin NTFS önyükleme sektörleri
   için referans olmuştur.
 - Eric Zimmerman'ın bazı araçları, karşılaştırmalarda kullanılan alan adlarını ve inceleyici
@@ -72,6 +74,10 @@ kendisine başvurun.
   karşılaştırmaları, test kanıtları veya toplama odaklı referans davranış sağlamıştır.
 - Obsidian Forensics'in **Hindsight** aracı ve Velocidex'in **SQLiteHunter** tanımları, tarayıcı
   geçmişi, indirmeler, çerezler ve form geçmişi için referans olmuştur.
+- **Plaso**'nun `windows_timeline` ayrıştırıcısı, Velocidex'in **SQLiteHunter** ActivitiesCache tanımı ve
+  **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
+  olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
+  test veritabanlarını sağlamıştır.
 - Abel Cheung'un **rifiuti2** aracı, libyal'ın her iki biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
   Kutusu `$I` dosyaları ve INFO2 için referans olmuştur.
 - ANSSI'nin **bmc-tools** aracı ve biçim hakkındaki CERT-FR bülteni, BSI'nin **RdpCacheStitcher** aracı,
@@ -86,13 +92,22 @@ Protocol ve API belgeleri için Open Specifications yayımladığı için Micros
 uygulayıcılar için anlaşılır kılan AppCompatCache, Amcache, SRUM, Prefetch, kayıt defteri ve NTFS adli
 bilişim araştırmalarının yazarlarına da teşekkür ederiz.
 
+Grup İlkesi analizi, Microsoft'un
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) ve
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) spesifikasyonlarını izler.
+
 ## Test kanıtları { #test-evidence }
 
 Andrew Rathbun'un
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) projesi, NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, Orange Cyberdefense'in wddh-parser projesi, ayrıştırıcı test depoları ve uygun şekilde lisanslanmış diğer koleksiyonlardaki herkese
 açık kanıtlar, gerçek Windows verilerine karşı regresyon testini mümkün kılar. Juntei, dahil edilen test
-dosyalarının yanında atıf/lisans notlarını tutar.
+dosyalarının yanında atıf/lisans notlarını tutar. Etki alanı denetleyicisi veritabanı, James Smith'in
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) vakasından gelir;
+DFIR Artifact Museum bu veritabanını onun izniyle yeniden dağıtır.
 
 ## Katkıda bulunanlar { #contributors }
 

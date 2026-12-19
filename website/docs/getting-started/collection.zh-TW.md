@@ -19,6 +19,7 @@ Juntei 剖析已從 Windows 收集的檔案。請使用可信任的擷取工具�
 | 使用者存取記錄（Windows Server） | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer 與舊版 Edge（WebCache） | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search 索引 | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb`（Windows 7 至 11 21H2；22H2 起為 `Windows.db` 與 `Windows-gather.db`） |
+| Windows 時間軸 | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db`，連同其 `-wal` 與 `-shm` 檔案 |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`、`%USERPROFILE%\Documents\Outlook Files\*.pst`（Outlook 2010 之前為 `%LOCALAPPDATA%\Microsoft\Outlook\*.pst`）、`%APPDATA%\Microsoft\Templates\*.oft`，以及儲存在任何位置的 `.msg` 檔案 |
 | 網頁瀏覽器 | `%LOCALAPPDATA%\Google\Chrome\User Data\`、`%LOCALAPPDATA%\Microsoft\Edge\User Data\`、`%APPDATA%\Mozilla\Firefox\Profiles\` 以及其他瀏覽器的設定檔資料夾 |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` 以及其他使用者／系統位置 |
@@ -27,6 +28,9 @@ Juntei 剖析已從 Windows 收集的檔案。請使用可信任的擷取工具�
 | 資源回收筒 | 每個磁碟區上的 `$Recycle.Bin\<SID>\$I*` 與 `$R*`（Windows XP 及更早版本為 `RECYCLER\<SID>\INFO2` 與 `D*`） |
 | ShimCache | `SYSTEM` 登錄區：`...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender 隔離資料 | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory 資料庫（網域控制站） | `C:\Windows\NTDS\ntds.dit`，連同 `edb*.log` 與 `edb.chk` |
+| SYSVOL（網域控制站） | `C:\Windows\SYSVOL\domain\Policies\`（已移轉的網域為 `SYSVOL_DFSR`） |
+| 群組原則快取與本機原則 | `C:\Windows\System32\GroupPolicy\` |
 | 電腦登錄檔 | `C:\Windows\System32\config\SYSTEM`、`SOFTWARE`、`SAM`、`SECURITY` |
 | 使用者登錄檔 | `%USERPROFILE%\NTUSER.DAT`、`%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -46,15 +50,21 @@ Juntei 剖析已從 Windows 收集的檔案。請使用可信任的擷取工具�
 - 收集瀏覽器資料庫時，請一併收集其旁的 `-wal` 檔案（`places.sqlite-wal`、
   `cookies.sqlite-wal`）：最新的變更，以及用來復原已刪除項目的舊版頁面，只會保留到瀏覽器執行
   檢查點為止。
+- 請將 `ActivitiesCache.db` 連同其旁的 `ActivitiesCache.db-wal` 檔案一併收集。服務會將最新的活動保存在
+  `-wal` 檔案中；在 Windows 11 上，資料庫檔案可能只是一個空白頁面，而所有資料表都位於該檔案中。
 - 請收集整個 `WebCache` 資料夾：使用者登入期間，Windows 會持續開啟 `WebCacheV01.dat`，而其最新的
   變更只存在於 `V01*.log` 交易記錄檔中，Juntei 不會重播這些記錄檔。
 - 請從映像、磁碟區陰影複製，或在停止 `WSearch` 服務之後，收集 Windows Search 的整個 `Applications\Windows`
   資料夾：服務執行期間 `Windows.edb` 處於開啟狀態，而其最新的變更只存在於 `MSS*.log` 交易記錄檔中，
-  Juntei 不會重播這些記錄檔。
+  Juntei 不會重播這些記錄檔。在 Windows 11 22H2 及之後的版本中，`Windows.db` 與 `Windows-gather.db` 最新的
+  變更位於其 `-wal` 檔案中，Juntei 會讀取這些檔案：請一併收集。
 - 請在 Outlook 關閉時收集其 OST 與 PST 檔案，或從磁碟映像或磁碟區陰影複製中收集：Outlook 執行
   期間會持續開啟這些檔案。也請在預設資料夾之外尋找 PST：使用者會將封存檔移到其他資料夾、磁碟機與
   檔案共用。
 - 請收集完整的 Defender `Quarantine` 樹狀結構，以便比對 Entries、ResourceData 與 Resources。
+- 請在同一時間點收集網域控制站的整個 NTDS 資料夾（`ntds.dit`、每一個 `edb*.log` 與 `edb.chk`），
+  並從同一台網域控制站收集 SYSVOL。資料庫最新的變更可能只存在於記錄檔中，Juntei 會搜尋這些記錄檔，
+  但不會重播：請參閱 [dirty 資料庫](../commands/gpo-analysis.md#a-dirty-database)。
 
 ## 執行中系統的注意事項 { #live-system-cautions }
 

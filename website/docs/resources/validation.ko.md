@@ -108,6 +108,25 @@ ys-browser-parser의 양식 기록 테스트 데이터베이스를 대상으로,
 삭제된 페이지 2개와 방문 2건이 그 시각, URL, 제목과 함께 복구되었고, 테스트 데이터베이스의 삭제된 양식 항목도
 복구되었습니다.
 
+## Windows 타임라인 { #windows-timeline }
+
+`parse-sqlite activities-cache`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)의 SQLite 리더로
+`ActivitiesCache.db`를 읽고 `-wal` 파일을 적용합니다. DFIR Artifact Museum의 공개 데이터베이스 3개(Windows 10의
+것 2개와, 모든 테이블이 `-wal` 파일에 있는 Windows 11의 것 1개)와 합성 데이터베이스를 대상으로 다음과
+비교했습니다.
+
+- 각 데이터베이스의 사본을 `-wal` 파일과 함께 읽은 Python `sqlite3` 라이브러리의 결과(필드는 별도로 디코딩):
+  활동 84개의 값 2,637개가 모두 일치했고, 합성 레코드의 값 285개도 모두 일치했습니다.
+- `dissect.database` 자체의 SQLite 및 WAL 리더: 비교한 값 1,255개가 모두 일치했습니다.
+- Plaso의 `windows_timeline` 파서: 사용 중인 애플리케이션을 나타내는 이벤트 33개는 시작 시간, 애플리케이션,
+  지속 시간이 같았고, 그 밖의 이벤트 44개는 시작 시간, 표시 이름, 설명이 같았습니다(설정 활동을 제외한
+  사본에서 읽었습니다. 설정 활동의 base64 페이로드 때문에 Plaso의 쿼리가 중단되기 때문입니다).
+
+박물관 데이터베이스의 `-wal` 파일에 커밋된 모든 상태(커밋 57회와 146회)도 `sqlite3`로 읽었습니다. 그 안에서
+삭제된 활동은 없었으며, Juntei도 아무것도 복구하지 않습니다. 로그가 보관하는 이전 행 버전은 테이블에 아직
+있는 활동의 이전 상태입니다. 합성 데이터베이스에서는 삭제된 활동과 업로드된 작업이 Juntei가 복구하는 두
+행입니다.
+
 ## Internet Explorer와 레거시 Edge(WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)로
@@ -128,6 +147,17 @@ DFIR Artifact Museum의 Windows 10 및 Windows 11 색인(`SystemIndex_PropertySt
 일부는 브랜치 페이지가 가리키지 않는 리프 페이지에만 있습니다. 두 도구 모두 이 페이지를 읽으며, Juntei도
 마찬가지입니다. 수집기 열 하나는 설계상 다릅니다. 항목이 크롤링되면 ESE가 `Priority`를 NULL로 표시하는데, 두
 도구는 레코드에 남은 바이트에서 이 값을 출력합니다.
+
+`parse-sqlite windows-search`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)의 SQLite
+리더로 Windows 11 22H2 이후의 SQLite 색인을 읽습니다. DFIR Artifact Museum의 22H2 데이터베이스 쌍을 대상으로 Python의
+`sqlite3` 모듈, 그리고 각 값을 메타데이터 행이 지정한 variant 타입에 따라 독립적으로 디코딩한 결과와 비교했습니다.
+이 모듈로 `Windows-gather.db`를 열려면 수집기의 언어 데이터 정렬을 등록해야 합니다. 572개 항목이 모두 일치했으며,
+20,646개 속성 값과 572개 수집기 행도 모두 일치했습니다. CSV 값으로는 13,536개, JSON 값으로는 25,954개입니다.
+`Windows.db`만 읽는 Fox-IT의 dissect.target `search` 플러그인과는 경로, 크기, 유형, 요약, 시간 3,736개가
+일치했습니다(부동 소수점 변환에서 손실되는 2마이크로초 이내). 이 플러그인 자체의 SQLite 리더는 내부 B-트리 셀에
+저장된 값 227개를 건너뛰지만, SQLite와 Juntei는 이 값을 읽습니다. 최신 행이 미리 쓰기 로그에만 있는 합성
+데이터베이스 쌍은 어떤 파일도 변경하지 않고 SQLite가 읽는 것과 동일하게 읽었습니다.
+
 ## Outlook { #outlook }
 
 `parse-file outlook`은 [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser)로 PST, OST,

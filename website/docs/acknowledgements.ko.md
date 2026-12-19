@@ -49,7 +49,8 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   `$Secure:$SDS`, SAM 및 Defender에 대한 독립적인 해석을 제공했습니다.
 - Stroz Friedberg의 **SIDR**과 libyal의 `esedbexport`는 Windows Search 색인의 독립적인 판독 결과가 되었으며, 그 테이블에
   대해서는 libyal의 **esedb-kb** 노트를, 레코드 형식에 대해서는 Microsoft가 공개한 **Extensible Storage Engine** 소스를
-  참고했습니다.
+  참고했습니다. Python의 **sqlite3** 모듈과 Fox-IT의 **dissect.target** `search` 플러그인은 그 SQLite 형식의
+  독립적인 판독 결과가 되었습니다.
 - **The Sleuth Kit**의 `fsstat`는 `mkntfs`로 만든 볼륨의 NTFS 부트 섹터에 대한 참조 구현이었습니다.
 - Eric Zimmerman의 일부 도구는 비교에 사용된 필드 이름과 조사관의 기대 사항을 확립했습니다.
 - **regipy**, **python-registry**, **Notatin**, **artemis**는 레지스트리 구현, 테스트 또는 샘플 해석을
@@ -67,6 +68,9 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   참조 동작을 제공했습니다.
 - Obsidian Forensics의 **Hindsight**와 Velocidex의 **SQLiteHunter** 정의는 브라우저 방문 기록, 다운로드, 쿠키 및
   양식 기록에 대한 참고 자료가 되었습니다.
+- **Plaso**의 `windows_timeline` 파서, Velocidex의 **SQLiteHunter** ActivitiesCache 정의, **dissect.target**의
+  activitiescache 플러그인은 Windows 타임라인 데이터베이스의 참고 자료가 되었으며, Plaso와 dissect.database는
+  독립적인 판독 결과를 제공했습니다. DFIR Artifact Museum은 공개 테스트 데이터베이스를 제공했습니다.
 - Abel Cheung의 **rifiuti2**는 휴지통 `$I` 파일과 INFO2의 참고 자료가 되었으며, libyal의 **dtformats**
   문서가 두 형식을 설명합니다.
 - ANSSI의 **bmc-tools**와 이 형식에 관한 CERT-FR 공지, BSI의 **RdpCacheStitcher**, **Velociraptor**의
@@ -79,12 +83,21 @@ Shell Links, Compound Binary Files, NTFS/SAM 프로토콜, 레지스트리/서�
 프로토콜에 대한 Open Specifications와 API 문서를 공개한 Microsoft에 감사드립니다. 또한 이러한 아티팩트를 실무자가 이해할 수 있도록
 해 준 AppCompatCache, Amcache, SRUM, Prefetch, 레지스트리 및 NTFS 포렌식 연구의 저자들에게도 감사드립니다.
 
+그룹 정책 분석은 Microsoft의
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) 및
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) 사양을 따릅니다.
+
 ## 테스트 증거 { #test-evidence }
 
 Andrew Rathbun의 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum), NIST CFReDS,
 Plaso, rifiuti2, Regipy, Artemis, Orange Cyberdefense의 wddh-parser, 파서 테스트 저장소 및 기타 적절한 라이선스를 갖춘 컬렉션의 공개 증거 덕분에 실제
 Windows 데이터를 대상으로 한 회귀 테스트가 가능합니다. Juntei는 포함된 테스트 파일 옆에 출처/라이선스 고지를
-함께 보관합니다.
+함께 보관합니다. 도메인 컨트롤러 데이터베이스는 James Smith의
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/)에서 가져온
+것으로, DFIR Artifact Museum이 그의 허가를 받아 재배포합니다.
 
 ## 기여자 { #contributors }
 

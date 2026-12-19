@@ -4,12 +4,16 @@
 
 Windows Search (`WSearch` hizmeti) kullanıcı profillerini, Başlat menüsünü, Outlook'un posta kutularını,
 Internet Explorer'ın geçmişini, çevrimdışı dosyaları ve kapsamındaki diğer her şeyi tarar ve okuduklarını
-bir ESE veritabanı olan `Windows.edb` içinde tutar. Bunun iki bölümü bir inceleme için önemlidir:
+bir dizinde tutar. Windows 11 21H2'ye kadar dizin, bir ESE veritabanı olan `Windows.edb` dosyasıdır.
+Windows 11 22H2 ve sonrası aynı tabloları SQLite veritabanlarında tutar: özellik deposunu `Windows.db`
+içinde, toplayıcı tablolarını ise `Windows-gather.db` içinde. Dizinin iki bölümü bir inceleme için
+önemlidir:
 
-- dizine eklenen her öğe için bir satır içeren **özellik deposu** (`SystemIndex_PropertyStore`;
-  Windows 7'de `SystemIndex_0A`): öğenin yolu, adı, türü ve boyutu, sahibi, dizin oluşturucunun dosyadan
-  kopyaladığı oluşturma, değiştirme ve erişim zamanları, dizin oluşturucunun onu ne zaman okuduğu, bir
-  belgenin başlığı ve yazarı, metninin başlangıcı, bilgisayar adı ve yüzlerce başka özellik;
+- her öğenin dizine eklenen özelliklerini içeren **özellik deposu** (`SystemIndex_PropertyStore`;
+  Windows 7'de `SystemIndex_0A`; `Windows.db` içinde değer başına bir satırla
+  `SystemIndex_1_PropertyStore`): öğenin yolu, adı, türü ve boyutu, sahibi, dizin oluşturucunun
+  dosyadan kopyaladığı oluşturma, değiştirme ve erişim zamanları, dizin oluşturucunun onu ne zaman
+  okuduğu, bir belgenin başlığı ve yazarı, metninin başlangıcı, bilgisayar adı ve yüzlerce başka özellik;
 - tarayıcının (crawler) her öğeye ilişkin kendi kaydını içeren **toplayıcı** tabloları
   (`SystemIndex_Gthr`, `SystemIndex_GthrPth`): öğenin URL yolu, kuyruğa alındığı andaki değiştirme
   zamanı, tarama numarası ve bayrakları ile bir silme sayacı.
@@ -26,19 +30,27 @@ olduğunu ve neler içerdiğini gösterir. Bir kullanıcının onu açtığını
 
 ```text
 C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.db
+C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows-gather.db
 ```
 
 Windows 7'den Windows 11 21H2'ye kadar olan sürümler ve aynı yılların Windows Server sürümleri dizini
-`Windows.edb` içinde tutar. Windows 11 22H2 ve sonrası dizini aynı klasördeki SQLite veritabanlarında
-(`Windows.db`, `Windows-gather.db`, `Windows-usn.db`) tutar; Juntei bunları bulur ve adlarını verir,
-desteklenmeyen daha yeni biçim olarak raporlar.
+`parse-ese windows-search` komutunun okuduğu `Windows.edb` içinde tutar. Windows 11 22H2 ve sonrası
+dizini aynı klasördeki SQLite veritabanlarında tutar ve bunları `parse-sqlite windows-search` okur:
+yanında `Windows-gather.db` bulunan `Windows.db`, her biri kendi `-wal` dosyasıyla. Yine orada bulunan
+`Windows-usn.db` okunmaz. 22H2'ye yükseltilmiş bir sistem, eski `Windows.edb` dosyasını yeni
+veritabanlarının yanında tutabilir.
 
 `Applications\Windows` klasörünün tamamını bir disk imajından, bir birim gölge kopyasından veya
-`WSearch` hizmetini durdurduktan sonra toplayın: hizmet çalışırken veritabanı açıktır ve en yeni
-değişiklikleri yalnızca Juntei'nin yeniden oynatmadığı `MSS*.log` işlem günlüklerinde bulunur. Çalışan
-bir sistemden kopyalanan dizin kirli kalır; çıktı bunu belirtir ve diskte olanı okur. Klasör girdisi ve
-`auto-parse`, herhangi bir derinlikteki her `Windows.edb` dosyasını okur; tek bir dosya için `-f`
-kullanın.
+`WSearch` hizmetini durdurduktan sonra toplayın: hizmet çalışırken veritabanları açıktır. `Windows.edb`
+dosyasının en yeni değişiklikleri yalnızca `MSS*.log` işlem günlüklerinde bulunur. Bu günlükler ve `MSS.chk`
+kirli bir dizinin yanındaysa Juntei onları hiçbir dosyayı değiştirmeden bellekte yeniden oynatır (bkz.
+[ESE Günlüklerinin Yeniden Oynatılması](../commands/ese-recover.md)); bunlar yoksa veya `--no-log-replay`
+verilmişse dizin kirli kalır, çıktı bunu belirtir ve diskte olanı okur. SQLite veritabanlarının en yeni değişiklikleri, Juntei'nin onları veya veritabanlarını
+değiştirmeden okuduğu `-wal` dosyalarındadır; bunları veritabanlarıyla birlikte toplayın, aksi hâlde bu
+değişiklikler eksik kalır. `-d` ile her komut, kendi biçimindeki her dizini herhangi bir derinlikte okur
+ve diğer biçimdekileri diğer komut için adlandırır. `auto-parse` her iki biçimi de okuyup aynı çıktıya
+yazar. Tek bir dosya için `-f` kullanın.
 
 ## Analist için uyarılar { #analyst-cautions }
 
@@ -57,7 +69,7 @@ kullanın.
   kimin oluşturduğunu değil; `FileOwner`, dizin oluşturucunun gördüğü hâliyle dosyanın sahibidir.
 - `AutoSummary`, öğenin metninin başlangıcıdır. O zamandan beri silinmiş veya şifrelenmiş bir belgeden
   alıntı yapabilir; belgenin kendisi değil, kısaltılmış bir alıntıdır.
-- Kirli bir veritabanı, dal sayfalarının henüz ulaşmadığı sayfalar içerebilir. Juntei yaprak sayfaların
+- Günlükleri olmadan okunan kirli bir veritabanı, dal sayfalarının henüz ulaşmadığı sayfalar içerebilir. Juntei yaprak sayfaların
   kendi zincirini izler ve bu yolla kaç sayfa okuduğunu özette belirtir. Veritabanının en yeni
   değişiklikleri yine de işlem günlüklerindedir.
 - Toplayıcı tablolarında bulunup özellik deposunda satırı olmayan bir öğe (`InTables` değeri `Gthr`)
@@ -65,6 +77,10 @@ kullanın.
   toplayıcı zamanları yine de oradadır.
 - Windows 7, dizeleri kendine özgü sıkıştırılmış ve karartılmış bir kodlamayla saklar. Juntei bunun
   kodunu çözer; çözülemeyen bir değer onaltılık olarak kalır ve `Problems` içinde bir not bulunur.
+- SQLite dizini her özelliğin türünü kendi meta veri tablosunda adlandırır ve Juntei her değerin kodunu
+  bu türe göre çözer. Türüne uymayan bir değer saklandığı gibi kalır ve `Problems` içinde bir not
+  bulunur. ESE dizininin tür bilgisi olmadan 8 bayt olarak sakladığı `System_ThumbnailCacheId` gibi
+  değerler `Windows.edb` dosyasından onaltılık, `Windows.db` dosyasından ise sayı olarak gelir.
 
 ## Juntei ile ayrıştırma { #parse-with-juntei }
 
@@ -73,8 +89,25 @@ Usage: juntei parse-ese windows-search <INPUT> [OPTIONS]
 
 Input:
   -d, --directory <DIR>  Directory to search recursively for Windows Search indexes
-                         (Windows.edb; Windows.db is reported as the unsupported SQLite index)
+                         (Windows.edb; the SQLite Windows.db of Windows 11 22H2 and later is
+                         named for parse-sqlite windows-search)
   -f, --file <FILE>      File path to one Windows.edb
+
+Output:
+  -o, --output <FILE>       Save every indexed item to this file
+  -t, --output-type <TYPE>  csv (default), json, or jsonl
+  -C, --clobber             Overwrite the output file when saving
+```
+
+```text
+Usage: juntei parse-sqlite windows-search <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Search indexes (Windows.db
+                         with Windows-gather.db in the same folder; Windows.edb is named for
+                         parse-ese windows-search)
+  -f, --file <FILE>      File path to one Windows.db or Windows-gather.db (the other one and
+                         each one's -wal file next to it are read too)
 
 Output:
   -o, --output <FILE>       Save every indexed item to this file
@@ -84,7 +117,8 @@ Output:
 
 ```bash
 juntei parse-ese windows-search -f Windows.edb -o windows-search.csv
-juntei parse-ese windows-search -d evidence/ -t jsonl \
+juntei parse-sqlite windows-search -f Windows.db -o windows-search-22h2.csv
+juntei parse-sqlite windows-search -d evidence/ -t jsonl \
   | jq 'select(.Store == "file") | {ItemPath, DateModified, GatherTime, FileOwner, AutoSummary}'
 ```
 
@@ -93,19 +127,26 @@ stdout'a yazılır. İki seçenek de verilmezse yalnızca özet gösterilir. Var
 için `-C` ekleyin. Çıktı, `-C` ile bile hiçbir zaman girdi dosyalarından birinin üzerine yazılmaz.
 
 Juntei, özellik deposu ile toplayıcı tablolarını öğenin tanımlayıcısı üzerinden birleştirerek dizine
-eklenen her öğe için bir kayıt yazar. Özet; veritabanlarını şemaya göre, kirli olanları, her iki tabloda,
-yalnızca toplayıcıda ve yalnızca özellik deposunda bulunan öğeleri, klasörleri, silinmiş olarak
-işaretlenen öğeleri, depo başına öğeleri, saklanmış zamanı olmayan öğeleri ve sorunları sayar.
+eklenen her öğe için bir kayıt yazar. İki komut da aynı alanları yazar; böylece her Windows sürümünün
+sonuçları tek bir tabloya sığar. Özet; veritabanlarını şemaya göre, kirli olanları, önceden yazma
+günlükleriyle birlikte okunan SQLite veritabanlarını, her iki tabloda, yalnızca toplayıcıda ve yalnızca
+özellik deposunda bulunan öğeleri, klasörleri, silinmiş olarak işaretlenen öğeleri, depo başına öğeleri,
+saklanmış zamanı olmayan öğeleri ve sorunları sayar.
+
+`parse-sqlite windows-search -f` iki SQLite veritabanından herhangi birini alır ve yanındaki diğerini de
+okur; ikisi aynı şekilde yeniden adlandırılmış olsa bile (`Host-Windows.db` ile `Host-Windows-gather.db`).
+`Windows-gather.db` olmadan öğelerin toplayıcı alanları olmaz; `Windows.db` olmadan toplayıcının
+kayıtları tek başına okunur.
 
 Hasar çalışmayı durdurmaz. Kısa kesilmiş bir veritabanı, kalan sayfalarının tuttuğu öğeleri korur ve
-özet neyin okunamadığını belirtir. `Windows.edb` adını taşıyan ama Windows Search dizini olmayan bir
-dosya raporlanır ve atlanır. Diğer veritabanları yine de okunur.
+özet neyin okunamadığını belirtir. `Windows.edb` veya `Windows.db` adını taşıyan ama Windows Search
+dizini olmayan bir dosya raporlanır ve atlanır. Diğer veritabanları yine de okunur.
 
 ## Çıktı alanları { #output-fields }
 
 | Alan | Yorumlama |
 |---|---|
-| `DocumentID` | Öğenin dizindeki tanımlayıcısı: özellik deposunun `WorkID` değeri (Windows 7'de `DocID`) ve toplayıcı satırının `DocumentID` değeri. |
+| `DocumentID` | Öğenin dizindeki tanımlayıcısı: özellik deposunun `WorkID` değeri (Windows 7'de `DocID`, `Windows.db` içinde `WorkId`) ve toplayıcı satırının `DocumentID` değeri. |
 | `InTables` | `Gthr+PropertyStore`, `Gthr` (özellikleri olmayan, kuyruğa alınmış veya taranmış bir öğe) veya `PropertyStore`. |
 | `ItemPath` | `System_ItemPathDisplay`: Windows'un gösterdiği hâliyle yol. Özellik deposunda satır yoksa boştur. |
 | `ItemURL` | `System_ItemUrl`: tarayıcının öğe için kullandığı URL (`file:`, `iehistory://`, `mapi://`, `csc://`, `winrt://`). |
@@ -123,7 +164,7 @@ dosya raporlanır ve atlanır. Diğer veritabanları yine de okunur.
 | `DateCreated`, `DateModified`, `DateAccessed` | Dizin oluşturucunun kopyaladığı hâliyle dosyanın zamanları (UTC). |
 | `ItemDate` | `System_ItemDate`: öğenin kendi tarihi; örneğin bir iletinin gönderilme zamanı veya bir fotoğrafın çekilme tarihi; bir dosya için genellikle saniye hassasiyetinde değiştirme zamanı. |
 | `GatherTime` | `System_Search_GatherTime`: dizin oluşturucunun öğeyi okuduğu zaman (UTC). |
-| `GatherLastModified` | Toplayıcı satırının `LastModified` değeri: tarayıcı öğeyi kuyruğa aldığında öğenin değiştirme zamanı (UTC). |
+| `GatherLastModified` | Toplayıcı satırının `LastModified` değeri: tarayıcı öğeyi kuyruğa aldığında öğenin değiştirme zamanı (UTC). Sıfır veya bir tik, zamanın ayarlanmadığını gösterir ve yalnızca toplayıcının ham verilerinde kalır. |
 | `Title`, `Author` | `System_Title` ve `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary`: öğenin metninin başlangıcı. |
 | `CompName` | `System_ComputerName`: dizinin ait olduğu bilgisayar. |
@@ -132,21 +173,22 @@ dosya raporlanır ve atlanır. Diğer veritabanları yine de okunur.
 | `User`, `UserSource` | Öğenin yolunda adı geçen profil ve hangi yoldan okunduğu (`ItemPath`, `ItemURL` veya `GatherPath`). Profil dışında boştur. |
 | `ScopeID`, `SDID` | Toplayıcı satırının kapsam ve güvenlik tanımlayıcısı kimlikleri. |
 | `CrawlNumber` | Toplayıcı satırının `CrawlNumberCrawled` değeri. |
-| `GatherFlags` | Toplayıcı satırının `TransactionFlags` değeri. |
+| `GatherFlags` | Toplayıcı satırının `TransactionFlags` değeri; her iki biçimde de işaretli 32 bitlik bir sayı olarak. |
 | `Priority` | Hâlâ kuyrukta olan bir öğenin tarama önceliği. ESE, öğe tarandığında bunu NULL olarak işaretler; bu nedenle çoğu öğe için boştur. |
 | `PropertyCount` | Özellik deposunun öğe için tuttuğu özellik sayısı. |
 | `OtherProperties` | Diğer tüm özellikler, `; ` ile ayrılmış `Name=Value` biçiminde. |
-| `SourceFile` | Okunan veritabanı; girdi dizinine göre göreli yolu veya `-f` ile yalnızca adı. |
-| `Problems` | Kodu çözülemeyen değerler, zaman olmayan zamanlar, yinelenen satırlar ve hasar. Gizlemeyin. |
+| `SourceFile` | Okunan veritabanı; girdi dizinine göre göreli yolu veya `-f` ile yalnızca adı. SQLite dizini için `Windows.db`, tek başına okunduğunda ise `Windows-gather.db`. |
+| `Problems` | Kodu çözülemeyen değerler, zaman olmayan zamanlar, yinelenen satırlar ve hasar. Gizlemeyin. Eksik WAL dosyaları ve atlanan çerçeveler için veritabanı uyarılarını inceleyin. Denetim noktasından sonra WAL dosyasının bulunmaması normal olabilir. |
 
 JSON ve JSONL aynı alanları türlü değerlerle tutar: sayılar sayı olarak kalır ve eksik değerler `null`
 olur. `OtherProperties` yerine `Properties` alanını içerirler; bu alan öğenin her özelliğini adı, sayısal
-tanımlayıcısı, sütun türü ve değeriyle verir ve bir zaman için okunduğu zamanın yanında ham FILETIME tik
+tanımlayıcısı, türü (ESE sütun türü ya da SQLite dizininde `VT_LPWSTR` veya `VT_FILETIME` gibi varyant
+türü) ve değeriyle verir ve bir zaman için okunduğu zamanın yanında ham FILETIME tik
 sayısını da içerir. `Gather`, toplayıcı satırının sütunlarını tutar.
 
 ## Zaman çizelgesi davranışı { #timeline-behavior }
 
-`auto-parse`, kayıtları `FileExistence/WindowsSearch.csv` (veya `.json`/`.jsonl`) olarak kaydeder ve
+`auto-parse`, her iki biçimin kayıtlarını `FileExistence/WindowsSearch.csv` (veya `.json`/`.jsonl`) olarak kaydeder ve
 birleştirilmiş `-j` zaman çizelgesine ekler. `super-timeline`; `DateCreated`, `DateModified` ve
 `DateAccessed` alanlarından (Windows Search'ün kaydettiği hâliyle dosyanın zamanları), `GatherTime`
 alanından (öğenin dizine eklendiği zaman), bir Internet Explorer geçmiş öğesinin `DateVisited`
@@ -177,14 +219,19 @@ Testler, sonuçlarını başka araçların bağımsız olarak okuduğu herkese a
 - DFIRArtifactMuseum'un kirli bırakılmış Windows 10 dizini; Stroz Friedberg'in SIDR aracıyla
   karşılaştırılmıştır. Ayrıca Windows 11 dizini (ESE biçim revizyonu 200); `esedbexport` ile
   karşılaştırılmıştır.
-- DFIRArtifactMuseum'un Windows 11 22H2 SQLite dizini; desteklenmeyen daha yeni biçim olarak
-  raporlanmıştır.
+- DFIRArtifactMuseum'un Windows 11 22H2 SQLite dizini; Python'un `sqlite3` modülüyle ve her değerin
+  bağımsız bir kod çözümüyle (572 öğenin ve 20.646 değerin tamamı) ve Fox-IT'in dissect.target
+  `search` eklentisiyle karşılaştırılmıştır.
+- En yeni satırları yalnızca önceden yazma günlüklerinde bulunan, türlerine uymayan değerler içeren
+  yapay bir SQLite çifti.
 - Kısa kesilmiş, boş veya başka türden veritabanları.
 
 ## Daha fazla ayrıntı { #further-details }
 
 - [Microsoft — Windows Search'e genel bakış](https://learn.microsoft.com/en-us/windows/win32/search/-search-3x-wds-overview)
 - [Microsoft — Extensible Storage Engine](https://learn.microsoft.com/en-us/windows/win32/extensible-storage-engine/extensible-storage-engine)
+- [SQLite — Veritabanı dosya biçimi](https://www.sqlite.org/fileformat2.html)
+- [Microsoft — PROPVARIANT ve varyant türleri](https://learn.microsoft.com/en-us/windows/win32/api/propidlbase/ns-propidlbase-propvariant)
 - [libesedb — ESE veritabanı dosya biçimi](https://github.com/libyal/libesedb/blob/main/documentation/Extensible%20Storage%20Engine%20%28ESE%29%20Database%20File%20%28EDB%29%20format.asciidoc)
 - [esedb-kb — Windows Search](https://github.com/libyal/esedb-kb/blob/main/documentation/Windows%20Search.asciidoc)
 - [Stroz Friedberg — SIDR](https://github.com/strozfriedberg/sidr)

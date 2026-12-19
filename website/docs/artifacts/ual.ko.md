@@ -30,9 +30,10 @@ C:\Windows\System32\LogFiles\Sum\Svc*.log, Svc.chk   (transaction logs)
 수집하십시오.
 
 !!! warning "더티 데이터베이스"
-    실행 중인 서버에서 수집한 `Current.mdb`는 더티 상태인 경우가 많습니다. Juntei는 이를 수집된 그대로
-    읽고 그 상태를 보고하지만, `Svc*.log`를 재생하지는 않습니다. 트랜잭션 로그에만 존재하는 활동은
-    누락됩니다.
+    실행 중인 서버에서 수집한 `Current.mdb`는 더티 상태인 경우가 많습니다. `Svc*.log`와 `Svc.chk`가 그 옆에
+    있으면 Juntei는 어떤 파일도 변경하지 않고 이를 메모리에서 재생하며, 재생했다는 사실을 표시합니다. 로그가
+    없거나 재생이 거부되면 데이터베이스를 수집된 그대로 읽고 그 상태를 보고합니다. 이 경우 트랜잭션 로그에만
+    존재하는 활동은 누락됩니다. [ESE 로그 재생](../commands/ese-recover.md)을 참조하십시오.
 
 ## 분석 시 주의 사항 { #analyst-cautions }
 
@@ -44,8 +45,8 @@ C:\Windows\System32\LogFiles\Sum\Svc*.log, Svc.chk   (transaction logs)
 - `Sum` 디렉터리의 모든 데이터베이스를 파싱하십시오. 같은 클라이언트가 `Current.mdb`와 해당 연도의
   `{GUID}.mdb` 양쪽에 행을 가질 수 있습니다.
 - 행이 없다고 해서 아무것도 연결하지 않았다는 증명이 되지는 않습니다. UAL은 비활성화할 수 있으며
-  (`Disable-Ual` 또는 User Access Logging Service 중지), 더티 데이터베이스에는 최신 변경 사항이 빠져
-  있습니다.
+  (`Disable-Ual` 또는 User Access Logging Service 중지), 로그 없이 읽은 더티 데이터베이스에는 최신 변경
+  사항이 빠져 있습니다.
 - `SystemIdentity.mdb`가 없으면 `RoleName`에는 Windows Server가 역할에 부여한 이름이 사용됩니다.
 - `LastAccess`가 0이거나 유효하지 않으면 연도를 판단하는 데 사용하지 않습니다. Juntei는 유효한 `InsertDate`, 그다음 연간 데이터베이스의 메타데이터를 사용하며, 유효한 연도가 없으면 `DayOfYear`를 유지합니다.
 - 요약 합계는 모든 원본 행을 합산합니다. `Current.mdb`, 연간 데이터베이스 및 스냅샷이 겹칠 수 있으므로 중복을 제거한 연결 또는 로그온 횟수로 해석하면 안 됩니다.

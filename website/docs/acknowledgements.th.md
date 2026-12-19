@@ -49,7 +49,8 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   `$Secure:$SDS`, SAM และ Defender โดยอิสระ ซึ่งใช้ระหว่างการตรวจสอบความถูกต้อง
 - **SIDR** ของ Stroz Friedberg และ `esedbexport` ของ libyal เป็นการอ่านดัชนี Windows Search โดยอิสระ
   ร่วมกับบันทึก **esedb-kb** ของ libyal เกี่ยวกับตารางของดัชนี และซอร์สโค้ด **Extensible Storage Engine**
-  ที่ Microsoft เผยแพร่สำหรับรูปแบบของเรคคอร์ด
+  ที่ Microsoft เผยแพร่สำหรับรูปแบบของเรคคอร์ด ส่วนโมดูล **sqlite3** ของ Python และปลั๊กอิน `search` ของ
+  **dissect.target** ของ Fox-IT เป็นการอ่านดัชนีในรูปแบบ SQLite โดยอิสระ
 - `fsstat` ของ **The Sleuth Kit** เป็นข้อมูลอ้างอิงสำหรับบูตเซกเตอร์ NTFS ของวอลุ่มที่สร้างด้วย
   `mkntfs`
 - เครื่องมือบางส่วนของ Eric Zimmerman เป็นที่มาของชื่อฟิลด์และความคาดหวังของผู้ตรวจพิสูจน์ที่ใช้ในการเปรียบเทียบ
@@ -68,6 +69,10 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   ที่เน้นการเก็บรวบรวมข้อมูลสำหรับอาร์ติแฟกต์หลายประเภท
 - **Hindsight** ของ Obsidian Forensics และนิยามของ **SQLiteHunter** ของ Velocidex เป็นข้อมูลอ้างอิงสำหรับ
   ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเบราว์เซอร์
+- พาร์เซอร์ `windows_timeline` ของ **Plaso**, นิยาม ActivitiesCache ของ **SQLiteHunter** ของ Velocidex
+  และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
+  โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
+  ให้ฐานข้อมูลทดสอบสาธารณะของตน
 - **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` และ INFO2 ของถังรีไซเคิล ร่วมกับเอกสาร
   **dtformats** ของ libyal ที่อธิบายทั้งสองรูปแบบ
 - **bmc-tools** ของ ANSSI และประกาศของ CERT-FR เกี่ยวกับรูปแบบนี้, **RdpCacheStitcher** ของ BSI,
@@ -81,13 +86,22 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 ผู้เขียนงานวิจัยด้านนิติวิทยาศาสตร์ดิจิทัลเกี่ยวกับ AppCompatCache, Amcache, SRUM, Prefetch, รีจิสทรี และ NTFS ที่ทำให้
 ผู้ปฏิบัติงานสามารถเข้าใจอาร์ติแฟกต์เหล่านี้ได้
 
+การวิเคราะห์นโยบายกลุ่มเป็นไปตามข้อกำหนดของ Microsoft ได้แก่
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) และ
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/)
+
 ## หลักฐานสำหรับการทดสอบ { #test-evidence }
 
 หลักฐานสาธารณะจาก
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) ของ Andrew Rathbun, NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, wddh-parser ของ Orange Cyberdefense, รีโพซิทอรีชุดทดสอบของพาร์เซอร์ต่าง ๆ และคอลเลกชันอื่น ๆ ที่มีสัญญาอนุญาตอย่างถูกต้อง ทำให้สามารถทำ
 regression test กับข้อมูล Windows จริงได้ Juntei เก็บหมายเหตุด้านการระบุแหล่งที่มา/สัญญาอนุญาตไว้คู่กับ
-ไฟล์ทดสอบที่รวมไว้
+ไฟล์ทดสอบที่รวมไว้ ฐานข้อมูลของ domain controller มาจาก
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) ของ James Smith
+ซึ่ง DFIR Artifact Museum นำมาเผยแพร่ต่อโดยได้รับอนุญาตจากเขา
 
 ## ผู้มีส่วนร่วม { #contributors }
 

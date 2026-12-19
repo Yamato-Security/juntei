@@ -121,6 +121,30 @@ form girdisinin tamamı eşleşti. Silinmiş girdiler yalnızca girdilerin silin
 Firefox 140 geçmişinden silinen iki sayfa ve iki ziyaret, zamanları, URL'leri ve başlıklarıyla birlikte,
 ve test veritabanlarının silinmiş form girdileri.
 
+## Windows Zaman Çizelgesi { #windows-timeline }
+
+`parse-sqlite activities-cache`, `ActivitiesCache.db` dosyasını
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) kütüphanesinin SQLite
+okuyucusuyla okur ve `-wal` dosyasını uygular. DFIR Artifact Museum'un herkese açık üç veritabanında
+(ikisi Windows 10'a, biri tabloları tamamen `-wal` dosyasında bulunan Windows 11'e ait) ve sentetik
+veritabanlarında karşılaştırıldı:
+
+- her veritabanının `-wal` dosyasıyla birlikte bir kopyasını okuyan Python `sqlite3` kütüphanesiyle,
+  alanların kodu ayrıca çözülerek: 84 etkinliğin 2.637 değerinin tamamı ve sentetik kayıtların 285
+  değerinin tamamı eşleşti;
+- `dissect.database` kütüphanesinin kendi SQLite ve WAL okuyucusuyla: karşılaştırılan 1.255 değerin
+  tamamı eşleşti;
+- Plaso'nun `windows_timeline` ayrıştırıcısıyla: kullanımdaki uygulamalara ait 33 olayının başlangıç
+  zamanları, uygulamaları ve süreleri, diğer 44 olayının ise başlangıç zamanları, görünen adları ve
+  açıklamaları aynıdır (base64 yükleri Plaso'nun sorgusunu durduran ayar etkinlikleri çıkarılmış
+  kopyalardan okunmuştur).
+
+Müze veritabanlarının `-wal` dosyalarındaki işlenmiş (committed) her durum (57 ve 146 işleme) ayrıca
+`sqlite3` ile okundu: bunlarda hiçbir etkinlik silinmemiştir ve Juntei de hiçbir satır kurtarmaz.
+Günlüklerin tuttuğu eski satır sürümleri, tabloda hâlâ bulunan etkinliklerin önceki durumlarıdır.
+Sentetik veritabanında Juntei'nin kurtardığı iki satır, silinmiş etkinlik ve karşıya yüklenmiş
+işlemdir.
+
 ## Internet Explorer ve eski Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache`, `WebCacheV01.dat` dosyasını
@@ -144,6 +168,19 @@ kodlamasıyla `esedbexport` ile karşılaştırıldı. Windows 10 dizininin bir 
 sayfalarının ulaşmadığı yaprak sayfalardadır; iki araç da bunları okur, Juntei de okur. Bir toplayıcı
 sütunu tasarım gereği farklıdır: ESE, bir öğe tarandığında `Priority` değerini NULL olarak işaretler;
 iki araç da bunu kayıtta kalan baytlardan yazdırır.
+
+`parse-sqlite windows-search`, Windows 11 22H2 ve sonrasının SQLite dizinini
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) kütüphanesinin SQLite
+okuyucusuyla okur. DFIR Artifact Museum'un 22H2 çiftinde, `Windows-gather.db` dosyasını açmak için
+toplayıcının dilsel karşılaştırma kuralının (collation) kaydedilmesini gerektiren Python'un `sqlite3`
+modülüyle ve her değerin, meta veri satırının adlandırdığı varyant türüne göre bağımsız olarak kodunun
+çözülmesiyle karşılaştırıldı. 572 öğenin tamamı, 20.646 özellik değerinin tamamı ve 572 toplayıcı
+satırıyla birlikte eşleşti: 13.536 CSV değeri ve 25.954 JSON değeri. Yalnızca `Windows.db` dosyasını
+okuyan Fox-IT'in dissect.target `search` eklentisi 3.736 yol, boyut, tür, özet ve zaman üzerinde
+uyuştu (kayan noktalı dönüşümünün kaybettiği 2 mikrosaniye içinde). Bu eklentinin kendi SQLite
+okuyucusu, iç B-ağacı hücrelerinde saklanan 227 değeri atlar; SQLite ve Juntei bunları okur. En yeni
+satırları yalnızca önceden yazma günlüklerinde bulunan yapay bir çift, hiçbir dosya değiştirilmeden
+SQLite'ın okuduğu gibi okundu.
 
 ## Outlook { #outlook }
 

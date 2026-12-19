@@ -28,7 +28,11 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Журналювання доступу користувачів (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer і застарілий Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Індекс Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (від Windows 7 до Windows 11 21H2) | [Індекс Windows Search](../artifacts/windows-search.md) |
+
+Команди `parse-ese` відтворюють у пам’яті журнали транзакцій, що лежать поруч із «брудною» базою
+даних. `juntei ese-recover -f <FILE> -o <FILE>` записує відновлену копію «брудної» бази даних для
+інших інструментів. Див. [Відтворення журналів ESE](ese-recover.md).
 
 ## [Команди для файлів](execution.md) { #file-commands }
 
@@ -36,6 +40,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Історія виявлень Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Дерево або запис карантину Defender | [Карантин Defender](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Файли групової політики](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Ярлики LNK](../artifacts/lnk.md) |
@@ -68,6 +73,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [Політика аудиту](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps і закріплені на панелі завдань елементи](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [Стан групової політики в реєстрі](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [Історія програм](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Списки MRU](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (із `SAM`, `SOFTWARE` для імен користувачів) | [BAM / DAM](../artifacts/bam.md) |
@@ -92,7 +98,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | Команда | Вхідний артефакт | Докладний посібник |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (разом із файлом `-wal`) | [Часова шкала Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Веб-браузери](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 і новіші) | [Індекс Windows Search](../artifacts/windows-search.md) |
 
 ## Типи джерел і зміни форматів { #source-types-and-format-changes }
 
@@ -110,6 +118,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 рівня. Вона доповнює повну інвентаризацію конфігурації з `parse-registry persistence`
 131 перевіркою, класифікацією за списками дозволу/блокування, метаданими корисного навантаження, відомостями про охоплення та зіставленням часових позначок.
 
+## [Аналіз групової політики](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` офлайн відтворює групову політику з бази даних контролера домену, а також із SYSVOL і зібраних комп'ютерів, якщо вони доступні: GPO та їхні зміни, посилання, дозволи й фільтри WMI, до кого застосовується кожен GPO, параметри в його папці SYSVOL і те, що, за даними кожного комп'ютера, на ньому було застосовано.
+
 ## [Вирізання журналів подій](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` відновлює блоки журналів подій, що залишилися після очищення або видалення журналу, з образу диска, вільного простору, файлу підкачки або образу пам'яті й записує для Hayabusa по одному журналу `.evtx` на канал. В образах дисків NTFS команда пропускає блоки активних журналів і відновлює видалені журнали за даними `$MFT`.
@@ -126,6 +138,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

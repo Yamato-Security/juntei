@@ -50,7 +50,9 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   `$Secure:$SDS`, SAM und Defender, die während der Validierung verwendet wurden.
 - **SIDR** von Stroz Friedberg und `esedbexport` von libyal waren die unabhängigen Lesarten des
   Windows-Search-Index, zusammen mit den **esedb-kb**-Notizen von libyal zu seinen Tabellen und dem von Microsoft
-  veröffentlichten Quellcode der **Extensible Storage Engine** für das Datensatzformat.
+  veröffentlichten Quellcode der **Extensible Storage Engine** für das Datensatzformat. Das Python-Modul
+  **sqlite3** und das Plugin `search` von Fox-ITs **dissect.target** waren die unabhängigen Lesarten seiner
+  SQLite-Form.
 - `fsstat` aus **The Sleuth Kit** war die Referenz für NTFS-Bootsektoren von Volumes, die mit
   `mkntfs` erstellt wurden.
 - Einige Werkzeuge von Eric Zimmerman haben Feldnamen und Erwartungen von Untersuchenden etabliert, die für Vergleiche herangezogen wurden.
@@ -69,6 +71,10 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   sammlungsorientiertes Referenzverhalten für mehrere Artefakte.
 - **Hindsight** von Obsidian Forensics und die **SQLiteHunter**-Definitionen von Velocidex dienten als Referenz
   für Browserverlauf, Downloads, Cookies und Formularverlauf.
+- Der `windows_timeline`-Parser von **Plaso**, die **SQLiteHunter**-Definition von Velocidex für ActivitiesCache
+  und das activitiescache-Plugin von **dissect.target** dienten als Referenzen für die Datenbank der
+  Windows-Zeitachse, mit Plaso und dissect.database als unabhängigen Lesarten; das DFIR Artifact Museum stellte
+  seine öffentlichen Testdatenbanken bereit.
 - **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien und INFO2 des Papierkorbs, ergänzt durch die
   **dtformats**-Dokumentation von libyal zu beiden Formaten.
 - **bmc-tools** der ANSSI und ihr CERT-FR-Bulletin zum Format, **RdpCacheStitcher** des BSI, das RDPCache-Artefakt
@@ -82,13 +88,22 @@ NTFS-/SAM-Protokollen, Registry-, Dienst- und Aufgabenstrukturen, dem Remote Des
 Autorinnen und Autoren der forensischen Forschung zu AppCompatCache, Amcache, SRUM, Prefetch, Registry und NTFS, die
 diese Artefakte für Praktiker verständlich gemacht hat.
 
+Die Gruppenrichtlinienanalyse folgt den Microsoft-Spezifikationen
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) und
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## Testbeweismaterial { #test-evidence }
 
 Öffentliches Beweismaterial aus Andrew Rathbuns
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum), NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, wddh-parser von Orange Cyberdefense, Testrepositorys von Parsern und weiteren ordnungsgemäß lizenzierten Sammlungen ermöglicht Regressionstests
 mit echten Windows-Daten. Juntei hält Hinweise zu Urheberschaft und Lizenz neben den enthaltenen
-Testdateien vor.
+Testdateien vor. Die Datenbank des Domänencontrollers stammt aus James Smiths
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/), den das
+DFIR Artifact Museum mit seiner Genehmigung weiterverbreitet.
 
 ## Mitwirkende { #contributors }
 

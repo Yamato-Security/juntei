@@ -19,6 +19,7 @@ Juntei Windows से पहले ही एकत्र की गई files �
 | User Access Logging (Windows Server) | `C:\Windows\System32\LogFiles\Sum\` |
 | Internet Explorer और लेगेसी Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search index | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 से 11 21H2 तक; 22H2 से `Windows.db` और `Windows-gather.db`) |
+| Windows टाइमलाइन | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db`, उसकी `-wal` और `-shm` files के साथ |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (Outlook 2010 से पहले `%LOCALAPPDATA%\Microsoft\Outlook\*.pst`), `%APPDATA%\Microsoft\Templates\*.oft`, और `.msg` files, वे जहाँ कहीं भी save की गई हों |
 | वेब ब्राउज़र | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` और अन्य browsers के profile folders |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` और अन्य उपयोगकर्ता/system स्थान |
@@ -27,6 +28,9 @@ Juntei Windows से पहले ही एकत्र की गई files �
 | Recycle Bin | हर volume पर `$Recycle.Bin\<SID>\$I*` और `$R*` (Windows XP और उससे पहले `RECYCLER\<SID>\INFO2` और `D*`) |
 | ShimCache | `SYSTEM` hive: `...\Session Manager\AppCompatCache\AppCompatCache` |
 | Defender quarantine | `C:\ProgramData\Microsoft\Windows Defender\Quarantine` |
+| Active Directory database (domain controllers) | `C:\Windows\NTDS\ntds.dit`, साथ में `edb*.log` और `edb.chk` |
+| SYSVOL (domain controllers) | `C:\Windows\SYSVOL\domain\Policies\` (migrated domains पर `SYSVOL_DFSR`) |
+| समूह नीति cache और स्थानीय नीति | `C:\Windows\System32\GroupPolicy\` |
 | Machine registry | `C:\Windows\System32\config\SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY` |
 | User registry | `%USERPROFILE%\NTUSER.DAT`, `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` |
 
@@ -47,15 +51,24 @@ Juntei Windows से पहले ही एकत्र की गई files �
 - Browser databases को उनके बगल वाली `-wal` files (`places.sqlite-wal`, `cookies.sqlite-wal`) के साथ
   संग्रहित करें: सबसे नए बदलाव, और वे पुराने page versions जिनसे deleted entries recover की जाती हैं, केवल
   तब तक वहाँ रहते हैं जब तक browser checkpoint नहीं करता।
+- `ActivitiesCache.db` को उसके बगल वाली `ActivitiesCache.db-wal` file के साथ संग्रहित करें। Service सबसे
+  नई activities `-wal` file में रखती है, और Windows 11 पर हर table वहीं हो सकती है जबकि database file एक
+  खाली page होती है।
 - पूरा `WebCache` folder संग्रहित करें: उपयोगकर्ता के logged on रहते Windows `WebCacheV01.dat` को खुला
   रखता है, और उसके सबसे नए बदलाव केवल `V01*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता।
 - Windows Search का पूरा `Applications\Windows` folder किसी image, volume shadow copy से, या `WSearch`
   service को रोकने के बाद संग्रहित करें: service के चलते रहते `Windows.edb` खुला रहता है, और उसके सबसे नए
-  बदलाव केवल `MSS*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता।
+  बदलाव केवल `MSS*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता। Windows 11 22H2 और
+  बाद में, `Windows.db` और `Windows-gather.db` के सबसे नए बदलाव उनकी `-wal` files में होते हैं, जिन्हें
+  Juntei पढ़ता है: उन्हें भी संग्रहित करें।
 - Outlook की OST और PST files को Outlook बंद करके, या disk image या volume shadow copy से संग्रहित
   करें: Outlook चलते समय उन्हें खुला रखता है। Default folders के बाहर भी PSTs खोजें: उपयोगकर्ता archives को
   अन्य folders, drives और file shares पर ले जाते हैं।
 - पूरा Defender `Quarantine` tree संग्रहित करें ताकि Entries, ResourceData और Resources का मिलान किया जा सके।
+- किसी domain controller का पूरा NTDS folder (`ntds.dit`, हर `edb*.log` और `edb.chk`) एक ही समय पर,
+  उसी domain controller के SYSVOL के साथ संग्रहित करें। Database के सबसे नए बदलाव केवल logs में हो सकते
+  हैं, जिन्हें Juntei खोजता है लेकिन replay नहीं करता:
+  [Dirty database](../commands/gpo-analysis.md#a-dirty-database) देखें।
 
 ## Live system के लिए सावधानियाँ { #live-system-cautions }
 

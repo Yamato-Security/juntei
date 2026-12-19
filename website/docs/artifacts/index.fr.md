@@ -8,6 +8,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 
 | Question d'investigation | Commencer par | Corroborer avec |
 |---|---|---|
+| Quelle stratégie a pu distribuer un script de démarrage à cet ordinateur ? | [État des stratégies dans le registre](group-policy.md#registry) | [Fichiers de stratégie de groupe](group-policy.md#files), [Prefetch](prefetch.md) |
 | Quelles lignes de commande PowerShell ont été sauvegardées ? | [Historique PowerShell](powershell-history.md) | Journaux d’événements PowerShell, télémétrie des processus, Prefetch |
 | Cet exécutable a-t-il été exécuté ? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), journaux d'événements |
 | Ce fichier a-t-il jamais été présent ? | [Amcache](amcache.md), [$MFT](mft.md) | [Journal USN](usn-journal.md), [$I30](i30.md), [Index de Windows Search](windows-search.md), ShimCache |
@@ -17,12 +18,14 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Quel nom ou quel horodatage existait avant une modification des métadonnées ? | [$LogFile](logfile.md) | [$MFT](mft.md), [Journal USN](usn-journal.md), [$I30](i30.md) |
 | Qui est propriétaire d'un fichier, et qui peut le modifier ? | [$Secure:$SDS](secure-sds.md) avec [$MFT](mft.md) | [SAM](sam.md), journaux d'événements Security |
 | Sur quel volume se trouvait la cible d'un raccourci ou d'un fichier Prefetch ? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [Périphériques USB](usb.md) |
-| Qu'a ouvert un utilisateur ? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| Qu'a ouvert un utilisateur ? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Chronologie Windows](activities-cache.md), SRUM, Prefetch |
+| Quels programmes et fichiers un utilisateur a-t-il ouverts, et combien de temps les programmes ont-ils été utilisés ? | [Chronologie Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Un programme a-t-il transféré une grande quantité de données ? | [SRUM](srum.md) | Télémétrie du pare-feu, du proxy, DNS, des paquets ou de l'EDR |
 | Quels sites web un utilisateur a-t-il visités, et qu'a-t-il téléchargé ? | [Navigateurs web](browser.md), [Internet Explorer et l'ancien Edge](webcache.md) | Journaux du proxy et DNS, `$MFT` et journal USN, Defender, SRUM |
 | Avec qui un utilisateur a-t-il échangé des e-mails, et qu'est-ce qui y était joint ? | [Outlook](outlook.md) | Journaux des serveurs et passerelles de messagerie, `$MFT` et journal USN, Defender, LNK et Jump Lists |
 | Quels clients et quels comptes ont utilisé ce serveur, et quels jours ? | [Journalisation des accès utilisateur (UAL)](ual.md) | Journaux d'événements Security, journaux SMB et RDP, journaux du pare-feu |
 | Qu'a vu un utilisateur sur les ordinateurs auxquels il a accédé par le Bureau à distance ? | [Cache bitmap RDP](rdp-cache.md) | [Accès à distance (côté utilisateur)](remote-access.md), [Jump Lists](jump-lists.md), les événements d'ouverture de session des ordinateurs distants et [UAL](ual.md) |
+| Un GPO a-t-il déployé des tâches, des scripts ou des administrateurs sur de nombreux ordinateurs, et sur lesquels ? | [Stratégies de groupe dans Active Directory](group-policy-ad.md) | Les journaux d'événements de stratégie de groupe des ordinateurs, [Cache du Planificateur de tâches](taskcache.md), [Services](services.md), [SAM](sam.md) |
 | Une persistance a-t-elle été configurée ? | [Services](services.md), [TaskCache](taskcache.md), [Registre](registry.md) | Journaux d'événements, Prefetch, `$MFT` |
 | Qu'a détecté Defender, et qu'en a-t-il fait ? | [Historique des détections Defender](defender-history.md) | [Quarantaine Defender](defender-quarantine.md), journaux d'événements |
 | Qu'a supprimé Defender ? | [Quarantaine Defender](defender-quarantine.md) | Journaux d'événements, `$MFT`, journal USN |

@@ -1,11 +1,33 @@
 # Changes
 
-## Unreleased
+## 1.4.0 [2026/12/19] - Arashi Release
 
-- Read WOF-compressed files from VHDX, E01 and Ex01 images in `auto-parse` and Linux `mount`. Skip app execution aliases and directory junctions during staging. Handle uninitialized LZNT1 ranges.
-- Read downloaded OneDrive files and walk OneDrive folders in disk images. Symbolic links and online-only files become empty placeholders and are listed in `ImageErrors` only when a parser would read them, even for zero-byte links.
-- Update the shared NTFS image reader to ys-vhdx-parser 1.4.0 and refresh compatible Cargo dependencies and notices.
-- Use the release tags of the ys-*-parser crates instead of their main branches: v1.0.1 of ys-jump-lists-parser and ys-browser-parser, and v1.0.0 of the others.
+**New Features:**
+
+- Add `gpo-analysis` to reconstruct Group Policy offline from a domain controller's `ntds.dit`, with SYSVOL and collected computers: GPOs with the change time of each attribute from replication metadata, links, permissions and unexpected editors, WMI filters, who each GPO applies to (block inheritance, enforced links, security filtering and an estimate of WMI filters), the policy files of SYSVOL and of the computers' Group Policy caches and what each computer's registry says it applied (read with the parsers of `parse-file group-policy` and `parse-registry group-policy`), in-memory replay for dirty databases, a raw log GUID search and `--no-log-replay` for comparison, and GPOs that one source has but another doesn't. `auto-parse` runs it on domain controllers and saves the tables in `LateralMovement`; `super-timeline` labels its directory times. (#253) (@YamatoSecurity)
+- Add `parse-file group-policy` and `parse-registry group-policy`. Compare local, cached and SYSVOL policy files with per-computer and per-user links, history and processing state. `auto-parse` saves both reports in `SystemInformation`, including from VHDX and E01 images. `super-timeline` distinguishes preference edits, registry writes and processing times. (#255) (@YamatoSecurity)
+- Add `parse-sqlite activities-cache` for Windows Timeline databases (`ActivitiesCache.db`), read with their `-wal` files: activities (applications, files, active durations, copies and pastes, clipboard text), pending uploads and recovered deleted rows, with the user and account folder from the path. `auto-parse` saves them in `ProcessExecution`; image staging copies the `-wal` and `-shm` files; `super-timeline` labels each stored time. (#184) (@YamatoSecurity)
+- Add `parse-sqlite windows-search` for the SQLite Windows Search index of Windows 11 22H2 and later: `Windows.db` joined with `Windows-gather.db`, read with their `-wal` files and without changing them. It writes the same fields as `parse-ese windows-search`, so results from Windows 7 to 11 fit in one table and `super-timeline` reads them the same way. `auto-parse` writes both formats to `FileExistence/WindowsSearch.csv` and stages the databases and their `-wal` and `-shm` files from disk images. (#250) (@YamatoSecurity)
+- Replay the transaction logs of dirty ESE databases in memory in `parse-ese srum`, `ual`, `webcache` and `windows-search`, as `esentutl /r` would on a copy, without changing the database or the logs. Log discovery checks stream signatures, supports Windows Search `.jtx` and `.jcp` files and checks `Windows\Logs` for split NTDS collections. Input files are protected even with `-C` and `-l`. The console, the results summary and the `EseLogReplay` entries of the `auto-parse` manifest say what was replayed, or why the replay was refused and the database was read as it is. `--no-log-replay` reads the original pages, including in `auto-parse` tables and timelines. `auto-parse` stages the logs and checkpoint beside ESE databases from VHDX and E01 images. Add `ese-recover` to write a recovered copy of a dirty database for other tools. (#254) (@YamatoSecurity)
+
+**Enhancements:**
+
+- Map drive letters in VHDX and E01 images with `SYSTEM\MountedDevices` and MBR or GPT partition identifiers. `auto-parse` records assignments in `ImageDriveMappings`, prints every volume with its byte offset and accepts `--map-drive D=Volume-3` (or `D=Volume3`, as unassigned volumes are staged) for a single image. Prefer the registered database over an old local copy when auto-parsing and when pairing SYSVOL folders in `gpo-analysis -d`, also in Velociraptor collections. Follow `Netlogon\Parameters\SysVol` independently of the database location. Keep policy comparisons within one controller, even with stale copies or incomplete collections. Resolve `%SystemRoot%`, `%windir%` and `%SystemDrive%` in the database path using the collected Windows installation. (#258) (@YamatoSecurity)
+- Find a domain controller's transaction logs and checkpoint in the folders its registry names (`Database log files path` and `DSA Working Directory` under `NTDS\Parameters` in the collected `SYSTEM` hive), on any volume folder of the same collection (named after a drive letter such as `C`, or numbered), so `gpo-analysis`, `ese-recover` and `auto-parse` replay them when they aren't beside `ntds.dit`. The replay says which value named the folder. Disk-image staging copies `edb*.log` and `edb.chk` wherever they are. Auto-parse also follows a registered database on a separate volume and reports the original image timestamps for Group Policy files, including local policy. (#258) (@YamatoSecurity)
+- `parse-file iis --sigma` and `auto-parse --sigma` now use the same [IIS rules v1.0.0](https://github.com/Yamato-Security/iis-sigma-rules/tree/v1.0.0) as Kumade. New detections cover Exchange and SharePoint requests, short-name probes, the F5 iControl Bash endpoint, common web attacks, sensitive paths, WebDAV writes, scanners and password guessing. The URI rules preserve matching payloads blocked by IIS request filtering. Local rules can use `IISDecodedURI`. (#260) (@YamatoSecurity)
+- `--sigma` keeps the requests that correlation rules may report in a temporary file beside the results instead of in memory, which roughly halves peak memory when a log has many matches. (#260) (@YamatoSecurity)
+- Read WOF-compressed files from VHDX, E01 and Ex01 images in `auto-parse` and Linux `mount`. Skip app execution aliases and directory junctions during staging. Handle uninitialized LZNT1 ranges. (#248) (@YamatoSecurity)
+- Read downloaded OneDrive files and walk OneDrive folders in disk images. Symbolic links and online-only files become empty placeholders and are listed in `ImageErrors` only when a parser would read them, even for zero-byte links. (#248) (@YamatoSecurity)
+
+**Bug Fixes:**
+
+- `parse-file group-policy` and disk-image staging skip the component store (`Windows\WinSxS`), whose compressed copies of Windows files such as `registry.pol` are not policy and failed to parse. (#259) (@YamatoSecurity)
+
+**Dependencies:**
+
+- Update the shared NTFS image reader to ys-vhdx-parser 1.5.0. (#259) (@YamatoSecurity)
+- Use the release tags of the ys-*-parser crates instead of their main branches: v1.1.0 of ys-srum-parser, v1.0.1 of ys-jump-lists-parser and ys-browser-parser, and v1.0.0 of the others. (#249) (@YamatoSecurity)
+- Update compatible Rust crates and the third-party notices.
 
 ## 1.3.1 [2026/12/15] - IIS Armageddon Release
 

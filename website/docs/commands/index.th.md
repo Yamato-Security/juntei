@@ -31,7 +31,11 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer และ Edge รุ่นเก่า](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [ดัชนี Windows Search](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7 ถึง Windows 11 21H2) | [ดัชนี Windows Search](../artifacts/windows-search.md) |
+
+คำสั่ง `parse-ese` จะเล่นซ้ำบันทึกธุรกรรมที่อยู่ข้างฐานข้อมูลที่อยู่ในสถานะ dirty ในหน่วยความจำ
+`juntei ese-recover -f <FILE> -o <FILE>` จะเขียนสำเนาที่กู้คืนแล้วของฐานข้อมูลที่อยู่ในสถานะ dirty
+สำหรับเครื่องมืออื่น ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)
 
 ## [คำสั่งสำหรับไฟล์](execution.md) { #file-commands }
 
@@ -39,6 +43,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [ประวัติการตรวจจับของ Defender](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | ทรีหรือรายการกักกันของ Defender | [ข้อมูลที่ Defender กักกัน](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [ไฟล์นโยบายกลุ่ม](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [ทางลัด LNK](../artifacts/lnk.md) |
@@ -71,6 +76,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [นโยบายการตรวจสอบ](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps และรายการที่ปักหมุดบนแถบงาน](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [สถานะนโยบายกลุ่มในรีจิสทรี](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [ประวัติแอปพลิเคชัน](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [รายการ MRU](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (พร้อม `SAM`, `SOFTWARE` สำหรับชื่อผู้ใช้) | [BAM / DAM](../artifacts/bam.md) |
@@ -95,7 +101,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | คำสั่ง | อาร์ติแฟกต์อินพุต | คู่มือโดยละเอียด |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (พร้อมไฟล์ `-wal`) | [ไทม์ไลน์ของ Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [เว็บเบราว์เซอร์](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 ขึ้นไป) | [ดัชนี Windows Search](../artifacts/windows-search.md) |
 
 ## ชนิดของแหล่งข้อมูลและการเปลี่ยนแปลงรูปแบบ { #source-types-and-format-changes }
 
@@ -113,6 +121,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 คำสั่งนี้เสริม inventory การกำหนดค่าแบบครบถ้วนจาก `parse-registry persistence` ด้วย
 การตรวจสอบ 131 รายการ การจำแนกแบบ allow/block เมทาดาทาของ payload ความครอบคลุม (coverage) และการเชื่อมโยง timestamp
 
+## [การวิเคราะห์นโยบายกลุ่ม](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>` สร้างนโยบายกลุ่มขึ้นใหม่แบบออฟไลน์จากฐานข้อมูลของ domain controller พร้อม SYSVOL และคอมพิวเตอร์ที่เก็บรวบรวมมาเมื่อมีอยู่ ได้แก่ GPO พร้อมการเปลี่ยนแปลง ลิงก์ สิทธิ์ และตัวกรอง WMI ของ GPO เหล่านั้น GPO แต่ละรายการมีผลกับใคร การตั้งค่าในโฟลเดอร์ SYSVOL ของ GPO และสิ่งที่คอมพิวเตอร์แต่ละเครื่องระบุว่าได้นำไปใช้แล้ว
+
 ## [การกู้คืนล็อกเหตุการณ์แบบ carving](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>` กู้คืนชังก์ของล็อกเหตุการณ์ที่ยังหลงเหลืออยู่หลังจากล็อกถูกล้างหรือถูกลบ จากอิมเมจดิสก์ พื้นที่ว่าง ไฟล์เพจ หรืออิมเมจหน่วยความจำ แล้วเขียนล็อก `.evtx` หนึ่งไฟล์ต่อหนึ่งแชนเนลสำหรับ Hayabusa บนอิมเมจดิสก์ NTFS คำสั่งนี้จะตัดชังก์ของล็อกที่ใช้งานอยู่ออก และสร้างล็อกที่ถูกลบขึ้นใหม่จาก `$MFT`
@@ -129,6 +141,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

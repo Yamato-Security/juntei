@@ -6,6 +6,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 
 | 調査質問 | ここから始めましょう | と裏付ける |
 |---|---|---|
+| この端末にスタートアップスクリプトを配布した可能性があるポリシーはどれですか。 | [レジストリに残るグループポリシーの状態](group-policy.md#registry) | [グループポリシーのファイル](group-policy.md#files), [Prefetch](prefetch.md) |
 | どの PowerShell コマンドラインが保存されたか？ | [PowerShell 履歴](powershell-history.md) | PowerShell イベントログ、プロセステレメトリ、Prefetch |
 | この実行可能ファイルは実行されましたか? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)、[SRUM](srum.md)、イベント ログ |
 | このファイルは存在したことがありますか? | [Amcache](amcache.md), [$MFT](mft.md) | [USN ジャーナル](usn-journal.md)、[$I30](i30.md)、[Windows Search のインデックス](windows-search.md)、ShimCache |
@@ -15,12 +16,14 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | メタデータが変更される前に存在していた名前またはタイムスタンプは何ですか? | [$LogFile](logfile.md) | [$MFT](mft.md)、[USN ジャーナル](usn-journal.md)、[$I30](i30.md) |
 | ファイルの所有者は誰ですか?また、ファイルを変更できるのは誰ですか? | [$Secure:$SDS](secure-sds.md) と [$MFT](mft.md) | [SAM](sam.md)、セキュリティ イベント ログ |
 | ショートカットまたは Prefetch ファイルのターゲットはどのボリュームにありましたか? | [$Boot](boot.md) | [LNK](lnk.md)、[Prefetch](prefetch.md)、[USB デバイス](usb.md) |
-| ユーザーは何を開きましたか? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| ユーザーは何を開きましたか? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows タイムライン](activities-cache.md), SRUM, Prefetch |
+| ユーザーはどのプログラムとファイルを開き、プログラムをどのくらいの時間使用しましたか? | [Windows タイムライン](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
 | プログラムが大量のデータを転送しましたか? | [SRUM](srum.md) | ファイアウォール、プロキシ、DNS、パケットまたは EDR テレメトリ |
 | ユーザーはどの Web サイトを閲覧し、何をダウンロードしましたか? | [Web ブラウザ](browser.md)、[Internet Explorer と従来の Edge](webcache.md) | プロキシと DNS のログ、`$MFT` と USN ジャーナル、Defender、SRUM |
 | ユーザーは誰と電子メールをやり取りし、何が添付されていましたか? | [Outlook](outlook.md) | メール サーバーとゲートウェイのログ、`$MFT` と USN ジャーナル、Defender、LNK と Jump Lists |
 | このサーバーを利用したのはどのクライアントとアカウントで、それはどの日ですか? | [ユーザーアクセスログ (UAL)](ual.md) | セキュリティ イベント ログ、SMB と RDP のログ、ファイアウォール ログ |
 | ユーザーはリモート デスクトップで接続したコンピューター上で何を見ましたか? | [RDP ビットマップキャッシュ](rdp-cache.md) | [リモートアクセス (ユーザー側)](remote-access.md)、[Jump Lists](jump-lists.md)、接続先コンピューターのログオン イベントと [UAL](ual.md) |
+| GPO がタスク、スクリプト、管理者を多数のコンピューターに配布しましたか? 配布先はどのコンピューターですか? | [Active Directory のグループ ポリシー](group-policy-ad.md) | コンピューターのグループ ポリシーのイベント ログ、[タスクスケジューラキャッシュ](taskcache.md)、[サービス](services.md)、[SAM](sam.md) |
 | 永続性が設定されましたか? | [サービス](services.md)、[TaskCache](taskcache.md)、[レジストリ](registry.md) | イベントログ、Prefetch、`$MFT` |
 | Defender は何を検出し、どう対処しましたか? | [Defender の検出履歴](defender-history.md) | [Defender 隔離](defender-quarantine.md)、イベント ログ |
 | Defender は何を削除しましたか? | [Defender 隔離](defender-quarantine.md) | イベント ログ、`$MFT`、USN ジャーナル |

@@ -50,7 +50,9 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   `$Secure:$SDS`, SAM, dan Defender yang digunakan selama validasi.
 - **SIDR** dari Stroz Friedberg dan `esedbexport` dari libyal menjadi pembacaan independen atas indeks
   Windows Search, bersama catatan **esedb-kb** dari libyal tentang tabel-tabelnya dan kode sumber
-  **Extensible Storage Engine** yang dipublikasikan Microsoft untuk format record-nya.
+  **Extensible Storage Engine** yang dipublikasikan Microsoft untuk format record-nya. Modul **sqlite3**
+  dari Python dan plugin `search` pada **dissect.target** dari Fox-IT menjadi pembacaan independen atas
+  bentuk SQLite-nya.
 - `fsstat` dari **The Sleuth Kit** menjadi referensi untuk sektor boot NTFS pada volume yang dibuat dengan
   `mkntfs`.
 - Beberapa alat karya Eric Zimmerman menetapkan nama field dan ekspektasi pemeriksa yang digunakan untuk perbandingan.
@@ -69,6 +71,10 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   perilaku referensi yang berorientasi pengumpulan untuk berbagai artefak.
 - **Hindsight** dari Obsidian Forensics dan definisi **SQLiteHunter** dari Velocidex menjadi referensi untuk
   riwayat, unduhan, cookie, dan riwayat formulir browser.
+- Parser `windows_timeline` milik **Plaso**, definisi ActivitiesCache **SQLiteHunter** dari Velocidex, dan
+  plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
+  Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
+  publiknya.
 - **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` dan INFO2 Recycle Bin, bersama
   dokumentasi kedua format tersebut dalam **dtformats** milik libyal.
 - **bmc-tools** milik ANSSI beserta buletin CERT-FR-nya tentang format tersebut, **RdpCacheStitcher**
@@ -83,13 +89,22 @@ protokol NTFS/SAM, struktur registry/layanan/tugas, Remote Desktop Protocol, dan
 penulis riset forensik AppCompatCache, Amcache, SRUM, Prefetch, registry, dan NTFS yang membuat
 artefak-artefak ini dapat dipahami oleh para praktisi.
 
+Analisis Kebijakan Grup mengikuti spesifikasi Microsoft
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/), dan
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## Bukti uji { #test-evidence }
 
 Bukti publik dari
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) karya Andrew Rathbun, NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, wddh-parser dari Orange Cyberdefense, repositori uji parser, dan koleksi lain dengan lisensi yang sesuai memungkinkan pengujian regresi
 terhadap data Windows nyata. Juntei menyimpan catatan atribusi/lisensi di samping berkas uji
-yang disertakan.
+yang disertakan. Database domain controller berasal dari
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) karya James Smith, yang
+didistribusikan ulang oleh DFIR Artifact Museum dengan izinnya.
 
 ## Kontributor { #contributors }
 

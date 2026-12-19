@@ -54,7 +54,8 @@ embedded in Juntei; consult each project for its license.
   `$Secure:$SDS`, SAM, and Defender interpretations used during validation.
 - Stroz Friedberg's **SIDR** and libyal's `esedbexport` were the independent readings of the
   Windows Search index, with libyal's **esedb-kb** notes on its tables and Microsoft's published
-  **Extensible Storage Engine** source for the record format.
+  **Extensible Storage Engine** source for the record format. Python's **sqlite3** module and
+  Fox-IT's **dissect.target** `search` plugin were the independent readings of its SQLite form.
 - **The Sleuth Kit**'s `fsstat` was the reference for NTFS boot sectors of volumes made with
   `mkntfs`.
 - Some of Eric Zimmerman's tools established field names and examiner expectations used for comparisons.
@@ -73,6 +74,10 @@ embedded in Juntei; consult each project for its license.
   collection-oriented reference behavior across several artifacts.
 - Obsidian Forensics' **Hindsight** and Velocidex's **SQLiteHunter** definitions were references
   for browser history, downloads, cookies and form history.
+- **Plaso**'s `windows_timeline` parser, Velocidex's **SQLiteHunter** ActivitiesCache definition and
+  **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
+  with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
+  public test databases.
 - Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files and INFO2, with libyal's
   **dtformats** documentation of both formats.
 - ANSSI's **bmc-tools** and its CERT-FR bulletin on the format, BSI's **RdpCacheStitcher**,
@@ -87,13 +92,22 @@ documentation. We also thank the
 authors of AppCompatCache, Amcache, SRUM, Prefetch, registry, and NTFS forensic research that made
 these artifacts understandable to practitioners.
 
+Group Policy analysis follows Microsoft's
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) and
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/).
+
 ## Test evidence
 
 Public evidence from Andrew Rathbun's
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum), NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, Orange Cyberdefense's wddh-parser, parser test repositories, and other properly licensed collections makes regression
 testing against real Windows data possible. Juntei keeps attribution/license notes beside included
-test files.
+test files. The domain controller database comes from James Smith's
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/), which
+the DFIR Artifact Museum redistributes with his permission.
 
 ## Contributors
 

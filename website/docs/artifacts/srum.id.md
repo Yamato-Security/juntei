@@ -26,12 +26,16 @@ SRUM ada di Windows 8 dan yang lebih baru. Salin `SRUDB.dat` secara konsisten, i
 collector forensik. Kumpulkan juga `SOFTWARE` dan berkas transaksi/log ESE di direktori
 `sru`.
 
-Hive SOFTWARE yang sesuai terpisah dari basis data ESE: jika hive berstatus dirty, Juntei otomatis memutar ulang log transaksi Registry di sebelahnya, yaitu `SOFTWARE.LOG`, `.LOG1`, dan `.LOG2`, di memori. Kumpulkan juga berkas tersebut. Rincian pemulihan dan peringatan ditampilkan; tanpa log, nama akun atau Wi-Fi dapat tidak lengkap atau kedaluwarsa. Ini tidak memutar ulang log basis data SRUM.
+Hive SOFTWARE yang sesuai terpisah dari basis data ESE: jika hive berstatus dirty, Juntei otomatis memutar ulang log transaksi Registry di sebelahnya, yaitu `SOFTWARE.LOG`, `.LOG1`, dan `.LOG2`, di memori. Kumpulkan juga berkas tersebut. Rincian pemulihan dan peringatan ditampilkan; tanpa log, nama akun atau Wi-Fi dapat tidak lengkap atau kedaluwarsa.
 
 !!! warning "Database dirty"
-    Juntei membaca `SRUDB.dat` yang dirty apa adanya saat dikumpulkan dan melaporkannya. Saat ini Juntei tidak memutar ulang
-    `SRU*.log`, sehingga perubahan yang hanya ada di log tersebut tidak akan muncul. Jangan diam-diam mendeskripsikan
-    database yang dirty sebagai lengkap.
+    `SRUDB.dat` yang disalin dari sistem yang sedang berjalan biasanya dirty: perubahan terbarunya hanya ada
+    di `SRU*.log`. Juntei memutar ulang log tersebut dan `SRU.chk` di memori jika keduanya ada di sebelah
+    database, tanpa mengubah berkas apa pun, dan menyatakannya; `--no-log-replay` membaca database apa
+    adanya saat dikumpulkan. Jika log tidak ada atau pemutaran ulang ditolak, database dibaca apa adanya
+    saat dikumpulkan dan alasannya dilaporkan: perubahan yang hanya ada di log tidak akan muncul. Jangan
+    diam-diam mendeskripsikan database seperti itu sebagai lengkap. Lihat
+    [Pemutaran Ulang Log ESE](../commands/ese-recover.md).
 
 ## Peringatan bagi analis { #analyst-cautions }
 
@@ -157,7 +161,8 @@ dan teks program/SID/objek yang didekode yang digunakan oleh baris provider.
 2. Kelompokkan baris jaringan berdasarkan program, pengguna, profil, antarmuka, dan interval waktu.
 3. Bandingkan byte yang dikirim/diterima dengan baseline normal dan host lain.
 4. Korelasikan interval yang mencurigakan dengan Prefetch, log peristiwa, data DNS/proxy/firewall, dan akses berkas.
-5. Laporkan status database yang dirty dan tidak adanya pemutaran ulang log transaksi sebagai keterbatasan pengumpulan.
+5. Laporkan database dirty yang log-nya tidak ada atau tidak dapat diputar ulang sebagai keterbatasan
+   pengumpulan.
 
 ## Detail lebih lanjut { #further-details }
 

@@ -1,6 +1,6 @@
 [package]
 name = "juntei"
-version = "1.3.1"
+version = "1.4.0"
 repository = "https://github.com/Yamato-Security/juntei"
 authors = ["Yamato Security @SecurityYamato"]
 description = "Windows forensics artifact parser"
@@ -31,10 +31,13 @@ winresource = "0.1.34"
 # moves to the latest.
 [dependencies]
 sigma-rust = { git = "https://github.com/Yamato-Security/sigma-rust", tag = "v0.7.4" }
+# The IIS Sigma rules shared with Kumade.
+iis-sigma-rules = { git = "https://github.com/Yamato-Security/iis-sigma-rules", tag = "v1.0.0" }
 # Portable file-based YARA scanning; keep the evaluator aligned with Kumade.
 boreal = { version = "=1.4.0", default-features = false, features = ["hash", "object", "authenticode"] }
 boreal-parser = "=1.2.0"
 anyhow = "1"
+base64 = "0.23"
 walkdir = "3.1"
 ureq = { version = "3.6", default-features = false, features = ["rustls"] }
 zip = { version = "9.9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
@@ -95,9 +98,9 @@ serde = { version = "1", features = ["derive"] }
 # SRUM parsing: Yamato Security's ys-srum-parser, a fork of Sootmark's ese and srum crates
 # (MIT OR Apache-2.0).
 # Its main branch includes the dirty-database leaf-chain recovery fix (ys-srum-parser#13).
-srum = { package = "ys-srum-parser", git = "https://github.com/Yamato-Security/ys-srum-parser", tag = "v1.0.0" }
+srum = { package = "ys-srum-parser", git = "https://github.com/Yamato-Security/ys-srum-parser", tag = "v1.1.0" }
 # User Access Logging parsing: the ESE reader of ys-srum-parser (the fork of Sootmark's ese crate).
-ese = { package = "ys-srum-parser-ese", git = "https://github.com/Yamato-Security/ys-srum-parser", tag = "v1.0.0" }
+ese = { package = "ys-srum-parser-ese", git = "https://github.com/Yamato-Security/ys-srum-parser", tag = "v1.1.0" }
 # Windows Search indexes are mapped, not read into memory: real Windows.edb files are gigabytes.
 memmap2 = "0.9"
 # Browser history, downloads, cookies and form history: Yamato Security's ys-browser-parser, a
@@ -118,9 +121,9 @@ outlook-parser = { package = "ys-outlook-parser", git = "https://github.com/Yama
 
 # Native read-only VHDX/NTFS access on Linux, macOS and Windows. The separate
 # OS-visible mount command uses the SDK's Linux-only FUSE adapter.
-vhdx_mount = { package = "ys-vhdx-mount", git = "https://github.com/Yamato-Security/ys-vhdx-parser", tag = "v1.4.0" }
+vhdx_mount = { package = "ys-vhdx-mount", git = "https://github.com/Yamato-Security/ys-vhdx-parser", tag = "v1.5.0" }
 # carve-evtx reads a VHDX disk's bytes directly, with the same reader the mount crate uses.
-vhdx = { package = "ys-vhdx-parser", git = "https://github.com/Yamato-Security/ys-vhdx-parser", tag = "v1.4.0" }
+vhdx = { package = "ys-vhdx-parser", git = "https://github.com/Yamato-Security/ys-vhdx-parser", tag = "v1.5.0" }
 # carve-evtx: the chunk signature search, and the LZNT1 codec of NTFS-compressed event logs
 # (already used by the NTFS reader of the mount crate).
 memchr = "2"

@@ -31,9 +31,11 @@ Datenbanken geöffnet: Sichern Sie das gesamte Verzeichnis `Sum` mit einem foren
 einem Volume-Snapshot.
 
 !!! warning "„Dirty“-Datenbanken"
-    `Current.mdb` ist oft „dirty“, wenn sie von einem laufenden Server gesichert wird. Juntei liest sie so, wie sie
-    gesichert wurde, und meldet dies, spielt aber `Svc*.log` nicht ein: Aktivität, die nur in den
-    Transaktionsprotokollen existiert, fehlt.
+    `Current.mdb` ist oft „dirty“, wenn sie von einem laufenden Server gesichert wird. Liegen `Svc*.log` und
+    `Svc.chk` daneben, spielt Juntei sie im Arbeitsspeicher ein, ohne eine Datei zu verändern, und weist darauf
+    hin. Fehlen die Protokolle oder wird das Einspielen abgelehnt, liest es die Datenbank so, wie sie gesichert
+    wurde, und meldet dies: Aktivität, die nur in den Transaktionsprotokollen existiert, fehlt. Siehe
+    [ESE-Log-Wiedergabe](../commands/ese-recover.md).
 
 ## Hinweise für die Analyse { #analyst-cautions }
 
@@ -45,7 +47,8 @@ einem Volume-Snapshot.
 - Parsen Sie jede Datenbank des Verzeichnisses `Sum`: Derselbe Client kann Zeilen in `Current.mdb` und in der
   `{GUID}.mdb` seines Jahres haben.
 - Fehlende Zeilen beweisen nicht, dass sich nichts verbunden hat: UAL kann abgeschaltet werden (`Disable-Ual` oder
-  durch Beenden des User Access Logging Service), und einer „dirty“ Datenbank fehlen ihre neuesten Änderungen.
+  durch Beenden des User Access Logging Service), und einer „dirty“ Datenbank, die ohne ihre Protokolle gelesen
+  wird, fehlen ihre neuesten Änderungen.
 - Ohne `SystemIdentity.mdb` stammt `RoleName` aus den Namen, die Windows Server seinen Rollen gibt.
 - Ein `LastAccess` mit dem Wert null oder einem ungültigen Zeitstempel bestimmt das Jahr nicht. Juntei verwendet dann einen gültigen `InsertDate`, danach die Metadaten der Jahresdatenbank; ohne gültiges Jahr bleibt `DayOfYear` erhalten.
 - Die Summen der Zusammenfassung addieren alle Quellzeilen. `Current.mdb`, Jahresdatenbanken und Snapshots können sich überschneiden; dies sind keine deduplizierten Verbindungs- oder Anmeldezahlen.

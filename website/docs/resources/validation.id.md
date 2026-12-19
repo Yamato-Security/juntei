@@ -113,6 +113,27 @@ Firefox 140, serta database uji riwayat formulir milik ys-browser-parser. Seluru
 dua halaman dan dua kunjungan yang dihapus dari riwayat Firefox 140, beserta waktu, URL, dan judulnya, serta
 entri formulir terhapus pada database uji.
 
+## Linimasa Windows { #windows-timeline }
+
+`parse-sqlite activities-cache` membaca `ActivitiesCache.db` dengan pembaca SQLite milik
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), dengan menerapkan berkas `-wal`.
+Perintah ini dibandingkan pada tiga database publik milik DFIR Artifact Museum (dua dari Windows 10 dan satu
+dari Windows 11, yang seluruh tabelnya berada di berkas `-wal`) serta pada database sintetis:
+
+- dengan pustaka `sqlite3` milik Python yang membaca salinan setiap database beserta berkas `-wal`-nya, dan
+  field yang didekode secara terpisah: seluruh 2.637 nilai dari 84 aktivitas cocok, begitu pula seluruh 285
+  nilai dari catatan sintetis;
+- dengan pembaca SQLite dan WAL milik `dissect.database` sendiri: seluruh 1.255 nilai yang dibandingkan cocok;
+- dengan parser `windows_timeline` milik Plaso: 33 peristiwa penggunaan aplikasinya memiliki waktu mulai,
+  aplikasi, dan durasi yang sama, dan 44 peristiwa lainnya memiliki waktu mulai, nama tampilan, dan deskripsi
+  yang sama (dibaca dari salinan tanpa aktivitas pengaturan, yang payload base64-nya menghentikan kueri Plaso).
+
+Setiap keadaan yang sudah di-commit dalam berkas `-wal` database museum tersebut (57 dan 146 commit) juga
+dibaca dengan `sqlite3`: tidak ada aktivitas yang dihapus di dalamnya, dan Juntei tidak memulihkan satu pun.
+Versi baris lama yang disimpan log adalah keadaan sebelumnya dari aktivitas yang masih ada di tabel. Pada
+database sintetis, aktivitas yang dihapus dan operasi yang telah diunggah adalah dua baris yang dipulihkan
+Juntei.
+
 ## Internet Explorer dan Edge lama (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` membaca `WebCacheV01.dat` dengan
@@ -136,6 +157,18 @@ ketiga pengodeannya terhadap `esedbexport`. Sebagian indeks Windows 10 hanya ada
 page) yang tidak dijangkau oleh halaman cabangnya (branch page); kedua alat membacanya, begitu pula Juntei.
 Satu kolom gatherer berbeda memang karena rancangannya: ESE menandai `Priority` NULL setelah sebuah item
 dirayapi, yang dicetak kedua alat tersebut dari byte yang tersisa dalam record.
+
+`parse-sqlite windows-search` membaca indeks SQLite Windows 11 22H2 dan yang lebih baru dengan pembaca SQLite
+milik [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser). Pada pasangan 22H2 milik DFIR
+Artifact Museum, perintah ini dibandingkan dengan modul `sqlite3` milik Python, yang memerlukan collation
+linguistik milik gatherer didaftarkan terlebih dahulu agar dapat membuka `Windows-gather.db`, serta dengan
+pendekodean independen atas setiap nilai berdasarkan tipe varian yang disebutkan oleh baris metadatanya. Seluruh
+572 item cocok, beserta seluruh 20.646 nilai properti dan 572 baris gatherer: 13.536 nilai CSV dan 25.954 nilai
+JSON. Plugin `search` milik dissect.target dari Fox-IT, yang hanya membaca `Windows.db`, sepakat pada 3.736 path,
+ukuran, tipe, ringkasan, dan waktu (dalam batas 2 mikrodetik yang hilang akibat konversi floating-point-nya).
+Pembaca SQLite milik plugin itu sendiri melewatkan 227 nilai yang disimpan di sel interior b-tree, yang dibaca
+oleh SQLite dan Juntei. Pasangan sintetis yang baris-baris terbarunya hanya ada di write-ahead log-nya dibaca
+sebagaimana SQLite membacanya, tanpa mengubah satu berkas pun.
 
 ## Outlook { #outlook }
 

@@ -50,7 +50,8 @@ Juntei इसलिए अस्तित्व में है क्यों
   SRUM, UAL, `$Secure:$SDS`, SAM और Defender की स्वतंत्र व्याख्याएँ प्रदान कीं।
 - Stroz Friedberg का **SIDR** और libyal का `esedbexport` Windows Search index की स्वतंत्र readings थे, साथ में
   उसकी tables पर libyal के **esedb-kb** notes और record format के लिए Microsoft का प्रकाशित
-  **Extensible Storage Engine** source।
+  **Extensible Storage Engine** source। Python का **sqlite3** module और Fox-IT के **dissect.target** का
+  `search` plugin उसके SQLite रूप की स्वतंत्र readings थे।
 - **The Sleuth Kit** का `fsstat` उन volumes के NTFS boot sectors के लिए संदर्भ था जो
   `mkntfs` से बनाए गए थे।
 - Eric Zimmerman के कुछ tools ने तुलना में उपयोग किए गए field नाम और परीक्षक की अपेक्षाएँ स्थापित कीं।
@@ -69,6 +70,10 @@ Juntei इसलिए अस्तित्व में है क्यों
   संग्रह-केंद्रित संदर्भ व्यवहार प्रदान किया।
 - Obsidian Forensics का **Hindsight** और Velocidex की **SQLiteHunter** definitions browser history,
   downloads, cookies और form history के लिए संदर्भ रहीं।
+- **Plaso** का `windows_timeline` parser, Velocidex की **SQLiteHunter** ActivitiesCache definition और
+  **dissect.target** का activitiescache plugin Windows टाइमलाइन database के लिए संदर्भ रहे, और Plaso तथा
+  dissect.database ने स्वतंत्र readings दीं; DFIR Artifact Museum ने अपने सार्वजनिक test databases उपलब्ध
+  कराए।
 - Abel Cheung का **rifiuti2**, libyal के **dtformats** में दोनों formats के documentation के साथ,
   रीसायकल बिन की `$I` files और INFO2 के लिए संदर्भ रहा।
 - ANSSI का **bmc-tools** और इस format पर उसका CERT-FR bulletin, BSI का **RdpCacheStitcher**,
@@ -82,13 +87,22 @@ Protocol और API documentation के लिए Open Specifications प्र
 AppCompatCache, Amcache, SRUM, Prefetch, registry और NTFS forensic शोध के उन लेखकों का भी धन्यवाद करते हैं
 जिन्होंने इन आर्टिफ़ैक्ट को practitioners के लिए समझने योग्य बनाया।
 
+समूह नीति विश्लेषण Microsoft के
+[MS-ADTS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/),
+[MS-DRSR](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr/),
+[MS-GPOL](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpol/),
+[MS-GPPREF](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gppref/) और
+[MS-GPREG](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-gpreg/) का पालन करता है।
+
 ## परीक्षण साक्ष्य { #test-evidence }
 
 Andrew Rathbun के
 [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum), NIST CFReDS, Plaso,
 rifiuti2, Regipy, Artemis, Orange Cyberdefense के wddh-parser, parser test repositories और अन्य उचित रूप से licensed संग्रहों के सार्वजनिक साक्ष्य
 वास्तविक Windows डेटा के विरुद्ध regression testing को संभव बनाते हैं। Juntei शामिल की गई test files के
-साथ attribution/license notes रखता है।
+साथ attribution/license notes रखता है। Domain controller database James Smith के
+[The Case of the Stolen Szechuan Sauce](https://dfirmadness.com/the-stolen-szechuan-sauce/) से आता है, जिसे
+DFIR Artifact Museum उनकी अनुमति से पुनर्वितरित करता है।
 
 ## योगदानकर्ता { #contributors }
 

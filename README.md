@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei currently supports 48 of the most popular Windows forensic artifacts and we continue to add more.
+Juntei currently supports 52 of the most popular Windows forensic artifacts and we continue to add more.
 
 Use `juntei auto-parse -d <EVIDENCE> -o <OUTPUT>` to discover multiple collected Windows systems
 and parse every supported artifact in parallel. It groups results by computer and artifact category,
@@ -33,6 +33,14 @@ while keeping the CSV or JSON results.
 For individual artifacts, choose `parse-ese`, `parse-file`, `parse-ntfs`, `parse-registry`, or
 `parse-sqlite`.
 For example: `juntei parse-file prefetch -d <EVIDENCE> -o prefetch.csv`.
+
+ESE databases copied from a running system (`SRUDB.dat`, `WebCacheV01.dat`, `Windows.edb` and the
+UAL `.mdb` files) are usually dirty: their newest changes are only in their transaction logs.
+Juntei replays the logs beside a dirty database in memory, as `esentutl /r` would on a copy,
+without changing any file. `juntei ese-recover -f <FILE> -o <FILE>` writes a recovered copy for
+other tools.
+[Read the ESE log replay guide](https://yamato-security.github.io/juntei/commands/ese-recover/)
+for what is replayed, when replay is refused and how it compares with `esentutl /r`.
 
 Use `juntei auto-parse --vhdx -d <IMAGE_OR_DIR> -o <OUTPUT>` to parse VHDX images
 natively on **Linux, macOS and Windows**, without FUSE, an OS mount or administrator privileges.
@@ -54,6 +62,14 @@ This native Rust port of [PyrsistenceSniper](https://github.com/hexastrike/Pyrsi
 provides 131 checks, configurable allow/block profiles, source evidence, and CSV, JSON, or JSONL
 results. Candidates describe persistence configuration; they do not by themselves prove compromise
 or execution. Per-check coverage identifies evidence that was missing or only partly readable.
+
+Use [`juntei gpo-analysis`](https://yamato-security.github.io/juntei/commands/gpo-analysis/) to
+reconstruct Group Policy offline from a domain controller's `ntds.dit`, with SYSVOL and collected
+computers: which GPOs changed and when (attribute by attribute, from replication metadata), where
+they are linked, who may edit them, who they apply to (block inheritance, enforced links, security
+filtering and an estimate of WMI filters), the scheduled tasks, scripts and local administrator
+changes in their SYSVOL folders, and what each computer says it applied. GPOs that only SYSVOL, a
+computer or the transaction logs of a dirty database know are listed too.
 
 Recover event logs that were cleared or deleted with `juntei carve-evtx -f <IMAGE> -o <RESULTS>`.
 It searches an E01 or VHDX image, a raw disk, a pagefile or a memory image for event-log chunks,
@@ -79,6 +95,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **UserAssist** (`NTUSER.DAT`) — Programs and shortcuts a user started from Explorer, with run counts, focus time, and last run times. | Registry |
 | **FeatureUsage and pins** (`NTUSER.DAT`) — How often a user switched to, launched, or clicked each application; recent apps and their files; taskbar pins and the Start menu's programs. | Registry |
 | **MuiCache** (`UsrClass.dat`) — Program paths, descriptions and companies cached in a user's shell profile. | Registry |
+| **Windows Timeline** (`ActivitiesCache.db`) — Each account's activity history: applications and files opened, how long applications were in use, copies and pastes and synchronized clipboard text, with pending uploads and recovered deleted activities, read with the `-wal` file. A synchronized activity can come from another device. | SQLite |
 
 ### File System and File Existence
 
@@ -93,7 +110,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **Amcache** (`Amcache.hve`) — Inventory of executable paths, hashes, publisher metadata, and devices; an entry alone does not prove execution. | Registry |
 | **ShimCache / AppCompatCache** (`SYSTEM` hive) — Cached application paths, timestamps, and compatibility flags; an entry alone does not prove execution. | Registry |
 | **Recycle Bin** (`$I` files, `INFO2`) — The files and folders users deleted to the Recycle Bin: original path, size, deletion time and user, whether the deleted content is still in the bin, and on Windows XP and earlier, items since restored or purged. | File |
-| **Windows Search index** (`Windows.edb`) — Every file, folder, e-mail and web page Windows Search indexed, with its path, size, owner, file times, the time it was indexed, title, author, an extract of its text and the computer name; items deleted since stay until the next crawl. Windows 7 to Windows 11 21H2 (the SQLite index of 22H2 and later is reported, not read). | ESE |
+| **Windows Search index** (`Windows.edb`, `Windows.db`, `Windows-gather.db`) — Every file, folder, e-mail and web page Windows Search indexed, with its path, size, owner, file times, the time it was indexed, title, author, an extract of its text and the computer name; items deleted since stay until the next crawl. Windows 7 to Windows 11 21H2 from `Windows.edb`, and Windows 11 22H2 and later from the SQLite databases with their write-ahead logs, in one table. | ESE, SQLite |
 
 ### File and Folder Opening
 
@@ -147,6 +164,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | --- | --- |
 | **Remote access, user side** (`NTUSER.DAT`) — Computers a user reached with Remote Desktop, PuTTY and WinSCP, the accounts used, accepted SSH host keys with their fingerprints, mapped drives and shares. | Registry |
 | **User Access Logging** (`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`) — The client addresses and accounts that used a Windows Server's roles (file shares, Active Directory, DHCP, IIS and more), with daily request counts. | ESE |
+| **Group Policy in Active Directory** (`ntds.dit`) — A domain controller's GPOs with the change time of each attribute, their links, permissions and WMI filters, and the users and computers they apply to, checked against SYSVOL and what each computer applied. | ESE |
 | **RDP bitmap cache** (`Cache????.bin`, `bcache*.bmc`) — Tiles of the remote screens a user saw with the Remote Desktop client, saved as images for RdpCacheStitcher and as a collage of each cache file, including Windows XP's compressed tiles. | File |
 
 ### System Information
@@ -166,6 +184,8 @@ for coverage reporting, resource limits, and interpreting matches.
 | Artifact | Type |
 | --- | --- |
 | **Audit policy** (`SECURITY` `PolAdtEv`) — Which security events the system was set to log, per subcategory, and so which missing events say nothing. | Registry |
+| **Group Policy files** — Local policies, cached templates, registry settings, security templates, preferences and script registrations. | File |
+| **Group Policy registry state** — Machine and user links, policy lists, history, domain controllers and processing times. | Registry |
 
 ### Shell History
 

@@ -112,6 +112,8 @@ Nilai default MFT ini berlaku untuk CSV MFT Juntei, yang selalu memiliki kolom-k
 
 ## Memahami waktu { #what-the-times-mean }
 
+[Kebijakan Grup](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — Linimasa membedakan waktu penyuntingan preferensi dalam UTC, penulisan terakhir ke kunci, serta awal dan akhir pemrosesan. Waktu penyegaran tanpa offset yang pasti dan pendaftaran skrip tanpa waktu tidak masuk linimasa.
+
 Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan sendirinya. Perbedaannya:
 
 | Artefak | Interpretasi linimasa |
@@ -125,15 +127,17 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | Internet Explorer / Edge lama WebCache | Akses, pembuatan/modifikasi, kedaluwarsa, sinkronisasi, unduhan, cookie dan pemeliharaan kontainer. Administrasi cache tidak otomatis membuktikan kunjungan pengguna. |
 | Outlook PST, OST, MSG dan OFT | Pengiriman/penerimaan, pembuatan/modifikasi folder/item/lampiran, jadwal kalender/tugas/pengingat dan properti waktu bertipe eksplisit. Jadwal tidak membuktikan rapat, pengingat atau eksekusi; penerimaan tidak membuktikan pembacaan. |
 | Pencatatan Akses Pengguna (UAL) | Metadata akses pertama/terakhir, penyisipan/pembuatan basis data, waktu boot sistem operasi yang pertama/terakhir dilihat dan disimpan. Peran, akun, alamat sumber, dan penghitung harian tetap sesuai konteks. Tanggal/penghitungan harian tidak ditemukan saat masuk tengah malam; identitas tanpa batas waktu dan baris DNS tetap berada dalam hasil parsing asli. |
+| Analisis Kebijakan Grup | Pembuatan dan perubahan GPO dan filter WMI serta perubahan terakhir setiap atribut GPO, link, dan filter WMI dari metadata replikasi (beserta versinya dan domain controller-nya). Penyuntingan preferensi dan pemrosesan Kebijakan Grup merupakan peristiwa dari berkas Kebijakan Grup dan status Kebijakan Grup di registri. Waktu perubahan tidak menunjukkan siapa yang melakukan perubahan; waktu berkas SYSVOL diserahkan kepada `$MFT`. |
 | Amcache | Waktu tulis kunci inventaris, volume induk, pemasangan dan metadata tautan PE. Kehadiran inventaris atau LinkDate tidak membuktikan eksekusi. |
 | ShimCache | Modifikasi berkas, pembaruan cache dan penulisan kunci bukan otomatis waktu eksekusi. |
 | SRUM | Waktu/bucket penyedia, awal koneksi, interval eksplisit dan ID aplikasi. Byte, durasi dan penghitung bukan tanggal. |
 | LNK | Waktu target MAC, pembuatan ID pelacakan dan shell item adalah metadata target, bukan pasti pembukaan shortcut. |
 | Jump Lists | Penggunaan terakhir, ID pelacakan dan waktu target LNK tertanam. Waktu kontainer pada sistem koleksi diabaikan secara default. |
 | Cache bitmap RDP | Tidak ada peristiwa: tile yang di-cache tidak memiliki waktu. Record-nya tetap ada di input yang diurai. |
+| Linimasa Windows | Waktu mulai dan selesai sebuah aktivitas, kapan layanan dan perangkat pencatatnya terakhir mengubahnya, kapan cloud membuatnya, waktu kedaluwarsa terjadwalnya, serta waktu pembuatan dan kedaluwarsa sebuah unggahan tertunda, masing-masing diberi label sesuai maknanya. Aktivitas yang disinkronkan dapat berasal dari perangkat lain milik akun, sehingga aktivitas itu sendiri tidak menunjukkan bahwa sesuatu berjalan di komputer ini; waktu kedaluwarsa adalah tenggat yang dijadwalkan. |
 | Riwayat PowerShell | Tidak ada peristiwa: baris riwayat tidak memiliki waktu, dan `FileLastWriteTime` adalah waktu berkas, bukan waktu perintah. Record-nya tetap ada di input yang diurai. |
 | Recycle Bin | Waktu setiap item dipindahkan ke Recycle Bin, beserta pengguna Recycle Bin, path asli, dan apakah konten yang dihapus ikut dikumpulkan. Bukan waktu Recycle Bin dikosongkan, dan bukan waktu berkas milik item itu sendiri. |
-| Indeks Windows Search | Waktu pembuatan, modifikasi, dan akses yang disalin pengindeks dari setiap item, waktu pengindeks mengindeks item tersebut, waktu kunjungan item riwayat Internet Explorer, serta waktu mulai dan selesai sebuah aktivitas; waktu modifikasi milik gatherer hanya untuk item yang tidak memiliki waktu modifikasi di property store. Waktu pengindeksan adalah saat pengindeks membaca item, bukan saat pengguna membukanya. |
+| Indeks Windows Search | Waktu pembuatan, modifikasi, dan akses yang disalin pengindeks dari setiap item, waktu pengindeks mengindeks item tersebut, waktu kunjungan item riwayat Internet Explorer, serta waktu mulai dan selesai sebuah aktivitas; waktu modifikasi milik gatherer hanya untuk item yang tidak memiliki waktu modifikasi di property store. Sama untuk indeks ESE maupun indeks SQLite. Waktu pengindeksan adalah saat pengindeks membaca item, bukan saat pengguna membukanya. |
 | Riwayat deteksi Defender | Waktu deteksi awal, perubahan status terakhir, dan remediasi, pada record setiap sumber daya. Waktu mulai pelacakan adalah bilangan bulat yang dibaca sebagai FILETIME, dan hanya digunakan dengan `--include-interpreted-times`. |
 | Karantina Defender | Waktu entri dan pembuatan/akses/penulisan sumber daya. Waktu ekstraksi bukan aktivitas endpoint. |
 | BAM, UserAssist, FeatureUsage | Aktivitas tercatat dipisahkan dari penulisan kunci. Penghitung tanpa waktu tidak menghasilkan peristiwa. |

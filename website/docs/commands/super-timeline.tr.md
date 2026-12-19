@@ -112,6 +112,8 @@ Bu MFT varsayılanları, bu sütunları her zaman içeren Juntei MFT CSV çıkt�
 
 ## Zamanların anlamı { #what-the-times-mean }
 
+[Grup İlkesi](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — Zaman çizelgesi tercihin düzenlendiği UTC saatini, anahtara son yazma zamanını ve işlemenin başlangıç ve bitişini ayırır. Saat farkı bilinmeyen yenileme metni ve zaman damgasız betik kayıtları çizelgeye alınmaz.
+
 Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme veya saldırı kanıtı değildir. Adaptörler şu ayrımları korur:
 
 | Artefaktlar | Zaman çizelgesindeki yorum |
@@ -125,15 +127,17 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | Internet Explorer / eski Edge WebCache | Erişim, oluşturma/değiştirme, son kullanma, eşitleme, indirme, çerez ve kapsayıcı bakım zamanları. Önbellek bakımı kullanıcının sayfayı açtığını otomatik olarak kanıtlamaz. |
 | Outlook PST, OST, MSG ve OFT | İleti gönderimi/teslimi, klasör/öğe/ek oluşturma-değiştirme, takvim ve görev zamanları, hatırlatmalar ve açıkça zaman türündeki özellikler. Planlanan saat toplantı, hatırlatma veya yürütme kanıtı değildir; teslim, okuma kanıtı değildir. |
 | Kullanıcı Erişim Günlüğü (UAL) | İlk/son erişim meta verileri, veritabanı ekleme/oluşturma, ilk/son görülme ve depolanan işletim sistemi önyükleme süresi. Rol, hesap, kaynak adresi ve günlük sayaçlar bağlam olarak kalır. Günlük tarihler/sayımlar gece yarısı oturum açmaları icat edilmemiştir; zamanlanmamış kimlik ve DNS satırları orijinal ayrıştırılmış sonuçlarda kalır. |
+| Grup İlkesi analizi | GPO ve WMI filtresi oluşturma ve değiştirme ile çoğaltma meta verilerinden her GPO, bağlantı ve WMI filtresi özniteliğinin son değişikliği (sürümü ve etki alanı denetleyicisiyle). Tercih düzenlemeleri ve Grup İlkesi işlemesi, Grup İlkesi dosyalarının ve kayıt defteri durumunun olaylarıdır. Bir değişiklik zamanı, değişikliği kimin yaptığını söylemez; SYSVOL dosya zamanları `$MFT` kayıtlarına bırakılır. |
 | Amcache | Envanter anahtarı yazımı, üst birim bağlamı, kurulum ve PE bağlama metaverileri. Envanter veya LinkDate tek başına yürütme kanıtı değildir. |
 | ShimCache | Dosya değişikliği, önbellek güncellemesi ve anahtar son yazımı otomatik olarak yürütme zamanı değildir. |
 | SRUM | Sağlayıcı zamanı/aralığı, bağlantı başlangıcı, açık başlangıç/bitiş ve uygulama kimlikleri. Bayt, süre ve sayaçlar tarih değildir. |
 | LNK | Hedef MAC, izleme kimliği ve shell öğesi zamanları saklı hedef metaverisidir; kısayolun açılma zamanı olmayabilir. |
 | Jump Lists | Son kullanım, izleme kimliği ve gömülü LNK hedef zamanları. Toplama sistemindeki kapsayıcı dosya zamanları varsayılan olarak dışlanır. |
 | RDP bitmap önbelleği | Olay oluşturulmaz: önbellekteki karoların zamanı yoktur. Kayıtları ayrıştırılmış girdide kalır. |
+| Windows Zaman Çizelgesi | Bir etkinliğin başlangıcı ve bitişi, hizmetin ve kaydeden cihazın onu en son değiştirdiği zaman, bulutun onu oluşturduğu zaman, planlanmış süre sonu ve bekleyen bir yüklemenin oluşturulma ve süre sonu zamanları; her biri ne anlama geldiğiyle etiketlenir. Eşitlenen bir etkinlik hesabın başka bir cihazından gelebilir; bu nedenle tek başına bu bilgisayarda bir şeyin çalıştığını göstermez. Süre sonları planlanmış son tarihlerdir. |
 | PowerShell geçmişi | Olay oluşturulmaz: geçmiş satırlarının zamanı yoktur ve `FileLastWriteTime` bir komutun değil, dosyanın zamanıdır. Kayıtları ayrıştırılmış girdide kalır. |
 | Geri Dönüşüm Kutusu | Her öğenin Geri Dönüşüm Kutusu'na taşındığı zaman; Geri Dönüşüm Kutusu klasörünün kullanıcısı, özgün yol ve silinen içeriğin toplanıp toplanmadığı da verilir. Kutunun boşaltıldığı zaman veya öğenin kendi dosya zamanları değildir. |
-| Windows Search dizini | Dizin oluşturucunun her öğeden kopyaladığı oluşturma, değiştirme ve erişim zamanları, öğeyi dizine eklediği zaman, bir Internet Explorer geçmiş öğesinin ziyaret zamanı ve bir etkinliğin başlangıcı ile bitişi; toplayıcının değiştirme zamanı yalnızca özellik deposunda değiştirme zamanı bulunmayan bir öğe için kullanılır. Dizine ekleme zamanı, dizin oluşturucunun öğeyi okuduğu zamandır; bir kullanıcının onu açtığı zaman değildir. |
+| Windows Search dizini | Dizin oluşturucunun her öğeden kopyaladığı oluşturma, değiştirme ve erişim zamanları, öğeyi dizine eklediği zaman, bir Internet Explorer geçmiş öğesinin ziyaret zamanı ve bir etkinliğin başlangıcı ile bitişi; toplayıcının değiştirme zamanı yalnızca özellik deposunda değiştirme zamanı bulunmayan bir öğe için kullanılır. ESE ve SQLite dizinleri için de aynısı geçerlidir. Dizine ekleme zamanı, dizin oluşturucunun öğeyi okuduğu zamandır; bir kullanıcının onu açtığı zaman değildir. |
 | Defender tespit geçmişi | Her kaynağın kaydında ilk tespit, son durum değişikliği ve düzeltme zamanları. İzleme başlangıç zamanı FILETIME olarak okunan bir tamsayıdır ve yalnızca `--include-interpreted-times` ile kullanılır. |
 | Defender karantinası | Kayıt zamanı ve kaynak oluşturma/erişim/yazma zamanları. Çıkarma saati uç nokta etkinliği değildir. |
 | BAM, UserAssist, FeatureUsage | Kayıtlı etkinlik ve ayrı anahtar yazma bağlamı. Zamansız sayaç olay üretmez. |

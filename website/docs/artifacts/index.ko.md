@@ -8,6 +8,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 
 | 조사 질문 | 시작점 | 교차 검증 |
 |---|---|---|
+| 어떤 정책이 이 컴퓨터에 시작 스크립트를 배포했을까요? | [레지스트리의 그룹 정책 상태](group-policy.md#registry) | [그룹 정책 파일](group-policy.md#files), [Prefetch](prefetch.md) |
 | 어떤 PowerShell 명령줄이 저장되었는가? | [PowerShell 기록](powershell-history.md) | PowerShell 이벤트 로그, 프로세스 원격 분석, Prefetch |
 | 이 실행 파일이 실행되었는가? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), 이벤트 로그 |
 | 이 파일이 존재한 적이 있는가? | [Amcache](amcache.md), [$MFT](mft.md) | [USN 저널](usn-journal.md), [$I30](i30.md), [Windows Search 색인](windows-search.md), ShimCache |
@@ -17,12 +18,14 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | 메타데이터가 변경되기 전에 어떤 이름 또는 타임스탬프가 존재했는가? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN 저널](usn-journal.md), [$I30](i30.md) |
 | 파일의 소유자는 누구이며, 누가 변경할 수 있는가? | [$Secure:$SDS](secure-sds.md) 및 [$MFT](mft.md) | [SAM](sam.md), Security 이벤트 로그 |
 | 바로 가기 또는 Prefetch 파일의 대상은 어느 볼륨에 있었는가? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [USB 장치](usb.md) |
-| 사용자가 무엇을 열었는가? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | SRUM, Prefetch |
+| 사용자가 무엇을 열었는가? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows 타임라인](activities-cache.md), SRUM, Prefetch |
+| 사용자가 어떤 프로그램과 파일을 열었고, 프로그램을 얼마나 오래 사용했는가? | [Windows 타임라인](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | 프로그램이 대량의 데이터를 전송했는가? | [SRUM](srum.md) | 방화벽, 프록시, DNS, 패킷 또는 EDR 텔레메트리 |
 | 사용자가 어떤 웹사이트를 방문했고, 무엇을 다운로드했는가? | [웹 브라우저](browser.md), [Internet Explorer와 레거시 Edge](webcache.md) | 프록시 및 DNS 로그, `$MFT` 및 USN 저널, Defender, SRUM |
 | 사용자가 누구와 이메일을 주고받았고, 무엇이 첨부되었는가? | [Outlook](outlook.md) | 메일 서버 및 게이트웨이 로그, `$MFT` 및 USN 저널, Defender, LNK 및 Jump Lists |
 | 어떤 클라이언트와 계정이 어느 날에 이 서버를 사용했는가? | [사용자 액세스 로깅 (UAL)](ual.md) | Security 이벤트 로그, SMB 및 RDP 로그, 방화벽 로그 |
 | 사용자가 원격 데스크톱으로 접속한 컴퓨터에서 무엇을 보았는가? | [RDP 비트맵 캐시](rdp-cache.md) | [원격 액세스 (사용자 측)](remote-access.md), [Jump Lists](jump-lists.md), 원격 컴퓨터의 로그온 이벤트 및 [UAL](ual.md) |
+| GPO가 작업, 스크립트 또는 관리자를 여러 컴퓨터에 배포했으며, 그 대상은 어느 컴퓨터입니까? | [Active Directory의 그룹 정책](group-policy-ad.md) | 컴퓨터의 그룹 정책 이벤트 로그, [작업 스케줄러 캐시](taskcache.md), [서비스](services.md), [SAM](sam.md) |
 | 지속성이 구성되었는가? | [서비스](services.md), [TaskCache](taskcache.md), [레지스트리](registry.md) | 이벤트 로그, Prefetch, `$MFT` |
 | Defender가 무엇을 탐지했고, 그에 대해 어떤 조치를 했는가? | [Defender 탐지 기록](defender-history.md) | [Defender 격리 데이터](defender-quarantine.md), 이벤트 로그 |
 | Defender가 무엇을 제거했는가? | [Defender 격리 데이터](defender-quarantine.md) | 이벤트 로그, `$MFT`, USN 저널 |

@@ -28,7 +28,11 @@ komutları çağırır ve sonuçları ve günlükleri bilgisayara ve inceleme ka
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Kullanıcı Erişim Günlüğü (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer ve Eski Edge](../artifacts/webcache.md) |
-| `parse-ese windows-search` | ESE `Windows.edb` | [Windows Search Dizini](../artifacts/windows-search.md) |
+| `parse-ese windows-search` | ESE `Windows.edb` (Windows 7'den Windows 11 21H2'ye kadar) | [Windows Search Dizini](../artifacts/windows-search.md) |
+
+`parse-ese` komutları, kirli bir veritabanının yanındaki işlem günlüklerini bellekte yeniden oynatır.
+`juntei ese-recover -f <FILE> -o <FILE>`, kirli bir veritabanının kurtarılmış bir kopyasını diğer araçlar için
+yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 
 ## [Dosya Komutları](execution.md) { #file-commands }
 
@@ -36,6 +40,7 @@ komutları çağırır ve sonuçları ve günlükleri bilgisayara ve inceleme ka
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender Tespit Geçmişi](../artifacts/defender-history.md) |
 | `parse-file defender-quarantine` | Defender karantina ağacı veya girdisi | [Defender Karantinası](../artifacts/defender-quarantine.md) |
+| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Grup İlkesi dosyaları](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK Kısayolları](../artifacts/lnk.md) |
@@ -68,6 +73,7 @@ komutları çağırır ve sonuçları ve günlükleri bilgisayara ve inceleme ka
 | `parse-registry auditpol` | `SECURITY` | [Denetim İlkesi](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage, RecentApps ve Görev Çubuğuna Sabitlenmiş Öğeler](../artifacts/featureusage.md) |
+| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [Grup İlkesi kayıt defteri durumu](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [Uygulama Geçmişi](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [En Son Kullanılan (MRU) Listeleri](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (kullanıcı adları için `SAM`, `SOFTWARE` ile birlikte) | [BAM / DAM](../artifacts/bam.md) |
@@ -92,7 +98,9 @@ komutları çağırır ve sonuçları ve günlükleri bilgisayara ve inceleme ka
 
 | Komut | Girdi artefaktı | Ayrıntılı kılavuz |
 |---|---|---|
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (`-wal` dosyasıyla birlikte) | [Windows Zaman Çizelgesi](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web Tarayıcıları](../artifacts/browser.md) |
+| `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 ve sonrası) | [Windows Search Dizini](../artifacts/windows-search.md) |
 
 ## Kaynak türleri ve biçim değişiklikleri { #source-types-and-format-changes }
 
@@ -111,6 +119,10 @@ adlarını korur.
 komutudur. `parse-registry persistence` komutunun sunduğu tam yapılandırma envanterini 131 kontrol, izin/engel
 sınıflandırması, yük (payload) meta verileri, kapsam ve zaman damgası ilişkilendirmesiyle tamamlar.
 
+## [Grup İlkesi Analizi](gpo-analysis.md) { #group-policy-analysis }
+
+`juntei gpo-analysis -f <NTDS.DIT> -o <DIR>`, Grup İlkesi'ni bir etki alanı denetleyicisinin veritabanından, varsa SYSVOL ve toplanan bilgisayarlarla birlikte çevrimdışı olarak yeniden oluşturur: GPO'lar ve değişiklikleri, bağlantıları, izinleri ve WMI filtreleri, her GPO'nun kimlere uygulandığı, SYSVOL klasöründeki ayarları ve her bilgisayarın neyi uyguladığını söylediği.
+
 ## [Olay Günlüğü Oyma](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>`, temizlenen veya silinen bir günlükten geriye kalan olay günlüğü chunk'larını bir disk imajından, boş alandan, sayfa dosyasından veya bellek imajından kurtarır ve Hayabusa için kanal başına bir `.evtx` günlüğü yazar. NTFS disk imajlarında canlı günlüklerin chunk'larını dışarıda bırakır ve silinmiş günlükleri `$MFT` üzerinden yeniden oluşturur.
@@ -127,6 +139,8 @@ Usage: juntei <COMMAND>
 Commands:
   auto-parse          Discover and parse Windows evidence
   carve-evtx          Carve event-log chunks from disk images and memory
+  ese-recover         Write a recovered copy of a dirty ESE database (its transaction logs replayed)
+  gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
   parse-ese           Parse ESE databases

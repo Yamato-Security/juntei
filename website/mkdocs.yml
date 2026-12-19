@@ -123,6 +123,7 @@ plugins:
         Automatic Collection Parsing: 収集データの自動解析
         Mounting Disk Images: ディスクイメージのマウント
         ESE: ESE
+        ESE Log Replay: "ESE ログの再生"
         Files: ファイル
         NTFS: NTFS
         SQLite: SQLite
@@ -150,6 +151,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: ごみ箱
         Windows Search Index: Windows Search のインデックス
+        Windows Timeline: Windows タイムライン
         File and Folder Opening: ファイルとフォルダのオープン
         LNK Shortcuts: LNK のショートカット
         Microsoft Office: Microsoft Office
@@ -164,6 +166,8 @@ plugins:
         Networks: ネットワーク
         Lateral Movement: 横展開
         Remote Access (User Side): リモートアクセス (ユーザー側)
+        Group Policy Analysis: "グループ ポリシーの分析"
+        Group Policy in Active Directory: "Active Directory のグループ ポリシー"
         User Access Logging (UAL): ユーザーアクセスログ (UAL)
         RDP Bitmap Cache: RDP ビットマップキャッシュ
         Open and Save As Dialogs: ファイルを開く・名前を付けて保存
@@ -185,6 +189,7 @@ plugins:
         LSA Secrets: LSA シークレット
         System Information: システム情報
         Audit Policy: 監査ポリシー
+        Group Policy: グループポリシー
         Applications: アプリケーション
         Application History: アプリケーション履歴
         Installed Programs: インストール済みプログラム
@@ -246,6 +251,8 @@ plugins:
         Networks: 網路
         Lateral Movement: 橫向移動
         Remote Access (User Side): 遠端存取（使用者端）
+        Group Policy Analysis: "群組原則分析"
+        Group Policy in Active Directory: "Active Directory 中的群組原則"
         User Access Logging (UAL): 使用者存取記錄 (UAL)
         RDP Bitmap Cache: RDP 點陣圖快取
         Open and Save As Dialogs: 開啟與另存新檔對話方塊
@@ -266,6 +273,7 @@ plugins:
         LSA Secrets: LSA 機密資訊
         System Information: 系統資訊
         Audit Policy: 稽核原則
+        Group Policy: 群組原則
         Applications: 應用程式
         Application History: 應用程式歷程
         Installed Programs: 已安裝程式
@@ -276,6 +284,7 @@ plugins:
         Parser Validation: 剖析器驗證
         DFIR Glossary: DFIR 詞彙表
         ESE: ESE
+        ESE Log Replay: "ESE 交易記錄重播"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -286,6 +295,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: 資源回收筒
         Windows Search Index: Windows Search 索引
+        Windows Timeline: Windows 時間軸
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -343,6 +353,8 @@ plugins:
         Networks: 네트워크
         Lateral Movement: 측면 이동
         Remote Access (User Side): 원격 액세스 (사용자 측)
+        Group Policy Analysis: "그룹 정책 분석"
+        Group Policy in Active Directory: "Active Directory의 그룹 정책"
         User Access Logging (UAL): 사용자 액세스 로깅 (UAL)
         RDP Bitmap Cache: RDP 비트맵 캐시
         Open and Save As Dialogs: 열기 및 다른 이름으로 저장 대화 상자
@@ -363,6 +375,7 @@ plugins:
         LSA Secrets: LSA 비밀 정보
         System Information: 시스템 정보
         Audit Policy: 감사 정책
+        Group Policy: 그룹 정책
         Applications: 애플리케이션
         Application History: 애플리케이션 기록
         Installed Programs: 설치된 프로그램
@@ -373,6 +386,7 @@ plugins:
         Parser Validation: 파서 검증
         DFIR Glossary: DFIR 용어집
         ESE: ESE
+        ESE Log Replay: "ESE 로그 재생"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -383,6 +397,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: 휴지통
         Windows Search Index: Windows Search 색인
+        Windows Timeline: Windows 타임라인
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -440,6 +455,8 @@ plugins:
         Networks: Netzwerke
         Lateral Movement: Laterale Bewegung
         Remote Access (User Side): Fernzugriff (Benutzerseite)
+        Group Policy Analysis: "Gruppenrichtlinienanalyse"
+        Group Policy in Active Directory: "Gruppenrichtlinien in Active Directory"
         User Access Logging (UAL): Benutzerzugriffsprotokollierung (UAL)
         RDP Bitmap Cache: RDP-Bitmap-Cache
         Open and Save As Dialogs: Dialoge zum Öffnen und Speichern unter
@@ -460,6 +477,7 @@ plugins:
         LSA Secrets: LSA-Secrets
         System Information: Systeminformationen
         Audit Policy: Überwachungsrichtlinie
+        Group Policy: Gruppenrichtlinien
         Applications: Anwendungen
         Application History: Anwendungsverlauf
         Installed Programs: Installierte Programme
@@ -470,6 +488,7 @@ plugins:
         Parser Validation: Parservalidierung
         DFIR Glossary: DFIR-Glossar
         ESE: ESE
+        ESE Log Replay: "ESE-Log-Wiedergabe"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -480,6 +499,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Papierkorb
         Windows Search Index: Windows-Search-Index
+        Windows Timeline: Windows-Zeitachse
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -537,6 +557,8 @@ plugins:
         Networks: Ağlar
         Lateral Movement: Yanal Hareket
         Remote Access (User Side): Uzaktan Erişim (Kullanıcı Tarafı)
+        Group Policy Analysis: "Grup İlkesi Analizi"
+        Group Policy in Active Directory: "Active Directory'de Grup İlkesi"
         User Access Logging (UAL): Kullanıcı Erişim Günlüğü (UAL)
         RDP Bitmap Cache: RDP Bitmap Önbelleği
         Open and Save As Dialogs: Aç ve Farklı Kaydet İletişim Kutuları
@@ -557,6 +579,7 @@ plugins:
         LSA Secrets: LSA Sırları
         System Information: Sistem Bilgileri
         Audit Policy: Denetim İlkesi
+        Group Policy: Grup İlkesi
         Applications: Uygulamalar
         Application History: Uygulama Geçmişi
         Installed Programs: Yüklü Programlar
@@ -567,6 +590,7 @@ plugins:
         Parser Validation: Ayrıştırıcı Doğrulaması
         DFIR Glossary: DFIR Sözlüğü
         ESE: ESE
+        ESE Log Replay: "ESE Günlüklerinin Yeniden Oynatılması"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -577,6 +601,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Geri Dönüşüm Kutusu
         Windows Search Index: Windows Search Dizini
+        Windows Timeline: Windows Zaman Çizelgesi
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -634,6 +659,8 @@ plugins:
         Networks: Réseaux
         Lateral Movement: Déplacement latéral
         Remote Access (User Side): Accès à distance (côté utilisateur)
+        Group Policy Analysis: "Analyse des stratégies de groupe"
+        Group Policy in Active Directory: "Stratégies de groupe dans Active Directory"
         User Access Logging (UAL): Journalisation des accès utilisateur (UAL)
         RDP Bitmap Cache: Cache bitmap RDP
         Open and Save As Dialogs: Boîtes de dialogue Ouvrir et Enregistrer sous
@@ -654,6 +681,7 @@ plugins:
         LSA Secrets: Secrets LSA
         System Information: Informations système
         Audit Policy: Stratégie d’audit
+        Group Policy: Stratégie de groupe
         Applications: Applications
         Application History: Historique des applications
         Installed Programs: Programmes installés
@@ -664,6 +692,7 @@ plugins:
         Parser Validation: Validation des parseurs
         DFIR Glossary: Glossaire DFIR
         ESE: ESE
+        ESE Log Replay: "Rejeu des journaux ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -674,6 +703,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Corbeille
         Windows Search Index: Index de Windows Search
+        Windows Timeline: Chronologie Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -731,6 +761,8 @@ plugins:
         Networks: Redes
         Lateral Movement: Movimiento lateral
         Remote Access (User Side): Acceso remoto (lado del usuario)
+        Group Policy Analysis: "Análisis de directivas de grupo"
+        Group Policy in Active Directory: "Directivas de grupo en Active Directory"
         User Access Logging (UAL): Registro de acceso de usuarios (UAL)
         RDP Bitmap Cache: Caché de mapas de bits de RDP
         Open and Save As Dialogs: Cuadros de diálogo Abrir y Guardar como
@@ -751,6 +783,7 @@ plugins:
         LSA Secrets: Secretos LSA
         System Information: Información del sistema
         Audit Policy: Directiva de auditoría
+        Group Policy: Directiva de grupo
         Applications: Aplicaciones
         Application History: Historial de aplicaciones
         Installed Programs: Programas instalados
@@ -761,6 +794,7 @@ plugins:
         Parser Validation: Validación de analizadores
         DFIR Glossary: Glosario DFIR
         ESE: ESE
+        ESE Log Replay: "Reproducción de registros de ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -771,6 +805,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Papelera de reciclaje
         Windows Search Index: Índice de Windows Search
+        Windows Timeline: Escala de tiempo de Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -828,6 +863,8 @@ plugins:
         Networks: Redes
         Lateral Movement: Movimentação lateral
         Remote Access (User Side): Acesso remoto (lado do usuário)
+        Group Policy Analysis: "Análise de Política de Grupo"
+        Group Policy in Active Directory: "Política de Grupo no Active Directory"
         User Access Logging (UAL): Registro de acesso do usuário (UAL)
         RDP Bitmap Cache: Cache de bitmaps do RDP
         Open and Save As Dialogs: Caixas de diálogo Abrir e Salvar como
@@ -848,6 +885,7 @@ plugins:
         LSA Secrets: Segredos LSA
         System Information: Informações do sistema
         Audit Policy: Política de auditoria
+        Group Policy: Política de Grupo
         Applications: Aplicativos
         Application History: Histórico de aplicativos
         Installed Programs: Programas instalados
@@ -858,6 +896,7 @@ plugins:
         Parser Validation: Validação dos analisadores
         DFIR Glossary: Glossário DFIR
         ESE: ESE
+        ESE Log Replay: "Reprodução de logs do ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -868,6 +907,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Lixeira
         Windows Search Index: Índice do Windows Search
+        Windows Timeline: Linha do tempo do Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -925,6 +965,8 @@ plugins:
         Networks: Мережі
         Lateral Movement: Латеральне переміщення
         Remote Access (User Side): Віддалений доступ (з боку користувача)
+        Group Policy Analysis: "Аналіз групових політик"
+        Group Policy in Active Directory: "Групові політики в Active Directory"
         User Access Logging (UAL): Журналювання доступу користувачів (UAL)
         RDP Bitmap Cache: Кеш растрових зображень RDP
         Open and Save As Dialogs: Діалоги відкриття та збереження файлів
@@ -945,6 +987,7 @@ plugins:
         LSA Secrets: Секрети LSA
         System Information: Відомості про систему
         Audit Policy: Політика аудиту
+        Group Policy: Групова політика
         Applications: Програми
         Application History: Історія програм
         Installed Programs: Встановлені програми
@@ -955,6 +998,7 @@ plugins:
         Parser Validation: Перевірка парсерів
         DFIR Glossary: Глосарій DFIR
         ESE: ESE
+        ESE Log Replay: "Відтворення журналів ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -965,6 +1009,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Кошик
         Windows Search Index: Індекс Windows Search
+        Windows Timeline: Часова шкала Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1022,6 +1067,8 @@ plugins:
         Networks: नेटवर्क
         Lateral Movement: लैटरल मूवमेंट
         Remote Access (User Side): रिमोट एक्सेस (उपयोगकर्ता पक्ष)
+        Group Policy Analysis: "समूह नीति विश्लेषण"
+        Group Policy in Active Directory: "Active Directory में समूह नीति"
         User Access Logging (UAL): उपयोगकर्ता एक्सेस लॉगिंग (UAL)
         RDP Bitmap Cache: RDP बिटमैप कैश
         Open and Save As Dialogs: खोलें और इस रूप में सहेजें संवाद
@@ -1042,6 +1089,7 @@ plugins:
         LSA Secrets: LSA सीक्रेट
         System Information: सिस्टम जानकारी
         Audit Policy: ऑडिट नीति
+        Group Policy: समूह नीति
         Applications: ऐप्लिकेशन
         Application History: ऐप्लिकेशन इतिहास
         Installed Programs: इंस्टॉल किए गए प्रोग्राम
@@ -1052,6 +1100,7 @@ plugins:
         Parser Validation: पार्सर सत्यापन
         DFIR Glossary: DFIR शब्दावली
         ESE: ESE
+        ESE Log Replay: "ESE लॉग रीप्ले"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1062,6 +1111,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: रीसायकल बिन
         Windows Search Index: Windows Search इंडेक्स
+        Windows Timeline: Windows टाइमलाइन
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1119,6 +1169,8 @@ plugins:
         Networks: Jaringan
         Lateral Movement: Pergerakan lateral
         Remote Access (User Side): Akses jarak jauh (sisi pengguna)
+        Group Policy Analysis: "Analisis Kebijakan Grup"
+        Group Policy in Active Directory: "Kebijakan Grup di Active Directory"
         User Access Logging (UAL): Pencatatan Akses Pengguna (UAL)
         RDP Bitmap Cache: Cache Bitmap RDP
         Open and Save As Dialogs: Dialog Buka dan Simpan Sebagai
@@ -1139,6 +1191,7 @@ plugins:
         LSA Secrets: Rahasia LSA
         System Information: Informasi sistem
         Audit Policy: Kebijakan audit
+        Group Policy: Kebijakan Grup
         Applications: Aplikasi
         Application History: Riwayat aplikasi
         Installed Programs: Program terinstal
@@ -1149,6 +1202,7 @@ plugins:
         Parser Validation: Validasi parser
         DFIR Glossary: Glosarium DFIR
         ESE: ESE
+        ESE Log Replay: "Pemutaran Ulang Log ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1159,6 +1213,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: Keranjang Sampah (Recycle Bin)
         Windows Search Index: Indeks Windows Search
+        Windows Timeline: Linimasa Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1216,6 +1271,8 @@ plugins:
         Networks: ကွန်ရက်များ
         Lateral Movement: ကွန်ရက်အတွင်း ဘေးတိုက်ရွေ့လျားမှု
         Remote Access (User Side): အဝေးမှ ဝင်ရောက်မှု (အသုံးပြုသူဘက်)
+        Group Policy Analysis: "Group Policy ခွဲခြမ်းစိတ်ဖြာမှု"
+        Group Policy in Active Directory: "Active Directory ရှိ Group Policy"
         User Access Logging (UAL): အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)
         RDP Bitmap Cache: RDP ဘစ်မက် ကက်ရှ်
         Open and Save As Dialogs: ဖွင့်ရန်နှင့် အမည်သစ်ဖြင့် သိမ်းရန် dialog များ
@@ -1236,6 +1293,7 @@ plugins:
         LSA Secrets: LSA လျှို့ဝှက်ဒေတာ
         System Information: စနစ်အချက်အလက်
         Audit Policy: စစ်ဆေးမှတ်တမ်း မူဝါဒ
+        Group Policy: အုပ်စုမူဝါဒ
         Applications: အပလီကေးရှင်းများ
         Application History: အပလီကေးရှင်း မှတ်တမ်း
         Installed Programs: ထည့်သွင်းထားသော ပရိုဂရမ်များ
@@ -1246,6 +1304,7 @@ plugins:
         Parser Validation: Parser မှန်ကန်မှု စစ်ဆေးခြင်း
         DFIR Glossary: DFIR ဝေါဟာရစာရင်း
         ESE: ESE
+        ESE Log Replay: "ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1256,6 +1315,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: အမှိုက်ပုံး (Recycle Bin)
         Windows Search Index: Windows Search အညွှန်း
+        Windows Timeline: Windows အချိန်လိုင်း
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1313,6 +1373,8 @@ plugins:
         Networks: เครือข่าย
         Lateral Movement: การเคลื่อนย้ายภายในเครือข่าย
         Remote Access (User Side): การเข้าถึงระยะไกล (ฝั่งผู้ใช้)
+        Group Policy Analysis: "การวิเคราะห์นโยบายกลุ่ม"
+        Group Policy in Active Directory: "นโยบายกลุ่มใน Active Directory"
         User Access Logging (UAL): การบันทึกการเข้าถึงของผู้ใช้ (UAL)
         RDP Bitmap Cache: แคชบิตแมปของ RDP
         Open and Save As Dialogs: กล่องโต้ตอบเปิดและบันทึกเป็น
@@ -1333,6 +1395,7 @@ plugins:
         LSA Secrets: ความลับ LSA
         System Information: ข้อมูลระบบ
         Audit Policy: นโยบายการตรวจสอบ
+        Group Policy: นโยบายกลุ่ม
         Applications: แอปพลิเคชัน
         Application History: ประวัติแอปพลิเคชัน
         Installed Programs: โปรแกรมที่ติดตั้ง
@@ -1343,6 +1406,7 @@ plugins:
         Parser Validation: การตรวจสอบความถูกต้องของพาร์เซอร์
         DFIR Glossary: อภิธานศัพท์ DFIR
         ESE: ESE
+        ESE Log Replay: "การเล่นซ้ำล็อก ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1353,6 +1417,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: ถังรีไซเคิล
         Windows Search Index: ดัชนี Windows Search
+        Windows Timeline: ไทม์ไลน์ของ Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1410,6 +1475,8 @@ plugins:
         Networks: الشبكات
         Lateral Movement: الحركة الجانبية
         Remote Access (User Side): الوصول عن بُعد (جهة المستخدم)
+        Group Policy Analysis: "تحليل نهج المجموعة"
+        Group Policy in Active Directory: "نهج المجموعة في Active Directory"
         User Access Logging (UAL): تسجيل وصول المستخدمين (UAL)
         RDP Bitmap Cache: ذاكرة التخزين المؤقت لصور RDP النقطية
         Open and Save As Dialogs: مربعات حوار الفتح والحفظ باسم
@@ -1430,6 +1497,7 @@ plugins:
         LSA Secrets: أسرار LSA
         System Information: معلومات النظام
         Audit Policy: نهج التدقيق
+        Group Policy: نهج المجموعة
         Applications: التطبيقات
         Application History: سجل التطبيقات
         Installed Programs: البرامج المثبتة
@@ -1440,6 +1508,7 @@ plugins:
         Parser Validation: التحقق من المحللات
         DFIR Glossary: مسرد DFIR
         ESE: ESE
+        ESE Log Replay: "إعادة تشغيل سجلات ESE"
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
@@ -1450,6 +1519,7 @@ plugins:
         ShimCache: ShimCache
         Recycle Bin: سلة المحذوفات
         Windows Search Index: فهرس Windows Search
+        Windows Timeline: المخطط الزمني لـ Windows
         RecentDocs: RecentDocs
         ShellBags: ShellBags
         Microsoft Office: Microsoft Office
@@ -1482,11 +1552,13 @@ nav:
       - Automatic Collection Parsing: commands/auto-parse.md
       - Mounting Disk Images: commands/mount.md
       - ESE: commands/user-activity.md
+      - ESE Log Replay: commands/ese-recover.md
       - Files: commands/execution.md
       - NTFS: commands/filesystem.md
       - Registry: commands/security-registry.md
       - SQLite: commands/sqlite.md
       - Persistence Hunter: commands/persistence-hunter.md
+      - Group Policy Analysis: commands/gpo-analysis.md
       - Super Timeline: commands/super-timeline.md
       - Event Log Carving: commands/carve-evtx.md
       - YARA Scan: commands/yara-scan.md
@@ -1501,6 +1573,7 @@ nav:
           - Prefetch: artifacts/prefetch.md
           - SRUM: artifacts/srum.md
           - UserAssist: artifacts/userassist.md
+          - Windows Timeline: artifacts/activities-cache.md
       - File System and File Existence:
           - Master File Table ($MFT): artifacts/mft.md
           - NTFS Transaction Log ($LogFile): artifacts/logfile.md
@@ -1531,6 +1604,7 @@ nav:
           - Remote Access (User Side): artifacts/remote-access.md
           - User Access Logging (UAL): artifacts/ual.md
           - RDP Bitmap Cache: artifacts/rdp-cache.md
+          - Group Policy in Active Directory: artifacts/group-policy-ad.md
           - Open and Save As Dialogs: artifacts/opensavemru.md
           - ShellBags: artifacts/shellbags.md
       - External Devices:
@@ -1550,6 +1624,7 @@ nav:
           - LSA Secrets: artifacts/lsa-secrets.md
       - System Information:
           - Audit Policy: artifacts/auditpol.md
+          - Group Policy: artifacts/group-policy.md
       - Applications:
           - Application History: artifacts/app-history.md
       - System Information:
