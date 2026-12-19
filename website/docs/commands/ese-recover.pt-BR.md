@@ -31,7 +31,7 @@ Os logs ficam ao lado do banco de dados e compartilham um nome base de três car
 
 `auto-parse --no-log-replay` usa as páginas originais para as tabelas e a linha do tempo JSONL. Com `-l`, o `ese-recover` pesquisa apenas no diretório indicado. Mesmo com `-C`, a saída não pode sobrescrever o banco de dados de origem nem seus logs.
 
-Um controlador de domínio pode manter seus logs e seu checkpoint longe do `ntds.dit`. O hive `SYSTEM` indica essas pastas em `Services\NTDS\Parameters` (`Database log files path` e `DSA Working Directory`). Se a coleta tiver esse hive e o `ntds.dit` estiver no caminho que ele indica, o Juntei procura nessas pastas, em qualquer volume da mesma coleta, e só usa uma pasta que contenha o fluxo de logs do banco de dados. O Juntei considera volume uma pasta com o nome de uma letra de unidade (`C`, `C:`, `C%3A` ou `%5C%5C.%5CC%3A` do Velociraptor) ou numerada (`Volume2` ou `Volume-2`). Sem o hive, o Juntei procura em `Windows\Logs`.
+Um controlador de domínio pode manter seus logs e seu checkpoint longe do `ntds.dit`. O hive `SYSTEM` indica essas pastas em `Services\NTDS\Parameters` (`Database log files path` e `DSA Working Directory`). Se a coleta tiver esse hive e o `ntds.dit` estiver no caminho que ele indica, o Juntei procura nessas pastas, em qualquer volume da mesma coleta, e só usa uma pasta que contenha o fluxo de logs do banco de dados. O Juntei considera volume uma pasta com o nome de uma letra de unidade (`C`) ou numerada (`Volume2` ou `Volume-2`). Sem o hive, o Juntei procura em `Windows\Logs`.
 
 Colete a pasta inteira. O Juntei usa o fluxo de logs cujos arquivos têm a assinatura de log do banco de dados,
 qualquer que seja o nome base, e deixa de fora os arquivos de qualquer outro fluxo.
