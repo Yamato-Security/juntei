@@ -29,12 +29,25 @@ Juntei इन लॉग को पढ़ता है और उन्हें 
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` टेबल और JSONL टाइमलाइन दोनों के लिए मूल पेज इस्तेमाल करता है। `-l` देने पर `ese-recover` केवल बताए गए फ़ोल्डर में खोजता है। `-C` देने पर भी मूल डेटाबेस और उसके लॉग ओवरराइट नहीं किए जा सकते।
+हर डेटाबेस को उसके पूरे फ़ोल्डर के साथ एकत्र करें, ताकि उसकी लॉग फ़ाइलें भी साथ आएँ। अगर फ़ोल्डर में किसी दूसरे डेटाबेस के लॉग भी हों, तो Juntei इस डेटाबेस की लॉग फ़ाइलों को उनके अंदर के सिग्नेचर से पहचानता है, चाहे उनके नाम कुछ भी हों, और बाकी फ़ाइलों को छोड़ देता है।
 
-domain controller अपने लॉग और checkpoint को `ntds.dit` से अलग जगह रख सकता है। उसका `SYSTEM` hive इनके फ़ोल्डर `Services\NTDS\Parameters` (`Database log files path` और `DSA Working Directory`) में बताता है। अगर collection में यह hive है और `ntds.dit` उसी पथ पर है जो hive बताता है, तो Juntei उसी collection के किसी भी volume पर इन फ़ोल्डरों में खोजता है और केवल वही फ़ोल्डर उपयोग करता है जिसमें database की लॉग स्ट्रीम हो। Juntei उन फ़ोल्डरों को volume मानता है जिनका नाम drive letter पर है (`C`, `C:`, `C%3A` या Velociraptor का `%5C%5C.%5CC%3A`) या जो क्रमांकित हैं (`Volume2` या `Volume-2`)। hive न होने पर Juntei `Windows\Logs` में खोजता है।
+किसी डेटाबेस फ़ाइल को उसके लॉग के बिना पढ़ने के लिए `auto-parse --no-log-replay` इस्तेमाल करें। तब टेबल और JSONL टाइमलाइन में केवल वही दिखता है जो फ़ाइल में खुद है। `ese-recover` में `-l` वह एकमात्र फ़ोल्डर तय करता है जिसमें लॉग खोजे जाते हैं। रिकवर की गई कॉपी कभी भी मूल डेटाबेस या उसके लॉग की जगह नहीं लेती, `-C` के साथ भी नहीं।
 
-पूरा फ़ोल्डर एकत्र करें। Juntei उस लॉग स्ट्रीम का उपयोग करता है जिसकी फ़ाइलों में डेटाबेस का लॉग
-सिग्नेचर हो, चाहे उसका बेस नाम कुछ भी हो, और किसी अन्य स्ट्रीम की फ़ाइलों को छोड़ देता है।
+### किसी दूसरे फ़ोल्डर में domain controller के लॉग { #domain-controller-logs-in-another-folder }
+
+domain controller अपना Active Directory डेटाबेस `ntds.dit` में रखता है, जो आमतौर पर अपनी लॉग फ़ाइलों के साथ `C:\Windows\NTDS` में होता है। administrator लॉग फ़ाइलों और checkpoint को किसी दूसरे फ़ोल्डर में ले जा सकता है, अक्सर किसी दूसरी drive पर, जैसे `D:\NTDS\Logs`। तब Juntei को लॉग रीप्ले करने से पहले उन्हें ढूँढना पड़ता है।
+
+domain controller का `SYSTEM` registry hive इन फ़ाइलों की जगह `Services\NTDS\Parameters` के तीन मानों में दर्ज करता है:
+
+| registry मान | किसकी जगह |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | लॉग फ़ाइलें (`edb.log`, `edb00001.log` आदि) |
+| `DSA Working Directory` | checkpoint (`edb.chk`) |
+
+अगर collection में यह hive है और `ntds.dit` उसी जगह से एकत्र किया गया है जो hive बताता है, तो Juntei hive के बताए फ़ोल्डरों में लॉग और checkpoint खोजता है। ये फ़ोल्डर उसी collection की किसी दूसरी drive पर भी हो सकते हैं। Juntei drives को उनके फ़ोल्डर के नाम से पहचानता है: drive letter, जैसे `C` या `D`, या कोई संख्या, जैसे `Volume2` या `Volume-2`। वह कोई फ़ोल्डर तभी इस्तेमाल करता है जब उसमें मौजूद लॉग फ़ाइलें इसी डेटाबेस की हों।
+
+hive न होने पर Juntei `Windows\NTDS` के बगल वाले `Windows\Logs` फ़ोल्डर में भी खोजता है, जहाँ कुछ domain controller अपने लॉग रखते हैं।
 
 ## पार्सरों में { #in-the-parsers }
 

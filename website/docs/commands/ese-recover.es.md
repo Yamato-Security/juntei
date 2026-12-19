@@ -29,12 +29,25 @@ Los registros están junto a la base de datos y comparten un nombre base de tres
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` usa las páginas originales para las tablas y la cronología JSONL. Con `-l`, `ese-recover` solo busca en el directorio indicado. Ni siquiera con `-C` se pueden sobrescribir la base de datos de origen ni sus registros.
+Recopile cada base de datos con toda su carpeta, para que sus archivos de registro se recopilen con ella. Si la carpeta también contiene los registros de otra base de datos, Juntei reconoce los archivos de registro de esta base de datos por una firma que llevan dentro, sea cual sea su nombre, y omite los demás.
 
-Un controlador de dominio puede guardar sus registros y su punto de control lejos de `ntds.dit`. Su hive `SYSTEM` indica sus carpetas en `Services\NTDS\Parameters` (`Database log files path` y `DSA Working Directory`). Si la colección contiene ese hive y `ntds.dit` está en la ruta que indica, Juntei busca en esas carpetas, en cualquier volumen de la misma colección, y solo usa una carpeta si contiene el flujo de registros de la base de datos. Juntei considera volumen una carpeta con el nombre de una letra de unidad (`C`, `C:`, `C%3A` o `%5C%5C.%5CC%3A` de Velociraptor) o numerada (`Volume2` o `Volume-2`). Sin el hive, Juntei busca en `Windows\Logs`.
+Para leer un archivo de base de datos sin sus registros, use `auto-parse --no-log-replay`. Las tablas y la cronología JSONL muestran entonces solo lo que contiene el propio archivo. En `ese-recover`, `-l` indica la única carpeta en la que buscar registros. La copia recuperada nunca reemplaza la base de datos original ni sus registros, ni siquiera con `-C`.
 
-Recopile toda la carpeta. Juntei usa el flujo de registros cuyos archivos llevan la firma de registro de la base de
-datos, sea cual sea su nombre base, y descarta los archivos de cualquier otro flujo.
+### Registros de un controlador de dominio en otra carpeta { #domain-controller-logs-in-another-folder }
+
+Un controlador de dominio guarda su base de datos de Active Directory en `ntds.dit`, normalmente en `C:\Windows\NTDS` junto con sus archivos de registro. Un administrador puede mover los archivos de registro y el punto de control a otra carpeta, a menudo en otra unidad, como `D:\NTDS\Logs`. Entonces Juntei tiene que encontrarlos antes de poder reproducirlos.
+
+El hive `SYSTEM` del controlador de dominio indica dónde están estos archivos en tres valores de `Services\NTDS\Parameters`:
+
+| Valor del registro | Ubicación de |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | Los archivos de registro (`edb.log`, `edb00001.log`, etc.) |
+| `DSA Working Directory` | El punto de control (`edb.chk`) |
+
+Si la colección contiene ese hive y `ntds.dit` se recopiló del lugar que indica el hive, Juntei busca los registros y el punto de control en las carpetas que indica el hive. Estas carpetas pueden estar en otra unidad de la misma colección. Juntei reconoce las unidades por el nombre de su carpeta: una letra de unidad, como `C` o `D`, o un número, como `Volume2` o `Volume-2`. Solo usa una carpeta si los archivos de registro que contiene pertenecen a esta base de datos.
+
+Sin el hive, Juntei también busca en la carpeta `Windows\Logs` junto a `Windows\NTDS`, donde algunos controladores de dominio guardan sus registros.
 
 ## En los parsers { #in-the-parsers }
 

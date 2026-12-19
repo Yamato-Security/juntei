@@ -28,12 +28,25 @@ Juntei는 이 로그를 읽어 Windows 자체의 소프트 복구(`esentutl /r`)
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay`는 테이블과 JSONL 타임라인 모두에 원본 데이터베이스 페이지를 사용합니다. `ese-recover`에 `-l`을 지정하면 해당 디렉터리만 검색합니다. `-C`를 지정해도 원본 데이터베이스와 로그는 덮어쓸 수 없습니다.
+각 데이터베이스는 로그 파일도 함께 수집되도록 폴더 전체를 수집하십시오. 폴더에 다른 데이터베이스의 로그도 있으면, Juntei는 파일 이름과 관계없이 파일 안의 서명으로 이 데이터베이스의 로그 파일을 구별하고 나머지는 무시합니다.
 
-도메인 컨트롤러는 로그와 체크포인트를 `ntds.dit`와 다른 곳에 둘 수 있습니다. 그 폴더는 `SYSTEM` 하이브의 `Services\NTDS\Parameters`(`Database log files path`와 `DSA Working Directory`)에 기록됩니다. 수집된 데이터에 이 하이브가 있고 `ntds.dit`가 하이브에 기록된 경로에 있으면, Juntei는 같은 수집 데이터의 모든 볼륨에서 그 폴더를 찾고 데이터베이스의 로그 스트림이 있는 폴더만 사용합니다. Juntei는 드라이브 문자 이름의 폴더(`C`, `C:`, `C%3A`, Velociraptor의 `%5C%5C.%5CC%3A`)와 번호가 붙은 폴더(`Volume2` 또는 `Volume-2`)를 볼륨으로 취급합니다. 하이브가 없으면 `Windows\Logs`를 찾습니다.
+로그 없이 데이터베이스 파일만 읽으려면 `auto-parse --no-log-replay`를 사용합니다. 이 경우 테이블과 JSONL 타임라인에는 파일 자체에 들어 있는 내용만 표시됩니다. `ese-recover`에서는 `-l`로 로그를 찾을 폴더 하나를 지정합니다. `-C`를 지정해도 복구된 사본이 원본 데이터베이스나 로그를 대체하지 않습니다.
 
-폴더 전체를 수집하십시오. Juntei는 기본 이름과 관계없이 데이터베이스의 로그 서명이 들어 있는 파일로 구성된
-로그 스트림을 사용하며, 다른 스트림의 파일은 제외합니다.
+### 다른 폴더에 있는 도메인 컨트롤러 로그 { #domain-controller-logs-in-another-folder }
+
+도메인 컨트롤러는 Active Directory 데이터베이스를 `ntds.dit`에 저장하며, 보통 로그 파일과 함께 `C:\Windows\NTDS`에 둡니다. 관리자는 로그 파일과 체크포인트를 다른 폴더로 옮길 수 있으며, `D:\NTDS\Logs`처럼 다른 드라이브에 두는 경우가 많습니다. 이 경우 Juntei는 로그를 재생하기 전에 먼저 그 위치를 찾아야 합니다.
+
+이 파일들의 위치는 도메인 컨트롤러의 `SYSTEM` 레지스트리 하이브에 있는 `Services\NTDS\Parameters`의 세 값에 기록됩니다.
+
+| 레지스트리 값 | 가리키는 위치 |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | 로그 파일(`edb.log`, `edb00001.log` 등)의 폴더 |
+| `DSA Working Directory` | 체크포인트(`edb.chk`)의 폴더 |
+
+수집된 데이터에 이 하이브가 있고 하이브가 가리키는 위치에서 `ntds.dit`를 수집했다면, Juntei는 하이브가 가리키는 폴더에서 로그와 체크포인트를 찾습니다. 이 폴더는 같은 수집 데이터의 다른 드라이브에 있어도 됩니다. Juntei는 폴더 이름으로 드라이브를 구별합니다. 이름은 `C`나 `D` 같은 드라이브 문자이거나 `Volume2`나 `Volume-2` 같은 번호입니다. 폴더 안의 로그 파일이 이 데이터베이스의 것일 때만 그 폴더를 사용합니다.
+
+하이브가 없으면 `Windows\NTDS` 옆의 `Windows\Logs` 폴더도 찾습니다. 일부 도메인 컨트롤러는 이곳에 로그를 둡니다.
 
 ## 파서에서의 동작 { #in-the-parsers }
 

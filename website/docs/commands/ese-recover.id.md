@@ -29,12 +29,25 @@ Log berada di sebelah basis data dan memakai nama dasar yang sama sepanjang tiga
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` menggunakan halaman asli untuk tabel dan lini masa JSONL. Dengan `-l`, `ese-recover` hanya mencari di direktori yang ditentukan. Bahkan dengan `-C`, hasil tidak dapat menimpa basis data sumber atau lognya.
+Kumpulkan setiap basis data bersama seluruh foldernya, agar berkas log-nya ikut terkumpul. Jika folder itu juga berisi log basis data lain, Juntei mengenali berkas log basis data ini dari tanda tangan di dalam berkasnya, apa pun namanya, dan mengabaikan berkas lainnya.
 
-Domain controller dapat menyimpan log dan checkpoint-nya terpisah dari `ntds.dit`. Hive `SYSTEM`-nya menyebut foldernya di `Services\NTDS\Parameters` (`Database log files path` dan `DSA Working Directory`). Jika koleksi berisi hive tersebut dan `ntds.dit` berada di jalur yang disebutnya, Juntei mencari di folder tersebut, di volume mana pun dalam koleksi yang sama, dan hanya memakai folder yang berisi aliran log database. Juntei menganggap folder sebagai volume jika namanya huruf drive (`C`, `C:`, `C%3A`, atau `%5C%5C.%5CC%3A` dari Velociraptor) atau bernomor (`Volume2` atau `Volume-2`). Tanpa hive itu, Juntei mencari di `Windows\Logs`.
+Untuk membaca berkas basis data tanpa log-nya, gunakan `auto-parse --no-log-replay`. Tabel dan lini masa JSONL kemudian hanya menampilkan isi berkas itu sendiri. Pada `ese-recover`, `-l` menentukan satu-satunya folder tempat mencari log. Salinan hasil pemulihan tidak pernah menggantikan basis data asli atau log-nya, bahkan dengan `-C`.
 
-Kumpulkan seluruh folder. Juntei memakai aliran log yang berkas-berkasnya membawa tanda tangan log (log
-signature) basis data tersebut, apa pun nama dasarnya, dan mengabaikan berkas dari aliran lain.
+### Log domain controller di folder lain { #domain-controller-logs-in-another-folder }
+
+Domain controller menyimpan basis data Active Directory-nya di `ntds.dit`, biasanya di `C:\Windows\NTDS` bersama berkas log-nya. Administrator dapat memindahkan berkas log dan checkpoint ke folder lain, sering kali di drive lain, misalnya `D:\NTDS\Logs`. Dalam hal ini, Juntei harus menemukannya terlebih dahulu sebelum dapat memutarnya ulang.
+
+Hive registri `SYSTEM` milik domain controller mencatat lokasi berkas-berkas ini dalam tiga nilai di bawah `Services\NTDS\Parameters`:
+
+| Nilai registri | Lokasi |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | Berkas log (`edb.log`, `edb00001.log`, dan seterusnya) |
+| `DSA Working Directory` | Checkpoint (`edb.chk`) |
+
+Jika koleksi berisi hive tersebut dan `ntds.dit` dikumpulkan dari lokasi yang disebut hive itu, Juntei mencari log dan checkpoint di folder yang disebut hive itu. Folder tersebut boleh berada di drive lain dalam koleksi yang sama. Juntei mengenali drive dari nama foldernya: huruf drive, seperti `C` atau `D`, atau nomor, seperti `Volume2` atau `Volume-2`. Juntei hanya memakai folder jika berkas log di dalamnya milik basis data ini.
+
+Tanpa hive itu, Juntei juga mencari di folder `Windows\Logs` di samping `Windows\NTDS`, tempat beberapa domain controller menyimpan log-nya.
 
 ## Di dalam parser { #in-the-parsers }
 

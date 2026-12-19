@@ -28,12 +28,25 @@ Günlükler veritabanının yanında bulunur ve üç karakterlik ortak bir temel
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` hem tablolar hem JSONL zaman çizelgesi için özgün sayfaları kullanır. `-l` ile `ese-recover` yalnızca belirtilen dizini arar. `-C` ile bile kaynak veritabanı ve günlüklerinin üzerine yazılamaz.
+Her veritabanını, günlük dosyaları da birlikte gelsin diye klasörünün tamamıyla toplayın. Klasörde başka bir veritabanının günlükleri de varsa Juntei, adları ne olursa olsun bu veritabanının günlük dosyalarını içlerindeki imzadan tanır ve diğerlerini yok sayar.
 
-Bir etki alanı denetleyicisi günlüklerini ve denetim noktasını `ntds.dit` dosyasından ayrı bir yerde tutabilir. `SYSTEM` kovanı bu klasörleri `Services\NTDS\Parameters` altında (`Database log files path` ve `DSA Working Directory`) belirtir. Toplanan verilerde bu kovan varsa ve `ntds.dit` kovanın belirttiği yoldaysa Juntei bu klasörleri aynı toplanan verilerin her biriminde arar ve yalnızca veritabanının günlük akışını içeren klasörü kullanır. Juntei, sürücü harfiyle adlandırılmış (`C`, `C:`, `C%3A` veya Velociraptor'ın `%5C%5C.%5CC%3A`) ya da numaralı (`Volume2` veya `Volume-2`) klasörleri birim olarak kabul eder. Kovan yoksa Juntei `Windows\Logs` içinde arar.
+Bir veritabanı dosyasını günlükleri olmadan okumak için `auto-parse --no-log-replay` kullanın. Bu durumda tablolar ve JSONL zaman çizelgesi yalnızca dosyanın kendi içeriğini gösterir. `ese-recover` için `-l`, günlüklerin aranacağı tek klasörü belirler. Kurtarılan kopya, `-C` ile bile özgün veritabanının veya günlüklerinin yerini almaz.
 
-Klasörün tamamını toplayın. Juntei, temel adı ne olursa olsun, dosyaları veritabanının günlük imzasını taşıyan
-günlük akışını kullanır ve başka herhangi bir akışın dosyalarını dışarıda bırakır.
+### Başka bir klasördeki etki alanı denetleyicisi günlükleri { #domain-controller-logs-in-another-folder }
+
+Bir etki alanı denetleyicisi Active Directory veritabanını `ntds.dit` dosyasında tutar; bu dosya genellikle günlük dosyalarıyla birlikte `C:\Windows\NTDS` içindedir. Bir yönetici günlük dosyalarını ve denetim noktasını başka bir klasöre, çoğu zaman `D:\NTDS\Logs` gibi başka bir sürücüye taşıyabilir. Bu durumda Juntei'nin günlükleri yeniden oynatmadan önce onları bulması gerekir.
+
+Etki alanı denetleyicisinin `SYSTEM` kayıt defteri kovanı, bu dosyaların yerini `Services\NTDS\Parameters` altındaki üç değerde kaydeder:
+
+| Kayıt defteri değeri | Gösterdiği yer |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | Günlük dosyaları (`edb.log`, `edb00001.log` vb.) |
+| `DSA Working Directory` | Denetim noktası (`edb.chk`) |
+
+Toplanan verilerde bu kovan varsa ve `ntds.dit` kovanın belirttiği yerden toplandıysa Juntei, günlükleri ve denetim noktasını kovanın belirttiği klasörlerde arar. Bu klasörler aynı toplanan verilerdeki başka bir sürücüde olabilir. Juntei sürücüleri klasör adlarından tanır: `C` veya `D` gibi bir sürücü harfi ya da `Volume2` veya `Volume-2` gibi bir numara. Bir klasörü yalnızca içindeki günlük dosyaları bu veritabanına aitse kullanır.
+
+Kovan yoksa Juntei, bazı etki alanı denetleyicilerinin günlüklerini tuttuğu, `Windows\NTDS` yanındaki `Windows\Logs` klasörüne de bakar.
 
 ## Ayrıştırıcılarda { #in-the-parsers }
 

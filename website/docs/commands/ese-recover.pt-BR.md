@@ -29,12 +29,25 @@ Os logs ficam ao lado do banco de dados e compartilham um nome base de três car
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` usa as páginas originais para as tabelas e a linha do tempo JSONL. Com `-l`, o `ese-recover` pesquisa apenas no diretório indicado. Mesmo com `-C`, a saída não pode sobrescrever o banco de dados de origem nem seus logs.
+Colete cada banco de dados com a pasta inteira, para que os arquivos de log venham junto. Se a pasta também tiver os logs de outro banco de dados, o Juntei reconhece os arquivos de log deste banco por uma assinatura dentro deles, qualquer que seja o nome, e ignora os demais.
 
-Um controlador de domínio pode manter seus logs e seu checkpoint longe do `ntds.dit`. O hive `SYSTEM` indica essas pastas em `Services\NTDS\Parameters` (`Database log files path` e `DSA Working Directory`). Se a coleta tiver esse hive e o `ntds.dit` estiver no caminho que ele indica, o Juntei procura nessas pastas, em qualquer volume da mesma coleta, e só usa uma pasta que contenha o fluxo de logs do banco de dados. O Juntei considera volume uma pasta com o nome de uma letra de unidade (`C`, `C:`, `C%3A` ou `%5C%5C.%5CC%3A` do Velociraptor) ou numerada (`Volume2` ou `Volume-2`). Sem o hive, o Juntei procura em `Windows\Logs`.
+Para ler um arquivo de banco de dados sem os logs, use `auto-parse --no-log-replay`. As tabelas e a linha do tempo JSONL mostram então apenas o que o próprio arquivo contém. No `ese-recover`, `-l` define a única pasta onde procurar logs. A cópia recuperada nunca substitui o banco de dados original nem seus logs, mesmo com `-C`.
 
-Colete a pasta inteira. O Juntei usa o fluxo de logs cujos arquivos têm a assinatura de log do banco de dados,
-qualquer que seja o nome base, e deixa de fora os arquivos de qualquer outro fluxo.
+### Logs de um controlador de domínio em outra pasta { #domain-controller-logs-in-another-folder }
+
+Um controlador de domínio guarda o banco de dados do Active Directory em `ntds.dit`, normalmente em `C:\Windows\NTDS` junto com os arquivos de log. Um administrador pode mover os arquivos de log e o checkpoint para outra pasta, muitas vezes em outra unidade, como `D:\NTDS\Logs`. Nesse caso, o Juntei precisa encontrá-los antes de reproduzi-los.
+
+O hive de registro `SYSTEM` do controlador de domínio indica onde esses arquivos estão em três valores sob `Services\NTDS\Parameters`:
+
+| Valor do registro | Local de |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | Os arquivos de log (`edb.log`, `edb00001.log` etc.) |
+| `DSA Working Directory` | O checkpoint (`edb.chk`) |
+
+Se a coleta tiver esse hive e o `ntds.dit` tiver sido coletado do local que o hive indica, o Juntei procura os logs e o checkpoint nas pastas que o hive indica. Essas pastas podem estar em outra unidade da mesma coleta. O Juntei reconhece as unidades pelo nome da pasta: uma letra de unidade, como `C` ou `D`, ou um número, como `Volume2` ou `Volume-2`. Ele só usa uma pasta se os arquivos de log nela pertencerem a este banco de dados.
+
+Sem o hive, o Juntei também procura na pasta `Windows\Logs` ao lado de `Windows\NTDS`, onde alguns controladores de domínio guardam os logs.
 
 ## Nos parsers { #in-the-parsers }
 
