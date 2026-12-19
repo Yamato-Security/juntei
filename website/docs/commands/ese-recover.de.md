@@ -29,12 +29,25 @@ Die Protokolle liegen neben der Datenbank und haben einen gemeinsamen Basisnamen
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` verwendet die ursprünglichen Datenbankseiten für Tabellen und die JSONL-Zeitleiste. Mit `-l` durchsucht `ese-recover` nur das angegebene Verzeichnis. Auch mit `-C` lassen sich die Quelldatenbank und ihre Protokolle nicht überschreiben.
+Sichern Sie jede Datenbank mit ihrem gesamten Ordner, damit ihre Protokolldateien mitgesichert werden. Liegen im Ordner auch die Protokolle einer anderen Datenbank, erkennt Juntei die Protokolldateien dieser Datenbank an einer Signatur in den Dateien, unabhängig von ihrem Namen, und ignoriert die übrigen.
 
-Ein Domänencontroller kann seine Protokolle und seinen Checkpoint getrennt von `ntds.dit` ablegen. Sein `SYSTEM`-Hive nennt die Ordner unter `Services\NTDS\Parameters` (`Database log files path` und `DSA Working Directory`). Enthält die Sammlung diesen Hive und liegt `ntds.dit` unter dem Pfad, den er angibt, sucht Juntei in diesen Ordnern auf jedem Volume derselben Sammlung und verwendet einen Ordner nur, wenn er den Protokollstream der Datenbank enthält. Als Volume gilt ein Ordner, der nach einem Laufwerksbuchstaben benannt (`C`) oder nummeriert ist (`Volume2` oder `Volume-2`). Ohne den Hive sucht Juntei in `Windows\Logs`.
+Um eine Datenbankdatei ohne ihre Protokolle zu lesen, verwenden Sie `auto-parse --no-log-replay`. Die Tabellen und die JSONL-Zeitleiste zeigen dann nur, was die Datei selbst enthält. Bei `ese-recover` legt `-l` den einzigen Ordner fest, in dem nach Protokollen gesucht wird. Die wiederhergestellte Kopie ersetzt nie die Originaldatenbank oder ihre Protokolle, auch nicht mit `-C`.
 
-Sichern Sie den gesamten Ordner. Juntei verwendet den Protokollstrom, dessen Dateien die Protokollsignatur der
-Datenbank tragen, unabhängig von seinem Basisnamen, und lässt die Dateien jedes anderen Stroms weg.
+### Protokolle eines Domänencontrollers in einem anderen Ordner { #domain-controller-logs-in-another-folder }
+
+Ein Domänencontroller speichert seine Active-Directory-Datenbank in `ntds.dit`, meist zusammen mit ihren Protokolldateien in `C:\Windows\NTDS`. Ein Administrator kann die Protokolldateien und den Checkpoint in einen anderen Ordner verschieben, oft auf ein anderes Laufwerk, etwa nach `D:\NTDS\Logs`. Juntei muss sie dann erst finden, bevor es sie einspielen kann.
+
+Wo diese Dateien liegen, steht im `SYSTEM`-Registrierungshive des Domänencontrollers, in drei Werten unter `Services\NTDS\Parameters`:
+
+| Registrierungswert | Speicherort von |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | den Protokolldateien (`edb.log`, `edb00001.log` usw.) |
+| `DSA Working Directory` | dem Checkpoint (`edb.chk`) |
+
+Enthält die Sammlung diesen Hive und wurde `ntds.dit` an dem Ort gesichert, den der Hive nennt, sucht Juntei die Protokolle und den Checkpoint in den Ordnern, die der Hive nennt. Diese Ordner können auf einem anderen Laufwerk derselben Sammlung liegen. Juntei erkennt die Laufwerke an ihren Ordnernamen: einem Laufwerksbuchstaben wie `C` oder `D` oder einer Nummer wie `Volume2` oder `Volume-2`. Es verwendet einen Ordner nur, wenn die Protokolldateien darin zu dieser Datenbank gehören.
+
+Ohne den Hive sucht Juntei auch im Ordner `Windows\Logs` neben `Windows\NTDS`, in dem manche Domänencontroller ihre Protokolle ablegen.
 
 ## In den Parsern { #in-the-parsers }
 

@@ -30,12 +30,25 @@ Les journaux se trouvent à côté de la base de données et partagent un nom de
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` utilise les pages d’origine pour les tables et la chronologie JSONL. Avec `-l`, `ese-recover` cherche uniquement dans le répertoire indiqué. Même avec `-C`, la sortie ne peut pas écraser la base source ni ses journaux.
+Collectez chaque base de données avec tout son dossier, afin que ses fichiers journaux soient collectés avec elle. Si le dossier contient aussi les journaux d’une autre base de données, Juntei reconnaît les fichiers journaux de cette base à une signature qu’ils contiennent, quel que soit leur nom, et ignore les autres.
 
-Un contrôleur de domaine peut placer ses journaux et son point de contrôle ailleurs qu’à côté de `ntds.dit`. Sa ruche `SYSTEM` indique leurs dossiers dans `Services\NTDS\Parameters` (`Database log files path` et `DSA Working Directory`). Si la collecte contient cette ruche et que `ntds.dit` se trouve au chemin qu’elle indique, Juntei cherche dans ces dossiers, sur n’importe quel volume de la même collecte, et n’utilise un dossier que s’il contient le flux de journaux de la base de données. Juntei considère comme volume un dossier nommé d’après une lettre de lecteur (`C`) ou numéroté (`Volume2` ou `Volume-2`). Sans la ruche, Juntei cherche dans `Windows\Logs`.
+Pour lire un fichier de base de données sans ses journaux, utilisez `auto-parse --no-log-replay`. Les tables et la chronologie JSONL montrent alors uniquement ce que contient le fichier lui-même. Avec `ese-recover`, `-l` désigne le seul dossier où chercher les journaux. La copie récupérée ne remplace jamais la base de données d’origine ni ses journaux, même avec `-C`.
 
-Collectez l'intégralité du dossier. Juntei utilise le flux de journaux dont les fichiers portent la signature de
-journal de la base de données, quel que soit son nom de base, et écarte les fichiers de tout autre flux.
+### Journaux d’un contrôleur de domaine dans un autre dossier { #domain-controller-logs-in-another-folder }
+
+Un contrôleur de domaine enregistre sa base de données Active Directory dans `ntds.dit`, généralement dans `C:\Windows\NTDS` avec ses fichiers journaux. Un administrateur peut déplacer les fichiers journaux et le point de contrôle vers un autre dossier, souvent sur un autre lecteur, par exemple `D:\NTDS\Logs`. Juntei doit alors les trouver avant de pouvoir les rejouer.
+
+La ruche de registre `SYSTEM` du contrôleur de domaine indique l’emplacement de ces fichiers dans trois valeurs sous `Services\NTDS\Parameters` :
+
+| Valeur du registre | Emplacement de |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | Fichiers journaux (`edb.log`, `edb00001.log`, etc.) |
+| `DSA Working Directory` | Point de contrôle (`edb.chk`) |
+
+Si la collecte contient cette ruche et que `ntds.dit` a été collecté à l’emplacement qu’elle indique, Juntei cherche les journaux et le point de contrôle dans les dossiers qu’elle indique. Ces dossiers peuvent se trouver sur un autre lecteur de la même collecte. Juntei reconnaît les lecteurs au nom de leur dossier : une lettre de lecteur, comme `C` ou `D`, ou un numéro, comme `Volume2` ou `Volume-2`. Il n’utilise un dossier que si les fichiers journaux qu’il contient appartiennent à cette base de données.
+
+Sans la ruche, Juntei cherche aussi dans le dossier `Windows\Logs` à côté de `Windows\NTDS`, où certains contrôleurs de domaine placent leurs journaux.
 
 ## Dans les parseurs { #in-the-parsers }
 

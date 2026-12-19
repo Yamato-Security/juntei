@@ -29,12 +29,25 @@ Log များသည် database ဘေးတွင် ရှိပြီး �
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` သည် ဇယားများနှင့် JSONL အချိန်လိုင်းအတွက် မူရင်းစာမျက်နှာများကို သုံးသည်။ `-l` ကိုသုံးလျှင် `ese-recover` သည် သတ်မှတ်ထားသော ဖိုင်တွဲ၌သာ ရှာသည်။ `-C` ဖြင့်ပင် မူရင်းဒေတာဘေ့စ်နှင့် မှတ်တမ်းများကို ထပ်ရေး၍မရပါ။
+database တစ်ခုစီကို ၎င်း၏ log ဖိုင်များ ပါလာစေရန် ဖိုင်တွဲ တစ်ခုလုံးနှင့်အတူ စုဆောင်းပါ။ ဖိုင်တွဲထဲတွင် အခြား database ၏ log များလည်း ရှိနေလျှင် Juntei သည် ဖိုင်အမည် မည်သို့ပင်ဖြစ်စေ ဖိုင်အတွင်းရှိ signature ဖြင့် ဤ database ၏ log ဖိုင်များကို ခွဲခြားသိရှိပြီး ကျန်ဖိုင်များကို လျစ်လျူရှုသည်။
 
-domain controller သည် ၎င်း၏ မှတ်တမ်းများနှင့် checkpoint ကို `ntds.dit` နှင့် သီးခြားနေရာတွင် ထားနိုင်သည်။ ၎င်း၏ `SYSTEM` hive သည် ထိုဖိုင်တွဲများကို `Services\NTDS\Parameters` (`Database log files path` နှင့် `DSA Working Directory`) တွင် ဖော်ပြသည်။ စုဆောင်းထားသော အချက်အလက်တွင် ထို hive ပါဝင်ပြီး `ntds.dit` သည် hive ဖော်ပြသော လမ်းကြောင်းတွင် ရှိလျှင် Juntei သည် တူညီသော စုဆောင်းမှု၏ မည်သည့် volume တွင်မဆို ထိုဖိုင်တွဲများကို ရှာပြီး database ၏ မှတ်တမ်း stream ပါဝင်သော ဖိုင်တွဲကိုသာ အသုံးပြုသည်။ Juntei သည် drive letter အမည်ရှိ ဖိုင်တွဲများ (`C`) နှင့် နံပါတ်တပ်ထားသော ဖိုင်တွဲများ (`Volume2` သို့မဟုတ် `Volume-2`) ကို volume အဖြစ် သတ်မှတ်သည်။ hive မရှိလျှင် Juntei သည် `Windows\Logs` တွင် ရှာသည်။
+database ဖိုင်ကို ၎င်း၏ log များမပါဘဲ ဖတ်ရန် `auto-parse --no-log-replay` ကို သုံးပါ။ ထိုအခါ ဇယားများနှင့် JSONL အချိန်လိုင်းတွင် ဖိုင်ထဲ၌ ပါဝင်သည့်အရာကိုသာ ပြသသည်။ `ese-recover` တွင် `-l` သည် log များကို ရှာမည့် ဖိုင်တွဲ တစ်ခုတည်းကို သတ်မှတ်သည်။ `-C` ဖြင့်ပင် ပြန်လည်ရယူထားသော မိတ္တူသည် မူရင်း database သို့မဟုတ် ၎င်း၏ log များကို ဘယ်တော့မှ အစားမထိုးပါ။
 
-ဖိုင်တွဲ တစ်ခုလုံးကို စုဆောင်းပါ။ Juntei သည် base name မည်သို့ပင် ဖြစ်စေ database ၏ log signature ပါသော ဖိုင်များရှိသည့်
-log stream ကို အသုံးပြုပြီး အခြား stream များ၏ ဖိုင်များကို ချန်လှပ်ထားသည်။
+### အခြားဖိုင်တွဲတွင်ရှိသော domain controller ၏ log များ { #domain-controller-logs-in-another-folder }
+
+domain controller သည် ၎င်း၏ Active Directory database ကို `ntds.dit` တွင် သိမ်းပြီး ပုံမှန်အားဖြင့် log ဖိုင်များနှင့်အတူ `C:\Windows\NTDS` တွင် ထားသည်။ administrator သည် log ဖိုင်များနှင့် checkpoint ကို အခြားဖိုင်တွဲသို့ ရွှေ့နိုင်ပြီး `D:\NTDS\Logs` ကဲ့သို့ အခြား drive ပေါ်တွင် မကြာခဏ ထားတတ်သည်။ ထိုအခါ Juntei သည် log များကို replay မလုပ်မီ ၎င်းတို့ကို အရင်ရှာရသည်။
+
+domain controller ၏ `SYSTEM` registry hive သည် ဤဖိုင်များ၏ တည်နေရာကို `Services\NTDS\Parameters` အောက်ရှိ တန်ဖိုး သုံးခုတွင် မှတ်တမ်းတင်ထားသည်။
+
+| registry တန်ဖိုး | ညွှန်ပြသော နေရာ |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | log ဖိုင်များ (`edb.log`, `edb00001.log` စသည်) |
+| `DSA Working Directory` | checkpoint (`edb.chk`) |
+
+စုဆောင်းထားသော အချက်အလက်တွင် ထို hive ပါဝင်ပြီး `ntds.dit` ကို hive ညွှန်ပြသော နေရာမှ စုဆောင်းထားလျှင် Juntei သည် hive ညွှန်ပြသော ဖိုင်တွဲများတွင် log များနှင့် checkpoint ကို ရှာသည်။ ထိုဖိုင်တွဲများသည် တူညီသော စုဆောင်းမှု၏ အခြား drive ပေါ်တွင် ရှိနိုင်သည်။ Juntei သည် drive များကို ၎င်းတို့၏ ဖိုင်တွဲအမည်ဖြင့် ခွဲခြားသည်- `C` သို့မဟုတ် `D` ကဲ့သို့ drive letter သို့မဟုတ် `Volume2` သို့မဟုတ် `Volume-2` ကဲ့သို့ နံပါတ်။ ဖိုင်တွဲထဲရှိ log ဖိုင်များသည် ဤ database နှင့် သက်ဆိုင်မှသာ ထိုဖိုင်တွဲကို အသုံးပြုသည်။
+
+hive မရှိလျှင် Juntei သည် `Windows\NTDS` ဘေးရှိ `Windows\Logs` ဖိုင်တွဲတွင်လည်း ရှာသည်။ domain controller အချို့သည် ၎င်းတို့၏ log များကို ထိုနေရာတွင် ထားတတ်သည်။
 
 ## Parser များတွင် { #in-the-parsers }
 

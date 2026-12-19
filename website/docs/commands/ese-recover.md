@@ -29,12 +29,25 @@ The logs are beside the database and share a three-character base name:
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` uses the original database pages for both the tables and the JSONL timeline. For `ese-recover`, `-l` selects the only directory to search. Even with `-C`, the output cannot replace the input database or its logs.
+Collect each database with its whole folder, so that its log files come with it. If the folder also holds the logs of another database, Juntei recognizes this database's log files by a signature inside them, whatever their names, and ignores the others.
 
-A domain controller can keep its logs and checkpoint away from `ntds.dit`. Its `SYSTEM` hive names their folders in `Services\NTDS\Parameters` (`Database log files path` and `DSA Working Directory`). When the collection holds that hive and `ntds.dit` is at the path the hive gives, Juntei looks in those folders, on any volume of the same collection, and uses a folder only when it holds the database's log stream. Juntei treats a folder as a volume when it is named after a drive letter (`C`) or numbered (`Volume2` or `Volume-2`). Without the hive, Juntei looks in `Windows\Logs`.
+To read a database file without its logs, use `auto-parse --no-log-replay`. The tables and the JSONL timeline then show only what the file itself holds. With `ese-recover`, `-l` sets the one folder to look in for logs. The recovered copy never replaces the original database or its logs, even with `-C`.
 
-Collect the whole folder. Juntei uses the log stream whose files carry the database's log
-signature, whatever its base name, and leaves out the files of any other stream.
+### Domain controller logs in another folder
+
+A domain controller keeps its Active Directory database in `ntds.dit`, usually in `C:\Windows\NTDS` together with its log files. An administrator can move the log files and the checkpoint to another folder, often on another drive, such as `D:\NTDS\Logs`. Juntei then has to find them before it can replay them.
+
+The domain controller's `SYSTEM` registry hive records where these files are, in three values under `Services\NTDS\Parameters`:
+
+| Registry value | Location of |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | The log files (`edb.log`, `edb00001.log` and so on) |
+| `DSA Working Directory` | The checkpoint (`edb.chk`) |
+
+If the collection includes this hive and `ntds.dit` was collected from the place the hive names, Juntei looks for the logs and the checkpoint in the folders the hive names. These folders can be on another drive of the same collection. Juntei finds the drives by their folder names: a drive letter, such as `C` or `D`, or a number, such as `Volume2` or `Volume-2`. It uses a folder only if the log files in it belong to this database.
+
+Without the hive, Juntei also looks in the `Windows\Logs` folder next to `Windows\NTDS`, where some domain controllers keep their logs.
 
 ## In the parsers
 

@@ -23,11 +23,25 @@ Juntei 會讀取這些記錄檔，並如同 Windows 本身的軟復原（`esentu
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-`auto-parse --no-log-replay` 會使用原始資料庫頁面產生表格和 JSONL 時間軸。為 `ese-recover` 指定 `-l` 時，只會搜尋指定的目錄。即使使用 `-C`，也無法覆寫來源資料庫及其記錄。
+請連同整個資料夾收集每個資料庫，讓記錄檔一併收集。若資料夾中也有其他資料庫的記錄檔，Juntei 會依檔案內的簽章辨識屬於此資料庫的記錄檔，不論檔名為何，並略過其餘檔案。
 
-網域控制站可能將記錄檔和檢查點放在 `ntds.dit` 以外的位置。這些資料夾記錄在 `SYSTEM` 登錄區的 `Services\NTDS\Parameters`（`Database log files path` 和 `DSA Working Directory`）。若收集資料中有此登錄區，且 `ntds.dit` 位於登錄區記錄的路徑，Juntei 會在同一份收集資料的任一磁碟區中尋找這些資料夾，並只使用含有該資料庫記錄串流的資料夾。Juntei 會將以磁碟機代號命名的資料夾（`C`）和編號資料夾（`Volume2` 或 `Volume-2`）視為磁碟區。若沒有此登錄區，Juntei 會在 `Windows\Logs` 中尋找。
+若只要讀取資料庫檔案而不使用記錄檔，請使用 `auto-parse --no-log-replay`。此時表格和 JSONL 時間軸只會顯示檔案本身的內容。使用 `ese-recover` 時，可用 `-l` 指定唯一要尋找記錄檔的資料夾。即使使用 `-C`，復原後的複本也絕不會取代原始資料庫或其記錄檔。
 
-請收集整個資料夾。無論基本名稱為何，Juntei 都會使用檔案帶有該資料庫記錄簽章的記錄串流，並略過其他串流的檔案。
+### 網域控制站的記錄檔位於其他資料夾 { #domain-controller-logs-in-another-folder }
+
+網域控制站會將 Active Directory 資料庫存放在 `ntds.dit`，通常與記錄檔一起放在 `C:\Windows\NTDS`。系統管理員可以將記錄檔和檢查點移到其他資料夾，常見的是放在另一個磁碟機，例如 `D:\NTDS\Logs`。這時 Juntei 必須先找到這些檔案，才能重播記錄檔。
+
+這些檔案的位置記錄在網域控制站 `SYSTEM` 登錄區中 `Services\NTDS\Parameters` 下的三個值：
+
+| 登錄值 | 指向的位置 |
+|---|---|
+| `DSA Database file` | `ntds.dit` |
+| `Database log files path` | 記錄檔（`edb.log`、`edb00001.log` 等）的資料夾 |
+| `DSA Working Directory` | 檢查點（`edb.chk`）的資料夾 |
+
+若收集資料中有此登錄區，且 `ntds.dit` 是從登錄區指定的位置收集的，Juntei 會在登錄區指定的資料夾中尋找記錄檔和檢查點。這些資料夾可以位於同一份收集資料的另一個磁碟機。Juntei 會依資料夾名稱辨識磁碟機：名稱可以是磁碟機代號，例如 `C` 或 `D`，也可以是編號，例如 `Volume2` 或 `Volume-2`。只有當資料夾中的記錄檔屬於此資料庫時，Juntei 才會使用該資料夾。
+
+若沒有此登錄區，Juntei 也會在 `Windows\NTDS` 旁的 `Windows\Logs` 資料夾中尋找，有些網域控制站會將記錄檔放在這裡。
 
 ## 在解析器中 { #in-the-parsers }
 
