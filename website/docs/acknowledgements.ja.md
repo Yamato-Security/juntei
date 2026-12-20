@@ -19,6 +19,7 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 | Jump Lists | [ys-ジャンプリスト-パーサー](https://github.com/Yamato-Security/ys-jump-lists-parser) | Sootmark シェル複合ファイルとジャンプ リストが機能する |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [セキュリティ Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [コートマークディフェンダー](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | VHDX ディスクイメージ (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) と [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic)、[fuser](https://github.com/cberner/fuser) で提供 | Microsoft の MS-VHDX |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | レジストリ | [ys-レジストリ-パーサー](https://github.com/Yamato-Security/ys-registry-parser) | レジストリ形式と回復に関する研究のクレジットは以下に記載されています |
@@ -29,11 +30,13 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 
 - Vincent Thiberville による [**Boreal**](https://github.com/vthib/boreal) は、`yara-scan` コマンドに組み込まれた YARA 互換の Rust エンジンです（MIT または Apache-2.0。表示は `THIRD_PARTY_NOTICES/crates.txt` にあります）。
 - YARAHQ の Florian Roth が管理する [**YARA Forge**](https://github.com/YARAHQ/yara-forge) は、`yara-scan` が要求時にダウンロードする Core、Extended、Full のルールパッケージをまとめています。ルールはそれぞれの作者の著作物であり、各自のライセンスに従います。Juntei はダウンロードしたソースを結果と一緒に保存します。
+- Florian Roth と Thomas Patzke が考案し、SigmaHQ のコミュニティーが管理している [**Sigma**](https://github.com/SigmaHQ/sigma) は、`parse-file iis --sigma` と `auto-parse --sigma` が使うルールの形式です。同梱の [IIS ルール](https://github.com/Yamato-Security/iis-sigma-rules)は Kumade と共通で、SigmaHQ の Web サーバールールと、BLuef0x27、OffSeq、Lars Ostmann、Axon Consulting Services の成果を取り入れたルールを含みます。各ルールの出典は [IIS ルールの出典](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md)に記載しています。ルールの評価には、Johannes Pohl の [**sigma-rust**](https://github.com/jopohl/sigma-rust) を Yamato Security が[フォークしたもの](https://github.com/Yamato-Security/sigma-rust)を使っており、相関ルールにも対応しています。
+- Omer Ben-Amram の [**evtx**](https://github.com/omerbenamram/evtx) は、`persistence-hunter` の変更日時の元になるイベントログと、`carve-evtx` が復元したチャンク内のレコードを読み取ります。
 
-- Maxim Suhanov の **regf 仕様** および **yarp** は、レジストリ構造、トランザクション ログの再生、および削除されたレコードの回復を通知しました。彼の **dfir_ntfs** は、INDX レコードとインデックス スラック カービングの参照でした。
+- Maxim Suhanov の **regf 仕様** と **yarp** を、レジストリの構造、トランザクションログの再生、削除されたレコードの復元の参考にしました。同じく彼の **dfir_ntfs** は、INDX レコードとインデックススラックのカービングのリファレンスです。
 - Harel Segev の **INDXRipper** は、インデックス スラックからファイル名を切り出すためのさらなる参考資料です。
-- **dfir_ntfs**、Joakim Schicht の **LogFileParser**、および Stroz Friedberg の **ntfs-linker** が通知`$LogFile` の検証と解釈。 Velocidex の **go-ntfs** は、公開された NTFS テスト証拠を提供しました。
-- ヨアヒム・メッツ / リビア プロジェクト **libregf**、**libfsntfs**、**libscca**、 **libfwsi** および **libesedb** は、詳細な形式調査と独立した解析リファレンスを提供します。
+- **dfir_ntfs**、Joakim Schicht の **LogFileParser**、Stroz Friedberg の **ntfs-linker** を、`$LogFile` の検証と解釈の参考にしました。Velocidex の **go-ntfs** は、公開された NTFS のテスト証拠を提供しました。
+- Joachim Metz の libyal プロジェクトの **libregf**、**libfsntfs**、**libscca**、**libfwsi**、**libesedb**、**libpff** は、詳細な形式の調査と、独立した解析のリファレンスを提供しています。
 - Fox-IT の **dissect.esedb**、**dissect.ntfs**、**dissect.target** は、検証で使用した SRUM、UAL、`$Secure:$SDS`、SAM、Defender の独立した解釈を提供しました。
 - Stroz Friedberg の **SIDR** と libyal の `esedbexport` は、Windows Search のインデックスの独立した読み取り結果となりました。また、そのテーブルについては libyal の **esedb-kb** のノートを、レコード形式については Microsoft が公開している **Extensible Storage Engine** のソースを参考にしています。Python の **sqlite3** モジュールと Fox-IT の **dissect.target** の `search` プラグインは、その SQLite 形式の独立した読み取り結果となりました。
 - **Sleuth Kit** の `fsstat` は、`mkntfs` で作成されたボリュームの NTFS ブート セクターのリファレンスでした。

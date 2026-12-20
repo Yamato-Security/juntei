@@ -23,6 +23,7 @@ kendisine başvurun.
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Sootmark shell'in bileşik dosya ve Jump List çalışmaları |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | VHDX disk imajları (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) ve [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic), [fuser](https://github.com/cberner/fuser) ile sunulur | Microsoft'un MS-VHDX belgesi |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | Kayıt Defteri | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | Aşağıda teşekkür edilen kayıt defteri biçimi ve kurtarma araştırmaları |
@@ -38,6 +39,8 @@ kendisine başvurun.
 
 - Vincent Thiberville'in [**Boreal**](https://github.com/vthib/boreal) projesi, `yara-scan` komutuna derlenen YARA uyumlu Rust motorudur (MIT veya Apache-2.0; bildirimi `THIRD_PARTY_NOTICES/crates.txt` dosyasındadır).
 - YARAHQ altında Florian Roth tarafından sürdürülen [**YARA Forge**](https://github.com/YARAHQ/yara-forge), `yara-scan` komutunun istek üzerine indirdiği Core, Extended ve Full kural paketlerini derler. Kurallar kendi lisansları altında ilgili yazarlarının eseri olarak kalır; Juntei indirilen kaynağı her sonuç kümesiyle birlikte kaydeder.
+- Florian Roth ve Thomas Patzke tarafından oluşturulan ve SigmaHQ topluluğu tarafından sürdürülen [**Sigma**](https://github.com/SigmaHQ/sigma), `parse-file iis --sigma` ve `auto-parse --sigma` komutlarının kural biçimidir. Kumade ile paylaşılan yerleşik [IIS kuralları](https://github.com/Yamato-Security/iis-sigma-rules), SigmaHQ web sunucusu kurallarını ve BLuef0x27, OffSeq, Lars Ostmann ile Axon Consulting Services'in çalışmalarından uyarlanan kuralları içerir. [IIS kural kaynakları](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) her birinin kaynağını belirtir. Kurallar, korelasyon kuralları dahil olmak üzere, Yamato Security'nin Johannes Pohl'un [**sigma-rust**](https://github.com/jopohl/sigma-rust) projesinden oluşturduğu [çatal](https://github.com/Yamato-Security/sigma-rust) ile değerlendirilir.
+- Omer Ben-Amram'ın [**evtx**](https://github.com/omerbenamram/evtx) kitaplığı, `persistence-hunter` değişiklik zamanlarının dayandığı olay günlüklerini ve `carve-evtx` komutunun kurtardığı parçalardaki kayıtları okur.
 
 - Maxim Suhanov'un **regf spesifikasyonu** ve **yarp** aracı; kayıt defteri yapılarına, işlem günlüğü
   yeniden oynatmaya ve silinmiş kayıt kurtarmaya yön vermiştir; **dfir_ntfs** aracı ise INDX kayıtları
@@ -46,8 +49,8 @@ kendisine başvurun.
 - **dfir_ntfs**, Joakim Schicht'in **LogFileParser** aracı ve Stroz Friedberg'in **ntfs-linker** aracı
   `$LogFile` doğrulamasına ve yorumlanmasına yön vermiştir; Velocidex'in **go-ntfs** projesi herkese açık
   NTFS test kanıtları sağlamıştır.
-- Joachim Metz / libyal projeleri **libregf**, **libfsntfs**, **libscca**, **libfwsi** ve
-  **libesedb**, ayrıntılı biçim araştırmaları ve bağımsız ayrıştırma referansları sunar.
+- Joachim Metz / libyal projeleri **libregf**, **libfsntfs**, **libscca**, **libfwsi**, **libesedb** ve
+  **libpff**, ayrıntılı biçim araştırmaları ve bağımsız ayrıştırma referansları sunar.
 - Fox-IT'in **dissect.esedb**, **dissect.ntfs** ve **dissect.target** projeleri, doğrulama sırasında
   kullanılan bağımsız SRUM, UAL, `$Secure:$SDS`, SAM ve Defender yorumlarını sağlamıştır.
 - Stroz Friedberg'in **SIDR** aracı ve libyal'ın `esedbexport` aracı, Windows Search dizininin bağımsız

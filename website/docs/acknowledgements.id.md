@@ -22,6 +22,7 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Karya compound file dan Jump List dari Sootmark shell |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | Image disk VHDX (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) dan [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic), disajikan melalui [fuser](https://github.com/cberner/fuser) | MS-VHDX dari Microsoft |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | Registry | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | Riset format dan pemulihan registry yang disebutkan di bawah |
@@ -37,6 +38,8 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 
 - [**Boreal**](https://github.com/vthib/boreal), karya Vincent Thiberville, adalah mesin Rust yang kompatibel dengan YARA dan dikompilasi ke dalam perintah `yara-scan` (MIT atau Apache-2.0; pemberitahuannya ada di `THIRD_PARTY_NOTICES/crates.txt`).
 - [**YARA Forge**](https://github.com/YARAHQ/yara-forge), yang dikelola Florian Roth di bawah YARAHQ, mengurasi paket aturan Core, Extended, dan Full yang diunduh `yara-scan` sesuai permintaan. Aturan tetap menjadi karya penulisnya masing-masing dengan lisensi mereka sendiri; Juntei menyimpan sumber yang diunduh bersama setiap kumpulan hasil.
+- [**Sigma**](https://github.com/SigmaHQ/sigma), yang dibuat oleh Florian Roth dan Thomas Patzke serta dikelola komunitas SigmaHQ, adalah format aturan untuk `parse-file iis --sigma` dan `auto-parse --sigma`. [Aturan IIS](https://github.com/Yamato-Security/iis-sigma-rules) bawaan, yang juga dipakai Kumade, mencakup aturan server web SigmaHQ dan karya yang diadaptasi dari BLuef0x27, OffSeq, Lars Ostmann, dan Axon Consulting Services. [Sumber aturan IIS](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) mencantumkan kredit untuk masing-masing. [Fork](https://github.com/Yamato-Security/sigma-rust) dari [**sigma-rust**](https://github.com/jopohl/sigma-rust) milik Johannes Pohl yang dikelola Yamato Security mengevaluasi aturan tersebut, termasuk aturan korelasi.
+- [**evtx**](https://github.com/omerbenamram/evtx) karya Omer Ben-Amram membaca log peristiwa yang menjadi dasar waktu perubahan `persistence-hunter` serta catatan dalam chunk yang dipulihkan `carve-evtx`.
 
 - **Spesifikasi regf** dan **yarp** karya Maxim Suhanov menjadi acuan bagi struktur registry, pemutaran ulang
   log transaksi, dan pemulihan record yang terhapus; **dfir_ntfs** karyanya menjadi referensi untuk record INDX dan
@@ -44,8 +47,8 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 - **INDXRipper** karya Harel Segev menjadi referensi tambahan untuk carving nama berkas dari index slack.
 - **dfir_ntfs**, **LogFileParser** karya Joakim Schicht, dan **ntfs-linker** dari Stroz Friedberg menjadi acuan bagi
   validasi dan interpretasi `$LogFile`; **go-ntfs** dari Velocidex menyediakan bukti uji NTFS publik.
-- Proyek Joachim Metz / libyal **libregf**, **libfsntfs**, **libscca**, **libfwsi**, dan
-  **libesedb** menyediakan riset format yang terperinci dan referensi parsing independen.
+- Proyek Joachim Metz / libyal **libregf**, **libfsntfs**, **libscca**, **libfwsi**, **libesedb**, dan
+  **libpff** menyediakan riset format yang terperinci dan referensi parsing independen.
 - **dissect.esedb**, **dissect.ntfs**, dan **dissect.target** dari Fox-IT menyediakan interpretasi independen atas SRUM, UAL,
   `$Secure:$SDS`, SAM, dan Defender yang digunakan selama validasi.
 - **SIDR** dari Stroz Friedberg dan `esedbexport` dari libyal menjadi pembacaan independen atas indeks
