@@ -221,6 +221,19 @@ for coverage reporting, resource limits, and interpreting matches.
 | **Microsoft Defender quarantine** (`Quarantine\Entries`, `ResourceData`, `Resources`) — Threat records, original paths, hashes, download origins, and recoverable quarantined content. | File |
 | **Security settings** (`SOFTWARE`, `SYSTEM`, `NTUSER.DAT`) — Defender and its exclusions, UAC, WDigest and LSA protection, RDP, the firewall, SMBv1, PowerShell logging and AMSI, and event log settings, flagged where they weaken the default. | Registry |
 
+## Acknowledgements
+
+Juntei builds on the work of the DFIR and open-source communities, including:
+
+- Sootmark, Security Ronin, ForensicRS, Omer Ben-Amram and Microsoft, whose parsers Yamato Security's parsers are forked from or built on.
+- [Sigma](https://github.com/SigmaHQ/sigma), the SigmaHQ community and the IIS detection authors credited in the [IIS rule sources](THIRD_PARTY_NOTICES/iis/README.md), for the IIS rules.
+- [YARA Forge](https://github.com/YARAHQ/yara-forge), for the rule packages that [Boreal](https://github.com/vthib/boreal) evaluates in `yara-scan`.
+- [PyrsistenceSniper](https://github.com/Hexastrike/PyrsistenceSniper) by Hexastrike, for the `persistence-hunter` checks.
+- Joachim Metz's libyal projects, Maxim Suhanov's research and tools, Fox-IT's dissect, Plaso and Velociraptor, for format research and independent validation.
+- Andrew Rathbun's [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) and other public collections, for test evidence.
+
+The [full acknowledgements](https://yamato-security.github.io/juntei/acknowledgements/) list every reference project, specification and test data source.
+
 ## Contributing
 
 Read the [contribution guide](CONTRIBUTING.md) before submitting changes.

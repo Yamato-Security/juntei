@@ -22,6 +22,7 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Travaux de Sootmark shell sur les fichiers composés et les Jump Lists |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | Images disque VHDX (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) et [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic), exposés via [fuser](https://github.com/cberner/fuser) | MS-VHDX de Microsoft |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | Registre | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | Recherches sur le format du Registre et la récupération citées ci-dessous |
@@ -37,6 +38,8 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 
 - [**Boreal**](https://github.com/vthib/boreal), de Vincent Thiberville, est le moteur Rust compatible YARA compilé dans la commande `yara-scan` (MIT ou Apache-2.0 ; sa notice figure dans `THIRD_PARTY_NOTICES/crates.txt`).
 - [**YARA Forge**](https://github.com/YARAHQ/yara-forge), maintenu par Florian Roth au sein de YARAHQ, rassemble les paquets de règles Core, Extended et Full que `yara-scan` télécharge sur demande. Les règles restent l'œuvre de leurs auteurs respectifs, sous leurs propres licences ; Juntei enregistre la source téléchargée avec chaque jeu de résultats.
+- [**Sigma**](https://github.com/SigmaHQ/sigma), créé par Florian Roth et Thomas Patzke et maintenu par la communauté SigmaHQ, est le format de règles de `parse-file iis --sigma` et `auto-parse --sigma`. Les [règles IIS](https://github.com/Yamato-Security/iis-sigma-rules) intégrées, partagées avec Kumade, comprennent des règles SigmaHQ pour serveurs web et des travaux adaptés de BLuef0x27, OffSeq, Lars Ostmann et Axon Consulting Services. Les [sources des règles IIS](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) citent chacune d'elles. Le [fork](https://github.com/Yamato-Security/sigma-rust) de [**sigma-rust**](https://github.com/jopohl/sigma-rust) de Johannes Pohl maintenu par Yamato Security les évalue, y compris les règles de corrélation.
+- [**evtx**](https://github.com/omerbenamram/evtx), d'Omer Ben-Amram, lit les journaux d'événements dont proviennent les dates de modification de `persistence-hunter`, ainsi que les enregistrements des blocs que `carve-evtx` récupère.
 
 - La **spécification regf** et **yarp** de Maxim Suhanov ont guidé les structures du Registre, la relecture
   des journaux de transactions et la récupération des enregistrements supprimés ; son **dfir_ntfs** a servi de référence pour les enregistrements INDX et
@@ -44,8 +47,8 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - **INDXRipper** de Harel Segev constitue une référence supplémentaire pour le carving des noms de fichiers dans l'index slack.
 - **dfir_ntfs**, **LogFileParser** de Joakim Schicht et **ntfs-linker** de Stroz Friedberg ont guidé
   la validation et l'interprétation de `$LogFile` ; **go-ntfs** de Velocidex a fourni des preuves de test NTFS publiques.
-- Les projets libyal de Joachim Metz **libregf**, **libfsntfs**, **libscca**, **libfwsi** et
-  **libesedb** offrent des recherches détaillées sur les formats ainsi que des références d'analyse indépendantes.
+- Les projets libyal de Joachim Metz **libregf**, **libfsntfs**, **libscca**, **libfwsi**, **libesedb** et
+  **libpff** offrent des recherches détaillées sur les formats ainsi que des références d'analyse indépendantes.
 - **dissect.esedb**, **dissect.ntfs** et **dissect.target** de Fox-IT ont fourni des interprétations indépendantes de SRUM,
   de l'UAL, de `$Secure:$SDS`, de SAM et de Defender utilisées lors de la validation.
 - Le **SIDR** de Stroz Friedberg et l'`esedbexport` de libyal ont servi de lectures indépendantes de l'index de

@@ -22,6 +22,7 @@ Juntei इसलिए अस्तित्व में है क्यों
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Sootmark shell का compound-file और Jump List कार्य |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | VHDX डिस्क इमेज (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) और [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic), जिन्हें [fuser](https://github.com/cberner/fuser) के ज़रिए serve किया जाता है | Microsoft का MS-VHDX |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | रेजिस्ट्री | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | नीचे श्रेय दिया गया registry-format और recovery शोध |
@@ -37,6 +38,8 @@ Juntei इसलिए अस्तित्व में है क्यों
 
 - Vincent Thiberville का [**Boreal**](https://github.com/vthib/boreal) YARA-संगत Rust इंजन है, जो `yara-scan` कमांड में कंपाइल किया गया है (MIT या Apache-2.0; इसकी सूचना `THIRD_PARTY_NOTICES/crates.txt` में है)।
 - YARAHQ के अंतर्गत Florian Roth द्वारा अनुरक्षित [**YARA Forge**](https://github.com/YARAHQ/yara-forge) उन Core, Extended और Full नियम पैकेजों को संकलित करता है जिन्हें `yara-scan` अनुरोध पर डाउनलोड करता है। नियम अपने-अपने लेखकों की कृति बने रहते हैं और उनके अपने लाइसेंस के अधीन हैं; Juntei डाउनलोड किए गए स्रोत को हर परिणाम सेट के साथ सहेजता है।
+- Florian Roth और Thomas Patzke द्वारा बनाया गया और SigmaHQ समुदाय द्वारा अनुरक्षित [**Sigma**](https://github.com/SigmaHQ/sigma), `parse-file iis --sigma` और `auto-parse --sigma` का नियम फ़ॉर्मैट है। Kumade के साथ साझा किए गए बंडल [IIS नियमों](https://github.com/Yamato-Security/iis-sigma-rules) में SigmaHQ के वेब सर्वर नियम और BLuef0x27, OffSeq, Lars Ostmann और Axon Consulting Services के काम से अनुकूलित नियम शामिल हैं। [IIS नियमों के स्रोत](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) हर एक का श्रेय देते हैं। Johannes Pohl के [**sigma-rust**](https://github.com/jopohl/sigma-rust) का Yamato Security द्वारा अनुरक्षित [fork](https://github.com/Yamato-Security/sigma-rust) इन नियमों का मूल्यांकन करता है, जिसमें correlation नियम भी शामिल हैं।
+- Omer Ben-Amram का [**evtx**](https://github.com/omerbenamram/evtx) उन event logs को पढ़ता है जिनसे `persistence-hunter` के बदलाव के समय मिलते हैं, और `carve-evtx` द्वारा पुनर्प्राप्त chunks के रिकॉर्ड भी पढ़ता है।
 
 - Maxim Suhanov के **regf specification** और **yarp** ने registry संरचनाओं, transaction-log
   replay और हटाए गए record की recovery को दिशा दी; उनका **dfir_ntfs** INDX records और
@@ -44,8 +47,8 @@ Juntei इसलिए अस्तित्व में है क्यों
 - Harel Segev का **INDXRipper** index slack से फ़ाइल नाम carve करने के लिए एक अतिरिक्त संदर्भ है।
 - **dfir_ntfs**, Joakim Schicht के **LogFileParser** और Stroz Friedberg के **ntfs-linker** ने
   `$LogFile` के सत्यापन और व्याख्या को दिशा दी; Velocidex के **go-ntfs** ने सार्वजनिक NTFS परीक्षण साक्ष्य प्रदान किए।
-- Joachim Metz / libyal projects **libregf**, **libfsntfs**, **libscca**, **libfwsi** और
-  **libesedb** विस्तृत फ़ॉर्मैट शोध और स्वतंत्र parsing संदर्भ प्रदान करते हैं।
+- Joachim Metz / libyal projects **libregf**, **libfsntfs**, **libscca**, **libfwsi**, **libesedb** और
+  **libpff** विस्तृत फ़ॉर्मैट शोध और स्वतंत्र parsing संदर्भ प्रदान करते हैं।
 - Fox-IT के **dissect.esedb**, **dissect.ntfs** और **dissect.target** ने सत्यापन के दौरान उपयोग की गई
   SRUM, UAL, `$Secure:$SDS`, SAM और Defender की स्वतंत्र व्याख्याएँ प्रदान कीं।
 - Stroz Friedberg का **SIDR** और libyal का `esedbexport` Windows Search index की स्वतंत्र readings थे, साथ में
