@@ -146,7 +146,7 @@ Juntei 會依檔案與行的順序，為每個事件寫入一筆記錄。使用 
 | `Time` | 事件的時間：工具寫入 UTC 或時區偏移時為 UTC（RFC 3339，以 `Z` 結尾），兩者皆未寫入時為不含時區偏移的本機時間；沒有完整日期（Splashtop 的 `SPLog.txt`）、完全沒有時間（ScreenConnect 的 `user.config`）或無法分辨日與月（Atera）時則為空。精確度與寫入的相同。 |
 | `EndTime` | TeamViewer 連線清單中連線的結束時間（UTC）。 |
 | `TimeWritten` | 記錄檔所寫的原樣日期與時間。 |
-| `TimeZone` | `Time` 的產生方式：`UTC`、寫入的時區偏移（例如 `+09:00`）、`Local` 或 `Local (no year)`。 若偏移量無效，`Time` 會留空，詳見 `Problems`。 |
+| `TimeZone` | `Time` 的產生方式：`UTC`、寫入的時區偏移（例如 `+09:00`）、`Local` 或 `Local (no year)`。若偏移量無效，`Time` 會留空，詳見 `Problems`。 |
 | `Tool` | `AnyDesk`、`TeamViewer`、`Splashtop`、`RustDesk`、`Atera` 或 `ScreenConnect`。 |
 | `EventType` | `Connection`、`ConnectionRequest`、`ConnectionAccepted`、`SessionRequest`、`SessionStart`、`SessionEnd`、`Participant`、`ParticipantRemoved`、`RemoteID`、`RemoteAddress`、`RemoteInfo`、`LocalID`、`LocalAddress`、`Authentication`、`AuthenticationFailed`、`FileTransfer`、`CommandLine`、`Command`、`CommandOutput`、`WorkingDirectory`、`Setting`，或使用 `--all-lines` 時的 `Line`。 |
 | `Direction` | 記錄檔有說明時，從寫入記錄檔的一方來看的 `Incoming` 或 `Outgoing`。 |

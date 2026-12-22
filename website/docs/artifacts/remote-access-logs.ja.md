@@ -101,7 +101,7 @@ Juntei は、イベントごとに 1 つのレコードを、ファイルと行�
 | `Time` | イベントの時刻です。ツールが UTC またはオフセットを書き込む場合は UTC (RFC 3339、末尾は `Z`)、どちらも書き込まない場合はオフセットなしのローカル時刻です。完全な日付がない場合 (Splashtop の `SPLog.txt`)、時刻がまったくない場合 (ScreenConnect の `user.config`)、日と月を区別できない場合 (Atera) は空になります。精度は書かれているとおりです。 |
 | `EndTime` | TeamViewer の接続リストにある、接続の終了 (UTC)。 |
 | `TimeWritten` | ログに書かれているとおりの日付と時刻。 |
-| `TimeZone` | `Time` の作り方: `UTC`、`+09:00` などの書き込まれたオフセット、`Local`、または `Local (no year)`。 オフセットが不正な場合、`Time` は空欄になります。理由は `Problems` で確認できます。 |
+| `TimeZone` | `Time` の作り方: `UTC`、`+09:00` などの書き込まれたオフセット、`Local`、または `Local (no year)`。オフセットが不正な場合、`Time` は空欄になります。理由は `Problems` で確認できます。 |
 | `Tool` | `AnyDesk`、`TeamViewer`、`Splashtop`、`RustDesk`、`Atera`、または `ScreenConnect`。 |
 | `EventType` | `Connection`、`ConnectionRequest`、`ConnectionAccepted`、`SessionRequest`、`SessionStart`、`SessionEnd`、`Participant`、`ParticipantRemoved`、`RemoteID`、`RemoteAddress`、`RemoteInfo`、`LocalID`、`LocalAddress`、`Authentication`、`AuthenticationFailed`、`FileTransfer`、`CommandLine`、`Command`、`CommandOutput`、`WorkingDirectory`、`Setting`、または `--all-lines` 指定時の `Line`。 |
 | `Direction` | ログに記載がある場合の、ログを書き込んだ側から見た `Incoming` または `Outgoing`。 |

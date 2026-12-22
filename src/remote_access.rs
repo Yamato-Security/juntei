@@ -107,11 +107,13 @@ impl Kind {
     }
 }
 
-/// `ad.trace`, `ad_svc.trace`, `ad_<name>.trace`, `anydesk.trace` and their `.old` copies.
+/// `ad.trace`, `ad_svc.trace`, `ad_<name>.trace`, `anydesk.trace`, `anydesk_ad_<name>.trace`
+/// (custom builds on Linux and macOS) and their `.old` copies.
 fn is_anydesk_trace(lower: &str) -> bool {
     let name = lower.strip_suffix(".old").unwrap_or(lower);
     matches!(name, "ad.trace" | "anydesk.trace")
-        || (name.starts_with("ad_") && name.ends_with(".trace"))
+        || ((name.starts_with("ad_") || name.starts_with("anydesk_ad_"))
+            && name.ends_with(".trace"))
 }
 
 /// `TeamViewer15_Logfile.log`, `TeamViewer15_Logfile_OLD.log`, `TeamViewer_Logfile.log`.
@@ -2215,6 +2217,11 @@ mod tests {
                 Kind::AnyDeskTrace,
             ),
             ("home/a/.anydesk/anydesk.trace", Kind::AnyDeskTrace),
+            ("var/log/anydesk_ad_abc.trace", Kind::AnyDeskTrace),
+            (
+                "home/a/.anydesk_ad_abc/anydesk_ad_abc.trace",
+                Kind::AnyDeskTrace,
+            ),
             (
                 "C/Program Files/TeamViewer/Connections_incoming.txt",
                 Kind::TeamViewerIncoming,
@@ -2246,6 +2253,7 @@ mod tests {
         for path in [
             "C/Users/a/Documents/connections.txt",
             "C/Windows/Temp/admin.trace",
+            "C/Users/a/Documents/anydesk_notes.trace",
             "C/Users/a/Documents/adobe.trace.old",
             "C/Program Files/TeamViewer/TeamViewerOutlookAddIn_Logfile.log",
             "C/Program Files/TeamViewer/TVNetwork.log",
