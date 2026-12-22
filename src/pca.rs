@@ -31,7 +31,7 @@ use crate::color::JunteiColor;
 use crate::powershell_history::parts;
 use crate::progress;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
-use chrono::NaiveDateTime;
+use chrono::{NaiveDateTime, Timelike};
 use indicatif::ProgressBar;
 use serde_json::{Map, Value as Json, json};
 use std::collections::BTreeMap;
@@ -271,32 +271,84 @@ impl Record {
     /// `PathUser`: the folder below `Users` in the path, unless the general database replaced
     /// it (`xxxx`) or the path starts with a variable such as `%USERPROFILE%`.
     fn path_user(&self) -> String {
-        let names: Vec<&str> = self.path.split(['\\', '/']).collect();
-        names
-            .windows(2)
-            .find(|pair| pair[0].eq_ignore_ascii_case("users"))
-            .map(|pair| pair[1])
-            .filter(|name| {
-                !name.is_empty() && !name.contains('%') && !name.bytes().all(|b| b == b'x')
-            })
-            .unwrap_or_default()
-            .to_owned()
+        // A nested Users directory or share doesn't establish a local
+        // profile. GeneralDb masks names, but LaunchDic keeps real names.
+        let path = self
+            .path
+            .strip_prefix(r"\\?\")
+            .or_else(|| self.path.strip_prefix(r"\??\"))
+            .unwrap_or(&self.path);
+        let rooted = match path.as_bytes() {
+            [letter, b':', b'\\' | b'/', ..] if letter.is_ascii_alphabetic() => &path[3..],
+            [b'\\' | b'/', ..] => &path[1..],
+            _ => return String::new(),
+        };
+        let mut parts = rooted.split(['\\', '/']);
+        let (Some(users), Some(name), Some(_)) = (parts.next(), parts.next(), parts.next()) else {
+            return String::new();
+        };
+        if !users.eq_ignore_ascii_case("users")
+            || matches!(name, "" | "." | "..")
+            || name.contains(['%', '|', ':', '\u{fffd}'])
+            || (self.event != Event::LastLaunch
+                && name.bytes().all(|b| b.eq_ignore_ascii_case(&b'x')))
+        {
+            return String::new();
+        }
+        name.to_owned()
     }
 }
 
-/// `YYYY-MM-DD HH:MM:SS[.fff]` as RFC 3339 UTC, to the precision written.
+/// Preserve the exact fractional precision of a valid PCA date and time.
 fn utc_time(written: &str) -> Option<String> {
     let written = written.trim();
-    let (clock, fraction) = written.split_once('.').unwrap_or((written, ""));
-    if fraction.len() > 9 || !fraction.bytes().all(|b| b.is_ascii_digit()) {
+    let (clock, fraction) = match written.split_once('.') {
+        Some((_, "")) => return None,
+        Some(parts) => parts,
+        None => (written, ""),
+    };
+    // Reject a truncated or malformed clock before assigning an instant.
+    if clock.len() != 19 || fraction.len() > 9 || !fraction.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
     let at = NaiveDateTime::parse_from_str(clock, "%Y-%m-%d %H:%M:%S").ok()?;
-    let dot = if fraction.is_empty() { "" } else { "." };
-    Some(format!(
-        "{}{dot}{fraction}Z",
-        at.format("%Y-%m-%dT%H:%M:%S")
-    ))
+    // Chrono accepts both variable-width fields and a leap second
+    // (encoded as a full extra second of nanoseconds). A PCA clock has
+    // fixed-width fields, with any fraction handled separately above.
+    if at.nanosecond() != 0 || at.format("%Y-%m-%d %H:%M:%S").to_string() != clock {
+        return None;
+    }
+    let mut time = written.to_owned();
+    time.replace_range(10..11, "T");
+    time.push('Z');
+    Some(time)
+}
+
+// Recognize even a partial drive or UNC path when the entire dictionary
+// consists of a single line cut before its timestamp.
+fn launch_path(path: &str) -> bool {
+    if path.contains(['|', '\0']) {
+        return false;
+    }
+    // Also accept Windows native object paths, including \??\C:\...
+    // and \Device\HarddiskVolumeN\..., without rewriting the evidence.
+    let path = path.strip_prefix(r"\??\").unwrap_or(path);
+    match path.as_bytes() {
+        [letter, b':', b'\\' | b'/', ..] => letter.is_ascii_alphabetic(),
+        [b'\\', b'\\', ..] => path.len() > 2,
+        [b'\\', ..] => {
+            path.get(..8)
+                .is_some_and(|p| p.eq_ignore_ascii_case(r"\Device\"))
+                && path.len() > 8
+        }
+        _ => false,
+    }
+}
+
+fn db_identity(ty: &str, path: &str) -> bool {
+    !ty.trim().is_empty()
+        && ty.trim().bytes().all(|b| b.is_ascii_digit())
+        && !path.trim().is_empty()
 }
 
 /// A launch dictionary line: `<path>|<time>`. A path holds no `|`, so the time follows the last.
@@ -305,12 +357,18 @@ fn launch_line(number: usize, line: &str) -> Record {
     match line.rsplit_once('|') {
         Some((path, written)) => {
             record.path = path.to_owned();
-            record.timed(written);
+            if launch_path(path) {
+                record.timed(written);
+            } else {
+                record
+                    .problems
+                    .push("Missing or invalid launch path".into());
+            }
         }
         None => {
             record.path = line.to_owned();
             record.problems.push(
-                "No time: Windows cuts a line at the first character outside the ANSI code page"
+                "No time: incomplete launch entry, possibly cut at an unrepresentable character"
                     .into(),
             );
         }
@@ -325,7 +383,6 @@ fn general_line(number: usize, line: &str) -> Record {
     let field = |i: usize| fields.get(i).copied().unwrap_or_default().to_owned();
     let record_type = field(1);
     let mut record = Record::at(number, Event::of_record_type(record_type.trim()));
-    record.timed(&field(0));
     record.record_type = record_type;
     record.path = field(2);
     record.description = field(3);
@@ -333,6 +390,13 @@ fn general_line(number: usize, line: &str) -> Record {
     record.version = field(5);
     record.program_id = field(6);
     record.message = field(7);
+    if db_identity(&record.record_type, &record.path) {
+        record.timed(fields[0]);
+    } else {
+        record
+            .problems
+            .push("Missing or invalid database record type or path".into());
+    }
     if fields.len() < DB_FIELDS {
         record.problems.push(format!(
             "{} of {DB_FIELDS} fields: the line is cut short",
@@ -349,36 +413,46 @@ fn general_line(number: usize, line: &str) -> Record {
     record
 }
 
-/// What one file gave.
+/// Hold only the decoded file. Construct and export one row at a time.
+/// A log full of short or damaged lines need not allocate a Vec of Records.
 struct Parsed {
-    records: Vec<Record>,
-    /// Lines with a valid time.
-    timed: usize,
+    text: String,
+    file_problems: Vec<String>,
 }
 
-fn parse_text(text: &str, kind: Kind) -> Parsed {
-    let mut parsed = Parsed {
-        records: Vec::new(),
-        timed: 0,
-    };
-    for (i, line) in text.lines().enumerate() {
-        let line = line.trim_end_matches(['\r', '\0']);
-        if line.trim().is_empty() {
-            continue;
-        }
-        let record = match kind {
-            Kind::LaunchDic => launch_line(i + 1, line),
-            Kind::GeneralDb => general_line(i + 1, line),
-        };
-        if !record.time.is_empty() {
-            parsed.timed += 1;
-        }
-        parsed.records.push(record);
+impl Parsed {
+    fn lines(&self) -> impl Iterator<Item = (usize, &str)> {
+        self.text.lines().enumerate().filter_map(|(i, line)| {
+            let line = line.trim_end_matches(['\r', '\0']);
+            (!line.trim().is_empty()).then_some((i + 1, line))
+        })
     }
-    parsed
-}
 
-// --- reading -------------------------------------------------------------------------------
+    fn recognizable(&self, kind: Kind) -> bool {
+        // Recognize structure independently of date validity. Otherwise
+        // adding a valid sibling changes which damaged records survive.
+        self.lines().any(|(_, line)| match kind {
+            Kind::LaunchDic => launch_path(line.split_once('|').map_or(line, |(p, _)| p)),
+            Kind::GeneralDb => {
+                let mut fields = line.split('|').skip(1);
+                db_identity(
+                    fields.next().unwrap_or_default(),
+                    fields.next().unwrap_or_default(),
+                )
+            }
+        })
+    }
+    fn records(&self, kind: Kind) -> impl Iterator<Item = Record> {
+        self.lines().map(move |(number, line)| {
+            let mut record = match kind {
+                Kind::LaunchDic => launch_line(number, line),
+                Kind::GeneralDb => general_line(number, line),
+            };
+            record.problems.extend(self.file_problems.iter().cloned());
+            record
+        })
+    }
+}
 
 /// Why a file gave no records.
 enum Skip {
@@ -397,30 +471,35 @@ fn read_source(source: &Source) -> Result<Parsed, Skip> {
         .map_err(|e| Skip::Unreadable(e.to_string()))?
         .len();
     if size > MAX_FILE_SIZE {
-        return Err(Skip::NotLog(format!(
+        return Err(Skip::Unreadable(format!(
             "too large for a PCA log ({size} bytes)"
         )));
     }
     let mut data = Vec::with_capacity(size as usize);
     File::open(&source.path)
-        .and_then(|f| f.take(MAX_FILE_SIZE).read_to_end(&mut data))
+        .and_then(|f| f.take(MAX_FILE_SIZE + 1).read_to_end(&mut data))
         .map_err(|e| Skip::Unreadable(e.to_string()))?;
-    let (text, mut file_problems) = decode(&data, source.kind);
-    let mut parsed = parse_text(&text, source.kind);
-    if parsed.timed == 0 {
-        return Err(Skip::NotLog(if parsed.records.is_empty() {
+    if data.len() as u64 > MAX_FILE_SIZE {
+        return Err(Skip::Unreadable(
+            "log grew beyond the size limit while reading".into(),
+        ));
+    }
+    let (text, file_problems) = decode(&data, source.kind);
+    let mut parsed = Parsed {
+        text,
+        file_problems,
+    };
+    if !parsed.recognizable(source.kind) {
+        return Err(Skip::NotLog(if parsed.lines().next().is_none() {
             "empty".into()
         } else {
             format!("no line is in the format of {}.txt", source.log)
         }));
     }
     if source.path.to_str().is_none() {
-        file_problems.push(
+        parsed.file_problems.push(
             "The source path contains non-Unicode bytes; its displayed spelling uses U+FFFD".into(),
         );
-    }
-    for record in &mut parsed.records {
-        record.problems.extend(file_problems.iter().cloned());
     }
     Ok(parsed)
 }
@@ -480,28 +559,17 @@ pub fn run(opts: &PcaOptions) -> i32 {
         }
         (None, None) => unreachable!("clap requires -f or -d"),
     };
-    // An output that is one of the inputs (by path, symbolic link or hard link) is refused
-    // before anything is written, also with --clobber.
-    let sink =
-        match crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
+    // Wait for a usable record before creating/truncating output. The
+    // shared sink still checks all inputs for aliases before any write.
+    let start_output = || {
+        crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
             sources.iter().map(|source| source.path.clone()).collect()
-        }) {
-            Ok(sink) => sink,
-            Err(msg) => {
-                report_error(None, &msg);
-                return 1;
-            }
-        };
-    let mut records = match sink
+        })?
         .map(|sink| Records::new(sink, opts.output_type()))
         .transpose()
-    {
-        Ok(records) => records,
-        Err(e) => {
-            report_error(None, &format!("Could not write the records: {e}"));
-            return 1;
-        }
+        .map_err(|e| format!("Could not write the records: {e}"))
     };
+    let mut records = None;
     if !data_on_stdout {
         let total: u64 = sources
             .iter()
@@ -530,17 +598,30 @@ pub fn run(opts: &PcaOptions) -> i32 {
         }
         match read_source(source) {
             Ok(parsed) => {
-                stats.count(source, &parsed);
-                if let Some(records) = records.as_mut()
-                    && let Err(e) = records.write(source, &parsed.records)
-                {
-                    // The output is gone (a full disk, a closed pipe): reading on cannot save
-                    // anything.
-                    if let Some(b) = &bar {
-                        b.abandon();
+                if stats.logs == 0 {
+                    records = match start_output() {
+                        Ok(writer) => writer,
+                        Err(msg) => {
+                            if let Some(b) = &bar {
+                                b.abandon();
+                            }
+                            report_error(None, &msg);
+                            return 1;
+                        }
+                    };
+                }
+                stats.count_source(source);
+                for record in parsed.records(source.kind) {
+                    stats.count_record(&record);
+                    if let Some(records) = records.as_mut()
+                        && let Err(e) = records.write(source, &record)
+                    {
+                        if let Some(b) = &bar {
+                            b.abandon();
+                        }
+                        report_error(None, &format!("Could not write the records: {e}"));
+                        return 1;
                     }
-                    report_error(None, &format!("Could not write the records: {e}"));
-                    return 1;
                 }
             }
             Err(skip) => {
@@ -581,6 +662,10 @@ pub fn run(opts: &PcaOptions) -> i32 {
     {
         report_error(None, &format!("Could not write the records: {e}"));
         return 1;
+    }
+
+    if stats.logs == 0 && stats.unreadable == 0 {
+        report_error(None, "No supported PCA records were found");
     }
 
     // --- summary ---------------------------------------------------------------------------
@@ -693,7 +778,6 @@ enum Records {
 }
 
 impl Records {
-    /// A CSV gets its header now, so that it has one also without records.
     fn new(out: Box<dyn Write>, output_type: PcaOutputType) -> io::Result<Self> {
         Ok(match output_type {
             PcaOutputType::Csv => {
@@ -706,18 +790,12 @@ impl Records {
         })
     }
 
-    fn write(&mut self, source: &Source, records: &[Record]) -> io::Result<()> {
-        for record in records {
-            match self {
-                Records::Csv(csv) => csv.write_record(csv_row(source, record))?,
-                Records::Json(out, pretty) => {
-                    crate::output_schema::write_json(
-                        &mut *out,
-                        &json_record(source, record),
-                        *pretty,
-                    )?;
-                    out.write_all(b"\n")?;
-                }
+    fn write(&mut self, source: &Source, record: &Record) -> io::Result<()> {
+        match self {
+            Records::Csv(csv) => csv.write_record(csv_row(source, record))?,
+            Records::Json(out, pretty) => {
+                crate::output_schema::write_json(&mut *out, &json_record(source, record), *pretty)?;
+                out.write_all(b"\n")?;
             }
         }
         Ok(())
@@ -750,31 +828,34 @@ struct Stats {
 }
 
 impl Stats {
-    fn count(&mut self, source: &Source, parsed: &Parsed) {
+    fn count_source(&mut self, source: &Source) {
         self.logs += 1;
         let file = match source.kind {
             Kind::LaunchDic => "PcaAppLaunchDic",
             Kind::GeneralDb => "PcaGeneralDb",
         };
         *self.files.entry(file).or_default() += 1;
-        for r in &parsed.records {
-            *self.events.entry(r.event.name()).or_default() += 1;
-            if r.time.is_empty() {
-                self.untimed += 1;
-            }
-            if !r.problems.is_empty() {
-                self.problems += 1;
-            }
-            match r.event {
-                Event::LastLaunch if !r.time.is_empty() => {
-                    let latest = self.launches.entry(r.path.clone()).or_default();
-                    if *latest < r.time {
-                        *latest = r.time.clone();
-                    }
+    }
+
+    fn count_record(&mut self, r: &Record) {
+        *self.events.entry(r.event.name()).or_default() += 1;
+        if r.time.is_empty() {
+            self.untimed += 1;
+        }
+        if !r.problems.is_empty() {
+            self.problems += 1;
+        }
+        match r.event {
+            Event::LastLaunch if !r.time.is_empty() => {
+                let latest = self.launches.entry(r.path.clone()).or_default();
+                if latest.trim_end_matches('Z') < r.time.trim_end_matches('Z') {
+                    *latest = r.time.clone();
                 }
-                Event::AbnormalExit => *self.exits.entry(r.path.clone()).or_default() += 1,
-                _ => {}
             }
+            Event::AbnormalExit if !r.path.is_empty() => {
+                *self.exits.entry(r.path.clone()).or_default() += 1
+            }
+            _ => {}
         }
     }
 }
@@ -835,7 +916,12 @@ fn print_summary(stats: &Stats, no_color: bool) {
         p(None, "", true);
         p(JunteiColor::Orange.rdg(no_color), "Latest launches:", true);
         let mut list: Vec<(&String, &String)> = stats.launches.iter().collect();
-        list.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
+        // With variable precision, the Z in :00Z sorts after :00.123Z.
+        list.sort_by(|a, b| {
+            b.1.trim_end_matches('Z')
+                .cmp(a.1.trim_end_matches('Z'))
+                .then(a.0.cmp(b.0))
+        });
         for (path, time) in list.iter().take(MAX_PRINTED_VALUES) {
             p(None, &format!("  {time}  {path}"), true);
         }
@@ -947,7 +1033,13 @@ mod tests {
             r.path_user()
         };
         assert_eq!(user(r"C:\Users\Bob\AppData\Local\a.exe"), "Bob");
-        assert_eq!(user(r"\users\xxxxxxxx\a.exe"), "");
+        assert_eq!(user(r"C:\Users\x\app.exe"), "x");
+        assert_eq!(user(r"D:\Data\Users\Support\app.exe"), "");
+        assert_eq!(user(r"\\server\Users\Support\app.exe"), "");
+        assert_eq!(
+            general_line(1, r"2024-01-01 00:00:00|2|\users\xxxxxxxx\a.exe|||||").path_user(),
+            ""
+        );
         assert_eq!(user(r"%USERPROFILE%\appdata\a.exe"), "");
         assert_eq!(user(r"\users\%username%\a.exe"), "");
         assert_eq!(user(r"C:\Program Files\a.exe"), "");

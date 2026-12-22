@@ -99,7 +99,7 @@ Une ligne tronquée ou dont la date n'existe pas conserve son enregistrement, et
 | `EventType` | `LastLaunch`, `InstallerFailed`, `DriverBlocked`, `AbnormalExit`, `PcaResolve`, ou `Other` pour un autre type d'enregistrement. |
 | `RecordType` | Le type d'enregistrement de la base de données générale, tel qu'il est écrit (`0` à `4`). D'autres outils l'appellent l'état d'exécution (run status). |
 | `Path` | Le chemin du programme, tel qu'il est écrit. |
-| `PathUser` | Le dossier situé sous `Users` dans le chemin, lorsque le chemin en nomme un. Vide lorsque la base de données a remplacé le nom d'utilisateur. |
+| `PathUser` | Dossier de profil sous `Users` à la racine du volume. Vide si le nom est masqué, si le chemin désigne un partage réseau ou si le dossier est imbriqué ailleurs. Le chemin seul ne permet pas d’identifier la personne qui a lancé le programme. |
 | `Description` | La description du fichier, issue de la base de données générale. |
 | `Vendor` | L'éditeur (la société) du fichier, issu de la base de données générale. |
 | `Version` | La version du fichier, issue de la base de données générale. |

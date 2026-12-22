@@ -103,7 +103,7 @@ errado.
 | `EventType` | `LastLaunch`, `InstallerFailed`, `DriverBlocked`, `AbnormalExit`, `PcaResolve`, ou `Other` para outro tipo de registro. |
 | `RecordType` | O tipo de registro do banco de dados geral, como foi gravado (de `0` a `4`). Outras ferramentas o chamam de status de execução. |
 | `Path` | O caminho do programa, como foi gravado. |
-| `PathUser` | A pasta abaixo de `Users` no caminho, quando o caminho indica uma. Vazio quando o banco de dados substituiu o nome de usuário. |
+| `PathUser` | Pasta de perfil em `Users` na raiz do volume. Fica em branco para nomes ocultos, compartilhamentos de rede e pastas aninhadas em outros locais. O caminho por si só não identifica quem iniciou o programa. |
 | `Description` | A descrição do arquivo, do banco de dados geral. |
 | `Vendor` | O fornecedor (empresa) do arquivo, do banco de dados geral. |
 | `Version` | A versão do arquivo, do banco de dados geral. |

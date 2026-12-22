@@ -99,7 +99,7 @@ a date that does not exist keeps its record, and `Problems` says what was wrong.
 | `EventType` | `LastLaunch`, `InstallerFailed`, `DriverBlocked`, `AbnormalExit`, `PcaResolve`, or `Other` for another record type. |
 | `RecordType` | The general database's record type as written (`0` to `4`). Other tools call it the run status. |
 | `Path` | The program's path as written. |
-| `PathUser` | The folder below `Users` in the path, when the path names one. Empty when the database replaced the user name. |
+| `PathUser` | The profile folder under `Users` at the volume root. Blank for masked names, network shares and unrelated nested folders. A path alone cannot identify who launched the program. |
 | `Description` | The file's description, from the general database. |
 | `Vendor` | The file's vendor (company), from the general database. |
 | `Version` | The file's version, from the general database. |

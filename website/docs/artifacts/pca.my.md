@@ -102,7 +102,7 @@ Juntei သည် စာကြောင်း တစ်ကြောင်းလ�
 | `EventType` | `LastLaunch`၊ `InstallerFailed`၊ `DriverBlocked`၊ `AbnormalExit`၊ `PcaResolve` သို့မဟုတ် အခြား record type အတွက် `Other`။ |
 | `RecordType` | ရေးထားသည့်အတိုင်း general database ၏ record type (`0` မှ `4`)။ အခြား tool များက ၎င်းကို run status ဟု ခေါ်သည်။ |
 | `Path` | ရေးထားသည့်အတိုင်း ပရိုဂရမ်၏ path။ |
-| `PathUser` | path က ဖော်ပြထားလျှင် path ထဲရှိ `Users` အောက်ရှိ ဖိုင်တွဲ။ database က အသုံးပြုသူအမည်ကို အစားထိုးထားလျှင် ဗလာ။ |
+| `PathUser` | Volume ၏ အမြစ်ရှိ `Users` အောက်မှ ပရိုဖိုင်ဖိုင်တွဲ။ အမည်ကို ဖုံးထားလျှင်၊ ကွန်ရက်ပေါ်တွင် မျှဝေထားလျှင် သို့မဟုတ် အခြားဖိုင်တွဲတစ်ခုအောက်တွင် ရှိလျှင် ဗလာဖြစ်သည်။ ဖိုင်လမ်းကြောင်းတစ်ခုတည်းဖြင့် ပရိုဂရမ်ကို မည်သူဖွင့်ခဲ့သည်ကို မသိနိုင်ပါ။ |
 | `Description` | general database မှ ဖိုင်၏ ဖော်ပြချက်။ |
 | `Vendor` | general database မှ ဖိုင်၏ vendor (ကုမ္ပဏီ)။ |
 | `Version` | general database မှ ဖိုင်၏ version။ |

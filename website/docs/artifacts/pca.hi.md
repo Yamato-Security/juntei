@@ -99,7 +99,7 @@ line, या ऐसी तारीख वाली line जो मौजूद 
 | `EventType` | `LastLaunch`, `InstallerFailed`, `DriverBlocked`, `AbnormalExit`, `PcaResolve`, या किसी अन्य record type के लिए `Other`। |
 | `RecordType` | General database का record type, जैसा लिखा गया (`0` से `4`)। अन्य tools इसे run status कहते हैं। |
 | `Path` | Program का path, जैसा लिखा गया। |
-| `PathUser` | Path में `Users` के नीचे का folder, जब path में ऐसा folder हो। जब database ने user name बदल दिया हो तो खाली। |
+| `PathUser` | वॉल्यूम की रूट पर `Users` के नीचे का प्रोफ़ाइल फ़ोल्डर। छिपे नाम, नेटवर्क शेयर या किसी अन्य फ़ोल्डर के अंदर इसी नाम के फ़ोल्डर के लिए यह खाली रहता है। केवल पाथ से यह पता नहीं चलता कि प्रोग्राम किसने चलाया। |
 | `Description` | फ़ाइल का description, general database से। |
 | `Vendor` | फ़ाइल का vendor (company), general database से। |
 | `Version` | फ़ाइल का version, general database से। |

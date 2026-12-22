@@ -89,7 +89,7 @@ Juntei 會依檔案中的順序，為每一行寫入一筆記錄。損毀不會�
 | `EventType` | `LastLaunch`、`InstallerFailed`、`DriverBlocked`、`AbnormalExit`、`PcaResolve`，其他記錄類型則為 `Other`。 |
 | `RecordType` | 依寫入原樣的一般資料庫記錄類型（`0` 至 `4`）。其他工具稱之為執行狀態（run status）。 |
 | `Path` | 依寫入原樣的程式路徑。 |
-| `PathUser` | 路徑中有指出時，為路徑中 `Users` 下一層的資料夾。資料庫已替換使用者名稱時為空。 |
+| `PathUser` | 磁碟區根目錄下 `Users` 內的設定檔資料夾名稱。名稱被遮蔽、網路共用或其他層級的同名資料夾會留空。僅憑路徑無法確定是誰啟動了程式。 |
 | `Description` | 檔案的描述，來自一般資料庫。 |
 | `Vendor` | 檔案的廠商（公司），來自一般資料庫。 |
 | `Version` | 檔案的版本，來自一般資料庫。 |

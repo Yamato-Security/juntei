@@ -97,7 +97,7 @@ fecha que no existe conserva su registro, y `Problems` indica qué estaba mal.
 | `EventType` | `LastLaunch`, `InstallerFailed`, `DriverBlocked`, `AbnormalExit`, `PcaResolve`, u `Other` para otro tipo de registro. |
 | `RecordType` | El tipo de registro de la base de datos general, tal como está escrito (`0` a `4`). Otras herramientas lo llaman estado de ejecución (run status). |
 | `Path` | La ruta del programa, tal como está escrita. |
-| `PathUser` | La carpeta que hay debajo de `Users` en la ruta, cuando la ruta nombra una. Vacío cuando la base de datos sustituyó el nombre de usuario. |
+| `PathUser` | Carpeta del perfil bajo `Users` en la raíz del volumen. Queda en blanco si el nombre está oculto, si es un recurso compartido de red o si la carpeta está en otra jerarquía. La ruta por sí sola no identifica a quien inició el programa. |
 | `Description` | La descripción del archivo, de la base de datos general. |
 | `Vendor` | El proveedor (la empresa) del archivo, de la base de datos general. |
 | `Version` | La versión del archivo, de la base de datos general. |

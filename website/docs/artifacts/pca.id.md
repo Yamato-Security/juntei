@@ -99,7 +99,7 @@ menyebutkan apa yang salah.
 | `EventType` | `LastLaunch`, `InstallerFailed`, `DriverBlocked`, `AbnormalExit`, `PcaResolve`, atau `Other` untuk jenis catatan lain. |
 | `RecordType` | Jenis catatan database umum sebagaimana tertulis (`0` hingga `4`). Alat lain menyebutnya run status. |
 | `Path` | Path program sebagaimana tertulis. |
-| `PathUser` | Folder di bawah `Users` dalam path, bila path menyebutkannya. Kosong bila database telah mengganti nama pengguna. |
+| `PathUser` | Folder profil di bawah `Users` pada akar volume. Kosong untuk nama tersamarkan, lokasi bersama di jaringan, dan folder bernama sama di lokasi lain. Jalur saja tidak membuktikan siapa yang menjalankan program. |
 | `Description` | Deskripsi berkas, dari database umum. |
 | `Vendor` | Vendor (perusahaan) berkas, dari database umum. |
 | `Version` | Versi berkas, dari database umum. |

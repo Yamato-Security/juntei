@@ -405,6 +405,9 @@ fn auto_parse_saves_the_logs_under_process_execution_and_the_timelines() {
     for host in ["HOST1", "HOST2"] {
         std::fs::create_dir_all(evidence.join(host).join("C/Windows/System32")).unwrap();
     }
+    let empty = evidence.join("HOST2/C").join(PCA_DIR);
+    std::fs::create_dir_all(&empty).unwrap();
+    std::fs::write(empty.join("PcaGeneralDb1.txt"), []).unwrap();
     let target = evidence.join("HOST1/C").join(PCA_DIR);
     std::fs::create_dir_all(&target).unwrap();
     for name in [
@@ -532,4 +535,98 @@ fn auto_parse_saves_the_logs_under_process_execution_and_the_timelines() {
         })
         .unwrap();
     assert_eq!(text(resolve, "Timestamp"), "2022-12-28T16:07:48.536000000Z");
+}
+
+#[test]
+fn damaged_only_logs_retain_paths_without_inventing_execution_times() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("PcaAppLaunchDic.txt");
+    let parsed = |path: &Path| rows(&["-f", path.to_str().unwrap()]);
+    // No second, healthy entry should be needed to retain a partial path.
+    std::fs::write(&file, r"C:\Users\Alice\Downloads\report-").unwrap();
+    let row = &parsed(&file)[0];
+    assert!(row["Time"].is_null());
+    assert_eq!(row["PathUser"], "Alice");
+    assert_eq!(row["Path"], r"C:\Users\Alice\Downloads\report-");
+    std::fs::write(
+        &file,
+        concat!(
+            "C:\\Users\\x\\test.exe|2025-02-29 12:00:00.100\n",
+            "D:\\data\\users\\support\\test.exe|2024-01-01 00:00:00.\n",
+            "C:\\a.exe|2024-01-01 00:00:0\n",
+            "C:\\b.exe|2024-01-01 00:00:60\n",
+            "|2024-01-01 00:00:00.000\n",
+            "C:\\path|extra|2024-01-01 00:00:00.000\n",
+        ),
+    )
+    .unwrap();
+    let rows = parsed(&file);
+    assert_eq!(rows.len(), 6);
+    assert_eq!(rows[0]["PathUser"], "x");
+    assert!(rows[1]["PathUser"].is_null());
+    for row in rows {
+        assert!(row["Time"].is_null() && row["TimeZone"].is_null(), "{row}");
+        assert!(!row["Problems"].as_array().unwrap().is_empty());
+    }
+    let db = dir.path().join("PcaGeneralDb0.txt");
+    std::fs::write(&db,concat!(
+        "2025-02-29 00:00:00.000|2|\\users\\XXXX\\test.exe|||||Abnormal process exit with code 0x2\n",
+        "2024-02-29 00:00:00.000\n"
+    )).unwrap();
+    let rows = parsed(&db);
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["ExitCode"], "0x2");
+    assert!(rows[0]["PathUser"].is_null());
+    assert!(rows.iter().all(|r| r["Time"].is_null()));
+}
+
+#[test]
+fn latest_launch_orders_different_precisions_and_empty_logs_leave_prior_output_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("PcaAppLaunchDic.txt");
+    let saved = dir.path().join("report.csv");
+    std::fs::write(&saved, b"existing report").unwrap();
+    std::fs::write(&file, []).unwrap();
+    let r = pca(&[
+        "-f",
+        file.to_str().unwrap(),
+        "-o",
+        saved.to_str().unwrap(),
+        "-C",
+    ]);
+    assert_eq!(r.code, 1);
+    assert_eq!(std::fs::read(&saved).unwrap(), b"existing report");
+    std::fs::write(
+        &file,
+        concat!(
+            "C:\\late.exe|2024-01-01 11:11:11.900\n",
+            "C:\\late.exe|2024-01-01 11:11:11\n",
+            "C:\\early.exe|2024-01-01 11:11:11\n",
+        ),
+    )
+    .unwrap();
+    let r = pca(&["-f", file.to_str().unwrap()]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let late = r.stdout.find("2024-01-01T11:11:11.900Z").unwrap();
+    let early = r.stdout.find("2024-01-01T11:11:11Z").unwrap();
+    assert!(late < early, "{}", r.stdout);
+}
+
+#[test]
+fn launch_dictionary_retains_native_windows_paths_and_fractional_precision() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("PcaAppLaunchDic.txt");
+    let paths = [
+        (r"\??\C:\Users\A\run.exe", Some("A")),
+        (r"\Device\HarddiskVolume4\Users\B\run.exe", None),
+        (r"\\server\Users\C\run.exe", None),
+        (r"\\?\D:\Users\D\run.exe", Some("D")),
+    ];
+    for (path, user) in paths {
+        std::fs::write(&file, format!("{path}|2024-02-29 10:59:00.0012000\n")).unwrap();
+        let row = &rows(&["-f", file.to_str().unwrap()])[0];
+        assert_eq!(row["Time"], "2024-02-29T10:59:00.0012000Z");
+        assert_eq!(row["Path"], path);
+        assert_eq!(row["PathUser"].as_str(), user);
+    }
 }

@@ -100,7 +100,7 @@ veya var olmayan bir tarih içeren bir satır kaydını korur ve `Problems` neyi
 | `EventType` | `LastLaunch`, `InstallerFailed`, `DriverBlocked`, `AbnormalExit`, `PcaResolve` veya başka bir kayıt türü için `Other`. |
 | `RecordType` | Genel veritabanındaki kayıt türü, yazıldığı hâliyle (`0` ile `4` arası). Diğer araçlar bunu çalışma durumu (run status) olarak adlandırır. |
 | `Path` | Programın yolu, yazıldığı hâliyle. |
-| `PathUser` | Yol bir klasör belirtiyorsa, yolda `Users` altındaki klasör. Veritabanı kullanıcı adını değiştirmişse boş. |
+| `PathUser` | Birim kökündeki `Users` altında yer alan profil klasörü. Ad gizliyse veya yol bir ağ paylaşımını ya da başka bir dizin altındaki klasörü gösteriyorsa alan boş kalır. Yalnızca yola bakarak programı kimin başlattığı belirlenemez. |
 | `Description` | Dosyanın açıklaması, genel veritabanından. |
 | `Vendor` | Dosyanın satıcısı (şirket), genel veritabanından. |
 | `Version` | Dosyanın sürümü, genel veritabanından. |
