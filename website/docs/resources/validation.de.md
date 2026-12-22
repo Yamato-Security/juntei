@@ -50,6 +50,12 @@ nicht, dass jede protokollierte Transaktion eine abgeschlossene Benutzeraktion d
 [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) von ForensicRS. Seine dekodierte Ausgabe wurde
 mit [libscca](https://github.com/libyal/libscca) verglichen, der unabhängigen Prefetch-Implementierung von libyal.
 
+## Protokolle des Programmkompatibilitäts-Assistenten { #program-compatibility-assistant-logs }
+
+`parse-file pca` liest die Dateien selbst. Bei den Windows-11-22H2-Dateien aus dem DFIRArtifactMuseum stimmen alle
+231 Zeilen des [PCAParser](https://github.com/AndrewRathbun/PCAParser) von Andrew Rathbun Feld für Feld überein, und
+die Testdateien von plaso ergeben die Werte, die die PCA-Parser von plaso erwarten.
+
 ## USN-Journal { #usn-journal }
 
 Das Crate usn von [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ist ein gepflegter

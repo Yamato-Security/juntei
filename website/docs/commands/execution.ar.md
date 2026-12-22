@@ -1,6 +1,6 @@
 # أوامر الملفات { #file-commands }
 
-يتعامل `parse-file` مع الملفات الخاصة بآثار رقمية محددة: Prefetch، والاختصارات، وJump Lists، وسجل اكتشافات
+يتعامل `parse-file` مع الملفات الخاصة بآثار رقمية محددة: Prefetch، وسجلات مساعد توافق البرامج، والاختصارات، وJump Lists، وسجل اكتشافات
 Defender وحجره، وسجل PowerShell، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect. تستخدم Jump Lists التلقائية حاوية ملف مركّب
 (compound file)؛ بينما تستخدم Jump Lists المخصصة بنية ثنائية مختلفة. وكلتاهما تتبعان أمر الأثر
 الرقمي نفسه.
@@ -21,6 +21,7 @@ Commands:
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
+  pca                  Parse Windows 11 Program Compatibility Assistant logs
   powershell-history   Parse PowerShell command history (PSReadLine)
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
@@ -302,6 +303,44 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
 دون `-o`، حدد `-t` لكتابة السجلات إلى stdout؛ ودون الخيارين يعرض الأمر ملخصاً. يكتب `json` كائنات منفصلة منسقة للقراءة، ويكتب `jsonl` كائناً واحداً في كل سطر. لا يملك الأمر المستقل خيار `-Z`. انظر [سجل PowerShell](../artifacts/powershell-history.md) للترميز والتفسير.
+
+## `parse-file pca` { #parse-file-pca }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file pca <INPUT> [OPTIONS]
+
+Read PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt
+(abnormal exits and other compatibility events) in C:\Windows\appcompat\pca.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+  -f, --file <FILE>      File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file pca -d evidence/ -o pca.csv
+juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
+```
+
+سجل واحد لكل سطر من قاموس التشغيل (آخر تشغيل لكل برنامج) ومن قاعدتي البيانات العامتين (حالات الخروج
+غير الطبيعي، وبرامج التشغيل المحظورة، والمثبّتات الفاشلة، واستدعاءات أدوات الحلّ)، مع وقته بتوقيت UTC كما
+كُتب. راجع [سجلات مساعد توافق البرامج](../artifacts/pca.md).
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

@@ -46,6 +46,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 | `parse-file lnk` | `*.lnk` | [Pintasan LNK](../artifacts/lnk.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [Riwayat PowerShell](../artifacts/powershell-history.md) |
+| `parse-file pca` | `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt` | [Log Asisten Kompatibilitas Program](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [Cache Bitmap RDP](../artifacts/rdp-cache.md) |
 | `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Keranjang Sampah (Recycle Bin)](../artifacts/recycle-bin.md) |

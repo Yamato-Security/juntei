@@ -78,6 +78,9 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun
+  PCA ayrıştırıcıları, Program Uyumluluk Yardımcısı günlükleri için referans olmuştur; DFIR Artifact Museum
+  herkese açık dosyalar sağlamıştır.
 - Abel Cheung'un **rifiuti2** aracı, libyal'ın her iki biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
   Kutusu `$I` dosyaları ve INFO2 için referans olmuştur.
 - Alexis Brignoni'nin **DLEAPP** aracı, beklenen sonuçları ve ölçülmüş kodlama ve saat bilgileriyle birlikte

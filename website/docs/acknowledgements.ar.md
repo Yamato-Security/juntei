@@ -73,6 +73,8 @@
   والمكوّن الإضافي activitiescache في **dissect.target** مراجع لقاعدة بيانات المخطط الزمني لـ Windows،
   وقدّم Plaso وdissect.database قراءات مستقلة؛ وأتاح DFIR Artifact Museum قواعد بيانات الاختبار العامة
   الخاصة به.
+- كانت مقالة Andrew Rathbun على AboutDFIR وأداته **PCAParser**، وأبحاث **Sygnia**، ومحللات PCA في
+  **Plaso** مراجعَ لسجلات مساعد توافق البرامج؛ وأتاح DFIR Artifact Museum ملفات عامة.
 - كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` وINFO2 في سلة المحذوفات، إلى جانب
   توثيق libyal للتنسيقين في **dtformats**.
 - قدّمت أداة **DLEAPP** من Alexis Brignoni سجلات AnyDesk من المختبر مع نتائجها المتوقعة وترميزاتها

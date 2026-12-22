@@ -6,6 +6,7 @@
 | NTFS `$MFT` | `parse-ntfs mft` | फ़ाइलें, हटाए गए records, paths, timestamps, ADS | पुनः उपयोग किए गए records और timestomping भ्रामक हो सकते हैं |
 | NTFS `$LogFile` | `parse-ntfs logfile` | Redo/undo metadata, पुराने नाम और timestamps, USN Journal में writes | छोटा circular retention; metadata समय transaction समय नहीं हैं; कोई replay नहीं |
 | Prefetch | `parse-file prefetch` | Program निष्पादन, run count, हाल के run समय, load की गई फ़ाइलें | केवल सीमित run-time इतिहास रखा जाता है |
+| प्रोग्राम संगतता सहायक लॉग (Windows 11) | `parse-file pca` | हर program का आख़िरी launch, exit codes के साथ abnormal exits, block किए गए drivers और विफल installers, Amcache program IDs के साथ | केवल कुछ launches दर्ज होते हैं (command line या scheduled tasks से किए गए नहीं); launch का समय केवल आख़िरी launch का होता है |
 | USN जर्नल `$J` | `parse-ntfs usn-journal` | निर्माण, deletion, rename, writes, ऐतिहासिक paths | Circular journal; बदलाव दर्ज करता है, फ़ाइल contents नहीं |
 | डायरेक्टरी इंडेक्स `$I30` | `parse-ntfs i30` | किसी directory में फ़ाइलें; index slack में छूटी संभावित हटाई गई या rename की गई फ़ाइलों के नाम, समय और आकार | Slack आंशिक होता है और यह कुछ नहीं बताता कि entry कब हटाई गई |
 | NTFS बूट सेक्टर `$Boot` | `parse-ntfs boot` | LNK, Jump Lists और Prefetch द्वारा दर्ज volume serial number; geometry और `$MFT` का स्थान; hosts के बीच तुलना के लिए boot code hash | Serial numbers बदले या दोहराए जा सकते हैं; भिन्न boot code एक सुराग है, bootkit का प्रमाण नहीं |

@@ -48,6 +48,12 @@ Juntei는 공개 go-ntfs 테스트 볼륨(2,129개 레코드)에서 모든 CSV �
 [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch)를 유지 관리하는 포크입니다. 디코딩된 출력은
 libyal의 독립적인 Prefetch 구현인 [libscca](https://github.com/libyal/libscca)와 비교되었습니다.
 
+## 프로그램 호환성 관리자 로그 { #program-compatibility-assistant-logs }
+
+`parse-file pca`는 파일을 직접 읽습니다. DFIRArtifactMuseum의 Windows 11 22H2 파일에서 Andrew Rathbun의
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) 결과 231개 행이 모든 필드에서 일치하며, plaso의 테스트
+파일에서는 plaso의 PCA 파서가 기대하는 값이 나옵니다.
+
 ## USN 저널 { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser)의 usn 크레이트는

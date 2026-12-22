@@ -11,6 +11,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué directiva pudo distribuir un script de inicio a este equipo? | [Estado de las directivas en el Registro](group-policy.md#registry) | [Archivos de directiva de grupo](group-policy.md#files), [Prefetch](prefetch.md) |
 | ¿Qué líneas de comandos de PowerShell se guardaron? | [Historial de PowerShell](powershell-history.md) | Registros de eventos de PowerShell, telemetría de procesos, Prefetch |
 | ¿Se ejecutó este ejecutable? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), registros de eventos |
+| ¿Cuándo inició un usuario un programa por última vez en Windows 11, y se cerró de forma inesperada? | [Registros del Asistente para la compatibilidad de programas](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | ¿Estuvo presente alguna vez este archivo? | [Amcache](amcache.md), [$MFT](mft.md) | [Diario USN](usn-journal.md), [$I30](i30.md), [Índice de Windows Search](windows-search.md), ShimCache |
 | ¿Qué archivos, correos electrónicos y páginas había en este equipo, y qué decía un documento? | [Índice de Windows Search](windows-search.md) | [$MFT](mft.md), [Diario USN](usn-journal.md), [Outlook](outlook.md), [Navegadores web](browser.md) |
 | ¿Cuándo se creó, renombró o eliminó un archivo? | [Diario USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), cuarentena de Defender |

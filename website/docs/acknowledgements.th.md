@@ -73,6 +73,9 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
   โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
   ให้ฐานข้อมูลทดสอบสาธารณะของตน
+- บทความของ Andrew Rathbun บน AboutDFIR และ **PCAParser** ของเขา งานวิจัยของ **Sygnia** และพาร์เซอร์ PCA
+  ของ **Plaso** เป็นข้อมูลอ้างอิงสำหรับล็อกของตัวช่วยความเข้ากันได้ของโปรแกรม ส่วน DFIR Artifact Museum
+  ให้ไฟล์สาธารณะ
 - **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` และ INFO2 ของถังรีไซเคิล ร่วมกับเอกสาร
   **dtformats** ของ libyal ที่อธิบายทั้งสองรูปแบบ
 - **DLEAPP** ของ Alexis Brignoni ให้ล็อกจากแล็บของ AnyDesk พร้อมผลลัพธ์ที่คาดหวัง และข้อมูลการเข้ารหัสอักขระ

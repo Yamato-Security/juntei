@@ -74,6 +74,9 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   le plugin activitiescache de **dissect.target** ont servi de références pour la base de données de la
   Chronologie Windows, avec Plaso et dissect.database comme lectures indépendantes ; le DFIR Artifact Museum a
   fourni ses bases de données de test publiques.
+- L'article d'Andrew Rathbun sur AboutDFIR et son **PCAParser**, les recherches de **Sygnia** et les parseurs PCA
+  de **Plaso** ont servi de références pour les journaux de l'Assistant Compatibilité des programmes ; le DFIR
+  Artifact Museum a fourni des fichiers publics.
 - **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` et INFO2 de la Corbeille, avec la
   documentation **dtformats** de libyal sur ces deux formats.
 - **DLEAPP** d'Alexis Brignoni a fourni des journaux de laboratoire AnyDesk avec leurs résultats attendus, ainsi que des

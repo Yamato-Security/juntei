@@ -11,6 +11,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | ဤကွန်ပျူတာသို့ စက်ဖွင့်ချိန်တွင် အလုပ်လုပ်မည့် စခရစ်ကို မည်သည့်မူဝါဒမှ ပေးပို့ခဲ့နိုင်သနည်း။ | [Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ](group-policy.md#registry) | [အုပ်စုမူဝါဒဖိုင်များ](group-policy.md#files), [Prefetch](prefetch.md) |
 | မည်သည့် PowerShell command စာကြောင်းများကို သိမ်းထားသနည်း။ | [PowerShell မှတ်တမ်း](powershell-history.md) | PowerShell event log၊ process telemetry၊ Prefetch |
 | ဤ executable ကို run ခဲ့သလား။ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)၊ [SRUM](srum.md)၊ event log များ |
+| Windows 11 ပေါ်တွင် အသုံးပြုသူက ပရိုဂရမ်တစ်ခုကို နောက်ဆုံး မည်သည့်အချိန်တွင် စတင်ဖွင့်ခဲ့ပြီး ၎င်း crash ဖြစ်ခဲ့သလား။ | [ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ](pca.md) | [Amcache](amcache.md)၊ [Prefetch](prefetch.md)၊ [BAM](bam.md) |
 | ဤဖိုင် တစ်ချိန်ချိန်တွင် တည်ရှိခဲ့သလား။ | [Amcache](amcache.md)၊ [$MFT](mft.md) | [USN ဂျာနယ်](usn-journal.md)၊ [$I30](i30.md)၊ [Windows Search အညွှန်း](windows-search.md)၊ ShimCache |
 | ဤကွန်ပျူတာပေါ်တွင် မည်သည့် ဖိုင်များ၊ e-mail များနှင့် စာမျက်နှာများ ရှိခဲ့ပြီး စာရွက်စာတမ်းတစ်ခုတွင် မည်သည့်အရာ ပါခဲ့သနည်း။ | [Windows Search အညွှန်း](windows-search.md) | [$MFT](mft.md)၊ [USN ဂျာနယ်](usn-journal.md)၊ [Outlook](outlook.md)၊ [ဝဘ် ဘရောက်ဇာများ](browser.md) |
 | ဖိုင်တစ်ခုကို မည်သည့်အချိန်တွင် ဖန်တီး၊ အမည်ပြောင်း သို့မဟုတ် ဖျက်ခဲ့သနည်း။ | [USN ဂျာနယ်](usn-journal.md) | [$MFT](mft.md)၊ [$I30](i30.md)၊ Defender quarantine |

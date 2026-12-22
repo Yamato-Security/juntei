@@ -51,6 +51,12 @@ Juntei เพิ่มการทดสอบ CLI ที่เปรียบ�
 เปรียบเทียบกับ [libscca](https://github.com/libyal/libscca) ซึ่งเป็นการพัฒนา Prefetch
 โดยอิสระของ libyal
 
+## บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม { #program-compatibility-assistant-logs }
+
+`parse-file pca` อ่านไฟล์เหล่านี้ด้วยตัวเอง บนไฟล์ Windows 11 22H2 ของ DFIRArtifactMuseum ผลลัพธ์ตรงกับ
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) ของ Andrew Rathbun ครบทั้ง 231 แถวทุกฟิลด์ และไฟล์ทดสอบของ
+plaso ให้ค่าที่พาร์เซอร์ PCA ของ plaso คาดหวัง
+
 ## USN Journal { #usn-journal }
 
 crate usn ของ [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) เป็น fork ที่ดูแลต่อจาก

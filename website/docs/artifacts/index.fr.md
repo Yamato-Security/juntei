@@ -11,6 +11,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Quelle stratégie a pu distribuer un script de démarrage à cet ordinateur ? | [État des stratégies dans le registre](group-policy.md#registry) | [Fichiers de stratégie de groupe](group-policy.md#files), [Prefetch](prefetch.md) |
 | Quelles lignes de commande PowerShell ont été sauvegardées ? | [Historique PowerShell](powershell-history.md) | Journaux d’événements PowerShell, télémétrie des processus, Prefetch |
 | Cet exécutable a-t-il été exécuté ? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), journaux d'événements |
+| Quand un utilisateur a-t-il lancé un programme pour la dernière fois sous Windows 11, et ce programme a-t-il planté ? | [Journaux de l'Assistant Compatibilité des programmes](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Ce fichier a-t-il jamais été présent ? | [Amcache](amcache.md), [$MFT](mft.md) | [Journal USN](usn-journal.md), [$I30](i30.md), [Index de Windows Search](windows-search.md), ShimCache |
 | Quels fichiers, e-mails et pages se trouvaient sur cet ordinateur, et que disait un document ? | [Index de Windows Search](windows-search.md) | [$MFT](mft.md), [Journal USN](usn-journal.md), [Outlook](outlook.md), [Navigateurs web](browser.md) |
 | Quand un fichier a-t-il été créé, renommé ou supprimé ? | [Journal USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), quarantaine Defender |

@@ -11,6 +11,7 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Яка політика могла розгорнути сценарій запуску на цьому комп’ютері? | [Стан групової політики в реєстрі](group-policy.md#registry) | [Файли групової політики](group-policy.md#files), [Prefetch](prefetch.md) |
 | Які командні рядки PowerShell було збережено? | [Історія PowerShell](powershell-history.md) | Журнали подій PowerShell, телеметрія процесів, Prefetch |
 | Чи запускався цей виконуваний файл? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), журнали подій |
+| Коли користувач востаннє запускав програму у Windows 11 і чи вона аварійно завершилася? | [Журнали помічника із сумісності програм](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Чи був цей файл колись присутній? | [Amcache](amcache.md), [$MFT](mft.md) | [Журнал USN](usn-journal.md), [$I30](i30.md), [Індекс Windows Search](windows-search.md), ShimCache |
 | Які файли, листи та сторінки були на цьому комп'ютері і що було сказано в документі? | [Індекс Windows Search](windows-search.md) | [$MFT](mft.md), [Журнал USN](usn-journal.md), [Outlook](outlook.md), [Веб-браузери](browser.md) |
 | Коли файл було створено, перейменовано або видалено? | [Журнал USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), карантин Defender |

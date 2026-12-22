@@ -51,6 +51,12 @@ go-ntfs ‏(2,129 سجلًا)، وتتحقق من بيانات الإعادة/ا
 مع [libscca](https://github.com/libyal/libscca)، وهو تطبيق libyal المستقل لـ
 Prefetch.
 
+## سجلات مساعد توافق البرامج { #program-compatibility-assistant-logs }
+
+يقرأ `parse-file pca` الملفات بنفسه. وعلى ملفات Windows 11 22H2 من DFIRArtifactMuseum، تتطابق الصفوف الـ 231
+كلها في [PCAParser](https://github.com/AndrewRathbun/PCAParser) الخاص بـ Andrew Rathbun حقلًا بحقل، وتعطي
+ملفات اختبار plaso القيم التي تتوقعها محللات PCA في plaso.
+
 ## دفتر يومية USN { #usn-journal }
 
 حزمة usn في [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) تفرّع

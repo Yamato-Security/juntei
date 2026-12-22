@@ -51,6 +51,12 @@ ForensicRS ၏ [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) �
 လုပ်ထားသော output ကို libyal ၏ လွတ်လပ်သော Prefetch implementation ဖြစ်သည့် [libscca](https://github.com/libyal/libscca)
 နှင့် နှိုင်းယှဉ်ခဲ့ပါသည်။
 
+## ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ { #program-compatibility-assistant-logs }
+
+`parse-file pca` သည် ဖိုင်များကို ကိုယ်တိုင် ဖတ်ပါသည်။ DFIRArtifactMuseum ၏ Windows 11 22H2 ဖိုင်များတွင် Andrew Rathbun ၏
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) ၏ row 231 ခုလုံးသည် field တိုင်း တူညီပြီး plaso ၏ စမ်းသပ်ဖိုင်များသည်
+plaso ၏ PCA parser များ မျှော်လင့်ထားသော value များကို ပေးပါသည်။
+
 ## USN ဂျာနယ် { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ၏ usn crate သည်

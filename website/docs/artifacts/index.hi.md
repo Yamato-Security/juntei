@@ -11,6 +11,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | इस कंप्यूटर पर स्टार्टअप स्क्रिप्ट किस नीति से आई हो सकती है? | [रजिस्ट्री में समूह नीति की स्थिति](group-policy.md#registry) | [समूह नीति की फ़ाइलें](group-policy.md#files), [Prefetch](prefetch.md) |
 | कौन-सी PowerShell कमांड लाइनें सहेजी गई थीं? | [PowerShell इतिहास](powershell-history.md) | PowerShell इवेंट लॉग, प्रोसेस टेलीमेट्री, Prefetch |
 | क्या यह executable चला? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event logs |
+| Windows 11 पर उपयोगकर्ता ने किसी program को आख़िरी बार कब launch किया, और क्या वह crash हुआ? | [प्रोग्राम संगतता सहायक लॉग](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | क्या यह फ़ाइल कभी मौजूद थी? | [Amcache](amcache.md), [$MFT](mft.md) | [USN जर्नल](usn-journal.md), [$I30](i30.md), [Windows Search इंडेक्स](windows-search.md), ShimCache |
 | इस computer पर कौन सी फ़ाइलें, e-mails और pages थे, और किसी document में क्या लिखा था? | [Windows Search इंडेक्स](windows-search.md) | [$MFT](mft.md), [USN जर्नल](usn-journal.md), [Outlook](outlook.md), [वेब ब्राउज़र](browser.md) |
 | कोई फ़ाइल कब बनाई गई, rename की गई या हटाई गई? | [USN जर्नल](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender क्वारंटीन |

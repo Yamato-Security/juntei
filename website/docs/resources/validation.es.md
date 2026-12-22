@@ -58,6 +58,12 @@ mantenida de [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) de F
 decodificada se comparó con [libscca](https://github.com/libyal/libscca), la implementación
 independiente de Prefetch de libyal.
 
+## Registros del Asistente para la compatibilidad de programas { #program-compatibility-assistant-logs }
+
+`parse-file pca` lee los archivos por sí mismo. Con los archivos de Windows 11 22H2 de DFIRArtifactMuseum, las 231
+filas del [PCAParser](https://github.com/AndrewRathbun/PCAParser) de Andrew Rathbun coinciden campo por campo, y los
+archivos de prueba de plaso dan los valores que esperan los analizadores de PCA de plaso.
+
 ## Diario USN { #usn-journal }
 
 El crate usn de [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) es una
