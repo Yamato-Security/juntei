@@ -49,6 +49,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [RDP बिटमैप कैश](../artifacts/rdp-cache.md) |
 | `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [रीसायकल बिन](../artifacts/recycle-bin.md) |
+| `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk के logs | [रिमोट एक्सेस टूल लॉग](../artifacts/remote-access-logs.md) |
 
 ## [NTFS कमांड](filesystem.md) { #ntfs-commands }
 

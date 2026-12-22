@@ -49,6 +49,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [Cache bitmap RDP](../artifacts/rdp-cache.md) |
 | `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Corbeille](../artifacts/recycle-bin.md) |
+| `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, journaux de RustDesk | [Journaux des outils d'accès à distance](../artifacts/remote-access-logs.md) |
 
 ## [Commandes NTFS](filesystem.md) { #ntfs-commands }
 

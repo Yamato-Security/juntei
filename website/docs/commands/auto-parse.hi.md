@@ -35,7 +35,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 डिफ़ॉल्ट `--image-layout auto` रूट में `Windows` और संग्रह के चिह्न न होने पर वॉल्यूम को डिस्क मानता है। रूट में सीधे रखे गए संग्रह सहित सभी तार्किक संग्रहों के लिए `--image-layout collection` केवल निर्यात किए गए इंडेक्स पढ़ता है। `--image-layout disk` मूल डिस्क इंडेक्स पढ़ता है, जिनके स्रोत पथ के अंत में `:$INDEX_ALLOCATION:$I30` होता है।
 
-पार्सरों को पथ चाहिए; Juntei पार्सरों द्वारा पढ़ी जाने वाली फ़ाइलों को सीमित बफ़र से निजी अस्थायी स्थान में कॉपी करता है: रजिस्ट्री हाइव और उनके ट्रांज़ैक्शन लॉग, NTFS मेटाडेटा फ़ाइलें, डेटाबेस, Prefetch फ़ाइलें, शॉर्टकट, Jump List, Outlook फ़ाइलें, PSReadLine इतिहास फ़ाइलें, रीसायकल बिन की इंडेक्स फ़ाइलें, RDP बिटमैप कैश, Defender पहचान इतिहास फ़ाइलें और Defender क्वारंटीन फ़ोल्डर। ESE डेटाबेस के पास मौजूद ट्रांज़ैक्शन लॉग और चेकपॉइंट फ़ाइलें उसके साथ कॉपी की जाती हैं, ताकि dirty डेटाबेस अपने लॉग रीप्ले करके पढ़ा जाए ([ESE लॉग रीप्ले](ese-recover.md) देखें)। बाकी हर फ़ाइल अपने मूल संशोधन समय वाली खाली प्लेसहोल्डर बनती है, इसलिए डायरेक्टरी और पथ डिस्क जैसे ही दिखते हैं। persistence-hunter किसी प्लेसहोल्डर की सामग्री इमेज से तभी पढ़ता है जब उसे ज़रूरत हो, जैसे किसी परसिस्टेंस प्रविष्टि द्वारा संदर्भित निष्पादन योग्य फ़ाइल। **परिणामों के अलावा कॉपी की गई फ़ाइलों के लिए पर्याप्त स्थान रखें।** समर्थित होने पर शून्य क्षेत्रों को स्पार्स रूप में लिखा जाता है। नाम, संरचना, हार्ड लिंक और संशोधन समय सुरक्षित रहते हैं। LNK और Jump List के स्रोत समय मूल NTFS मेटाडेटा स्नैपशॉट से आते हैं, अस्थायी फ़ाइलों से नहीं। पार्सर त्रुटियों सहित सामान्य समापन प्रतियाँ हटाता है; जबरन समाप्ति उन्हें छोड़ सकती है। स्रोत केवल पढ़ने योग्य रहता है; लंबित VHDX लॉग सिर्फ़ मेमोरी में लागू होते हैं।
+पार्सरों को पथ चाहिए; Juntei पार्सरों द्वारा पढ़ी जाने वाली फ़ाइलों को सीमित बफ़र से निजी अस्थायी स्थान में कॉपी करता है: रजिस्ट्री हाइव और उनके ट्रांज़ैक्शन लॉग, NTFS मेटाडेटा फ़ाइलें, डेटाबेस, Prefetch फ़ाइलें, शॉर्टकट, Jump List, Outlook फ़ाइलें, PSReadLine इतिहास फ़ाइलें, रीसायकल बिन की इंडेक्स फ़ाइलें, RDP बिटमैप कैश, रिमोट एक्सेस टूल लॉग, Defender पहचान इतिहास फ़ाइलें और Defender क्वारंटीन फ़ोल्डर। ESE डेटाबेस के पास मौजूद ट्रांज़ैक्शन लॉग और चेकपॉइंट फ़ाइलें उसके साथ कॉपी की जाती हैं, ताकि dirty डेटाबेस अपने लॉग रीप्ले करके पढ़ा जाए ([ESE लॉग रीप्ले](ese-recover.md) देखें)। बाकी हर फ़ाइल अपने मूल संशोधन समय वाली खाली प्लेसहोल्डर बनती है, इसलिए डायरेक्टरी और पथ डिस्क जैसे ही दिखते हैं। persistence-hunter किसी प्लेसहोल्डर की सामग्री इमेज से तभी पढ़ता है जब उसे ज़रूरत हो, जैसे किसी परसिस्टेंस प्रविष्टि द्वारा संदर्भित निष्पादन योग्य फ़ाइल। **परिणामों के अलावा कॉपी की गई फ़ाइलों के लिए पर्याप्त स्थान रखें।** समर्थित होने पर शून्य क्षेत्रों को स्पार्स रूप में लिखा जाता है। नाम, संरचना, हार्ड लिंक और संशोधन समय सुरक्षित रहते हैं। LNK और Jump List के स्रोत समय मूल NTFS मेटाडेटा स्नैपशॉट से आते हैं, अस्थायी फ़ाइलों से नहीं। पार्सर त्रुटियों सहित सामान्य समापन प्रतियाँ हटाता है; जबरन समाप्ति उन्हें छोड़ सकती है। स्रोत केवल पढ़ने योग्य रहता है; लंबित VHDX लॉग सिर्फ़ मेमोरी में लागू होते हैं।
 
 होस्ट खोज, CSV/JSON/JSONL और `-j` सामान्य पाइपलाइन इस्तेमाल करते हैं। `manifest.json` का `Image` मूल इमेज बताता है; `EvidenceRoot` अंदर का सापेक्ष पथ बताता है। पढ़ने की त्रुटियाँ और असुरक्षित नाम `ImageErrors` तथा `manifest.csv` की असफल पंक्तियों में दर्ज होते हैं। पढ़े जा सकने वाले परिणाम सुरक्षित रहते हैं; अधूरा इनपुट कोड 1 देता है। खतरनाक या अस्पष्ट नाम बदले नहीं जाते। ऊपर बताए गए डायरेक्टरी इंडेक्स के अलावा, नामित NTFS स्ट्रीम, जैसे वैकल्पिक डेटा स्ट्रीम `Zone.Identifier`, निकाली नहीं जातीं; सामान्य फ़ाइलों के रूप में एकत्र आर्टिफ़ैक्ट उपलब्ध रहते हैं।
 
@@ -187,6 +187,8 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - Recycle Bin: deleted items के मूल paths, sizes, deletion times और users
 - RDP bitmap caches: उपयोगकर्ता द्वारा देखी गई remote screens के tiles, हर cache file की collage
   image के साथ
+- AnyDesk, TeamViewer, Splashtop और RustDesk logs: connections, session requests, remote IDs और
+  addresses, authentications, file transfers और session ends
 - ShimCache
 - Persistence Hunter (allow/block profiles के साथ 131 cross-source persistence checks)
 - Defender detection history: हर detection उसके status, user, process और resources के साथ,
@@ -322,6 +324,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -396,7 +400,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | Network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications |
-| `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति |
+| `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; AnyDesk, TeamViewer, Splashtop और RustDesk logs; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache |
 | `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
 | `Registry` | सामान्य hive keys और values, recover किए गए records सहित |
@@ -418,7 +422,7 @@ Amcache और Jump Lists प्रत्येक के लिए उनकी
 Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` और
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` और
 `DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` और `Registry-SystemInfo.csv` शामिल हैं।
 सामान्य hive keys और values `Registry-Dump.csv` में होते हैं। Amcache tables

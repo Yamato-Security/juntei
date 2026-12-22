@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 يتعرّف `--image-layout auto` على القرص بوجود مجلد `Windows` في الجذر وغياب علامات حاوية الجمع. للمجموعات المنطقية، بما فيها المفكوكة في الجذر مباشرة، يقرأ `--image-layout collection` الفهارس المصدّرة فقط. يقرأ `--image-layout disk` فهارس القرص الأصلية وينتهي مسار المصدر بـ `:$INDEX_ALLOCATION:$I30`.
 
-تحتاج المحللات إلى مسارات، لذلك ينسخ Juntei الملفات التي تقرؤها المحللات إلى مساحة مؤقتة خاصة بمخازن قراءة محدودة: خلايا السجل وسجلات معاملاتها، وملفات بيانات NTFS الوصفية، وقواعد البيانات، وملفات Prefetch، والاختصارات، وJump Lists، وملفات Outlook، وملفات سجل PSReadLine، وملفات الفهرس في سلة المحذوفات، وذاكرات التخزين المؤقت لصور RDP النقطية، وملفات سجل اكتشافات Defender، ومجلدات العزل في Defender. وتُنسخ سجلات المعاملات وملفات نقاط التحقق الموجودة بجانب قاعدة بيانات ESE معها، كي تُقرأ قاعدة البيانات غير المتسقة بعد إعادة تشغيل سجلاتها (راجع [إعادة تشغيل سجلات ESE](ese-recover.md)). يصبح كل ملف آخر عنصراً نائباً فارغاً يحتفظ بوقت تعديله الأصلي، فتبدو المجلدات والمسارات كما هي على القرص. لا يقرأ persistence-hunter محتوى العنصر النائب من الصورة إلا عند الحاجة، مثل ملف تنفيذي يشير إليه إدخال استمرارية. **وفّر مساحة للملفات المنسوخة** إضافة إلى النتائج. تُكتب مناطق الأصفار كفجوات حيثما أمكن. تُحفظ الأسماء والبنية والروابط الصلبة وأوقات التعديل. تأتي أوقات مصادر LNK وJump Lists من لقطة بيانات NTFS الأصلية لا من النسخ المؤقتة. يحذف الانتهاء الطبيعي، بما فيه أخطاء المحللات، النسخ؛ وقد يتركها الإنهاء القسري. المصدر للقراءة فقط وتُطبّق سجلات VHDX المعلقة في الذاكرة وحدها.
+تحتاج المحللات إلى مسارات، لذلك ينسخ Juntei الملفات التي تقرؤها المحللات إلى مساحة مؤقتة خاصة بمخازن قراءة محدودة: خلايا السجل وسجلات معاملاتها، وملفات بيانات NTFS الوصفية، وقواعد البيانات، وملفات Prefetch، والاختصارات، وJump Lists، وملفات Outlook، وملفات سجل PSReadLine، وملفات الفهرس في سلة المحذوفات، وذاكرات التخزين المؤقت لصور RDP النقطية، وسجلات أدوات الوصول عن بُعد، وملفات سجل اكتشافات Defender، ومجلدات العزل في Defender. وتُنسخ سجلات المعاملات وملفات نقاط التحقق الموجودة بجانب قاعدة بيانات ESE معها، كي تُقرأ قاعدة البيانات غير المتسقة بعد إعادة تشغيل سجلاتها (راجع [إعادة تشغيل سجلات ESE](ese-recover.md)). يصبح كل ملف آخر عنصراً نائباً فارغاً يحتفظ بوقت تعديله الأصلي، فتبدو المجلدات والمسارات كما هي على القرص. لا يقرأ persistence-hunter محتوى العنصر النائب من الصورة إلا عند الحاجة، مثل ملف تنفيذي يشير إليه إدخال استمرارية. **وفّر مساحة للملفات المنسوخة** إضافة إلى النتائج. تُكتب مناطق الأصفار كفجوات حيثما أمكن. تُحفظ الأسماء والبنية والروابط الصلبة وأوقات التعديل. تأتي أوقات مصادر LNK وJump Lists من لقطة بيانات NTFS الأصلية لا من النسخ المؤقتة. يحذف الانتهاء الطبيعي، بما فيه أخطاء المحللات، النسخ؛ وقد يتركها الإنهاء القسري. المصدر للقراءة فقط وتُطبّق سجلات VHDX المعلقة في الذاكرة وحدها.
 
 يستخدم اكتشاف الأجهزة وCSV/JSON/JSONL و`-j` مسار المعالجة المعتاد. يحدد `Image` في `manifest.json` الصورة الأصلية، ويحدد `EvidenceRoot` المسار النسبي داخلها. تُسجّل أخطاء القراءة والأسماء غير الآمنة في `ImageErrors` وصفوف الفشل في `manifest.csv`. تُحفظ النتائج المقروءة ويُرجع الإدخال غير المكتمل الرمز 1. لا تُعاد تسمية الأسماء الخطرة أو الملتبسة. باستثناء فهارس المجلدات الموضحة أعلاه، لا تُستخرج تدفقات NTFS المسماة مثل تدفق البيانات البديل `Zone.Identifier`؛ وتبقى الآثار المجموعة كملفات عادية متاحة.
 
@@ -187,6 +187,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - سلة المحذوفات: المسارات الأصلية للعناصر المحذوفة وأحجامها وأوقات حذفها ومستخدموها
 - ذاكرات التخزين المؤقت لصور RDP النقطية: مربعات الشاشات البعيدة التي رآها المستخدم، مع صورة مجمّعة
   (collage) لكل ملف من ملفات ذاكرة التخزين المؤقت
+- سجلات AnyDesk وTeamViewer وSplashtop وRustDesk: الاتصالات، وطلبات الجلسات، والمعرّفات والعناوين
+  البعيدة، والمصادقات، وعمليات نقل الملفات، ونهايات الجلسات
 - ShimCache
 - Persistence Hunter ‏(131 فحصًا للاستمرارية عبر المصادر مع ملفات تعريف السماح/الحظر)
 - سجل اكتشافات Defender: كل اكتشاف مع حالته ومستخدمه وعمليته وموارده، بما في ذلك التهديدات التي لم
@@ -321,6 +323,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -395,7 +399,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `FileExistence` | Amcache، سلة المحذوفات، ShimCache، فهرس Windows Search |
 | `FileSystem` | `$Boot`، `$I30`، `$LogFile`، `$MFT`، `$Secure:$SDS`، دفتر يومية USN |
 | `NetworkActivity` | ملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية |
-| `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال |
+| `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال |
 | `Persistence` | تكوين الإقلاع (BCD)، والتشغيل التلقائي عبر سجل Windows، والخدمات، وTaskCache |
 | `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist، والمخطط الزمني لـ Windows ‏(`ActivitiesCache.db`) |
 | `Registry` | مفاتيح الخلايا وقيمها العامة، بما في ذلك السجلات المستعادة |
@@ -417,7 +421,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 أسماء ملفات CSV الافتراضية هي `Registry-SAM.csv`، `LNK.csv`، `RecycleBin.csv`، `RdpCache.csv`، `Registry-RecentDocs.csv`، `Registry-ShimCache.csv`، `LogFile.csv`،
 `I30.csv`، `MFT.csv`، `UsnJournal.csv`، `Boot.csv`، `SecureSDS.csv`، `Registry-Networks.csv`، `Registry-Persistence.csv`، `Registry-Services.csv`، `Registry-TaskCache.csv`، `Registry-BCD.csv`،
 `Registry-SecuritySettings.csv`،
-`PrefetchTimeline.csv`، `Prefetch.csv`، `Registry-UserAssist.csv`، `Registry-AppCompat.csv`، `Registry-Office.csv`، `Registry-FeatureUsage.csv`، `Registry-AppHistory.csv`، `Registry-MRU.csv`، `Registry-SystemInfo.csv`، `Registry-RemoteAccess.csv`، `Registry-OpenSaveMRU.csv`، `Registry-InstalledPrograms.csv`، `Registry-BAM.csv`، `Registry-MuiCache.csv`، `Registry-ShellBags.csv`، `Registry-USB.csv`، `Registry-SecuritySettings.csv`، `Registry-AuditPolicy.csv`، `Registry-Dump.csv`،
+`PrefetchTimeline.csv`، `Prefetch.csv`، `Registry-UserAssist.csv`، `Registry-AppCompat.csv`، `Registry-Office.csv`، `Registry-FeatureUsage.csv`، `Registry-AppHistory.csv`، `Registry-MRU.csv`، `Registry-SystemInfo.csv`، `Registry-RemoteAccess.csv`، `RemoteAccessLogs.csv`، `Registry-OpenSaveMRU.csv`، `Registry-InstalledPrograms.csv`، `Registry-BAM.csv`، `Registry-MuiCache.csv`، `Registry-ShellBags.csv`، `Registry-USB.csv`، `Registry-SecuritySettings.csv`، `Registry-AuditPolicy.csv`، `Registry-Dump.csv`،
 `DefenderHistory.csv`، و`DefenderQuarantine.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
 `Registry-ShimCache.csv` و`Registry-UserAssist.csv` و`Registry-BAM.csv` و`Registry-SystemInfo.csv`.
 وتوجد مفاتيح الخلايا وقيمها العامة في `Registry-Dump.csv`. وجداول Amcache هي

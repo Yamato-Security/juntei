@@ -106,6 +106,10 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) は、Sootmark の [defender](https://github.com/Sootmark/defender) クレートの保守フォークです。パーサーのテスト ツールによって Defender の形式で書き込まれた隔離フォルダーは、独立した `dissect.target` 隔離リーダーによって一貫してデコードされます。
 
+## リモートアクセスツールのログ { #remote-access-tool-logs }
+
+`parse-file remote-access` は、ツールのテキスト ログを独自に読み取ります。DLEAPP のラボ データにある Windows 11 上の AnyDesk 9.8.3 と Ubuntu 上の AnyDesk 8.1.0 では、DLEAPP が期待するすべての接続行、転送行、トレース イベントが、同じ行と時刻で得られました。異なるのは 2 つのコマンドラインだけで、その差は Juntei が削除する末尾の空白です。plaso のテスト ファイルにある TeamViewer 15.50.5 では、接続リストから plaso と同じ値が、ログから plaso と同じ 1,013 個のエントリが得られました。ログの `Start:` 行のオフセットで変換すると、ログにあるセッションは着信接続の開始と終了に一致します。テストでは、同じ要求について、AnyDesk の接続リストをトレースとも照合しています。
+
 ## レジストリ由来のアーティファクト { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) は、割り当てられたキー、値、ダーティ ハイブ トランザクション リプレイ、フリーセル リカバリ、セル スラック、ハイブ ビンを超えたデータ、およびリプレイによって削除または置換されたレコードについて [yarp](https://github.com/msuhanov/yarp) と比較されます。アーティファクト固有の比較には次のものが含まれます。

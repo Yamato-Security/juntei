@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 Bei `--image-layout auto` erkennt Juntei Datenträger an `Windows` im Stammverzeichnis ohne Sammlungsmerkmale. Für logische Sammlungen, auch mit flacher Struktur, liest `--image-layout collection` nur exportierte Indizes. `--image-layout disk` liest die nativen Indizes; deren Quellpfad endet auf `:$INDEX_ALLOCATION:$I30`.
 
-Die Parser benötigen Dateipfade. Daher kopiert Juntei die Dateien, die die Parser lesen, mit begrenzten Puffern in ein privates temporäres Verzeichnis: Registry-Hives und ihre Transaktionsprotokolle, NTFS-Metadatendateien, Datenbanken, Prefetch-Dateien, Verknüpfungen, Sprunglisten, Outlook-Dateien, PSReadLine-Verlaufsdateien, Indexdateien des Papierkorbs, RDP-Bitmap-Caches, Dateien des Defender-Erkennungsverlaufs und Defender-Quarantäneordner. Die Transaktionsprotokolle und Checkpoint-Dateien neben einer ESE-Datenbank werden mit ihr kopiert, sodass eine „dirty“ Datenbank mit eingespielten Protokollen gelesen wird (siehe [ESE-Log-Wiedergabe](ese-recover.md)). Jede andere Datei wird ein leerer Platzhalter mit ihrer ursprünglichen Änderungszeit, sodass Verzeichnisse und Pfade wie auf dem Datenträger aussehen. persistence-hunter liest den Inhalt eines Platzhalters nur bei Bedarf aus dem Abbild, etwa eine ausführbare Datei, auf die ein Persistenzeintrag verweist. **Es muss Platz für die kopierten Dateien vorhanden sein**, zusätzlich zu den Ergebnissen. Nullbereiche werden, soweit unterstützt, als Löcher geschrieben. Namen, Struktur, Hardlinks und Änderungszeiten bleiben erhalten. LNK- und Sprunglisten-Quellzeiten stammen aus einem Snapshot der ursprünglichen NTFS-Metadaten, niemals aus den temporären Dateien. Regulärer Abschluss, auch mit Parserfehlern, entfernt die Kopien; erzwungene Beendigung kann sie zurücklassen. Die Quelle bleibt schreibgeschützt; ausstehende VHDX-Logs werden nur im Speicher angewendet.
+Die Parser benötigen Dateipfade. Daher kopiert Juntei die Dateien, die die Parser lesen, mit begrenzten Puffern in ein privates temporäres Verzeichnis: Registry-Hives und ihre Transaktionsprotokolle, NTFS-Metadatendateien, Datenbanken, Prefetch-Dateien, Verknüpfungen, Sprunglisten, Outlook-Dateien, PSReadLine-Verlaufsdateien, Indexdateien des Papierkorbs, RDP-Bitmap-Caches, Protokolle von Fernzugriffstools, Dateien des Defender-Erkennungsverlaufs und Defender-Quarantäneordner. Die Transaktionsprotokolle und Checkpoint-Dateien neben einer ESE-Datenbank werden mit ihr kopiert, sodass eine „dirty“ Datenbank mit eingespielten Protokollen gelesen wird (siehe [ESE-Log-Wiedergabe](ese-recover.md)). Jede andere Datei wird ein leerer Platzhalter mit ihrer ursprünglichen Änderungszeit, sodass Verzeichnisse und Pfade wie auf dem Datenträger aussehen. persistence-hunter liest den Inhalt eines Platzhalters nur bei Bedarf aus dem Abbild, etwa eine ausführbare Datei, auf die ein Persistenzeintrag verweist. **Es muss Platz für die kopierten Dateien vorhanden sein**, zusätzlich zu den Ergebnissen. Nullbereiche werden, soweit unterstützt, als Löcher geschrieben. Namen, Struktur, Hardlinks und Änderungszeiten bleiben erhalten. LNK- und Sprunglisten-Quellzeiten stammen aus einem Snapshot der ursprünglichen NTFS-Metadaten, niemals aus den temporären Dateien. Regulärer Abschluss, auch mit Parserfehlern, entfernt die Kopien; erzwungene Beendigung kann sie zurücklassen. Die Quelle bleibt schreibgeschützt; ausstehende VHDX-Logs werden nur im Speicher angewendet.
 
 Hosterkennung, CSV/JSON/JSONL und `-j` nutzen dieselbe Verarbeitung wie normale Beweisverzeichnisse. `Image` in `manifest.json` bezeichnet das Originalimage, `EvidenceRoot` den internen relativen Pfad. Lesefehler und unsichere Namen erscheinen in `ImageErrors` sowie Fehlerzeilen von `manifest.csv`. Lesbare Ergebnisse bleiben erhalten; unvollständige Eingaben ergeben Exitcode 1. Unsichere oder mehrdeutige Namen werden nicht umbenannt. Außer den oben genannten Verzeichnisindizes werden benannte NTFS-Streams wie der alternative Datenstrom `Zone.Identifier` nicht extrahiert; als normale Dateien gesammelte Artefakte bleiben verfügbar.
 
@@ -185,6 +185,8 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 - Papierkorb: ursprüngliche Pfade, Größen, Löschzeiten und Benutzer gelöschter Elemente
 - RDP-Bitmap-Caches: die Kacheln der entfernten Bildschirme, die ein Benutzer gesehen hat, mit einem Collagebild
   jeder Cachedatei
+- Protokolle von AnyDesk, TeamViewer, Splashtop und RustDesk: Verbindungen, Sitzungsanfragen, Remote-IDs und -Adressen,
+  Authentifizierungen, Dateiübertragungen und Sitzungsenden
 - ShimCache
 - Persistence Hunter (131 quellenübergreifende Persistenzprüfungen mit Allow-/Block-Profilen)
 - Defender-Erkennungsverlauf: jede Erkennung mit Status, Benutzer, Prozess und Ressourcen,
@@ -320,6 +322,8 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -394,7 +398,7 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 | `FileExistence` | Amcache, Papierkorb, ShimCache, Windows-Search-Index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN-Journal |
 | `NetworkActivity` | Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen; SRUM-Verbindungen, -Datenverkehr und -Push-Benachrichtigungen |
-| `LateralMovement` | Ausgehende Remotedesktop-, PuTTY- und WinSCP-Verbindungen der Benutzer, zugeordnete Laufwerke und Freigaben; RDP-Bitmap-Caches (die Kacheln der entfernten Bildschirme); Benutzerzugriffsprotokollierung (die Clients der Rollen eines Servers); Gruppenrichtlinien aus der `ntds.dit` und SYSVOL eines Domänencontrollers |
+| `LateralMovement` | Ausgehende Remotedesktop-, PuTTY- und WinSCP-Verbindungen der Benutzer, zugeordnete Laufwerke und Freigaben; Protokolle von AnyDesk, TeamViewer, Splashtop und RustDesk; RDP-Bitmap-Caches (die Kacheln der entfernten Bildschirme); Benutzerzugriffsprotokollierung (die Clients der Rollen eines Servers); Gruppenrichtlinien aus der `ntds.dit` und SYSVOL eines Domänencontrollers |
 | `Persistence` | Startkonfiguration (BCD), Registry-Autostarts, Dienste, TaskCache |
 | `ProcessExecution` | Anwendungskompatibilität, BAM und DAM, FeatureUsage und angeheftete Elemente, MuiCache, Prefetch, Prefetch-Zeitleiste, SRUM-Anwendungs-/CPU-Aktivität, UserAssist, Windows-Zeitachse (`ActivitiesCache.db`) |
 | `Registry` | Allgemeine Hive-Schlüssel und -Werte, einschließlich wiederhergestellter Datensätze |
@@ -416,7 +420,7 @@ Datei `SystemInformation/SRUM-logs.txt`. Es werden keine Unterverzeichnisse `log
 Die standardmäßigen CSV-Dateinamen sind `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` und
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` und
 `DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Aus der Registry abgeleitete Tabellen verwenden das Präfix `Registry-`, darunter
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` und `Registry-SystemInfo.csv`.
 Allgemeine Hive-Schlüssel und -Werte stehen in `Registry-Dump.csv`. Die Amcache-Tabellen sind

@@ -77,6 +77,10 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   publiknya.
 - **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` dan INFO2 Recycle Bin, bersama
   dokumentasi kedua format tersebut dalam **dtformats** milik libyal.
+- **DLEAPP** milik Alexis Brignoni menyediakan log lab AnyDesk beserta hasil yang diharapkan serta encoding dan
+  jam yang telah diukur. Parser TeamViewer dan berkas uji milik **Plaso**, artikel Synacktiv *Legitimate RATs*
+  beserta cuplikan log lab-nya di DFIR Artifact Museum, dan plugin akses jarak jauh **dissect.target** milik
+  Fox-IT menjadi referensi untuk log AnyDesk, TeamViewer, Splashtop, dan RustDesk.
 - **bmc-tools** milik ANSSI beserta buletin CERT-FR-nya tentang format tersebut, **RdpCacheStitcher**
   milik BSI, artefak RDPCache milik **Velociraptor**, dan plugin RDP cache milik **dissect.target**
   menjadi referensi untuk cache bitmap RDP, bersama persistent bitmap cache dan dekoder interleaved

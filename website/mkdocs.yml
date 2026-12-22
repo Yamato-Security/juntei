@@ -166,6 +166,7 @@ plugins:
         Networks: ネットワーク
         Lateral Movement: 横展開
         Remote Access (User Side): リモートアクセス (ユーザー側)
+        Remote Access Tool Logs: リモートアクセスツールのログ
         Group Policy Analysis: "グループ ポリシーの分析"
         Group Policy in Active Directory: "Active Directory のグループ ポリシー"
         User Access Logging (UAL): ユーザーアクセスログ (UAL)
@@ -251,6 +252,7 @@ plugins:
         Networks: 網路
         Lateral Movement: 橫向移動
         Remote Access (User Side): 遠端存取（使用者端）
+        Remote Access Tool Logs: 遠端存取工具記錄檔
         Group Policy Analysis: "群組原則分析"
         Group Policy in Active Directory: "Active Directory 中的群組原則"
         User Access Logging (UAL): 使用者存取記錄 (UAL)
@@ -353,6 +355,7 @@ plugins:
         Networks: 네트워크
         Lateral Movement: 측면 이동
         Remote Access (User Side): 원격 액세스 (사용자 측)
+        Remote Access Tool Logs: 원격 액세스 도구 로그
         Group Policy Analysis: "그룹 정책 분석"
         Group Policy in Active Directory: "Active Directory의 그룹 정책"
         User Access Logging (UAL): 사용자 액세스 로깅 (UAL)
@@ -455,6 +458,7 @@ plugins:
         Networks: Netzwerke
         Lateral Movement: Laterale Bewegung
         Remote Access (User Side): Fernzugriff (Benutzerseite)
+        Remote Access Tool Logs: Protokolle von Fernzugriffstools
         Group Policy Analysis: "Gruppenrichtlinienanalyse"
         Group Policy in Active Directory: "Gruppenrichtlinien in Active Directory"
         User Access Logging (UAL): Benutzerzugriffsprotokollierung (UAL)
@@ -557,6 +561,7 @@ plugins:
         Networks: Ağlar
         Lateral Movement: Yanal Hareket
         Remote Access (User Side): Uzaktan Erişim (Kullanıcı Tarafı)
+        Remote Access Tool Logs: Uzaktan Erişim Aracı Günlükleri
         Group Policy Analysis: "Grup İlkesi Analizi"
         Group Policy in Active Directory: "Active Directory'de Grup İlkesi"
         User Access Logging (UAL): Kullanıcı Erişim Günlüğü (UAL)
@@ -659,6 +664,7 @@ plugins:
         Networks: Réseaux
         Lateral Movement: Déplacement latéral
         Remote Access (User Side): Accès à distance (côté utilisateur)
+        Remote Access Tool Logs: Journaux des outils d'accès à distance
         Group Policy Analysis: "Analyse des stratégies de groupe"
         Group Policy in Active Directory: "Stratégies de groupe dans Active Directory"
         User Access Logging (UAL): Journalisation des accès utilisateur (UAL)
@@ -761,6 +767,7 @@ plugins:
         Networks: Redes
         Lateral Movement: Movimiento lateral
         Remote Access (User Side): Acceso remoto (lado del usuario)
+        Remote Access Tool Logs: Registros de herramientas de acceso remoto
         Group Policy Analysis: "Análisis de directivas de grupo"
         Group Policy in Active Directory: "Directivas de grupo en Active Directory"
         User Access Logging (UAL): Registro de acceso de usuarios (UAL)
@@ -863,6 +870,7 @@ plugins:
         Networks: Redes
         Lateral Movement: Movimentação lateral
         Remote Access (User Side): Acesso remoto (lado do usuário)
+        Remote Access Tool Logs: Logs de ferramentas de acesso remoto
         Group Policy Analysis: "Análise de Política de Grupo"
         Group Policy in Active Directory: "Política de Grupo no Active Directory"
         User Access Logging (UAL): Registro de acesso do usuário (UAL)
@@ -965,6 +973,7 @@ plugins:
         Networks: Мережі
         Lateral Movement: Латеральне переміщення
         Remote Access (User Side): Віддалений доступ (з боку користувача)
+        Remote Access Tool Logs: Журнали засобів віддаленого доступу
         Group Policy Analysis: "Аналіз групових політик"
         Group Policy in Active Directory: "Групові політики в Active Directory"
         User Access Logging (UAL): Журналювання доступу користувачів (UAL)
@@ -1067,6 +1076,7 @@ plugins:
         Networks: नेटवर्क
         Lateral Movement: लैटरल मूवमेंट
         Remote Access (User Side): रिमोट एक्सेस (उपयोगकर्ता पक्ष)
+        Remote Access Tool Logs: रिमोट एक्सेस टूल लॉग
         Group Policy Analysis: "समूह नीति विश्लेषण"
         Group Policy in Active Directory: "Active Directory में समूह नीति"
         User Access Logging (UAL): उपयोगकर्ता एक्सेस लॉगिंग (UAL)
@@ -1169,6 +1179,7 @@ plugins:
         Networks: Jaringan
         Lateral Movement: Pergerakan lateral
         Remote Access (User Side): Akses jarak jauh (sisi pengguna)
+        Remote Access Tool Logs: Log alat akses jarak jauh
         Group Policy Analysis: "Analisis Kebijakan Grup"
         Group Policy in Active Directory: "Kebijakan Grup di Active Directory"
         User Access Logging (UAL): Pencatatan Akses Pengguna (UAL)
@@ -1271,6 +1282,7 @@ plugins:
         Networks: ကွန်ရက်များ
         Lateral Movement: ကွန်ရက်အတွင်း ဘေးတိုက်ရွေ့လျားမှု
         Remote Access (User Side): အဝေးမှ ဝင်ရောက်မှု (အသုံးပြုသူဘက်)
+        Remote Access Tool Logs: အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ
         Group Policy Analysis: "Group Policy ခွဲခြမ်းစိတ်ဖြာမှု"
         Group Policy in Active Directory: "Active Directory ရှိ Group Policy"
         User Access Logging (UAL): အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)
@@ -1373,6 +1385,7 @@ plugins:
         Networks: เครือข่าย
         Lateral Movement: การเคลื่อนย้ายภายในเครือข่าย
         Remote Access (User Side): การเข้าถึงระยะไกล (ฝั่งผู้ใช้)
+        Remote Access Tool Logs: บันทึกของเครื่องมือเข้าถึงระยะไกล
         Group Policy Analysis: "การวิเคราะห์นโยบายกลุ่ม"
         Group Policy in Active Directory: "นโยบายกลุ่มใน Active Directory"
         User Access Logging (UAL): การบันทึกการเข้าถึงของผู้ใช้ (UAL)
@@ -1475,6 +1488,7 @@ plugins:
         Networks: الشبكات
         Lateral Movement: الحركة الجانبية
         Remote Access (User Side): الوصول عن بُعد (جهة المستخدم)
+        Remote Access Tool Logs: سجلات أدوات الوصول عن بُعد
         Group Policy Analysis: "تحليل نهج المجموعة"
         Group Policy in Active Directory: "نهج المجموعة في Active Directory"
         User Access Logging (UAL): تسجيل وصول المستخدمين (UAL)
@@ -1602,6 +1616,7 @@ nav:
           - Networks: artifacts/networks.md
       - Lateral Movement:
           - Remote Access (User Side): artifacts/remote-access.md
+          - Remote Access Tool Logs: artifacts/remote-access-logs.md
           - User Access Logging (UAL): artifacts/ual.md
           - RDP Bitmap Cache: artifacts/rdp-cache.md
           - Group Policy in Active Directory: artifacts/group-policy-ad.md

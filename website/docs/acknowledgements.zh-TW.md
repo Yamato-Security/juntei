@@ -71,6 +71,10 @@ Juntei 中；授權條款請參閱各專案。
   dissect.database 則提供了獨立的讀取結果；DFIR Artifact Museum 提供了其公開的測試資料庫。
 - Abel Cheung 的 **rifiuti2** 是資源回收筒 `$I` 檔案與 INFO2 的參考依據，libyal 的 **dtformats**
   文件則說明了這兩種格式。
+- Alexis Brignoni 的 **DLEAPP** 提供了附有預期結果的 AnyDesk 實驗室記錄檔，以及實測的編碼與時鐘。
+  **Plaso** 的 TeamViewer 剖析器與測試檔案、Synacktiv 的文章 *Legitimate RATs* 及其收錄於
+  DFIR Artifact Museum 的實驗室記錄檔摘錄，以及 Fox-IT 的 **dissect.target** 遠端存取外掛程式，是
+  AnyDesk、TeamViewer、Splashtop 與 RustDesk 記錄檔的參考依據。
 - ANSSI 的 **bmc-tools** 及其關於此格式的 CERT-FR 公告、BSI 的 **RdpCacheStitcher**、**Velociraptor** 的
   RDPCache 跡證定義，以及 **dissect.target** 的 RDP 快取外掛程式，是 RDP 點陣圖快取的參考依據；
   **FreeRDP** 的持續性點陣圖快取與交錯式 RLE 解碼器亦然。

@@ -270,6 +270,16 @@ carpeta de cuarentena escrita en el formato de Defender por las herramientas de 
 analizador se decodifica de forma coherente con el lector de cuarentena independiente de
 `dissect.target`.
 
+## Registros de herramientas de acceso remoto { #remote-access-tool-logs }
+
+`parse-file remote-access` lee por sí mismo los registros de texto de las herramientas. AnyDesk 9.8.3 en Windows 11 y
+AnyDesk 8.1.0 en Ubuntu, de los datos de laboratorio de DLEAPP, produjeron todas las filas de conexión, filas de
+transferencia y eventos de traza que DLEAPP espera, en las mismas líneas y con las mismas horas; solo dos líneas de
+comandos difieren, por el espacio final que Juntei elimina. Las listas de conexiones de TeamViewer 15.50.5, de los
+archivos de prueba de plaso, dieron los valores de plaso, y su registro dio las 1013 entradas de plaso; convertida con el
+desfase de sus líneas `Start:`, la sesión del registro coincide con el inicio y el final de la conexión entrante. Las
+pruebas también cotejan la lista de conexiones de AnyDesk con sus trazas para las mismas solicitudes.
+
 ## Artefactos derivados del Registro { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) se compara con

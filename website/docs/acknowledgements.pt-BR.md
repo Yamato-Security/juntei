@@ -81,6 +81,11 @@ cada projeto para conhecer sua licença.
   Museum forneceu seus bancos de dados de teste públicos.
 - O **rifiuti2**, de Abel Cheung, serviu de referência para os arquivos `$I` e o INFO2 da Lixeira, junto com a
   documentação **dtformats** da libyal sobre os dois formatos.
+- O **DLEAPP**, de Alexis Brignoni, forneceu logs de laboratório do AnyDesk com os resultados esperados e com as
+  codificações e os relógios medidos. Os analisadores de TeamViewer e os arquivos de teste do **Plaso**, o artigo
+  *Legitimate RATs* da Synacktiv, com os trechos dos logs do seu laboratório no DFIR Artifact Museum, e os plugins
+  de acesso remoto do **dissect.target** da Fox-IT serviram de referência para os logs do AnyDesk, TeamViewer,
+  Splashtop e RustDesk.
 - O **bmc-tools** da ANSSI e seu boletim do CERT-FR sobre o formato, o **RdpCacheStitcher** do BSI, o artefato
   RDPCache do **Velociraptor** e o plugin de cache RDP do **dissect.target** serviram de referência para os caches
   de bitmaps do RDP, junto com o cache persistente de bitmaps e o decodificador de RLE intercalado do **FreeRDP**.

@@ -1,7 +1,7 @@
 # 檔案命令 { #file-commands }
 
 `parse-file` 處理特定跡證的檔案：Prefetch、捷徑、Jump Lists、Defender 偵測歷程記錄與隔離資料、PowerShell 歷程記錄、
-Outlook 的 PST、OST、MSG 與 OFT 檔案，以及資源回收筒的索引檔案。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
+Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案，以及 AnyDesk、TeamViewer、Splashtop 與 RustDesk 的記錄檔。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
 二進位配置。兩者都屬於同一個跡證命令。
 
 ```text
@@ -24,6 +24,7 @@ Commands:
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
+  remote-access        Parse AnyDesk, TeamViewer, Splashtop and RustDesk logs
 
 Options:
   -h, --help  Print help
@@ -406,3 +407,42 @@ juntei parse-file recycle-bin -f '$IABC123.docx' -t jsonl | jq .
 ```
 
 請參閱 [資源回收筒](../artifacts/recycle-bin.md)。
+
+## `parse-file remote-access` { #parse-file-remote-access }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file remote-access <INPUT> [OPTIONS]
+
+Read connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,
+Connections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),
+and the logs in a RustDesk folder.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  -f, --file <FILE>      File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
+  -a, --all-lines        Include every log line, not only connections, sessions, addresses and file transfers
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file remote-access -d evidence/ -o remote-access-logs.csv
+juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt" -t jsonl
+```
+
+每個連線、工作階段要求、遠端 ID 或位址、驗證、檔案傳輸與工作階段結束各產生一筆記錄，每筆記錄都附有依原樣
+寫入的該行與時間，以及其 UTC 時間的依據。請參閱 [遠端存取工具記錄檔](../artifacts/remote-access-logs.md)。

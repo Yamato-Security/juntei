@@ -262,6 +262,16 @@ gepflegter Fork des Crates
 geschrieben haben, wird vom unabhängigen Quarantäne-Reader von
 `dissect.target` übereinstimmend dekodiert.
 
+## Protokolle von Fernzugriffstools { #remote-access-tool-logs }
+
+`parse-file remote-access` liest die Textprotokolle der Tools selbst. AnyDesk 9.8.3 unter Windows 11 und
+AnyDesk 8.1.0 unter Ubuntu aus den Labordaten von DLEAPP lieferten jede Verbindungszeile, jede Übertragungszeile und jedes
+Trace-Ereignis, das DLEAPP erwartet, in denselben Zeilen und mit denselben Zeiten; nur zwei Befehlszeilen weichen ab, um das
+nachgestellte Leerzeichen, das Juntei entfernt. Die Verbindungslisten von TeamViewer 15.50.5 aus den Testdateien von plaso
+ergaben die Werte von plaso, und sein Protokoll ergab die 1.013 Einträge von plaso; mit dem Offset seiner `Start:`-Zeilen
+umgerechnet, stimmt die Sitzung im Protokoll mit Beginn und Ende der eingehenden Verbindung überein. Die Tests gleichen
+außerdem die Verbindungsliste von AnyDesk für dieselben Anfragen mit seinen Traces ab.
+
 ## Aus der Registry abgeleitete Artefakte { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) wird mit

@@ -73,6 +73,10 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   독립적인 판독 결과를 제공했습니다. DFIR Artifact Museum은 공개 테스트 데이터베이스를 제공했습니다.
 - Abel Cheung의 **rifiuti2**는 휴지통 `$I` 파일과 INFO2의 참고 자료가 되었으며, libyal의 **dtformats**
   문서가 두 형식을 설명합니다.
+- Alexis Brignoni의 **DLEAPP**는 예상 결과가 포함된 AnyDesk 실습 로그와 인코딩 및 시계의 측정 결과를
+  제공했습니다. **Plaso**의 TeamViewer 파서와 테스트 파일, DFIR Artifact Museum에 있는 실습 로그 발췌본을
+  포함한 Synacktiv의 글 *Legitimate RATs*, Fox-IT의 **dissect.target** 원격 액세스 플러그인은 AnyDesk,
+  TeamViewer, Splashtop, RustDesk 로그의 참고 자료가 되었습니다.
 - ANSSI의 **bmc-tools**와 이 형식에 관한 CERT-FR 공지, BSI의 **RdpCacheStitcher**, **Velociraptor**의
   RDPCache 아티팩트, **dissect.target**의 RDP 캐시 플러그인은 RDP 비트맵 캐시의 참고 자료가 되었으며,
   **FreeRDP**의 영구 비트맵 캐시와 인터리브 RLE 디코더도 참고했습니다.

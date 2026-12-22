@@ -264,6 +264,17 @@ Sootmark ၏ [defender](https://github.com/Sootmark/defender) crate ၏ ထိ�
 က Defender ပုံစံဖြင့် ရေးသားထားသော quarantine ဖိုင်တွဲကို လွတ်လပ်သော `dissect.target` quarantine reader က ကိုက်ညီစွာ
 decode လုပ်ပါသည်။
 
+## အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ { #remote-access-tool-logs }
+
+`parse-file remote-access` သည် tool များ၏ text log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ DLEAPP ၏ lab ဒေတာမှ Windows 11
+ပေါ်ရှိ AnyDesk 9.8.3 နှင့် Ubuntu ပေါ်ရှိ AnyDesk 8.1.0 တို့သည် DLEAPP မျှော်လင့်ထားသော connection row၊ transfer
+row နှင့် trace event တိုင်းကို တူညီသော စာကြောင်းများနှင့် အချိန်များတွင် ပေးခဲ့ပါသည်။ Juntei ဖယ်ရှားသော နောက်ဆုံးရှိ
+space ကြောင့် command line နှစ်ခုသာ ကွဲပြားပါသည်။ plaso ၏ စမ်းသပ်ဖိုင်များမှ TeamViewer 15.50.5 ၏ connection
+စာရင်းများသည် plaso ၏ value များကို ပေးခဲ့ပြီး ၎င်း၏ log သည် plaso ၏ entry 1,013 ခုကို ပေးခဲ့ပါသည်။ ၎င်း၏ `Start:`
+စာကြောင်းများ၏ offset ဖြင့် ပြောင်းလဲလိုက်သောအခါ log ၏ session သည် အဝင် ချိတ်ဆက်မှု၏ စတင်ချိန်နှင့် ပြီးဆုံးချိန်နှင့်
+ကိုက်ညီပါသည်။ စမ်းသပ်မှုများသည် တူညီသော တောင်းဆိုချက်များအတွက် AnyDesk ၏ connection စာရင်းကို ၎င်း၏ trace များနှင့်လည်း
+တိုက်စစ်ပါသည်။
+
 ## Registry မှ ဆင်းသက်လာသော artifact များ { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) ကို allocate လုပ်ထားသော key များ၊ value များ၊

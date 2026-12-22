@@ -24,6 +24,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | उपयोगकर्ता ने किन websites पर visit किया, और क्या download किया? | [वेब ब्राउज़र](browser.md), [Internet Explorer और लेगेसी Edge](webcache.md) | Proxy और DNS logs, `$MFT` और USN Journal, Defender, SRUM |
 | उपयोगकर्ता ने किसके साथ e-mail का आदान-प्रदान किया, और उनके साथ क्या attach था? | [Outlook](outlook.md) | Mail server और gateway logs, `$MFT` और USN Journal, Defender, LNK और Jump Lists |
 | किन clients और accounts ने इस server का उपयोग किया, और किन दिनों में? | [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](ual.md) | Security event logs, SMB और RDP logs, firewall logs |
+| AnyDesk, TeamViewer, Splashtop या RustDesk से किसने connect किया, कहाँ से, और किन files को transfer किया? | [रिमोट एक्सेस टूल लॉग](remote-access-logs.md) | Service creation और logon events, [Prefetch](prefetch.md), [Amcache](amcache.md), firewall और proxy logs |
 | उपयोगकर्ता ने Remote Desktop से जिन computers तक पहुँच बनाई, उन पर उसने क्या देखा? | [RDP बिटमैप कैश](rdp-cache.md) | [रिमोट एक्सेस (उपयोगकर्ता पक्ष)](remote-access.md), [Jump Lists](jump-lists.md), remote computers के logon events और [UAL](ual.md) |
 | क्या किसी GPO ने कई computers पर tasks, scripts या administrators भेजे, और किन computers पर? | [Active Directory में समूह नीति](group-policy-ad.md) | Computers के समूह नीति event logs, [टास्क शेड्यूलर कैश](taskcache.md), [सेवाएँ](services.md), [SAM](sam.md) |
 | क्या persistence configure किया गया था? | [सेवाएँ](services.md), [TaskCache](taskcache.md), [रेजिस्ट्री](registry.md) | Event logs, Prefetch, `$MFT` |

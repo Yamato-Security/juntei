@@ -1,7 +1,7 @@
 # ဖိုင် ညွှန်ကြားချက်များ { #file-commands }
 
 `parse-file` သည် အထောက်အထားအမျိုးအစား သီးသန့်ဖိုင်များကို ကိုင်တွယ်သည်- Prefetch၊ ဖြတ်လမ်းများ၊ Jump Lists၊ Defender
-detection history နှင့် quarantine၊ PowerShell မှတ်တမ်း၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များနှင့် Recycle Bin ၏ index ဖိုင်များ။ Automatic Jump Lists သည် compound-file container ကို
+detection history နှင့် quarantine၊ PowerShell မှတ်တမ်း၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များနှင့် AnyDesk၊ TeamViewer၊ Splashtop နှင့် RustDesk ၏ log များ။ Automatic Jump Lists သည် compound-file container ကို
 အသုံးပြုပြီး custom Jump Lists သည် မတူညီသော binary layout ကို အသုံးပြုသည်။ နှစ်မျိုးစလုံးသည် တူညီသော အထောက်အထား
 ညွှန်ကြားချက်တစ်ခုတည်းတွင် ပါဝင်သည်။
 
@@ -25,6 +25,7 @@ Commands:
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
+  remote-access        Parse AnyDesk, TeamViewer, Splashtop and RustDesk logs
 
 Options:
   -h, --help  Print help
@@ -407,3 +408,43 @@ juntei parse-file recycle-bin -f '$IABC123.docx' -t jsonl | jq .
 ```
 
 [အမှိုက်ပုံး (Recycle Bin)](../artifacts/recycle-bin.md) ကို ကြည့်ပါ။
+
+## `parse-file remote-access` { #parse-file-remote-access }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file remote-access <INPUT> [OPTIONS]
+
+Read connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,
+Connections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),
+and the logs in a RustDesk folder.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  -f, --file <FILE>      File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
+  -a, --all-lines        Include every log line, not only connections, sessions, addresses and file transfers
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file remote-access -d evidence/ -o remote-access-logs.csv
+juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt" -t jsonl
+```
+
+ချိတ်ဆက်မှု၊ session တောင်းဆိုချက်၊ remote ID သို့မဟုတ် လိပ်စာ၊ authentication၊ ဖိုင်လွှဲပြောင်းမှုနှင့် session အဆုံး
+တစ်ခုစီအတွက် record တစ်ခု ရေးပြီး တစ်ခုစီတွင် ရေးထားသည့်အတိုင်း ၎င်း၏ စာကြောင်း၊ ရေးထားသည့်အတိုင်း ၎င်း၏ အချိန်နှင့်
+၎င်း၏ UTC အချိန်၏ အခြေခံ ပါဝင်သည်။ [အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ](../artifacts/remote-access-logs.md) ကို ကြည့်ပါ။

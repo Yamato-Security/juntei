@@ -23,6 +23,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 使用者造訪了哪些網站，又下載了什麼？ | [網頁瀏覽器](browser.md)、[Internet Explorer 與舊版 Edge](webcache.md) | Proxy 與 DNS 記錄、`$MFT` 與 USN Journal、Defender、SRUM |
 | 使用者與誰往來電子郵件，又附加了什麼？ | [Outlook](outlook.md) | 郵件伺服器與閘道記錄、`$MFT` 與 USN Journal、Defender、LNK 與 Jump Lists |
 | 哪些用戶端與帳戶使用過這台伺服器，又是在哪幾天？ | [使用者存取記錄 (UAL)](ual.md) | Security 事件記錄、SMB 與 RDP 記錄、防火牆記錄 |
+| 誰透過 AnyDesk、TeamViewer、Splashtop 或 RustDesk 連線、從哪裡連線，又傳輸了哪些檔案？ | [遠端存取工具記錄檔](remote-access-logs.md) | 服務建立與登入事件、[Prefetch](prefetch.md)、[Amcache](amcache.md)、防火牆與 Proxy 記錄 |
 | 使用者在透過遠端桌面連上的電腦上看到了什麼？ | [RDP 點陣圖快取](rdp-cache.md) | [遠端存取（使用者端）](remote-access.md)、[Jump Lists](jump-lists.md)、遠端電腦的登入事件與 [UAL](ual.md) |
 | GPO 是否將工作、指令碼或系統管理員推送到許多電腦上，又推送到了哪些電腦？ | [Active Directory 中的群組原則](group-policy-ad.md) | 各電腦的群組原則事件記錄、[工作排程器快取](taskcache.md)、[服務](services.md)、[SAM](sam.md) |
 | 是否設定了持續存取機制？ | [服務](services.md)、[TaskCache](taskcache.md)、[登錄](registry.md) | 事件記錄、Prefetch、`$MFT` |

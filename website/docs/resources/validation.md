@@ -260,6 +260,16 @@ maintained fork of Sootmark's
 format by the parser's test tooling is decoded consistently by the independent
 `dissect.target` quarantine reader.
 
+## Remote access tool logs
+
+`parse-file remote-access` reads the tools' text logs itself. AnyDesk 9.8.3 on Windows 11 and
+AnyDesk 8.1.0 on Ubuntu, from DLEAPP's lab data, gave every connection row, transfer row and trace
+event DLEAPP expects, at the same lines and times; only two command lines differ, by the trailing
+space Juntei removes. TeamViewer 15.50.5's connection lists, from
+plaso's test files, gave plaso's values, and its log gave plaso's 1,013 entries; converted with the
+offset of its `Start:` lines, the log's session matches the incoming connection's start and end.
+The tests also check AnyDesk's connection list against its traces for the same requests.
+
 ## Registry-derived artifacts
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) is compared with

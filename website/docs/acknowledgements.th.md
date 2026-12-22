@@ -75,6 +75,10 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   ให้ฐานข้อมูลทดสอบสาธารณะของตน
 - **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` และ INFO2 ของถังรีไซเคิล ร่วมกับเอกสาร
   **dtformats** ของ libyal ที่อธิบายทั้งสองรูปแบบ
+- **DLEAPP** ของ Alexis Brignoni ให้ล็อกจากแล็บของ AnyDesk พร้อมผลลัพธ์ที่คาดหวัง และข้อมูลการเข้ารหัสอักขระ
+  และนาฬิกาที่วัดไว้ พาร์เซอร์ TeamViewer และไฟล์ทดสอบของ **Plaso**, บทความ *Legitimate RATs* ของ Synacktiv
+  พร้อมข้อความบางส่วนจากล็อกในแล็บที่อยู่ใน DFIR Artifact Museum และปลั๊กอินการเข้าถึงระยะไกลของ
+  **dissect.target** จาก Fox-IT เป็นข้อมูลอ้างอิงสำหรับล็อกของ AnyDesk, TeamViewer, Splashtop และ RustDesk
 - **bmc-tools** ของ ANSSI และประกาศของ CERT-FR เกี่ยวกับรูปแบบนี้, **RdpCacheStitcher** ของ BSI,
   อาร์ติแฟกต์ RDPCache ของ **Velociraptor** และปลั๊กอินแคช RDP ของ **dissect.target** เป็นข้อมูลอ้างอิง
   สำหรับแคชบิตแมปของ RDP ร่วมกับแคชบิตแมปแบบถาวรและตัวถอดรหัส interleaved RLE ของ **FreeRDP**

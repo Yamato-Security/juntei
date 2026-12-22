@@ -75,6 +75,10 @@
   الخاصة به.
 - كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` وINFO2 في سلة المحذوفات، إلى جانب
   توثيق libyal للتنسيقين في **dtformats**.
+- قدّمت أداة **DLEAPP** من Alexis Brignoni سجلات AnyDesk من المختبر مع نتائجها المتوقعة وترميزاتها
+  وساعاتها المقيسة. وكانت محللات TeamViewer وملفات الاختبار في **Plaso**، ومقالة Synacktiv ‏*Legitimate RATs*
+  مع مقتطفات سجلات مختبرها في DFIR Artifact Museum، والمكوّنات الإضافية للوصول عن بُعد في **dissect.target**
+  من Fox-IT، مراجعَ لسجلات AnyDesk وTeamViewer وSplashtop وRustDesk.
 - كانت أداة **bmc-tools** من ANSSI ونشرة CERT-FR عن التنسيق، وأداة **RdpCacheStitcher** من BSI، وأثر
   RDPCache في **Velociraptor**، ومكوّن ذاكرة التخزين المؤقت لـ RDP الإضافي في **dissect.target**، مراجعَ لذاكرات
   التخزين المؤقت لصور RDP النقطية، إلى جانب ذاكرة التخزين المؤقت الدائمة للصور النقطية ومفكك ضغط interleaved RLE

@@ -1,7 +1,7 @@
 # Команди для файлів { #file-commands }
 
 `parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, історію виявлень і карантин Defender, історію PowerShell,
-файли PST, OST, MSG і OFT Outlook, а також індексні файли кошика. Автоматичні Jump Lists використовують контейнер складеного
+файли PST, OST, MSG і OFT Outlook, індексні файли кошика, а також журнали AnyDesk, TeamViewer, Splashtop і RustDesk. Автоматичні Jump Lists використовують контейнер складеного
 файлу (compound file); користувацькі Jump Lists мають інший двійковий формат. Обидва типи належать
 до тієї самої команди артефакту.
 
@@ -25,6 +25,7 @@ Commands:
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
+  remote-access        Parse AnyDesk, TeamViewer, Splashtop and RustDesk logs
 
 Options:
   -h, --help  Print help
@@ -407,3 +408,43 @@ juntei parse-file recycle-bin -f '$IABC123.docx' -t jsonl | jq .
 ```
 
 Див. [Кошик](../artifacts/recycle-bin.md).
+
+## `parse-file remote-access` { #parse-file-remote-access }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file remote-access <INPUT> [OPTIONS]
+
+Read connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,
+Connections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),
+and the logs in a RustDesk folder.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  -f, --file <FILE>      File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
+  -a, --all-lines        Include every log line, not only connections, sessions, addresses and file transfers
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file remote-access -d evidence/ -o remote-access-logs.csv
+juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt" -t jsonl
+```
+
+Один запис на кожне підключення, запит на сеанс, віддалений ID або адресу, автентифікацію, передавання
+файлу та завершення сеансу; кожен запис містить рядок і час у записаному вигляді, а також підставу для
+його часу в UTC. Див. [Журнали інструментів віддаленого доступу](../artifacts/remote-access-logs.md).

@@ -77,6 +77,11 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   seine öffentlichen Testdatenbanken bereit.
 - **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien und INFO2 des Papierkorbs, ergänzt durch die
   **dtformats**-Dokumentation von libyal zu beiden Formaten.
+- **DLEAPP** von Alexis Brignoni lieferte AnyDesk-Laborprotokolle mit den erwarteten Ergebnissen sowie gemessene
+  Kodierungen und Uhren. Die TeamViewer-Parser und Testdateien von **Plaso**, der Artikel *Legitimate RATs* von
+  Synacktiv mit den Auszügen seiner Laborprotokolle im DFIR Artifact Museum und die Fernzugriffs-Plugins von
+  **dissect.target** von Fox-IT dienten als Referenzen für die Protokolle von AnyDesk, TeamViewer, Splashtop und
+  RustDesk.
 - **bmc-tools** der ANSSI und ihr CERT-FR-Bulletin zum Format, **RdpCacheStitcher** des BSI, das RDPCache-Artefakt
   von **Velociraptor** und das RDP-Cache-Plugin von **dissect.target** dienten als Referenzen für RDP-Bitmap-Caches,
   ergänzt durch den persistenten Bitmap-Cache und den Interleaved-RLE-Decoder von **FreeRDP**.

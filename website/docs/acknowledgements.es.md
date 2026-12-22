@@ -85,6 +85,11 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   Museum aportó sus bases de datos de prueba públicas.
 - **rifiuti2** de Abel Cheung sirvió de referencia para los archivos `$I` e INFO2 de la Papelera de reciclaje, junto
   con la documentación **dtformats** de libyal sobre ambos formatos.
+- **DLEAPP** de Alexis Brignoni aportó registros de laboratorio de AnyDesk con sus resultados esperados, además de
+  codificaciones y relojes medidos. Los analizadores de TeamViewer y los archivos de prueba de **Plaso**, el artículo
+  *Legitimate RATs* de Synacktiv, con los extractos de sus registros de laboratorio en el DFIR Artifact Museum, y los
+  complementos de acceso remoto de **dissect.target** de Fox-IT sirvieron de referencia para los registros de
+  AnyDesk, TeamViewer, Splashtop y RustDesk.
 - **bmc-tools** de la ANSSI y su boletín del CERT-FR sobre el formato, **RdpCacheStitcher** del BSI, el artefacto
   RDPCache de **Velociraptor** y el plugin de caché de RDP de **dissect.target** sirvieron de referencia para las
   cachés de mapas de bits de RDP, junto con la caché persistente de mapas de bits y el decodificador de RLE

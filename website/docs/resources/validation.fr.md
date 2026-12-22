@@ -264,6 +264,16 @@ fork maintenu de la crate
 par l'outillage de test du parseur est décodé de manière cohérente par le lecteur de quarantaine indépendant de
 `dissect.target`.
 
+## Journaux des outils d'accès à distance { #remote-access-tool-logs }
+
+`parse-file remote-access` lit lui-même les journaux texte des outils. AnyDesk 9.8.3 sous Windows 11 et AnyDesk 8.1.0
+sous Ubuntu, issus des données de laboratoire de DLEAPP, ont donné chaque ligne de connexion, chaque ligne de transfert et
+chaque événement de trace attendus par DLEAPP, aux mêmes lignes et aux mêmes heures ; seules deux lignes de commande
+diffèrent, par l'espace final que Juntei supprime. Les listes de connexions de TeamViewer 15.50.5, issues des fichiers de
+test de plaso, ont donné les valeurs de plaso, et son journal les 1 013 entrées de plaso ; convertie avec le décalage de
+ses lignes `Start:`, la session du journal correspond au début et à la fin de la connexion entrante. Les tests comparent
+aussi la liste de connexions d'AnyDesk à ses traces pour les mêmes demandes.
+
 ## Artefacts issus du Registre { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) est comparé à
