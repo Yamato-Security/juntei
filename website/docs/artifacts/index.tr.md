@@ -29,6 +29,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Bir GPO birçok bilgisayara görev, betik veya yönetici dağıttı mı ve hangilerine? | [Active Directory'de Grup İlkesi](group-policy-ad.md) | Bilgisayarların Grup İlkesi olay günlükleri, [Görev Zamanlayıcı Önbelleği](taskcache.md), [Hizmetler](services.md), [SAM](sam.md) |
 | Kalıcılık yapılandırıldı mı? | [Hizmetler](services.md), [TaskCache](taskcache.md), [Kayıt Defteri](registry.md) | Olay günlükleri, Prefetch, `$MFT` |
 | Defender neyi tespit etti ve buna karşı ne yaptı? | [Defender Tespit Geçmişi](defender-history.md) | [Defender Karantinası](defender-quarantine.md), olay günlükleri |
+| Defender hangi programları taradı ve hangi komut satırlarını ve dosyaları raporladı? | [Defender Koruma Günlükleri](defender-logs.md) | [Defender Tespit Geçmişi](defender-history.md), [Prefetch](prefetch.md), olay günlükleri |
 | Defender neyi kaldırdı? | [Defender Karantinası](defender-quarantine.md) | Olay günlükleri, `$MFT`, USN Journal |
 | Yerel hesaplar eklendi veya değiştirildi mi? | [SAM](sam.md) | Security olay günlükleri ve kayıt defteri işlem geçmişi |
 

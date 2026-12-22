@@ -39,6 +39,7 @@ Werkzeuge. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 | Befehl | Eingabeartefakt | Ausführlicher Leitfaden |
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender-Erkennungsverlauf](../artifacts/defender-history.md) |
+| `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender-Schutzprotokolle](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender-Quarantäneverzeichnis oder -eintrag | [Defender-Quarantäne](../artifacts/defender-quarantine.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Gruppenrichtliniendateien](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |

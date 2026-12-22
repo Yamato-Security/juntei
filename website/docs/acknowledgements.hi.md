@@ -66,6 +66,9 @@ Juntei इसलिए अस्तित्व में है क्यों
 - Orange Cyberdefense के **wddh-parser** ने Defender detection history format को स्पष्ट किया, और उसके
   samples के साथ वे values भी मिलती हैं जो WMI ने उनके लिए report कीं। Plaso का `windefender_history` parser और
   Velociraptor का `Windows.Applications.DefenderHistory` artifact स्वतंत्र संदर्भ रहे।
+- Intrinsec का **mplog_parser** Defender के protection logs के लिए संदर्भ रहा, और साथ में उनकी entries के
+  **CrowdStrike** और **artefacts.help** द्वारा दिए गए विवरण भी; DFIR Artifact Museum ने सार्वजनिक logs
+  प्रदान किए।
 - **Plaso**, **Chainsaw** और **Velociraptor** ने कई आर्टिफ़ैक्ट में parser तुलना, परीक्षण साक्ष्य या
   संग्रह-केंद्रित संदर्भ व्यवहार प्रदान किया।
 - Obsidian Forensics का **Hindsight** और Velocidex की **SQLiteHunter** definitions browser history,

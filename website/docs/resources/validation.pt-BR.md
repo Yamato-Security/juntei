@@ -258,6 +258,14 @@ fork mantido do crate
 pelas ferramentas de teste do analisador é decodificada de forma consistente pelo leitor de quarentena independente do
 `dissect.target`.
 
+## Logs de proteção do Microsoft Defender { #microsoft-defender-protection-logs }
+
+O `parse-file defender-logs` lê os logs com o `read_mplog` do mesmo analisador. Nos três logs de proteção
+públicos do DFIRArtifactMuseum, o analisador lê todas as linhas que o
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) da Intrinsec lê, e também as entradas que ele
+deixa passar. Os testes do Juntei contam as entradas de cada tipo no próprio texto dos logs e verificam se
+todo valor que o analisador lê está em uma coluna ou em `Details`.
+
 ## Logs de ferramentas de acesso remoto { #remote-access-tool-logs }
 
 O `parse-file remote-access` lê por conta própria os logs de texto das ferramentas. O AnyDesk 9.8.3 no

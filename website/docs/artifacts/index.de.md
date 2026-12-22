@@ -29,6 +29,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Hat ein GPO Aufgaben, Skripte oder Administratoren an viele Computer verteilt, und an welche? | [Gruppenrichtlinien in Active Directory](group-policy-ad.md) | Die Gruppenrichtlinien-Ereignisprotokolle der Computer, [Aufgabenplaner-Cache](taskcache.md), [Dienste](services.md), [SAM](sam.md) |
 | Wurde Persistenz eingerichtet? | [Dienste](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Ereignisprotokolle, Prefetch, `$MFT` |
 | Was hat Defender erkannt, und was hat es dagegen unternommen? | [Defender-Erkennungsverlauf](defender-history.md) | [Defender-Quarantäne](defender-quarantine.md), Ereignisprotokolle |
+| Welche Programme hat Defender gescannt, und welche Befehlszeilen und Dateien hat es gemeldet? | [Defender-Schutzprotokolle](defender-logs.md) | [Defender-Erkennungsverlauf](defender-history.md), [Prefetch](prefetch.md), Ereignisprotokolle |
 | Was hat Defender entfernt? | [Defender-Quarantäne](defender-quarantine.md) | Ereignisprotokolle, `$MFT`, USN-Journal |
 | Wurden lokale Konten hinzugefügt oder geändert? | [SAM](sam.md) | Security-Ereignisprotokolle und Transaktionsverlauf der Registry |
 

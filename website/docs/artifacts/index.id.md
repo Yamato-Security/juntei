@@ -29,6 +29,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Apakah sebuah GPO mendorong tugas, skrip, atau administrator ke banyak komputer, dan ke komputer mana saja? | [Kebijakan Grup di Active Directory](group-policy-ad.md) | Log peristiwa Kebijakan Grup di komputer-komputer tersebut, [Cache Penjadwal Tugas](taskcache.md), [Layanan](services.md), [SAM](sam.md) |
 | Apakah persistensi dikonfigurasi? | [Layanan](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Log peristiwa, Prefetch, `$MFT` |
 | Apa yang dideteksi Defender, dan apa tindakannya terhadap deteksi itu? | [Riwayat Deteksi Defender](defender-history.md) | [Karantina Defender](defender-quarantine.md), log peristiwa |
+| Program mana yang dipindai Defender, dan baris perintah serta berkas apa yang dilaporkannya? | [Log Perlindungan Defender](defender-logs.md) | [Riwayat Deteksi Defender](defender-history.md), [Prefetch](prefetch.md), log peristiwa |
 | Apa yang dihapus oleh Defender? | [Karantina Defender](defender-quarantine.md) | Log peristiwa, `$MFT`, Jurnal USN |
 | Apakah akun lokal ditambahkan atau diubah? | [SAM](sam.md) | Log peristiwa Security dan riwayat transaksi registry |
 

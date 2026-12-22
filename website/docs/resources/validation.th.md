@@ -254,6 +254,13 @@ fork ที่ดูแลต่อจาก crate
 โดยเครื่องมือทดสอบของพาร์เซอร์ ถูกถอดรหัสได้อย่างสอดคล้องกันโดยตัวอ่าน quarantine ของ
 `dissect.target` ที่เป็นอิสระ
 
+## บันทึกการป้องกันของ Microsoft Defender { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` อ่านล็อกด้วย `read_mplog` ของพาร์เซอร์ตัวเดียวกัน บนล็อกการป้องกันสาธารณะสามไฟล์ของ
+DFIRArtifactMuseum พาร์เซอร์อ่านทุกแถวที่ [mplog_parser](https://github.com/Intrinsec/mplog_parser) ของ Intrinsec อ่านได้
+รวมถึงรายการที่พาร์เซอร์นั้นพลาดไป การทดสอบของ Juntei นับรายการแต่ละประเภทจากข้อความในตัวล็อกเอง และตรวจสอบว่า
+ทุกค่าที่พาร์เซอร์อ่านได้อยู่ในคอลัมน์ใดคอลัมน์หนึ่งหรืออยู่ใน `Details`
+
 ## บันทึกของเครื่องมือเข้าถึงระยะไกล { #remote-access-tool-logs }
 
 `parse-file remote-access` อ่านล็อกแบบข้อความของเครื่องมือเหล่านี้ด้วยตัวเอง AnyDesk 9.8.3 บน Windows 11 และ

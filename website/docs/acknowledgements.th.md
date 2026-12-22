@@ -65,6 +65,8 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 - **wddh-parser** ของ Orange Cyberdefense อธิบายรูปแบบประวัติการตรวจจับของ Defender ไว้อย่างละเอียด และตัวอย่างของโปรเจกต์นี้
   มาพร้อมกับค่าที่ WMI รายงานสำหรับตัวอย่างเหล่านั้น พาร์เซอร์ `windefender_history` ของ Plaso และอาร์ติแฟกต์
   `Windows.Applications.DefenderHistory` ของ Velociraptor เป็นข้อมูลอ้างอิงที่เป็นอิสระต่อกัน
+- **mplog_parser** ของ Intrinsec เป็นข้อมูลอ้างอิงสำหรับล็อกการป้องกันของ Defender ร่วมกับคำอธิบายรายการในล็อกของ
+  **CrowdStrike** และ **artefacts.help** ส่วน DFIR Artifact Museum ให้ล็อกสาธารณะ
 - **Plaso**, **Chainsaw** และ **Velociraptor** ให้การเปรียบเทียบพาร์เซอร์ หลักฐานสำหรับการทดสอบ หรือพฤติกรรมอ้างอิง
   ที่เน้นการเก็บรวบรวมข้อมูลสำหรับอาร์ติแฟกต์หลายประเภท
 - **Hindsight** ของ Obsidian Forensics และนิยามของ **SQLiteHunter** ของ Velocidex เป็นข้อมูลอ้างอิงสำหรับ

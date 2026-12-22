@@ -71,6 +71,9 @@ cada projeto para conhecer sua licença.
 - O **wddh-parser**, da Orange Cyberdefense, descreveu o formato do histórico de detecções do Defender, e suas amostras
   vêm com os valores que o WMI informou para elas. O analisador `windefender_history` do Plaso e o artefato
   `Windows.Applications.DefenderHistory` do Velociraptor serviram de referências independentes.
+- O **mplog_parser**, da Intrinsec, foi a referência para os logs de proteção do Defender, junto com as
+  descrições das entradas feitas pela **CrowdStrike** e pelo **artefacts.help**; o DFIR Artifact Museum
+  forneceu logs públicos.
 - O **Plaso**, o **Chainsaw** e o **Velociraptor** forneceram comparações de analisadores, evidências
   de teste ou comportamento de referência orientado à coleta para vários artefatos.
 - O **Hindsight**, da Obsidian Forensics, e as definições do **SQLiteHunter**, da Velocidex, serviram de

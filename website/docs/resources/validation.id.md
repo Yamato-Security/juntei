@@ -264,6 +264,14 @@ fork yang dikelola dari crate
 Defender oleh tooling pengujian parser didekode secara konsisten oleh pembaca karantina
 `dissect.target` yang independen.
 
+## Log perlindungan Microsoft Defender { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` membaca log dengan `read_mplog` dari parser yang sama. Pada tiga log perlindungan
+publik dari DFIRArtifactMuseum, parser membaca setiap baris yang dibaca
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) milik Intrinsec, ditambah entri yang terlewat
+olehnya. Pengujian Juntei menghitung entri setiap jenis dalam teks log itu sendiri dan memeriksa bahwa setiap
+nilai yang dibaca parser ada di sebuah kolom atau di `Details`.
+
 ## Log alat akses jarak jauh { #remote-access-tool-logs }
 
 `parse-file remote-access` membaca sendiri log teks milik alat-alat tersebut. AnyDesk 9.8.3 di Windows 11 dan

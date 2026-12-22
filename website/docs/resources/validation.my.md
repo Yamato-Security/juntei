@@ -264,6 +264,14 @@ Sootmark ၏ [defender](https://github.com/Sootmark/defender) crate ၏ ထိ�
 က Defender ပုံစံဖြင့် ရေးသားထားသော quarantine ဖိုင်တွဲကို လွတ်လပ်သော `dissect.target` quarantine reader က ကိုက်ညီစွာ
 decode လုပ်ပါသည်။
 
+## Microsoft Defender ကာကွယ်မှု မှတ်တမ်းများ { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` သည် တူညီသော parser ၏ `read_mplog` ဖြင့် log များကို ဖတ်ပါသည်။ DFIRArtifactMuseum ၏
+အများသုံး protection log သုံးခုတွင် parser သည် Intrinsec ၏ [mplog_parser](https://github.com/Intrinsec/mplog_parser) ဖတ်သော row
+တိုင်းကို ဖတ်ပြီး ထို parser လွတ်သွားသော entry များကိုလည်း ဖတ်ပါသည်။ Juntei ၏ စမ်းသပ်မှုများသည် log များ၏ ကိုယ်ပိုင် စာသားထဲရှိ
+entry အမျိုးအစား တစ်ခုစီကို ရေတွက်ပြီး parser ဖတ်သော value တိုင်းသည် column တစ်ခုခု သို့မဟုတ် `Details` ထဲတွင် ရှိကြောင်း
+စစ်ဆေးပါသည်။
+
 ## အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ { #remote-access-tool-logs }
 
 `parse-file remote-access` သည် tool များ၏ text log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ DLEAPP ၏ lab ဒေတာမှ Windows 11

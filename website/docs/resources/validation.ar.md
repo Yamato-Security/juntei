@@ -254,6 +254,14 @@ Windows 10 والإصدارات الأحدث الأخرى، لا تحتوي إل
 `dissect.target` ترميز مجلد حجر كتبته أدوات اختبار المحلل بتنسيق Defender
 بشكل متسق.
 
+## سجلات حماية Microsoft Defender { #microsoft-defender-protection-logs }
+
+يقرأ `parse-file defender-logs` السجلات باستخدام `read_mplog` من المحلل نفسه. وعلى سجلات الحماية العامة
+الثلاثة في DFIRArtifactMuseum، يقرأ المحلل كل صف يقرؤه
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) من Intrinsec، إضافةً إلى الإدخالات التي
+يفوّتها. وتعدّ اختبارات Juntei إدخالات كل نوع في نص السجلات نفسه، وتتحقق من أن كل قيمة يقرؤها المحلل
+موجودة في عمود أو في `Details`.
+
 ## سجلات أدوات الوصول عن بُعد { #remote-access-tool-logs }
 
 يقرأ `parse-file remote-access` السجلات النصية للأدوات بنفسه. وقد أعطى AnyDesk 9.8.3 على Windows 11

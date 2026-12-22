@@ -62,6 +62,8 @@ Juntei 中；授權條款請參閱各專案。
 - Orange Cyberdefense 的 **wddh-parser** 闡明了 Defender 偵測歷程記錄的格式，其範例也附有 WMI
   針對這些範例回報的值。Plaso 的 `windefender_history` 剖析器與 Velociraptor 的
   `Windows.Applications.DefenderHistory` 跡證定義則是獨立的參考依據。
+- Intrinsec 的 **mplog_parser**，以及 **CrowdStrike** 與 **artefacts.help** 對記錄檔項目的說明，是 Defender
+  防護記錄檔的參考依據；DFIR Artifact Museum 提供了公開的記錄檔。
 - **Plaso**、**Chainsaw** 與 **Velociraptor** 在多種跡證上提供了剖析器比較、測試證據，
   或以收集為導向的參考行為。
 - Obsidian Forensics 的 **Hindsight** 與 Velocidex 的 **SQLiteHunter** 定義，是瀏覽歷程、下載、

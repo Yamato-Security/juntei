@@ -27,6 +27,7 @@
 | 원격 액세스 도구 로그(AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, ScreenConnect) | `parse-file remote-access` | 상대방의 ID, 이름, 주소가 포함된 연결, 각 연결의 승인 방식, 세션 시작과 종료, 파일 전송, AnyDesk 명령줄, Atera로 실행한 명령과 그 출력, ScreenConnect 릴레이 | 연결 레코드로는 상대편에 누가 있었는지, 무엇을 했는지 알 수 없습니다. 도구와 로그마다 시계가 다릅니다 |
 | ShimCache | `parse-registry shimcache` | 과거 실행 파일 경로와 호환성 검사 | 종료될 때까지 캐시가 플러시되지 않을 수 있음, 엔트리만으로는 실행이 아님 |
 | Defender 탐지 기록 | `parse-file defender-history` | 격리되지 않은 것을 포함한 모든 탐지: 위협, 상태, 사용자, 프로세스, 리소스, 해시 | 탐지는 제품의 판정이며, 위협이 실행되었거나 제거되었다는 증명이 아님 |
+| Defender 보호 로그(`MPLog`, `MPDetection`) | `parse-file defender-logs` | Defender가 파일을 검사하게 만든 프로그램, 탐지와 치료, 보고된 명령줄, 해시가 포함된 클라우드 조회, 차단된 파일, 동작 모니터링, 제외, 서비스 시작과 버전 | 보존 기간이 일정하지 않습니다. 일부 블록은 오프셋 없는 로컬 시간을 기록합니다. 탐지는 제품의 판정입니다 |
 | Defender 격리 데이터 | `parse-file defender-quarantine` | 탐지, 원래 경로, 해시, 다운로드 출처, 복구된 바이트 | 탐지 이름은 제품의 판정임, 추출은 위험함 |
 | 레지스트리 하이브 | `parse-registry read` | 구성, 지속성, 삭제/재생된 값 | 키 시간은 값의 시간이 아님, 라이브 하이브에는 트랜잭션 로그가 필요함 |
 | 서비스 | `parse-registry services` | 서비스/드라이버 지속성과 실패 시 동작 | 구성은 서비스가 시작되었음을 증명하지 않음 |

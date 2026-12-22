@@ -29,6 +29,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Distribuyó un GPO tareas, scripts o administradores a muchos equipos, y a cuáles? | [Directivas de grupo en Active Directory](group-policy-ad.md) | Los registros de eventos de directiva de grupo de los equipos, [Caché del Programador de tareas](taskcache.md), [Servicios](services.md), [SAM](sam.md) |
 | ¿Se configuró persistencia? | [Servicios](services.md), [TaskCache](taskcache.md), [Registro](registry.md) | Registros de eventos, Prefetch, `$MFT` |
 | ¿Qué detectó Defender y qué hizo al respecto? | [Historial de detecciones de Defender](defender-history.md) | [Cuarentena de Defender](defender-quarantine.md), registros de eventos |
+| ¿Qué programas analizó Defender y qué líneas de comandos y archivos notificó? | [Registros de protección de Defender](defender-logs.md) | [Historial de detecciones de Defender](defender-history.md), [Prefetch](prefetch.md), registros de eventos |
 | ¿Qué eliminó Defender? | [Cuarentena de Defender](defender-quarantine.md) | Registros de eventos, `$MFT`, Diario USN |
 | ¿Se añadieron o modificaron cuentas locales? | [SAM](sam.md) | Registros de eventos Security e historial de transacciones del Registro |
 

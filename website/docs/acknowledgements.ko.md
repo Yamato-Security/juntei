@@ -64,6 +64,8 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 - Orange Cyberdefense의 **wddh-parser**는 Defender 탐지 기록 형식을 정리해 주었으며, 그 샘플에는 WMI가
   해당 샘플에 대해 보고한 값이 함께 제공됩니다. Plaso의 `windefender_history` 파서와 Velociraptor의
   `Windows.Applications.DefenderHistory` 아티팩트는 독립적인 참고 자료가 되었습니다.
+- Intrinsec의 **mplog_parser**는 **CrowdStrike**와 **artefacts.help**의 엔트리 설명과 함께 Defender 보호 로그의
+  참고 자료가 되었습니다. DFIR Artifact Museum은 공개 로그를 제공했습니다.
 - **Plaso**, **Chainsaw**, **Velociraptor**는 여러 아티팩트에 걸쳐 파서 비교, 테스트 증거 또는 수집 중심의
   참조 동작을 제공했습니다.
 - Obsidian Forensics의 **Hindsight**와 Velocidex의 **SQLiteHunter** 정의는 브라우저 방문 기록, 다운로드, 쿠키 및

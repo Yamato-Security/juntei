@@ -27,6 +27,7 @@
 | 遠端存取工具記錄檔（AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect） | `parse-file remote-access` | 連線及對方的 ID、名稱與位址、每個連線的獲准方式、工作階段的開始與結束、檔案傳輸、AnyDesk 命令列、透過 Atera 執行的命令及其輸出、ScreenConnect 中繼主機 | 連線記錄無法說明另一端是誰，也無法說明對方做了什麼；各工具與各記錄檔的時鐘不同 |
 | ShimCache | `parse-registry shimcache` | 歷史執行檔路徑與相容性檢查 | 快取可能要到關機時才寫出；單一項目不等於執行 |
 | Defender 偵測歷程記錄 | `parse-file defender-history` | 每一次偵測，包括從未被隔離的偵測：威脅、狀態、使用者、處理程序、資源、雜湊值 | 偵測是產品的判定，並不能證明威脅曾經執行或已被移除 |
+| Defender 防護記錄檔（`MPLog`、`MPDetection`） | `parse-file defender-logs` | Defender 為其掃描檔案的程式、偵測與修復、回報的命令列、附帶雜湊值的雲端查詢、遭封鎖的檔案、行為監控、排除項目、服務的啟動與版本 | 保留期間不一；部分區塊寫入不含時區偏移的本機時間；偵測是產品的判定 |
 | Defender 隔離資料 | `parse-file defender-quarantine` | 偵測、原始路徑、雜湊值、下載來源、復原的位元組 | 偵測名稱是產品的判定；擷取具有危險性 |
 | 登錄區 | `parse-registry read` | 設定、持續存取、已刪除／重播的值 | 機碼時間並非值的時間；即時登錄區需要交易記錄 |
 | 服務 | `parse-registry services` | 服務／驅動程式的持續存取與失敗動作 | 設定並不能證明服務曾啟動 |

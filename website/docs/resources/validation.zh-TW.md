@@ -239,6 +239,12 @@ Sootmark 的
 格式寫入的隔離資料夾，可由獨立的
 `dissect.target` 隔離資料讀取器一致地解碼。
 
+## Microsoft Defender 防護記錄檔 { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` 以同一個剖析器的 `read_mplog` 讀取這些記錄檔。在 DFIRArtifactMuseum 的三份公開防護記錄檔上，
+此剖析器讀取了 Intrinsec 的 [mplog_parser](https://github.com/Intrinsec/mplog_parser) 所讀取的每一列，以及該工具遺漏的項目。
+Juntei 的測試會從記錄檔本身的文字計算每一種項目的數量，並檢查剖析器讀取的每一個值都位於某個欄位或 `Details` 中。
+
 ## 遠端存取工具記錄檔 { #remote-access-tool-logs }
 
 `parse-file remote-access` 會自行讀取這些工具的文字記錄檔。來自 DLEAPP 實驗室資料的 Windows 11 上的

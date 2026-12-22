@@ -29,6 +29,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | GPO가 작업, 스크립트 또는 관리자를 여러 컴퓨터에 배포했으며, 그 대상은 어느 컴퓨터입니까? | [Active Directory의 그룹 정책](group-policy-ad.md) | 컴퓨터의 그룹 정책 이벤트 로그, [작업 스케줄러 캐시](taskcache.md), [서비스](services.md), [SAM](sam.md) |
 | 지속성이 구성되었는가? | [서비스](services.md), [TaskCache](taskcache.md), [레지스트리](registry.md) | 이벤트 로그, Prefetch, `$MFT` |
 | Defender가 무엇을 탐지했고, 그에 대해 어떤 조치를 했는가? | [Defender 탐지 기록](defender-history.md) | [Defender 격리 데이터](defender-quarantine.md), 이벤트 로그 |
+| Defender가 어떤 프로그램을 검사했으며, 어떤 명령줄과 파일을 보고했는가? | [Defender 보호 로그](defender-logs.md) | [Defender 탐지 기록](defender-history.md), [Prefetch](prefetch.md), 이벤트 로그 |
 | Defender가 무엇을 제거했는가? | [Defender 격리 데이터](defender-quarantine.md) | 이벤트 로그, `$MFT`, USN 저널 |
 | 로컬 계정이 추가되거나 변경되었는가? | [SAM](sam.md) | Security 이벤트 로그 및 레지스트리 트랜잭션 기록 |
 
