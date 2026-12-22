@@ -142,6 +142,8 @@ fn every_log_is_read_with_relative_sources_and_profile_users() {
     assert_eq!(count("TeamViewer", "Connections"), 1);
     assert_eq!(count("Splashtop", "FTCLog"), 1);
     assert_eq!(count("RustDesk", "log"), 3);
+    assert_eq!(count("Atera", "package log"), 10);
+    assert_eq!(count("ScreenConnect", "user.config"), 3);
     assert_eq!(count("AnyDesk", "trace"), 83);
     assert_eq!(count("TeamViewer", "Logfile"), 9);
     assert_eq!(count("Splashtop", "SPLog"), 4);
@@ -520,7 +522,7 @@ fn museum_excerpts_read_as_synacktiv_describes_them() {
 
 #[test]
 fn rustdesk_times_take_the_offset_on_each_line() {
-    let rows = records(&["-d", &format!("{FIXTURES}/synthetic")]);
+    let rows = records(&["-d", &format!("{FIXTURES}/synthetic/RustDesk")]);
     let kinds: Vec<&str> = rows.iter().map(|r| text(r, "EventType")).collect();
     assert_eq!(kinds, ["RemoteAddress", "Authentication", "SessionEnd"]);
     assert_eq!(
@@ -541,8 +543,120 @@ fn rustdesk_times_take_the_offset_on_each_line() {
     assert_eq!(text(&rows[2], "Detail"), "Closed manually by the peer");
     // With --all-lines the last line too.
     assert_eq!(
-        records(&["-d", &format!("{FIXTURES}/synthetic"), "-a"]).len(),
+        records(&["-d", &format!("{FIXTURES}/synthetic/RustDesk"), "-a"]).len(),
         4
+    );
+}
+
+#[test]
+fn atera_and_screenconnect_read_as_written() {
+    let rows = records(&["-d", &format!("{FIXTURES}/synthetic")]);
+    let atera: Vec<(&str, &str, &str, &str)> = rows
+        .iter()
+        .filter(|r| r["Tool"] == "Atera" && r["EventType"] != "CommandOutput")
+        .map(|r| {
+            (
+                text(r, "Time"),
+                text(r, "TimeWritten"),
+                text(r, "EventType"),
+                if r["EventType"] == "Command" {
+                    text(r, "Detail")
+                } else {
+                    text(r, "File")
+                },
+            )
+        })
+        .collect();
+    // The agent writes the computer's local time in its regional format: day first on one
+    // computer (the 31st shows it), year first on the other.
+    assert_eq!(
+        atera,
+        [
+            (
+                "2022-08-31 17:02:11",
+                "31/08/2022 17:02:11",
+                "WorkingDirectory",
+                r"C:\Windows\system32"
+            ),
+            (
+                "2022-09-01 11:27:21",
+                "01/09/2022 11:27:21",
+                "WorkingDirectory",
+                r"C:\Windows\system32"
+            ),
+            (
+                "2022-09-01 11:27:48",
+                "01/09/2022 11:27:48",
+                "Command",
+                "whoami"
+            ),
+            (
+                "2022-09-01 11:27:56",
+                "01/09/2022 11:27:56",
+                "Command",
+                r"cd C:\Users\lab"
+            ),
+            (
+                "2022-09-01 11:28:01",
+                "01/09/2022 11:28:01",
+                "Command",
+                "dir"
+            ),
+            (
+                "2022-12-27 16:21:28",
+                "2022/12/27 16:21:28",
+                "WorkingDirectory",
+                r"C:\Windows\system32"
+            ),
+            (
+                "2022-12-27 16:21:30",
+                "2022/12/27 16:21:30",
+                "Command",
+                "whoami"
+            ),
+        ]
+    );
+    let output: Vec<&str> = rows
+        .iter()
+        .filter(|r| r["EventType"] == "CommandOutput")
+        .map(|r| text(r, "Detail"))
+        .collect();
+    assert_eq!(output, ["w", "hoami", r"nt authority\system"]);
+    assert!(
+        rows.iter()
+            .filter(|r| r["Tool"] == "Atera")
+            .all(|r| r["TimeZone"] == "Local")
+    );
+    // ScreenConnect's settings: the relay and its address, and the folder files were sent from.
+    let relay = rows
+        .iter()
+        .find(|r| r["Tool"] == "ScreenConnect" && r["EventType"] == "RemoteAddress")
+        .unwrap();
+    assert_eq!(
+        (
+            text(relay, "RemoteName"),
+            text(relay, "RemoteAddress"),
+            relay["Line"].as_u64()
+        ),
+        (
+            "instance-abc123-relay.screenconnect.com",
+            "192.0.2.15",
+            Some(5)
+        )
+    );
+    assert!(relay["Time"].is_null() && relay["TimeZone"].is_null());
+    let folder = rows
+        .iter()
+        .find(|r| r["Tool"] == "ScreenConnect" && !r["File"].is_null())
+        .unwrap();
+    assert_eq!(text(folder, "File"), r"C:\Users\lab\Documents\Finance");
+    // The readBytesLength lines and the other settings with --all-lines.
+    let all = records(&["-d", &format!("{FIXTURES}/synthetic"), "-a"]);
+    assert_eq!(
+        all.iter()
+            .filter(|r| text(r, "Message").contains("readBytesLength"))
+            .count(),
+        3
     );
 }
 
@@ -710,7 +824,7 @@ fn input_and_output_errors() {
     assert_eq!(r.code, 1);
     assert!(
         r.all()
-            .contains("No AnyDesk, TeamViewer, Splashtop or RustDesk logs were found"),
+            .contains("No AnyDesk, TeamViewer, Splashtop, RustDesk, Atera or ScreenConnect logs were found"),
         "{}",
         r.all()
     );
@@ -793,6 +907,8 @@ fn evidence(root: &Path) -> PathBuf {
             "synthetic/RustDesk/log/server",
             "Windows/ServiceProfiles/LocalService/AppData/Roaming/RustDesk/log/server",
         ),
+        ("synthetic/atera-year-first", "Program Files"),
+        ("synthetic/ProgramData", "ProgramData"),
     ] {
         let from = fixture(from);
         for path in hashes(&from).into_keys() {
@@ -883,7 +999,7 @@ fn auto_parse_saves_the_logs_under_lateral_movement_and_the_timelines() {
     let log =
         std::fs::read_to_string(output.join("HOST1/LateralMovement/RemoteAccessLogs-logs.txt"))
             .unwrap();
-    assert!(log.contains("Logs parsed: 10"), "{log}");
+    assert!(log.contains("Logs parsed: 12"), "{log}");
 
     let combined: Vec<Value> = std::fs::read_to_string(&timeline)
         .unwrap()
@@ -947,7 +1063,15 @@ fn auto_parse_saves_the_logs_under_lateral_movement_and_the_timelines() {
         .find(|e| e["TimestampType"] == "TeamViewer session request")
         .unwrap();
     assert_eq!(text(session, "Timestamp"), "2024-02-16T14:16:32.444000000Z");
-    let untimed_splashtop = rows.iter().filter(|row| row["Log"] == "SPLog").count();
+    // Every record with a Time is an event with an offset assumed, and a connection's end too.
+    // Splashtop's year-less lines and ScreenConnect's settings have no time.
+    let timed = rows.iter().filter(|row| !row["Time"].is_empty()).count();
     let ends = rows.iter().filter(|row| !row["EndTime"].is_empty()).count();
-    assert_eq!(events[1].len() + untimed_splashtop, rows.len() + ends);
+    assert_eq!(events[1].len(), timed + ends);
+    assert!(
+        rows.iter()
+            .any(|row| row["Tool"] == "ScreenConnect" && row["Time"].is_empty())
+    );
+    assert_eq!(assumed["Atera command"], 1);
+    assert!(!plain.contains_key("Atera command"), "{plain:?}");
 }

@@ -1,0 +1,9 @@
+2022/12/27 16:21:28 WorkingDirectory C:\Windows\system32
+2022/12/27 16:21:30 Command: whoami
+2022/12/27 16:21:30 readBytesLength - 1
+2022/12/27 16:21:30 ReadStreamOutputAndWrite Message: w
+2022/12/27 16:21:30 readBytesLength - 7
+2022/12/27 16:21:30 ReadStreamOutputAndWrite Message: hoami
+
+2022/12/27 16:21:30 readBytesLength - 45
+2022/12/27 16:21:30 ReadStreamOutputAndWrite Message: nt authority\system

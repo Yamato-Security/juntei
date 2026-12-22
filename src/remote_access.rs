@@ -67,6 +67,11 @@ pub(crate) enum Kind {
     SplashtopFileTransfers,
     /// RustDesk's logs (`*.log` in a `RustDesk` folder).
     RustDeskLog,
+    /// The `log.txt` of an Atera agent package (`Packages\AgentPackage<name>\log.txt`), such as
+    /// the commands and output of the console's terminal (`AgentPackageRunCommandInteractive`).
+    AteraPackageLog,
+    /// A ScreenConnect client's `user.config` (in a `ScreenConnect Client (<id>)` folder).
+    ScreenConnectConfig,
 }
 
 impl Kind {
@@ -78,6 +83,8 @@ impl Kind {
             }
             Kind::SplashtopLog | Kind::SplashtopFileTransfers => "Splashtop",
             Kind::RustDeskLog => "RustDesk",
+            Kind::AteraPackageLog => "Atera",
+            Kind::ScreenConnectConfig => "ScreenConnect",
         }
     }
 
@@ -93,6 +100,8 @@ impl Kind {
             Kind::SplashtopLog => "SPLog",
             Kind::SplashtopFileTransfers => "FTCLog",
             Kind::RustDeskLog => "log",
+            Kind::AteraPackageLog => "package log",
+            Kind::ScreenConnectConfig => "user.config",
         }
     }
 }
@@ -111,6 +120,12 @@ fn is_teamviewer_log(lower: &str) -> bool {
         .is_some_and(|rest| rest == "_logfile.log" || rest == "_logfile_old.log")
 }
 
+/// Whether `text` starts with `prefix`, ignoring ASCII case. Safe for any text.
+fn starts_with_ignore_case(text: &str, prefix: &str) -> bool {
+    text.get(..prefix.len())
+        .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
+}
+
 /// Which remote access log a file is, by its name and, for common names, its folders.
 pub(crate) fn log_of(path: &Path) -> Option<Kind> {
     let parts = parts(path);
@@ -127,6 +142,20 @@ pub(crate) fn log_of(path: &Path) -> Option<Kind> {
         _ if lower.starts_with("splog") && lower.ends_with(".txt") => Kind::SplashtopLog,
         _ if lower.starts_with("ftclog") && lower.ends_with(".txt") => Kind::SplashtopFileTransfers,
         _ if lower.ends_with(".log") && in_folder("RustDesk") => Kind::RustDeskLog,
+        "log.txt"
+            if folders
+                .last()
+                .is_some_and(|f| f.len() > 12 && starts_with_ignore_case(f, "AgentPackage")) =>
+        {
+            Kind::AteraPackageLog
+        }
+        "user.config"
+            if folders
+                .iter()
+                .any(|f| starts_with_ignore_case(f, "ScreenConnect Client")) =>
+        {
+            Kind::ScreenConnectConfig
+        }
         _ => return None,
     })
 }
@@ -189,6 +218,7 @@ fn find_logs(dir: &Path) -> Vec<Source> {
             || lower.ends_with(".log")
             || lower.ends_with(".trace")
             || lower.ends_with(".old")
+            || lower.ends_with(".config")
     })
     .into_iter()
     .filter_map(|path| {
@@ -1243,6 +1273,241 @@ fn rustdesk_log(text: &str, all: bool) -> Parsed {
     parsed
 }
 
+// --- Atera -------------------------------------------------------------------------------
+
+/// `2022/12/27 16:21:30 Command: whoami` or `01/09/2022 11:27:48 Command: whoami`: the agent writes
+/// the computer's local time in its regional date format, so the date's order depends on the
+/// computer: year first, day first or month first, with `/`, `.` or `-`, and a 12-hour clock with
+/// `AM` or `PM` in some regions.
+static AT_LINE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"^(?P<when>(?P<a>\d{1,4})[/.\-](?P<b>\d{1,2})[/.\-](?P<c>\d{1,4})\.? (?P<h>\d{1,2}):(?P<m>\d{2}):(?P<s>\d{2})(?: ?(?P<ampm>[AaPp][Mm]))?)(?: (?P<message>.*?))?\s*$",
+    )
+    .unwrap()
+});
+static AT_COMMAND: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^Command: (?P<command>.*)$").unwrap());
+static AT_OUTPUT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^ReadStreamOutputAndWrite Message: (?P<text>.*)$").unwrap());
+static AT_DIRECTORY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^WorkingDirectory (?P<path>.*)$").unwrap());
+
+/// The order of a date's day and month, decided for a whole file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DateOrder {
+    DayFirst,
+    MonthFirst,
+    /// No day after the 12th shows which number is the day.
+    Unknown,
+    /// Some dates read only day first, others only month first.
+    Conflicting,
+}
+
+/// Day first or month first, from the dates whose year is last: a first number above 12 can
+/// only be a day, and so can a second one. Year-first dates are always year, month, day.
+fn date_order(text: &str) -> DateOrder {
+    let (mut day_first, mut month_first) = (false, false);
+    for (_, line) in lines(text) {
+        if let Some(c) = AT_LINE.captures(line)
+            && c["c"].len() == 4
+        {
+            let (a, b): (u32, u32) = (c["a"].parse().unwrap_or(0), c["b"].parse().unwrap_or(0));
+            day_first |= a > 12;
+            month_first |= b > 12;
+        }
+    }
+    match (day_first, month_first) {
+        (true, false) => DateOrder::DayFirst,
+        (false, true) => DateOrder::MonthFirst,
+        (false, false) => DateOrder::Unknown,
+        (true, true) => DateOrder::Conflicting,
+    }
+}
+
+/// A line's date and time, or why it has none.
+fn atera_time(c: &regex::Captures<'_>, order: DateOrder) -> Result<Written, String> {
+    let number = |name: &str| c[name].parse::<u32>().unwrap_or(u32::MAX);
+    let (a, b, cc) = (number("a"), number("b"), number("c"));
+    let (year, month, day) = if c["a"].len() == 4 {
+        (a, b, cc)
+    } else if c["c"].len() == 4 {
+        match order {
+            DateOrder::DayFirst => (cc, b, a),
+            DateOrder::MonthFirst => (cc, a, b),
+            DateOrder::Unknown => {
+                return Err("The day and month order is not known: no date in this file has a day after the 12th".into());
+            }
+            DateOrder::Conflicting => {
+                return Err(
+                    "The dates in this file read day first in some lines and month first in others"
+                        .into(),
+                );
+            }
+        }
+    } else {
+        return Err(format!("Not a date with a four-digit year: {}", &c["when"]));
+    };
+    let mut hour = number("h");
+    if let Some(ampm) = c.name("ampm") {
+        if hour == 0 || hour > 12 {
+            return Err(format!("Not a 12-hour time: {}", &c["when"]));
+        }
+        let pm = ampm.as_str().eq_ignore_ascii_case("PM");
+        hour = match (hour, pm) {
+            (12, false) => 0,
+            (12, true) => 12,
+            (h, true) => h + 12,
+            (h, false) => h,
+        };
+    }
+    NaiveDate::from_ymd_opt(year as i32, month, day)
+        .and_then(|d| d.and_hms_opt(hour, number("m"), number("s")))
+        .map(|at| Written {
+            at,
+            fraction: String::new(),
+        })
+        .ok_or_else(|| format!("Not a valid date and time: {}", &c["when"]))
+}
+
+fn atera_log(text: &str, all: bool) -> Parsed {
+    let order = date_order(text);
+    let mut parsed = Parsed::default();
+    for (number, line) in lines(text) {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let Some(c) = AT_LINE.captures(line) else {
+            parsed.continued(all, number, line);
+            continue;
+        };
+        parsed.lines += 1;
+        let message = c.name("message").map_or("", |m| m.as_str());
+        let at = atera_time(&c, order);
+        let mut e = Event::at(number, line).timed(&c["when"], at.as_ref().ok(), Zone::Local);
+        if let Err(problem) = at {
+            e.problems.push(problem);
+        }
+        if let Some(m) = AT_COMMAND.captures(message) {
+            e.event = "Command";
+            e.detail = m["command"].to_owned();
+        } else if let Some(m) = AT_OUTPUT.captures(message) {
+            e.event = "CommandOutput";
+            e.detail = m["text"].to_owned();
+        } else if let Some(m) = AT_DIRECTORY.captures(message) {
+            e.event = "WorkingDirectory";
+            e.file = m["path"].to_owned();
+        } else {
+            e.event = LINE;
+        }
+        if e.event == LINE {
+            parsed.line(all, e);
+        } else {
+            parsed.events.push(e);
+        }
+    }
+    parsed
+}
+
+// --- ScreenConnect -------------------------------------------------------------------------
+
+/// A setting of a .NET `user.config`: `<setting name="HostToAddressMap" serializeAs="String">
+/// <value>…</value></setting>`, or an empty `<value />`.
+static SC_SETTING: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r#"(?s)<setting\s+name="(?P<name>[^"]*)"[^>]*>\s*(?:<value>(?P<value>.*?)</value>|<value\s*/>)\s*</setting>"#,
+    )
+    .unwrap()
+});
+/// A relay host and the address it resolved to in `HostToAddressMap`, with what follows the
+/// address (kept as written; its meaning is not documented).
+static SC_HOST_ADDRESS: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"(?P<host>[A-Za-z0-9][A-Za-z0-9.\-]*)=(?P<address>\d{1,3}(?:\.\d{1,3}){3}|[0-9A-Fa-f]*:[0-9A-Fa-f:]+)(?:-(?P<after>[0-9A-Za-z:.]+))?",
+    )
+    .unwrap()
+});
+
+/// The text of an XML value: its five predefined entities and character references decoded.
+fn xml_text(value: &str) -> String {
+    static REFERENCE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"&(?:#x(?P<hex>[0-9A-Fa-f]+)|#(?P<dec>\d+)|(?P<name>amp|lt|gt|quot|apos));")
+            .unwrap()
+    });
+    REFERENCE
+        .replace_all(value, |c: &regex::Captures<'_>| {
+            if let Some(name) = c.name("name") {
+                match name.as_str() {
+                    "amp" => "&",
+                    "lt" => "<",
+                    "gt" => ">",
+                    "quot" => "\"",
+                    _ => "'",
+                }
+                .to_owned()
+            } else {
+                let code = c
+                    .name("hex")
+                    .map(|h| u32::from_str_radix(h.as_str(), 16))
+                    .or_else(|| c.name("dec").map(|d| d.as_str().parse::<u32>()))
+                    .and_then(Result::ok);
+                code.and_then(char::from_u32)
+                    .map_or_else(|| c[0].to_owned(), |ch| ch.to_string())
+            }
+        })
+        .into_owned()
+}
+
+/// A ScreenConnect client's settings: the relay hosts it connected to with their addresses
+/// (`HostToAddressMap`) and the folder files were last sent from (`SendFilesDirectory`). The file
+/// writes no times.
+fn screenconnect_config(text: &str, all: bool) -> Parsed {
+    let mut parsed = Parsed::default();
+    for c in SC_SETTING.captures_iter(text) {
+        parsed.lines += 1;
+        let whole = c.get(0).unwrap();
+        let number = text[..whole.start()].matches('\n').count() + 1;
+        let name = &c["name"];
+        let value = xml_text(c.name("value").map_or("", |v| v.as_str()).trim());
+        let setting = Event {
+            event: "Setting",
+            detail: format!("{name} = {value}"),
+            ..Event::at(number, whole.as_str())
+        };
+        match name {
+            "HostToAddressMap" => {
+                parsed.events.push(setting);
+                for m in SC_HOST_ADDRESS.captures_iter(&value) {
+                    parsed.events.push(Event {
+                        event: "RemoteAddress",
+                        remote_name: m["host"].to_owned(),
+                        remote_address: m["address"].to_owned(),
+                        detail: match m.name("after") {
+                            Some(after) => {
+                                format!("relay; written after the address: {}", after.as_str())
+                            }
+                            None => "relay".into(),
+                        },
+                        ..Event::at(number, whole.as_str())
+                    });
+                }
+            }
+            "SendFilesDirectory" if !value.is_empty() => parsed.events.push(Event {
+                file: value,
+                file_action: "send files folder".into(),
+                ..setting
+            }),
+            _ => parsed.line(
+                all,
+                Event {
+                    event: LINE,
+                    ..setting
+                },
+            ),
+        }
+    }
+    parsed
+}
+
 // --- reading -------------------------------------------------------------------------------
 
 /// Why a file gave no records.
@@ -1264,6 +1529,8 @@ fn parse_text(text: &str, source: &Source, all: bool) -> Parsed {
         Kind::SplashtopLog => splashtop_log(text, all),
         Kind::SplashtopFileTransfers => splashtop_file_transfers(text, all),
         Kind::RustDeskLog => rustdesk_log(text, all),
+        Kind::AteraPackageLog => atera_log(text, all),
+        Kind::ScreenConnectConfig => screenconnect_config(text, all),
     }
 }
 
@@ -1356,7 +1623,7 @@ pub fn run(opts: &RemoteAccessOptions) -> i32 {
                 report_error(
                     None,
                     &format!(
-                        "No AnyDesk, TeamViewer, Splashtop or RustDesk logs were found in {}",
+                        "No AnyDesk, TeamViewer, Splashtop, RustDesk, Atera or ScreenConnect logs were found in {}",
                         d.display()
                     ),
                 );
@@ -2199,6 +2466,128 @@ ID:                 1660388656\n\
         );
         assert_eq!(parsed.events[1].event, "SessionEnd");
         assert_eq!(parsed.events[1].detail, "Closed manually by the peer");
+    }
+
+    #[test]
+    fn atera_and_screenconnect_files_are_recognized() {
+        for (path, log) in [
+            (
+                r"C:\Program Files\ATERA Networks\AteraAgent\Packages\AgentPackageRunCommandInteractive\log.txt",
+                Kind::AteraPackageLog,
+            ),
+            (
+                "C/Program Files/ATERA Networks/AteraAgent/Agent/Packages/AgentPackageInternalPoller/log.txt",
+                Kind::AteraPackageLog,
+            ),
+            (
+                "C/ProgramData/ScreenConnect Client (429d9ba6e9123fb4)/user.config",
+                Kind::ScreenConnectConfig,
+            ),
+            (
+                "C/Windows/SysWOW64/config/systemprofile/AppData/Local/ScreenConnect Client (429d9ba6e9123fb4)/user.config",
+                Kind::ScreenConnectConfig,
+            ),
+        ] {
+            assert_eq!(log_of(Path::new(path)), Some(log), "{path}");
+        }
+        for path in [
+            "C/Users/a/Documents/log.txt",
+            "C/Program Files/ATERA Networks/AteraAgent/Packages/log.txt",
+            "C/Users/a/AppData/Local/mRemoteNG/user.config",
+        ] {
+            assert_eq!(log_of(Path::new(path)), None, "{path}");
+        }
+    }
+
+    #[test]
+    fn atera_dates_follow_the_order_the_file_shows() {
+        // Year first (a Japanese computer): no ambiguity.
+        let ja = "\
+2022/12/27 16:21:30 Command: whoami\n\
+2022/12/27 16:21:30 readBytesLength - 1\n\
+2022/12/27 16:21:30 ReadStreamOutputAndWrite Message: nt authority\\system\n";
+        let parsed = atera_log(ja, false);
+        assert_eq!(parsed.lines, 3);
+        let kinds: Vec<&str> = parsed.events.iter().map(|e| e.event).collect();
+        assert_eq!(kinds, ["Command", "CommandOutput"]);
+        assert_eq!(parsed.events[0].time, "2022-12-27 16:21:30");
+        assert_eq!(parsed.events[0].detail, "whoami");
+        assert_eq!(parsed.events[0].zone, Some(Zone::Local));
+        assert_eq!(parsed.events[1].detail, r"nt authority\system");
+        // Day first (a French computer): the 31st decides.
+        let fr = "\
+31/08/2022 17:02:11 WorkingDirectory C:\\Windows\\system32\n\
+01/09/2022 11:27:48 Command: whoami\n";
+        assert_eq!(date_order(fr), DateOrder::DayFirst);
+        let parsed = atera_log(fr, false);
+        assert_eq!(parsed.events[0].event, "WorkingDirectory");
+        assert_eq!(parsed.events[0].file, r"C:\Windows\system32");
+        assert_eq!(parsed.events[1].time, "2022-09-01 11:27:48");
+        // Month first with a 12-hour clock (a US computer).
+        let us = "8/31/2022 4:02:11 PM Command: dir\n9/1/2022 12:05:00 AM Command: whoami\n";
+        assert_eq!(date_order(us), DateOrder::MonthFirst);
+        let parsed = atera_log(us, false);
+        assert_eq!(parsed.events[0].time, "2022-08-31 16:02:11");
+        assert_eq!(parsed.events[1].time, "2022-09-01 00:05:00");
+        assert_eq!(parsed.events[1].time_written, "9/1/2022 12:05:00 AM");
+        // No day after the 12th: the date is kept as written, without a Time.
+        let unknown = atera_log("01/09/2022 11:27:48 Command: whoami\n", false);
+        assert_eq!(unknown.events[0].time, "");
+        assert!(unknown.events[0].problems[0].contains("day and month order is not known"));
+        assert_eq!(unknown.events[0].time_written, "01/09/2022 11:27:48");
+    }
+
+    #[test]
+    fn screenconnect_settings_give_relays_and_the_send_folder() {
+        let text = r#"<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+    <userSettings>
+        <ScreenConnect.ClientSettings>
+            <setting name="HostToAddressMap" serializeAs="String">
+                <value>instance-abc123-relay.screenconnect.com=192.0.2.15-638446237770000000,relay.example.net=198.51.100.7</value>
+            </setting>
+            <setting name="SendFilesDirectory" serializeAs="String">
+                <value>C:\Users\lab\Documents\Q&amp;A</value>
+            </setting>
+            <setting name="ConsentLevel" serializeAs="String">
+                <value />
+            </setting>
+        </ScreenConnect.ClientSettings>
+    </userSettings>
+</configuration>
+"#;
+        let parsed = screenconnect_config(text, false);
+        assert_eq!(parsed.lines, 3);
+        let kinds: Vec<&str> = parsed.events.iter().map(|e| e.event).collect();
+        assert_eq!(
+            kinds,
+            ["Setting", "RemoteAddress", "RemoteAddress", "Setting"]
+        );
+        let relay = &parsed.events[1];
+        assert_eq!(
+            (
+                relay.remote_name.as_str(),
+                relay.remote_address.as_str(),
+                relay.line
+            ),
+            ("instance-abc123-relay.screenconnect.com", "192.0.2.15", 5)
+        );
+        assert_eq!(
+            relay.detail,
+            "relay; written after the address: 638446237770000000"
+        );
+        assert_eq!(parsed.events[2].remote_address, "198.51.100.7");
+        assert_eq!(parsed.events[2].detail, "relay");
+        assert_eq!(parsed.events[3].file, r"C:\Users\lab\Documents\Q&A");
+        assert!(
+            parsed
+                .events
+                .iter()
+                .all(|e| e.time.is_empty() && e.zone.is_none())
+        );
+        // Every other setting with --all-lines.
+        assert_eq!(screenconnect_config(text, true).events.len(), 5);
+        assert_eq!(xml_text("&lt;a&gt; &#65;&#x42; &bogus;"), "<a> AB &bogus;");
     }
 
     #[test]

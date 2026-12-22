@@ -834,12 +834,13 @@ pub enum FileCommands {
     )]
     RecycleBin(RecycleBinOptions),
 
-    /// Parse AnyDesk, TeamViewer, Splashtop and RustDesk logs
+    /// Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
     #[command(
         name = "remote-access",
         author = AUTHOR,
         version = VERSION,
-        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file remote-access <INPUT> [OPTIONS]\n\nRead connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,\nConnections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),\nand the logs in a RustDesk folder.\n\n{all-args}",
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file remote-access <INPUT> [OPTIONS]\n\nRead connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,\nConnections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),\nthe logs in a RustDesk folder, Atera's package logs (Packages\\AgentPackage*\\log.txt) and a
+ScreenConnect client's user.config.\n\n{all-args}",
         disable_help_flag = true,
         disable_version_flag = true
     )]
@@ -2586,7 +2587,7 @@ pub enum RemoteAccessOutputType {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct RemoteAccessOptions {
-    /// Directory to search recursively for AnyDesk, TeamViewer, Splashtop and RustDesk logs
+    /// Directory to search recursively for AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
