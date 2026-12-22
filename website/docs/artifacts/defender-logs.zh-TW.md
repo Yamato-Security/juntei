@@ -79,7 +79,7 @@ Juntei 會依檔案與行的順序，為每個項目寫入一筆記錄。損毀�
 | `Process` | 處理程序：Defender 為其掃描的程式、開啟遭封鎖檔案的處理程序、在記憶體中被掃描的處理程序，或行為監控項目的映像路徑。 |
 | `ProcessID` | Defender 寫入的處理程序 ID。 |
 | `Path` | 該項目所涉及的檔案：被偵測、掃描、封鎖、查詢或排除的檔案。 |
-| `CommandLine` | `Threat` 或 `Lowfi` 項目的命令列。 |
+| `CommandLine` | `Threat` 或 `Lowfi` 項目的命令列。 當偵測目標以 `CmdLine:` 開頭時，此欄也會顯示命令列，直到選用的 `;internalCmdLine:` 標記之前。完整目標保留在 `Details` 中。 |
 | `SHA1` | 檔案的 SHA-1：雲端查詢的檔案，或威脅處置所作用的檔案。 |
 | `SHA256` | 檔案的 SHA-256：雲端查詢的檔案，或行為監控項目的映像。 |
 | `Action` | 所採取的處置，例如 `MP_THREAT_ACTION_QUARANTINE` 或 `quarantine`。 |

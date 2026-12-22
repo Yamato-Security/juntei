@@ -117,7 +117,7 @@ yanlış olduğunu belirtir.
 | `Process` | Süreç: Defender'ın adına tarama yaptığı program, engellenen bir dosyayı açan süreç, bellekte taranan süreç veya bir davranış izleme girdisinin yürütülebilir dosya yolu. |
 | `ProcessID` | Defender'ın yazdığı süreç kimliği. |
 | `Path` | Girdinin ilgili olduğu dosya: tespit edilen, taranan, engellenen, sorgulanan veya dışlanan dosya. |
-| `CommandLine` | Bir `Threat` veya `Lowfi` girdisinin komut satırı. |
+| `CommandLine` | Bir `Threat` veya `Lowfi` girdisinin komut satırı. Algılama hedefi `CmdLine:` ile başlıyorsa bu alanda komut da gösterilir. Varsa `;internalCmdLine:` işaretinden önceki bölüm alınır. Hedefin tamamı `Details` içinde kalır. |
 | `SHA1` | Bir dosyanın SHA-1 değeri: bir bulut sorgusundaki dosyanın veya bir tehdit eyleminin uygulandığı dosyanın. |
 | `SHA256` | Bir dosyanın SHA-256 değeri: bir bulut sorgusundaki dosyanın veya bir davranış izleme girdisinin yürütülebilir dosyasının. |
 | `Action` | Ne yapıldığı; örneğin `MP_THREAT_ACTION_QUARANTINE` veya `quarantine`. |

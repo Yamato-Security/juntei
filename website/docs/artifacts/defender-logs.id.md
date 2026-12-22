@@ -115,7 +115,7 @@ apa yang salah.
 | `Process` | Prosesnya: program yang menjadi alasan Defender memindai, proses yang membuka berkas yang diblokir, proses yang dipindai di memori, atau path image dari entri pemantauan perilaku. |
 | `ProcessID` | ID proses yang ditulis Defender. |
 | `Path` | Berkas yang menjadi pokok entri: berkas yang dideteksi, dipindai, diblokir, dicari, atau dikecualikan. |
-| `CommandLine` | Baris perintah dari entri `Threat` atau `Lowfi`. |
+| `CommandLine` | Baris perintah dari entri `Threat` atau `Lowfi`. Jika target deteksi diawali `CmdLine:`, kolom ini juga menampilkan perintah hingga penanda opsional `;internalCmdLine:`. Target lengkap tetap ada di `Details`. |
 | `SHA1` | SHA-1 sebuah berkas: milik pencarian cloud, atau milik berkas yang dikenai tindakan ancaman. |
 | `SHA256` | SHA-256 sebuah berkas: milik pencarian cloud, atau milik image dari entri pemantauan perilaku. |
 | `Action` | Tindakan yang diambil, seperti `MP_THREAT_ACTION_QUARANTINE` atau `quarantine`. |

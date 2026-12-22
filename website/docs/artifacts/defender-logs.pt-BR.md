@@ -119,7 +119,7 @@ ignorado. Um bloco truncado, ou um texto que não é UTF-16 nem UTF-8 válido, m
 | `Process` | O processo: o programa para o qual o Defender fez a verificação, o processo que abriu um arquivo bloqueado, o processo verificado na memória ou o caminho da imagem de uma entrada de monitoramento de comportamento. |
 | `ProcessID` | O ID de processo que o Defender gravou. |
 | `Path` | O arquivo de que a entrada trata: o arquivo detectado, verificado, bloqueado, consultado ou excluído. |
-| `CommandLine` | A linha de comando de uma entrada `Threat` ou `Lowfi`. |
+| `CommandLine` | A linha de comando de uma entrada `Threat` ou `Lowfi`. Se o alvo da detecção começar com `CmdLine:`, o campo também mostra o comando até o marcador opcional `;internalCmdLine:`. O alvo completo fica em `Details`. |
 | `SHA1` | O SHA-1 de um arquivo: o de uma consulta na nuvem ou o do arquivo sobre o qual uma ação contra ameaça agiu. |
 | `SHA256` | O SHA-256 de um arquivo: o de uma consulta na nuvem ou o da imagem de uma entrada de monitoramento de comportamento. |
 | `Action` | O que foi feito, como `MP_THREAT_ACTION_QUARANTINE` ou `quarantine`. |

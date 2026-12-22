@@ -79,7 +79,7 @@ Juntei는 엔트리마다 레코드를 하나씩 파일과 줄 순서대로 기�
 | `Process` | 프로세스입니다: Defender가 파일을 검사하게 만든 프로그램, 차단된 파일을 연 프로세스, 메모리에서 검사된 프로세스 또는 동작 모니터링 엔트리의 이미지 경로. |
 | `ProcessID` | Defender가 기록한 프로세스 ID입니다. |
 | `Path` | 엔트리가 다루는 파일입니다: 탐지, 검사, 차단, 조회 또는 제외된 파일. |
-| `CommandLine` | `Threat` 또는 `Lowfi` 엔트리의 명령줄입니다. |
+| `CommandLine` | `Threat` 또는 `Lowfi` 엔트리의 명령줄입니다. 탐지 대상이 `CmdLine:` 으로 시작하면 `;internalCmdLine:` 표시가 있는 경우 그 앞까지 명령줄을 표시합니다. 전체 대상은 `Details` 에 남습니다. |
 | `SHA1` | 파일의 SHA-1입니다: 클라우드에서 조회된 파일 또는 위협 조치가 적용된 파일의 값. |
 | `SHA256` | 파일의 SHA-256입니다: 클라우드에서 조회된 파일 또는 동작 모니터링 엔트리의 이미지 값. |
 | `Action` | `MP_THREAT_ACTION_QUARANTINE` 또는 `quarantine` 같은 수행된 조치입니다. |

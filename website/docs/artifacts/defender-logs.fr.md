@@ -118,7 +118,7 @@ enregistrements, et `Problems` indique ce qui n'allait pas.
 | `Process` | Le processus : le programme pour lequel Defender a effectué l'analyse, le processus qui a ouvert un fichier bloqué, le processus analysé en mémoire, ou le chemin de l'image d'une entrée de surveillance du comportement. |
 | `ProcessID` | L'ID de processus écrit par Defender. |
 | `Path` | Le fichier dont parle l'entrée : le fichier détecté, analysé, bloqué, recherché ou exclu. |
-| `CommandLine` | La ligne de commande d'une entrée `Threat` ou `Lowfi`. |
+| `CommandLine` | La ligne de commande d'une entrée `Threat` ou `Lowfi`. Si la cible de détection commence par `CmdLine:`, ce champ indique aussi la commande jusqu’au marqueur facultatif `;internalCmdLine:`. La cible complète reste dans `Details`. |
 | `SHA1` | Le SHA-1 d'un fichier : celui d'une recherche dans le cloud, ou celui du fichier visé par une action sur menace. |
 | `SHA256` | Le SHA-256 d'un fichier : celui d'une recherche dans le cloud, ou celui de l'image d'une entrée de surveillance du comportement. |
 | `Action` | Ce qui a été fait, comme `MP_THREAT_ACTION_QUARANTINE` ou `quarantine`. |

@@ -208,6 +208,7 @@ fn nothing_the_parser_reads_is_lost() {
         "Action",
     ];
     let mut checked = 0;
+    let mut commands = 0;
     for source in [APT, BELKASOFT, SERVER, WRITTEN] {
         let log = defender::read_mplog(&std::fs::read(fixture(source)).unwrap());
         assert!(log.problems.is_empty(), "{source}: {:?}", log.problems);
@@ -220,6 +221,17 @@ fn nothing_the_parser_reads_is_lost() {
             assert_eq!(record["Line"], entry.line, "{source}");
             assert_eq!(record["EntryType"], entry.kind.name());
             let mut values: Vec<&str> = entry.fields.iter().map(|(_, v)| v.as_str()).collect();
+            // Target is retained exactly, and also supplies a derived
+            // CommandLine for the three detection record types.
+            if let Some(target) = entry.get("Target")
+                && let Some(command) = target.strip_prefix("CmdLine:")
+            {
+                let expected = command.split(";internalCmdLine:").next().unwrap();
+                assert_eq!(record["CommandLine"], expected);
+                assert_eq!(record["Details"]["Target"], target);
+                values.push(expected);
+                commands += 1;
+            }
             values.sort_unstable();
             let mut exported: Vec<&str> = columns
                 .iter()
@@ -238,6 +250,7 @@ fn nothing_the_parser_reads_is_lost() {
             checked += 1;
         }
     }
+    assert_eq!(commands, 6);
     assert_eq!(checked, 194 + 902 + 97 + 23);
 }
 
@@ -480,12 +493,15 @@ fn help_names_the_command_and_its_options() {
     }
 }
 
-/// HOST1 with the APT Simulator VM's logs where Defender keeps them, and HOST2 without any.
+/// HOST1 with the APT Simulator VM's logs where Defender keeps them, and HOST2 with only an empty detection log.
 fn evidence(root: &Path) -> PathBuf {
     let evidence = root.join("evidence");
     for host in ["HOST1", "HOST2"] {
         std::fs::create_dir_all(evidence.join(host).join("C/Windows/System32")).unwrap();
     }
+    let empty = evidence.join("HOST2/C").join(SUPPORT);
+    std::fs::create_dir_all(&empty).unwrap();
+    std::fs::write(empty.join("MPDetection-20220101-120000.log"), [0xff, 0xfe]).unwrap();
     let support = evidence.join("HOST1/C").join(SUPPORT);
     std::fs::create_dir_all(&support).unwrap();
     for name in [
@@ -655,4 +671,59 @@ fn auto_parse_saves_the_logs_under_security_products_and_the_timelines() {
         .find(|e| e["TimestampType"] == "Defender resource scan start")
         .unwrap();
     assert_eq!(text(scan, "Timestamp"), "2022-03-10T19:49:22.000000000Z");
+}
+
+#[test]
+fn filenames_and_empty_logs_do_not_count_as_parsed() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    let path = root.join("MPLog-20250101-000000.log");
+    std::fs::write(
+        &path,
+        "Windows Defender Log, (c) 2006\r\n[Mon Jan 01 2024 00:00:00] Starting",
+    )
+    .unwrap();
+    std::fs::write(root.join("MPDetection-20250101-000000.log"), [0xff, 0xfe]).unwrap();
+    let r = logs(&["-d", root.to_str().unwrap()]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(r.all().contains("Logs parsed: 0"), "{}", r.all());
+    assert!(
+        r.all()
+            .contains("No supported Defender log entries were found"),
+        "{}",
+        r.all()
+    );
+    let saved = root.join("report.csv");
+    std::fs::write(&saved, b"existing report").unwrap();
+    let failed = logs(&[
+        "-f",
+        path.to_str().unwrap(),
+        "-C",
+        "-o",
+        saved.to_str().unwrap(),
+    ]);
+    assert_eq!(failed.code, 1);
+    assert_eq!(std::fs::read(&saved).unwrap(), b"existing report");
+    let sample = root.join("MPLog-20250102-000000.log");
+    std::fs::write(sample, concat!(
+        "2025-01-02T03:04:05Z DETECTIONEVENT MPSOURCE_SYSTEM Test CmdLine:example.exe a;b;internalCmdLine:extra;\n",
+        "2025-01-02T03:04:06Z DETECTION_ADD#1 Test internalCmdLine:extra;\n",
+        "2025-01-02T03:04:07Z DETECTION_ADD#1 Test file:C:\\example.exe;\n"
+    )).unwrap();
+    let rows = rows(&["-d", root.to_str().unwrap()]);
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows[0]["CommandLine"], "example.exe a;b");
+    assert_eq!(
+        rows[0]["Details"]["Target"],
+        "CmdLine:example.exe a;b;internalCmdLine:extra"
+    );
+    assert!(rows[1]["CommandLine"].is_null() && rows[2]["CommandLine"].is_null());
+    assert_eq!(rows[1]["Details"]["Target"], "internalCmdLine:extra");
+    let out = logs(&["-d", root.to_str().unwrap()]);
+    assert_eq!(out.code, 0, "{}", out.all());
+    assert!(
+        out.all().contains("Logs parsed: 1 (MPLog: 1)"),
+        "{}",
+        out.all()
+    );
 }

@@ -116,7 +116,7 @@ Byte order mark သာ ပါသော detection log ကဲ့သို့ ဗ�
 | `Process` | Process- Defender က scan လုပ်ပေးခဲ့သော program၊ block လုပ်ခံရသော ဖိုင်ကို ဖွင့်ခဲ့သော process၊ memory အတွင်း scan လုပ်ခံရသော process သို့မဟုတ် behavior monitoring entry ၏ image path။ |
 | `ProcessID` | Defender ရေးခဲ့သော process ID။ |
 | `Path` | Entry နှင့် သက်ဆိုင်သော ဖိုင်- detect၊ scan၊ block၊ lookup သို့မဟုတ် exclude လုပ်ခံရသော ဖိုင်။ |
-| `CommandLine` | `Threat` သို့မဟုတ် `Lowfi` entry ၏ command line။ |
+| `CommandLine` | `Threat` သို့မဟုတ် `Lowfi` entry ၏ command line။ ရှာတွေ့သည့် ပစ်မှတ်သည် `CmdLine:` ဖြင့်စပါက `;internalCmdLine:` အမှတ်အသား ရှိလျှင် ယင်းမတိုင်မီအထိ command ကိုလည်း ပြသည်။ ပစ်မှတ်အပြည့်အစုံကို `Details` တွင် သိမ်းထားသည်။ |
 | `SHA1` | ဖိုင်တစ်ခု၏ SHA-1- cloud lookup ၏ ဖိုင် သို့မဟုတ် threat action က လုပ်ဆောင်ခဲ့သော ဖိုင်။ |
 | `SHA256` | ဖိုင်တစ်ခု၏ SHA-256- cloud lookup ၏ ဖိုင် သို့မဟုတ် behavior monitoring entry ၏ image။ |
 | `Action` | `MP_THREAT_ACTION_QUARANTINE` သို့မဟုတ် `quarantine` ကဲ့သို့ လုပ်ဆောင်ခဲ့သည့်အရာ။ |

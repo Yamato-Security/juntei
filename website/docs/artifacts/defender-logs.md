@@ -116,7 +116,7 @@ wrong.
 | `Process` | The process: the program Defender scanned for, the process that opened a blocked file, the process scanned in memory, or a behavior monitoring entry's image path. |
 | `ProcessID` | The process ID Defender wrote. |
 | `Path` | The file the entry is about: the file detected, scanned, blocked, looked up or excluded. |
-| `CommandLine` | The command line of a `Threat` or `Lowfi` entry. |
+| `CommandLine` | The command line of a `Threat` or `Lowfi` entry. For a detection with a `CmdLine:` target, this field also shows the command up to the optional `;internalCmdLine:` marker. The complete target remains in `Details`. |
 | `SHA1` | A file's SHA-1: a cloud lookup's, or the file a threat action acted on. |
 | `SHA256` | A file's SHA-256: a cloud lookup's, or a behavior monitoring entry's image. |
 | `Action` | What was done, such as `MP_THREAT_ACTION_QUARANTINE` or `quarantine`. |

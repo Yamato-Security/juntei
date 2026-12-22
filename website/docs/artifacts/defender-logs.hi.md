@@ -115,7 +115,7 @@ Juntei हर entry के लिए एक record लिखता है, file 
 | `Process` | Process: वह program जिसके लिए Defender ने scan किया, वह process जिसने blocked file खोली, memory में scan किया गया process, या behavior monitoring entry का image path। |
 | `ProcessID` | Defender द्वारा लिखा गया process ID। |
 | `Path` | वह file जिसके बारे में entry है: detect, scan, block, lookup या exclude की गई file। |
-| `CommandLine` | `Threat` या `Lowfi` entry की command line। |
+| `CommandLine` | `Threat` या `Lowfi` entry की command line। यदि पहचान का लक्ष्य `CmdLine:` से शुरू होता है तो इस फ़ील्ड में कमांड भी दिखता है। `;internalCmdLine:` होने पर उसके पहले का भाग दिखता है। पूरा लक्ष्य `Details` में रहता है। |
 | `SHA1` | किसी file का SHA-1: cloud lookup का, या उस file का जिस पर threat action ने कार्रवाई की। |
 | `SHA256` | किसी file का SHA-256: cloud lookup का, या behavior monitoring entry की image का। |
 | `Action` | क्या किया गया, जैसे `MP_THREAT_ACTION_QUARANTINE` या `quarantine`। |

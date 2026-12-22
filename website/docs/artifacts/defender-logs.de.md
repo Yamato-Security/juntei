@@ -118,7 +118,7 @@ und `Problems` gibt an, was nicht stimmte.
 | `Process` | Der Prozess: das Programm, für das Defender gescannt hat, der Prozess, der eine blockierte Datei geöffnet hat, der im Speicher gescannte Prozess oder der Image-Pfad eines Eintrags der Verhaltensüberwachung. |
 | `ProcessID` | Die Prozess-ID, die Defender geschrieben hat. |
 | `Path` | Die Datei, um die es im Eintrag geht: die erkannte, gescannte, blockierte, abgefragte oder ausgeschlossene Datei. |
-| `CommandLine` | Die Befehlszeile eines `Threat`- oder `Lowfi`-Eintrags. |
+| `CommandLine` | Die Befehlszeile eines `Threat`- oder `Lowfi`-Eintrags. Bei einem Erkennungsziel mit `CmdLine:` steht hier auch der Befehl bis zur optionalen Markierung `;internalCmdLine:`. Das vollständige Ziel bleibt in `Details` erhalten. |
 | `SHA1` | Der SHA-1 einer Datei: der einer Cloud-Abfrage oder der Datei, auf die eine Bedrohungsaktion angewendet wurde. |
 | `SHA256` | Der SHA-256 einer Datei: der einer Cloud-Abfrage oder des Images eines Eintrags der Verhaltensüberwachung. |
 | `Action` | Was unternommen wurde, etwa `MP_THREAT_ACTION_QUARANTINE` oder `quarantine`. |

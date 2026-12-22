@@ -121,6 +121,23 @@ fn fits(column: &str, value: &str) -> bool {
     }
 }
 
+/// Detection events can contain both the command and Defender's internal
+/// representation in one Target. Keep Target verbatim in Details. A literal
+/// semicolon inside a command is not a delimiter by itself.
+fn detection_command(entry: &Entry) -> Option<&str> {
+    if !matches!(
+        entry.kind,
+        EntryKind::DetectionAdd | EntryKind::DetectionEvent | EntryKind::DetectionClean
+    ) {
+        return None;
+    }
+    let command = entry.get("Target")?.strip_prefix("CmdLine:")?;
+    let command = command
+        .split_once(";internalCmdLine:")
+        .map_or(command, |(text, _)| text);
+    (!command.trim().is_empty()).then_some(command)
+}
+
 /// One record: an entry, its column values and the rest of its values.
 struct Record<'a> {
     entry: &'a Entry,
@@ -145,6 +162,10 @@ impl<'a> Record<'a> {
             if let Some((i, (_, value))) = found {
                 used[i] = true;
                 *slot = value;
+            } else if column == "CommandLine"
+                && let Some(command) = detection_command(entry)
+            {
+                *slot = command;
             }
         }
         let details = entry
@@ -241,7 +262,9 @@ impl Parsed {
                 .strip_prefix("line ")
                 .and_then(|rest| rest.split_once(':'))
                 .and_then(|(n, _)| n.parse::<usize>().ok());
-            match line.and_then(|line| log.entries.iter().position(|e| e.line == line)) {
+            // Entries follow source line order. Repeatedly searching from the
+            // start makes damaged logs with many cut blocks quadratic.
+            match line.and_then(|line| log.entries.binary_search_by_key(&line, |e| e.line).ok()) {
                 Some(index) => entry_problems
                     .entry(index)
                     .or_default()
@@ -284,14 +307,19 @@ fn read_source(source: &Source) -> Result<Parsed, Skip> {
         .map_err(|e| Skip::Unreadable(e.to_string()))?
         .len();
     if size > MAX_FILE_SIZE {
-        return Err(Skip::NotLog(format!(
+        return Err(Skip::Unreadable(format!(
             "too large for a log of this command ({size} bytes)"
         )));
     }
     let mut data = Vec::with_capacity(size as usize);
     File::open(&source.path)
-        .and_then(|f| f.take(MAX_FILE_SIZE).read_to_end(&mut data))
+        .and_then(|f| f.take(MAX_FILE_SIZE + 1).read_to_end(&mut data))
         .map_err(|e| Skip::Unreadable(e.to_string()))?;
+    if data.len() as u64 > MAX_FILE_SIZE {
+        return Err(Skip::Unreadable(
+            "log grew beyond the size limit while reading".into(),
+        ));
+    }
     let body = data
         .strip_prefix(&[0xFF, 0xFE])
         .or_else(|| data.strip_prefix(&[0xEF, 0xBB, 0xBF]))
@@ -305,7 +333,16 @@ fn read_source(source: &Source) -> Result<Parsed, Skip> {
             "The source path contains non-Unicode bytes; its displayed spelling uses U+FFFD".into(),
         );
     }
-    Ok(Parsed::new(defender::read_mplog(&data), file_problems))
+    let log = defender::read_mplog(&data);
+    if log.entries.is_empty() {
+        let mut why = String::from("no supported Defender entries in this file");
+        for problem in log.problems.iter().chain(&file_problems) {
+            why.push_str(". ");
+            why.push_str(problem);
+        }
+        return Err(Skip::NotLog(why));
+    }
+    Ok(Parsed::new(log, file_problems))
 }
 
 /// Run the command; returns the exit status.
@@ -363,28 +400,17 @@ pub fn run(opts: &DefenderLogsOptions) -> i32 {
         }
         (None, None) => unreachable!("clap requires -f or -d"),
     };
-    // An output that is one of the inputs (by path, symbolic link or hard link) is refused
-    // before anything is written, also with --clobber.
-    let sink =
-        match crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
+    // Wait for a usable record before creating/truncating output. The
+    // shared sink still checks all inputs for aliases before any write.
+    let start_output = || {
+        crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
             sources.iter().map(|source| source.path.clone()).collect()
-        }) {
-            Ok(sink) => sink,
-            Err(msg) => {
-                report_error(None, &msg);
-                return 1;
-            }
-        };
-    let mut records = match sink
+        })?
         .map(|sink| Records::new(sink, opts.output_type()))
         .transpose()
-    {
-        Ok(records) => records,
-        Err(e) => {
-            report_error(None, &format!("Could not write the records: {e}"));
-            return 1;
-        }
+        .map_err(|e| format!("Could not write the records: {e}"))
     };
+    let mut records = None;
     if !data_on_stdout {
         let total: u64 = sources
             .iter()
@@ -413,6 +439,18 @@ pub fn run(opts: &DefenderLogsOptions) -> i32 {
         }
         match read_source(source) {
             Ok(parsed) => {
+                if stats.logs == 0 {
+                    records = match start_output() {
+                        Ok(writer) => writer,
+                        Err(msg) => {
+                            if let Some(b) = &bar {
+                                b.abandon();
+                            }
+                            report_error(None, &msg);
+                            return 1;
+                        }
+                    };
+                }
                 stats.count(source, &parsed);
                 if let Some(records) = records.as_mut()
                     && let Err(e) = records.write(source, &parsed)
@@ -424,15 +462,6 @@ pub fn run(opts: &DefenderLogsOptions) -> i32 {
                     }
                     report_error(None, &format!("Could not write the records: {e}"));
                     return 1;
-                }
-                if parsed.log.entries.is_empty() && !parsed.file_problems.is_empty() {
-                    printed += 1;
-                    if printed <= MAX_PRINTED_ERRORS {
-                        report_error(
-                            bar.as_ref(),
-                            &format!("{}: {}", source.shown, parsed.file_problems.join("; ")),
-                        );
-                    }
                 }
             }
             Err(skip) => {
@@ -475,6 +504,11 @@ pub fn run(opts: &DefenderLogsOptions) -> i32 {
         return 1;
     }
 
+    // An empty detection log is normal. Let auto-parse distinguish no
+    // usable evidence from failure to open a log or write the output.
+    if stats.logs == 0 && stats.unreadable == 0 {
+        report_error(None, "No supported Defender log entries were found");
+    }
     // --- summary ---------------------------------------------------------------------------
     if !data_on_stdout {
         print_summary(&stats, no_color);
@@ -568,7 +602,6 @@ enum Records {
 }
 
 impl Records {
-    /// A CSV gets its header now, so that it has one also without records.
     fn new(out: Box<dyn Write>, output_type: DefenderLogsOutputType) -> io::Result<Self> {
         Ok(match output_type {
             DefenderLogsOutputType::Csv => {
