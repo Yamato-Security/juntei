@@ -1,0 +1,6 @@
+File Manager	2026-10-30, 23:28	start 	upload  	'kd_upload_to_windows.txt' (~0 B out of 16.29 KiB)
+File Manager	2026-10-30, 23:28	finish	upload  	'kd_upload_to_windows.txt' (~16.29 KiB out of 16.29 KiB)
+File Manager	2026-10-30, 23:29	start 	upload  	'kd_upload_to_windows.txt' (~0 B out of 16.29 KiB)
+File Manager	2026-10-30, 23:29	finish	upload  	'kd_upload_to_windows.txt' (~16.29 KiB out of 16.29 KiB)
+File Manager	2026-10-30, 23:29	start 	download	'kd_download_to_ubuntu.txt' (~0 B out of 30.54 KiB)
+File Manager	2026-10-30, 23:29	finish	download	'kd_download_to_ubuntu.txt' (~30.54 KiB out of 30.54 KiB)

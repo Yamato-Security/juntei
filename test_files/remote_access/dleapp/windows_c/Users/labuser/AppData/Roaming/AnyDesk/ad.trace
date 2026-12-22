@@ -1,0 +1,712 @@
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:09:44.858  installer   9424   3240                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:09:44.863  installer   9424   3240                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:09:44.863  installer   9424   3240                                  main - 
+   info 2026-10-31 03:09:44.863  installer   9424   3240                                  main - Command Line params: "C:\anydesk-kit\AnyDesk.exe"  --install "C:\Program Files (x86)\AnyDesk" --start-with-win --create-shortcuts --create-desktop-icon --silent 
+   info 2026-10-31 03:09:44.863  installer   9424   3240                                  main - Process started at 2026-10-31. PID 9424. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:09:44.863  installer   9424   3240                         impl_selector - using sse2 (intrinsics)
+warning 2026-10-31 03:09:44.863  installer   9424   3240                       installer_utils - Key SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\AnyDesk is not valid.
+   info 2026-10-31 03:09:44.863  installer   9424   3240          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:09:44.863  installer   9424   3240          base.data.config_application - Adding GPO overrides layer.
+warning 2026-10-31 03:09:44.863  installer   9424   3240                       installer_utils - Key SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\AnyDesk is not valid.
+warning 2026-10-31 03:09:44.863  installer   9424   3240                       installer_utils - 	1 times: Key SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\AnyDesk is not valid.
+   info 2026-10-31 03:09:44.863  installer   9424   3240          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:09:44.863  installer   9424   3240          base.data.config_application - Adding GPO overrides layer.
+warning 2026-10-31 03:09:44.895  installer   9424   3240                            terminator - All clear!
+   info 2026-10-31 03:09:44.895  installer   9424   3240                   installer.installer - Installing AnyDesk on this computer (1/0).
+   info 2026-10-31 03:09:44.895  installer   9424   3240            installation.svc_installer - Stopping the service.
+   info 2026-10-31 03:09:44.895  installer   9424   3240            installation.svc_installer - Old service is not running.
+   info 2026-10-31 03:09:44.895  installer   9424   3240            installation.svc_installer - Stopping the volatile service.
+   info 2026-10-31 03:09:44.895  installer   9424   3240            installation.svc_installer - Old service is not running.
+   info 2026-10-31 03:09:50.189  installer   9424   3240            installation.svc_installer - Uninstalling the service.
+   info 2026-10-31 03:09:50.189  installer   9424   3240            installation.svc_installer - Old service is not installed.
+   info 2026-10-31 03:09:50.189  installer   9424   3240            installation.svc_installer - Installing the service.
+   info 2026-10-31 03:09:50.192  installer   9424   3240            installation.svc_installer - The service has been installed ("C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --service).
+   info 2026-10-31 03:09:50.192  installer   9424   3240                   installer.installer - Copying the settings (new installation).
+  error 2026-10-31 03:09:50.192  installer   9424   3240                   installer.installer - Could not copy service config (3).
+  error 2026-10-31 03:09:50.192  installer   9424   3240                   installer.installer - Could not copy system config (3).
+   info 2026-10-31 03:09:50.395  installer   9424   3240                   installer.installer - Install status: not installed (<4)
+   info 2026-10-31 03:09:50.399  installer   9424   3240                   installer.installer - Updating configuration for auto-update (0, main).
+  error 2026-10-31 03:09:50.415  installer   9424   3240                      base.ipc.section - Couldn't open the SHM 'Local\ad_983_lsystem_shm' (2).
+   info 2026-10-31 03:09:50.415  installer   9424   3240            installation.svc_installer - Starting the service.
+   info 2026-10-31 03:09:58.515  installer   9424   3240            installation.svc_installer - Service started.
+   info 2026-10-31 03:09:58.515  installer   9424   3240            installation.svc_installer - Waiting for service.
+   info 2026-10-31 03:10:00.837  installer   9424   3240            installation.svc_installer - The service is running.
+   info 2026-10-31 03:10:00.838  installer   9424   3240                   installer.installer - Installed AnyDesk URL Handler
+   info 2026-10-31 03:10:00.838  installer   9424   3240                   installer.installer - Installed AnyDesk Assist URL Handler (missing)
+   info 2026-10-31 03:10:00.953  installer   9424   3240                   installer.installer - Installation finished.
+   info 2026-10-31 03:10:00.955  installer   9424   3240                                  main - Terminated (0).
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:10:01.694       ctrl  10144   6652                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:10:01.694       ctrl  10144   6652                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:10:01.694       ctrl  10144   6652                                  main - 
+   info 2026-10-31 03:10:01.694       ctrl  10144   6652                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe"  --control
+   info 2026-10-31 03:10:01.694       ctrl  10144   6652                                  main - Process started at 2026-10-31. PID 10144. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:10:01.694       ctrl  10144   6652                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:10:01.694       ctrl  10144   6652          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:10:01.694       ctrl  10144   6652          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:10:01.727       ctrl  10144   6652          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:10:01.729       ctrl  10144   6652          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:10:01.829       ctrl  10144   6652                           gui.gui_app - DPI scaling: 1.00 / 1.00
+   info 2026-10-31 03:10:01.829       ctrl  10144   6652                           gui.gui_app - Using std-resolution bitmaps.
+   info 2026-10-31 03:10:01.833       ctrl  10144   6652                       base.signal.hub - 1 threads.
+   info 2026-10-31 03:10:01.843       ctrl  10144   6652                       clipbrd.capture - Empty format set.
+   info 2026-10-31 03:10:01.843       ctrl  10144   6652                    app.tunnel_ft_comp - Ready.
+   info 2026-10-31 03:10:01.859       ctrl  10144   9184                        ad_app.control - Starting scheduler thread.
+   info 2026-10-31 03:10:01.862       ctrl  10144   9184                       fiber.scheduler - Spawning root fiber 1 'control'.
+   info 2026-10-31 03:10:01.862       ctrl  10144   9184                       fiber.scheduler - Scheduler started.
+   info 2026-10-31 03:10:01.864       ctrl  10144   6864                        app.ctrl_thost - Quiver thread host started
+   info 2026-10-31 03:10:01.864       ctrl  10144  11632                     app.ctrl_thost_ui - Quiver UI thread host started
+   info 2026-10-31 03:10:01.875       ctrl  10144   6652                          wgf.msg_loop - Waiting for events.
+   info 2026-10-31 03:10:01.875       ctrl  10144   9136                        ad_app.control - Control startup.
+   info 2026-10-31 03:10:01.889       ctrl  10144   9136                        ad_app.control - Connecting to the service.
+   info 2026-10-31 03:10:01.941       ctrl  10144   9136                        ad_app.control - Starting the printer_worker.
+   info 2026-10-31 03:10:01.959       ctrl  10144  11428                    app.printer_worker - Starting printer worker thread
+   info 2026-10-31 03:10:01.959       ctrl  10144   9136                        ad_app.control - Starting reg config watcher.
+   info 2026-10-31 03:10:01.965       ctrl  10144   9136                       fiber.scheduler - Spawning root fiber 2 'regcfg_watcher'.
+   info 2026-10-31 03:10:01.969       ctrl  10144  11428                    app.printer_worker - Pipe created
+   info 2026-10-31 03:10:01.969       ctrl  10144  11428                    app.printer_worker - Waiting for commands.
+   info 2026-10-31 03:10:01.977       ctrl  10144   9368                        ad_app.control - Session count: (0, 0).
+   info 2026-10-31 03:10:02.028       ctrl  10144   9136                       clipbrd.capture - Setting new capture formats: text files.
+   info 2026-10-31 03:10:02.034       ctrl  10144   9136                        ad_app.control - Received new license info. (, 76).
+   info 2026-10-31 03:10:02.040       ctrl  10144   6864                 data_control_listener - Aborting initialization of assembly data control. (feature disabled)
+   info 2026-10-31 03:10:02.061       ctrl  10144   6864                        anymsg_service - Registering service (init flags: 0x0)
+   info 2026-10-31 03:10:02.061       ctrl  10144   6864                        anymsg_service - Service registered
+   info 2026-10-31 03:10:02.061       ctrl  10144   6864                        app.ctrl_thost - Starting quiver mainloop
+   info 2026-10-31 03:10:02.105       ctrl  10144  11632                     app.ctrl_thost_ui - Starting quiver mainloop
+   info 2026-10-31 03:10:02.105       ctrl  10144   9184    1                base.monitor_info - Monitors found: 1
+   info 2026-10-31 03:10:02.105       ctrl  10144   9184    2                   regcfg_watcher - Start watching registry config.
+   info 2026-10-31 03:10:02.122       ctrl  10144   9136              app.invitation_manager_t - Initialized.
+  error 2026-10-31 03:10:02.139       ctrl  10144   9136                     base.proxy_finder - Proxy resolution failed (00002f94).
+   info 2026-10-31 03:10:02.149       ctrl  10144   9136                        anymsg_service - Starting service (init flags: 0x1)
+   info 2026-10-31 03:10:02.149       ctrl  10144   9136                        ad_app.control - Control startup finished.
+   info 2026-10-31 03:10:02.149       ctrl  10144   6652                     base.monitor_info - Monitors found: 1
+   info 2026-10-31 03:10:02.155       ctrl  10144   6864                     base.monitor_info - 	1 times: Monitors found: 1
+   info 2026-10-31 03:10:02.155       ctrl  10144   6864                        anymsg_service - Service initialized
+   info 2026-10-31 03:10:02.268       ctrl  10144   6864                        anymsg_service - Relay connected. Requesting messages update
+   info 2026-10-31 03:10:02.268       ctrl  10144   6864                        anymsg_service - CID changed. Requesting cache cleanup and messages update
+   info 2026-10-31 03:10:02.331       ctrl  10144   9184    1                base.monitor_info - Monitors found: 1
+   info 2026-10-31 03:10:02.663       ctrl  10144   9368                        ad_app.control - Received new license info. (free-1, 34).
+   info 2026-10-31 03:10:02.665       ctrl  10144   6864                        anymsg_service - License changed. Requesting cache cleanup and messages update
+   info 2026-10-31 03:10:02.840       ctrl  10144   6652                           ad_app.tray - Created the icon.
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984                                  main - 
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --set-password _full_access
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984                                  main - Process started at 2026-10-31. PID 9480. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984                                  main - Setting a new password from cmd line.
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:10:19.959    cmdif_p   9480   3984          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:10:19.991    cmdif_p   9480   3984                                   sif - Initializing license info.
+   info 2026-10-31 03:10:19.991    cmdif_p   9480   3984                                   sif - License info updated: free-1
+   info 2026-10-31 03:10:19.991    cmdif_p   9480   3984                       base.signal.hub - 1 threads.
+   info 2026-10-31 03:10:19.991    cmdif_p   9480   8000                        app.cmdline_if - Command line interface startup.
+   info 2026-10-31 03:10:19.991    cmdif_p   9480   8000                   fiber.ipc_namespace - Global: yes
+warning 2026-10-31 03:10:20.023    cmdif_p   9480   2576                                   sif - Dropping out of date license response.
+   info 2026-10-31 03:10:20.080    cmdif_p   9480   8000                        app.cmdline_if - Command line interface shutdown.
+   info 2026-10-31 03:10:20.082    cmdif_p   9480   3984              base.prot.job_dispatcher - 0 undelivered packets.
+warning 2026-10-31 03:10:20.082    cmdif_p   9480   9156                 static_stored_objects - No stored objects available.
+   info 2026-10-31 03:10:20.087    cmdif_p   9480   3984                                  main - Terminated (0).
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:10:23.099    cmdif_i   4908  10404                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:10:23.099    cmdif_i   4908  10404                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:10:23.099    cmdif_i   4908  10404                                  main - 
+   info 2026-10-31 03:10:23.099    cmdif_i   4908  10404                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --get-id
+   info 2026-10-31 03:10:23.099    cmdif_i   4908  10404                                  main - Process started at 2026-10-31. PID 4908. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:10:23.099    cmdif_i   4908  10404                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:10:23.099    cmdif_i   4908  10404          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:10:23.099    cmdif_i   4908  10404          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:10:23.116    cmdif_i   4908  10404          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:10:23.116    cmdif_i   4908  10404          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:10:23.132    cmdif_i   4908  10404                                   sif - Initializing license info.
+   info 2026-10-31 03:10:23.132    cmdif_i   4908  10404                                   sif - License info updated: free-1
+   info 2026-10-31 03:10:23.132    cmdif_i   4908  10404                       base.signal.hub - 1 threads.
+   info 2026-10-31 03:10:23.132    cmdif_i   4908  10356                        app.cmdline_if - Command line interface startup.
+   info 2026-10-31 03:10:23.132    cmdif_i   4908  10356                   fiber.ipc_namespace - Global: yes
+   info 2026-10-31 03:10:23.164    cmdif_i   4908  10356                        app.cmdline_if - Command line interface shutdown.
+   info 2026-10-31 03:10:23.166    cmdif_i   4908  10404              base.prot.job_dispatcher - 0 undelivered packets.
+warning 2026-10-31 03:10:23.176    cmdif_i   4908    576                 static_stored_objects - No stored objects available.
+   info 2026-10-31 03:10:23.180    cmdif_i   4908  10404                                  main - Terminated (0).
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:10:23.876 get_version  13080  12776                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:10:23.877 get_version  13080  12776                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:10:23.877 get_version  13080  12776                                  main - 
+   info 2026-10-31 03:10:23.877 get_version  13080  12776                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --version
+   info 2026-10-31 03:10:23.877 get_version  13080  12776                                  main - Process started at 2026-10-31. PID 13080. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:10:23.877 get_version  13080  12776                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:10:23.881 get_version  13080  12776          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:10:23.883 get_version  13080  12776          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:10:23.891 get_version  13080  12776                                  main - Terminated (0).
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:13:11.265       back  10516   4312                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:13:11.265       back  10516   4312                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:13:11.265       back  10516   4312                                  main - 
+   info 2026-10-31 03:13:11.265       back  10516   4312                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --backend
+   info 2026-10-31 03:13:11.265       back  10516   4312                                  main - Process started at 2026-10-31. PID 10516. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:13:11.265       back  10516   4312                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:13:11.265       back  10516   4312          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:13:11.265       back  10516   4312          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:13:11.282       back  10516   4312          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:13:11.282       back  10516   4312          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:13:11.350       back  10516   4312                           gui.gui_app - DPI scaling: 1.00 / 1.00
+   info 2026-10-31 03:13:11.350       back  10516   4312                           gui.gui_app - Using std-resolution bitmaps.
+  error 2026-10-31 03:13:11.387       back  10516   4312              base.data.config_crypter - Couldn't decrypt (00000003).
+   info 2026-10-31 03:13:11.404       back  10516   4312                                   sif - Initializing license info.
+   info 2026-10-31 03:13:11.404       back  10516   4312                                   sif - License info updated: 
+   info 2026-10-31 03:13:11.412       back  10516   4312                       base.signal.hub - 8 threads.
+   info 2026-10-31 03:13:11.428       back  10516   4312          capture.privacy_feature_dwm1 - Using surrogate.
+   info 2026-10-31 03:13:11.475       back  10516   4312                       win_app.backend - Starting backend.
+   info 2026-10-31 03:13:11.508       back  10516   4892                       win_app.backend - Backend is starting up.
+   info 2026-10-31 03:13:11.514       back  10516   4892             app.named_process_starter - Using existing control (10144).
+   info 2026-10-31 03:13:11.514       back  10516   4892                       win_app.backend - Using global namespace.
+   info 2026-10-31 03:13:11.541       back  10516   8352                       win_app.backend - Incoming IPC connection.
+   info 2026-10-31 03:13:11.551       back  10516   2004                                   sif - Updating license info.
+   info 2026-10-31 03:13:11.551       back  10516   2004                                   sif - License info updated: free-1
+   info 2026-10-31 03:13:11.551       back  10516   2004                       win_app.backend - Backend process login finished.
+   info 2026-10-31 03:13:11.551       back  10516   4892                       win_app.backend - Backend startup finished.
+   info 2026-10-31 03:13:11.555       back  10516   6784              win_app.desktop_switcher - Desktop change:  --> Default
+   info 2026-10-31 03:13:11.564       back  10516   4312                      win_app.msg_loop - Waiting for events.
+   info 2026-10-31 03:13:11.617       back  10516   8352                   app.backend_session - Initializing session.
+   info 2026-10-31 03:13:11.618       back  10516   4892                   app.backend_session - Starting sockets.
+   info 2026-10-31 03:13:11.619       back  10516   8352                       win_app.backend - Session count: 1
+   info 2026-10-31 03:13:11.622       back  10516   6784              win_app.desktop_switcher - Suspending capture.
+   info 2026-10-31 03:13:11.622       back  10516   6784              capture.fallback_capture - Switching to none.
+   info 2026-10-31 03:13:11.622       back  10516   6784              capture.fallback_capture - Switching to none cancelled.
+   info 2026-10-31 03:13:11.622       back  10516   6784              win_app.desktop_switcher - Initiating the desktop switch.
+   info 2026-10-31 03:13:11.625       back  10516   6784                   app.backend_session - Incoming session request: - (1000000002)
+   info 2026-10-31 03:13:11.626       back  10516   4892              win_app.desktop_switcher - Desktop switch finished.
+   info 2026-10-31 03:13:11.626       back  10516   4892              win_app.desktop_switcher - Restarting capture.
+   info 2026-10-31 03:13:11.627       back  10516   4892              capture.fallback_capture - Switching to dda.
+   info 2026-10-31 03:13:11.627       back  10516   4892              capture.fallback_capture - Selecting DDA capture.
+   info 2026-10-31 03:13:11.627       back  10516   6784                   app.backend_session - Remote caps: sound_src, sound_sink, keyboard_sink, keyboard2, switch_sides, clip_paste_files, clip_src_files, block_input, request_vp_dimensions, keyboard_unicode, sysinfo, remote_restart, volatile_token, filetransfer_server, filetransfer_client, whiteboard, tcp_tunnel, privacy_feature, vpn, encoder_reset, two_factor_auth, force_remote_restart, lossless_codec, report_kbd_focus, string_input, quality_adaptive, clipboard_split, video_mode, encoder_retransmit, lock_workstation, switch_user, logoff_session, multi_stream_session, file_continuation, remote_shell, ft_absolute_paths
+   info 2026-10-31 03:13:11.627       back  10516   6784                   app.backend_session - Remote OS: Linux, Connection flags: direct paid 3 4 
+   info 2026-10-31 03:13:11.627       back  10516   6784                   app.backend_session - Remote version: 8.1.0
+   info 2026-10-31 03:13:11.627       back  10516   6784                   app.backend_session - Trying to register a new backend session.
+warning 2026-10-31 03:13:11.737       back  10516   4312                              internal - Could not get module file name (psapi 1).
+   info 2026-10-31 03:13:11.903       back  10516   6784                   app.backend_session - Requesting to restore permissions.
+   info 2026-10-31 03:13:11.906       back  10516   2004                   app.backend_session - Restoring permissions. (action: 3; state: 3)
+   info 2026-10-31 03:13:11.907       back  10516   2004                   app.backend_session - Initializing permissions.
+   info 2026-10-31 03:13:11.965       back  10516   4312          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:13:11.984       back  10516   2004                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:13:11.994       back  10516   4312                   app.backend_session - 	2 times: Requesting to store permissions.
+   info 2026-10-31 03:13:11.994       back  10516   4312          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:13:11.994       back  10516   2004                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:13:12.005       back  10516   4312                   app.backend_session - 	5 times: Requesting to store permissions.
+   info 2026-10-31 03:13:12.005       back  10516   4312          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:13:12.006       back  10516   2004                   app.backend_session - Requesting to store permissions.
+warning 2026-10-31 03:13:12.006       back  10516   2004                   app.backend_session - Cannot set permission 10 to on. Permission is forced to off.
+   info 2026-10-31 03:13:12.008       back  10516   2004                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:13:12.014       back  10516   4312                   app.backend_session - 	3 times: Requesting to store permissions.
+   info 2026-10-31 03:13:12.014       back  10516   4312          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:13:12.015       back  10516   2004                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:13:12.022       back  10516   4312                   app.backend_session - 	3 times: Requesting to store permissions.
+   info 2026-10-31 03:13:12.022       back  10516   4312          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:13:12.023       back  10516   2004                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:13:12.023       back  10516   2004                   app.backend_session - Checking capabilities.
+   info 2026-10-31 03:13:12.027       back  10516   4312          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:13:12.030       back  10516   2004                   app.backend_session - Acknowledging session.
+   info 2026-10-31 03:13:12.033       back  10516   4312          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:13:12.035       back  10516   4892              win_app.desktop_switcher - Resuming the poll timer.
+   info 2026-10-31 03:13:12.036       back  10516   6784                   desk_rt.auto_adjust - Route type: direct (LAN)
+   info 2026-10-31 03:13:12.038       back  10516   4312          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:13:39.243       back  10516   8352          winapp.gui.permissions_panel - 	15 times: Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:13:39.243       back  10516   8352                   app.backend_session - The user has requested a connection quit.
+   info 2026-10-31 03:13:39.244       back  10516   6784                   app.backend_session - The socket was closed remotely.
+   info 2026-10-31 03:13:39.246       back  10516   4892                   app.backend_session - Stopping session.
+   info 2026-10-31 03:13:39.247       back  10516   4892                   app.backend_session - Session stopped.
+   info 2026-10-31 03:13:39.273       back  10516   4312                       win_app.backend - Disabling backend.
+   info 2026-10-31 03:13:39.294       back  10516   4312                       win_app.backend - Initiating shutdown.
+   info 2026-10-31 03:13:39.303       back  10516   4892                   app.backend_session - Destroying.
+   info 2026-10-31 03:13:39.303       back  10516   4892                   app.backend_session - Destroyed.
+   info 2026-10-31 03:13:39.305       back  10516   4892              base.prot.job_dispatcher - 0 undelivered packets.
+   info 2026-10-31 03:13:39.306       back  10516   4892                       win_app.backend - Session count: 0
+   info 2026-10-31 03:13:39.306       back  10516   4892                       win_app.backend - Backend is shutting down.
+   info 2026-10-31 03:13:39.306       ctrl  10144   9368                        ad_app.control - Session count: (0, 0).
+   info 2026-10-31 03:13:39.307       back  10516   4892                       win_app.backend - Backend terminating.
+   info 2026-10-31 03:13:39.307       back  10516   4892              capture.fallback_capture - Switching to dead.
+   info 2026-10-31 03:13:39.309       back  10516   4892                   desk_rt.dda_capture - Stopped.
+   info 2026-10-31 03:13:41.316       back  10516   4892                       win_app.backend - Backend has been stopped.
+   info 2026-10-31 03:13:41.319       back  10516   4312                       win_app.backend - Terminating.
+   info 2026-10-31 03:13:41.370       back  10516   4312                       win_app.backend - Terminated.
+   info 2026-10-31 03:13:41.370       back  10516   4312              base.prot.job_dispatcher - 0 undelivered packets.
+   info 2026-10-31 03:13:41.378       back  10516    312              base.prot.job_dispatcher - 	1 times: 0 undelivered packets.
+warning 2026-10-31 03:13:41.378       back  10516    312                 static_stored_objects - No stored objects available.
+   info 2026-10-31 03:13:41.384       back  10516   4312                                  main - Terminated (0).
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:18:48.374       back   7508   3180                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:18:48.374       back   7508   3180                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:18:48.374       back   7508   3180                                  main - 
+   info 2026-10-31 03:18:48.374       back   7508   3180                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --backend
+   info 2026-10-31 03:18:48.376       back   7508   3180                                  main - Process started at 2026-10-31. PID 7508. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:18:48.376       back   7508   3180                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:18:48.380       back   7508   3180          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:18:48.383       back   7508   3180          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:18:48.390       back   7508   3180          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:18:48.390       back   7508   3180          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:18:48.435       back   7508   3180                           gui.gui_app - DPI scaling: 1.00 / 1.00
+   info 2026-10-31 03:18:48.435       back   7508   3180                           gui.gui_app - Using std-resolution bitmaps.
+  error 2026-10-31 03:18:48.467       back   7508   3180              base.data.config_crypter - Couldn't decrypt (00000003).
+   info 2026-10-31 03:18:48.475       back   7508   3180                                   sif - Initializing license info.
+   info 2026-10-31 03:18:48.475       back   7508   3180                                   sif - License info updated: 
+   info 2026-10-31 03:18:48.484       back   7508   3180                       base.signal.hub - 8 threads.
+   info 2026-10-31 03:18:48.501       back   7508   3180          capture.privacy_feature_dwm1 - Using surrogate.
+   info 2026-10-31 03:18:48.521       back   7508   3180                       win_app.backend - Starting backend.
+   info 2026-10-31 03:18:48.537       back   7508  12492                       win_app.backend - Backend is starting up.
+   info 2026-10-31 03:18:48.537       back   7508  12492             app.named_process_starter - Using existing control (10144).
+   info 2026-10-31 03:18:48.537       back   7508  12492                       win_app.backend - Using global namespace.
+   info 2026-10-31 03:18:48.565       back   7508  12512                       win_app.backend - Incoming IPC connection.
+   info 2026-10-31 03:18:48.570       back   7508  12492                       win_app.backend - Backend startup finished.
+   info 2026-10-31 03:18:48.584       back   7508  10744                                   sif - Updating license info.
+   info 2026-10-31 03:18:48.584       back   7508  10744                                   sif - License info updated: free-1
+   info 2026-10-31 03:18:48.585       back   7508   3180                      win_app.msg_loop - Waiting for events.
+   info 2026-10-31 03:18:48.586       back   7508  10744                       win_app.backend - Backend process login finished.
+   info 2026-10-31 03:18:48.586       back   7508   6964              win_app.desktop_switcher - Desktop change:  --> Default
+   info 2026-10-31 03:18:48.645       back   7508  12512                   app.backend_session - Initializing session.
+   info 2026-10-31 03:18:48.646       back   7508  12492                   app.backend_session - Starting sockets.
+   info 2026-10-31 03:18:48.649       back   7508  12512                       win_app.backend - Session count: 1
+   info 2026-10-31 03:18:48.650       back   7508   6964              win_app.desktop_switcher - Suspending capture.
+   info 2026-10-31 03:18:48.650       back   7508   6964              capture.fallback_capture - Switching to none.
+   info 2026-10-31 03:18:48.650       back   7508   6964              capture.fallback_capture - Switching to none cancelled.
+   info 2026-10-31 03:18:48.650       back   7508   6964              win_app.desktop_switcher - Initiating the desktop switch.
+   info 2026-10-31 03:18:48.653       back   7508  12080                   app.backend_session - Incoming session request: - (1000000002)
+   info 2026-10-31 03:18:48.653       back   7508  12492              win_app.desktop_switcher - Desktop switch finished.
+   info 2026-10-31 03:18:48.654       back   7508  12492              win_app.desktop_switcher - Restarting capture.
+   info 2026-10-31 03:18:48.655       back   7508  12492              capture.fallback_capture - Switching to dda.
+   info 2026-10-31 03:18:48.655       back   7508  12492              capture.fallback_capture - Selecting DDA capture.
+   info 2026-10-31 03:18:48.655       back   7508  12080                   app.backend_session - Remote caps: sound_src, sound_sink, keyboard_sink, keyboard2, switch_sides, clip_paste_files, clip_src_files, block_input, request_vp_dimensions, keyboard_unicode, sysinfo, remote_restart, volatile_token, filetransfer_server, filetransfer_client, whiteboard, tcp_tunnel, privacy_feature, vpn, encoder_reset, two_factor_auth, force_remote_restart, lossless_codec, report_kbd_focus, string_input, quality_adaptive, clipboard_split, video_mode, encoder_retransmit, lock_workstation, switch_user, logoff_session, multi_stream_session, file_continuation, remote_shell, ft_absolute_paths
+   info 2026-10-31 03:18:48.655       back   7508  12080                   app.backend_session - Remote OS: Linux, Connection flags: direct paid 3 4 
+   info 2026-10-31 03:18:48.655       back   7508  12080                   app.backend_session - Remote version: 8.1.0
+   info 2026-10-31 03:18:48.656       back   7508  12080                   app.backend_session - Trying to register a new backend session.
+warning 2026-10-31 03:18:48.731       back   7508   3180                              internal - Could not get module file name (psapi 1).
+   info 2026-10-31 03:18:48.814       back   7508  12080                   app.backend_session - Requesting to restore permissions.
+   info 2026-10-31 03:18:48.816       back   7508  13224                   app.backend_session - Restoring permissions. (action: 3; state: 3)
+   info 2026-10-31 03:18:48.816       back   7508  13224                   app.backend_session - Initializing permissions.
+   info 2026-10-31 03:18:48.839       back   7508   3180          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:18:48.858       back   7508  13224                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:18:48.864       back   7508   3180                   app.backend_session - 	1 times: Requesting to store permissions.
+   info 2026-10-31 03:18:48.864       back   7508   3180          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:18:48.864       back   7508  13224                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:18:48.874       back   7508   3180                   app.backend_session - 	6 times: Requesting to store permissions.
+   info 2026-10-31 03:18:48.874       back   7508   3180          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:18:48.875       back   7508  13224                   app.backend_session - Requesting to store permissions.
+warning 2026-10-31 03:18:48.876       back   7508  13224                   app.backend_session - Cannot set permission 10 to on. Permission is forced to off.
+   info 2026-10-31 03:18:48.877       back   7508  13224                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:18:48.883       back   7508   3180                   app.backend_session - 	2 times: Requesting to store permissions.
+   info 2026-10-31 03:18:48.883       back   7508   3180          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:18:48.883       back   7508  13224                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:18:48.890       back   7508   3180                   app.backend_session - 	4 times: Requesting to store permissions.
+   info 2026-10-31 03:18:48.890       back   7508   3180          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:18:48.891       back   7508  13224                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:18:48.892       back   7508  13224                   app.backend_session - Checking capabilities.
+   info 2026-10-31 03:18:48.895       back   7508   3180          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:18:48.898       back   7508  13224                   app.backend_session - Acknowledging session.
+   info 2026-10-31 03:18:48.901       back   7508   3180          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:18:48.904       back   7508   6244                   desk_rt.auto_adjust - Route type: direct (LAN)
+   info 2026-10-31 03:18:48.905       back   7508  12492              win_app.desktop_switcher - Resuming the poll timer.
+   info 2026-10-31 03:18:48.905       back   7508   3180          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:19:46.736       back   7508   6120          winapp.gui.permissions_panel - 	15 times: Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:19:46.736       back   7508   6120                   app.backend_session - The socket was closed remotely.
+   info 2026-10-31 03:19:46.737       back   7508  12080                   app.backend_session - The user has requested a connection quit.
+   info 2026-10-31 03:19:46.737       back   7508  12492                   app.backend_session - Stopping session.
+   info 2026-10-31 03:19:46.738       back   7508  12492                   app.backend_session - Session stopped.
+   info 2026-10-31 03:19:46.749       back   7508   3180                       win_app.backend - Disabling backend.
+   info 2026-10-31 03:19:46.763       back   7508   3180                       win_app.backend - Initiating shutdown.
+   info 2026-10-31 03:19:46.764       back   7508  12492                   app.backend_session - Destroying.
+   info 2026-10-31 03:19:46.764       back   7508  12492                   app.backend_session - Destroyed.
+   info 2026-10-31 03:19:46.766       back   7508  12492              base.prot.job_dispatcher - 0 undelivered packets.
+   info 2026-10-31 03:19:46.768       back   7508  12492                       win_app.backend - Session count: 0
+   info 2026-10-31 03:19:46.768       back   7508  12492                       win_app.backend - Backend is shutting down.
+   info 2026-10-31 03:19:46.769       ctrl  10144   9368                        ad_app.control - Session count: (0, 0).
+   info 2026-10-31 03:19:46.774       back   7508  12492                       win_app.backend - Backend terminating.
+   info 2026-10-31 03:19:46.774       back   7508  12492              capture.fallback_capture - Switching to dead.
+   info 2026-10-31 03:19:46.775       back   7508  12492                   desk_rt.dda_capture - Stopped.
+   info 2026-10-31 03:19:48.828       back   7508   3180                       win_app.backend - Terminating.
+   info 2026-10-31 03:19:48.828       back   7508  12492                       win_app.backend - Backend has been stopped.
+   info 2026-10-31 03:19:48.877       back   7508   3180                       win_app.backend - Terminated.
+   info 2026-10-31 03:19:48.880       back   7508   3180              base.prot.job_dispatcher - 0 undelivered packets.
+   info 2026-10-31 03:19:48.882       back   7508   3192              base.prot.job_dispatcher - 	1 times: 0 undelivered packets.
+warning 2026-10-31 03:19:48.882       back   7508   3192                 static_stored_objects - No stored objects available.
+   info 2026-10-31 03:19:48.891       back   7508   3180                                  main - Terminated (0).
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:19:49.855    cmdif_p   2592   9688                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:19:49.855    cmdif_p   2592   9688                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:19:49.855    cmdif_p   2592   9688                                  main - 
+   info 2026-10-31 03:19:49.855    cmdif_p   2592   9688                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe"  --set-password _full_access 
+   info 2026-10-31 03:19:49.855    cmdif_p   2592   9688                                  main - Process started at 2026-10-31. PID 2592. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:19:49.855    cmdif_p   2592   9688                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:19:49.855    cmdif_p   2592   9688          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:19:49.855    cmdif_p   2592   9688          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:19:49.875    cmdif_p   2592   9688          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:19:49.875    cmdif_p   2592   9688          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:19:49.875    cmdif_p   2592   9688                                  main - Setting a new password from cmd line.
+   info 2026-10-31 03:19:49.875    cmdif_p   2592   9688          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:19:49.875    cmdif_p   2592   9688          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:19:49.897    cmdif_p   2592   9688                                   sif - Initializing license info.
+   info 2026-10-31 03:19:49.897    cmdif_p   2592   9688                                   sif - License info updated: free-1
+   info 2026-10-31 03:19:49.897    cmdif_p   2592   9688                       base.signal.hub - 1 threads.
+   info 2026-10-31 03:19:49.897    cmdif_p   2592   2024                        app.cmdline_if - Command line interface startup.
+   info 2026-10-31 03:19:49.897    cmdif_p   2592   2024                   fiber.ipc_namespace - Global: yes
+   info 2026-10-31 03:19:49.926    cmdif_p   2592  10448                                   sif - Updating license info.
+   info 2026-10-31 03:19:49.926    cmdif_p   2592  10448                                   sif - License info updated: free-1
+  error 2026-10-31 03:19:49.943    cmdif_p   2592   9688                        app.cmdline_if - A profile is already using this password.
+   info 2026-10-31 03:19:49.960    cmdif_p   2592   2024                        app.cmdline_if - Command line interface shutdown.
+   info 2026-10-31 03:19:49.960    cmdif_p   2592   9688              base.prot.job_dispatcher - 0 undelivered packets.
+warning 2026-10-31 03:19:49.960    cmdif_p   2592   5312                 static_stored_objects - No stored objects available.
+   info 2026-10-31 03:19:49.960    cmdif_p   2592   9688                                  main - Terminated (9011).
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:20:01.198       back   4428    340                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:20:01.198       back   4428    340                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:20:01.198       back   4428    340                                  main - 
+   info 2026-10-31 03:20:01.198       back   4428    340                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --backend
+   info 2026-10-31 03:20:01.198       back   4428    340                                  main - Process started at 2026-10-31. PID 4428. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:20:01.198       back   4428    340                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:20:01.198       back   4428    340          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:20:01.198       back   4428    340          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:20:01.225       back   4428    340          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:20:01.225       back   4428    340          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:20:01.259       back   4428    340                           gui.gui_app - DPI scaling: 1.00 / 1.00
+   info 2026-10-31 03:20:01.259       back   4428    340                           gui.gui_app - Using std-resolution bitmaps.
+  error 2026-10-31 03:20:01.262       back   4428    340              base.data.config_crypter - Couldn't decrypt (00000003).
+   info 2026-10-31 03:20:01.281       back   4428    340                                   sif - Initializing license info.
+   info 2026-10-31 03:20:01.290       back   4428    340                                   sif - License info updated: 
+   info 2026-10-31 03:20:01.297       back   4428    340                       base.signal.hub - 8 threads.
+   info 2026-10-31 03:20:01.310       back   4428    340          capture.privacy_feature_dwm1 - Using surrogate.
+   info 2026-10-31 03:20:01.328       back   4428    340                       win_app.backend - Starting backend.
+   info 2026-10-31 03:20:01.343       back   4428   4352                       win_app.backend - Backend is starting up.
+   info 2026-10-31 03:20:01.348       back   4428   4352             app.named_process_starter - Using existing control (10144).
+   info 2026-10-31 03:20:01.352       back   4428   4352                       win_app.backend - Using global namespace.
+   info 2026-10-31 03:20:01.372       back   4428   3832                       win_app.backend - Incoming IPC connection.
+   info 2026-10-31 03:20:01.374       back   4428   4352                       win_app.backend - Backend startup finished.
+   info 2026-10-31 03:20:01.386       back   4428    340                      win_app.msg_loop - Waiting for events.
+   info 2026-10-31 03:20:01.390       back   4428  10332                                   sif - Updating license info.
+   info 2026-10-31 03:20:01.392       back   4428  10332                                   sif - License info updated: free-1
+   info 2026-10-31 03:20:01.392       back   4428   5508              win_app.desktop_switcher - Desktop change:  --> Default
+   info 2026-10-31 03:20:01.394       back   4428  10332                       win_app.backend - Backend process login finished.
+   info 2026-10-31 03:20:01.395       back   4428   5508              win_app.desktop_switcher - Suspending capture.
+   info 2026-10-31 03:20:01.398       back   4428   5508              capture.fallback_capture - Switching to none.
+   info 2026-10-31 03:20:01.399       back   4428   5508              capture.fallback_capture - Switching to none cancelled.
+   info 2026-10-31 03:20:01.400       back   4428   5508              win_app.desktop_switcher - Initiating the desktop switch.
+   info 2026-10-31 03:20:01.461       back   4428   3832                   app.backend_session - Initializing session.
+   info 2026-10-31 03:20:01.464       back   4428   4352                   app.backend_session - Starting sockets.
+   info 2026-10-31 03:20:01.466       back   4428   3832                       win_app.backend - Session count: 1
+   info 2026-10-31 03:20:01.469       back   4428   5804                   app.backend_session - Incoming session request: - (1000000002)
+   info 2026-10-31 03:20:01.470       back   4428   4352              win_app.desktop_switcher - Desktop switch finished.
+   info 2026-10-31 03:20:01.470       back   4428   4352              win_app.desktop_switcher - Restarting capture.
+   info 2026-10-31 03:20:01.471       back   4428   4352              capture.fallback_capture - Switching to dda.
+   info 2026-10-31 03:20:01.471       back   4428   4352              capture.fallback_capture - Selecting DDA capture.
+   info 2026-10-31 03:20:01.472       back   4428   5804                   app.backend_session - Remote caps: sound_src, sound_sink, keyboard_sink, keyboard2, switch_sides, clip_paste_files, clip_src_files, block_input, request_vp_dimensions, keyboard_unicode, sysinfo, remote_restart, volatile_token, filetransfer_server, filetransfer_client, whiteboard, tcp_tunnel, privacy_feature, vpn, encoder_reset, two_factor_auth, force_remote_restart, lossless_codec, report_kbd_focus, string_input, quality_adaptive, clipboard_split, video_mode, encoder_retransmit, lock_workstation, switch_user, logoff_session, multi_stream_session, file_continuation, remote_shell, ft_absolute_paths
+   info 2026-10-31 03:20:01.472       back   4428   5804                   app.backend_session - Remote OS: Linux, Connection flags: direct paid 3 4 
+   info 2026-10-31 03:20:01.472       back   4428   5804                   app.backend_session - Remote version: 8.1.0
+   info 2026-10-31 03:20:01.472       back   4428   5804                   app.backend_session - Trying to register a new backend session.
+warning 2026-10-31 03:20:01.554       back   4428    340                              internal - Could not get module file name (psapi 1).
+   info 2026-10-31 03:20:01.633       back   4428   5804                   app.backend_session - Requesting to restore permissions.
+   info 2026-10-31 03:20:01.636       back   4428   2984                   app.backend_session - Restoring permissions. (action: 3; state: 3)
+   info 2026-10-31 03:20:01.636       back   4428   2984                   app.backend_session - Initializing permissions.
+   info 2026-10-31 03:20:01.659       back   4428    340          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:20:01.677       back   4428   2984                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:20:01.683       back   4428    340                   app.backend_session - 	1 times: Requesting to store permissions.
+   info 2026-10-31 03:20:01.683       back   4428    340          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:20:01.683       back   4428   2984                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:20:01.692       back   4428    340                   app.backend_session - 	5 times: Requesting to store permissions.
+   info 2026-10-31 03:20:01.692       back   4428    340          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:20:01.693       back   4428   2984                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:20:01.695       back   4428   2984                   app.backend_session - 	1 times: Requesting to store permissions.
+warning 2026-10-31 03:20:01.695       back   4428   2984                   app.backend_session - Cannot set permission 10 to on. Permission is forced to off.
+   info 2026-10-31 03:20:01.696       back   4428   2984                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:20:01.701       back   4428    340                   app.backend_session - 	2 times: Requesting to store permissions.
+   info 2026-10-31 03:20:01.701       back   4428    340          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:20:01.701       back   4428   2984                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:20:01.710       back   4428    340                   app.backend_session - 	4 times: Requesting to store permissions.
+   info 2026-10-31 03:20:01.710       back   4428    340          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:20:01.710       back   4428   2984                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:20:01.711       back   4428   2984                   app.backend_session - Checking capabilities.
+   info 2026-10-31 03:20:01.713       back   4428    340          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:20:01.717       back   4428   2984                   app.backend_session - Acknowledging session.
+   info 2026-10-31 03:20:01.720       back   4428    340          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:20:01.724       back   4428   3832          winapp.gui.permissions_panel - 	1 times: Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:20:01.724       back   4428   3832                   desk_rt.auto_adjust - Route type: direct (LAN)
+   info 2026-10-31 03:20:01.726       back   4428   4352              win_app.desktop_switcher - Resuming the poll timer.
+   info 2026-10-31 03:20:01.729       back   4428    340          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:20:02.507       ctrl  10144   9184    1                base.monitor_info - Monitors found: 1
+   info 2026-10-31 03:22:15.650       back   4428   5804          winapp.gui.permissions_panel - 	14 times: Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:22:15.651       back   4428   5804                   app.backend_session - The socket was closed remotely.
+   info 2026-10-31 03:22:15.655       back   4428  10332                   app.backend_session - The user has requested a connection quit.
+   info 2026-10-31 03:22:15.658       back   4428   4352                   app.backend_session - Stopping session.
+   info 2026-10-31 03:22:15.660       back   4428   4352                   app.backend_session - Session stopped.
+   info 2026-10-31 03:22:15.693       back   4428    340                       win_app.backend - Disabling backend.
+   info 2026-10-31 03:22:15.711       back   4428    340                       win_app.backend - Initiating shutdown.
+   info 2026-10-31 03:22:15.712       back   4428   4352                   app.backend_session - Destroying.
+   info 2026-10-31 03:22:15.713       back   4428   4352                   app.backend_session - Destroyed.
+   info 2026-10-31 03:22:15.714       back   4428   4352              base.prot.job_dispatcher - 0 undelivered packets.
+   info 2026-10-31 03:22:15.715       back   4428   4352                       win_app.backend - Session count: 0
+   info 2026-10-31 03:22:15.715       back   4428   4352                       win_app.backend - Backend is shutting down.
+   info 2026-10-31 03:22:15.715       ctrl  10144   9368                        ad_app.control - Session count: (0, 0).
+   info 2026-10-31 03:22:15.717       back   4428   4352                       win_app.backend - Backend terminating.
+   info 2026-10-31 03:22:15.717       back   4428   4352              capture.fallback_capture - Switching to dead.
+   info 2026-10-31 03:22:15.717       back   4428   4352                   desk_rt.dda_capture - Stopped.
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:22:17.461       back   7252   3148                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:22:17.461       back   7252   3148                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:22:17.461       back   7252   3148                                  main - 
+   info 2026-10-31 03:22:17.461       back   7252   3148                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --backend
+   info 2026-10-31 03:22:17.461       back   7252   3148                                  main - Process started at 2026-10-31. PID 7252. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:22:17.461       back   7252   3148                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:22:17.466       back   7252   3148          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:22:17.469       back   7252   3148          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:22:17.480       back   7252   3148          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:22:17.480       back   7252   3148          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:22:17.512       back   7252   3148                           gui.gui_app - DPI scaling: 1.00 / 1.00
+   info 2026-10-31 03:22:17.513       back   7252   3148                           gui.gui_app - Using std-resolution bitmaps.
+  error 2026-10-31 03:22:17.530       back   7252   3148              base.data.config_crypter - Couldn't decrypt (00000003).
+   info 2026-10-31 03:22:17.539       back   7252   3148                                   sif - Initializing license info.
+   info 2026-10-31 03:22:17.541       back   7252   3148                                   sif - License info updated: 
+   info 2026-10-31 03:22:17.546       back   7252   3148                       base.signal.hub - 8 threads.
+   info 2026-10-31 03:22:17.557       back   7252   3148          capture.privacy_feature_dwm1 - Using surrogate.
+   info 2026-10-31 03:22:17.578       back   7252   3148                       win_app.backend - Starting backend.
+   info 2026-10-31 03:22:17.585       back   7252  10476                       win_app.backend - Backend is starting up.
+   info 2026-10-31 03:22:17.589       back   7252  10476             app.named_process_starter - Using existing control (10144).
+   info 2026-10-31 03:22:17.592       back   7252  10476                       win_app.backend - Using global namespace.
+   info 2026-10-31 03:22:17.616       back   7252    328                       win_app.backend - Incoming IPC connection.
+   info 2026-10-31 03:22:17.617       back   7252  10476                       win_app.backend - Backend startup finished.
+   info 2026-10-31 03:22:17.626       back   7252   3148                      win_app.msg_loop - Waiting for events.
+   info 2026-10-31 03:22:17.630       back   7252  12652                                   sif - Updating license info.
+   info 2026-10-31 03:22:17.631       back   7252   6048              win_app.desktop_switcher - Desktop change:  --> Default
+   info 2026-10-31 03:22:17.631       back   7252  12652                                   sif - License info updated: free-1
+   info 2026-10-31 03:22:17.634       back   7252  12652                       win_app.backend - Backend process login finished.
+   info 2026-10-31 03:22:17.635       back   7252   6048              win_app.desktop_switcher - Suspending capture.
+   info 2026-10-31 03:22:17.636       back   7252   6048              capture.fallback_capture - Switching to none.
+   info 2026-10-31 03:22:17.637       back   7252   6048              capture.fallback_capture - Switching to none cancelled.
+   info 2026-10-31 03:22:17.637       back   7252   6048              win_app.desktop_switcher - Initiating the desktop switch.
+   info 2026-10-31 03:22:17.698       back   7252    328                   app.backend_session - Initializing session.
+   info 2026-10-31 03:22:17.699       back   7252  10476                   app.backend_session - Starting sockets.
+   info 2026-10-31 03:22:17.702       back   7252    328                       win_app.backend - Session count: 1
+   info 2026-10-31 03:22:17.704       back   7252   3488                   app.backend_session - Incoming session request: - (1000000002)
+   info 2026-10-31 03:22:17.704       back   7252  10476              win_app.desktop_switcher - Desktop switch finished.
+   info 2026-10-31 03:22:17.705       back   7252  10476              win_app.desktop_switcher - Restarting capture.
+   info 2026-10-31 03:22:17.705       back   7252  10476              capture.fallback_capture - Switching to dda.
+   info 2026-10-31 03:22:17.706       back   7252  10476              capture.fallback_capture - Selecting DDA capture.
+   info 2026-10-31 03:22:17.706       back   7252   3488                   app.backend_session - Remote caps: sound_src, sound_sink, keyboard_sink, keyboard2, switch_sides, clip_paste_files, clip_src_files, block_input, request_vp_dimensions, keyboard_unicode, sysinfo, remote_restart, volatile_token, filetransfer_server, filetransfer_client, whiteboard, tcp_tunnel, privacy_feature, vpn, encoder_reset, two_factor_auth, force_remote_restart, lossless_codec, report_kbd_focus, string_input, quality_adaptive, clipboard_split, video_mode, encoder_retransmit, lock_workstation, switch_user, logoff_session, multi_stream_session, file_continuation, remote_shell, ft_absolute_paths
+   info 2026-10-31 03:22:17.706       back   7252   3488                   app.backend_session - Remote OS: Linux, Connection flags: direct paid 3 4 
+   info 2026-10-31 03:22:17.706       back   7252   3488                   app.backend_session - Remote version: 8.1.0
+   info 2026-10-31 03:22:17.706       back   7252   3488                   app.backend_session - Trying to register a new backend session.
+   info 2026-10-31 03:22:17.719       back   4428   4352                       win_app.backend - Backend has been stopped.
+   info 2026-10-31 03:22:17.719       back   4428    340                       win_app.backend - Terminating.
+   info 2026-10-31 03:22:17.737       back   4428    340                       win_app.backend - Terminated.
+   info 2026-10-31 03:22:17.739       back   4428    340              base.prot.job_dispatcher - 0 undelivered packets.
+   info 2026-10-31 03:22:17.742       back   4428  10264              base.prot.job_dispatcher - 	1 times: 0 undelivered packets.
+warning 2026-10-31 03:22:17.742       back   4428  10264                 static_stored_objects - No stored objects available.
+   info 2026-10-31 03:22:17.748       back   4428    340                                  main - Terminated (0).
+warning 2026-10-31 03:22:17.792       back   7252   3148                              internal - Could not get module file name (psapi 1).
+   info 2026-10-31 03:22:17.868       back   7252   3488                   app.backend_session - Requesting to restore permissions.
+   info 2026-10-31 03:22:17.871       back   7252  10212                   app.backend_session - Restoring permissions. (action: 3; state: 3)
+   info 2026-10-31 03:22:17.871       back   7252  10212                   app.backend_session - Initializing permissions.
+   info 2026-10-31 03:22:17.892       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:22:17.909       back   7252  10212                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:22:17.916       back   7252   3148                   app.backend_session - 	1 times: Requesting to store permissions.
+   info 2026-10-31 03:22:17.916       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:22:17.916       back   7252  10212                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:22:17.925       back   7252   3148                   app.backend_session - 	5 times: Requesting to store permissions.
+   info 2026-10-31 03:22:17.925       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:22:17.925       back   7252  10212                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:22:17.929       back   7252  10212                   app.backend_session - 	1 times: Requesting to store permissions.
+warning 2026-10-31 03:22:17.929       back   7252  10212                   app.backend_session - Cannot set permission 10 to on. Permission is forced to off.
+   info 2026-10-31 03:22:17.930       back   7252  10212                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:22:17.935       back   7252   3148                   app.backend_session - 	2 times: Requesting to store permissions.
+   info 2026-10-31 03:22:17.935       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:22:17.936       back   7252  10212                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:22:17.944       back   7252   3148                   app.backend_session - 	4 times: Requesting to store permissions.
+   info 2026-10-31 03:22:17.944       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:22:17.945       back   7252  10212                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:22:17.945       back   7252  10212                   app.backend_session - Checking capabilities.
+   info 2026-10-31 03:22:17.949       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:22:17.949       back   7252  10212                   app.backend_session - Acknowledging session.
+   info 2026-10-31 03:22:17.955       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:22:17.958       back   7252  10476              win_app.desktop_switcher - Resuming the poll timer.
+   info 2026-10-31 03:22:17.958       back   7252    328                   desk_rt.auto_adjust - Route type: direct (LAN)
+   info 2026-10-31 03:22:17.959       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:25:09.484       back   7252   3148          winapp.gui.permissions_panel - 	15 times: Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:25:09.484       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:25:09.485       back   7252  10476                   app.backend_session - Starting session (deskrt, clipboard, chat, audio, input, tcp_tunnel).
+   info 2026-10-31 03:25:09.487       back   7252  10476                       desk_rt.encoder - 4 segments.
+   info 2026-10-31 03:25:09.488       back   7252  10476                     base.monitor_info - Monitors found: 1
+   info 2026-10-31 03:25:09.491       back   7252  10476                   app.backend_session - Continuing session start.
+   info 2026-10-31 03:25:09.492       back   7252  10476             desk_rt.capture_component - Starting capture.
+   info 2026-10-31 03:25:09.508       back   7252   6844            capture.dda_stream_capture - Initializing D3D.
+   info 2026-10-31 03:25:09.520       back   7252  10476                        app.mouse_sink - Starting mouse sink.
+   info 2026-10-31 03:25:09.521       back   7252    328             desk_rt.capture_component - Keyboard layout changed to: unknown
+   info 2026-10-31 03:25:09.522       back   7252    328             desk_rt.capture_component - Focused monitor changed: 0 (\\.\DISPLAY1)
+   info 2026-10-31 03:25:09.523       back   7252  10476                     app.backend_shell - Backend Shell started.
+   info 2026-10-31 03:25:09.549       back   7252   2408                   desk_rt.hdd_monitor - Initializing.
+   info 2026-10-31 03:25:09.579       back   7252    328                   desk_rt.auto_adjust - Route type: direct (LAN)
+   info 2026-10-31 03:25:09.588       back   7252  10476                   app.backend_session - Sending input (11) permissions (enabled allowed supported)
+   info 2026-10-31 03:25:09.588       back   7252  10476                   app.backend_session - Sending audio (11) permissions (enabled allowed supported)
+   info 2026-10-31 03:25:09.589       back   7252  10476                   app.backend_session - Sending clipboard (11) permissions (enabled allowed supported)
+   info 2026-10-31 03:25:09.589       back   7252  10476                   app.backend_session - Sending block input (9) permissions (allowed supported)
+   info 2026-10-31 03:25:09.589       back   7252  10476                   app.backend_session - Sending SAS (9) permissions (allowed supported)
+   info 2026-10-31 03:25:09.589       back   7252  10476                   app.backend_session - Sending file manager (11) permissions (enabled allowed supported)
+   info 2026-10-31 03:25:09.589       back   7252  10476                   app.backend_session - Sending lock account (9) permissions (allowed supported)
+   info 2026-10-31 03:25:09.589       back   7252  10476                   app.backend_session - Sending record session (9) permissions (allowed supported)
+   info 2026-10-31 03:25:09.589       back   7252  10476                   app.backend_session - Sending whiteboard (9) permissions (allowed supported)
+   info 2026-10-31 03:25:09.589       back   7252  10476                   app.backend_session - Sending TCP tunneling (10) permissions (enabled forbidden supported)
+   info 2026-10-31 03:25:09.589       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Sending VPN (2) permissions (enabled forbidden unsupported)
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Sending privacy (12) permissions (disabled forbidden supported)
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Sending clipboard files (11) permissions (enabled allowed supported)
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Sending restart (9) permissions (allowed supported)
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Sending sysinfo (11) permissions (enabled allowed supported)
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Sending mouse pointer (9) permissions (allowed supported)
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Sending modify_forbidden_windows (8) permissions (forbidden supported)
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Sending logoff_session (8) permissions (forbidden supported)
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Sending remote_shell (10) permissions (enabled forbidden supported)
+   info 2026-10-31 03:25:09.590       back   7252  10476                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:25:09.593       back   7252  10476              audio.core_audio_capture - Initializing Core Audio capture. Target frame length 20 ms
+   info 2026-10-31 03:25:09.604       back   7252    328                   app.backend_session - Received new mouse cursor parameters (2).
+   info 2026-10-31 03:25:09.605       back   7252   3488                   app.backend_session - Received new gui feedback parameters (0).
+   info 2026-10-31 03:25:09.605       back   7252   3488           desk_rt.system_event_source - Disabled gui feedback
+   info 2026-10-31 03:25:09.605       back   7252   3488                   app.backend_session - Received new image quality (7).
+   info 2026-10-31 03:25:09.605       back   7252    328           desk_rt.system_event_source - Enabled mouse cursor
+   info 2026-10-31 03:25:09.606       back   7252   6048                   app.backend_session - Received new video quality (20).
+   info 2026-10-31 03:25:09.606       back   7252    328                   app.backend_session - Enabling capture.
+   info 2026-10-31 03:25:09.607       ctrl  10144   9368                        ad_app.control - Session count: (1, 1).
+   info 2026-10-31 03:25:09.609       ctrl  10144   9368                       clipbrd.capture - Registered for clipboard notifications.
+   info 2026-10-31 03:25:09.609       ctrl  10144   9368                    app.ctrl_clip_comp - Ready.
+   info 2026-10-31 03:25:09.612       back   7252  10212                   app.backend_session - Received new auto-quality preset (1).
+   info 2026-10-31 03:25:09.612       back   7252  10212                   desk_rt.auto_adjust - New preset: 0.
+   info 2026-10-31 03:25:09.612       back   7252  10212                   desk_rt.auto_adjust - Adjusting for LAN.
+   info 2026-10-31 03:25:09.612       back   7252  10212                   desk_rt.auto_adjust - Adjusting for >= 1.500 kb/s
+   info 2026-10-31 03:25:09.615       back   7252  11384                   app.backend_session - Received new audio parameters (1).
+  error 2026-10-31 03:25:09.619       back   7252  10212            taskbar_animation_modifier - Couldn't set value (5).
+  error 2026-10-31 03:25:09.621       back   7252  10212              base.prot.packet_factory - Invalid packet received (type=64, 6 bytes).
+   info 2026-10-31 03:25:09.632       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:25:09.663       back   7252   6844            capture.dda_stream_capture - Initializing DXGI.
+   info 2026-10-31 03:25:09.665       back   7252   6844            capture.dda_stream_capture - Output name '\\.\DISPLAY1'
+   info 2026-10-31 03:25:09.665       back   7252   6844            capture.dda_stream_capture - Using '\\.\DISPLAY1' (1)
+   info 2026-10-31 03:25:09.671       back   7252   6844            capture.dda_stream_capture - Starting capture on .
+   info 2026-10-31 03:25:09.695       back   7252  10476              audio.core_audio_capture - Buffer sizes do not match (3840, 4224).
+   info 2026-10-31 03:25:09.695       back   7252  10476              audio.core_audio_capture - Audio loopback capture initialized. ch=2, bps=16, sps=48000 Hz, bufsize = 4224, flen 22000 us, dev. p. = 0
+   info 2026-10-31 03:25:09.698       back   7252  10476                   app.backend_session - Session started (ok).
+   info 2026-10-31 03:25:09.700       back   7252  10212                   app.backend_session - Received new lock account parameters (0).
+   info 2026-10-31 03:25:09.702       ctrl  10144   9368                        ad_app.control - Session count: (1, 1).
+   info 2026-10-31 03:25:09.702       back   7252   3488                       desk_rt.encoder - Format changed to 1762x944 (X8R8G8B8).
+   info 2026-10-31 03:25:09.716       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:25:09.777       back   7252   3148                     base.monitor_info - Monitors found: 1
+   info 2026-10-31 03:25:09.837       back   7252   3488                   app.backend_session - Received a thumbnail request.
+   info 2026-10-31 03:25:09.985       back   7252   3488                   app.backend_session - Sending a new thumbnail.
+   info 2026-10-31 03:25:10.480       back   7252  11384             desk_rt.capture_component - Keyboard layout changed to: en_us
+   info 2026-10-31 03:25:24.880       ctrl  10144   9368                    app.ctrl_clip_comp - Got a text offer (164 b).
+   info 2026-10-31 03:26:09.806       ctrl  10144   9368                    app.ctrl_clip_comp - Got a text offer (164 b).
+   info 2026-10-31 03:26:09.807       ctrl  10144   9368                    app.ctrl_clip_comp - Prevented setting of clipboard data that is equal to previous data.
+   info 2026-10-31 03:26:09.814       ctrl  10144   9368                    app.ctrl_clip_comp - Got a text offer (164 b).
+   info 2026-10-31 03:26:09.814       ctrl  10144   9368                    app.ctrl_clip_comp - Prevented setting of clipboard data that is equal to previous data.
+   info 2026-10-31 03:26:46.131       ctrl  10144   9368                    app.ctrl_clip_comp - Got a text offer (164 b).
+   info 2026-10-31 03:26:46.131       ctrl  10144   9368                    app.ctrl_clip_comp - Prevented setting of clipboard data that is equal to previous data.
+   info 2026-10-31 03:27:32.226       ctrl  10144   9368                    app.ctrl_clip_comp - Got a text offer (164 b).
+   info 2026-10-31 03:27:32.226       ctrl  10144   9368                    app.ctrl_clip_comp - Prevented setting of clipboard data that is equal to previous data.
+   info 2026-10-31 03:27:35.620       ctrl  10144   9368                    app.ctrl_clip_comp - Got a text offer (164 b).
+   info 2026-10-31 03:27:35.620       ctrl  10144   9368                    app.ctrl_clip_comp - Prevented setting of clipboard data that is equal to previous data.
+   info 2026-10-31 03:27:53.963       ctrl  10144   2004                       base.task_queue - Waiting for commands.
+   info 2026-10-31 03:27:53.993       ctrl  10144   2004                       base.task_queue - Purged 1 tasks.
+   info 2026-10-31 03:28:26.615       ctrl  10144   9368                 app.file_progress_hub - Registered notifications.
+   info 2026-10-31 03:28:26.620       ctrl  10144   9368               app.local_file_transfer - Download started (0).
+   info 2026-10-31 03:28:26.668       ctrl  10144   9368               app.local_file_transfer - Download finished.
+   info 2026-10-31 03:28:48.475       ctrl  10144   9368                    app.ctrl_clip_comp - Got a text offer (164 b).
+   info 2026-10-31 03:28:48.475       ctrl  10144   9368                    app.ctrl_clip_comp - Prevented setting of clipboard data that is equal to previous data.
+   info 2026-10-31 03:28:50.599       ctrl  10144   9368                    app.ctrl_clip_comp - Got a text offer (164 b).
+   info 2026-10-31 03:28:50.599       ctrl  10144   9368                    app.ctrl_clip_comp - Prevented setting of clipboard data that is equal to previous data.
+   info 2026-10-31 03:29:21.457       ctrl  10144   9368               app.local_file_transfer - Download started (1).
+   info 2026-10-31 03:29:21.478       ctrl  10144   9368               app.local_file_transfer - Download finished.
+warning 2026-10-31 03:29:58.783       ctrl  10144   9368                 app.tunnel_ft_session - Invalid progress code (0).
+   info 2026-10-31 03:29:58.787       ctrl  10144   2004                      app.prepare_task - Preparing files in 'C:\Users\labuser\Desktop'.
+   info 2026-10-31 03:29:58.799       ctrl  10144   2004               app.local_file_transfer - Preparation of 1 files completed (io_ok).
+warning 2026-10-31 03:29:58.808       ctrl  10144   9368                 app.tunnel_ft_session - Invalid progress code (0).
+warning 2026-10-31 03:30:02.707       ctrl  10144   9184    1            app.tunnel_ft_session - 	1 times: Invalid progress code (0).
+   info 2026-10-31 03:30:02.707       ctrl  10144   9184    1                base.monitor_info - Monitors found: 1
+   info 2026-10-31 03:30:11.687       back   7252   3488                   app.backend_session - The socket was closed remotely.
+   info 2026-10-31 03:30:11.688       back   7252   2408                   app.backend_session - The user has requested a connection quit.
+   info 2026-10-31 03:30:11.689       back   7252  10476                   app.backend_session - Stopping session.
+   info 2026-10-31 03:30:11.689       ctrl  10144   9368               app.local_file_transfer - Stopping.
+   info 2026-10-31 03:30:11.691       ctrl  10144   9368                 app.file_progress_hub - Unregistered notifications.
+   info 2026-10-31 03:30:11.692       ctrl  10144   9368               app.local_file_transfer - File transfer stopped.
+   info 2026-10-31 03:30:11.695       ctrl  10144   9368                        ad_app.control - Session count: (0, 0).
+   info 2026-10-31 03:30:11.695       ctrl  10144   9368                       clipbrd.capture - Unregistered clipboard notification.
+   info 2026-10-31 03:30:11.695       ctrl  10144   9368                    app.ctrl_clip_comp - Terminated.
+warning 2026-10-31 03:30:11.702       ctrl  10144   9368                          clipbrd.sink - Could not flush the clipboard (0x80004005)
+   info 2026-10-31 03:30:11.702       back   7252  10476              audio.core_audio_capture - Cleaning up.
+   info 2026-10-31 03:30:11.708       back   7252  10476                   app.backend_session - Session stopped.
+   info 2026-10-31 03:30:11.717       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _default, hasPw: N
+   info 2026-10-31 03:30:11.731       back   7252  10476                   app.backend_session - Destroying.
+   info 2026-10-31 03:30:11.734       back   7252  10476                   app.backend_session - Destroyed.
+   info 2026-10-31 03:30:11.736       back   7252  10476              base.prot.job_dispatcher - 0 undelivered packets.
+   info 2026-10-31 03:30:11.737       back   7252  10476                       win_app.backend - Session count: 0
+   info 2026-10-31 03:30:11.737       ctrl  10144   9368                        ad_app.control - Session count: (0, 0).
+   info 2026-10-31 03:30:50.185       back   7252    328                       win_app.backend - Incoming IPC connection.
+   info 2026-10-31 03:30:50.240       back   7252    328                   app.backend_session - Initializing session.
+   info 2026-10-31 03:30:50.240       back   7252  10476                   app.backend_session - Starting sockets.
+   info 2026-10-31 03:30:50.241       back   7252    328                       win_app.backend - Session count: 1
+   info 2026-10-31 03:30:50.242       back   7252   3488                   app.backend_session - Incoming session request: - (1000000002)
+   info 2026-10-31 03:30:50.242       back   7252   3488                   app.backend_session - Remote caps: sound_src, sound_sink, keyboard_sink, keyboard2, switch_sides, clip_paste_files, clip_src_files, block_input, request_vp_dimensions, keyboard_unicode, sysinfo, remote_restart, volatile_token, filetransfer_server, filetransfer_client, whiteboard, tcp_tunnel, privacy_feature, vpn, encoder_reset, two_factor_auth, force_remote_restart, lossless_codec, report_kbd_focus, string_input, quality_adaptive, clipboard_split, video_mode, encoder_retransmit, lock_workstation, switch_user, logoff_session, multi_stream_session, file_continuation, remote_shell, ft_absolute_paths
+   info 2026-10-31 03:30:50.242       back   7252   3488                   app.backend_session - Remote OS: Linux, Connection flags: direct paid 3 4 
+   info 2026-10-31 03:30:50.242       back   7252   3488                   app.backend_session - Remote version: 8.1.0
+   info 2026-10-31 03:30:50.242       back   7252   3488                   app.backend_session - Trying to register a new backend session.
+   info 2026-10-31 03:30:50.282       back   7252   3488                   app.backend_session - Requesting to restore permissions.
+   info 2026-10-31 03:30:50.283       back   7252   2408                   app.backend_session - Restoring permissions. (action: 3; state: 3)
+   info 2026-10-31 03:30:50.283       back   7252   2408                   app.backend_session - Initializing permissions.
+   info 2026-10-31 03:30:50.301       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _previous_session, hasPw: N
+   info 2026-10-31 03:30:50.314       back   7252   2408                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:30:50.318       back   7252   3148                   app.backend_session - 	1 times: Requesting to store permissions.
+   info 2026-10-31 03:30:50.318       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _previous_session, hasPw: N
+   info 2026-10-31 03:30:50.318       back   7252   2408                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:30:50.328       back   7252   3148                   app.backend_session - 	5 times: Requesting to store permissions.
+   info 2026-10-31 03:30:50.328       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _previous_session, hasPw: N
+   info 2026-10-31 03:30:50.329       back   7252   2408                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:30:50.329       back   7252   2408                   app.backend_session - 	1 times: Requesting to store permissions.
+warning 2026-10-31 03:30:50.331       back   7252   2408                   app.backend_session - Cannot set permission 10 to on. Permission is forced to off.
+   info 2026-10-31 03:30:50.332       back   7252   2408                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:30:50.336       back   7252   3148                   app.backend_session - 	3 times: Requesting to store permissions.
+   info 2026-10-31 03:30:50.336       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _previous_session, hasPw: N
+   info 2026-10-31 03:30:50.336       back   7252   2408                   app.backend_session - Requesting to store permissions.
+   info 2026-10-31 03:30:50.345       back   7252   2408                   app.backend_session - 	4 times: Requesting to store permissions.
+   info 2026-10-31 03:30:50.345       back   7252   2408                   app.backend_session - Checking capabilities.
+   info 2026-10-31 03:30:50.345       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _previous_session, hasPw: N
+   info 2026-10-31 03:30:50.347       back   7252   2408                   app.backend_session - Acknowledging session.
+   info 2026-10-31 03:30:50.350       back   7252   3488                   desk_rt.auto_adjust - Route type: direct (LAN)
+   info 2026-10-31 03:30:50.351       back   7252   3148          winapp.gui.permissions_panel - Selecting Profile: _previous_session, hasPw: N
+   info 2026-10-31 03:31:20.511       back   7252   3148          winapp.gui.permissions_panel - 	17 times: Selecting Profile: _previous_session, hasPw: N
+   info 2026-10-31 03:31:20.511       back   7252   3148                   app.backend_session - The user has requested a connection quit.
+   info 2026-10-31 03:31:20.517       back   7252   3148                       win_app.backend - Disabling backend.
+   info 2026-10-31 03:31:20.523       back   7252   6048                   app.backend_session - The socket was closed remotely.
+   info 2026-10-31 03:31:20.550       back   7252  10476                   app.backend_session - Stopping session.
+   info 2026-10-31 03:31:20.551       back   7252  10476                   app.backend_session - Session stopped.
+   info 2026-10-31 03:31:20.553       back   7252   3148                       win_app.backend - Initiating shutdown.
+   info 2026-10-31 03:31:20.565       back   7252  10476                   app.backend_session - Destroying.
+   info 2026-10-31 03:31:20.566       back   7252  10476                   app.backend_session - Destroyed.
+   info 2026-10-31 03:31:20.566       back   7252  10476              base.prot.job_dispatcher - 0 undelivered packets.
+   info 2026-10-31 03:31:20.566       back   7252  10476                       win_app.backend - Session count: 0
+   info 2026-10-31 03:31:20.566       back   7252  10476                       win_app.backend - Backend is shutting down.
+   info 2026-10-31 03:31:20.566       ctrl  10144   9368                        ad_app.control - Session count: (0, 0).
+   info 2026-10-31 03:31:20.568       back   7252  10476                       win_app.backend - Backend terminating.
+   info 2026-10-31 03:31:20.568       back   7252  10476              capture.fallback_capture - Switching to dead.
+   info 2026-10-31 03:31:20.568       back   7252  10476            capture.dda_stream_capture - Stopping.
+   info 2026-10-31 03:31:20.570       back   7252   6844            capture.dda_stream_capture - Releasing the pool
+   info 2026-10-31 03:31:20.570       back   7252   6844            capture.dda_stream_capture - Capture stopped.
+   info 2026-10-31 03:31:20.574       back   7252  10476            capture.dda_stream_capture - Stopped.
+   info 2026-10-31 03:31:20.587       back   7252  10476                   desk_rt.dda_capture - Stopped.
+   info 2026-10-31 03:31:22.589       back   7252  10476                       win_app.backend - Backend has been stopped.
+   info 2026-10-31 03:31:22.589       back   7252   3148                       win_app.backend - Terminating.
+   info 2026-10-31 03:31:22.620       back   7252   3148                       win_app.backend - Terminated.
+  error 2026-10-31 03:31:22.620       back   7252   3148            taskbar_animation_modifier - Couldn't set value (5).
+   info 2026-10-31 03:31:22.642       back   7252   3148              base.prot.job_dispatcher - 0 undelivered packets.
+   info 2026-10-31 03:31:22.646       back   7252  12036              base.prot.job_dispatcher - 	1 times: 0 undelivered packets.
+warning 2026-10-31 03:31:22.646       back   7252  12036                 static_stored_objects - No stored objects available.
+   info 2026-10-31 03:31:22.652       back   7252   3148                                  main - Terminated (0).
+  error 2026-10-31 03:31:52.879       ctrl  10144   9368                        ad_app.control - Service connection lost
+   info 2026-10-31 03:31:52.879       ctrl  10144   9368                        ad_app.control - Starting service poll timer
+   info 2026-10-31 03:31:52.895       ctrl  10144   9136                        ad_app.control - Disconnect service.
+   info 2026-10-31 03:31:52.895       ctrl  10144   9136                        anymsg_service - Service stopped
+   info 2026-10-31 03:31:52.895       ctrl  10144   9136                        ad_app.control - Stopping account control
