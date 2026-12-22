@@ -88,6 +88,7 @@ pub const ARTIFACTS: &[&str] = &[
     "bcd",
     "boot",
     "defender-history",
+    "defender-logs",
     "defender-quarantine",
     "featureusage",
     "gpo-analysis",
@@ -1717,6 +1718,7 @@ fn build(
         // A history line has no time either: FileLastWriteTime is the file's, not a command's.
         "powershell-history" => {}
         "remote-access-logs" => activity::remote_access_logs(&mut b),
+        "defender-logs" => activity::defender_logs(&mut b),
         "ual" => activity::ual(&mut b),
         "gpo-analysis" => gpo::gpo(&mut b),
         "webcache" => activity::webcache(&mut b),

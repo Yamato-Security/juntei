@@ -769,7 +769,9 @@ fn plan(
         // Remote access logs and configuration, by name and folder.
         || crate::remote_access::is_log_path(&parent.join(&entry.name))
         // Defender's detection history files are small, and recognized by their content.
-        || crate::defender_history::is_history_path(&parent.join(&entry.name));
+        || crate::defender_history::is_history_path(&parent.join(&entry.name))
+        // Defender's protection and detection logs, by name.
+        || crate::defender_logs::is_log_path(&parent.join(&entry.name));
     if !local {
         // Keep the name and times. Report the file only when a parser would have read it.
         return if selected {

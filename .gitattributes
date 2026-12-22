@@ -17,3 +17,5 @@ test_files/recycle_bin/**/INFO* binary
 test_files/recycle_bin/**/desktop.ini binary
 # Remote access tool logs: CRLF and UTF-16 text kept byte for byte
 test_files/remote_access/** -text
+# Defender protection and detection logs: UTF-16 text kept byte for byte
+test_files/defender_logs/**/*.log binary

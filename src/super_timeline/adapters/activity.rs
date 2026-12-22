@@ -735,6 +735,78 @@ pub(super) fn remote_access_logs(b: &mut Builder<'_, '_>) {
     }
 }
 
+/// Defender's protection and detection logs: each entry at the time Defender wrote it. A behavior
+/// monitoring entry is dated by its process's creation, a resource scan or threat action block by
+/// its start (local time), the service log header by its current time. A scan, a detection and a
+/// remediation attempt stay separate events; none of them says the program ran or was removed.
+pub(super) fn defender_logs(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Log",
+        "EntryType",
+        "ThreatName",
+        "Process",
+        "ProcessID",
+        "CommandLine",
+        "SHA1",
+        "SHA256",
+        "Action",
+        "Details",
+        "TimeZone",
+        "Line",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+                && value.as_object().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    let kind = text(b.value, &["EntryType"]);
+    b.path = text(b.value, &["Path", "Process", "CommandLine"]);
+    b.id = format!("Line:{}:{kind}:{}", text(b.value, &["Line"]), b.source);
+    let (label, role) = match kind.as_str() {
+        "EstimatedImpact" => ("Defender scanned files for a process", "security_scan"),
+        "ProcessCounts" => ("Defender process scan count", "security_scan"),
+        "EmsScan" => ("Defender process memory scan", "security_scan"),
+        "ResourceScan" => ("Defender resource scan start", "security_scan"),
+        "SdnQuery" => ("Defender cloud lookup", "security_scan"),
+        "OriginalFileName" => ("Defender original file name", "security_scan"),
+        "FilterCachingDisabled" => ("Defender verdict caching disabled", "security_scan"),
+        "BlockedFile" => ("Defender blocked file", "security_scan"),
+        "UnsuccessfulScan" => ("Defender file not scanned", "security_scan"),
+        "BmTelemetry" => (
+            "Process created (Defender behavior monitoring)",
+            "security_scan",
+        ),
+        "DetectionAdd" => ("Defender detection added", "security_detection"),
+        "DetectionEvent" => ("Defender detection event", "security_detection"),
+        "EmsDetection" => ("Defender process memory detection", "security_detection"),
+        "Lowfi" => ("Defender low-fidelity detection", "security_detection"),
+        "Threat" => ("Defender threat command line", "security_detection"),
+        "DetectionClean" => ("Defender remediation", "security_remediation"),
+        "ThreatAction" => ("Defender threat actions start", "security_remediation"),
+        "Exclusion" => ("Defender path exclusion", "security_configuration"),
+        "ProcessExclusion" => ("Defender process exclusion", "security_configuration"),
+        "RtpConfigChange" => (
+            "Defender real-time protection configuration change",
+            "security_configuration",
+        ),
+        "RtpPerf" => (
+            "Defender real-time protection start",
+            "security_configuration",
+        ),
+        "LogHeader" => ("Defender service log header", "security_product"),
+        "ServiceStarted" => ("Defender service started", "security_product"),
+        "ServiceStopped" => ("Defender service stopped", "security_product"),
+        "Version" => ("Defender versions", "security_product"),
+        _ => ("Defender log entry", "security_product"),
+    };
+    b.named(&["Time"], label, role, false);
+}
+
 /// Recycle Bin: when an item was moved to the bin, from its `$I` file or INFO2 record. The
 /// bin's user (or SID) is the account it was deleted from; the recycled content's presence,
 /// the size and INFO2's record state remain context.

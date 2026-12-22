@@ -87,7 +87,9 @@ fn artifact_category(artifact: &str) -> &'static str {
         "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
         | "prefetch-timeline" | "userassist" => "ProcessExecution",
         "registry" => "Registry",
-        "defender-history" | "defender-quarantine" | "security-settings" => "SecurityProducts",
+        "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
+            "SecurityProducts"
+        }
         "powershell-history" => "ShellHistory",
         "system-info" | "srum" => "SystemInformation",
         "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
@@ -108,6 +110,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "app-history" => "Registry-AppHistory",
         "bam" => "Registry-BAM",
         "defender-history" => "DefenderHistory",
+        "defender-logs" => "DefenderLogs",
         "defender-quarantine" => "DefenderQuarantine",
         "featureusage" => "Registry-FeatureUsage",
         "gpo-analysis" => "GPO",
@@ -1766,6 +1769,12 @@ fn build_tasks(
             &[],
         );
         add(
+            "defender-logs",
+            &["parse-file", "defender-logs"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "registry",
             &["parse-registry", "read"],
             OutputShape::File,
@@ -2148,6 +2157,10 @@ impl InputInventory {
             // Detection history files are read wherever a DetectionHistory folder holds them.
             if crate::defender_history::is_history_path(&path) {
                 found.add_size("defender-history", size);
+            }
+            // Defender's protection and detection logs, by name.
+            if crate::defender_logs::is_log_path(&path) {
+                found.add_size("defender-logs", size);
             }
             if crate::mft::is_mft_name(&name) {
                 found.mfts.push(path.clone());
@@ -3162,6 +3175,8 @@ mod tests {
         assert_eq!(artifact_filename("powershell-history"), "PowerShellHistory");
         assert_eq!(artifact_category("remote-access-logs"), "LateralMovement");
         assert_eq!(artifact_filename("remote-access-logs"), "RemoteAccessLogs");
+        assert_eq!(artifact_category("defender-logs"), "SecurityProducts");
+        assert_eq!(artifact_filename("defender-logs"), "DefenderLogs");
         let mut sorted = CATEGORIES.to_vec();
         sorted.sort_unstable();
         assert_eq!(CATEGORIES, sorted);
