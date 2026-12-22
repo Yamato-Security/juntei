@@ -1609,6 +1609,48 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn defender_logs_are_staged_by_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let support = Path::new("C/ProgramData/Microsoft/Windows Defender/Support");
+        for name in [
+            "MPLog-20220310-113238.log",
+            "MPDetection-20220310-113238.log",
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, support),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{name}"
+            );
+        }
+        // Defender's other logs are in other formats.
+        entry.name = "MpCmdRun.log".into();
+        assert!(matches!(
+            plan(&image, 0, &entry, false, support),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
     fn wof_content_is_sniffed_and_an_app_alias_is_never_staged() {
         let dir = tempfile::tempdir().unwrap();
         let mut disk = Vec::new();
