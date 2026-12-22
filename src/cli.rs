@@ -1318,6 +1318,55 @@ impl MftOptions {
     }
 }
 
+/// What `parse-file pca` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PcaOutputType {
+    /// One row per log line
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct PcaOptions {
+    /// Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<PcaOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl PcaOptions {
+    pub fn output_type(&self) -> PcaOutputType {
+        self.output_type.unwrap_or(PcaOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
 /// What `parse-file prefetch` writes.
 #[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PrefetchOutputType {
@@ -2576,55 +2625,6 @@ pub struct DefenderHistoryOptions {
 impl DefenderHistoryOptions {
     pub fn output_type(&self) -> DefenderHistoryOutputType {
         self.output_type.unwrap_or(DefenderHistoryOutputType::Csv)
-    }
-
-    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
-    pub fn data_on_stdout(&self) -> bool {
-        self.output.is_none() && self.output_type.is_some()
-    }
-}
-
-/// What `parse-file pca` writes.
-#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PcaOutputType {
-    /// One row per log line
-    Csv,
-    /// One pretty-printed JSON object per record
-    Json,
-    /// One JSON object per line
-    Jsonl,
-}
-
-#[derive(Args, Clone, Debug, Default)]
-#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
-pub struct PcaOptions {
-    /// Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
-    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
-    pub directory: Option<PathBuf>,
-
-    /// File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
-    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
-    pub filepath: Option<PathBuf>,
-
-    /// Save every record to a file
-    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
-    pub output: Option<PathBuf>,
-
-    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
-    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
-    pub output_type: Option<PcaOutputType>,
-
-    /// Overwrite files when saving
-    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
-    pub clobber: bool,
-
-    #[clap(flatten)]
-    pub common: CommonOptions,
-}
-
-impl PcaOptions {
-    pub fn output_type(&self) -> PcaOutputType {
-        self.output_type.unwrap_or(PcaOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.

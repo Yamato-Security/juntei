@@ -1,9 +1,11 @@
 # File Commands
 
-`parse-file` handles artifact-specific files: Prefetch, the Program Compatibility Assistant's logs, shortcuts, Jump Lists, Defender
+`parse-file` handles artifact-specific files: Prefetch, shortcuts, Jump Lists, Defender
 detection history and quarantine, PowerShell history, Outlook's PST, OST, MSG and OFT files, the Recycle Bin's index files, and the logs of AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect. Automatic Jump Lists use a compound-file
 container; custom Jump Lists use a different binary layout. Both belong to the same artifact
 command.
+
+Windows 11 22H2+ · [Program Compatibility Assistant Logs](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
 ```text
 Version: 1.4.0 (Arashi Release)
@@ -278,35 +280,6 @@ The tables are the files read, their folders, every item (with the hidden items 
 the items embedded in attachments), recipients, attachments, contacts, calendar items and tasks,
 and with `--properties` every property as stored. See [Outlook](../artifacts/outlook.md).
 
-## `parse-file powershell-history`
-
-```text
-Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
-
-Input:
-  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
-  -f, --file <FILE>      Parse one history file, including a renamed copy
-
-Output:
-  -o, --output <FILE>       Save every record to a file
-  -t, --output-type <TYPE>  csv (default), json, jsonl
-  -C, --clobber             Overwrite files when saving
-
-Display Settings:
-  -K, --no-color  Disable color output
-  -q, --quiet     Quiet mode: do not display the launch banner
-```
-
-```bash
-juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
-juntei parse-file powershell-history -f copied-history.txt -t jsonl
-```
-
-Without `-o`, specify `-t` to write records to stdout; without either option, the command displays
-a summary. `json` writes separate pretty-printed objects; `jsonl` writes one object per line.
-The standalone command has no `-Z` option. See [PowerShell History](../artifacts/powershell-history.md)
-for encoding and interpretation.
-
 ## `parse-file pca`
 
 ```text
@@ -344,6 +317,35 @@ juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
 One record per line of the launch dictionary (each program's last launch) and of the general
 databases (abnormal exits, blocked drivers, failed installers and resolver calls), with its UTC
 time as written. See [Program Compatibility Assistant Logs](../artifacts/pca.md).
+
+## `parse-file powershell-history`
+
+```text
+Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
+  -f, --file <FILE>      Parse one history file, including a renamed copy
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  csv (default), json, jsonl
+  -C, --clobber             Overwrite files when saving
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
+juntei parse-file powershell-history -f copied-history.txt -t jsonl
+```
+
+Without `-o`, specify `-t` to write records to stdout; without either option, the command displays
+a summary. `json` writes separate pretty-printed objects; `jsonl` writes one object per line.
+The standalone command has no `-Z` option. See [PowerShell History](../artifacts/powershell-history.md)
+for encoding and interpretation.
 
 ## `parse-file prefetch`
 

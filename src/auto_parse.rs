@@ -3163,12 +3163,12 @@ mod tests {
             );
             assert!(CATEGORIES.contains(&artifact_category(task.artifact)));
         }
+        assert_eq!(artifact_category("pca"), "ProcessExecution");
+        assert_eq!(artifact_filename("pca"), "PCA");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");
         assert_eq!(artifact_filename("powershell-history"), "PowerShellHistory");
         assert_eq!(artifact_category("remote-access-logs"), "LateralMovement");
         assert_eq!(artifact_filename("remote-access-logs"), "RemoteAccessLogs");
-        assert_eq!(artifact_category("pca"), "ProcessExecution");
-        assert_eq!(artifact_filename("pca"), "PCA");
         let mut sorted = CATEGORIES.to_vec();
         sorted.sort_unstable();
         assert_eq!(CATEGORIES, sorted);

@@ -1,8 +1,10 @@
 # Commandes de fichiers { #file-commands }
 
-`parse-file` traite les fichiers propres à certains artefacts : Prefetch, journaux de l'Assistant Compatibilité des programmes, raccourcis, Jump Lists, historique des détections et quarantaine
+`parse-file` traite les fichiers propres à certains artefacts : Prefetch, raccourcis, Jump Lists, historique des détections et quarantaine
 Defender, historique PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, et journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
 disposition binaire différente. Les deux relèvent de la même commande d'artefact.
+
+Windows 11 22H2+ · [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
 ```text
 Version: 1.4.0 (Arashi Release)
@@ -278,32 +280,6 @@ Les tables sont les fichiers lus, leurs dossiers, chaque élément (avec les él
 calendrier et les tâches, et, avec `--properties`, chaque propriété telle qu'elle est stockée. Voir
 [Outlook](../artifacts/outlook.md).
 
-## `parse-file powershell-history` { #parse-file-powershell-history }
-
-```text
-Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
-
-Input:
-  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
-  -f, --file <FILE>      Parse one history file, including a renamed copy
-
-Output:
-  -o, --output <FILE>       Save every record to a file
-  -t, --output-type <TYPE>  csv (default), json, jsonl
-  -C, --clobber             Overwrite files when saving
-
-Display Settings:
-  -K, --no-color  Disable color output
-  -q, --quiet     Quiet mode: do not display the launch banner
-```
-
-```bash
-juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
-juntei parse-file powershell-history -f copied-history.txt -t jsonl
-```
-
-Sans `-o`, précisez `-t` pour écrire les enregistrements sur stdout ; sans ces deux options, la commande affiche un résumé. `json` écrit des objets distincts mis en forme ; `jsonl` écrit un objet par ligne. La commande autonome n’a pas d’option `-Z`. Voir [Historique PowerShell](../artifacts/powershell-history.md) pour l’encodage et l’interprétation.
-
 ## `parse-file pca` { #parse-file-pca }
 
 ```text
@@ -341,6 +317,32 @@ juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
 Un enregistrement par ligne du dictionnaire des lancements (le dernier lancement de chaque programme) et des bases de
 données générales (fins anormales, pilotes bloqués, programmes d'installation en échec et appels de résolveurs), avec
 son heure UTC telle qu'elle est écrite. Voir [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md).
+
+## `parse-file powershell-history` { #parse-file-powershell-history }
+
+```text
+Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
+  -f, --file <FILE>      Parse one history file, including a renamed copy
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  csv (default), json, jsonl
+  -C, --clobber             Overwrite files when saving
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
+juntei parse-file powershell-history -f copied-history.txt -t jsonl
+```
+
+Sans `-o`, précisez `-t` pour écrire les enregistrements sur stdout ; sans ces deux options, la commande affiche un résumé. `json` écrit des objets distincts mis en forme ; `jsonl` écrit un objet par ligne. La commande autonome n’a pas d’option `-Z`. Voir [Historique PowerShell](../artifacts/powershell-history.md) pour l’encodage et l’interprétation.
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

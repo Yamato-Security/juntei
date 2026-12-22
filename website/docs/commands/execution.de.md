@@ -1,9 +1,11 @@
 # Dateibefehle { #file-commands }
 
-`parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, die Protokolle des Programmkompatibilitäts-Assistenten, Verknüpfungen, Jump Lists, den Defender-Erkennungsverlauf und die Defender-Quarantäne,
+`parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, Verknüpfungen, Jump Lists, den Defender-Erkennungsverlauf und die Defender-Quarantäne,
 den PowerShell-Verlauf,
 die PST-, OST-, MSG- und OFT-Dateien von Outlook, die Indexdateien des Papierkorbs sowie die Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect. Automatische Jump Lists verwenden einen Compound-File-Container; benutzerdefinierte Jump Lists verwenden ein anderes
 binäres Layout. Beide gehören zum selben Artefaktbefehl.
+
+Windows 11 22H2+ · [Protokolle des Programmkompatibilitäts-Assistenten](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
 ```text
 Version: 1.4.0 (Arashi Release)
@@ -278,32 +280,6 @@ Die Tabellen sind die gelesenen Dateien, ihre Ordner, jedes Element (mit den ver
 den in Anhängen eingebetteten Elementen), Empfänger, Anhänge, Kontakte, Kalenderelemente und Aufgaben sowie mit
 `--properties` jede Eigenschaft, wie gespeichert. Siehe [Outlook](../artifacts/outlook.md).
 
-## `parse-file powershell-history` { #parse-file-powershell-history }
-
-```text
-Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
-
-Input:
-  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
-  -f, --file <FILE>      Parse one history file, including a renamed copy
-
-Output:
-  -o, --output <FILE>       Save every record to a file
-  -t, --output-type <TYPE>  csv (default), json, jsonl
-  -C, --clobber             Overwrite files when saving
-
-Display Settings:
-  -K, --no-color  Disable color output
-  -q, --quiet     Quiet mode: do not display the launch banner
-```
-
-```bash
-juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
-juntei parse-file powershell-history -f copied-history.txt -t jsonl
-```
-
-Geben Sie ohne `-o` die Option `-t` an, um Datensätze auf stdout zu schreiben; ohne beide Optionen erscheint eine Zusammenfassung. `json` schreibt einzelne formatierte Objekte, `jsonl` ein Objekt pro Zeile. Der eigenständige Befehl hat keine `-Z`-Option. Kodierung und Interpretation erläutert [PowerShell-Verlauf](../artifacts/powershell-history.md).
-
 ## `parse-file pca` { #parse-file-pca }
 
 ```text
@@ -341,6 +317,32 @@ juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
 Ein Datensatz pro Zeile der Startliste (der letzte Start jedes Programms) und der allgemeinen Datenbanken
 (abnormale Beendigungen, blockierte Treiber, fehlgeschlagene Installationsprogramme und Resolver-Aufrufe), mit seiner
 UTC-Zeit wie geschrieben. Siehe [Protokolle des Programmkompatibilitäts-Assistenten](../artifacts/pca.md).
+
+## `parse-file powershell-history` { #parse-file-powershell-history }
+
+```text
+Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
+  -f, --file <FILE>      Parse one history file, including a renamed copy
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  csv (default), json, jsonl
+  -C, --clobber             Overwrite files when saving
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
+juntei parse-file powershell-history -f copied-history.txt -t jsonl
+```
+
+Geben Sie ohne `-o` die Option `-t` an, um Datensätze auf stdout zu schreiben; ohne beide Optionen erscheint eine Zusammenfassung. `json` schreibt einzelne formatierte Objekte, `jsonl` ein Objekt pro Zeile. Der eigenständige Befehl hat keine `-Z`-Option. Kodierung und Interpretation erläutert [PowerShell-Verlauf](../artifacts/powershell-history.md).
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

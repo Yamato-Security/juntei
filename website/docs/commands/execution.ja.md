@@ -1,6 +1,8 @@
 # ファイルコマンド { #file-commands }
 
-`parse-file` は、アーティファクト固有のファイル (Prefetch、プログラム互換性アシスタントのログ、ショートカット、Jump Lists、Defender の検出履歴と隔離、PowerShell 履歴、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、および AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
+`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、Jump Lists、Defender の検出履歴と隔離、PowerShell 履歴、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、および AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
+
+Windows 11 22H2+ · [プログラム互換性アシスタントのログ](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
 ```text
 Version: 1.4.0 (Arashi Release)
@@ -271,32 +273,6 @@ juntei parse-file outlook -f invoice.msg -o msg-csv --properties --extract-attac
 
 テーブルは、読み取ったファイル、そのフォルダー、すべてのアイテム (フォルダーの非表示アイテムと、添付ファイルに埋め込まれたアイテムを含む)、受信者、添付ファイル、連絡先、予定表アイテム、タスクで、`--properties` を指定すると、保存されているとおりのすべてのプロパティも含まれます。[Outlook](../artifacts/outlook.md)を参照してください。
 
-## `parse-file powershell-history` { #parse-file-powershell-history }
-
-```text
-Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
-
-Input:
-  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
-  -f, --file <FILE>      Parse one history file, including a renamed copy
-
-Output:
-  -o, --output <FILE>       Save every record to a file
-  -t, --output-type <TYPE>  csv (default), json, jsonl
-  -C, --clobber             Overwrite files when saving
-
-Display Settings:
-  -K, --no-color  Disable color output
-  -q, --quiet     Quiet mode: do not display the launch banner
-```
-
-```bash
-juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
-juntei parse-file powershell-history -f copied-history.txt -t jsonl
-```
-
-`-o` を省略してレコードを標準出力に書くには `-t` を指定します。両方とも省略すると概要を表示します。`json` は個別に整形したオブジェクト、`jsonl` は 1 行に 1 オブジェクトを書き込みます。単独のコマンドには `-Z` オプションがありません。エンコーディングと解釈については [PowerShell 履歴](../artifacts/powershell-history.md)を参照してください。
-
 ## `parse-file pca` { #parse-file-pca }
 
 ```text
@@ -332,6 +308,32 @@ juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
 ```
 
 起動ディクショナリ (各プログラムの最後の起動) と一般データベース (異常終了、ブロックされたドライバー、失敗したインストーラー、リゾルバーの呼び出し) の 1 行ごとに 1 つのレコードを、書かれているとおりの UTC 時刻とともに出力します。[プログラム互換性アシスタントのログ](../artifacts/pca.md)を参照してください。
+
+## `parse-file powershell-history` { #parse-file-powershell-history }
+
+```text
+Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
+  -f, --file <FILE>      Parse one history file, including a renamed copy
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  csv (default), json, jsonl
+  -C, --clobber             Overwrite files when saving
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
+juntei parse-file powershell-history -f copied-history.txt -t jsonl
+```
+
+`-o` を省略してレコードを標準出力に書くには `-t` を指定します。両方とも省略すると概要を表示します。`json` は個別に整形したオブジェクト、`jsonl` は 1 行に 1 オブジェクトを書き込みます。単独のコマンドには `-Z` オプションがありません。エンコーディングと解釈については [PowerShell 履歴](../artifacts/powershell-history.md)を参照してください。
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

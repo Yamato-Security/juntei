@@ -1,8 +1,10 @@
 # Comandos de arquivos { #file-commands }
 
-`parse-file` trata arquivos específicos de artefatos: Prefetch, os logs do Assistente de Compatibilidade de Programas, atalhos, Jump Lists, o histórico de detecções e a quarentena do
+`parse-file` trata arquivos específicos de artefatos: Prefetch, atalhos, Jump Lists, o histórico de detecções e a quarentena do
 Defender, o histórico do PowerShell, os arquivos PST, OST, MSG e OFT do Outlook, os arquivos de índice da Lixeira e os logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect. As Jump Lists automáticas usam um contêiner de arquivo composto; as Jump Lists personalizadas usam um
 layout binário diferente. Ambas pertencem ao mesmo comando de artefato.
+
+Windows 11 22H2+ · [Logs do Assistente de Compatibilidade de Programas](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
 ```text
 Version: 1.4.0 (Arashi Release)
@@ -277,32 +279,6 @@ As tabelas são os arquivos lidos, suas pastas, todos os itens (com os itens ocu
 incorporados em anexos), os destinatários, os anexos, os contatos, os itens de calendário e as tarefas, e, com
 `--properties`, cada propriedade como está armazenada. Consulte [Outlook](../artifacts/outlook.md).
 
-## `parse-file powershell-history` { #parse-file-powershell-history }
-
-```text
-Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
-
-Input:
-  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
-  -f, --file <FILE>      Parse one history file, including a renamed copy
-
-Output:
-  -o, --output <FILE>       Save every record to a file
-  -t, --output-type <TYPE>  csv (default), json, jsonl
-  -C, --clobber             Overwrite files when saving
-
-Display Settings:
-  -K, --no-color  Disable color output
-  -q, --quiet     Quiet mode: do not display the launch banner
-```
-
-```bash
-juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
-juntei parse-file powershell-history -f copied-history.txt -t jsonl
-```
-
-Sem `-o`, especifique `-t` para escrever registros em stdout; sem ambas as opções, o comando exibe um resumo. `json` escreve objetos separados e formatados; `jsonl` escreve um objeto por linha. O comando independente não tem opção `-Z`. Veja [Histórico do PowerShell](../artifacts/powershell-history.md) para codificação e interpretação.
-
 ## `parse-file pca` { #parse-file-pca }
 
 ```text
@@ -341,6 +317,32 @@ Um registro por linha do dicionário de inicializações (a última inicializaç
 bancos de dados gerais (saídas anormais, drivers bloqueados, instaladores com falha e chamadas a
 resolvedores), com o horário em UTC como foi gravado. Consulte
 [Logs do Assistente de Compatibilidade de Programas](../artifacts/pca.md).
+
+## `parse-file powershell-history` { #parse-file-powershell-history }
+
+```text
+Usage: juntei parse-file powershell-history <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Recursively find PSReadLine history files (PSReadLine\*_history.txt)
+  -f, --file <FILE>      Parse one history file, including a renamed copy
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  csv (default), json, jsonl
+  -C, --clobber             Overwrite files when saving
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
+juntei parse-file powershell-history -f copied-history.txt -t jsonl
+```
+
+Sem `-o`, especifique `-t` para escrever registros em stdout; sem ambas as opções, o comando exibe um resumo. `json` escreve objetos separados e formatados; `jsonl` escreve um objeto por linha. O comando independente não tem opção `-Z`. Veja [Histórico do PowerShell](../artifacts/powershell-history.md) para codificação e interpretação.
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 
