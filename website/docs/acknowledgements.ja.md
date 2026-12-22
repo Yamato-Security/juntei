@@ -48,6 +48,7 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 - Obsidian Forensics の **Hindsight** と Velocidex の **SQLiteHunter** の定義は、ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴の参考資料となりました。
 - **Plaso** の `windows_timeline` パーサー、Velocidex の **SQLiteHunter** の ActivitiesCache 定義、**dissect.target** の activitiescache プラグインは Windows タイムラインのデータベースの参考資料となりました。Plaso と dissect.database は、独立した読み取り結果として照合に使用しています。DFIR Artifact Museum は公開テスト データベースを提供しています。
 - AboutDFIR に掲載された Andrew Rathbun の解説記事と同氏の **PCAParser**、**Sygnia** の研究、**Plaso** の PCA パーサーは、プログラム互換性アシスタントのログの参考資料となりました。DFIR Artifact Museum は公開ファイルを提供しています。
+- **Plaso** の PowerShell トランスクリプト パーサーと、その英語とドイツ語のテスト用トランスクリプトは、PowerShell トランスクリプトの参考資料となりました。トランスクリプトを書き込む PowerShell のソース コードも参考にしています。
 - Abel Cheung の **rifiuti2** はごみ箱の `$I` ファイルと INFO2 の参考実装となり、libyal の **dtformats** の文書が両方の形式を説明しています。
 - Alexis Brignoni の **DLEAPP** は、期待される結果付きの AnyDesk のラボ ログと、エンコーディングと時計の測定結果を提供しました。**Plaso** の TeamViewer パーサーとテスト ファイル、DFIR Artifact Museum にあるラボ ログの抜粋を含む Synacktiv の記事 *Legitimate RATs*、Fox-IT の **dissect.target** のリモートアクセス プラグインは、AnyDesk、TeamViewer、Splashtop、RustDesk のログの参考資料となりました。JPCERT/CC とトレンドマイクロによる、ランサムウェア攻撃で悪用された正規ツールの JSAC 2023 の分析は、日本語環境のコンピューターでの Atera のコマンド ログを示しました。
 - ANSSI の **bmc-tools** と、その形式に関する CERT-FR の文書、BSI の **RdpCacheStitcher**、**Velociraptor** の RDPCache アーティファクト、**dissect.target** の RDP キャッシュ プラグインは、RDP ビットマップキャッシュの参考となりました。**FreeRDP** の永続ビットマップキャッシュとインターリーブ RLE デコーダーも参考にしています。

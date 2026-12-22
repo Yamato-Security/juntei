@@ -81,6 +81,8 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 - Der Fachbeitrag von Andrew Rathbun auf AboutDFIR und sein **PCAParser**, die Forschung von **Sygnia** und die
   PCA-Parser von **Plaso** dienten als Referenzen für die Protokolle des Programmkompatibilitäts-Assistenten; das DFIR
   Artifact Museum stellte öffentliche Dateien bereit.
+- Der PowerShell-Transkript-Parser von **Plaso** und seine englischen und deutschen Testtranskripte dienten als
+  Referenzen für PowerShell-Transkripte, ergänzt durch den Quellcode von PowerShell, der sie schreibt.
 - **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien und INFO2 des Papierkorbs, ergänzt durch die
   **dtformats**-Dokumentation von libyal zu beiden Formaten.
 - **DLEAPP** von Alexis Brignoni lieferte AnyDesk-Laborprotokolle mit den erwarteten Ergebnissen sowie gemessene

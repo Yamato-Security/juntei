@@ -42,6 +42,13 @@ Juntei 另外加入了 CLI 測試：在公開的 go-ntfs 測試磁碟區（2,129
 筆數。這些來源證據並未隨儲存庫散布。這些檢查驗證的是輸出的
 一致性，而非每一筆記錄下來的交易都代表一個已完成的使用者動作。
 
+## PowerShell 文字記錄 { #powershell-transcripts }
+
+`parse-file powershell-transcript` 會自行讀取這些檔案。plaso 的英文與德文 Windows PowerShell 5.1 文字記錄，產生了
+plaso 測試所預期的標頭值、命令與輸出。PowerShell 7.6.6 寫入的文字記錄（使用叫用標頭的互動式工作階段、一次
+`-Command` 執行、最精簡的標頭及其後附加的工作階段、遭強制結束的工作階段，以及原則文字記錄）都能逐一工作階段
+正確讀取。
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) 是

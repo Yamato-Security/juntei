@@ -20,6 +20,10 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 このコマンドは、プライベートに収集された 6 つの Windows ログでもチェックされました。708,465 でエクスポートされたすべての CSV レコードは、フィールドごとに JSONL フィールドと一致し、ホストごとの `auto-parse` エクスポートでは同じレコード数が保持されました。ソース証拠はリポジトリとともに配布されません。これらのチェックでは、出力の一貫性が検証されますが、ログに記録されたすべてのトランザクションが完了したユーザー アクションを表しているかどうかは検証されません。
 
+## PowerShell トランスクリプト { #powershell-transcripts }
+
+`parse-file powershell-transcript` はファイルを独自に読み取ります。plaso にある英語とドイツ語の Windows PowerShell 5.1 のトランスクリプトでは、plaso のテストが期待するヘッダーの値、コマンド、出力が得られます。PowerShell 7.6.6 が書き込んだトランスクリプト (呼び出しヘッダー付きの対話型セッション、`-Command` での実行、最小限のヘッダーと追記されたセッション、強制終了されたセッション、ポリシーによるトランスクリプション) は、セッションごとに正しく読み取れることを確認しています。
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) は、ForensicRS の [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) の保守フォークです。デコードされた出力は、libyal の独立した Prefetch 実装である [libscca](https://github.com/libyal/libscca) と比較されました。

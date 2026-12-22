@@ -9,6 +9,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 |---|---|---|
 | 哪個原則可能將啟動指令碼部署到這部電腦？ | [群組原則登錄狀態](group-policy.md#registry) | [群組原則檔案](group-policy.md#files), [Prefetch](prefetch.md) |
 | 儲存了哪些 PowerShell 命令列？ | [PowerShell 歷程記錄](powershell-history.md) | PowerShell 事件記錄、程序遙測、Prefetch |
+| PowerShell 工作階段執行了什麼，又顯示了什麼？ | [PowerShell 文字記錄](powershell-transcripts.md) | [PowerShell 歷程記錄](powershell-history.md)、PowerShell 事件記錄、處理程序遙測 |
 | 這個執行檔是否曾經執行？ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)、[SRUM](srum.md)、事件記錄 |
 | 使用者最後一次在 Windows 11 上啟動某個程式是什麼時候，它是否當機了？ | [程式相容性助理記錄檔](pca.md) | [Amcache](amcache.md)、[Prefetch](prefetch.md)、[BAM](bam.md) |
 | 這個檔案是否曾經存在？ | [Amcache](amcache.md)、[$MFT](mft.md) | [USN Journal](usn-journal.md)、[$I30](i30.md)、[Windows Search 索引](windows-search.md)、ShimCache |

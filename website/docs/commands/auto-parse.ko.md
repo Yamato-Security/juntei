@@ -662,3 +662,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 `PSReadLine` 폴더 바로 아래의 `<Host>_history.txt` 파일을 재귀적으로 탐색하고 VHDX/E01 준비 과정에서 복사합니다. 해당 폴더 밖의 동일한 접미사 파일은 제외합니다. 사용자 지정 위치나 이름을 바꾼 사본은 `parse-file powershell-history -f <FILE>`로 명시적으로 파싱하세요.
 
 결과는 `ShellHistory/PowerShellHistory.csv` 또는 선택한 형식의 `.json`/`.jsonl`로 저장하며 일반적인 매니페스트와 파서 로그 항목도 생성합니다. `FileLastWriteTime`은 원래 이미지 메타데이터를 포함한 소스 파일 수정 시각이며 명령 실행 시각이 아닙니다. `auto-parse -Z`는 다른 출력 시각과 함께 표시 오프셋을 변경합니다. 독립 실행 파서에는 `-Z` 옵션이 없습니다. 결합된 `-j` 타임라인에는 기록 행이 포함됩니다. 이 행에는 시간이 없으므로 `super-timeline`은 이 행으로 이벤트를 만들지 않고 시간이 없는 레코드로 셉니다. [PowerShell 기록](../artifacts/powershell-history.md)을 참조하세요.
+
+## PowerShell 트랜스크립트 { #powershell-transcripts }
+
+`PowerShell_transcript.*.txt`라는 이름의 파일을 어느 폴더에 있든 찾아 VHDX/E01 준비 과정에서 복사합니다. 결과는 `ShellHistory/PowerShellTranscripts.csv` 또는 선택한 형식의 `.json`/`.jsonl`로 저장합니다. 시간은 오프셋이 없는 컴퓨터의 로컬 시간이므로 `-Z`를 지정해도 기록된 그대로 남고, `super-timeline`에서 타임라인에 배치하려면 `--assume-offset`이 필요합니다. 시작 시간이 없는 명령은 파싱 결과에만 남습니다. [PowerShell 트랜스크립트](../artifacts/powershell-transcripts.md)를 참조하십시오.

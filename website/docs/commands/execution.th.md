@@ -1,7 +1,7 @@
 # คำสั่งสำหรับไฟล์ { #file-commands }
 
 `parse-file` จัดการไฟล์เฉพาะของแต่ละอาร์ติแฟกต์ ได้แก่ Prefetch, ทางลัด, Jump Lists, ประวัติการตรวจจับของ Defender ล็อกของ Defender และข้อมูลที่ Defender
-กักกัน ประวัติ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล และล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
+กักกัน ประวัติและทรานสคริปต์ของ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล และล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
 ส่วน custom Jump Lists ใช้โครงสร้างไบนารีที่ต่างออกไป ทั้งสองแบบอยู่ภายใต้คำสั่งอาร์ติแฟกต์เดียวกัน
 
 Windows 11 22H2+ · [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -383,6 +383,44 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
 เมื่อไม่มี `-o` ให้ระบุ `-t` เพื่อเขียนระเบียนไปยัง stdout หากไม่มีทั้งสองตัวเลือก คำสั่งจะแสดงสรุป `json` เขียนอ็อบเจ็กต์แยกกันที่จัดรูปแบบให้อ่านง่าย ส่วน `jsonl` เขียนหนึ่งอ็อบเจ็กต์ต่อบรรทัด คำสั่งเดี่ยวไม่มีตัวเลือก `-Z` ดูการเข้ารหัสและการตีความได้ที่ [ประวัติ PowerShell](../artifacts/powershell-history.md)
+
+## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file powershell-transcript <INPUT> [OPTIONS]
+
+Read the transcripts that Start-Transcript and transcription policy write
+(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PowerShell_transcript.*.txt
+  -f, --file <FILE>      File path to one PowerShell transcript (any name)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-transcript -d evidence/ -o transcripts.csv
+juntei parse-file powershell-transcript -f transcript-copy.txt -t jsonl
+```
+
+หนึ่งเรคคอร์ดต่อการเริ่มเซสชัน คำสั่ง (พร้อมเอาต์พุต) และการสิ้นสุดเซสชัน พร้อมเวลาที่ PowerShell
+เขียนไว้ตามเวลาท้องถิ่นของคอมพิวเตอร์ คำสั่งจะมีเวลาก็ต่อเมื่อมีส่วนหัวการเรียกใช้ (invocation header) เท่านั้น ดู
+[ทรานสคริปต์ PowerShell](../artifacts/powershell-transcripts.md)
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

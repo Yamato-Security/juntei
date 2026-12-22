@@ -1,7 +1,7 @@
 # أوامر الملفات { #file-commands }
 
 يتعامل `parse-file` مع الملفات الخاصة بآثار رقمية محددة: Prefetch، والاختصارات، وJump Lists، وسجل اكتشافات
-Defender وسجلاته وحجره، وسجل PowerShell، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect. تستخدم Jump Lists التلقائية حاوية ملف مركّب
+Defender وسجلاته وحجره، وسجل PowerShell ونصوص جلساته، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect. تستخدم Jump Lists التلقائية حاوية ملف مركّب
 (compound file)؛ بينما تستخدم Jump Lists المخصصة بنية ثنائية مختلفة. وكلتاهما تتبعان أمر الأثر
 الرقمي نفسه.
 
@@ -384,6 +384,42 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
 دون `-o`، حدد `-t` لكتابة السجلات إلى stdout؛ ودون الخيارين يعرض الأمر ملخصاً. يكتب `json` كائنات منفصلة منسقة للقراءة، ويكتب `jsonl` كائناً واحداً في كل سطر. لا يملك الأمر المستقل خيار `-Z`. انظر [سجل PowerShell](../artifacts/powershell-history.md) للترميز والتفسير.
+
+## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file powershell-transcript <INPUT> [OPTIONS]
+
+Read the transcripts that Start-Transcript and transcription policy write
+(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PowerShell_transcript.*.txt
+  -f, --file <FILE>      File path to one PowerShell transcript (any name)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-transcript -d evidence/ -o transcripts.csv
+juntei parse-file powershell-transcript -f transcript-copy.txt -t jsonl
+```
+
+سجل واحد لكل بدء جلسة، وأمر (مع إخراجه)، وانتهاء جلسة، مع الأوقات التي كتبها PowerShell بالوقت المحلي للحاسوب. ولا يحمل الأمر وقتًا إلا مع ترويسات الاستدعاء. انظر [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md).
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

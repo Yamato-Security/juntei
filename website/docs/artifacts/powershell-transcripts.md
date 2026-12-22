@@ -105,7 +105,7 @@ session, in file order:
   before the output, are part of it.
 - **The output before the first command belongs to the session start**: the line that names the
   transcript file, or the whole output of a script.
-- **A session can have several headers.** Appending with `-Append` adds sessions to the same file,
+- **A file can have several headers.** Appending with `-Append` adds sessions to the same file,
   and a process can write its header again (PowerShell 7 did in the tests with policy
   transcription): each header starts a new session number.
 

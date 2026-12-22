@@ -520,3 +520,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 `PSReadLine` フォルダ直下の `<Host>_history.txt` を再帰的に検出し、VHDX/E01 のステージング時にコピーします。このフォルダ外にある同じ接尾辞のファイルは対象外です。独自の保存場所や名前を変更したコピーは、`parse-file powershell-history -f <FILE>` で明示的に解析してください。
 
 結果は `ShellHistory/PowerShellHistory.csv`（選択した形式に応じて `.json`/`.jsonl`）に保存し、通常のマニフェストとパーサーログにも記録します。`FileLastWriteTime` は元のイメージメタデータを含むソースファイルの更新時刻であり、コマンド実行時刻ではありません。`auto-parse -Z` は他の出力時刻とともに表示オフセットを変更しますが、単独のパーサーには `-Z` オプションがありません。結合された `-j` タイムラインには履歴の行が含まれます。これらの行には日時がないため、`super-timeline` はそこからイベントを作成せず、時刻なしレコードとして数えます。[PowerShell 履歴](../artifacts/powershell-history.md)を参照してください。
+
+## PowerShell トランスクリプト { #powershell-transcripts }
+
+`PowerShell_transcript.*.txt` という名前のファイルを、どのフォルダにあっても検出し、VHDX/E01 のステージング時にコピーします。結果は `ShellHistory/PowerShellTranscripts.csv`（選択した形式に応じて `.json`/`.jsonl`）に保存します。時刻はオフセットのないコンピューターのローカル時刻であるため、`-Z` を指定しても書かれたままで、`super-timeline` で時系列に配置するには `--assume-offset` が必要です。開始時刻のないコマンドは、解析結果にだけ残ります。[PowerShell トランスクリプト](../artifacts/powershell-transcripts.md)を参照してください。

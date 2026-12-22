@@ -44,6 +44,14 @@ records field-दर-field JSONL से मेल खाए, और प्रत
 counts बनाए रखे। Source साक्ष्य repository के साथ वितरित नहीं किया जाता। ये जाँचें आउटपुट की
 सुसंगतता सत्यापित करती हैं, यह नहीं कि हर logged transaction किसी पूर्ण उपयोगकर्ता क्रिया को दर्शाता है।
 
+## PowerShell ट्रांसक्रिप्ट { #powershell-transcripts }
+
+`parse-file powershell-transcript` files को स्वयं पढ़ता है। plaso के English और German Windows PowerShell 5.1
+transcripts वही header values, commands और output देते हैं जिनकी plaso के tests अपेक्षा करते हैं। PowerShell
+7.6.6 द्वारा लिखे गए transcripts (invocation headers वाला interactive session, एक `-Command` run, append किए
+गए session के साथ एक minimal header, kill किया गया session और नीति द्वारा transcription) session-दर-session
+पढ़े जाते हैं।
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser)

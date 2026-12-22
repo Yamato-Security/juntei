@@ -44,6 +44,14 @@ record 708,465 ခုလုံးသည် JSONL နှင့် field တစ်
 အရေအတွက်များကို ထိန်းထားခဲ့ပါသည်။ ရင်းမြစ် အထောက်အထားကို repository နှင့်အတူ ဖြန့်ဝေမထားပါ။ ဤစစ်ဆေးချက်များသည် output
 ကိုက်ညီမှုကို အတည်ပြုခြင်းသာ ဖြစ်ပြီး log ထဲရှိ transaction တိုင်းသည် ပြီးမြောက်ခဲ့သော အသုံးပြုသူ လုပ်ဆောင်ချက်ကို ကိုယ်စားပြုကြောင်း မဟုတ်ပါ။
 
+## PowerShell transcript ဖိုင်များ { #powershell-transcripts }
+
+`parse-file powershell-transcript` သည် ဖိုင်များကို ကိုယ်တိုင် ဖတ်ပါသည်။ plaso ၏ အင်္ဂလိပ်နှင့် ဂျာမန်ဘာသာ Windows
+PowerShell 5.1 transcript များသည် plaso ၏ စမ်းသပ်မှုများ မျှော်လင့်ထားသော header value များ၊ command များနှင့်
+output ကို ပေးပါသည်။ PowerShell 7.6.6 ရေးခဲ့သော transcript များ (invocation header များပါသော interactive session၊
+`-Command` run တစ်ခု၊ append လုပ်ထားသော session ပါသည့် minimal header တစ်ခု၊ kill လုပ်ခံရသော session တစ်ခုနှင့်
+မူဝါဒဖြင့် transcription) ကို session တစ်ခုချင်းစီ ဖတ်ပါသည်။
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) သည်

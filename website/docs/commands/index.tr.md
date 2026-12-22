@@ -47,6 +47,7 @@ yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 | `parse-file lnk` | `*.lnk` | [LNK Kısayolları](../artifacts/lnk.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell geçmişi](../artifacts/powershell-history.md) |
+| `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell transkriptleri](../artifacts/powershell-transcripts.md) |
 | `parse-file pca` | `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt` | [Program Uyumluluk Yardımcısı Günlükleri](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [RDP Bitmap Önbelleği](../artifacts/rdp-cache.md) |

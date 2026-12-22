@@ -1,6 +1,6 @@
 # Dosya Komutları { #file-commands }
 
-`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, Defender tespit geçmişi, günlükleri ve karantinası, PowerShell geçmişi,
+`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, Defender tespit geçmişi, günlükleri ve karantinası, PowerShell geçmişi ve transkriptleri,
 Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları ve AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri. Otomatik Jump Lists bileşik dosya (compound file)
 kapsayıcısı kullanır; özel Jump Lists farklı bir ikili düzen kullanır. Her ikisi de aynı artefakt
 komutuna aittir.
@@ -385,6 +385,42 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
 `-o` olmadan kayıtları stdout'a yazmak için `-t` belirtin; ikisi de yoksa komut özet gösterir. `json` ayrı, okunabilir biçimlendirilmiş nesneler; `jsonl` satır başına bir nesne yazar. Bağımsız komutta `-Z` seçeneği yoktur. Kodlama ve yorumlama için [PowerShell geçmişi](../artifacts/powershell-history.md) sayfasına bakın.
+
+## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file powershell-transcript <INPUT> [OPTIONS]
+
+Read the transcripts that Start-Transcript and transcription policy write
+(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PowerShell_transcript.*.txt
+  -f, --file <FILE>      File path to one PowerShell transcript (any name)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-transcript -d evidence/ -o transcripts.csv
+juntei parse-file powershell-transcript -f transcript-copy.txt -t jsonl
+```
+
+Her oturum başlangıcı, komut (çıktısıyla birlikte) ve oturum bitişi için, PowerShell'in bilgisayarın yerel saatinde yazdığı zamanlarla birlikte bir kayıt. Bir komutun zamanı yalnızca çağrı üst bilgileri varsa bulunur. Bkz. [PowerShell transkriptleri](../artifacts/powershell-transcripts.md).
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

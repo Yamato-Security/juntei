@@ -1,7 +1,7 @@
 # Commandes de fichiers { #file-commands }
 
 `parse-file` traite les fichiers propres à certains artefacts : Prefetch, raccourcis, Jump Lists, historique des détections, journaux et quarantaine
-Defender, historique PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, et journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
+Defender, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, et journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
 disposition binaire différente. Les deux relèvent de la même commande d'artefact.
 
 Windows 11 22H2+ · [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -384,6 +384,44 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
 Sans `-o`, précisez `-t` pour écrire les enregistrements sur stdout ; sans ces deux options, la commande affiche un résumé. `json` écrit des objets distincts mis en forme ; `jsonl` écrit un objet par ligne. La commande autonome n’a pas d’option `-Z`. Voir [Historique PowerShell](../artifacts/powershell-history.md) pour l’encodage et l’interprétation.
+
+## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file powershell-transcript <INPUT> [OPTIONS]
+
+Read the transcripts that Start-Transcript and transcription policy write
+(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PowerShell_transcript.*.txt
+  -f, --file <FILE>      File path to one PowerShell transcript (any name)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-transcript -d evidence/ -o transcripts.csv
+juntei parse-file powershell-transcript -f transcript-copy.txt -t jsonl
+```
+
+Un enregistrement par début de session, commande (avec sa sortie) et fin de session, avec les heures que PowerShell
+a écrites dans l'heure locale de l'ordinateur. Une commande n'a d'heure qu'avec les en-têtes d'invocation. Voir
+[Transcriptions PowerShell](../artifacts/powershell-transcripts.md).
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

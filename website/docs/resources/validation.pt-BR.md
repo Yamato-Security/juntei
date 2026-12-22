@@ -44,6 +44,14 @@ exportados coincidiram campo a campo com o JSONL, e as exportações de `auto-pa
 de registros. As evidências de origem não são distribuídas com o repositório. Essas verificações confirmam a consistência
 da saída, não que toda transação registrada represente uma ação do usuário concluída.
 
+## Transcrições do PowerShell { #powershell-transcripts }
+
+O `parse-file powershell-transcript` lê os arquivos por conta própria. As transcrições do Windows PowerShell 5.1 do
+plaso, em inglês e em alemão, dão os valores do cabeçalho, os comandos e a saída que os testes do plaso esperam. As
+transcrições que o PowerShell 7.6.6 gravou (interativa com cabeçalhos de invocação, uma execução com `-Command`, um
+cabeçalho mínimo com uma sessão anexada, uma sessão cujo processo foi encerrado à força e transcrição por política) são
+lidas sessão por sessão.
+
 ## Prefetch { #prefetch }
 
 O [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) é um fork mantido do

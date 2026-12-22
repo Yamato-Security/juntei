@@ -44,6 +44,10 @@ yang diekspor cocok dengan JSONL field demi field, dan ekspor `auto-parse` per h
 yang sama. Bukti sumbernya tidak didistribusikan bersama repositori. Pemeriksaan ini memverifikasi konsistensi
 keluaran, bukan bahwa setiap transaksi yang tercatat merepresentasikan tindakan pengguna yang telah selesai.
 
+## Transkrip PowerShell { #powershell-transcripts }
+
+`parse-file powershell-transcript` membaca berkas-berkas itu sendiri. Transkrip Windows PowerShell 5.1 milik plaso dalam bahasa Inggris dan Jerman menghasilkan nilai header, perintah, dan keluaran yang diharapkan oleh pengujian plaso. Transkrip yang ditulis PowerShell 7.6.6 (sesi interaktif dengan header pemanggilan, eksekusi `-Command`, header minimal dengan sesi yang ditambahkan, sesi yang prosesnya dimatikan, dan transkripsi melalui kebijakan) dibaca sesi demi sesi.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) adalah fork yang dikelola dari

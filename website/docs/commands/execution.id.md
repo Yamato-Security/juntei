@@ -1,7 +1,7 @@
 # Perintah berkas { #file-commands }
 
 `parse-file` menangani berkas yang khusus untuk artefak tertentu: Prefetch, pintasan, Jump Lists,
-riwayat deteksi, log, dan karantina Defender, riwayat PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, serta log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect. Jump List otomatis
+riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, serta log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect. Jump List otomatis
 menggunakan kontainer compound-file; Jump List kustom menggunakan tata letak biner yang berbeda.
 Keduanya termasuk dalam perintah artefak yang sama.
 
@@ -384,6 +384,42 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
 Tanpa `-o`, tentukan `-t` untuk menulis rekaman ke stdout; tanpa kedua opsi tersebut, perintah menampilkan ringkasan. `json` menulis objek terpisah dengan format yang mudah dibaca; `jsonl` menulis satu objek per baris. Perintah mandiri tidak memiliki opsi `-Z`. Lihat [Riwayat PowerShell](../artifacts/powershell-history.md) untuk encoding dan interpretasi.
+
+## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file powershell-transcript <INPUT> [OPTIONS]
+
+Read the transcripts that Start-Transcript and transcription policy write
+(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PowerShell_transcript.*.txt
+  -f, --file <FILE>      File path to one PowerShell transcript (any name)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-transcript -d evidence/ -o transcripts.csv
+juntei parse-file powershell-transcript -f transcript-copy.txt -t jsonl
+```
+
+Satu catatan untuk setiap awal sesi, perintah (beserta keluarannya), dan akhir sesi, dengan waktu yang ditulis PowerShell dalam waktu lokal komputer. Perintah hanya memiliki waktu jika ada header pemanggilan. Lihat [Transkrip PowerShell](../artifacts/powershell-transcripts.md).
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

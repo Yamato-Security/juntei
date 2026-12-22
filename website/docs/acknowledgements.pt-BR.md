@@ -85,6 +85,8 @@ cada projeto para conhecer sua licença.
 - O artigo de Andrew Rathbun no AboutDFIR e o **PCAParser** dele, a pesquisa da **Sygnia** e os analisadores de
   PCA do **Plaso** serviram de referência para os logs do Assistente de Compatibilidade de Programas; o DFIR
   Artifact Museum forneceu arquivos públicos.
+- O analisador de transcrições do PowerShell do **Plaso** e as transcrições de teste dele em inglês e em alemão
+  serviram de referência para as transcrições do PowerShell, junto com o código-fonte do PowerShell que as grava.
 - O **rifiuti2**, de Abel Cheung, serviu de referência para os arquivos `$I` e o INFO2 da Lixeira, junto com a
   documentação **dtformats** da libyal sobre os dois formatos.
 - O **DLEAPP**, de Alexis Brignoni, forneceu logs de laboratório do AnyDesk com os resultados esperados e com as
