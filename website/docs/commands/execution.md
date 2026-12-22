@@ -1,6 +1,6 @@
 # File Commands
 
-`parse-file` handles artifact-specific files: Prefetch, shortcuts, Jump Lists, Defender
+`parse-file` handles artifact-specific files: Prefetch, the Program Compatibility Assistant's logs, shortcuts, Jump Lists, Defender
 detection history and quarantine, PowerShell history, Outlook's PST, OST, MSG and OFT files, the Recycle Bin's index files, and the logs of AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect. Automatic Jump Lists use a compound-file
 container; custom Jump Lists use a different binary layout. Both belong to the same artifact
 command.
@@ -21,6 +21,7 @@ Commands:
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
+  pca                  Parse Windows 11 Program Compatibility Assistant logs
   powershell-history   Parse PowerShell command history (PSReadLine)
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
@@ -305,6 +306,44 @@ Without `-o`, specify `-t` to write records to stdout; without either option, th
 a summary. `json` writes separate pretty-printed objects; `jsonl` writes one object per line.
 The standalone command has no `-Z` option. See [PowerShell History](../artifacts/powershell-history.md)
 for encoding and interpretation.
+
+## `parse-file pca`
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file pca <INPUT> [OPTIONS]
+
+Read PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt
+(abnormal exits and other compatibility events) in C:\Windows\appcompat\pca.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+  -f, --file <FILE>      File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file pca -d evidence/ -o pca.csv
+juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
+```
+
+One record per line of the launch dictionary (each program's last launch) and of the general
+databases (abnormal exits, blocked drivers, failed installers and resolver calls), with its UTC
+time as written. See [Program Compatibility Assistant Logs](../artifacts/pca.md).
 
 ## `parse-file prefetch`
 

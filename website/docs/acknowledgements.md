@@ -78,6 +78,9 @@ embedded in Juntei; consult each project for its license.
   **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
   with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
   public test databases.
+- Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and
+  **Plaso**'s PCA parsers were references for the Program Compatibility Assistant logs; the DFIR
+  Artifact Museum supplied public files.
 - Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files and INFO2, with libyal's
   **dtformats** documentation of both formats.
 - Alexis Brignoni's **DLEAPP** supplied AnyDesk lab logs with their expected results and measured

@@ -51,6 +51,12 @@ ForensicRS's [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch). Its
 compared with [libscca](https://github.com/libyal/libscca), libyal's independent Prefetch
 implementation.
 
+## Program Compatibility Assistant logs
+
+`parse-file pca` reads the files itself. On DFIRArtifactMuseum's Windows 11 22H2 files, all 231
+rows of Andrew Rathbun's [PCAParser](https://github.com/AndrewRathbun/PCAParser) are equal field
+for field, and plaso's test files give the values plaso's PCA parsers expect.
+
 ## USN Journal
 
 The usn crate of [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) is a maintained

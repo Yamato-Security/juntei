@@ -804,7 +804,7 @@ pub enum FileCommands {
     )]
     PowerShellHistory(PowerShellHistoryOptions),
 
-    /// Parse Windows 11 Program Compatibility Assistant logs (PcaAppLaunchDic.txt, PcaGeneralDb*.txt)
+    /// Parse Windows 11 Program Compatibility Assistant logs
     #[command(
         name = "pca",
         author = AUTHOR,

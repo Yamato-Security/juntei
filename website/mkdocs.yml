@@ -138,6 +138,7 @@ plugins:
         BAM and DAM: BAM / DAM
         MuiCache: MuiCache
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: プログラム互換性アシスタントのログ
         SRUM: SRUM
         UserAssist: UserAssist
         File System and File Existence: ファイルシステムとファイルの存在
@@ -290,6 +291,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: 程式相容性助理記錄檔
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -393,6 +395,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: 프로그램 호환성 관리자 로그
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -496,6 +499,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Protokolle des Programmkompatibilitäts-Assistenten
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -599,6 +603,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Program Uyumluluk Yardımcısı Günlükleri
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -702,6 +707,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Journaux de l'Assistant Compatibilité des programmes
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -805,6 +811,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Registros del Asistente para la compatibilidad de programas
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -908,6 +915,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Logs do Assistente de Compatibilidade de Programas
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1011,6 +1019,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Журнали помічника із сумісності програм
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1114,6 +1123,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: प्रोग्राम संगतता सहायक लॉग
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1217,6 +1227,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Log Asisten Kompatibilitas Program
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1320,6 +1331,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1423,6 +1435,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1526,6 +1539,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: سجلات مساعد توافق البرامج
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1585,6 +1599,7 @@ nav:
           - BAM and DAM: artifacts/bam.md
           - MuiCache: artifacts/muicache.md
           - Prefetch: artifacts/prefetch.md
+          - Program Compatibility Assistant Logs: artifacts/pca.md
           - SRUM: artifacts/srum.md
           - UserAssist: artifacts/userassist.md
           - Windows Timeline: artifacts/activities-cache.md
