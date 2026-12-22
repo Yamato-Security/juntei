@@ -73,9 +73,9 @@ TeamViewer သည် `TeamViewer<version>_Logfile.log` ကို program ၏ ဘ
 
 Tool များသည် ၎င်းတို့၏ log များကို rotate လုပ်ပြီး (`ad.trace.old`၊ `TeamViewer15_Logfile_OLD.log`) မကြာသေးမီက
 log များကိုသာ ထိန်းထားသည်။ ဖိုင်တွဲ တစ်ခုလုံးကို rotate လုပ်ထားသော မိတ္တူများနှင့်အတူ စုဆောင်းပါ။ Kumade သည်
-AnyDesk၊ TeamViewer၊ Splashtop နှင့် RustDesk log များကို မူလအတိုင်း စုဆောင်းပြီး ScreenConnect ၏ `user.config`
-ကို ရွေးချယ်နိုင်သော group တစ်ခုတွင် စုဆောင်းသည်။ Atera ၏ `Packages` ဖိုင်တွဲကို မစုဆောင်းသေးပါ- ၎င်းကို
-သီးခြား စုဆောင်းပါ။
+AnyDesk၊ TeamViewer၊ Splashtop နှင့် RustDesk log များကို မူလအတိုင်း စုဆောင်းသည်။ ရွေးချယ်နိုင်သော `--remote-logs`
+group သည် Atera ၏ package log များကို ထပ်ထည့်ပြီး `--remote-profiles` သည် ScreenConnect ၏ `user.config` ကို
+ထပ်ထည့်ကာ user နှင့် system profile များမှလည်း စုဆောင်းသည်။
 
 ScreenConnect ၏ client သည် ၎င်း၏ ချိတ်ဆက်မှုများ၊ command များနှင့် ဖိုင်လွှဲပြောင်းမှုများကို ဖိုင်များတွင် မဟုတ်ဘဲ
 Application event log တွင် ရေးသည်- ၎င်းတို့ကို Hayabusa ဖြင့် ဖတ်ပါ။ ကိုယ်တိုင် host လုပ်ထားသော ScreenConnect

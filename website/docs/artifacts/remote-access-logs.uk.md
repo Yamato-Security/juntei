@@ -72,8 +72,8 @@ C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id
 
 Інструменти виконують ротацію журналів (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) і зберігають
 лише останні. Збирайте папки повністю, разом із ротованими копіями. Kumade типово збирає журнали
-AnyDesk, TeamViewer, Splashtop і RustDesk, а `user.config` ScreenConnect — у необов'язковій групі.
-Папку `Packages` Atera він поки що не збирає: збирайте її окремо.
+AnyDesk, TeamViewer, Splashtop і RustDesk. Його необов'язкова група `--remote-logs` додає журнали пакетів Atera, а
+`--remote-profiles` додає `user.config` ScreenConnect, також із профілів користувачів і системного профілю.
 
 Клієнт ScreenConnect записує свої підключення, команди й передавання файлів не у файли, а в журнал
 подій Application; читайте їх за допомогою Hayabusa. Самостійно розгорнутий сервер ScreenConnect

@@ -43,7 +43,7 @@ C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id
 
 インストールされた AnyDesk はサービスのファイルを `ProgramData` に書き込み、ポータブル版はユーザーの `AppData` に書き込みます。カスタム ビルドの AnyDesk は `ad_<name>` サブフォルダーを使用します。TeamViewer は `TeamViewer<version>_Logfile.log` をプログラムの横に書き込み、インストールせずに実行した場合はユーザーの `AppData` にも書き込みます。ディレクトリ入力と `auto-parse` は、これらのログを名前で見つけます。ほかのプログラムも同じ名前を使うため、`Connections.txt` は `TeamViewer` フォルダー内にある場合だけ、RustDesk のログは `RustDesk` フォルダー内にある場合だけ読み取ります。Atera の `log.txt` は `AgentPackage<name>` フォルダー内にある場合だけ、`user.config` は `ScreenConnect Client` フォルダー内にある場合だけ読み取ります。1 つのファイルを読み取るには `-f` を使用してください。その場合も、読み取り方はファイル名とフォルダーで決まります。
 
-これらのツールはログをローテーションし (`ad.trace.old`、`TeamViewer15_Logfile_OLD.log`)、最近のログだけを残します。ローテーションされたコピーも含めて、フォルダー全体を収集してください。Kumade は、AnyDesk、TeamViewer、Splashtop、RustDesk のログを既定で収集し、ScreenConnect の `user.config` はオプションのグループで収集します。Atera の `Packages` フォルダーはまだ収集しないため、別途収集してください。
+これらのツールはログをローテーションし (`ad.trace.old`、`TeamViewer15_Logfile_OLD.log`)、最近のログだけを残します。ローテーションされたコピーも含めて、フォルダー全体を収集してください。Kumade は、AnyDesk、TeamViewer、Splashtop、RustDesk のログを既定で収集します。オプションの `--remote-logs` グループでは Atera のパッケージ ログが追加され、`--remote-profiles` では ScreenConnect の `user.config` がユーザー プロファイルとシステム プロファイルからも追加されます。
 
 ScreenConnect のクライアントは、接続、コマンド、ファイル転送をファイルではなく Application イベント ログに書き込みます。これらは Hayabusa で読み取ってください。セルフホストの ScreenConnect サーバーはセッションを `App_Data\Session.db` に保存しますが、このコマンドはまだこのファイルの読み取りに対応していません。
 

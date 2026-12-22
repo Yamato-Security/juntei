@@ -59,8 +59,9 @@ C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id
 `ScreenConnect Client` 資料夾中才會被讀取。單一檔案請使用 `-f`；此時仍由其檔名與所在資料夾決定讀取方式。
 
 這些工具會輪替其記錄檔（`ad.trace.old`、`TeamViewer15_Logfile_OLD.log`），且只保留最近的記錄檔。請連同
-輪替後的副本，收集整個資料夾。Kumade 預設會收集 AnyDesk、TeamViewer、Splashtop 與 RustDesk 的記錄檔，並在選用群組中收集
-ScreenConnect 的 `user.config`。Kumade 目前尚未收集 Atera 的 `Packages` 資料夾：請另外收集。
+輪替後的副本，收集整個資料夾。Kumade 預設會收集 AnyDesk、TeamViewer、Splashtop 與 RustDesk 的記錄檔。選用的
+`--remote-logs` 群組會加入 Atera 的套件記錄檔，`--remote-profiles` 則會加入 ScreenConnect 的
+`user.config`，而且也會從使用者與系統設定檔中收集。
 
 ScreenConnect 的用戶端會將其連線、命令與檔案傳輸寫入 Application 事件記錄檔，而不是寫入檔案；請使用
 Hayabusa 讀取。自行架設的 ScreenConnect 伺服器會將其工作階段保存在 `App_Data\Session.db` 中，此命令目前

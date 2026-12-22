@@ -69,8 +69,8 @@ itu dibaca.
 
 Alat-alat ini merotasi log-nya (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) dan hanya menyimpan yang
 terbaru. Kumpulkan seluruh folder, beserta salinan hasil rotasi. Kumade mengumpulkan log AnyDesk, TeamViewer,
-Splashtop, dan RustDesk secara bawaan, serta `user.config` milik ScreenConnect dalam grup opsional. Kumade belum
-mengumpulkan folder `Packages` milik Atera: kumpulkan folder itu secara terpisah.
+Splashtop, dan RustDesk secara bawaan. Grup opsional `--remote-logs` menambahkan log paket Atera, dan
+`--remote-profiles` menambahkan `user.config` milik ScreenConnect, juga dari profil pengguna dan profil sistem.
 
 Klien ScreenConnect menulis koneksi, perintah, dan transfer berkasnya ke log peristiwa Application, bukan ke
 berkas; bacalah dengan Hayabusa. Server ScreenConnect yang di-host sendiri menyimpan sesinya di

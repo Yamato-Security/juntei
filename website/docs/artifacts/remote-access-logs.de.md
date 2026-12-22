@@ -71,8 +71,8 @@ dann entscheiden ihr Name und ihre Ordner, wie sie gelesen wird.
 
 Die Tools rotieren ihre Protokolle (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) und behalten nur die jüngsten.
 Sichern Sie die vollständigen Ordner mitsamt den rotierten Kopien. Kumade sammelt die Protokolle von AnyDesk,
-TeamViewer, Splashtop und RustDesk standardmäßig, die `user.config` von ScreenConnect in einer optionalen Gruppe. Den
-Ordner `Packages` von Atera sammelt es noch nicht: Sichern Sie ihn separat.
+TeamViewer, Splashtop und RustDesk standardmäßig. Die optionale Gruppe `--remote-logs` fügt die Paketprotokolle von
+Atera hinzu, `--remote-profiles` die `user.config` von ScreenConnect, auch aus Benutzer- und Systemprofilen.
 
 Der Client von ScreenConnect schreibt seine Verbindungen, Befehle und Dateiübertragungen in das
 Application-Ereignisprotokoll, nicht in Dateien; lesen Sie sie mit Hayabusa. Ein selbst gehosteter ScreenConnect-Server

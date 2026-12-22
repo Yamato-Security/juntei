@@ -72,8 +72,9 @@ cómo se lee.
 
 Las herramientas rotan sus registros (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) y solo conservan los más
 recientes. Recopile las carpetas completas, con las copias rotadas. Kumade recopila de forma predeterminada los
-registros de AnyDesk, TeamViewer, Splashtop y RustDesk, y el `user.config` de ScreenConnect en un grupo opcional.
-Todavía no recopila la carpeta `Packages` de Atera: recopílela por separado.
+registros de AnyDesk, TeamViewer, Splashtop y RustDesk. Su grupo opcional `--remote-logs` añade los registros de
+paquetes de Atera, y `--remote-profiles` añade el `user.config` de ScreenConnect, también desde los perfiles de
+usuario y del sistema.
 
 El cliente de ScreenConnect escribe sus conexiones, comandos y transferencias de archivos en el registro de eventos
 Application, no en archivos; léalos con Hayabusa. Un servidor de ScreenConnect autoalojado guarda sus sesiones en

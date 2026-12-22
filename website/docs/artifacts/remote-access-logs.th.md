@@ -72,8 +72,8 @@ AnyDesk ที่ติดตั้งแล้วจะเขียนไฟล
 
 เครื่องมือเหล่านี้หมุนเวียนล็อก (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) และเก็บไว้เฉพาะล็อก
 ล่าสุด ให้เก็บรวบรวมทั้งโฟลเดอร์พร้อมสำเนาที่ถูกหมุนเวียน Kumade เก็บรวบรวมล็อกของ AnyDesk,
-TeamViewer, Splashtop และ RustDesk โดยค่าเริ่มต้น และเก็บ `user.config` ของ ScreenConnect ในกลุ่ม
-ที่เลือกเปิดได้ แต่ยังไม่เก็บโฟลเดอร์ `Packages` ของ Atera ให้เก็บรวบรวมโฟลเดอร์นี้แยกต่างหาก
+TeamViewer, Splashtop และ RustDesk โดยค่าเริ่มต้น กลุ่ม `--remote-logs` ที่เลือกเปิดได้จะเพิ่มล็อกแพ็กเกจของ Atera
+และ `--remote-profiles` จะเพิ่ม `user.config` ของ ScreenConnect โดยเก็บจากโปรไฟล์ผู้ใช้และโปรไฟล์ระบบด้วย
 
 ไคลเอนต์ของ ScreenConnect เขียนการเชื่อมต่อ คำสั่ง และการถ่ายโอนไฟล์ลงในล็อกเหตุการณ์ Application
 ไม่ได้เขียนลงไฟล์ ให้อ่านเหตุการณ์เหล่านั้นด้วย Hayabusa เซิร์ฟเวอร์ ScreenConnect ที่โฮสต์เอง

@@ -64,8 +64,8 @@ C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id
 
 도구는 로그를 순환하며(`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) 최근 로그만 보관합니다. 순환된
 사본까지 포함해 폴더 전체를 수집하십시오. Kumade는 AnyDesk, TeamViewer, Splashtop, RustDesk 로그를 기본으로
-수집하며, ScreenConnect의 `user.config`는 선택 그룹에서 수집합니다. Atera의 `Packages` 폴더는 아직 수집하지
-않으므로 따로 수집하십시오.
+수집합니다. 선택 그룹인 `--remote-logs`는 Atera의 패키지 로그를 추가하고, `--remote-profiles`는
+ScreenConnect의 `user.config`를 추가하며 사용자 프로필과 시스템 프로필에서도 수집합니다.
 
 ScreenConnect 클라이언트는 연결, 명령, 파일 전송을 파일이 아니라 Application 이벤트 로그에 기록합니다. 이
 기록은 Hayabusa로 읽으십시오. 자체 호스팅 ScreenConnect 서버는 세션을 `App_Data\Session.db`에 보관하지만,

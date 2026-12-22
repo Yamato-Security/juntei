@@ -73,8 +73,9 @@ son nom et ses dossiers qui déterminent la façon dont il est lu.
 
 Les outils font une rotation de leurs journaux (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) et ne conservent que
 les plus récents. Collectez les dossiers entiers, avec les copies issues de la rotation. Kumade collecte par défaut les
-journaux d'AnyDesk, de TeamViewer, de Splashtop et de RustDesk, et le `user.config` de ScreenConnect dans un groupe
-optionnel. Il ne collecte pas encore le dossier `Packages` d'Atera : collectez-le séparément.
+journaux d'AnyDesk, de TeamViewer, de Splashtop et de RustDesk. Son groupe optionnel `--remote-logs` ajoute les
+journaux des paquets d'Atera, et `--remote-profiles` ajoute le `user.config` de ScreenConnect, y compris depuis les
+profils utilisateur et système.
 
 Le client ScreenConnect écrit ses connexions, ses commandes et ses transferts de fichiers dans le journal d'événements
 Application, et non dans des fichiers ; lisez-les avec Hayabusa. Un serveur ScreenConnect auto-hébergé conserve ses

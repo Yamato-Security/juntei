@@ -71,8 +71,8 @@ programs भी यही नाम उपयोग करते हैं। At
 
 Tools अपने logs rotate करते हैं (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) और केवल हाल के logs रखते
 हैं। पूरे folders को rotated copies सहित एकत्र करें। Kumade डिफ़ॉल्ट रूप से AnyDesk, TeamViewer, Splashtop और
-RustDesk logs एकत्र करता है, और ScreenConnect का `user.config` एक वैकल्पिक group में। वह अभी Atera का
-`Packages` folder एकत्र नहीं करता: उसे अलग से एकत्र करें।
+RustDesk logs एकत्र करता है। उसका वैकल्पिक `--remote-logs` group Atera के package logs जोड़ता है, और
+`--remote-profiles` ScreenConnect का `user.config` जोड़ता है, जिसे वह user और system profiles से भी एकत्र करता है।
 
 ScreenConnect का client अपने connections, commands और file transfers files में नहीं, बल्कि Application event
 log में लिखता है; उन्हें Hayabusa से पढ़ें। Self-hosted ScreenConnect server अपने sessions

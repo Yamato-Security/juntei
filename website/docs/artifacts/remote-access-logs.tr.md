@@ -74,9 +74,9 @@ okunacağını adı ve klasörleri belirler.
 
 Araçlar günlüklerini döndürür (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) ve yalnızca yakın
 tarihli olanları saklar. Klasörlerin tamamını, döndürülmüş kopyalarla birlikte toplayın. Kumade;
-AnyDesk, TeamViewer, Splashtop ve RustDesk günlüklerini varsayılan olarak, ScreenConnect'in
-`user.config` dosyasını ise isteğe bağlı bir grupta toplar. Atera'nın `Packages` klasörünü henüz
-toplamaz: bu klasörü ayrıca toplayın.
+AnyDesk, TeamViewer, Splashtop ve RustDesk günlüklerini varsayılan olarak toplar. İsteğe bağlı
+`--remote-logs` grubu Atera'nın paket günlüklerini ekler; `--remote-profiles` ise ScreenConnect'in
+`user.config` dosyasını ekler ve bu dosyayı kullanıcı ve sistem profillerinden de toplar.
 
 ScreenConnect istemcisi bağlantılarını, komutlarını ve dosya aktarımlarını dosyalara değil, Application
 olay günlüğüne yazar; bunları Hayabusa ile okuyun. Kendi sunucunuzda barındırılan (self-hosted) bir

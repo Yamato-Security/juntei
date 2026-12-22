@@ -69,8 +69,8 @@ C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id
 
 وتدوّر الأدوات سجلاتها (`ad.trace.old`، `TeamViewer15_Logfile_OLD.log`) ولا تحتفظ إلا بالحديثة
 منها. اجمع المجلدات بأكملها مع النسخ المدوّرة. ويجمع Kumade سجلات AnyDesk وTeamViewer وSplashtop
-وRustDesk افتراضيًا، و`user.config` الخاص بـ ScreenConnect ضمن مجموعة اختيارية. ولا يجمع مجلد
-`Packages` الخاص بـ Atera بعد، لذا اجمعه على حدة.
+وRustDesk افتراضيًا. وتضيف مجموعته الاختيارية `--remote-logs` سجلات حزم Atera، ويضيف `--remote-profiles`
+ملف `user.config` الخاص بـ ScreenConnect، ويجمعه أيضًا من ملفات تعريف المستخدمين والنظام.
 
 يكتب عميل ScreenConnect اتصالاته وأوامره وعمليات نقل الملفات في سجل أحداث Application، لا في
 ملفات؛ فاقرأها باستخدام Hayabusa. ويحتفظ خادم ScreenConnect المستضاف ذاتيًا بجلساته في
