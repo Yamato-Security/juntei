@@ -375,7 +375,9 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   └── PowerShellTranscripts-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt

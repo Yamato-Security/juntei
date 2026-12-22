@@ -388,7 +388,9 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   └── PowerShellTranscripts-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt

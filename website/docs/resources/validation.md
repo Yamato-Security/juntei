@@ -44,6 +44,14 @@ records matched JSONL field for field, and per-host `auto-parse` exports retaine
 counts. The source evidence is not distributed with the repository. These checks verify output
 consistency, not that every logged transaction represents a completed user action.
 
+## PowerShell transcripts
+
+`parse-file powershell-transcript` reads the files itself. plaso's Windows PowerShell 5.1
+transcripts in English and German give the header values, commands and output plaso's tests
+expect. Transcripts PowerShell 7.6.6 wrote (interactive with invocation headers, a `-Command` run,
+a minimal header with an appended session, a killed session and policy transcription) are read
+session by session.
+
 ## Prefetch
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) is a maintained fork of

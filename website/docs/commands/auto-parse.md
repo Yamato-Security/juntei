@@ -403,7 +403,9 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   └── PowerShellTranscripts-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -719,3 +721,12 @@ file's modification time, including original image metadata, never a command exe
 has no `-Z` option. The combined `-j` timeline includes the history rows. They have no times, so
 `super-timeline` makes no events from them and counts them as untimed records. See
 [PowerShell History](../artifacts/powershell-history.md).
+
+## PowerShell transcripts
+
+Files named `PowerShell_transcript.*.txt` are found in any folder and copied during VHDX/E01
+staging. Results are saved as `ShellHistory/PowerShellTranscripts.csv` (or `.json`/`.jsonl` for
+the selected format). The times are the computer's local time without an offset, so `-Z` leaves
+them as written and `super-timeline` needs `--assume-offset` to place them. Commands without a
+start time stay in the parsed results only. See
+[PowerShell Transcripts](../artifacts/powershell-transcripts.md).

@@ -815,6 +815,17 @@ pub enum FileCommands {
     )]
     PowerShellHistory(PowerShellHistoryOptions),
 
+    /// Parse PowerShell transcripts (Start-Transcript and transcription policy)
+    #[command(
+        name = "powershell-transcript",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file powershell-transcript <INPUT> [OPTIONS]\n\nRead the transcripts that Start-Transcript and transcription policy write\n(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    PowerShellTranscript(PowerShellTranscriptOptions),
+
     /// Parse Windows 11 Program Compatibility Assistant logs
     #[command(
         name = "pca",
@@ -1324,6 +1335,56 @@ impl MftOptions {
     }
 
     /// Entries on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file powershell-transcript` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PowerShellTranscriptOutputType {
+    /// One row per header, command, block of output and footer
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct PowerShellTranscriptOptions {
+    /// Directory to search recursively for PowerShell_transcript.*.txt
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one PowerShell transcript (any name)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<PowerShellTranscriptOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl PowerShellTranscriptOptions {
+    pub fn output_type(&self) -> PowerShellTranscriptOutputType {
+        self.output_type
+            .unwrap_or(PowerShellTranscriptOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
     pub fn data_on_stdout(&self) -> bool {
         self.output.is_none() && self.output_type.is_some()
     }

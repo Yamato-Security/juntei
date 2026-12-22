@@ -1,0 +1,20 @@
+﻿**********************
+Windows PowerShell Transcript Start
+Start time: 20131002142734
+Username  : WS02\bob 
+Machine	  : WS02 (Microsoft Windows NT 6.1.7601 Service Pack 1) 
+**********************
+Transcript started, output file is C:\Users\bob\Documents\PowerShell_transcript.20131002142734.txt
+PS C:\Users\bob> net user
+
+User accounts for \\WS02
+
+-------------------------------------------------------------------------------
+Administrator            bob                      Guest
+The command completed successfully.
+
+PS C:\Users\bob> Stop-Transcript
+**********************
+Windows PowerShell Transcript End
+End time: 20131002142800
+**********************

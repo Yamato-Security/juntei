@@ -21,3 +21,5 @@ test_files/pca/**/*.txt binary
 test_files/remote_access/** -text
 # Defender protection and detection logs: UTF-16 text kept byte for byte
 test_files/defender_logs/**/*.log binary
+# PowerShell transcripts: UTF-8 with a byte order mark and CRLF, and UTF-16 text, kept byte for byte
+test_files/powershell_transcript/** -text

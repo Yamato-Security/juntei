@@ -766,6 +766,8 @@ fn plan(
             && crate::recycle_bin::is_legacy_info_path(&parent.join(&entry.name)))
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
+        // PowerShell transcripts, by name, in any folder.
+        || crate::powershell_transcript::is_transcript_path(&parent.join(&entry.name))
         // Remote access logs and configuration, by name and folder.
         || crate::remote_access::is_log_path(&parent.join(&entry.name))
         // The Program Compatibility Assistant's logs, by name.
@@ -1476,6 +1478,68 @@ pub(super) mod tests {
             plan(&image, 0, &entry, false, folder),
             Ok(Some(Plan::Placeholder(_)))
         ));
+    }
+
+    #[test]
+    fn powershell_transcripts_are_staged_by_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        // The user's Documents folder by date, and a policy's output folder.
+        for (folder, name) in [
+            (
+                "C/Users/sample/Documents/20240305",
+                "PowerShell_transcript.WS01.Kq7Lm2Xa.20240305091244.txt",
+            ),
+            (
+                "C/Transcripts/20240306",
+                "powershell_transcript.SRV01.Zx9Pq4Rt.20240306220001.TXT",
+            ),
+            (
+                "C/Users/sample/Documents",
+                "PowerShell_transcript.20131002142734.txt",
+            ),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{name}"
+            );
+        }
+        for name in ["PowerShell_transcript.txt", "PowerShell_transcript.log"] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(
+                        &image,
+                        0,
+                        &entry,
+                        false,
+                        Path::new("C/Users/sample/Documents")
+                    ),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{name}"
+            );
+        }
     }
 
     #[test]
