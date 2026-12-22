@@ -11,6 +11,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Kebijakan mana yang mungkin mengirim skrip startup ke komputer ini? | [Status Kebijakan Grup di registri](group-policy.md#registry) | [Berkas Kebijakan Grup](group-policy.md#files), [Prefetch](prefetch.md) |
 | Baris perintah PowerShell apa yang disimpan? | [Riwayat PowerShell](powershell-history.md) | Log peristiwa PowerShell, telemetri proses, Prefetch |
 | Apakah executable ini berjalan? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), log peristiwa |
+| Kapan pengguna terakhir kali menjalankan sebuah program di Windows 11, dan apakah program itu crash? | [Log Asisten Kompatibilitas Program](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Apakah berkas ini pernah ada? | [Amcache](amcache.md), [$MFT](mft.md) | [Jurnal USN](usn-journal.md), [$I30](i30.md), [Indeks Windows Search](windows-search.md), ShimCache |
 | Berkas, e-mail, dan halaman apa saja yang ada di komputer ini, dan apa isi sebuah dokumen? | [Indeks Windows Search](windows-search.md) | [$MFT](mft.md), [Jurnal USN](usn-journal.md), [Outlook](outlook.md), [Browser web](browser.md) |
 | Kapan sebuah berkas dibuat, diubah namanya, atau dihapus? | [Jurnal USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), karantina Defender |

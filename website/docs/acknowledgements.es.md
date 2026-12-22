@@ -86,6 +86,9 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   ActivitiesCache y el plugin activitiescache de **dissect.target** sirvieron de referencia para la base de datos
   de la Escala de tiempo de Windows, con Plaso y dissect.database como lecturas independientes; el DFIR Artifact
   Museum aportó sus bases de datos de prueba públicas.
+- El artículo de Andrew Rathbun en AboutDFIR y su **PCAParser**, la investigación de **Sygnia** y los analizadores
+  de PCA de **Plaso** sirvieron de referencia para los registros del Asistente para la compatibilidad de programas; el
+  DFIR Artifact Museum aportó archivos públicos.
 - **rifiuti2** de Abel Cheung sirvió de referencia para los archivos `$I` e INFO2 de la Papelera de reciclaje, junto
   con la documentación **dtformats** de libyal sobre ambos formatos.
 - **DLEAPP** de Alexis Brignoni aportó registros de laboratorio de AnyDesk con sus resultados esperados, además de

@@ -50,6 +50,12 @@ counts बनाए रखे। Source साक्ष्य repository के 
 ForensicRS के [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) का अनुरक्षित fork है। इसके decode किए गए आउटपुट की
 तुलना libyal के स्वतंत्र Prefetch implementation [libscca](https://github.com/libyal/libscca) से की गई।
 
+## प्रोग्राम संगतता सहायक लॉग { #program-compatibility-assistant-logs }
+
+`parse-file pca` files को स्वयं पढ़ता है। DFIRArtifactMuseum की Windows 11 22H2 files पर, Andrew Rathbun के
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) की सभी 231 rows हर field में बराबर हैं, और plaso की
+test files वही values देती हैं जिनकी plaso के PCA parsers अपेक्षा करते हैं।
+
 ## USN जर्नल { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) का usn crate

@@ -71,6 +71,8 @@ Juntei 中；授權條款請參閱各專案。
 - **Plaso** 的 `windows_timeline` 剖析器、Velocidex 的 **SQLiteHunter** ActivitiesCache 定義，以及
   **dissect.target** 的 activitiescache 外掛程式，是 Windows 時間軸資料庫的參考依據，Plaso 與
   dissect.database 則提供了獨立的讀取結果；DFIR Artifact Museum 提供了其公開的測試資料庫。
+- Andrew Rathbun 在 AboutDFIR 上的文章及其 **PCAParser**、**Sygnia** 的研究，以及 **Plaso** 的 PCA 剖析器，
+  是程式相容性助理記錄檔的參考依據；DFIR Artifact Museum 提供了公開檔案。
 - Abel Cheung 的 **rifiuti2** 是資源回收筒 `$I` 檔案與 INFO2 的參考依據，libyal 的 **dtformats**
   文件則說明了這兩種格式。
 - Alexis Brignoni 的 **DLEAPP** 提供了附有預期結果的 AnyDesk 實驗室記錄檔，以及實測的編碼與時鐘。

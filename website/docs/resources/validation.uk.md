@@ -51,6 +51,12 @@ Juntei додає тести CLI, які порівнюють кожне пол�
 порівнювали з [libscca](https://github.com/libyal/libscca) — незалежною реалізацією Prefetch
 від libyal.
 
+## Журнали помічника із сумісності програм { #program-compatibility-assistant-logs }
+
+`parse-file pca` читає ці файли самостійно. На файлах Windows 11 22H2 з DFIRArtifactMuseum вивід
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) Ендрю Ратбана збігається поле в поле в усіх 231
+рядках, а тестові файли plaso дають значення, яких очікують парсери PCA у plaso.
+
 ## Журнал USN { #usn-journal }
 
 Крейт usn у [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) — це підтримуваний

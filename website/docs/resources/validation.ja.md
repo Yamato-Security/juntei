@@ -24,6 +24,10 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) は、ForensicRS の [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) の保守フォークです。デコードされた出力は、libyal の独立した Prefetch 実装である [libscca](https://github.com/libyal/libscca) と比較されました。
 
+## プログラム互換性アシスタントのログ { #program-compatibility-assistant-logs }
+
+`parse-file pca` はファイルを独自に読み取ります。DFIRArtifactMuseum の Windows 11 22H2 のファイルでは、Andrew Rathbun の [PCAParser](https://github.com/AndrewRathbun/PCAParser) の 231 行すべてがフィールドごとに一致し、plaso のテスト ファイルでは plaso の PCA パーサーが期待する値が得られます。
+
 ## USN ジャーナル { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の usn クレートは、[Sootmark usn](https://github.com/Sootmark/usn) の保守フォークです。 6 つの実際のジャーナルでは、Juntei の時間認識親パスは、パーサーがパスを解決した場合はどこでも、独立したパーサーと一致しました。 Juntei は、比較で未解決のままになっていた 4,321 レコードも解決しました。そのカーバーは、`$MFT` データの 880 MB に対してテストしたときに、誤ったレコードを生成しませんでした。

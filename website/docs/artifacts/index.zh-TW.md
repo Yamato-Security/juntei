@@ -10,6 +10,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 哪個原則可能將啟動指令碼部署到這部電腦？ | [群組原則登錄狀態](group-policy.md#registry) | [群組原則檔案](group-policy.md#files), [Prefetch](prefetch.md) |
 | 儲存了哪些 PowerShell 命令列？ | [PowerShell 歷程記錄](powershell-history.md) | PowerShell 事件記錄、程序遙測、Prefetch |
 | 這個執行檔是否曾經執行？ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)、[SRUM](srum.md)、事件記錄 |
+| 使用者最後一次在 Windows 11 上啟動某個程式是什麼時候，它是否當機了？ | [程式相容性助理記錄檔](pca.md) | [Amcache](amcache.md)、[Prefetch](prefetch.md)、[BAM](bam.md) |
 | 這個檔案是否曾經存在？ | [Amcache](amcache.md)、[$MFT](mft.md) | [USN Journal](usn-journal.md)、[$I30](i30.md)、[Windows Search 索引](windows-search.md)、ShimCache |
 | 這部電腦上曾有哪些檔案、電子郵件與網頁，而文件中寫了什麼？ | [Windows Search 索引](windows-search.md) | [$MFT](mft.md)、[USN Journal](usn-journal.md)、[Outlook](outlook.md)、[網頁瀏覽器](browser.md) |
 | 檔案是何時被建立、重新命名或刪除的？ | [USN Journal](usn-journal.md) | [$MFT](mft.md)、[$I30](i30.md)、Defender 隔離資料 |

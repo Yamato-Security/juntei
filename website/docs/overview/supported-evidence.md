@@ -6,6 +6,7 @@
 | NTFS `$MFT` | `parse-ntfs mft` | Files, deleted records, paths, timestamps, ADS | Reused records and timestomping can mislead |
 | NTFS `$LogFile` | `parse-ntfs logfile` | Redo/undo metadata, old names and timestamps, writes to the USN Journal | Short circular retention; metadata times are not transaction times; no replay |
 | Prefetch | `parse-file prefetch` | Program execution, run count, recent run times, loaded files | Only a limited run-time history is retained |
+| Program Compatibility Assistant logs (Windows 11) | `parse-file pca` | Each program's last launch, abnormal exits with exit codes, blocked drivers and failed installers, with Amcache program IDs | Only some launches are recorded (not from the command line or scheduled tasks); a launch time is only the last one |
 | USN Journal `$J` | `parse-ntfs usn-journal` | Creates, deletes, renames, writes, historical paths | Circular journal; records changes, not file contents |
 | Directory indexes `$I30` | `parse-ntfs i30` | Files in a directory; names, times, and sizes of possible deleted or renamed files left in index slack | Slack is partial and says nothing about when an entry was removed |
 | NTFS boot sector `$Boot` | `parse-ntfs boot` | The volume serial number LNK, Jump Lists and Prefetch record; geometry and `$MFT` location; boot code hash to compare across hosts | Serial numbers can be changed or repeated; a differing boot code is a lead, not proof of a bootkit |

@@ -77,6 +77,9 @@ Juntei इसलिए अस्तित्व में है क्यों
   **dissect.target** का activitiescache plugin Windows टाइमलाइन database के लिए संदर्भ रहे, और Plaso तथा
   dissect.database ने स्वतंत्र readings दीं; DFIR Artifact Museum ने अपने सार्वजनिक test databases उपलब्ध
   कराए।
+- AboutDFIR पर Andrew Rathbun का write-up और उनका **PCAParser**, **Sygnia** का research और **Plaso** के PCA
+  parsers प्रोग्राम संगतता सहायक लॉग के लिए संदर्भ रहे; DFIR Artifact Museum ने सार्वजनिक files उपलब्ध
+  कराईं।
 - Abel Cheung का **rifiuti2**, libyal के **dtformats** में दोनों formats के documentation के साथ,
   रीसायकल बिन की `$I` files और INFO2 के लिए संदर्भ रहा।
 - Alexis Brignoni के **DLEAPP** ने AnyDesk lab logs उनके अपेक्षित परिणामों और मापे गए encodings और clocks के

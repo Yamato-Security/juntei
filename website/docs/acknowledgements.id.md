@@ -77,6 +77,9 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
   Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
   publiknya.
+- Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik
+  **Plaso** menjadi referensi untuk log Program Compatibility Assistant; DFIR Artifact Museum menyediakan
+  berkas publik.
 - **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` dan INFO2 Recycle Bin, bersama
   dokumentasi kedua format tersebut dalam **dtformats** milik libyal.
 - **DLEAPP** milik Alexis Brignoni menyediakan log lab AnyDesk beserta hasil yang diharapkan serta encoding dan

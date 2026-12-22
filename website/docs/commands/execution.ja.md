@@ -2,6 +2,8 @@
 
 `parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、Jump Lists、Defender の検出履歴、ログ、隔離、PowerShell 履歴、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、および AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
 
+Windows 11 22H2+ · [プログラム互換性アシスタントのログ](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
+
 ```text
 Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
@@ -19,6 +21,7 @@ Commands:
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
+  pca                  Parse Windows 11 Program Compatibility Assistant logs
   powershell-history   Parse PowerShell command history (PSReadLine)
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
@@ -306,6 +309,42 @@ juntei parse-file outlook -f invoice.msg -o msg-csv --properties --extract-attac
 ```
 
 テーブルは、読み取ったファイル、そのフォルダー、すべてのアイテム (フォルダーの非表示アイテムと、添付ファイルに埋め込まれたアイテムを含む)、受信者、添付ファイル、連絡先、予定表アイテム、タスクで、`--properties` を指定すると、保存されているとおりのすべてのプロパティも含まれます。[Outlook](../artifacts/outlook.md)を参照してください。
+
+## `parse-file pca` { #parse-file-pca }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file pca <INPUT> [OPTIONS]
+
+Read PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt
+(abnormal exits and other compatibility events) in C:\Windows\appcompat\pca.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+  -f, --file <FILE>      File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file pca -d evidence/ -o pca.csv
+juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
+```
+
+起動ディクショナリ (各プログラムの最後の起動) と一般データベース (異常終了、ブロックされたドライバー、失敗したインストーラー、リゾルバーの呼び出し) の 1 行ごとに 1 つのレコードを、書かれているとおりの UTC 時刻とともに出力します。[プログラム互換性アシスタントのログ](../artifacts/pca.md)を参照してください。
 
 ## `parse-file powershell-history` { #parse-file-powershell-history }
 

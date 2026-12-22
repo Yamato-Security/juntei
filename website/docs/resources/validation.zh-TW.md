@@ -49,6 +49,12 @@ ForensicRS 的 [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) �
 libyal 獨立的 Prefetch 實作 [libscca](https://github.com/libyal/libscca)
 進行比較。
 
+## 程式相容性助理記錄檔 { #program-compatibility-assistant-logs }
+
+`parse-file pca` 會自行讀取這些檔案。在 DFIRArtifactMuseum 的 Windows 11 22H2 檔案上，結果與 Andrew Rathbun 的
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) 的全部 231 列逐欄位相同；plaso 的測試檔案也產生了
+plaso 的 PCA 剖析器所預期的值。
+
 ## USN 日誌 { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) 的 usn crate 是

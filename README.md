@@ -91,6 +91,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **BAM and DAM** (`SYSTEM`) — The last time each user ran each program, with users named from the SAM and ProfileList. | Registry |
 | **Application compatibility** (`SOFTWARE`, `NTUSER.DAT`) — Compatibility layers, programs the Program Compatibility Assistant saw run, CIT program and module use, and custom shim databases. | Registry |
 | **Prefetch** (`*.pf`) — Program run counts, recent execution times, and referenced files. | File |
+| **Program Compatibility Assistant logs** (Windows 11 `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt`) — Each program's last launch, and abnormal exits with their exit codes, blocked drivers and failed installers, with Amcache program IDs. | File |
 | **SRUM** (`SRUDB.dat`) — Application and user resource usage, including network bytes sent and received. | ESE |
 | **UserAssist** (`NTUSER.DAT`) — Programs and shortcuts a user started from Explorer, with run counts, focus time, and last run times. | Registry |
 | **FeatureUsage and pins** (`NTUSER.DAT`) — How often a user switched to, launched, or clicked each application; recent apps and their files; taskbar pins and the Start menu's programs. | Registry |

@@ -11,6 +11,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Welche Richtlinie könnte ein Startskript auf diesem Computer verteilt haben? | [Gruppenrichtlinien in der Registrierung](group-policy.md#registry) | [Gruppenrichtliniendateien](group-policy.md#files), [Prefetch](prefetch.md) |
 | Welche PowerShell-Befehlszeilen wurden gespeichert? | [PowerShell-Verlauf](powershell-history.md) | PowerShell-Ereignisprotokolle, Prozesstelemetrie, Prefetch |
 | Wurde diese ausführbare Datei ausgeführt? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), Ereignisprotokolle |
+| Wann hat ein Benutzer ein Programm unter Windows 11 zuletzt gestartet, und ist es abgestürzt? | [Protokolle des Programmkompatibilitäts-Assistenten](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | War diese Datei jemals vorhanden? | [Amcache](amcache.md), [$MFT](mft.md) | [USN-Journal](usn-journal.md), [$I30](i30.md), [Windows-Search-Index](windows-search.md), ShimCache |
 | Welche Dateien, E-Mails und Seiten befanden sich auf diesem Computer, und was stand in einem Dokument? | [Windows-Search-Index](windows-search.md) | [$MFT](mft.md), [USN-Journal](usn-journal.md), [Outlook](outlook.md), [Webbrowser](browser.md) |
 | Wann wurde eine Datei erstellt, umbenannt oder gelöscht? | [USN-Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender-Quarantäne |

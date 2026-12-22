@@ -11,6 +11,7 @@ but the investigator must still interpret what each source means.
 | Which policy could have delivered a startup script to this computer? | [Group Policy registry state](group-policy.md#registry) | [Group Policy files](group-policy.md#files), [Prefetch](prefetch.md) |
 | Which PowerShell command lines were saved? | [PowerShell History](powershell-history.md) | PowerShell event logs, process telemetry, Prefetch |
 | Did this executable run? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event logs |
+| When did a user last launch a program on Windows 11, and did it crash? | [Program Compatibility Assistant Logs](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Was this file ever present? | [Amcache](amcache.md), [$MFT](mft.md) | [USN Journal](usn-journal.md), [$I30](i30.md), [Windows Search Index](windows-search.md), ShimCache |
 | Which files, e-mails and pages were on this computer, and what did a document say? | [Windows Search Index](windows-search.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [Outlook](outlook.md), [Web Browsers](browser.md) |
 | When was a file created, renamed, or deleted? | [USN Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender quarantine |

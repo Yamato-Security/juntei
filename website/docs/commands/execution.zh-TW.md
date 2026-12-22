@@ -4,6 +4,8 @@
 Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案，以及 AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 的記錄檔。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
 二進位配置。兩者都屬於同一個跡證命令。
 
+Windows 11 22H2+ · [程式相容性助理記錄檔](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
+
 ```text
 Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
@@ -21,6 +23,7 @@ Commands:
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
+  pca                  Parse Windows 11 Program Compatibility Assistant logs
   powershell-history   Parse PowerShell command history (PSReadLine)
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
@@ -314,6 +317,43 @@ juntei parse-file outlook -f invoice.msg -o msg-csv --properties --extract-attac
 這些資料表包括讀取的檔案、其資料夾、每一個項目（含資料夾的隱藏項目與內嵌於附件中的項目）、
 收件者、附件、連絡人、行事曆項目與工作；使用 `--properties` 時，另含依原樣儲存的每一個屬性。
 請參閱 [Outlook](../artifacts/outlook.md)。
+
+## `parse-file pca` { #parse-file-pca }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file pca <INPUT> [OPTIONS]
+
+Read PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt
+(abnormal exits and other compatibility events) in C:\Windows\appcompat\pca.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+  -f, --file <FILE>      File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file pca -d evidence/ -o pca.csv
+juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
+```
+
+啟動字典（每個程式的最後一次啟動）與一般資料庫（異常結束、遭封鎖的驅動程式、失敗的安裝程式與解析程式呼叫）的
+每一行各產生一筆記錄，並附有依原樣寫入的 UTC 時間。請參閱 [程式相容性助理記錄檔](../artifacts/pca.md)。
 
 ## `parse-file powershell-history` { #parse-file-powershell-history }
 

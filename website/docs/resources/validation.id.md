@@ -51,6 +51,12 @@ keluaran, bukan bahwa setiap transaksi yang tercatat merepresentasikan tindakan 
 dibandingkan dengan [libscca](https://github.com/libyal/libscca), implementasi Prefetch independen
 milik libyal.
 
+## Log Asisten Kompatibilitas Program { #program-compatibility-assistant-logs }
+
+`parse-file pca` membaca berkas-berkas itu sendiri. Pada berkas Windows 11 22H2 dari DFIRArtifactMuseum,
+seluruh 231 baris [PCAParser](https://github.com/AndrewRathbun/PCAParser) milik Andrew Rathbun sama untuk
+setiap field, dan berkas uji plaso menghasilkan nilai yang diharapkan oleh parser PCA milik plaso.
+
 ## Jurnal USN { #usn-journal }
 
 Crate usn dari [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) adalah fork yang

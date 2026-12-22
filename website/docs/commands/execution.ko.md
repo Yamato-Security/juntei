@@ -4,6 +4,8 @@
 탐지 기록, 로그 및 격리 데이터, PowerShell 기록, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, 그리고 AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
 Jump Lists는 다른 바이너리 레이아웃을 사용합니다. 두 가지 모두 같은 아티팩트 명령어에 속합니다.
 
+Windows 11 22H2+ · [프로그램 호환성 관리자 로그](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
+
 ```text
 Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
@@ -21,6 +23,7 @@ Commands:
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
+  pca                  Parse Windows 11 Program Compatibility Assistant logs
   powershell-history   Parse PowerShell command history (PSReadLine)
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
@@ -314,6 +317,44 @@ juntei parse-file outlook -f invoice.msg -o msg-csv --properties --extract-attac
 테이블은 읽은 파일, 그 폴더, 모든 항목(폴더의 숨겨진 항목과 첨부 파일에 포함된 항목 포함), 받는 사람,
 첨부 파일, 연락처, 일정 항목, 작업이며, `--properties`를 사용하면 저장된 그대로의 모든 속성도 포함됩니다.
 [Outlook](../artifacts/outlook.md)을 참조하십시오.
+
+## `parse-file pca` { #parse-file-pca }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file pca <INPUT> [OPTIONS]
+
+Read PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt
+(abnormal exits and other compatibility events) in C:\Windows\appcompat\pca.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+  -f, --file <FILE>      File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file pca -d evidence/ -o pca.csv
+juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
+```
+
+실행 사전(각 프로그램의 마지막 실행)과 일반 데이터베이스(비정상 종료, 차단된 드라이버, 실패한 설치 프로그램,
+리졸버 호출)의 줄마다 레코드를 하나씩, 기록된 그대로의 UTC 시간과 함께 출력합니다.
+[프로그램 호환성 관리자 로그](../artifacts/pca.md)를 참조하십시오.
 
 ## `parse-file powershell-history` { #parse-file-powershell-history }
 

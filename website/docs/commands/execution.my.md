@@ -5,6 +5,8 @@ detection history၊ log များနှင့် quarantine၊ PowerShell �
 အသုံးပြုပြီး custom Jump Lists သည် မတူညီသော binary layout ကို အသုံးပြုသည်။ နှစ်မျိုးစလုံးသည် တူညီသော အထောက်အထား
 ညွှန်ကြားချက်တစ်ခုတည်းတွင် ပါဝင်သည်။
 
+Windows 11 22H2+ · [ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
+
 ```text
 Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
@@ -22,6 +24,7 @@ Commands:
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
+  pca                  Parse Windows 11 Program Compatibility Assistant logs
   powershell-history   Parse PowerShell command history (PSReadLine)
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
@@ -316,6 +319,44 @@ juntei parse-file outlook -f invoice.msg -o msg-csv --properties --extract-attac
 Table များမှာ ဖတ်ခဲ့သော ဖိုင်များ၊ ၎င်းတို့၏ ဖိုင်တွဲများ၊ item တိုင်း (ဖိုင်တွဲများ၏ ဝှက်ထားသော item များနှင့်
 ပူးတွဲဖိုင်များတွင် ထည့်သွင်းထားသော item များ အပါအဝင်)၊ လက်ခံသူများ၊ ပူးတွဲဖိုင်များ၊ contact များ၊ ပြက္ခဒိန် item များနှင့်
 task များ ဖြစ်ပြီး `--properties` ဖြင့် သိမ်းဆည်းထားသည့်အတိုင်း property တိုင်း ဖြစ်သည်။ [Outlook](../artifacts/outlook.md) ကို ကြည့်ပါ။
+
+## `parse-file pca` { #parse-file-pca }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file pca <INPUT> [OPTIONS]
+
+Read PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt
+(abnormal exits and other compatibility events) in C:\Windows\appcompat\pca.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+  -f, --file <FILE>      File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file pca -d evidence/ -o pca.csv
+juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
+```
+
+launch dictionary (ပရိုဂရမ်တစ်ခုစီ၏ နောက်ဆုံး စတင်ဖွင့်မှု) နှင့် general database များ (abnormal exit များ၊ block လုပ်ခံရသော
+driver များ၊ မအောင်မြင်ခဲ့သော installer များနှင့် resolver ခေါ်ဆိုမှုများ) ၏ စာကြောင်း တစ်ကြောင်းလျှင် record တစ်ခု ရေးပြီး
+တစ်ခုစီတွင် ရေးထားသည့်အတိုင်း ၎င်း၏ UTC အချိန် ပါဝင်သည်။ [ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ](../artifacts/pca.md) ကို ကြည့်ပါ။
 
 ## `parse-file powershell-history` { #parse-file-powershell-history }
 

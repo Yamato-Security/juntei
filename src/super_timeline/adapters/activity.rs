@@ -648,6 +648,47 @@ pub(super) fn ual(b: &mut Builder<'_, '_>) {
     // Details instead of inventing midnight logons or treating access counts as FILETIMEs.
 }
 
+/// The Program Compatibility Assistant's logs: a program's last launch from the launch
+/// dictionary, and each compatibility event of the general databases at the time written (UTC).
+/// An abnormal exit shows the program ran; a launch time is only the last of its launches.
+pub(super) fn pca(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Log",
+        "EventType",
+        "RecordType",
+        "PathUser",
+        "Description",
+        "Vendor",
+        "Version",
+        "ProgramID",
+        "ExitCode",
+        "Message",
+        "Line",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    let event = text(b.value, &["EventType"]);
+    b.user = text(b.value, &["PathUser"]);
+    b.path = text(b.value, &["Path"]);
+    b.id = format!("Line:{}:{event}:{}", text(b.value, &["Line"]), b.source);
+    let (label, role) = match event.as_str() {
+        "LastLaunch" => ("PCA last launch", "execution"),
+        "AbnormalExit" => ("PCA abnormal process exit", "execution"),
+        "InstallerFailed" => ("PCA installer failed", "compatibility"),
+        "DriverBlocked" => ("PCA driver blocked", "compatibility"),
+        "PcaResolve" => ("PCA resolve called", "compatibility"),
+        _ => ("PCA compatibility event", "compatibility"),
+    };
+    b.named(&["Time"], label, role, true);
+}
+
 /// Remote access tool logs (`parse-file remote-access`): each event at the time the tool wrote
 /// for it. A time written in UTC or with an offset is an RFC 3339 instant in the parsed output; a
 /// local time without an offset needs `--assume-offset`, and a time without a year (Splashtop's

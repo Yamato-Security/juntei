@@ -11,6 +11,7 @@
 | ما النهج الذي ربما وزّع برنامجًا نصيًا لبدء التشغيل على هذا الحاسوب؟ | [حالة نهج المجموعة في السجل](group-policy.md#registry) | [ملفات نهج المجموعة](group-policy.md#files), [Prefetch](prefetch.md) |
 | ما أسطر أوامر PowerShell التي حُفظت؟ | [سجل PowerShell](powershell-history.md) | سجلات أحداث PowerShell، بيانات مراقبة العمليات، Prefetch |
 | هل شُغّل هذا الملف التنفيذي؟ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)، [SRUM](srum.md)، سجلات الأحداث |
+| متى شغّل المستخدم برنامجًا آخر مرة على Windows 11، وهل تعطّل؟ | [سجلات مساعد توافق البرامج](pca.md) | [Amcache](amcache.md)، [Prefetch](prefetch.md)، [BAM](bam.md) |
 | هل كان هذا الملف موجودًا في أي وقت؟ | [Amcache](amcache.md)، [$MFT](mft.md) | [دفتر يومية USN](usn-journal.md)، [$I30](i30.md)، [فهرس Windows Search](windows-search.md)، ShimCache |
 | ما الملفات ورسائل البريد الإلكتروني والصفحات التي كانت على هذا الكمبيوتر، وماذا جاء في مستند ما؟ | [فهرس Windows Search](windows-search.md) | [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md)، [Outlook](outlook.md)، [متصفحات الويب](browser.md) |
 | متى أُنشئ ملف أو أُعيدت تسميته أو حُذف؟ | [دفتر يومية USN](usn-journal.md) | [$MFT](mft.md)، [$I30](i30.md)، حجر Defender |

@@ -56,6 +56,12 @@ doğrular.
 Kodu çözülmüş çıktısı, libyal'ın bağımsız Prefetch uygulaması olan
 [libscca](https://github.com/libyal/libscca) ile karşılaştırıldı.
 
+## Program Uyumluluk Yardımcısı günlükleri { #program-compatibility-assistant-logs }
+
+`parse-file pca` dosyaları kendisi okur. DFIRArtifactMuseum'daki Windows 11 22H2 dosyalarında Andrew Rathbun'ın
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) aracının 231 satırının tümü alan alan aynıdır; plaso'nun
+test dosyaları da plaso'nun PCA ayrıştırıcılarının beklediği değerleri verir.
+
 ## USN Günlüğü { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) içindeki usn crate'i,

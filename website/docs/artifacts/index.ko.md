@@ -11,6 +11,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | 어떤 정책이 이 컴퓨터에 시작 스크립트를 배포했을까요? | [레지스트리의 그룹 정책 상태](group-policy.md#registry) | [그룹 정책 파일](group-policy.md#files), [Prefetch](prefetch.md) |
 | 어떤 PowerShell 명령줄이 저장되었는가? | [PowerShell 기록](powershell-history.md) | PowerShell 이벤트 로그, 프로세스 원격 분석, Prefetch |
 | 이 실행 파일이 실행되었는가? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), 이벤트 로그 |
+| Windows 11에서 사용자가 프로그램을 마지막으로 실행한 것은 언제이며, 그 프로그램은 충돌했는가? | [프로그램 호환성 관리자 로그](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | 이 파일이 존재한 적이 있는가? | [Amcache](amcache.md), [$MFT](mft.md) | [USN 저널](usn-journal.md), [$I30](i30.md), [Windows Search 색인](windows-search.md), ShimCache |
 | 이 컴퓨터에 어떤 파일, 이메일, 페이지가 있었고 문서에는 무슨 내용이 적혀 있었는가? | [Windows Search 색인](windows-search.md) | [$MFT](mft.md), [USN 저널](usn-journal.md), [Outlook](outlook.md), [웹 브라우저](browser.md) |
 | 파일이 언제 생성, 이름 변경 또는 삭제되었는가? | [USN 저널](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender 격리 데이터 |

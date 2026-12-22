@@ -15,6 +15,8 @@ test_files/boot/Boot binary
 test_files/recycle_bin/**/$[IR]* binary
 test_files/recycle_bin/**/INFO* binary
 test_files/recycle_bin/**/desktop.ini binary
+# Program Compatibility Assistant logs: CP-1252 and UTF-16 text with CRLF, kept byte for byte
+test_files/pca/**/*.txt binary
 # Remote access tool logs: CRLF and UTF-16 text kept byte for byte
 test_files/remote_access/** -text
 # Defender protection and detection logs: UTF-16 text kept byte for byte

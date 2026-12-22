@@ -5,6 +5,8 @@ riwayat deteksi, log, dan karantina Defender, riwayat PowerShell, berkas PST, OS
 menggunakan kontainer compound-file; Jump List kustom menggunakan tata letak biner yang berbeda.
 Keduanya termasuk dalam perintah artefak yang sama.
 
+Windows 11 22H2+ · [Log Asisten Kompatibilitas Program](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
+
 ```text
 Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
@@ -22,6 +24,7 @@ Commands:
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
+  pca                  Parse Windows 11 Program Compatibility Assistant logs
   powershell-history   Parse PowerShell command history (PSReadLine)
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
@@ -316,6 +319,44 @@ juntei parse-file outlook -f invoice.msg -o msg-csv --properties --extract-attac
 Tabelnya adalah berkas yang dibaca, folder-foldernya, setiap item (termasuk item tersembunyi di folder
 dan item yang tertanam di lampiran), penerima, lampiran, kontak, item kalender, dan tugas, serta, dengan
 `--properties`, setiap properti sebagaimana tersimpan. Lihat [Outlook](../artifacts/outlook.md).
+
+## `parse-file pca` { #parse-file-pca }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file pca <INPUT> [OPTIONS]
+
+Read PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt
+(abnormal exits and other compatibility events) in C:\Windows\appcompat\pca.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+  -f, --file <FILE>      File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file pca -d evidence/ -o pca.csv
+juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
+```
+
+Satu rekaman per baris kamus peluncuran (peluncuran terakhir setiap program) dan database umum
+(abnormal exit, driver yang diblokir, installer yang gagal, dan panggilan resolver), dengan waktu UTC-nya
+sebagaimana tertulis. Lihat [Log Asisten Kompatibilitas Program](../artifacts/pca.md).
 
 ## `parse-file powershell-history` { #parse-file-powershell-history }
 

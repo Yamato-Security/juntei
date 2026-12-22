@@ -88,6 +88,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **BAM / DAM** (`SYSTEM`) — ユーザーごとの各プログラムの最終実行時刻。SAM と ProfileList からユーザー名を補完します。 | Registry |
 | **アプリケーション互換性** (`SOFTWARE`、`NTUSER.DAT`) — 互換性レイヤー、Program Compatibility Assistant が実行を認識したプログラム、CIT のプログラム・モジュール使用情報、カスタム互換性データベース。 | Registry |
 | **Prefetch** (`*.pf`) — プログラムの実行回数、直近の実行時刻、参照ファイル。 | File |
+| **プログラム互換性アシスタントのログ** (Windows 11 の `PcaAppLaunchDic.txt`、`PcaGeneralDb*.txt`) — 各プログラムの最後の起動、異常終了とその終了コード、ブロックされたドライバー、失敗したインストーラー。Amcache のプログラム ID も記録します。 | File |
 | **SRUM** (`SRUDB.dat`) — アプリケーションとユーザーのリソース使用情報。ネットワーク送受信バイト数などを含みます。 | ESE |
 | **UserAssist** (`NTUSER.DAT`) — ユーザーが Explorer から起動したプログラムとショートカット。実行回数、フォーカス時間、最終実行時刻を含みます。 | Registry |
 | **FeatureUsage とピン留め** (`NTUSER.DAT`) — アプリの切り替え・起動・クリックの回数、最近使ったアプリとファイル、タスクバーのピン留め、スタートメニューのプログラム。 | Registry |

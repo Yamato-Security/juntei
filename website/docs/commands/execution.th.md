@@ -4,6 +4,8 @@
 กักกัน ประวัติ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล และล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
 ส่วน custom Jump Lists ใช้โครงสร้างไบนารีที่ต่างออกไป ทั้งสองแบบอยู่ภายใต้คำสั่งอาร์ติแฟกต์เดียวกัน
 
+Windows 11 22H2+ · [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
+
 ```text
 Version: 1.4.0 (Arashi Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
@@ -21,6 +23,7 @@ Commands:
   jump-lists           Parse Jump Lists
   lnk                  Parse shortcuts
   outlook              Parse Outlook PST, OST, MSG and OFT files
+  pca                  Parse Windows 11 Program Compatibility Assistant logs
   powershell-history   Parse PowerShell command history (PSReadLine)
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
@@ -315,6 +318,44 @@ juntei parse-file outlook -f invoice.msg -o msg-csv --properties --extract-attac
 ตารางที่ได้คือ ไฟล์ที่อ่าน โฟลเดอร์ของไฟล์เหล่านั้น รายการทุกรายการ (รวมถึงรายการที่ซ่อนอยู่ของโฟลเดอร์
 และรายการที่ฝังอยู่ในสิ่งที่แนบ) ผู้รับ สิ่งที่แนบ ผู้ติดต่อ รายการปฏิทิน และงาน และเมื่อใช้ `--properties`
 จะได้คุณสมบัติทุกตัวตามที่จัดเก็บไว้ ดู [Outlook](../artifacts/outlook.md)
+
+## `parse-file pca` { #parse-file-pca }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file pca <INPUT> [OPTIONS]
+
+Read PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt
+(abnormal exits and other compatibility events) in C:\Windows\appcompat\pca.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+  -f, --file <FILE>      File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file pca -d evidence/ -o pca.csv
+juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
+```
+
+หนึ่งเรคคอร์ดต่อหนึ่งบรรทัดของ launch dictionary (การเปิดใช้ครั้งล่าสุดของแต่ละโปรแกรม) และของฐานข้อมูลทั่วไป
+(การออกที่ผิดปกติ ไดรเวอร์ที่ถูกบล็อก ตัวติดตั้งที่ล้มเหลว และการเรียก resolver) พร้อมเวลา UTC ตามที่เขียนไว้ ดู
+[บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md)
 
 ## `parse-file powershell-history` { #parse-file-powershell-history }
 

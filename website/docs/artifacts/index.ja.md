@@ -9,6 +9,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | この端末にスタートアップスクリプトを配布した可能性があるポリシーはどれですか。 | [レジストリに残るグループポリシーの状態](group-policy.md#registry) | [グループポリシーのファイル](group-policy.md#files), [Prefetch](prefetch.md) |
 | どの PowerShell コマンドラインが保存されたか？ | [PowerShell 履歴](powershell-history.md) | PowerShell イベントログ、プロセステレメトリ、Prefetch |
 | この実行可能ファイルは実行されましたか? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)、[SRUM](srum.md)、イベント ログ |
+| Windows 11 でユーザーがプログラムを最後に起動したのはいつで、そのプログラムはクラッシュしましたか? | [プログラム互換性アシスタントのログ](pca.md) | [Amcache](amcache.md)、[Prefetch](prefetch.md)、[BAM](bam.md) |
 | このファイルは存在したことがありますか? | [Amcache](amcache.md), [$MFT](mft.md) | [USN ジャーナル](usn-journal.md)、[$I30](i30.md)、[Windows Search のインデックス](windows-search.md)、ShimCache |
 | このコンピューターにはどのファイル、電子メール、ページがあり、ドキュメントには何が書かれていましたか? | [Windows Search のインデックス](windows-search.md) | [$MFT](mft.md)、[USN ジャーナル](usn-journal.md)、[Outlook](outlook.md)、[Web ブラウザ](browser.md) |
 | ファイルが作成、名前変更、または削除されたのはいつですか? | [USN ジャーナル](usn-journal.md) | [$MFT](mft.md)、[$I30](i30.md)、Defender 隔離 |

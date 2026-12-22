@@ -51,6 +51,12 @@ et non le fait que chaque transaction journalisée représente une action utilis
 comparée à [libscca](https://github.com/libyal/libscca), l'implémentation Prefetch indépendante
 de libyal.
 
+## Journaux de l'Assistant Compatibilité des programmes { #program-compatibility-assistant-logs }
+
+`parse-file pca` lit lui-même les fichiers. Sur les fichiers Windows 11 22H2 de DFIRArtifactMuseum, les 231 lignes du
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) d'Andrew Rathbun sont identiques champ par champ, et les
+fichiers de test de plaso donnent les valeurs qu'attendent les parseurs PCA de plaso.
+
 ## Journal USN { #usn-journal }
 
 La crate usn de [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) est un fork

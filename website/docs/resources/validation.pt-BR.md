@@ -51,6 +51,12 @@ O [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) é
 comparada com a [libscca](https://github.com/libyal/libscca), a implementação independente de Prefetch
 da libyal.
 
+## Logs do Assistente de Compatibilidade de Programas { #program-compatibility-assistant-logs }
+
+O `parse-file pca` lê os arquivos por conta própria. Nos arquivos do Windows 11 22H2 do DFIRArtifactMuseum,
+todas as 231 linhas do [PCAParser](https://github.com/AndrewRathbun/PCAParser) de Andrew Rathbun coincidem
+campo a campo, e os arquivos de teste do plaso dão os valores que os analisadores de PCA do plaso esperam.
+
 ## Diário USN { #usn-journal }
 
 O crate usn do [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) é um fork mantido

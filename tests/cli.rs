@@ -756,7 +756,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
                 "Persistence"
             }
             "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
-            | "prefetch-timeline" | "userassist" => "ProcessExecution",
+            | "pca" | "prefetch-timeline" | "userassist" => "ProcessExecution",
             "registry" => "Registry",
             "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
                 "SecurityProducts"
@@ -821,6 +821,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "outlook"
             | "group-policy"
             | "powershell-history"
+            | "pca"
             | "rdp-cache"
             | "recycle-bin" => ("parse-file", artifact),
             "remote-access-logs" => ("parse-file", "remote-access"),
