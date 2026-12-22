@@ -85,7 +85,7 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => "Persistence",
         "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
-        | "prefetch-timeline" | "userassist" => "ProcessExecution",
+        | "pca" | "prefetch-timeline" | "userassist" => "ProcessExecution",
         "registry" => "Registry",
         "defender-history" | "defender-quarantine" | "security-settings" => "SecurityProducts",
         "powershell-history" => "ShellHistory",
@@ -129,6 +129,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "persistence" => "Registry-Persistence",
         "persistence-hunter" => "PersistenceHunter",
         "powershell-history" => "PowerShellHistory",
+        "pca" => "PCA",
         "prefetch" => "Prefetch",
         "prefetch-timeline" => "PrefetchTimeline",
         "recentdocs" => "Registry-RecentDocs",
@@ -1747,6 +1748,7 @@ fn build_tasks(
             OutputShape::File,
             &[],
         );
+        add("pca", &["parse-file", "pca"], OutputShape::File, &[]);
         add(
             "shimcache",
             &["parse-registry", "shimcache"],
@@ -2072,6 +2074,9 @@ impl InputInventory {
             }
             if crate::remote_access::is_log_path(&path) {
                 found.add_size("remote-access-logs", size);
+            }
+            if crate::pca::is_log_path(&path) {
+                found.add_size("pca", size);
             }
             if crate::i30::is_i30_file(&path) {
                 found.add_size("i30", size);
@@ -3162,6 +3167,8 @@ mod tests {
         assert_eq!(artifact_filename("powershell-history"), "PowerShellHistory");
         assert_eq!(artifact_category("remote-access-logs"), "LateralMovement");
         assert_eq!(artifact_filename("remote-access-logs"), "RemoteAccessLogs");
+        assert_eq!(artifact_category("pca"), "ProcessExecution");
+        assert_eq!(artifact_filename("pca"), "PCA");
         let mut sorted = CATEGORIES.to_vec();
         sorted.sort_unstable();
         assert_eq!(CATEGORIES, sorted);

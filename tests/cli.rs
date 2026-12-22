@@ -756,7 +756,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
                 "Persistence"
             }
             "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
-            | "prefetch-timeline" | "userassist" => "ProcessExecution",
+            | "pca" | "prefetch-timeline" | "userassist" => "ProcessExecution",
             "registry" => "Registry",
             "defender-history" | "defender-quarantine" | "security-settings" => "SecurityProducts",
             "powershell-history" => "ShellHistory",
@@ -818,6 +818,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "outlook"
             | "group-policy"
             | "powershell-history"
+            | "pca"
             | "rdp-cache"
             | "recycle-bin" => ("parse-file", artifact),
             "remote-access-logs" => ("parse-file", "remote-access"),
@@ -1172,7 +1173,7 @@ fn auto_parse_csv_json_and_jsonl_export_the_same_native_siem_records() {
                     .iter()
                     .filter(|task| task["Purpose"] == "json_timeline")
                     .count(),
-                55
+                56
             );
             assert!(
                 output
@@ -1318,7 +1319,7 @@ fn auto_parse_csv_manifest_includes_failed_and_skipped_tasks() {
     ]);
     assert_eq!(r.code, 1, "stdout:\n{}\nstderr:\n{}", r.stdout, r.stderr);
     let (_, tasks) = csv_rows(&output.join("manifest.csv"));
-    assert_eq!(tasks.len(), 110);
+    assert_eq!(tasks.len(), 112);
     assert!(tasks.iter().any(|task| task["Status"] == "skipped"));
     let failed = tasks
         .iter()

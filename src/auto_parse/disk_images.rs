@@ -768,6 +768,8 @@ fn plan(
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
         // Remote access logs and configuration, by name and folder.
         || crate::remote_access::is_log_path(&parent.join(&entry.name))
+        // The Program Compatibility Assistant's logs, by name.
+        || crate::pca::is_log_path(&parent.join(&entry.name))
         // Defender's detection history files are small, and recognized by their content.
         || crate::defender_history::is_history_path(&parent.join(&entry.name));
     if !local {
@@ -1602,6 +1604,45 @@ pub(super) mod tests {
                 false,
                 Path::new("C/ProgramData/Microsoft/Windows Defender/Scans/History/Service")
             ),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn pca_logs_are_staged_by_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let folder = Path::new("C/Windows/appcompat/pca");
+        for name in [
+            "PcaAppLaunchDic.txt",
+            "PcaGeneralDb0.txt",
+            "PcaGeneralDb1.txt",
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(plan(&image, 0, &entry, false, folder), Ok(Some(Plan::Copy))),
+                "{name}"
+            );
+        }
+        entry.name = "PcaGeneralDic.txt".into();
+        assert!(matches!(
+            plan(&image, 0, &entry, false, folder),
             Ok(Some(Plan::Placeholder(_)))
         ));
     }
