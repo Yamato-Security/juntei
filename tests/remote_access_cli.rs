@@ -823,8 +823,9 @@ fn input_and_output_errors() {
     let r = remote(&["-d", empty.path().to_str().unwrap()]);
     assert_eq!(r.code, 1);
     assert!(
-        r.all()
-            .contains("No AnyDesk, TeamViewer, Splashtop, RustDesk, Atera or ScreenConnect logs were found"),
+        r.all().contains(
+            "No AnyDesk, TeamViewer, Splashtop, RustDesk, Atera or ScreenConnect logs were found"
+        ),
         "{}",
         r.all()
     );

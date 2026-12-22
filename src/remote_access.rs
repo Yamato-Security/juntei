@@ -167,8 +167,11 @@ pub(crate) fn is_log_path(path: &Path) -> bool {
 
 /// The user whose profile a log is in: the folder above `AppData` (`Users\<name>\AppData`,
 /// `ServiceProfiles\LocalService\AppData`, `config\systemprofile\AppData`), or above `.anydesk`.
+///
+/// The nearest such folder to the file counts: the path can start in another profile, such as
+/// the examiner's, where the evidence is stored.
 fn profile_user(parts: &[String]) -> Option<String> {
-    let at = parts.iter().position(|p| {
+    let at = parts.iter().rposition(|p| {
         p.eq_ignore_ascii_case("AppData") || p.to_ascii_lowercase().starts_with(".anydesk")
     })?;
     at.checked_sub(1).map(|i| parts[i].clone())
@@ -176,12 +179,17 @@ fn profile_user(parts: &[String]) -> Option<String> {
 
 /// Linux and macOS AnyDesk folders: their `connection_trace.txt` and `file_transfer_trace.txt`
 /// are written in local time, Windows' in UTC.
+/// Only the file's own folder counts (`etc/anydesk`, `.anydesk`, `.anydesk_ad_<name>`), not where
+/// the evidence is stored.
 fn in_unix_anydesk_folder(parts: &[String]) -> bool {
-    parts.windows(2).any(|w| {
-        w[0].eq_ignore_ascii_case("etc") && w[1].to_ascii_lowercase().starts_with("anydesk")
-    }) || parts
-        .iter()
-        .any(|p| p.to_ascii_lowercase().starts_with(".anydesk"))
+    let folders = &parts[..parts.len().saturating_sub(1)];
+    match folders {
+        [.., parent] if parent.to_ascii_lowercase().starts_with(".anydesk") => true,
+        [.., grandparent, parent] => {
+            grandparent.eq_ignore_ascii_case("etc") && parent.eq_ignore_ascii_case("anydesk")
+        }
+        _ => false,
+    }
 }
 
 /// One log file to read.
@@ -2109,6 +2117,21 @@ mod tests {
     #[test]
     fn profile_users_come_from_the_folder_above_appdata() {
         let user = |p: &str| profile_user(&parts(Path::new(p)));
+        // Evidence stored in the examiner's own profile: the nearest AppData is the evidence's.
+        assert_eq!(
+            user("C/Users/examiner/AppData/Local/Temp/case/HOST1/C/Windows/ServiceProfiles/LocalService/AppData/Roaming/RustDesk/log/a.log")
+                .as_deref(),
+            Some("LocalService")
+        );
+        assert!(!in_unix_anydesk_folder(&parts(Path::new(
+            "home/examiner/.anydesk-cases/HOST1/C/ProgramData/AnyDesk/connection_trace.txt"
+        ))));
+        assert!(in_unix_anydesk_folder(&parts(Path::new(
+            "etc/anydesk/connection_trace.txt"
+        ))));
+        assert!(in_unix_anydesk_folder(&parts(Path::new(
+            "home/u/.anydesk_ad_abc/connection_trace.txt"
+        ))));
         assert_eq!(
             user("C/Users/lab/AppData/Roaming/AnyDesk/ad.trace").as_deref(),
             Some("lab")
