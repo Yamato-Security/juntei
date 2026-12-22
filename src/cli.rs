@@ -743,7 +743,7 @@ pub enum FileCommands {
     )]
     DefenderHistory(DefenderHistoryOptions),
 
-    /// Parse Defender protection and detection logs (MPLog-*.log and MPDetection-*.log)
+    /// Parse Defender MPLog and MPDetection logs
     #[command(
         name = "defender-logs",
         author = AUTHOR,

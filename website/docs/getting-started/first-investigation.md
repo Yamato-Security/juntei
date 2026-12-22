@@ -21,6 +21,7 @@ Many commands print a concise summary when no output file is requested:
 juntei parse-file prefetch -d evidence/
 juntei parse-registry shimcache -d evidence/
 juntei parse-file defender-history -d evidence/
+juntei parse-file defender-logs -d evidence/
 juntei parse-file defender-quarantine -d evidence/
 ```
 

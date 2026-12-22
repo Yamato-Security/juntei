@@ -42,6 +42,7 @@ tools. See [ESE Log Replay](ese-recover.md).
 | Command | Input artifact | Detailed guide |
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender Detection History](../artifacts/defender-history.md) |
+| `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender Protection Logs](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender quarantine tree or entry | [Defender Quarantine](../artifacts/defender-quarantine.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Group Policy files](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |

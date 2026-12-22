@@ -260,6 +260,14 @@ maintained fork of Sootmark's
 format by the parser's test tooling is decoded consistently by the independent
 `dissect.target` quarantine reader.
 
+## Microsoft Defender protection logs
+
+`parse-file defender-logs` reads the logs with the same parser's `read_mplog`. On
+DFIRArtifactMuseum's three public protection logs, the parser reads every row Intrinsec's
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) reads, and the entries it misses. Juntei's
+tests count the entries of each kind in the logs' own text and check that every value the parser
+reads is in a column or in `Details`.
+
 ## Remote access tool logs
 
 `parse-file remote-access` reads the tools' text logs itself. AnyDesk 9.8.3 on Windows 11 and
