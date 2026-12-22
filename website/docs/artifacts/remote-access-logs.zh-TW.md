@@ -146,11 +146,11 @@ Juntei 會依檔案與行的順序，為每個事件寫入一筆記錄。使用 
 | `Time` | 事件的時間：工具寫入 UTC 或時區偏移時為 UTC（RFC 3339，以 `Z` 結尾），兩者皆未寫入時為不含時區偏移的本機時間；沒有完整日期（Splashtop 的 `SPLog.txt`）、完全沒有時間（ScreenConnect 的 `user.config`）或無法分辨日與月（Atera）時則為空。精確度與寫入的相同。 |
 | `EndTime` | TeamViewer 連線清單中連線的結束時間（UTC）。 |
 | `TimeWritten` | 記錄檔所寫的原樣日期與時間。 |
-| `TimeZone` | `Time` 的產生方式：`UTC`、寫入的時區偏移（例如 `+09:00`）、`Local` 或 `Local (no year)`。 |
+| `TimeZone` | `Time` 的產生方式：`UTC`、寫入的時區偏移（例如 `+09:00`）、`Local` 或 `Local (no year)`。 若偏移量無效，`Time` 會留空，詳見 `Problems`。 |
 | `Tool` | `AnyDesk`、`TeamViewer`、`Splashtop`、`RustDesk`、`Atera` 或 `ScreenConnect`。 |
 | `EventType` | `Connection`、`ConnectionRequest`、`ConnectionAccepted`、`SessionRequest`、`SessionStart`、`SessionEnd`、`Participant`、`ParticipantRemoved`、`RemoteID`、`RemoteAddress`、`RemoteInfo`、`LocalID`、`LocalAddress`、`Authentication`、`AuthenticationFailed`、`FileTransfer`、`CommandLine`、`Command`、`CommandOutput`、`WorkingDirectory`、`Setting`，或使用 `--all-lines` 時的 `Line`。 |
 | `Direction` | 記錄檔有說明時，從寫入記錄檔的一方來看的 `Incoming` 或 `Outgoing`。 |
-| `RemoteID` | 對方的 AnyDesk 或 TeamViewer ID。在 AnyDesk 的 `RemoteAddress` 上，則是同一處理程序先前寫入的 ID。 |
+| `RemoteID` | 對方的 AnyDesk 或 TeamViewer ID。對於 AnyDesk 的 `RemoteAddress`，只會使用同一處理程序和執行緒中緊接在前的 ID 一次。若有記錄纖程，也必須相同。 |
 | `RemoteName` | 對方自己提供的名稱：電腦名稱、TeamViewer 帳戶名稱或 Splashtop 顯示名稱。ScreenConnect 則為中繼主機。 |
 | `RemoteAddress` | 對方的位址與連接埠，依寫入的原樣。 |
 | `LocalID` | 從同一記錄檔先前各行取得的這台電腦的 AnyDesk 或 TeamViewer ID。 |
@@ -163,7 +163,7 @@ Juntei 會依檔案與行的順序，為每個事件寫入一筆記錄。使用 
 | `File` | 傳輸的檔案或資料夾、Atera 的工作資料夾，或 ScreenConnect 的 `SendFilesDirectory`，依寫入的原樣。 |
 | `FileAction` | 檔案發生了什麼事，例如 `download start`、`upload finish`、`prepare`、`send`、`write` 或 `upload completed`。 |
 | `Detail` | 事件的其餘內容：中繼伺服器、指紋、作業系統或版本、工作階段關閉的原因、傳輸方式與大小、命令列、Atera 的命令或其輸出、ScreenConnect 的設定。 |
-| `Message` | 依寫入原樣的該行，以及接續它的後續各行。 |
+| `Message` | 含接續行的原始記錄。若 ScreenConnect 有多個中繼站，`Setting` 會保留該設定的完整 XML，每筆 `RemoteAddress` 則保留各自的主機與位址對應。 |
 | `Log` | 該工具的哪一份記錄檔：`connection_trace`、`file_transfer_trace`、`trace`、`Connections_incoming`、`Connections`、`Logfile`、`SPLog`、`FTCLog`、`log`、`package log` 或 `user.config`。 |
 | `SourceFile` | 讀取的檔案，為相對於輸入目錄的路徑；使用 `-f` 時則為其檔名。 |
 | `Line` | 該行在檔案中的行號；`user.config` 則為該設定開始的行。 |

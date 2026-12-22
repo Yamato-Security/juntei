@@ -165,11 +165,11 @@ TeamViewer เขียนต่อจากบรรทัด `Start:` แต�
 | `Time` | เวลาของเหตุการณ์: เป็น UTC (RFC 3339 ลงท้ายด้วย `Z`) เมื่อเครื่องมือเขียนเป็น UTC หรือเขียนออฟเซ็ตไว้ เป็นเวลาท้องถิ่นที่ไม่มีออฟเซ็ตเมื่อไม่ได้เขียนทั้งสองอย่าง หรือว่างเปล่าเมื่อไม่มีวันที่แบบเต็ม (`SPLog.txt` ของ Splashtop) ไม่มีเวลาเลย (`user.config` ของ ScreenConnect) หรือแยกวันออกจากเดือนไม่ได้ (Atera) ความละเอียดเป็นไปตามที่เขียนไว้ |
 | `EndTime` | เวลาสิ้นสุดของการเชื่อมต่อ สำหรับรายการการเชื่อมต่อของ TeamViewer (UTC) |
 | `TimeWritten` | วันที่และเวลาตรงตามที่ล็อกเขียนไว้ |
-| `TimeZone` | `Time` ได้มาอย่างไร: `UTC`, ออฟเซ็ตที่เขียนไว้ เช่น `+09:00`, `Local` หรือ `Local (no year)` |
+| `TimeZone` | `Time` ได้มาอย่างไร: `UTC`, ออฟเซ็ตที่เขียนไว้ เช่น `+09:00`, `Local` หรือ `Local (no year)` หากค่าออฟเซตไม่ถูกต้อง `Time` จะว่าง ดู `Problems` |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` หรือ `ScreenConnect` |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting` หรือ `Line` เมื่อใช้ `--all-lines` |
 | `Direction` | `Incoming` หรือ `Outgoing` นับจากฝั่งที่เขียนล็อก เมื่อล็อกระบุไว้ |
-| `RemoteID` | AnyDesk ID หรือ TeamViewer ID ของอีกฝั่ง สำหรับ `RemoteAddress` ของ AnyDesk คือ ID ที่โปรเซสเดียวกันเขียนไว้ก่อนหน้า |
+| `RemoteID` | ID ของ AnyDesk หรือ TeamViewer ฝั่งตรงข้าม สำหรับ `RemoteAddress` ของ AnyDesk นั้น Juntei จะใช้ ID ก่อนหน้าจากโพรเซสและเธรดเดียวกันเพียงครั้งเดียว หากมีการบันทึกไฟเบอร์ไว้ ไฟเบอร์ก็ต้องตรงกันด้วย |
 | `RemoteName` | ชื่อของอีกฝั่งตามที่อีกฝั่งให้มา: ชื่อคอมพิวเตอร์ ชื่อบัญชี TeamViewer หรือชื่อที่แสดงของ Splashtop สำหรับ ScreenConnect คือโฮสต์ relay |
 | `RemoteAddress` | ที่อยู่และพอร์ตของอีกฝั่ง ตามที่เขียนไว้ |
 | `LocalID` | AnyDesk ID หรือ TeamViewer ID ของคอมพิวเตอร์เครื่องนี้ จากบรรทัดก่อนหน้าในล็อกเดียวกัน |
@@ -182,7 +182,7 @@ TeamViewer เขียนต่อจากบรรทัด `Start:` แต�
 | `File` | ไฟล์หรือโฟลเดอร์ของการถ่ายโอน โฟลเดอร์ทำงานของ Atera หรือ `SendFilesDirectory` ของ ScreenConnect ตามที่เขียนไว้ |
 | `FileAction` | สิ่งที่เกิดขึ้นกับไฟล์นั้น เช่น `download start`, `upload finish`, `prepare`, `send`, `write` หรือ `upload completed` |
 | `Detail` | ส่วนที่เหลือของเหตุการณ์: relay, fingerprint, ระบบปฏิบัติการหรือเวอร์ชัน, เหตุผลที่เซสชันปิดลง, วิธีและขนาดของการถ่ายโอน, บรรทัดคำสั่ง, คำสั่งของ Atera หรือเอาต์พุตของคำสั่งนั้น, การตั้งค่าของ ScreenConnect |
-| `Message` | บรรทัดตามที่เขียนไว้ พร้อมบรรทัดถัดไปที่ต่อเนื่องจากบรรทัดนั้น |
+| `Message` | รายการเดิมพร้อมบรรทัดต่อเนื่อง หาก ScreenConnect มีรีเลย์หลายตัว `Setting` จะเก็บรายการ XML ฉบับเต็ม ส่วน `RemoteAddress` แต่ละรายการจะเก็บคู่โฮสต์และที่อยู่ของตัวเอง |
 | `Log` | ล็อกใดของเครื่องมือ: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` หรือ `user.config` |
 | `SourceFile` | ไฟล์ที่อ่าน เป็นพาธสัมพัทธ์จากไดเรกทอรีอินพุต หรือชื่อไฟล์เมื่อใช้ `-f` |
 | `Line` | หมายเลขบรรทัดในไฟล์ สำหรับ `user.config` คือบรรทัดที่การตั้งค่านั้นเริ่มต้น |

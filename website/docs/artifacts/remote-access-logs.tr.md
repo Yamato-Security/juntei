@@ -172,11 +172,11 @@ belirtir. Geçerli UTF-8 veya UTF-16 olmayan bir dosya, geçersiz baytları değ
 | `Time` | Olayın zamanı: araç UTC veya bir ofset yazıyorsa UTC (RFC 3339, `Z` ile biten), ikisini de yazmıyorsa ofsetsiz yerel saat; tam tarih yoksa (Splashtop'un `SPLog.txt` dosyası), hiç zaman bilgisi yoksa (ScreenConnect'in `user.config` dosyası) veya gün aydan ayırt edilemiyorsa (Atera) boş. Hassasiyet, yazılan hassasiyettir. |
 | `EndTime` | TeamViewer'ın bağlantı listelerinde bağlantının bitişi (UTC). |
 | `TimeWritten` | Tarih ve saat, tam olarak günlüğün yazdığı biçimde. |
-| `TimeZone` | `Time` değerinin nasıl elde edildiği: `UTC`, `+09:00` gibi yazılmış bir ofset, `Local` veya `Local (no year)`. |
+| `TimeZone` | `Time` değerinin nasıl elde edildiği: `UTC`, `+09:00` gibi yazılmış bir ofset, `Local` veya `Local (no year)`. Zaman farkı geçersizse `Time` boş kalır. Bkz. `Problems`. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` veya `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting` veya `--all-lines` ile `Line`. |
 | `Direction` | Günlük belirtiyorsa, günlüğü yazan tarafa göre `Incoming` veya `Outgoing`. |
-| `RemoteID` | Karşı tarafın AnyDesk veya TeamViewer kimliği. Bir AnyDesk `RemoteAddress` kaydında, aynı sürecin ondan önce yazdığı kimlik. |
+| `RemoteID` | Karşı tarafın AnyDesk veya TeamViewer kimliği. Juntei, AnyDesk `RemoteAddress` kaydı için aynı işlem ve iş parçacığındaki bir önceki kimliği yalnızca bir kez kullanır. Kaydedilmişse fiber da eşleşmelidir. |
 | `RemoteName` | Karşı tarafın bildirdiği şekliyle adı: bir bilgisayar adı, bir TeamViewer hesap adı veya bir Splashtop görünen adı. ScreenConnect için aktarma sunucusu. |
 | `RemoteAddress` | Karşı tarafın adresi ve bağlantı noktası, yazıldığı gibi. |
 | `LocalID` | Bu bilgisayarın AnyDesk veya TeamViewer kimliği; aynı günlükteki önceki satırlardan alınır. |
@@ -189,7 +189,7 @@ belirtir. Geçerli UTF-8 veya UTF-16 olmayan bir dosya, geçersiz baytları değ
 | `File` | Bir aktarımın dosyası veya klasörü, Atera'nın çalışma klasörü ya da ScreenConnect'in `SendFilesDirectory` değeri, yazıldığı gibi. |
 | `FileAction` | Dosyaya ne olduğu; örneğin `download start`, `upload finish`, `prepare`, `send`, `write` veya `upload completed`. |
 | `Detail` | Olayın geri kalanı: aktarma sunucusu, bir parmak izi, işletim sistemi veya sürüm, bir oturumun neden kapandığı, aktarım yöntemi ve boyutu, komut satırı, bir Atera komutu veya çıktısı, bir ScreenConnect ayarı. |
-| `Message` | Yazıldığı gibi satır; onu sürdüren sonraki satırlarla birlikte. |
+| `Message` | Devam satırlarıyla birlikte özgün kayıt. Birden fazla ScreenConnect aktarıcısı olduğunda `Setting` XML kaydının tamamını, her `RemoteAddress` ise kendi ana bilgisayar ve adres eşlemesini saklar. |
 | `Log` | Aracın hangi günlüğü olduğu: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` veya `user.config`. |
 | `SourceFile` | Okunan dosya; girdi dizinine göre göreli yolu veya `-f` ile yalnızca adı. |
 | `Line` | Satırın dosyadaki numarası; `user.config` için ayarın başladığı satır. |

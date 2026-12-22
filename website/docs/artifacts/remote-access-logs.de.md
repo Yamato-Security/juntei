@@ -164,11 +164,11 @@ ungültigen Bytes gelesen, und `Problems` vermerkt dies.
 | `Time` | Die Zeit des Ereignisses: UTC (RFC 3339, endet auf `Z`), wenn das Tool UTC oder einen Offset schreibt, eine Ortszeit ohne Offset, wenn es keines von beiden schreibt, oder leer, wenn kein vollständiges Datum (`SPLog.txt` von Splashtop) oder überhaupt keine Zeit (`user.config` von ScreenConnect) vorliegt oder sich Tag und Monat nicht unterscheiden lassen (Atera). Die Genauigkeit ist die geschriebene. |
 | `EndTime` | Das Ende der Verbindung, bei den Verbindungslisten von TeamViewer (UTC). |
 | `TimeWritten` | Datum und Uhrzeit genau so, wie das Protokoll sie schreibt. |
-| `TimeZone` | Wie `Time` gebildet wurde: `UTC`, ein geschriebener Offset wie `+09:00`, `Local` oder `Local (no year)`. |
+| `TimeZone` | Wie `Time` gebildet wurde: `UTC`, ein geschriebener Offset wie `+09:00`, `Local` oder `Local (no year)`. Bei ungültigem UTC-Versatz bleibt `Time` leer. Siehe `Problems`. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` oder `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting` oder `Line` mit `--all-lines`. |
 | `Direction` | `Incoming` oder `Outgoing`, aus Sicht der Seite, die das Protokoll geschrieben hat, sofern das Protokoll es angibt. |
-| `RemoteID` | Die AnyDesk- oder TeamViewer-ID der Gegenstelle. Bei einem AnyDesk-Ereignis `RemoteAddress` die ID, die derselbe Prozess davor geschrieben hat. |
+| `RemoteID` | Die AnyDesk- oder TeamViewer-ID der Gegenstelle. Für `RemoteAddress` verwendet Juntei die unmittelbar vorherige AnyDesk-ID desselben Prozesses und Threads nur einmal. Falls eine Fiber protokolliert wurde, muss auch sie übereinstimmen. |
 | `RemoteName` | Der Name der Gegenstelle, wie sie ihn angegeben hat: ein Computername, ein TeamViewer-Kontoname oder ein Splashtop-Anzeigename. Bei ScreenConnect der Relay-Host. |
 | `RemoteAddress` | Adresse und Port der Gegenstelle, wie geschrieben. |
 | `LocalID` | Die AnyDesk- oder TeamViewer-ID dieses Computers, aus den vorangehenden Zeilen desselben Protokolls. |
@@ -181,7 +181,7 @@ ungültigen Bytes gelesen, und `Problems` vermerkt dies.
 | `File` | Die Datei oder der Ordner einer Übertragung, der Arbeitsordner von Atera oder `SendFilesDirectory` von ScreenConnect, wie geschrieben. |
 | `FileAction` | Was mit ihr geschah, etwa `download start`, `upload finish`, `prepare`, `send`, `write` oder `upload completed`. |
 | `Detail` | Der Rest des Ereignisses: das Relay, ein Fingerabdruck, das Betriebssystem oder die Version, der Grund für das Schließen einer Sitzung, Übertragungsmethode und -größe, die Befehlszeile, ein Atera-Befehl oder seine Ausgabe, eine ScreenConnect-Einstellung. |
-| `Message` | Die Zeile wie geschrieben, mit allen folgenden Zeilen, die sie fortsetzen. |
+| `Message` | Der Originaleintrag mit Fortsetzungszeilen. Bei mehreren ScreenConnect-Relays enthält `Setting` den vollständigen XML-Eintrag und jede Zeile vom Typ `RemoteAddress` die jeweilige Zuordnung. |
 | `Log` | Welches der Protokolle des Tools: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` oder `user.config`. |
 | `SourceFile` | Die gelesene Datei, relativ zum Eingabeverzeichnis, oder ihr Name bei `-f`. |
 | `Line` | Die Nummer der Zeile in der Datei; bei `user.config` die Zeile, in der die Einstellung beginnt. |

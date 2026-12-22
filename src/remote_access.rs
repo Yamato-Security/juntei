@@ -14,7 +14,8 @@
 //! `parse-file remote-access`: the text logs remote access tools write on the computer they run
 //! on. AnyDesk (`connection_trace.txt`, `file_transfer_trace.txt` and its `*.trace` logs),
 //! TeamViewer (`Connections_incoming.txt`, `Connections.txt` and `TeamViewer*_Logfile.log`),
-//! Splashtop Streamer (`SPLog.txt` and `FTCLog.txt`) and RustDesk (the logs in its `log` folder).
+//! Splashtop Streamer (`SPLog.txt` and `FTCLog.txt`), RustDesk (its `log` folder), Atera
+//! (`AgentPackage*` logs) and ScreenConnect client settings (`user.config`).
 //!
 //! One record per event: a connection, a session request, the other side's ID, name or address,
 //! an authentication, a file transfer, a session's end. With `--all-lines` every other line of the
@@ -109,7 +110,8 @@ impl Kind {
 /// `ad.trace`, `ad_svc.trace`, `ad_<name>.trace`, `anydesk.trace` and their `.old` copies.
 fn is_anydesk_trace(lower: &str) -> bool {
     let name = lower.strip_suffix(".old").unwrap_or(lower);
-    name.ends_with(".trace") && (name.starts_with("ad") || name.starts_with("anydesk"))
+    matches!(name, "ad.trace" | "anydesk.trace")
+        || (name.starts_with("ad_") && name.ends_with(".trace"))
 }
 
 /// `TeamViewer15_Logfile.log`, `TeamViewer15_Logfile_OLD.log`, `TeamViewer_Logfile.log`.
@@ -126,8 +128,20 @@ fn starts_with_ignore_case(text: &str, prefix: &str) -> bool {
         .is_some_and(|start| start.eq_ignore_ascii_case(prefix))
 }
 
+/// Avoid splitting and allocating every component of unrelated files in disk images.
+fn log_extension(name: &str) -> bool {
+    name.rsplit_once('.').is_some_and(|(_, ext)| {
+        ["txt", "log", "trace", "old", "config"]
+            .iter()
+            .any(|e| ext.eq_ignore_ascii_case(e))
+    })
+}
+
 /// Which remote access log a file is, by its name and, for common names, its folders.
 pub(crate) fn log_of(path: &Path) -> Option<Kind> {
+    if !log_extension(&path.file_name()?.to_string_lossy()) {
+        return None;
+    }
     let parts = parts(path);
     let (name, folders) = parts.split_last()?;
     let lower = name.to_ascii_lowercase();
@@ -171,10 +185,35 @@ pub(crate) fn is_log_path(path: &Path) -> bool {
 /// The nearest such folder to the file counts: the path can start in another profile, such as
 /// the examiner's, where the evidence is stored.
 fn profile_user(parts: &[String]) -> Option<String> {
-    let at = parts.iter().rposition(|p| {
-        p.eq_ignore_ascii_case("AppData") || p.to_ascii_lowercase().starts_with(".anydesk")
-    })?;
-    at.checked_sub(1).map(|i| parts[i].clone())
+    let (_, folders) = parts.split_last()?;
+    let (last, parents) = folders.split_last()?;
+    if anydesk_home(last) {
+        return parents.last().cloned();
+    }
+    let at = parents
+        .iter()
+        .rposition(|p| p.eq_ignore_ascii_case("AppData"))?;
+    // A machine-wide log extracted under the examiner's AppData\Local\Temp must not
+    // be attributed to the examiner. Respect the evidence's own drive layout.
+    if folders[at + 1..].iter().any(|part| {
+        [
+            "ProgramData",
+            "Program Files",
+            "Program Files (x86)",
+            "Windows",
+            "Users",
+            "Temp",
+        ]
+        .iter()
+        .any(|name| part.eq_ignore_ascii_case(name))
+    }) {
+        return None;
+    }
+    at.checked_sub(1).map(|i| parents[i].clone())
+}
+
+fn anydesk_home(folder: &str) -> bool {
+    folder.eq_ignore_ascii_case(".anydesk") || starts_with_ignore_case(folder, ".anydesk_ad_")
 }
 
 /// Linux and macOS AnyDesk folders: their `connection_trace.txt` and `file_transfer_trace.txt`
@@ -184,7 +223,7 @@ fn profile_user(parts: &[String]) -> Option<String> {
 fn in_unix_anydesk_folder(parts: &[String]) -> bool {
     let folders = &parts[..parts.len().saturating_sub(1)];
     match folders {
-        [.., parent] if parent.to_ascii_lowercase().starts_with(".anydesk") => true,
+        [.., parent] if anydesk_home(parent) => true,
         [.., grandparent, parent] => {
             grandparent.eq_ignore_ascii_case("etc") && parent.eq_ignore_ascii_case("anydesk")
         }
@@ -220,21 +259,14 @@ impl Source {
 /// The logs under `dir`, in path order. The folders are looked for in the absolute path, so that
 /// `-d` given a `RustDesk` or `TeamViewer` folder finds its logs too.
 fn find_logs(dir: &Path) -> Vec<Source> {
-    util::find_files(dir, |name| {
-        let lower = name.to_ascii_lowercase();
-        lower.ends_with(".txt")
-            || lower.ends_with(".log")
-            || lower.ends_with(".trace")
-            || lower.ends_with(".old")
-            || lower.ends_with(".config")
-    })
-    .into_iter()
-    .filter_map(|path| {
-        let log = log_of(&std::path::absolute(&path).unwrap_or(path.clone()))?;
-        let shown = parts(path.strip_prefix(dir).unwrap_or(&path)).join("/");
-        Some(Source::new(path, shown, log))
-    })
-    .collect()
+    util::find_files(dir, log_extension)
+        .into_iter()
+        .filter_map(|path| {
+            let log = log_of(&std::path::absolute(&path).unwrap_or(path.clone()))?;
+            let shown = parts(path.strip_prefix(dir).unwrap_or(&path)).join("/");
+            Some(Source::new(path, shown, log))
+        })
+        .collect()
 }
 
 // --- text ----------------------------------------------------------------------------------
@@ -257,22 +289,21 @@ fn decode(data: &[u8]) -> (String, Option<String>) {
     utf8(data)
 }
 
-/// Text without a byte order mark is UTF-16LE when its first characters are: a zero byte after
-/// every character of the Latin script these logs start with, and none before.
+/// Detect the ASCII prefix (or a date) in a BOM-less UTF-16LE log. Non-Latin
+/// names in the rest of the line need not have zero high bytes.
 fn looks_utf16le(data: &[u8]) -> bool {
-    let head = &data[..data.len().min(512) & !1];
-    if head.len() < 4 {
-        return false;
+    let mut run = 0;
+    for &[byte, high] in data[..data.len().min(512)].as_chunks::<2>().0 {
+        if high == 0 && (byte.is_ascii_graphic() || byte.is_ascii_whitespace()) {
+            run += 1;
+            if run == 8 {
+                return true;
+            }
+        } else {
+            run = 0;
+        }
     }
-    let pairs = head.len() / 2;
-    let odd_zeros = head
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .filter(|c| c[1] == 0 && c[0] != 0)
-        .count();
-    let even_zeros = head.as_chunks::<2>().0.iter().filter(|c| c[0] == 0).count();
-    odd_zeros * 10 >= pairs * 9 && even_zeros == 0
+    false
 }
 
 fn utf8(data: &[u8]) -> (String, Option<String>) {
@@ -393,15 +424,24 @@ impl Written {
 fn parse_offset(text: &str) -> Option<i32> {
     let text = text.trim();
     let rest = text.strip_prefix("UTC").unwrap_or(text);
-    if rest.is_empty() {
+    if text == "UTC" {
         return Some(0);
     }
-    let sign = match rest.as_bytes()[0] {
+    let sign = match rest.as_bytes().first()? {
         b'+' => 1,
         b'-' => -1,
         _ => return None,
     };
     let (hours, minutes) = rest[1..].split_once(':').unwrap_or((&rest[1..], "0"));
+    if hours.len() > 2
+        || minutes.len() > 2
+        || !hours
+            .bytes()
+            .chain(minutes.bytes())
+            .all(|b| b.is_ascii_digit())
+    {
+        return None;
+    }
     let hours: i32 = hours.parse().ok()?;
     let minutes: i32 = minutes.parse().ok()?;
     if hours > 23 || minutes > 59 {
@@ -455,6 +495,26 @@ impl Event {
         self.time = at.map(|w| w.time(zone)).unwrap_or_default();
         self.zone = Some(zone);
         self
+    }
+
+    /// A corrupt explicit offset is not evidence of local wall time. Keep
+    /// the written value but do not let --assume-offset manufacture a timestamp.
+    fn with_offset(self, written: &str, at: Option<&Written>, offset: Option<&str>) -> Self {
+        match offset {
+            None => self.timed(written, at, Zone::Local),
+            Some(raw) => match parse_offset(raw) {
+                Some(seconds) => self.timed(written, at, Zone::Offset(seconds)),
+                None => {
+                    let mut event = self;
+                    event.time_written = written.to_owned();
+                    event.problems.push(format!(
+                        "Invalid UTC offset: {}",
+                        raw.chars().take(32).collect::<String>()
+                    ));
+                    event
+                }
+            },
+        }
     }
 }
 
@@ -696,11 +756,19 @@ static AD_TRANSFER: LazyLock<Regex> = LazyLock::new(|| {
 static AD_COMMAND_LINE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^Command Line params: (?P<args>.*?)\s*$").unwrap());
 
+fn anydesk_context(fields: &str) -> Option<(&str, &str, Option<&str>)> {
+    let mut ids = fields
+        .split_ascii_whitespace()
+        .filter(|s| s.bytes().all(|b| b.is_ascii_digit()));
+    Some((ids.next()?, ids.next()?, ids.next()))
+}
+
 fn anydesk_trace(text: &str, all: bool) -> Parsed {
     let mut parsed = Parsed::default();
     let mut own_id = String::new();
-    // The other side's ID AnyDesk wrote last in each process, for the address line after it.
-    let mut remote_by_process: HashMap<String, String> = HashMap::new();
+    // Several sockets can share a process. Only pair consecutive ID/address
+    // messages from the same process, thread and (when present) fiber.
+    let mut pending_ids = HashMap::new();
     for (number, line) in lines(text) {
         if line.trim().is_empty() {
             continue;
@@ -712,11 +780,8 @@ fn anydesk_trace(text: &str, all: bool) -> Parsed {
         parsed.lines += 1;
         let written = format!("{} {}", &c["date"], &c["time"]);
         let at = ymd(&c["date"]).and_then(|d| Written::new(d, &c["time"]));
-        let process = c["fields"]
-            .split_whitespace()
-            .find(|f| f.bytes().all(|b| b.is_ascii_digit()))
-            .unwrap_or_default()
-            .to_owned();
+        let context = c.name("fields").and_then(|m| anydesk_context(m.as_str()));
+        let pending = context.and_then(|key| pending_ids.remove(&key));
         let message = c["message"].trim_end();
         let mut e = Event::at(number, line).timed(&written, at.as_ref(), Zone::Utc);
         if let Some(m) = AD_INCOMING_REQUEST.captures(message) {
@@ -754,11 +819,13 @@ fn anydesk_trace(text: &str, all: bool) -> Parsed {
             e.event = "RemoteID";
             e.remote_id = m["id"].to_owned();
             e.detail = format!("FPR {}", &m["fpr"]);
-            remote_by_process.insert(process.clone(), e.remote_id.clone());
+            if let Some(key) = context {
+                pending_ids.insert(key, e.remote_id.clone());
+            }
         } else if let Some(m) = AD_LOGGED_IN.captures(message) {
             e.event = "RemoteAddress";
             e.remote_address = m["address"].to_owned();
-            e.remote_id = remote_by_process.get(&process).cloned().unwrap_or_default();
+            e.remote_id = pending.unwrap_or_default();
             e.detail = format!("relay {}", &m["relay"]);
         } else if let Some(m) = AD_PEER.captures(message) {
             e.event = "RemoteAddress";
@@ -829,7 +896,7 @@ fn anydesk_trace(text: &str, all: bool) -> Parsed {
 static TV_LIST_TIME: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^(?P<d>\d{2})-(?P<m>\d{2})-(?P<y>\d{4}) (?P<time>\d{2}:\d{2}:\d{2})$").unwrap()
 });
-static TV_LIST_SPLIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\t| {2,}").unwrap());
+static TV_LIST_SPLIT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r" {2,}").unwrap());
 
 /// `Connections_incoming.txt` (`ID, name, start, end, local user, type, connection ID`) and
 /// `Connections.txt` (the same without the name), tab separated or aligned with spaces. The
@@ -852,21 +919,35 @@ fn teamviewer_list(text: &str, incoming: bool, all: bool) -> Parsed {
         if line.trim().is_empty() {
             continue;
         }
-        let fields: Vec<&str> = TV_LIST_SPLIT
-            .split(line.trim())
-            .map(str::trim)
-            .filter(|f| !f.is_empty())
-            .collect();
-        let Some(start_at) = fields
-            .iter()
-            .position(|f| date(f).is_some())
-            .filter(|&i| i >= 1)
-        else {
+        // A tab separates columns even if the username or connection type
+        // is empty. Spaces inside a tab-delimited display name are literal.
+        let tabbed = line.trim_end().contains('\t');
+        let fields: Vec<_> = if tabbed {
+            line.split('\t').map(str::trim).collect()
+        } else {
+            TV_LIST_SPLIT.split(line.trim()).map(str::trim).collect()
+        };
+        // In tab-delimited records the display name may look like a date,
+        // or the start may be corrupt. Never shift the end into the start.
+        // Space-padded lists can collapse a blank name to no column at all.
+        let expected = if incoming { 2 } else { 1 };
+        let start_at = if tabbed && fields.len() >= expected + 5 {
+            if !TV_LIST_TIME.is_match(fields[expected])
+                && !TV_LIST_TIME.is_match(fields[expected + 1])
+            {
+                parsed.continued(all, number, line);
+                continue;
+            }
+            expected
+        } else if let Some(pos) = fields.iter().skip(1).position(|f| TV_LIST_TIME.is_match(f)) {
+            pos + 1
+        } else {
             parsed.continued(all, number, line);
             continue;
         };
         parsed.lines += 1;
-        let (written, start) = date(fields[start_at]).unwrap();
+        let written = fields[start_at];
+        let start = date(written).and_then(|(_, at)| at);
         let mut e = Event {
             event: "Connection",
             direction: if incoming { "Incoming" } else { "Outgoing" },
@@ -874,16 +955,27 @@ fn teamviewer_list(text: &str, incoming: bool, all: bool) -> Parsed {
             remote_name: fields[1..start_at].join(" "),
             ..Event::at(number, line)
         }
-        .timed(&written, start.as_ref(), Zone::Utc);
-        let mut rest = fields[start_at + 1..].iter();
-        let mut next = rest.next();
-        if let Some((_, end)) = next.and_then(|f| date(f)) {
-            e.end_time = end.map(|w| w.time(Zone::Utc)).unwrap_or_default();
-            next = rest.next();
+        .timed(written, start.as_ref(), Zone::Utc);
+        let mut rest = &fields[start_at + 1..];
+        if let Some((written_end, end)) = rest.first().and_then(|field| date(field)) {
+            if let Some(end) = end {
+                e.end_time = end.time(Zone::Utc);
+            } else {
+                e.problems
+                    .push(format!("Not a valid end date and time: {written_end}"));
+            }
+            rest = &rest[1..];
+        } else if rest.len() >= 4 && (rest[0].is_empty() || !rest[3].is_empty()) {
+            // A missing/damaged end time still occupies a column.
+            if !rest[0].is_empty() {
+                e.problems
+                    .push(format!("Not a valid end date and time: {}", rest[0]));
+            }
+            rest = &rest[1..];
         }
-        e.local_user = next.map(|f| (*f).to_owned()).unwrap_or_default();
-        e.connection_type = rest.next().map(|f| (*f).to_owned()).unwrap_or_default();
-        e.connection_id = rest.next().map(|f| (*f).to_owned()).unwrap_or_default();
+        e.local_user = rest.first().copied().unwrap_or_default().to_owned();
+        e.connection_type = rest.get(1).copied().unwrap_or_default().to_owned();
+        e.connection_id = rest.get(2).copied().unwrap_or_default().to_owned();
         if start.is_none() {
             e.problems
                 .push(format!("Not a valid date and time: {written}"));
@@ -939,24 +1031,18 @@ fn teamviewer_log(text: &str, all: bool) -> Parsed {
     // The offsets the `Start:` lines write, by line number: a line takes the offset of the
     // `Start:` line before it, or of the first one when it is above them all. Every process of
     // TeamViewer on a computer writes the same zone, so lines of other processes take it too.
-    let starts: Vec<(usize, Option<i32>)> = lines(text)
+    let starts: Vec<_> = lines(text)
         .filter_map(|(number, line)| {
-            TV_START.captures(line).map(|c| {
-                (
-                    number,
-                    c.name("zone").and_then(|z| parse_offset(z.as_str())),
-                )
-            })
+            TV_START
+                .captures(line.trim())
+                .map(|c| (number, c.name("zone").map(|z| z.as_str())))
         })
         .collect();
-    let zone_at = |number: usize| -> Zone {
-        let found = starts
-            .iter()
-            .rev()
-            .find(|(at, _)| *at < number)
-            .or_else(|| starts.first())
-            .and_then(|(_, offset)| *offset);
-        found.map_or(Zone::Local, Zone::Offset)
+    let offset_at = |number| {
+        let i = starts.partition_point(|(at, _)| *at < number);
+        starts
+            .get(i.saturating_sub(1))
+            .and_then(|&(_, offset)| offset)
     };
     let mut parsed = Parsed::default();
     let mut own_id = String::new();
@@ -979,7 +1065,7 @@ fn teamviewer_log(text: &str, all: bool) -> Parsed {
             .ok()
             .and_then(|d| Written::new(d, &c["time"]));
         let message = c.name("message").map_or("", |m| m.as_str());
-        let mut e = Event::at(number, line).timed(&written, at.as_ref(), zone_at(number));
+        let mut e = Event::at(number, line).with_offset(&written, at.as_ref(), offset_at(number));
         // A participant is this computer when its ID is the one TeamViewer logged in with.
         let participant = |e: &mut Event, id: &str, own: &str| {
             if !own.is_empty() && id == own {
@@ -1070,11 +1156,10 @@ static SP_LINE: LazyLock<Regex> = LazyLock::new(|| {
     )
     .unwrap()
 });
-static SP_CONNECTED: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"client connected from (?P<address>[0-9A-Fa-f:.]+[0-9A-Fa-f])").unwrap()
-});
+static SP_CONNECTED: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"client connected from (?P<address>[^\s,;)]+)").unwrap());
 static SP_PUBLIC_IP: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"Got client \S+ public IP (?P<address>\S+)").unwrap());
+    LazyLock::new(|| Regex::new(r"Got client \S+ public IP (?P<address>[^\s,;)]+)").unwrap());
 static SP_CAN_CONNECT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"ok, client \((?P<name>[^)]*)\) can connect").unwrap());
 static SP_DISPLAY_NAME: LazyLock<Regex> =
@@ -1087,9 +1172,13 @@ static SP_TRANSFER: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?P<method>OnUploadRequest|OnUploadFileCPRequest|OnDownloadRequest)\b[^=]*=>(?P<json>\{.*\})").unwrap()
 });
 
-/// Loopback connections are Splashtop's own processes talking to each other.
-fn loopback(address: &str) -> bool {
-    address.starts_with("127.") || address == "::1"
+/// Accept an IP address or a complete socket endpoint. An initial run of
+/// hexadecimal letters in a computer name is not an address.
+fn endpoint(address: &str) -> Option<std::net::IpAddr> {
+    address
+        .parse()
+        .ok()
+        .or_else(|| address.parse::<std::net::SocketAddr>().ok().map(|s| s.ip()))
 }
 
 fn splashtop_log(text: &str, all: bool) -> Parsed {
@@ -1105,18 +1194,18 @@ fn splashtop_log(text: &str, all: bool) -> Parsed {
         parsed.lines += 1;
         let message = &c["message"];
         let mut e = Event::at(number, line).timed(&c["when"], None, Zone::NoYear);
-        if let Some(m) = SP_CONNECTED
+        if let Some((m, public)) = SP_CONNECTED
             .captures(message)
-            .filter(|m| !loopback(&m["address"]))
+            .map(|m| (m, false))
+            .or_else(|| SP_PUBLIC_IP.captures(message).map(|m| (m, true)))
+            && endpoint(&m["address"]).is_some_and(|ip| !ip.to_canonical().is_loopback())
         {
             e.event = "RemoteAddress";
             e.direction = "Incoming";
             e.remote_address = m["address"].to_owned();
-        } else if let Some(m) = SP_PUBLIC_IP.captures(message) {
-            e.event = "RemoteAddress";
-            e.direction = "Incoming";
-            e.remote_address = m["address"].to_owned();
-            e.detail = "public IP".into();
+            if public {
+                e.detail = "public IP".into();
+            }
         } else if let Some(m) = SP_CAN_CONNECT.captures(message) {
             e.event = "Authentication";
             e.direction = "Incoming";
@@ -1151,7 +1240,10 @@ fn splashtop_log(text: &str, all: bool) -> Parsed {
                         .into_iter()
                         .find(|f| !f.is_empty())
                         .unwrap_or_default();
-                    let size = text("fileSize");
+                    let size = request
+                        .get("fileSize")
+                        .and_then(Json::as_u64)
+                        .map_or_else(|| text("fileSize"), |n| n.to_string());
                     if !size.is_empty() {
                         e.detail = format!("{size} bytes");
                     }
@@ -1175,7 +1267,7 @@ fn splashtop_log(text: &str, all: bool) -> Parsed {
 /// result, the other side's name and address.
 static FTC_LINE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"^(?P<date>\d{4}-\d{2}-\d{2}) (?P<time>\d{2}:\d{2}:\d{2})[\t ]+(?P<file>.*?)[\t ]+(?P<size>[\d.,]+ ?[KMGT]?B)[\t ]+(?P<way>Upload|Download)[\t ]+(?P<result>\S+)(?:[\t ]+(?P<who>.*?))?(?: \((?P<address>[^()]*)\))?\s*$",
+        r"^(?P<date>\d{4}-\d{2}-\d{2}) (?P<time>\d{2}:\d{2}:\d{2})[\t ]+(?P<file>.*?)[\t ]+(?P<size>[\d.,]+ ?[KMGT]?B)[\t ]+(?P<way>Upload|Download)[\t ]+(?P<result>\S+)(?:[\t ]+(?P<peer>.*?))?\s*$",
     )
     .unwrap()
 });
@@ -1193,6 +1285,12 @@ fn splashtop_file_transfers(text: &str, all: bool) -> Parsed {
         parsed.lines += 1;
         let written = format!("{} {}", &c["date"], &c["time"]);
         let at = ymd(&c["date"]).and_then(|d| Written::new(d, &c["time"]));
+        let peer = c.name("peer").map_or("", |p| p.as_str().trim());
+        let (name, address) = peer
+            .strip_suffix(')')
+            .and_then(|s| s.rsplit_once('('))
+            .filter(|(_, addr)| endpoint(addr).is_some())
+            .unwrap_or((peer, ""));
         let mut e = Event {
             event: "FileTransfer",
             file: c["file"].trim().to_owned(),
@@ -1201,14 +1299,8 @@ fn splashtop_file_transfers(text: &str, all: bool) -> Parsed {
                 c["way"].to_ascii_lowercase(),
                 c["result"].to_ascii_lowercase()
             ),
-            remote_name: c
-                .name("who")
-                .map(|w| w.as_str().trim().to_owned())
-                .unwrap_or_default(),
-            remote_address: c
-                .name("address")
-                .map(|a| a.as_str().to_owned())
-                .unwrap_or_default(),
+            remote_name: name.trim_end().to_owned(),
+            remote_address: address.to_owned(),
             detail: c["size"].to_owned(),
             ..Event::at(number, line)
         }
@@ -1250,9 +1342,8 @@ fn rustdesk_log(text: &str, all: bool) -> Parsed {
         parsed.lines += 1;
         let written = format!("{} {} {}", &c["date"], &c["time"], &c["offset"]);
         let at = ymd(&c["date"]).and_then(|d| Written::new(d, &c["time"]));
-        let zone = parse_offset(&c["offset"]).map_or(Zone::Local, Zone::Offset);
         let message = &c["message"];
-        let mut e = Event::at(number, line).timed(&written, at.as_ref(), zone);
+        let mut e = Event::at(number, line).with_offset(&written, at.as_ref(), Some(&c["offset"]));
         if let Some(m) = RD_OPENED.captures(message) {
             e.event = "RemoteAddress";
             e.direction = "Incoming";
@@ -1296,7 +1387,7 @@ static AT_LINE: LazyLock<Regex> = LazyLock::new(|| {
 static AT_COMMAND: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^Command: (?P<command>.*)$").unwrap());
 static AT_OUTPUT: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^ReadStreamOutputAndWrite Message: (?P<text>.*)$").unwrap());
+    LazyLock::new(|| Regex::new(r"^ReadStreamOutputAndWrite Message: ?(?P<text>.*)$").unwrap());
 static AT_DIRECTORY: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^WorkingDirectory (?P<path>.*)$").unwrap());
 
@@ -1318,10 +1409,13 @@ fn date_order(text: &str) -> DateOrder {
     for (_, line) in lines(text) {
         if let Some(c) = AT_LINE.captures(line)
             && c["c"].len() == 4
+            && c["a"].len() <= 2
         {
-            let (a, b): (u32, u32) = (c["a"].parse().unwrap_or(0), c["b"].parse().unwrap_or(0));
-            day_first |= a > 12;
-            month_first |= b > 12;
+            // A damaged date must not choose the order of every ambiguous date.
+            let valid_day = atera_time(&c, DateOrder::DayFirst).is_ok();
+            let valid_month = atera_time(&c, DateOrder::MonthFirst).is_ok();
+            day_first |= valid_day && !valid_month;
+            month_first |= valid_month && !valid_day;
         }
     }
     match (day_first, month_first) {
@@ -1336,14 +1430,19 @@ fn date_order(text: &str) -> DateOrder {
 fn atera_time(c: &regex::Captures<'_>, order: DateOrder) -> Result<Written, String> {
     let number = |name: &str| c[name].parse::<u32>().unwrap_or(u32::MAX);
     let (a, b, cc) = (number("a"), number("b"), number("c"));
-    let (year, month, day) = if c["a"].len() == 4 {
+    let (year, month, day) = if c["a"].len() == 4 && c["c"].len() <= 2 {
         (a, b, cc)
-    } else if c["c"].len() == 4 {
+    } else if c["c"].len() == 4 && c["a"].len() <= 2 {
         match order {
             DateOrder::DayFirst => (cc, b, a),
             DateOrder::MonthFirst => (cc, a, b),
             DateOrder::Unknown => {
-                return Err("The day and month order is not known: no date in this file has a day after the 12th".into());
+                if NaiveDate::from_ymd_opt(cc as i32, a, b).is_none()
+                    && NaiveDate::from_ymd_opt(cc as i32, b, a).is_none()
+                {
+                    return Err(format!("Not a valid date and time: {}", &c["when"]));
+                }
+                return Err("The day and month order is not known: no valid date in this file has a day after the 12th".into());
             }
             DateOrder::Conflicting => {
                 return Err(
@@ -1380,15 +1479,27 @@ fn atera_time(c: &regex::Captures<'_>, order: DateOrder) -> Result<Written, Stri
 fn atera_log(text: &str, all: bool) -> Parsed {
     let order = date_order(text);
     let mut parsed = Parsed::default();
+    let mut output_line = None;
     for (number, line) in lines(text) {
         if line.trim().is_empty() {
             continue;
         }
         let Some(c) = AT_LINE.captures(line) else {
-            parsed.continued(all, number, line);
+            // A command can write several lines in one logged chunk. Stop on
+            // *any* timestamp, even one omitted from the default event list.
+            if let (Some(previous), Some(e)) = (output_line, parsed.events.last_mut()) {
+                for field in [&mut e.message, &mut e.detail] {
+                    field.extend(std::iter::repeat_n('\n', number - previous));
+                    field.push_str(line);
+                }
+                output_line = Some(number);
+            } else {
+                parsed.continued(all, number, line);
+            }
             continue;
         };
         parsed.lines += 1;
+        output_line = None;
         let message = c.name("message").map_or("", |m| m.as_str());
         let at = atera_time(&c, order);
         let mut e = Event::at(number, line).timed(&c["when"], at.as_ref().ok(), Zone::Local);
@@ -1399,6 +1510,7 @@ fn atera_log(text: &str, all: bool) -> Parsed {
             e.event = "Command";
             e.detail = m["command"].to_owned();
         } else if let Some(m) = AT_OUTPUT.captures(message) {
+            output_line = Some(number);
             e.event = "CommandOutput";
             e.detail = m["text"].to_owned();
         } else if let Some(m) = AT_DIRECTORY.captures(message) {
@@ -1418,99 +1530,129 @@ fn atera_log(text: &str, all: bool) -> Parsed {
 
 // --- ScreenConnect -------------------------------------------------------------------------
 
-/// A setting of a .NET `user.config`: `<setting name="HostToAddressMap" serializeAs="String">
-/// <value>…</value></setting>`, or an empty `<value />`.
-static SC_SETTING: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-        r#"(?s)<setting\s+name="(?P<name>[^"]*)"[^>]*>\s*(?:<value>(?P<value>.*?)</value>|<value\s*/>)\s*</setting>"#,
-    )
-    .unwrap()
-});
-/// A relay host and the address it resolved to in `HostToAddressMap`, with what follows the
-/// address (kept as written; its meaning is not documented).
+/// An address followed, in some versions, by a dash and an undocumented suffix.
+/// Validate the entire address so a partial or malformed value never becomes an IOC.
 static SC_HOST_ADDRESS: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"(?P<host>[A-Za-z0-9][A-Za-z0-9.\-]*)=(?P<address>\d{1,3}(?:\.\d{1,3}){3}|[0-9A-Fa-f]*:[0-9A-Fa-f:]+)(?:-(?P<after>[0-9A-Za-z:.]+))?",
+        r"(?:^|[,;|\s])(?P<pair>(?P<host>[A-Za-z0-9][A-Za-z0-9.\-]*)=(?P<address>[^,;|\s-]+)(?:-(?P<after>[0-9A-Za-z:.]+))?)",
     )
     .unwrap()
 });
 
-/// The text of an XML value: its five predefined entities and character references decoded.
-fn xml_text(value: &str) -> String {
-    static REFERENCE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"&(?:#x(?P<hex>[0-9A-Fa-f]+)|#(?P<dec>\d+)|(?P<name>amp|lt|gt|quot|apos));")
-            .unwrap()
-    });
-    REFERENCE
-        .replace_all(value, |c: &regex::Captures<'_>| {
-            if let Some(name) = c.name("name") {
-                match name.as_str() {
-                    "amp" => "&",
-                    "lt" => "<",
-                    "gt" => ">",
-                    "quot" => "\"",
-                    _ => "'",
+fn screenconnect_setting(
+    parsed: &mut Parsed,
+    all: bool,
+    number: usize,
+    raw: &str,
+    name: &str,
+    value: &str,
+) {
+    parsed.lines += 1;
+    let setting = Event {
+        event: "Setting",
+        detail: format!("{name} = {value}"),
+        ..Event::at(number, raw)
+    };
+    match name {
+        "HostToAddressMap" => {
+            // Retain the source setting once. Copying the full map into each
+            // derived row would make memory use and output grow quadratically.
+            parsed.events.push(setting);
+            for m in SC_HOST_ADDRESS.captures_iter(value) {
+                let raw_address = &m["address"];
+                let address = raw_address
+                    .strip_prefix('[')
+                    .and_then(|s| s.strip_suffix(']'))
+                    .unwrap_or(raw_address);
+                if address.parse::<std::net::IpAddr>().is_err() {
+                    continue;
                 }
-                .to_owned()
-            } else {
-                let code = c
-                    .name("hex")
-                    .map(|h| u32::from_str_radix(h.as_str(), 16))
-                    .or_else(|| c.name("dec").map(|d| d.as_str().parse::<u32>()))
-                    .and_then(Result::ok);
-                code.and_then(char::from_u32)
-                    .map_or_else(|| c[0].to_owned(), |ch| ch.to_string())
+                parsed.events.push(Event {
+                    event: "RemoteAddress",
+                    remote_name: m["host"].to_owned(),
+                    remote_address: address.to_owned(),
+                    detail: match m.name("after") {
+                        Some(after) => {
+                            format!("relay; written after the address: {}", after.as_str())
+                        }
+                        None => "relay".into(),
+                    },
+                    ..Event::at(number, if &m["pair"] == value { raw } else { &m["pair"] })
+                });
             }
-        })
-        .into_owned()
+        }
+        "SendFilesDirectory" if !value.is_empty() => parsed.events.push(Event {
+            file: value.to_owned(),
+            file_action: "send files folder".into(),
+            ..setting
+        }),
+        _ => parsed.line(
+            all,
+            Event {
+                event: LINE,
+                ..setting
+            },
+        ),
+    }
 }
 
-/// A ScreenConnect client's settings: the relay hosts it connected to with their addresses
-/// (`HostToAddressMap`) and the folder files were last sent from (`SendFilesDirectory`). The file
-/// writes no times.
+/// Read active .NET settings. The XML reader skips comments, accepts either
+/// attribute order and handles CDATA without interpreting its text as markup.
+/// No external entities are loaded. Keep the raw setting and its start line.
 fn screenconnect_config(text: &str, all: bool) -> Parsed {
+    use quick_xml::events::Event as Xml;
     let mut parsed = Parsed::default();
-    for c in SC_SETTING.captures_iter(text) {
-        parsed.lines += 1;
-        let whole = c.get(0).unwrap();
-        let number = text[..whole.start()].matches('\n').count() + 1;
-        let name = &c["name"];
-        let value = xml_text(c.name("value").map_or("", |v| v.as_str()).trim());
-        let setting = Event {
-            event: "Setting",
-            detail: format!("{name} = {value}"),
-            ..Event::at(number, whole.as_str())
-        };
-        match name {
-            "HostToAddressMap" => {
-                parsed.events.push(setting);
-                for m in SC_HOST_ADDRESS.captures_iter(&value) {
-                    parsed.events.push(Event {
-                        event: "RemoteAddress",
-                        remote_name: m["host"].to_owned(),
-                        remote_address: m["address"].to_owned(),
-                        detail: match m.name("after") {
-                            Some(after) => {
-                                format!("relay; written after the address: {}", after.as_str())
-                            }
-                            None => "relay".into(),
-                        },
-                        ..Event::at(number, whole.as_str())
-                    });
+    let mut reader = quick_xml::Reader::from_str(text);
+    reader.config_mut().expand_empty_elements = true;
+    let mut current = None;
+    let mut value = String::new();
+    let mut in_value = false;
+    let (mut line, mut previous) = (1, 0);
+    loop {
+        let pos = reader.buffer_position() as usize;
+        match reader.read_event() {
+            Ok(Xml::Start(tag)) if tag.local_name().as_ref() == "setting" => {
+                value.clear();
+                in_value = false;
+                current = tag.try_get_attribute("name").ok().flatten().and_then(|a| {
+                    a.normalized_value(quick_xml::XmlVersion::Implicit1_0)
+                        .ok()
+                        .map(|name| (name.into_owned(), pos))
+                });
+            }
+            Ok(Xml::Start(tag)) if current.is_some() && tag.local_name().as_ref() == "value" => {
+                in_value = true;
+            }
+            Ok(Xml::Text(t)) if in_value => value.push_str(t.as_ref()),
+            Ok(Xml::CData(t)) if in_value => value.push_str(t.as_ref()),
+            Ok(Xml::GeneralRef(r)) if in_value => {
+                let escaped = format!("&{};", r.as_ref());
+                match quick_xml::escape::unescape(&escaped) {
+                    Ok(resolved) => value.push_str(&resolved),
+                    Err(_) => value.push_str(&escaped),
                 }
             }
-            "SendFilesDirectory" if !value.is_empty() => parsed.events.push(Event {
-                file: value,
-                file_action: "send files folder".into(),
-                ..setting
-            }),
-            _ => parsed.line(
-                all,
-                Event {
-                    event: LINE,
-                    ..setting
-                },
-            ),
+            Ok(Xml::End(tag)) if tag.local_name().as_ref() == "value" => in_value = false,
+            Ok(Xml::End(tag)) if tag.local_name().as_ref() == "setting" => {
+                in_value = false;
+                if let Some((name, start)) = current.take() {
+                    line += text[previous..start].matches('\n').count();
+                    previous = start;
+                    let raw = &text[start..reader.buffer_position() as usize];
+                    screenconnect_setting(&mut parsed, all, line, raw, &name, value.trim());
+                }
+            }
+            Ok(Xml::Eof) => break,
+            Err(error) => {
+                if let Some(event) = parsed.events.last_mut() {
+                    event.problems.push(format!(
+                        "Incomplete user.config at byte {}: {error}",
+                        reader.error_position()
+                    ));
+                }
+                break;
+            }
+            _ => {}
         }
     }
     parsed
@@ -2021,7 +2163,7 @@ fn print_summary(stats: &Stats, no_color: bool) {
     if stats.untimed > 0 {
         p_label(
             no_color,
-            "Events without a full date (Splashtop writes no year): ",
+            "Records without a usable timestamp: ",
             &fmt_num(stats.untimed),
         );
     }
@@ -2103,6 +2245,8 @@ mod tests {
         }
         for path in [
             "C/Users/a/Documents/connections.txt",
+            "C/Windows/Temp/admin.trace",
+            "C/Users/a/Documents/adobe.trace.old",
             "C/Program Files/TeamViewer/TeamViewerOutlookAddIn_Logfile.log",
             "C/Program Files/TeamViewer/TVNetwork.log",
             "C/Windows/Logs/CBS/CBS.log",
@@ -2610,7 +2754,192 @@ ID:                 1660388656\n\
         );
         // Every other setting with --all-lines.
         assert_eq!(screenconnect_config(text, true).events.len(), 5);
-        assert_eq!(xml_text("&lt;a&gt; &#65;&#x42; &bogus;"), "<a> AB &bogus;");
+        let xml = r#"<setting name="SendFilesDirectory"><value>&lt;a&gt; &#65;&#x42; &bogus;</value></setting>"#;
+        assert_eq!(
+            screenconnect_config(xml, false).events[0].file,
+            "<a> AB &bogus;"
+        );
+    }
+
+    #[test]
+    fn an_examiners_appdata_is_not_the_evidence_profile() {
+        for path in [
+            "C/Users/examiner/AppData/Local/Temp/case/C/ProgramData/AnyDesk/ad_svc.trace",
+            "C/Users/examiner/AppData/Local/Temp/case/C/Program Files/TeamViewer/Connections_incoming.txt",
+            "home/examiner/.anydesk-cases/files/ad.trace",
+        ] {
+            assert_eq!(profile_user(&parts(Path::new(path))), None);
+        }
+    }
+
+    #[test]
+    fn anydesk_utf16le_with_international_filenames_needs_no_bom() {
+        let text = "File Manager\t2026-10-31, 03:28\tstart\tdownload\t'調査ファイル顧客名簿一式のコピー.xlsx' (~0 B out of 16.29 KiB)\r\n";
+        let data: Vec<_> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
+        let (decoded, warning) = decode(&data);
+        assert_eq!(warning, None);
+        assert_eq!(decoded, text);
+        assert_eq!(decode(text.as_bytes()).0, text);
+    }
+
+    #[test]
+    fn anydesk_does_not_reuse_another_connections_id() {
+        let text = "\
+info 2025-01-01 00:00:00.001 gsvc 4628 3528 11 anynet.any_socket - Client-ID: 123 (FPR: a123).\n\
+info 2025-01-01 00:00:00.001 gsvc 4628 3528 12 anynet.any_socket - Client-ID: 456 (FPR: a456).\n\
+info 2025-01-01 00:00:00.001 gsvc  4628  3528 11 anynet.any_socket - Logged in from 192.0.2.1:1 on relay a.\n\
+info 2025-01-01 00:00:00.001 gsvc 4628 3528 12 anynet.any_socket - Logged in from 192.0.2.2:2 on relay b.\n\
+info 2025-01-01 00:00:05.001 gsvc 4628 3528 12 anynet.any_socket - Logged in from 192.0.2.3:3 on relay c.\n";
+        let parsed = anydesk_trace(text, false);
+        let ids: Vec<_> = parsed
+            .events
+            .iter()
+            .filter(|e| e.event == "RemoteAddress")
+            .map(|e| e.remote_id.as_str())
+            .collect();
+        assert_eq!(ids, ["123", "456", ""]);
+    }
+
+    #[test]
+    fn teamviewer_keeps_blank_columns_and_flags_invalid_end_times() {
+        let text = "123\tAlex  Tanaka\t16-02-2024 14:16:32\t16-02-2024 14:18:36\t\tRemoteControl\t{a}\t\n\
+456\t\t16-02-2024 14:16:32\t\tAdmin\t\t{b}\n\
+789\tSam\t16-02-2024 14:16:32\t31-02-2024 14:18:36\tLocal\tRemoteControl\t{c}\n\
+123\t01-01-2001 12:00:00\t16-02-2024 14:16:32\ttruncated\tLocal\tRemoteControl\t{d}\n";
+        let parsed = teamviewer_list(text, true, false);
+        let [a, b, c, d] = parsed.events.as_slice() else {
+            panic!("missing rows")
+        };
+        assert_eq!(a.remote_name, "Alex  Tanaka");
+        assert!(a.local_user.is_empty());
+        assert_eq!(a.connection_type, "RemoteControl");
+        assert_eq!(a.connection_id, "{a}");
+        assert!(b.remote_name.is_empty() && b.end_time.is_empty() && b.connection_type.is_empty());
+        assert_eq!(b.local_user, "Admin");
+        assert_eq!(b.connection_id, "{b}");
+        assert!(c.end_time.is_empty() && !c.problems.is_empty());
+        assert_eq!(c.local_user, "Local");
+        assert_eq!(d.remote_name, "01-01-2001 12:00:00");
+        assert_eq!(d.time, "2024-02-16T14:16:32Z");
+        assert_eq!(d.local_user, "Local");
+        assert!(!d.problems.is_empty());
+    }
+
+    #[test]
+    fn teamviewer_never_uses_the_end_as_the_start() {
+        for (text, incoming) in [
+            (
+                "123\tAlex\tbad start\t16-02-2024 14:18:36\tLocal\tRemoteControl\t{a}",
+                true,
+            ),
+            (
+                "123\t\t16-02-2024 14:18:36\tLocal\tRemoteControl\t{a}",
+                false,
+            ),
+        ] {
+            let parsed = teamviewer_list(text, incoming, false);
+            let e = &parsed.events[0];
+            assert!(e.time.is_empty() && !e.problems.is_empty());
+            assert_eq!(e.end_time, "2024-02-16T14:18:36Z");
+            assert_eq!(e.local_user, "Local");
+        }
+        let padded = teamviewer_list(
+            "123    16-02-2024 14:16:32    16-02-2024 14:18:36    Local    RemoteControl    {b}",
+            true,
+            false,
+        );
+        assert_eq!(padded.events[0].time, "2024-02-16T14:16:32Z");
+        assert_eq!(padded.events[0].end_time, "2024-02-16T14:18:36Z");
+    }
+
+    #[test]
+    fn splashtop_keeps_whole_endpoints_and_does_not_turn_names_into_addresses() {
+        let text = "\
+<1>Jul14 15:17:30.766 SM_03280[Network] client connected from desktop-01\n\
+<1>Jul14 15:17:30.779 SM_03280[Network] client connected from [::1]:1234\n\
+<1>Jul14 15:17:30.790 SM_03280[Network] client connected from [2001:db8::1]:1234\n\
+<1>Jul14 15:17:30.890 SM_03280[FTCnnel] OnUploadFileCPRequest 1, 1 =>{\"fileName\":\"doc.txt\",\"fileSize\":34}\n";
+        let parsed = splashtop_log(text, false);
+        assert_eq!(parsed.events.len(), 2);
+        assert_eq!(parsed.events[0].remote_address, "[2001:db8::1]:1234");
+        assert_eq!(parsed.events[1].detail, "34 bytes");
+        let transfers = splashtop_file_transfers(
+            "2022-09-01 11:42:14\ttext.txt\t0.0 KB\tUpload\tCompleted\tuser name\t(192.0.2.1)\n\
+2022-09-01 11:42:14 other.txt 0.0 KB Upload Completed (192.0.2.2)\n",
+            false,
+        );
+        assert_eq!(transfers.events[0].remote_name, "user name");
+        assert_eq!(transfers.events[0].remote_address, "192.0.2.1");
+        assert_eq!(transfers.events[1].remote_name, "");
+        assert_eq!(transfers.events[1].remote_address, "192.0.2.2");
+    }
+
+    #[test]
+    fn bad_offsets_do_not_turn_into_assumed_local_times() {
+        for text in ["UTC--8:00", "UTC-8:-30", "UTC+-600000:00", "UTC+", ""] {
+            assert_eq!(parse_offset(text), None);
+        }
+        let rust = rustdesk_log(
+            "[2025-01-01 14:04:08.350802 +99:88] DEBUG [src/server/connection.rs:983] #1362 Connection opened from 192.0.2.4:6074.",
+            false,
+        );
+        let tv = teamviewer_log(
+            "Start: 2024/02/16 06:05:19.548 (UTC+88:00)\n2024/02/16 06:16:32.444 2216 2492 S0 Trying connection to 123",
+            false,
+        );
+        for parsed in [rust, tv] {
+            let e = &parsed.events[0];
+            assert!(e.time.is_empty() && !e.time_written.is_empty());
+            assert!(!e.problems.is_empty());
+        }
+    }
+
+    #[test]
+    fn invalid_atera_dates_cannot_decide_the_rest_of_the_file() {
+        let text = "01/09/2022 16:21:30 Command: dir\n98/09/2022 16:21:32 Command: echo\n";
+        assert_eq!(date_order(text), DateOrder::Unknown);
+        let parsed = atera_log(text, false);
+        assert!(
+            parsed
+                .events
+                .iter()
+                .all(|e| e.time.is_empty() && !e.problems.is_empty())
+        );
+        let valid = format!("{text}08/31/2022 16:22:33 Command: dir");
+        assert_eq!(date_order(&valid), DateOrder::MonthFirst);
+    }
+
+    #[test]
+    fn atera_multiline_output_stops_at_the_next_timestamp() {
+        let text = "2022/09/01 16:21:30 ReadStreamOutputAndWrite Message: line one\r\n  line two\r\nline three\r\n2022/09/01 16:21:31 internal log\r\nunrelated\r\n2022/09/01 16:21:32 Command: echo\r\n";
+        for all in [false, true] {
+            let parsed = atera_log(text, all);
+            let e = &parsed.events[0];
+            assert_eq!(e.detail, "line one\n  line two\nline three");
+            assert!(e.message.ends_with("line three"));
+            assert_eq!(parsed.events.last().unwrap().line, 6);
+        }
+    }
+
+    #[test]
+    fn screenconnect_reads_active_settings_and_real_addresses_only() {
+        let xml = r#"<configuration>
+<!-- <setting name="SendFilesDirectory"><value>old</value></setting> -->
+<setting serializeAs="String" name="SendFilesDirectory"><value><![CDATA[C:\Lab\A&B]]></value></setting>
+<setting name='HostToAddressMap'><value>archived=999.123.2.1,live=[2001:db8::1],second=192.0.2.1-123,third=192.0.2.3.4</value></setting>
+</configuration>"#;
+        let parsed = screenconnect_config(xml, false);
+        assert_eq!(parsed.lines, 2);
+        let [folder, map, a, b] = parsed.events.as_slice() else {
+            panic!("incorrect relay count")
+        };
+        assert_eq!(folder.line, 3);
+        assert_eq!(folder.file, r"C:\Lab\A&B");
+        assert_eq!(map.line, 4);
+        assert!(map.message.contains("archived=999.123.2.1"));
+        assert_eq!(a.remote_address, "2001:db8::1");
+        assert_eq!(b.remote_address, "192.0.2.1");
+        assert!(!a.message.contains("second="));
     }
 
     #[test]

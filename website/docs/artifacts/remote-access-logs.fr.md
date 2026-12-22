@@ -167,11 +167,11 @@ invalides, et `Problems` le signale.
 | `Time` | L'heure de l'événement : UTC (RFC 3339, terminée par `Z`) lorsque l'outil écrit en UTC ou avec un décalage, une heure locale sans décalage lorsqu'il n'écrit ni l'un ni l'autre, ou vide lorsqu'il n'y a pas de date complète (le `SPLog.txt` de Splashtop), aucune heure (le `user.config` de ScreenConnect) ou aucun moyen de distinguer le jour du mois (Atera). La précision est celle qui est écrite. |
 | `EndTime` | La fin de la connexion, pour les listes de connexions de TeamViewer (UTC). |
 | `TimeWritten` | La date et l'heure exactement telles que le journal les écrit. |
-| `TimeZone` | Comment `Time` a été obtenu : `UTC`, un décalage écrit comme `+09:00`, `Local` ou `Local (no year)`. |
+| `TimeZone` | Comment `Time` a été obtenu : `UTC`, un décalage écrit comme `+09:00`, `Local` ou `Local (no year)`. Si le décalage horaire est invalide, `Time` reste vide. Voir `Problems`. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` ou `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, ou `Line` avec `--all-lines`. |
 | `Direction` | `Incoming` ou `Outgoing`, du point de vue du côté qui a écrit le journal, lorsque le journal l'indique. |
-| `RemoteID` | L'ID AnyDesk ou TeamViewer du poste distant. Sur un événement `RemoteAddress` d'AnyDesk, l'ID écrit juste avant par le même processus. |
+| `RemoteID` | L’identifiant AnyDesk ou TeamViewer du poste distant. Pour `RemoteAddress` d’AnyDesk, Juntei utilise une seule fois l’identifiant immédiatement précédent du même processus et du même thread. Si la fibre est enregistrée, elle doit aussi correspondre. |
 | `RemoteName` | Le nom du poste distant, tel qu'il l'a donné : un nom d'ordinateur, un nom de compte TeamViewer ou un nom d'affichage Splashtop. Pour ScreenConnect, l'hôte relais. |
 | `RemoteAddress` | L'adresse et le port du poste distant, tels qu'ils sont écrits. |
 | `LocalID` | L'ID AnyDesk ou TeamViewer de cet ordinateur, d'après les lignes précédentes du même journal. |
@@ -184,7 +184,7 @@ invalides, et `Problems` le signale.
 | `File` | Le fichier ou le dossier d'un transfert, le dossier de travail d'Atera ou le `SendFilesDirectory` de ScreenConnect, tel qu'il est écrit. |
 | `FileAction` | Ce qui lui est arrivé, par exemple `download start`, `upload finish`, `prepare`, `send`, `write` ou `upload completed`. |
 | `Detail` | Le reste de l'événement : le relais, une empreinte, le système d'exploitation ou la version, la raison de la fermeture d'une session, la méthode et la taille du transfert, la ligne de commande, une commande Atera ou sa sortie, un paramètre ScreenConnect. |
-| `Message` | La ligne telle qu'elle est écrite, avec les lignes suivantes qui la prolongent. |
+| `Message` | L’entrée d’origine avec ses lignes de suite. Si ScreenConnect utilise plusieurs relais, `Setting` conserve l’entrée XML complète et chaque `RemoteAddress` conserve sa propre association entre hôte et adresse. |
 | `Log` | Lequel des journaux de l'outil : `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` ou `user.config`. |
 | `SourceFile` | Le fichier lu, relatif au répertoire d'entrée, ou son nom avec `-f`. |
 | `Line` | Le numéro de la ligne dans le fichier ; pour `user.config`, la ligne où commence le paramètre. |

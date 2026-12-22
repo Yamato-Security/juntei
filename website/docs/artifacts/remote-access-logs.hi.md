@@ -164,11 +164,11 @@ line के `Message` में जोड़ दी जाती है।
 | `Time` | Event का समय: UTC (RFC 3339, `Z` पर समाप्त) जब tool UTC या offset लिखता है, offset रहित local time जब वह दोनों में से कुछ नहीं लिखता, या खाली जब कोई पूरी तारीख नहीं होती (Splashtop का `SPLog.txt`), कोई समय ही नहीं होता (ScreenConnect का `user.config`) या दिन और महीने में अंतर करने का कोई तरीका नहीं होता (Atera)। Precision वही है जो लिखी गई। |
 | `EndTime` | Connection का अंत, TeamViewer की connection lists के लिए (UTC)। |
 | `TimeWritten` | तारीख और समय ठीक वैसे ही जैसे log उन्हें लिखता है। |
-| `TimeZone` | `Time` कैसे बनाया गया: `UTC`, `+09:00` जैसा लिखा गया offset, `Local` या `Local (no year)`। |
+| `TimeZone` | `Time` कैसे बनाया गया: `UTC`, `+09:00` जैसा लिखा गया offset, `Local` या `Local (no year)`। ऑफ़सेट अमान्य होने पर `Time` खाली रहता है। `Problems` देखें। |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` या `ScreenConnect`। |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, या `--all-lines` के साथ `Line`। |
 | `Direction` | `Incoming` या `Outgoing`, log लिखने वाले पक्ष की दृष्टि से, जब log यह बताता है। |
-| `RemoteID` | दूसरे पक्ष का AnyDesk या TeamViewer ID। AnyDesk के `RemoteAddress` पर, उसी process द्वारा उससे पहले लिखा गया ID। |
+| `RemoteID` | दूसरे छोर की AnyDesk या TeamViewer ID। AnyDesk के `RemoteAddress` के लिए Juntei उसी प्रोसेस और थ्रेड में ठीक पहले दर्ज ID को केवल एक बार इस्तेमाल करता है। फ़ाइबर दर्ज हो तो उसका भी मेल खाना ज़रूरी है। |
 | `RemoteName` | दूसरे पक्ष का नाम, जैसा उसने स्वयं दिया: computer का नाम, TeamViewer account का नाम या Splashtop display name। ScreenConnect के लिए, relay host। |
 | `RemoteAddress` | दूसरे पक्ष का address और port, जैसा लिखा गया। |
 | `LocalID` | इस computer का AnyDesk या TeamViewer ID, उसी log की पहले की lines से। |
@@ -181,7 +181,7 @@ line के `Message` में जोड़ दी जाती है।
 | `File` | Transfer की file या folder, Atera का working folder, या ScreenConnect का `SendFilesDirectory`, जैसा लिखा गया। |
 | `FileAction` | उसके साथ क्या हुआ, जैसे `download start`, `upload finish`, `prepare`, `send`, `write` या `upload completed`। |
 | `Detail` | Event का बाकी हिस्सा: relay, fingerprint, operating system या version, session बंद होने का कारण, transfer method और आकार, command line, Atera का command या उसका output, ScreenConnect की कोई setting। |
-| `Message` | Line जैसी लिखी गई, उसे आगे जारी रखने वाली बाद की lines के साथ। |
+| `Message` | मूल प्रविष्टि और उससे जुड़ी अगली पंक्तियाँ। ScreenConnect में कई रिले होने पर `Setting` में सेटिंग की पूरी XML प्रविष्टि रहती है और हर `RemoteAddress` में संबंधित होस्ट और पते की मैपिंग रहती है। |
 | `Log` | Tool के logs में से कौन-सा: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` या `user.config`। |
 | `SourceFile` | पढ़ी गई file, input directory के सापेक्ष, या `-f` के साथ उसका नाम। |
 | `Line` | File में line की संख्या; `user.config` के लिए, वह line जिससे setting शुरू होती है। |

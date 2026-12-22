@@ -169,11 +169,11 @@ Juntei သည် event တစ်ခုလျှင် record တစ်ခုက�
 | `Time` | Event ၏ အချိန်- tool က UTC သို့မဟုတ် offset ကို ရေးသည့်အခါ UTC (RFC 3339၊ `Z` ဖြင့် အဆုံးသတ်)၊ နှစ်ခုစလုံး မရေးသည့်အခါ offset မပါသော local time၊ ရက်စွဲအပြည့်အစုံ မရှိလျှင် (Splashtop ၏ `SPLog.txt`)၊ အချိန် လုံးဝ မရှိလျှင် (ScreenConnect ၏ `user.config`) သို့မဟုတ် ရက်နှင့် လကို ခွဲခြား၍ မရလျှင် (Atera) ဗလာ။ တိကျမှုသည် ရေးထားသည့်အတိုင်း ဖြစ်သည်။ |
 | `EndTime` | TeamViewer ၏ connection စာရင်းများအတွက် ချိတ်ဆက်မှု၏ အဆုံး (UTC)။ |
 | `TimeWritten` | log ရေးထားသည့်အတိုင်း အတိအကျ ရက်စွဲနှင့် အချိန်။ |
-| `TimeZone` | `Time` ကို မည်သို့ ပြုလုပ်ခဲ့သည်- `UTC`၊ `+09:00` ကဲ့သို့ ရေးထားသော offset၊ `Local` သို့မဟုတ် `Local (no year)`။ |
+| `TimeZone` | `Time` ကို မည်သို့ ပြုလုပ်ခဲ့သည်- `UTC`၊ `+09:00` ကဲ့သို့ ရေးထားသော offset၊ `Local` သို့မဟုတ် `Local (no year)`။ အချိန်ကွာခြားချက် မမှန်လျှင် `Time` ကို အလွတ်ထားသည်။ `Problems` ကို ကြည့်ပါ။ |
 | `Tool` | `AnyDesk`၊ `TeamViewer`၊ `Splashtop`၊ `RustDesk`၊ `Atera` သို့မဟုတ် `ScreenConnect`။ |
 | `EventType` | `Connection`၊ `ConnectionRequest`၊ `ConnectionAccepted`၊ `SessionRequest`၊ `SessionStart`၊ `SessionEnd`၊ `Participant`၊ `ParticipantRemoved`၊ `RemoteID`၊ `RemoteAddress`၊ `RemoteInfo`၊ `LocalID`၊ `LocalAddress`၊ `Authentication`၊ `AuthenticationFailed`၊ `FileTransfer`၊ `CommandLine`၊ `Command`၊ `CommandOutput`၊ `WorkingDirectory`၊ `Setting` သို့မဟုတ် `--all-lines` ပါလျှင် `Line`။ |
 | `Direction` | log က ဖော်ပြသည့်အခါ log ရေးသော ဘက်မှ ကြည့်၍ `Incoming` သို့မဟုတ် `Outgoing`။ |
-| `RemoteID` | အခြားတစ်ဖက်၏ AnyDesk သို့မဟုတ် TeamViewer ID။ AnyDesk ၏ `RemoteAddress` တွင် တူညီသော process က ၎င်းရှေ့တွင် ရေးခဲ့သော ID။ |
+| `RemoteID` | တစ်ဖက်စက်၏ AnyDesk သို့မဟုတ် TeamViewer ID ဖြစ်သည်။ AnyDesk `RemoteAddress` အတွက် Juntei သည် တူညီသော process နှင့် thread တွင် ရှေ့တစ်ကြောင်း၌ မှတ်တမ်းတင်ထားသော ID ကို တစ်ကြိမ်သာ အသုံးပြုသည်။ fiber ကိုပါ မှတ်တမ်းတင်ထားလျှင် ၎င်းလည်း တူရမည်။ |
 | `RemoteName` | အခြားတစ်ဖက်က ပေးခဲ့သည့်အတိုင်း ၎င်း၏ အမည်- ကွန်ပျူတာအမည်၊ TeamViewer account အမည် သို့မဟုတ် Splashtop display name။ ScreenConnect အတွက် relay host။ |
 | `RemoteAddress` | ရေးထားသည့်အတိုင်း အခြားတစ်ဖက်၏ လိပ်စာနှင့် port။ |
 | `LocalID` | တူညီသော log ရှိ ရှေ့စာကြောင်းများမှ ရရှိသော ဤကွန်ပျူတာ၏ AnyDesk သို့မဟုတ် TeamViewer ID။ |
@@ -186,7 +186,7 @@ Juntei သည် event တစ်ခုလျှင် record တစ်ခုက�
 | `File` | ရေးထားသည့်အတိုင်း လွှဲပြောင်းမှု၏ ဖိုင် သို့မဟုတ် ဖိုင်တွဲ၊ Atera ၏ working ဖိုင်တွဲ သို့မဟုတ် ScreenConnect ၏ `SendFilesDirectory`။ |
 | `FileAction` | ၎င်းကို ဘာဖြစ်ခဲ့သည်- `download start`၊ `upload finish`၊ `prepare`၊ `send`၊ `write` သို့မဟုတ် `upload completed` ကဲ့သို့။ |
 | `Detail` | Event ၏ ကျန်အပိုင်း- relay၊ fingerprint၊ operating system သို့မဟုတ် version၊ session ပိတ်ခဲ့သည့် အကြောင်းရင်း၊ လွှဲပြောင်းနည်းနှင့် အရွယ်အစား၊ command line၊ Atera command သို့မဟုတ် ၎င်း၏ output၊ ScreenConnect setting။ |
-| `Message` | ရေးထားသည့်အတိုင်း စာကြောင်း၊ ၎င်းကို ဆက်လက်ရေးသော နောက်စာကြောင်းများနှင့်အတူ။ |
+| `Message` | ဆက်ရေးထားသော စာကြောင်းများပါဝင်သည့် မူရင်းမှတ်တမ်း။ ScreenConnect relay များစွာရှိလျှင် `Setting` တွင် XML မှတ်တမ်းအပြည့်အစုံကို သိမ်းပြီး `RemoteAddress` တစ်ခုစီတွင် သက်ဆိုင်ရာ host နှင့် လိပ်စာအတွဲကို သိမ်းသည်။ |
 | `Log` | tool ၏ မည်သည့် log ဖြစ်သည်- `connection_trace`၊ `file_transfer_trace`၊ `trace`၊ `Connections_incoming`၊ `Connections`၊ `Logfile`၊ `SPLog`၊ `FTCLog`၊ `log`၊ `package log` သို့မဟုတ် `user.config`။ |
 | `SourceFile` | ဖတ်ခဲ့သော ဖိုင်၊ input directory မှ စတင်သော relative path သို့မဟုတ် `-f` ဖြင့် ၎င်း၏ အမည်။ |
 | `Line` | ဖိုင်အတွင်း စာကြောင်း၏ နံပါတ်။ `user.config` အတွက် setting စတင်သည့် စာကြောင်း။ |

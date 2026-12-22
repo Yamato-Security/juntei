@@ -165,11 +165,11 @@ replaced, and `Problems` says so.
 | `Time` | The event's time: UTC (RFC 3339, ending in `Z`) when the tool writes UTC or an offset, a local time without an offset when it writes neither, or empty when there is no full date (Splashtop's `SPLog.txt`), no time at all (ScreenConnect's `user.config`) or no way to tell the day from the month (Atera). The precision is the one written. |
 | `EndTime` | The connection's end, for TeamViewer's connection lists (UTC). |
 | `TimeWritten` | The date and time exactly as the log writes it. |
-| `TimeZone` | How `Time` was made: `UTC`, a written offset such as `+09:00`, `Local` or `Local (no year)`. |
+| `TimeZone` | How `Time` was made: `UTC`, a written offset such as `+09:00`, `Local` or `Local (no year)`. An invalid offset leaves `Time` empty. See `Problems`. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` or `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, or `Line` with `--all-lines`. |
 | `Direction` | `Incoming` or `Outgoing`, from the side that wrote the log, when the log says. |
-| `RemoteID` | The other side's AnyDesk or TeamViewer ID. On an AnyDesk `RemoteAddress`, the ID written before it by the same process. |
+| `RemoteID` | The remote AnyDesk or TeamViewer ID. For an AnyDesk `RemoteAddress`, Juntei uses the preceding ID only once, within the same process, thread and fiber (when logged). |
 | `RemoteName` | The other side's name, as it gave it: a computer name, a TeamViewer account name or a Splashtop display name. For ScreenConnect, the relay host. |
 | `RemoteAddress` | The other side's address and port, as written. |
 | `LocalID` | This computer's AnyDesk or TeamViewer ID, from the lines before in the same log. |
@@ -182,7 +182,7 @@ replaced, and `Problems` says so.
 | `File` | The file or folder of a transfer, Atera's working folder, or ScreenConnect's `SendFilesDirectory`, as written. |
 | `FileAction` | What happened to it, such as `download start`, `upload finish`, `prepare`, `send`, `write` or `upload completed`. |
 | `Detail` | The rest of the event: the relay, a fingerprint, the operating system or version, why a session closed, the transfer method and size, the command line, an Atera command or its output, a ScreenConnect setting. |
-| `Message` | The line as written, with any following lines that continue it. |
+| `Message` | The original entry with continuation lines. For multiple ScreenConnect relays, `Setting` keeps the full XML entry and each `RemoteAddress` keeps its own mapping. |
 | `Log` | Which of the tool's logs: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` or `user.config`. |
 | `SourceFile` | The file read, relative to the input directory, or its name with `-f`. |
 | `Line` | The line's number in the file; for `user.config`, the line the setting starts on. |

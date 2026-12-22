@@ -161,11 +161,11 @@ byte yang tidak valid diganti, dan `Problems` menyebutkannya.
 | `Time` | Waktu peristiwa: UTC (RFC 3339, diakhiri `Z`) bila alat menulis UTC atau offset, waktu lokal tanpa offset bila alat tidak menulis keduanya, atau kosong bila tidak ada tanggal lengkap (`SPLog.txt` milik Splashtop), tidak ada waktu sama sekali (`user.config` milik ScreenConnect), atau tidak ada cara membedakan hari dari bulan (Atera). Presisinya sesuai yang tertulis. |
 | `EndTime` | Akhir koneksi, untuk daftar koneksi TeamViewer (UTC). |
 | `TimeWritten` | Tanggal dan waktu persis seperti yang ditulis log. |
-| `TimeZone` | Bagaimana `Time` dibentuk: `UTC`, offset tertulis seperti `+09:00`, `Local`, atau `Local (no year)`. |
+| `TimeZone` | Bagaimana `Time` dibentuk: `UTC`, offset tertulis seperti `+09:00`, `Local`, atau `Local (no year)`. Jika selisih waktu tidak valid, `Time` dibiarkan kosong. Lihat `Problems`. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera`, atau `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, atau `Line` dengan `--all-lines`. |
 | `Direction` | `Incoming` atau `Outgoing`, dilihat dari sisi yang menulis log, bila log menyebutkannya. |
-| `RemoteID` | ID AnyDesk atau TeamViewer milik pihak lain. Pada `RemoteAddress` AnyDesk, ID yang ditulis sebelumnya oleh proses yang sama. |
+| `RemoteID` | ID AnyDesk atau TeamViewer pihak lain. Untuk `RemoteAddress` AnyDesk, Juntei hanya memakai sekali ID tepat sebelumnya dalam proses dan utas yang sama. Jika fiber tercatat, fiber juga harus sama. |
 | `RemoteName` | Nama pihak lain, sebagaimana diberikannya: nama komputer, nama akun TeamViewer, atau nama tampilan Splashtop. Untuk ScreenConnect, host relay. |
 | `RemoteAddress` | Alamat dan port pihak lain, sebagaimana tertulis. |
 | `LocalID` | ID AnyDesk atau TeamViewer komputer ini, dari baris-baris sebelumnya dalam log yang sama. |
@@ -178,7 +178,7 @@ byte yang tidak valid diganti, dan `Problems` menyebutkannya.
 | `File` | Berkas atau folder dari sebuah transfer, folder kerja Atera, atau `SendFilesDirectory` milik ScreenConnect, sebagaimana tertulis. |
 | `FileAction` | Apa yang terjadi padanya, seperti `download start`, `upload finish`, `prepare`, `send`, `write`, atau `upload completed`. |
 | `Detail` | Sisa peristiwa: relay, fingerprint, sistem operasi atau versi, alasan sesi ditutup, metode dan ukuran transfer, baris perintah, perintah Atera atau keluarannya, pengaturan ScreenConnect. |
-| `Message` | Baris sebagaimana tertulis, beserta baris-baris berikutnya yang melanjutkannya. |
+| `Message` | Entri asli beserta baris lanjutannya. Jika ada beberapa relai ScreenConnect, `Setting` menyimpan entri XML lengkap dan setiap `RemoteAddress` menyimpan pasangan host dan alamatnya sendiri. |
 | `Log` | Log mana dari alat tersebut: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log`, atau `user.config`. |
 | `SourceFile` | Berkas yang dibaca, relatif terhadap direktori masukan, atau namanya dengan `-f`. |
 | `Line` | Nomor baris dalam berkas; untuk `user.config`, baris tempat pengaturan itu dimulai. |

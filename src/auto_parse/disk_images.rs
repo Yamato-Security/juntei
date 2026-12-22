@@ -766,7 +766,7 @@ fn plan(
             && crate::recycle_bin::is_legacy_info_path(&parent.join(&entry.name)))
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
-        // AnyDesk, TeamViewer, Splashtop and RustDesk logs, by their names and folders.
+        // Remote access logs and configuration, by name and folder.
         || crate::remote_access::is_log_path(&parent.join(&entry.name))
         // Defender's detection history files are small, and recognized by their content.
         || crate::defender_history::is_history_path(&parent.join(&entry.name));
@@ -1522,6 +1522,14 @@ pub(super) mod tests {
                 "C/Windows/ServiceProfiles/LocalService/AppData/Roaming/RustDesk/log/server",
                 "RustDesk_rCURRENT.log",
             ),
+            (
+                "C/Program Files/ATERA Networks/AteraAgent/Packages/AgentPackageRunCommandInteractive",
+                "log.txt",
+            ),
+            (
+                "C/ProgramData/ScreenConnect Client (0123456789abcdef)",
+                "user.config",
+            ),
         ] {
             entry.name = name.into();
             assert!(
@@ -1533,7 +1541,13 @@ pub(super) mod tests {
             );
         }
         // Common names outside the tools' folders are other programs' files.
-        for name in ["Connections.txt", "RustDesk_rCURRENT.log"] {
+        for name in [
+            "Connections.txt",
+            "RustDesk_rCURRENT.log",
+            "user.config",
+            "log.txt",
+            "admin.trace",
+        ] {
             entry.name = name.into();
             assert!(
                 matches!(

@@ -161,11 +161,11 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 | `Time` | وقت الحدث: بتوقيت UTC ‏(RFC 3339، وينتهي بـ `Z`) عندما تكتب الأداة UTC أو إزاحة، أو وقت محلي دون إزاحة عندما لا تكتب أيًّا منهما، أو فارغ عندما لا يوجد تاريخ كامل (`SPLog.txt` في Splashtop)، أو لا يوجد وقت أصلًا (`user.config` في ScreenConnect)، أو لا سبيل إلى تمييز اليوم من الشهر (Atera). والدقة هي الدقة المكتوبة. |
 | `EndTime` | نهاية الاتصال، في قائمتي الاتصالات في TeamViewer ‏(UTC). |
 | `TimeWritten` | التاريخ والوقت تمامًا كما يكتبهما السجل. |
-| `TimeZone` | كيف نتج `Time`: `UTC`، أو إزاحة مكتوبة مثل `+09:00`، أو `Local` أو `Local (no year)`. |
+| `TimeZone` | كيف نتج `Time`: `UTC`، أو إزاحة مكتوبة مثل `+09:00`، أو `Local` أو `Local (no year)`. إذا كانت الإزاحة الزمنية غير صالحة يبقى `Time` فارغًا. راجع `Problems`. |
 | `Tool` | `AnyDesk` أو `TeamViewer` أو `Splashtop` أو `RustDesk` أو `Atera` أو `ScreenConnect`. |
 | `EventType` | `Connection`، `ConnectionRequest`، `ConnectionAccepted`، `SessionRequest`، `SessionStart`، `SessionEnd`، `Participant`، `ParticipantRemoved`، `RemoteID`، `RemoteAddress`، `RemoteInfo`، `LocalID`، `LocalAddress`، `Authentication`، `AuthenticationFailed`، `FileTransfer`، `CommandLine`، `Command`، `CommandOutput`، `WorkingDirectory`، `Setting`، أو `Line` مع `--all-lines`. |
 | `Direction` | `Incoming` أو `Outgoing`، من منظور الجانب الذي كتب السجل، عندما يذكر السجل ذلك. |
-| `RemoteID` | معرّف AnyDesk أو TeamViewer الخاص بالطرف الآخر. وفي `RemoteAddress` من AnyDesk، هو المعرّف الذي كتبته العملية نفسها قبله. |
+| `RemoteID` | معرّف AnyDesk أو TeamViewer للطرف الآخر. عند تسجيل `RemoteAddress` في AnyDesk يستخدم Juntei المعرّف السابق مباشرة مرة واحدة فقط ضمن العملية وخيط التنفيذ نفسيهما. إذا سُجّل معرّف الليف فيجب أن يتطابق أيضًا. |
 | `RemoteName` | اسم الطرف الآخر كما قدّمه: اسم حاسوب، أو اسم حساب TeamViewer، أو اسم عرض في Splashtop. وفي ScreenConnect، هو خادم الترحيل. |
 | `RemoteAddress` | عنوان الطرف الآخر ومنفذه، كما كُتبا. |
 | `LocalID` | معرّف AnyDesk أو TeamViewer الخاص بهذا الحاسوب، من الأسطر السابقة في السجل نفسه. |
@@ -178,7 +178,7 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 | `File` | ملف عملية النقل أو مجلدها، أو مجلد العمل في Atera، أو `SendFilesDirectory` في ScreenConnect، كما كُتب. |
 | `FileAction` | ما حدث له، مثل `download start` أو `upload finish` أو `prepare` أو `send` أو `write` أو `upload completed`. |
 | `Detail` | بقية الحدث: خادم الترحيل، أو بصمة، أو نظام التشغيل أو الإصدار، أو سبب إغلاق الجلسة، أو طريقة النقل وحجمه، أو سطر الأوامر، أو أمر Atera أو ناتجه، أو أحد إعدادات ScreenConnect. |
-| `Message` | السطر كما كُتب، مع أي أسطر تالية تكمله. |
+| `Message` | السجل الأصلي مع أسطره التكميلية. عند وجود عدة مرحّلات في ScreenConnect يحتفظ `Setting` بإدخال XML الكامل، ويحتفظ كل سجل `RemoteAddress` بالربط الخاص به بين المضيف والعنوان. |
 | `Log` | أي سجلات الأداة: `connection_trace`، `file_transfer_trace`، `trace`، `Connections_incoming`، `Connections`، `Logfile`، `SPLog`، `FTCLog`، `log`، `package log` أو `user.config`. |
 | `SourceFile` | الملف المقروء، نسبةً إلى مجلد الإدخال، أو اسمه مع `-f`. |
 | `Line` | رقم السطر في الملف؛ وفي `user.config`، السطر الذي يبدأ فيه الإعداد. |

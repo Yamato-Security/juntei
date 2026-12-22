@@ -165,11 +165,11 @@ Un archivo que no es UTF-8 ni UTF-16 válido se lee con sus bytes no válidos re
 | `Time` | La hora del evento: UTC (RFC 3339, terminada en `Z`) cuando la herramienta escribe UTC o un desfase, una hora local sin desfase cuando no escribe ninguno de los dos, o vacío cuando no hay una fecha completa (el `SPLog.txt` de Splashtop), no hay ninguna hora (el `user.config` de ScreenConnect) o no hay forma de distinguir el día del mes (Atera). La precisión es la escrita. |
 | `EndTime` | El final de la conexión, en las listas de conexiones de TeamViewer (UTC). |
 | `TimeWritten` | La fecha y la hora exactamente como las escribe el registro. |
-| `TimeZone` | Cómo se obtuvo `Time`: `UTC`, un desfase escrito como `+09:00`, `Local` o `Local (no year)`. |
+| `TimeZone` | Cómo se obtuvo `Time`: `UTC`, un desfase escrito como `+09:00`, `Local` o `Local (no year)`. Si el desfase no es válido, `Time` queda vacío. Consulta `Problems`. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` o `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, o `Line` con `--all-lines`. |
 | `Direction` | `Incoming` o `Outgoing`, desde el lado que escribió el registro, cuando el registro lo indica. |
-| `RemoteID` | El ID de AnyDesk o TeamViewer del otro extremo. En un evento `RemoteAddress` de AnyDesk, el ID que el mismo proceso escribió antes. |
+| `RemoteID` | El ID de AnyDesk o TeamViewer del equipo remoto. Para `RemoteAddress` de AnyDesk, Juntei usa una sola vez el ID inmediatamente anterior del mismo proceso e hilo. Si se registra la fibra, también debe coincidir. |
 | `RemoteName` | El nombre del otro extremo, tal como lo dio: un nombre de equipo, un nombre de cuenta de TeamViewer o un nombre para mostrar de Splashtop. En ScreenConnect, el host de relé. |
 | `RemoteAddress` | La dirección y el puerto del otro extremo, tal como están escritos. |
 | `LocalID` | El ID de AnyDesk o TeamViewer de este equipo, de las líneas anteriores del mismo registro. |
@@ -182,7 +182,7 @@ Un archivo que no es UTF-8 ni UTF-16 válido se lee con sus bytes no válidos re
 | `File` | El archivo o la carpeta de una transferencia, la carpeta de trabajo de Atera o el `SendFilesDirectory` de ScreenConnect, tal como está escrito. |
 | `FileAction` | Qué le ocurrió, como `download start`, `upload finish`, `prepare`, `send`, `write` o `upload completed`. |
 | `Detail` | El resto del evento: el relé, una huella digital, el sistema operativo o la versión, por qué se cerró una sesión, el método y el tamaño de la transferencia, la línea de comandos, un comando de Atera o su salida, un ajuste de ScreenConnect. |
-| `Message` | La línea tal como está escrita, con las líneas siguientes que la continúan. |
+| `Message` | La entrada original con sus líneas de continuación. Si hay varios relés de ScreenConnect, `Setting` conserva la entrada XML completa y cada `RemoteAddress` conserva su propia correspondencia entre host y dirección. |
 | `Log` | Cuál de los registros de la herramienta: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` o `user.config`. |
 | `SourceFile` | El archivo leído, relativo al directorio de entrada, o su nombre con `-f`. |
 | `Line` | El número de la línea en el archivo; para `user.config`, la línea en la que empieza el ajuste. |

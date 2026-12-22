@@ -101,11 +101,11 @@ Juntei は、イベントごとに 1 つのレコードを、ファイルと行�
 | `Time` | イベントの時刻です。ツールが UTC またはオフセットを書き込む場合は UTC (RFC 3339、末尾は `Z`)、どちらも書き込まない場合はオフセットなしのローカル時刻です。完全な日付がない場合 (Splashtop の `SPLog.txt`)、時刻がまったくない場合 (ScreenConnect の `user.config`)、日と月を区別できない場合 (Atera) は空になります。精度は書かれているとおりです。 |
 | `EndTime` | TeamViewer の接続リストにある、接続の終了 (UTC)。 |
 | `TimeWritten` | ログに書かれているとおりの日付と時刻。 |
-| `TimeZone` | `Time` の作り方: `UTC`、`+09:00` などの書き込まれたオフセット、`Local`、または `Local (no year)`。 |
+| `TimeZone` | `Time` の作り方: `UTC`、`+09:00` などの書き込まれたオフセット、`Local`、または `Local (no year)`。 オフセットが不正な場合、`Time` は空欄になります。理由は `Problems` で確認できます。 |
 | `Tool` | `AnyDesk`、`TeamViewer`、`Splashtop`、`RustDesk`、`Atera`、または `ScreenConnect`。 |
 | `EventType` | `Connection`、`ConnectionRequest`、`ConnectionAccepted`、`SessionRequest`、`SessionStart`、`SessionEnd`、`Participant`、`ParticipantRemoved`、`RemoteID`、`RemoteAddress`、`RemoteInfo`、`LocalID`、`LocalAddress`、`Authentication`、`AuthenticationFailed`、`FileTransfer`、`CommandLine`、`Command`、`CommandOutput`、`WorkingDirectory`、`Setting`、または `--all-lines` 指定時の `Line`。 |
 | `Direction` | ログに記載がある場合の、ログを書き込んだ側から見た `Incoming` または `Outgoing`。 |
-| `RemoteID` | 相手側の AnyDesk または TeamViewer の ID。AnyDesk の `RemoteAddress` では、同じプロセスがその前に書き込んだ ID です。 |
+| `RemoteID` | 接続相手の AnyDesk または TeamViewer の ID。AnyDesk の `RemoteAddress` には、同じプロセスとスレッド（記録がある場合はファイバーも同じ）の直前の ID を一度だけ対応付けます。 |
 | `RemoteName` | 相手側が名乗ったとおりの名前: コンピューター名、TeamViewer のアカウント名、または Splashtop の表示名。ScreenConnect の場合はリレー ホストです。 |
 | `RemoteAddress` | 書かれているとおりの、相手側のアドレスとポート。 |
 | `LocalID` | 同じログの前の行から得た、このコンピューターの AnyDesk または TeamViewer の ID。 |
@@ -118,7 +118,7 @@ Juntei は、イベントごとに 1 つのレコードを、ファイルと行�
 | `File` | 書かれているとおりの、転送のファイルまたはフォルダー、Atera の作業フォルダー、または ScreenConnect の `SendFilesDirectory`。 |
 | `FileAction` | ファイルに対して行われたこと (`download start`、`upload finish`、`prepare`、`send`、`write`、`upload completed` など)。 |
 | `Detail` | イベントのその他の情報: リレー、フィンガープリント、オペレーティング システムやバージョン、セッションが閉じた理由、転送の方法とサイズ、コマンドライン、Atera のコマンドやその出力、ScreenConnect の設定。 |
-| `Message` | 書かれているとおりの行と、それに続く継続行。 |
+| `Message` | 継続行を含む元の記録。ScreenConnect の中継先が複数ある場合、`Setting` に設定の XML 全体を、各 `RemoteAddress` に該当するホストとアドレスの対応を記録します。 |
 | `Log` | ツールのどのログか: `connection_trace`、`file_transfer_trace`、`trace`、`Connections_incoming`、`Connections`、`Logfile`、`SPLog`、`FTCLog`、`log`、`package log`、または `user.config`。 |
 | `SourceFile` | 読み取ったファイル。入力ディレクトリからの相対パス、`-f` の場合はファイル名です。 |
 | `Line` | ファイル内での行番号。`user.config` では、その設定が始まる行です。 |

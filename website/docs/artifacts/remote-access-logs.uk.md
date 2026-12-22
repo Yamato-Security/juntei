@@ -167,11 +167,11 @@ Juntei створює один запис на кожну подію в поря
 | `Time` | Час події: UTC (RFC 3339, закінчується на `Z`), коли інструмент пише UTC або зміщення; місцевий час без зміщення, коли він не пише ні того, ні іншого; порожнє, коли немає повної дати (`SPLog.txt` у Splashtop), немає часу взагалі (`user.config` у ScreenConnect) або неможливо відрізнити день від місяця (Atera). Точність — та, з якою час записано. |
 | `EndTime` | Завершення підключення для списків підключень TeamViewer (UTC). |
 | `TimeWritten` | Дата й час точно так, як їх записує журнал. |
-| `TimeZone` | Як отримано `Time`: `UTC`, записане зміщення, як-от `+09:00`, `Local` або `Local (no year)`. |
+| `TimeZone` | Як отримано `Time`: `UTC`, записане зміщення, як-от `+09:00`, `Local` або `Local (no year)`. У разі некоректного часового зміщення поле `Time` залишається порожнім. Див. `Problems`. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` або `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting` або `Line` з `--all-lines`. |
 | `Direction` | `Incoming` або `Outgoing` з боку, що записав журнал, якщо журнал це вказує. |
-| `RemoteID` | AnyDesk ID або TeamViewer ID іншої сторони. Для `RemoteAddress` в AnyDesk — ID, записаний перед ним тим самим процесом. |
+| `RemoteID` | Ідентифікатор AnyDesk або TeamViewer віддаленої сторони. Для `RemoteAddress` в AnyDesk Juntei лише раз використовує попередній ідентифікатор з того самого процесу й потоку. Якщо записано волокно, воно теж має збігатися. |
 | `RemoteName` | Ім'я іншої сторони, як вона сама його вказала: ім'я комп'ютера, ім'я облікового запису TeamViewer або відображуване ім'я Splashtop. Для ScreenConnect — хост-ретранслятор. |
 | `RemoteAddress` | Адреса й порт іншої сторони у записаному вигляді. |
 | `LocalID` | AnyDesk ID або TeamViewer ID цього комп'ютера з попередніх рядків того самого журналу. |
@@ -184,7 +184,7 @@ Juntei створює один запис на кожну подію в поря
 | `File` | Файл або папка передавання, робоча папка Atera або `SendFilesDirectory` у ScreenConnect у записаному вигляді. |
 | `FileAction` | Що з ним сталося, як-от `download start`, `upload finish`, `prepare`, `send`, `write` або `upload completed`. |
 | `Detail` | Решта події: ретранслятор, відбиток, операційна система або версія, причина закриття сеансу, спосіб і розмір передавання, командний рядок, команда Atera або її вивід, параметр ScreenConnect. |
-| `Message` | Рядок у записаному вигляді разом із наступними рядками, що його продовжують. |
+| `Message` | Початковий запис разом із рядками продовження. Якщо в ScreenConnect кілька ретрансляторів, `Setting` зберігає весь XML-запис, а кожен запис `RemoteAddress` зберігає відповідну пару вузла й адреси. |
 | `Log` | Який це журнал інструмента: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` або `user.config`. |
 | `SourceFile` | Прочитаний файл: шлях відносно вхідного каталогу або його назва з `-f`. |
 | `Line` | Номер рядка у файлі; для `user.config` — рядок, з якого починається параметр. |

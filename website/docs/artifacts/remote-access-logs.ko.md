@@ -153,11 +153,11 @@ Juntei는 이벤트마다 레코드를 하나씩 파일과 줄 순서대로 기�
 | `Time` | 이벤트의 시간입니다. 도구가 UTC나 오프셋을 기록하면 UTC(RFC 3339, `Z`로 끝남), 둘 다 기록하지 않으면 오프셋 없는 로컬 시간이며, 완전한 날짜가 없거나(Splashtop의 `SPLog.txt`), 시간이 전혀 없거나(ScreenConnect의 `user.config`), 일과 월을 구별할 수 없으면(Atera) 비어 있습니다. 정밀도는 기록된 그대로입니다. |
 | `EndTime` | TeamViewer 연결 목록에 있는 연결 종료 시간(UTC)입니다. |
 | `TimeWritten` | 로그에 기록된 그대로의 날짜와 시간입니다. |
-| `TimeZone` | `Time`을 만든 방식입니다: `UTC`, `+09:00` 같은 기록된 오프셋, `Local` 또는 `Local (no year)`. |
+| `TimeZone` | `Time`을 만든 방식입니다: `UTC`, `+09:00` 같은 기록된 오프셋, `Local` 또는 `Local (no year)`. 오프셋이 잘못된 경우 `Time`은 비워 둡니다. `Problems`를 확인하세요. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` 또는 `ScreenConnect`입니다. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, 또는 `--all-lines` 사용 시 `Line`입니다. |
 | `Direction` | 로그에 나와 있는 경우, 로그를 기록한 쪽에서 본 `Incoming` 또는 `Outgoing`입니다. |
-| `RemoteID` | 상대방의 AnyDesk 또는 TeamViewer ID입니다. AnyDesk의 `RemoteAddress`에서는 같은 프로세스가 그 앞에 기록한 ID입니다. |
+| `RemoteID` | 상대방의 AnyDesk 또는 TeamViewer ID입니다. AnyDesk의 `RemoteAddress`에는 같은 프로세스와 스레드에서 바로 앞에 기록된 ID를 한 번만 연결합니다. 파이버가 기록된 경우 파이버도 같아야 합니다. |
 | `RemoteName` | 상대방이 밝힌 그대로의 이름입니다: 컴퓨터 이름, TeamViewer 계정 이름 또는 Splashtop 표시 이름. ScreenConnect에서는 릴레이 호스트입니다. |
 | `RemoteAddress` | 기록된 그대로의 상대방 주소와 포트입니다. |
 | `LocalID` | 같은 로그의 앞 줄에서 얻은 이 컴퓨터의 AnyDesk 또는 TeamViewer ID입니다. |
@@ -170,7 +170,7 @@ Juntei는 이벤트마다 레코드를 하나씩 파일과 줄 순서대로 기�
 | `File` | 기록된 그대로의 전송 파일 또는 폴더, Atera의 작업 폴더 또는 ScreenConnect의 `SendFilesDirectory`입니다. |
 | `FileAction` | 파일에 일어난 일입니다(예: `download start`, `upload finish`, `prepare`, `send`, `write`, `upload completed`). |
 | `Detail` | 이벤트의 나머지 정보입니다: 릴레이, 지문, 운영 체제나 버전, 세션이 닫힌 이유, 전송 방식과 크기, 명령줄, Atera 명령이나 그 출력, ScreenConnect 설정. |
-| `Message` | 기록된 그대로의 줄과, 그 뒤에 이어지는 줄입니다. |
+| `Message` | 이어지는 줄을 포함한 원본 기록입니다. ScreenConnect 릴레이가 여러 개이면 `Setting`에 해당 설정의 전체 XML을, 각 `RemoteAddress`에 해당 호스트와 주소의 매핑을 저장합니다. |
 | `Log` | 도구의 어느 로그인지 나타냅니다: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` 또는 `user.config`. |
 | `SourceFile` | 읽은 파일로, 입력 디렉터리 기준의 상대 경로이며 `-f`를 사용하면 파일 이름입니다. |
 | `Line` | 파일에서 해당 줄의 번호입니다. `user.config`에서는 설정이 시작되는 줄입니다. |
