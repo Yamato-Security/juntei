@@ -729,7 +729,11 @@ fn print_summary(stats: &Stats, no_color: bool) {
         );
     }
     print_list("Threats:", &stats.threats, no_color);
-    print_list("Exclusions:", &stats.exclusions, no_color);
+    print_list(
+        "Exclusions logged (Defender's own included):",
+        &stats.exclusions,
+        no_color,
+    );
     p(None, "", true);
 }
 
