@@ -106,6 +106,10 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) は、Sootmark の [defender](https://github.com/Sootmark/defender) クレートの保守フォークです。パーサーのテスト ツールによって Defender の形式で書き込まれた隔離フォルダーは、独立した `dissect.target` 隔離リーダーによって一貫してデコードされます。
 
+## Microsoft Defender の保護ログ { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` は、同じパーサーの `read_mplog` でログを読み取ります。DFIRArtifactMuseum の 3 つの公開保護ログでは、Intrinsec の [mplog_parser](https://github.com/Intrinsec/mplog_parser) が読み取るすべての行に加えて、そのツールが見落とすエントリもパーサーが読み取ります。Juntei のテストは、ログ自体のテキストにあるエントリを種類ごとに数え、パーサーが読み取るすべての値が列または `Details` に入っていることを確認します。
+
 ## リモートアクセスツールのログ { #remote-access-tool-logs }
 
 `parse-file remote-access` は、ツールのテキスト ログを独自に読み取ります。DLEAPP のラボ データにある Windows 11 上の AnyDesk 9.8.3 と Ubuntu 上の AnyDesk 8.1.0 では、DLEAPP が期待するすべての接続行、転送行、トレース イベントが、同じ行と時刻で得られました。異なるのは 2 つのコマンドラインだけで、その差は Juntei が削除する末尾の空白です。plaso のテスト ファイルにある TeamViewer 15.50.5 では、接続リストから plaso と同じ値が、ログから plaso と同じ 1,013 個のエントリが得られました。ログの `Start:` 行のオフセットで変換すると、ログにあるセッションは着信接続の開始と終了に一致します。テストでは、同じ要求について、AnyDesk の接続リストをトレースとも照合しています。ライセンス上利用できる実際の Atera や ScreenConnect のファイルは見つかりませんでした。そのため、これらのテストでは、Synacktiv、JPCERT/CC、トレンドマイクロが公開した行 (Atera) と、.NET の設定形式 (ScreenConnect) をもとに作成したファイルを使用しています。

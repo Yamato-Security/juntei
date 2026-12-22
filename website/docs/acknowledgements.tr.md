@@ -70,6 +70,9 @@ kendisine başvurun.
 - Orange Cyberdefense'in **wddh-parser** aracı Defender tespit geçmişi biçimini ortaya koymuştur; örnekleri de
   WMI'nin onlar için raporladığı değerlerle birlikte gelir. Plaso'nun `windefender_history` ayrıştırıcısı ve
   Velociraptor'ın `Windows.Applications.DefenderHistory` artefaktı bağımsız referanslar olmuştur.
+- Intrinsec'in **mplog_parser** aracı, **CrowdStrike** ve **artefacts.help** kaynaklarının girdilere
+  ilişkin açıklamalarıyla birlikte Defender koruma günlükleri için referans olmuştur; DFIR Artifact Museum
+  herkese açık günlükler sağlamıştır.
 - **Plaso**, **Chainsaw** ve **Velociraptor**, çeşitli artefaktlar genelinde ayrıştırıcı
   karşılaştırmaları, test kanıtları veya toplama odaklı referans davranış sağlamıştır.
 - Obsidian Forensics'in **Hindsight** aracı ve Velocidex'in **SQLiteHunter** tanımları, tarayıcı

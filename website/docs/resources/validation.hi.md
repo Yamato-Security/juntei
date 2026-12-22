@@ -253,6 +253,14 @@ Sootmark के [defender](https://github.com/Sootmark/defender) crate का �
 Parser के test tooling द्वारा Defender के format में लिखा गया quarantine folder स्वतंत्र
 `dissect.target` quarantine reader द्वारा सुसंगत रूप से decode किया जाता है।
 
+## Microsoft Defender सुरक्षा लॉग { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` इन logs को उसी parser के `read_mplog` से पढ़ता है। DFIRArtifactMuseum के तीन
+सार्वजनिक protection logs पर, parser हर वह row पढ़ता है जो Intrinsec का
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) पढ़ता है, और वे entries भी जो उससे छूट जाती हैं।
+Juntei के tests logs के अपने text में हर प्रकार की entries गिनते हैं और जाँचते हैं कि parser द्वारा पढ़ी गई
+हर value किसी column में या `Details` में मौजूद है।
+
 ## रिमोट एक्सेस टूल लॉग { #remote-access-tool-logs }
 
 `parse-file remote-access` tools के text logs को स्वयं पढ़ता है। DLEAPP के lab data से Windows 11 पर AnyDesk

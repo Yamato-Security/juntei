@@ -1,7 +1,7 @@
 # File Commands
 
 `parse-file` handles artifact-specific files: Prefetch, shortcuts, Jump Lists, Defender
-detection history and quarantine, PowerShell history, Outlook's PST, OST, MSG and OFT files, the Recycle Bin's index files, and the logs of AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect. Automatic Jump Lists use a compound-file
+detection history, logs and quarantine, PowerShell history, Outlook's PST, OST, MSG and OFT files, the Recycle Bin's index files, and the logs of AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect. Automatic Jump Lists use a compound-file
 container; custom Jump Lists use a different binary layout. Both belong to the same artifact
 command.
 
@@ -14,6 +14,7 @@ Usage:
 
 Commands:
   defender-history     Parse Defender detection history
+  defender-logs        Parse Defender MPLog and MPDetection logs
   defender-quarantine  Parse Defender quarantine
   group-policy         Read cached, local and SYSVOL Group Policy files
   help                 Print this message or the help of the given subcommand(s)
@@ -64,6 +65,45 @@ juntei parse-file defender-history -f DetectionHistory/02/6AFE33A0-19BA-4FFF-892
 
 One record per resource of each detection, including threats Defender never quarantined. See
 [Defender Detection History](../artifacts/defender-history.md).
+
+## `parse-file defender-logs`
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file defender-logs <INPUT> [OPTIONS]
+
+Read the protection logs (MPLog-*.log) and detection logs (MPDetection-*.log) in
+ProgramData\Microsoft\Windows Defender\Support.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Defender logs (MPLog-*.log and MPDetection-*.log)
+  -f, --file <FILE>      File path to one Defender log (MPLog-*.log or MPDetection-*.log)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file defender-logs -d evidence/ -o defender-logs.csv
+juntei parse-file defender-logs -f MPLog-20220310-113238.log -t jsonl
+```
+
+One record per entry Defender's protection and detection logs write: programs scanned,
+detections and what was done about them, command lines, cloud lookups with hashes, blocked files,
+behavior monitoring, exclusions and the service's starts and versions. See
+[Defender Protection Logs](../artifacts/defender-logs.md).
 
 ## `parse-file defender-quarantine`
 

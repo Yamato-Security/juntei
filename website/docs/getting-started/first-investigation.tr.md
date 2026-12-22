@@ -21,6 +21,7 @@ Birçok komut, çıktı dosyası istenmediğinde kısa bir özet yazdırır:
 juntei parse-file prefetch -d evidence/
 juntei parse-registry shimcache -d evidence/
 juntei parse-file defender-history -d evidence/
+juntei parse-file defender-logs -d evidence/
 juntei parse-file defender-quarantine -d evidence/
 ```
 

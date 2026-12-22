@@ -177,6 +177,7 @@ plugins:
         USB Devices: USB デバイス
         Security Products: セキュリティ製品
         Defender Detection History: Defender の検出履歴
+        Defender Protection Logs: Defender の保護ログ
         Defender Quarantine: Defender の隔離データ
         Security Settings: セキュリティ設定
         Registry and Persistence: レジストリと永続化
@@ -262,6 +263,7 @@ plugins:
         USB Devices: USB 裝置
         Security Products: 資安產品
         Defender Detection History: Defender 偵測歷程記錄
+        Defender Protection Logs: Defender 防護記錄檔
         Defender Quarantine: Defender 隔離資料
         Security Settings: 安全性設定
         Registry and Persistence: 登錄與持續存取
@@ -365,6 +367,7 @@ plugins:
         USB Devices: USB 장치
         Security Products: 보안 제품
         Defender Detection History: Defender 탐지 기록
+        Defender Protection Logs: Defender 보호 로그
         Defender Quarantine: Defender 격리 데이터
         Security Settings: 보안 설정
         Registry and Persistence: 레지스트리와 지속성
@@ -468,6 +471,7 @@ plugins:
         USB Devices: USB-Geräte
         Security Products: Sicherheitsprodukte
         Defender Detection History: Defender-Erkennungsverlauf
+        Defender Protection Logs: Defender-Schutzprotokolle
         Defender Quarantine: Defender-Quarantäne
         Security Settings: Sicherheitseinstellungen
         Registry and Persistence: Registry und Persistenz
@@ -571,6 +575,7 @@ plugins:
         USB Devices: USB Aygıtları
         Security Products: Güvenlik Ürünleri
         Defender Detection History: Defender Tespit Geçmişi
+        Defender Protection Logs: Defender Koruma Günlükleri
         Defender Quarantine: Defender Karantinası
         Security Settings: Güvenlik Ayarları
         Registry and Persistence: Kayıt Defteri ve Kalıcılık
@@ -674,6 +679,7 @@ plugins:
         USB Devices: Périphériques USB
         Security Products: Produits de sécurité
         Defender Detection History: Historique des détections Defender
+        Defender Protection Logs: Journaux de protection Defender
         Defender Quarantine: Quarantaine Defender
         Security Settings: Paramètres de sécurité
         Registry and Persistence: Registre et persistance
@@ -777,6 +783,7 @@ plugins:
         USB Devices: Dispositivos USB
         Security Products: Productos de seguridad
         Defender Detection History: Historial de detecciones de Defender
+        Defender Protection Logs: Registros de protección de Defender
         Defender Quarantine: Cuarentena de Defender
         Security Settings: Configuración de seguridad
         Registry and Persistence: Registro y persistencia
@@ -880,6 +887,7 @@ plugins:
         USB Devices: Dispositivos USB
         Security Products: Produtos de segurança
         Defender Detection History: Histórico de detecções do Defender
+        Defender Protection Logs: Logs de proteção do Defender
         Defender Quarantine: Quarentena do Defender
         Security Settings: Configurações de segurança
         Registry and Persistence: Registro e persistência
@@ -983,6 +991,7 @@ plugins:
         USB Devices: Пристрої USB
         Security Products: Засоби захисту
         Defender Detection History: Історія виявлень Defender
+        Defender Protection Logs: Журнали захисту Defender
         Defender Quarantine: Карантин Defender
         Security Settings: Параметри безпеки
         Registry and Persistence: Реєстр і закріплення
@@ -1086,6 +1095,7 @@ plugins:
         USB Devices: USB डिवाइस
         Security Products: सुरक्षा उत्पाद
         Defender Detection History: Defender पहचान इतिहास
+        Defender Protection Logs: Defender सुरक्षा लॉग
         Defender Quarantine: Defender क्वारंटीन
         Security Settings: सुरक्षा सेटिंग
         Registry and Persistence: रेजिस्ट्री और पर्सिस्टेंस
@@ -1189,6 +1199,7 @@ plugins:
         USB Devices: Perangkat USB
         Security Products: Produk keamanan
         Defender Detection History: Riwayat Deteksi Defender
+        Defender Protection Logs: Log Perlindungan Defender
         Defender Quarantine: Karantina Defender
         Security Settings: Pengaturan keamanan
         Registry and Persistence: Registry dan persistensi
@@ -1292,6 +1303,7 @@ plugins:
         USB Devices: USB စက်ပစ္စည်းများ
         Security Products: လုံခြုံရေးထုတ်ကုန်များ
         Defender Detection History: Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း
+        Defender Protection Logs: Defender ကာကွယ်မှု မှတ်တမ်းများ
         Defender Quarantine: Defender သီးခြားခွဲထားသော ဒေတာ
         Security Settings: လုံခြုံရေးဆက်တင်များ
         Registry and Persistence: Registry နှင့် အမြဲတမ်းဝင်ရောက်နိုင်မှု
@@ -1395,6 +1407,7 @@ plugins:
         USB Devices: อุปกรณ์ USB
         Security Products: ผลิตภัณฑ์ความปลอดภัย
         Defender Detection History: ประวัติการตรวจจับของ Defender
+        Defender Protection Logs: บันทึกการป้องกันของ Defender
         Defender Quarantine: ข้อมูลที่ Defender กักกัน
         Security Settings: การตั้งค่าความปลอดภัย
         Registry and Persistence: รีจิสทรีและการคงอยู่
@@ -1498,6 +1511,7 @@ plugins:
         USB Devices: أجهزة USB
         Security Products: منتجات الأمان
         Defender Detection History: سجل اكتشافات Defender
+        Defender Protection Logs: سجلات حماية Defender
         Defender Quarantine: حجر Defender
         Security Settings: إعدادات الأمان
         Registry and Persistence: سجل Windows والاستمرارية
@@ -1626,6 +1640,7 @@ nav:
           - USB Devices: artifacts/usb.md
       - Security Products:
           - Defender Detection History: artifacts/defender-history.md
+          - Defender Protection Logs: artifacts/defender-logs.md
           - Defender Quarantine: artifacts/defender-quarantine.md
           - Security Settings: artifacts/security-settings.md
       - Registry and Persistence:

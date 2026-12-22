@@ -216,6 +216,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | アーティファクト | 種類 |
 | --- | --- |
 | **Microsoft Defender の検出履歴** (`Scans\History\Service\DetectionHistory`) — 隔離されなかった脅威を含むすべての検出。脅威、状態と結果、ユーザー、プロセス、リソース、ハッシュ、検出と修復の時刻。 | File |
+| **Microsoft Defender の保護ログ** (`Support\MPLog-*.log`、`Support\MPDetection-*.log`) — Defender がファイルをスキャンしたプログラム、検出と修復、報告されたコマンドライン、ハッシュ付きのクラウド照会、ブロックされたファイル、動作監視、除外設定、サービスの起動とバージョン。各時刻を書かれたとおりに残します。 | File |
 | **Microsoft Defender の隔離データ** (`Quarantine\Entries`、`ResourceData`、`Resources`) — 脅威の記録、元のパス、ハッシュ、ダウンロード元、復元可能な隔離コンテンツ。 | File |
 | **セキュリティ設定** (`SOFTWARE`、`SYSTEM`、`NTUSER.DAT`) — Defender と除外設定、UAC、WDigest・LSA の保護、RDP、ファイアウォール、SMBv1、PowerShell ログ、AMSI、イベントログ設定。既定の保護を弱める設定にフラグを付けます。 | Registry |
 

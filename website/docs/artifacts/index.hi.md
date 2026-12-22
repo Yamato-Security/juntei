@@ -29,6 +29,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | क्या किसी GPO ने कई computers पर tasks, scripts या administrators भेजे, और किन computers पर? | [Active Directory में समूह नीति](group-policy-ad.md) | Computers के समूह नीति event logs, [टास्क शेड्यूलर कैश](taskcache.md), [सेवाएँ](services.md), [SAM](sam.md) |
 | क्या persistence configure किया गया था? | [सेवाएँ](services.md), [TaskCache](taskcache.md), [रेजिस्ट्री](registry.md) | Event logs, Prefetch, `$MFT` |
 | Defender ने क्या detect किया, और उसके बारे में क्या किया? | [Defender पहचान इतिहास](defender-history.md) | [Defender क्वारंटीन](defender-quarantine.md), event logs |
+| Defender ने किन programs को scan किया, और उसने कौन-सी command lines और files report कीं? | [Defender सुरक्षा लॉग](defender-logs.md) | [Defender पहचान इतिहास](defender-history.md), [Prefetch](prefetch.md), event logs |
 | Defender ने क्या हटाया? | [Defender क्वारंटीन](defender-quarantine.md) | Event logs, `$MFT`, USN Journal |
 | क्या local accounts जोड़े या बदले गए? | [SAM](sam.md) | Security event logs और registry transaction history |
 

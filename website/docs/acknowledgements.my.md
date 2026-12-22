@@ -70,6 +70,8 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
 - Orange Cyberdefense ၏ **wddh-parser** သည် Defender detection history format ကို ရှင်းလင်းဖော်ပြခဲ့ပြီး ၎င်း၏
   နမူနာများတွင် WMI က ၎င်းတို့အတွက် ဖော်ပြခဲ့သော value များ ပါဝင်ပါသည်။ Plaso ၏ `windefender_history` parser နှင့်
   Velociraptor ၏ `Windows.Applications.DefenderHistory` artifact တို့သည် သီးခြားလွတ်လပ်သော ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
+- Intrinsec ၏ **mplog_parser** နှင့် **CrowdStrike**၊ **artefacts.help** တို့၏ entry ဖော်ပြချက်များသည် Defender ၏
+  protection log များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ DFIR Artifact Museum သည် အများသုံး log များကို ပံ့ပိုးပေးခဲ့ပါသည်။
 - **Plaso**၊ **Chainsaw** နှင့် **Velociraptor** တို့သည် artifact အများအပြားတွင် parser နှိုင်းယှဉ်ချက်များ၊
   စမ်းသပ်အထောက်အထားများ သို့မဟုတ် စုဆောင်းမှုအခြေပြု ကိုးကားရန် အပြုအမူကို ပေးခဲ့ပါသည်။
 - Obsidian Forensics ၏ **Hindsight** နှင့် Velocidex ၏ **SQLiteHunter** definition များသည် ဘရောက်ဇာ history၊

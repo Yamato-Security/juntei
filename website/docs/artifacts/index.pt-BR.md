@@ -29,6 +29,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Um GPO distribuiu tarefas, scripts ou administradores para muitos computadores, e para quais? | [Política de Grupo no Active Directory](group-policy-ad.md) | Os logs de eventos da Política de Grupo dos computadores, [Cache do Agendador de Tarefas](taskcache.md), [Serviços](services.md), [SAM](sam.md) |
 | Foi configurada persistência? | [Serviços](services.md), [TaskCache](taskcache.md), [Registro](registry.md) | Logs de eventos, Prefetch, `$MFT` |
 | O que o Defender detectou, e o que ele fez a respeito? | [Histórico de detecções do Defender](defender-history.md) | [Quarentena do Defender](defender-quarantine.md), logs de eventos |
+| Quais programas o Defender verificou, e quais linhas de comando e arquivos ele relatou? | [Logs de proteção do Defender](defender-logs.md) | [Histórico de detecções do Defender](defender-history.md), [Prefetch](prefetch.md), logs de eventos |
 | O que o Defender removeu? | [Quarentena do Defender](defender-quarantine.md) | Logs de eventos, `$MFT`, Diário USN |
 | Contas locais foram adicionadas ou alteradas? | [SAM](sam.md) | Logs de eventos Security e histórico de transações do Registro |
 

@@ -270,6 +270,14 @@ carpeta de cuarentena escrita en el formato de Defender por las herramientas de 
 analizador se decodifica de forma coherente con el lector de cuarentena independiente de
 `dissect.target`.
 
+## Registros de protección de Microsoft Defender { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` lee los registros con `read_mplog` del mismo analizador. En los tres registros de
+protección públicos de DFIRArtifactMuseum, el analizador lee todas las filas que lee el
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) de Intrinsec, y también las entradas que este pasa por
+alto. Las pruebas de Juntei cuentan las entradas de cada tipo en el propio texto de los registros y comprueban que
+cada valor que lee el analizador está en una columna o en `Details`.
+
 ## Registros de herramientas de acceso remoto { #remote-access-tool-logs }
 
 `parse-file remote-access` lee por sí mismo los registros de texto de las herramientas. AnyDesk 9.8.3 en Windows 11 y

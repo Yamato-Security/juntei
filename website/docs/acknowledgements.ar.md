@@ -65,6 +65,8 @@
 - عرضت أداة **wddh-parser** من Orange Cyberdefense تنسيق سجل اكتشافات Defender، وتأتي عيّناتها مع
   القيم التي أبلغت عنها WMI لها. وكان محلل `windefender_history` في Plaso وأثر
   `Windows.Applications.DefenderHistory` في Velociraptor مرجعين مستقلين.
+- كانت أداة **mplog_parser** من Intrinsec المرجع لسجلات حماية Defender، إلى جانب أوصاف **CrowdStrike**
+  و**artefacts.help** لإدخالاتها؛ ووفّر DFIR Artifact Museum سجلات عامة.
 - قدّمت **Plaso** و**Chainsaw** و**Velociraptor** مقارنات للمحللات، أو أدلة اختبار، أو سلوكًا
   مرجعيًا موجهًا نحو الجمع عبر عدة آثار رقمية.
 - كانت أداة **Hindsight** من Obsidian Forensics وتعريفات **SQLiteHunter** من Velocidex مرجعين لسجل

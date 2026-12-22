@@ -1,7 +1,7 @@
 # ဖိုင် ညွှန်ကြားချက်များ { #file-commands }
 
 `parse-file` သည် အထောက်အထားအမျိုးအစား သီးသန့်ဖိုင်များကို ကိုင်တွယ်သည်- Prefetch၊ ဖြတ်လမ်းများ၊ Jump Lists၊ Defender
-detection history နှင့် quarantine၊ PowerShell မှတ်တမ်း၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များနှင့် AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များ။ Automatic Jump Lists သည် compound-file container ကို
+detection history၊ log များနှင့် quarantine၊ PowerShell မှတ်တမ်း၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များနှင့် AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များ။ Automatic Jump Lists သည် compound-file container ကို
 အသုံးပြုပြီး custom Jump Lists သည် မတူညီသော binary layout ကို အသုံးပြုသည်။ နှစ်မျိုးစလုံးသည် တူညီသော အထောက်အထား
 ညွှန်ကြားချက်တစ်ခုတည်းတွင် ပါဝင်သည်။
 
@@ -14,6 +14,7 @@ Usage:
 
 Commands:
   defender-history     Parse Defender detection history
+  defender-logs        Parse Defender MPLog and MPDetection logs
   defender-quarantine  Parse Defender quarantine
   group-policy         Read cached, local and SYSVOL Group Policy files
   help                 Print this message or the help of the given subcommand(s)
@@ -64,6 +65,45 @@ juntei parse-file defender-history -f DetectionHistory/02/6AFE33A0-19BA-4FFF-892
 
 Detection တစ်ခုစီ၏ resource တစ်ခုလျှင် record တစ်ခု ထုတ်ပေးပြီး Defender က quarantine ဘယ်တော့မှ မလုပ်ခဲ့သော ခြိမ်းခြောက်မှုများလည်း ပါဝင်သည်။
 [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](../artifacts/defender-history.md) ကို ကြည့်ပါ။
+
+## `parse-file defender-logs` { #parse-file-defender-logs }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file defender-logs <INPUT> [OPTIONS]
+
+Read the protection logs (MPLog-*.log) and detection logs (MPDetection-*.log) in
+ProgramData\Microsoft\Windows Defender\Support.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Defender logs (MPLog-*.log and MPDetection-*.log)
+  -f, --file <FILE>      File path to one Defender log (MPLog-*.log or MPDetection-*.log)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file defender-logs -d evidence/ -o defender-logs.csv
+juntei parse-file defender-logs -f MPLog-20220310-113238.log -t jsonl
+```
+
+Defender ၏ protection log များနှင့် detection log များ ရေးသော entry တစ်ခုလျှင် record တစ်ခု ထုတ်ပေးသည်- scan လုပ်ခဲ့သော
+program များ၊ detection များနှင့် ၎င်းတို့အပေါ် ဘာလုပ်ခဲ့သည်၊ command line များ၊ hash များပါသော cloud lookup များ၊ block လုပ်ခံရသော
+ဖိုင်များ၊ behavior monitoring၊ exclusion များနှင့် service ၏ စတင်မှုများနှင့် version များ။
+[Defender ကာကွယ်မှု မှတ်တမ်းများ](../artifacts/defender-logs.md) ကို ကြည့်ပါ။
 
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 

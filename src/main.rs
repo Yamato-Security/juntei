@@ -23,6 +23,7 @@ mod carve_evtx;
 mod cli;
 mod color;
 mod defender_history;
+mod defender_logs;
 mod defender_quarantine;
 mod disk_image;
 mod ese_recover;
@@ -403,6 +404,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = remote_access::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::DefenderLogs(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = defender_logs::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

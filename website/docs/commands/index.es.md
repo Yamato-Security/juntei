@@ -43,6 +43,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 | Comando | Artefacto de entrada | Guía detallada |
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Historial de detecciones de Defender](../artifacts/defender-history.md) |
+| `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Registros de protección de Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Árbol o entrada de la cuarentena de Defender | [Cuarentena de Defender](../artifacts/defender-quarantine.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Archivos de directiva de grupo](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |

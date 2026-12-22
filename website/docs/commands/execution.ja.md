@@ -1,6 +1,6 @@
 # ファイルコマンド { #file-commands }
 
-`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、Jump Lists、Defender の検出履歴と隔離、PowerShell 履歴、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、および AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
+`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、Jump Lists、Defender の検出履歴、ログ、隔離、PowerShell 履歴、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、および AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
 
 ```text
 Version: 1.4.0 (Arashi Release)
@@ -11,6 +11,7 @@ Usage:
 
 Commands:
   defender-history     Parse Defender detection history
+  defender-logs        Parse Defender MPLog and MPDetection logs
   defender-quarantine  Parse Defender quarantine
   group-policy         Read cached, local and SYSVOL Group Policy files
   help                 Print this message or the help of the given subcommand(s)
@@ -60,6 +61,42 @@ juntei parse-file defender-history -f DetectionHistory/02/6AFE33A0-19BA-4FFF-892
 ```
 
 Defender が隔離しなかった脅威も含め、各検出のリソースごとに 1 つのレコードを出力します。[Defender の検出履歴](../artifacts/defender-history.md) を参照してください。
+
+## `parse-file defender-logs` { #parse-file-defender-logs }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file defender-logs <INPUT> [OPTIONS]
+
+Read the protection logs (MPLog-*.log) and detection logs (MPDetection-*.log) in
+ProgramData\Microsoft\Windows Defender\Support.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Defender logs (MPLog-*.log and MPDetection-*.log)
+  -f, --file <FILE>      File path to one Defender log (MPLog-*.log or MPDetection-*.log)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file defender-logs -d evidence/ -o defender-logs.csv
+juntei parse-file defender-logs -f MPLog-20220310-113238.log -t jsonl
+```
+
+Defender の保護ログと検出ログが書き込むエントリごとに 1 つのレコードを出力します。スキャンされたプログラム、検出とそれに対して行われた処理、コマンドライン、ハッシュ付きのクラウド照会、ブロックされたファイル、動作監視、除外、サービスの開始とバージョンが含まれます。[Defender の保護ログ](../artifacts/defender-logs.md) を参照してください。
 
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 

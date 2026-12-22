@@ -273,6 +273,14 @@ Sootmark'ın [defender](https://github.com/Sootmark/defender) crate'inin sürdü
 Ayrıştırıcının test araçları tarafından Defender biçiminde yazılan bir karantina klasörünün kodu,
 bağımsız `dissect.target` karantina okuyucusu tarafından tutarlı biçimde çözülür.
 
+## Microsoft Defender koruma günlükleri { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs`, günlükleri aynı ayrıştırıcının `read_mplog` işleviyle okur.
+DFIRArtifactMuseum'un herkese açık üç koruma günlüğünde ayrıştırıcı, Intrinsec'in
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) aracının okuduğu her satırı ve onun kaçırdığı
+girdileri okur. Juntei'nin testleri, günlüklerin kendi metnindeki her türden girdiyi sayar ve
+ayrıştırıcının okuduğu her değerin bir sütunda veya `Details` içinde olduğunu kontrol eder.
+
 ## Uzaktan erişim aracı günlükleri { #remote-access-tool-logs }
 
 `parse-file remote-access`, araçların metin günlüklerini kendisi okur. DLEAPP'in laboratuvar

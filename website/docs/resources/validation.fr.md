@@ -264,6 +264,14 @@ fork maintenu de la crate
 par l'outillage de test du parseur est décodé de manière cohérente par le lecteur de quarantaine indépendant de
 `dissect.target`.
 
+## Journaux de protection Microsoft Defender { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` lit les journaux avec `read_mplog` du même parseur. Sur les trois journaux de
+protection publics de DFIRArtifactMuseum, le parseur lit chaque ligne que lit le
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) d'Intrinsec, ainsi que les entrées qui lui échappent.
+Les tests de Juntei comptent les entrées de chaque type dans le texte même des journaux et vérifient que chaque
+valeur lue par le parseur figure dans une colonne ou dans `Details`.
+
 ## Journaux des outils d'accès à distance { #remote-access-tool-logs }
 
 `parse-file remote-access` lit lui-même les journaux texte des outils. AnyDesk 9.8.3 sous Windows 11 et AnyDesk 8.1.0

@@ -29,6 +29,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | GPO တစ်ခုသည် task များ၊ script များ သို့မဟုတ် administrator များကို ကွန်ပျူတာများစွာသို့ ဖြန့်ခဲ့သလား၊ မည်သည့် ကွန်ပျူတာများသို့နည်း။ | [Active Directory ရှိ Group Policy](group-policy-ad.md) | ကွန်ပျူတာများ၏ Group Policy event log များ၊ [Task Scheduler cache](taskcache.md)၊ [ဝန်ဆောင်မှုများ](services.md)၊ [SAM](sam.md) |
 | အမြဲတမ်းဝင်ရောက်နိုင်မှု (persistence) ကို ပြင်ဆင်ထားခဲ့သလား။ | [ဝန်ဆောင်မှုများ](services.md)၊ [TaskCache](taskcache.md)၊ [Registry](registry.md) | Event log များ၊ Prefetch၊ `$MFT` |
 | Defender က မည်သည့်အရာကို detect လုပ်ခဲ့ပြီး ၎င်းအပေါ် မည်သို့ ဆောင်ရွက်ခဲ့သနည်း။ | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](defender-history.md) | [Defender သီးခြားခွဲထားသော ဒေတာ](defender-quarantine.md)၊ event log များ |
+| Defender က မည်သည့် program များကို scan လုပ်ခဲ့ပြီး မည်သည့် command line များနှင့် ဖိုင်များကို ဖော်ပြခဲ့သနည်း။ | [Defender ကာကွယ်မှု မှတ်တမ်းများ](defender-logs.md) | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](defender-history.md)၊ [Prefetch](prefetch.md)၊ event log များ |
 | Defender က မည်သည့်အရာကို ဖယ်ရှားခဲ့သနည်း။ | [Defender သီးခြားခွဲထားသော ဒေတာ](defender-quarantine.md) | Event log များ၊ `$MFT`၊ USN Journal |
 | Local အကောင့်များကို ထပ်ထည့်ခဲ့ သို့မဟုတ် ပြောင်းလဲခဲ့သလား။ | [SAM](sam.md) | Security event log များနှင့် registry transaction မှတ်တမ်း |
 

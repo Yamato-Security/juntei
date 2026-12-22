@@ -29,6 +29,7 @@ but the investigator must still interpret what each source means.
 | Did a GPO push tasks, scripts or administrators to many computers, and to which? | [Group Policy in Active Directory](group-policy-ad.md) | The computers' Group Policy event logs, [Task Scheduler Cache](taskcache.md), [Services](services.md), [SAM](sam.md) |
 | Was persistence configured? | [Services](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Event logs, Prefetch, `$MFT` |
 | What did Defender detect, and what did it do about it? | [Defender Detection History](defender-history.md) | [Defender Quarantine](defender-quarantine.md), event logs |
+| Which programs did Defender scan, and which command lines and files did it report? | [Defender Protection Logs](defender-logs.md) | [Defender Detection History](defender-history.md), [Prefetch](prefetch.md), event logs |
 | What did Defender remove? | [Defender Quarantine](defender-quarantine.md) | Event logs, `$MFT`, USN Journal |
 | Were local accounts added or changed? | [SAM](sam.md) | Security event logs and registry transaction history |
 

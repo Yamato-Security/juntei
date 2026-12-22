@@ -67,6 +67,8 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 - **wddh-parser** dari Orange Cyberdefense menguraikan format riwayat deteksi Defender, dan sampelnya
   disertai nilai yang dilaporkan WMI untuk sampel tersebut. Parser `windefender_history` milik Plaso dan
   artefak `Windows.Applications.DefenderHistory` milik Velociraptor menjadi referensi independen.
+- **mplog_parser** dari Intrinsec menjadi referensi untuk log perlindungan Defender, bersama deskripsi
+  entri-entrinya dari **CrowdStrike** dan **artefacts.help**; DFIR Artifact Museum menyediakan log publik.
 - **Plaso**, **Chainsaw**, dan **Velociraptor** menyediakan perbandingan parser, bukti uji, atau
   perilaku referensi yang berorientasi pengumpulan untuk berbagai artefak.
 - **Hindsight** dari Obsidian Forensics dan definisi **SQLiteHunter** dari Velocidex menjadi referensi untuk

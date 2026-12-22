@@ -42,6 +42,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | الأمر | الأثر الرقمي المُدخل | الدليل التفصيلي |
 |---|---|---|
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [سجل اكتشافات Defender](../artifacts/defender-history.md) |
+| `parse-file defender-logs` | `MPLog-*.log`، `MPDetection-*.log` | [سجلات حماية Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | شجرة حجر Defender أو أحد إدخالاتها | [حجر Defender](../artifacts/defender-quarantine.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [ملفات نهج المجموعة](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |

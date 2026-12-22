@@ -219,6 +219,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | Artifact | Type |
 | --- | --- |
 | **Microsoft Defender detection history** (`Scans\History\Service\DetectionHistory`) — Every detection, including threats that were never quarantined: threat, status and result, user, process, resources, hashes, and detection and remediation times. | File |
+| **Microsoft Defender protection logs** (`Support\MPLog-*.log`, `Support\MPDetection-*.log`) — Programs Defender scanned files for, detections and remediation, reported command lines, cloud lookups with hashes, blocked files, behavior monitoring, exclusions, and the service's starts and versions, with each time as written. | File |
 | **Microsoft Defender quarantine** (`Quarantine\Entries`, `ResourceData`, `Resources`) — Threat records, original paths, hashes, download origins, and recoverable quarantined content. | File |
 | **Security settings** (`SOFTWARE`, `SYSTEM`, `NTUSER.DAT`) — Defender and its exclusions, UAC, WDigest and LSA protection, RDP, the firewall, SMBv1, PowerShell logging and AMSI, and event log settings, flagged where they weaken the default. | Registry |
 

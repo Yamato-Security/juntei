@@ -66,6 +66,8 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 - **wddh-parser** від Orange Cyberdefense описав формат історії виявлень Defender, а до його зразків додано
   значення, які повідомив для них WMI. Парсер `windefender_history` у Plaso та артефакт
   `Windows.Applications.DefenderHistory` у Velociraptor слугували незалежними еталонами.
+- **mplog_parser** від Intrinsec слугував еталоном для журналів захисту Defender разом з описами їхніх
+  записів від **CrowdStrike** і **artefacts.help**; DFIR Artifact Museum надав публічні журнали.
 - **Plaso**, **Chainsaw** і **Velociraptor** надали порівняння парсерів, тестові докази або
   еталонну поведінку, орієнтовану на збирання, для кількох артефактів.
 - **Hindsight** від Obsidian Forensics і визначення **SQLiteHunter** від Velocidex слугували еталоном

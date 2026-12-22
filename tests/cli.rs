@@ -758,7 +758,9 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
             | "prefetch-timeline" | "userassist" => "ProcessExecution",
             "registry" => "Registry",
-            "defender-history" | "defender-quarantine" | "security-settings" => "SecurityProducts",
+            "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
+                "SecurityProducts"
+            }
             "powershell-history" => "ShellHistory",
             "system-info" | "srum" => "SystemInformation",
             "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
@@ -813,6 +815,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "lnk"
             | "jump-lists"
             | "defender-history"
+            | "defender-logs"
             | "iis"
             | "defender-quarantine"
             | "outlook"
@@ -1075,6 +1078,33 @@ fn auto_parse_json_and_jsonl_keep_category_outputs_and_logs() {
     }
 }
 
+// These single-host fixtures request CSV plus a native JSON timeline.
+// Match by identity so adding a parser is safe, and an omitted task
+// cannot be hidden by a second copy of a different task.
+#[track_caller]
+fn assert_timeline_pairs<'a>(tasks: impl Iterator<Item = (&'a str, &'a str, &'a str)>) {
+    let mut artifacts = std::collections::BTreeSet::new();
+    let mut timeline = std::collections::BTreeSet::new();
+    for (host, artifact, purpose) in tasks {
+        assert_eq!(host, "HOST1");
+        let seen = match purpose {
+            "artifact" => &mut artifacts,
+            "json_timeline" => &mut timeline,
+            other => panic!("unexpected task purpose: {other}"),
+        };
+        assert!(
+            seen.insert(artifact),
+            "duplicate {purpose} task: {artifact}"
+        );
+    }
+    // Both fixtures include Amcache and Prefetch. Absent inputs such as
+    // the SAM still need paired, explicitly skipped tasks.
+    for required in ["amcache", "prefetch", "sam"] {
+        assert!(artifacts.contains(required), "missing task: {required}");
+    }
+    assert_eq!(artifacts, timeline);
+}
+
 #[test]
 fn auto_parse_csv_json_and_jsonl_export_the_same_native_siem_records() {
     let evidence = auto_triage();
@@ -1167,13 +1197,13 @@ fn auto_parse_csv_json_and_jsonl_export_the_same_native_siem_records() {
         assert!(output.join(extension).is_file());
         let tasks = manifest["Tasks"].as_array().unwrap();
         if format == "csv" {
-            assert_eq!(
-                tasks
-                    .iter()
-                    .filter(|task| task["Purpose"] == "json_timeline")
-                    .count(),
-                55
-            );
+            assert_timeline_pairs(tasks.iter().map(|task| {
+                (
+                    task["Comp"].as_str().unwrap(),
+                    task["Artifact"].as_str().unwrap(),
+                    task["Purpose"].as_str().unwrap(),
+                )
+            }));
             assert!(
                 output
                     .join("HOST1/ProcessExecution/Prefetch-json-timeline-logs.txt")
@@ -1318,7 +1348,13 @@ fn auto_parse_csv_manifest_includes_failed_and_skipped_tasks() {
     ]);
     assert_eq!(r.code, 1, "stdout:\n{}\nstderr:\n{}", r.stdout, r.stderr);
     let (_, tasks) = csv_rows(&output.join("manifest.csv"));
-    assert_eq!(tasks.len(), 110);
+    assert_timeline_pairs(tasks.iter().map(|task| {
+        (
+            task["Comp"].as_str(),
+            task["Artifact"].as_str(),
+            task["Purpose"].as_str(),
+        )
+    }));
     assert!(tasks.iter().any(|task| task["Status"] == "skipped"));
     let failed = tasks
         .iter()

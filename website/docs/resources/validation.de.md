@@ -262,6 +262,14 @@ gepflegter Fork des Crates
 geschrieben haben, wird vom unabhängigen Quarantäne-Reader von
 `dissect.target` übereinstimmend dekodiert.
 
+## Microsoft-Defender-Schutzprotokolle { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` liest die Protokolle mit `read_mplog` desselben Parsers. Bei den drei öffentlichen
+Schutzprotokollen des DFIRArtifactMuseum liest der Parser jede Zeile, die
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) von Intrinsec liest, und dazu die Einträge, die dieser
+auslässt. Die Tests von Juntei zählen die Einträge jeder Art im eigenen Text der Protokolle und prüfen, dass jeder
+Wert, den der Parser liest, in einer Spalte oder in `Details` steht.
+
 ## Protokolle von Fernzugriffstools { #remote-access-tool-logs }
 
 `parse-file remote-access` liest die Textprotokolle der Tools selbst. AnyDesk 9.8.3 unter Windows 11 und

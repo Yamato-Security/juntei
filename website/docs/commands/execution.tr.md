@@ -1,6 +1,6 @@
 # Dosya Komutları { #file-commands }
 
-`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, Defender tespit geçmişi ve karantinası, PowerShell geçmişi,
+`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, Defender tespit geçmişi, günlükleri ve karantinası, PowerShell geçmişi,
 Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları ve AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri. Otomatik Jump Lists bileşik dosya (compound file)
 kapsayıcısı kullanır; özel Jump Lists farklı bir ikili düzen kullanır. Her ikisi de aynı artefakt
 komutuna aittir.
@@ -14,6 +14,7 @@ Usage:
 
 Commands:
   defender-history     Parse Defender detection history
+  defender-logs        Parse Defender MPLog and MPDetection logs
   defender-quarantine  Parse Defender quarantine
   group-policy         Read cached, local and SYSVOL Group Policy files
   help                 Print this message or the help of the given subcommand(s)
@@ -64,6 +65,45 @@ juntei parse-file defender-history -f DetectionHistory/02/6AFE33A0-19BA-4FFF-892
 
 Her tespitin her kaynağı için bir kayıt üretilir; Defender'ın hiç karantinaya almadığı tehditler de dahildir.
 Bkz. [Defender Tespit Geçmişi](../artifacts/defender-history.md).
+
+## `parse-file defender-logs` { #parse-file-defender-logs }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file defender-logs <INPUT> [OPTIONS]
+
+Read the protection logs (MPLog-*.log) and detection logs (MPDetection-*.log) in
+ProgramData\Microsoft\Windows Defender\Support.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Defender logs (MPLog-*.log and MPDetection-*.log)
+  -f, --file <FILE>      File path to one Defender log (MPLog-*.log or MPDetection-*.log)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file defender-logs -d evidence/ -o defender-logs.csv
+juntei parse-file defender-logs -f MPLog-20220310-113238.log -t jsonl
+```
+
+Defender'ın koruma ve tespit günlüklerinin yazdığı her girdi için bir kayıt üretilir: taranan programlar,
+tespitler ve bunlara karşı ne yapıldığı, komut satırları, karmalarla birlikte bulut sorguları, engellenen
+dosyalar, davranış izleme, dışlamalar ve hizmetin başlatılmaları ve sürümleri.
+Bkz. [Defender Koruma Günlükleri](../artifacts/defender-logs.md).
 
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 

@@ -241,6 +241,13 @@ AppCompatCache 값 17개에서, 모든 항목이 참조 파서가 출력한 경�
 [defender](https://github.com/Sootmark/defender) 크레이트를 유지 관리하는 포크입니다. 파서의 테스트 도구가
 Defender 형식으로 기록한 격리 폴더는 독립적인 `dissect.target` 격리 리더에서도 일관되게 디코딩됩니다.
 
+## Microsoft Defender 보호 로그 { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs`는 같은 파서의 `read_mplog`로 로그를 읽습니다. DFIRArtifactMuseum의 공개 보호 로그 3개에서
+파서는 Intrinsec의 [mplog_parser](https://github.com/Intrinsec/mplog_parser)가 읽는 모든 행과 함께 그 도구가
+놓치는 엔트리도 읽습니다. Juntei의 테스트는 로그 자체의 텍스트에서 종류별로 엔트리 수를 세고, 파서가 읽는 모든
+값이 열이나 `Details`에 들어 있는지 확인합니다.
+
 ## 원격 액세스 도구 로그 { #remote-access-tool-logs }
 
 `parse-file remote-access`는 도구의 텍스트 로그를 직접 읽습니다. DLEAPP 실습 데이터에 있는 Windows 11의

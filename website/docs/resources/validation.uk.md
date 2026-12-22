@@ -262,6 +262,14 @@ Jump Lists усі 13 057 спільних комірок порівняння �
 тестовими засобами парсера, послідовно декодує незалежний засіб читання карантину
 `dissect.target`.
 
+## Журнали захисту Microsoft Defender { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` читає журнали функцією `read_mplog` того самого парсера. На трьох публічних
+журналах захисту з DFIRArtifactMuseum парсер читає кожен рядок, який читає
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) від Intrinsec, а також записи, які той
+пропускає. Тести Juntei підраховують записи кожного типу у власному тексті журналів і перевіряють, що
+кожне значення, яке читає парсер, потрапляє в стовпець або в `Details`.
+
 ## Журнали інструментів віддаленого доступу { #remote-access-tool-logs }
 
 `parse-file remote-access` читає текстові журнали інструментів самостійно. AnyDesk 9.8.3 у Windows 11

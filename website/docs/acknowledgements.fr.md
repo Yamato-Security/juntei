@@ -66,6 +66,9 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - **wddh-parser** d'Orange Cyberdefense a décrit le format de l'historique des détections de Defender, et ses échantillons
   sont fournis avec les valeurs que WMI a renvoyées pour eux. Le parseur `windefender_history` de Plaso et l'artefact
   `Windows.Applications.DefenderHistory` de Velociraptor ont servi de références indépendantes.
+- Le **mplog_parser** d'Intrinsec a servi de référence pour les journaux de protection de Defender, avec les
+  descriptions de leurs entrées par **CrowdStrike** et **artefacts.help** ; le DFIR Artifact Museum a fourni des
+  journaux publics.
 - **Plaso**, **Chainsaw** et **Velociraptor** ont fourni des comparaisons de parseurs, des preuves de test ou
   des comportements de référence orientés collecte pour plusieurs artefacts.
 - **Hindsight** d'Obsidian Forensics et les définitions **SQLiteHunter** de Velocidex ont servi de références pour
