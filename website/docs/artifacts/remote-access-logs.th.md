@@ -5,7 +5,7 @@
 เครื่องมือเข้าถึงระยะไกลเขียนล็อกของตัวเองไว้บนคอมพิวเตอร์ที่เครื่องมือนั้นทำงานอยู่ ผู้โจมตีติดตั้ง
 เครื่องมือเหล่านี้เพื่อควบคุมเครื่องแบบโต้ตอบและถ่ายโอนไฟล์ เพราะเครื่องมือมีการลงลายมือชื่อดิจิทัล
 (signed) และมักได้รับอนุญาตให้ใช้งาน ล็อกของเครื่องมือเหล่านี้บันทึก ID ชื่อ และที่อยู่ (address) ของอีกฝั่ง
-วิธีที่การเชื่อมต่อได้รับการอนุมัติ เวลาที่การเชื่อมต่อเริ่มและสิ้นสุด และไฟล์ที่ถูกส่ง
+วิธีที่การเชื่อมต่อได้รับการอนุมัติ เวลาที่การเชื่อมต่อเริ่มและสิ้นสุด ไฟล์ที่ถูกส่ง และคำสั่งที่ถูกรัน
 `parse-file remote-access` อ่าน:
 
 - **AnyDesk:**
@@ -29,6 +29,12 @@
     ชื่อและที่อยู่ของอีกฝั่ง
 - **RustDesk:** ล็อกในโฟลเดอร์ `log` ของ RustDesk: ที่อยู่ที่การเชื่อมต่อแต่ละครั้งมาจาก วิธีที่
   การเชื่อมต่อได้รับการยืนยันตัวตน และเหตุผลที่การเชื่อมต่อปิดลง
+- **Atera:** `log.txt` ของแพ็กเกจเอเจนต์แต่ละตัว เทอร์มินัลของคอนโซล
+  (`AgentPackageRunCommandInteractive`) เขียนคำสั่งแต่ละคำสั่งที่ช่างเทคนิครัน โฟลเดอร์ที่คำสั่งนั้น
+  ทำงาน และเอาต์พุตของคำสั่ง
+- **ScreenConnect:** `user.config` ของไคลเอนต์: โฮสต์ relay ที่ไคลเอนต์เชื่อมต่อไป พร้อมที่อยู่ที่
+  แต่ละโฮสต์ resolve ได้ (`HostToAddressMap`) และโฟลเดอร์ที่ไฟล์ถูกส่งออกไปครั้งล่าสุด
+  (`SendFilesDirectory`) ไฟล์นี้ไม่มีเวลาใด ๆ
 
 <span class="evidence-strength">ข้อสรุปที่ดีที่สุด:</span> เครื่องมือได้บันทึกการเชื่อมต่อกับ ID หรือ
 ที่อยู่ที่ระบุไว้ ณ เวลาที่บันทึก รวมถึงการถ่ายโอนที่เครื่องมือบันทึกไว้ เรคคอร์ดการเชื่อมต่อไม่ได้แสดงว่า
@@ -50,6 +56,9 @@ C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\SPLog.txt
 C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\FTCLog.txt
 C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\
 C:\Users\<user>\AppData\Roaming\RustDesk\log\
+C:\Program Files\ATERA Networks\AteraAgent\Packages\AgentPackageRunCommandInteractive\log.txt
+C:\ProgramData\ScreenConnect Client (<id>)\user.config
+C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id>)\user.config
 ```
 
 AnyDesk ที่ติดตั้งแล้วจะเขียนไฟล์ของบริการไว้ใน `ProgramData` ส่วนสำเนาแบบพกพา (portable) จะเขียนไว้ใน
@@ -57,11 +66,18 @@ AnyDesk ที่ติดตั้งแล้วจะเขียนไฟล
 `TeamViewer<version>_Logfile.log` ไว้ข้างตัวโปรแกรม และเขียนไว้ใน `AppData` ของผู้ใช้ด้วยเมื่อทำงาน
 โดยไม่ได้ติดตั้ง อินพุตแบบไดเรกทอรีและ `auto-parse` ค้นหาล็อกเหล่านี้จากชื่อไฟล์ โดยอ่าน
 `Connections.txt` เฉพาะในโฟลเดอร์ `TeamViewer` และอ่านล็อกของ RustDesk เฉพาะในโฟลเดอร์ `RustDesk`
-เพราะโปรแกรมอื่นก็ใช้ชื่อเดียวกัน ใช้ `-f` สำหรับไฟล์เดียว ซึ่งชื่อไฟล์ยังคงเป็นตัวกำหนดวิธีอ่าน
+เพราะโปรแกรมอื่นก็ใช้ชื่อเดียวกัน `log.txt` ของ Atera จะถูกอ่านเฉพาะในโฟลเดอร์ `AgentPackage<name>`
+และ `user.config` เฉพาะในโฟลเดอร์ `ScreenConnect Client` ใช้ `-f` สำหรับไฟล์เดียว ซึ่งชื่อไฟล์และ
+โฟลเดอร์ที่อยู่ยังคงเป็นตัวกำหนดวิธีอ่าน
 
 เครื่องมือเหล่านี้หมุนเวียนล็อก (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) และเก็บไว้เฉพาะล็อก
 ล่าสุด ให้เก็บรวบรวมทั้งโฟลเดอร์พร้อมสำเนาที่ถูกหมุนเวียน Kumade เก็บรวบรวมล็อกของ AnyDesk,
-TeamViewer, Splashtop และ RustDesk โดยค่าเริ่มต้น
+TeamViewer, Splashtop และ RustDesk โดยค่าเริ่มต้น และเก็บ `user.config` ของ ScreenConnect ในกลุ่ม
+ที่เลือกเปิดได้ แต่ยังไม่เก็บโฟลเดอร์ `Packages` ของ Atera ให้เก็บรวบรวมโฟลเดอร์นี้แยกต่างหาก
+
+ไคลเอนต์ของ ScreenConnect เขียนการเชื่อมต่อ คำสั่ง และการถ่ายโอนไฟล์ลงในล็อกเหตุการณ์ Application
+ไม่ได้เขียนลงไฟล์ ให้อ่านเหตุการณ์เหล่านั้นด้วย Hayabusa เซิร์ฟเวอร์ ScreenConnect ที่โฮสต์เอง
+(self-hosted) เก็บเซสชันไว้ใน `App_Data\Session.db` ซึ่งคำสั่งนี้ยังไม่อ่าน
 
 ## ข้อควรระวังสำหรับนักวิเคราะห์ { #analyst-cautions }
 
@@ -73,12 +89,17 @@ TeamViewer, Splashtop และ RustDesk โดยค่าเริ่มต้
     ที่อยู่ก่อนหน้า ส่วนบรรทัดที่อยู่เหนือบรรทัดเหล่านั้นทั้งหมดใช้ออฟเซ็ตของบรรทัดแรก การเปลี่ยนนาฬิกา
     ระหว่างการทำงาน (เวลาออมแสง) จะทำให้เวลาคลาดไปหนึ่งชั่วโมงจนถึงบรรทัด `Start:` ถัดไป
   - `Local`: เวลาท้องถิ่นของคอมพิวเตอร์ โดยไม่มีการเขียนออฟเซ็ต (`FTCLog.txt` ของ Splashtop,
-    รายการของ AnyDesk บน Linux และ macOS, ล็อกของ TeamViewer ที่ไม่มีบรรทัด `Start:`) ในกรณีนี้
-    `Time` ก็ไม่มีออฟเซ็ตเช่นกัน และ `super-timeline` จะใช้ค่านี้เฉพาะเมื่อมี `--assume-offset`
+    ล็อกของ Atera, รายการของ AnyDesk บน Linux และ macOS, ล็อกของ TeamViewer ที่ไม่มีบรรทัด
+    `Start:`) ในกรณีนี้ `Time` ก็ไม่มีออฟเซ็ตเช่นกัน และ `super-timeline` จะใช้ค่านี้เฉพาะเมื่อมี
+    `--assume-offset`
   - `Local (no year)`: `SPLog.txt` ของ Splashtop เขียนเดือนและวันโดยไม่มีปี `Time` จึงว่างเปล่า
     ส่วน `TimeWritten` เก็บเวลาไว้ตามที่เขียน
 
   Juntei ไม่เคยนำเวลามาจากเวลาของตัวไฟล์เอง
+- **Atera เขียนวันที่ตามรูปแบบภูมิภาคของคอมพิวเตอร์** เช่น `2022/12/27` บนคอมพิวเตอร์ภาษาญี่ปุ่น
+  และ `01/09/2022` บนคอมพิวเตอร์ภาษาฝรั่งเศส Juntei หาลำดับของวันและเดือนจากทั้งไฟล์ เพราะค่าวัน
+  ที่เกิน 12 จะบอกลำดับนั้นได้ เมื่อไม่มีวันที่ใดบอกได้ `Time` จะว่างเปล่าและ `Problems` จะบอกสาเหตุ
+  ให้อ่าน `TimeWritten` ตามการตั้งค่าภูมิภาคของคอมพิวเตอร์เครื่องนั้น
 - **รายการของ AnyDesk ละเอียดถึงระดับนาทีและไม่รวมความพยายามที่ล้มเหลว** บน Windows
   ความพยายามใส่รหัสผ่านที่ไม่ได้รับการยอมรับจะไม่มีบรรทัดของตัวเอง ให้อ่าน trace log เพื่อดูความพยายาม
   เหล่านั้น (`AuthenticationFailed`) และวินาทีที่แต่ละเซสชันเริ่มต้นและสิ้นสุด
@@ -141,15 +162,15 @@ TeamViewer เขียนต่อจากบรรทัด `Start:` แต�
 
 | ฟิลด์ | การตีความ |
 |---|---|
-| `Time` | เวลาของเหตุการณ์: เป็น UTC (RFC 3339 ลงท้ายด้วย `Z`) เมื่อเครื่องมือเขียนเป็น UTC หรือเขียนออฟเซ็ตไว้ เป็นเวลาท้องถิ่นที่ไม่มีออฟเซ็ตเมื่อไม่ได้เขียนทั้งสองอย่าง หรือว่างเปล่าเมื่อไม่มีวันที่แบบเต็ม ความละเอียดเป็นไปตามที่เขียนไว้ |
+| `Time` | เวลาของเหตุการณ์: เป็น UTC (RFC 3339 ลงท้ายด้วย `Z`) เมื่อเครื่องมือเขียนเป็น UTC หรือเขียนออฟเซ็ตไว้ เป็นเวลาท้องถิ่นที่ไม่มีออฟเซ็ตเมื่อไม่ได้เขียนทั้งสองอย่าง หรือว่างเปล่าเมื่อไม่มีวันที่แบบเต็ม (`SPLog.txt` ของ Splashtop) ไม่มีเวลาเลย (`user.config` ของ ScreenConnect) หรือแยกวันออกจากเดือนไม่ได้ (Atera) ความละเอียดเป็นไปตามที่เขียนไว้ |
 | `EndTime` | เวลาสิ้นสุดของการเชื่อมต่อ สำหรับรายการการเชื่อมต่อของ TeamViewer (UTC) |
 | `TimeWritten` | วันที่และเวลาตรงตามที่ล็อกเขียนไว้ |
 | `TimeZone` | `Time` ได้มาอย่างไร: `UTC`, ออฟเซ็ตที่เขียนไว้ เช่น `+09:00`, `Local` หรือ `Local (no year)` |
-| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop` หรือ `RustDesk` |
-| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine` หรือ `Line` เมื่อใช้ `--all-lines` |
+| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` หรือ `ScreenConnect` |
+| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting` หรือ `Line` เมื่อใช้ `--all-lines` |
 | `Direction` | `Incoming` หรือ `Outgoing` นับจากฝั่งที่เขียนล็อก เมื่อล็อกระบุไว้ |
 | `RemoteID` | AnyDesk ID หรือ TeamViewer ID ของอีกฝั่ง สำหรับ `RemoteAddress` ของ AnyDesk คือ ID ที่โปรเซสเดียวกันเขียนไว้ก่อนหน้า |
-| `RemoteName` | ชื่อของอีกฝั่งตามที่อีกฝั่งให้มา: ชื่อคอมพิวเตอร์ ชื่อบัญชี TeamViewer หรือชื่อที่แสดงของ Splashtop |
+| `RemoteName` | ชื่อของอีกฝั่งตามที่อีกฝั่งให้มา: ชื่อคอมพิวเตอร์ ชื่อบัญชี TeamViewer หรือชื่อที่แสดงของ Splashtop สำหรับ ScreenConnect คือโฮสต์ relay |
 | `RemoteAddress` | ที่อยู่และพอร์ตของอีกฝั่ง ตามที่เขียนไว้ |
 | `LocalID` | AnyDesk ID หรือ TeamViewer ID ของคอมพิวเตอร์เครื่องนี้ จากบรรทัดก่อนหน้าในล็อกเดียวกัน |
 | `LocalAddress` | ที่อยู่สาธารณะของคอมพิวเตอร์เครื่องนี้ตามที่ AnyDesk เห็น (`External address`) |
@@ -158,13 +179,13 @@ TeamViewer เขียนต่อจากบรรทัด `Start:` แต�
 | `Authentication` | วิธีที่การเชื่อมต่อได้รับการอนุมัติ ตามที่เขียนไว้: `User`, `Passwd`, `Token` หรือ `REJECTED` ของ AnyDesk, `Authenticated by local user`, `Passphrase not accepted`, `ok` ของ Splashtop |
 | `ConnectionType` | ชนิดการเชื่อมต่อของ TeamViewer เช่น `RemoteControl` หรือ `FileTransfer` |
 | `ConnectionID` | GUID การเชื่อมต่อของ TeamViewer, ID เซสชันของ Splashtop หรือหมายเลขการเชื่อมต่อของ RustDesk (`#7`) |
-| `File` | ไฟล์หรือโฟลเดอร์ของการถ่ายโอน ตามที่เขียนไว้ |
+| `File` | ไฟล์หรือโฟลเดอร์ของการถ่ายโอน โฟลเดอร์ทำงานของ Atera หรือ `SendFilesDirectory` ของ ScreenConnect ตามที่เขียนไว้ |
 | `FileAction` | สิ่งที่เกิดขึ้นกับไฟล์นั้น เช่น `download start`, `upload finish`, `prepare`, `send`, `write` หรือ `upload completed` |
-| `Detail` | ส่วนที่เหลือของเหตุการณ์: relay, fingerprint, ระบบปฏิบัติการหรือเวอร์ชัน, เหตุผลที่เซสชันปิดลง, วิธีและขนาดของการถ่ายโอน, บรรทัดคำสั่ง |
+| `Detail` | ส่วนที่เหลือของเหตุการณ์: relay, fingerprint, ระบบปฏิบัติการหรือเวอร์ชัน, เหตุผลที่เซสชันปิดลง, วิธีและขนาดของการถ่ายโอน, บรรทัดคำสั่ง, คำสั่งของ Atera หรือเอาต์พุตของคำสั่งนั้น, การตั้งค่าของ ScreenConnect |
 | `Message` | บรรทัดตามที่เขียนไว้ พร้อมบรรทัดถัดไปที่ต่อเนื่องจากบรรทัดนั้น |
-| `Log` | ล็อกใดของเครื่องมือ: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog` หรือ `log` |
+| `Log` | ล็อกใดของเครื่องมือ: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` หรือ `user.config` |
 | `SourceFile` | ไฟล์ที่อ่าน เป็นพาธสัมพัทธ์จากไดเรกทอรีอินพุต หรือชื่อไฟล์เมื่อใช้ `-f` |
-| `Line` | หมายเลขบรรทัดในไฟล์ |
+| `Line` | หมายเลขบรรทัดในไฟล์ สำหรับ `user.config` คือบรรทัดที่การตั้งค่านั้นเริ่มต้น |
 | `Problems` | วันที่ที่ไม่มีอยู่จริง ข้อความที่ไม่ถูกต้อง หรือพาธที่ไม่ใช่ Unicode ห้ามซ่อนไว้ |
 
 JSON และ JSONL มีฟิลด์เดียวกัน โดย `Line` เป็นตัวเลข `Problems` เป็นรายการ และค่าว่างเป็น `null`
@@ -187,8 +208,11 @@ JSON และ JSONL มีฟิลด์เดียวกัน โดย `Li
 3. แสดงรายการเรคคอร์ด `FileTransfer` เพื่อหาเครื่องมือที่ถูกนำเข้ามาหรือข้อมูลที่ถูกนำออกไป และนำ
    ชื่อไฟล์ไปค้นต่อใน `$MFT`, USN Journal และ Defender
 4. ตรวจสอบเรคคอร์ด `CommandLine` ว่ามี `--install`, `--set-password` หรือ `--start-with-win` หรือไม่
-   ซึ่งบ่งชี้การติดตั้งแบบไม่ต้องมีคนดูแล (unattended)
-5. ยืนยันร่วมกับเหตุการณ์การสร้างบริการและการเข้าสู่ระบบ, Prefetch และ Amcache สำหรับการทำงาน
+   ซึ่งบ่งชี้การติดตั้งแบบไม่ต้องมีคนดูแล (unattended) อ่านเรคคอร์ด `Command` และ `CommandOutput`
+   ของ Atera เพื่อดูว่ามีการรันอะไรและได้ผลลัพธ์อะไรกลับมา
+5. ใช้โฮสต์ relay และที่อยู่ของ ScreenConnect เป็นตัวบ่งชี้ (indicator) หากพบอินสแตนซ์เดียวกันบน
+   คอมพิวเตอร์เครื่องอื่น ก็ชี้ไปยังผู้ควบคุมรายเดียวกัน
+6. ยืนยันร่วมกับเหตุการณ์การสร้างบริการและการเข้าสู่ระบบ, Prefetch และ Amcache สำหรับการทำงาน
    ครั้งแรกของเครื่องมือ และกับล็อกของไฟร์วอลล์หรือพร็อกซีสำหรับที่อยู่เหล่านั้น
 
 ## เวอร์ชันที่ทดสอบ { #tested-versions }
@@ -202,10 +226,14 @@ JSON และ JSONL มีฟิลด์เดียวกัน โดย `Li
 - ข้อความบางส่วนจากล็อกของ AnyDesk 7.0 และ Splashtop 3.52 ใน DFIRArtifactMuseum ซึ่งมาจาก
   แล็บของ Synacktiv
 - ล็อก RustDesk ที่เขียนขึ้นสำหรับการทดสอบในรูปแบบของ RustDesk
+- ล็อกคำสั่งของ Atera ที่เขียนขึ้นสำหรับการทดสอบจากบรรทัดที่ Synacktiv (คอมพิวเตอร์ภาษาฝรั่งเศส)
+  และ JPCERT/CC กับ Trend Micro (คอมพิวเตอร์ภาษาญี่ปุ่น) เผยแพร่ไว้ อ่านแบบวันขึ้นก่อนและแบบปีขึ้นก่อน
+- `user.config` ของ ScreenConnect ที่เขียนขึ้นสำหรับการทดสอบ เนื่องจากไม่พบไฟล์สาธารณะที่ใช้เปรียบเทียบได้
 - ไฟล์ว่าง ไฟล์ที่มีเนื้อหาอื่น ข้อความที่ไม่ใช่ UTF-8 หรือ UTF-16 ที่ถูกต้อง และวันที่ที่ไม่มีอยู่จริง
 
 โครงสร้างล็อกแบบใหม่ของ Splashtop และ TeamViewer 10 ได้รับการตรวจสอบด้วยบรรทัดจากบทความสาธารณะ
-ยังไม่รองรับการอ่าน ScreenConnect และ Atera
+ยังไม่รองรับการอ่านฐานข้อมูลเซิร์ฟเวอร์ของ ScreenConnect (`Session.db`) เพราะไม่มีตัวอย่างสาธารณะที่แสดงว่า
+ฐานข้อมูลนี้เก็บเวลาอย่างไร
 
 ## รายละเอียดเพิ่มเติม { #further-details }
 
@@ -216,3 +244,4 @@ JSON และ JSONL มีฟิลด์เดียวกัน โดย `Li
 - [อาร์ติแฟกต์ AnyDesk ของ DLEAPP](https://github.com/abrignoni/DLEAPP/blob/main/scripts/artifacts/anyDesk.py)
 - [พาร์เซอร์ TeamViewer ของ plaso](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/teamviewer.py)
 - [RustDesk](https://github.com/rustdesk/rustdesk)
+- [JPCERT/CC และ Trend Micro: Analysis on legit tools abused in human operated ransomware (JSAC 2023)](https://jsac.jpcert.or.jp/archive/2023/pdf/JSAC2023_1_1_yamashige-nakatani-tanaka_en.pdf)

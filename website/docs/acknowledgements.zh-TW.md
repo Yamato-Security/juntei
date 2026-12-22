@@ -74,7 +74,8 @@ Juntei 中；授權條款請參閱各專案。
 - Alexis Brignoni 的 **DLEAPP** 提供了附有預期結果的 AnyDesk 實驗室記錄檔，以及實測的編碼與時鐘。
   **Plaso** 的 TeamViewer 剖析器與測試檔案、Synacktiv 的文章 *Legitimate RATs* 及其收錄於
   DFIR Artifact Museum 的實驗室記錄檔摘錄，以及 Fox-IT 的 **dissect.target** 遠端存取外掛程式，是
-  AnyDesk、TeamViewer、Splashtop 與 RustDesk 記錄檔的參考依據。
+  AnyDesk、TeamViewer、Splashtop 與 RustDesk 記錄檔的參考依據。JPCERT/CC 與趨勢科技在 JSAC 2023 對勒索軟體攻擊中
+  遭濫用之合法工具的分析，呈現了日文環境電腦上的 Atera 命令記錄檔。
 - ANSSI 的 **bmc-tools** 及其關於此格式的 CERT-FR 公告、BSI 的 **RdpCacheStitcher**、**Velociraptor** 的
   RDPCache 跡證定義，以及 **dissect.target** 的 RDP 快取外掛程式，是 RDP 點陣圖快取的參考依據；
   **FreeRDP** 的持續性點陣圖快取與交錯式 RLE 解碼器亦然。

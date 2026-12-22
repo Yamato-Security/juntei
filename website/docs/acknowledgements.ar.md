@@ -78,7 +78,9 @@
 - قدّمت أداة **DLEAPP** من Alexis Brignoni سجلات AnyDesk من المختبر مع نتائجها المتوقعة وترميزاتها
   وساعاتها المقيسة. وكانت محللات TeamViewer وملفات الاختبار في **Plaso**، ومقالة Synacktiv ‏*Legitimate RATs*
   مع مقتطفات سجلات مختبرها في DFIR Artifact Museum، والمكوّنات الإضافية للوصول عن بُعد في **dissect.target**
-  من Fox-IT، مراجعَ لسجلات AnyDesk وTeamViewer وSplashtop وRustDesk.
+  من Fox-IT، مراجعَ لسجلات AnyDesk وTeamViewer وSplashtop وRustDesk. وأظهر تحليل JPCERT/CC وTrend Micro
+  في JSAC 2023 للأدوات المشروعة التي يُساء استخدامها في هجمات برامج الفدية سجلَّ أوامر Atera على حاسوب
+  ياباني.
 - كانت أداة **bmc-tools** من ANSSI ونشرة CERT-FR عن التنسيق، وأداة **RdpCacheStitcher** من BSI، وأثر
   RDPCache في **Velociraptor**، ومكوّن ذاكرة التخزين المؤقت لـ RDP الإضافي في **dissect.target**، مراجعَ لذاكرات
   التخزين المؤقت لصور RDP النقطية، إلى جانب ذاكرة التخزين المؤقت الدائمة للصور النقطية ومفكك ضغط interleaved RLE

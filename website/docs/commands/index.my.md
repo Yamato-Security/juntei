@@ -53,7 +53,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [RDP ဘစ်မက် ကက်ရှ်](../artifacts/rdp-cache.md) |
 | `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [အမှိုက်ပုံး (Recycle Bin)](../artifacts/recycle-bin.md) |
-| `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk log များ | [အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ](../artifacts/remote-access-logs.md) |
+| `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk log များ, Atera ၏ `log.txt`, ScreenConnect ၏ `user.config` | [အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ](../artifacts/remote-access-logs.md) |
 
 ## [NTFS ညွှန်ကြားချက်များ](filesystem.md) { #ntfs-commands }
 

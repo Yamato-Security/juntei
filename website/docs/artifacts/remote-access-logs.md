@@ -5,7 +5,7 @@
 Remote access tools write their own logs on the computer they run on. Attackers install these tools
 for interactive access and file transfers because the tools are signed and often allowed. Their
 logs record the other side's ID, name and address, how a connection was approved, when it started
-and ended, and which files were sent. `parse-file remote-access` reads:
+and ended, which files were sent and which commands were run. `parse-file remote-access` reads:
 
 - **AnyDesk:**
   - `connection_trace.txt`: one line per connection request, with its direction, how it ended
@@ -28,6 +28,12 @@ and ended, and which files were sent. `parse-file remote-access` reads:
     and the other side's name and address.
 - **RustDesk:** the logs in its `log` folder: the address each connection came from, how it was
   authenticated and why it closed.
+- **Atera:** the `log.txt` of each agent package. The console's terminal
+  (`AgentPackageRunCommandInteractive`) writes each command the technician ran, the folder it ran
+  in and its output.
+- **ScreenConnect:** the client's `user.config`: the relay hosts the client connected to, with
+  the address each resolved to (`HostToAddressMap`), and the folder files were last sent from
+  (`SendFilesDirectory`). It holds no times.
 
 <span class="evidence-strength">Best conclusion:</span> the tool recorded a connection with the
 listed ID or address at the recorded time, and the transfers it logged. A connection record does
@@ -49,6 +55,9 @@ C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\SPLog.txt
 C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\FTCLog.txt
 C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\
 C:\Users\<user>\AppData\Roaming\RustDesk\log\
+C:\Program Files\ATERA Networks\AteraAgent\Packages\AgentPackageRunCommandInteractive\log.txt
+C:\ProgramData\ScreenConnect Client (<id>)\user.config
+C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id>)\user.config
 ```
 
 An installed AnyDesk writes its service files in `ProgramData`; a portable copy writes in the
@@ -56,12 +65,18 @@ user's `AppData`. Custom AnyDesk builds use `ad_<name>` subfolders. TeamViewer w
 `TeamViewer<version>_Logfile.log` beside the program, and also in the user's `AppData` when it
 runs without installing. Directory input and `auto-parse` find these logs by their names:
 `Connections.txt` only in a `TeamViewer` folder and RustDesk's logs only in a `RustDesk` folder,
-as other programs use the same names. Use `-f` for a single file; its name still decides how it
-is read.
+as other programs use the same names. Atera's `log.txt` is read only in an `AgentPackage<name>`
+folder and `user.config` only in a `ScreenConnect Client` folder. Use `-f` for a single file; its
+name and folders still decide how it is read.
 
 The tools rotate their logs (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) and keep only the
 recent ones. Collect the whole folders, with the rotated copies. Kumade collects AnyDesk,
-TeamViewer, Splashtop and RustDesk logs by default.
+TeamViewer, Splashtop and RustDesk logs by default, and ScreenConnect's `user.config` in an
+optional group. It does not collect Atera's `Packages` folder yet: collect it separately.
+
+ScreenConnect's client writes its connections, commands and file transfers to the Application
+event log, not to files; read them with Hayabusa. A self-hosted ScreenConnect server keeps its
+sessions in `App_Data\Session.db`, which this command does not read yet.
 
 ## Analyst cautions
 
@@ -73,12 +88,16 @@ TeamViewer, Splashtop and RustDesk logs by default.
     the `Start:` line before it, or of the first one for lines above them all. A clock change
     during a run (daylight saving time) moves the times by an hour until the next `Start:` line.
   - `Local`: the computer's local time, with no offset written (Splashtop's `FTCLog.txt`,
-    AnyDesk's lists on Linux and macOS, a TeamViewer log without a `Start:` line). `Time` then has
-    no offset either: `super-timeline` uses it only with `--assume-offset`.
+    Atera's logs, AnyDesk's lists on Linux and macOS, a TeamViewer log without a `Start:` line).
+    `Time` then has no offset either: `super-timeline` uses it only with `--assume-offset`.
   - `Local (no year)`: Splashtop's `SPLog.txt` writes the month and day without the year, so
     `Time` is empty. `TimeWritten` keeps the time as written.
 
   Juntei never takes a time from the file's own times.
+- **Atera writes dates in the computer's regional format**, such as `2022/12/27` on a Japanese
+  computer and `01/09/2022` on a French one. Juntei reads the order of day and month from the
+  whole file: a day after the 12th shows it. When no date shows it, `Time` is empty and
+  `Problems` says why; read `TimeWritten` with the computer's regional settings.
 - **AnyDesk's lists are to the minute and leave out failed attempts.** On Windows, password
   attempts that were not accepted have no line of their own. Read the trace logs for the attempts
   (`AuthenticationFailed`) and the second each session started and ended.
@@ -142,15 +161,15 @@ replaced, and `Problems` says so.
 
 | Field | Interpretation |
 |---|---|
-| `Time` | The event's time: UTC (RFC 3339, ending in `Z`) when the tool writes UTC or an offset, a local time without an offset when it writes neither, or empty when no full date is written. The precision is the one written. |
+| `Time` | The event's time: UTC (RFC 3339, ending in `Z`) when the tool writes UTC or an offset, a local time without an offset when it writes neither, or empty when there is no full date (Splashtop's `SPLog.txt`), no time at all (ScreenConnect's `user.config`) or no way to tell the day from the month (Atera). The precision is the one written. |
 | `EndTime` | The connection's end, for TeamViewer's connection lists (UTC). |
 | `TimeWritten` | The date and time exactly as the log writes it. |
 | `TimeZone` | How `Time` was made: `UTC`, a written offset such as `+09:00`, `Local` or `Local (no year)`. |
-| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop` or `RustDesk`. |
-| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, or `Line` with `--all-lines`. |
+| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` or `ScreenConnect`. |
+| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, or `Line` with `--all-lines`. |
 | `Direction` | `Incoming` or `Outgoing`, from the side that wrote the log, when the log says. |
 | `RemoteID` | The other side's AnyDesk or TeamViewer ID. On an AnyDesk `RemoteAddress`, the ID written before it by the same process. |
-| `RemoteName` | The other side's name, as it gave it: a computer name, a TeamViewer account name or a Splashtop display name. |
+| `RemoteName` | The other side's name, as it gave it: a computer name, a TeamViewer account name or a Splashtop display name. For ScreenConnect, the relay host. |
 | `RemoteAddress` | The other side's address and port, as written. |
 | `LocalID` | This computer's AnyDesk or TeamViewer ID, from the lines before in the same log. |
 | `LocalAddress` | This computer's public address, as AnyDesk saw it (`External address`). |
@@ -159,13 +178,13 @@ replaced, and `Problems` says so.
 | `Authentication` | How a connection was approved, as written: AnyDesk's `User`, `Passwd`, `Token` or `REJECTED`, `Authenticated by local user`, `Passphrase not accepted`, Splashtop's `ok`. |
 | `ConnectionType` | TeamViewer's connection type, such as `RemoteControl` or `FileTransfer`. |
 | `ConnectionID` | TeamViewer's connection GUID, Splashtop's session ID, or RustDesk's connection number (`#7`). |
-| `File` | The file or folder of a transfer, as written. |
+| `File` | The file or folder of a transfer, Atera's working folder, or ScreenConnect's `SendFilesDirectory`, as written. |
 | `FileAction` | What happened to it, such as `download start`, `upload finish`, `prepare`, `send`, `write` or `upload completed`. |
-| `Detail` | The rest of the event: the relay, a fingerprint, the operating system or version, why a session closed, the transfer method and size, the command line. |
+| `Detail` | The rest of the event: the relay, a fingerprint, the operating system or version, why a session closed, the transfer method and size, the command line, an Atera command or its output, a ScreenConnect setting. |
 | `Message` | The line as written, with any following lines that continue it. |
-| `Log` | Which of the tool's logs: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog` or `log`. |
+| `Log` | Which of the tool's logs: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` or `user.config`. |
 | `SourceFile` | The file read, relative to the input directory, or its name with `-f`. |
-| `Line` | The line's number in the file. |
+| `Line` | The line's number in the file; for `user.config`, the line the setting starts on. |
 | `Problems` | A date that does not exist, invalid text, or a non-Unicode path. Do not suppress. |
 
 JSON and JSONL keep the same fields: `Line` is a number, `Problems` a list, and empty values are
@@ -189,8 +208,11 @@ with `--assume-offset`, and a record without a full date is counted as untimed.
 3. List `FileTransfer` records for the tools brought in or the data taken out, and pivot the file
    names into `$MFT`, the USN Journal and Defender.
 4. Check `CommandLine` records for `--install`, `--set-password` or `--start-with-win`: an
-   unattended installation.
-5. Corroborate with service creation and logon events, Prefetch and Amcache for the tool's first
+   unattended installation. Read Atera's `Command` and `CommandOutput` records for what was run
+   and what it returned.
+5. Take ScreenConnect's relay hosts and addresses as indicators: the same instance on other
+   computers points to the same operator.
+6. Corroborate with service creation and logon events, Prefetch and Amcache for the tool's first
    run, and with firewall or proxy logs for the addresses.
 
 ## Tested versions
@@ -203,11 +225,15 @@ The tests use public files with results that other tools read independently:
   parsers. The log's session, at UTC, is the incoming connection's start and end.
 - Excerpts of AnyDesk 7.0 and Splashtop 3.52 logs from DFIRArtifactMuseum, from Synacktiv's lab.
 - A RustDesk log written for the tests in RustDesk's format.
+- Atera command logs written for the tests from the lines Synacktiv (a French computer) and
+  JPCERT/CC and Trend Micro (a Japanese computer) published, read day first and year first.
+- A ScreenConnect `user.config` written for the tests; no public one was found to compare with.
 - Empty files, files with other content, text that is not valid UTF-8 or UTF-16, and dates that
   do not exist.
 
 The newer Splashtop log layout and TeamViewer 10 were checked with lines from public write-ups.
-ScreenConnect and Atera are not read yet.
+ScreenConnect's server database (`Session.db`) is not read yet: no public sample shows how it
+stores its times.
 
 ## Further Details
 
@@ -218,3 +244,4 @@ ScreenConnect and Atera are not read yet.
 - [DLEAPP AnyDesk artifacts](https://github.com/abrignoni/DLEAPP/blob/main/scripts/artifacts/anyDesk.py)
 - [plaso TeamViewer parsers](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/teamviewer.py)
 - [RustDesk](https://github.com/rustdesk/rustdesk)
+- [JPCERT/CC and Trend Micro: Analysis on legit tools abused in human operated ransomware (JSAC 2023)](https://jsac.jpcert.or.jp/archive/2023/pdf/JSAC2023_1_1_yamashige-nakatani-tanaka_en.pdf)

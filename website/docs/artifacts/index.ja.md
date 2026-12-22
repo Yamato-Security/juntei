@@ -22,7 +22,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | ユーザーはどの Web サイトを閲覧し、何をダウンロードしましたか? | [Web ブラウザ](browser.md)、[Internet Explorer と従来の Edge](webcache.md) | プロキシと DNS のログ、`$MFT` と USN ジャーナル、Defender、SRUM |
 | ユーザーは誰と電子メールをやり取りし、何が添付されていましたか? | [Outlook](outlook.md) | メール サーバーとゲートウェイのログ、`$MFT` と USN ジャーナル、Defender、LNK と Jump Lists |
 | このサーバーを利用したのはどのクライアントとアカウントで、それはどの日ですか? | [ユーザーアクセスログ (UAL)](ual.md) | セキュリティ イベント ログ、SMB と RDP のログ、ファイアウォール ログ |
-| AnyDesk、TeamViewer、Splashtop、RustDesk で接続したのは誰で、どこから接続し、どのファイルを転送しましたか? | [リモートアクセスツールのログ](remote-access-logs.md) | サービスの作成とログオンのイベント、[Prefetch](prefetch.md)、[Amcache](amcache.md)、ファイアウォールとプロキシのログ |
+| AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect で接続したのは誰で、どこから接続し、何を転送または実行しましたか? | [リモートアクセスツールのログ](remote-access-logs.md) | サービスの作成とログオンのイベント、[Prefetch](prefetch.md)、[Amcache](amcache.md)、ファイアウォールとプロキシのログ |
 | ユーザーはリモート デスクトップで接続したコンピューター上で何を見ましたか? | [RDP ビットマップキャッシュ](rdp-cache.md) | [リモートアクセス (ユーザー側)](remote-access.md)、[Jump Lists](jump-lists.md)、接続先コンピューターのログオン イベントと [UAL](ual.md) |
 | GPO がタスク、スクリプト、管理者を多数のコンピューターに配布しましたか? 配布先はどのコンピューターですか? | [Active Directory のグループ ポリシー](group-policy-ad.md) | コンピューターのグループ ポリシーのイベント ログ、[タスクスケジューラキャッシュ](taskcache.md)、[サービス](services.md)、[SAM](sam.md) |
 | 永続性が設定されましたか? | [サービス](services.md)、[TaskCache](taskcache.md)、[レジストリ](registry.md) | イベントログ、Prefetch、`$MFT` |

@@ -272,7 +272,9 @@ trace yang diharapkan DLEAPP, pada baris dan waktu yang sama; hanya dua baris pe
 di akhir yang dihapus Juntei. Daftar koneksi TeamViewer 15.50.5, dari berkas uji plaso, menghasilkan nilai yang
 sama dengan plaso, dan log-nya menghasilkan 1.013 entri seperti plaso; setelah dikonversi dengan offset dari baris
 `Start:`-nya, sesi dalam log cocok dengan waktu mulai dan selesai koneksi masuk. Pengujian juga memeriksa daftar
-koneksi AnyDesk terhadap trace-nya untuk permintaan yang sama.
+koneksi AnyDesk terhadap trace-nya untuk permintaan yang sama. Tidak ditemukan berkas Atera atau ScreenConnect
+asli yang berlisensi: pengujiannya memakai berkas yang ditulis dari baris-baris yang dipublikasikan Synacktiv,
+JPCERT/CC, dan Trend Micro (Atera) serta dari format pengaturan .NET (ScreenConnect).
 
 ## Artefak turunan registry { #registry-derived-artifacts }
 

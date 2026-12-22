@@ -80,7 +80,9 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   виміряними кодуваннями й налаштуваннями годинника. Парсери TeamViewer і тестові файли **Plaso**, стаття
   Synacktiv *Legitimate RATs* разом з уривками її лабораторних журналів у DFIR Artifact Museum, а також
   плагіни віддаленого доступу **dissect.target** від Fox-IT слугували еталоном для журналів AnyDesk,
-  TeamViewer, Splashtop і RustDesk.
+  TeamViewer, Splashtop і RustDesk. Аналіз JPCERT/CC і Trend Micro на JSAC 2023 про легітимні
+  інструменти, якими зловживають в атаках програм-вимагачів, показав журнал команд Atera на японському
+  комп'ютері.
 - **bmc-tools** від ANSSI та бюлетень CERT-FR про цей формат, **RdpCacheStitcher** від BSI, артефакт RDPCache
   у **Velociraptor** і плагін кешу RDP у **dissect.target** слугували еталонами для кешів растрових зображень RDP
   разом із постійним кешем растрових зображень і декодером перемежованого (interleaved) RLE у **FreeRDP**.

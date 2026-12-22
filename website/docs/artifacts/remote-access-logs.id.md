@@ -5,7 +5,7 @@
 Alat akses jarak jauh menulis log-nya sendiri di komputer tempat alat itu berjalan. Penyerang memasang alat ini
 untuk akses interaktif dan transfer berkas karena alat tersebut bertanda tangan digital dan sering diizinkan.
 Log-nya mencatat ID, nama, dan alamat pihak lain, bagaimana sebuah koneksi disetujui, kapan koneksi dimulai dan
-berakhir, serta berkas apa yang dikirim. `parse-file remote-access` membaca:
+berakhir, berkas apa yang dikirim, serta perintah apa yang dijalankan. `parse-file remote-access` membaca:
 
 - **AnyDesk:**
   - `connection_trace.txt`: satu baris per permintaan koneksi, dengan arahnya, cara permintaan itu berakhir
@@ -27,6 +27,11 @@ berakhir, serta berkas apa yang dikirim. `parse-file remote-access` membaca:
     pihak lain.
 - **RustDesk:** log di folder `log`-nya: alamat asal setiap koneksi, cara koneksi itu diautentikasi, dan alasan
   koneksi ditutup.
+- **Atera:** `log.txt` dari setiap paket agen. Terminal konsol (`AgentPackageRunCommandInteractive`) menulis
+  setiap perintah yang dijalankan teknisi, folder tempat perintah itu dijalankan, dan keluarannya.
+- **ScreenConnect:** `user.config` milik klien: host relay yang dihubungi klien, beserta alamat hasil resolusi
+  masing-masing (`HostToAddressMap`), dan folder asal berkas terakhir dikirim (`SendFilesDirectory`). Berkas ini
+  tidak menyimpan waktu.
 
 <span class="evidence-strength">Kesimpulan terbaik:</span> alat tersebut mencatat koneksi dengan ID atau alamat
 yang tercantum pada waktu yang tercatat, beserta transfer yang di-log-nya. Catatan koneksi tidak menunjukkan
@@ -48,6 +53,9 @@ C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\SPLog.txt
 C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\FTCLog.txt
 C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\
 C:\Users\<user>\AppData\Roaming\RustDesk\log\
+C:\Program Files\ATERA Networks\AteraAgent\Packages\AgentPackageRunCommandInteractive\log.txt
+C:\ProgramData\ScreenConnect Client (<id>)\user.config
+C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id>)\user.config
 ```
 
 AnyDesk yang terpasang menulis berkas layanannya di `ProgramData`; salinan portabel menulis di `AppData` milik
@@ -55,11 +63,18 @@ pengguna. Build AnyDesk kustom menggunakan subfolder `ad_<name>`. TeamViewer men
 `TeamViewer<version>_Logfile.log` di samping programnya, dan juga di `AppData` milik pengguna ketika dijalankan
 tanpa dipasang. Masukan direktori dan `auto-parse` menemukan log ini berdasarkan namanya: `Connections.txt` hanya
 di folder `TeamViewer` dan log RustDesk hanya di folder `RustDesk`, karena program lain memakai nama yang sama.
-Gunakan `-f` untuk satu berkas; namanya tetap menentukan cara berkas itu dibaca.
+`log.txt` milik Atera hanya dibaca di folder `AgentPackage<name>` dan `user.config` hanya di folder
+`ScreenConnect Client`. Gunakan `-f` untuk satu berkas; nama dan folder-foldernya tetap menentukan cara berkas
+itu dibaca.
 
 Alat-alat ini merotasi log-nya (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) dan hanya menyimpan yang
 terbaru. Kumpulkan seluruh folder, beserta salinan hasil rotasi. Kumade mengumpulkan log AnyDesk, TeamViewer,
-Splashtop, dan RustDesk secara bawaan.
+Splashtop, dan RustDesk secara bawaan, serta `user.config` milik ScreenConnect dalam grup opsional. Kumade belum
+mengumpulkan folder `Packages` milik Atera: kumpulkan folder itu secara terpisah.
+
+Klien ScreenConnect menulis koneksi, perintah, dan transfer berkasnya ke log peristiwa Application, bukan ke
+berkas; bacalah dengan Hayabusa. Server ScreenConnect yang di-host sendiri menyimpan sesinya di
+`App_Data\Session.db`, yang belum dibaca oleh perintah ini.
 
 ## Peringatan bagi analis { #analyst-cautions }
 
@@ -70,13 +85,17 @@ Splashtop, dan RustDesk secara bawaan.
     offset komputer di baris `Start:` dalam log-nya: setiap baris memakai offset dari baris `Start:` sebelumnya,
     atau dari baris pertama untuk baris yang berada di atas semuanya. Perubahan jam selama satu kali jalan
     (daylight saving time) menggeser waktu sebesar satu jam hingga baris `Start:` berikutnya.
-  - `Local`: waktu lokal komputer, tanpa offset yang tertulis (`FTCLog.txt` milik Splashtop, daftar AnyDesk di
-    Linux dan macOS, log TeamViewer tanpa baris `Start:`). Dalam hal ini `Time` juga tidak memiliki offset:
-    `super-timeline` hanya menggunakannya dengan `--assume-offset`.
+  - `Local`: waktu lokal komputer, tanpa offset yang tertulis (`FTCLog.txt` milik Splashtop, log Atera, daftar
+    AnyDesk di Linux dan macOS, log TeamViewer tanpa baris `Start:`). Dalam hal ini `Time` juga tidak memiliki
+    offset: `super-timeline` hanya menggunakannya dengan `--assume-offset`.
   - `Local (no year)`: `SPLog.txt` milik Splashtop menulis bulan dan tanggal tanpa tahun, sehingga `Time`
     kosong. `TimeWritten` menyimpan waktu sebagaimana tertulis.
 
   Juntei tidak pernah mengambil waktu dari waktu milik berkas itu sendiri.
+- **Atera menulis tanggal dalam format regional komputer**, seperti `2022/12/27` di komputer berbahasa Jepang
+  dan `01/09/2022` di komputer berbahasa Prancis. Juntei menentukan urutan hari dan bulan dari seluruh berkas:
+  hari di atas tanggal 12 menunjukkannya. Bila tidak ada tanggal yang menunjukkannya, `Time` kosong dan
+  `Problems` menyebutkan alasannya; bacalah `TimeWritten` sesuai pengaturan regional komputer tersebut.
 - **Daftar AnyDesk hanya akurat sampai menit dan tidak memuat upaya yang gagal.** Di Windows, upaya kata sandi
   yang tidak diterima tidak memiliki baris sendiri. Baca log trace untuk melihat upaya tersebut
   (`AuthenticationFailed`) dan detik saat setiap sesi dimulai dan berakhir.
@@ -139,15 +158,15 @@ byte yang tidak valid diganti, dan `Problems` menyebutkannya.
 
 | Field | Interpretasi |
 |---|---|
-| `Time` | Waktu peristiwa: UTC (RFC 3339, diakhiri `Z`) bila alat menulis UTC atau offset, waktu lokal tanpa offset bila alat tidak menulis keduanya, atau kosong bila tidak ada tanggal lengkap yang tertulis. Presisinya sesuai yang tertulis. |
+| `Time` | Waktu peristiwa: UTC (RFC 3339, diakhiri `Z`) bila alat menulis UTC atau offset, waktu lokal tanpa offset bila alat tidak menulis keduanya, atau kosong bila tidak ada tanggal lengkap (`SPLog.txt` milik Splashtop), tidak ada waktu sama sekali (`user.config` milik ScreenConnect), atau tidak ada cara membedakan hari dari bulan (Atera). Presisinya sesuai yang tertulis. |
 | `EndTime` | Akhir koneksi, untuk daftar koneksi TeamViewer (UTC). |
 | `TimeWritten` | Tanggal dan waktu persis seperti yang ditulis log. |
 | `TimeZone` | Bagaimana `Time` dibentuk: `UTC`, offset tertulis seperti `+09:00`, `Local`, atau `Local (no year)`. |
-| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, atau `RustDesk`. |
-| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, atau `Line` dengan `--all-lines`. |
+| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera`, atau `ScreenConnect`. |
+| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, atau `Line` dengan `--all-lines`. |
 | `Direction` | `Incoming` atau `Outgoing`, dilihat dari sisi yang menulis log, bila log menyebutkannya. |
 | `RemoteID` | ID AnyDesk atau TeamViewer milik pihak lain. Pada `RemoteAddress` AnyDesk, ID yang ditulis sebelumnya oleh proses yang sama. |
-| `RemoteName` | Nama pihak lain, sebagaimana diberikannya: nama komputer, nama akun TeamViewer, atau nama tampilan Splashtop. |
+| `RemoteName` | Nama pihak lain, sebagaimana diberikannya: nama komputer, nama akun TeamViewer, atau nama tampilan Splashtop. Untuk ScreenConnect, host relay. |
 | `RemoteAddress` | Alamat dan port pihak lain, sebagaimana tertulis. |
 | `LocalID` | ID AnyDesk atau TeamViewer komputer ini, dari baris-baris sebelumnya dalam log yang sama. |
 | `LocalAddress` | Alamat publik komputer ini, sebagaimana dilihat AnyDesk (`External address`). |
@@ -156,13 +175,13 @@ byte yang tidak valid diganti, dan `Problems` menyebutkannya.
 | `Authentication` | Bagaimana koneksi disetujui, sebagaimana tertulis: `User`, `Passwd`, `Token`, atau `REJECTED` milik AnyDesk, `Authenticated by local user`, `Passphrase not accepted`, `ok` milik Splashtop. |
 | `ConnectionType` | Jenis koneksi TeamViewer, seperti `RemoteControl` atau `FileTransfer`. |
 | `ConnectionID` | GUID koneksi TeamViewer, ID sesi Splashtop, atau nomor koneksi RustDesk (`#7`). |
-| `File` | Berkas atau folder dari sebuah transfer, sebagaimana tertulis. |
+| `File` | Berkas atau folder dari sebuah transfer, folder kerja Atera, atau `SendFilesDirectory` milik ScreenConnect, sebagaimana tertulis. |
 | `FileAction` | Apa yang terjadi padanya, seperti `download start`, `upload finish`, `prepare`, `send`, `write`, atau `upload completed`. |
-| `Detail` | Sisa peristiwa: relay, fingerprint, sistem operasi atau versi, alasan sesi ditutup, metode dan ukuran transfer, baris perintah. |
+| `Detail` | Sisa peristiwa: relay, fingerprint, sistem operasi atau versi, alasan sesi ditutup, metode dan ukuran transfer, baris perintah, perintah Atera atau keluarannya, pengaturan ScreenConnect. |
 | `Message` | Baris sebagaimana tertulis, beserta baris-baris berikutnya yang melanjutkannya. |
-| `Log` | Log mana dari alat tersebut: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, atau `log`. |
+| `Log` | Log mana dari alat tersebut: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log`, atau `user.config`. |
 | `SourceFile` | Berkas yang dibaca, relatif terhadap direktori masukan, atau namanya dengan `-f`. |
-| `Line` | Nomor baris dalam berkas. |
+| `Line` | Nomor baris dalam berkas; untuk `user.config`, baris tempat pengaturan itu dimulai. |
 | `Problems` | Tanggal yang tidak ada, teks yang tidak valid, atau path non-Unicode. Jangan disembunyikan. |
 
 JSON dan JSONL mempertahankan field yang sama: `Line` adalah angka, `Problems` adalah daftar, dan nilai kosong
@@ -186,8 +205,11 @@ catatan tanpa tanggal lengkap dihitung sebagai catatan tanpa waktu.
 3. Daftarkan catatan `FileTransfer` untuk melihat alat yang dibawa masuk atau data yang dibawa keluar, lalu
    lakukan pivot nama berkas ke `$MFT`, Jurnal USN, dan Defender.
 4. Periksa catatan `CommandLine` untuk `--install`, `--set-password`, atau `--start-with-win`: tanda instalasi
-   tanpa pengawasan.
-5. Cocokkan dengan peristiwa pembuatan layanan dan logon, Prefetch, dan Amcache untuk eksekusi pertama alat
+   tanpa pengawasan. Baca catatan `Command` dan `CommandOutput` milik Atera untuk melihat apa yang dijalankan dan
+   apa hasilnya.
+5. Gunakan host relay dan alamat ScreenConnect sebagai indikator: instance yang sama di komputer lain menunjuk
+   ke operator yang sama.
+6. Cocokkan dengan peristiwa pembuatan layanan dan logon, Prefetch, dan Amcache untuk eksekusi pertama alat
    tersebut, serta dengan log firewall atau proxy untuk alamat-alamatnya.
 
 ## Versi yang diuji { #tested-versions }
@@ -200,11 +222,16 @@ Pengujian menggunakan berkas publik yang hasilnya dibaca secara independen oleh 
   Sesi dalam log, dalam UTC, tepat sama dengan waktu mulai dan selesai koneksi masuk.
 - Cuplikan log AnyDesk 7.0 dan Splashtop 3.52 dari DFIRArtifactMuseum, berasal dari lab Synacktiv.
 - Log RustDesk yang ditulis untuk pengujian dalam format RustDesk.
+- Log perintah Atera yang ditulis untuk pengujian dari baris-baris yang dipublikasikan Synacktiv (komputer
+  berbahasa Prancis) serta JPCERT/CC dan Trend Micro (komputer berbahasa Jepang), dibaca dengan hari lebih dulu
+  dan tahun lebih dulu.
+- `user.config` ScreenConnect yang ditulis untuk pengujian; tidak ditemukan berkas publik untuk pembanding.
 - Berkas kosong, berkas dengan isi lain, teks yang bukan UTF-8 atau UTF-16 yang valid, dan tanggal yang tidak
   ada.
 
 Tata letak log Splashtop yang lebih baru dan TeamViewer 10 diperiksa dengan baris-baris dari tulisan publik.
-ScreenConnect dan Atera belum dibaca.
+Database server ScreenConnect (`Session.db`) belum dibaca: tidak ada sampel publik yang menunjukkan bagaimana
+database itu menyimpan waktunya.
 
 ## Detail lebih lanjut { #further-details }
 
@@ -215,3 +242,4 @@ ScreenConnect dan Atera belum dibaca.
 - [Artefak AnyDesk DLEAPP](https://github.com/abrignoni/DLEAPP/blob/main/scripts/artifacts/anyDesk.py)
 - [Parser TeamViewer plaso](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/teamviewer.py)
 - [RustDesk](https://github.com/rustdesk/rustdesk)
+- [JPCERT/CC dan Trend Micro: Analysis on legit tools abused in human operated ransomware (JSAC 2023)](https://jsac.jpcert.or.jp/archive/2023/pdf/JSAC2023_1_1_yamashige-nakatani-tanaka_en.pdf)

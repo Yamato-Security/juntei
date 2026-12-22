@@ -194,8 +194,8 @@ manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `par
 - Papelera de reciclaje: rutas originales, tamaños, horas de eliminación y usuarios de los elementos eliminados
 - Cachés de mapas de bits de RDP: las teselas de las pantallas remotas que vio un usuario, con una imagen de collage
   de cada archivo de caché
-- Registros de AnyDesk, TeamViewer, Splashtop y RustDesk: conexiones, solicitudes de sesión, ID y direcciones
-  remotos, autenticaciones, transferencias de archivos y finales de sesión
+- Registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect: conexiones, solicitudes de sesión, ID
+  y direcciones remotos, autenticaciones, transferencias de archivos, comandos y finales de sesión
 - ShimCache
 - Persistence Hunter (131 comprobaciones de persistencia entre fuentes con perfiles de permitidos y
   bloqueados)
@@ -413,7 +413,7 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 | `FileExistence` | Amcache, Papelera de reciclaje, ShimCache, índice de Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diario USN |
 | `NetworkActivity` | Perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas; conexiones, tráfico y notificaciones push de SRUM |
-| `LateralMovement` | Conexiones salientes de Escritorio remoto, PuTTY y WinSCP de los usuarios, unidades asignadas y recursos compartidos; registros de AnyDesk, TeamViewer, Splashtop y RustDesk; cachés de mapas de bits de RDP (las teselas de las pantallas remotas); registro de acceso de usuarios (los clientes de los roles de un servidor); directivas de grupo a partir del `ntds.dit` y de SYSVOL de un controlador de dominio |
+| `LateralMovement` | Conexiones salientes de Escritorio remoto, PuTTY y WinSCP de los usuarios, unidades asignadas y recursos compartidos; registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect; cachés de mapas de bits de RDP (las teselas de las pantallas remotas); registro de acceso de usuarios (los clientes de los roles de un servidor); directivas de grupo a partir del `ntds.dit` y de SYSVOL de un controlador de dominio |
 | `Persistence` | Configuración de arranque (BCD), inicios automáticos del Registro, servicios, TaskCache |
 | `ProcessExecution` | Compatibilidad de aplicaciones, BAM y DAM, FeatureUsage y elementos anclados, MuiCache, Prefetch, línea de tiempo de Prefetch, actividad de aplicaciones/CPU de SRUM, UserAssist, Escala de tiempo de Windows (`ActivitiesCache.db`) |
 | `Registry` | Claves y valores generales de los hives, incluidos los registros recuperados |

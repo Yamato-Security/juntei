@@ -188,8 +188,8 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 - Corbeille : chemins d'origine, tailles, dates de suppression et utilisateurs des éléments supprimés
 - Caches bitmap RDP : les tuiles des écrans distants qu'un utilisateur a vus, avec une image de collage de chaque
   fichier de cache
-- Journaux d'AnyDesk, de TeamViewer, de Splashtop et de RustDesk : connexions, demandes de session, ID et adresses
-  distants, authentifications, transferts de fichiers et fins de session
+- Journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect : connexions, demandes de
+  session, ID et adresses distants, authentifications, transferts de fichiers, commandes et fins de session
 - ShimCache
 - Persistence Hunter (131 vérifications de persistance multi-sources avec des profils d'autorisation/de blocage)
 - Historique des détections de Defender : chaque détection avec son statut, son utilisateur, son processus et ses ressources,
@@ -401,7 +401,7 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 | `FileExistence` | Amcache, Corbeille, ShimCache, index de Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Journal USN |
 | `NetworkActivity` | Profils réseau, interfaces, partages, proxys de ports et routes ; connexions, trafic et notifications push SRUM |
-| `LateralMovement` | Connexions sortantes Bureau à distance, PuTTY et WinSCP des utilisateurs, lecteurs mappés et partages ; journaux d'AnyDesk, de TeamViewer, de Splashtop et de RustDesk ; caches bitmap RDP (les tuiles des écrans distants) ; journalisation des accès utilisateur (les clients des rôles d'un serveur) ; stratégies de groupe issues du `ntds.dit` et de SYSVOL d'un contrôleur de domaine |
+| `LateralMovement` | Connexions sortantes Bureau à distance, PuTTY et WinSCP des utilisateurs, lecteurs mappés et partages ; journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect ; caches bitmap RDP (les tuiles des écrans distants) ; journalisation des accès utilisateur (les clients des rôles d'un serveur) ; stratégies de groupe issues du `ntds.dit` et de SYSVOL d'un contrôleur de domaine |
 | `Persistence` | Configuration de démarrage (BCD), démarrages automatiques du Registre, services, TaskCache |
 | `ProcessExecution` | Compatibilité des applications, BAM et DAM, FeatureUsage et éléments épinglés, MuiCache, Prefetch, chronologie Prefetch, activité des applications/du CPU SRUM, UserAssist, Chronologie Windows (`ActivitiesCache.db`) |
 | `Registry` | Clés et valeurs générales des ruches, y compris les enregistrements récupérés |

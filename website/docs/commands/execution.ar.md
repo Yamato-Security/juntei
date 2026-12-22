@@ -1,7 +1,7 @@
 # أوامر الملفات { #file-commands }
 
 يتعامل `parse-file` مع الملفات الخاصة بآثار رقمية محددة: Prefetch، والاختصارات، وJump Lists، وسجل اكتشافات
-Defender وحجره، وسجل PowerShell، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk. تستخدم Jump Lists التلقائية حاوية ملف مركّب
+Defender وحجره، وسجل PowerShell، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect. تستخدم Jump Lists التلقائية حاوية ملف مركّب
 (compound file)؛ بينما تستخدم Jump Lists المخصصة بنية ثنائية مختلفة. وكلتاهما تتبعان أمر الأثر
 الرقمي نفسه.
 
@@ -25,7 +25,7 @@ Commands:
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
-  remote-access        Parse AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  remote-access        Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
 
 Options:
   -h, --help  Print help
@@ -420,10 +420,11 @@ Usage:
 
 Read connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,
 Connections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),
-and the logs in a RustDesk folder.
+the logs in a RustDesk folder, Atera's package logs (Packages\AgentPackage*\log.txt) and a
+ScreenConnect client's user.config.
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   -f, --file <FILE>      File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
   -a, --all-lines        Include every log line, not only connections, sessions, addresses and file transfers
 
@@ -445,6 +446,6 @@ juntei parse-file remote-access -d evidence/ -o remote-access-logs.csv
 juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt" -t jsonl
 ```
 
-سجل واحد لكل اتصال، وطلب جلسة، ومعرّف أو عنوان بعيد، ومصادقة، وعملية نقل ملف، ونهاية جلسة، ولكل منها
-سطره كما كُتب، ووقته كما كُتب، والأساس الذي بُني عليه وقته بتوقيت UTC. راجع
+سجل واحد لكل اتصال، وطلب جلسة، ومعرّف أو عنوان بعيد، ومصادقة، وعملية نقل ملف، وأمر، ونهاية جلسة، ولكل
+منها سطره كما كُتب، ووقته كما كُتب، والأساس الذي بُني عليه وقته بتوقيت UTC. راجع
 [سجلات أدوات الوصول عن بُعد](../artifacts/remote-access-logs.md).

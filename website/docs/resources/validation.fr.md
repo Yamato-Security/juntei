@@ -272,7 +272,9 @@ chaque événement de trace attendus par DLEAPP, aux mêmes lignes et aux mêmes
 diffèrent, par l'espace final que Juntei supprime. Les listes de connexions de TeamViewer 15.50.5, issues des fichiers de
 test de plaso, ont donné les valeurs de plaso, et son journal les 1 013 entrées de plaso ; convertie avec le décalage de
 ses lignes `Start:`, la session du journal correspond au début et à la fin de la connexion entrante. Les tests comparent
-aussi la liste de connexions d'AnyDesk à ses traces pour les mêmes demandes.
+aussi la liste de connexions d'AnyDesk à ses traces pour les mêmes demandes. Aucun fichier réel d'Atera ou de
+ScreenConnect sous une licence adaptée n'a été trouvé : leurs tests utilisent des fichiers écrits à partir des lignes
+publiées par Synacktiv, JPCERT/CC et Trend Micro (Atera) et du format de paramètres de .NET (ScreenConnect).
 
 ## Artefacts issus du Registre { #registry-derived-artifacts }
 

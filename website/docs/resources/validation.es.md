@@ -278,7 +278,9 @@ transferencia y eventos de traza que DLEAPP espera, en las mismas líneas y con 
 comandos difieren, por el espacio final que Juntei elimina. Las listas de conexiones de TeamViewer 15.50.5, de los
 archivos de prueba de plaso, dieron los valores de plaso, y su registro dio las 1013 entradas de plaso; convertida con el
 desfase de sus líneas `Start:`, la sesión del registro coincide con el inicio y el final de la conexión entrante. Las
-pruebas también cotejan la lista de conexiones de AnyDesk con sus trazas para las mismas solicitudes.
+pruebas también cotejan la lista de conexiones de AnyDesk con sus trazas para las mismas solicitudes. No se encontraron
+archivos reales de Atera ni de ScreenConnect con una licencia adecuada: sus pruebas usan archivos escritos a partir de las
+líneas que publicaron Synacktiv, JPCERT/CC y Trend Micro (Atera) y del formato de configuración de .NET (ScreenConnect).
 
 ## Artefactos derivados del Registro { #registry-derived-artifacts }
 

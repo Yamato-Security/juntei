@@ -270,7 +270,10 @@ Trace-Ereignis, das DLEAPP erwartet, in denselben Zeilen und mit denselben Zeite
 nachgestellte Leerzeichen, das Juntei entfernt. Die Verbindungslisten von TeamViewer 15.50.5 aus den Testdateien von plaso
 ergaben die Werte von plaso, und sein Protokoll ergab die 1.013 Einträge von plaso; mit dem Offset seiner `Start:`-Zeilen
 umgerechnet, stimmt die Sitzung im Protokoll mit Beginn und Ende der eingehenden Verbindung überein. Die Tests gleichen
-außerdem die Verbindungsliste von AnyDesk für dieselben Anfragen mit seinen Traces ab.
+außerdem die Verbindungsliste von AnyDesk für dieselben Anfragen mit seinen Traces ab. Echte Dateien von Atera oder
+ScreenConnect mit passender Lizenz wurden nicht gefunden: Ihre Tests verwenden Dateien, die aus den von Synacktiv,
+JPCERT/CC und Trend Micro veröffentlichten Zeilen (Atera) bzw. im Einstellungsformat von .NET (ScreenConnect)
+geschrieben wurden.
 
 ## Aus der Registry abgeleitete Artefakte { #registry-derived-artifacts }
 

@@ -5,7 +5,8 @@
 Les outils d'accès à distance écrivent leurs propres journaux sur l'ordinateur où ils s'exécutent. Les attaquants
 installent ces outils pour disposer d'un accès interactif et transférer des fichiers, car ils sont signés et souvent
 autorisés. Leurs journaux enregistrent l'ID, le nom et l'adresse du poste distant, la manière dont une connexion a été
-approuvée, quand elle a commencé et s'est terminée, et quels fichiers ont été envoyés. `parse-file remote-access` lit :
+approuvée, quand elle a commencé et s'est terminée, quels fichiers ont été envoyés et quelles commandes ont été
+exécutées. `parse-file remote-access` lit :
 
 - **AnyDesk :**
   - `connection_trace.txt` : une ligne par demande de connexion, avec son sens, son issue
@@ -29,6 +30,12 @@ approuvée, quand elle a commencé et s'est terminée, et quels fichiers ont ét
     nom et l'adresse du poste distant.
 - **RustDesk :** les journaux de son dossier `log` : l'adresse d'où venait chaque connexion, la manière dont elle a été
   authentifiée et la raison de sa fermeture.
+- **Atera :** le `log.txt` de chaque paquet de l'agent. Le terminal de la console
+  (`AgentPackageRunCommandInteractive`) y écrit chaque commande exécutée par le technicien, le dossier où elle s'est
+  exécutée et sa sortie.
+- **ScreenConnect :** le `user.config` du client : les hôtes relais auxquels le client s'est connecté, avec l'adresse
+  vers laquelle chacun a été résolu (`HostToAddressMap`), et le dossier depuis lequel des fichiers ont été envoyés en
+  dernier (`SendFilesDirectory`). Il ne contient aucune heure.
 
 <span class="evidence-strength">Meilleure conclusion :</span> l'outil a enregistré, à l'heure indiquée, une connexion
 avec l'ID ou l'adresse listés, ainsi que les transferts qu'il a journalisés. Un enregistrement de connexion ne montre ni
@@ -50,6 +57,9 @@ C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\SPLog.txt
 C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\FTCLog.txt
 C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\
 C:\Users\<user>\AppData\Roaming\RustDesk\log\
+C:\Program Files\ATERA Networks\AteraAgent\Packages\AgentPackageRunCommandInteractive\log.txt
+C:\ProgramData\ScreenConnect Client (<id>)\user.config
+C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id>)\user.config
 ```
 
 Un AnyDesk installé écrit ses fichiers de service dans `ProgramData` ; une copie portable écrit dans l'`AppData` de
@@ -57,12 +67,18 @@ l'utilisateur. Les versions personnalisées d'AnyDesk utilisent des sous-dossier
 `TeamViewer<version>_Logfile.log` à côté du programme, et aussi dans l'`AppData` de l'utilisateur lorsqu'il s'exécute
 sans installation. L'entrée par répertoire et `auto-parse` trouvent ces journaux d'après leur nom : `Connections.txt`
 uniquement dans un dossier `TeamViewer`, et les journaux de RustDesk uniquement dans un dossier `RustDesk`, car d'autres
-programmes utilisent les mêmes noms. Utilisez `-f` pour un fichier isolé ; c'est toujours son nom qui détermine la façon
-dont il est lu.
+programmes utilisent les mêmes noms. Le `log.txt` d'Atera n'est lu que dans un dossier `AgentPackage<name>`, et
+`user.config` uniquement dans un dossier `ScreenConnect Client`. Utilisez `-f` pour un fichier isolé ; ce sont toujours
+son nom et ses dossiers qui déterminent la façon dont il est lu.
 
 Les outils font une rotation de leurs journaux (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) et ne conservent que
 les plus récents. Collectez les dossiers entiers, avec les copies issues de la rotation. Kumade collecte par défaut les
-journaux d'AnyDesk, de TeamViewer, de Splashtop et de RustDesk.
+journaux d'AnyDesk, de TeamViewer, de Splashtop et de RustDesk, et le `user.config` de ScreenConnect dans un groupe
+optionnel. Il ne collecte pas encore le dossier `Packages` d'Atera : collectez-le séparément.
+
+Le client ScreenConnect écrit ses connexions, ses commandes et ses transferts de fichiers dans le journal d'événements
+Application, et non dans des fichiers ; lisez-les avec Hayabusa. Un serveur ScreenConnect auto-hébergé conserve ses
+sessions dans `App_Data\Session.db`, que cette commande ne lit pas encore.
 
 ## Précautions d'analyse { #analyst-cautions }
 
@@ -73,13 +89,17 @@ journaux d'AnyDesk, de TeamViewer, de Splashtop et de RustDesk.
     l'ordinateur dans les lignes `Start:` de son journal : chaque ligne prend le décalage de la ligne `Start:` qui la
     précède, ou celui de la première pour les lignes situées avant elles toutes. Un changement d'heure en cours
     d'exécution (heure d'été) décale les heures d'une heure jusqu'à la ligne `Start:` suivante.
-  - `Local` : l'heure locale de l'ordinateur, sans décalage écrit (le `FTCLog.txt` de Splashtop, les listes d'AnyDesk
-    sous Linux et macOS, un journal TeamViewer sans ligne `Start:`). `Time` n'a alors pas de décalage non plus :
-    `super-timeline` ne l'utilise qu'avec `--assume-offset`.
+  - `Local` : l'heure locale de l'ordinateur, sans décalage écrit (le `FTCLog.txt` de Splashtop, les journaux d'Atera,
+    les listes d'AnyDesk sous Linux et macOS, un journal TeamViewer sans ligne `Start:`). `Time` n'a alors pas de
+    décalage non plus : `super-timeline` ne l'utilise qu'avec `--assume-offset`.
   - `Local (no year)` : le `SPLog.txt` de Splashtop écrit le mois et le jour sans l'année, donc `Time` est vide.
     `TimeWritten` conserve l'heure telle qu'elle est écrite.
 
   Juntei ne tire jamais une heure des dates propres au fichier.
+- **Atera écrit les dates au format régional de l'ordinateur**, par exemple `2022/12/27` sur un ordinateur japonais et
+  `01/09/2022` sur un ordinateur français. Juntei déduit l'ordre du jour et du mois de l'ensemble du fichier : un jour
+  supérieur à 12 le révèle. Lorsqu'aucune date ne le révèle, `Time` est vide et `Problems` en indique la raison ; lisez
+  alors `TimeWritten` selon les paramètres régionaux de l'ordinateur.
 - **Les listes d'AnyDesk sont à la minute près et omettent les tentatives échouées.** Sous Windows, les tentatives de
   mot de passe refusées n'ont pas de ligne à elles. Lisez les journaux de trace pour voir les tentatives
   (`AuthenticationFailed`) et la seconde exacte du début et de la fin de chaque session.
@@ -143,15 +163,15 @@ invalides, et `Problems` le signale.
 
 | Champ | Interprétation |
 |---|---|
-| `Time` | L'heure de l'événement : UTC (RFC 3339, terminée par `Z`) lorsque l'outil écrit en UTC ou avec un décalage, une heure locale sans décalage lorsqu'il n'écrit ni l'un ni l'autre, ou vide lorsqu'aucune date complète n'est écrite. La précision est celle qui est écrite. |
+| `Time` | L'heure de l'événement : UTC (RFC 3339, terminée par `Z`) lorsque l'outil écrit en UTC ou avec un décalage, une heure locale sans décalage lorsqu'il n'écrit ni l'un ni l'autre, ou vide lorsqu'il n'y a pas de date complète (le `SPLog.txt` de Splashtop), aucune heure (le `user.config` de ScreenConnect) ou aucun moyen de distinguer le jour du mois (Atera). La précision est celle qui est écrite. |
 | `EndTime` | La fin de la connexion, pour les listes de connexions de TeamViewer (UTC). |
 | `TimeWritten` | La date et l'heure exactement telles que le journal les écrit. |
 | `TimeZone` | Comment `Time` a été obtenu : `UTC`, un décalage écrit comme `+09:00`, `Local` ou `Local (no year)`. |
-| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop` ou `RustDesk`. |
-| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, ou `Line` avec `--all-lines`. |
+| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` ou `ScreenConnect`. |
+| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, ou `Line` avec `--all-lines`. |
 | `Direction` | `Incoming` ou `Outgoing`, du point de vue du côté qui a écrit le journal, lorsque le journal l'indique. |
 | `RemoteID` | L'ID AnyDesk ou TeamViewer du poste distant. Sur un événement `RemoteAddress` d'AnyDesk, l'ID écrit juste avant par le même processus. |
-| `RemoteName` | Le nom du poste distant, tel qu'il l'a donné : un nom d'ordinateur, un nom de compte TeamViewer ou un nom d'affichage Splashtop. |
+| `RemoteName` | Le nom du poste distant, tel qu'il l'a donné : un nom d'ordinateur, un nom de compte TeamViewer ou un nom d'affichage Splashtop. Pour ScreenConnect, l'hôte relais. |
 | `RemoteAddress` | L'adresse et le port du poste distant, tels qu'ils sont écrits. |
 | `LocalID` | L'ID AnyDesk ou TeamViewer de cet ordinateur, d'après les lignes précédentes du même journal. |
 | `LocalAddress` | L'adresse publique de cet ordinateur, telle qu'AnyDesk l'a vue (`External address`). |
@@ -160,13 +180,13 @@ invalides, et `Problems` le signale.
 | `Authentication` | La manière dont une connexion a été approuvée, telle qu'elle est écrite : `User`, `Passwd`, `Token` ou `REJECTED` pour AnyDesk, `Authenticated by local user`, `Passphrase not accepted`, `ok` pour Splashtop. |
 | `ConnectionType` | Le type de connexion de TeamViewer, comme `RemoteControl` ou `FileTransfer`. |
 | `ConnectionID` | Le GUID de connexion de TeamViewer, l'ID de session de Splashtop ou le numéro de connexion de RustDesk (`#7`). |
-| `File` | Le fichier ou le dossier d'un transfert, tel qu'il est écrit. |
+| `File` | Le fichier ou le dossier d'un transfert, le dossier de travail d'Atera ou le `SendFilesDirectory` de ScreenConnect, tel qu'il est écrit. |
 | `FileAction` | Ce qui lui est arrivé, par exemple `download start`, `upload finish`, `prepare`, `send`, `write` ou `upload completed`. |
-| `Detail` | Le reste de l'événement : le relais, une empreinte, le système d'exploitation ou la version, la raison de la fermeture d'une session, la méthode et la taille du transfert, la ligne de commande. |
+| `Detail` | Le reste de l'événement : le relais, une empreinte, le système d'exploitation ou la version, la raison de la fermeture d'une session, la méthode et la taille du transfert, la ligne de commande, une commande Atera ou sa sortie, un paramètre ScreenConnect. |
 | `Message` | La ligne telle qu'elle est écrite, avec les lignes suivantes qui la prolongent. |
-| `Log` | Lequel des journaux de l'outil : `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog` ou `log`. |
+| `Log` | Lequel des journaux de l'outil : `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` ou `user.config`. |
 | `SourceFile` | Le fichier lu, relatif au répertoire d'entrée, ou son nom avec `-f`. |
-| `Line` | Le numéro de la ligne dans le fichier. |
+| `Line` | Le numéro de la ligne dans le fichier ; pour `user.config`, la ligne où commence le paramètre. |
 | `Problems` | Une date qui n'existe pas, un texte invalide ou un chemin non Unicode. Ne les masquez pas. |
 
 JSON et JSONL conservent les mêmes champs : `Line` est un nombre, `Problems` une liste, et les valeurs vides valent
@@ -190,8 +210,11 @@ date complète est compté comme non daté.
 3. Listez les enregistrements `FileTransfer` pour repérer les outils introduits ou les données exfiltrées, et pivotez
    sur les noms de fichiers vers `$MFT`, le journal USN et Defender.
 4. Cherchez dans les enregistrements `CommandLine` les options `--install`, `--set-password` ou `--start-with-win` :
-   elles signalent une installation sans surveillance.
-5. Recoupez avec les événements de création de service et d'ouverture de session, avec Prefetch et Amcache pour la
+   elles signalent une installation sans surveillance. Lisez les enregistrements `Command` et `CommandOutput` d'Atera pour
+   savoir ce qui a été exécuté et ce que cela a renvoyé.
+5. Prenez les hôtes relais et les adresses de ScreenConnect comme indicateurs : la même instance sur d'autres ordinateurs
+   désigne le même opérateur.
+6. Recoupez avec les événements de création de service et d'ouverture de session, avec Prefetch et Amcache pour la
    première exécution de l'outil, et avec les journaux du pare-feu ou du proxy pour les adresses.
 
 ## Versions testées { #tested-versions }
@@ -205,11 +228,16 @@ Les tests utilisent des fichiers publics dont d'autres outils ont lu les résult
 - Des extraits de journaux d'AnyDesk 7.0 et de Splashtop 3.52 provenant de DFIRArtifactMuseum, issus du laboratoire de
   Synacktiv.
 - Un journal RustDesk écrit pour les tests au format de RustDesk.
+- Des journaux de commandes Atera écrits pour les tests à partir des lignes publiées par Synacktiv (un ordinateur
+  français) ainsi que par JPCERT/CC et Trend Micro (un ordinateur japonais), lus avec le jour en premier et avec l'année
+  en premier.
+- Un `user.config` de ScreenConnect écrit pour les tests ; aucun fichier public n'a été trouvé pour comparer.
 - Des fichiers vides, des fichiers au contenu différent, du texte qui n'est pas en UTF-8 ou UTF-16 valide, et des
   dates qui n'existent pas.
 
 La disposition plus récente du journal de Splashtop et TeamViewer 10 ont été vérifiés avec des lignes tirées
-d'articles publics. ScreenConnect et Atera ne sont pas encore pris en charge.
+d'articles publics. La base de données du serveur ScreenConnect (`Session.db`) n'est pas encore lue : aucun
+échantillon public ne montre comment elle stocke ses heures.
 
 ## Plus de détails { #further-details }
 
@@ -221,3 +249,4 @@ d'articles publics. ScreenConnect et Atera ne sont pas encore pris en charge.
 - [Artefacts AnyDesk de DLEAPP](https://github.com/abrignoni/DLEAPP/blob/main/scripts/artifacts/anyDesk.py)
 - [Parseurs TeamViewer de plaso](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/teamviewer.py)
 - [RustDesk](https://github.com/rustdesk/rustdesk)
+- [JPCERT/CC et Trend Micro : Analysis on legit tools abused in human operated ransomware (JSAC 2023)](https://jsac.jpcert.or.jp/archive/2023/pdf/JSAC2023_1_1_yamashige-nakatani-tanaka_en.pdf)

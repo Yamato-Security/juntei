@@ -2,7 +2,7 @@
 
 `parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, Verknüpfungen, Jump Lists, den Defender-Erkennungsverlauf und die Defender-Quarantäne,
 den PowerShell-Verlauf,
-die PST-, OST-, MSG- und OFT-Dateien von Outlook, die Indexdateien des Papierkorbs sowie die Protokolle von AnyDesk, TeamViewer, Splashtop und RustDesk. Automatische Jump Lists verwenden einen Compound-File-Container; benutzerdefinierte Jump Lists verwenden ein anderes
+die PST-, OST-, MSG- und OFT-Dateien von Outlook, die Indexdateien des Papierkorbs sowie die Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect. Automatische Jump Lists verwenden einen Compound-File-Container; benutzerdefinierte Jump Lists verwenden ein anderes
 binäres Layout. Beide gehören zum selben Artefaktbefehl.
 
 ```text
@@ -25,7 +25,7 @@ Commands:
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
-  remote-access        Parse AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  remote-access        Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
 
 Options:
   -h, --help  Print help
@@ -420,10 +420,11 @@ Usage:
 
 Read connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,
 Connections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),
-and the logs in a RustDesk folder.
+the logs in a RustDesk folder, Atera's package logs (Packages\AgentPackage*\log.txt) and a
+ScreenConnect client's user.config.
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   -f, --file <FILE>      File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
   -a, --all-lines        Include every log line, not only connections, sessions, addresses and file transfers
 
@@ -445,6 +446,6 @@ juntei parse-file remote-access -d evidence/ -o remote-access-logs.csv
 juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt" -t jsonl
 ```
 
-Ein Datensatz je Verbindung, Sitzungsanfrage, Remote-ID oder -Adresse, Authentifizierung, Dateiübertragung
-und Sitzungsende, jeweils mit der Zeile und der Zeit wie geschrieben sowie der Grundlage seiner UTC-Zeit. Siehe
+Ein Datensatz je Verbindung, Sitzungsanfrage, Remote-ID oder -Adresse, Authentifizierung, Dateiübertragung,
+Befehl und Sitzungsende, jeweils mit der Zeile und der Zeit wie geschrieben sowie der Grundlage seiner UTC-Zeit. Siehe
 [Protokolle von Fernzugriffstools](../artifacts/remote-access-logs.md).

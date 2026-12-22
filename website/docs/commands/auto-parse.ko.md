@@ -177,8 +177,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - Jump Lists
 - 휴지통: 삭제된 항목의 원래 경로, 크기, 삭제 시각, 사용자
 - RDP 비트맵 캐시: 사용자가 본 원격 화면의 타일과 캐시 파일마다 하나의 콜라주 이미지
-- AnyDesk, TeamViewer, Splashtop 및 RustDesk 로그: 연결, 세션 요청, 원격 ID와 주소, 인증, 파일 전송, 세션
-  종료
+- AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그: 연결, 세션 요청, 원격 ID와 주소,
+  인증, 파일 전송, 명령, 세션 종료
 - ShimCache
 - Persistence Hunter(허용/차단 프로필을 갖춘 131개의 교차 소스 지속성 검사)
 - Defender 탐지 기록: 모든 탐지와 그 상태, 사용자, 프로세스 및 리소스(격리된 적이 없는 위협
@@ -388,7 +388,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `FileExistence` | Amcache, 휴지통, ShimCache, Windows Search 색인 |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN 저널 |
 | `NetworkActivity` | 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로. SRUM 연결, 트래픽 및 푸시 알림 |
-| `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. AnyDesk, TeamViewer, Splashtop 및 RustDesk 로그. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트). 도메인 컨트롤러의 `ntds.dit`와 SYSVOL에서 가져온 그룹 정책 |
+| `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트). 도메인 컨트롤러의 `ntds.dit`와 SYSVOL에서 가져온 그룹 정책 |
 | `Persistence` | 부팅 구성(BCD), 레지스트리 자동 실행, 서비스, TaskCache |
 | `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
 | `Registry` | 복구된 레코드를 포함한 일반 하이브 키와 값 |

@@ -188,8 +188,8 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - Recycle Bin: path asli, ukuran, waktu penghapusan, dan pengguna dari item yang dihapus
 - Cache bitmap RDP: tile dari layar jarak jauh yang dilihat pengguna, dengan gambar kolase untuk setiap
   berkas cache
-- Log AnyDesk, TeamViewer, Splashtop, dan RustDesk: koneksi, permintaan sesi, ID dan alamat jarak jauh,
-  autentikasi, transfer berkas, dan akhir sesi
+- Log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect: koneksi, permintaan sesi, ID dan
+  alamat jarak jauh, autentikasi, transfer berkas, perintah, dan akhir sesi
 - ShimCache
 - Persistence Hunter (131 pemeriksaan persistensi lintas sumber dengan profil allow/block)
 - Riwayat deteksi Defender: setiap deteksi beserta status, pengguna, proses, dan resource-nya,
@@ -401,7 +401,7 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, indeks Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Jurnal USN |
 | `NetworkActivity` | Profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM |
-| `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; log AnyDesk, TeamViewer, Splashtop, dan RustDesk; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server); Kebijakan Grup dari `ntds.dit` dan SYSVOL milik domain controller |
+| `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server); Kebijakan Grup dari `ntds.dit` dan SYSVOL milik domain controller |
 | `Persistence` | Konfigurasi boot (BCD), autostart registry, layanan, TaskCache |
 | `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist, Linimasa Windows (`ActivitiesCache.db`) |
 | `Registry` | Key dan nilai hive umum, termasuk record yang dipulihkan |

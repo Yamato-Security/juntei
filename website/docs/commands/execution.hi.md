@@ -1,7 +1,7 @@
 # फ़ाइल कमांड { #file-commands }
 
 `parse-file` आर्टिफ़ैक्ट-विशिष्ट फ़ाइलों को संभालता है: Prefetch, शॉर्टकट, Jump Lists, Defender
-पहचान इतिहास और क्वारंटीन, PowerShell इतिहास, Outlook की PST, OST, MSG और OFT फ़ाइलें, रीसायकल बिन की index फ़ाइलें, और AnyDesk, TeamViewer, Splashtop और RustDesk के logs। Automatic Jump Lists एक compound-file
+पहचान इतिहास और क्वारंटीन, PowerShell इतिहास, Outlook की PST, OST, MSG और OFT फ़ाइलें, रीसायकल बिन की index फ़ाइलें, और AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect के logs। Automatic Jump Lists एक compound-file
 container का उपयोग करती हैं; custom Jump Lists एक अलग binary layout का उपयोग करती हैं। दोनों एक ही
 आर्टिफ़ैक्ट command के अंतर्गत आती हैं।
 
@@ -25,7 +25,7 @@ Commands:
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
-  remote-access        Parse AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  remote-access        Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
 
 Options:
   -h, --help  Print help
@@ -420,10 +420,11 @@ Usage:
 
 Read connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,
 Connections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),
-and the logs in a RustDesk folder.
+the logs in a RustDesk folder, Atera's package logs (Packages\AgentPackage*\log.txt) and a
+ScreenConnect client's user.config.
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   -f, --file <FILE>      File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
   -a, --all-lines        Include every log line, not only connections, sessions, addresses and file transfers
 
@@ -445,6 +446,6 @@ juntei parse-file remote-access -d evidence/ -o remote-access-logs.csv
 juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt" -t jsonl
 ```
 
-हर connection, session request, remote ID या address, authentication, file transfer और session end के लिए
-एक record, हर एक के साथ उसकी line जैसी लिखी गई, उसका समय जैसा लिखा गया, और उसके UTC समय का आधार।
+हर connection, session request, remote ID या address, authentication, file transfer, command और session end
+के लिए एक record, हर एक के साथ उसकी line जैसी लिखी गई, उसका समय जैसा लिखा गया, और उसके UTC समय का आधार।
 [रिमोट एक्सेस टूल लॉग](../artifacts/remote-access-logs.md) देखें।

@@ -267,7 +267,10 @@ mesmos horários; apenas duas linhas de comando diferem, pelo espaço final que 
 conexões do TeamViewer 15.50.5, dos arquivos de teste do plaso, produziram os valores do plaso, e o log
 produziu as 1.013 entradas do plaso; convertida com o deslocamento das linhas `Start:` do log, a sessão do
 log coincide com o início e o fim da conexão de entrada. Os testes também comparam a lista de conexões do
-AnyDesk com os logs de rastreamento das mesmas solicitações.
+AnyDesk com os logs de rastreamento das mesmas solicitações. Não foram encontrados arquivos reais do
+Atera nem do ScreenConnect com licença de uso: os testes deles usam arquivos escritos a partir das linhas
+publicadas pela Synacktiv, pelo JPCERT/CC e pela Trend Micro (Atera) e a partir do formato de
+configurações do .NET (ScreenConnect).
 
 ## Artefatos derivados do Registro { #registry-derived-artifacts }
 

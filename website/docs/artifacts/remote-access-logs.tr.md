@@ -5,7 +5,8 @@
 Uzaktan erişim araçları, çalıştıkları bilgisayarda kendi günlüklerini yazar. Saldırganlar bu araçları
 etkileşimli erişim ve dosya aktarımı için kurar, çünkü araçlar imzalıdır ve çoğu zaman izin verilen
 yazılımlar arasındadır. Bu günlükler karşı tarafın kimliğini (ID), adını ve adresini, bir bağlantının
-nasıl onaylandığını, ne zaman başlayıp bittiğini ve hangi dosyaların gönderildiğini kaydeder.
+nasıl onaylandığını, ne zaman başlayıp bittiğini, hangi dosyaların gönderildiğini ve hangi komutların
+çalıştırıldığını kaydeder.
 `parse-file remote-access` şunları okur:
 
 - **AnyDesk:**
@@ -29,6 +30,12 @@ nasıl onaylandığını, ne zaman başlayıp bittiğini ve hangi dosyaların g�
     ve adresiyle.
 - **RustDesk:** `log` klasöründeki günlükler: her bağlantının geldiği adres, kimliğinin nasıl
   doğrulandığı ve neden kapandığı.
+- **Atera:** her ajan paketinin `log.txt` dosyası. Konsolun terminali
+  (`AgentPackageRunCommandInteractive`), teknisyenin çalıştırdığı her komutu, komutun çalıştığı klasörü
+  ve çıktısını yazar.
+- **ScreenConnect:** istemcinin `user.config` dosyası: istemcinin bağlandığı aktarma sunucuları, her
+  birinin çözümlendiği adresle birlikte (`HostToAddressMap`) ve dosyaların en son gönderildiği klasör
+  (`SendFilesDirectory`). Zaman damgası içermez.
 
 <span class="evidence-strength">En iyi sonuç:</span> araç, kaydedilen zamanda listelenen kimlik veya
 adresle bir bağlantıyı ve günlüğe yazdığı aktarımları kaydetmiştir. Bir bağlantı kaydı, karşı tarafta
@@ -50,6 +57,9 @@ C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\SPLog.txt
 C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\FTCLog.txt
 C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\
 C:\Users\<user>\AppData\Roaming\RustDesk\log\
+C:\Program Files\ATERA Networks\AteraAgent\Packages\AgentPackageRunCommandInteractive\log.txt
+C:\ProgramData\ScreenConnect Client (<id>)\user.config
+C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id>)\user.config
 ```
 
 Kurulu bir AnyDesk, hizmet dosyalarını `ProgramData` içine yazar; taşınabilir bir kopya ise
@@ -57,12 +67,20 @@ kullanıcının `AppData` klasörüne yazar. Özel AnyDesk derlemeleri `ad_<name
 TeamViewer, `TeamViewer<version>_Logfile.log` dosyasını programın yanına yazar; kurulmadan çalıştığında
 bunu ayrıca kullanıcının `AppData` klasörüne de yazar. Dizin girdisi ve `auto-parse` bu günlükleri
 adlarından bulur: başka programlar da aynı adları kullandığı için `Connections.txt` yalnızca bir
-`TeamViewer` klasöründe, RustDesk günlükleri de yalnızca bir `RustDesk` klasöründe okunur. Tek bir dosya
-için `-f` kullanın; bu durumda da dosyanın nasıl okunacağını adı belirler.
+`TeamViewer` klasöründe, RustDesk günlükleri de yalnızca bir `RustDesk` klasöründe okunur. Atera'nın
+`log.txt` dosyası yalnızca bir `AgentPackage<name>` klasöründe, `user.config` ise yalnızca bir
+`ScreenConnect Client` klasöründe okunur. Tek bir dosya için `-f` kullanın; bu durumda da dosyanın nasıl
+okunacağını adı ve klasörleri belirler.
 
 Araçlar günlüklerini döndürür (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) ve yalnızca yakın
 tarihli olanları saklar. Klasörlerin tamamını, döndürülmüş kopyalarla birlikte toplayın. Kumade;
-AnyDesk, TeamViewer, Splashtop ve RustDesk günlüklerini varsayılan olarak toplar.
+AnyDesk, TeamViewer, Splashtop ve RustDesk günlüklerini varsayılan olarak, ScreenConnect'in
+`user.config` dosyasını ise isteğe bağlı bir grupta toplar. Atera'nın `Packages` klasörünü henüz
+toplamaz: bu klasörü ayrıca toplayın.
+
+ScreenConnect istemcisi bağlantılarını, komutlarını ve dosya aktarımlarını dosyalara değil, Application
+olay günlüğüne yazar; bunları Hayabusa ile okuyun. Kendi sunucunuzda barındırılan (self-hosted) bir
+ScreenConnect sunucusu oturumlarını `App_Data\Session.db` içinde tutar; bu komut onu henüz okumaz.
 
 ## Analist için uyarılar { #analyst-cautions }
 
@@ -75,12 +93,18 @@ AnyDesk, TeamViewer, Splashtop ve RustDesk günlüklerini varsayılan olarak top
     ofsetini alır; hepsinden önce gelen satırlar ise ilkinin ofsetini alır. Bir çalışma sırasında saatin
     değişmesi (yaz saati uygulaması), bir sonraki `Start:` satırına kadar zamanları bir saat kaydırır.
   - `Local`: yazılmış bir ofset olmadan bilgisayarın yerel saati (Splashtop'un `FTCLog.txt` dosyası,
-    Linux ve macOS'ta AnyDesk'in listeleri, `Start:` satırı olmayan bir TeamViewer günlüğü). Bu durumda
-    `Time` da ofset içermez: `super-timeline` onu yalnızca `--assume-offset` ile kullanır.
+    Atera'nın günlükleri, Linux ve macOS'ta AnyDesk'in listeleri, `Start:` satırı olmayan bir TeamViewer
+    günlüğü). Bu durumda `Time` da ofset içermez: `super-timeline` onu yalnızca `--assume-offset` ile
+    kullanır.
   - `Local (no year)`: Splashtop'un `SPLog.txt` dosyası ayı ve günü yıl olmadan yazar; bu nedenle
     `Time` boştur. `TimeWritten`, zamanı yazıldığı gibi tutar.
 
   Juntei hiçbir zaman dosyanın kendi zamanlarından bir zaman almaz.
+- **Atera tarihleri bilgisayarın bölgesel biçiminde yazar**; örneğin Japonca ayarlı bir bilgisayarda
+  `2022/12/27`, Fransızca ayarlı bir bilgisayarda `01/09/2022`. Juntei gün ile ayın sırasını dosyanın
+  tamamından çıkarır: 12'den büyük bir gün bu sırayı ortaya koyar. Hiçbir tarih sırayı göstermiyorsa
+  `Time` boş kalır ve `Problems` nedenini belirtir; bu durumda `TimeWritten` değerini bilgisayarın bölge
+  ayarlarına göre okuyun.
 - **AnyDesk'in listeleri dakika hassasiyetindedir ve başarısız denemeleri içermez.** Windows'ta kabul
   edilmeyen parola denemelerinin kendi satırı yoktur. Denemeler (`AuthenticationFailed`) ve her oturumun
   başladığı ve bittiği saniye için izleme günlüklerini okuyun.
@@ -145,15 +169,15 @@ belirtir. Geçerli UTF-8 veya UTF-16 olmayan bir dosya, geçersiz baytları değ
 
 | Alan | Yorumlama |
 |---|---|
-| `Time` | Olayın zamanı: araç UTC veya bir ofset yazıyorsa UTC (RFC 3339, `Z` ile biten), ikisini de yazmıyorsa ofsetsiz yerel saat, tam bir tarih yazılmamışsa boş. Hassasiyet, yazılan hassasiyettir. |
+| `Time` | Olayın zamanı: araç UTC veya bir ofset yazıyorsa UTC (RFC 3339, `Z` ile biten), ikisini de yazmıyorsa ofsetsiz yerel saat; tam tarih yoksa (Splashtop'un `SPLog.txt` dosyası), hiç zaman bilgisi yoksa (ScreenConnect'in `user.config` dosyası) veya gün aydan ayırt edilemiyorsa (Atera) boş. Hassasiyet, yazılan hassasiyettir. |
 | `EndTime` | TeamViewer'ın bağlantı listelerinde bağlantının bitişi (UTC). |
 | `TimeWritten` | Tarih ve saat, tam olarak günlüğün yazdığı biçimde. |
 | `TimeZone` | `Time` değerinin nasıl elde edildiği: `UTC`, `+09:00` gibi yazılmış bir ofset, `Local` veya `Local (no year)`. |
-| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop` veya `RustDesk`. |
-| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine` veya `--all-lines` ile `Line`. |
+| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` veya `ScreenConnect`. |
+| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting` veya `--all-lines` ile `Line`. |
 | `Direction` | Günlük belirtiyorsa, günlüğü yazan tarafa göre `Incoming` veya `Outgoing`. |
 | `RemoteID` | Karşı tarafın AnyDesk veya TeamViewer kimliği. Bir AnyDesk `RemoteAddress` kaydında, aynı sürecin ondan önce yazdığı kimlik. |
-| `RemoteName` | Karşı tarafın bildirdiği şekliyle adı: bir bilgisayar adı, bir TeamViewer hesap adı veya bir Splashtop görünen adı. |
+| `RemoteName` | Karşı tarafın bildirdiği şekliyle adı: bir bilgisayar adı, bir TeamViewer hesap adı veya bir Splashtop görünen adı. ScreenConnect için aktarma sunucusu. |
 | `RemoteAddress` | Karşı tarafın adresi ve bağlantı noktası, yazıldığı gibi. |
 | `LocalID` | Bu bilgisayarın AnyDesk veya TeamViewer kimliği; aynı günlükteki önceki satırlardan alınır. |
 | `LocalAddress` | Bu bilgisayarın, AnyDesk'in gördüğü şekliyle genel adresi (`External address`). |
@@ -162,13 +186,13 @@ belirtir. Geçerli UTF-8 veya UTF-16 olmayan bir dosya, geçersiz baytları değ
 | `Authentication` | Bir bağlantının nasıl onaylandığı, yazıldığı gibi: AnyDesk'in `User`, `Passwd`, `Token` veya `REJECTED` değerleri, `Authenticated by local user`, `Passphrase not accepted`, Splashtop'un `ok` değeri. |
 | `ConnectionType` | TeamViewer'ın bağlantı türü; örneğin `RemoteControl` veya `FileTransfer`. |
 | `ConnectionID` | TeamViewer'ın bağlantı GUID'i, Splashtop'un oturum kimliği veya RustDesk'in bağlantı numarası (`#7`). |
-| `File` | Bir aktarımın dosyası veya klasörü, yazıldığı gibi. |
+| `File` | Bir aktarımın dosyası veya klasörü, Atera'nın çalışma klasörü ya da ScreenConnect'in `SendFilesDirectory` değeri, yazıldığı gibi. |
 | `FileAction` | Dosyaya ne olduğu; örneğin `download start`, `upload finish`, `prepare`, `send`, `write` veya `upload completed`. |
-| `Detail` | Olayın geri kalanı: aktarma sunucusu, bir parmak izi, işletim sistemi veya sürüm, bir oturumun neden kapandığı, aktarım yöntemi ve boyutu, komut satırı. |
+| `Detail` | Olayın geri kalanı: aktarma sunucusu, bir parmak izi, işletim sistemi veya sürüm, bir oturumun neden kapandığı, aktarım yöntemi ve boyutu, komut satırı, bir Atera komutu veya çıktısı, bir ScreenConnect ayarı. |
 | `Message` | Yazıldığı gibi satır; onu sürdüren sonraki satırlarla birlikte. |
-| `Log` | Aracın hangi günlüğü olduğu: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog` veya `log`. |
+| `Log` | Aracın hangi günlüğü olduğu: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` veya `user.config`. |
 | `SourceFile` | Okunan dosya; girdi dizinine göre göreli yolu veya `-f` ile yalnızca adı. |
-| `Line` | Satırın dosyadaki numarası. |
+| `Line` | Satırın dosyadaki numarası; `user.config` için ayarın başladığı satır. |
 | `Problems` | Var olmayan bir tarih, geçersiz metin veya Unicode olmayan bir yol. Gizlemeyin. |
 
 JSON ve JSONL aynı alanları tutar: `Line` bir sayı, `Problems` bir listedir ve boş değerler `null`
@@ -193,8 +217,11 @@ dönüşür; tam tarihi olmayan bir kayıt zamanı olmayan kayıt olarak sayıl�
 3. İçeri getirilen araçları veya dışarı çıkarılan verileri bulmak için `FileTransfer` kayıtlarını
    listeleyin ve dosya adlarını `$MFT`, USN Journal ve Defender'a pivot olarak kullanın.
 4. `CommandLine` kayıtlarında `--install`, `--set-password` veya `--start-with-win` arayın: bunlar
-   gözetimsiz erişim için yapılmış bir kurulumu gösterir.
-5. Aracın ilk çalıştırılması için hizmet oluşturma ve oturum açma olayları, Prefetch ve Amcache ile;
+   gözetimsiz erişim için yapılmış bir kurulumu gösterir. Neyin çalıştırıldığını ve ne döndürdüğünü
+   görmek için Atera'nın `Command` ve `CommandOutput` kayıtlarını okuyun.
+5. ScreenConnect'in aktarma sunucularını ve adreslerini gösterge olarak kullanın: başka bilgisayarlarda
+   aynı örneğin (instance) görülmesi aynı operatöre işaret eder.
+6. Aracın ilk çalıştırılması için hizmet oluşturma ve oturum açma olayları, Prefetch ve Amcache ile;
    adresler için de güvenlik duvarı veya proxy günlükleriyle doğrulayın.
 
 ## Test edilen sürümler { #tested-versions }
@@ -208,11 +235,17 @@ Testler, sonuçlarını başka araçların bağımsız olarak okuduğu herkese a
 - DFIRArtifactMuseum'dan, Synacktiv'in laboratuvarına ait AnyDesk 7.0 ve Splashtop 3.52 günlüklerinden
   alıntılar.
 - Testler için RustDesk biçiminde yazılmış bir RustDesk günlüğü.
+- Synacktiv'in (Fransızca ayarlı bir bilgisayar) ve JPCERT/CC ile Trend Micro'nun (Japonca ayarlı bir
+  bilgisayar) yayımladığı satırlardan testler için yazılmış, gün önce ve yıl önce okunan Atera komut
+  günlükleri.
+- Testler için yazılmış bir ScreenConnect `user.config` dosyası; karşılaştırılacak herkese açık bir
+  örnek bulunamadı.
 - Boş dosyalar, başka içerikli dosyalar, geçerli UTF-8 veya UTF-16 olmayan metin ve var olmayan
   tarihler.
 
 Splashtop'un daha yeni günlük düzeni ve TeamViewer 10, herkese açık yazılardaki satırlarla kontrol
-edilmiştir. ScreenConnect ve Atera henüz okunmamaktadır.
+edilmiştir. ScreenConnect'in sunucu veritabanı (`Session.db`) henüz okunmamaktadır: zamanlarını nasıl
+sakladığını gösteren herkese açık bir örnek yoktur.
 
 ## Daha fazla ayrıntı { #further-details }
 
@@ -223,3 +256,4 @@ edilmiştir. ScreenConnect ve Atera henüz okunmamaktadır.
 - [DLEAPP AnyDesk artefaktları](https://github.com/abrignoni/DLEAPP/blob/main/scripts/artifacts/anyDesk.py)
 - [plaso TeamViewer ayrıştırıcıları](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/teamviewer.py)
 - [RustDesk](https://github.com/rustdesk/rustdesk)
+- [JPCERT/CC ve Trend Micro: İnsan eliyle yürütülen fidye yazılımı saldırılarında kötüye kullanılan meşru araçların analizi (JSAC 2023)](https://jsac.jpcert.or.jp/archive/2023/pdf/JSAC2023_1_1_yamashige-nakatani-tanaka_en.pdf)

@@ -49,7 +49,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [Cache Bitmap RDP](../artifacts/rdp-cache.md) |
 | `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Keranjang Sampah (Recycle Bin)](../artifacts/recycle-bin.md) |
-| `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, log RustDesk | [Log alat akses jarak jauh](../artifacts/remote-access-logs.md) |
+| `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, log RustDesk, `log.txt` milik Atera, `user.config` milik ScreenConnect | [Log alat akses jarak jauh](../artifacts/remote-access-logs.md) |
 
 ## [Perintah NTFS](filesystem.md) { #ntfs-commands }
 

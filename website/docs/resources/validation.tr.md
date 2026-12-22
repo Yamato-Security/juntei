@@ -282,7 +282,9 @@ komut satırı, Juntei'nin kaldırdığı sondaki boşluk kadar farklıdır. pla
 TeamViewer 15.50.5 bağlantı listeleri plaso'nun değerlerini, günlüğü ise plaso'nun 1.013 girdisini
 verdi; günlükteki oturum, `Start:` satırlarının ofsetiyle dönüştürüldüğünde gelen bağlantının başlangıcı
 ve bitişiyle eşleşir. Testler ayrıca AnyDesk'in bağlantı listesini aynı istekler için izleme
-günlükleriyle karşılaştırır.
+günlükleriyle karşılaştırır. Lisansı kullanıma uygun gerçek Atera veya ScreenConnect dosyası
+bulunamadı: bunların testleri, Synacktiv, JPCERT/CC ve Trend Micro'nun yayımladığı satırlardan (Atera) ve
+.NET'in ayar biçiminden (ScreenConnect) yazılmış dosyalar kullanır.
 
 ## Kayıt defterinden türetilen artefaktlar { #registry-derived-artifacts }
 

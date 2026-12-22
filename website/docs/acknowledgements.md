@@ -84,7 +84,8 @@ embedded in Juntei; consult each project for its license.
   encodings and clocks. **Plaso**'s TeamViewer parsers and test files, Synacktiv's article
   *Legitimate RATs*, with the excerpts of its lab logs in the DFIR Artifact Museum, and Fox-IT's
   **dissect.target** remote access plugins were references for AnyDesk, TeamViewer, Splashtop and
-  RustDesk logs.
+  RustDesk logs. JPCERT/CC and Trend Micro's JSAC 2023 analysis of legitimate tools abused in
+  ransomware attacks showed Atera's command log on a Japanese computer.
 - ANSSI's **bmc-tools** and its CERT-FR bulletin on the format, BSI's **RdpCacheStitcher**,
   **Velociraptor**'s RDPCache artifact and **dissect.target**'s RDP cache plugin were references for
   RDP bitmap caches, with **FreeRDP**'s persistent bitmap cache and interleaved RLE decoder.

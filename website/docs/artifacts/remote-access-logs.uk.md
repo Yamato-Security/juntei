@@ -5,7 +5,8 @@
 Інструменти віддаленого доступу ведуть власні журнали на комп'ютері, де вони працюють. Зловмисники
 встановлюють ці інструменти для інтерактивного доступу й передавання файлів, бо вони підписані й часто
 дозволені. Журнали фіксують ідентифікатор (ID), ім'я та адресу іншої сторони, спосіб схвалення
-підключення, час його початку й завершення, а також надіслані файли. `parse-file remote-access` читає:
+підключення, час його початку й завершення, надіслані файли та виконані команди.
+`parse-file remote-access` читає:
 
 - **AnyDesk:**
   - `connection_trace.txt`: по рядку на кожен запит на підключення з його напрямком, результатом
@@ -28,6 +29,12 @@
     а також ім'ям та адресою іншої сторони.
 - **RustDesk:** журнали в його папці `log`: адреса, з якої надійшло кожне підключення, спосіб
   автентифікації та причина закриття.
+- **Atera:** `log.txt` кожного пакета агента. Термінал консолі
+  (`AgentPackageRunCommandInteractive`) записує кожну команду, яку виконав технік, папку, у якій її
+  виконано, і її вивід.
+- **ScreenConnect:** `user.config` клієнта: хости-ретранслятори, до яких підключався клієнт, з адресою,
+  у яку розв'язався кожен із них (`HostToAddressMap`), і папка, з якої востаннє надсилалися файли
+  (`SendFilesDirectory`). Часових позначок у ньому немає.
 
 <span class="evidence-strength">Найобґрунтованіший висновок:</span> інструмент зафіксував підключення
 з указаним ID або адресою в записаний час, а також передавання, які він занотував. Запис про
@@ -49,6 +56,9 @@ C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\SPLog.txt
 C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\FTCLog.txt
 C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\
 C:\Users\<user>\AppData\Roaming\RustDesk\log\
+C:\Program Files\ATERA Networks\AteraAgent\Packages\AgentPackageRunCommandInteractive\log.txt
+C:\ProgramData\ScreenConnect Client (<id>)\user.config
+C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id>)\user.config
 ```
 
 Установлений AnyDesk записує свої службові файли в `ProgramData`; портативна копія записує їх в
@@ -56,11 +66,18 @@ C:\Users\<user>\AppData\Roaming\RustDesk\log\
 `TeamViewer<version>_Logfile.log` поруч із програмою, а також в `AppData` користувача, коли працює без
 установлення. Вхідний каталог і `auto-parse` знаходять ці журнали за назвами: `Connections.txt` — лише
 в папці `TeamViewer`, а журнали RustDesk — лише в папці `RustDesk`, бо інші програми використовують
-такі самі назви. Для окремого файлу використовуйте `-f`; спосіб його читання все одно визначає назва.
+такі самі назви. `log.txt` Atera читається лише в папці `AgentPackage<name>`, а `user.config` — лише
+в папці `ScreenConnect Client`. Для окремого файлу використовуйте `-f`; спосіб його читання все одно
+визначають його назва й папки.
 
 Інструменти виконують ротацію журналів (`ad.trace.old`, `TeamViewer15_Logfile_OLD.log`) і зберігають
 лише останні. Збирайте папки повністю, разом із ротованими копіями. Kumade типово збирає журнали
-AnyDesk, TeamViewer, Splashtop і RustDesk.
+AnyDesk, TeamViewer, Splashtop і RustDesk, а `user.config` ScreenConnect — у необов'язковій групі.
+Папку `Packages` Atera він поки що не збирає: збирайте її окремо.
+
+Клієнт ScreenConnect записує свої підключення, команди й передавання файлів не у файли, а в журнал
+подій Application; читайте їх за допомогою Hayabusa. Самостійно розгорнутий сервер ScreenConnect
+зберігає свої сеанси в `App_Data\Session.db`, який ця команда поки що не читає.
 
 ## Застереження для аналітика { #analyst-cautions }
 
@@ -73,13 +90,17 @@ AnyDesk, TeamViewer, Splashtop і RustDesk.
     попереднього рядка `Start:`, а рядки, що стоять вище за всі такі рядки, — зміщення першого з них.
     Зміна часу під час роботи (перехід на літній час) зсуває часи на годину до наступного рядка
     `Start:`.
-  - `Local`: місцевий час комп'ютера без записаного зміщення (`FTCLog.txt` у Splashtop, списки AnyDesk
-    у Linux і macOS, журнал TeamViewer без рядка `Start:`). Тоді `Time` теж не має зміщення:
-    `super-timeline` використовує його лише з `--assume-offset`.
+  - `Local`: місцевий час комп'ютера без записаного зміщення (`FTCLog.txt` у Splashtop, журнали
+    Atera, списки AnyDesk у Linux і macOS, журнал TeamViewer без рядка `Start:`). Тоді `Time` теж не має
+    зміщення: `super-timeline` використовує його лише з `--assume-offset`.
   - `Local (no year)`: `SPLog.txt` у Splashtop записує місяць і день без року, тому
     `Time` порожнє. `TimeWritten` зберігає час у записаному вигляді.
 
   Juntei ніколи не бере час із власних часових позначок файлу.
+- **Atera записує дати в регіональному форматі комп'ютера**, як-от `2022/12/27` на японському
+  комп'ютері та `01/09/2022` на французькому. Juntei визначає порядок дня й місяця за всім файлом: його
+  видає день, більший за 12. Якщо жодна дата цього не показує, `Time` порожнє, а `Problems` пояснює
+  причину; читайте `TimeWritten` з урахуванням регіональних налаштувань комп'ютера.
 - **Списки AnyDesk мають точність до хвилини й не містять невдалих спроб.** У Windows спроби введення
   пароля, які не було прийнято, не мають окремого рядка. Спроби (`AuthenticationFailed`) і секунду,
   коли кожен сеанс почався й завершився, шукайте в журналах трасування.
@@ -143,15 +164,15 @@ Juntei створює один запис на кожну подію в поря
 
 | Поле | Інтерпретація |
 |---|---|
-| `Time` | Час події: UTC (RFC 3339, закінчується на `Z`), коли інструмент пише UTC або зміщення; місцевий час без зміщення, коли він не пише ні того, ні іншого; порожнє, коли повну дату не записано. Точність — та, з якою час записано. |
+| `Time` | Час події: UTC (RFC 3339, закінчується на `Z`), коли інструмент пише UTC або зміщення; місцевий час без зміщення, коли він не пише ні того, ні іншого; порожнє, коли немає повної дати (`SPLog.txt` у Splashtop), немає часу взагалі (`user.config` у ScreenConnect) або неможливо відрізнити день від місяця (Atera). Точність — та, з якою час записано. |
 | `EndTime` | Завершення підключення для списків підключень TeamViewer (UTC). |
 | `TimeWritten` | Дата й час точно так, як їх записує журнал. |
 | `TimeZone` | Як отримано `Time`: `UTC`, записане зміщення, як-от `+09:00`, `Local` або `Local (no year)`. |
-| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop` або `RustDesk`. |
-| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine` або `Line` з `--all-lines`. |
+| `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` або `ScreenConnect`. |
+| `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting` або `Line` з `--all-lines`. |
 | `Direction` | `Incoming` або `Outgoing` з боку, що записав журнал, якщо журнал це вказує. |
 | `RemoteID` | AnyDesk ID або TeamViewer ID іншої сторони. Для `RemoteAddress` в AnyDesk — ID, записаний перед ним тим самим процесом. |
-| `RemoteName` | Ім'я іншої сторони, як вона сама його вказала: ім'я комп'ютера, ім'я облікового запису TeamViewer або відображуване ім'я Splashtop. |
+| `RemoteName` | Ім'я іншої сторони, як вона сама його вказала: ім'я комп'ютера, ім'я облікового запису TeamViewer або відображуване ім'я Splashtop. Для ScreenConnect — хост-ретранслятор. |
 | `RemoteAddress` | Адреса й порт іншої сторони у записаному вигляді. |
 | `LocalID` | AnyDesk ID або TeamViewer ID цього комп'ютера з попередніх рядків того самого журналу. |
 | `LocalAddress` | Публічна адреса цього комп'ютера, як її бачив AnyDesk (`External address`). |
@@ -160,13 +181,13 @@ Juntei створює один запис на кожну подію в поря
 | `Authentication` | Як схвалено підключення, у записаному вигляді: `User`, `Passwd`, `Token` або `REJECTED` в AnyDesk, `Authenticated by local user`, `Passphrase not accepted`, `ok` у Splashtop. |
 | `ConnectionType` | Тип підключення TeamViewer, як-от `RemoteControl` або `FileTransfer`. |
 | `ConnectionID` | GUID підключення TeamViewer, ID сеансу Splashtop або номер підключення RustDesk (`#7`). |
-| `File` | Файл або папка передавання у записаному вигляді. |
+| `File` | Файл або папка передавання, робоча папка Atera або `SendFilesDirectory` у ScreenConnect у записаному вигляді. |
 | `FileAction` | Що з ним сталося, як-от `download start`, `upload finish`, `prepare`, `send`, `write` або `upload completed`. |
-| `Detail` | Решта події: ретранслятор, відбиток, операційна система або версія, причина закриття сеансу, спосіб і розмір передавання, командний рядок. |
+| `Detail` | Решта події: ретранслятор, відбиток, операційна система або версія, причина закриття сеансу, спосіб і розмір передавання, командний рядок, команда Atera або її вивід, параметр ScreenConnect. |
 | `Message` | Рядок у записаному вигляді разом із наступними рядками, що його продовжують. |
-| `Log` | Який це журнал інструмента: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog` або `log`. |
+| `Log` | Який це журнал інструмента: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` або `user.config`. |
 | `SourceFile` | Прочитаний файл: шлях відносно вхідного каталогу або його назва з `-f`. |
-| `Line` | Номер рядка у файлі. |
+| `Line` | Номер рядка у файлі; для `user.config` — рядок, з якого починається параметр. |
 | `Problems` | Дата, якої не існує, недійсний текст або шлях не в Unicode. Не приховуйте. |
 
 JSON і JSONL мають ті самі поля: `Line` — число, `Problems` — список, а порожні значення дорівнюють
@@ -191,8 +212,11 @@ JSON і JSONL мають ті самі поля: `Line` — число, `Problem
 3. Перегляньте записи `FileTransfer`, щоб знайти занесені інструменти або винесені дані, і
    використовуйте назви файлів як точки переходу до `$MFT`, журналу USN і Defender.
 4. Перевірте записи `CommandLine` на `--install`, `--set-password` або `--start-with-win`: це ознаки
-   встановлення для доступу без участі користувача.
-5. Підтверджуйте подіями створення служб і входу в систему, даними Prefetch і Amcache про перший запуск
+   встановлення для доступу без участі користувача. Читайте записи Atera `Command` і `CommandOutput`,
+   щоб побачити, що було виконано і що це повернуло.
+5. Використовуйте хости-ретранслятори та адреси ScreenConnect як індикатори: той самий екземпляр на
+   інших комп'ютерах указує на того самого оператора.
+6. Підтверджуйте подіями створення служб і входу в систему, даними Prefetch і Amcache про перший запуск
    інструмента, а для адрес — журналами брандмауера або проксі.
 
 ## Перевірені версії { #tested-versions }
@@ -206,11 +230,16 @@ JSON і JSONL мають ті самі поля: `Line` — число, `Problem
 - Уривки журналів AnyDesk 7.0 і Splashtop 3.52 з DFIRArtifactMuseum, отримані в лабораторії
   Synacktiv.
 - Журнал RustDesk, написаний для тестів у форматі RustDesk.
+- Журнали команд Atera, написані для тестів на основі рядків, які опублікували Synacktiv (французький
+  комп'ютер), а також JPCERT/CC і Trend Micro (японський комп'ютер); їх прочитано з днем на першому
+  місці та з роком на першому місці.
+- `user.config` ScreenConnect, написаний для тестів; публічного файлу для порівняння не знайдено.
 - Порожні файли, файли з іншим вмістом, текст, що не є коректним UTF-8 чи UTF-16, і дати, яких не
   існує.
 
 Новішу структуру журналу Splashtop і TeamViewer 10 перевірено на рядках із публічних описів.
-ScreenConnect і Atera поки що не читаються.
+База даних сервера ScreenConnect (`Session.db`) поки що не читається: жоден публічний зразок не
+показує, як у ній зберігаються часи.
 
 ## Додаткові відомості { #further-details }
 
@@ -221,3 +250,4 @@ ScreenConnect і Atera поки що не читаються.
 - [Артефакти AnyDesk у DLEAPP](https://github.com/abrignoni/DLEAPP/blob/main/scripts/artifacts/anyDesk.py)
 - [Парсери TeamViewer у plaso](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/teamviewer.py)
 - [RustDesk](https://github.com/rustdesk/rustdesk)
+- [JPCERT/CC і Trend Micro: аналіз легітимних інструментів, якими зловживають в атаках програм-вимагачів під керуванням людей (JSAC 2023)](https://jsac.jpcert.or.jp/archive/2023/pdf/JSAC2023_1_1_yamashige-nakatani-tanaka_en.pdf)

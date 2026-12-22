@@ -5,8 +5,8 @@
 Remote access tool များသည် ၎င်းတို့ run နေသော ကွန်ပျူတာပေါ်တွင် ကိုယ်ပိုင် log များကို ရေးသားသည်။ ဤ tool များသည်
 signed ဖြစ်ပြီး မကြာခဏ ခွင့်ပြုထားသောကြောင့် တိုက်ခိုက်သူများသည် interactive access နှင့် ဖိုင်လွှဲပြောင်းခြင်းအတွက်
 ၎င်းတို့ကို install လုပ်ကြသည်။ ၎င်းတို့၏ log များတွင် အခြားတစ်ဖက်၏ ID၊ အမည်နှင့် လိပ်စာ၊ ချိတ်ဆက်မှုကို မည်သို့
-အတည်ပြုခဲ့သည်၊ ၎င်း မည်သည့်အချိန်တွင် စတင်ပြီး ပြီးဆုံးခဲ့သည်နှင့် မည်သည့်ဖိုင်များကို ပို့ခဲ့သည်တို့ကို မှတ်တမ်းတင်သည်။
-`parse-file remote-access` သည် အောက်ပါတို့ကို ဖတ်သည်-
+အတည်ပြုခဲ့သည်၊ ၎င်း မည်သည့်အချိန်တွင် စတင်ပြီး ပြီးဆုံးခဲ့သည်၊ မည်သည့်ဖိုင်များကို ပို့ခဲ့သည်နှင့် မည်သည့် command များကို
+run ခဲ့သည်တို့ကို မှတ်တမ်းတင်သည်။ `parse-file remote-access` သည် အောက်ပါတို့ကို ဖတ်သည်-
 
 - **AnyDesk:**
   - `connection_trace.txt`: ချိတ်ဆက်မှု တောင်းဆိုချက် တစ်ခုလျှင် စာကြောင်းတစ်ကြောင်း၊ ၎င်း၏ direction၊ ၎င်း မည်သို့
@@ -29,6 +29,12 @@ signed ဖြစ်ပြီး မကြာခဏ ခွင့်ပြုထ�
     အခြားတစ်ဖက်၏ အမည်နှင့် လိပ်စာ တို့နှင့်အတူ။
 - **RustDesk:** ၎င်း၏ `log` ဖိုင်တွဲ ရှိ log များ- ချိတ်ဆက်မှု တစ်ခုစီ လာခဲ့သည့် လိပ်စာ၊ ၎င်းကို မည်သို့ authenticate
   လုပ်ခဲ့သည်နှင့် ၎င်း အဘယ်ကြောင့် ပိတ်သွားသည်။
+- **Atera:** agent package တစ်ခုစီ၏ `log.txt`။ console ၏ terminal
+  (`AgentPackageRunCommandInteractive`) သည် technician က run ခဲ့သော command တစ်ခုစီ၊ ၎င်းကို run ခဲ့သည့်
+  ဖိုင်တွဲနှင့် ၎င်း၏ output ကို ရေးသည်။
+- **ScreenConnect:** client ၏ `user.config`- client ချိတ်ဆက်ခဲ့သော relay host များ၊ ၎င်းတို့ တစ်ခုစီ resolve
+  ဖြစ်ခဲ့သည့် လိပ်စာ (`HostToAddressMap`) နှင့် ဖိုင်များကို နောက်ဆုံး ပို့ခဲ့သည့် ဖိုင်တွဲ (`SendFilesDirectory`)
+  တို့နှင့်အတူ။ ၎င်းတွင် အချိန် လုံးဝ မပါပါ။
 
 <span class="evidence-strength">အကောင်းဆုံး ကောက်ချက်:</span> tool သည် မှတ်တမ်းတင်ထားသော အချိန်တွင် ဖော်ပြထားသော ID
 သို့မဟုတ် လိပ်စာနှင့် ချိတ်ဆက်မှုတစ်ခုကို မှတ်တမ်းတင်ခဲ့ပြီး ၎င်း log လုပ်ခဲ့သော လွှဲပြောင်းမှုများကိုလည်း မှတ်တမ်းတင်ခဲ့သည်။
@@ -50,6 +56,9 @@ C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\SPLog.txt
 C:\Program Files (x86)\Splashtop\Splashtop Remote\Server\log\FTCLog.txt
 C:\Windows\ServiceProfiles\LocalService\AppData\Roaming\RustDesk\log\server\
 C:\Users\<user>\AppData\Roaming\RustDesk\log\
+C:\Program Files\ATERA Networks\AteraAgent\Packages\AgentPackageRunCommandInteractive\log.txt
+C:\ProgramData\ScreenConnect Client (<id>)\user.config
+C:\Windows\SysWOW64\config\systemprofile\AppData\Local\ScreenConnect Client (<id>)\user.config
 ```
 
 Install လုပ်ထားသော AnyDesk သည် ၎င်း၏ service ဖိုင်များကို `ProgramData` တွင် ရေးသည်။ portable မိတ္တူသည်
@@ -57,12 +66,20 @@ Install လုပ်ထားသော AnyDesk သည် ၎င်း၏ service
 TeamViewer သည် `TeamViewer<version>_Logfile.log` ကို program ၏ ဘေးတွင် ရေးပြီး install မလုပ်ဘဲ run သည့်အခါ
 အသုံးပြုသူ၏ `AppData` တွင်လည်း ရေးသည်။ Directory input နှင့် `auto-parse` သည် ဤ log များကို ၎င်းတို့၏ အမည်ဖြင့်
 ရှာဖွေသည်- အခြား program များကလည်း တူညီသော အမည်များကို အသုံးပြုသောကြောင့် `Connections.txt` ကို `TeamViewer`
-ဖိုင်တွဲ အတွင်းတွင်သာ၊ RustDesk ၏ log များကို `RustDesk` ဖိုင်တွဲ အတွင်းတွင်သာ ရှာသည်။ ဖိုင်တစ်ခုတည်းအတွက် `-f` ကို
-အသုံးပြုပါ။ ထိုအခါတွင်လည်း ဖိုင်ကို မည်သို့ ဖတ်မည်ကို ၎င်း၏ အမည်က ဆုံးဖြတ်သည်။
+ဖိုင်တွဲ အတွင်းတွင်သာ၊ RustDesk ၏ log များကို `RustDesk` ဖိုင်တွဲ အတွင်းတွင်သာ ရှာသည်။ Atera ၏ `log.txt` ကို
+`AgentPackage<name>` ဖိုင်တွဲ အတွင်းတွင်သာ၊ `user.config` ကို `ScreenConnect Client` ဖိုင်တွဲ အတွင်းတွင်သာ ဖတ်သည်။
+ဖိုင်တစ်ခုတည်းအတွက် `-f` ကို အသုံးပြုပါ။ ထိုအခါတွင်လည်း ဖိုင်ကို မည်သို့ ဖတ်မည်ကို ၎င်း၏ အမည်နှင့် ဖိုင်တွဲများက
+ဆုံးဖြတ်သည်။
 
 Tool များသည် ၎င်းတို့၏ log များကို rotate လုပ်ပြီး (`ad.trace.old`၊ `TeamViewer15_Logfile_OLD.log`) မကြာသေးမီက
 log များကိုသာ ထိန်းထားသည်။ ဖိုင်တွဲ တစ်ခုလုံးကို rotate လုပ်ထားသော မိတ္တူများနှင့်အတူ စုဆောင်းပါ။ Kumade သည်
-AnyDesk၊ TeamViewer၊ Splashtop နှင့် RustDesk log များကို မူလအတိုင်း စုဆောင်းသည်။
+AnyDesk၊ TeamViewer၊ Splashtop နှင့် RustDesk log များကို မူလအတိုင်း စုဆောင်းပြီး ScreenConnect ၏ `user.config`
+ကို ရွေးချယ်နိုင်သော group တစ်ခုတွင် စုဆောင်းသည်။ Atera ၏ `Packages` ဖိုင်တွဲကို မစုဆောင်းသေးပါ- ၎င်းကို
+သီးခြား စုဆောင်းပါ။
+
+ScreenConnect ၏ client သည် ၎င်း၏ ချိတ်ဆက်မှုများ၊ command များနှင့် ဖိုင်လွှဲပြောင်းမှုများကို ဖိုင်များတွင် မဟုတ်ဘဲ
+Application event log တွင် ရေးသည်- ၎င်းတို့ကို Hayabusa ဖြင့် ဖတ်ပါ။ ကိုယ်တိုင် host လုပ်ထားသော ScreenConnect
+server သည် ၎င်း၏ session များကို `App_Data\Session.db` တွင် ထိန်းထားပြီး ဤ command က ၎င်းကို မဖတ်နိုင်သေးပါ။
 
 ## စိစစ်သူများ သတိပြုရန် { #analyst-cautions }
 
@@ -75,13 +92,17 @@ AnyDesk၊ TeamViewer၊ Splashtop နှင့် RustDesk log များက�
     `Start:` စာကြောင်း၏ offset ကို ယူပြီး ၎င်းတို့အားလုံး၏ အပေါ်ရှိ စာကြောင်းများသည် ပထမတစ်ကြောင်း၏ offset ကို
     ယူသည်။ run နေစဉ် နာရီ ပြောင်းလဲမှု (daylight saving time) သည် နောက် `Start:` စာကြောင်း အထိ အချိန်များကို
     တစ်နာရီ ရွှေ့စေသည်။
-  - `Local`: offset ရေးမထားသော ကွန်ပျူတာ၏ local time (Splashtop ၏ `FTCLog.txt`၊ Linux နှင့် macOS ပေါ်ရှိ
-    AnyDesk ၏ စာရင်းများ၊ `Start:` စာကြောင်း မပါသော TeamViewer log)။ ထိုအခါ `Time` တွင်လည်း offset မပါပါ-
+  - `Local`: offset ရေးမထားသော ကွန်ပျူတာ၏ local time (Splashtop ၏ `FTCLog.txt`၊ Atera ၏ log များ၊ Linux နှင့်
+    macOS ပေါ်ရှိ AnyDesk ၏ စာရင်းများ၊ `Start:` စာကြောင်း မပါသော TeamViewer log)။ ထိုအခါ `Time` တွင်လည်း offset မပါပါ-
     `super-timeline` သည် ၎င်းကို `--assume-offset` ပါမှသာ အသုံးပြုသည်။
   - `Local (no year)`: Splashtop ၏ `SPLog.txt` သည် လနှင့် ရက်ကို နှစ်မပါဘဲ ရေးသောကြောင့် `Time` သည် ဗလာ
     ဖြစ်သည်။ `TimeWritten` က ရေးထားသည့်အတိုင်း အချိန်ကို ထိန်းထားသည်။
 
   Juntei သည် ဖိုင်၏ ကိုယ်ပိုင်အချိန်များမှ အချိန်ကို ဘယ်တော့မှ မယူပါ။
+- **Atera သည် ရက်စွဲများကို ကွန်ပျူတာ၏ regional format ဖြင့် ရေးသည်။** ဥပမာ ဂျပန် ကွန်ပျူတာတွင် `2022/12/27`
+  နှင့် ပြင်သစ် ကွန်ပျူတာတွင် `01/09/2022` ဖြစ်သည်။ Juntei သည် ရက်နှင့် လ၏ အစီအစဉ်ကို ဖိုင်တစ်ခုလုံးမှ ဖတ်သည်-
+  ၁၂ ရက်နေ့ထက် နောက်ကျသော ရက်တစ်ခုက ၎င်းကို ပြသည်။ မည်သည့် ရက်စွဲကမျှ ၎င်းကို မပြသည့်အခါ `Time` သည် ဗလာ
+  ဖြစ်ပြီး `Problems` က အကြောင်းရင်းကို ဖော်ပြသည်- `TimeWritten` ကို ကွန်ပျူတာ၏ regional setting များဖြင့် ဖတ်ပါ။
 - **AnyDesk ၏ စာရင်းများသည် မိနစ်အထိသာ တိကျပြီး မအောင်မြင်သော ကြိုးပမ်းမှုများကို ချန်လှပ်ထားသည်။** Windows
   ပေါ်တွင် လက်မခံခဲ့သော password ကြိုးပမ်းမှုများအတွက် သီးခြား စာကြောင်း မရှိပါ။ ကြိုးပမ်းမှုများ
   (`AuthenticationFailed`) နှင့် session တစ်ခုစီ စတင်ခဲ့ပြီး ပြီးဆုံးခဲ့သည့် စက္ကန့်ကို သိရန် trace log များကို ဖတ်ပါ။
@@ -145,15 +166,15 @@ Juntei သည် event တစ်ခုလျှင် record တစ်ခုက�
 
 | Field | အဓိပ္ပာယ်ဖော်ပုံ |
 |---|---|
-| `Time` | Event ၏ အချိန်- tool က UTC သို့မဟုတ် offset ကို ရေးသည့်အခါ UTC (RFC 3339၊ `Z` ဖြင့် အဆုံးသတ်)၊ နှစ်ခုစလုံး မရေးသည့်အခါ offset မပါသော local time၊ ရက်စွဲအပြည့်အစုံ မရေးထားလျှင် ဗလာ။ တိကျမှုသည် ရေးထားသည့်အတိုင်း ဖြစ်သည်။ |
+| `Time` | Event ၏ အချိန်- tool က UTC သို့မဟုတ် offset ကို ရေးသည့်အခါ UTC (RFC 3339၊ `Z` ဖြင့် အဆုံးသတ်)၊ နှစ်ခုစလုံး မရေးသည့်အခါ offset မပါသော local time၊ ရက်စွဲအပြည့်အစုံ မရှိလျှင် (Splashtop ၏ `SPLog.txt`)၊ အချိန် လုံးဝ မရှိလျှင် (ScreenConnect ၏ `user.config`) သို့မဟုတ် ရက်နှင့် လကို ခွဲခြား၍ မရလျှင် (Atera) ဗလာ။ တိကျမှုသည် ရေးထားသည့်အတိုင်း ဖြစ်သည်။ |
 | `EndTime` | TeamViewer ၏ connection စာရင်းများအတွက် ချိတ်ဆက်မှု၏ အဆုံး (UTC)။ |
 | `TimeWritten` | log ရေးထားသည့်အတိုင်း အတိအကျ ရက်စွဲနှင့် အချိန်။ |
 | `TimeZone` | `Time` ကို မည်သို့ ပြုလုပ်ခဲ့သည်- `UTC`၊ `+09:00` ကဲ့သို့ ရေးထားသော offset၊ `Local` သို့မဟုတ် `Local (no year)`။ |
-| `Tool` | `AnyDesk`၊ `TeamViewer`၊ `Splashtop` သို့မဟုတ် `RustDesk`။ |
-| `EventType` | `Connection`၊ `ConnectionRequest`၊ `ConnectionAccepted`၊ `SessionRequest`၊ `SessionStart`၊ `SessionEnd`၊ `Participant`၊ `ParticipantRemoved`၊ `RemoteID`၊ `RemoteAddress`၊ `RemoteInfo`၊ `LocalID`၊ `LocalAddress`၊ `Authentication`၊ `AuthenticationFailed`၊ `FileTransfer`၊ `CommandLine` သို့မဟုတ် `--all-lines` ပါလျှင် `Line`။ |
+| `Tool` | `AnyDesk`၊ `TeamViewer`၊ `Splashtop`၊ `RustDesk`၊ `Atera` သို့မဟုတ် `ScreenConnect`။ |
+| `EventType` | `Connection`၊ `ConnectionRequest`၊ `ConnectionAccepted`၊ `SessionRequest`၊ `SessionStart`၊ `SessionEnd`၊ `Participant`၊ `ParticipantRemoved`၊ `RemoteID`၊ `RemoteAddress`၊ `RemoteInfo`၊ `LocalID`၊ `LocalAddress`၊ `Authentication`၊ `AuthenticationFailed`၊ `FileTransfer`၊ `CommandLine`၊ `Command`၊ `CommandOutput`၊ `WorkingDirectory`၊ `Setting` သို့မဟုတ် `--all-lines` ပါလျှင် `Line`။ |
 | `Direction` | log က ဖော်ပြသည့်အခါ log ရေးသော ဘက်မှ ကြည့်၍ `Incoming` သို့မဟုတ် `Outgoing`။ |
 | `RemoteID` | အခြားတစ်ဖက်၏ AnyDesk သို့မဟုတ် TeamViewer ID။ AnyDesk ၏ `RemoteAddress` တွင် တူညီသော process က ၎င်းရှေ့တွင် ရေးခဲ့သော ID။ |
-| `RemoteName` | အခြားတစ်ဖက်က ပေးခဲ့သည့်အတိုင်း ၎င်း၏ အမည်- ကွန်ပျူတာအမည်၊ TeamViewer account အမည် သို့မဟုတ် Splashtop display name။ |
+| `RemoteName` | အခြားတစ်ဖက်က ပေးခဲ့သည့်အတိုင်း ၎င်း၏ အမည်- ကွန်ပျူတာအမည်၊ TeamViewer account အမည် သို့မဟုတ် Splashtop display name။ ScreenConnect အတွက် relay host။ |
 | `RemoteAddress` | ရေးထားသည့်အတိုင်း အခြားတစ်ဖက်၏ လိပ်စာနှင့် port။ |
 | `LocalID` | တူညီသော log ရှိ ရှေ့စာကြောင်းများမှ ရရှိသော ဤကွန်ပျူတာ၏ AnyDesk သို့မဟုတ် TeamViewer ID။ |
 | `LocalAddress` | AnyDesk မြင်ခဲ့သည့်အတိုင်း ဤကွန်ပျူတာ၏ public လိပ်စာ (`External address`)။ |
@@ -162,13 +183,13 @@ Juntei သည် event တစ်ခုလျှင် record တစ်ခုက�
 | `Authentication` | ချိတ်ဆက်မှုကို မည်သို့ အတည်ပြုခဲ့သည်ကို ရေးထားသည့်အတိုင်း- AnyDesk ၏ `User`၊ `Passwd`၊ `Token` သို့မဟုတ် `REJECTED`၊ `Authenticated by local user`၊ `Passphrase not accepted`၊ Splashtop ၏ `ok`။ |
 | `ConnectionType` | `RemoteControl` သို့မဟုတ် `FileTransfer` ကဲ့သို့ TeamViewer ၏ connection type။ |
 | `ConnectionID` | TeamViewer ၏ connection GUID၊ Splashtop ၏ session ID သို့မဟုတ် RustDesk ၏ connection နံပါတ် (`#7`)။ |
-| `File` | ရေးထားသည့်အတိုင်း လွှဲပြောင်းမှု၏ ဖိုင် သို့မဟုတ် ဖိုင်တွဲ။ |
+| `File` | ရေးထားသည့်အတိုင်း လွှဲပြောင်းမှု၏ ဖိုင် သို့မဟုတ် ဖိုင်တွဲ၊ Atera ၏ working ဖိုင်တွဲ သို့မဟုတ် ScreenConnect ၏ `SendFilesDirectory`။ |
 | `FileAction` | ၎င်းကို ဘာဖြစ်ခဲ့သည်- `download start`၊ `upload finish`၊ `prepare`၊ `send`၊ `write` သို့မဟုတ် `upload completed` ကဲ့သို့။ |
-| `Detail` | Event ၏ ကျန်အပိုင်း- relay၊ fingerprint၊ operating system သို့မဟုတ် version၊ session ပိတ်ခဲ့သည့် အကြောင်းရင်း၊ လွှဲပြောင်းနည်းနှင့် အရွယ်အစား၊ command line။ |
+| `Detail` | Event ၏ ကျန်အပိုင်း- relay၊ fingerprint၊ operating system သို့မဟုတ် version၊ session ပိတ်ခဲ့သည့် အကြောင်းရင်း၊ လွှဲပြောင်းနည်းနှင့် အရွယ်အစား၊ command line၊ Atera command သို့မဟုတ် ၎င်း၏ output၊ ScreenConnect setting။ |
 | `Message` | ရေးထားသည့်အတိုင်း စာကြောင်း၊ ၎င်းကို ဆက်လက်ရေးသော နောက်စာကြောင်းများနှင့်အတူ။ |
-| `Log` | tool ၏ မည်သည့် log ဖြစ်သည်- `connection_trace`၊ `file_transfer_trace`၊ `trace`၊ `Connections_incoming`၊ `Connections`၊ `Logfile`၊ `SPLog`၊ `FTCLog` သို့မဟုတ် `log`။ |
+| `Log` | tool ၏ မည်သည့် log ဖြစ်သည်- `connection_trace`၊ `file_transfer_trace`၊ `trace`၊ `Connections_incoming`၊ `Connections`၊ `Logfile`၊ `SPLog`၊ `FTCLog`၊ `log`၊ `package log` သို့မဟုတ် `user.config`။ |
 | `SourceFile` | ဖတ်ခဲ့သော ဖိုင်၊ input directory မှ စတင်သော relative path သို့မဟုတ် `-f` ဖြင့် ၎င်း၏ အမည်။ |
-| `Line` | ဖိုင်အတွင်း စာကြောင်း၏ နံပါတ်။ |
+| `Line` | ဖိုင်အတွင်း စာကြောင်း၏ နံပါတ်။ `user.config` အတွက် setting စတင်သည့် စာကြောင်း။ |
 | `Problems` | မရှိသော ရက်စွဲ၊ မမှန်ကန်သော စာသား သို့မဟုတ် Unicode မဟုတ်သော path။ မဖျောက်ပါနှင့်။ |
 
 JSON နှင့် JSONL သည် တူညီသော field များကို ထိန်းထားသည်- `Line` သည် နံပါတ်၊ `Problems` သည် စာရင်း ဖြစ်ပြီး ဗလာ
@@ -193,8 +214,11 @@ value များသည် `null` ဖြစ်သည်။
 3. သယ်ဆောင်လာခဲ့သော tool များ သို့မဟုတ် ထုတ်ယူသွားခဲ့သော ဒေတာများအတွက် `FileTransfer` record များကို
    စာရင်းပြုစုပြီး ဖိုင်အမည်များကို `$MFT`၊ USN Journal နှင့် Defender သို့ pivot လုပ်ပါ။
 4. `CommandLine` record များတွင် `--install`၊ `--set-password` သို့မဟုတ် `--start-with-win` ကို စစ်ဆေးပါ-
-   ၎င်းတို့သည် unattended installation ကို ညွှန်ပြသည်။
-5. tool ၏ ပထမဆုံး run ကို service ဖန်တီးမှုနှင့် logon event များ၊ Prefetch နှင့် Amcache တို့ဖြင့်လည်းကောင်း၊
+   ၎င်းတို့သည် unattended installation ကို ညွှန်ပြသည်။ ဘာကို run ခဲ့ပြီး ၎င်းက ဘာပြန်ပေးခဲ့သည်ကို သိရန် Atera ၏
+   `Command` နှင့် `CommandOutput` record များကို ဖတ်ပါ။
+5. ScreenConnect ၏ relay host များနှင့် လိပ်စာများကို indicator များအဖြစ် ယူပါ- အခြား ကွန်ပျူတာများပေါ်ရှိ တူညီသော
+   instance သည် တူညီသော operator ကို ညွှန်ပြသည်။
+6. tool ၏ ပထမဆုံး run ကို service ဖန်တီးမှုနှင့် logon event များ၊ Prefetch နှင့် Amcache တို့ဖြင့်လည်းကောင်း၊
    လိပ်စာများကို firewall သို့မဟုတ် proxy log များဖြင့်လည်းကောင်း တိုက်ဆိုင်စစ်ဆေးပါ။
 
 ## စမ်းသပ်ထားသော ဗားရှင်းများ { #tested-versions }
@@ -207,11 +231,15 @@ value များသည် `null` ဖြစ်သည်။
   တိုက်စစ်ထားသည်။ UTC ဖြင့် ကြည့်လျှင် log ရှိ session သည် အဝင် ချိတ်ဆက်မှု၏ စတင်ချိန်နှင့် ပြီးဆုံးချိန် ဖြစ်သည်။
 - Synacktiv ၏ lab မှ ရရှိသော DFIRArtifactMuseum ရှိ AnyDesk 7.0 နှင့် Splashtop 3.52 log များ၏ ကောက်နုတ်ချက်များ။
 - RustDesk ၏ ပုံစံဖြင့် စမ်းသပ်မှုများအတွက် ရေးထားသော RustDesk log တစ်ခု။
+- Synacktiv (ပြင်သစ် ကွန်ပျူတာ) နှင့် JPCERT/CC နှင့် Trend Micro (ဂျပန် ကွန်ပျူတာ) တို့ ထုတ်ပြန်ခဲ့သော စာကြောင်းများမှ
+  စမ်းသပ်မှုများအတွက် ရေးထားသော Atera command log များ၊ ရက်ကို ရှေ့ထား၍ နှင့် နှစ်ကို ရှေ့ထား၍ ဖတ်သည်။
+- စမ်းသပ်မှုများအတွက် ရေးထားသော ScreenConnect `user.config` တစ်ခု- နှိုင်းယှဉ်ရန် အများသုံး ဖိုင် မတွေ့ရပါ။
 - ဗလာ ဖိုင်များ၊ အခြား အကြောင်းအရာပါသော ဖိုင်များ၊ မှန်ကန်သော UTF-8 သို့မဟုတ် UTF-16 မဟုတ်သော စာသားနှင့်
   မရှိသော ရက်စွဲများ။
 
 Splashtop ၏ ပိုသစ်သော log layout နှင့် TeamViewer 10 ကို အများသုံး write-up များမှ စာကြောင်းများဖြင့်
-စစ်ဆေးထားသည်။ ScreenConnect နှင့် Atera ကို မဖတ်နိုင်သေးပါ။
+စစ်ဆေးထားသည်။ ScreenConnect ၏ server database (`Session.db`) ကို မဖတ်နိုင်သေးပါ- ၎င်းက ၎င်း၏ အချိန်များကို
+မည်သို့ သိမ်းဆည်းသည်ကို ပြသော အများသုံး နမူနာ မရှိပါ။
 
 ## နောက်ထပ် အသေးစိတ်များ { #further-details }
 
@@ -222,3 +250,4 @@ Splashtop ၏ ပိုသစ်သော log layout နှင့် TeamViewer 
 - [DLEAPP AnyDesk artifacts](https://github.com/abrignoni/DLEAPP/blob/main/scripts/artifacts/anyDesk.py)
 - [plaso TeamViewer parsers](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/teamviewer.py)
 - [RustDesk](https://github.com/rustdesk/rustdesk)
+- [JPCERT/CC and Trend Micro: Analysis on legit tools abused in human operated ransomware (JSAC 2023)](https://jsac.jpcert.or.jp/archive/2023/pdf/JSAC2023_1_1_yamashige-nakatani-tanaka_en.pdf)

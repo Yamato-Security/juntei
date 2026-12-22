@@ -108,7 +108,7 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 ## リモートアクセスツールのログ { #remote-access-tool-logs }
 
-`parse-file remote-access` は、ツールのテキスト ログを独自に読み取ります。DLEAPP のラボ データにある Windows 11 上の AnyDesk 9.8.3 と Ubuntu 上の AnyDesk 8.1.0 では、DLEAPP が期待するすべての接続行、転送行、トレース イベントが、同じ行と時刻で得られました。異なるのは 2 つのコマンドラインだけで、その差は Juntei が削除する末尾の空白です。plaso のテスト ファイルにある TeamViewer 15.50.5 では、接続リストから plaso と同じ値が、ログから plaso と同じ 1,013 個のエントリが得られました。ログの `Start:` 行のオフセットで変換すると、ログにあるセッションは着信接続の開始と終了に一致します。テストでは、同じ要求について、AnyDesk の接続リストをトレースとも照合しています。
+`parse-file remote-access` は、ツールのテキスト ログを独自に読み取ります。DLEAPP のラボ データにある Windows 11 上の AnyDesk 9.8.3 と Ubuntu 上の AnyDesk 8.1.0 では、DLEAPP が期待するすべての接続行、転送行、トレース イベントが、同じ行と時刻で得られました。異なるのは 2 つのコマンドラインだけで、その差は Juntei が削除する末尾の空白です。plaso のテスト ファイルにある TeamViewer 15.50.5 では、接続リストから plaso と同じ値が、ログから plaso と同じ 1,013 個のエントリが得られました。ログの `Start:` 行のオフセットで変換すると、ログにあるセッションは着信接続の開始と終了に一致します。テストでは、同じ要求について、AnyDesk の接続リストをトレースとも照合しています。ライセンス上利用できる実際の Atera や ScreenConnect のファイルは見つかりませんでした。そのため、これらのテストでは、Synacktiv、JPCERT/CC、トレンドマイクロが公開した行 (Atera) と、.NET の設定形式 (ScreenConnect) をもとに作成したファイルを使用しています。
 
 ## レジストリ由来のアーティファクト { #registry-derived-artifacts }
 

@@ -1,7 +1,7 @@
 # Dosya Komutları { #file-commands }
 
 `parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, Defender tespit geçmişi ve karantinası, PowerShell geçmişi,
-Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları ve AnyDesk, TeamViewer, Splashtop ile RustDesk günlükleri. Otomatik Jump Lists bileşik dosya (compound file)
+Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları ve AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri. Otomatik Jump Lists bileşik dosya (compound file)
 kapsayıcısı kullanır; özel Jump Lists farklı bir ikili düzen kullanır. Her ikisi de aynı artefakt
 komutuna aittir.
 
@@ -25,7 +25,7 @@ Commands:
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
-  remote-access        Parse AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  remote-access        Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
 
 Options:
   -h, --help  Print help
@@ -420,10 +420,11 @@ Usage:
 
 Read connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,
 Connections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),
-and the logs in a RustDesk folder.
+the logs in a RustDesk folder, Atera's package logs (Packages\AgentPackage*\log.txt) and a
+ScreenConnect client's user.config.
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop and RustDesk logs
+  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   -f, --file <FILE>      File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
   -a, --all-lines        Include every log line, not only connections, sessions, addresses and file transfers
 
@@ -445,6 +446,6 @@ juntei parse-file remote-access -d evidence/ -o remote-access-logs.csv
 juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt" -t jsonl
 ```
 
-Her bağlantı, oturum isteği, uzak kimlik veya adres, kimlik doğrulama, dosya aktarımı ve oturum sonu
-için bir kayıt yazılır; her kayıt, satırı ve zamanı yazıldığı hâliyle ve UTC zamanının dayanağıyla birlikte
+Her bağlantı, oturum isteği, uzak kimlik veya adres, kimlik doğrulama, dosya aktarımı, komut ve oturum
+sonu için bir kayıt yazılır; her kayıt, satırı ve zamanı yazıldığı hâliyle ve UTC zamanının dayanağıyla birlikte
 tutar. Bkz. [Uzaktan Erişim Aracı Günlükleri](../artifacts/remote-access-logs.md).

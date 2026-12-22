@@ -84,7 +84,9 @@ kendisine başvurun.
   AnyDesk laboratuvar günlükleri sağlamıştır. **Plaso**'nun TeamViewer ayrıştırıcıları ve test dosyaları,
   Synacktiv'in *Legitimate RATs* makalesi ve DFIR Artifact Museum'daki laboratuvar günlüğü alıntıları ile
   Fox-IT'nin **dissect.target** uzaktan erişim eklentileri, AnyDesk, TeamViewer, Splashtop ve RustDesk
-  günlükleri için referans olmuştur.
+  günlükleri için referans olmuştur. JPCERT/CC ve Trend Micro'nun, fidye yazılımı saldırılarında kötüye
+  kullanılan meşru araçlara ilişkin JSAC 2023 analizi, Japonca ayarlı bir bilgisayardaki Atera komut
+  günlüğünü göstermiştir.
 - ANSSI'nin **bmc-tools** aracı ve biçim hakkındaki CERT-FR bülteni, BSI'nin **RdpCacheStitcher** aracı,
   **Velociraptor**'ın RDPCache artefaktı ve **dissect.target**'ın RDP önbelleği eklentisi, **FreeRDP**'nin kalıcı
   bitmap önbelleği ve serpiştirmeli (interleaved) RLE kod çözücüsüyle birlikte RDP bitmap önbellekleri için referans

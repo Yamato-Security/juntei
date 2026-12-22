@@ -246,7 +246,8 @@ AnyDesk 9.8.3 與 Ubuntu 上的 AnyDesk 8.1.0，產生了 DLEAPP 預期的每一
 且行號與時間皆相同；只有兩筆命令列不同，差異在於 Juntei 會移除的尾端空格。來自 plaso 測試檔案的
 TeamViewer 15.50.5，其連線清單產生了與 plaso 相同的值，其記錄檔則產生了與 plaso 相同的 1,013 筆項目；
 以其 `Start:` 行的時區偏移換算後，記錄檔中的工作階段與傳入連線的開始與結束相符。測試也會針對相同的
-要求，將 AnyDesk 的連線清單與其追蹤記錄檔比對。
+要求，將 AnyDesk 的連線清單與其追蹤記錄檔比對。找不到授權允許使用的真實 Atera 或 ScreenConnect 檔案：它們的
+測試使用依 Synacktiv、JPCERT/CC 與趨勢科技公開的記錄行（Atera）以及 .NET 設定格式（ScreenConnect）撰寫的檔案。
 
 ## 從登錄檔衍生的跡證 { #registry-derived-artifacts }
 

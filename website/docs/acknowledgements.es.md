@@ -89,7 +89,9 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   codificaciones y relojes medidos. Los analizadores de TeamViewer y los archivos de prueba de **Plaso**, el artículo
   *Legitimate RATs* de Synacktiv, con los extractos de sus registros de laboratorio en el DFIR Artifact Museum, y los
   complementos de acceso remoto de **dissect.target** de Fox-IT sirvieron de referencia para los registros de
-  AnyDesk, TeamViewer, Splashtop y RustDesk.
+  AnyDesk, TeamViewer, Splashtop y RustDesk. El análisis de JPCERT/CC y Trend Micro presentado en la JSAC 2023 sobre
+  herramientas legítimas utilizadas de forma indebida en ataques de ransomware mostró el registro de comandos de Atera
+  en un equipo japonés.
 - **bmc-tools** de la ANSSI y su boletín del CERT-FR sobre el formato, **RdpCacheStitcher** del BSI, el artefacto
   RDPCache de **Velociraptor** y el plugin de caché de RDP de **dissect.target** sirvieron de referencia para las
   cachés de mapas de bits de RDP, junto con la caché persistente de mapas de bits y el decodificador de RLE
