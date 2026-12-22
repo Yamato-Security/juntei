@@ -1,7 +1,7 @@
 # Comandos de arquivos { #file-commands }
 
 `parse-file` trata arquivos específicos de artefatos: Prefetch, atalhos, Jump Lists, o histórico de detecções e a quarentena do
-Defender, o histórico do PowerShell, os arquivos PST, OST, MSG e OFT do Outlook e os arquivos de índice da Lixeira. As Jump Lists automáticas usam um contêiner de arquivo composto; as Jump Lists personalizadas usam um
+Defender, o histórico do PowerShell, os arquivos PST, OST, MSG e OFT do Outlook, os arquivos de índice da Lixeira e os logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect. As Jump Lists automáticas usam um contêiner de arquivo composto; as Jump Lists personalizadas usam um
 layout binário diferente. Ambas pertencem ao mesmo comando de artefato.
 
 ```text
@@ -24,6 +24,7 @@ Commands:
   prefetch             Parse Prefetch files
   rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
+  remote-access        Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
 
 Options:
   -h, --help  Print help
@@ -406,3 +407,44 @@ juntei parse-file recycle-bin -f '$IABC123.docx' -t jsonl | jq .
 ```
 
 Consulte [Lixeira](../artifacts/recycle-bin.md).
+
+## `parse-file remote-access` { #parse-file-remote-access }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file remote-access <INPUT> [OPTIONS]
+
+Read connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,
+Connections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),
+the logs in a RustDesk folder, Atera's package logs (Packages\AgentPackage*\log.txt) and a
+ScreenConnect client's user.config.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  -f, --file <FILE>      File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
+  -a, --all-lines        Include every log line, not only connections, sessions, addresses and file transfers
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file remote-access -d evidence/ -o remote-access-logs.csv
+juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt" -t jsonl
+```
+
+Um registro por conexão, solicitação de sessão, ID ou endereço remoto, autenticação, transferência
+de arquivo, comando e fim de sessão, cada um com a linha como foi gravada, o horário como foi gravado e a base
+do seu horário em UTC. Consulte [Logs de ferramentas de acesso remoto](../artifacts/remote-access-logs.md).

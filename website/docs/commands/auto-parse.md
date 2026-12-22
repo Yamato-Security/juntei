@@ -41,7 +41,7 @@ With `--image-layout auto`, a volume with `Windows` at its root and no collectio
 The artifact parsers need filesystem paths. Juntei therefore copies the files they read from the
 reader's NTFS volumes into a private staging workspace, then runs the usual parsers: registry
 hives and their transaction logs, NTFS metadata files, databases, prefetch files, shortcuts, jump
-lists, Outlook files, PSReadLine history files, Recycle Bin index files, RDP bitmap caches, Defender detection history files and Defender quarantine folders. The transaction logs and checkpoint files beside an ESE database are copied with it, so that a dirty database is read with its logs replayed (see [ESE Log Replay](ese-recover.md)). Every other file is an empty placeholder
+lists, Outlook files, PSReadLine history files, Recycle Bin index files, RDP bitmap caches, remote access tool logs, Defender detection history files and Defender quarantine folders. The transaction logs and checkpoint files beside an ESE database are copied with it, so that a dirty database is read with its logs replayed (see [ESE Log Replay](ese-recover.md)). Every other file is an empty placeholder
 with its original modification time, so directories and paths look as they do on the disk.
 persistence-hunter reads a placeholder's content from the image only when it needs it, such as
 an executable that a persistence entry refers to.
@@ -212,6 +212,8 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - Recycle Bin: deleted items' original paths, sizes, deletion times and users
 - RDP bitmap caches: the tiles of the remote screens a user saw, with a collage image of each cache
   file
+- AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs: connections, session
+  requests, remote IDs and addresses, authentications, file transfers, commands and session ends
 - ShimCache
 - Persistence Hunter (131 cross-source persistence checks with allow/block profiles)
 - Defender detection history: every detection with its status, user, process and resources,
@@ -350,6 +352,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -424,7 +428,7 @@ CSV keeps separate tables because each artifact has different columns:
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | Network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications |
-| `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL |
+| `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache |
 | `ProcessExecution` | Application compatibility, BAM and DAM, FeatureUsage and pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU activity, UserAssist, Windows Timeline (`ActivitiesCache.db`) |
 | `Registry` | General hive keys and values, including recovered records |
@@ -446,7 +450,7 @@ in `NetworkActivity`, `ProcessExecution` and `SystemInformation`, with a shared
 Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, and
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, and
 `DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Registry-derived tables use the `Registry-` prefix, including
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` and `Registry-SystemInfo.csv`.
 General hive keys and values are in `Registry-Dump.csv`. Amcache tables are

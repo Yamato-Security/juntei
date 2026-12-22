@@ -766,6 +766,8 @@ fn plan(
             && crate::recycle_bin::is_legacy_info_path(&parent.join(&entry.name)))
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
+        // Remote access logs and configuration, by name and folder.
+        || crate::remote_access::is_log_path(&parent.join(&entry.name))
         // Defender's detection history files are small, and recognized by their content.
         || crate::defender_history::is_history_path(&parent.join(&entry.name));
     if !local {
@@ -1481,6 +1483,86 @@ pub(super) mod tests {
             plan(&image, 0, &entry, false, Path::new(history)),
             Ok(Some(Plan::Placeholder(_)))
         ));
+    }
+
+    #[test]
+    fn remote_access_logs_are_staged_by_name_and_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for (folder, name) in [
+            ("C/ProgramData/AnyDesk", "connection_trace.txt"),
+            ("C/ProgramData/AnyDesk", "ad_svc.trace"),
+            ("C/Program Files/TeamViewer", "Connections_incoming.txt"),
+            ("C/Program Files/TeamViewer", "TeamViewer15_Logfile.log"),
+            (
+                "C/Users/sample/AppData/Roaming/TeamViewer",
+                "Connections.txt",
+            ),
+            (
+                "C/Program Files (x86)/Splashtop/Splashtop Remote/Server/log",
+                "SPLog.txt",
+            ),
+            (
+                "C/Windows/ServiceProfiles/LocalService/AppData/Roaming/RustDesk/log/server",
+                "RustDesk_rCURRENT.log",
+            ),
+            (
+                "C/Program Files/ATERA Networks/AteraAgent/Packages/AgentPackageRunCommandInteractive",
+                "log.txt",
+            ),
+            (
+                "C/ProgramData/ScreenConnect Client (0123456789abcdef)",
+                "user.config",
+            ),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // Common names outside the tools' folders are other programs' files.
+        for name in [
+            "Connections.txt",
+            "RustDesk_rCURRENT.log",
+            "user.config",
+            "log.txt",
+            "admin.trace",
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(
+                        &image,
+                        0,
+                        &entry,
+                        false,
+                        Path::new("C/Users/sample/Documents")
+                    ),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{name}"
+            );
+        }
     }
 
     #[test]

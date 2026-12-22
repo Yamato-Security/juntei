@@ -1,0 +1,4 @@
+[2026-10-31 12:05:31.551870 +09:00] DEBUG [src\server\connection.rs:1634] #7 Connection opened from 192.0.2.44:50218.
+[2026-10-31 12:05:33.020114 +09:00] INFO [src\server\connection.rs:2814] Permanent password accepted via logon-screen fallback
+[2026-10-31 12:09:02.413008 +09:00] INFO [src\server\connection.rs:5625] #7 Connection closed: Closed manually by the peer
+[2026-10-31 12:09:02.415771 +09:00] INFO [src\server\connection.rs:1360] #7 connection loop exited

@@ -80,7 +80,9 @@ fn artifact_category(artifact: &str) -> &'static str {
         "iis" | "networks" => "NetworkActivity",
         // Group Policy pushes settings, tasks and scripts from a domain controller to every
         // computer in scope: like remote access, it is how actions reach other computers.
-        "gpo-analysis" | "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
+        "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
+            "LateralMovement"
+        }
         "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => "Persistence",
         "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
         | "prefetch-timeline" | "userassist" => "ProcessExecution",
@@ -135,6 +137,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "recycle-bin" => "RecycleBin",
         "registry" => "Registry-Dump",
         "remote-access" => "Registry-RemoteAccess",
+        "remote-access-logs" => "RemoteAccessLogs",
         "sam" => "Registry-SAM",
         "secure-sds" => "SecureSDS",
         "security-settings" => "Registry-SecuritySettings",
@@ -1739,6 +1742,12 @@ fn build_tasks(
             &[],
         );
         add(
+            "remote-access-logs",
+            &["parse-file", "remote-access"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "shimcache",
             &["parse-registry", "shimcache"],
             OutputShape::File,
@@ -2060,6 +2069,9 @@ impl InputInventory {
             }
             if crate::powershell_history::is_history_path(&path) {
                 found.add_size("powershell-history", size);
+            }
+            if crate::remote_access::is_log_path(&path) {
+                found.add_size("remote-access-logs", size);
             }
             if crate::i30::is_i30_file(&path) {
                 found.add_size("i30", size);
@@ -3148,6 +3160,8 @@ mod tests {
         }
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");
         assert_eq!(artifact_filename("powershell-history"), "PowerShellHistory");
+        assert_eq!(artifact_category("remote-access-logs"), "LateralMovement");
+        assert_eq!(artifact_filename("remote-access-logs"), "RemoteAccessLogs");
         let mut sorted = CATEGORIES.to_vec();
         sorted.sort_unstable();
         assert_eq!(CATEGORIES, sorted);

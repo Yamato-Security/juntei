@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**New Features:**
+
+- Add `parse-file remote-access` for the logs of AnyDesk (`connection_trace.txt`, `file_transfer_trace.txt` and its trace logs), TeamViewer (`Connections_incoming.txt`, `Connections.txt` and `TeamViewer*_Logfile.log`), Splashtop Streamer (`SPLog.txt` and `FTCLog.txt`), RustDesk and Atera (the agent packages' `log.txt`, with the console terminal's commands and output), and for ScreenConnect clients' `user.config` (relay hosts and their addresses): connections, session requests, the other side's ID, name and address, authentications, file transfers, commands, session ends and AnyDesk's command lines, with each line and time as written and the basis of the UTC time (UTC, an offset written in the log, or local time; Atera's regional date order is read from each file). `--all-lines` keeps every line. `auto-parse` saves the records in `LateralMovement` and stages the logs from VHDX and E01 images; `super-timeline` labels each event with its tool. (#207, #217) (@YamatoSecurity)
+
 **Bug Fixes:**
 
 - Restore file creation times on Linux musl and read them on `ntfs-3g` mounts that expose the NTFS creation-time attribute. This fills `SourceCreated` for LNK files and Jump Lists, their collection times in `super-timeline --include-collection-times`, and `Created` for SYSVOL files in `gpo-analysis`. Unavailable creation times stay blank. (#263) (@YamatoSecurity)

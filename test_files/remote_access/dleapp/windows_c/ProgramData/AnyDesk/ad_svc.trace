@@ -1,0 +1,801 @@
+ * * * * * * * * * * * * * * * * * *
+   info 2026-10-31 03:09:58.428       gsvc   1960  11508                                  main - * AnyDesk Windows Startup *
+   info 2026-10-31 03:09:58.428       gsvc   1960  11508                                  main - * Version 9.8.3 (release/win_9.8.3 70d06d2dcaa4036116af79f57615c709f4a22939)
+   info 2026-10-31 03:09:58.428       gsvc   1960  11508                                  main - * Checksum 4cebbde6d4a8c021ad2ef3ec66d05285
+   info 2026-10-31 03:09:58.428       gsvc   1960  11508                                  main - * Build 20261019121700
+   info 2026-10-31 03:09:58.428       gsvc   1960  11508                                  main - * Copyright (C) 2026 AnyDesk Software GmbH *
+   info 2026-10-31 03:09:58.428       gsvc   1960  11508                                  main - 
+   info 2026-10-31 03:09:58.428       gsvc   1960  11508                                  main - Command Line params: "C:\Program Files (x86)\AnyDesk\AnyDesk.exe" --service
+   info 2026-10-31 03:09:58.428       gsvc   1960  11508                                  main - Process started at 2026-10-31. PID 1960. OS is Windows 11 (64 bit)
+   info 2026-10-31 03:09:58.428       gsvc   1960  11508                         impl_selector - using sse2 (intrinsics)
+   info 2026-10-31 03:09:58.445       gsvc   1960  11508          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:09:58.445       gsvc   1960  11508          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:09:58.465       gsvc   1960  11508          base.data.config_application - Adding GPO defaults layer.
+   info 2026-10-31 03:09:58.465       gsvc   1960  11508          base.data.config_application - Adding GPO overrides layer.
+   info 2026-10-31 03:09:58.465       gsvc   1960  11508            permission_profile_manager - Migrating V0 -> V1
+   info 2026-10-31 03:09:58.515       gsvc   1960  10904                  fiber.global_service - Entered the services main thread.
+   info 2026-10-31 03:09:58.531       gsvc   1960  10904                       fiber.scheduler - Spawning root fiber 1 'regcfg_watcher'.
+   info 2026-10-31 03:09:58.531       gsvc   1960  10904                       fiber.scheduler - Spawning root fiber 2.
+   info 2026-10-31 03:09:58.531       gsvc   1960  10904                       fiber.scheduler - Scheduler started.
+   info 2026-10-31 03:09:58.531       gsvc   1960  12684                    os_win.firewall_if - Adding AnyDesk to the firewall rules.
+   info 2026-10-31 03:09:58.531       gsvc   1960  10904    1                   regcfg_watcher - Start watching registry config.
+   info 2026-10-31 03:09:58.541       gsvc   1960  10904    2                      app.service - Opening the IPC namespace.
+   info 2026-10-31 03:09:58.555       gsvc   1960  10904    2              fiber.ipc_namespace - Global: yes
+   info 2026-10-31 03:09:58.555       gsvc   1960  10904    2                      app.service - Logging into the IPC namespace.
+   info 2026-10-31 03:09:58.555       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 3 (parent: 2).
+   info 2026-10-31 03:09:58.555       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 4 'notifications' (parent: 2).
+   info 2026-10-31 03:09:58.555       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 5 'notifyer' (parent: 2).
+   info 2026-10-31 03:09:58.555       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 6 'license_adapter' (parent: 2).
+   info 2026-10-31 03:09:58.559       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 7 'anytime-svc' (parent: 2).
+   info 2026-10-31 03:09:58.559       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 8 'device_id' (parent: 2).
+   info 2026-10-31 03:09:58.559       gsvc   1960  10904    2                      app.service - Starting to supervise the IPC namespace.
+   info 2026-10-31 03:09:58.559       gsvc   1960  10904    2                      app.service - Starting the connector.
+   info 2026-10-31 03:09:58.559       gsvc   1960  10904    2                  fiber.scheduler - Spawning root fiber 9 'crl_monitor'.
+   info 2026-10-31 03:09:58.559       gsvc   1960  10904    2            anynet.connection_mgr - Generating a new certificate and key.
+   info 2026-10-31 03:09:58.670       gsvc   1960  12684                  win_app.firewall_mgr - Success.
+   info 2026-10-31 03:10:00.740       gsvc   1960  10904    2            anynet.connection_mgr - Static CRL not present.
+   info 2026-10-31 03:10:00.740       gsvc   1960  10904    2            anynet.connection_mgr - Dynamic CRL not present.
+   info 2026-10-31 03:10:00.740       gsvc   1960  10904    2            anynet.connection_mgr - 3 CA certificate(s) loaded.
+   info 2026-10-31 03:10:00.740       gsvc   1960  10904    2                  fiber.scheduler - Spawning root fiber 10 'connection_mgr'.
+   info 2026-10-31 03:10:00.770       gsvc   1960  10904    2                  fiber.scheduler - Spawning root fiber 11 'main_relay_conn'.
+   info 2026-10-31 03:10:00.773       gsvc   1960  10904    2                      app.service - Opening listen port.
+   info 2026-10-31 03:10:00.773       gsvc   1960  10904    2                  fiber.scheduler - Spawning root fiber 12 'tcp_acceptor'.
+   info 2026-10-31 03:10:00.773       gsvc   1960  10904    2                  fiber.scheduler - Spawning root fiber 13 'tcp_acceptor'.
+   info 2026-10-31 03:10:00.773       gsvc   1960  10904    2                      app.service - Setting up the listen sockets.
+   info 2026-10-31 03:10:00.773       gsvc   1960  10904    2                  fiber.scheduler - Spawning root fiber 14.
+   info 2026-10-31 03:10:00.773       gsvc   1960  10904    2                      app.service - Service startup completed.
+   info 2026-10-31 03:10:00.773       gsvc   1960  10904    2            app.discovery_manager - Updated Discovery settings: repeat interval (1000), repeat limit (10), buffer interval (5000), port range (3)
+   info 2026-10-31 03:10:00.789       gsvc   1960  10904    2            app.discovery_manager - Starting Discovery.
+   info 2026-10-31 03:10:00.789       gsvc   1960  10904    2                   ad.wol_service - Starting WOL service.
+   info 2026-10-31 03:10:00.789       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 15 'wol_service' (parent: 2).
+   info 2026-10-31 03:10:00.789       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 16 'invitation_service' (parent: 2).
+   info 2026-10-31 03:10:00.789       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 17 'screen_recording_service' (parent: 2).
+   info 2026-10-31 03:10:00.789       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 18 'ancl' (parent: 2).
+   info 2026-10-31 03:10:00.789       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 19 'quiver_anynet_service' (parent: 2).
+   info 2026-10-31 03:10:00.789       gsvc   1960  10904    2                      app.service - Waiting for messages.
+   info 2026-10-31 03:10:00.805       gsvc   1960  10904    8                        device_id - Device ID service started.
+   info 2026-10-31 03:10:01.063       gsvc   1960  10904   10            anynet.connection_mgr - Starting connection manager fiber.
+   info 2026-10-31 03:10:01.065       gsvc   1960  10904   11           anynet.main_relay_conn - Starting main relay connection.
+   info 2026-10-31 03:10:01.077       gsvc   1960  10904   11                  fiber.scheduler - Spawning child fiber 20 'relay_connector' (parent: 11 'main_relay_conn').
+   info 2026-10-31 03:10:01.077       gsvc   1960  10904   12              anynet.tcp_acceptor - Listening on TCP port 7070 with IPv4.
+   info 2026-10-31 03:10:01.077       gsvc   1960  13052                   anynet.tcp_acceptor - Attempting UPnP forwarding to port 7070.
+   info 2026-10-31 03:10:01.077       gsvc   1960  10904   13              anynet.tcp_acceptor - Listening on TCP port 7070 with IPv6.
+   info 2026-10-31 03:10:01.077       gsvc   1960   4260                   anynet.tcp_acceptor - Attempting UPnP forwarding to port 7070.
+   info 2026-10-31 03:10:01.077       gsvc   1960  10904   14                anynet.any_socket - Listen fiber started.
+   info 2026-10-31 03:10:01.100       gsvc   1960  10904   15                      anynet.conn - Request before connect. Queueing.
+   info 2026-10-31 03:10:01.129       gsvc   1960  10904    2                      app.service - Received connectivity update (3).
+   info 2026-10-31 03:10:01.129       gsvc   1960  10904   11           anynet.main_relay_conn - Reconnecting due to connectivity change (3).
+   info 2026-10-31 03:10:01.129       gsvc   1960  10904                       fiber.scheduler - Fiber 11 'main_relay_conn' requested quit of fiber 20 'relay_connector' (parent: 11 'main_relay_conn').
+   info 2026-10-31 03:10:01.131       gsvc   1960  10904   20           anynet.relay_connector - Relay connector started.
+   info 2026-10-31 03:10:01.131       gsvc   1960  10904   20           anynet.relay_connector - Start proxy search.
+   info 2026-10-31 03:10:01.131       gsvc   1960  10904   20                      fiber.fiber - Received quit.
+   info 2026-10-31 03:10:01.131       gsvc   1960  10904                       fiber.scheduler - Fiber 20 'relay_connector' (parent: 11 'main_relay_conn') terminated.
+   info 2026-10-31 03:10:01.131       gsvc   1960  10904   11                  fiber.scheduler - Spawning child fiber 21 'relay_connector' (parent: 11 'main_relay_conn').
+   info 2026-10-31 03:10:01.138       gsvc   1960  10904   21           anynet.relay_connector - Relay connector started.
+   info 2026-10-31 03:10:01.138       gsvc   1960  10904   21           anynet.relay_connector - Start proxy search.
+   info 2026-10-31 03:10:01.138       gsvc   1960  10904   21                base.proxy_finder - Skipping search. Next search in 60000 ms.
+   info 2026-10-31 03:10:01.140       gsvc   1960  10904   21           anynet.relay_connector - Connecting to relay boot.net.anydesk.com (1/1)
+   info 2026-10-31 03:10:01.140       gsvc   1960  10904   21           anynet.relay_connector - Skipping connect method connect_proxy_443 (1/6) (no proxy found)
+   info 2026-10-31 03:10:01.140       gsvc   1960  10904   21           anynet.relay_connector - Skipping connect method connect_proxy_80 (2/6) (no proxy found)
+   info 2026-10-31 03:10:01.140       gsvc   1960  10904   21           anynet.relay_connector - Skipping connect method socks_proxy_443 (3/6) (no proxy found)
+warning 2026-10-31 03:10:01.148       gsvc   1960  13052                    os_win.upnp_config - No port mapping collection (0x00000000).
+warning 2026-10-31 03:10:01.148       gsvc   1960   4260                    os_win.upnp_config - 	3 times: No port mapping collection (0x00000000).
+   info 2026-10-31 03:10:01.148       gsvc   1960   4260                   anynet.tcp_acceptor - UPnP forwarding failed.
+   info 2026-10-31 03:10:01.166       gsvc   1960  10904   21              anynet.tcp_acceptor - 	1 times: UPnP forwarding failed.
+   info 2026-10-31 03:10:01.166       gsvc   1960  10904   21           anynet.relay_connector - Using IPv4: 57.128.101.78
+   info 2026-10-31 03:10:01.298       gsvc   1960  10904   21                  fiber.scheduler - Spawning root fiber 22.
+   info 2026-10-31 03:10:01.563       gsvc   1960  10904   21           anynet.relay_connector - Cipher: TLS_AES_256_GCM_SHA384 TLSv1.3 Kx=any Au=any Enc=AESGCM(256) Mac=AEAD
+   info 2026-10-31 03:10:01.565       gsvc   1960  10904   21                  fiber.scheduler - Spawning root fiber 23.
+  error 2026-10-31 03:10:01.578       gsvc   1960  10252                   anynet.dns_resolver - DNS name "crl.anydesk.com" couldn't be resolved (11001).
+  error 2026-10-31 03:10:01.604       gsvc   1960  10904    9              anynet.dns_resolver - DNS name "crl.anydesk.com" couldn't be resolved (win32_11001, result_invalid_address).
+   info 2026-10-31 03:10:01.694       gsvc   1960  10904   21                        handshake - Using protocol version 3.
+   info 2026-10-31 03:10:01.825       gsvc   1960  10904                       fiber.scheduler - Fiber 21 'relay_connector' (parent: 11 'main_relay_conn') requested quit of fiber 23.
+   info 2026-10-31 03:10:01.825       gsvc   1960  10904   23                      fiber.fiber - Received quit.
+   info 2026-10-31 03:10:01.825       gsvc   1960  10904                       fiber.scheduler - Fiber 23 terminated.
+   info 2026-10-31 03:10:01.825       gsvc   1960  10904                       fiber.scheduler - Fiber 21 'relay_connector' (parent: 11 'main_relay_conn') requested quit of fiber 22.
+   info 2026-10-31 03:10:01.825       gsvc   1960  10904   22                      fiber.fiber - Received quit.
+   info 2026-10-31 03:10:01.825       gsvc   1960  10904                       fiber.scheduler - Fiber 22 terminated.
+   info 2026-10-31 03:10:01.827       gsvc   1960  10904   21           anynet.relay_connector - Connection terminated: anynet_invalid_zone
+   info 2026-10-31 03:10:01.827       gsvc   1960  10904   21           anynet.relay_connector - Received a new server list (2 servers)
+   info 2026-10-31 03:10:01.827       gsvc   1960  10904   21           anynet.relay_connector - Connecting to relay relay-6dee09a4.net.anydesk.com (1/2)
+   info 2026-10-31 03:10:01.827       gsvc   1960  10904   21           anynet.relay_connector - Skipping connect method connect_proxy_443 (1/6) (no proxy found)
+   info 2026-10-31 03:10:01.827       gsvc   1960  10904   21           anynet.relay_connector - Skipping connect method connect_proxy_80 (2/6) (no proxy found)
+   info 2026-10-31 03:10:01.827       gsvc   1960  10904   21           anynet.relay_connector - Skipping connect method socks_proxy_443 (3/6) (no proxy found)
+   info 2026-10-31 03:10:01.880       gsvc   1960  10904    2                      app.service - Process start: 10144 (control:1).
+   info 2026-10-31 03:10:01.916       gsvc   1960  10904    2                      app.service - New IPC connection.
+   info 2026-10-31 03:10:01.916       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 24 'ipc_connection' (parent: 2).
+   info 2026-10-31 03:10:01.916       gsvc   1960  10904   24                      app.service - Creating an IPC accept socket.
+   info 2026-10-31 03:10:01.924       gsvc   1960  10904   24                      app.service - Connected to 10144 (control:1).
+   info 2026-10-31 03:10:01.924       gsvc   1960  10904   21           anynet.relay_connector - Using IPv4: 84.17.40.164
+   info 2026-10-31 03:10:01.928       gsvc   1960  10904   21                  fiber.scheduler - Spawning root fiber 25.
+   info 2026-10-31 03:10:01.943       gsvc   1960  10904   24                      app.service - Process login detected.
+   info 2026-10-31 03:10:01.971       gsvc   1960  10904   21           anynet.relay_connector - Cipher: TLS_AES_256_GCM_SHA384 TLSv1.3 Kx=any Au=any Enc=AESGCM(256) Mac=AEAD
+   info 2026-10-31 03:10:01.971       gsvc   1960  10904   21                  fiber.scheduler - Spawning root fiber 26.
+   info 2026-10-31 03:10:01.975       gsvc   1960  10904   24                  fiber.scheduler - Spawning root fiber 27 'account_adapter'.
+   info 2026-10-31 03:10:01.975       gsvc   1960  10904   24                      app.service - Using existing control (10144).
+   info 2026-10-31 03:10:01.975       gsvc   1960  10904   24                      app.service - Registering monitoring admin service for session 1
+   info 2026-10-31 03:10:01.975       gsvc   1960  10904   24                      mon_adm_svc - Monitoring admin service started (1).
+   info 2026-10-31 03:10:01.981       gsvc   1960  10904   27                  account_adapter - Starting for session 1
+   info 2026-10-31 03:10:01.983       gsvc   1960  10904   21                        handshake - Using protocol version 3.
+   info 2026-10-31 03:10:02.149       gsvc   1960  10904   24     app.screen_recording_service - Screen recording manager registered with os_session_id 1
+   info 2026-10-31 03:10:02.166       gsvc   1960  10904   21           anynet.relay_connector - Connection established.
+   info 2026-10-31 03:10:02.166       gsvc   1960  10904   21           anynet.relay_connector - Relay connector stopped.
+   info 2026-10-31 03:10:02.166       gsvc   1960  10904                       fiber.scheduler - Fiber 21 'relay_connector' (parent: 11 'main_relay_conn') terminated.
+   info 2026-10-31 03:10:02.212       gsvc   1960  10904   11           anynet.main_relay_conn - Network ID: main
+   info 2026-10-31 03:10:02.239       gsvc   1960  10904   11                anynet.relay_conn - External address: 203.0.113.10:55879.
+   info 2026-10-31 03:10:02.248       gsvc   1960  10904   11           anynet.main_relay_conn - Reporting system information.
+   info 2026-10-31 03:10:02.248       gsvc   1960  10904   11           anynet.main_relay_conn - Main relay ID: 6dee09a4
+   info 2026-10-31 03:10:02.251       gsvc   1960  10904   11           anynet.main_relay_conn - Detected 6 new networks.
+   info 2026-10-31 03:10:02.265       gsvc   1960  10904   24                      app.service - 5 Unexpected: license_msg_t.
+   info 2026-10-31 03:10:02.265       gsvc   1960  10904   24                      app.service - 5 Unexpected: connect_msg_t.
+   info 2026-10-31 03:10:02.265       gsvc   1960  10904   24                      app.service - 5 Unexpected: user_data_msg_t.
+   info 2026-10-31 03:10:02.268       gsvc   1960  10904    2                   monitoring_svc - Connected: 1
+   info 2026-10-31 03:10:02.268       gsvc   1960  10904    2                     assembly_svc - set_relay_connected(1)
+warning 2026-10-31 03:10:02.268       gsvc   1960  10904    2                      anytime_svc - set_relay_connected(1)
+   info 2026-10-31 03:10:02.268       gsvc   1960  10904    2                  fiber.scheduler - Spawning root fiber 28 'updater'.
+   info 2026-10-31 03:10:02.270       gsvc   1960  10904   10            anynet.connection_mgr - Main relay connection established.
+   info 2026-10-31 03:10:02.270       gsvc   1960  10904   10            anynet.connection_mgr - New user data. Client-ID: 1000000001.
+   info 2026-10-31 03:10:02.270       gsvc   1960  10904   19                   anynet_service - Relay connection state changed: Connected.
+warning 2026-10-31 03:10:02.274       gsvc   1960  10904    8                        device_id - Failed to load cached data.
+   info 2026-10-31 03:10:02.274       gsvc   1960  10904    8                        device_id - Forcing update.
+   info 2026-10-31 03:10:02.281       gsvc   1960  10904    8                        device_id - Requesting update.
+warning 2026-10-31 03:10:02.385       gsvc   1960  10904    8                        device_id - Failed to load cached data.
+   info 2026-10-31 03:10:02.385       gsvc   1960  10904   28                  app.auto_update - Checking for update (channel: main).
+   info 2026-10-31 03:10:02.385       gsvc   1960  10904   28                  app.auto_update - Skipping check for update due to user activity.
+   info 2026-10-31 03:10:02.453       gsvc   1960  10904    2                    app.discovery - Starting.
+   info 2026-10-31 03:10:02.453       gsvc   1960  10904    2                  fiber.scheduler - Spawning root fiber 29 'discovery'.
+   info 2026-10-31 03:10:02.453       gsvc   1960  10904    2                  fiber.scheduler - Spawning root fiber 30.
+   info 2026-10-31 03:10:02.453       gsvc   1960  10904    2                     assembly_svc - set_relay_connected(1)
+warning 2026-10-31 03:10:02.453       gsvc   1960  10904    2                      anytime_svc - set_relay_connected(1)
+   info 2026-10-31 03:10:02.453       gsvc   1960  10904   29                    app.discovery - Current Discovery revision: 0
+  error 2026-10-31 03:10:02.460       gsvc   1960  10904   29                anynet.udp_socket - Failed applying option 41 to multicast group at interface 4 (10022).
+  error 2026-10-31 03:10:02.460       gsvc   1960  10904   29                anynet.udp_socket - 	2 times: Failed applying option 41 to multicast group at interface 4 (10022).
+   info 2026-10-31 03:10:02.460       gsvc   1960  10904   29                    app.discovery - Joined multicast group 239.255.102.18:50001.
+   info 2026-10-31 03:10:02.460       gsvc   1960  10904   29                    app.discovery - Bound to port: 50001
+   info 2026-10-31 03:10:02.460       gsvc   1960  10904   29                anynet.udp_socket - Multicast loop option set to 0.
+   info 2026-10-31 03:10:02.470       gsvc   1960  10904   29                    app.discovery - Discovery fiber started.
+   info 2026-10-31 03:10:02.663       gsvc   1960  10904    2                      app.service - License backend service status changed (0->1)
+   info 2026-10-31 03:10:19.991       gsvc   1960  10904    2                      app.service - Process start: 9480 (global settings).
+   info 2026-10-31 03:10:19.997       gsvc   1960  10904    2                      app.service - New IPC connection.
+   info 2026-10-31 03:10:19.997       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 31 'ipc_connection' (parent: 2).
+   info 2026-10-31 03:10:19.997       gsvc   1960  10904   31                      app.service - Creating an IPC accept socket.
+   info 2026-10-31 03:10:19.997       gsvc   1960  10904   31                      app.service - Connected to 9480 (global settings).
+   info 2026-10-31 03:10:20.013       gsvc   1960  10904   31                      app.service - Process login detected.
+   info 2026-10-31 03:10:20.019       gsvc   1960  10904   31                  fiber.scheduler - Spawning root fiber 32 'account_adapter'.
+   info 2026-10-31 03:10:20.019       gsvc   1960  10904   32                  account_adapter - Starting for session 0
+   info 2026-10-31 03:10:20.080       gsvc   1960  10904    2                      app.service - Process stop: 9480.
+   info 2026-10-31 03:10:20.080       gsvc   1960  10904   31                      app.service - IPC socket closed.
+   info 2026-10-31 03:10:20.085       gsvc   1960  10904   31                      app.service - Fiber exit (ipc).
+   info 2026-10-31 03:10:20.085       gsvc   1960  10904                       fiber.scheduler - Fiber 31 'ipc_connection' (parent: 2) terminated.
+   info 2026-10-31 03:10:23.140       gsvc   1960  10904    2                      app.service - Process start: 4908 (global settings).
+   info 2026-10-31 03:10:23.140       gsvc   1960  10904    2                      app.service - New IPC connection.
+   info 2026-10-31 03:10:23.140       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 33 'ipc_connection' (parent: 2).
+   info 2026-10-31 03:10:23.140       gsvc   1960  10904   33                      app.service - Creating an IPC accept socket.
+   info 2026-10-31 03:10:23.140       gsvc   1960  10904   33                      app.service - Connected to 4908 (global settings).
+   info 2026-10-31 03:10:23.155       gsvc   1960  10904   33                      app.service - Process login detected.
+   info 2026-10-31 03:10:23.164       gsvc   1960  10904   33                      app.service - IPC socket closed.
+   info 2026-10-31 03:10:23.164       gsvc   1960  10904   33                      app.service - Fiber exit (ipc).
+   info 2026-10-31 03:10:23.164       gsvc   1960  10904                       fiber.scheduler - Fiber 33 'ipc_connection' (parent: 2) terminated.
+   info 2026-10-31 03:10:23.164       gsvc   1960  10904    2                      app.service - Process stop: 4908.
+   info 2026-10-31 03:13:10.331       gsvc   1960  10904   14                anynet.any_socket - Accept request from 1000000002 (via relay).
+   info 2026-10-31 03:13:10.331       gsvc   1960  10904    2                      app.service - New ANY connection.
+   info 2026-10-31 03:13:10.331       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 34 'anynet_connection' (parent: 2).
+   info 2026-10-31 03:13:10.331       gsvc   1960  10904   34                      app.service - Creating a ANY accept socket.
+   info 2026-10-31 03:13:10.331       gsvc   1960  10904   34         anynet.client_packetizer - Adjusted send buffer: 8192
+   info 2026-10-31 03:13:10.333       gsvc   1960  10904   34                  fiber.scheduler - Spawning root fiber 35 'any_socket_accept'.
+   info 2026-10-31 03:13:10.333       gsvc   1960  10904   35                anynet.any_socket - Accept fiber spawned.
+   info 2026-10-31 03:13:10.333       gsvc   1960  10904   35            anynet.connection_mgr - Listening on port 7070 with IPv4
+   info 2026-10-31 03:13:10.333       gsvc   1960  10904   35            anynet.connection_mgr - Listening on port 7070 with IPv6
+   info 2026-10-31 03:13:10.333       gsvc   1960  10904   35                anynet.any_socket - Accepting from 1000000002.
+   info 2026-10-31 03:13:10.333       gsvc   1960  10904   35                anynet.any_socket - Retrieving client information.
+   info 2026-10-31 03:13:10.486       gsvc   1960  10904   35                anynet.any_socket - Client-ID: 1000000002 (FPR: 74202c96961d).
+   info 2026-10-31 03:13:10.486       gsvc   1960  10904   35                anynet.any_socket - Logged in from 203.0.113.10:55968 on relay 6dee09a4.
+   info 2026-10-31 03:13:10.486       gsvc   1960  10904   35            anynet.connection_mgr - Making a new connection to client 74202c96961dcfb72c16e22930af9c0c988e1291.
+   info 2026-10-31 03:13:10.486       gsvc   1960  10904   35                  fiber.scheduler - Spawning root fiber 36 'managed_client_conn'.
+   info 2026-10-31 03:13:10.486       gsvc   1960  10904   35                anynet.any_socket - Accepting the connect request.
+   info 2026-10-31 03:13:10.488       gsvc   1960  10904   35                anynet.relay_conn - Got local address (10.211.55.5:53234).
+   info 2026-10-31 03:13:10.488       gsvc   1960  10904   35            anynet.connection_mgr - Fetching local IPs
+   info 2026-10-31 03:13:10.492       gsvc   1960  10904   35            anynet.connection_mgr - Found 4 local IPs
+   info 2026-10-31 03:13:10.492       gsvc   1960  10904   35            anynet.connection_mgr - Found 6 direct connection candidates to provide to remote.
+   info 2026-10-31 03:13:10.492       gsvc   1960  10904   35            anynet.connection_mgr - Candidate 1 [203.0.113.10:55879].
+   info 2026-10-31 03:13:10.492       gsvc   1960  10904   35            anynet.connection_mgr - Candidate 2 [10.211.55.5:7070].
+   info 2026-10-31 03:13:10.492       gsvc   1960  10904   35            anynet.connection_mgr - Candidate 3 [[fdb2:2c26:f4e4:0:970e:8d3:27f6:3091]:7070].
+   info 2026-10-31 03:13:10.492       gsvc   1960  10904   35            anynet.connection_mgr - Candidate 4 [[fe80:0:0:0:3916:5cf6:e17f:2468]:7070].
+   info 2026-10-31 03:13:10.492       gsvc   1960  10904   35            anynet.connection_mgr - Candidate 5 [[fdb2:2c26:f4e4:0:8d9b:95a5:76c7:2632]:7070].
+   info 2026-10-31 03:13:10.492       gsvc   1960  10904   35            anynet.connection_mgr - Candidate 6 [203.0.113.10:7070].
+   info 2026-10-31 03:13:10.492       gsvc   1960  10904   35                anynet.any_socket - Connect request accepted (direct).
+   info 2026-10-31 03:13:10.493       gsvc   1960  10904   11                anynet.relay_conn - IPv4 punch socket set up on port 53234.
+   info 2026-10-31 03:13:10.493       gsvc   1960  10904   11                anynet.relay_conn - IPv6 punch socket set up on port 53234.
+   info 2026-10-31 03:13:10.493       gsvc   1960  10904   35                anynet.any_socket - Connect request accepted, tunnel route created.
+   info 2026-10-31 03:13:10.493       gsvc   1960  10904   35                anynet.any_socket - Local vport: 10, Remote vport: 10, SID: 1780447085813840
+   info 2026-10-31 03:13:10.493       gsvc   1960  10904   35                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:13:10.493       gsvc   1960  10904   35                anynet.any_socket - Initiating the managed connection.
+warning 2026-10-31 03:13:10.493       gsvc   1960  10904   35                anynet.any_socket - Unexpected: connect_msg_t.
+   info 2026-10-31 03:13:10.493       gsvc   1960  10904   36                  fiber.scheduler - Spawning child fiber 37 (parent: 36 'managed_client_conn').
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   37           anynet.punch_connector - Spawning fibers for 3 potential connect addresses.
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   37           anynet.punch_connector - -> Spawning: 203.0.113.10:7070 (0).
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   37                  fiber.scheduler - Spawning child fiber 38 'tcp_connect' (parent: 37).
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   37           anynet.punch_connector - -> Spawning: 203.0.113.10:55968 (1).
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   37                  fiber.scheduler - Spawning child fiber 39 'tcp_punch' (parent: 37).
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   37           anynet.punch_connector - -> Spawning: 10.211.55.7:7070 (2).
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   37                  fiber.scheduler - Spawning child fiber 40 'tcp_connect' (parent: 37).
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   38           anynet.punch_connector - [203.0.113.10:7070] Connecting
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   39           anynet.punch_connector - [203.0.113.10:55968] Connecting (lport 53234, attempt 0).
+   info 2026-10-31 03:13:10.495       gsvc   1960  10904   40           anynet.punch_connector - [10.211.55.7:7070] Connecting
+   info 2026-10-31 03:13:10.497       gsvc   1960  10904   40                  fiber.scheduler - Spawning root fiber 41.
+   info 2026-10-31 03:13:10.510       gsvc   1960  10904   12                  fiber.scheduler - Spawning root fiber 42.
+   info 2026-10-31 03:13:10.510       gsvc   1960  10904   42            anynet.connection_mgr - [10.211.55.7:57024] Incoming connection.
+   info 2026-10-31 03:13:10.512       gsvc   1960  10904   42                  fiber.scheduler - Spawning root fiber 43.
+   info 2026-10-31 03:13:10.527       gsvc   1960  10904   34                      app.service - Using protocol version 4.
+   info 2026-10-31 03:13:10.531       gsvc   1960  10904   34                      app.session - Session features: deskrt, clipboard, chat, audio, input, tcp_tunnel.
+   info 2026-10-31 03:13:10.533       gsvc   1960  10904   34                      app.session - 1 - Connecting to console session 1 (current 0).
+   info 2026-10-31 03:13:10.544       gsvc   1960  10904   34                      app.session - Starting a new  backend in session 1.
+   info 2026-10-31 03:13:10.544       gsvc   1960  10904   34          win_app.process_starter - Spawning backend (elevated 1, session 1).
+   info 2026-10-31 03:13:10.544       gsvc   1960  10904   34          win_app.process_starter - Attempting to spawn the backend as system user.
+warning 2026-10-31 03:13:10.561       gsvc   1960  10904   34                     base.process - Could not open process 856. Access is denied. (0x00000005)
+warning 2026-10-31 03:13:10.561       gsvc   1960  10904   34                   win_base.token - Could not open process 856 (5).
+   info 2026-10-31 03:13:10.579       gsvc   1960  10904   34          win_app.process_starter - Backend spawned as system user.
+   info 2026-10-31 03:13:10.579       gsvc   1960  10904   34                      app.session - Backend PID: 10516
+   info 2026-10-31 03:13:10.579       gsvc   1960  10904   34                      app.session - 1: Connecting to the backend.
+   info 2026-10-31 03:13:10.588       gsvc   1960  10904   34                      app.session - 1: IPC connection established.
+   info 2026-10-31 03:13:10.588       gsvc   1960  10904   34                      app.session - 2: Requesting a session at the backend.
+   info 2026-10-31 03:13:10.590       gsvc   1960  10904   34                      app.session - 2: Waiting for restore state request.
+   info 2026-10-31 03:13:10.590       gsvc   1960  10904    2                      app.service - Process start: 10516 (backend:1).
+   info 2026-10-31 03:13:10.598       gsvc   1960  10904   42                  fiber.scheduler - Spawning root fiber 44.
+   info 2026-10-31 03:13:10.598       gsvc   1960  10904   42                        handshake - Using protocol version 1.
+   info 2026-10-31 03:13:10.598       gsvc   1960  10904   42            anynet.connection_mgr - [10.211.55.7:57024] Managed connection.
+   info 2026-10-31 03:13:10.598       gsvc   1960  10904                       fiber.scheduler - Fiber 42 terminated.
+   info 2026-10-31 03:13:10.598       gsvc   1960  10904   37                  fiber.scheduler - Spawning child fiber 45 (parent: 37).
+   info 2026-10-31 03:13:10.598       gsvc   1960  10904   45           anynet.punch_connector - [10.211.55.7:57024] Incoming connection.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904   45           anynet.punch_connector - [10.211.55.7:57024] Fingerprint verified.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904   45           anynet.punch_connector - [10.211.55.7:57024] Waiting for remote select.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904                       fiber.scheduler - Fiber 45 (parent: 37) terminated.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904   37           anynet.punch_connector - [10.211.55.7:57024] Connection selected.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904                       fiber.scheduler - Fiber 37 (parent: 36 'managed_client_conn') requested quit of fiber 38 'tcp_connect' (parent: 37).
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904   38           anynet.punch_connector - [203.0.113.10:7070] Connection failed (result_quit).
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904                       fiber.scheduler - Fiber 38 'tcp_connect' (parent: 37) terminated.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904                       fiber.scheduler - Fiber 37 (parent: 36 'managed_client_conn') requested quit of fiber 39 'tcp_punch' (parent: 37).
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904   39           anynet.punch_connector - Received quit.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904                       fiber.scheduler - Fiber 39 'tcp_punch' (parent: 37) terminated.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904                       fiber.scheduler - Fiber 37 (parent: 36 'managed_client_conn') requested quit of fiber 40 'tcp_connect' (parent: 37).
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904   40           anynet.punch_connector - [10.211.55.7:7070] TLS handshake failed (result_quit).
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904                       fiber.scheduler - Fiber 40 'tcp_connect' (parent: 37) requested quit of fiber 41.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904   41                      fiber.fiber - Received quit.
+   info 2026-10-31 03:13:10.600       gsvc   1960  10904                       fiber.scheduler - Fiber 41 terminated.
+   info 2026-10-31 03:13:10.602       gsvc   1960  10904                       fiber.scheduler - Fiber 40 'tcp_connect' (parent: 37) terminated.
+   info 2026-10-31 03:13:10.602       gsvc   1960  10904                       fiber.scheduler - Fiber 37 (parent: 36 'managed_client_conn') terminated.
+   info 2026-10-31 03:13:10.602       gsvc   1960  10904   36       anynet.managed_client_conn - Connection established.
+   info 2026-10-31 03:13:10.602       gsvc   1960  10904   10            anynet.connection_mgr - Managed client connection with 74202c96961dcfb72c16e22930af9c0c988e1291 established.
+   info 2026-10-31 03:13:10.602       gsvc   1960  10904   35                anynet.any_socket - Direct connection is available.
+   info 2026-10-31 03:13:10.602       gsvc   1960  10904   35                anynet.any_socket - Connection switch started.
+   info 2026-10-31 03:13:10.669       gsvc   1960  10904   35                anynet.any_socket - Connection switch acknowledged.
+   info 2026-10-31 03:13:10.669       gsvc   1960  10904   35                anynet.any_socket - Connection switch completed.
+   info 2026-10-31 03:13:10.669       gsvc   1960  10904   35                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:13:11.514       gsvc   1960  10904    2                      app.service - New IPC connection.
+   info 2026-10-31 03:13:11.514       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 46 'ipc_connection' (parent: 2).
+   info 2026-10-31 03:13:11.514       gsvc   1960  10904   46                      app.service - Creating an IPC accept socket.
+   info 2026-10-31 03:13:11.514       gsvc   1960  10904   46                      app.service - Connected to 10516 (backend:1).
+   info 2026-10-31 03:13:11.537       gsvc   1960  10904   46                      app.service - Process login detected.
+   info 2026-10-31 03:13:11.905       gsvc   1960  10904   34                      app.session - 2: Waiting for session ack.
+   info 2026-10-31 03:13:12.034       gsvc   1960  10904   34                      app.session - Send route info for the accept window.
+   info 2026-10-31 03:13:12.035       gsvc   1960  10904   34                      app.session - 2: Session acknowledged.
+   info 2026-10-31 03:13:12.035       gsvc   1960  10904   34                      app.session - 3: Authentication 71 0.
+  error 2026-10-31 03:13:39.240       gsvc   1960  10904   36         base.prot.packet_factory - Invalid packet received (type=13, 3 bytes).
+  error 2026-10-31 03:13:39.241       gsvc   1960  10904   36       anynet.managed_client_conn - Unhandled message: packet_msg_t.
+   info 2026-10-31 03:13:39.241       gsvc   1960  10904   34                      app.session - Session closed by remote side: desk_rt_ipc_error.
+   info 2026-10-31 03:13:39.244       gsvc   1960  10904                       fiber.scheduler - Fiber 34 'anynet_connection' (parent: 2) requested quit of fiber 35 'any_socket_accept'.
+   info 2026-10-31 03:13:39.244       gsvc   1960  10904   35                anynet.any_socket - Received quit.
+   info 2026-10-31 03:13:39.244       gsvc   1960  10904   35                anynet.any_socket - Accept fiber stopped.
+   info 2026-10-31 03:13:39.244       gsvc   1960  10904                       fiber.scheduler - Fiber 35 'any_socket_accept' terminated.
+   info 2026-10-31 03:13:39.245       gsvc   1960  10904   10            anynet.connection_mgr - Scheduling cleanup in 30 seconds.
+   info 2026-10-31 03:13:39.246       gsvc   1960  10904   34                      app.service - Fiber exit (net).
+   info 2026-10-31 03:13:39.246       gsvc   1960  10904                       fiber.scheduler - Fiber 34 'anynet_connection' (parent: 2) terminated.
+  error 2026-10-31 03:13:39.252       gsvc   1960  10904   11                anynet.relay_conn - Received close notification on invalid vport 10.
+   info 2026-10-31 03:13:39.273       gsvc   1960  10904    2                      app.service - Process stop: 10516.
+   info 2026-10-31 03:13:39.307       gsvc   1960  10904   46                      app.service - IPC socket closed.
+   info 2026-10-31 03:13:39.309       gsvc   1960  10904   46                      app.service - Fiber exit (ipc).
+   info 2026-10-31 03:13:39.309       gsvc   1960  10904                       fiber.scheduler - Fiber 46 'ipc_connection' (parent: 2) terminated.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904   36       anynet.managed_client_conn - Managed client connection stopped.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904   36            anynet.connection_mgr - Forcing cleanup.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904                       fiber.scheduler - Fiber 36 'managed_client_conn' terminated.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904   10            anynet.connection_mgr - Managed client connection with 74202c96961dcfb72c16e22930af9c0c988e1291 failed (result_closed).
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904                       fiber.scheduler - Fiber 10 'connection_mgr' requested quit of fiber 44.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904   44                      fiber.fiber - Received quit.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904                       fiber.scheduler - Fiber 44 terminated.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904                       fiber.scheduler - Fiber 10 'connection_mgr' requested quit of fiber 43.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904   43                      fiber.fiber - Received quit.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904                       fiber.scheduler - Fiber 43 terminated.
+   info 2026-10-31 03:14:09.245       gsvc   1960  10904   10            anynet.connection_mgr - Cleaned up 1/1 managed client connections.
+   info 2026-10-31 03:18:47.454       gsvc   1960  10904   14                anynet.any_socket - Accept request from 1000000002 (via relay).
+   info 2026-10-31 03:18:47.456       gsvc   1960  10904    2                      app.service - New ANY connection.
+   info 2026-10-31 03:18:47.456       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 47 'anynet_connection' (parent: 2).
+   info 2026-10-31 03:18:47.456       gsvc   1960  10904   47                      app.service - Creating a ANY accept socket.
+   info 2026-10-31 03:18:47.456       gsvc   1960  10904   47         anynet.client_packetizer - Adjusted send buffer: 8192
+   info 2026-10-31 03:18:47.456       gsvc   1960  10904   47                  fiber.scheduler - Spawning root fiber 48 'any_socket_accept'.
+   info 2026-10-31 03:18:47.458       gsvc   1960  10904   48                anynet.any_socket - Accept fiber spawned.
+   info 2026-10-31 03:18:47.458       gsvc   1960  10904   48            anynet.connection_mgr - Listening on port 7070 with IPv4
+   info 2026-10-31 03:18:47.458       gsvc   1960  10904   48            anynet.connection_mgr - Listening on port 7070 with IPv6
+   info 2026-10-31 03:18:47.458       gsvc   1960  10904   48                anynet.any_socket - Accepting from 1000000002.
+   info 2026-10-31 03:18:47.458       gsvc   1960  10904   48                anynet.any_socket - Retrieving client information.
+   info 2026-10-31 03:18:47.605       gsvc   1960  10904   48                anynet.any_socket - Client-ID: 1000000002 (FPR: 74202c96961d).
+   info 2026-10-31 03:18:47.605       gsvc   1960  10904   48                anynet.any_socket - Logged in from 203.0.113.10:55968 on relay 6dee09a4.
+   info 2026-10-31 03:18:47.605       gsvc   1960  10904   48            anynet.connection_mgr - Making a new connection to client 74202c96961dcfb72c16e22930af9c0c988e1291.
+   info 2026-10-31 03:18:47.607       gsvc   1960  10904   48                  fiber.scheduler - Spawning root fiber 49 'managed_client_conn'.
+   info 2026-10-31 03:18:47.607       gsvc   1960  10904   48                anynet.any_socket - Accepting the connect request.
+   info 2026-10-31 03:18:47.607       gsvc   1960  10904   48                anynet.relay_conn - Got local address (10.211.55.5:53234).
+   info 2026-10-31 03:18:47.607       gsvc   1960  10904   48            anynet.connection_mgr - Fetching local IPs
+   info 2026-10-31 03:18:47.618       gsvc   1960  10904   48            anynet.connection_mgr - Found 4 local IPs
+   info 2026-10-31 03:18:47.618       gsvc   1960  10904   48            anynet.connection_mgr - Found 6 direct connection candidates to provide to remote.
+   info 2026-10-31 03:18:47.618       gsvc   1960  10904   48            anynet.connection_mgr - Candidate 1 [203.0.113.10:55879].
+   info 2026-10-31 03:18:47.618       gsvc   1960  10904   48            anynet.connection_mgr - Candidate 2 [10.211.55.5:7070].
+   info 2026-10-31 03:18:47.620       gsvc   1960  10904   48            anynet.connection_mgr - Candidate 3 [[fdb2:2c26:f4e4:0:970e:8d3:27f6:3091]:7070].
+   info 2026-10-31 03:18:47.620       gsvc   1960  10904   48            anynet.connection_mgr - Candidate 4 [[fe80:0:0:0:3916:5cf6:e17f:2468]:7070].
+   info 2026-10-31 03:18:47.620       gsvc   1960  10904   48            anynet.connection_mgr - Candidate 5 [[fdb2:2c26:f4e4:0:8d9b:95a5:76c7:2632]:7070].
+   info 2026-10-31 03:18:47.620       gsvc   1960  10904   48            anynet.connection_mgr - Candidate 6 [203.0.113.10:7070].
+   info 2026-10-31 03:18:47.620       gsvc   1960  10904   48                anynet.any_socket - Connect request accepted (direct).
+   info 2026-10-31 03:18:47.620       gsvc   1960  10904   48                anynet.any_socket - Connect request accepted, tunnel route created.
+   info 2026-10-31 03:18:47.620       gsvc   1960  10904   48                anynet.any_socket - Local vport: 11, Remote vport: 11, SID: 1780447089241697
+   info 2026-10-31 03:18:47.620       gsvc   1960  10904   48                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:18:47.620       gsvc   1960  10904   48                anynet.any_socket - Initiating the managed connection.
+warning 2026-10-31 03:18:47.620       gsvc   1960  10904   48                anynet.any_socket - Unexpected: connect_msg_t.
+   info 2026-10-31 03:18:47.621       gsvc   1960  10904   49                  fiber.scheduler - Spawning child fiber 50 (parent: 49 'managed_client_conn').
+   info 2026-10-31 03:18:47.621       gsvc   1960  10904   50           anynet.punch_connector - Spawning fibers for 3 potential connect addresses.
+   info 2026-10-31 03:18:47.621       gsvc   1960  10904   50           anynet.punch_connector - -> Spawning: 203.0.113.10:7070 (0).
+   info 2026-10-31 03:18:47.621       gsvc   1960  10904   50                  fiber.scheduler - Spawning child fiber 51 'tcp_connect' (parent: 50).
+   info 2026-10-31 03:18:47.621       gsvc   1960  10904   50           anynet.punch_connector - -> Spawning: 203.0.113.10:55968 (1).
+   info 2026-10-31 03:18:47.621       gsvc   1960  10904   50                  fiber.scheduler - Spawning child fiber 52 'tcp_punch' (parent: 50).
+   info 2026-10-31 03:18:47.621       gsvc   1960  10904   50           anynet.punch_connector - -> Spawning: 10.211.55.7:7070 (2).
+   info 2026-10-31 03:18:47.621       gsvc   1960  10904   50                  fiber.scheduler - Spawning child fiber 53 'tcp_connect' (parent: 50).
+   info 2026-10-31 03:18:47.621       gsvc   1960  10904   51           anynet.punch_connector - [203.0.113.10:7070] Connecting
+   info 2026-10-31 03:18:47.623       gsvc   1960  10904   52           anynet.punch_connector - [203.0.113.10:55968] Connecting (lport 53234, attempt 0).
+   info 2026-10-31 03:18:47.623       gsvc   1960  10904   53           anynet.punch_connector - [10.211.55.7:7070] Connecting
+   info 2026-10-31 03:18:47.628       gsvc   1960  10904   53                  fiber.scheduler - Spawning root fiber 54.
+   info 2026-10-31 03:18:47.640       gsvc   1960  10904   12                  fiber.scheduler - Spawning root fiber 55.
+   info 2026-10-31 03:18:47.640       gsvc   1960  10904   55            anynet.connection_mgr - [10.211.55.7:50208] Incoming connection.
+   info 2026-10-31 03:18:47.640       gsvc   1960  10904   55                  fiber.scheduler - Spawning root fiber 56.
+   info 2026-10-31 03:18:47.666       gsvc   1960  10904   47                      app.service - Using protocol version 4.
+   info 2026-10-31 03:18:47.668       gsvc   1960  10904   47                      app.session - Session features: deskrt, clipboard, chat, audio, input, tcp_tunnel.
+   info 2026-10-31 03:18:47.668       gsvc   1960  10904   47                      app.session - 1 - Connecting to console session 1 (current 0).
+   info 2026-10-31 03:18:47.671       gsvc   1960  10904   47                      app.session - Starting a new  backend in session 1.
+   info 2026-10-31 03:18:47.671       gsvc   1960  10904   47          win_app.process_starter - Spawning backend (elevated 1, session 1).
+   info 2026-10-31 03:18:47.671       gsvc   1960  10904   47          win_app.process_starter - Attempting to spawn the backend as system user.
+warning 2026-10-31 03:18:47.692       gsvc   1960  10904   47                     base.process - Could not open process 856. Access is denied. (0x00000005)
+warning 2026-10-31 03:18:47.692       gsvc   1960  10904   47                   win_base.token - Could not open process 856 (5).
+   info 2026-10-31 03:18:47.709       gsvc   1960  10904   47          win_app.process_starter - Backend spawned as system user.
+   info 2026-10-31 03:18:47.709       gsvc   1960  10904   47                      app.session - Backend PID: 7508
+   info 2026-10-31 03:18:47.709       gsvc   1960  10904   47                      app.session - 1: Connecting to the backend.
+   info 2026-10-31 03:18:47.713       gsvc   1960  10904   47                      app.session - 1: IPC connection established.
+   info 2026-10-31 03:18:47.713       gsvc   1960  10904   47                      app.session - 2: Requesting a session at the backend.
+   info 2026-10-31 03:18:47.713       gsvc   1960  10904   47                      app.session - 2: Waiting for restore state request.
+   info 2026-10-31 03:18:47.713       gsvc   1960  10904    2                      app.service - Process start: 7508 (backend:1).
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904   55                  fiber.scheduler - Spawning root fiber 57.
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904   55                        handshake - Using protocol version 1.
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904   55            anynet.connection_mgr - [10.211.55.7:50208] Managed connection.
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904                       fiber.scheduler - Fiber 55 terminated.
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904   50                  fiber.scheduler - Spawning child fiber 58 (parent: 50).
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904   58           anynet.punch_connector - [10.211.55.7:50208] Incoming connection.
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904   58           anynet.punch_connector - [10.211.55.7:50208] Fingerprint verified.
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904   58           anynet.punch_connector - [10.211.55.7:50208] Waiting for remote select.
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904                       fiber.scheduler - Fiber 58 (parent: 50) terminated.
+   info 2026-10-31 03:18:47.715       gsvc   1960  10904   50           anynet.punch_connector - [10.211.55.7:50208] Connection selected.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904                       fiber.scheduler - Fiber 50 (parent: 49 'managed_client_conn') requested quit of fiber 51 'tcp_connect' (parent: 50).
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904   51           anynet.punch_connector - [203.0.113.10:7070] Connection failed (result_quit).
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904                       fiber.scheduler - Fiber 51 'tcp_connect' (parent: 50) terminated.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904                       fiber.scheduler - Fiber 50 (parent: 49 'managed_client_conn') requested quit of fiber 52 'tcp_punch' (parent: 50).
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904   52           anynet.punch_connector - Received quit.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904                       fiber.scheduler - Fiber 52 'tcp_punch' (parent: 50) terminated.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904                       fiber.scheduler - Fiber 50 (parent: 49 'managed_client_conn') requested quit of fiber 53 'tcp_connect' (parent: 50).
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904   53           anynet.punch_connector - [10.211.55.7:7070] TLS handshake failed (result_quit).
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904                       fiber.scheduler - Fiber 53 'tcp_connect' (parent: 50) requested quit of fiber 54.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904   54                      fiber.fiber - Received quit.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904                       fiber.scheduler - Fiber 54 terminated.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904                       fiber.scheduler - Fiber 53 'tcp_connect' (parent: 50) terminated.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904                       fiber.scheduler - Fiber 50 (parent: 49 'managed_client_conn') terminated.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904   49       anynet.managed_client_conn - Connection established.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904   10            anynet.connection_mgr - Managed client connection with 74202c96961dcfb72c16e22930af9c0c988e1291 established.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904   48                anynet.any_socket - Direct connection is available.
+   info 2026-10-31 03:18:47.719       gsvc   1960  10904   48                anynet.any_socket - Connection switch started.
+   info 2026-10-31 03:18:47.795       gsvc   1960  10904   48                anynet.any_socket - Connection switch acknowledged.
+   info 2026-10-31 03:18:47.797       gsvc   1960  10904   48                anynet.any_socket - Connection switch completed.
+   info 2026-10-31 03:18:47.797       gsvc   1960  10904   48                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:18:48.537       gsvc   1960  10904    2                      app.service - New IPC connection.
+   info 2026-10-31 03:18:48.537       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 59 'ipc_connection' (parent: 2).
+   info 2026-10-31 03:18:48.550       gsvc   1960  10904   59                      app.service - Creating an IPC accept socket.
+   info 2026-10-31 03:18:48.550       gsvc   1960  10904   59                      app.service - Connected to 7508 (backend:1).
+   info 2026-10-31 03:18:48.565       gsvc   1960  10904   59                      app.service - Process login detected.
+   info 2026-10-31 03:18:48.815       gsvc   1960  10904   47                      app.session - 2: Waiting for session ack.
+   info 2026-10-31 03:18:48.903       gsvc   1960  10904   47                      app.session - Send route info for the accept window.
+   info 2026-10-31 03:18:48.903       gsvc   1960  10904   47                      app.session - 2: Session acknowledged.
+   info 2026-10-31 03:18:48.903       gsvc   1960  10904   47                      app.session - 3: Authentication 71 0.
+warning 2026-10-31 03:18:48.935       gsvc   1960  10904   47                      app.session - Passphrase not accepted.
+  error 2026-10-31 03:19:46.733       gsvc   1960  10904   49         base.prot.packet_factory - Invalid packet received (type=13, 3 bytes).
+  error 2026-10-31 03:19:46.733       gsvc   1960  10904   49       anynet.managed_client_conn - Unhandled message: packet_msg_t.
+   info 2026-10-31 03:19:46.733       gsvc   1960  10904   47                      app.session - Session closed by remote side: desk_rt_ipc_error.
+   info 2026-10-31 03:19:46.734       gsvc   1960  10904                       fiber.scheduler - Fiber 47 'anynet_connection' (parent: 2) requested quit of fiber 48 'any_socket_accept'.
+   info 2026-10-31 03:19:46.734       gsvc   1960  10904   48                anynet.any_socket - Received quit.
+   info 2026-10-31 03:19:46.734       gsvc   1960  10904   48                anynet.any_socket - Accept fiber stopped.
+   info 2026-10-31 03:19:46.734       gsvc   1960  10904                       fiber.scheduler - Fiber 48 'any_socket_accept' terminated.
+   info 2026-10-31 03:19:46.735       gsvc   1960  10904   10            anynet.connection_mgr - Scheduling cleanup in 30 seconds.
+   info 2026-10-31 03:19:46.735       gsvc   1960  10904   47                      app.service - Fiber exit (net).
+   info 2026-10-31 03:19:46.735       gsvc   1960  10904                       fiber.scheduler - Fiber 47 'anynet_connection' (parent: 2) terminated.
+  error 2026-10-31 03:19:46.745       gsvc   1960  10904   11                anynet.relay_conn - Received close notification on invalid vport 11.
+   info 2026-10-31 03:19:46.755       gsvc   1960  10904    2                      app.service - Process stop: 7508.
+   info 2026-10-31 03:19:46.773       gsvc   1960  10904   59                      app.service - IPC socket closed.
+   info 2026-10-31 03:19:46.774       gsvc   1960  10904   59                      app.service - Fiber exit (ipc).
+   info 2026-10-31 03:19:46.774       gsvc   1960  10904                       fiber.scheduler - Fiber 59 'ipc_connection' (parent: 2) terminated.
+   info 2026-10-31 03:19:49.901       gsvc   1960  10904    2                      app.service - Process start: 2592 (global settings).
+   info 2026-10-31 03:19:49.901       gsvc   1960  10904    2                      app.service - New IPC connection.
+   info 2026-10-31 03:19:49.901       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 60 'ipc_connection' (parent: 2).
+   info 2026-10-31 03:19:49.901       gsvc   1960  10904   60                      app.service - Creating an IPC accept socket.
+   info 2026-10-31 03:19:49.901       gsvc   1960  10904   60                      app.service - Connected to 2592 (global settings).
+   info 2026-10-31 03:19:49.916       gsvc   1960  10904   60                      app.service - Process login detected.
+   info 2026-10-31 03:19:49.960       gsvc   1960  10904   60                      app.service - IPC socket closed.
+   info 2026-10-31 03:19:49.960       gsvc   1960  10904   60                      app.service - Fiber exit (ipc).
+   info 2026-10-31 03:19:49.960       gsvc   1960  10904                       fiber.scheduler - Fiber 60 'ipc_connection' (parent: 2) terminated.
+   info 2026-10-31 03:19:49.960       gsvc   1960  10904    2                      app.service - Process stop: 2592.
+   info 2026-10-31 03:20:00.312       gsvc   1960  10904   14                anynet.any_socket - Accept request from 1000000002 (via relay).
+   info 2026-10-31 03:20:00.314       gsvc   1960  10904    2                      app.service - New ANY connection.
+   info 2026-10-31 03:20:00.314       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 61 'anynet_connection' (parent: 2).
+   info 2026-10-31 03:20:00.314       gsvc   1960  10904   61                      app.service - Creating a ANY accept socket.
+   info 2026-10-31 03:20:00.314       gsvc   1960  10904   61         anynet.client_packetizer - Adjusted send buffer: 8192
+   info 2026-10-31 03:20:00.314       gsvc   1960  10904   61                  fiber.scheduler - Spawning root fiber 62 'any_socket_accept'.
+   info 2026-10-31 03:20:00.316       gsvc   1960  10904   62                anynet.any_socket - Accept fiber spawned.
+   info 2026-10-31 03:20:00.316       gsvc   1960  10904   62            anynet.connection_mgr - Listening on port 7070 with IPv4
+   info 2026-10-31 03:20:00.316       gsvc   1960  10904   62            anynet.connection_mgr - Listening on port 7070 with IPv6
+   info 2026-10-31 03:20:00.316       gsvc   1960  10904   62                anynet.any_socket - Accepting from 1000000002.
+   info 2026-10-31 03:20:00.316       gsvc   1960  10904   62                anynet.any_socket - Retrieving client information.
+   info 2026-10-31 03:20:00.459       gsvc   1960  10904   62                anynet.any_socket - Client-ID: 1000000002 (FPR: 74202c96961d).
+   info 2026-10-31 03:20:00.459       gsvc   1960  10904   62                anynet.any_socket - Logged in from 203.0.113.10:55968 on relay 6dee09a4.
+   info 2026-10-31 03:20:00.461       gsvc   1960  10904   62            anynet.connection_mgr - Re-using connection to client 74202c96961dcfb72c16e22930af9c0c988e1291.
+   info 2026-10-31 03:20:00.461       gsvc   1960  10904   62                anynet.any_socket - Accepting the connect request.
+   info 2026-10-31 03:20:00.461       gsvc   1960  10904   62                anynet.relay_conn - Got local address (10.211.55.5:53234).
+   info 2026-10-31 03:20:00.461       gsvc   1960  10904   62            anynet.connection_mgr - Fetching local IPs
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62            anynet.connection_mgr - Found 4 local IPs
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62            anynet.connection_mgr - Found 6 direct connection candidates to provide to remote.
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62            anynet.connection_mgr - Candidate 1 [203.0.113.10:55879].
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62            anynet.connection_mgr - Candidate 2 [10.211.55.5:7070].
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62            anynet.connection_mgr - Candidate 3 [[fdb2:2c26:f4e4:0:970e:8d3:27f6:3091]:7070].
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62            anynet.connection_mgr - Candidate 4 [[fe80:0:0:0:3916:5cf6:e17f:2468]:7070].
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62            anynet.connection_mgr - Candidate 5 [[fdb2:2c26:f4e4:0:8d9b:95a5:76c7:2632]:7070].
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62            anynet.connection_mgr - Candidate 6 [203.0.113.10:7070].
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62                anynet.any_socket - Connect request accepted (direct).
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62                anynet.any_socket - Connect request accepted, tunnel route created.
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62                anynet.any_socket - Local vport: 12, Remote vport: 12, SID: 1780447089984508
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62                anynet.any_socket - Initiating the managed connection.
+warning 2026-10-31 03:20:00.469       gsvc   1960  10904   62                anynet.any_socket - Unexpected: connect_msg_t.
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62                anynet.any_socket - Direct connection is available.
+   info 2026-10-31 03:20:00.469       gsvc   1960  10904   62                anynet.any_socket - Connection switch started.
+   info 2026-10-31 03:20:00.501       gsvc   1960  10904   62                anynet.any_socket - Connection switch completed.
+   info 2026-10-31 03:20:00.501       gsvc   1960  10904   62                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:20:00.501       gsvc   1960  10904   62                anynet.any_socket - Connection switch acknowledged.
+   info 2026-10-31 03:20:00.501       gsvc   1960  10904   61                      app.service - Using protocol version 4.
+   info 2026-10-31 03:20:00.501       gsvc   1960  10904   61                      app.session - Session features: deskrt, clipboard, chat, audio, input, tcp_tunnel.
+   info 2026-10-31 03:20:00.501       gsvc   1960  10904   61                      app.session - 1 - Connecting to console session 1 (current 0).
+   info 2026-10-31 03:20:00.517       gsvc   1960  10904   61                      app.session - Starting a new  backend in session 1.
+   info 2026-10-31 03:20:00.517       gsvc   1960  10904   61          win_app.process_starter - Spawning backend (elevated 1, session 1).
+   info 2026-10-31 03:20:00.517       gsvc   1960  10904   61          win_app.process_starter - Attempting to spawn the backend as system user.
+warning 2026-10-31 03:20:00.535       gsvc   1960  10904   61                     base.process - Could not open process 856. Access is denied. (0x00000005)
+warning 2026-10-31 03:20:00.535       gsvc   1960  10904   61                   win_base.token - Could not open process 856 (5).
+   info 2026-10-31 03:20:00.552       gsvc   1960  10904   61          win_app.process_starter - Backend spawned as system user.
+   info 2026-10-31 03:20:00.552       gsvc   1960  10904   61                      app.session - Backend PID: 4428
+   info 2026-10-31 03:20:00.552       gsvc   1960  10904   61                      app.session - 1: Connecting to the backend.
+   info 2026-10-31 03:20:00.559       gsvc   1960  10904   61                      app.session - 1: IPC connection established.
+   info 2026-10-31 03:20:00.559       gsvc   1960  10904   61                      app.session - 2: Requesting a session at the backend.
+   info 2026-10-31 03:20:00.559       gsvc   1960  10904   61                      app.session - 2: Waiting for restore state request.
+   info 2026-10-31 03:20:00.559       gsvc   1960  10904    2                      app.service - Process start: 4428 (backend:1).
+   info 2026-10-31 03:20:01.355       gsvc   1960  10904    2                      app.service - New IPC connection.
+   info 2026-10-31 03:20:01.355       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 63 'ipc_connection' (parent: 2).
+   info 2026-10-31 03:20:01.357       gsvc   1960  10904   63                      app.service - Creating an IPC accept socket.
+   info 2026-10-31 03:20:01.357       gsvc   1960  10904   63                      app.service - Connected to 4428 (backend:1).
+   info 2026-10-31 03:20:01.370       gsvc   1960  10904   63                      app.service - Process login detected.
+   info 2026-10-31 03:20:01.635       gsvc   1960  10904   61                      app.session - 2: Waiting for session ack.
+   info 2026-10-31 03:20:01.723       gsvc   1960  10904   61                      app.session - Send route info for the accept window.
+   info 2026-10-31 03:20:01.723       gsvc   1960  10904   61                      app.session - 2: Session acknowledged.
+   info 2026-10-31 03:20:01.723       gsvc   1960  10904   61                      app.session - 3: Authentication 71 0.
+warning 2026-10-31 03:20:01.754       gsvc   1960  10904   61                      app.session - Passphrase not accepted.
+   info 2026-10-31 03:20:16.739       gsvc   1960  10904   10            anynet.connection_mgr - Cleaned up 0/1 managed client connections.
+  error 2026-10-31 03:22:15.641       gsvc   1960  10904   49         base.prot.packet_factory - Invalid packet received (type=13, 3 bytes).
+  error 2026-10-31 03:22:15.641       gsvc   1960  10904   49       anynet.managed_client_conn - Unhandled message: packet_msg_t.
+   info 2026-10-31 03:22:15.642       gsvc   1960  10904   61                      app.session - Session closed by remote side: desk_rt_ipc_error.
+   info 2026-10-31 03:22:15.643       gsvc   1960  10904                       fiber.scheduler - Fiber 61 'anynet_connection' (parent: 2) requested quit of fiber 62 'any_socket_accept'.
+   info 2026-10-31 03:22:15.644       gsvc   1960  10904   62                anynet.any_socket - Received quit.
+   info 2026-10-31 03:22:15.644       gsvc   1960  10904   62                anynet.any_socket - Accept fiber stopped.
+   info 2026-10-31 03:22:15.644       gsvc   1960  10904                       fiber.scheduler - Fiber 62 'any_socket_accept' terminated.
+   info 2026-10-31 03:22:15.644       gsvc   1960  10904   10            anynet.connection_mgr - Scheduling cleanup in 30 seconds.
+   info 2026-10-31 03:22:15.645       gsvc   1960  10904   61                      app.service - Fiber exit (net).
+   info 2026-10-31 03:22:15.645       gsvc   1960  10904                       fiber.scheduler - Fiber 61 'anynet_connection' (parent: 2) terminated.
+  error 2026-10-31 03:22:15.652       gsvc   1960  10904   11                anynet.relay_conn - Received close notification on invalid vport 12.
+   info 2026-10-31 03:22:15.693       gsvc   1960  10904    2                      app.service - Process stop: 4428.
+   info 2026-10-31 03:22:15.716       gsvc   1960  10904   63                      app.service - IPC socket closed.
+   info 2026-10-31 03:22:15.717       gsvc   1960  10904   63                      app.service - Fiber exit (ipc).
+   info 2026-10-31 03:22:15.717       gsvc   1960  10904                       fiber.scheduler - Fiber 63 'ipc_connection' (parent: 2) terminated.
+   info 2026-10-31 03:22:16.515       gsvc   1960  10904   14                anynet.any_socket - Accept request from 1000000002 (via relay).
+   info 2026-10-31 03:22:16.515       gsvc   1960  10904    2                      app.service - New ANY connection.
+   info 2026-10-31 03:22:16.515       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 64 'anynet_connection' (parent: 2).
+   info 2026-10-31 03:22:16.516       gsvc   1960  10904   64                      app.service - Creating a ANY accept socket.
+   info 2026-10-31 03:22:16.516       gsvc   1960  10904   64         anynet.client_packetizer - Adjusted send buffer: 8192
+   info 2026-10-31 03:22:16.516       gsvc   1960  10904   64                  fiber.scheduler - Spawning root fiber 65 'any_socket_accept'.
+   info 2026-10-31 03:22:16.517       gsvc   1960  10904   65                anynet.any_socket - Accept fiber spawned.
+   info 2026-10-31 03:22:16.517       gsvc   1960  10904   65            anynet.connection_mgr - Listening on port 7070 with IPv4
+   info 2026-10-31 03:22:16.517       gsvc   1960  10904   65            anynet.connection_mgr - Listening on port 7070 with IPv6
+   info 2026-10-31 03:22:16.518       gsvc   1960  10904   65                anynet.any_socket - Accepting from 1000000002.
+   info 2026-10-31 03:22:16.518       gsvc   1960  10904   65                anynet.any_socket - Retrieving client information.
+   info 2026-10-31 03:22:16.689       gsvc   1960  10904   65                anynet.any_socket - Client-ID: 1000000002 (FPR: 74202c96961d).
+   info 2026-10-31 03:22:16.689       gsvc   1960  10904   65                anynet.any_socket - Logged in from 203.0.113.10:55968 on relay 6dee09a4.
+   info 2026-10-31 03:22:16.689       gsvc   1960  10904   65            anynet.connection_mgr - Re-using connection to client 74202c96961dcfb72c16e22930af9c0c988e1291.
+   info 2026-10-31 03:22:16.689       gsvc   1960  10904   65                anynet.any_socket - Accepting the connect request.
+   info 2026-10-31 03:22:16.690       gsvc   1960  10904   65                anynet.relay_conn - Got local address (10.211.55.5:53234).
+   info 2026-10-31 03:22:16.690       gsvc   1960  10904   65            anynet.connection_mgr - Fetching local IPs
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65            anynet.connection_mgr - Found 4 local IPs
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65            anynet.connection_mgr - Found 6 direct connection candidates to provide to remote.
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65            anynet.connection_mgr - Candidate 1 [203.0.113.10:55879].
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65            anynet.connection_mgr - Candidate 2 [10.211.55.5:7070].
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65            anynet.connection_mgr - Candidate 3 [[fdb2:2c26:f4e4:0:970e:8d3:27f6:3091]:7070].
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65            anynet.connection_mgr - Candidate 4 [[fe80:0:0:0:3916:5cf6:e17f:2468]:7070].
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65            anynet.connection_mgr - Candidate 5 [[fdb2:2c26:f4e4:0:8d9b:95a5:76c7:2632]:7070].
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65            anynet.connection_mgr - Candidate 6 [203.0.113.10:7070].
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65                anynet.any_socket - Connect request accepted (direct).
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65                anynet.any_socket - Connect request accepted, tunnel route created.
+   info 2026-10-31 03:22:16.701       gsvc   1960  10904   65                anynet.any_socket - Local vport: 13, Remote vport: 13, SID: 1780447091390726
+   info 2026-10-31 03:22:16.702       gsvc   1960  10904   65                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:22:16.702       gsvc   1960  10904   65                anynet.any_socket - Initiating the managed connection.
+warning 2026-10-31 03:22:16.702       gsvc   1960  10904   65                anynet.any_socket - Unexpected: connect_msg_t.
+   info 2026-10-31 03:22:16.702       gsvc   1960  10904   65                anynet.any_socket - Direct connection is available.
+   info 2026-10-31 03:22:16.702       gsvc   1960  10904   65                anynet.any_socket - Connection switch started.
+   info 2026-10-31 03:22:16.731       gsvc   1960  10904   65                anynet.any_socket - Connection switch completed.
+   info 2026-10-31 03:22:16.731       gsvc   1960  10904   65                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:22:16.731       gsvc   1960  10904   65                anynet.any_socket - Connection switch acknowledged.
+   info 2026-10-31 03:22:16.735       gsvc   1960  10904   64                      app.service - Using protocol version 4.
+   info 2026-10-31 03:22:16.738       gsvc   1960  10904   64                      app.session - Session features: deskrt, clipboard, chat, audio, input, tcp_tunnel.
+   info 2026-10-31 03:22:16.738       gsvc   1960  10904   64                      app.session - 1 - Connecting to console session 1 (current 0).
+   info 2026-10-31 03:22:16.770       gsvc   1960  10904   64                      app.session - Starting a new  backend in session 1.
+   info 2026-10-31 03:22:16.770       gsvc   1960  10904   64          win_app.process_starter - Spawning backend (elevated 1, session 1).
+   info 2026-10-31 03:22:16.770       gsvc   1960  10904   64          win_app.process_starter - Attempting to spawn the backend as system user.
+warning 2026-10-31 03:22:16.775       gsvc   1960  10904   64                     base.process - Could not open process 856. Access is denied. (0x00000005)
+warning 2026-10-31 03:22:16.784       gsvc   1960  10904   64                   win_base.token - Could not open process 856 (5).
+   info 2026-10-31 03:22:16.798       gsvc   1960  10904   64          win_app.process_starter - Backend spawned as system user.
+   info 2026-10-31 03:22:16.798       gsvc   1960  10904   64                      app.session - Backend PID: 7252
+   info 2026-10-31 03:22:16.798       gsvc   1960  10904   64                      app.session - 1: Connecting to the backend.
+   info 2026-10-31 03:22:16.800       gsvc   1960  10904   64                      app.session - 1: IPC connection established.
+   info 2026-10-31 03:22:16.800       gsvc   1960  10904   64                      app.session - 2: Requesting a session at the backend.
+   info 2026-10-31 03:22:16.800       gsvc   1960  10904   64                      app.session - 2: Waiting for restore state request.
+   info 2026-10-31 03:22:16.800       gsvc   1960  10904    2                      app.service - Process start: 7252 (backend:1).
+   info 2026-10-31 03:22:17.595       gsvc   1960  10904    2                      app.service - New IPC connection.
+   info 2026-10-31 03:22:17.595       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 66 'ipc_connection' (parent: 2).
+   info 2026-10-31 03:22:17.596       gsvc   1960  10904   66                      app.service - Creating an IPC accept socket.
+   info 2026-10-31 03:22:17.596       gsvc   1960  10904   66                      app.service - Connected to 7252 (backend:1).
+   info 2026-10-31 03:22:17.613       gsvc   1960  10904   66                      app.service - Process login detected.
+   info 2026-10-31 03:22:17.869       gsvc   1960  10904   64                      app.session - 2: Waiting for session ack.
+   info 2026-10-31 03:22:17.955       gsvc   1960  10904   64                      app.session - Send route info for the accept window.
+   info 2026-10-31 03:22:17.955       gsvc   1960  10904   64                      app.session - 2: Session acknowledged.
+   info 2026-10-31 03:22:17.956       gsvc   1960  10904   64                      app.session - 3: Authentication 71 0.
+   info 2026-10-31 03:22:45.651       gsvc   1960  10904   10            anynet.connection_mgr - Cleaned up 0/1 managed client connections.
+   auth 2026-10-31 03:25:09.456       gsvc   1960  10904   64                      app.session - 3: Authenticated by local user.
+   info 2026-10-31 03:25:09.461       gsvc   1960  10904   64                      app.session - 4: Waiting for the backend to be ready.
+   info 2026-10-31 03:25:09.577       gsvc   1960  10904   64                      app.session - 4: Backend ready.
+   info 2026-10-31 03:25:09.578       gsvc   1960  10904   64                      app.session - 5: Entering processing loop.
+   info 2026-10-31 03:25:09.578       gsvc   1960  10904   64         anynet.client_packetizer - Adjusted send buffer: 8192
+   info 2026-10-31 03:25:09.578       gsvc   1960  10904   64        app.named_process_starter - Using existing control (10144).
+  error 2026-10-31 03:25:09.585       gsvc   1960  10904   64                          win.imp - Couldn't query the user token (0x00000005).
+   info 2026-10-31 03:25:09.594       gsvc   1960  10904   64         anynet.client_packetizer - Adjusted send buffer: 8192
+   info 2026-10-31 03:25:09.603       gsvc   1960  10904   64                      app.session - Updating local clipboard forwarding (1).
+   info 2026-10-31 03:25:09.603       gsvc   1960  10904   64                      app.session - Purging clipboard files.
+   info 2026-10-31 03:25:09.603       gsvc   1960  10904   64                      app.session - Updating local clipboard forwarding (3).
+   info 2026-10-31 03:25:09.761       gsvc   1960  10904   64         anynet.client_packetizer - Adjusted send buffer: 16384
+   info 2026-10-31 03:25:09.766       gsvc   1960  10904   64         anynet.client_packetizer - Adjusted send buffer: 24576
+   info 2026-10-31 03:25:24.881       gsvc   1960  10904   24                      app.service - Skipping sending of clipboard offer back to source session 64.
+  error 2026-10-31 03:30:11.684       gsvc   1960  10904   49         base.prot.packet_factory - Invalid packet received (type=13, 3 bytes).
+  error 2026-10-31 03:30:11.684       gsvc   1960  10904   49       anynet.managed_client_conn - Unhandled message: packet_msg_t.
+   info 2026-10-31 03:30:11.684       gsvc   1960  10904   64                      app.session - Session closed by remote side: desk_rt_ipc_error.
+   info 2026-10-31 03:30:11.684       gsvc   1960  10904   64                      app.session - 5: Processing done.
+   info 2026-10-31 03:30:11.687       gsvc   1960  10904                       fiber.scheduler - Fiber 64 'anynet_connection' (parent: 2) requested quit of fiber 65 'any_socket_accept'.
+   info 2026-10-31 03:30:11.687       gsvc   1960  10904   65                anynet.any_socket - Received quit.
+   info 2026-10-31 03:30:11.687       gsvc   1960  10904   65                anynet.any_socket - Accept fiber stopped.
+   info 2026-10-31 03:30:11.687       gsvc   1960  10904                       fiber.scheduler - Fiber 65 'any_socket_accept' terminated.
+   info 2026-10-31 03:30:11.687       gsvc   1960  10904   10            anynet.connection_mgr - Scheduling cleanup in 30 seconds.
+   info 2026-10-31 03:30:11.687       gsvc   1960  10904   64                      app.service - Fiber exit (net).
+   info 2026-10-31 03:30:11.687       gsvc   1960  10904                       fiber.scheduler - Fiber 64 'anynet_connection' (parent: 2) terminated.
+  error 2026-10-31 03:30:11.700       gsvc   1960  10904   11                anynet.relay_conn - Received close notification on invalid vport 13.
+   info 2026-10-31 03:30:41.687       gsvc   1960  10904   49       anynet.managed_client_conn - Managed client connection stopped.
+   info 2026-10-31 03:30:41.687       gsvc   1960  10904   49            anynet.connection_mgr - Forcing cleanup.
+   info 2026-10-31 03:30:41.687       gsvc   1960  10904                       fiber.scheduler - Fiber 49 'managed_client_conn' terminated.
+   info 2026-10-31 03:30:41.688       gsvc   1960  10904   10            anynet.connection_mgr - Managed client connection with 74202c96961dcfb72c16e22930af9c0c988e1291 failed (result_closed).
+   info 2026-10-31 03:30:41.688       gsvc   1960  10904                       fiber.scheduler - Fiber 10 'connection_mgr' requested quit of fiber 57.
+   info 2026-10-31 03:30:41.688       gsvc   1960  10904   57                      fiber.fiber - Received quit.
+   info 2026-10-31 03:30:41.688       gsvc   1960  10904                       fiber.scheduler - Fiber 57 terminated.
+   info 2026-10-31 03:30:41.688       gsvc   1960  10904                       fiber.scheduler - Fiber 10 'connection_mgr' requested quit of fiber 56.
+   info 2026-10-31 03:30:41.689       gsvc   1960  10904   56                      fiber.fiber - Received quit.
+   info 2026-10-31 03:30:41.689       gsvc   1960  10904                       fiber.scheduler - Fiber 56 terminated.
+   info 2026-10-31 03:30:41.692       gsvc   1960  10904   10            anynet.connection_mgr - Cleaned up 1/1 managed client connections.
+   info 2026-10-31 03:30:49.967       gsvc   1960  10904   14                anynet.any_socket - Accept request from 1000000002 (via relay).
+   info 2026-10-31 03:30:49.967       gsvc   1960  10904    2                      app.service - New ANY connection.
+   info 2026-10-31 03:30:49.967       gsvc   1960  10904    2                  fiber.scheduler - Spawning child fiber 67 'anynet_connection' (parent: 2).
+   info 2026-10-31 03:30:49.967       gsvc   1960  10904   67                      app.service - Creating a ANY accept socket.
+   info 2026-10-31 03:30:49.967       gsvc   1960  10904   67         anynet.client_packetizer - Adjusted send buffer: 8192
+   info 2026-10-31 03:30:49.967       gsvc   1960  10904   67                  fiber.scheduler - Spawning root fiber 68 'any_socket_accept'.
+   info 2026-10-31 03:30:49.970       gsvc   1960  10904   68                anynet.any_socket - Accept fiber spawned.
+   info 2026-10-31 03:30:49.970       gsvc   1960  10904   68            anynet.connection_mgr - Listening on port 7070 with IPv4
+   info 2026-10-31 03:30:49.970       gsvc   1960  10904   68            anynet.connection_mgr - Listening on port 7070 with IPv6
+   info 2026-10-31 03:30:49.970       gsvc   1960  10904   68                anynet.any_socket - Accepting from 1000000002.
+   info 2026-10-31 03:30:49.970       gsvc   1960  10904   68                anynet.any_socket - Retrieving client information.
+   info 2026-10-31 03:30:50.120       gsvc   1960  10904   68                anynet.any_socket - Client-ID: 1000000002 (FPR: 74202c96961d).
+   info 2026-10-31 03:30:50.120       gsvc   1960  10904   68                anynet.any_socket - Logged in from 203.0.113.10:55968 on relay 6dee09a4.
+   info 2026-10-31 03:30:50.120       gsvc   1960  10904   68            anynet.connection_mgr - Making a new connection to client 74202c96961dcfb72c16e22930af9c0c988e1291.
+   info 2026-10-31 03:30:50.122       gsvc   1960  10904   68                  fiber.scheduler - Spawning root fiber 69 'managed_client_conn'.
+   info 2026-10-31 03:30:50.122       gsvc   1960  10904   68                anynet.any_socket - Accepting the connect request.
+   info 2026-10-31 03:30:50.122       gsvc   1960  10904   68                anynet.relay_conn - Got local address (10.211.55.5:53234).
+   info 2026-10-31 03:30:50.122       gsvc   1960  10904   68            anynet.connection_mgr - Fetching local IPs
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68            anynet.connection_mgr - Found 4 local IPs
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68            anynet.connection_mgr - Found 6 direct connection candidates to provide to remote.
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68            anynet.connection_mgr - Candidate 1 [203.0.113.10:55879].
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68            anynet.connection_mgr - Candidate 2 [10.211.55.5:7070].
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68            anynet.connection_mgr - Candidate 3 [[fdb2:2c26:f4e4:0:970e:8d3:27f6:3091]:7070].
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68            anynet.connection_mgr - Candidate 4 [[fe80:0:0:0:3916:5cf6:e17f:2468]:7070].
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68            anynet.connection_mgr - Candidate 5 [[fdb2:2c26:f4e4:0:8d9b:95a5:76c7:2632]:7070].
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68            anynet.connection_mgr - Candidate 6 [203.0.113.10:7070].
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68                anynet.any_socket - Connect request accepted (direct).
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68                anynet.any_socket - Connect request accepted, tunnel route created.
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68                anynet.any_socket - Local vport: 14, Remote vport: 14, SID: 1780447096765702
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:30:50.129       gsvc   1960  10904   68                anynet.any_socket - Initiating the managed connection.
+warning 2026-10-31 03:30:50.129       gsvc   1960  10904   68                anynet.any_socket - Unexpected: connect_msg_t.
+   info 2026-10-31 03:30:50.131       gsvc   1960  10904   69                  fiber.scheduler - Spawning child fiber 70 (parent: 69 'managed_client_conn').
+   info 2026-10-31 03:30:50.131       gsvc   1960  10904   70           anynet.punch_connector - Spawning fibers for 3 potential connect addresses.
+   info 2026-10-31 03:30:50.131       gsvc   1960  10904   70           anynet.punch_connector - -> Spawning: 203.0.113.10:7070 (0).
+   info 2026-10-31 03:30:50.131       gsvc   1960  10904   70                  fiber.scheduler - Spawning child fiber 71 'tcp_connect' (parent: 70).
+   info 2026-10-31 03:30:50.131       gsvc   1960  10904   70           anynet.punch_connector - -> Spawning: 203.0.113.10:55968 (1).
+   info 2026-10-31 03:30:50.131       gsvc   1960  10904   70                  fiber.scheduler - Spawning child fiber 72 'tcp_punch' (parent: 70).
+   info 2026-10-31 03:30:50.131       gsvc   1960  10904   70           anynet.punch_connector - -> Spawning: 10.211.55.7:7070 (2).
+   info 2026-10-31 03:30:50.131       gsvc   1960  10904   70                  fiber.scheduler - Spawning child fiber 73 'tcp_connect' (parent: 70).
+   info 2026-10-31 03:30:50.131       gsvc   1960  10904   71           anynet.punch_connector - [203.0.113.10:7070] Connecting
+   info 2026-10-31 03:30:50.132       gsvc   1960  10904   72           anynet.punch_connector - [203.0.113.10:55968] Connecting (lport 53234, attempt 0).
+   info 2026-10-31 03:30:50.132       gsvc   1960  10904   73           anynet.punch_connector - [10.211.55.7:7070] Connecting
+   info 2026-10-31 03:30:50.141       gsvc   1960  10904   73                  fiber.scheduler - Spawning root fiber 74.
+   info 2026-10-31 03:30:50.147       gsvc   1960  10904   12                  fiber.scheduler - Spawning root fiber 75.
+   info 2026-10-31 03:30:50.148       gsvc   1960  10904   75            anynet.connection_mgr - [10.211.55.7:42060] Incoming connection.
+   info 2026-10-31 03:30:50.150       gsvc   1960  10904   75                  fiber.scheduler - Spawning root fiber 76.
+   info 2026-10-31 03:30:50.164       gsvc   1960  10904   67                      app.service - Using protocol version 4.
+   info 2026-10-31 03:30:50.164       gsvc   1960  10904   67                      app.session - Session features: deskrt, clipboard, chat, audio, input, tcp_tunnel.
+   info 2026-10-31 03:30:50.164       gsvc   1960  10904   67                      app.session - 1 - Connecting to console session 1 (current 0).
+   info 2026-10-31 03:30:50.180       gsvc   1960  10904   67                      app.session - Starting a new  backend in session 1.
+   info 2026-10-31 03:30:50.184       gsvc   1960  10904   67        app.named_process_starter - Using existing backend (PID 7252, session 1).
+   info 2026-10-31 03:30:50.184       gsvc   1960  10904   67                      app.session - Backend PID: 7252
+   info 2026-10-31 03:30:50.184       gsvc   1960  10904   67                      app.session - 1: Connecting to the backend.
+   info 2026-10-31 03:30:50.185       gsvc   1960  10904   67                      app.session - 1: IPC connection established.
+   info 2026-10-31 03:30:50.185       gsvc   1960  10904   67                      app.session - 2: Requesting a session at the backend.
+   info 2026-10-31 03:30:50.185       gsvc   1960  10904   67                      app.session - 2: Waiting for restore state request.
+   info 2026-10-31 03:30:50.190       gsvc   1960  10904   75                  fiber.scheduler - Spawning root fiber 77.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904   75                        handshake - Using protocol version 1.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904   75            anynet.connection_mgr - [10.211.55.7:42060] Managed connection.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904                       fiber.scheduler - Fiber 75 terminated.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904   70                  fiber.scheduler - Spawning child fiber 78 (parent: 70).
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904   78           anynet.punch_connector - [10.211.55.7:42060] Incoming connection.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904   78           anynet.punch_connector - [10.211.55.7:42060] Fingerprint verified.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904   78           anynet.punch_connector - [10.211.55.7:42060] Waiting for remote select.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904                       fiber.scheduler - Fiber 78 (parent: 70) terminated.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904   70           anynet.punch_connector - [10.211.55.7:42060] Connection selected.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904                       fiber.scheduler - Fiber 70 (parent: 69 'managed_client_conn') requested quit of fiber 71 'tcp_connect' (parent: 70).
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904   71           anynet.punch_connector - [203.0.113.10:7070] Connection failed (result_quit).
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904                       fiber.scheduler - Fiber 71 'tcp_connect' (parent: 70) terminated.
+   info 2026-10-31 03:30:50.191       gsvc   1960  10904                       fiber.scheduler - Fiber 70 (parent: 69 'managed_client_conn') requested quit of fiber 72 'tcp_punch' (parent: 70).
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904   72           anynet.punch_connector - Received quit.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904                       fiber.scheduler - Fiber 72 'tcp_punch' (parent: 70) terminated.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904                       fiber.scheduler - Fiber 70 (parent: 69 'managed_client_conn') requested quit of fiber 73 'tcp_connect' (parent: 70).
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904   73           anynet.punch_connector - [10.211.55.7:7070] TLS handshake failed (result_quit).
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904                       fiber.scheduler - Fiber 73 'tcp_connect' (parent: 70) requested quit of fiber 74.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904   74                      fiber.fiber - Received quit.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904                       fiber.scheduler - Fiber 74 terminated.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904                       fiber.scheduler - Fiber 73 'tcp_connect' (parent: 70) terminated.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904                       fiber.scheduler - Fiber 70 (parent: 69 'managed_client_conn') terminated.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904   69       anynet.managed_client_conn - Connection established.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904   10            anynet.connection_mgr - Managed client connection with 74202c96961dcfb72c16e22930af9c0c988e1291 established.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904   68                anynet.any_socket - Direct connection is available.
+   info 2026-10-31 03:30:50.192       gsvc   1960  10904   68                anynet.any_socket - Connection switch started.
+   info 2026-10-31 03:30:50.268       gsvc   1960  10904   68                anynet.any_socket - Connection switch acknowledged.
+   info 2026-10-31 03:30:50.269       gsvc   1960  10904   68                anynet.any_socket - Connection switch completed.
+   info 2026-10-31 03:30:50.269       gsvc   1960  10904   68                anynet.any_socket - Sending 0 queued blobs.
+   info 2026-10-31 03:30:50.283       gsvc   1960  10904   67                      app.session - 2: Waiting for session ack.
+   info 2026-10-31 03:30:50.350       gsvc   1960  10904   67                      app.session - Send route info for the accept window.
+   info 2026-10-31 03:30:50.350       gsvc   1960  10904   67                      app.session - 2: Session acknowledged.
+   info 2026-10-31 03:30:50.350       gsvc   1960  10904   67                      app.session - 3: Authentication 71 0.
+   info 2026-10-31 03:31:20.512       gsvc   1960  10904   67                      app.session - Session closed locally: desk_rt_rejected.
+   info 2026-10-31 03:31:20.524       gsvc   1960  10904                       fiber.scheduler - Fiber 67 'anynet_connection' (parent: 2) requested quit of fiber 68 'any_socket_accept'.
+   info 2026-10-31 03:31:20.524       gsvc   1960  10904   68                anynet.any_socket - Received quit.
+   info 2026-10-31 03:31:20.524       gsvc   1960  10904   68                anynet.any_socket - Accept fiber stopped.
+   info 2026-10-31 03:31:20.524       gsvc   1960  10904                       fiber.scheduler - Fiber 68 'any_socket_accept' terminated.
+   info 2026-10-31 03:31:20.524       gsvc   1960  10904   10            anynet.connection_mgr - Scheduling cleanup in 30 seconds.
+   info 2026-10-31 03:31:20.525       gsvc   1960  10904   67                      app.service - Fiber exit (net).
+   info 2026-10-31 03:31:20.525       gsvc   1960  10904                       fiber.scheduler - Fiber 67 'anynet_connection' (parent: 2) terminated.
+   info 2026-10-31 03:31:20.526       gsvc   1960  10904    2                      app.service - Process stop: 7252.
+  error 2026-10-31 03:31:20.527       gsvc   1960  10904   69         base.prot.packet_factory - Invalid packet received (type=13, 3 bytes).
+  error 2026-10-31 03:31:20.527       gsvc   1960  10904   69       anynet.managed_client_conn - Unhandled message: packet_msg_t.
+   info 2026-10-31 03:31:20.567       gsvc   1960  10904   66                      app.service - IPC socket closed.
+   info 2026-10-31 03:31:20.568       gsvc   1960  10904   66                      app.service - Fiber exit (ipc).
+   info 2026-10-31 03:31:20.568       gsvc   1960  10904                       fiber.scheduler - Fiber 66 'ipc_connection' (parent: 2) terminated.
+   info 2026-10-31 03:31:50.531       gsvc   1960  10904                       fiber.scheduler - Fiber 10 'connection_mgr' requested quit of fiber 69 'managed_client_conn'.
+   info 2026-10-31 03:31:50.531       gsvc   1960  10904   69       anynet.managed_client_conn - Managed client connection stopped.
+   info 2026-10-31 03:31:50.533       gsvc   1960  10904   69            anynet.connection_mgr - Forcing cleanup.
+   info 2026-10-31 03:31:50.533       gsvc   1960  10904                       fiber.scheduler - Fiber 69 'managed_client_conn' terminated.
+   info 2026-10-31 03:31:50.533       gsvc   1960  10904                       fiber.scheduler - Fiber 10 'connection_mgr' requested quit of fiber 77.
+   info 2026-10-31 03:31:50.533       gsvc   1960  10904   77                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:50.533       gsvc   1960  10904                       fiber.scheduler - Fiber 77 terminated.
+   info 2026-10-31 03:31:50.533       gsvc   1960  10904                       fiber.scheduler - Fiber 10 'connection_mgr' requested quit of fiber 76.
+   info 2026-10-31 03:31:50.533       gsvc   1960  10904   76                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:50.533       gsvc   1960  10904                       fiber.scheduler - Fiber 76 terminated.
+   info 2026-10-31 03:31:50.535       gsvc   1960  10904   10            anynet.connection_mgr - Cleaned up 1/1 managed client connections.
+   info 2026-10-31 03:31:52.855       gsvc   1960  11508                  fiber.global_service - Received a stop request.
+   info 2026-10-31 03:31:52.855       gsvc   1960  11508                       fiber.scheduler - Quitting scheduler (0).
+   info 2026-10-31 03:31:52.855       gsvc   1960  10904                       fiber.scheduler - Quitting all fibers.
+   info 2026-10-31 03:31:52.855       gsvc   1960  10904                       fiber.scheduler - Fiber 1 'regcfg_watcher' terminated.
+   info 2026-10-31 03:31:52.855       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 17 'screen_recording_service' (parent: 2).
+   info 2026-10-31 03:31:52.855       gsvc   1960  10904                       fiber.scheduler - Fiber 9 'crl_monitor' terminated.
+   info 2026-10-31 03:31:52.863       gsvc   1960  10904   12              anynet.tcp_acceptor - Received quit.
+   info 2026-10-31 03:31:52.863       gsvc   1960  10904                       fiber.scheduler - Fiber 12 'tcp_acceptor' terminated.
+   info 2026-10-31 03:31:52.863       gsvc   1960  10904   13              anynet.tcp_acceptor - Received quit.
+   info 2026-10-31 03:31:52.863       gsvc   1960  10904                       fiber.scheduler - Fiber 13 'tcp_acceptor' terminated.
+   info 2026-10-31 03:31:52.863       gsvc   1960  10904   14                anynet.any_socket - Listen fiber stopped.
+   info 2026-10-31 03:31:52.863       gsvc   1960  10904                       fiber.scheduler - Fiber 14 terminated.
+   info 2026-10-31 03:31:52.863       gsvc   1960  10904                       fiber.scheduler - Fiber 17 'screen_recording_service' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.863       gsvc   1960  10904   11           anynet.main_relay_conn - Main relay connection closed.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   11            anynet.connection_mgr - Forcing cleanup.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904                       fiber.scheduler - Fiber 11 'main_relay_conn' requested quit of fiber 26.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   24                      app.service - 5 Unexpected: close_msg_t.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   25                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904                       fiber.scheduler - Fiber 25 terminated.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   26                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904                       fiber.scheduler - Fiber 26 terminated.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   27                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904                       fiber.scheduler - Fiber 27 'account_adapter' terminated.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   28                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904                       fiber.scheduler - Fiber 28 'updater' terminated.
+  error 2026-10-31 03:31:52.866       gsvc   1960  10904   29                anynet.udp_socket - Failed applying option 42 to multicast group at interface 4 (10049).
+  error 2026-10-31 03:31:52.866       gsvc   1960  10904   29                anynet.udp_socket - 	2 times: Failed applying option 42 to multicast group at interface 4 (10049).
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   29                    app.discovery - Left multicast group 239.255.102.18:50001.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   29                    app.discovery - Discovery fiber stopped.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904                       fiber.scheduler - Fiber 29 'discovery' terminated.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904                       fiber.scheduler - Fiber 30 terminated.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   32                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904                       fiber.scheduler - Fiber 32 'account_adapter' terminated.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904   10            anynet.connection_mgr - Connection manager fiber quit.
+   info 2026-10-31 03:31:52.866       gsvc   1960  10904                       fiber.scheduler - Fiber 10 'connection_mgr' terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 5 'notifyer' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 11 'main_relay_conn' terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904    5                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 5 'notifyer' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 6 'license_adapter' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904    6                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 6 'license_adapter' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 8 'device_id' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904    8                        device_id - Device ID service stopped.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904    8                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 8 'device_id' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 7 'anytime-svc' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904    7                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 7 'anytime-svc' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 4 'notifications' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904    4                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 4 'notifications' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 3 (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 3 (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 18 'ancl' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904   18                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 18 'ancl' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904    2                      app.service - Service shutdown.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 15 'wol_service' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904   15                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 15 'wol_service' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 16 'invitation_service' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904   16                      fiber.fiber - Received quit.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 16 'invitation_service' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 19 'quiver_anynet_service' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 19 'quiver_anynet_service' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 2 requested quit of fiber 24 'ipc_connection' (parent: 2).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904   24                      app.service - Fiber exit (ipc).
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904                       fiber.scheduler - Fiber 24 'ipc_connection' (parent: 2) terminated.
+   info 2026-10-31 03:31:52.879       gsvc   1960  10904    2            anynet.connection_mgr - Connection manager shutdown.
+   info 2026-10-31 03:31:52.895       gsvc   1960  10904    2                  fiber.scheduler - Quitting scheduler (0).
+   info 2026-10-31 03:31:52.895       gsvc   1960  10904                       fiber.scheduler - Fiber 2 terminated.
+   info 2026-10-31 03:31:52.895       gsvc   1960  10904                       fiber.scheduler - All fibers terminated.
+   info 2026-10-31 03:31:52.895       gsvc   1960  10904                       fiber.scheduler - Scheduler stopped (0).
+   info 2026-10-31 03:31:52.895       gsvc   1960  11508                                  main - Terminated (0).

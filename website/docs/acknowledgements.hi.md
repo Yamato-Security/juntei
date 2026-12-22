@@ -76,6 +76,12 @@ Juntei इसलिए अस्तित्व में है क्यों
   कराए।
 - Abel Cheung का **rifiuti2**, libyal के **dtformats** में दोनों formats के documentation के साथ,
   रीसायकल बिन की `$I` files और INFO2 के लिए संदर्भ रहा।
+- Alexis Brignoni के **DLEAPP** ने AnyDesk lab logs उनके अपेक्षित परिणामों और मापे गए encodings और clocks के
+  साथ प्रदान किए। **Plaso** के TeamViewer parsers और test files, Synacktiv का लेख *Legitimate RATs*, DFIR
+  Artifact Museum में उसके lab logs के अंशों के साथ, और Fox-IT के **dissect.target** remote access plugins
+  AnyDesk, TeamViewer, Splashtop और RustDesk logs के लिए संदर्भ रहे। Ransomware हमलों में दुरुपयोग किए गए
+  वैध tools पर JPCERT/CC और Trend Micro के JSAC 2023 विश्लेषण ने एक Japanese computer पर Atera का command
+  log दिखाया।
 - ANSSI का **bmc-tools** और इस format पर उसका CERT-FR bulletin, BSI का **RdpCacheStitcher**,
   **Velociraptor** का RDPCache artifact और **dissect.target** का RDP cache plugin, **FreeRDP** के
   persistent bitmap cache और interleaved RLE decoder के साथ, RDP bitmap caches के लिए संदर्भ रहे।

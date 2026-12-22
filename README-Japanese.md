@@ -160,6 +160,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | アーティファクト | 種類 |
 | --- | --- |
 | **リモートアクセス（ユーザー側）** (`NTUSER.DAT`) — ユーザーが Remote Desktop、PuTTY、WinSCP で接続したコンピュータ、使用アカウント、承認した SSH ホスト鍵とフィンガープリント、割り当てたドライブと共有。 | Registry |
+| **リモートアクセスツールのログ** (AnyDesk の `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、TeamViewer の `Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、Splashtop の `SPLog.txt`、`FTCLog.txt`、RustDesk のログ、Atera の `Packages\AgentPackage*\log.txt`、ScreenConnect の `user.config`) — 接続相手の ID、名前、アドレス、接続の承認方法、セッションの要求と終了、ファイル転送、AnyDesk のコマンドライン、Atera で実行されたコマンドとその出力、ScreenConnect の中継サーバー。各時刻を書かれたとおりに残し、UTC への変換の根拠も記録します。 | File |
 | **ユーザーアクセスログ (UAL)** (`Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb`) — Windows Server の役割（ファイル共有、Active Directory、DHCP、IIS など）を使用したクライアントのアドレスとアカウント、日ごとの要求回数。 | ESE |
 | **Active Directory のグループ ポリシー** (`ntds.dit`) — ドメインコントローラーの GPO と属性ごとの変更日時、リンク、アクセス許可、WMI フィルター、適用されるユーザーとコンピュータです。SYSVOL や各コンピュータが適用した内容と照合します。 | ESE |
 | **RDP ビットマップキャッシュ** (`Cache????.bin`、`bcache*.bmc`) — ユーザーがリモートデスクトップクライアントで見たリモート画面のタイル。RdpCacheStitcher 用の画像と、キャッシュファイルごとのコラージュ画像として保存します。Windows XP の圧縮タイルにも対応します。 | File |

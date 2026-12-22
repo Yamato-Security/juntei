@@ -749,7 +749,9 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
             "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
             "iis" | "networks" => "NetworkActivity",
-            "gpo-analysis" | "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
+            "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
+                "LateralMovement"
+            }
             "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => {
                 "Persistence"
             }
@@ -818,6 +820,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "powershell-history"
             | "rdp-cache"
             | "recycle-bin" => ("parse-file", artifact),
+            "remote-access-logs" => ("parse-file", "remote-access"),
             "registry" => ("parse-registry", "read"),
             "registry-group-policy" => ("parse-registry", "group-policy"),
             "appcompat" => ("parse-registry", "app-compat"),
@@ -1169,7 +1172,7 @@ fn auto_parse_csv_json_and_jsonl_export_the_same_native_siem_records() {
                     .iter()
                     .filter(|task| task["Purpose"] == "json_timeline")
                     .count(),
-                54
+                55
             );
             assert!(
                 output
@@ -1315,7 +1318,7 @@ fn auto_parse_csv_manifest_includes_failed_and_skipped_tasks() {
     ]);
     assert_eq!(r.code, 1, "stdout:\n{}\nstderr:\n{}", r.stdout, r.stderr);
     let (_, tasks) = csv_rows(&output.join("manifest.csv"));
-    assert_eq!(tasks.len(), 108);
+    assert_eq!(tasks.len(), 110);
     assert!(tasks.iter().any(|task| task["Status"] == "skipped"));
     let failed = tasks
         .iter()

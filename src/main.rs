@@ -51,6 +51,7 @@ mod progress;
 mod rdp_cache;
 mod recycle_bin;
 mod registry;
+mod remote_access;
 mod secure_sds;
 mod security_descriptor;
 mod shimcache;
@@ -391,6 +392,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = recycle_bin::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::RemoteAccess(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = remote_access::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

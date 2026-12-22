@@ -24,6 +24,7 @@
 | PowerShell PSReadLine 기록 | `parse-file powershell-history` | 저장된 명령줄, 사용자, 호스트 및 소스 줄 번호 | 명령별 타임스탬프 없음. 파일 수정 시각은 메타데이터일 뿐임 |
 | RDP 비트맵 캐시(`Cache????.bin`, `bcache*.bmc`) | `parse-file rdp-cache` | 사용자가 원격 데스크톱 클라이언트로 본 원격 화면의 타일. 이미지와 캐시 파일별 콜라주로 저장됨 | 시간이나 컴퓨터 이름이 없음. 하나의 캐시에 여러 세션이 섞여 있음. 타일은 화면 전체가 아니라 화면의 조각임 |
 | 휴지통(`$I` 파일, INFO2) | `parse-file recycle-bin` | 사용자가 휴지통으로 삭제한 항목: 원래 경로, 크기, 삭제 시각, 사용자, 삭제된 콘텐츠가 아직 남아 있는지 여부 | Shift+Delete와 대부분의 프로그램은 휴지통을 거치지 않음, 휴지통을 비우면 `$I` 파일이 삭제됨(INFO2는 표시된 레코드를 유지함) |
+| 원격 액세스 도구 로그(AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, ScreenConnect) | `parse-file remote-access` | 상대방의 ID, 이름, 주소가 포함된 연결, 각 연결의 승인 방식, 세션 시작과 종료, 파일 전송, AnyDesk 명령줄, Atera로 실행한 명령과 그 출력, ScreenConnect 릴레이 | 연결 레코드로는 상대편에 누가 있었는지, 무엇을 했는지 알 수 없습니다. 도구와 로그마다 시계가 다릅니다 |
 | ShimCache | `parse-registry shimcache` | 과거 실행 파일 경로와 호환성 검사 | 종료될 때까지 캐시가 플러시되지 않을 수 있음, 엔트리만으로는 실행이 아님 |
 | Defender 탐지 기록 | `parse-file defender-history` | 격리되지 않은 것을 포함한 모든 탐지: 위협, 상태, 사용자, 프로세스, 리소스, 해시 | 탐지는 제품의 판정이며, 위협이 실행되었거나 제거되었다는 증명이 아님 |
 | Defender 격리 데이터 | `parse-file defender-quarantine` | 탐지, 원래 경로, 해시, 다운로드 출처, 복구된 바이트 | 탐지 이름은 제품의 판정임, 추출은 위험함 |

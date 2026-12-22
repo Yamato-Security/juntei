@@ -258,6 +258,20 @@ fork mantido do crate
 pelas ferramentas de teste do analisador é decodificada de forma consistente pelo leitor de quarentena independente do
 `dissect.target`.
 
+## Logs de ferramentas de acesso remoto { #remote-access-tool-logs }
+
+O `parse-file remote-access` lê por conta própria os logs de texto das ferramentas. O AnyDesk 9.8.3 no
+Windows 11 e o AnyDesk 8.1.0 no Ubuntu, dos dados de laboratório do DLEAPP, produziram todas as linhas de
+conexão, linhas de transferência e eventos de rastreamento que o DLEAPP espera, nas mesmas linhas e com os
+mesmos horários; apenas duas linhas de comando diferem, pelo espaço final que o Juntei remove. As listas de
+conexões do TeamViewer 15.50.5, dos arquivos de teste do plaso, produziram os valores do plaso, e o log
+produziu as 1.013 entradas do plaso; convertida com o deslocamento das linhas `Start:` do log, a sessão do
+log coincide com o início e o fim da conexão de entrada. Os testes também comparam a lista de conexões do
+AnyDesk com os logs de rastreamento das mesmas solicitações. Não foram encontrados arquivos reais do
+Atera nem do ScreenConnect com licença de uso: os testes deles usam arquivos escritos a partir das linhas
+publicadas pela Synacktiv, pelo JPCERT/CC e pela Trend Micro (Atera) e a partir do formato de
+configurações do .NET (ScreenConnect).
+
 ## Artefatos derivados do Registro { #registry-derived-artifacts }
 
 O [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) é comparado com o

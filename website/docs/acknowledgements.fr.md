@@ -76,6 +76,13 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   fourni ses bases de données de test publiques.
 - **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` et INFO2 de la Corbeille, avec la
   documentation **dtformats** de libyal sur ces deux formats.
+- **DLEAPP** d'Alexis Brignoni a fourni des journaux de laboratoire AnyDesk avec leurs résultats attendus, ainsi que des
+  mesures des encodages et des horloges. Les parseurs TeamViewer et les fichiers de test de **Plaso**, l'article
+  *Legitimate RATs* de Synacktiv, avec les extraits de ses journaux de laboratoire dans le DFIR Artifact Museum, et les
+  plugins d'accès à distance de **dissect.target** de Fox-IT ont servi de références pour les journaux d'AnyDesk, de
+  TeamViewer, de Splashtop et de RustDesk. L'analyse de JPCERT/CC et de Trend Micro présentée à la JSAC 2023 sur les
+  outils légitimes détournés lors d'attaques par rançongiciel a montré le journal de commandes d'Atera sur un
+  ordinateur japonais.
 - **bmc-tools** de l'ANSSI et son bulletin du CERT-FR sur le format, **RdpCacheStitcher** du BSI, l'artefact RDPCache
   de **Velociraptor** et le plugin de cache RDP de **dissect.target** ont servi de références pour les caches bitmap
   RDP, avec le cache bitmap persistant et le décodeur RLE entrelacé de **FreeRDP**.

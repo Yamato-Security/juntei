@@ -833,6 +833,18 @@ pub enum FileCommands {
         disable_version_flag = true
     )]
     RecycleBin(RecycleBinOptions),
+
+    /// Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+    #[command(
+        name = "remote-access",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file remote-access <INPUT> [OPTIONS]\n\nRead connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,\nConnections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),\nthe logs in a RustDesk folder, Atera's package logs (Packages\\AgentPackage*\\log.txt) and a
+ScreenConnect client's user.config.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    RemoteAccess(RemoteAccessOptions),
 }
 
 /// What `auto-parse` writes.
@@ -2553,6 +2565,59 @@ pub struct DefenderHistoryOptions {
 impl DefenderHistoryOptions {
     pub fn output_type(&self) -> DefenderHistoryOutputType {
         self.output_type.unwrap_or(DefenderHistoryOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file remote-access` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RemoteAccessOutputType {
+    /// One row per event (and per line with --all-lines)
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct RemoteAccessOptions {
+    /// Directory to search recursively for AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Include every log line, not only connections, sessions, addresses and file transfers
+    #[arg(help_heading = Some("Input"), short = 'a', long = "all-lines", display_order = 102)]
+    pub all_lines: bool,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<RemoteAccessOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl RemoteAccessOptions {
+    pub fn output_type(&self) -> RemoteAccessOutputType {
+        self.output_type.unwrap_or(RemoteAccessOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.

@@ -253,6 +253,18 @@ Sootmark के [defender](https://github.com/Sootmark/defender) crate का �
 Parser के test tooling द्वारा Defender के format में लिखा गया quarantine folder स्वतंत्र
 `dissect.target` quarantine reader द्वारा सुसंगत रूप से decode किया जाता है।
 
+## रिमोट एक्सेस टूल लॉग { #remote-access-tool-logs }
+
+`parse-file remote-access` tools के text logs को स्वयं पढ़ता है। DLEAPP के lab data से Windows 11 पर AnyDesk
+9.8.3 और Ubuntu पर AnyDesk 8.1.0 ने वे सभी connection rows, transfer rows और trace events दिए जिनकी DLEAPP
+अपेक्षा करता है, उन्हीं lines और समयों पर; केवल दो command lines अलग हैं, उस trailing space के कारण जिसे
+Juntei हटा देता है। plaso की test files से TeamViewer 15.50.5 की connection lists ने plaso की values दीं, और
+उसके log ने plaso की 1,013 entries दीं; उसकी `Start:` lines के offset से convert करने पर log का session
+incoming connection की शुरुआत और अंत से मेल खाता है। Tests एक ही requests के लिए AnyDesk की connection list की
+तुलना उसके traces से भी करते हैं। Licensed असली Atera या ScreenConnect files नहीं मिलीं: उनके tests ऐसी files
+का उपयोग करते हैं जो Synacktiv, JPCERT/CC और Trend Micro द्वारा प्रकाशित lines (Atera) और .NET के settings
+format (ScreenConnect) से लिखी गईं।
+
 ## Registry से प्राप्त आर्टिफ़ैक्ट { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) की तुलना

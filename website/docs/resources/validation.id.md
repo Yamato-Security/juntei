@@ -264,6 +264,18 @@ fork yang dikelola dari crate
 Defender oleh tooling pengujian parser didekode secara konsisten oleh pembaca karantina
 `dissect.target` yang independen.
 
+## Log alat akses jarak jauh { #remote-access-tool-logs }
+
+`parse-file remote-access` membaca sendiri log teks milik alat-alat tersebut. AnyDesk 9.8.3 di Windows 11 dan
+AnyDesk 8.1.0 di Ubuntu, dari data lab DLEAPP, menghasilkan setiap baris koneksi, baris transfer, dan peristiwa
+trace yang diharapkan DLEAPP, pada baris dan waktu yang sama; hanya dua baris perintah yang berbeda, karena spasi
+di akhir yang dihapus Juntei. Daftar koneksi TeamViewer 15.50.5, dari berkas uji plaso, menghasilkan nilai yang
+sama dengan plaso, dan log-nya menghasilkan 1.013 entri seperti plaso; setelah dikonversi dengan offset dari baris
+`Start:`-nya, sesi dalam log cocok dengan waktu mulai dan selesai koneksi masuk. Pengujian juga memeriksa daftar
+koneksi AnyDesk terhadap trace-nya untuk permintaan yang sama. Tidak ditemukan berkas Atera atau ScreenConnect
+asli yang berlisensi: pengujiannya memakai berkas yang ditulis dari baris-baris yang dipublikasikan Synacktiv,
+JPCERT/CC, dan Trend Micro (Atera) serta dari format pengaturan .NET (ScreenConnect).
+
 ## Artefak turunan registry { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) dibandingkan dengan

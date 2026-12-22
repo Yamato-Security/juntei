@@ -273,6 +273,19 @@ Sootmark'ın [defender](https://github.com/Sootmark/defender) crate'inin sürdü
 Ayrıştırıcının test araçları tarafından Defender biçiminde yazılan bir karantina klasörünün kodu,
 bağımsız `dissect.target` karantina okuyucusu tarafından tutarlı biçimde çözülür.
 
+## Uzaktan erişim aracı günlükleri { #remote-access-tool-logs }
+
+`parse-file remote-access`, araçların metin günlüklerini kendisi okur. DLEAPP'in laboratuvar
+verilerinden Windows 11'de AnyDesk 9.8.3 ve Ubuntu'da AnyDesk 8.1.0, DLEAPP'in beklediği her bağlantı
+satırını, aktarım satırını ve izleme olayını aynı satırlarda ve aynı zamanlarla verdi; yalnızca iki
+komut satırı, Juntei'nin kaldırdığı sondaki boşluk kadar farklıdır. plaso'nun test dosyalarındaki
+TeamViewer 15.50.5 bağlantı listeleri plaso'nun değerlerini, günlüğü ise plaso'nun 1.013 girdisini
+verdi; günlükteki oturum, `Start:` satırlarının ofsetiyle dönüştürüldüğünde gelen bağlantının başlangıcı
+ve bitişiyle eşleşir. Testler ayrıca AnyDesk'in bağlantı listesini aynı istekler için izleme
+günlükleriyle karşılaştırır. Lisansı kullanıma uygun gerçek Atera veya ScreenConnect dosyası
+bulunamadı: bunların testleri, Synacktiv, JPCERT/CC ve Trend Micro'nun yayımladığı satırlardan (Atera) ve
+.NET'in ayar biçiminden (ScreenConnect) yazılmış dosyalar kullanır.
+
 ## Kayıt defterinden türetilen artefaktlar { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser); ayrılmış anahtarlar,

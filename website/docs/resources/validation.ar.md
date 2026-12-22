@@ -254,6 +254,17 @@ Windows 10 والإصدارات الأحدث الأخرى، لا تحتوي إل
 `dissect.target` ترميز مجلد حجر كتبته أدوات اختبار المحلل بتنسيق Defender
 بشكل متسق.
 
+## سجلات أدوات الوصول عن بُعد { #remote-access-tool-logs }
+
+يقرأ `parse-file remote-access` السجلات النصية للأدوات بنفسه. وقد أعطى AnyDesk 9.8.3 على Windows 11
+وAnyDesk 8.1.0 على Ubuntu، من بيانات مختبر DLEAPP، كل صف اتصال وصف نقل وحدث تتبع يتوقعه DLEAPP، في
+الأسطر والأوقات نفسها؛ ولا يختلف سوى سطري أوامر، بالمسافة اللاحقة التي يزيلها Juntei. وأعطت قائمتا
+الاتصالات في TeamViewer 15.50.5، من ملفات اختبار plaso، قيم plaso، وأعطى سجله إدخالات plaso البالغة
+1,013 إدخالًا؛ وبعد التحويل بإزاحة أسطر `Start:` فيه، تطابق جلسة السجل بداية الاتصال الوارد ونهايته.
+وتتحقق الاختبارات أيضًا من قائمة اتصالات AnyDesk مقابل سجلات تتبعه للطلبات نفسها. ولم يُعثر على ملفات
+حقيقية من Atera أو ScreenConnect مرخّصة للاستخدام: لذا تستخدم اختباراتهما ملفات كُتبت من الأسطر التي
+نشرتها Synacktiv وJPCERT/CC وTrend Micro ‏(Atera) ومن تنسيق إعدادات .NET ‏(ScreenConnect).
+
 ## الآثار الرقمية المستمدة من سجل Windows { #registry-derived-artifacts }
 
 يُقارن [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) مع
