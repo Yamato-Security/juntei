@@ -689,6 +689,55 @@ pub(super) fn pca(b: &mut Builder<'_, '_>) {
     b.named(&["Time"], label, role, true);
 }
 
+/// CryptoAPI's URL cache (`parse-file cryptnet-url-cache`): each entry at its last sync time,
+/// when Windows last downloaded or revalidated the URL (UTC). The other times describe the
+/// server's file (Last-Modified) or the CRL or OCSP response (this and next update), not activity
+/// on this computer, so they stay in Details. A Content file without a MetaData file has no time.
+pub(super) fn cryptnet_url_cache(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Host",
+        "Package",
+        "ObjectType",
+        "ContentKind",
+        "ContentSize",
+        "MD5",
+        "SHA1",
+        "SHA256",
+        "ETag",
+        "LastModified",
+        "MaxAge",
+        "ResponseType",
+        "ResponseFlags",
+        "ThisUpdate",
+        "NextUpdate",
+        "PublishTime",
+        "PreFetchStatus",
+        "ExpireTime",
+        "FlushExemptSeconds",
+        "ProxyID",
+        "NameMatchesURL",
+        "ContentFile",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.user = text(b.value, &["Profile"]);
+    b.path = text(b.value, &["URL"]);
+    b.id = format!("CryptnetUrlCache:{}", b.source);
+    b.named(
+        &["LastSyncTime"],
+        "CryptnetUrlCache download or revalidation",
+        "download_activity",
+        true,
+    );
+}
+
 /// PowerShell transcripts (`parse-file powershell-transcript`): each session's start and end, and
 /// each command at the start time PowerShell wrote for it. The times are the computer's local
 /// time without an offset, so they need `--assume-offset`. A command without a start time (no

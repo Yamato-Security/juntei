@@ -77,7 +77,7 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-        "iis" | "networks" => "NetworkActivity",
+        "cryptnet-url-cache" | "iis" | "networks" => "NetworkActivity",
         // Group Policy pushes settings, tasks and scripts from a domain controller to every
         // computer in scope: like remote access, it is how actions reach other computers.
         "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
@@ -134,6 +134,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "powershell-history" => "PowerShellHistory",
         "powershell-transcript" => "PowerShellTranscripts",
         "pca" => "PCA",
+        "cryptnet-url-cache" => "CryptnetUrlCache",
         "prefetch" => "Prefetch",
         "prefetch-timeline" => "PrefetchTimeline",
         "recentdocs" => "Registry-RecentDocs",
@@ -1760,6 +1761,12 @@ fn build_tasks(
         );
         add("pca", &["parse-file", "pca"], OutputShape::File, &[]);
         add(
+            "cryptnet-url-cache",
+            &["parse-file", "cryptnet-url-cache"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "shimcache",
             &["parse-registry", "shimcache"],
             OutputShape::File,
@@ -2096,6 +2103,9 @@ impl InputInventory {
             }
             if crate::pca::is_log_path(&path) {
                 found.add_size("pca", size);
+            }
+            if crate::cryptnet_url_cache::is_cache_path(&path) {
+                found.add_size("cryptnet-url-cache", size);
             }
             if crate::i30::is_i30_file(&path) {
                 found.add_size("i30", size);
@@ -3188,6 +3198,8 @@ mod tests {
         }
         assert_eq!(artifact_category("pca"), "ProcessExecution");
         assert_eq!(artifact_filename("pca"), "PCA");
+        assert_eq!(artifact_category("cryptnet-url-cache"), "NetworkActivity");
+        assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");
         assert_eq!(artifact_filename("powershell-history"), "PowerShellHistory");
         assert_eq!(artifact_category("powershell-transcript"), "ShellHistory");
