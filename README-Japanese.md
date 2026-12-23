@@ -210,6 +210,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 
 | アーティファクト | 種類 |
 | --- | --- |
+| **CryptnetUrlCache** (`CryptnetUrlCache\MetaData`、`Content`) — CryptoAPI と `certutil -urlcache` がダウンロードした URL。それぞれの最終同期時刻、HTTP 応答の詳細、コンテンツのハッシュと種類も記録します。 | File |
 | **IIS W3C と HTTPERR のログ** — サイトへのリクエスト、HTTP.sys のエラー、任意の Sigma 検知結果と元の行番号。 | File |
 | **ネットワーク** (`SOFTWARE`、`SYSTEM`) — 接続したネットワークと UTC の初回・最終接続時刻、ゲートウェイの MAC アドレス、DNS サフィックス、インターフェースと DHCP リース、共有、ポートプロキシ、永続ルート。 | Registry |
 
