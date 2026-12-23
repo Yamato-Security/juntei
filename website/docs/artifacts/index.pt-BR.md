@@ -24,6 +24,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Quais programas e arquivos um usuário abriu, e por quanto tempo os programas ficaram em uso? | [Linha do tempo do Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Um programa transferiu uma grande quantidade de dados? | [SRUM](srum.md) | Telemetria de firewall, proxy, DNS, pacotes ou EDR |
 | Quais sites um usuário visitou, e o que ele baixou? | [Navegadores web](browser.md), [Internet Explorer e Edge legado](webcache.md) | Logs de proxy e DNS, `$MFT` e Diário USN, Defender, SRUM |
+| O que o `certutil` ou o Windows baixou por URL, e o arquivo ainda está no cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de criação de processos, logs de proxy e DNS, `$MFT` e Diário USN |
 | Com quem um usuário trocou e-mails, e o que estava anexado? | [Outlook](outlook.md) | Logs de servidores e gateways de e-mail, `$MFT` e Diário USN, Defender, LNK e Jump Lists |
 | Quais clientes e contas usaram este servidor, e em quais dias? | [Registro de acesso do usuário (UAL)](ual.md) | Logs de eventos Security, logs de SMB e RDP, logs de firewall |
 | Quem se conectou com AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ou ScreenConnect, de onde, e o que transferiu ou executou? | [Logs de ferramentas de acesso remoto](remote-access-logs.md) | Eventos de criação de serviço e de logon, [Prefetch](prefetch.md), [Amcache](amcache.md), logs de firewall e de proxy |

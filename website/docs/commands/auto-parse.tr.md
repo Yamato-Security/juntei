@@ -317,6 +317,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -411,7 +413,7 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 | `FileAndFolderOpening` | Jump Lists, LNK kısayolları, Microsoft Office, MRU listeleri, Aç ve Farklı Kaydet iletişim kutuları, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Geri Dönüşüm Kutusu, ShimCache, Windows Search dizini |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | Ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar; SRUM bağlantıları, trafik ve anında iletme bildirimleri |
+| `NetworkActivity` | CryptoAPI'nin URL önbelleği (`certutil -urlcache` indirmeleri, CRL'ler ve OCSP yanıtları); ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar; SRUM bağlantıları, trafik ve anında iletme bildirimleri |
 | `LateralMovement` | Kullanıcıların giden Uzak Masaüstü, PuTTY ve WinSCP bağlantıları, eşlenmiş sürücüler ve paylaşımlar; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ve ScreenConnect günlükleri; RDP bitmap önbellekleri (uzak ekranların karoları); Kullanıcı Erişim Günlüğü (bir sunucunun rollerinin istemcileri); bir etki alanı denetleyicisinin `ntds.dit` veritabanından ve SYSVOL'dan Grup İlkesi |
 | `Persistence` | Önyükleme yapılandırması (BCD), kayıt defteri otomatik başlatmaları, hizmetler, TaskCache |
 | `ProcessExecution` | Uygulama uyumluluğu, BAM ve DAM, FeatureUsage ve sabitlenmiş öğeler, MuiCache, Prefetch, Prefetch zaman çizelgesi, SRUM uygulama/CPU etkinliği, UserAssist, Windows Zaman Çizelgesi (`ActivitiesCache.db`) |
@@ -435,6 +437,7 @@ dizini oluşturulmaz.
 Varsayılan CSV dosya adları şunlardır: `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
+`CryptnetUrlCache.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` ve `ActivitiesCache.csv`. Kayıt defterinden türetilen tablolar `Registry-` önekini kullanır; buna

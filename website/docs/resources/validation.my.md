@@ -16,6 +16,14 @@ Juntei သည် Security Ronin ၏
 [output စာတမ်း](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 သည် executable၊ device၊ finding နှင့် summary field တိုင်းကို သတ်မှတ်ပါသည်။
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` သည် Microsoft က `wincrypt.h` တွင် မှတ်တမ်းပြုထားသော structure များအတိုင်း ဖိုင်များကို
+ကိုယ်တိုင် ဖတ်ပါသည်။ ဤဖိုင်များ ပါဝင်သော အများသုံး collection မရှိသောကြောင့် စမ်းသပ်မှုများတွင် synthetic cache များကို
+အသုံးပြုပါသည်။ AbdulRhman Alfaifi ၏ [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)
+သည် ၎င်းဖတ်နိုင်သော entry တိုင်းမှ တူညီသော URL၊ နောက်ဆုံး sync အချိန်၊ Last-Modified အချိန်၊ content အရွယ်အစား၊ ETag
+နှင့် Content MD5 တို့ကို ဖတ်ပါသည်။ Layout ကို အများသုံး မဟုတ်သော တကယ့် cache များနှင့်လည်း တိုက်စစ်ထားပါသည်။
+
 ## ပင်မဖိုင်ဇယား { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ၏ mft crate သည် Omer

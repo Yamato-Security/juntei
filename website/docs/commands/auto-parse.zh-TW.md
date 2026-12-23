@@ -307,6 +307,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -401,7 +403,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
 | `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
-| `NetworkActivity` | 網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知 |
+| `NetworkActivity` | CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知 |
 | `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則 |
 | `Persistence` | 開機設定（BCD）、登錄自動啟動項目、服務、TaskCache |
 | `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
@@ -424,6 +426,7 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 預設的 CSV 檔名為 `Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、
 `I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、
 `PCA.csv`、
+`CryptnetUrlCache.csv`、
 `Registry-SecuritySettings.csv`、
 `PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv` 以及
 `ActivitiesCache.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括

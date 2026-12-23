@@ -24,6 +24,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | उपयोगकर्ता ने कौन-से programs और files खोले, और programs कितनी देर उपयोग में रहे? | [Windows टाइमलाइन](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | क्या किसी प्रोग्राम ने बड़ी मात्रा में data transfer किया? | [SRUM](srum.md) | Firewall, proxy, DNS, packet या EDR telemetry |
 | उपयोगकर्ता ने किन websites पर visit किया, और क्या download किया? | [वेब ब्राउज़र](browser.md), [Internet Explorer और लेगेसी Edge](webcache.md) | Proxy और DNS logs, `$MFT` और USN Journal, Defender, SRUM |
+| `certutil` या Windows ने URL से क्या download किया, और क्या वह file अब भी cache में है? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy और DNS logs, `$MFT` और USN Journal |
 | उपयोगकर्ता ने किसके साथ e-mail का आदान-प्रदान किया, और उनके साथ क्या attach था? | [Outlook](outlook.md) | Mail server और gateway logs, `$MFT` और USN Journal, Defender, LNK और Jump Lists |
 | किन clients और accounts ने इस server का उपयोग किया, और किन दिनों में? | [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](ual.md) | Security event logs, SMB और RDP logs, firewall logs |
 | AnyDesk, TeamViewer, Splashtop, RustDesk, Atera या ScreenConnect से किसने connect किया, कहाँ से, और क्या transfer किया या चलाया? | [रिमोट एक्सेस टूल लॉग](remote-access-logs.md) | Service creation और logon events, [Prefetch](prefetch.md), [Amcache](amcache.md), firewall और proxy logs |

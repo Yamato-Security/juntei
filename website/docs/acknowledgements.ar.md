@@ -75,6 +75,8 @@
   والمكوّن الإضافي activitiescache في **dissect.target** مراجع لقاعدة بيانات المخطط الزمني لـ Windows،
   وقدّم Plaso وdissect.database قراءات مستقلة؛ وأتاح DFIR Artifact Museum قواعد بيانات الاختبار العامة
   الخاصة به.
+- كانت أداة **CryptnetURLCacheParser** من AbdulRhman Alfaifi وتوثيق Microsoft لبنى ذاكرة التخزين المؤقت
+  لعناوين URL في `wincrypt.h` مراجعَ لـ CryptnetUrlCache.
 - كانت مقالة Andrew Rathbun على AboutDFIR وأداته **PCAParser**، وأبحاث **Sygnia**، ومحللات PCA في
   **Plaso** مراجعَ لسجلات مساعد توافق البرامج؛ وأتاح DFIR Artifact Museum ملفات عامة.
 - كان محلل نصوص جلسات PowerShell في **Plaso** ونصوص جلسات الاختبار الإنجليزية والألمانية الخاصة به مراجعَ لنصوص جلسات PowerShell، إلى جانب الشيفرة المصدرية لـ PowerShell التي تكتبها.

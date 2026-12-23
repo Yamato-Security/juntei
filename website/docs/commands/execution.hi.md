@@ -1,6 +1,6 @@
 # फ़ाइल कमांड { #file-commands }
 
-`parse-file` आर्टिफ़ैक्ट-विशिष्ट फ़ाइलों को संभालता है: Prefetch, शॉर्टकट, Jump Lists, Defender
+`parse-file` आर्टिफ़ैक्ट-विशिष्ट फ़ाइलों को संभालता है: Prefetch, शॉर्टकट, Jump Lists, CryptoAPI का URL cache, Defender
 पहचान इतिहास, logs और क्वारंटीन, PowerShell इतिहास और ट्रांसक्रिप्ट, Outlook की PST, OST, MSG और OFT फ़ाइलें, रीसायकल बिन की index फ़ाइलें, और AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect के logs। Automatic Jump Lists एक compound-file
 container का उपयोग करती हैं; custom Jump Lists एक अलग binary layout का उपयोग करती हैं। दोनों एक ही
 आर्टिफ़ैक्ट command के अंतर्गत आती हैं।
@@ -15,6 +15,7 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
+  cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
@@ -35,6 +36,44 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file cryptnet-url-cache <INPUT> [OPTIONS]
+
+Read the MetaData and Content files of each CryptnetUrlCache folder: the URL, last sync time and HTTP
+response details of everything CryptoAPI and certutil -urlcache downloaded, with the content's hashes.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CryptnetUrlCache folders
+  -f, --file <FILE>      File path to one MetaData file (its Content file is read from ..\Content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file cryptnet-url-cache -d evidence/ -o cryptnet-url-cache.csv
+juntei parse-file cryptnet-url-cache -f CryptnetUrlCache/MetaData/42144B09D3FB4C625C8B9515846C4CD0 -t jsonl
+```
+
+हर cache entry के लिए एक record, URL, उसके last sync time (UTC), server की response details और content के
+kind और hashes के साथ। सारांश उन downloads को सूचीबद्ध करता है जो certificate data नहीं हैं, जैसे
+`certutil -urlcache` से लाई गई कोई file। [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) देखें।
 
 ## `parse-file defender-history` { #parse-file-defender-history }
 

@@ -77,6 +77,8 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
   Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
   publiknya.
+- **CryptnetURLCacheParser** milik AbdulRhman Alfaifi dan dokumentasi Microsoft tentang struktur cache URL
+  `wincrypt.h` menjadi referensi untuk CryptnetUrlCache.
 - Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik
   **Plaso** menjadi referensi untuk log Program Compatibility Assistant; DFIR Artifact Museum menyediakan
   berkas publik.

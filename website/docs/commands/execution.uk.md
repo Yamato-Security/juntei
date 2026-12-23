@@ -1,6 +1,6 @@
 # Команди для файлів { #file-commands }
 
-`parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, історію виявлень, журнали й карантин Defender, історію й транскрипти PowerShell,
+`parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, кеш URL-адрес CryptoAPI, історію виявлень, журнали й карантин Defender, історію й транскрипти PowerShell,
 файли PST, OST, MSG і OFT Outlook, індексні файли кошика, а також журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect. Автоматичні Jump Lists використовують контейнер складеного
 файлу (compound file); користувацькі Jump Lists мають інший двійковий формат. Обидва типи належать
 до тієї самої команди артефакту.
@@ -15,6 +15,7 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
+  cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
@@ -35,6 +36,45 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file cryptnet-url-cache <INPUT> [OPTIONS]
+
+Read the MetaData and Content files of each CryptnetUrlCache folder: the URL, last sync time and HTTP
+response details of everything CryptoAPI and certutil -urlcache downloaded, with the content's hashes.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CryptnetUrlCache folders
+  -f, --file <FILE>      File path to one MetaData file (its Content file is read from ..\Content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file cryptnet-url-cache -d evidence/ -o cryptnet-url-cache.csv
+juntei parse-file cryptnet-url-cache -f CryptnetUrlCache/MetaData/42144B09D3FB4C625C8B9515846C4CD0 -t jsonl
+```
+
+Один запис на кожен запис кешу з URL, часом його останньої синхронізації (UTC), подробицями відповіді
+сервера, а також видом і хешами вмісту. Підсумок перелічує завантаження, які не є даними сертифікатів,
+як-от файл, отриманий командою `certutil -urlcache`. Див.
+[CryptnetUrlCache](../artifacts/cryptnet-url-cache.md).
 
 ## `parse-file defender-history` { #parse-file-defender-history }
 

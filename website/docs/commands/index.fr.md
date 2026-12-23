@@ -38,6 +38,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 
 | Commande | Artefact d'entrée | Guide détaillé |
 |---|---|---|
+| `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` et `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Historique des détections Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Journaux de protection Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Arborescence ou entrée de quarantaine Defender | [Quarantaine Defender](../artifacts/defender-quarantine.md) |

@@ -23,6 +23,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 使用者開啟了哪些程式與檔案，這些程式又使用了多久？ | [Windows 時間軸](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
 | 是否有程式傳輸了大量資料？ | [SRUM](srum.md) | 防火牆、Proxy、DNS、封包或 EDR 遙測資料 |
 | 使用者造訪了哪些網站，又下載了什麼？ | [網頁瀏覽器](browser.md)、[Internet Explorer 與舊版 Edge](webcache.md) | Proxy 與 DNS 記錄、`$MFT` 與 USN Journal、Defender、SRUM |
+| `certutil` 或 Windows 依 URL 下載了什麼，該檔案是否仍在快取中？ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)、處理程序建立事件、Proxy 與 DNS 記錄、`$MFT` 與 USN Journal |
 | 使用者與誰往來電子郵件，又附加了什麼？ | [Outlook](outlook.md) | 郵件伺服器與閘道記錄、`$MFT` 與 USN Journal、Defender、LNK 與 Jump Lists |
 | 哪些用戶端與帳戶使用過這台伺服器，又是在哪幾天？ | [使用者存取記錄 (UAL)](ual.md) | Security 事件記錄、SMB 與 RDP 記錄、防火牆記錄 |
 | 誰透過 AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 或 ScreenConnect 連線、從哪裡連線，又傳輸或執行了什麼？ | [遠端存取工具記錄檔](remote-access-logs.md) | 服務建立與登入事件、[Prefetch](prefetch.md)、[Amcache](amcache.md)、防火牆與 Proxy 記錄 |

@@ -16,6 +16,15 @@ Security Ronin के
 [output documentation](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 हर executable, device, finding और summary field को परिभाषित करता है।
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` files को स्वयं पढ़ता है, उन structures के अनुसार जिन्हें Microsoft ने
+`wincrypt.h` में document किया है। किसी भी सार्वजनिक collection में ये files नहीं हैं, इसलिए tests
+synthetic caches का उपयोग करते हैं। AbdulRhman Alfaifi का
+[CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) हर उस entry से, जिसे
+वह पढ़ सकता है, वही URL, last sync time, Last-Modified time, content size, ETag और Content MD5 पढ़ता है।
+Layout को ऐसे वास्तविक caches पर भी जाँचा गया जो सार्वजनिक नहीं हैं।
+
 ## मास्टर फ़ाइल टेबल { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) का mft crate Omer

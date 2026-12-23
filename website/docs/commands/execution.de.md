@@ -1,6 +1,6 @@
 # Dateibefehle { #file-commands }
 
-`parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, Verknüpfungen, Jump Lists, den Defender-Erkennungsverlauf, die Defender-Protokolle und die Defender-Quarantäne,
+`parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, Verknüpfungen, Jump Lists, den URL-Cache von CryptoAPI, den Defender-Erkennungsverlauf, die Defender-Protokolle und die Defender-Quarantäne,
 den PowerShell-Verlauf und die PowerShell-Transkripte,
 die PST-, OST-, MSG- und OFT-Dateien von Outlook, die Indexdateien des Papierkorbs sowie die Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect. Automatische Jump Lists verwenden einen Compound-File-Container; benutzerdefinierte Jump Lists verwenden ein anderes
 binäres Layout. Beide gehören zum selben Artefaktbefehl.
@@ -15,6 +15,7 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
+  cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
@@ -35,6 +36,45 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file cryptnet-url-cache <INPUT> [OPTIONS]
+
+Read the MetaData and Content files of each CryptnetUrlCache folder: the URL, last sync time and HTTP
+response details of everything CryptoAPI and certutil -urlcache downloaded, with the content's hashes.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CryptnetUrlCache folders
+  -f, --file <FILE>      File path to one MetaData file (its Content file is read from ..\Content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file cryptnet-url-cache -d evidence/ -o cryptnet-url-cache.csv
+juntei parse-file cryptnet-url-cache -f CryptnetUrlCache/MetaData/42144B09D3FB4C625C8B9515846C4CD0 -t jsonl
+```
+
+Ein Datensatz pro Cache-Eintrag, mit der URL, ihrer letzten Synchronisierungszeit (UTC), den Details der
+Serverantwort sowie der Art und den Hashes des Inhalts. Die Zusammenfassung listet Downloads auf, die keine
+Zertifikatsdaten sind, etwa eine mit `certutil -urlcache` abgerufene Datei. Siehe
+[CryptnetUrlCache](../artifacts/cryptnet-url-cache.md).
 
 ## `parse-file defender-history` { #parse-file-defender-history }
 

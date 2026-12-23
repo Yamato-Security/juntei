@@ -16,6 +16,14 @@
 [توثيق الإخراج](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md) الخاص به
 كل حقل من حقول الملفات التنفيذية والأجهزة والنتائج والملخص.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+يقرأ `parse-file cryptnet-url-cache` الملفات بنفسه، متّبعًا البنى التي توثقها Microsoft في `wincrypt.h`.
+ولا توجد مجموعة بيانات عامة تحتوي على هذه الملفات، لذا تستخدم الاختبارات ذاكرات تخزين مؤقت اصطناعية. ويقرأ
+[CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) الخاص بـ AbdulRhman Alfaifi
+القيم نفسها لعنوان URL ووقت آخر مزامنة ووقت Last-Modified وحجم المحتوى وETag وتجزئة MD5 لملف Content من كل
+إدخال يستطيع قراءته. كما جرى التحقق من البنية مقابل ذاكرات تخزين مؤقت حقيقية غير عامة.
+
 ## جدول الملفات الرئيسي { #master-file-table }
 
 حزمة mft في [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) تفرّع مُصان من حزمة

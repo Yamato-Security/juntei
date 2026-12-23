@@ -86,6 +86,8 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   ActivitiesCache y el plugin activitiescache de **dissect.target** sirvieron de referencia para la base de datos
   de la Escala de tiempo de Windows, con Plaso y dissect.database como lecturas independientes; el DFIR Artifact
   Museum aportó sus bases de datos de prueba públicas.
+- El **CryptnetURLCacheParser** de AbdulRhman Alfaifi y la documentación de Microsoft sobre las estructuras de la
+  caché de URL de `wincrypt.h` sirvieron de referencia para CryptnetUrlCache.
 - El artículo de Andrew Rathbun en AboutDFIR y su **PCAParser**, la investigación de **Sygnia** y los analizadores
   de PCA de **Plaso** sirvieron de referencia para los registros del Asistente para la compatibilidad de programas; el
   DFIR Artifact Museum aportó archivos públicos.

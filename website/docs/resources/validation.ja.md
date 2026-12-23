@@ -8,6 +8,10 @@ Juntei が維持するパーサー クレートは、公的証拠と独立した
 
 Juntei 用途 [ys-amcache-パーサー](https://github.com/Yamato-Security/ys-amcache-parser)、アパッチ-2.0 Security Ronin のフォーク [amcache-フォレンジック](https://github.com/SecurityRonin/amcache-forensic)。その [出力ドキュメント](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md) すべての実行可能ファイル、デバイス、検索結果、および概要フィールドを定義します。
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` は、Microsoft が `wincrypt.h` で文書化している構造体に従って、ファイルを独自に読み取ります。これらのファイルを含む公開コレクションはないため、テストには合成キャッシュを使用しています。AbdulRhman Alfaifi の [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) は、読み取れるすべてのエントリから同じ URL、最終同期時刻、Last-Modified 時刻、コンテンツのサイズ、ETag、Content の MD5 を読み取ります。レイアウトは、公開されていない実際のキャッシュでも確認しました。
+
 ## マスターファイルテーブル { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の mft クレートは、Omer Ben-Amram の [mft](https://github.com/omerbenamram/mft) クレートの保守フォークです。 8 つの `$MFT` ファイル (クレートのサンプル、NIST ハッキング ケース、6 つの DFIR Artifact Museum ファイル) 全体で、1,048,733 CSV の行と列が順番に参照パーサーと一致しました。比較では、デフォルトの出力、`--all-times`、`--short-names`、および `--cutoff` を対象としました。タイムスタンプの表示は意図的に異なっていました。

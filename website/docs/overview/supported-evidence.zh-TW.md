@@ -46,6 +46,7 @@
 | USB 裝置 | `parse-registry usb` | USB 儲存裝置與其他裝置、序號、安裝／連接／移除時間、磁碟機代號、磁碟區名稱與序號、掛載過裝置的使用者 | 只保留最後一次連接與移除；磁碟機代號會被重複使用 |
 | MuiCache | `parse-registry muicache` | 與使用者 Shell 設定檔相關聯的快取程式路徑、描述與公司 | 沒有個別程式的時間；設定檔不一定是處理程序的帳戶，且中繼資料可被偽造 |
 | UserAssist | `parse-registry user-assist` | 使用者從檔案總管啟動的程式與捷徑，以及執行次數、焦點時間與最後執行時間 | 只計算從檔案總管的啟動；新設定檔會預先植入預設項目 |
+| CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI 與 `certutil -urlcache` 下載的 URL，以及最後同步時間、HTTP 回應詳細資料與內容的雜湊 | 每個 URL 只保留最後一次同步；大多數項目是 Windows 本身的憑證檢查 |
 | 網路 | `parse-registry networks` | 加入過的網路及其首次／最後連線時間、閘道 MAC、介面與 DHCP 租約、共用資料夾、連接埠 Proxy、路由 | 設定檔時間為當地時間，並以目前的時區轉換；"Network 2" 之類的名稱會重複出現 |
 | 安全性設定 | `parse-registry security-settings` | Defender（及其排除項目）、UAC、WDigest／LSA 保護、RDP、防火牆、SMBv1、PowerShell 記錄與 AMSI、事件記錄與證據相關設定，並標示削弱預設值的設定 | 被削弱的設定並非遭入侵的證明；不存在的值（Windows 的預設值）不會被回報 |
 | 應用程式歷程 | `parse-registry app-history` | 使用者執行過的 Sysinternals 工具、壓縮檔與資料夾歷程（WinRAR、7-Zip、WinZip）、OneDrive 帳戶、Adobe 最近使用的檔案、TeamViewer 與 CCleaner 的值 | 大多數清單項目沒有時間；只有每份清單中最近的項目附有時間 |

@@ -16,6 +16,15 @@ Apache-2.0-Fork von
 [Ausgabedokumentation](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 definiert jedes Feld zu ausführbaren Dateien, Geräten, Befunden und Zusammenfassungen.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` liest die Dateien selbst und folgt dabei den Strukturen, die Microsoft in
+`wincrypt.h` dokumentiert. Keine öffentliche Sammlung enthält diese Dateien, daher verwenden die Tests synthetische
+Caches. Der [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) von AbdulRhman
+Alfaifi liest aus jedem Eintrag, den er lesen kann, dieselben Werte für URL, letzte Synchronisierungszeit,
+Last-Modified-Zeit, Inhaltsgröße, ETag und Content-MD5. Das Layout wurde außerdem an realen, nicht öffentlichen
+Caches überprüft.
+
 ## Master File Table { #master-file-table }
 
 Das Crate mft von [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ist ein gepflegter Fork des Crates
