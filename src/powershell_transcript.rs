@@ -471,7 +471,8 @@ fn expects_block(line: &str) -> bool {
 /// A closing brace can end a block without ending its statement. Require
 /// the corresponding keyword on both sides, so ordinary output (including
 /// JSON and examples starting with a keyword) still goes to Output.
-fn follows_block(first: &str, previous: &str, next: &str) -> bool {
+/// `following` is the line after `next`, where a clause's block can start.
+fn follows_block(first: &str, previous: &str, next: &str, following: Option<&str>) -> bool {
     let previous = previous.trim();
     let next = next.trim_start();
     let start = first
@@ -498,18 +499,56 @@ fn follows_block(first: &str, previous: &str, next: &str) -> bool {
         return false;
     }
     let after = next[clause.len()..].trim_start();
+    // PowerShell accepts input only once a clause has its block, so a bare
+    // `else` or `finally` without one is output, such as `if ($x) { 'else' }`.
+    let block = after.contains('{') || following.is_some_and(|f| f.trim_start().starts_with('{'));
     match clause.to_ascii_lowercase().as_str() {
         "catch" => {
-            start.eq_ignore_ascii_case("try") && (after.is_empty() || after.starts_with(['{', '[']))
+            start.eq_ignore_ascii_case("try")
+                && (after.is_empty() || after.starts_with(['{', '[']))
+                && block
         }
         "finally" => {
-            start.eq_ignore_ascii_case("try") && (after.is_empty() || after.starts_with('{'))
+            start.eq_ignore_ascii_case("try")
+                && (after.is_empty() || after.starts_with('{'))
+                && block
         }
-        "else" => start.eq_ignore_ascii_case("if") && (after.is_empty() || after.starts_with('{')),
-        "elseif" => start.eq_ignore_ascii_case("if") && after.starts_with('('),
+        "else" => {
+            start.eq_ignore_ascii_case("if")
+                && (after.is_empty() || after.starts_with('{'))
+                && block
+        }
+        "elseif" => start.eq_ignore_ascii_case("if") && after.starts_with('(') && block,
         "while" | "until" => start.eq_ignore_ascii_case("do") && after.starts_with('('),
         _ => false,
     }
+}
+
+/// Whether a trailing `=` assigns to what precedes it, as in `$a =`,
+/// `[string]$s =` or `$a = $b =`, rather than ending an argument like `token=`.
+fn assignment_target(left: &str) -> bool {
+    let statement = left.rsplit(';').next().unwrap_or_default();
+    let mut target = statement
+        .rsplit('=')
+        .next()
+        .unwrap_or_default()
+        .trim_start();
+    // Type constraints and attributes, such as [int[]] or [ValidateNotNull()].
+    while target.starts_with('[') {
+        let mut depth = 0;
+        let Some(end) = target.char_indices().find_map(|(i, c)| {
+            match c {
+                '[' => depth += 1,
+                ']' => depth -= 1,
+                _ => {}
+            }
+            (depth == 0).then_some(i)
+        }) else {
+            return false;
+        };
+        target = target[end + 1..].trim_start();
+    }
+    target.starts_with('$')
 }
 
 /// A token such as * is an operator in an expression, but an argument to
@@ -623,10 +662,24 @@ impl Completeness {
                     if c == '#' && comment_at(line, i) {
                         break;
                     }
-                    if c == '<' && next == Some('#') {
+                    // Like #, <# starts a comment only at the start of a token:
+                    // `Write-Output a<#b` is a complete command.
+                    if c == '<' && next == Some('#') && comment_at(line, i) {
                         self.modes.push(Mode::Comment);
                         chars.next();
                         continue;
+                    }
+                    // The stop-parsing token passes the rest of the line to a native
+                    // command as it is, so its quotes need no partner.
+                    if c == '-'
+                        && line[i..].starts_with("--%")
+                        && line[i + 3..].chars().next().is_none_or(char::is_whitespace)
+                        && line[..i]
+                            .chars()
+                            .next_back()
+                            .is_none_or(char::is_whitespace)
+                    {
+                        return;
                     }
                     if !c.is_whitespace() {
                         last_at = i;
@@ -640,12 +693,14 @@ impl Completeness {
                         '`' => {
                             chars.next();
                         }
-                        '@' if next.is_some_and(|n| {
-                            (single_quote(n) || double_quote(n))
-                                && line[i + 1 + n.len_utf8()..].trim().is_empty()
-                        }) =>
-                        {
-                            self.modes.push(if next.is_some_and(single_quote) {
+                        '@' if next.is_some_and(|n| single_quote(n) || double_quote(n)) => {
+                            let n = next.expect("checked");
+                            // Text after a here-string header is an error, not an open
+                            // string: PowerShell runs nothing but asks for no more input.
+                            if !line[i + 1 + n.len_utf8()..].trim().is_empty() {
+                                return;
+                            }
+                            self.modes.push(if single_quote(n) {
                                 Mode::HereSingle
                             } else {
                                 Mode::HereDouble
@@ -715,7 +770,7 @@ impl Completeness {
             && match last_code {
                 [' ', ' '] => continued,
                 [_, '|' | ','] | ['&', '&'] => true,
-                [_, '='] => left.starts_with('$') && !left.contains('='),
+                [_, '='] => assignment_target(left),
                 [a, b @ ('+' | '-')] => a != b && expression_start(left),
                 [_, '*' | '/' | '%'] | ['.', '.'] | ['?', '?'] => expression_start(left),
                 [_, c] if last_at >= 2 && c.is_ascii_alphabetic() => {
@@ -983,7 +1038,8 @@ where
                 } else {
                     self.lines[end - 1]
                 };
-                if scan.complete() && !follows_block(text, previous, more) {
+                let following = self.lines.get(end + 1).copied();
+                if scan.complete() && !follows_block(text, previous, more, following) {
                     break;
                 }
                 // Literal text may itself look like a prompt or a separator.
@@ -1877,6 +1933,18 @@ mod tests {
         assert!(!complete(&["Get-Item a#b {"]));
         // Smart quotes are quotes to PowerShell.
         assert!(complete(&["Write-Output \u{201C}{\u{201D}"]));
+        // PowerShell completes these, although they look like open literals.
+        assert!(complete(&["icacls C:\\x --% /grant \"Everyone:(F)"]));
+        assert!(complete(&["cmd /c --% echo \"x"]));
+        assert!(!complete(&["Write-Output a--% \"x"]));
+        assert!(complete(&["$x = @\" trailing"]));
+        assert!(complete(&["Write-Output a<#b"]));
+        // Typed and chained assignments still need their value.
+        assert!(!complete(&["[string]$s ="]));
+        assert!(!complete(&["[ValidateNotNull()][int[]]$n ="]));
+        assert!(!complete(&["$a = $b ="]));
+        assert!(complete(&["$a = Write-Output token="]));
+        assert!(complete(&["[string]$s =", "'typed'"]));
     }
 
     #[test]
@@ -1996,6 +2064,47 @@ mod tests {
 
         let json = parse_text("PS> do {\n    '{\"key\": 1}'\n}\nwhile ($false)\n{\"key\": 1}\n");
         assert_eq!(json.records[0].output, ["{\"key\": 1}"]);
+
+        // A clause without its block is output: PowerShell ran the statement.
+        for (first, output) in [
+            ("if ($true) { 'else' }", "else"),
+            ("try { 'finally' } finally { }", "finally"),
+            ("try { throw } catch { 'catch [x]' }", "catch [x]"),
+        ] {
+            let data = format!("PS> {first}\n{output}\nPS> Get-Date\n");
+            let parsed = parse_text(&data);
+            assert_eq!(parsed.records.len(), 2, "{first}");
+            assert_eq!(parsed.records[0].command, [first]);
+            assert_eq!(parsed.records[0].output, [output]);
+        }
+        // With its block on the next line, the clause is part of pasted input.
+        let parsed = parse_text("PS> if ($x) { 'a' }\nelse\n{ 'b' }\nb\nPS> Get-Date\n");
+        assert_eq!(
+            parsed.records[0].command,
+            ["if ($x) { 'a' }", "else", "{ 'b' }"]
+        );
+        assert_eq!(parsed.records[0].output, ["b"]);
+    }
+
+    #[test]
+    fn lines_powershell_completes_do_not_swallow_later_commands() {
+        let data = "PS C:\\> icacls C:\\Shares --% /grant \"Everyone:(OI)(CI)F\nprocessed file: C:\\Shares\nPS C:\\> net user backup P@ssw0rd1 /add\nThe command completed successfully.\nPS C:\\> type run.cmd\necho \"starting\nPS C:\\> whoami\n";
+        let parsed = parse_text(data);
+        let commands: Vec<_> = parsed
+            .records
+            .iter()
+            .map(|r| r.command.join("\n"))
+            .collect();
+        assert_eq!(
+            commands,
+            [
+                "icacls C:\\Shares --% /grant \"Everyone:(OI)(CI)F",
+                "net user backup P@ssw0rd1 /add",
+                "type run.cmd",
+                "whoami"
+            ]
+        );
+        assert_eq!(parsed.records[2].output, ["echo \"starting"]);
     }
 
     #[test]
