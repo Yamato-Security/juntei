@@ -454,14 +454,120 @@ fn comment_at(line: &str, i: usize) -> bool {
 fn expects_block(line: &str) -> bool {
     let line = line.trim();
     let word = line.split(['(', ' ', '\t']).next().unwrap_or_default();
+    if !(2..=8).contains(&word.len()) {
+        return false;
+    }
     match word.to_ascii_lowercase().as_str() {
-        "if" | "elseif" | "foreach" | "for" | "switch" | "while" | "catch" => {
+        "catch" => word == line || line.ends_with(']'),
+        "if" | "elseif" | "foreach" | "for" | "switch" | "while" => {
             line.ends_with(')') || word == line
         }
         "function" | "filter" | "class" | "enum" => !line.contains('{'),
         "do" | "try" | "finally" | "else" => word == line,
         _ => false,
     }
+}
+
+/// A closing brace can end a block without ending its statement. Require
+/// the corresponding keyword on both sides, so ordinary output (including
+/// JSON and examples starting with a keyword) still goes to Output.
+fn follows_block(first: &str, previous: &str, next: &str) -> bool {
+    let previous = previous.trim();
+    let next = next.trim_start();
+    let start = first
+        .trim_start()
+        .split([' ', '\t', '(', '{'])
+        .next()
+        .unwrap_or_default();
+    if next.starts_with('{') {
+        // The while condition closes a do loop. Anything after it, including
+        // JSON, belongs to the output. An initial do still needs its body.
+        if start.eq_ignore_ascii_case("do") {
+            return previous.eq_ignore_ascii_case("do");
+        }
+        return expects_block(previous.trim_start_matches('}'));
+    }
+    if !previous.ends_with('}') {
+        return false;
+    }
+    let clause = next
+        .split([' ', '\t', '(', '{', '['])
+        .next()
+        .unwrap_or_default();
+    if clause.len() > 7 {
+        return false;
+    }
+    let after = next[clause.len()..].trim_start();
+    match clause.to_ascii_lowercase().as_str() {
+        "catch" => {
+            start.eq_ignore_ascii_case("try") && (after.is_empty() || after.starts_with(['{', '[']))
+        }
+        "finally" => {
+            start.eq_ignore_ascii_case("try") && (after.is_empty() || after.starts_with('{'))
+        }
+        "else" => start.eq_ignore_ascii_case("if") && (after.is_empty() || after.starts_with('{')),
+        "elseif" => start.eq_ignore_ascii_case("if") && after.starts_with('('),
+        "while" | "until" => start.eq_ignore_ascii_case("do") && after.starts_with('('),
+        _ => false,
+    }
+}
+
+/// A token such as * is an operator in an expression, but an argument to
+/// Get-ChildItem. Inspect the right-hand side of an assignment or pipeline.
+fn expression_start(text: &str) -> bool {
+    let part = text
+        .rsplit([';', '|'])
+        .next()
+        .unwrap_or_default()
+        .trim_start();
+    let rhs = if part.starts_with('$')
+        && let Some((_, after)) = part.split_once('=')
+    {
+        after.trim_start()
+    } else {
+        part
+    };
+    rhs.starts_with(|c: char| {
+        matches!(c, '$' | '(' | '[') || c.is_ascii_digit() || single_quote(c) || double_quote(c)
+    })
+}
+
+fn word_operator(code: &str) -> bool {
+    let Some((left, operator)) = code.rsplit_once('-') else {
+        return false;
+    };
+    if operator.len() > 12 || !expression_start(left) {
+        return false;
+    }
+    const BINARY: &[&str] = &[
+        "and", "or", "xor", "band", "bor", "bxor", "shl", "shr", "as", "is", "isnot", "f", "join",
+    ];
+    const COMPARISONS: &[&str] = &[
+        "eq",
+        "ne",
+        "gt",
+        "ge",
+        "lt",
+        "le",
+        "like",
+        "notlike",
+        "match",
+        "notmatch",
+        "contains",
+        "notcontains",
+        "in",
+        "notin",
+        "replace",
+        "split",
+    ];
+    let word = operator.to_ascii_lowercase();
+    // Check the whole word before removing a case prefix: -in and -contains
+    // start with i and c even when no prefix is present.
+    BINARY.contains(&word.as_str())
+        || COMPARISONS.contains(&word.as_str())
+        || word
+            .strip_prefix(['c', 'i'])
+            .is_some_and(|op| COMPARISONS.contains(&op))
 }
 
 impl Completeness {
@@ -605,15 +711,16 @@ impl Completeness {
         }
         // Do not interpret argument suffixes such as token= or C++ as expressions.
         let left = line[..last_at].trim();
-        let expression = left.starts_with('$')
-            || left.starts_with('(')
-            || left.starts_with(|c: char| c.is_ascii_digit());
         self.continues = matches!(self.modes.last(), Some(Mode::Code { .. }))
             && match last_code {
                 [' ', ' '] => continued,
                 [_, '|' | ','] | ['&', '&'] => true,
                 [_, '='] => left.starts_with('$') && !left.contains('='),
-                [a, b @ ('+' | '-')] => a != b && expression,
+                [a, b @ ('+' | '-')] => a != b && expression_start(left),
+                [_, '*' | '/' | '%'] | ['.', '.'] | ['?', '?'] => expression_start(left),
+                [_, c] if last_at >= 2 && c.is_ascii_alphabetic() => {
+                    word_operator(&line[..=last_at])
+                }
                 _ => false,
             };
     }
@@ -859,7 +966,9 @@ where
         let mut next = at + 1;
         let mut scan = Completeness::new();
         scan.feed(text);
-        if !scan.complete() || expects_block(text) {
+        if !scan.complete()
+            || (text.len() > 1 && (expects_block(text) || text.trim_end().ends_with('}')))
+        {
             // Without PSReadLine the console can print a diagnostic and then echo
             // the same incomplete first line with a continuation prompt.
             let retry = self.lines.get(next + 1).and_then(|s| s.strip_prefix(">> ")) == Some(text)
@@ -867,31 +976,28 @@ where
                 && prompt(self.lines[next]).is_none();
             let body = next + if retry { 2 } else { 0 };
             let mut end = body;
-            if !scan.complete()
-                || self
-                    .lines
-                    .get(body)
-                    .is_some_and(|line| line.trim_start().starts_with('{'))
-            {
-                while end < self.lines.len() && end - at <= MAX_COMMAND_LINES {
-                    let more = self.lines[end];
-                    // Literal text may itself look like a prompt or a separator.
-                    if more == SEPARATOR {
-                        // A real transcript block also bounds a damaged, unterminated string.
-                        if !scan.literal()
-                            || block(&self.lines, end, self.session.is_some()).is_some()
-                        {
-                            break;
-                        }
-                    } else if !scan.literal() && prompt(more).is_some() {
-                        break;
-                    }
-                    scan.feed(more);
-                    end += 1;
-                    if scan.complete() {
-                        break;
-                    }
+            while end < self.lines.len() && end - at <= MAX_COMMAND_LINES {
+                let more = self.lines[end];
+                let previous = if end == body {
+                    text
+                } else {
+                    self.lines[end - 1]
+                };
+                if scan.complete() && !follows_block(text, previous, more) {
+                    break;
                 }
+                // Literal text may itself look like a prompt or a separator.
+                if more == SEPARATOR {
+                    // A real transcript block also bounds a damaged, unterminated string.
+                    if !scan.literal() || block(&self.lines, end, self.session.is_some()).is_some()
+                    {
+                        break;
+                    }
+                } else if !scan.literal() && prompt(more).is_some() {
+                    break;
+                }
+                scan.feed(more);
+                end += 1;
             }
             // An interrupted continuation must never swallow subsequent records.
             if end > body && scan.complete() {
@@ -1737,6 +1843,17 @@ mod tests {
     #[test]
     fn commands_continue_while_powershell_would_ask_for_more() {
         assert!(complete(&["whoami"]));
+        assert!(complete(&["$listing = Get-ChildItem *"]));
+        assert!(complete(&["$files | Select-Object *"]));
+        assert!(complete(&["Write-Output -eq"]));
+        assert!(complete(&["'hello' -like 'hell*'"]));
+        assert!(!complete(&["'abc' -ccontains"]));
+        assert!(!complete(&["1 -in"]));
+        assert!(!complete(&["$list -contains"]));
+        assert!(!complete(&["$A -INotContains"]));
+        assert!(complete(&["$list -contains 'a'"]));
+        assert!(!complete(&["$value / # divisor"]));
+        assert!(complete(&["$value / # divisor", "   2"]));
         assert!(complete(&["Get-ChildItem | Select-Object Name"]));
         assert!(!complete(&["foreach ($i in 1..2) {"]));
         assert!(complete(&["foreach ($i in 1..2) {", "\"item $i\"", "}"]));
@@ -1774,6 +1891,27 @@ mod tests {
                 "Alpha",
             ),
             ("$a =", "Missing value.", "  2 +\n  3", ""),
+            (
+                "try {",
+                "Missing closing brace.",
+                "    'ok'\n}\ncatch {\n    'error'\n}",
+                "ok",
+            ),
+            (
+                "try",
+                "Missing block.",
+                "{\n'once'\n}\nfinally\n{\n'after'\n}",
+                "once\nafter",
+            ),
+            (
+                "do {",
+                "Missing closing brace.",
+                "    'finished'\n}\nwhile ($false)",
+                "finished",
+            ),
+            ("$v = 4 *", "Missing value.", "   5", ""),
+            ("$true -and", "Missing value.", "  $true", "True"),
+            ("$x = 2 -eq", "Missing value.", "  2", ""),
             (
                 "1,",
                 "Missing expression.",
@@ -1841,6 +1979,23 @@ mod tests {
         assert!(!complete(&["Get-Date | <# title #>"]));
         assert!(!complete(&["1, # comma", "", "# note"]));
         assert!(complete(&["1, # comma", "", "# note", "2"]));
+    }
+
+    #[test]
+    fn control_flow_lookahead_is_scoped_to_the_command() {
+        let data = "PS> & { 'printed text' }\ncatch {\nprinted text\n}\nPS> $items = Get-ChildItem *\nfile.txt\nPS> Do { 'ok' }\nUntil ($true)\nok\nPS> Get-Date\n";
+        let parsed = parse_text(data);
+        assert_eq!(parsed.records.len(), 4);
+        assert_eq!(
+            parsed.records[0].output.join("\n"),
+            "catch {\nprinted text\n}"
+        );
+        assert_eq!(parsed.records[1].output, ["file.txt"]);
+        assert_eq!(parsed.records[2].command, ["Do { 'ok' }", "Until ($true)"]);
+        assert_eq!(parsed.records[2].output, ["ok"]);
+
+        let json = parse_text("PS> do {\n    '{\"key\": 1}'\n}\nwhile ($false)\n{\"key\": 1}\n");
+        assert_eq!(json.records[0].output, ["{\"key\": 1}"]);
     }
 
     #[test]
