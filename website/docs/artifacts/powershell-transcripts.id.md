@@ -74,7 +74,7 @@ PowerShell menulis UTF-8 (Windows PowerShell dengan penanda urutan byte) atau me
 |---|---|
 | `Time` | Waktu yang tertulis: waktu mulai sesi, waktu mulai perintah (dengan header pemanggilan), atau waktu selesai, dalam bentuk `YYYY-MM-DD HH:MM:SS` menurut waktu lokal komputer. Kosong untuk perintah tanpa waktu mulai dan untuk teks di luar sesi. |
 | `TimeZone` | `Local` bila ada `Time`. Transkrip tidak menyebutkan offset-nya. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, atau `Output` untuk teks di luar sesi mana pun. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, atau `Output` untuk teks di luar sesi mana pun. `InvocationHeader` menandai waktu mulai tanpa teks perintah. |
 | `Session` | Nomor sesi dalam berkas, mulai dari 1. Kosong di luar sesi. |
 | `SessionStart` | Waktu mulai sesi. |
 | `Prompt` | Prompt sebelum perintah sebagaimana tertulis: `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (prompt bersarang), atau `[SRV01]: PS C:\>`. |
@@ -101,6 +101,8 @@ Setiap catatan dalam satu sesi mengulang nilai header-nya, dari `User` hingga `P
 ## Perilaku timeline { #timeline-behavior }
 
 `auto-parse` menyimpan catatan sebagai `ShellHistory/PowerShellTranscripts.csv` (atau `.json`/`.jsonl`) dan menambahkannya ke timeline gabungan `-j`. `-Z` tidak mengubah waktu ini: tidak ada offset yang dapat dikonversi. `super-timeline` dengan `--assume-offset` membuat peristiwa dari setiap `Time`: `PowerShell transcript start`, `PowerShell command (transcript)`, dan `PowerShell transcript end`. Perintah tanpa waktu mulai tidak menghasilkan peristiwa dan dihitung sebagai catatan tanpa waktu.
+
+Jika hanya header pemanggilan yang tersisa, `PowerShell invocation header (command missing)` menyimpan waktunya. Catatan ini saja tidak dapat menunjukkan perintah yang dijalankan atau apakah perintah itu berhasil.
 
 ## Strategi investigasi { #investigation-strategy }
 

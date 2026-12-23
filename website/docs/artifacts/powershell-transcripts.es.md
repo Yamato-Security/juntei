@@ -121,7 +121,7 @@ línea CRLF y LF.
 |---|---|
 | `Time` | La hora escrita: la hora de inicio de la sesión, la hora de inicio del comando (con encabezados de invocación) o la hora de finalización, como `YYYY-MM-DD HH:MM:SS` en la hora local del equipo. Vacío para un comando sin hora de inicio y para el texto fuera de una sesión. |
 | `TimeZone` | `Local` cuando hay un `Time`. La transcripción no indica el desfase. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, u `Output` para el texto fuera de cualquier sesión. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, u `Output` para el texto fuera de cualquier sesión. `InvocationHeader` indica una hora de inicio sin texto del comando. |
 | `Session` | El número de la sesión en el archivo, desde 1. Vacío fuera de una sesión. |
 | `SessionStart` | La hora de inicio de la sesión. |
 | `Prompt` | El prompt anterior al comando, tal como está escrito: `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (un prompt anidado) o `[SRV01]: PS C:\>`. |
@@ -154,6 +154,8 @@ línea de tiempo combinada de `-j`. `-Z` no cambia estas horas: no tienen ningú
 con `--assume-offset` genera un evento a partir de cada `Time`: `PowerShell transcript start`,
 `PowerShell command (transcript)` y `PowerShell transcript end`. Los comandos sin hora de inicio no generan ningún
 evento y se cuentan como registros sin hora.
+
+Si solo queda la cabecera de invocación, `PowerShell invocation header (command missing)` conserva su hora. Este dato por sí solo no permite saber qué comando se ejecutó ni si tuvo éxito.
 
 ## Estrategia de investigación { #investigation-strategy }
 

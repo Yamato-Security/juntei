@@ -788,3 +788,92 @@ fn auto_parse_saves_the_transcripts_under_shell_history_and_the_timelines() {
     assert_eq!(text(command, "Timestamp"), "2024-03-05T01:15:03.000000000Z");
     assert_eq!(command["User"], r"CORP\alice");
 }
+
+#[test]
+fn an_invocation_header_does_not_prove_a_command_was_recorded() {
+    let dir = tempfile::tempdir().unwrap();
+    let evidence = dir.path().join("evidence");
+    let drive = evidence.join("HOST/C");
+    std::fs::create_dir_all(drive.join("Windows/System32")).unwrap();
+    let transcript = drive.join("PowerShell_transcript.TEST.txt");
+    let sep = "**********************";
+    let marker = format!("{sep}\nCommand start time: 20240305101503\n{sep}\n");
+    std::fs::write(
+        &transcript,
+        format!("{sep}\nPowerShell transcript start\nStart time: 20240305101500\n{sep}\n{marker}{marker}\n{marker}PS C:\\> \n{marker}PS> Get-Date\n"),
+    ).unwrap();
+    let parsed = dir.path().join("parsed");
+    let input = transcript.to_str().unwrap();
+    let records = rows(&["-f", input]);
+    assert_eq!(records.len(), 5);
+    for row in &records[1..4] {
+        assert_eq!(row["EntryType"], "InvocationHeader");
+        assert!(row["Command"].is_null());
+        assert_eq!(
+            row["Problems"][0],
+            "No command after this command start time"
+        );
+    }
+    let csv = dir.path().join("PowerShellTranscripts.csv");
+    let summary = transcripts(&["-f", input, "-o", csv.to_str().unwrap()]);
+    assert_eq!(summary.code, 0, "{}", summary.all());
+    assert!(
+        summary.all().contains("Commands with a start time: 1 of 1"),
+        "{}",
+        summary.all()
+    );
+
+    let r = run(&[
+        "auto-parse",
+        "-d",
+        evidence.to_str().unwrap(),
+        "-o",
+        parsed.to_str().unwrap(),
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let out = dir.path().join("events.jsonl");
+    let r = run(&[
+        "super-timeline",
+        "--no-compression",
+        "-d",
+        parsed.to_str().unwrap(),
+        "--artifact",
+        "powershell-transcript",
+        "--assume-offset",
+        "+00:00",
+        "-o",
+        out.to_str().unwrap(),
+        "-t",
+        "jsonl",
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let events: Vec<Value> = std::fs::read_to_string(out)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(events.len(), 5);
+    let mut missing = 0;
+    let mut commands = 0;
+    for event in events {
+        match text(&event, "TimestampType") {
+            "PowerShell invocation header (command missing)" => {
+                assert_eq!(event["Details"]["TimeRole"], "observation");
+                assert_eq!(event["Path"], "");
+                missing += 1;
+            }
+            "PowerShell command (transcript)" => {
+                assert_eq!(event["Path"], "Get-Date");
+                assert_eq!(event["Details"]["TimeRole"], "execution");
+                commands += 1;
+            }
+            "PowerShell transcript start" => {}
+            _ => panic!("Unexpected event {event}"),
+        }
+    }
+    assert_eq!((missing, commands), (3, 1));
+}

@@ -118,7 +118,7 @@ UTF-16LE sem ela. Bytes inválidos viram U+FFFD, e `Problems` informa isso. Os f
 |---|---|
 | `Time` | O horário gravado: o horário de início da sessão, o horário de início do comando (com cabeçalhos de invocação) ou o horário de término, como `YYYY-MM-DD HH:MM:SS` no horário local do computador. Vazio para um comando sem horário de início e para texto fora de uma sessão. |
 | `TimeZone` | `Local` quando há um `Time`. A transcrição não informa o deslocamento. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, ou `Output` para texto fora de qualquer sessão. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, ou `Output` para texto fora de qualquer sessão. `InvocationHeader` identifica um horário de início sem o texto do comando. |
 | `Session` | O número da sessão no arquivo, a partir de 1. Vazio fora de uma sessão. |
 | `SessionStart` | O horário de início da sessão. |
 | `Prompt` | O prompt antes do comando, como foi gravado: `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (um prompt aninhado) ou `[SRV01]: PS C:\>`. |
@@ -151,6 +151,8 @@ linha do tempo combinada `-j`. O `-Z` não altera esses horários: eles não tê
 `super-timeline` com `--assume-offset` gera um evento a partir de cada `Time`: `PowerShell transcript start`,
 `PowerShell command (transcript)` e `PowerShell transcript end`. Comandos sem horário de início não geram evento e são
 contados como registros sem horário.
+
+Quando resta apenas o cabeçalho da invocação, `PowerShell invocation header (command missing)` preserva o horário. Esse dado por si só não permite saber qual comando foi executado nem se a execução teve êxito.
 
 ## Estratégia de investigação { #investigation-strategy }
 

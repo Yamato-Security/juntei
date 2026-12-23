@@ -74,7 +74,7 @@ PowerShell は UTF-8 で書き込みます (Windows PowerShell の場合はバ�
 |---|---|
 | `Time` | 書き込まれた時刻です。セッションの開始時刻、コマンドの開始時刻 (呼び出しヘッダーがある場合)、または終了時刻を、コンピューターのローカル時刻で `YYYY-MM-DD HH:MM:SS` の形式で示します。開始時刻のないコマンドと、セッション外のテキストでは空です。 |
 | `TimeZone` | `Time` がある場合は `Local`。トランスクリプトにはオフセットが書かれていません。 |
-| `EntryType` | `TranscriptStart`、`Command`、`TranscriptEnd`、またはセッション外のテキストの場合は `Output`。 |
+| `EntryType` | `TranscriptStart`、`Command`、`TranscriptEnd`、またはセッション外のテキストの場合は `Output`。 開始時刻だけが残り、コマンド本文がない場合は `InvocationHeader`。 |
 | `Session` | ファイル内でのセッションの番号 (1 から)。セッション外では空です。 |
 | `SessionStart` | セッションの開始時刻。 |
 | `Prompt` | 書かれているとおりの、コマンドの前のプロンプト。`PS C:\Users\alice>`、`PS>`、`PS C:\>>` (入れ子のプロンプト)、または `[SRV01]: PS C:\>` です。 |
@@ -101,6 +101,8 @@ PowerShell は UTF-8 で書き込みます (Windows PowerShell の場合はバ�
 ## タイムラインでの扱い { #timeline-behavior }
 
 `auto-parse` は、レコードを `ShellHistory/PowerShellTranscripts.csv` (または `.json`/`.jsonl`) に保存し、統合された `-j` タイムラインに追加します。これらの時刻には変換するオフセットがないため、`-Z` を指定しても変わりません。`super-timeline` は、`--assume-offset` を指定した場合に、各 `Time` から 1 つのイベントを作ります。イベントは `PowerShell transcript start`、`PowerShell command (transcript)`、`PowerShell transcript end` です。開始時刻のないコマンドはイベントにならず、時刻なしレコードとして数えられます。
+
+呼び出しヘッダーだけが残っている場合、`PowerShell invocation header (command missing)` にその時刻を記録します。これだけでは、どのコマンドが実行されたか、また実行に成功したかは判断できません。
 
 ## 調査戦略 { #investigation-strategy }
 

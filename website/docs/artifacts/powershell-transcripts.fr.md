@@ -121,7 +121,7 @@ Les fins de ligne CRLF et LF sont retirées.
 |---|---|
 | `Time` | L'heure écrite : l'heure de début de la session, l'heure de début de la commande (avec les en-têtes d'invocation) ou l'heure de fin, au format `YYYY-MM-DD HH:MM:SS` dans l'heure locale de l'ordinateur. Vide pour une commande sans heure de début et pour un texte hors session. |
 | `TimeZone` | `Local` lorsqu'il y a un `Time`. La transcription n'indique pas le décalage. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, ou `Output` pour un texte hors de toute session. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, ou `Output` pour un texte hors de toute session. `InvocationHeader` indique une heure de début sans texte de commande. |
 | `Session` | Le numéro de la session dans le fichier, à partir de 1. Vide hors session. |
 | `SessionStart` | L'heure de début de la session. |
 | `Prompt` | L'invite qui précède la commande, telle qu'elle est écrite : `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (une invite imbriquée) ou `[SRV01]: PS C:\>`. |
@@ -154,6 +154,8 @@ conservent les mêmes champs : `Session`, `FirstLine` et `LastLine` sont des nom
 `super-timeline` avec `--assume-offset` crée un événement à partir de chaque `Time` : `PowerShell transcript start`,
 `PowerShell command (transcript)` et `PowerShell transcript end`. Les commandes sans heure de début ne créent aucun
 événement et sont comptées comme des enregistrements non datés.
+
+Si seul l’en-tête d’appel subsiste, `PowerShell invocation header (command missing)` en conserve l’heure. Cela ne suffit pas pour établir quelle commande a été exécutée ni si elle a abouti.
 
 ## Stratégie d'investigation { #investigation-strategy }
 

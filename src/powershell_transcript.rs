@@ -314,8 +314,17 @@ impl Header {
             }
             return header;
         }
-        // Any other layout (PowerShell 2.0 to 4.0 wrote only the user and the machine, with
-        // spaces before the colons): by the English and German labels.
+        // PowerShell 2.0 to 4.0 wrote only a username and a machine (OS).
+        // Their positions also work when the two labels are localized.
+        if let [user, machine] = rest
+            && !value(user).is_empty()
+            && machine_value(value(machine)).is_some()
+        {
+            header.username = value(user).to_owned();
+            header.set_machine(value(machine));
+            return header;
+        }
+        // Rescue what we can from partial or nonstandard headers.
         let mut in_host = false;
         for &line in rest {
             let Some((label, v)) = split_label(line) else {
@@ -407,7 +416,7 @@ fn prompt(line: &str) -> Option<Prompt<'_>> {
 struct Completeness {
     /// The innermost last; the command itself at the bottom.
     modes: Vec<Mode>,
-    /// The last line ends with a backtick, a pipe or `&&`.
+    /// The expression still needs input after a line break.
     continues: bool,
 }
 
@@ -434,13 +443,25 @@ fn double_quote(c: char) -> bool {
 }
 
 /// A `#` here starts a comment: at the start of a token.
-fn comment_at(chars: &[char], i: usize) -> bool {
-    i == 0
-        || chars[i - 1].is_whitespace()
-        || matches!(
-            chars[i - 1],
-            ';' | '|' | '&' | '(' | ')' | '{' | '}' | '[' | ',' | '='
-        )
+fn comment_at(line: &str, i: usize) -> bool {
+    line[..i].chars().next_back().is_none_or(|c| {
+        c.is_whitespace() || matches!(c, ';' | '|' | '&' | '(' | ')' | '{' | '}' | '[' | ',' | '=')
+    })
+}
+
+/// A balanced condition or function declaration can still need a statement block.
+/// Only consume it if we can see the opening brace on the following line.
+fn expects_block(line: &str) -> bool {
+    let line = line.trim();
+    let word = line.split(['(', ' ', '\t']).next().unwrap_or_default();
+    match word.to_ascii_lowercase().as_str() {
+        "if" | "elseif" | "foreach" | "for" | "switch" | "while" | "catch" => {
+            line.ends_with(')') || word == line
+        }
+        "function" | "filter" | "class" | "enum" => !line.contains('{'),
+        "do" | "try" | "finally" | "else" => word == line,
+        _ => false,
+    }
 }
 
 impl Completeness {
@@ -459,36 +480,50 @@ impl Completeness {
             && matches!(self.modes.as_slice(), [Mode::Code { open, .. }] if open.is_empty())
     }
 
+    fn literal(&self) -> bool {
+        matches!(
+            self.modes.last(),
+            Some(Mode::Single | Mode::Double | Mode::HereSingle | Mode::HereDouble | Mode::Comment)
+        )
+    }
+
     fn feed(&mut self, line: &str) {
+        let continued = self.continues;
         self.continues = false;
-        let chars: Vec<char> = line.chars().collect();
-        let mut i = 0;
-        // A here-string ends at a line that starts with its quote and `@`.
-        let closes = |quote: fn(char) -> bool| {
-            chars.first().is_some_and(|&c| quote(c)) && chars.get(1) == Some(&'@')
-        };
-        match self.modes.last() {
-            Some(Mode::HereSingle) if closes(single_quote) => {
-                self.modes.pop();
-                i = 2;
+        let mut chars = line.char_indices().peekable();
+        if let Some(mode @ (Mode::HereSingle | Mode::HereDouble)) = self.modes.last() {
+            let quote = if *mode == Mode::HereSingle {
+                single_quote
+            } else {
+                double_quote
+            };
+            if !chars.next().is_some_and(|(_, c)| quote(c))
+                || chars.next().map(|(_, c)| c) != Some('@')
+            {
+                return;
             }
-            Some(Mode::HereDouble) if closes(double_quote) => {
-                self.modes.pop();
-                i = 2;
-            }
-            Some(Mode::HereSingle | Mode::HereDouble) => return,
-            _ => {}
+            self.modes.pop();
         }
         let mut last_code = [' ', ' '];
-        while i < chars.len() {
-            let c = chars[i];
-            let next = chars.get(i + 1).copied();
+        let mut last_at = 0;
+        while let Some((i, c)) = chars.next() {
+            let next = chars.peek().map(|&(_, c)| c);
             let Some(mode) = self.modes.last_mut() else {
                 return;
             };
             match mode {
                 Mode::Code { open, sub } => {
+                    // A trailing comment cannot cancel the preceding pipe or operator.
+                    if c == '#' && comment_at(line, i) {
+                        break;
+                    }
+                    if c == '<' && next == Some('#') {
+                        self.modes.push(Mode::Comment);
+                        chars.next();
+                        continue;
+                    }
                     if !c.is_whitespace() {
+                        last_at = i;
                         last_code = [last_code[1], c];
                     }
                     match c {
@@ -496,14 +531,13 @@ impl Completeness {
                             self.continues = true;
                             return;
                         }
-                        '`' => i += 1,
-                        '#' if comment_at(&chars, i) => break,
-                        '<' if next == Some('#') => {
-                            self.modes.push(Mode::Comment);
-                            i += 1;
+                        '`' => {
+                            chars.next();
                         }
-                        '@' if next.is_some_and(|n| single_quote(n) || double_quote(n))
-                            && chars[i + 2..].iter().all(|c| c.is_whitespace()) =>
+                        '@' if next.is_some_and(|n| {
+                            (single_quote(n) || double_quote(n))
+                                && line[i + 1 + n.len_utf8()..].trim().is_empty()
+                        }) =>
                         {
                             self.modes.push(if next.is_some_and(single_quote) {
                                 Mode::HereSingle
@@ -534,24 +568,26 @@ impl Completeness {
                 Mode::Single => {
                     if single_quote(c) {
                         if next.is_some_and(single_quote) {
-                            i += 1;
+                            chars.next();
                         } else {
                             self.modes.pop();
                         }
                     }
                 }
                 Mode::Double => match c {
-                    '`' => i += 1,
+                    '`' => {
+                        chars.next();
+                    }
                     '$' if next == Some('(') => {
                         self.modes.push(Mode::Code {
                             open: vec!['('],
                             sub: true,
                         });
-                        i += 1;
+                        chars.next();
                     }
                     c if double_quote(c) => {
                         if next.is_some_and(double_quote) {
-                            i += 1;
+                            chars.next();
                         } else {
                             self.modes.pop();
                         }
@@ -561,15 +597,25 @@ impl Completeness {
                 Mode::Comment => {
                     if c == '#' && next == Some('>') {
                         self.modes.pop();
-                        i += 1;
+                        chars.next();
                     }
                 }
                 Mode::HereSingle | Mode::HereDouble => return,
             }
-            i += 1;
         }
+        // Do not interpret argument suffixes such as token= or C++ as expressions.
+        let left = line[..last_at].trim();
+        let expression = left.starts_with('$')
+            || left.starts_with('(')
+            || left.starts_with(|c: char| c.is_ascii_digit());
         self.continues = matches!(self.modes.last(), Some(Mode::Code { .. }))
-            && (last_code[1] == '|' || last_code == ['&', '&']);
+            && match last_code {
+                [' ', ' '] => continued,
+                [_, '|' | ','] | ['&', '&'] => true,
+                [_, '='] => left.starts_with('$') && !left.contains('='),
+                [a, b @ ('+' | '-')] => a != b && expression,
+                _ => false,
+            };
     }
 }
 
@@ -579,6 +625,7 @@ impl Completeness {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Entry {
     TranscriptStart,
+    InvocationHeader,
     Command,
     Output,
     TranscriptEnd,
@@ -588,6 +635,7 @@ impl Entry {
     fn name(self) -> &'static str {
         match self {
             Entry::TranscriptStart => "TranscriptStart",
+            Entry::InvocationHeader => "InvocationHeader",
             Entry::Command => "Command",
             Entry::Output => "Output",
             Entry::TranscriptEnd => "TranscriptEnd",
@@ -600,8 +648,6 @@ impl Entry {
 #[derive(Debug)]
 struct Record<'a> {
     entry: Entry,
-    /// The session, as an index into `Transcript::sessions`.
-    session: Option<usize>,
     time: String,
     prompt: &'a str,
     location: &'a str,
@@ -618,10 +664,9 @@ struct Record<'a> {
 }
 
 impl<'a> Record<'a> {
-    fn new(entry: Entry, session: Option<usize>, first: usize) -> Self {
+    fn new(entry: Entry, first: usize) -> Self {
         Self {
             entry,
-            session,
             time: String::new(),
             prompt: "",
             location: "",
@@ -652,8 +697,8 @@ enum Block {
     End { end: usize },
 }
 
-/// The block a line of asterisks at `at` starts, if it starts one. `open`: a session is open,
-/// so that a title and time at the end of a file are its footer.
+/// Prefer explicit start/end markers. For a localized, truncated block
+/// with no other clue, fall back to whether there is an open session.
 fn block(lines: &[&str], at: usize, open: bool) -> Option<Block> {
     let title = *lines.get(at + 1)?;
     if stamp(title).is_some() && lines.get(at + 2) == Some(&SEPARATOR) {
@@ -668,18 +713,18 @@ fn block(lines: &[&str], at: usize, open: bool) -> Option<Block> {
         return None;
     }
     let after = at + 3;
+    let title = title.trim().to_ascii_lowercase();
+    let closing = lines.get(after) == Some(&SEPARATOR);
+    if title.ends_with("transcript end") {
+        return Some(Block::End {
+            end: at + 2 + usize::from(closing),
+        });
+    }
     match lines.get(after) {
-        // A footer, or PowerShell 7's minimal header (`-UseMinimalHeader`), which is always in
-        // English.
-        Some(&SEPARATOR) if title.to_ascii_lowercase().contains("transcript start") => {
-            Some(Block::Start {
-                body_end: after,
-                end: after,
-                cut: false,
-            })
-        }
-        Some(&SEPARATOR) => Some(Block::End { end: after }),
-        None if open => Some(Block::End { end: at + 2 }),
+        // PowerShell 7's minimal header is in English. A short block with
+        // another title and a closing separator is a localized footer.
+        Some(&SEPARATOR) if !title.ends_with("transcript start") => Some(Block::End { end: after }),
+        None if open && !title.ends_with("transcript start") => Some(Block::End { end: at + 2 }),
         _ => {
             // A header ends at its line of asterisks. One cut short ends before the next
             // prompt, or with the file.
@@ -706,23 +751,23 @@ fn block(lines: &[&str], at: usize, open: bool) -> Option<Block> {
 
 const NO_START: &str = "Before any transcript start in the file: its start is missing";
 const NO_COMMAND: &str = "No command after this command start time";
+const CUT_FOOTER: &str = "The footer has no closing line of asterisks";
 const CUT_HEADER: &str = "The header has no closing line of asterisks: the file is cut short";
 
-/// What one file gave.
-struct Transcript<'a> {
-    records: Vec<Record<'a>>,
-    sessions: Vec<Header>,
-    /// Headers, footers and command start times.
-    blocks: usize,
-    /// Sessions the file has no footer for.
-    unended: usize,
+fn split_lines(text: &str) -> Vec<&str> {
+    text.split_terminator('\n')
+        .map(|line| line.strip_suffix('\r').unwrap_or(line))
+        .collect()
 }
 
-struct Parser<'a> {
+/// Send completed records to the writer as we go. A short command can otherwise
+/// cost hundreds of bytes of retained state for every few bytes in the file.
+struct Parser<'a, F> {
     lines: Vec<&'a str>,
-    out: Transcript<'a>,
-    /// The open session.
-    session: Option<usize>,
+    emit: F,
+    session: Option<Header>,
+    sessions: usize,
+    unended: usize,
     /// Whether any session has started, or a footer has been read.
     seen: bool,
     /// The open session writes command start times: a line is a command only after one.
@@ -731,16 +776,33 @@ struct Parser<'a> {
     current: Option<Record<'a>>,
 }
 
-impl<'a> Parser<'a> {
-    fn close(&mut self) {
-        if let Some(record) = self.current.take() {
-            self.out.records.push(record);
+impl<'a, F> Parser<'a, F>
+where
+    F: FnMut(Option<&Header>, Record<'a>) -> io::Result<()>,
+{
+    fn new(lines: Vec<&'a str>, emit: F) -> Self {
+        Self {
+            lines,
+            emit,
+            session: None,
+            sessions: 0,
+            unended: 0,
+            seen: false,
+            timed: false,
+            current: None,
         }
+    }
+
+    fn close(&mut self) -> io::Result<()> {
+        if let Some(record) = self.current.take() {
+            (self.emit)(self.session.as_ref(), record)?;
+        }
+        Ok(())
     }
 
     fn end_session(&mut self) {
         if self.session.take().is_some() {
-            self.out.unended += 1;
+            self.unended += 1;
         }
     }
 
@@ -751,7 +813,7 @@ impl<'a> Parser<'a> {
             if blank {
                 return;
             }
-            let mut record = Record::new(Entry::Output, self.session, at + 1);
+            let mut record = Record::new(Entry::Output, at + 1);
             if !self.seen {
                 record.problems.push(NO_START.into());
             }
@@ -769,9 +831,8 @@ impl<'a> Parser<'a> {
 
     /// Read a command at `at`, which starts its record at `first`; returns the next line.
     fn command(&mut self, at: usize, first: usize, time: String, problems: Vec<String>) -> usize {
-        self.close();
         let line = self.lines[at];
-        let mut record = Record::new(Entry::Command, self.session, first + 1);
+        let mut record = Record::new(Entry::Command, first + 1);
         record.time = time;
         record.problems = problems;
         if !self.seen {
@@ -787,27 +848,57 @@ impl<'a> Parser<'a> {
             }
             None => line,
         };
+        if text.trim().is_empty() {
+            record.entry = Entry::InvocationHeader;
+            record.problems.push(NO_COMMAND.into());
+            record.last = at + 1;
+            self.current = Some(record);
+            return at + 1;
+        }
         record.command.push(text);
         let mut next = at + 1;
         let mut scan = Completeness::new();
         scan.feed(text);
-        if !scan.complete() {
-            let mut end = next;
-            while end < self.lines.len() && end - at <= MAX_COMMAND_LINES {
-                let more = self.lines[end];
-                if more == SEPARATOR || prompt(more).is_some() {
-                    break;
-                }
-                scan.feed(more);
-                end += 1;
-                if scan.complete() {
-                    break;
+        if !scan.complete() || expects_block(text) {
+            // Without PSReadLine the console can print a diagnostic and then echo
+            // the same incomplete first line with a continuation prompt.
+            let retry = self.lines.get(next + 1).and_then(|s| s.strip_prefix(">> ")) == Some(text)
+                && self.lines[next] != SEPARATOR
+                && prompt(self.lines[next]).is_none();
+            let body = next + if retry { 2 } else { 0 };
+            let mut end = body;
+            if !scan.complete()
+                || self
+                    .lines
+                    .get(body)
+                    .is_some_and(|line| line.trim_start().starts_with('{'))
+            {
+                while end < self.lines.len() && end - at <= MAX_COMMAND_LINES {
+                    let more = self.lines[end];
+                    // Literal text may itself look like a prompt or a separator.
+                    if more == SEPARATOR {
+                        // A real transcript block also bounds a damaged, unterminated string.
+                        if !scan.literal()
+                            || block(&self.lines, end, self.session.is_some()).is_some()
+                        {
+                            break;
+                        }
+                    } else if !scan.literal() && prompt(more).is_some() {
+                        break;
+                    }
+                    scan.feed(more);
+                    end += 1;
+                    if scan.complete() {
+                        break;
+                    }
                 }
             }
-            // Text that never completes is not a command as PowerShell read it: only its
-            // first line is taken.
-            if scan.complete() {
-                record.command.extend(&self.lines[next..end]);
+            // An interrupted continuation must never swallow subsequent records.
+            if end > body && scan.complete() {
+                if retry {
+                    record.output.push(self.lines[next]);
+                }
+                record.command.extend(&self.lines[body..end]);
                 next = end;
             }
         }
@@ -821,7 +912,7 @@ impl<'a> Parser<'a> {
         next
     }
 
-    fn run(mut self) -> Transcript<'a> {
+    fn run(&mut self) -> io::Result<()> {
         let mut i = 0;
         while i < self.lines.len() {
             let line = self.lines[i];
@@ -830,8 +921,7 @@ impl<'a> Parser<'a> {
                 .flatten();
             match found {
                 Some(Block::CommandTime { end }) => {
-                    self.out.blocks += 1;
-                    self.close();
+                    self.close()?;
                     self.timed = true;
                     let mut problems = Vec::new();
                     let time = timed(stamp(self.lines[i + 1]).unwrap_or_default(), &mut problems);
@@ -842,7 +932,7 @@ impl<'a> Parser<'a> {
                     if command {
                         i = self.command(at, i, time, problems);
                     } else {
-                        let mut record = Record::new(Entry::Command, self.session, i + 1);
+                        let mut record = Record::new(Entry::InvocationHeader, i + 1);
                         record.last = end + 1;
                         record.time = time;
                         record.problems = problems;
@@ -850,14 +940,13 @@ impl<'a> Parser<'a> {
                             record.problems.push(NO_START.into());
                         }
                         record.problems.push(NO_COMMAND.into());
-                        self.out.records.push(record);
+                        (self.emit)(self.session.as_ref(), record)?;
                         i = at;
                     }
                 }
                 Some(Block::Start { body_end, end, cut }) => {
-                    self.out.blocks += 1;
-                    self.close();
-                    let mut record = Record::new(Entry::TranscriptStart, None, i + 1);
+                    self.close()?;
+                    let mut record = Record::new(Entry::TranscriptStart, i + 1);
                     record.last = end + 1;
                     let mut header = Header::read(
                         self.lines[i + 1],
@@ -869,8 +958,7 @@ impl<'a> Parser<'a> {
                     }
                     // The same process can write its header again (PowerShell 7 does when
                     // policy transcription is on): that session did not end.
-                    let repeated = self.session.is_some_and(|open| {
-                        let before = &self.out.sessions[open];
+                    let repeated = self.session.as_ref().is_some_and(|before| {
                         !header.process_id.is_empty()
                             && before.process_id == header.process_id
                             && before.machine == header.machine
@@ -879,30 +967,31 @@ impl<'a> Parser<'a> {
                         self.session = None;
                     }
                     self.end_session();
-                    header.number = self.out.sessions.len() + 1;
+                    self.sessions += 1;
+                    header.number = self.sessions;
                     record.time = header.start.clone();
-                    self.out.sessions.push(header);
-                    self.session = Some(self.out.sessions.len() - 1);
-                    record.session = self.session;
+                    self.session = Some(header);
                     self.seen = true;
                     self.timed = false;
                     self.current = Some(record);
                     i = end + 1;
                 }
                 Some(Block::End { end }) => {
-                    self.out.blocks += 1;
-                    self.close();
-                    let mut record = Record::new(Entry::TranscriptEnd, self.session, i + 1);
+                    self.close()?;
+                    let mut record = Record::new(Entry::TranscriptEnd, i + 1);
                     record.last = end + 1;
                     record.title = self.lines[i + 1].trim();
                     record.time = timed(
                         stamp(self.lines[i + 2]).unwrap_or_default(),
                         &mut record.problems,
                     );
-                    if !self.seen {
+                    if self.session.is_none() {
                         record.problems.push(NO_START.into());
                     }
-                    self.out.records.push(record);
+                    if end == i + 2 {
+                        record.problems.push(CUT_FOOTER.into());
+                    }
+                    (self.emit)(self.session.as_ref(), record)?;
                     self.session = None;
                     self.seen = true;
                     self.timed = false;
@@ -911,47 +1000,22 @@ impl<'a> Parser<'a> {
                 None => {
                     match prompt(line) {
                         Some(found) if !self.timed && !found.command.trim().is_empty() => {
+                            self.close()?;
                             i = self.command(i, i, String::new(), Vec::new());
                             continue;
                         }
                         // A bare prompt runs nothing, and ends the output before it.
-                        Some(_) if !self.timed => self.close(),
+                        Some(_) if !self.timed => self.close()?,
                         _ => self.output(i),
                     }
                     i += 1;
                 }
             }
         }
-        self.close();
+        self.close()?;
         self.end_session();
-        self.out
+        Ok(())
     }
-}
-
-/// Split the text into lines (without their CR) and read its records.
-fn parse_text(text: &str) -> Transcript<'_> {
-    let mut lines: Vec<&str> = text
-        .split('\n')
-        .map(|line| line.strip_suffix('\r').unwrap_or(line))
-        .collect();
-    // A line break at the end does not start another line.
-    if lines.last() == Some(&"") {
-        lines.pop();
-    }
-    Parser {
-        lines,
-        out: Transcript {
-            records: Vec::new(),
-            sessions: Vec::new(),
-            blocks: 0,
-            unended: 0,
-        },
-        session: None,
-        seen: false,
-        timed: false,
-        current: None,
-    }
-    .run()
 }
 
 // --- reading -------------------------------------------------------------------------------
@@ -1094,25 +1158,33 @@ pub fn run(opts: &PowerShellTranscriptOptions) -> i32 {
             b.set_message(progress::message(&source.path));
         }
         let read = read_source(source).and_then(|decoded| {
-            let transcript = parse_text(&decoded.text);
-            if transcript.blocks == 0 {
+            let lines = split_lines(&decoded.text);
+            if !lines
+                .iter()
+                .enumerate()
+                .any(|(i, line)| *line == SEPARATOR && block(&lines, i, false).is_some())
+            {
                 return Err(Skip::NotTranscript(if decoded.text.trim().is_empty() {
                     "empty".into()
                 } else {
                     "no PowerShell transcript header, footer or command start time".into()
                 }));
             }
-            stats.count_transcript(&transcript, &decoded.file_problems);
-            if stats.transcripts == 1 {
+            if stats.transcripts == 0 {
                 records = start_output().map_err(Skip::Output)?;
             }
-            if let Some(records) = records.as_mut() {
-                for record in &transcript.records {
-                    records
-                        .write(source, &transcript.sessions, &decoded.file_problems, record)
-                        .map_err(|e| Skip::Output(format!("Could not write the records: {e}")))?;
+            let mut parser = Parser::new(lines, |header, record| {
+                stats.count_record(header, &record, &decoded.file_problems);
+                if let Some(records) = records.as_mut() {
+                    records.write(source, header, &decoded.file_problems, &record)?;
                 }
-            }
+                Ok(())
+            });
+            parser
+                .run()
+                .map_err(|e| Skip::Output(format!("Could not write the records: {e}")))?;
+            stats.unended += parser.unended;
+            stats.transcripts += 1;
             Ok(())
         });
         if let Err(skip) = read {
@@ -1227,12 +1299,12 @@ struct Row<'r, 'a> {
 }
 
 impl<'r, 'a> Row<'r, 'a> {
-    fn new(sessions: &'r [Header], file_problems: &[String], record: &'r Record<'a>) -> Self {
+    fn new(header: Option<&'r Header>, file_problems: &[String], record: &'r Record<'a>) -> Self {
         let mut problems = file_problems.to_vec();
         problems.extend(record.problems.iter().cloned());
         Self {
             record,
-            header: record.session.map(|i| &sessions[i]),
+            header,
             problems,
         }
     }
@@ -1389,11 +1461,11 @@ impl Records {
     fn write(
         &mut self,
         source: &Source,
-        sessions: &[Header],
+        header: Option<&Header>,
         file_problems: &[String],
         record: &Record<'_>,
     ) -> io::Result<()> {
-        let row = Row::new(sessions, file_problems, record);
+        let row = Row::new(header, file_problems, record);
         match self {
             Records::Csv(csv) => csv.write_record(csv_row(source, &row))?,
             Records::Json(out, pretty) => {
@@ -1442,11 +1514,16 @@ fn shown(value: &str) -> String {
 }
 
 impl Stats {
-    fn count_transcript(&mut self, transcript: &Transcript<'_>, file_problems: &[String]) {
-        self.transcripts += 1;
-        self.sessions += transcript.sessions.len();
-        self.unended += transcript.unended;
-        for header in &transcript.sessions {
+    fn count_record(
+        &mut self,
+        header: Option<&Header>,
+        record: &Record<'_>,
+        file_problems: &[String],
+    ) {
+        if record.entry == Entry::TranscriptStart
+            && let Some(header) = header
+        {
+            self.sessions += 1;
             let user = if header.username.is_empty() {
                 &header.run_as
             } else {
@@ -1462,14 +1539,12 @@ impl Stats {
                 }
             }
         }
-        for record in &transcript.records {
-            *self.entries.entry(record.entry.name()).or_default() += 1;
-            if record.entry == Entry::Command && !record.time.is_empty() {
-                self.timed_commands += 1;
-            }
-            if !record.problems.is_empty() || !file_problems.is_empty() {
-                self.problems += 1;
-            }
+        *self.entries.entry(record.entry.name()).or_default() += 1;
+        if record.entry == Entry::Command && !record.time.is_empty() {
+            self.timed_commands += 1;
+        }
+        if !record.problems.is_empty() || !file_problems.is_empty() {
+            self.problems += 1;
         }
     }
 }
@@ -1569,6 +1644,27 @@ fn print_summary(stats: &Stats, no_color: bool) {
 mod tests {
     use super::*;
 
+    struct Transcript<'a> {
+        records: Vec<Record<'a>>,
+        sessions: usize,
+        unended: usize,
+    }
+
+    fn parse_text(text: &str) -> Transcript<'_> {
+        let mut records = Vec::new();
+        let mut parser = Parser::new(split_lines(text), |_, record| {
+            records.push(record);
+            Ok(())
+        });
+        parser.run().unwrap();
+        let (sessions, unended) = (parser.sessions, parser.unended);
+        Transcript {
+            records,
+            sessions,
+            unended,
+        }
+    }
+
     fn complete(lines: &[&str]) -> bool {
         let mut scan = Completeness::new();
         for line in lines {
@@ -1664,6 +1760,99 @@ mod tests {
         assert!(!complete(&["Get-Item a#b {"]));
         // Smart quotes are quotes to PowerShell.
         assert!(complete(&["Write-Output \u{201C}{\u{201D}"]));
+    }
+
+    #[test]
+    fn interactive_multiline_commands_keep_their_output_separate() {
+        // PowerShell 7 console with PSReadLine, and its fallback console which
+        // reports an incomplete first line and echoes it at the >> prompt.
+        for (first, diagnostic, rest, output) in [
+            (
+                "if ($true)",
+                "Missing statement block.",
+                "{\n\"Alpha\"\n}",
+                "Alpha",
+            ),
+            ("$a =", "Missing value.", "  2 +\n  3", ""),
+            (
+                "1,",
+                "Missing expression.",
+                " 2,\n 3 | Measure-Object",
+                "Count: 3",
+            ),
+            (
+                "Get-Item . | # items",
+                "Empty pipe.",
+                "  Select-Object Name",
+                "temp",
+            ),
+            (
+                "$sample = @\"",
+                "Missing terminator.",
+                "PS C:\\> example\n**********************\n\"@",
+                "",
+            ),
+        ] {
+            for retry in [false, true] {
+                let echo = if retry {
+                    format!("{diagnostic}\n>> {first}\n")
+                } else {
+                    String::new()
+                };
+                let input = format!("PS> {first}\n{echo}{rest}\n{output}\nPS> Get-Date\n");
+                let t = parse_text(&input);
+                assert_eq!(t.records.len(), 2, "{input}");
+                let r = &t.records[0];
+                assert_eq!(r.command.join("\n"), format!("{first}\n{rest}"));
+                let expected = [if retry { diagnostic } else { "" }, output]
+                    .into_iter()
+                    .filter(|s| !s.is_empty())
+                    .collect::<Vec<_>>();
+                assert_eq!(r.output.join("\n").trim_end(), expected.join("\n"));
+                assert_eq!(
+                    (r.first, r.last),
+                    (
+                        1,
+                        input.lines().count() - 1 - usize::from(output.is_empty())
+                    )
+                );
+                assert_eq!(t.records[1].command, ["Get-Date"]);
+            }
+        }
+        let t = parse_text("PS> $s = @'\nPS> not another command\n'@\nPS> whoami\nu");
+        assert_eq!(t.records.len(), 2);
+        assert_eq!(t.records[0].command.len(), 3);
+        let t = parse_text("PS> $s=\"first\nPS C:\\> inside\nlast\"\nPS> Get-Date\n");
+        assert_eq!(t.records.len(), 2);
+        assert_eq!(
+            t.records[0].command,
+            ["$s=\"first", "PS C:\\> inside", "last\""]
+        );
+        let text = format!(
+            "PS> $s=\"first\n{SEPARATOR}\nCommand start time: 20240305101503\n{SEPARATOR}\nPS> Get-Date\n"
+        );
+        let t = parse_text(&text);
+        assert_eq!(t.records.len(), 2);
+        assert_eq!(t.records[1].command, ["Get-Date"]);
+        assert!(complete(&["Write-Output token="]));
+        assert!(complete(&["Write-Output C++"]));
+        assert!(complete(&["$i++"]));
+        assert!(complete(&["Write-Output '$x = '"]));
+        assert!(!complete(&["Get-Date | <# title #>"]));
+        assert!(!complete(&["1, # comma", "", "# note"]));
+        assert!(complete(&["1, # comma", "", "# note", "2"]));
+    }
+
+    #[test]
+    fn writer_errors_stop_the_parser_at_the_first_failed_record() {
+        let lines = split_lines("PS> Get-Date\nPS> Get-Item\nPS> Get-Help\n");
+        let mut calls = 0;
+        let mut parser = Parser::new(lines, |_, _| {
+            calls += 1;
+            Err(io::Error::other("output unavailable"))
+        });
+        assert_eq!(parser.run().unwrap_err().to_string(), "output unavailable");
+        assert_eq!(calls, 1);
     }
 
     #[test]
@@ -1766,6 +1955,14 @@ mod tests {
         );
         assert_eq!(h.process_id, "");
 
+        let (h, _) = header(&[
+            "開始時刻：20131002142734",
+            r"ユーザー名：WS02\bob",
+            "コンピューター：WS02 (Microsoft Windows NT 6.1.7601)",
+        ]);
+        assert_eq!(h.username, r"WS02\bob");
+        assert_eq!(h.machine, "WS02");
+
         // A start time that is no date.
         let (h, problems) = header(&["Start time: 20240230000000"]);
         assert_eq!(h.start, "");
@@ -1802,21 +1999,44 @@ mod tests {
         assert_eq!(block(&lines, 7, true), Some(Block::End { end: 10 }));
         assert_eq!(block(&lines, 11, true), None);
         assert_eq!(block(&lines, 13, true), None);
-        // A title and time at the end of the file end an open session.
+        // A truncated English footer is still a footer even if the start is missing.
         let cut = [
             SEPARATOR,
             "Windows PowerShell transcript end",
             "End time: 20240305101503",
         ];
         assert_eq!(block(&cut, 0, true), Some(Block::End { end: 2 }));
+        assert_eq!(block(&cut, 0, false), Some(Block::End { end: 2 }));
+        let start = [
+            SEPARATOR,
+            "PowerShell transcript start",
+            "Start time: 20240305101503",
+        ];
         assert_eq!(
-            block(&cut, 0, false),
+            block(&start, 0, true),
             Some(Block::Start {
                 body_end: 3,
                 end: 2,
                 cut: true
             })
         );
+    }
+
+    #[test]
+    fn cut_blocks_keep_their_identity_and_line_numbers() {
+        let head = format!("{SEPARATOR}\nPowerShell transcript start\nStart time: 20240305101503");
+        let text = format!("{head}\n{SEPARATOR}\nPS>whoami\n{head}\n");
+        let t = parse_text(&text);
+        assert_eq!((t.sessions, t.unended), (2, 2));
+        assert_eq!(t.records[2].entry, Entry::TranscriptStart);
+        assert_eq!((t.records[2].first, t.records[2].last), (6, 8));
+        assert_eq!(t.records[2].problems, [CUT_HEADER]);
+
+        let end = format!("{SEPARATOR}\nPowerShell transcript end\nEnd time: 20240305101503\n");
+        let t = parse_text(&end);
+        assert_eq!(t.sessions, 0);
+        assert_eq!(t.records[0].entry, Entry::TranscriptEnd);
+        assert_eq!(t.records[0].problems, [NO_START, CUT_FOOTER]);
     }
 
     #[test]
@@ -1831,7 +2051,7 @@ mod tests {
         );
         let same = format!("{}{}{end}", head("7"), head("7"));
         let t = parse_text(&same);
-        assert_eq!((t.sessions.len(), t.unended), (2, 0));
+        assert_eq!((t.sessions, t.unended), (2, 0));
         let other = format!("{}{}{end}", head("7"), head("8"));
         assert_eq!(parse_text(&other).unended, 1);
         let killed = format!("{}PS /> whoami\nu\n", head("7"));

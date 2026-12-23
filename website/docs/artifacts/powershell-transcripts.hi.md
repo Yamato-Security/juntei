@@ -121,7 +121,7 @@ UTF-16LE और UTF-16BE, और उसके बिना UTF-16LE पढ़त
 |---|---|
 | `Time` | लिखा गया समय: session का start time, command का start time (invocation headers के साथ) या end time, computer के local time में `YYYY-MM-DD HH:MM:SS` के रूप में। बिना start time वाले command और session के बाहर के text के लिए खाली। |
 | `TimeZone` | `Time` होने पर `Local`। Transcript offset नहीं बताता। |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, या किसी भी session के बाहर के text के लिए `Output`। |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, या किसी भी session के बाहर के text के लिए `Output`। शुरू होने का समय हो लेकिन कमांड का टेक्स्ट न हो तो `InvocationHeader` लिखा जाता है। |
 | `Session` | File में session की संख्या, 1 से। Session के बाहर खाली। |
 | `SessionStart` | Session का start time। |
 | `Prompt` | Command से पहले का prompt, जैसा लिखा गया: `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (nested prompt) या `[SRV01]: PS C:\>`। |
@@ -154,6 +154,8 @@ JSONL वही fields रखते हैं: `Session`, `FirstLine` और `La
 नहीं है। `--assume-offset` के साथ `super-timeline` हर `Time` से एक event बनाता है:
 `PowerShell transcript start`, `PowerShell command (transcript)` और `PowerShell transcript end`। बिना start
 time वाले commands कोई event नहीं बनाते और उन्हें बिना समय वाले records के रूप में गिना जाता है।
+
+सिर्फ़ इन्वोकेशन हेडर बचा हो तो `PowerShell invocation header (command missing)` उसका समय दर्ज करता है। इससे अकेले यह तय नहीं किया जा सकता कि कौन सी कमांड चली या वह सफल हुई या नहीं।
 
 ## जाँच की रणनीति { #investigation-strategy }
 

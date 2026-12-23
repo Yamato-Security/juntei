@@ -74,7 +74,7 @@ PowerShell 會寫入 UTF-8（Windows PowerShell 會加上位元組順序記號�
 |---|---|
 | `Time` | 寫入的時間：工作階段的開始時間、命令的開始時間（使用叫用標頭時）或結束時間，以電腦的本機時間表示為 `YYYY-MM-DD HH:MM:SS`。沒有開始時間的命令與工作階段以外的文字為空。 |
 | `TimeZone` | 有 `Time` 時為 `Local`。文字記錄不會寫出時區偏移。 |
-| `EntryType` | `TranscriptStart`、`Command`、`TranscriptEnd`，工作階段以外的文字則為 `Output`。 |
+| `EntryType` | `TranscriptStart`、`Command`、`TranscriptEnd`，工作階段以外的文字則為 `Output`。 如果只有開始時間而沒有命令文字，則為 `InvocationHeader`。 |
 | `Session` | 工作階段在檔案中的編號，從 1 開始。工作階段以外為空。 |
 | `SessionStart` | 工作階段的開始時間。 |
 | `Prompt` | 依寫入原樣的命令前提示字元：`PS C:\Users\alice>`、`PS>`、`PS C:\>>`（巢狀提示字元）或 `[SRV01]: PS C:\>`。 |
@@ -101,6 +101,8 @@ PowerShell 會寫入 UTF-8（Windows PowerShell 會加上位元組順序記號�
 ## 時間軸行為 { #timeline-behavior }
 
 `auto-parse` 會將記錄儲存為 `ShellHistory/PowerShellTranscripts.csv`（或 `.json`／`.jsonl`），並加入合併的 `-j` 時間軸。`-Z` 不會變更這些時間：它們沒有可供換算的時區偏移。使用 `--assume-offset` 時，`super-timeline` 會從每個 `Time` 產生一個事件：`PowerShell transcript start`、`PowerShell command (transcript)` 與 `PowerShell transcript end`。沒有開始時間的命令不會產生事件，而是計為無時間的記錄。
+
+若僅存呼叫標頭，`PowerShell invocation header (command missing)` 會保留其時間。單靠這項紀錄無法判斷執行了哪個命令或是否成功。
 
 ## 調查策略 { #investigation-strategy }
 

@@ -74,7 +74,7 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 |---|---|
 | `Time` | الوقت المكتوب: وقت بدء الجلسة، أو وقت بدء الأمر (مع ترويسات الاستدعاء)، أو وقت الانتهاء، بصيغة `YYYY-MM-DD HH:MM:SS` بالوقت المحلي للحاسوب. فارغ للأمر الذي لا وقت بدء له وللنص الواقع خارج الجلسات. |
 | `TimeZone` | `Local` عند وجود `Time`. ولا يذكر نص الجلسة الإزاحة. |
-| `EntryType` | `TranscriptStart` أو `Command` أو `TranscriptEnd`، أو `Output` للنص الواقع خارج أي جلسة. |
+| `EntryType` | `TranscriptStart` أو `Command` أو `TranscriptEnd`، أو `Output` للنص الواقع خارج أي جلسة. يشير `InvocationHeader` إلى وجود وقت بدء دون نص الأمر. |
 | `Session` | رقم الجلسة في الملف، بدءًا من 1. فارغ خارج الجلسات. |
 | `SessionStart` | وقت بدء الجلسة. |
 | `Prompt` | الموجّه الذي يسبق الأمر كما كُتب: `PS C:\Users\alice>` أو `PS>` أو `PS C:\>>` (موجّه متداخل) أو `[SRV01]: PS C:\>`. |
@@ -101,6 +101,8 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 ## سلوك الجدول الزمني { #timeline-behavior }
 
 يحفظ `auto-parse` السجلات بوصفها `ShellHistory/PowerShellTranscripts.csv` (أو `.json`/`.jsonl`) ويضيفها إلى الجدول الزمني المدمج `-j`. ولا يغيّر `-Z` هذه الأوقات: إذ لا إزاحة لها تُحوَّل. وينشئ `super-timeline` مع `--assume-offset` حدثًا من كل `Time`: `PowerShell transcript start` و`PowerShell command (transcript)` و`PowerShell transcript end`. أما الأوامر التي لا وقت بدء لها فلا تُنشئ أحداثًا وتُحتسب ضمن السجلات غير المحددة بوقت.
+
+عند بقاء ترويسة الاستدعاء وحدها، يحتفظ `PowerShell invocation header (command missing)` بوقتها. ولا يكفي ذلك وحده لمعرفة الأمر الذي نُفّذ أو ما إذا كان قد نجح.
 
 ## استراتيجية التحقيق { #investigation-strategy }
 

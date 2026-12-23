@@ -735,9 +735,16 @@ pub(super) fn powershell_transcript(b: &mut Builder<'_, '_>) {
             ("PowerShell transcript start", "session_start")
         }
         "TranscriptEnd" => ("PowerShell transcript end", "session_end"),
-        "Command" => {
+        "Command" | "InvocationHeader" => {
             b.path = text(b.value, &["Command"]);
-            ("PowerShell command (transcript)", "execution")
+            if kind == "InvocationHeader" || b.path.trim().is_empty() {
+                (
+                    "PowerShell invocation header (command missing)",
+                    "observation",
+                )
+            } else {
+                ("PowerShell command (transcript)", "execution")
+            }
         }
         _ => ("PowerShell transcript output", "output"),
     };

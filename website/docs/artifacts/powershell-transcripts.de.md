@@ -119,7 +119,7 @@ ohne. Ungültige Bytes werden zu U+FFFD, und `Problems` meldet dies. CRLF- und L
 |---|---|
 | `Time` | Die geschriebene Zeit: die Startzeit der Sitzung, die Startzeit des Befehls (mit Aufrufheadern) oder die Endzeit, als `YYYY-MM-DD HH:MM:SS` in der Ortszeit des Computers. Leer bei einem Befehl ohne Startzeit und bei Text außerhalb einer Sitzung. |
 | `TimeZone` | `Local`, wenn eine `Time` vorhanden ist. Das Transkript gibt den Offset nicht an. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd` oder `Output` für Text außerhalb jeder Sitzung. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd` oder `Output` für Text außerhalb jeder Sitzung. `InvocationHeader` steht für eine Startzeit ohne Befehlstext. |
 | `Session` | Die Nummer der Sitzung in der Datei, ab 1. Leer außerhalb einer Sitzung. |
 | `SessionStart` | Die Startzeit der Sitzung. |
 | `Prompt` | Die Eingabeaufforderung vor dem Befehl, wie geschrieben: `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (eine verschachtelte Eingabeaufforderung) oder `[SRV01]: PS C:\>`. |
@@ -152,6 +152,8 @@ der kombinierten Zeitleiste `-j` hinzu. `-Z` ändert diese Zeiten nicht: Sie hab
 könnte. `super-timeline` mit `--assume-offset` erzeugt aus jeder `Time` ein Ereignis: `PowerShell transcript start`,
 `PowerShell command (transcript)` und `PowerShell transcript end`. Befehle ohne Startzeit erzeugen kein Ereignis und
 werden als Datensätze ohne Zeitangabe gezählt.
+
+Ist nur die Aufrufkopfzeile erhalten, enthält `PowerShell invocation header (command missing)` deren Zeit. Daraus lässt sich weder der Befehl noch der Erfolg der Ausführung ableiten.
 
 ## Untersuchungsstrategie { #investigation-strategy }
 

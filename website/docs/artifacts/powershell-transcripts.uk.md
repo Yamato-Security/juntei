@@ -74,7 +74,7 @@ PowerShell записує UTF-8 (Windows PowerShell — із позначкою 
 |---|---|
 | `Time` | Записаний час: час початку сеансу, час початку команди (із заголовками виклику) або час завершення, у вигляді `YYYY-MM-DD HH:MM:SS` за місцевим часом комп'ютера. Порожнє для команди без часу початку й для тексту поза сеансом. |
 | `TimeZone` | `Local`, коли є `Time`. Транскрипт не вказує зміщення. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd` або `Output` для тексту поза будь-яким сеансом. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd` або `Output` для тексту поза будь-яким сеансом. `InvocationHeader` позначає час початку без тексту команди. |
 | `Session` | Номер сеансу у файлі, від 1. Порожнє поза сеансом. |
 | `SessionStart` | Час початку сеансу. |
 | `Prompt` | Запрошення перед командою в записаному вигляді: `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (вкладене запрошення) або `[SRV01]: PS C:\>`. |
@@ -101,6 +101,8 @@ PowerShell записує UTF-8 (Windows PowerShell — із позначкою 
 ## Поведінка в хронології { #timeline-behavior }
 
 `auto-parse` зберігає записи як `ShellHistory/PowerShellTranscripts.csv` (або `.json`/`.jsonl`) і додає їх до об'єднаної хронології `-j`. `-Z` не змінює цей час: у нього немає зміщення, яке можна перетворити. `super-timeline` з `--assume-offset` створює подію з кожного `Time`: `PowerShell transcript start`, `PowerShell command (transcript)` і `PowerShell transcript end`. Команди без часу початку не створюють подій і зараховуються до записів без часу.
+
+Коли зберігся лише заголовок виклику, `PowerShell invocation header (command missing)` містить його час. Цього недостатньо, щоб визначити, яку команду виконували та чи виконали її успішно.
 
 ## Стратегія розслідування { #investigation-strategy }
 

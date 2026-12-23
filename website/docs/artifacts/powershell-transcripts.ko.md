@@ -74,7 +74,7 @@ PowerShell은 UTF-8(Windows PowerShell은 바이트 순서 표시 포함)로 기
 |---|---|
 | `Time` | 기록된 시간입니다. 세션의 시작 시간, 명령의 시작 시간(호출 헤더가 있는 경우) 또는 종료 시간을 컴퓨터의 로컬 시간으로 `YYYY-MM-DD HH:MM:SS` 형식으로 나타냅니다. 시작 시간이 없는 명령과 세션 밖의 텍스트에서는 비어 있습니다. |
 | `TimeZone` | `Time`이 있으면 `Local`입니다. 트랜스크립트에는 오프셋이 기록되지 않습니다. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, 또는 세션 밖의 텍스트인 경우 `Output`입니다. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, 또는 세션 밖의 텍스트인 경우 `Output`입니다. 시작 시각만 있고 명령문이 없으면 `InvocationHeader`로 표시합니다. |
 | `Session` | 파일 안에서의 세션 번호이며 1부터 시작합니다. 세션 밖에서는 비어 있습니다. |
 | `SessionStart` | 세션의 시작 시간입니다. |
 | `Prompt` | 기록된 그대로의 명령 앞 프롬프트입니다. `PS C:\Users\alice>`, `PS>`, `PS C:\>>`(중첩 프롬프트) 또는 `[SRV01]: PS C:\>`입니다. |
@@ -101,6 +101,8 @@ PowerShell은 UTF-8(Windows PowerShell은 바이트 순서 표시 포함)로 기
 ## 타임라인 동작 { #timeline-behavior }
 
 `auto-parse`는 레코드를 `ShellHistory/PowerShellTranscripts.csv`(또는 `.json`/`.jsonl`)로 저장하고 결합된 `-j` 타임라인에 추가합니다. 이 시간에는 변환할 오프셋이 없으므로 `-Z`를 지정해도 바뀌지 않습니다. `--assume-offset`을 지정하면 `super-timeline`은 각 `Time`으로 이벤트를 하나씩 만들며, 이벤트는 `PowerShell transcript start`, `PowerShell command (transcript)`, `PowerShell transcript end`입니다. 시작 시간이 없는 명령은 이벤트를 만들지 않고 시간이 없는 레코드로 셉니다.
+
+호출 헤더만 남은 경우 `PowerShell invocation header (command missing)`에 해당 시각을 보존합니다. 이것만으로는 어떤 명령이 실행되었는지, 성공했는지 알 수 없습니다.
 
 ## 조사 전략 { #investigation-strategy }
 

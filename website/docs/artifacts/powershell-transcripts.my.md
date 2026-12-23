@@ -125,7 +125,7 @@ byte များသည် U+FFFD ဖြစ်သွားပြီး `Problems
 |---|---|
 | `Time` | ရေးထားသော အချိန်- session ၏ စတင်ချိန်၊ command ၏ စတင်ချိန် (invocation header များ ပါလျှင်) သို့မဟုတ် ပြီးဆုံးချိန်၊ ကွန်ပျူတာ၏ local time ဖြင့် `YYYY-MM-DD HH:MM:SS` အဖြစ်။ စတင်ချိန် မပါသော command နှင့် session အပြင်ဘက်ရှိ စာသားအတွက် ဗလာ။ |
 | `TimeZone` | `Time` ရှိလျှင် `Local`။ transcript က offset ကို မဖော်ပြပါ။ |
-| `EntryType` | `TranscriptStart`၊ `Command`၊ `TranscriptEnd` သို့မဟုတ် မည်သည့် session ၏ အပြင်ဘက်တွင်မဆို ရှိသော စာသားအတွက် `Output`။ |
+| `EntryType` | `TranscriptStart`၊ `Command`၊ `TranscriptEnd` သို့မဟုတ် မည်သည့် session ၏ အပြင်ဘက်တွင်မဆို ရှိသော စာသားအတွက် `Output`။ စတင်ချိန်သာရှိပြီး ကွန်မန်းစာသားမရှိလျှင် `InvocationHeader` ဟု ဖော်ပြသည်။ |
 | `Session` | ဖိုင်အတွင်း session ၏ နံပါတ်၊ 1 မှ စသည်။ session အပြင်ဘက်တွင် ဗလာ။ |
 | `SessionStart` | session ၏ စတင်ချိန်။ |
 | `Prompt` | ရေးထားသည့်အတိုင်း command ရှေ့ရှိ prompt- `PS C:\Users\alice>`၊ `PS>`၊ `PS C:\>>` (nested prompt) သို့မဟုတ် `[SRV01]: PS C:\>`။ |
@@ -158,6 +158,8 @@ JSON နှင့် JSONL သည် တူညီသော field များက
 ပြောင်းရန် offset မရှိပါ။ `--assume-offset` ပါသော `super-timeline` သည် `Time` တစ်ခုစီမှ event တစ်ခုကို ဖန်တီးသည်-
 `PowerShell transcript start`၊ `PowerShell command (transcript)` နှင့် `PowerShell transcript end`။ စတင်ချိန်
 မပါသော command များသည် event မဖန်တီးဘဲ အချိန်မပါသော record များအဖြစ် ရေတွက်ခံရသည်။
+
+ခေါ်ယူမှု ခေါင်းစီးသာ ကျန်ပါက `PowerShell invocation header (command missing)` တွင် ထိုအချိန်ကို မှတ်တမ်းတင်သည်။ ယင်းတစ်ခုတည်းဖြင့် မည်သည့်ကွန်မန်းကို လုပ်ဆောင်ခဲ့သည်၊ အောင်မြင်ခဲ့သည်ကို မဆုံးဖြတ်နိုင်ပါ။
 
 ## စုံစမ်းစစ်ဆေးမှု ဗျူဟာ { #investigation-strategy }
 

@@ -74,7 +74,7 @@ PowerShell เขียนเป็น UTF-8 (Windows PowerShell ใส่เค
 |---|---|
 | `Time` | เวลาที่เขียนไว้ ได้แก่ เวลาเริ่มเซสชัน เวลาเริ่มคำสั่ง (เมื่อมีส่วนหัวการเรียกใช้) หรือเวลาสิ้นสุด ในรูปแบบ `YYYY-MM-DD HH:MM:SS` ตามเวลาท้องถิ่นของคอมพิวเตอร์ ว่างเปล่าสำหรับคำสั่งที่ไม่มีเวลาเริ่มและข้อความนอกเซสชัน |
 | `TimeZone` | `Local` เมื่อมี `Time` ทรานสคริปต์ไม่ได้ระบุออฟเซ็ต |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd` หรือ `Output` สำหรับข้อความที่อยู่นอกเซสชันใด ๆ |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd` หรือ `Output` สำหรับข้อความที่อยู่นอกเซสชันใด ๆ หากมีเวลาเริ่มต้นแต่ไม่มีข้อความคำสั่ง จะแสดงเป็น `InvocationHeader` |
 | `Session` | หมายเลขของเซสชันในไฟล์ เริ่มจาก 1 ว่างเปล่าเมื่ออยู่นอกเซสชัน |
 | `SessionStart` | เวลาเริ่มของเซสชัน |
 | `Prompt` | พรอมต์ก่อนคำสั่งตามที่เขียนไว้ เช่น `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (พรอมต์ซ้อน) หรือ `[SRV01]: PS C:\>` |
@@ -101,6 +101,8 @@ PowerShell เขียนเป็น UTF-8 (Windows PowerShell ใส่เค
 ## พฤติกรรมในไทม์ไลน์ { #timeline-behavior }
 
 `auto-parse` บันทึกเรคคอร์ดเป็น `ShellHistory/PowerShellTranscripts.csv` (หรือ `.json`/`.jsonl`) และเพิ่มลงในไทม์ไลน์แบบรวม `-j` ตัวเลือก `-Z` ไม่เปลี่ยนเวลาเหล่านี้ เพราะไม่มีออฟเซ็ตให้แปลง `super-timeline` ที่ใช้ `--assume-offset` จะสร้างหนึ่งเหตุการณ์จาก `Time` แต่ละค่า ได้แก่ `PowerShell transcript start`, `PowerShell command (transcript)` และ `PowerShell transcript end` คำสั่งที่ไม่มีเวลาเริ่มจะไม่สร้างเหตุการณ์ และถูกนับเป็นเรคคอร์ดที่ไม่มีเวลา
+
+หากเหลือเพียงส่วนหัวการเรียกใช้ `PowerShell invocation header (command missing)` จะเก็บเวลานั้นไว้ ข้อมูลนี้เพียงอย่างเดียวไม่สามารถบอกได้ว่าเรียกใช้คำสั่งใดหรือสำเร็จหรือไม่
 
 ## กลยุทธ์การตรวจสอบ { #investigation-strategy }
 

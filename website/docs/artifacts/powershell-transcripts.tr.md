@@ -74,7 +74,7 @@ PowerShell UTF-8 yazar (Windows PowerShell bayt sırası işaretiyle) veya ekled
 |---|---|
 | `Time` | Yazılan zaman: oturumun başlangıç zamanı, komutun başlangıç zamanı (çağrı üst bilgileriyle) veya bitiş zamanı; bilgisayarın yerel saatinde `YYYY-MM-DD HH:MM:SS` biçiminde. Başlangıç zamanı olmayan bir komut ve oturum dışındaki metin için boş. |
 | `TimeZone` | Bir `Time` varsa `Local`. Transkript ofseti belirtmez. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd` veya herhangi bir oturumun dışındaki metin için `Output`. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd` veya herhangi bir oturumun dışındaki metin için `Output`. Komut metni olmadan yalnızca başlangıç zamanı kalmışsa `InvocationHeader` kullanılır. |
 | `Session` | Oturumun dosyadaki numarası, 1'den başlar. Oturum dışında boş. |
 | `SessionStart` | Oturumun başlangıç zamanı. |
 | `Prompt` | Komuttan önceki istem, yazıldığı hâliyle: `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (iç içe bir istem) veya `[SRV01]: PS C:\>`. |
@@ -101,6 +101,8 @@ Bir oturumun her kaydı, üst bilgisindeki `User` ile `PowerShellEdition` arası
 ## Zaman çizelgesi davranışı { #timeline-behavior }
 
 `auto-parse`, kayıtları `ShellHistory/PowerShellTranscripts.csv` (veya `.json`/`.jsonl`) olarak kaydeder ve birleştirilmiş `-j` zaman çizelgesine ekler. `-Z` bu zamanları değiştirmez: dönüştürülecek bir ofsetleri yoktur. `super-timeline`, `--assume-offset` ile her `Time` değerinden bir olay oluşturur: `PowerShell transcript start`, `PowerShell command (transcript)` ve `PowerShell transcript end`. Başlangıç zamanı olmayan komutlar olay oluşturmaz ve zamanı olmayan kayıtlar olarak sayılır.
+
+Yalnızca çağrı başlığı kaldığında `PowerShell invocation header (command missing)` bu zamanı korur. Tek başına bu kayıt, hangi komutun çalıştığını veya işlemin başarılı olup olmadığını göstermez.
 
 ## İnceleme stratejisi { #investigation-strategy }
 

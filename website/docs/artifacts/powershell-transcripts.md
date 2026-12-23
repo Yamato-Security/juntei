@@ -125,7 +125,7 @@ so. CRLF and LF line ends are removed.
 |---|---|
 | `Time` | The time written: the session's start time, the command's start time (with invocation headers) or the end time, as `YYYY-MM-DD HH:MM:SS` in the computer's local time. Empty for a command without a start time and for text outside a session. |
 | `TimeZone` | `Local` when there is a `Time`. The transcript doesn't say the offset. |
-| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, or `Output` for text outside any session. |
+| `EntryType` | `TranscriptStart`, `Command`, `TranscriptEnd`, or `Output` for text outside any session. An `InvocationHeader` records a start time with no command text. |
 | `Session` | The session's number in the file, from 1. Empty outside a session. |
 | `SessionStart` | The session's start time. |
 | `Prompt` | The prompt before the command as written: `PS C:\Users\alice>`, `PS>`, `PS C:\>>` (a nested prompt) or `[SRV01]: PS C:\>`. |
@@ -158,6 +158,8 @@ and adds them to the combined `-j` timeline. `-Z` doesn't change these times: th
 to convert. `super-timeline` with `--assume-offset` makes an event of each `Time`:
 `PowerShell transcript start`, `PowerShell command (transcript)` and `PowerShell transcript end`.
 Commands without a start time make no event and are counted as untimed records.
+
+When only the invocation header survives, `PowerShell invocation header (command missing)` preserves its time. This alone cannot establish which command ran or whether it ran successfully.
 
 ## Investigation strategy
 
