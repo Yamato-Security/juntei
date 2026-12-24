@@ -1056,9 +1056,8 @@ impl Reader<'_> {
     }
 
     fn settings(&mut self, e: &Element, task: &mut Task) {
-        const SIMPLE: [&str; 19] = [
+        const SIMPLE: [&str; 18] = [
             "AllowStartOnDemand",
-            "Compatibility",
             "MultipleInstancesPolicy",
             "DisallowStartIfOnBatteries",
             "StopIfGoingOnBatteries",
@@ -1762,7 +1761,7 @@ mod tests {
     }
 
     #[test]
-    fn bomless_utf16_with_leading_whitespace_and_compatibility_setting() {
+    fn bomless_utf16_with_leading_whitespace() {
         let xml = "\r\n  <Task><Settings><Compatibility>TaskSchedulerV2</Compatibility></Settings><Actions><Exec><Command>日本語</Command></Exec></Actions></Task>";
         for bytes in [
             xml.encode_utf16()
@@ -1772,8 +1771,13 @@ mod tests {
         ] {
             let task = read(&bytes).unwrap();
             assert_eq!(task.actions[0].command.as_deref(), Some("日本語"));
-            assert_eq!(task.settings["Compatibility"], "TaskSchedulerV2");
-            assert!(task.unknown.is_empty());
+            // The schema has no Compatibility setting (Windows writes the Task version
+            // attribute instead), so the element stays unknown and is kept as written.
+            assert!(!task.settings.contains_key("Compatibility"));
+            assert_eq!(
+                task.unknown,
+                ["Task/Settings: <Compatibility>TaskSchedulerV2</Compatibility>"]
+            );
         }
     }
 
