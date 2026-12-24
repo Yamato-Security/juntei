@@ -565,6 +565,11 @@ struct Row<'a> {
     action: Option<(usize, &'a Action)>,
 }
 
+/// Keep the original text in the evidence, but don't derive names from blank fields.
+fn non_blank(value: Option<&str>) -> Option<&str> {
+    value.filter(|s| !s.trim().is_empty())
+}
+
 impl<'a> Row<'a> {
     /// The account the action runs as, and where it comes from: the principal's user, or its
     /// group when it has no user.
@@ -573,9 +578,9 @@ impl<'a> Row<'a> {
             return (None, None);
         };
         let name = |id: &str| account_name(id).unwrap_or(id).to_owned();
-        if let Some(user) = &principal.user_id {
+        if let Some(user) = non_blank(principal.user_id.as_deref()) {
             (Some(name(user)), Some("Principal UserId"))
-        } else if let Some(group) = &principal.group_id {
+        } else if let Some(group) = non_blank(principal.group_id.as_deref()) {
             (Some(name(group)), Some("Principal GroupId"))
         } else {
             (None, None)
@@ -589,10 +594,11 @@ impl<'a> Row<'a> {
 
 /// A task's records: one per action, or one without an action.
 fn rows<'a>(source: &'a Source, task: &'a Task) -> Vec<Row<'a>> {
+    let uri = non_blank(task.uri.as_deref());
     let name = source
         .name
         .as_deref()
-        .or(task.uri.as_deref())
+        .or(uri)
         .map(Cow::Borrowed)
         .unwrap_or_else(|| {
             let file = source
@@ -606,7 +612,7 @@ fn rows<'a>(source: &'a Source, task: &'a Task) -> Vec<Row<'a>> {
                 Cow::Owned(format!("\\{file}"))
             }
         });
-    let path_matches_uri = source.name.as_ref().zip(task.uri.as_ref()).map(|(n, u)| {
+    let path_matches_uri = source.name.as_ref().zip(uri).map(|(n, u)| {
         n.trim_start_matches('\\')
             .eq_ignore_ascii_case(u.trim_start_matches('\\'))
     });
