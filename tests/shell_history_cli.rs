@@ -58,6 +58,24 @@ fn histories(args: &[&str]) -> Run {
     run(&all)
 }
 
+#[cfg(unix)]
+#[test]
+fn a_symlink_is_not_another_users_history() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("Users/analyst");
+    std::fs::create_dir_all(&root).unwrap();
+    let other = tmp.path().join("private.txt");
+    std::fs::write(&other, "echo unrelated\n").unwrap();
+    let link = root.join(".bash_history");
+    std::os::unix::fs::symlink(&other, &link).unwrap();
+    for (option, path) in [("-d", &root), ("-f", &link)] {
+        let r = histories(&[option, path.to_str().unwrap(), "-t", "jsonl"]);
+        assert_eq!(r.code, 1, "{}", r.all());
+        assert!(r.stdout.is_empty(), "{}", r.all());
+        assert!(r.stderr.contains("symbolic link"), "{}", r.all());
+    }
+}
+
 /// The records of `-t jsonl` on stdout.
 fn rows(args: &[&str]) -> Vec<Value> {
     let mut all = args.to_vec();

@@ -56,17 +56,12 @@ cache के दोनों subfolders एकत्र करें। अक�
   `certutil` उसी user के cache में लिखता है। SYSTEM के रूप में चलाने पर, जैसे किसी service या scheduled task
   से, यह `systemprofile` में लिखता है। LocalService या NetworkService के रूप में चलने वाली services अपने-अपने
   cache में लिखती हैं। Juntei account को `Profile` में और app container के package को `Package` में रखता है।
-- **Entries delete की जा सकती हैं।** `certutil -urlcache <URL> delete` एक entry हटाता है, और
-  `certutil -urlcache * delete` सभी entries। Windows हर entry की Content file लिखता है, खाली entry की भी,
-  इसलिए अगर कोई MetaData file है पर उसकी Content file नहीं, तो content बाद में हटाया गया था (हाथ से, या किसी
-  antivirus ने उसे quarantine करके)। Juntei ऐसी entries रखता है और `Problems` में यह बताता है। MetaData file
-  के बिना मिली Content file भी उसके hashes के साथ report की जाती है।
+- **फ़ाइल मिटाए जाने का निष्कर्ष निकालने से पहले संग्रह की जाँच करें।** अधूरे संग्रह, क्वारंटीन या हटाए जाने के कारण फ़ाइल गायब हो सकती है। `certutil -urlcache <URL> delete` एक प्रविष्टि हटाता है और `certutil -urlcache * delete` सभी प्रविष्टियाँ हटाता है। `Problems` देखें। यदि कई नामों में केवल बड़े और छोटे अक्षरों का अंतर है, तो Juntei केवल पूरी तरह और एक ही बार मेल खाने वाले नामों को जोड़ता है।
 - **Server के times server की file के बारे में हैं।** `LastModified`, ETag, `ThisUpdate`,
   `NextUpdate` और `PublishTime` server से या download किए गए object से आते हैं। ये कहीं और host किए गए उसी
   payload से संबंध जोड़ने में मदद कर सकते हैं, लेकिन computer पर हुई activity नहीं दिखाते।
 - **समय UTC में हैं।** सभी times UTC में FILETIMEs हैं।
-- **अगर नाम उसके URL का MD5 नहीं है**, तो files का नाम बदला गया था या उन्हें CryptoAPI के अलावा किसी और ने
-  वहाँ रखा था। ऐसे में `NameMatchesURL` `false` होता है और `Problems` यह बताता है।
+- **कैश का नाम जाँचें।** नाम मेल न खाने पर `NameMatchesURL` का मान `false` होता है। यदि URL की जाँच नहीं हो सकती तो फ़ील्ड खाली रहता है। केवल नाम में अंतर से फ़ाइल का स्रोत तय नहीं होता। `Problems` देखें।
 
 ## Juntei से parse करें { #parse-with-juntei }
 
@@ -109,9 +104,9 @@ Juntei हर entry के लिए एक record लिखता है, ए�
 | `Host` | URL का host name या address। |
 | `Profile` | Cache का account: `Users` या `ServiceProfiles` के नीचे का folder, `SYSTEM` या `SYSTEM (SysWOW64)`। जब path से यह पता न चले तो खाली। |
 | `Package` | App container का package, `Packages\<package>\AC` के नीचे वाले cache के लिए। |
-| `ObjectType` | `None` (साधारण download, जैसे `certutil -urlcache` से), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` या `PinRulesCab` (Windows Update की trust lists), या `Unknown (n)`। |
+| `ObjectType` | `None` (प्रीफ़ेच की जानकारी उपलब्ध नहीं है। इससे अकेले `certutil -urlcache` का उपयोग सिद्ध नहीं होता), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` या `PinRulesCab` (Windows Update की trust lists), या `Unknown (n)`। |
 | `ContentKind` | Content file के शुरुआती bytes क्या दिखाते हैं: `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1` (पूरी file के आकार की एक DER structure), `Text`, `Data` या `Empty`। Content file न होने पर खाली। |
-| `ContentSize` | MetaData file में दिया गया content size, या MetaData file न होने पर Content file का size। |
+| `ContentSize` | MetaData में दर्ज आकार। यदि यह उपलब्ध नहीं है तो पढ़ी जा सकी Content फ़ाइल का आकार लिया जाता है। |
 | `MD5`, `SHA1`, `SHA256` | Content file के hashes। |
 | `ETag` | Server का ETag, जैसा भेजा गया, quotes सहित। |
 | `LastModified` | Server का `Last-Modified` header (UTC)। |
@@ -119,9 +114,9 @@ Juntei हर entry के लिए एक record लिखता है, ए�
 | `ResponseType` | `HTTP`, या `None` जब कोई HTTP response details नहीं रखी गईं। |
 | `ResponseFlags` | `Validated` जब cached copy को server से जाँचा गया, और कोई भी अन्य flag hex में। |
 | `ThisUpdate`, `NextUpdate` | किसी CRL, OCSP response या trust list के this-update और next-update times (UTC)। |
-| `PublishTime` | Trust list का publish time (UTC)। |
-| `PreFetchStatus` | किसी CRL, OCSP response या trust list का Windows द्वारा background में किया जाने वाला refresh: `Pending`, `OCSP offline` (error 4304), `Unchanged` (error 4350), `Invalid content` (error 13) या `Error n`। साधारण download के लिए खाली। |
-| `ExpireTime` | Windows कब entry हटा सकता है (UTC)। |
+| `PublishTime` | अगले अपडेट के प्रकाशन का अपेक्षित समय, यदि उपलब्ध हो (UTC)। |
+| `PreFetchStatus` | किसी CRL, OCSP response या trust list का Windows द्वारा background में किया जाने वाला refresh: `Pending`, `OCSP offline` (error 4304), `Unchanged` (error 4350), `Invalid content` (error 13) या `Error n`। |
+| `ExpireTime` | ऑब्जेक्ट की वैधता समाप्त होने का समय (UTC)। फ़ाइल कब हटेगी यह कैश नीति पर निर्भर है। |
 | `FlushExemptSeconds` | `Default` (`CryptnetDefaultFlushExemptSeconds` registry value, बदला न गया हो तो 28 दिन), `Disabled` (entry कभी नहीं हटाई जाती) या seconds की संख्या। |
 | `ProxyID` | Response के `Via`, ETag और `Last-Modified` headers से Windows द्वारा निकाले गए MD5 hash का एक हिस्सा, hex में। शून्य होने पर खाली। |
 | `NameMatchesURL` | क्या file का नाम (किसी `<hash>_` के बाद का हिस्सा) URL का MD5 है। |
@@ -143,8 +138,7 @@ user के रूप में होता है। Server के times detai
 
 1. सारांश में उन downloads की सूची पढ़ें जो certificate data नहीं हैं: URL से लाए गए executables,
    scripts, archives और documents।
-2. IP addresses या अपरिचित hosts से हुए साधारण downloads (`ObjectType` `None`) खोजें, और SYSTEM तथा
-   service accounts के caches में मौजूद entries भी।
+2. SYSTEM और सेवा खातों सहित सभी खातों में IP पतों या अनजान होस्ट से आई प्रविष्टियाँ जाँचें। यदि `ObjectType` का मान `None` है तो प्रोग्राम पहचानने के लिए सामग्री और प्रोसेस लॉग का मिलान करें।
 3. Hashes को threat intelligence में और disk पर खोजें: हो सकता है सहेजी गई copy का नाम बदल दिया गया हो या
    उसे delete कर दिया गया हो, जबकि cache में वह अब भी मौजूद हो।
 4. Last sync times की तुलना `certutil.exe` के process creation events (Security 4688 या Sysmon 1) और

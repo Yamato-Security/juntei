@@ -57,18 +57,12 @@ von SYSTEM und den Dienstkonten.
   Cache dieses Benutzers. Läuft es als SYSTEM, etwa aus einem Dienst oder einer geplanten Aufgabe, schreibt es in
   `systemprofile`. Dienste, die als LocalService oder NetworkService laufen, schreiben in den Cache des jeweiligen Kontos.
   Juntei schreibt das Konto in `Profile` und das Paket eines App-Containers in `Package`.
-- **Einträge können gelöscht werden.** `certutil -urlcache <URL> delete` entfernt einen Eintrag,
-  `certutil -urlcache * delete` entfernt alle. Windows schreibt für jeden Eintrag eine Content-Datei, auch wenn sie
-  leer ist. Eine MetaData-Datei ohne zugehörige Content-Datei bedeutet daher, dass der Inhalt später entfernt wurde
-  (von Hand oder durch einen Virenschutz, der ihn in Quarantäne verschoben hat). Juntei behält solche Einträge und
-  vermerkt das in `Problems`. Eine Content-Datei ohne zugehörige MetaData-Datei wird ebenfalls gemeldet, mit ihren
-  Hashes.
+- **Prüfen Sie zuerst die Erfassung.** Eine Datei kann bei der Erfassung fehlen, in Quarantäne sein oder gelöscht worden sein. `certutil -urlcache <URL> delete` löscht einen Eintrag und `certutil -urlcache * delete` alle Einträge. Prüfen Sie `Problems`. Unterscheiden sich mehrere Namen nur in der Großschreibung, ordnet Juntei nur eindeutige, exakt gleiche Namen einander zu.
 - **Die Zeiten des Servers beschreiben die Datei auf dem Server.** `LastModified`, das ETag, `ThisUpdate`,
   `NextUpdate` und `PublishTime` stammen vom Server oder aus dem heruntergeladenen Objekt. Sie können dieselbe, an
   anderer Stelle gehostete Payload verknüpfen, sind aber keine Aktivität auf dem Computer.
 - **Die Zeiten sind UTC.** Alle Zeiten sind FILETIMEs in UTC.
-- **Ein Name, der nicht der MD5-Hash seiner URL ist,** bedeutet, dass die Dateien umbenannt oder von etwas anderem als
-  CryptoAPI dort abgelegt wurden. `NameMatchesURL` ist dann `false`, und `Problems` vermerkt es.
+- **Prüfen Sie den Namen.** Bei einer Abweichung ist `NameMatchesURL` gleich `false`. Ist die URL nicht überprüfbar, bleibt das Feld leer. Die Abweichung allein belegt keine Herkunft. Prüfen Sie `Problems`.
 
 ## Mit Juntei parsen { #parse-with-juntei }
 
@@ -112,9 +106,9 @@ was nicht stimmte.
 | `Host` | Der Hostname oder die Adresse der URL. |
 | `Profile` | Das Konto des Caches: der Ordner unter `Users` oder `ServiceProfiles`, `SYSTEM` oder `SYSTEM (SysWOW64)`. Leer, wenn der Pfad keines erkennen lässt. |
 | `Package` | Das Paket des App-Containers, bei einem Cache unter `Packages\<package>\AC`. |
-| `ObjectType` | `None` (ein einfacher Download, etwa mit `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` oder `PinRulesCab` (die Vertrauenslisten von Windows Update) oder `Unknown (n)`. |
+| `ObjectType` | `None` (keine Prefetch-Informationen, kein Beleg für `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` oder `PinRulesCab` (die Vertrauenslisten von Windows Update) oder `Unknown (n)`. |
 | `ContentKind` | Was die ersten Bytes der Content-Datei zeigen: `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1` (eine einzelne DER-Struktur in der Größe der Datei), `Text`, `Data` oder `Empty`. Leer, wenn es keine Content-Datei gibt. |
-| `ContentSize` | Die Inhaltsgröße laut MetaData-Datei oder, wenn es keine MetaData-Datei gibt, die Größe der Content-Datei. |
+| `ContentSize` | Größe laut MetaData. Fehlt diese Angabe, verwendet Juntei die Größe der lesbaren Content-Datei. |
 | `MD5`, `SHA1`, `SHA256` | Hashes der Content-Datei. |
 | `ETag` | Das ETag des Servers, wie gesendet, mit seinen Anführungszeichen. |
 | `LastModified` | Der `Last-Modified`-Header des Servers (UTC). |
@@ -122,9 +116,9 @@ was nicht stimmte.
 | `ResponseType` | `HTTP` oder `None`, wenn keine Details der HTTP-Antwort aufbewahrt wurden. |
 | `ResponseFlags` | `Validated`, wenn die zwischengespeicherte Kopie mit dem Server abgeglichen wurde, sowie alle weiteren Flags in Hexadezimal. |
 | `ThisUpdate`, `NextUpdate` | Die This-Update- und Next-Update-Zeiten einer CRL, einer OCSP-Antwort oder einer Vertrauensliste (UTC). |
-| `PublishTime` | Die Veröffentlichungszeit einer Vertrauensliste (UTC). |
-| `PreFetchStatus` | Die Aktualisierung einer CRL, OCSP-Antwort oder Vertrauensliste durch Windows im Hintergrund: `Pending`, `OCSP offline` (Fehler 4304), `Unchanged` (Fehler 4350), `Invalid content` (Fehler 13) oder `Error n`. Leer bei einem einfachen Download. |
-| `ExpireTime` | Wann Windows den Eintrag entfernen darf (UTC). |
+| `PublishTime` | Voraussichtlicher Zeitpunkt der nächsten Veröffentlichung, sofern bekannt (UTC). |
+| `PreFetchStatus` | Die Aktualisierung einer CRL, OCSP-Antwort oder Vertrauensliste durch Windows im Hintergrund: `Pending`, `OCSP offline` (Fehler 4304), `Unchanged` (Fehler 4350), `Invalid content` (Fehler 13) oder `Error n`. |
+| `ExpireTime` | Ablaufzeit des Objekts (UTC). Die Löschung hängt von der Cacherichtlinie ab. |
 | `FlushExemptSeconds` | `Default` (der Registrierungswert `CryptnetDefaultFlushExemptSeconds`, sofern nicht geändert 28 Tage), `Disabled` (wird nie entfernt) oder eine Anzahl von Sekunden. |
 | `ProxyID` | Ein Teil des MD5-Hashes, den Windows aus den Headern `Via`, ETag und `Last-Modified` der Antwort berechnet, in Hexadezimal. Leer, wenn null. |
 | `NameMatchesURL` | Ob der Name der Datei (nach einem etwaigen `<hash>_`) der MD5-Hash der URL ist. |
@@ -146,8 +140,7 @@ Benutzer. Die Zeiten des Servers bleiben in den Details.
 
 1. Lesen Sie in der Zusammenfassung die Liste der Downloads, die keine Zertifikatsdaten sind: ausführbare Dateien,
    Skripte, Archive und Dokumente, die über eine URL abgerufen wurden.
-2. Suchen Sie nach einfachen Downloads (`ObjectType` `None`) von IP-Adressen oder unbekannten Hosts und nach
-   Einträgen in den Caches von SYSTEM und den Dienstkonten.
+2. Prüfen Sie Einträge von IP-Adressen und unbekannten Hosts auch bei SYSTEM und Dienstkonten. Ermitteln Sie bei `ObjectType` `None` anhand des Inhalts und der Prozessprotokolle das Programm.
 3. Suchen Sie die Hashes in Threat Intelligence und auf dem Datenträger: Die gespeicherte Kopie wurde womöglich
    umbenannt oder gelöscht, während der Cache sie noch enthält.
 4. Vergleichen Sie die letzten Synchronisierungszeiten mit Prozesserstellungsereignissen (Security 4688 oder
