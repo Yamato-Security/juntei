@@ -8,7 +8,7 @@ Shell anzeigen soll (die `FileDescription`, zum Beispiel „Windows Command Proc
 (`CompanyName`) zwischengespeichert. Der Cache ist nach dem vollständigen Pfad des Programms indiziert:
 
 - **Windows 8 und neuer:** zwei Werte pro Programm, `<path>.FriendlyAppName` und
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista und 7:** ein Wert pro Programm, `<path>`, der den Anzeigenamen enthält.
 
 MuiCache kann Hinweise auf Programmausführungen in der Shell-Sitzung eines Benutzers liefern, einschließlich Programmen
@@ -93,9 +93,9 @@ zuzugreifen.
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, Name des Profilordners, SID des Benutzers (vom Stammschlüssel einer `UsrClass.dat` benannt; sonst aus der `ProfileList` des Systems) und der Hive. |
 | `HiveType` | `UsrClass.dat`. |
-| `Path` | Der Pfad des Programms: der Name des Werts ohne `.FriendlyAppName` bzw. `.AppCompany`. |
+| `Path` | Der Pfad des Programms: der Name des Werts ohne `.FriendlyAppName` bzw. `.ApplicationCompany`. |
 | `FriendlyAppName` | Die Beschreibung des Programms aus `<path>.FriendlyAppName` oder `<path>`. |
-| `AppCompany` | Das Unternehmen des Programms aus `<path>.AppCompany` (Windows 8 und neuer). |
+| `AppCompany` | Das Unternehmen des Programms aus `<path>.ApplicationCompany` (Windows 8 und neuer). |
 | `KeyPath`, `KeyLastWrittenUTC` | Der MuiCache-Schlüssel und sein letzter Schreibzugriff: die jüngste Änderung an einem seiner Programme. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Die Bytes des Werts (hex), wenn sie kein sauber dekodierbarer Text sind. |
 | `TransactionLogStatus`, `LogsApplied` | Kontext der Registry-Wiederherstellung: `replayed`, wenn die Protokolle einen der Werte des Programms geschrieben haben. |

@@ -8,7 +8,7 @@ shell deve exibir (o `FileDescription`, por exemplo "Windows Command Processor" 
 (`CompanyName`). O cache é indexado pelo caminho completo do programa:
 
 - **Windows 8 e posteriores:** dois valores por programa, `<path>.FriendlyAppName` e
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista e 7:** um valor por programa, `<path>`, contendo o nome amigável.
 
 O MuiCache pode fornecer pistas de execução de programas na sessão do shell de um usuário, incluindo programas
@@ -93,9 +93,9 @@ do examinador.
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, nome da pasta de perfil, SID do usuário (a chave raiz de um `UsrClass.dat` o nomeia; caso contrário, o `ProfileList` do sistema) e o hive. |
 | `HiveType` | `UsrClass.dat`. |
-| `Path` | O caminho do programa: o nome do valor sem `.FriendlyAppName` ou `.AppCompany`. |
+| `Path` | O caminho do programa: o nome do valor sem `.FriendlyAppName` ou `.ApplicationCompany`. |
 | `FriendlyAppName` | A descrição do programa, de `<path>.FriendlyAppName` ou `<path>`. |
-| `AppCompany` | A empresa do programa, de `<path>.AppCompany` (Windows 8 e posteriores). |
+| `AppCompany` | A empresa do programa, de `<path>.ApplicationCompany` (Windows 8 e posteriores). |
 | `KeyPath`, `KeyLastWrittenUTC` | A chave MuiCache e sua última gravação: a alteração mais recente em qualquer um de seus programas. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Os bytes do valor (hex), quando não são um texto decodificado sem problemas. |
 | `TransactionLogStatus`, `LogsApplied` | Contexto de recuperação do Registro: `replayed` quando os logs gravaram um dos valores do programa. |

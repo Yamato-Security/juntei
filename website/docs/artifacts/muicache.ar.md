@@ -8,7 +8,7 @@
 أيضًا (`CompanyName`). ومفتاح ذاكرة التخزين المؤقت هو المسار الكامل للبرنامج:
 
 - **Windows 8 والإصدارات الأحدث:** قيمتان لكل برنامج، `<path>.FriendlyAppName` و
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista و7:** قيمة واحدة لكل برنامج، `<path>`، تحمل الاسم المألوف (friendly name).
 
 يمكن لـ MuiCache أن يقدّم خيوطًا لتنفيذ البرامج في جلسة الواجهة الخاصة بالمستخدم، بما في ذلك البرامج
@@ -89,9 +89,9 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 |---|---|
 | `Host`، `User`، `UserSID`، `SourcePath` | المضيف، واسم مجلد ملف التعريف، ومعرّف SID للمستخدم (يسمّيه المفتاح الجذري لـ `UsrClass.dat`؛ وإلا فمن `ProfileList` في النظام)، والخلية. |
 | `HiveType` | `UsrClass.dat`. |
-| `Path` | مسار البرنامج: اسم القيمة دون `.FriendlyAppName` أو `.AppCompany`. |
+| `Path` | مسار البرنامج: اسم القيمة دون `.FriendlyAppName` أو `.ApplicationCompany`. |
 | `FriendlyAppName` | وصف البرنامج، من `<path>.FriendlyAppName` أو `<path>`. |
-| `AppCompany` | شركة البرنامج، من `<path>.AppCompany` (Windows 8 والإصدارات الأحدث). |
+| `AppCompany` | شركة البرنامج، من `<path>.ApplicationCompany` (Windows 8 والإصدارات الأحدث). |
 | `KeyPath`، `KeyLastWrittenUTC` | مفتاح MuiCache، وآخر كتابة له: أحدث تغيير لأي من برامجه. |
 | `FriendlyAppNameRaw`، `AppCompanyRaw` | بايتات القيمة (بالنظام الست عشري)، عندما لا تكون نصًا يُفك ترميزه بسلامة. |
 | `TransactionLogStatus`، `LogsApplied` | سياق استرداد سجل Windows: ‏`replayed` عندما تكون السجلات قد كتبت إحدى قيم البرنامج. |

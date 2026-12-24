@@ -8,7 +8,7 @@ shell ควรแสดง (`FileDescription` เช่น "Windows Command Pro
 (`CompanyName`) ด้วย แคชนี้ใช้พาธเต็มของโปรแกรมเป็นคีย์:
 
 - **Windows 8 ขึ้นไป:** สองค่าต่อหนึ่งโปรแกรม คือ `<path>.FriendlyAppName` และ
-  `<path>.AppCompany`
+  `<path>.ApplicationCompany`
 - **Windows Vista และ 7:** หนึ่งค่าต่อหนึ่งโปรแกรม คือ `<path>` ซึ่งเก็บชื่อที่แสดง (friendly name)
 
 MuiCache สามารถให้เบาะแสการเรียกใช้โปรแกรมใน shell session ของผู้ใช้ รวมถึงโปรแกรม
@@ -93,9 +93,9 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | โฮสต์ ชื่อโฟลเดอร์โปรไฟล์ SID ของผู้ใช้ (คีย์รากของ `UsrClass.dat` ระบุไว้ มิฉะนั้นใช้ `ProfileList` ของระบบ) และไฮฟ์ |
 | `HiveType` | `UsrClass.dat` |
-| `Path` | พาธของโปรแกรม: ชื่อของค่าโดยไม่มี `.FriendlyAppName` หรือ `.AppCompany` |
+| `Path` | พาธของโปรแกรม: ชื่อของค่าโดยไม่มี `.FriendlyAppName` หรือ `.ApplicationCompany` |
 | `FriendlyAppName` | คำอธิบายของโปรแกรม จาก `<path>.FriendlyAppName` หรือ `<path>` |
-| `AppCompany` | บริษัทของโปรแกรม จาก `<path>.AppCompany` (Windows 8 ขึ้นไป) |
+| `AppCompany` | บริษัทของโปรแกรม จาก `<path>.ApplicationCompany` (Windows 8 ขึ้นไป) |
 | `KeyPath`, `KeyLastWrittenUTC` | คีย์ MuiCache และเวลาเขียนล่าสุด: การเปลี่ยนแปลงครั้งล่าสุดของโปรแกรมใดโปรแกรมหนึ่งในคีย์ |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | ไบต์ของค่า (hex) เมื่อไม่ใช่ข้อความที่ถอดรหัสได้อย่างสมบูรณ์ |
 | `TransactionLogStatus`, `LogsApplied` | บริบทการกู้คืนรีจิสทรี: `replayed` เมื่อ log ได้เขียนค่าใดค่าหนึ่งของโปรแกรม |

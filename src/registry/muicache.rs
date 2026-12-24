@@ -28,7 +28,7 @@ use crate::color::JunteiColor;
 use crate::progress;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
 use indicatif::ProgressBar;
-use registry::ntuser::{MUI_CACHE_XP, MuiCacheEntry, classes_sid, mui_cache};
+use registry::ntuser::{MUI_CACHE, MUI_CACHE_XP, MuiCacheEntry, classes_sid, mui_cache};
 use serde::Serialize;
 use std::collections::BTreeSet;
 use std::io;
@@ -396,7 +396,27 @@ impl Stats {
             self.without += 1;
             return Ok(());
         };
-        self.resource_strings += cache.resource_strings;
+        // The library aggregates the resource count across all three keys.
+        // Exclude the obsolete key from the summary as well as the records.
+        let old_resources = if let Some(old) = opened.hive.key(MUI_CACHE_XP) {
+            if opened.hive.key(MUI_CACHE).is_none()
+                && opened
+                    .hive
+                    .key(&format!(r"Software\Classes\{MUI_CACHE}"))
+                    .is_none()
+            {
+                self.without += 1;
+                return Ok(());
+            }
+            old.values()
+                .0
+                .iter()
+                .filter(|value| value.name().starts_with('@'))
+                .count()
+        } else {
+            0
+        };
+        self.resource_strings += cache.resource_strings.saturating_sub(old_resources);
         // `ShellNoRoam\MUICache`, the key Windows before Vista kept in `NTUSER.DAT`, is not read,
         // even in a hive whose base block doesn't name its type.
         for problem in cache

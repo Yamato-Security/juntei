@@ -8,7 +8,7 @@
 (`CompanyName`) भी cache करते हैं। Cache की key program का पूरा path होता है:
 
 - **Windows 8 और बाद के:** प्रति program दो values, `<path>.FriendlyAppName` और
-  `<path>.AppCompany`।
+  `<path>.ApplicationCompany`।
 - **Windows Vista और 7:** प्रति program एक value, `<path>`, जिसमें friendly name होता है।
 
 MuiCache किसी उपयोगकर्ता के shell session के लिए program-निष्पादन के सुराग दे सकता है, जिनमें removable drives,
@@ -93,9 +93,9 @@ drive paths की जाँच परीक्षक के file system तक 
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, profile folder का नाम, उपयोगकर्ता का SID (`UsrClass.dat` की root key इसका नाम देती है; अन्यथा सिस्टम की `ProfileList`), और hive। |
 | `HiveType` | `UsrClass.dat`। |
-| `Path` | Program का path: `.FriendlyAppName` या `.AppCompany` के बिना value का नाम। |
+| `Path` | Program का path: `.FriendlyAppName` या `.ApplicationCompany` के बिना value का नाम। |
 | `FriendlyAppName` | Program का विवरण, `<path>.FriendlyAppName` या `<path>` से। |
-| `AppCompany` | Program की company, `<path>.AppCompany` से (Windows 8 और बाद के)। |
+| `AppCompany` | Program की company, `<path>.ApplicationCompany` से (Windows 8 और बाद के)। |
 | `KeyPath`, `KeyLastWrittenUTC` | MuiCache key, और उसका last write: उसके किसी भी program में हुआ सबसे हालिया बदलाव। |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Value के bytes (hex), जब वे साफ़ decode होने वाला text न हों। |
 | `TransactionLogStatus`, `LogsApplied` | Registry recovery का संदर्भ: `replayed` जब logs ने program की कोई value लिखी। |

@@ -8,7 +8,7 @@
 (`CompanyName`). Ключем кешу є повний шлях до програми:
 
 - **Windows 8 і новіші:** два значення для кожної програми, `<path>.FriendlyAppName` і
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista і 7:** одне значення для кожної програми, `<path>`, що містить зрозумілу назву.
 
 MuiCache може давати зачіпки щодо виконання програм у сеансі оболонки користувача, зокрема програм
@@ -93,9 +93,9 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Хост, назва папки профілю, SID користувача (його називає кореневий ключ `UsrClass.dat`; інакше — `ProfileList` системи) і кущ. |
 | `HiveType` | `UsrClass.dat`. |
-| `Path` | Шлях до програми: назва значення без `.FriendlyAppName` або `.AppCompany`. |
+| `Path` | Шлях до програми: назва значення без `.FriendlyAppName` або `.ApplicationCompany`. |
 | `FriendlyAppName` | Опис програми з `<path>.FriendlyAppName` або `<path>`. |
-| `AppCompany` | Компанія програми з `<path>.AppCompany` (Windows 8 і новіші). |
+| `AppCompany` | Компанія програми з `<path>.ApplicationCompany` (Windows 8 і новіші). |
 | `KeyPath`, `KeyLastWrittenUTC` | Ключ MuiCache та його останній запис: найновіша зміна будь-якої з його програм. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Байти значення (у шістнадцятковому вигляді), якщо вони не є текстом, що коректно декодується. |
 | `TransactionLogStatus`, `LogsApplied` | Контекст відновлення реєстру: `replayed`, якщо журнали записали одне зі значень програми. |

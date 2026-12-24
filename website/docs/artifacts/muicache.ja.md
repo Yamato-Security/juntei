@@ -4,7 +4,7 @@
 
 ユーザーがプログラムを開始すると、Windows は、シェルが表示する名前 (`FileDescription`、たとえば、`cmd.exe` の場合は「Windows コマンド プロセッサ」) のプログラムのバージョン リソースを読み取り、ユーザーごとに `MuiCache` にキャッシュします。 Windows 8 以降も会社 (`CompanyName`) をキャッシュします。キャッシュはプログラムのフルパスによってキー化されます。
 
-- **Windows 8 以降:** プログラムごとに 2 つの値、`<path>.FriendlyAppName` および `<path>.AppCompany`。
+- **Windows 8 以降:** プログラムごとに 2 つの値、`<path>.FriendlyAppName` および `<path>.ApplicationCompany`。
 - **Windows Vista および 7:** プログラムごとに 1 つの値 `<path>` がフレンドリ名を保持します。
 
 MuiCache は、ユーザーのシェル セッションにプログラム実行リードを提供します。これには、リムーバブル ドライブ、ネットワーク共有、存在しないフォルダー上のプログラムなど、ファイル自体が付けた名前と会社が含まれます。
@@ -62,9 +62,9 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | ホスト、プロファイル フォルダーの名前、ユーザーの SID (`UsrClass.dat` のルート キーによって名前が付けられます。それ以外の場合はシステムの `ProfileList`)、およびハイブ。 |
 | `HiveType` | `UsrClass.dat`。 |
-| `Path` | プログラムのパス: `.FriendlyAppName` または `.AppCompany` を除いた値の名前。 |
+| `Path` | プログラムのパス: `.FriendlyAppName` または `.ApplicationCompany` を除いた値の名前。 |
 | `FriendlyAppName` | プログラムの説明 (`<path>.FriendlyAppName` または `<path>`)。 |
-| `AppCompany` | プログラムの会社、`<path>.AppCompany` (Windows 8 以降)。 |
+| `AppCompany` | プログラムの会社、`<path>.ApplicationCompany` (Windows 8 以降)。 |
 | `KeyPath`, `KeyLastWrittenUTC` | MuiCache キーとその最後の書き込み: そのプログラムに対する最新の変更。 |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | 値のバイト (16 進数) (きれいにデコードされるテキストではない場合)。 |
 | `TransactionLogStatus`, `LogsApplied` | レジストリ回復コンテキスト: `replayed` (ログにプログラムの値の 1 つが書き込まれたとき)。 |

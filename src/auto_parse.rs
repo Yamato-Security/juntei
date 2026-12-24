@@ -2168,8 +2168,10 @@ impl InputInventory {
                     found.add_size("registry-group-policy", size);
                     found.add_size("appcompat", size);
                 }
-                if matches!(kind.as_deref(), Some("NTUSER.DAT" | "USRCLASS.DAT")) {
+                if kind.as_deref() == Some("USRCLASS.DAT") {
                     found.add_size("muicache", size);
+                }
+                if matches!(kind.as_deref(), Some("NTUSER.DAT" | "USRCLASS.DAT")) {
                     found.add_size("shellbags", size);
                 }
                 if kind.as_deref() == Some("SYSTEM") {
@@ -3696,6 +3698,13 @@ mod tests {
         assert_eq!(mixed.sizes["system-info"], 0x110);
         assert_eq!(mixed.sizes["auditpol"], 0xa0);
         assert_eq!(mixed.sizes["lsa-secrets"], 0xa0);
+        assert!(!mixed.sizes.contains_key("muicache"));
+        assert_eq!(mixed.sizes["shellbags"], 0x90);
+        hive.resize(0xb0, 0);
+        fs::write(dir.path().join("UsrClass.dat"), &hive).unwrap();
+        let with_classes = InputInventory::scan(dir.path(), None);
+        assert_eq!(with_classes.sizes["muicache"], 0xb0);
+        assert_eq!(with_classes.sizes["shellbags"], 0x140);
         for user_reader in [
             "office",
             "featureusage",

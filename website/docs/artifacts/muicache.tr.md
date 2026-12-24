@@ -8,7 +8,7 @@ okur (`FileDescription`; örneğin `cmd.exe` için "Windows Command Processor") 
 Önbellek, programın tam yoluyla anahtarlanır:
 
 - **Windows 8 ve sonrası:** program başına iki değer, `<path>.FriendlyAppName` ve
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista ve 7:** program başına bir değer, kolay anlaşılır adı tutan `<path>`.
 
 MuiCache, çıkarılabilir sürücülerdeki, ağ paylaşımlarındaki ve artık var olmayan klasörlerdeki programlar da
@@ -93,9 +93,9 @@ kontrol edilir.
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Ana bilgisayar, profil klasörünün adı, kullanıcının SID'i (bir `UsrClass.dat` kovanının kök anahtarı bunu adlandırır; aksi hâlde sistemin `ProfileList` verisi) ve kovan. |
 | `HiveType` | `UsrClass.dat`. |
-| `Path` | Programın yolu: `.FriendlyAppName` veya `.AppCompany` olmadan değerin adı. |
+| `Path` | Programın yolu: `.FriendlyAppName` veya `.ApplicationCompany` olmadan değerin adı. |
 | `FriendlyAppName` | `<path>.FriendlyAppName` veya `<path>` değerinden programın açıklaması. |
-| `AppCompany` | `<path>.AppCompany` değerinden programın şirketi (Windows 8 ve sonrası). |
+| `AppCompany` | `<path>.ApplicationCompany` değerinden programın şirketi (Windows 8 ve sonrası). |
 | `KeyPath`, `KeyLastWrittenUTC` | MuiCache anahtarı ve son yazılma zamanı: programlarından herhangi birindeki en son değişiklik. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Kodu düzgün çözülen metin olmadığında değerin baytları (onaltılık). |
 | `TransactionLogStatus`, `LogsApplied` | Kayıt defteri kurtarma bağlamı: günlükler programın değerlerinden birini yazdığında `replayed`. |

@@ -7,7 +7,7 @@
 Windows 8 이상에서는 회사(`CompanyName`)도 캐시합니다. 캐시의 키는 프로그램의 전체 경로입니다.
 
 - **Windows 8 이상:** 프로그램당 두 개의 값, `<path>.FriendlyAppName`과
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista 및 7:** 프로그램당 하나의 값, 이름(friendly name)을 담은 `<path>`.
 
 MuiCache는 사용자의 셸 세션에서 프로그램 실행에 관한 단서를 제공할 수 있습니다. 여기에는 이동식 드라이브,
@@ -88,9 +88,9 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | 호스트, 프로필 폴더 이름, 사용자의 SID(`UsrClass.dat`의 루트 키 이름에서, 그렇지 않으면 시스템의 `ProfileList`에서 얻음), 그리고 하이브입니다. |
 | `HiveType` | `UsrClass.dat`입니다. |
-| `Path` | 프로그램의 경로로, 값 이름에서 `.FriendlyAppName` 또는 `.AppCompany`를 제외한 것입니다. |
+| `Path` | 프로그램의 경로로, 값 이름에서 `.FriendlyAppName` 또는 `.ApplicationCompany`를 제외한 것입니다. |
 | `FriendlyAppName` | `<path>.FriendlyAppName` 또는 `<path>`에서 얻은 프로그램 설명입니다. |
-| `AppCompany` | `<path>.AppCompany`에서 얻은 프로그램의 회사입니다(Windows 8 이상). |
+| `AppCompany` | `<path>.ApplicationCompany`에서 얻은 프로그램의 회사입니다(Windows 8 이상). |
 | `KeyPath`, `KeyLastWrittenUTC` | MuiCache 키와 그 마지막 쓰기 시간, 즉 키에 속한 프로그램 중 하나가 가장 최근에 변경된 시점입니다. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | 깔끔하게 디코딩되는 텍스트가 아닌 경우의 값 바이트(16진수)입니다. |
 | `TransactionLogStatus`, `LogsApplied` | 레지스트리 복구 컨텍스트입니다. 로그가 프로그램의 값 중 하나를 기록한 경우 `replayed`입니다. |

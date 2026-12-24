@@ -8,7 +8,7 @@ harus ditampilkan shell (`FileDescription`, misalnya "Windows Command Processor"
 (`CompanyName`). Cache ini diberi kunci berdasarkan path lengkap program:
 
 - **Windows 8 dan yang lebih baru:** dua nilai per program, `<path>.FriendlyAppName` dan
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista dan 7:** satu nilai per program, `<path>`, yang berisi nama ramah (friendly name).
 
 MuiCache dapat memberikan petunjuk eksekusi program untuk sesi shell seorang pengguna, termasuk program
@@ -93,9 +93,9 @@ milik pemeriksa.
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, nama folder profil, SID pengguna (disebutkan oleh root key `UsrClass.dat`; jika tidak, dari `ProfileList` sistem), dan hive. |
 | `HiveType` | `UsrClass.dat`. |
-| `Path` | Path program: nama nilai tanpa `.FriendlyAppName` atau `.AppCompany`. |
+| `Path` | Path program: nama nilai tanpa `.FriendlyAppName` atau `.ApplicationCompany`. |
 | `FriendlyAppName` | Deskripsi program, dari `<path>.FriendlyAppName` atau `<path>`. |
-| `AppCompany` | Perusahaan program, dari `<path>.AppCompany` (Windows 8 dan yang lebih baru). |
+| `AppCompany` | Perusahaan program, dari `<path>.ApplicationCompany` (Windows 8 dan yang lebih baru). |
 | `KeyPath`, `KeyLastWrittenUTC` | Kunci MuiCache, dan last write-nya: perubahan terbaru pada salah satu programnya. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Byte nilai (hex), bila byte tersebut bukan teks yang dapat didekode dengan bersih. |
 | `TransactionLogStatus`, `LogsApplied` | Konteks pemulihan registry: `replayed` bila log menulis salah satu nilai program tersebut. |

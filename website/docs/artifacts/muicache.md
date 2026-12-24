@@ -8,7 +8,7 @@ shell should show (the `FileDescription`, for example "Windows Command Processor
 (`CompanyName`). The cache is keyed by the program's full path:
 
 - **Windows 8 and later:** two values per program, `<path>.FriendlyAppName` and
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista and 7:** one value per program, `<path>`, holding the friendly name.
 
 MuiCache can provide program-execution leads for a user's shell session, including programs
@@ -93,9 +93,9 @@ file system.
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, the profile folder's name, the user's SID (a `UsrClass.dat`'s root key names it; else the system's `ProfileList`), and the hive. |
 | `HiveType` | `UsrClass.dat`. |
-| `Path` | The program's path: the value's name without `.FriendlyAppName` or `.AppCompany`. |
+| `Path` | The program's path: the value's name without `.FriendlyAppName` or `.ApplicationCompany`. |
 | `FriendlyAppName` | The program's description, from `<path>.FriendlyAppName` or `<path>`. |
-| `AppCompany` | The program's company, from `<path>.AppCompany` (Windows 8 and later). |
+| `AppCompany` | The program's company, from `<path>.ApplicationCompany` (Windows 8 and later). |
 | `KeyPath`, `KeyLastWrittenUTC` | The MuiCache key, and its last write: the most recent change to any of its programs. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | The value's bytes (hex), when they aren't text that decodes cleanly. |
 | `TransactionLogStatus`, `LogsApplied` | Registry recovery context: `replayed` when the logs wrote one of the program's values. |

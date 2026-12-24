@@ -14232,6 +14232,52 @@ fn registry_muicache_of_a_collection() {
 }
 
 #[test]
+fn registry_muicache_does_not_count_legacy_entries_or_resource_strings() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("UsrClass.dat");
+    let old = r"Software\Microsoft\Windows\ShellNoRoam\MUICache";
+    let mut values = vec![
+        (old, "legacy.exe", REG_SZ, utf16z("Old")),
+        (old, "@old.dll,-1", REG_SZ, utf16z("Old")),
+    ];
+    for current in [false, true] {
+        if current {
+            let new = r"Local Settings\Software\Microsoft\Windows\Shell\MuiCache";
+            values.push((new, "current.exe", REG_SZ, utf16z("Current")));
+            values.push((new, "@current.dll,-1", REG_SZ, utf16z("Current")));
+        }
+        std::fs::write(&path, reg_tree("ROOT", &values)).unwrap();
+        let r = run(&[
+            "parse-registry",
+            "muicache",
+            "-f",
+            path.to_str().unwrap(),
+            "-K",
+        ]);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        assert_eq!(
+            r.stdout.contains("Hives without MuiCache: 1"),
+            !current,
+            "{}",
+            r.stdout
+        );
+        let count = usize::from(current);
+        assert!(
+            r.stdout.contains(&format!("Programs: {count}")),
+            "{}",
+            r.stdout
+        );
+        assert!(
+            r.stdout.contains(&format!(
+                "Resource strings left out (@<file>,-<number>): {count}"
+            )),
+            "{}",
+            r.stdout
+        );
+    }
+}
+
+#[test]
 fn registry_muicache_csv_and_summary() {
     let dir = tempfile::tempdir().unwrap();
     muicache_collection(dir.path());
@@ -22113,6 +22159,56 @@ fn recycle_bin_review_preserves_payloads_when_an_index_is_damaged() {
     ]);
     assert_eq!(result.code, 1, "{}\n{}", result.stdout, result.stderr);
     assert_eq!(std::fs::read(&content).unwrap(), b"original evidence");
+}
+
+#[test]
+fn recycle_bin_review_single_export_protects_sibling_indexes_and_missing_content() {
+    let dir = tempfile::tempdir().unwrap();
+    let index = dir.path().join("$IABC123.jpg");
+    let sibling = dir.path().join("$IFED123.jpg");
+    let alias = dir.path().join("report.csv");
+    let payload = dir.path().join("$RABC123.jpg");
+    let original = std::fs::read(repo(&format!("{RECYCLE}/plaso/$I103S5F.jpg"))).unwrap();
+    std::fs::write(&index, &original).unwrap();
+    std::fs::write(&sibling, &original).unwrap();
+    std::fs::hard_link(&sibling, &alias).unwrap();
+    for out in [&sibling, &alias, &payload, &payload.join("report.csv")] {
+        let r = run(&[
+            "parse-file",
+            "recycle-bin",
+            "-f",
+            index.to_str().unwrap(),
+            "-C",
+            "-o",
+            out.to_str().unwrap(),
+            "-q",
+            "-K",
+        ]);
+        assert_eq!(r.code, 1, "{} {}", r.stdout, r.stderr);
+        assert_eq!(std::fs::read(&sibling).unwrap(), original);
+        assert!(!payload.exists());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn recycle_bin_review_does_not_use_a_link_as_deletion_evidence() {
+    let dir = tempfile::tempdir().unwrap();
+    let link = dir.path().join("$IABC123.jpg");
+    std::os::unix::fs::symlink(repo(&format!("{RECYCLE}/plaso/$I103S5F.jpg")), &link).unwrap();
+    let r = run(&[
+        "parse-file",
+        "recycle-bin",
+        "-d",
+        dir.path().to_str().unwrap(),
+        "-t",
+        "jsonl",
+        "-q",
+        "-K",
+    ]);
+    assert_eq!(r.code, 1, "{} {}", r.stdout, r.stderr);
+    assert!(r.stdout.is_empty());
+    assert!(r.stderr.contains("symbolic link"), "{}", r.stderr);
 }
 
 #[test]

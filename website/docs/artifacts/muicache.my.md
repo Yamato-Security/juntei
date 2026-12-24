@@ -8,7 +8,7 @@
 ကိုလည်း cache လုပ်သည်။ Cache ကို ပရိုဂရမ်၏ full path ဖြင့် key သတ်မှတ်ထားသည်-
 
 - **Windows 8 နှင့် နောက်ပိုင်း-** ပရိုဂရမ်တစ်ခုလျှင် value နှစ်ခု၊ `<path>.FriendlyAppName` နှင့်
-  `<path>.AppCompany`။
+  `<path>.ApplicationCompany`။
 - **Windows Vista နှင့် 7-** ပရိုဂရမ်တစ်ခုလျှင် value တစ်ခု၊ friendly name ပါဝင်သော `<path>`။
 
 MuiCache သည် အသုံးပြုသူ၏ shell session အတွက် ပရိုဂရမ်လုပ်ဆောင်မှု သဲလွန်စများကို ပေးနိုင်ပြီး removable drive များ၊
@@ -93,9 +93,9 @@ drive များ၊ network share များ) ကို ၎င်းတိ�
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host၊ profile ဖိုင်တွဲ၏ အမည်၊ အသုံးပြုသူ၏ SID (`UsrClass.dat` ၏ root key က ၎င်းကို အမည်ပေးသည်၊ မဟုတ်ပါက စနစ်၏ `ProfileList`) နှင့် hive။ |
 | `HiveType` | `UsrClass.dat`။ |
-| `Path` | ပရိုဂရမ်၏ path- `.FriendlyAppName` သို့မဟုတ် `.AppCompany` မပါသော value ၏ အမည်။ |
+| `Path` | ပရိုဂရမ်၏ path- `.FriendlyAppName` သို့မဟုတ် `.ApplicationCompany` မပါသော value ၏ အမည်။ |
 | `FriendlyAppName` | `<path>.FriendlyAppName` သို့မဟုတ် `<path>` မှ ပရိုဂရမ်၏ ဖော်ပြချက်။ |
-| `AppCompany` | `<path>.AppCompany` မှ ပရိုဂရမ်၏ ကုမ္ပဏီ (Windows 8 နှင့် နောက်ပိုင်း)။ |
+| `AppCompany` | `<path>.ApplicationCompany` မှ ပရိုဂရမ်၏ ကုမ္ပဏီ (Windows 8 နှင့် နောက်ပိုင်း)။ |
 | `KeyPath`, `KeyLastWrittenUTC` | MuiCache key နှင့် ၎င်း၏ နောက်ဆုံးရေးသားချိန်- ၎င်း၏ ပရိုဂရမ်တစ်ခုခု၏ နောက်ဆုံးပြောင်းလဲမှု။ |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | သန့်ရှင်းစွာ decode မလုပ်နိုင်သော စာသားဖြစ်သည့်အခါ value ၏ byte များ (hex)။ |
 | `TransactionLogStatus`, `LogsApplied` | Registry ပြန်လည်ရယူမှု အခြေအနေ- log များက ပရိုဂရမ်၏ value တစ်ခုကို ရေးသားခဲ့သည့်အခါ `replayed`။ |

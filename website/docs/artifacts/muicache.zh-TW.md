@@ -8,7 +8,7 @@
 （`CompanyName`）。此快取以程式的完整路徑為鍵：
 
 - **Windows 8 及更新版本：**每個程式兩個值，`<path>.FriendlyAppName` 與
-  `<path>.AppCompany`。
+  `<path>.ApplicationCompany`。
 - **Windows Vista 與 7：**每個程式一個值 `<path>`，保存易記名稱。
 
 MuiCache 可為使用者的 Shell 工作階段提供程式執行的線索，包括位於
@@ -92,9 +92,9 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 |---|---|
 | `Host`、`User`、`UserSID`、`SourcePath` | 主機、設定檔資料夾名稱、使用者的 SID（取自 `UsrClass.dat` 根機碼的名稱；否則取自系統的 `ProfileList`），以及登錄區。 |
 | `HiveType` | `UsrClass.dat`。 |
-| `Path` | 程式的路徑：去除 `.FriendlyAppName` 或 `.AppCompany` 後的值名稱。 |
+| `Path` | 程式的路徑：去除 `.FriendlyAppName` 或 `.ApplicationCompany` 後的值名稱。 |
 | `FriendlyAppName` | 程式的描述，取自 `<path>.FriendlyAppName` 或 `<path>`。 |
-| `AppCompany` | 程式的公司，取自 `<path>.AppCompany`（Windows 8 及更新版本）。 |
+| `AppCompany` | 程式的公司，取自 `<path>.ApplicationCompany`（Windows 8 及更新版本）。 |
 | `KeyPath`、`KeyLastWrittenUTC` | MuiCache 機碼及其最後寫入時間：其中任何程式最近一次變更的時間。 |
 | `FriendlyAppNameRaw`、`AppCompanyRaw` | 當值不是能乾淨解碼的文字時，其位元組（十六進位）。 |
 | `TransactionLogStatus`、`LogsApplied` | 登錄復原脈絡：當交易記錄寫入了該程式的某個值時為 `replayed`。 |

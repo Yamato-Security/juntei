@@ -8,7 +8,7 @@ shell doit afficher (le `FileDescription`, par exemple « Windows Command Proce
 (`CompanyName`). Le cache est indexé par le chemin complet du programme :
 
 - **Windows 8 et versions ultérieures :** deux valeurs par programme, `<path>.FriendlyAppName` et
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista et 7 :** une valeur par programme, `<path>`, contenant le nom convivial.
 
 MuiCache peut fournir des pistes d'exécution de programmes pour la session shell d'un utilisateur, y compris pour des programmes
@@ -93,9 +93,9 @@ de l'examinateur.
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Hôte, nom du dossier de profil, SID de l'utilisateur (indiqué par la clé racine d'un `UsrClass.dat` ; à défaut, par `ProfileList` du système), et ruche. |
 | `HiveType` | `UsrClass.dat`. |
-| `Path` | Chemin du programme : le nom de la valeur sans `.FriendlyAppName` ni `.AppCompany`. |
+| `Path` | Chemin du programme : le nom de la valeur sans `.FriendlyAppName` ni `.ApplicationCompany`. |
 | `FriendlyAppName` | Description du programme, issue de `<path>.FriendlyAppName` ou de `<path>`. |
-| `AppCompany` | Société du programme, issue de `<path>.AppCompany` (Windows 8 et versions ultérieures). |
+| `AppCompany` | Société du programme, issue de `<path>.ApplicationCompany` (Windows 8 et versions ultérieures). |
 | `KeyPath`, `KeyLastWrittenUTC` | Clé MuiCache et sa dernière écriture : la modification la plus récente de l'un quelconque de ses programmes. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Octets de la valeur (hexadécimal), lorsqu'il ne s'agit pas d'un texte qui se décode proprement. |
 | `TransactionLogStatus`, `LogsApplied` | Contexte de récupération du Registre : `replayed` lorsque les journaux ont écrit l'une des valeurs du programme. |

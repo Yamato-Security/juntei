@@ -29,7 +29,7 @@ use indicatif::ProgressBar;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs::File;
-use std::io::{self, BufWriter, Write};
+use std::io::{self, BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 
 /// Parse errors printed; the rest are only counted.
@@ -155,7 +155,9 @@ pub fn run(opts: &RecycleBinOptions) -> i32 {
     if !data_on_stdout {
         let total: u64 = files
             .iter()
-            .map(|p| p.metadata().map_or(0, |m| m.len()))
+            .filter_map(|p| p.symlink_metadata().ok())
+            .filter(|m| m.is_file())
+            .map(|m| m.len())
             .sum();
         p_label(no_color, "Recycle Bin index files: ", &fmt_num(files.len()));
         p_label(no_color, "Total file size: ", &util::size_display(total));
@@ -247,7 +249,12 @@ pub fn run(opts: &RecycleBinOptions) -> i32 {
                 report_error(None, &format!("Could not create {}: {e}", parent.display()));
                 return 1;
             }
-            match File::create(path) {
+            let opened = if opts.clobber && path.exists() {
+                File::create(path)
+            } else {
+                File::create_new(path)
+            };
+            match opened {
                 Ok(f) => Some(Box::new(BufWriter::new(f))),
                 Err(e) => {
                     report_error(None, &format!("Could not create {}: {e}", path.display()));
@@ -317,14 +324,23 @@ impl Item {
 }
 
 fn parse_file(path: &Path) -> Result<Item, String> {
-    let meta = path.metadata().map_err(|e| e.to_string())?;
+    let meta = path.symlink_metadata().map_err(|e| e.to_string())?;
+    if !meta.is_file() {
+        return Err("expected a regular file, symbolic links are not followed".into());
+    }
     if meta.len() > MAX_INDEX_SIZE {
         return Err(format!(
             "too large for a Recycle Bin index file ({} bytes)",
             meta.len()
         ));
     }
-    let data = std::fs::read(path).map_err(|e| e.to_string())?;
+    let mut data = Vec::with_capacity(meta.len() as usize);
+    File::open(path)
+        .and_then(|f| f.take(MAX_INDEX_SIZE + 1).read_to_end(&mut data))
+        .map_err(|e| e.to_string())?;
+    if data.len() as u64 > MAX_INDEX_SIZE {
+        return Err("the index grew past the size limit while reading".into());
+    }
     let name = file_name(path);
     if !is_i_file(&name, &data) {
         return Err(not_an_index(&data));
@@ -369,23 +385,44 @@ fn protect_recycled_content(
         if !seen.insert(bin_directory(index).to_path_buf()) {
             continue;
         }
+        // A new report under an absent $R name would appear to be a recovered
+        // payload on the next scan. Nor should an export create an index.
+        let parent = bin_directory(index);
+        let bin = parent.canonicalize().map_err(|e| {
+            format!(
+                "Could not resolve the bin directory {}: {e}",
+                parent.display()
+            )
+        })?;
+        if !existing
+            && let Ok(relative) = destination.strip_prefix(&bin)
+            && let Some(first) = relative.iter().next()
+        {
+            let name = first.to_string_lossy();
+            if is_payload_name(&name) || is_index_name(&name) {
+                return Err(format!(
+                    "The output path would create or overwrite Recycle Bin evidence: {}",
+                    output.display()
+                ));
+            }
+        }
         match listings.names(index) {
             Ok(names) => {
-                // Include orphaned payloads and payloads whose index could not be decoded.
+                // Even a single-file export can target a hard link to a
+                // sibling index or orphaned payload outside this directory.
                 roots.extend(
                     names
                         .values()
                         .flatten()
-                        .filter(|path| is_payload_name(&file_name(path)))
+                        .filter(|path| {
+                            let name = file_name(path);
+                            is_payload_name(&name) || is_index_name(&name)
+                        })
                         .cloned(),
                 );
             }
             Err(error) => {
-                let parent = bin_directory(index);
-                let same_tree = parent
-                    .canonicalize()
-                    .is_ok_and(|p| destination.starts_with(p));
-                if existing || same_tree {
+                if existing || destination.starts_with(&bin) {
                     return Err(format!("{error}; the output is not overwritten"));
                 }
             }
@@ -407,7 +444,7 @@ fn protect_recycled_content(
                     output.display()
                 ));
             }
-            if existing {
+            if existing && !root.is_symlink() {
                 directories.push(root);
             }
         } else {
@@ -446,9 +483,8 @@ fn is_i_file(name: &str, data: &[u8]) -> bool {
     }
     match (u64_at(data, 0), data.len()) {
         (Some(1), n) => n == V1_SIZE || n == V1_SIZE - 1,
-        (Some(2), n) if n >= V2_PATH_OFFSET => {
-            u32_at(data, I_HEADER).is_some_and(|chars| n == V2_PATH_OFFSET + 2 * chars as usize)
-        }
+        (Some(2), n) if n >= V2_PATH_OFFSET => u32_at(data, I_HEADER)
+            .is_some_and(|chars| (chars as usize).checked_mul(2) == Some(n - V2_PATH_OFFSET)),
         _ => false,
     }
 }
