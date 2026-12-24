@@ -1,7 +1,7 @@
 # File Commands
 
 `parse-file` handles artifact-specific files: Prefetch, shortcuts, Jump Lists, CryptoAPI's URL
-cache, Defender detection history, logs and quarantine, PowerShell history and transcripts, Outlook's PST, OST, MSG and OFT files, the Recycle Bin's index files, and the logs of AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect. Automatic Jump Lists use a compound-file
+cache, Defender detection history, logs and quarantine, PowerShell history and transcripts, Outlook's PST, OST, MSG and OFT files, the Recycle Bin's index files, the logs of AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect, and the histories of Unix shells and of the Python and Node.js prompts. Automatic Jump Lists use a compound-file
 container; custom Jump Lists use a different binary layout. Both belong to the same artifact
 command.
 
@@ -32,6 +32,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
   -h, --help  Print help
@@ -611,3 +612,43 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 One record per connection, session request, remote ID or address, authentication, file transfer,
 command and session end, each with its line as written, its time as written and the basis of its
 UTC time. See [Remote Access Tool Logs](../artifacts/remote-access-logs.md).
+
+## `parse-file shell-history`
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+One record per history entry, in file order, with the user, the WSL distribution and the time the
+shell wrote for the entry (bash time stamps, zsh's `EXTENDED_HISTORY` and fish), in UTC. Most
+entries have no time. See [Unix Shell and REPL History](../artifacts/shell-history.md).

@@ -1668,6 +1668,7 @@ nav:
       - Shell History:
           - PowerShell History: artifacts/powershell-history.md
           - PowerShell Transcripts: artifacts/powershell-transcripts.md
+          - Unix Shell and REPL History: artifacts/shell-history.md
       - Communication:
           - Outlook: artifacts/outlook.md
       - Network Activity:
