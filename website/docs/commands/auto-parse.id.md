@@ -376,7 +376,9 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   └── PowerShellTranscripts-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -680,3 +682,7 @@ Ekspor `-j, --json-timeline` tetap berupa gabungan rekaman asli JSONL, mempertah
 Berkas `<Host>_history.txt` yang berada langsung dalam folder `PSReadLine` ditemukan secara rekursif dan disalin saat staging VHDX/E01. Berkas dengan akhiran yang sama di luar folder tersebut dikecualikan; uraikan salinan dengan nama atau lokasi kustom secara eksplisit memakai `parse-file powershell-history -f <FILE>`.
 
 Hasil disimpan sebagai `ShellHistory/PowerShellHistory.csv` (atau `.json`/`.jsonl` sesuai format pilihan), dengan entri manifes dan log parser seperti biasa. `FileLastWriteTime` adalah waktu modifikasi berkas sumber, termasuk metadata image asli, bukan waktu eksekusi perintah. `auto-parse -Z` mengubah offset tampilannya bersama waktu keluaran lain; parser mandiri tidak memiliki opsi `-Z`. Timeline gabungan `-j` menyertakan baris riwayat. Baris tersebut tidak memiliki waktu, sehingga `super-timeline` tidak membuat peristiwa darinya dan menghitungnya sebagai rekaman tanpa waktu. Lihat [Riwayat PowerShell](../artifacts/powershell-history.md).
+
+## Transkrip PowerShell { #powershell-transcripts }
+
+Berkas bernama `PowerShell_transcript.*.txt` ditemukan di folder mana pun dan disalin saat staging VHDX/E01. Hasil disimpan sebagai `ShellHistory/PowerShellTranscripts.csv` (atau `.json`/`.jsonl` sesuai format pilihan). Waktunya adalah waktu lokal komputer tanpa offset, sehingga `-Z` membiarkannya sebagaimana tertulis dan `super-timeline` memerlukan `--assume-offset` untuk menempatkannya. Perintah tanpa waktu mulai hanya ada dalam hasil penguraian. Lihat [Transkrip PowerShell](../artifacts/powershell-transcripts.md).

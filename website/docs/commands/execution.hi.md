@@ -1,7 +1,7 @@
 # फ़ाइल कमांड { #file-commands }
 
 `parse-file` आर्टिफ़ैक्ट-विशिष्ट फ़ाइलों को संभालता है: Prefetch, शॉर्टकट, Jump Lists, Defender
-पहचान इतिहास, logs और क्वारंटीन, PowerShell इतिहास, Outlook की PST, OST, MSG और OFT फ़ाइलें, रीसायकल बिन की index फ़ाइलें, और AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect के logs। Automatic Jump Lists एक compound-file
+पहचान इतिहास, logs और क्वारंटीन, PowerShell इतिहास और ट्रांसक्रिप्ट, Outlook की PST, OST, MSG और OFT फ़ाइलें, रीसायकल बिन की index फ़ाइलें, और AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect के logs। Automatic Jump Lists एक compound-file
 container का उपयोग करती हैं; custom Jump Lists एक अलग binary layout का उपयोग करती हैं। दोनों एक ही
 आर्टिफ़ैक्ट command के अंतर्गत आती हैं।
 
@@ -15,21 +15,22 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
-  defender-history     Parse Defender detection history
-  defender-logs        Parse Defender MPLog and MPDetection logs
-  defender-quarantine  Parse Defender quarantine
-  group-policy         Read cached, local and SYSVOL Group Policy files
-  help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
-  jump-lists           Parse Jump Lists
-  lnk                  Parse shortcuts
-  outlook              Parse Outlook PST, OST, MSG and OFT files
-  pca                  Parse Windows 11 Program Compatibility Assistant logs
-  powershell-history   Parse PowerShell command history (PSReadLine)
-  prefetch             Parse Prefetch files
-  rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
-  recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
-  remote-access        Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  defender-history       Parse Defender detection history
+  defender-logs          Parse Defender MPLog and MPDetection logs
+  defender-quarantine    Parse Defender quarantine
+  group-policy           Read cached, local and SYSVOL Group Policy files
+  help                   Print this message or the help of the given subcommand(s)
+  iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
+  jump-lists             Parse Jump Lists
+  lnk                    Parse shortcuts
+  outlook                Parse Outlook PST, OST, MSG and OFT files
+  pca                    Parse Windows 11 Program Compatibility Assistant logs
+  powershell-history     Parse PowerShell command history (PSReadLine)
+  powershell-transcript  Parse PowerShell transcripts (Start-Transcript and transcription policy)
+  prefetch               Parse Prefetch files
+  rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
+  recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
+  remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
 
 Options:
   -h, --help  Print help
@@ -383,6 +384,44 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
 `-o` के बिना रिकॉर्ड stdout पर लिखने के लिए `-t` दें; दोनों के बिना कमांड सारांश दिखाती है। `json` अलग-अलग, पढ़ने योग्य स्वरूपित ऑब्जेक्ट लिखता है; `jsonl` प्रति पंक्ति एक ऑब्जेक्ट लिखता है। स्वतंत्र कमांड में `-Z` विकल्प नहीं है। एन्कोडिंग और अर्थ के लिए [PowerShell इतिहास](../artifacts/powershell-history.md) देखें।
+
+## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file powershell-transcript <INPUT> [OPTIONS]
+
+Read the transcripts that Start-Transcript and transcription policy write
+(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PowerShell_transcript.*.txt
+  -f, --file <FILE>      File path to one PowerShell transcript (any name)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-transcript -d evidence/ -o transcripts.csv
+juntei parse-file powershell-transcript -f transcript-copy.txt -t jsonl
+```
+
+हर session start, command (उसके output के साथ) और session end के लिए एक record, उन समयों के साथ जो
+PowerShell ने computer के local time में लिखे। Command का समय केवल invocation headers के साथ होता है।
+[PowerShell ट्रांसक्रिप्ट](../artifacts/powershell-transcripts.md) देखें।
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

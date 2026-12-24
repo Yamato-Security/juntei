@@ -45,6 +45,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file lnk` | `*.lnk` | [LNK 捷徑](../artifacts/lnk.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell 歷程記錄](../artifacts/powershell-history.md) |
+| `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell 文字記錄](../artifacts/powershell-transcripts.md) |
 | `parse-file pca` | `PcaAppLaunchDic.txt`、`PcaGeneralDb*.txt` | [程式相容性助理記錄檔](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`、`bcache*.bmc` | [RDP 點陣圖快取](../artifacts/rdp-cache.md) |

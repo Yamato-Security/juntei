@@ -374,7 +374,9 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   └── PowerShellTranscripts-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -683,3 +685,7 @@ evidências.
 Arquivos `<Host>_history.txt` diretamente em uma pasta `PSReadLine` são descobertos recursivamente e copiados durante o staging de VHDX/E01. Arquivos com o mesmo sufixo fora dessa pasta são excluídos; analise explicitamente cópias renomeadas ou em locais personalizados com `parse-file powershell-history -f <FILE>`.
 
 Os resultados são salvos como `ShellHistory/PowerShellHistory.csv` (ou `.json`/`.jsonl` conforme o formato escolhido), com as entradas habituais do manifesto e do log do parser. `FileLastWriteTime` é o horário de modificação do arquivo de origem, incluindo metadados originais da imagem, nunca um horário de execução de comando. `auto-parse -Z` altera seu deslocamento de exibição junto com os outros horários de saída; o parser independente não tem opção `-Z`. A linha do tempo combinada de `-j` inclui as linhas do histórico. Elas não têm horários; por isso, o `super-timeline` não gera eventos a partir delas e as conta como registros sem horário. Veja [Histórico do PowerShell](../artifacts/powershell-history.md).
+
+## Transcrições do PowerShell { #powershell-transcripts }
+
+Arquivos chamados `PowerShell_transcript.*.txt` são encontrados em qualquer pasta e copiados durante o staging de VHDX/E01. Os resultados são salvos como `ShellHistory/PowerShellTranscripts.csv` (ou `.json`/`.jsonl` conforme o formato escolhido). Os horários são o horário local do computador, sem deslocamento; por isso, o `-Z` os mantém como foram gravados e o `super-timeline` precisa de `--assume-offset` para posicioná-los. Comandos sem horário de início ficam apenas nos resultados da análise. Veja [Transcrições do PowerShell](../artifacts/powershell-transcripts.md).

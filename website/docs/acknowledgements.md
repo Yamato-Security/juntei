@@ -84,6 +84,8 @@ embedded in Juntei; consult each project for its license.
 - Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and
   **Plaso**'s PCA parsers were references for the Program Compatibility Assistant logs; the DFIR
   Artifact Museum supplied public files.
+- **Plaso**'s PowerShell transcript parser and its English and German test transcripts were
+  references for PowerShell transcripts, with the PowerShell source code that writes them.
 - Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files and INFO2, with libyal's
   **dtformats** documentation of both formats.
 - Alexis Brignoni's **DLEAPP** supplied AnyDesk lab logs with their expected results and measured

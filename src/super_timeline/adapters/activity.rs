@@ -689,6 +689,68 @@ pub(super) fn pca(b: &mut Builder<'_, '_>) {
     b.named(&["Time"], label, role, true);
 }
 
+/// PowerShell transcripts (`parse-file powershell-transcript`): each session's start and end, and
+/// each command at the start time PowerShell wrote for it. The times are the computer's local
+/// time without an offset, so they need `--assume-offset`. A command without a start time (no
+/// invocation header) stays in the parsed input only.
+pub(super) fn powershell_transcript(b: &mut Builder<'_, '_>) {
+    for key in [
+        "EntryType",
+        "Session",
+        "SessionStart",
+        "Prompt",
+        "Location",
+        "RemoteComputer",
+        "Command",
+        "Output",
+        "RunAsUser",
+        "ConfigurationName",
+        "Machine",
+        "OperatingSystem",
+        "HostApplication",
+        "ProcessID",
+        "PowerShellVersion",
+        "PowerShellEdition",
+        "Details",
+        "TimeZone",
+        "FirstLine",
+        "LastLine",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+                && value.as_object().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    let kind = text(b.value, &["EntryType"]);
+    b.user = text(b.value, &["User", "RunAsUser"]);
+    b.id = format!("Line:{}:{kind}:{}", text(b.value, &["FirstLine"]), b.source);
+    let (label, role) = match kind.as_str() {
+        "TranscriptStart" => {
+            b.path = text(b.value, &["HostApplication"]);
+            ("PowerShell transcript start", "session_start")
+        }
+        "TranscriptEnd" => ("PowerShell transcript end", "session_end"),
+        "Command" | "InvocationHeader" => {
+            b.path = text(b.value, &["Command"]);
+            if kind == "InvocationHeader" || b.path.trim().is_empty() {
+                (
+                    "PowerShell invocation header (command missing)",
+                    "observation",
+                )
+            } else {
+                ("PowerShell command (transcript)", "execution")
+            }
+        }
+        _ => ("PowerShell transcript output", "output"),
+    };
+    b.named(&["Time"], label, role, false);
+}
+
 /// Remote access tool logs (`parse-file remote-access`): each event at the time the tool wrote
 /// for it. A time written in UTC or with an offset is an RFC 3339 instant in the parsed output; a
 /// local time without an offset needs `--assume-offset`, and a time without a year (Splashtop's

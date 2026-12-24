@@ -112,6 +112,7 @@ pub const ARTIFACTS: &[&str] = &[
     "persistence",
     "persistence-hunter",
     "powershell-history",
+    "powershell-transcript",
     "prefetch",
     "prefetch-timeline",
     "rdp-cache",
@@ -1718,6 +1719,7 @@ fn build(
         "rdp-cache" => {}
         // A history line has no time either: FileLastWriteTime is the file's, not a command's.
         "powershell-history" => {}
+        "powershell-transcript" => activity::powershell_transcript(&mut b),
         "pca" => activity::pca(&mut b),
         "remote-access-logs" => activity::remote_access_logs(&mut b),
         "defender-logs" => activity::defender_logs(&mut b),

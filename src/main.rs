@@ -48,6 +48,7 @@ mod output_schema;
 mod pca;
 mod persistence_hunter;
 mod powershell_history;
+mod powershell_transcript;
 mod prefetch;
 mod progress;
 mod rdp_cache;
@@ -394,6 +395,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = recycle_bin::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::PowerShellTranscript(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = powershell_transcript::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

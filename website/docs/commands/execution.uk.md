@@ -1,6 +1,6 @@
 # Команди для файлів { #file-commands }
 
-`parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, історію виявлень, журнали й карантин Defender, історію PowerShell,
+`parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, історію виявлень, журнали й карантин Defender, історію й транскрипти PowerShell,
 файли PST, OST, MSG і OFT Outlook, індексні файли кошика, а також журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect. Автоматичні Jump Lists використовують контейнер складеного
 файлу (compound file); користувацькі Jump Lists мають інший двійковий формат. Обидва типи належать
 до тієї самої команди артефакту.
@@ -15,21 +15,22 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
-  defender-history     Parse Defender detection history
-  defender-logs        Parse Defender MPLog and MPDetection logs
-  defender-quarantine  Parse Defender quarantine
-  group-policy         Read cached, local and SYSVOL Group Policy files
-  help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
-  jump-lists           Parse Jump Lists
-  lnk                  Parse shortcuts
-  outlook              Parse Outlook PST, OST, MSG and OFT files
-  pca                  Parse Windows 11 Program Compatibility Assistant logs
-  powershell-history   Parse PowerShell command history (PSReadLine)
-  prefetch             Parse Prefetch files
-  rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
-  recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
-  remote-access        Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  defender-history       Parse Defender detection history
+  defender-logs          Parse Defender MPLog and MPDetection logs
+  defender-quarantine    Parse Defender quarantine
+  group-policy           Read cached, local and SYSVOL Group Policy files
+  help                   Print this message or the help of the given subcommand(s)
+  iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
+  jump-lists             Parse Jump Lists
+  lnk                    Parse shortcuts
+  outlook                Parse Outlook PST, OST, MSG and OFT files
+  pca                    Parse Windows 11 Program Compatibility Assistant logs
+  powershell-history     Parse PowerShell command history (PSReadLine)
+  powershell-transcript  Parse PowerShell transcripts (Start-Transcript and transcription policy)
+  prefetch               Parse Prefetch files
+  rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
+  recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
+  remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
 
 Options:
   -h, --help  Print help
@@ -384,6 +385,42 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
 Без `-o` задайте `-t`, щоб писати записи у stdout; без обох параметрів команда показує підсумок. `json` записує окремі форматовані об’єкти, `jsonl` — один об’єкт на рядок. Окрема команда не має параметра `-Z`. Про кодування й тлумачення див. [Історія PowerShell](../artifacts/powershell-history.md).
+
+## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file powershell-transcript <INPUT> [OPTIONS]
+
+Read the transcripts that Start-Transcript and transcription policy write
+(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PowerShell_transcript.*.txt
+  -f, --file <FILE>      File path to one PowerShell transcript (any name)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-transcript -d evidence/ -o transcripts.csv
+juntei parse-file powershell-transcript -f transcript-copy.txt -t jsonl
+```
+
+Один запис на кожен початок сеансу, команду (з її виводом) і завершення сеансу, з часом, який PowerShell записав за місцевим часом комп'ютера. Команда має час лише із заголовками виклику. Див. [Транскрипти PowerShell](../artifacts/powershell-transcripts.md).
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

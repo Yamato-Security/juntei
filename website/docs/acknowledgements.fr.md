@@ -80,6 +80,8 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - L'article d'Andrew Rathbun sur AboutDFIR et son **PCAParser**, les recherches de **Sygnia** et les parseurs PCA
   de **Plaso** ont servi de références pour les journaux de l'Assistant Compatibilité des programmes ; le DFIR
   Artifact Museum a fourni des fichiers publics.
+- Le parseur de transcriptions PowerShell de **Plaso** et ses transcriptions de test en anglais et en allemand ont
+  servi de références pour les transcriptions PowerShell, avec le code source de PowerShell qui les écrit.
 - **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` et INFO2 de la Corbeille, avec la
   documentation **dtformats** de libyal sur ces deux formats.
 - **DLEAPP** d'Alexis Brignoni a fourni des journaux de laboratoire AnyDesk avec leurs résultats attendus, ainsi que des

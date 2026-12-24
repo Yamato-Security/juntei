@@ -42,6 +42,13 @@ Juntei는 공개 go-ntfs 테스트 볼륨(2,129개 레코드)에서 모든 CSV �
 함께 배포되지 않습니다. 이러한 확인은 출력의 일관성을 검증하는 것이며, 기록된 모든 트랜잭션이 완료된 사용자
 동작을 나타낸다는 것을 검증하지는 않습니다.
 
+## PowerShell 트랜스크립트 { #powershell-transcripts }
+
+`parse-file powershell-transcript`는 파일을 직접 읽습니다. plaso의 영어 및 독일어 Windows PowerShell 5.1
+트랜스크립트에서는 plaso의 테스트가 기대하는 헤더 값, 명령, 출력이 나옵니다. PowerShell 7.6.6이 기록한
+트랜스크립트(호출 헤더가 있는 대화형 세션, `-Command` 실행, 최소 헤더와 추가된 세션, 강제 종료된 세션, 정책
+트랜스크립션)는 세션별로 올바르게 읽힙니다.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser)는 ForensicRS의

@@ -388,7 +388,9 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   └── PowerShellTranscripts-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -718,3 +720,7 @@ revisión a nivel de evidencia.
 Los archivos `<Host>_history.txt` directamente dentro de una carpeta `PSReadLine` se descubren recursivamente y se copian durante el staging de VHDX/E01. Se excluyen los archivos con el mismo sufijo fuera de esa carpeta; analice explícitamente las copias renombradas o en ubicaciones personalizadas con `parse-file powershell-history -f <FILE>`.
 
 Los resultados se guardan como `ShellHistory/PowerShellHistory.csv` (o `.json`/`.jsonl` según el formato elegido), con las entradas habituales del manifiesto y del registro del parser. `FileLastWriteTime` es la fecha de modificación del archivo de origen, incluidos los metadatos originales de la imagen, nunca la hora de ejecución de un comando. `auto-parse -Z` cambia su desfase mostrado junto con las otras horas de salida; el parser independiente no tiene opción `-Z`. La línea de tiempo combinada `-j` incluye las filas del historial. No tienen horas, por lo que `super-timeline` no genera eventos a partir de ellas y las cuenta como registros sin hora. Véase [Historial de PowerShell](../artifacts/powershell-history.md).
+
+## Transcripciones de PowerShell { #powershell-transcripts }
+
+Los archivos llamados `PowerShell_transcript.*.txt` se encuentran en cualquier carpeta y se copian durante el staging de VHDX/E01. Los resultados se guardan como `ShellHistory/PowerShellTranscripts.csv` (o `.json`/`.jsonl` según el formato elegido). Las horas son la hora local del equipo sin desfase, por lo que `-Z` las deja tal como están escritas y `super-timeline` necesita `--assume-offset` para situarlas. Los comandos sin hora de inicio quedan solo en los resultados del análisis. Véase [Transcripciones de PowerShell](../artifacts/powershell-transcripts.md).

@@ -1,6 +1,6 @@
 # 檔案命令 { #file-commands }
 
-`parse-file` 處理特定跡證的檔案：Prefetch、捷徑、Jump Lists、Defender 偵測歷程記錄、記錄檔與隔離資料、PowerShell 歷程記錄、
+`parse-file` 處理特定跡證的檔案：Prefetch、捷徑、Jump Lists、Defender 偵測歷程記錄、記錄檔與隔離資料、PowerShell 歷程記錄與文字記錄、
 Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案，以及 AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 的記錄檔。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
 二進位配置。兩者都屬於同一個跡證命令。
 
@@ -14,21 +14,22 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
-  defender-history     Parse Defender detection history
-  defender-logs        Parse Defender MPLog and MPDetection logs
-  defender-quarantine  Parse Defender quarantine
-  group-policy         Read cached, local and SYSVOL Group Policy files
-  help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
-  jump-lists           Parse Jump Lists
-  lnk                  Parse shortcuts
-  outlook              Parse Outlook PST, OST, MSG and OFT files
-  pca                  Parse Windows 11 Program Compatibility Assistant logs
-  powershell-history   Parse PowerShell command history (PSReadLine)
-  prefetch             Parse Prefetch files
-  rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
-  recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
-  remote-access        Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  defender-history       Parse Defender detection history
+  defender-logs          Parse Defender MPLog and MPDetection logs
+  defender-quarantine    Parse Defender quarantine
+  group-policy           Read cached, local and SYSVOL Group Policy files
+  help                   Print this message or the help of the given subcommand(s)
+  iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
+  jump-lists             Parse Jump Lists
+  lnk                    Parse shortcuts
+  outlook                Parse Outlook PST, OST, MSG and OFT files
+  pca                    Parse Windows 11 Program Compatibility Assistant logs
+  powershell-history     Parse PowerShell command history (PSReadLine)
+  powershell-transcript  Parse PowerShell transcripts (Start-Transcript and transcription policy)
+  prefetch               Parse Prefetch files
+  rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
+  recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
+  remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
 
 Options:
   -h, --help  Print help
@@ -380,6 +381,42 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
 不指定 `-o` 時，請指定 `-t` 將記錄寫至標準輸出；兩者都不指定則顯示摘要。`json` 寫入分別排版的獨立物件；`jsonl` 每行寫入一個物件。獨立命令沒有 `-Z` 選項。編碼及解讀請參閱 [PowerShell 歷程記錄](../artifacts/powershell-history.md)。
+
+## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file powershell-transcript <INPUT> [OPTIONS]
+
+Read the transcripts that Start-Transcript and transcription policy write
+(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PowerShell_transcript.*.txt
+  -f, --file <FILE>      File path to one PowerShell transcript (any name)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-transcript -d evidence/ -o transcripts.csv
+juntei parse-file powershell-transcript -f transcript-copy.txt -t jsonl
+```
+
+每個工作階段開始、命令（連同其輸出）與工作階段結束各產生一筆記錄，並附有 PowerShell 以電腦本機時間寫入的時間。只有使用叫用標頭時，命令才會有時間。請參閱 [PowerShell 文字記錄](../artifacts/powershell-transcripts.md)。
 
 ## `parse-file prefetch` { #parse-file-prefetch }
 

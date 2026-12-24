@@ -84,6 +84,7 @@ kendisine başvurun.
 - Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun
   PCA ayrıştırıcıları, Program Uyumluluk Yardımcısı günlükleri için referans olmuştur; DFIR Artifact Museum
   herkese açık dosyalar sağlamıştır.
+- **Plaso**'nun PowerShell transkript ayrıştırıcısı ile İngilizce ve Almanca test transkriptleri, bunları yazan PowerShell kaynak koduyla birlikte PowerShell transkriptleri için referans olmuştur.
 - Abel Cheung'un **rifiuti2** aracı, libyal'ın her iki biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
   Kutusu `$I` dosyaları ve INFO2 için referans olmuştur.
 - Alexis Brignoni'nin **DLEAPP** aracı, beklenen sonuçları ve ölçülmüş kodlama ve saat bilgileriyle birlikte

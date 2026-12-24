@@ -44,6 +44,14 @@ stimmten Feld für Feld mit JSONL überein, und die Exporte von `auto-parse` pro
 Die Quellbeweise werden nicht mit dem Repository verteilt. Diese Prüfungen bestätigen die Konsistenz der Ausgabe,
 nicht, dass jede protokollierte Transaktion eine abgeschlossene Benutzeraktion darstellt.
 
+## PowerShell-Transkripte { #powershell-transcripts }
+
+`parse-file powershell-transcript` liest die Dateien selbst. Die Transkripte von Windows PowerShell 5.1 aus plaso, auf
+Englisch und auf Deutsch, ergeben die Header-Werte, Befehle und Ausgaben, die die Tests von plaso erwarten. Transkripte,
+die PowerShell 7.6.6 geschrieben hat (interaktiv mit Aufrufheadern, ein Lauf mit `-Command`, ein minimaler Header mit
+einer angehängten Sitzung, eine Sitzung, deren Prozess beendet wurde, und Transkription per Richtlinie), werden Sitzung
+für Sitzung gelesen.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) ist ein gepflegter Fork von

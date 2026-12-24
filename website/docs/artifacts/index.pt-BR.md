@@ -10,6 +10,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 |---|---|---|
 | Qual política pode ter distribuído um script de inicialização para este computador? | [Estado das políticas no Registro](group-policy.md#registry) | [Arquivos de Política de Grupo](group-policy.md#files), [Prefetch](prefetch.md) |
 | Quais linhas de comando do PowerShell foram salvas? | [Histórico do PowerShell](powershell-history.md) | Logs de eventos do PowerShell, telemetria de processos, Prefetch |
+| O que uma sessão do PowerShell executou e o que ela exibiu? | [Transcrições do PowerShell](powershell-transcripts.md) | [Histórico do PowerShell](powershell-history.md), logs de eventos do PowerShell, telemetria de processos |
 | Este executável foi executado? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), logs de eventos |
 | Quando um usuário iniciou um programa pela última vez no Windows 11, e ele travou? | [Logs do Assistente de Compatibilidade de Programas](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Este arquivo chegou a existir? | [Amcache](amcache.md), [$MFT](mft.md) | [Diário USN](usn-journal.md), [$I30](i30.md), [Índice do Windows Search](windows-search.md), ShimCache |

@@ -49,6 +49,10 @@ kayıt sayılarını korudu. Kaynak kanıtlar depoyla birlikte dağıtılmaz. Bu
 kaydedilen her işlemin tamamlanmış bir kullanıcı eylemini temsil ettiğini değil, çıktı tutarlılığını
 doğrular.
 
+## PowerShell transkriptleri { #powershell-transcripts }
+
+`parse-file powershell-transcript` dosyaları kendisi okur. plaso'nun İngilizce ve Almanca Windows PowerShell 5.1 transkriptleri, plaso'nun testlerinin beklediği üst bilgi değerlerini, komutları ve çıktıyı verir. PowerShell 7.6.6'nın yazdığı transkriptler (çağrı üst bilgili etkileşimli bir oturum, bir `-Command` çalıştırması, eklenmiş bir oturumla birlikte minimal bir üst bilgi, sonlandırılmış bir oturum ve ilkeyle transkript oluşturma) oturum oturum okunur.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser), ForensicRS'in

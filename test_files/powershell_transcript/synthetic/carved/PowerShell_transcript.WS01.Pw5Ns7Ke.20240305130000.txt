@@ -1,0 +1,8 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20240305130000
+Username: CORP\alice
+RunAs User: CORP\alice
+Configuration Name: 
+Machine: WS01 (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe

@@ -194,6 +194,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | Artifact | Type |
 | --- | --- |
 | **PowerShell history** (`PSReadLine\*_history.txt`) — Saved command lines with user, host, source line numbers and file modification time. Commands have no execution timestamps. | File |
+| **PowerShell transcripts** (`PowerShell_transcript.*.txt`) — Each session's user, computer, host application and process, its commands with their output, and with invocation headers each command's start time, in the computer's local time. | File |
 
 ### Browser Activity
 

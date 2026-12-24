@@ -1,0 +1,61 @@
+**********************
+PowerShell transcript start
+Start time: 20261223070737
+Username: host01\analyst
+RunAs User: host01\analyst
+Configuration Name: 
+Machine: host01 (Unix 7.1.5.64)
+Host Application: /opt/microsoft/powershell/7/pwsh.dll -NoProfile -NonInteractive -Command whoami; "two"; Get-Item /nonexistent
+Process ID: 2027584
+PSVersion: 7.6.6
+PSEdition: Core
+GitCommitId: 7.6.6
+OS: Kali GNU/Linux Rolling
+Platform: Unix
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+**********************
+Command start time: 20261223070737
+**********************
+PS>whoami; "two"; Get-Item /nonexistent
+analyst
+two
+**********************
+PowerShell transcript start
+Start time: 20261223070737
+Username: host01\analyst
+RunAs User: host01\analyst
+Configuration Name: 
+Machine: host01 (Unix 7.1.5.64)
+Host Application: /opt/microsoft/powershell/7/pwsh.dll -NoProfile -NonInteractive -Command whoami; "two"; Get-Item /nonexistent
+Process ID: 2027584
+PSVersion: 7.6.6
+PSEdition: Core
+GitCommitId: 7.6.6
+OS: Kali GNU/Linux Rolling
+Platform: Unix
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+**********************
+Command start time: 20261223070737
+**********************
+PS>CommandInvocation(Out-String): "Out-String"
+>> ParameterBinding(Out-String): name="InputObject"; value="Cannot find path '/nonexistent' because it does not exist."
+Get-Item: Cannot find path '/nonexistent' because it does not exist.
+Get-Item: Cannot find path '/nonexistent' because it does not exist.
+Get-Item: Cannot find path '/nonexistent' because it does not exist.
+**********************
+Command start time: 20261223070737
+**********************
+PS>$global:?
+False
+**********************
+PowerShell transcript end
+End time: 20261223070737
+**********************

@@ -51,6 +51,14 @@ El comando también se comprobó con seis registros de Windows recopilados de fo
 distribuye con el repositorio. Estas comprobaciones verifican la coherencia de la salida, no que
 cada transacción registrada represente una acción de usuario completada.
 
+## Transcripciones de PowerShell { #powershell-transcripts }
+
+`parse-file powershell-transcript` lee los archivos por sí mismo. Las transcripciones de Windows PowerShell 5.1 de
+plaso, en inglés y en alemán, dan los valores del encabezado, los comandos y la salida que esperan las pruebas de
+plaso. Las transcripciones que escribió PowerShell 7.6.6 (interactiva con encabezados de invocación, una ejecución con
+`-Command`, un encabezado mínimo con una sesión anexada, una sesión cuyo proceso se mató y transcripción por directiva)
+se leen sesión por sesión.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) es una bifurcación

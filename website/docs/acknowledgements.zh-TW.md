@@ -73,6 +73,8 @@ Juntei 中；授權條款請參閱各專案。
   dissect.database 則提供了獨立的讀取結果；DFIR Artifact Museum 提供了其公開的測試資料庫。
 - Andrew Rathbun 在 AboutDFIR 上的文章及其 **PCAParser**、**Sygnia** 的研究，以及 **Plaso** 的 PCA 剖析器，
   是程式相容性助理記錄檔的參考依據；DFIR Artifact Museum 提供了公開檔案。
+- **Plaso** 的 PowerShell 文字記錄剖析器及其英文與德文測試文字記錄，是 PowerShell 文字記錄的參考依據，
+  另外也參考了寫入這些文字記錄的 PowerShell 原始碼。
 - Abel Cheung 的 **rifiuti2** 是資源回收筒 `$I` 檔案與 INFO2 的參考依據，libyal 的 **dtformats**
   文件則說明了這兩種格式。
 - Alexis Brignoni 的 **DLEAPP** 提供了附有預期結果的 AnyDesk 實驗室記錄檔，以及實測的編碼與時鐘。

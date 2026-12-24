@@ -374,7 +374,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   └── PowerShellTranscripts-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -681,3 +683,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 تُكتشف ملفات `<Host>_history.txt` الموجودة مباشرةً داخل مجلد `PSReadLine` بالبحث المتكرر وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. تُستبعد الملفات ذات اللاحقة نفسها خارج ذلك المجلد؛ حلّل النسخ المعاد تسميتها أو الموجودة في مواقع مخصصة صراحةً باستخدام `parse-file powershell-history -f <FILE>`.
 
 تُحفظ النتائج باسم `ShellHistory/PowerShellHistory.csv` (أو `.json`/`.jsonl` للتنسيق المحدد)، مع إدخالات البيان وسجل المحلل المعتادة. `FileLastWriteTime` هو وقت تعديل الملف المصدر، بما في ذلك بيانات الصورة الأصلية، وليس وقت تنفيذ الأمر أبداً. يغيّر `auto-parse -Z` إزاحة عرضه مع بقية أوقات الناتج؛ ولا يملك المحلل المستقل خيار `-Z`. يتضمن الخط الزمني المدمج `-j` صفوف السجل. وليست لها أوقات، لذا لا ينشئ `super-timeline` منها أي أحداث ويحتسبها ضمن السجلات غير المحددة بوقت. انظر [سجل PowerShell](../artifacts/powershell-history.md).
+
+## نصوص جلسات PowerShell { #powershell-transcripts }
+
+تُكتشف الملفات المسماة `PowerShell_transcript.*.txt` في أي مجلد وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. تُحفظ النتائج باسم `ShellHistory/PowerShellTranscripts.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). والأوقات هي الوقت المحلي للحاسوب دون إزاحة، لذا يتركها `-Z` كما كُتبت، ويحتاج `super-timeline` إلى `--assume-offset` لوضعها على الخط الزمني. أما الأوامر التي لا وقت بدء لها فتبقى في النتائج المحللة فقط. انظر [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md).

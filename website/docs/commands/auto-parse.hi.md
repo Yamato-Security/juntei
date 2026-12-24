@@ -375,7 +375,9 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   └── PowerShellTranscripts-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -679,3 +681,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 `PSReadLine` फ़ोल्डर में सीधे मौजूद `<Host>_history.txt` फ़ाइलें रिकर्सिव रूप से खोजी जाती हैं और VHDX/E01 स्टेजिंग में कॉपी होती हैं। फ़ोल्डर के बाहर इसी प्रत्यय वाली अन्य फ़ाइलें शामिल नहीं होतीं; बदले हुए नाम या स्थान वाली प्रतियाँ स्पष्ट रूप से `parse-file powershell-history -f <FILE>` से पार्स करें।
 
 परिणाम `ShellHistory/PowerShellHistory.csv` (या चुने प्रारूप के लिए `.json`/`.jsonl`) में सहेजे जाते हैं, साथ में सामान्य मैनिफ़ेस्ट और पार्सर लॉग प्रविष्टियाँ होती हैं। `FileLastWriteTime` स्रोत फ़ाइल का संशोधन समय है, जिसमें मूल इमेज मेटाडेटा शामिल है; यह कभी कमांड निष्पादन समय नहीं है। `auto-parse -Z` अन्य आउटपुट समयों के साथ इसका प्रदर्शित ऑफ़सेट बदलता है; स्वतंत्र पार्सर में `-Z` विकल्प नहीं है। संयुक्त `-j` टाइमलाइन में इतिहास की पंक्तियाँ शामिल होती हैं। उनका कोई समय नहीं होता, इसलिए `super-timeline` उनसे कोई इवेंट नहीं बनाता और उन्हें बिना समय वाले रिकॉर्ड के रूप में गिनता है। [PowerShell इतिहास](../artifacts/powershell-history.md) देखें।
+
+## PowerShell ट्रांसक्रिप्ट { #powershell-transcripts }
+
+`PowerShell_transcript.*.txt` नाम वाली फ़ाइलें किसी भी फ़ोल्डर में खोजी जाती हैं और VHDX/E01 स्टेजिंग में कॉपी होती हैं। परिणाम `ShellHistory/PowerShellTranscripts.csv` (या चुने प्रारूप के लिए `.json`/`.jsonl`) में सहेजे जाते हैं। समय कंप्यूटर का स्थानीय समय है, बिना ऑफ़सेट के, इसलिए `-Z` उन्हें वैसे ही छोड़ देता है जैसे वे लिखे गए थे, और उन्हें टाइमलाइन में सही जगह रखने के लिए `super-timeline` को `--assume-offset` चाहिए। बिना शुरुआती समय वाली कमांड केवल पार्स किए गए परिणामों में रहती हैं। [PowerShell ट्रांसक्रिप्ट](../artifacts/powershell-transcripts.md) देखें।

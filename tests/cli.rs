@@ -761,7 +761,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
                 "SecurityProducts"
             }
-            "powershell-history" => "ShellHistory",
+            "powershell-history" | "powershell-transcript" => "ShellHistory",
             "system-info" | "srum" => "SystemInformation",
             "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
             _ => panic!("unexpected artifact: {artifact}"),
@@ -821,6 +821,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "outlook"
             | "group-policy"
             | "powershell-history"
+            | "powershell-transcript"
             | "pca"
             | "rdp-cache"
             | "recycle-bin" => ("parse-file", artifact),

@@ -376,7 +376,9 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   └── PowerShellTranscripts-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -680,3 +682,7 @@ L'export `-j, --json-timeline` reste un fichier JSONL de données natives : il c
 Les fichiers `<Host>_history.txt` directement dans un dossier `PSReadLine` sont découverts récursivement et copiés lors du staging VHDX/E01. Les fichiers portant le même suffixe hors de ce dossier sont exclus ; analysez explicitement les copies renommées ou à un emplacement personnalisé avec `parse-file powershell-history -f <FILE>`.
 
 Les résultats sont enregistrés dans `ShellHistory/PowerShellHistory.csv` (ou `.json`/`.jsonl` selon le format choisi), avec les entrées habituelles du manifeste et du journal du parseur. `FileLastWriteTime` est la date de modification du fichier source, y compris les métadonnées d’image originales, jamais une date d’exécution de commande. `auto-parse -Z` change son décalage d’affichage avec les autres dates de sortie ; le parseur autonome n’a pas d’option `-Z`. La chronologie combinée `-j` inclut les lignes de l’historique. Elles n’ont pas de dates ; `super-timeline` n’en produit donc aucun événement et les compte comme des enregistrements sans date. Voir [Historique PowerShell](../artifacts/powershell-history.md).
+
+## Transcriptions PowerShell { #powershell-transcripts }
+
+Les fichiers nommés `PowerShell_transcript.*.txt` sont découverts dans n'importe quel dossier et copiés lors du staging VHDX/E01. Les résultats sont enregistrés dans `ShellHistory/PowerShellTranscripts.csv` (ou `.json`/`.jsonl` selon le format choisi). Les heures sont l'heure locale de l'ordinateur, sans décalage : `-Z` les laisse telles qu'elles sont écrites, et `super-timeline` a besoin de `--assume-offset` pour les placer. Les commandes sans heure de début restent uniquement dans les résultats de l'analyse. Voir [Transcriptions PowerShell](../artifacts/powershell-transcripts.md).

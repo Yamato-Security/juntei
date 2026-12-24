@@ -80,6 +80,7 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 - Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik
   **Plaso** menjadi referensi untuk log Program Compatibility Assistant; DFIR Artifact Museum menyediakan
   berkas publik.
+- Parser transkrip PowerShell milik **Plaso** beserta transkrip uji berbahasa Inggris dan Jermannya menjadi referensi untuk transkrip PowerShell, bersama kode sumber PowerShell yang menulisnya.
 - **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` dan INFO2 Recycle Bin, bersama
   dokumentasi kedua format tersebut dalam **dtformats** milik libyal.
 - **DLEAPP** milik Alexis Brignoni menyediakan log lab AnyDesk beserta hasil yang diharapkan serta encoding dan
