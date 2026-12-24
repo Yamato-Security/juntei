@@ -613,6 +613,34 @@ fn the_summary_counts_tasks_and_lists_what_tasks_outside_microsoft_run() {
 }
 
 #[test]
+fn blank_xml_fields_do_not_hide_the_filename_group_or_missing_actions() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("Export.xml");
+    let xml = r#"<Task>
+        <RegistrationInfo><URI/></RegistrationInfo>
+        <Principals><Principal id="p"><UserId> </UserId><GroupId>Operators</GroupId></Principal></Principals>
+        <Actions Context="p"><Exec><Command> </Command></Exec>
+            <ComHandler><ClassId/></ComHandler></Actions></Task>"#;
+    std::fs::write(&path, xml).unwrap();
+    let records = rows(&["-f", path.to_str().unwrap()]);
+    assert_eq!(records.len(), 2);
+    let row = &records[0];
+    assert_eq!(row["TaskName"], r"\Export.xml");
+    assert_eq!(row["User"], "Operators");
+    assert_eq!(row["UserSource"], "Principal GroupId");
+    assert_eq!(row["Command"], " ");
+    assert!(problems(row).contains(&"Action 1 (Exec) has no Command"));
+    assert!(problems(row).contains(&"Action 2 (ComHandler) has no ClassId"));
+    let folder = dir.path().join(TASKS);
+    std::fs::create_dir_all(&folder).unwrap();
+    let path = folder.join("Scheduled");
+    std::fs::write(&path, xml).unwrap();
+    let records = rows(&["-f", path.to_str().unwrap()]);
+    assert_eq!(records[0]["TaskName"], r"\Scheduled");
+    assert!(records[0]["PathMatchesURI"].is_null());
+}
+
+#[test]
 fn one_file_is_read_with_f() {
     // An export outside the Tasks folder: the task is named by its URI.
     let rows = rows(&["-f", &format!("{SYNTHETIC}/exports/Updater.xml")]);

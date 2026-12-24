@@ -22,14 +22,14 @@
 //! The file is read in two steps: a bounded element tree ([`parse`]), which keeps what was read
 //! before an XML error or the end of a file cut short, then the schema's meaning ([`Reader`]).
 
-use super::{Action, Principal, Task, Trigger, account_name};
+use super::{Action, Principal, Task, Trigger, account_name, non_blank};
 use crate::output_schema;
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::name::ResolveResult;
 use quick_xml::{NsReader, XmlVersion};
 use serde_json::{Map, Value as Json, json};
 
-/// The Task Scheduler's namespace. Elements without a namespace are read as its elements too.
+/// The Task Scheduler's namespace. Unqualified task exports are also supported.
 const NAMESPACE: &str = "http://schemas.microsoft.com/windows/2004/02/mit/task";
 /// Deeper elements are not read: a task is six levels deep.
 const MAX_DEPTH: usize = 128;
@@ -168,8 +168,10 @@ struct Element {
     name: String,
     /// The name as written, with its prefix.
     qname: String,
-    /// Not in the Task Scheduler's namespace (nor in none).
+    /// Outside the task's namespace.
     foreign: bool,
+    /// True only for an empty element or when its closing tag was read.
+    complete: bool,
     attributes: Vec<Attribute>,
     children: Vec<Node>,
     /// The element in the text, from its start tag to the end of its end tag (the end of the
@@ -212,6 +214,7 @@ impl Element {
 /// unbound prefix.
 enum Ns {
     Task,
+    Unqualified,
     Other(String),
     Unbound(String),
 }
@@ -219,7 +222,7 @@ enum Ns {
 impl Ns {
     fn of(result: ResolveResult<'_>) -> Self {
         match result {
-            ResolveResult::Unbound => Ns::Task,
+            ResolveResult::Unbound => Ns::Unqualified,
             ResolveResult::Bound(ns) if ns.as_ref() == NAMESPACE => Ns::Task,
             ResolveResult::Bound(ns) => Ns::Other(ns.as_ref().to_owned()),
             ResolveResult::Unknown(prefix) => Ns::Unbound(prefix),
@@ -274,7 +277,7 @@ fn element(
     let shown = short(&qname, 64);
     let foreign = match ns {
         Ns::Task => false,
-        Ns::Other(_) => true,
+        Ns::Unqualified | Ns::Other(_) => true,
         Ns::Unbound(prefix) => {
             problems.push(format!(
                 "The prefix {:?} of <{shown}> is not bound to a namespace",
@@ -336,6 +339,7 @@ fn parse(text: &str) -> Document {
     // The namespace of a <Task> root in another namespace than the Task Scheduler's (a damaged
     // or edited file): its elements are read as the Task Scheduler's.
     let mut task_ns: Option<String> = None;
+    let mut unqualified_task = false;
     let push_text = |stack: &mut [Element], stray: &mut bool, text: String| match stack.last_mut() {
         Some(parent) => match parent.children.last_mut() {
             Some(Node::Text(previous)) => previous.push_str(&text),
@@ -359,7 +363,12 @@ fn parse(text: &str) -> Document {
         match &event {
             Event::Start(start) | Event::Empty(start) => {
                 let at = || line(text, before as u64);
+                // Allow namespace-free exports, but respect xmlns="" inside a qualified task.
+                if elements == 0 {
+                    unqualified_task = matches!(ns, Ns::Unqualified);
+                }
                 let ns = match ns {
+                    Ns::Unqualified if unqualified_task => Ns::Task,
                     Ns::Other(uri) if task_ns.as_deref() == Some(uri.as_str()) => Ns::Task,
                     Ns::Other(uri)
                         if root.is_none()
@@ -409,6 +418,7 @@ fn parse(text: &str) -> Document {
                 let after = reader.buffer_position() as usize;
                 e.inner_start = after;
                 if matches!(event, Event::Empty(_)) {
+                    e.complete = true;
                     e.inner_end = after;
                     e.end = after;
                     attach(&mut stack, &mut root, e);
@@ -418,6 +428,7 @@ fn parse(text: &str) -> Document {
             }
             Event::End(_) => {
                 if let Some(mut e) = stack.pop() {
+                    e.complete = true;
                     e.inner_end = before;
                     e.end = reader.buffer_position() as usize;
                     attach(&mut stack, &mut root, e);
@@ -776,6 +787,8 @@ impl Reader<'_> {
 
     fn task(&mut self, root: &Element, task: &mut Task) {
         task.format_version = root.attr("version").map(str::to_owned);
+        // If the file ends before Settings is complete, missing flags may have been cut off.
+        let mut defaults_known = root.complete;
         let mut seen = Vec::new();
         let mut actions = false;
         for child in self.children("Task", root, &["version"]) {
@@ -793,7 +806,10 @@ impl Reader<'_> {
             match child.name.as_str() {
                 "RegistrationInfo" => self.registration(child, task),
                 "Triggers" => self.triggers(child, task),
-                "Settings" => self.settings(child, task),
+                "Settings" => {
+                    defaults_known |= child.complete;
+                    self.settings(child, task);
+                }
                 "Data" => task.data = Some(self.any("Task/Data", child)),
                 "Principals" => self.principals(child, task),
                 _ => {
@@ -812,15 +828,13 @@ impl Reader<'_> {
             ("Hidden", false, &mut task.hidden),
         ] {
             *target = match setting(name) {
-                None => Some(default),
-                Some(value) => boolean(value),
+                None => defaults_known.then_some(default),
+                Some(value) => boolean(value).or_else(|| {
+                    self.problems
+                        .push(format!("Settings/{name} is not true or false: {value:?}"));
+                    None
+                }),
             };
-            if target.is_none() {
-                self.problems.push(format!(
-                    "Settings/{name} is not true or false: {:?}",
-                    setting(name).unwrap_or_default()
-                ));
-            }
         }
     }
 
@@ -1295,10 +1309,10 @@ impl Reader<'_> {
                 .to_owned()
         };
         match kind {
-            "Exec" if a.command.is_none() => self
+            "Exec" if non_blank(a.command.as_deref()).is_none() => self
                 .problems
                 .push(format!("Action {number} (Exec) has no Command")),
-            "ComHandler" if a.class_id.is_none() => self
+            "ComHandler" if non_blank(a.class_id.as_deref()).is_none() => self
                 .problems
                 .push(format!("Action {number} (ComHandler) has no ClassId")),
             "SendEmail" => {
@@ -1761,6 +1775,36 @@ mod tests {
     }
 
     #[test]
+    fn namespace_resets_cannot_supply_settings_or_actions() {
+        let xml = r#"<Task xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+            <Settings><Hidden xmlns="">true</Hidden><Hidden>false</Hidden></Settings>
+            <Actions><Exec xmlns=""><Command>other</Command></Exec>
+                <Exec><Command>actual</Command></Exec></Actions></Task>"#;
+        let task = read(xml.as_bytes()).unwrap();
+        assert_eq!(task.hidden, Some(false));
+        assert_eq!(task.actions.len(), 1);
+        assert_eq!(task.actions[0].command.as_deref(), Some("actual"));
+        assert_eq!(task.unknown.len(), 2);
+        assert!(task.unknown[0].contains(r#"<Hidden xmlns="">true</Hidden>"#));
+        assert!(task.unknown[1].contains("<Command>other</Command>"));
+        assert!(task.problems.is_empty(), "{:?}", task.problems);
+    }
+
+    #[test]
+    fn incomplete_settings_do_not_imply_defaults() {
+        let task = read(b"<Task><RegistrationInfo><Author>partial").unwrap();
+        assert_eq!((task.enabled, task.hidden), (None, None));
+        let task = read(b"<Task><Settings><Enabled>false</Enabled>").unwrap();
+        assert_eq!((task.enabled, task.hidden), (Some(false), None));
+        assert!(!task.problems.iter().any(|p| p.contains("Settings/Hidden")));
+        // Both complete settings and a complete task with no settings establish defaults.
+        for xml in ["<Task><Settings/><Actions>", "<Task><Actions/></Task>"] {
+            let task = read(xml.as_bytes()).unwrap();
+            assert_eq!((task.enabled, task.hidden), (Some(true), Some(false)));
+        }
+    }
+
+    #[test]
     fn bomless_utf16_with_leading_whitespace() {
         let xml = "\r\n  <Task><Settings><Compatibility>TaskSchedulerV2</Compatibility></Settings><Actions><Exec><Command>日本語</Command></Exec></Actions></Task>";
         for bytes in [
@@ -1771,8 +1815,8 @@ mod tests {
         ] {
             let task = read(&bytes).unwrap();
             assert_eq!(task.actions[0].command.as_deref(), Some("日本語"));
-            // The schema has no Compatibility setting (Windows writes the Task version
-            // attribute instead), so the element stays unknown and is kept as written.
+            // Some Windows 7 tasks contain Compatibility, even alongside Task/@version.
+            // It isn't in the published schema, so keep its exact XML without interpreting it.
             assert!(!task.settings.contains_key("Compatibility"));
             assert_eq!(
                 task.unknown,
