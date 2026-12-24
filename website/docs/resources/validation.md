@@ -325,6 +325,27 @@ synthetic test files cover every trigger and action type, every setting, UTF-16 
 orders, UTF-8, padding, unknown elements and damaged files; ElementTree refuses the damaged ones,
 so the tests check what Juntei keeps from them.
 
+Task Scheduler 1.0 `.job` files are read following section 2.4 of Microsoft's
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18),
+with plaso's `winjob` parser as a second reference. An independent reading written with Python's
+`struct` module from the specification alone, for the comparison, reads every field of the
+fixed-length section, the last run time, the strings, the user and reserved data, every trigger
+value (with the days, weeks and months of each trigger type) and the job signature. It takes the
+`SCHED_*` names from Microsoft's list of Task Scheduler error and success constants, which has the
+same 43 names as Juntei's table. On plaso's Windows 7 test file `wintask.job` and the 17 synthetic
+files with `.job` content, it finds the same values in all 3,181 fields, and the CSV output holds
+the same values as the JSONL (792 cells). `wintask.job` also gives the values plaso's tests expect:
+the last run at 2013-08-24 12:42:00.112, a daily trigger from 2013-07-12 15:42 without an end date,
+the program, parameters and author `Brian`. The synthetic files cover the product versions of
+Windows Vista, 7, 8, 8.1 and 10, every field and trigger type, the status codes, the job signature,
+unknown versions and values, offsets outside the file, strings longer than the file, trigger counts
+larger than the file, 300 triggers and files cut short. On 3,000 copies of these files with random
+bytes changed, inserted or cut off, the two readings agree on all 280,413 fields of the 2,952
+copies that still hold a task, and Juntei reads every copy without stopping. Juntei reads the field
+the specification calls the size of the trigger array as a count of triggers, as Windows writes it
+and plaso reads it. No other public `.job` files under a compatible license were found (the DFIR
+Artifact Museum has task XML only).
+
 ## Registry-derived artifacts
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) is compared with
