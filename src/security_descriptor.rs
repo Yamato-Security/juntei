@@ -223,6 +223,15 @@ const WELL_KNOWN: &[(&str, &str)] = &[
     ("S-1-16-16384", "System integrity"),
 ];
 
+/// The name [`WELL_KNOWN`] gives a SID written as text (`S-1-5-18`), in any case.
+pub(crate) fn well_known_name(sid: &str) -> Option<&'static str> {
+    let sid = sid.trim();
+    WELL_KNOWN
+        .iter()
+        .find(|(known, _)| known.eq_ignore_ascii_case(sid))
+        .map(|(_, name)| *name)
+}
+
 impl Sid {
     fn label(&self) -> String {
         let name = WELL_KNOWN

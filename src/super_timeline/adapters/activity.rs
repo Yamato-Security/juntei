@@ -738,6 +738,61 @@ pub(super) fn cryptnet_url_cache(b: &mut Builder<'_, '_>) {
     );
 }
 
+/// Scheduled tasks (`parse-file scheduled-tasks`): each action at its task's registration date,
+/// which the task's author or the program that registered it wrote and which can be missing or
+/// set to any value. A date without an offset is the computer's local time and needs
+/// `--assume-offset`. Trigger boundaries are schedules, not events, and never become events; a
+/// task without a registration date stays in the parsed input only.
+pub(super) fn scheduled_tasks(b: &mut Builder<'_, '_>) {
+    for key in [
+        "RegistrationTimeZone",
+        "Enabled",
+        "Hidden",
+        "ActionIndex",
+        "ActionCount",
+        "ActionType",
+        "Command",
+        "Args",
+        "WorkingDirectory",
+        "COM-ClassID",
+        "ActionData",
+        "UserSource",
+        "LogonType",
+        "RunLevel",
+        "Triggers",
+        "Author",
+        "Description",
+        "URI",
+        "PathMatchesURI",
+        "TaskSource",
+        "Format",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+                && value.as_object().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.user = text(b.value, &["User"]);
+    b.path = text(b.value, &["TaskName"]);
+    b.id = format!(
+        "ScheduledTask:{}:Action:{}:{}",
+        b.path,
+        text(b.value, &["ActionIndex"]),
+        b.source
+    );
+    b.named(
+        &["RegistrationDate"],
+        "Scheduled task registration date (as written in the task)",
+        "configuration_metadata",
+        false,
+    );
+}
+
 /// PowerShell transcripts (`parse-file powershell-transcript`): each session's start and end, and
 /// each command at the start time PowerShell wrote for it. The times are the computer's local
 /// time without an offset, so they need `--assume-offset`. A command without a start time (no

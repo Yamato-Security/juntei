@@ -27,3 +27,6 @@ test_files/powershell_transcript/** -text
 test_files/cryptnet_url_cache/synthetic/** binary
 # Shell histories: CR LF, NUL bytes, invalid UTF-8 and ksh93's binary history, kept byte for byte
 test_files/shell_history/** -text
+# Scheduled task files: UTF-16 and UTF-8 XML with CRLF, kept byte for byte, whatever their name
+test_files/scheduled_tasks/**/Tasks/** binary
+test_files/scheduled_tasks/synthetic/exports/** binary

@@ -83,7 +83,8 @@ fn artifact_category(artifact: &str) -> &'static str {
         "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
             "LateralMovement"
         }
-        "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => "Persistence",
+        "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
+        | "taskcache" => "Persistence",
         "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
         | "pca" | "prefetch-timeline" | "userassist" => "ProcessExecution",
         "registry" => "Registry",
@@ -146,6 +147,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "remote-access" => "Registry-RemoteAccess",
         "remote-access-logs" => "RemoteAccessLogs",
         "sam" => "Registry-SAM",
+        "scheduled-tasks" => "ScheduledTasks",
         "secure-sds" => "SecureSDS",
         "security-settings" => "Registry-SecuritySettings",
         "services" => "Registry-Services",
@@ -1774,6 +1776,12 @@ fn build_tasks(
             &[],
         );
         add(
+            "scheduled-tasks",
+            &["parse-file", "scheduled-tasks"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "shimcache",
             &["parse-registry", "shimcache"],
             OutputShape::File,
@@ -2116,6 +2124,9 @@ impl InputInventory {
             }
             if crate::cryptnet_url_cache::is_cache_path(&path) {
                 found.add_size("cryptnet-url-cache", size);
+            }
+            if crate::scheduled_tasks::is_task_path(&path) {
+                found.add_size("scheduled-tasks", size);
             }
             if crate::i30::is_i30_file(&path) {
                 found.add_size("i30", size);
@@ -3210,6 +3221,8 @@ mod tests {
         assert_eq!(artifact_filename("pca"), "PCA");
         assert_eq!(artifact_category("cryptnet-url-cache"), "NetworkActivity");
         assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
+        assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
+        assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");
         assert_eq!(artifact_filename("powershell-history"), "PowerShellHistory");
         assert_eq!(artifact_category("powershell-transcript"), "ShellHistory");
