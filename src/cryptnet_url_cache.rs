@@ -183,7 +183,7 @@ struct Cache {
     profile: String,
     package: String,
     entries: Vec<Pair>,
-    /// Other inputs with the same case-insensitive name, protected even for -f.
+    /// Other entries in this cache, protected from clobbering even for -f.
     other_inputs: Vec<PathBuf>,
     errors: Vec<String>,
 }
@@ -196,7 +196,12 @@ impl Cache {
 
 /// List just the two immediate cache subfolders. Keep the actual spelling of
 /// every path. A directory we could not read does not establish a missing file.
-fn cache_files(root: &Path, single: Option<&Path>, errors: &mut Vec<String>) -> Candidates {
+fn cache_files(
+    root: &Path,
+    single: Option<&Path>,
+    other_inputs: &mut Vec<PathBuf>,
+    errors: &mut Vec<String>,
+) -> Candidates {
     let mut files = Candidates::default();
     if let Some(single) = single
         && !single.parent().is_some_and(|p| named(p, "MetaData"))
@@ -246,6 +251,9 @@ fn cache_files(root: &Path, single: Option<&Path>, errors: &mut Vec<String>) -> 
                         .file_name()
                         .eq_ignore_ascii_case(single.file_name().unwrap_or_default())
                 {
+                    // The output can be a hard link to a sibling. Keep its path
+                    // for the identity check without parsing or hashing it.
+                    other_inputs.push(entry.path());
                     continue;
                 }
                 // Retry unreadable entries individually when opening them.
@@ -325,7 +333,8 @@ fn profile_of(root: &Path) -> (String, String) {
 
 fn cache_at(root: &Path, input: &Path, single: Option<&Path>) -> Option<Cache> {
     let mut errors = Vec::new();
-    let mut files = cache_files(root, single, &mut errors);
+    let mut other_inputs = Vec::new();
+    let mut files = cache_files(root, single, &mut other_inputs, &mut errors);
     // Resolve the spelling stored on disk before pairing. On Windows the
     // caller can supply a different case. If the directory couldn't be
     // listed, we can still try to open the explicitly requested file.
@@ -342,7 +351,6 @@ fn cache_at(root: &Path, input: &Path, single: Option<&Path>) -> Option<Cache> {
         path.to_owned()
     });
     let mut entries = files.pairs();
-    let mut other_inputs = Vec::new();
     if let Some(path) = selected {
         entries.retain(|pair| {
             if pair.metadata.as_ref() == Some(&path) {
@@ -1073,6 +1081,15 @@ pub fn run(opts: &CryptnetUrlCacheOptions) -> i32 {
                 return 1;
             }
             let root = if named(folder, "MetaData") {
+                // The fallback for an unlistable cache must not undo the
+                // directory walk's refusal to follow a linked MetaData folder.
+                if folder.is_symlink() {
+                    report_error(
+                        None,
+                        "The MetaData directory is a symbolic link. Links are not followed.",
+                    );
+                    return 1;
+                }
                 folder.parent().unwrap_or(folder)
             } else {
                 folder

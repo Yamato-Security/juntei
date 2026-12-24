@@ -652,6 +652,57 @@ fn case_variants_are_preserved_and_protected_from_clobber() {
 }
 
 #[test]
+fn single_entry_export_cannot_clobber_a_different_cache_entry() {
+    let tmp = single_pair();
+    let input = tmp.path().join("MetaData").join(AGENT);
+    for side in ["MetaData", "Content"] {
+        let sibling = tmp
+            .path()
+            .join(side)
+            .join("0123456789ABCDEF0123456789ABCDEF");
+        std::fs::write(&sibling, b"other cache entry").unwrap();
+        let alias = tmp.path().join(format!("{side}-export.csv"));
+        std::fs::hard_link(&sibling, &alias).unwrap();
+        for output in [&sibling, &alias] {
+            let result = cache(&[
+                "-f",
+                input.to_str().unwrap(),
+                "-C",
+                "-o",
+                output.to_str().unwrap(),
+            ]);
+            assert_eq!(result.code, 1, "{}", result.all());
+            assert_eq!(std::fs::read(&sibling).unwrap(), b"other cache entry");
+        }
+    }
+    let export = tmp.path().join("export.csv");
+    std::fs::write(&export, b"old export").unwrap();
+    let result = cache(&[
+        "-f",
+        input.to_str().unwrap(),
+        "-C",
+        "-o",
+        export.to_str().unwrap(),
+    ]);
+    assert_eq!(result.code, 0, "{}", result.all());
+    assert_eq!(csv_rows(&export).1.len(), 1);
+}
+
+#[cfg(unix)]
+#[test]
+fn single_entry_does_not_follow_a_linked_metadata_directory() {
+    let tmp = single_pair();
+    let outside = tmp.path().join("outside");
+    let metadata = tmp.path().join("MetaData");
+    std::fs::rename(&metadata, &outside).unwrap();
+    std::os::unix::fs::symlink(&outside, &metadata).unwrap();
+    let result = cache(&["-f", metadata.join(AGENT).to_str().unwrap(), "-t", "jsonl"]);
+    assert_eq!(result.code, 1, "{}", result.all());
+    assert!(result.stdout.is_empty());
+    assert!(result.stderr.contains("symbolic link"));
+}
+
+#[test]
 fn content_survives_unreadable_metadata_without_becoming_an_orphan() {
     let tmp = single_pair();
     let path = tmp.path().join("MetaData").join(AGENT);
