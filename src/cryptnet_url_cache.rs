@@ -312,7 +312,7 @@ fn profile_of(root: &Path) -> (String, String) {
             }
         }
         [.., dir, user]
-            if ["Users", "Documents and Settings", "ServiceProfiles"]
+            if ["Users", "ServiceProfiles"]
                 .iter()
                 .any(|d| dir.eq_ignore_ascii_case(d)) =>
         {
