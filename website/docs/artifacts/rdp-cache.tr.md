@@ -10,7 +10,7 @@ gördüklerinin küçük parçalarını oluşturur: pencereler, metinler, dosya 
 | İstemci | Önbellek dosyaları | Karolar |
 |---|---|---|
 | Windows 7 ve sonrası | `Cache0000.bin`, `Cache0001.bin`, …, her biri en fazla 100 MB | 32 bit, art arda |
-| Windows XP, Server 2003 ve öncesi | `bcache2.bmc` (piksel başına 8 bit), `bcache22.bmc` (16), `bcache23.bmc` (24) ve `bcache24.bmc` (32), her biri en fazla 10 MB | 64 × 64'lük her yuva için bir karo; bazıları sıkıştırılmış |
+| Eski istemciler | `bcache2.bmc` (piksel başına 8 bit), `bcache22.bmc` (16), `bcache23.bmc` (24) ve `bcache24.bmc` (32), her biri en fazla 10 MB | 64 × 64'lük her yuva için bir karo; bazıları sıkıştırılmış |
 
 Windows 10 ve sonrası, `.bin` dosyalarının yanında boş bir `bcache24.bmc` de bırakır.
 
@@ -22,8 +22,7 @@ olduğunu söylemez.
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 `HKCU\Software\Microsoft\Terminal Server Client` anahtarındaki `BitmapPersistCacheLocation` değeri önbelleğin yerini

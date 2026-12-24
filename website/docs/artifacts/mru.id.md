@@ -12,7 +12,6 @@ Windows dan program-programnya menyimpan daftar singkat tentang apa yang terakhi
 - **TypedURLs:** alamat yang diketik ke bilah alamat Internet Explorer, dan sejak Windows 8
   `TypedURLsTime`, kapan masing-masing diketik.
 - **Paint dan WordPad:** berkas-berkas yang terakhir dibuka oleh masing-masing program (`Recent File List`).
-- **ACMru (Windows XP):** istilah Search Assistant, per jenis pencarian.
 
 <span class="evidence-strength">Kesimpulan terbaik:</span> pengguna mengetik perintah, path,
 istilah pencarian, atau alamat ini, atau program tersebut membuka berkas ini. Hanya entri terbaru dari setiap daftar
@@ -29,11 +28,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-Subkunci `ACMru` adalah jenis-jenis pencarian: `5603` nama berkas dan folder, `5604` kata atau frasa di dalam
-berkas, `5647` komputer dan orang, `5001` Internet.
 
 Kumpulkan `NTUSER.DAT` beserta log transaksinya untuk setiap profil.
 
@@ -47,9 +42,9 @@ Kumpulkan `NTUSER.DAT` beserta log transaksinya untuk setiap profil.
   dengan Prefetch, BAM, UserAssist, dan peristiwa pembuatan proses.
 - **Daftarnya pendek.** Masing-masing hanya menyimpan entri terbarunya, dan pengaturan privasi serta alat
   pembersih menghapusnya. Gunakan `parse-registry read --recover-deleted` untuk nilai yang terhapus.
-- **Istilah adalah apa yang diketik.** WordWheelQuery dan ACMru menyimpan teks yang diketik, bukan apa yang ditemukan.
+- **Istilah adalah apa yang diketik.** WordWheelQuery menyimpan teks yang diketik, bukan apa yang ditemukan.
 - **Urutan berasal dari daftar.** `MRUList` milik RunMRU dan `MRUListEx` milik WordWheelQuery memberikan
-  urutannya; untuk yang lain, nomor pada nama nilai yang menentukannya (`url1`, `File1`, dan `000` adalah yang terbaru).
+  urutannya; untuk yang lain, nomor pada nama nilai yang menentukannya (`url1` dan `File1` adalah yang terbaru).
 
 ## Mengurai dengan Juntei { #parse-with-juntei }
 
@@ -63,7 +58,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -85,10 +80,9 @@ dari setiap daftar), diurutkan dari yang terbaru.
 | Field | Interpretasi |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, pemilik profil (dari path atau folder shell), SID dari `ProfileList` sistem, dan hive. |
-| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, `Wordpad`, atau `ACMru`. |
-| `Subkey` | Subkunci `ACMru`: jenis pencarian (`5603`, `5604`, `5647`, `5001`). |
+| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, atau `Wordpad`. |
 | `MRU-Position`, `IsMostRecent` | Posisi di dalam daftar (0 adalah yang terbaru); kosong bila daftar tidak menyebutkan nilai tersebut. |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | Perintah (tanpa `\1`-nya), path, istilah pencarian, alamat, atau berkas. |
 | `TypedTimeUTC` | Kapan alamat diketik, dari `TypedURLsTime`. |
 | `LastUsedUTC` | Waktu last-write kunci, hanya untuk entri terbaru. |

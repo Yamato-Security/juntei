@@ -89,8 +89,8 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   ของ Microsoft เป็นข้อมูลอ้างอิงสำหรับไฟล์ `.job` ของ Task Scheduler 1.0 โดยมีพาร์เซอร์ `winjob` ของ **Plaso**
   เป็นข้อมูลอ้างอิงที่สอง และไฟล์ทดสอบ `wintask.job` ของ Plaso อยู่ในการทดสอบของ Juntei
-- **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` และ INFO2 ของถังรีไซเคิล ร่วมกับเอกสาร
-  **dtformats** ของ libyal ที่อธิบายทั้งสองรูปแบบ
+- **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` ของถังรีไซเคิล ร่วมกับเอกสาร
+  **dtformats** ของ libyal ที่อธิบายรูปแบบนี้
 - **DLEAPP** ของ Alexis Brignoni ให้ล็อกจากแล็บของ AnyDesk พร้อมผลลัพธ์ที่คาดหวัง และข้อมูลการเข้ารหัสอักขระ
   และนาฬิกาที่วัดไว้ พาร์เซอร์ TeamViewer และไฟล์ทดสอบของ **Plaso**, บทความ *Legitimate RATs* ของ Synacktiv
   พร้อมข้อความบางส่วนจากล็อกในแล็บที่อยู่ใน DFIR Artifact Museum และปลั๊กอินการเข้าถึงระยะไกลของ

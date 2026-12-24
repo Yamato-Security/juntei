@@ -428,7 +428,7 @@ ATT&CK ID は、さらなる調査のために継承されたカタログ マッ
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**調査方法:** これは主に Vista 以前のシステムに関係します。新しいシステムに残っているキーは、有効なログオン拡張機能の証拠にはなりません。ソース バージョンと参照されている DLL を検査します。
+**調査方法:** Windows Vista 以降は `GinaDLL` を無視するため、この値は以前の設定の残骸か資格情報の窃取を狙った試みであり、有効なログオン拡張機能ではありません。参照されている DLL と、値が書き込まれた時期を検査します。
 
 **さらに詳しい情報:** [Microsoft ドキュメント](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina)。
 

@@ -6,7 +6,7 @@ Juntei conserve les enregistrements, les métadonnées et les diagnostics d’an
 
 Le sous-système de compatibilité des applications de Windows met en cache des chemins d'exécutables et des métadonnées lors de l'évaluation
 du comportement de compatibilité/de shim. Le cache survit au renommage, à la suppression ou à la déconnexion des fichiers avec
-un volume amovible. Sa structure et les champs disponibles diffèrent de Windows XP à Windows 11.
+un volume amovible. Sa structure et les champs disponibles diffèrent d'une version de Windows à l'autre.
 
 ShimCache est précieux pour découvrir des chemins historiques et, lorsque le format comporte un indicateur d'exécution
 fiable, pour étayer davantage une exécution. L'heure mise en cache est normalement **l'heure de dernière modification du fichier**,
@@ -79,7 +79,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`, `ShimFlags` | Indicateurs de compatibilité bruts ; `Executed` est le résultat interprété par Juntei lorsqu'il est pris en charge. |
 | `DataSize` | Taille des données de cette entrée, utile pour la validation structurelle. |
 | `Machine` | Architecture enregistrée par les formats récents (`x64`, `x86`, `ARM64`). |
-| `FileSize`, `LastUpdateTimeUTC` | Métadonnées mises en cache propres à Windows XP, lorsqu'elles sont présentes. |
 | `PackageName`, `PackageVersion`, `PackagePublisherID` | Identité de l'application empaquetée dans les entrées prises en charge. L'ID d'éditeur est un contexte, et non une preuve de signature. |
 | `RegistryPath`, `RegistryValueName` | Clé/valeur exacte de la ruche source. À conserver pour la validation. |
 | `CacheValueSize` | Taille de la valeur de Registre entière, et non le `DataSize` de l'entrée individuelle. |

@@ -25,15 +25,15 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | プログラム (`executable`)、Windows 7 以降 |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | ショートカット (`shortcut`)、Windows 7 以降 |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Vista へのプログラムとショートカット (`active_desktop`)、Windows 2000 |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | インターネット ツールバー (`internet_toolbar`)、Windows 2000 ～ Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | プログラムとショートカット (`active_desktop`)、Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | インターネット ツールバー (`internet_toolbar`)、Windows Vista |
 
 他の GUID は `other` として報告されます。すべてのプロファイルのトランザクション ログを含む `NTUSER.DAT` と、ユーザーの SID を提供するシステムの `SOFTWARE` ハイブを収集します。
 
 ## 分析時の注意点 { #analyst-cautions }
 
 - **新しいプロファイルがシードされます。** Windows 7 以降では、新しいプロファイルはデフォルトの項目 (「はじめに」、「電卓」、「ペイント」、「付箋」など) で始まります。それらの実行カウントは 14 からカウントダウンされ、プロファイルが作成された前後の 1 つの最終実行時刻をすべて共有します。それらはユーザーのアクティビティではありません。
-- **Version 3 は、5** (Windows 2000 から Vista) までカウントされます。保存されたカウントは 5 から始まるため、そこから 5 が減算されます。 5 に保存されているカウントは、`Problems` にレポートされます。
+- **バージョン 3 は 5 から数えます** (Windows Vista)。保存されたカウントは 5 から始まるため、そこから 5 が減算されます。保存されたカウントが 5 未満の場合は、`Problems` にレポートされます。
 - **Paths は、既知のフォルダーのデフォルト パス** (`%windir%\system32`、`%ProgramFiles%`、`%APPDATA%\…`) を使用します。別の場所にリダイレクトされたフォルダーには、引き続きデフォルトが表示されます。アプリ ID (`Microsoft.Windows.Explorer`、`Microsoft.WindowsNotepad_8wekyb3d8bbwe!App`) とコントロール パネル項目 (`::{…}`) にはパスがありません。
 - **追跡はオフにすることができます** と `Explorer\Advanced` `Start_TrackProgs` = 0, `Policies\Explorer` `NoInstrumentation` = 1、 または `UserAssist\Settings` `NoLog` = 1。概要には、オフになっているハイブがリストされます。空または欠落している UserAssist アクティブなプロファイルでは、反フォレンジックを意味する場合があります。
 - **`NoEncrypt` = 1** では、Windows は ROT13 なしで名前を書き込みます。このような名前は誤ってデコードされるため、そのハイブのすべての項目は `Problems` (およびレコードが stdout に送られるときの stderr) でそのように表示されます。

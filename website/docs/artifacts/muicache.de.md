@@ -10,7 +10,6 @@ Shell anzeigen soll (die `FileDescription`, zum Beispiel „Windows Command Proc
 - **Windows 8 und neuer:** zwei Werte pro Programm, `<path>.FriendlyAppName` und
   `<path>.AppCompany`.
 - **Windows Vista und 7:** ein Wert pro Programm, `<path>`, der den Anzeigenamen enthält.
-- **Windows XP:** dieselbe Form, in `NTUSER.DAT`.
 
 MuiCache kann Hinweise auf Programmausführungen in der Shell-Sitzung eines Benutzers liefern, einschließlich Programmen
 auf Wechseldatenträgern, Netzwerkfreigaben und in nicht mehr vorhandenen Ordnern, mit dem Namen und dem Unternehmen,
@@ -25,17 +24,14 @@ das Konto, unter dem der Prozess ausgeführt wurde. MuiCache hat keine Zeit pro 
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID` (die Sprache der zwischengespeicherten Zeichenfolgen) ist kein Programm und wird ausgelassen. Werte mit Namen der Form
 `@<file>,-<number>` (`@shell32.dll,-22019`) sind Ressourcenzeichenfolgen, die die Shell für ihre eigenen
-Menüs und Dateitypen zwischengespeichert hat, keine Programme; sie werden ausgelassen und in der Zusammenfassung gezählt. Ab Windows Vista
-enthält `NTUSER.DAT` keinen MuiCache.
+Menüs und Dateitypen zwischengespeichert hat, keine Programme; sie werden ausgelassen und in der Zusammenfassung gezählt. `NTUSER.DAT`
+enthält keinen MuiCache.
 
-Sichern Sie `UsrClass.dat` (und `NTUSER.DAT`) mit den Transaktionsprotokollen für jedes Profil sowie die
+Sichern Sie `UsrClass.dat` mit seinen Transaktionsprotokollen für jedes Profil sowie die
 System-Hives `SYSTEM` und `SOFTWARE` für Host- und Benutzernamen.
 
 ## Hinweise für die Analyse { #analyst-cautions }
@@ -68,8 +64,8 @@ System-Hives `SYSTEM` und `SOFTWARE` für Host- und Benutzernamen.
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -96,7 +92,7 @@ zuzugreifen.
 | Feld | Interpretation |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, Name des Profilordners, SID des Benutzers (vom Stammschlüssel einer `UsrClass.dat` benannt; sonst aus der `ProfileList` des Systems) und der Hive. |
-| `HiveType` | `UsrClass.dat` oder `NTUSER.DAT`. |
+| `HiveType` | `UsrClass.dat`. |
 | `Path` | Der Pfad des Programms: der Name des Werts ohne `.FriendlyAppName` bzw. `.AppCompany`. |
 | `FriendlyAppName` | Die Beschreibung des Programms aus `<path>.FriendlyAppName` oder `<path>`. |
 | `AppCompany` | Das Unternehmen des Programms aus `<path>.AppCompany` (Windows 8 und neuer). |

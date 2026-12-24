@@ -30,8 +30,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | البرامج (`executable`)، في Windows 7 والإصدارات الأحدث |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | الاختصارات (`shortcut`)، في Windows 7 والإصدارات الأحدث |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | البرامج والاختصارات (`active_desktop`)، من Windows 2000 إلى Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | شريط أدوات الإنترنت (`internet_toolbar`)، من Windows 2000 إلى Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | البرامج والاختصارات (`active_desktop`)، Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | شريط أدوات الإنترنت (`internet_toolbar`)، Windows Vista |
 
 يُبلَغ عن معرّفات GUID الأخرى بوصفها `other`. اجمع `NTUSER.DAT` مع سجلات المعاملات الخاصة به لكل ملف
 تعريف، وخلية `SOFTWARE` الخاصة بالنظام، التي توفر معرّف SID الخاص بالمستخدم.
@@ -41,7 +41,7 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 - **تُزوَّد ملفات التعريف الجديدة بعناصر أولية.** على Windows 7 والإصدارات الأحدث، يبدأ ملف التعريف الجديد
   بعناصر افتراضية (Getting Started، وCalculator، وPaint، وSticky Notes، …). وتتناقص أعداد تشغيلها
   من 14، وتشترك جميعها في وقت آخر تشغيل واحد، قريب من وقت إنشاء ملف التعريف. وهي ليست نشاطًا للمستخدم.
-- **الإصدار 3 يبدأ العدّ من 5** (من Windows 2000 إلى Vista). يبدأ العدد المخزن من 5، لذا يُطرح منه 5.
+- **الإصدار 3 يبدأ العدّ من 5** (Windows Vista). يبدأ العدد المخزن من 5، لذا يُطرح منه 5.
   ويُبلَغ عن العدد المخزن الأقل من 5 في `Problems`.
 - **تستخدم المسارات المسار الافتراضي للمجلد المعروف** (`%windir%\system32`، `%ProgramFiles%`،
   `%APPDATA%\…`). والمجلد المعاد توجيهه إلى مكان آخر لا يزال يُظهر مساره الافتراضي. ولا تملك معرّفات

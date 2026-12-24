@@ -93,8 +93,8 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   de Microsoft a servi de référence pour les fichiers `.job` du Planificateur de tâches 1.0, avec le parseur `winjob`
   de **Plaso** comme seconde référence ; le fichier de test `wintask.job` de Plaso figure dans les tests de Juntei.
-- **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` et INFO2 de la Corbeille, avec la
-  documentation **dtformats** de libyal sur ces deux formats.
+- **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` de la Corbeille, avec la
+  documentation **dtformats** de libyal sur ce format.
 - **DLEAPP** d'Alexis Brignoni a fourni des journaux de laboratoire AnyDesk avec leurs résultats attendus, ainsi que des
   mesures des encodages et des horloges. Les parseurs TeamViewer et les fichiers de test de **Plaso**, l'article
   *Legitimate RATs* de Synacktiv, avec les extraits de ses journaux de laboratoire dans le DFIR Artifact Museum, et les

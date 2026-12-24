@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | 프로그램(`executable`), Windows 7 이상 |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | 바로 가기(`shortcut`), Windows 7 이상 |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | 프로그램 및 바로 가기(`active_desktop`), Windows 2000부터 Vista까지 |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | 인터넷 도구 모음(`internet_toolbar`), Windows 2000부터 Vista까지 |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | 프로그램 및 바로 가기(`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | 인터넷 도구 모음(`internet_toolbar`), Windows Vista |
 
 그 밖의 GUID는 `other`로 보고됩니다. 모든 프로필의 `NTUSER.DAT`를 트랜잭션 로그와 함께 수집하고, 사용자의
 SID를 제공하는 시스템의 `SOFTWARE` 하이브도 수집하십시오.
@@ -42,7 +42,7 @@ SID를 제공하는 시스템의 `SOFTWARE` 하이브도 수집하십시오.
 - **새 프로필에는 초기 항목이 들어 있습니다.** Windows 7 이상에서 새 프로필은 기본 항목(시작하기, 계산기,
   그림판, 스티커 메모, …)으로 시작합니다. 이들의 실행 횟수는 14부터 감소하며, 모두 프로필이 생성된 무렵의
   같은 마지막 실행 시간을 공유합니다. 이는 사용자 활동이 아닙니다.
-- **버전 3은 5부터 셉니다**(Windows 2000부터 Vista까지). 저장된 횟수가 5부터 시작하므로 여기서 5를 뺍니다.
+- **버전 3은 5부터 셉니다**(Windows Vista). 저장된 횟수가 5부터 시작하므로 여기서 5를 뺍니다.
   저장된 횟수가 5 미만이면 `Problems`에 보고됩니다.
 - **경로는 알려진 폴더의 기본 경로를 사용합니다**(`%windir%\system32`, `%ProgramFiles%`, `%APPDATA%\…`).
   다른 곳으로 리디렉션된 폴더도 기본 경로로 표시됩니다. 앱 ID(`Microsoft.Windows.Explorer`,

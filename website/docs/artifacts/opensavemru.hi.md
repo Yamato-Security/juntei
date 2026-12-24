@@ -10,11 +10,9 @@
 - **किस program ने संवाद का उपयोग किया, और वह किस folder में था:** `LastVisitedPidlMRU` (और
   पुराने संवादों का उपयोग करने वाले programs के लिए `LastVisitedPidlMRULegacy`);
 - **वे programs जिन्होंने संवाद दिखाया:** `CIDSizeMRU` (प्रत्येक program के लिए संवाद का आकार), और
-  `FirstFolder` (किसी program का path और एक folder);
-- Windows 2000 और XP पर, `OpenSaveMRU` (प्रत्येक extension के लिए paths) और `LastVisitedMRU` (programs और
-  उनके folders, paths के रूप में)।
+  `FirstFolder` (किसी program का path और एक folder)।
 
-Windows Vista से files और folders shell item lists होते हैं, यानी वही संरचनाएँ जो किसी
+Files और folders shell item lists होते हैं, यानी वही संरचनाएँ जो किसी
 shortcut के target की होती हैं: प्रत्येक item path का एक भाग होता है (This PC, कोई drive, कोई folder, file), और
 file या folder item अपने स्वयं के times और NTFS file reference रख सकता है।
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 हर profile के लिए `NTUSER.DAT` को उसके transaction logs के साथ संग्रहित करें।
@@ -96,10 +92,10 @@ Summary प्रत्येक list की entries, संवादों क�
 | Field | व्याख्या |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, profile का स्वामी (path या shell folders से), system के `ProfileList` से SID, और hive। |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` या `LastVisitedMRU`। |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` या `FirstFolder`। |
 | `Extension` | Extension की subkey (`docx`, `*`); अन्य lists के लिए खाली। |
 | `MRU-Position`, `IsMostRecent` | Key की list में स्थान (0 सबसे हाल का है); जब list value का नाम नहीं देती तो खाली। |
-| `ValueName` | Value की संख्या (`MRUListEx`) या अक्षर (`MRUList`)। |
+| `ValueName` | Value की संख्या (`MRUListEx`)। |
 | `Program` | वह program जिसने संवाद दिखाया। |
 | `Path` | File या folder: shell items के नाम जोड़कर, या text के रूप में संग्रहीत path। |
 | `ItemType` | अंतिम shell item का type: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

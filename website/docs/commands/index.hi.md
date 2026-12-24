@@ -52,7 +52,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file pca` | `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt` | [प्रोग्राम संगतता सहायक लॉग](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [RDP बिटमैप कैश](../artifacts/rdp-cache.md) |
-| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [रीसायकल बिन](../artifacts/recycle-bin.md) |
+| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*` | [रीसायकल बिन](../artifacts/recycle-bin.md) |
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk के logs, Atera का `log.txt`, ScreenConnect का `user.config` | [रिमोट एक्सेस टूल लॉग](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, export किया गया task XML | [शेड्यूल्ड टास्क फ़ाइलें](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix शेल और REPL इतिहास](../artifacts/shell-history.md) |
@@ -84,7 +84,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry app-history` | `NTUSER.DAT` | [ऐप्लिकेशन इतिहास](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [हाल में उपयोग की गई (MRU) सूचियाँ](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (उपयोगकर्ता नामों के लिए `SAM`, `SOFTWARE` के साथ) | [BAM / DAM](../artifacts/bam.md) |
-| `parse-registry muicache` | `UsrClass.dat` (Windows XP पर `NTUSER.DAT`) | [MuiCache](../artifacts/muicache.md) |
+| `parse-registry muicache` | `UsrClass.dat` | [MuiCache](../artifacts/muicache.md) |
 | `parse-registry installed-programs` | `SOFTWARE`, `NTUSER.DAT` | [इंस्टॉल किए गए प्रोग्राम](../artifacts/installed-programs.md) |
 | `parse-registry open-save-mru` | `NTUSER.DAT` | [खोलें और इस रूप में सहेजें संवाद](../artifacts/opensavemru.md) |
 | `parse-registry persistence` | `SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat` | [रेजिस्ट्री ऑटोस्टार्ट](../artifacts/persistence.md) |

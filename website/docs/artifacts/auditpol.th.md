@@ -3,9 +3,8 @@
 ## นโยบายการตรวจสอบคืออะไร { #what-it-is }
 
 นโยบายการตรวจสอบ (audit policy) กำหนดว่า Windows จะบันทึกเหตุการณ์ความปลอดภัยใดลงใน Security event log
-บน Windows Vista และใหม่กว่า นโยบายถูกกำหนดแยกตาม subcategory (59 รายการบน Windows 10 และ 11) และบน
-Windows XP และ Server 2003 ถูกกำหนดแยกตาม category แต่ละรายการจะบันทึกความสำเร็จ ความล้มเหลว ทั้งสองอย่าง
-หรือไม่บันทึกเลย
+นโยบายถูกกำหนดแยกตาม subcategory (59 รายการบน Windows 10 และ 11) แต่ละรายการจะบันทึกความสำเร็จ
+ความล้มเหลว ทั้งสองอย่าง หรือไม่บันทึกเลย
 
 LSA เก็บนโยบายที่มีผลบังคับใช้ไว้ในไฮฟ์ `SECURITY` ไม่ว่านโยบายนั้นจะมาจาก `auditpol`, local
 security policy หรือ Group Policy
@@ -24,10 +23,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista และใหม่กว่าเก็บส่วนหัวขนาด 12 ไบต์ ตามด้วยการตั้งค่าหนึ่งรายการต่อ subcategory เรียงทีละ category
 แล้วตามด้วยจำนวน subcategory ของแต่ละ category เวอร์ชันต่าง ๆ แตกต่างกันเฉพาะจำนวนเหล่านั้น โดยแต่ละเวอร์ชัน
 เพิ่ม subcategory ต่อท้าย category (56 รายการในไฮฟ์ Windows 8.x และ Server 2012 R2 ที่อ่าน
-และ 59 รายการบน Windows 10, 11 และ Server 2022) Windows XP และ Server 2003 เก็บว่าเปิดการตรวจสอบหรือไม่
-(หนึ่งไบต์ ตามด้วย padding ที่ Windows ไม่ล้าง) และการตั้งค่า category เก้ารายการ โครงสร้างนี้ได้รับการตรวจสอบกับ
-อิมเมจ Windows XP สาธารณะของ Hacking Case ใน CFReDS ของ NIST ซึ่งไม่ได้ตรวจสอบสิ่งใดเลย ส่วนค่าของ
-การตั้งค่า category เป็นไปตามเอกสารของ Microsoft
+และ 59 รายการบน Windows 10, 11 และ Server 2022) Juntei ไม่ถอดรหัสค่าที่มีการตั้งค่าหนึ่งรายการต่อ category
+ซึ่งเป็นโครงสร้างของ Windows ก่อน Vista แต่จะเขียนเรคคอร์ดหนึ่งรายการโดยใส่ไบต์ของค่าไว้ใน `DataRaw`
+และระบุโครงสร้างที่ไม่รองรับไว้ใน `Problems`
 
 ให้เก็บรวบรวม `SECURITY` พร้อม transaction log และไฮฟ์ `SYSTEM` ของระบบ ซึ่งระบุชื่อ
 โฮสต์
@@ -56,8 +54,6 @@ Windows Vista และใหม่กว่าเก็บส่วนหัว
 - **subcategory เทียบกับ category** บน Windows Vista และใหม่กว่า Windows ใช้ subcategory
   (เว้นแต่ตัวเลือกความปลอดภัย `SCENoApplyLegacyAuditPolicy` ถูกปิดและนโยบาย category แบบเดิม
   มีผลแทนที่)
-- **Windows XP และ 2003:** เมื่อปิดการตรวจสอบ (`AuditingEnabled` เป็น False) จะไม่มี category ใดถูกตรวจสอบ
-  ไม่ว่าจะตั้งค่าไว้อย่างไร
 - **เหตุการณ์:** `Events` แสดงเหตุการณ์หลักของแต่ละ subcategory ตามเอกสารของ Microsoft
   เกี่ยวกับการตั้งค่า advanced audit policy ซึ่งเป็นเหตุการณ์ที่การตรวจสอบมักมองหา ไม่ใช่
   ทุกเหตุการณ์ที่ subcategory บันทึก
@@ -93,17 +89,16 @@ juntei parse-registry auditpol -f SECURITY -t jsonl | jq -r 'select(.Setting == 
 | ฟิลด์ | การตีความ |
 |---|---|
 | `Host`, `SourcePath` | โฮสต์ (จากไฮฟ์ `SYSTEM` ของระบบ) และไฮฟ์ `SECURITY` |
-| `Layout` | `subcategories` (Windows Vista และใหม่กว่า) หรือ `categories` (XP และ 2003) ว่างเมื่อถอดรหัสค่าไม่ได้ |
+| `Layout` | `subcategories` ว่างเมื่อถอดรหัสค่าไม่ได้ |
 | `Category`, `Subcategory` | ตามชื่อที่ `auditpol` ใช้ |
 | `SubcategoryGUID`, `SubcategoryID` | GUID ของ subcategory และ message ID ตามที่ event 4719 ให้ไว้ (`%%12548`) |
 | `Setting` | `none`, `success`, `failure` หรือ `success_and_failure` |
 | `Success`, `Failure` | บันทึกความสำเร็จและความล้มเหลวหรือไม่ |
-| `AuditingEnabled` | Windows XP และ 2003: เปิดการตรวจสอบอยู่หรือไม่ |
 | `Events` | Event ID หลักของ subcategory |
 | `KeyLastWrittenUTC` | เวลาเขียนล่าสุดของ `PolAdtEv` คือเวลาโดยประมาณที่นโยบายเปลี่ยนครั้งล่าสุด |
 | `DataRaw` | ไบต์ของค่า (hex) เมื่อถอดรหัสได้ไม่ครบทั้งหมด |
 | `TransactionLogStatus`, `LogsApplied` | บริบทการกู้คืนรีจิสทรี |
-| `Problems` | โครงสร้างหรือขนาดที่ไม่รู้จัก จำนวนที่ไม่สอดคล้องกัน และค่าที่เกิน 3 |
+| `Problems` | โครงสร้างหรือขนาดที่ไม่รู้จักหรือไม่รองรับ จำนวนที่ไม่สอดคล้องกัน และค่าที่เกิน 3 |
 
 ## กลยุทธ์การตรวจสอบ { #investigation-strategy }
 

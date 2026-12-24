@@ -52,7 +52,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file pca` | `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt` | [Журнали помічника із сумісності програм](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [Кеш растрових зображень RDP](../artifacts/rdp-cache.md) |
-| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Кошик](../artifacts/recycle-bin.md) |
+| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*` | [Кошик](../artifacts/recycle-bin.md) |
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, журнали RustDesk, `log.txt` Atera, `user.config` ScreenConnect | [Журнали інструментів віддаленого доступу](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, експортований XML завдань | [Файли запланованих завдань](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Історія оболонок Unix і REPL](../artifacts/shell-history.md) |
@@ -84,7 +84,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry app-history` | `NTUSER.DAT` | [Історія програм](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Списки MRU](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (із `SAM`, `SOFTWARE` для імен користувачів) | [BAM / DAM](../artifacts/bam.md) |
-| `parse-registry muicache` | `UsrClass.dat` (`NTUSER.DAT` у Windows XP) | [MuiCache](../artifacts/muicache.md) |
+| `parse-registry muicache` | `UsrClass.dat` | [MuiCache](../artifacts/muicache.md) |
 | `parse-registry installed-programs` | `SOFTWARE`, `NTUSER.DAT` | [Встановлені програми](../artifacts/installed-programs.md) |
 | `parse-registry open-save-mru` | `NTUSER.DAT` | [Діалоги відкриття та збереження файлів](../artifacts/opensavemru.md) |
 | `parse-registry persistence` | `SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat` | [Автозапуск через реєстр](../artifacts/persistence.md) |

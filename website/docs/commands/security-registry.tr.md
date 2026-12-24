@@ -547,9 +547,8 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv` içindeki denetim ilkesinin alt kategorisi (Windows Vista ve sonrası) veya kategorisi (XP ve 2003)
-başına bir kayıt: neyi günlüğe kaydettiği, GUID'i ve ileti kimliği ve başlıca olayları. Bkz.
-[Denetim İlkesi](../artifacts/auditpol.md).
+`Policy\PolAdtEv` içindeki denetim ilkesinin alt kategorisi başına bir kayıt: neyi günlüğe kaydettiği, GUID'i ve
+ileti kimliği ve başlıca olayları. Bkz. [Denetim İlkesi](../artifacts/auditpol.md).
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }

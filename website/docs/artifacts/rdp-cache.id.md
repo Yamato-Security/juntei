@@ -11,7 +11,7 @@ nama berkas, perintah, dan desktop.
 | Klien | Berkas cache | Tile |
 |---|---|---|
 | Windows 7 dan yang lebih baru | `Cache0000.bin`, `Cache0001.bin`, …, masing-masing hingga 100 MB | 32-bit, berurutan satu demi satu |
-| Windows XP, Server 2003, dan yang lebih lama | `bcache2.bmc` (8 bit per piksel), `bcache22.bmc` (16), `bcache23.bmc` (24), dan `bcache24.bmc` (32), masing-masing hingga 10 MB | Satu per slot 64 × 64; sebagian dikompresi |
+| Klien yang lebih lama | `bcache2.bmc` (8 bit per piksel), `bcache22.bmc` (16), `bcache23.bmc` (24), dan `bcache24.bmc` (32), masing-masing hingga 10 MB | Satu per slot 64 × 64; sebagian dikompresi |
 
 Windows 10 dan yang lebih baru juga meninggalkan `bcache24.bmc` kosong di samping berkas `.bin`.
 
@@ -23,8 +23,7 @@ menyebutkan komputer mana itu, atau kapan.
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 Nilai `BitmapPersistCacheLocation` di `HKCU\Software\Microsoft\Terminal Server Client` dapat memindahkan

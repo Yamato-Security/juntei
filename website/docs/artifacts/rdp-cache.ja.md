@@ -7,7 +7,7 @@
 | クライアント | キャッシュ ファイル | タイル |
 |---|---|---|
 | Windows 7 以降 | `Cache0000.bin`、`Cache0001.bin`、…、各最大 100 MB | 32 ビット、連続して格納 |
-| Windows XP、Server 2003 以前 | `bcache2.bmc` (1 ピクセルあたり 8 ビット)、`bcache22.bmc` (16)、`bcache23.bmc` (24)、`bcache24.bmc` (32)、各最大 10 MB | 64 × 64 のスロットごとに 1 つ。一部は圧縮 |
+| 古いクライアント | `bcache2.bmc` (1 ピクセルあたり 8 ビット)、`bcache22.bmc` (16)、`bcache23.bmc` (24)、`bcache24.bmc` (32)、各最大 10 MB | 64 × 64 のスロットごとに 1 つ。一部は圧縮 |
 
 Windows 10 以降では、`.bin` ファイルの横に空の `bcache24.bmc` も残ります。
 
@@ -17,8 +17,7 @@ Windows 10 以降では、`.bin` ファイルの横に空の `bcache24.bmc` も�
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 `HKCU\Software\Microsoft\Terminal Server Client` の `BitmapPersistCacheLocation` 値で、キャッシュの場所が変更されていることがあります。すべてのプロファイルの `Cache` フォルダー全体を、ボリューム シャドウ コピーからも収集してください。キャッシュ ファイルの古いコピーには、現在のファイルにはもうないタイルが残っていることがあります。
 

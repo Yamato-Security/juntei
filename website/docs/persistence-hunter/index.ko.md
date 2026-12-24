@@ -457,7 +457,7 @@ ATT&CK ID는 카탈로그에서 물려받은 매핑이자 추가 학습을 위�
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**조사 방법:** 이는 주로 Vista 이전 시스템과 관련이 있습니다. 최신 시스템에 남아 있는 키는 유효한 로그온 확장의 증거가 아닙니다. 원본 버전과 참조된 DLL을 확인하십시오.
+**조사 방법:** Windows Vista 이상은 `GinaDLL`을 무시하므로, 이 값은 남아 있는 흔적이거나 자격 증명 탈취 시도이며 유효한 로그온 확장이 아닙니다. 참조된 DLL과 값이 기록된 시점을 확인하십시오.
 
 **추가 정보:** [Microsoft 문서](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 

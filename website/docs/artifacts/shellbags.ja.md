@@ -17,7 +17,6 @@ Wow6432Node\Local Settings\Software\Microsoft\Windows\Shell\BagMRU   (32-bit Exp
 
 C:\Users\<user>\NTUSER.DAT
 Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
-Software\Microsoft\Windows\ShellNoRoam\BagMRU   (Windows XP: local folders)
 ```
 
 `BagMRU` キーには、番号付きの値 (それぞれ 1 つのシェル項目) と、その順序 (最近開かれたものが最初) を示す `MRUListEx` 値が保持されます。各値にはその下の項目と同じ名前のサブキーがあるため、パスは `BagMRU` から値までの項目です。サブキーの `NodeSlot` は、フォルダーの表示設定が存在する `Bags\<N>` キーの番号です。

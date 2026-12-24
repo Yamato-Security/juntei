@@ -20,7 +20,7 @@ horário(s) de execução recente(s) registrado(s), sujeito ao comportamento do 
 C:\Windows\Prefetch\*.pf
 ```
 
-O Juntei é compatível com as versões de formato 17 a 31 (Windows XP a Windows 11), incluindo os arquivos compactados
+O Juntei é compatível com as versões de formato 23 a 31 (Windows Vista a Windows 11), incluindo os arquivos compactados
 do Windows 8+. Colete o diretório inteiro para que os hashes dos nomes de executáveis e os registros vizinhos possam
 ser comparados.
 

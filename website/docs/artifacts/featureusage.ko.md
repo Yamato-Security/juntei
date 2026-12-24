@@ -23,7 +23,7 @@
 - **작업 표시줄 고정 항목**(`Taskband`): 작업 표시줄에 고정된 프로그램으로, 셸 항목(`Favorites`)과
   고정된 각 바로 가기의 링크(`FavoritesResolve`)로 기록됩니다. Windows 10 이상에서는 각 고정 항목에
   Windows가 고정했는지(`SystemPinned`) 사용자가 고정했는지(`UserPinned`)가 기록됩니다.
-- **ProgramsCache**(`StartPage`, `StartPage2`; Windows XP부터 7까지): 시작 메뉴에 캐시된
+- **ProgramsCache**(`StartPage`, `StartPage2`; Windows Vista 및 7): 시작 메뉴에 캐시된
   프로그램(`ProgramsCache`)이며, Windows 7에서는 시작 메뉴와 작업 표시줄에 고정된 프로그램
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`)도 포함됩니다.
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `FeatureUsage`의 `KeyCreationTime`은 집계를 시작한 시점이며, 요약에 표시됩니다. 모든 프로필의

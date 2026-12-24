@@ -26,7 +26,7 @@
 | PowerShell 트랜스크립트 | `parse-file powershell-transcript` | 명령과 그 출력. 각 세션의 사용자, 컴퓨터, 호스트 애플리케이션, 프로세스. 호출 헤더가 있으면 각 명령의 시작 시간 | 오프셋 없는 로컬 시간. 호출 헤더가 없으면 명령에 시간이 없음. `-Command`로 실행한 스크립트는 명령을 기록하지 않음 |
 | Unix 셸 및 REPL 기록(Git Bash, WSL, Python, Node.js) | `parse-file shell-history` | bash, zsh, fish, ksh93와 Python 및 Node.js 프롬프트에서 입력한 명령. 사용자, WSL 배포판, 셸이 기록한 경우 시간 | 대부분의 항목에 시간이 없음(bash는 `HISTTIMEFORMAT`이 있을 때만 타임스탬프를 기록함). 대부분의 셸은 종료될 때 기록을 저장하며, 기록은 끄거나 편집할 수 있음. WSL 2 디스크는 읽지 않음 |
 | RDP 비트맵 캐시(`Cache????.bin`, `bcache*.bmc`) | `parse-file rdp-cache` | 사용자가 원격 데스크톱 클라이언트로 본 원격 화면의 타일. 이미지와 캐시 파일별 콜라주로 저장됨 | 시간이나 컴퓨터 이름이 없음. 하나의 캐시에 여러 세션이 섞여 있음. 타일은 화면 전체가 아니라 화면의 조각임 |
-| 휴지통(`$I` 파일, INFO2) | `parse-file recycle-bin` | 사용자가 휴지통으로 삭제한 항목: 원래 경로, 크기, 삭제 시각, 사용자, 삭제된 콘텐츠가 아직 남아 있는지 여부 | Shift+Delete와 대부분의 프로그램은 휴지통을 거치지 않음, 휴지통을 비우면 `$I` 파일이 삭제됨(INFO2는 표시된 레코드를 유지함) |
+| 휴지통(`$I` 파일) | `parse-file recycle-bin` | 사용자가 휴지통으로 삭제한 항목: 원래 경로, 크기, 삭제 시각, 사용자, 삭제된 콘텐츠가 아직 남아 있는지 여부 | Shift+Delete와 대부분의 프로그램은 휴지통을 거치지 않음, 휴지통을 비우면 `$I` 파일이 삭제됨 |
 | 원격 액세스 도구 로그(AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, ScreenConnect) | `parse-file remote-access` | 상대방의 ID, 이름, 주소가 포함된 연결, 각 연결의 승인 방식, 세션 시작과 종료, 파일 전송, AnyDesk 명령줄, Atera로 실행한 명령과 그 출력, ScreenConnect 릴레이 | 연결 레코드로는 상대편에 누가 있었는지, 무엇을 했는지 알 수 없습니다. 도구와 로그마다 시계가 다릅니다 |
 | ShimCache | `parse-registry shimcache` | 과거 실행 파일 경로와 호환성 검사 | 종료될 때까지 캐시가 플러시되지 않을 수 있음, 엔트리만으로는 실행이 아님 |
 | Defender 탐지 기록 | `parse-file defender-history` | 격리되지 않은 것을 포함한 모든 탐지: 위협, 상태, 사용자, 프로세스, 리소스, 해시 | 탐지는 제품의 판정이며, 위협이 실행되었거나 제거되었다는 증명이 아님 |
@@ -52,7 +52,7 @@
 | 네트워크 | `parse-registry networks` | 연결한 네트워크와 최초/마지막 연결 시간, 게이트웨이 MAC, 인터페이스와 DHCP 임대, 공유, 포트 프록시, 경로 | 프로필 시간은 로컬 시간이며 현재 표준 시간대로 변환됨, "Network 2" 같은 이름은 반복됨 |
 | 보안 설정 | `parse-registry security-settings` | Defender(및 그 제외 항목), UAC, WDigest/LSA 보호, RDP, 방화벽, SMBv1, PowerShell 로깅 및 AMSI, 이벤트 로그 및 증거 관련 설정(기본값을 약화시키는 경우 표시) | 약화된 설정은 침해의 증명이 아님, 존재하지 않는 값(Windows 기본값)은 보고되지 않음 |
 | 애플리케이션 기록 | `parse-registry app-history` | 사용자가 실행한 Sysinternals 도구, 압축 및 폴더 기록(WinRAR, 7-Zip, WinZip), OneDrive 계정, Adobe 최근 파일, TeamViewer 및 CCleaner 값 | 대부분의 목록 엔트리에는 시간이 없음, 각 목록의 가장 최근 엔트리만 날짜가 있음 |
-| MRU 목록 | `parse-registry mru` | 실행 대화 상자 명령, 탐색기에 입력한 경로, 탐색기 검색, Internet Explorer에 입력한 주소(시간 포함), 그림판 및 워드패드 파일, XP 검색어 | 입력한 주소를 제외하면 각 목록의 가장 최근 엔트리만 날짜가 있음, 입력했다고 실행된 것은 아님 |
+| MRU 목록 | `parse-registry mru` | 실행 대화 상자 명령, 탐색기에 입력한 경로, 탐색기 검색, Internet Explorer에 입력한 주소(시간 포함), 그림판 및 워드패드 파일 | 입력한 주소를 제외하면 각 목록의 가장 최근 엔트리만 날짜가 있음, 입력했다고 실행된 것은 아님 |
 | 원격 액세스 (사용자 측) | `parse-registry remote-access` | 사용자가 원격 데스크톱, PuTTY, WinSCP로 접속한 컴퓨터, 수락한 SSH 호스트 키, 매핑된 드라이브와 공유 | 저장되거나 입력된 대상이 성공한 연결은 아님, 목록 키에는 모든 항목에 대해 하나의 시간만 있음 |
 | 설치된 프로그램 | `parse-registry installed-programs` | 설치된 프로그램(머신 전체 및 사용자별), Windows Installer 제품, App Paths, WSL 배포판 및 패키지 앱 | 설치 날짜는 설치 프로그램이 기록한 값임, 깨끗하게 제거된 프로그램은 엔트리를 남기지 않음 |
 | SAM | `parse-registry sam` | 로컬 계정, 플래그, RID, 로그온/암호 메타데이터 | 로컬 계정만 해당, 마지막 로그온 값은 완전한 로그온 기록이 아님 |

@@ -10,7 +10,7 @@ viu nos computadores remotos: janelas, textos, nomes de arquivos, comandos e ár
 | Cliente | Arquivos de cache | Blocos |
 |---|---|---|
 | Windows 7 e posteriores | `Cache0000.bin`, `Cache0001.bin`, …, de até 100 MB cada | 32 bits, um após o outro |
-| Windows XP, Server 2003 e anteriores | `bcache2.bmc` (8 bits por pixel), `bcache22.bmc` (16), `bcache23.bmc` (24) e `bcache24.bmc` (32), de até 10 MB cada | Um por slot de 64 × 64; alguns compactados |
+| Clientes mais antigos | `bcache2.bmc` (8 bits por pixel), `bcache22.bmc` (16), `bcache23.bmc` (24) e `bcache24.bmc` (32), de até 10 MB cada | Um por slot de 64 × 64; alguns compactados |
 
 O Windows 10 e posteriores também deixam um `bcache24.bmc` vazio ao lado dos arquivos `.bin`.
 
@@ -22,8 +22,7 @@ foi, nem quando.
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 O valor `BitmapPersistCacheLocation` de `HKCU\Software\Microsoft\Terminal Server Client` pode mudar o local do

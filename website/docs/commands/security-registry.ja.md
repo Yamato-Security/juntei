@@ -523,7 +523,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv` の監査ポリシーのサブカテゴリ (Windows Vista 以降) またはカテゴリ (XP および 2003) ごとに 1 つのレコード: ログ内容、その GUID およびメッセージ ID、およびそのメイン イベント。 [監査ポリシー](../artifacts/auditpol.md)を参照してください。
+`Policy\PolAdtEv` の監査ポリシーのサブカテゴリごとに 1 つのレコード: ログ内容、その GUID およびメッセージ ID、およびそのメイン イベント。 [監査ポリシー](../artifacts/auditpol.md)を参照してください。
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }

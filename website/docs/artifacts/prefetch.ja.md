@@ -16,7 +16,7 @@ Windows Prefetch ファイルには、アプリケーションの起動を最適
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei は、圧縮された Windows 8+ ファイルを含む形式バージョン 17 ～ 31 (Windows XP ～ Windows 11) をサポートします。実行可能ファイル名のハッシュと隣接するレコードを比較できるように、ディレクトリ全体を収集します。
+Juntei は、圧縮された Windows 8+ ファイルを含む形式バージョン 23 ～ 31 (Windows Vista ～ Windows 11) をサポートします。実行可能ファイル名のハッシュと隣接するレコードを比較できるように、ディレクトリ全体を収集します。
 
 ## 分析時の注意点 { #analyst-cautions }
 

@@ -6,7 +6,7 @@ Juntei 保留鑑識成品記錄、中繼資料及剖析診斷資訊。各剖析�
 
 Windows 的應用程式相容性子系統在評估相容性／shim 行為時，會快取執行檔路徑與中繼資料。
 即使檔案被重新命名、移除，或隨卸除式磁碟區中斷連線，此快取仍會保留。其配置與
-可用欄位在 Windows XP 至 Windows 11 之間各不相同。
+可用欄位因 Windows 版本而異。
 
 ShimCache 對於發掘歷史路徑很有價值；在格式具有可靠執行旗標的情況下，
 也能提供額外的執行佐證。快取的時間通常是**檔案的最後修改時間**，
@@ -79,7 +79,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`、`ShimFlags` | 原始的相容性旗標；`Executed` 是 Juntei 在受支援時所判讀的結果。 |
 | `DataSize` | 此項目資料的大小，適用於結構驗證。 |
 | `Machine` | 較新格式所記錄的架構（`x64`、`x86`、`ARM64`）。 |
-| `FileSize`、`LastUpdateTimeUTC` | Windows XP 特有的快取中繼資料（若存在）。 |
 | `PackageName`、`PackageVersion`、`PackagePublisherID` | 受支援項目中的封裝應用程式身分。發行者 ID 是脈絡資訊，而非簽章證明。 |
 | `RegistryPath`、`RegistryValueName` | 確切的登錄區機碼／值來源。請保留以供驗證。 |
 | `CacheValueSize` | 整個登錄值的大小，而非個別項目的 `DataSize`。 |

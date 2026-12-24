@@ -547,8 +547,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-稽核原則 `Policy\PolAdtEv` 中每個子類別（Windows Vista 及更新版本）或類別（XP 與 2003）
-各一筆記錄：其記錄的內容、GUID 與訊息 ID，以及其主要事件。請參閱
+稽核原則 `Policy\PolAdtEv` 中每個子類別各一筆記錄：其記錄的內容、GUID 與訊息 ID，以及其主要事件。請參閱
 [稽核原則](../artifacts/auditpol.md)。
 
 

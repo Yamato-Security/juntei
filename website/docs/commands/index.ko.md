@@ -55,7 +55,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file pca` | `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt` | [프로그램 호환성 관리자 로그](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [RDP 비트맵 캐시](../artifacts/rdp-cache.md) |
-| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [휴지통](../artifacts/recycle-bin.md) |
+| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*` | [휴지통](../artifacts/recycle-bin.md) |
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk 로그, Atera의 `log.txt`, ScreenConnect의 `user.config` | [원격 액세스 도구 로그](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, 내보낸 작업 XML | [예약된 작업 파일](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix 셸 및 REPL 기록](../artifacts/shell-history.md) |
@@ -87,7 +87,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry app-history` | `NTUSER.DAT` | [애플리케이션 기록](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [MRU(최근 사용) 목록](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM`(사용자 이름 확인용 `SAM`, `SOFTWARE` 포함) | [BAM / DAM](../artifacts/bam.md) |
-| `parse-registry muicache` | `UsrClass.dat`(Windows XP에서는 `NTUSER.DAT`) | [MuiCache](../artifacts/muicache.md) |
+| `parse-registry muicache` | `UsrClass.dat` | [MuiCache](../artifacts/muicache.md) |
 | `parse-registry installed-programs` | `SOFTWARE`, `NTUSER.DAT` | [설치된 프로그램](../artifacts/installed-programs.md) |
 | `parse-registry open-save-mru` | `NTUSER.DAT` | [열기 및 다른 이름으로 저장 대화 상자](../artifacts/opensavemru.md) |
 | `parse-registry persistence` | `SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat` | [레지스트리 자동 실행](../artifacts/persistence.md) |

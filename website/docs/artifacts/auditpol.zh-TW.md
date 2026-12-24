@@ -2,9 +2,8 @@
 
 ## 這是什麼 { #what-it-is }
 
-稽核原則決定 Windows 會將哪些安全性事件記錄到 Security 事件記錄中。在 Windows Vista
-及之後的版本中，它依子類別設定（Windows 10 與 11 上有 59 個）；在 Windows XP 與
-Server 2003 中則依類別設定。每一項都會記錄成功、失敗、兩者，或都不記錄。
+稽核原則決定 Windows 會將哪些安全性事件記錄到 Security 事件記錄中。它依子類別設定
+（Windows 10 與 11 上有 59 個）。每一項都會記錄成功、失敗、兩者，或都不記錄。
 
 無論原則來自 `auditpol`、本機安全性原則或群組原則，LSA 都會將現行生效的原則保存在
 `SECURITY` 登錄區中。
@@ -22,10 +21,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista 及之後的版本會保存一個 12 位元組的標頭，接著依類別逐一保存每個子類別的
 一項設定，最後是每個類別所含的子類別數量。各版本之間的差異只在於這些數量：每個版本都會在
 類別的末尾新增子類別（在讀取過的 Windows 8.x 與 Server 2012 R2 登錄區中為 56 個，
-Windows 10、11 與 Server 2022 中為 59 個）。Windows XP 與 Server 2003 則保存稽核是否
-開啟（一個位元組，之後是 Windows 不會清除的填補位元組）以及九個類別設定。此配置已在
-NIST CFReDS Hacking Case 的公開 Windows XP 映像檔上驗證過，該映像檔不稽核任何項目；
-其類別設定的值則依循 Microsoft 的文件。
+Windows 10、11 與 Server 2022 中為 59 個）。每個類別只有一項設定的值（Vista 之前 Windows 的配置）
+不會被解碼：Juntei 會寫入一筆記錄，將該值的位元組放在 `DataRaw`，
+並在 `Problems` 中註明這是不支援的配置。
 
 請收集 `SECURITY` 及其交易記錄檔，以及記錄主機名稱的系統 `SYSTEM` 登錄區。
 
@@ -50,8 +48,6 @@ NIST CFReDS Hacking Case 的公開 Windows XP 映像檔上驗證過，該映像�
   每一次變更（只要 Security 記錄仍保留該事件）。攻擊者可以關閉稽核，之後再重新開啟。
 - **子類別與類別。** 在 Windows Vista 及之後的版本中，Windows 使用的是子類別（除非
   `SCENoApplyLegacyAuditPolicy` 安全性選項已關閉，且由舊版類別原則覆寫它們）。
-- **Windows XP 與 2003：**當稽核關閉時（`AuditingEnabled` 為 False），無論類別的設定為何，
-  都不會稽核任何類別。
 - **事件：**`Events` 列出每個子類別的主要事件，取自 Microsoft 關於進階稽核原則設定的文件。
   這些是調查時通常會尋找的事件，而非該子類別所記錄的所有事件。
 
@@ -85,17 +81,16 @@ juntei parse-registry auditpol -f SECURITY -t jsonl | jq -r 'select(.Setting == 
 | 欄位 | 判讀 |
 |---|---|
 | `Host`、`SourcePath` | 主機（取自系統的 `SYSTEM` 登錄區），以及 `SECURITY` 登錄區。 |
-| `Layout` | `subcategories`（Windows Vista 及之後版本）或 `categories`（XP 與 2003）；值無法解碼時為空。 |
+| `Layout` | `subcategories`；值無法解碼時為空。 |
 | `Category`、`Subcategory` | 依 `auditpol` 的命名。 |
 | `SubcategoryGUID`、`SubcategoryID` | 子類別的 GUID，以及事件 4719 所提供的訊息 ID（`%%12548`）。 |
 | `Setting` | `none`、`success`、`failure` 或 `success_and_failure`。 |
 | `Success`、`Failure` | 是否記錄成功與失敗。 |
-| `AuditingEnabled` | Windows XP 與 2003：稽核是否有開啟。 |
 | `Events` | 該子類別的主要事件 ID。 |
 | `KeyLastWrittenUTC` | `PolAdtEv` 的最後寫入時間：大約是原則最後一次變更的時間。 |
 | `DataRaw` | 無法完整解碼時，該值的位元組（十六進位）。 |
 | `TransactionLogStatus`、`LogsApplied` | 登錄復原脈絡。 |
-| `Problems` | 未知的配置或大小、加總不符的數量，以及大於 3 的值。 |
+| `Problems` | 未知或不支援的配置或大小、加總不符的數量，以及大於 3 的值。 |
 
 ## 調查策略 { #investigation-strategy }
 

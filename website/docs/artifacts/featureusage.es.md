@@ -22,7 +22,7 @@ El Explorador conserva en el `NTUSER.DAT` del usuario varios registros de cómo 
 - **Elementos anclados a la barra de tareas** (`Taskband`): los programas anclados a la barra de tareas, como elementos del shell
   (`Favorites`) y como el vínculo de cada acceso directo anclado (`FavoritesResolve`). En Windows 10 y
   posteriores, cada elemento anclado indica si lo ancló Windows (`SystemPinned`) o el usuario (`UserPinned`).
-- **ProgramsCache** (`StartPage`, `StartPage2`; de Windows XP a 7): los programas en caché del menú Inicio
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista y 7): los programas en caché del menú Inicio
   (`ProgramsCache`) y, en Windows 7, los anclados al menú Inicio y a la barra de tareas
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`).
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 El `KeyCreationTime` de `FeatureUsage` indica cuándo empezó a contar; el resumen lo muestra. Recopile

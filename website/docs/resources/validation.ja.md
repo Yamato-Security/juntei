@@ -106,7 +106,7 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 ## ごみ箱 { #recycle-bin }
 
-`parse-file recycle-bin` は Juntei 独自のパーサーです。[rifiuti2](https://github.com/abelcheung/rifiuti2) の公開サンプルでは、rifiuti2 が読み取るすべてのレコードで、インデックス、削除日時 (rifiuti2 の表示どおり秒単位)、削除状態、サイズ、パスが一致しました。対象は 92 レコードで、Windows 95 から Server 2003 の INFO2 ファイル 11 個の 67 レコードと、Windows Vista と Windows 10 の `$I` ファイルのフォルダー 3 つの 25 レコードです。INFO2 の ANSI パスも、rifiuti2 自身のテストが使うコード ページで一致しました。Juntei は rifiuti2 が拒否するもの、つまり両方の `$I` バージョンが混在するフォルダー、パスのない `$I` ヘッダー、切り詰められたレコードも読み取り、それぞれの破損を報告します。Plaso のテスト データにある `$I` ファイルと INFO2 では、Plaso のテストが期待する日時、サイズ、パス、インデックス、ドライブが得られます。Digital Corpora が公開している M57-Jean ディスク イメージ (Windows XP) を `auto-parse --e01` で読み取ると、INFO2 のレコードは rifiuti2 と一致し、その横にある復元対象のファイル `Dc1.jpg` は Juntei が付ける名前と同じでした。
+`parse-file recycle-bin` は Juntei 独自のパーサーです。[rifiuti2](https://github.com/abelcheung/rifiuti2) の公開サンプルでは、rifiuti2 が読み取るすべてのレコードで、削除日時 (rifiuti2 の表示どおり秒単位)、サイズ、パスが一致しました。対象は Windows Vista と Windows 10 の `$I` ファイルのフォルダー 3 つにある 25 レコードです。Juntei は rifiuti2 が拒否するもの、つまり両方の `$I` バージョンが混在するフォルダー、パスのない `$I` ヘッダー、切り詰められたレコードも読み取り、それぞれの破損を報告します。Plaso のテスト データにある `$I` ファイルでは、Plaso のテストが期待する日時、サイズ、パスが得られます。
 
 ## RDP ビットマップキャッシュ { #rdp-bitmap-cache }
 

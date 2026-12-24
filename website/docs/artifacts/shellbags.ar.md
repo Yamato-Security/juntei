@@ -23,7 +23,6 @@ Wow6432Node\Local Settings\Software\Microsoft\Windows\Shell\BagMRU   (32-bit Exp
 
 C:\Users\<user>\NTUSER.DAT
 Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
-Software\Microsoft\Windows\ShellNoRoam\BagMRU   (Windows XP: local folders)
 ```
 
 يحتوي مفتاح `BagMRU` على قيم مرقّمة، كل منها عنصر واجهة واحد، وعلى قيمة `MRUListEx` تحدد ترتيبها،

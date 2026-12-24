@@ -6,7 +6,7 @@ Juntei conserva los registros, los metadatos y los diagnósticos de análisis. L
 
 El subsistema de compatibilidad de aplicaciones de Windows almacena en caché rutas de ejecutables y metadatos mientras evalúa
 el comportamiento de compatibilidad o de los shims. La caché sobrevive a que los archivos cambien de nombre, se eliminen o se desconecten junto con
-un volumen extraíble. Su estructura y los campos disponibles difieren de Windows XP a Windows 11.
+un volumen extraíble. Su estructura y los campos disponibles difieren entre versiones de Windows.
 
 ShimCache es valioso para descubrir rutas históricas y, cuando el formato tiene un indicador de ejecución
 fiable, para respaldar adicionalmente la ejecución. La hora almacenada en caché suele ser la **hora de última modificación del archivo**,
@@ -79,7 +79,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`, `ShimFlags` | Indicadores de compatibilidad sin procesar; `Executed` es el resultado interpretado por Juntei cuando es compatible. |
 | `DataSize` | Tamaño de los datos de esta entrada; útil para la validación estructural. |
 | `Machine` | Arquitectura registrada por los formatos más recientes (`x64`, `x86`, `ARM64`). |
-| `FileSize`, `LastUpdateTimeUTC` | Metadatos en caché específicos de Windows XP, cuando están presentes. |
 | `PackageName`, `PackageVersion`, `PackagePublisherID` | Identidad de la aplicación empaquetada en las entradas compatibles. El identificador del editor es contexto, no prueba de firma. |
 | `RegistryPath`, `RegistryValueName` | Clave y valor exactos de origen en el hive. Consérvelos para la validación. |
 | `CacheValueSize` | Tamaño de todo el valor del Registro, no el `DataSize` de la entrada individual. |

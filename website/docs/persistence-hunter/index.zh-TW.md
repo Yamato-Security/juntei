@@ -458,7 +458,7 @@ ATT&CK ID 是沿用自檢查目錄的對應關係，也是延伸學習的連結�
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**調查方式：**這主要與 Vista 之前的系統相關。較新系統上殘留的機碼並不能證明登入擴充實際生效；請檢查來源版本以及任何被參照的 DLL。
+**調查方式：**Windows Vista 及更新版本會忽略 `GinaDLL`，因此這個值若存在，不是殘留的舊設定，就是竊取認證的企圖，而非實際生效的登入擴充。請檢查任何被參照的 DLL，以及該值寫入的時間。
 
 **進一步資訊：**[Microsoft 說明文件](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina)。
 

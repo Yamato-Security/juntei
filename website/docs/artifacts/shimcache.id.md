@@ -6,7 +6,7 @@ Juntei mempertahankan rekaman artefak, metadata, dan diagnostik penguraian. Atur
 
 Subsistem Application Compatibility Windows menyimpan path executable dan metadata dalam cache saat mengevaluasi
 perilaku kompatibilitas/shim. Cache ini tetap bertahan meskipun berkas diganti namanya, dihapus, atau terputus bersama
-volume lepas pasang. Tata letak dan field yang tersedia berbeda-beda dari Windows XP hingga Windows 11.
+volume lepas pasang. Tata letak dan field yang tersedia berbeda-beda antarversi Windows.
 
 ShimCache bernilai untuk menemukan path historis dan, bila formatnya memiliki flag eksekusi
 yang andal, sebagai dukungan tambahan atas eksekusi. Waktu yang di-cache biasanya adalah **waktu modifikasi terakhir berkas**,
@@ -79,7 +79,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`, `ShimFlags` | Flag kompatibilitas mentah; `Executed` adalah hasil interpretasi Juntei bila didukung. |
 | `DataSize` | Ukuran data entri ini, berguna untuk validasi struktural. |
 | `Machine` | Arsitektur yang dicatat oleh format yang lebih baru (`x64`, `x86`, `ARM64`). |
-| `FileSize`, `LastUpdateTimeUTC` | Metadata cache khusus Windows XP bila ada. |
 | `PackageName`, `PackageVersion`, `PackagePublisherID` | Identitas aplikasi terpaket pada entri yang didukung. Publisher ID adalah konteks, bukan bukti tanda tangan. |
 | `RegistryPath`, `RegistryValueName` | Sumber kunci/nilai hive yang persis. Pertahankan untuk validasi. |
 | `CacheValueSize` | Ukuran seluruh nilai registry, bukan `DataSize` entri individual. |

@@ -10,7 +10,6 @@
 - **Windows 8 及更新版本：**每個程式兩個值，`<path>.FriendlyAppName` 與
   `<path>.AppCompany`。
 - **Windows Vista 與 7：**每個程式一個值 `<path>`，保存易記名稱。
-- **Windows XP：**相同的形式，位於 `NTUSER.DAT` 中。
 
 MuiCache 可為使用者的 Shell 工作階段提供程式執行的線索，包括位於
 卸除式磁碟機、網路共用資料夾及已不存在之資料夾中的程式，並附上檔案本身所提供的名稱與公司。
@@ -24,17 +23,14 @@ MuiCache 可為使用者的 Shell 工作階段提供程式執行的線索，包�
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID`（快取字串的語言）不是程式，因此會被排除。名稱為
 `@<file>,-<number>`（`@shell32.dll,-22019`）的值是 Shell 為自身功能表與檔案類型
-快取的資源字串，而非程式；這些值會被排除，並在摘要中計數。在 Windows Vista
-及更新版本中，`NTUSER.DAT` 沒有 MuiCache。
+快取的資源字串，而非程式；這些值會被排除，並在摘要中計數。
+`NTUSER.DAT` 沒有 MuiCache。
 
-請收集每個設定檔的 `UsrClass.dat`（及 `NTUSER.DAT`）與其交易記錄，以及
+請收集每個設定檔的 `UsrClass.dat` 與其交易記錄，以及
 系統的 `SYSTEM` 與 `SOFTWARE` 登錄區，以取得主機與使用者名稱。
 
 ## 分析注意事項 { #analyst-cautions }
@@ -67,8 +63,8 @@ Software\Microsoft\Windows\ShellNoRoam\MUICache
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -95,7 +91,7 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 | 欄位 | 判讀 |
 |---|---|
 | `Host`、`User`、`UserSID`、`SourcePath` | 主機、設定檔資料夾名稱、使用者的 SID（取自 `UsrClass.dat` 根機碼的名稱；否則取自系統的 `ProfileList`），以及登錄區。 |
-| `HiveType` | `UsrClass.dat` 或 `NTUSER.DAT`。 |
+| `HiveType` | `UsrClass.dat`。 |
 | `Path` | 程式的路徑：去除 `.FriendlyAppName` 或 `.AppCompany` 後的值名稱。 |
 | `FriendlyAppName` | 程式的描述，取自 `<path>.FriendlyAppName` 或 `<path>`。 |
 | `AppCompany` | 程式的公司，取自 `<path>.AppCompany`（Windows 8 及更新版本）。 |

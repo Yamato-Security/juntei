@@ -547,8 +547,8 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-Ein Datensatz pro Unterkategorie (Windows Vista und neuer) bzw. Kategorie (XP und 2003) der Überwachungsrichtlinie
-in `Policy\PolAdtEv`: was sie protokolliert, ihre GUID und Nachrichten-ID sowie ihre wichtigsten Ereignisse. Siehe
+Ein Datensatz pro Unterkategorie der Überwachungsrichtlinie in `Policy\PolAdtEv`: was sie protokolliert, ihre GUID und
+Nachrichten-ID sowie ihre wichtigsten Ereignisse. Siehe
 [Überwachungsrichtlinie](../artifacts/auditpol.md).
 
 

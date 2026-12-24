@@ -547,8 +547,8 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-Un enregistrement par sous-catégorie (Windows Vista et versions ultérieures) ou par catégorie (XP et 2003) de la stratégie
-d'audit dans `Policy\PolAdtEv` : ce qu'elle journalise, son GUID et son ID de message, et ses principaux événements. Consultez
+Un enregistrement par sous-catégorie de la stratégie d'audit dans `Policy\PolAdtEv` : ce qu'elle journalise, son GUID
+et son ID de message, et ses principaux événements. Consultez
 [Stratégie d’audit](../artifacts/auditpol.md).
 
 

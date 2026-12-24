@@ -547,9 +547,8 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-Один запис на підкатегорію (Windows Vista і новіші) або категорію (XP і 2003) політики
-аудиту в `Policy\PolAdtEv`: що вона реєструє, її GUID та ідентифікатор повідомлення, а також її основні події. Див.
-[Політика аудиту](../artifacts/auditpol.md).
+Один запис на підкатегорію політики аудиту в `Policy\PolAdtEv`: що вона реєструє, її GUID та ідентифікатор
+повідомлення, а також її основні події. Див. [Політика аудиту](../artifacts/auditpol.md).
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }

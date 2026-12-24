@@ -22,7 +22,7 @@
 - **العناصر المثبتة في شريط المهام** (`Taskband`): البرامج المثبتة على شريط المهام، بوصفها عناصر واجهة
   (`Favorites`) وبوصفها ارتباط كل اختصار مثبّت (`FavoritesResolve`). وفي Windows 10 والإصدارات الأحدث،
   يبيّن كل عنصر مثبّت ما إذا كان Windows قد ثبّته (`SystemPinned`) أم المستخدم (`UserPinned`).
-- **ProgramsCache** (`StartPage`، `StartPage2`؛ من Windows XP حتى 7): البرامج المخزنة مؤقتًا في قائمة
+- **ProgramsCache** (`StartPage`، `StartPage2`؛ Windows Vista و7): البرامج المخزنة مؤقتًا في قائمة
   "ابدأ" (`ProgramsCache`)، وفي Windows 7 البرامج المثبتة في قائمة "ابدأ" وفي شريط المهام
   (`ProgramsCacheSMP`، `ProgramsCacheTBP`).
 
@@ -39,7 +39,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 القيمة `KeyCreationTime` في `FeatureUsage` هي وقت بدء العدّ؛ ويعرضها الملخص. اجمع

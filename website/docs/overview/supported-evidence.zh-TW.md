@@ -26,7 +26,7 @@
 | PowerShell 文字記錄 | `parse-file powershell-transcript` | 命令及其輸出；每個工作階段的使用者、電腦、主機應用程式與處理程序；使用叫用標頭時，每個命令的開始時間 | 本機時間不含時區偏移；沒有叫用標頭時，命令沒有時間；以 `-Command` 執行的指令碼不會記錄任何命令 |
 | Unix Shell 與 REPL 歷程記錄（Git Bash、WSL、Python、Node.js） | `parse-file shell-history` | 在 bash、zsh、fish、ksh93 以及 Python 與 Node.js 提示字元中輸入的命令，附有使用者、WSL 發行版，以及 shell 有寫入時的時間 | 大多數項目沒有時間（bash 只有在設定 `HISTTIMEFORMAT` 時才寫入時間戳記）；大多數 shell 在結束時才儲存歷程記錄，且歷程記錄可以關閉或編輯；不讀取 WSL 2 磁碟 |
 | RDP 點陣圖快取（`Cache????.bin`、`bcache*.bmc`） | `parse-file rdp-cache` | 使用者透過遠端桌面用戶端看過的遠端畫面圖塊，會另存為影像，並為每個快取檔案產生一張拼貼圖 | 沒有時間或電腦名稱；一個快取混雜了許多工作階段；圖塊只是畫面的片段，而非完整畫面 |
-| 資源回收筒（`$I` 檔案、INFO2） | `parse-file recycle-bin` | 使用者刪除到回收筒的項目：原始路徑、大小、刪除時間、使用者，以及已刪除的內容是否仍在 | Shift+Delete 與大多數程式會略過回收筒；清空回收筒會刪除 `$I` 檔案（INFO2 會保留已標記的記錄） |
+| 資源回收筒（`$I` 檔案） | `parse-file recycle-bin` | 使用者刪除到回收筒的項目：原始路徑、大小、刪除時間、使用者，以及已刪除的內容是否仍在 | Shift+Delete 與大多數程式會略過回收筒；清空回收筒會刪除 `$I` 檔案 |
 | 遠端存取工具記錄檔（AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect） | `parse-file remote-access` | 連線及對方的 ID、名稱與位址、每個連線的獲准方式、工作階段的開始與結束、檔案傳輸、AnyDesk 命令列、透過 Atera 執行的命令及其輸出、ScreenConnect 中繼主機 | 連線記錄無法說明另一端是誰，也無法說明對方做了什麼；各工具與各記錄檔的時鐘不同 |
 | ShimCache | `parse-registry shimcache` | 歷史執行檔路徑與相容性檢查 | 快取可能要到關機時才寫出；單一項目不等於執行 |
 | Defender 偵測歷程記錄 | `parse-file defender-history` | 每一次偵測，包括從未被隔離的偵測：威脅、狀態、使用者、處理程序、資源、雜湊值 | 偵測是產品的判定，並不能證明威脅曾經執行或已被移除 |
@@ -52,7 +52,7 @@
 | 網路 | `parse-registry networks` | 加入過的網路及其首次／最後連線時間、閘道 MAC、介面與 DHCP 租約、共用資料夾、連接埠 Proxy、路由 | 設定檔時間為當地時間，並以目前的時區轉換；"Network 2" 之類的名稱會重複出現 |
 | 安全性設定 | `parse-registry security-settings` | Defender（及其排除項目）、UAC、WDigest／LSA 保護、RDP、防火牆、SMBv1、PowerShell 記錄與 AMSI、事件記錄與證據相關設定，並標示削弱預設值的設定 | 被削弱的設定並非遭入侵的證明；不存在的值（Windows 的預設值）不會被回報 |
 | 應用程式歷程 | `parse-registry app-history` | 使用者執行過的 Sysinternals 工具、壓縮檔與資料夾歷程（WinRAR、7-Zip、WinZip）、OneDrive 帳戶、Adobe 最近使用的檔案、TeamViewer 與 CCleaner 的值 | 大多數清單項目沒有時間；只有每份清單中最近的項目附有時間 |
-| MRU 清單 | `parse-registry mru` | 「執行」對話方塊的命令、在檔案總管輸入的路徑、檔案總管的搜尋、在 Internet Explorer 輸入的網址（附時間）、小畫家與 WordPad 的檔案、XP 的搜尋字詞 | 除了輸入的網址之外，只有每份清單中最近的項目附有時間；輸入過不等於執行過 |
+| MRU 清單 | `parse-registry mru` | 「執行」對話方塊的命令、在檔案總管輸入的路徑、檔案總管的搜尋、在 Internet Explorer 輸入的網址（附時間）、小畫家與 WordPad 的檔案 | 除了輸入的網址之外，只有每份清單中最近的項目附有時間；輸入過不等於執行過 |
 | 遠端存取（使用者端） | `parse-registry remote-access` | 使用者以遠端桌面、PuTTY 與 WinSCP 連線過的電腦、已接受的 SSH 主機金鑰、對應的磁碟機與共用資料夾 | 儲存或輸入過的目標不等於連線成功；清單機碼的所有項目只共用一個時間 |
 | 已安裝程式 | `parse-registry installed-programs` | 已安裝的程式（全機與個別使用者）、Windows Installer 產品、App Paths、WSL 發行版與封裝應用程式 | 安裝日期由安裝程式寫入；乾淨解除安裝的程式不會留下項目 |
 | SAM | `parse-registry sam` | 本機帳戶、旗標、RID、登入／密碼中繼資料 | 僅限本機帳戶；最後登入值並非完整的登入歷程 |

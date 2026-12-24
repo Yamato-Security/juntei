@@ -12,7 +12,6 @@ Windows і її програми зберігають короткі списк�
 - **TypedURLs:** адреси, введені в адресному рядку Internet Explorer, а починаючи з Windows 8 —
   `TypedURLsTime`, тобто час введення кожної з них.
 - **Paint і WordPad:** файли, які кожна з програм відкривала останніми (`Recent File List`).
-- **ACMru (Windows XP):** запити помічника з пошуку (Search Assistant) за типами пошуку.
 
 <span class="evidence-strength">Найобґрунтованіший висновок:</span> користувач ввів цю команду, шлях,
 пошуковий запит або адресу, або програма відкрила цей файл. Датується лише найновіший запис кожного списку —
@@ -29,11 +28,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-Підрозділи `ACMru` відповідають типам пошуку: `5603` — імена файлів і папок, `5604` — слова чи фрази у
-файлах, `5647` — комп'ютери та люди, `5001` — Інтернет.
 
 Збирайте `NTUSER.DAT` разом із журналами транзакцій для кожного профілю.
 
@@ -47,9 +42,9 @@ Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, …
   з Prefetch, BAM, UserAssist і подіями створення процесів.
 - **Списки короткі.** Кожен список зберігає лише найновіші записи, а параметри конфіденційності та засоби очищення
   їх стирають. Для видалених значень використовуйте `parse-registry read --recover-deleted`.
-- **Запити — це те, що було введено.** WordWheelQuery і ACMru зберігають введений текст, а не те, що було знайдено.
+- **Запити — це те, що було введено.** WordWheelQuery зберігає введений текст, а не те, що було знайдено.
 - **Порядок визначає список.** `MRUList` у RunMRU та `MRUListEx` у WordWheelQuery задають
-  порядок; для решти його визначає номер значення (`url1`, `File1` і `000` — найновіші).
+  порядок; для решти його визначає номер значення (`url1` і `File1` — найновіші).
 
 ## Аналіз за допомогою Juntei { #parse-with-juntei }
 
@@ -63,7 +58,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -85,10 +80,9 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
 | Поле | Інтерпретація |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Хост, власник профілю (зі шляху або з папок оболонки), SID із `ProfileList` системи та кущ реєстру. |
-| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, `Wordpad` або `ACMru`. |
-| `Subkey` | Підрозділ `ACMru`: тип пошуку (`5603`, `5604`, `5647`, `5001`). |
+| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint` або `Wordpad`. |
 | `MRU-Position`, `IsMostRecent` | Місце у списку (0 — найновіший); порожнє, якщо список не називає це значення. |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | Команда (без `\1`), шлях, пошуковий запит, адреса або файл. |
 | `TypedTimeUTC` | Час введення адреси, з `TypedURLsTime`. |
 | `LastUsedUTC` | Час останнього запису ключа — лише для найновішого запису. |

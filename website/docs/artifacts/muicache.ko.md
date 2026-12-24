@@ -9,7 +9,6 @@ Windows 8 이상에서는 회사(`CompanyName`)도 캐시합니다. 캐시의 �
 - **Windows 8 이상:** 프로그램당 두 개의 값, `<path>.FriendlyAppName`과
   `<path>.AppCompany`.
 - **Windows Vista 및 7:** 프로그램당 하나의 값, 이름(friendly name)을 담은 `<path>`.
-- **Windows XP:** 같은 형식이며, `NTUSER.DAT`에 있습니다.
 
 MuiCache는 사용자의 셸 세션에서 프로그램 실행에 관한 단서를 제공할 수 있습니다. 여기에는 이동식 드라이브,
 네트워크 공유, 더 이상 존재하지 않는 폴더에 있던 프로그램도 포함되며, 파일 자체가 제공한 이름과 회사도
@@ -24,17 +23,14 @@ MuiCache는 사용자의 셸 세션에서 프로그램 실행에 관한 단서�
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID`(캐시된 문자열의 언어)는 프로그램이 아니므로 제외됩니다. `@<file>,-<number>`
 (`@shell32.dll,-22019`) 형식의 이름을 가진 값은 셸이 자체 메뉴와 파일 형식을 위해 캐시한 리소스
-문자열이며 프로그램이 아닙니다. 이들은 제외되며 요약에서 개수가 집계됩니다. Windows Vista 이상에서는
-`NTUSER.DAT`에 MuiCache가 없습니다.
+문자열이며 프로그램이 아닙니다. 이들은 제외되며 요약에서 개수가 집계됩니다.
+`NTUSER.DAT`에는 MuiCache가 없습니다.
 
-모든 프로필의 `UsrClass.dat`(및 `NTUSER.DAT`)를 트랜잭션 로그와 함께 수집하고, 호스트 및 사용자 이름
+모든 프로필의 `UsrClass.dat`를 트랜잭션 로그와 함께 수집하고, 호스트 및 사용자 이름
 확인을 위해 시스템의 `SYSTEM` 및 `SOFTWARE` 하이브도 수집하십시오.
 
 ## 분석 시 주의 사항 { #analyst-cautions }
@@ -65,8 +61,8 @@ Software\Microsoft\Windows\ShellNoRoam\MUICache
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -91,7 +87,7 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 | 필드 | 해석 |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | 호스트, 프로필 폴더 이름, 사용자의 SID(`UsrClass.dat`의 루트 키 이름에서, 그렇지 않으면 시스템의 `ProfileList`에서 얻음), 그리고 하이브입니다. |
-| `HiveType` | `UsrClass.dat` 또는 `NTUSER.DAT`입니다. |
+| `HiveType` | `UsrClass.dat`입니다. |
 | `Path` | 프로그램의 경로로, 값 이름에서 `.FriendlyAppName` 또는 `.AppCompany`를 제외한 것입니다. |
 | `FriendlyAppName` | `<path>.FriendlyAppName` 또는 `<path>`에서 얻은 프로그램 설명입니다. |
 | `AppCompany` | `<path>.AppCompany`에서 얻은 프로그램의 회사입니다(Windows 8 이상). |

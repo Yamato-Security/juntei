@@ -46,7 +46,7 @@ CSV adalah format berkas bawaan. Dengan `-t csv`, `-t json`, atau `-t jsonl` tan
 | Kolom | Interpretasi |
 |---|---|
 | `SourceFile` | Jalur relatif terhadap direktori masukan, memakai `/`; untuk `-f`, hanya nama berkas. Jalur sumber absolut tidak diekspor. |
-| `User` | Nama profil dari jalur. Folder di atas `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (atau `.local/share/powershell/PSReadLine`) menunjukkan nama pengguna, juga ketika masukan adalah profil tersebut atau folder `PSReadLine` itu sendiri. Masukan direktori juga mengenali struktur `Users`/`Documents and Settings` di bawah akar masukan. Nilai yang tidak diketahui kosong dalam CSV dan `null` dalam JSON. |
+| `User` | Nama profil dari jalur. Folder di atas `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (atau `.local/share/powershell/PSReadLine`) menunjukkan nama pengguna, juga ketika masukan adalah profil tersebut atau folder `PSReadLine` itu sendiri. Masukan direktori juga mengenali struktur `Users` di bawah akar masukan. Nilai yang tidak diketahui kosong dalam CSV dan `null` dalam JSON. |
 | `ShellHost` | Awalan nama berkas sebelum `_history.txt`, seperti `ConsoleHost`; tidak diketahui untuk berkas yang diganti namanya tanpa akhiran tersebut. |
 | `LineNumber` | Nomor baris fisik mulai dari 1, termasuk baris kosong yang dilewati. |
 | `EntryStartLine` | Baris fisik awal rantai kelanjutan, atau nomor baris ini sendiri. |

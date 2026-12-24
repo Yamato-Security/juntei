@@ -547,9 +547,8 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv` में audit policy की प्रति subcategory (Windows Vista और बाद के) या category (XP और 2003)
-एक record: यह क्या log करती है, उसका GUID और message ID, और उसके मुख्य events।
-[ऑडिट नीति](../artifacts/auditpol.md) देखें।
+`Policy\PolAdtEv` में audit policy की प्रति subcategory एक record: यह क्या log करती है, उसका GUID और
+message ID, और उसके मुख्य events। [ऑडिट नीति](../artifacts/auditpol.md) देखें।
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }

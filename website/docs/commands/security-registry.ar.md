@@ -547,7 +547,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-سجل واحد لكل فئة فرعية (Windows Vista والإصدارات الأحدث) أو فئة (XP و2003) من نهج
+سجل واحد لكل فئة فرعية من نهج
 التدقيق في `Policy\PolAdtEv`: ما الذي تسجّله، ومعرّف GUID ومعرّف الرسالة الخاصان بها، وأحداثها الرئيسية. راجع
 [نهج التدقيق](../artifacts/auditpol.md).
 

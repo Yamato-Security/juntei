@@ -10,11 +10,9 @@ Lorsqu'un programme affiche la boîte de dialogue commune Ouvrir ou Enregistrer 
 - **quel programme a utilisé la boîte de dialogue, et le dossier dans lequel elle se trouvait :** `LastVisitedPidlMRU` (et
   `LastVisitedPidlMRULegacy` pour les programmes qui utilisent les anciennes boîtes de dialogue) ;
 - **les programmes qui ont affiché la boîte de dialogue :** `CIDSizeMRU` (la taille de la boîte de dialogue par programme), et
-  `FirstFolder` (le chemin d'un programme et un dossier) ;
-- sous Windows 2000 et XP, `OpenSaveMRU` (chemins par extension) et `LastVisitedMRU` (programmes et
-  leurs dossiers sous forme de chemins).
+  `FirstFolder` (le chemin d'un programme et un dossier).
 
-Depuis Windows Vista, les fichiers et dossiers sont des listes d'éléments du shell (shell items), les mêmes structures que la
+Les fichiers et dossiers sont des listes d'éléments du shell (shell items), les mêmes structures que la
 cible d'un raccourci : chaque élément est une partie du chemin (Ce PC, un lecteur, un dossier, le fichier), et
 un élément de fichier ou de dossier peut porter ses propres horodatages et sa référence de fichier NTFS.
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 Collectez `NTUSER.DAT` avec ses journaux de transactions pour chaque profil.
@@ -96,10 +92,10 @@ récent de chaque ruche (la première entrée de `*`).
 | Champ | Interprétation |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | L'hôte, le propriétaire du profil (d'après le chemin ou les dossiers du shell), le SID provenant du `ProfileList` du système, et la ruche. |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` ou `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` ou `FirstFolder`. |
 | `Extension` | La sous-clé de l'extension (`docx`, `*`) ; vide pour les autres listes. |
 | `MRU-Position`, `IsMostRecent` | La position dans la liste de la clé (0 est la plus récente) ; vide lorsque la liste ne nomme pas la valeur. |
-| `ValueName` | Le numéro (`MRUListEx`) ou la lettre (`MRUList`) de la valeur. |
+| `ValueName` | Le numéro (`MRUListEx`) de la valeur. |
 | `Program` | Le programme qui a affiché la boîte de dialogue. |
 | `Path` | Le fichier ou le dossier : les noms des éléments du shell joints, ou le chemin stocké sous forme de texte. |
 | `ItemType` | Le type du dernier élément du shell : `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

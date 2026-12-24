@@ -10,7 +10,6 @@ shell ควรแสดง (`FileDescription` เช่น "Windows Command Pro
 - **Windows 8 ขึ้นไป:** สองค่าต่อหนึ่งโปรแกรม คือ `<path>.FriendlyAppName` และ
   `<path>.AppCompany`
 - **Windows Vista และ 7:** หนึ่งค่าต่อหนึ่งโปรแกรม คือ `<path>` ซึ่งเก็บชื่อที่แสดง (friendly name)
-- **Windows XP:** รูปแบบเดียวกัน แต่อยู่ใน `NTUSER.DAT`
 
 MuiCache สามารถให้เบาะแสการเรียกใช้โปรแกรมใน shell session ของผู้ใช้ รวมถึงโปรแกรม
 บนไดรฟ์แบบถอดได้ แชร์บนเครือข่าย และโฟลเดอร์ที่ไม่มีอยู่แล้ว พร้อมชื่อและบริษัท
@@ -25,17 +24,14 @@ MuiCache สามารถให้เบาะแสการเรียก�
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID` (ภาษาของสตริงที่แคชไว้) ไม่ใช่โปรแกรมและจะถูกละไว้ ค่าที่มีชื่อเป็น
 `@<file>,-<number>` (`@shell32.dll,-22019`) คือสตริงจาก resource ที่ shell แคชไว้สำหรับเมนูและชนิดไฟล์
-ของตัวเอง ไม่ใช่โปรแกรม จึงถูกละไว้และนับรวมในส่วนสรุป บน Windows Vista
-ขึ้นไป `NTUSER.DAT` ไม่มี MuiCache
+ของตัวเอง ไม่ใช่โปรแกรม จึงถูกละไว้และนับรวมในส่วนสรุป `NTUSER.DAT`
+ไม่มี MuiCache
 
-ให้เก็บรวบรวม `UsrClass.dat` (และ `NTUSER.DAT`) พร้อม transaction log ของทุกโปรไฟล์ และไฮฟ์
+ให้เก็บรวบรวม `UsrClass.dat` พร้อม transaction log ของทุกโปรไฟล์ และไฮฟ์
 `SYSTEM` และ `SOFTWARE` ของระบบเพื่อระบุชื่อโฮสต์และชื่อผู้ใช้
 
 ## ข้อควรระวังสำหรับนักวิเคราะห์ { #analyst-cautions }
@@ -68,8 +64,8 @@ Software\Microsoft\Windows\ShellNoRoam\MUICache
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -96,7 +92,7 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 | ฟิลด์ | การตีความ |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | โฮสต์ ชื่อโฟลเดอร์โปรไฟล์ SID ของผู้ใช้ (คีย์รากของ `UsrClass.dat` ระบุไว้ มิฉะนั้นใช้ `ProfileList` ของระบบ) และไฮฟ์ |
-| `HiveType` | `UsrClass.dat` หรือ `NTUSER.DAT` |
+| `HiveType` | `UsrClass.dat` |
 | `Path` | พาธของโปรแกรม: ชื่อของค่าโดยไม่มี `.FriendlyAppName` หรือ `.AppCompany` |
 | `FriendlyAppName` | คำอธิบายของโปรแกรม จาก `<path>.FriendlyAppName` หรือ `<path>` |
 | `AppCompany` | บริษัทของโปรแกรม จาก `<path>.AppCompany` (Windows 8 ขึ้นไป) |

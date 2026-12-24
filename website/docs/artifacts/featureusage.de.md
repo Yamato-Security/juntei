@@ -22,7 +22,7 @@ Der Explorer führt in der `NTUSER.DAT` des Benutzers mehrere Aufzeichnungen dar
 - **An die Taskleiste angeheftete Elemente** (`Taskband`): die an die Taskleiste angehefteten Programme als Shell-Elemente
   (`Favorites`) und als Link jeder angehefteten Verknüpfung (`FavoritesResolve`). Ab Windows 10
   gibt jedes angeheftete Element an, ob Windows es angeheftet hat (`SystemPinned`) oder der Benutzer (`UserPinned`).
-- **ProgramsCache** (`StartPage`, `StartPage2`; Windows XP bis 7): die zwischengespeicherten Programme des Startmenüs
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista und 7): die zwischengespeicherten Programme des Startmenüs
   (`ProgramsCache`) und unter Windows 7 die an das Startmenü und die Taskleiste angehefteten Programme
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`).
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 Die `KeyCreationTime` von `FeatureUsage` ist der Zeitpunkt, ab dem gezählt wurde; die Zusammenfassung zeigt ihn an. Sichern Sie

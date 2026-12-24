@@ -12,7 +12,6 @@ Windows နှင့် ၎င်း၏ ပရိုဂရမ်များသ�
 - **TypedURLs:** Internet Explorer ၏ address bar တွင် ရိုက်ထည့်ခဲ့သော လိပ်စာများနှင့် Windows 8 မှစ၍
   တစ်ခုချင်းစီကို ရိုက်ထည့်ခဲ့သည့်အချိန်ကို ပြသော `TypedURLsTime`။
 - **Paint နှင့် WordPad:** တစ်ခုချင်းစီက နောက်ဆုံးဖွင့်ခဲ့သော ဖိုင်များ (`Recent File List`)။
-- **ACMru (Windows XP):** Search Assistant ၏ ရှာဖွေမှုအမျိုးအစားအလိုက် ရှာဖွေစကားလုံးများ။
 
 <span class="evidence-strength">အကောင်းဆုံး ကောက်ချက်:</span> အသုံးပြုသူသည် ဤညွှန်ကြားချက်၊ path၊
 ရှာဖွေစကားလုံး သို့မဟုတ် လိပ်စာကို ရိုက်ထည့်ခဲ့သည်၊ သို့မဟုတ် ပရိုဂရမ်က ဤဖိုင်ကို ဖွင့်ခဲ့သည်။ စာရင်းတစ်ခုစီ၏
@@ -30,11 +29,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-`ACMru` ၏ subkey များသည် ရှာဖွေမှုအမျိုးအစားများ ဖြစ်သည်- `5603` ဖိုင်နှင့် ဖိုင်တွဲအမည်များ၊ `5604` ဖိုင်များအတွင်းရှိ
-စကားလုံး သို့မဟုတ် စကားစုများ၊ `5647` ကွန်ပျူတာများနှင့် လူများ၊ `5001` အင်တာနက်။
 
 Profile တိုင်းအတွက် `NTUSER.DAT` ကို ၎င်း၏ transaction log များနှင့်အတူ စုဆောင်းပါ။
 
@@ -49,10 +44,10 @@ Profile တိုင်းအတွက် `NTUSER.DAT` ကို ၎င်း၏
 - **စာရင်းများ တိုတောင်းသည်။** တစ်ခုစီသည် ၎င်း၏ နောက်ဆုံး entry များကိုသာ သိမ်းထားပြီး privacy ဆက်တင်များနှင့်
   cleanup tool များက ၎င်းတို့ကို ရှင်းလင်းပစ်သည်။ ဖျက်ထားသော value များအတွက် `parse-registry read --recover-deleted`
   ကို အသုံးပြုပါ။
-- **စကားလုံးများသည် ရိုက်ထည့်ခဲ့သည့်အတိုင်း ဖြစ်သည်။** WordWheelQuery နှင့် ACMru သည် ရှာတွေ့ခဲ့သည့်အရာကို မဟုတ်ဘဲ
+- **စကားလုံးများသည် ရိုက်ထည့်ခဲ့သည့်အတိုင်း ဖြစ်သည်။** WordWheelQuery သည် ရှာတွေ့ခဲ့သည့်အရာကို မဟုတ်ဘဲ
   ရိုက်ထည့်ခဲ့သော စာသားကို သိမ်းထားသည်။
 - **အစီအစဉ်ကို စာရင်းမှ ရယူသည်။** RunMRU ၏ `MRUList` နှင့် WordWheelQuery ၏ `MRUListEx` က အစီအစဉ်ကို
-  ပေးသည်။ ကျန်စာရင်းများအတွက်မူ value ၏ နံပါတ်က ပေးသည် (`url1`, `File1` နှင့် `000` တို့သည် နောက်ဆုံးဖြစ်သည်)။
+  ပေးသည်။ ကျန်စာရင်းများအတွက်မူ value ၏ နံပါတ်က ပေးသည် (`url1` နှင့် `File1` တို့သည် နောက်ဆုံးဖြစ်သည်)။
 
 ## Juntei ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း { #parse-with-juntei }
 
@@ -66,7 +61,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -88,10 +83,9 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
 | Field | အဓိပ္ပာယ်ဖော်ပုံ |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host၊ profile ပိုင်ရှင် (path သို့မဟုတ် shell ဖိုင်တွဲများမှ)၊ စနစ်၏ `ProfileList` မှ SID နှင့် hive။ |
-| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, `Wordpad` သို့မဟုတ် `ACMru`။ |
-| `Subkey` | `ACMru` ၏ subkey- ရှာဖွေမှုအမျိုးအစား (`5603`, `5604`, `5647`, `5001`)။ |
+| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint` သို့မဟုတ် `Wordpad`။ |
 | `MRU-Position`, `IsMostRecent` | စာရင်းထဲရှိ နေရာ (0 သည် နောက်ဆုံးဖြစ်သည်)။ စာရင်းက value ကို အမည်မဖော်ပါက ဗလာဖြစ်သည်။ |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | ညွှန်ကြားချက် (၎င်း၏ `\1` မပါ)၊ path၊ ရှာဖွေစကားလုံး၊ လိပ်စာ သို့မဟုတ် ဖိုင်။ |
 | `TypedTimeUTC` | `TypedURLsTime` မှ လိပ်စာကို ရိုက်ထည့်ခဲ့သည့်အချိန်။ |
 | `LastUsedUTC` | Key ၏ last-write အချိန်၊ နောက်ဆုံး entry အတွက်သာ။ |

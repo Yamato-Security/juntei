@@ -547,7 +547,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv`에 있는 감사 정책의 하위 범주(Windows Vista 이상) 또는 범주(XP 및 2003)당 하나의
+`Policy\PolAdtEv`에 있는 감사 정책의 하위 범주당 하나의
 레코드로, 무엇을 기록하는지, GUID와 메시지 ID, 그리고 주요 이벤트를 담습니다.
 [감사 정책](../artifacts/auditpol.md)을 참조하십시오.
 

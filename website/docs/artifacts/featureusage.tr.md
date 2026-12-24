@@ -22,7 +22,7 @@ Explorer, bir kullanıcının uygulamaları nasıl kullandığına dair birkaç 
 - **Görev çubuğuna sabitlenmiş öğeler** (`Taskband`): görev çubuğuna sabitlenmiş programlar; kabuk öğeleri
   (`Favorites`) ve sabitlenmiş her kısayolun bağlantısı (`FavoritesResolve`) olarak. Windows 10 ve
   sonrasında her sabitlenmiş öğe, onu Windows'un mu (`SystemPinned`) yoksa kullanıcının mı (`UserPinned`) sabitlediğini belirtir.
-- **ProgramsCache** (`StartPage`, `StartPage2`; Windows XP'den 7'ye kadar): Başlat menüsünün önbelleğe alınmış
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista ve 7): Başlat menüsünün önbelleğe alınmış
   programları (`ProgramsCache`) ve Windows 7'de Başlat menüsüne ve görev çubuğuna sabitlenmiş olanlar
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`).
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `FeatureUsage` anahtarının `KeyCreationTime` değeri, saymaya başladığı zamandır; özet bunu gösterir. Her profil için

@@ -547,8 +547,8 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-Un registro por subcategoría (Windows Vista y posteriores) o categoría (XP y 2003) de la directiva
-de auditoría en `Policy\PolAdtEv`: qué registra, su GUID e identificador de mensaje, y sus eventos principales. Consulte
+Un registro por subcategoría de la directiva de auditoría en `Policy\PolAdtEv`: qué registra, su GUID e identificador de
+mensaje, y sus eventos principales. Consulte
 [Directiva de auditoría](../artifacts/auditpol.md).
 
 

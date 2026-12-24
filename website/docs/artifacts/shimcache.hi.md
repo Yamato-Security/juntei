@@ -6,7 +6,7 @@ Juntei आर्टिफ़ैक्ट रिकॉर्ड, मेटाड�
 
 Windows का Application Compatibility subsystem compatibility/shim व्यवहार का मूल्यांकन करते समय executable paths और metadata
 cache करता है। यह cache फ़ाइलों के rename होने, हटाए जाने, या removable volume के साथ disconnect होने के बाद भी
-बचा रहता है। इसका layout और उपलब्ध fields Windows XP से Windows 11 तक अलग-अलग होते हैं।
+बचा रहता है। इसका layout और उपलब्ध fields Windows के संस्करणों के बीच अलग-अलग होते हैं।
 
 ShimCache ऐतिहासिक paths की खोज के लिए मूल्यवान है और, जहाँ format में विश्वसनीय execution
 flag होता है, निष्पादन के लिए अतिरिक्त समर्थन देता है। Cache किया गया समय सामान्यतः **फ़ाइल का last-modified समय** होता है,
@@ -78,7 +78,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`, `ShimFlags` | कच्चे compatibility flags; जहाँ समर्थित हो, `Executed` Juntei द्वारा व्याख्यायित परिणाम है। |
 | `DataSize` | इस entry के data का आकार, संरचनात्मक सत्यापन के लिए उपयोगी। |
 | `Machine` | नए formats द्वारा दर्ज architecture (`x64`, `x86`, `ARM64`)। |
-| `FileSize`, `LastUpdateTimeUTC` | जहाँ मौजूद हो, Windows XP-विशिष्ट cache किया गया metadata। |
 | `PackageName`, `PackageVersion`, `PackagePublisherID` | समर्थित entries में packaged-application की पहचान। Publisher ID संदर्भ है, signature का प्रमाण नहीं। |
 | `RegistryPath`, `RegistryValueName` | सटीक hive key/value स्रोत। सत्यापन के लिए सुरक्षित रखें। |
 | `CacheValueSize` | पूरी registry value का आकार, अलग entry का `DataSize` नहीं। |

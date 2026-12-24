@@ -547,9 +547,8 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-Satu catatan per subkategori (Windows Vista dan yang lebih baru) atau kategori (XP dan 2003) dari kebijakan
-audit di `Policy\PolAdtEv`: apa yang dicatatnya, GUID dan message ID-nya, serta peristiwa utamanya. Lihat
-[Kebijakan audit](../artifacts/auditpol.md).
+Satu catatan per subkategori dari kebijakan audit di `Policy\PolAdtEv`: apa yang dicatatnya, GUID dan
+message ID-nya, serta peristiwa utamanya. Lihat [Kebijakan audit](../artifacts/auditpol.md).
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }

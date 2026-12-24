@@ -6,7 +6,7 @@ Juntei는 아티팩트 레코드, 메타데이터 및 파싱 진단 정보를 �
 
 Windows의 애플리케이션 호환성 하위 시스템은 호환성/shim 동작을 평가하는 동안 실행 파일 경로와 메타데이터를
 캐시합니다. 이 캐시는 파일의 이름이 바뀌거나, 제거되거나, 이동식 볼륨과 함께 연결이 끊긴 뒤에도 남아
-있습니다. 그 구조와 사용 가능한 필드는 Windows XP부터 Windows 11까지 버전마다 다릅니다.
+있습니다. 그 구조와 사용 가능한 필드는 Windows 버전마다 다릅니다.
 
 ShimCache는 과거 경로를 발견하는 데 가치가 있으며, 형식에 신뢰할 수 있는 실행 플래그가 있는 경우 실행을
 추가로 뒷받침합니다. 캐시된 시간은 일반적으로 **파일의 마지막 수정 시간**이며, Windows가 파일을 확인하거나
@@ -80,7 +80,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`, `ShimFlags` | 원시 호환성 플래그입니다. `Executed`는 지원되는 경우 Juntei가 해석한 결과입니다. |
 | `DataSize` | 이 엔트리 데이터의 크기로, 구조 검증에 유용합니다. |
 | `Machine` | 최신 형식에 기록된 아키텍처(`x64`, `x86`, `ARM64`)입니다. |
-| `FileSize`, `LastUpdateTimeUTC` | 존재하는 경우 Windows XP 고유의 캐시된 메타데이터입니다. |
 | `PackageName`, `PackageVersion`, `PackagePublisherID` | 지원되는 엔트리의 패키지 애플리케이션 식별 정보입니다. 게시자 ID는 컨텍스트이며 서명의 증명이 아닙니다. |
 | `RegistryPath`, `RegistryValueName` | 정확한 하이브 키/값 출처입니다. 검증을 위해 보존하십시오. |
 | `CacheValueSize` | 레지스트리 값 전체의 크기이며, 개별 엔트리의 `DataSize`가 아닙니다. |

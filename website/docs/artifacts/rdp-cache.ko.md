@@ -10,7 +10,7 @@
 | 클라이언트 | 캐시 파일 | 타일 |
 |---|---|---|
 | Windows 7 이상 | `Cache0000.bin`, `Cache0001.bin`, …, 각각 최대 100MB | 32비트, 연속으로 저장 |
-| Windows XP, Server 2003 이하 | `bcache2.bmc`(픽셀당 8비트), `bcache22.bmc`(16), `bcache23.bmc`(24), `bcache24.bmc`(32), 각각 최대 10MB | 64 × 64 슬롯마다 하나, 일부는 압축됨 |
+| 이전 클라이언트 | `bcache2.bmc`(픽셀당 8비트), `bcache22.bmc`(16), `bcache23.bmc`(24), `bcache24.bmc`(32), 각각 최대 10MB | 64 × 64 슬롯마다 하나, 일부는 압축됨 |
 
 Windows 10 이상에서는 `.bin` 파일 옆에 빈 `bcache24.bmc`도 남습니다.
 
@@ -22,8 +22,7 @@ Windows 10 이상에서는 `.bin` 파일 옆에 빈 `bcache24.bmc`도 남습니�
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 `HKCU\Software\Microsoft\Terminal Server Client`의 `BitmapPersistCacheLocation` 값으로 캐시 위치를 옮길 수
 있습니다. 모든 프로필의 `Cache` 폴더 전체를 볼륨 섀도 복사본에서도 수집하십시오. 캐시 파일의 이전 사본에는

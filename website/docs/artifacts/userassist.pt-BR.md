@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | Programas (`executable`), Windows 7 e posteriores |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | Atalhos (`shortcut`), Windows 7 e posteriores |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programas e atalhos (`active_desktop`), Windows 2000 a Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Barra de ferramentas da Internet (`internet_toolbar`), Windows 2000 a Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programas e atalhos (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Barra de ferramentas da Internet (`internet_toolbar`), Windows Vista |
 
 Outros GUIDs são relatados como `other`. Colete o `NTUSER.DAT` com seus logs de transação para todos os
 perfis, e o hive `SOFTWARE` do sistema, que fornece o SID do usuário.
@@ -43,7 +43,7 @@ perfis, e o hive `SOFTWARE` do sistema, que fornece o SID do usuário.
   (Introdução, Calculadora, Paint, Notas Autoadesivas, …). Suas contagens de execuções diminuem a partir de 14,
   e todos compartilham um único horário de última execução, próximo de quando o perfil foi criado. Eles não são atividade
   do usuário.
-- **A versão 3 conta a partir de 5** (Windows 2000 a Vista). A contagem armazenada começa em 5, então 5 é
+- **A versão 3 conta a partir de 5** (Windows Vista). A contagem armazenada começa em 5, então 5 é
   subtraído dela. Uma contagem armazenada abaixo de 5 é relatada em `Problems`.
 - **Os caminhos usam o caminho padrão da pasta conhecida** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`). Uma pasta redirecionada para outro lugar ainda mostra seu padrão. IDs de aplicativos

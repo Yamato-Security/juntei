@@ -10,11 +10,9 @@ Quando um programa exibe a caixa de diálogo comum Abrir ou Salvar como, o Windo
 - **qual programa usou a caixa de diálogo e a pasta em que ela estava:** `LastVisitedPidlMRU` (e
   `LastVisitedPidlMRULegacy` para programas que usam as caixas de diálogo mais antigas);
 - **programas que exibiram a caixa de diálogo:** `CIDSizeMRU` (o tamanho da caixa de diálogo por programa) e
-  `FirstFolder` (o caminho de um programa e uma pasta);
-- no Windows 2000 e XP, `OpenSaveMRU` (caminhos por extensão) e `LastVisitedMRU` (programas e
-  suas pastas como caminhos).
+  `FirstFolder` (o caminho de um programa e uma pasta).
 
-Desde o Windows Vista, os arquivos e pastas são listas de itens de shell, as mesmas estruturas do
+Os arquivos e pastas são listas de itens de shell, as mesmas estruturas do
 destino de um atalho: cada item é uma parte do caminho (Este Computador, uma unidade, uma pasta, o arquivo), e
 um item de arquivo ou pasta pode trazer seus próprios horários e a referência de arquivo NTFS.
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 Colete o `NTUSER.DAT` com seus logs de transação para todos os perfis.
@@ -96,10 +92,10 @@ recente de cada hive (a primeira entrada de `*`).
 | Campo | Interpretação |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, o dono do perfil (a partir do caminho ou das pastas do shell), o SID a partir do `ProfileList` do sistema e o hive. |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` ou `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` ou `FirstFolder`. |
 | `Extension` | A subchave da extensão (`docx`, `*`); vazio para as outras listas. |
 | `MRU-Position`, `IsMostRecent` | A posição na lista da chave (0 é a mais recente); vazio quando a lista não menciona o valor. |
-| `ValueName` | O número (`MRUListEx`) ou a letra (`MRUList`) do valor. |
+| `ValueName` | O número do valor (`MRUListEx`). |
 | `Program` | O programa que exibiu a caixa de diálogo. |
 | `Path` | O arquivo ou a pasta: os nomes dos itens de shell unidos, ou o caminho armazenado como texto. |
 | `ItemType` | O tipo do último item de shell: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

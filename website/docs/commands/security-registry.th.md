@@ -547,7 +547,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-หนึ่งระเบียนต่อหนึ่งหมวดหมู่ย่อย (Windows Vista ขึ้นไป) หรือหมวดหมู่ (XP และ 2003) ของนโยบาย
+หนึ่งระเบียนต่อหนึ่งหมวดหมู่ย่อยของนโยบาย
 การตรวจสอบใน `Policy\PolAdtEv`: สิ่งที่บันทึก GUID และ message ID และเหตุการณ์หลัก ดู
 [นโยบายการตรวจสอบ](../artifacts/auditpol.md)
 

@@ -11,11 +11,9 @@ Cuando un programa muestra el cuadro de diálogo común Abrir o Guardar como, Wi
 - **qué programa usó el cuadro de diálogo y en qué carpeta estaba:** `LastVisitedPidlMRU` (y
   `LastVisitedPidlMRULegacy` para los programas que usan los cuadros de diálogo antiguos);
 - **programas que mostraron el cuadro de diálogo:** `CIDSizeMRU` (el tamaño del cuadro de diálogo
-  por programa) y `FirstFolder` (la ruta de un programa y una carpeta);
-- en Windows 2000 y XP, `OpenSaveMRU` (rutas por extensión) y `LastVisitedMRU` (programas y sus
-  carpetas como rutas).
+  por programa) y `FirstFolder` (la ruta de un programa y una carpeta).
 
-Desde Windows Vista, los archivos y carpetas son listas de elementos del shell (shell items), las
+Los archivos y carpetas son listas de elementos del shell (shell items), las
 mismas estructuras que el destino de un acceso directo: cada elemento es una parte de la ruta (Este
 equipo, una unidad, una carpeta, el archivo), y un elemento de archivo o carpeta puede llevar sus
 propias horas y su referencia de archivo NTFS.
@@ -35,8 +33,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 Recopile `NTUSER.DAT` con sus registros de transacciones para cada perfil.
@@ -104,10 +100,10 @@ archivo más reciente de cada hive (la primera entrada de `*`).
 | Campo | Interpretación |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, el propietario del perfil (a partir de la ruta o de las carpetas del shell), el SID del `ProfileList` del sistema y el hive. |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` o `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` o `FirstFolder`. |
 | `Extension` | La subclave de la extensión (`docx`, `*`); vacío en las demás listas. |
 | `MRU-Position`, `IsMostRecent` | La posición en la lista de la clave (0 es la más reciente); vacío cuando la lista no menciona el valor. |
-| `ValueName` | El número (`MRUListEx`) o la letra (`MRUList`) del valor. |
+| `ValueName` | El número (`MRUListEx`) del valor. |
 | `Program` | El programa que mostró el cuadro de diálogo. |
 | `Path` | El archivo o la carpeta: los nombres de los elementos del shell unidos, o la ruta almacenada como texto. |
 | `ItemType` | El tipo del último elemento del shell: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

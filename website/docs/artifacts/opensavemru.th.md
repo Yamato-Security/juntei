@@ -11,10 +11,8 @@
   `LastVisitedPidlMRULegacy` สำหรับโปรแกรมที่ใช้กล่องโต้ตอบแบบเก่า)
 - **โปรแกรมที่แสดงกล่องโต้ตอบ:** `CIDSizeMRU` (ขนาดของกล่องโต้ตอบต่อโปรแกรม) และ
   `FirstFolder` (พาธของโปรแกรมและโฟลเดอร์)
-- บน Windows 2000 และ XP มี `OpenSaveMRU` (พาธต่อนามสกุล) และ `LastVisitedMRU` (โปรแกรมและ
-  โฟลเดอร์ในรูปพาธ)
 
-ตั้งแต่ Windows Vista ไฟล์และโฟลเดอร์จะถูกเก็บเป็นรายการ shell item ซึ่งเป็นโครงสร้างเดียวกับเป้าหมายของ
+ไฟล์และโฟลเดอร์จะถูกเก็บเป็นรายการ shell item ซึ่งเป็นโครงสร้างเดียวกับเป้าหมายของ
 ทางลัด: แต่ละ item เป็นส่วนหนึ่งของพาธ (This PC, ไดรฟ์, โฟลเดอร์, ไฟล์) และ
 item ของไฟล์หรือโฟลเดอร์สามารถเก็บเวลาและ NTFS file reference ของตนเองได้
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 ให้เก็บรวบรวม `NTUSER.DAT` พร้อมบันทึกธุรกรรมของทุกโปรไฟล์
@@ -96,10 +92,10 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
 | ฟิลด์ | การตีความ |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | โฮสต์ เจ้าของโปรไฟล์ (จากพาธหรือ shell folder) SID จาก `ProfileList` ของระบบ และไฮฟ์ |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` หรือ `LastVisitedMRU` |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` หรือ `FirstFolder` |
 | `Extension` | คีย์ย่อยของนามสกุล (`docx`, `*`) ว่างสำหรับลิสต์อื่น |
 | `MRU-Position`, `IsMostRecent` | ตำแหน่งในลิสต์ของคีย์ (0 คือรายการล่าสุด) ว่างเมื่อลิสต์ไม่ได้ระบุค่านั้น |
-| `ValueName` | หมายเลขของค่า (`MRUListEx`) หรือตัวอักษร (`MRUList`) |
+| `ValueName` | หมายเลขของค่า (`MRUListEx`) |
 | `Program` | โปรแกรมที่แสดงกล่องโต้ตอบ |
 | `Path` | ไฟล์หรือโฟลเดอร์: ชื่อของ shell item ที่ต่อกัน หรือพาธที่จัดเก็บเป็นข้อความ |
 | `ItemType` | ชนิดของ shell item ตัวสุดท้าย: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

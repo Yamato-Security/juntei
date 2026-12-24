@@ -6,7 +6,7 @@ Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını ko
 
 Windows'un Uygulama Uyumluluğu alt sistemi, uyumluluk/shim davranışını değerlendirirken yürütülebilir dosya yollarını
 ve meta verilerini önbelleğe alır. Önbellek, dosyalar yeniden adlandırılsa, kaldırılsa veya çıkarılabilir bir birimle
-birlikte bağlantısı kesilse bile varlığını sürdürür. Düzeni ve mevcut alanları Windows XP'den Windows 11'e kadar farklılık gösterir.
+birlikte bağlantısı kesilse bile varlığını sürdürür. Düzeni ve mevcut alanları Windows sürümleri arasında farklılık gösterir.
 
 ShimCache, geçmişteki yolların keşfi için ve biçimin güvenilir bir yürütme bayrağına sahip olduğu durumlarda
 yürütmeye ek destek için değerlidir. Önbelleğe alınan zaman normalde **dosyanın son değiştirilme zamanıdır**;
@@ -79,7 +79,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`, `ShimFlags` | Ham uyumluluk bayrakları; `Executed`, desteklendiği durumlarda Juntei'nin yorumladığı sonuçtur. |
 | `DataSize` | Bu girdinin verisinin boyutu; yapısal doğrulama için faydalıdır. |
 | `Machine` | Yeni biçimlerin kaydettiği mimari (`x64`, `x86`, `ARM64`). |
-| `FileSize`, `LastUpdateTimeUTC` | Mevcut olduğunda Windows XP'ye özgü önbelleğe alınmış meta veriler. |
 | `PackageName`, `PackageVersion`, `PackagePublisherID` | Desteklenen girdilerde paketlenmiş uygulama kimliği. Yayımcı kimliği bağlamdır, imza kanıtı değildir. |
 | `RegistryPath`, `RegistryValueName` | Tam kovan anahtarı/değer kaynağı. Doğrulama için koruyun. |
 | `CacheValueSize` | Tek bir girdinin `DataSize` değeri değil, kayıt defteri değerinin tamamının boyutu. |

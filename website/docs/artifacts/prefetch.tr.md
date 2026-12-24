@@ -21,8 +21,8 @@ başlatılmıştır.
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei, sıkıştırılmış Windows 8+ dosyaları dahil olmak üzere 17 ile 31 arasındaki biçim sürümlerini
-(Windows XP'den Windows 11'e kadar) destekler. Yürütülebilir dosya adı karmalarının ve komşu kayıtların
+Juntei, sıkıştırılmış Windows 8+ dosyaları dahil olmak üzere 23 ile 31 arasındaki biçim sürümlerini
+(Windows Vista'dan Windows 11'e kadar) destekler. Yürütülebilir dosya adı karmalarının ve komşu kayıtların
 karşılaştırılabilmesi için dizinin tamamını toplayın.
 
 ## Analist için uyarılar { #analyst-cautions }

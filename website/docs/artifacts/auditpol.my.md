@@ -3,8 +3,7 @@
 ## ၎င်း ဆိုသည်မှာ { #what-it-is }
 
 Audit policy သည် Windows က Security event log တွင် မည်သည့် လုံခြုံရေး event များကို မှတ်တမ်းတင်မည်ကို သတ်မှတ်သည်။
-Windows Vista နှင့် နောက်ပိုင်းတွင် subcategory အလိုက် (Windows 10 နှင့် 11 တွင် 59 ခု) သတ်မှတ်ပြီး Windows XP နှင့်
-Server 2003 တွင် category အလိုက် သတ်မှတ်သည်။ တစ်ခုစီသည် အောင်မြင်မှုများ၊ မအောင်မြင်မှုများ၊ နှစ်မျိုးစလုံး သို့မဟုတ်
+၎င်းကို subcategory အလိုက် (Windows 10 နှင့် 11 တွင် 59 ခု) သတ်မှတ်သည်။ တစ်ခုစီသည် အောင်မြင်မှုများ၊ မအောင်မြင်မှုများ၊ နှစ်မျိုးစလုံး သို့မဟုတ်
 ဘာမျှ မှတ်တမ်းမတင်ခြင်း ဖြစ်သည်။
 
 LSA သည် `auditpol`၊ local security policy သို့မဟုတ် Group Policy မှ လာသည်ဖြစ်စေ အသက်ဝင်နေသော မူဝါဒကို `SECURITY`
@@ -24,11 +23,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista နှင့် နောက်ပိုင်းတွင် 12-byte header တစ်ခု၊ ထို့နောက် category အလိုက် subcategory တစ်ခုစီအတွက်
 ဆက်တင်တစ်ခု၊ ထို့နောက် category တစ်ခုစီတွင် subcategory မည်မျှ ပါဝင်သည်ကို သိမ်းဆည်းထားသည်။ ဗားရှင်းများသည် ထိုအရေအတွက်များ၌သာ
 ကွဲပြားသည်- တစ်ခုစီက category တစ်ခု၏ အဆုံးတွင် subcategory များ ထပ်ထည့်သည် (ဖတ်ခဲ့သော Windows 8.x နှင့်
-Server 2012 R2 hive များတွင် 56 ခု၊ Windows 10၊ 11 နှင့် Server 2022 တွင် 59 ခု)။ Windows XP နှင့် Server 2003
-တွင် auditing ဖွင့်ထား/မထား (byte တစ်ခု၊ ထို့နောက် Windows က မရှင်းလင်းသော padding) နှင့် category ဆက်တင် ကိုးခုကို
-သိမ်းဆည်းထားသည်။ ထို layout ကို ဘာမျှ audit မလုပ်ထားသော NIST ၏ CFReDS Hacking Case ၏ အများပြည်သူဆိုင်ရာ
-Windows XP image ပေါ်တွင် စစ်ဆေးခဲ့သည်။ ၎င်း၏ category ဆက်တင်များ၏ တန်ဖိုးများသည် Microsoft ၏ စာရွက်စာတမ်းအတိုင်း
-ဖြစ်သည်။
+Server 2012 R2 hive များတွင် 56 ခု၊ Windows 10၊ 11 နှင့် Server 2022 တွင် 59 ခု)။ Category တစ်ခုလျှင် ဆက်တင်တစ်ခု
+ပါသော တန်ဖိုး (Vista မတိုင်မီ Windows ၏ layout) ကို decode မလုပ်ပါ- Juntei သည် ၎င်း၏ byte များကို `DataRaw` တွင်
+ထည့်ပြီး ပံ့ပိုးမထားသော layout ဖြစ်ကြောင်းကို `Problems` တွင် ဖော်ပြသည့် record တစ်ခုကို ရေးသည်။
 
 `SECURITY` ကို ၎င်း၏ transaction log များနှင့်အတူ စုဆောင်းပြီး host အမည်ကို ဖော်ပြသော စနစ်၏ `SYSTEM` hive ကိုလည်း
 စုဆောင်းပါ။
@@ -57,8 +54,6 @@ Windows XP image ပေါ်တွင် စစ်ဆေးခဲ့သည်�
 - **Subcategory များနှင့် category များ။** Windows Vista နှင့် နောက်ပိုင်းတွင် Windows အသုံးပြုသည်မှာ subcategory
   များဖြစ်သည် (`SCENoApplyLegacyAuditPolicy` security option ကို ပိတ်ထားပြီး legacy category policy က ၎င်းတို့ကို
   အစားထိုးထားခြင်း မရှိလျှင်)။
-- **Windows XP နှင့် 2003-** auditing ပိတ်ထားလျှင် (`AuditingEnabled` False) ၎င်း၏ ဆက်တင်မည်သို့ပင်ရှိစေ မည်သည့်
-  category ကိုမျှ audit မလုပ်ပါ။
 - **Event များ-** `Events` သည် advanced audit policy ဆက်တင်များဆိုင်ရာ Microsoft ၏ စာရွက်စာတမ်းမှ subcategory
   တစ်ခုစီ၏ အဓိက event များကို ဖော်ပြသည်။ ၎င်းတို့သည် စုံစမ်းစစ်ဆေးမှုတစ်ခုက ပုံမှန်ရှာဖွေလေ့ရှိသည့်အရာများဖြစ်ပြီး
   subcategory က မှတ်တမ်းတင်သော event တိုင်း မဟုတ်ပါ။
@@ -94,17 +89,16 @@ Hive တစ်ခုစီအတွက် အနှစ်ချုပ်သည�
 | Field | အဓိပ္ပာယ်ဖော်ပုံ |
 |---|---|
 | `Host`, `SourcePath` | Host (စနစ်၏ `SYSTEM` hive မှ) နှင့် `SECURITY` hive။ |
-| `Layout` | `subcategories` (Windows Vista နှင့် နောက်ပိုင်း) သို့မဟုတ် `categories` (XP နှင့် 2003)။ တန်ဖိုးကို decode မလုပ်နိုင်သည့်အခါ ဗလာ။ |
+| `Layout` | `subcategories`။ တန်ဖိုးကို decode မလုပ်နိုင်သည့်အခါ ဗလာ။ |
 | `Category`, `Subcategory` | `auditpol` က အမည်ပေးသည့်အတိုင်း။ |
 | `SubcategoryGUID`, `SubcategoryID` | Subcategory ၏ GUID နှင့် event 4719 က ပေးသည့်အတိုင်း ၎င်း၏ message ID (`%%12548`)။ |
 | `Setting` | `none`, `success`, `failure` သို့မဟုတ် `success_and_failure`။ |
 | `Success`, `Failure` | အောင်မြင်မှုများနှင့် မအောင်မြင်မှုများကို မှတ်တမ်းတင်ခြင်း ရှိ/မရှိ။ |
-| `AuditingEnabled` | Windows XP နှင့် 2003- auditing ကို လုံးဝ ဖွင့်ထားခြင်း ရှိ/မရှိ။ |
 | `Events` | Subcategory ၏ အဓိက event ID များ။ |
 | `KeyLastWrittenUTC` | `PolAdtEv` ၏ နောက်ဆုံးရေးသားချိန်- မူဝါဒ နောက်ဆုံးပြောင်းလဲခဲ့သည့် အချိန်ခန့်မှန်း။ |
 | `DataRaw` | တန်ဖိုးကို အပြည့်အဝ decode မလုပ်နိုင်သည့်အခါ ၎င်း၏ byte များ (hex)။ |
 | `TransactionLogStatus`, `LogsApplied` | Registry ပြန်လည်ရယူမှု အခြေအနေ။ |
-| `Problems` | မသိသော layout သို့မဟုတ် အရွယ်အစား၊ ကိုက်ညီမှုမရှိသော အရေအတွက်များနှင့် 3 ထက်ကျော်သော တန်ဖိုးများ။ |
+| `Problems` | မသိသော သို့မဟုတ် ပံ့ပိုးမထားသော layout သို့မဟုတ် အရွယ်အစား၊ ကိုက်ညီမှုမရှိသော အရေအတွက်များနှင့် 3 ထက်ကျော်သော တန်ဖိုးများ။ |
 
 ## စုံစမ်းစစ်ဆေးမှု ဗျူဟာ { #investigation-strategy }
 

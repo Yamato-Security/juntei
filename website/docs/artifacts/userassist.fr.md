@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | Programmes (`executable`), Windows 7 et versions ultérieures |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | Raccourcis (`shortcut`), Windows 7 et versions ultérieures |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programmes et raccourcis (`active_desktop`), de Windows 2000 à Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Barre d'outils Internet (`internet_toolbar`), de Windows 2000 à Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programmes et raccourcis (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Barre d'outils Internet (`internet_toolbar`), Windows Vista |
 
 Les autres GUID sont signalés comme `other`. Collectez `NTUSER.DAT` avec ses journaux de transactions pour chaque
 profil, ainsi que la ruche `SOFTWARE` du système, qui fournit le SID de l'utilisateur.
@@ -43,7 +43,7 @@ profil, ainsi que la ruche `SOFTWARE` du système, qui fournit le SID de l'utili
   (Getting Started, Calculatrice, Paint, Pense-bêtes, …). Leurs nombres d'exécutions décomptent à partir de 14,
   et ils partagent tous une même heure de dernière exécution, proche de la création du profil. Il ne s'agit pas d'une
   activité de l'utilisateur.
-- **La version 3 compte à partir de 5** (de Windows 2000 à Vista). Le décompte stocké commence à 5 ; 5 en est donc
+- **La version 3 compte à partir de 5** (Windows Vista). Le décompte stocké commence à 5 ; 5 en est donc
   soustrait. Un décompte stocké inférieur à 5 est signalé dans `Problems`.
 - **Les chemins utilisent le chemin par défaut du dossier connu** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`). Un dossier redirigé ailleurs affiche toujours son chemin par défaut. Les identifiants d'application

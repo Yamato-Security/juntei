@@ -10,11 +10,9 @@
 - **哪個程式使用了對話方塊，以及當時所在的資料夾：** `LastVisitedPidlMRU`（以及
   供使用舊式對話方塊之程式使用的 `LastVisitedPidlMRULegacy`）；
 - **曾顯示對話方塊的程式：** `CIDSizeMRU`（每個程式的對話方塊大小），以及
-  `FirstFolder`（程式的路徑與一個資料夾）；
-- 在 Windows 2000 與 XP 上，則為 `OpenSaveMRU`（每個副檔名的路徑）與 `LastVisitedMRU`（以路徑表示的程式及
-  其資料夾）。
+  `FirstFolder`（程式的路徑與一個資料夾）。
 
-自 Windows Vista 起，檔案與資料夾以殼層項目清單（shell item list）表示，與
+檔案與資料夾以殼層項目清單（shell item list）表示，與
 捷徑目標的結構相同：每個項目都是路徑的一部分（本機、磁碟機、資料夾、檔案），而
 檔案或資料夾項目可以帶有自己的時間與 NTFS 檔案參照。
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 請為每個設定檔收集 `NTUSER.DAT` 及其交易記錄。
@@ -96,10 +92,10 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
 | 欄位 | 判讀 |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | 主機、設定檔擁有者（取自路徑或殼層資料夾）、取自系統 `ProfileList` 的 SID，以及登錄區。 |
-| `List` | `OpenSavePidlMRU`、`LastVisitedPidlMRU`、`LastVisitedPidlMRULegacy`、`CIDSizeMRU`、`FirstFolder`、`OpenSaveMRU` 或 `LastVisitedMRU`。 |
+| `List` | `OpenSavePidlMRU`、`LastVisitedPidlMRU`、`LastVisitedPidlMRULegacy`、`CIDSizeMRU` 或 `FirstFolder`。 |
 | `Extension` | 副檔名的子機碼（`docx`、`*`）；其他清單則為空白。 |
 | `MRU-Position`, `IsMostRecent` | 在機碼清單中的位置（0 為最新）；若清單未指出該值則為空白。 |
-| `ValueName` | 值的編號（`MRUListEx`）或字母（`MRUList`）。 |
+| `ValueName` | 值的編號（`MRUListEx`）。 |
 | `Program` | 顯示對話方塊的程式。 |
 | `Path` | 檔案或資料夾：串接後的殼層項目名稱，或以文字儲存的路徑。 |
 | `ItemType` | 最後一個殼層項目的類型：`file`、`directory`、`root_folder`、`volume`、`network_location`、`property_view`、`unknown`、… |

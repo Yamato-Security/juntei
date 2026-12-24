@@ -22,7 +22,7 @@ O Explorer mantém vários registros de como um usuário utiliza aplicativos no 
 - **Itens fixados na barra de tarefas** (`Taskband`): os programas fixados na barra de tarefas, como itens do shell
   (`Favorites`) e como o link de cada atalho fixado (`FavoritesResolve`). No Windows 10 e
   posteriores, cada item fixado indica se foi o Windows que o fixou (`SystemPinned`) ou o usuário (`UserPinned`).
-- **ProgramsCache** (`StartPage`, `StartPage2`; do Windows XP ao 7): os programas em cache do Menu Iniciar
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista e 7): os programas em cache do Menu Iniciar
   (`ProgramsCache`) e, no Windows 7, os itens fixados no Menu Iniciar e na barra de tarefas
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`).
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 O `KeyCreationTime` de `FeatureUsage` é o momento em que a contagem começou; o resumo o exibe. Colete o

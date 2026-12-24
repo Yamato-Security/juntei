@@ -547,9 +547,8 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv` ရှိ audit မူဝါဒ၏ subcategory (Windows Vista နှင့် နောက်ပိုင်း) သို့မဟုတ် category (XP နှင့် 2003)
-တစ်ခုလျှင် record တစ်ခု- ၎င်းက log လုပ်သည့်အရာ၊ ၎င်း၏ GUID နှင့် message ID နှင့် ၎င်း၏ အဓိက event များ။
-[စစ်ဆေးမှတ်တမ်း မူဝါဒ](../artifacts/auditpol.md) ကို ကြည့်ပါ။
+`Policy\PolAdtEv` ရှိ audit မူဝါဒ၏ subcategory တစ်ခုလျှင် record တစ်ခု- ၎င်းက log လုပ်သည့်အရာ၊ ၎င်း၏ GUID
+နှင့် message ID နှင့် ၎င်း၏ အဓိက event များ။ [စစ်ဆေးမှတ်တမ်း မူဝါဒ](../artifacts/auditpol.md) ကို ကြည့်ပါ။
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }

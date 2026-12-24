@@ -10,11 +10,9 @@
 - **яка програма використовувала діалог і в якій папці він був:** `LastVisitedPidlMRU` (і
   `LastVisitedPidlMRULegacy` для програм, які використовують старіші діалоги);
 - **програми, які показували діалог:** `CIDSizeMRU` (розмір діалогу для кожної програми) і
-  `FirstFolder` (шлях програми та папка);
-- у Windows 2000 і XP — `OpenSaveMRU` (шляхи за розширеннями) і `LastVisitedMRU` (програми та
-  їхні папки у вигляді шляхів).
+  `FirstFolder` (шлях програми та папка).
 
-Починаючи з Windows Vista, файли та папки зберігаються як списки елементів оболонки (shell items) — ті самі структури, що й ціль
+Файли та папки зберігаються як списки елементів оболонки (shell items) — ті самі структури, що й ціль
 ярлика: кожен елемент — це частина шляху (This PC, диск, папка, файл), а
 елемент файлу чи папки може містити власні значення часу та посилання на файл NTFS.
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 Зберіть `NTUSER.DAT` разом із журналами транзакцій для кожного профілю.
@@ -96,10 +92,10 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
 | Поле | Інтерпретація |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Хост, власник профілю (зі шляху або папок оболонки), SID із `ProfileList` системи та кущ. |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` або `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` або `FirstFolder`. |
 | `Extension` | Підключ розширення (`docx`, `*`); порожнє для інших списків. |
 | `MRU-Position`, `IsMostRecent` | Місце у списку ключа (0 — найновіший); порожнє, якщо список не називає значення. |
-| `ValueName` | Номер (`MRUListEx`) або літера (`MRUList`) значення. |
+| `ValueName` | Номер значення (`MRUListEx`). |
 | `Program` | Програма, яка показала діалог. |
 | `Path` | Файл або папка: об'єднані імена елементів оболонки або шлях, збережений як текст. |
 | `ItemType` | Тип останнього елемента оболонки: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

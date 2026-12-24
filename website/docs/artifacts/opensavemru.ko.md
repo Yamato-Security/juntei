@@ -11,9 +11,8 @@
   사용하는 프로그램의 경우 `LastVisitedPidlMRULegacy`).
 - **대화 상자를 표시한 프로그램:** `CIDSizeMRU`(프로그램별 대화 상자 크기)와 `FirstFolder`(프로그램의 경로와
   폴더).
-- Windows 2000과 XP에서는 `OpenSaveMRU`(확장자별 경로)와 `LastVisitedMRU`(프로그램과 그 폴더를 경로로 표시).
 
-Windows Vista부터 파일과 폴더는 바로 가기의 대상과 같은 구조인 셸 항목 목록으로 저장됩니다. 각 항목은 경로의
+파일과 폴더는 바로 가기의 대상과 같은 구조인 셸 항목 목록으로 저장됩니다. 각 항목은 경로의
 한 부분(내 PC, 드라이브, 폴더, 파일)이며, 파일이나 폴더 항목은 자체 시간과 NTFS 파일 참조를 가질 수 있습니다.
 
 <span class="evidence-strength">가장 타당한 결론:</span> 이 사용자의 세션에서 어떤 프로그램이 열기 또는 다른
@@ -31,8 +30,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 모든 프로필에 대해 `NTUSER.DAT`를 트랜잭션 로그와 함께 수집하십시오.
@@ -93,10 +90,10 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
 | 필드 | 해석 |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | 호스트, 프로필 소유자(경로 또는 셸 폴더에서), 시스템 `ProfileList`의 SID, 그리고 하이브. |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` 또는 `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` 또는 `FirstFolder`. |
 | `Extension` | 확장자의 하위 키(`docx`, `*`). 다른 목록에서는 비어 있습니다. |
 | `MRU-Position`, `IsMostRecent` | 키의 목록 내 위치(0이 가장 최근). 목록이 해당 값을 지칭하지 않으면 비어 있습니다. |
-| `ValueName` | 값의 번호(`MRUListEx`) 또는 문자(`MRUList`). |
+| `ValueName` | 값의 번호(`MRUListEx`). |
 | `Program` | 대화 상자를 표시한 프로그램. |
 | `Path` | 파일 또는 폴더: 셸 항목 이름을 연결한 것, 또는 텍스트로 저장된 경로. |
 | `ItemType` | 마지막 셸 항목의 유형: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

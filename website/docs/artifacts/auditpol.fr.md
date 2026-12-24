@@ -3,8 +3,7 @@
 ## De quoi s'agit-il { #what-it-is }
 
 La stratégie d'audit indique quels événements de sécurité Windows consigne dans le journal d'événements Security. Elle est définie
-par sous-catégorie sur Windows Vista et versions ultérieures (59 sur Windows 10 et 11), et par catégorie sur
-Windows XP et Server 2003. Chacune consigne les succès, les échecs, les deux, ou rien.
+par sous-catégorie (59 sur Windows 10 et 11). Chacune consigne les succès, les échecs, les deux, ou rien.
 
 LSA conserve la stratégie en vigueur dans la ruche `SECURITY`, qu'elle provienne de `auditpol`, de la stratégie de sécurité
 locale ou de la stratégie de groupe.
@@ -23,10 +22,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista et versions ultérieures conservent un en-tête de 12 octets, puis un paramètre par sous-catégorie, catégorie par
 catégorie, puis le nombre de sous-catégories de chaque catégorie. Les versions ne diffèrent que par ces nombres :
 chacune ajoute des sous-catégories à la fin d'une catégorie (56 sur les ruches Windows 8.x et Server 2012 R2
-lues, 59 sur Windows 10, 11 et Server 2022). Windows XP et Server 2003 conservent l'état d'activation de l'audit
-(un octet, suivi d'un remplissage que Windows n'efface pas) et neuf paramètres de catégorie. Cette disposition a été
-vérifiée sur l'image publique Windows XP du Hacking Case de CFReDS du NIST, qui n'audite rien ; les
-valeurs de ses paramètres de catégorie suivent la documentation de Microsoft.
+lues, 59 sur Windows 10, 11 et Server 2022). Une valeur avec un paramètre par catégorie, la disposition des versions de
+Windows antérieures à Vista, n'est pas décodée : Juntei écrit un enregistrement avec ses octets dans `DataRaw` et signale
+la disposition non prise en charge dans `Problems`.
 
 Collectez `SECURITY` avec ses journaux de transactions, ainsi que la ruche `SYSTEM` du système, qui donne le nom de
 l'hôte.
@@ -55,8 +53,6 @@ l'hôte.
 - **Sous-catégories ou catégories.** Sur Windows Vista et versions ultérieures, ce sont les sous-catégories que
   Windows utilise (sauf si l'option de sécurité `SCENoApplyLegacyAuditPolicy` est désactivée et qu'une stratégie de catégorie
   héritée les remplace).
-- **Windows XP et 2003 :** lorsque l'audit est désactivé (`AuditingEnabled` False), aucune catégorie n'est auditée,
-  quel que soit son paramètre.
 - **Événements :** `Events` liste les principaux événements de chaque sous-catégorie, d'après la documentation de Microsoft
   sur les paramètres de stratégie d'audit avancée. Ce sont ceux qu'une investigation recherche habituellement, et non
   tous les événements que la sous-catégorie consigne.
@@ -92,17 +88,16 @@ désactivés dans la stratégie capturée ; cela n'établit pas la stratégie e
 | Champ | Interprétation |
 |---|---|
 | `Host`, `SourcePath` | Hôte (provenant de la ruche `SYSTEM` du système) et ruche `SECURITY`. |
-| `Layout` | `subcategories` (Windows Vista et versions ultérieures) ou `categories` (XP et 2003) ; vide lorsque la valeur ne se décode pas. |
+| `Layout` | `subcategories` ; vide lorsque la valeur ne se décode pas. |
 | `Category`, `Subcategory` | Tels que `auditpol` les nomme. |
 | `SubcategoryGUID`, `SubcategoryID` | Le GUID de la sous-catégorie, et son identifiant de message tel que le donne l'événement 4719 (`%%12548`). |
 | `Setting` | `none`, `success`, `failure` ou `success_and_failure`. |
 | `Success`, `Failure` | Indiquent si les succès et les échecs sont consignés. |
-| `AuditingEnabled` | Windows XP et 2003 : indique si l'audit est activé. |
 | `Events` | Les principaux identifiants d'événement de la sous-catégorie. |
 | `KeyLastWrittenUTC` | Dernière écriture de `PolAdtEv` : date approximative de la dernière modification de la stratégie. |
 | `DataRaw` | Les octets de la valeur (hexadécimal), lorsqu'elle ne se décode pas entièrement. |
 | `TransactionLogStatus`, `LogsApplied` | Contexte de récupération du Registre. |
-| `Problems` | Une disposition ou une taille inconnue, des décomptes incohérents et des valeurs supérieures à 3. |
+| `Problems` | Une disposition inconnue ou non prise en charge, une taille inconnue, des décomptes incohérents et des valeurs supérieures à 3. |
 
 ## Stratégie d'investigation { #investigation-strategy }
 

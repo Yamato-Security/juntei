@@ -86,8 +86,8 @@
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   من Microsoft المرجعَ لملفات `.job` الخاصة بـ Task Scheduler 1.0، مع المحلل `winjob` في **Plaso** مرجعًا ثانيًا؛
   ويوجد ملف الاختبار `wintask.job` من Plaso في اختبارات Juntei.
-- كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` وINFO2 في سلة المحذوفات، إلى جانب
-  توثيق libyal للتنسيقين في **dtformats**.
+- كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` في سلة المحذوفات، إلى جانب
+  توثيق libyal لهذا التنسيق في **dtformats**.
 - قدّمت أداة **DLEAPP** من Alexis Brignoni سجلات AnyDesk من المختبر مع نتائجها المتوقعة وترميزاتها
   وساعاتها المقيسة. وكانت محللات TeamViewer وملفات الاختبار في **Plaso**، ومقالة Synacktiv ‏*Legitimate RATs*
   مع مقتطفات سجلات مختبرها في DFIR Artifact Museum، والمكوّنات الإضافية للوصول عن بُعد في **dissect.target**

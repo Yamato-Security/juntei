@@ -12,7 +12,6 @@ Windows와 프로그램은 사용자가 마지막으로 입력하거나 연 항�
 - **TypedURLs:** Internet Explorer 주소 표시줄에 입력한 주소이며, Windows 8부터는
   `TypedURLsTime`에 각 주소를 입력한 시간이 기록됩니다.
 - **Paint 및 WordPad:** 각 프로그램이 마지막으로 연 파일(`Recent File List`)입니다.
-- **ACMru (Windows XP):** 검색 도우미(Search Assistant)의 검색어이며, 검색 종류별로 기록됩니다.
 
 <span class="evidence-strength">가장 타당한 결론:</span> 사용자가 이 명령, 경로, 검색어 또는
 주소를 입력했거나, 프로그램이 이 파일을 열었습니다. 각 목록에서 시간이 확인되는 것은 가장 최근
@@ -29,11 +28,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-`ACMru`의 하위 키는 검색 종류를 나타냅니다: `5603` 파일 및 폴더 이름, `5604` 파일 내 단어 또는 구문,
-`5647` 컴퓨터 및 사용자, `5001` 인터넷.
 
 모든 프로필에 대해 `NTUSER.DAT`를 트랜잭션 로그와 함께 수집하십시오.
 
@@ -47,9 +42,9 @@ Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, …
   BAM, UserAssist 및 프로세스 생성 이벤트와 상관 분석하십시오.
 - **목록은 짧습니다.** 각 목록은 가장 최근 항목만 유지하며, 개인 정보 설정과 정리 도구가 목록을 지웁니다.
   삭제된 값은 `parse-registry read --recover-deleted`를 사용하십시오.
-- **검색어는 입력한 내용입니다.** WordWheelQuery와 ACMru는 찾은 결과가 아니라 입력한 텍스트를 보관합니다.
+- **검색어는 입력한 내용입니다.** WordWheelQuery는 찾은 결과가 아니라 입력한 텍스트를 보관합니다.
 - **순서는 목록에서 결정됩니다.** RunMRU의 `MRUList`와 WordWheelQuery의 `MRUListEx`가 순서를 나타내며,
-  나머지 목록은 값의 번호가 순서를 나타냅니다(`url1`, `File1`, `000`이 가장 최근 항목입니다).
+  나머지 목록은 값의 번호가 순서를 나타냅니다(`url1`과 `File1`이 가장 최근 항목입니다).
 
 ## Juntei로 파싱하기 { #parse-with-juntei }
 
@@ -63,7 +58,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -85,10 +80,9 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
 | 필드 | 해석 |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | 호스트, 프로필 소유자(경로 또는 셸 폴더에서 확인), 시스템의 `ProfileList`에서 가져온 SID, 그리고 하이브입니다. |
-| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, `Wordpad` 또는 `ACMru`입니다. |
-| `Subkey` | `ACMru`의 하위 키로, 검색 종류(`5603`, `5604`, `5647`, `5001`)를 나타냅니다. |
+| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint` 또는 `Wordpad`입니다. |
 | `MRU-Position`, `IsMostRecent` | 목록 내 위치(0이 가장 최근)입니다. 목록이 해당 값을 지정하지 않으면 비어 있습니다. |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | 명령(`\1` 제외), 경로, 검색어, 주소 또는 파일입니다. |
 | `TypedTimeUTC` | `TypedURLsTime`에서 가져온, 주소를 입력한 시간입니다. |
 | `LastUsedUTC` | 키의 마지막 쓰기 시간으로, 가장 최근 항목에만 기록됩니다. |
