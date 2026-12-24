@@ -10,11 +10,9 @@ When a program shows the common Open or Save As dialog, Windows records in the u
 - **which program used the dialog, and the folder it was in:** `LastVisitedPidlMRU` (and
   `LastVisitedPidlMRULegacy` for programs that use the older dialogs);
 - **programs that showed the dialog:** `CIDSizeMRU` (the dialog's size per program), and
-  `FirstFolder` (a program's path and a folder);
-- on Windows 2000 and XP, `OpenSaveMRU` (paths per extension) and `LastVisitedMRU` (programs and
-  their folders as paths).
+  `FirstFolder` (a program's path and a folder).
 
-Since Windows Vista the files and folders are shell item lists, the same structures as a
+The files and folders are shell item lists, the same structures as a
 shortcut's target: each item is a part of the path (This PC, a drive, a folder, the file), and
 a file or folder item can carry its own times and NTFS file reference.
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 Collect `NTUSER.DAT` with its transaction logs for every profile.
@@ -96,10 +92,10 @@ recent file (the first entry of `*`).
 | Field | Interpretation |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, the profile owner (from the path or the shell folders), the SID from the system's `ProfileList`, and the hive. |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` or `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` or `FirstFolder`. |
 | `Extension` | The extension's subkey (`docx`, `*`); empty for the other lists. |
 | `MRU-Position`, `IsMostRecent` | The place in the key's list (0 is the most recent); empty when the list doesn't name the value. |
-| `ValueName` | The value's number (`MRUListEx`) or letter (`MRUList`). |
+| `ValueName` | The value's number (`MRUListEx`). |
 | `Program` | The program that showed the dialog. |
 | `Path` | The file or folder: the shell items' names joined, or the path stored as text. |
 | `ItemType` | The last shell item's type: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

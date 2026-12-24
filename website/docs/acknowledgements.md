@@ -96,8 +96,8 @@ embedded in Juntei; consult each project for its license.
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   .JOB file format was the reference for Task Scheduler 1.0 `.job` files, with **Plaso**'s `winjob`
   parser as a second reference; Plaso's `wintask.job` test file is in Juntei's tests.
-- Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files and INFO2, with libyal's
-  **dtformats** documentation of both formats.
+- Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files, with libyal's
+  **dtformats** documentation of the format.
 - Alexis Brignoni's **DLEAPP** supplied AnyDesk lab logs with their expected results and measured
   encodings and clocks. **Plaso**'s TeamViewer parsers and test files, Synacktiv's article
   *Legitimate RATs*, with the excerpts of its lab logs in the DFIR Artifact Museum, and Fox-IT's

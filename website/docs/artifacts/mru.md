@@ -12,7 +12,6 @@ Windows and its programs keep short lists of what a user typed or opened last, i
 - **TypedURLs:** addresses typed into Internet Explorer's address bar, and since Windows 8
   `TypedURLsTime`, when each was typed.
 - **Paint and WordPad:** the files each opened last (`Recent File List`).
-- **ACMru (Windows XP):** the Search Assistant's terms, per kind of search.
 
 <span class="evidence-strength">Best conclusion:</span> the user typed this command, path,
 search term or address, or the program opened this file. Only the most recent entry of each list
@@ -29,11 +28,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-`ACMru`'s subkeys are the kinds of search: `5603` file and folder names, `5604` words or phrases in
-files, `5647` computers and people, `5001` the Internet.
 
 Collect `NTUSER.DAT` with its transaction logs for every profile.
 
@@ -47,9 +42,9 @@ Collect `NTUSER.DAT` with its transaction logs for every profile.
   with Prefetch, BAM, UserAssist and process creation events.
 - **Lists are short.** Each keeps only its most recent entries, and privacy settings and cleanup
   tools clear them. Use `parse-registry read --recover-deleted` for deleted values.
-- **Terms are what was typed.** WordWheelQuery and ACMru keep the text typed, not what was found.
+- **Terms are what was typed.** WordWheelQuery keeps the text typed, not what was found.
 - **Order comes from the list.** RunMRU's `MRUList` and WordWheelQuery's `MRUListEx` give the
-  order; for the others, the value's number does (`url1`, `File1` and `000` are the most recent).
+  order; for the others, the value's number does (`url1` and `File1` are the most recent).
 
 ## Parse with Juntei
 
@@ -63,7 +58,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -85,10 +80,9 @@ list's most recent entry), newest first.
 | Field | Interpretation |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, the profile owner (from the path or the shell folders), the SID from the system's `ProfileList`, and the hive. |
-| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, `Wordpad` or `ACMru`. |
-| `Subkey` | `ACMru`'s subkey: the kind of search (`5603`, `5604`, `5647`, `5001`). |
+| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint` or `Wordpad`. |
 | `MRU-Position`, `IsMostRecent` | The place in the list (0 is the most recent); empty when the list doesn't name the value. |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | The command (without its `\1`), path, search term, address or file. |
 | `TypedTimeUTC` | When the address was typed, from `TypedURLsTime`. |
 | `LastUsedUTC` | The key's last-write time, for the most recent entry only. |

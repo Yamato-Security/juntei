@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | Programs (`executable`), Windows 7 and later |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | Shortcuts (`shortcut`), Windows 7 and later |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programs and shortcuts (`active_desktop`), Windows 2000 to Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet toolbar (`internet_toolbar`), Windows 2000 to Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programs and shortcuts (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet toolbar (`internet_toolbar`), Windows Vista |
 
 Other GUIDs are reported as `other`. Collect `NTUSER.DAT` with its transaction logs for every
 profile, and the system's `SOFTWARE` hive, which gives the user's SID.
@@ -43,7 +43,7 @@ profile, and the system's `SOFTWARE` hive, which gives the user's SID.
   (Getting Started, Calculator, Paint, Sticky Notes, …). Their run counts count down from 14,
   and they all share one last-run time, around when the profile was created. They aren't user
   activity.
-- **Version 3 counts from 5** (Windows 2000 to Vista). The stored count starts at 5, so 5 is
+- **Version 3 counts from 5** (Windows Vista). The stored count starts at 5, so 5 is
   subtracted from it. A stored count under 5 is reported in `Problems`.
 - **Paths use the known folder's default path** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`). A folder redirected elsewhere still shows its default. App IDs

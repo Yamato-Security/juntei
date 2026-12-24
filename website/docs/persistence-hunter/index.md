@@ -458,7 +458,7 @@ These settings arrange for a command or library to run during boot, sign-in, or 
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**How to investigate:** This is primarily relevant to pre-Vista systems. A leftover key on a newer system is not proof of an effective logon extension; inspect the source version and any referenced DLL.
+**How to investigate:** Windows Vista and later ignore `GinaDLL`, so a value is a leftover or a credential-capture attempt, not an effective logon extension. Inspect any referenced DLL and when the value was written.
 
 **Further details:** [Microsoft documentation](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 
