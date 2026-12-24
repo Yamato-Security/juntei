@@ -367,7 +367,9 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -401,7 +403,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
 | `Registry` | 복구된 레코드를 포함한 일반 하이브 키와 값 |
 | `SecurityProducts` | Defender 탐지 기록. Defender 격리 메타데이터 및 선택적으로 추출된 콘텐츠. 보안 설정(Defender, UAC, 자격 증명 보호, RDP, 방화벽, 로깅) |
-| `ShellHistory` | PowerShell PSReadLine 명령 기록. 파일 수정 시각은 메타데이터이며 명령 실행 시각은 없음 |
+| `ShellHistory` | PowerShell PSReadLine 명령 기록. 파일 수정 시각은 메타데이터이며 명령 실행 시각은 없음. Unix 셸(Git Bash 및 WSL)과 Python 및 Node.js 프롬프트의 기록 |
 | `SystemInformation` | 이름, Windows 버전, 표준 시간대, 마지막 종료, 프로필, SID 및 감사 정책. SRUM 에너지/용량, ID 맵 및 알 수 없는 공급자 |
 
 범주는 조사를 정리하는 데 도움을 주지만, 특정 활동의 증거는 아닙니다. 예를 들어 Amcache와 ShimCache 항목만으로는
@@ -419,6 +421,7 @@ Jump Lists는 각각 접두사가 붙은 테이블 옆에 하나의 공유 로�
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`입니다. 레지스트리에서 파생된 테이블은 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`,
@@ -669,3 +672,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## PowerShell 트랜스크립트 { #powershell-transcripts }
 
 `PowerShell_transcript.*.txt`라는 이름의 파일을 어느 폴더에 있든 찾아 VHDX/E01 준비 과정에서 복사합니다. 결과는 `ShellHistory/PowerShellTranscripts.csv` 또는 선택한 형식의 `.json`/`.jsonl`로 저장합니다. 시간은 오프셋이 없는 컴퓨터의 로컬 시간이므로 `-Z`를 지정해도 기록된 그대로 남고, `super-timeline`에서 타임라인에 배치하려면 `--assume-offset`이 필요합니다. 시작 시간이 없는 명령은 파싱 결과에만 남습니다. [PowerShell 트랜스크립트](../artifacts/powershell-transcripts.md)를 참조하십시오.
+
+## Unix 셸 및 REPL 기록 { #unix-shell-and-repl-histories }
+
+`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history`, `.node_repl_history`를 사용자, 서비스 및 시스템 프로필과 WSL 배포판의 홈 폴더(`rootfs\home\<user>`와 `rootfs\root`, 그리고 첫 번째 WSL 릴리스의 `lxss\home\<user>`와 `lxss\root`)에서 찾아 VHDX/E01 준비 과정에서 복사합니다. 다른 폴더에 있는 같은 이름의 파일은 제외합니다. 결과는 `ShellHistory/ShellHistory.csv` 또는 선택한 형식의 `.json`/`.jsonl`로 저장합니다. 시간은 UTC이므로 `-Z`를 지정하면 해당 오프셋으로 표시되며, `super-timeline`은 시간이 있는 각 항목으로 이벤트를 만듭니다. 대부분의 항목에는 시간이 없으므로 파싱 결과에만 남습니다. [Unix 셸 및 REPL 기록](../artifacts/shell-history.md)을 참조하십시오.

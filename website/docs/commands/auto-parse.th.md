@@ -379,7 +379,9 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -414,7 +416,7 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
 | `Registry` | คีย์และค่าของไฮฟ์ทั่วไป รวมถึงเรคคอร์ดที่กู้คืน |
 | `SecurityProducts` | ประวัติการตรวจจับของ Defender; เมทาดาทาการกักกันของ Defender และเนื้อหาที่แยกออกมา (ไม่บังคับ); การตั้งค่าความปลอดภัย (Defender, UAC, การป้องกันข้อมูลรับรอง, RDP, ไฟร์วอลล์, การบันทึก) |
-| `ShellHistory` | ประวัติคำสั่ง PowerShell PSReadLine เวลาแก้ไขไฟล์เป็นเมทาดาทา ไม่มีเวลาที่คำสั่งทำงาน |
+| `ShellHistory` | ประวัติคำสั่ง PowerShell PSReadLine (เวลาแก้ไขไฟล์เป็นเมทาดาทา ไม่มีเวลาที่คำสั่งทำงาน) และประวัติของเชลล์ Unix (Git Bash และ WSL) และของพรอมต์ Python และ Node.js |
 | `SystemInformation` | ชื่อ เวอร์ชัน Windows เขตเวลา การปิดเครื่องครั้งล่าสุด โปรไฟล์ SID และนโยบายการตรวจสอบ; พลังงาน/ความจุ, identity map และ provider ที่ไม่รู้จักของ SRUM |
 
 หมวดหมู่ช่วยจัดระเบียบการตรวจสอบ แต่ไม่ใช่หลักฐานของกิจกรรมใดกิจกรรมหนึ่ง ตัวอย่างเช่น
@@ -432,6 +434,7 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` และ
 `ActivitiesCache.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
@@ -692,3 +695,13 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## ทรานสคริปต์ PowerShell { #powershell-transcripts }
 
 ค้นหาไฟล์ที่ชื่อ `PowerShell_transcript.*.txt` ในทุกโฟลเดอร์ และคัดลอกระหว่างเตรียมไฟล์จาก VHDX/E01 บันทึกผลเป็น `ShellHistory/PowerShellTranscripts.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) เวลาเป็นเวลาท้องถิ่นของคอมพิวเตอร์ที่ไม่มีออฟเซ็ต `-Z` จึงคงเวลาไว้ตามที่เขียน และ `super-timeline` ต้องใช้ `--assume-offset` เพื่อจัดวางเวลาเหล่านี้ในไทม์ไลน์ คำสั่งที่ไม่มีเวลาเริ่มจะอยู่ในผลการพาร์สเท่านั้น ดู [ทรานสคริปต์ PowerShell](../artifacts/powershell-transcripts.md)
+
+## ประวัติเชลล์ Unix และ REPL { #unix-shell-and-repl-histories }
+
+ค้นหา `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`,
+`.python_history` และ `.node_repl_history` ในโปรไฟล์ผู้ใช้ โปรไฟล์บริการ และโปรไฟล์ระบบ รวมถึงในโฟลเดอร์โฮม
+ของดิสทริบิวชัน WSL (`rootfs\home\<user>` และ `rootfs\root` รวมถึง `lxss\home\<user>` และ `lxss\root`
+ของ WSL รุ่นแรก) และคัดลอกระหว่างเตรียมไฟล์จาก VHDX/E01 ไฟล์ชื่อเดียวกันในโฟลเดอร์อื่นจะไม่รวมอยู่ด้วย
+บันทึกผลเป็น `ShellHistory/ShellHistory.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) เวลาเป็น UTC `-Z`
+จึงแสดงเวลาตามออฟเซ็ตที่ระบุ และ `super-timeline` สร้างหนึ่งเหตุการณ์จากแต่ละรายการที่มีเวลา รายการส่วนใหญ่
+ไม่มีเวลาและจะอยู่ในผลการพาร์สเท่านั้น ดู [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md)

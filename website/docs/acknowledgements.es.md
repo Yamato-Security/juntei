@@ -94,6 +94,9 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
 - El analizador de transcripciones de PowerShell de **Plaso** y sus transcripciones de prueba en inglés y en alemán
   sirvieron de referencia para las transcripciones de PowerShell, junto con el código fuente de PowerShell que las
   escribe.
+- Los analizadores de historial de bash, zsh y fish de **Plaso** y sus archivos de prueba sirvieron de referencia para
+  los historiales de shell, junto con el código fuente de bash, zsh, fish, ksh93, CPython, libedit y Node.js, que los
+  escriben y los leen.
 - **rifiuti2** de Abel Cheung sirvió de referencia para los archivos `$I` e INFO2 de la Papelera de reciclaje, junto
   con la documentación **dtformats** de libyal sobre ambos formatos.
 - **DLEAPP** de Alexis Brignoni aportó registros de laboratorio de AnyDesk con sus resultados esperados, además de

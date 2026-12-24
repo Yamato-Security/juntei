@@ -11,6 +11,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué directiva pudo distribuir un script de inicio a este equipo? | [Estado de las directivas en el Registro](group-policy.md#registry) | [Archivos de directiva de grupo](group-policy.md#files), [Prefetch](prefetch.md) |
 | ¿Qué líneas de comandos de PowerShell se guardaron? | [Historial de PowerShell](powershell-history.md) | Registros de eventos de PowerShell, telemetría de procesos, Prefetch |
 | ¿Qué ejecutó una sesión de PowerShell y qué mostró? | [Transcripciones de PowerShell](powershell-transcripts.md) | [Historial de PowerShell](powershell-history.md), registros de eventos de PowerShell, telemetría de procesos |
+| ¿Qué se tecleó en Git Bash, en una distribución de WSL o en los prompts de Python y Node.js? | [Historial de shells Unix y REPL](shell-history.md) | [Historial de PowerShell](powershell-history.md), eventos de creación de procesos, [Prefetch](prefetch.md), `$MFT` y Diario USN |
 | ¿Se ejecutó este ejecutable? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), registros de eventos |
 | ¿Cuándo inició un usuario un programa por última vez en Windows 11, y se cerró de forma inesperada? | [Registros del Asistente para la compatibilidad de programas](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | ¿Estuvo presente alguna vez este archivo? | [Amcache](amcache.md), [$MFT](mft.md) | [Diario USN](usn-journal.md), [$I30](i30.md), [Índice de Windows Search](windows-search.md), ShimCache |

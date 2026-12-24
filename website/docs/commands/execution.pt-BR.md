@@ -1,7 +1,7 @@
 # Comandos de arquivos { #file-commands }
 
 `parse-file` trata arquivos específicos de artefatos: Prefetch, atalhos, Jump Lists, o cache de URLs da CryptoAPI, o histórico de detecções, os logs e a quarentena do
-Defender, o histórico e as transcrições do PowerShell, os arquivos PST, OST, MSG e OFT do Outlook, os arquivos de índice da Lixeira e os logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect. As Jump Lists automáticas usam um contêiner de arquivo composto; as Jump Lists personalizadas usam um
+Defender, o histórico e as transcrições do PowerShell, os arquivos PST, OST, MSG e OFT do Outlook, os arquivos de índice da Lixeira, os logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect e os históricos dos shells Unix e dos prompts do Python e do Node.js. As Jump Lists automáticas usam um contêiner de arquivo composto; as Jump Lists personalizadas usam um
 layout binário diferente. Ambas pertencem ao mesmo comando de artefato.
 
 Windows 11 22H2+ · [Logs do Assistente de Compatibilidade de Programas](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -609,3 +609,43 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 Um registro por conexão, solicitação de sessão, ID ou endereço remoto, autenticação, transferência
 de arquivo, comando e fim de sessão, cada um com a linha como foi gravada, o horário como foi gravado e a base
 do seu horário em UTC. Consulte [Logs de ferramentas de acesso remoto](../artifacts/remote-access-logs.md).
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+Um registro por entrada do histórico, na ordem do arquivo, com o usuário, a distribuição do WSL e o horário
+que o shell gravou para a entrada (carimbos de data/hora do bash, o `EXTENDED_HISTORY` do zsh e o fish), em UTC.
+A maioria das entradas não tem horário. Consulte [Histórico de shells Unix e REPLs](../artifacts/shell-history.md).

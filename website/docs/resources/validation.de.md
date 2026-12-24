@@ -61,6 +61,16 @@ die PowerShell 7.6.6 geschrieben hat (interaktiv mit Aufrufheadern, ein Lauf mit
 einer angehängten Sitzung, eine Sitzung, deren Prozess beendet wurde, und Transkription per Richtlinie), werden Sitzung
 für Sitzung gelesen.
 
+## Unix-Shell- und REPL-Verläufe { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` liest die Dateien selbst und folgt dabei dem Code jedes Programms, das sie schreibt und
+liest: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit sowie Node.js 22 und 24. Die bash-, zsh- und fish-Beispiele von
+plaso ergeben die Einträge und Zeiten, die die Tests von plaso erwarten. bash, zsh, fish, ksh93, Python, libedit und
+Node.js haben Verläufe für die Tests geschrieben, und jedes Programm hat seine Datei mit denselben Befehlen und Zeiten
+wie Juntei zurückgelesen: `history -r` (bash, mit `HISTTIMEFORMAT`), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93),
+`read_history_file` (die neue REPL von Python), `read_history()` (libedit) und `setupHistory()` (Node.js 24). Ein
+unabhängiges Einlesen jeder Testdatei mit Python ergibt dieselben Datensätze, in CSV wie in JSON.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) ist ein gepflegter Fork von

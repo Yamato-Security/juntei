@@ -1,7 +1,7 @@
 # Dosya Komutları { #file-commands }
 
 `parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, CryptoAPI'nin URL önbelleği, Defender tespit geçmişi, günlükleri ve karantinası, PowerShell geçmişi ve transkriptleri,
-Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları ve AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri. Otomatik Jump Lists bileşik dosya (compound file)
+Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri ve Unix kabukları ile Python ve Node.js istemlerinin geçmişleri. Otomatik Jump Lists bileşik dosya (compound file)
 kapsayıcısı kullanır; özel Jump Lists farklı bir ikili düzen kullanır. Her ikisi de aynı artefakt
 komutuna aittir.
 
@@ -608,3 +608,43 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 Her bağlantı, oturum isteği, uzak kimlik veya adres, kimlik doğrulama, dosya aktarımı, komut ve oturum
 sonu için bir kayıt yazılır; her kayıt, satırı ve zamanı yazıldığı hâliyle ve UTC zamanının dayanağıyla birlikte
 tutar. Bkz. [Uzaktan Erişim Aracı Günlükleri](../artifacts/remote-access-logs.md).
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+Her geçmiş girdisi için dosyadaki sırayla bir kayıt yazılır; kayıt kullanıcıyı, WSL dağıtımını ve kabuğun girdi için
+yazdığı zamanı (bash zaman damgaları, zsh'nin `EXTENDED_HISTORY` biçimi ve fish) UTC olarak içerir. Girdilerin çoğunun
+zamanı yoktur. Bkz. [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md).

@@ -80,6 +80,7 @@
 - كانت مقالة Andrew Rathbun على AboutDFIR وأداته **PCAParser**، وأبحاث **Sygnia**، ومحللات PCA في
   **Plaso** مراجعَ لسجلات مساعد توافق البرامج؛ وأتاح DFIR Artifact Museum ملفات عامة.
 - كان محلل نصوص جلسات PowerShell في **Plaso** ونصوص جلسات الاختبار الإنجليزية والألمانية الخاصة به مراجعَ لنصوص جلسات PowerShell، إلى جانب الشيفرة المصدرية لـ PowerShell التي تكتبها.
+- كانت محللات سجلات أوامر bash وzsh وfish في **Plaso** وملفات الاختبار الخاصة بها مراجعَ لسجلات أوامر الصدفات، إلى جانب الشيفرة المصدرية لـ bash وzsh وfish وksh93 وCPython وlibedit وNode.js، التي تكتبها وتقرؤها.
 - كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` وINFO2 في سلة المحذوفات، إلى جانب
   توثيق libyal للتنسيقين في **dtformats**.
 - قدّمت أداة **DLEAPP** من Alexis Brignoni سجلات AnyDesk من المختبر مع نتائجها المتوقعة وترميزاتها

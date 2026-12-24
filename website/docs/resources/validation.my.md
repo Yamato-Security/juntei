@@ -60,6 +60,17 @@ output ကို ပေးပါသည်။ PowerShell 7.6.6 ရေးခဲ့
 `-Command` run တစ်ခု၊ append လုပ်ထားသော session ပါသည့် minimal header တစ်ခု၊ kill လုပ်ခံရသော session တစ်ခုနှင့်
 မူဝါဒဖြင့် transcription) ကို session တစ်ခုချင်းစီ ဖတ်ပါသည်။
 
+## Unix shell နှင့် REPL မှတ်တမ်းများ { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` သည် ဖိုင်များကို ကိုယ်တိုင် ဖတ်ပြီး ၎င်းတို့ကို ရေးသားကာ ဖတ်သော program တစ်ခုစီ၏ code ကို
+လိုက်နာပါသည်- bash 5.3၊ zsh၊ fish၊ ksh93၊ CPython 3.14၊ libedit နှင့် Node.js 22 နှင့် 24။ plaso ၏ bash၊ zsh နှင့် fish
+နမူနာများသည် plaso ၏ စမ်းသပ်မှုများ မျှော်လင့်ထားသော entry များနှင့် အချိန်များကို ပေးပါသည်။ bash၊ zsh၊ fish၊ ksh93၊
+Python၊ libedit နှင့် Node.js တို့သည် စမ်းသပ်မှုများအတွက် history များကို ရေးခဲ့ပြီး program တစ်ခုစီက ၎င်း၏ ဖိုင်ကို
+ပြန်ဖတ်ရာတွင် Juntei နှင့် တူညီသော command များနှင့် အချိန်များကို ရရှိပါသည်- `history -r` (bash၊ `HISTTIMEFORMAT`
+ဖြင့်)၊ `fc -R` (zsh)၊ `history` (fish)၊ `hist -l` (ksh93)၊ `read_history_file` (Python ၏ REPL အသစ်)၊
+`read_history()` (libedit) နှင့် `setupHistory()` (Node.js 24)။ စမ်းသပ်ဖိုင်တိုင်းကို Python ဖြင့် သီးခြားဖတ်ကြည့်ခြင်းကလည်း
+CSV နှင့် JSON နှစ်မျိုးလုံးတွင် တူညီသော row များကို ပေးပါသည်။
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) သည်

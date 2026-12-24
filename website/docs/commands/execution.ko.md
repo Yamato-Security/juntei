@@ -1,7 +1,7 @@
 # 파일 명령어 { #file-commands }
 
 `parse-file`는 아티팩트별 파일을 처리합니다: Prefetch, 바로 가기, Jump Lists, CryptoAPI의 URL 캐시, Defender
-탐지 기록, 로그 및 격리 데이터, PowerShell 기록 및 트랜스크립트, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, 그리고 AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
+탐지 기록, 로그 및 격리 데이터, PowerShell 기록 및 트랜스크립트, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그, 그리고 Unix 셸과 Python 및 Node.js 프롬프트의 기록. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
 Jump Lists는 다른 바이너리 레이아웃을 사용합니다. 두 가지 모두 같은 아티팩트 명령어에 속합니다.
 
 Windows 11 22H2+ · [프로그램 호환성 관리자 로그](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -605,3 +605,43 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 연결, 세션 요청, 원격 ID 또는 주소, 인증, 파일 전송, 명령, 세션 종료마다 레코드를 하나씩 출력하며, 각 레코드에는
 기록된 그대로의 줄과 시간, 그리고 UTC 시간의 근거가 포함됩니다.
 [원격 액세스 도구 로그](../artifacts/remote-access-logs.md)를 참조하십시오.
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+기록 항목마다 레코드를 하나씩 파일 순서대로 출력하며, 각 레코드에는 사용자, WSL 배포판, 셸이 해당 항목에 기록한
+시간(bash 타임스탬프, zsh의 `EXTENDED_HISTORY`, fish)이 UTC로 포함됩니다. 대부분의 항목에는 시간이 없습니다.
+[Unix 셸 및 REPL 기록](../artifacts/shell-history.md)을 참조하십시오.

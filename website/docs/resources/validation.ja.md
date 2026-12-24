@@ -28,6 +28,10 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 `parse-file powershell-transcript` はファイルを独自に読み取ります。plaso にある英語とドイツ語の Windows PowerShell 5.1 のトランスクリプトでは、plaso のテストが期待するヘッダーの値、コマンド、出力が得られます。PowerShell 7.6.6 が書き込んだトランスクリプト (呼び出しヘッダー付きの対話型セッション、`-Command` での実行、最小限のヘッダーと追記されたセッション、強制終了されたセッション、ポリシーによるトランスクリプション) は、セッションごとに正しく読み取れることを確認しています。
 
+## Unix シェルと REPL の履歴 { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` は、ファイルを書き込み、読み取る各プログラム (bash 5.3、zsh、fish、ksh93、CPython 3.14、libedit、Node.js 22 と 24) のコードに従って、ファイルを独自に読み取ります。plaso にある bash、zsh、fish のサンプルでは、plaso のテストが期待するエントリと時刻が得られます。テスト用の履歴は bash、zsh、fish、ksh93、Python、libedit、Node.js が書き込み、各プログラムが自身のファイルを読み戻した結果は、コマンドも時刻も Juntei と一致しました。読み戻しには、`history -r` (bash、`HISTTIMEFORMAT` を設定)、`fc -R` (zsh)、`history` (fish)、`hist -l` (ksh93)、`read_history_file` (Python の新しい REPL)、`read_history()` (libedit)、`setupHistory()` (Node.js 24) を使用しました。すべてのテスト ファイルを Python で別途読み取った結果も、CSV と JSON のどちらでも同じレコードになります。
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) は、ForensicRS の [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) の保守フォークです。デコードされた出力は、libyal の独立した Prefetch 実装である [libscca](https://github.com/libyal/libscca) と比較されました。

@@ -1,7 +1,7 @@
 # 檔案命令 { #file-commands }
 
 `parse-file` 處理特定跡證的檔案：Prefetch、捷徑、Jump Lists、CryptoAPI 的 URL 快取、Defender 偵測歷程記錄、記錄檔與隔離資料、PowerShell 歷程記錄與文字記錄、
-Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案，以及 AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 的記錄檔。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
+Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 的記錄檔，以及 Unix shell 與 Python、Node.js 提示字元的歷程記錄。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
 二進位配置。兩者都屬於同一個跡證命令。
 
 Windows 11 22H2+ · [程式相容性助理記錄檔](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -603,3 +603,42 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 
 每個連線、工作階段要求、遠端 ID 或位址、驗證、檔案傳輸、命令與工作階段結束各產生一筆記錄，每筆記錄都附有依原樣
 寫入的該行與時間，以及其 UTC 時間的依據。請參閱 [遠端存取工具記錄檔](../artifacts/remote-access-logs.md)。
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+每個歷程記錄項目依檔案中的順序各產生一筆記錄，附有使用者、WSL 發行版，以及 shell 為該項目寫入的時間（bash 時間戳記、
+zsh 的 `EXTENDED_HISTORY` 與 fish），以 UTC 表示。大多數項目沒有時間。請參閱 [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)。

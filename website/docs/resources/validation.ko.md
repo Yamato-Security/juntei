@@ -57,6 +57,16 @@ Juntei는 공개 go-ntfs 테스트 볼륨(2,129개 레코드)에서 모든 CSV �
 트랜스크립트(호출 헤더가 있는 대화형 세션, `-Command` 실행, 최소 헤더와 추가된 세션, 강제 종료된 세션, 정책
 트랜스크립션)는 세션별로 올바르게 읽힙니다.
 
+## Unix 셸 및 REPL 기록 { #unix-shell-and-repl-histories }
+
+`parse-file shell-history`는 파일을 쓰고 읽는 각 프로그램(bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit,
+Node.js 22 및 24)의 코드를 따라 파일을 직접 읽습니다. plaso의 bash, zsh, fish 샘플에서는 plaso의 테스트가
+기대하는 항목과 시간이 나옵니다. 테스트용 기록은 bash, zsh, fish, ksh93, Python, libedit, Node.js가 기록했으며,
+각 프로그램이 자신의 파일을 다시 읽은 결과는 명령과 시간 모두 Juntei와 같았습니다. 다시 읽는 데에는
+`history -r`(bash, `HISTTIMEFORMAT` 설정), `fc -R`(zsh), `history`(fish), `hist -l`(ksh93),
+`read_history_file`(Python의 새 REPL), `read_history()`(libedit), `setupHistory()`(Node.js 24)를 사용했습니다.
+모든 테스트 파일을 Python으로 따로 읽은 결과도 CSV와 JSON 모두 같은 행이 나옵니다.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser)는 ForensicRS의

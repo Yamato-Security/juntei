@@ -1,7 +1,7 @@
 # Perintah berkas { #file-commands }
 
 `parse-file` menangani berkas yang khusus untuk artefak tertentu: Prefetch, pintasan, Jump Lists, cache URL
-CryptoAPI, riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, serta log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect. Jump List otomatis
+CryptoAPI, riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect, serta riwayat shell Unix dan prompt Python dan Node.js. Jump List otomatis
 menggunakan kontainer compound-file; Jump List kustom menggunakan tata letak biner yang berbeda.
 Keduanya termasuk dalam perintah artefak yang sama.
 
@@ -607,3 +607,43 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 Satu rekaman per koneksi, permintaan sesi, ID atau alamat jarak jauh, autentikasi, transfer berkas, perintah,
 dan akhir sesi, masing-masing dengan barisnya sebagaimana tertulis, waktunya sebagaimana tertulis, dan dasar
 waktu UTC-nya. Lihat [Log alat akses jarak jauh](../artifacts/remote-access-logs.md).
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+Satu rekaman per entri riwayat, sesuai urutan dalam berkas, dengan pengguna, distribusi WSL, dan waktu yang ditulis
+shell untuk entri tersebut (stempel waktu bash, `EXTENDED_HISTORY` milik zsh, dan fish), dalam UTC. Sebagian besar
+entri tidak memiliki waktu. Lihat [Riwayat shell Unix dan REPL](../artifacts/shell-history.md).

@@ -11,6 +11,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | นโยบายใดอาจส่งสคริปต์เริ่มต้นระบบมายังคอมพิวเตอร์เครื่องนี้ | [สถานะนโยบายกลุ่มในรีจิสทรี](group-policy.md#registry) | [ไฟล์นโยบายกลุ่ม](group-policy.md#files), [Prefetch](prefetch.md) |
 | บันทึกบรรทัดคำสั่ง PowerShell ใดไว้บ้าง? | [ประวัติ PowerShell](powershell-history.md) | ล็อกเหตุการณ์ PowerShell, เทเลเมทรีของโปรเซส, Prefetch |
 | เซสชัน PowerShell รันอะไรไปบ้าง และแสดงผลอะไร | [ทรานสคริปต์ PowerShell](powershell-transcripts.md) | [ประวัติ PowerShell](powershell-history.md), ล็อกเหตุการณ์ PowerShell, เทเลเมทรีของโปรเซส |
+| มีการพิมพ์อะไรใน Git Bash ดิสทริบิวชัน WSL หรือพรอมต์ของ Python และ Node.js | [ประวัติเชลล์ Unix และ REPL](shell-history.md) | [ประวัติ PowerShell](powershell-history.md), เหตุการณ์การสร้างโปรเซส, [Prefetch](prefetch.md), `$MFT` และ USN Journal |
 | ไฟล์ปฏิบัติการนี้เคยทำงานหรือไม่ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event log |
 | ผู้ใช้เปิดใช้โปรแกรมบน Windows 11 ครั้งล่าสุดเมื่อใด และโปรแกรมแครชหรือไม่ | [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | ไฟล์นี้เคยมีอยู่หรือไม่ | [Amcache](amcache.md), [$MFT](mft.md) | [USN Journal](usn-journal.md), [$I30](i30.md), [ดัชนี Windows Search](windows-search.md), ShimCache |

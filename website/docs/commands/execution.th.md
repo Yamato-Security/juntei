@@ -1,7 +1,7 @@
 # คำสั่งสำหรับไฟล์ { #file-commands }
 
 `parse-file` จัดการไฟล์เฉพาะของแต่ละอาร์ติแฟกต์ ได้แก่ Prefetch, ทางลัด, Jump Lists, แคช URL ของ CryptoAPI, ประวัติการตรวจจับของ Defender ล็อกของ Defender และข้อมูลที่ Defender
-กักกัน ประวัติและทรานสคริปต์ของ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล และล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
+กักกัน ประวัติและทรานสคริปต์ของ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect และประวัติของเชลล์ Unix และของพรอมต์ Python และ Node.js Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
 ส่วน custom Jump Lists ใช้โครงสร้างไบนารีที่ต่างออกไป ทั้งสองแบบอยู่ภายใต้คำสั่งอาร์ติแฟกต์เดียวกัน
 
 Windows 11 22H2+ · [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -608,3 +608,43 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 หนึ่งเรคคอร์ดต่อการเชื่อมต่อ คำขอเซสชัน ID หรือที่อยู่ระยะไกล การยืนยันตัวตน การถ่ายโอนไฟล์ คำสั่ง และ
 การสิ้นสุดเซสชันแต่ละรายการ แต่ละเรคคอร์ดมีบรรทัดตามที่เขียนไว้ เวลาตามที่เขียนไว้ และข้อมูลว่าเวลา UTC ได้มาอย่างไร ดู
 [บันทึกของเครื่องมือเข้าถึงระยะไกล](../artifacts/remote-access-logs.md)
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+หนึ่งเรคคอร์ดต่อรายการประวัติหนึ่งรายการ ตามลำดับในไฟล์ พร้อมผู้ใช้ ดิสทริบิวชัน WSL และเวลาที่เชลล์เขียนไว้
+สำหรับรายการนั้น (เวลาประทับของ bash, `EXTENDED_HISTORY` ของ zsh และ fish) เป็น UTC รายการส่วนใหญ่ไม่มีเวลา
+ดู [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md)

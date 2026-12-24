@@ -68,6 +68,16 @@ plaso. Las transcripciones que escribió PowerShell 7.6.6 (interactiva con encab
 `-Command`, un encabezado mínimo con una sesión anexada, una sesión cuyo proceso se mató y transcripción por directiva)
 se leen sesión por sesión.
 
+## Historiales de shells Unix y REPL { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` lee los archivos por sí mismo, siguiendo el código de cada programa que los escribe y los
+lee: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit y Node.js 22 y 24. Las muestras de bash, zsh y fish de plaso dan
+las entradas y las horas que esperan las pruebas de plaso. bash, zsh, fish, ksh93, Python, libedit y Node.js escribieron
+historiales para las pruebas, y cada programa volvió a leer su archivo con los mismos comandos y horas que Juntei:
+`history -r` (bash, con `HISTTIMEFORMAT`), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93), `read_history_file` (el
+nuevo REPL de Python), `read_history()` (libedit) y `setupHistory()` (Node.js 24). Una lectura independiente en Python
+de cada archivo de prueba da las mismas filas, tanto en CSV como en JSON.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) es una bifurcación

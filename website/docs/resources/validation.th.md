@@ -60,6 +60,16 @@ Juntei เพิ่มการทดสอบ CLI ที่เปรียบ�
 (เซสชันแบบโต้ตอบที่มีส่วนหัวการเรียกใช้ การรันด้วย `-Command` ส่วนหัวแบบย่อที่มีเซสชันต่อท้าย
 เซสชันที่ถูก kill และการทำทรานสคริปต์ผ่านนโยบาย) ถูกอ่านทีละเซสชัน
 
+## ประวัติเชลล์ Unix และ REPL { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` อ่านไฟล์เหล่านี้ด้วยตัวเอง โดยทำตามโค้ดของแต่ละโปรแกรมที่เขียนและอ่านไฟล์
+ได้แก่ bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit และ Node.js 22 และ 24 ตัวอย่าง bash, zsh และ fish
+ของ plaso ให้รายการและเวลาตามที่การทดสอบของ plaso คาดหวัง bash, zsh, fish, ksh93, Python, libedit และ
+Node.js เขียนประวัติสำหรับการทดสอบ และแต่ละโปรแกรมอ่านไฟล์ของตนกลับได้คำสั่งและเวลาเดียวกับ Juntei ได้แก่
+`history -r` (bash เมื่อใช้ `HISTTIMEFORMAT`), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93),
+`read_history_file` (REPL ใหม่ของ Python), `read_history()` (libedit) และ `setupHistory()` (Node.js 24)
+การอ่านไฟล์ทดสอบทุกไฟล์แยกต่างหากด้วย Python ให้แถวเดียวกัน ทั้งใน CSV และ JSON
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) เป็น fork ที่ดูแลต่อจาก

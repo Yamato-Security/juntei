@@ -378,7 +378,9 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -412,7 +414,7 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
 | `Registry` | Chaves e valores gerais dos hives, incluindo registros recuperados |
 | `SecurityProducts` | Histórico de detecções do Defender; metadados da quarentena do Defender e conteúdo extraído opcional; configurações de segurança (Defender, UAC, proteção de credenciais, RDP, firewall, registro em log) |
-| `ShellHistory` | Histórico de comandos do PowerShell PSReadLine; o horário de modificação do arquivo é metadado, sem horários de execução dos comandos |
+| `ShellHistory` | Histórico de comandos do PowerShell PSReadLine; o horário de modificação do arquivo é metadado, sem horários de execução dos comandos; os históricos dos shells Unix (Git Bash e WSL) e dos prompts do Python e do Node.js |
 | `SystemInformation` | Nomes, versão do Windows, fuso horário, último desligamento, perfis, SIDs e política de auditoria; energia/capacidade, mapas de identidade e provedores desconhecidos do SRUM |
 
 As categorias ajudam a organizar as investigações; não são prova de uma atividade específica. Por exemplo,
@@ -430,6 +432,7 @@ Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` e
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo
@@ -692,3 +695,7 @@ Os resultados são salvos como `ShellHistory/PowerShellHistory.csv` (ou `.json`/
 ## Transcrições do PowerShell { #powershell-transcripts }
 
 Arquivos chamados `PowerShell_transcript.*.txt` são encontrados em qualquer pasta e copiados durante o staging de VHDX/E01. Os resultados são salvos como `ShellHistory/PowerShellTranscripts.csv` (ou `.json`/`.jsonl` conforme o formato escolhido). Os horários são o horário local do computador, sem deslocamento; por isso, o `-Z` os mantém como foram gravados e o `super-timeline` precisa de `--assume-offset` para posicioná-los. Comandos sem horário de início ficam apenas nos resultados da análise. Veja [Transcrições do PowerShell](../artifacts/powershell-transcripts.md).
+
+## Históricos de shells Unix e REPLs { #unix-shell-and-repl-histories }
+
+Os arquivos `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` e `.node_repl_history` são encontrados nos perfis de usuário, de serviço e do sistema e nas pastas pessoais das distribuições do WSL (`rootfs\home\<user>` e `rootfs\root`, além de `lxss\home\<user>` e `lxss\root` na primeira versão do WSL), e são copiados durante o staging de VHDX/E01. Os mesmos nomes em outras pastas ficam de fora. Os resultados são salvos como `ShellHistory/ShellHistory.csv` (ou `.json`/`.jsonl` conforme o formato escolhido). Os horários estão em UTC; por isso, o `-Z` os exibe no deslocamento escolhido, e o `super-timeline` gera um evento a partir de cada entrada com horário. A maioria das entradas não tem horário e fica apenas nos resultados da análise. Veja [Histórico de shells Unix e REPLs](../artifacts/shell-history.md).

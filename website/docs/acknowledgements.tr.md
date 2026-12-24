@@ -87,6 +87,7 @@ kendisine başvurun.
   PCA ayrıştırıcıları, Program Uyumluluk Yardımcısı günlükleri için referans olmuştur; DFIR Artifact Museum
   herkese açık dosyalar sağlamıştır.
 - **Plaso**'nun PowerShell transkript ayrıştırıcısı ile İngilizce ve Almanca test transkriptleri, bunları yazan PowerShell kaynak koduyla birlikte PowerShell transkriptleri için referans olmuştur.
+- **Plaso**'nun bash, zsh ve fish geçmişi ayrıştırıcıları ile test dosyaları, bu geçmişleri yazan ve okuyan bash, zsh, fish, ksh93, CPython, libedit ve Node.js kaynak kodlarıyla birlikte kabuk geçmişleri için referans olmuştur.
 - Abel Cheung'un **rifiuti2** aracı, libyal'ın her iki biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
   Kutusu `$I` dosyaları ve INFO2 için referans olmuştur.
 - Alexis Brignoni'nin **DLEAPP** aracı, beklenen sonuçları ve ölçülmüş kodlama ve saat bilgileriyle birlikte

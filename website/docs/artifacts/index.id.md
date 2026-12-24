@@ -11,6 +11,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Kebijakan mana yang mungkin mengirim skrip startup ke komputer ini? | [Status Kebijakan Grup di registri](group-policy.md#registry) | [Berkas Kebijakan Grup](group-policy.md#files), [Prefetch](prefetch.md) |
 | Baris perintah PowerShell apa yang disimpan? | [Riwayat PowerShell](powershell-history.md) | Log peristiwa PowerShell, telemetri proses, Prefetch |
 | Apa yang dijalankan sebuah sesi PowerShell, dan apa yang ditampilkannya? | [Transkrip PowerShell](powershell-transcripts.md) | [Riwayat PowerShell](powershell-history.md), log peristiwa PowerShell, telemetri proses |
+| Apa yang diketik di Git Bash, distribusi WSL, atau prompt Python dan Node.js? | [Riwayat shell Unix dan REPL](shell-history.md) | [Riwayat PowerShell](powershell-history.md), peristiwa pembuatan proses, [Prefetch](prefetch.md), `$MFT` dan Jurnal USN |
 | Apakah executable ini berjalan? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), log peristiwa |
 | Kapan pengguna terakhir kali menjalankan sebuah program di Windows 11, dan apakah program itu crash? | [Log Asisten Kompatibilitas Program](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Apakah berkas ini pernah ada? | [Amcache](amcache.md), [$MFT](mft.md) | [Jurnal USN](usn-journal.md), [$I30](i30.md), [Indeks Windows Search](windows-search.md), ShimCache |

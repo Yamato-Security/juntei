@@ -1,7 +1,7 @@
 # Команди для файлів { #file-commands }
 
 `parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, кеш URL-адрес CryptoAPI, історію виявлень, журнали й карантин Defender, історію й транскрипти PowerShell,
-файли PST, OST, MSG і OFT Outlook, індексні файли кошика, а також журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect. Автоматичні Jump Lists використовують контейнер складеного
+файли PST, OST, MSG і OFT Outlook, індексні файли кошика, журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect, а також історії оболонок Unix та інтерактивних консолей Python і Node.js. Автоматичні Jump Lists використовують контейнер складеного
 файлу (compound file); користувацькі Jump Lists мають інший двійковий формат. Обидва типи належать
 до тієї самої команди артефакту.
 
@@ -609,3 +609,43 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 Один запис на кожне підключення, запит на сеанс, віддалений ID або адресу, автентифікацію, передавання
 файлу, команду та завершення сеансу; кожен запис містить рядок і час у записаному вигляді, а також підставу для
 його часу в UTC. Див. [Журнали інструментів віддаленого доступу](../artifacts/remote-access-logs.md).
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+Один запис виводу на кожен запис історії, у порядку файлу, з користувачем, дистрибутивом WSL і часом, який
+оболонка записала для нього (часові позначки bash, `EXTENDED_HISTORY` у zsh і fish), в UTC. Більшість записів
+історії часу не мають. Див. [Історія оболонок Unix і REPL](../artifacts/shell-history.md).

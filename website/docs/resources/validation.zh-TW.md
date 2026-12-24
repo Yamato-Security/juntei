@@ -57,6 +57,16 @@ plaso 測試所預期的標頭值、命令與輸出。PowerShell 7.6.6 寫入的
 `-Command` 執行、最精簡的標頭及其後附加的工作階段、遭強制結束的工作階段，以及原則文字記錄）都能逐一工作階段
 正確讀取。
 
+## Unix Shell 與 REPL 歷程記錄 { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` 會依照寫入與讀取這些檔案的各個程式（bash 5.3、zsh、fish、ksh93、CPython 3.14、
+libedit 以及 Node.js 22 與 24）的程式碼，自行讀取這些檔案。plaso 的 bash、zsh 與 fish 範例，產生了 plaso
+測試所預期的項目與時間。bash、zsh、fish、ksh93、Python、libedit 與 Node.js 為測試寫入了歷程記錄，而每個程式
+讀回自己的檔案時，得到的命令與時間都與 Juntei 相同：`history -r`（bash，設定 `HISTTIMEFORMAT`）、
+`fc -R`（zsh）、`history`（fish）、`hist -l`（ksh93）、`read_history_file`（Python 的新 REPL）、
+`read_history()`（libedit）與 `setupHistory()`（Node.js 24）。另以 Python 分別讀取每個測試檔案，也得到相同的
+資料列，CSV 與 JSON 皆然。
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) 是
