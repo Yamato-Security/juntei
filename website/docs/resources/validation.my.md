@@ -329,6 +329,27 @@ output တွင် JSONL နှင့် တူညီသော value မျာ�
 ပျက်စီးနေသော ဖိုင်များကို လွှမ်းခြုံပါသည်။ ElementTree သည် ပျက်စီးနေသော ဖိုင်များကို လက်မခံသောကြောင့် စမ်းသပ်မှုများသည်
 Juntei က ၎င်းတို့မှ ထိန်းထားသည့်အရာကို စစ်ဆေးပါသည်။
 
+Task Scheduler 1.0 `.job` ဖိုင်များကို Microsoft ၏
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+၏ section 2.4 အတိုင်း ဖတ်ပြီး plaso ၏ `winjob` parser ကို ဒုတိယ ကိုးကားချက်အဖြစ် အသုံးပြုပါသည်။ နှိုင်းယှဉ်ရန်အတွက်
+specification တစ်ခုတည်းကို အခြေခံ၍ Python ၏ `struct` module ဖြင့် ရေးထားသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုသည်
+fixed-length အပိုင်း၏ field တိုင်း၊ နောက်ဆုံး run ချိန်၊ string များ၊ user data နှင့် reserved data၊ trigger value
+တိုင်း (trigger အမျိုးအစားတစ်ခုစီ၏ ရက်၊ အပတ်နှင့် လများနှင့်အတူ) နှင့် job signature ကို ဖတ်ပါသည်။ ၎င်းသည်
+`SCHED_*` အမည်များကို Microsoft ၏ Task Scheduler error နှင့် success constant စာရင်းမှ ယူပြီး ထိုစာရင်းတွင် Juntei ၏
+table နှင့် တူညီသော အမည် 43 ခု ပါဝင်ပါသည်။ plaso ၏ Windows 7 စမ်းသပ်ဖိုင် `wintask.job` နှင့် `.job` content ပါသော
+synthetic ဖိုင် 17 ခုတွင် ၎င်းသည် field 3,181 ခုလုံး၌ တူညီသော value များကို တွေ့ရှိပြီး CSV output တွင် JSONL နှင့်
+တူညီသော value များ ပါဝင်ပါသည် (cell 792 ခု)။ `wintask.job` သည် plaso ၏ စမ်းသပ်မှုများ မျှော်လင့်ထားသော value
+များကိုလည်း ပေးပါသည်- 2013-08-24 12:42:00.112 တွင် နောက်ဆုံး run၊ end date မပါဘဲ 2013-07-12 15:42 မှ စသော daily
+trigger၊ program၊ parameter များနှင့် author `Brian`။ synthetic ဖိုင်များသည် Windows Vista၊ 7၊ 8၊ 8.1 နှင့် 10
+၏ product version များ၊ field နှင့် trigger အမျိုးအစားတိုင်း၊ status code များ၊ job signature၊ မသိသော version နှင့်
+value များ၊ ဖိုင်အပြင်ဘက်သို့ ညွှန်သော offset များ၊ ဖိုင်ထက် ရှည်သော string များ၊ ဖိုင်ထက် ကြီးသော trigger
+အရေအတွက်များ၊ trigger 300 ခုနှင့် ဖြတ်တောက်ခံထားရသော ဖိုင်များကို လွှမ်းခြုံပါသည်။ ဤဖိုင်များ၏ byte များကို
+ကျပန်း ပြောင်းလဲ၊ ထည့်သွင်း သို့မဟုတ် ဖြတ်ထားသော မိတ္တူ 3,000 ခုတွင် task တစ်ခု ကျန်ရှိနေသေးသော မိတ္တူ 2,952 ခု၏
+field 280,413 ခုလုံး၌ ဖတ်ရှုမှု နှစ်ခု ကိုက်ညီပြီး Juntei သည် မိတ္တူတိုင်းကို ရပ်တန့်မသွားဘဲ ဖတ်ပါသည်။ specification
+က trigger array ၏ size ဟု ခေါ်သော field ကို Juntei သည် Windows ရေးသည့်အတိုင်းနှင့် plaso ဖတ်သည့်အတိုင်း trigger
+အရေအတွက်အဖြစ် ဖတ်ပါသည်။ ကိုက်ညီသော license ဖြင့် အခြား အများသုံး `.job` ဖိုင်များကို မတွေ့ရပါ (DFIR Artifact Museum
+တွင် task XML သာ ရှိပါသည်)။
+
 ## Registry မှ ဆင်းသက်လာသော artifact များ { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) ကို allocate လုပ်ထားသော key များ၊ value များ၊

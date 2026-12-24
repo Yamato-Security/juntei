@@ -58,7 +58,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [Caché de mapas de bits de RDP](../artifacts/rdp-cache.md) |
 | `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Papelera de reciclaje](../artifacts/recycle-bin.md) |
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, registros de RustDesk, `log.txt` de Atera, `user.config` de ScreenConnect | [Registros de herramientas de acceso remoto](../artifacts/remote-access-logs.md) |
-| `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, XML de tarea exportado | [Archivos de tareas programadas](../artifacts/scheduled-tasks.md) |
+| `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML de tarea exportado | [Archivos de tareas programadas](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Historial de shells Unix y REPL](../artifacts/shell-history.md) |
 
 ## [Comandos NTFS](filesystem.md) { #ntfs-commands }

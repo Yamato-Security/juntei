@@ -185,8 +185,8 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - LNK shortcuts
 - Jump Lists
 - Recycle Bin: deleted items के मूल paths, sizes, deletion times और users
-- Scheduled task files (`Windows\System32\Tasks`): हर task के actions, account, triggers, settings और
-  registration details
+- Scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`): हर task के actions, account, triggers,
+  settings और registration details, साथ ही `.job` file का last run
 - RDP bitmap caches: उपयोगकर्ता द्वारा देखी गई remote screens के tiles, हर cache file की collage
   image के साथ
 - AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect logs: connections, session
@@ -415,7 +415,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications |
 | `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect logs; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति |
-| `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks`) |
+| `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
 | `Registry` | सामान्य hive keys और values, recover किए गए records सहित |
 | `SecurityProducts` | Defender detection history; Defender quarantine metadata और वैकल्पिक रूप से extract किया गया content; security settings (Defender, UAC, credential protection, RDP, firewall, logging) |

@@ -683,9 +683,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 หนึ่งเรคคอร์ดต่อ action หนึ่งรายการของแต่ละงาน (งานที่ไม่มี action ได้หนึ่งเรคคอร์ด) พร้อมคำสั่งหรือ COM
-handler บัญชีที่ใช้รัน ทริกเกอร์ที่เขียนเป็นคำอธิบาย การตั้งค่าทุกรายการ และรายละเอียดการลงทะเบียน เวลาคงไว้ตามที่เขียน
-พร้อมระบุเขตเวลาที่ใช้อ้างอิง สรุปจะแสดงรายการสิ่งที่งานนอก `\Microsoft\` รัน
+handler บัญชีที่ใช้รัน ทริกเกอร์ที่เขียนเป็นคำอธิบาย การตั้งค่าทุกรายการ และรายละเอียดการลงทะเบียน
+ไฟล์ `.job` ของ Task Scheduler 1.0 (`Windows\Tasks\*.job`) ใช้คอลัมน์เดียวกัน และเพิ่มเวลาที่ทำงานครั้งล่าสุด
+(เวลาท้องถิ่น) รหัสการออก (exit code) และสถานะ แต่ไม่ได้บันทึกบัญชีไว้ เวลาคงไว้ตามที่เขียน
+พร้อมระบุเขตเวลาที่ใช้อ้างอิง สรุปจะแสดงรายการคำสั่งที่งานนอก `\Microsoft\` รัน
 ดู [ไฟล์งานตามกำหนดเวลา](../artifacts/scheduled-tasks.md)

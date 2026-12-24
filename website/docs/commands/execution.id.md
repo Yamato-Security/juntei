@@ -682,9 +682,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 Satu rekaman per tindakan dari setiap tugas (satu untuk tugas tanpa tindakan), dengan perintah atau COM handler,
-akun yang menjalankannya, pemicu dalam bentuk kata-kata, setiap pengaturan, dan detail registrasi. Waktu tetap
-sebagaimana tertulis, beserta dasar zona waktunya. Ringkasan mencantumkan apa yang dijalankan tugas-tugas di luar
-`\Microsoft\`. Lihat [Berkas Tugas Terjadwal](../artifacts/scheduled-tasks.md).
+akun yang menjalankannya, pemicu dalam bentuk kata-kata, setiap pengaturan, dan detail registrasi. Berkas `.job`
+Task Scheduler 1.0 (`Windows\Tasks\*.job`) mengisi kolom yang sama dan menambahkan waktu eksekusi terakhir
+(waktu lokal), kode keluar, dan status; berkas ini tidak mencatat akun. Waktu tetap sebagaimana tertulis, beserta
+dasar zona waktunya. Ringkasan mencantumkan perintah yang dijalankan tugas-tugas di luar `\Microsoft\`. Lihat
+[Berkas Tugas Terjadwal](../artifacts/scheduled-tasks.md).

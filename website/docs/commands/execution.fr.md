@@ -685,10 +685,13 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 Un enregistrement par action de chaque tâche (un seul pour une tâche sans action), avec la commande ou le
 gestionnaire COM, le compte sous lequel elle s'exécute, les déclencheurs en toutes lettres, chaque paramètre et les
-informations d'inscription. Les heures restent telles qu'elles sont écrites, avec leur référence horaire. Le résumé
-liste ce qu'exécutent les tâches situées hors de `\Microsoft\`. Voir
+informations d'inscription. Les fichiers `.job` du Planificateur de tâches 1.0 (`Windows\Tasks\*.job`) remplissent
+les mêmes colonnes et y ajoutent la dernière heure d'exécution (heure locale), le code de sortie et l'état ; ils
+n'enregistrent pas de compte. Les heures restent telles qu'elles sont écrites, avec leur référence horaire. Le résumé
+liste les commandes qu'exécutent les tâches situées hors de `\Microsoft\`. Voir
 [Fichiers des tâches planifiées](../artifacts/scheduled-tasks.md).

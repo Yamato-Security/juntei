@@ -327,6 +327,27 @@ jeden Trigger- und Aktionstyp, jede Einstellung, UTF-16 in beiden Bytereihenfolg
 Elemente und beschädigte Dateien ab; ElementTree lehnt die beschädigten Dateien ab, daher prüfen die Tests, was Juntei
 aus ihnen behält.
 
+`.job`-Dateien der Aufgabenplanung 1.0 werden nach Abschnitt 2.4 von
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+von Microsoft gelesen, mit dem Parser `winjob` von plaso als zweiter Referenz. Ein für den Vergleich allein anhand der
+Spezifikation geschriebenes, unabhängiges Einlesen mit dem Modul `struct` von Python liest jedes Feld des Abschnitts
+fester Länge, die letzte Ausführungszeit, die Zeichenfolgen, die Benutzerdaten und reservierten Daten, jeden
+Triggerwert (mit den Tagen, Wochen und Monaten jedes Triggertyps) und die Job-Signatur. Die `SCHED_*`-Namen entnimmt es
+der Liste der Fehler- und Erfolgskonstanten der Aufgabenplanung von Microsoft, die dieselben 43 Namen enthält wie die
+Tabelle von Juntei. In der Windows-7-Testdatei `wintask.job` von plaso und den 17 synthetischen Dateien mit
+`.job`-Inhalt findet es in allen 3.181 Feldern dieselben Werte, und die CSV-Ausgabe enthält dieselben Werte wie die
+JSONL-Ausgabe (792 Zellen). `wintask.job` ergibt außerdem die Werte, die die Tests von plaso erwarten: die letzte
+Ausführung am 2013-08-24 12:42:00.112, einen täglichen Trigger ab 2013-07-12 15:42 ohne Enddatum, das Programm, die
+Parameter und den Autor `Brian`. Die synthetischen Dateien decken die Produktversionen von Windows Vista, 7,
+8, 8.1 und 10, jedes Feld und jeden Triggertyp, die Statuscodes, die Job-Signatur, unbekannte Versionen und Werte,
+Offsets außerhalb der Datei, Zeichenfolgen, die länger als die Datei sind, Triggeranzahlen, die die Größe der Datei
+übersteigen, 300 Trigger und abgeschnittene Dateien ab. Bei 3.000 Kopien dieser Dateien, in denen zufällige Bytes
+geändert, eingefügt oder abgeschnitten wurden, stimmen beide Lesarten in allen 280.413 Feldern der 2.952 Kopien
+überein, die noch eine Aufgabe enthalten, und Juntei liest jede Kopie, ohne abzubrechen. Juntei liest das Feld, das die
+Spezifikation als Größe des Trigger-Arrays bezeichnet, als Anzahl der Trigger, so wie Windows es schreibt und plaso es
+liest. Weitere öffentliche `.job`-Dateien unter einer kompatiblen Lizenz wurden nicht gefunden (das DFIR Artifact
+Museum enthält nur Aufgaben-XML).
+
 ## Aus der Registry abgeleitete Artefakte { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) wird mit

@@ -88,7 +88,11 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   historiques de shell, avec le code source de bash, zsh, fish, ksh93, CPython, libedit et Node.js, qui les écrivent et
   les lisent.
 - Le schéma du Planificateur de tâches de Microsoft a servi de référence pour les fichiers des tâches planifiées ;
-  le DFIR Artifact Museum a fourni des fichiers de tâches publics de Windows 10 et de Windows Server 2022.
+  le DFIR Artifact Museum a fourni des fichiers de tâches publics de Windows 10 et de Windows Server 2022. Le format
+  de fichier .JOB de
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  de Microsoft a servi de référence pour les fichiers `.job` du Planificateur de tâches 1.0, avec le parseur `winjob`
+  de **Plaso** comme seconde référence ; le fichier de test `wintask.job` de Plaso figure dans les tests de Juntei.
 - **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` et INFO2 de la Corbeille, avec la
   documentation **dtformats** de libyal sur ces deux formats.
 - **DLEAPP** d'Alexis Brignoni a fourni des journaux de laboratoire AnyDesk avec leurs résultats attendus, ainsi que des

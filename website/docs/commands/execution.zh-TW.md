@@ -677,6 +677,7 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
-每個工作的每個動作各產生一筆記錄（沒有動作的工作產生一筆），附有命令或 COM 處理常式、執行時使用的帳戶、以文字描述的觸發程序、所有設定與註冊資訊。時間保留寫入時的原樣，並註明其時區基準。摘要會列出 `\Microsoft\` 以外的工作執行什麼。請參閱 [排程工作檔案](../artifacts/scheduled-tasks.md)。
+每個工作的每個動作各產生一筆記錄（沒有動作的工作產生一筆），附有命令或 COM 處理常式、執行時使用的帳戶、以文字描述的觸發程序、所有設定與註冊資訊。工作排程器 1.0 的 `.job` 檔案（`Windows\Tasks\*.job`）會填入相同的欄位，並加上上次執行時間（本機時間）、結束代碼與狀態；這些檔案不記錄帳戶。時間保留寫入時的原樣，並註明其時區基準。摘要會列出 `\Microsoft\` 以外的工作所執行的命令。請參閱 [排程工作檔案](../artifacts/scheduled-tasks.md)。

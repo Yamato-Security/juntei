@@ -184,8 +184,8 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - Atalhos LNK
 - Jump Lists
 - Lixeira: caminhos originais, tamanhos, horários de exclusão e usuários dos itens excluídos
-- Arquivos de tarefas agendadas (`Windows\System32\Tasks`): as ações, a conta, os gatilhos, as configurações e os
-  detalhes de registro de cada tarefa
+- Arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`): as ações, a conta, os gatilhos,
+  as configurações e os detalhes de registro de cada tarefa, e a última execução de um arquivo `.job`
 - Caches de bitmaps do RDP: os blocos das telas remotas que um usuário viu, com uma imagem de colagem de cada
   arquivo de cache
 - Logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect: conexões, solicitações de
@@ -414,7 +414,7 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diário USN |
 | `NetworkActivity` | Cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM |
 | `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor); Política de Grupo do `ntds.dit` e do SYSVOL de um controlador de domínio |
-| `Persistence` | Configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks`) |
+| `Persistence` | Configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
 | `Registry` | Chaves e valores gerais dos hives, incluindo registros recuperados |
 | `SecurityProducts` | Histórico de detecções do Defender; metadados da quarentena do Defender e conteúdo extraído opcional; configurações de segurança (Defender, UAC, proteção de credenciais, RDP, firewall, registro em log) |

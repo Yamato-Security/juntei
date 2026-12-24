@@ -316,6 +316,25 @@ Synthetic test files हर trigger और action type, हर setting, दो�
 elements और क्षतिग्रस्त files को cover करती हैं; ElementTree क्षतिग्रस्त files को अस्वीकार कर देता है, इसलिए tests
 यह जाँचते हैं कि Juntei उनसे क्या रखता है।
 
+Task Scheduler 1.0 की `.job` files Microsoft के
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+के section 2.4 के अनुसार पढ़ी जाती हैं, और plaso का `winjob` parser दूसरा संदर्भ है। तुलना के लिए केवल
+specification के आधार पर Python के `struct` module से लिखी गई एक स्वतंत्र reading fixed-length हिस्से का हर
+field, last run time, strings, user और reserved data, हर trigger value (हर trigger type के days, weeks और months
+के साथ) और job signature पढ़ती है। वह `SCHED_*` नाम Task Scheduler के error और success constants की Microsoft
+की सूची से लेती है, जिसमें वही 43 नाम हैं जो Juntei की table में हैं। plaso की Windows 7 test file `wintask.job`
+और `.job` content वाली 17 synthetic files पर वह सभी 3,181 fields में वही values पाती है, और CSV output में वही
+values होती हैं जो JSONL में (792 cells)। `wintask.job` वे values भी देती है जिनकी plaso के tests अपेक्षा करते
+हैं: 2013-08-24 12:42:00.112 पर last run, 2013-07-12 15:42 से शुरू होने वाला बिना end date का एक daily trigger,
+program, parameters और author `Brian`। Synthetic files Windows Vista, 7, 8, 8.1 और 10 के product
+versions, हर field और trigger type, status codes, job signature, unknown versions और values, file के बाहर के
+offsets, file से लंबी strings, file से बड़े trigger counts, 300 triggers और बीच में कटी files को cover करती हैं।
+इन files की 3,000 copies पर, जिनमें random bytes बदले, जोड़े या काटे गए, दोनों readings उन 2,952 copies के
+सभी 280,413 fields पर सहमत होती हैं जिनमें अब भी कोई task है, और Juntei हर copy को बिना रुके पढ़ता है।
+Specification जिस field को trigger array का size कहती है, उसे Juntei triggers की संख्या के रूप में पढ़ता है,
+जैसे Windows उसे लिखता है और plaso उसे पढ़ता है। Compatible license वाली कोई दूसरी सार्वजनिक `.job` files नहीं
+मिलीं (DFIR Artifact Museum में केवल task XML है)।
+
 ## Registry से प्राप्त आर्टिफ़ैक्ट { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) की तुलना

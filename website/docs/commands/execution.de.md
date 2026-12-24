@@ -685,9 +685,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 Ein Datensatz je Aktion jeder Aufgabe (einer bei einer Aufgabe ohne Aktionen), mit dem Befehl oder COM-Handler,
-dem Konto, unter dem die Aktion läuft, den Triggern in Worten, jeder Einstellung und den Registrierungsangaben. Zeiten
-bleiben wie geschrieben, mit ihrem Zeitbezug. Die Zusammenfassung listet auf, was Aufgaben außerhalb von
+dem Konto, unter dem die Aktion läuft, den Triggern in Worten, jeder Einstellung und den Registrierungsangaben. Die
+`.job`-Dateien der Aufgabenplanung 1.0 (`Windows\Tasks\*.job`) füllen dieselben Spalten und ergänzen die letzte
+Ausführungszeit (Ortszeit), den Exit-Code und den Status; ein Konto zeichnen sie nicht auf. Zeiten bleiben wie
+geschrieben, mit ihrem Zeitbezug. Die Zusammenfassung listet die Befehle auf, die Aufgaben außerhalb von
 `\Microsoft\` ausführen. Siehe [Dateien geplanter Aufgaben](../artifacts/scheduled-tasks.md).

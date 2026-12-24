@@ -182,7 +182,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - LNK 捷徑
 - Jump Lists
 - 資源回收筒：已刪除項目的原始路徑、大小、刪除時間與使用者
-- 排程工作檔案（`Windows\System32\Tasks`）：每個工作的動作、帳戶、觸發程序、設定與註冊資訊
+- 排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`）：每個工作的動作、帳戶、觸發程序、設定與註冊資訊，以及 `.job` 檔案的上次執行
 - RDP 點陣圖快取：使用者看過的遠端畫面圖塊，以及每個快取檔案的
   拼貼圖
 - AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔：連線、工作階段要求、遠端 ID 與位址、驗證、檔案傳輸、命令與工作階段結束
@@ -410,7 +410,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
 | `NetworkActivity` | CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知 |
 | `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則 |
-| `Persistence` | 開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks`） |
+| `Persistence` | 開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
 | `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
 | `Registry` | 一般的登錄區機碼與值，包括復原的記錄 |
 | `SecurityProducts` | Defender 偵測歷程記錄；Defender 隔離中繼資料與選擇性擷取的內容；安全性設定（Defender、UAC、認證保護、RDP、防火牆、記錄） |

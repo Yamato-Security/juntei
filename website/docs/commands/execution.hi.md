@@ -684,9 +684,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 हर task के हर action के लिए एक record (बिना actions वाले task के लिए एक), जिसमें command या COM handler,
-वह account जिससे वह चलता है, शब्दों में triggers, हर setting और registration details होती हैं। समय जैसे लिखे हैं
-वैसे ही रहते हैं, अपने time zone आधार के साथ। सारांश बताता है कि `\Microsoft\` के बाहर के tasks क्या चलाते हैं।
+वह account जिससे वह चलता है, शब्दों में triggers, हर setting और registration details होती हैं। Task Scheduler
+1.0 की `.job` files (`Windows\Tasks\*.job`) यही columns भरती हैं और last run time (local time), exit code और
+status जोड़ती हैं; वे कोई account दर्ज नहीं करतीं। समय जैसे लिखे हैं वैसे ही रहते हैं, अपने time zone आधार के
+साथ। सारांश उन commands की सूची देता है जिन्हें `\Microsoft\` के बाहर के tasks चलाते हैं।
 [शेड्यूल्ड टास्क फ़ाइलें](../artifacts/scheduled-tasks.md) देखें।

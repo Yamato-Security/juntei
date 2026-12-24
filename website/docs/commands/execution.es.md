@@ -683,9 +683,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 Un registro por cada acción de cada tarea (uno para una tarea sin acciones), con el comando o el controlador COM, la
 cuenta con la que se ejecuta, los desencadenadores descritos con palabras, cada opción de configuración y los datos
-de registro. Las horas se conservan tal como están escritas, con su referencia horaria. El resumen enumera lo que
+de registro. Los archivos `.job` del Programador de tareas 1.0 (`Windows\Tasks\*.job`) rellenan las mismas columnas
+y añaden la última hora de ejecución (en hora local), el código de salida y el estado; no registran ninguna cuenta.
+Las horas se conservan tal como están escritas, con su referencia horaria. El resumen enumera los comandos que
 ejecutan las tareas fuera de `\Microsoft\`. Consulte [Archivos de tareas programadas](../artifacts/scheduled-tasks.md).

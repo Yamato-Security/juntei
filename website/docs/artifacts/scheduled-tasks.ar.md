@@ -24,22 +24,45 @@
 - **`Actions`**: ما تشغّله المهمة: برامج مع وسيطاتها ومجلد العمل، ومعالجات COM (معرّف فئة وبيانات)، وفي الأنظمة
   القديمة، رسائل بريد إلكتروني ومربعات رسائل.
 
+كما يكتب Windows Vista والإصدارات الأحدث ملف `.job` ثنائيًا داخل `C:\Windows\Tasks`، إلى جانب ملف XML
+للمهمة، لكل مهمة سُجّلت عبر واجهة Task Scheduler 1.0 الأقدم: بواسطة `at.exe` أو بواسطة برنامج يستخدم الواجهة
+القديمة، مثل برنامج تثبيت قديم أو بعض برامج التحديث. ويحمل الملف اسم المهمة: فالملف `At1.job` هو المهمة `\At1`.
+وتذكر مواصفات التنسيق إصدارات المنتج (product versions) لـ Windows Vista و7 و8 و8.1 و10 ضمن الإصدارات التي
+تكتبه. ويصف القسم 2.4 من
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+من Microsoft هذا التنسيق:
+
+- **قسم ثابت الطول** (68 بايت): إصدار Windows الذي كتب الملف (إصدار المنتج)، وإصدار تنسيق الملف، ومعرّف UUID
+  الخاص بالمهمة، وإزاحات سلاسلها النصية ومشغّلاتها، وإعدادات إعادة المحاولة والخمول، والأولوية، والحد الأقصى لمدة
+  التشغيل، ورمز الخروج والحالة والوقت الخاصة بـ **آخر تشغيل**.
+- **قسم متغير الطول**: عدد النسخ قيد التشغيل، والبرنامج (اسم التطبيق)، ووسيطاته ومجلد عمله، والمؤلف، وتعليق،
+  وبيانات خزّنها البرنامج الذي أنشأ المهمة، وبيانات محجوزة (reserved data، وفيها خطأ آخر بدء)، والمشغّلات، وتوقيع
+  اختياري للمهمة (job signature). وتبدأ المشغّلات المهمة مرة واحدة، أو يوميًا، أو أسبوعيًا، أو شهريًا في تواريخ
+  محددة أو في أيام محددة من الأسبوع، أو عند الخمول، أو عند بدء التشغيل، أو عند تسجيل الدخول، بدءًا من تاريخ بدء
+  ووقت بدء، مع تاريخ انتهاء ومدة وفترة تكرار اختيارية.
+
 <span class="evidence-strength">أفضل استنتاج:</span> سُجّلت على الحاسوب مهمة بهذا التعريف: تعمل هذه الإجراءات
-بهذا الحساب عندما تنطلق هذه المشغّلات. ولا يُظهر الملف ما إذا كانت المهمة قد عملت ولا متى.
+بهذا الحساب عندما تنطلق هذه المشغّلات. ولا يُظهر ملف XML للمهمة ما إذا كانت المهمة قد عملت ولا متى. أما ملف
+`.job` الذي يحمل وقت آخر تشغيل فيُظهر أن خدمة Task Scheduler بدأت المهمة آخر مرة في ذلك الوقت المحلي، بتلك
+الحالة وبرمز الخروج ذاك؛ ولا تُحفظ مرات التشغيل السابقة.
 
 ## الموقع والجمع { #location-and-collection }
 
 ```text
 C:\Windows\System32\Tasks\<folder>\<task name>
+C:\Windows\Tasks\<task name>.job
 ```
 
-اجمع شجرة `Tasks` كاملة مع خلية `SOFTWARE` (إذ يحتفظ مفتاحها `TaskCache` بجانب سجل Windows من كل مهمة
-وبأوقات آخر تشغيل لها) وسجل الأحداث `Microsoft-Windows-TaskScheduler/Operational`. ويقرأ إدخال المجلد
-و`auto-parse` كل ملف تحت كل مجلد `Windows\System32\Tasks`. وعندما يكون مجلد `-d` نفسه باسم `Tasks` (مجلد
-`Tasks` منسوخ)، يُقرأ كل ملف فيه وتبدأ أسماء المهام منه. ويقرأ `-f` ملف مهمة واحدًا أو ملف XML مُصدَّرًا من
-أي مكان؛ وخارج مجلد `Tasks` تُسمّى المهمة بمعرّف URI الخاص بها.
-
-لا يقرأ Juntei بعدُ ملفات `.job` الخاصة بـ Task Scheduler 1.0 في `C:\Windows\Tasks`.
+اجمع شجرة `System32\Tasks` كاملة وملفات `.job` في `Windows\Tasks` مع خلية `SOFTWARE` (إذ يحتفظ مفتاحها
+`TaskCache` بجانب سجل Windows من كل مهمة وبأوقات آخر تشغيل لها) وسجل الأحداث
+`Microsoft-Windows-TaskScheduler/Operational`. ويقرأ إدخال المجلد و`auto-parse` كل ملف تحت كل مجلد
+`Windows\System32\Tasks`، وملفات `.job` الموجودة مباشرةً في كل مجلد `Windows\Tasks`.
+وليس `SA.DAT` (ملف حالة الخدمة) ولا
+`desktop.ini` في `Windows\Tasks` من ملفات المهام. وعندما يكون مجلد `-d` نفسه باسم `Tasks` (مجلد `Tasks`
+منسوخ)، يُقرأ كل ملف فيه وتبدأ أسماء المهام منه؛ وتُقرأ ملفات `.job` الموجودة فيه مباشرةً بوصفها ملفات `.job`.
+ويقرأ `-f` ملف مهمة واحدًا أو ملف `.job` أو ملف XML مُصدَّرًا من أي مكان؛ وخارج مجلد `Tasks` تُسمّى المهمة
+بمعرّف URI الخاص بها، ويُسمّى ملف `.job` باسم ملفه دون `.job` ‏(`\At1`). ويُقرأ كل ملف بحسب محتواه: فملف XML لمهمة حُفظ باسم `.job`
+يُقرأ بوصفه XML، وملف `.job` يحمل اسمًا آخر يُقرأ بوصفه ملف `.job`.
 
 ## تحذيرات للمحلل { #analyst-cautions }
 
@@ -82,14 +105,45 @@ C:\Windows\System32\Tasks\<folder>\<task name>
   `UnknownXML`. أما الملفات التي ليست XML لمهام (ملف فارغ، أو نوع آخر من XML) فتُذكر أسماؤها في الإخراج على
   أنها لم تُقرأ، وتُحصى في الملخص.
 
+وبالنسبة إلى ملفات `.job`:
+
+- **لا يحتفظ ملف `.job` إلا بآخر تشغيل.** يكتب كل تشغيل فوق `LastRunTime` و`ExitCode` و`Status`. وتوجد مرات
+  التشغيل السابقة في سجل أحداث Task Scheduler. والمهمة التي لم تعمل قط ليس لها وقت آخر تشغيل، وحالتها
+  `SCHED_S_TASK_HAS_NOT_RUN`.
+- **وقت آخر تشغيل بالتوقيت المحلي.** وهو قيمة SYSTEMTIME بلا منطقة زمنية: التوقيت المحلي للحاسوب حين كتبته
+  الخدمة. وقيمة `LastRunTimeZone` هي `Local`. تحقّق من المنطقة الزمنية للحاسوب (خلية `SYSTEM`) في ذلك التاريخ
+  قبل تحويله، ومرّر `--assume-offset` إلى `super-timeline`. ويتحقق Juntei من يوم الأسبوع المخزّن مقابل التاريخ
+  ويُبلغ عن أي عدم تطابق.
+- **رمز الخروج يخص آخر تشغيل.** `ExitCode` هو رمز خروج البرنامج عندما ينتهي آخر تشغيل (`SCHED_S_TASK_READY`)؛
+  أما في أثناء التشغيل، أو عندما لم تعمل المهمة قط، فلا يدل على شيء. ويُمرَّر
+  عبر رمز الخروج الخطأُ الذي منع البرنامج من البدء. و`Status` هي حالة المهمة: جاهزة، أو قيد التشغيل، أو معطّلة،
+  أو لم تعمل بعد، أو مُنهاة (أُوقف التشغيل)، أو قيمة `SCHED_S_*` أو `SCHED_E_*` أخرى. ويحمل
+  `JobDetails.StartError` خطأ آخر بدء. وتُعرض القيم التي لها اسم مع اسمها، مثل `SCHED_S_TASK_RUNNING (0x00041301)`.
+- **لا يحتوي ملف `.job` على حساب التشغيل.** تخزّن الخدمة الحساب، لا الملف، لذا يكون `User` فارغًا. و`Author`
+  نص حر يكتبه البرنامج الذي أنشأ المهمة (وكثيرًا ما يكون المستخدم الذي أنشأها). ويحتوي ملف XML
+  للمهمة التي تحمل الاسم نفسه على الحساب.
+- **قد تظهر المهمة نفسها مرتين.** يكون للمهمة المسجّلة عبر واجهة 1.0 ملف
+  `.job` وملف XML معًا. ويحمل السجلان `TaskName` نفسه (`\At1`)؛ ويميّز `Format` بينهما. ويحتوي ملف XML على
+  الحساب وتفاصيل التسجيل، ويحتوي ملف `.job` على آخر تشغيل. ووجود ملف `.job` بلا ملف XML للمهمة، أو العكس، قد
+  يعني أن أحدهما حُذف أو نُسخ إلى الجهاز.
+- **لا يُتحقق من التوقيع.** يمكن أن يوقّع Windows ملف `.job` بتجزئة لمعرّف SID لمالكه ولمعرّف UUID الخاص به
+  ولبرنامجه. ويُحتفظ بالتوقيع في `JobDetails.Signature`، لكن لا يمكن التحقق منه دون مفتاح الحاسوب.
+- **بتات العلامات غير المعرّفة أمر طبيعي.** قد تضبط الملفات التي يكتبها Windows بتات علامات للمهمة لا تسمّيها
+  المواصفات؛ فملف اختبار Windows 7 في plaso يضبط `0x20800000`. ويُحتفظ بها في `Settings.UndefinedFlags`، وليست
+  بحد ذاتها علامة على العبث.
+- **يُتحقق من الإزاحات والأطوال.** يُتحقق من كل إزاحة وكل طول لسلسلة نصية وكل عدد للمشغّلات مقابل الملف. ويحتفظ
+  الملف التالف بما أمكن قراءته: فالسلسلة النصية التي تتجاوز نهاية الملف تحتفظ بجزئها المقروء، ويُعثر على المشغّلات
+  من خلال إزاحتها عندما تتعذر قراءة البيانات التي تسبقها، ولا يُفك ترميز أكثر من 256 مشغّلًا. ويُبلغ `Problems`
+  عن إصدارات المنتج أو الملف وأنواع المشغّلات والأولويات غير المعروفة، ويُقرأ الملف مع ذلك.
+
 ## التحليل باستخدام Juntei { #parse-with-juntei }
 
 ```text
 Usage: juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find Windows\System32\Tasks folders (or read a copied Tasks folder)
-  -f, --file <FILE>      Parse one task file or exported task XML
+  -d, --directory <DIR>  Recursively find Windows\System32\Tasks folders and Windows\Tasks\*.job files (or read a copied Tasks folder)
+  -f, --file <FILE>      Parse one task file, .job file or exported task XML
 
 Output:
   -o, --output <FILE>       Save records
@@ -101,24 +155,29 @@ Output:
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -d evidence/ -t jsonl | jq 'select(.Hidden == true)'
 juntei parse-file scheduled-tasks -f exported-task.xml -t json
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أو `-t json` أو `-t jsonl` دون `-o`، تُكتب السجلات
-إلى stdout. وعند غياب الخيارين، يُعرض ملخص فقط: المهام (مع عدد المعطّل منها والمخفي)، والإجراءات والمشغّلات
-بحسب النوع، والحسابات التي تعمل بها المهام، والمهام التي لا يطابق معرّف URI الخاص بها مسارها، وما تشغّله كل
-مهمة خارج `\Microsoft\`. أضف `-C` لاستبدال ناتج موجود. ولا يُكتب الإخراج أبدًا فوق أحد ملفات الإدخال، حتى
-مع `-C`.
+إلى stdout. وعند غياب الخيارين، يُعرض ملخص فقط: المهام (مع عدد المعطّل منها والمخفي)، والتنسيقات (وعند وجود
+ملفات `.job`، عدد ما يحمل منها وقت آخر تشغيل)، والإجراءات والمشغّلات بحسب النوع، والحسابات التي تعمل بها المهام،
+والمهام التي لا يطابق معرّف URI الخاص بها مسارها، وما تشغّله كل مهمة خارج `\Microsoft\` (مع آخر تشغيل لملف
+`.job`). أضف `-C` لاستبدال ناتج موجود. ولا يُكتب الإخراج أبدًا فوق أحد ملفات الإدخال، حتى مع `-C`.
 
 يكتب Juntei **سجلًا واحدًا لكل إجراء**، مهمةً بعد مهمة بترتيب المسارات. فالمهمة ذات الإجراءات الثلاثة تعطي
 ثلاثة سجلات، والمهمة التي لا إجراءات لها تعطي سجلًا واحدًا مع ذلك. ويحمل كل سجل المهمة كاملة، لذا فإن تصفية
 السجلات بحسب أمر أو حساب أو إعداد تجد المهمة دون ربط (join)، وتتوافق الصفوف مع صفوف TaskCache. وتأتي
 المشغّلات في `Triggers` على هيئة جمل، مثل
 `Every 2 weeks on Monday and Friday from 2024-03-04T22:30:00-05:00` أو
-`At logon of any user, delay 30 seconds`، وكاملةً في `TriggerDetails`.
+`At logon of any user, delay 30 seconds`، وكاملةً في `TriggerDetails`. ويحمل ملف `.job` برنامجًا واحدًا،
+لذا يعطي سجلًا واحدًا: اسم التطبيق فيه هو `Command`، ووسيطاته هي `Args`، وتعليقه هو `Description`، وتُكتب
+مشغّلاته بالكلمات نفسها التي تُكتب بها مشغّلات ملفات XML للمهام
+(`Every 3 days from 2024-03-05T09:00:00 (local time)`).
 
 القراءة محدودة: لا تُقرأ الملفات الأكبر من 8 MiB، ويُقرأ الملف حتى 65,536 عنصرًا، وبعمق 128 مستوى، وحتى 256
 من كلٍّ من المشغّلات والإجراءات والكيانات الأمنية، و256 عنصرًا غير معروف بطول يصل إلى 16,384 محرفًا لكل
 منها. ولا يُستخدم تعريف نوع المستند (document type declaration)، ولا تُوسَّع كيانات XML ‏(entities) أبدًا.
+ويُقرأ ملف `.job` حتى 256 مشغّلًا و4,096 بايت من البيانات التي تليها.
 
 ## حقول الإخراج { #output-fields }
 
@@ -126,37 +185,42 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 |---|---|
 | `RegistrationDate` | `RegistrationInfo/Date` كما كُتب. فارغ عندما لا يكون للمهمة تاريخ تسجيل. ليس وقتًا من نظام الملفات، وليس دليلًا على وقت إنشاء المهمة. |
 | `RegistrationTimeZone` | أساس التاريخ: `Local` (بلا إزاحة؛ التوقيت المحلي للحاسوب)، أو `UTC`، أو الإزاحة (`+09:00`). فارغ عندما لا تكون القيمة تاريخًا. |
-| `TaskName` | مسار المهمة تحت مجلد `Tasks` ‏(`\Microsoft\Windows\Defrag\ScheduledDefrag`). وخارج مجلد `Tasks`، معرّف URI الخاص بها (أو اسم الملف إن لم يكن لها URI). |
-| `Enabled`، `Hidden` | `Settings/Enabled` و`Settings/Hidden` الخاصان بالمهمة، مع القيم الافتراضية في المخطط (ممكّنة، وغير مخفية) عندما لا يذكرهما الملف. فارغ عندما لا تكون القيمة true أو false. |
+| `LastRunTime` | آخر تشغيل لملف `.job` كما كُتب (`2024-03-05T09:14:22.123`)، بالتوقيت المحلي للحاسوب. فارغ عندما لم تعمل المهمة، ولملفات XML للمهام، وعندما لا تكون القيمة تاريخًا ووقتًا (القيم الخام في `JobDetails.LastRunSystemTime`). |
+| `LastRunTimeZone` | `Local` عند وجود وقت آخر تشغيل. |
+| `TaskName` | مسار المهمة تحت مجلد `Tasks` ‏(`\Microsoft\Windows\Defrag\ScheduledDefrag`)، أو اسم ملف `.job` دون `.job` ‏(`\At1`). وخارج مجلد `Tasks`، معرّف URI لملف XML للمهمة (أو اسم الملف إن لم يكن له URI). |
+| `Enabled`، `Hidden` | `Settings/Enabled` و`Settings/Hidden` الخاصان بالمهمة، مع القيم الافتراضية في المخطط (ممكّنة، وغير مخفية) عندما لا يذكرهما الملف؛ ولملف `.job`، علامتا `TASK_FLAG_DISABLED` و`TASK_FLAG_HIDDEN` فيه. فارغ عندما لا تكون القيمة true أو false. |
 | `ActionIndex` | موضع الإجراء في المهمة، بدءًا من 0. فارغ للمهمة التي لا إجراءات لها. |
 | `ActionCount` | عدد إجراءات المهمة. |
 | `ActionType` | `Exec` أو `ComHandler` أو `SendEmail` أو `ShowMessage` (ولا يظهر اسم آخر إلا في ملف تالف أو مختلَق، ويُبلغ عنه `Problems`). |
-| `Command`، `Args`، `WorkingDirectory` | أمر إجراء البرنامج ووسيطاته ومجلد عمله، كما كُتبت: لا تُوسَّع متغيرات البيئة. |
+| `Command`، `Args`، `WorkingDirectory` | أمر إجراء البرنامج ووسيطاته ومجلد عمله (اسم التطبيق في ملف `.job` ووسيطاته ومجلد عمله)، كما كُتبت: لا تُوسَّع متغيرات البيئة. |
 | `COM-ClassID` | معرّف فئة معالج COM. |
 | `ActionData` | بيانات معالج COM (نص XML الخاص بها كما كُتب عندما تحتوي على عناصر)، أو `From -> To: Subject` للبريد الإلكتروني، أو `Title: Body` للرسالة. |
-| `User` | الحساب الذي تعمل به الإجراءات، مع تسمية معرّفات SID المعروفة. |
+| `User` | الحساب الذي تعمل به الإجراءات، مع تسمية معرّفات SID المعروفة. فارغ لملف `.job`، إذ لا يسجّله. |
 | `UserSource` | `Principal UserId` أو `Principal GroupId`. |
 | `LogonType`، `RunLevel` | نوع تسجيل الدخول للكيان الأمني (`InteractiveToken`، `Password`، `S4U`، …) ومستوى امتيازاته (`LeastPrivilege` أو `HighestAvailable`). |
-| `Triggers` | كل مشغّل بالكلمات، بترتيب الملف. وتُعلَّم الحدود التي لا إزاحة لها بـ `(local time)`. |
-| `Author`، `Description`، `URI` | تفاصيل التسجيل كما كُتبت. |
+| `Triggers` | كل مشغّل بالكلمات، بترتيب الملف. وتُعلَّم الحدود التي لا إزاحة لها بـ `(local time)`، وكذلك كل تواريخ ملف `.job`. |
+| `ExitCode` | رمز خروج آخر تشغيل لملف `.job`، بالنظام السداسي عشري، مع اسمه عندما يكون قيمة `SCHED_*`. |
+| `Status` | حالة ملف `.job`: `SCHED_S_TASK_READY (0x00041300)` أو `SCHED_S_TASK_RUNNING` أو `SCHED_S_TASK_HAS_NOT_RUN` أو `SCHED_S_TASK_DISABLED` أو `SCHED_S_TASK_TERMINATED` أو قيمة أخرى. |
+| `Author`، `Description`، `URI` | تفاصيل التسجيل كما كُتبت (مؤلف ملف `.job` وتعليقه؛ ولا URI له). |
 | `PathMatchesURI` | ما إذا كان معرّف URI هو مسار المهمة (مع تجاهل الشرطة المائلة العكسية في البداية وحالة الأحرف). فارغ مع `-f` خارج مجلد `Tasks` أو عند غياب URI. |
 | `TaskSource`، `TaskVersion`، `Documentation` | `RegistrationInfo/Source` و`Version` و`Documentation`. |
 | `SecurityDescriptor` | `RegistrationInfo/SecurityDescriptor`، وهو سلسلة SDDL كما كُتبت. |
 | `Context` | معرّف الكيان الأمني الذي يسمّيه `Context` الخاص بالإجراءات. |
 | `UserID`، `GroupID` | `UserId` و`GroupId` لذلك الكيان الأمني كما كُتبا. |
-| `Settings` | كل إعداد كما كُتب (`"true"`، `"PT72H"`)، والإعدادات المتداخلة (`IdleSettings`، `NetworkSettings`، `RestartOnFailure`، `MaintenanceSettings`) بوصفها كائنات. |
-| `TriggerDetails` | كائن واحد لكل مشغّل: `Type` و`ID` وكل قيمة كما كُتبت، و`StartBoundaryTimeZone` و`EndBoundaryTimeZone`، والجداول الزمنية، والتكرار، و`Subscription` و`ValueQueries` لمشغّل الأحداث. ويأتي `UserID` مع اسمه في `User`. |
+| `Settings` | كل إعداد كما كُتب (`"true"`، `"PT72H"`)، والإعدادات المتداخلة (`IdleSettings`، `NetworkSettings`، `RestartOnFailure`، `MaintenanceSettings`) بوصفها كائنات. ولملف `.job`: `ErrorRetryCount` و`ErrorRetryIntervalMinutes` و`IdleDeadlineMinutes` و`IdleWaitMinutes` و`Priority` (فئة الأولوية) و`MaximumRunTimeMilliseconds` و`Flags` مع `FlagNames` و`UndefinedFlags`. |
+| `TriggerDetails` | كائن واحد لكل مشغّل: `Type` و`ID` وكل قيمة كما كُتبت، و`StartBoundaryTimeZone` و`EndBoundaryTimeZone`، والجداول الزمنية، والتكرار، و`Subscription` و`ValueQueries` لمشغّل الأحداث. ويأتي `UserID` مع اسمه في `User`. ولملف `.job`: `Type` ‏(`ONCE`، `DAILY`، `WEEKLY`، `MONTHLYDATE`، `MONTHLYDOW`، `EVENT_ON_IDLE`، `EVENT_AT_SYSTEMSTART`، `EVENT_AT_LOGON`)، و`BeginDate`، و`StartTime`، و`EndDate`، و`DurationMinutes`، و`IntervalMinutes`، و`Flags` مع `FlagNames`، وقيم نوع المشغّل `DaysInterval` و`WeeksInterval` و`DaysOfWeek` و`DaysOfMonth` و`WhichWeek` و`Months`، وقيم `TriggerSpecific` الخام، و`TriggerSize`. |
 | `PrincipalDetails` | كائن واحد لكل كيان أمني، مع كل قيمة والاسم في `User` أو `Group`. |
 | `ActionDetails` | كل قيم إجراء السجل (بما فيها `HeaderFields` و`Attachments` للبريد الإلكتروني). |
-| `TaskData` | العنصر `Data` الخاص بالمهمة نفسها. |
+| `TaskData` | العنصر `Data` الخاص بالمهمة نفسها، أو بيانات المستخدم في ملف `.job` بالنظام السداسي عشري. |
+| `JobDetails` | بقية ملف `.job`: `ProductVersion` و`ProductName` (إصدار Windows الذي كتبه)، و`FileVersion`، و`UUID`، و`ApplicationNameOffset`، و`TriggerOffset`، و`LastRunSystemTime` (الحقول الخام)، و`RunningInstanceCount`، و`UserDataSize`، و`ReservedDataSize` مع `StartError` و`TaskFlags`، و`TriggerCount`، و`Signature`، والبيانات التي تلي المشغّلات. فارغ لملفات XML للمهام. |
 | `UnknownXML` | العناصر والسمات غير الموجودة في المخطط، أو الموجودة في مساحة أسماء أخرى، كما كُتبت، مع موضعها (`Task/Settings: <Shiny>true</Shiny>`). |
-| `Format`، `FormatVersion` | `XML` والسمة `version` للعنصر `<Task>`: إصدار المخطط الذي حُفظت المهمة له. |
+| `Format`، `FormatVersion` | `XML` والسمة `version` للعنصر `<Task>` (إصدار المخطط الذي حُفظت المهمة له)، أو `JOB` وإصدار تنسيق ملف `.job` ‏(`1`). |
 | `SourceFile` | ملف المهمة، نسبةً إلى مجلد الإدخال (أو اسمه مع `-f`). |
-| `Problems` | أخطاء XML وموضع توقف القراءة، والقيم التي ليست تواريخ أو قيمًا منطقية، والأوامر أو معرّفات الفئات المفقودة، و`Context` لا يسمّي أي كيان أمني، ووجود أكثر من كيان أمني، والنص الذي ليس UTF-16 أو UTF-8 صالحًا. لا تُخفِها. |
+| `Problems` | أخطاء XML وموضع توقف القراءة، والقيم التي ليست تواريخ أو قيمًا منطقية، والأوامر أو معرّفات الفئات المفقودة، و`Context` لا يسمّي أي كيان أمني، ووجود أكثر من كيان أمني، والنص الذي ليس UTF-16 أو UTF-8 صالحًا. ولملف `.job`: الإزاحات والأطوال والأعداد التي لا تتسع لها حدود الملف، والإصدارات والأولويات وأنواع المشغّلات غير المعروفة، والتواريخ والأوقات غير الصالحة، والبيانات التي تلي المشغّلات ولا تكون توقيعًا. لا تُخفِها. |
 
 وفي CSV تُضم قوائم النصوص بالفاصل `; `، وتكون التفاصيل JSON مضغوطًا. وتحتفظ JSON وJSONL بالحقول نفسها:
 `Enabled` و`Hidden` و`PathMatchesURI` قيم منطقية، و`ActionIndex` و`ActionCount` أرقام، و`Triggers`
-و`UnknownXML` و`Problems` قوائم، والتفاصيل كائنات وقوائم، والقيم الفارغة `null`.
+و`UnknownXML` و`Problems` قوائم، والتفاصيل (بما فيها `JobDetails`) كائنات وقوائم، والقيم الفارغة `null`.
 
 ## سلوك الجدول الزمني { #timeline-behavior }
 
@@ -164,8 +228,11 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 الجدول الزمني المدمج `-j`. وينشئ `super-timeline` حدثًا واحدًا لكل إجراء عند `RegistrationDate` الخاص
 بمهمته، هو `Scheduled task registration date (as written in the task)`، مع اسم المهمة بوصفه المسار،
 والحساب بوصفه المستخدم، والأمر أو معرّف الفئة في التفاصيل. والتاريخ الذي لا إزاحة له توقيت محلي ويحتاج إلى
-`--assume-offset`. وتبقى المهمة التي لا تاريخ تسجيل لها في الإخراج المحلل فقط. ولا تصبح حدود المشغّلات
-أحداثًا أبدًا: فهي جداول زمنية، لا أشياء حدثت.
+`--assume-offset`. وتصبح مهمة ملف `.job` حدثًا عند `LastRunTime` الخاص بها، هو
+`Scheduled task last recorded run (.job file)`، مع الأمر ورمز الخروج والحالة في التفاصيل: أي تشغيل سجّلته خدمة
+Task Scheduler، وآخر تشغيل فقط. وهو بالتوقيت المحلي دائمًا، لذا يحتاج إلى `--assume-offset`. وتبقى المهمة التي
+لا تحمل أيًّا من الوقتين في الإخراج المحلل فقط. ولا تصبح حدود المشغّلات وتواريخها أحداثًا أبدًا: فهي جداول زمنية،
+لا أشياء حدثت.
 
 ## استراتيجية التحقيق { #investigation-strategy }
 
@@ -181,6 +248,8 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
    فيه.
 5. اربط اسم المهمة بأحداث Security من 4698 إلى 4702، وبأحداث Task Scheduler ‏106 (التسجيل)، و140
    (التحديث)، و141 (الحذف)، و200 و201 (بدء الإجراء واكتماله)، وبـ Prefetch وأحداث إنشاء العمليات الخاصة بالأمر.
+6. يدل ملف `.job` على مهمة سُجّلت عبر الواجهة القديمة (مهمة `at` أو برنامج تثبيت قديم)؛ فقارنه بملف XML
+   للمهمة ذات `TaskName` نفسه.
 
 ## الإصدارات المختبرة { #tested-versions }
 
@@ -189,12 +258,21 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 البايتات، وUTF-8، والحشو، والعناصر غير المعروفة، والملفات التالفة. وتجد قراءة مستقلة باستخدام ElementTree
 في Python القيم نفسها في الملفات العامة الـ 204 جميعها.
 
+ملفات `.job`: ملف Windows 7 في بيانات اختبار plaso ‏(`wintask.job`)، وملفات اصطناعية كُتبت من المواصفات بإصدارات
+المنتج لـ Windows Vista و7 و8 و8.1 و10، تغطي كل حقل، وكل نوع من المشغّلات، ورموز الحالة، وتوقيع المهمة،
+والملفات التالفة. وتجد قراءة مستقلة باستخدام الوحدة `struct` في Python القيم نفسها فيها جميعًا، ويعطي `wintask.job`
+القيم التي تتوقعها اختبارات plaso. ولم يُعثر على ملفات `.job` عامة أخرى بترخيص متوافق، لذا لم تُختبر ملفات كتبها
+Windows Vista و8 و8.1 و10.
+
 ## مزيد من التفاصيل { #further-details }
 
 - [ذاكرة التخزين المؤقت لجدولة المهام](taskcache.md): جانب سجل Windows من كل مهمة، مع أوقات آخر تشغيل
 - [Persistence Hunter](../commands/persistence-hunter.md): يمنح إجراءات المهام درجات إلى جانب آليات
   الاستمرارية الأخرى
 - [Microsoft: مخطط Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-schema)
+- [Microsoft: ‏MS-TSCH، القسم 2.4، تنسيق ملف .JOB](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+- [Microsoft: ثوابت الأخطاء والنجاح في Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-error-and-success-constants)
+- [plaso: محلل ملفات المهام (job) في Windows Task Scheduler](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/winjob.py)
 - [Microsoft: ‏schtasks](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks)
 - [MITRE ATT&CK T1053.005 Scheduled Task](https://attack.mitre.org/techniques/T1053/005/)
 - [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum)

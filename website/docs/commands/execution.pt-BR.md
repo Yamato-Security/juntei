@@ -684,9 +684,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 Um registro por ação de cada tarefa (um só para uma tarefa sem ações), com o comando ou o manipulador
 COM, a conta com que ela é executada, os gatilhos por extenso, todas as configurações e os detalhes de
-registro. Os horários ficam como foram gravados, com a base de fuso horário de cada um. O resumo lista o que
-executam as tarefas fora de `\Microsoft\`. Consulte [Arquivos de tarefas agendadas](../artifacts/scheduled-tasks.md).
+registro. Os arquivos `.job` do Agendador de Tarefas 1.0 (`Windows\Tasks\*.job`) preenchem as mesmas colunas e
+acrescentam o horário da última execução (horário local), o código de saída e o status; eles não registram uma
+conta. Os horários ficam como foram gravados, com a base de fuso horário de cada um. O resumo lista os comandos que
+as tarefas fora de `\Microsoft\` executam. Consulte [Arquivos de tarefas agendadas](../artifacts/scheduled-tasks.md).

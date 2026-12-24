@@ -684,10 +684,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 task တစ်ခုစီ၏ action တစ်ခုလျှင် record တစ်ခု (action မပါသော task အတွက် တစ်ခု) ကို command သို့မဟုတ် COM handler၊
 ၎င်းကို run သည့် account၊ စကားလုံးဖြင့် ဖော်ပြထားသော trigger များ၊ setting တိုင်းနှင့် မှတ်ပုံတင်မှု အသေးစိတ်များနှင့်အတူ
-ရေးသည်။ အချိန်များကို ၎င်းတို့၏ time zone အခြေခံနှင့်အတူ ရေးထားသည့်အတိုင်း ထားသည်။ `\Microsoft\` အပြင်ဘက်ရှိ
-task များက run သည့်အရာကို အနှစ်ချုပ်တွင် စာရင်းပြုစုသည်။ [Scheduled task ဖိုင်များ](../artifacts/scheduled-tasks.md)
-ကို ကြည့်ပါ။
+ရေးသည်။ Task Scheduler 1.0 `.job` ဖိုင်များ (`Windows\Tasks\*.job`) သည် တူညီသော column များကို ဖြည့်ပြီး နောက်ဆုံး
+run ချိန် (local time)၊ exit code နှင့် status ကို ထပ်ထည့်သည်။ ၎င်းတို့တွင် account ကို မှတ်တမ်းမတင်ပါ။ အချိန်များကို
+၎င်းတို့၏ time zone အခြေခံနှင့်အတူ ရေးထားသည့်အတိုင်း ထားသည်။ `\Microsoft\` အပြင်ဘက်ရှိ task များက run သည့်
+command များကို အနှစ်ချုပ်တွင် စာရင်းပြုစုသည်။ [Scheduled task ဖိုင်များ](../artifacts/scheduled-tasks.md) ကို ကြည့်ပါ။

@@ -664,6 +664,7 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
-各タスクのアクションごとに 1 つのレコード (アクションのないタスクでは 1 つ) を出力します。各レコードには、コマンドまたは COM ハンドラー、タスクを実行するアカウント、文章で表したトリガー、すべての設定、登録情報が含まれます。時刻は書かれたままで、どのタイムゾーンを基準にしているかも示します。概要には、`\Microsoft\` 以外のタスクが実行するものが表示されます。[スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) を参照してください。
+各タスクのアクションごとに 1 つのレコード (アクションのないタスクでは 1 つ) を出力します。各レコードには、コマンドまたは COM ハンドラー、タスクを実行するアカウント、文章で表したトリガー、すべての設定、登録情報が含まれます。タスク スケジューラ 1.0 の `.job` ファイル (`Windows\Tasks\*.job`) も同じ列を埋め、最終実行時刻 (ローカル時刻)、終了コード、状態を加えます。これらのファイルにはアカウントは記録されません。時刻は書かれたままで、どのタイムゾーンを基準にしているかも示します。概要には、`\Microsoft\` 以外のタスクが実行するコマンドが表示されます。[スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) を参照してください。

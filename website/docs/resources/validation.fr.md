@@ -328,6 +328,27 @@ tous les types de déclencheurs et d'actions, tous les paramètres, l'UTF-16 dan
 remplissage, les éléments inconnus et les fichiers endommagés ; ElementTree refuse les fichiers endommagés, si bien
 que les tests vérifient ce que Juntei en conserve.
 
+Les fichiers `.job` du Planificateur de tâches 1.0 sont lus selon la section 2.4 de
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+de Microsoft, avec le parseur `winjob` de plaso comme seconde référence. Une lecture indépendante, écrite pour la
+comparaison avec le module `struct` de Python à partir de la seule spécification, lit tous les champs de la section de
+longueur fixe, la dernière heure d'exécution, les chaînes, les données utilisateur et réservées, toutes les valeurs des
+déclencheurs (avec les jours, semaines et mois de chaque type de déclencheur) et la signature de la tâche. Elle reprend
+les noms `SCHED_*` de la liste des constantes d'erreur et de succès du Planificateur de tâches de Microsoft, qui
+contient les mêmes 43 noms que la table de Juntei. Sur le fichier de test Windows 7 de plaso, `wintask.job`, et les 17
+fichiers synthétiques au contenu `.job`, elle trouve les mêmes valeurs dans les 3 181 champs, et la sortie CSV contient
+les mêmes valeurs que la sortie JSONL (792 cellules). `wintask.job` donne aussi les valeurs qu'attendent les tests de
+plaso : la dernière exécution le 2013-08-24 12:42:00.112, un déclencheur quotidien à partir du 2013-07-12 15:42 sans
+date de fin, le programme, les paramètres et l'auteur `Brian`. Les fichiers synthétiques couvrent les versions de
+produit de Windows Vista, 7, 8, 8.1 et 10, tous les champs et types de déclencheurs, les codes d'état, la
+signature de la tâche, des versions et des valeurs inconnues, des décalages hors du fichier, des chaînes plus longues
+que le fichier, des nombres de déclencheurs qui dépassent la taille du fichier, 300 déclencheurs et des fichiers
+tronqués. Sur 3 000 copies de ces fichiers dont des octets aléatoires ont été modifiés, insérés ou coupés, les deux
+lectures concordent sur les 280 413 champs des 2 952 copies qui contiennent encore une tâche, et Juntei lit chaque copie
+sans s'arrêter. Juntei lit le champ que la spécification appelle la taille du tableau des déclencheurs comme un nombre
+de déclencheurs, comme Windows l'écrit et comme plaso le lit. Aucun autre fichier `.job` public sous une licence
+compatible n'a été trouvé (le DFIR Artifact Museum ne contient que du XML de tâches).
+
 ## Artefacts issus du Registre { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) est comparé à

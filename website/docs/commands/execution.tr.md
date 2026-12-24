@@ -683,9 +683,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 Her görevin her eylemi için bir kayıt yazılır (eylemi olmayan bir görev için de bir kayıt); kayıt, komutu veya COM
 işleyicisini, görevin çalıştığı hesabı, sözcüklerle yazılmış tetikleyicileri, tüm ayarları ve kayıt ayrıntılarını
-içerir. Zamanlar, saat dilimi dayanaklarıyla birlikte yazıldığı gibi kalır. Özet, `\Microsoft\` dışındaki görevlerin
-ne çalıştırdığını listeler. Bkz. [Zamanlanmış Görev Dosyaları](../artifacts/scheduled-tasks.md).
+içerir. Görev Zamanlayıcı 1.0 `.job` dosyaları (`Windows\Tasks\*.job`) aynı sütunları doldurur ve son çalıştırma
+zamanını (yerel saat), çıkış kodunu ve durumu ekler; bu dosyalar hesap kaydetmez. Zamanlar, saat dilimi
+dayanaklarıyla birlikte yazıldığı gibi kalır. Özet, `\Microsoft\` dışındaki görevlerin çalıştırdığı komutları
+listeler. Bkz. [Zamanlanmış Görev Dosyaları](../artifacts/scheduled-tasks.md).
