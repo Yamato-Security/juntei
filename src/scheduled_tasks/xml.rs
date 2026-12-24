@@ -1070,8 +1070,11 @@ impl Reader<'_> {
     }
 
     fn settings(&mut self, e: &Element, task: &mut Task) {
-        const SIMPLE: [&str; 18] = [
+        // Compatibility isn't in the published schema, but Windows 7 writes it in some of
+        // its own tasks (Windows Parental Controls and HotStart).
+        const SIMPLE: [&str; 19] = [
             "AllowStartOnDemand",
+            "Compatibility",
             "MultipleInstancesPolicy",
             "DisallowStartIfOnBatteries",
             "StopIfGoingOnBatteries",
@@ -1805,7 +1808,7 @@ mod tests {
     }
 
     #[test]
-    fn bomless_utf16_with_leading_whitespace() {
+    fn bomless_utf16_with_leading_whitespace_and_compatibility_setting() {
         let xml = "\r\n  <Task><Settings><Compatibility>TaskSchedulerV2</Compatibility></Settings><Actions><Exec><Command>日本語</Command></Exec></Actions></Task>";
         for bytes in [
             xml.encode_utf16()
@@ -1815,13 +1818,10 @@ mod tests {
         ] {
             let task = read(&bytes).unwrap();
             assert_eq!(task.actions[0].command.as_deref(), Some("日本語"));
-            // Some Windows 7 tasks contain Compatibility, even alongside Task/@version.
-            // It isn't in the published schema, so keep its exact XML without interpreting it.
-            assert!(!task.settings.contains_key("Compatibility"));
-            assert_eq!(
-                task.unknown,
-                ["Task/Settings: <Compatibility>TaskSchedulerV2</Compatibility>"]
-            );
+            // Windows 7 writes Compatibility in some of its own tasks, even alongside
+            // Task/@version, so it isn't reported as XML the schema doesn't have.
+            assert_eq!(task.settings["Compatibility"], "TaskSchedulerV2");
+            assert!(task.unknown.is_empty());
         }
     }
 
