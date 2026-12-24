@@ -306,7 +306,7 @@ fn file_source(path: &Path) -> Source {
     Source {
         name: match folder {
             Some(folder) => Some(task_name(&full, folder)),
-            None => job.then(|| job_task_name(&file)),
+            None => in_job_folder(&full).then(|| job_task_name(&file)),
         },
         shown: file,
         path: path.to_path_buf(),
@@ -361,11 +361,7 @@ fn read_source(source: &Source) -> Result<Task, Skip> {
     }
     // A `.job` file holding task XML is read as XML, and a file of a Tasks folder holding a
     // `.job` file's binary data is read as one.
-    let as_job = if source.job {
-        !looks_like_xml(&data)
-    } else {
-        job::looks_like_job(&data)
-    };
+    let as_job = !looks_like_xml(&data) && (source.job || job::looks_like_job(&data));
     let read = if as_job { job::read } else { xml::read };
     let mut task = read(&data).map_err(Skip::NotTask)?;
     task.check_context();
@@ -599,8 +595,16 @@ fn rows<'a>(source: &'a Source, task: &'a Task) -> Vec<Row<'a>> {
         .or(task.uri.as_deref())
         .map(Cow::Borrowed)
         .unwrap_or_else(|| {
-            let file = source.path.file_name().unwrap_or_default();
-            Cow::Owned(format!("\\{}", file.to_string_lossy()))
+            let file = source
+                .path
+                .file_name()
+                .unwrap_or_default()
+                .to_string_lossy();
+            if task.format == "JOB" && is_job_name(&file) {
+                Cow::Owned(job_task_name(&file))
+            } else {
+                Cow::Owned(format!("\\{file}"))
+            }
         });
     let path_matches_uri = source.name.as_ref().zip(task.uri.as_ref()).map(|(n, u)| {
         n.trim_start_matches('\\')

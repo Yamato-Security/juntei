@@ -258,6 +258,8 @@ fn minutes(value: u32) -> String {
 
 struct Reader<'d> {
     data: &'d [u8],
+    /// An intact trigger table bounds the variable-length fields.
+    fields_end: usize,
     problems: Vec<String>,
 }
 
@@ -267,7 +269,8 @@ impl<'d> Reader<'d> {
     /// end of the file, when the text read up to the end is kept). The text ends at the first
     /// NUL character.
     fn string(&mut self, at: usize, name: &str) -> (Option<String>, Option<usize>) {
-        let Some(count) = le16(self.data, at) else {
+        let fields = &self.data[..self.fields_end];
+        let Some(count) = le16(fields, at) else {
             self.problems
                 .push(format!("The file ends before the length of the {name}"));
             return (None, None);
@@ -277,7 +280,7 @@ impl<'d> Reader<'d> {
         }
         let start = at + 2;
         let end = start + usize::from(count) * 2;
-        let available = &self.data[start.min(self.data.len())..end.min(self.data.len())];
+        let available = &fields[start..end.min(fields.len())];
         let units: Vec<u16> = available
             .as_chunks::<2>()
             .0
@@ -299,9 +302,14 @@ impl<'d> Reader<'d> {
                 "The {name} is not valid UTF-16; U+FFFD replaces the invalid parts"
             ));
         }
-        if end > self.data.len() {
+        if end > fields.len() {
+            let boundary = if end > self.data.len() {
+                "the end of the file"
+            } else {
+                "the start of the triggers"
+            };
             self.problems.push(format!(
-                "The {name} is {count} characters long, which runs past the end of the file; \
+                "The {name} is {count} characters long, which runs past {boundary}; \
                  its first {} characters were kept",
                 text.chars().count()
             ));
@@ -323,17 +331,23 @@ impl<'d> Reader<'d> {
     /// (those before the end of the file) and the offset after it (`None` when it runs past the
     /// end).
     fn block(&mut self, at: usize, name: &str) -> Option<(u16, &'d [u8], Option<usize>)> {
-        let Some(size) = le16(self.data, at) else {
+        let fields = &self.data[..self.fields_end];
+        let Some(size) = le16(fields, at) else {
             self.problems
                 .push(format!("The file ends before the {name} size"));
             return None;
         };
         let start = at + 2;
         let end = start + usize::from(size);
-        let bytes = &self.data[start.min(self.data.len())..end.min(self.data.len())];
-        if end > self.data.len() {
+        let bytes = &fields[start..end.min(fields.len())];
+        if end > fields.len() {
+            let boundary = if end > self.data.len() {
+                "the end of the file"
+            } else {
+                "the start of the triggers"
+            };
             self.problems.push(format!(
-                "The {name} size ({size} bytes) runs past the end of the file; {} bytes were kept",
+                "The {name} size ({size} bytes) runs past {boundary}; {} bytes were kept",
                 bytes.len()
             ));
             return Some((size, bytes, None));
@@ -533,16 +547,49 @@ impl<'d> Reader<'d> {
     }
 }
 
-/// Whether `data` starts as a `.job` file does: file version 1 and a product version that Windows
-/// Vista and later write, with room for the fixed-length section.
-pub(super) fn looks_like_job(data: &[u8]) -> bool {
-    data.len() >= FIXED_SIZE
-        && le16(data, 2) == Some(1)
-        && le16(data, 0).is_some_and(|v| PRODUCTS.iter().any(|(p, _)| *p == v))
+/// Walk five UTF-16 string lengths and two byte counts without decoding them.
+/// Their end provides an independent check on both offsets in the header.
+fn after_fields(data: &[u8], mut at: usize) -> Option<usize> {
+    for width in [2, 2, 2, 2, 2, 1, 1] {
+        at += 2 + usize::from(le16(data, at)?) * width;
+    }
+    (at <= data.len()).then_some(at)
 }
 
-/// Read a `.job` file. `Err` when it holds nothing to read: empty, only NUL bytes or too short
-/// for its versions.
+/// A complete trigger array. A zero count needs a plausible end of the task,
+/// since zero words are also common inside the variable fields.
+fn has_trigger_table(data: &[u8], at: usize) -> bool {
+    let Some(count) = le16(data, at) else {
+        return false;
+    };
+    let start = at + 2;
+    if count == 0 {
+        return start == data.len()
+            || (data.len() >= start + SIGNATURE_SIZE && data[start..].starts_with(&[1, 0, 1, 0]));
+    }
+    usize::from(count) <= (data.len() - start) / TRIGGER_SIZE
+        && le16(data, start) == Some(TRIGGER_SIZE as u16)
+}
+
+fn known_product(data: &[u8]) -> bool {
+    le16(data, 0).is_some_and(|v| PRODUCTS.iter().any(|(p, _)| *p == v))
+}
+
+/// Recognize renamed or truncated files by both version words, or unknown
+/// versions by an independently consistent variable section.
+pub(super) fn looks_like_job(data: &[u8]) -> bool {
+    // A renamed file must include at least the UUID and both header offsets.
+    let (Some(app), Some(triggers)) = (le16(data, 20), le16(data, 22)) else {
+        return false;
+    };
+    if le16(data, 2) == Some(1) && known_product(data) {
+        return data.len() >= FIXED_SIZE || usize::from(app) == STRINGS_AT;
+    }
+    let (app, triggers) = (usize::from(app), usize::from(triggers));
+    app >= STRINGS_AT && after_fields(data, app) == Some(triggers) && triggers + 2 <= data.len()
+}
+
+/// Reject empty or unrecognizable files while keeping damaged task definitions.
 pub(super) fn read(data: &[u8]) -> Result<Task, String> {
     if data.is_empty() {
         return Err("empty".into());
@@ -554,8 +601,14 @@ pub(super) fn read(data: &[u8]) -> Result<Task, String> {
         let unit = if data.len() == 1 { "byte" } else { "bytes" };
         return Err(format!("too short for a .job file ({} {unit})", data.len()));
     }
+    // A filename alone is not proof of a task. Preserve a damaged version
+    // word if the other one or the layout is recognizable.
+    if !known_product(data) && le16(data, 2) != Some(1) && !looks_like_job(data) {
+        return Err("unrecognized .job header and variable-length data".into());
+    }
     let mut r = Reader {
         data,
+        fields_end: data.len(),
         problems: Vec::new(),
     };
     let mut task = Task {
@@ -733,8 +786,24 @@ fn variable(
     // The strings start where the application name offset says; it is 70 in files Windows
     // writes. An offset outside the file or inside the fixed-length section is not used.
     let len = r.data.len();
+    let declared = trigger_offset
+        .map(usize::from)
+        .filter(|&offset| offset >= STRINGS_AT && offset + 2 <= len);
     let strings_at = match app_offset.map(usize::from) {
         Some(STRINGS_AT) => STRINGS_AT,
+        Some(at)
+            if at > STRINGS_AT
+                && at + 2 <= len
+                && declared.is_some_and(|offset| {
+                    after_fields(r.data, STRINGS_AT) == Some(offset)
+                        && after_fields(r.data, at) != Some(offset)
+                }) =>
+        {
+            r.problems.push(format!(
+                "The application name offset {at} conflicts with the variable-length fields; the strings were read from {STRINGS_AT}"
+            ));
+            STRINGS_AT
+        }
         Some(at) if at > STRINGS_AT && at + 2 <= len => {
             r.problems.push(format!(
                 "The application name offset is {at}, not {STRINGS_AT}; the strings were read \
@@ -751,6 +820,16 @@ fn variable(
         }
         None => STRINGS_AT,
     };
+    // A corrupt length can point into the triggers. Use the header as a
+    // boundary only when it actually names a trigger table. Prefer the
+    // sequential layout if it independently locates a complete table.
+    let follows = after_fields(r.data, strings_at);
+    let sequential = follows.filter(|&at| has_trigger_table(r.data, at));
+    if let Some(end) = sequential
+        .or_else(|| declared.filter(|&at| at > strings_at && has_trigger_table(r.data, at)))
+    {
+        r.fields_end = end;
+    }
     let mut at = Some(strings_at);
     let mut texts: [Option<String>; 5] = Default::default();
     for (i, name) in [
@@ -831,20 +910,29 @@ fn variable(
             });
     }
 
-    // The triggers: where the trigger offset says, or after the reserved data when the offset
-    // is outside the file.
+    // A header offset cannot point back into a decoded field. If both sections
+    // are damaged, do not present the application's length as a trigger count.
     let after_reserved = at;
-    let declared = trigger_offset
-        .map(usize::from)
-        .filter(|&offset| offset >= STRINGS_AT && offset + 2 <= len);
     let triggers_at = match (declared, after_reserved) {
         (Some(offset), Some(follows)) if offset == follows => Some(offset),
+        (Some(offset), Some(follows)) if sequential.is_some() || offset < follows => {
+            r.problems.push(format!(
+                "The trigger offset {offset} conflicts with the variable-length fields; the triggers were read after the reserved data, at {follows}"
+            ));
+            Some(follows)
+        }
         (Some(offset), Some(follows)) => {
             r.problems.push(format!(
                 "The trigger offset is {offset}, but the reserved data ends at {follows}; the \
                  triggers were read from {offset}"
             ));
             Some(offset)
+        }
+        (Some(offset), None) if offset <= strings_at => {
+            r.problems.push(format!(
+                "The trigger offset {offset} is at or before the application name and the data before the triggers could not be read"
+            ));
+            None
         }
         (Some(offset), None) => {
             r.problems.push(format!(
@@ -1023,6 +1111,67 @@ mod tests {
         );
         assert!(task.last_run_time.is_none());
         assert_eq!(task.enabled, Some(true));
+    }
+
+    #[test]
+    fn damaged_offsets_do_not_turn_strings_into_triggers_or_triggers_into_commands() {
+        let mut strings = ustr(r"C:\Tools\scheduled.exe");
+        strings.extend([0; 8]);
+        let clean = job(&strings);
+        let trigger_offset = le16(&clean, 22).unwrap();
+        for (field, offset) in [
+            (22, 70u16),
+            (22, 88u16),
+            (22, trigger_offset + 2),
+            (20, trigger_offset),
+            (20, 78u16),
+        ] {
+            let mut data = clean.clone();
+            data[field..field + 2].copy_from_slice(&offset.to_le_bytes());
+            let task = read(&data).unwrap();
+            assert!(!task.problems.is_empty());
+            assert_eq!(
+                task.actions[0].command.as_deref(),
+                Some(r"C:\Tools\scheduled.exe")
+            );
+            assert_eq!(task.triggers.len(), 1, "field {field}, offset {offset}");
+            assert_eq!(task.triggers[0].details["Type"], "DAILY");
+        }
+    }
+
+    #[test]
+    fn damaged_application_length_does_not_consume_trigger_bytes() {
+        let mut data = job(&"app.exe"
+            .encode_utf16()
+            .flat_map(u16::to_le_bytes)
+            .collect::<Vec<_>>());
+        // A malformed variable section with a length but no terminator or other fields.
+        data.splice(70..70, 200u16.to_le_bytes());
+        let at = (data.len() - 2 - TRIGGER_SIZE) as u16;
+        data[22..24].copy_from_slice(&at.to_le_bytes());
+        data[at as usize - 4..at as usize].copy_from_slice(&[b'x', 0, b'y', 0]);
+        let task = read(&data).unwrap();
+        assert_eq!(task.actions[0].command.as_deref(), Some("app.exexy"));
+        assert_eq!(task.triggers.len(), 1);
+        assert!(!task.problems.is_empty());
+    }
+
+    #[test]
+    fn truncated_job_does_not_gain_triggers() {
+        let mut fields = ustr("app.exe");
+        fields.extend([0; 8]);
+        let mut data = job(&fields);
+        for end in 0..data.len() {
+            if let Ok(task) = read(&data[..end]) {
+                assert!(task.triggers.is_empty(), "cut at {end}");
+                assert!(!task.problems.is_empty(), "cut at {end}");
+            }
+        }
+        data[22..24].copy_from_slice(&70u16.to_le_bytes());
+        data[70..72].copy_from_slice(&u16::MAX.to_le_bytes());
+        let task = read(&data).unwrap();
+        assert!(task.triggers.is_empty());
+        assert!(!task.problems.is_empty());
     }
 
     #[test]

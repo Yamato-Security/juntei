@@ -1363,6 +1363,42 @@ fn damaged_job_files_keep_what_was_read() {
 }
 
 #[test]
+fn job_names_are_hints_and_cannot_create_fictitious_tasks() {
+    let tmp = tempfile::tempdir().unwrap();
+    let unrelated = tmp.path().join("print.job");
+    std::fs::write(
+        &unrelated,
+        "An unrelated file, not a scheduled task.\n".repeat(4),
+    )
+    .unwrap();
+    let r = tasks(&["-f", unrelated.to_str().unwrap(), "-t", "jsonl"]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(r.stdout.is_empty(), "{}", r.all());
+    assert!(r.stderr.contains("Not read:"), "{}", r.all());
+
+    let export = tmp.path().join("copy.job");
+    std::fs::write(&export, r"<Task><RegistrationInfo><URI>\FromXML</URI></RegistrationInfo><Actions><Exec><Command>hello</Command></Exec></Actions></Task>").unwrap();
+    let record = &rows(&["-f", export.to_str().unwrap()])[0];
+    assert_eq!(record["Format"], "XML");
+    assert_eq!(record["TaskName"], r"\FromXML");
+    assert!(record["PathMatchesURI"].is_null());
+    assert_eq!(record["SourceFile"], "copy.job");
+}
+
+#[test]
+fn a_renamed_job_with_a_damaged_header_keeps_its_identity() {
+    let tmp = tempfile::tempdir().unwrap();
+    for file in ["Unknown", "TruncatedHeader"] {
+        let renamed = tmp.path().join(format!("{file}.bin"));
+        std::fs::copy(job_fixture(&format!("{JOB_TASKS}/{file}.job")), &renamed).unwrap();
+        let record = &rows(&["-f", renamed.to_str().unwrap()])[0];
+        assert_eq!(record["Format"], "JOB");
+        assert_eq!(record["TaskName"], format!("\\{file}.bin"));
+        assert!(!problems(record).is_empty());
+    }
+}
+
+#[test]
 fn job_files_are_found_in_windows_tasks_a_copied_tasks_folder_and_with_f() {
     // -f: any .job file, and a .job file under another name by its content.
     let rows = rows(&["-f", &format!("{JOBS}/{JOB_TASKS}/Running.job")]);
