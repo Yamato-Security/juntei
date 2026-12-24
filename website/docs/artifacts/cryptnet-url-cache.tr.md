@@ -56,19 +56,12 @@ veya `Content` alt klasörleri varsa okunur. Kumade, SYSTEM'in ve hizmet hesapla
   veya zamanlanmış bir görevden, `systemprofile` altına yazar. LocalService veya NetworkService olarak
   çalışan hizmetler kendi önbelleklerine yazar. Juntei hesabı `Profile` alanına, bir uygulama
   kapsayıcısının paketini de `Package` alanına yazar.
-- **Girdiler silinebilir.** `certutil -urlcache <URL> delete` bir girdiyi,
-  `certutil -urlcache * delete` ise tüm girdileri kaldırır. Windows, boş olanlar dahil her girdinin
-  Content dosyasını yazar; bu nedenle Content dosyası olmayan bir MetaData dosyası, içeriğin sonradan
-  (elle veya onu karantinaya alan bir antivirüs tarafından) kaldırıldığı anlamına gelir. Juntei bu tür
-  girdileri korur ve durumu `Problems` alanında belirtir. MetaData dosyası olmayan bir Content dosyası
-  da karmalarıyla birlikte raporlanır.
+- **Silindiği sonucuna varmadan önce toplamayı kontrol edin.** Eksik toplama, karantina veya silme nedeniyle dosya bulunmayabilir. `certutil -urlcache <URL> delete` tek bir kaydı, `certutil -urlcache * delete` ise tüm kayıtları siler. `Problems` alanını inceleyin. Birden çok ad yalnızca büyük ve küçük harf kullanımıyla ayrılıyorsa Juntei sadece bire bir ve benzersiz eşleşmeleri kabul eder.
 - **Sunucunun zamanları sunucudaki dosyayı tanımlar.** `LastModified`, ETag, `ThisUpdate`,
   `NextUpdate` ve `PublishTime` sunucudan veya indirilen nesneden gelir. Başka bir yerde barındırılan
   aynı yükü (payload) ilişkilendirmeye yarayabilirler, ancak bilgisayardaki etkinliği göstermezler.
 - **Zamanlar UTC'dir.** Tüm zamanlar UTC olarak yazılmış FILETIME değerleridir.
-- **URL'sinin MD5 karması olmayan bir ad**, dosyaların yeniden adlandırıldığını veya oraya CryptoAPI
-  dışında bir şey tarafından konduğunu gösterir. `NameMatchesURL` `false` olur ve `Problems` bunu
-  belirtir.
+- **Adı kontrol edin.** Ad uyuşmazsa `NameMatchesURL` değeri `false` olur. URL doğrulanamıyorsa alan boş kalır. Tek başına uyuşmazlık dosyanın kaynağını göstermez. `Problems` alanını inceleyin.
 
 ## Juntei ile ayrıştırma { #parse-with-juntei }
 
@@ -111,9 +104,9 @@ bir başlık, okunabilen her şeyi korur ve `Problems` neyin yanlış olduğunu 
 | `Host` | URL'deki ana bilgisayar adı veya adres. |
 | `Profile` | Önbelleğin ait olduğu hesap: `Users` veya `ServiceProfiles` altındaki klasör, `SYSTEM` ya da `SYSTEM (SysWOW64)`. Yol bir hesap göstermiyorsa boş. |
 | `Package` | `Packages\<package>\AC` altındaki bir önbellek için uygulama kapsayıcısının paketi. |
-| `ObjectType` | `None` (`certutil -urlcache` ile yapılan türden düz bir indirme), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` veya `PinRulesCab` (Windows Update'in güven listeleri) ya da `Unknown (n)`. |
+| `ObjectType` | `None` (önceden getirme bilgisi yok, bu değer tek başına `certutil -urlcache` kullanıldığını göstermez), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` veya `PinRulesCab` (Windows Update'in güven listeleri) ya da `Unknown (n)`. |
 | `ContentKind` | Content dosyasının ilk baytlarının gösterdiği tür: `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1` (dosya boyutunda tek bir DER yapısı), `Text`, `Data` veya `Empty`. Content dosyası yoksa boş. |
-| `ContentSize` | MetaData dosyasının verdiği içerik boyutu; MetaData dosyası yoksa Content dosyasının boyutu. |
+| `ContentSize` | MetaData içinde kayıtlı boyut. Bu bilgi yoksa okunabilen Content dosyasının boyutu kullanılır. |
 | `MD5`, `SHA1`, `SHA256` | Content dosyasının karmaları. |
 | `ETag` | Sunucunun gönderdiği hâliyle, tırnaklarıyla birlikte ETag. |
 | `LastModified` | Sunucunun `Last-Modified` başlığı (UTC). |
@@ -121,9 +114,9 @@ bir başlık, okunabilen her şeyi korur ve `Problems` neyin yanlış olduğunu 
 | `ResponseType` | `HTTP` veya hiçbir HTTP yanıt ayrıntısı saklanmadıysa `None`. |
 | `ResponseFlags` | Önbellekteki kopya sunucuya karşı denetlendiyse `Validated`; diğer bayraklar onaltılık olarak. |
 | `ThisUpdate`, `NextUpdate` | Bir CRL'nin, OCSP yanıtının veya güven listesinin this-update ve next-update zamanları (UTC). |
-| `PublishTime` | Bir güven listesinin yayımlanma zamanı (UTC). |
-| `PreFetchStatus` | Windows'un bir CRL'yi, OCSP yanıtını veya güven listesini arka planda yenilemesinin durumu: `Pending`, `OCSP offline` (4304 hatası), `Unchanged` (4350 hatası), `Invalid content` (13 hatası) veya `Error n`. Düz bir indirme için boş. |
-| `ExpireTime` | Windows'un girdiyi kaldırabileceği zaman (UTC). |
+| `PublishTime` | Varsa, bir sonraki güncellemenin beklenen yayımlanma zamanı (UTC). |
+| `PreFetchStatus` | Windows'un bir CRL'yi, OCSP yanıtını veya güven listesini arka planda yenilemesinin durumu: `Pending`, `OCSP offline` (4304 hatası), `Unchanged` (4350 hatası), `Invalid content` (13 hatası) veya `Error n`. |
+| `ExpireTime` | Nesnenin geçerlilik bitiş zamanı (UTC). Silinme zamanı önbellek ilkesine bağlıdır. |
 | `FlushExemptSeconds` | `Default` (`CryptnetDefaultFlushExemptSeconds` kayıt defteri değeri; değiştirilmediyse 28 gün), `Disabled` (hiçbir zaman kaldırılmaz) veya saniye cinsinden bir sayı. |
 | `ProxyID` | Windows'un yanıtın `Via`, ETag ve `Last-Modified` başlıklarından hesapladığı MD5 karmasının bir bölümü, onaltılık olarak. Sıfırsa boş. |
 | `NameMatchesURL` | Dosya adının (varsa `<hash>_` kısmından sonrasının) URL'nin MD5 karması olup olmadığı. |
@@ -145,8 +138,7 @@ kullanıcı olarak da önbelleğin hesabını kullanır. Sunucunun zamanları ay
 
 1. Özetteki sertifika verisi olmayan indirmeler listesini okuyun: URL üzerinden getirilen yürütülebilir
    dosyalar, betikler, arşivler ve belgeler.
-2. IP adreslerinden veya tanıdık olmayan ana bilgisayarlardan yapılan düz indirmeleri (`ObjectType`
-   `None`) ve SYSTEM'in ve hizmet hesaplarının önbelleklerindeki girdileri arayın.
+2. SYSTEM ve hizmet hesapları dahil, IP adreslerinden veya tanımadığınız ana bilgisayarlardan gelen kayıtları kontrol edin. `ObjectType` değeri `None` ise programı belirlemek için içeriği işlem günlükleriyle karşılaştırın.
 3. Karmaları tehdit istihbaratında ve diskte arayın: kaydedilen kopya yeniden adlandırılmış veya
    silinmiş olabilir, ancak önbellek onu hâlâ tutuyor olabilir.
 4. Son eşitleme zamanlarını `certutil.exe` için işlem oluşturma olaylarıyla (Security 4688 veya Sysmon 1)

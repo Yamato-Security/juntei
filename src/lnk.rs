@@ -285,7 +285,7 @@ fn parse_file(
 
 /// The largest FILETIME that is a time: 9999-12-31 23:59:59.9999999 UTC (as in `parse-ntfs mft`'s
 /// CSV, and .NET's limit).
-const MAX_FILETIME: u64 = 2_650_467_743_999_999_999;
+pub(crate) const MAX_FILETIME: u64 = 2_650_467_743_999_999_999;
 
 /// A FILETIME as an RFC 3339 UTC time, like the other commands' timestamps; empty when 0 or past
 /// 9999 (damaged or crafted data: a raw 64-bit value).

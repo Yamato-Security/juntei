@@ -379,6 +379,43 @@ fn the_summary_lists_downloads_that_are_not_certificate_data() {
 }
 
 #[test]
+fn the_summary_orders_subseconds_and_distinguishes_unknown_from_empty() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cache = tmp.path().join("CryptnetUrlCache");
+    let meta = cache.join("MetaData");
+    let content = cache.join("Content");
+    std::fs::create_dir_all(&meta).unwrap();
+    std::fs::create_dir(&content).unwrap();
+    let mut bytes = std::fs::read(fixture(&format!("{USER}/MetaData/{AGENT}"))).unwrap();
+    let original = u64::from_le_bytes(bytes[16..24].try_into().unwrap());
+    let whole = original / 10_000_000 * 10_000_000;
+    for (name, ticks) in [("earlier", whole), ("later", whole + 1)] {
+        bytes[16..24].copy_from_slice(&ticks.to_le_bytes());
+        std::fs::write(meta.join(name), &bytes).unwrap();
+        std::fs::write(meta.join(format!("{name}-missing")), &bytes).unwrap();
+        std::fs::copy(
+            fixture(&format!("{USER}/Content/{AGENT}")),
+            content.join(name),
+        )
+        .unwrap();
+    }
+    std::fs::write(meta.join("truncated"), [0]).unwrap();
+    let report = self::cache(&["-d", cache.to_str().unwrap()]);
+    assert_eq!(report.code, 0, "{}", report.all());
+    let (downloads, missing) = report
+        .stdout
+        .split_once("Entries whose Content file")
+        .unwrap();
+    for section in [downloads, missing] {
+        let early = section.find("09:14:22Z").unwrap();
+        let late = section.find("09:14:22.000000100Z").unwrap();
+        assert!(late < early, "{section}");
+    }
+    assert!(missing.contains("(unknown size)"), "{missing}");
+    assert!(!missing.contains("(0 B)"), "{missing}");
+}
+
+#[test]
 fn one_metadata_file_is_read_with_its_content() {
     let path = format!("{SYNTHETIC}/{USER}/MetaData/{AGENT}");
     let rows = rows(&["-f", &path]);
@@ -417,6 +454,302 @@ fn a_cache_folder_under_another_name_and_its_subfolders_are_read() {
     let meta = renamed.join("MetaData");
     let rows = self::rows(&["-d", meta.to_str().unwrap()]);
     assert_eq!(rows.len(), 6);
+}
+
+#[test]
+fn relative_paths_find_both_sides_without_the_analysts_account() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cache = tmp.path().join("Users/analyst/Desktop/copy");
+    std::fs::create_dir_all(&cache).unwrap();
+    copy_tree(&fixture(USER), &cache);
+    let meta = cache.join("MetaData");
+    let from_cache = format!("MetaData/{AGENT}");
+    for (dir, arg, path, expected) in [
+        (&cache, "-d", "MetaData", 6),
+        (&cache, "-d", "Content", 6),
+        (&cache, "-f", from_cache.as_str(), 1),
+        (&meta, "-f", AGENT, 1),
+        (&meta, "-d", ".", 6),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_juntei"))
+            .current_dir(dir)
+            .args([
+                "parse-file",
+                "cryptnet-url-cache",
+                arg,
+                path,
+                "-K",
+                "-q",
+                "-t",
+                "jsonl",
+            ])
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{path}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let parsed: Vec<Value> = String::from_utf8(output.stdout)
+            .unwrap()
+            .lines()
+            .map(|s| serde_json::from_str(s).unwrap())
+            .collect();
+        assert_eq!(parsed.len(), expected);
+        let agent = by_url(&parsed, "http://198.51.100.23/tools/agent.exe");
+        assert_eq!(agent["ContentKind"], "PE");
+        assert_eq!(agent["SourceFile"], from_cache);
+        assert_eq!(agent["ContentFile"], format!("Content/{AGENT}"));
+        assert!(agent["Profile"].is_null());
+    }
+    let loose = cache.join(AGENT);
+    std::fs::copy(meta.join(AGENT), &loose).unwrap();
+    let one = rows(&["-f", loose.to_str().unwrap()]);
+    assert!(one[0]["Profile"].is_null());
+    assert_eq!(one[0]["SourceFile"], AGENT);
+}
+
+fn single_pair() -> tempfile::TempDir {
+    let tmp = tempfile::tempdir().unwrap();
+    for side in ["Content", "MetaData"] {
+        let dir = tmp.path().join(side);
+        std::fs::create_dir(&dir).unwrap();
+        std::fs::copy(fixture(&format!("{USER}/{side}/{AGENT}")), dir.join(AGENT)).unwrap();
+    }
+    tmp
+}
+
+#[test]
+fn unrelated_content_in_the_evidence_root_is_not_a_cache() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    std::fs::create_dir(root.join("Content")).unwrap();
+    std::fs::write(root.join("Content/unrelated.txt"), "outside the cache").unwrap();
+    let nested = root.join("Content").join(USER);
+    std::fs::create_dir_all(&nested).unwrap();
+    copy_tree(&fixture(USER), &nested);
+    for dir in [root.to_path_buf(), root.join("Content")] {
+        let parsed = rows(&["-d", dir.to_str().unwrap()]);
+        assert_eq!(parsed.len(), 6);
+        assert!(parsed.iter().all(|row| row["Profile"] == "alice"));
+        assert!(
+            parsed
+                .iter()
+                .all(|row| !row.to_string().contains(root.to_str().unwrap()))
+        );
+    }
+}
+
+#[test]
+fn a_renamed_cache_can_be_recognized_by_its_header() {
+    let tmp = single_pair();
+    for side in ["MetaData", "Content"] {
+        let original = tmp.path().join(side).join(AGENT);
+        std::fs::rename(&original, original.with_file_name("copy")).unwrap();
+    }
+    let entries = rows(&["-d", tmp.path().to_str().unwrap()]);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["ContentKind"], "PE");
+    assert_eq!(entries[0]["NameMatchesURL"], false);
+}
+
+#[test]
+fn a_single_case_changed_content_copy_still_matches() {
+    let tmp = single_pair();
+    let dir = tmp.path();
+    let exact = dir.join("Content").join(AGENT);
+    std::fs::rename(&exact, dir.join("renaming")).unwrap();
+    std::fs::rename(
+        dir.join("renaming"),
+        exact.with_file_name(AGENT.to_ascii_lowercase()),
+    )
+    .unwrap();
+    let parsed = rows(&["-d", dir.to_str().unwrap()]);
+    assert_eq!(parsed.len(), 1);
+    assert_eq!(parsed[0]["ContentKind"], "PE");
+    assert!(parsed[0]["Problems"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn case_variants_are_preserved_and_protected_from_clobber() {
+    let tmp = single_pair();
+    let dir = tmp.path();
+    let exact = dir.join("Content").join(AGENT);
+    let other = exact.with_file_name(AGENT.to_ascii_lowercase());
+    if other.exists() {
+        return; // Case-insensitive filesystem.
+    }
+    std::fs::write(&other, "Different content").unwrap();
+    let before = hashes(dir);
+    for (option, input) in [
+        ("-d", dir.to_path_buf()),
+        ("-f", dir.join("MetaData").join(AGENT)),
+    ] {
+        for path in [&exact, &other] {
+            let r = cache(&[
+                option,
+                input.to_str().unwrap(),
+                "-C",
+                "-o",
+                path.to_str().unwrap(),
+            ]);
+            assert_eq!(r.code, 1, "{}", r.all());
+            assert_eq!(hashes(dir), before);
+        }
+        let entries = rows(&[option, input.to_str().unwrap()]);
+        assert_eq!(entries.len(), if option == "-d" { 2 } else { 1 });
+        let agent = by_url(&entries, "http://198.51.100.23/tools/agent.exe");
+        assert_eq!(agent["ContentFile"], format!("Content/{AGENT}"));
+        assert_eq!(agent["ContentKind"], "PE");
+        assert!(
+            entries
+                .iter()
+                .all(|row| row["Problems"].to_string().contains("ambiguous"))
+        );
+    }
+    // Two metadata files must never claim the same payload.
+    std::fs::copy(
+        dir.join("MetaData").join(AGENT),
+        dir.join("MetaData").join(AGENT.to_ascii_lowercase()),
+    )
+    .unwrap();
+    let entries = rows(&["-d", dir.to_str().unwrap()]);
+    assert_eq!(entries.len(), 2);
+    for row in entries {
+        assert_eq!(
+            text(&row, "SourceFile").split('/').next_back(),
+            text(&row, "ContentFile").split('/').next_back()
+        );
+    }
+    std::fs::remove_file(&exact).unwrap();
+    let entries = rows(&["-d", dir.to_str().unwrap()]);
+    assert_eq!(
+        entries
+            .iter()
+            .filter(|row| !row["ContentFile"].is_null())
+            .count(),
+        1
+    );
+    // Selecting a single metadata file must not steal the other file's payload.
+    let upper = dir.join("MetaData").join(AGENT);
+    let lower = upper.with_file_name(AGENT.to_ascii_lowercase());
+    for (path, paired) in [(&upper, false), (&lower, true)] {
+        let one = rows(&["-f", path.to_str().unwrap()]);
+        assert_eq!(one.len(), 1);
+        assert_eq!(one[0]["ContentFile"].is_string(), paired);
+        assert!(one[0]["Problems"].to_string().contains("ambiguous"));
+    }
+    let before = hashes(dir);
+    let result = cache(&[
+        "-f",
+        upper.to_str().unwrap(),
+        "-C",
+        "-o",
+        lower.to_str().unwrap(),
+    ]);
+    assert_eq!(result.code, 1, "{}", result.all());
+    assert_eq!(hashes(dir), before);
+}
+
+#[test]
+fn single_entry_export_cannot_clobber_a_different_cache_entry() {
+    let tmp = single_pair();
+    let input = tmp.path().join("MetaData").join(AGENT);
+    for side in ["MetaData", "Content"] {
+        let sibling = tmp
+            .path()
+            .join(side)
+            .join("0123456789ABCDEF0123456789ABCDEF");
+        std::fs::write(&sibling, b"other cache entry").unwrap();
+        let alias = tmp.path().join(format!("{side}-export.csv"));
+        std::fs::hard_link(&sibling, &alias).unwrap();
+        for output in [&sibling, &alias] {
+            let result = cache(&[
+                "-f",
+                input.to_str().unwrap(),
+                "-C",
+                "-o",
+                output.to_str().unwrap(),
+            ]);
+            assert_eq!(result.code, 1, "{}", result.all());
+            assert_eq!(std::fs::read(&sibling).unwrap(), b"other cache entry");
+        }
+    }
+    let export = tmp.path().join("export.csv");
+    std::fs::write(&export, b"old export").unwrap();
+    let result = cache(&[
+        "-f",
+        input.to_str().unwrap(),
+        "-C",
+        "-o",
+        export.to_str().unwrap(),
+    ]);
+    assert_eq!(result.code, 0, "{}", result.all());
+    assert_eq!(csv_rows(&export).1.len(), 1);
+}
+
+#[cfg(unix)]
+#[test]
+fn single_entry_does_not_follow_a_linked_metadata_directory() {
+    let tmp = single_pair();
+    let outside = tmp.path().join("outside");
+    let metadata = tmp.path().join("MetaData");
+    std::fs::rename(&metadata, &outside).unwrap();
+    std::os::unix::fs::symlink(&outside, &metadata).unwrap();
+    let result = cache(&["-f", metadata.join(AGENT).to_str().unwrap(), "-t", "jsonl"]);
+    assert_eq!(result.code, 1, "{}", result.all());
+    assert!(result.stdout.is_empty());
+    assert!(result.stderr.contains("symbolic link"));
+}
+
+#[test]
+fn content_survives_unreadable_metadata_without_becoming_an_orphan() {
+    let tmp = single_pair();
+    let path = tmp.path().join("MetaData").join(AGENT);
+    std::fs::File::create(&path)
+        .unwrap()
+        .set_len(1024 * 1024 + 1)
+        .unwrap();
+    for (arg, input) in [("-d", tmp.path()), ("-f", path.as_path())] {
+        let entries = rows(&[arg, input.to_str().unwrap()]);
+        assert_eq!(entries.len(), 1);
+        let row = &entries[0];
+        assert_eq!(row["SourceFile"], format!("MetaData/{AGENT}"));
+        assert_eq!(row["ContentKind"], "PE");
+        assert_eq!(row["ContentSize"], 512);
+        assert!(row["NameMatchesURL"].is_null());
+        assert!(row["Problems"].to_string().contains("too large"));
+        assert!(!row["Problems"].to_string().contains("No MetaData"));
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn cache_links_do_not_hash_an_external_file() {
+    let tmp = single_pair();
+    let link = tmp.path().join("Content").join(AGENT);
+    std::fs::remove_file(&link).unwrap();
+    std::os::unix::fs::symlink(fixture(&format!("{USER}/Content/{AGENT}")), &link).unwrap();
+    let data = rows(&["-d", tmp.path().to_str().unwrap()]);
+    assert!(data[0]["SHA256"].is_null());
+    assert_eq!(data[0]["ContentFile"], format!("Content/{AGENT}"));
+    assert!(data[0]["Problems"].to_string().contains("symbolic link"));
+    assert!(!data[0]["Problems"].to_string().contains("No Content"));
+}
+
+#[test]
+fn a_content_file_is_never_interpreted_as_metadata() {
+    let r = cache(&[
+        "-f",
+        fixture(&format!("{USER}/Content/{AGENT}"))
+            .to_str()
+            .unwrap(),
+        "-t",
+        "jsonl",
+    ]);
+    assert_eq!(r.code, 1);
+    assert!(r.stdout.is_empty());
+    assert!(r.stderr.contains("MetaData"));
 }
 
 #[test]

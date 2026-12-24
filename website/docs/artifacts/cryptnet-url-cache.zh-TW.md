@@ -51,17 +51,12 @@ C:\Windows\ServiceProfiles\NetworkService\AppData\LocalLow\Microsoft\CryptnetUrl
   SYSTEM 身分執行時（例如從服務或排程工作執行），則會寫入 `systemprofile`。以 LocalService 或
   NetworkService 身分執行的服務會寫入各自的快取。Juntei 會將帳戶放在 `Profile`，並將應用程式容器的
   套件放在 `Package`。
-- **項目可能被刪除。** `certutil -urlcache <URL> delete` 會移除一個項目，
-  `certutil -urlcache * delete` 則會移除所有項目。Windows 會為每個項目寫入 Content 檔案，即使內容為空
-  也一樣；因此，缺少 Content 檔案的 MetaData 檔案，表示內容是事後被移除的（手動移除，或遭防毒軟體
-  隔離）。Juntei 會保留這類項目，並在 `Problems` 中說明。缺少 MetaData 檔案的 Content 檔案也會連同其
-  雜湊一併回報。
+- **判斷檔案遭刪除前，先確認蒐集範圍。** 檔案缺失可能是因為漏收、隔離或刪除。`certutil -urlcache <URL> delete` 會刪除一筆項目，`certutil -urlcache * delete` 會刪除全部項目。請查看 `Problems`。多個名稱只有大小寫不同時，Juntei 只配對完全相符且唯一的名稱。
 - **伺服器的時間描述的是伺服器上的檔案。** `LastModified`、ETag、`ThisUpdate`、`NextUpdate` 與
   `PublishTime` 來自伺服器或下載的物件。它們可以將存放在其他位置的相同酬載關聯起來，但並不代表
   電腦上的活動。
 - **時間為 UTC。** 所有時間都是 UTC 的 FILETIME。
-- **檔名不是其 URL 的 MD5**，表示檔案曾被重新命名，或是由 CryptoAPI 以外的程式放置。此時
-  `NameMatchesURL` 為 `false`，並由 `Problems` 說明。
+- **檢查快取名稱。** 名稱不符時，`NameMatchesURL` 為 `false`，無法驗證 URL 時則留空。僅憑名稱不符無法判斷檔案來源。請查看 `Problems`。
 
 ## 使用 Juntei 剖析 { #parse-with-juntei }
 
@@ -101,9 +96,9 @@ Juntei 會為每個項目寫入一筆記錄，依路徑順序逐一處理各快�
 | `Host` | URL 的主機名稱或位址。 |
 | `Profile` | 快取所屬的帳戶：`Users` 或 `ServiceProfiles` 下的資料夾、`SYSTEM` 或 `SYSTEM (SysWOW64)`。無法從路徑得知時為空。 |
 | `Package` | 位於 `Packages\<package>\AC` 下的快取所屬的應用程式容器套件。 |
-| `ObjectType` | `None`（一般下載，例如來自 `certutil -urlcache`）、`Blob`、`CRL`、`OCSP`、`AutoRootCab`、`DisallowedCertCab` 或 `PinRulesCab`（Windows Update 的信任清單），或 `Unknown (n)`。 |
+| `ObjectType` | `None` (沒有預先擷取資訊，單憑此值無法判斷是否使用了 `certutil -urlcache`)、`Blob`、`CRL`、`OCSP`、`AutoRootCab`、`DisallowedCertCab` 或 `PinRulesCab`（Windows Update 的信任清單），或 `Unknown (n)`。 |
 | `ContentKind` | 依 Content 檔案開頭位元組判斷的種類：`PE`、`ELF`、`CAB`、`ZIP`、`7z`、`RAR`、`GZIP`、`OLE`、`PDF`、`PEM`、`ASN.1`（一個與檔案同樣大小的 DER 結構）、`Text`、`Data` 或 `Empty`。沒有 Content 檔案時為空。 |
-| `ContentSize` | MetaData 檔案所記載的內容大小；沒有 MetaData 檔案時則為 Content 檔案的大小。 |
+| `ContentSize` | MetaData 記錄的大小。若無法取得，則使用可讀取的 Content 檔案大小。 |
 | `MD5`、`SHA1`、`SHA256` | Content 檔案的雜湊。 |
 | `ETag` | 伺服器所傳送的 ETag 原樣，包含其引號。 |
 | `LastModified` | 伺服器的 `Last-Modified` 標頭（UTC）。 |
@@ -111,9 +106,9 @@ Juntei 會為每個項目寫入一筆記錄，依路徑順序逐一處理各快�
 | `ResponseType` | `HTTP`；未保留 HTTP 回應詳細資料時為 `None`。 |
 | `ResponseFlags` | 快取副本曾與伺服器核對時為 `Validated`，其他旗標則以十六進位表示。 |
 | `ThisUpdate`、`NextUpdate` | CRL、OCSP 回應或信任清單的 this-update 與 next-update 時間（UTC）。 |
-| `PublishTime` | 信任清單的發布時間（UTC）。 |
-| `PreFetchStatus` | Windows 在背景重新整理 CRL、OCSP 回應或信任清單的狀態：`Pending`、`OCSP offline`（錯誤 4304）、`Unchanged`（錯誤 4350）、`Invalid content`（錯誤 13）或 `Error n`。一般下載為空。 |
-| `ExpireTime` | Windows 可以移除該項目的時間（UTC）。 |
+| `PublishTime` | 下次更新的預計發佈時間（若有記錄，UTC）。 |
+| `PreFetchStatus` | Windows 在背景重新整理 CRL、OCSP 回應或信任清單的狀態：`Pending`、`OCSP offline`（錯誤 4304）、`Unchanged`（錯誤 4350）、`Invalid content`（錯誤 13）或 `Error n`。 |
+| `ExpireTime` | 物件到期時間（UTC）。實際移除時間視快取原則而定。 |
 | `FlushExemptSeconds` | `Default`（`CryptnetDefaultFlushExemptSeconds` 登錄值，未變更時為 28 天）、`Disabled`（永不移除）或秒數。 |
 | `ProxyID` | Windows 從回應的 `Via`、ETag 與 `Last-Modified` 標頭計算出的 MD5 雜湊的一部分，以十六進位表示。為零時為空。 |
 | `NameMatchesURL` | 檔名（去除任何 `<hash>_` 之後）是否為該 URL 的 MD5。 |
@@ -134,8 +129,7 @@ JSON 與 JSONL 保留相同的欄位：`ContentSize` 與 `MaxAge` 為數字，`N
 ## 調查策略 { #investigation-strategy }
 
 1. 閱讀摘要中不是憑證資料的下載清單：依 URL 擷取的執行檔、指令碼、壓縮檔與文件。
-2. 尋找來自 IP 位址或陌生主機的一般下載（`ObjectType` 為 `None`），以及 SYSTEM 與各服務帳戶快取中的
-   項目。
+2. 檢查來自 IP 位址和陌生主機的項目，也要檢查 SYSTEM 和服務帳戶。若 `ObjectType` 為 `None`，請比對檔案內容與處理程序記錄，確認是哪個程式發出要求。
 3. 在威脅情資與磁碟上搜尋這些雜湊：已儲存的副本可能已被重新命名或刪除，但快取中仍保有它。
 4. 將最後同步時間與 `certutil.exe` 的處理程序建立事件（Security 4688 或 Sysmon 1）以及 Prefetch 比較，
    並檢查缺少 Content 檔案的項目。

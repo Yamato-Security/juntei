@@ -55,17 +55,12 @@ inclusive os do SYSTEM e das contas de serviço.
   desse usuário. Executado como SYSTEM, por exemplo a partir de um serviço ou de uma tarefa agendada, ele grava em
   `systemprofile`. Serviços executados como LocalService ou NetworkService gravam no cache dessas contas. O Juntei
   coloca a conta em `Profile` e o pacote de um contêiner de aplicativo em `Package`.
-- **Entradas podem ser excluídas.** `certutil -urlcache <URL> delete` remove uma entrada, e
-  `certutil -urlcache * delete` remove todas. O Windows grava o arquivo Content de toda entrada, mesmo que vazio,
-  então um arquivo MetaData sem o seu arquivo Content significa que o conteúdo foi removido depois (manualmente,
-  ou por um antivírus que o colocou em quarentena). O Juntei mantém essas entradas e informa isso em `Problems`.
-  Um arquivo Content sem o seu arquivo MetaData também é relatado, com os seus hashes.
+- **Confira a coleta antes de concluir que houve exclusão.** Um arquivo pode faltar por coleta incompleta, quarentena ou exclusão. `certutil -urlcache <URL> delete` exclui uma entrada e `certutil -urlcache * delete` exclui todas. Confira `Problems`. Se vários nomes diferirem apenas entre maiúsculas e minúsculas, o Juntei só associa nomes com uma correspondência exata e única.
 - **Os horários do servidor descrevem o arquivo do servidor.** `LastModified`, o ETag, `ThisUpdate`,
   `NextUpdate` e `PublishTime` vêm do servidor ou do objeto baixado. Eles podem relacionar a mesma carga útil
   hospedada em outro lugar, mas não representam atividade no computador.
 - **Os horários estão em UTC.** Todos os horários são FILETIMEs em UTC.
-- **Um nome que não é o MD5 da sua URL** significa que os arquivos foram renomeados ou colocados ali por algo
-  que não a CryptoAPI. `NameMatchesURL` é `false` e `Problems` informa isso.
+- **Confira o nome.** `NameMatchesURL` recebe `false` quando há divergência e fica vazio se não for possível verificar a URL. A divergência por si só não revela a origem do arquivo. Confira `Problems`.
 
 ## Analisar com o Juntei { #parse-with-juntei }
 
@@ -108,9 +103,9 @@ ou um cabeçalho com outro layout mantém tudo o que pôde ser lido, e `Problems
 | `Host` | O nome de host ou o endereço da URL. |
 | `Profile` | A conta do cache: a pasta em `Users` ou `ServiceProfiles`, `SYSTEM` ou `SYSTEM (SysWOW64)`. Vazio quando o caminho não indica uma. |
 | `Package` | O pacote do contêiner de aplicativo, para um cache em `Packages\<package>\AC`. |
-| `ObjectType` | `None` (um download simples, como os do `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` ou `PinRulesCab` (as listas de confiança do Windows Update), ou `Unknown (n)`. |
+| `ObjectType` | `None` (sem informações de pré-busca, o que não comprova o uso de `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` ou `PinRulesCab` (as listas de confiança do Windows Update), ou `Unknown (n)`. |
 | `ContentKind` | O que os primeiros bytes do arquivo Content mostram: `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1` (uma única estrutura DER que ocupa o arquivo inteiro), `Text`, `Data` ou `Empty`. Vazio quando não há arquivo Content. |
-| `ContentSize` | O tamanho do conteúdo informado pelo arquivo MetaData, ou o tamanho do arquivo Content quando não há arquivo MetaData. |
+| `ContentSize` | Tamanho registrado em MetaData. Se esse valor faltar, usa-se o tamanho do arquivo Content que foi possível ler. |
 | `MD5`, `SHA1`, `SHA256` | Hashes do arquivo Content. |
 | `ETag` | O ETag do servidor como foi enviado, com as aspas. |
 | `LastModified` | O cabeçalho `Last-Modified` do servidor (UTC). |
@@ -118,9 +113,9 @@ ou um cabeçalho com outro layout mantém tudo o que pôde ser lido, e `Problems
 | `ResponseType` | `HTTP`, ou `None` quando nenhum detalhe da resposta HTTP foi mantido. |
 | `ResponseFlags` | `Validated` quando a cópia em cache foi verificada junto ao servidor, mais qualquer outra flag em hexadecimal. |
 | `ThisUpdate`, `NextUpdate` | Os horários this-update e next-update de uma CRL, de uma resposta OCSP ou de uma lista de confiança (UTC). |
-| `PublishTime` | O horário de publicação de uma lista de confiança (UTC). |
-| `PreFetchStatus` | A atualização em segundo plano que o Windows faz de uma CRL, resposta OCSP ou lista de confiança: `Pending`, `OCSP offline` (erro 4304), `Unchanged` (erro 4350), `Invalid content` (erro 13) ou `Error n`. Vazio para um download simples. |
-| `ExpireTime` | Quando o Windows pode remover a entrada (UTC). |
+| `PublishTime` | Hora prevista de publicação da próxima atualização, quando disponível (UTC). |
+| `PreFetchStatus` | A atualização em segundo plano que o Windows faz de uma CRL, resposta OCSP ou lista de confiança: `Pending`, `OCSP offline` (erro 4304), `Unchanged` (erro 4350), `Invalid content` (erro 13) ou `Error n`. |
+| `ExpireTime` | Expiração do objeto (UTC). A remoção depende da política de cache. |
 | `FlushExemptSeconds` | `Default` (o valor do Registro `CryptnetDefaultFlushExemptSeconds`, 28 dias, a menos que tenha sido alterado), `Disabled` (nunca é removida) ou um número de segundos. |
 | `ProxyID` | Parte do hash MD5 que o Windows calcula a partir dos cabeçalhos `Via`, ETag e `Last-Modified` da resposta, em hexadecimal. Vazio quando é zero. |
 | `NameMatchesURL` | Se o nome do arquivo (sem o eventual `<hash>_` inicial) é o MD5 da URL. |
@@ -142,8 +137,7 @@ usuário. Os horários do servidor ficam nos detalhes.
 
 1. Leia a lista do resumo com os downloads que não são dados de certificado: executáveis, scripts, arquivos
    compactados e documentos obtidos por URL.
-2. Procure downloads simples (`ObjectType` `None`) a partir de endereços IP ou hosts desconhecidos, e entradas
-   nos caches do SYSTEM e das contas de serviço.
+2. Confira as entradas de endereços IP ou hosts desconhecidos, inclusive nas contas de serviço e em SYSTEM. Se `ObjectType` for `None`, compare o conteúdo com os logs de processos para identificar o programa.
 3. Pesquise os hashes em fontes de inteligência de ameaças e no disco: a cópia salva pode ter sido renomeada ou
    excluída enquanto o cache ainda a guarda.
 4. Compare os horários da última sincronização com os eventos de criação de processos (Security 4688 ou
