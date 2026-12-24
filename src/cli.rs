@@ -377,6 +377,10 @@ impl PersistenceSeverity {
 
 #[derive(Args, Clone, Debug, Default)]
 pub struct PersistenceHunterOptions {
+    /// Internal: collection label already assigned to this host by auto-parse.
+    #[arg(long, hide = true, requires = "directory")]
+    pub auto_computer: Option<String>,
+
     /// Internal: the disk images of staged files that were not copied, read on demand.
     #[arg(long = "image-files", hide = true)]
     pub image_files: Option<PathBuf>,

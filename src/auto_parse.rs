@@ -1559,6 +1559,11 @@ fn build_tasks(
                     args.push("--extract-shown-as".into());
                     args.push(dot_relative(&parser_output, &extract).into_os_string());
                 }
+                if artifact == "persistence-hunter" {
+                    // Its child sees only the volume root (often C), not sibling
+                    // collections or any suffix chosen to disambiguate host names.
+                    args.push(format!("--auto-computer={}", host.computer).into());
+                }
                 if artifact == "iis" {
                     args.extend(["--computer".into(), host.computer.clone().into()]);
                     args.extend([

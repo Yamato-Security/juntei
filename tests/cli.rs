@@ -3827,6 +3827,39 @@ fn hunter_software_hive() -> Vec<u8> {
 }
 
 #[test]
+fn auto_parse_keeps_persistence_hunter_host_names_for_volume_roots() {
+    let evidence = tempfile::tempdir().unwrap();
+    let out = tempfile::tempdir().unwrap();
+    // The system name is missing. All three collections use the same drive letter,
+    // and two need different labels even though their fallback host name is the same.
+    for host in ["HOST1_F.A", "HOST1_F.B", "HOST2"] {
+        let config = evidence.path().join(host).join("C/Windows/System32/config");
+        std::fs::create_dir_all(&config).unwrap();
+        std::fs::write(config.join("SOFTWARE"), hunter_software_hive()).unwrap();
+    }
+    let parsed = out.path().join("parsed");
+    let r = run(&[
+        "auto-parse",
+        "-d",
+        evidence.path().to_str().unwrap(),
+        "-o",
+        parsed.to_str().unwrap(),
+        "-t",
+        "csv",
+        "-T",
+        "2",
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}\n{}", r.stdout, r.stderr);
+    for host in ["HOST1", "HOST1_2", "HOST2"] {
+        let (_, rows) = csv_rows(&parsed.join(host).join("Persistence/PersistenceHunter.csv"));
+        assert!(rows.iter().any(|r| r["CheckID"] == "run_keys"), "{host}");
+        assert!(rows.iter().all(|r| r["Comp"] == host), "{host}: {rows:?}");
+    }
+}
+
+#[test]
 fn persistence_hunter_reports_failed_image_reads_without_losing_readable_findings() {
     let evidence = tempfile::tempdir().unwrap();
     let output = tempfile::tempdir().unwrap();
