@@ -556,19 +556,36 @@ fn after_fields(data: &[u8], mut at: usize) -> Option<usize> {
     (at <= data.len()).then_some(at)
 }
 
-/// A complete trigger array. A zero count needs a plausible end of the task,
-/// since zero words are also common inside the variable fields.
+const SIGNATURE_HEADER: &[u8] = &[1, 0, 1, 0];
+
+/// A signature spans one whole trigger slot and part of a second. A final slot
+/// starting with two version words (1, 1) cannot be a 48-byte trigger. Keep a
+/// cut-off signature as trailing bytes, without claiming it is complete.
+fn before_signature(data: &[u8], count: usize) -> usize {
+    let Some(last) = (data.len() / TRIGGER_SIZE).checked_sub(1) else {
+        return count;
+    };
+    let tail = &data[last * TRIGGER_SIZE..];
+    if tail.len() <= SIGNATURE_SIZE && tail.starts_with(SIGNATURE_HEADER) {
+        count.min(last)
+    } else {
+        count
+    }
+}
+
+/// Independently recognizable trigger array. A zero count needs a plausible end of
+/// the task, since zero words are also common inside the variable fields.
 fn has_trigger_table(data: &[u8], at: usize) -> bool {
     let Some(count) = le16(data, at) else {
         return false;
     };
-    let start = at + 2;
+    let array = &data[at + 2..];
+    let count = before_signature(array, usize::from(count));
     if count == 0 {
-        return start == data.len()
-            || (data.len() >= start + SIGNATURE_SIZE && data[start..].starts_with(&[1, 0, 1, 0]));
+        return array.is_empty()
+            || (array.len() >= SIGNATURE_SIZE && array.starts_with(SIGNATURE_HEADER));
     }
-    usize::from(count) <= (data.len() - start) / TRIGGER_SIZE
-        && le16(data, start) == Some(TRIGGER_SIZE as u16)
+    count <= array.len() / TRIGGER_SIZE && le16(array, 0) == Some(TRIGGER_SIZE as u16)
 }
 
 fn known_product(data: &[u8]) -> bool {
@@ -789,16 +806,27 @@ fn variable(
     let declared = trigger_offset
         .map(usize::from)
         .filter(|&offset| offset >= STRINGS_AT && offset + 2 <= len);
+    let declared_table = declared.filter(|&at| has_trigger_table(r.data, at));
+    // An intact table rules out a string offset inside or beyond that table.
+    // When both offsets are corrupt, the standard fields can still lead to a
+    // verifiable table. Don't displace a consistent nonstandard layout.
+    let conflicts = |at: usize| {
+        if declared_table.is_some_and(|offset| at >= offset) {
+            return true;
+        }
+        let Some(end) = after_fields(r.data, STRINGS_AT) else {
+            return false;
+        };
+        let shifted = after_fields(r.data, at);
+        // An apparent zero count in padding is not independent confirmation.
+        (declared == Some(end) && shifted != declared)
+            || (le16(r.data, end).is_some_and(|n| n > 0)
+                && has_trigger_table(r.data, end)
+                && !shifted.is_some_and(|pos| has_trigger_table(r.data, pos)))
+    };
     let strings_at = match app_offset.map(usize::from) {
         Some(STRINGS_AT) => STRINGS_AT,
-        Some(at)
-            if at > STRINGS_AT
-                && at + 2 <= len
-                && declared.is_some_and(|offset| {
-                    after_fields(r.data, STRINGS_AT) == Some(offset)
-                        && after_fields(r.data, at) != Some(offset)
-                }) =>
-        {
+        Some(at) if at > STRINGS_AT && at + 2 <= len && conflicts(at) => {
             r.problems.push(format!(
                 "The application name offset {at} conflicts with the variable-length fields; the strings were read from {STRINGS_AT}"
             ));
@@ -824,10 +852,12 @@ fn variable(
     // boundary only when it actually names a trigger table. Prefer the
     // sequential layout if it independently locates a complete table.
     let follows = after_fields(r.data, strings_at);
-    let sequential = follows.filter(|&at| has_trigger_table(r.data, at));
-    if let Some(end) = sequential
-        .or_else(|| declared.filter(|&at| at > strings_at && has_trigger_table(r.data, at)))
-    {
+    let sequential = follows.filter(|&at| {
+        has_trigger_table(r.data, at)
+            && !(le16(r.data, at) == Some(0)
+                && declared_table.is_some_and(|d| d < at && le16(r.data, d) != Some(0)))
+    });
+    if let Some(end) = sequential.or(declared_table) {
         r.fields_end = end;
     }
     let mut at = Some(strings_at);
@@ -915,11 +945,10 @@ fn variable(
     // A complete trigger table at the header offset is kept, though: then the
     // damaged value is the application name offset or a length before it.
     let after_reserved = at;
-    let declared_table = declared.is_some_and(|offset| has_trigger_table(r.data, offset));
     let triggers_at = match (declared, after_reserved) {
         (Some(offset), Some(follows)) if offset == follows => Some(offset),
         (Some(offset), Some(follows))
-            if sequential.is_some() || (offset < follows && !declared_table) =>
+            if sequential.is_some() || (offset < follows && declared_table.is_none()) =>
         {
             r.problems.push(format!(
                 "The trigger offset {offset} conflicts with the variable-length fields; the triggers were read after the reserved data, at {follows}"
@@ -933,7 +962,7 @@ fn variable(
             ));
             Some(offset)
         }
-        (Some(offset), None) if offset <= strings_at && !declared_table => {
+        (Some(offset), None) if offset <= strings_at && declared_table.is_none() => {
             r.problems.push(format!(
                 "The trigger offset {offset} is at or before the application name and the data before the triggers could not be read"
             ));
@@ -978,8 +1007,14 @@ fn triggers(r: &mut Reader<'_>, task: &mut Task, job: &mut Map<String, Json>, at
         return;
     };
     job.insert("TriggerCount".into(), json!(count));
-    let count = usize::from(count);
     let start = at + 2;
+    let declared = usize::from(count);
+    let count = before_signature(&r.data[start..], declared);
+    if count < declared {
+        r.problems.push(format!(
+            "The trigger count is {declared}, but a job signature header follows trigger slot {count}"
+        ));
+    }
     let room = r.data.len().saturating_sub(start) / TRIGGER_SIZE;
     let present = count.min(room);
     if count > room {
@@ -1012,8 +1047,7 @@ fn triggers(r: &mut Reader<'_>, task: &mut Task, job: &mut Map<String, Json>, at
     if tail.is_empty() {
         return;
     }
-    let versions = (le16(tail, 0), le16(tail, 2));
-    let rest = if tail.len() >= SIGNATURE_SIZE && versions == (Some(1), Some(1)) {
+    let rest = if tail.len() >= SIGNATURE_SIZE && tail.starts_with(SIGNATURE_HEADER) {
         job.insert(
             "Signature".into(),
             json!({
@@ -1150,14 +1184,22 @@ mod tests {
         strings.extend([0; 8]);
         let clean = job(&strings);
         let trigger_offset = le16(&clean, 22).unwrap();
-        // The application name offset points past the triggers, and the name's length is
-        // damaged too, so the strings cannot be found from 70 either.
+        // The application name offset points into the triggers, and the name's length is
+        // damaged too. Recover the readable prefix at 70, never a command from the date.
         for (app_offset, length) in [(trigger_offset + 10, 0x2000u16), (trigger_offset + 6, 1)] {
             let mut data = clean.clone();
             data[20..22].copy_from_slice(&app_offset.to_le_bytes());
             data[70..72].copy_from_slice(&length.to_le_bytes());
             let task = read(&data).unwrap();
             assert!(!task.problems.is_empty());
+            assert_eq!(
+                task.actions[0].command.as_deref(),
+                Some(if length == 1 {
+                    "C"
+                } else {
+                    r"C:\Tools\scheduled.exe"
+                })
+            );
             assert_eq!(
                 task.triggers.len(),
                 1,
@@ -1166,6 +1208,101 @@ mod tests {
             );
             assert_eq!(task.triggers[0].details["Type"], "DAILY");
         }
+    }
+
+    #[test]
+    fn intact_fields_recover_both_damaged_offsets() {
+        let mut strings = ustr("task.exe");
+        strings.extend([0; 8]);
+        let mut data = job(&strings);
+        let at = le16(&data, 22).unwrap();
+        data[20..22].copy_from_slice(&(at + 6).to_le_bytes());
+        data[22..24].copy_from_slice(&(at + 2).to_le_bytes());
+        let task = read(&data).unwrap();
+        assert_eq!(task.actions[0].command.as_deref(), Some("task.exe"));
+        assert_eq!(task.triggers.len(), 1);
+        assert_eq!(task.triggers[0].details["Type"], "DAILY");
+        assert!(!task.problems.is_empty());
+    }
+
+    #[test]
+    fn damaged_trigger_count_does_not_decode_a_signature_as_a_trigger() {
+        let mut strings = ustr("task.exe");
+        strings.extend([0; 8]);
+        let clean = job(&strings);
+        let at = usize::from(le16(&clean, 22).unwrap());
+        for present in [0, 1] {
+            for count in [2u16, u16::MAX] {
+                let mut data = clean[..at + 2 + present * TRIGGER_SIZE].to_vec();
+                data[at..at + 2].copy_from_slice(&count.to_le_bytes());
+                data.extend([1, 0, 1, 0]);
+                data.extend([0x5a; 64]);
+                let task = read(&data).unwrap();
+                assert_eq!(task.job["TriggerCount"], count);
+                assert_eq!(task.triggers.len(), present);
+                assert_eq!(task.job["Signature"]["SignatureVersion"], 1);
+                assert!(task.problems.iter().any(|p| p.contains("trigger count")));
+                assert!(!task.job.contains_key("TrailingData"));
+            }
+        }
+    }
+
+    #[test]
+    fn a_short_signature_is_not_a_complete_trigger_or_a_valid_signature() {
+        let mut strings = ustr("task.exe");
+        strings.extend([0; 8]);
+        let mut data = job(&strings);
+        let at = usize::from(le16(&data, 22).unwrap());
+        data[at..at + 2].copy_from_slice(&2u16.to_le_bytes());
+        data.extend([1, 0, 1, 0]);
+        data.extend([0x5a; 44]);
+        let task = read(&data).unwrap();
+        assert_eq!(task.triggers.len(), 1);
+        assert!(!task.job.contains_key("Signature"));
+        assert_eq!(task.job["TrailingDataSize"], 48);
+    }
+
+    #[test]
+    fn a_zero_count_in_padding_does_not_displace_a_shifted_application() {
+        // Four zero words of padding mean a walk from 70 considers the actual command to
+        // be the fifth string. Its two byte counts then land on the last two zero bytes.
+        let mut strings = vec![0; 8];
+        for text in [
+            r"C:\Tools\scheduled.exe",
+            "check",
+            r"D:\",
+            "Jane",
+            "Inspect",
+        ] {
+            strings.extend(ustr(text));
+        }
+        let mut data = job(&strings);
+        data[20..22].copy_from_slice(&78u16.to_le_bytes());
+        let at = usize::from(le16(&data, 22).unwrap());
+        data[at..at + 2].copy_from_slice(&u16::MAX.to_le_bytes());
+        data.extend([0; 3]);
+        assert_eq!(after_fields(&data, STRINGS_AT), Some(data.len() - 2));
+        let task = read(&data).unwrap();
+        assert_eq!(
+            task.actions[0].command.as_deref(),
+            Some(r"C:\Tools\scheduled.exe")
+        );
+        assert_eq!(task.triggers.len(), 1);
+        assert!(!task.problems.is_empty());
+    }
+
+    #[test]
+    fn trailing_zeroes_do_not_displace_a_confirmed_table() {
+        let mut strings = ustr("task.exe");
+        strings.extend([0; 8]);
+        let mut data = job(&strings);
+        let at = usize::from(le16(&data, 22).unwrap());
+        // A damaged reserved-data length leads to the last two zero bytes of the trigger.
+        data[at - 2..at].copy_from_slice(&48u16.to_le_bytes());
+        let task = read(&data).unwrap();
+        assert_eq!(task.triggers.len(), 1);
+        assert_eq!(task.triggers[0].details["Type"], "DAILY");
+        assert!(!task.problems.is_empty());
     }
 
     #[test]
