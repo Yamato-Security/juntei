@@ -61,6 +61,7 @@ const HEADER_SIZE: u32 = 112;
 const PRE_FETCH_SIZE: u32 = 40;
 const FLUSH_SIZE: u32 = 16;
 const RESPONSE_SIZE: u32 = 32;
+const LAYOUT: [u32; 4] = [HEADER_SIZE, PRE_FETCH_SIZE, FLUSH_SIZE, RESPONSE_SIZE];
 /// `CRYPTNET_URL_CACHE_DISABLE_FLUSH`.
 const DISABLE_FLUSH: u32 = 0xFFFF_FFFF;
 /// `CRYPTNET_URL_CACHE_RESPONSE_VALIDATED`.
@@ -86,136 +87,350 @@ pub(crate) fn is_cache_path(path: &Path) -> bool {
     })
 }
 
-/// One cache folder: the profile it belongs to, its MetaData files and its Content files.
+/// All the inputs are kept, including case variants on a case-sensitive evidence drive.
+/// A pair may have only one side when the other file is missing or ambiguous.
+struct Pair {
+    metadata: Option<PathBuf>,
+    content: Option<PathBuf>,
+    collision: bool,
+}
+
+impl Pair {
+    fn paths(&self) -> impl Iterator<Item = &PathBuf> {
+        self.metadata.iter().chain(&self.content)
+    }
+}
+
+#[derive(Default)]
+struct Candidates {
+    metadata: Vec<PathBuf>,
+    content: Vec<PathBuf>,
+}
+
+impl Candidates {
+    fn groups(self, fold_case: bool) -> impl Iterator<Item = Self> {
+        let mut groups = BTreeMap::<_, Self>::new();
+        for (files, is_meta) in [(self.metadata, true), (self.content, false)] {
+            for path in files {
+                let name = path.file_name().unwrap_or_default();
+                let key = if fold_case {
+                    name.to_ascii_uppercase()
+                } else {
+                    name.to_owned()
+                };
+                let group = groups.entry(key).or_default();
+                if is_meta {
+                    group.metadata.push(path);
+                } else {
+                    group.content.push(path);
+                }
+            }
+        }
+        groups.into_values()
+    }
+
+    fn unique(&self) -> bool {
+        self.metadata.len() <= 1 && self.content.len() <= 1
+    }
+
+    fn into_pair(mut self, collision: bool) -> Pair {
+        debug_assert!(self.unique());
+        Pair {
+            metadata: self.metadata.pop(),
+            content: self.content.pop(),
+            collision,
+        }
+    }
+
+    /// Match case-insensitively only when both names are unique. Where several
+    /// spellings exist, use exact names only. Even an exact match can be
+    /// ambiguous if e.g. Content/ABC and content/ABC both exist.
+    fn pairs(self) -> Vec<Pair> {
+        let mut pairs = Vec::new();
+        for group in self.groups(true) {
+            if group.unique() {
+                pairs.push(group.into_pair(false));
+                continue;
+            }
+            for mut exact in group.groups(false) {
+                if exact.unique() {
+                    pairs.push(exact.into_pair(true));
+                } else {
+                    // read_dir order can vary when the folders themselves
+                    // differ only in case.
+                    exact.metadata.sort();
+                    exact.content.sort();
+                    pairs.extend(exact.metadata.into_iter().map(|path| Pair {
+                        metadata: Some(path),
+                        content: None,
+                        collision: true,
+                    }));
+                    pairs.extend(exact.content.into_iter().map(|path| Pair {
+                        metadata: None,
+                        content: Some(path),
+                        collision: true,
+                    }));
+                }
+            }
+        }
+        pairs
+    }
+}
+
+/// One cache folder, including any problems listing its two sides.
 struct Cache {
-    /// The cache folder below the input directory, with `/` between its names.
     shown: String,
     profile: String,
     package: String,
-    metadata: Vec<PathBuf>,
-    /// Content files by their upper-case name: Windows names are hexadecimal, and a copy may
-    /// have changed their case.
-    content: BTreeMap<String, PathBuf>,
+    entries: Vec<Pair>,
+    /// Other inputs with the same case-insensitive name, protected even for -f.
+    other_inputs: Vec<PathBuf>,
+    errors: Vec<String>,
 }
 
-/// The files of a folder (not subfolders), in name order. Files reached through a symbolic link
-/// count, as in [`util::find_files`].
-fn files_in(dir: &Path) -> Vec<PathBuf> {
-    let mut out: Vec<PathBuf> = dir
-        .read_dir()
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|entry| {
-            entry
-                .file_type()
-                .is_ok_and(|kind| kind.is_file() || (kind.is_symlink() && entry.path().is_file()))
-        })
-        .map(|entry| entry.path())
-        .collect();
-    out.sort();
-    out
+impl Cache {
+    fn paths(&self) -> impl Iterator<Item = &PathBuf> {
+        self.entries.iter().flat_map(Pair::paths)
+    }
 }
 
-/// A subfolder by name, in any case.
-fn child_dir(dir: &Path, name: &str) -> Option<PathBuf> {
-    dir.read_dir().ok()?.flatten().find_map(|entry| {
-        (entry.file_type().is_ok_and(|kind| kind.is_dir())
-            && entry
-                .file_name()
-                .to_string_lossy()
-                .eq_ignore_ascii_case(name))
-        .then(|| entry.path())
-    })
+/// List just the two immediate cache subfolders. Keep the actual spelling of
+/// every path. A directory we could not read does not establish a missing file.
+fn cache_files(root: &Path, single: Option<&Path>, errors: &mut Vec<String>) -> Candidates {
+    let mut files = Candidates::default();
+    if let Some(single) = single
+        && !single.parent().is_some_and(|p| named(p, "MetaData"))
+    {
+        files.metadata.push(single.to_owned());
+        return files;
+    }
+    let dirs = match root.read_dir() {
+        Ok(dirs) => dirs,
+        Err(e) => {
+            errors.push(format!("Could not list the cache: {e}"));
+            return files;
+        }
+    };
+    for dir in dirs {
+        let dir = match dir {
+            Ok(dir) => dir,
+            Err(e) => {
+                errors.push(format!("Could not list the cache: {e}"));
+                continue;
+            }
+        };
+        let path = dir.path();
+        let side = if named(&path, "MetaData") {
+            &mut files.metadata
+        } else if named(&path, "Content") {
+            &mut files.content
+        } else {
+            continue;
+        };
+        let result = (|| -> io::Result<()> {
+            if !dir.file_type()?.is_dir() {
+                return Err(io::Error::other(
+                    "expected a directory, symbolic links are not followed",
+                ));
+            }
+            for entry in path.read_dir()? {
+                let entry = match entry {
+                    Ok(entry) => entry,
+                    Err(e) => {
+                        errors.push(format!("Could not list a cache entry: {e}"));
+                        continue;
+                    }
+                };
+                if let Some(single) = single
+                    && !entry
+                        .file_name()
+                        .eq_ignore_ascii_case(single.file_name().unwrap_or_default())
+                {
+                    continue;
+                }
+                // Retry unreadable entries individually when opening them.
+                if !entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                    side.push(entry.path());
+                }
+            }
+            Ok(())
+        })();
+        if let Err(e) = result {
+            errors.push(format!(
+                "Could not list {}: {e}",
+                dir.file_name().to_string_lossy()
+            ));
+        }
+    }
+    files
 }
 
-/// The account (and AppContainer package) a cache belongs to, from the folders above it:
-/// `Users\<user>`, `Documents and Settings\<user>`, `config\systemprofile` (SYSTEM, the
-/// SysWOW64 copy marked) or `ServiceProfiles\<service account>`, whichever is closest to it.
+/// Work back from the cache, stopping at the profile boundary. A copy might
+/// be in the examiner's own Users/.../Desktop or AppData/Local/Temp folder.
 fn profile_of(root: &Path) -> (String, String) {
     let names = parts(root);
-    let lower: Vec<String> = names.iter().map(|n| n.to_ascii_lowercase()).collect();
-    let package = (0..lower.len())
-        .rev()
-        .find(|&i| lower[i] == "packages" && lower.get(i + 2).is_some_and(|n| n == "ac"))
-        .map(|i| names[i + 1].clone())
-        .unwrap_or_default();
-    let profile = (0..lower.len())
-        .rev()
-        .find_map(|i| match lower[i].as_str() {
-            "systemprofile" if i >= 2 && lower[i - 1] == "config" => {
-                Some(if lower[i - 2] == "syswow64" {
-                    "SYSTEM (SysWOW64)".to_owned()
-                } else {
-                    "SYSTEM".to_owned()
-                })
+    let Some((_, parent)) = names.split_last() else {
+        return Default::default();
+    };
+    let (profile, package) = match parent {
+        [base @ .., data, low, ms]
+            if data.eq_ignore_ascii_case("AppData")
+                && low.eq_ignore_ascii_case("LocalLow")
+                && ms.eq_ignore_ascii_case("Microsoft") =>
+        {
+            (base, String::new())
+        }
+        [base @ .., data, local, packages, app, ac, ms]
+            if data.eq_ignore_ascii_case("AppData")
+                && local.eq_ignore_ascii_case("Local")
+                && packages.eq_ignore_ascii_case("Packages")
+                && ac.eq_ignore_ascii_case("AC")
+                && ms.eq_ignore_ascii_case("Microsoft") =>
+        {
+            (base, app.clone())
+        }
+        [base @ .., packages, app, ac, ms]
+            if packages.eq_ignore_ascii_case("Packages")
+                && ac.eq_ignore_ascii_case("AC")
+                && ms.eq_ignore_ascii_case("Microsoft") =>
+        {
+            (base, app.clone())
+        }
+        // A collector may keep the profile folder but flatten its AppData tree.
+        _ if named(root, "CryptnetUrlCache") => (parent, String::new()),
+        _ => return Default::default(),
+    };
+    let account = match profile {
+        [.., config, system]
+            if config.eq_ignore_ascii_case("config")
+                && system.eq_ignore_ascii_case("systemprofile") =>
+        {
+            if matches!(profile, [.., dir, _, _] if dir.eq_ignore_ascii_case("SysWOW64")) {
+                "SYSTEM (SysWOW64)".to_owned()
+            } else {
+                "SYSTEM".to_owned()
             }
-            "users" | "documents and settings" | "serviceprofiles" => names.get(i + 1).cloned(),
-            _ => None,
-        });
-    (profile.unwrap_or_default(), package)
+        }
+        [.., dir, user]
+            if ["Users", "Documents and Settings", "ServiceProfiles"]
+                .iter()
+                .any(|d| dir.eq_ignore_ascii_case(d)) =>
+        {
+            user.clone()
+        }
+        _ => String::new(),
+    };
+    (account, package)
 }
 
-fn cache_at(root: &Path, input: &Path) -> Option<Cache> {
-    let metadata = child_dir(root, "MetaData").map_or_else(Vec::new, |d| files_in(&d));
-    let content: BTreeMap<String, PathBuf> = child_dir(root, "Content")
-        .map_or_else(Vec::new, |d| files_in(&d))
-        .into_iter()
-        .map(|path| {
-            let name = path.file_name().unwrap_or_default().to_string_lossy();
-            (name.to_ascii_uppercase(), path)
-        })
-        .collect();
-    if metadata.is_empty() && content.is_empty() {
+fn cache_at(root: &Path, input: &Path, single: Option<&Path>) -> Option<Cache> {
+    let mut errors = Vec::new();
+    let mut files = cache_files(root, single, &mut errors);
+    // Resolve the spelling stored on disk before pairing. On Windows the
+    // caller can supply a different case. If the directory couldn't be
+    // listed, we can still try to open the explicitly requested file.
+    let selected = single.map(|path| {
+        if let Some(found) = files.metadata.iter().find(|p| *p == path).or_else(|| {
+            files
+                .metadata
+                .iter()
+                .find(|p| same_file::is_same_file(p, path).unwrap_or(false))
+        }) {
+            return found.clone();
+        }
+        files.metadata.push(path.to_owned());
+        path.to_owned()
+    });
+    let mut entries = files.pairs();
+    let mut other_inputs = Vec::new();
+    if let Some(path) = selected {
+        entries.retain(|pair| {
+            if pair.metadata.as_ref() == Some(&path) {
+                true
+            } else {
+                other_inputs.extend(pair.paths().cloned());
+                false
+            }
+        });
+    }
+    if entries.is_empty() && errors.is_empty() {
         return None;
     }
     let (profile, package) = profile_of(root);
-    let shown = parts(root.strip_prefix(input).unwrap_or(root)).join("/");
+    // A side selected directly (-d MetaData or -d Content) is below the
+    // cache root. Never fall back to displaying the examiner's absolute path.
+    let shown = root
+        .strip_prefix(input)
+        .map(|path| parts(path).join("/"))
+        .unwrap_or_default();
     Some(Cache {
         shown,
         profile,
         package,
-        metadata,
-        content,
+        entries,
+        other_inputs,
+        errors,
     })
 }
 
-/// The caches under `dir`, in path order: every `CryptnetUrlCache` folder, `dir` itself when it
-/// holds a `MetaData` or `Content` folder (a cache folder under another name), and the folder
-/// above `dir` when `dir` is one of those two.
+/// A generic Content or MetaData folder might belong to a different
+/// application. For a renamed cache require a plausible filename or header.
+fn recognizable(cache: &Cache) -> bool {
+    cache.paths().any(|path| {
+        path.file_name()
+            .and_then(|s| s.to_str())
+            .and_then(cache_key)
+            .is_some()
+    }) || cache
+        .entries
+        .iter()
+        .filter_map(|e| e.metadata.as_deref())
+        .any(|path| {
+            let mut header = [0; HEADER];
+            regular_file(path).is_ok_and(|m| m.len() <= MAX_METADATA_SIZE)
+                && File::open(path)
+                    .and_then(|mut f| f.read_exact(&mut header))
+                    .is_ok()
+                && layout(&header) == LAYOUT
+        })
+}
+
+/// Use an absolute input for discovery, even when the command was run from inside
+/// the cache. The reported paths are always relative to the evidence.
 fn find_caches(dir: &Path) -> Vec<Cache> {
     let mut roots = BTreeSet::new();
-    if named(dir, "MetaData") || named(dir, "Content") {
-        if let Some(parent) = dir.parent() {
-            roots.insert(parent.to_path_buf());
-        }
-    } else if child_dir(dir, "MetaData").is_some() || child_dir(dir, "Content").is_some() {
-        roots.insert(dir.to_path_buf());
+    // An evidence export can itself be named Content. Keep walking it for
+    // actual caches, even when checking its parent for a matching side.
+    if (named(dir, "MetaData") || named(dir, "Content"))
+        && let Some(parent) = dir.parent()
+    {
+        roots.insert(parent.to_path_buf());
     }
     let mut stack = vec![dir.to_path_buf()];
     while let Some(d) = stack.pop() {
+        if named(&d, "CryptnetUrlCache") {
+            roots.insert(d);
+            continue;
+        }
         let Ok(entries) = d.read_dir() else {
             continue;
         };
         for entry in entries.flatten() {
             if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
                 let path = entry.path();
-                if named(&path, "CryptnetUrlCache") {
-                    roots.insert(path);
-                } else {
-                    stack.push(path);
+                if d == dir && (named(&path, "MetaData") || named(&path, "Content")) {
+                    roots.insert(d.clone());
                 }
+                stack.push(path);
             }
         }
     }
-    let base = if named(dir, "MetaData") || named(dir, "Content") {
-        dir.parent().unwrap_or(dir)
-    } else {
-        dir
-    };
     roots
         .iter()
-        .filter_map(|root| cache_at(root, base))
+        .filter_map(|root| {
+            let cache = cache_at(root, dir, None)?;
+            (named(root, "CryptnetUrlCache") || recognizable(&cache)).then_some(cache)
+        })
         .collect()
 }
 
@@ -258,6 +473,8 @@ struct Info {
 struct Meta {
     last_sync: u64,
     url: Option<String>,
+    /// The decoded URL can be checked against the original cache key.
+    url_intact: bool,
     etag: Option<String>,
     content_size: Option<u32>,
     info: Option<Info>,
@@ -266,6 +483,9 @@ struct Meta {
 
 /// UTF-16LE text without its NUL. A string that is not UTF-16 keeps its readable part.
 fn utf16(bytes: &[u8], what: &str, problems: &mut Vec<String>) -> String {
+    if bytes.is_empty() {
+        return String::new();
+    }
     let units = bytes
         .as_chunks::<2>()
         .0
@@ -282,10 +502,23 @@ fn utf16(bytes: &[u8], what: &str, problems: &mut Vec<String>) -> String {
         .collect();
     if bad {
         problems.push(format!(
-            "The {what} is not valid UTF-16; U+FFFD replaces the rest"
+            "The {what} contains invalid UTF-16. U+FFFD replaces invalid units."
         ));
     }
-    text.trim_end_matches('\0').to_owned()
+    let text = text.strip_suffix('\0').unwrap_or_else(|| {
+        problems.push(format!("The {what} has no NUL terminator"));
+        &text
+    });
+    if text.contains('\0') {
+        problems.push(format!("The {what} contains an embedded NUL"));
+        return text.replace('\0', "\u{FFFD}");
+    }
+    text.to_owned()
+}
+
+/// Structure sizes at their fixed offsets, after checking the minimum length.
+fn layout(data: &[u8]) -> [u32; 4] {
+    [0, 0x18, 0x40, 0x50].map(|offset| u32_at(data, offset))
 }
 
 /// Decode a MetaData file. A damaged one still gives what it can, with its problems.
@@ -298,24 +531,37 @@ fn parse_metadata(data: &[u8]) -> Meta {
         ));
         return meta;
     }
-    let sizes = [
-        u32_at(data, 0x00),
-        u32_at(data, 0x18),
-        u32_at(data, 0x40),
-        u32_at(data, 0x50),
-    ];
-    if sizes == [HEADER_SIZE, PRE_FETCH_SIZE, FLUSH_SIZE, RESPONSE_SIZE] {
+    let sizes = layout(data);
+    // Do not interpret arbitrary bytes at 0x10 as a download timestamp.
+    // An intact outer header or all three inner sizes can identify the layout.
+    if sizes[0] != HEADER_SIZE && sizes[1..] != LAYOUT[1..] {
+        meta.problems
+            .push("Unrecognized MetaData header. The offsets of its fields are unknown.".into());
+        return meta;
+    }
+    let mut time = |offset, field| {
+        let ticks = u64_at(data, offset);
+        if ticks > crate::lnk::MAX_FILETIME {
+            meta.problems
+                .push(format!("{field} is outside the supported FILETIME range"));
+            0
+        } else {
+            ticks
+        }
+    };
+    meta.last_sync = time(0x10, "LastSyncTime");
+    if sizes == LAYOUT {
         meta.info = Some(Info {
             object_type: u32_at(data, 0x1C),
             pre_fetch_error: u32_at(data, 0x20),
-            this_update: u64_at(data, 0x28),
-            next_update: u64_at(data, 0x30),
-            publish_time: u64_at(data, 0x38),
+            this_update: time(0x28, "ThisUpdate"),
+            next_update: time(0x30, "NextUpdate"),
+            publish_time: time(0x38, "PublishTime"),
             exempt_seconds: u32_at(data, 0x44),
-            expire_time: u64_at(data, 0x48),
+            expire_time: time(0x48, "ExpireTime"),
             response_type: u16_at(data, 0x54),
             response_flags: u16_at(data, 0x56),
-            last_modified: u64_at(data, 0x58),
+            last_modified: time(0x58, "LastModified"),
             max_age: u32_at(data, 0x60),
             proxy_id: u32_at(data, 0x68),
         });
@@ -327,7 +573,6 @@ fn parse_metadata(data: &[u8]) -> Meta {
             sizes.map(|s| s.to_string()).join(", ")
         ));
     }
-    meta.last_sync = u64_at(data, 0x10);
     meta.content_size = Some(u32_at(data, 0x70));
     let url_size = u32_at(data, 0x0C) as usize;
     let etag_size = u32_at(data, 0x64) as usize;
@@ -344,7 +589,14 @@ fn parse_metadata(data: &[u8]) -> Meta {
         ));
         return meta;
     };
-    meta.url = Some(utf16(url, "URL", &mut meta.problems));
+    let before = meta.problems.len();
+    let decoded = utf16(url, "URL", &mut meta.problems);
+    if decoded.is_empty() {
+        meta.problems.push("The URL is empty".into());
+    } else {
+        meta.url_intact = url_size.is_multiple_of(2) && meta.problems.len() == before;
+        meta.url = Some(decoded);
+    }
     let rest = &rest[url_size..];
     let Some(etag) = rest.get(..etag_size) else {
         meta.problems.push(format!(
@@ -369,10 +621,19 @@ fn url_md5(url: &str) -> String {
     hex_lower(&Md5::digest(&bytes)).to_ascii_uppercase()
 }
 
-/// Whether the file's name (its part after `_`, for an OCSP response) is the MD5 of the URL.
+/// The URL hash in a cache name. An OCSP name has one additional hash.
+fn cache_key(name: &str) -> Option<&str> {
+    let hash = |s: &str| s.len() == 32 && s.bytes().all(|b| b.is_ascii_hexdigit());
+    let key = match name.split_once('_') {
+        Some((prefix, key)) if hash(prefix) => key,
+        Some(_) => return None,
+        None => name,
+    };
+    hash(key).then_some(key)
+}
+
 fn name_matches(name: &str, url: &str) -> bool {
-    let key = name.rsplit('_').next().unwrap_or(name);
-    key.eq_ignore_ascii_case(&url_md5(url))
+    cache_key(name).is_some_and(|key| key.eq_ignore_ascii_case(&url_md5(url)))
 }
 
 /// The host of a URL, in lower case, without user information or port.
@@ -540,6 +801,7 @@ fn kind_of(head: &[u8], size: u64) -> &'static str {
 }
 
 fn read_content(path: &Path) -> io::Result<Content> {
+    regular_file(path)?;
     let mut file = File::open(path)?;
     let (mut md5, mut sha1, mut sha256) = (Md5::new(), Sha1::new(), Sha256::new());
     let mut head = Vec::with_capacity(HEAD_BYTES);
@@ -583,6 +845,8 @@ struct Record {
     source: String,
     /// The Content file, shown the same way, when there is one.
     content_file: String,
+    /// A name collision or incomplete listing prevents inferring a deletion.
+    uncertain_pair: bool,
     problems: Vec<String>,
 }
 
@@ -615,15 +879,17 @@ impl Record {
 
     /// The size the MetaData file gives, or a Content file's own size without one.
     fn content_size(&self) -> Option<u64> {
-        match &self.meta {
-            Some(meta) => meta.content_size.map(u64::from),
-            None => self.content.as_ref().map(|c| c.size),
-        }
+        self.meta
+            .as_ref()
+            .and_then(|m| m.content_size)
+            .map(u64::from)
+            .or_else(|| self.content.as_ref().map(|c| c.size))
     }
 
     fn name_matches(&self) -> Option<bool> {
         self.meta
-            .as_ref()?
+            .as_ref()
+            .filter(|m| m.url_intact)?
             .url
             .as_deref()
             .map(|url| name_matches(&self.name, url))
@@ -650,50 +916,93 @@ impl Record {
     }
 }
 
-/// Read one MetaData file and its Content file.
-fn read_entry(cache: &Cache, path: &Path, base: &str) -> Result<Record, String> {
-    let size = path.metadata().map_err(|e| e.to_string())?.len();
+/// A cache copied onto another system can contain links or special files.
+/// Never read bytes from outside the cache through an automatically paired file.
+fn regular_file(path: &Path) -> io::Result<std::fs::Metadata> {
+    let meta = path.symlink_metadata()?;
+    if meta.is_symlink() {
+        return Err(io::Error::other("symbolic links are not followed"));
+    }
+    if !meta.is_file() {
+        return Err(io::Error::other("not a regular file"));
+    }
+    Ok(meta)
+}
+
+fn read_metadata(path: &Path) -> io::Result<Meta> {
+    let size = regular_file(path)?.len();
     if size > MAX_METADATA_SIZE {
-        return Err(format!("too large for a MetaData file ({size} bytes)"));
+        return Err(io::Error::other(format!(
+            "too large for a MetaData file ({size} bytes)"
+        )));
     }
     let mut data = Vec::with_capacity(size as usize);
-    File::open(path)
-        .and_then(|f| f.take(MAX_METADATA_SIZE + 1).read_to_end(&mut data))
-        .map_err(|e| e.to_string())?;
+    File::open(path)?
+        .take(MAX_METADATA_SIZE + 1)
+        .read_to_end(&mut data)?;
     if data.len() as u64 > MAX_METADATA_SIZE {
-        return Err("grew beyond the size limit while reading".into());
+        return Err(io::Error::other("grew beyond the size limit while reading"));
     }
-    let name = path
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
+    Ok(parse_metadata(&data))
+}
+
+/// Match the paths before reading either file. A damaged or unreadable side
+/// must not hide its counterpart or make it look like an orphan.
+fn read_entry(cache: &Cache, pair: &Pair) -> Record {
     let mut record = Record {
         profile: cache.profile.clone(),
         package: cache.package.clone(),
-        meta: Some(parse_metadata(&data)),
-        name: name.clone(),
-        source: shown(base, path),
+        uncertain_pair: pair.collision || !cache.errors.is_empty(),
+        problems: cache.errors.clone(),
         ..Default::default()
     };
-    if record.name_matches() == Some(false) {
+    if pair.collision {
+        record.problems.push(
+            "The cache name is ambiguous when ignoring case. Only unique exact names are paired."
+                .into(),
+        );
+    }
+    if let Some(path) = &pair.metadata {
+        record.name = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        record.source = if path.parent().is_some_and(|p| named(p, "MetaData")) {
+            shown(&cache.shown, path)
+        } else {
+            record.name.clone()
+        };
+        match read_metadata(path) {
+            Ok(meta) => {
+                record.meta = Some(meta);
+                if record.name_matches() == Some(false) {
+                    record
+                        .problems
+                        .push("The file's name is not the MD5 of its URL".into());
+                }
+            }
+            Err(e) => record
+                .problems
+                .push(format!("Could not read the MetaData file: {e}")),
+        }
+    } else if !record.uncertain_pair {
         record
             .problems
-            .push("The file's name is not the MD5 of its URL".into());
+            .push("No MetaData file has this name".into());
     }
-    match cache.content.get(&name.to_ascii_uppercase()) {
-        Some(content_path) => {
-            record.content_file = shown(base, content_path);
-            add_content(&mut record, content_path);
-        }
-        None => record.problems.push("No Content file has this name".into()),
+    if let Some(path) = &pair.content {
+        record.content_file = shown(&cache.shown, path);
+        add_content(&mut record, path);
+    } else if !record.uncertain_pair {
+        record.problems.push("No Content file has this name".into());
     }
-    if path.to_str().is_none() {
+    if pair.paths().any(|path| path.to_str().is_none()) {
         record.problems.push(
             "The source path contains non-Unicode bytes; its displayed spelling uses U+FFFD".into(),
         );
     }
-    Ok(record)
+    record
 }
 
 fn add_content(record: &mut Record, path: &Path) {
@@ -713,24 +1022,6 @@ fn add_content(record: &mut Record, path: &Path) {
             .problems
             .push(format!("Could not read the Content file: {e}")),
     }
-}
-
-/// A Content file that no MetaData file names.
-fn content_only(cache: &Cache, path: &Path, base: &str) -> Record {
-    let mut record = Record {
-        profile: cache.profile.clone(),
-        package: cache.package.clone(),
-        name: path
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned(),
-        content_file: shown(base, path),
-        problems: vec!["No MetaData file has this name".into()],
-        ..Default::default()
-    };
-    add_content(&mut record, path);
-    record
 }
 
 /// A path below the input (`base`, already shown), with `/` between its names.
@@ -766,37 +1057,27 @@ pub fn run(opts: &CryptnetUrlCacheOptions) -> i32 {
                 report_error(None, &format!("The file does not exist: {}", f.display()));
                 return 1;
             }
-            // A MetaData file, with the Content file of the same name when it is in a cache.
-            let folder = f.parent().unwrap_or(Path::new(""));
-            let root = if named(folder, "MetaData") {
-                folder.parent().map(Path::to_path_buf)
-            } else {
-                None
+            let path = match std::path::absolute(f) {
+                Ok(p) => p,
+                Err(e) => {
+                    report_error(None, &format!("Could not resolve {}: {e}", f.display()));
+                    return 1;
+                }
             };
-            let name = f
-                .file_name()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .to_ascii_uppercase();
-            let content = root
-                .as_deref()
-                .and_then(|r| child_dir(r, "Content"))
-                .map_or_else(Vec::new, |d| files_in(&d))
-                .into_iter()
-                .filter(|path| {
-                    path.file_name()
-                        .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(&name))
-                })
-                .map(|path| (name.clone(), path))
-                .collect();
-            let (profile, package) = profile_of(root.as_deref().unwrap_or(folder));
-            vec![Cache {
-                shown: String::new(),
-                profile,
-                package,
-                metadata: vec![f.clone()],
-                content,
-            }]
+            let folder = path.parent().unwrap_or(Path::new(""));
+            if named(folder, "Content") {
+                report_error(
+                    None,
+                    "Use -f with a MetaData file or -d with the Content folder.",
+                );
+                return 1;
+            }
+            let root = if named(folder, "MetaData") {
+                folder.parent().unwrap_or(folder)
+            } else {
+                folder
+            };
+            cache_at(root, root, Some(&path)).into_iter().collect()
         }
         (None, Some(d)) => {
             if !d.is_dir() {
@@ -806,7 +1087,13 @@ pub fn run(opts: &CryptnetUrlCacheOptions) -> i32 {
                 );
                 return 1;
             }
-            let found = find_caches(d);
+            let found = match std::path::absolute(d) {
+                Ok(path) => find_caches(&path),
+                Err(e) => {
+                    report_error(None, &format!("Could not resolve {}: {e}", d.display()));
+                    return 1;
+                }
+            };
             if found.is_empty() {
                 report_error(
                     None,
@@ -824,7 +1111,8 @@ pub fn run(opts: &CryptnetUrlCacheOptions) -> i32 {
     let reads = || {
         caches
             .iter()
-            .flat_map(|cache| cache.metadata.iter().chain(cache.content.values()).cloned())
+            .flat_map(|cache| cache.paths().chain(&cache.other_inputs))
+            .cloned()
             .collect()
     };
     let start_output = || {
@@ -833,15 +1121,12 @@ pub fn run(opts: &CryptnetUrlCacheOptions) -> i32 {
             .transpose()
             .map_err(|e| format!("Could not write the records: {e}"))
     };
-    let files: usize = caches
-        .iter()
-        .map(|cache| cache.metadata.len() + cache.content.len())
-        .sum();
+    let files: usize = caches.iter().map(|cache| cache.paths().count()).sum();
     if !data_on_stdout {
         let total: u64 = caches
             .iter()
-            .flat_map(|cache| cache.metadata.iter().chain(cache.content.values()))
-            .map(|path| path.metadata().map_or(0, |m| m.len()))
+            .flat_map(Cache::paths)
+            .map(|path| path.symlink_metadata().map_or(0, |m| m.len()))
             .sum();
         p_label(no_color, "Caches: ", &fmt_num(caches.len()));
         p_label(
@@ -873,51 +1158,44 @@ pub fn run(opts: &CryptnetUrlCacheOptions) -> i32 {
         report_error(None, msg);
     };
     for cache in &caches {
-        let mut named_content = BTreeSet::new();
-        let mut entries = Vec::new();
-        for path in &cache.metadata {
-            if let Some(b) = &bar {
-                b.set_message(progress::message(path));
-            }
-            match read_entry(cache, path, &cache.shown) {
-                Ok(record) => {
-                    named_content.insert(record.name.to_ascii_uppercase());
-                    entries.push(record);
-                }
-                Err(why) => {
-                    stats.unreadable += 1;
-                    printed += 1;
-                    if printed <= MAX_PRINTED_ERRORS {
-                        report_error(
-                            bar.as_ref(),
-                            &format!("Could not read {}: {why}", shown(&cache.shown, path)),
-                        );
-                    }
-                }
-            }
-            if let Some(b) = &bar {
-                b.inc(1);
+        for error in &cache.errors {
+            stats.unreadable += 1;
+            printed += 1;
+            if printed <= MAX_PRINTED_ERRORS {
+                report_error(bar.as_ref(), &format!("{}: {error}", cache.shown));
             }
         }
-        for (key, path) in &cache.content {
-            if named_content.contains(key) {
-                if let Some(b) = &bar {
-                    b.inc(1);
+        let mut counted = false;
+        for pair in &cache.entries {
+            if let Some(b) = &bar
+                && let Some(path) = pair.paths().next()
+            {
+                b.set_message(progress::message(path));
+            }
+            let record = read_entry(cache, pair);
+            if let Some(b) = &bar {
+                b.inc(pair.paths().count() as u64);
+            }
+            if record.content.is_none() && record.meta.is_none() {
+                stats.unreadable += pair.paths().count();
+                printed += 1;
+                if printed <= MAX_PRINTED_ERRORS {
+                    let file = if record.source.is_empty() {
+                        &record.content_file
+                    } else {
+                        &record.source
+                    };
+                    report_error(
+                        bar.as_ref(),
+                        &format!("{file}: {}", record.problems.join("; ")),
+                    );
                 }
                 continue;
             }
-            // `-f` reads one MetaData file: other Content files are not its input.
-            if opts.filepath.is_none() {
-                entries.push(content_only(cache, path, &cache.shown));
+            if !counted {
+                stats.count_cache(cache);
+                counted = true;
             }
-            if let Some(b) = &bar {
-                b.inc(1);
-            }
-        }
-        if !entries.is_empty() {
-            stats.count_cache(cache);
-        }
-        for record in &entries {
             if !started {
                 started = true;
                 records = match start_output() {
@@ -928,9 +1206,9 @@ pub fn run(opts: &CryptnetUrlCacheOptions) -> i32 {
                     }
                 };
             }
-            stats.count_record(record);
+            stats.count_record(&record);
             if let Some(records) = records.as_mut()
-                && let Err(e) = records.write(record)
+                && let Err(e) = records.write(&record)
             {
                 fail(bar.as_ref(), &format!("Could not write the records: {e}"));
                 return 1;
@@ -1159,9 +1437,11 @@ impl Stats {
 
     fn count_record(&mut self, r: &Record) {
         self.records += 1;
-        if r.meta.is_none() {
+        self.unreadable += usize::from(r.meta.is_none() && !r.source.is_empty())
+            + usize::from(r.content.is_none() && !r.content_file.is_empty());
+        if r.source.is_empty() && !r.uncertain_pair {
             self.content_only += 1;
-        } else if r.content.is_none() && r.content_file.is_empty() {
+        } else if r.content_file.is_empty() && !r.uncertain_pair {
             self.no_content += 1;
             self.missing.push((
                 r.last_sync(),
@@ -1421,6 +1701,66 @@ mod tests {
     }
 
     #[test]
+    fn names_require_a_cache_key_and_an_intact_url() {
+        let url = "https://example.org/試験/a";
+        let name = url_md5(url);
+        for prefix in [
+            "",
+            "renamed",
+            "0102",
+            "ABC_DEF",
+            "0123456789ABCDEF0123456789ABCDEG",
+        ] {
+            assert!(!name_matches(&format!("{prefix}_{name}"), url));
+        }
+
+        let original = metadata(url, "\"abc\"", 1, 0, 0);
+        for (offset, bad) in [
+            (HEADER + 6, 0u16),                            // embedded NUL
+            (HEADER + 8, 0xd800),                          // invalid surrogate
+            (HEADER + url.encode_utf16().count() * 2, 65), // no terminator
+        ] {
+            let mut data = original.clone();
+            data[offset..offset + 2].copy_from_slice(&bad.to_le_bytes());
+            let r = Record {
+                meta: Some(parse_metadata(&data)),
+                name: name.clone(),
+                ..Default::default()
+            };
+            assert!(!r.url().is_empty());
+            assert!(!r.url().contains('\0'));
+            assert!(r.all_problems().iter().any(|p| p.contains("URL")));
+            assert_eq!(r.name_matches(), None);
+        }
+
+        // Bad ETag bytes have no bearing on the URL's name check.
+        let mut data = original;
+        *data.last_mut().unwrap() = 1;
+        let r = Record {
+            meta: Some(parse_metadata(&data)),
+            name,
+            ..Default::default()
+        };
+        assert_eq!(r.name_matches(), Some(true));
+        assert!(r.all_problems().iter().any(|p| p.contains("ETag")));
+    }
+
+    #[test]
+    fn invalid_or_unrelated_bytes_do_not_create_timeline_events() {
+        let mut data = metadata("http://example.org", "", 1, 0, 0);
+        let mut unrelated = vec![0; HEADER];
+        unrelated[16..24].copy_from_slice(&data[16..24]);
+        let m = parse_metadata(&unrelated);
+        assert_eq!(m.last_sync, 0);
+        assert!(m.content_size.is_none());
+        assert!(!m.problems.is_empty());
+        data[16..24].copy_from_slice(&u64::MAX.to_le_bytes());
+        let m = parse_metadata(&data);
+        assert!(m.problems.iter().any(|p| p.contains("LastSyncTime")));
+        assert_eq!(m.url.as_deref(), Some("http://example.org"));
+    }
+
+    #[test]
     fn content_kinds_come_from_the_first_bytes() {
         assert_eq!(kind_of(b"", 0), "Empty");
         assert_eq!(kind_of(b"MZ\x90\x00", 4), "PE");
@@ -1464,6 +1804,21 @@ mod tests {
             (
                 "/Users/examiner/case/C/Windows/ServiceProfiles/NetworkService/AppData/LocalLow/Microsoft/CryptnetUrlCache",
                 "NetworkService",
+                "",
+            ),
+            (
+                "Users/analyst/AppData/Local/Temp/evidence/CryptnetUrlCache",
+                "",
+                "",
+            ),
+            (
+                "Users/analyst/AppData/Local/Packages/Explorer/AC/Temp/Case/CryptnetUrlCache",
+                "",
+                "",
+            ),
+            (
+                "Users/analyst/Desktop/evidence/Users/real/AppData/LocalLow/Microsoft/CryptnetUrlCache",
+                "real",
                 "",
             ),
             ("cache", "", ""),
