@@ -1707,6 +1707,7 @@ nav:
           - Registry Hives: artifacts/registry.md
           - Windows Services: artifacts/services.md
           - Task Scheduler Cache: artifacts/taskcache.md
+          - Scheduled Task Files: artifacts/scheduled-tasks.md
           - Registry Autostarts: artifacts/persistence.md
           - Boot Configuration (BCD): artifacts/bcd.md
       - Accounts:

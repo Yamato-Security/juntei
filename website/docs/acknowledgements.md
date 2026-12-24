@@ -91,6 +91,8 @@ embedded in Juntei; consult each project for its license.
 - **Plaso**'s bash, zsh and fish history parsers and their test files were references for shell
   histories, with the source code of bash, zsh, fish, ksh93, CPython, libedit and Node.js, which
   write and read them.
+- Microsoft's Task Scheduler schema was the reference for scheduled task files; the DFIR Artifact
+  Museum supplied public task files from Windows 10 and Windows Server 2022.
 - Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files and INFO2, with libyal's
   **dtformats** documentation of both formats.
 - Alexis Brignoni's **DLEAPP** supplied AnyDesk lab logs with their expected results and measured

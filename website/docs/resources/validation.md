@@ -314,6 +314,17 @@ licensed real Atera or ScreenConnect files were found: their tests use files wri
 Synacktiv, JPCERT/CC and Trend Micro published (Atera) and from .NET's settings format
 (ScreenConnect).
 
+## Scheduled task files
+
+`parse-file scheduled-tasks` reads the XML itself, following Microsoft's Task Scheduler schema.
+An independent reading written with Python's ElementTree for the comparison finds the same
+registration details, settings, triggers (with the basis of every boundary), principal and
+action values in all 204 task files of the DFIR Artifact Museum's Windows 10 and Windows Server
+2022 machines, 5,976 fields in all, and the CSV output holds the same values as the JSONL. The
+synthetic test files cover every trigger and action type, every setting, UTF-16 in both byte
+orders, UTF-8, padding, unknown elements and damaged files; ElementTree refuses the damaged ones,
+so the tests check what Juntei keeps from them.
+
 ## Registry-derived artifacts
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) is compared with
