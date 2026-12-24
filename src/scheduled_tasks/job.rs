@@ -912,10 +912,15 @@ fn variable(
 
     // A header offset cannot point back into a decoded field. If both sections
     // are damaged, do not present the application's length as a trigger count.
+    // A complete trigger table at the header offset is kept, though: then the
+    // damaged value is the application name offset or a length before it.
     let after_reserved = at;
+    let declared_table = declared.is_some_and(|offset| has_trigger_table(r.data, offset));
     let triggers_at = match (declared, after_reserved) {
         (Some(offset), Some(follows)) if offset == follows => Some(offset),
-        (Some(offset), Some(follows)) if sequential.is_some() || offset < follows => {
+        (Some(offset), Some(follows))
+            if sequential.is_some() || (offset < follows && !declared_table) =>
+        {
             r.problems.push(format!(
                 "The trigger offset {offset} conflicts with the variable-length fields; the triggers were read after the reserved data, at {follows}"
             ));
@@ -928,7 +933,7 @@ fn variable(
             ));
             Some(offset)
         }
-        (Some(offset), None) if offset <= strings_at => {
+        (Some(offset), None) if offset <= strings_at && !declared_table => {
             r.problems.push(format!(
                 "The trigger offset {offset} is at or before the application name and the data before the triggers could not be read"
             ));
@@ -1135,6 +1140,30 @@ mod tests {
                 Some(r"C:\Tools\scheduled.exe")
             );
             assert_eq!(task.triggers.len(), 1, "field {field}, offset {offset}");
+            assert_eq!(task.triggers[0].details["Type"], "DAILY");
+        }
+    }
+
+    #[test]
+    fn a_complete_trigger_table_survives_a_damaged_application_name_offset() {
+        let mut strings = ustr(r"C:\Tools\scheduled.exe");
+        strings.extend([0; 8]);
+        let clean = job(&strings);
+        let trigger_offset = le16(&clean, 22).unwrap();
+        // The application name offset points past the triggers, and the name's length is
+        // damaged too, so the strings cannot be found from 70 either.
+        for (app_offset, length) in [(trigger_offset + 10, 0x2000u16), (trigger_offset + 6, 1)] {
+            let mut data = clean.clone();
+            data[20..22].copy_from_slice(&app_offset.to_le_bytes());
+            data[70..72].copy_from_slice(&length.to_le_bytes());
+            let task = read(&data).unwrap();
+            assert!(!task.problems.is_empty());
+            assert_eq!(
+                task.triggers.len(),
+                1,
+                "{app_offset} {length}: {:?}",
+                task.problems
+            );
             assert_eq!(task.triggers[0].details["Type"], "DAILY");
         }
     }
