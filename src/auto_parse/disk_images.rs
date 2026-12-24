@@ -768,6 +768,8 @@ fn plan(
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
         // PowerShell transcripts, by name, in any folder.
         || crate::powershell_transcript::is_transcript_path(&parent.join(&entry.name))
+        // Unix shell and REPL histories, by name, in a profile or WSL home folder.
+        || crate::shell_history::is_history_path(&parent.join(&entry.name))
         // Remote access logs and configuration, by name and folder.
         || crate::remote_access::is_log_path(&parent.join(&entry.name))
         // The Program Compatibility Assistant's logs, by name.
@@ -1485,6 +1487,59 @@ pub(super) mod tests {
                 &entry,
                 false,
                 Path::new("C/Users/sample/AppData/LocalLow/Microsoft/MetaData")
+            ),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn shell_histories_are_staged_in_profile_and_home_folders() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for (name, folder) in [
+            (".bash_history", "C/Users/sample"),
+            (".python_history", "C/Users/sample"),
+            ("fish_history", "C/Users/sample/.local/share/fish"),
+            (
+                ".zsh_history",
+                "C/Users/sample/AppData/Local/Packages/CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc/LocalState/rootfs/home/analyst",
+            ),
+            (".sh_history", "C/Users/sample/AppData/Local/lxss/root"),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // The same name elsewhere is not a history file.
+        entry.name = ".bash_history".into();
+        assert!(matches!(
+            plan(
+                &image,
+                0,
+                &entry,
+                false,
+                Path::new("C/Users/sample/Documents")
             ),
             Ok(Some(Plan::Placeholder(_)))
         ));

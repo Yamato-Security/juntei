@@ -1,0 +1,8 @@
+_HiStOrY_V2_
+print("tab\011and\040space")
+\M-f\M^W\M-%
+bad\400octal
+bad\Mxmeta
+trailing\
+
+x\x41y

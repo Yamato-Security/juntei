@@ -889,6 +889,17 @@ ScreenConnect client's user.config.\n\n{all-args}",
         disable_version_flag = true
     )]
     RemoteAccess(RemoteAccessOptions),
+
+    /// Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+    #[command(
+        name = "shell-history",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file shell-history <INPUT> [OPTIONS]\n\nRead .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in\n.local\\share\\fish), .python_history and .node_repl_history in user profiles and WSL home folders:\none row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,\nfish).\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    ShellHistory(ShellHistoryOptions),
 }
 
 /// What `auto-parse` writes.
@@ -1442,6 +1453,55 @@ pub struct CryptnetUrlCacheOptions {
 impl CryptnetUrlCacheOptions {
     pub fn output_type(&self) -> CryptnetUrlCacheOutputType {
         self.output_type.unwrap_or(CryptnetUrlCacheOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file shell-history` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShellHistoryOutputType {
+    /// One row per history entry
+    Csv,
+    /// One pretty-printed JSON object per entry
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct ShellHistoryOptions {
+    /// Directory to search recursively for history files in user profiles and WSL home folders
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one history file (another name is recognized by its content)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<ShellHistoryOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl ShellHistoryOptions {
+    pub fn output_type(&self) -> ShellHistoryOutputType {
+        self.output_type.unwrap_or(ShellHistoryOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.

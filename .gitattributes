@@ -25,3 +25,5 @@ test_files/defender_logs/**/*.log binary
 test_files/powershell_transcript/** -text
 # CryptnetUrlCache MetaData and Content files: binary headers and CRLF text, whatever their name
 test_files/cryptnet_url_cache/synthetic/** binary
+# Shell histories: CR LF, NUL bytes, invalid UTF-8 and ksh93's binary history, kept byte for byte
+test_files/shell_history/** -text

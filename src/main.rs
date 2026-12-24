@@ -58,6 +58,7 @@ mod registry;
 mod remote_access;
 mod secure_sds;
 mod security_descriptor;
+mod shell_history;
 mod shimcache;
 mod srum;
 mod super_timeline;
@@ -429,6 +430,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = pca::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::ShellHistory(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = shell_history::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }
