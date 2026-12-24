@@ -49,6 +49,8 @@ const MAX_PRINTED_VALUES: usize = 10;
 const MAX_FILE_SIZE: u64 = 256 * 1024 * 1024;
 /// The most lines one command can continue onto when its text is incomplete on its prompt line.
 const MAX_COMMAND_LINES: usize = 1000;
+/// Bound the search for a console echo after a multiline diagnostic.
+const MAX_DIAGNOSTIC_LINES: usize = 8;
 /// The line PowerShell writes around headers, footers and command start times.
 const SEPARATOR: &str = "**********************";
 /// Longest summary value shown on one line.
@@ -442,8 +444,8 @@ fn double_quote(c: char) -> bool {
     matches!(c, '"' | '\u{201C}' | '\u{201D}' | '\u{201E}')
 }
 
-/// A `#` here starts a comment: at the start of a token.
-fn comment_at(line: &str, i: usize) -> bool {
+/// A comment or here-string can start here, at a token boundary.
+fn token_start(line: &str, i: usize) -> bool {
     line[..i].chars().next_back().is_none_or(|c| {
         c.is_whitespace() || matches!(c, ';' | '|' | '&' | '(' | ')' | '{' | '}' | '[' | ',' | '=')
     })
@@ -486,6 +488,17 @@ fn follows_block(first: &str, previous: &str, next: &str, following: Option<&str
         if start.eq_ignore_ascii_case("do") {
             return previous.eq_ignore_ascii_case("do");
         }
+        // A condition or parameter list can span several lines. Its
+        // closing line may be just ")" and carry no keyword of its own.
+        if previous.ends_with(')')
+            && [
+                "if", "for", "foreach", "while", "switch", "function", "filter",
+            ]
+            .iter()
+            .any(|word| start.eq_ignore_ascii_case(word))
+        {
+            return true;
+        }
         return expects_block(previous.trim_start_matches('}'));
     }
     if !previous.ends_with('}') {
@@ -499,6 +512,7 @@ fn follows_block(first: &str, previous: &str, next: &str, following: Option<&str
         return false;
     }
     let after = next[clause.len()..].trim_start();
+    let after = if after.starts_with('#') { "" } else { after };
     // PowerShell accepts input only once a clause has its block, so a bare
     // `else` or `finally` without one is output, such as `if ($x) { 'else' }`.
     let block = after.contains('{') || following.is_some_and(|f| f.trim_start().starts_with('{'));
@@ -551,21 +565,45 @@ fn assignment_target(left: &str) -> bool {
     target.starts_with('$')
 }
 
+/// A control statement or unary expression can supply the value of an assignment.
+fn statement_body(text: &str) -> &str {
+    let text = text.trim_start();
+    if text.starts_with(['$', '['])
+        && let Some((left, right)) = text.split_once('=')
+        && assignment_target(left)
+    {
+        right.trim_start()
+    } else {
+        text
+    }
+}
+
 /// A token such as * is an operator in an expression, but an argument to
 /// Get-ChildItem. Inspect the right-hand side of an assignment or pipeline.
-fn expression_start(text: &str) -> bool {
-    let part = text
-        .rsplit([';', '|'])
-        .next()
-        .unwrap_or_default()
-        .trim_start();
-    let rhs = if part.starts_with('$')
-        && let Some((_, after)) = part.split_once('=')
-    {
-        after.trim_start()
-    } else {
-        part
-    };
+fn operand(text: &str) -> &str {
+    statement_body(text.rsplit([';', '|']).next().unwrap_or_default())
+}
+
+fn unary_word(word: &str) -> bool {
+    ["not", "bnot", "join", "split", "csplit", "isplit"]
+        .iter()
+        .any(|op| word.eq_ignore_ascii_case(op))
+}
+
+/// Unary operators can be chained, as in `!!` or `-not -not`. Don't
+/// mistake a command argument for an operator requiring a continuation.
+fn unary_position(rhs: &str) -> bool {
+    match rhs.as_bytes().first() {
+        None => true,
+        Some(b'r' | b'R') => rhs.trim_end().eq_ignore_ascii_case("return"),
+        Some(b'!' | b'-') => rhs.split_whitespace().all(|token| {
+            token.bytes().all(|b| b == b'!') || token.strip_prefix('-').is_some_and(unary_word)
+        }),
+        _ => false,
+    }
+}
+
+fn expression_start(rhs: &str) -> bool {
     rhs.starts_with(|c: char| {
         matches!(c, '$' | '(' | '[') || c.is_ascii_digit() || single_quote(c) || double_quote(c)
     })
@@ -575,7 +613,14 @@ fn word_operator(code: &str) -> bool {
     let Some((left, operator)) = code.rsplit_once('-') else {
         return false;
     };
-    if operator.len() > 12 || !expression_start(left) {
+    if operator.len() > 12 {
+        return false;
+    }
+    let rhs = operand(left);
+    if unary_position(rhs) {
+        return unary_word(operator);
+    }
+    if !expression_start(rhs) {
         return false;
     }
     const BINARY: &[&str] = &[
@@ -632,7 +677,10 @@ impl Completeness {
         )
     }
 
-    fn feed(&mut self, line: &str) {
+    /// Return the code before trailing comments for clause lookahead.
+    /// The record itself keeps the entire input line, including comments.
+    fn feed<'s>(&mut self, line: &'s str) -> &'s str {
+        let mut code_end = line.len();
         let continued = self.continues;
         self.continues = false;
         let mut chars = line.char_indices().peekable();
@@ -645,7 +693,7 @@ impl Completeness {
             if !chars.next().is_some_and(|(_, c)| quote(c))
                 || chars.next().map(|(_, c)| c) != Some('@')
             {
-                return;
+                return line;
             }
             self.modes.pop();
         }
@@ -654,23 +702,26 @@ impl Completeness {
         while let Some((i, c)) = chars.next() {
             let next = chars.peek().map(|&(_, c)| c);
             let Some(mode) = self.modes.last_mut() else {
-                return;
+                return line;
             };
             match mode {
                 Mode::Code { open, sub } => {
                     // A trailing comment cannot cancel the preceding pipe or operator.
-                    if c == '#' && comment_at(line, i) {
+                    if c == '#' && token_start(line, i) {
+                        code_end = code_end.min(i);
                         break;
                     }
                     // Like #, <# starts a comment only at the start of a token:
                     // `Write-Output a<#b` is a complete command.
-                    if c == '<' && next == Some('#') && comment_at(line, i) {
+                    if c == '<' && next == Some('#') && token_start(line, i) {
+                        code_end = code_end.min(i);
                         self.modes.push(Mode::Comment);
                         chars.next();
                         continue;
                     }
-                    // The stop-parsing token passes the rest of the line to a native
-                    // command as it is, so its quotes need no partner.
+                    // After --% a double quote groups verbatim text but does
+                    // not have to close. An unquoted pipe or && hands the
+                    // rest of the line back to the PowerShell parser.
                     if c == '-'
                         && line[i..].starts_with("--%")
                         && line[i + 3..].chars().next().is_none_or(char::is_whitespace)
@@ -679,33 +730,48 @@ impl Completeness {
                             .next_back()
                             .is_none_or(char::is_whitespace)
                     {
-                        return;
+                        let mut quoted = false;
+                        while let Some(&(at, ch)) = chars.peek() {
+                            if double_quote(ch) {
+                                quoted = !quoted;
+                            } else if !quoted && (ch == '|' || line[at..].starts_with("&&")) {
+                                break;
+                            }
+                            chars.next();
+                        }
+                        if chars.peek().is_none() {
+                            return line;
+                        }
+                        continue;
                     }
                     if !c.is_whitespace() {
+                        code_end = line.len();
                         last_at = i;
                         last_code = [last_code[1], c];
                     }
                     match c {
                         '`' if next.is_none() => {
                             self.continues = true;
-                            return;
+                            return line;
                         }
                         '`' => {
                             chars.next();
                         }
-                        '@' if next.is_some_and(|n| single_quote(n) || double_quote(n)) => {
+                        '@' if token_start(line, i)
+                            && next.is_some_and(|n| single_quote(n) || double_quote(n)) =>
+                        {
                             let n = next.expect("checked");
                             // Text after a here-string header is an error, not an open
                             // string: PowerShell runs nothing but asks for no more input.
                             if !line[i + 1 + n.len_utf8()..].trim().is_empty() {
-                                return;
+                                return line;
                             }
                             self.modes.push(if single_quote(n) {
                                 Mode::HereSingle
                             } else {
                                 Mode::HereDouble
                             });
-                            return;
+                            return line;
                         }
                         '(' | '{' | '[' => open.push(c),
                         ')' | '}' | ']' => {
@@ -761,7 +827,7 @@ impl Completeness {
                         chars.next();
                     }
                 }
-                Mode::HereSingle | Mode::HereDouble => return,
+                Mode::HereSingle | Mode::HereDouble => return line,
             }
         }
         // Do not interpret argument suffixes such as token= or C++ as expressions.
@@ -771,13 +837,18 @@ impl Completeness {
                 [' ', ' '] => continued,
                 [_, '|' | ','] | ['&', '&'] => true,
                 [_, '='] => assignment_target(left),
-                [a, b @ ('+' | '-')] => a != b && expression_start(left),
-                [_, '*' | '/' | '%'] | ['.', '.'] | ['?', '?'] => expression_start(left),
+                [_, '!'] => unary_position(operand(left)),
+                [a, b @ ('+' | '-')] => {
+                    let rhs = operand(left);
+                    a != b && (unary_position(rhs) || expression_start(rhs))
+                }
+                [_, '*' | '/' | '%'] | ['.', '.'] | ['?', '?'] => expression_start(operand(left)),
                 [_, c] if last_at >= 2 && c.is_ascii_alphabetic() => {
                     word_operator(&line[..=last_at])
                 }
                 _ => false,
             };
+        &line[..code_end]
     }
 }
 
@@ -1020,26 +1091,29 @@ where
         record.command.push(text);
         let mut next = at + 1;
         let mut scan = Completeness::new();
-        scan.feed(text);
+        let first_line = scan.feed(text);
         if !scan.complete()
-            || (text.len() > 1 && (expects_block(text) || text.trim_end().ends_with('}')))
+            || (first_line.len() > 1
+                && (first_line.trim_end().ends_with('}')
+                    || expects_block(statement_body(first_line))))
         {
-            // Without PSReadLine the console can print a diagnostic and then echo
-            // the same incomplete first line with a continuation prompt.
-            let retry = self.lines.get(next + 1).and_then(|s| s.strip_prefix(">> ")) == Some(text)
-                && self.lines[next] != SEPARATOR
-                && prompt(self.lines[next]).is_none();
-            let body = next + if retry { 2 } else { 0 };
+            let statement = statement_body(first_line);
+            // Without PSReadLine, diagnostics can span multiple lines before
+            // the console echoes the incomplete first line. Never look past a
+            // new prompt or transcript block, or consume a different echo.
+            let retry = self.lines[next..]
+                .iter()
+                .take(MAX_DIAGNOSTIC_LINES + 1)
+                .take_while(|line| **line != SEPARATOR && prompt(line).is_none())
+                .position(|line| line.starts_with(">> "))
+                .filter(|&n| n > 0 && self.lines[next + n].strip_prefix(">> ") == Some(text));
+            let body = retry.map_or(next, |n| next + n + 1);
             let mut end = body;
+            let mut previous = statement;
             while end < self.lines.len() && end - at <= MAX_COMMAND_LINES {
                 let more = self.lines[end];
-                let previous = if end == body {
-                    text
-                } else {
-                    self.lines[end - 1]
-                };
                 let following = self.lines.get(end + 1).copied();
-                if scan.complete() && !follows_block(text, previous, more, following) {
+                if scan.complete() && !follows_block(statement, previous, more, following) {
                     break;
                 }
                 // Literal text may itself look like a prompt or a separator.
@@ -1052,13 +1126,13 @@ where
                 } else if !scan.literal() && prompt(more).is_some() {
                     break;
                 }
-                scan.feed(more);
+                previous = scan.feed(more);
                 end += 1;
             }
             // An interrupted continuation must never swallow subsequent records.
             if end > body && scan.complete() {
-                if retry {
-                    record.output.push(self.lines[next]);
+                if let Some(n) = retry {
+                    record.output.extend(&self.lines[next..next + n]);
                 }
                 record.command.extend(&self.lines[body..end]);
                 next = end;
@@ -1936,6 +2010,12 @@ mod tests {
         // PowerShell completes these, although they look like open literals.
         assert!(complete(&["icacls C:\\x --% /grant \"Everyone:(F)"]));
         assert!(complete(&["cmd /c --% echo \"x"]));
+        assert!(complete(&["Write-Output --% \"x|y\""]));
+        assert!(complete(&["Write-Output --% \"unterminated |"]));
+        assert!(!complete(&["Write-Output --% \"x|y\" | # next"]));
+        assert!(!complete(&["Write-Output --% value &&"]));
+        assert!(!complete(&["Write-Output --% x | Write-Output \"open"]));
+        assert!(!complete(&["Write-Output user@'first"]));
         assert!(!complete(&["Write-Output a--% \"x"]));
         assert!(complete(&["$x = @\" trailing"]));
         assert!(complete(&["Write-Output a<#b"]));
@@ -1959,6 +2039,18 @@ mod tests {
                 "Alpha",
             ),
             ("$a =", "Missing value.", "  2 +\n  3", ""),
+            (
+                "Write-Output --% \"x|y\" | # pipe",
+                "An empty pipe element is not allowed.",
+                "  Select-Object -Last 1",
+                "\"x|y\"",
+            ),
+            (
+                "Write-Output user@'first",
+                "Missing quote.",
+                "second'",
+                "user@first\nsecond",
+            ),
             (
                 "try {",
                 "Missing closing brace.",
@@ -2105,6 +2197,92 @@ mod tests {
             ]
         );
         assert_eq!(parsed.records[2].output, ["echo \"starting"]);
+    }
+
+    #[test]
+    fn multiline_headers_and_commented_clauses_keep_their_bodies() {
+        // PowerShell 7 writes the entire input, with no continuation prompt
+        // inside a PSReadLine command. Verify the line where output starts.
+        for input in [
+            "if ($true) # explanation\n{\n'yes'\n}",
+            "if ($true) <# explanation #>\n{\n'yes'\n}",
+            "try { 'ok' } <# recovery #>\nfinally {\n 'done'\n}",
+            "if (\n    $true\n)\n{\n'yes'\n}",
+            "foreach ($x in @(\n  1, 2\n))\n{\n    $x\n}",
+            "switch (\n 'a'\n)\n{\n  a { 'yes' }\n}",
+            "function Get-Sample(\n [int]$x\n)\n{\n    $x\n}",
+            "$x = if ($true)\n{\n 42\n}",
+            "try {\n 'ok'\n} # why\ncatch {\n 'error'\n}",
+            "try { 'ok' }\nfinally # cleanup\n{\n 'done'\n}",
+            "do {\n 'once'\n} # until the condition\nwhile ($false)",
+        ] {
+            let data = format!("PS> {input}\nresult\nPS> Get-Date\n");
+            let parsed = parse_text(&data);
+            assert_eq!(parsed.records.len(), 2, "{input}");
+            let first = &parsed.records[0];
+            assert_eq!(first.command.join("\n"), input);
+            assert_eq!(first.output, ["result"]);
+            assert_eq!(first.last, input.lines().count() + 1);
+        }
+        // A comment inside a string is data. A complete expression that
+        // prints JSON must not treat the opening brace as a statement body.
+        let text = "PS> Write-Output (\n 'x # y'\n)\n{\"x\":1}\nPS> Get-Date";
+        let parsed = parse_text(text);
+        assert_eq!(
+            parsed.records[0].command,
+            ["Write-Output (", " 'x # y'", ")"]
+        );
+        assert_eq!(parsed.records[0].output, ["{\"x\":1}"]);
+    }
+
+    #[test]
+    fn fallback_console_retries_after_multiline_diagnostics() {
+        let first = "foreach ($x in";
+        let diagnostic =
+            "Missing expression in foreach loop.\nThe correct form is: foreach ($a in $b) {...}";
+        let body = "    1..2)\n{\n $x\n}";
+        let data = format!("PS> {first}\n{diagnostic}\n>> {first}\n{body}\n1\n2\nPS> Get-Date");
+        let parsed = parse_text(&data);
+        assert_eq!(parsed.records.len(), 2);
+        let entry = &parsed.records[0];
+        assert_eq!(entry.command.join("\n"), format!("{first}\n{body}"));
+        assert_eq!(entry.output.join("\n"), format!("{diagnostic}\n1\n2"));
+        assert_eq!((entry.first, entry.last), (1, 10));
+        let text = "PS> if ($true)\nincomplete\nPS> Get-Date\n>> if ($true)\n{ 'a' }";
+        let parsed = parse_text(text);
+        assert_eq!(parsed.records.len(), 2);
+        assert_eq!(parsed.records[0].output, ["incomplete"]);
+    }
+
+    #[test]
+    fn unary_operators_need_operands_only_in_expressions() {
+        for prefix in [
+            "!",
+            "-not",
+            "-BNOT",
+            "-split",
+            "-join",
+            "$x = -not",
+            "!!",
+            "$n = -not -not",
+            "$s = ! # invert",
+        ] {
+            let data = format!("PS> {prefix}\n  $value\nresult\nPS> Get-Date");
+            let parsed = parse_text(&data);
+            assert_eq!(parsed.records[0].command, [prefix, "  $value"]);
+            assert_eq!(parsed.records[0].output, ["result"]);
+        }
+        for first in [
+            "Write-Output !",
+            "Write-Output -not",
+            "$x = Write-Output -join",
+            "$i++",
+        ] {
+            let data = format!("PS> {first}\nresult\nPS> Get-Date");
+            let parsed = parse_text(&data);
+            assert_eq!(parsed.records[0].command, [first]);
+            assert_eq!(parsed.records[0].output, ["result"]);
+        }
     }
 
     #[test]
