@@ -705,6 +705,28 @@ fn other_inputs_and_outputs_are_refused() {
     assert_eq!(std::fs::read(&target).unwrap(), before);
 }
 
+#[cfg(unix)]
+#[test]
+fn linked_task_files_do_not_attribute_external_commands_to_a_host() {
+    let dir = tempfile::tempdir().unwrap();
+    let evidence = dir.path().join("C/Windows/System32/Tasks");
+    std::fs::create_dir_all(&evidence).unwrap();
+    let external = dir.path().join("outside.xml");
+    std::fs::write(
+        &external,
+        "<Task><Actions><Exec><Command>outside</Command></Exec></Actions></Task>",
+    )
+    .unwrap();
+    let link = evidence.join("Other");
+    std::os::unix::fs::symlink(&external, &link).unwrap();
+    for (flag, path) in [("-d", &evidence), ("-f", &link)] {
+        let r = tasks(&[flag, path.to_str().unwrap(), "-t", "jsonl"]);
+        assert_eq!(r.code, 1, "{}", r.all());
+        assert!(r.stdout.is_empty(), "{}", r.all());
+        assert!(r.stderr.contains("symbolic link"), "{}", r.all());
+    }
+}
+
 #[test]
 fn help_names_the_command_and_its_options() {
     let r = run(&["parse-file", "scheduled-tasks", "-h"]);
@@ -1338,6 +1360,42 @@ fn damaged_job_files_keep_what_was_read() {
         assert!(r.stderr.contains(needle), "{needle}\n{}", r.stderr);
     }
     assert!(task(&rows, r"\Empty").is_empty() && task(&rows, r"\Zeros").is_empty());
+}
+
+#[test]
+fn job_names_are_hints_and_cannot_create_fictitious_tasks() {
+    let tmp = tempfile::tempdir().unwrap();
+    let unrelated = tmp.path().join("print.job");
+    std::fs::write(
+        &unrelated,
+        "An unrelated file, not a scheduled task.\n".repeat(4),
+    )
+    .unwrap();
+    let r = tasks(&["-f", unrelated.to_str().unwrap(), "-t", "jsonl"]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(r.stdout.is_empty(), "{}", r.all());
+    assert!(r.stderr.contains("Not read:"), "{}", r.all());
+
+    let export = tmp.path().join("copy.job");
+    std::fs::write(&export, r"<Task><RegistrationInfo><URI>\FromXML</URI></RegistrationInfo><Actions><Exec><Command>hello</Command></Exec></Actions></Task>").unwrap();
+    let record = &rows(&["-f", export.to_str().unwrap()])[0];
+    assert_eq!(record["Format"], "XML");
+    assert_eq!(record["TaskName"], r"\FromXML");
+    assert!(record["PathMatchesURI"].is_null());
+    assert_eq!(record["SourceFile"], "copy.job");
+}
+
+#[test]
+fn a_renamed_job_with_a_damaged_header_keeps_its_identity() {
+    let tmp = tempfile::tempdir().unwrap();
+    for file in ["Unknown", "TruncatedHeader"] {
+        let renamed = tmp.path().join(format!("{file}.bin"));
+        std::fs::copy(job_fixture(&format!("{JOB_TASKS}/{file}.job")), &renamed).unwrap();
+        let record = &rows(&["-f", renamed.to_str().unwrap()])[0];
+        assert_eq!(record["Format"], "JOB");
+        assert_eq!(record["TaskName"], format!("\\{file}.bin"));
+        assert!(!problems(record).is_empty());
+    }
 }
 
 #[test]

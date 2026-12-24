@@ -45,7 +45,7 @@ use crate::color::JunteiColor;
 use crate::powershell_history::parts;
 use crate::progress;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
-use chrono::{DateTime, SecondsFormat};
+use chrono::{DateTime, Datelike, SecondsFormat};
 use indicatif::ProgressBar;
 use serde_json::{Map, Value as Json, json};
 use std::collections::BTreeMap;
@@ -401,11 +401,23 @@ fn parse(format: Format, data: &[u8], problems: &mut Vec<String>) -> Vec<Entry> 
 
 /// A line of a file: its bytes without the line feed, where it starts, its number (from 1) and
 /// whether a line feed ends it.
+#[derive(Clone, Copy)]
 struct Line<'a> {
     bytes: &'a [u8],
     start: usize,
     number: usize,
     ended: bool,
+}
+
+impl Line<'_> {
+    // Preserve offsets in the original file. Python's new REPL and Node use CR
+    // inside commands, so only normalize it for formats where CRLF ends a line.
+    fn strip_cr(mut self) -> Self {
+        if self.ended {
+            self.bytes = self.bytes.strip_suffix(b"\r").unwrap_or(self.bytes);
+        }
+        self
+    }
 }
 
 fn lines(data: &[u8]) -> impl Iterator<Item = Line<'_>> {
@@ -456,12 +468,16 @@ impl Bytes {
         self.dropped += more.len() - take;
     }
 
-    fn ends_with(&self, byte: u8) -> bool {
-        self.dropped == 0 && self.data.last() == Some(&byte)
+    fn push_byte(&mut self, byte: u8) {
+        if self.data.len() < MAX_ENTRY_BYTES {
+            self.data.push(byte);
+        } else {
+            self.dropped += 1;
+        }
     }
 
     fn text(self, problems: &mut Vec<String>) -> String {
-        text_of(self.data, self.dropped, problems)
+        text_of(self.data, self.dropped, "command", problems)
     }
 }
 
@@ -490,7 +506,7 @@ fn whole_utf8(bytes: &[u8]) -> usize {
 
 /// A command's bytes as UTF-8 text, with what is wrong with them: invalid bytes, NULs, and the
 /// bytes left out of a command that is too long.
-fn text_of(mut raw: Vec<u8>, mut dropped: usize, problems: &mut Vec<String>) -> String {
+fn text_of(mut raw: Vec<u8>, mut dropped: usize, what: &str, problems: &mut Vec<String>) -> String {
     if dropped > 0 {
         let whole = whole_utf8(&raw);
         dropped += raw.len() - whole;
@@ -516,7 +532,7 @@ fn text_of(mut raw: Vec<u8>, mut dropped: usize, problems: &mut Vec<String>) -> 
     }
     if dropped > 0 {
         problems.push(format!(
-            "the command is longer than {MAX_ENTRY_BYTES} bytes: its last {dropped} bytes are not shown"
+            "the {what} is longer than {MAX_ENTRY_BYTES} bytes: its last {dropped} bytes are not shown"
         ));
     }
     text
@@ -534,7 +550,9 @@ fn quoted(bytes: &[u8]) -> String {
 
 /// Seconds since 1970 in UTC as RFC 3339, when chrono can show them.
 fn utc(seconds: i64) -> Option<String> {
-    DateTime::from_timestamp(seconds, 0).map(|t| t.to_rfc3339_opts(SecondsFormat::Secs, true))
+    DateTime::from_timestamp(seconds, 0)
+        .filter(|t| (1..=9999).contains(&t.year()))
+        .map(|t| t.to_rfc3339_opts(SecondsFormat::Secs, true))
 }
 
 /// A time a file gives, when it can be shown.
@@ -820,17 +838,22 @@ fn unmetafy(bytes: &[u8]) -> Vec<u8> {
 /// zsh's history file, read as `readhistline` and `readhistfile` read it.
 fn parse_zsh(data: &[u8]) -> Vec<Entry> {
     let mut entries = Vec::new();
-    let mut all = lines(data);
+    let mut all = lines(data).map(Line::strip_cr);
     while let Some(first) = all.next() {
         let mut bytes = Bytes::of(first.bytes);
         let mut problems = Vec::new();
         let mut ended = first.ended;
         // A line that ends with a backslash goes on with the next: the backslash becomes the
         // line break.
-        while ended && bytes.ends_with(b'\\') {
-            bytes.data.pop();
-            bytes.data.push(b'\n');
+        // A backslash outside the retained prefix still joins physical lines.
+        let mut continues = first.bytes.ends_with(b"\\");
+        while ended && continues {
+            if bytes.dropped == 0 {
+                bytes.data.pop();
+                bytes.data.push(b'\n');
+            }
             if let Some(next) = all.next() {
+                continues = next.bytes.ends_with(b"\\");
                 bytes.push(next.bytes);
                 ended = next.ended;
             } else {
@@ -918,7 +941,7 @@ fn parse_zsh(data: &[u8]) -> Vec<Entry> {
                 "a NUL byte: zsh stops reading the file here (\"corrupt history file\")".into(),
             );
         }
-        entry.command = text_of(unmetafy(body), bytes.dropped, &mut problems);
+        entry.command = text_of(unmetafy(body), bytes.dropped, "command", &mut problems);
         if !ended {
             problems.push(UNTERMINATED.into());
         }
@@ -932,30 +955,33 @@ fn parse_zsh(data: &[u8]) -> Vec<Entry> {
 
 /// fish's escapes: `\\` and `\n`. fish cuts a value at any other backslash; here it stays as it
 /// is written, and is reported.
-fn fish_unescape(value: &[u8], what: &str, problems: &mut Vec<String>) -> Vec<u8> {
-    let mut out = Vec::with_capacity(value.len());
+fn fish_unescape(value: &[u8], what: &str, problems: &mut Vec<String>) -> Bytes {
+    let mut out = Bytes {
+        data: Vec::with_capacity(value.len().min(MAX_ENTRY_BYTES)),
+        ..Bytes::default()
+    };
     let mut i = 0;
     let mut bad = None;
     while i < value.len() {
         match (value[i], value.get(i + 1)) {
             (b'\\', Some(b'\\')) => {
-                out.push(b'\\');
+                out.push_byte(b'\\');
                 i += 2;
             }
             (b'\\', Some(b'n')) => {
-                out.push(b'\n');
+                out.push_byte(b'\n');
                 i += 2;
             }
             (b'\\', next) => {
                 bad.get_or_insert(i);
-                out.push(b'\\');
+                out.push_byte(b'\\');
                 if let Some(&next) = next {
-                    out.push(next);
+                    out.push_byte(next);
                 }
                 i += 2;
             }
             (c, _) => {
-                out.push(c);
+                out.push_byte(c);
                 i += 1;
             }
         }
@@ -1003,13 +1029,10 @@ fn fish_time(value: &[u8], key: &str, problems: &mut Vec<String>) -> Option<i64>
 /// it. A line fish ignores (not part of an item, and not YAML's `%`, `---` or `...`) is a row of
 /// its own, so that nothing in the file is left out.
 fn parse_fish(data: &[u8]) -> Vec<Entry> {
-    let all: Vec<Line<'_>> = lines(data).collect();
+    let mut all = lines(data).map(Line::strip_cr).peekable();
     let unread = || format!("{UNTERMINATED}: fish does not read this last line");
     let mut entries = Vec::new();
-    let mut i = 0;
-    while i < all.len() {
-        let line = &all[i];
-        i += 1;
+    while let Some(line) = all.next() {
         let bytes = line.bytes;
         if bytes.is_empty()
             || bytes.starts_with(b"%")
@@ -1033,7 +1056,7 @@ fn parse_fish(data: &[u8]) -> Vec<Entry> {
             } else {
                 "a line that is not part of a fish history entry: fish ignores it"
             };
-            let command = text_of(bytes.to_vec(), 0, &mut problems);
+            let command = Bytes::of(bytes).text(&mut problems);
             problems.insert(0, why.into());
             if !line.ended {
                 problems.push(unread());
@@ -1057,7 +1080,7 @@ fn parse_fish(data: &[u8]) -> Vec<Entry> {
         let mut unterminated = !line.ended;
         let mut indent = None;
         let mut when = false;
-        while let Some(next) = all.get(i) {
+        while let Some(&next) = all.peek() {
             let spaces = next.bytes.iter().take_while(|&&b| b == b' ').count();
             let indent = *indent.get_or_insert(spaces);
             if spaces == 0 || spaces != indent {
@@ -1066,7 +1089,7 @@ fn parse_fish(data: &[u8]) -> Vec<Entry> {
             let Some((key, value)) = fish_pair(&next.bytes[spaces..]) else {
                 break;
             };
-            i += 1;
+            all.next();
             unterminated |= !next.ended;
             match key {
                 b"when" => {
@@ -1075,7 +1098,7 @@ fn parse_fish(data: &[u8]) -> Vec<Entry> {
                 }
                 b"added_when" => entry.first_run = fish_time(value, "added_when", &mut problems),
                 b"paths" => {
-                    while let Some(path) = all.get(i) {
+                    while let Some(&path) = all.peek() {
                         let spaces = path.bytes.iter().take_while(|&&b| b == b' ').count();
                         let Some(value) = path.bytes[spaces..].strip_prefix(b"- ") else {
                             break;
@@ -1083,10 +1106,12 @@ fn parse_fish(data: &[u8]) -> Vec<Entry> {
                         if spaces <= indent {
                             break;
                         }
-                        i += 1;
+                        all.next();
                         unterminated |= !path.ended;
                         let value = fish_unescape(value, "path", &mut problems);
-                        entry.paths.push(text_of(value, 0, &mut problems));
+                        entry
+                            .paths
+                            .push(text_of(value.data, value.dropped, "path", &mut problems));
                     }
                 }
                 _ => problems.push(format!("the key {} is not one fish reads", quoted(key))),
@@ -1096,7 +1121,7 @@ fn parse_fish(data: &[u8]) -> Vec<Entry> {
             problems.push("no when line: no time is shown".into());
         }
         let mut text_problems = Vec::new();
-        entry.command = text_of(command, 0, &mut text_problems);
+        entry.command = command.text(&mut text_problems);
         problems.splice(0..0, text_problems);
         if unterminated {
             problems.push(unread());
@@ -1111,7 +1136,7 @@ fn parse_fish(data: &[u8]) -> Vec<Entry> {
 
 /// libedit's `strunvis`: the escapes `strvis` writes (`\040`, `\M-x`, `\^X`, `\\` …). Gives the
 /// bytes and, at a sequence libedit cannot read, where it starts: libedit stops there.
-fn unvis(src: &[u8]) -> (Vec<u8>, Option<usize>) {
+fn unvis(src: &[u8]) -> (Bytes, Option<usize>) {
     #[derive(Clone, Copy)]
     enum State {
         Ground,
@@ -1125,7 +1150,10 @@ fn unvis(src: &[u8]) -> (Vec<u8>, Option<usize>) {
         Hex2,
     }
     let xdigit = |c: u8| (c as char).to_digit(16).map(|d| d as u8);
-    let mut out = Vec::with_capacity(src.len());
+    let mut out = Bytes {
+        data: Vec::with_capacity(src.len().min(MAX_ENTRY_BYTES)),
+        ..Bytes::default()
+    };
     let mut state = State::Ground;
     let mut acc: u8 = 0;
     let mut escape = 0;
@@ -1139,7 +1167,7 @@ fn unvis(src: &[u8]) -> (Vec<u8>, Option<usize>) {
                     acc = 0;
                     state = State::Start;
                 } else {
-                    out.push(c);
+                    out.push_byte(c);
                 }
             }
             State::Start => {
@@ -1155,18 +1183,18 @@ fn unvis(src: &[u8]) -> (Vec<u8>, Option<usize>) {
                     }
                     b'^' => state = State::Ctrl,
                     b'x' => state = State::Hex,
-                    b'n' => out.push(b'\n'),
-                    b'r' => out.push(b'\r'),
-                    b'b' => out.push(0x08),
-                    b'a' => out.push(0x07),
-                    b'v' => out.push(0x0b),
-                    b't' => out.push(b'\t'),
-                    b'f' => out.push(0x0c),
-                    b's' => out.push(b' '),
-                    b'E' => out.push(0x1b),
+                    b'n' => out.push_byte(b'\n'),
+                    b'r' => out.push_byte(b'\r'),
+                    b'b' => out.push_byte(0x08),
+                    b'a' => out.push_byte(0x07),
+                    b'v' => out.push_byte(0x0b),
+                    b't' => out.push_byte(b'\t'),
+                    b'f' => out.push_byte(0x0c),
+                    b's' => out.push_byte(b' '),
+                    b'E' => out.push_byte(0x1b),
                     // A hidden line break or marker.
                     b'\n' | b'$' => {}
-                    0x21..=0x7e => out.push(c),
+                    0x21..=0x7e => out.push_byte(c),
                     _ => return (out, Some(escape)),
                 }
             }
@@ -1176,11 +1204,11 @@ fn unvis(src: &[u8]) -> (Vec<u8>, Option<usize>) {
                 _ => return (out, Some(escape)),
             },
             State::Meta1 => {
-                out.push(acc | c);
+                out.push_byte(acc | c);
                 state = State::Ground;
             }
             State::Ctrl => {
-                out.push(if c == b'?' {
+                out.push_byte(if c == b'?' {
                     acc | 0x7f
                 } else {
                     acc | (c & 0x1f)
@@ -1193,7 +1221,7 @@ fn unvis(src: &[u8]) -> (Vec<u8>, Option<usize>) {
                     acc = (acc << 3) + (c - b'0');
                     state = State::Octal3;
                 } else {
-                    out.push(acc);
+                    out.push_byte(acc);
                     continue;
                 }
             }
@@ -1204,9 +1232,9 @@ fn unvis(src: &[u8]) -> (Vec<u8>, Option<usize>) {
                     if acc & 0o40 != 0 {
                         return (out, Some(escape));
                     }
-                    out.push((acc << 3) + (c - b'0'));
+                    out.push_byte((acc << 3) + (c - b'0'));
                 } else {
-                    out.push(acc);
+                    out.push_byte(acc);
                     continue;
                 }
             }
@@ -1220,9 +1248,9 @@ fn unvis(src: &[u8]) -> (Vec<u8>, Option<usize>) {
             State::Hex2 => {
                 state = State::Ground;
                 if let Some(d) = xdigit(c) {
-                    out.push((acc << 4) | d);
+                    out.push_byte((acc << 4) | d);
                 } else {
-                    out.push(acc);
+                    out.push_byte(acc);
                     continue;
                 }
             }
@@ -1232,7 +1260,7 @@ fn unvis(src: &[u8]) -> (Vec<u8>, Option<usize>) {
     match state {
         State::Ground => (out, None),
         State::Octal2 | State::Octal3 | State::Hex2 => {
-            out.push(acc);
+            out.push_byte(acc);
             (out, None)
         }
         _ => (out, Some(escape)),
@@ -1249,6 +1277,7 @@ fn parse_python(data: &[u8], file_problems: &mut Vec<String>) -> Vec<Entry> {
     {
         all.next();
         return all
+            .map(Line::strip_cr)
             .filter(|line| !line.bytes.is_empty())
             .map(|line| {
                 let mut problems = Vec::new();
@@ -1258,10 +1287,10 @@ fn parse_python(data: &[u8], file_problems: &mut Vec<String>) -> Vec<Entry> {
                         "libedit cannot read the escape at byte {at} and stops there: the rest \
                          is shown as written"
                     ));
-                    bytes.extend_from_slice(&line.bytes[at..]);
+                    bytes.push(&line.bytes[at..]);
                 }
                 let mut text_problems = Vec::new();
-                let command = text_of(bytes, 0, &mut text_problems);
+                let command = bytes.text(&mut text_problems);
                 problems.extend(text_problems);
                 if !line.ended {
                     problems.push(UNTERMINATED.into());
@@ -1459,6 +1488,12 @@ fn parse_ksh(data: &[u8], file_problems: &mut Vec<String>) -> Vec<Entry> {
 
 /// Read a file, up to [`MAX_FILE_SIZE`].
 fn read_source(path: &Path, problems: &mut Vec<String>) -> io::Result<Vec<u8>> {
+    let metadata = path.symlink_metadata()?;
+    if metadata.is_symlink() || !metadata.is_file() {
+        return Err(io::Error::other(
+            "expected a regular file, symbolic links are not followed",
+        ));
+    }
     let mut data = Vec::new();
     File::open(path)?
         .take(MAX_FILE_SIZE + 1)
@@ -1531,7 +1566,12 @@ pub fn run(opts: &ShellHistoryOptions) -> i32 {
     if !data_on_stdout {
         let total: u64 = sources
             .iter()
-            .map(|source| source.path.metadata().map_or(0, |m| m.len()))
+            .map(|source| {
+                source
+                    .path
+                    .symlink_metadata()
+                    .map_or(0, |m| if m.is_file() { m.len() } else { 0 })
+            })
             .sum();
         p_label(
             no_color,
@@ -2194,6 +2234,64 @@ mod tests {
     }
 
     #[test]
+    fn other_history_decoders_honor_the_same_byte_limit() {
+        let long = "x".repeat(MAX_ENTRY_BYTES - 1) + "あ!";
+        for (format, data) in [
+            (Format::Fish, format!("- cmd: {long}\n  when: 1798089000\n")),
+            (Format::Python, format!("_HiStOrY_V2_\n{long}\n")),
+        ] {
+            let (entries, _) = parsed(format, data.as_bytes());
+            assert_eq!(entries.len(), 1);
+            assert_eq!(entries[0].command.len(), MAX_ENTRY_BYTES - 1);
+            assert!(
+                entries[0]
+                    .problems
+                    .iter()
+                    .any(|p| p.contains("last 4 bytes"))
+            );
+        }
+    }
+
+    #[test]
+    fn truncating_a_zsh_continuation_does_not_invent_another_command() {
+        let data = "x".repeat(MAX_ENTRY_BYTES + 1) + "\\\nend\nnext\n";
+        let (entries, _) = parsed(Format::Zsh, data.as_bytes());
+        assert_eq!(entries.len(), 2);
+        assert_eq!(entries[0].command.len(), MAX_ENTRY_BYTES);
+        assert!(entries[0].problems[0].contains("last 5 bytes"));
+        assert_eq!(entries[1].command, "next");
+        assert_eq!(entries[1].line, Some(3));
+    }
+
+    #[test]
+    fn windows_line_endings_keep_the_command_and_timestamp() {
+        let (entries, _) = parsed(
+            Format::Fish,
+            b"- cmd: history\r\n  when: 1798089000\r\n  paths:\r\n    - one.txt\r\n",
+        );
+        assert_eq!(commands(&entries), ["history"]);
+        assert_eq!(entries[0].time, Some(1_798_089_000));
+        assert_eq!(entries[0].paths, ["one.txt"]);
+        assert!(entries[0].problems.is_empty());
+        let (entries, _) = parsed(Format::Zsh, b": 1798089000:2;one\\\r\ntwo\r\nthree\r\n");
+        assert_eq!(commands(&entries), ["one\ntwo", "three"]);
+        assert_eq!(entries[1].offset, b": 1798089000:2;one\\\r\ntwo\r\n".len());
+        let (entries, _) = parsed(Format::Python, b"_HiStOrY_V2_\r\nprint(1)\r\n");
+        assert_eq!(commands(&entries), ["print(1)"]);
+    }
+
+    #[test]
+    fn time_outside_the_four_digit_year_range_is_reported() {
+        let (entries, _) = parsed(Format::Bash, b"#253402300799\nok\n#253402300800\ninvalid\n");
+        assert_eq!(
+            entries[0].time.and_then(utc).as_deref(),
+            Some("9999-12-31T23:59:59Z")
+        );
+        assert_eq!(entries[1].time, None);
+        assert!(entries[1].problems[0].contains("outside"));
+    }
+
+    #[test]
     fn fish_items_escapes_and_stray_lines() {
         let data = b"- cmd: echo 'back\\\\slash'\n  when: 1798089000\n\
             - cmd: for i in 1 2\\necho $i\\nend\n  when: 1798089010\n  added_when: 1798088000\n  paths:\n    - notes.txt\n    - cases\n\
@@ -2229,17 +2327,22 @@ mod tests {
 
     #[test]
     fn libedit_escapes() {
+        fn decoded(input: &[u8]) -> (Vec<u8>, Option<usize>) {
+            let (bytes, bad) = unvis(input);
+            assert_eq!(bytes.dropped, 0);
+            (bytes.data, bad)
+        }
         assert_eq!(
-            unvis(
+            decoded(
                 br"a\040b\011c\012\134\M-f\M^W\^?\^A\x41\s\q\
 "
             ),
             (b"a b\tc\n\\\xe6\x97\x7f\x01A q".to_vec(), None)
         );
-        assert_eq!(unvis(br"ab\400"), (b"ab".to_vec(), Some(2)));
-        assert_eq!(unvis(br"ab\Mx"), (b"ab".to_vec(), Some(2)));
-        assert_eq!(unvis(br"ab\"), (b"ab".to_vec(), Some(2)));
-        assert_eq!(unvis(br"\1x\12"), (b"\x01x\x0a".to_vec(), None));
+        assert_eq!(decoded(br"ab\400"), (b"ab".to_vec(), Some(2)));
+        assert_eq!(decoded(br"ab\Mx"), (b"ab".to_vec(), Some(2)));
+        assert_eq!(decoded(br"ab\"), (b"ab".to_vec(), Some(2)));
+        assert_eq!(decoded(br"\1x\12"), (b"\x01x\x0a".to_vec(), None));
         let (entries, _) = parsed(
             Format::Python,
             b"_HiStOrY_V2_\nimport\\040os\n\nbad\\400x\n",
