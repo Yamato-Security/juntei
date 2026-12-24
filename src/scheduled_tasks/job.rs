@@ -556,6 +556,22 @@ fn after_fields(data: &[u8], mut at: usize) -> Option<usize> {
     (at <= data.len()).then_some(at)
 }
 
+/// Break a tie between two possible field layouts without discarding a
+/// damaged string when it is the only one available. The application name
+/// must contain text followed by one terminating UTF-16 NUL.
+fn complete_application(data: &[u8], at: usize) -> bool {
+    let Some(count) = le16(data, at) else {
+        return false;
+    };
+    let start = at + 2;
+    let Some(bytes) = data.get(start..start + usize::from(count) * 2) else {
+        return false;
+    };
+    bytes
+        .strip_suffix(&[0, 0])
+        .is_some_and(|text| !text.is_empty() && !text.as_chunks::<2>().0.contains(&[0, 0]))
+}
+
 const SIGNATURE_HEADER: &[u8] = &[1, 0, 1, 0];
 
 /// A signature spans one whole trigger slot and part of a second. A final slot
@@ -818,11 +834,14 @@ fn variable(
             return false;
         };
         let shifted = after_fields(r.data, at);
+        if declared == Some(end) {
+            return shifted != declared
+                || (complete_application(r.data, STRINGS_AT) && !complete_application(r.data, at));
+        }
         // An apparent zero count in padding is not independent confirmation.
-        (declared == Some(end) && shifted != declared)
-            || (le16(r.data, end).is_some_and(|n| n > 0)
-                && has_trigger_table(r.data, end)
-                && !shifted.is_some_and(|pos| has_trigger_table(r.data, pos)))
+        le16(r.data, end).is_some_and(|n| n > 0)
+            && has_trigger_table(r.data, end)
+            && !shifted.is_some_and(|pos| has_trigger_table(r.data, pos))
     };
     let strings_at = match app_offset.map(usize::from) {
         Some(STRINGS_AT) => STRINGS_AT,
@@ -1208,6 +1227,26 @@ mod tests {
             );
             assert_eq!(task.triggers[0].details["Type"], "DAILY");
         }
+    }
+
+    #[test]
+    fn a_string_terminator_is_not_an_alternate_application_offset() {
+        let mut strings = ustr("task.exe");
+        let terminator = (STRINGS_AT + strings.len() - 2) as u16;
+        strings.extend(ustr("arguments"));
+        strings.extend([0; 6]);
+        let mut data = job(&strings);
+        data[20..22].copy_from_slice(&terminator.to_le_bytes());
+        // Both layouts reach the trigger table. The second has no application name.
+        assert_eq!(
+            after_fields(&data, STRINGS_AT),
+            after_fields(&data, usize::from(terminator))
+        );
+        let task = read(&data).unwrap();
+        assert_eq!(task.actions[0].command.as_deref(), Some("task.exe"));
+        assert_eq!(task.actions[0].args.as_deref(), Some("arguments"));
+        assert_eq!(task.triggers.len(), 1);
+        assert!(!task.problems.is_empty());
     }
 
     #[test]
