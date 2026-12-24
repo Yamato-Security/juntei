@@ -13,8 +13,9 @@
 
 //! `parse-file scheduled-tasks` and its `auto-parse` and `super-timeline` integration, on the
 //! task files of `test_files/scheduled_tasks/`: public ones from Windows 10 and Windows Server
-//! 2022 (`museum/`) and synthetic ones (`synthetic/`, written by `make_synthetic.py`, whose
-//! values these tests check).
+//! 2022 (`museum/`), plaso's public Windows 7 `.job` file (`plaso/`) and synthetic ones
+//! (`synthetic/` and `synthetic_jobs/`, written by `make_synthetic.py` and
+//! `make_synthetic_jobs.py`, whose values these tests check).
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -24,8 +25,12 @@ use std::process::Command;
 
 const SYNTHETIC: &str = "test_files/scheduled_tasks/synthetic";
 const MUSEUM: &str = "test_files/scheduled_tasks/museum";
+const JOBS: &str = "test_files/scheduled_tasks/synthetic_jobs";
+const PLASO: &str = "test_files/scheduled_tasks/plaso";
 const TASKS: &str = "C/Windows/System32/Tasks";
+const JOB_TASKS: &str = "C/Windows/Tasks";
 const REGISTRATION: &str = "Scheduled task registration date (as written in the task)";
+const LAST_RUN: &str = "Scheduled task last recorded run (.job file)";
 
 struct Run {
     code: i32,
@@ -512,7 +517,7 @@ fn damaged_and_unusual_files_keep_what_was_read() {
 #[test]
 fn csv_and_json_hold_the_same_values() {
     let dir = tempfile::tempdir().unwrap();
-    for input in [SYNTHETIC, MUSEUM] {
+    for input in [SYNTHETIC, MUSEUM, JOBS, PLASO] {
         let out = dir.path().join("tasks.csv");
         let r = tasks(&["-d", input, "-o", out.to_str().unwrap(), "-C"]);
         assert_eq!(r.code, 0, "{}", r.all());
@@ -583,6 +588,28 @@ fn the_summary_counts_tasks_and_lists_what_tasks_outside_microsoft_run() {
     ] {
         assert!(r.stdout.contains(needle), "{needle}\n{}", r.stdout);
     }
+    // The formats are counted only when there are .job files.
+    assert!(!r.stdout.contains("Formats:"), "{}", r.stdout);
+    let r = tasks(&["-d", JOBS]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    for needle in [
+        "Task files: 20",
+        "Tasks: 18 (disabled: 1, hidden: 2)",
+        "Formats: JOB: 16, XML: 2 (.job files with a last run time: 8)",
+        "Triggers: Time: 259, Calendar: 18, Idle: 2, Logon: 2, Boot: 1, other: 1",
+        "Run as: (not recorded): 17, NT AUTHORITY\\SYSTEM: 1",
+        "Files that are not task definitions: 2",
+        "Tasks with problems (see Problems): 9",
+        r"\At2: C:\Windows\Temp\collect.cmd  [NT AUTHORITY\SYSTEM]",
+        r"\At2: C:\Windows\Temp\collect.cmd  [last run 2015-06-01T04:30:00.000 (local time)]",
+        r"\Disabled: C:\Tools\sync.exe  [disabled, last run 2013-05-01T08:00:00.250 (local time)]",
+        r"\NeverRan: C:\Users\Public\update.exe",
+    ] {
+        assert!(r.stdout.contains(needle), "{needle}\n{}", r.stdout);
+    }
+    // Task Scheduler 1.0's other files are not task files.
+    assert!(!r.all().contains("SA.DAT"), "{}", r.all());
+    assert!(!r.all().contains("desktop.ini"), "{}", r.all());
 }
 
 #[test]
@@ -639,8 +666,9 @@ fn a_copied_tasks_folder_is_read_and_other_folders_are_not() {
     let r = tasks(&["-d", other.to_str().unwrap()]);
     assert_eq!(r.code, 1, "{}", r.all());
     assert!(
-        r.all()
-            .contains("No scheduled task files (Windows\\System32\\Tasks) were found"),
+        r.all().contains(
+            "No scheduled task files (Windows\\System32\\Tasks or Windows\\Tasks\\*.job) were found"
+        ),
         "{}",
         r.all()
     );
@@ -684,6 +712,8 @@ fn help_names_the_command_and_its_options() {
     for needle in [
         "juntei parse-file scheduled-tasks <INPUT> [OPTIONS]",
         r"Windows\System32\Tasks",
+        r"Windows\Tasks\*.job",
+        ".job files",
         "--directory <DIR>",
         "--file <FILE>",
         "--output <FILE>",
@@ -826,5 +856,631 @@ fn auto_parse_saves_tasks_under_persistence_and_only_registration_dates_reach_th
         "2024-03-05T00:00:00.000000000Z",
     ] {
         assert!(!times.contains(&boundary), "{boundary}");
+    }
+}
+
+// --- Task Scheduler 1.0 .job files ---------------------------------------------------------------
+
+fn job_fixture(path: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(JOBS).join(path)
+}
+
+/// The record of the `.job` file of a task.
+fn job<'a>(rows: &'a [Value], name: &str) -> &'a Value {
+    let found: Vec<&Value> = rows
+        .iter()
+        .filter(|row| text(row, "TaskName") == name && row["Format"] == "JOB")
+        .collect();
+    assert_eq!(found.len(), 1, "{name}");
+    found[0]
+}
+
+#[test]
+fn every_field_of_a_job_file_is_decoded() {
+    let rows = rows(&["-d", JOBS]);
+    let row = job(&rows, r"\Everything");
+    for (field, value) in [
+        ("LastRunTime", "2024-03-05T09:14:22.123"),
+        ("LastRunTimeZone", "Local"),
+        ("ActionType", "Exec"),
+        ("Command", r"C:\Program Files\Example Tool\tool.exe"),
+        ("Args", r#"--sync "C:\Users\analyst\Documents""#),
+        ("WorkingDirectory", r"C:\ProgramData\Example"),
+        ("ExitCode", "0x00000001"),
+        ("Status", "SCHED_S_TASK_READY (0x00041300)"),
+        ("Author", r"HOST01\analyst"),
+        (
+            "Description",
+            "Every field of the .job format, once – “quoted”.",
+        ),
+        ("TaskData", "0102030441424344"),
+        ("Format", "JOB"),
+        ("FormatVersion", "1"),
+        ("SourceFile", "C/Windows/Tasks/Everything.job"),
+    ] {
+        assert_eq!(text(row, field), value, "{field}");
+    }
+    assert_eq!(row["Enabled"], true);
+    assert_eq!(row["Hidden"], true);
+    assert_eq!(row["ActionIndex"], 0);
+    assert_eq!(row["ActionCount"], 1);
+    // A .job file keeps no run-as account, registration date, URI or XML.
+    for field in [
+        "RegistrationDate",
+        "RegistrationTimeZone",
+        "User",
+        "UserSource",
+        "LogonType",
+        "RunLevel",
+        "URI",
+        "PathMatchesURI",
+        "SecurityDescriptor",
+    ] {
+        assert!(row[field].is_null(), "{field}: {}", row[field]);
+    }
+    assert_eq!(row["UnknownXML"], json!([]));
+    assert_eq!(row["PrincipalDetails"], json!([]));
+    assert!(problems(row).is_empty(), "{:?}", problems(row));
+
+    // Every trigger type in the same words as task XML.
+    assert_eq!(
+        row["Triggers"],
+        json!([
+            "Once at 2024-03-06T03:00:00 (local time), until 2025-03-06 (local time), repeat \
+             every 5 minutes for 1 day, stop at the end of the repetition",
+            "Every 3 days from 2024-03-05T09:00:00 (local time)",
+            "Every 2 weeks on Monday and Friday from 2024-03-04T22:30:00 (local time)",
+            "Monthly on days 1, 15 and 31 in January and July from 2024-01-01T00:00:00 (local \
+             time)",
+            "Monthly on the first Tuesday in March and September from 2024-01-01T12:00:00 \
+             (local time)",
+            "Monthly on the last Sunday and Saturday in January, February, March, April, May, \
+             June, July, August, September, October, November and December from \
+             2024-01-01T06:15:00 (local time)",
+            "On idle, from 2024-03-05T00:00:00 (local time)",
+            "At startup, from 2024-03-05T00:00:00 (local time)",
+            "At logon of any user, from 2024-03-05T00:00:00 (local time), disabled",
+        ])
+    );
+    let details = row["TriggerDetails"].as_array().unwrap();
+    assert_eq!(details.len(), 9);
+    assert_eq!(
+        details[0],
+        json!({
+            "Type": "ONCE",
+            "BeginDate": "2024-03-06",
+            "StartTime": "03:00",
+            "EndDate": "2025-03-06",
+            "DurationMinutes": 1440,
+            "IntervalMinutes": 5,
+            "Flags": "0x00000003",
+            "FlagNames": ["TASK_TRIGGER_FLAG_HAS_END_DATE", "TASK_TRIGGER_FLAG_KILL_AT_DURATION_END"],
+            "TriggerSpecific": [0, 0, 0],
+            "TriggerSize": 48,
+        })
+    );
+    assert_eq!(details[1]["DaysInterval"], 3);
+    assert_eq!(details[2]["WeeksInterval"], 2);
+    assert_eq!(details[2]["DaysOfWeek"], json!(["Monday", "Friday"]));
+    assert_eq!(details[3]["DaysOfMonth"], json!([1, 15, 31]));
+    assert_eq!(details[3]["Months"], json!(["January", "July"]));
+    assert_eq!(details[4]["WhichWeek"], "FIRST_WEEK");
+    assert_eq!(details[5]["WhichWeek"], "LAST_WEEK");
+    assert_eq!(details[5]["DaysOfWeek"], json!(["Sunday", "Saturday"]));
+    assert_eq!(details[5]["Months"].as_array().unwrap().len(), 12);
+    for (i, kind) in [
+        (6, "EVENT_ON_IDLE"),
+        (7, "EVENT_AT_SYSTEMSTART"),
+        (8, "EVENT_AT_LOGON"),
+    ] {
+        assert_eq!(details[i]["Type"], kind);
+    }
+    assert_eq!(
+        details[8]["FlagNames"],
+        json!(["TASK_TRIGGER_FLAG_DISABLED"])
+    );
+
+    // The settings of the fixed-length section, with every task flag by name.
+    let settings = &row["Settings"];
+    assert_eq!(settings["ErrorRetryCount"], 3);
+    assert_eq!(settings["ErrorRetryIntervalMinutes"], 5);
+    assert_eq!(settings["IdleDeadlineMinutes"], 60);
+    assert_eq!(settings["IdleWaitMinutes"], 10);
+    assert_eq!(settings["Priority"], "HIGH_PRIORITY_CLASS (0x00000080)");
+    assert_eq!(settings["MaximumRunTimeMilliseconds"], 259_200_000);
+    assert_eq!(settings["Flags"], "0x01803ff3");
+    assert_eq!(settings["FlagNames"].as_array().unwrap().len(), 13);
+    assert_eq!(settings["UndefinedFlags"], "0x00800000");
+
+    // The rest of the structure.
+    assert_eq!(
+        row["JobDetails"],
+        json!({
+            "ProductVersion": "0x0601",
+            "ProductName": "Windows 7",
+            "FileVersion": 1,
+            "UUID": "{6F1B2C3D-4E5F-4A6B-8C7D-9E0F1A2B3C4D}",
+            "ApplicationNameOffset": 70,
+            "TriggerOffset": 424,
+            "LastRunSystemTime": {
+                "Year": 2024, "Month": 3, "Weekday": 2, "Day": 5,
+                "Hour": 9, "Minute": 14, "Second": 22, "Milliseconds": 123,
+            },
+            "RunningInstanceCount": 0,
+            "UserDataSize": 8,
+            "ReservedDataSize": 8,
+            "StartError": "0x80070002",
+            "TaskFlags": "0x00000000",
+            "TriggerCount": 9,
+            "Signature": {
+                "SignatureVersion": 1,
+                "MinClientVersion": 1,
+                "Signature": (0..64u8).map(|b| format!("{b:02X}")).collect::<String>(),
+            },
+        })
+    );
+    assert_eq!(
+        row["ActionDetails"],
+        json!({
+            "Type": "Exec",
+            "Command": r"C:\Program Files\Example Tool\tool.exe",
+            "Args": r#"--sync "C:\Users\analyst\Documents""#,
+            "WorkingDirectory": r"C:\ProgramData\Example",
+        })
+    );
+}
+
+#[test]
+fn plaso_s_windows_7_job_file_reads_as_plaso_expects() {
+    // plaso's tests/parsers/winjob.py expects these values of test_data/wintask.job.
+    let rows = rows(&["-d", PLASO]);
+    assert_eq!(rows.len(), 1);
+    let row = &rows[0];
+    for (field, value) in [
+        ("TaskName", r"\wintask"),
+        ("LastRunTime", "2013-08-24T12:42:00.112"),
+        ("LastRunTimeZone", "Local"),
+        (
+            "Command",
+            r"C:\Program Files (x86)\Google\Update\GoogleUpdate.exe",
+        ),
+        ("Args", "/ua /installsource scheduler"),
+        ("Author", "Brian"),
+        ("ExitCode", "0x00000000"),
+        ("Status", "SCHED_S_TASK_READY (0x00041300)"),
+        ("SourceFile", "C/Windows/Tasks/wintask.job"),
+    ] {
+        assert_eq!(text(row, field), value, "{field}");
+    }
+    assert!(text(row, "Description").starts_with("Keeps your Google software up to date."));
+    assert!(row["WorkingDirectory"].is_null());
+    assert_eq!(
+        row["Triggers"],
+        json!(["Daily from 2013-07-12T15:42:00 (local time), repeat every 1 hour for 1 day"])
+    );
+    let trigger = &row["TriggerDetails"][0];
+    assert_eq!(trigger["Type"], "DAILY");
+    assert_eq!(trigger["BeginDate"], "2013-07-12");
+    assert_eq!(trigger["StartTime"], "15:42");
+    assert!(trigger["EndDate"].is_null());
+    assert_eq!(row["JobDetails"]["ProductName"], "Windows 7");
+    assert_eq!(
+        row["JobDetails"]["UUID"],
+        "{0DF2CFEB-5293-41E9-A45E-733720C2E1FA}"
+    );
+    assert_eq!(row["Settings"]["UndefinedFlags"], "0x20800000");
+    assert!(problems(row).is_empty(), "{:?}", problems(row));
+}
+
+#[test]
+fn job_status_codes_versions_and_flags_are_named() {
+    let rows = rows(&["-d", JOBS]);
+    for (name, product, status, exit_code, last_run) in [
+        (
+            r"\Running",
+            "Windows 7",
+            "SCHED_S_TASK_RUNNING (0x00041301)",
+            "0x00000000",
+            "2009-11-02T23:59:58.999",
+        ),
+        (
+            r"\NeverRan",
+            "Windows Vista",
+            "SCHED_S_TASK_HAS_NOT_RUN (0x00041303)",
+            "0x00000000",
+            "",
+        ),
+        (
+            r"\Terminated",
+            "Windows 10",
+            "SCHED_S_TASK_TERMINATED (0x00041306)",
+            "0xc000013a",
+            "2024-02-29T17:05:00.000",
+        ),
+        (
+            r"\Disabled",
+            "Windows 8",
+            "SCHED_S_TASK_DISABLED (0x00041302)",
+            "SCHED_E_ACCOUNT_INFORMATION_NOT_SET (0x8004130f)",
+            "2013-05-01T08:00:00.250",
+        ),
+        (
+            r"\At2",
+            "Windows 8.1",
+            "SCHED_S_TASK_READY (0x00041300)",
+            "0x00000000",
+            "2015-06-01T04:30:00.000",
+        ),
+        (
+            r"\At1",
+            "Windows Vista",
+            "SCHED_S_TASK_READY (0x00041300)",
+            "0x00000000",
+            "2008-03-07T02:00:00.010",
+        ),
+    ] {
+        let row = job(&rows, name);
+        assert_eq!(row["JobDetails"]["ProductName"], product, "{name}");
+        assert_eq!(text(row, "Status"), status, "{name}");
+        assert_eq!(text(row, "ExitCode"), exit_code, "{name}");
+        assert_eq!(text(row, "LastRunTime"), last_run, "{name}");
+        assert!(problems(row).is_empty(), "{name}: {:?}", problems(row));
+    }
+    let running = job(&rows, r"\Running");
+    assert_eq!(running["JobDetails"]["RunningInstanceCount"], 1);
+    assert_eq!(running["JobDetails"]["ReservedDataSize"], 0);
+    assert_eq!(running["JobDetails"]["Signature"]["SignatureVersion"], 1);
+    let disabled = job(&rows, r"\Disabled");
+    assert_eq!(disabled["Enabled"], false);
+    assert_eq!(
+        disabled["JobDetails"]["StartError"],
+        "SCHED_E_SERVICE_NOT_RUNNING (0x80041315)"
+    );
+    assert_eq!(
+        disabled["Settings"]["Priority"],
+        "REALTIME_PRIORITY_CLASS (0x00000100)"
+    );
+    assert_eq!(
+        job(&rows, r"\Terminated")["Settings"]["Priority"],
+        "IDLE_PRIORITY_CLASS (0x00000040)"
+    );
+    assert_eq!(
+        job(&rows, r"\NeverRan")["Settings"]["FlagNames"],
+        json!(["TASK_FLAG_DELETE_WHEN_DONE", "TASK_APPLICATION_NAME"])
+    );
+    // An at job with weekly and monthly triggers.
+    let at1 = job(&rows, r"\At1");
+    assert_eq!(text(at1, "SourceFile"), "C/Windows/Tasks/At1.job");
+    assert_eq!(text(at1, "WorkingDirectory"), r"C:\Windows\Temp");
+    assert_eq!(
+        at1["Triggers"],
+        json!([
+            "Weekly on Monday, Wednesday and Friday from 2008-03-03T02:00:00 (local time)",
+            "Monthly on day 1 in January, February, March, April, May, June, July, August, \
+             September, October, November and December from 2008-03-01T03:30:00 (local time)",
+        ])
+    );
+    // A task registered through the 1.0 API on Windows 8.1: its .job file and its task XML
+    // have the same name. Only the .job file has the last run, only the XML the account.
+    let both = task(&rows, r"\At2");
+    assert_eq!(both.len(), 2);
+    let xml = both.iter().find(|row| row["Format"] == "XML").unwrap();
+    assert_eq!(text(xml, "User"), r"NT AUTHORITY\SYSTEM");
+    assert!(xml["LastRunTime"].is_null());
+    assert_eq!(xml["JobDetails"], json!({}));
+    assert!(xml["ExitCode"].is_null());
+
+    // An unknown product and file version, status, priority, trigger type and week.
+    let unknown = job(&rows, r"\Unknown");
+    assert_eq!(text(unknown, "Status"), "0x00041399");
+    assert_eq!(unknown["JobDetails"]["ProductVersion"], "0x0b00");
+    assert!(unknown["JobDetails"]["ProductName"].is_null());
+    assert_eq!(text(unknown, "FormatVersion"), "2");
+    assert_eq!(text(unknown, "LastRunTime"), "2024-03-05T10:00:00.000");
+    assert_eq!(
+        unknown["Triggers"][0],
+        "Trigger type 9 (unknown), from 2024-03-05T10:00:00 (local time)"
+    );
+    let first = &unknown["TriggerDetails"][0];
+    assert_eq!(first["Type"], "0x00000009");
+    assert_eq!(first["TriggerSize"], 32);
+    for (field, value) in [
+        ("Reserved1", 1),
+        ("Padding", 2),
+        ("Reserved2", 3),
+        ("Reserved3", 4),
+    ] {
+        assert_eq!(first[field], value, "{field}");
+    }
+    assert_eq!(first["TriggerSpecific"], json!([7, 8, 9]));
+    assert_eq!(unknown["TriggerDetails"][1]["WhichWeek"], 6);
+    assert_eq!(
+        problems(unknown),
+        [
+            "Unknown product version 0x0b00 (not one that Windows Vista or later writes)",
+            "Unknown file format version 2 (the specification has 1); the file was read as \
+             version 1",
+            "The priority 0x00000000 is not one of the priority classes",
+            "The last run time's weekday (5) is not its date's (2, from Sunday as 0)",
+            "Trigger 1 is not a trigger type the specification has: 9",
+            "Trigger 1 gives its size as 32 bytes, not 48",
+            "Trigger 2 WhichWeek is not a week the specification has: 6",
+        ]
+    );
+}
+
+#[test]
+fn damaged_job_files_keep_what_was_read() {
+    let r = tasks(&["-d", JOBS, "-t", "jsonl"]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let rows: Vec<Value> = r
+        .stdout
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    // Offsets outside the variable-length section are not used.
+    let bad = job(&rows, r"\BadOffsets");
+    assert_eq!(text(bad, "Command"), r"C:\Tools\offsets.exe");
+    assert_eq!(text(bad, "Args"), "-a");
+    assert_eq!(bad["TriggerDetails"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        problems(bad),
+        [
+            "The application name offset 16 is not in the variable-length section; the strings \
+             were read from 70",
+            "The trigger offset 32767 is outside the file or the fixed-length section; the \
+             triggers were read after the reserved data, at 140",
+        ]
+    );
+    // An application name offset past 70 is followed.
+    let shifted = job(&rows, r"\Shifted");
+    assert_eq!(text(shifted, "Command"), r"C:\Tools\shifted.exe");
+    assert_eq!(
+        problems(shifted),
+        ["The application name offset is 74, not 70; the strings were read from 74"]
+    );
+    // A string longer than the file keeps what the file has; the trigger offset finds the
+    // triggers.
+    let long = job(&rows, r"\LongString");
+    assert_eq!(text(long, "Command"), r"C:\Tools\long.exe");
+    assert_eq!(text(long, "Description"), "Cut here");
+    assert_eq!(
+        long["Triggers"],
+        json!(["Weekly on Monday from 2024-03-05T08:00:00 (local time)"])
+    );
+    assert_eq!(
+        problems(long),
+        [
+            "The comment is 32767 characters long, which runs past the end of the file; its \
+             first 8 characters were kept",
+            "The triggers were read from the trigger offset (176), as the data before them \
+             could not be read",
+        ]
+    );
+    // A trigger count larger than the file, and more triggers than are decoded.
+    let count = job(&rows, r"\TriggerCount");
+    assert_eq!(count["TriggerDetails"].as_array().unwrap().len(), 2);
+    assert_eq!(count["JobDetails"]["TriggerCount"], 500);
+    assert_eq!(
+        problems(count),
+        ["The trigger count is 500, but the file ends after 2 triggers"]
+    );
+    let many = job(&rows, r"\ManyTriggers");
+    assert_eq!(many["TriggerDetails"].as_array().unwrap().len(), 256);
+    assert_eq!(many["JobDetails"]["TriggerCount"], 300);
+    assert_eq!(
+        problems(many),
+        ["44 triggers after the first 256 were not decoded"]
+    );
+    // Files cut short.
+    let header = job(&rows, r"\TruncatedHeader");
+    assert_eq!(header["ActionCount"], 0);
+    assert_eq!(
+        header["Settings"]["MaximumRunTimeMilliseconds"],
+        259_200_000
+    );
+    assert!(header["Status"].is_null());
+    assert_eq!(
+        problems(header),
+        [
+            "The file ends inside the fixed-length section (40 of 68 bytes); the fields after it \
+          are missing"
+        ]
+    );
+    let cut = job(&rows, r"\TruncatedTrigger");
+    assert_eq!(text(cut, "LastRunTime"), "2024-03-05T09:14:22.123");
+    assert_eq!(cut["TriggerDetails"].as_array().unwrap().len(), 2);
+    assert!(cut["JobDetails"]["Signature"].is_null());
+    assert_eq!(
+        problems(cut),
+        ["The trigger count is 9, but the file ends after 2 triggers and 20 bytes of the next"]
+    );
+    // Values that are not what the specification allows.
+    let values = job(&rows, r"\BadValues");
+    assert!(values["LastRunTime"].is_null());
+    assert_eq!(values["JobDetails"]["LastRunSystemTime"]["Month"], 13);
+    assert_eq!(text(values, "Author"), "HOST01");
+    assert_eq!(text(values, "Description"), "A\u{fffd}B");
+    assert_eq!(values["JobDetails"]["ReservedData"], "05000780");
+    assert_eq!(values["JobDetails"]["TrailingData"], "02000100ABABABABABAB");
+    assert_eq!(
+        values["Triggers"],
+        json!([
+            "Daily from 2023-02-29T25:61:00 (not a date and time), until 0000-00-00 (not a \
+                date and time)"
+        ])
+    );
+    assert_eq!(
+        problems(values),
+        [
+            "The priority 0x00000060 is not one of the priority classes",
+            "The last run time is not a date and time: 2024-13-01T00:00:00.000",
+            "The author does not end with a NUL character",
+            "The comment is not valid UTF-16; U+FFFD replaces the invalid parts",
+            "The reserved data size is 4, not 0 or 8; its bytes are kept in ReservedData",
+            "Trigger 1 begin date is not a date: 2023-02-29",
+            "Trigger 1 start time is not a time of day: 25:61",
+            "Trigger 1 end date is not a date: 0000-00-00",
+            "10 bytes after the triggers are not a job signature (a 4-byte header with versions \
+             1 and 1, then 64 bytes)",
+        ]
+    );
+    // Task XML saved with a .job name is read as task XML.
+    let exported = task(&rows, r"\Exported");
+    assert_eq!(exported.len(), 1);
+    assert_eq!(exported[0]["Format"], "XML");
+    assert_eq!(text(exported[0], "Command"), r"C:\Tools\exported.exe");
+    // Nothing to read.
+    for needle in [
+        "Not read: C/Windows/Tasks/Empty.job: empty",
+        "Not read: C/Windows/Tasks/Zeros.job: only NUL bytes",
+    ] {
+        assert!(r.stderr.contains(needle), "{needle}\n{}", r.stderr);
+    }
+    assert!(task(&rows, r"\Empty").is_empty() && task(&rows, r"\Zeros").is_empty());
+}
+
+#[test]
+fn job_files_are_found_in_windows_tasks_a_copied_tasks_folder_and_with_f() {
+    // -f: any .job file, and a .job file under another name by its content.
+    let rows = rows(&["-f", &format!("{JOBS}/{JOB_TASKS}/Running.job")]);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(text(&rows[0], "TaskName"), r"\Running");
+    assert_eq!(text(&rows[0], "SourceFile"), "Running.job");
+    let rows = self::rows(&["-f", &format!("{JOBS}/exports/renamed-job.bin")]);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["Format"], "JOB");
+    assert_eq!(text(&rows[0], "TaskName"), r"\renamed-job.bin");
+    assert_eq!(text(&rows[0], "Command"), r"C:\WINDOWS\system32\cmd.exe");
+    let r = tasks(&["-f", &format!("{JOBS}/{JOB_TASKS}/Empty.job")]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(
+        r.all().contains("Not read: Empty.job: empty"),
+        "{}",
+        r.all()
+    );
+
+    // A copied Tasks folder: its .job files, without SA.DAT and desktop.ini.
+    let dir = tempfile::tempdir().unwrap();
+    let copy = dir.path().join("Tasks");
+    std::fs::create_dir_all(&copy).unwrap();
+    copy_tree(&job_fixture(JOB_TASKS), &copy);
+    let r = tasks(&["-d", copy.to_str().unwrap()]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert!(r.stdout.contains("Task files: 19"), "{}", r.stdout);
+    assert!(!r.all().contains("SA.DAT") && !r.all().contains("desktop.ini"));
+    let rows = self::rows(&["-d", copy.to_str().unwrap()]);
+    assert_eq!(rows.len(), 17);
+    assert_eq!(
+        text(job(&rows, r"\Everything"), "SourceFile"),
+        "Everything.job"
+    );
+
+    // .job files elsewhere are not Task Scheduler's.
+    let other = dir.path().join("exports");
+    std::fs::create_dir_all(&other).unwrap();
+    copy_tree(&job_fixture(JOB_TASKS), &other);
+    let r = tasks(&["-d", other.to_str().unwrap()]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert!(r.all().contains("were found"), "{}", r.all());
+}
+
+#[test]
+fn auto_parse_reads_job_files_and_their_last_runs_reach_the_timeline_with_an_offset() {
+    let dir = tempfile::tempdir().unwrap();
+    let evidence = dir.path().join("evidence");
+    std::fs::create_dir_all(evidence.join("HOST3/C")).unwrap();
+    copy_tree(&job_fixture("C"), &evidence.join("HOST3/C"));
+    let before = hashes(&evidence);
+    let output = dir.path().join("parsed");
+    let r = run(&[
+        "auto-parse",
+        "-d",
+        evidence.to_str().unwrap(),
+        "-o",
+        output.to_str().unwrap(),
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert_eq!(hashes(&evidence), before);
+
+    let (header, rows) = csv_rows(&output.join("HOST3/Persistence/ScheduledTasks.csv"));
+    assert_eq!(
+        header[..4],
+        [
+            "RegistrationDate",
+            "RegistrationTimeZone",
+            "LastRunTime",
+            "LastRunTimeZone"
+        ]
+    );
+    assert_eq!(rows.len(), 18);
+    assert_eq!(rows.iter().filter(|row| row["Format"] == "JOB").count(), 16);
+    let everything = rows
+        .iter()
+        .find(|row| row["TaskName"] == r"\Everything")
+        .unwrap();
+    assert_eq!(everything["SourceFile"], "Windows/Tasks/Everything.job");
+    assert_eq!(everything["Status"], "SCHED_S_TASK_READY (0x00041300)");
+
+    // super-timeline: a .job file's last run, in local time, with --assume-offset only; its
+    // trigger dates never.
+    let mut events = Vec::new();
+    for extra in [None, Some(["--assume-offset", "+09:00"])] {
+        let out = dir.path().join("super.jsonl");
+        let mut args = vec![
+            "super-timeline",
+            "--no-compression",
+            "-d",
+            output.to_str().unwrap(),
+            "--artifact",
+            "scheduled-tasks",
+            "-o",
+            out.to_str().unwrap(),
+            "-t",
+            "jsonl",
+            "-C",
+            "-K",
+            "-q",
+        ];
+        if let Some(extra) = extra {
+            args.extend(extra);
+        }
+        let r = run(&args);
+        assert_eq!(r.code, 0, "{}", r.all());
+        let list: Vec<Value> = std::fs::read_to_string(&out)
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        events.push(list);
+    }
+    assert!(events[0].is_empty(), "{:?}", events[0]);
+    // Everything, Running, Terminated, Disabled, At1, At2, Unknown and TruncatedTrigger.
+    assert_eq!(events[1].len(), 8, "{:?}", events[1]);
+    for event in &events[1] {
+        assert_eq!(event["TimestampType"], LAST_RUN);
+        assert_eq!(event["Artifact"], "scheduled-tasks");
+    }
+    let everything = events[1]
+        .iter()
+        .find(|e| e["Path"] == r"\Everything")
+        .unwrap();
+    assert_eq!(
+        text(everything, "Timestamp"),
+        "2024-03-05T00:14:22.123000000Z"
+    );
+    assert_eq!(everything["Comp"], "HOST3");
+    let at1 = events[1].iter().find(|e| e["Path"] == r"\At1").unwrap();
+    assert_eq!(text(at1, "Timestamp"), "2008-03-06T17:00:00.010000000Z");
+    assert_eq!(at1["Comp"], "HOST3");
+    let times: Vec<&str> = events[1].iter().map(|e| text(e, "Timestamp")).collect();
+    for trigger in [
+        "2024-03-05T18:00:00.000000000Z",
+        "2024-03-04T15:00:00.000000000Z",
+        "2029-12-31T23:00:00.000000000Z",
+    ] {
+        assert!(!times.contains(&trigger), "{trigger}");
     }
 }

@@ -11,22 +11,26 @@
 // PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
 // and limitations under the RPL.
 
-//! `parse-file scheduled-tasks`: an inventory of Task Scheduler task definitions. The Task
-//! Scheduler keeps each registered task as a file named after it, in folders like its own, under
-//! `Windows\System32\Tasks` (`\Microsoft\Windows\Defrag\ScheduledDefrag` is
-//! `Tasks\Microsoft\Windows\Defrag\ScheduledDefrag`).
+//! `parse-file scheduled-tasks`: an inventory of Task Scheduler task definitions. Task
+//! Scheduler 2.0 keeps each registered task as an XML file named after it, in folders like its
+//! own, under `Windows\System32\Tasks` (`\Microsoft\Windows\Defrag\ScheduledDefrag` is
+//! `Tasks\Microsoft\Windows\Defrag\ScheduledDefrag`). Task Scheduler 1.0 kept each task as a
+//! binary `.job` file in `Windows\Tasks` (`At1.job` is the task `\At1`), and Windows Vista and
+//! later still write one for a task registered through the 1.0 API.
 //!
 //! One record per action of each task, and one for a task without actions. Every record holds
 //! the whole task: its registration details, the principal its actions run as (chosen by the
 //! actions' `Context`), its settings, its triggers in words and the full structure of its
 //! triggers, principals and action as JSON. Values stay as written: a registration date or a
 //! trigger boundary without an offset is the computer's local time, and `RegistrationTimeZone`
-//! and the triggers' `…TimeZone` fields say which basis each one has.
+//! and the triggers' `…TimeZone` fields say which basis each one has. A `.job` file adds its last
+//! run time (local time), exit code and status.
 //!
-//! The format-specific reading is in [`xml`] (Task Scheduler 2.0 task XML), which fills a
-//! [`Task`]; the records, outputs and summary are built from a [`Task`] alone, so that a reader
-//! of Task Scheduler 1.0 `.job` files can add its tasks to the same output.
+//! The format-specific reading is in [`xml`] (Task Scheduler 2.0 task XML) and [`job`] (Task
+//! Scheduler 1.0 `.job` files), which both fill a [`Task`]; the records, outputs and summary are
+//! built from a [`Task`] alone, so that both formats share one output.
 
+mod job;
 mod xml;
 
 use crate::cli::{ScheduledTasksOptions, ScheduledTasksOutputType};
@@ -53,9 +57,9 @@ const MAX_TASK_SIZE: u64 = 8 * 1024 * 1024;
 /// One task definition, whatever format it was read from. Values are as the file has them.
 #[derive(Debug, Default)]
 struct Task {
-    /// The file format: `XML` (Task Scheduler 2.0).
+    /// The file format: `XML` (Task Scheduler 2.0) or `JOB` (Task Scheduler 1.0).
     format: &'static str,
-    /// The format's version (the `version` attribute of `<Task>`).
+    /// The format's version (the `version` attribute of `<Task>`, a `.job` file's file version).
     format_version: Option<String>,
     uri: Option<String>,
     /// The registration date as written, and its time zone basis (`UTC`, an offset or
@@ -79,8 +83,18 @@ struct Task {
     /// The principal the actions run as, by its `id`.
     context: Option<String>,
     actions: Vec<Action>,
-    /// The task's own `Data`.
+    /// The task's own `Data` (a `.job` file's user data, in hexadecimal).
     data: Option<String>,
+    /// A `.job` file's most recent run time as written (the computer's local time), and its
+    /// basis (`Local`).
+    last_run_time: Option<String>,
+    last_run_time_zone: Option<String>,
+    /// A `.job` file's exit code and status, with their `SCHED_*` names when they have one.
+    exit_code: Option<String>,
+    status: Option<String>,
+    /// The rest of a `.job` file's structure: its versions, UUID, offsets, running instance
+    /// count, reserved data, trigger count, signature and data after the triggers.
+    job: Map<String, Json>,
     /// Elements and attributes the format does not have, as written, with where they are.
     unknown: Vec<String>,
     problems: Vec<String>,
@@ -161,10 +175,30 @@ fn tasks_folder(parts: &[String]) -> Option<usize> {
     })
 }
 
+/// Whether a file name is a `.job` file's (`At1.job`, in any case).
+fn is_job_name(name: &str) -> bool {
+    name.len() > 4
+        && name
+            .get(name.len() - 4..)
+            .is_some_and(|extension| extension.eq_ignore_ascii_case(".job"))
+}
+
+/// Whether the last name of `parts` is a `.job` file directly in Task Scheduler 1.0's folder,
+/// `Windows\Tasks`.
+fn in_job_folder(parts: &[String]) -> bool {
+    let [.., windows, tasks, file] = parts else {
+        return false;
+    };
+    is_job_name(file)
+        && tasks.eq_ignore_ascii_case("Tasks")
+        && windows.eq_ignore_ascii_case("Windows")
+}
+
 /// The files `-d`, `auto-parse` and disk-image staging select: every file below a
-/// `Windows\System32\Tasks` folder.
+/// `Windows\System32\Tasks` folder, and the `.job` files in `Windows\Tasks`.
 pub(crate) fn is_task_path(path: &Path) -> bool {
-    tasks_folder(&parts(path)).is_some()
+    let parts = parts(path);
+    tasks_folder(&parts).is_some() || in_job_folder(&parts)
 }
 
 /// A task file to read.
@@ -172,17 +206,28 @@ struct Source {
     path: PathBuf,
     /// The file as `SourceFile` shows it: below the input directory, or its name.
     shown: String,
-    /// The task's name from where the file is: its path below the `Tasks` folder.
+    /// The task's name from where the file is: its path below the `Tasks` folder, or a `.job`
+    /// file's name without its extension.
     name: Option<String>,
+    /// A `.job` file by its name and folder. The content decides which reader reads it.
+    job: bool,
 }
 
 fn task_name(parts: &[String], folder: usize) -> String {
     format!("\\{}", parts[folder + 1..].join("\\"))
 }
 
-/// The task files under `dir`, in path order: the files below every `System32\Tasks` folder,
-/// or every file when `dir` itself is named `Tasks` (a copy of one), named from it. A `Tasks`
-/// folder higher up the path (a case folder, say) does not count.
+/// The name of the task a `.job` file holds: its file name without the extension.
+fn job_task_name(file: &str) -> String {
+    format!("\\{}", &file[..file.len() - 4])
+}
+
+/// The task files under `dir`, in path order: the files below every `System32\Tasks` folder and
+/// the `.job` files in every `Windows\Tasks` folder. When `dir` itself is named `Tasks` (a copy
+/// of one), every file below it, named from it: the `.job` files directly in it are `.job` files,
+/// and `SA.DAT` and `desktop.ini` there (the Task Scheduler service's state file and the folder's
+/// shell settings) are not read. A `Tasks` folder higher up the path (a case folder, say) does
+/// not count.
 fn find_tasks(dir: &Path) -> Vec<Source> {
     let base = std::path::absolute(dir).unwrap_or_else(|_| dir.to_path_buf());
     let base_parts = parts(&base);
@@ -196,11 +241,36 @@ fn find_tasks(dir: &Path) -> Vec<Source> {
             let relative = parts(path.strip_prefix(dir).unwrap_or(&path));
             let mut full = base_parts.clone();
             full.extend(relative.iter().cloned());
-            let folder = tasks_folder(&full).or(copied)?;
+            let shown = relative.join("/");
+            if let Some(folder) = tasks_folder(&full) {
+                return Some(Source {
+                    name: Some(task_name(&full, folder)),
+                    shown,
+                    path,
+                    job: false,
+                });
+            }
+            let file = full.last()?;
+            let directly_in_copy = copied.is_some() && relative.len() == 1;
+            if in_job_folder(&full) || (directly_in_copy && is_job_name(file)) {
+                return Some(Source {
+                    name: Some(job_task_name(file)),
+                    shown,
+                    path,
+                    job: true,
+                });
+            }
+            if directly_in_copy
+                && (file.eq_ignore_ascii_case("SA.DAT") || file.eq_ignore_ascii_case("desktop.ini"))
+            {
+                return None;
+            }
+            let folder = copied?;
             Some(Source {
                 name: Some(task_name(&full, folder)),
-                shown: relative.join("/"),
+                shown,
                 path,
+                job: false,
             })
         })
         .collect()
@@ -208,11 +278,32 @@ fn find_tasks(dir: &Path) -> Vec<Source> {
 
 fn file_source(path: &Path) -> Source {
     let full = parts(&std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf()));
+    let file = full.last().cloned().unwrap_or_default();
+    let folder = tasks_folder(&full);
+    let job = folder.is_none() && is_job_name(&file);
     Source {
-        name: tasks_folder(&full).map(|folder| task_name(&full, folder)),
-        shown: full.last().cloned().unwrap_or_default(),
+        name: match folder {
+            Some(folder) => Some(task_name(&full, folder)),
+            None => job.then(|| job_task_name(&file)),
+        },
+        shown: file,
         path: path.to_path_buf(),
+        job,
     }
+}
+
+/// Whether `data` starts as XML text does: with a byte order mark, or with `<` after white space
+/// (in UTF-8 or UTF-16).
+fn looks_like_xml(data: &[u8]) -> bool {
+    if data.starts_with(&[0xFF, 0xFE])
+        || data.starts_with(&[0xFE, 0xFF])
+        || data.starts_with(&[0xEF, 0xBB, 0xBF])
+    {
+        return true;
+    }
+    data.iter()
+        .find(|&&b| !matches!(b, b' ' | b'\t' | b'\r' | b'\n' | 0))
+        .is_some_and(|&b| b == b'<')
 }
 
 /// Why a file gave no task.
@@ -241,7 +332,15 @@ fn read_source(source: &Source) -> Result<Task, Skip> {
             "grew beyond the size limit while reading".into(),
         ));
     }
-    let mut task = xml::read(&data).map_err(Skip::NotTask)?;
+    // A `.job` file holding task XML is read as XML, and a file of a Tasks folder holding a
+    // `.job` file's binary data is read as one.
+    let as_job = if source.job {
+        !looks_like_xml(&data)
+    } else {
+        job::looks_like_job(&data)
+    };
+    let read = if as_job { job::read } else { xml::read };
+    let mut task = read(&data).map_err(Skip::NotTask)?;
     task.check_context();
     if source.path.to_str().is_none() {
         task.problems.push(
@@ -287,7 +386,8 @@ pub fn run(opts: &ScheduledTasksOptions) -> i32 {
                 report_error(
                     None,
                     &format!(
-                        "No scheduled task files (Windows\\System32\\Tasks) were found in {}",
+                        "No scheduled task files (Windows\\System32\\Tasks or Windows\\Tasks\\*.job) \
+                         were found in {}",
                         d.display()
                     ),
                 );
@@ -498,6 +598,8 @@ fn rows<'a>(source: &'a Source, task: &'a Task) -> Vec<Row<'a>> {
 const CSV_HEADER: &[&str] = &[
     "RegistrationDate",
     "RegistrationTimeZone",
+    "LastRunTime",
+    "LastRunTimeZone",
     "TaskName",
     "Enabled",
     "Hidden",
@@ -514,6 +616,8 @@ const CSV_HEADER: &[&str] = &[
     "LogonType",
     "RunLevel",
     "Triggers",
+    "ExitCode",
+    "Status",
     "Author",
     "Description",
     "URI",
@@ -530,6 +634,7 @@ const CSV_HEADER: &[&str] = &[
     "PrincipalDetails",
     "ActionDetails",
     "TaskData",
+    "JobDetails",
     "UnknownXML",
     "Format",
     "FormatVersion",
@@ -547,6 +652,8 @@ fn values(r: &Row<'_>) -> Vec<Json> {
     vec![
         s(t.registration_date.as_deref()),
         s(t.registration_time_zone.as_deref()),
+        s(t.last_run_time.as_deref()),
+        s(t.last_run_time_zone.as_deref()),
         json!(r.name),
         t.enabled.map_or(Json::Null, |b| json!(b)),
         t.hidden.map_or(Json::Null, |b| json!(b)),
@@ -568,6 +675,8 @@ fn values(r: &Row<'_>) -> Vec<Json> {
                 .map(|trigger| trigger.summary.as_str())
                 .collect::<Vec<_>>()
         ),
+        s(t.exit_code.as_deref()),
+        s(t.status.as_deref()),
         s(t.author.as_deref()),
         s(t.description.as_deref()),
         s(t.uri.as_deref()),
@@ -595,6 +704,7 @@ fn values(r: &Row<'_>) -> Vec<Json> {
         r.action
             .map_or(Json::Null, |(_, a)| Json::Object(a.details.clone())),
         s(t.data.as_deref()),
+        Json::Object(t.job.clone()),
         json!(t.unknown),
         json!(t.format),
         s(t.format_version.as_deref()),
@@ -684,6 +794,10 @@ struct Stats {
     actions: BTreeMap<String, usize>,
     triggers: BTreeMap<String, usize>,
     run_as: BTreeMap<String, usize>,
+    /// Tasks by file format (`XML`, `JOB`).
+    formats: BTreeMap<String, usize>,
+    /// `.job` tasks with a last run time.
+    last_runs: usize,
     problems: usize,
     unknown: usize,
     /// (task name, URI) of tasks whose URI is not their file's path.
@@ -701,6 +815,10 @@ impl Stats {
         };
         let task = first.task;
         self.tasks += 1;
+        *self.formats.entry(task.format.to_owned()).or_default() += 1;
+        if task.last_run_time.is_some() {
+            self.last_runs += 1;
+        }
         if task.enabled == Some(false) {
             self.disabled += 1;
         }
@@ -723,6 +841,12 @@ impl Stats {
                 | "RegistrationTrigger"
                 | "SessionStateChangeTrigger"
                 | "WnfStateChangeTrigger" => kind.trim_end_matches("Trigger"),
+                // Task Scheduler 1.0's types, counted with their 2.0 equivalents.
+                "ONCE" => "Time",
+                "DAILY" | "WEEKLY" | "MONTHLYDATE" | "MONTHLYDOW" => "Calendar",
+                "EVENT_ON_IDLE" => "Idle",
+                "EVENT_AT_SYSTEMSTART" => "Boot",
+                "EVENT_AT_LOGON" => "Logon",
                 _ => "other",
             };
             *self.triggers.entry(kind.to_owned()).or_default() += 1;
@@ -788,6 +912,9 @@ impl Stats {
             if task.hidden == Some(true) {
                 notes.push("hidden".into());
             }
+            if let Some(time) = &task.last_run_time {
+                notes.push(format!("last run {time} (local time)"));
+            }
             let notes = if notes.is_empty() {
                 String::new()
             } else {
@@ -837,6 +964,17 @@ fn print_summary(stats: &Stats, no_color: bool) {
             fmt_num(stats.hidden)
         ),
     );
+    if stats.formats.contains_key("JOB") {
+        p_label(
+            no_color,
+            "Formats: ",
+            &format!(
+                "{} (.job files with a last run time: {})",
+                counts(&stats.formats),
+                fmt_num(stats.last_runs)
+            ),
+        );
+    }
     if !stats.actions.is_empty() {
         p_label(no_color, "Actions: ", &counts(&stats.actions));
     }
@@ -920,17 +1058,24 @@ mod tests {
         for path in [
             "C/Windows/System32/Tasks/GameOver",
             "HOST/C/WINDOWS/system32/tasks/Microsoft/Windows/Defrag/ScheduledDefrag",
+            "C/Windows/Tasks/At1.job",
+            "HOST/C/WINDOWS/TASKS/GoogleUpdateTaskMachineUA.JOB",
         ] {
             assert!(is_task_path(Path::new(path)), "{path}");
         }
         for path in [
-            "C/Windows/Tasks/At1.job",
             "C/Windows/System32/Tasks",
             "C/Users/a/Tasks/x.xml",
             "C/Windows/SysWOW64/Tasks/x",
+            "C/Windows/Tasks/SA.DAT",
+            "C/Windows/Tasks/desktop.ini",
+            "C/Windows/Tasks/Old/At1.job",
+            "C/Users/a/Tasks/At1.job",
+            "C/Windows/Tasks/.job",
         ] {
             assert!(!is_task_path(Path::new(path)), "{path}");
         }
+        assert_eq!(job_task_name("At1.job"), r"\At1");
         let full = parts(Path::new(
             "case/C/Windows/System32/Tasks/Microsoft/Windows/Defrag/ScheduledDefrag",
         ));
@@ -955,6 +1100,7 @@ mod tests {
             path: PathBuf::from("Everything"),
             shown: "Everything".into(),
             name: Some("\\Everything".into()),
+            job: false,
         };
         for row in rows(&source, &task) {
             let record = json_record(&row);
@@ -962,6 +1108,42 @@ mod tests {
             crate::output_schema::normalize(&mut normalized).unwrap();
             assert_eq!(normalized, record);
         }
+        // And a .job file with every field, its job details and its triggers.
+        let data = std::fs::read(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/test_files/scheduled_tasks/synthetic_jobs/C/Windows/Tasks/Everything.job"
+        ))
+        .unwrap();
+        let task = job::read(&data).unwrap();
+        assert!(!task.job.is_empty() && task.triggers.len() == 9);
+        let source = Source {
+            path: PathBuf::from("Everything.job"),
+            shown: "Everything.job".into(),
+            name: Some("\\Everything".into()),
+            job: true,
+        };
+        for row in rows(&source, &task) {
+            let record = json_record(&row);
+            let mut normalized = record.clone();
+            crate::output_schema::normalize(&mut normalized).unwrap();
+            assert_eq!(normalized, record);
+        }
+    }
+
+    #[test]
+    fn xml_and_job_files_are_told_apart_by_their_start() {
+        assert!(looks_like_xml(b"\xff\xfe<\0"));
+        assert!(looks_like_xml(b"\xef\xbb\xbf<Task/>"));
+        assert!(looks_like_xml(b" \r\n<Task/>"));
+        assert!(looks_like_xml(b"<\0T\0"));
+        assert!(!looks_like_xml(b"\x01\x06\x01\x00"));
+        assert!(!looks_like_xml(b""));
+        let mut job = vec![0u8; 68];
+        job[..4].copy_from_slice(&[0x01, 0x06, 0x01, 0x00]);
+        assert!(job::looks_like_job(&job));
+        job[2] = 2;
+        assert!(!job::looks_like_job(&job));
+        assert!(!job::looks_like_job(&[0x01, 0x06, 0x01, 0x00]));
     }
 
     #[test]
