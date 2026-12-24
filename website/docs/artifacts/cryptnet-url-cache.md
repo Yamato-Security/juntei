@@ -56,17 +56,12 @@ including SYSTEM's and the service accounts'.
   user's cache. Run as SYSTEM, for example from a service or a scheduled task, it writes to
   `systemprofile`. Services that run as LocalService or NetworkService write to theirs. Juntei
   puts the account in `Profile` and an app container's package in `Package`.
-- **Entries can be deleted.** `certutil -urlcache <URL> delete` removes an entry, and
-  `certutil -urlcache * delete` removes all of them. Windows writes the Content file of every
-  entry, even an empty one, so a MetaData file without its Content file means the content was
-  removed later (by hand, or by antivirus that quarantined it). Juntei keeps such entries and says
-  so in `Problems`. A Content file without its MetaData file is reported too, with its hashes.
+- **Check the collection before inferring deletion.** A missing file can reflect incomplete acquisition, quarantine or deletion. `certutil -urlcache <URL> delete` removes one entry and `certutil -urlcache * delete` removes all entries. Check `Problems`. If several names differ only in case, Juntei pairs only unique exact matches.
 - **The server's times describe the server's file.** `LastModified`, the ETag, `ThisUpdate`,
   `NextUpdate` and `PublishTime` come from the server or the downloaded object. They can link the
   same payload hosted elsewhere, but they are not activity on the computer.
 - **Times are UTC.** All times are FILETIMEs in UTC.
-- **A name that is not the MD5 of its URL** means the files were renamed or put there by
-  something other than CryptoAPI. `NameMatchesURL` is `false` and `Problems` says so.
+- **Check the cache name.** `NameMatchesURL` is `false` for a mismatch and empty when the URL cannot be verified. A mismatch alone cannot explain how the file got there. Check `Problems`.
 
 ## Parse with Juntei
 
@@ -109,9 +104,9 @@ another layout keeps whatever could be read, and `Problems` says what was wrong.
 | `Host` | The URL's host name or address. |
 | `Profile` | The cache's account: the folder under `Users` or `ServiceProfiles`, `SYSTEM` or `SYSTEM (SysWOW64)`. Empty when the path does not show one. |
 | `Package` | The app container's package, for a cache under `Packages\<package>\AC`. |
-| `ObjectType` | `None` (a plain download, as from `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` or `PinRulesCab` (Windows Update's trust lists), or `Unknown (n)`. |
+| `ObjectType` | `None` (no prefetch information, which by itself cannot identify `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` or `PinRulesCab` (Windows Update's trust lists), or `Unknown (n)`. |
 | `ContentKind` | What the Content file's first bytes show: `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1` (one DER structure the size of the file), `Text`, `Data` or `Empty`. Empty when there is no Content file. |
-| `ContentSize` | The content size the MetaData file gives, or the Content file's size when there is no MetaData file. |
+| `ContentSize` | Size recorded in MetaData. If unavailable, Juntei uses the size of the Content file it could read. |
 | `MD5`, `SHA1`, `SHA256` | Hashes of the Content file. |
 | `ETag` | The server's ETag as sent, with its quotes. |
 | `LastModified` | The server's `Last-Modified` header (UTC). |
@@ -119,9 +114,9 @@ another layout keeps whatever could be read, and `Problems` says what was wrong.
 | `ResponseType` | `HTTP`, or `None` when no HTTP response details were kept. |
 | `ResponseFlags` | `Validated` when the cached copy was checked against the server, and any other flag in hex. |
 | `ThisUpdate`, `NextUpdate` | A CRL's, OCSP response's or trust list's this-update and next-update times (UTC). |
-| `PublishTime` | A trust list's publish time (UTC). |
-| `PreFetchStatus` | Windows' background refresh of a CRL, OCSP response or trust list: `Pending`, `OCSP offline` (error 4304), `Unchanged` (error 4350), `Invalid content` (error 13) or `Error n`. Empty for a plain download. |
-| `ExpireTime` | When Windows may remove the entry (UTC). |
+| `PublishTime` | Expected publication time for the next update, when available (UTC). |
+| `PreFetchStatus` | Windows' background refresh of a CRL, OCSP response or trust list: `Pending`, `OCSP offline` (error 4304), `Unchanged` (error 4350), `Invalid content` (error 13) or `Error n`. |
+| `ExpireTime` | Object expiry time (UTC). Actual removal depends on cache policy. |
 | `FlushExemptSeconds` | `Default` (the `CryptnetDefaultFlushExemptSeconds` registry value, 28 days unless changed), `Disabled` (never removed) or a number of seconds. |
 | `ProxyID` | Part of the MD5 hash Windows computes from the response's `Via`, ETag and `Last-Modified` headers, in hex. Empty when zero. |
 | `NameMatchesURL` | Whether the file's name (after any `<hash>_`) is the MD5 of the URL. |
@@ -143,8 +138,7 @@ cache's account as the user. The server's times stay in the details.
 
 1. Read the summary's list of downloads that are not certificate data: executables, scripts,
    archives and documents fetched by URL.
-2. Look for plain downloads (`ObjectType` `None`) from IP addresses or unfamiliar hosts, and for
-   entries in SYSTEM's and the service accounts' caches.
+2. Check entries from IP addresses and unfamiliar hosts, including service accounts and SYSTEM. For `ObjectType` `None`, inspect the content and correlate process logs to identify the program.
 3. Search the hashes in threat intelligence and on disk: the saved copy may have been renamed or
    deleted while the cache still holds it.
 4. Compare the last sync times with process creation events (Security 4688 or Sysmon 1) for

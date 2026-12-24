@@ -57,17 +57,12 @@ mengumpulkan cache `AppData\LocalLow` dari setiap profil, termasuk milik SYSTEM 
   scheduled task, program itu menulis ke `systemprofile`. Layanan yang berjalan sebagai LocalService atau
   NetworkService menulis ke cache akun tersebut. Juntei mencantumkan akun di `Profile` dan paket app container
   di `Package`.
-- **Entri dapat dihapus.** `certutil -urlcache <URL> delete` menghapus satu entri, dan
-  `certutil -urlcache * delete` menghapus semuanya. Windows menulis berkas Content untuk setiap entri, bahkan
-  yang kosong, sehingga berkas MetaData tanpa berkas Content-nya berarti kontennya dihapus kemudian (secara
-  manual, atau oleh antivirus yang mengarantinanya). Juntei tetap menyimpan entri seperti itu dan menyebutkannya
-  di `Problems`. Berkas Content tanpa berkas MetaData-nya juga dilaporkan, beserta hash-nya.
+- **Periksa hasil pengumpulan sebelum menyimpulkan bahwa berkas dihapus.** Berkas bisa hilang karena pengumpulan tidak lengkap, karantina, atau penghapusan. `certutil -urlcache <URL> delete` menghapus satu entri dan `certutil -urlcache * delete` menghapus semua entri. Periksa `Problems`. Jika beberapa nama hanya berbeda kapitalisasi, Juntei hanya memasangkan nama yang sama persis dan unik.
 - **Waktu dari server menggambarkan berkas di server.** `LastModified`, ETag, `ThisUpdate`,
   `NextUpdate`, dan `PublishTime` berasal dari server atau dari objek yang diunduh. Waktu-waktu ini dapat
   mengaitkan payload yang sama yang di-hosting di tempat lain, tetapi bukan aktivitas di komputer.
 - **Waktu dicatat dalam UTC.** Semua waktu adalah FILETIME dalam UTC.
-- **Nama yang bukan MD5 dari URL-nya** berarti berkas-berkas itu diubah namanya atau diletakkan di sana oleh
-  sesuatu selain CryptoAPI. `NameMatchesURL` bernilai `false` dan `Problems` menyebutkannya.
+- **Periksa nama cache.** `NameMatchesURL` bernilai `false` jika nama tidak cocok dan kosong jika URL tidak dapat diverifikasi. Perbedaan nama saja tidak menjelaskan asal berkas. Periksa `Problems`.
 
 ## Mengurai dengan Juntei { #parse-with-juntei }
 
@@ -111,9 +106,9 @@ yang salah.
 | `Host` | Nama host atau alamat dari URL. |
 | `Profile` | Akun pemilik cache: folder di bawah `Users` atau `ServiceProfiles`, `SYSTEM`, atau `SYSTEM (SysWOW64)`. Kosong bila path tidak menunjukkannya. |
 | `Package` | Paket app container, untuk cache di bawah `Packages\<package>\AC`. |
-| `ObjectType` | `None` (unduhan biasa, seperti dari `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab`, atau `PinRulesCab` (daftar kepercayaan Windows Update), atau `Unknown (n)`. |
+| `ObjectType` | `None` (tidak ada informasi prapengambilan, sehingga nilai ini saja tidak membuktikan penggunaan `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab`, atau `PinRulesCab` (daftar kepercayaan Windows Update), atau `Unknown (n)`. |
 | `ContentKind` | Apa yang ditunjukkan byte pertama berkas Content: `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1` (satu struktur DER seukuran berkas), `Text`, `Data`, atau `Empty`. Kosong bila tidak ada berkas Content. |
-| `ContentSize` | Ukuran konten menurut berkas MetaData, atau ukuran berkas Content bila tidak ada berkas MetaData. |
+| `ContentSize` | Ukuran yang tercatat di MetaData. Jika tidak tersedia, Juntei memakai ukuran berkas Content yang dapat dibaca. |
 | `MD5`, `SHA1`, `SHA256` | Hash berkas Content. |
 | `ETag` | ETag server sebagaimana dikirim, beserta tanda kutipnya. |
 | `LastModified` | Header `Last-Modified` dari server (UTC). |
@@ -121,9 +116,9 @@ yang salah.
 | `ResponseType` | `HTTP`, atau `None` bila tidak ada detail respons HTTP yang disimpan. |
 | `ResponseFlags` | `Validated` bila salinan di cache telah diperiksa terhadap server, serta flag lain dalam heksadesimal. |
 | `ThisUpdate`, `NextUpdate` | Waktu this-update dan next-update dari CRL, respons OCSP, atau daftar kepercayaan (UTC). |
-| `PublishTime` | Waktu publikasi daftar kepercayaan (UTC). |
-| `PreFetchStatus` | Pembaruan latar belakang Windows untuk CRL, respons OCSP, atau daftar kepercayaan: `Pending`, `OCSP offline` (error 4304), `Unchanged` (error 4350), `Invalid content` (error 13), atau `Error n`. Kosong untuk unduhan biasa. |
-| `ExpireTime` | Kapan Windows boleh menghapus entri (UTC). |
+| `PublishTime` | Perkiraan waktu terbit pembaruan berikutnya jika tersedia (UTC). |
+| `PreFetchStatus` | Pembaruan latar belakang Windows untuk CRL, respons OCSP, atau daftar kepercayaan: `Pending`, `OCSP offline` (error 4304), `Unchanged` (error 4350), `Invalid content` (error 13), atau `Error n`. |
+| `ExpireTime` | Waktu kedaluwarsa objek (UTC). Penghapusan bergantung pada kebijakan cache. |
 | `FlushExemptSeconds` | `Default` (nilai registry `CryptnetDefaultFlushExemptSeconds`, 28 hari kecuali diubah), `Disabled` (tidak pernah dihapus), atau jumlah detik. |
 | `ProxyID` | Bagian dari hash MD5 yang dihitung Windows dari header `Via`, ETag, dan `Last-Modified` pada respons, dalam heksadesimal. Kosong bila nol. |
 | `NameMatchesURL` | Apakah nama berkas (setelah `<hash>_`, jika ada) adalah MD5 dari URL. |
@@ -145,8 +140,7 @@ cache sebagai pengguna. Waktu dari server tetap berada di detail.
 
 1. Baca daftar unduhan yang bukan data sertifikat dalam ringkasan: executable, skrip, arsip, dan dokumen yang
    diambil melalui URL.
-2. Cari unduhan biasa (`ObjectType` `None`) dari alamat IP atau host yang tidak dikenal, serta entri di cache
-   SYSTEM dan akun layanan.
+2. Periksa entri dari alamat IP atau host yang tidak dikenal, termasuk entri milik SYSTEM dan akun layanan. Jika `ObjectType` bernilai `None`, cocokkan isi berkas dengan log proses untuk mengenali programnya.
 3. Cari hash-nya di threat intelligence dan di disk: salinan yang disimpan mungkin telah diubah namanya atau
    dihapus, sementara cache masih menyimpannya.
 4. Bandingkan waktu sinkronisasi terakhir dengan peristiwa pembuatan proses (Security 4688 atau Sysmon 1)
