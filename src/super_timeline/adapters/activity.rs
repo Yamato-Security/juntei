@@ -1082,9 +1082,9 @@ pub(super) fn defender_logs(b: &mut Builder<'_, '_>) {
     b.named(&["Time"], label, role, false);
 }
 
-/// Recycle Bin: when an item was moved to the bin, from its `$I` file or INFO2 record. The
-/// bin's user (or SID) is the account it was deleted from; the recycled content's presence,
-/// the size and INFO2's record state remain context.
+/// Recycle Bin: when an item was moved to the bin, from its `$I` file. The bin's user (or SID)
+/// is the account it was deleted from; the recycled content's presence and the size remain
+/// context.
 pub(super) fn recycle_bin(b: &mut Builder<'_, '_>) {
     for key in [
         "Format",
@@ -1093,10 +1093,6 @@ pub(super) fn recycle_bin(b: &mut Builder<'_, '_>) {
         "SID",
         "RecycledFile",
         "RecycledFileFound",
-        "RecordIndex",
-        "Drive",
-        "RemovedFromBin",
-        "ShortPath",
         "Problems",
     ] {
         if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
@@ -1108,15 +1104,7 @@ pub(super) fn recycle_bin(b: &mut Builder<'_, '_>) {
         }
     }
     b.path = text(b.value, &["OriginalPath"]);
-    let offset = text(b.value, &["RecordOffset"]);
-    b.id = if offset.is_empty() {
-        "IndexFile=$I".into()
-    } else {
-        format!(
-            "RecordIndex={};RecordOffset={offset}",
-            text(b.value, &["RecordIndex"])
-        )
-    };
+    b.id = "IndexFile=$I".into();
     b.named(
         &["DeletedTime"],
         "Recycle Bin deletion (moved to the bin)",

@@ -1724,7 +1724,7 @@ fn build_tasks(
             "recycle-bin",
             &["parse-file", "recycle-bin"],
             OutputShape::File,
-            &["--code-page", &code_page],
+            &[],
         );
         add(
             "group-policy",
@@ -2097,9 +2097,6 @@ impl InputInventory {
                 {
                     found.add_size(artifact, size);
                 }
-            }
-            if name.eq_ignore_ascii_case("INFO") && crate::recycle_bin::is_legacy_info_path(&path) {
-                found.add_size("recycle-bin", size);
             }
             if crate::iis::is_directory_input(&path) {
                 found.add_size("iis", size);

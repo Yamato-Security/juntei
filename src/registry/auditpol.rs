@@ -13,9 +13,10 @@
 
 //! `parse-registry auditpol`: the audit policy in force in `SECURITY` hives
 //! (`Policy\PolAdtEv`), read by ys-registry-parser's `audit_policy` module, with Hayabusa's
-//! input options, progress bar and results summary. One record per subcategory (Windows Vista
-//! and later) or category (Windows XP and 2003): what it was set to log, and the main events
-//! it logs. The summary lists disabled audit options in the captured policy, not a history of policy changes.
+//! input options, progress bar and results summary. One record per subcategory: what it was set
+//! to log, and the main events it logs. A policy kept per category (as Windows did before Vista)
+//! is not decoded: its hive gets one record with the value's bytes and the reason. The summary
+//! lists disabled audit options in the captured policy, not a history of policy changes.
 
 use super::{
     Hosts, Opened, RecordWriter, choose_logs, files_read, filetime, find_hives_of_type,
@@ -26,7 +27,10 @@ use crate::color::JunteiColor;
 use crate::progress;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
 use indicatif::ProgressBar;
-use registry::audit_policy::{AuditPolicy, AuditSetting, Layout, Setting, audit_policy};
+use registry::Hive;
+use registry::audit_policy::{
+    AuditPolicy, AuditSetting, Layout, POL_ADT_EV, Setting, audit_policy,
+};
 use serde::Serialize;
 use std::collections::BTreeSet;
 use std::io;
@@ -267,8 +271,6 @@ struct Record<'a> {
     success: Option<bool>,
     #[serde(rename = "Failure")]
     failure: Option<bool>,
-    #[serde(rename = "AuditingEnabled")]
-    auditing_enabled: Option<bool>,
     #[serde(rename = "Events")]
     events: &'static [u32],
     #[serde(rename = "KeyLastWritten")]
@@ -283,7 +285,7 @@ struct Record<'a> {
     problems: Vec<String>,
 }
 
-const CSV_HEADER: [&str; 17] = [
+const CSV_HEADER: [&str; 16] = [
     "Host",
     "SourcePath",
     "Layout",
@@ -294,7 +296,6 @@ const CSV_HEADER: [&str; 17] = [
     "Setting",
     "Success",
     "Failure",
-    "AuditingEnabled",
     "Events",
     "KeyLastWrittenUTC",
     "DataRaw",
@@ -338,7 +339,6 @@ impl<'a> Record<'a> {
             failure: setting
                 .filter(|s| !matches!(s.setting, Setting::Other(_)))
                 .map(|s| s.setting.failure()),
-            auditing_enabled: policy.events.auditing_mode,
             events: setting.and_then(|s| s.subcategory).map_or(&[], events_of),
             key_last_written: filetime(policy.key_last_written),
             data_raw: policy.data_raw.as_deref().map(hex),
@@ -365,7 +365,6 @@ impl<'a> Record<'a> {
             text(self.setting.as_deref()),
             flag(self.success),
             flag(self.failure),
-            flag(self.auditing_enabled),
             self.events
                 .iter()
                 .map(u32::to_string)
@@ -410,10 +409,13 @@ impl Stats {
         } else if opened.recovery.dirty {
             self.dirty.push(opened.source.clone());
         }
-        let Some(policy) = audit_policy(&opened.hive) else {
+        let Some(mut policy) = audit_policy(&opened.hive) else {
             self.without.push(opened.source.clone());
             return Ok(());
         };
+        if policy.events.layout == Some(Layout::Categories) {
+            leave_undecoded(&mut policy, &opened.hive);
+        }
         for problem in &policy.problems {
             self.problem_count += 1;
             if self.problems.len() < MAX_PRINTED {
@@ -435,12 +437,10 @@ impl Stats {
             write(Record::new(opened, &policy, Some(setting)))?;
         }
         self.settings += settings.len();
-        // XP's categories are audited only with auditing on
-        let off = policy.events.auditing_mode == Some(false);
         let audited = settings
             .iter()
             .filter(|s| {
-                !off && matches!(
+                matches!(
                     s.setting,
                     Setting::Success | Setting::Failure | Setting::SuccessAndFailure
                 )
@@ -535,6 +535,27 @@ impl Stats {
     }
 }
 
+/// Drop the settings of a policy kept per category (as Windows did before Vista), which is not
+/// decoded: the hive's record keeps the value's bytes and says why, as for an unknown layout.
+fn leave_undecoded(policy: &mut AuditPolicy, hive: &Hive) {
+    let decoded = std::mem::take(&mut policy.events);
+    policy.problems.retain(|p| !decoded.problems.contains(p));
+    if policy.data_raw.is_none() {
+        policy.data_raw = hive.key(POL_ADT_EV).and_then(|key| {
+            let (values, _) = key.values();
+            let value = values.into_iter().find(|v| v.name().is_empty())?;
+            Some(value.read_data().0)
+        });
+    }
+    let size = policy
+        .data_raw
+        .as_ref()
+        .map_or_else(String::new, |data| format!(" of {} bytes", data.len()));
+    policy.problems.push(format!(
+        "an unsupported layout{size}: one setting per category, as Windows kept the policy before Vista"
+    ));
+}
+
 /// A hive's summary: its layout and when it was written, what is audited, and the
 /// subcategories with main events disabled in this captured policy.
 fn lines(opened: &Opened, policy: &AuditPolicy, audited: usize) -> Vec<String> {
@@ -551,9 +572,6 @@ fn lines(opened: &Opened, policy: &AuditPolicy, audited: usize) -> Vec<String> {
         fmt_num(settings.len()),
         filetime(policy.key_last_written).unwrap_or_else(|| "-".into())
     ));
-    if policy.events.auditing_mode == Some(false) {
-        lines.push("  Auditing is off: no category is audited".to_string());
-    }
     let mut shown = |label: &str, pick: &dyn Fn(Setting) -> bool| {
         let names: Vec<String> = settings
             .iter()

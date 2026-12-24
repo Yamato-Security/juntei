@@ -13,7 +13,6 @@ test_files/boot/Boot binary
 *.mdb binary
 # Recycle Bin index files and recycled content, whatever their name
 test_files/recycle_bin/**/$[IR]* binary
-test_files/recycle_bin/**/INFO* binary
 test_files/recycle_bin/**/desktop.ini binary
 # Program Compatibility Assistant logs: CP-1252 and UTF-16 text with CRLF, kept byte for byte
 test_files/pca/**/*.txt binary

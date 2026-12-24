@@ -868,7 +868,7 @@ pub enum FileCommands {
     )]
     RdpCache(RdpCacheOptions),
 
-    /// Parse Recycle Bin index files ($I files and INFO2)
+    /// Parse Recycle Bin index files ($I files)
     #[command(
         author = AUTHOR,
         version = VERSION,
@@ -2681,17 +2681,13 @@ pub enum RecycleBinOutputType {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct RecycleBinOptions {
-    /// Directory to search recursively for Recycle Bin index files ($I files, INFO2)
+    /// Directory to search recursively for Recycle Bin index files ($I files)
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
-    /// File path to one $I or INFO2 file
+    /// File path to one $I file
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
-
-    /// Code page of INFO2's ANSI paths: the system's ANSI code page (932 for Japanese)
-    #[arg(help_heading = Some("Input"), long = "code-page", value_name = "CP", default_value_t = 1252, display_order = 102)]
-    pub code_page: u16,
 
     /// Save every record to a file
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
@@ -3936,11 +3932,11 @@ impl RegistryShellBagsOptions {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct RegistryMuiCacheOptions {
-    /// Directory to search recursively for UsrClass.dat and NTUSER.DAT hives
+    /// Directory to search recursively for UsrClass.dat hives
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
-    /// File path to one UsrClass.dat (Windows Vista and later) or NTUSER.DAT (Windows XP) hive
+    /// File path to one UsrClass.dat hive
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
 
@@ -4202,7 +4198,7 @@ pub struct RegistryMruOptions {
     #[arg(help_heading = Some("Input"), long = "no-logs", display_order = 104)]
     pub no_logs: bool,
 
-    /// Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+    /// Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
     #[arg(help_heading = Some("Filtering"), long, value_name = "LISTS", value_enum, value_delimiter = ',', ignore_case = true, hide_possible_values = true, display_order = 200)]
     pub list: Vec<RegistryMruList>,
 
@@ -4247,8 +4243,6 @@ pub enum RegistryMruList {
     Paint,
     /// Files WordPad opened last (Applets\Wordpad\Recent File List)
     Wordpad,
-    /// Windows XP's search terms (Search Assistant\ACMru)
-    Acmru,
 }
 
 #[derive(Args, Clone, Debug, Default)]

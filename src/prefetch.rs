@@ -240,7 +240,6 @@ fn filetime(ft: u64) -> String {
 /// The Windows versions that write a prefetch format version.
 fn windows_version(version: u32) -> &'static str {
     match version {
-        17 => "Windows XP/2003",
         23 => "Windows Vista/7",
         26 => "Windows 8/8.1",
         30 => "Windows 10/11",

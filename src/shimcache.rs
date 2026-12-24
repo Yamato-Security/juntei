@@ -12,8 +12,7 @@
 // and limitations under the RPL.
 
 //! `parse-registry shimcache`: the ShimCache (AppCompatCache) of `SYSTEM` hives with Yamato Security's
-//! ys-shimcache-parser (a fork of shimcache-forensic that reads every format from Windows XP to
-//! 11): the hive's transaction logs replayed
+//! ys-shimcache-parser (a fork of shimcache-forensic): the hive's transaction logs replayed
 //! when it is dirty, every control set's cache and the entries left in the slack of its value,
 //! one record per entry as CSV columns, or every field as JSON /
 //! JSONL, with Hayabusa's input options, progress bar and results summary. Source evidence
@@ -349,8 +348,6 @@ const CSV_HEADER: &[&str] = &[
     "ShimFlags",
     "DataSize",
     "Machine",
-    "FileSize",
-    "LastUpdateTimeUTC",
     "PackageName",
     "PackageVersion",
     "PackagePublisherID",
@@ -386,8 +383,6 @@ fn csv_row(r: &Record) -> Vec<String> {
         hex32(e.shim_flags),
         e.data.len().to_string(),
         e.machine().map_or_else(String::new, machine_name),
-        e.file_size.map_or_else(String::new, |s| s.to_string()),
-        e.last_update().map_or_else(String::new, filetime),
         package
             .as_ref()
             .map_or_else(|| e.package.clone(), |p| p.name.to_owned()),
@@ -451,8 +446,6 @@ fn json_record(r: &Record) -> Value {
         "from_slack": e.from_slack,
         "insert_flags": e.insert_flags,
         "shim_flags": e.shim_flags,
-        "file_size": e.file_size,
-        "last_update": time(e.last_update()),
         "package": package,
         "package_data": (!e.package.is_empty()).then(|| e.package.clone()),
         "machine": e.machine().map(machine_name),

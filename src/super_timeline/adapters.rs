@@ -1784,12 +1784,6 @@ fn build(
                 "file_metadata",
                 true,
             );
-            b.named(
-                &["LastUpdateTimeUTC", "LastUpdate"],
-                "ShimCache stored last-update metadata",
-                "cache_metadata",
-                true,
-            );
             b.path = text(value, &["RegistryPath"]);
             b.id = format!("CacheKey:{}", b.path);
             b.named(

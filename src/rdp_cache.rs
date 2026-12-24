@@ -17,8 +17,8 @@
 //!
 //! - `Cache????.bin` (Windows 7 and later): `RDP8bmp\0` and a 32-bit version, then one tile after
 //!   another: a 64-bit key, a 16-bit width and height, and 32-bit BGRA pixels, top row first.
-//! - `bcache2.bmc`, `bcache22.bmc`, `bcache23.bmc`, `bcache24.bmc` (Windows XP, Server 2003 and
-//!   earlier clients; 8, 16, 24 and 32 bits per pixel): fixed slots, each a 20-byte header (key,
+//! - `bcache2.bmc`, `bcache22.bmc`, `bcache23.bmc`, `bcache24.bmc` (older Remote Desktop
+//!   clients; 8, 16, 24 and 32 bits per pixel): fixed slots, each a 20-byte header (key,
 //!   width, height, data size, flags) and room for a 64 × 64 tile, bottom row first. Flag 0x08
 //!   marks data compressed with RDP's interleaved RLE (MS-RDPBCGR 3.1.9). A tile smaller than its
 //!   slot leaves the end of an earlier tile in the rest of it.

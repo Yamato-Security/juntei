@@ -107,7 +107,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **ブートセクタ** (`$Boot`) — ボリュームシリアル番号（LNK と Prefetch に記録されるもの）、ディスク構成、`$MFT` の位置、ホスト間で比較できるブートコードのハッシュ。 | NTFS |
 | **Amcache** (`Amcache.hve`) — 実行可能ファイルのパス、ハッシュ、発行元メタデータ、デバイスのインベントリ。エントリが存在するだけでは実行を証明できません。 | Registry |
 | **ShimCache / AppCompatCache** (`SYSTEM` ハイブ) — キャッシュされたアプリケーションのパス、タイムスタンプ、互換性フラグ。エントリが存在するだけでは実行を証明できません。 | Registry |
-| **ごみ箱** (`$I` ファイル、`INFO2`) — ユーザーがごみ箱に移動したファイルとフォルダー。元のパス、サイズ、削除日時、ユーザー、削除された内容がまだごみ箱にあるか、Windows XP 以前では、その後元に戻されたか完全に削除された項目。 | File |
+| **ごみ箱** (`$I` ファイル) — ユーザーがごみ箱に移動したファイルとフォルダー。元のパス、サイズ、削除日時、ユーザーと、削除された内容がまだごみ箱にあるかを記録します。 | File |
 | **Windows Search のインデックス** (`Windows.edb`、`Windows.db`、`Windows-gather.db`) — Windows Search がインデックスを作成したすべてのファイル、フォルダー、メール、Web ページ。パス、サイズ、所有者、ファイルの日時、インデックス作成日時、タイトル、作成者、本文の抜粋、コンピューター名を含み、その後削除された項目も次のクロールまで残ります。Windows 7 から Windows 11 21H2 までは `Windows.edb` から、Windows 11 22H2 以降は SQLite データベースからライトアヘッドログ（`-wal`）も含めて読み取り、1 つの表にまとめます。 | ESE、SQLite |
 
 ### ファイルとフォルダのオープン
@@ -165,7 +165,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **リモートアクセスツールのログ** (AnyDesk の `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、TeamViewer の `Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、Splashtop の `SPLog.txt`、`FTCLog.txt`、RustDesk のログ、Atera の `Packages\AgentPackage*\log.txt`、ScreenConnect の `user.config`) — 接続相手の ID、名前、アドレス、接続の承認方法、セッションの要求と終了、ファイル転送、AnyDesk のコマンドライン、Atera で実行されたコマンドとその出力、ScreenConnect の中継サーバー。各時刻を書かれたとおりに残し、UTC への変換の根拠も記録します。 | File |
 | **ユーザーアクセスログ (UAL)** (`Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb`) — Windows Server の役割（ファイル共有、Active Directory、DHCP、IIS など）を使用したクライアントのアドレスとアカウント、日ごとの要求回数。 | ESE |
 | **Active Directory のグループ ポリシー** (`ntds.dit`) — ドメインコントローラーの GPO と属性ごとの変更日時、リンク、アクセス許可、WMI フィルター、適用されるユーザーとコンピュータです。SYSVOL や各コンピュータが適用した内容と照合します。 | ESE |
-| **RDP ビットマップキャッシュ** (`Cache????.bin`、`bcache*.bmc`) — ユーザーがリモートデスクトップクライアントで見たリモート画面のタイル。RdpCacheStitcher 用の画像と、キャッシュファイルごとのコラージュ画像として保存します。Windows XP の圧縮タイルにも対応します。 | File |
+| **RDP ビットマップキャッシュ** (`Cache????.bin`、`bcache*.bmc`) — ユーザーがリモートデスクトップクライアントで見たリモート画面のタイル。RdpCacheStitcher 用の画像と、キャッシュファイルごとのコラージュ画像として保存します。古いクライアントの圧縮タイルにも対応します。 | File |
 
 ### システム情報
 

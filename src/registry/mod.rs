@@ -298,7 +298,7 @@ impl Hosts {
 
 /// Where Windows keeps hives, under the directory that holds its `Windows` and `Users`
 /// directories (`*`: any name).
-const HIVE_PLACES: [&[&str]; 9] = [
+const HIVE_PLACES: [&[&str]; 7] = [
     &["Windows", "System32", "config", "*"],
     &["Windows", "System32", "config", "RegBack", "*"],
     &[
@@ -316,16 +316,6 @@ const HIVE_PLACES: [&[&str]; 9] = [
         "*",
         "AppData",
         "Local",
-        "Microsoft",
-        "Windows",
-        "UsrClass.dat",
-    ],
-    &["Documents and Settings", "*", "NTUSER.DAT"],
-    &[
-        "Documents and Settings",
-        "*",
-        "Local Settings",
-        "Application Data",
         "Microsoft",
         "Windows",
         "UsrClass.dat",
@@ -363,8 +353,8 @@ pub fn software_of(path: &Path) -> Option<PathBuf> {
 }
 
 /// The `NTUSER.DAT` hives of the system whose SYSTEM hive is at `system`: each profile's under
-/// the system's `Users` and `Documents and Settings` when SYSTEM is where Windows keeps it, else
-/// those next to it and one directory down (hives exported to one directory). In path order.
+/// the system's `Users` when SYSTEM is where Windows keeps it, else those next to it and one
+/// directory down (hives exported to one directory). In path order.
 pub fn users_of(system: &Path) -> Vec<PathBuf> {
     let children = |dir: &Path| -> Vec<PathBuf> {
         let mut paths: Vec<PathBuf> = std::fs::read_dir(dir)
@@ -389,11 +379,8 @@ pub fn users_of(system: &Path) -> Vec<PathBuf> {
         return children(&root)
             .iter()
             .filter(|d| {
-                d.file_name().is_some_and(|n| {
-                    let n = n.to_string_lossy();
-                    n.eq_ignore_ascii_case("Users")
-                        || n.eq_ignore_ascii_case("Documents and Settings")
-                })
+                d.file_name()
+                    .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case("Users"))
             })
             .flat_map(|d| children(d))
             .filter(|profile| profile.is_dir())
@@ -502,17 +489,15 @@ impl Profiles {
 }
 
 /// The name of the profile folder a user hive is in: `alice` for `…\Users\alice\NTUSER.DAT`
-/// (also `Documents and Settings`, and `Windows\ServiceProfiles\<service>`).
+/// (also `Windows\ServiceProfiles\<service>`).
 pub fn profile_of_path(path: &Path) -> Option<String> {
     let parts: Vec<String> = path
         .components()
         .map(|c| c.as_os_str().to_string_lossy().to_string())
         .collect();
     let n = parts.len();
-    (n >= 3
-        && ["users", "documents and settings", "serviceprofiles"]
-            .contains(&parts[n - 3].to_lowercase().as_str()))
-    .then(|| parts[n - 2].clone())
+    (n >= 3 && ["users", "serviceprofiles"].contains(&parts[n - 3].to_lowercase().as_str()))
+        .then(|| parts[n - 2].clone())
 }
 
 /// The file at `dir` + `names`, each name in any case.
@@ -806,10 +791,6 @@ mod tests {
             Some("alice")
         );
         assert_eq!(
-            profile("/case/C/Documents and Settings/bob/NTUSER.DAT").as_deref(),
-            Some("bob")
-        );
-        assert_eq!(
             profile("/case/C/Windows/ServiceProfiles/LocalService/NTUSER.DAT").as_deref(),
             Some("LocalService")
         );
@@ -833,10 +814,6 @@ mod tests {
             ("/case/H1/C/Users/alice/NTUSER.DAT", "/case/H1/C"),
             (
                 "/case/H1/C/Users/alice/AppData/Local/Microsoft/Windows/UsrClass.dat",
-                "/case/H1/C",
-            ),
-            (
-                "/case/H1/C/Documents and Settings/bob/ntuser.dat",
                 "/case/H1/C",
             ),
             (
