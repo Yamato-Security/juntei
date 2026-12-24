@@ -705,6 +705,28 @@ fn other_inputs_and_outputs_are_refused() {
     assert_eq!(std::fs::read(&target).unwrap(), before);
 }
 
+#[cfg(unix)]
+#[test]
+fn linked_task_files_do_not_attribute_external_commands_to_a_host() {
+    let dir = tempfile::tempdir().unwrap();
+    let evidence = dir.path().join("C/Windows/System32/Tasks");
+    std::fs::create_dir_all(&evidence).unwrap();
+    let external = dir.path().join("outside.xml");
+    std::fs::write(
+        &external,
+        "<Task><Actions><Exec><Command>outside</Command></Exec></Actions></Task>",
+    )
+    .unwrap();
+    let link = evidence.join("Other");
+    std::os::unix::fs::symlink(&external, &link).unwrap();
+    for (flag, path) in [("-d", &evidence), ("-f", &link)] {
+        let r = tasks(&[flag, path.to_str().unwrap(), "-t", "jsonl"]);
+        assert_eq!(r.code, 1, "{}", r.all());
+        assert!(r.stdout.is_empty(), "{}", r.all());
+        assert!(r.stderr.contains("symbolic link"), "{}", r.all());
+    }
+}
+
 #[test]
 fn help_names_the_command_and_its_options() {
     let r = run(&["parse-file", "scheduled-tasks", "-h"]);

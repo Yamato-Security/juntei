@@ -56,18 +56,12 @@ content ကို မရပါ။ Directory input နှင့် `auto-parse` �
   `systemprofile` သို့ ရေးသည်။ LocalService သို့မဟုတ် NetworkService အဖြစ် run သော service များသည် ၎င်းတို့၏ cache
   သို့ ရေးသည်။ Juntei သည် account ကို `Profile` တွင်လည်းကောင်း၊ app container ၏ package ကို `Package` တွင်လည်းကောင်း
   ထည့်သည်။
-- **entry များကို ဖျက်နိုင်သည်။** `certutil -urlcache <URL> delete` သည် entry တစ်ခုကို ဖယ်ရှားပြီး
-  `certutil -urlcache * delete` သည် အားလုံးကို ဖယ်ရှားသည်။ Windows သည် ဗလာ entry ပင်ဖြစ်စေ entry တိုင်း၏ Content
-  ဖိုင်ကို ရေးသောကြောင့် ၎င်း၏ Content ဖိုင် မပါသော MetaData ဖိုင်တစ်ခုသည် content ကို နောက်ပိုင်းတွင် (လက်ဖြင့်
-  သို့မဟုတ် ၎င်းကို quarantine လုပ်ခဲ့သော antivirus က) ဖယ်ရှားခဲ့ကြောင်း ဆိုလိုသည်။ Juntei သည် ထိုကဲ့သို့သော
-  entry များကို ထိန်းထားပြီး `Problems` တွင် ဖော်ပြသည်။ ၎င်း၏ MetaData ဖိုင် မပါသော Content ဖိုင်ကိုလည်း ၎င်း၏ hash
-  များနှင့်အတူ ဖော်ပြသည်။
+- **ဖိုင်ကို ဖျက်ထားသည်ဟု မဆုံးဖြတ်မီ စုဆောင်းမှုကို စစ်ဆေးပါ။** မပြည့်စုံသော စုဆောင်းမှု၊ သီးခြားခွဲထားမှု သို့မဟုတ် ဖျက်ထားမှုကြောင့် ဖိုင် မတွေ့ရနိုင်ပါ။ `certutil -urlcache <URL> delete` သည် မှတ်တမ်းတစ်ခုကို ဖျက်ပြီး `certutil -urlcache * delete` သည် အားလုံးကို ဖျက်သည်။ `Problems` ကို စစ်ဆေးပါ။ စာလုံးအကြီးအသေးသာ ကွာသော အမည်များရှိပါက Juntei သည် အမည်အတိအကျ တူညီပြီး တစ်စုံသာရှိသော ဖိုင်များကိုသာ တွဲပေးသည်။
 - **server ၏ အချိန်များသည် server ပေါ်ရှိ ဖိုင်ကို ဖော်ပြသည်။** `LastModified`၊ ETag၊ `ThisUpdate`၊
   `NextUpdate` နှင့် `PublishTime` တို့သည် server သို့မဟုတ် download လုပ်ခဲ့သော object မှ လာသည်။ ၎င်းတို့က အခြားနေရာတွင်
   host လုပ်ထားသော တူညီသည့် payload ကို ချိတ်ဆက်ပေးနိုင်သော်လည်း ကွန်ပျူတာပေါ်ရှိ လှုပ်ရှားမှု မဟုတ်ပါ။
 - **အချိန်များသည် UTC ဖြစ်သည်။** အချိန်အားလုံးသည် UTC ဖြင့် FILETIME များ ဖြစ်သည်။
-- **၎င်း၏ URL ၏ MD5 မဟုတ်သော အမည်** သည် ဖိုင်များကို အမည်ပြောင်းခဲ့သည်၊ သို့မဟုတ် CryptoAPI မဟုတ်သော တစ်စုံတစ်ရာက
-  ထိုနေရာတွင် ထည့်ခဲ့သည်ဟု ဆိုလိုသည်။ `NameMatchesURL` သည် `false` ဖြစ်ပြီး `Problems` က ထိုသို့ ဖော်ပြသည်။
+- **ကက်ရှ်အမည်ကို စစ်ဆေးပါ။** အမည်မကိုက်ညီပါက `NameMatchesURL` သည် `false` ဖြစ်သည်။ URL ကို မစစ်ဆေးနိုင်ပါက ကွက်လပ်ထားသည်။ အမည်ကွာခြားမှု တစ်ခုတည်းဖြင့် ဖိုင်၏မူလရင်းမြစ်ကို မသိနိုင်ပါ။ `Problems` ကို စစ်ဆေးပါ။
 
 ## Juntei ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း { #parse-with-juntei }
 
@@ -110,9 +104,9 @@ header တို့သည် ဖတ်နိုင်သမျှကို ထ�
 | `Host` | URL ၏ host အမည် သို့မဟုတ် address။ |
 | `Profile` | cache ၏ account- `Users` သို့မဟုတ် `ServiceProfiles` အောက်ရှိ ဖိုင်တွဲ၊ `SYSTEM` သို့မဟုတ် `SYSTEM (SysWOW64)`။ path က မပြလျှင် ဗလာ။ |
 | `Package` | `Packages\<package>\AC` အောက်ရှိ cache အတွက် app container ၏ package။ |
-| `ObjectType` | `None` (`certutil -urlcache` မှကဲ့သို့ ရိုးရိုး download)၊ `Blob`၊ `CRL`၊ `OCSP`၊ `AutoRootCab`၊ `DisallowedCertCab` သို့မဟုတ် `PinRulesCab` (Windows Update ၏ trust list များ)၊ သို့မဟုတ် `Unknown (n)`။ |
+| `ObjectType` | `None` (ကြိုတင်ရယူမှု အချက်အလက်မရှိပါ။ ဤတန်ဖိုးတစ်ခုတည်းဖြင့် `certutil -urlcache` သုံးခဲ့ကြောင်း မသက်သေပြနိုင်ပါ), `Blob`၊ `CRL`၊ `OCSP`၊ `AutoRootCab`၊ `DisallowedCertCab` သို့မဟုတ် `PinRulesCab` (Windows Update ၏ trust list များ)၊ သို့မဟုတ် `Unknown (n)`။ |
 | `ContentKind` | Content ဖိုင်၏ ပထမ byte များက ပြသည့်အရာ- `PE`၊ `ELF`၊ `CAB`၊ `ZIP`၊ `7z`၊ `RAR`၊ `GZIP`၊ `OLE`၊ `PDF`၊ `PEM`၊ `ASN.1` (ဖိုင်အရွယ်အစားရှိ DER structure တစ်ခု)၊ `Text`၊ `Data` သို့မဟုတ် `Empty`။ Content ဖိုင် မရှိလျှင် ဗလာ။ |
-| `ContentSize` | MetaData ဖိုင်က ဖော်ပြသော content အရွယ်အစား၊ သို့မဟုတ် MetaData ဖိုင် မရှိလျှင် Content ဖိုင်၏ အရွယ်အစား။ |
+| `ContentSize` | MetaData တွင် မှတ်ထားသည့် အရွယ်အစား။ မရပါက ဖတ်ရှုနိုင်သည့် Content ဖိုင်၏ အရွယ်အစားကို သုံးသည်။ |
 | `MD5`, `SHA1`, `SHA256` | Content ဖိုင်၏ hash များ။ |
 | `ETag` | ပို့ခဲ့သည့်အတိုင်း server ၏ ETag၊ ၎င်း၏ quote များနှင့်အတူ။ |
 | `LastModified` | server ၏ `Last-Modified` header (UTC)။ |
@@ -120,9 +114,9 @@ header တို့သည် ဖတ်နိုင်သမျှကို ထ�
 | `ResponseType` | `HTTP`၊ သို့မဟုတ် HTTP response အသေးစိတ် မထိန်းထားလျှင် `None`။ |
 | `ResponseFlags` | cache ထဲရှိ မိတ္တူကို server နှင့် တိုက်စစ်ခဲ့လျှင် `Validated` နှင့် အခြား flag မှန်သမျှကို hex ဖြင့်။ |
 | `ThisUpdate`, `NextUpdate` | CRL၊ OCSP response သို့မဟုတ် trust list ၏ this-update နှင့် next-update အချိန်များ (UTC)။ |
-| `PublishTime` | trust list ၏ publish အချိန် (UTC)။ |
-| `PreFetchStatus` | CRL၊ OCSP response သို့မဟုတ် trust list ကို Windows က နောက်ခံတွင် refresh လုပ်ခြင်း- `Pending`၊ `OCSP offline` (error 4304)၊ `Unchanged` (error 4350)၊ `Invalid content` (error 13) သို့မဟုတ် `Error n`။ ရိုးရိုး download အတွက် ဗလာ။ |
-| `ExpireTime` | Windows က entry ကို ဖယ်ရှားနိုင်သည့် အချိန် (UTC)။ |
+| `PublishTime` | သိရှိနိုင်ပါက နောက်မွမ်းမံမှု ထုတ်ဝေရန် မျှော်မှန်းထားသည့်အချိန် (UTC)။ |
+| `PreFetchStatus` | CRL၊ OCSP response သို့မဟုတ် trust list ကို Windows က နောက်ခံတွင် refresh လုပ်ခြင်း- `Pending`၊ `OCSP offline` (error 4304)၊ `Unchanged` (error 4350)၊ `Invalid content` (error 13) သို့မဟုတ် `Error n`။ |
+| `ExpireTime` | အရာဝတ္ထု၏ သက်တမ်းကုန်ချိန် (UTC)။ အမှန်တကယ် ဖယ်ရှားချိန်သည် ကက်ရှ်မူဝါဒပေါ် မူတည်သည်။ |
 | `FlushExemptSeconds` | `Default` (`CryptnetDefaultFlushExemptSeconds` registry value၊ မပြောင်းထားလျှင် 28 ရက်)၊ `Disabled` (ဘယ်တော့မှ မဖယ်ရှား) သို့မဟုတ် စက္ကန့် အရေအတွက်။ |
 | `ProxyID` | response ၏ `Via`၊ ETag နှင့် `Last-Modified` header များမှ Windows တွက်ချက်သော MD5 hash ၏ အစိတ်အပိုင်း၊ hex ဖြင့်။ သုည ဖြစ်လျှင် ဗလာ။ |
 | `NameMatchesURL` | ဖိုင်၏ အမည် (`<hash>_` ပါလျှင် ၎င်း၏ နောက်ပိုင်း) သည် URL ၏ MD5 ဟုတ်မဟုတ်။ |
@@ -144,8 +138,7 @@ JSON နှင့် JSONL သည် တူညီသော field များက
 
 1. အနှစ်ချုပ်ရှိ certificate ဒေတာ မဟုတ်သော download စာရင်းကို ဖတ်ပါ- URL ဖြင့် ရယူခဲ့သော executable များ၊ script များ၊
    archive များနှင့် စာရွက်စာတမ်းများ။
-2. IP address များ သို့မဟုတ် မရင်းနှီးသော host များမှ ရိုးရိုး download များ (`ObjectType` `None`) ကိုလည်းကောင်း၊ SYSTEM
-   နှင့် service account များ၏ cache များရှိ entry များကိုလည်းကောင်း ရှာပါ။
+2. SYSTEM နှင့် ဝန်ဆောင်မှုအကောင့်များ အပါအဝင် IP လိပ်စာများ သို့မဟုတ် မရင်းနှီးသော ဟို့စ်များမှ မှတ်တမ်းများကို စစ်ဆေးပါ။ `ObjectType` သည် `None` ဖြစ်ပါက ပရိုဂရမ်ကို ဖော်ထုတ်ရန် ဖိုင်အကြောင်းအရာနှင့် ပရိုဆက်စ်မှတ်တမ်းများကို တိုက်ဆိုင်စစ်ဆေးပါ။
 3. hash များကို threat intelligence တွင်နှင့် disk ပေါ်တွင် ရှာပါ- cache က ထိန်းထားဆဲ ဖြစ်နေစဉ် သိမ်းဆည်းထားသော မိတ္တူကို
    အမည်ပြောင်းခဲ့ခြင်း သို့မဟုတ် ဖျက်ခဲ့ခြင်း ဖြစ်နိုင်သည်။
 4. နောက်ဆုံး sync အချိန်များကို `certutil.exe` အတွက် process ဖန်တီးမှု event များ (Security 4688 သို့မဟုတ် Sysmon 1)

@@ -40,6 +40,7 @@ use crate::progress;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
 use indicatif::ProgressBar;
 use serde_json::{Map, Value as Json, json};
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{self, Read, Write};
@@ -140,14 +141,28 @@ fn account_name(sid: &str) -> Option<&'static str> {
 }
 
 impl Task {
+    // The task schema uses xs:ID and xs:IDREF. Ignore surrounding XML whitespace
+    // when joining them, but keep the original attributes in the reported data.
+    fn named_principals<'a>(&'a self, context: &'a str) -> impl Iterator<Item = &'a Principal> {
+        const SPACE: [char; 4] = [' ', '\t', '\n', '\r'];
+        let id = context.trim_matches(SPACE);
+        self.principals.iter().filter(move |p| {
+            !id.is_empty()
+                && p.id
+                    .as_deref()
+                    .is_some_and(|name| name.trim_matches(SPACE) == id)
+        })
+    }
+
     /// The principal the actions run as: the one the actions' `Context` names, or the only one
     /// when there is no `Context`. A `Context` that names none is a problem.
     fn principal(&self) -> Option<&Principal> {
         match &self.context {
-            Some(context) => self
-                .principals
-                .iter()
-                .find(|p| p.id.as_deref() == Some(context.as_str())),
+            Some(context) => {
+                let mut matches = self.named_principals(context);
+                let first = matches.next()?;
+                matches.next().is_none().then_some(first)
+            }
             None if self.principals.len() == 1 => self.principals.first(),
             None => None,
         }
@@ -155,9 +170,16 @@ impl Task {
 
     fn check_context(&mut self) {
         match &self.context {
-            Some(context) if self.principal().is_none() => self.problems.push(format!(
-                "The actions' Context {context:?} names no principal"
-            )),
+            Some(context) => {
+                let count = self.named_principals(context).count();
+                let why = match count {
+                    0 => "no principal",
+                    1 => return,
+                    _ => "more than one principal",
+                };
+                self.problems
+                    .push(format!("The actions' Context {context:?} names {why}"));
+            }
             None if self.principals.len() > 1 => self.problems.push(
                 "The actions have no Context, and the task has more than one principal".into(),
             ),
@@ -313,11 +335,16 @@ enum Skip {
 }
 
 fn read_source(source: &Source) -> Result<Task, Skip> {
-    let size = source
+    let metadata = source
         .path
-        .metadata()
-        .map_err(|e| Skip::Unreadable(e.to_string()))?
-        .len();
+        .symlink_metadata()
+        .map_err(|e| Skip::Unreadable(e.to_string()))?;
+    if !metadata.is_file() {
+        return Err(Skip::Unreadable(
+            "expected a regular file, symbolic links are not followed".into(),
+        ));
+    }
+    let size = metadata.len();
     if size > MAX_TASK_SIZE {
         return Err(Skip::Unreadable(format!(
             "too large for a task file ({size} bytes)"
@@ -410,7 +437,9 @@ pub fn run(opts: &ScheduledTasksOptions) -> i32 {
     if !data_on_stdout {
         let total: u64 = sources
             .iter()
-            .map(|source| source.path.metadata().map_or(0, |m| m.len()))
+            .filter_map(|source| source.path.symlink_metadata().ok())
+            .filter(|m| m.is_file())
+            .map(|m| m.len())
             .sum();
         p_label(no_color, "Task files: ", &fmt_num(sources.len()));
         p_label(no_color, "Total file size: ", &util::size_display(total));
@@ -533,7 +562,7 @@ pub fn run(opts: &ScheduledTasksOptions) -> i32 {
 struct Row<'a> {
     source: &'a Source,
     task: &'a Task,
-    name: String,
+    name: Cow<'a, str>,
     /// Whether the URI names the task as its file's path does.
     path_matches_uri: Option<bool>,
     principal: Option<&'a Principal>,
@@ -566,22 +595,24 @@ impl<'a> Row<'a> {
 fn rows<'a>(source: &'a Source, task: &'a Task) -> Vec<Row<'a>> {
     let name = source
         .name
-        .clone()
-        .or_else(|| task.uri.clone())
+        .as_deref()
+        .or(task.uri.as_deref())
+        .map(Cow::Borrowed)
         .unwrap_or_else(|| {
             let file = source.path.file_name().unwrap_or_default();
-            format!("\\{}", file.to_string_lossy())
+            Cow::Owned(format!("\\{}", file.to_string_lossy()))
         });
     let path_matches_uri = source.name.as_ref().zip(task.uri.as_ref()).map(|(n, u)| {
         n.trim_start_matches('\\')
             .eq_ignore_ascii_case(u.trim_start_matches('\\'))
     });
+    let principal = task.principal();
     let row = |action| Row {
         source,
         task,
         name: name.clone(),
         path_matches_uri,
-        principal: task.principal(),
+        principal,
         action,
     };
     if task.actions.is_empty() {
@@ -1144,6 +1175,35 @@ mod tests {
         job[2] = 2;
         assert!(!job::looks_like_job(&job));
         assert!(!job::looks_like_job(&[0x01, 0x06, 0x01, 0x00]));
+    }
+
+    #[test]
+    fn context_matches_a_unique_xml_id_without_changing_the_evidence() {
+        let mut task = xml::read(br#"<Task><Principals>
+            <Principal id="LocalSystem"><UserId>S-1-5-18</UserId></Principal>
+            </Principals><Actions Context="LocalSystem "><Exec><Command>x</Command></Exec></Actions></Task>"#).unwrap();
+        task.check_context();
+        assert!(task.problems.is_empty(), "{:?}", task.problems);
+        assert_eq!(task.context.as_deref(), Some("LocalSystem "));
+        assert_eq!(
+            task.principal().unwrap().user_id.as_deref(),
+            Some("S-1-5-18")
+        );
+        task.context = Some("localsystem".into());
+        assert!(task.principal().is_none(), "IDs are case-sensitive");
+        task.context = Some("LocalSystem".into());
+        task.principals.push(Principal {
+            id: Some("\tLocalSystem".into()),
+            user_id: Some("other".into()),
+            ..Default::default()
+        });
+        task.check_context();
+        assert!(task.principal().is_none(), "duplicate IDs are ambiguous");
+        assert!(
+            task.problems
+                .iter()
+                .any(|p| p.contains("more than one principal"))
+        );
     }
 
     #[test]

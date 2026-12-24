@@ -53,17 +53,12 @@ C:\Windows\ServiceProfiles\NetworkService\AppData\LocalLow\Microsoft\CryptnetUrl
   캐시에 기록합니다. 서비스나 예약된 작업 등에서 SYSTEM으로 실행되면 `systemprofile`에 기록합니다.
   LocalService 또는 NetworkService로 실행되는 서비스는 각자의 캐시에 기록합니다. Juntei는 계정을 `Profile`에,
   앱 컨테이너의 패키지를 `Package`에 기록합니다.
-- **엔트리는 삭제될 수 있습니다.** `certutil -urlcache <URL> delete`는 엔트리 하나를,
-  `certutil -urlcache * delete`는 모든 엔트리를 제거합니다. Windows는 콘텐츠가 비어 있더라도 모든 엔트리의
-  Content 파일을 기록합니다. 따라서 Content 파일이 없는 MetaData 파일은 나중에 콘텐츠가 제거되었다는
-  뜻입니다(수동으로 삭제했거나 바이러스 백신이 격리한 경우). Juntei는 이러한 엔트리를 유지하고 `Problems`에 그
-  사실을 표시합니다. MetaData 파일이 없는 Content 파일도 해시와 함께 보고합니다.
+- **삭제로 판단하기 전에 수집 범위를 확인하세요.** 수집 누락, 격리, 삭제 등으로 파일이 없을 수 있습니다. `certutil -urlcache <URL> delete`는 항목 하나를, `certutil -urlcache * delete`는 모든 항목을 삭제합니다. `Problems`를 확인하세요. 대소문자만 다른 이름이 여러 개면 Juntei는 철자가 정확히 일치하는 유일한 쌍만 연결합니다.
 - **서버의 시간은 서버에 있는 파일에 관한 것입니다.** `LastModified`, ETag, `ThisUpdate`, `NextUpdate`,
   `PublishTime`은 서버나 다운로드한 개체에서 나온 값입니다. 다른 곳에 호스팅된 같은 페이로드를 연결하는 단서는
   될 수 있지만, 컴퓨터에서 일어난 활동은 아닙니다.
 - **시간은 UTC입니다.** 모든 시간은 UTC 기준의 FILETIME입니다.
-- **파일 이름이 URL의 MD5가 아니면** 파일 이름이 바뀌었거나 CryptoAPI가 아닌 다른 무언가가 파일을 넣었다는
-  뜻입니다. 이 경우 `NameMatchesURL`은 `false`이며 `Problems`에 그 사실이 표시됩니다.
+- **캐시 이름을 확인하세요.** 이름이 일치하지 않으면 `NameMatchesURL`은 `false`이고, URL을 검증할 수 없으면 비어 있습니다. 이름 불일치만으로 파일의 출처를 판단할 수 없습니다. `Problems`를 확인하세요.
 
 ## Juntei로 파싱하기 { #parse-with-juntei }
 
@@ -105,9 +100,9 @@ Juntei는 엔트리마다 레코드를 하나씩, 캐시별로 경로 순서에 
 | `Host` | URL의 호스트 이름 또는 주소입니다. |
 | `Profile` | 캐시의 계정으로, `Users` 또는 `ServiceProfiles` 아래의 폴더 이름, `SYSTEM` 또는 `SYSTEM (SysWOW64)`입니다. 경로에서 계정을 알 수 없으면 비어 있습니다. |
 | `Package` | `Packages\<package>\AC` 아래에 있는 캐시의 경우 앱 컨테이너의 패키지입니다. |
-| `ObjectType` | `None`(`certutil -urlcache`로 받은 것 같은 일반 다운로드), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` 또는 `PinRulesCab`(Windows Update의 신뢰 목록), 또는 `Unknown (n)`입니다. |
+| `ObjectType` | `None` (프리페치 정보 없음. 이 값만으로는 `certutil -urlcache` 사용 여부를 알 수 없음), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` 또는 `PinRulesCab`(Windows Update의 신뢰 목록), 또는 `Unknown (n)`입니다. |
 | `ContentKind` | Content 파일의 첫 바이트로 판별한 종류로, `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1`(파일 크기와 같은 DER 구조 하나), `Text`, `Data` 또는 `Empty`입니다. Content 파일이 없으면 비어 있습니다. |
-| `ContentSize` | MetaData 파일에 기록된 콘텐츠 크기이며, MetaData 파일이 없으면 Content 파일의 크기입니다. |
+| `ContentSize` | MetaData에 기록된 크기입니다. 해당 값이 없으면 읽을 수 있는 Content 파일의 크기를 사용합니다. |
 | `MD5`, `SHA1`, `SHA256` | Content 파일의 해시입니다. |
 | `ETag` | 서버가 보낸 그대로의 ETag로, 따옴표를 포함합니다. |
 | `LastModified` | 서버의 `Last-Modified` 헤더(UTC)입니다. |
@@ -115,9 +110,9 @@ Juntei는 엔트리마다 레코드를 하나씩, 캐시별로 경로 순서에 
 | `ResponseType` | `HTTP`이며, HTTP 응답 정보가 보관되지 않았으면 `None`입니다. |
 | `ResponseFlags` | 캐시된 사본을 서버와 대조해 확인했으면 `Validated`이며, 그 밖의 플래그는 16진수로 표시합니다. |
 | `ThisUpdate`, `NextUpdate` | CRL, OCSP 응답 또는 신뢰 목록의 this-update 및 next-update 시간(UTC)입니다. |
-| `PublishTime` | 신뢰 목록의 게시 시간(UTC)입니다. |
-| `PreFetchStatus` | Windows가 백그라운드에서 CRL, OCSP 응답 또는 신뢰 목록을 갱신한 상태로, `Pending`, `OCSP offline`(오류 4304), `Unchanged`(오류 4350), `Invalid content`(오류 13) 또는 `Error n`입니다. 일반 다운로드이면 비어 있습니다. |
-| `ExpireTime` | Windows가 엔트리를 제거할 수 있는 시간(UTC)입니다. |
+| `PublishTime` | 다음 업데이트의 게시 예정 시각입니다(기록된 경우, UTC). |
+| `PreFetchStatus` | Windows가 백그라운드에서 CRL, OCSP 응답 또는 신뢰 목록을 갱신한 상태로, `Pending`, `OCSP offline`(오류 4304), `Unchanged`(오류 4350), `Invalid content`(오류 13) 또는 `Error n`입니다. |
+| `ExpireTime` | 개체의 만료 시각입니다(UTC). 실제 삭제 시점은 캐시 정책에 따라 달라집니다. |
 | `FlushExemptSeconds` | `Default`(`CryptnetDefaultFlushExemptSeconds` 레지스트리 값으로, 변경하지 않았다면 28일), `Disabled`(제거되지 않음) 또는 초 단위의 숫자입니다. |
 | `ProxyID` | Windows가 응답의 `Via`, ETag, `Last-Modified` 헤더로 계산한 MD5 해시의 일부를 16진수로 나타낸 것입니다. 0이면 비어 있습니다. |
 | `NameMatchesURL` | 파일 이름(앞에 `<hash>_`가 있으면 그 뒷부분)이 URL의 MD5와 일치하는지 여부입니다. |
@@ -139,8 +134,7 @@ JSON과 JSONL에는 같은 필드가 있습니다. `ContentSize`와 `MaxAge`는 
 
 1. 요약에 나열된 인증서 데이터가 아닌 다운로드를 읽으십시오. URL로 가져온 실행 파일, 스크립트, 압축 파일,
    문서가 여기에 해당합니다.
-2. IP 주소나 낯선 호스트에서 받은 일반 다운로드(`ObjectType` `None`)와 SYSTEM 및 서비스 계정 캐시의 엔트리를
-   찾으십시오.
+2. SYSTEM과 서비스 계정을 포함하여 IP 주소나 낯선 호스트에서 받은 항목을 조사하세요. `ObjectType`이 `None`이면 파일 내용과 프로세스 로그를 대조해 요청한 프로그램을 확인하세요.
 3. 위협 인텔리전스와 디스크에서 해시를 검색하십시오. 저장된 사본은 이름이 바뀌었거나 삭제되었더라도 캐시에는
    여전히 남아 있을 수 있습니다.
 4. 마지막 동기화 시간을 `certutil.exe`의 프로세스 생성 이벤트(Security 4688 또는 Sysmon 1) 및 Prefetch와

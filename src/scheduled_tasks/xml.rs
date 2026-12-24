@@ -40,6 +40,7 @@ const MAX_ELEMENTS: usize = 65_536;
 const MAX_ITEMS: usize = 256;
 /// Unknown elements and attributes kept from one task.
 const MAX_UNKNOWN: usize = 256;
+const MAX_REFERENCE_WARNINGS: usize = 20;
 /// Characters kept of each unknown element's XML.
 const MAX_RAW_CHARS: usize = 16 * 1024;
 
@@ -110,15 +111,23 @@ fn utf8(data: &[u8], problems: &mut Vec<String>) -> String {
 /// character) or UTF-8. NUL characters after the XML, as in a file copied with padding, are
 /// removed and reported.
 fn decode(data: &[u8], problems: &mut Vec<String>) -> String {
+    // A BOM-less export can have XML whitespace before the first '<'. Test
+    // aligned UTF-16 units so ordinary leading whitespace stays valid UTF-8.
+    let first = data.as_chunks::<2>().0.iter().find(|pair| {
+        !matches!(
+            pair,
+            [b' ' | b'\t' | b'\r' | b'\n', 0] | [0, b' ' | b'\t' | b'\r' | b'\n']
+        )
+    });
     let text = if let Some(rest) = data.strip_prefix(&[0xFF, 0xFE]) {
         utf16(rest, false, problems)
     } else if let Some(rest) = data.strip_prefix(&[0xFE, 0xFF]) {
         utf16(rest, true, problems)
     } else if let Some(rest) = data.strip_prefix(&[0xEF, 0xBB, 0xBF]) {
         utf8(rest, problems)
-    } else if data.starts_with(b"<\0") {
+    } else if first == Some(b"<\0") {
         utf16(data, false, problems)
-    } else if data.starts_with(b"\0<") {
+    } else if first == Some(b"\0<") {
         utf16(data, true, problems)
     } else {
         utf8(data, problems)
@@ -321,13 +330,17 @@ fn parse(text: &str) -> Document {
     let mut root: Option<Element> = None;
     let mut problems = Vec::new();
     let mut elements = 0usize;
+    let mut unresolved = 0usize;
     let mut stray = false;
     let mut stopped = false;
     // The namespace of a <Task> root in another namespace than the Task Scheduler's (a damaged
     // or edited file): its elements are read as the Task Scheduler's.
     let mut task_ns: Option<String> = None;
     let push_text = |stack: &mut [Element], stray: &mut bool, text: String| match stack.last_mut() {
-        Some(parent) => parent.children.push(Node::Text(text)),
+        Some(parent) => match parent.children.last_mut() {
+            Some(Node::Text(previous)) => previous.push_str(&text),
+            _ => parent.children.push(Node::Text(text)),
+        },
         None => *stray |= !text.trim().is_empty(),
     };
     loop {
@@ -435,11 +448,17 @@ fn parse(text: &str) -> Document {
                     Err(_) => None,
                 };
                 let resolved = resolved.unwrap_or_else(|| {
-                    problems.push(format!(
-                        "The reference &{name}; at line {} could not be resolved; it is kept as \
-                         written",
-                        line(text, before as u64)
-                    ));
+                    // Counting lines from byte zero for every bad reference is
+                    // quadratic. Keep the full text, with bounded diagnostics.
+                    unresolved += 1;
+                    if unresolved <= MAX_REFERENCE_WARNINGS {
+                        problems.push(format!(
+                            "The reference &{}; at line {} could not be resolved; it is kept as \
+                             written",
+                            short(name, 64),
+                            line(text, before as u64)
+                        ));
+                    }
                     format!("&{name};")
                 });
                 push_text(&mut stack, &mut stray, resolved);
@@ -466,6 +485,12 @@ fn parse(text: &str) -> Document {
             e.end = text.len();
             attach(&mut stack, &mut root, e);
         }
+    }
+    if unresolved > MAX_REFERENCE_WARNINGS {
+        problems.push(format!(
+            "{} more unresolved references were kept as written",
+            unresolved - MAX_REFERENCE_WARNINGS
+        ));
     }
     if stray {
         problems.push("The file has text outside the root element".into());
@@ -1031,8 +1056,9 @@ impl Reader<'_> {
     }
 
     fn settings(&mut self, e: &Element, task: &mut Task) {
-        const SIMPLE: [&str; 18] = [
+        const SIMPLE: [&str; 19] = [
             "AllowStartOnDemand",
+            "Compatibility",
             "MultipleInstancesPolicy",
             "DisallowStartIfOnBatteries",
             "StopIfGoingOnBatteries",
@@ -1733,6 +1759,34 @@ mod tests {
         let task = read(damaged.as_bytes()).unwrap();
         assert_eq!(task.actions[0].command.as_deref(), Some("a"));
         assert!(task.problems[0].starts_with("The root element's namespace is"));
+    }
+
+    #[test]
+    fn bomless_utf16_with_leading_whitespace_and_compatibility_setting() {
+        let xml = "\r\n  <Task><Settings><Compatibility>TaskSchedulerV2</Compatibility></Settings><Actions><Exec><Command>日本語</Command></Exec></Actions></Task>";
+        for bytes in [
+            xml.encode_utf16()
+                .flat_map(u16::to_le_bytes)
+                .collect::<Vec<_>>(),
+            xml.encode_utf16().flat_map(u16::to_be_bytes).collect(),
+        ] {
+            let task = read(&bytes).unwrap();
+            assert_eq!(task.actions[0].command.as_deref(), Some("日本語"));
+            assert_eq!(task.settings["Compatibility"], "TaskSchedulerV2");
+            assert!(task.unknown.is_empty());
+        }
+    }
+
+    #[test]
+    fn repeated_unresolved_references_keep_the_text_and_bound_the_warnings() {
+        let body = "&unknown;".repeat(100);
+        let xml =
+            format!("<Task>\n<Actions><Exec><Command>{body}</Command></Exec></Actions></Task>");
+        let task = read(xml.as_bytes()).unwrap();
+        assert_eq!(task.actions[0].command.as_ref(), Some(&body));
+        assert!(task.problems[0].contains("line 2"));
+        assert!(task.problems.len() < 100);
+        assert!(task.problems.last().unwrap().contains("more unresolved"));
     }
 
     #[test]
