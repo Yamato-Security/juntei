@@ -379,6 +379,43 @@ fn the_summary_lists_downloads_that_are_not_certificate_data() {
 }
 
 #[test]
+fn the_summary_orders_subseconds_and_distinguishes_unknown_from_empty() {
+    let tmp = tempfile::tempdir().unwrap();
+    let cache = tmp.path().join("CryptnetUrlCache");
+    let meta = cache.join("MetaData");
+    let content = cache.join("Content");
+    std::fs::create_dir_all(&meta).unwrap();
+    std::fs::create_dir(&content).unwrap();
+    let mut bytes = std::fs::read(fixture(&format!("{USER}/MetaData/{AGENT}"))).unwrap();
+    let original = u64::from_le_bytes(bytes[16..24].try_into().unwrap());
+    let whole = original / 10_000_000 * 10_000_000;
+    for (name, ticks) in [("earlier", whole), ("later", whole + 1)] {
+        bytes[16..24].copy_from_slice(&ticks.to_le_bytes());
+        std::fs::write(meta.join(name), &bytes).unwrap();
+        std::fs::write(meta.join(format!("{name}-missing")), &bytes).unwrap();
+        std::fs::copy(
+            fixture(&format!("{USER}/Content/{AGENT}")),
+            content.join(name),
+        )
+        .unwrap();
+    }
+    std::fs::write(meta.join("truncated"), [0]).unwrap();
+    let report = self::cache(&["-d", cache.to_str().unwrap()]);
+    assert_eq!(report.code, 0, "{}", report.all());
+    let (downloads, missing) = report
+        .stdout
+        .split_once("Entries whose Content file")
+        .unwrap();
+    for section in [downloads, missing] {
+        let early = section.find("09:14:22Z").unwrap();
+        let late = section.find("09:14:22.000000100Z").unwrap();
+        assert!(late < early, "{section}");
+    }
+    assert!(missing.contains("(unknown size)"), "{missing}");
+    assert!(!missing.contains("(0 B)"), "{missing}");
+}
+
+#[test]
 fn one_metadata_file_is_read_with_its_content() {
     let path = format!("{SYNTHETIC}/{USER}/MetaData/{AGENT}");
     let rows = rows(&["-f", &path]);

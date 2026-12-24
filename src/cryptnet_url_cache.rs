@@ -1405,7 +1405,93 @@ impl Records {
 
 // --- summary --------------------------------------------------------------------------------
 
-/// What the summary counts.
+/// Keep only the rows that will be printed. Compare FILETIMEs directly:
+/// RFC 3339 strings with and without fractional seconds sort differently.
+#[derive(Default)]
+struct SummaryList {
+    count: usize,
+    recent: Vec<SummaryEntry>,
+}
+
+struct SummaryEntry {
+    ticks: u64,
+    url: String,
+    profile: String,
+    kind: &'static str,
+    size: Option<u64>,
+}
+
+impl SummaryList {
+    fn add(&mut self, r: &Record) {
+        self.count += 1;
+        let ticks = r.meta.as_ref().map_or(0, |m| m.last_sync);
+        let url = if r.url().is_empty() {
+            r.content_file.as_str()
+        } else {
+            r.url()
+        };
+        let index = self
+            .recent
+            .partition_point(|e| e.ticks > ticks || (e.ticks == ticks && e.url.as_str() <= url));
+        if index < MAX_PRINTED_VALUES {
+            self.recent.insert(
+                index,
+                SummaryEntry {
+                    ticks,
+                    url: url.to_owned(),
+                    profile: r.profile.clone(),
+                    kind: r.content_kind(),
+                    // Prefer the observed size of a downloaded file, even on mismatch.
+                    size: r
+                        .content
+                        .as_ref()
+                        .map(|c| c.size)
+                        .or_else(|| r.content_size()),
+                },
+            );
+            self.recent.truncate(MAX_PRINTED_VALUES);
+        }
+    }
+
+    fn print(&self, heading: &str, no_color: bool) {
+        if self.recent.is_empty() {
+            return;
+        }
+        p(None, "", true);
+        p(JunteiColor::Orange.rdg(no_color), heading, true);
+        for row in &self.recent {
+            let time = filetime(row.ticks);
+            let when = if time.is_empty() { "(no time)" } else { &time };
+            let url = if row.url.is_empty() {
+                "(no URL)"
+            } else {
+                &row.url
+            };
+            let who = if row.profile.is_empty() {
+                String::new()
+            } else {
+                format!("  [{}]", row.profile)
+            };
+            let size = row
+                .size
+                .map_or_else(|| "unknown size".to_owned(), util::size_display);
+            let details = if row.kind.is_empty() {
+                size
+            } else {
+                format!("{}, {size}", row.kind)
+            };
+            p(None, &format!("  {when}  {url}  ({details}){who}"), true);
+        }
+        if self.count > self.recent.len() {
+            p(
+                None,
+                &format!("  … and {} more", fmt_num(self.count - self.recent.len())),
+                true,
+            );
+        }
+    }
+}
+
 #[derive(Default)]
 struct Stats {
     caches: usize,
@@ -1414,14 +1500,11 @@ struct Stats {
     records: usize,
     unreadable: usize,
     content_only: usize,
-    no_content: usize,
     object_types: BTreeMap<String, usize>,
     kinds: BTreeMap<&'static str, usize>,
     problems: usize,
-    /// (last sync time, profile, URL, content kind, size) of content that is not certificate data.
-    downloads: Vec<(String, String, String, &'static str, u64)>,
-    /// (last sync time, profile, URL, size the MetaData file gives) of entries without content.
-    missing: Vec<(String, String, String, u64)>,
+    downloads: SummaryList,
+    missing: SummaryList,
 }
 
 impl Stats {
@@ -1442,13 +1525,7 @@ impl Stats {
         if r.source.is_empty() && !r.uncertain_pair {
             self.content_only += 1;
         } else if r.content_file.is_empty() && !r.uncertain_pair {
-            self.no_content += 1;
-            self.missing.push((
-                r.last_sync(),
-                r.profile.clone(),
-                r.url().to_owned(),
-                r.content_size().unwrap_or_default(),
-            ));
+            self.missing.add(r);
         }
         if r.meta.is_some() {
             let object = r.object_type();
@@ -1468,17 +1545,7 @@ impl Stats {
             self.problems += 1;
         }
         if r.not_certificate_data() {
-            self.downloads.push((
-                r.last_sync(),
-                r.profile.clone(),
-                if r.url().is_empty() {
-                    r.content_file.clone()
-                } else {
-                    r.url().to_owned()
-                },
-                r.content_kind(),
-                r.content.as_ref().map_or(0, |c| c.size),
-            ));
+            self.downloads.add(r);
         }
     }
 }
@@ -1508,11 +1575,11 @@ fn print_summary(stats: &Stats, no_color: bool) {
     if !stats.kinds.is_empty() {
         p_label(no_color, "Content: ", &counts(&stats.kinds));
     }
-    if stats.no_content > 0 {
+    if stats.missing.count > 0 {
         p_label(
             no_color,
             "MetaData files without a Content file: ",
-            &fmt_num(stats.no_content),
+            &fmt_num(stats.missing.count),
         );
     }
     if stats.content_only > 0 {
@@ -1532,70 +1599,13 @@ fn print_summary(stats: &Stats, no_color: bool) {
             &fmt_num(stats.problems),
         );
     }
-    if !stats.downloads.is_empty() {
-        p(None, "", true);
-        p(
-            JunteiColor::Orange.rdg(no_color),
-            "Downloads that are not certificate data:",
-            true,
-        );
-        let mut list: Vec<_> = stats.downloads.iter().collect();
-        list.sort_by(|a, b| b.0.cmp(&a.0).then(a.2.cmp(&b.2)));
-        for (time, profile, url, kind, size) in list.iter().take(MAX_PRINTED_VALUES) {
-            let when = if time.is_empty() { "(no time)" } else { time };
-            let who = if profile.is_empty() {
-                String::new()
-            } else {
-                format!("  [{profile}]")
-            };
-            p(
-                None,
-                &format!(
-                    "  {when}  {url}  ({kind}, {}){who}",
-                    util::size_display(*size)
-                ),
-                true,
-            );
-        }
-        if list.len() > MAX_PRINTED_VALUES {
-            p(
-                None,
-                &format!("  … and {} more", fmt_num(list.len() - MAX_PRINTED_VALUES)),
-                true,
-            );
-        }
-    }
-    if !stats.missing.is_empty() {
-        p(None, "", true);
-        p(
-            JunteiColor::Orange.rdg(no_color),
-            "Entries whose Content file is missing (deleted or quarantined?):",
-            true,
-        );
-        let mut list: Vec<_> = stats.missing.iter().collect();
-        list.sort_by(|a, b| b.0.cmp(&a.0).then(a.2.cmp(&b.2)));
-        for (time, profile, url, size) in list.iter().take(MAX_PRINTED_VALUES) {
-            let when = if time.is_empty() { "(no time)" } else { time };
-            let url = if url.is_empty() { "(no URL)" } else { url };
-            let who = if profile.is_empty() {
-                String::new()
-            } else {
-                format!("  [{profile}]")
-            };
-            p(
-                None,
-                &format!("  {when}  {url}  ({}){who}", util::size_display(*size)),
-                true,
-            );
-        }
-        if list.len() > MAX_PRINTED_VALUES {
-            p(
-                None,
-                &format!("  … and {} more", fmt_num(list.len() - MAX_PRINTED_VALUES)),
-                true,
-            );
-        }
-    }
+    stats
+        .downloads
+        .print("Downloads that are not certificate data:", no_color);
+    stats.missing.print(
+        "Entries whose Content file is missing (deleted or quarantined?):",
+        no_color,
+    );
     p(None, "", true);
 }
 
@@ -1698,6 +1708,33 @@ mod tests {
             url
         ));
         assert!(!name_matches(&md5, "http://198.51.100.23/tools/agent.ex"));
+    }
+
+    #[test]
+    fn summary_keeps_only_the_most_recent_entries() {
+        let mut list = SummaryList::default();
+        for i in 0..(MAX_PRINTED_VALUES * 2) {
+            let ticks = if i.is_multiple_of(2) {
+                i
+            } else {
+                MAX_PRINTED_VALUES * 2 - i
+            };
+            list.add(&Record {
+                meta: Some(Meta {
+                    last_sync: ticks as u64,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            });
+        }
+        assert_eq!(list.count, MAX_PRINTED_VALUES * 2);
+        let times = list.recent.iter().map(|row| row.ticks).collect::<Vec<_>>();
+        assert_eq!(
+            times,
+            (MAX_PRINTED_VALUES as u64..(MAX_PRINTED_VALUES * 2) as u64)
+                .rev()
+                .collect::<Vec<_>>()
+        );
     }
 
     #[test]
