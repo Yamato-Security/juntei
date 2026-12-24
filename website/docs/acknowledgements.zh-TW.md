@@ -79,6 +79,7 @@ Juntei 中；授權條款請參閱各專案。
   另外也參考了寫入這些文字記錄的 PowerShell 原始碼。
 - **Plaso** 的 bash、zsh 與 fish 歷程記錄剖析器及其測試檔案，是 shell 歷程記錄的參考依據，另外也參考了
   寫入與讀取這些歷程記錄的 bash、zsh、fish、ksh93、CPython、libedit 與 Node.js 原始碼。
+- Microsoft 的工作排程器結構描述是排程工作檔案的參考依據；DFIR Artifact Museum 提供了 Windows 10 與 Windows Server 2022 的公開工作檔案。
 - Abel Cheung 的 **rifiuti2** 是資源回收筒 `$I` 檔案與 INFO2 的參考依據，libyal 的 **dtformats**
   文件則說明了這兩種格式。
 - Alexis Brignoni 的 **DLEAPP** 提供了附有預期結果的 AnyDesk 實驗室記錄檔，以及實測的編碼與時鐘。

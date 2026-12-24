@@ -183,6 +183,8 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 - LNK-Verknüpfungen
 - Jump Lists
 - Papierkorb: ursprüngliche Pfade, Größen, Löschzeiten und Benutzer gelöschter Elemente
+- Dateien geplanter Aufgaben (`Windows\System32\Tasks`): Aktionen, Konto, Trigger, Einstellungen und
+  Registrierungsangaben jeder Aufgabe
 - RDP-Bitmap-Caches: die Kacheln der entfernten Bildschirme, die ein Benutzer gesehen hat, mit einem Collagebild
   jeder Cachedatei
 - Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect: Verbindungen, Sitzungsanfragen,
@@ -338,7 +340,9 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 │   │   ├── Registry-Services.csv
 │   │   ├── Registry-Services-logs.txt
 │   │   ├── Registry-TaskCache.csv
-│   │   └── Registry-TaskCache-logs.txt
+│   │   ├── Registry-TaskCache-logs.txt
+│   │   ├── ScheduledTasks.csv
+│   │   └── ScheduledTasks-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -409,7 +413,7 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN-Journal |
 | `NetworkActivity` | URL-Cache von CryptoAPI (Downloads mit `certutil -urlcache`, CRLs und OCSP-Antworten); Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen; SRUM-Verbindungen, -Datenverkehr und -Push-Benachrichtigungen |
 | `LateralMovement` | Ausgehende Remotedesktop-, PuTTY- und WinSCP-Verbindungen der Benutzer, zugeordnete Laufwerke und Freigaben; Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect; RDP-Bitmap-Caches (die Kacheln der entfernten Bildschirme); Benutzerzugriffsprotokollierung (die Clients der Rollen eines Servers); Gruppenrichtlinien aus der `ntds.dit` und SYSVOL eines Domänencontrollers |
-| `Persistence` | Startkonfiguration (BCD), Registry-Autostarts, Dienste, TaskCache |
+| `Persistence` | Startkonfiguration (BCD), Registry-Autostarts, Dienste, TaskCache, Dateien geplanter Aufgaben (`Windows\System32\Tasks`) |
 | `ProcessExecution` | Anwendungskompatibilität, BAM und DAM, FeatureUsage und angeheftete Elemente, MuiCache, Prefetch, Prefetch-Zeitleiste, SRUM-Anwendungs-/CPU-Aktivität, UserAssist, Windows-Zeitachse (`ActivitiesCache.db`) |
 | `Registry` | Allgemeine Hive-Schlüssel und -Werte, einschließlich wiederhergestellter Datensätze |
 | `SecurityProducts` | Defender-Erkennungsverlauf; Metadaten der Defender-Quarantäne und optional extrahierte Inhalte; Sicherheitseinstellungen (Defender, UAC, Schutz von Anmeldeinformationen, RDP, Firewall, Protokollierung) |
@@ -432,6 +436,7 @@ Die standardmäßigen CSV-Dateinamen sind `Registry-SAM.csv`, `LNK.csv`, `Recycl
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
 `ShellHistory.csv`,
+`ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` und
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Aus der Registry abgeleitete Tabellen verwenden das Präfix `Registry-`, darunter

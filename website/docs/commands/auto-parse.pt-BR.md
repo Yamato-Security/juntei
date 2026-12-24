@@ -184,6 +184,8 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - Atalhos LNK
 - Jump Lists
 - Lixeira: caminhos originais, tamanhos, horários de exclusão e usuários dos itens excluídos
+- Arquivos de tarefas agendadas (`Windows\System32\Tasks`): as ações, a conta, os gatilhos, as configurações e os
+  detalhes de registro de cada tarefa
 - Caches de bitmaps do RDP: os blocos das telas remotas que um usuário viu, com uma imagem de colagem de cada
   arquivo de cache
 - Logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect: conexões, solicitações de
@@ -339,7 +341,9 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── Registry-Services.csv
 │   │   ├── Registry-Services-logs.txt
 │   │   ├── Registry-TaskCache.csv
-│   │   └── Registry-TaskCache-logs.txt
+│   │   ├── Registry-TaskCache-logs.txt
+│   │   ├── ScheduledTasks.csv
+│   │   └── ScheduledTasks-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -410,7 +414,7 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diário USN |
 | `NetworkActivity` | Cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM |
 | `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor); Política de Grupo do `ntds.dit` e do SYSVOL de um controlador de domínio |
-| `Persistence` | Configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache |
+| `Persistence` | Configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks`) |
 | `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
 | `Registry` | Chaves e valores gerais dos hives, incluindo registros recuperados |
 | `SecurityProducts` | Histórico de detecções do Defender; metadados da quarentena do Defender e conteúdo extraído opcional; configurações de segurança (Defender, UAC, proteção de credenciais, RDP, firewall, registro em log) |
@@ -433,6 +437,7 @@ Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
 `ShellHistory.csv`,
+`ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` e
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo

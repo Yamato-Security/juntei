@@ -1,7 +1,7 @@
 # ဖိုင် ညွှန်ကြားချက်များ { #file-commands }
 
 `parse-file` သည် အထောက်အထားအမျိုးအစား သီးသန့်ဖိုင်များကို ကိုင်တွယ်သည်- Prefetch၊ ဖြတ်လမ်းများ၊ Jump Lists၊ CryptoAPI ၏ URL
-cache၊ Defender detection history၊ log များနှင့် quarantine၊ PowerShell မှတ်တမ်းနှင့် transcript ဖိုင်များ၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များ၊ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များနှင့် Unix shell များ၊ Python နှင့် Node.js prompt များ၏ မှတ်တမ်းများ။ Automatic Jump Lists သည် compound-file container ကို
+cache၊ Defender detection history၊ log များနှင့် quarantine၊ PowerShell မှတ်တမ်းနှင့် transcript ဖိုင်များ၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များ၊ Task Scheduler ၏ task ဖိုင်များ၊ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များနှင့် Unix shell များ၊ Python နှင့် Node.js prompt များ၏ မှတ်တမ်းများ။ Automatic Jump Lists သည် compound-file container ကို
 အသုံးပြုပြီး custom Jump Lists သည် မတူညီသော binary layout ကို အသုံးပြုသည်။ နှစ်မျိုးစလုံးသည် တူညီသော အထောက်အထား
 ညွှန်ကြားချက်တစ်ခုတည်းတွင် ပါဝင်သည်။
 
@@ -650,3 +650,43 @@ juntei parse-file shell-history -f copied/.zsh_history -t jsonl
 history entry တစ်ခုစီအတွက် record တစ်ခုကို ဖိုင်ထဲရှိ အစီအစဉ်အတိုင်း ရေးပြီး အသုံးပြုသူ၊ WSL distribution နှင့် shell က
 ထို entry အတွက် ရေးခဲ့သော အချိန် (bash ၏ အချိန်တံဆိပ်များ၊ zsh ၏ `EXTENDED_HISTORY` နှင့် fish) ကို UTC ဖြင့် ပါဝင်သည်။
 entry အများစုတွင် အချိန် မပါပါ။ [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md) ကို ကြည့်ပါ။
+
+## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
+one record per action, with the task's registration details, principal, settings and triggers.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+```
+
+task တစ်ခုစီ၏ action တစ်ခုလျှင် record တစ်ခု (action မပါသော task အတွက် တစ်ခု) ကို command သို့မဟုတ် COM handler၊
+၎င်းကို run သည့် account၊ စကားလုံးဖြင့် ဖော်ပြထားသော trigger များ၊ setting တိုင်းနှင့် မှတ်ပုံတင်မှု အသေးစိတ်များနှင့်အတူ
+ရေးသည်။ အချိန်များကို ၎င်းတို့၏ time zone အခြေခံနှင့်အတူ ရေးထားသည့်အတိုင်း ထားသည်။ `\Microsoft\` အပြင်ဘက်ရှိ
+task များက run သည့်အရာကို အနှစ်ချုပ်တွင် စာရင်းပြုစုသည်။ [Scheduled task ဖိုင်များ](../artifacts/scheduled-tasks.md)
+ကို ကြည့်ပါ။

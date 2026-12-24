@@ -185,6 +185,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - ярлики LNK
 - Jump Lists
 - кошик: початкові шляхи, розміри, час видалення та користувачі видалених елементів
+- файли запланованих завдань (`Windows\System32\Tasks`): дії, обліковий запис, тригери, параметри й відомості
+  про реєстрацію кожного завдання
 - кеші растрових зображень RDP: плитки віддалених екранів, які бачив користувач, і зображення-колаж кожного
   файлу кешу
 - журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect: підключення, запити на
@@ -340,7 +342,9 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── Registry-Services.csv
 │   │   ├── Registry-Services-logs.txt
 │   │   ├── Registry-TaskCache.csv
-│   │   └── Registry-TaskCache-logs.txt
+│   │   ├── Registry-TaskCache-logs.txt
+│   │   ├── ScheduledTasks.csv
+│   │   └── ScheduledTasks-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -411,7 +415,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
 | `NetworkActivity` | Кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM |
 | `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену |
-| `Persistence` | Конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache |
+| `Persistence` | Конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache, файли запланованих завдань (`Windows\System32\Tasks`) |
 | `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
 | `Registry` | Загальні ключі та значення кущів, включно з відновленими записами |
 | `SecurityProducts` | Історія виявлень Defender; метадані карантину Defender і необов'язково вилучений вміст; параметри безпеки (Defender, UAC, захист облікових даних, RDP, брандмауер, журналювання) |
@@ -434,6 +438,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
 `ShellHistory.csv`,
+`ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` і `ActivitiesCache.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема

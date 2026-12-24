@@ -307,6 +307,16 @@ koneksi AnyDesk terhadap trace-nya untuk permintaan yang sama. Tidak ditemukan b
 asli yang berlisensi: pengujiannya memakai berkas yang ditulis dari baris-baris yang dipublikasikan Synacktiv,
 JPCERT/CC, dan Trend Micro (Atera) serta dari format pengaturan .NET (ScreenConnect).
 
+## Berkas tugas terjadwal { #scheduled-task-files }
+
+`parse-file scheduled-tasks` membaca XML-nya sendiri, mengikuti skema Task Scheduler milik Microsoft. Pembacaan
+independen yang ditulis dengan ElementTree milik Python untuk perbandingan menemukan nilai detail registrasi,
+pengaturan, pemicu (beserta dasar waktu setiap batas), principal, dan tindakan yang sama di semua 204 berkas tugas
+dari mesin Windows 10 dan Windows Server 2022 di DFIR Artifact Museum, total 5,976 field, dan keluaran CSV memuat
+nilai yang sama dengan JSONL. Berkas uji sintetis mencakup setiap jenis pemicu dan tindakan, setiap pengaturan,
+UTF-16 dalam kedua urutan byte, UTF-8, padding, elemen tak dikenal, dan berkas rusak; ElementTree menolak berkas
+yang rusak, sehingga pengujian memeriksa apa yang dipertahankan Juntei dari berkas-berkas tersebut.
+
 ## Artefak turunan registry { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) dibandingkan dengan

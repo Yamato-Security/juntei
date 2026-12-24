@@ -86,6 +86,8 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 - Parser riwayat bash, zsh, dan fish milik **Plaso** beserta berkas ujinya menjadi referensi untuk riwayat
   shell, bersama kode sumber bash, zsh, fish, ksh93, CPython, libedit, dan Node.js yang menulis dan
   membacanya.
+- Skema Task Scheduler milik Microsoft menjadi referensi untuk berkas tugas terjadwal; DFIR Artifact Museum
+  menyediakan berkas tugas publik dari Windows 10 dan Windows Server 2022.
 - **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` dan INFO2 Recycle Bin, bersama
   dokumentasi kedua format tersebut dalam **dtformats** milik libyal.
 - **DLEAPP** milik Alexis Brignoni menyediakan log lab AnyDesk beserta hasil yang diharapkan serta encoding dan

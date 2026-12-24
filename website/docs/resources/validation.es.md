@@ -323,6 +323,17 @@ pruebas también cotejan la lista de conexiones de AnyDesk con sus trazas para l
 archivos reales de Atera ni de ScreenConnect con una licencia adecuada: sus pruebas usan archivos escritos a partir de las
 líneas que publicaron Synacktiv, JPCERT/CC y Trend Micro (Atera) y del formato de configuración de .NET (ScreenConnect).
 
+## Archivos de tareas programadas { #scheduled-task-files }
+
+`parse-file scheduled-tasks` lee el XML por sí mismo, siguiendo el esquema del Programador de tareas de Microsoft.
+Una lectura independiente escrita con ElementTree de Python para la comparación encuentra los mismos valores de
+registro, configuración, desencadenadores (con la referencia horaria de cada límite), entidad de seguridad y acciones
+en los 204 archivos de tareas de los equipos con Windows 10 y Windows Server 2022 del DFIR Artifact Museum, 5976
+campos en total, y la salida CSV contiene los mismos valores que la JSONL. Los archivos de prueba sintéticos cubren
+todos los tipos de desencadenador y de acción, todas las opciones de configuración, UTF-16 en ambos órdenes de bytes,
+UTF-8, relleno, elementos desconocidos y archivos dañados; ElementTree rechaza los dañados, por lo que las pruebas
+comprueban lo que Juntei conserva de ellos.
+
 ## Artefactos derivados del Registro { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) se compara con

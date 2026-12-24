@@ -1,7 +1,7 @@
 # 파일 명령어 { #file-commands }
 
 `parse-file`는 아티팩트별 파일을 처리합니다: Prefetch, 바로 가기, Jump Lists, CryptoAPI의 URL 캐시, Defender
-탐지 기록, 로그 및 격리 데이터, PowerShell 기록 및 트랜스크립트, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그, 그리고 Unix 셸과 Python 및 Node.js 프롬프트의 기록. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
+탐지 기록, 로그 및 격리 데이터, PowerShell 기록 및 트랜스크립트, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, 작업 스케줄러의 작업 파일, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그, 그리고 Unix 셸과 Python 및 Node.js 프롬프트의 기록. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
 Jump Lists는 다른 바이너리 레이아웃을 사용합니다. 두 가지 모두 같은 아티팩트 명령어에 속합니다.
 
 Windows 11 22H2+ · [프로그램 호환성 관리자 로그](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -646,3 +646,40 @@ juntei parse-file shell-history -f copied/.zsh_history -t jsonl
 기록 항목마다 레코드를 하나씩 파일 순서대로 출력하며, 각 레코드에는 사용자, WSL 배포판, 셸이 해당 항목에 기록한
 시간(bash 타임스탬프, zsh의 `EXTENDED_HISTORY`, fish)이 UTC로 포함됩니다. 대부분의 항목에는 시간이 없습니다.
 [Unix 셸 및 REPL 기록](../artifacts/shell-history.md)을 참조하십시오.
+
+## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
+one record per action, with the task's registration details, principal, settings and triggers.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+```
+
+각 작업의 동작마다 레코드를 하나씩 출력하며(동작이 없는 작업은 레코드 하나), 각 레코드에는 명령 또는 COM 처리기, 작업을 실행하는 계정, 문장으로 나타낸 트리거, 모든 설정, 등록 정보가 포함됩니다. 시간은 기록된 그대로 두며, 어떤 시간대를 기준으로 하는지도 함께 표시합니다. 요약에는 `\Microsoft\` 밖의 작업이 실행하는 대상이 표시됩니다.
+[예약된 작업 파일](../artifacts/scheduled-tasks.md)을 참조하십시오.

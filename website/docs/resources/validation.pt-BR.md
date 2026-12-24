@@ -313,6 +313,16 @@ Atera nem do ScreenConnect com licença de uso: os testes deles usam arquivos es
 publicadas pela Synacktiv, pelo JPCERT/CC e pela Trend Micro (Atera) e a partir do formato de
 configurações do .NET (ScreenConnect).
 
+## Arquivos de tarefas agendadas { #scheduled-task-files }
+
+O `parse-file scheduled-tasks` lê o XML por conta própria, seguindo o esquema do Agendador de Tarefas da Microsoft.
+Uma leitura independente, escrita com o ElementTree do Python para a comparação, encontra os mesmos valores nos
+detalhes de registro, nas configurações, nos gatilhos (com a base de cada limite), na entidade de segurança e nas ações
+em todos os 204 arquivos de tarefas das máquinas Windows 10 e Windows Server 2022 do DFIR Artifact Museum, 5.976
+campos ao todo, e a saída CSV contém os mesmos valores que a JSONL. Os arquivos de teste sintéticos cobrem todos os tipos de gatilho e de ação,
+todas as configurações, UTF-16 nas duas ordens de bytes, UTF-8, preenchimento, elementos desconhecidos e arquivos
+danificados; o ElementTree recusa os danificados, por isso os testes verificam o que o Juntei mantém deles.
+
 ## Artefatos derivados do Registro { #registry-derived-artifacts }
 
 O [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) é comparado com o

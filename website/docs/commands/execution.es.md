@@ -1,7 +1,7 @@
 # Comandos de archivos { #file-commands }
 
 `parse-file` procesa archivos específicos de artefactos: Prefetch, accesos directos, Jump Lists, la caché de URL de CryptoAPI, el historial de detecciones, los registros y la cuarentena de
-Defender, el historial y las transcripciones de PowerShell, los archivos PST, OST, MSG y OFT de Outlook, los archivos de índice de la Papelera de reciclaje, los registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect y los historiales de los shells de Unix y de los prompts de Python y Node.js. Los Jump Lists automáticos utilizan un contenedor de archivo compuesto; los Jump Lists personalizados utilizan una
+Defender, el historial y las transcripciones de PowerShell, los archivos PST, OST, MSG y OFT de Outlook, los archivos de índice de la Papelera de reciclaje, los archivos de tareas del Programador de tareas, los registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect y los historiales de los shells de Unix y de los prompts de Python y Node.js. Los Jump Lists automáticos utilizan un contenedor de archivo compuesto; los Jump Lists personalizados utilizan una
 estructura binaria diferente. Ambos pertenecen al mismo comando de artefacto.
 
 Windows 11 22H2+ · [Registros del Asistente para la compatibilidad de programas](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -649,3 +649,42 @@ juntei parse-file shell-history -f copied/.zsh_history -t jsonl
 Un registro por cada entrada del historial, en el orden del archivo, con el usuario, la distribución de WSL y la hora
 que el shell escribió para la entrada (marcas de tiempo de bash, `EXTENDED_HISTORY` de zsh y fish), en UTC. La mayoría
 de las entradas no tienen hora. Consulte [Historial de shells Unix y REPL](../artifacts/shell-history.md).
+
+## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
+one record per action, with the task's registration details, principal, settings and triggers.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+```
+
+Un registro por cada acción de cada tarea (uno para una tarea sin acciones), con el comando o el controlador COM, la
+cuenta con la que se ejecuta, los desencadenadores descritos con palabras, cada opción de configuración y los datos
+de registro. Las horas se conservan tal como están escritas, con su referencia horaria. El resumen enumera lo que
+ejecutan las tareas fuera de `\Microsoft\`. Consulte [Archivos de tareas programadas](../artifacts/scheduled-tasks.md).

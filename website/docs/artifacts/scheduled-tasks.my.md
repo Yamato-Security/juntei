@@ -1,0 +1,212 @@
+# Scheduled task ဖိုင်များ { #scheduled-task-files }
+
+## ဖိုင်များတွင် မှတ်တမ်းတင်သည့်အရာ { #what-the-files-record }
+
+Task Scheduler 2.0 (Windows Vista နှင့် နောက်ပိုင်း) သည် မှတ်ပုံတင်ထားသော task တိုင်းကို `C:\Windows\System32\Tasks`
+အောက်တွင် XML ဖိုင်တစ်ခုအဖြစ် ထားသည်။ ဖိုင်၏ အမည်သည် extension မပါသော task ၏ အမည် ဖြစ်ပြီး task ၏ ကိုယ်ပိုင်
+ဖိုင်တွဲများနှင့် တူသော ဖိုင်တွဲများထဲတွင် ရှိသည်- `\Microsoft\Windows\Defrag\ScheduledDefrag` ၏ ဖိုင်သည်
+`Tasks\Microsoft\Windows\Defrag\ScheduledDefrag` ဖြစ်သည်။ ဖိုင်များသည် byte order mark ပါသော UTF-16LE ဖြစ်သည်။
+`schtasks /query /xml` နှင့် Task Scheduler console တို့သည်လည်း တူညီသော XML ကို export လုပ်သည်။
+
+ဖိုင်တစ်ခုစီသည် Microsoft ၏ Task Scheduler schema ကို လိုက်နာသည်-
+
+- **`RegistrationInfo`**- task ၏ URI (၎င်း၏ အမည်)၊ author၊ description၊ မှတ်ပုံတင်သည့် ရက်စွဲ၊ source၊ version၊
+  documentation နှင့် security descriptor။
+- **`Triggers`**- task စတင်သည့်အချိန်- သတ်မှတ်ထားသော အချိန်တွင်၊ နေ့စဉ်၊ အပတ်စဉ် သို့မဟုတ် လစဉ် schedule အတိုင်း၊
+  startup တွင်၊ logon တွင်၊ idle ဖြစ်သည့်အခါ၊ event log event တစ်ခု ဖြစ်ပေါ်သည့်အခါ၊ task ကို မှတ်ပုံတင်သည့်အခါ၊
+  session ပြောင်းလဲသည့်အခါ (connect၊ disconnect၊ lock သို့မဟုတ် unlock) နှင့် Windows 8 နှင့် နောက်ပိုင်း၏ built-in
+  task များတွင် WNF state ပြောင်းလဲသည့်အခါ။ trigger တစ်ခုစီတွင် ရွေးချယ်နိုင်သော start နှင့် end boundary များ
+  (၎င်း active ဖြစ်လာမည့်အချိန်နှင့် သက်တမ်းကုန်မည့်အချိန်)၊ repetition၊ delay များနှင့် time limit ရှိသည်။
+- **`Principals`**- task ကို run သည့် account (user သို့မဟုတ် group)၊ ၎င်း၏ logon type နှင့် run level။
+- **`Settings`**- task ကို enable လုပ်ထားခြင်း ရှိ/မရှိ၊ hidden ဖြစ်/မဖြစ်၊ ၎င်း၏ time limit၊ idle၊ network၊ power နှင့်
+  restart setting များနှင့် အခြားအရာများ။
+- **`Actions`**- task က run သည့်အရာ- argument များနှင့် working directory ပါသော program များ၊ COM handler များ (class
+  ID နှင့် data) နှင့် system ဟောင်းများတွင် e-mail များနှင့် message box များ။
+
+<span class="evidence-strength">အကောင်းဆုံး ကောက်ချက်:</span> ဤ definition ပါသော task ကို ကွန်ပျူတာပေါ်တွင်
+မှတ်ပုံတင်ခဲ့သည်- ဤ trigger များ fire ဖြစ်သည့်အခါ ဤ action များကို ဤ account ဖြင့် run သည်။ task run ခဲ့/မခဲ့ သို့မဟုတ်
+မည်သည့်အချိန်တွင် run ခဲ့သည်ကို ဖိုင်က မပြပါ။
+
+## တည်နေရာနှင့် စုဆောင်းခြင်း { #location-and-collection }
+
+```text
+C:\Windows\System32\Tasks\<folder>\<task name>
+```
+
+`Tasks` tree တစ်ခုလုံးကို `SOFTWARE` hive (၎င်း၏ `TaskCache` key တွင် task တိုင်း၏ registry ဘက်ခြမ်းနှင့် ၎င်း၏
+နောက်ဆုံး run ချိန်များ ပါသည်) နှင့် `Microsoft-Windows-TaskScheduler/Operational` event log တို့နှင့်အတူ
+စုဆောင်းပါ။ Directory input နှင့် `auto-parse` သည် `Windows\System32\Tasks` ဖိုင်တွဲ တစ်ခုစီ၏ အောက်ရှိ ဖိုင်တိုင်းကို
+ဖတ်သည်။ `-d` ဖိုင်တွဲကိုယ်တိုင်၏ အမည်သည် `Tasks` ဖြစ်သည့်အခါ (ကူးယူထားသော `Tasks` ဖိုင်တွဲ) ၎င်းထဲရှိ ဖိုင်တိုင်းကို
+ဖတ်ပြီး task အမည်များသည် ထိုဖိုင်တွဲမှ စတင်သည်။ `-f` သည် မည်သည့်နေရာမှမဆို task ဖိုင်တစ်ခု သို့မဟုတ် export လုပ်ထားသော
+XML ဖိုင်တစ်ခုကို ဖတ်သည်။ `Tasks` ဖိုင်တွဲ၏ အပြင်တွင် task ကို ၎င်း၏ URI ဖြင့် အမည်ပေးသည်။
+
+`C:\Windows\Tasks` ရှိ Task Scheduler 1.0 `.job` ဖိုင်များကို မဖတ်သေးပါ။
+
+## စိစစ်သူများ သတိပြုရန် { #analyst-cautions }
+
+- **မှတ်ပုံတင်သည့် ရက်စွဲသည် မှတ်ပုံတင်သော program ရေးခဲ့သည့်အတိုင်း ဖြစ်သည်။** `RegistrationInfo/Date` သည် file
+  system မှ မဟုတ်ဘဲ XML မှ လာသည်။ console နှင့် `schtasks /create` တို့သည် ပုံမှန်အားဖြင့် မှတ်ပုံတင်ချိန်ကို
+  ရေးသော်လည်း installer သို့မဟုတ် တိုက်ခိုက်သူ၏ tool သည် ၎င်းကို ချန်ထားနိုင်သည် သို့မဟုတ် မည်သည့် value ကိုမဆို
+  ရေးနိုင်သည်။ built-in task များတွင် Microsoft က ၎င်းတို့ကို ရေးခဲ့သည့်အချိန်မှ ရက်စွဲဟောင်းများ (2005 မှ 2010)
+  မကြာခဏ ပါသည်။
+- **အချိန်အများစုတွင် offset မပါပါ။** မှတ်ပုံတင်သည့် ရက်စွဲနှင့် trigger boundary များကို XML ရက်စွဲများအဖြစ် ရေးသည်။
+  offset မပါလျှင် ၎င်းတို့သည် ကွန်ပျူတာ၏ local time ဖြစ်သည်။ `Z` သည် UTC ကို ဆိုလိုပြီး အချို့တွင် `-08:00` ကဲ့သို့
+  offset ပါသည်။ Juntei သည် value တိုင်းကို ရေးထားသည့်အတိုင်း ထိန်းထားပြီး ၎င်း၏ အခြေခံကို `RegistrationTimeZone`
+  တွင်လည်းကောင်း၊ boundary တစ်ခုစီ၏ `StartBoundaryTimeZone` သို့မဟုတ် `EndBoundaryTimeZone` တွင်လည်းကောင်း
+  (`Local`၊ `UTC` သို့မဟုတ် offset) ဖော်ပြသည်။
+- **trigger သည် schedule ဖြစ်ပြီး execution မဟုတ်ပါ။** start boundary သည် trigger တစ်ခု active ဖြစ်လာသည့်
+  အချိန်ဖြစ်ပြီး task ကို မှတ်ပုံတင်ခဲ့သည့်အချိန်ထက် အလွန်စောသော သို့မဟုတ် အလွန်နောက်ကျသော အချိန် ဖြစ်နိုင်သည်။
+  ၎င်းသည် task run ခဲ့ကြောင်း မပြပါ။ နောက်ဆုံး run ချိန်နှင့် ရလဒ်သည် [TaskCache](taskcache.md) တွင် ရှိသည်။ Task
+  Scheduler log သည် run တစ်ခုစီကို မှတ်တမ်းတင်သည် (event 100၊ 102၊ 200 နှင့် 201)။
+- **ဖိုင်နှင့် registry တို့ ကွဲလွဲနိုင်သည်။** Task Scheduler သည် task တစ်ခုစီ၏ မိတ္တူကို `TaskCache` တွင် ထားသည်။
+  ပြင်ဆင်ခံရခြင်း၊ မပြည့်စုံသော မှတ်ပုံတင်ခြင်း သို့မဟုတ် ပျက်စီးခြင်းနောက်ပိုင်း task တစ်ခုသည် တစ်ဘက်တွင် ရှိပြီး
+  အခြားတစ်ဘက်တွင် မရှိခြင်း သို့မဟုတ် ဘက်တစ်ခုစီတွင် မတူညီသော action များ ရှိခြင်း ဖြစ်နိုင်သည်။ နှစ်ခုလုံးကို
+  နှိုင်းယှဉ်ပါ- ဤ command နှင့် `parse-registry taskcache` ၏ action row များတွင် `TaskName` နှင့် သုညမှစသော
+  `ActionIndex` တူညီစွာ ပါသည်။
+- **ဤနေရာရှိ `Hidden` သည် task ၏ setting ဖြစ်သည်။** "Show Hidden Tasks" ကို မရွေးထားလျှင် `Settings/Hidden` သည်
+  task ကို console တွင် ဝှက်ထားသည်။ built-in task အများအပြားက ၎င်းကို အသုံးပြုသည်။ TaskCache ၏ `Hidden` သည်
+  ကွဲပြားသော အရာဖြစ်သည်- ၎င်းကို ဝှက်ရန် registry entry များကို ပြောင်းလဲထားသော task။
+- **အမည်များ၊ author များနှင့် description များသည် free text ဖြစ်သည်။** built-in task များသည်
+  `$(@%SystemRoot%\system32\defragsvc.dll,-801)` ကဲ့သို့ resource string များကို အသုံးပြုသည်။ task ကို မှတ်ပုံတင်သူ
+  မည်သူမဆို မည်သည့် author ကိုမဆို ရေးနိုင်သောကြောင့် task တစ်ခုသည် Microsoft ၏ task ဖြစ်သည်ဟု ဆိုကာ `\Microsoft\`
+  ဖိုင်တွဲထဲတွင် ရှိနေနိုင်သည်။
+- **ဖိုင်၏ path မဟုတ်သော URI** သည် ဖိုင်ကို အမည်ပြောင်းခဲ့ကြောင်း သို့မဟုတ် အခြားအမည်ဖြင့် ကူးထည့်ခဲ့ကြောင်း
+  ဆိုလိုသည်။ `PathMatchesURI` သည် `false` ဖြစ်ပြီး အနှစ်ချုပ်တွင် ထိုကဲ့သို့ task များကို စာရင်းပြုစုသည်။ အချို့
+  built-in task များ၏ URI တွင် ရှေ့ဆုံး backslash မပါပါ။ ၎င်းကို ကွာခြားချက်အဖြစ် မရေတွက်ပါ။
+- **account သည် principal ၏ account ဖြစ်သည်။** action များသည် ၎င်းတို့၏ `Context` က အမည်ပေးထားသော principal
+  အဖြစ်၊ သို့မဟုတ် `Context` မရှိလျှင် တစ်ခုတည်းသော principal အဖြစ် run သည်။ `User` သည် ထို principal ၏ user
+  ဖြစ်ပြီး user မရှိလျှင် ၎င်း၏ group ဖြစ်သည် (`UserSource` က မည်သည့်တစ်ခု ဖြစ်ကြောင်း ဖော်ပြသည်)။ Juntei သည်
+  `S-1-5-18` (`NT AUTHORITY\SYSTEM`) နှင့် `S-1-5-4` (`INTERACTIVE`) ကဲ့သို့ well-known SID များကို အမည်ပေးသည်။ အခြား
+  SID များကို ရေးထားသည့်အတိုင်း ထားသည်။ `LogonType` `Password` သည် task ကို မှတ်ပုံတင်စဉ် password တစ်ခုကို
+  သိမ်းထားခဲ့ကြောင်း ဆိုလိုပြီး `RunLevel` `HighestAvailable` သည် task ကို account ၏ အမြင့်ဆုံး အခွင့်အရေးများဖြင့်
+  run သည် (administrator အတွက် elevated)။
+- **COM handler action သည် DLL တစ်ခုကို run သည်။** မည်သည့် DLL ဖြစ်ကြောင်း သိရန် ၎င်း၏ class ID ကို `SOFTWARE`
+  hive (`Classes\CLSID\{…}\InprocServer32`) တွင် ရှာပါ။
+- **E-mail နှင့် message action များသည် ခေတ်မမီတော့ပါ။** Windows 8 နှင့် နောက်ပိုင်းတွင် ၎င်းတို့ကို မပံ့ပိုးတော့ပါ။
+  မကြာသေးမီက မှတ်ပုံတင်ခဲ့သော task တွင် ထိုကဲ့သို့ action တစ်ခု ပါခြင်းသည် ပုံမှန်မဟုတ်ပါ။
+- **ပျက်စီးမှု ရှိသော်လည်း ဖတ်ပြီးသားအရာကို ထိန်းထားသည်။** ဖြတ်တောက်ခံရသော သို့မဟုတ် XML ပျက်နေသော ဖိုင်သည်
+  ပျက်စီးမှုမတိုင်မီ ဖတ်ခဲ့သော value များပါသော record တစ်ခုကို ပေးပြီး ဖတ်ခြင်း မည်သည့်နေရာတွင် ရပ်သွားသည်ကို
+  `Problems` က ဖော်ပြသည်။ schema တွင် မပါသော element များနှင့် attribute များကို `UnknownXML` တွင်
+  ရေးထားသည့်အတိုင်း ထိန်းထားသည်။ task XML မဟုတ်သော ဖိုင်များ (ဗလာဖိုင်၊ အခြားအမျိုးအစား XML) ကို output တွင်
+  မဖတ်ခဲ့သော ဖိုင်များအဖြစ် အမည်ဖော်ပြပြီး အနှစ်ချုပ်တွင် ရေတွက်သည်။
+
+## Juntei ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း { #parse-with-juntei }
+
+```text
+Usage: juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Recursively find Windows\System32\Tasks folders (or read a copied Tasks folder)
+  -f, --file <FILE>      Parse one task file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save records
+  -t, --output-type <TYPE>  csv, json or jsonl
+  -C, --clobber             Overwrite an existing output
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -d evidence/ -t jsonl | jq 'select(.Hidden == true)'
+juntei parse-file scheduled-tasks -f exported-task.xml -t json
+```
+
+မူလဖိုင်ပုံစံမှာ CSV ဖြစ်သည်။ `-t csv`၊ `-t json` သို့မဟုတ် `-t jsonl` ပါပြီး `-o` မပါလျှင် record များကို stdout သို့
+ရေးသည်။ ရွေးချယ်စရာနှစ်ခုလုံး မပါလျှင် အနှစ်ချုပ်သာ ပြသည်- task များ (disable လုပ်ထားသော task နှင့် hidden task
+အရေအတွက်နှင့်အတူ)၊ အမျိုးအစားအလိုက် action များနှင့် trigger များ၊ task များကို run သည့် account များ၊ URI သည်
+၎င်းတို့၏ path မဟုတ်သော task များနှင့် `\Microsoft\` အပြင်ဘက်ရှိ task တစ်ခုစီက run သည့်အရာ။ ရှိပြီးသား output ကို
+ထပ်ရေးရန် `-C` ထည့်ပါ။ `-C` ပါသော်လည်း output ကို input ဖိုင်တစ်ခုခုပေါ်သို့ ဘယ်တော့မှ ထပ်မရေးပါ။
+
+Juntei သည် **action တစ်ခုလျှင် record တစ်ခု** ကို task တစ်ခုပြီးတစ်ခု path အစီအစဉ်အတိုင်း ရေးသည်။ action သုံးခုပါသော
+task သည် record သုံးခုကို ပေးပြီး action မပါသော task သည်လည်း record တစ်ခုကို ပေးသည်။ record တစ်ခုစီတွင် task
+တစ်ခုလုံး ပါသောကြောင့် command၊ account သို့မဟုတ် setting တစ်ခုအပေါ် filter လုပ်ရုံဖြင့် join မလိုဘဲ task ကို
+ရှာတွေ့ပြီး row များသည် TaskCache ၏ row များနှင့် တန်းညီသည်။ trigger များကို `Triggers` တွင်
+`Every 2 weeks on Monday and Friday from 2024-03-04T22:30:00-05:00` သို့မဟုတ်
+`At logon of any user, delay 30 seconds` ကဲ့သို့ စာကြောင်းများအဖြစ်လည်းကောင်း၊ `TriggerDetails` တွင်
+အပြည့်အစုံလည်းကောင်း ထားသည်။
+
+ဖတ်ခြင်းကို ကန့်သတ်ထားသည်- 8 MiB ထက်ကြီးသော ဖိုင်များကို မဖတ်ပါ။ ဖိုင်တစ်ခုကို element 65,536 ခု၊ အဆင့် 128 ဆင့်
+အနက်၊ trigger၊ action နှင့် principal တစ်မျိုးစီ 256 ခုနှင့် တစ်ခုစီ character 16,384 လုံးအထိရှိသော unknown element
+256 ခုအထိ ဖတ်သည်။ document type declaration ကို အသုံးမပြုဘဲ entity များကို ဘယ်တော့မှ expand မလုပ်ပါ။
+
+## ထုတ်ယူမှု field များ { #output-fields }
+
+| Field | အဓိပ္ပာယ်ဖော်ပုံ |
+|---|---|
+| `RegistrationDate` | ရေးထားသည့်အတိုင်း `RegistrationInfo/Date`။ task တွင် မပါလျှင် ဗလာ။ file system အချိန် မဟုတ်သလို task ကို ဖန်တီးခဲ့သည့်အချိန်၏ သက်သေလည်း မဟုတ်ပါ။ |
+| `RegistrationTimeZone` | ရက်စွဲ၏ အခြေခံ- `Local` (offset မပါ၊ ကွန်ပျူတာ၏ local time)၊ `UTC` သို့မဟုတ် offset (`+09:00`)။ value သည် ရက်စွဲ မဟုတ်လျှင် ဗလာ။ |
+| `TaskName` | `Tasks` ဖိုင်တွဲအောက်ရှိ task ၏ path (`\Microsoft\Windows\Defrag\ScheduledDefrag`)။ `Tasks` ဖိုင်တွဲ၏ အပြင်တွင် ၎င်း၏ URI (URI မရှိလျှင် ဖိုင်အမည်)။ |
+| `Enabled`, `Hidden` | task ၏ `Settings/Enabled` နှင့် `Settings/Hidden`။ ဖိုင်က မဖော်ပြလျှင် schema ၏ default များ (enable လုပ်ထား၊ hidden မဟုတ်) ကို အသုံးပြုသည်။ value သည် true သို့မဟုတ် false မဟုတ်လျှင် ဗလာ။ |
+| `ActionIndex` | task အတွင်း action ၏ နေရာ၊ 0 မှစ၍။ action မပါသော task အတွက် ဗလာ။ |
+| `ActionCount` | task တွင် ပါသော action အရေအတွက်။ |
+| `ActionType` | `Exec`၊ `ComHandler`၊ `SendEmail` သို့မဟုတ် `ShowMessage` (အခြားအမည်သည် ပျက်စီးနေသော သို့မဟုတ် တီထွင်ထားသော ဖိုင်တွင်သာ ပေါ်ပြီး `Problems` က ၎င်းကို ဖော်ပြသည်)။ |
+| `Command`, `Args`, `WorkingDirectory` | program action ၏ command၊ argument များနှင့် working directory ကို ရေးထားသည့်အတိုင်း- environment variable များကို expand မလုပ်ပါ။ |
+| `COM-ClassID` | COM handler ၏ class ID။ |
+| `ActionData` | COM handler ၏ data (element များ ပါလျှင် ရေးထားသည့်အတိုင်း ၎င်း၏ XML)၊ e-mail ၏ `From -> To: Subject` သို့မဟုတ် message ၏ `Title: Body`။ |
+| `User` | action များကို run သည့် account၊ well-known SID များကို အမည်ပေးထားသည်။ |
+| `UserSource` | `Principal UserId` သို့မဟုတ် `Principal GroupId`။ |
+| `LogonType`, `RunLevel` | principal ၏ logon type (`InteractiveToken`၊ `Password`၊ `S4U`၊ …) နှင့် run level (`LeastPrivilege` သို့မဟုတ် `HighestAvailable`)။ |
+| `Triggers` | trigger တိုင်းကို စကားလုံးများဖြင့် ဖိုင်ထဲရှိ အစီအစဉ်အတိုင်း။ offset မပါသော boundary များကို `(local time)` ဟု မှတ်သားထားသည်။ |
+| `Author`, `Description`, `URI` | ရေးထားသည့်အတိုင်း မှတ်ပုံတင်မှု အသေးစိတ်များ။ |
+| `PathMatchesURI` | URI သည် task ၏ path ဖြစ်/မဖြစ် (ရှေ့ဆုံး backslash နှင့် စာလုံးအကြီးအသေးကို လျစ်လျူရှု၍)။ `Tasks` ဖိုင်တွဲ၏ အပြင်တွင် `-f` ဖြင့် ဖတ်လျှင် သို့မဟုတ် URI မရှိလျှင် ဗလာ။ |
+| `TaskSource`, `TaskVersion`, `Documentation` | `RegistrationInfo/Source`၊ `Version` နှင့် `Documentation`။ |
+| `SecurityDescriptor` | `RegistrationInfo/SecurityDescriptor`၊ ရေးထားသည့်အတိုင်း SDDL string။ |
+| `Context` | action များ၏ `Context` က အမည်ပေးထားသော principal ID။ |
+| `UserID`, `GroupID` | ထို principal ၏ `UserId` နှင့် `GroupId` ကို ရေးထားသည့်အတိုင်း။ |
+| `Settings` | setting တိုင်းကို ရေးထားသည့်အတိုင်း (`"true"`၊ `"PT72H"`)၊ nested setting များ (`IdleSettings`၊ `NetworkSettings`၊ `RestartOnFailure`၊ `MaintenanceSettings`) ကို object များအဖြစ်။ |
+| `TriggerDetails` | trigger တစ်ခုလျှင် object တစ်ခု- `Type`၊ `ID` နှင့် ရေးထားသည့်အတိုင်း value တိုင်း၊ `StartBoundaryTimeZone` နှင့် `EndBoundaryTimeZone`၊ schedule များ၊ repetition နှင့် event trigger ၏ `Subscription` နှင့် `ValueQueries`။ `UserID` တွင် ၎င်း၏ `User` အမည် ပါလာသည်။ |
+| `PrincipalDetails` | principal တစ်ခုလျှင် object တစ်ခု၊ value တိုင်းနှင့် `User` သို့မဟုတ် `Group` အမည်နှင့်အတူ။ |
+| `ActionDetails` | record ၏ action ၏ value တိုင်း (e-mail ၏ `HeaderFields` နှင့် `Attachments` အပါအဝင်)။ |
+| `TaskData` | task ၏ ကိုယ်ပိုင် `Data` element။ |
+| `UnknownXML` | schema တွင် မပါသော သို့မဟုတ် အခြား namespace တွင် ရှိသော element များနှင့် attribute များကို ရေးထားသည့်အတိုင်း ၎င်းတို့ ရှိရာနေရာနှင့်အတူ (`Task/Settings: <Shiny>true</Shiny>`)။ |
+| `Format`, `FormatVersion` | `XML` နှင့် `<Task>` ၏ `version` attribute- task ကို သိမ်းစဉ် ရည်ရွယ်ခဲ့သော schema version။ |
+| `SourceFile` | input directory နှင့် နှိုင်းယှဉ်ထားသော task ဖိုင် (`-f` ဖြင့်ဆိုလျှင် ၎င်း၏ အမည်)။ |
+| `Problems` | XML error များနှင့် ဖတ်ခြင်း ရပ်သွားသည့်နေရာ၊ ရက်စွဲ သို့မဟုတ် Boolean မဟုတ်သော value များ၊ ပျောက်နေသော command များ သို့မဟုတ် class ID များ၊ မည်သည့် principal ကိုမျှ အမည်မပေးသော `Context`၊ principal တစ်ခုထက်ပိုခြင်းနှင့် မှန်ကန်သော UTF-16 သို့မဟုတ် UTF-8 မဟုတ်သော စာသား။ မဖျောက်ပါနှင့်။ |
+
+CSV တွင် စာသားစာရင်းများကို `; ` ဖြင့် ဆက်ထားပြီး အသေးစိတ်များသည် compact JSON ဖြစ်သည်။ JSON နှင့် JSONL တို့သည်
+တူညီသော field များကို ထိန်းထားသည်- `Enabled`၊ `Hidden` နှင့် `PathMatchesURI` သည် Boolean များ၊ `ActionIndex` နှင့်
+`ActionCount` သည် ဂဏန်းများ၊ `Triggers`၊ `UnknownXML` နှင့် `Problems` သည် စာရင်းများ၊ အသေးစိတ်များသည် object
+များနှင့် စာရင်းများ ဖြစ်ပြီး ဗလာ value များသည် `null` ဖြစ်သည်။
+
+## Timeline အပြုအမူ { #timeline-behavior }
+
+`auto-parse` သည် record များကို `Persistence/ScheduledTasks.csv` (သို့မဟုတ် `.json`/`.jsonl`) အဖြစ် သိမ်းပြီး
+ပေါင်းစပ်ထားသော `-j` timeline ထဲသို့ ထည့်သည်။ `super-timeline` သည် action တစ်ခုစီအတွက် ၎င်း၏ task ၏
+`RegistrationDate` တွင် event တစ်ခု၊ `Scheduled task registration date (as written in the task)` ကို ဖန်တီးပြီး
+task အမည်ကို path အဖြစ်၊ account ကို user အဖြစ်နှင့် command သို့မဟုတ် class ID ကို အသေးစိတ်တွင် ထားသည်။ offset
+မပါသော ရက်စွဲသည် local time ဖြစ်ပြီး `--assume-offset` လိုအပ်သည်။ မှတ်ပုံတင်သည့် ရက်စွဲ မပါသော task သည်
+ခွဲခြမ်းစိတ်ဖြာထားသော output တွင်သာ ကျန်သည်။ trigger boundary များသည် ဘယ်တော့မှ event မဖြစ်ပါ- ၎င်းတို့သည် schedule
+များဖြစ်ပြီး ဖြစ်ပျက်ခဲ့သော အရာများ မဟုတ်ပါ။
+
+## စုံစမ်းစစ်ဆေးမှု ဗျူဟာ { #investigation-strategy }
+
+1. `\Microsoft\` အပြင်ဘက်ရှိ task များက run သည့် command များကို ပြသော အနှစ်ချုပ်စာရင်းကို ဖတ်ပြီးနောက် command
+   သည် Windows program မဟုတ်သော `\Microsoft\` အတွင်းရှိ task များကို ရှာပါ။
+2. hidden task များ၊ `LogonType` `Password` သို့မဟုတ် `S4U`၊ `RunLevel` `HighestAvailable` နှင့် အသုံးပြုသူ
+   ရေးနိုင်သော ဖိုင်တွဲများ (`AppData`၊ `ProgramData`၊ `Users\Public`၊ `Temp`) ထဲရှိ command များ သို့မဟုတ် script
+   host များကို run သော command များ (`powershell -enc`၊ `cmd /c`၊ `mshta`၊ `rundll32`၊ `regsvr32`၊ `wscript`) ကို
+   filter လုပ်ပါ။
+3. program တစ်ခုကို ဆက်တိုက် run နေစေသော တိုတောင်းသည့် repetition interval များနှင့် logon၊ startup နှင့် event
+   trigger များကို စစ်ဆေးပါ။
+4. `parse-registry taskcache` နှင့် `TaskName` နှင့် `ActionIndex` အလိုက် နှိုင်းယှဉ်ပြီး ၎င်း၏ နောက်ဆုံး run ချိန်နှင့်
+   ရလဒ်ကို စစ်ဆေးပါ။
+5. task အမည်ကို Security event 4698 မှ 4702 နှင့် Task Scheduler event 106 (registered)၊ 140 (updated)၊ 141
+   (deleted) နှင့် 200 နှင့် 201 (action started နှင့် completed) တို့နှင့်လည်းကောင်း၊ command အတွက် Prefetch နှင့်
+   process ဖန်တီးမှု event များနှင့်လည်းကောင်း ချိတ်ဆက်စစ်ဆေးပါ။
+
+## စမ်းသပ်ထားသော ဗားရှင်းများ { #tested-versions }
+
+DFIR Artifact Museum မှ Windows 10 နှင့် Windows Server 2022 task ဖိုင်များ (204 ခုလုံး၊ ၎င်းတို့အနက် 15 ခုသည် Juntei
+၏ စမ်းသပ်မှုများတွင် ပါဝင်သည်) နှင့် trigger နှင့် action အမျိုးအစားတိုင်း၊ setting တိုင်း၊ byte order နှစ်မျိုးလုံးရှိ
+UTF-16၊ UTF-8၊ padding၊ unknown element များနှင့် ပျက်စီးနေသော ဖိုင်များကို လွှမ်းခြုံသော synthetic ဖိုင်များ။ Python ၏
+ElementTree ဖြင့် သီးခြားလွတ်လပ်စွာ ဖတ်ကြည့်ခြင်းသည် အများသုံး ဖိုင် 204 ခုလုံးတွင် တူညီသော value များကို တွေ့ရှိသည်။
+
+## နောက်ထပ် အသေးစိတ်များ { #further-details }
+
+- [Task Scheduler cache](taskcache.md)- task တစ်ခုစီ၏ registry ဘက်ခြမ်း၊ နောက်ဆုံး run ချိန်များနှင့်အတူ
+- [Persistence Hunter](../commands/persistence-hunter.md)- task action များကို အခြား persistence များနှင့်အတူ
+  အမှတ်ပေးသည်
+- [Microsoft: Task Scheduler schema](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-schema)
+- [Microsoft: schtasks](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks)
+- [MITRE ATT&CK T1053.005 Scheduled Task](https://attack.mitre.org/techniques/T1053/005/)
+- [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum)

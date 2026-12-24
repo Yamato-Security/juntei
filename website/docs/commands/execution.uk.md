@@ -1,7 +1,7 @@
 # Команди для файлів { #file-commands }
 
 `parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, кеш URL-адрес CryptoAPI, історію виявлень, журнали й карантин Defender, історію й транскрипти PowerShell,
-файли PST, OST, MSG і OFT Outlook, індексні файли кошика, журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect, а також історії оболонок Unix та інтерактивних консолей Python і Node.js. Автоматичні Jump Lists використовують контейнер складеного
+файли PST, OST, MSG і OFT Outlook, індексні файли кошика, файли завдань Task Scheduler, журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect, а також історії оболонок Unix та інтерактивних консолей Python і Node.js. Автоматичні Jump Lists використовують контейнер складеного
 файлу (compound file); користувацькі Jump Lists мають інший двійковий формат. Обидва типи належать
 до тієї самої команди артефакту.
 
@@ -650,3 +650,42 @@ juntei parse-file shell-history -f copied/.zsh_history -t jsonl
 Один запис виводу на кожен запис історії, у порядку файлу, з користувачем, дистрибутивом WSL і часом, який
 оболонка записала для нього (часові позначки bash, `EXTENDED_HISTORY` у zsh і fish), в UTC. Більшість записів
 історії часу не мають. Див. [Історія оболонок Unix і REPL](../artifacts/shell-history.md).
+
+## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
+one record per action, with the task's registration details, principal, settings and triggers.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+```
+
+Один запис на кожну дію кожного завдання (один для завдання без дій) з командою або обробником COM, обліковим
+записом, від імені якого виконується завдання, тригерами, описаними словами, усіма параметрами та відомостями про
+реєстрацію. Час залишається таким, як його записано, із зазначенням основи часу. Підсумок показує, що запускають
+завдання поза `\Microsoft\`. Див. [Файли запланованих завдань](../artifacts/scheduled-tasks.md).

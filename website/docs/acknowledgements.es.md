@@ -97,6 +97,8 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
 - Los analizadores de historial de bash, zsh y fish de **Plaso** y sus archivos de prueba sirvieron de referencia para
   los historiales de shell, junto con el código fuente de bash, zsh, fish, ksh93, CPython, libedit y Node.js, que los
   escriben y los leen.
+- El esquema del Programador de tareas de Microsoft sirvió de referencia para los archivos de tareas programadas; el
+  DFIR Artifact Museum aportó archivos de tareas públicos de Windows 10 y Windows Server 2022.
 - **rifiuti2** de Abel Cheung sirvió de referencia para los archivos `$I` e INFO2 de la Papelera de reciclaje, junto
   con la documentación **dtformats** de libyal sobre ambos formatos.
 - **DLEAPP** de Alexis Brignoni aportó registros de laboratorio de AnyDesk con sus resultados esperados, además de

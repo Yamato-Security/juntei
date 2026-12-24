@@ -305,6 +305,16 @@ AnyDesk เทียบกับ trace ของ AnyDesk สำหรับค�
 ที่มีสัญญาอนุญาตให้ใช้ได้ การทดสอบจึงใช้ไฟล์ที่เขียนขึ้นจากบรรทัดที่ Synacktiv, JPCERT/CC และ Trend Micro
 เผยแพร่ไว้ (Atera) และจากรูปแบบไฟล์การตั้งค่าของ .NET (ScreenConnect)
 
+## ไฟล์งานตามกำหนดเวลา { #scheduled-task-files }
+
+`parse-file scheduled-tasks` อ่าน XML ด้วยตัวเอง ตามสคีมาของ Task Scheduler ของ Microsoft
+การอ่านแยกต่างหากที่เขียนขึ้นด้วย ElementTree ของ Python เพื่อใช้เปรียบเทียบ พบรายละเอียดการลงทะเบียน การตั้งค่า
+ทริกเกอร์ (พร้อมเขตเวลาที่ขอบเวลาแต่ละค่าอ้างอิง) principal และค่าของ action ตรงกันในไฟล์งานทั้ง 204 ไฟล์
+จากเครื่อง Windows 10 และ Windows Server 2022 ของ DFIR Artifact Museum รวม 5,976 ฟิลด์
+และเอาต์พุต CSV มีค่าเดียวกับ JSONL ไฟล์ทดสอบสังเคราะห์ครอบคลุมทริกเกอร์และ action ทุกประเภท การตั้งค่าทุกรายการ
+UTF-16 ทั้งสองลำดับไบต์ UTF-8 ส่วนเติม (padding) element ที่ไม่รู้จัก และไฟล์ที่เสียหาย ElementTree
+ปฏิเสธไฟล์ที่เสียหาย การทดสอบจึงตรวจสอบสิ่งที่ Juntei เก็บไว้ได้จากไฟล์เหล่านั้น
+
 ## อาร์ติแฟกต์ที่ได้จากรีจิสทรี { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) ได้รับการเปรียบเทียบกับ

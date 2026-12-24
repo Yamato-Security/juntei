@@ -30,6 +30,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | ユーザーはリモート デスクトップで接続したコンピューター上で何を見ましたか? | [RDP ビットマップキャッシュ](rdp-cache.md) | [リモートアクセス (ユーザー側)](remote-access.md)、[Jump Lists](jump-lists.md)、接続先コンピューターのログオン イベントと [UAL](ual.md) |
 | GPO がタスク、スクリプト、管理者を多数のコンピューターに配布しましたか? 配布先はどのコンピューターですか? | [Active Directory のグループ ポリシー](group-policy-ad.md) | コンピューターのグループ ポリシーのイベント ログ、[タスクスケジューラキャッシュ](taskcache.md)、[サービス](services.md)、[SAM](sam.md) |
 | 永続性が設定されましたか? | [サービス](services.md)、[TaskCache](taskcache.md)、[レジストリ](registry.md) | イベントログ、Prefetch、`$MFT` |
+| どのスケジュールされたタスクが登録されていて、それぞれ何を、どのアカウントで、いつ実行しますか? | [スケジュールされたタスクのファイル](scheduled-tasks.md) | [TaskCache](taskcache.md)、タスク スケジューラとセキュリティのイベント ログ、[Prefetch](prefetch.md) |
 | Defender は何を検出し、どう対処しましたか? | [Defender の検出履歴](defender-history.md) | [Defender 隔離](defender-quarantine.md)、イベント ログ |
 | Defender はどのプログラムをスキャンし、どのコマンドラインとファイルを報告しましたか? | [Defender の保護ログ](defender-logs.md) | [Defender の検出履歴](defender-history.md)、[Prefetch](prefetch.md)、イベント ログ |
 | Defender は何を削除しましたか? | [Defender 隔離](defender-quarantine.md) | イベント ログ、`$MFT`、USN ジャーナル |
