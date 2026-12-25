@@ -21,6 +21,7 @@ Juntei 中；授權條款請參閱各專案。
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Sootmark shell 的複合檔案與 Jump List 相關成果 |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | VHDX 磁碟映像檔（`mount`、`auto-parse --vhdx`） | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) 與 [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic)，透過 [fuser](https://github.com/cberner/fuser) 提供 | Microsoft 的 MS-VHDX |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | Registry | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | 下方致謝的登錄檔格式與復原研究 |
@@ -35,14 +36,16 @@ Juntei 中；授權條款請參閱各專案。
 
 - 由 Vincent Thiberville 開發的 [**Boreal**](https://github.com/vthib/boreal) 是編譯進 `yara-scan` 命令、與 YARA 相容的 Rust 引擎（MIT 或 Apache-2.0；其授權聲明位於 `THIRD_PARTY_NOTICES/crates.txt`）。
 - 由 Florian Roth 在 YARAHQ 維護的 [**YARA Forge**](https://github.com/YARAHQ/yara-forge) 彙整了 `yara-scan` 依要求下載的 Core、Extended 與 Full 規則套件。規則仍屬於各自作者的著作並依其授權條款發布；Juntei 會將下載的原始規則與每組結果一併儲存。
+- 由 Florian Roth 與 Thomas Patzke 創立、SigmaHQ 社群維護的 [**Sigma**](https://github.com/SigmaHQ/sigma)，是 `parse-file iis --sigma` 與 `auto-parse --sigma` 所使用的規則格式。內建的 [IIS 規則](https://github.com/Yamato-Security/iis-sigma-rules)與 Kumade 共用，包含 SigmaHQ 的網頁伺服器規則，以及改編自 BLuef0x27、OffSeq、Lars Ostmann 與 Axon Consulting Services 的成果；[IIS 規則來源](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md)列出了每一項的出處。這些規則由 Yamato Security 以 Johannes Pohl 的 [**sigma-rust**](https://github.com/jopohl/sigma-rust) 為基礎維護的 [fork](https://github.com/Yamato-Security/sigma-rust) 進行評估，並支援關聯規則。
+- Omer Ben-Amram 的 [**evtx**](https://github.com/omerbenamram/evtx) 負責讀取 `persistence-hunter` 變更時間所依據的事件記錄檔，以及 `carve-evtx` 所復原區塊中的記錄。
 
 - Maxim Suhanov 的 **regf specification** 與 **yarp** 為登錄檔結構、交易記錄重播以及已刪除記錄的復原提供了依據；
   他的 **dfir_ntfs** 則是 INDX 記錄與索引 slack 擷取（carving）的參考。
 - Harel Segev 的 **INDXRipper** 是從索引 slack 擷取檔案名稱的另一項參考。
 - **dfir_ntfs**、Joakim Schicht 的 **LogFileParser** 以及 Stroz Friedberg 的 **ntfs-linker** 為
   `$LogFile` 的驗證與判讀提供了依據；Velocidex 的 **go-ntfs** 提供了公開的 NTFS 測試證據。
-- Joachim Metz／libyal 專案的 **libregf**、**libfsntfs**、**libscca**、**libfwsi** 與
-  **libesedb** 提供了詳盡的格式研究與獨立的剖析參考。
+- Joachim Metz／libyal 專案的 **libregf**、**libfsntfs**、**libscca**、**libfwsi**、**libesedb** 與
+  **libpff** 提供了詳盡的格式研究與獨立的剖析參考。
 - Fox-IT 的 **dissect.esedb**、**dissect.ntfs** 與 **dissect.target** 提供了驗證時所用的 SRUM、UAL、
   `$Secure:$SDS`、SAM 與 Defender 的獨立判讀結果。
 - Stroz Friedberg 的 **SIDR** 與 libyal 的 `esedbexport` 是 Windows Search 索引的獨立讀取依據，並輔以 libyal 的

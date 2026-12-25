@@ -22,6 +22,7 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Sootmark shell의 복합 파일 및 Jump List 관련 작업 |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | VHDX 디스크 이미지 (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) 및 [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic), [fuser](https://github.com/cberner/fuser)로 제공 | Microsoft의 MS-VHDX |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | 레지스트리 | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | 아래에 기재된 레지스트리 형식 및 복구 연구 |
@@ -37,13 +38,15 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 
 - Vincent Thiberville의 [**Boreal**](https://github.com/vthib/boreal)은 `yara-scan` 명령에 컴파일된 YARA 호환 Rust 엔진입니다(MIT 또는 Apache-2.0, 고지는 `THIRD_PARTY_NOTICES/crates.txt`에 있습니다).
 - YARAHQ에서 Florian Roth가 관리하는 [**YARA Forge**](https://github.com/YARAHQ/yara-forge)는 `yara-scan`이 요청 시 내려받는 Core, Extended, Full 규칙 패키지를 큐레이션합니다. 규칙은 각 작성자의 저작물로서 각자의 라이선스를 따르며, Juntei는 내려받은 소스를 각 결과와 함께 저장합니다.
+- Florian Roth와 Thomas Patzke가 만들고 SigmaHQ 커뮤니티가 관리하는 [**Sigma**](https://github.com/SigmaHQ/sigma)는 `parse-file iis --sigma`와 `auto-parse --sigma`가 사용하는 규칙 형식입니다. 내장된 [IIS 규칙](https://github.com/Yamato-Security/iis-sigma-rules)은 Kumade와 공유하며, SigmaHQ 웹 서버 규칙과 BLuef0x27, OffSeq, Lars Ostmann, Axon Consulting Services의 작업을 바탕으로 조정한 규칙을 포함합니다. 각 규칙의 출처는 [IIS 규칙 출처](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md)에 나와 있습니다. 규칙 평가는 Johannes Pohl의 [**sigma-rust**](https://github.com/jopohl/sigma-rust)를 Yamato Security가 [포크](https://github.com/Yamato-Security/sigma-rust)한 버전이 담당하며, 상관 규칙도 지원합니다.
+- Omer Ben-Amram의 [**evtx**](https://github.com/omerbenamram/evtx)는 `persistence-hunter` 변경 시각의 근거가 되는 이벤트 로그와 `carve-evtx`가 복구한 청크 안의 레코드를 읽습니다.
 
 - Maxim Suhanov의 **regf specification**과 **yarp**는 레지스트리 구조, 트랜잭션 로그 재생 및 삭제된 레코드
   복구에 참고가 되었습니다. 그의 **dfir_ntfs**는 INDX 레코드와 인덱스 슬랙 카빙의 참조 구현이었습니다.
 - Harel Segev의 **INDXRipper**는 인덱스 슬랙에서 파일 이름을 카빙하기 위한 또 다른 참조 구현입니다.
 - **dfir_ntfs**, Joakim Schicht의 **LogFileParser**, Stroz Friedberg의 **ntfs-linker**는 `$LogFile` 검증과
   해석에 참고가 되었습니다. Velocidex의 **go-ntfs**는 공개 NTFS 테스트 증거를 제공했습니다.
-- Joachim Metz / libyal 프로젝트인 **libregf**, **libfsntfs**, **libscca**, **libfwsi**, **libesedb**는
+- Joachim Metz / libyal 프로젝트인 **libregf**, **libfsntfs**, **libscca**, **libfwsi**, **libesedb**, **libpff**는
   상세한 형식 연구와 독립적인 파싱 참조 구현을 제공합니다.
 - Fox-IT의 **dissect.esedb**, **dissect.ntfs**, **dissect.target**은 검증 과정에서 사용된 SRUM, UAL,
   `$Secure:$SDS`, SAM 및 Defender에 대한 독립적인 해석을 제공했습니다.

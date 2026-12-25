@@ -23,6 +23,7 @@ cada projeto para conhecer sua licença.
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Trabalho do Sootmark shell sobre arquivos compostos e Jump Lists |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | Imagens de disco VHDX (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) e [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic), expostos via [fuser](https://github.com/cberner/fuser) | MS-VHDX da Microsoft |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | Registro | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | Pesquisa sobre o formato do Registro e recuperação creditada abaixo |
@@ -39,6 +40,8 @@ cada projeto para conhecer sua licença.
 
 - [**Boreal**](https://github.com/vthib/boreal), de Vincent Thiberville, é o mecanismo Rust compatível com YARA compilado no comando `yara-scan` (MIT ou Apache-2.0; o aviso está em `THIRD_PARTY_NOTICES/crates.txt`).
 - [**YARA Forge**](https://github.com/YARAHQ/yara-forge), mantido por Florian Roth na YARAHQ, seleciona os pacotes de regras Core, Extended e Full que o `yara-scan` baixa sob demanda. As regras continuam sendo obra de seus autores sob as próprias licenças; o Juntei salva a fonte baixada junto com cada conjunto de resultados.
+- [**Sigma**](https://github.com/SigmaHQ/sigma), criado por Florian Roth e Thomas Patzke e mantido pela comunidade SigmaHQ, é o formato de regras de `parse-file iis --sigma` e `auto-parse --sigma`. As [regras de IIS](https://github.com/Yamato-Security/iis-sigma-rules) incluídas, compartilhadas com o Kumade, trazem regras de servidor web do SigmaHQ e trabalhos adaptados de BLuef0x27, OffSeq, Lars Ostmann e Axon Consulting Services. As [fontes das regras de IIS](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) dão o crédito de cada uma. O [fork](https://github.com/Yamato-Security/sigma-rust) do [**sigma-rust**](https://github.com/jopohl/sigma-rust), de Johannes Pohl, mantido pela Yamato Security as avalia, incluindo as regras de correlação.
+- O [**evtx**](https://github.com/omerbenamram/evtx), de Omer Ben-Amram, lê os logs de eventos de onde vêm os horários de alteração do `persistence-hunter` e os registros nos chunks que o `carve-evtx` recupera.
 
 - A **especificação regf** e o **yarp** de Maxim Suhanov orientaram as estruturas do Registro, a
   reprodução de logs de transação e a recuperação de registros excluídos; o **dfir_ntfs**, também
@@ -48,8 +51,8 @@ cada projeto para conhecer sua licença.
 - O **dfir_ntfs**, o **LogFileParser** de Joakim Schicht e o **ntfs-linker** da Stroz Friedberg
   orientaram a validação e a interpretação do `$LogFile`; o **go-ntfs** da Velocidex forneceu
   evidências de teste públicas de NTFS.
-- Os projetos libyal de Joachim Metz — **libregf**, **libfsntfs**, **libscca**, **libfwsi** e
-  **libesedb** — oferecem pesquisa detalhada sobre formatos e referências de análise independentes.
+- Os projetos libyal de Joachim Metz — **libregf**, **libfsntfs**, **libscca**, **libfwsi**, **libesedb** e
+  **libpff** — oferecem pesquisa detalhada sobre formatos e referências de análise independentes.
 - O **dissect.esedb**, o **dissect.ntfs** e o **dissect.target** da Fox-IT forneceram interpretações
   independentes de SRUM, UAL, `$Secure:$SDS`, SAM e Defender usadas durante a validação.
 - O **SIDR** da Stroz Friedberg e o `esedbexport` da libyal foram as leituras independentes do índice do

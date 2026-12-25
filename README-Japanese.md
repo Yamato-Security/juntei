@@ -225,6 +225,19 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **Microsoft Defender の隔離データ** (`Quarantine\Entries`、`ResourceData`、`Resources`) — 脅威の記録、元のパス、ハッシュ、ダウンロード元、復元可能な隔離コンテンツ。 | File |
 | **セキュリティ設定** (`SOFTWARE`、`SYSTEM`、`NTUSER.DAT`) — Defender と除外設定、UAC、WDigest・LSA の保護、RDP、ファイアウォール、SMBv1、PowerShell ログ、AMSI、イベントログ設定。既定の保護を弱める設定にフラグを付けます。 | Registry |
 
+## 謝辞
+
+Juntei は、DFIR とオープンソースのコミュニティーの成果を活用しています。主なものは次のとおりです。
+
+- Yamato Security のパーサーは、Sootmark、Security Ronin、ForensicRS、Omer Ben-Amram 氏、Microsoft のパーサーをフォーク元や基盤にしています。
+- IIS ルールは、[Sigma](https://github.com/SigmaHQ/sigma)、SigmaHQ のコミュニティー、IIS の検知ルールの作者（[IIS ルールの出典](THIRD_PARTY_NOTICES/iis/README.md)を参照）の成果に基づいています。
+- `yara-scan` では、[YARA Forge](https://github.com/YARAHQ/yara-forge) のルールパッケージを [Boreal](https://github.com/vthib/boreal) で評価します。
+- `persistence-hunter` のチェック項目は、Hexastrike の [PyrsistenceSniper](https://github.com/Hexastrike/PyrsistenceSniper) を元にしています。
+- 形式の調査と独立した検証には、Joachim Metz 氏の libyal プロジェクト、Maxim Suhanov 氏の調査とツール、Fox-IT の dissect、Plaso、Velociraptor が役立っています。
+- テスト用の証拠は、Andrew Rathbun 氏の [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) をはじめとする公開コレクションから得ています。
+
+すべての参考プロジェクト、仕様、テストデータの出典は、[謝辞の詳細](https://yamato-security.github.io/juntei/ja/acknowledgements/)に記載しています。
+
 ## コントリビューション
 
 変更を提出する前に[コントリビューションガイド](CONTRIBUTING.md)を確認してください。

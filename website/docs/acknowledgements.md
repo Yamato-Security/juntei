@@ -22,6 +22,7 @@ embedded in Juntei; consult each project for its license.
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Sootmark shell compound-file and Jump List work |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | VHDX disk images (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) and [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic), served with [fuser](https://github.com/cberner/fuser) | Microsoft's MS-VHDX |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | Registry | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | Registry-format and recovery research credited below |
@@ -41,6 +42,17 @@ embedded in Juntei; consult each project for its license.
   Core, Extended and Full rule packages that `yara-scan` downloads on request. The rules remain the
   work of their individual authors under their own licenses; Juntei saves the downloaded source
   with each result set.
+- [**Sigma**](https://github.com/SigmaHQ/sigma), created by Florian Roth and Thomas Patzke and
+  maintained by the SigmaHQ community, is the rule format of `parse-file iis --sigma` and
+  `auto-parse --sigma`. The bundled [IIS rules](https://github.com/Yamato-Security/iis-sigma-rules),
+  shared with Kumade, include SigmaHQ webserver rules and work adapted from BLuef0x27, OffSeq,
+  Lars Ostmann and Axon Consulting Services. The
+  [IIS rule sources](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md)
+  credit each one. Yamato Security's [fork](https://github.com/Yamato-Security/sigma-rust) of
+  Johannes Pohl's [**sigma-rust**](https://github.com/jopohl/sigma-rust) evaluates them, including
+  correlation rules.
+- Omer Ben-Amram's [**evtx**](https://github.com/omerbenamram/evtx) reads the event logs behind
+  `persistence-hunter` change times and the records in the chunks that `carve-evtx` recovers.
 
 - Maxim Suhanov's **regf specification** and **yarp** informed registry structures, transaction-log
   replay, and deleted-record recovery; his **dfir_ntfs** was the reference for INDX records and
@@ -48,8 +60,8 @@ embedded in Juntei; consult each project for its license.
 - Harel Segev's **INDXRipper** is a further reference for carving file names from index slack.
 - **dfir_ntfs**, Joakim Schicht's **LogFileParser**, and Stroz Friedberg's **ntfs-linker** informed
   `$LogFile` validation and interpretation; Velocidex's **go-ntfs** supplied public NTFS test evidence.
-- Joachim Metz / libyal projects **libregf**, **libfsntfs**, **libscca**, **libfwsi**, and
-  **libesedb** provide detailed format research and independent parsing references.
+- Joachim Metz / libyal projects **libregf**, **libfsntfs**, **libscca**, **libfwsi**, **libesedb**
+  and **libpff** provide detailed format research and independent parsing references.
 - Fox-IT's **dissect.esedb**, **dissect.ntfs** and **dissect.target** provided independent SRUM, UAL,
   `$Secure:$SDS`, SAM, and Defender interpretations used during validation.
 - Stroz Friedberg's **SIDR** and libyal's `esedbexport` were the independent readings of the

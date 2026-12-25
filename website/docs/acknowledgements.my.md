@@ -23,6 +23,7 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Sootmark shell ၏ compound-file နှင့် Jump List လုပ်ငန်း |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | VHDX disk image များ (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) နှင့် [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic)၊ [fuser](https://github.com/cberner/fuser) ဖြင့် serve လုပ်သည် | Microsoft ၏ MS-VHDX |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | Registry | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | အောက်တွင် ဖော်ပြထားသော registry ဖိုင်ပုံစံနှင့် ပြန်လည်ရယူခြင်း သုတေသန |
@@ -38,6 +39,8 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
 
 - Vincent Thiberville ၏ [**Boreal**](https://github.com/vthib/boreal) သည် `yara-scan` command တွင် ထည့်သွင်းတည်ဆောက်ထားသော YARA နှင့် ကိုက်ညီသည့် Rust engine ဖြစ်သည် (MIT သို့မဟုတ် Apache-2.0၊ ၎င်း၏ notice ကို `THIRD_PARTY_NOTICES/crates.txt` တွင် ထားရှိသည်)။
 - YARAHQ အောက်တွင် Florian Roth ထိန်းသိမ်းသော [**YARA Forge**](https://github.com/YARAHQ/yara-forge) သည် `yara-scan` က တောင်းဆိုမှုအရ ဒေါင်းလုဒ်လုပ်သည့် Core၊ Extended နှင့် Full rule package များကို စုစည်းထားသည်။ Rule များသည် ၎င်းတို့၏ မူလရေးသားသူများ၏ လက်ရာအဖြစ် ၎င်းတို့၏ လိုင်စင်များအောက်တွင် ဆက်ရှိနေပြီး Juntei သည် ဒေါင်းလုဒ်လုပ်ထားသော source ကို ရလဒ်အစုတစ်ခုစီနှင့်အတူ သိမ်းဆည်းသည်။
+- Florian Roth နှင့် Thomas Patzke တို့ ဖန်တီးပြီး SigmaHQ community က ထိန်းသိမ်းသော [**Sigma**](https://github.com/SigmaHQ/sigma) သည် `parse-file iis --sigma` နှင့် `auto-parse --sigma` အသုံးပြုသည့် rule ပုံစံ ဖြစ်သည်။ Kumade နှင့် မျှဝေသုံးသော ပါဝင်ပြီးသား [IIS rule များ](https://github.com/Yamato-Security/iis-sigma-rules) တွင် SigmaHQ ၏ web server rule များနှင့် BLuef0x27၊ OffSeq၊ Lars Ostmann နှင့် Axon Consulting Services တို့၏ လက်ရာများမှ ပြုပြင်ယူထားသော rule များ ပါဝင်သည်။ [IIS rule ရင်းမြစ်များ](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) တွင် တစ်ခုချင်းစီ၏ မူလရင်းမြစ်ကို ဖော်ပြထားသည်။ Johannes Pohl ၏ [**sigma-rust**](https://github.com/jopohl/sigma-rust) ကို Yamato Security က ထိန်းသိမ်းသော [fork](https://github.com/Yamato-Security/sigma-rust) သည် correlation rule များအပါအဝင် ထို rule များကို အကဲဖြတ်သည်။
+- Omer Ben-Amram ၏ [**evtx**](https://github.com/omerbenamram/evtx) သည် `persistence-hunter` ၏ ပြောင်းလဲချိန်များ အခြေခံသည့် event log များနှင့် `carve-evtx` ပြန်လည်ရယူသော chunk များအတွင်းရှိ record များကို ဖတ်သည်။
 
 - Maxim Suhanov ၏ **regf specification** နှင့် **yarp** တို့သည် registry ဖွဲ့စည်းပုံများ၊ transaction-log
   replay နှင့် ဖျက်ထားသော record များ ပြန်လည်ရယူခြင်းအတွက် အထောက်အကူ ဖြစ်ခဲ့ပြီး ၎င်း၏ **dfir_ntfs** သည်
@@ -46,8 +49,8 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
 - **dfir_ntfs**၊ Joakim Schicht ၏ **LogFileParser** နှင့် Stroz Friedberg ၏ **ntfs-linker** တို့သည်
   `$LogFile` မှန်ကန်မှု စစ်ဆေးခြင်းနှင့် အဓိပ္ပာယ်ဖော်ခြင်းအတွက် အထောက်အကူ ဖြစ်ခဲ့ပြီး Velocidex ၏ **go-ntfs** သည်
   အများသုံး NTFS စမ်းသပ်အထောက်အထားများကို ပံ့ပိုးပေးခဲ့ပါသည်။
-- Joachim Metz / libyal project များဖြစ်သော **libregf**၊ **libfsntfs**၊ **libscca**၊ **libfwsi** နှင့်
-  **libesedb** တို့သည် အသေးစိတ် ဖိုင်ပုံစံ သုတေသနနှင့် လွတ်လပ်သော parsing ကိုးကားချက်များကို ပေးပါသည်။
+- Joachim Metz / libyal project များဖြစ်သော **libregf**၊ **libfsntfs**၊ **libscca**၊ **libfwsi**၊ **libesedb** နှင့်
+  **libpff** တို့သည် အသေးစိတ် ဖိုင်ပုံစံ သုတေသနနှင့် လွတ်လပ်သော parsing ကိုးကားချက်များကို ပေးပါသည်။
 - Fox-IT ၏ **dissect.esedb**၊ **dissect.ntfs** နှင့် **dissect.target** တို့သည် မှန်ကန်မှု စစ်ဆေးစဉ်
   အသုံးပြုခဲ့သော SRUM၊ UAL၊ `$Secure:$SDS`၊ SAM နှင့် Defender တို့၏ လွတ်လပ်သော အဓိပ္ပာယ်ဖော်ချက်များကို ပေးခဲ့ပါသည်။
 - Stroz Friedberg ၏ **SIDR** နှင့် libyal ၏ `esedbexport` တို့သည် Windows Search အညွှန်း၏ လွတ်လပ်သော

@@ -22,6 +22,7 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | Arbeiten von Sootmark shell zu Compound Files und Jump Lists |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | VHDX-Disk-Images (`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) und [ntfs-core](https://github.com/SecurityRonin/ntfs-forensic), bereitgestellt mit [fuser](https://github.com/cberner/fuser) | Microsofts MS-VHDX |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | Registry | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | Unten genannte Forschung zum Registry-Format und zur Wiederherstellung |
@@ -37,6 +38,8 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 
 - [**Boreal**](https://github.com/vthib/boreal) von Vincent Thiberville ist die YARA-kompatible Rust-Engine, die in den Befehl `yara-scan` einkompiliert ist (MIT oder Apache-2.0; der Hinweis steht in `THIRD_PARTY_NOTICES/crates.txt`).
 - [**YARA Forge**](https://github.com/YARAHQ/yara-forge), von Florian Roth unter YARAHQ gepflegt, kuratiert die Regelpakete Core, Extended und Full, die `yara-scan` auf Anforderung herunterlädt. Die Regeln bleiben das Werk ihrer jeweiligen Autoren unter deren eigenen Lizenzen; Juntei speichert die heruntergeladene Quelle bei jedem Ergebnissatz.
+- [**Sigma**](https://github.com/SigmaHQ/sigma), von Florian Roth und Thomas Patzke entwickelt und von der SigmaHQ-Community gepflegt, ist das Regelformat von `parse-file iis --sigma` und `auto-parse --sigma`. Die mitgelieferten [IIS-Regeln](https://github.com/Yamato-Security/iis-sigma-rules), die Juntei mit Kumade teilt, enthalten SigmaHQ-Webserver-Regeln sowie angepasste Arbeiten von BLuef0x27, OffSeq, Lars Ostmann und Axon Consulting Services. Die [Quellen der IIS-Regeln](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) nennen jede einzelne. Ausgewertet werden sie, einschließlich Korrelationsregeln, von Yamato Securitys [Fork](https://github.com/Yamato-Security/sigma-rust) von Johannes Pohls [**sigma-rust**](https://github.com/jopohl/sigma-rust).
+- Omer Ben-Amrams [**evtx**](https://github.com/omerbenamram/evtx) liest die Ereignisprotokolle, aus denen die Änderungszeiten von `persistence-hunter` stammen, sowie die Datensätze in den Chunks, die `carve-evtx` wiederherstellt.
 
 - Maxim Suhanovs **regf-Spezifikation** und **yarp** prägten die Registry-Strukturen, das Wiedereinspielen von Transaktionsprotokollen
   und die Wiederherstellung gelöschter Datensätze; sein **dfir_ntfs** war die Referenz für INDX-Datensätze und
@@ -44,8 +47,8 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 - Harel Segevs **INDXRipper** ist eine weitere Referenz für das Carving von Dateinamen aus Index-Slack.
 - **dfir_ntfs**, Joakim Schichts **LogFileParser** und Stroz Friedbergs **ntfs-linker** prägten die
   Validierung und Interpretation von `$LogFile`; Velocidex' **go-ntfs** lieferte öffentliches NTFS-Testbeweismaterial.
-- Die Projekte von Joachim Metz / libyal – **libregf**, **libfsntfs**, **libscca**, **libfwsi** und
-  **libesedb** – bieten detaillierte Formatforschung und unabhängige Parsing-Referenzen.
+- Die Projekte von Joachim Metz / libyal – **libregf**, **libfsntfs**, **libscca**, **libfwsi**, **libesedb** und
+  **libpff** – bieten detaillierte Formatforschung und unabhängige Parsing-Referenzen.
 - Fox-ITs **dissect.esedb**, **dissect.ntfs** und **dissect.target** lieferten unabhängige Interpretationen von SRUM, UAL,
   `$Secure:$SDS`, SAM und Defender, die während der Validierung verwendet wurden.
 - **SIDR** von Stroz Friedberg und `esedbexport` von libyal waren die unabhängigen Lesarten des

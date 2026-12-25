@@ -21,6 +21,7 @@
 | Jump Lists | [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) | أعمال Sootmark shell حول الملفات المركبة وJump Lists |
 | ShimCache | [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) | [Security Ronin shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) |
 | Defender | [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) | [Sootmark defender](https://github.com/Sootmark/defender) |
+| Outlook | [ys-outlook-parser](https://github.com/Yamato-Security/ys-outlook-parser) | [Microsoft outlook-pst-rs](https://github.com/microsoft/outlook-pst-rs) |
 | صور أقراص VHDX ‏(`mount`, `auto-parse --vhdx`) | [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) (Security Ronin `vhdx-core`) و[ntfs-core](https://github.com/SecurityRonin/ntfs-forensic)، ويُقدَّم ذلك عبر [fuser](https://github.com/cberner/fuser) | مواصفة MS-VHDX من Microsoft |
 | E01 / Ex01 (`mount`, `auto-parse --e01`) | [ys-e01-parser](https://github.com/Yamato-Security/ys-e01-parser) | [ewf-image](https://github.com/ebrig/ewf-image) (Apache-2.0); [libewf](https://github.com/libyal/libewf) (EWF1/EWF2) |
 | سجل Windows | [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) | أبحاث تنسيق سجل Windows واستعادته المذكورة أدناه |
@@ -36,6 +37,8 @@
 
 - [**Boreal**](https://github.com/vthib/boreal)، من Vincent Thiberville، هو محرك Rust المتوافق مع YARA والمُضمَّن في الأمر `yara-scan` (ترخيص MIT أو Apache-2.0؛ وإشعاره في `THIRD_PARTY_NOTICES/crates.txt`).
 - [**YARA Forge**](https://github.com/YARAHQ/yara-forge)، الذي يصونه Florian Roth ضمن YARAHQ، ينسّق حزم القواعد Core وExtended وFull التي يُنزّلها `yara-scan` عند الطلب. وتبقى القواعد من عمل مؤلفيها وفق تراخيصهم الخاصة؛ ويحفظ Juntei المصدر المُنزَّل مع كل مجموعة نتائج.
+- [**Sigma**](https://github.com/SigmaHQ/sigma)، الذي أنشأه Florian Roth وThomas Patzke ويصونه مجتمع SigmaHQ، هو صيغة القواعد التي يستخدمها `parse-file iis --sigma` و`auto-parse --sigma`. وتضم [قواعد IIS](https://github.com/Yamato-Security/iis-sigma-rules) المضمّنة، المشتركة مع Kumade، قواعد خوادم الويب من SigmaHQ وأعمالًا مقتبسة من BLuef0x27 وOffSeq وLars Ostmann وAxon Consulting Services. وتنسب [مصادر قواعد IIS](https://github.com/Yamato-Security/juntei/blob/main/THIRD_PARTY_NOTICES/iis/README.md) كل قاعدة إلى مصدرها. ويقيّم هذه القواعد، بما فيها قواعد الارتباط، [الـ fork](https://github.com/Yamato-Security/sigma-rust) الذي تصونه Yamato Security من [**sigma-rust**](https://github.com/jopohl/sigma-rust) لـ Johannes Pohl.
+- تقرأ مكتبة [**evtx**](https://github.com/omerbenamram/evtx) لـ Omer Ben-Amram سجلات الأحداث التي تستند إليها أوقات التغيير في `persistence-hunter`، والسجلات الموجودة في الكتل التي يستعيدها `carve-evtx`.
 
 - أسهمت **مواصفة regf** وأداة **yarp** من Maxim Suhanov في بنى سجل Windows، وإعادة تشغيل سجلات
   المعاملات، واستعادة السجلات المحذوفة؛ وكانت أداته **dfir_ntfs** المرجع لسجلات INDX واستخراج
@@ -43,8 +46,8 @@
 - تُعد أداة **INDXRipper** من Harel Segev مرجعًا إضافيًا لاستخراج أسماء الملفات من المساحة الراكدة في الفهارس.
 - أسهمت **dfir_ntfs**، وأداة **LogFileParser** من Joakim Schicht، وأداة **ntfs-linker** من Stroz Friedberg
   في التحقق من `$LogFile` وتفسيره؛ وقدّمت مكتبة **go-ntfs** من Velocidex أدلة اختبار NTFS عامة.
-- توفر مشاريع Joachim Metz / libyal ‏**libregf** و**libfsntfs** و**libscca** و**libfwsi**
-  و**libesedb** أبحاثًا تفصيلية حول التنسيقات ومراجع تحليل مستقلة.
+- توفر مشاريع Joachim Metz / libyal ‏**libregf** و**libfsntfs** و**libscca** و**libfwsi** و**libesedb**
+  و**libpff** أبحاثًا تفصيلية حول التنسيقات ومراجع تحليل مستقلة.
 - قدّمت **dissect.esedb** و**dissect.ntfs** و**dissect.target** من Fox-IT تفسيرات مستقلة لـ SRUM وUAL
   و`$Secure:$SDS` وSAM وDefender استُخدمت أثناء التحقق.
 - كانت أداة **SIDR** من Stroz Friedberg وأداة `esedbexport` من libyal القراءتين المستقلتين لفهرس Windows Search،
