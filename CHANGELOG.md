@@ -24,6 +24,7 @@
 **Dependencies:**
 
 - Update quick-xml to 0.43, the other compatible Rust crates and the third-party notices.
+- Update the IIS rules to [iis-sigma-rules 1.0.1](https://github.com/Yamato-Security/iis-sigma-rules/blob/v1.0.1/CHANGELOG.md), which renames the broad NemesIIS URI alert to `IIS Path Traversal or Suspicious ASP.NET URI`. Its rule ID, severity and matching logic are unchanged.
 
 ## 1.4.0 [2026/12/19] - Arashi Release
 
