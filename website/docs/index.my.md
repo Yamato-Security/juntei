@@ -14,6 +14,8 @@ cross-platform parser ဖြစ်သည်။ ၎င်းသည် စုဆ�
 record များအဖြစ် ပြောင်းလဲပေးပြီး စုံစမ်းစစ်ဆေးသူတစ်ဦး မှားယွင်းသော ကောက်ချက်များကို ရှောင်ရှားရန် လိုအပ်သည့် အခြေအနေကို ထိန်းသိမ်းထားသည်။
 </p>
 
+[**အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး**](overview/supported-evidence.md#individual-artifacts)
+
 <div class="jt-cta" markdown>
 [ဤနေရာမှ စတင်ပါ :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }
 [အထောက်အထားများကို လေ့လာပါ :material-archive-search:](artifacts/index.md){ .md-button }

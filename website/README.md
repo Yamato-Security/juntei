@@ -26,6 +26,17 @@ translations were machine-assisted; corrections from speakers of each language a
 `README-Japanese.md` is the Japanese version of the repository README. Its language links point
 back to the English README and to the Japanese documentation.
 
+## Updating the artifact inventory
+
+[The shared inventory](artifact-inventory.md) supplies the table rows for every language
+on the Supported Evidence page. Keep one row per family and one inline code span per individual
+artifact. A family may have multiple commands, as Windows Search does. Use the same guide URL
+for all commands in that family.
+
+When adding a parser, update the command list, the supported evidence table and both READMEs.
+Update the totals on the home page, artifact guide, automatic parsing guide and supported
+evidence page in each language. Run the translation check below to compare the links and counts.
+
 ## Preview locally
 
 ```bash

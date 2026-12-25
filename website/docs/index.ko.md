@@ -14,6 +14,8 @@ hide:
 피하는 데 필요한 컨텍스트를 보존합니다.
 </p>
 
+[**59개 범주에 속하는 아티팩트 264종**](overview/supported-evidence.md#individual-artifacts)
+
 <div class="jt-cta" markdown>
 [여기에서 시작 :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }
 [아티팩트 알아보기 :material-archive-search:](artifacts/index.md){ .md-button }

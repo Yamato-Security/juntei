@@ -1,5 +1,7 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
+[**264 أثرًا رقميًا ضمن 59 فئة**](../overview/supported-evidence.md#individual-artifacts)
+
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
 يعنيه كل مصدر.
@@ -27,6 +29,7 @@
 | ما مواقع الويب التي زارها المستخدم، وماذا نزّل؟ | [متصفحات الويب](browser.md)، [Internet Explorer وEdge القديم](webcache.md) | سجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN، وDefender، وSRUM |
 | ماذا نزّل `certutil` أو Windows عبر عنوان URL، وهل لا يزال الملف في ذاكرة التخزين المؤقت؟ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)، وأحداث إنشاء العمليات، وسجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN |
 | مع من تبادل المستخدم رسائل البريد الإلكتروني، وماذا أُرفق بها؟ | [Outlook](outlook.md) | سجلات خادم البريد وبوابة البريد، و`$MFT` ودفتر يومية USN، وDefender، وLNK وJump Lists |
+| ما طلبات الويب التي وصلت إلى IIS وأيّها رفضها HTTP.sys؟ | [سجلات IIS W3C وHTTPERR](../commands/execution.md#parse-file-iis) | سجلات تطبيقات الويب وأحداث إنشاء العمليات |
 | ما العملاء والحسابات التي استخدمت هذا الخادم، وفي أي أيام؟ | [تسجيل وصول المستخدمين (UAL)](ual.md) | سجلات أحداث Security، وسجلات SMB وRDP، وسجلات الجدار الناري |
 | من اتصل عبر AnyDesk أو TeamViewer أو Splashtop أو RustDesk أو Atera أو ScreenConnect، ومن أين، وما الذي نقله أو شغّله؟ | [سجلات أدوات الوصول عن بُعد](remote-access-logs.md) | أحداث إنشاء الخدمات وتسجيل الدخول، و[Prefetch](prefetch.md)، و[Amcache](amcache.md)، وسجلات الجدار الناري والوكيل (proxy) |
 | ماذا رأى المستخدم على أجهزة الكمبيوتر التي وصل إليها عبر سطح المكتب البعيد؟ | [ذاكرة التخزين المؤقت لصور RDP النقطية](rdp-cache.md) | [الوصول عن بُعد (جهة المستخدم)](remote-access.md)، و[Jump Lists](jump-lists.md)، وأحداث تسجيل الدخول على أجهزة الكمبيوتر البعيدة، و[UAL](ual.md) |

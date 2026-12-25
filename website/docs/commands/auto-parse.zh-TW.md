@@ -158,6 +158,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
+[**59 類，共 264 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
 `parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum` 與 `parse-file prefetch`：
@@ -201,6 +203,13 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 開機設定（BCD 與 BCD-Template）
 - 網路設定檔、介面、共用、連接埠 Proxy 與路由
 - LSA 機密資訊的名稱與時間，以及使用中的快取網域登入（不會解密任何內容）
+- [程式相容性助理記錄檔](../artifacts/pca.md)
+- [PowerShell 歷程記錄](../artifacts/powershell-history.md)、[PowerShell 文字記錄](../artifacts/powershell-transcripts.md)、[Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [IIS W3C 與 HTTPERR 記錄檔](execution.md#parse-file-iis)
+- [Defender 防護記錄檔](../artifacts/defender-logs.md)
+- [應用程式相容性](../artifacts/appcompat.md)、[FeatureUsage、RecentApps 與工作列釘選項目](../artifacts/featureusage.md)、[應用程式歷程](../artifacts/app-history.md)
+- [最近使用（MRU）清單](../artifacts/mru.md)、[Microsoft Office](../artifacts/office.md)、[安全性設定](../artifacts/security-settings.md)
 
 Persistence Hunter 會保留所有嚴重性等級（`--min-severity info`），包括部分符合允許清單的項目。
 `LOW` 是一種需要調查的分類；缺少簽章中繼資料時，惡意命令也可能被歸為此類。

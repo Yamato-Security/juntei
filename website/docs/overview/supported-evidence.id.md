@@ -1,5 +1,7 @@
 # Sumber bukti yang didukung { #supported-evidence }
 
+[**264 artefak dalam 59 kelompok**](#individual-artifacts)
+
 | Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
 |---|---|---|---|
 | Amcache | `parse-registry amcache` | Inventaris berkas, path, SHA-1, metadata PE, perangkat | Keberadaan bukan eksekusi; penerbit bukan validasi tanda tangan |
@@ -11,11 +13,10 @@
 | Indeks direktori `$I30` | `parse-ntfs i30` | Berkas dalam sebuah direktori; nama, waktu, dan ukuran berkas yang mungkin telah dihapus atau diganti namanya yang tertinggal di slack indeks | Slack bersifat parsial dan tidak menyatakan apa pun tentang kapan sebuah entri dihapus |
 | Sektor boot NTFS `$Boot` | `parse-ntfs boot` | Nomor seri volume yang dicatat oleh LNK, Jump Lists, dan Prefetch; geometri dan lokasi `$MFT`; hash boot code untuk dibandingkan antar-host | Nomor seri dapat diubah atau berulang; boot code yang berbeda adalah petunjuk, bukan bukti adanya bootkit |
 | Deskriptor keamanan NTFS `$Secure:$SDS` | `parse-ntfs secure-sds` | Pemilik dan ACL berkas, berdasarkan `SID` milik `$MFT`; NULL DACL dan ACL yang permisif | Pemilik dapat diubah; ACL menyatakan siapa yang boleh mengakses, bukan siapa yang benar-benar mengakses |
-| Image disk VHDX | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dari stream NTFS bernama, `auto-parse` hanya mengekstrak indeks direktori (`$I30`); alternate data stream seperti `Zone.Identifier` tidak |
-| Image disk E01 / Ex01 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dari stream NTFS bernama, `auto-parse` hanya mengekstrak indeks direktori (`$I30`); alternate data stream seperti `Zone.Identifier` tidak |
 | SRUM | `parse-ese srum` | Penggunaan jaringan dan sumber daya per aplikasi/pengguna | Biasanya teragregasi; bukan bukti tingkat paket atau tujuan |
 | Pencatatan Akses Pengguna (UAL) | `parse-ese ual` | Alamat klien dan akun mana yang menggunakan role Windows Server (share berkas, Active Directory, DHCP, IIS), dan pada hari apa saja | Permintaan dihitung per hari, tidak dicatat satu per satu; alamatnya bisa berupa NAT atau proxy; `Current.mdb` yang dirty kehilangan perubahan terbarunya |
 | Internet Explorer dan Edge lama (WebCache) | `parse-ese webcache` | Halaman yang dikunjungi dan berkas lokal yang dibuka di File Explorer, berkas yang diunduh dan asalnya, cookie, berkas cache beserta header HTTP-nya | Entri riwayat adalah sebuah URL dengan kunjungan terakhirnya, bukan setiap kunjungan; entri terhapus tidak dipulihkan; database yang dirty kehilangan perubahan terbarunya |
+| [Log IIS W3C dan HTTPERR](../commands/execution.md#parse-file-iis) | `parse-file iis` | Permintaan web, kode status, kesalahan HTTP.sys, dan kecocokan Sigma opsional | HTTP.sys dapat menolak permintaan sebelum mencapai IIS. Kecocokan saja tidak membuktikan serangan berhasil. |
 | Indeks Windows Search | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 dan yang lebih baru) | Setiap berkas, folder, e-mail, dan halaman web yang dibaca pengindeks, beserta path, ukuran, pemilik, waktu berkas, waktu pengindeksan, judul, penulis, cuplikan teks, dan nama komputernya; item yang dihapus sejak perayapan terakhir | Waktunya adalah salinan yang diambil pengindeks; indeks menunjukkan bahwa pengindeks membaca sebuah item, bukan bahwa pengguna membukanya; `Windows.edb` yang dirty kehilangan perubahan di log transaksinya, dan database SQLite yang dikumpulkan tanpa berkas `-wal`-nya kehilangan perubahan terbarunya |
 | Browser web (berbasis Chromium dan Firefox) | `parse-sqlite browser` | Halaman yang dikunjungi dan caranya, berkas yang diunduh dan asalnya, cookie, nilai yang diketik di formulir web; kunjungan, unduhan, dan entri formulir yang terhapus dipulihkan | Sebuah kunjungan bisa berupa redirect, frame, atau halaman yang dibuka program lain; nilai cookie Chromium terenkripsi; entri terhapus hilang setelah browser mengisinya dengan nol atau melakukan checkpoint |
 | Linimasa Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Aplikasi dan berkas yang dibuka pengguna, berapa lama aplikasi digunakan, penyalinan dan penempelan serta teks clipboard yang disinkronkan, per akun; unggahan tertunda dan aktivitas terhapus dipulihkan | Sebuah aktivitas dapat disinkronkan dari perangkat lain milik akun; hanya aplikasi yang melaporkan aktivitas yang menyebutkan berkas yang dibukanya; catatan kedaluwarsa setelah sekitar 30 hari (7 hari untuk penyalinan dan penempelan) |
@@ -58,11 +59,29 @@
 | SAM | `parse-registry sam` | Akun lokal, flag, RID, metadata logon/kata sandi | Hanya akun lokal; nilai last-logon bukan riwayat logon yang lengkap |
 | Rahasia LSA | `parse-registry lsa-secrets` | Rahasia apa yang disimpan LSA (autologon, akun layanan, akun mesin) dan kapan ditetapkan; logon domain yang di-cache yang sedang digunakan | Hanya nama dan waktu, tidak ada yang didekripsi; `DefaultPassword` ada meskipun tanpa autologon |
 | Kebijakan audit | `parse-registry auditpol` | Peristiwa keamanan mana yang diatur untuk dicatat oleh sistem, dan dengan demikian ketiadaan peristiwa mana yang tidak bermakna apa-apa | Kebijakan pada saat hive terakhir ditulis; perubahan dicatat oleh event 4719 |
+| [Kebijakan Grup di Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPO, tautan, izin, dan cakupan pada pengontrol domain | Tautan tidak membuktikan komputer menerapkan kebijakan. Bandingkan dengan registri dan berkas kebijakan yang disimpan dalam cache komputer tersebut. |
 | Berkas Kebijakan Grup | `parse-file group-policy` | Kebijakan lokal, templat dalam cache, pengaturan registri, templat keamanan, preferensi, dan pendaftaran skrip | Windows dapat menyimpan tautan meski cache lokal tidak lengkap. Pendaftaran skrip saja tidak membuktikan bahwa skrip dijalankan. |
 | Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
+## 264 artefak dalam 59 kelompok { #individual-artifacts }
+
+Setiap entri mewakili jenis berkas, artefak registri, atau kumpulan rekaman basis data yang berbeda. BAM dan DAM dihitung terpisah. Versi ESE dan SQLite dari Windows Search masuk satu kelompok. Salinan, rotasi log, berkas pemulihan, citra disk, dan aturan deteksi tidak menambah jumlah artefak.
+
+<div class="artifact-inventory" markdown>
+
+| Perintah | Jumlah | Artefak |
+|---|---:|---|
+--8<-- "artifact-inventory.md"
+
+</div>
+
 ## Jenis hasil pengumpulan { #collection-types }
+
+| Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
+|---|---|---|---|
+| Image disk VHDX | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dari stream NTFS bernama, `auto-parse` hanya mengekstrak indeks direktori (`$I30`); alternate data stream seperti `Zone.Identifier` tidak |
+| Image disk E01 / Ex01 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dari stream NTFS bernama, `auto-parse` hanya mengekstrak indeks direktori (`$I30`); alternate data stream seperti `Zone.Identifier` tidak |
 
 Juntei menerima satu artefak dengan `-f` atau menelusuri hasil pengumpulan secara rekursif dengan `-d`.
 Mode direktori dirancang untuk tata letak triage umum di mana setiap host berisi path seperti

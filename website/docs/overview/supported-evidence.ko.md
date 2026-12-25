@@ -1,5 +1,7 @@
 # 지원하는 증거 유형 { #supported-evidence }
 
+[**59개 범주에 속하는 아티팩트 264종**](#individual-artifacts)
+
 | 증거 출처 | Juntei 명령어 | 가장 유용한 용도 | 중요한 제한 사항 |
 |---|---|---|---|
 | Amcache | `parse-registry amcache` | 파일 인벤토리, 경로, SHA-1, PE 메타데이터, 장치 | 존재는 실행이 아니며, 게시자는 서명 검증이 아님 |
@@ -11,11 +13,10 @@
 | 디렉터리 인덱스 `$I30` | `parse-ntfs i30` | 디렉터리 내 파일, 인덱스 슬랙에 남아 있는 삭제되었거나 이름이 변경되었을 수 있는 파일의 이름, 시간, 크기 | 슬랙은 부분적이며 엔트리가 언제 제거되었는지 알려 주지 않음 |
 | NTFS 부트 섹터 `$Boot` | `parse-ntfs boot` | LNK, Jump Lists, Prefetch가 기록하는 볼륨 일련 번호, 지오메트리와 `$MFT` 위치, 호스트 간 비교를 위한 부트 코드 해시 | 일련 번호는 변경되거나 중복될 수 있음, 부트 코드가 다른 것은 단서이지 부트킷의 증명이 아님 |
 | NTFS 보안 설명자 `$Secure:$SDS` | `parse-ntfs secure-sds` | `$MFT`의 `SID`에 따른 파일의 소유자와 ACL, NULL DACL과 허용 범위가 넓은 ACL | 소유자는 변경될 수 있음, ACL은 누가 액세스할 수 있는지를 나타낼 뿐 누가 액세스했는지가 아님 |
-| VHDX 디스크 이미지 | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; 명명된 NTFS 스트림 중 `auto-parse`는 디렉터리 인덱스(`$I30`)만 추출하며 `Zone.Identifier` 같은 대체 데이터 스트림은 추출하지 않음 |
-| E01 / Ex01 디스크 이미지 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; 명명된 NTFS 스트림 중 `auto-parse`는 디렉터리 인덱스(`$I30`)만 추출하며 `Zone.Identifier` 같은 대체 데이터 스트림은 추출하지 않음 |
 | SRUM | `parse-ese srum` | 앱/사용자별 네트워크 및 리소스 사용량 | 보통 집계된 값이며, 패킷이나 목적지 수준의 증명이 아님 |
 | 사용자 액세스 로깅 (UAL) | `parse-ese ual` | 어떤 클라이언트 주소와 계정이 Windows Server의 역할(파일 공유, Active Directory, DHCP, IIS)을 어느 날에 사용했는지 | 요청은 하나씩 기록되지 않고 날짜별로 집계됨, 주소가 NAT나 프록시일 수 있음, 더티 상태의 `Current.mdb`에는 최신 변경 사항이 빠져 있음 |
 | Internet Explorer와 레거시 Edge(WebCache) | `parse-ese webcache` | 방문한 페이지와 파일 탐색기에서 연 로컬 파일, 다운로드한 파일과 그 출처, 쿠키, HTTP 헤더가 포함된 캐시된 파일 | 방문 기록 항목은 각 방문이 아니라 마지막 방문이 기록된 URL임, 삭제된 항목은 복구되지 않음, 더티 상태의 데이터베이스에는 최신 변경 사항이 빠져 있음 |
+| [IIS W3C 및 HTTPERR 로그](../commands/execution.md#parse-file-iis) | `parse-file iis` | 웹 요청, 상태 코드, HTTP.sys 오류 및 선택적 Sigma 규칙 일치 결과 | HTTP.sys가 요청이 IIS에 도달하기 전에 거부할 수 있습니다. 규칙 일치만으로 공격 성공을 입증할 수 없습니다. |
 | Windows Search 색인 | `parse-ese windows-search`(`Windows.edb`), `parse-sqlite windows-search`(`Windows.db`, Windows 11 22H2 이후) | 인덱서가 읽은 모든 파일, 폴더, 이메일, 웹 페이지와 그 경로, 크기, 소유자, 파일 시간, 색인된 시간, 제목, 작성자, 텍스트 발췌, 컴퓨터 이름. 마지막 크롤 이후 삭제된 항목 | 시간은 인덱서가 복사한 값임, 색인은 인덱서가 항목을 읽었음을 보여 줄 뿐 사용자가 열었음을 보여 주지 않음, 더티 상태의 `Windows.edb`에는 트랜잭션 로그에 있는 변경 사항이 빠져 있음, `-wal` 파일 없이 수집한 SQLite 데이터베이스에는 최신 변경 사항이 빠져 있음 |
 | 웹 브라우저(Chromium 및 Firefox 기반) | `parse-sqlite browser` | 방문한 페이지와 방문 경위, 다운로드한 파일과 그 출처, 쿠키, 웹 양식에 입력한 값. 삭제된 방문, 다운로드 및 양식 항목의 복구 | 방문은 리디렉션, 프레임 또는 다른 프로그램이 연 페이지일 수 있음, Chromium의 쿠키 값은 암호화되어 있음, 브라우저가 0으로 덮어쓰거나 체크포인트를 수행하면 삭제된 항목은 사라짐 |
 | Windows 타임라인(`ActivitiesCache.db`) | `parse-sqlite activities-cache` | 계정별로 사용자가 연 애플리케이션과 파일, 애플리케이션을 사용한 시간, 복사와 붙여넣기, 동기화된 클립보드 텍스트. 업로드 대기 중인 작업과 삭제된 활동의 복구 | 활동이 계정의 다른 장치에서 동기화된 것일 수 있음, 활동을 보고하는 애플리케이션만 여는 파일의 이름을 남김, 레코드는 약 30일(복사와 붙여넣기는 7일) 후 만료됨 |
@@ -58,11 +59,29 @@
 | SAM | `parse-registry sam` | 로컬 계정, 플래그, RID, 로그온/암호 메타데이터 | 로컬 계정만 해당, 마지막 로그온 값은 완전한 로그온 기록이 아님 |
 | LSA 비밀 정보 | `parse-registry lsa-secrets` | LSA가 보유한 비밀 정보(자동 로그온, 서비스 계정, 컴퓨터 계정)와 설정 시점, 사용 중인 캐시된 도메인 로그온 | 이름과 시간만 제공하며 아무것도 복호화하지 않음, `DefaultPassword`는 자동 로그온 없이도 존재함 |
 | 감사 정책 | `parse-registry auditpol` | 시스템이 기록하도록 설정된 보안 이벤트, 따라서 이벤트가 없어도 아무것도 의미하지 않는 경우 | 하이브가 마지막으로 기록된 시점의 정책임, 변경 사항은 이벤트 4719로 기록됨 |
+| [Active Directory 그룹 정책](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | 도메인 컨트롤러의 GPO, 링크, 권한 및 적용 범위 | 링크만으로 컴퓨터가 정책을 적용했다고 볼 수 없습니다. 엔드포인트의 레지스트리와 캐시된 정책 파일을 대조하세요. |
 | 그룹 정책 파일 | `parse-file group-policy` | 로컬 정책, 캐시된 템플릿, 레지스트리 설정, 보안 템플릿, 기본 설정 및 스크립트 등록 정보 | 로컬 캐시가 불완전해도 Windows에 링크가 남을 수 있습니다. 스크립트 등록만으로는 실행을 입증할 수 없습니다. |
 | 레지스트리의 그룹 정책 상태 | `parse-registry group-policy` | 컴퓨터 및 사용자별 정책 링크, 정책 목록, 처리 기록, 도메인 컨트롤러 및 처리 시각 | 레지스트리 흔적만 남은 경우 일부 파일을 수집하지 못했거나 캐시가 갱신되었을 수 있습니다. 실행 사실을 보고하기 전에 해당 호스트에서 프로세스 생성 이벤트를 확인합니다. |
 | 시스템 정보 | `parse-registry system-info` | 컴퓨터 및 도메인 이름, Windows 버전과 설치 날짜, 표준 시간대, 마지막 종료, 마지막 사용자, 프로필, SID | 수집 시점의 구성임, `InstallDate`는 기능 업그레이드 시 바뀌며 Windows 11은 자신을 Windows 10으로 표시함 |
 
+## 59개 범주에 속하는 아티팩트 264종 { #individual-artifacts }
+
+서로 다른 파일 유형, 레지스트리 아티팩트, 데이터베이스 레코드 집합을 기준으로 집계합니다. BAM과 DAM은 각각 집계합니다. Windows Search의 ESE 버전과 SQLite 버전은 한 범주로 묶습니다. 복사본, 순환 로그, 복구용 파일, 디스크 이미지 및 탐지 규칙은 별도로 세지 않습니다.
+
+<div class="artifact-inventory" markdown>
+
+| 명령 | 개수 | 아티팩트 |
+|---|---:|---|
+--8<-- "artifact-inventory.md"
+
+</div>
+
 ## 수집 유형 { #collection-types }
+
+| 증거 출처 | Juntei 명령어 | 가장 유용한 용도 | 중요한 제한 사항 |
+|---|---|---|---|
+| VHDX 디스크 이미지 | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; 명명된 NTFS 스트림 중 `auto-parse`는 디렉터리 인덱스(`$I30`)만 추출하며 `Zone.Identifier` 같은 대체 데이터 스트림은 추출하지 않음 |
+| E01 / Ex01 디스크 이미지 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; 명명된 NTFS 스트림 중 `auto-parse`는 디렉터리 인덱스(`$I30`)만 추출하며 `Zone.Identifier` 같은 대체 데이터 스트림은 추출하지 않음 |
 
 Juntei는 `-f`로 단일 아티팩트를 받거나 `-d`로 수집본을 재귀적으로 검색합니다. 디렉터리 모드는 각 호스트에
 `C/Windows/System32/config/SYSTEM`이나 `C/Users/alice/NTUSER.DAT` 같은 경로가 들어 있는 일반적인 트리아지

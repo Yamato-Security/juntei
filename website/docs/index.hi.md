@@ -14,6 +14,8 @@ hide:
 records में बदलता है, और वह संदर्भ सुरक्षित रखता है जिसकी जाँचकर्ता को ग़लत निष्कर्षों से बचने के लिए आवश्यकता होती है।
 </p>
 
+[**59 समूहों में 264 अलग-अलग आर्टिफ़ैक्ट**](overview/supported-evidence.md#individual-artifacts)
+
 <div class="jt-cta" markdown>
 [यहाँ से शुरू करें :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }
 [आर्टिफ़ैक्ट समझें :material-archive-search:](artifacts/index.md){ .md-button }

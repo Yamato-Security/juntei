@@ -160,6 +160,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## Парсери, які вона запускає { #parsers-it-runs }
 
+[**264 окремі артефакти у 59 групах**](../overview/supported-evidence.md#individual-artifacts)
+
 Збій одного парсера не зупиняє інші. `auto-parse` запускає ці завдання для кожного виявленого
 комп'ютера. Завдання використовують ті самі згруповані за джерелом команди, що й ручний аналіз, як-от
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` і `parse-file prefetch`:
@@ -205,6 +207,13 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - конфігурація завантаження (BCD і BCD-Template)
 - мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути
 - імена та час секретів LSA, а також кешовані доменні входи, що використовуються (нічого не розшифровується)
+- [Журнали помічника із сумісності програм](../artifacts/pca.md)
+- [Історія PowerShell](../artifacts/powershell-history.md), [Транскрипти PowerShell](../artifacts/powershell-transcripts.md), [Історія оболонок Unix і REPL](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [Журнали IIS W3C та HTTPERR](execution.md#parse-file-iis)
+- [Журнали захисту Defender](../artifacts/defender-logs.md)
+- [Сумісність програм](../artifacts/appcompat.md), [FeatureUsage, RecentApps і закріплені на панелі завдань елементи](../artifacts/featureusage.md), [Історія програм](../artifacts/app-history.md)
+- [Списки MRU](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Параметри безпеки](../artifacts/security-settings.md)
 
 Persistence Hunter зберігає всі рівні серйозності (`--min-severity info`), включно з частковими збігами з дозволами.
 `LOW` — це класифікація для перевірки; відсутні метадані підпису можуть спричинити її і для шкідливих

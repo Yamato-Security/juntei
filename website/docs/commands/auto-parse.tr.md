@@ -163,6 +163,8 @@ sonuçlarında bulunur.
 
 ## Çalıştırdığı ayrıştırıcılar { #parsers-it-runs }
 
+[**59 ailede 264 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+
 Bir ayrıştırıcının başarısız olması diğerlerini durdurmaz. `auto-parse`, keşfedilen her bilgisayar
 için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`
 ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre gruplanmış komutları kullanır:
@@ -210,6 +212,13 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar
 - LSA sırlarının adları ve zamanları ile kullanımdaki önbelleğe alınmış etki alanı oturum açmaları
   (hiçbir şeyin şifresi çözülmez)
+- [Program Uyumluluk Yardımcısı Günlükleri](../artifacts/pca.md)
+- [PowerShell geçmişi](../artifacts/powershell-history.md), [PowerShell transkriptleri](../artifacts/powershell-transcripts.md), [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [IIS W3C ve HTTPERR günlükleri](execution.md#parse-file-iis)
+- [Defender Koruma Günlükleri](../artifacts/defender-logs.md)
+- [Uygulama Uyumluluğu](../artifacts/appcompat.md), [FeatureUsage, RecentApps ve Görev Çubuğuna Sabitlenmiş Öğeler](../artifacts/featureusage.md), [Uygulama Geçmişi](../artifacts/app-history.md)
+- [En Son Kullanılan (MRU) Listeleri](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Güvenlik Ayarları](../artifacts/security-settings.md)
 
 Persistence Hunter, kısmi izin eşleşmeleri dahil her önem düzeyini korur (`--min-severity info`).
 `LOW`, incelenmesi gereken bir sınıflandırmadır; eksik imza meta verileri kötü amaçlı komutlar için de

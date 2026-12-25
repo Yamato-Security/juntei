@@ -160,6 +160,8 @@ La configuration du fuseau horaire des systèmes collectés est disponible dans 
 
 ## Parseurs exécutés { #parsers-it-runs }
 
+[**264 artefacts répartis en 59 familles**](../overview/supported-evidence.md#individual-artifacts)
+
 L'échec d'un parseur n'arrête pas les autres. `auto-parse` exécute ces tâches pour chaque ordinateur
 découvert. Les tâches utilisent les mêmes commandes regroupées par source que l'analyse manuelle, telles que
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` et `parse-file prefetch` :
@@ -206,6 +208,13 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 - configuration de démarrage (BCD et BCD-Template)
 - profils réseau, interfaces, partages, proxys de ports et routes
 - noms et horodatages des secrets LSA, et ouvertures de session de domaine mises en cache en cours d'utilisation (rien n'est déchiffré)
+- [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md)
+- [Historique PowerShell](../artifacts/powershell-history.md), [Transcriptions PowerShell](../artifacts/powershell-transcripts.md), [Historique des shells Unix et des REPL](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [Journaux W3C d’IIS et HTTPERR](execution.md#parse-file-iis)
+- [Journaux de protection Defender](../artifacts/defender-logs.md)
+- [Compatibilité des applications](../artifacts/appcompat.md), [FeatureUsage, RecentApps et éléments épinglés de la barre des tâches](../artifacts/featureusage.md), [Historique des applications](../artifacts/app-history.md)
+- [Listes MRU (éléments récemment utilisés)](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Paramètres de sécurité](../artifacts/security-settings.md)
 
 Persistence Hunter conserve toutes les sévérités (`--min-severity info`), y compris les correspondances partielles d'autorisation.
 `LOW` est une classification à examiner ; l'absence de métadonnées de signature peut également la produire pour des commandes

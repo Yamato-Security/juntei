@@ -1,5 +1,7 @@
 # 아티팩트 가이드 { #artifact-guide }
 
+[**59개 범주에 속하는 아티팩트 264종**](../overview/supported-evidence.md#individual-artifacts)
+
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을
 의미하는지는 여전히 조사자가 해석해야 합니다.
@@ -27,6 +29,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | 사용자가 어떤 웹사이트를 방문했고, 무엇을 다운로드했는가? | [웹 브라우저](browser.md), [Internet Explorer와 레거시 Edge](webcache.md) | 프록시 및 DNS 로그, `$MFT` 및 USN 저널, Defender, SRUM |
 | `certutil`이나 Windows가 URL로 무엇을 다운로드했고, 그 파일이 아직 캐시에 남아 있는가? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), 프로세스 생성 이벤트, 프록시 및 DNS 로그, `$MFT` 및 USN 저널 |
 | 사용자가 누구와 이메일을 주고받았고, 무엇이 첨부되었는가? | [Outlook](outlook.md) | 메일 서버 및 게이트웨이 로그, `$MFT` 및 USN 저널, Defender, LNK 및 Jump Lists |
+| 어떤 웹 요청이 IIS에 도달했고 어떤 요청을 HTTP.sys가 거부했나요? | [IIS W3C 및 HTTPERR 로그](../commands/execution.md#parse-file-iis) | 웹 애플리케이션 로그 및 프로세스 생성 이벤트 |
 | 어떤 클라이언트와 계정이 어느 날에 이 서버를 사용했는가? | [사용자 액세스 로깅 (UAL)](ual.md) | Security 이벤트 로그, SMB 및 RDP 로그, 방화벽 로그 |
 | 누가 AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 또는 ScreenConnect로 어디에서 연결했으며, 무엇을 전송하거나 실행했습니까? | [원격 액세스 도구 로그](remote-access-logs.md) | 서비스 생성 및 로그온 이벤트, [Prefetch](prefetch.md), [Amcache](amcache.md), 방화벽 및 프록시 로그 |
 | 사용자가 원격 데스크톱으로 접속한 컴퓨터에서 무엇을 보았는가? | [RDP 비트맵 캐시](rdp-cache.md) | [원격 액세스 (사용자 측)](remote-access.md), [Jump Lists](jump-lists.md), 원격 컴퓨터의 로그온 이벤트 및 [UAL](ual.md) |

@@ -183,6 +183,8 @@ Collected systems' time-zone configuration is available in the
 
 ## Parsers it runs
 
+[**264 individual artifacts in 59 families**](../overview/supported-evidence.md#individual-artifacts)
+
 One parser failing does not stop the others. `auto-parse` runs these jobs for every discovered
 computer. Jobs use the same source-grouped commands as manual parsing, such as
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, and `parse-file prefetch`:
@@ -230,6 +232,13 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - boot configuration (BCD and BCD-Template)
 - network profiles, interfaces, shares, port proxies and routes
 - LSA secrets' names and times, and cached domain logons in use (nothing is decrypted)
+- [Program Compatibility Assistant Logs](../artifacts/pca.md)
+- [PowerShell History](../artifacts/powershell-history.md), [PowerShell Transcripts](../artifacts/powershell-transcripts.md), [Unix Shell and REPL History](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [IIS W3C and HTTPERR logs](execution.md#parse-file-iis)
+- [Defender Protection Logs](../artifacts/defender-logs.md)
+- [Application Compatibility](../artifacts/appcompat.md), [FeatureUsage, RecentApps and Taskbar Pins](../artifacts/featureusage.md), [Application History](../artifacts/app-history.md)
+- [Most-Recently-Used Lists](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Security Settings](../artifacts/security-settings.md)
 
 Persistence Hunter retains every severity (`--min-severity info`), including partial allow matches.
 `LOW` is a classification to investigate; missing signature metadata can produce it for malicious

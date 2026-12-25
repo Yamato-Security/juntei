@@ -1,5 +1,7 @@
 # Supported Evidence
 
+[**264 individual artifacts in 59 families**](#individual-artifacts)
+
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
 | Amcache | `parse-registry amcache` | File inventory, paths, SHA-1, PE metadata, devices | Presence is not execution; publisher is not signature validation |
@@ -11,11 +13,10 @@
 | Directory indexes `$I30` | `parse-ntfs i30` | Files in a directory; names, times, and sizes of possible deleted or renamed files left in index slack | Slack is partial and says nothing about when an entry was removed |
 | NTFS boot sector `$Boot` | `parse-ntfs boot` | The volume serial number LNK, Jump Lists and Prefetch record; geometry and `$MFT` location; boot code hash to compare across hosts | Serial numbers can be changed or repeated; a differing boot code is a lead, not proof of a bootkit |
 | NTFS security descriptors `$Secure:$SDS` | `parse-ntfs secure-sds` | Owners and ACLs of files, by the `$MFT`'s `SID`; NULL DACLs and permissive ACLs | Owners can be changed; ACLs say who may access, not who did |
-| VHDX disk images | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows, temporary files; `mount`: Linux/FUSE. Of the named NTFS streams, `auto-parse` extracts only the directory indexes (`$I30`); alternate data streams such as `Zone.Identifier` are not extracted |
-| E01 / Ex01 disk images | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows, temporary files; `mount`: Linux/FUSE. Of the named NTFS streams, `auto-parse` extracts only the directory indexes (`$I30`); alternate data streams such as `Zone.Identifier` are not extracted |
 | SRUM | `parse-ese srum` | Per-app/user network and resource use | Usually aggregated; not packet or destination-level proof |
 | User Access Logging (UAL) | `parse-ese ual` | Which client addresses and accounts used a Windows Server's roles (file shares, Active Directory, DHCP, IIS), and on which days | Requests are counted per day, not logged one by one; the address can be a NAT or proxy; a dirty `Current.mdb` misses its newest changes |
 | Internet Explorer and legacy Edge (WebCache) | `parse-ese webcache` | Pages visited and local files opened in File Explorer, files downloaded and from where, cookies, cached files with their HTTP headers | A history entry is a URL with its last visit, not each visit; deleted entries are not recovered; a dirty database misses its newest changes |
+| [IIS W3C and HTTPERR logs](../commands/execution.md#parse-file-iis) | `parse-file iis` | Web requests, status codes, HTTP.sys errors and optional Sigma matches | HTTP.sys can reject a request before it reaches IIS. A match alone does not prove the attack succeeded. |
 | Windows Search index | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 and later) | Every file, folder, e-mail and web page the indexer read, with its path, size, owner, file times, the time it was indexed, title, author, a text extract and the computer name; items deleted since the last crawl | The times are copies the indexer took; the index shows that the indexer read an item, not that a user opened it; a dirty `Windows.edb` misses the changes in its transaction logs, and an SQLite database collected without its `-wal` file misses its newest changes |
 | Web browsers (Chromium- and Firefox-based) | `parse-sqlite browser` | Pages visited and how, files downloaded and from where, cookies, values typed in web forms; deleted visits, downloads and form entries recovered | A visit can be a redirect, a frame or a page another program opened; Chromium cookie values are encrypted; deleted entries are gone once the browser zeroes or checkpoints them |
 | Windows Timeline (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Applications and files a user opened, how long applications were in use, copies and pastes and synchronized clipboard text, per account; pending uploads and deleted activities recovered | An activity can be synchronized from another device of the account; only applications that report activities name the files they open; records expire after about 30 days (7 for copies and pastes) |
@@ -58,11 +59,29 @@
 | SAM | `parse-registry sam` | Local accounts, flags, RIDs, logon/password metadata | Local accounts only; last-logon values are not a complete logon history |
 | LSA secrets | `parse-registry lsa-secrets` | Which secrets LSA holds (autologon, service accounts, machine account) and when they were set; cached domain logons in use | Names and times only, nothing decrypted; `DefaultPassword` exists without autologon |
 | Audit policy | `parse-registry auditpol` | Which security events the system was set to log, and so which missing events say nothing | The policy when the hive was last written; changes are logged by event 4719 |
+| [Group Policy in Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, links, permissions and scope on a domain controller | A link does not prove a computer applied the policy. Compare the endpoint's registry and cached policy files. |
 | Group Policy files | `parse-file group-policy` | Local policies, cached templates, registry settings, security templates, preferences and script registrations | Windows can retain a link even when the local cache is incomplete. A registered script alone does not prove execution. |
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
+## 264 individual artifacts in 59 families { #individual-artifacts }
+
+Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
+
+<div class="artifact-inventory" markdown>
+
+| Command | Count | Artifacts |
+|---|---:|---|
+--8<-- "artifact-inventory.md"
+
+</div>
+
 ## Collection types
+
+| Evidence source | Juntei command | Most useful for | Important limitation |
+|---|---|---|---|
+| VHDX disk images | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows, temporary files; `mount`: Linux/FUSE. Of the named NTFS streams, `auto-parse` extracts only the directory indexes (`$I30`); alternate data streams such as `Zone.Identifier` are not extracted |
+| E01 / Ex01 disk images | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows, temporary files; `mount`: Linux/FUSE. Of the named NTFS streams, `auto-parse` extracts only the directory indexes (`$I30`); alternate data streams such as `Zone.Identifier` are not extracted |
 
 Juntei accepts a single artifact with `-f` or searches a collection recursively with `-d`.
 Directory mode is designed for common triage layouts where each host contains paths such as

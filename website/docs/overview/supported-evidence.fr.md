@@ -1,5 +1,7 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
+[**264 artefacts répartis en 59 familles**](#individual-artifacts)
+
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
 | Amcache | `parse-registry amcache` | Inventaire des fichiers, chemins, SHA-1, métadonnées PE, périphériques | La présence n'est pas l'exécution ; l'éditeur n'est pas une validation de signature |
@@ -11,11 +13,10 @@
 | Index de répertoires `$I30` | `parse-ntfs i30` | Fichiers d'un répertoire ; noms, heures et tailles de fichiers éventuellement supprimés ou renommés restés dans le slack de l'index | Le slack est partiel et n'indique pas quand une entrée a été supprimée |
 | Secteur de démarrage NTFS `$Boot` | `parse-ntfs boot` | Numéro de série du volume enregistré par LNK, les Jump Lists et Prefetch ; géométrie et emplacement de la `$MFT` ; empreinte du code de démarrage à comparer entre hôtes | Les numéros de série peuvent être modifiés ou répétés ; un code de démarrage différent est une piste, et non la preuve d'un bootkit |
 | Descripteurs de sécurité NTFS `$Secure:$SDS` | `parse-ntfs secure-sds` | Propriétaires et ACL des fichiers, via le `SID` de la `$MFT` ; DACL NULL et ACL permissives | Les propriétaires peuvent être modifiés ; les ACL indiquent qui peut accéder, et non qui a accédé |
-| Images disque VHDX | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Parmi les flux NTFS nommés, `auto-parse` n'extrait que les index de répertoire (`$I30`), pas les flux de données alternatifs comme `Zone.Identifier` |
-| Images disque E01 / Ex01 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Parmi les flux NTFS nommés, `auto-parse` n'extrait que les index de répertoire (`$I30`), pas les flux de données alternatifs comme `Zone.Identifier` |
 | SRUM | `parse-ese srum` | Utilisation du réseau et des ressources par application/utilisateur | Généralement agrégé ; ne prouve rien au niveau des paquets ou des destinations |
 | Journalisation des accès utilisateur (UAL) | `parse-ese ual` | Quelles adresses de clients et quels comptes ont utilisé les rôles d'un Windows Server (partages de fichiers, Active Directory, DHCP, IIS), et quels jours | Les requêtes sont comptées par jour, et non journalisées une à une ; l'adresse peut être celle d'un NAT ou d'un proxy ; un `Current.mdb` « dirty » ne contient pas ses modifications les plus récentes |
 | Internet Explorer et l'ancien Edge (WebCache) | `parse-ese webcache` | Pages visitées et fichiers locaux ouverts dans l'Explorateur de fichiers, fichiers téléchargés et leur provenance, cookies, fichiers mis en cache avec leurs en-têtes HTTP | Une entrée d'historique est une URL avec sa dernière visite, et non chaque visite ; les entrées supprimées ne sont pas récupérées ; une base de données « dirty » ne contient pas ses modifications les plus récentes |
+| [Journaux W3C d’IIS et HTTPERR](../commands/execution.md#parse-file-iis) | `parse-file iis` | Requêtes web, codes d’état, erreurs HTTP.sys et correspondances Sigma en option | HTTP.sys peut rejeter une requête avant son arrivée dans IIS. Une correspondance seule ne prouve pas la réussite d’une attaque. |
 | Index de Windows Search | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 et versions ultérieures) | Chaque fichier, dossier, e-mail et page web que l'indexeur a lus, avec son chemin, sa taille, son propriétaire, ses dates de fichier, la date de son indexation, son titre, son auteur, un extrait de texte et le nom de l'ordinateur ; éléments supprimés depuis la dernière analyse | Les dates sont des copies prises par l'indexeur ; l'index montre que l'indexeur a lu un élément, pas qu'un utilisateur l'a ouvert ; un `Windows.edb` « dirty » ne contient pas les modifications de ses journaux de transactions, et une base de données SQLite collectée sans son fichier `-wal` ne contient pas ses modifications les plus récentes |
 | Navigateurs web (basés sur Chromium et sur Firefox) | `parse-sqlite browser` | Pages visitées et manière dont on y est arrivé, fichiers téléchargés et leur provenance, cookies, valeurs saisies dans des formulaires web ; visites, téléchargements et entrées de formulaires supprimés récupérés | Une visite peut être une redirection, un cadre ou une page ouverte par un autre programme ; les valeurs des cookies de Chromium sont chiffrées ; les entrées supprimées sont perdues dès que le navigateur les met à zéro ou effectue un point de contrôle |
 | Chronologie Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Applications et fichiers qu'un utilisateur a ouverts, durée d'utilisation des applications, copies et collages et texte du presse-papiers synchronisé, par compte ; envois en attente et activités supprimées récupérées | Une activité peut avoir été synchronisée depuis un autre appareil du compte ; seules les applications qui signalent des activités nomment les fichiers qu'elles ouvrent ; les enregistrements expirent après environ 30 jours (7 pour les copies et collages) |
@@ -58,11 +59,29 @@
 | SAM | `parse-registry sam` | Comptes locaux, indicateurs, RID, métadonnées d'ouverture de session/de mot de passe | Comptes locaux uniquement ; les valeurs de dernière ouverture de session ne constituent pas un historique complet des ouvertures de session |
 | Secrets LSA | `parse-registry lsa-secrets` | Secrets détenus par LSA (ouverture de session automatique, comptes de service, compte d'ordinateur) et date de leur définition ; ouvertures de session de domaine mises en cache utilisées | Noms et heures uniquement, rien n'est déchiffré ; `DefaultPassword` existe même sans ouverture de session automatique |
 | Stratégie d’audit | `parse-registry auditpol` | Événements de sécurité que le système était configuré pour journaliser, et donc événements dont l'absence ne signifie rien | Stratégie en vigueur lors de la dernière écriture de la ruche ; les modifications sont journalisées par l'événement 4719 |
+| [Stratégie de groupe dans Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPO, liens, autorisations et étendue sur un contrôleur de domaine | Un lien ne prouve pas que la machine a appliqué la stratégie. Recoupez avec le Registre et les fichiers de stratégie en cache sur le poste. |
 | Fichiers de stratégie de groupe | `parse-file group-policy` | Stratégies locales, modèles en cache, paramètres du registre, modèles de sécurité, préférences et scripts déclarés | Windows peut conserver un lien malgré un cache incomplet. La présence d’un script dans la configuration ne prouve pas son exécution. |
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
+## 264 artefacts répartis en 59 familles { #individual-artifacts }
+
+Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
+
+<div class="artifact-inventory" markdown>
+
+| Commande | Nombre | Artefacts |
+|---|---:|---|
+--8<-- "artifact-inventory.md"
+
+</div>
+
 ## Types de collecte { #collection-types }
+
+| Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
+|---|---|---|---|
+| Images disque VHDX | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Parmi les flux NTFS nommés, `auto-parse` n'extrait que les index de répertoire (`$I30`), pas les flux de données alternatifs comme `Zone.Identifier` |
+| Images disque E01 / Ex01 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Parmi les flux NTFS nommés, `auto-parse` n'extrait que les index de répertoire (`$I30`), pas les flux de données alternatifs comme `Zone.Identifier` |
 
 Juntei accepte un artefact unique avec `-f` ou parcourt récursivement une collecte avec `-d`.
 Le mode répertoire est conçu pour les structures de triage courantes, dans lesquelles chaque hôte contient des chemins tels que

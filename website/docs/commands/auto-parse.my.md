@@ -159,6 +159,8 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
+[**အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
 `parse-file prefetch` ကဲ့သို့ manual parsing နှင့် တူညီသော ရင်းမြစ်အလိုက် အုပ်စုဖွဲ့ထားသည့် ညွှန်ကြားချက်များကို အသုံးပြုပါသည်။
@@ -207,6 +209,13 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 - Boot ပြင်ဆင်မှု (BCD နှင့် BCD-Template)
 - ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ
 - LSA secret များ၏ အမည်များနှင့် အချိန်များ၊ အသုံးပြုဆဲ cached domain logon များ (မည်သည့်အရာကိုမျှ decrypt မလုပ်ပါ)
+- [ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ](../artifacts/pca.md)
+- [PowerShell မှတ်တမ်း](../artifacts/powershell-history.md), [PowerShell transcript ဖိုင်များ](../artifacts/powershell-transcripts.md), [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [IIS W3C နှင့် HTTPERR လော့ဂ်များ](execution.md#parse-file-iis)
+- [Defender ကာကွယ်မှု မှတ်တမ်းများ](../artifacts/defender-logs.md)
+- [အပလီကေးရှင်း လိုက်ဖက်မှု](../artifacts/appcompat.md), [FeatureUsage၊ RecentApps နှင့် Taskbar တွင် ပင်ထိုးထားသော အရာများ](../artifacts/featureusage.md), [အပလီကေးရှင်း မှတ်တမ်း](../artifacts/app-history.md)
+- [နောက်ဆုံးအသုံးပြုထားသော စာရင်းများ](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [လုံခြုံရေးဆက်တင်များ](../artifacts/security-settings.md)
 
 Persistence Hunter သည် တစ်စိတ်တစ်ပိုင်း allow ကိုက်ညီမှုများ အပါအဝင် severity တိုင်းကို ထိန်းထားပါသည် (`--min-severity info`)။
 `LOW` သည် စုံစမ်းရန် အမျိုးအစားခွဲခြားချက် ဖြစ်ပါသည်။ Signature metadata မရှိခြင်းကြောင့် အန္တရာယ်ရှိသော command များအတွက်လည်း

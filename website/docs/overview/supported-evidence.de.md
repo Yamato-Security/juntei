@@ -1,5 +1,7 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
+[**264 einzelne Artefakte in 59 Gruppen**](#individual-artifacts)
+
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
 | Amcache | `parse-registry amcache` | Dateiinventar, Pfade, SHA-1, PE-Metadaten, Geräte | Vorhandensein ist keine Ausführung; Herausgeber ist keine Signaturprüfung |
@@ -11,11 +13,10 @@
 | Verzeichnisindizes `$I30` | `parse-ntfs i30` | Dateien in einem Verzeichnis; Namen, Zeiten und Größen möglicherweise gelöschter oder umbenannter Dateien, die im Index-Slack verblieben sind | Slack ist unvollständig und sagt nichts darüber aus, wann ein Eintrag entfernt wurde |
 | NTFS-Bootsektor `$Boot` | `parse-ntfs boot` | Die von LNK, Jump Lists und Prefetch aufgezeichnete Volume-Seriennummer; Geometrie und Lage der `$MFT`; Hash des Bootcodes zum Vergleich zwischen Hosts | Seriennummern können geändert werden oder sich wiederholen; ein abweichender Bootcode ist ein Ansatzpunkt, kein Beweis für ein Bootkit |
 | NTFS-Sicherheitsbeschreibungen `$Secure:$SDS` | `parse-ntfs secure-sds` | Besitzer und ACLs von Dateien, über die `SID` der `$MFT`; NULL-DACLs und freizügige ACLs | Besitzer können geändert werden; ACLs sagen, wer zugreifen darf, nicht, wer zugegriffen hat |
-| VHDX-Disk-Images | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Von den benannten NTFS-Streams extrahiert `auto-parse` nur die Verzeichnisindizes (`$I30`); alternative Datenströme wie `Zone.Identifier` nicht |
-| E01 / Ex01-Disk-Images | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Von den benannten NTFS-Streams extrahiert `auto-parse` nur die Verzeichnisindizes (`$I30`); alternative Datenströme wie `Zone.Identifier` nicht |
 | SRUM | `parse-ese srum` | Netzwerk- und Ressourcennutzung pro App/Benutzer | In der Regel aggregiert; kein Nachweis auf Paket- oder Zielebene |
 | Benutzerzugriffsprotokollierung (UAL) | `parse-ese ual` | Welche Clientadressen und Konten die Rollen eines Windows Servers (Dateifreigaben, Active Directory, DHCP, IIS) genutzt haben, und an welchen Tagen | Anforderungen werden pro Tag gezählt, nicht einzeln protokolliert; die Adresse kann ein NAT oder Proxy sein; einer „dirty“ `Current.mdb` fehlen ihre neuesten Änderungen |
 | Internet Explorer und Edge Legacy (WebCache) | `parse-ese webcache` | Besuchte Seiten und im Datei-Explorer geöffnete lokale Dateien, heruntergeladene Dateien und ihre Herkunft, Cookies, zwischengespeicherte Dateien mit ihren HTTP-Headern | Ein Verlaufseintrag ist eine URL mit ihrem letzten Besuch, nicht jeder einzelne Besuch; gelöschte Einträge werden nicht wiederhergestellt; einer „dirty“ Datenbank fehlen ihre neuesten Änderungen |
+| [IIS-W3C- und HTTPERR-Protokolle](../commands/execution.md#parse-file-iis) | `parse-file iis` | Webanfragen, Statuscodes, HTTP.sys-Fehler und optionale Sigma-Treffer | HTTP.sys kann Anfragen abweisen, bevor sie IIS erreichen. Ein Treffer allein belegt keinen erfolgreichen Angriff. |
 | Windows-Search-Index | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 und neuer) | Jede Datei, jeder Ordner, jede E-Mail und jede Webseite, die der Indexer gelesen hat, mit Pfad, Größe, Besitzer, Dateizeiten, dem Zeitpunkt der Indizierung, Titel, Autor, einem Textauszug und dem Computernamen; seit dem letzten Crawl gelöschte Elemente | Die Zeiten sind Kopien, die der Indexer übernommen hat; der Index zeigt, dass der Indexer ein Element gelesen hat, nicht, dass ein Benutzer es geöffnet hat; einer „dirty“ `Windows.edb` fehlen die Änderungen in ihren Transaktionsprotokollen, und einer ohne ihre `-wal`-Datei gesicherten SQLite-Datenbank fehlen ihre neuesten Änderungen |
 | Webbrowser (Chromium- und Firefox-basiert) | `parse-sqlite browser` | Besuchte Seiten und wie sie aufgerufen wurden, heruntergeladene Dateien und ihre Herkunft, Cookies, in Webformulare eingegebene Werte; wiederhergestellte gelöschte Besuche, Downloads und Formulareinträge | Ein Besuch kann eine Weiterleitung, ein Frame oder eine von einem anderen Programm geöffnete Seite sein; Cookie-Werte von Chromium sind verschlüsselt; gelöschte Einträge sind verloren, sobald der Browser sie mit Nullen überschreibt oder einen Checkpoint ausführt |
 | Windows-Zeitachse (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Anwendungen und Dateien, die ein Benutzer geöffnet hat, wie lange Anwendungen verwendet wurden, Kopier- und Einfügevorgänge und synchronisierter Text der Zwischenablage, je Konto; ausstehende Uploads und wiederhergestellte gelöschte Aktivitäten | Eine Aktivität kann von einem anderen Gerät des Kontos synchronisiert worden sein; nur Anwendungen, die Aktivitäten melden, nennen die Dateien, die sie öffnen; Datensätze laufen nach etwa 30 Tagen ab (7 bei Kopieren und Einfügen) |
@@ -58,11 +59,29 @@
 | SAM | `parse-registry sam` | Lokale Konten, Flags, RIDs, Anmelde-/Kennwortmetadaten | Nur lokale Konten; Werte der letzten Anmeldung sind kein vollständiger Anmeldeverlauf |
 | LSA-Secrets | `parse-registry lsa-secrets` | Welche Secrets die LSA enthält (Autologon, Dienstkonten, Computerkonto) und wann sie gesetzt wurden; belegte zwischengespeicherte Domänenanmeldungen | Nur Namen und Zeiten, nichts wird entschlüsselt; `DefaultPassword` existiert auch ohne Autologon |
 | Überwachungsrichtlinie | `parse-registry auditpol` | Welche Sicherheitsereignisse das System protokollieren sollte und welche fehlenden Ereignisse daher nichts aussagen | Die Richtlinie zum Zeitpunkt des letzten Schreibens des Hives; Änderungen werden durch Ereignis 4719 protokolliert |
+| [Gruppenrichtlinien in Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, Verknüpfungen, Berechtigungen und Geltungsbereich auf einem Domänencontroller | Eine Verknüpfung belegt keine Anwendung der Richtlinie. Vergleichen Sie die Registry und die zwischengespeicherten Richtliniendateien auf dem Endgerät. |
 | Gruppenrichtliniendateien | `parse-file group-policy` | Lokale Richtlinien, zwischengespeicherte Vorlagen, Registrierungseinstellungen, Sicherheitsvorlagen, Einstellungen und Skriptzuweisungen | Windows kann eine Verknüpfung trotz lückenhaftem Cache behalten. Die Zuweisung eines Skripts allein belegt keine Ausführung. |
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
+## 264 einzelne Artefakte in 59 Gruppen { #individual-artifacts }
+
+Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
+
+<div class="artifact-inventory" markdown>
+
+| Befehl | Anzahl | Artefakte |
+|---|---:|---|
+--8<-- "artifact-inventory.md"
+
+</div>
+
 ## Arten von Sicherungen { #collection-types }
+
+| Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
+|---|---|---|---|
+| VHDX-Disk-Images | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Von den benannten NTFS-Streams extrahiert `auto-parse` nur die Verzeichnisindizes (`$I30`); alternative Datenströme wie `Zone.Identifier` nicht |
+| E01 / Ex01-Disk-Images | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Von den benannten NTFS-Streams extrahiert `auto-parse` nur die Verzeichnisindizes (`$I30`); alternative Datenströme wie `Zone.Identifier` nicht |
 
 Juntei akzeptiert ein einzelnes Artefakt mit `-f` oder durchsucht eine Sicherung rekursiv mit `-d`.
 Der Verzeichnismodus ist für gängige Triage-Layouts ausgelegt, bei denen jeder Host Pfade wie

@@ -80,9 +80,70 @@ def headings(text):
     return flat
 
 
+def check_inventory(failures):
+    """One inventory row per family. Two parsers share the Windows Search row."""
+    counts = {}
+    parsers = Counter()
+    inventory = DOCS.parent / "artifact-inventory.md"
+    for n, row in enumerate(inventory.read_text().splitlines(), 1):
+        cells = [cell.strip() for cell in row.strip("|").split("|")]
+        if len(cells) != 3:
+            failures.append(f"{inventory.name}:{n}: expected command, count and artifact names")
+            continue
+        command, count, entries = cells
+        labels = re.findall(r'`([^`]+)`', entries)
+        links = re.findall(r'\[`([^`]+)`\]\(\.\./([^)]+)\)', command)
+        if not labels or len(labels) != len(set(labels)) or str(len(labels)) != count:
+            failures.append(f"{inventory.name}:{n}: check the artifact names and count")
+        if len({path for _, path in links}) != 1:
+            failures.append(f"{inventory.name}:{n}: expected one guide per family")
+            continue
+        parsers.update(cmd for cmd, _ in links)
+        url = links[0][1].replace(".md", "/")
+        if url in counts:
+            failures.append(f"{inventory.name}:{n}: repeated family {url}")
+        counts[url] = len(labels)
+
+    totals = sorted([len(counts), sum(counts.values())])
+    commands = (DOCS / "commands/index.md").read_text()
+    listed = Counter(re.findall(r'^\| `(parse-[\w-]+ [\w-]+)`', commands, re.M))
+    listed["gpo-analysis"] += 1
+    if parsers != listed:
+        failures.append(f"Inventory commands: missing {listed - parsers}, extra {parsers - listed}")
+
+    for filename, lang in (("README.md", ""), ("README-Japanese.md", "ja/")):
+        source = (DOCS.parents[1] / filename).read_text()
+        base = re.escape("https://yamato-security.github.io/juntei/" + lang)
+        rows = re.findall(r"^\| \*\*\[.+?\]\(" + base + r"([^)]+)\)\*\* .* \| (\d+) \|$", source, re.M)
+        if len(rows) != len(counts) or {k: int(v) for k, v in rows} != counts:
+            failures.append(f"{filename}: family links or counts differ from {inventory.name}")
+        bold = re.findall(r"\*\*(.*?)\*\*", source)
+        if not any(sorted(map(int, re.findall(r"\d+", text))) == totals for text in bold):
+            failures.append(f"{filename}: check the artifact and family totals")
+
+    for suffix in [""] + [f".{locale}" for locale in LOCALES]:
+        overview = DOCS / f"overview/supported-evidence{suffix}.md"
+        source = overview.read_text()
+        if source.count('--8<-- "artifact-inventory.md"') != 1:
+            failures.append(f"{overview.name}: missing or repeated inventory")
+        title = re.search(r"^## (.+?) \{ #individual-artifacts \}$", source, re.M)
+        if not title or sorted(map(int, re.findall(r"\d+", title[1]))) != totals:
+            failures.append(f"{overview.name}: check the inventory heading totals")
+        table = Counter(re.findall(r'`((?:parse-[\w-]+ [\w-]+|gpo-analysis))`', source))
+        if table != parsers:
+            failures.append(f"{overview.name}: missing {parsers - table}, extra {table - parsers}")
+        for page in ("index", "overview/supported-evidence", "commands/auto-parse", "artifacts/index"):
+            path = DOCS / f"{page}{suffix}.md"
+            label = re.search(r"^\[\*\*(.+?)\*\*\]\([^)]*#individual-artifacts\)", path.read_text(), re.M)
+            if not label or sorted(map(int, re.findall(r"\d+", label[1]))) != totals:
+                failures.append(f"{path.relative_to(DOCS)}: check the artifact and family totals")
+    print(f"Inventory: {len(counts)} families, {sum(counts.values())} individual artifacts")
+
+
 def main():
     sources = sorted(p for p in DOCS.rglob("*.md") if not LOCALE_SUFFIX.search(p.name))
     failures, coverage = [], Counter()
+    check_inventory(failures)
     for source in sources:
         reference = literals(source.read_text())
         reference_headings = headings(source.read_text())
