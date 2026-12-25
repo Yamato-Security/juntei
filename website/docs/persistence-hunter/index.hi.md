@@ -458,7 +458,7 @@ checks किसी स्वतंत्र persistence तंत्र के 
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**जाँच कैसे करें:** यह मुख्य रूप से Vista से पहले के सिस्टमों के लिए प्रासंगिक है। किसी नए सिस्टम पर बची हुई key प्रभावी logon extension का प्रमाण नहीं है; स्रोत version और किसी भी संदर्भित DLL की जाँच करें।
+**जाँच कैसे करें:** Windows Vista और बाद के संस्करण `GinaDLL` को अनदेखा करते हैं, इसलिए ऐसी value या तो पुराना बचा हुआ अवशेष है या credential पकड़ने का प्रयास, प्रभावी logon extension नहीं। किसी भी संदर्भित DLL की जाँच करें, और यह भी देखें कि value कब लिखी गई।
 
 **अधिक विवरण:** [Microsoft दस्तावेज़ीकरण](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina)।
 

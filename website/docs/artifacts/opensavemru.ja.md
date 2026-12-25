@@ -7,9 +7,8 @@
 - **開かれたまたは保存されたファイル:** `OpenSavePidlMRU` には拡張子ごとに 1 つのサブキー (`docx`、`ps1`、…) があり、`*` には拡張子ごとに、それぞれ最近使用されたリストがあります。
 - **ダイアログを使用したプログラムとそのダイアログが含まれていたフォルダー:** `LastVisitedPidlMRU` (古いダイアログを使用するプログラムの場合は `LastVisitedPidlMRULegacy`)。
 - **ダイアログを表示したプログラム:** `CIDSizeMRU` (プログラムごとのダイアログのサイズ)、および `FirstFolder` (プログラムのパスとフォルダー)。
-- Windows 2000 および XP、`OpenSaveMRU` (拡張子ごとのパス) および `LastVisitedMRU` (パスとしてのプログラムとそのフォルダー)。
 
-Windows Vista 以降、ファイルとフォルダーはシェル項目リストであり、ショートカットのターゲットと同じ構造です。各項目はパス (この PC、ドライブ、フォルダー、ファイル) の一部であり、ファイルまたはフォルダー項目には独自の時刻と NTFS ファイル参照を含めることができます。
+ファイルとフォルダーはシェル項目リストであり、ショートカットのターゲットと同じ構造です。各項目はパス (この PC、ドライブ、フォルダー、ファイル) の一部であり、ファイルまたはフォルダー項目には独自の時刻と NTFS ファイル参照を含めることができます。
 
 <span class="evidence-strength">この証拠から判断できること:</span> このユーザーのセッションで、プログラムが「ファイルを開く」または「名前を付けて保存」ダイアログを使って、このファイル、あるいはこのフォルダ内のファイルを開く・保存する操作を行いました。各リストのキーの最終書き込み時刻で日時を判断できるのは、直近の項目だけです。
 
@@ -24,8 +23,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 プロファイルごとに `NTUSER.DAT` とそのトランザクション ログを収集します。
@@ -71,10 +68,10 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
 | フィールド | 解釈 |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | ホスト、プロファイル所有者 (パスまたはシェル フォルダーから)、システムの `ProfileList` からの SID、およびハイブ。 |
-| `List` | `OpenSavePidlMRU`、`LastVisitedPidlMRU`、`LastVisitedPidlMRULegacy`、`CIDSizeMRU`、`FirstFolder`、`OpenSaveMRU`、または `LastVisitedMRU`。 |
+| `List` | `OpenSavePidlMRU`、`LastVisitedPidlMRU`、`LastVisitedPidlMRULegacy`、`CIDSizeMRU`、または `FirstFolder`。 |
 | `Extension` | 拡張機能のサブキー (`docx`、`*`)。他のリストの場合は空です。 |
 | `MRU-Position`, `IsMostRecent` | キーのリスト内の場所 (0 が最新です)。リストに値の名前がない場合は空です。 |
-| `ValueName` | 値の数値 (`MRUListEx`) または文字 (`MRUList`)。 |
+| `ValueName` | 値の番号 (`MRUListEx`)。 |
 | `Program` | ダイアログを表示したプログラム。 |
 | `Path` | ファイルまたはフォルダー: 結合されたシェル項目の名前、またはテキストとして保存されたパス。 |
 | `ItemType` | 最後のシェル項目のタイプ: `file`、`directory`、`root_folder`、`volume`、`network_location`、`property_view`、`unknown`、… |

@@ -458,7 +458,7 @@ Essas configurações fazem com que um comando ou biblioteca seja executado dura
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**Como investigar:** isso é relevante principalmente para sistemas anteriores ao Vista. Uma chave remanescente em um sistema mais recente não é prova de uma extensão de logon efetiva; inspecione a versão de origem e qualquer DLL referenciada.
+**Como investigar:** o Windows Vista e posteriores ignoram `GinaDLL`; portanto, um valor é um resquício ou uma tentativa de captura de credenciais, não uma extensão de logon efetiva. Inspecione qualquer DLL referenciada e quando o valor foi gravado.
 
 **Mais detalhes:** [documentação da Microsoft](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 

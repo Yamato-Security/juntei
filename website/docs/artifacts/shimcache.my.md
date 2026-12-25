@@ -6,8 +6,8 @@ Juntei သည် artifact မှတ်တမ်းများ၊ metadata န�
 
 Windows ၏ Application Compatibility subsystem သည် လိုက်ဖက်မှု/shim အပြုအမူကို အကဲဖြတ်နေစဉ် executable path များနှင့်
 metadata ကို cache လုပ်ထားသည်။ ဖိုင်များကို အမည်ပြောင်းခြင်း၊ ဖယ်ရှားခြင်း သို့မဟုတ် removable volume နှင့်အတူ
-ချိတ်ဆက်မှုဖြုတ်ခြင်း ခံရသော်လည်း cache သည် ဆက်လက်ရှိနေသည်။ ၎င်း၏ layout နှင့် ရရှိနိုင်သော field များသည် Windows XP မှ
-Windows 11 အထိ ကွဲပြားသည်။
+ချိတ်ဆက်မှုဖြုတ်ခြင်း ခံရသော်လည်း cache သည် ဆက်လက်ရှိနေသည်။ ၎င်း၏ layout နှင့် ရရှိနိုင်သော field များသည် Windows
+ဗားရှင်းအလိုက် ကွဲပြားသည်။
 
 ShimCache သည် သမိုင်းဆိုင်ရာ path များကို ရှာဖွေတွေ့ရှိရန်နှင့် ပုံစံတွင် ယုံကြည်စိတ်ချရသော execution flag ပါရှိသည့်နေရာတွင်
 လုပ်ဆောင်ခဲ့ခြင်း (execution) ကို ထပ်ဆောင်း ထောက်ခံရန် တန်ဖိုးရှိသည်။ Cache လုပ်ထားသော အချိန်သည် ပုံမှန်အားဖြင့်
@@ -80,7 +80,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`, `ShimFlags` | Raw လိုက်ဖက်မှု flag များ။ `Executed` သည် ပံ့ပိုးထားသည့်နေရာတွင် Juntei ၏ အဓိပ္ပာယ်ဖော်ထားသော ရလဒ်ဖြစ်သည်။ |
 | `DataSize` | ဤ entry ၏ ဒေတာအရွယ်အစား။ ဖွဲ့စည်းပုံ မှန်ကန်မှု စစ်ဆေးရန် အသုံးဝင်သည်။ |
 | `Machine` | ပုံစံအသစ်များက မှတ်တမ်းတင်ထားသော architecture (`x64`, `x86`, `ARM64`)။ |
-| `FileSize`, `LastUpdateTimeUTC` | ရှိပါက Windows XP အတွက်သာ cache လုပ်ထားသော metadata။ |
 | `PackageName`, `PackageVersion`, `PackagePublisherID` | ပံ့ပိုးထားသော entry များရှိ packaged-application ကိုယ်ပိုင်အမှတ်အသား။ Publisher ID သည် အခြေအနေသာဖြစ်ပြီး signature သက်သေ မဟုတ်ပါ။ |
 | `RegistryPath`, `RegistryValueName` | Hive key/value source အတိအကျ။ မှန်ကန်မှု စစ်ဆေးရန် ထိန်းသိမ်းပါ။ |
 | `CacheValueSize` | Registry value တစ်ခုလုံး၏ အရွယ်အစား၊ entry တစ်ခုချင်း၏ `DataSize` မဟုတ်ပါ။ |

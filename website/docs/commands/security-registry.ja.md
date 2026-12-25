@@ -198,8 +198,8 @@ Usage:
   juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      File path to one UsrClass.dat (Windows Vista and later) or NTUSER.DAT (Windows XP) hive
+  -d, --directory <DIR>  Directory to search recursively for UsrClass.dat hives
+  -f, --file <FILE>      File path to one UsrClass.dat hive
       --log1 <FILE>      The hive's first transaction log (.LOG1), for -f. With --log1 or --log2, only the logs given are replayed (default: <hive>.LOG, .LOG1 and .LOG2 next to it)
       --log2 <FILE>      The hive's second transaction log (.LOG2), for -f
       --no-logs          Read a dirty hive as it is, without its transaction logs
@@ -330,7 +330,7 @@ Input:
       --no-logs          Read a dirty hive as it is, without its transaction logs
 
 Filtering:
-      --list <LISTS>  Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save every record to a file
@@ -523,7 +523,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv` の監査ポリシーのサブカテゴリ (Windows Vista 以降) またはカテゴリ (XP および 2003) ごとに 1 つのレコード: ログ内容、その GUID およびメッセージ ID、およびそのメイン イベント。 [監査ポリシー](../artifacts/auditpol.md)を参照してください。
+`Policy\PolAdtEv` の監査ポリシーのサブカテゴリごとに 1 つのレコード: ログ内容、その GUID およびメッセージ ID、およびそのメイン イベント。 [監査ポリシー](../artifacts/auditpol.md)を参照してください。
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }

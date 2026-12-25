@@ -2,7 +2,7 @@
 
 ## それは何ですか { #what-it-is }
 
-監査ポリシーには、どのセキュリティ イベント Windows がセキュリティ イベント ログに記録されるかが記載されています。 Windows Vista 以降ではサブカテゴリごと (Windows 10 および 11 では 59)、Windows XP およびサーバー 2003 ではカテゴリごとに設定されます。それぞれが成功、失敗、またはその両方を記録するか、何も記録しません。
+監査ポリシーには、どのセキュリティ イベント Windows がセキュリティ イベント ログに記録されるかが記載されています。ポリシーはサブカテゴリごとに設定されます (Windows 10 および 11 では 59 個)。それぞれが成功、失敗、またはその両方を記録するか、何も記録しません。
 
 LSA は、ポリシーが `auditpol`、ローカル セキュリティ ポリシー、グループ ポリシーのいずれからのものであっても、`SECURITY` ハイブ内で有効なポリシーを保持します。
 
@@ -15,7 +15,7 @@ C:\Windows\System32\config\SECURITY
 Policy\PolAdtEv          (default value)
 ```
 
-Windows Vista 以降では、12 バイトのヘッダー、次にサブカテゴリごとに 1 つの設定、カテゴリごとに、各カテゴリにサブカテゴリの数が保持されます。バージョンの違いはその数のみです。各バージョンはカテゴリの最後にサブカテゴリを追加します (Windows 8.x およびサーバー 2012 R2 ハイブ読み取りでは 56、Windows では 59) 10、11、およびサーバー 2022)。 Windows XP およびサーバー 2003 は、監査がオンかどうか (1 バイト、その後パディング Windows はクリアされません) と 9 つのカテゴリ設定を保持します。このレイアウトは、NIST の CFReDS ハッキング事件の公開 Windows XP イメージでチェックされましたが、何も監査されていません。そのカテゴリ設定の値は、Microsoft のドキュメントに従います。
+Windows Vista 以降では、12 バイトのヘッダー、次にサブカテゴリごとに 1 つの設定、カテゴリごとに、各カテゴリにサブカテゴリの数が保持されます。バージョンの違いはその数のみです。各バージョンはカテゴリの最後にサブカテゴリを追加します (読み取った Windows 8.x およびサーバー 2012 R2 のハイブでは 56、Windows 10、11、およびサーバー 2022 では 59)。カテゴリごとに 1 つの設定を持つ値 (Vista より前の Windows のレイアウト) はデコードされません。Juntei はレコードを 1 つ書き込み、その値のバイトを `DataRaw` に、サポートされていないレイアウトであることを `Problems` に記録します。
 
 `SECURITY` とそのトランザクション ログ、およびホストに名前を付けるシステムの `SYSTEM` ハイブを収集します。
 
@@ -28,7 +28,6 @@ Windows Vista 以降では、12 バイトのヘッダー、次にサブカテゴ
 - **ソースではなく、有効なポリシー。** グループ ポリシーとローカル ポリシーは同じ値を書き込みます。グループ ポリシーの `audit.csv` (SYSVOL および `C:\Windows\System32\GroupPolicy` 内) は、適用される内容 (ポリシーの `Machine\Microsoft\Windows NT\Audit\audit.csv`) を示します。
 - **Changes over time:** `KeyLastWrittenUTC` は、ポリシーが最後に変更されたときの情報です。イベント 4719 は、各変更をログに記録します (セキュリティ ログに記録されている限り)。攻撃者は監査をオフにしてから再びオンにする可能性があります。
 - **サブカテゴリとカテゴリ。** Windows Vista 以降では、サブカテゴリは Windows が使用するものです (`SCENoApplyLegacyAuditPolicy` セキュリティ オプションがオフで、従来のカテゴリ ポリシーがサブカテゴリをオーバーライドしない限り)。
-- **Windows XP および 2003:** 監査オフ (`AuditingEnabled` False) の場合、設定に関係なくカテゴリは監査されません。
 - **Events:** `Events` は、Microsoft の高度な監査ポリシー設定のドキュメントからの、各サブカテゴリの主要なイベントをリストします。これらは通常、調査で検索されるものであり、サブカテゴリがログに記録するすべてのイベントではありません。
 
 ## Juntei で解析する { #parse-with-juntei }
@@ -59,17 +58,16 @@ juntei parse-registry auditpol -f SECURITY -t jsonl | jq -r 'select(.Setting == 
 | フィールド | 解釈 |
 |---|---|
 | `Host`, `SourcePath` | ホスト (システムの `SYSTEM` ハイブから)、および `SECURITY` ハイブ。 |
-| `Layout` | `subcategories` (Windows Vista 以降) または `categories` (XP および 2003)。値がデコードされない場合は空です。 |
+| `Layout` | `subcategories`。値がデコードされない場合は空です。 |
 | `Category`, `Subcategory` | `auditpol` と名付けられています。 |
 | `SubcategoryGUID`, `SubcategoryID` | サブカテゴリの GUID、およびイベント 4719 としてのそのメッセージ ID (`%%12548`)。 |
 | `Setting` | `none`、`success`、`failure`、または `success_and_failure`。 |
 | `Success`, `Failure` | 成功と失敗をログに記録するかどうか。 |
-| `AuditingEnabled` | Windows XP および 2003: 監査がオンになっているかどうか。 |
 | `Events` | サブカテゴリのメインイベント ID。 |
 | `KeyLastWrittenUTC` | `PolAdtEv` の最後の書き込み: ポリシーが最後に変更されたときについて。 |
 | `DataRaw` | 値全体がデコードされない場合の値のバイト数 (16 進数)。 |
 | `TransactionLogStatus`, `LogsApplied` | レジストリ回復コンテキスト。 |
-| `Problems` | 不明なレイアウトまたはサイズ、合計しないカウント、および 3 を超える値。 |
+| `Problems` | 不明な、またはサポートされていないレイアウトやサイズ、合計しないカウント、および 3 を超える値。 |
 
 ## 調査戦略 { #investigation-strategy }
 

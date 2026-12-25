@@ -22,7 +22,7 @@
 - **工作列釘選項目**（`Taskband`）：釘選到工作列的程式，以 Shell 項目
   （`Favorites`）及每個釘選捷徑的連結（`FavoritesResolve`）兩種形式呈現。在 Windows 10 及
   更新版本中，每個釘選項目會標示是由 Windows 釘選（`SystemPinned`）還是由使用者釘選（`UserPinned`）。
-- **ProgramsCache**（`StartPage`、`StartPage2`；Windows XP 至 7）：「開始」功能表的快取
+- **ProgramsCache**（`StartPage`、`StartPage2`；Windows Vista 與 7）：「開始」功能表的快取
   程式（`ProgramsCache`），以及在 Windows 7 上「開始」功能表與工作列的釘選程式
   （`ProgramsCacheSMP`、`ProgramsCacheTBP`）。
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `FeatureUsage` 的 `KeyCreationTime` 是開始計數的時間；摘要中會顯示此值。請收集

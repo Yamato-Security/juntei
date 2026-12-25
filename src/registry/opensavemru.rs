@@ -17,10 +17,10 @@
 //! shell item list decoded by ys-lnk-parser (a link's target ID list has the same items), with
 //! Hayabusa's input options, progress bar and results summary. One record per entry of
 //! `OpenSavePidlMRU` (per extension), `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`,
-//! `CIDSizeMRU` and `FirstFolder`, and of Windows XP's `OpenSaveMRU` and `LastVisitedMRU`, in the
-//! order of its key's list: the program, the path, and the last shell item's type, times and
-//! NTFS file reference. A key's last-write time dates its most recent entry only. The summary
-//! lists each hive's most recent file and the programs that used the dialogs.
+//! `CIDSizeMRU` and `FirstFolder`, in the order of its key's list: the program, the path, and the
+//! last shell item's type, times and NTFS file reference. A key's last-write time dates its most
+//! recent entry only. The summary lists each hive's most recent file and the programs that used
+//! the dialogs.
 
 use super::{
     Hosts, Opened, Profiles, RecordWriter, choose_logs, files_read, filetime, find_hives_of_type,
@@ -32,7 +32,7 @@ use crate::progress;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
 use chrono::{DateTime, SecondsFormat, Utc};
 use indicatif::ProgressBar;
-use registry::comdlg32::{DialogEntry, DialogList, dialogs};
+use registry::comdlg32::{COMDLG32, DialogEntry, DialogList, dialogs};
 use registry::ntuser::profile_name;
 use serde::Serialize;
 use shell::item::{self, Item, Kind};
@@ -44,6 +44,20 @@ use std::path::PathBuf;
 const MAX_PRINTED_ERRORS: usize = 20;
 /// Problems, files and programs listed in the summary.
 const MAX_PRINTED: usize = 20;
+
+/// Whether `list` is read: not `OpenSaveMRU` or `LastVisitedMRU`, which only Windows before Vista
+/// writes.
+fn is_read(list: DialogList) -> bool {
+    !matches!(list, DialogList::OpenSaveMru | DialogList::LastVisitedMru)
+}
+
+/// Whether `problem` (which starts with its key's path) is about a list that is read.
+fn is_read_problem(problem: &str) -> bool {
+    DialogList::ALL
+        .iter()
+        .filter(|l| !is_read(**l))
+        .all(|l| !problem.starts_with(&format!(r"{COMDLG32}\{}", l.name())))
+}
 
 /// Run the command; returns the exit status.
 pub fn run(opts: &RegistryOpenSaveMruOptions) -> i32 {
@@ -485,13 +499,13 @@ impl Stats {
             self.without += 1;
             return Ok(());
         };
-        for problem in &problems {
+        for problem in problems.iter().filter(|p| is_read_problem(p)) {
             if self.to_stderr {
                 eprintln!("{}: {problem}", opened.source);
             }
             self.problem(&opened.source, problem);
         }
-        for entry in &entries {
+        for entry in entries.iter().filter(|e| is_read(e.list)) {
             self.entries += 1;
             *self.lists.entry(entry.list.name()).or_default() += 1;
             if let Some(ext) = &entry.extension {

@@ -209,8 +209,8 @@ Usage:
   juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      File path to one UsrClass.dat (Windows Vista and later) or NTUSER.DAT (Windows XP) hive
+  -d, --directory <DIR>  Directory to search recursively for UsrClass.dat hives
+  -f, --file <FILE>      File path to one UsrClass.dat hive
       --log1 <FILE>      The hive's first transaction log (.LOG1), for -f. With --log1 or --log2, only the logs given are replayed (default: <hive>.LOG, .LOG1 and .LOG2 next to it)
       --log2 <FILE>      The hive's second transaction log (.LOG2), for -f
       --no-logs          Read a dirty hive as it is, without its transaction logs
@@ -348,7 +348,7 @@ Input:
       --no-logs          Read a dirty hive as it is, without its transaction logs
 
 Filtering:
-      --list <LISTS>  Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save every record to a file
@@ -547,7 +547,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv`에 있는 감사 정책의 하위 범주(Windows Vista 이상) 또는 범주(XP 및 2003)당 하나의
+`Policy\PolAdtEv`에 있는 감사 정책의 하위 범주당 하나의
 레코드로, 무엇을 기록하는지, GUID와 메시지 ID, 그리고 주요 이벤트를 담습니다.
 [감사 정책](../artifacts/auditpol.md)을 참조하십시오.
 

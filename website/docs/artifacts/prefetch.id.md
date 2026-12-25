@@ -20,7 +20,7 @@ waktu eksekusi terbaru yang tercatat, dengan tetap memperhatikan perilaku sistem
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei mendukung versi format 17 hingga 31 (Windows XP hingga Windows 11), termasuk berkas
+Juntei mendukung versi format 23 hingga 31 (Windows Vista hingga Windows 11), termasuk berkas
 Windows 8+ yang terkompresi. Kumpulkan seluruh direktori agar hash nama executable dan record di sekitarnya dapat
 dibandingkan.
 

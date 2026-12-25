@@ -22,7 +22,7 @@ Explorer keeps several records of how a user uses applications in the user's `NT
 - **Taskbar pins** (`Taskband`): the programs pinned to the taskbar, as shell items
   (`Favorites`) and as the link of each pinned shortcut (`FavoritesResolve`). On Windows 10 and
   later each pin says whether Windows pinned it (`SystemPinned`) or the user did (`UserPinned`).
-- **ProgramsCache** (`StartPage`, `StartPage2`; Windows XP to 7): the Start menu's cached
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista and 7): the Start menu's cached
   programs (`ProgramsCache`), and on Windows 7 the Start menu's and the taskbar's pinned ones
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`).
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `FeatureUsage`'s `KeyCreationTime` is when it started counting; the summary shows it. Collect

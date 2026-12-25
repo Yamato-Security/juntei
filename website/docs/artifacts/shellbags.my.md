@@ -26,7 +26,6 @@ Wow6432Node\Local Settings\Software\Microsoft\Windows\Shell\BagMRU   (32-bit Exp
 
 C:\Users\<user>\NTUSER.DAT
 Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
-Software\Microsoft\Windows\ShellNoRoam\BagMRU   (Windows XP: local folders)
 ```
 
 `BagMRU` key တစ်ခုတွင် နံပါတ်တပ်ထားသော တန်ဖိုးများ (တစ်ခုစီသည် shell item တစ်ခု) နှင့် ၎င်းတို့၏ အစီအစဉ်ကို ပေးသော

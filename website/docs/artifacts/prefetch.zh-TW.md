@@ -19,7 +19,7 @@ Windows Prefetch 檔案記錄用來最佳化應用程式啟動的資訊。程式
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei 支援格式版本 17 至 31（Windows XP 至 Windows 11），包括 Windows 8 以上的壓縮檔案。
+Juntei 支援格式版本 23 至 31（Windows Vista 至 Windows 11），包括 Windows 8 以上的壓縮檔案。
 請收集整個目錄，以便比較執行檔名稱雜湊與相鄰的記錄。
 
 ## 分析注意事項 { #analyst-cautions }

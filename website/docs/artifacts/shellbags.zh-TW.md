@@ -23,7 +23,6 @@ Wow6432Node\Local Settings\Software\Microsoft\Windows\Shell\BagMRU   (32-bit Exp
 
 C:\Users\<user>\NTUSER.DAT
 Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
-Software\Microsoft\Windows\ShellNoRoam\BagMRU   (Windows XP: local folders)
 ```
 
 `BagMRU` 機碼保存編號的值（每個值為一個 Shell 項目），以及一個表示其順序的 `MRUListEx` 值，

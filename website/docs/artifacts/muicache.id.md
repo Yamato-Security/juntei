@@ -8,9 +8,8 @@ harus ditampilkan shell (`FileDescription`, misalnya "Windows Command Processor"
 (`CompanyName`). Cache ini diberi kunci berdasarkan path lengkap program:
 
 - **Windows 8 dan yang lebih baru:** dua nilai per program, `<path>.FriendlyAppName` dan
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista dan 7:** satu nilai per program, `<path>`, yang berisi nama ramah (friendly name).
-- **Windows XP:** bentuk yang sama, di `NTUSER.DAT`.
 
 MuiCache dapat memberikan petunjuk eksekusi program untuk sesi shell seorang pengguna, termasuk program
 di drive lepas pasang, network share, dan folder yang sudah tidak ada lagi, beserta nama dan perusahaan
@@ -25,17 +24,14 @@ akun yang digunakan untuk menjalankan proses. MuiCache tidak memiliki waktu per 
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID` (bahasa string yang di-cache) bukan program dan tidak disertakan. Nilai bernama
 `@<file>,-<number>` (`@shell32.dll,-22019`) adalah resource string yang di-cache shell untuk menu
-dan tipe berkasnya sendiri, bukan program; nilai ini tidak disertakan dan dihitung dalam ringkasan. Pada Windows Vista
-dan yang lebih baru, `NTUSER.DAT` tidak memiliki MuiCache.
+dan tipe berkasnya sendiri, bukan program; nilai ini tidak disertakan dan dihitung dalam ringkasan.
+`NTUSER.DAT` tidak memiliki MuiCache.
 
-Kumpulkan `UsrClass.dat` (dan `NTUSER.DAT`) beserta log transaksinya untuk setiap profil, serta hive
+Kumpulkan `UsrClass.dat` beserta log transaksinya untuk setiap profil, serta hive
 `SYSTEM` dan `SOFTWARE` sistem untuk nama host dan nama pengguna.
 
 ## Peringatan bagi analis { #analyst-cautions }
@@ -68,8 +64,8 @@ Kumpulkan `UsrClass.dat` (dan `NTUSER.DAT`) beserta log transaksinya untuk setia
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -96,10 +92,10 @@ milik pemeriksa.
 | Field | Interpretasi |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, nama folder profil, SID pengguna (disebutkan oleh root key `UsrClass.dat`; jika tidak, dari `ProfileList` sistem), dan hive. |
-| `HiveType` | `UsrClass.dat` atau `NTUSER.DAT`. |
-| `Path` | Path program: nama nilai tanpa `.FriendlyAppName` atau `.AppCompany`. |
+| `HiveType` | `UsrClass.dat`. |
+| `Path` | Path program: nama nilai tanpa `.FriendlyAppName` atau `.ApplicationCompany`. |
 | `FriendlyAppName` | Deskripsi program, dari `<path>.FriendlyAppName` atau `<path>`. |
-| `AppCompany` | Perusahaan program, dari `<path>.AppCompany` (Windows 8 dan yang lebih baru). |
+| `AppCompany` | Perusahaan program, dari `<path>.ApplicationCompany` (Windows 8 dan yang lebih baru). |
 | `KeyPath`, `KeyLastWrittenUTC` | Kunci MuiCache, dan last write-nya: perubahan terbaru pada salah satu programnya. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Byte nilai (hex), bila byte tersebut bukan teks yang dapat didekode dengan bersih. |
 | `TransactionLogStatus`, `LogsApplied` | Konteks pemulihan registry: `replayed` bila log menulis salah satu nilai program tersebut. |

@@ -458,7 +458,7 @@ Ces paramètres font en sorte qu'une commande ou une bibliothèque s'exécute pe
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**Comment investiguer :** ceci concerne principalement les systèmes antérieurs à Vista. Une clé résiduelle sur un système plus récent ne prouve pas l'existence d'une extension d'ouverture de session effective ; examinez la version source et toute DLL référencée.
+**Comment investiguer :** Windows Vista et versions ultérieures ignorent `GinaDLL` ; une valeur est donc un vestige ou une tentative de capture d'identifiants, et non une extension d'ouverture de session effective. Examinez toute DLL référencée et la date à laquelle la valeur a été écrite.
 
 **Plus de détails :** [documentation Microsoft](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 

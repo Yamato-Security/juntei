@@ -20,9 +20,9 @@ recorded recent run time(s), subject to operating-system behavior and parser val
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei supports format versions 17 through 31 (Windows XP through Windows 11), including compressed
-Windows 8+ files. Collect the whole directory so executable-name hashes and neighboring records can
-be compared.
+Juntei supports format versions 23 through 31 (Windows Vista through Windows 11), including
+compressed Windows 8+ files. Collect the whole directory so executable-name hashes and neighboring
+records can be compared.
 
 ## Analyst cautions
 

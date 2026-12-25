@@ -21,7 +21,7 @@ run ခဲ့သည့်အချိန်များ၊ volume အချက�
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei သည် format ဗားရှင်း 17 မှ 31 အထိ (Windows XP မှ Windows 11 အထိ) ကို compress လုပ်ထားသော Windows 8+
+Juntei သည် format ဗားရှင်း 23 မှ 31 အထိ (Windows Vista မှ Windows 11 အထိ) ကို compress လုပ်ထားသော Windows 8+
 ဖိုင်များ အပါအဝင် ပံ့ပိုးသည်။ Executable-name hash များနှင့် အနီးရှိ record များကို နှိုင်းယှဉ်နိုင်ရန် directory တစ်ခုလုံးကို
 စုဆောင်းပါ။
 

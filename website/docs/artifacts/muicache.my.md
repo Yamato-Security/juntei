@@ -8,9 +8,8 @@
 ကိုလည်း cache လုပ်သည်။ Cache ကို ပရိုဂရမ်၏ full path ဖြင့် key သတ်မှတ်ထားသည်-
 
 - **Windows 8 နှင့် နောက်ပိုင်း-** ပရိုဂရမ်တစ်ခုလျှင် value နှစ်ခု၊ `<path>.FriendlyAppName` နှင့်
-  `<path>.AppCompany`။
+  `<path>.ApplicationCompany`။
 - **Windows Vista နှင့် 7-** ပရိုဂရမ်တစ်ခုလျှင် value တစ်ခု၊ friendly name ပါဝင်သော `<path>`။
-- **Windows XP-** တူညီသော ပုံစံဖြင့် `NTUSER.DAT` တွင်။
 
 MuiCache သည် အသုံးပြုသူ၏ shell session အတွက် ပရိုဂရမ်လုပ်ဆောင်မှု သဲလွန်စများကို ပေးနိုင်ပြီး removable drive များ၊
 network share များနှင့် ယခုမရှိတော့သော ဖိုင်တွဲများရှိ ပရိုဂရမ်များကိုလည်း ဖိုင်ကိုယ်တိုင်ပေးခဲ့သော အမည်နှင့်
@@ -26,17 +25,14 @@ run အကြိမ်ရေ မရှိပါ။
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID` (cache လုပ်ထားသော string များ၏ ဘာသာစကား) သည် ပရိုဂရမ်မဟုတ်သောကြောင့် ချန်လှပ်ထားသည်။
 `@<file>,-<number>` (`@shell32.dll,-22019`) ဟု အမည်ပေးထားသော value များသည် shell က ၎င်း၏ ကိုယ်ပိုင် menu
 များနှင့် ဖိုင်အမျိုးအစားများအတွက် cache လုပ်ထားသော resource string များဖြစ်ပြီး ပရိုဂရမ်များ မဟုတ်ပါ။ ၎င်းတို့ကို
-ချန်လှပ်ထားပြီး အနှစ်ချုပ်တွင် ရေတွက်ထားသည်။ Windows Vista နှင့် နောက်ပိုင်းတွင် `NTUSER.DAT` တွင် MuiCache မရှိပါ။
+ချန်လှပ်ထားပြီး အနှစ်ချုပ်တွင် ရေတွက်ထားသည်။ `NTUSER.DAT` တွင် MuiCache မရှိပါ။
 
-Profile တိုင်းအတွက် `UsrClass.dat` (နှင့် `NTUSER.DAT`) ကို ၎င်းတို့၏ transaction log များနှင့်အတူ စုဆောင်းပြီး
+Profile တိုင်းအတွက် `UsrClass.dat` ကို ၎င်း၏ transaction log များနှင့်အတူ စုဆောင်းပြီး
 host နှင့် အသုံးပြုသူအမည်များအတွက် စနစ်၏ `SYSTEM` နှင့် `SOFTWARE` hive များကို စုဆောင်းပါ။
 
 ## စိစစ်သူများ သတိပြုရန် { #analyst-cautions }
@@ -69,8 +65,8 @@ host နှင့် အသုံးပြုသူအမည်များအ�
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -96,10 +92,10 @@ drive များ၊ network share များ) ကို ၎င်းတိ�
 | Field | အဓိပ္ပာယ်ဖော်ပုံ |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host၊ profile ဖိုင်တွဲ၏ အမည်၊ အသုံးပြုသူ၏ SID (`UsrClass.dat` ၏ root key က ၎င်းကို အမည်ပေးသည်၊ မဟုတ်ပါက စနစ်၏ `ProfileList`) နှင့် hive။ |
-| `HiveType` | `UsrClass.dat` သို့မဟုတ် `NTUSER.DAT`။ |
-| `Path` | ပရိုဂရမ်၏ path- `.FriendlyAppName` သို့မဟုတ် `.AppCompany` မပါသော value ၏ အမည်။ |
+| `HiveType` | `UsrClass.dat`။ |
+| `Path` | ပရိုဂရမ်၏ path- `.FriendlyAppName` သို့မဟုတ် `.ApplicationCompany` မပါသော value ၏ အမည်။ |
 | `FriendlyAppName` | `<path>.FriendlyAppName` သို့မဟုတ် `<path>` မှ ပရိုဂရမ်၏ ဖော်ပြချက်။ |
-| `AppCompany` | `<path>.AppCompany` မှ ပရိုဂရမ်၏ ကုမ္ပဏီ (Windows 8 နှင့် နောက်ပိုင်း)။ |
+| `AppCompany` | `<path>.ApplicationCompany` မှ ပရိုဂရမ်၏ ကုမ္ပဏီ (Windows 8 နှင့် နောက်ပိုင်း)။ |
 | `KeyPath`, `KeyLastWrittenUTC` | MuiCache key နှင့် ၎င်း၏ နောက်ဆုံးရေးသားချိန်- ၎င်း၏ ပရိုဂရမ်တစ်ခုခု၏ နောက်ဆုံးပြောင်းလဲမှု။ |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | သန့်ရှင်းစွာ decode မလုပ်နိုင်သော စာသားဖြစ်သည့်အခါ value ၏ byte များ (hex)။ |
 | `TransactionLogStatus`, `LogsApplied` | Registry ပြန်လည်ရယူမှု အခြေအနေ- log များက ပရိုဂရမ်၏ value တစ်ခုကို ရေးသားခဲ့သည့်အခါ `replayed`။ |

@@ -9,7 +9,7 @@
 | ไคลเอนต์ | ไฟล์แคช | ไทล์ |
 |---|---|---|
 | Windows 7 ขึ้นไป | `Cache0000.bin`, `Cache0001.bin`, … ไฟล์ละไม่เกิน 100 MB | 32 บิต เรียงต่อกันไปทีละไทล์ |
-| Windows XP, Server 2003 และรุ่นก่อนหน้า | `bcache2.bmc` (8 บิตต่อพิกเซล), `bcache22.bmc` (16), `bcache23.bmc` (24) และ `bcache24.bmc` (32) ไฟล์ละไม่เกิน 10 MB | หนึ่งไทล์ต่อหนึ่งช่องขนาด 64 × 64 บางไทล์ถูกบีบอัด |
+| ไคลเอนต์รุ่นเก่า | `bcache2.bmc` (8 บิตต่อพิกเซล), `bcache22.bmc` (16), `bcache23.bmc` (24) และ `bcache24.bmc` (32) ไฟล์ละไม่เกิน 10 MB | หนึ่งไทล์ต่อหนึ่งช่องขนาด 64 × 64 บางไทล์ถูกบีบอัด |
 
 Windows 10 ขึ้นไปยังทิ้งไฟล์ `bcache24.bmc` ที่ว่างเปล่าไว้ข้างไฟล์ `.bin` ด้วย
 
@@ -21,8 +21,7 @@ Remote Desktop เชื่อมต่อไปยังคอมพิวเ�
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 ค่า `BitmapPersistCacheLocation` ของ `HKCU\Software\Microsoft\Terminal Server Client` สามารถย้ายตำแหน่งของแคชได้ ให้เก็บรวบรวมโฟลเดอร์ `Cache` ทั้งโฟลเดอร์จากทุกโปรไฟล์ รวมถึงจาก Volume Shadow Copy ด้วย เพราะสำเนาที่เก่ากว่าของไฟล์แคชอาจมีไทล์ที่ไฟล์ปัจจุบันไม่มีแล้ว

@@ -52,7 +52,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 | `parse-file pca` | `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt` | [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [Cache bitmap RDP](../artifacts/rdp-cache.md) |
-| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Corbeille](../artifacts/recycle-bin.md) |
+| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*` | [Corbeille](../artifacts/recycle-bin.md) |
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, journaux de RustDesk, `log.txt` d'Atera, `user.config` de ScreenConnect | [Journaux des outils d'accès à distance](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML de tâche exporté | [Fichiers des tâches planifiées](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Historique des shells Unix et des REPL](../artifacts/shell-history.md) |
@@ -84,7 +84,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 | `parse-registry app-history` | `NTUSER.DAT` | [Historique des applications](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Listes MRU (éléments récemment utilisés)](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (avec `SAM`, `SOFTWARE` pour les noms d'utilisateur) | [BAM / DAM](../artifacts/bam.md) |
-| `parse-registry muicache` | `UsrClass.dat` (`NTUSER.DAT` sous Windows XP) | [MuiCache](../artifacts/muicache.md) |
+| `parse-registry muicache` | `UsrClass.dat` | [MuiCache](../artifacts/muicache.md) |
 | `parse-registry installed-programs` | `SOFTWARE`, `NTUSER.DAT` | [Programmes installés](../artifacts/installed-programs.md) |
 | `parse-registry open-save-mru` | `NTUSER.DAT` | [Boîtes de dialogue Ouvrir et Enregistrer sous](../artifacts/opensavemru.md) |
 | `parse-registry persistence` | `SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat` | [Démarrages automatiques du Registre](../artifacts/persistence.md) |

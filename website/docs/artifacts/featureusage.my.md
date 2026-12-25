@@ -22,7 +22,7 @@ Explorer သည် အသုံးပြုသူတစ်ဦး အပလီက
 - **Taskbar ပင်များ** (`Taskband`)- taskbar တွင် ပင်ထိုးထားသော ပရိုဂရမ်များကို shell item များအဖြစ်
   (`Favorites`) နှင့် ပင်ထိုးထားသော ဖြတ်လမ်းတစ်ခုချင်းစီ၏ link အဖြစ် (`FavoritesResolve`)။ Windows 10 နှင့်
   နောက်ပိုင်းတွင် ပင်တစ်ခုစီက Windows က ပင်ထိုးခဲ့သည် (`SystemPinned`) သို့မဟုတ် အသုံးပြုသူက ပင်ထိုးခဲ့သည် (`UserPinned`) ကို ဖော်ပြသည်။
-- **ProgramsCache** (`StartPage`, `StartPage2`; Windows XP မှ 7 အထိ)- Start menu ၏ cache လုပ်ထားသော
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista နှင့် 7)- Start menu ၏ cache လုပ်ထားသော
   ပရိုဂရမ်များ (`ProgramsCache`) နှင့် Windows 7 တွင် Start menu နှင့် taskbar တွင် ပင်ထိုးထားသော ပရိုဂရမ်များ
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`)။
 
@@ -39,7 +39,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `FeatureUsage` ၏ `KeyCreationTime` သည် ရေတွက်မှု စတင်ခဲ့သည့်အချိန် ဖြစ်ပြီး အနှစ်ချုပ်တွင် ၎င်းကို ပြသည်။

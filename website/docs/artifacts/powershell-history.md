@@ -78,7 +78,7 @@ source-file aliases are protected from replacement.
 | Field | Interpretation |
 |---|---|
 | `SourceFile` | Path relative to directory input, using `/`; for `-f`, only the filename. No absolute source path is exported. |
-| `User` | Profile name from the path. The folder above `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (or `.local/share/powershell/PSReadLine`) names the user, also when the input is that profile or the `PSReadLine` folder itself. Directory input also recognizes `Users`/`Documents and Settings` layouts below the input root. Unknown values are empty in CSV and `null` in JSON. |
+| `User` | Profile name from the path. The folder above `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (or `.local/share/powershell/PSReadLine`) names the user, also when the input is that profile or the `PSReadLine` folder itself. Directory input also recognizes `Users` layouts below the input root. Unknown values are empty in CSV and `null` in JSON. |
 | `ShellHost` | Filename prefix before `_history.txt`, such as `ConsoleHost`; unknown for renamed files without that suffix. |
 | `LineNumber` | Physical line number starting at 1, including skipped empty lines. |
 | `EntryStartLine` | Starting physical line of the continuation chain, or this line's own number. |

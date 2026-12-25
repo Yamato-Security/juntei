@@ -12,7 +12,6 @@
 - **TypedURLs:** العناوين المكتوبة في شريط عنوان Internet Explorer، ومنذ Windows 8 يسجل
   `TypedURLsTime` وقت كتابة كل منها.
 - **Paint وWordPad:** آخر الملفات التي فتحها كل منهما (`Recent File List`).
-- **ACMru (Windows XP):** مصطلحات مساعد البحث (Search Assistant)، لكل نوع من أنواع البحث.
 
 <span class="evidence-strength">أفضل استنتاج:</span> كتب المستخدم هذا الأمر أو المسار أو مصطلح
 البحث أو العنوان، أو فتح البرنامج هذا الملف. ولا يُؤرَّخ إلا أحدث إدخال في كل قائمة، بوقت آخر كتابة
@@ -29,11 +28,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-المفاتيح الفرعية لـ `ACMru` هي أنواع البحث: `5603` أسماء الملفات والمجلدات، و`5604` الكلمات أو
-العبارات داخل الملفات، و`5647` أجهزة الكمبيوتر والأشخاص، و`5001` الإنترنت.
 
 اجمع `NTUSER.DAT` مع سجلات المعاملات الخاصة به لكل ملف تعريف.
 
@@ -47,9 +42,9 @@ Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, …
   إنشاء العمليات.
 - **القوائم قصيرة.** تحتفظ كل قائمة بأحدث إدخالاتها فقط، وتمسحها إعدادات الخصوصية وأدوات
   التنظيف. استخدم `parse-registry read --recover-deleted` لاسترداد القيم المحذوفة.
-- **المصطلحات هي ما كُتب.** يحتفظ WordWheelQuery وACMru بالنص المكتوب، لا بما عُثر عليه.
+- **المصطلحات هي ما كُتب.** يحتفظ WordWheelQuery بالنص المكتوب، لا بما عُثر عليه.
 - **الترتيب يأتي من القائمة.** يحدد `MRUList` في RunMRU و`MRUListEx` في WordWheelQuery الترتيب؛
-  أما في القوائم الأخرى فيحدده رقم القيمة (`url1` و`File1` و`000` هي الأحدث).
+  أما في القوائم الأخرى فيحدده رقم القيمة (`url1` و`File1` هما الأحدث).
 
 ## التحليل باستخدام Juntei { #parse-with-juntei }
 
@@ -63,7 +58,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -85,10 +80,9 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
 | الحقل | التفسير |
 |---|---|
 | `Host`، `User`، `UserSID`، `SourcePath` | المضيف، ومالك ملف التعريف (من المسار أو مجلدات الواجهة)، ومعرّف SID من `ProfileList` الخاص بالنظام، والخلية. |
-| `List` | `RunMRU` أو `TypedPaths` أو `WordWheelQuery` أو `TypedURLs` أو `Paint` أو `Wordpad` أو `ACMru`. |
-| `Subkey` | المفتاح الفرعي لـ `ACMru`: نوع البحث (`5603`، `5604`، `5647`، `5001`). |
+| `List` | `RunMRU` أو `TypedPaths` أو `WordWheelQuery` أو `TypedURLs` أو `Paint` أو `Wordpad`. |
 | `MRU-Position`، `IsMostRecent` | الموضع في القائمة (0 هو الأحدث)؛ ويكون فارغًا حين لا تسمّي القائمة القيمة. |
-| `ValueName` | `a`، `0`، `url1`، `File1`، `000`، … |
+| `ValueName` | `a`، `0`، `url1`، `File1`، … |
 | `Value` | الأمر (دون `\1`)، أو المسار، أو مصطلح البحث، أو العنوان، أو الملف. |
 | `TypedTimeUTC` | وقت كتابة العنوان، من `TypedURLsTime`. |
 | `LastUsedUTC` | وقت آخر كتابة للمفتاح، لأحدث إدخال فقط. |

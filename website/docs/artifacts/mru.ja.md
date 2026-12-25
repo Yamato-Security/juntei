@@ -9,7 +9,6 @@ Windows とそのプログラムは、ユーザーが最後に入力または開
 - Explorer の検索ボックスで検索された **WordWheelQuery:** 用語。
 - **TypedURLs:** アドレスが Internet Explorer のアドレス バーに入力され、Windows 8 `TypedURLsTime` 以降、それぞれが入力されたときのアドレス。
 - **Paint および WordPad:** それぞれ最後に開いたファイル (`Recent File List`)。
-- **ACMru (Windows XP):** 検索の種類ごとの検索アシスタントの用語。
 
 <span class="evidence-strength">この証拠から判断できること:</span> ユーザーがこのコマンド、パス、検索語、アドレスを入力した、またはプログラムがこのファイルを開きました。入力したアドレスを `TypedURLsTime` で時刻付けできる場合を除き、各リストのキーの最終書き込み時刻が示すのは、そのリストの直近の項目だけです。
 
@@ -24,10 +23,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-`ACMru` のサブキーは検索の種類です: `5603` ファイル名とフォルダー名、`5604` ファイル内の単語またはフレーズ、`5647` コンピューターと人物、`5001` インターネット。
 
 プロファイルごとに `NTUSER.DAT` とそのトランザクション ログを収集します。
 
@@ -36,8 +32,8 @@ Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, …
 - **リストごとに 1 回。** リストが変更されるとキーの最終書き込み時刻も変わるため、日付は最新のエントリのみ (`IsMostRecent`、`LastUsedUTC`) になります。他のものは、日付なしで、順番にあります。 `TypedURLsTime` は、入力された各アドレス (`TypedTimeUTC`) に日付を付けます。
 - **Typeed, not run.** RunMRU は、正常に実行されたかどうかに関係なく、[実行] ダイアログに入力された内容を記録します。 Windows は、各コマンドの末尾に `\1` を付けて保存します。 Juntei はそれを削除します。 Prefetch、BAM、UserAssist と関連付けて、作成イベントを処理します。
 - **Lists は短いです。** それぞれは最新のエントリのみを保持し、プライバシー設定とクリーンアップ ツールによってそれらのエントリが消去されます。削除された値には `parse-registry read --recover-deleted` を使用します。
-- **Terms は入力された内容です。** WordWheelQuery と ACMru は、見つかった内容ではなく、入力されたテキストを保持します。
-- **Order はリストから取得されます。** RunMRU の `MRUList` と WordWheelQuery の `MRUListEx` が順序を与えます。他のものについては、値の番号が当てはまります (`url1`、`File1`、および `000` が最新です)。
+- **Terms は入力された内容です。** WordWheelQuery は、見つかった内容ではなく、入力されたテキストを保持します。
+- **Order はリストから取得されます。** RunMRU の `MRUList` と WordWheelQuery の `MRUListEx` が順序を与えます。他のものについては、値の番号が当てはまります (`url1` と `File1` が最新です)。
 
 ## Juntei で解析する { #parse-with-juntei }
 
@@ -51,7 +47,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -72,10 +68,9 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
 | フィールド | 解釈 |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | ホスト、プロファイル所有者 (パスまたはシェル フォルダーから)、システムの `ProfileList` からの SID、およびハイブ。 |
-| `List` | `RunMRU`、`TypedPaths`、`WordWheelQuery`、`TypedURLs`、`Paint`、`Wordpad`、または `ACMru`。 |
-| `Subkey` | `ACMru` のサブキー: 検索の種類 (`5603`、`5604`、`5647`、`5001`)。 |
+| `List` | `RunMRU`、`TypedPaths`、`WordWheelQuery`、`TypedURLs`、`Paint`、または `Wordpad`。 |
 | `MRU-Position`, `IsMostRecent` | リスト内の場所 (0 が最新)。リストに値の名前がない場合は空です。 |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | コマンド (`\1` なし)、パス、検索語、アドレス、またはファイル。 |
 | `TypedTimeUTC` | アドレスが入力されたとき、`TypedURLsTime` から。 |
 | `LastUsedUTC` | 最新のエントリのみのキーの最終書き込み時刻。 |

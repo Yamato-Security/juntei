@@ -2,9 +2,9 @@
 
 ## यह क्या है { #what-it-is }
 
-ऑडिट नीति बताती है कि Windows कौन-से security events को Security event log में दर्ज करता है। Windows Vista
-और बाद के versions पर यह प्रति subcategory set की जाती है (Windows 10 और 11 पर 59), और Windows XP तथा
-Server 2003 पर प्रति category। हर एक successes, failures, दोनों, या कुछ भी दर्ज नहीं करता।
+ऑडिट नीति बताती है कि Windows कौन-से security events को Security event log में दर्ज करता है। यह
+प्रति subcategory set की जाती है (Windows 10 और 11 पर 59)। हर एक successes, failures, दोनों, या कुछ भी
+दर्ज नहीं करता।
 
 LSA लागू नीति को `SECURITY` hive में रखता है, चाहे वह `auditpol`, local
 security policy या Group Policy से आई हो।
@@ -23,10 +23,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista और बाद के versions एक 12-byte header रखते हैं, फिर category दर category हर subcategory
 के लिए एक setting, फिर यह कि हर category में कितनी subcategories हैं। Versions केवल इन गिनतियों में भिन्न होते हैं:
 हर version किसी category के अंत में subcategories जोड़ता है (पढ़े गए Windows 8.x और Server 2012 R2 hives
-पर 56, Windows 10, 11 और Server 2022 पर 59)। Windows XP और Server 2003 यह रखते हैं कि auditing
-चालू है या नहीं (एक byte, फिर padding जिसे Windows साफ़ नहीं करता) और नौ category settings। उस layout को
-NIST के CFReDS Hacking Case की सार्वजनिक Windows XP image पर जाँचा गया था, जो किसी चीज़ का ऑडिट नहीं करती;
-इसकी category settings के values Microsoft के documentation का अनुसरण करते हैं।
+पर 56, Windows 10, 11 और Server 2022 पर 59)। प्रति category एक setting वाली value, जो Vista से पहले के
+Windows का layout है, decode नहीं की जाती: Juntei उसका एक record लिखता है, जिसमें उसके bytes `DataRaw` में
+होते हैं और `Problems` में लिखा होता है कि यह layout समर्थित नहीं है।
 
 `SECURITY` को उसके transaction logs के साथ एकत्र करें, और सिस्टम का `SYSTEM` hive भी, जो
 host का नाम बताता है।
@@ -55,8 +54,6 @@ host का नाम बताता है।
 - **Subcategories बनाम categories।** Windows Vista और बाद के versions पर Windows subcategories का ही
   उपयोग करता है (जब तक `SCENoApplyLegacyAuditPolicy` security option बंद न हो और कोई legacy
   category policy उन्हें override न करे)।
-- **Windows XP और 2003:** auditing बंद होने पर (`AuditingEnabled` False), किसी भी category का ऑडिट नहीं होता,
-  चाहे उसकी setting कुछ भी हो।
 - **Events:** `Events` हर subcategory के मुख्य events सूचीबद्ध करता है, जो advanced audit policy settings के
   Microsoft documentation से लिए गए हैं। ये वे events हैं जिन्हें जाँच में आमतौर पर खोजा जाता है, न कि
   subcategory द्वारा दर्ज किया जाने वाला हर event।
@@ -92,17 +89,16 @@ captured नीति में disabled हैं; इससे पहले �
 | Field | व्याख्या |
 |---|---|
 | `Host`, `SourcePath` | Host (सिस्टम के `SYSTEM` hive से), और `SECURITY` hive। |
-| `Layout` | `subcategories` (Windows Vista और बाद के) या `categories` (XP और 2003); value decode न होने पर खाली। |
+| `Layout` | `subcategories`; value decode न होने पर खाली। |
 | `Category`, `Subcategory` | जैसे `auditpol` उन्हें नाम देता है। |
 | `SubcategoryGUID`, `SubcategoryID` | Subcategory का GUID, और उसका message ID जैसा event 4719 उसे देता है (`%%12548`)। |
 | `Setting` | `none`, `success`, `failure` या `success_and_failure`। |
 | `Success`, `Failure` | क्या successes और failures दर्ज होते हैं। |
-| `AuditingEnabled` | Windows XP और 2003: क्या auditing चालू है भी या नहीं। |
 | `Events` | Subcategory के मुख्य event IDs। |
 | `KeyLastWrittenUTC` | `PolAdtEv` का last write: लगभग जब नीति अंतिम बार बदली। |
 | `DataRaw` | Value के bytes (hex), जब वह पूरा decode नहीं होता। |
 | `TransactionLogStatus`, `LogsApplied` | Registry recovery का context। |
-| `Problems` | अज्ञात layout या आकार, ऐसी गिनतियाँ जो मेल नहीं खातीं, और 3 से अधिक values। |
+| `Problems` | अज्ञात या असमर्थित layout या आकार, ऐसी गिनतियाँ जो मेल नहीं खातीं, और 3 से अधिक values। |
 
 ## जाँच की रणनीति { #investigation-strategy }
 

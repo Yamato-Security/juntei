@@ -3,8 +3,7 @@
 ## O que é { #what-it-is }
 
 A política de auditoria define quais eventos de segurança o Windows registra no log de eventos Security. Ela é definida
-por subcategoria no Windows Vista e posteriores (59 no Windows 10 e 11), e por categoria no
-Windows XP e Server 2003. Cada uma registra sucessos, falhas, ambos ou nada.
+por subcategoria (59 no Windows 10 e 11). Cada uma registra sucessos, falhas, ambos ou nada.
 
 A LSA mantém a política em vigor no hive `SECURITY`, quer ela tenha vindo do `auditpol`, da política de segurança
 local ou da Política de Grupo.
@@ -23,10 +22,9 @@ Policy\PolAdtEv          (default value)
 O Windows Vista e posteriores mantêm um cabeçalho de 12 bytes, depois uma configuração por subcategoria, categoria por
 categoria, e então quantas subcategorias cada categoria tem. As versões diferem apenas nessas contagens:
 cada uma acrescenta subcategorias ao final de uma categoria (56 nos hives do Windows 8.x e Server 2012 R2
-lidos, 59 no Windows 10, 11 e Server 2022). O Windows XP e o Server 2003 mantêm se a auditoria está
-ativada (um byte, seguido de preenchimento que o Windows não limpa) e nove configurações de categoria. Esse layout foi
-verificado na imagem pública do Windows XP do Hacking Case do CFReDS do NIST, que não audita nada; os
-valores de suas configurações de categoria seguem a documentação da Microsoft.
+lidos, 59 no Windows 10, 11 e Server 2022). Um valor com uma configuração por categoria, o layout do
+Windows anterior ao Vista, não é decodificado: o Juntei grava um registro com seus bytes em `DataRaw` e o
+layout não suportado em `Problems`.
 
 Colete o `SECURITY` com seus logs de transação, e o hive `SYSTEM` do sistema, que nomeia o
 host.
@@ -55,8 +53,6 @@ host.
 - **Subcategorias versus categorias.** No Windows Vista e posteriores, as subcategorias são o que
   o Windows usa (a menos que a opção de segurança `SCENoApplyLegacyAuditPolicy` esteja desativada e uma política
   de categoria legada as substitua).
-- **Windows XP e 2003:** com a auditoria desativada (`AuditingEnabled` False), nenhuma categoria é auditada,
-  qualquer que seja sua configuração.
 - **Eventos:** `Events` lista os principais eventos de cada subcategoria, segundo a documentação da Microsoft
   sobre as configurações avançadas da política de auditoria. São os que uma investigação normalmente procura, não
   todos os eventos que a subcategoria registra.
@@ -92,17 +88,16 @@ desativados na política capturada; isso não estabelece qual era a política du
 | Campo | Interpretação |
 |---|---|
 | `Host`, `SourcePath` | Host (a partir do hive `SYSTEM` do sistema) e o hive `SECURITY`. |
-| `Layout` | `subcategories` (Windows Vista e posteriores) ou `categories` (XP e 2003); vazio quando o valor não é decodificado. |
+| `Layout` | `subcategories`; vazio quando o valor não é decodificado. |
 | `Category`, `Subcategory` | Como o `auditpol` as nomeia. |
 | `SubcategoryGUID`, `SubcategoryID` | O GUID da subcategoria e seu ID de mensagem conforme o evento 4719 o informa (`%%12548`). |
 | `Setting` | `none`, `success`, `failure` ou `success_and_failure`. |
 | `Success`, `Failure` | Se sucessos e falhas são registrados. |
-| `AuditingEnabled` | Windows XP e 2003: se a auditoria está ativada. |
 | `Events` | Os principais IDs de evento da subcategoria. |
 | `KeyLastWrittenUTC` | A última gravação de `PolAdtEv`: aproximadamente quando a política foi alterada pela última vez. |
 | `DataRaw` | Os bytes do valor (hex), quando ele não é decodificado por inteiro. |
 | `TransactionLogStatus`, `LogsApplied` | Contexto de recuperação do Registro. |
-| `Problems` | Um layout ou tamanho desconhecido, contagens que não fecham e valores acima de 3. |
+| `Problems` | Um layout ou tamanho desconhecido ou não suportado, contagens que não fecham e valores acima de 3. |
 
 ## Estratégia de investigação { #investigation-strategy }
 

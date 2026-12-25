@@ -17,6 +17,10 @@
 
 - Restore file creation times on Linux musl and read them on `ntfs-3g` mounts that expose the NTFS creation-time attribute. This fills `SourceCreated` for LNK files and Jump Lists, their collection times in `super-timeline --include-collection-times`, and `Created` for SYSVOL files in `gpo-analysis`. Unavailable creation times stay blank. (#263) (@YamatoSecurity)
 
+**Removed:**
+
+- Remove support for Windows versions before Vista (XP, Server 2003, 2000 and NT 4.0). `parse-file recycle-bin` and `auto-parse` no longer read `INFO2` and `INFO` files in `RECYCLER` and `RECYCLED` folders, and `parse-file recycle-bin` loses `--code-page` and the `RecordIndex`, `Drive`, `RemovedFromBin`, `ShortPath` and `RecordOffset` fields. Hives, users and profiles are no longer looked for in `Documents and Settings`. `parse-registry muicache` reads only `UsrClass.dat`, `parse-registry mru` drops `ACMru` with `--list acmru` and the `Subkey` column, `parse-registry open-save-mru` drops `OpenSaveMRU` and `LastVisitedMRU`, and `parse-registry auditpol` reports a policy kept per category as an unsupported layout instead of decoding it and drops the `AuditingEnabled` column. `parse-registry shimcache` drops the `FileSize` and `LastUpdateTimeUTC` columns, which only the Windows XP cache format fills, and `super-timeline` their event. Prefetch version 17 is no longer named as Windows XP/2003, and `gpo-analysis` no longer reads security descriptors stored inline in `ntds.dit` databases from before Windows Server 2003. (@YamatoSecurity)
+
 ## 1.4.0 [2026/12/19] - Arashi Release
 
 **New Features:**

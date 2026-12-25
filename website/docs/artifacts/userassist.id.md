@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | Program (`executable`), Windows 7 dan yang lebih baru |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | Pintasan (`shortcut`), Windows 7 dan yang lebih baru |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Program dan pintasan (`active_desktop`), Windows 2000 hingga Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Toolbar internet (`internet_toolbar`), Windows 2000 hingga Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Program dan pintasan (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Toolbar internet (`internet_toolbar`), Windows Vista |
 
 GUID lain dilaporkan sebagai `other`. Kumpulkan `NTUSER.DAT` beserta log transaksinya untuk setiap
 profil, serta hive `SOFTWARE` milik sistem, yang memberikan SID pengguna.
@@ -43,7 +43,7 @@ profil, serta hive `SOFTWARE` milik sistem, yang memberikan SID pengguna.
   (Getting Started, Calculator, Paint, Sticky Notes, …). Jumlah eksekusinya menghitung mundur dari 14,
   dan semuanya berbagi satu waktu eksekusi terakhir, sekitar saat profil dibuat. Item-item ini bukan aktivitas
   pengguna.
-- **Versi 3 menghitung dari 5** (Windows 2000 hingga Vista). Hitungan yang tersimpan dimulai dari 5, sehingga 5
+- **Versi 3 menghitung dari 5** (Windows Vista). Hitungan yang tersimpan dimulai dari 5, sehingga 5
   dikurangkan darinya. Hitungan tersimpan di bawah 5 dilaporkan di `Problems`.
 - **Path menggunakan path default known folder** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`). Folder yang dialihkan ke tempat lain tetap menampilkan path default-nya. App ID

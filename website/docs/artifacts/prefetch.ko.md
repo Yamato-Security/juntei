@@ -20,7 +20,7 @@ Windows Prefetch 파일은 애플리케이션 시작을 최적화하는 데 사�
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei는 압축된 Windows 8 이상의 파일을 포함하여 형식 버전 17부터 31(Windows XP부터 Windows 11)까지
+Juntei는 압축된 Windows 8 이상의 파일을 포함하여 형식 버전 23부터 31(Windows Vista부터 Windows 11)까지
 지원합니다. 실행 파일 이름 해시와 인접한 레코드를 비교할 수 있도록 디렉터리 전체를 수집하십시오.
 
 ## 분석 시 주의 사항 { #analyst-cautions }

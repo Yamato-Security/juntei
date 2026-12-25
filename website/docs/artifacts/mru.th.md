@@ -12,7 +12,6 @@ Windows และโปรแกรมต่าง ๆ จะเก็บรา�
 - **TypedURLs:** ที่อยู่ที่พิมพ์ในแถบที่อยู่ของ Internet Explorer และตั้งแต่ Windows 8 มี
   `TypedURLsTime` ซึ่งระบุเวลาที่พิมพ์แต่ละรายการ
 - **Paint และ WordPad:** ไฟล์ที่แต่ละโปรแกรมเปิดล่าสุด (`Recent File List`)
-- **ACMru (Windows XP):** คำค้นของ Search Assistant แยกตามชนิดการค้นหา
 
 <span class="evidence-strength">ข้อสรุปที่ดีที่สุด:</span> ผู้ใช้พิมพ์คำสั่ง พาธ
 คำค้น หรือที่อยู่นี้ หรือโปรแกรมได้เปิดไฟล์นี้ มีเพียงรายการล่าสุดของแต่ละรายการเท่านั้น
@@ -29,11 +28,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-ซับคีย์ของ `ACMru` คือชนิดการค้นหา: `5603` ชื่อไฟล์และโฟลเดอร์ `5604` คำหรือวลีใน
-ไฟล์ `5647` คอมพิวเตอร์และบุคคล `5001` อินเทอร์เน็ต
 
 ให้เก็บรวบรวม `NTUSER.DAT` พร้อม transaction log ของทุกโปรไฟล์
 
@@ -47,9 +42,9 @@ Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, …
   กับ Prefetch, BAM, UserAssist และเหตุการณ์การสร้างโพรเซส
 - **รายการสั้น** แต่ละรายการเก็บเฉพาะรายการล่าสุดเพียงไม่กี่รายการ และการตั้งค่าความเป็นส่วนตัวหรือเครื่องมือทำความสะอาด
   สามารถล้างรายการเหล่านี้ได้ ใช้ `parse-registry read --recover-deleted` สำหรับค่าที่ถูกลบ
-- **คำค้นคือสิ่งที่พิมพ์** WordWheelQuery และ ACMru เก็บข้อความที่พิมพ์ ไม่ใช่สิ่งที่ค้นพบ
+- **คำค้นคือสิ่งที่พิมพ์** WordWheelQuery เก็บข้อความที่พิมพ์ ไม่ใช่สิ่งที่ค้นพบ
 - **ลำดับมาจากรายการ** `MRUList` ของ RunMRU และ `MRUListEx` ของ WordWheelQuery ให้ลำดับ
-  ส่วนรายการอื่น ลำดับมาจากหมายเลขของค่า (`url1`, `File1` และ `000` คือรายการล่าสุด)
+  ส่วนรายการอื่น ลำดับมาจากหมายเลขของค่า (`url1` และ `File1` คือรายการล่าสุด)
 
 ## วิเคราะห์ด้วย Juntei { #parse-with-juntei }
 
@@ -63,7 +58,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -85,10 +80,9 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
 | ฟิลด์ | การตีความ |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | โฮสต์ เจ้าของโปรไฟล์ (จากพาธหรือ shell folder) SID จาก `ProfileList` ของระบบ และไฮฟ์ |
-| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, `Wordpad` หรือ `ACMru` |
-| `Subkey` | ซับคีย์ของ `ACMru`: ชนิดการค้นหา (`5603`, `5604`, `5647`, `5001`) |
+| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint` หรือ `Wordpad` |
 | `MRU-Position`, `IsMostRecent` | ตำแหน่งในรายการ (0 คือล่าสุด) ว่างเปล่าเมื่อรายการไม่ได้ระบุชื่อค่านั้น |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | คำสั่ง (ไม่รวม `\1`) พาธ คำค้น ที่อยู่ หรือไฟล์ |
 | `TypedTimeUTC` | เวลาที่พิมพ์ที่อยู่ จาก `TypedURLsTime` |
 | `LastUsedUTC` | เวลาเขียนล่าสุดของคีย์ สำหรับรายการล่าสุดเท่านั้น |

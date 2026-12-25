@@ -11,7 +11,6 @@ Windows 及其程式會在使用者的 `NTUSER.DAT` 中，保存使用者最近�
 - **TypedURLs：**在 Internet Explorer 網址列中輸入的位址；自 Windows 8 起，
   `TypedURLsTime` 會記錄每個位址的輸入時間。
 - **Paint 與 WordPad：**各自最近開啟的檔案（`Recent File List`）。
-- **ACMru（Windows XP）：**搜尋助理的搜尋字詞，依搜尋種類區分。
 
 <span class="evidence-strength">最佳結論：</span>使用者輸入過此命令、路徑、
 搜尋字詞或位址，或該程式開啟過此檔案。每個清單只有最新的一筆項目有日期，
@@ -28,11 +27,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-`ACMru` 的子機碼代表搜尋種類：`5603` 為檔案與資料夾名稱，`5604` 為檔案中的字詞或片語，
-`5647` 為電腦與人員，`5001` 為網際網路。
 
 請為每個設定檔收集 `NTUSER.DAT` 及其交易記錄檔。
 
@@ -46,9 +41,9 @@ Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, …
   Prefetch、BAM、UserAssist 以及處理程序建立事件交叉比對。
 - **清單很短。**每個清單只保留最近的項目，而且隱私權設定與清理工具會將其清除。
   已刪除的值請使用 `parse-registry read --recover-deleted`。
-- **字詞是輸入的內容。**WordWheelQuery 與 ACMru 保存的是輸入的文字，而不是找到的結果。
+- **字詞是輸入的內容。**WordWheelQuery 保存的是輸入的文字，而不是找到的結果。
 - **順序來自清單本身。**RunMRU 的 `MRUList` 與 WordWheelQuery 的 `MRUListEx` 提供
-  順序；其他清單則由值名稱中的編號決定（`url1`、`File1` 與 `000` 是最新的）。
+  順序；其他清單則由值名稱中的編號決定（`url1` 與 `File1` 是最新的）。
 
 ## 使用 Juntei 剖析 { #parse-with-juntei }
 
@@ -62,7 +57,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -84,10 +79,9 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
 | 欄位 | 判讀 |
 |---|---|
 | `Host`、`User`、`UserSID`、`SourcePath` | 主機、設定檔擁有者（取自路徑或 Shell 資料夾）、取自系統 `ProfileList` 的 SID，以及登錄區。 |
-| `List` | `RunMRU`、`TypedPaths`、`WordWheelQuery`、`TypedURLs`、`Paint`、`Wordpad` 或 `ACMru`。 |
-| `Subkey` | `ACMru` 的子機碼：搜尋種類（`5603`、`5604`、`5647`、`5001`）。 |
+| `List` | `RunMRU`、`TypedPaths`、`WordWheelQuery`、`TypedURLs`、`Paint` 或 `Wordpad`。 |
 | `MRU-Position`、`IsMostRecent` | 在清單中的位置（0 為最新）；若清單未列出該值則為空白。 |
-| `ValueName` | `a`、`0`、`url1`、`File1`、`000`、… |
+| `ValueName` | `a`、`0`、`url1`、`File1`、… |
 | `Value` | 命令（不含其 `\1`）、路徑、搜尋字詞、位址或檔案。 |
 | `TypedTimeUTC` | 位址的輸入時間，取自 `TypedURLsTime`。 |
 | `LastUsedUTC` | 機碼的最後寫入時間，僅適用於最新的一筆項目。 |

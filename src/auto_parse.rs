@@ -1559,6 +1559,11 @@ fn build_tasks(
                     args.push("--extract-shown-as".into());
                     args.push(dot_relative(&parser_output, &extract).into_os_string());
                 }
+                if artifact == "persistence-hunter" {
+                    // Its child sees only the volume root (often C), not sibling
+                    // collections or any suffix chosen to disambiguate host names.
+                    args.push(format!("--auto-computer={}", host.computer).into());
+                }
                 if artifact == "iis" {
                     args.extend(["--computer".into(), host.computer.clone().into()]);
                     args.extend([
@@ -1724,7 +1729,7 @@ fn build_tasks(
             "recycle-bin",
             &["parse-file", "recycle-bin"],
             OutputShape::File,
-            &["--code-page", &code_page],
+            &[],
         );
         add(
             "group-policy",
@@ -2098,9 +2103,6 @@ impl InputInventory {
                     found.add_size(artifact, size);
                 }
             }
-            if name.eq_ignore_ascii_case("INFO") && crate::recycle_bin::is_legacy_info_path(&path) {
-                found.add_size("recycle-bin", size);
-            }
             if crate::iis::is_directory_input(&path) {
                 found.add_size("iis", size);
             }
@@ -2171,8 +2173,10 @@ impl InputInventory {
                     found.add_size("registry-group-policy", size);
                     found.add_size("appcompat", size);
                 }
-                if matches!(kind.as_deref(), Some("NTUSER.DAT" | "USRCLASS.DAT")) {
+                if kind.as_deref() == Some("USRCLASS.DAT") {
                     found.add_size("muicache", size);
+                }
+                if matches!(kind.as_deref(), Some("NTUSER.DAT" | "USRCLASS.DAT")) {
                     found.add_size("shellbags", size);
                 }
                 if kind.as_deref() == Some("SYSTEM") {
@@ -3699,6 +3703,13 @@ mod tests {
         assert_eq!(mixed.sizes["system-info"], 0x110);
         assert_eq!(mixed.sizes["auditpol"], 0xa0);
         assert_eq!(mixed.sizes["lsa-secrets"], 0xa0);
+        assert!(!mixed.sizes.contains_key("muicache"));
+        assert_eq!(mixed.sizes["shellbags"], 0x90);
+        hive.resize(0xb0, 0);
+        fs::write(dir.path().join("UsrClass.dat"), &hive).unwrap();
+        let with_classes = InputInventory::scan(dir.path(), None);
+        assert_eq!(with_classes.sizes["muicache"], 0xb0);
+        assert_eq!(with_classes.sizes["shellbags"], 0x140);
         for user_reader in [
             "office",
             "featureusage",

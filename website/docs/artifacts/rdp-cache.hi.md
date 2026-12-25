@@ -10,7 +10,7 @@ default है, तो वह remote screen के टुकड़े disk प�
 | Client | Cache फ़ाइलें | Tiles |
 |---|---|---|
 | Windows 7 और बाद के संस्करण | `Cache0000.bin`, `Cache0001.bin`, …, हर एक अधिकतम 100 MB | 32-bit, एक के बाद एक |
-| Windows XP, Server 2003 और पहले के संस्करण | `bcache2.bmc` (8 bits per pixel), `bcache22.bmc` (16), `bcache23.bmc` (24) और `bcache24.bmc` (32), हर एक अधिकतम 10 MB | हर 64 × 64 slot में एक; कुछ compressed |
+| पुराने clients | `bcache2.bmc` (8 bits per pixel), `bcache22.bmc` (16), `bcache23.bmc` (24) और `bcache24.bmc` (32), हर एक अधिकतम 10 MB | हर 64 × 64 slot में एक; कुछ compressed |
 
 Windows 10 और बाद के संस्करण `.bin` फ़ाइलों के पास एक खाली `bcache24.bmc` भी छोड़ते हैं।
 
@@ -22,8 +22,7 @@ Desktop client के ज़रिए किसी ऐसे computer से con
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 `HKCU\Software\Microsoft\Terminal Server Client` का `BitmapPersistCacheLocation` value cache को किसी दूसरी

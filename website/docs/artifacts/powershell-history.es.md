@@ -46,7 +46,7 @@ CSV es el formato de archivo predeterminado. Con `-t csv`, `-t json` o `-t jsonl
 | Campo | Interpretación |
 |---|---|
 | `SourceFile` | Ruta relativa al directorio de entrada, usando `/`; con `-f`, solo el nombre del archivo. No se exporta ninguna ruta de origen absoluta. |
-| `User` | Nombre del perfil obtenido de la ruta. La carpeta situada por encima de `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (o de `.local/share/powershell/PSReadLine`) identifica al usuario, también cuando la entrada es ese perfil o la propia carpeta `PSReadLine`. La entrada de directorio también reconoce estructuras `Users`/`Documents and Settings` bajo la raíz de entrada. Los valores desconocidos están vacíos en CSV y son `null` en JSON. |
+| `User` | Nombre del perfil obtenido de la ruta. La carpeta situada por encima de `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (o de `.local/share/powershell/PSReadLine`) identifica al usuario, también cuando la entrada es ese perfil o la propia carpeta `PSReadLine`. La entrada de directorio también reconoce estructuras `Users` bajo la raíz de entrada. Los valores desconocidos están vacíos en CSV y son `null` en JSON. |
 | `ShellHost` | Prefijo del nombre de archivo anterior a `_history.txt`, como `ConsoleHost`; desconocido para archivos renombrados sin ese sufijo. |
 | `LineNumber` | Número de línea física desde 1, incluidas las líneas vacías omitidas. |
 | `EntryStartLine` | Línea física inicial de la cadena de continuación, o el número de esta misma línea. |

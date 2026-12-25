@@ -92,8 +92,8 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   von Microsoft diente als Referenz für die `.job`-Dateien der Aufgabenplanung 1.0, mit dem Parser `winjob` von
   **Plaso** als zweiter Referenz; die Testdatei `wintask.job` von Plaso ist in den Tests von Juntei enthalten.
-- **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien und INFO2 des Papierkorbs, ergänzt durch die
-  **dtformats**-Dokumentation von libyal zu beiden Formaten.
+- **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien des Papierkorbs, ergänzt durch die
+  **dtformats**-Dokumentation von libyal zu diesem Format.
 - **DLEAPP** von Alexis Brignoni lieferte AnyDesk-Laborprotokolle mit den erwarteten Ergebnissen sowie gemessene
   Kodierungen und Uhren. Die TeamViewer-Parser und Testdateien von **Plaso**, der Artikel *Legitimate RATs* von
   Synacktiv mit den Auszügen seiner Laborprotokolle im DFIR Artifact Museum und die Fernzugriffs-Plugins von

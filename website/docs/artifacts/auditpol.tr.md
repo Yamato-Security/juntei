@@ -3,8 +3,8 @@
 ## Nedir { #what-it-is }
 
 Denetim ilkesi, Windows'un hangi güvenlik olaylarını Security olay günlüğüne kaydedeceğini belirler.
-Windows Vista ve sonrasında alt kategori başına (Windows 10 ve 11'de 59), Windows XP ve Server 2003'te
-ise kategori başına ayarlanır. Her biri başarıları, başarısızlıkları, her ikisini veya hiçbirini kaydeder.
+Alt kategori başına ayarlanır (Windows 10 ve 11'de 59). Her biri başarıları, başarısızlıkları, her
+ikisini veya hiçbirini kaydeder.
 
 LSA, ilke ister `auditpol`, ister yerel güvenlik ilkesi, ister Group Policy üzerinden gelmiş olsun,
 yürürlükteki ilkeyi `SECURITY` kovanında tutar.
@@ -23,10 +23,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista ve sonrası 12 baytlık bir başlık, ardından kategori kategori her alt kategori için bir ayar,
 ardından da her kategorinin kaç alt kategorisi olduğunu tutar. Sürümler yalnızca bu sayılarda farklılık
 gösterir: her sürüm bir kategorinin sonuna alt kategoriler ekler (okunan Windows 8.x ve Server 2012 R2
-kovanlarında 56, Windows 10, 11 ve Server 2022'de 59). Windows XP ve Server 2003, denetimin açık olup
-olmadığını (bir bayt, ardından Windows'un temizlemediği dolgu) ve dokuz kategori ayarını tutar. Bu düzen,
-NIST'in CFReDS Hacking Case'inin hiçbir şeyi denetlemeyen herkese açık Windows XP imajında kontrol
-edilmiştir; kategori ayarlarının değerleri Microsoft'un belgelerini izler.
+kovanlarında 56, Windows 10, 11 ve Server 2022'de 59). Vista öncesi Windows'un düzeni olan, kategori
+başına bir ayar içeren bir değerin kodu çözülmez: Juntei, baytlarını `DataRaw` içinde ve desteklenmeyen
+düzeni `Problems` içinde veren tek bir kayıt yazar.
 
 `SECURITY` kovanını işlem günlükleriyle birlikte ve ana bilgisayarı adlandıran sistemin `SYSTEM`
 kovanıyla birlikte toplayın.
@@ -55,8 +54,6 @@ kovanıyla birlikte toplayın.
 - **Alt kategoriler ve kategoriler.** Windows Vista ve sonrasında Windows'un kullandığı alt kategorilerdir
   (`SCENoApplyLegacyAuditPolicy` güvenlik seçeneği kapalı olmadıkça ve eski bir kategori ilkesi bunları
   geçersiz kılmadıkça).
-- **Windows XP ve 2003:** denetim kapalıyken (`AuditingEnabled` False), ayarı ne olursa olsun hiçbir
-  kategori denetlenmez.
 - **Olaylar:** `Events`, Microsoft'un gelişmiş denetim ilkesi ayarları belgelerine göre her alt kategorinin
   başlıca olaylarını listeler. Bunlar, alt kategorinin kaydettiği her olay değil, bir incelemenin genellikle
   aradığı olaylardır.
@@ -92,17 +89,16 @@ dışıdır; bu, daha önceki etkinlik sırasındaki ilkeyi kanıtlamaz.
 | Alan | Yorumlama |
 |---|---|
 | `Host`, `SourcePath` | Ana bilgisayar (sistemin `SYSTEM` kovanından) ve `SECURITY` kovanı. |
-| `Layout` | `subcategories` (Windows Vista ve sonrası) veya `categories` (XP ve 2003); değerin kodu çözülemediğinde boştur. |
+| `Layout` | `subcategories`; değerin kodu çözülemediğinde boştur. |
 | `Category`, `Subcategory` | `auditpol` bunları nasıl adlandırıyorsa öyle. |
 | `SubcategoryGUID`, `SubcategoryID` | Alt kategorinin GUID'i ve 4719 olayının verdiği biçimdeki ileti kimliği (`%%12548`). |
 | `Setting` | `none`, `success`, `failure` veya `success_and_failure`. |
 | `Success`, `Failure` | Başarıların ve başarısızlıkların kaydedilip kaydedilmediği. |
-| `AuditingEnabled` | Windows XP ve 2003: denetimin genel olarak açık olup olmadığı. |
 | `Events` | Alt kategorinin başlıca olay kimlikleri. |
 | `KeyLastWrittenUTC` | `PolAdtEv` değerinin son yazılması: yaklaşık olarak ilkenin en son ne zaman değiştiği. |
 | `DataRaw` | Değerin kodu tamamen çözülemediğinde baytları (onaltılık). |
 | `TransactionLogStatus`, `LogsApplied` | Kayıt defteri kurtarma bağlamı. |
-| `Problems` | Bilinmeyen bir düzen veya boyut, tutmayan sayılar ve 3'ten büyük değerler. |
+| `Problems` | Bilinmeyen veya desteklenmeyen bir düzen ya da boyut, tutmayan sayılar ve 3'ten büyük değerler. |
 
 ## İnceleme stratejisi { #investigation-strategy }
 

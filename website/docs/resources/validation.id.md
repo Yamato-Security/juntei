@@ -240,16 +240,12 @@ yang bukan Jump List) didekode atau dilaporkan secara eksplisit oleh Juntei.
 ## Keranjang Sampah (Recycle Bin) { #recycle-bin }
 
 `parse-file recycle-bin` adalah parser milik Juntei sendiri. Pada sampel publik
-[rifiuti2](https://github.com/abelcheung/rifiuti2), setiap record yang dibaca rifiuti2 memiliki indeks,
-waktu penghapusan (hingga detik, sebagaimana ditampilkan rifiuti2), status keluar dari Recycle Bin,
-ukuran, dan path yang sama: 92 record, 67 di sebelas berkas INFO2 dari Windows 95 hingga Server 2003 dan
-25 di tiga folder berisi berkas `$I` Windows Vista dan Windows 10. Path ANSI INFO2 cocok pada code page
-yang digunakan pengujian rifiuti2 sendiri. Juntei juga membaca apa yang ditolak rifiuti2: folder yang
-mencampur kedua versi `$I`, header `$I` tanpa path, dan record yang terpotong, masing-masing dengan
-kerusakan yang dilaporkan. Berkas `$I` dan INFO2 dari data uji Plaso menghasilkan waktu, ukuran, path,
-indeks, dan drive yang diharapkan pengujian Plaso. Pada image disk publik M57-Jean dari Digital Corpora
-(Windows XP), yang dibaca dengan `auto-parse --e01`, record INFO2 cocok dengan rifiuti2, dan berkas di
-Recycle Bin di sebelahnya, `Dc1.jpg`, memiliki nama yang diberikan Juntei.
+[rifiuti2](https://github.com/abelcheung/rifiuti2), setiap record yang dibaca rifiuti2 memiliki waktu
+penghapusan (hingga detik, sebagaimana ditampilkan rifiuti2), ukuran, dan path yang sama: 25 record di
+tiga folder berisi berkas `$I` Windows Vista dan Windows 10. Juntei juga membaca apa yang ditolak
+rifiuti2: folder yang mencampur kedua versi `$I`, header `$I` tanpa path, dan record yang terpotong,
+masing-masing dengan kerusakan yang dilaporkan. Berkas `$I` dari data uji Plaso menghasilkan waktu,
+ukuran, dan path yang diharapkan pengujian Plaso.
 
 ## Cache Bitmap RDP { #rdp-bitmap-cache }
 

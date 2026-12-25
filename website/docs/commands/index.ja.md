@@ -47,7 +47,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file pca` | `PcaAppLaunchDic.txt`、`PcaGeneralDb*.txt` | [プログラム互換性アシスタントのログ](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`、`bcache*.bmc` | [RDP ビットマップキャッシュ](../artifacts/rdp-cache.md) |
-| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`、`RECYCLER\<SID>\INFO2`、`RECYCLED\INFO2` | [ごみ箱](../artifacts/recycle-bin.md) |
+| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*` | [ごみ箱](../artifacts/recycle-bin.md) |
 | `parse-file remote-access` | `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、`Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、`SPLog.txt`、`FTCLog.txt`、RustDesk のログ、Atera の `log.txt`、ScreenConnect の `user.config` | [リモートアクセスツールのログ](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`、`Windows\Tasks\*.job`、エクスポートされたタスク XML | [スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history` | [Unix シェルと REPL の履歴](../artifacts/shell-history.md) |
@@ -79,7 +79,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry app-history` | `NTUSER.DAT` | [アプリケーション履歴](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [最近使用したリスト](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (ユーザー名には `SAM`、`SOFTWARE` を使用) | [BAM および DAM](../artifacts/bam.md) |
-| `parse-registry muicache` | `UsrClass.dat` (Windows XP 上の `NTUSER.DAT`) | [MuiCache](../artifacts/muicache.md) |
+| `parse-registry muicache` | `UsrClass.dat` | [MuiCache](../artifacts/muicache.md) |
 | `parse-registry installed-programs` | `SOFTWARE`, `NTUSER.DAT` | [インストールされたプログラム](../artifacts/installed-programs.md) |
 | `parse-registry open-save-mru` | `NTUSER.DAT` | [ダイアログを開いて名前を付けて保存](../artifacts/opensavemru.md) |
 | `parse-registry persistence` | `SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat` | [レジストリの自動起動](../artifacts/persistence.md) |

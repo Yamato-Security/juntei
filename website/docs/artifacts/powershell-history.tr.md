@@ -46,7 +46,7 @@ Varsayılan dosya biçimi CSV'dir. `-t csv`, `-t json` veya `-t jsonl` verilip `
 | Alan | Yorum |
 |---|---|
 | `SourceFile` | Dizin girdisine göre göreli yol; `/` kullanır. `-f` için yalnızca dosya adı. Mutlak kaynak yolu dışa aktarılmaz. |
-| `User` | Yoldan alınan profil adı. `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (veya `.local/share/powershell/PSReadLine`) klasörünün bir üstündeki klasör kullanıcıyı adlandırır; girdi bu profilin veya `PSReadLine` klasörünün kendisi olduğunda da böyledir. Dizin girdisi, girdi kökü altındaki `Users`/`Documents and Settings` yapılarını da tanır. Bilinmeyen değerler CSV'de boş, JSON'da `null` olur. |
+| `User` | Yoldan alınan profil adı. `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (veya `.local/share/powershell/PSReadLine`) klasörünün bir üstündeki klasör kullanıcıyı adlandırır; girdi bu profilin veya `PSReadLine` klasörünün kendisi olduğunda da böyledir. Dizin girdisi, girdi kökü altındaki `Users` yapılarını da tanır. Bilinmeyen değerler CSV'de boş, JSON'da `null` olur. |
 | `ShellHost` | `_history.txt` öncesindeki dosya adı öneki; örneğin `ConsoleHost`. Bu son eki taşımayan yeniden adlandırılmış dosyalarda bilinmez. |
 | `LineNumber` | Atlanan boş satırlar dahil, 1'den başlayan fiziksel satır numarası. |
 | `EntryStartLine` | Devam zincirinin başlangıç fiziksel satırı veya bu satırın kendi numarası. |

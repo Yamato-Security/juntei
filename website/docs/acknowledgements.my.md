@@ -96,8 +96,8 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   ရှိ .JOB file format သည် Task Scheduler 1.0 `.job` ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး **Plaso** ၏ `winjob`
   parser သည် ဒုတိယ ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။ Plaso ၏ `wintask.job` စမ်းသပ်ဖိုင်သည် Juntei ၏ စမ်းသပ်မှုများတွင်
   ပါဝင်ပါသည်။
-- Abel Cheung ၏ **rifiuti2** သည် Recycle Bin ၏ `$I` ဖိုင်များနှင့် INFO2 အတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး libyal ၏
-  **dtformats** စာတမ်းက format နှစ်မျိုးလုံးကို ရှင်းပြထားပါသည်။
+- Abel Cheung ၏ **rifiuti2** သည် Recycle Bin ၏ `$I` ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး libyal ၏
+  **dtformats** စာတမ်းက ထို format ကို ရှင်းပြထားပါသည်။
 - Alexis Brignoni ၏ **DLEAPP** သည် AnyDesk lab log များကို ၎င်းတို့၏ မျှော်လင့်ထားသော ရလဒ်များ၊ တိုင်းတာထားသော
   encoding များနှင့် နာရီများနှင့်အတူ ပံ့ပိုးပေးခဲ့ပါသည်။ **Plaso** ၏ TeamViewer parser များနှင့် စမ်းသပ်ဖိုင်များ၊ DFIR
   Artifact Museum ရှိ ၎င်း၏ lab log ကောက်နုတ်ချက်များနှင့်အတူ Synacktiv ၏ *Legitimate RATs* ဆောင်းပါး၊ Fox-IT ၏

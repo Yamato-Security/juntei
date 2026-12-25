@@ -3,8 +3,7 @@
 ## Was es ist { #what-it-is }
 
 Die Überwachungsrichtlinie legt fest, welche Sicherheitsereignisse Windows im Security-Ereignisprotokoll aufzeichnet. Sie wird
-unter Windows Vista und später pro Unterkategorie festgelegt (59 unter Windows 10 und 11), unter
-Windows XP und Server 2003 pro Kategorie. Jede Einstellung protokolliert Erfolge, Fehler, beides oder nichts.
+pro Unterkategorie festgelegt (59 unter Windows 10 und 11). Jede Einstellung protokolliert Erfolge, Fehler, beides oder nichts.
 
 LSA speichert die geltende Richtlinie im `SECURITY`-Hive, unabhängig davon, ob sie aus `auditpol`, der lokalen
 Sicherheitsrichtlinie oder einer Gruppenrichtlinie stammt.
@@ -23,10 +22,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista und später speichern einen 12-Byte-Header, dann eine Einstellung pro Unterkategorie, Kategorie für
 Kategorie, und anschließend, wie viele Unterkategorien jede Kategorie hat. Die Versionen unterscheiden sich nur in diesen Anzahlen:
 Jede fügt Unterkategorien am Ende einer Kategorie hinzu (56 bei den gelesenen Hives von Windows 8.x und Server 2012 R2,
-59 unter Windows 10, 11 und Server 2022). Windows XP und Server 2003 speichern, ob die Überwachung
-aktiviert ist (ein Byte, gefolgt von Füllbytes, die Windows nicht löscht), und neun Kategorieeinstellungen. Dieses Layout wurde
-am öffentlichen Windows-XP-Image des Hacking Case aus NISTs CFReDS geprüft, das nichts überwacht; die
-Werte seiner Kategorieeinstellungen folgen der Dokumentation von Microsoft.
+59 unter Windows 10, 11 und Server 2022). Ein Wert mit einer Einstellung pro Kategorie, das Layout von Windows vor Vista,
+wird nicht dekodiert: Juntei schreibt dafür einen Datensatz mit den Bytes in `DataRaw` und meldet das nicht unterstützte
+Layout in `Problems`.
 
 Sichern Sie `SECURITY` mit seinen Transaktionsprotokollen sowie den `SYSTEM`-Hive des Systems, der den
 Host benennt.
@@ -55,8 +53,6 @@ Host benennt.
 - **Unterkategorien gegenüber Kategorien.** Unter Windows Vista und später verwendet Windows die Unterkategorien
   (es sei denn, die Sicherheitsoption `SCENoApplyLegacyAuditPolicy` ist deaktiviert und eine ältere
   Kategorierichtlinie setzt sie außer Kraft).
-- **Windows XP und 2003:** Bei deaktivierter Überwachung (`AuditingEnabled` False) wird keine Kategorie überwacht,
-  unabhängig von ihrer Einstellung.
 - **Ereignisse:** `Events` listet die wichtigsten Ereignisse jeder Unterkategorie gemäß der Microsoft-Dokumentation
   der erweiterten Überwachungsrichtlinieneinstellungen auf. Das sind die Ereignisse, nach denen eine Untersuchung üblicherweise sucht, nicht
   jedes Ereignis, das die Unterkategorie protokolliert.
@@ -92,17 +88,16 @@ in der gesicherten Richtlinie deaktiviert; daraus lässt sich nicht ableiten, we
 | Feld | Interpretation |
 |---|---|
 | `Host`, `SourcePath` | Host (aus dem `SYSTEM`-Hive des Systems) und der `SECURITY`-Hive. |
-| `Layout` | `subcategories` (Windows Vista und später) oder `categories` (XP und 2003); leer, wenn sich der Wert nicht dekodieren lässt. |
+| `Layout` | `subcategories`; leer, wenn sich der Wert nicht dekodieren lässt. |
 | `Category`, `Subcategory` | So, wie `auditpol` sie benennt. |
 | `SubcategoryGUID`, `SubcategoryID` | Die GUID der Unterkategorie und ihre Meldungs-ID, wie Ereignis 4719 sie angibt (`%%12548`). |
 | `Setting` | `none`, `success`, `failure` oder `success_and_failure`. |
 | `Success`, `Failure` | Ob Erfolge und Fehler protokolliert werden. |
-| `AuditingEnabled` | Windows XP und 2003: ob die Überwachung überhaupt aktiviert ist. |
 | `Events` | Die wichtigsten Ereignis-IDs der Unterkategorie. |
 | `KeyLastWrittenUTC` | Letzter Schreibzugriff auf `PolAdtEv`: ungefähr der Zeitpunkt der letzten Richtlinienänderung. |
 | `DataRaw` | Die Bytes des Werts (hexadezimal), wenn er sich nicht vollständig dekodieren lässt. |
 | `TransactionLogStatus`, `LogsApplied` | Kontext der Registry-Wiederherstellung. |
-| `Problems` | Ein unbekanntes Layout oder eine unbekannte Größe, nicht aufgehende Anzahlen und Werte über 3. |
+| `Problems` | Ein unbekanntes oder nicht unterstütztes Layout oder eine unbekannte Größe, nicht aufgehende Anzahlen und Werte über 3. |
 
 ## Untersuchungsstrategie { #investigation-strategy }
 

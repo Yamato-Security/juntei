@@ -4,9 +4,8 @@
 
 ユーザーがプログラムを開始すると、Windows は、シェルが表示する名前 (`FileDescription`、たとえば、`cmd.exe` の場合は「Windows コマンド プロセッサ」) のプログラムのバージョン リソースを読み取り、ユーザーごとに `MuiCache` にキャッシュします。 Windows 8 以降も会社 (`CompanyName`) をキャッシュします。キャッシュはプログラムのフルパスによってキー化されます。
 
-- **Windows 8 以降:** プログラムごとに 2 つの値、`<path>.FriendlyAppName` および `<path>.AppCompany`。
+- **Windows 8 以降:** プログラムごとに 2 つの値、`<path>.FriendlyAppName` および `<path>.ApplicationCompany`。
 - **Windows Vista および 7:** プログラムごとに 1 つの値 `<path>` がフレンドリ名を保持します。
-- **Windows XP:** `NTUSER.DAT` の同じ形式。
 
 MuiCache は、ユーザーのシェル セッションにプログラム実行リードを提供します。これには、リムーバブル ドライブ、ネットワーク共有、存在しないフォルダー上のプログラムなど、ファイル自体が付けた名前と会社が含まれます。
 
@@ -17,14 +16,11 @@ MuiCache は、ユーザーのシェル セッションにプログラム実行�
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
-`LangID` (キャッシュされた文字列の言語) はプログラムではないため、省略されます。 `@<file>,-<number>` (`@shell32.dll,-22019`) という名前の値は、プログラムではなく、シェルが独自のメニューとファイル タイプ用にキャッシュしたリソース文字列です。それらは省略され、要約ではカウントされます。 Windows Vista 以降では、`NTUSER.DAT` には MuiCache がありません。
+`LangID` (キャッシュされた文字列の言語) はプログラムではないため、省略されます。 `@<file>,-<number>` (`@shell32.dll,-22019`) という名前の値は、プログラムではなく、シェルが独自のメニューとファイル タイプ用にキャッシュしたリソース文字列です。それらは省略され、要約ではカウントされます。`NTUSER.DAT` には MuiCache がありません。
 
-すべてのプロファイルのトランザクション ログとともに `UsrClass.dat` (および `NTUSER.DAT`) を収集し、ホスト名とユーザー名についてはシステムの `SYSTEM` および `SOFTWARE` ハイブを収集します。
+すべてのプロファイルのトランザクション ログとともに `UsrClass.dat` を収集し、ホスト名とユーザー名についてはシステムの `SYSTEM` および `SOFTWARE` ハイブを収集します。
 
 ## 分析時の注意点 { #analyst-cautions }
 
@@ -42,8 +38,8 @@ Software\Microsoft\Windows\ShellNoRoam\MUICache
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -65,10 +61,10 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 | フィールド | 解釈 |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | ホスト、プロファイル フォルダーの名前、ユーザーの SID (`UsrClass.dat` のルート キーによって名前が付けられます。それ以外の場合はシステムの `ProfileList`)、およびハイブ。 |
-| `HiveType` | `UsrClass.dat` または `NTUSER.DAT`。 |
-| `Path` | プログラムのパス: `.FriendlyAppName` または `.AppCompany` を除いた値の名前。 |
+| `HiveType` | `UsrClass.dat`。 |
+| `Path` | プログラムのパス: `.FriendlyAppName` または `.ApplicationCompany` を除いた値の名前。 |
 | `FriendlyAppName` | プログラムの説明 (`<path>.FriendlyAppName` または `<path>`)。 |
-| `AppCompany` | プログラムの会社、`<path>.AppCompany` (Windows 8 以降)。 |
+| `AppCompany` | プログラムの会社、`<path>.ApplicationCompany` (Windows 8 以降)。 |
 | `KeyPath`, `KeyLastWrittenUTC` | MuiCache キーとその最後の書き込み: そのプログラムに対する最新の変更。 |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | 値のバイト (16 進数) (きれいにデコードされるテキストではない場合)。 |
 | `TransactionLogStatus`, `LogsApplied` | レジストリ回復コンテキスト: `replayed` (ログにプログラムの値の 1 つが書き込まれたとき)。 |

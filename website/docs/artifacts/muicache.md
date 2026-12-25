@@ -8,9 +8,8 @@ shell should show (the `FileDescription`, for example "Windows Command Processor
 (`CompanyName`). The cache is keyed by the program's full path:
 
 - **Windows 8 and later:** two values per program, `<path>.FriendlyAppName` and
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista and 7:** one value per program, `<path>`, holding the friendly name.
-- **Windows XP:** the same form, in `NTUSER.DAT`.
 
 MuiCache can provide program-execution leads for a user's shell session, including programs
 on removable drives, network shares and folders that no longer exist, with the name and company
@@ -25,18 +24,15 @@ the account the process ran as. MuiCache has no time per program and no run coun
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID` (the language of the cached strings) is not a program and is left out. Values named
 `@<file>,-<number>` (`@shell32.dll,-22019`) are resource strings the shell cached for its own
-menus and file types, not programs; they are left out and counted in the summary. On Windows Vista
-and later, `NTUSER.DAT` has no MuiCache.
+menus and file types, not programs; they are left out and counted in the summary. `NTUSER.DAT`
+has no MuiCache.
 
-Collect `UsrClass.dat` (and `NTUSER.DAT`) with their transaction logs for every profile, and the
-system's `SYSTEM` and `SOFTWARE` hives for the host and user names.
+Collect `UsrClass.dat` with its transaction logs for every profile, and the system's `SYSTEM` and
+`SOFTWARE` hives for the host and user names.
 
 ## Analyst cautions
 
@@ -68,8 +64,8 @@ system's `SYSTEM` and `SOFTWARE` hives for the host and user names.
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -96,10 +92,10 @@ file system.
 | Field | Interpretation |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, the profile folder's name, the user's SID (a `UsrClass.dat`'s root key names it; else the system's `ProfileList`), and the hive. |
-| `HiveType` | `UsrClass.dat` or `NTUSER.DAT`. |
-| `Path` | The program's path: the value's name without `.FriendlyAppName` or `.AppCompany`. |
+| `HiveType` | `UsrClass.dat`. |
+| `Path` | The program's path: the value's name without `.FriendlyAppName` or `.ApplicationCompany`. |
 | `FriendlyAppName` | The program's description, from `<path>.FriendlyAppName` or `<path>`. |
-| `AppCompany` | The program's company, from `<path>.AppCompany` (Windows 8 and later). |
+| `AppCompany` | The program's company, from `<path>.ApplicationCompany` (Windows 8 and later). |
 | `KeyPath`, `KeyLastWrittenUTC` | The MuiCache key, and its last write: the most recent change to any of its programs. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | The value's bytes (hex), when they aren't text that decodes cleanly. |
 | `TransactionLogStatus`, `LogsApplied` | Registry recovery context: `replayed` when the logs wrote one of the program's values. |

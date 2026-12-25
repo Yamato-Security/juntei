@@ -458,7 +458,7 @@ juntei persistence-hunter -d evidence/ --check run_keys,scheduled_task_files --m
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**كيفية التحقيق:** يتعلق هذا أساسًا بالأنظمة السابقة لـ Vista. ولا يُعد مفتاح متبقٍّ على نظام أحدث دليلًا على امتداد فعّال لتسجيل الدخول؛ افحص إصدار المصدر وأي ملف DLL مشار إليه.
+**كيفية التحقيق:** يتجاهل Windows Vista والإصدارات الأحدث `GinaDLL`، لذا فإن وجود قيمة له يعني أنها بقايا أو محاولة لالتقاط بيانات الاعتماد، لا امتداد فعّال لتسجيل الدخول. افحص أي ملف DLL مشار إليه ووقت كتابة القيمة.
 
 **مزيد من التفاصيل:** [وثائق Microsoft](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 

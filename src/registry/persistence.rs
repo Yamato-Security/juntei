@@ -265,7 +265,7 @@ pub(super) fn profile_of_classes_path(path: &Path) -> Option<String> {
     let rest = path.strip_prefix(&root).ok()?;
     let mut parts = rest.components().map(|c| c.as_os_str().to_string_lossy());
     let top = parts.next()?;
-    (top.eq_ignore_ascii_case("Users") || top.eq_ignore_ascii_case("Documents and Settings"))
+    top.eq_ignore_ascii_case("Users")
         .then(|| parts.next().map(|user| user.to_string()))
         .flatten()
 }
@@ -710,13 +710,6 @@ mod tests {
         assert_eq!(
             profile("/case/C/Users/alice/AppData/Local/Microsoft/Windows/UsrClass.dat").as_deref(),
             Some("alice")
-        );
-        assert_eq!(
-            profile(
-                "/case/C/Documents and Settings/bob/Local Settings/Application Data/Microsoft/Windows/UsrClass.dat"
-            )
-            .as_deref(),
-            Some("bob")
         );
         assert_eq!(profile("/case/hives/UsrClass.dat"), None);
     }

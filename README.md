@@ -110,7 +110,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **Boot sector** (`$Boot`) — Volume serial number (the one LNK and Prefetch files record), geometry, `$MFT` location, and a boot code hash to compare across hosts. | NTFS |
 | **Amcache** (`Amcache.hve`) — Inventory of executable paths, hashes, publisher metadata, and devices; an entry alone does not prove execution. | Registry |
 | **ShimCache / AppCompatCache** (`SYSTEM` hive) — Cached application paths, timestamps, and compatibility flags; an entry alone does not prove execution. | Registry |
-| **Recycle Bin** (`$I` files, `INFO2`) — The files and folders users deleted to the Recycle Bin: original path, size, deletion time and user, whether the deleted content is still in the bin, and on Windows XP and earlier, items since restored or purged. | File |
+| **Recycle Bin** (`$I` files) — The files and folders users deleted to the Recycle Bin: original path, size, deletion time and user, and whether the deleted content is still in the bin. | File |
 | **Windows Search index** (`Windows.edb`, `Windows.db`, `Windows-gather.db`) — Every file, folder, e-mail and web page Windows Search indexed, with its path, size, owner, file times, the time it was indexed, title, author, an extract of its text and the computer name; items deleted since stay until the next crawl. Windows 7 to Windows 11 21H2 from `Windows.edb`, and Windows 11 22H2 and later from the SQLite databases with their write-ahead logs, in one table. | ESE, SQLite |
 
 ### File and Folder Opening
@@ -168,7 +168,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **Remote access tool logs** (AnyDesk `connection_trace.txt`, `file_transfer_trace.txt` and `*.trace`; TeamViewer `Connections_incoming.txt`, `Connections.txt` and `TeamViewer*_Logfile.log`; Splashtop `SPLog.txt` and `FTCLog.txt`; RustDesk logs; Atera `Packages\AgentPackage*\log.txt`; ScreenConnect `user.config`) — Connections with the other side's ID, name and address, how each was approved, session requests and ends, file transfers, AnyDesk's command lines, commands run through Atera with their output and ScreenConnect's relays, each with its time as written and its basis in UTC. | File |
 | **User Access Logging** (`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`) — The client addresses and accounts that used a Windows Server's roles (file shares, Active Directory, DHCP, IIS and more), with daily request counts. | ESE |
 | **Group Policy in Active Directory** (`ntds.dit`) — A domain controller's GPOs with the change time of each attribute, their links, permissions and WMI filters, and the users and computers they apply to, checked against SYSVOL and what each computer applied. | ESE |
-| **RDP bitmap cache** (`Cache????.bin`, `bcache*.bmc`) — Tiles of the remote screens a user saw with the Remote Desktop client, saved as images for RdpCacheStitcher and as a collage of each cache file, including Windows XP's compressed tiles. | File |
+| **RDP bitmap cache** (`Cache????.bin`, `bcache*.bmc`) — Tiles of the remote screens a user saw with the Remote Desktop client, saved as images for RdpCacheStitcher and as a collage of each cache file, including the compressed tiles of older clients. | File |
 
 ### System Information
 

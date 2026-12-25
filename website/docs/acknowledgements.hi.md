@@ -93,8 +93,8 @@ Juntei इसलिए अस्तित्व में है क्यों
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   का .JOB file format संदर्भ रहा, और **Plaso** का `winjob` parser दूसरा संदर्भ; Plaso की `wintask.job` test file
   Juntei के tests में है।
-- Abel Cheung का **rifiuti2**, libyal के **dtformats** में दोनों formats के documentation के साथ,
-  रीसायकल बिन की `$I` files और INFO2 के लिए संदर्भ रहा।
+- Abel Cheung का **rifiuti2**, libyal के **dtformats** में इस format के documentation के साथ,
+  रीसायकल बिन की `$I` files के लिए संदर्भ रहा।
 - Alexis Brignoni के **DLEAPP** ने AnyDesk lab logs उनके अपेक्षित परिणामों और मापे गए encodings और clocks के
   साथ प्रदान किए। **Plaso** के TeamViewer parsers और test files, Synacktiv का लेख *Legitimate RATs*, DFIR
   Artifact Museum में उसके lab logs के अंशों के साथ, और Fox-IT के **dissect.target** remote access plugins

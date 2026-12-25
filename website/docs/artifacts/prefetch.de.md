@@ -20,7 +20,7 @@ aufgezeichneten letzten Ausführungszeitpunkten gestartet, vorbehaltlich des Bet
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei unterstützt die Formatversionen 17 bis 31 (Windows XP bis Windows 11), einschließlich komprimierter
+Juntei unterstützt die Formatversionen 23 bis 31 (Windows Vista bis Windows 11), einschließlich komprimierter
 Dateien ab Windows 8. Sichern Sie das gesamte Verzeichnis, damit Hashes der Namen ausführbarer Dateien und benachbarte Datensätze
 verglichen werden können.
 

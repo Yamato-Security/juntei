@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | Programme (`executable`), Windows 7 und später |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | Verknüpfungen (`shortcut`), Windows 7 und später |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programme und Verknüpfungen (`active_desktop`), Windows 2000 bis Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet-Symbolleiste (`internet_toolbar`), Windows 2000 bis Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programme und Verknüpfungen (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet-Symbolleiste (`internet_toolbar`), Windows Vista |
 
 Andere GUIDs werden als `other` gemeldet. Sichern Sie `NTUSER.DAT` mit seinen Transaktionsprotokollen für jedes
 Profil sowie den `SOFTWARE`-Hive des Systems, der die SID des Benutzers liefert.
@@ -43,7 +43,7 @@ Profil sowie den `SOFTWARE`-Hive des Systems, der die SID des Benutzers liefert.
   (Erste Schritte, Rechner, Paint, Kurznotizen, …). Ihre Ausführungsanzahlen zählen von 14 abwärts,
   und sie teilen sich alle denselben Zeitpunkt der letzten Ausführung, ungefähr zum Zeitpunkt der Profilerstellung. Sie sind keine Benutzer-
   aktivität.
-- **Version 3 zählt ab 5** (Windows 2000 bis Vista). Der gespeicherte Zähler beginnt bei 5, daher wird 5
+- **Version 3 zählt ab 5** (Windows Vista). Der gespeicherte Zähler beginnt bei 5, daher wird 5
   davon abgezogen. Ein gespeicherter Zähler unter 5 wird in `Problems` gemeldet.
 - **Pfade verwenden den Standardpfad des bekannten Ordners** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`). Ein an einen anderen Ort umgeleiteter Ordner zeigt weiterhin seinen Standardpfad. App-IDs

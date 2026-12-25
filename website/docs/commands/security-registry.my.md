@@ -209,8 +209,8 @@ Usage:
   juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      File path to one UsrClass.dat (Windows Vista and later) or NTUSER.DAT (Windows XP) hive
+  -d, --directory <DIR>  Directory to search recursively for UsrClass.dat hives
+  -f, --file <FILE>      File path to one UsrClass.dat hive
       --log1 <FILE>      The hive's first transaction log (.LOG1), for -f. With --log1 or --log2, only the logs given are replayed (default: <hive>.LOG, .LOG1 and .LOG2 next to it)
       --log2 <FILE>      The hive's second transaction log (.LOG2), for -f
       --no-logs          Read a dirty hive as it is, without its transaction logs
@@ -348,7 +348,7 @@ Input:
       --no-logs          Read a dirty hive as it is, without its transaction logs
 
 Filtering:
-      --list <LISTS>  Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save every record to a file
@@ -547,9 +547,8 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv` ရှိ audit မူဝါဒ၏ subcategory (Windows Vista နှင့် နောက်ပိုင်း) သို့မဟုတ် category (XP နှင့် 2003)
-တစ်ခုလျှင် record တစ်ခု- ၎င်းက log လုပ်သည့်အရာ၊ ၎င်း၏ GUID နှင့် message ID နှင့် ၎င်း၏ အဓိက event များ။
-[စစ်ဆေးမှတ်တမ်း မူဝါဒ](../artifacts/auditpol.md) ကို ကြည့်ပါ။
+`Policy\PolAdtEv` ရှိ audit မူဝါဒ၏ subcategory တစ်ခုလျှင် record တစ်ခု- ၎င်းက log လုပ်သည့်အရာ၊ ၎င်း၏ GUID
+နှင့် message ID နှင့် ၎င်း၏ အဓိက event များ။ [စစ်ဆေးမှတ်တမ်း မူဝါဒ](../artifacts/auditpol.md) ကို ကြည့်ပါ။
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }

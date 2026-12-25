@@ -91,8 +91,8 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   milik Microsoft menjadi referensi untuk berkas `.job` Task Scheduler 1.0, dengan parser `winjob` milik
   **Plaso** sebagai referensi kedua; berkas uji `wintask.job` milik Plaso ada dalam pengujian Juntei.
-- **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` dan INFO2 Recycle Bin, bersama
-  dokumentasi kedua format tersebut dalam **dtformats** milik libyal.
+- **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` Recycle Bin, bersama
+  dokumentasi format tersebut dalam **dtformats** milik libyal.
 - **DLEAPP** milik Alexis Brignoni menyediakan log lab AnyDesk beserta hasil yang diharapkan serta encoding dan
   jam yang telah diukur. Parser TeamViewer dan berkas uji milik **Plaso**, artikel Synacktiv *Legitimate RATs*
   beserta cuplikan log lab-nya di DFIR Artifact Museum, dan plugin akses jarak jauh **dissect.target** milik

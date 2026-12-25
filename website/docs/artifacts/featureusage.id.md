@@ -22,7 +22,7 @@ Explorer menyimpan beberapa catatan tentang cara pengguna menggunakan aplikasi d
 - **Pin taskbar** (`Taskband`): program yang disematkan ke taskbar, sebagai shell item
   (`Favorites`) dan sebagai tautan dari setiap pintasan yang disematkan (`FavoritesResolve`). Pada Windows 10 dan
   yang lebih baru, setiap pin menyatakan apakah Windows yang menyematkannya (`SystemPinned`) atau pengguna (`UserPinned`).
-- **ProgramsCache** (`StartPage`, `StartPage2`; Windows XP hingga 7): program yang di-cache oleh
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista dan 7): program yang di-cache oleh
   Start menu (`ProgramsCache`), dan pada Windows 7 program yang disematkan di Start menu dan taskbar
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`).
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `KeyCreationTime` milik `FeatureUsage` adalah waktu mulai penghitungan; ringkasan menampilkannya. Kumpulkan

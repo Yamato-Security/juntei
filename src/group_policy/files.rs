@@ -132,9 +132,7 @@ impl Source<'_> {
         let contains = |word: &str| parts.iter().any(|s| s == word);
         let user = parts
             .windows(3)
-            .rposition(|p| {
-                matches!(p[0].as_str(), "users" | "documents and settings") && p[2] == "appdata"
-            })
+            .rposition(|p| p[0] == "users" && p[2] == "appdata")
             .map(|i| &original[i + 1]);
         let sid = original.iter().rev().find(|s| {
             s.get(..4).is_some_and(|p| p.eq_ignore_ascii_case("s-1-"))

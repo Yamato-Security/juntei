@@ -20,7 +20,7 @@ hora u horas de ejecución reciente registradas, con sujeción al comportamiento
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei admite las versiones de formato 17 a 31 (de Windows XP a Windows 11), incluidos los archivos comprimidos
+Juntei admite las versiones de formato 23 a 31 (de Windows Vista a Windows 11), incluidos los archivos comprimidos
 de Windows 8 y posteriores. Recopile el directorio completo para poder comparar los hashes de los nombres de ejecutable y los registros
 contiguos.
 

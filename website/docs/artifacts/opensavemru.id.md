@@ -10,11 +10,9 @@ Ketika sebuah program menampilkan dialog umum Open atau Save As, Windows mencata
 - **program mana yang menggunakan dialog, dan folder tempat dialog itu berada:** `LastVisitedPidlMRU` (dan
   `LastVisitedPidlMRULegacy` untuk program yang menggunakan dialog versi lama);
 - **program yang menampilkan dialog:** `CIDSizeMRU` (ukuran dialog per program), dan
-  `FirstFolder` (path program dan sebuah folder);
-- pada Windows 2000 dan XP, `OpenSaveMRU` (path per ekstensi) dan `LastVisitedMRU` (program dan
-  foldernya sebagai path).
+  `FirstFolder` (path program dan sebuah folder).
 
-Sejak Windows Vista, berkas dan folder disimpan sebagai shell item list, struktur yang sama dengan target
+Berkas dan folder disimpan sebagai shell item list, struktur yang sama dengan target
 sebuah pintasan: setiap item merupakan bagian dari path (This PC, sebuah drive, sebuah folder, berkasnya), dan
 item berkas atau folder dapat membawa waktu dan referensi berkas NTFS-nya sendiri.
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 Kumpulkan `NTUSER.DAT` beserta log transaksinya untuk setiap profil.
@@ -96,10 +92,10 @@ terbaru setiap hive (entri pertama dari `*`).
 | Field | Interpretasi |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, pemilik profil (dari path atau shell folder), SID dari `ProfileList` sistem, dan hive. |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU`, atau `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, atau `FirstFolder`. |
 | `Extension` | Subkey ekstensi (`docx`, `*`); kosong untuk daftar lainnya. |
 | `MRU-Position`, `IsMostRecent` | Posisi di daftar key (0 adalah yang terbaru); kosong jika daftar tidak menyebutkan nilai tersebut. |
-| `ValueName` | Nomor nilai (`MRUListEx`) atau hurufnya (`MRUList`). |
+| `ValueName` | Nomor nilai (`MRUListEx`). |
 | `Program` | Program yang menampilkan dialog. |
 | `Path` | Berkas atau folder: nama-nama shell item yang digabungkan, atau path yang disimpan sebagai teks. |
 | `ItemType` | Tipe shell item terakhir: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

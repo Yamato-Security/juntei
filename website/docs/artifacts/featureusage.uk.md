@@ -22,7 +22,7 @@
 - **Закріплені на панелі завдань елементи** (`Taskband`): програми, закріплені на панелі завдань, у вигляді елементів оболонки
   (`Favorites`) і у вигляді посилання кожного закріпленого ярлика (`FavoritesResolve`). У Windows 10 і
   новіших версіях для кожного закріпленого елемента вказано, чи закріпила його Windows (`SystemPinned`), чи користувач (`UserPinned`).
-- **ProgramsCache** (`StartPage`, `StartPage2`; від Windows XP до 7): кешовані програми меню «Пуск»
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista і 7): кешовані програми меню «Пуск»
   (`ProgramsCache`), а у Windows 7 — закріплені програми меню «Пуск» і панелі завдань
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`).
 
@@ -39,7 +39,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `KeyCreationTime` ключа `FeatureUsage` — це момент, коли почався підрахунок; його показано в підсумку. Збирайте

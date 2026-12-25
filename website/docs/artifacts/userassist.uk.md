@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | Програми (`executable`), Windows 7 і новіші |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | Ярлики (`shortcut`), Windows 7 і новіші |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Програми та ярлики (`active_desktop`), від Windows 2000 до Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Панель інструментів Інтернету (`internet_toolbar`), від Windows 2000 до Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Програми та ярлики (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Панель інструментів Інтернету (`internet_toolbar`), Windows Vista |
 
 Інші GUID позначаються як `other`. Збирайте `NTUSER.DAT` разом із журналами транзакцій для кожного
 профілю, а також системний кущ `SOFTWARE`, який дає SID користувача.
@@ -43,7 +43,7 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
   (Getting Started, Calculator, Paint, Sticky Notes, …). Їхні лічильники запусків відраховуються від 14,
   і всі вони мають спільний час останнього запуску, приблизно в момент створення профілю. Це не
   активність користувача.
-- **Версія 3 рахує від 5** (від Windows 2000 до Vista). Збережений лічильник починається з 5, тому від нього
+- **Версія 3 рахує від 5** (Windows Vista). Збережений лічильник починається з 5, тому від нього
   віднімається 5. Про збережений лічильник, менший за 5, повідомляється в `Problems`.
 - **Шляхи використовують стандартний шлях відомої папки** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`). Папка, перенаправлена в інше місце, однаково показує свій стандартний шлях. Ідентифікатори програм

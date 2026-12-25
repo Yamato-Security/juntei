@@ -790,9 +790,8 @@ fn browser_name(database: &Path) -> Option<String> {
     })
 }
 
-/// The Windows user whose profile a file's path is in: the folder after the last `Users` (or
-/// `Documents and Settings`) of the path as given, never of the analyst's own directories, with
-/// the file below it.
+/// The Windows user whose profile a file's path is in: the folder after the last `Users` of the
+/// path as given, never of the analyst's own directories, with the file below it.
 pub(crate) fn path_user(file: &Path) -> Option<String> {
     let names: Vec<String> = file
         .components()
@@ -803,9 +802,7 @@ pub(crate) fn path_user(file: &Path) -> Option<String> {
         .collect();
     names
         .iter()
-        .rposition(|n| {
-            n.eq_ignore_ascii_case("Users") || n.eq_ignore_ascii_case("Documents and Settings")
-        })
+        .rposition(|n| n.eq_ignore_ascii_case("Users"))
         .filter(|&at| at + 2 < names.len())
         .map(|at| names[at + 1].clone())
 }
@@ -1495,12 +1492,6 @@ mod tests {
                 Some("Firefox"),
                 Some("carol"),
                 Some("x1y2.default-release"),
-            ),
-            (
-                "C/Documents and Settings/dave/Local Settings/Application Data/Google/Chrome/User Data/Default/History",
-                Some("Chrome"),
-                Some("dave"),
-                Some("Default"),
             ),
             (
                 "C/Users/erin/AppData/Local/BraveSoftware/Brave-Browser/User Data/Default/Web Data",
