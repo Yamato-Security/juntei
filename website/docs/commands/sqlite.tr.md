@@ -9,7 +9,7 @@ birlikte okur ve onlara hiçbir zaman yazmaz. Tarayıcı veritabanlarından ayr�
 kurtarır.
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -30,7 +30,7 @@ Options:
 Windows Zaman Çizelgesi (`ActivitiesCache.db`): etkinlikler, bekleyen yüklemeler ve kurtarılan silinmiş satırlar
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -63,7 +63,7 @@ Bkz. [Windows Zaman Çizelgesi](../artifacts/activities-cache.md).
 ## `parse-sqlite browser` { #parse-sqlite-browser }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -96,7 +96,7 @@ Bkz. [Web Tarayıcıları](../artifacts/browser.md).
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

@@ -8,7 +8,7 @@ membacanya tanpa SQLite, beserta perubahan terbaru dari berkas `-wal`-nya, dan t
 dalamnya. Dari database browser, Juntei juga memulihkan entri yang terhapus.
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -29,7 +29,7 @@ Options:
 Linimasa Windows (`ActivitiesCache.db`): aktivitas, unggahan tertunda, dan baris terhapus yang dipulihkan
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -62,7 +62,7 @@ Lihat [Linimasa Windows](../artifacts/activities-cache.md).
 ## `parse-sqlite browser` { #parse-sqlite-browser }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -95,7 +95,7 @@ Lihat [Browser web](../artifacts/browser.md).
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

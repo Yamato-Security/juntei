@@ -89,7 +89,7 @@ SRUDB.dat: recovered the dirty database in memory with its transaction logs (SRU
 والسجلات إلا قراءةً، ولا تكون النسخة أبدًا أحدها، حتى مع `-C`.
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

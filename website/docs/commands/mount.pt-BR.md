@@ -32,7 +32,7 @@ A imagem é aberta somente para leitura e a montagem recusa gravações. Em um V
 ## Uso { #usage }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

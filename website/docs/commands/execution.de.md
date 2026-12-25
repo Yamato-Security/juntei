@@ -8,7 +8,7 @@ binäres Layout. Beide gehören zum selben Artefaktbefehl.
 Windows 11 22H2+ · [Protokolle des Programmkompatibilitäts-Assistenten](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -42,7 +42,7 @@ Options:
 ## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -81,7 +81,7 @@ Zertifikatsdaten sind, etwa eine mit `certutil -urlcache` abgerufene Datei. Sieh
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -115,7 +115,7 @@ Ein Datensatz je Ressource jeder Erkennung, einschließlich Bedrohungen, die Def
 ## `parse-file defender-logs` { #parse-file-defender-logs }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -154,7 +154,7 @@ Verhaltensüberwachung, Ausschlüsse sowie Starts und Versionen des Dienstes. Si
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -191,7 +191,7 @@ Besitzer, Berechtigungen und SDDL. Siehe [Defender-Quarantäne](../artifacts/def
 [Gruppenrichtliniendateien](../artifacts/group-policy.md#files) — Lokale Richtlinien, zwischengespeicherte Vorlagen, Registrierungseinstellungen, Sicherheitsvorlagen, Einstellungen und Skriptzuweisungen
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -259,7 +259,7 @@ Juntei überspringt erkennbaren FTP-, SMTP- und NNTP-Verkehr von IIS. Da ein sta
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -293,7 +293,7 @@ Siehe [Jump Lists](../artifacts/jump-lists.md).
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -327,7 +327,7 @@ Siehe [LNK-Verknüpfungen](../artifacts/lnk.md).
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -366,7 +366,7 @@ den in Anhängen eingebetteten Elementen), Empfänger, Anhänge, Kontakte, Kalen
 ## `parse-file pca` { #parse-file-pca }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -430,7 +430,7 @@ Geben Sie ohne `-o` die Option `-t` an, um Datensätze auf stdout zu schreiben; 
 ## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -468,7 +468,7 @@ der Ortszeit des Computers geschrieben hat. Ein Befehl hat nur mit Aufrufheadern
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -504,7 +504,7 @@ Siehe [Prefetch](../artifacts/prefetch.md).
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -540,7 +540,7 @@ Siehe [RDP-Bitmap-Cache](../artifacts/rdp-cache.md).
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -573,7 +573,7 @@ Siehe [Papierkorb](../artifacts/recycle-bin.md).
 ## `parse-file remote-access` { #parse-file-remote-access }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -614,7 +614,7 @@ Befehl und Sitzungsende, jeweils mit der Zeile und der Zeit wie geschrieben sowi
 ## `parse-file shell-history` { #parse-file-shell-history }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -654,7 +654,7 @@ Einträge haben keine Zeit. Siehe [Unix-Shell- und REPL-Verlauf](../artifacts/sh
 ## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

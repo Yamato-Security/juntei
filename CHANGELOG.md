@@ -1,5 +1,15 @@
 # Changes
 
+## 1.5.1 [2026/12/25] - Christmas Release
+
+**Enhancements:**
+
+- `parse-file iis --sigma` and `auto-parse --sigma` are about seven times faster on large IIS logs: a 20 MB log now takes under 3 seconds instead of about 20. The rules and their alerts are unchanged. (#280) (@YamatoSecurity)
+
+**Dependencies:**
+
+- Update the Sigma engine to [sigma-rust 0.7.5](https://github.com/Yamato-Security/sigma-rust/releases/tag/v0.7.5), which compares literal values without its character-by-character wildcard matcher and searches lists of values in one pass, and update the third-party notices. (#280) (@YamatoSecurity)
+
 ## 1.5.0 [2026/12/25] - Christmas Release
 
 **New Features:**

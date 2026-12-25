@@ -1,6 +1,6 @@
 [package]
 name = "juntei"
-version = "1.5.0"
+version = "1.5.1"
 repository = "https://github.com/Yamato-Security/juntei"
 authors = ["Yamato Security @SecurityYamato"]
 description = "Windows forensics artifact parser"
@@ -30,7 +30,7 @@ winresource = "0.1.34"
 # own and follow their main branches: Cargo.lock records the commits used, and `cargo update`
 # moves to the latest.
 [dependencies]
-sigma-rust = { git = "https://github.com/Yamato-Security/sigma-rust", tag = "v0.7.4" }
+sigma-rust = { git = "https://github.com/Yamato-Security/sigma-rust", tag = "v0.7.5" }
 # The IIS Sigma rules shared with Kumade.
 iis-sigma-rules = { git = "https://github.com/Yamato-Security/iis-sigma-rules", tag = "v1.0.1" }
 # Portable file-based YARA scanning; keep the evaluator aligned with Kumade.
