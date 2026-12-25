@@ -353,8 +353,9 @@ fn parse(text: &str) -> Document {
             Ok((ns, event)) => (Ns::of(ns), event),
             Err(e) => {
                 problems.push(format!(
-                    "The XML is not well-formed at line {}: {e}; the rest of the file was not read",
-                    line(text, reader.error_position())
+                    "The XML is not well-formed at line {}: {}; the rest of the file was not read",
+                    line(text, reader.error_position()),
+                    crate::util::xml_error(&e)
                 ));
                 stopped = true;
                 break;
@@ -1760,6 +1761,11 @@ mod tests {
         let bad = FULL.replace("</Author>", "</Writer>");
         let task = read(bad.as_bytes()).unwrap();
         assert!(task.problems[0].starts_with("The XML is not well-formed at line 5"));
+        assert!(
+            task.problems[0].contains("expected `</Author>`, but `</Writer>` was found"),
+            "{}",
+            task.problems[0]
+        );
         assert!(task.actions.is_empty());
         assert_eq!(task.author.as_deref(), Some("HOST01\\analyst"));
     }

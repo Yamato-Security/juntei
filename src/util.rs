@@ -19,6 +19,15 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use termcolor::{BufferWriter, Color, ColorChoice, ColorSpec, WriteColor};
 
+/// A quick-xml reader error with its detail, such as "ill-formed XML: expected `</a>`, but
+/// `</b>` was found". The error itself names only the kind of problem.
+pub fn xml_error(e: &quick_xml::Error) -> String {
+    match std::error::Error::source(e) {
+        Some(detail) => format!("{e}: {detail}"),
+        None => e.to_string(),
+    }
+}
+
 /// Print `msg` to stdout in `color` (or the default color when `None`).
 pub fn p(color: Option<Color>, msg: &str, newline: bool) {
     // Only emit escape sequences when there is a color to set, so -K output stays plain.

@@ -53,7 +53,9 @@ fn parse_task(bytes: &[u8]) -> Result<Vec<Action>, String> {
     let mut actions_context = String::new();
     let mut root_seen = false;
     loop {
-        let (namespace, event) = reader.read_resolved_event().map_err(|e| e.to_string())?;
+        let (namespace, event) = reader
+            .read_resolved_event()
+            .map_err(|e| crate::util::xml_error(&e))?;
         let scheduler_namespace = match namespace {
             ResolveResult::Unbound => true,
             ResolveResult::Bound(ns) => {

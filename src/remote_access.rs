@@ -1648,8 +1648,9 @@ fn screenconnect_config(text: &str, all: bool) -> Parsed {
             Err(error) => {
                 if let Some(event) = parsed.events.last_mut() {
                     event.problems.push(format!(
-                        "Incomplete user.config at byte {}: {error}",
-                        reader.error_position()
+                        "Incomplete user.config at byte {}: {}",
+                        reader.error_position(),
+                        crate::util::xml_error(&error)
                     ));
                 }
                 break;
