@@ -31,7 +31,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
-  scheduled-tasks        Parse scheduled task definitions (the XML files in Windows\System32\Tasks and exports)
+  scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
@@ -659,12 +659,13 @@ Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 Usage:
   juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
 
-Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
-one record per action, with the task's registration details, principal, settings and triggers.
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks), Task Scheduler 1.0's
+.job files (Windows\Tasks) and exported task XML: one record per action, with the task's registration details,
+principal, settings and triggers, and a .job file's last run time, exit code and status.
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
-  -f, --file <FILE>      File path to one task file or exported task XML
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders and Windows\Tasks\*.job files (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file, .job file or exported task XML
 
 Output:
   -o, --output <FILE>       Save every record to a file
@@ -682,9 +683,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 หนึ่งเรคคอร์ดต่อ action หนึ่งรายการของแต่ละงาน (งานที่ไม่มี action ได้หนึ่งเรคคอร์ด) พร้อมคำสั่งหรือ COM
-handler บัญชีที่ใช้รัน ทริกเกอร์ที่เขียนเป็นคำอธิบาย การตั้งค่าทุกรายการ และรายละเอียดการลงทะเบียน เวลาคงไว้ตามที่เขียน
-พร้อมระบุเขตเวลาที่ใช้อ้างอิง สรุปจะแสดงรายการสิ่งที่งานนอก `\Microsoft\` รัน
+handler บัญชีที่ใช้รัน ทริกเกอร์ที่เขียนเป็นคำอธิบาย การตั้งค่าทุกรายการ และรายละเอียดการลงทะเบียน
+ไฟล์ `.job` ของ Task Scheduler 1.0 (`Windows\Tasks\*.job`) ใช้คอลัมน์เดียวกัน และเพิ่มเวลาที่ทำงานครั้งล่าสุด
+(เวลาท้องถิ่น) รหัสการออก (exit code) และสถานะ แต่ไม่ได้บันทึกบัญชีไว้ เวลาคงไว้ตามที่เขียน
+พร้อมระบุเขตเวลาที่ใช้อ้างอิง สรุปจะแสดงรายการคำสั่งที่งานนอก `\Microsoft\` รัน
 ดู [ไฟล์งานตามกำหนดเวลา](../artifacts/scheduled-tasks.md)

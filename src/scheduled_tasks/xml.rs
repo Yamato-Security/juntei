@@ -53,7 +53,7 @@ const DAYS: [&str; 7] = [
     "Saturday",
     "Sunday",
 ];
-const MONTHS: [&str; 12] = [
+pub(super) const MONTHS: [&str; 12] = [
     "January",
     "February",
     "March",
@@ -1516,7 +1516,7 @@ fn calendar(details: &Map<String, Json>) -> String {
 /// A trigger in words, from its details: what starts it, then its boundaries (as written, with
 /// `(local time)` when they have no offset), repetition, delays, time limit and whether it is
 /// disabled.
-fn summary(details: &Map<String, Json>) -> String {
+pub(super) fn summary(details: &Map<String, Json>) -> String {
     let kind = text(details, "Type").unwrap_or_default();
     let user = || {
         text(details, "User")

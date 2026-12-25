@@ -155,7 +155,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - LNK のショートカット
 - Jump Lists
 - ごみ箱: 削除された項目の元のパス、サイズ、削除日時、ユーザー
-- スケジュールされたタスクのファイル (`Windows\System32\Tasks`): 各タスクのアクション、アカウント、トリガー、設定、登録情報
+- スケジュールされたタスクのファイル (`Windows\System32\Tasks` と `Windows\Tasks\*.job`): 各タスクのアクション、アカウント、トリガー、設定、登録情報、`.job` ファイルの最後の実行
 - RDP ビットマップキャッシュ: ユーザーが見たリモート画面のタイルと、キャッシュ ファイルごとのコラージュ画像
 - AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ: 接続、セッション要求、リモート ID とアドレス、認証、ファイル転送、コマンド、セッションの終了
 - ShimCache
@@ -368,7 +368,7 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN ジャーナル |
 | `NetworkActivity` | CryptoAPI の URL キャッシュ (`certutil -urlcache` のダウンロード、CRL、OCSP 応答)。ネットワーク プロファイル、インターフェイス、共有、ポート プロキシ、およびルート。 SRUM 接続、トラフィック、プッシュ通知 |
 | `LateralMovement` | ユーザーの送信リモート デスクトップ、PuTTY および WinSCP 接続、マップされたドライブと共有。AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ。RDP ビットマップキャッシュ (リモート画面のタイル)。ユーザーアクセスログ (サーバーの役割のクライアント)。ドメイン コントローラーの `ntds.dit` と SYSVOL から得たグループ ポリシー |
-| `Persistence` | ブート構成 (BCD)、レジストリ自動起動、サービス、TaskCache、スケジュールされたタスクのファイル (`Windows\System32\Tasks`) |
+| `Persistence` | ブート構成 (BCD)、レジストリ自動起動、サービス、TaskCache、スケジュールされたタスクのファイル (`Windows\System32\Tasks` と `Windows\Tasks\*.job`) |
 | `ProcessExecution` | アプリケーションの互換性、BAM および DAM、FeatureUsage とピン、MuiCache、Prefetch、Prefetch タイムライン、SRUM アプリケーション/CPU アクティビティ、UserAssist、Windows タイムライン (`ActivitiesCache.db`) |
 | `Registry` | 一般的なハイブキーと値 (回復されたレコードを含む) |
 | `SecurityProducts` | Defender の検出履歴。Defender 隔離メタデータとオプションの抽出コンテンツ。セキュリティ設定 (Defender、UAC、資格情報の保護、RDP、ファイアウォール、ログ) |

@@ -143,7 +143,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | --- | --- |
 | **Services** (`SYSTEM` hive) — Service and driver paths, startup settings, accounts, and failure actions. | Registry |
 | **Scheduled tasks** (`SOFTWARE` `TaskCache`) — Cached task names, actions, execution metadata, and indicators of hidden tasks. | Registry |
-| **Scheduled task files** (`Windows\System32\Tasks`) — Each task's actions, the account it runs as, its triggers in words with their time zone basis, every setting, hidden and disabled tasks and the registration details. | File |
+| **Scheduled task files** (`Windows\System32\Tasks`, `Windows\Tasks\*.job`) — Each task's actions, the account it runs as, its triggers in words with their time zone basis, every setting, hidden and disabled tasks and the registration details; for Task Scheduler 1.0 `.job` files, the last run time, exit code and status. | File |
 | **Registry autostarts** (`SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat`) — Run keys, Winlogon, Image File Execution Options, AppInit/AppCert DLLs, LSA packages, COM hijacks and other autostart locations, with their ATT&CK techniques. | Registry |
 | **Boot configuration** (`BCD`) — Boot entries and their settings: recovery turned off, failures ignored, test signing, integrity checks off and safe mode. | Registry |
 

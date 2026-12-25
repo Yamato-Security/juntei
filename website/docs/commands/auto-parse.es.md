@@ -192,8 +192,8 @@ manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `par
 - Accesos directos LNK
 - Jump Lists
 - Papelera de reciclaje: rutas originales, tamaños, horas de eliminación y usuarios de los elementos eliminados
-- Archivos de tareas programadas (`Windows\System32\Tasks`): acciones, cuenta, desencadenadores, configuración y
-  datos de registro de cada tarea
+- Archivos de tareas programadas (`Windows\System32\Tasks` y `Windows\Tasks\*.job`): acciones, cuenta,
+  desencadenadores, configuración y datos de registro de cada tarea, y la última ejecución de un archivo `.job`
 - Cachés de mapas de bits de RDP: las teselas de las pantallas remotas que vio un usuario, con una imagen de collage
   de cada archivo de caché
 - Registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect: conexiones, solicitudes de sesión, ID
@@ -428,7 +428,7 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diario USN |
 | `NetworkActivity` | Caché de URL de CryptoAPI (descargas de `certutil -urlcache`, CRL y respuestas OCSP); perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas; conexiones, tráfico y notificaciones push de SRUM |
 | `LateralMovement` | Conexiones salientes de Escritorio remoto, PuTTY y WinSCP de los usuarios, unidades asignadas y recursos compartidos; registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect; cachés de mapas de bits de RDP (las teselas de las pantallas remotas); registro de acceso de usuarios (los clientes de los roles de un servidor); directivas de grupo a partir del `ntds.dit` y de SYSVOL de un controlador de dominio |
-| `Persistence` | Configuración de arranque (BCD), inicios automáticos del Registro, servicios, TaskCache, archivos de tareas programadas (`Windows\System32\Tasks`) |
+| `Persistence` | Configuración de arranque (BCD), inicios automáticos del Registro, servicios, TaskCache, archivos de tareas programadas (`Windows\System32\Tasks` y `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Compatibilidad de aplicaciones, BAM y DAM, FeatureUsage y elementos anclados, MuiCache, Prefetch, línea de tiempo de Prefetch, actividad de aplicaciones/CPU de SRUM, UserAssist, Escala de tiempo de Windows (`ActivitiesCache.db`) |
 | `Registry` | Claves y valores generales de los hives, incluidos los registros recuperados |
 | `SecurityProducts` | Historial de detecciones de Defender; metadatos de la cuarentena de Defender y contenido extraído opcional; configuración de seguridad (Defender, UAC, protección de credenciales, RDP, cortafuegos, registro) |

@@ -183,8 +183,8 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 - LNK-Verknüpfungen
 - Jump Lists
 - Papierkorb: ursprüngliche Pfade, Größen, Löschzeiten und Benutzer gelöschter Elemente
-- Dateien geplanter Aufgaben (`Windows\System32\Tasks`): Aktionen, Konto, Trigger, Einstellungen und
-  Registrierungsangaben jeder Aufgabe
+- Dateien geplanter Aufgaben (`Windows\System32\Tasks` und `Windows\Tasks\*.job`): Aktionen, Konto, Trigger,
+  Einstellungen und Registrierungsangaben jeder Aufgabe sowie die letzte Ausführung einer `.job`-Datei
 - RDP-Bitmap-Caches: die Kacheln der entfernten Bildschirme, die ein Benutzer gesehen hat, mit einem Collagebild
   jeder Cachedatei
 - Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect: Verbindungen, Sitzungsanfragen,
@@ -413,7 +413,7 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN-Journal |
 | `NetworkActivity` | URL-Cache von CryptoAPI (Downloads mit `certutil -urlcache`, CRLs und OCSP-Antworten); Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen; SRUM-Verbindungen, -Datenverkehr und -Push-Benachrichtigungen |
 | `LateralMovement` | Ausgehende Remotedesktop-, PuTTY- und WinSCP-Verbindungen der Benutzer, zugeordnete Laufwerke und Freigaben; Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect; RDP-Bitmap-Caches (die Kacheln der entfernten Bildschirme); Benutzerzugriffsprotokollierung (die Clients der Rollen eines Servers); Gruppenrichtlinien aus der `ntds.dit` und SYSVOL eines Domänencontrollers |
-| `Persistence` | Startkonfiguration (BCD), Registry-Autostarts, Dienste, TaskCache, Dateien geplanter Aufgaben (`Windows\System32\Tasks`) |
+| `Persistence` | Startkonfiguration (BCD), Registry-Autostarts, Dienste, TaskCache, Dateien geplanter Aufgaben (`Windows\System32\Tasks` und `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Anwendungskompatibilität, BAM und DAM, FeatureUsage und angeheftete Elemente, MuiCache, Prefetch, Prefetch-Zeitleiste, SRUM-Anwendungs-/CPU-Aktivität, UserAssist, Windows-Zeitachse (`ActivitiesCache.db`) |
 | `Registry` | Allgemeine Hive-Schlüssel und -Werte, einschließlich wiederhergestellter Datensätze |
 | `SecurityProducts` | Defender-Erkennungsverlauf; Metadaten der Defender-Quarantäne und optional extrahierte Inhalte; Sicherheitseinstellungen (Defender, UAC, Schutz von Anmeldeinformationen, RDP, Firewall, Protokollierung) |

@@ -30,3 +30,4 @@ test_files/shell_history/** -text
 # Scheduled task files: UTF-16 and UTF-8 XML with CRLF, kept byte for byte, whatever their name
 test_files/scheduled_tasks/**/Tasks/** binary
 test_files/scheduled_tasks/synthetic/exports/** binary
+test_files/scheduled_tasks/synthetic_jobs/exports/** binary

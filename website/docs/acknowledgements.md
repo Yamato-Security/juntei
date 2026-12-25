@@ -92,7 +92,10 @@ embedded in Juntei; consult each project for its license.
   histories, with the source code of bash, zsh, fish, ksh93, CPython, libedit and Node.js, which
   write and read them.
 - Microsoft's Task Scheduler schema was the reference for scheduled task files; the DFIR Artifact
-  Museum supplied public task files from Windows 10 and Windows Server 2022.
+  Museum supplied public task files from Windows 10 and Windows Server 2022. Microsoft's
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  .JOB file format was the reference for Task Scheduler 1.0 `.job` files, with **Plaso**'s `winjob`
+  parser as a second reference; Plaso's `wintask.job` test file is in Juntei's tests.
 - Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files and INFO2, with libyal's
   **dtformats** documentation of both formats.
 - Alexis Brignoni's **DLEAPP** supplied AnyDesk lab logs with their expected results and measured

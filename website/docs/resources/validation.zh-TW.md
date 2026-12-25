@@ -290,6 +290,8 @@ TeamViewer 15.50.5，其連線清單產生了與 plaso 相同的值，其記錄�
 
 `parse-file scheduled-tasks` 依照 Microsoft 的工作排程器結構描述自行讀取 XML。為了比較而以 Python 的 ElementTree 另外撰寫的獨立讀取程式，在 DFIR Artifact Museum 的 Windows 10 與 Windows Server 2022 電腦上全部 204 個工作檔案中，對註冊資訊、設定、觸發程序（含每個邊界的基準）、主體與動作的值，共 5,976 個欄位，都得到與 Juntei 相同的結果；CSV 輸出也與 JSONL 保有相同的值。合成的測試檔案涵蓋每種觸發程序與動作類型、每項設定、兩種位元組順序的 UTF-16、UTF-8、填補、未知元素與損毀的檔案；ElementTree 會拒絕讀取損毀的檔案，因此測試會檢查 Juntei 從中保留了什麼。
 
+工作排程器 1.0 的 `.job` 檔案依照 Microsoft [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) 第 2.4 節讀取，並以 plaso 的 `winjob` 剖析器作為第二個參考依據。為了比較而僅依規格以 Python 的 `struct` 模組另外撰寫的獨立讀取程式，會讀取固定長度區段的每個欄位、上次執行時間、字串、使用者資料與保留資料、每個觸發程序的值（含每種觸發程序類型的日、週與月），以及工作簽章。它的 `SCHED_*` 名稱取自 Microsoft 的工作排程器錯誤與成功常數清單，該清單與 Juntei 的表格有相同的 43 個名稱。在 plaso 的 Windows 7 測試檔案 `wintask.job` 與 17 個含 `.job` 內容的合成檔案上，全部 3,181 個欄位都得到相同的值，CSV 輸出也與 JSONL 保有相同的值（792 個儲存格）。`wintask.job` 也得到 plaso 測試所預期的值：上次執行於 2013-08-24 12:42:00.112、自 2013-07-12 15:42 起且沒有結束日期的每日觸發程序，以及程式、參數與作者 `Brian`。合成檔案涵蓋 Windows Vista、7、8、8.1 與 10 的產品版本、每個欄位與觸發程序類型、狀態代碼、工作簽章、未知的版本與值、指向檔案外的位移、比檔案還長的字串、超出檔案所能容納的觸發程序數量、300 個觸發程序，以及被截斷的檔案。在 3,000 份隨機變更、插入或截掉位元組的副本上，對於仍含有工作的 2,952 份副本，兩種讀取在全部 280,413 個欄位上都一致，而且 Juntei 能讀完每一份副本而不中斷。規格稱為觸發程序陣列大小的欄位，Juntei 會依照 Windows 的寫法與 plaso 的讀法，當作觸發程序的數量讀取。找不到其他以相容授權公開的 `.job` 檔案（DFIR Artifact Museum 只有工作 XML）。
+
 ## 從登錄檔衍生的跡證 { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) 會與

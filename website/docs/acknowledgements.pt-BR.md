@@ -93,7 +93,10 @@ cada projeto para conhecer sua licença.
   para os históricos de shell, junto com o código-fonte do bash, zsh, fish, ksh93, CPython, libedit e Node.js, que
   os gravam e leem.
 - O esquema do Agendador de Tarefas da Microsoft serviu de referência para os arquivos de tarefas agendadas; o DFIR
-  Artifact Museum forneceu arquivos de tarefas públicos do Windows 10 e do Windows Server 2022.
+  Artifact Museum forneceu arquivos de tarefas públicos do Windows 10 e do Windows Server 2022. O formato de arquivo
+  .JOB do [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  da Microsoft serviu de referência para os arquivos `.job` do Agendador de Tarefas 1.0, com o analisador `winjob` do
+  **Plaso** como segunda referência; o arquivo de teste `wintask.job` do Plaso está nos testes do Juntei.
 - O **rifiuti2**, de Abel Cheung, serviu de referência para os arquivos `$I` e o INFO2 da Lixeira, junto com a
   documentação **dtformats** da libyal sobre os dois formatos.
 - O **DLEAPP**, de Alexis Brignoni, forneceu logs de laboratório do AnyDesk com os resultados esperados e com as

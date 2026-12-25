@@ -740,12 +740,15 @@ pub(super) fn cryptnet_url_cache(b: &mut Builder<'_, '_>) {
 
 /// Scheduled tasks (`parse-file scheduled-tasks`): each action at its task's registration date,
 /// which the task's author or the program that registered it wrote and which can be missing or
-/// set to any value. A date without an offset is the computer's local time and needs
-/// `--assume-offset`. Trigger boundaries are schedules, not events, and never become events; a
-/// task without a registration date stays in the parsed input only.
+/// set to any value, and a `.job` file's task at its most recent run, which the Task Scheduler
+/// service recorded (the file keeps only that run). A date without an offset is the computer's
+/// local time and needs `--assume-offset`; a `.job` file's last run time is always local time.
+/// Trigger boundaries are schedules, not events, and never become events; a task with neither
+/// time stays in the parsed input only.
 pub(super) fn scheduled_tasks(b: &mut Builder<'_, '_>) {
     for key in [
         "RegistrationTimeZone",
+        "LastRunTimeZone",
         "Enabled",
         "Hidden",
         "ActionIndex",
@@ -760,6 +763,8 @@ pub(super) fn scheduled_tasks(b: &mut Builder<'_, '_>) {
         "LogonType",
         "RunLevel",
         "Triggers",
+        "ExitCode",
+        "Status",
         "Author",
         "Description",
         "URI",
@@ -789,6 +794,12 @@ pub(super) fn scheduled_tasks(b: &mut Builder<'_, '_>) {
         &["RegistrationDate"],
         "Scheduled task registration date (as written in the task)",
         "configuration_metadata",
+        false,
+    );
+    b.named(
+        &["LastRunTime"],
+        "Scheduled task last recorded run (.job file)",
+        "execution",
         false,
     );
 }

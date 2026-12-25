@@ -91,7 +91,11 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   ဖတ်သော bash၊ zsh၊ fish၊ ksh93၊ CPython၊ libedit နှင့် Node.js ၏ source code နှင့်အတူ ထို history များအတွက်
   ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
 - Microsoft ၏ Task Scheduler schema သည် scheduled task ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး DFIR Artifact
-  Museum က Windows 10 နှင့် Windows Server 2022 မှ အများသုံး task ဖိုင်များကို ပံ့ပိုးပေးခဲ့ပါသည်။
+  Museum က Windows 10 နှင့် Windows Server 2022 မှ အများသုံး task ဖိုင်များကို ပံ့ပိုးပေးခဲ့ပါသည်။ Microsoft ၏
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  ရှိ .JOB file format သည် Task Scheduler 1.0 `.job` ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး **Plaso** ၏ `winjob`
+  parser သည် ဒုတိယ ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။ Plaso ၏ `wintask.job` စမ်းသပ်ဖိုင်သည် Juntei ၏ စမ်းသပ်မှုများတွင်
+  ပါဝင်ပါသည်။
 - Abel Cheung ၏ **rifiuti2** သည် Recycle Bin ၏ `$I` ဖိုင်များနှင့် INFO2 အတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး libyal ၏
   **dtformats** စာတမ်းက format နှစ်မျိုးလုံးကို ရှင်းပြထားပါသည်။
 - Alexis Brignoni ၏ **DLEAPP** သည် AnyDesk lab log များကို ၎င်းတို့၏ မျှော်လင့်ထားသော ရလဒ်များ၊ တိုင်းတာထားသော

@@ -82,7 +82,10 @@
 - كان محلل نصوص جلسات PowerShell في **Plaso** ونصوص جلسات الاختبار الإنجليزية والألمانية الخاصة به مراجعَ لنصوص جلسات PowerShell، إلى جانب الشيفرة المصدرية لـ PowerShell التي تكتبها.
 - كانت محللات سجلات أوامر bash وzsh وfish في **Plaso** وملفات الاختبار الخاصة بها مراجعَ لسجلات أوامر الصدفات، إلى جانب الشيفرة المصدرية لـ bash وzsh وfish وksh93 وCPython وlibedit وNode.js، التي تكتبها وتقرؤها.
 - كان مخطط Task Scheduler من Microsoft المرجعَ لملفات المهام المجدولة؛ وأتاح DFIR Artifact Museum ملفات مهام
-  عامة من Windows 10 وWindows Server 2022.
+  عامة من Windows 10 وWindows Server 2022. وكان تنسيق ملفات .JOB في
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  من Microsoft المرجعَ لملفات `.job` الخاصة بـ Task Scheduler 1.0، مع المحلل `winjob` في **Plaso** مرجعًا ثانيًا؛
+  ويوجد ملف الاختبار `wintask.job` من Plaso في اختبارات Juntei.
 - كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` وINFO2 في سلة المحذوفات، إلى جانب
   توثيق libyal للتنسيقين في **dtformats**.
 - قدّمت أداة **DLEAPP** من Alexis Brignoni سجلات AnyDesk من المختبر مع نتائجها المتوقعة وترميزاتها

@@ -1,13 +1,16 @@
 # Scheduled task test files
 
 Task Scheduler 2.0 task definitions in the layout Windows keeps them in
-(`C/Windows/System32/Tasks/<folder>/<task name>`, no extension).
+(`C/Windows/System32/Tasks/<folder>/<task name>`, no extension), and Task Scheduler 1.0 `.job`
+files in theirs (`C/Windows/Tasks/<task name>.job`).
 
 | Folder | Source | License | What it holds |
 | --- | --- | --- | --- |
 | `museum/Win10/` | [DFIRArtifactMuseum](https://github.com/AndrewRathbun/DFIRArtifactMuseum), commit b26e860e0168a47870da9ce8e7681b87691c7ab7, `Windows/ScheduledTasks/Win10/APTSimulatorVM/`: Windows 10 after an APT Simulator run. 13 of its 202 task files, unmodified | MIT, `museum/LICENSE` | The `GameOver` task APT Simulator registers (mimikatz every five minutes), Google and OneDrive update tasks and built-in tasks chosen for their triggers and actions: WNF state, registration, boot, logon, event, idle and session state triggers, an end boundary with an offset, COM handlers with data, a group as the principal, working directories, a hidden task, a disabled task and maintenance settings |
 | `museum/Server2022/` | The same repository, `Windows/ScheduledTasks/Server2022/APTSimulatorVM/`: Windows Server 2022. Both of its task files, unmodified | MIT, `museum/LICENSE` | `GameOver` and `falshupdate22` (a hidden PowerShell window every two minutes) |
 | `synthetic/` | Written by `make_synthetic.py` (`python3 make_synthetic.py`; the same bytes on every run) | RPL-1.5, like Juntei | See below. Every name, account and address is invented (`host01`, `analyst`, `example.com`) |
+| `plaso/` | [plaso](https://github.com/log2timeline/plaso), commit 34d63daad1beee52006f93de75ff17934700e3af, `test_data/wintask.job`, unmodified and moved into a `Windows/Tasks` folder | Apache-2.0, `plaso/LICENSE` | A `.job` file written by Windows 7: the Google Update task, with a daily trigger that repeats every hour, a last run time and plaso's expected values in `tests/parsers/winjob.py` |
+| `synthetic_jobs/` | Written by `make_synthetic_jobs.py` (`python3 make_synthetic_jobs.py`; the same bytes on every run), following [MS-TSCH] section 2.4 | RPL-1.5, like Juntei | See below. Every name and account is invented (`host01`, `analyst`) |
 
 The synthetic files under `synthetic/C/Windows/System32/Tasks/`:
 
@@ -29,6 +32,32 @@ The synthetic files under `synthetic/C/Windows/System32/Tasks/`:
 
 `synthetic/exports/Updater.xml` is `Updater` outside a Tasks folder, for `-f`.
 
+The synthetic files under `synthetic_jobs/C/Windows/Tasks/`:
+
+| File | What it holds |
+| --- | --- |
+| `Everything.job` | Every field of the format once (Windows 7): retry and idle settings, a high priority, a maximum run time, exit code 1, every task flag but `DISABLED` and one undefined bit, a last run time, the application name, parameters, working directory, author and a comment with non-ASCII characters, user data, reserved data with a start error, nine triggers (every type, two `MONTHLYDOW` triggers with the first and the last week, an end date with `KILL_AT_DURATION_END`, a disabled trigger) and a job signature |
+| `Running.job` | Windows 7: status `SCHED_S_TASK_RUNNING`, one running instance, no reserved data, a last run at 23:59:58.999 and a job signature |
+| `NeverRan.job` | Windows Vista: status `SCHED_S_TASK_HAS_NOT_RUN`, no last run time, `DELETE_WHEN_DONE` and a trigger in 2030 |
+| `Terminated.job` | Windows 10: status `SCHED_S_TASK_TERMINATED`, exit code `0xC000013A`, an idle priority and an encoded PowerShell command every 15 minutes |
+| `Disabled.job` | Windows 8: the `DISABLED` flag, status `SCHED_S_TASK_DISABLED`, exit code `SCHED_E_ACCOUNT_INFORMATION_NOT_SET`, start error `SCHED_E_SERVICE_NOT_RUNNING` and a realtime priority |
+| `At1.job` | Windows Vista: an `at` job with weekly and monthly triggers, a working directory and a last run at 02:00:00.010 |
+| `At2.job` | Windows 8.1: an `at`-style task; `../System32/Tasks/At2` is its task XML, as Windows 8 and later keep both |
+| `Unknown.job` | Values the specification does not have: product version `0x0B00`, file version 2, status `0x00041399`, priority 0, a weekday that is not the date's, trigger type 9 with a size of 32 and non-zero reserved fields, and week 6 |
+| `BadOffsets.job` | An application name offset inside the fixed-length section and a trigger offset past the end of the file |
+| `Shifted.job` | Four bytes between the running instance count and the strings, with an application name offset of 74 |
+| `LongString.job` | A comment that claims 32,767 characters in a 226-byte file |
+| `TriggerCount.job` | A trigger count of 500 with two triggers |
+| `ManyTriggers.job` | 300 triggers (more than the 256 that are decoded) |
+| `TruncatedHeader.job` | The first 40 bytes of `Everything.job` |
+| `TruncatedTrigger.job` | `Everything.job` cut 20 bytes into its third trigger |
+| `BadValues.job` | Priority `0x60`, month 13 in the last run time, an author without its NUL character, a comment with an unpaired surrogate, reserved data of 4 bytes, a trigger dated 29 February 2023 at 25:61 with `HAS_END_DATE` and no end date, and 10 bytes after the triggers that are not a signature |
+| `Exported.job` | Task XML saved with a `.job` name |
+| `Empty.job`, `Zeros.job` | An empty file and 256 NUL bytes |
+| `SA.DAT`, `desktop.ini` | The Task Scheduler service's state file and the folder's shell settings, which are not task files |
+
+`synthetic_jobs/exports/renamed-job.bin` is `Running.job` under another name, for `-f`.
+
 ## Independent reading
 
 A Python script written for this comparison reads every file with `xml.etree.ElementTree`
@@ -41,6 +70,21 @@ CSV holds the same values as the JSON (7,956 cells). In the synthetic files the 
 are in `Unknown`: the script keeps the elements the schema does not have where it finds them,
 and Juntei moves them to `UnknownXML`. ElementTree refuses `Empty`, `Entities`, `Malformed` and
 `Truncated` (not well-formed), so the tests check those.
+
+A second script reads the `.job` files with Python's `struct` module, written from [MS-TSCH]
+section 2.4 alone, and takes the `SCHED_*` names from Microsoft's list of Task Scheduler error and
+success constants. It does not share code with Juntei. It reads every field of the fixed-length
+section, the last run time and whether its weekday matches, the running instance count, the five
+strings, the user and reserved data, every value of every trigger (with the days, weeks and
+months of each type) and the signature, from the application name offset and the trigger offset
+when they are in the file, as Juntei does. Compared with `parse-file scheduled-tasks -t jsonl -f`
+on the 18 files of `plaso/` and `synthetic_jobs/` with `.job` content (`renamed-job.bin`
+included), it reads the same values in all 3,181 fields, and the CSV holds the same values as the
+JSON (792 cells). On 3,000 copies of `Everything.job`, `Running.job` and `wintask.job` with random
+bytes changed, inserted or cut off (written for the comparison, not kept), the two readings agree
+on all 280,413 fields of the 2,952 copies that still hold a task. For `wintask.job` the
+values also match plaso's expectations: last run 2013-08-24 12:42:00.112, a daily trigger from
+2013-07-12 15:42 without an end date, the author `Brian` and no working directory.
 
 SHA-256:
 
@@ -74,4 +118,28 @@ c55cb457d6d785ecf59007f48c1cec5f475fa57b22e68a88b0f9e199e2872828  synthetic/C/Wi
 2557dfa4876d8fd3c90f71ac8e8e9598f32425b8f9716a2315a5bf2ae55d7562  synthetic/C/Windows/System32/Tasks/Unknown
 79699ab6dc2953d5c8e1ecd2c92f5521078cd32b16d9471410c31b8fd0a75d07  synthetic/C/Windows/System32/Tasks/Updater
 79699ab6dc2953d5c8e1ecd2c92f5521078cd32b16d9471410c31b8fd0a75d07  synthetic/exports/Updater.xml
+9f7cee1b79a240e2f837e27b1bc50e9e3d9d7b99f1a866f9cfdd18f7927245ac  plaso/C/Windows/Tasks/wintask.job
+907e6883e924cb3c6504913f159f5869fc86e32494bd044f009aafc8c5851bc8  synthetic_jobs/C/Windows/System32/Tasks/At2
+bc3622b2ba637f9e2a126644166a0f6c4e52715d6cddc7aeb5a92148ce1d0794  synthetic_jobs/C/Windows/Tasks/At1.job
+eee4008a086e1315f607262ce1c1ca5b3988ad4e22345a5fb22ad54130d356d3  synthetic_jobs/C/Windows/Tasks/At2.job
+baa5a5a9b128b4da80b51bcd04a5a59747bf98353b82c858275a4c85c464ba71  synthetic_jobs/C/Windows/Tasks/BadOffsets.job
+9777de1cb04ca6283a4b1e65f81caac741745d6640a46510e0c4d362334d0b1f  synthetic_jobs/C/Windows/Tasks/BadValues.job
+650e8487930dc8070fddfc09339cae3ba1517e357518761b0d15282028b37eef  synthetic_jobs/C/Windows/Tasks/Disabled.job
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  synthetic_jobs/C/Windows/Tasks/Empty.job
+a38188984fada5c6be0dc1af2891b5c0bf8c6d2c73e96284e344203dc6b88a13  synthetic_jobs/C/Windows/Tasks/Everything.job
+4f67aac9066ec40542e7088490c65d2d7301432c20b8d2020d1d4f95408a38dc  synthetic_jobs/C/Windows/Tasks/Exported.job
+95219b8daf64887ba289f4fb4d67abefb4b63e02ac41b90e488ee1f3dcb8414a  synthetic_jobs/C/Windows/Tasks/LongString.job
+8c91d06c158f6ffe87e259e5ba356e65868150f92ed5f2e32746171c640cb083  synthetic_jobs/C/Windows/Tasks/ManyTriggers.job
+0adc5d14b03b51a39a07cad45a009320b23ee5441b2b5cda49281abad782b65b  synthetic_jobs/C/Windows/Tasks/NeverRan.job
+9454ce150a6f3f111414384cdb1b6d803f8a211ad2db78c09d57f74b6cb4c83c  synthetic_jobs/C/Windows/Tasks/Running.job
+645a100a4ce8e4ca297523a9f67462f63436786a61626f56b84f8b28b0962d8b  synthetic_jobs/C/Windows/Tasks/SA.DAT
+3fbfddff9149354c3a808eb2e0225014233786ff379a75af76340d2d1901186d  synthetic_jobs/C/Windows/Tasks/Shifted.job
+c90ae329818e81aa28149fe93fcebeb9e00aafab7bf071f3c7ea4c5b444b48f6  synthetic_jobs/C/Windows/Tasks/Terminated.job
+d4b47e0bb99d7749fda48b03c02bf2f37c9a488d667ad5ce508aec5c82463c12  synthetic_jobs/C/Windows/Tasks/TriggerCount.job
+246adffd241ffc5057771ddfe6a237726427d88172428048640c3896edb96125  synthetic_jobs/C/Windows/Tasks/TruncatedHeader.job
+078148deebd4e084d5b3f460c5ccf6199d336a9762503bb093ca24808e4b6044  synthetic_jobs/C/Windows/Tasks/TruncatedTrigger.job
+fc3121283982672cfb1b34d466d1b7a177a3336c321d985f792bf8703dc9695a  synthetic_jobs/C/Windows/Tasks/Unknown.job
+5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1  synthetic_jobs/C/Windows/Tasks/Zeros.job
+8f56bd4becfbc71c5e68e7f57d9275a45ea192ba959e9917fa2bddc5b64523c8  synthetic_jobs/C/Windows/Tasks/desktop.ini
+9454ce150a6f3f111414384cdb1b6d803f8a211ad2db78c09d57f74b6cb4c83c  synthetic_jobs/exports/renamed-job.bin
 ```

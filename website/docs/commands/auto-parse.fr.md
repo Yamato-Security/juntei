@@ -186,8 +186,8 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 - Raccourcis LNK
 - Jump Lists
 - Corbeille : chemins d'origine, tailles, dates de suppression et utilisateurs des éléments supprimés
-- Fichiers des tâches planifiées (`Windows\System32\Tasks`) : actions, compte, déclencheurs, paramètres et
-  informations d'inscription de chaque tâche
+- Fichiers des tâches planifiées (`Windows\System32\Tasks` et `Windows\Tasks\*.job`) : actions, compte,
+  déclencheurs, paramètres et informations d'inscription de chaque tâche, et dernière exécution d'un fichier `.job`
 - Caches bitmap RDP : les tuiles des écrans distants qu'un utilisateur a vus, avec une image de collage de chaque
   fichier de cache
 - Journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect : connexions, demandes de
@@ -416,7 +416,7 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Journal USN |
 | `NetworkActivity` | Cache d'URL de CryptoAPI (téléchargements `certutil -urlcache`, CRL et réponses OCSP) ; profils réseau, interfaces, partages, proxys de ports et routes ; connexions, trafic et notifications push SRUM |
 | `LateralMovement` | Connexions sortantes Bureau à distance, PuTTY et WinSCP des utilisateurs, lecteurs mappés et partages ; journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect ; caches bitmap RDP (les tuiles des écrans distants) ; journalisation des accès utilisateur (les clients des rôles d'un serveur) ; stratégies de groupe issues du `ntds.dit` et de SYSVOL d'un contrôleur de domaine |
-| `Persistence` | Configuration de démarrage (BCD), démarrages automatiques du Registre, services, TaskCache, fichiers des tâches planifiées (`Windows\System32\Tasks`) |
+| `Persistence` | Configuration de démarrage (BCD), démarrages automatiques du Registre, services, TaskCache, fichiers des tâches planifiées (`Windows\System32\Tasks` et `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Compatibilité des applications, BAM et DAM, FeatureUsage et éléments épinglés, MuiCache, Prefetch, chronologie Prefetch, activité des applications/du CPU SRUM, UserAssist, Chronologie Windows (`ActivitiesCache.db`) |
 | `Registry` | Clés et valeurs générales des ruches, y compris les enregistrements récupérés |
 | `SecurityProducts` | Historique des détections de Defender ; métadonnées de quarantaine de Defender et contenu extrait facultatif ; paramètres de sécurité (Defender, UAC, protection des identifiants, RDP, pare-feu, journalisation) |

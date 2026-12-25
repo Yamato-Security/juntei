@@ -900,12 +900,12 @@ ScreenConnect client's user.config.\n\n{all-args}",
         disable_version_flag = true
     )]
     ShellHistory(ShellHistoryOptions),
-    /// Parse scheduled task definitions (the XML files in Windows\System32\Tasks and exports)
+    /// Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
     #[command(
         name = "scheduled-tasks",
         author = AUTHOR,
         version = VERSION,
-        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]\n\nRead the Task Scheduler's task definitions (the XML files in Windows\\System32\\Tasks) and exported task XML:\none record per action, with the task's registration details, principal, settings and triggers.\n\n{all-args}",
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]\n\nRead the Task Scheduler's task definitions (the XML files in Windows\\System32\\Tasks), Task Scheduler 1.0's\n.job files (Windows\\Tasks) and exported task XML: one record per action, with the task's registration details,\nprincipal, settings and triggers, and a .job file's last run time, exit code and status.\n\n{all-args}",
         disable_help_flag = true,
         disable_version_flag = true
     )]
@@ -1534,11 +1534,11 @@ pub enum ScheduledTasksOutputType {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct ScheduledTasksOptions {
-    /// Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
+    /// Directory to search recursively for Windows\System32\Tasks folders and Windows\Tasks\*.job files (or a copied Tasks folder)
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
-    /// File path to one task file or exported task XML
+    /// File path to one task file, .job file or exported task XML
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
 

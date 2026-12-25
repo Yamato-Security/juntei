@@ -776,7 +776,8 @@ fn plan(
         || crate::pca::is_log_path(&parent.join(&entry.name))
         // CryptoAPI's URL cache: every MetaData and Content file of a CryptnetUrlCache folder.
         || crate::cryptnet_url_cache::is_cache_path(&parent.join(&entry.name))
-        // Task Scheduler task definitions: every file below Windows\System32\Tasks.
+        // Task Scheduler task definitions: every file below Windows\System32\Tasks, and the
+        // .job files in Windows\Tasks.
         || crate::scheduled_tasks::is_task_path(&parent.join(&entry.name))
         // Defender's detection history files are small, and recognized by their content.
         || crate::defender_history::is_history_path(&parent.join(&entry.name))
@@ -1573,6 +1574,9 @@ pub(super) mod tests {
                 "C/Windows/System32/Tasks/Microsoft/Windows/Defrag",
                 "ScheduledDefrag",
             ),
+            // Task Scheduler 1.0's .job files.
+            ("C/Windows/Tasks", "At1.job"),
+            ("C/WINDOWS/Tasks", "GoogleUpdateTaskMachineUA.JOB"),
         ] {
             entry.name = name.into();
             assert!(
@@ -1583,10 +1587,13 @@ pub(super) mod tests {
                 "{folder}/{name}"
             );
         }
-        // Task Scheduler 1.0's folder and other folders named Tasks are not this artifact.
+        // The other files of Task Scheduler 1.0's folder and other folders named Tasks are not
+        // this artifact.
         for (folder, name) in [
-            ("C/Windows/Tasks", "At1.job"),
+            ("C/Windows/Tasks", "SA.DAT"),
+            ("C/Windows/Tasks", "desktop.ini"),
             ("C/Users/sample/Tasks", "GameOver"),
+            ("C/Users/sample/Tasks", "At1.job"),
         ] {
             entry.name = name.into();
             assert!(

@@ -24,23 +24,45 @@ Task Scheduler 2.0 (Windows Vista ขึ้นไป) เก็บงาน (tas
 - **`Actions`**: สิ่งที่งานรัน ได้แก่ โปรแกรมพร้อมอาร์กิวเมนต์และไดเรกทอรีทำงาน COM handler (class ID และข้อมูล)
   และในระบบเก่า อีเมลและกล่องข้อความ
 
+Windows Vista ขึ้นไปยังเขียนไฟล์ไบนารี `.job` ใน `C:\Windows\Tasks` ควบคู่กับ XML ของงานด้วย
+สำหรับทุกงานที่ลงทะเบียนผ่านอินเทอร์เฟซรุ่นเก่าของ Task Scheduler 1.0 ไม่ว่าจะโดย `at.exe`
+หรือโดยโปรแกรมที่ใช้อินเทอร์เฟซเก่า เช่น ตัวติดตั้งรุ่นเก่าหรือตัวอัปเดตบางตัว ไฟล์นี้ตั้งชื่อตามชื่องาน
+เช่น `At1.job` คืองาน `\At1` ข้อกำหนดของรูปแบบนี้ระบุเวอร์ชันผลิตภัณฑ์ (product version) ของ Windows Vista, 7, 8, 8.1
+และ 10 ไว้ในกลุ่มที่เขียนไฟล์นี้ หัวข้อ 2.4 ของ
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+ของ Microsoft อธิบายรูปแบบนี้ไว้ดังนี้:
+
+- **ส่วนที่มีความยาวคงที่** (68 ไบต์): เวอร์ชันของ Windows ที่เขียนไฟล์ (เวอร์ชันผลิตภัณฑ์) เวอร์ชันของรูปแบบไฟล์
+  UUID ของงาน ออฟเซ็ตของสตริงและทริกเกอร์ การตั้งค่าการลองใหม่และการตั้งค่าเกี่ยวกับเครื่องว่าง ลำดับความสำคัญ (priority)
+  เวลาทำงานสูงสุด และรหัสการออก (exit code) สถานะ และเวลาของ **การทำงานครั้งล่าสุด**
+- **ส่วนที่มีความยาวไม่คงที่**: จำนวนอินสแตนซ์ที่กำลังทำงาน โปรแกรม (ชื่อแอปพลิเคชัน) พารามิเตอร์และไดเรกทอรีทำงาน
+  ของโปรแกรม ผู้สร้าง ความคิดเห็น (comment) ข้อมูลที่โปรแกรมที่สร้างงานเก็บไว้ ข้อมูลสำรอง (reserved data
+  ซึ่งเก็บข้อผิดพลาดในการเริ่มงานครั้งล่าสุด) ทริกเกอร์ และลายเซ็นของงาน (job signature) ซึ่งอาจมีหรือไม่มีก็ได้
+  ทริกเกอร์เริ่มงานครั้งเดียว รายวัน รายสัปดาห์ รายเดือนตามวันที่หรือตามวันในสัปดาห์ เมื่อเครื่องว่าง เมื่อเริ่มระบบ
+  หรือเมื่อลงชื่อเข้าใช้ โดยเริ่มจากวันที่เริ่มต้นและเวลาเริ่ม และอาจมีวันที่สิ้นสุด ระยะเวลา และช่วงการทำซ้ำ
+
 <span class="evidence-strength">ข้อสรุปที่ดีที่สุด:</span> มีการลงทะเบียนงานที่มีนิยามนี้ไว้บนคอมพิวเตอร์ กล่าวคือ
-action เหล่านี้จะรันด้วยบัญชีนี้เมื่อทริกเกอร์เหล่านี้ทำงาน ไฟล์ไม่ได้แสดงว่างานเคยทำงานหรือไม่ หรือทำงานเมื่อใด
+action เหล่านี้จะรันด้วยบัญชีนี้เมื่อทริกเกอร์เหล่านี้ทำงาน XML ของงานไม่ได้แสดงว่างานเคยทำงานหรือไม่ หรือทำงานเมื่อใด
+ไฟล์ `.job` ที่มีเวลาที่ทำงานครั้งล่าสุดแสดงว่าบริการ Task Scheduler เริ่มงานนั้นครั้งล่าสุด ณ เวลาท้องถิ่นนั้น
+ด้วยสถานะและรหัสการออกนั้น ส่วนการทำงานครั้งก่อน ๆ ไม่ได้ถูกเก็บไว้
 
 ## ตำแหน่งและการเก็บรวบรวม { #location-and-collection }
 
 ```text
 C:\Windows\System32\Tasks\<folder>\<task name>
+C:\Windows\Tasks\<task name>.job
 ```
 
-ให้เก็บรวบรวมโครงสร้าง `Tasks` ทั้งหมด พร้อมไฮฟ์ `SOFTWARE` (คีย์ `TaskCache` ในไฮฟ์นี้เก็บฝั่งรีจิสทรีของทุกงาน
-และเวลาที่งานทำงานครั้งล่าสุด) และ event log `Microsoft-Windows-TaskScheduler/Operational` อินพุตแบบไดเรกทอรีและ
-`auto-parse` อ่านทุกไฟล์ใต้โฟลเดอร์ `Windows\System32\Tasks` แต่ละแห่ง เมื่อโฟลเดอร์ที่ระบุด้วย `-d` มีชื่อว่า
-`Tasks` เอง (โฟลเดอร์ `Tasks` ที่คัดลอกมา) ทุกไฟล์ในโฟลเดอร์นั้นจะถูกอ่าน และชื่องานจะเริ่มต้นจากโฟลเดอร์นั้น
-`-f` อ่านไฟล์งานหนึ่งไฟล์หรือไฟล์ XML ที่ส่งออกมาจากตำแหน่งใดก็ได้ หากไฟล์อยู่นอกโฟลเดอร์ `Tasks`
-งานจะถูกตั้งชื่อตาม URI
-
-Juntei ยังไม่อ่านไฟล์ `.job` ของ Task Scheduler 1.0 ใน `C:\Windows\Tasks`
+ให้เก็บรวบรวมโครงสร้าง `System32\Tasks` ทั้งหมดและไฟล์ `.job` ใน `Windows\Tasks` พร้อมไฮฟ์ `SOFTWARE`
+(คีย์ `TaskCache` ในไฮฟ์นี้เก็บฝั่งรีจิสทรีของทุกงานและเวลาที่งานทำงานครั้งล่าสุด) และ event log
+`Microsoft-Windows-TaskScheduler/Operational` อินพุตแบบไดเรกทอรีและ `auto-parse` อ่านทุกไฟล์ใต้โฟลเดอร์
+`Windows\System32\Tasks` แต่ละแห่ง และไฟล์ `.job` ที่อยู่ในโฟลเดอร์ `Windows\Tasks` แต่ละแห่งโดยตรง `SA.DAT`
+(ไฟล์สถานะของบริการ) และ `desktop.ini` ใน `Windows\Tasks` ไม่ใช่ไฟล์งาน เมื่อโฟลเดอร์ที่ระบุด้วย `-d`
+มีชื่อว่า `Tasks` เอง (โฟลเดอร์ `Tasks` ที่คัดลอกมา) ทุกไฟล์ในโฟลเดอร์นั้นจะถูกอ่าน และชื่องานจะเริ่มต้นจากโฟลเดอร์นั้น
+ส่วนไฟล์ `.job` ที่อยู่ในโฟลเดอร์นั้นโดยตรงจะถูกอ่านเป็นไฟล์ `.job` `-f` อ่านไฟล์งาน ไฟล์ `.job` หรือไฟล์ XML
+ที่ส่งออกมาหนึ่งไฟล์จากตำแหน่งใดก็ได้ หากไฟล์อยู่นอกโฟลเดอร์ `Tasks` งานจะถูกตั้งชื่อตาม URI
+และไฟล์ `.job` จะถูกตั้งชื่อตามชื่อไฟล์โดยตัด `.job` ออก (`\At1`) แต่ละไฟล์จะถูกอ่านตามเนื้อหา กล่าวคือ XML ของงานที่บันทึกด้วยชื่อ `.job`
+จะถูกอ่านเป็น XML และไฟล์ `.job` ที่ใช้ชื่ออื่นจะถูกอ่านเป็นไฟล์ `.job`
 
 ## ข้อควรระวังสำหรับนักวิเคราะห์ { #analyst-cautions }
 
@@ -83,14 +105,46 @@ Juntei ยังไม่อ่านไฟล์ `.job` ของ Task Schedule
   element และแอตทริบิวต์ที่ไม่มีในสคีมาจะถูกเก็บไว้ตามที่เขียนใน `UnknownXML`
   ไฟล์ที่ไม่ใช่ XML ของงาน (ไฟล์ว่าง หรือ XML ชนิดอื่น) จะถูกระบุชื่อในเอาต์พุตว่าไม่ได้อ่าน และนับรวมไว้ในสรุป
 
+สำหรับไฟล์ `.job`:
+
+- **ไฟล์ `.job` เก็บเพียงการทำงานครั้งล่าสุด** การทำงานแต่ละครั้งเขียนทับ `LastRunTime`, `ExitCode` และ `Status`
+  การทำงานครั้งก่อน ๆ อยู่ใน event log ของ Task Scheduler งานที่ไม่เคยทำงานจะไม่มีเวลาที่ทำงานครั้งล่าสุด และมีสถานะ
+  `SCHED_S_TASK_HAS_NOT_RUN`
+- **เวลาที่ทำงานครั้งล่าสุดเป็นเวลาท้องถิ่น** ค่านี้เป็น SYSTEMTIME ที่ไม่มีเขตเวลา คือเวลาท้องถิ่นของคอมพิวเตอร์
+  ณ ตอนที่บริการเขียนค่า `LastRunTimeZone` จึงเป็น `Local` ให้ตรวจสอบเขตเวลาของคอมพิวเตอร์ (ไฮฟ์ `SYSTEM`)
+  ณ วันที่นั้นก่อนแปลงค่า และส่ง `--assume-offset` ให้ `super-timeline` Juntei ตรวจสอบวันในสัปดาห์ที่เก็บไว้
+  เทียบกับวันที่ และรายงานเมื่อไม่ตรงกัน
+- **รหัสการออกเป็นของการทำงานครั้งล่าสุด** `ExitCode` คือรหัสการออกของโปรแกรมเมื่อการทำงานครั้งล่าสุดจบลงแล้ว
+  (`SCHED_S_TASK_READY`) ระหว่างที่งานกำลังทำงาน หรือเมื่องานไม่เคยทำงาน ค่านี้ไม่ได้บอกอะไร
+  ข้อผิดพลาดที่ทำให้โปรแกรมเริ่มทำงานไม่ได้จะถูกส่งผ่านมาทางรหัสการออก `Status` คือสถานะของงาน ได้แก่ พร้อม (ready)
+  กำลังทำงาน (running) ปิดใช้งาน (disabled) ยังไม่เคยทำงาน (has not run) ถูกยุติ (terminated คือการทำงานถูกหยุด)
+  หรือค่า `SCHED_S_*` หรือ `SCHED_E_*` อื่น `JobDetails.StartError` เก็บข้อผิดพลาดในการเริ่มงานครั้งล่าสุด
+  ค่าที่มีชื่อจะแสดงชื่อนั้นด้วย เช่น `SCHED_S_TASK_RUNNING (0x00041301)`
+- **ไฟล์ `.job` ไม่มีบัญชีที่ใช้รัน** บริการเป็นผู้เก็บบัญชีไว้ ไม่ได้เก็บไว้ในไฟล์ `User` จึงว่างเปล่า `Author`
+  เป็นข้อความอิสระที่โปรแกรมที่สร้างงานเขียนไว้ (มักเป็นผู้ใช้ที่สร้างงาน)
+  XML ของงานที่มีชื่อเดียวกันจะมีบัญชีอยู่
+- **งานเดียวกันอาจปรากฏสองครั้ง** งานที่ลงทะเบียนผ่านอินเทอร์เฟซ 1.0 จะมีทั้งไฟล์ `.job`
+  และ XML ของงาน เรคคอร์ดทั้งสองมี `TaskName` เดียวกัน (`\At1`) และ `Format` ใช้แยกทั้งสองออกจากกัน XML
+  มีบัญชีและรายละเอียดการลงทะเบียน ส่วนไฟล์ `.job` มีการทำงานครั้งล่าสุด ไฟล์ `.job` ที่ไม่มี XML
+  ของงาน หรือในทางกลับกัน อาจหมายความว่ามีฝั่งหนึ่งถูกลบไป หรือถูกคัดลอกเข้ามา
+- **ไม่มีการตรวจสอบลายเซ็น** Windows อาจลงนามไฟล์ `.job` ด้วยแฮชของ SID ของเจ้าของไฟล์ UUID และโปรแกรม
+  ลายเซ็นถูกเก็บไว้ใน `JobDetails.Signature` แต่ตรวจสอบไม่ได้หากไม่มีคีย์ของคอมพิวเตอร์
+- **บิตแฟล็กที่ไม่มีนิยามเป็นเรื่องปกติ** ไฟล์ที่ Windows เขียนอาจตั้งบิตแฟล็กของงานที่ข้อกำหนดไม่ได้ระบุชื่อไว้
+  เช่น ไฟล์ทดสอบ Windows 7 ของ plaso ตั้งค่า `0x20800000` บิตเหล่านี้ถูกเก็บไว้ใน `Settings.UndefinedFlags`
+  และลำพังตัวมันเองไม่ได้เป็นสัญญาณของการดัดแปลง
+- **มีการตรวจสอบออฟเซ็ตและความยาว** ออฟเซ็ต ความยาวของสตริง และจำนวนทริกเกอร์ทุกค่าจะถูกตรวจสอบเทียบกับไฟล์
+  ไฟล์ที่เสียหายยังคงให้สิ่งที่อ่านได้ ได้แก่ สตริงที่ยาวเลยท้ายไฟล์จะเก็บส่วนที่อ่านได้ไว้ ทริกเกอร์จะถูกค้นหาจากออฟเซ็ต
+  ของทริกเกอร์เมื่ออ่านข้อมูลที่อยู่ก่อนหน้าไม่ได้ และจะถอดรหัสทริกเกอร์ไม่เกิน 256 รายการ เวอร์ชันผลิตภัณฑ์
+  หรือเวอร์ชันของไฟล์ ประเภททริกเกอร์ และลำดับความสำคัญที่ไม่รู้จักจะถูกรายงานใน `Problems` และไฟล์จะยังคงถูกอ่าน
+
 ## วิเคราะห์ด้วย Juntei { #parse-with-juntei }
 
 ```text
 Usage: juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find Windows\System32\Tasks folders (or read a copied Tasks folder)
-  -f, --file <FILE>      Parse one task file or exported task XML
+  -d, --directory <DIR>  Recursively find Windows\System32\Tasks folders and Windows\Tasks\*.job files (or read a copied Tasks folder)
+  -f, --file <FILE>      Parse one task file, .job file or exported task XML
 
 Output:
   -o, --output <FILE>       Save records
@@ -102,12 +156,14 @@ Output:
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -d evidence/ -t jsonl | jq 'select(.Hidden == true)'
 juntei parse-file scheduled-tasks -f exported-task.xml -t json
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 CSV เป็นรูปแบบไฟล์เริ่มต้น เมื่อใช้ `-t csv`, `-t json` หรือ `-t jsonl` โดยไม่มี `-o`
 จะเขียนเรคคอร์ดไปยัง stdout หากไม่มีทั้งสองตัวเลือกจะแสดงเพียงสรุป
-ได้แก่ งาน (พร้อมจำนวนงานที่ปิดใช้งานและที่ถูกซ่อน) action และทริกเกอร์แยกตามประเภท บัญชีที่งานใช้รัน
-งานที่ URI ไม่ตรงกับพาธ และสิ่งที่งานแต่ละงานนอก `\Microsoft\` รัน
+ได้แก่ งาน (พร้อมจำนวนงานที่ปิดใช้งานและที่ถูกซ่อน) รูปแบบไฟล์ (เมื่อมีไฟล์ `.job` จะแสดงจำนวนไฟล์ที่มีเวลาที่ทำงาน
+ครั้งล่าสุดด้วย) action และทริกเกอร์แยกตามประเภท บัญชีที่งานใช้รัน งานที่ URI ไม่ตรงกับพาธ และสิ่งที่งานแต่ละงาน
+นอก `\Microsoft\` รัน (พร้อมการทำงานครั้งล่าสุดของไฟล์ `.job`)
 เพิ่ม `-C` เพื่อเขียนทับเอาต์พุตที่มีอยู่ เอาต์พุตจะไม่ถูกเขียนทับไฟล์อินพุตใด ๆ เลย แม้จะใช้ `-C`
 
 Juntei เขียน **หนึ่งเรคคอร์ดต่อหนึ่ง action** ทีละงานตามลำดับพาธ งานที่มีสาม action ให้สามเรคคอร์ด
@@ -115,12 +171,15 @@ Juntei เขียน **หนึ่งเรคคอร์ดต่อหน�
 การกรองตามคำสั่ง บัญชี หรือการตั้งค่าจึงพบงานได้โดยไม่ต้อง join และแถวจะตรงกับแถวของ TaskCache
 ทริกเกอร์อยู่ใน `Triggers` ในรูปประโยค เช่น
 `Every 2 weeks on Monday and Friday from 2024-03-04T22:30:00-05:00` หรือ
-`At logon of any user, delay 30 seconds` และอยู่ใน `TriggerDetails` แบบครบถ้วน
+`At logon of any user, delay 30 seconds` และอยู่ใน `TriggerDetails` แบบครบถ้วน ไฟล์ `.job` มีโปรแกรมเดียว
+จึงให้หนึ่งเรคคอร์ด โดยชื่อแอปพลิเคชันคือ `Command` พารามิเตอร์คือ `Args` และความคิดเห็นคือ `Description`
+ส่วนทริกเกอร์เขียนเป็นคำอธิบายแบบเดียวกับทริกเกอร์ใน XML ของงาน
+(`Every 3 days from 2024-03-05T09:00:00 (local time)`)
 
 การอ่านมีขีดจำกัด ไฟล์ที่ใหญ่กว่า 8 MiB จะไม่ถูกอ่าน และแต่ละไฟล์จะถูกอ่านได้ไม่เกิน 65,536 element ลึกไม่เกิน
 128 ระดับ ทริกเกอร์ action และ principal อย่างละไม่เกิน 256 รายการ และ element ที่ไม่รู้จักไม่เกิน 256 รายการ
 ซึ่งแต่ละรายการยาวไม่เกิน 16,384 อักขระ จะไม่ใช้การประกาศชนิดเอกสาร (document type declaration) และจะไม่ขยาย
-entity ใด ๆ เลย
+entity ใด ๆ เลย ไฟล์ `.job` จะถูกอ่านทริกเกอร์ได้ไม่เกิน 256 รายการ และข้อมูลที่อยู่หลังทริกเกอร์ได้ไม่เกิน 4,096 ไบต์
 
 ## ฟิลด์เอาต์พุต { #output-fields }
 
@@ -128,37 +187,43 @@ entity ใด ๆ เลย
 |---|---|
 | `RegistrationDate` | `RegistrationInfo/Date` ตามที่เขียน ว่างเปล่าเมื่องานไม่มีค่านี้ ไม่ใช่เวลาของระบบไฟล์ และไม่ใช่หลักฐานว่างานถูกสร้างเมื่อใด |
 | `RegistrationTimeZone` | เขตเวลาที่วันที่นั้นอ้างอิง ได้แก่ `Local` (ไม่มีออฟเซ็ต เป็นเวลาท้องถิ่นของคอมพิวเตอร์), `UTC` หรือออฟเซ็ต (`+09:00`) ว่างเปล่าเมื่อค่าไม่ใช่วันที่ |
-| `TaskName` | พาธของงานใต้โฟลเดอร์ `Tasks` (`\Microsoft\Windows\Defrag\ScheduledDefrag`) หากอยู่นอกโฟลเดอร์ `Tasks` จะเป็น URI ของงาน (หรือชื่อไฟล์เมื่อไม่มี URI) |
-| `Enabled`, `Hidden` | `Settings/Enabled` และ `Settings/Hidden` ของงาน โดยใช้ค่าเริ่มต้นของสคีมา (เปิดใช้งาน ไม่ซ่อน) เมื่อไฟล์ไม่ได้ระบุ ว่างเปล่าเมื่อค่าไม่ใช่ true หรือ false |
+| `LastRunTime` | การทำงานครั้งล่าสุดของไฟล์ `.job` ตามที่เขียน (`2024-03-05T09:14:22.123`) เป็นเวลาท้องถิ่นของคอมพิวเตอร์ ว่างเปล่าเมื่องานยังไม่เคยทำงาน สำหรับ XML ของงาน และเมื่อค่าไม่ใช่วันที่และเวลา (ค่าดิบอยู่ใน `JobDetails.LastRunSystemTime`) |
+| `LastRunTimeZone` | `Local` เมื่อมีเวลาที่ทำงานครั้งล่าสุด |
+| `TaskName` | พาธของงานใต้โฟลเดอร์ `Tasks` (`\Microsoft\Windows\Defrag\ScheduledDefrag`) หรือชื่อของไฟล์ `.job` โดยตัด `.job` ออก (`\At1`) หากอยู่นอกโฟลเดอร์ `Tasks` จะเป็น URI ของ XML ของงาน (หรือชื่อไฟล์เมื่อไม่มี URI) |
+| `Enabled`, `Hidden` | `Settings/Enabled` และ `Settings/Hidden` ของงาน โดยใช้ค่าเริ่มต้นของสคีมา (เปิดใช้งาน ไม่ซ่อน) เมื่อไฟล์ไม่ได้ระบุ สำหรับไฟล์ `.job` คือแฟล็ก `TASK_FLAG_DISABLED` และ `TASK_FLAG_HIDDEN` ของไฟล์ ว่างเปล่าเมื่อค่าไม่ใช่ true หรือ false |
 | `ActionIndex` | ลำดับของ action ในงาน เริ่มจาก 0 ว่างเปล่าสำหรับงานที่ไม่มี action |
 | `ActionCount` | จำนวน action ของงาน |
 | `ActionType` | `Exec`, `ComHandler`, `SendEmail` หรือ `ShowMessage` (ชื่ออื่นจะพบได้เฉพาะในไฟล์ที่เสียหายหรือถูกสร้างขึ้นเอง และ `Problems` จะรายงานไว้) |
-| `Command`, `Args`, `WorkingDirectory` | คำสั่ง อาร์กิวเมนต์ และไดเรกทอรีทำงานของ action แบบโปรแกรม ตามที่เขียน โดยไม่ขยายตัวแปรสภาพแวดล้อม |
+| `Command`, `Args`, `WorkingDirectory` | คำสั่ง อาร์กิวเมนต์ และไดเรกทอรีทำงานของ action แบบโปรแกรม (ชื่อแอปพลิเคชัน พารามิเตอร์ และไดเรกทอรีทำงานของไฟล์ `.job`) ตามที่เขียน โดยไม่ขยายตัวแปรสภาพแวดล้อม |
 | `COM-ClassID` | class ID ของ COM handler |
 | `ActionData` | ข้อมูลของ COM handler (XML ตามที่เขียนเมื่อมี element อยู่ข้างใน), `From -> To: Subject` ของอีเมล หรือ `Title: Body` ของข้อความ |
-| `User` | บัญชีที่ action ใช้รัน โดยแปลง SID ที่รู้จักกันทั่วไปเป็นชื่อ |
+| `User` | บัญชีที่ action ใช้รัน โดยแปลง SID ที่รู้จักกันทั่วไปเป็นชื่อ ว่างเปล่าสำหรับไฟล์ `.job` ซึ่งไม่ได้บันทึกค่านี้ |
 | `UserSource` | `Principal UserId` หรือ `Principal GroupId` |
 | `LogonType`, `RunLevel` | ประเภทการลงชื่อเข้าใช้ของ principal (`InteractiveToken`, `Password`, `S4U`, …) และระดับสิทธิ์ในการรัน (`LeastPrivilege` หรือ `HighestAvailable`) |
-| `Triggers` | ทริกเกอร์ทั้งหมดในรูปคำอธิบาย ตามลำดับในไฟล์ ขอบเวลาที่ไม่มีออฟเซ็ตจะมีเครื่องหมาย `(local time)` |
-| `Author`, `Description`, `URI` | รายละเอียดการลงทะเบียนตามที่เขียน |
+| `Triggers` | ทริกเกอร์ทั้งหมดในรูปคำอธิบาย ตามลำดับในไฟล์ ขอบเวลาที่ไม่มีออฟเซ็ตจะมีเครื่องหมาย `(local time)` เช่นเดียวกับวันที่ทั้งหมดของไฟล์ `.job` |
+| `ExitCode` | รหัสการออกของการทำงานครั้งล่าสุดของไฟล์ `.job` เป็นเลขฐานสิบหก พร้อมชื่อเมื่อเป็นค่า `SCHED_*` |
+| `Status` | สถานะของไฟล์ `.job` ได้แก่ `SCHED_S_TASK_READY (0x00041300)`, `SCHED_S_TASK_RUNNING`, `SCHED_S_TASK_HAS_NOT_RUN`, `SCHED_S_TASK_DISABLED`, `SCHED_S_TASK_TERMINATED` หรือค่าอื่น |
+| `Author`, `Description`, `URI` | รายละเอียดการลงทะเบียนตามที่เขียน (ผู้สร้างและความคิดเห็นของไฟล์ `.job` ซึ่งไม่มี URI) |
 | `PathMatchesURI` | URI ตรงกับพาธของงานหรือไม่ (ไม่สนใจแบ็กสแลชนำหน้าและตัวพิมพ์ใหญ่เล็ก) ว่างเปล่าเมื่อใช้ `-f` นอกโฟลเดอร์ `Tasks` หรือเมื่อไม่มี URI |
 | `TaskSource`, `TaskVersion`, `Documentation` | `RegistrationInfo/Source`, `Version` และ `Documentation` |
 | `SecurityDescriptor` | `RegistrationInfo/SecurityDescriptor` ซึ่งเป็นสตริง SDDL ตามที่เขียน |
 | `Context` | ID ของ principal ที่ `Context` ของ action ระบุ |
 | `UserID`, `GroupID` | `UserId` และ `GroupId` ของ principal นั้นตามที่เขียน |
-| `Settings` | การตั้งค่าทุกรายการตามที่เขียน (`"true"`, `"PT72H"`) โดยการตั้งค่าที่ซ้อนกัน (`IdleSettings`, `NetworkSettings`, `RestartOnFailure`, `MaintenanceSettings`) เป็นออบเจกต์ |
-| `TriggerDetails` | หนึ่งออบเจกต์ต่อทริกเกอร์ ได้แก่ `Type`, `ID` และทุกค่าตามที่เขียน, `StartBoundaryTimeZone` และ `EndBoundaryTimeZone`, กำหนดการ การทำซ้ำ และ `Subscription` กับ `ValueQueries` ของทริกเกอร์แบบเหตุการณ์ `UserID` จะมาพร้อมชื่อใน `User` |
+| `Settings` | การตั้งค่าทุกรายการตามที่เขียน (`"true"`, `"PT72H"`) โดยการตั้งค่าที่ซ้อนกัน (`IdleSettings`, `NetworkSettings`, `RestartOnFailure`, `MaintenanceSettings`) เป็นออบเจกต์ สำหรับไฟล์ `.job` ได้แก่ `ErrorRetryCount`, `ErrorRetryIntervalMinutes`, `IdleDeadlineMinutes`, `IdleWaitMinutes`, `Priority` (priority class), `MaximumRunTimeMilliseconds`, `Flags` พร้อม `FlagNames` และ `UndefinedFlags` |
+| `TriggerDetails` | หนึ่งออบเจกต์ต่อทริกเกอร์ ได้แก่ `Type`, `ID` และทุกค่าตามที่เขียน, `StartBoundaryTimeZone` และ `EndBoundaryTimeZone`, กำหนดการ การทำซ้ำ และ `Subscription` กับ `ValueQueries` ของทริกเกอร์แบบเหตุการณ์ `UserID` จะมาพร้อมชื่อใน `User` สำหรับไฟล์ `.job` ได้แก่ `Type` (`ONCE`, `DAILY`, `WEEKLY`, `MONTHLYDATE`, `MONTHLYDOW`, `EVENT_ON_IDLE`, `EVENT_AT_SYSTEMSTART`, `EVENT_AT_LOGON`), `BeginDate`, `StartTime`, `EndDate`, `DurationMinutes`, `IntervalMinutes`, `Flags` พร้อม `FlagNames`, ค่าตามประเภทของทริกเกอร์ ได้แก่ `DaysInterval`, `WeeksInterval`, `DaysOfWeek`, `DaysOfMonth`, `WhichWeek` และ `Months`, ค่าดิบใน `TriggerSpecific` และ `TriggerSize` |
 | `PrincipalDetails` | หนึ่งออบเจกต์ต่อ principal พร้อมทุกค่าและชื่อใน `User` หรือ `Group` |
 | `ActionDetails` | ทุกค่าของ action ในเรคคอร์ดนี้ (รวมถึง `HeaderFields` และ `Attachments` ของอีเมล) |
-| `TaskData` | element `Data` ของงานเอง |
+| `TaskData` | element `Data` ของงานเอง หรือข้อมูลผู้ใช้ (user data) ของไฟล์ `.job` เป็นเลขฐานสิบหก |
+| `JobDetails` | ส่วนที่เหลือของไฟล์ `.job` ได้แก่ `ProductVersion` และ `ProductName` (เวอร์ชัน Windows ที่เขียนไฟล์), `FileVersion`, `UUID`, `ApplicationNameOffset`, `TriggerOffset`, `LastRunSystemTime` (ฟิลด์ดิบ), `RunningInstanceCount`, `UserDataSize`, `ReservedDataSize` พร้อม `StartError` และ `TaskFlags`, `TriggerCount`, `Signature` และข้อมูลที่อยู่หลังทริกเกอร์ ว่างเปล่าสำหรับ XML ของงาน |
 | `UnknownXML` | element และแอตทริบิวต์ที่ไม่มีในสคีมา หรืออยู่ใน namespace อื่น ตามที่เขียน พร้อมตำแหน่งที่พบ (`Task/Settings: <Shiny>true</Shiny>`) |
-| `Format`, `FormatVersion` | `XML` และแอตทริบิวต์ `version` ของ `<Task>` ซึ่งเป็นเวอร์ชันสคีมาที่ใช้บันทึกงาน |
+| `Format`, `FormatVersion` | `XML` และแอตทริบิวต์ `version` ของ `<Task>` (เวอร์ชันสคีมาที่ใช้บันทึกงาน) หรือ `JOB` และเวอร์ชันรูปแบบของไฟล์ `.job` (`1`) |
 | `SourceFile` | ไฟล์งาน เป็นพาธสัมพัทธ์จากไดเรกทอรีอินพุต (หรือชื่อไฟล์เมื่อใช้ `-f`) |
-| `Problems` | ข้อผิดพลาดของ XML และจุดที่การอ่านหยุด ค่าที่ไม่ใช่วันที่หรือค่าบูลีน คำสั่งหรือ class ID ที่ขาดหาย `Context` ที่ไม่ตรงกับ principal ใดเลย การมี principal มากกว่าหนึ่งตัว และข้อความที่ไม่ใช่ UTF-16 หรือ UTF-8 ที่ถูกต้อง ห้ามซ่อนไว้ |
+| `Problems` | ข้อผิดพลาดของ XML และจุดที่การอ่านหยุด ค่าที่ไม่ใช่วันที่หรือค่าบูลีน คำสั่งหรือ class ID ที่ขาดหาย `Context` ที่ไม่ตรงกับ principal ใดเลย การมี principal มากกว่าหนึ่งตัว และข้อความที่ไม่ใช่ UTF-16 หรือ UTF-8 ที่ถูกต้อง สำหรับไฟล์ `.job` ได้แก่ ออฟเซ็ต ความยาว และจำนวนที่ไม่พอดีกับไฟล์ เวอร์ชัน ลำดับความสำคัญ และประเภททริกเกอร์ที่ไม่รู้จัก วันที่และเวลาที่ไม่ถูกต้อง และข้อมูลหลังทริกเกอร์ที่ไม่ใช่ลายเซ็น ห้ามซ่อนไว้ |
 
 ใน CSV รายการข้อความจะถูกรวมโดยคั่นด้วย `; ` และรายละเอียดเป็น JSON แบบกะทัดรัด JSON และ JSONL มีฟิลด์เดียวกัน
 โดย `Enabled`, `Hidden` และ `PathMatchesURI` เป็นค่าบูลีน `ActionIndex` และ `ActionCount` เป็นตัวเลข
-`Triggers`, `UnknownXML` และ `Problems` เป็นรายการ รายละเอียดเป็นออบเจกต์และรายการ และค่าว่างเป็น `null`
+`Triggers`, `UnknownXML` และ `Problems` เป็นรายการ รายละเอียด (รวมถึง `JobDetails`) เป็นออบเจกต์และรายการ
+และค่าว่างเป็น `null`
 
 ## พฤติกรรมในไทม์ไลน์ { #timeline-behavior }
 
@@ -166,8 +231,11 @@ entity ใด ๆ เลย
 เพิ่มลงในไทม์ไลน์แบบรวม `-j` ส่วน `super-timeline` สร้างหนึ่งเหตุการณ์ต่อ action ที่ `RegistrationDate` ของงาน ได้แก่
 `Scheduled task registration date (as written in the task)` โดยใช้ชื่องานเป็นพาธ บัญชีเป็นผู้ใช้
 และใส่คำสั่งหรือ class ID ไว้ในรายละเอียด วันที่ที่ไม่มีออฟเซ็ตเป็นเวลาท้องถิ่นและต้องใช้ `--assume-offset`
-งานที่ไม่มีวันที่ลงทะเบียนจะอยู่ในผลการพาร์สเท่านั้น ขอบเวลาของทริกเกอร์จะไม่กลายเป็นเหตุการณ์เลย เพราะเป็นกำหนดเวลา
-ไม่ใช่สิ่งที่เกิดขึ้นแล้ว
+งานจากไฟล์ `.job` จะกลายเป็นเหตุการณ์ที่ `LastRunTime` ของงาน ได้แก่ `Scheduled task last recorded run (.job file)`
+โดยใส่คำสั่ง รหัสการออก และสถานะไว้ในรายละเอียด ซึ่งเป็นการทำงานที่บริการ Task Scheduler บันทึกไว้
+และเป็นเพียงครั้งล่าสุดเท่านั้น เวลานี้เป็นเวลาท้องถิ่นเสมอ จึงต้องใช้ `--assume-offset`
+งานที่ไม่มีเวลาทั้งสองแบบจะอยู่ในผลการพาร์สเท่านั้น ขอบเวลาและวันที่ของทริกเกอร์จะไม่กลายเป็นเหตุการณ์เลย
+เพราะเป็นกำหนดเวลา ไม่ใช่สิ่งที่เกิดขึ้นแล้ว
 
 ## กลยุทธ์การตรวจสอบ { #investigation-strategy }
 
@@ -181,6 +249,8 @@ entity ใด ๆ เลย
    และตรวจสอบเวลาที่ทำงานครั้งล่าสุดและผลลัพธ์ที่ TaskCache บันทึกไว้
 5. เชื่อมโยงชื่องานกับเหตุการณ์ Security 4698 ถึง 4702 และเหตุการณ์ Task Scheduler 106 (ลงทะเบียน), 140 (อัปเดต),
    141 (ลบ) และ 200 และ 201 (action เริ่มและเสร็จสิ้น) รวมถึงกับ Prefetch และเหตุการณ์การสร้างโปรเซสของคำสั่งนั้น
+6. ไฟล์ `.job` แสดงงานที่ลงทะเบียนผ่านอินเทอร์เฟซเก่า (งานของ `at` หรือตัวติดตั้งรุ่นเก่า) ให้เปรียบเทียบกับ XML ของงาน
+   ที่มี `TaskName` เดียวกัน
 
 ## เวอร์ชันที่ทดสอบ { #tested-versions }
 
@@ -189,12 +259,21 @@ entity ใด ๆ เลย
 ทั้งสองลำดับไบต์ UTF-8 ส่วนเติม (padding) element ที่ไม่รู้จัก และไฟล์ที่เสียหาย การอ่านแยกต่างหากด้วย
 ElementTree ของ Python พบค่าเดียวกันในไฟล์สาธารณะทั้ง 204 ไฟล์
 
+ไฟล์ `.job`: ไฟล์ของ Windows 7 ในข้อมูลทดสอบของ plaso (`wintask.job`) และไฟล์สังเคราะห์ที่เขียนขึ้นจากข้อกำหนด
+โดยใช้เวอร์ชันผลิตภัณฑ์ของ Windows Vista, 7, 8, 8.1 และ 10 ซึ่งครอบคลุมทุกฟิลด์ ทริกเกอร์ทุกประเภท
+รหัสสถานะ ลายเซ็นของงาน และไฟล์ที่เสียหาย การอ่านแยกต่างหากด้วยโมดูล `struct` ของ Python พบค่าเดียวกันในไฟล์ทั้งหมดนี้
+และ `wintask.job` ให้ค่าที่การทดสอบของ plaso คาดหวัง ไม่พบไฟล์ `.job` สาธารณะอื่นที่มีสัญญาอนุญาตที่เข้ากันได้
+ไฟล์ที่เขียนโดย Windows Vista, 8, 8.1 และ 10 จึงยังไม่ได้รับการทดสอบ
+
 ## รายละเอียดเพิ่มเติม { #further-details }
 
 - [แคช Task Scheduler](taskcache.md): ฝั่งรีจิสทรีของแต่ละงาน พร้อมเวลาที่ทำงานครั้งล่าสุด
 - [Persistence Hunter](../commands/persistence-hunter.md): ให้คะแนน action ของงานร่วมกับการคงอยู่ (persistence)
   รูปแบบอื่น
 - [Microsoft: สคีมาของ Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-schema)
+- [Microsoft: MS-TSCH หัวข้อ 2.4 รูปแบบไฟล์ .JOB](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+- [Microsoft: ค่าคงที่ข้อผิดพลาดและความสำเร็จของ Task Scheduler](https://learn.microsoft.com/en-us/windows/win32/taskschd/task-scheduler-error-and-success-constants)
+- [plaso: พาร์เซอร์ไฟล์ job ของ Windows Task Scheduler](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/winjob.py)
 - [Microsoft: schtasks](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks)
 - [MITRE ATT&CK T1053.005 Scheduled Task](https://attack.mitre.org/techniques/T1053/005/)
 - [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum)

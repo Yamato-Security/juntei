@@ -52,7 +52,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file rdp-cache` | `Cache????.bin`、`bcache*.bmc` | [RDP 點陣圖快取](../artifacts/rdp-cache.md) |
 | `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`、`RECYCLER\<SID>\INFO2`、`RECYCLED\INFO2` | [資源回收筒](../artifacts/recycle-bin.md) |
 | `parse-file remote-access` | `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、`Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、`SPLog.txt`、`FTCLog.txt`、RustDesk 記錄檔、Atera 的 `log.txt`、ScreenConnect 的 `user.config` | [遠端存取工具記錄檔](../artifacts/remote-access-logs.md) |
-| `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`、匯出的工作 XML | [排程工作檔案](../artifacts/scheduled-tasks.md) |
+| `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`、`Windows\Tasks\*.job`、匯出的工作 XML | [排程工作檔案](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history` | [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md) |
 
 ## [NTFS 命令](filesystem.md) { #ntfs-commands }

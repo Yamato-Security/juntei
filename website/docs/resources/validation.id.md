@@ -317,6 +317,26 @@ nilai yang sama dengan JSONL. Berkas uji sintetis mencakup setiap jenis pemicu d
 UTF-16 dalam kedua urutan byte, UTF-8, padding, elemen tak dikenal, dan berkas rusak; ElementTree menolak berkas
 yang rusak, sehingga pengujian memeriksa apa yang dipertahankan Juntei dari berkas-berkas tersebut.
 
+Berkas `.job` Task Scheduler 1.0 dibaca mengikuti bagian 2.4 dari
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+milik Microsoft, dengan parser `winjob` milik plaso sebagai referensi kedua. Untuk perbandingan, pembacaan
+independen yang ditulis dengan modul `struct` milik Python hanya dari spesifikasi membaca setiap field di bagian
+berpanjang tetap, waktu eksekusi terakhir, string, data pengguna dan data cadangan, setiap nilai pemicu (beserta
+hari, minggu, dan bulan untuk setiap jenis pemicu), serta tanda tangan job. Pembacaan ini mengambil nama
+`SCHED_*` dari daftar konstanta kesalahan dan keberhasilan Task Scheduler milik Microsoft, yang memuat 43 nama
+yang sama dengan tabel Juntei. Pada berkas uji Windows 7 milik plaso, `wintask.job`, dan 17 berkas sintetis
+berisi konten `.job`, pembacaan ini menemukan nilai yang sama di semua 3,181 field, dan keluaran CSV memuat nilai
+yang sama dengan JSONL (792 sel). `wintask.job` juga menghasilkan nilai yang diharapkan pengujian plaso: eksekusi
+terakhir pada 2013-08-24 12:42:00.112, pemicu harian mulai 2013-07-12 15:42 tanpa tanggal akhir, program,
+parameter, dan penulis `Brian`. Berkas sintetis mencakup versi produk Windows Vista, 7, 8, 8.1, dan 10,
+setiap field dan jenis pemicu, kode status, tanda tangan job, versi dan nilai yang tidak dikenal, offset di luar
+berkas, string yang lebih panjang dari berkasnya, jumlah pemicu yang lebih besar dari berkasnya, 300 pemicu, dan
+berkas yang terpotong. Pada 3,000 salinan berkas-berkas ini yang byte-nya diubah, disisipi, atau dipotong secara
+acak, kedua pembacaan sepakat pada semua 280,413 field dari 2,952 salinan yang masih memuat tugas, dan Juntei
+membaca setiap salinan tanpa berhenti. Juntei membaca field yang oleh spesifikasi disebut ukuran array pemicu
+sebagai jumlah pemicu, sebagaimana Windows menulisnya dan plaso membacanya. Tidak ditemukan berkas `.job` publik
+lain dengan lisensi yang kompatibel (DFIR Artifact Museum hanya memiliki XML tugas).
+
 ## Artefak turunan registry { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) dibandingkan dengan

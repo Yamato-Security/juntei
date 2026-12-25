@@ -32,7 +32,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
-  scheduled-tasks        Parse scheduled task definitions (the XML files in Windows\System32\Tasks and exports)
+  scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
@@ -660,12 +660,13 @@ Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 Usage:
   juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
 
-Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
-one record per action, with the task's registration details, principal, settings and triggers.
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks), Task Scheduler 1.0's
+.job files (Windows\Tasks) and exported task XML: one record per action, with the task's registration details,
+principal, settings and triggers, and a .job file's last run time, exit code and status.
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
-  -f, --file <FILE>      File path to one task file or exported task XML
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders and Windows\Tasks\*.job files (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file, .job file or exported task XML
 
 Output:
   -o, --output <FILE>       Save every record to a file
@@ -683,9 +684,12 @@ Display Settings:
 ```bash
 juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
 juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 हर task के हर action के लिए एक record (बिना actions वाले task के लिए एक), जिसमें command या COM handler,
-वह account जिससे वह चलता है, शब्दों में triggers, हर setting और registration details होती हैं। समय जैसे लिखे हैं
-वैसे ही रहते हैं, अपने time zone आधार के साथ। सारांश बताता है कि `\Microsoft\` के बाहर के tasks क्या चलाते हैं।
+वह account जिससे वह चलता है, शब्दों में triggers, हर setting और registration details होती हैं। Task Scheduler
+1.0 की `.job` files (`Windows\Tasks\*.job`) यही columns भरती हैं और last run time (local time), exit code और
+status जोड़ती हैं; वे कोई account दर्ज नहीं करतीं। समय जैसे लिखे हैं वैसे ही रहते हैं, अपने time zone आधार के
+साथ। सारांश उन commands की सूची देता है जिन्हें `\Microsoft\` के बाहर के tasks चलाते हैं।
 [शेड्यूल्ड टास्क फ़ाइलें](../artifacts/scheduled-tasks.md) देखें।

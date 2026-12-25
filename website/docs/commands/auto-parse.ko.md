@@ -176,7 +176,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - LNK 바로 가기
 - Jump Lists
 - 휴지통: 삭제된 항목의 원래 경로, 크기, 삭제 시각, 사용자
-- 예약된 작업 파일(`Windows\System32\Tasks`): 각 작업의 동작, 계정, 트리거, 설정, 등록 정보
+- 예약된 작업 파일(`Windows\System32\Tasks` 및 `Windows\Tasks\*.job`): 각 작업의 동작, 계정, 트리거, 설정, 등록 정보, 그리고 `.job` 파일의 마지막 실행
 - RDP 비트맵 캐시: 사용자가 본 원격 화면의 타일과 캐시 파일마다 하나의 콜라주 이미지
 - AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그: 연결, 세션 요청, 원격 ID와 주소,
   인증, 파일 전송, 명령, 세션 종료
@@ -402,7 +402,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN 저널 |
 | `NetworkActivity` | CryptoAPI의 URL 캐시(`certutil -urlcache` 다운로드, CRL 및 OCSP 응답). 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로. SRUM 연결, 트래픽 및 푸시 알림 |
 | `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트). 도메인 컨트롤러의 `ntds.dit`와 SYSVOL에서 가져온 그룹 정책 |
-| `Persistence` | 부팅 구성(BCD), 레지스트리 자동 실행, 서비스, TaskCache, 예약된 작업 파일(`Windows\System32\Tasks`) |
+| `Persistence` | 부팅 구성(BCD), 레지스트리 자동 실행, 서비스, TaskCache, 예약된 작업 파일(`Windows\System32\Tasks` 및 `Windows\Tasks\*.job`) |
 | `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
 | `Registry` | 복구된 레코드를 포함한 일반 하이브 키와 값 |
 | `SecurityProducts` | Defender 탐지 기록. Defender 격리 메타데이터 및 선택적으로 추출된 콘텐츠. 보안 설정(Defender, UAC, 자격 증명 보호, RDP, 방화벽, 로깅) |

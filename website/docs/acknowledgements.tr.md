@@ -88,7 +88,7 @@ kendisine başvurun.
   herkese açık dosyalar sağlamıştır.
 - **Plaso**'nun PowerShell transkript ayrıştırıcısı ile İngilizce ve Almanca test transkriptleri, bunları yazan PowerShell kaynak koduyla birlikte PowerShell transkriptleri için referans olmuştur.
 - **Plaso**'nun bash, zsh ve fish geçmişi ayrıştırıcıları ile test dosyaları, bu geçmişleri yazan ve okuyan bash, zsh, fish, ksh93, CPython, libedit ve Node.js kaynak kodlarıyla birlikte kabuk geçmişleri için referans olmuştur.
-- Microsoft'un Task Scheduler şeması zamanlanmış görev dosyaları için referans olmuştur; DFIR Artifact Museum, Windows 10 ve Windows Server 2022'den herkese açık görev dosyaları sağlamıştır.
+- Microsoft'un Task Scheduler şeması zamanlanmış görev dosyaları için referans olmuştur; DFIR Artifact Museum, Windows 10 ve Windows Server 2022'den herkese açık görev dosyaları sağlamıştır. Microsoft'un [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) .JOB dosya biçimi Görev Zamanlayıcı 1.0 `.job` dosyaları için referans olmuş, **Plaso**'nun `winjob` ayrıştırıcısı da ikinci referans olarak kullanılmıştır; Plaso'nun `wintask.job` test dosyası Juntei'nin testlerinde yer alır.
 - Abel Cheung'un **rifiuti2** aracı, libyal'ın her iki biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
   Kutusu `$I` dosyaları ve INFO2 için referans olmuştur.
 - Alexis Brignoni'nin **DLEAPP** aracı, beklenen sonuçları ve ölçülmüş kodlama ve saat bilgileriyle birlikte

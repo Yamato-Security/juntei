@@ -323,6 +323,26 @@ campos ao todo, e a saída CSV contém os mesmos valores que a JSONL. Os arquivo
 todas as configurações, UTF-16 nas duas ordens de bytes, UTF-8, preenchimento, elementos desconhecidos e arquivos
 danificados; o ElementTree recusa os danificados, por isso os testes verificam o que o Juntei mantém deles.
 
+Os arquivos `.job` do Agendador de Tarefas 1.0 são lidos seguindo a seção 2.4 do
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+da Microsoft, com o analisador `winjob` do plaso como segunda referência. Uma leitura independente, escrita para a
+comparação com o módulo `struct` do Python e apenas a partir da especificação, lê todos os campos da seção de tamanho
+fixo, o horário da última execução, as cadeias de caracteres, os dados de usuário e os reservados, todos os valores
+dos gatilhos (com os dias, as semanas e os meses de cada tipo de gatilho) e a assinatura do job. Ela tira os nomes
+`SCHED_*` da lista de constantes de erro e de sucesso do Agendador de Tarefas da Microsoft, que tem os mesmos 43 nomes
+da tabela do Juntei. No arquivo de teste do Windows 7 do plaso, `wintask.job`, e nos 17 arquivos sintéticos com
+conteúdo `.job`, ela encontra os mesmos valores em todos os 3.181 campos, e a saída CSV contém os mesmos valores que a
+JSONL (792 células). O `wintask.job` também dá os valores que os testes do plaso esperam: a última execução em
+2013-08-24 12:42:00.112, um gatilho diário a partir de 2013-07-12 15:42 sem data de término, o programa, os
+parâmetros e o autor `Brian`. Os arquivos sintéticos cobrem as versões de produto do Windows Vista, 7, 8, 8.1 e
+10, todos os campos e tipos de gatilho, os códigos de status, a assinatura do job, versões e valores desconhecidos,
+deslocamentos fora do arquivo, cadeias maiores que o arquivo, contagens de gatilhos maiores que o arquivo, 300
+gatilhos e arquivos truncados. Em 3.000 cópias desses arquivos com bytes aleatórios alterados, inseridos ou cortados,
+as duas leituras concordam em todos os 280.413 campos das 2.952 cópias que ainda contêm uma tarefa, e o Juntei lê
+todas as cópias sem parar. O Juntei lê o campo que a especificação chama de tamanho do array de gatilhos como uma
+contagem de gatilhos, como o Windows o grava e o plaso o lê. Nenhum outro arquivo `.job` público com licença
+compatível foi encontrado (o DFIR Artifact Museum só tem XML de tarefas).
+
 ## Artefatos derivados do Registro { #registry-derived-artifacts }
 
 O [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) é comparado com o

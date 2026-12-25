@@ -88,7 +88,10 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 - Die bash-, zsh- und fish-Verlaufsparser von **Plaso** und ihre Testdateien dienten als Referenzen für Shell-Verläufe,
   ergänzt durch den Quellcode von bash, zsh, fish, ksh93, CPython, libedit und Node.js, die sie schreiben und lesen.
 - Das Schema der Aufgabenplanung von Microsoft diente als Referenz für die Dateien geplanter Aufgaben; das DFIR Artifact
-  Museum stellte öffentliche Aufgabendateien von Windows 10 und Windows Server 2022 bereit.
+  Museum stellte öffentliche Aufgabendateien von Windows 10 und Windows Server 2022 bereit. Das .JOB-Dateiformat aus
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  von Microsoft diente als Referenz für die `.job`-Dateien der Aufgabenplanung 1.0, mit dem Parser `winjob` von
+  **Plaso** als zweiter Referenz; die Testdatei `wintask.job` von Plaso ist in den Tests von Juntei enthalten.
 - **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien und INFO2 des Papierkorbs, ergänzt durch die
   **dtformats**-Dokumentation von libyal zu beiden Formaten.
 - **DLEAPP** von Alexis Brignoni lieferte AnyDesk-Laborprotokolle mit den erwarteten Ergebnissen sowie gemessene

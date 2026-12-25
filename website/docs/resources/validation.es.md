@@ -334,6 +334,27 @@ todos los tipos de desencadenador y de acción, todas las opciones de configurac
 UTF-8, relleno, elementos desconocidos y archivos dañados; ElementTree rechaza los dañados, por lo que las pruebas
 comprueban lo que Juntei conserva de ellos.
 
+Los archivos `.job` del Programador de tareas 1.0 se leen según la sección 2.4 de
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+de Microsoft, con el analizador `winjob` de plaso como segunda referencia. Una lectura independiente, escrita para la
+comparación con el módulo `struct` de Python a partir de la especificación únicamente, lee todos los campos de la
+sección de longitud fija, la última hora de ejecución, las cadenas, los datos de usuario y reservados, todos los
+valores de los desencadenadores (con los días, semanas y meses de cada tipo de desencadenador) y la firma de la tarea.
+Toma los nombres `SCHED_*` de la lista de constantes de error y de éxito del Programador de tareas de Microsoft, que
+tiene los mismos 43 nombres que la tabla de Juntei. En el archivo de prueba de Windows 7 de plaso, `wintask.job`, y en
+los 17 archivos sintéticos con contenido `.job`, encuentra los mismos valores en los 3181 campos, y la salida CSV
+contiene los mismos valores que la JSONL (792 celdas). `wintask.job` también da los valores que esperan las pruebas de
+plaso: la última ejecución el 2013-08-24 12:42:00.112, un desencadenador diario desde el 2013-07-12 15:42 sin fecha de
+fin, el programa, los parámetros y el autor `Brian`. Los archivos sintéticos cubren las versiones de producto de
+Windows Vista, 7, 8, 8.1 y 10, todos los campos y tipos de desencadenador, los códigos de estado, la firma de
+la tarea, versiones y valores desconocidos, desplazamientos fuera del archivo, cadenas más largas que el archivo,
+números de desencadenadores que exceden el tamaño del archivo, 300 desencadenadores y archivos truncados. En 3000
+copias de estos archivos con bytes aleatorios modificados, insertados o recortados, las dos lecturas coinciden en los
+280 413 campos de las 2952 copias que aún contienen una tarea, y Juntei lee todas las copias sin detenerse. Juntei lee
+el campo que la especificación llama tamaño de la matriz de desencadenadores como un número de desencadenadores, tal
+como lo escribe Windows y lo lee plaso. No se encontraron otros archivos `.job` públicos con una licencia compatible
+(el DFIR Artifact Museum solo tiene XML de tareas).
+
 ## Artefactos derivados del Registro { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) se compara con
