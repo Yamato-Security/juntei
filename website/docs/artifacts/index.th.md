@@ -1,5 +1,7 @@
 # คู่มืออาร์ติแฟกต์ { #artifact-guide }
 
+[**อาร์ติแฟกต์ 264 ชนิดใน 59 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+
 Windows เก็บรักษาร่องรอยที่ซ้อนทับกันไว้ในระบบไฟล์ รีจิสทรี ฐานข้อมูลความเข้ากันได้
 ประวัติของส่วนติดต่อผู้ใช้ การบันทึกการใช้ทรัพยากร และผลิตภัณฑ์ความปลอดภัย Juntei วิเคราะห์แหล่งข้อมูลเหล่านี้
 แต่ผู้ตรวจสอบยังคงต้องตีความว่าแหล่งข้อมูลแต่ละแหล่งมีความหมายอย่างไร
@@ -27,6 +29,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | ผู้ใช้เข้าชมเว็บไซต์ใดบ้าง และดาวน์โหลดอะไร | [เว็บเบราว์เซอร์](browser.md), [Internet Explorer และ Edge รุ่นเก่า](webcache.md) | บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal, Defender, SRUM |
 | `certutil` หรือ Windows ดาวน์โหลดอะไรผ่าน URL และไฟล์ยังอยู่ในแคชหรือไม่ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), เหตุการณ์การสร้างโปรเซส, บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal |
 | ผู้ใช้รับส่งอีเมลกับใคร และมีอะไรแนบมาบ้าง | [Outlook](outlook.md) | บันทึกของเมลเซิร์ฟเวอร์และเกตเวย์, `$MFT` และ USN Journal, Defender, LNK และ Jump Lists |
+| คำขอเว็บใดถึง IIS และคำขอใดถูก HTTP.sys ปฏิเสธ | [ล็อก IIS W3C และ HTTPERR](../commands/execution.md#parse-file-iis) | ล็อกเว็บแอปพลิเคชันและเหตุการณ์สร้างโปรเซส |
 | ไคลเอนต์และบัญชีใดใช้งานเซิร์ฟเวอร์นี้ และในวันใดบ้าง | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](ual.md) | Security event log, บันทึกของ SMB และ RDP, บันทึกของไฟร์วอลล์ |
 | ใครเชื่อมต่อด้วย AnyDesk, TeamViewer, Splashtop, RustDesk, Atera หรือ ScreenConnect จากที่ใด และถ่ายโอนหรือรันอะไรบ้าง | [บันทึกของเครื่องมือเข้าถึงระยะไกล](remote-access-logs.md) | เหตุการณ์การสร้างบริการและการเข้าสู่ระบบ, [Prefetch](prefetch.md), [Amcache](amcache.md), บันทึกของไฟร์วอลล์และพร็อกซี |
 | ผู้ใช้เห็นอะไรบนคอมพิวเตอร์ที่เชื่อมต่อด้วย Remote Desktop | [แคชบิตแมปของ RDP](rdp-cache.md) | [การเข้าถึงระยะไกล (ฝั่งผู้ใช้)](remote-access.md), [Jump Lists](jump-lists.md), เหตุการณ์การเข้าสู่ระบบบนคอมพิวเตอร์ระยะไกล และ [UAL](ual.md) |

@@ -159,6 +159,8 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
+[**59 समूहों में 264 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` और `parse-file prefetch`:
@@ -205,6 +207,13 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - boot configuration (BCD और BCD-Template)
 - network profiles, interfaces, shares, port proxies और routes
 - LSA secrets के नाम और times, और उपयोग में cached domain logons (कुछ भी decrypt नहीं किया जाता)
+- [प्रोग्राम संगतता सहायक लॉग](../artifacts/pca.md)
+- [PowerShell इतिहास](../artifacts/powershell-history.md), [PowerShell ट्रांसक्रिप्ट](../artifacts/powershell-transcripts.md), [Unix शेल और REPL इतिहास](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [IIS W3C और HTTPERR लॉग](execution.md#parse-file-iis)
+- [Defender सुरक्षा लॉग](../artifacts/defender-logs.md)
+- [ऐप्लिकेशन संगतता](../artifacts/appcompat.md), [FeatureUsage, RecentApps और Taskbar पिन](../artifacts/featureusage.md), [ऐप्लिकेशन इतिहास](../artifacts/app-history.md)
+- [हाल में उपयोग की गई (MRU) सूचियाँ](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [सुरक्षा सेटिंग](../artifacts/security-settings.md)
 
 Persistence Hunter हर severity (`--min-severity info`) को बनाए रखता है, जिसमें आंशिक allow matches भी शामिल हैं।
 `LOW` जाँच के लिए एक वर्गीकरण है; signature metadata का अनुपस्थित होना दुर्भावनापूर्ण

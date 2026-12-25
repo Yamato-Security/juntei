@@ -160,6 +160,8 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
+[**อาร์ติแฟกต์ 264 ชนิดใน 59 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` และ `parse-file prefetch`:
@@ -205,6 +207,13 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - การกำหนดค่าบูต (BCD และ BCD-Template)
 - โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง
 - ชื่อและเวลาของ LSA secrets และการเข้าสู่ระบบโดเมนที่แคชไว้ซึ่งใช้งานอยู่ (ไม่มีการถอดรหัสใด ๆ)
+- [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md)
+- [ประวัติ PowerShell](../artifacts/powershell-history.md), [ทรานสคริปต์ PowerShell](../artifacts/powershell-transcripts.md), [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [ล็อก IIS W3C และ HTTPERR](execution.md#parse-file-iis)
+- [บันทึกการป้องกันของ Defender](../artifacts/defender-logs.md)
+- [ความเข้ากันได้ของแอปพลิเคชัน](../artifacts/appcompat.md), [FeatureUsage, RecentApps และรายการที่ปักหมุดบนแถบงาน](../artifacts/featureusage.md), [ประวัติแอปพลิเคชัน](../artifacts/app-history.md)
+- [รายการ MRU](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [การตั้งค่าความปลอดภัย](../artifacts/security-settings.md)
 
 Persistence Hunter เก็บผลลัพธ์ทุกระดับความรุนแรง (`--min-severity info`) รวมถึงรายการที่ตรงกับ allow เพียงบางส่วน
 `LOW` เป็นการจัดประเภทที่ควรตรวจสอบ การไม่มีเมทาดาทาลายเซ็นก็อาจทำให้คำสั่งที่เป็นอันตราย

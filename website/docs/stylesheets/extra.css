@@ -68,3 +68,8 @@
 .md-typeset table:not([class]) { display: table; width: 100%; }
 .md-typeset code { border-radius: 4px; }
 .evidence-strength { font-weight: 700; color: var(--md-accent-fg-color); }
+
+/* Keep parser names together when space permits. Allow wrapping on phones. */
+@media (min-width: 48em) {
+  .md-typeset .artifact-inventory td:first-child code { white-space: nowrap; }
+}

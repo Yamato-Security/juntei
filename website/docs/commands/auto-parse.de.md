@@ -159,6 +159,8 @@ Die Zeitzonenkonfiguration der gesicherten Systeme finden Sie in den Ergebnissen
 
 ## Ausgeführte Parser { #parsers-it-runs }
 
+[**264 einzelne Artefakte in 59 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+
 Fällt ein Parser aus, werden die übrigen nicht angehalten. `auto-parse` führt für jeden erkannten
 Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Befehle wie das manuelle Parsen, etwa
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` und `parse-file prefetch`:
@@ -203,6 +205,13 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 - Startkonfiguration (BCD und BCD-Template)
 - Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen
 - Namen und Zeitstempel der LSA-Secrets sowie verwendete zwischengespeicherte Domänenanmeldungen (es wird nichts entschlüsselt)
+- [Protokolle des Programmkompatibilitäts-Assistenten](../artifacts/pca.md)
+- [PowerShell-Verlauf](../artifacts/powershell-history.md), [PowerShell-Transkripte](../artifacts/powershell-transcripts.md), [Unix-Shell- und REPL-Verlauf](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [IIS-W3C- und HTTPERR-Protokolle](execution.md#parse-file-iis)
+- [Defender-Schutzprotokolle](../artifacts/defender-logs.md)
+- [Anwendungskompatibilität](../artifacts/appcompat.md), [FeatureUsage, RecentApps und an die Taskleiste angeheftete Elemente](../artifacts/featureusage.md), [Anwendungsverlauf](../artifacts/app-history.md)
+- [Listen zuletzt verwendeter Elemente (MRU)](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Sicherheitseinstellungen](../artifacts/security-settings.md)
 
 Persistence Hunter behält jeden Schweregrad bei (`--min-severity info`), einschließlich teilweiser Allow-Treffer.
 `LOW` ist eine Einstufung, die untersucht werden sollte; fehlende Signaturmetadaten können sie auch für bösartige

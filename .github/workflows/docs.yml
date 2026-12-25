@@ -8,6 +8,8 @@ on:
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
+      - "README.md"
+      - "README-Japanese.md"
       - "website/**"
       - ".github/workflows/docs.yml"
   workflow_dispatch:

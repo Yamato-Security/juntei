@@ -160,6 +160,8 @@ Konfigurasi zona waktu sistem yang dikumpulkan tersedia di hasil
 
 ## Parser yang dijalankannya { #parsers-it-runs }
 
+[**264 artefak dalam 59 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+
 Kegagalan satu parser tidak menghentikan parser lainnya. `auto-parse` menjalankan tugas-tugas ini untuk setiap komputer
 yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasarkan sumber yang sama seperti penguraian manual, seperti
 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, dan `parse-file prefetch`:
@@ -206,6 +208,13 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - konfigurasi boot (BCD dan BCD-Template)
 - profil jaringan, antarmuka, share, port proxy, dan route
 - nama dan waktu LSA secrets, serta cached domain logon yang sedang digunakan (tidak ada yang didekripsi)
+- [Log Asisten Kompatibilitas Program](../artifacts/pca.md)
+- [Riwayat PowerShell](../artifacts/powershell-history.md), [Transkrip PowerShell](../artifacts/powershell-transcripts.md), [Riwayat shell Unix dan REPL](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [Log IIS W3C dan HTTPERR](execution.md#parse-file-iis)
+- [Log Perlindungan Defender](../artifacts/defender-logs.md)
+- [Kompatibilitas aplikasi](../artifacts/appcompat.md), [FeatureUsage, RecentApps, dan item yang disematkan di taskbar](../artifacts/featureusage.md), [Riwayat aplikasi](../artifacts/app-history.md)
+- [Daftar MRU (Most-Recently-Used)](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Pengaturan keamanan](../artifacts/security-settings.md)
 
 Persistence Hunter mempertahankan setiap tingkat keparahan (`--min-severity info`), termasuk kecocokan allow parsial.
 `LOW` adalah klasifikasi untuk diselidiki; metadata signature yang tidak ada juga dapat menghasilkannya untuk perintah

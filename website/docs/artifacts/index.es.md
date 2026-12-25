@@ -1,5 +1,7 @@
 # Guía de artefactos { #artifact-guide }
 
+[**264 artefactos individuales en 59 familias**](../overview/supported-evidence.md#individual-artifacts)
+
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
 pero el investigador sigue teniendo que interpretar lo que significa cada una.
@@ -27,6 +29,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué sitios web visitó un usuario y qué descargó? | [Navegadores web](browser.md), [Internet Explorer y Edge heredado](webcache.md) | Registros de proxy y DNS, `$MFT` y Diario USN, Defender, SRUM |
 | ¿Qué descargaron `certutil` o Windows por URL, y sigue el archivo en la caché? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de creación de procesos, registros de proxy y DNS, `$MFT` y Diario USN |
 | ¿Con quién intercambió correos electrónicos un usuario y qué se adjuntó? | [Outlook](outlook.md) | Registros de servidores y pasarelas de correo, `$MFT` y Diario USN, Defender, LNK y Jump Lists |
+| ¿Qué solicitudes web llegaron a IIS y cuáles rechazó HTTP.sys? | [Registros W3C de IIS y HTTPERR](../commands/execution.md#parse-file-iis) | Registros de aplicaciones web y eventos de creación de procesos |
 | ¿Qué clientes y cuentas usaron este servidor, y en qué días? | [Registro de acceso de usuarios (UAL)](ual.md) | Registros de eventos Security, registros de SMB y RDP, registros del cortafuegos |
 | ¿Quién se conectó con AnyDesk, TeamViewer, Splashtop, RustDesk, Atera o ScreenConnect, desde dónde y qué transfirió o ejecutó? | [Registros de herramientas de acceso remoto](remote-access-logs.md) | Eventos de creación de servicios e inicio de sesión, [Prefetch](prefetch.md), [Amcache](amcache.md), registros del cortafuegos y del proxy |
 | ¿Qué vio un usuario en los equipos a los que accedió con Escritorio remoto? | [Caché de mapas de bits de RDP](rdp-cache.md) | [Acceso remoto (lado del usuario)](remote-access.md), [Jump Lists](jump-lists.md), los eventos de inicio de sesión de los equipos remotos y [UAL](ual.md) |

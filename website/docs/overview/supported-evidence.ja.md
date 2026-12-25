@@ -1,6 +1,8 @@
-# 裏付けられた証拠 { #supported-evidence }
+# 対応アーティファクト { #supported-evidence }
 
-| 証拠の出典 | Juntei コマンド | 最も役立つのは、 | 重要な制限事項 |
+[**59 分類、計 264 種類のアーティファクト**](#individual-artifacts)
+
+| 証拠の種類 | Juntei コマンド | 調査でわかること | 主な注意点 |
 |---|---|---|---|
 | Amcache | `parse-registry amcache` | ファイル インベントリ、パス、SHA-1、PE メタデータ、デバイス | 存在することは実行ではありません。発行元は署名を検証していません |
 | NTFS `$MFT` | `parse-ntfs mft` | ファイル、削除されたレコード、パス、タイムスタンプ、ADS | レコードの再利用とタイムストンピングは誤解を招く可能性がある |
@@ -11,11 +13,10 @@
 | ディレクトリインデックス `$I30` | `parse-ntfs i30` | ディレクトリ内のファイル。インデックススラックに残された削除または名前変更された可能性のあるファイルの名前、時刻、サイズ | Slack は部分的であり、エントリがいつ削除されたかについては何も述べていません |
 | NTFS ブート セクタ `$Boot` | `parse-ntfs boot` | ボリュームシリアル番号 LNK、Jump Lists、および Prefetch レコード。ジオメトリと `$MFT` の場所。ホスト間で比較するためのブート コード ハッシュ | シリアル番号は変更または繰り返すことができます。異なるブート コードは手がかりであり、ブートキットの証拠ではありません |
 | NTFS セキュリティ記述子 `$Secure:$SDS` | `parse-ntfs secure-sds` | ファイルの所有者と ACL (`$MFT` または `SID` による)。 NULL DACL と寛容 ACL | 所有者は変更できます。 ACL には、誰がアクセスしたかではなく、誰がアクセスできるかが記載されています |
-| VHDX ディスクイメージ | `mount`、`auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`：Linux/macOS/Windows、一時コピーが必要。`mount`：Linux/FUSE。名前付き NTFS ストリームのうち `auto-parse` が抽出するのはディレクトリのインデックス (`$I30`) のみ。`Zone.Identifier` などの代替データ ストリームは未対応 |
-| E01 / Ex01 ディスクイメージ | `mount`、`auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`：Linux/macOS/Windows、一時コピーが必要。`mount`：Linux/FUSE。名前付き NTFS ストリームのうち `auto-parse` が抽出するのはディレクトリのインデックス (`$I30`) のみ。`Zone.Identifier` などの代替データ ストリームは未対応 |
 | SRUM | `parse-ese srum` | アプリ/ユーザーごとのネットワークとリソースの使用 | 通常は集約されます。パケットまたは宛先レベルの証明ではない |
 | ユーザーアクセスログ (UAL) | `parse-ese ual` | Windows Server の役割 (ファイル共有、Active Directory、DHCP、IIS) を、どのクライアントのアドレスとアカウントがどの日に利用したか | 要求は日ごとに集計され、1 件ずつは記録されない。アドレスが NAT やプロキシのものである場合がある。ダーティな `Current.mdb` には最新の変更が含まれない |
 | Internet Explorer と従来の Edge (WebCache) | `parse-ese webcache` | 閲覧したページとエクスプローラーで開いたローカル ファイル、ダウンロードしたファイルとその入手元、Cookie、HTTP ヘッダーを含むキャッシュされたファイル | 履歴エントリは最後の閲覧を記録した URL であり、個々の閲覧ではない。削除済みエントリは復元されない。ダーティなデータベースには最新の変更が含まれない |
+| [IIS W3C ログと HTTPERR ログ](../commands/execution.md#parse-file-iis) | `parse-file iis` | Web リクエスト、ステータスコード、HTTP.sys のエラー、オプションの Sigma 検知結果 | HTTP.sys が IIS に届く前にリクエストを拒否する場合があります。ルールに一致しただけでは攻撃の成功を立証できません。 |
 | Windows Search のインデックス | `parse-ese windows-search` (`Windows.edb`)、`parse-sqlite windows-search` (`Windows.db`、Windows 11 22H2 以降) | インデクサーが読み取ったすべてのファイル、フォルダー、電子メール、Web ページと、そのパス、サイズ、所有者、ファイルの日時、インデックス化された日時、タイトル、作成者、本文の抜粋、コンピューター名。前回のクロール以降に削除された項目 | 日時はインデクサーがコピーしたもの。インデックスはインデクサーが項目を読み取ったことを示すのであり、ユーザーが開いたことは示さない。ダーティな `Windows.edb` にはトランザクション ログ内の変更が含まれない。`-wal` ファイルなしで収集した SQLite データベースには最新の変更が含まれない |
 | Web ブラウザ (Chromium 系および Firefox 系) | `parse-sqlite browser` | 閲覧したページとその経緯、ダウンロードしたファイルとその入手元、Cookie、Web フォームに入力された値。削除された閲覧履歴、ダウンロード、フォーム入力の復元 | 閲覧記録はリダイレクト、フレーム、他のプログラムが開いたページの場合がある。Chromium の Cookie の値は暗号化されている。削除済みエントリは、ブラウザが領域をゼロで消去するかチェックポイントを行うと失われる |
 | Windows タイムライン (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | ユーザーが開いたアプリケーションとファイル、アプリケーションを使用していた時間、コピーと貼り付け、同期されたクリップボードのテキスト (アカウントごと)。アップロード待ちの操作と削除されたアクティビティの復元 | アクティビティはアカウントの別のデバイスから同期されたものの場合があります。開いたファイルがわかるのは、アクティビティを報告するアプリケーションだけです。レコードは約 30 日 (コピーと貼り付けは 7 日) で期限切れになります |
@@ -58,11 +59,29 @@
 | SAM | `parse-registry sam` | ローカルアカウント、フラグ、RID、ログオン/パスワードメタデータ | ローカルアカウントのみ。最終ログオン値は完全なログオン履歴ではありません |
 | LSA シークレット | `parse-registry lsa-secrets` | LSA が保持するシークレット (自動ログオン、サービス アカウント、マシン アカウント) とそれらがいつ設定されたか。キャッシュされたドメイン ログオンが使用中です | 名前と時刻のみで、何も復号化されていません。 `DefaultPassword` は自動ログオンなしで存在します |
 | 監査ポリシー | `parse-registry auditpol` | システムがログに記録するように設定されているセキュリティ イベントと、欠落しているイベントは何の意味も持たないのはどれか | ハイブが最後に書き込まれたときのポリシー。変更はイベント 4719 によってログに記録されます |
+| [Active Directory のグループポリシー](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | ドメインコントローラー上の GPO、リンク、アクセス許可、適用範囲 | リンクだけでは端末への適用を立証できません。端末のレジストリやキャッシュされたポリシーファイルと照合してください。 |
 | グループポリシーのファイル | `parse-file group-policy` | ローカルポリシー、キャッシュ、レジストリ設定、セキュリティテンプレート、基本設定、スクリプトの登録内容 | 端末のキャッシュが不完全でもリンクの記録が残ることがあります。スクリプトの登録だけでは実行を証明できません。 |
 | レジストリに残るグループポリシーの状態 | `parse-registry group-policy` | コンピューターとユーザーのポリシーリンク、一覧、履歴、ドメインコントローラー、処理時刻 | レジストリに痕跡がありファイルが見つからない場合は、収集漏れやキャッシュ更新の可能性があります。実行を報告する前に、対象端末のプロセス作成イベントで裏付けます。 |
 | システム情報 | `parse-registry system-info` | コンピューター名とドメイン名、Windows のバージョンとインストール日、タイムゾーン、最後のシャットダウン、最後のユーザー、プロファイル、SID | 収集時の構成。 `InstallDate` は機能アップグレードに伴って移動し、Windows 11 は自身を Windows 10 と呼びます |
 
+## 59 分類、計 264 種類のアーティファクト { #individual-artifacts }
+
+ファイルの種類、レジストリ上の痕跡、データベースのレコード群を単位として集計しています。たとえば BAM と DAM は別々に数えます。Windows Search は ESE 版と SQLite 版を同じ分類にまとめています。複製、ローテーションしたログ、復旧用ファイル、ディスクイメージ、検知ルールは集計対象外です。
+
+<div class="artifact-inventory" markdown>
+
+| コマンド | 対応数 | アーティファクト |
+|---|---:|---|
+--8<-- "artifact-inventory.md"
+
+</div>
+
 ## コレクションの種類 { #collection-types }
+
+| 証拠の種類 | Juntei コマンド | 調査でわかること | 主な注意点 |
+|---|---|---|---|
+| VHDX ディスクイメージ | `mount`、`auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`：Linux/macOS/Windows、一時コピーが必要。`mount`：Linux/FUSE。名前付き NTFS ストリームのうち `auto-parse` が抽出するのはディレクトリのインデックス (`$I30`) のみ。`Zone.Identifier` などの代替データ ストリームは未対応 |
+| E01 / Ex01 ディスクイメージ | `mount`、`auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`：Linux/macOS/Windows、一時コピーが必要。`mount`：Linux/FUSE。名前付き NTFS ストリームのうち `auto-parse` が抽出するのはディレクトリのインデックス (`$I30`) のみ。`Zone.Identifier` などの代替データ ストリームは未対応 |
 
 Juntei は、`-f` で単一のアーティファクトを受け入れるか、`-d` でコレクションを再帰的に検索します。ディレクトリ モードは、各ホストに `C/Windows/System32/config/SYSTEM` や `C/Users/alice/NTUSER.DAT` などのパスが含まれる一般的な問題切り分けレイアウト用に設計されています。
 

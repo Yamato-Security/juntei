@@ -1,5 +1,7 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
+[**59 ailede 264 ayrı adli bilişim artefaktı**](#individual-artifacts)
+
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
 | Amcache | `parse-registry amcache` | Dosya envanteri, yollar, SHA-1, PE meta verileri, aygıtlar | Varlık yürütme değildir; yayımcı bilgisi imza doğrulaması değildir |
@@ -11,11 +13,10 @@
 | Dizin indeksleri `$I30` | `parse-ntfs i30` | Bir dizindeki dosyalar; index slack'te kalmış, silinmiş veya yeniden adlandırılmış olabilecek dosyaların adları, zamanları ve boyutları | Slack kısmidir ve bir girdinin ne zaman kaldırıldığı hakkında hiçbir şey söylemez |
 | NTFS önyükleme sektörü `$Boot` | `parse-ntfs boot` | LNK, Jump Lists ve Prefetch'in kaydettiği birim seri numarası; geometri ve `$MFT` konumu; ana bilgisayarlar arasında karşılaştırmak için önyükleme kodu karması | Seri numaraları değiştirilebilir veya tekrarlanabilir; farklı bir önyükleme kodu bir ipucudur, bootkit kanıtı değildir |
 | NTFS güvenlik tanımlayıcıları `$Secure:$SDS` | `parse-ntfs secure-sds` | `$MFT` içindeki `SID` üzerinden dosyaların sahipleri ve ACL'leri; NULL DACL'ler ve aşırı izin veren ACL'ler | Sahipler değiştirilebilir; ACL'ler kimin erişebileceğini söyler, kimin eriştiğini değil |
-| VHDX disk imajları | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Adlandırılmış NTFS akışlarından `auto-parse` yalnızca dizin indekslerini (`$I30`) çıkarır; `Zone.Identifier` gibi alternatif veri akışlarını çıkarmaz |
-| E01 / Ex01 disk imajları | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Adlandırılmış NTFS akışlarından `auto-parse` yalnızca dizin indekslerini (`$I30`) çıkarır; `Zone.Identifier` gibi alternatif veri akışlarını çıkarmaz |
 | SRUM | `parse-ese srum` | Uygulama/kullanıcı başına ağ ve kaynak kullanımı | Genellikle toplu verilerdir; paket veya hedef düzeyinde kanıt değildir |
 | Kullanıcı Erişim Günlüğü (UAL) | `parse-ese ual` | Bir Windows Server'ın rollerini (dosya paylaşımları, Active Directory, DHCP, IIS) hangi istemci adreslerinin ve hesapların hangi günlerde kullandığı | İstekler tek tek kaydedilmez, gün başına sayılır; adres bir NAT veya proxy olabilir; kirli bir `Current.mdb` dosyasında en yeni değişiklikler eksiktir |
 | Internet Explorer ve eski Edge (WebCache) | `parse-ese webcache` | Ziyaret edilen sayfalar ve Dosya Gezgini'nde açılan yerel dosyalar, indirilen dosyalar ve nereden indirildikleri, çerezler, HTTP üst bilgileriyle birlikte önbelleğe alınan dosyalar | Bir geçmiş girdisi her ziyareti değil, son ziyaretiyle birlikte bir URL'yi gösterir; silinmiş girdiler kurtarılmaz; kirli bir veritabanında en yeni değişiklikler eksiktir |
+| [IIS W3C ve HTTPERR günlükleri](../commands/execution.md#parse-file-iis) | `parse-file iis` | Web istekleri, durum kodları, HTTP.sys hataları ve isteğe bağlı Sigma eşleşmeleri | HTTP.sys bir isteği IIS’e ulaşmadan reddedebilir. Tek başına eşleşme saldırının başarılı olduğunu kanıtlamaz. |
 | Windows Search dizini | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 ve sonrası) | Dizin oluşturucunun okuduğu her dosya, klasör, e-posta ve web sayfası; yolu, boyutu, sahibi, dosya zamanları, dizine eklendiği zaman, başlığı, yazarı, bir metin alıntısı ve bilgisayar adıyla birlikte; son taramadan bu yana silinen öğeler | Zamanlar dizin oluşturucunun aldığı kopyalardır; dizin, bir öğeyi dizin oluşturucunun okuduğunu gösterir, bir kullanıcının açtığını değil; kirli bir `Windows.edb` dosyasında işlem günlüklerindeki değişiklikler eksiktir, `-wal` dosyası olmadan toplanan bir SQLite veritabanında da en yeni değişiklikler eksiktir |
 | Web tarayıcıları (Chromium ve Firefox tabanlı) | `parse-sqlite browser` | Ziyaret edilen sayfalar ve bunlara nasıl gelindiği, indirilen dosyalar ve nereden indirildikleri, çerezler, web formlarına yazılan değerler; silinmiş ziyaretler, indirmeler ve form girdileri kurtarılır | Bir ziyaret bir yönlendirme, bir çerçeve veya başka bir programın açtığı bir sayfa olabilir; Chromium çerez değerleri şifrelidir; tarayıcı silinmiş girdileri sıfırladığında veya bir denetim noktası (checkpoint) uyguladığında bu girdiler kaybolur |
 | Windows Zaman Çizelgesi (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Bir kullanıcının açtığı uygulamalar ve dosyalar, uygulamaların ne kadar süre kullanıldığı, kopyalama ve yapıştırmalar ile eşitlenen pano metni, hesap başına; bekleyen yüklemeler ve silinmiş etkinlikler kurtarılır | Bir etkinlik hesabın başka bir cihazından eşitlenmiş olabilir; açtıkları dosyaları yalnızca etkinlik bildiren uygulamalar adlandırır; kayıtların süresi yaklaşık 30 gün sonra dolar (kopyalama ve yapıştırmalar için 7 gün) |
@@ -58,11 +59,29 @@
 | SAM | `parse-registry sam` | Yerel hesaplar, bayraklar, RID'ler, oturum açma/parola meta verileri | Yalnızca yerel hesaplar; son oturum açma değerleri eksiksiz bir oturum açma geçmişi değildir |
 | LSA sırları | `parse-registry lsa-secrets` | LSA'nın hangi sırları tuttuğu (otomatik oturum açma, hizmet hesapları, makine hesabı) ve bunların ne zaman ayarlandığı; kullanımdaki önbelleğe alınmış etki alanı oturum açma bilgileri | Yalnızca adlar ve zamanlar, hiçbir şeyin şifresi çözülmez; `DefaultPassword` otomatik oturum açma olmadan da bulunur |
 | Denetim ilkesi | `parse-registry auditpol` | Sistemin hangi güvenlik olaylarını günlüğe kaydedecek şekilde ayarlandığı ve dolayısıyla hangi eksik olayların hiçbir şey ifade etmediği | Kovanın en son yazıldığı andaki ilke; değişiklikler 4719 olayıyla günlüğe kaydedilir |
+| [Active Directory Grup İlkesi](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | Etki alanı denetleyicisindeki GPO’lar, bağlantılar, izinler ve kapsam | Bağlantı, bilgisayarın ilkeyi uyguladığını kanıtlamaz. Uç noktadaki kayıt defteri ve önbelleğe alınmış ilke dosyalarıyla karşılaştırın. |
 | Grup İlkesi dosyaları | `parse-file group-policy` | Yerel ilkeler, önbellekteki şablonlar, kayıt defteri ayarları, güvenlik şablonları, tercihler ve betik kayıtları | Yerel önbellek eksik olsa da Windows bağlantıyı saklayabilir. Betiğin kayıtlı olması çalıştırıldığını kanıtlamaz. |
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | İlgili dosyanın bulunmaması eksik toplama veya önbelleğin yenilenmesinden kaynaklanabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
+## 59 ailede 264 ayrı adli bilişim artefaktı { #individual-artifacts }
+
+Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
+
+<div class="artifact-inventory" markdown>
+
+| Komut | Sayı | Artefaktlar |
+|---|---:|---|
+--8<-- "artifact-inventory.md"
+
+</div>
+
 ## Toplama türleri { #collection-types }
+
+| Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
+|---|---|---|---|
+| VHDX disk imajları | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Adlandırılmış NTFS akışlarından `auto-parse` yalnızca dizin indekslerini (`$I30`) çıkarır; `Zone.Identifier` gibi alternatif veri akışlarını çıkarmaz |
+| E01 / Ex01 disk imajları | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Adlandırılmış NTFS akışlarından `auto-parse` yalnızca dizin indekslerini (`$I30`) çıkarır; `Zone.Identifier` gibi alternatif veri akışlarını çıkarmaz |
 
 Juntei, `-f` ile tek bir artefaktı kabul eder veya `-d` ile bir koleksiyonu özyinelemeli olarak tarar.
 Dizin modu, her ana bilgisayarın `C/Windows/System32/config/SYSTEM` veya `C/Users/alice/NTUSER.DAT`

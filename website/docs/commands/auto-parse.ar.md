@@ -160,6 +160,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
+[**264 أثرًا رقميًا ضمن 59 فئة**](../overview/supported-evidence.md#individual-artifacts)
+
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
 `parse-ntfs mft` و`parse-registry amcache` و`parse-ese srum` و`parse-file prefetch`:
@@ -205,6 +207,13 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - تكوين الإقلاع (BCD وBCD-Template)
 - ملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات
 - أسماء أسرار LSA وأوقاتها، وعمليات تسجيل الدخول المخزنة مؤقتًا للمجال قيد الاستخدام (لا يُفك تشفير أي شيء)
+- [سجلات مساعد توافق البرامج](../artifacts/pca.md)
+- [سجل PowerShell](../artifacts/powershell-history.md)، [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md)، [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [سجلات IIS W3C وHTTPERR](execution.md#parse-file-iis)
+- [سجلات حماية Defender](../artifacts/defender-logs.md)
+- [توافق التطبيقات](../artifacts/appcompat.md)، [FeatureUsage وRecentApps والعناصر المثبتة على شريط المهام](../artifacts/featureusage.md)، [سجل التطبيقات](../artifacts/app-history.md)
+- [قوائم العناصر المستخدمة مؤخرًا (MRU)](../artifacts/mru.md)، [Microsoft Office](../artifacts/office.md)، [إعدادات الأمان](../artifacts/security-settings.md)
 
 يحتفظ Persistence Hunter بكل مستويات الخطورة (`--min-severity info`)، بما في ذلك مطابقات السماح الجزئية.
 و`LOW` تصنيف يستدعي التحقيق؛ وقد يُنتجه غياب البيانات الوصفية للتوقيع لأوامر ضارة

@@ -168,6 +168,8 @@ La configuración de zona horaria de los sistemas recopilados está disponible e
 
 ## Analizadores que ejecuta { #parsers-it-runs }
 
+[**264 artefactos individuales en 59 familias**](../overview/supported-evidence.md#individual-artifacts)
+
 El fallo de un analizador no detiene a los demás. `auto-parse` ejecuta estos trabajos para cada
 equipo descubierto. Los trabajos usan los mismos comandos agrupados por fuente que el análisis
 manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `parse-file prefetch`:
@@ -215,6 +217,13 @@ manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `par
 - perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas
 - nombres y horas de los secretos LSA, e inicios de sesión de dominio en caché en uso (no se
   descifra nada)
+- [Registros del Asistente para la compatibilidad de programas](../artifacts/pca.md)
+- [Historial de PowerShell](../artifacts/powershell-history.md), [Transcripciones de PowerShell](../artifacts/powershell-transcripts.md), [Historial de shells Unix y REPL](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [Registros W3C de IIS y HTTPERR](execution.md#parse-file-iis)
+- [Registros de protección de Defender](../artifacts/defender-logs.md)
+- [Compatibilidad de aplicaciones](../artifacts/appcompat.md), [FeatureUsage, RecentApps y elementos anclados a la barra de tareas](../artifacts/featureusage.md), [Historial de aplicaciones](../artifacts/app-history.md)
+- [Listas de elementos usados recientemente](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Configuración de seguridad](../artifacts/security-settings.md)
 
 Persistence Hunter conserva todas las gravedades (`--min-severity info`), incluidas las
 coincidencias parciales con la lista de permitidos. `LOW` es una clasificación que hay que

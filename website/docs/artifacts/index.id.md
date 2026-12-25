@@ -1,5 +1,7 @@
 # Panduan artefak { #artifact-guide }
 
+[**264 artefak dalam 59 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,
 tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
@@ -27,6 +29,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Situs web mana yang dikunjungi pengguna, dan apa yang diunduhnya? | [Browser web](browser.md), [Internet Explorer dan Edge lama](webcache.md) | Log proxy dan DNS, `$MFT` dan Jurnal USN, Defender, SRUM |
 | Apa yang diunduh `certutil` atau Windows melalui URL, dan apakah berkasnya masih ada di cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), peristiwa pembuatan proses, log proxy dan DNS, `$MFT` dan Jurnal USN |
 | Dengan siapa pengguna bertukar e-mail, dan apa yang dilampirkan? | [Outlook](outlook.md) | Log server dan gateway e-mail, `$MFT` dan Jurnal USN, Defender, LNK dan Jump Lists |
+| Permintaan web mana yang mencapai IIS atau ditolak oleh HTTP.sys? | [Log IIS W3C dan HTTPERR](../commands/execution.md#parse-file-iis) | Log aplikasi web dan peristiwa pembuatan proses |
 | Klien dan akun mana yang menggunakan server ini, dan pada hari apa saja? | [Pencatatan Akses Pengguna (UAL)](ual.md) | Log peristiwa Security, log SMB dan RDP, log firewall |
 | Siapa yang terhubung dengan AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, atau ScreenConnect, dari mana, dan apa yang ditransfer atau dijalankannya? | [Log alat akses jarak jauh](remote-access-logs.md) | Peristiwa pembuatan layanan dan logon, [Prefetch](prefetch.md), [Amcache](amcache.md), log firewall dan proxy |
 | Apa yang dilihat pengguna di komputer yang dijangkaunya dengan Remote Desktop? | [Cache Bitmap RDP](rdp-cache.md) | [Akses jarak jauh (sisi pengguna)](remote-access.md), [Jump Lists](jump-lists.md), peristiwa logon di komputer jarak jauh, dan [UAL](ual.md) |

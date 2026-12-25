@@ -1,5 +1,7 @@
 # ပံ့ပိုးထားသော အထောက်အထားအမျိုးအစားများ { #supported-evidence }
 
+[**အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး**](#individual-artifacts)
+
 | အထောက်အထား source | Juntei ညွှန်ကြားချက် | အသုံးအဝင်ဆုံး | အရေးကြီးသော ကန့်သတ်ချက် |
 |---|---|---|---|
 | Amcache | `parse-registry amcache` | ဖိုင် inventory၊ path များ၊ SHA-1၊ PE metadata၊ စက်ပစ္စည်းများ | တည်ရှိမှုသည် လုပ်ဆောင်ခဲ့ခြင်း မဟုတ်ပါ။ publisher သည် signature မှန်ကန်မှု စစ်ဆေးခြင်း မဟုတ်ပါ |
@@ -11,11 +13,10 @@
 | ဖိုင်တွဲ အညွှန်းများ `$I30` | `parse-ntfs i30` | ဖိုင်တွဲတစ်ခုရှိ ဖိုင်များ။ index slack တွင် ကျန်ရစ်ခဲ့သော ဖျက်ခဲ့ သို့မဟုတ် အမည်ပြောင်းခဲ့နိုင်သည့် ဖိုင်များ၏ အမည်၊ အချိန်နှင့် အရွယ်အစားများ | Slack သည် တစ်စိတ်တစ်ပိုင်းသာဖြစ်ပြီး entry ကို မည်သည့်အချိန်တွင် ဖယ်ရှားခဲ့သည်ကို ဘာမျှ မပြောပါ |
 | NTFS boot sector `$Boot` | `parse-ntfs boot` | LNK၊ Jump Lists နှင့် Prefetch မှတ်တမ်းတင်သော volume serial number၊ geometry နှင့် `$MFT` တည်နေရာ၊ host များတစ်လျှောက် နှိုင်းယှဉ်ရန် boot code hash | Serial number များကို ပြောင်းလဲနိုင်သလို ထပ်တူဖြစ်နိုင်သည်။ ကွဲပြားသော boot code သည် သဲလွန်စတစ်ခုသာဖြစ်ပြီး bootkit ၏ သက်သေ မဟုတ်ပါ |
 | NTFS security descriptor များ `$Secure:$SDS` | `parse-ntfs secure-sds` | `$MFT` ၏ `SID` အလိုက် ဖိုင်များ၏ ပိုင်ရှင်နှင့် ACL များ၊ NULL DACL များနှင့် ခွင့်ပြုချက်ကျယ်ပြန့်သော ACL များ | ပိုင်ရှင်များကို ပြောင်းလဲနိုင်သည်။ ACL များသည် မည်သူ ဝင်ရောက်ခွင့်ရှိသည်ကို ပြောပြီး မည်သူ ဝင်ရောက်ခဲ့သည်ကို မပြောပါ |
-| VHDX disk image များ | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Named NTFS stream များအနက် `auto-parse` သည် directory index (`$I30`) ကိုသာ ထုတ်ယူပြီး `Zone.Identifier` ကဲ့သို့ alternate data stream များကို မထုတ်ယူပါ |
-| E01 / Ex01 disk image များ | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Named NTFS stream များအနက် `auto-parse` သည် directory index (`$I30`) ကိုသာ ထုတ်ယူပြီး `Zone.Identifier` ကဲ့သို့ alternate data stream များကို မထုတ်ယူပါ |
 | SRUM | `parse-ese srum` | အပလီကေးရှင်း/အသုံးပြုသူ အလိုက် network နှင့် အရင်းအမြစ် အသုံးပြုမှု | အများအားဖြင့် စုစည်းထားသည်။ packet သို့မဟုတ် destination အဆင့် သက်သေ မဟုတ်ပါ |
 | အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL) | `parse-ese ual` | Windows Server ၏ role များ (file share များ၊ Active Directory၊ DHCP၊ IIS) ကို မည်သည့် client address များနှင့် account များက မည်သည့်နေ့များတွင် အသုံးပြုခဲ့သည် | Request များကို နေ့အလိုက် ရေတွက်ပြီး တစ်ခုချင်း log မလုပ်ပါ။ address သည် NAT သို့မဟုတ် proxy ဖြစ်နိုင်သည်။ dirty `Current.mdb` တွင် ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများ ပျောက်နေသည် |
 | Internet Explorer နှင့် legacy Edge (WebCache) | `parse-ese webcache` | ကြည့်ရှုခဲ့သော စာမျက်နှာများနှင့် File Explorer တွင် ဖွင့်ခဲ့သော local ဖိုင်များ၊ download လုပ်ခဲ့သော ဖိုင်များနှင့် ၎င်းတို့ လာရာနေရာ၊ cookie များ၊ HTTP header များပါသော cache လုပ်ထားသည့် ဖိုင်များ | History entry တစ်ခုသည် visit တစ်ခုချင်းစီ မဟုတ်ဘဲ ၎င်း၏ နောက်ဆုံး visit ပါသော URL တစ်ခု ဖြစ်သည်။ ဖျက်ထားသော entry များကို ပြန်လည်မရယူပါ။ dirty database တွင် ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများ ပျောက်နေသည် |
+| [IIS W3C နှင့် HTTPERR လော့ဂ်များ](../commands/execution.md#parse-file-iis) | `parse-file iis` | ဝဘ်တောင်းဆိုချက်များ၊ အခြေအနေကုဒ်များ၊ HTTP.sys အမှားများနှင့် ရွေးချယ်နိုင်သည့် Sigma စည်းမျဉ်း ကိုက်ညီမှုများ | HTTP.sys သည် တောင်းဆိုချက်တစ်ခု IIS သို့ မရောက်မီ ငြင်းပယ်နိုင်သည်။ ကိုက်ညီမှုတစ်ခုတည်းဖြင့် တိုက်ခိုက်မှု အောင်မြင်ကြောင်း မသက်သေပြနိုင်ပါ။ |
 | Windows Search အညွှန်း | `parse-ese windows-search` (`Windows.edb`)၊ `parse-sqlite windows-search` (`Windows.db`၊ Windows 11 22H2 နှင့် နောက်ပိုင်း) | indexer ဖတ်ခဲ့သော ဖိုင်၊ ဖိုင်တွဲ၊ e-mail နှင့် ဝဘ်စာမျက်နှာတိုင်း၊ ၎င်း၏ path၊ အရွယ်အစား၊ ပိုင်ရှင်၊ ဖိုင်အချိန်များ၊ index လုပ်ခဲ့သည့်အချိန်၊ title၊ author၊ စာသား ကောက်နုတ်ချက်နှင့် ကွန်ပျူတာ အမည်တို့နှင့်အတူ။ နောက်ဆုံး crawl ပြီးနောက် ဖျက်ထားသော item များ | အချိန်များသည် indexer ကူးယူထားသော မိတ္တူများ ဖြစ်သည်။ အညွှန်းသည် indexer က item တစ်ခုကို ဖတ်ခဲ့ကြောင်း ပြသပြီး အသုံးပြုသူက ၎င်းကို ဖွင့်ခဲ့ကြောင်း မပြပါ။ dirty `Windows.edb` တွင် ၎င်း၏ transaction log များရှိ ပြောင်းလဲမှုများ ပျောက်နေပြီး ၎င်း၏ `-wal` ဖိုင် မပါဘဲ စုဆောင်းထားသော SQLite database တွင် ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများ ပျောက်နေသည် |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | ပေးပို့သူများ၊ လက်ခံသူများ၊ အချိန်များနှင့် ပူးတွဲဖိုင်များ ပါဝင်သော e-mail။ contact များ၊ ပြက္ခဒိန် item များနှင့် task များ။ ဖိုင်တွဲများ၊ ဝှက်ထားသော setting item များနှင့် သိမ်းဆည်းထားသည့်အတိုင်း property တိုင်း | ပေးပို့သူ၏ လိပ်စာကို အတုလုပ်နိုင်သည်။ မည်သည့် ဖိုင်တွဲတွင်မျှ မရှိတော့သော item များကို ပြန်လည်မရယူပါ။ offline address book များ၊ autocomplete နှင့် အခြား Outlook ဖိုင်များကို မဖတ်ရသေးပါ |
 | ဝဘ် ဘရောက်ဇာများ (Chromium-based နှင့် Firefox-based) | `parse-sqlite browser` | ကြည့်ရှုခဲ့သော စာမျက်နှာများနှင့် ရောက်ရှိခဲ့ပုံ၊ download လုပ်ခဲ့သော ဖိုင်များနှင့် ၎င်းတို့ လာရာနေရာ၊ cookie များ၊ web form များတွင် ရိုက်ထည့်ခဲ့သော value များ။ ဖျက်ထားသော visit များ၊ download များနှင့် form entry များကို ပြန်လည်ရယူသည် | Visit တစ်ခုသည် redirect၊ frame သို့မဟုတ် အခြား program က ဖွင့်ခဲ့သော စာမျက်နှာ ဖြစ်နိုင်သည်။ Chromium cookie value များကို encrypt လုပ်ထားသည်။ ဘရောက်ဇာက သုညဖြင့် ဖြည့်လိုက်သည် သို့မဟုတ် checkpoint လုပ်လိုက်သည်နှင့် ဖျက်ထားသော entry များ ပျောက်သွားသည် |
@@ -58,11 +59,29 @@
 | SAM | `parse-registry sam` | စက်တွင်းအကောင့်များ၊ flag များ၊ RID များ၊ logon/password metadata | စက်တွင်းအကောင့်များသာ။ last-logon value များသည် ပြည့်စုံသော logon သမိုင်းကြောင်း မဟုတ်ပါ |
 | LSA လျှို့ဝှက်ဒေတာ | `parse-registry lsa-secrets` | LSA ထိန်းထားသော လျှို့ဝှက်ဒေတာများ (autologon၊ ဝန်ဆောင်မှုအကောင့်များ၊ machine account) နှင့် ၎င်းတို့ကို သတ်မှတ်ခဲ့သည့်အချိန်၊ အသုံးပြုနေသော cache လုပ်ထားသည့် domain logon များ | အမည်များနှင့် အချိန်များသာ၊ မည်သည်ကိုမျှ decrypt မလုပ်ပါ။ `DefaultPassword` သည် autologon မရှိဘဲ တည်ရှိနိုင်သည် |
 | စစ်ဆေးမှတ်တမ်း မူဝါဒ | `parse-registry auditpol` | စနစ်က မည်သည့် security event များကို log လုပ်ရန် သတ်မှတ်ထားသည်နှင့် ထို့ကြောင့် မည်သည့် ပျောက်နေသော event များက ဘာမျှ မပြောနိုင်ကြောင်း | Hive ကို နောက်ဆုံးရေးသားခဲ့ချိန်ရှိ မူဝါဒ။ ပြောင်းလဲမှုများကို event 4719 ဖြင့် log လုပ်သည် |
+| [Active Directory ရှိ အုပ်စုမူဝါဒ](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | ဒိုမိန်းထိန်းချုပ်စက်ရှိ GPO များ၊ ချိတ်ဆက်မှုများ၊ ခွင့်ပြုချက်များနှင့် သက်ရောက်မှုနယ်ပယ် | ချိတ်ဆက်မှု ရှိရုံဖြင့် ကွန်ပျူတာက မူဝါဒကို အသုံးချထားကြောင်း မသိနိုင်ပါ။ ထိုစက်ရှိ Registry နှင့် သိမ်းထားသည့် မူဝါဒဖိုင်များကို နှိုင်းယှဉ်ပါ။ |
 | အုပ်စုမူဝါဒဖိုင်များ | `parse-file group-policy` | စက်တွင်းမူဝါဒများ၊ ကက်ရှ်ထဲရှိ ပုံစံများ၊ Registry ဆက်တင်များ၊ လုံခြုံရေးပုံစံများ၊ စိတ်ကြိုက်ဆက်တင်များနှင့် စခရစ်မှတ်ပုံတင်ထားမှုများ | စက်တွင်းကက်ရှ် မပြည့်စုံလျှင်ပင် Windows တွင် လင့်ခ် ကျန်နိုင်သည်။ စခရစ်ကို မှတ်ပုံတင်ထားရုံဖြင့် လုပ်ဆောင်ခဲ့ကြောင်း မသက်သေပြနိုင်ပါ။ |
 | Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ | `parse-registry group-policy` | ကွန်ပျူတာနှင့် အသုံးပြုသူအလိုက် မူဝါဒလင့်ခ်များ၊ စာရင်းများ၊ မှတ်တမ်း၊ ဒိုမိန်းထိန်းချုပ်စက်များနှင့် လုပ်ဆောင်ချိန်များ | ဖိုင်မတွေ့ဘဲ Registry မှတ်တမ်းသာ ကျန်နေပါက စုဆောင်းမှု မပြည့်စုံခြင်း သို့မဟုတ် ကက်ရှ်အသစ်ပြောင်းထားခြင်း ဖြစ်နိုင်သည်။ လုပ်ဆောင်ခဲ့ကြောင်း မတင်ပြမီ ထိုစက်၏ ပရိုဆက်ဖန်တီးမှု ဖြစ်ရပ်များကို စစ်ပါ။ |
 | စနစ်အချက်အလက် | `parse-registry system-info` | ကွန်ပျူတာနှင့် domain အမည်များ၊ Windows ဗားရှင်းနှင့် ထည့်သွင်းသည့်ရက်စွဲ၊ time zone၊ နောက်ဆုံး shutdown၊ နောက်ဆုံး အသုံးပြုသူ၊ profile များ၊ SID များ | စုဆောင်းချိန်ရှိ ပြင်ဆင်သတ်မှတ်ချက်။ `InstallDate` သည် feature upgrade များနှင့်အတူ ပြောင်းလဲပြီး Windows 11 သည် ၎င်းကိုယ်ကို Windows 10 ဟု ခေါ်သည် |
 
+## အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး { #individual-artifacts }
+
+ဖိုင်အမျိုးအစား၊ Registry အထောက်အထား သို့မဟုတ် ဒေတာဘေ့စ်မှတ်တမ်းအစု တစ်ခုစီကို တစ်မျိုးစီ ရေတွက်ထားသည်။ BAM နှင့် DAM ကို သီးခြားစီ ရေတွက်သည်။ Windows Search ၏ ESE နှင့် SQLite ပုံစံများကို အုပ်စုတစ်ခုတည်းတွင် ထည့်ထားသည်။ မိတ္တူများ၊ အလှည့်ကျ သိမ်းထားသော လော့ဂ်များ၊ ပြန်လည်ရယူရေးဖိုင်များ၊ ဒစ်ခ်ပုံရိပ်များနှင့် ရှာဖွေစစ်ဆေးရေး စည်းမျဉ်းများကို ထပ်မရေတွက်ပါ။
+
+<div class="artifact-inventory" markdown>
+
+| အမိန့် | အရေအတွက် | အထောက်အထားများ |
+|---|---:|---|
+--8<-- "artifact-inventory.md"
+
+</div>
+
 ## စုဆောင်းမှု အမျိုးအစားများ { #collection-types }
+
+| အထောက်အထား source | Juntei ညွှန်ကြားချက် | အသုံးအဝင်ဆုံး | အရေးကြီးသော ကန့်သတ်ချက် |
+|---|---|---|---|
+| VHDX disk image များ | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Named NTFS stream များအနက် `auto-parse` သည် directory index (`$I30`) ကိုသာ ထုတ်ယူပြီး `Zone.Identifier` ကဲ့သို့ alternate data stream များကို မထုတ်ယူပါ |
+| E01 / Ex01 disk image များ | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Named NTFS stream များအနက် `auto-parse` သည် directory index (`$I30`) ကိုသာ ထုတ်ယူပြီး `Zone.Identifier` ကဲ့သို့ alternate data stream များကို မထုတ်ယူပါ |
 
 Juntei သည် `-f` ဖြင့် အထောက်အထားတစ်ခုတည်းကို လက်ခံသည်၊ သို့မဟုတ် `-d` ဖြင့် စုဆောင်းမှုတစ်ခုကို recursive ရှာဖွေသည်။
 Directory mode ကို host တစ်ခုစီတွင် `C/Windows/System32/config/SYSTEM` သို့မဟုတ် `C/Users/alice/NTUSER.DAT` ကဲ့သို့သော

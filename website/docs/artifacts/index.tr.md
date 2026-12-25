@@ -1,5 +1,7 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
+[**59 ailede 264 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu
 kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de inceleyicinin yorumlaması gerekir.
@@ -27,6 +29,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Bir kullanıcı hangi web sitelerini ziyaret etti ve neler indirdi? | [Web Tarayıcıları](browser.md), [Internet Explorer ve Eski Edge](webcache.md) | Proxy ve DNS günlükleri, `$MFT` ve USN Günlüğü, Defender, SRUM |
 | `certutil` veya Windows URL üzerinden neler indirdi ve dosya hâlâ önbellekte mi? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), işlem oluşturma olayları, proxy ve DNS günlükleri, `$MFT` ve USN Günlüğü |
 | Bir kullanıcı kimlerle e-posta alışverişinde bulundu ve iletilere neler eklenmişti? | [Outlook](outlook.md) | Posta sunucusu ve ağ geçidi günlükleri, `$MFT` ve USN Günlüğü, Defender, LNK ve Jump Lists |
+| Hangi web istekleri IIS’e ulaştı, hangilerini HTTP.sys reddetti? | [IIS W3C ve HTTPERR günlükleri](../commands/execution.md#parse-file-iis) | Web uygulaması günlükleri ve işlem oluşturma olayları |
 | Bu sunucuyu hangi istemciler ve hesaplar, hangi günlerde kullandı? | [Kullanıcı Erişim Günlüğü (UAL)](ual.md) | Security olay günlükleri, SMB ve RDP günlükleri, güvenlik duvarı günlükleri |
 | AnyDesk, TeamViewer, Splashtop, RustDesk, Atera veya ScreenConnect ile kim, nereden bağlandı ve neleri aktardı ya da çalıştırdı? | [Uzaktan Erişim Aracı Günlükleri](remote-access-logs.md) | Hizmet oluşturma ve oturum açma olayları, [Prefetch](prefetch.md), [Amcache](amcache.md), güvenlik duvarı ve proxy günlükleri |
 | Bir kullanıcı Uzak Masaüstü ile ulaştığı bilgisayarlarda ne gördü? | [RDP Bitmap Önbelleği](rdp-cache.md) | [Uzaktan Erişim (Kullanıcı Tarafı)](remote-access.md), [Jump Lists](jump-lists.md), uzak bilgisayarların oturum açma olayları ve [UAL](ual.md) |

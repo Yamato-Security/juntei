@@ -23,7 +23,9 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei currently supports 59 of the most popular Windows forensic artifacts and we continue to add more.
+Juntei supports **264 individual Windows forensic artifacts in 59 families**.
+The count for each family covers distinct evidence sources, such as BAM and DAM.
+[See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
 Use `juntei auto-parse -d <EVIDENCE> -o <OUTPUT>` to discover multiple collected Windows systems
 and parse every supported artifact in parallel. It groups results by computer and artifact category,
@@ -86,137 +88,137 @@ for coverage reporting, resource limits, and interpreting matches.
 
 ### Process Execution
 
-| Artifact | Type |
-| --- | --- |
-| **BAM and DAM** (`SYSTEM`) — The last time each user ran each program, with users named from the SAM and ProfileList. | Registry |
-| **Application compatibility** (`SOFTWARE`, `NTUSER.DAT`) — Compatibility layers, programs the Program Compatibility Assistant saw run, CIT program and module use, and custom shim databases. | Registry |
-| **Prefetch** (`*.pf`) — Program run counts, recent execution times, and referenced files. | File |
-| **Program Compatibility Assistant logs** (Windows 11 `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt`) — Each program's last launch, and abnormal exits with their exit codes, blocked drivers and failed installers, with Amcache program IDs. | File |
-| **SRUM** (`SRUDB.dat`) — Application and user resource usage, including network bytes sent and received. | ESE |
-| **UserAssist** (`NTUSER.DAT`) — Programs and shortcuts a user started from Explorer, with run counts, focus time, and last run times. | Registry |
-| **FeatureUsage and pins** (`NTUSER.DAT`) — How often a user switched to, launched, or clicked each application; recent apps and their files; taskbar pins and the Start menu's programs. | Registry |
-| **MuiCache** (`UsrClass.dat`) — Program paths, descriptions and companies cached in a user's shell profile. | Registry |
-| **Windows Timeline** (`ActivitiesCache.db`) — Each account's activity history: applications and files opened, how long applications were in use, copies and pastes and synchronized clipboard text, with pending uploads and recovered deleted activities, read with the `-wal` file. A synchronized activity can come from another device. | SQLite |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[BAM and DAM](https://yamato-security.github.io/juntei/artifacts/bam/)** (`SYSTEM`) — The last time each user ran each program, with users named from the SAM and ProfileList. | Registry | 2 |
+| **[Application compatibility](https://yamato-security.github.io/juntei/artifacts/appcompat/)** (`SOFTWARE`, `NTUSER.DAT`) — Compatibility layers, programs the Program Compatibility Assistant saw run, CIT program and module use, and custom shim databases. | Registry | 7 |
+| **[Prefetch](https://yamato-security.github.io/juntei/artifacts/prefetch/)** (`*.pf`) — Program run counts, recent execution times, and referenced files. | File | 1 |
+| **[Program Compatibility Assistant logs](https://yamato-security.github.io/juntei/artifacts/pca/)** (Windows 11 `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt`) — Each program's last launch, and abnormal exits with their exit codes, blocked drivers and failed installers, with Amcache program IDs. | File | 2 |
+| **[SRUM](https://yamato-security.github.io/juntei/artifacts/srum/)** (`SRUDB.dat`) — Application and user resource usage, including network bytes sent and received. | ESE | 14 |
+| **[UserAssist](https://yamato-security.github.io/juntei/artifacts/userassist/)** (`NTUSER.DAT`) — Programs and shortcuts a user started from Explorer, with run counts, focus time, and last run times. | Registry | 1 |
+| **[FeatureUsage and pins](https://yamato-security.github.io/juntei/artifacts/featureusage/)** (`NTUSER.DAT`) — How often a user switched to, launched, or clicked each application; recent apps and their files; taskbar pins and the Start menu's programs. | Registry | 4 |
+| **[MuiCache](https://yamato-security.github.io/juntei/artifacts/muicache/)** (`UsrClass.dat`) — Program paths, descriptions and companies cached in a user's shell profile. | Registry | 1 |
+| **[Windows Timeline](https://yamato-security.github.io/juntei/artifacts/activities-cache/)** (`ActivitiesCache.db`) — Each account's activity history: applications and files opened, how long applications were in use, copies and pastes and synchronized clipboard text, with pending uploads and recovered deleted activities, read with the `-wal` file. A synchronized activity can come from another device. | SQLite | 3 |
 
 ### File System and File Existence
 
-| Artifact | Type |
-| --- | --- |
-| **Master File Table** (`$MFT`) — File and directory records, paths, timestamps, alternate data streams, and deleted entries. | NTFS |
-| **Transaction log** (`$LogFile`) — Redo and undo metadata that can preserve earlier filenames, timestamps, and directory entries. | NTFS |
-| **USN journal** (`$UsnJrnl:$J`) — Records of file creation, modification, renaming, and deletion. | NTFS |
-| **Directory indexes** (`$I30`) — Directory entries and possible deleted or renamed filenames left in index slack. | NTFS |
-| **Security descriptors** (`$Secure:$SDS`) — Owners, DACLs and SACLs of files by the `$MFT`'s security ID, readable and as SDDL. | NTFS |
-| **Boot sector** (`$Boot`) — Volume serial number (the one LNK and Prefetch files record), geometry, `$MFT` location, and a boot code hash to compare across hosts. | NTFS |
-| **Amcache** (`Amcache.hve`) — Inventory of executable paths, hashes, publisher metadata, and devices; an entry alone does not prove execution. | Registry |
-| **ShimCache / AppCompatCache** (`SYSTEM` hive) — Cached application paths, timestamps, and compatibility flags; an entry alone does not prove execution. | Registry |
-| **Recycle Bin** (`$I` files) — The files and folders users deleted to the Recycle Bin: original path, size, deletion time and user, and whether the deleted content is still in the bin. | File |
-| **Windows Search index** (`Windows.edb`, `Windows.db`, `Windows-gather.db`) — Every file, folder, e-mail and web page Windows Search indexed, with its path, size, owner, file times, the time it was indexed, title, author, an extract of its text and the computer name; items deleted since stay until the next crawl. Windows 7 to Windows 11 21H2 from `Windows.edb`, and Windows 11 22H2 and later from the SQLite databases with their write-ahead logs, in one table. | ESE, SQLite |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Master File Table](https://yamato-security.github.io/juntei/artifacts/mft/)** (`$MFT`) — File and directory records, paths, timestamps, alternate data streams, and deleted entries. | NTFS | 1 |
+| **[Transaction log](https://yamato-security.github.io/juntei/artifacts/logfile/)** (`$LogFile`) — Redo and undo metadata that can preserve earlier filenames, timestamps, and directory entries. | NTFS | 1 |
+| **[USN journal](https://yamato-security.github.io/juntei/artifacts/usn-journal/)** (`$UsnJrnl:$J`) — Records of file creation, modification, renaming, and deletion. | NTFS | 1 |
+| **[Directory indexes](https://yamato-security.github.io/juntei/artifacts/i30/)** (`$I30`) — Directory entries and possible deleted or renamed filenames left in index slack. | NTFS | 1 |
+| **[Security descriptors](https://yamato-security.github.io/juntei/artifacts/secure-sds/)** (`$Secure:$SDS`) — Owners, DACLs and SACLs of files by the `$MFT`'s security ID, readable and as SDDL. | NTFS | 1 |
+| **[Boot sector](https://yamato-security.github.io/juntei/artifacts/boot/)** (`$Boot`) — Volume serial number (the one LNK and Prefetch files record), geometry, `$MFT` location, and a boot code hash to compare across hosts. | NTFS | 1 |
+| **[Amcache](https://yamato-security.github.io/juntei/artifacts/amcache/)** (`Amcache.hve`) — Inventory of executable paths, hashes, publisher metadata, and devices; an entry alone does not prove execution. | Registry | 2 |
+| **[ShimCache / AppCompatCache](https://yamato-security.github.io/juntei/artifacts/shimcache/)** (`SYSTEM` hive) — Cached application paths, timestamps, and compatibility flags; an entry alone does not prove execution. | Registry | 1 |
+| **[Recycle Bin](https://yamato-security.github.io/juntei/artifacts/recycle-bin/)** (`$I` files) — The files and folders users deleted to the Recycle Bin: original path, size, deletion time and user, and whether the deleted content is still in the bin. | File | 1 |
+| **[Windows Search index](https://yamato-security.github.io/juntei/artifacts/windows-search/)** (`Windows.edb`, `Windows.db`, `Windows-gather.db`) — Every file, folder, e-mail and web page Windows Search indexed, with its path, size, owner, file times, the time it was indexed, title, author, an extract of its text and the computer name; items deleted since stay until the next crawl. Windows 7 to Windows 11 21H2 from `Windows.edb`, and Windows 11 22H2 and later from the SQLite databases with their write-ahead logs, in one table. | ESE, SQLite | 2 |
 
 ### File and Folder Opening
 
-| Artifact | Type |
-| --- | --- |
-| **Shortcuts** (`*.lnk`) — Target paths, arguments, timestamps, volumes, network shares, and source-computer information. | File |
-| **Microsoft Office** (`NTUSER.DAT` `Software\Microsoft\Office`) — Documents and folders each application opened with their times, documents whose macros the user enabled (Trusted Documents), and macro settings and trusted locations. | Registry |
-| **Jump lists** (`*.automaticDestinations-ms`, `*.customDestinations-ms`) — Application-specific recent and pinned items, usage metadata, and embedded shortcuts. | File |
-| **MRU lists** (`NTUSER.DAT` `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, …) — Commands typed into the Run dialog, paths typed into Explorer, Explorer searches, typed Internet Explorer addresses with their times, and Paint's and WordPad's recent files. | Registry |
-| **Recent documents** (`NTUSER.DAT` `RecentDocs`) — Recently accessed files and folders in most-recently-used order. | Registry |
-| **Open and Save As dialogs** (`NTUSER.DAT` `ComDlg32`) — Files opened or saved through the common dialogs, by extension, and the programs and folders that used them. | Registry |
-| **ShellBags** (`UsrClass.dat`, `NTUSER.DAT` `BagMRU`) — Folders a user opened in Explorer, including removable drives, network shares, portable devices, ZIP archives and FTP sites, as full paths. | Registry |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Shortcuts](https://yamato-security.github.io/juntei/artifacts/lnk/)** (`*.lnk`) — Target paths, arguments, timestamps, volumes, network shares, and source-computer information. | File | 1 |
+| **[Microsoft Office](https://yamato-security.github.io/juntei/artifacts/office/)** (`NTUSER.DAT` `Software\Microsoft\Office`) — Documents and folders each application opened with their times, documents whose macros the user enabled (Trusted Documents), and macro settings and trusted locations. | Registry | 5 |
+| **[Jump lists](https://yamato-security.github.io/juntei/artifacts/jump-lists/)** (`*.automaticDestinations-ms`, `*.customDestinations-ms`) — Application-specific recent and pinned items, usage metadata, and embedded shortcuts. | File | 2 |
+| **[MRU lists](https://yamato-security.github.io/juntei/artifacts/mru/)** (`NTUSER.DAT` `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, …) — Commands typed into the Run dialog, paths typed into Explorer, Explorer searches, typed Internet Explorer addresses with their times, and Paint's and WordPad's recent files. | Registry | 6 |
+| **[Recent documents](https://yamato-security.github.io/juntei/artifacts/recentdocs/)** (`NTUSER.DAT` `RecentDocs`) — Recently accessed files and folders in most-recently-used order. | Registry | 1 |
+| **[Open and Save As dialogs](https://yamato-security.github.io/juntei/artifacts/opensavemru/)** (`NTUSER.DAT` `ComDlg32`) — Files opened or saved through the common dialogs, by extension, and the programs and folders that used them. | Registry | 5 |
+| **[ShellBags](https://yamato-security.github.io/juntei/artifacts/shellbags/)** (`UsrClass.dat`, `NTUSER.DAT` `BagMRU`) — Folders a user opened in Explorer, including removable drives, network shares, portable devices, ZIP archives and FTP sites, as full paths. | Registry | 1 |
 
 ### External Devices
 
-| Artifact | Type |
-| --- | --- |
-| **USB devices** (`SYSTEM`, `SOFTWARE`, `NTUSER.DAT`) — USB storage, USB and portable devices with their serial numbers and install, arrival and removal times, their volumes' drive letters, names and serial numbers, and the users who had them mounted. | Registry |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[USB devices](https://yamato-security.github.io/juntei/artifacts/usb/)** (`SYSTEM`, `SOFTWARE`, `NTUSER.DAT`) — USB storage, USB and portable devices with their serial numbers and install, arrival and removal times, their volumes' drive letters, names and serial numbers, and the users who had them mounted. | Registry | 7 |
 
 ### Registry
 
-| Artifact | Type |
-| --- | --- |
-| **Registry hives** (`SYSTEM`, `SOFTWARE`, `NTUSER.DAT`, …) — Keys, values, configuration, transaction-log replay, and recoverable deleted records. | Registry |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Registry hives](https://yamato-security.github.io/juntei/artifacts/registry/)** (`SYSTEM`, `SOFTWARE`, `NTUSER.DAT`, …) — Keys, values, configuration, transaction-log replay, and recoverable deleted records. | Registry | 1 |
 
 ### Startup and Persistence
 
-| Artifact | Type |
-| --- | --- |
-| **Services** (`SYSTEM` hive) — Service and driver paths, startup settings, accounts, and failure actions. | Registry |
-| **Scheduled tasks** (`SOFTWARE` `TaskCache`) — Cached task names, actions, execution metadata, and indicators of hidden tasks. | Registry |
-| **Scheduled task files** (`Windows\System32\Tasks`, `Windows\Tasks\*.job`) — Each task's actions, the account it runs as, its triggers in words with their time zone basis, every setting, hidden and disabled tasks and the registration details; for Task Scheduler 1.0 `.job` files, the last run time, exit code and status. | File |
-| **Registry autostarts** (`SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat`) — Run keys, Winlogon, Image File Execution Options, AppInit/AppCert DLLs, LSA packages, COM hijacks and other autostart locations, with their ATT&CK techniques. | Registry |
-| **Boot configuration** (`BCD`) — Boot entries and their settings: recovery turned off, failures ignored, test signing, integrity checks off and safe mode. | Registry |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Services](https://yamato-security.github.io/juntei/artifacts/services/)** (`SYSTEM` hive) — Service and driver paths, startup settings, accounts, and failure actions. | Registry | 1 |
+| **[Scheduled tasks](https://yamato-security.github.io/juntei/artifacts/taskcache/)** (`SOFTWARE` `TaskCache`) — Cached task names, actions, execution metadata, and indicators of hidden tasks. | Registry | 1 |
+| **[Scheduled task files](https://yamato-security.github.io/juntei/artifacts/scheduled-tasks/)** (`Windows\System32\Tasks`, `Windows\Tasks\*.job`) — Each task's actions, the account it runs as, its triggers in words with their time zone basis, every setting, hidden and disabled tasks and the registration details; for Task Scheduler 1.0 `.job` files, the last run time, exit code and status. | File | 2 |
+| **[Registry autostarts](https://yamato-security.github.io/juntei/artifacts/persistence/)** (`SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat`) — Run keys, Winlogon, Image File Execution Options, AppInit/AppCert DLLs, LSA packages, COM hijacks and other autostart locations, with their ATT&CK techniques. | Registry | 31 |
+| **[Boot configuration](https://yamato-security.github.io/juntei/artifacts/bcd/)** (`BCD`) — Boot entries and their settings: recovery turned off, failures ignored, test signing, integrity checks off and safe mode. | Registry | 1 |
 
 ### Account Usage
 
-| Artifact | Type |
-| --- | --- |
-| **Local accounts** (`SAM`) — Local usernames, RIDs, account flags, and recorded logon and password metadata. | Registry |
-| **LSA secrets** (`SECURITY`) — Which secrets LSA holds (autologon, service account and machine account passwords) and when they were set, and cached domain logons in use; names and times only, nothing decrypted. | Registry |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Local accounts](https://yamato-security.github.io/juntei/artifacts/sam/)** (`SAM`) — Local usernames, RIDs, account flags, and recorded logon and password metadata. | Registry | 1 |
+| **[LSA secrets](https://yamato-security.github.io/juntei/artifacts/lsa-secrets/)** (`SECURITY`) — Which secrets LSA holds (autologon, service account and machine account passwords) and when they were set, and cached domain logons in use; names and times only, nothing decrypted. | Registry | 2 |
 
 ### Applications
 
-| Artifact | Type |
-| --- | --- |
-| **Installed programs** (`SOFTWARE`, `NTUSER.DAT`) — Programs installed machine-wide and per user, Windows Installer products, App Paths, WSL distributions, and packaged apps, with install dates and key times. | Registry |
-| **Application history** (`NTUSER.DAT`) — Sysinternals tools a user ran, WinRAR, 7-Zip and WinZip archive and folder history, OneDrive accounts, Adobe recent files, and TeamViewer and CCleaner values. | Registry |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Installed programs](https://yamato-security.github.io/juntei/artifacts/installed-programs/)** (`SOFTWARE`, `NTUSER.DAT`) — Programs installed machine-wide and per user, Windows Installer products, App Paths, WSL distributions, and packaged apps, with install dates and key times. | Registry | 5 |
+| **[Application history](https://yamato-security.github.io/juntei/artifacts/app-history/)** (`NTUSER.DAT`) — Sysinternals tools a user ran, WinRAR, 7-Zip and WinZip archive and folder history, OneDrive accounts, Adobe recent files, and TeamViewer and CCleaner values. | Registry | 19 |
 
 ### Lateral Movement
 
-| Artifact | Type |
-| --- | --- |
-| **Remote access, user side** (`NTUSER.DAT`) — Computers a user reached with Remote Desktop, PuTTY and WinSCP, the accounts used, accepted SSH host keys with their fingerprints, mapped drives and shares. | Registry |
-| **Remote access tool logs** (AnyDesk `connection_trace.txt`, `file_transfer_trace.txt` and `*.trace`; TeamViewer `Connections_incoming.txt`, `Connections.txt` and `TeamViewer*_Logfile.log`; Splashtop `SPLog.txt` and `FTCLog.txt`; RustDesk logs; Atera `Packages\AgentPackage*\log.txt`; ScreenConnect `user.config`) — Connections with the other side's ID, name and address, how each was approved, session requests and ends, file transfers, AnyDesk's command lines, commands run through Atera with their output and ScreenConnect's relays, each with its time as written and its basis in UTC. | File |
-| **User Access Logging** (`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`) — The client addresses and accounts that used a Windows Server's roles (file shares, Active Directory, DHCP, IIS and more), with daily request counts. | ESE |
-| **Group Policy in Active Directory** (`ntds.dit`) — A domain controller's GPOs with the change time of each attribute, their links, permissions and WMI filters, and the users and computers they apply to, checked against SYSVOL and what each computer applied. | ESE |
-| **RDP bitmap cache** (`Cache????.bin`, `bcache*.bmc`) — Tiles of the remote screens a user saw with the Remote Desktop client, saved as images for RdpCacheStitcher and as a collage of each cache file, including the compressed tiles of older clients. | File |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Remote access, user side](https://yamato-security.github.io/juntei/artifacts/remote-access/)** (`NTUSER.DAT`) — Computers a user reached with Remote Desktop, PuTTY and WinSCP, the accounts used, accepted SSH host keys with their fingerprints, mapped drives and shares. | Registry | 11 |
+| **[Remote access tool logs](https://yamato-security.github.io/juntei/artifacts/remote-access-logs/)** (AnyDesk `connection_trace.txt`, `file_transfer_trace.txt` and `*.trace`; TeamViewer `Connections_incoming.txt`, `Connections.txt` and `TeamViewer*_Logfile.log`; Splashtop `SPLog.txt` and `FTCLog.txt`; RustDesk logs; Atera `Packages\AgentPackage*\log.txt`; ScreenConnect `user.config`) — Connections with the other side's ID, name and address, how each was approved, session requests and ends, file transfers, AnyDesk's command lines, commands run through Atera with their output and ScreenConnect's relays, each with its time as written and its basis in UTC. | File | 11 |
+| **[User Access Logging](https://yamato-security.github.io/juntei/artifacts/ual/)** (`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`) — The client addresses and accounts that used a Windows Server's roles (file shares, Active Directory, DHCP, IIS and more), with daily request counts. | ESE | 7 |
+| **[Group Policy in Active Directory](https://yamato-security.github.io/juntei/artifacts/group-policy-ad/)** (`ntds.dit`) — A domain controller's GPOs with the change time of each attribute, their links, permissions and WMI filters, and the users and computers they apply to, checked against SYSVOL and what each computer applied. | ESE | 3 |
+| **[RDP bitmap cache](https://yamato-security.github.io/juntei/artifacts/rdp-cache/)** (`Cache????.bin`, `bcache*.bmc`) — Tiles of the remote screens a user saw with the Remote Desktop client, saved as images for RdpCacheStitcher and as a collage of each cache file, including the compressed tiles of older clients. | File | 1 |
 
 ### System Information
 
-| Artifact | Type |
-| --- | --- |
-| **System information** (`SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY`) — Computer and domain names, Windows version and install date, time zone and the local times it kept, last shutdown, last user, profiles, and SIDs. | Registry |
-| **Audit policy** (`SECURITY` `PolAdtEv`) — Which security events the system was set to log, per subcategory, and so which missing events say nothing. | Registry |
-| **Group Policy files** — Local policies, cached templates, registry settings, security templates, preferences and script registrations. | File |
-| **Group Policy registry state** — Machine and user links, policy lists, history, domain controllers and processing times. | Registry |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[System information](https://yamato-security.github.io/juntei/artifacts/system-info/)** (`SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY`) — Computer and domain names, Windows version and install date, time zone and the local times it kept, last shutdown, last user, profiles, and SIDs. | Registry | 13 |
+| **[Audit policy](https://yamato-security.github.io/juntei/artifacts/auditpol/)** (`SECURITY` `PolAdtEv`) — Which security events the system was set to log, per subcategory, and so which missing events say nothing. | Registry | 1 |
+| **[Group Policy files](https://yamato-security.github.io/juntei/artifacts/group-policy/#files)** — Local policies, cached templates, registry settings, security templates, preferences and script registrations. | File | 8 |
+| **[Group Policy registry state](https://yamato-security.github.io/juntei/artifacts/group-policy/#registry)** — Machine and user links, policy lists, history, domain controllers and processing times. | Registry | 10 |
 
 ### Shell History
 
-| Artifact | Type |
-| --- | --- |
-| **PowerShell history** (`PSReadLine\*_history.txt`) — Saved command lines with user, host, source line numbers and file modification time. Commands have no execution timestamps. | File |
-| **PowerShell transcripts** (`PowerShell_transcript.*.txt`) — Each session's user, computer, host application and process, its commands with their output, and with invocation headers each command's start time, in the computer's local time. | File |
-| **Unix shell, Python and Node.js histories** (`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history`) — The commands typed in Git Bash, WSL and other Unix shells and in the Python and Node.js REPLs, in user profiles and WSL home folders, with the user, the WSL distribution and the times bash, zsh and fish wrote. | File |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[PowerShell history](https://yamato-security.github.io/juntei/artifacts/powershell-history/)** (`PSReadLine\*_history.txt`) — Saved command lines with user, host, source line numbers and file modification time. Commands have no execution timestamps. | File | 1 |
+| **[PowerShell transcripts](https://yamato-security.github.io/juntei/artifacts/powershell-transcripts/)** (`PowerShell_transcript.*.txt`) — Each session's user, computer, host application and process, its commands with their output, and with invocation headers each command's start time, in the computer's local time. | File | 1 |
+| **[Unix shell, Python and Node.js histories](https://yamato-security.github.io/juntei/artifacts/shell-history/)** (`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history`) — The commands typed in Git Bash, WSL and other Unix shells and in the Python and Node.js REPLs, in user profiles and WSL home folders, with the user, the WSL distribution and the times bash, zsh and fish wrote. | File | 6 |
 
 ### Browser Activity
 
-| Artifact | Type |
-| --- | --- |
-| **Web browsers** (`History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite`) — The visits, downloads, cookies and form entries of Chrome, Edge, Brave, Opera, Vivaldi, Firefox and other Chromium- and Firefox-based browsers, read with their write-ahead logs, with deleted visits, pages, downloads and form entries recovered. | SQLite |
-| **Internet Explorer and legacy Edge** (`WebCacheV01.dat`) — The history (with page titles, and the local files File Explorer opened), downloads, cookies and cached files of Internet Explorer 10 and 11, legacy Edge and other programs that use the Windows Internet functions, with each cached file's path and HTTP headers. | ESE |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Web browsers](https://yamato-security.github.io/juntei/artifacts/browser/)** (`History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite`) — The visits, downloads, cookies and form entries of Chrome, Edge, Brave, Opera, Vivaldi, Firefox and other Chromium- and Firefox-based browsers, read with their write-ahead logs, with deleted visits, pages, downloads and form entries recovered. | SQLite | 8 |
+| **[Internet Explorer and legacy Edge](https://yamato-security.github.io/juntei/artifacts/webcache/)** (`WebCacheV01.dat`) — The history (with page titles, and the local files File Explorer opened), downloads, cookies and cached files of Internet Explorer 10 and 11, legacy Edge and other programs that use the Windows Internet functions, with each cached file's path and HTTP headers. | ESE | 5 |
 
 ### Communication
 
-| Artifact | Type |
-| --- | --- |
-| **Outlook** (`*.pst`, `*.ost`, `*.msg`, `*.oft`) — The folders and items of PST and OST stores (OSTs of Outlook 2013 and later included) and saved messages and templates: e-mail with its senders, recipients, times and attachments (SHA-256, optional extraction), the items embedded in attachments, contacts, calendar items, tasks, the folders' hidden items and every property as stored. | File |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Outlook](https://yamato-security.github.io/juntei/artifacts/outlook/)** (`*.pst`, `*.ost`, `*.msg`, `*.oft`) — The folders and items of PST and OST stores (OSTs of Outlook 2013 and later included) and saved messages and templates: e-mail with its senders, recipients, times and attachments (SHA-256, optional extraction), the items embedded in attachments, contacts, calendar items, tasks, the folders' hidden items and every property as stored. | File | 4 |
 
 ### Network Activity
 
-| Artifact | Type |
-| --- | --- |
-| **CryptnetUrlCache** (`CryptnetUrlCache\MetaData`, `Content`) — URLs CryptoAPI and `certutil -urlcache` downloaded, with each one's last sync time, HTTP response details and the content's hashes and kind. | File |
-| **IIS W3C and HTTPERR logs** — Site requests, HTTP.sys errors and optional Sigma alerts with source line numbers. | File |
-| **Networks** (`SOFTWARE`, `SYSTEM`) — Networks joined with first and last connection times in UTC, gateway MAC addresses and DNS suffixes, interfaces and DHCP leases, shares, port proxies and persistent routes. | Registry |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[CryptnetUrlCache](https://yamato-security.github.io/juntei/artifacts/cryptnet-url-cache/)** (`CryptnetUrlCache\MetaData`, `Content`) — URLs CryptoAPI and `certutil -urlcache` downloaded, with each one's last sync time, HTTP response details and the content's hashes and kind. | File | 2 |
+| **[IIS W3C and HTTPERR logs](https://yamato-security.github.io/juntei/commands/execution/#parse-file-iis)** — Site requests, HTTP.sys errors and optional Sigma alerts with source line numbers. | File | 2 |
+| **[Networks](https://yamato-security.github.io/juntei/artifacts/networks/)** (`SOFTWARE`, `SYSTEM`) — Networks joined with first and last connection times in UTC, gateway MAC addresses and DNS suffixes, interfaces and DHCP leases, shares, port proxies and persistent routes. | Registry | 7 |
 
 ### Security Products
 
-| Artifact | Type |
-| --- | --- |
-| **Microsoft Defender detection history** (`Scans\History\Service\DetectionHistory`) — Every detection, including threats that were never quarantined: threat, status and result, user, process, resources, hashes, and detection and remediation times. | File |
-| **Microsoft Defender protection logs** (`Support\MPLog-*.log`, `Support\MPDetection-*.log`) — Programs Defender scanned files for, detections and remediation, reported command lines, cloud lookups with hashes, blocked files, behavior monitoring, exclusions, and the service's starts and versions, with each time as written. | File |
-| **Microsoft Defender quarantine** (`Quarantine\Entries`, `ResourceData`, `Resources`) — Threat records, original paths, hashes, download origins, and recoverable quarantined content. | File |
-| **Security settings** (`SOFTWARE`, `SYSTEM`, `NTUSER.DAT`) — Defender and its exclusions, UAC, WDigest and LSA protection, RDP, the firewall, SMBv1, PowerShell logging and AMSI, and event log settings, flagged where they weaken the default. | Registry |
+| Artifact family | Type | Count |
+| --- | --- | ---: |
+| **[Microsoft Defender detection history](https://yamato-security.github.io/juntei/artifacts/defender-history/)** (`Scans\History\Service\DetectionHistory`) — Every detection, including threats that were never quarantined: threat, status and result, user, process, resources, hashes, and detection and remediation times. | File | 1 |
+| **[Microsoft Defender protection logs](https://yamato-security.github.io/juntei/artifacts/defender-logs/)** (`Support\MPLog-*.log`, `Support\MPDetection-*.log`) — Programs Defender scanned files for, detections and remediation, reported command lines, cloud lookups with hashes, blocked files, behavior monitoring, exclusions, and the service's starts and versions, with each time as written. | File | 2 |
+| **[Microsoft Defender quarantine](https://yamato-security.github.io/juntei/artifacts/defender-quarantine/)** (`Quarantine\Entries`, `ResourceData`, `Resources`) — Threat records, original paths, hashes, download origins, and recoverable quarantined content. | File | 3 |
+| **[Security settings](https://yamato-security.github.io/juntei/artifacts/security-settings/)** (`SOFTWARE`, `SYSTEM`, `NTUSER.DAT`) — Defender and its exclusions, UAC, WDigest and LSA protection, RDP, the firewall, SMBv1, PowerShell logging and AMSI, and event log settings, flagged where they weaken the default. | Registry | 18 |
 
 ## Acknowledgements
 

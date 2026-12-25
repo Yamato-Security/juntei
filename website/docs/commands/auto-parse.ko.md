@@ -152,6 +152,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
+[**59개 범주에 속하는 아티팩트 264종**](../overview/supported-evidence.md#individual-artifacts)
+
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
 수동 파싱과 동일한 소스별 그룹 명령어를 사용합니다.
@@ -194,6 +196,13 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 부팅 구성(BCD 및 BCD-Template)
 - 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로
 - LSA 비밀 정보의 이름과 시간, 사용 중인 캐시된 도메인 로그온(아무것도 복호화하지 않음)
+- [프로그램 호환성 관리자 로그](../artifacts/pca.md)
+- [PowerShell 기록](../artifacts/powershell-history.md), [PowerShell 트랜스크립트](../artifacts/powershell-transcripts.md), [Unix 셸 및 REPL 기록](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [IIS W3C 및 HTTPERR 로그](execution.md#parse-file-iis)
+- [Defender 보호 로그](../artifacts/defender-logs.md)
+- [애플리케이션 호환성](../artifacts/appcompat.md), [FeatureUsage, RecentApps 및 작업 표시줄 고정 항목](../artifacts/featureusage.md), [애플리케이션 기록](../artifacts/app-history.md)
+- [MRU(최근 사용) 목록](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [보안 설정](../artifacts/security-settings.md)
 
 Persistence Hunter는 부분 허용 일치를 포함하여 모든 심각도(`--min-severity info`)를 유지합니다. `LOW`는 조사할
 대상이라는 분류이며, 서명 메타데이터가 없으면 악성 명령에도 이 분류가 나올 수 있습니다. 자동 인벤토리는 수동

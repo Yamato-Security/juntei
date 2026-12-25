@@ -1,5 +1,7 @@
 # Fontes de evidência compatíveis { #supported-evidence }
 
+[**264 artefatos individuais em 59 famílias**](#individual-artifacts)
+
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
 | Amcache | `parse-registry amcache` | Inventário de arquivos, caminhos, SHA-1, metadados PE, dispositivos | Presença não é execução; o editor não é validação de assinatura |
@@ -11,11 +13,10 @@
 | Índices de diretórios `$I30` | `parse-ntfs i30` | Arquivos em um diretório; nomes, horários e tamanhos de possíveis arquivos excluídos ou renomeados deixados no slack do índice | O slack é parcial e não diz nada sobre quando uma entrada foi removida |
 | Setor de inicialização NTFS `$Boot` | `parse-ntfs boot` | O número de série do volume registrado por LNK, Jump Lists e Prefetch; geometria e localização do `$MFT`; hash do código de inicialização para comparar entre hosts | Números de série podem ser alterados ou repetidos; um código de inicialização diferente é uma pista, não prova de um bootkit |
 | Descritores de segurança NTFS `$Secure:$SDS` | `parse-ntfs secure-sds` | Proprietários e ACLs de arquivos, pelo `SID` do `$MFT`; DACLs NULL e ACLs permissivas | Proprietários podem ser alterados; as ACLs dizem quem pode acessar, não quem acessou |
-| Imagens de disco VHDX | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dos streams NTFS nomeados, `auto-parse` extrai apenas os índices de diretório (`$I30`); fluxos de dados alternativos como `Zone.Identifier` não |
-| Imagens de disco E01 / Ex01 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dos streams NTFS nomeados, `auto-parse` extrai apenas os índices de diretório (`$I30`); fluxos de dados alternativos como `Zone.Identifier` não |
 | SRUM | `parse-ese srum` | Uso de rede e de recursos por aplicativo/usuário | Normalmente agregado; não é prova no nível de pacotes ou destinos |
 | Registro de acesso do usuário (UAL) | `parse-ese ual` | Quais endereços de cliente e quais contas usaram as funções de um Windows Server (compartilhamentos de arquivos, Active Directory, DHCP, IIS), e em quais dias | As solicitações são contadas por dia, não registradas uma a uma; o endereço pode ser um NAT ou um proxy; um `Current.mdb` sujo não contém suas alterações mais recentes |
 | Internet Explorer e Edge legado (WebCache) | `parse-ese webcache` | Páginas visitadas e arquivos locais abertos no Explorador de Arquivos, arquivos baixados e de onde vieram, cookies, arquivos em cache com seus cabeçalhos HTTP | Uma entrada do histórico é uma URL com sua última visita, não cada visita; entradas excluídas não são recuperadas; um banco de dados sujo não contém suas alterações mais recentes |
+| [Logs W3C do IIS e HTTPERR](../commands/execution.md#parse-file-iis) | `parse-file iis` | Solicitações web, códigos de status, erros do HTTP.sys e correspondências opcionais do Sigma | O HTTP.sys pode rejeitar uma solicitação antes de ela chegar ao IIS. Uma correspondência isolada não comprova o êxito do ataque. |
 | Índice do Windows Search | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 e posteriores) | Cada arquivo, pasta, e-mail e página web que o indexador leu, com seu caminho, tamanho, proprietário, horários de arquivo, o horário em que foi indexado, título, autor, um extrato de texto e o nome do computador; itens excluídos desde o último rastreamento | Os horários são cópias tiradas pelo indexador; o índice mostra que o indexador leu um item, não que um usuário o abriu; um `Windows.edb` sujo não contém as alterações de seus logs de transação, e um banco de dados SQLite coletado sem seu arquivo `-wal` não contém suas alterações mais recentes |
 | Navegadores web (baseados no Chromium e no Firefox) | `parse-sqlite browser` | Páginas visitadas e como se chegou a elas, arquivos baixados e de onde vieram, cookies, valores digitados em formulários web; visitas, downloads e entradas de formulários excluídos recuperados | Uma visita pode ser um redirecionamento, um frame ou uma página que outro programa abriu; os valores dos cookies do Chromium são criptografados; as entradas excluídas se perdem assim que o navegador as zera ou faz um checkpoint |
 | Linha do tempo do Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Aplicativos e arquivos que um usuário abriu, por quanto tempo os aplicativos ficaram em uso, operações de copiar e colar e texto sincronizado da área de transferência, por conta; uploads pendentes e atividades excluídas recuperadas | Uma atividade pode ter sido sincronizada de outro dispositivo da conta; só os aplicativos que informam atividades nomeiam os arquivos que abrem; os registros expiram após cerca de 30 dias (7 para operações de copiar e colar) |
@@ -58,11 +59,29 @@
 | SAM | `parse-registry sam` | Contas locais, flags, RIDs, metadados de logon/senha | Apenas contas locais; os valores de último logon não são um histórico completo de logons |
 | Segredos LSA | `parse-registry lsa-secrets` | Quais segredos a LSA contém (logon automático, contas de serviço, conta de computador) e quando foram definidos; logons de domínio em cache em uso | Apenas nomes e horários, nada é descriptografado; `DefaultPassword` existe mesmo sem logon automático |
 | Política de auditoria | `parse-registry auditpol` | Quais eventos de segurança o sistema estava configurado para registrar e, portanto, quais eventos ausentes não significam nada | A política de quando o hive foi gravado pela última vez; alterações são registradas pelo evento 4719 |
+| [Política de Grupo no Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, vínculos, permissões e escopo em um controlador de domínio | Um vínculo não comprova que o computador aplicou a política. Compare com o Registro e os arquivos de política em cache no computador. |
 | Arquivos de Política de Grupo | `parse-file group-policy` | Políticas locais, modelos em cache, configurações do Registro, modelos de segurança, preferências e scripts cadastrados | O Windows pode manter um vínculo mesmo com o cache incompleto. O cadastro de um script por si só não comprova sua execução. |
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
 | Informações do sistema | `parse-registry system-info` | Nomes do computador e do domínio, versão e data de instalação do Windows, fuso horário, último desligamento, último usuário, perfis, SIDs | A configuração no momento da coleta; `InstallDate` muda com atualizações de recursos, e o Windows 11 se identifica como Windows 10 |
 
+## 264 artefatos individuais em 59 famílias { #individual-artifacts }
+
+Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjunto de registros de banco de dados. BAM e DAM são contados separadamente. As versões ESE e SQLite do Windows Search formam uma única família. Cópias, logs rotacionados, arquivos de recuperação, imagens de disco e regras de detecção não aumentam o total.
+
+<div class="artifact-inventory" markdown>
+
+| Comando | Quantidade | Artefatos |
+|---|---:|---|
+--8<-- "artifact-inventory.md"
+
+</div>
+
 ## Tipos de coleta { #collection-types }
+
+| Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
+|---|---|---|---|
+| Imagens de disco VHDX | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dos streams NTFS nomeados, `auto-parse` extrai apenas os índices de diretório (`$I30`); fluxos de dados alternativos como `Zone.Identifier` não |
+| Imagens de disco E01 / Ex01 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dos streams NTFS nomeados, `auto-parse` extrai apenas os índices de diretório (`$I30`); fluxos de dados alternativos como `Zone.Identifier` não |
 
 O Juntei aceita um único artefato com `-f` ou pesquisa uma coleta recursivamente com `-d`.
 O modo de diretório foi projetado para layouts comuns de triagem, em que cada host contém caminhos como

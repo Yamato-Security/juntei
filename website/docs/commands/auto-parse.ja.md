@@ -133,6 +133,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 実行されるパーサー { #parsers-it-runs }
 
+[**59 分類、計 264 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+
 1 つのパーサーが失敗しても、他のパーサーは停止しません。 `auto-parse` は、検出されたすべてのコンピューターに対してこれらのジョブを実行します。ジョブは、手動解析と同じソース グループ化されたコマンド (`parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum`、`parse-file prefetch` など) を使用します。
 
 - Amcache
@@ -170,6 +172,13 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - ブート構成 (BCD および BCD-Template)
 - ネットワーク プロファイル、インターフェイス、共有、ポート プロキシ、およびルート
 - LSA シークレットの名前と時刻、および使用中のキャッシュされたドメイン ログオン (何も復号化されません)
+- [プログラム互換性アシスタントのログ](../artifacts/pca.md)
+- [PowerShell 履歴](../artifacts/powershell-history.md)、[PowerShell トランスクリプト](../artifacts/powershell-transcripts.md)、[Unix シェルと REPL の履歴](../artifacts/shell-history.md)
+- [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [IIS W3C ログと HTTPERR ログ](execution.md#parse-file-iis)
+- [Defender の保護ログ](../artifacts/defender-logs.md)
+- [アプリケーションの互換性](../artifacts/appcompat.md)、[FeatureUsage、RecentApps およびタスクバー ピン](../artifacts/featureusage.md)、[アプリケーション履歴](../artifacts/app-history.md)
+- [最近使用したリスト](../artifacts/mru.md)、[Microsoft オフィス](../artifacts/office.md)、[セキュリティ設定](../artifacts/security-settings.md)
 
 Persistence Hunter は、部分的な許可一致を含むすべての重大度 (`--min-severity info`) を保持します。 `LOW` は調査すべき分類です。署名メタデータが欠落していると、悪意のあるコマンドに対しても署名メタデータが生成される可能性があります。自動インベントリは、手動コマンドのデフォルトの中しきい値を使用して、これらのエントリを破棄しません。
 
