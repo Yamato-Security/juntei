@@ -378,7 +378,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -412,7 +414,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist، والمخطط الزمني لـ Windows ‏(`ActivitiesCache.db`) |
 | `Registry` | مفاتيح الخلايا وقيمها العامة، بما في ذلك السجلات المستعادة |
 | `SecurityProducts` | سجل اكتشافات Defender؛ والبيانات الوصفية لحجر Defender والمحتوى المستخرج الاختياري؛ وإعدادات الأمان (Defender، وUAC، وحماية بيانات الاعتماد، وRDP، وجدار الحماية، والتسجيل) |
-| `ShellHistory` | سجل أوامر PowerShell PSReadLine؛ وقت تعديل الملف بيانات وصفية، دون أوقات لتنفيذ الأوامر |
+| `ShellHistory` | سجل أوامر PowerShell PSReadLine؛ وقت تعديل الملف بيانات وصفية، دون أوقات لتنفيذ الأوامر؛ وسجلات أوامر صدفات Unix ‏(Git Bash وWSL) وموجّهات Python وNode.js |
 | `SystemInformation` | الأسماء، وإصدار Windows، والمنطقة الزمنية، وآخر إيقاف تشغيل، وملفات التعريف، ومعرّفات SID، ونهج التدقيق؛ وطاقة/سعة SRUM، وخرائط الهوية، والمزوّدات غير المعروفة |
 
 تساعد الفئات على تنظيم التحقيقات؛ لكنها ليست دليلًا على نشاط بعينه. فمثلًا،
@@ -430,6 +432,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `I30.csv`، `MFT.csv`، `UsnJournal.csv`، `Boot.csv`، `SecureSDS.csv`، `Registry-Networks.csv`، `Registry-Persistence.csv`، `Registry-Services.csv`، `Registry-TaskCache.csv`، `Registry-BCD.csv`،
 `PCA.csv`،
 `CryptnetUrlCache.csv`،
+`ShellHistory.csv`،
 `Registry-SecuritySettings.csv`،
 `PrefetchTimeline.csv`، `Prefetch.csv`، `Registry-UserAssist.csv`، `Registry-AppCompat.csv`، `Registry-Office.csv`، `Registry-FeatureUsage.csv`، `Registry-AppHistory.csv`، `Registry-MRU.csv`، `Registry-SystemInfo.csv`، `Registry-RemoteAccess.csv`، `RemoteAccessLogs.csv`، `Registry-OpenSaveMRU.csv`، `Registry-InstalledPrograms.csv`، `Registry-BAM.csv`، `Registry-MuiCache.csv`، `Registry-ShellBags.csv`، `Registry-USB.csv`، `Registry-SecuritySettings.csv`، `Registry-AuditPolicy.csv`، `Registry-Dump.csv`،
 `DefenderHistory.csv`، و`DefenderLogs.csv`، و`DefenderQuarantine.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
@@ -690,3 +693,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## نصوص جلسات PowerShell { #powershell-transcripts }
 
 تُكتشف الملفات المسماة `PowerShell_transcript.*.txt` في أي مجلد وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. تُحفظ النتائج باسم `ShellHistory/PowerShellTranscripts.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). والأوقات هي الوقت المحلي للحاسوب دون إزاحة، لذا يتركها `-Z` كما كُتبت، ويحتاج `super-timeline` إلى `--assume-offset` لوضعها على الخط الزمني. أما الأوامر التي لا وقت بدء لها فتبقى في النتائج المحللة فقط. انظر [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md).
+
+## سجلات أوامر صدفات Unix وREPL { #unix-shell-and-repl-histories }
+
+تُكتشف `.bash_history` و`.sh_history` و`.zsh_history` و`.zhistory` و`.local\share\fish\fish_history` و`.python_history` و`.node_repl_history` في ملفات تعريف المستخدمين والخدمات والنظام، وفي المجلدات الرئيسية لتوزيعات WSL ‏(`rootfs\home\<user>` و`rootfs\root`، و`lxss\home\<user>` و`lxss\root` في إصدار WSL الأول)، وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. وتُستبعد الأسماء نفسها في المجلدات الأخرى. تُحفظ النتائج باسم `ShellHistory/ShellHistory.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). والأوقات بتوقيت UTC، لذا يعرضها `-Z` بإزاحته، وينشئ `super-timeline` حدثًا من كل إدخال له وقت. ومعظم الإدخالات لا وقت لها فتبقى في النتائج المحللة فقط. انظر [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md).

@@ -57,6 +57,10 @@ Juntei додає тести CLI, які порівнюють кожне пол�
 
 `parse-file powershell-transcript` читає ці файли самостійно. Транскрипти Windows PowerShell 5.1 від plaso англійською та німецькою мовами дають ті значення заголовка, команди й вивід, яких очікують тести plaso. Транскрипти, записані PowerShell 7.6.6 (інтерактивний сеанс із заголовками виклику, запуск `-Command`, мінімальний заголовок із дописаним сеансом, примусово завершений сеанс і транскрибування за політикою), читаються сеанс за сеансом.
 
+## Історії оболонок Unix і REPL { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` читає ці файли самостійно, дотримуючись коду кожної програми, яка їх записує й читає: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit і Node.js 22 та 24. Зразки bash, zsh і fish від plaso дають ті записи й часи, яких очікують тести plaso. bash, zsh, fish, ksh93, Python, libedit і Node.js записали історії для тестів, і кожна програма прочитала свій файл назад із тими самими командами й часом, що й Juntei: `history -r` (bash, з `HISTTIMEFORMAT`), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93), `read_history_file` (новий REPL Python), `read_history()` (libedit) і `setupHistory()` (Node.js 24). Окреме прочитання кожного тестового файлу засобами Python дає ті самі рядки — і в CSV, і в JSON.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) — це підтримуваний форк

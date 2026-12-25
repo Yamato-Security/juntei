@@ -379,7 +379,9 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -413,7 +415,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
 | `Registry` | सामान्य hive keys और values, recover किए गए records सहित |
 | `SecurityProducts` | Defender detection history; Defender quarantine metadata और वैकल्पिक रूप से extract किया गया content; security settings (Defender, UAC, credential protection, RDP, firewall, logging) |
-| `ShellHistory` | PowerShell PSReadLine कमांड इतिहास; फ़ाइल संशोधन समय मेटाडेटा है, कमांड निष्पादन समय नहीं होते |
+| `ShellHistory` | PowerShell PSReadLine कमांड इतिहास; फ़ाइल संशोधन समय मेटाडेटा है, कमांड निष्पादन समय नहीं होते; Unix शेल (Git Bash और WSL) और Python तथा Node.js प्रॉम्प्ट के इतिहास |
 | `SystemInformation` | नाम, Windows संस्करण, time zone, अंतिम shutdown, profiles, SIDs और audit policy; SRUM energy/capacity, identity maps और अज्ञात providers |
 
 श्रेणियाँ जाँच को व्यवस्थित करने में मदद करती हैं; वे किसी विशेष गतिविधि का प्रमाण नहीं हैं। उदाहरण के लिए,
@@ -431,6 +433,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` और
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
@@ -688,3 +691,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## PowerShell ट्रांसक्रिप्ट { #powershell-transcripts }
 
 `PowerShell_transcript.*.txt` नाम वाली फ़ाइलें किसी भी फ़ोल्डर में खोजी जाती हैं और VHDX/E01 स्टेजिंग में कॉपी होती हैं। परिणाम `ShellHistory/PowerShellTranscripts.csv` (या चुने प्रारूप के लिए `.json`/`.jsonl`) में सहेजे जाते हैं। समय कंप्यूटर का स्थानीय समय है, बिना ऑफ़सेट के, इसलिए `-Z` उन्हें वैसे ही छोड़ देता है जैसे वे लिखे गए थे, और उन्हें टाइमलाइन में सही जगह रखने के लिए `super-timeline` को `--assume-offset` चाहिए। बिना शुरुआती समय वाली कमांड केवल पार्स किए गए परिणामों में रहती हैं। [PowerShell ट्रांसक्रिप्ट](../artifacts/powershell-transcripts.md) देखें।
+
+## Unix शेल और REPL इतिहास { #unix-shell-and-repl-histories }
+
+`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` और `.node_repl_history` उपयोगकर्ता, सेवा और सिस्टम प्रोफ़ाइलों में और WSL डिस्ट्रीब्यूशन के होम फ़ोल्डरों (`rootfs\home\<user>` और `rootfs\root`, और पहली WSL रिलीज़ के `lxss\home\<user>` और `lxss\root`) में खोजी जाती हैं, और VHDX/E01 स्टेजिंग में कॉपी होती हैं। दूसरे फ़ोल्डरों में इन्हीं नामों वाली फ़ाइलें शामिल नहीं होतीं। परिणाम `ShellHistory/ShellHistory.csv` (या चुने प्रारूप के लिए `.json`/`.jsonl`) में सहेजे जाते हैं। समय UTC में हैं, इसलिए `-Z` उन्हें अपने ऑफ़सेट पर दिखाता है, और `super-timeline` समय वाली हर प्रविष्टि से एक इवेंट बनाता है। ज़्यादातर प्रविष्टियों का कोई समय नहीं होता, और वे केवल पार्स किए गए परिणामों में रहती हैं। [Unix शेल और REPL इतिहास](../artifacts/shell-history.md) देखें।

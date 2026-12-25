@@ -377,7 +377,9 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -411,7 +413,7 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 | `ProcessExecution` | Anwendungskompatibilität, BAM und DAM, FeatureUsage und angeheftete Elemente, MuiCache, Prefetch, Prefetch-Zeitleiste, SRUM-Anwendungs-/CPU-Aktivität, UserAssist, Windows-Zeitachse (`ActivitiesCache.db`) |
 | `Registry` | Allgemeine Hive-Schlüssel und -Werte, einschließlich wiederhergestellter Datensätze |
 | `SecurityProducts` | Defender-Erkennungsverlauf; Metadaten der Defender-Quarantäne und optional extrahierte Inhalte; Sicherheitseinstellungen (Defender, UAC, Schutz von Anmeldeinformationen, RDP, Firewall, Protokollierung) |
-| `ShellHistory` | PowerShell-PSReadLine-Befehlsverlauf; die Dateiänderungszeit ist Metadatum, Befehlsausführungszeiten fehlen |
+| `ShellHistory` | PowerShell-PSReadLine-Befehlsverlauf; die Dateiänderungszeit ist Metadatum, Befehlsausführungszeiten fehlen; die Verläufe von Unix-Shells (Git Bash und WSL) und der Eingabeaufforderungen von Python und Node.js |
 | `SystemInformation` | Namen, Windows-Version, Zeitzone, letztes Herunterfahren, Profile, SIDs und Überwachungsrichtlinie; SRUM-Energie/-Kapazität, Identitätszuordnungen und unbekannte Provider |
 
 Kategorien helfen bei der Organisation von Untersuchungen; sie beweisen keine bestimmte Aktivität. So
@@ -429,6 +431,7 @@ Die standardmäßigen CSV-Dateinamen sind `Registry-SAM.csv`, `LNK.csv`, `Recycl
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` und
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Aus der Registry abgeleitete Tabellen verwenden das Präfix `Registry-`, darunter
@@ -687,3 +690,7 @@ Die Ergebnisse werden als `ShellHistory/PowerShellHistory.csv` (oder je nach For
 ## PowerShell-Transkripte { #powershell-transcripts }
 
 Dateien namens `PowerShell_transcript.*.txt` werden in jedem Ordner gefunden und beim VHDX/E01-Staging kopiert. Die Ergebnisse werden als `ShellHistory/PowerShellTranscripts.csv` (oder je nach Format `.json`/`.jsonl`) gespeichert. Die Zeiten sind die Ortszeit des Computers ohne Offset, daher lässt `-Z` sie unverändert, und `super-timeline` benötigt `--assume-offset`, um sie einzuordnen. Befehle ohne Startzeit bleiben nur in den Parser-Ergebnissen. Siehe [PowerShell-Transkripte](../artifacts/powershell-transcripts.md).
+
+## Unix-Shell- und REPL-Verläufe { #unix-shell-and-repl-histories }
+
+`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` und `.node_repl_history` werden in Benutzer-, Dienst- und Systemprofilen sowie in den Home-Verzeichnissen von WSL-Distributionen gefunden (`rootfs\home\<user>` und `rootfs\root` sowie `lxss\home\<user>` und `lxss\root` der ersten WSL-Version) und beim VHDX/E01-Staging kopiert. Dieselben Namen in anderen Ordnern werden ausgelassen. Die Ergebnisse werden als `ShellHistory/ShellHistory.csv` (oder je nach Format `.json`/`.jsonl`) gespeichert. Die Zeiten sind UTC, daher zeigt `-Z` sie mit seinem Offset an, und `super-timeline` erzeugt aus jedem Eintrag mit Zeit ein Ereignis. Die meisten Einträge haben keine Zeit und bleiben nur in den Parser-Ergebnissen. Siehe [Unix-Shell- und REPL-Verlauf](../artifacts/shell-history.md).

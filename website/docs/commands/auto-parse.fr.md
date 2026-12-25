@@ -380,7 +380,9 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -414,7 +416,7 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 | `ProcessExecution` | Compatibilité des applications, BAM et DAM, FeatureUsage et éléments épinglés, MuiCache, Prefetch, chronologie Prefetch, activité des applications/du CPU SRUM, UserAssist, Chronologie Windows (`ActivitiesCache.db`) |
 | `Registry` | Clés et valeurs générales des ruches, y compris les enregistrements récupérés |
 | `SecurityProducts` | Historique des détections de Defender ; métadonnées de quarantaine de Defender et contenu extrait facultatif ; paramètres de sécurité (Defender, UAC, protection des identifiants, RDP, pare-feu, journalisation) |
-| `ShellHistory` | Historique des commandes PowerShell PSReadLine ; la date de modification du fichier est une métadonnée, sans dates d’exécution des commandes |
+| `ShellHistory` | Historique des commandes PowerShell PSReadLine ; la date de modification du fichier est une métadonnée, sans dates d’exécution des commandes ; historiques des shells Unix (Git Bash et WSL) et des invites de Python et de Node.js |
 | `SystemInformation` | Noms, version de Windows, fuseau horaire, dernier arrêt, profils, SID et stratégie d'audit ; énergie/capacité SRUM, tables de correspondance des identités et fournisseurs inconnus |
 
 Les catégories aident à organiser les investigations ; elles ne prouvent pas une activité particulière. Par exemple,
@@ -432,6 +434,7 @@ Les noms de fichiers CSV par défaut sont `Registry-SAM.csv`, `LNK.csv`, `Recycl
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` et
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Les tables issues du Registre utilisent le préfixe `Registry-`, notamment
@@ -689,3 +692,7 @@ Les résultats sont enregistrés dans `ShellHistory/PowerShellHistory.csv` (ou `
 ## Transcriptions PowerShell { #powershell-transcripts }
 
 Les fichiers nommés `PowerShell_transcript.*.txt` sont découverts dans n'importe quel dossier et copiés lors du staging VHDX/E01. Les résultats sont enregistrés dans `ShellHistory/PowerShellTranscripts.csv` (ou `.json`/`.jsonl` selon le format choisi). Les heures sont l'heure locale de l'ordinateur, sans décalage : `-Z` les laisse telles qu'elles sont écrites, et `super-timeline` a besoin de `--assume-offset` pour les placer. Les commandes sans heure de début restent uniquement dans les résultats de l'analyse. Voir [Transcriptions PowerShell](../artifacts/powershell-transcripts.md).
+
+## Historiques des shells Unix et des REPL { #unix-shell-and-repl-histories }
+
+Les fichiers `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` et `.node_repl_history` sont découverts dans les profils utilisateur, de service et système, ainsi que dans les dossiers personnels des distributions WSL (`rootfs\home\<user>` et `rootfs\root`, et, pour la première version de WSL, `lxss\home\<user>` et `lxss\root`), et copiés lors du staging VHDX/E01. Les mêmes noms dans d'autres dossiers sont ignorés. Les résultats sont enregistrés dans `ShellHistory/ShellHistory.csv` (ou `.json`/`.jsonl` selon le format choisi). Les heures sont en UTC : `-Z` les affiche avec son décalage, et `super-timeline` crée un événement pour chaque entrée datée. La plupart des entrées n'ont pas d'heure et restent uniquement dans les résultats de l'analyse. Voir [Historique des shells Unix et des REPL](../artifacts/shell-history.md).

@@ -60,6 +60,17 @@ expect. Transcripts PowerShell 7.6.6 wrote (interactive with invocation headers,
 a minimal header with an appended session, a killed session and policy transcription) are read
 session by session.
 
+## Unix shell and REPL histories
+
+`parse-file shell-history` reads the files itself, following the code of each program that writes
+and reads them: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit and Node.js 22 and 24. plaso's
+bash, zsh and fish samples give the entries and times plaso's tests expect. bash, zsh, fish, ksh93,
+Python, libedit and Node.js wrote histories for the tests, and each program read its file back
+with the same commands and times as Juntei: `history -r` (bash, with `HISTTIMEFORMAT`), `fc -R`
+(zsh), `history` (fish), `hist -l` (ksh93), `read_history_file` (Python's new REPL),
+`read_history()` (libedit) and `setupHistory()` (Node.js 24). A separate Python reading of every
+test file gives the same rows, CSV and JSON alike.
+
 ## Prefetch
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) is a maintained fork of

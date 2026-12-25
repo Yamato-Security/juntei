@@ -1,7 +1,7 @@
 # أوامر الملفات { #file-commands }
 
 يتعامل `parse-file` مع الملفات الخاصة بآثار رقمية محددة: Prefetch، والاختصارات، وJump Lists، وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI، وسجل اكتشافات
-Defender وسجلاته وحجره، وسجل PowerShell ونصوص جلساته، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect. تستخدم Jump Lists التلقائية حاوية ملف مركّب
+Defender وسجلاته وحجره، وسجل PowerShell ونصوص جلساته، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect، وسجلات أوامر صدفات Unix وموجّهات Python وNode.js. تستخدم Jump Lists التلقائية حاوية ملف مركّب
 (compound file)؛ بينما تستخدم Jump Lists المخصصة بنية ثنائية مختلفة. وكلتاهما تتبعان أمر الأثر
 الرقمي نفسه.
 
@@ -32,6 +32,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
   -h, --help  Print help
@@ -606,3 +607,43 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 سجل واحد لكل اتصال، وطلب جلسة، ومعرّف أو عنوان بعيد، ومصادقة، وعملية نقل ملف، وأمر، ونهاية جلسة، ولكل
 منها سطره كما كُتب، ووقته كما كُتب، والأساس الذي بُني عليه وقته بتوقيت UTC. راجع
 [سجلات أدوات الوصول عن بُعد](../artifacts/remote-access-logs.md).
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+سجل واحد لكل إدخال في سجل الأوامر، بترتيب الملف، مع المستخدم، وتوزيعة WSL، والوقت الذي كتبته الصدفة
+للإدخال (الطوابع الزمنية في bash، و`EXTENDED_HISTORY` في zsh، وfish)، بتوقيت UTC. ومعظم الإدخالات لا وقت
+لها. راجع [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md).

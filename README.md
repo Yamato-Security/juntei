@@ -195,6 +195,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | --- | --- |
 | **PowerShell history** (`PSReadLine\*_history.txt`) — Saved command lines with user, host, source line numbers and file modification time. Commands have no execution timestamps. | File |
 | **PowerShell transcripts** (`PowerShell_transcript.*.txt`) — Each session's user, computer, host application and process, its commands with their output, and with invocation headers each command's start time, in the computer's local time. | File |
+| **Unix shell, Python and Node.js histories** (`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history`) — The commands typed in Git Bash, WSL and other Unix shells and in the Python and Node.js REPLs, in user profiles and WSL home folders, with the user, the WSL distribution and the times bash, zsh and fish wrote. | File |
 
 ### Browser Activity
 

@@ -88,6 +88,9 @@ embedded in Juntei; consult each project for its license.
   Artifact Museum supplied public files.
 - **Plaso**'s PowerShell transcript parser and its English and German test transcripts were
   references for PowerShell transcripts, with the PowerShell source code that writes them.
+- **Plaso**'s bash, zsh and fish history parsers and their test files were references for shell
+  histories, with the source code of bash, zsh, fish, ksh93, CPython, libedit and Node.js, which
+  write and read them.
 - Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files and INFO2, with libyal's
   **dtformats** documentation of both formats.
 - Alexis Brignoni's **DLEAPP** supplied AnyDesk lab logs with their expected results and measured

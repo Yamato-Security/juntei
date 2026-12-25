@@ -83,6 +83,9 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   **Plaso** menjadi referensi untuk log Program Compatibility Assistant; DFIR Artifact Museum menyediakan
   berkas publik.
 - Parser transkrip PowerShell milik **Plaso** beserta transkrip uji berbahasa Inggris dan Jermannya menjadi referensi untuk transkrip PowerShell, bersama kode sumber PowerShell yang menulisnya.
+- Parser riwayat bash, zsh, dan fish milik **Plaso** beserta berkas ujinya menjadi referensi untuk riwayat
+  shell, bersama kode sumber bash, zsh, fish, ksh93, CPython, libedit, dan Node.js yang menulis dan
+  membacanya.
 - **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` dan INFO2 Recycle Bin, bersama
   dokumentasi kedua format tersebut dalam **dtformats** milik libyal.
 - **DLEAPP** milik Alexis Brignoni menyediakan log lab AnyDesk beserta hasil yang diharapkan serta encoding dan

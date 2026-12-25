@@ -381,7 +381,9 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -415,7 +417,7 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 | `ProcessExecution` | Application compatibility၊ BAM နှင့် DAM၊ FeatureUsage နှင့် pin များ၊ MuiCache၊ Prefetch၊ Prefetch timeline၊ SRUM application/CPU လှုပ်ရှားမှု၊ UserAssist၊ Windows အချိန်လိုင်း (`ActivitiesCache.db`) |
 | `Registry` | ပြန်လည်ရယူထားသော record များ အပါအဝင် ယေဘုယျ hive key များနှင့် value များ |
 | `SecurityProducts` | Defender detection history၊ Defender quarantine metadata နှင့် ရွေးချယ်နိုင်သော ထုတ်ယူထားသည့် အကြောင်းအရာ၊ လုံခြုံရေးဆက်တင်များ (Defender၊ UAC၊ credential ကာကွယ်မှု၊ RDP၊ firewall၊ logging) |
-| `ShellHistory` | PowerShell PSReadLine command မှတ်တမ်း။ ဖိုင်ပြင်ဆင်ချိန်သည် metadata သာဖြစ်ပြီး command လုပ်ဆောင်ချိန်များ မပါဝင်ပါ |
+| `ShellHistory` | PowerShell PSReadLine command မှတ်တမ်း။ ဖိုင်ပြင်ဆင်ချိန်သည် metadata သာဖြစ်ပြီး command လုပ်ဆောင်ချိန်များ မပါဝင်ပါ။ Unix shell များ (Git Bash နှင့် WSL) နှင့် Python၊ Node.js prompt များ၏ မှတ်တမ်းများ |
 | `SystemInformation` | အမည်များ၊ Windows ဗားရှင်း၊ time zone၊ နောက်ဆုံး shutdown၊ profile များ၊ SID များနှင့် audit policy၊ SRUM စွမ်းအင်/capacity၊ identity map များနှင့် မသိသော provider များ |
 
 အမျိုးအစားများသည် စုံစမ်းစစ်ဆေးမှုများကို စီစဉ်ရာတွင် ကူညီသော်လည်း သီးခြားလှုပ်ရှားမှုတစ်ခု၏ သက်သေ မဟုတ်ပါ။ ဥပမာ
@@ -433,6 +435,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` နှင့်
 `DefenderHistory.csv`၊ `DefenderLogs.csv`၊ `DefenderQuarantine.csv`၊ `WindowsSearch.csv`၊ `ActivitiesCache.csv` တို့ ဖြစ်ပါသည်။ Registry မှ ဆင်းသက်လာသော table များသည်
@@ -694,3 +697,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## PowerShell transcript ဖိုင်များ { #powershell-transcripts }
 
 `PowerShell_transcript.*.txt` အမည်ရှိ ဖိုင်များကို မည်သည့် folder တွင်မဆို ရှာဖွေပြီး VHDX/E01 staging လုပ်စဉ် ကူးယူသည်။ ရလဒ်များကို `ShellHistory/PowerShellTranscripts.csv` (သို့မဟုတ် ရွေးထားသည့်ပုံစံအလိုက် `.json`/`.jsonl`) အဖြစ် သိမ်းသည်။ အချိန်များသည် offset မပါသော ကွန်ပျူတာ၏ local time ဖြစ်သောကြောင့် `-Z` သည် ၎င်းတို့ကို ရေးထားသည့်အတိုင်း ထားပြီး `super-timeline` သည် ၎င်းတို့ကို အချိန်လိုင်းပေါ်တွင် နေရာချရန် `--assume-offset` လိုအပ်သည်။ စတင်ချိန် မပါသော command များသည် ခွဲခြမ်းစိတ်ဖြာထားသော ရလဒ်များတွင်သာ ကျန်သည်။ [PowerShell transcript ဖိုင်များ](../artifacts/powershell-transcripts.md) ကို ကြည့်ပါ။
+
+## Unix shell နှင့် REPL မှတ်တမ်းများ { #unix-shell-and-repl-histories }
+
+`.bash_history`၊ `.sh_history`၊ `.zsh_history`၊ `.zhistory`၊ `.local\share\fish\fish_history`၊ `.python_history` နှင့် `.node_repl_history` ဖိုင်များကို အသုံးပြုသူ၊ service နှင့် system profile များတွင်လည်းကောင်း၊ WSL distribution များ၏ home folder များ (`rootfs\home\<user>` နှင့် `rootfs\root`၊ ပထမဆုံး WSL release ၏ `lxss\home\<user>` နှင့် `lxss\root`) တွင်လည်းကောင်း ရှာဖွေပြီး VHDX/E01 staging လုပ်စဉ် ကူးယူသည်။ အခြား folder များရှိ တူညီသောအမည်ရှိ ဖိုင်များကို ချန်လှပ်သည်။ ရလဒ်များကို `ShellHistory/ShellHistory.csv` (သို့မဟုတ် ရွေးထားသည့်ပုံစံအလိုက် `.json`/`.jsonl`) အဖြစ် သိမ်းသည်။ အချိန်များသည် UTC ဖြစ်သောကြောင့် `-Z` သည် ၎င်းတို့ကို ၎င်း၏ offset ဖြင့် ပြသပြီး `super-timeline` သည် အချိန်ပါသော entry တစ်ခုစီမှ event တစ်ခုကို ဖန်တီးသည်။ entry အများစုတွင် အချိန် မပါသဖြင့် ခွဲခြမ်းစိတ်ဖြာထားသော ရလဒ်များတွင်သာ ကျန်သည်။ [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md) ကို ကြည့်ပါ။

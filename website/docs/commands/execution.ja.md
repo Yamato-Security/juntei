@@ -1,6 +1,6 @@
 # ファイルコマンド { #file-commands }
 
-`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、Jump Lists、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、および AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
+`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、Jump Lists、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ、および Unix シェルと、Python と Node.js のプロンプトの履歴) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
 
 Windows 11 22H2+ · [プログラム互換性アシスタントのログ](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
@@ -29,6 +29,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
   -h, --help  Print help
@@ -590,3 +591,41 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 ```
 
 接続、セッション要求、リモート ID またはアドレス、認証、ファイル転送、コマンド、セッションの終了ごとに 1 つのレコードを出力します。各レコードには、書かれているとおりの行と時刻、および UTC 時刻の根拠が含まれます。[リモートアクセスツールのログ](../artifacts/remote-access-logs.md) を参照してください。
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+履歴のエントリごとに 1 つのレコードをファイル内の順に出力します。各レコードには、ユーザー、WSL ディストリビューション、シェルがそのエントリについて書き込んだ時刻 (bash のタイムスタンプ、zsh の `EXTENDED_HISTORY`、fish) が UTC で含まれます。ほとんどのエントリには時刻がありません。[Unix シェルと REPL の履歴](../artifacts/shell-history.md) を参照してください。

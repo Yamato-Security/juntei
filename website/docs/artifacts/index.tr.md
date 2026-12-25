@@ -11,6 +11,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Hangi ilke bu bilgisayara bir başlangıç betiği dağıtmış olabilir? | [Grup İlkesi kayıt defteri durumu](group-policy.md#registry) | [Grup İlkesi dosyaları](group-policy.md#files), [Prefetch](prefetch.md) |
 | Hangi PowerShell komut satırları kaydedilmiş? | [PowerShell geçmişi](powershell-history.md) | PowerShell olay günlükleri, süreç telemetrisi, Prefetch |
 | Bir PowerShell oturumu ne çalıştırdı ve ne gösterdi? | [PowerShell transkriptleri](powershell-transcripts.md) | [PowerShell geçmişi](powershell-history.md), PowerShell olay günlükleri, süreç telemetrisi |
+| Git Bash'te, bir WSL dağıtımında veya Python ve Node.js istemlerinde neler yazıldı? | [Unix kabuğu ve REPL geçmişi](shell-history.md) | [PowerShell geçmişi](powershell-history.md), işlem oluşturma olayları, [Prefetch](prefetch.md), `$MFT` ve USN Günlüğü |
 | Bu yürütülebilir dosya çalıştı mı? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), olay günlükleri |
 | Bir kullanıcı Windows 11'de bir programı en son ne zaman başlattı ve program çöktü mü? | [Program Uyumluluk Yardımcısı Günlükleri](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Bu dosya hiç var oldu mu? | [Amcache](amcache.md), [$MFT](mft.md) | [USN Günlüğü](usn-journal.md), [$I30](i30.md), [Windows Search Dizini](windows-search.md), ShimCache |

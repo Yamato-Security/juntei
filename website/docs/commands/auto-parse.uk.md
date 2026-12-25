@@ -379,7 +379,9 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -413,7 +415,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
 | `Registry` | Загальні ключі та значення кущів, включно з відновленими записами |
 | `SecurityProducts` | Історія виявлень Defender; метадані карантину Defender і необов'язково вилучений вміст; параметри безпеки (Defender, UAC, захист облікових даних, RDP, брандмауер, журналювання) |
-| `ShellHistory` | Історія команд PowerShell PSReadLine; час зміни файлу є метаданими, часів виконання команд немає |
+| `ShellHistory` | Історія команд PowerShell PSReadLine; час зміни файлу є метаданими, часів виконання команд немає; історії оболонок Unix (Git Bash і WSL) та інтерактивних консолей Python і Node.js |
 | `SystemInformation` | Імена, версія Windows, часовий пояс, останнє завершення роботи, профілі, SID і політика аудиту; енергоспоживання/ємність SRUM, карти ідентичностей і невідомі провайдери |
 
 Категорії допомагають упорядкувати розслідування; вони не є доказом певної активності. Наприклад,
@@ -431,6 +433,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` і `ActivitiesCache.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
@@ -689,3 +692,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Транскрипти PowerShell { #powershell-transcripts }
 
 Файли з назвами `PowerShell_transcript.*.txt` знаходяться в будь-якій папці й копіюються під час підготовки VHDX/E01. Результати зберігаються як `ShellHistory/PowerShellTranscripts.csv` (або `.json`/`.jsonl` для вибраного формату). Час у них — місцевий час комп'ютера без зміщення, тому `-Z` залишає його таким, як записано, а `super-timeline` потребує `--assume-offset`, щоб розмістити його в хронології. Команди без часу початку залишаються лише в результатах розбору. Див. [Транскрипти PowerShell](../artifacts/powershell-transcripts.md).
+
+## Історії оболонок Unix і REPL { #unix-shell-and-repl-histories }
+
+Файли `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` і `.node_repl_history` знаходяться в профілях користувачів, службових і системних профілях, а також у домашніх папках дистрибутивів WSL (`rootfs\home\<user>` і `rootfs\root`, а в першому випуску WSL — `lxss\home\<user>` і `lxss\root`) і копіюються під час підготовки VHDX/E01. Файли з такими самими назвами в інших папках пропускаються. Результати зберігаються як `ShellHistory/ShellHistory.csv` (або `.json`/`.jsonl` для вибраного формату). Час у них — UTC, тому `-Z` показує його із заданим зміщенням, а `super-timeline` створює подію з кожного запису, що має час. Більшість записів часу не мають і залишаються лише в результатах розбору. Див. [Історія оболонок Unix і REPL](../artifacts/shell-history.md).

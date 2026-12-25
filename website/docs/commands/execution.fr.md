@@ -1,7 +1,7 @@
 # Commandes de fichiers { #file-commands }
 
 `parse-file` traite les fichiers propres à certains artefacts : Prefetch, raccourcis, Jump Lists, cache d'URL de CryptoAPI, historique des détections, journaux et quarantaine
-Defender, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, et journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
+Defender, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect, et historiques des shells Unix et des invites de Python et de Node.js. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
 disposition binaire différente. Les deux relèvent de la même commande d'artefact.
 
 Windows 11 22H2+ · [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -31,6 +31,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
   -h, --help  Print help
@@ -609,3 +610,43 @@ juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt"
 Un enregistrement par connexion, demande de session, ID ou adresse distante, authentification, transfert de fichier,
 commande et fin de session, chacun avec sa ligne telle qu'écrite, son heure telle qu'écrite et la base de son heure UTC. Voir
 [Journaux des outils d'accès à distance](../artifacts/remote-access-logs.md).
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+Un enregistrement par entrée d'historique, dans l'ordre du fichier, avec l'utilisateur, la distribution WSL et l'heure
+que le shell a écrite pour l'entrée (horodatages de bash, `EXTENDED_HISTORY` de zsh et fish), en UTC. La plupart des
+entrées n'ont pas d'heure. Voir [Historique des shells Unix et des REPL](../artifacts/shell-history.md).

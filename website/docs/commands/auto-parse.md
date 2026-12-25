@@ -407,7 +407,9 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -441,7 +443,7 @@ CSV keeps separate tables because each artifact has different columns:
 | `ProcessExecution` | Application compatibility, BAM and DAM, FeatureUsage and pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU activity, UserAssist, Windows Timeline (`ActivitiesCache.db`) |
 | `Registry` | General hive keys and values, including recovered records |
 | `SecurityProducts` | Defender detection history; Defender quarantine metadata and optional extracted content; security settings (Defender, UAC, credential protection, RDP, firewall, logging) |
-| `ShellHistory` | PowerShell PSReadLine command history; file modification time is metadata, with no command execution times |
+| `ShellHistory` | PowerShell PSReadLine command history; file modification time is metadata, with no command execution times; the histories of Unix shells (Git Bash and WSL) and of the Python and Node.js prompts |
 | `SystemInformation` | Names, Windows version, time zone, last shutdown, profiles, SIDs and audit policy; SRUM energy/capacity, identity maps and unknown providers |
 
 Categories help organize investigations; they are not proof of a particular activity. For example,
@@ -459,6 +461,7 @@ Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpC
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, and
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Registry-derived tables use the `Registry-` prefix, including
@@ -733,3 +736,14 @@ the selected format). The times are the computer's local time without an offset,
 them as written and `super-timeline` needs `--assume-offset` to place them. Commands without a
 start time stay in the parsed results only. See
 [PowerShell Transcripts](../artifacts/powershell-transcripts.md).
+
+## Unix shell and REPL histories
+
+`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`,
+`.python_history` and `.node_repl_history` are found in user, service and system profiles and in
+the home folders of WSL distributions (`rootfs\home\<user>` and `rootfs\root`, and the first WSL
+release's `lxss\home\<user>` and `lxss\root`), and copied during VHDX/E01 staging. The same names
+in other folders are left out. Results are saved as `ShellHistory/ShellHistory.csv` (or
+`.json`/`.jsonl` for the selected format). The times are UTC, so `-Z` shows them at its offset, and
+`super-timeline` makes an event of each entry with a time. Most entries have none and stay in the
+parsed results only. See [Unix Shell and REPL History](../artifacts/shell-history.md).

@@ -84,6 +84,9 @@ Juntei इसलिए अस्तित्व में है क्यों
   कराईं।
 - **Plaso** का PowerShell transcript parser और उसके English और German test transcripts, उन्हें लिखने वाले
   PowerShell source code के साथ, PowerShell ट्रांसक्रिप्ट के लिए संदर्भ रहे।
+- **Plaso** के bash, zsh और fish history parsers और उनकी test files shell histories के लिए संदर्भ रहे, साथ
+  में bash, zsh, fish, ksh93, CPython, libedit और Node.js का source code भी, जो इन histories को लिखते और
+  पढ़ते हैं।
 - Abel Cheung का **rifiuti2**, libyal के **dtformats** में दोनों formats के documentation के साथ,
   रीसायकल बिन की `$I` files और INFO2 के लिए संदर्भ रहा।
 - Alexis Brignoni के **DLEAPP** ने AnyDesk lab logs उनके अपेक्षित परिणामों और मापे गए encodings और clocks के

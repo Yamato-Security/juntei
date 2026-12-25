@@ -62,6 +62,10 @@ doğrular.
 
 `parse-file powershell-transcript` dosyaları kendisi okur. plaso'nun İngilizce ve Almanca Windows PowerShell 5.1 transkriptleri, plaso'nun testlerinin beklediği üst bilgi değerlerini, komutları ve çıktıyı verir. PowerShell 7.6.6'nın yazdığı transkriptler (çağrı üst bilgili etkileşimli bir oturum, bir `-Command` çalıştırması, eklenmiş bir oturumla birlikte minimal bir üst bilgi, sonlandırılmış bir oturum ve ilkeyle transkript oluşturma) oturum oturum okunur.
 
+## Unix kabuğu ve REPL geçmişleri { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` dosyaları, onları yazan ve okuyan her programın kodunu izleyerek kendisi okur: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit ile Node.js 22 ve 24. plaso'nun bash, zsh ve fish örnekleri, plaso'nun testlerinin beklediği girdileri ve zamanları verir. bash, zsh, fish, ksh93, Python, libedit ve Node.js testler için geçmiş dosyaları yazdı; her program kendi dosyasını geri okudu ve Juntei ile aynı komutları ve zamanları elde etti: `history -r` (bash, `HISTTIMEFORMAT` ile), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93), `read_history_file` (Python'un yeni REPL'i), `read_history()` (libedit) ve `setupHistory()` (Node.js 24). Her test dosyasını ayrıca Python ile okumak, CSV'de de JSON'da da aynı satırları verir.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser), ForensicRS'in

@@ -57,6 +57,10 @@ keluaran, bukan bahwa setiap transaksi yang tercatat merepresentasikan tindakan 
 
 `parse-file powershell-transcript` membaca berkas-berkas itu sendiri. Transkrip Windows PowerShell 5.1 milik plaso dalam bahasa Inggris dan Jerman menghasilkan nilai header, perintah, dan keluaran yang diharapkan oleh pengujian plaso. Transkrip yang ditulis PowerShell 7.6.6 (sesi interaktif dengan header pemanggilan, eksekusi `-Command`, header minimal dengan sesi yang ditambahkan, sesi yang prosesnya dimatikan, dan transkripsi melalui kebijakan) dibaca sesi demi sesi.
 
+## Riwayat shell Unix dan REPL { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` membaca berkas-berkas itu sendiri, mengikuti kode setiap program yang menulis dan membacanya: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit, serta Node.js 22 dan 24. Sampel bash, zsh, dan fish milik plaso menghasilkan entri dan waktu yang diharapkan oleh pengujian plaso. bash, zsh, fish, ksh93, Python, libedit, dan Node.js menulis riwayat untuk pengujian, dan setiap program membaca kembali berkasnya dengan perintah dan waktu yang sama seperti Juntei: `history -r` (bash, dengan `HISTTIMEFORMAT`), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93), `read_history_file` (REPL baru Python), `read_history()` (libedit), dan `setupHistory()` (Node.js 24). Pembacaan terpisah dengan Python atas setiap berkas uji menghasilkan baris yang sama, baik dalam CSV maupun JSON.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) adalah fork yang dikelola dari

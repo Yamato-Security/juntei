@@ -11,6 +11,7 @@
 | ما النهج الذي ربما وزّع برنامجًا نصيًا لبدء التشغيل على هذا الحاسوب؟ | [حالة نهج المجموعة في السجل](group-policy.md#registry) | [ملفات نهج المجموعة](group-policy.md#files), [Prefetch](prefetch.md) |
 | ما أسطر أوامر PowerShell التي حُفظت؟ | [سجل PowerShell](powershell-history.md) | سجلات أحداث PowerShell، بيانات مراقبة العمليات، Prefetch |
 | ما الذي شغّلته جلسة PowerShell، وما الذي عرضته؟ | [نصوص جلسات PowerShell](powershell-transcripts.md) | [سجل PowerShell](powershell-history.md)، سجلات أحداث PowerShell، بيانات مراقبة العمليات |
+| ما الذي كُتب في Git Bash، أو في توزيعة WSL، أو في موجّهات Python وNode.js؟ | [سجل أوامر صدفات Unix وREPL](shell-history.md) | [سجل PowerShell](powershell-history.md)، أحداث إنشاء العمليات، [Prefetch](prefetch.md)، `$MFT` ودفتر يومية USN |
 | هل شُغّل هذا الملف التنفيذي؟ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)، [SRUM](srum.md)، سجلات الأحداث |
 | متى شغّل المستخدم برنامجًا آخر مرة على Windows 11، وهل تعطّل؟ | [سجلات مساعد توافق البرامج](pca.md) | [Amcache](amcache.md)، [Prefetch](prefetch.md)، [BAM](bam.md) |
 | هل كان هذا الملف موجودًا في أي وقت؟ | [Amcache](amcache.md)، [$MFT](mft.md) | [دفتر يومية USN](usn-journal.md)، [$I30](i30.md)، [فهرس Windows Search](windows-search.md)، ShimCache |

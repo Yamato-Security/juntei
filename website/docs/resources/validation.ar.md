@@ -56,6 +56,10 @@ go-ntfs ‏(2,129 سجلًا)، وتتحقق من بيانات الإعادة/ا
 
 يقرأ `parse-file powershell-transcript` الملفات بنفسه. وتعطي نصوص جلسات Windows PowerShell 5.1 من plaso بالإنجليزية والألمانية قيم الترويسة والأوامر والإخراج التي تتوقعها اختبارات plaso. أما نصوص الجلسات التي كتبها PowerShell 7.6.6 (جلسة تفاعلية مع ترويسات الاستدعاء، وتشغيل باستخدام `-Command`، وترويسة مختصرة مع جلسة مُلحقة، وجلسة أُنهيت قسرًا، وتدوين بالنهج) فتُقرأ جلسةً جلسة.
 
+## سجلات أوامر صدفات Unix وREPL { #unix-shell-and-repl-histories }
+
+يقرأ `parse-file shell-history` الملفات بنفسه، متّبعًا شيفرة كل برنامج يكتبها ويقرؤها: bash 5.3 وzsh وfish وksh93 وCPython 3.14 وlibedit وNode.js 22 و24. وتعطي عينات bash وzsh وfish من plaso الإدخالات والأوقات التي تتوقعها اختبارات plaso. وكتب bash وzsh وfish وksh93 وPython وlibedit وNode.js سجلات أوامر للاختبارات، وقرأ كل برنامج ملفه فأعطى الأوامر والأوقات نفسها التي يعطيها Juntei: `history -r` ‏(bash، مع `HISTTIMEFORMAT`)، و`fc -R` ‏(zsh)، و`history` ‏(fish)، و`hist -l` ‏(ksh93)، و`read_history_file` (REPL الجديد في Python)، و`read_history()` ‏(libedit)، و`setupHistory()` ‏(Node.js 24). وتعطي قراءة مستقلة بلغة Python لكل ملف اختبار الصفوف نفسها، في CSV وJSON على السواء.
+
 ## Prefetch { #prefetch }
 
 يُعد [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) تفرّعًا مُصانًا من

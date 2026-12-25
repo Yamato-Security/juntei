@@ -192,6 +192,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | --- | --- |
 | **PowerShell 履歴** (`PSReadLine\*_history.txt`) — 保存されたコマンドラインとユーザー、ホスト、ソース行番号、ファイル更新時刻。コマンドの実行タイムスタンプはありません。 | File |
 | **PowerShell トランスクリプト** (`PowerShell_transcript.*.txt`) — セッションごとのユーザー、コンピューター、ホストアプリケーション、プロセスと、コマンドとその出力。呼び出しヘッダーがある場合は各コマンドの開始時刻も含みます。時刻はコンピューターのローカル時刻です。 | File |
+| **Unix シェル、Python、Node.js の履歴** (`.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history`) — Git Bash、WSL などの Unix シェルと Python・Node.js の REPL で入力されたコマンド。ユーザープロファイルと WSL のホームフォルダーから読み取り、ユーザー、WSL のディストリビューション、bash・zsh・fish が書き込んだ時刻も記録します。 | File |
 
 ### ブラウザの活動
 

@@ -1,0 +1,2 @@
+.exit
+2 + 2re('fs').readFileSync('/etc/hostname', 'utf8')

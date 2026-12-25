@@ -84,6 +84,9 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   Artifact Museum a fourni des fichiers publics.
 - Le parseur de transcriptions PowerShell de **Plaso** et ses transcriptions de test en anglais et en allemand ont
   servi de références pour les transcriptions PowerShell, avec le code source de PowerShell qui les écrit.
+- Les parseurs d'historique bash, zsh et fish de **Plaso** et leurs fichiers de test ont servi de références pour les
+  historiques de shell, avec le code source de bash, zsh, fish, ksh93, CPython, libedit et Node.js, qui les écrivent et
+  les lisent.
 - **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` et INFO2 de la Corbeille, avec la
   documentation **dtformats** de libyal sur ces deux formats.
 - **DLEAPP** d'Alexis Brignoni a fourni des journaux de laboratoire AnyDesk avec leurs résultats attendus, ainsi que des

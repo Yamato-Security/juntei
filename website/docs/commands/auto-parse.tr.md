@@ -385,7 +385,9 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── PowerShellHistory.csv
 │   │   ├── PowerShellHistory-logs.txt
 │   │   ├── PowerShellTranscripts.csv
-│   │   └── PowerShellTranscripts-logs.txt
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -419,7 +421,7 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 | `ProcessExecution` | Uygulama uyumluluğu, BAM ve DAM, FeatureUsage ve sabitlenmiş öğeler, MuiCache, Prefetch, Prefetch zaman çizelgesi, SRUM uygulama/CPU etkinliği, UserAssist, Windows Zaman Çizelgesi (`ActivitiesCache.db`) |
 | `Registry` | Kurtarılmış kayıtlar dahil genel kovan anahtarları ve değerleri |
 | `SecurityProducts` | Defender tespit geçmişi; Defender karantina meta verileri ve isteğe bağlı çıkarılmış içerik; güvenlik ayarları (Defender, UAC, kimlik bilgisi koruması, RDP, güvenlik duvarı, günlük kaydı) |
-| `ShellHistory` | PowerShell PSReadLine komut geçmişi; dosya değiştirme zamanı meta veridir, komut yürütme zamanları yoktur |
+| `ShellHistory` | PowerShell PSReadLine komut geçmişi; dosya değiştirme zamanı meta veridir, komut yürütme zamanları yoktur; Unix kabuklarının (Git Bash ve WSL) ve Python ile Node.js istemlerinin geçmişleri |
 | `SystemInformation` | Adlar, Windows sürümü, saat dilimi, son kapatma, profiller, SID'ler ve denetim ilkesi; SRUM enerji/kapasite, kimlik eşlemeleri ve bilinmeyen sağlayıcılar |
 
 Kategoriler incelemeleri düzenlemeye yardımcı olur; belirli bir etkinliğin kanıtı değildir. Örneğin,
@@ -438,6 +440,7 @@ Varsayılan CSV dosya adları şunlardır: `Registry-SAM.csv`, `LNK.csv`, `Recyc
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` ve `ActivitiesCache.csv`. Kayıt defterinden türetilen tablolar `Registry-` önekini kullanır; buna
@@ -705,3 +708,7 @@ Sonuçlar, olağan manifest ve ayrıştırıcı günlük kayıtlarıyla birlikte
 ## PowerShell transkriptleri { #powershell-transcripts }
 
 `PowerShell_transcript.*.txt` adlı dosyalar herhangi bir klasörde bulunur ve VHDX/E01 hazırlığı sırasında kopyalanır. Sonuçlar `ShellHistory/PowerShellTranscripts.csv` (veya seçilen biçime göre `.json`/`.jsonl`) olarak kaydedilir. Zamanlar bilgisayarın ofsetsiz yerel saatidir; bu nedenle `-Z` onları yazıldığı gibi bırakır ve `super-timeline` onları yerleştirmek için `--assume-offset` gerektirir. Başlangıç zamanı olmayan komutlar yalnızca ayrıştırılmış sonuçlarda kalır. Bkz. [PowerShell transkriptleri](../artifacts/powershell-transcripts.md).
+
+## Unix kabuğu ve REPL geçmişleri { #unix-shell-and-repl-histories }
+
+`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` ve `.node_repl_history` dosyaları kullanıcı, hizmet ve sistem profillerinde ve WSL dağıtımlarının ev klasörlerinde (`rootfs\home\<user>` ve `rootfs\root` ile ilk WSL sürümündeki `lxss\home\<user>` ve `lxss\root`) bulunur ve VHDX/E01 hazırlığı sırasında kopyalanır. Başka klasörlerdeki aynı adlı dosyalar dışarıda bırakılır. Sonuçlar `ShellHistory/ShellHistory.csv` (veya seçilen biçime göre `.json`/`.jsonl`) olarak kaydedilir. Zamanlar UTC'dir; bu nedenle `-Z` onları belirtilen ofsette gösterir ve `super-timeline` zamanı olan her girdiden bir olay oluşturur. Girdilerin çoğunun zamanı yoktur ve bunlar yalnızca ayrıştırılmış sonuçlarda kalır. Bkz. [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md).

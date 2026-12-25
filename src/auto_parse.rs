@@ -90,7 +90,7 @@ fn artifact_category(artifact: &str) -> &'static str {
         "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
             "SecurityProducts"
         }
-        "powershell-history" | "powershell-transcript" => "ShellHistory",
+        "powershell-history" | "powershell-transcript" | "shell-history" => "ShellHistory",
         "system-info" | "srum" => "SystemInformation",
         "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
         _ => unreachable!("unclassified auto-parse artifact: {artifact}"),
@@ -133,6 +133,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "persistence-hunter" => "PersistenceHunter",
         "powershell-history" => "PowerShellHistory",
         "powershell-transcript" => "PowerShellTranscripts",
+        "shell-history" => "ShellHistory",
         "pca" => "PCA",
         "cryptnet-url-cache" => "CryptnetUrlCache",
         "prefetch" => "Prefetch",
@@ -1748,6 +1749,12 @@ fn build_tasks(
             &[],
         );
         add(
+            "shell-history",
+            &["parse-file", "shell-history"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "rdp-cache",
             &["parse-file", "rdp-cache"],
             OutputShape::File,
@@ -2097,6 +2104,9 @@ impl InputInventory {
             }
             if crate::powershell_transcript::is_transcript_path(&path) {
                 found.add_size("powershell-transcript", size);
+            }
+            if crate::shell_history::is_history_path(&path) {
+                found.add_size("shell-history", size);
             }
             if crate::remote_access::is_log_path(&path) {
                 found.add_size("remote-access-logs", size);
@@ -3207,6 +3217,8 @@ mod tests {
             artifact_filename("powershell-transcript"),
             "PowerShellTranscripts"
         );
+        assert_eq!(artifact_category("shell-history"), "ShellHistory");
+        assert_eq!(artifact_filename("shell-history"), "ShellHistory");
         assert_eq!(artifact_category("remote-access-logs"), "LateralMovement");
         assert_eq!(artifact_filename("remote-access-logs"), "RemoteAccessLogs");
         assert_eq!(artifact_category("defender-logs"), "SecurityProducts");

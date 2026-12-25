@@ -800,6 +800,63 @@ pub(super) fn powershell_transcript(b: &mut Builder<'_, '_>) {
     b.named(&["Time"], label, role, false);
 }
 
+/// Unix shell and REPL histories (`parse-file shell-history`): each command at the time the shell
+/// wrote for it (bash's time stamp lines, zsh's EXTENDED_HISTORY start time, fish's `when`), in
+/// UTC, and a fish command run more than once also at its first run (`added_when`). A bash time
+/// stamp line without a command is an observation. A command without a time stays in the parsed
+/// input only.
+pub(super) fn shell_history(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Shell",
+        "EntryNumber",
+        "LineNumber",
+        "Offset",
+        "DurationSeconds",
+        "FirstRunTime",
+        "UserSource",
+        "Profile",
+        "Distribution",
+        "Paths",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.user = text(b.value, &["User"]);
+    b.path = text(b.value, &["Command"]);
+    b.id = format!("ShellHistory:{}:{}", text(b.value, &["Offset"]), b.source);
+    if b.path.is_empty() {
+        b.named(
+            &["Time"],
+            "Shell history time stamp without a command",
+            "observation",
+            true,
+        );
+        return;
+    }
+    let shell = match text(b.value, &["Shell"]).as_str() {
+        "" => "Shell".to_owned(),
+        shell => shell.to_owned(),
+    };
+    b.named(
+        &["Time"],
+        &format!("{shell} command (history)"),
+        "execution",
+        true,
+    );
+    b.named(
+        &["FirstRunTime"],
+        &format!("{shell} command first run (history)"),
+        "execution",
+        true,
+    );
+}
+
 /// Remote access tool logs (`parse-file remote-access`): each event at the time the tool wrote
 /// for it. A time written in UTC or with an offset is an RFC 3339 instant in the parsed output; a
 /// local time without an offset needs `--assume-offset`, and a time without a year (Splashtop's

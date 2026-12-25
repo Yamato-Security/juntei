@@ -127,6 +127,7 @@ pub const ARTIFACTS: &[&str] = &[
     "secure-sds",
     "security-settings",
     "services",
+    "shell-history",
     "shellbags",
     "shimcache",
     "srum",
@@ -1721,6 +1722,7 @@ fn build(
         // A history line has no time either: FileLastWriteTime is the file's, not a command's.
         "powershell-history" => {}
         "powershell-transcript" => activity::powershell_transcript(&mut b),
+        "shell-history" => activity::shell_history(&mut b),
         "pca" => activity::pca(&mut b),
         "cryptnet-url-cache" => activity::cryptnet_url_cache(&mut b),
         "remote-access-logs" => activity::remote_access_logs(&mut b),

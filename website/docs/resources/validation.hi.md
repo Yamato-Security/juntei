@@ -61,6 +61,16 @@ transcripts वही header values, commands और output देते है�
 गए session के साथ एक minimal header, kill किया गया session और नीति द्वारा transcription) session-दर-session
 पढ़े जाते हैं।
 
+## Unix शेल और REPL इतिहास { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` files को स्वयं पढ़ता है, और उन्हें लिखने व पढ़ने वाले हर program के code का अनुसरण
+करता है: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit और Node.js 22 और 24। plaso के bash, zsh और fish
+samples वही entries और समय देते हैं जिनकी plaso के tests अपेक्षा करते हैं। bash, zsh, fish, ksh93, Python,
+libedit और Node.js ने tests के लिए histories लिखीं, और हर program ने अपनी file वापस पढ़ी तो उसे वही commands
+और समय मिले जो Juntei को मिलते हैं: `history -r` (bash, `HISTTIMEFORMAT` के साथ), `fc -R` (zsh), `history`
+(fish), `hist -l` (ksh93), `read_history_file` (Python का नया REPL), `read_history()` (libedit) और
+`setupHistory()` (Node.js 24)। हर test file की एक अलग Python reading वही rows देती है, CSV और JSON दोनों में।
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser)
