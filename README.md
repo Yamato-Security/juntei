@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei currently supports 52 of the most popular Windows forensic artifacts and we continue to add more.
+Juntei currently supports 59 of the most popular Windows forensic artifacts and we continue to add more.
 
 Use `juntei auto-parse -d <EVIDENCE> -o <OUTPUT>` to discover multiple collected Windows systems
 and parse every supported artifact in parallel. It groups results by computer and artifact category,
@@ -159,6 +159,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | Artifact | Type |
 | --- | --- |
 | **Installed programs** (`SOFTWARE`, `NTUSER.DAT`) — Programs installed machine-wide and per user, Windows Installer products, App Paths, WSL distributions, and packaged apps, with install dates and key times. | Registry |
+| **Application history** (`NTUSER.DAT`) — Sysinternals tools a user ran, WinRAR, 7-Zip and WinZip archive and folder history, OneDrive accounts, Adobe recent files, and TeamViewer and CCleaner values. | Registry |
 
 ### Lateral Movement
 
@@ -175,17 +176,6 @@ for coverage reporting, resource limits, and interpreting matches.
 | Artifact | Type |
 | --- | --- |
 | **System information** (`SYSTEM`, `SOFTWARE`, `SAM`, `SECURITY`) — Computer and domain names, Windows version and install date, time zone and the local times it kept, last shutdown, last user, profiles, and SIDs. | Registry |
-
-### Applications
-
-| Artifact | Type |
-| --- | --- |
-| **Application history** (`NTUSER.DAT`) — Sysinternals tools a user ran, WinRAR, 7-Zip and WinZip archive and folder history, OneDrive accounts, Adobe recent files, and TeamViewer and CCleaner values. | Registry |
-
-### System Information
-
-| Artifact | Type |
-| --- | --- |
 | **Audit policy** (`SECURITY` `PolAdtEv`) — Which security events the system was set to log, per subcategory, and so which missing events say nothing. | Registry |
 | **Group Policy files** — Local policies, cached templates, registry settings, security templates, preferences and script registrations. | File |
 | **Group Policy registry state** — Machine and user links, policy lists, history, domain controllers and processing times. | Registry |

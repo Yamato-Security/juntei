@@ -8,7 +8,7 @@ den neuesten Änderungen ihrer `-wal`-Dateien, und schreibt nie in sie. Aus Brow
 gelöschte Einträge wieder her.
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -29,7 +29,7 @@ Options:
 Windows-Zeitachse (`ActivitiesCache.db`): Aktivitäten, ausstehende Uploads und wiederhergestellte gelöschte Zeilen
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -62,7 +62,7 @@ Siehe [Windows-Zeitachse](../artifacts/activities-cache.md).
 ## `parse-sqlite browser` { #parse-sqlite-browser }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -95,7 +95,7 @@ Siehe [Webbrowser](../artifacts/browser.md).
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

@@ -1,7 +1,7 @@
 # Perintah registry { #registry-commands }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -57,7 +57,7 @@ log secara eksplisit atau `--no-logs` untuk memeriksa hive utama tanpa pemutaran
 ## `parse-registry amcache` { #parse-registry-amcache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -96,7 +96,7 @@ Lihat [Amcache](../artifacts/amcache.md).
 ## `parse-registry bam` { #parse-registry-bam }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -133,7 +133,7 @@ Lihat [BAM / DAM](../artifacts/bam.md).
 [Status Kebijakan Grup di registri](../artifacts/group-policy.md#registry) — Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -169,7 +169,7 @@ juntei parse-registry group-policy -f SOFTWARE -t jsonl
 ## `parse-registry installed-programs` { #parse-registry-installed-programs }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -202,7 +202,7 @@ Pengguna dari hive pengguna berasal dari folder profilnya dan `ProfileList` sist
 ## `parse-registry muicache` { #parse-registry-muicache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -234,7 +234,7 @@ atau `SOFTWARE` (`ProfileList`) sistem. Lihat [MuiCache](../artifacts/muicache.m
 ## `parse-registry open-save-mru` { #parse-registry-open-save-mru }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -267,7 +267,7 @@ Setiap shell item list didekode dengan ys-lnk-parser dan digabungkan menjadi seb
 ## `parse-registry remote-access` { #parse-registry-remote-access }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -301,7 +301,7 @@ yang tersimpan dilaporkan keberadaannya, tidak pernah didekode. Lihat
 ## `parse-registry system-info` { #parse-registry-system-info }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -334,7 +334,7 @@ Lihat [Informasi sistem](../artifacts/system-info.md).
 ## `parse-registry mru` { #parse-registry-mru }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -369,7 +369,7 @@ Lihat [Daftar MRU](../artifacts/mru.md).
 ## `parse-registry app-history` { #parse-registry-app-history }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -402,7 +402,7 @@ TeamViewer, dan CCleaner. Lihat [Riwayat aplikasi](../artifacts/app-history.md).
 ## `parse-registry feature-usage` { #parse-registry-feature-usage }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -435,7 +435,7 @@ Membaca `FeatureUsage`, `RecentApps`, `Taskband`, dan `ProgramsCache`. Lihat
 ## `parse-registry security-settings` { #parse-registry-security-settings }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -470,7 +470,7 @@ Setiap pengaturan yang ditemukan menjadi catatan dengan nilai yang tersimpan dan
 ## `parse-registry office` { #parse-registry-office }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -521,7 +521,7 @@ Opsi lengkap dan semantik field tersedia di [Hive Registry](../artifacts/registr
 ## `parse-registry auditpol` { #parse-registry-auditpol }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -554,7 +554,7 @@ message ID-nya, serta peristiwa utamanya. Lihat [Kebijakan audit](../artifacts/a
 ## `parse-registry app-compat` { #parse-registry-app-compat }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -588,7 +588,7 @@ kustom. ShimCache ditangani oleh `parse-registry shimcache`. Lihat
 ## `parse-registry bcd` { #parse-registry-bcd }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -622,7 +622,7 @@ dan safe mode yang diresolusi melalui pewarisan. Lihat
 ## `parse-registry lsa-secrets` { #parse-registry-lsa-secrets }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -656,7 +656,7 @@ disebutkannya, kapan nilainya ditetapkan dan apakah nilai tersebut berisi data, 
 ## `parse-registry networks` { #parse-registry-networks }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -692,7 +692,7 @@ host, dan juga disimpan sebagaimana ditemukan. Lihat [Jaringan](../artifacts/net
 ## `parse-registry persistence` { #parse-registry-persistence }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -724,7 +724,7 @@ Display Settings:
 ## `parse-registry read` { #parse-registry-read }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -770,7 +770,7 @@ juntei parse-registry read -f NTUSER.DAT --recover-deleted -t jsonl | jq .
 ## `parse-registry recent-docs` { #parse-registry-recent-docs }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -799,7 +799,7 @@ Display Settings:
 ## `parse-registry sam` { #parse-registry-sam }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -831,7 +831,7 @@ Display Settings:
 ## `parse-registry services` { #parse-registry-services }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -864,7 +864,7 @@ Display Settings:
 ## `parse-registry shell-bags` { #parse-registry-shell-bags }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -896,7 +896,7 @@ Display Settings:
 ## `parse-registry shimcache` { #parse-registry-shimcache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -930,7 +930,7 @@ Lihat [ShimCache](../artifacts/shimcache.md).
 ## `parse-registry taskcache` { #parse-registry-taskcache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -962,7 +962,7 @@ Display Settings:
 ## `parse-registry usb` { #parse-registry-usb }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -994,7 +994,7 @@ Display Settings:
 ## `parse-registry user-assist` { #parse-registry-user-assist }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

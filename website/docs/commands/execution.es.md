@@ -7,7 +7,7 @@ estructura binaria diferente. Ambos pertenecen al mismo comando de artefacto.
 Windows 11 22H2+ · [Registros del Asistente para la compatibilidad de programas](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -41,7 +41,7 @@ Options:
 ## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -79,7 +79,7 @@ certificados, como un archivo obtenido con `certutil -urlcache`. Consulte [Crypt
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -113,7 +113,7 @@ Un registro por cada recurso de cada detección, incluidas las amenazas que Defe
 ## `parse-file defender-logs` { #parse-file-defender-logs }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -152,7 +152,7 @@ bloqueados, supervisión del comportamiento, exclusiones, y los inicios y las ve
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -189,7 +189,7 @@ el propietario, los permisos y el SDDL. Consulte [Cuarentena de Defender](../art
 [Archivos de directiva de grupo](../artifacts/group-policy.md#files) — Directivas locales, plantillas en caché, valores del Registro, plantillas de seguridad, preferencias y scripts configurados
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -257,7 +257,7 @@ Juntei omite el tráfico de IIS identificable como FTP, SMTP o NNTP. Como un ser
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -291,7 +291,7 @@ Consulte [Jump Lists](../artifacts/jump-lists.md).
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -325,7 +325,7 @@ Consulte [Accesos directos LNK](../artifacts/lnk.md).
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -364,7 +364,7 @@ las tareas, y, con `--properties`, cada propiedad tal como está almacenada. Con
 ## `parse-file pca` { #parse-file-pca }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -428,7 +428,7 @@ Sin `-o`, indique `-t` para escribir registros en stdout; sin ambas opciones, el
 ## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -466,7 +466,7 @@ escribió en la hora local del equipo. Un comando solo tiene hora con encabezado
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -502,7 +502,7 @@ Consulte [Prefetch](../artifacts/prefetch.md).
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -538,7 +538,7 @@ Consulte [Caché de mapas de bits de RDP](../artifacts/rdp-cache.md).
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -571,7 +571,7 @@ Consulte [Papelera de reciclaje](../artifacts/recycle-bin.md).
 ## `parse-file remote-access` { #parse-file-remote-access }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -612,7 +612,7 @@ Consulte [Registros de herramientas de acceso remoto](../artifacts/remote-access
 ## `parse-file shell-history` { #parse-file-shell-history }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -652,7 +652,7 @@ de las entradas no tienen hora. Consulte [Historial de shells Unix y REPL](../ar
 ## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

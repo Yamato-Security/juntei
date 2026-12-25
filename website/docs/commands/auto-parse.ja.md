@@ -457,7 +457,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## 使用法 { #usage }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

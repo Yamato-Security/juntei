@@ -95,7 +95,7 @@ en-tête marqué Clean Shutdown, pour les outils qui ne lisent que des bases de 
 données et les journaux sont uniquement lus, et la copie n'est jamais l'un d'eux, même avec `-C`.
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

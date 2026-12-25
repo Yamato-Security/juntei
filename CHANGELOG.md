@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 1.5.0 [2026/12/25] - Christmas Release
 
 **New Features:**
 
@@ -19,7 +19,11 @@
 
 **Removed:**
 
-- Remove support for Windows versions before Vista (XP, Server 2003, 2000 and NT 4.0). `parse-file recycle-bin` and `auto-parse` no longer read `INFO2` and `INFO` files in `RECYCLER` and `RECYCLED` folders, and `parse-file recycle-bin` loses `--code-page` and the `RecordIndex`, `Drive`, `RemovedFromBin`, `ShortPath` and `RecordOffset` fields. Hives, users and profiles are no longer looked for in `Documents and Settings`. `parse-registry muicache` reads only `UsrClass.dat`, `parse-registry mru` drops `ACMru` with `--list acmru` and the `Subkey` column, `parse-registry open-save-mru` drops `OpenSaveMRU` and `LastVisitedMRU`, and `parse-registry auditpol` reports a policy kept per category as an unsupported layout instead of decoding it and drops the `AuditingEnabled` column. `parse-registry shimcache` drops the `FileSize` and `LastUpdateTimeUTC` columns, which only the Windows XP cache format fills, and `super-timeline` their event. Prefetch version 17 is no longer named as Windows XP/2003, and `gpo-analysis` no longer reads security descriptors stored inline in `ntds.dit` databases from before Windows Server 2003. (@YamatoSecurity)
+- Remove support for Windows versions before Vista (XP, Server 2003, 2000 and NT 4.0). `parse-file recycle-bin` and `auto-parse` no longer read `INFO2` and `INFO` files in `RECYCLER` and `RECYCLED` folders, and `parse-file recycle-bin` loses `--code-page` and the `RecordIndex`, `Drive`, `RemovedFromBin`, `ShortPath` and `RecordOffset` fields. Hives, users and profiles are no longer looked for in `Documents and Settings`. `parse-registry muicache` reads only `UsrClass.dat`, `parse-registry mru` drops `ACMru` with `--list acmru` and the `Subkey` column, `parse-registry open-save-mru` drops `OpenSaveMRU` and `LastVisitedMRU`, and `parse-registry auditpol` reports a policy kept per category as an unsupported layout instead of decoding it and drops the `AuditingEnabled` column. `parse-registry shimcache` drops the `FileSize` and `LastUpdateTimeUTC` columns, which only the Windows XP cache format fills, and `super-timeline` their event. Prefetch version 17 is no longer named as Windows XP/2003, and `gpo-analysis` no longer reads security descriptors stored inline in `ntds.dit` databases from before Windows Server 2003. (#276) (@YamatoSecurity)
+
+**Dependencies:**
+
+- Update quick-xml to 0.43, the other compatible Rust crates and the third-party notices.
 
 ## 1.4.0 [2026/12/19] - Arashi Release
 
