@@ -16,6 +16,15 @@ Apache-2.0-Fork von
 [Ausgabedokumentation](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 definiert jedes Feld zu ausführbaren Dateien, Geräten, Befunden und Zusammenfassungen.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` liest die Dateien selbst und folgt dabei den Strukturen, die Microsoft in
+`wincrypt.h` dokumentiert. Keine öffentliche Sammlung enthält diese Dateien, daher verwenden die Tests synthetische
+Caches. Der [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) von AbdulRhman
+Alfaifi liest aus jedem Eintrag, den er lesen kann, dieselben Werte für URL, letzte Synchronisierungszeit,
+Last-Modified-Zeit, Inhaltsgröße, ETag und Content-MD5. Das Layout wurde außerdem an realen, nicht öffentlichen
+Caches überprüft.
+
 ## Master File Table { #master-file-table }
 
 Das Crate mft von [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ist ein gepflegter Fork des Crates
@@ -44,11 +53,35 @@ stimmten Feld für Feld mit JSONL überein, und die Exporte von `auto-parse` pro
 Die Quellbeweise werden nicht mit dem Repository verteilt. Diese Prüfungen bestätigen die Konsistenz der Ausgabe,
 nicht, dass jede protokollierte Transaktion eine abgeschlossene Benutzeraktion darstellt.
 
+## PowerShell-Transkripte { #powershell-transcripts }
+
+`parse-file powershell-transcript` liest die Dateien selbst. Die Transkripte von Windows PowerShell 5.1 aus plaso, auf
+Englisch und auf Deutsch, ergeben die Header-Werte, Befehle und Ausgaben, die die Tests von plaso erwarten. Transkripte,
+die PowerShell 7.6.6 geschrieben hat (interaktiv mit Aufrufheadern, ein Lauf mit `-Command`, ein minimaler Header mit
+einer angehängten Sitzung, eine Sitzung, deren Prozess beendet wurde, und Transkription per Richtlinie), werden Sitzung
+für Sitzung gelesen.
+
+## Unix-Shell- und REPL-Verläufe { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` liest die Dateien selbst und folgt dabei dem Code jedes Programms, das sie schreibt und
+liest: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit sowie Node.js 22 und 24. Die bash-, zsh- und fish-Beispiele von
+plaso ergeben die Einträge und Zeiten, die die Tests von plaso erwarten. bash, zsh, fish, ksh93, Python, libedit und
+Node.js haben Verläufe für die Tests geschrieben, und jedes Programm hat seine Datei mit denselben Befehlen und Zeiten
+wie Juntei zurückgelesen: `history -r` (bash, mit `HISTTIMEFORMAT`), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93),
+`read_history_file` (die neue REPL von Python), `read_history()` (libedit) und `setupHistory()` (Node.js 24). Ein
+unabhängiges Einlesen jeder Testdatei mit Python ergibt dieselben Datensätze, in CSV wie in JSON.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) ist ein gepflegter Fork von
 [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) von ForensicRS. Seine dekodierte Ausgabe wurde
 mit [libscca](https://github.com/libyal/libscca) verglichen, der unabhängigen Prefetch-Implementierung von libyal.
+
+## Protokolle des Programmkompatibilitäts-Assistenten { #program-compatibility-assistant-logs }
+
+`parse-file pca` liest die Dateien selbst. Bei den Windows-11-22H2-Dateien aus dem DFIRArtifactMuseum stimmen alle
+231 Zeilen des [PCAParser](https://github.com/AndrewRathbun/PCAParser) von Andrew Rathbun Feld für Feld überein, und
+die Testdateien von plaso ergeben die Werte, die die PCA-Parser von plaso erwarten.
 
 ## USN-Journal { #usn-journal }
 
@@ -216,16 +249,11 @@ die keine Jump List war), wurden von Juntei entweder dekodiert oder ausdrücklic
 ## Papierkorb { #recycle-bin }
 
 `parse-file recycle-bin` ist Junteis eigener Parser. Bei den öffentlichen Beispieldateien von
-[rifiuti2](https://github.com/abelcheung/rifiuti2) hatte jeder Datensatz, den rifiuti2 liest, denselben Index, dieselbe
-Löschzeit (sekundengenau, wie rifiuti2 sie anzeigt), denselben Entfernungsstatus, dieselbe Größe und denselben Pfad:
-92 Datensätze, davon 67 in elf INFO2-Dateien von Windows 95 bis Server 2003 und 25 in drei Ordnern mit `$I`-Dateien
-von Windows Vista und Windows 10. Die ANSI-Pfade in INFO2 stimmten in den Codepages überein, die die eigenen Tests von
-rifiuti2 verwenden. Juntei liest auch, was rifiuti2 ablehnt: einen Ordner, der beide `$I`-Versionen mischt, einen
-`$I`-Header ohne Pfad und abgeschnittene Datensätze, jeweils mit gemeldeter Beschädigung. Die `$I`- und INFO2-Dateien
-der Testdaten von Plaso liefern die Zeiten, Größen, Pfade, Indizes und Laufwerke, die die Tests von Plaso erwarten. Auf
-dem öffentlichen Datenträgerabbild M57-Jean von Digital Corpora (Windows XP), gelesen mit `auto-parse --e01`, stimmt
-der INFO2-Datensatz mit rifiuti2 überein, und die daneben liegende Papierkorbdatei `Dc1.jpg` trägt den Namen, den
-Juntei ihr gibt.
+[rifiuti2](https://github.com/abelcheung/rifiuti2) hatte jeder Datensatz, den rifiuti2 liest, dieselbe Löschzeit
+(sekundengenau, wie rifiuti2 sie anzeigt), dieselbe Größe und denselben Pfad: 25 Datensätze in drei Ordnern mit
+`$I`-Dateien von Windows Vista und Windows 10. Juntei liest auch, was rifiuti2 ablehnt: einen Ordner, der beide
+`$I`-Versionen mischt, einen `$I`-Header ohne Pfad und abgeschnittene Datensätze, jeweils mit gemeldeter Beschädigung.
+Die `$I`-Dateien der Testdaten von Plaso liefern die Zeiten, Größen und Pfade, die die Tests von Plaso erwarten.
 
 ## RDP-Bitmap-Cache { #rdp-bitmap-cache }
 
@@ -261,6 +289,59 @@ gepflegter Fork des Crates
 [defender](https://github.com/Sootmark/defender) von Sootmark. Ein Quarantäneordner, den die Testwerkzeuge des Parsers im Defender-Format
 geschrieben haben, wird vom unabhängigen Quarantäne-Reader von
 `dissect.target` übereinstimmend dekodiert.
+
+## Microsoft-Defender-Schutzprotokolle { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` liest die Protokolle mit `read_mplog` desselben Parsers. Bei den drei öffentlichen
+Schutzprotokollen des DFIRArtifactMuseum liest der Parser jede Zeile, die
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) von Intrinsec liest, und dazu die Einträge, die dieser
+auslässt. Die Tests von Juntei zählen die Einträge jeder Art im eigenen Text der Protokolle und prüfen, dass jeder
+Wert, den der Parser liest, in einer Spalte oder in `Details` steht.
+
+## Protokolle von Fernzugriffstools { #remote-access-tool-logs }
+
+`parse-file remote-access` liest die Textprotokolle der Tools selbst. AnyDesk 9.8.3 unter Windows 11 und
+AnyDesk 8.1.0 unter Ubuntu aus den Labordaten von DLEAPP lieferten jede Verbindungszeile, jede Übertragungszeile und jedes
+Trace-Ereignis, das DLEAPP erwartet, in denselben Zeilen und mit denselben Zeiten; nur zwei Befehlszeilen weichen ab, um das
+nachgestellte Leerzeichen, das Juntei entfernt. Die Verbindungslisten von TeamViewer 15.50.5 aus den Testdateien von plaso
+ergaben die Werte von plaso, und sein Protokoll ergab die 1.013 Einträge von plaso; mit dem Offset seiner `Start:`-Zeilen
+umgerechnet, stimmt die Sitzung im Protokoll mit Beginn und Ende der eingehenden Verbindung überein. Die Tests gleichen
+außerdem die Verbindungsliste von AnyDesk für dieselben Anfragen mit seinen Traces ab. Echte Dateien von Atera oder
+ScreenConnect mit passender Lizenz wurden nicht gefunden: Ihre Tests verwenden Dateien, die aus den von Synacktiv,
+JPCERT/CC und Trend Micro veröffentlichten Zeilen (Atera) bzw. im Einstellungsformat von .NET (ScreenConnect)
+geschrieben wurden.
+
+## Dateien geplanter Aufgaben { #scheduled-task-files }
+
+`parse-file scheduled-tasks` liest das XML selbst und folgt dabei dem Schema der Aufgabenplanung von Microsoft. Ein
+für den Vergleich geschriebenes, unabhängiges Einlesen mit ElementTree von Python findet in allen 204 Aufgabendateien
+der Rechner mit Windows 10 und Windows Server 2022 aus dem DFIR Artifact Museum dieselben Werte für
+Registrierungsangaben, Einstellungen, Trigger (mit dem Zeitbezug jeder Grenze), Prinzipal und Aktionen, insgesamt
+5.976 Felder, und die CSV-Ausgabe enthält dieselben Werte wie die JSONL-Ausgabe. Die synthetischen Testdateien decken
+jeden Trigger- und Aktionstyp, jede Einstellung, UTF-16 in beiden Bytereihenfolgen, UTF-8, Padding, unbekannte
+Elemente und beschädigte Dateien ab; ElementTree lehnt die beschädigten Dateien ab, daher prüfen die Tests, was Juntei
+aus ihnen behält.
+
+`.job`-Dateien der Aufgabenplanung 1.0 werden nach Abschnitt 2.4 von
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+von Microsoft gelesen, mit dem Parser `winjob` von plaso als zweiter Referenz. Ein für den Vergleich allein anhand der
+Spezifikation geschriebenes, unabhängiges Einlesen mit dem Modul `struct` von Python liest jedes Feld des Abschnitts
+fester Länge, die letzte Ausführungszeit, die Zeichenfolgen, die Benutzerdaten und reservierten Daten, jeden
+Triggerwert (mit den Tagen, Wochen und Monaten jedes Triggertyps) und die Job-Signatur. Die `SCHED_*`-Namen entnimmt es
+der Liste der Fehler- und Erfolgskonstanten der Aufgabenplanung von Microsoft, die dieselben 43 Namen enthält wie die
+Tabelle von Juntei. In der Windows-7-Testdatei `wintask.job` von plaso und den 17 synthetischen Dateien mit
+`.job`-Inhalt findet es in allen 3.181 Feldern dieselben Werte, und die CSV-Ausgabe enthält dieselben Werte wie die
+JSONL-Ausgabe (792 Zellen). `wintask.job` ergibt außerdem die Werte, die die Tests von plaso erwarten: die letzte
+Ausführung am 2013-08-24 12:42:00.112, einen täglichen Trigger ab 2013-07-12 15:42 ohne Enddatum, das Programm, die
+Parameter und den Autor `Brian`. Die synthetischen Dateien decken die Produktversionen von Windows Vista, 7,
+8, 8.1 und 10, jedes Feld und jeden Triggertyp, die Statuscodes, die Job-Signatur, unbekannte Versionen und Werte,
+Offsets außerhalb der Datei, Zeichenfolgen, die länger als die Datei sind, Triggeranzahlen, die die Größe der Datei
+übersteigen, 300 Trigger und abgeschnittene Dateien ab. Bei 3.000 Kopien dieser Dateien, in denen zufällige Bytes
+geändert, eingefügt oder abgeschnitten wurden, stimmen beide Lesarten in allen 280.413 Feldern der 2.952 Kopien
+überein, die noch eine Aufgabe enthalten, und Juntei liest jede Kopie, ohne abzubrechen. Juntei liest das Feld, das die
+Spezifikation als Größe des Trigger-Arrays bezeichnet, als Anzahl der Trigger, so wie Windows es schreibt und plaso es
+liest. Weitere öffentliche `.job`-Dateien unter einer kompatiblen Lizenz wurden nicht gefunden (das DFIR Artifact
+Museum enthält nur Aufgaben-XML).
 
 ## Aus der Registry abgeleitete Artefakte { #registry-derived-artifacts }
 

@@ -8,9 +8,8 @@ okur (`FileDescription`; örneğin `cmd.exe` için "Windows Command Processor") 
 Önbellek, programın tam yoluyla anahtarlanır:
 
 - **Windows 8 ve sonrası:** program başına iki değer, `<path>.FriendlyAppName` ve
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista ve 7:** program başına bir değer, kolay anlaşılır adı tutan `<path>`.
-- **Windows XP:** aynı biçim, `NTUSER.DAT` içinde.
 
 MuiCache, çıkarılabilir sürücülerdeki, ağ paylaşımlarındaki ve artık var olmayan klasörlerdeki programlar da
 dahil olmak üzere bir kullanıcının kabuk oturumu için program yürütme ipuçları sağlayabilir; bunları dosyanın
@@ -25,17 +24,14 @@ işlemin hangi hesap olarak çalıştığını belirlemez. MuiCache program baş
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID` (önbelleğe alınmış dizelerin dili) bir program değildir ve dışarıda bırakılır. `@<file>,-<number>`
 (`@shell32.dll,-22019`) biçiminde adlandırılan değerler, kabuğun kendi menüleri ve dosya türleri için önbelleğe aldığı
-kaynak dizeleridir, program değildir; bunlar dışarıda bırakılır ve özette sayılır. Windows Vista
-ve sonrasında `NTUSER.DAT` içinde MuiCache bulunmaz.
+kaynak dizeleridir, program değildir; bunlar dışarıda bırakılır ve özette sayılır. `NTUSER.DAT`
+içinde MuiCache bulunmaz.
 
-Her profil için `UsrClass.dat` (ve `NTUSER.DAT`) kovanlarını işlem günlükleriyle birlikte, ana bilgisayar ve kullanıcı adları
+Her profil için `UsrClass.dat` kovanını işlem günlükleriyle birlikte, ana bilgisayar ve kullanıcı adları
 için de sistemin `SYSTEM` ve `SOFTWARE` kovanlarını toplayın.
 
 ## Analist için uyarılar { #analyst-cautions }
@@ -68,8 +64,8 @@ için de sistemin `SYSTEM` ve `SOFTWARE` kovanlarını toplayın.
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -96,10 +92,10 @@ kontrol edilir.
 | Alan | Yorumlama |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Ana bilgisayar, profil klasörünün adı, kullanıcının SID'i (bir `UsrClass.dat` kovanının kök anahtarı bunu adlandırır; aksi hâlde sistemin `ProfileList` verisi) ve kovan. |
-| `HiveType` | `UsrClass.dat` veya `NTUSER.DAT`. |
-| `Path` | Programın yolu: `.FriendlyAppName` veya `.AppCompany` olmadan değerin adı. |
+| `HiveType` | `UsrClass.dat`. |
+| `Path` | Programın yolu: `.FriendlyAppName` veya `.ApplicationCompany` olmadan değerin adı. |
 | `FriendlyAppName` | `<path>.FriendlyAppName` veya `<path>` değerinden programın açıklaması. |
-| `AppCompany` | `<path>.AppCompany` değerinden programın şirketi (Windows 8 ve sonrası). |
+| `AppCompany` | `<path>.ApplicationCompany` değerinden programın şirketi (Windows 8 ve sonrası). |
 | `KeyPath`, `KeyLastWrittenUTC` | MuiCache anahtarı ve son yazılma zamanı: programlarından herhangi birindeki en son değişiklik. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Kodu düzgün çözülen metin olmadığında değerin baytları (onaltılık). |
 | `TransactionLogStatus`, `LogsApplied` | Kayıt defteri kurtarma bağlamı: günlükler programın değerlerinden birini yazdığında `replayed`. |

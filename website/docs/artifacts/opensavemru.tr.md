@@ -11,11 +11,9 @@ Bir program ortak Aç veya Farklı Kaydet iletişim kutusunu gösterdiğinde, Wi
 - **iletişim kutusunu hangi programın kullandığı ve hangi klasörde olduğu:** `LastVisitedPidlMRU`
   (ve eski iletişim kutularını kullanan programlar için `LastVisitedPidlMRULegacy`);
 - **iletişim kutusunu gösteren programlar:** `CIDSizeMRU` (program başına iletişim kutusunun boyutu)
-  ve `FirstFolder` (bir programın yolu ve bir klasör);
-- Windows 2000 ve XP'de `OpenSaveMRU` (uzantı başına yollar) ve `LastVisitedMRU` (programlar ve
-  klasörleri, yol olarak).
+  ve `FirstFolder` (bir programın yolu ve bir klasör).
 
-Windows Vista'dan bu yana dosyalar ve klasörler, bir kısayolun hedefiyle aynı yapılar olan shell item
+Dosyalar ve klasörler, bir kısayolun hedefiyle aynı yapılar olan shell item
 listeleridir: her öğe yolun bir parçasıdır (Bu Bilgisayar, bir sürücü, bir klasör, dosya) ve bir dosya
 veya klasör öğesi kendi zamanlarını ve NTFS dosya başvurusunu taşıyabilir.
 
@@ -34,8 +32,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 Her profil için `NTUSER.DAT` dosyasını işlem günlükleriyle birlikte toplayın.
@@ -99,10 +95,10 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
 | Alan | Yorumlama |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Ana bilgisayar, profil sahibi (yoldan veya kabuk klasörlerinden), sistemin `ProfileList` kaydından gelen SID ve kovan. |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` veya `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` veya `FirstFolder`. |
 | `Extension` | Uzantının alt anahtarı (`docx`, `*`); diğer listeler için boş. |
 | `MRU-Position`, `IsMostRecent` | Anahtarın listesindeki yer (0 en yenisidir); liste değeri adlandırmadığında boş. |
-| `ValueName` | Değerin numarası (`MRUListEx`) veya harfi (`MRUList`). |
+| `ValueName` | Değerin numarası (`MRUListEx`). |
 | `Program` | İletişim kutusunu gösteren program. |
 | `Path` | Dosya veya klasör: shell item adlarının birleşimi ya da metin olarak saklanan yol. |
 | `ItemType` | Son shell item'ın türü: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

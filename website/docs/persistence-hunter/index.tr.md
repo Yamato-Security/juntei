@@ -458,7 +458,7 @@ Bu ayarlar, önyükleme, oturum açma veya masaüstü başlatma sırasında bir 
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**Nasıl incelenir:** Bu öncelikle Vista öncesi sistemlerle ilgilidir. Daha yeni bir sistemde kalmış bir anahtar, etkili bir oturum açma uzantısının kanıtı değildir; kaynak sürümü ve başvurulan DLL'leri inceleyin.
+**Nasıl incelenir:** Windows Vista ve sonrası `GinaDLL` değerini yok sayar; bu nedenle bir değer, etkili bir oturum açma uzantısı değil, bir kalıntı veya kimlik bilgisi yakalama girişimidir. Başvurulan DLL'leri ve değerin ne zaman yazıldığını inceleyin.
 
 **Daha fazla ayrıntı:** [Microsoft belgeleri](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 

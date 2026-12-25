@@ -69,6 +69,9 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - **wddh-parser** d'Orange Cyberdefense a décrit le format de l'historique des détections de Defender, et ses échantillons
   sont fournis avec les valeurs que WMI a renvoyées pour eux. Le parseur `windefender_history` de Plaso et l'artefact
   `Windows.Applications.DefenderHistory` de Velociraptor ont servi de références indépendantes.
+- Le **mplog_parser** d'Intrinsec a servi de référence pour les journaux de protection de Defender, avec les
+  descriptions de leurs entrées par **CrowdStrike** et **artefacts.help** ; le DFIR Artifact Museum a fourni des
+  journaux publics.
 - **Plaso**, **Chainsaw** et **Velociraptor** ont fourni des comparaisons de parseurs, des preuves de test ou
   des comportements de référence orientés collecte pour plusieurs artefacts.
 - **Hindsight** d'Obsidian Forensics et les définitions **SQLiteHunter** de Velocidex ont servi de références pour
@@ -77,8 +80,31 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   le plugin activitiescache de **dissect.target** ont servi de références pour la base de données de la
   Chronologie Windows, avec Plaso et dissect.database comme lectures indépendantes ; le DFIR Artifact Museum a
   fourni ses bases de données de test publiques.
-- **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` et INFO2 de la Corbeille, avec la
-  documentation **dtformats** de libyal sur ces deux formats.
+- Le **CryptnetURLCacheParser** d'AbdulRhman Alfaifi et la documentation de Microsoft sur les structures du cache
+  d'URL de `wincrypt.h` ont servi de références pour CryptnetUrlCache.
+- L'article d'Andrew Rathbun sur AboutDFIR et son **PCAParser**, les recherches de **Sygnia** et les parseurs PCA
+  de **Plaso** ont servi de références pour les journaux de l'Assistant Compatibilité des programmes ; le DFIR
+  Artifact Museum a fourni des fichiers publics.
+- Le parseur de transcriptions PowerShell de **Plaso** et ses transcriptions de test en anglais et en allemand ont
+  servi de références pour les transcriptions PowerShell, avec le code source de PowerShell qui les écrit.
+- Les parseurs d'historique bash, zsh et fish de **Plaso** et leurs fichiers de test ont servi de références pour les
+  historiques de shell, avec le code source de bash, zsh, fish, ksh93, CPython, libedit et Node.js, qui les écrivent et
+  les lisent.
+- Le schéma du Planificateur de tâches de Microsoft a servi de référence pour les fichiers des tâches planifiées ;
+  le DFIR Artifact Museum a fourni des fichiers de tâches publics de Windows 10 et de Windows Server 2022. Le format
+  de fichier .JOB de
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  de Microsoft a servi de référence pour les fichiers `.job` du Planificateur de tâches 1.0, avec le parseur `winjob`
+  de **Plaso** comme seconde référence ; le fichier de test `wintask.job` de Plaso figure dans les tests de Juntei.
+- **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` de la Corbeille, avec la
+  documentation **dtformats** de libyal sur ce format.
+- **DLEAPP** d'Alexis Brignoni a fourni des journaux de laboratoire AnyDesk avec leurs résultats attendus, ainsi que des
+  mesures des encodages et des horloges. Les parseurs TeamViewer et les fichiers de test de **Plaso**, l'article
+  *Legitimate RATs* de Synacktiv, avec les extraits de ses journaux de laboratoire dans le DFIR Artifact Museum, et les
+  plugins d'accès à distance de **dissect.target** de Fox-IT ont servi de références pour les journaux d'AnyDesk, de
+  TeamViewer, de Splashtop et de RustDesk. L'analyse de JPCERT/CC et de Trend Micro présentée à la JSAC 2023 sur les
+  outils légitimes détournés lors d'attaques par rançongiciel a montré le journal de commandes d'Atera sur un
+  ordinateur japonais.
 - **bmc-tools** de l'ANSSI et son bulletin du CERT-FR sur le format, **RdpCacheStitcher** du BSI, l'artefact RDPCache
   de **Velociraptor** et le plugin de cache RDP de **dissect.target** ont servi de références pour les caches bitmap
   RDP, avec le cache bitmap persistant et le décodeur RLE entrelacé de **FreeRDP**.

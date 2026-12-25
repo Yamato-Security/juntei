@@ -6,7 +6,7 @@ Juntei preserves artifact records, metadata, and parsing diagnostics. Parser-spe
 
 Windows' Application Compatibility subsystem caches executable paths and metadata while evaluating
 compatibility/shim behavior. The cache survives files being renamed, removed, or disconnected with
-a removable volume. Its layout and available fields differ across Windows XP through Windows 11.
+a removable volume. Its layout and available fields differ between Windows versions.
 
 ShimCache is valuable for historical path discovery and, where the format has a reliable execution
 flag, additional execution support. The cached time is normally the **file's last-modified time**,
@@ -78,7 +78,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`, `ShimFlags` | Raw compatibility flags; `Executed` is Juntei's interpreted result where supported. |
 | `DataSize` | Size of this entry's data, useful for structural validation. |
 | `Machine` | Architecture recorded by newer formats (`x64`, `x86`, `ARM64`). |
-| `FileSize`, `LastUpdateTimeUTC` | Windows XP-specific cached metadata where present. |
 | `PackageName`, `PackageVersion`, `PackagePublisherID` | Packaged-application identity in supported entries. Publisher ID is context, not signature proof. |
 | `RegistryPath`, `RegistryValueName` | Exact hive key/value source. Preserve for validation. |
 | `CacheValueSize` | Whole registry value size, not the individual entry's `DataSize`. |

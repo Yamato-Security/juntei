@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | ပရိုဂရမ်များ (`executable`)၊ Windows 7 နှင့် နောက်ပိုင်း |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | ဖြတ်လမ်းများ (`shortcut`)၊ Windows 7 နှင့် နောက်ပိုင်း |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | ပရိုဂရမ်များနှင့် ဖြတ်လမ်းများ (`active_desktop`)၊ Windows 2000 မှ Vista အထိ |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet toolbar (`internet_toolbar`)၊ Windows 2000 မှ Vista အထိ |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | ပရိုဂရမ်များနှင့် ဖြတ်လမ်းများ (`active_desktop`)၊ Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet toolbar (`internet_toolbar`)၊ Windows Vista |
 
 အခြား GUID များကို `other` အဖြစ် ဖော်ပြသည်။ Profile တိုင်းအတွက် `NTUSER.DAT` ကို ၎င်း၏ transaction log များနှင့်အတူ
 စုဆောင်းပြီး အသုံးပြုသူ၏ SID ကို ပေးသော စနစ်၏ `SOFTWARE` hive ကိုလည်း စုဆောင်းပါ။
@@ -43,7 +43,7 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
   (Getting Started, Calculator, Paint, Sticky Notes, …) ဖြင့် စတင်သည်။ ၎င်းတို့၏ run အကြိမ်ရေများသည် 14 မှ
   လျော့ချရေတွက်ပြီး ၎င်းတို့အားလုံးသည် profile ဖန်တီးခဲ့ချိန်ခန့်တွင် last-run အချိန်တစ်ခုတည်းကို မျှဝေကြသည်။ ၎င်းတို့သည်
   အသုံးပြုသူ လှုပ်ရှားမှု မဟုတ်ပါ။
-- **ဗားရှင်း 3 သည် 5 မှ စတင်ရေတွက်သည်** (Windows 2000 မှ Vista အထိ)။ သိမ်းဆည်းထားသော အရေအတွက်သည် 5 မှ
+- **ဗားရှင်း 3 သည် 5 မှ စတင်ရေတွက်သည်** (Windows Vista)။ သိမ်းဆည်းထားသော အရေအတွက်သည် 5 မှ
   စတင်သောကြောင့် ၎င်းမှ 5 ကို နုတ်သည်။ 5 အောက် သိမ်းဆည်းထားသော အရေအတွက်ကို `Problems` တွင် ဖော်ပြသည်။
 - **Path များသည် known folder ၏ ပုံသေ path ကို အသုံးပြုသည်** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`)။ အခြားနေရာသို့ redirect လုပ်ထားသော ဖိုင်တွဲသည် ၎င်း၏ ပုံသေ path ကိုသာ ပြသနေဆဲ ဖြစ်သည်။ App ID များ

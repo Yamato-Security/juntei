@@ -9,7 +9,7 @@
 | 用戶端 | 快取檔案 | 圖塊 |
 |---|---|---|
 | Windows 7 及更新版本 | `Cache0000.bin`、`Cache0001.bin`、…，每個最大 100 MB | 32 位元，一個接著一個存放 |
-| Windows XP、Server 2003 及更早版本 | `bcache2.bmc`（每像素 8 位元）、`bcache22.bmc`（16）、`bcache23.bmc`（24）與 `bcache24.bmc`（32），每個最大 10 MB | 每個 64 × 64 槽位一個；部分經過壓縮 |
+| 較舊的用戶端 | `bcache2.bmc`（每像素 8 位元）、`bcache22.bmc`（16）、`bcache23.bmc`（24）與 `bcache24.bmc`（32），每個最大 10 MB | 每個 64 × 64 槽位一個；部分經過壓縮 |
 
 Windows 10 及更新版本還會在 `.bin` 檔案旁留下一個空的 `bcache24.bmc`。
 
@@ -20,8 +20,7 @@ Windows 10 及更新版本還會在 `.bin` 檔案旁留下一個空的 `bcache24
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 `HKCU\Software\Microsoft\Terminal Server Client` 的 `BitmapPersistCacheLocation` 值可以變更快取的
 位置。請收集每個設定檔的整個 `Cache` 資料夾，也要從磁碟區陰影複製中收集：快取檔案的較舊副本可能保有

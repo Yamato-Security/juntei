@@ -8,9 +8,8 @@
 (`CompanyName`) भी cache करते हैं। Cache की key program का पूरा path होता है:
 
 - **Windows 8 और बाद के:** प्रति program दो values, `<path>.FriendlyAppName` और
-  `<path>.AppCompany`।
+  `<path>.ApplicationCompany`।
 - **Windows Vista और 7:** प्रति program एक value, `<path>`, जिसमें friendly name होता है।
-- **Windows XP:** वही रूप, `NTUSER.DAT` में।
 
 MuiCache किसी उपयोगकर्ता के shell session के लिए program-निष्पादन के सुराग दे सकता है, जिनमें removable drives,
 network shares और अब मौजूद न रहे folders पर के programs भी शामिल हैं, उस नाम और company के साथ
@@ -25,17 +24,14 @@ network shares और अब मौजूद न रहे folders पर के
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID` (cache की गई strings की भाषा) कोई program नहीं है और छोड़ दिया जाता है। `@<file>,-<number>`
 (`@shell32.dll,-22019`) नाम वाली values वे resource strings हैं जिन्हें shell ने अपने
-menus और file types के लिए cache किया, programs नहीं; इन्हें छोड़ दिया जाता है और summary में गिना जाता है। Windows Vista
-और बाद के संस्करणों पर `NTUSER.DAT` में कोई MuiCache नहीं होता।
+menus और file types के लिए cache किया, programs नहीं; इन्हें छोड़ दिया जाता है और summary में गिना जाता है।
+`NTUSER.DAT` में कोई MuiCache नहीं होता।
 
-हर profile के लिए `UsrClass.dat` (और `NTUSER.DAT`) को उनके transaction logs के साथ, और host तथा
+हर profile के लिए `UsrClass.dat` को उसके transaction logs के साथ, और host तथा
 उपयोगकर्ता नामों के लिए सिस्टम के `SYSTEM` और `SOFTWARE` hives एकत्र करें।
 
 ## विश्लेषक के लिए सावधानियाँ { #analyst-cautions }
@@ -68,8 +64,8 @@ menus और file types के लिए cache किया, programs नही�
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -96,10 +92,10 @@ drive paths की जाँच परीक्षक के file system तक 
 | फ़ील्ड | व्याख्या |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, profile folder का नाम, उपयोगकर्ता का SID (`UsrClass.dat` की root key इसका नाम देती है; अन्यथा सिस्टम की `ProfileList`), और hive। |
-| `HiveType` | `UsrClass.dat` या `NTUSER.DAT`। |
-| `Path` | Program का path: `.FriendlyAppName` या `.AppCompany` के बिना value का नाम। |
+| `HiveType` | `UsrClass.dat`। |
+| `Path` | Program का path: `.FriendlyAppName` या `.ApplicationCompany` के बिना value का नाम। |
 | `FriendlyAppName` | Program का विवरण, `<path>.FriendlyAppName` या `<path>` से। |
-| `AppCompany` | Program की company, `<path>.AppCompany` से (Windows 8 और बाद के)। |
+| `AppCompany` | Program की company, `<path>.ApplicationCompany` से (Windows 8 और बाद के)। |
 | `KeyPath`, `KeyLastWrittenUTC` | MuiCache key, और उसका last write: उसके किसी भी program में हुआ सबसे हालिया बदलाव। |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Value के bytes (hex), जब वे साफ़ decode होने वाला text न हों। |
 | `TransactionLogStatus`, `LogsApplied` | Registry recovery का संदर्भ: `replayed` जब logs ने program की कोई value लिखी। |

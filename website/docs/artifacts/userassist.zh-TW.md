@@ -28,8 +28,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | 程式（`executable`），Windows 7 及之後版本 |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | 捷徑（`shortcut`），Windows 7 及之後版本 |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | 程式與捷徑（`active_desktop`），Windows 2000 至 Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | 網際網路工具列（`internet_toolbar`），Windows 2000 至 Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | 程式與捷徑（`active_desktop`），Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | 網際網路工具列（`internet_toolbar`），Windows Vista |
 
 其他 GUID 會回報為 `other`。請收集每個設定檔的 `NTUSER.DAT` 及其交易記錄檔，以及提供使用者
 SID 的系統 `SOFTWARE` 登錄區。
@@ -39,7 +39,7 @@ SID 的系統 `SOFTWARE` 登錄區。
 - **新設定檔會被預先植入項目。** 在 Windows 7 及之後的版本中，新設定檔一開始就有預設項目
   （Getting Started、小算盤、小畫家、便利貼……）。它們的執行次數從 14 開始遞減，且全部共用同一個
   最後執行時間，大約在設定檔建立的時候。它們並非使用者活動。
-- **版本 3 從 5 開始計數**（Windows 2000 至 Vista）。所儲存的計數從 5 開始，因此會從中減去 5。
+- **版本 3 從 5 開始計數**（Windows Vista）。所儲存的計數從 5 開始，因此會從中減去 5。
   所儲存的計數小於 5 時，會在 `Problems` 中回報。
 - **路徑使用已知資料夾的預設路徑**（`%windir%\system32`、`%ProgramFiles%`、
   `%APPDATA%\…`）。被重新導向至其他位置的資料夾仍會顯示其預設路徑。應用程式 ID

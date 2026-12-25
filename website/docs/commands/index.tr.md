@@ -38,7 +38,9 @@ yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 
 | Komut | Girdi artefaktı | Ayrıntılı kılavuz |
 |---|---|---|
+| `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` ve `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender Tespit Geçmişi](../artifacts/defender-history.md) |
+| `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender Koruma Günlükleri](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender karantina ağacı veya girdisi | [Defender Karantinası](../artifacts/defender-quarantine.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Grup İlkesi dosyaları](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
@@ -46,9 +48,14 @@ yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 | `parse-file lnk` | `*.lnk` | [LNK Kısayolları](../artifacts/lnk.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell geçmişi](../artifacts/powershell-history.md) |
+| `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell transkriptleri](../artifacts/powershell-transcripts.md) |
+| `parse-file pca` | `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt` | [Program Uyumluluk Yardımcısı Günlükleri](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [RDP Bitmap Önbelleği](../artifacts/rdp-cache.md) |
-| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Geri Dönüşüm Kutusu](../artifacts/recycle-bin.md) |
+| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*` | [Geri Dönüşüm Kutusu](../artifacts/recycle-bin.md) |
+| `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk günlükleri, Atera'nın `log.txt` dosyası, ScreenConnect'in `user.config` dosyası | [Uzaktan Erişim Aracı Günlükleri](../artifacts/remote-access-logs.md) |
+| `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, dışa aktarılmış görev XML'i | [Zamanlanmış Görev Dosyaları](../artifacts/scheduled-tasks.md) |
+| `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md) |
 
 ## [NTFS Komutları](filesystem.md) { #ntfs-commands }
 
@@ -77,7 +84,7 @@ yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 | `parse-registry app-history` | `NTUSER.DAT` | [Uygulama Geçmişi](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [En Son Kullanılan (MRU) Listeleri](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (kullanıcı adları için `SAM`, `SOFTWARE` ile birlikte) | [BAM / DAM](../artifacts/bam.md) |
-| `parse-registry muicache` | `UsrClass.dat` (Windows XP'de `NTUSER.DAT`) | [MuiCache](../artifacts/muicache.md) |
+| `parse-registry muicache` | `UsrClass.dat` | [MuiCache](../artifacts/muicache.md) |
 | `parse-registry installed-programs` | `SOFTWARE`, `NTUSER.DAT` | [Yüklü Programlar](../artifacts/installed-programs.md) |
 | `parse-registry open-save-mru` | `NTUSER.DAT` | [Aç ve Farklı Kaydet İletişim Kutuları](../artifacts/opensavemru.md) |
 | `parse-registry persistence` | `SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat` | [Kayıt Defteri Otomatik Başlatmaları](../artifacts/persistence.md) |

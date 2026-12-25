@@ -23,7 +23,7 @@ Juntei という名前は、深い慈悲の心を持つ仏教の尊格「准胝�
 
 ## 対応アーティファクト
 
-Juntei は現在、広く利用されている Windows フォレンジックアーティファクト 52 種類に対応しており、今後も対応範囲を拡大していきます。
+Juntei は現在、広く利用されている Windows フォレンジックアーティファクト 59 種類に対応しており、今後も対応範囲を拡大していきます。
 
 `juntei auto-parse -d <EVIDENCE> -o <OUTPUT>` を実行すると、収集済みの複数の Windows システムを
 自動検出し、対応するすべてのアーティファクトを並列に解析します。結果はコンピュータと証拠のカテゴリ別に
@@ -88,6 +88,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **BAM / DAM** (`SYSTEM`) — ユーザーごとの各プログラムの最終実行時刻。SAM と ProfileList からユーザー名を補完します。 | Registry |
 | **アプリケーション互換性** (`SOFTWARE`、`NTUSER.DAT`) — 互換性レイヤー、Program Compatibility Assistant が実行を認識したプログラム、CIT のプログラム・モジュール使用情報、カスタム互換性データベース。 | Registry |
 | **Prefetch** (`*.pf`) — プログラムの実行回数、直近の実行時刻、参照ファイル。 | File |
+| **プログラム互換性アシスタントのログ** (Windows 11 の `PcaAppLaunchDic.txt`、`PcaGeneralDb*.txt`) — 各プログラムの最後の起動、異常終了とその終了コード、ブロックされたドライバー、失敗したインストーラー。Amcache のプログラム ID も記録します。 | File |
 | **SRUM** (`SRUDB.dat`) — アプリケーションとユーザーのリソース使用情報。ネットワーク送受信バイト数などを含みます。 | ESE |
 | **UserAssist** (`NTUSER.DAT`) — ユーザーが Explorer から起動したプログラムとショートカット。実行回数、フォーカス時間、最終実行時刻を含みます。 | Registry |
 | **FeatureUsage とピン留め** (`NTUSER.DAT`) — アプリの切り替え・起動・クリックの回数、最近使ったアプリとファイル、タスクバーのピン留め、スタートメニューのプログラム。 | Registry |
@@ -106,7 +107,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **ブートセクタ** (`$Boot`) — ボリュームシリアル番号（LNK と Prefetch に記録されるもの）、ディスク構成、`$MFT` の位置、ホスト間で比較できるブートコードのハッシュ。 | NTFS |
 | **Amcache** (`Amcache.hve`) — 実行可能ファイルのパス、ハッシュ、発行元メタデータ、デバイスのインベントリ。エントリが存在するだけでは実行を証明できません。 | Registry |
 | **ShimCache / AppCompatCache** (`SYSTEM` ハイブ) — キャッシュされたアプリケーションのパス、タイムスタンプ、互換性フラグ。エントリが存在するだけでは実行を証明できません。 | Registry |
-| **ごみ箱** (`$I` ファイル、`INFO2`) — ユーザーがごみ箱に移動したファイルとフォルダー。元のパス、サイズ、削除日時、ユーザー、削除された内容がまだごみ箱にあるか、Windows XP 以前では、その後元に戻されたか完全に削除された項目。 | File |
+| **ごみ箱** (`$I` ファイル) — ユーザーがごみ箱に移動したファイルとフォルダー。元のパス、サイズ、削除日時、ユーザーと、削除された内容がまだごみ箱にあるかを記録します。 | File |
 | **Windows Search のインデックス** (`Windows.edb`、`Windows.db`、`Windows-gather.db`) — Windows Search がインデックスを作成したすべてのファイル、フォルダー、メール、Web ページ。パス、サイズ、所有者、ファイルの日時、インデックス作成日時、タイトル、作成者、本文の抜粋、コンピューター名を含み、その後削除された項目も次のクロールまで残ります。Windows 7 から Windows 11 21H2 までは `Windows.edb` から、Windows 11 22H2 以降は SQLite データベースからライトアヘッドログ（`-wal`）も含めて読み取り、1 つの表にまとめます。 | ESE、SQLite |
 
 ### ファイルとフォルダのオープン
@@ -139,6 +140,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | --- | --- |
 | **サービス** (`SYSTEM` ハイブ) — サービスとドライバのパス、自動起動設定、実行アカウント、障害時の動作。 | Registry |
 | **スケジュールタスク** (`SOFTWARE` の `TaskCache`) — キャッシュされたタスク名、実行アクション、実行メタデータ、隠されたタスクの兆候。 | Registry |
+| **スケジュールタスクのファイル** (`Windows\System32\Tasks`、`Windows\Tasks\*.job`) — 各タスクのアクション、実行アカウント、タイムゾーンの基準付きで文章にしたトリガー、すべての設定、非表示と無効のタスク、登録情報を記録します。タスク スケジューラ 1.0 の `.job` ファイルからは、最終実行日時、終了コード、状態も記録します。 | File |
 | **レジストリの自動起動設定** (`SOFTWARE`、`SYSTEM`、`NTUSER.DAT`、`UsrClass.dat`) — Run キー、Winlogon、Image File Execution Options、AppInit / AppCert DLL、LSA パッケージ、COM ハイジャックなどの自動起動箇所と、対応する ATT&CK テクニック。 | Registry |
 | **ブート構成** (`BCD`) — ブートエントリと設定。回復機能の無効化、起動エラーの無視、テスト署名、整合性チェックの無効化、セーフモードなど。 | Registry |
 
@@ -154,32 +156,23 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | アーティファクト | 種類 |
 | --- | --- |
 | **インストール済みプログラム** (`SOFTWARE`、`NTUSER.DAT`) — コンピュータ全体・ユーザー別のインストール情報、Windows Installer 製品、App Paths、WSL ディストリビューション、パッケージアプリ。インストール日とキーの時刻を含みます。 | Registry |
+| **アプリケーション履歴** (`NTUSER.DAT`) — ユーザーが実行した Sysinternals ツール、WinRAR・7-Zip・WinZip のアーカイブとフォルダの履歴、OneDrive アカウント、Adobe の最近使ったファイル、TeamViewer と CCleaner の値。 | Registry |
 
 ### 横展開
 
 | アーティファクト | 種類 |
 | --- | --- |
 | **リモートアクセス（ユーザー側）** (`NTUSER.DAT`) — ユーザーが Remote Desktop、PuTTY、WinSCP で接続したコンピュータ、使用アカウント、承認した SSH ホスト鍵とフィンガープリント、割り当てたドライブと共有。 | Registry |
+| **リモートアクセスツールのログ** (AnyDesk の `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、TeamViewer の `Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、Splashtop の `SPLog.txt`、`FTCLog.txt`、RustDesk のログ、Atera の `Packages\AgentPackage*\log.txt`、ScreenConnect の `user.config`) — 接続相手の ID、名前、アドレス、接続の承認方法、セッションの要求と終了、ファイル転送、AnyDesk のコマンドライン、Atera で実行されたコマンドとその出力、ScreenConnect の中継サーバー。各時刻を書かれたとおりに残し、UTC への変換の根拠も記録します。 | File |
 | **ユーザーアクセスログ (UAL)** (`Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb`) — Windows Server の役割（ファイル共有、Active Directory、DHCP、IIS など）を使用したクライアントのアドレスとアカウント、日ごとの要求回数。 | ESE |
 | **Active Directory のグループ ポリシー** (`ntds.dit`) — ドメインコントローラーの GPO と属性ごとの変更日時、リンク、アクセス許可、WMI フィルター、適用されるユーザーとコンピュータです。SYSVOL や各コンピュータが適用した内容と照合します。 | ESE |
-| **RDP ビットマップキャッシュ** (`Cache????.bin`、`bcache*.bmc`) — ユーザーがリモートデスクトップクライアントで見たリモート画面のタイル。RdpCacheStitcher 用の画像と、キャッシュファイルごとのコラージュ画像として保存します。Windows XP の圧縮タイルにも対応します。 | File |
+| **RDP ビットマップキャッシュ** (`Cache????.bin`、`bcache*.bmc`) — ユーザーがリモートデスクトップクライアントで見たリモート画面のタイル。RdpCacheStitcher 用の画像と、キャッシュファイルごとのコラージュ画像として保存します。古いクライアントの圧縮タイルにも対応します。 | File |
 
 ### システム情報
 
 | アーティファクト | 種類 |
 | --- | --- |
 | **システム情報** (`SYSTEM`、`SOFTWARE`、`SAM`、`SECURITY`) — コンピュータ名・ドメイン名、Windows のバージョンとインストール日、タイムゾーンと記録された現地時刻、最終シャットダウン、最後のユーザー、プロファイル、SID。 | Registry |
-
-### アプリケーション
-
-| アーティファクト | 種類 |
-| --- | --- |
-| **アプリケーション履歴** (`NTUSER.DAT`) — ユーザーが実行した Sysinternals ツール、WinRAR・7-Zip・WinZip のアーカイブとフォルダの履歴、OneDrive アカウント、Adobe の最近使ったファイル、TeamViewer と CCleaner の値。 | Registry |
-
-### システム情報
-
-| アーティファクト | 種類 |
-| --- | --- |
 | **監査ポリシー** (`SECURITY` の `PolAdtEv`) — セキュリティイベントの記録設定をサブカテゴリ別に示します。記録がないことを判断材料にできない場合の把握に役立ちます。 | Registry |
 | **グループポリシーのファイル** — ローカルポリシー、キャッシュ、レジストリ設定、セキュリティテンプレート、基本設定、スクリプトの登録内容。 | File |
 | **レジストリに残るグループポリシーの状態** — コンピューターとユーザーのポリシーリンク、一覧、履歴、ドメインコントローラー、処理時刻。 | Registry |
@@ -189,6 +182,8 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | アーティファクト | 種類 |
 | --- | --- |
 | **PowerShell 履歴** (`PSReadLine\*_history.txt`) — 保存されたコマンドラインとユーザー、ホスト、ソース行番号、ファイル更新時刻。コマンドの実行タイムスタンプはありません。 | File |
+| **PowerShell トランスクリプト** (`PowerShell_transcript.*.txt`) — セッションごとのユーザー、コンピューター、ホストアプリケーション、プロセスと、コマンドとその出力。呼び出しヘッダーがある場合は各コマンドの開始時刻も含みます。時刻はコンピューターのローカル時刻です。 | File |
+| **Unix シェル、Python、Node.js の履歴** (`.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history`) — Git Bash、WSL などの Unix シェルと Python・Node.js の REPL で入力されたコマンド。ユーザープロファイルと WSL のホームフォルダーから読み取り、ユーザー、WSL のディストリビューション、bash・zsh・fish が書き込んだ時刻も記録します。 | File |
 
 ### ブラウザの活動
 
@@ -207,6 +202,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 
 | アーティファクト | 種類 |
 | --- | --- |
+| **CryptnetUrlCache** (`CryptnetUrlCache\MetaData`、`Content`) — CryptoAPI と `certutil -urlcache` がダウンロードした URL。それぞれの最終同期時刻、HTTP 応答の詳細、コンテンツのハッシュと種類も記録します。 | File |
 | **IIS W3C と HTTPERR のログ** — サイトへのリクエスト、HTTP.sys のエラー、任意の Sigma 検知結果と元の行番号。 | File |
 | **ネットワーク** (`SOFTWARE`、`SYSTEM`) — 接続したネットワークと UTC の初回・最終接続時刻、ゲートウェイの MAC アドレス、DNS サフィックス、インターフェースと DHCP リース、共有、ポートプロキシ、永続ルート。 | Registry |
 
@@ -215,6 +211,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | アーティファクト | 種類 |
 | --- | --- |
 | **Microsoft Defender の検出履歴** (`Scans\History\Service\DetectionHistory`) — 隔離されなかった脅威を含むすべての検出。脅威、状態と結果、ユーザー、プロセス、リソース、ハッシュ、検出と修復の時刻。 | File |
+| **Microsoft Defender の保護ログ** (`Support\MPLog-*.log`、`Support\MPDetection-*.log`) — Defender がファイルをスキャンしたプログラム、検出と修復、報告されたコマンドライン、ハッシュ付きのクラウド照会、ブロックされたファイル、動作監視、除外設定、サービスの起動とバージョン。各時刻を書かれたとおりに残します。 | File |
 | **Microsoft Defender の隔離データ** (`Quarantine\Entries`、`ResourceData`、`Resources`) — 脅威の記録、元のパス、ハッシュ、ダウンロード元、復元可能な隔離コンテンツ。 | File |
 | **セキュリティ設定** (`SOFTWARE`、`SYSTEM`、`NTUSER.DAT`) — Defender と除外設定、UAC、WDigest・LSA の保護、RDP、ファイアウォール、SMBv1、PowerShell ログ、AMSI、イベントログ設定。既定の保護を弱める設定にフラグを付けます。 | Registry |
 

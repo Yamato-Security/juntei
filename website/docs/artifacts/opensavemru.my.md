@@ -10,11 +10,9 @@
 - **မည်သည့်ပရိုဂရမ်က dialog ကို အသုံးပြုခဲ့ပြီး ၎င်းသည် မည်သည့်ဖိုင်တွဲတွင် ရှိခဲ့သည်:** `LastVisitedPidlMRU`
   (နှင့် dialog အဟောင်းများကို အသုံးပြုသော ပရိုဂရမ်များအတွက် `LastVisitedPidlMRULegacy`)၊
 - **Dialog ကို ပြသခဲ့သော ပရိုဂရမ်များ:** `CIDSizeMRU` (ပရိုဂရမ်တစ်ခုချင်းစီအလိုက် dialog ၏ size) နှင့်
-  `FirstFolder` (ပရိုဂရမ်၏ path နှင့် ဖိုင်တွဲတစ်ခု)၊
-- Windows 2000 နှင့် XP တွင် `OpenSaveMRU` (extension တစ်ခုချင်းစီအလိုက် path များ) နှင့် `LastVisitedMRU` (ပရိုဂရမ်များနှင့်
-  ၎င်းတို့၏ ဖိုင်တွဲများကို path များအဖြစ်)။
+  `FirstFolder` (ပရိုဂရမ်၏ path နှင့် ဖိုင်တွဲတစ်ခု)။
 
-Windows Vista မှစ၍ ဖိုင်များနှင့် ဖိုင်တွဲများသည် shell item list များ ဖြစ်ပြီး shortcut ၏ target နှင့် ဖွဲ့စည်းပုံ
+ဖိုင်များနှင့် ဖိုင်တွဲများသည် shell item list များ ဖြစ်ပြီး shortcut ၏ target နှင့် ဖွဲ့စည်းပုံ
 တူညီပါသည်။ item တစ်ခုစီသည် path ၏ အစိတ်အပိုင်းတစ်ခု (This PC၊ drive တစ်ခု၊ ဖိုင်တွဲတစ်ခု၊ ဖိုင်) ဖြစ်ပြီး ဖိုင် သို့မဟုတ်
 ဖိုင်တွဲ item တစ်ခုသည် ၎င်း၏ ကိုယ်ပိုင်အချိန်များနှင့် NTFS file reference ကို သယ်ဆောင်နိုင်ပါသည်။
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 Profile တိုင်းအတွက် `NTUSER.DAT` ကို ၎င်း၏ transaction log များနှင့်အတူ စုဆောင်းပါ။
@@ -95,10 +91,10 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
 | Field | အဓိပ္ပာယ်ဖော်ချက် |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host၊ profile ပိုင်ရှင် (path သို့မဟုတ် shell folder များမှ)၊ စနစ်၏ `ProfileList` မှ SID နှင့် hive။ |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` သို့မဟုတ် `LastVisitedMRU`။ |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` သို့မဟုတ် `FirstFolder`။ |
 | `Extension` | Extension ၏ subkey (`docx`, `*`)။ အခြားစာရင်းများအတွက် ဗလာ။ |
 | `MRU-Position`, `IsMostRecent` | Key ၏ စာရင်းအတွင်း နေရာ (0 သည် အသစ်ဆုံး)။ စာရင်းက တန်ဖိုးကို မဖော်ပြသည့်အခါ ဗလာ။ |
-| `ValueName` | တန်ဖိုး၏ နံပါတ် (`MRUListEx`) သို့မဟုတ် စာလုံး (`MRUList`)။ |
+| `ValueName` | တန်ဖိုး၏ နံပါတ် (`MRUListEx`)။ |
 | `Program` | Dialog ကို ပြသခဲ့သော ပရိုဂရမ်။ |
 | `Path` | ဖိုင် သို့မဟုတ် ဖိုင်တွဲ: shell item များ၏ အမည်များကို ဆက်ထားခြင်း သို့မဟုတ် စာသားအဖြစ် သိမ်းဆည်းထားသော path။ |
 | `ItemType` | နောက်ဆုံး shell item ၏ type: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

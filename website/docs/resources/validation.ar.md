@@ -16,6 +16,14 @@
 [توثيق الإخراج](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md) الخاص به
 كل حقل من حقول الملفات التنفيذية والأجهزة والنتائج والملخص.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+يقرأ `parse-file cryptnet-url-cache` الملفات بنفسه، متّبعًا البنى التي توثقها Microsoft في `wincrypt.h`.
+ولا توجد مجموعة بيانات عامة تحتوي على هذه الملفات، لذا تستخدم الاختبارات ذاكرات تخزين مؤقت اصطناعية. ويقرأ
+[CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) الخاص بـ AbdulRhman Alfaifi
+القيم نفسها لعنوان URL ووقت آخر مزامنة ووقت Last-Modified وحجم المحتوى وETag وتجزئة MD5 لملف Content من كل
+إدخال يستطيع قراءته. كما جرى التحقق من البنية مقابل ذاكرات تخزين مؤقت حقيقية غير عامة.
+
 ## جدول الملفات الرئيسي { #master-file-table }
 
 حزمة mft في [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) تفرّع مُصان من حزمة
@@ -44,12 +52,26 @@ go-ntfs ‏(2,129 سجلًا)، وتتحقق من بيانات الإعادة/ا
 نفسها. ولا تُوزَّع الأدلة المصدرية مع المستودع. وتتحقق هذه الفحوصات من اتساق
 الإخراج، لا من أن كل معاملة مسجلة تمثل إجراءً مكتملًا من المستخدم.
 
+## نصوص جلسات PowerShell { #powershell-transcripts }
+
+يقرأ `parse-file powershell-transcript` الملفات بنفسه. وتعطي نصوص جلسات Windows PowerShell 5.1 من plaso بالإنجليزية والألمانية قيم الترويسة والأوامر والإخراج التي تتوقعها اختبارات plaso. أما نصوص الجلسات التي كتبها PowerShell 7.6.6 (جلسة تفاعلية مع ترويسات الاستدعاء، وتشغيل باستخدام `-Command`، وترويسة مختصرة مع جلسة مُلحقة، وجلسة أُنهيت قسرًا، وتدوين بالنهج) فتُقرأ جلسةً جلسة.
+
+## سجلات أوامر صدفات Unix وREPL { #unix-shell-and-repl-histories }
+
+يقرأ `parse-file shell-history` الملفات بنفسه، متّبعًا شيفرة كل برنامج يكتبها ويقرؤها: bash 5.3 وzsh وfish وksh93 وCPython 3.14 وlibedit وNode.js 22 و24. وتعطي عينات bash وzsh وfish من plaso الإدخالات والأوقات التي تتوقعها اختبارات plaso. وكتب bash وzsh وfish وksh93 وPython وlibedit وNode.js سجلات أوامر للاختبارات، وقرأ كل برنامج ملفه فأعطى الأوامر والأوقات نفسها التي يعطيها Juntei: `history -r` ‏(bash، مع `HISTTIMEFORMAT`)، و`fc -R` ‏(zsh)، و`history` ‏(fish)، و`hist -l` ‏(ksh93)، و`read_history_file` (REPL الجديد في Python)، و`read_history()` ‏(libedit)، و`setupHistory()` ‏(Node.js 24). وتعطي قراءة مستقلة بلغة Python لكل ملف اختبار الصفوف نفسها، في CSV وJSON على السواء.
+
 ## Prefetch { #prefetch }
 
 يُعد [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) تفرّعًا مُصانًا من
 [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) الخاص بـ ForensicRS. وقد قورن إخراجه بعد فك الترميز
 مع [libscca](https://github.com/libyal/libscca)، وهو تطبيق libyal المستقل لـ
 Prefetch.
+
+## سجلات مساعد توافق البرامج { #program-compatibility-assistant-logs }
+
+يقرأ `parse-file pca` الملفات بنفسه. وعلى ملفات Windows 11 22H2 من DFIRArtifactMuseum، تتطابق الصفوف الـ 231
+كلها في [PCAParser](https://github.com/AndrewRathbun/PCAParser) الخاص بـ Andrew Rathbun حقلًا بحقل، وتعطي
+ملفات اختبار plaso القيم التي تتوقعها محللات PCA في plaso.
 
 ## دفتر يومية USN { #usn-journal }
 
@@ -211,15 +233,11 @@ Jump Lists عامًا، تطابقت كل خلايا المقارنة المشت
 ## سلة المحذوفات { #recycle-bin }
 
 يُعد `parse-file recycle-bin` محللًا خاصًا بـ Juntei. وعلى العينات العامة لأداة
-[rifiuti2](https://github.com/abelcheung/rifiuti2)، كان لكل سجل تقرؤه rifiuti2 الفهرس نفسه، ووقت الحذف
-نفسه (حتى الثانية، كما تعرضه rifiuti2)، وحالة الإزالة من السلة نفسها، والحجم والمسار نفسيهما: 92 سجلًا،
-منها 67 في أحد عشر ملف INFO2 من Windows 95 إلى Server 2003، و25 في ثلاثة مجلدات لملفات `$I` من
-Windows Vista وWindows 10. وتطابقت مسارات ANSI في INFO2 بصفحات الترميز التي تستخدمها اختبارات rifiuti2
-نفسها. ويقرأ Juntei أيضًا ما ترفضه rifiuti2: مجلدًا يمزج إصداري `$I` كليهما، وترويسة `$I` بلا مسار،
-وسجلات مبتورة، مع الإبلاغ عن تلف كل منها. وتعطي ملفات `$I` وINFO2 في بيانات اختبار Plaso الأوقات
-والأحجام والمسارات والفهارس ومحركات الأقراص التي تتوقعها اختبارات Plaso. وعلى صورة القرص العامة
-M57-Jean من Digital Corpora ‏(Windows XP)، المقروءة باستخدام `auto-parse --e01`، يطابق سجل INFO2 ما
-تعرضه rifiuti2، ويحمل الملف الموجود بجانبه في السلة، `Dc1.jpg`، الاسم الذي يمنحه له Juntei.
+[rifiuti2](https://github.com/abelcheung/rifiuti2)، كان لكل سجل تقرؤه rifiuti2 وقت الحذف نفسه (حتى
+الثانية، كما تعرضه rifiuti2)، والحجم والمسار نفسيهما: 25 سجلًا في ثلاثة مجلدات لملفات `$I` من Windows Vista
+وWindows 10. ويقرأ Juntei أيضًا ما ترفضه rifiuti2: مجلدًا يمزج إصداري `$I` كليهما، وترويسة `$I` بلا مسار،
+وسجلات مبتورة، مع الإبلاغ عن تلف كل منها. وتعطي ملفات `$I` في بيانات اختبار Plaso الأوقات والأحجام
+والمسارات التي تتوقعها اختبارات Plaso.
 
 ## ذاكرة التخزين المؤقت لصور RDP النقطية { #rdp-bitmap-cache }
 
@@ -253,6 +271,52 @@ Windows 10 والإصدارات الأحدث الأخرى، لا تحتوي إل
 [defender](https://github.com/Sootmark/defender) الخاصة بـ Sootmark. ويفك قارئ الحجر المستقل في
 `dissect.target` ترميز مجلد حجر كتبته أدوات اختبار المحلل بتنسيق Defender
 بشكل متسق.
+
+## سجلات حماية Microsoft Defender { #microsoft-defender-protection-logs }
+
+يقرأ `parse-file defender-logs` السجلات باستخدام `read_mplog` من المحلل نفسه. وعلى سجلات الحماية العامة
+الثلاثة في DFIRArtifactMuseum، يقرأ المحلل كل صف يقرؤه
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) من Intrinsec، إضافةً إلى الإدخالات التي
+يفوّتها. وتعدّ اختبارات Juntei إدخالات كل نوع في نص السجلات نفسه، وتتحقق من أن كل قيمة يقرؤها المحلل
+موجودة في عمود أو في `Details`.
+
+## سجلات أدوات الوصول عن بُعد { #remote-access-tool-logs }
+
+يقرأ `parse-file remote-access` السجلات النصية للأدوات بنفسه. وقد أعطى AnyDesk 9.8.3 على Windows 11
+وAnyDesk 8.1.0 على Ubuntu، من بيانات مختبر DLEAPP، كل صف اتصال وصف نقل وحدث تتبع يتوقعه DLEAPP، في
+الأسطر والأوقات نفسها؛ ولا يختلف سوى سطري أوامر، بالمسافة اللاحقة التي يزيلها Juntei. وأعطت قائمتا
+الاتصالات في TeamViewer 15.50.5، من ملفات اختبار plaso، قيم plaso، وأعطى سجله إدخالات plaso البالغة
+1,013 إدخالًا؛ وبعد التحويل بإزاحة أسطر `Start:` فيه، تطابق جلسة السجل بداية الاتصال الوارد ونهايته.
+وتتحقق الاختبارات أيضًا من قائمة اتصالات AnyDesk مقابل سجلات تتبعه للطلبات نفسها. ولم يُعثر على ملفات
+حقيقية من Atera أو ScreenConnect مرخّصة للاستخدام: لذا تستخدم اختباراتهما ملفات كُتبت من الأسطر التي
+نشرتها Synacktiv وJPCERT/CC وTrend Micro ‏(Atera) ومن تنسيق إعدادات .NET ‏(ScreenConnect).
+
+## ملفات المهام المجدولة { #scheduled-task-files }
+
+يقرأ `parse-file scheduled-tasks` ملفات XML بنفسه، متّبعًا مخطط Task Scheduler من Microsoft. وتجد قراءة مستقلة
+كُتبت باستخدام ElementTree في Python لغرض المقارنة قيم تفاصيل التسجيل والإعدادات والمشغّلات (مع أساس كل حد من حدودها)
+والكيان الأمني والإجراءات نفسها في ملفات المهام الـ 204 جميعها من جهازَي Windows 10 وWindows Server 2022 في
+DFIR Artifact Museum، أي 5,976 حقلًا في المجموع، ويحمل إخراج CSV القيم نفسها التي يحملها JSONL. وتغطي ملفات
+الاختبار الاصطناعية كل أنواع المشغّلات والإجراءات، وكل إعداد، وUTF-16 بترتيبَي البايتات، وUTF-8، والحشو، والعناصر
+غير المعروفة، والملفات التالفة؛ ويرفض ElementTree الملفات التالفة، لذا تتحقق الاختبارات مما يحتفظ به Juntei منها.
+
+تُقرأ ملفات `.job` الخاصة بـ Task Scheduler 1.0 وفق القسم 2.4 من
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+من Microsoft، مع المحلل `winjob` في plaso مرجعًا ثانيًا. وتقرأ قراءة مستقلة كُتبت باستخدام الوحدة `struct` في Python
+انطلاقًا من المواصفات وحدها لغرض المقارنة كل حقل في القسم ثابت الطول، ووقت آخر تشغيل، والسلاسل النصية، وبيانات
+المستخدم والبيانات المحجوزة، وكل قيمة من قيم المشغّلات (مع أيام كل نوع من المشغّلات وأسابيعه وشهوره)، وتوقيع المهمة.
+وتأخذ أسماء `SCHED_*` من قائمة Microsoft لثوابت الأخطاء والنجاح في Task Scheduler، التي تضم الأسماء الـ 43 نفسها
+الموجودة في جدول Juntei. وفي ملف الاختبار `wintask.job` من Windows 7 في plaso والملفات الاصطناعية الـ 17 ذات
+محتوى `.job`، تجد القيم نفسها في الحقول الـ 3,181 جميعها، ويحمل إخراج CSV القيم نفسها التي يحملها JSONL ‏(792
+خلية). ويعطي `wintask.job` أيضًا القيم التي تتوقعها اختبارات plaso: آخر تشغيل في 2013-08-24 12:42:00.112،
+ومشغّلًا يوميًا بدءًا من 2013-07-12 15:42 بلا تاريخ انتهاء، والبرنامج، ووسيطاته، والمؤلف `Brian`. وتغطي الملفات
+الاصطناعية إصدارات المنتج لـ Windows Vista و7 و8 و8.1 و10، وكل حقل وكل نوع من المشغّلات، ورموز
+الحالة، وتوقيع المهمة، والإصدارات والقيم غير المعروفة، والإزاحات الواقعة خارج الملف، والسلاسل النصية الأطول من
+الملف، وأعداد المشغّلات التي تفوق ما يتسع له الملف، و300 مشغّل، والملفات المبتورة. وعلى 3,000 نسخة من هذه
+الملفات غُيّرت فيها بايتات عشوائية أو أُدرجت أو قُطعت، تتفق القراءتان على الحقول الـ 280,413 جميعها في النسخ الـ
+2,952 التي لا تزال تحمل مهمة، ويقرأ Juntei كل نسخة دون أن يتوقف. ويقرأ Juntei الحقل الذي تسمّيه المواصفات حجم
+مصفوفة المشغّلات (size of the trigger array) على أنه عدد المشغّلات، كما يكتبه Windows ويقرؤه plaso. ولم يُعثر
+على ملفات `.job` عامة أخرى بترخيص متوافق (لا يضم DFIR Artifact Museum سوى ملفات XML للمهام).
 
 ## الآثار الرقمية المستمدة من سجل Windows { #registry-derived-artifacts }
 

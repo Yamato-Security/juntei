@@ -648,9 +648,443 @@ pub(super) fn ual(b: &mut Builder<'_, '_>) {
     // Details instead of inventing midnight logons or treating access counts as FILETIMEs.
 }
 
-/// Recycle Bin: when an item was moved to the bin, from its `$I` file or INFO2 record. The
-/// bin's user (or SID) is the account it was deleted from; the recycled content's presence,
-/// the size and INFO2's record state remain context.
+/// The Program Compatibility Assistant's logs: a program's last launch from the launch
+/// dictionary, and each compatibility event of the general databases at the time written (UTC).
+/// An abnormal exit shows the program ran; a launch time is only the last of its launches.
+pub(super) fn pca(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Log",
+        "EventType",
+        "RecordType",
+        "PathUser",
+        "Description",
+        "Vendor",
+        "Version",
+        "ProgramID",
+        "ExitCode",
+        "Message",
+        "Line",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    let event = text(b.value, &["EventType"]);
+    b.user = text(b.value, &["PathUser"]);
+    b.path = text(b.value, &["Path"]);
+    b.id = format!("Line:{}:{event}:{}", text(b.value, &["Line"]), b.source);
+    let (label, role) = match event.as_str() {
+        "LastLaunch" => ("PCA last launch", "execution"),
+        "AbnormalExit" => ("PCA abnormal process exit", "execution"),
+        "InstallerFailed" => ("PCA installer failed", "compatibility"),
+        "DriverBlocked" => ("PCA driver blocked", "compatibility"),
+        "PcaResolve" => ("PCA resolve called", "compatibility"),
+        _ => ("PCA compatibility event", "compatibility"),
+    };
+    b.named(&["Time"], label, role, true);
+}
+
+/// CryptoAPI's URL cache (`parse-file cryptnet-url-cache`): each entry at its last sync time,
+/// when Windows last downloaded or revalidated the URL (UTC). The other times describe the
+/// server's file (Last-Modified) or the CRL or OCSP response (this and next update), not activity
+/// on this computer, so they stay in Details. A Content file without a MetaData file has no time.
+pub(super) fn cryptnet_url_cache(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Host",
+        "Package",
+        "ObjectType",
+        "ContentKind",
+        "ContentSize",
+        "MD5",
+        "SHA1",
+        "SHA256",
+        "ETag",
+        "LastModified",
+        "MaxAge",
+        "ResponseType",
+        "ResponseFlags",
+        "ThisUpdate",
+        "NextUpdate",
+        "PublishTime",
+        "PreFetchStatus",
+        "ExpireTime",
+        "FlushExemptSeconds",
+        "ProxyID",
+        "NameMatchesURL",
+        "ContentFile",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.user = text(b.value, &["Profile"]);
+    b.path = text(b.value, &["URL"]);
+    b.id = format!("CryptnetUrlCache:{}", b.source);
+    b.named(
+        &["LastSyncTime"],
+        "CryptnetUrlCache download or revalidation",
+        "download_activity",
+        true,
+    );
+}
+
+/// Scheduled tasks (`parse-file scheduled-tasks`): each action at its task's registration date,
+/// which the task's author or the program that registered it wrote and which can be missing or
+/// set to any value, and a `.job` file's task at its most recent run, which the Task Scheduler
+/// service recorded (the file keeps only that run). A date without an offset is the computer's
+/// local time and needs `--assume-offset`; a `.job` file's last run time is always local time.
+/// Trigger boundaries are schedules, not events, and never become events; a task with neither
+/// time stays in the parsed input only.
+pub(super) fn scheduled_tasks(b: &mut Builder<'_, '_>) {
+    for key in [
+        "RegistrationTimeZone",
+        "LastRunTimeZone",
+        "Enabled",
+        "Hidden",
+        "ActionIndex",
+        "ActionCount",
+        "ActionType",
+        "Command",
+        "Args",
+        "WorkingDirectory",
+        "COM-ClassID",
+        "ActionData",
+        "UserSource",
+        "LogonType",
+        "RunLevel",
+        "Triggers",
+        "ExitCode",
+        "Status",
+        "Author",
+        "Description",
+        "URI",
+        "PathMatchesURI",
+        "TaskSource",
+        "Format",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+                && value.as_object().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.user = text(b.value, &["User"]);
+    b.path = text(b.value, &["TaskName"]);
+    b.id = format!(
+        "ScheduledTask:{}:Action:{}:{}",
+        b.path,
+        text(b.value, &["ActionIndex"]),
+        b.source
+    );
+    b.named(
+        &["RegistrationDate"],
+        "Scheduled task registration date (as written in the task)",
+        "configuration_metadata",
+        false,
+    );
+    b.named(
+        &["LastRunTime"],
+        "Scheduled task last recorded run (.job file)",
+        "execution",
+        false,
+    );
+}
+
+/// PowerShell transcripts (`parse-file powershell-transcript`): each session's start and end, and
+/// each command at the start time PowerShell wrote for it. The times are the computer's local
+/// time without an offset, so they need `--assume-offset`. A command without a start time (no
+/// invocation header) stays in the parsed input only.
+pub(super) fn powershell_transcript(b: &mut Builder<'_, '_>) {
+    for key in [
+        "EntryType",
+        "Session",
+        "SessionStart",
+        "Prompt",
+        "Location",
+        "RemoteComputer",
+        "Command",
+        "Output",
+        "RunAsUser",
+        "ConfigurationName",
+        "Machine",
+        "OperatingSystem",
+        "HostApplication",
+        "ProcessID",
+        "PowerShellVersion",
+        "PowerShellEdition",
+        "Details",
+        "TimeZone",
+        "FirstLine",
+        "LastLine",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+                && value.as_object().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    let kind = text(b.value, &["EntryType"]);
+    b.user = text(b.value, &["User", "RunAsUser"]);
+    b.id = format!("Line:{}:{kind}:{}", text(b.value, &["FirstLine"]), b.source);
+    let (label, role) = match kind.as_str() {
+        "TranscriptStart" => {
+            b.path = text(b.value, &["HostApplication"]);
+            ("PowerShell transcript start", "session_start")
+        }
+        "TranscriptEnd" => ("PowerShell transcript end", "session_end"),
+        "Command" | "InvocationHeader" => {
+            b.path = text(b.value, &["Command"]);
+            if kind == "InvocationHeader" || b.path.trim().is_empty() {
+                (
+                    "PowerShell invocation header (command missing)",
+                    "observation",
+                )
+            } else {
+                ("PowerShell command (transcript)", "execution")
+            }
+        }
+        _ => ("PowerShell transcript output", "output"),
+    };
+    b.named(&["Time"], label, role, false);
+}
+
+/// Unix shell and REPL histories (`parse-file shell-history`): each command at the time the shell
+/// wrote for it (bash's time stamp lines, zsh's EXTENDED_HISTORY start time, fish's `when`), in
+/// UTC, and a fish command run more than once also at its first run (`added_when`). A bash time
+/// stamp line without a command is an observation. A command without a time stays in the parsed
+/// input only.
+pub(super) fn shell_history(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Shell",
+        "EntryNumber",
+        "LineNumber",
+        "Offset",
+        "DurationSeconds",
+        "FirstRunTime",
+        "UserSource",
+        "Profile",
+        "Distribution",
+        "Paths",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.user = text(b.value, &["User"]);
+    b.path = text(b.value, &["Command"]);
+    b.id = format!("ShellHistory:{}:{}", text(b.value, &["Offset"]), b.source);
+    if b.path.is_empty() {
+        b.named(
+            &["Time"],
+            "Shell history time stamp without a command",
+            "observation",
+            true,
+        );
+        return;
+    }
+    let shell = match text(b.value, &["Shell"]).as_str() {
+        "" => "Shell".to_owned(),
+        shell => shell.to_owned(),
+    };
+    b.named(
+        &["Time"],
+        &format!("{shell} command (history)"),
+        "execution",
+        true,
+    );
+    b.named(
+        &["FirstRunTime"],
+        &format!("{shell} command first run (history)"),
+        "execution",
+        true,
+    );
+}
+
+/// Remote access tool logs (`parse-file remote-access`): each event at the time the tool wrote
+/// for it. A time written in UTC or with an offset is an RFC 3339 instant in the parsed output; a
+/// local time without an offset needs `--assume-offset`, and a time without a year (Splashtop's
+/// `SPLog.txt`) stays untimed in the parsed output. A connection's end is a second event.
+pub(super) fn remote_access_logs(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Tool",
+        "EventType",
+        "Direction",
+        "RemoteID",
+        "RemoteName",
+        "RemoteAddress",
+        "LocalID",
+        "LocalAddress",
+        "LocalUser",
+        "ProfileUser",
+        "Authentication",
+        "ConnectionType",
+        "ConnectionID",
+        "FileAction",
+        "Detail",
+        "TimeWritten",
+        "TimeZone",
+        "Log",
+        "Line",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    let tool = text(b.value, &["Tool"]);
+    let event = text(b.value, &["EventType"]);
+    b.user = text(b.value, &["LocalUser", "ProfileUser"]);
+    b.path = text(
+        b.value,
+        &[
+            "File",
+            "RemoteAddress",
+            "RemoteID",
+            "RemoteName",
+            "LocalAddress",
+            "LocalID",
+        ],
+    );
+    b.id = format!("Line:{}:{event}:{}", text(b.value, &["Line"]), b.source);
+    // `SessionRequest` reads as "session request", `RemoteID` as "remote ID".
+    let mut words: Vec<String> = Vec::new();
+    let mut lower_before = false;
+    for c in event.chars() {
+        if c.is_uppercase() && lower_before || words.is_empty() {
+            words.push(String::new());
+        }
+        words.last_mut().unwrap().push(c);
+        lower_before = c.is_lowercase();
+    }
+    let words = words
+        .iter()
+        .map(|w| {
+            if w.len() > 1 && w.chars().all(char::is_uppercase) {
+                w.clone()
+            } else {
+                w.to_lowercase()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    b.named(
+        &["Time"],
+        &format!("{tool} {words}"),
+        "remote_access",
+        false,
+    );
+    if event == "Connection" {
+        b.named(
+            &["EndTime"],
+            &format!("{tool} connection end"),
+            "remote_access",
+            false,
+        );
+    }
+}
+
+/// Defender's protection and detection logs: each entry at the time Defender wrote it. A behavior
+/// monitoring entry is dated by its process's creation, a resource scan or threat action block by
+/// its start (local time), the service log header by its current time. A scan, a detection and a
+/// remediation attempt stay separate events; none of them says the program ran or was removed.
+pub(super) fn defender_logs(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Log",
+        "EntryType",
+        "ThreatName",
+        "Process",
+        "ProcessID",
+        "CommandLine",
+        "SHA1",
+        "SHA256",
+        "Action",
+        "Details",
+        "TimeZone",
+        "Line",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+                && value.as_object().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    let kind = text(b.value, &["EntryType"]);
+    b.path = text(b.value, &["Path", "Process", "CommandLine"]);
+    b.id = format!("Line:{}:{kind}:{}", text(b.value, &["Line"]), b.source);
+    let (label, role) = match kind.as_str() {
+        "EstimatedImpact" => ("Defender scanned files for a process", "security_scan"),
+        "ProcessCounts" => ("Defender process scan count", "security_scan"),
+        "EmsScan" => ("Defender process memory scan", "security_scan"),
+        "ResourceScan" => ("Defender resource scan start", "security_scan"),
+        "SdnQuery" => ("Defender cloud lookup", "security_scan"),
+        "OriginalFileName" => ("Defender original file name", "security_scan"),
+        "FilterCachingDisabled" => ("Defender verdict caching disabled", "security_scan"),
+        "BlockedFile" => ("Defender blocked file", "security_scan"),
+        "UnsuccessfulScan" => ("Defender file not scanned", "security_scan"),
+        "BmTelemetry" => (
+            "Process created (Defender behavior monitoring)",
+            "security_scan",
+        ),
+        "DetectionAdd" => ("Defender detection added", "security_detection"),
+        "DetectionEvent" => ("Defender detection event", "security_detection"),
+        "EmsDetection" => ("Defender process memory detection", "security_detection"),
+        "Lowfi" => ("Defender low-fidelity detection", "security_detection"),
+        "Threat" => ("Defender threat command line", "security_detection"),
+        "DetectionClean" => ("Defender remediation", "security_remediation"),
+        "ThreatAction" => ("Defender threat actions start", "security_remediation"),
+        "Exclusion" => ("Defender path exclusion", "security_configuration"),
+        "ProcessExclusion" => ("Defender process exclusion", "security_configuration"),
+        "RtpConfigChange" => (
+            "Defender real-time protection configuration change",
+            "security_configuration",
+        ),
+        "RtpPerf" => (
+            "Defender real-time protection start",
+            "security_configuration",
+        ),
+        "LogHeader" => ("Defender service log header", "security_product"),
+        "ServiceStarted" => ("Defender service started", "security_product"),
+        "ServiceStopped" => ("Defender service stopped", "security_product"),
+        "Version" => ("Defender versions", "security_product"),
+        _ => ("Defender log entry", "security_product"),
+    };
+    b.named(&["Time"], label, role, false);
+}
+
+/// Recycle Bin: when an item was moved to the bin, from its `$I` file. The bin's user (or SID)
+/// is the account it was deleted from; the recycled content's presence and the size remain
+/// context.
 pub(super) fn recycle_bin(b: &mut Builder<'_, '_>) {
     for key in [
         "Format",
@@ -659,10 +1093,6 @@ pub(super) fn recycle_bin(b: &mut Builder<'_, '_>) {
         "SID",
         "RecycledFile",
         "RecycledFileFound",
-        "RecordIndex",
-        "Drive",
-        "RemovedFromBin",
-        "ShortPath",
         "Problems",
     ] {
         if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
@@ -674,15 +1104,7 @@ pub(super) fn recycle_bin(b: &mut Builder<'_, '_>) {
         }
     }
     b.path = text(b.value, &["OriginalPath"]);
-    let offset = text(b.value, &["RecordOffset"]);
-    b.id = if offset.is_empty() {
-        "IndexFile=$I".into()
-    } else {
-        format!(
-            "RecordIndex={};RecordOffset={offset}",
-            text(b.value, &["RecordIndex"])
-        )
-    };
+    b.id = "IndexFile=$I".into();
     b.named(
         &["DeletedTime"],
         "Recycle Bin deletion (moved to the bin)",

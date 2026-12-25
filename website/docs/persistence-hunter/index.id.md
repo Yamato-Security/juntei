@@ -458,7 +458,7 @@ Pengaturan-pengaturan ini mengatur agar perintah atau pustaka berjalan selama bo
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**Cara menginvestigasi:** Ini terutama relevan untuk sistem sebelum Vista. Kunci yang tersisa pada sistem yang lebih baru bukanlah bukti adanya ekstensi logon yang efektif; periksa versi sumber dan DLL apa pun yang direferensikan.
+**Cara menginvestigasi:** Windows Vista dan yang lebih baru mengabaikan `GinaDLL`, sehingga nilai ini adalah sisa konfigurasi lama atau upaya menangkap kredensial, bukan ekstensi logon yang efektif. Periksa DLL apa pun yang direferensikan dan kapan nilai tersebut ditulis.
 
 **Detail lebih lanjut:** [Dokumentasi Microsoft](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 

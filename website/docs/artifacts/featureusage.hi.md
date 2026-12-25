@@ -22,7 +22,7 @@ Explorer उपयोगकर्ता के `NTUSER.DAT` में इस ब
 - **Taskbar पिन** (`Taskband`): taskbar पर pin किए गए programs, shell items के रूप में
   (`Favorites`) और हर pinned shortcut के link के रूप में (`FavoritesResolve`)। Windows 10 और
   बाद के संस्करणों पर हर pin बताता है कि उसे Windows ने pin किया (`SystemPinned`) या उपयोगकर्ता ने (`UserPinned`)।
-- **ProgramsCache** (`StartPage`, `StartPage2`; Windows XP से 7 तक): Start menu के cached
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista और 7): Start menu के cached
   programs (`ProgramsCache`), और Windows 7 पर Start menu और taskbar के pinned programs
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`)।
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `FeatureUsage` का `KeyCreationTime` वह समय है जब इसने गिनती शुरू की; summary इसे दिखाती है। हर profile के लिए

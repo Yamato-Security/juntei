@@ -1,0 +1,87 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20240305091244
+Username: CORP\alice
+RunAs User: CORP\alice
+Configuration Name: 
+Machine: WS01 (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 6012
+PSVersion: 5.1.19041.4648
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.4648
+BuildVersion: 10.0.19041.4648
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\alice\Documents\20240305\PowerShell_transcript.WS01.Kq7Lm2Xa.20240305091244.txt
+PS C:\Users\alice> cd C:\Windows\Temp
+PS C:\Windows\Temp> Invoke-WebRequest -Uri http://203.0.113.7/a.ps1 -OutFile a.ps1
+PS C:\Windows\Temp> $s = @"
+first line
+"@
+PS C:\Windows\Temp> Get-ChildItem | ForEach-Object {
+    $_.Name
+}
+a.ps1
+PS C:\Windows\Temp> Get-Process -Id $PID |
+Select-Object -ExpandProperty Name
+powershell
+PS C:\Windows\Temp> Enter-PSSession -ComputerName SRV01
+[SRV01]: PS C:\Users\alice\Documents> hostname
+SRV01
+[SRV01]: PS C:\Users\alice\Documents> exit
+PS C:\Windows\Temp> $Host.EnterNestedPrompt()
+PS C:\Windows\Temp>> $error.Count
+0
+PS C:\Windows\Temp>> exit
+PS C:\Windows\Temp> Get-Item .\missing.txt
+Get-Item : Cannot find path 'C:\Windows\Temp\missing.txt' because it does not exist.
+At line:1 char:1
++ Get-Item .\missing.txt
++ ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Windows\Temp\missing.txt:String) [Get-Item], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+
+PS C:\Windows\Temp> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20240305091702
+**********************
+**********************
+Windows PowerShell transcript start
+Start time: 20240305101500
+Username: CORP\alice
+RunAs User: CORP\alice
+Configuration Name: 
+Machine: WS01 (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 7388
+PSVersion: 5.1.19041.4648
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.4648
+BuildVersion: 10.0.19041.4648
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is C:\Users\alice\Documents\20240305\PowerShell_transcript.WS01.Kq7Lm2Xa.20240305091244.txt
+**********************
+Command start time: 20240305101503
+**********************
+PS C:\Users\alice> whoami /priv
+
+PRIVILEGES INFORMATION
+----------------------
+
+**********************
+Command start time: 20240230101510
+**********************
+PS C:\Users\alice> Get-Date
+
+Tuesday, March 5, 2024 10:15:10 AM
+
+

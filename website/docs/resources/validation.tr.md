@@ -17,6 +17,15 @@ bir çatalı olan [ys-amcache-parser](https://github.com/Yamato-Security/ys-amca
 Onun [çıktı belgeleri](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 her yürütülebilir dosya, aygıt, bulgu ve özet alanını tanımlar.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` dosyaları kendisi okur ve Microsoft'un `wincrypt.h` içinde belgelediği
+yapıları izler. Herkese açık hiçbir koleksiyonda bu dosyalar bulunmadığından testler sentetik önbellekler
+kullanır. AbdulRhman Alfaifi'nin [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)
+aracı, okuyabildiği her girdiden aynı URL'yi, son eşitleme zamanını, Last-Modified zamanını, içerik
+boyutunu, ETag değerini ve Content MD5 karmasını okur. Düzen ayrıca herkese açık olmayan gerçek
+önbelleklerle de karşılaştırılmıştır.
+
 ## Ana Dosya Tablosu { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) içindeki mft crate'i, Omer
@@ -49,12 +58,26 @@ kayıt sayılarını korudu. Kaynak kanıtlar depoyla birlikte dağıtılmaz. Bu
 kaydedilen her işlemin tamamlanmış bir kullanıcı eylemini temsil ettiğini değil, çıktı tutarlılığını
 doğrular.
 
+## PowerShell transkriptleri { #powershell-transcripts }
+
+`parse-file powershell-transcript` dosyaları kendisi okur. plaso'nun İngilizce ve Almanca Windows PowerShell 5.1 transkriptleri, plaso'nun testlerinin beklediği üst bilgi değerlerini, komutları ve çıktıyı verir. PowerShell 7.6.6'nın yazdığı transkriptler (çağrı üst bilgili etkileşimli bir oturum, bir `-Command` çalıştırması, eklenmiş bir oturumla birlikte minimal bir üst bilgi, sonlandırılmış bir oturum ve ilkeyle transkript oluşturma) oturum oturum okunur.
+
+## Unix kabuğu ve REPL geçmişleri { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` dosyaları, onları yazan ve okuyan her programın kodunu izleyerek kendisi okur: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit ile Node.js 22 ve 24. plaso'nun bash, zsh ve fish örnekleri, plaso'nun testlerinin beklediği girdileri ve zamanları verir. bash, zsh, fish, ksh93, Python, libedit ve Node.js testler için geçmiş dosyaları yazdı; her program kendi dosyasını geri okudu ve Juntei ile aynı komutları ve zamanları elde etti: `history -r` (bash, `HISTTIMEFORMAT` ile), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93), `read_history_file` (Python'un yeni REPL'i), `read_history()` (libedit) ve `setupHistory()` (Node.js 24). Her test dosyasını ayrıca Python ile okumak, CSV'de de JSON'da da aynı satırları verir.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser), ForensicRS'in
 [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) projesinin sürdürülen bir çatalıdır.
 Kodu çözülmüş çıktısı, libyal'ın bağımsız Prefetch uygulaması olan
 [libscca](https://github.com/libyal/libscca) ile karşılaştırıldı.
+
+## Program Uyumluluk Yardımcısı günlükleri { #program-compatibility-assistant-logs }
+
+`parse-file pca` dosyaları kendisi okur. DFIRArtifactMuseum'daki Windows 11 22H2 dosyalarında Andrew Rathbun'ın
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) aracının 231 satırının tümü alan alan aynıdır; plaso'nun
+test dosyaları da plaso'nun PCA ayrıştırıcılarının beklediği değerleri verir.
 
 ## USN Günlüğü { #usn-journal }
 
@@ -229,15 +252,11 @@ raporlandı.
 ## Geri Dönüşüm Kutusu { #recycle-bin }
 
 `parse-file recycle-bin`, Juntei'nin kendi ayrıştırıcısıdır. [rifiuti2](https://github.com/abelcheung/rifiuti2)
-projesinin herkese açık örneklerinde, rifiuti2'nin okuduğu her kaydın indeksi, silinme zamanı (rifiuti2'nin gösterdiği
-gibi saniyesine kadar), Geri Dönüşüm Kutusu'ndan çıkarılma durumu, boyutu ve yolu aynıydı: 92 kayıt; bunların 67'si
-Windows 95 ile Server 2003 arasındaki on bir INFO2 dosyasında, 25'i ise Windows Vista ve Windows 10 `$I` dosyalarından
-oluşan üç klasördeydi. INFO2'nin ANSI yolları, rifiuti2'nin kendi testlerinin kullandığı kod sayfalarında eşleşti.
+projesinin herkese açık örneklerinde, rifiuti2'nin okuduğu her kaydın silinme zamanı (rifiuti2'nin gösterdiği gibi
+saniyesine kadar), boyutu ve yolu aynıydı: Windows Vista ve Windows 10 `$I` dosyalarından oluşan üç klasörde 25 kayıt.
 Juntei, rifiuti2'nin reddettiklerini de okur: her iki `$I` sürümünü karıştıran bir klasör, yolu olmayan bir `$I`
-başlığı ve kesik kayıtlar; her birinin hasarı raporlanır. Plaso'nun test verilerindeki `$I` ve INFO2 dosyaları,
-Plaso testlerinin beklediği zamanları, boyutları, yolları, indeksleri ve sürücüleri verir. Digital Corpora'nın herkese
-açık M57-Jean disk imajında (Windows XP), `auto-parse --e01` ile okunduğunda INFO2 kaydı rifiuti2 ile eşleşir ve
-yanındaki silinmiş dosya `Dc1.jpg`, Juntei'nin ona verdiği adı taşır.
+başlığı ve kesik kayıtlar; her birinin hasarı raporlanır. Plaso'nun test verilerindeki `$I` dosyaları, Plaso
+testlerinin beklediği zamanları, boyutları ve yolları verir.
 
 ## RDP Bitmap Önbelleği { #rdp-bitmap-cache }
 
@@ -272,6 +291,33 @@ bayraklar ve konumla eşleşti.
 Sootmark'ın [defender](https://github.com/Sootmark/defender) crate'inin sürdürülen bir çatalıdır.
 Ayrıştırıcının test araçları tarafından Defender biçiminde yazılan bir karantina klasörünün kodu,
 bağımsız `dissect.target` karantina okuyucusu tarafından tutarlı biçimde çözülür.
+
+## Microsoft Defender koruma günlükleri { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs`, günlükleri aynı ayrıştırıcının `read_mplog` işleviyle okur.
+DFIRArtifactMuseum'un herkese açık üç koruma günlüğünde ayrıştırıcı, Intrinsec'in
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) aracının okuduğu her satırı ve onun kaçırdığı
+girdileri okur. Juntei'nin testleri, günlüklerin kendi metnindeki her türden girdiyi sayar ve
+ayrıştırıcının okuduğu her değerin bir sütunda veya `Details` içinde olduğunu kontrol eder.
+
+## Uzaktan erişim aracı günlükleri { #remote-access-tool-logs }
+
+`parse-file remote-access`, araçların metin günlüklerini kendisi okur. DLEAPP'in laboratuvar
+verilerinden Windows 11'de AnyDesk 9.8.3 ve Ubuntu'da AnyDesk 8.1.0, DLEAPP'in beklediği her bağlantı
+satırını, aktarım satırını ve izleme olayını aynı satırlarda ve aynı zamanlarla verdi; yalnızca iki
+komut satırı, Juntei'nin kaldırdığı sondaki boşluk kadar farklıdır. plaso'nun test dosyalarındaki
+TeamViewer 15.50.5 bağlantı listeleri plaso'nun değerlerini, günlüğü ise plaso'nun 1.013 girdisini
+verdi; günlükteki oturum, `Start:` satırlarının ofsetiyle dönüştürüldüğünde gelen bağlantının başlangıcı
+ve bitişiyle eşleşir. Testler ayrıca AnyDesk'in bağlantı listesini aynı istekler için izleme
+günlükleriyle karşılaştırır. Lisansı kullanıma uygun gerçek Atera veya ScreenConnect dosyası
+bulunamadı: bunların testleri, Synacktiv, JPCERT/CC ve Trend Micro'nun yayımladığı satırlardan (Atera) ve
+.NET'in ayar biçiminden (ScreenConnect) yazılmış dosyalar kullanır.
+
+## Zamanlanmış görev dosyaları { #scheduled-task-files }
+
+`parse-file scheduled-tasks`, XML'i Microsoft'un Task Scheduler şemasını izleyerek kendisi okur. Karşılaştırma için Python'un ElementTree modülüyle yazılmış bağımsız bir okuma, DFIR Artifact Museum'un Windows 10 ve Windows Server 2022 makinelerindeki 204 görev dosyasının tamamında aynı kayıt ayrıntılarını, ayarları, tetikleyicileri (her sınırın dayanağıyla birlikte), sorumlu ve eylem değerlerini, toplam 5.976 alanı bulur; CSV çıktısı da JSONL ile aynı değerleri içerir. Yapay test dosyaları her tetikleyici ve eylem türünü, her ayarı, iki bayt sırasında UTF-16'yı, UTF-8'i, dolguyu, bilinmeyen öğeleri ve hasarlı dosyaları kapsar; ElementTree hasarlı dosyaları reddettiği için testler, Juntei'nin bu dosyalardan neyi koruduğunu denetler.
+
+Görev Zamanlayıcı 1.0 `.job` dosyaları, Microsoft'un [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) belgesinin 2.4. bölümüne göre okunur; plaso'nun `winjob` ayrıştırıcısı ikinci referanstır. Karşılaştırma için yalnızca spesifikasyondan yola çıkılarak Python'un `struct` modülüyle yazılmış bağımsız bir okuma, sabit uzunluklu bölümün her alanını, son çalıştırma zamanını, dizeleri, kullanıcı verilerini ve ayrılmış verileri, her tetikleyici değerini (her tetikleyici türünün günleri, haftaları ve aylarıyla birlikte) ve iş imzasını okur. `SCHED_*` adlarını Microsoft'un Task Scheduler hata ve başarı sabitleri listesinden alır; bu liste Juntei'nin tablosundaki 43 adın aynısını içerir. Bu okuma, plaso'nun Windows 7 test dosyası `wintask.job` ve `.job` içerikli 17 yapay dosya üzerinde 3.181 alanın tamamında aynı değerleri bulur; CSV çıktısı da JSONL ile aynı değerleri içerir (792 hücre). `wintask.job` ayrıca plaso'nun testlerinin beklediği değerleri verir: 2013-08-24 12:42:00.112'deki son çalıştırma, 2013-07-12 15:42'den itibaren geçerli, bitiş tarihi olmayan günlük bir tetikleyici, program, parametreler ve yazar `Brian`. Yapay dosyalar Windows Vista, 7, 8, 8.1 ve 10'un ürün sürümlerini, her alanı ve tetikleyici türünü, durum kodlarını, iş imzasını, bilinmeyen sürümleri ve değerleri, dosyanın dışını gösteren ofsetleri, dosyadan uzun dizeleri, dosyadan büyük tetikleyici sayılarını, 300 tetikleyiciyi ve yarıda kesilmiş dosyaları kapsar. Bu dosyaların rastgele baytları değiştirilmiş, eklenmiş veya kesilmiş 3.000 kopyasında iki okuma, hâlâ bir görev içeren 2.952 kopyanın 280.413 alanının tamamında uyuşur ve Juntei her kopyayı yarıda kalmadan okur. Juntei, spesifikasyonun tetikleyici dizisinin boyutu dediği alanı, Windows'un yazdığı ve plaso'nun okuduğu gibi tetikleyici sayısı olarak okur. Uyumlu lisanslı başka herkese açık `.job` dosyası bulunamadı (DFIR Artifact Museum'da yalnızca görev XML'i vardır).
 
 ## Kayıt defterinden türetilen artefaktlar { #registry-derived-artifacts }
 

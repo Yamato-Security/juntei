@@ -1,7 +1,7 @@
 # रेजिस्ट्री कमांड { #registry-commands }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -57,7 +57,7 @@ default रूप से साथ वाले SYSTEM logs replay करता 
 ## `parse-registry amcache` { #parse-registry-amcache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -96,7 +96,7 @@ juntei parse-registry amcache -f Amcache.hve -t jsonl | jq 'select(.RecordType =
 ## `parse-registry bam` { #parse-registry-bam }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -133,7 +133,7 @@ Display Settings:
 [रजिस्ट्री में समूह नीति की स्थिति](../artifacts/group-policy.md#registry) — कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -169,7 +169,7 @@ juntei parse-registry group-policy -f SOFTWARE -t jsonl
 ## `parse-registry installed-programs` { #parse-registry-installed-programs }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -202,15 +202,15 @@ User hive का उपयोगकर्ता उसके profile folder औ�
 ## `parse-registry muicache` { #parse-registry-muicache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
   juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      File path to one UsrClass.dat (Windows Vista and later) or NTUSER.DAT (Windows XP) hive
+  -d, --directory <DIR>  Directory to search recursively for UsrClass.dat hives
+  -f, --file <FILE>      File path to one UsrClass.dat hive
       --log1 <FILE>      The hive's first transaction log (.LOG1), for -f. With --log1 or --log2, only the logs given are replayed (default: <hive>.LOG, .LOG1 and .LOG2 next to it)
       --log2 <FILE>      The hive's second transaction log (.LOG2), for -f
       --no-logs          Read a dirty hive as it is, without its transaction logs
@@ -234,7 +234,7 @@ root key या सिस्टम के `SOFTWARE` (`ProfileList`) से ल�
 ## `parse-registry open-save-mru` { #parse-registry-open-save-mru }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -267,7 +267,7 @@ Display Settings:
 ## `parse-registry remote-access` { #parse-registry-remote-access }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -301,7 +301,7 @@ passwords को मौजूद के रूप में report किया 
 ## `parse-registry system-info` { #parse-registry-system-info }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -334,7 +334,7 @@ zone, अंतिम shutdown, अंतिम उपयोगकर्ता, 
 ## `parse-registry mru` { #parse-registry-mru }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -348,7 +348,7 @@ Input:
       --no-logs          Read a dirty hive as it is, without its transaction logs
 
 Filtering:
-      --list <LISTS>  Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save every record to a file
@@ -369,7 +369,7 @@ Display Settings:
 ## `parse-registry app-history` { #parse-registry-app-history }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -402,7 +402,7 @@ TeamViewer और CCleaner। [ऐप्लिकेशन इतिहास](.
 ## `parse-registry feature-usage` { #parse-registry-feature-usage }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -435,7 +435,7 @@ Display Settings:
 ## `parse-registry security-settings` { #parse-registry-security-settings }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -470,7 +470,7 @@ Display Settings:
 ## `parse-registry office` { #parse-registry-office }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -521,7 +521,7 @@ juntei parse-registry user-assist -d collection/ -o userassist.csv
 ## `parse-registry auditpol` { #parse-registry-auditpol }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -547,15 +547,14 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv` में audit policy की प्रति subcategory (Windows Vista और बाद के) या category (XP और 2003)
-एक record: यह क्या log करती है, उसका GUID और message ID, और उसके मुख्य events।
-[ऑडिट नीति](../artifacts/auditpol.md) देखें।
+`Policy\PolAdtEv` में audit policy की प्रति subcategory एक record: यह क्या log करती है, उसका GUID और
+message ID, और उसके मुख्य events। [ऑडिट नीति](../artifacts/auditpol.md) देखें।
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -589,7 +588,7 @@ shim databases। ShimCache `parse-registry shimcache` का विषय ह�
 ## `parse-registry bcd` { #parse-registry-bcd }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -623,7 +622,7 @@ policy और safe mode inheritance के माध्यम से resolve क
 ## `parse-registry lsa-secrets` { #parse-registry-lsa-secrets }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -657,7 +656,7 @@ Display Settings:
 ## `parse-registry networks` { #parse-registry-networks }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -693,7 +692,7 @@ Profile के समय सिस्टम के `SYSTEM` hive (जो host �
 ## `parse-registry persistence` { #parse-registry-persistence }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -725,7 +724,7 @@ Display Settings:
 ## `parse-registry read` { #parse-registry-read }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -771,7 +770,7 @@ juntei parse-registry read -f NTUSER.DAT --recover-deleted -t jsonl | jq .
 ## `parse-registry recent-docs` { #parse-registry-recent-docs }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -800,7 +799,7 @@ Display Settings:
 ## `parse-registry sam` { #parse-registry-sam }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -832,7 +831,7 @@ Display Settings:
 ## `parse-registry services` { #parse-registry-services }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -865,7 +864,7 @@ Display Settings:
 ## `parse-registry shell-bags` { #parse-registry-shell-bags }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -897,7 +896,7 @@ Display Settings:
 ## `parse-registry shimcache` { #parse-registry-shimcache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -931,7 +930,7 @@ juntei parse-registry shimcache -d evidence/ -o shimcache.csv
 ## `parse-registry taskcache` { #parse-registry-taskcache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -963,7 +962,7 @@ Display Settings:
 ## `parse-registry usb` { #parse-registry-usb }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -995,7 +994,7 @@ Display Settings:
 ## `parse-registry user-assist` { #parse-registry-user-assist }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

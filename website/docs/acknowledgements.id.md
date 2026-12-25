@@ -70,6 +70,8 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 - **wddh-parser** dari Orange Cyberdefense menguraikan format riwayat deteksi Defender, dan sampelnya
   disertai nilai yang dilaporkan WMI untuk sampel tersebut. Parser `windefender_history` milik Plaso dan
   artefak `Windows.Applications.DefenderHistory` milik Velociraptor menjadi referensi independen.
+- **mplog_parser** dari Intrinsec menjadi referensi untuk log perlindungan Defender, bersama deskripsi
+  entri-entrinya dari **CrowdStrike** dan **artefacts.help**; DFIR Artifact Museum menyediakan log publik.
 - **Plaso**, **Chainsaw**, dan **Velociraptor** menyediakan perbandingan parser, bukti uji, atau
   perilaku referensi yang berorientasi pengumpulan untuk berbagai artefak.
 - **Hindsight** dari Obsidian Forensics dan definisi **SQLiteHunter** dari Velocidex menjadi referensi untuk
@@ -78,8 +80,28 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
   Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
   publiknya.
-- **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` dan INFO2 Recycle Bin, bersama
-  dokumentasi kedua format tersebut dalam **dtformats** milik libyal.
+- **CryptnetURLCacheParser** milik AbdulRhman Alfaifi dan dokumentasi Microsoft tentang struktur cache URL
+  `wincrypt.h` menjadi referensi untuk CryptnetUrlCache.
+- Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik
+  **Plaso** menjadi referensi untuk log Program Compatibility Assistant; DFIR Artifact Museum menyediakan
+  berkas publik.
+- Parser transkrip PowerShell milik **Plaso** beserta transkrip uji berbahasa Inggris dan Jermannya menjadi referensi untuk transkrip PowerShell, bersama kode sumber PowerShell yang menulisnya.
+- Parser riwayat bash, zsh, dan fish milik **Plaso** beserta berkas ujinya menjadi referensi untuk riwayat
+  shell, bersama kode sumber bash, zsh, fish, ksh93, CPython, libedit, dan Node.js yang menulis dan
+  membacanya.
+- Skema Task Scheduler milik Microsoft menjadi referensi untuk berkas tugas terjadwal; DFIR Artifact Museum
+  menyediakan berkas tugas publik dari Windows 10 dan Windows Server 2022. Format berkas .JOB dalam
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  milik Microsoft menjadi referensi untuk berkas `.job` Task Scheduler 1.0, dengan parser `winjob` milik
+  **Plaso** sebagai referensi kedua; berkas uji `wintask.job` milik Plaso ada dalam pengujian Juntei.
+- **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` Recycle Bin, bersama
+  dokumentasi format tersebut dalam **dtformats** milik libyal.
+- **DLEAPP** milik Alexis Brignoni menyediakan log lab AnyDesk beserta hasil yang diharapkan serta encoding dan
+  jam yang telah diukur. Parser TeamViewer dan berkas uji milik **Plaso**, artikel Synacktiv *Legitimate RATs*
+  beserta cuplikan log lab-nya di DFIR Artifact Museum, dan plugin akses jarak jauh **dissect.target** milik
+  Fox-IT menjadi referensi untuk log AnyDesk, TeamViewer, Splashtop, dan RustDesk. Analisis JPCERT/CC dan
+  Trend Micro di JSAC 2023 tentang alat sah yang disalahgunakan dalam serangan ransomware menunjukkan log
+  perintah Atera di komputer berbahasa Jepang.
 - **bmc-tools** milik ANSSI beserta buletin CERT-FR-nya tentang format tersebut, **RdpCacheStitcher**
   milik BSI, artefak RDPCache milik **Velociraptor**, dan plugin RDP cache milik **dissect.target**
   menjadi referensi untuk cache bitmap RDP, bersama persistent bitmap cache dan dekoder interleaved

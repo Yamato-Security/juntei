@@ -11,7 +11,7 @@ caching) مفعّل، وهو الإعداد الافتراضي، فإنه يحف
 | العميل | ملفات ذاكرة التخزين المؤقت | المربعات |
 |---|---|---|
 | Windows 7 والإصدارات الأحدث | `Cache0000.bin`، `Cache0001.bin`، …، بحد أقصى 100 MB لكل ملف | 32 بت، مربع تلو الآخر |
-| Windows XP وServer 2003 والإصدارات الأقدم | `bcache2.bmc` ‏(8 بتات لكل بكسل)، و`bcache22.bmc` ‏(16)، و`bcache23.bmc` ‏(24)، و`bcache24.bmc` ‏(32)، بحد أقصى 10 MB لكل ملف | مربع واحد لكل خانة بحجم 64 × 64؛ وبعضها مضغوط |
+| العملاء الأقدم | `bcache2.bmc` ‏(8 بتات لكل بكسل)، و`bcache22.bmc` ‏(16)، و`bcache23.bmc` ‏(24)، و`bcache24.bmc` ‏(32)، بحد أقصى 10 MB لكل ملف | مربع واحد لكل خانة بحجم 64 × 64؛ وبعضها مضغوط |
 
 ويترك Windows 10 والإصدارات الأحدث أيضًا ملف `bcache24.bmc` فارغًا بجانب ملفات `.bin`.
 
@@ -23,8 +23,7 @@ caching) مفعّل، وهو الإعداد الافتراضي، فإنه يحف
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 يمكن للقيمة `BitmapPersistCacheLocation` في `HKCU\Software\Microsoft\Terminal Server Client` أن تنقل ذاكرة

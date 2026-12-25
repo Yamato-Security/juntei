@@ -458,7 +458,7 @@ juntei persistence-hunter -d evidence/ --check run_keys,scheduled_task_files --m
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**Як розслідувати:** це стосується насамперед систем, старіших за Vista. Залишковий ключ у новішій системі не доводить наявності дієвого розширення входу; перевірте версію джерела та будь-яку вказану DLL.
+**Як розслідувати:** Windows Vista і новіші ігнорують `GinaDLL`, тож таке значення є залишком або спробою перехоплення облікових даних, а не дієвим розширенням входу. Перевірте будь-яку вказану DLL і час запису значення.
 
 **Додаткові відомості:** [документація Microsoft](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 

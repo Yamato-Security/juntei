@@ -458,7 +458,7 @@ Esta configuración hace que un comando o una biblioteca se ejecute durante el a
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**Cómo investigar:** es relevante principalmente en sistemas anteriores a Vista. Una clave residual en un sistema más reciente no demuestra que haya una extensión de inicio de sesión efectiva; inspeccione la versión de origen y cualquier DLL referenciada.
+**Cómo investigar:** Windows Vista y versiones posteriores ignoran `GinaDLL`, por lo que un valor es un residuo o un intento de capturar credenciales, no una extensión de inicio de sesión efectiva. Inspeccione cualquier DLL referenciada y cuándo se escribió el valor.
 
 **Más detalles:** [documentación de Microsoft](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 

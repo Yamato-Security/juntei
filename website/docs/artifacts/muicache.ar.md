@@ -8,9 +8,8 @@
 أيضًا (`CompanyName`). ومفتاح ذاكرة التخزين المؤقت هو المسار الكامل للبرنامج:
 
 - **Windows 8 والإصدارات الأحدث:** قيمتان لكل برنامج، `<path>.FriendlyAppName` و
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista و7:** قيمة واحدة لكل برنامج، `<path>`، تحمل الاسم المألوف (friendly name).
-- **Windows XP:** الشكل نفسه، في `NTUSER.DAT`.
 
 يمكن لـ MuiCache أن يقدّم خيوطًا لتنفيذ البرامج في جلسة الواجهة الخاصة بالمستخدم، بما في ذلك البرامج
 الموجودة على محركات أقراص قابلة للإزالة، ومشاركات شبكية، ومجلدات لم تعد موجودة، مع الاسم والشركة
@@ -25,18 +24,14 @@ MuiCache على وقت لكل برنامج ولا على عدد مرات الت�
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID` (لغة السلاسل النصية المخزنة مؤقتًا) ليس برنامجًا ويُستبعد. والقيم المسماة
 `@<file>,-<number>` (`@shell32.dll,-22019`) هي سلاسل موارد خزّنتها الواجهة مؤقتًا لقوائمها وأنواع
-ملفاتها، وليست برامج؛ فتُستبعد وتُعدّ في الملخص. وفي Windows Vista والإصدارات الأحدث، لا يحتوي
-`NTUSER.DAT` على MuiCache.
+ملفاتها، وليست برامج؛ فتُستبعد وتُعدّ في الملخص. ولا يحتوي `NTUSER.DAT` على MuiCache.
 
-اجمع `UsrClass.dat` (و`NTUSER.DAT`) مع سجلات المعاملات الخاصة بهما لكل ملف تعريف، وخليتي `SYSTEM`
-و`SOFTWARE` الخاصتين بالنظام لأسماء المضيف والمستخدمين.
+اجمع `UsrClass.dat` مع سجلات المعاملات الخاصة به لكل ملف تعريف، وخليتي `SYSTEM` و`SOFTWARE`
+الخاصتين بالنظام لأسماء المضيف والمستخدمين.
 
 ## تحذيرات للمحلل { #analyst-cautions }
 
@@ -66,8 +61,8 @@ Software\Microsoft\Windows\ShellNoRoam\MUICache
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -93,10 +88,10 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 | الحقل | التفسير |
 |---|---|
 | `Host`، `User`، `UserSID`، `SourcePath` | المضيف، واسم مجلد ملف التعريف، ومعرّف SID للمستخدم (يسمّيه المفتاح الجذري لـ `UsrClass.dat`؛ وإلا فمن `ProfileList` في النظام)، والخلية. |
-| `HiveType` | `UsrClass.dat` أو `NTUSER.DAT`. |
-| `Path` | مسار البرنامج: اسم القيمة دون `.FriendlyAppName` أو `.AppCompany`. |
+| `HiveType` | `UsrClass.dat`. |
+| `Path` | مسار البرنامج: اسم القيمة دون `.FriendlyAppName` أو `.ApplicationCompany`. |
 | `FriendlyAppName` | وصف البرنامج، من `<path>.FriendlyAppName` أو `<path>`. |
-| `AppCompany` | شركة البرنامج، من `<path>.AppCompany` (Windows 8 والإصدارات الأحدث). |
+| `AppCompany` | شركة البرنامج، من `<path>.ApplicationCompany` (Windows 8 والإصدارات الأحدث). |
 | `KeyPath`، `KeyLastWrittenUTC` | مفتاح MuiCache، وآخر كتابة له: أحدث تغيير لأي من برامجه. |
 | `FriendlyAppNameRaw`، `AppCompanyRaw` | بايتات القيمة (بالنظام الست عشري)، عندما لا تكون نصًا يُفك ترميزه بسلامة. |
 | `TransactionLogStatus`، `LogsApplied` | سياق استرداد سجل Windows: ‏`replayed` عندما تكون السجلات قد كتبت إحدى قيم البرنامج. |

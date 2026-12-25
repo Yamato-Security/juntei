@@ -11,7 +11,7 @@ Remote Desktop client (`mstsc.exe`) သည် persistent bitmap caching ကိ�
 | Client | Cache ဖိုင်များ | Tile များ |
 |---|---|---|
 | Windows 7 နှင့် နောက်ပိုင်း | `Cache0000.bin`, `Cache0001.bin`, …၊ တစ်ခုလျှင် 100 MB အထိ | 32-bit၊ တစ်ခုပြီးတစ်ခု ဆက်တိုက် |
-| Windows XP၊ Server 2003 နှင့် ယခင် | `bcache2.bmc` (pixel တစ်ခုလျှင် 8 bit)၊ `bcache22.bmc` (16)၊ `bcache23.bmc` (24) နှင့် `bcache24.bmc` (32)၊ တစ်ခုလျှင် 10 MB အထိ | 64 × 64 slot တစ်ခုလျှင် တစ်ခု၊ အချို့ကို compress လုပ်ထားသည် |
+| Client အဟောင်းများ | `bcache2.bmc` (pixel တစ်ခုလျှင် 8 bit)၊ `bcache22.bmc` (16)၊ `bcache23.bmc` (24) နှင့် `bcache24.bmc` (32)၊ တစ်ခုလျှင် 10 MB အထိ | 64 × 64 slot တစ်ခုလျှင် တစ်ခု၊ အချို့ကို compress လုပ်ထားသည် |
 
 Windows 10 နှင့် နောက်ပိုင်းသည် `.bin` ဖိုင်များ၏ ဘေးတွင် ဗလာ `bcache24.bmc` တစ်ခုကိုလည်း ချန်ထားသည်။
 
@@ -23,8 +23,7 @@ Remote Desktop client ဖြင့် cache ထဲရှိ အကြောင�
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 `HKCU\Software\Microsoft\Terminal Server Client` ၏ `BitmapPersistCacheLocation` value သည် cache ကို အခြားနေရာသို့

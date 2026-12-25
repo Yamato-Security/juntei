@@ -16,6 +16,15 @@ fork berlisensi Apache-2.0 dari
 [Dokumentasi keluarannya](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 mendefinisikan setiap field executable, device, finding, dan summary.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` membaca berkas-berkas itu sendiri, mengikuti struktur yang didokumentasikan
+Microsoft di `wincrypt.h`. Tidak ada koleksi publik yang memuat berkas ini, sehingga pengujian menggunakan cache
+sintetis. [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) karya AbdulRhman
+Alfaifi membaca URL, waktu sinkronisasi terakhir, waktu Last-Modified, ukuran konten, ETag, dan MD5 Content yang
+sama dari setiap entri yang dapat dibacanya. Tata letaknya juga telah diperiksa terhadap cache nyata yang tidak
+bersifat publik.
+
 ## Master File Table { #master-file-table }
 
 Crate mft dari [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) adalah fork yang dikelola dari crate
@@ -44,12 +53,26 @@ yang diekspor cocok dengan JSONL field demi field, dan ekspor `auto-parse` per h
 yang sama. Bukti sumbernya tidak didistribusikan bersama repositori. Pemeriksaan ini memverifikasi konsistensi
 keluaran, bukan bahwa setiap transaksi yang tercatat merepresentasikan tindakan pengguna yang telah selesai.
 
+## Transkrip PowerShell { #powershell-transcripts }
+
+`parse-file powershell-transcript` membaca berkas-berkas itu sendiri. Transkrip Windows PowerShell 5.1 milik plaso dalam bahasa Inggris dan Jerman menghasilkan nilai header, perintah, dan keluaran yang diharapkan oleh pengujian plaso. Transkrip yang ditulis PowerShell 7.6.6 (sesi interaktif dengan header pemanggilan, eksekusi `-Command`, header minimal dengan sesi yang ditambahkan, sesi yang prosesnya dimatikan, dan transkripsi melalui kebijakan) dibaca sesi demi sesi.
+
+## Riwayat shell Unix dan REPL { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` membaca berkas-berkas itu sendiri, mengikuti kode setiap program yang menulis dan membacanya: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit, serta Node.js 22 dan 24. Sampel bash, zsh, dan fish milik plaso menghasilkan entri dan waktu yang diharapkan oleh pengujian plaso. bash, zsh, fish, ksh93, Python, libedit, dan Node.js menulis riwayat untuk pengujian, dan setiap program membaca kembali berkasnya dengan perintah dan waktu yang sama seperti Juntei: `history -r` (bash, dengan `HISTTIMEFORMAT`), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93), `read_history_file` (REPL baru Python), `read_history()` (libedit), dan `setupHistory()` (Node.js 24). Pembacaan terpisah dengan Python atas setiap berkas uji menghasilkan baris yang sama, baik dalam CSV maupun JSON.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) adalah fork yang dikelola dari
 [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) milik ForensicRS. Keluaran yang didekodenya
 dibandingkan dengan [libscca](https://github.com/libyal/libscca), implementasi Prefetch independen
 milik libyal.
+
+## Log Asisten Kompatibilitas Program { #program-compatibility-assistant-logs }
+
+`parse-file pca` membaca berkas-berkas itu sendiri. Pada berkas Windows 11 22H2 dari DFIRArtifactMuseum,
+seluruh 231 baris [PCAParser](https://github.com/AndrewRathbun/PCAParser) milik Andrew Rathbun sama untuk
+setiap field, dan berkas uji plaso menghasilkan nilai yang diharapkan oleh parser PCA milik plaso.
 
 ## Jurnal USN { #usn-journal }
 
@@ -217,16 +240,12 @@ yang bukan Jump List) didekode atau dilaporkan secara eksplisit oleh Juntei.
 ## Keranjang Sampah (Recycle Bin) { #recycle-bin }
 
 `parse-file recycle-bin` adalah parser milik Juntei sendiri. Pada sampel publik
-[rifiuti2](https://github.com/abelcheung/rifiuti2), setiap record yang dibaca rifiuti2 memiliki indeks,
-waktu penghapusan (hingga detik, sebagaimana ditampilkan rifiuti2), status keluar dari Recycle Bin,
-ukuran, dan path yang sama: 92 record, 67 di sebelas berkas INFO2 dari Windows 95 hingga Server 2003 dan
-25 di tiga folder berisi berkas `$I` Windows Vista dan Windows 10. Path ANSI INFO2 cocok pada code page
-yang digunakan pengujian rifiuti2 sendiri. Juntei juga membaca apa yang ditolak rifiuti2: folder yang
-mencampur kedua versi `$I`, header `$I` tanpa path, dan record yang terpotong, masing-masing dengan
-kerusakan yang dilaporkan. Berkas `$I` dan INFO2 dari data uji Plaso menghasilkan waktu, ukuran, path,
-indeks, dan drive yang diharapkan pengujian Plaso. Pada image disk publik M57-Jean dari Digital Corpora
-(Windows XP), yang dibaca dengan `auto-parse --e01`, record INFO2 cocok dengan rifiuti2, dan berkas di
-Recycle Bin di sebelahnya, `Dc1.jpg`, memiliki nama yang diberikan Juntei.
+[rifiuti2](https://github.com/abelcheung/rifiuti2), setiap record yang dibaca rifiuti2 memiliki waktu
+penghapusan (hingga detik, sebagaimana ditampilkan rifiuti2), ukuran, dan path yang sama: 25 record di
+tiga folder berisi berkas `$I` Windows Vista dan Windows 10. Juntei juga membaca apa yang ditolak
+rifiuti2: folder yang mencampur kedua versi `$I`, header `$I` tanpa path, dan record yang terpotong,
+masing-masing dengan kerusakan yang dilaporkan. Berkas `$I` dari data uji Plaso menghasilkan waktu,
+ukuran, dan path yang diharapkan pengujian Plaso.
 
 ## Cache Bitmap RDP { #rdp-bitmap-cache }
 
@@ -263,6 +282,56 @@ fork yang dikelola dari crate
 [defender](https://github.com/Sootmark/defender) milik Sootmark. Folder karantina yang ditulis dalam format
 Defender oleh tooling pengujian parser didekode secara konsisten oleh pembaca karantina
 `dissect.target` yang independen.
+
+## Log perlindungan Microsoft Defender { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` membaca log dengan `read_mplog` dari parser yang sama. Pada tiga log perlindungan
+publik dari DFIRArtifactMuseum, parser membaca setiap baris yang dibaca
+[mplog_parser](https://github.com/Intrinsec/mplog_parser) milik Intrinsec, ditambah entri yang terlewat
+olehnya. Pengujian Juntei menghitung entri setiap jenis dalam teks log itu sendiri dan memeriksa bahwa setiap
+nilai yang dibaca parser ada di sebuah kolom atau di `Details`.
+
+## Log alat akses jarak jauh { #remote-access-tool-logs }
+
+`parse-file remote-access` membaca sendiri log teks milik alat-alat tersebut. AnyDesk 9.8.3 di Windows 11 dan
+AnyDesk 8.1.0 di Ubuntu, dari data lab DLEAPP, menghasilkan setiap baris koneksi, baris transfer, dan peristiwa
+trace yang diharapkan DLEAPP, pada baris dan waktu yang sama; hanya dua baris perintah yang berbeda, karena spasi
+di akhir yang dihapus Juntei. Daftar koneksi TeamViewer 15.50.5, dari berkas uji plaso, menghasilkan nilai yang
+sama dengan plaso, dan log-nya menghasilkan 1.013 entri seperti plaso; setelah dikonversi dengan offset dari baris
+`Start:`-nya, sesi dalam log cocok dengan waktu mulai dan selesai koneksi masuk. Pengujian juga memeriksa daftar
+koneksi AnyDesk terhadap trace-nya untuk permintaan yang sama. Tidak ditemukan berkas Atera atau ScreenConnect
+asli yang berlisensi: pengujiannya memakai berkas yang ditulis dari baris-baris yang dipublikasikan Synacktiv,
+JPCERT/CC, dan Trend Micro (Atera) serta dari format pengaturan .NET (ScreenConnect).
+
+## Berkas tugas terjadwal { #scheduled-task-files }
+
+`parse-file scheduled-tasks` membaca XML-nya sendiri, mengikuti skema Task Scheduler milik Microsoft. Pembacaan
+independen yang ditulis dengan ElementTree milik Python untuk perbandingan menemukan nilai detail registrasi,
+pengaturan, pemicu (beserta dasar waktu setiap batas), principal, dan tindakan yang sama di semua 204 berkas tugas
+dari mesin Windows 10 dan Windows Server 2022 di DFIR Artifact Museum, total 5,976 field, dan keluaran CSV memuat
+nilai yang sama dengan JSONL. Berkas uji sintetis mencakup setiap jenis pemicu dan tindakan, setiap pengaturan,
+UTF-16 dalam kedua urutan byte, UTF-8, padding, elemen tak dikenal, dan berkas rusak; ElementTree menolak berkas
+yang rusak, sehingga pengujian memeriksa apa yang dipertahankan Juntei dari berkas-berkas tersebut.
+
+Berkas `.job` Task Scheduler 1.0 dibaca mengikuti bagian 2.4 dari
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+milik Microsoft, dengan parser `winjob` milik plaso sebagai referensi kedua. Untuk perbandingan, pembacaan
+independen yang ditulis dengan modul `struct` milik Python hanya dari spesifikasi membaca setiap field di bagian
+berpanjang tetap, waktu eksekusi terakhir, string, data pengguna dan data cadangan, setiap nilai pemicu (beserta
+hari, minggu, dan bulan untuk setiap jenis pemicu), serta tanda tangan job. Pembacaan ini mengambil nama
+`SCHED_*` dari daftar konstanta kesalahan dan keberhasilan Task Scheduler milik Microsoft, yang memuat 43 nama
+yang sama dengan tabel Juntei. Pada berkas uji Windows 7 milik plaso, `wintask.job`, dan 17 berkas sintetis
+berisi konten `.job`, pembacaan ini menemukan nilai yang sama di semua 3,181 field, dan keluaran CSV memuat nilai
+yang sama dengan JSONL (792 sel). `wintask.job` juga menghasilkan nilai yang diharapkan pengujian plaso: eksekusi
+terakhir pada 2013-08-24 12:42:00.112, pemicu harian mulai 2013-07-12 15:42 tanpa tanggal akhir, program,
+parameter, dan penulis `Brian`. Berkas sintetis mencakup versi produk Windows Vista, 7, 8, 8.1, dan 10,
+setiap field dan jenis pemicu, kode status, tanda tangan job, versi dan nilai yang tidak dikenal, offset di luar
+berkas, string yang lebih panjang dari berkasnya, jumlah pemicu yang lebih besar dari berkasnya, 300 pemicu, dan
+berkas yang terpotong. Pada 3,000 salinan berkas-berkas ini yang byte-nya diubah, disisipi, atau dipotong secara
+acak, kedua pembacaan sepakat pada semua 280,413 field dari 2,952 salinan yang masih memuat tugas, dan Juntei
+membaca setiap salinan tanpa berhenti. Juntei membaca field yang oleh spesifikasi disebut ukuran array pemicu
+sebagai jumlah pemicu, sebagaimana Windows menulisnya dan plaso membacanya. Tidak ditemukan berkas `.job` publik
+lain dengan lisensi yang kompatibel (DFIR Artifact Museum hanya memiliki XML tugas).
 
 ## Artefak turunan registry { #registry-derived-artifacts }
 

@@ -67,6 +67,8 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 - Orange Cyberdefense의 **wddh-parser**는 Defender 탐지 기록 형식을 정리해 주었으며, 그 샘플에는 WMI가
   해당 샘플에 대해 보고한 값이 함께 제공됩니다. Plaso의 `windefender_history` 파서와 Velociraptor의
   `Windows.Applications.DefenderHistory` 아티팩트는 독립적인 참고 자료가 되었습니다.
+- Intrinsec의 **mplog_parser**는 **CrowdStrike**와 **artefacts.help**의 엔트리 설명과 함께 Defender 보호 로그의
+  참고 자료가 되었습니다. DFIR Artifact Museum은 공개 로그를 제공했습니다.
 - **Plaso**, **Chainsaw**, **Velociraptor**는 여러 아티팩트에 걸쳐 파서 비교, 테스트 증거 또는 수집 중심의
   참조 동작을 제공했습니다.
 - Obsidian Forensics의 **Hindsight**와 Velocidex의 **SQLiteHunter** 정의는 브라우저 방문 기록, 다운로드, 쿠키 및
@@ -74,8 +76,26 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 - **Plaso**의 `windows_timeline` 파서, Velocidex의 **SQLiteHunter** ActivitiesCache 정의, **dissect.target**의
   activitiescache 플러그인은 Windows 타임라인 데이터베이스의 참고 자료가 되었으며, Plaso와 dissect.database는
   독립적인 판독 결과를 제공했습니다. DFIR Artifact Museum은 공개 테스트 데이터베이스를 제공했습니다.
-- Abel Cheung의 **rifiuti2**는 휴지통 `$I` 파일과 INFO2의 참고 자료가 되었으며, libyal의 **dtformats**
-  문서가 두 형식을 설명합니다.
+- AbdulRhman Alfaifi의 **CryptnetURLCacheParser**와 `wincrypt.h`의 URL 캐시 구조체에 관한 Microsoft 문서는
+  CryptnetUrlCache의 참고 자료가 되었습니다.
+- AboutDFIR에 실린 Andrew Rathbun의 분석 글과 그의 **PCAParser**, **Sygnia**의 연구, **Plaso**의 PCA 파서는
+  프로그램 호환성 관리자 로그의 참고 자료가 되었습니다. DFIR Artifact Museum은 공개 파일을 제공했습니다.
+- **Plaso**의 PowerShell 트랜스크립트 파서와 그 영어 및 독일어 테스트 트랜스크립트는, 트랜스크립트를 기록하는
+  PowerShell 소스 코드와 함께 PowerShell 트랜스크립트의 참고 자료가 되었습니다.
+- **Plaso**의 bash, zsh, fish 기록 파서와 그 테스트 파일은, 기록을 쓰고 읽는 bash, zsh, fish, ksh93,
+  CPython, libedit, Node.js의 소스 코드와 함께 셸 기록의 참고 자료가 되었습니다.
+- Microsoft의 작업 스케줄러 스키마는 예약된 작업 파일의 참고 자료가 되었으며, DFIR Artifact Museum은
+  Windows 10과 Windows Server 2022의 공개 작업 파일을 제공했습니다. Microsoft의
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  .JOB 파일 형식은 작업 스케줄러 1.0 `.job` 파일의 참고 자료가 되었고, **Plaso**의 `winjob` 파서가 두 번째
+  참고 자료가 되었습니다. Plaso의 `wintask.job` 테스트 파일은 Juntei의 테스트에 포함되어 있습니다.
+- Abel Cheung의 **rifiuti2**는 휴지통 `$I` 파일의 참고 자료가 되었으며, libyal의 **dtformats**
+  문서가 그 형식을 설명합니다.
+- Alexis Brignoni의 **DLEAPP**는 예상 결과가 포함된 AnyDesk 실습 로그와 인코딩 및 시계의 측정 결과를
+  제공했습니다. **Plaso**의 TeamViewer 파서와 테스트 파일, DFIR Artifact Museum에 있는 실습 로그 발췌본을
+  포함한 Synacktiv의 글 *Legitimate RATs*, Fox-IT의 **dissect.target** 원격 액세스 플러그인은 AnyDesk,
+  TeamViewer, Splashtop, RustDesk 로그의 참고 자료가 되었습니다. 랜섬웨어 공격에 악용된 정상 도구에 관한
+  JPCERT/CC와 트렌드마이크로의 JSAC 2023 분석은 일본어 환경의 컴퓨터에 남은 Atera 명령 로그를 보여 주었습니다.
 - ANSSI의 **bmc-tools**와 이 형식에 관한 CERT-FR 공지, BSI의 **RdpCacheStitcher**, **Velociraptor**의
   RDPCache 아티팩트, **dissect.target**의 RDP 캐시 플러그인은 RDP 비트맵 캐시의 참고 자료가 되었으며,
   **FreeRDP**의 영구 비트맵 캐시와 인터리브 RLE 디코더도 참고했습니다.

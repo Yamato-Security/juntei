@@ -73,6 +73,8 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
 - Orange Cyberdefense ၏ **wddh-parser** သည် Defender detection history format ကို ရှင်းလင်းဖော်ပြခဲ့ပြီး ၎င်း၏
   နမူနာများတွင် WMI က ၎င်းတို့အတွက် ဖော်ပြခဲ့သော value များ ပါဝင်ပါသည်။ Plaso ၏ `windefender_history` parser နှင့်
   Velociraptor ၏ `Windows.Applications.DefenderHistory` artifact တို့သည် သီးခြားလွတ်လပ်သော ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
+- Intrinsec ၏ **mplog_parser** နှင့် **CrowdStrike**၊ **artefacts.help** တို့၏ entry ဖော်ပြချက်များသည် Defender ၏
+  protection log များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ DFIR Artifact Museum သည် အများသုံး log များကို ပံ့ပိုးပေးခဲ့ပါသည်။
 - **Plaso**၊ **Chainsaw** နှင့် **Velociraptor** တို့သည် artifact အများအပြားတွင် parser နှိုင်းယှဉ်ချက်များ၊
   စမ်းသပ်အထောက်အထားများ သို့မဟုတ် စုဆောင်းမှုအခြေပြု ကိုးကားရန် အပြုအမူကို ပေးခဲ့ပါသည်။
 - Obsidian Forensics ၏ **Hindsight** နှင့် Velocidex ၏ **SQLiteHunter** definition များသည် ဘရောက်ဇာ history၊
@@ -81,8 +83,31 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   **dissect.target** ၏ activitiescache plugin တို့သည် Windows အချိန်လိုင်း database အတွက် ကိုးကားချက်များ
   ဖြစ်ခဲ့ပြီး Plaso နှင့် dissect.database တို့သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုများ ဖြစ်ခဲ့ပါသည်။ DFIR Artifact
   Museum က ၎င်း၏ အများသုံး test database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
-- Abel Cheung ၏ **rifiuti2** သည် Recycle Bin ၏ `$I` ဖိုင်များနှင့် INFO2 အတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး libyal ၏
-  **dtformats** စာတမ်းက format နှစ်မျိုးလုံးကို ရှင်းပြထားပါသည်။
+- AbdulRhman Alfaifi ၏ **CryptnetURLCacheParser** နှင့် `wincrypt.h` URL cache structure များအကြောင်း Microsoft ၏
+  စာတမ်းတို့သည် CryptnetUrlCache အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
+- AboutDFIR ပေါ်ရှိ Andrew Rathbun ၏ write-up နှင့် ၎င်း၏ **PCAParser**၊ **Sygnia** ၏ သုတေသနနှင့် **Plaso** ၏ PCA
+  parser များသည် Program Compatibility Assistant log များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ DFIR Artifact Museum
+  က အများသုံး ဖိုင်များကို ပံ့ပိုးပေးခဲ့ပါသည်။
+- **Plaso** ၏ PowerShell transcript parser နှင့် ၎င်း၏ အင်္ဂလိပ်နှင့် ဂျာမန်ဘာသာ စမ်းသပ် transcript များသည် ၎င်းတို့ကို
+  ရေးသော PowerShell source code နှင့်အတူ PowerShell transcript ဖိုင်များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
+- **Plaso** ၏ bash၊ zsh နှင့် fish history parser များနှင့် ၎င်းတို့၏ test ဖိုင်များသည် shell history များကို ရေးသားပြီး
+  ဖတ်သော bash၊ zsh၊ fish၊ ksh93၊ CPython၊ libedit နှင့် Node.js ၏ source code နှင့်အတူ ထို history များအတွက်
+  ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
+- Microsoft ၏ Task Scheduler schema သည် scheduled task ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး DFIR Artifact
+  Museum က Windows 10 နှင့် Windows Server 2022 မှ အများသုံး task ဖိုင်များကို ပံ့ပိုးပေးခဲ့ပါသည်။ Microsoft ၏
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  ရှိ .JOB file format သည် Task Scheduler 1.0 `.job` ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး **Plaso** ၏ `winjob`
+  parser သည် ဒုတိယ ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။ Plaso ၏ `wintask.job` စမ်းသပ်ဖိုင်သည် Juntei ၏ စမ်းသပ်မှုများတွင်
+  ပါဝင်ပါသည်။
+- Abel Cheung ၏ **rifiuti2** သည် Recycle Bin ၏ `$I` ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး libyal ၏
+  **dtformats** စာတမ်းက ထို format ကို ရှင်းပြထားပါသည်။
+- Alexis Brignoni ၏ **DLEAPP** သည် AnyDesk lab log များကို ၎င်းတို့၏ မျှော်လင့်ထားသော ရလဒ်များ၊ တိုင်းတာထားသော
+  encoding များနှင့် နာရီများနှင့်အတူ ပံ့ပိုးပေးခဲ့ပါသည်။ **Plaso** ၏ TeamViewer parser များနှင့် စမ်းသပ်ဖိုင်များ၊ DFIR
+  Artifact Museum ရှိ ၎င်း၏ lab log ကောက်နုတ်ချက်များနှင့်အတူ Synacktiv ၏ *Legitimate RATs* ဆောင်းပါး၊ Fox-IT ၏
+  **dissect.target** remote access plugin များတို့သည် AnyDesk၊ TeamViewer၊ Splashtop နှင့် RustDesk log များအတွက်
+  ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ ransomware တိုက်ခိုက်မှုများတွင် အလွဲသုံးစားလုပ်ခံရသော တရားဝင် tool များအကြောင်း
+  JPCERT/CC နှင့် Trend Micro ၏ JSAC 2023 ခွဲခြမ်းစိတ်ဖြာချက်က ဂျပန် ကွန်ပျူတာတစ်လုံးပေါ်ရှိ Atera ၏ command log ကို
+  ပြသခဲ့ပါသည်။
 - ANSSI ၏ **bmc-tools** နှင့် format အကြောင်း ၎င်း၏ CERT-FR bulletin၊ BSI ၏ **RdpCacheStitcher**၊
   **Velociraptor** ၏ RDPCache artifact နှင့် **dissect.target** ၏ RDP cache plugin တို့သည် RDP bitmap cache
   များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပြီး **FreeRDP** ၏ persistent bitmap cache နှင့် interleaved RLE decoder

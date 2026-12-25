@@ -78,6 +78,9 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
 - **wddh-parser** de Orange Cyberdefense describió el formato del historial de detecciones de Defender, y sus muestras
   incluyen los valores que WMI informó para ellas. El analizador `windefender_history` de Plaso y el artefacto
   `Windows.Applications.DefenderHistory` de Velociraptor sirvieron de referencias independientes.
+- **mplog_parser** de Intrinsec fue la referencia para los registros de protección de Defender, junto con las
+  descripciones de sus entradas de **CrowdStrike** y **artefacts.help**; el DFIR Artifact Museum aportó registros
+  públicos.
 - **Plaso**, **Chainsaw** y **Velociraptor** aportaron comparaciones de analizadores, evidencias de
   prueba o comportamientos de referencia orientados a la recopilación en varios artefactos.
 - **Hindsight** de Obsidian Forensics y las definiciones de **SQLiteHunter** de Velocidex sirvieron de referencia
@@ -86,8 +89,32 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   ActivitiesCache y el plugin activitiescache de **dissect.target** sirvieron de referencia para la base de datos
   de la Escala de tiempo de Windows, con Plaso y dissect.database como lecturas independientes; el DFIR Artifact
   Museum aportó sus bases de datos de prueba públicas.
-- **rifiuti2** de Abel Cheung sirvió de referencia para los archivos `$I` e INFO2 de la Papelera de reciclaje, junto
-  con la documentación **dtformats** de libyal sobre ambos formatos.
+- El **CryptnetURLCacheParser** de AbdulRhman Alfaifi y la documentación de Microsoft sobre las estructuras de la
+  caché de URL de `wincrypt.h` sirvieron de referencia para CryptnetUrlCache.
+- El artículo de Andrew Rathbun en AboutDFIR y su **PCAParser**, la investigación de **Sygnia** y los analizadores
+  de PCA de **Plaso** sirvieron de referencia para los registros del Asistente para la compatibilidad de programas; el
+  DFIR Artifact Museum aportó archivos públicos.
+- El analizador de transcripciones de PowerShell de **Plaso** y sus transcripciones de prueba en inglés y en alemán
+  sirvieron de referencia para las transcripciones de PowerShell, junto con el código fuente de PowerShell que las
+  escribe.
+- Los analizadores de historial de bash, zsh y fish de **Plaso** y sus archivos de prueba sirvieron de referencia para
+  los historiales de shell, junto con el código fuente de bash, zsh, fish, ksh93, CPython, libedit y Node.js, que los
+  escriben y los leen.
+- El esquema del Programador de tareas de Microsoft sirvió de referencia para los archivos de tareas programadas; el
+  DFIR Artifact Museum aportó archivos de tareas públicos de Windows 10 y Windows Server 2022. El formato de archivo
+  .JOB de
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  de Microsoft sirvió de referencia para los archivos `.job` del Programador de tareas 1.0, con el analizador `winjob`
+  de **Plaso** como segunda referencia; el archivo de prueba `wintask.job` de Plaso está en las pruebas de Juntei.
+- **rifiuti2** de Abel Cheung sirvió de referencia para los archivos `$I` de la Papelera de reciclaje, junto
+  con la documentación **dtformats** de libyal sobre ese formato.
+- **DLEAPP** de Alexis Brignoni aportó registros de laboratorio de AnyDesk con sus resultados esperados, además de
+  codificaciones y relojes medidos. Los analizadores de TeamViewer y los archivos de prueba de **Plaso**, el artículo
+  *Legitimate RATs* de Synacktiv, con los extractos de sus registros de laboratorio en el DFIR Artifact Museum, y los
+  complementos de acceso remoto de **dissect.target** de Fox-IT sirvieron de referencia para los registros de
+  AnyDesk, TeamViewer, Splashtop y RustDesk. El análisis de JPCERT/CC y Trend Micro presentado en la JSAC 2023 sobre
+  herramientas legítimas utilizadas de forma indebida en ataques de ransomware mostró el registro de comandos de Atera
+  en un equipo japonés.
 - **bmc-tools** de la ANSSI y su boletín del CERT-FR sobre el formato, **RdpCacheStitcher** del BSI, el artefacto
   RDPCache de **Velociraptor** y el plugin de caché de RDP de **dissect.target** sirvieron de referencia para las
   cachés de mapas de bits de RDP, junto con la caché persistente de mapas de bits y el decodificador de RLE

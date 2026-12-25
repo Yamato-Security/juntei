@@ -29,8 +29,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | โปรแกรม (`executable`), Windows 7 ขึ้นไป |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | ทางลัด (`shortcut`), Windows 7 ขึ้นไป |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | โปรแกรมและทางลัด (`active_desktop`), Windows 2000 ถึง Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet toolbar (`internet_toolbar`), Windows 2000 ถึง Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | โปรแกรมและทางลัด (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet toolbar (`internet_toolbar`), Windows Vista |
 
 GUID อื่น ๆ จะรายงานเป็น `other` ให้เก็บรวบรวม `NTUSER.DAT` พร้อม transaction log ของทุก
 โปรไฟล์ รวมถึงไฮฟ์ `SOFTWARE` ของระบบ ซึ่งให้ SID ของผู้ใช้
@@ -41,7 +41,7 @@ GUID อื่น ๆ จะรายงานเป็น `other` ให้เ�
   (Getting Started, Calculator, Paint, Sticky Notes, …) จำนวนครั้งที่เรียกใช้ของรายการเหล่านี้นับถอยหลังจาก 14
   และทั้งหมดใช้เวลาเรียกใช้ล่าสุดร่วมกันเพียงค่าเดียว ซึ่งใกล้กับเวลาที่สร้างโปรไฟล์ รายการเหล่านี้ไม่ใช่
   กิจกรรมของผู้ใช้
-- **เวอร์ชัน 3 นับเริ่มจาก 5** (Windows 2000 ถึง Vista) จำนวนที่จัดเก็บเริ่มต้นที่ 5 จึงถูกลบออก 5
+- **เวอร์ชัน 3 นับเริ่มจาก 5** (Windows Vista) จำนวนที่จัดเก็บเริ่มต้นที่ 5 จึงถูกลบออก 5
   จำนวนที่จัดเก็บซึ่งน้อยกว่า 5 จะรายงานใน `Problems`
 - **พาธใช้พาธค่าเริ่มต้นของ known folder** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`) โฟลเดอร์ที่ถูกเปลี่ยนเส้นทางไปที่อื่นยังคงแสดงพาธค่าเริ่มต้น App ID

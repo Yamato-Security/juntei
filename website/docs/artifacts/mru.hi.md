@@ -12,7 +12,6 @@ Windows और उसके प्रोग्राम उपयोगकर्
 - **TypedURLs:** Internet Explorer के address bar में टाइप किए गए पते, और Windows 8 से
   `TypedURLsTime`, यानी हर पता कब टाइप किया गया।
 - **Paint और WordPad:** हर एक द्वारा सबसे हाल में खोली गई फ़ाइलें (`Recent File List`)।
-- **ACMru (Windows XP):** Search Assistant के खोज शब्द, खोज के प्रकार के अनुसार।
 
 <span class="evidence-strength">सर्वोत्तम निष्कर्ष:</span> उपयोगकर्ता ने यह command, path,
 खोज शब्द या पता टाइप किया, या प्रोग्राम ने यह फ़ाइल खोली। हर सूची की केवल सबसे हाल की entry
@@ -29,11 +28,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-`ACMru` की subkeys खोज के प्रकार हैं: `5603` फ़ाइल और फ़ोल्डर के नाम, `5604` फ़ाइलों में शब्द या वाक्यांश,
-`5647` कंप्यूटर और लोग, `5001` Internet।
 
 हर profile के लिए `NTUSER.DAT` को उसके transaction logs के साथ एकत्र करें।
 
@@ -47,9 +42,9 @@ Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, …
   Prefetch, BAM, UserAssist और process creation events से correlate करें।
 - **सूचियाँ छोटी होती हैं।** हर सूची केवल अपनी सबसे हाल की entries रखती है, और privacy settings तथा cleanup
   tools उन्हें साफ़ कर देते हैं। हटाई गई values के लिए `parse-registry read --recover-deleted` का उपयोग करें।
-- **शब्द वही हैं जो टाइप किए गए।** WordWheelQuery और ACMru टाइप किया गया text रखते हैं, न कि जो मिला।
+- **शब्द वही हैं जो टाइप किए गए।** WordWheelQuery टाइप किया गया text रखता है, न कि जो मिला।
 - **क्रम सूची से आता है।** RunMRU का `MRUList` और WordWheelQuery का `MRUListEx` क्रम
-  देते हैं; बाकी के लिए value की संख्या क्रम देती है (`url1`, `File1` और `000` सबसे हाल के हैं)।
+  देते हैं; बाकी के लिए value की संख्या क्रम देती है (`url1` और `File1` सबसे हाल के हैं)।
 
 ## Juntei से parse करें { #parse-with-juntei }
 
@@ -63,7 +58,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -85,10 +80,9 @@ Summary हर सूची की entries और जिन entries का स�
 | फ़ील्ड | व्याख्या |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, profile का स्वामी (path या shell folders से), सिस्टम के `ProfileList` से SID, और hive। |
-| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, `Wordpad` या `ACMru`। |
-| `Subkey` | `ACMru` की subkey: खोज का प्रकार (`5603`, `5604`, `5647`, `5001`)। |
+| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint` या `Wordpad`। |
 | `MRU-Position`, `IsMostRecent` | सूची में स्थान (0 सबसे हाल का है); जब सूची value का नाम नहीं देती तो ख़ाली। |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | Command (उसके `\1` के बिना), path, खोज शब्द, पता या फ़ाइल। |
 | `TypedTimeUTC` | पता कब टाइप किया गया, `TypedURLsTime` से। |
 | `LastUsedUTC` | Key का last-write time, केवल सबसे हाल की entry के लिए। |

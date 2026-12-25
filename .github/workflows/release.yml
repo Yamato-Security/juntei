@@ -219,7 +219,7 @@ jobs:
           fi
           smoke="$RUNNER_TEMP/smoke"
           mkdir -p "$smoke/evidence/HOST1/C/Windows/Prefetch"
-          cp test_files/prefetch/CMD.EXE-087B4001.pf "$smoke/evidence/HOST1/C/Windows/Prefetch/"
+          cp test_files/prefetch/CMD.EXE-4A81B364.pf "$smoke/evidence/HOST1/C/Windows/Prefetch/"
           cd "$smoke"
 
           "${launch[@]}" "$bin" --version | tee version.txt

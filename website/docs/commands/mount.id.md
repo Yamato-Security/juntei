@@ -32,7 +32,7 @@ Image dibuka hanya-baca dan mount menolak penulisan. Log tertunda dari VHDX yang
 ## Penggunaan { #usage }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

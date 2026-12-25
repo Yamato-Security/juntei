@@ -697,15 +697,17 @@ pub fn read(db: Database<'_>) -> Result<Directory, String> {
         }
     }
 
-    // Security descriptors: nTSecurityDescriptor holds the sd_id of sd_table (8 bytes), or,
-    // in databases from before Windows Server 2003, the descriptor itself.
+    // Security descriptors: nTSecurityDescriptor holds the sd_id of sd_table (8 bytes).
     let mut wanted: HashMap<i64, Vec<usize>> = HashMap::new();
     for (gpo, raw) in &sd_ids {
         if raw.len() == 8 {
             let id = i64::from_le_bytes(raw[..8].try_into().unwrap_or([0; 8]));
             wanted.entry(id).or_default().push(*gpo);
         } else {
-            dir.gpos[*gpo].security = Some(security(raw));
+            dir.gpos[*gpo].security = Some(Err(format!(
+                "nTSecurityDescriptor is {} bytes, not an 8-byte sd_id",
+                raw.len()
+            )));
         }
     }
     if !wanted.is_empty() {

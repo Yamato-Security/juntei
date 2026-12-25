@@ -68,6 +68,8 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 - **wddh-parser** ของ Orange Cyberdefense อธิบายรูปแบบประวัติการตรวจจับของ Defender ไว้อย่างละเอียด และตัวอย่างของโปรเจกต์นี้
   มาพร้อมกับค่าที่ WMI รายงานสำหรับตัวอย่างเหล่านั้น พาร์เซอร์ `windefender_history` ของ Plaso และอาร์ติแฟกต์
   `Windows.Applications.DefenderHistory` ของ Velociraptor เป็นข้อมูลอ้างอิงที่เป็นอิสระต่อกัน
+- **mplog_parser** ของ Intrinsec เป็นข้อมูลอ้างอิงสำหรับล็อกการป้องกันของ Defender ร่วมกับคำอธิบายรายการในล็อกของ
+  **CrowdStrike** และ **artefacts.help** ส่วน DFIR Artifact Museum ให้ล็อกสาธารณะ
 - **Plaso**, **Chainsaw** และ **Velociraptor** ให้การเปรียบเทียบพาร์เซอร์ หลักฐานสำหรับการทดสอบ หรือพฤติกรรมอ้างอิง
   ที่เน้นการเก็บรวบรวมข้อมูลสำหรับอาร์ติแฟกต์หลายประเภท
 - **Hindsight** ของ Obsidian Forensics และนิยามของ **SQLiteHunter** ของ Velocidex เป็นข้อมูลอ้างอิงสำหรับ
@@ -76,8 +78,28 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
   โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
   ให้ฐานข้อมูลทดสอบสาธารณะของตน
-- **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` และ INFO2 ของถังรีไซเคิล ร่วมกับเอกสาร
-  **dtformats** ของ libyal ที่อธิบายทั้งสองรูปแบบ
+- **CryptnetURLCacheParser** ของ AbdulRhman Alfaifi และเอกสารของ Microsoft ที่อธิบายโครงสร้างแคช URL
+  ใน `wincrypt.h` เป็นข้อมูลอ้างอิงสำหรับ CryptnetUrlCache
+- บทความของ Andrew Rathbun บน AboutDFIR และ **PCAParser** ของเขา งานวิจัยของ **Sygnia** และพาร์เซอร์ PCA
+  ของ **Plaso** เป็นข้อมูลอ้างอิงสำหรับล็อกของตัวช่วยความเข้ากันได้ของโปรแกรม ส่วน DFIR Artifact Museum
+  ให้ไฟล์สาธารณะ
+- พาร์เซอร์ทรานสคริปต์ PowerShell ของ **Plaso** และทรานสคริปต์ทดสอบภาษาอังกฤษและภาษาเยอรมันของพาร์เซอร์นี้
+  เป็นข้อมูลอ้างอิงสำหรับทรานสคริปต์ PowerShell ร่วมกับซอร์สโค้ดของ PowerShell ที่เขียนทรานสคริปต์เหล่านี้
+- พาร์เซอร์ประวัติ bash, zsh และ fish ของ **Plaso** และไฟล์ทดสอบของพาร์เซอร์เหล่านี้เป็นข้อมูลอ้างอิงสำหรับประวัติเชลล์
+  ร่วมกับซอร์สโค้ดของ bash, zsh, fish, ksh93, CPython, libedit และ Node.js ซึ่งเป็นโปรแกรมที่เขียนและอ่านไฟล์เหล่านี้
+- สคีมาของ Task Scheduler ของ Microsoft เป็นข้อมูลอ้างอิงสำหรับไฟล์งานตามกำหนดเวลา
+  ส่วน DFIR Artifact Museum ให้ไฟล์งานสาธารณะจาก Windows 10 และ Windows Server 2022 รูปแบบไฟล์ .JOB ใน
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  ของ Microsoft เป็นข้อมูลอ้างอิงสำหรับไฟล์ `.job` ของ Task Scheduler 1.0 โดยมีพาร์เซอร์ `winjob` ของ **Plaso**
+  เป็นข้อมูลอ้างอิงที่สอง และไฟล์ทดสอบ `wintask.job` ของ Plaso อยู่ในการทดสอบของ Juntei
+- **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` ของถังรีไซเคิล ร่วมกับเอกสาร
+  **dtformats** ของ libyal ที่อธิบายรูปแบบนี้
+- **DLEAPP** ของ Alexis Brignoni ให้ล็อกจากแล็บของ AnyDesk พร้อมผลลัพธ์ที่คาดหวัง และข้อมูลการเข้ารหัสอักขระ
+  และนาฬิกาที่วัดไว้ พาร์เซอร์ TeamViewer และไฟล์ทดสอบของ **Plaso**, บทความ *Legitimate RATs* ของ Synacktiv
+  พร้อมข้อความบางส่วนจากล็อกในแล็บที่อยู่ใน DFIR Artifact Museum และปลั๊กอินการเข้าถึงระยะไกลของ
+  **dissect.target** จาก Fox-IT เป็นข้อมูลอ้างอิงสำหรับล็อกของ AnyDesk, TeamViewer, Splashtop และ RustDesk
+  การวิเคราะห์ของ JPCERT/CC และ Trend Micro ในงาน JSAC 2023 เกี่ยวกับเครื่องมือที่ถูกต้องตามกฎหมายซึ่งถูกนำไปใช้
+  ในการโจมตีด้วยแรนซัมแวร์ แสดงล็อกคำสั่งของ Atera บนคอมพิวเตอร์ภาษาญี่ปุ่น
 - **bmc-tools** ของ ANSSI และประกาศของ CERT-FR เกี่ยวกับรูปแบบนี้, **RdpCacheStitcher** ของ BSI,
   อาร์ติแฟกต์ RDPCache ของ **Velociraptor** และปลั๊กอินแคช RDP ของ **dissect.target** เป็นข้อมูลอ้างอิง
   สำหรับแคชบิตแมปของ RDP ร่วมกับแคชบิตแมปแบบถาวรและตัวถอดรหัส interleaved RLE ของ **FreeRDP**

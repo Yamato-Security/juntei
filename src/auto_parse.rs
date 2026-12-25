@@ -77,16 +77,21 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-        "iis" | "networks" => "NetworkActivity",
+        "cryptnet-url-cache" | "iis" | "networks" => "NetworkActivity",
         // Group Policy pushes settings, tasks and scripts from a domain controller to every
         // computer in scope: like remote access, it is how actions reach other computers.
-        "gpo-analysis" | "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
-        "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => "Persistence",
+        "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
+            "LateralMovement"
+        }
+        "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
+        | "taskcache" => "Persistence",
         "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
-        | "prefetch-timeline" | "userassist" => "ProcessExecution",
+        | "pca" | "prefetch-timeline" | "userassist" => "ProcessExecution",
         "registry" => "Registry",
-        "defender-history" | "defender-quarantine" | "security-settings" => "SecurityProducts",
-        "powershell-history" => "ShellHistory",
+        "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
+            "SecurityProducts"
+        }
+        "powershell-history" | "powershell-transcript" | "shell-history" => "ShellHistory",
         "system-info" | "srum" => "SystemInformation",
         "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
         _ => unreachable!("unclassified auto-parse artifact: {artifact}"),
@@ -106,6 +111,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "app-history" => "Registry-AppHistory",
         "bam" => "Registry-BAM",
         "defender-history" => "DefenderHistory",
+        "defender-logs" => "DefenderLogs",
         "defender-quarantine" => "DefenderQuarantine",
         "featureusage" => "Registry-FeatureUsage",
         "gpo-analysis" => "GPO",
@@ -127,6 +133,10 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "persistence" => "Registry-Persistence",
         "persistence-hunter" => "PersistenceHunter",
         "powershell-history" => "PowerShellHistory",
+        "powershell-transcript" => "PowerShellTranscripts",
+        "shell-history" => "ShellHistory",
+        "pca" => "PCA",
+        "cryptnet-url-cache" => "CryptnetUrlCache",
         "prefetch" => "Prefetch",
         "prefetch-timeline" => "PrefetchTimeline",
         "recentdocs" => "Registry-RecentDocs",
@@ -135,7 +145,9 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "recycle-bin" => "RecycleBin",
         "registry" => "Registry-Dump",
         "remote-access" => "Registry-RemoteAccess",
+        "remote-access-logs" => "RemoteAccessLogs",
         "sam" => "Registry-SAM",
+        "scheduled-tasks" => "ScheduledTasks",
         "secure-sds" => "SecureSDS",
         "security-settings" => "Registry-SecuritySettings",
         "services" => "Registry-Services",
@@ -1547,6 +1559,11 @@ fn build_tasks(
                     args.push("--extract-shown-as".into());
                     args.push(dot_relative(&parser_output, &extract).into_os_string());
                 }
+                if artifact == "persistence-hunter" {
+                    // Its child sees only the volume root (often C), not sibling
+                    // collections or any suffix chosen to disambiguate host names.
+                    args.push(format!("--auto-computer={}", host.computer).into());
+                }
                 if artifact == "iis" {
                     args.extend(["--computer".into(), host.computer.clone().into()]);
                     args.extend([
@@ -1712,7 +1729,7 @@ fn build_tasks(
             "recycle-bin",
             &["parse-file", "recycle-bin"],
             OutputShape::File,
-            &["--code-page", &code_page],
+            &[],
         );
         add(
             "group-policy",
@@ -1733,8 +1750,39 @@ fn build_tasks(
             &[],
         );
         add(
+            "powershell-transcript",
+            &["parse-file", "powershell-transcript"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "shell-history",
+            &["parse-file", "shell-history"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "rdp-cache",
             &["parse-file", "rdp-cache"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "remote-access-logs",
+            &["parse-file", "remote-access"],
+            OutputShape::File,
+            &[],
+        );
+        add("pca", &["parse-file", "pca"], OutputShape::File, &[]);
+        add(
+            "cryptnet-url-cache",
+            &["parse-file", "cryptnet-url-cache"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "scheduled-tasks",
+            &["parse-file", "scheduled-tasks"],
             OutputShape::File,
             &[],
         );
@@ -1753,6 +1801,12 @@ fn build_tasks(
         add(
             "defender-history",
             &["parse-file", "defender-history"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "defender-logs",
+            &["parse-file", "defender-logs"],
             OutputShape::File,
             &[],
         );
@@ -2049,9 +2103,6 @@ impl InputInventory {
                     found.add_size(artifact, size);
                 }
             }
-            if name.eq_ignore_ascii_case("INFO") && crate::recycle_bin::is_legacy_info_path(&path) {
-                found.add_size("recycle-bin", size);
-            }
             if crate::iis::is_directory_input(&path) {
                 found.add_size("iis", size);
             }
@@ -2060,6 +2111,24 @@ impl InputInventory {
             }
             if crate::powershell_history::is_history_path(&path) {
                 found.add_size("powershell-history", size);
+            }
+            if crate::powershell_transcript::is_transcript_path(&path) {
+                found.add_size("powershell-transcript", size);
+            }
+            if crate::shell_history::is_history_path(&path) {
+                found.add_size("shell-history", size);
+            }
+            if crate::remote_access::is_log_path(&path) {
+                found.add_size("remote-access-logs", size);
+            }
+            if crate::pca::is_log_path(&path) {
+                found.add_size("pca", size);
+            }
+            if crate::cryptnet_url_cache::is_cache_path(&path) {
+                found.add_size("cryptnet-url-cache", size);
+            }
+            if crate::scheduled_tasks::is_task_path(&path) {
+                found.add_size("scheduled-tasks", size);
             }
             if crate::i30::is_i30_file(&path) {
                 found.add_size("i30", size);
@@ -2104,8 +2173,10 @@ impl InputInventory {
                     found.add_size("registry-group-policy", size);
                     found.add_size("appcompat", size);
                 }
-                if matches!(kind.as_deref(), Some("NTUSER.DAT" | "USRCLASS.DAT")) {
+                if kind.as_deref() == Some("USRCLASS.DAT") {
                     found.add_size("muicache", size);
+                }
+                if matches!(kind.as_deref(), Some("NTUSER.DAT" | "USRCLASS.DAT")) {
                     found.add_size("shellbags", size);
                 }
                 if kind.as_deref() == Some("SYSTEM") {
@@ -2136,6 +2207,10 @@ impl InputInventory {
             // Detection history files are read wherever a DetectionHistory folder holds them.
             if crate::defender_history::is_history_path(&path) {
                 found.add_size("defender-history", size);
+            }
+            // Defender's protection and detection logs, by name.
+            if crate::defender_logs::is_log_path(&path) {
+                found.add_size("defender-logs", size);
             }
             if crate::mft::is_mft_name(&name) {
                 found.mfts.push(path.clone());
@@ -3146,8 +3221,25 @@ mod tests {
             );
             assert!(CATEGORIES.contains(&artifact_category(task.artifact)));
         }
+        assert_eq!(artifact_category("pca"), "ProcessExecution");
+        assert_eq!(artifact_filename("pca"), "PCA");
+        assert_eq!(artifact_category("cryptnet-url-cache"), "NetworkActivity");
+        assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
+        assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
+        assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");
         assert_eq!(artifact_filename("powershell-history"), "PowerShellHistory");
+        assert_eq!(artifact_category("powershell-transcript"), "ShellHistory");
+        assert_eq!(
+            artifact_filename("powershell-transcript"),
+            "PowerShellTranscripts"
+        );
+        assert_eq!(artifact_category("shell-history"), "ShellHistory");
+        assert_eq!(artifact_filename("shell-history"), "ShellHistory");
+        assert_eq!(artifact_category("remote-access-logs"), "LateralMovement");
+        assert_eq!(artifact_filename("remote-access-logs"), "RemoteAccessLogs");
+        assert_eq!(artifact_category("defender-logs"), "SecurityProducts");
+        assert_eq!(artifact_filename("defender-logs"), "DefenderLogs");
         let mut sorted = CATEGORIES.to_vec();
         sorted.sort_unstable();
         assert_eq!(CATEGORIES, sorted);
@@ -3611,6 +3703,13 @@ mod tests {
         assert_eq!(mixed.sizes["system-info"], 0x110);
         assert_eq!(mixed.sizes["auditpol"], 0xa0);
         assert_eq!(mixed.sizes["lsa-secrets"], 0xa0);
+        assert!(!mixed.sizes.contains_key("muicache"));
+        assert_eq!(mixed.sizes["shellbags"], 0x90);
+        hive.resize(0xb0, 0);
+        fs::write(dir.path().join("UsrClass.dat"), &hive).unwrap();
+        let with_classes = InputInventory::scan(dir.path(), None);
+        assert_eq!(with_classes.sizes["muicache"], 0xb0);
+        assert_eq!(with_classes.sizes["shellbags"], 0x140);
         for user_reader in [
             "office",
             "featureusage",

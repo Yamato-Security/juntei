@@ -10,11 +10,9 @@
 - **البرنامج الذي استخدم مربع الحوار، والمجلد الذي كان فيه:** ‏`LastVisitedPidlMRU` (و
   `LastVisitedPidlMRULegacy` للبرامج التي تستخدم مربعات الحوار الأقدم)؛
 - **البرامج التي عرضت مربع الحوار:** ‏`CIDSizeMRU` (حجم مربع الحوار لكل برنامج)، و`FirstFolder`
-  (مسار البرنامج ومجلد)؛
-- على Windows 2000 وXP، ‏`OpenSaveMRU` (مسارات لكل امتداد) و`LastVisitedMRU` (البرامج و
-  مجلداتها على هيئة مسارات).
+  (مسار البرنامج ومجلد).
 
-منذ Windows Vista، تكون الملفات والمجلدات قوائم عناصر shell، وهي البنى نفسها المستخدمة في هدف
+تكون الملفات والمجلدات قوائم عناصر shell، وهي البنى نفسها المستخدمة في هدف
 الاختصار: كل عنصر جزء من المسار (This PC، أو محرك أقراص، أو مجلد، أو الملف)، و
 يمكن لعنصر الملف أو المجلد أن يحمل أوقاته الخاصة ومرجع ملف NTFS.
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 اجمع `NTUSER.DAT` مع سجلات المعاملات الخاصة به لكل ملف تعريف.
@@ -96,10 +92,10 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
 | الحقل | التفسير |
 |---|---|
 | `Host`، `User`، `UserSID`، `SourcePath` | المضيف، ومالك ملف التعريف (من المسار أو مجلدات shell)، ومعرّف SID من `ProfileList` الخاص بالنظام، والخلية. |
-| `List` | `OpenSavePidlMRU` أو `LastVisitedPidlMRU` أو `LastVisitedPidlMRULegacy` أو `CIDSizeMRU` أو `FirstFolder` أو `OpenSaveMRU` أو `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU` أو `LastVisitedPidlMRU` أو `LastVisitedPidlMRULegacy` أو `CIDSizeMRU` أو `FirstFolder`. |
 | `Extension` | المفتاح الفرعي للامتداد (`docx`، `*`)؛ فارغ للقوائم الأخرى. |
 | `MRU-Position`، `IsMostRecent` | الموضع في قائمة المفتاح (0 هو الأحدث)؛ فارغ عندما لا تسمّي القائمة القيمة. |
-| `ValueName` | رقم القيمة (`MRUListEx`) أو حرفها (`MRUList`). |
+| `ValueName` | رقم القيمة (`MRUListEx`). |
 | `Program` | البرنامج الذي عرض مربع الحوار. |
 | `Path` | الملف أو المجلد: أسماء عناصر shell مدمجة، أو المسار المخزن كنص. |
 | `ItemType` | نوع آخر عنصر shell: ‏`file`، `directory`، `root_folder`، `volume`، `network_location`، `property_view`، `unknown`، … |

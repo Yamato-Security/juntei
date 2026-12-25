@@ -1,38 +1,85 @@
 # Comandos de archivos { #file-commands }
 
-`parse-file` procesa archivos específicos de artefactos: Prefetch, accesos directos, Jump Lists, el historial de detecciones y la cuarentena de
-Defender, el historial de PowerShell, los archivos PST, OST, MSG y OFT de Outlook y los archivos de índice de la Papelera de reciclaje. Los Jump Lists automáticos utilizan un contenedor de archivo compuesto; los Jump Lists personalizados utilizan una
+`parse-file` procesa archivos específicos de artefactos: Prefetch, accesos directos, Jump Lists, la caché de URL de CryptoAPI, el historial de detecciones, los registros y la cuarentena de
+Defender, el historial y las transcripciones de PowerShell, los archivos PST, OST, MSG y OFT de Outlook, los archivos de índice de la Papelera de reciclaje, los archivos de tareas del Programador de tareas, los registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect y los historiales de los shells de Unix y de los prompts de Python y Node.js. Los Jump Lists automáticos utilizan un contenedor de archivo compuesto; los Jump Lists personalizados utilizan una
 estructura binaria diferente. Ambos pertenecen al mismo comando de artefacto.
 
+Windows 11 22H2+ · [Registros del Asistente para la compatibilidad de programas](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
+
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
-  defender-history     Parse Defender detection history
-  defender-quarantine  Parse Defender quarantine
-  group-policy         Read cached, local and SYSVOL Group Policy files
-  help                 Print this message or the help of the given subcommand(s)
-  iis                  Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
-  jump-lists           Parse Jump Lists
-  lnk                  Parse shortcuts
-  outlook              Parse Outlook PST, OST, MSG and OFT files
-  powershell-history   Parse PowerShell command history (PSReadLine)
-  prefetch             Parse Prefetch files
-  rdp-cache            Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
-  recycle-bin          Parse Recycle Bin index files ($I files and INFO2)
+  cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
+  defender-history       Parse Defender detection history
+  defender-logs          Parse Defender MPLog and MPDetection logs
+  defender-quarantine    Parse Defender quarantine
+  group-policy           Read cached, local and SYSVOL Group Policy files
+  help                   Print this message or the help of the given subcommand(s)
+  iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
+  jump-lists             Parse Jump Lists
+  lnk                    Parse shortcuts
+  outlook                Parse Outlook PST, OST, MSG and OFT files
+  pca                    Parse Windows 11 Program Compatibility Assistant logs
+  powershell-history     Parse PowerShell command history (PSReadLine)
+  powershell-transcript  Parse PowerShell transcripts (Start-Transcript and transcription policy)
+  prefetch               Parse Prefetch files
+  rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
+  recycle-bin            Parse Recycle Bin index files ($I files)
+  remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
+  shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
   -h, --help  Print help
 ```
 
+## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
+
+```text
+Version: 1.5.0 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file cryptnet-url-cache <INPUT> [OPTIONS]
+
+Read the MetaData and Content files of each CryptnetUrlCache folder: the URL, last sync time and HTTP
+response details of everything CryptoAPI and certutil -urlcache downloaded, with the content's hashes.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CryptnetUrlCache folders
+  -f, --file <FILE>      File path to one MetaData file (its Content file is read from ..\Content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file cryptnet-url-cache -d evidence/ -o cryptnet-url-cache.csv
+juntei parse-file cryptnet-url-cache -f CryptnetUrlCache/MetaData/42144B09D3FB4C625C8B9515846C4CD0 -t jsonl
+```
+
+Un registro por entrada de la caché, con la URL, la hora de su última sincronización (UTC), los detalles de la
+respuesta del servidor y el tipo y los hashes del contenido. El resumen enumera las descargas que no son datos de
+certificados, como un archivo obtenido con `certutil -urlcache`. Consulte [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md).
+
 ## `parse-file defender-history` { #parse-file-defender-history }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -63,10 +110,49 @@ juntei parse-file defender-history -f DetectionHistory/02/6AFE33A0-19BA-4FFF-892
 Un registro por cada recurso de cada detección, incluidas las amenazas que Defender nunca puso en cuarentena. Consulte
 [Historial de detecciones de Defender](../artifacts/defender-history.md).
 
+## `parse-file defender-logs` { #parse-file-defender-logs }
+
+```text
+Version: 1.5.0 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file defender-logs <INPUT> [OPTIONS]
+
+Read the protection logs (MPLog-*.log) and detection logs (MPDetection-*.log) in
+ProgramData\Microsoft\Windows Defender\Support.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Defender logs (MPLog-*.log and MPDetection-*.log)
+  -f, --file <FILE>      File path to one Defender log (MPLog-*.log or MPDetection-*.log)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file defender-logs -d evidence/ -o defender-logs.csv
+juntei parse-file defender-logs -f MPLog-20220310-113238.log -t jsonl
+```
+
+Un registro por cada entrada que escriben los registros de protección y de detección de Defender: programas
+analizados, detecciones y lo que se hizo al respecto, líneas de comandos, consultas a la nube con hashes, archivos
+bloqueados, supervisión del comportamiento, exclusiones, y los inicios y las versiones del servicio. Consulte
+[Registros de protección de Defender](../artifacts/defender-logs.md).
+
 ## `parse-file defender-quarantine` { #parse-file-defender-quarantine }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -103,7 +189,7 @@ el propietario, los permisos y el SDDL. Consulte [Cuarentena de Defender](../art
 [Archivos de directiva de grupo](../artifacts/group-policy.md#files) — Directivas locales, plantillas en caché, valores del Registro, plantillas de seguridad, preferencias y scripts configurados
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -171,7 +257,7 @@ Juntei omite el tráfico de IIS identificable como FTP, SMTP o NNTP. Como un ser
 ## `parse-file jump-lists` { #parse-file-jump-lists }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -205,7 +291,7 @@ Consulte [Jump Lists](../artifacts/jump-lists.md).
 ## `parse-file lnk` { #parse-file-lnk }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -239,7 +325,7 @@ Consulte [Accesos directos LNK](../artifacts/lnk.md).
 ## `parse-file outlook` { #parse-file-outlook }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -275,6 +361,44 @@ Las tablas son los archivos leídos, sus carpetas, todos los elementos (con los 
 los elementos incrustados en adjuntos), los destinatarios, los adjuntos, los contactos, los elementos de calendario y
 las tareas, y, con `--properties`, cada propiedad tal como está almacenada. Consulte [Outlook](../artifacts/outlook.md).
 
+## `parse-file pca` { #parse-file-pca }
+
+```text
+Version: 1.5.0 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file pca <INPUT> [OPTIONS]
+
+Read PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt
+(abnormal exits and other compatibility events) in C:\Windows\appcompat\pca.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+  -f, --file <FILE>      File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file pca -d evidence/ -o pca.csv
+juntei parse-file pca -f PcaAppLaunchDic.txt -t jsonl
+```
+
+Un registro por línea del diccionario de inicios (el último inicio de cada programa) y de las bases de datos generales
+(salidas anómalas, controladores bloqueados, instaladores fallidos y llamadas a solucionadores), con su hora UTC tal
+como está escrita. Consulte [Registros del Asistente para la compatibilidad de programas](../artifacts/pca.md).
+
 ## `parse-file powershell-history` { #parse-file-powershell-history }
 
 ```text
@@ -301,10 +425,48 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 
 Sin `-o`, indique `-t` para escribir registros en stdout; sin ambas opciones, el comando muestra un resumen. `json` escribe objetos separados con formato legible; `jsonl` escribe un objeto por línea. El comando independiente no tiene opción `-Z`. Véase [Historial de PowerShell](../artifacts/powershell-history.md) para la codificación y la interpretación.
 
+## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
+
+```text
+Version: 1.5.0 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file powershell-transcript <INPUT> [OPTIONS]
+
+Read the transcripts that Start-Transcript and transcription policy write
+(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for PowerShell_transcript.*.txt
+  -f, --file <FILE>      File path to one PowerShell transcript (any name)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file powershell-transcript -d evidence/ -o transcripts.csv
+juntei parse-file powershell-transcript -f transcript-copy.txt -t jsonl
+```
+
+Un registro por cada inicio de sesión, comando (con su salida) y final de sesión, con las horas que PowerShell
+escribió en la hora local del equipo. Un comando solo tiene hora con encabezados de invocación. Consulte
+[Transcripciones de PowerShell](../artifacts/powershell-transcripts.md).
+
 ## `parse-file prefetch` { #parse-file-prefetch }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -340,7 +502,7 @@ Consulte [Prefetch](../artifacts/prefetch.md).
 ## `parse-file rdp-cache` { #parse-file-rdp-cache }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -376,16 +538,15 @@ Consulte [Caché de mapas de bits de RDP](../artifacts/rdp-cache.md).
 ## `parse-file recycle-bin` { #parse-file-recycle-bin }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
   juntei parse-file recycle-bin <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Directory to search recursively for Recycle Bin index files ($I files, INFO2)
-  -f, --file <FILE>      File path to one $I or INFO2 file
-      --code-page <CP>   Code page of INFO2's ANSI paths: the system's ANSI code page (932 for Japanese) [default: 1252]
+  -d, --directory <DIR>  Directory to search recursively for Recycle Bin index files ($I files)
+  -f, --file <FILE>      File path to one $I file
 
 Output:
   -o, --output <FILE>       Save every record to a file
@@ -406,3 +567,127 @@ juntei parse-file recycle-bin -f '$IABC123.docx' -t jsonl | jq .
 ```
 
 Consulte [Papelera de reciclaje](../artifacts/recycle-bin.md).
+
+## `parse-file remote-access` { #parse-file-remote-access }
+
+```text
+Version: 1.5.0 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file remote-access <INPUT> [OPTIONS]
+
+Read connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,
+Connections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),
+the logs in a RustDesk folder, Atera's package logs (Packages\AgentPackage*\log.txt) and a
+ScreenConnect client's user.config.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  -f, --file <FILE>      File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
+  -a, --all-lines        Include every log line, not only connections, sessions, addresses and file transfers
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file remote-access -d evidence/ -o remote-access-logs.csv
+juntei parse-file remote-access -f "C:/ProgramData/AnyDesk/connection_trace.txt" -t jsonl
+```
+
+Un registro por cada conexión, solicitud de sesión, ID o dirección remota, autenticación, transferencia de archivo,
+comando y final de sesión, cada uno con su línea tal como está escrita, su hora tal como está escrita y la base de su hora UTC.
+Consulte [Registros de herramientas de acceso remoto](../artifacts/remote-access-logs.md).
+
+## `parse-file shell-history` { #parse-file-shell-history }
+
+```text
+Version: 1.5.0 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file shell-history <INPUT> [OPTIONS]
+
+Read .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in
+.local\share\fish), .python_history and .node_repl_history in user profiles and WSL home folders:
+one row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,
+fish).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for history files in user profiles and WSL home folders
+  -f, --file <FILE>      File path to one history file (another name is recognized by its content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file shell-history -d evidence/ -o shell-history.csv
+juntei parse-file shell-history -f copied/.zsh_history -t jsonl
+```
+
+Un registro por cada entrada del historial, en el orden del archivo, con el usuario, la distribución de WSL y la hora
+que el shell escribió para la entrada (marcas de tiempo de bash, `EXTENDED_HISTORY` de zsh y fish), en UTC. La mayoría
+de las entradas no tienen hora. Consulte [Historial de shells Unix y REPL](../artifacts/shell-history.md).
+
+## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
+
+```text
+Version: 1.5.0 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks), Task Scheduler 1.0's
+.job files (Windows\Tasks) and exported task XML: one record per action, with the task's registration details,
+principal, settings and triggers, and a .job file's last run time, exit code and status.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders and Windows\Tasks\*.job files (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file, .job file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+juntei parse-file scheduled-tasks -f At1.job -t json
+```
+
+Un registro por cada acción de cada tarea (uno para una tarea sin acciones), con el comando o el controlador COM, la
+cuenta con la que se ejecuta, los desencadenadores descritos con palabras, cada opción de configuración y los datos
+de registro. Los archivos `.job` del Programador de tareas 1.0 (`Windows\Tasks\*.job`) rellenan las mismas columnas
+y añaden la última hora de ejecución (en hora local), el código de salida y el estado; no registran ninguna cuenta.
+Las horas se conservan tal como están escritas, con su referencia horaria. El resumen enumera los comandos que
+ejecutan las tareas fuera de `\Microsoft\`. Consulte [Archivos de tareas programadas](../artifacts/scheduled-tasks.md).

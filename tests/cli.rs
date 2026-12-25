@@ -238,7 +238,7 @@ fn banner_and_help() {
     assert!(r.stdout.contains("by Yamato Security"));
     assert!(r.stdout.contains("parse-registry"));
     // The release name follows the version, and the usage follows them.
-    let version = format!("Version: {} (Arashi Release)", env!("CARGO_PKG_VERSION"));
+    let version = format!("Version: {} (Christmas Release)", env!("CARGO_PKG_VERSION"));
     assert!(
         r.stdout
             .contains(&format!("{version}\n\nUsage: juntei <COMMAND>")),
@@ -257,7 +257,7 @@ fn banner_and_help() {
     let r = run(&["--version"]);
     assert_eq!(
         r.stdout,
-        format!("juntei {} (Arashi Release)\n", env!("CARGO_PKG_VERSION"))
+        format!("juntei {} (Christmas Release)\n", env!("CARGO_PKG_VERSION"))
     );
 }
 
@@ -276,7 +276,7 @@ fn banner_is_logo_blank_version_and_start_time_then_blank() {
         }
         out
     };
-    let version = format!("Version: {} (Arashi Release)", env!("CARGO_PKG_VERSION"));
+    let version = format!("Version: {} (Christmas Release)", env!("CARGO_PKG_VERSION"));
     // The help screen: the logo, a blank line, the version, a blank line and the usage.
     let help = plain(&run(&[]).stdout);
     assert!(
@@ -748,16 +748,19 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "shellbags" => "FileAndFolderOpening",
             "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
             "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-            "iis" | "networks" => "NetworkActivity",
-            "gpo-analysis" | "rdp-cache" | "remote-access" | "ual" => "LateralMovement",
-            "bcd" | "persistence" | "persistence-hunter" | "services" | "taskcache" => {
-                "Persistence"
+            "cryptnet-url-cache" | "iis" | "networks" => "NetworkActivity",
+            "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
+                "LateralMovement"
             }
+            "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
+            | "taskcache" => "Persistence",
             "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
-            | "prefetch-timeline" | "userassist" => "ProcessExecution",
+            | "pca" | "prefetch-timeline" | "userassist" => "ProcessExecution",
             "registry" => "Registry",
-            "defender-history" | "defender-quarantine" | "security-settings" => "SecurityProducts",
-            "powershell-history" => "ShellHistory",
+            "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
+                "SecurityProducts"
+            }
+            "powershell-history" | "powershell-transcript" | "shell-history" => "ShellHistory",
             "system-info" | "srum" => "SystemInformation",
             "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
             _ => panic!("unexpected artifact: {artifact}"),
@@ -811,13 +814,20 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "lnk"
             | "jump-lists"
             | "defender-history"
+            | "defender-logs"
             | "iis"
             | "defender-quarantine"
             | "outlook"
             | "group-policy"
             | "powershell-history"
+            | "powershell-transcript"
+            | "shell-history"
+            | "pca"
+            | "cryptnet-url-cache"
+            | "scheduled-tasks"
             | "rdp-cache"
             | "recycle-bin" => ("parse-file", artifact),
+            "remote-access-logs" => ("parse-file", "remote-access"),
             "registry" => ("parse-registry", "read"),
             "registry-group-policy" => ("parse-registry", "group-policy"),
             "appcompat" => ("parse-registry", "app-compat"),
@@ -1072,6 +1082,33 @@ fn auto_parse_json_and_jsonl_keep_category_outputs_and_logs() {
     }
 }
 
+// These single-host fixtures request CSV plus a native JSON timeline.
+// Match by identity so adding a parser is safe, and an omitted task
+// cannot be hidden by a second copy of a different task.
+#[track_caller]
+fn assert_timeline_pairs<'a>(tasks: impl Iterator<Item = (&'a str, &'a str, &'a str)>) {
+    let mut artifacts = std::collections::BTreeSet::new();
+    let mut timeline = std::collections::BTreeSet::new();
+    for (host, artifact, purpose) in tasks {
+        assert_eq!(host, "HOST1");
+        let seen = match purpose {
+            "artifact" => &mut artifacts,
+            "json_timeline" => &mut timeline,
+            other => panic!("unexpected task purpose: {other}"),
+        };
+        assert!(
+            seen.insert(artifact),
+            "duplicate {purpose} task: {artifact}"
+        );
+    }
+    // Both fixtures include Amcache and Prefetch. Absent inputs such as
+    // the SAM still need paired, explicitly skipped tasks.
+    for required in ["amcache", "prefetch", "sam"] {
+        assert!(artifacts.contains(required), "missing task: {required}");
+    }
+    assert_eq!(artifacts, timeline);
+}
+
 #[test]
 fn auto_parse_csv_json_and_jsonl_export_the_same_native_siem_records() {
     let evidence = auto_triage();
@@ -1164,13 +1201,13 @@ fn auto_parse_csv_json_and_jsonl_export_the_same_native_siem_records() {
         assert!(output.join(extension).is_file());
         let tasks = manifest["Tasks"].as_array().unwrap();
         if format == "csv" {
-            assert_eq!(
-                tasks
-                    .iter()
-                    .filter(|task| task["Purpose"] == "json_timeline")
-                    .count(),
-                54
-            );
+            assert_timeline_pairs(tasks.iter().map(|task| {
+                (
+                    task["Comp"].as_str().unwrap(),
+                    task["Artifact"].as_str().unwrap(),
+                    task["Purpose"].as_str().unwrap(),
+                )
+            }));
             assert!(
                 output
                     .join("HOST1/ProcessExecution/Prefetch-json-timeline-logs.txt")
@@ -1315,7 +1352,13 @@ fn auto_parse_csv_manifest_includes_failed_and_skipped_tasks() {
     ]);
     assert_eq!(r.code, 1, "stdout:\n{}\nstderr:\n{}", r.stdout, r.stderr);
     let (_, tasks) = csv_rows(&output.join("manifest.csv"));
-    assert_eq!(tasks.len(), 108);
+    assert_timeline_pairs(tasks.iter().map(|task| {
+        (
+            task["Comp"].as_str(),
+            task["Artifact"].as_str(),
+            task["Purpose"].as_str(),
+        )
+    }));
     assert!(tasks.iter().any(|task| task["Status"] == "skipped"));
     let failed = tasks
         .iter()
@@ -1432,8 +1475,8 @@ fn auto_parse_writes_where_a_symbolic_link_in_the_output_path_resolves() {
     let prefetch = root.path().join("evidence/HOST/C/Windows/Prefetch");
     std::fs::create_dir_all(&prefetch).unwrap();
     std::fs::copy(
-        repo("test_files/prefetch/CMD.EXE-087B4001.pf"),
-        prefetch.join("CMD.EXE-087B4001.pf"),
+        repo("test_files/prefetch/CMD.EXE-4A81B364.pf"),
+        prefetch.join("CMD.EXE-4A81B364.pf"),
     )
     .unwrap();
     let outside = root.path().join("outside");
@@ -3186,21 +3229,21 @@ const PREFETCH_CMD10: &str = "test_files/prefetch/CMD.EXE-6D6290C5.pf";
 fn prefetch_summary_on_the_terminal() {
     let r = run(&["parse-file", "prefetch", "-d", PREFETCH_DIR, "-K"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(r.stdout.contains("Prefetch files: 6"), "{}", r.stdout);
+    assert!(r.stdout.contains("Prefetch files: 5"), "{}", r.stdout);
     assert!(r.stdout.contains("Parsing in progress. Please wait."));
     assert!(r.stdout.contains("Could not parse "));
     assert!(r.stdout.contains("SEARCHPROTOCOLHOST.EXE-AFAD3EF9.pf"));
     assert!(
         r.stdout
-            .contains("Prefetch files parsed: 5 (could not parse: 1)")
+            .contains("Prefetch files parsed: 4 (could not parse: 1)")
     );
     assert!(r.stdout.contains(
-        "Format versions: 30 (Windows 10/11) 2, 26 (Windows 8/8.1) 1, 23 (Windows Vista/7) 1, 17 (Windows XP/2003) 1"
+        "Format versions: 30 (Windows 10/11) 2, 26 (Windows 8/8.1) 1, 23 (Windows Vista/7) 1"
     ));
     assert!(r.stdout.contains("Executables: 3"));
-    assert!(r.stdout.contains("Executions (run counts): 25"));
+    assert!(r.stdout.contains("Executions (run counts): 23"));
     assert!(r.stdout.contains(
-        "Run times recorded: 15 (2013-03-10T10:11:49.281250Z - 2024-02-05T06:17:41.144014200Z)"
+        "Run times recorded: 14 (2020-05-24T00:13:02.097034200Z - 2024-02-05T06:17:41.144014200Z)"
     ));
     assert!(!r.stdout.contains("Findings:"));
     assert!(r.stdout.contains("To save every record, add -o <FILE>"));
@@ -3250,7 +3293,7 @@ fn prefetch_csv_json_and_jsonl() {
     ]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let docs = json_documents(&std::fs::read_to_string(&json_path).unwrap());
-    assert_eq!(docs.len(), 5);
+    assert_eq!(docs.len(), 4);
     let rust_out = docs
         .iter()
         .find(|d| d["ExecutableName"] == "RUST_OUT.EXE")
@@ -3317,11 +3360,11 @@ fn prefetch_timeline_is_one_record_per_execution_sorted_by_time() {
         ]
     );
     let times: Vec<String> = csv.records().map(|r| r.unwrap()[0].to_string()).collect();
-    assert_eq!(times.len(), 15);
+    assert_eq!(times.len(), 14);
     let mut sorted = times.clone();
     sorted.sort();
     assert_eq!(times, sorted);
-    assert_eq!(times[0], "2013-03-10T10:11:49.281250Z");
+    assert_eq!(times[0], "2020-05-24T00:13:02.097034200Z");
 }
 
 /// A Windows 7 prefetch file of CONSENT.EXE turned into one of SVCHOST.EXE loaded from outside
@@ -3781,6 +3824,39 @@ fn hunter_software_hive() -> Vec<u8> {
         key = reg_key(parent, vec![], vec![key]);
     }
     regf(&key)
+}
+
+#[test]
+fn auto_parse_keeps_persistence_hunter_host_names_for_volume_roots() {
+    let evidence = tempfile::tempdir().unwrap();
+    let out = tempfile::tempdir().unwrap();
+    // The system name is missing. All three collections use the same drive letter,
+    // and two need different labels even though their fallback host name is the same.
+    for host in ["HOST1_F.A", "HOST1_F.B", "HOST2"] {
+        let config = evidence.path().join(host).join("C/Windows/System32/config");
+        std::fs::create_dir_all(&config).unwrap();
+        std::fs::write(config.join("SOFTWARE"), hunter_software_hive()).unwrap();
+    }
+    let parsed = out.path().join("parsed");
+    let r = run(&[
+        "auto-parse",
+        "-d",
+        evidence.path().to_str().unwrap(),
+        "-o",
+        parsed.to_str().unwrap(),
+        "-t",
+        "csv",
+        "-T",
+        "2",
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}\n{}", r.stdout, r.stderr);
+    for host in ["HOST1", "HOST1_2", "HOST2"] {
+        let (_, rows) = csv_rows(&parsed.join(host).join("Persistence/PersistenceHunter.csv"));
+        assert!(rows.iter().any(|r| r["CheckID"] == "run_keys"), "{host}");
+        assert!(rows.iter().all(|r| r["Comp"] == host), "{host}: {rows:?}");
+    }
 }
 
 #[test]
@@ -7604,7 +7680,7 @@ fn shimcache_csv_has_the_common_columns() {
         "FromSlack",
     ];
     assert_eq!(&header[..8], common_columns);
-    assert_eq!(header.len(), 27);
+    assert_eq!(header.len(), 25);
     // every entry as the reference writes it (its times to the second)
     let (_, expected) = csv_rows(&repo(&format!("{SHIMCACHE_DIR}/SYSTEM.expected.csv")));
     assert_eq!(rows.len(), 359);
@@ -7731,13 +7807,13 @@ fn shimcache_select_and_the_size_of_each_value() {
 
 #[test]
 fn shimcache_values_as_json() {
-    // AppCompatCache values saved on their own: Windows XP, 7 (32-bit), Server 2012 R2 (its
-    // first dword 0) and 11
+    // AppCompatCache values saved on their own: Windows 7 (32-bit), Server 2012 R2 (its first
+    // dword 0) and 11
     let r = run(&[
         "parse-registry",
         "shimcache",
         "-f",
-        &format!("{SHIMCACHE_DIR}/WinXPx86.bin"),
+        &format!("{SHIMCACHE_DIR}/regipy_win7x86.bin"),
         "-t",
         "jsonl",
     ]);
@@ -7748,29 +7824,27 @@ fn shimcache_values_as_json() {
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect();
-    assert_eq!(entries.len(), 17);
-    let xp = &entries[0];
-    assert_eq!(xp["CacheFormat"], "WindowsXP");
-    assert_eq!(xp["ControlSet"], Value::Null);
-    assert_eq!(xp["Path"], r"C:\WINDOWS\system32\wscntfy.exe");
-    assert_eq!(xp["LastModified"], "2008-04-14T12:00:00Z");
-    assert_eq!(xp["Executed"], Value::Null);
-    assert_eq!(xp["FileSize"], 13824);
+    assert_eq!(entries.len(), 330);
+    assert_eq!(
+        entries.iter().filter(|e| e["Executed"] == true).count(),
+        238
+    );
+    let w7 = &entries[0];
+    assert_eq!(w7["CacheFormat"], "Windows7x86");
+    assert_eq!(w7["ControlSet"], Value::Null);
+    assert_eq!(
+        w7["Path"],
+        r"C:\Program Files\McAfee\VirusScan Enterprise\mfeann.exe"
+    );
+    assert_eq!(w7["LastModified"], "2011-01-12T12:08:00Z");
+    assert_eq!(w7["Executed"], true);
     // a value on its own: its size is the file's, and no control set is known to be current
-    assert_eq!(xp["CacheValueSize"], 53_392);
-    assert_eq!(xp["IsCurrent"], Value::Null);
-    assert_eq!(xp["RegistryPath"], Value::Null);
-    assert_eq!(xp["SelectCurrent"], Value::Null);
-    assert_eq!(xp["LastUpdate"], "2016-01-13T22:20:03.265625Z");
+    assert_eq!(w7["CacheValueSize"], 56_256);
+    assert_eq!(w7["IsCurrent"], Value::Null);
+    assert_eq!(w7["RegistryPath"], Value::Null);
+    assert_eq!(w7["SelectCurrent"], Value::Null);
 
     for (file, count, executed, format, path) in [
-        (
-            "regipy_win7x86.bin",
-            330,
-            238,
-            "Windows7x86",
-            r"C:\Program Files\McAfee\VirusScan Enterprise\mfeann.exe",
-        ),
         (
             "Win2012R2-StolenSzechuan-ControlSet001.bin",
             140,
@@ -7821,14 +7895,14 @@ fn shimcache_values_as_json() {
         "parse-registry",
         "shimcache",
         "-f",
-        &format!("{SHIMCACHE_DIR}/WinXPx86.bin"),
+        &format!("{SHIMCACHE_DIR}/regipy_win7x86.bin"),
         "-K",
     ]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     for line in [
         "AppCompatCache values parsed: 1",
-        "Caches: 1 (WindowsXP 1)",
-        "Entries: 17 (executed 0, not executed 0, no execution flag 17)",
+        "Caches: 1 (Windows7x86 1)",
+        "Entries: 330 (executed 238, not executed 92, no execution flag 0)",
     ] {
         assert!(r.stdout.contains(line), "{line}\n{}", r.stdout);
     }
@@ -13872,10 +13946,10 @@ fn registry_shellbags_csv_and_summary() {
     assert_eq!(&rows[0][7], "true");
 }
 
-/// An `NTUSER.DAT` with Windows XP's `ShellNoRoam\BagMRU`: This PC, C:, a folder whose class no
-/// parser knows, and a value its list names but the key hasn't.
+/// An `NTUSER.DAT` with its own `Shell\BagMRU`: This PC, C:, a folder whose class no parser
+/// knows, and a value its list names but the key hasn't.
 fn shellbags_ntuser() -> Vec<u8> {
-    let bag = r"Software\Microsoft\Windows\ShellNoRoam\BagMRU";
+    let bag = r"Software\Microsoft\Windows\Shell\BagMRU";
     let mru = |list: &[u32]| -> Vec<u8> {
         list.iter()
             .chain(&[u32::MAX])
@@ -13911,9 +13985,9 @@ fn shellbags_ntuser() -> Vec<u8> {
 }
 
 #[test]
-fn registry_shellbags_of_windows_xp_and_damage() {
+fn registry_shellbags_of_an_ntuser_hive_and_damage() {
     let dir = tempfile::tempdir().unwrap();
-    let profile = dir.path().join("Documents and Settings").join("bob");
+    let profile = dir.path().join("Users").join("bob");
     std::fs::create_dir_all(&profile).unwrap();
     std::fs::write(profile.join("NTUSER.DAT"), shellbags_ntuser()).unwrap();
     let records = shellbags_read(&["-d", dir.path().to_str().unwrap()]);
@@ -13930,7 +14004,7 @@ fn registry_shellbags_of_windows_xp_and_damage() {
             )
         })
         .collect();
-    let bag = r"Software\Microsoft\Windows\ShellNoRoam\BagMRU";
+    let bag = r"Software\Microsoft\Windows\Shell\BagMRU";
     assert_eq!(
         lines,
         [
@@ -14045,13 +14119,12 @@ const MUICACHE_COLUMNS: [&str; 15] = [
     "Problems",
 ];
 
-/// One system's SYSTEM and SOFTWARE hives (its name, alice's and bob's profiles); alice's
-/// UsrClass.dat with MuiCache in the Windows 10 form (a download and cmd.exe), the Windows 7 form
-/// (a program on a removable drive) and a value that isn't a string; her NTUSER.DAT, without
-/// MuiCache; and bob's Windows XP NTUSER.DAT with a resource string.
+/// One system's SYSTEM and SOFTWARE hives (its name, alice's profile); alice's UsrClass.dat with
+/// MuiCache in the Windows 10 form (a download and cmd.exe), the Windows 7 form (a program on a
+/// removable drive), a resource string and a value that isn't a string; and her NTUSER.DAT,
+/// which is not read.
 fn muicache_collection(root: &Path) {
     let mui = r"Local Settings\Software\Microsoft\Windows\Shell\MuiCache";
-    let xp = r"Software\Microsoft\Windows\ShellNoRoam\MUICache";
     let tool = r"C:\Users\alice\Downloads\tool.exe";
     let cmd = r"C:\Windows\System32\cmd.exe";
     let classes = reg_tree(
@@ -14083,6 +14156,7 @@ fn muicache_collection(root: &Path) {
                 utf16z("Microsoft Corporation"),
             ),
             (mui, r"E:\run.exe", REG_SZ, utf16z("Run")),
+            (mui, "@shell32.dll,-22019", REG_SZ, utf16z("Calculator")),
             (
                 mui,
                 r"C:\Users\alice\bad.exe.FriendlyAppName",
@@ -14100,36 +14174,14 @@ fn muicache_collection(root: &Path) {
             1u32.to_le_bytes().to_vec(),
         )],
     );
-    let bob = reg_tree(
-        "ROOT",
-        &[
-            (xp, "LangID", REG_BINARY, vec![9, 4]),
-            (xp, "@shell32.dll,-22019", REG_SZ, utf16z("Calculator")),
-            (
-                xp,
-                r"C:\WINDOWS\system32\notepad.exe",
-                REG_SZ,
-                utf16z("Notepad"),
-            ),
-        ],
-    );
-    let list = r"Microsoft\Windows NT\CurrentVersion\ProfileList";
     let software = reg_tree(
         "ROOT",
-        &[
-            (
-                &format!(r"{list}\S-1-5-21-1-2-3-1001"),
-                "ProfileImagePath",
-                REG_EXPAND_SZ,
-                utf16z(r"C:\Users\alice"),
-            ),
-            (
-                &format!(r"{list}\S-1-5-21-1-2-3-1002"),
-                "ProfileImagePath",
-                REG_EXPAND_SZ,
-                utf16z(r"C:\Documents and Settings\bob"),
-            ),
-        ],
+        &[(
+            r"Microsoft\Windows NT\CurrentVersion\ProfileList\S-1-5-21-1-2-3-1001",
+            "ProfileImagePath",
+            REG_EXPAND_SZ,
+            utf16z(r"C:\Users\alice"),
+        )],
     );
     let system = reg_tree(
         "ROOT",
@@ -14145,15 +14197,13 @@ fn muicache_collection(root: &Path) {
     );
     let config = root.join("C/Windows/System32/config");
     let windows = root.join("C/Users/alice/AppData/Local/Microsoft/Windows");
-    let bob_dir = root.join("C/Documents and Settings/bob");
-    for dir in [&config, &windows, &bob_dir] {
+    for dir in [&config, &windows] {
         std::fs::create_dir_all(dir).unwrap();
     }
     std::fs::write(config.join("SOFTWARE"), software).unwrap();
     std::fs::write(config.join("SYSTEM"), system).unwrap();
     std::fs::write(windows.join("UsrClass.dat"), classes).unwrap();
     std::fs::write(root.join("C/Users/alice/NTUSER.DAT"), alice).unwrap();
-    std::fs::write(bob_dir.join("NTUSER.DAT"), bob).unwrap();
 }
 
 /// `parse-registry muicache` with `args`, as JSON Lines.
@@ -14188,7 +14238,6 @@ fn registry_muicache_of_a_collection() {
     assert_eq!(
         lines,
         [
-            r"bob S-1-5-21-1-2-3-1002 NTUSER.DAT | C:\WINDOWS\system32\notepad.exe | Notepad | -",
             r"alice S-1-5-21-1-2-3-1001 UsrClass.dat | C:\Users\alice\Downloads\tool.exe | Tool Setup | Example Ltd",
             r"alice S-1-5-21-1-2-3-1001 UsrClass.dat | C:\Windows\System32\cmd.exe | Windows Command Processor | Microsoft Corporation",
             r"alice S-1-5-21-1-2-3-1001 UsrClass.dat | E:\run.exe | Run | -",
@@ -14200,22 +14249,65 @@ fn registry_muicache_of_a_collection() {
         assert_eq!(r["TransactionLogStatus"], "clean");
         assert_eq!(r["KeyLastWritten"], "2022-02-08T21:03:52Z");
     }
-    assert_eq!(
-        records[0]["KeyPath"],
-        r"Software\Microsoft\Windows\ShellNoRoam\MUICache"
-    );
-    assert_eq!(
-        records[1]["KeyPath"],
-        r"Local Settings\Software\Microsoft\Windows\Shell\MuiCache"
+    assert!(
+        records
+            .iter()
+            .all(|r| r["KeyPath"] == r"Local Settings\Software\Microsoft\Windows\Shell\MuiCache")
     );
     // the value that isn't a string keeps its bytes
-    assert_eq!(records[4]["FriendlyAppNameRaw"], "010203");
-    assert_eq!(records[4]["AppCompanyRaw"], Value::Null);
+    assert_eq!(records[3]["FriendlyAppNameRaw"], "010203");
+    assert_eq!(records[3]["AppCompanyRaw"], Value::Null);
     assert_eq!(
-        records[4]["Problems"],
+        records[3]["Problems"],
         json!(["FriendlyAppName: is REG_BINARY, not a string"])
     );
-    assert!(records[..4].iter().all(|r| r["Problems"] == json!([])));
+    assert!(records[..3].iter().all(|r| r["Problems"] == json!([])));
+}
+
+#[test]
+fn registry_muicache_does_not_count_legacy_entries_or_resource_strings() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("UsrClass.dat");
+    let old = r"Software\Microsoft\Windows\ShellNoRoam\MUICache";
+    let mut values = vec![
+        (old, "legacy.exe", REG_SZ, utf16z("Old")),
+        (old, "@old.dll,-1", REG_SZ, utf16z("Old")),
+    ];
+    for current in [false, true] {
+        if current {
+            let new = r"Local Settings\Software\Microsoft\Windows\Shell\MuiCache";
+            values.push((new, "current.exe", REG_SZ, utf16z("Current")));
+            values.push((new, "@current.dll,-1", REG_SZ, utf16z("Current")));
+        }
+        std::fs::write(&path, reg_tree("ROOT", &values)).unwrap();
+        let r = run(&[
+            "parse-registry",
+            "muicache",
+            "-f",
+            path.to_str().unwrap(),
+            "-K",
+        ]);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        assert_eq!(
+            r.stdout.contains("Hives without MuiCache: 1"),
+            !current,
+            "{}",
+            r.stdout
+        );
+        let count = usize::from(current);
+        assert!(
+            r.stdout.contains(&format!("Programs: {count}")),
+            "{}",
+            r.stdout
+        );
+        assert!(
+            r.stdout.contains(&format!(
+                "Resource strings left out (@<file>,-<number>): {count}"
+            )),
+            "{}",
+            r.stdout
+        );
+    }
 }
 
 #[test]
@@ -14234,11 +14326,10 @@ fn registry_muicache_csv_and_summary() {
     ]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     for expected in [
-        "UsrClass.dat and NTUSER.DAT hives parsed: 3",
+        "UsrClass.dat hives parsed: 1",
         "Hosts: HOST1",
-        "Users: alice, bob",
-        "Hives without MuiCache (NTUSER.DAT of Windows Vista and later keeps none): 1",
-        "Programs: 5",
+        "Users: alice",
+        "Programs: 4",
         "Resource strings left out (@<file>,-<number>): 1",
         "Programs outside the Windows and Program Files folders: 3",
         r"  alice  C:\Users\alice\Downloads\tool.exe (Tool Setup)",
@@ -14250,6 +14341,7 @@ fn registry_muicache_csv_and_summary() {
         assert!(r.stdout.contains(expected), "{expected}\n{}", r.stdout);
     }
     assert!(!r.stdout.contains(r"  alice  C:\Windows\System32\cmd.exe"));
+    assert!(!r.stdout.contains("Hives without MuiCache"));
     let mut reader = csv::Reader::from_path(&out).unwrap();
     let header: Vec<String> = reader
         .headers()
@@ -14259,18 +14351,18 @@ fn registry_muicache_csv_and_summary() {
         .collect();
     assert_eq!(header, MUICACHE_COLUMNS);
     let rows: Vec<csv::StringRecord> = reader.records().map(Result::unwrap).collect();
-    assert_eq!(rows.len(), 5);
-    assert_eq!(&rows[1][5], r"C:\Users\alice\Downloads\tool.exe");
-    assert_eq!(&rows[1][6], "Tool Setup");
-    assert_eq!(&rows[1][7], "Example Ltd");
-    assert_eq!(&rows[4][10], "010203");
+    assert_eq!(rows.len(), 4);
+    assert_eq!(&rows[0][5], r"C:\Users\alice\Downloads\tool.exe");
+    assert_eq!(&rows[0][6], "Tool Setup");
+    assert_eq!(&rows[0][7], "Example Ltd");
+    assert_eq!(&rows[3][10], "010203");
 }
 
 #[test]
 fn registry_muicache_of_public_hives() {
     // the DFIR Artifact Museum's Windows 11 system: its SYSTEM, and the user's dirty
-    // UsrClass.dat and NTUSER.DAT with their logs, where they were. The programs and their names
-    // are those regipy and dissect.target read from the hive.
+    // UsrClass.dat and NTUSER.DAT with their logs, where they were (only UsrClass.dat is read).
+    // The programs and their names are those regipy and dissect.target read from the hive.
     let collection = system_hive();
     let profile = collection.path().join("HOST/C/Users/AndrewRathbun");
     let windows = profile.join("AppData/Local/Microsoft/Windows");
@@ -14320,21 +14412,33 @@ fn registry_muicache_of_public_hives() {
     );
     let r = run(&["parse-registry", "muicache", "-d", dir, "-K"]);
     for expected in [
-        "UsrClass.dat and NTUSER.DAT hives parsed: 2",
+        "UsrClass.dat hives parsed: 1",
         "Hosts: GOLDPAPERW11",
-        "Dirty hives recovered with their transaction logs: 2",
-        "Hives without MuiCache (NTUSER.DAT of Windows Vista and later keeps none): 1",
+        "Dirty hives recovered with their transaction logs: 1",
         "Programs: 12",
         "Programs outside the Windows and Program Files folders: 2",
     ] {
         assert!(r.stdout.contains(expected), "{expected}\n{}", r.stdout);
     }
 
-    // regipy's Windows 7 NTUSER.DAT: MuiCache is in its UsrClass.dat
+    // regipy's Windows 7 NTUSER.DAT is not read: MuiCache is in UsrClass.dat
     let regipy = tempfile::tempdir().unwrap();
     unpack_registry("regipy", &["NTUSER.DAT"], regipy.path());
-    let records = muicache_read(&["-f", regipy.path().join("NTUSER.DAT").to_str().unwrap()]);
-    assert!(records.is_empty());
+    let r = run(&[
+        "parse-registry",
+        "muicache",
+        "-f",
+        regipy.path().join("NTUSER.DAT").to_str().unwrap(),
+        "-t",
+        "jsonl",
+    ]);
+    assert_eq!(r.code, 1);
+    assert!(
+        r.stderr
+            .contains("a NTUSER.DAT hive, not a UsrClass.dat hive"),
+        "{}",
+        r.stderr
+    );
 }
 
 #[test]
@@ -14352,7 +14456,7 @@ fn registry_muicache_errors() {
     assert_eq!(r.code, 1);
     let said = format!("{}{}", r.stdout, r.stderr);
     assert!(
-        said.contains("a SAM hive, not a UsrClass.dat or NTUSER.DAT hive"),
+        said.contains("a SAM hive, not a UsrClass.dat hive"),
         "{said}"
     );
     let r = run(&[
@@ -14364,10 +14468,7 @@ fn registry_muicache_errors() {
     ]);
     assert_eq!(r.code, 1);
     let said = format!("{}{}", r.stdout, r.stderr);
-    assert!(
-        said.contains("No UsrClass.dat or NTUSER.DAT hives were found"),
-        "{said}"
-    );
+    assert!(said.contains("No UsrClass.dat hives were found"), "{said}");
     // the output is never one of the files read
     let original = std::fs::read(&sam).unwrap();
     let r = run(&[
@@ -14387,7 +14488,7 @@ fn registry_muicache_errors() {
 #[test]
 fn registry_muicache_summary_keeps_relative_and_escaping_paths_visible() {
     let directory = tempfile::tempdir().unwrap();
-    let hive = directory.path().join("NTUSER.DAT");
+    let hive = directory.path().join("UsrClass.dat");
     let key = r"Local Settings\Software\Microsoft\Windows\Shell\MuiCache";
     let paths = [
         r"Windows\relative.exe",
@@ -15079,8 +15180,9 @@ fn program_then(program: &str, rest: &[u8]) -> Vec<u8> {
 
 /// One system's SYSTEM and SOFTWARE hives (its name, alice's profile), alice's NTUSER.DAT with
 /// the common dialogs' history (files opened and saved, the programs and their folders, an item
-/// of a type the shell item parser doesn't know, a value cut short, Windows XP's lists), and
-/// bob's NTUSER.DAT without it.
+/// of a type the shell item parser doesn't know, a value cut short, and the `OpenSaveMRU` and
+/// `LastVisitedMRU` lists of Windows before Vista, which are not read), and bob's NTUSER.DAT
+/// without it.
 fn opensavemru_collection(root: &Path) {
     let at = |list: &str| format!(r"{COMDLG32}\{list}");
     let report = shell_list(&[
@@ -15109,8 +15211,8 @@ fn opensavemru_collection(root: &Path) {
     };
     let mut folder = utf16z(r"C:\Program Files\Office\WINWORD.EXE");
     folder.extend(utf16z(r"C:\Users\alice\Documents"));
-    let mut xp_folder = utf16z("notepad.exe");
-    xp_folder.extend(utf16z(r"C:\Temp"));
+    let mut old_folder = utf16z("notepad.exe");
+    old_folder.extend(utf16z(r"C:\Temp"));
     let alice = reg_tree(
         "ROOT",
         &[
@@ -15167,7 +15269,9 @@ fn opensavemru_collection(root: &Path) {
             (&at(r"OpenSaveMRU\txt"), "MRUList", REG_SZ, utf16z("a")),
             (&at(r"OpenSaveMRU\txt"), "a", REG_SZ, utf16z(r"C:\old.txt")),
             (&at("LastVisitedMRU"), "MRUList", REG_SZ, utf16z("a")),
-            (&at("LastVisitedMRU"), "a", REG_BINARY, xp_folder),
+            (&at("LastVisitedMRU"), "a", REG_BINARY, old_folder),
+            // a problem of a list that is not read
+            (&at("LastVisitedMRU"), "stray", REG_SZ, utf16z("x")),
         ],
     );
     let bob = reg_tree(
@@ -15258,8 +15362,6 @@ fn registry_opensavemru_of_a_collection() {
             r"LastVisitedPidlMRU - 2 2 false | - | - | -",
             r"CIDSizeMRU - 0 0 true | WINWORD.EXE | - | -",
             r"FirstFolder - 0 0 true | C:\Program Files\Office\WINWORD.EXE | C:\Users\alice\Documents | -",
-            r"OpenSaveMRU txt 0 a true | - | C:\old.txt | -",
-            r"LastVisitedMRU - 0 a true | notepad.exe | C:\Temp | -",
         ]
     );
     for r in &records {
@@ -15331,9 +15433,9 @@ fn registry_opensavemru_csv_and_summary() {
         "Hosts: HOST1",
         "Users: alice, bob",
         "Hives without ComDlg32: 1",
-        "Entries: 11 (OpenSavePidlMRU 4, LastVisitedPidlMRU 3, CIDSizeMRU 1, FirstFolder 1, OpenSaveMRU 1, LastVisitedMRU 1)",
-        "Extensions: 2",
-        "Programs that used the dialogs: winword.exe (3), notepad.exe (2)",
+        "Entries: 9 (OpenSavePidlMRU 4, LastVisitedPidlMRU 3, CIDSizeMRU 1, FirstFolder 1)",
+        "Extensions: 1",
+        "Programs that used the dialogs: winword.exe (3), notepad.exe (1)",
         r"NTUSER.DAT: This PC\C:\Users\report 2022.docx (2022-02-08T21:03:52Z, OpenSavePidlMRU)",
         "Entries with shell items of an unknown type (bytes in DataRaw): 1",
         "Entries or lists that could not be read: 1",
@@ -15341,6 +15443,7 @@ fn registry_opensavemru_csv_and_summary() {
     ] {
         assert!(r.stdout.contains(expected), "{expected}\n{}", r.stdout);
     }
+    assert!(!r.stdout.contains("LastVisitedMRU"), "{}", r.stdout);
     let mut reader = csv::Reader::from_path(&out).unwrap();
     let header: Vec<String> = reader
         .headers()
@@ -15350,7 +15453,7 @@ fn registry_opensavemru_csv_and_summary() {
         .collect();
     assert_eq!(header, OPENSAVEMRU_COLUMNS);
     let rows: Vec<csv::StringRecord> = reader.records().map(Result::unwrap).collect();
-    assert_eq!(rows.len(), 11);
+    assert_eq!(rows.len(), 9);
     assert_eq!(&rows[0][4], "OpenSavePidlMRU");
     assert_eq!(&rows[0][5], "*");
     assert_eq!(&rows[0][7], "true");
@@ -15571,40 +15674,6 @@ fn registry_opensavemru_decodes_nested_zip_items_with_their_parents() {
     );
     assert_eq!(records[0]["ItemType"], "compressed_folder");
     assert_eq!(records[0]["DataRaw"], Value::Null);
-}
-
-#[test]
-fn registry_opensavemru_damaged_first_letter_does_not_date_the_next_file() {
-    let dir = tempfile::tempdir().unwrap();
-    let hive = dir.path().join("NTUSER.DAT");
-    let at = format!(r"{COMDLG32}\OpenSaveMRU\txt");
-    let order: Vec<u8> = [0xd800, 0x0061, 0x0000]
-        .into_iter()
-        .flat_map(u16::to_le_bytes)
-        .collect();
-    let bytes = reg_tree(
-        "ROOT",
-        &[
-            (&at, "MRUList", REG_SZ, order),
-            (&at, "a", REG_SZ, utf16z(r"C:\report.txt")),
-        ],
-    );
-    std::fs::write(&hive, bytes).unwrap();
-    let r = run(&[
-        "parse-registry",
-        "open-save-mru",
-        "-f",
-        hive.to_str().unwrap(),
-        "-t",
-        "jsonl",
-    ]);
-    assert_eq!(r.code, 0, "{}", r.stderr);
-    let records = jsonl_records(&r.stdout);
-    assert_eq!(records.len(), 1);
-    assert_eq!(records[0]["MRU-Position"], 1);
-    assert_eq!(records[0]["IsMostRecent"], false);
-    assert_eq!(records[0]["LastUsed"], Value::Null);
-    assert!(r.stderr.contains("not valid UTF-16"), "{}", r.stderr);
 }
 
 // --- parse-registry remote-access ---------------------------------------------------------------
@@ -16574,13 +16643,12 @@ fn registry_system_info_preserves_sam_replay_provenance() {
 // --- parse-registry mru -------------------------------------------------------------------------
 
 /// `parse-registry mru`'s CSV columns.
-const MRU_COLUMNS: [&str; 18] = [
+const MRU_COLUMNS: [&str; 17] = [
     "Host",
     "User",
     "UserSID",
     "SourcePath",
     "List",
-    "Subkey",
     "MRU-Position",
     "IsMostRecent",
     "ValueName",
@@ -16597,8 +16665,8 @@ const MRU_COLUMNS: [&str; 18] = [
 
 /// One system's SYSTEM and SOFTWARE hives (its name, alice's profile), alice's NTUSER.DAT with
 /// every list (a Run command, typed paths, searches with one cut short, typed addresses with
-/// their times, Paint's and WordPad's recent files, Windows XP's search terms), and bob's
-/// NTUSER.DAT without any.
+/// their times, Paint's and WordPad's recent files) and the `ACMru` search terms of Windows
+/// before Vista, which are not read, and bob's NTUSER.DAT without any.
 fn mru_collection(root: &Path) {
     let explorer = r"Software\Microsoft\Windows\CurrentVersion\Explorer";
     let run = format!(r"{explorer}\RunMRU");
@@ -16708,16 +16776,15 @@ fn mru_read(args: &[&str]) -> Vec<Value> {
     jsonl_records(&r.stdout)
 }
 
-/// Each record's list, subkey, place, value name, value and typed time.
+/// Each record's list, place, value name, value and typed time.
 fn mru_lines(records: &[Value]) -> Vec<String> {
     let text = |v: &Value| v.as_str().unwrap_or("-").to_string();
     records
         .iter()
         .map(|r| {
             format!(
-                "{} {} {} {} | {} | {}",
+                "{} {} {} | {} | {}",
                 text(&r["List"]),
-                text(&r["Subkey"]),
                 r["MRU-Position"],
                 text(&r["ValueName"]),
                 text(&r["Value"]),
@@ -16735,17 +16802,16 @@ fn registry_mru_of_a_collection() {
     assert_eq!(
         mru_lines(&records),
         [
-            "RunMRU - 0 b | powershell -ep bypass | -",
-            "RunMRU - 1 a | cmd | -",
-            r"TypedPaths - 0 url1 | \\fileserver\share | -",
-            r"TypedPaths - 1 url2 | C:\Users\alice\Downloads | -",
-            "WordWheelQuery - 0 1 | - | -",
-            "WordWheelQuery - 1 0 | invoice | -",
-            "TypedURLs - 0 url1 | http://example.com/ | 2022-02-09T21:03:52Z",
-            "TypedURLs - 1 url2 | http://example.org/ | 2022-02-07T21:03:52Z",
-            r"Paint - 0 File1 | C:\Users\alice\Pictures\screen.png | -",
-            r"Wordpad - 0 File1 | C:\Users\alice\notes.rtf | -",
-            "ACMru 5603 0 000 | *.kdbx | -",
+            "RunMRU 0 b | powershell -ep bypass | -",
+            "RunMRU 1 a | cmd | -",
+            r"TypedPaths 0 url1 | \\fileserver\share | -",
+            r"TypedPaths 1 url2 | C:\Users\alice\Downloads | -",
+            "WordWheelQuery 0 1 | - | -",
+            "WordWheelQuery 1 0 | invoice | -",
+            "TypedURLs 0 url1 | http://example.com/ | 2022-02-09T21:03:52Z",
+            "TypedURLs 1 url2 | http://example.org/ | 2022-02-07T21:03:52Z",
+            r"Paint 0 File1 | C:\Users\alice\Pictures\screen.png | -",
+            r"Wordpad 0 File1 | C:\Users\alice\notes.rtf | -",
         ]
     );
     for r in &records {
@@ -16769,26 +16835,33 @@ fn registry_mru_of_a_collection() {
         json!(["its term has no NUL: the data is cut short"])
     );
     assert!(records[5]["DataRaw"].is_null());
-    assert_eq!(
-        records[10]["KeyPath"],
-        r"Software\Microsoft\Search Assistant\ACMru\5603"
-    );
 
     // --list keeps some lists, in any case
     let records = mru_read(&[
         "-d",
         dir.path().to_str().unwrap(),
         "--list",
-        "TypedURLs,acmru",
+        "TypedURLs,wordpad",
     ]);
     assert_eq!(
         mru_lines(&records),
         [
-            "TypedURLs - 0 url1 | http://example.com/ | 2022-02-09T21:03:52Z",
-            "TypedURLs - 1 url2 | http://example.org/ | 2022-02-07T21:03:52Z",
-            "ACMru 5603 0 000 | *.kdbx | -",
+            "TypedURLs 0 url1 | http://example.com/ | 2022-02-09T21:03:52Z",
+            "TypedURLs 1 url2 | http://example.org/ | 2022-02-07T21:03:52Z",
+            r"Wordpad 0 File1 | C:\Users\alice\notes.rtf | -",
         ]
     );
+    // ACMru is not a list --list knows
+    let r = run(&[
+        "parse-registry",
+        "mru",
+        "-d",
+        dir.path().to_str().unwrap(),
+        "--list",
+        "acmru",
+        "-K",
+    ]);
+    assert_ne!(r.code, 0);
 }
 
 #[test]
@@ -16811,16 +16884,16 @@ fn registry_mru_csv_and_summary() {
         "Hosts: HOST1",
         "Users: alice, bob",
         "Hives without these lists: 1",
-        "Entries: 11 (RunMRU 2, TypedPaths 2, WordWheelQuery 2, TypedURLs 2, Paint 1, Wordpad 1, ACMru 1)",
+        "Entries: 10 (RunMRU 2, TypedPaths 2, WordWheelQuery 2, TypedURLs 2, Paint 1, Wordpad 1)",
         "2022-02-09T21:03:52Z  alice  TypedURLs: http://example.com/",
         "2022-02-08T21:03:52Z  alice  RunMRU: powershell -ep bypass",
-        r"2022-02-08T21:03:52Z  alice  ACMru\5603: *.kdbx",
         "2022-02-07T21:03:52Z  alice  TypedURLs: http://example.org/",
         "Entries or lists that could not be read: 1",
         "its term has no NUL: the data is cut short",
     ] {
         assert!(r.stdout.contains(expected), "{expected}\n{}", r.stdout);
     }
+    assert!(!r.stdout.contains("ACMru"), "{}", r.stdout);
     // the typed address first: it is the newest
     let typed = r.stdout.find("TypedURLs: http://example.com/").unwrap();
     let run_mru = r.stdout.find("RunMRU: powershell").unwrap();
@@ -16834,14 +16907,13 @@ fn registry_mru_csv_and_summary() {
         .collect();
     assert_eq!(header, MRU_COLUMNS);
     let rows: Vec<csv::StringRecord> = reader.records().map(Result::unwrap).collect();
-    assert_eq!(rows.len(), 11);
+    assert_eq!(rows.len(), 10);
     assert_eq!(&rows[0][4], "RunMRU");
-    assert_eq!(&rows[0][7], "true");
-    assert_eq!(&rows[0][9], "powershell -ep bypass");
-    assert_eq!(&rows[0][11], "2022-02-08T21:03:52Z");
-    assert_eq!(&rows[1][11], "");
-    assert_eq!(&rows[6][10], "2022-02-09T21:03:52Z");
-    assert_eq!(&rows[10][5], "5603");
+    assert_eq!(&rows[0][6], "true");
+    assert_eq!(&rows[0][8], "powershell -ep bypass");
+    assert_eq!(&rows[0][10], "2022-02-08T21:03:52Z");
+    assert_eq!(&rows[1][10], "");
+    assert_eq!(&rows[6][9], "2022-02-09T21:03:52Z");
 }
 
 #[test]
@@ -16854,14 +16926,14 @@ fn registry_mru_of_public_hives() {
     assert_eq!(
         mru_lines(&records),
         [
-            "WordWheelQuery - 0 1 | alloy | -",
-            "WordWheelQuery - 1 5 | test-plan | -",
-            "WordWheelQuery - 2 4 | vibranium | -",
-            "WordWheelQuery - 3 3 | accounts | -",
-            "WordWheelQuery - 4 2 | myron maclain | -",
-            "WordWheelQuery - 5 0 | adamantium | -",
-            "TypedURLs - 0 url1 | http://199.73.28.114:53/ | -",
-            "TypedURLs - 1 url2 | http://go.microsoft.com/fwlink/?LinkId=69157 | -",
+            "WordWheelQuery 0 1 | alloy | -",
+            "WordWheelQuery 1 5 | test-plan | -",
+            "WordWheelQuery 2 4 | vibranium | -",
+            "WordWheelQuery 3 3 | accounts | -",
+            "WordWheelQuery 4 2 | myron maclain | -",
+            "WordWheelQuery 5 0 | adamantium | -",
+            "TypedURLs 0 url1 | http://199.73.28.114:53/ | -",
+            "TypedURLs 1 url2 | http://go.microsoft.com/fwlink/?LinkId=69157 | -",
         ]
     );
     assert_eq!(records[0]["LastUsed"], "2012-04-04T15:45:18.551339700Z");
@@ -16887,8 +16959,8 @@ fn registry_mru_of_public_hives() {
     assert_eq!(
         mru_lines(&records),
         [
-            r"TypedPaths - 0 url1 | C:\Users\AndrewRathbun\AppData | -",
-            "TypedURLs - 0 url1 | http://go.microsoft.com/fwlink/p/?LinkId=255141 | -",
+            r"TypedPaths 0 url1 | C:\Users\AndrewRathbun\AppData | -",
+            "TypedURLs 0 url1 | http://go.microsoft.com/fwlink/p/?LinkId=255141 | -",
         ]
     );
     assert!(records.iter().all(|r| r["Problems"] == json!([])));
@@ -16990,6 +17062,40 @@ fn registry_mru_keeps_list_warnings_in_stdout_exports() {
             assert_eq!(jsonl_records(&r.stdout).len(), 1);
         }
     }
+}
+
+#[test]
+fn registry_mru_damaged_first_letter_does_not_date_the_next_command() {
+    let dir = tempfile::tempdir().unwrap();
+    let hive = dir.path().join("NTUSER.DAT");
+    let at = r"Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU";
+    let order: Vec<u8> = [0xd800, 0x0061, 0x0000]
+        .into_iter()
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    let bytes = reg_tree(
+        "ROOT",
+        &[
+            (at, "MRUList", REG_SZ, order),
+            (at, "a", REG_SZ, utf16z(r"cmd\1")),
+        ],
+    );
+    std::fs::write(&hive, bytes).unwrap();
+    let r = run(&[
+        "parse-registry",
+        "mru",
+        "-f",
+        hive.to_str().unwrap(),
+        "-t",
+        "jsonl",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let records = jsonl_records(&r.stdout);
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0]["MRU-Position"], 1);
+    assert_eq!(records[0]["IsMostRecent"], false);
+    assert_eq!(records[0]["LastUsed"], Value::Null);
+    assert!(r.stderr.contains("not valid UTF-16"), "{}", r.stderr);
 }
 
 // --- parse-registry app-history -----------------------------------------------------------------
@@ -18739,7 +18845,6 @@ fn registry_auditpol_of_a_public_hive() {
         assert_eq!(r["Layout"], "subcategories");
         assert_eq!(r["Problems"], json!([]));
         assert_eq!(r["DataRaw"], Value::Null);
-        assert_eq!(r["AuditingEnabled"], Value::Null);
     }
     let find = |name: &str| {
         records
@@ -18848,7 +18953,6 @@ fn registry_auditpol_csv_and_summary() {
             "Setting",
             "Success",
             "Failure",
-            "AuditingEnabled",
             "Events",
             "KeyLastWrittenUTC",
             "DataRaw",
@@ -18872,16 +18976,18 @@ fn registry_auditpol_csv_and_summary() {
 fn registry_auditpol_layouts_and_errors() {
     // A runner's temporary path can contain either fixture name.
     let dir = tempfile::Builder::new()
-        .prefix("xp-odd-")
+        .prefix("old-odd-")
         .tempdir()
         .unwrap();
-    // Windows XP's layout with auditing off; an unknown layout; no PolAdtEv
-    let mut xp = 0u32.to_le_bytes().to_vec();
+    // the per-category layout of Windows before Vista, which is not decoded; an unknown layout;
+    // no PolAdtEv
+    let mut old = 0u32.to_le_bytes().to_vec();
     for v in [3u32, 1, 2, 0, 0, 3, 3, 0, 1, 9] {
-        xp.extend(v.to_le_bytes());
+        old.extend(v.to_le_bytes());
     }
+    let old_hex: String = old.iter().map(|b| format!("{b:02x}")).collect();
     for (name, data) in [
-        ("xp", Some(xp)),
+        ("old", Some(old)),
         ("odd", Some(vec![1u8, 2, 3])),
         ("none", None),
     ] {
@@ -18907,19 +19013,26 @@ fn registry_auditpol_layouts_and_errors() {
         odd[0]["Problems"],
         json!(["an unknown layout of 3 bytes: shorter than the 12-byte header"])
     );
-    let xp: Vec<&Value> = records
+    let old: Vec<&Value> = records
         .iter()
-        .filter(|r| Path::new(r["SourcePath"].as_str().unwrap()).ends_with("xp/SECURITY"))
+        .filter(|r| Path::new(r["SourcePath"].as_str().unwrap()).ends_with("old/SECURITY"))
         .collect();
-    assert_eq!(xp.len(), 9);
-    assert!(xp.iter().all(|r| r["Layout"] == "categories"
-        && r["AuditingEnabled"] == false
-        && r["Subcategory"] == Value::Null));
+    assert_eq!(old.len(), 1);
     assert_eq!(
-        (&xp[0]["Category"], &xp[0]["Setting"]),
-        (&json!("System"), &json!("success_and_failure"))
+        (
+            &old[0]["Layout"],
+            &old[0]["Category"],
+            &old[0]["Setting"],
+            &old[0]["DataRaw"]
+        ),
+        (&Value::Null, &Value::Null, &Value::Null, &json!(old_hex))
     );
-    assert_eq!(xp[2]["Setting"], "failure");
+    assert_eq!(
+        old[0]["Problems"],
+        json!([
+            "an unsupported layout of 44 bytes: one setting per category, as Windows kept the policy before Vista"
+        ])
+    );
     let r = run(&[
         "parse-registry",
         "auditpol",
@@ -18931,9 +19044,10 @@ fn registry_auditpol_layouts_and_errors() {
     for expected in [
         "SECURITY hives parsed: 3",
         r"Hives without Policy\PolAdtEv: 1",
-        "Auditing is off: no category is audited",
-        "Layout: categories; 0 of 9 audited",
-        "Values that could not be read or decoded: 1",
+        "Settings: 0 (0 audited)",
+        "Layout: unknown; 0 of 0 audited",
+        "Values that could not be read or decoded: 2",
+        "an unsupported layout of 44 bytes",
     ] {
         assert!(r.stdout.contains(expected), "{expected}\n{}", r.stdout);
     }
@@ -18965,7 +19079,7 @@ fn registry_auditpol_layouts_and_errors() {
         r.stderr
     );
     // the output is never the hive read, even with -C
-    let security = dir.path().join("xp/SECURITY");
+    let security = dir.path().join("old/SECURITY");
     let original = std::fs::read(&security).unwrap();
     let r = run(&[
         "parse-registry",
@@ -21550,8 +21664,8 @@ fn recycle_rows(args: &[&str]) -> Vec<Value> {
 }
 
 #[test]
-fn recycle_bin_reads_every_index_format_like_the_reference_parsers() {
-    // Plaso's test expectations: Windows Vista and 10 $I files, and a Windows XP INFO2.
+fn recycle_bin_reads_both_i_file_versions_like_the_reference_parsers() {
+    // Plaso's test expectations: Windows Vista and 10 $I files.
     let vista = recycle_rows(&["-f", &format!("{RECYCLE}/plaso/$II3DF3L.zip")]);
     assert_eq!(vista.len(), 1);
     assert_eq!(vista[0]["Format"], "$I");
@@ -21577,79 +21691,6 @@ fn recycle_bin_reads_every_index_format_like_the_reference_parsers() {
         ten[0]["OriginalPath"],
         r"C:\Users\random\Downloads\bunnies.jpg"
     );
-    let xp = recycle_rows(&["-f", &format!("{RECYCLE}/plaso/INFO2")]);
-    assert_eq!(xp.len(), 4);
-    assert_eq!(xp[0]["Format"], "INFO2");
-    assert_eq!(xp[0]["DeletedTime"], "2004-08-25T16:18:25.237Z");
-    assert_eq!(xp[0]["RecordIndex"], 1);
-    assert_eq!(xp[0]["Drive"], "C:");
-    assert_eq!(xp[0]["RecordOffset"], 20);
-    assert_eq!(
-        xp[0]["OriginalPath"],
-        r"C:\Documents and Settings\Mr. Evil\Desktop\lalsetup250.exe"
-    );
-    assert!(xp[0]["RecycledFile"].as_str().unwrap().ends_with("Dc1.exe"));
-
-    // rifiuti2's results: a Windows XP INFO2 in code page 936 with an item no longer in the bin,
-    // whose ANSI path lost its first byte.
-    let xp = recycle_rows(&[
-        "-f",
-        &format!("{RECYCLE}/rifiuti2/INFO2-sample1"),
-        "--code-page",
-        "936",
-    ]);
-    assert_eq!(xp.len(), 16);
-    assert_eq!(
-        xp[0]["OriginalPath"],
-        r"C:\Documents and Settings\All Users\Desktop\有道桌面词典.lnk"
-    );
-    assert_eq!(
-        xp[0]["ShortPath"],
-        r"C:\DOCUME~1\ALLUSE~1\Desktop\有道桌~1.LNK"
-    );
-    let removed: Vec<&Value> = xp.iter().filter(|r| r["RemovedFromBin"] == true).collect();
-    assert_eq!(removed.len(), 1);
-    assert_eq!(removed[0]["RecordIndex"], 64);
-    assert_eq!(
-        removed[0]["DeletedTime"].as_str().unwrap()[..19],
-        *"2008-11-19T05:07:35"
-    );
-    assert_eq!(removed[0]["FileSize"], 2_727_936);
-    // Windows 95: version 0, ANSI paths only, here in code page 932 on drive D:.
-    let w95 = recycle_rows(&[
-        "-f",
-        &format!("{RECYCLE}/rifiuti2/INFO-95-ja-1"),
-        "--code-page",
-        "932",
-    ]);
-    assert_eq!(w95.len(), 11);
-    assert_eq!(w95[0]["FormatVersion"], 0);
-    assert_eq!(w95[0]["Drive"], "D:");
-    assert_eq!(
-        w95[0]["OriginalPath"],
-        r"D:\WINDOWS\ﾃﾞｽｸﾄｯﾌﾟ\The Microsoft Network のｾｯﾄｱｯﾌﾟ.lnk"
-    );
-    assert_eq!(w95[0]["ShortPath"], Value::Null);
-    // Windows ME: three items left the bin; UNC paths have no drive and no file in the bin.
-    let me = recycle_rows(&["-f", &format!("{RECYCLE}/rifiuti2/INFO2-ME-en-1")]);
-    assert_eq!(me.iter().filter(|r| r["RemovedFromBin"] == true).count(), 3);
-    let unc = recycle_rows(&["-f", &format!("{RECYCLE}/rifiuti2/INFO2-me-en-uncpath")]);
-    assert!(
-        unc.iter()
-            .all(|r| r["Drive"].is_null() && r["RecycledFile"].is_null())
-    );
-    assert!(unc[0]["OriginalPath"].as_str().unwrap().starts_with(r"\\"));
-    // A truncated last record keeps what it has; an empty bin has no rows.
-    let trunc = recycle_rows(&["-f", &format!("{RECYCLE}/rifiuti2/INFO2-trunc")]);
-    assert_eq!(trunc.len(), 5);
-    assert_eq!(trunc[3]["DeletedTime"], "3000-01-01T00:00:00Z");
-    assert!(
-        trunc[4]["Problems"][0]
-            .as_str()
-            .unwrap()
-            .starts_with("truncated: 795 of 800 bytes")
-    );
-    assert!(recycle_rows(&["-f", &format!("{RECYCLE}/rifiuti2/INFO2-empty")]).is_empty());
 }
 
 #[test]
@@ -21666,13 +21707,10 @@ fn recycle_bin_folders_find_recycled_content_and_keep_damaged_files() {
         "-K",
     ]);
     assert_eq!(r.code, 0, "{}\n{}", r.stdout, r.stderr);
+    assert!(r.stdout.contains("Index files parsed: 7"), "{}", r.stdout);
     assert!(
         r.stdout
-            .contains("Index files parsed: 7 ($I files: 7, INFO2: 0)")
-    );
-    assert!(
-        r.stdout
-            .contains("Deleted content collected ($R / D files): 3 of 7")
+            .contains("Deleted content collected ($R files): 3 of 7")
     );
     let (header, rows) = csv_rows(&out);
     assert_eq!(
@@ -21760,19 +21798,44 @@ fn recycle_bin_folders_find_recycled_content_and_keep_damaged_files() {
     assert_eq!(r.code, 1);
     assert!(
         r.stdout
-            .contains("No Recycle Bin index files ($I files, INFO2) were found")
+            .contains("No Recycle Bin index files ($I files) were found")
+    );
+
+    // INFO2, the index of Windows before Vista, is not read: here an empty bin's header.
+    let recycler = dir.path().join("RECYCLER/S-1-5-21-1-2-3-500");
+    std::fs::create_dir_all(&recycler).unwrap();
+    let info2: Vec<u8> = [5u32, 0, 0, 800, 0]
+        .iter()
+        .flat_map(|v| v.to_le_bytes())
+        .collect();
+    std::fs::write(recycler.join("INFO2"), info2).unwrap();
+    let r = run(&[
+        "parse-file",
+        "recycle-bin",
+        "-d",
+        dir.path().join("RECYCLER").to_str().unwrap(),
+        "-K",
+    ]);
+    assert_eq!(r.code, 1);
+    assert!(
+        r.stdout
+            .contains("No Recycle Bin index files ($I files) were found"),
+        "{}",
+        r.stdout
     );
     let r = run(&[
         "parse-file",
         "recycle-bin",
         "-f",
-        &format!("{RECYCLE}/plaso/INFO2"),
-        "--code-page",
-        "1",
+        recycler.join("INFO2").to_str().unwrap(),
         "-K",
     ]);
     assert_eq!(r.code, 1);
-    assert!(r.stdout.contains("Code page 1 is not supported"));
+    assert!(
+        r.stdout.contains("not a Recycle Bin index file"),
+        "{}",
+        r.stdout
+    );
 }
 
 /// A collection whose C: and D: volumes have bins: Rathbun's (named by the SOFTWARE hive),
@@ -22003,45 +22066,40 @@ fn auto_parse_saves_recycle_bin_items_for_the_timelines() {
 
 #[test]
 fn recycle_bin_review_protects_recycled_content_and_hard_links() {
-    for (fixture, index_name, content_name) in [
-        ("plaso/$I103S5F.jpg", "$IABC123.jpg", "$RABC123.jpg"),
-        ("plaso/INFO2", "INFO2", "Dc1.exe"),
-    ] {
-        for alias in [false, true] {
-            let dir = tempfile::tempdir().unwrap();
-            let bin = dir.path().join("bin");
-            std::fs::create_dir(&bin).unwrap();
-            let index = bin.join(index_name);
-            std::fs::copy(repo(&format!("{RECYCLE}/{fixture}")), &index).unwrap();
-            let content = bin.join(content_name);
-            let bytes = b"original recycled evidence; must not be replaced by CSV";
-            std::fs::write(&content, bytes).unwrap();
-            let output = if alias {
-                let alias = dir.path().join("result.csv");
-                std::fs::hard_link(&content, &alias).unwrap();
-                alias
-            } else {
-                content.clone()
-            };
-            let result = run(&[
-                "parse-file",
-                "recycle-bin",
-                "-f",
-                index.to_str().unwrap(),
-                "-o",
-                output.to_str().unwrap(),
-                "-C",
-                "-K",
-                "-q",
-            ]);
-            assert_eq!(result.code, 1, "{}\n{}", result.stdout, result.stderr);
-            assert!(
-                result.stdout.contains("also an input file"),
-                "{}",
-                result.stdout
-            );
-            assert_eq!(std::fs::read(&content).unwrap(), bytes);
-        }
+    for alias in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let bin = dir.path().join("bin");
+        std::fs::create_dir(&bin).unwrap();
+        let index = bin.join("$IABC123.jpg");
+        std::fs::copy(repo(&format!("{RECYCLE}/plaso/$I103S5F.jpg")), &index).unwrap();
+        let content = bin.join("$RABC123.jpg");
+        let bytes = b"original recycled evidence; must not be replaced by CSV";
+        std::fs::write(&content, bytes).unwrap();
+        let output = if alias {
+            let alias = dir.path().join("result.csv");
+            std::fs::hard_link(&content, &alias).unwrap();
+            alias
+        } else {
+            content.clone()
+        };
+        let result = run(&[
+            "parse-file",
+            "recycle-bin",
+            "-f",
+            index.to_str().unwrap(),
+            "-o",
+            output.to_str().unwrap(),
+            "-C",
+            "-K",
+            "-q",
+        ]);
+        assert_eq!(result.code, 1, "{}\n{}", result.stdout, result.stderr);
+        assert!(
+            result.stdout.contains("also an input file"),
+            "{}",
+            result.stdout
+        );
+        assert_eq!(std::fs::read(&content).unwrap(), bytes);
     }
 }
 
@@ -22134,6 +22192,56 @@ fn recycle_bin_review_preserves_payloads_when_an_index_is_damaged() {
     ]);
     assert_eq!(result.code, 1, "{}\n{}", result.stdout, result.stderr);
     assert_eq!(std::fs::read(&content).unwrap(), b"original evidence");
+}
+
+#[test]
+fn recycle_bin_review_single_export_protects_sibling_indexes_and_missing_content() {
+    let dir = tempfile::tempdir().unwrap();
+    let index = dir.path().join("$IABC123.jpg");
+    let sibling = dir.path().join("$IFED123.jpg");
+    let alias = dir.path().join("report.csv");
+    let payload = dir.path().join("$RABC123.jpg");
+    let original = std::fs::read(repo(&format!("{RECYCLE}/plaso/$I103S5F.jpg"))).unwrap();
+    std::fs::write(&index, &original).unwrap();
+    std::fs::write(&sibling, &original).unwrap();
+    std::fs::hard_link(&sibling, &alias).unwrap();
+    for out in [&sibling, &alias, &payload, &payload.join("report.csv")] {
+        let r = run(&[
+            "parse-file",
+            "recycle-bin",
+            "-f",
+            index.to_str().unwrap(),
+            "-C",
+            "-o",
+            out.to_str().unwrap(),
+            "-q",
+            "-K",
+        ]);
+        assert_eq!(r.code, 1, "{} {}", r.stdout, r.stderr);
+        assert_eq!(std::fs::read(&sibling).unwrap(), original);
+        assert!(!payload.exists());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn recycle_bin_review_does_not_use_a_link_as_deletion_evidence() {
+    let dir = tempfile::tempdir().unwrap();
+    let link = dir.path().join("$IABC123.jpg");
+    std::os::unix::fs::symlink(repo(&format!("{RECYCLE}/plaso/$I103S5F.jpg")), &link).unwrap();
+    let r = run(&[
+        "parse-file",
+        "recycle-bin",
+        "-d",
+        dir.path().to_str().unwrap(),
+        "-t",
+        "jsonl",
+        "-q",
+        "-K",
+    ]);
+    assert_eq!(r.code, 1, "{} {}", r.stdout, r.stderr);
+    assert!(r.stdout.is_empty());
+    assert!(r.stderr.contains("symbolic link"), "{}", r.stderr);
 }
 
 #[test]
@@ -22313,51 +22421,6 @@ fn recycle_bin_review_protects_native_paths_with_non_unicode_extensions() {
         String::from_utf8_lossy(&result.stdout)
     );
     assert_eq!(std::fs::read(&payload).unwrap(), b"original evidence");
-}
-
-#[test]
-fn recycle_bin_review_auto_parse_discovers_windows95_info() {
-    let dir = tempfile::tempdir().unwrap();
-    let evidence = dir.path().join("evidence");
-    let config = evidence.join("HOST/C/Windows/System32/config");
-    std::fs::create_dir_all(&config).unwrap();
-    std::fs::write(config.join("SOFTWARE"), software_hive()).unwrap();
-    let bin = evidence.join("HOST/C/RECYCLED");
-    std::fs::create_dir_all(&bin).unwrap();
-    std::fs::copy(
-        repo(&format!("{RECYCLE}/rifiuti2/INFO-95-ja-1")),
-        bin.join("INFO"),
-    )
-    .unwrap();
-    let out = dir.path().join("parsed");
-    let result = run(&[
-        "auto-parse",
-        "-d",
-        evidence.to_str().unwrap(),
-        "-o",
-        out.to_str().unwrap(),
-        "--code-page",
-        "932",
-        "-T",
-        "2",
-        "-K",
-        "-q",
-    ]);
-    let manifest: Value =
-        serde_json::from_slice(&std::fs::read(out.join("manifest.json")).unwrap()).unwrap();
-    let task = manifest["Tasks"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|t| t["Artifact"] == "recycle-bin")
-        .unwrap();
-    assert_eq!(task["Status"], "succeeded", "{}\n{task}", result.stdout);
-    let (_, rows) = csv_rows(&out.join("HOST/FileExistence/RecycleBin.csv"));
-    assert_eq!(rows.len(), 11);
-    assert_eq!(
-        rows[0]["OriginalPath"],
-        r"D:\WINDOWS\ﾃﾞｽｸﾄｯﾌﾟ\The Microsoft Network のｾｯﾄｱｯﾌﾟ.lnk"
-    );
 }
 
 #[test]

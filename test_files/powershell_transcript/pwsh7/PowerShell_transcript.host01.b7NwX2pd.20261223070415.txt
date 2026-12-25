@@ -1,0 +1,22 @@
+**********************
+PowerShell transcript start
+Start time: 20261223070415
+Username: host01\analyst
+RunAs User: host01\analyst
+Configuration Name: 
+Machine: host01 (Unix 7.1.5.64)
+Host Application: /opt/microsoft/powershell/7/pwsh.dll -NoProfile -NoLogo -NoExit -Command Remove-Module PSReadLine
+Process ID: 2023487
+PSVersion: 7.6.6
+PSEdition: Core
+GitCommitId: 7.6.6
+OS: Kali GNU/Linux Rolling
+Platform: Unix
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is ./interactive_norl.txt
+PS /home/analyst/work> whoami
+analyst

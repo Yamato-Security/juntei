@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 У режимі `--image-layout auto` Juntei розпізнає диск за каталогом `Windows` у корені, якщо немає ознак контейнера збору. Для логічних колекцій, зокрема розпакованих у корінь, `--image-layout collection` читає лише експортовані індекси. `--image-layout disk` читає індекси диска із суфіксом шляху `:$INDEX_ALLOCATION:$I30`.
 
-Парсерам потрібні шляхи: Juntei копіює файли, які читають парсери, у приватний тимчасовий каталог з обмеженими буферами: кущі реєстру та їхні журнали транзакцій, файли метаданих NTFS, бази даних, файли Prefetch, ярлики, Jump Lists, файли Outlook, файли історії PSReadLine, індексні файли кошика, кеші растрових зображень RDP, файли історії виявлень Defender і папки карантину Defender. Журнали транзакцій і файли контрольних точок, що лежать поруч із базою даних ESE, копіюються разом із нею, тож «брудна» база даних читається з відтвореними журналами (див. [Відтворення журналів ESE](ese-recover.md)). Кожен інший файл стає порожнім заповнювачем з початковим часом зміни, тож каталоги й шляхи виглядають так само, як на диску. persistence-hunter читає вміст заповнювача з образу лише тоді, коли він потрібен, наприклад виконуваний файл, на який вказує запис персистентності. **Потрібне місце для скопійованих файлів**, окрім результатів. Нульові області записуються як розріджені, якщо це підтримується. Зберігаються імена, структура, жорсткі посилання та час зміни. Часи джерел LNK і Jump Lists беруться зі знімка оригінальних метаданих NTFS, ніколи з тимчасових копій. Нормальне завершення, навіть з помилками парсерів, видаляє копії; примусове завершення може залишити їх. Джерело лише для читання; незастосований журнал VHDX відтворюється тільки в пам’яті.
+Парсерам потрібні шляхи: Juntei копіює файли, які читають парсери, у приватний тимчасовий каталог з обмеженими буферами: кущі реєстру та їхні журнали транзакцій, файли метаданих NTFS, бази даних, файли Prefetch, ярлики, Jump Lists, файли Outlook, файли історії PSReadLine, індексні файли кошика, кеші растрових зображень RDP, журнали інструментів віддаленого доступу, файли історії виявлень Defender і папки карантину Defender. Журнали транзакцій і файли контрольних точок, що лежать поруч із базою даних ESE, копіюються разом із нею, тож «брудна» база даних читається з відтвореними журналами (див. [Відтворення журналів ESE](ese-recover.md)). Кожен інший файл стає порожнім заповнювачем з початковим часом зміни, тож каталоги й шляхи виглядають так само, як на диску. persistence-hunter читає вміст заповнювача з образу лише тоді, коли він потрібен, наприклад виконуваний файл, на який вказує запис персистентності. **Потрібне місце для скопійованих файлів**, окрім результатів. Нульові області записуються як розріджені, якщо це підтримується. Зберігаються імена, структура, жорсткі посилання та час зміни. Часи джерел LNK і Jump Lists беруться зі знімка оригінальних метаданих NTFS, ніколи з тимчасових копій. Нормальне завершення, навіть з помилками парсерів, видаляє копії; примусове завершення може залишити їх. Джерело лише для читання; незастосований журнал VHDX відтворюється тільки в пам’яті.
 
 Пошук хостів, CSV/JSON/JSONL і `-j` використовують звичайний конвеєр. `Image` у `manifest.json` позначає оригінальний образ, `EvidenceRoot` — внутрішній відносний шлях. Помилки читання й небезпечні імена записуються в `ImageErrors` та рядки помилок `manifest.csv`. Читабельні результати зберігаються; неповний ввід повертає код 1. Небезпечні чи неоднозначні імена не перейменовуються. Крім описаних вище індексів каталогів, іменовані потоки NTFS, як-от альтернативний потік даних `Zone.Identifier`, не видобуваються; артефакти, зібрані як звичайні файли, доступні.
 
@@ -185,8 +185,12 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - ярлики LNK
 - Jump Lists
 - кошик: початкові шляхи, розміри, час видалення та користувачі видалених елементів
+- файли запланованих завдань (`Windows\System32\Tasks` і `Windows\Tasks\*.job`): дії, обліковий запис, тригери,
+  параметри й відомості про реєстрацію кожного завдання, а також останній запуск із файлу `.job`
 - кеші растрових зображень RDP: плитки віддалених екранів, які бачив користувач, і зображення-колаж кожного
   файлу кешу
+- журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect: підключення, запити на
+  сеанс, віддалені ID і адреси, автентифікації, передавання файлів, команди й завершення сеансів
 - ShimCache
 - Persistence Hunter (131 перевірка закріплення за кількома джерелами з профілями дозволу/блокування)
 - історія виявлень Defender: кожне виявлення з його станом, користувачем, процесом і ресурсами, включно
@@ -309,6 +313,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -322,6 +328,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -334,7 +342,9 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── Registry-Services.csv
 │   │   ├── Registry-Services-logs.txt
 │   │   ├── Registry-TaskCache.csv
-│   │   └── Registry-TaskCache-logs.txt
+│   │   ├── Registry-TaskCache-logs.txt
+│   │   ├── ScheduledTasks.csv
+│   │   └── ScheduledTasks-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -350,6 +360,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── Prefetch-logs.txt
 │   │   ├── PrefetchTimeline.csv
 │   │   ├── PrefetchTimeline-logs.txt
+│   │   ├── PCA.csv
+│   │   ├── PCA-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -362,12 +374,18 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── Registry-SecuritySettings-logs.txt
 │   │   ├── DefenderHistory.csv
 │   │   ├── DefenderHistory-logs.txt
+│   │   ├── DefenderLogs.csv
+│   │   ├── DefenderLogs-logs.txt
 │   │   ├── DefenderQuarantine.csv
 │   │   ├── DefenderQuarantine-logs.txt
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -395,13 +413,13 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `FileAndFolderOpening` | Jump Lists, ярлики LNK, Microsoft Office, списки MRU, діалоги відкриття та збереження файлів, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, кошик, ShimCache, індекс Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
-| `NetworkActivity` | Мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM |
-| `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену |
-| `Persistence` | Конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache |
+| `NetworkActivity` | Кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM |
+| `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену |
+| `Persistence` | Конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache, файли запланованих завдань (`Windows\System32\Tasks` і `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
 | `Registry` | Загальні ключі та значення кущів, включно з відновленими записами |
 | `SecurityProducts` | Історія виявлень Defender; метадані карантину Defender і необов'язково вилучений вміст; параметри безпеки (Defender, UAC, захист облікових даних, RDP, брандмауер, журналювання) |
-| `ShellHistory` | Історія команд PowerShell PSReadLine; час зміни файлу є метаданими, часів виконання команд немає |
+| `ShellHistory` | Історія команд PowerShell PSReadLine; час зміни файлу є метаданими, часів виконання команд немає; історії оболонок Unix (Git Bash і WSL) та інтерактивних консолей Python і Node.js |
 | `SystemInformation` | Імена, версія Windows, часовий пояс, останнє завершення роботи, профілі, SID і політика аудиту; енергоспоживання/ємність SRUM, карти ідентичностей і невідомі провайдери |
 
 Категорії допомагають упорядкувати розслідування; вони не є доказом певної активності. Наприклад,
@@ -417,9 +435,13 @@ Amcache і Jump Lists мають по одному спільному журна
 
 Типові імена файлів CSV: `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PCA.csv`,
+`CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
+`ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` і `ActivitiesCache.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` і `ActivitiesCache.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` і `Registry-SystemInfo.csv`.
 Загальні ключі та значення кущів містяться в `Registry-Dump.csv`. Таблиці Amcache:
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -590,7 +612,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## Використання { #usage }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -671,3 +693,11 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 Файли `<Host>_history.txt` безпосередньо в папці `PSReadLine` виявляються рекурсивно та копіюються під час підготовки VHDX/E01. Файли з таким самим суфіксом поза цією папкою виключаються; копії в довільному місці або з іншою назвою розбирайте явно через `parse-file powershell-history -f <FILE>`.
 
 Результати зберігаються як `ShellHistory/PowerShellHistory.csv` (або `.json`/`.jsonl` для вибраного формату), зі звичними записами маніфесту та журналу парсера. `FileLastWriteTime` — час зміни файлу-джерела, включно з оригінальними метаданими образу, ніколи не час виконання команди. `auto-parse -Z` змінює зсув його відображення разом з іншими часами виводу; окремий парсер не має параметра `-Z`. Об'єднана хронологія `-j` містить рядки історії. Вони не мають часу, тому `super-timeline` не створює з них подій і зараховує їх до записів без часу. Див. [Історія PowerShell](../artifacts/powershell-history.md).
+
+## Транскрипти PowerShell { #powershell-transcripts }
+
+Файли з назвами `PowerShell_transcript.*.txt` знаходяться в будь-якій папці й копіюються під час підготовки VHDX/E01. Результати зберігаються як `ShellHistory/PowerShellTranscripts.csv` (або `.json`/`.jsonl` для вибраного формату). Час у них — місцевий час комп'ютера без зміщення, тому `-Z` залишає його таким, як записано, а `super-timeline` потребує `--assume-offset`, щоб розмістити його в хронології. Команди без часу початку залишаються лише в результатах розбору. Див. [Транскрипти PowerShell](../artifacts/powershell-transcripts.md).
+
+## Історії оболонок Unix і REPL { #unix-shell-and-repl-histories }
+
+Файли `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` і `.node_repl_history` знаходяться в профілях користувачів, службових і системних профілях, а також у домашніх папках дистрибутивів WSL (`rootfs\home\<user>` і `rootfs\root`, а в першому випуску WSL — `lxss\home\<user>` і `lxss\root`) і копіюються під час підготовки VHDX/E01. Файли з такими самими назвами в інших папках пропускаються. Результати зберігаються як `ShellHistory/ShellHistory.csv` (або `.json`/`.jsonl` для вибраного формату). Час у них — UTC, тому `-Z` показує його із заданим зміщенням, а `super-timeline` створює подію з кожного запису, що має час. Більшість записів часу не мають і залишаються лише в результатах розбору. Див. [Історія оболонок Unix і REPL](../artifacts/shell-history.md).

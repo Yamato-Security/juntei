@@ -70,6 +70,9 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 - **wddh-parser** von Orange Cyberdefense hat das Format des Defender-Erkennungsverlaufs aufgeschlüsselt, und seine
   Beispieldateien enthalten die Werte, die WMI für sie gemeldet hat. Der Parser `windefender_history` von Plaso und das Artefakt
   `Windows.Applications.DefenderHistory` von Velociraptor dienten als unabhängige Referenzen.
+- **mplog_parser** von Intrinsec war die Referenz für die Schutzprotokolle von Defender, zusammen mit den
+  Beschreibungen ihrer Einträge von **CrowdStrike** und **artefacts.help**; das DFIR Artifact Museum lieferte
+  öffentliche Protokolle.
 - **Plaso**, **Chainsaw** und **Velociraptor** lieferten Parservergleiche, Testbeweismaterial oder
   sammlungsorientiertes Referenzverhalten für mehrere Artefakte.
 - **Hindsight** von Obsidian Forensics und die **SQLiteHunter**-Definitionen von Velocidex dienten als Referenz
@@ -78,8 +81,28 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   und das activitiescache-Plugin von **dissect.target** dienten als Referenzen für die Datenbank der
   Windows-Zeitachse, mit Plaso und dissect.database als unabhängigen Lesarten; das DFIR Artifact Museum stellte
   seine öffentlichen Testdatenbanken bereit.
-- **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien und INFO2 des Papierkorbs, ergänzt durch die
-  **dtformats**-Dokumentation von libyal zu beiden Formaten.
+- Der **CryptnetURLCacheParser** von AbdulRhman Alfaifi und die Microsoft-Dokumentation der URL-Cache-Strukturen in
+  `wincrypt.h` dienten als Referenzen für CryptnetUrlCache.
+- Der Fachbeitrag von Andrew Rathbun auf AboutDFIR und sein **PCAParser**, die Forschung von **Sygnia** und die
+  PCA-Parser von **Plaso** dienten als Referenzen für die Protokolle des Programmkompatibilitäts-Assistenten; das DFIR
+  Artifact Museum stellte öffentliche Dateien bereit.
+- Der PowerShell-Transkript-Parser von **Plaso** und seine englischen und deutschen Testtranskripte dienten als
+  Referenzen für PowerShell-Transkripte, ergänzt durch den Quellcode von PowerShell, der sie schreibt.
+- Die bash-, zsh- und fish-Verlaufsparser von **Plaso** und ihre Testdateien dienten als Referenzen für Shell-Verläufe,
+  ergänzt durch den Quellcode von bash, zsh, fish, ksh93, CPython, libedit und Node.js, die sie schreiben und lesen.
+- Das Schema der Aufgabenplanung von Microsoft diente als Referenz für die Dateien geplanter Aufgaben; das DFIR Artifact
+  Museum stellte öffentliche Aufgabendateien von Windows 10 und Windows Server 2022 bereit. Das .JOB-Dateiformat aus
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  von Microsoft diente als Referenz für die `.job`-Dateien der Aufgabenplanung 1.0, mit dem Parser `winjob` von
+  **Plaso** als zweiter Referenz; die Testdatei `wintask.job` von Plaso ist in den Tests von Juntei enthalten.
+- **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien des Papierkorbs, ergänzt durch die
+  **dtformats**-Dokumentation von libyal zu diesem Format.
+- **DLEAPP** von Alexis Brignoni lieferte AnyDesk-Laborprotokolle mit den erwarteten Ergebnissen sowie gemessene
+  Kodierungen und Uhren. Die TeamViewer-Parser und Testdateien von **Plaso**, der Artikel *Legitimate RATs* von
+  Synacktiv mit den Auszügen seiner Laborprotokolle im DFIR Artifact Museum und die Fernzugriffs-Plugins von
+  **dissect.target** von Fox-IT dienten als Referenzen für die Protokolle von AnyDesk, TeamViewer, Splashtop und
+  RustDesk. Die auf der JSAC 2023 vorgestellte Analyse von JPCERT/CC und Trend Micro zu legitimen Tools, die bei
+  Ransomware-Angriffen missbraucht werden, zeigte das Befehlsprotokoll von Atera auf einem japanischen Computer.
 - **bmc-tools** der ANSSI und ihr CERT-FR-Bulletin zum Format, **RdpCacheStitcher** des BSI, das RDPCache-Artefakt
   von **Velociraptor** und das RDP-Cache-Plugin von **dissect.target** dienten als Referenzen für RDP-Bitmap-Caches,
   ergänzt durch den persistenten Bitmap-Cache und den Interleaved-RLE-Decoder von **FreeRDP**.

@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 Dengan `--image-layout auto`, Juntei mengenali disk dari direktori `Windows` di akar tanpa penanda koleksi. Untuk koleksi logis, termasuk yang diekstrak langsung ke akar, `--image-layout collection` hanya membaca indeks yang telah diekspor. `--image-layout disk` membaca indeks asli dengan akhiran jalur `:$INDEX_ALLOCATION:$I30`.
 
-Parser memerlukan jalur: Juntei menyalin berkas yang dibaca parser ke ruang sementara privat dengan buffer terbatas: hive registri beserta log transaksinya, berkas metadata NTFS, basis data, berkas prefetch, pintasan, Jump List, berkas Outlook, berkas riwayat PSReadLine, berkas indeks Recycle Bin, cache bitmap RDP, berkas riwayat deteksi Defender, dan folder karantina Defender. Log transaksi dan berkas checkpoint di sebelah basis data ESE ikut disalin bersamanya, sehingga basis data yang dirty dibaca dengan log-nya diputar ulang (lihat [Pemutaran Ulang Log ESE](ese-recover.md)). Berkas lain menjadi placeholder kosong dengan waktu modifikasi aslinya, sehingga direktori dan jalur terlihat sama seperti di disk. persistence-hunter membaca isi placeholder dari image hanya saat diperlukan, misalnya berkas eksekusi yang dirujuk entri persistensi. **Sediakan ruang untuk berkas yang disalin**, selain untuk hasil. Wilayah nol ditulis sebagai lubang jika didukung. Nama, struktur, hard link, dan waktu modifikasi dipertahankan. Waktu sumber LNK dan Jump List berasal dari snapshot metadata NTFS asli, bukan salinan sementara. Penyelesaian normal, termasuk kesalahan parser, menghapus salinan; penghentian paksa dapat meninggalkannya. Sumber tetap hanya-baca; log VHDX tertunda diterapkan hanya di memori.
+Parser memerlukan jalur: Juntei menyalin berkas yang dibaca parser ke ruang sementara privat dengan buffer terbatas: hive registri beserta log transaksinya, berkas metadata NTFS, basis data, berkas prefetch, pintasan, Jump List, berkas Outlook, berkas riwayat PSReadLine, berkas indeks Recycle Bin, cache bitmap RDP, log alat akses jarak jauh, berkas riwayat deteksi Defender, dan folder karantina Defender. Log transaksi dan berkas checkpoint di sebelah basis data ESE ikut disalin bersamanya, sehingga basis data yang dirty dibaca dengan log-nya diputar ulang (lihat [Pemutaran Ulang Log ESE](ese-recover.md)). Berkas lain menjadi placeholder kosong dengan waktu modifikasi aslinya, sehingga direktori dan jalur terlihat sama seperti di disk. persistence-hunter membaca isi placeholder dari image hanya saat diperlukan, misalnya berkas eksekusi yang dirujuk entri persistensi. **Sediakan ruang untuk berkas yang disalin**, selain untuk hasil. Wilayah nol ditulis sebagai lubang jika didukung. Nama, struktur, hard link, dan waktu modifikasi dipertahankan. Waktu sumber LNK dan Jump List berasal dari snapshot metadata NTFS asli, bukan salinan sementara. Penyelesaian normal, termasuk kesalahan parser, menghapus salinan; penghentian paksa dapat meninggalkannya. Sumber tetap hanya-baca; log VHDX tertunda diterapkan hanya di memori.
 
 Penemuan host, CSV/JSON/JSONL, dan `-j` memakai alur biasa. `Image` dalam `manifest.json` menunjukkan image asli; `EvidenceRoot` menunjukkan jalur relatif di dalamnya. Kesalahan baca dan nama tidak aman dicatat dalam `ImageErrors` dan baris gagal `manifest.csv`. Hasil yang terbaca dipertahankan; input tidak lengkap mengembalikan 1. Nama berbahaya atau ambigu tidak diganti. Selain indeks direktori di atas, stream NTFS bernama seperti alternate data stream `Zone.Identifier` tidak diekstrak; artefak yang sudah dikumpulkan sebagai berkas biasa tetap tersedia.
 
@@ -186,8 +186,12 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - Pintasan LNK
 - Jump Lists
 - Recycle Bin: path asli, ukuran, waktu penghapusan, dan pengguna dari item yang dihapus
+- Berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`): tindakan, akun, pemicu, pengaturan,
+  dan detail registrasi setiap tugas, serta eksekusi terakhir berkas `.job`
 - Cache bitmap RDP: tile dari layar jarak jauh yang dilihat pengguna, dengan gambar kolase untuk setiap
   berkas cache
+- Log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect: koneksi, permintaan sesi, ID dan
+  alamat jarak jauh, autentikasi, transfer berkas, perintah, dan akhir sesi
 - ShimCache
 - Persistence Hunter (131 pemeriksaan persistensi lintas sumber dengan profil allow/block)
 - Riwayat deteksi Defender: setiap deteksi beserta status, pengguna, proses, dan resource-nya,
@@ -310,6 +314,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -323,6 +329,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -335,7 +343,9 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── Registry-Services.csv
 │   │   ├── Registry-Services-logs.txt
 │   │   ├── Registry-TaskCache.csv
-│   │   └── Registry-TaskCache-logs.txt
+│   │   ├── Registry-TaskCache-logs.txt
+│   │   ├── ScheduledTasks.csv
+│   │   └── ScheduledTasks-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -351,6 +361,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── Prefetch-logs.txt
 │   │   ├── PrefetchTimeline.csv
 │   │   ├── PrefetchTimeline-logs.txt
+│   │   ├── PCA.csv
+│   │   ├── PCA-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -363,12 +375,18 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── Registry-SecuritySettings-logs.txt
 │   │   ├── DefenderHistory.csv
 │   │   ├── DefenderHistory-logs.txt
+│   │   ├── DefenderLogs.csv
+│   │   ├── DefenderLogs-logs.txt
 │   │   ├── DefenderQuarantine.csv
 │   │   ├── DefenderQuarantine-logs.txt
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -396,13 +414,13 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 | `FileAndFolderOpening` | Jump Lists, pintasan LNK, Microsoft Office, daftar MRU, dialog Open dan Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, indeks Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Jurnal USN |
-| `NetworkActivity` | Profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM |
-| `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server); Kebijakan Grup dari `ntds.dit` dan SYSVOL milik domain controller |
-| `Persistence` | Konfigurasi boot (BCD), autostart registry, layanan, TaskCache |
+| `NetworkActivity` | Cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM |
+| `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server); Kebijakan Grup dari `ntds.dit` dan SYSVOL milik domain controller |
+| `Persistence` | Konfigurasi boot (BCD), autostart registry, layanan, TaskCache, berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist, Linimasa Windows (`ActivitiesCache.db`) |
 | `Registry` | Key dan nilai hive umum, termasuk record yang dipulihkan |
 | `SecurityProducts` | Riwayat deteksi Defender; metadata karantina Defender dan konten hasil ekstraksi opsional; pengaturan keamanan (Defender, UAC, perlindungan kredensial, RDP, firewall, logging) |
-| `ShellHistory` | Riwayat perintah PowerShell PSReadLine; waktu modifikasi berkas adalah metadata, tanpa waktu eksekusi perintah |
+| `ShellHistory` | Riwayat perintah PowerShell PSReadLine; waktu modifikasi berkas adalah metadata, tanpa waktu eksekusi perintah; riwayat shell Unix (Git Bash dan WSL) serta prompt Python dan Node.js |
 | `SystemInformation` | Nama, versi Windows, zona waktu, shutdown terakhir, profil, SID, dan kebijakan audit; energi/kapasitas SRUM, identity map, dan provider yang tidak dikenal |
 
 Kategori membantu mengorganisasikan investigasi; kategori bukan bukti adanya aktivitas tertentu. Misalnya,
@@ -418,9 +436,13 @@ di `NetworkActivity`, `ProcessExecution`, dan `SystemInformation`, dengan berkas
 
 Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PCA.csv`,
+`CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
+`ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, dan
-`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Tabel yang berasal dari registry menggunakan prefiks `Registry-`, termasuk
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, dan
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Tabel yang berasal dari registry menggunakan prefiks `Registry-`, termasuk
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv`, dan `Registry-SystemInfo.csv`.
 Key dan nilai hive umum ada di `Registry-Dump.csv`. Tabel Amcache adalah
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -590,7 +612,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## Penggunaan { #usage }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -671,3 +693,11 @@ Ekspor `-j, --json-timeline` tetap berupa gabungan rekaman asli JSONL, mempertah
 Berkas `<Host>_history.txt` yang berada langsung dalam folder `PSReadLine` ditemukan secara rekursif dan disalin saat staging VHDX/E01. Berkas dengan akhiran yang sama di luar folder tersebut dikecualikan; uraikan salinan dengan nama atau lokasi kustom secara eksplisit memakai `parse-file powershell-history -f <FILE>`.
 
 Hasil disimpan sebagai `ShellHistory/PowerShellHistory.csv` (atau `.json`/`.jsonl` sesuai format pilihan), dengan entri manifes dan log parser seperti biasa. `FileLastWriteTime` adalah waktu modifikasi berkas sumber, termasuk metadata image asli, bukan waktu eksekusi perintah. `auto-parse -Z` mengubah offset tampilannya bersama waktu keluaran lain; parser mandiri tidak memiliki opsi `-Z`. Timeline gabungan `-j` menyertakan baris riwayat. Baris tersebut tidak memiliki waktu, sehingga `super-timeline` tidak membuat peristiwa darinya dan menghitungnya sebagai rekaman tanpa waktu. Lihat [Riwayat PowerShell](../artifacts/powershell-history.md).
+
+## Transkrip PowerShell { #powershell-transcripts }
+
+Berkas bernama `PowerShell_transcript.*.txt` ditemukan di folder mana pun dan disalin saat staging VHDX/E01. Hasil disimpan sebagai `ShellHistory/PowerShellTranscripts.csv` (atau `.json`/`.jsonl` sesuai format pilihan). Waktunya adalah waktu lokal komputer tanpa offset, sehingga `-Z` membiarkannya sebagaimana tertulis dan `super-timeline` memerlukan `--assume-offset` untuk menempatkannya. Perintah tanpa waktu mulai hanya ada dalam hasil penguraian. Lihat [Transkrip PowerShell](../artifacts/powershell-transcripts.md).
+
+## Riwayat shell Unix dan REPL { #unix-shell-and-repl-histories }
+
+Berkas `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history`, dan `.node_repl_history` ditemukan di profil pengguna, layanan, dan sistem serta di folder home distribusi WSL (`rootfs\home\<user>` dan `rootfs\root`, serta `lxss\home\<user>` dan `lxss\root` pada rilis WSL pertama), lalu disalin saat staging VHDX/E01. Nama yang sama di folder lain dikecualikan. Hasil disimpan sebagai `ShellHistory/ShellHistory.csv` (atau `.json`/`.jsonl` sesuai format pilihan). Waktunya dalam UTC, sehingga `-Z` menampilkannya pada offset yang dipilih, dan `super-timeline` membuat peristiwa dari setiap entri yang memiliki waktu. Sebagian besar entri tidak memiliki waktu dan hanya ada dalam hasil penguraian. Lihat [Riwayat shell Unix dan REPL](../artifacts/shell-history.md).

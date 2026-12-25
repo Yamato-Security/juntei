@@ -46,7 +46,7 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 | အကွက် | အဓိပ္ပာယ် |
 |---|---|
 | `SourceFile` | Directory input နှင့် ဆက်စပ်သောလမ်းကြောင်းဖြစ်ပြီး `/` ကို အသုံးပြုသည်။ `-f` အတွက် ဖိုင်အမည်သာ ဖြစ်သည်။ မူရင်း absolute path ကို မထုတ်ပါ။ |
-| `User` | လမ်းကြောင်းမှ ရရှိသော profile အမည်။ `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (သို့မဟုတ် `.local/share/powershell/PSReadLine`) ၏ အပေါ်ရှိ folder က အသုံးပြုသူကို ဖော်ပြပြီး input သည် ထို profile သို့မဟုတ် `PSReadLine` folder ကိုယ်တိုင် ဖြစ်သည့်အခါတွင်လည်း ဤနည်းအတိုင်း သတ်မှတ်သည်။ Directory input သည် input root အောက်ရှိ `Users`/`Documents and Settings` ဖွဲ့စည်းပုံများကိုလည်း သိရှိသည်။ မသိသောတန်ဖိုးများသည် CSV တွင် ဗလာ၊ JSON တွင် `null` ဖြစ်သည်။ |
+| `User` | လမ်းကြောင်းမှ ရရှိသော profile အမည်။ `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (သို့မဟုတ် `.local/share/powershell/PSReadLine`) ၏ အပေါ်ရှိ folder က အသုံးပြုသူကို ဖော်ပြပြီး input သည် ထို profile သို့မဟုတ် `PSReadLine` folder ကိုယ်တိုင် ဖြစ်သည့်အခါတွင်လည်း ဤနည်းအတိုင်း သတ်မှတ်သည်။ Directory input သည် input root အောက်ရှိ `Users` ဖွဲ့စည်းပုံများကိုလည်း သိရှိသည်။ မသိသောတန်ဖိုးများသည် CSV တွင် ဗလာ၊ JSON တွင် `null` ဖြစ်သည်။ |
 | `ShellHost` | `_history.txt` မတိုင်မီ ဖိုင်အမည်ရှေ့ပိုင်း၊ ဥပမာ `ConsoleHost`။ ထိုနောက်ဆက်မပါအောင် အမည်ပြောင်းထားသောဖိုင်များအတွက် မသိနိုင်ပါ။ |
 | `LineNumber` | 1 မှစသော ရုပ်ပိုင်းစာကြောင်းနံပါတ်၊ ကျော်ထားသော ဗလာစာကြောင်းများပါဝင်သည်။ |
 | `EntryStartLine` | ဆက်ကြောင်းကွင်းဆက်၏ ပထမရုပ်ပိုင်းစာကြောင်း သို့မဟုတ် ယခုစာကြောင်း၏ နံပါတ်။ |

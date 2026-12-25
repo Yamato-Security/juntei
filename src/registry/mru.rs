@@ -15,10 +15,9 @@
 //! ys-registry-parser's `mru` module, with Hayabusa's input options, progress bar and results
 //! summary. One record per entry of `RunMRU` (the Run dialog), `TypedPaths` (Explorer's address
 //! bar), `WordWheelQuery` (Explorer's search box), `TypedURLs` (Internet Explorer's address bar,
-//! with `TypedURLsTime`), Paint's and WordPad's recent files and Windows XP's `ACMru` (search
-//! terms), in its list's order. A key's last-write time dates its most recent entry only;
-//! `TypedURLsTime` dates each address. `--list` keeps some lists. The summary lists the entries
-//! added last.
+//! with `TypedURLsTime`) and Paint's and WordPad's recent files, in its list's order. A key's
+//! last-write time dates its most recent entry only; `TypedURLsTime` dates each address. `--list`
+//! keeps some lists. The summary lists the entries added last.
 
 use super::{
     Hosts, Opened, Profiles, RecordWriter, choose_logs, files_read, filetime, find_hives_of_type,
@@ -197,13 +196,15 @@ pub fn run(opts: &RegistryMruOptions) -> i32 {
     i32::from(stats.hives == 0)
 }
 
-/// Whether `--list` keeps `list` (every list without it).
+/// Whether `--list` keeps `list` (every list without it). `ACMru`, which only Windows before
+/// Vista writes, is never read.
 fn wanted(lists: &[RegistryMruList], list: MruList) -> bool {
-    lists.is_empty()
-        || lists.iter().any(|l| {
-            l.to_possible_value()
-                .is_some_and(|v| v.get_name().eq_ignore_ascii_case(list.name()))
-        })
+    list != MruList::AcMru
+        && (lists.is_empty()
+            || lists.iter().any(|l| {
+                l.to_possible_value()
+                    .is_some_and(|v| v.get_name().eq_ignore_ascii_case(list.name()))
+            }))
 }
 
 // --- records ----------------------------------------------------------------------------------
@@ -228,8 +229,6 @@ struct Record<'a> {
     source_path: &'a str,
     #[serde(rename = "List")]
     list: &'static str,
-    #[serde(rename = "Subkey")]
-    subkey: Option<&'a str>,
     #[serde(rename = "MRU-Position")]
     mru_position: Option<u32>,
     #[serde(rename = "IsMostRecent")]
@@ -256,13 +255,12 @@ struct Record<'a> {
     problems: &'a [String],
 }
 
-const CSV_HEADER: [&str; 18] = [
+const CSV_HEADER: [&str; 17] = [
     "Host",
     "Username",
     "UserSID",
     "SourcePath",
     "List",
-    "Subkey",
     "MRU-Position",
     "IsMostRecent",
     "ValueName",
@@ -291,7 +289,6 @@ impl<'a> Record<'a> {
             user_sid: user.sid.as_deref(),
             source_path: &opened.source,
             list: entry.list.name(),
-            subkey: entry.subkey.as_deref(),
             mru_position: entry.mru_position,
             is_most_recent: most_recent,
             value_name: &entry.value_name,
@@ -316,7 +313,6 @@ impl<'a> Record<'a> {
             text(self.user_sid),
             self.source_path.to_string(),
             self.list.to_string(),
-            text(self.subkey),
             self.mru_position.map(|n| n.to_string()).unwrap_or_default(),
             self.is_most_recent.to_string(),
             self.value_name.to_string(),
@@ -405,10 +401,7 @@ impl Stats {
             });
             if let Some((when, at)) = dated.and_then(|when| Some((when, filetime(when)?))) {
                 let user = user.username.as_deref().unwrap_or("?");
-                let list = match &entry.subkey {
-                    Some(subkey) => format!(r"{}\{subkey}", entry.list.name()),
-                    None => entry.list.name().to_string(),
-                };
+                let list = entry.list.name();
                 let value = entry.value.as_deref().unwrap_or("(no value)");
                 self.latest
                     .push((when, format!("{at}  {user}  {list}: {value}")));

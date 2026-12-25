@@ -1,6 +1,6 @@
 [package]
 name = "juntei"
-version = "1.4.0"
+version = "1.5.0"
 repository = "https://github.com/Yamato-Security/juntei"
 authors = ["Yamato Security @SecurityYamato"]
 description = "Windows forensics artifact parser"
@@ -70,7 +70,7 @@ rayon = "1.12"
 # Native persistence hunting: stream file hashes, parse bounded task XML and
 # YAML profiles, and inspect embedded PE certificate metadata without a runtime.
 sha2 = "0.11"
-quick-xml = "0.42"
+quick-xml = "0.43"
 encoding_rs = "0.8"
 serde_yaml_ng = "0.10"
 cms = "0.2"
@@ -79,6 +79,9 @@ der = { version = "0.7", features = ["alloc", "std"] }
 evtx = { version = "0.17.0", default-features = false }
 goblin = "0.10"
 sha1 = "0.11"
+# parse-file cryptnet-url-cache: Windows names cache entries after the MD5 of their URL, and
+# Content files get MD5, SHA-1 and SHA-256 like the other hashed artifacts.
+md-5 = "0.11"
 # LNK parsing: Yamato Security's ys-lnk-parser, a fork of sootmark-shell (MIT OR Apache-2.0),
 # with its code pages for links from non-Western systems.
 shell = { package = "ys-lnk-parser", git = "https://github.com/Yamato-Security/ys-lnk-parser", tag = "v1.0.0", features = ["codepages"] }
@@ -134,6 +137,10 @@ ctrlc = { version = "3.5", features = ["termination"] }
 # Deflate and CRC-32 for the PNG collages of RDP bitmap caches (already used by the E01 and
 # Outlook parsers); the tests also read the gzipped SYSTEM hive of test_files/shimcache/.
 flate2 = "1"
+
+# Linux file creation times via statx or the ntfs-3g creation-time attribute.
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1.1", features = ["fs"] }
 
 [dev-dependencies]
 # Build synthetic Outlook files for end-to-end export regressions.

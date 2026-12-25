@@ -12,24 +12,23 @@
 // and limitations under the RPL.
 
 //! `parse-registry muicache`: the programs users ran, with the names and companies Windows read
-//! from their version resources, from `MuiCache` in `UsrClass.dat` (Windows Vista and later) and
-//! `NTUSER.DAT` (Windows XP) hives, read by ys-registry-parser's `ntuser` module, with Hayabusa's
-//! input options, progress bar and results summary. One record per program: its path, its
-//! friendly app name and its company. There is no time per program: the key's last-write time
-//! dates only its latest change. The summary lists programs outside the Windows and Program Files
-//! folders.
+//! from their version resources, from `MuiCache` in `UsrClass.dat` hives, read by
+//! ys-registry-parser's `ntuser` module, with Hayabusa's input options, progress bar and results
+//! summary. One record per program: its path, its friendly app name and its company. There is no
+//! time per program: the key's last-write time dates only its latest change. The summary lists
+//! programs outside the Windows and Program Files folders.
 
 use super::persistence::profile_of_classes_path;
 use super::{
-    Hosts, Opened, Profiles, RecordWriter, choose_logs, files_read, filetime, find_hives,
-    hive_type_of_file, input_files, open, profile_of_path, sink,
+    Hosts, Opened, Profiles, RecordWriter, choose_logs, files_read, filetime, find_hives_of_type,
+    input_files, open, sink,
 };
 use crate::cli::RegistryMuiCacheOptions;
 use crate::color::JunteiColor;
 use crate::progress;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
 use indicatif::ProgressBar;
-use registry::ntuser::{MuiCacheEntry, classes_sid, mui_cache, profile_name};
+use registry::ntuser::{MUI_CACHE, MUI_CACHE_XP, MuiCacheEntry, classes_sid, mui_cache};
 use serde::Serialize;
 use std::collections::BTreeSet;
 use std::io;
@@ -39,8 +38,8 @@ use std::path::PathBuf;
 const MAX_PRINTED_ERRORS: usize = 20;
 /// Problems and programs listed in the summary.
 const MAX_PRINTED: usize = 20;
-/// The hives read, as their base blocks name them.
-const HIVE_TYPES: [&str; 2] = ["USRCLASS.DAT", "NTUSER.DAT"];
+/// The hive read, as its base block names it.
+const HIVE_TYPE: &str = "USRCLASS.DAT";
 /// The folders, right under a drive, that Windows and installed programs are in.
 const USUAL_FOLDERS: [&str; 3] = ["Windows", "Program Files", "Program Files (x86)"];
 
@@ -61,13 +60,8 @@ pub fn run(opts: &RegistryMuiCacheOptions) -> i32 {
     let inputs = input_files(
         opts.filepath.as_ref(),
         opts.directory.as_ref(),
-        "UsrClass.dat or NTUSER.DAT hives",
-        |d| {
-            find_hives(d)
-                .into_iter()
-                .filter(|p| hive_type_of_file(p).is_some_and(|t| HIVE_TYPES.contains(&t.as_str())))
-                .collect()
-        },
+        "UsrClass.dat hives",
+        |d| find_hives_of_type(d, HIVE_TYPE),
     )
     .and_then(|files| Ok((files, choose_logs(opts.no_logs, &given_logs)?)))
     .and_then(|(files, logs)| {
@@ -96,11 +90,7 @@ pub fn run(opts: &RegistryMuiCacheOptions) -> i32 {
             .iter()
             .map(|p| p.metadata().map_or(0, |m| m.len()))
             .sum();
-        p_label(
-            no_color,
-            "UsrClass.dat and NTUSER.DAT hives: ",
-            &fmt_num(files.len()),
-        );
+        p_label(no_color, "UsrClass.dat hives: ", &fmt_num(files.len()));
         p_label(no_color, "Total file size: ", &util::size_display(total));
         p(None, "", true);
     }
@@ -126,21 +116,15 @@ pub fn run(opts: &RegistryMuiCacheOptions) -> i32 {
             b.set_message(progress::message(path));
         }
         let parsed = open(path, logs).and_then(|mut opened| {
-            if !opened.hive_type.is_empty() && !HIVE_TYPES.contains(&opened.hive_type.as_str()) {
+            if !opened.hive_type.is_empty() && opened.hive_type != HIVE_TYPE {
                 return Err(format!(
-                    "a {} hive, not a UsrClass.dat or NTUSER.DAT hive",
+                    "a {} hive, not a UsrClass.dat hive",
                     opened.hive_type
                 ));
             }
             opened.host = hosts.of(path, &opened);
-            let (username, mut sid) = if opened.hive_type == "USRCLASS.DAT" {
-                (profile_of_classes_path(path), classes_sid(&opened.hive))
-            } else {
-                (
-                    profile_of_path(path).or_else(|| profile_name(&opened.hive)),
-                    None,
-                )
-            };
+            let username = profile_of_classes_path(path);
+            let mut sid = classes_sid(&opened.hive);
             if sid.is_none() {
                 sid = username.as_deref().and_then(|u| profiles.sid(path, u));
             }
@@ -252,7 +236,7 @@ fn in_usual_folder(path: &str) -> bool {
 
 /// A hive type as Windows names the file: `UsrClass.dat`, not `USRCLASS.DAT`.
 fn hive_file_name(hive_type: &str) -> &str {
-    if hive_type == "USRCLASS.DAT" {
+    if hive_type == HIVE_TYPE {
         "UsrClass.dat"
     } else {
         hive_type
@@ -412,14 +396,40 @@ impl Stats {
             self.without += 1;
             return Ok(());
         };
-        self.resource_strings += cache.resource_strings;
-        for problem in &cache.problems {
+        // The library aggregates the resource count across all three keys.
+        // Exclude the obsolete key from the summary as well as the records.
+        let old_resources = if let Some(old) = opened.hive.key(MUI_CACHE_XP) {
+            if opened.hive.key(MUI_CACHE).is_none()
+                && opened
+                    .hive
+                    .key(&format!(r"Software\Classes\{MUI_CACHE}"))
+                    .is_none()
+            {
+                self.without += 1;
+                return Ok(());
+            }
+            old.values()
+                .0
+                .iter()
+                .filter(|value| value.name().starts_with('@'))
+                .count()
+        } else {
+            0
+        };
+        self.resource_strings += cache.resource_strings.saturating_sub(old_resources);
+        // `ShellNoRoam\MUICache`, the key Windows before Vista kept in `NTUSER.DAT`, is not read,
+        // even in a hive whose base block doesn't name its type.
+        for problem in cache
+            .problems
+            .iter()
+            .filter(|p| !p.starts_with(MUI_CACHE_XP))
+        {
             if self.to_stderr {
                 eprintln!("{}: MuiCache: {problem}", opened.source);
             }
             self.problem(&opened.source, "MuiCache", problem);
         }
-        for entry in &cache.entries {
+        for entry in cache.entries.iter().filter(|e| e.key_path != MUI_CACHE_XP) {
             self.programs += 1;
             for problem in &entry.problems {
                 self.problem(
@@ -460,7 +470,7 @@ impl Stats {
         p(JunteiColor::Green.rdg(no_color), "Results Summary:", true);
         p_label(
             no_color,
-            "UsrClass.dat and NTUSER.DAT hives parsed: ",
+            "UsrClass.dat hives parsed: ",
             &fmt_num(self.hives),
         );
         if self.failed > 0 {
@@ -489,11 +499,7 @@ impl Stats {
             }
         }
         if self.without > 0 {
-            p_label(
-                no_color,
-                "Hives without MuiCache (NTUSER.DAT of Windows Vista and later keeps none): ",
-                &fmt_num(self.without),
-            );
+            p_label(no_color, "Hives without MuiCache: ", &fmt_num(self.without));
         }
         p_label(no_color, "Programs: ", &fmt_num(self.programs));
         p_label(
@@ -574,6 +580,6 @@ mod tests {
             assert!(!in_usual_folder(path), "{path}");
         }
         assert_eq!(hive_file_name("USRCLASS.DAT"), "UsrClass.dat");
-        assert_eq!(hive_file_name("NTUSER.DAT"), "NTUSER.DAT");
+        assert_eq!(hive_file_name(""), "");
     }
 }

@@ -8,9 +8,8 @@
 (`CompanyName`). Ключем кешу є повний шлях до програми:
 
 - **Windows 8 і новіші:** два значення для кожної програми, `<path>.FriendlyAppName` і
-  `<path>.AppCompany`.
+  `<path>.ApplicationCompany`.
 - **Windows Vista і 7:** одне значення для кожної програми, `<path>`, що містить зрозумілу назву.
-- **Windows XP:** та сама форма, у `NTUSER.DAT`.
 
 MuiCache може давати зачіпки щодо виконання програм у сеансі оболонки користувача, зокрема програм
 на знімних дисках, мережевих спільних папках і в папках, яких уже не існує, з назвою та компанією,
@@ -25,17 +24,14 @@ MuiCache може давати зачіпки щодо виконання про
 ```text
 C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista and later
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
-
-C:\Documents and Settings\<user>\NTUSER.DAT                         Windows XP
-Software\Microsoft\Windows\ShellNoRoam\MUICache
 ```
 
 `LangID` (мова кешованих рядків) не є програмою, тому його пропущено. Значення з назвами
 `@<file>,-<number>` (`@shell32.dll,-22019`) — це рядки ресурсів, які оболонка кешувала для власних
-меню та типів файлів, а не програми; їх пропущено й підраховано в підсумку. У Windows Vista
-і новіших версіях `NTUSER.DAT` не містить MuiCache.
+меню та типів файлів, а не програми; їх пропущено й підраховано в підсумку. `NTUSER.DAT`
+не містить MuiCache.
 
-Збирайте `UsrClass.dat` (і `NTUSER.DAT`) разом із їхніми журналами транзакцій для кожного профілю, а також кущі
+Збирайте `UsrClass.dat` разом із його журналами транзакцій для кожного профілю, а також кущі
 `SYSTEM` і `SOFTWARE` системи для імен хоста та користувачів.
 
 ## Застереження для аналітика { #analyst-cautions }
@@ -68,8 +64,8 @@ Software\Microsoft\Windows\ShellNoRoam\MUICache
 Usage: juntei parse-registry muicache <INPUT> [OPTIONS]
 
 Input:
-  -d, --directory <DIR>  Recursively find UsrClass.dat and NTUSER.DAT hives
-  -f, --file <FILE>      Parse one UsrClass.dat or NTUSER.DAT
+  -d, --directory <DIR>  Recursively find UsrClass.dat hives
+  -f, --file <FILE>      Parse one UsrClass.dat
       --log1/--log2      Supply transaction logs explicitly
       --no-logs          Do not replay logs
 
@@ -96,10 +92,10 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
 | Поле | Інтерпретація |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Хост, назва папки профілю, SID користувача (його називає кореневий ключ `UsrClass.dat`; інакше — `ProfileList` системи) і кущ. |
-| `HiveType` | `UsrClass.dat` або `NTUSER.DAT`. |
-| `Path` | Шлях до програми: назва значення без `.FriendlyAppName` або `.AppCompany`. |
+| `HiveType` | `UsrClass.dat`. |
+| `Path` | Шлях до програми: назва значення без `.FriendlyAppName` або `.ApplicationCompany`. |
 | `FriendlyAppName` | Опис програми з `<path>.FriendlyAppName` або `<path>`. |
-| `AppCompany` | Компанія програми з `<path>.AppCompany` (Windows 8 і новіші). |
+| `AppCompany` | Компанія програми з `<path>.ApplicationCompany` (Windows 8 і новіші). |
 | `KeyPath`, `KeyLastWrittenUTC` | Ключ MuiCache та його останній запис: найновіша зміна будь-якої з його програм. |
 | `FriendlyAppNameRaw`, `AppCompanyRaw` | Байти значення (у шістнадцятковому вигляді), якщо вони не є текстом, що коректно декодується. |
 | `TransactionLogStatus`, `LogsApplied` | Контекст відновлення реєстру: `replayed`, якщо журнали записали одне зі значень програми. |

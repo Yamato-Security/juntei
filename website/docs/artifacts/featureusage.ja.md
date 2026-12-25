@@ -14,7 +14,7 @@ Explorer は、ユーザーがアプリケーションをどのように使用�
   アプリケーションは、アプリケーション ユーザー モデル ID (`Microsoft.Windows.Explorer`、`Microsoft.WindowsCalculator_8wekyb3d8bbwe!App`)、最初の部分が既知のフォルダーの GUID (`{1AC14E77-…}\cmd.exe` は `%windir%\system32\cmd.exe`) である可能性があるパス、またはプロセス ID です。 (`*PID00001d74`) Windows エクスプローラーはアプリケーションと一致しませんでした。
 - **RecentApps** (Windows 10 から 1709): ユーザーが最近実行したアプリケーション、起動回数と前回の時刻。それぞれの下に、開いたファイル (`RecentItems`) が表示されます。
 - **Tタスクバーピン** (`Taskband`): シェル項目(`Favorites`)およびピン留めされた各ショートカットのリンク(`FavoritesResolve`)として、タスクバーにピン留めされたプログラム。 Windows 10 以降では、各ピンには、Windows がピンを固定したのか (`SystemPinned`)、ユーザーがピンを固定したのか (`UserPinned`) が示されます。
-- **ProgramsCache** (`StartPage`、`StartPage2`; Windows XP ～ 7): [スタート] メニューのキャッシュされたプログラム (`ProgramsCache`) などWindows 7 スタート メニューとタスク バーのピン留めされたもの (`ProgramsCacheSMP`、`ProgramsCacheTBP`)。
+- **ProgramsCache** (`StartPage`、`StartPage2`; Windows Vista および 7): [スタート] メニューのキャッシュされたプログラム (`ProgramsCache`) などWindows 7 スタート メニューとタスク バーのピン留めされたもの (`ProgramsCacheSMP`、`ProgramsCacheTBP`)。
 
 <span class="evidence-strength">この証拠から判断できること:</span> このユーザーが、このアプリケーションを、この方法でこの回数使用したこと（FeatureUsage）、この時刻に実行したこと（RecentApps）、またはピン留めしたことを示します。カウンタ自体に時刻はありません。日時の判断に使えるのは、キーの最終書き込み時刻と RecentApps の時刻です。
 
@@ -27,7 +27,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `FeatureUsage` の `KeyCreationTime` はカウントを開始したときです。概要がそれを示しています。すべてのプロファイルのトランザクション ログを含む `NTUSER.DAT`、ホストおよびユーザーの SID のシステムの `SYSTEM` および `SOFTWARE` ハイブを収集します。

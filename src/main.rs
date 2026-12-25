@@ -22,7 +22,9 @@ mod browser;
 mod carve_evtx;
 mod cli;
 mod color;
+mod cryptnet_url_cache;
 mod defender_history;
+mod defender_logs;
 mod defender_quarantine;
 mod disk_image;
 mod ese_recover;
@@ -44,15 +46,20 @@ mod mft_inspect;
 mod mount;
 mod outlook;
 mod output_schema;
+mod pca;
 mod persistence_hunter;
 mod powershell_history;
+mod powershell_transcript;
 mod prefetch;
 mod progress;
 mod rdp_cache;
 mod recycle_bin;
 mod registry;
+mod remote_access;
+mod scheduled_tasks;
 mod secure_sds;
 mod security_descriptor;
+mod shell_history;
 mod shimcache;
 mod srum;
 mod super_timeline;
@@ -391,6 +398,83 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = recycle_bin::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::PowerShellTranscript(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = powershell_transcript::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::ScheduledTasks(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = scheduled_tasks::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::CryptnetUrlCache(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = cryptnet_url_cache::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::Pca(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = pca::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::ShellHistory(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = shell_history::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::RemoteAccess(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = remote_access::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::DefenderLogs(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = defender_logs::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

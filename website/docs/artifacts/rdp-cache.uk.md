@@ -11,7 +11,7 @@
 | Клієнт | Файли кешу | Плитки |
 |---|---|---|
 | Windows 7 і новіші | `Cache0000.bin`, `Cache0001.bin`, …, до 100 МБ кожен | 32-бітні, одна за одною |
-| Windows XP, Server 2003 і старіші | `bcache2.bmc` (8 бітів на піксель), `bcache22.bmc` (16), `bcache23.bmc` (24) і `bcache24.bmc` (32), до 10 МБ кожен | По одній на кожен слот 64 × 64; деякі стиснені |
+| Старіші клієнти | `bcache2.bmc` (8 бітів на піксель), `bcache22.bmc` (16), `bcache23.bmc` (24) і `bcache24.bmc` (32), до 10 МБ кожен | По одній на кожен слот 64 × 64; деякі стиснені |
 
 Windows 10 і новіші також залишають порожній `bcache24.bmc` поруч із файлами `.bin`.
 
@@ -23,8 +23,7 @@ Windows 10 і новіші також залишають порожній `bcach
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 Значення `BitmapPersistCacheLocation` у `HKCU\Software\Microsoft\Terminal Server Client` може перемістити кеш

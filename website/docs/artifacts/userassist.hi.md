@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | प्रोग्राम (`executable`), Windows 7 और बाद के |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | शॉर्टकट (`shortcut`), Windows 7 और बाद के |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | प्रोग्राम और शॉर्टकट (`active_desktop`), Windows 2000 से Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet toolbar (`internet_toolbar`), Windows 2000 से Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | प्रोग्राम और शॉर्टकट (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet toolbar (`internet_toolbar`), Windows Vista |
 
 अन्य GUIDs `other` के रूप में report किए जाते हैं। हर profile के लिए `NTUSER.DAT` को उसके transaction logs के साथ एकत्र करें,
 और सिस्टम का `SOFTWARE` hive भी, जो उपयोगकर्ता का SID देता है।
@@ -43,7 +43,7 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
   (Getting Started, Calculator, Paint, Sticky Notes, …)। उनके run counts 14 से नीचे गिनते हैं,
   और वे सभी एक ही last-run समय साझा करते हैं, लगभग profile बनने के समय। ये उपयोगकर्ता की
   गतिविधि नहीं हैं।
-- **Version 3 की गिनती 5 से शुरू होती है** (Windows 2000 से Vista)। संग्रहीत count 5 से शुरू होता है, इसलिए उसमें से 5
+- **Version 3 की गिनती 5 से शुरू होती है** (Windows Vista)। संग्रहीत count 5 से शुरू होता है, इसलिए उसमें से 5
   घटाया जाता है। 5 से कम संग्रहीत count `Problems` में report किया जाता है।
 - **Paths known folder के default path का उपयोग करते हैं** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`)। कहीं और redirect किया गया फ़ोल्डर फिर भी अपना default दिखाता है। App IDs

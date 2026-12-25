@@ -87,7 +87,9 @@ pub const ARTIFACTS: &[&str] = &[
     "browser",
     "bcd",
     "boot",
+    "cryptnet-url-cache",
     "defender-history",
+    "defender-logs",
     "defender-quarantine",
     "featureusage",
     "gpo-analysis",
@@ -107,9 +109,11 @@ pub const ARTIFACTS: &[&str] = &[
     "office",
     "opensavemru",
     "outlook",
+    "pca",
     "persistence",
     "persistence-hunter",
     "powershell-history",
+    "powershell-transcript",
     "prefetch",
     "prefetch-timeline",
     "rdp-cache",
@@ -118,10 +122,13 @@ pub const ARTIFACTS: &[&str] = &[
     "registry",
     "registry-group-policy",
     "remote-access",
+    "remote-access-logs",
     "sam",
+    "scheduled-tasks",
     "secure-sds",
     "security-settings",
     "services",
+    "shell-history",
     "shellbags",
     "shimcache",
     "srum",
@@ -1715,6 +1722,13 @@ fn build(
         "rdp-cache" => {}
         // A history line has no time either: FileLastWriteTime is the file's, not a command's.
         "powershell-history" => {}
+        "powershell-transcript" => activity::powershell_transcript(&mut b),
+        "shell-history" => activity::shell_history(&mut b),
+        "pca" => activity::pca(&mut b),
+        "cryptnet-url-cache" => activity::cryptnet_url_cache(&mut b),
+        "scheduled-tasks" => activity::scheduled_tasks(&mut b),
+        "remote-access-logs" => activity::remote_access_logs(&mut b),
+        "defender-logs" => activity::defender_logs(&mut b),
         "ual" => activity::ual(&mut b),
         "gpo-analysis" => gpo::gpo(&mut b),
         "webcache" => activity::webcache(&mut b),
@@ -1768,12 +1782,6 @@ fn build(
                 &["LastModifiedTimeUTC", "LastModified"],
                 "ShimCache stored file modification",
                 "file_metadata",
-                true,
-            );
-            b.named(
-                &["LastUpdateTimeUTC", "LastUpdate"],
-                "ShimCache stored last-update metadata",
-                "cache_metadata",
                 true,
             );
             b.path = text(value, &["RegistryPath"]);

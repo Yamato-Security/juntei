@@ -108,14 +108,13 @@ fn execute(opts: &PersistenceHunterOptions) -> Result<i32, String> {
             input.display()
         ));
     }
-    let mut roots = Vec::new();
-    if input.is_dir() {
-        for root in crate::auto_parse::evidence_roots(&input, 10).map_err(|e| e.to_string())? {
-            roots.push((root, None::<String>));
-        }
-    }
+    let mut roots = if input.is_dir() {
+        crate::auto_parse::evidence_roots(&input, 10).map_err(|e| e.to_string())?
+    } else {
+        Vec::new()
+    };
     if roots.is_empty() {
-        roots.push((input.clone(), None));
+        roots.push(input.clone());
     }
     if opts.mft.is_some() && roots.len() != 1 {
         return Err(
@@ -167,16 +166,19 @@ fn execute(opts: &PersistenceHunterOptions) -> Result<i32, String> {
         .cloned()
         .collect();
     let mut errors = 0;
-    for (root, computer) in roots {
+    for root in roots {
+        // Label only the root selected by auto-parse. A nested collection
+        // with its own client metadata belongs to a different host.
+        let computer = opts.auto_computer.as_ref().filter(|_| root == input);
         if let Some(bar) = &bar {
             bar.set_message(format!("Hunting persistence: {}", root.display()));
         }
-        let mut context = match Context::open(&root, opts.no_logs) {
+        let context = match Context::open(&root, opts.no_logs) {
             Ok(context) => context,
             Err(e) => {
                 errors += 1;
                 let mut row = Coverage::new("context", "failed", e);
-                row.computer = computer.unwrap_or_default();
+                row.computer = computer.cloned().unwrap_or_default();
                 coverage.push(row);
                 if let Some(bar) = &bar {
                     bar.inc(1);
@@ -184,9 +186,9 @@ fn execute(opts: &PersistenceHunterOptions) -> Result<i32, String> {
                 continue;
             }
         };
-        if let Some(computer) = computer {
-            context.computer = computer;
-        }
+        // Keep the captured identities for event correlation. Only the
+        // output label needs the collection's disambiguated name.
+        let label = computer.unwrap_or(&context.computer);
         if opts.filepath.is_some() && context.hives.is_empty() {
             return Err(format!(
                 "The registry hive could not be parsed: {}",
@@ -212,7 +214,7 @@ fn execute(opts: &PersistenceHunterOptions) -> Result<i32, String> {
             }
         }
         registry_findings.par_iter_mut().for_each(|finding| {
-            finding.computer.clone_from(&context.computer);
+            finding.computer.clone_from(label);
             resolver::enrich(&context, finding);
             profile.classify(finding);
         });
@@ -220,12 +222,12 @@ fn execute(opts: &PersistenceHunterOptions) -> Result<i32, String> {
         if !opts.no_timeline {
             for detail in timeline::enrich(&context, &mut registry_findings, opts.mft.as_deref()) {
                 let mut row = Coverage::new("timestamp_correlation", "partial", detail);
-                row.computer.clone_from(&context.computer);
+                row.computer.clone_from(label);
                 coverage.push(row);
             }
         }
         for row in &mut host_coverage {
-            row.computer.clone_from(&context.computer);
+            row.computer.clone_from(label);
         }
         for row in &mut host_coverage {
             if !profile.enabled(&row.check_id) {
@@ -238,7 +240,7 @@ fn execute(opts: &PersistenceHunterOptions) -> Result<i32, String> {
         }
         for detail in &context.issues {
             let mut row = Coverage::new("context", "partial", detail);
-            row.computer.clone_from(&context.computer);
+            row.computer.clone_from(label);
             host_coverage.push(row);
         }
         findings.extend(registry_findings);

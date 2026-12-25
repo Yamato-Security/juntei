@@ -6,7 +6,7 @@ Juntei bewahrt Artefaktdatensätze, Metadaten und Parserdiagnosen. Parserspezifi
 
 Das Anwendungskompatibilitäts-Subsystem von Windows speichert Pfade und Metadaten ausführbarer Dateien zwischen, während es
 das Kompatibilitäts-/Shim-Verhalten auswertet. Der Cache überdauert das Umbenennen und Entfernen von Dateien sowie das Trennen
-eines Wechseldatenträgers. Sein Layout und die verfügbaren Felder unterscheiden sich von Windows XP bis Windows 11.
+eines Wechseldatenträgers. Sein Layout und die verfügbaren Felder unterscheiden sich je nach Windows-Version.
 
 ShimCache ist wertvoll, um historische Pfade zu entdecken, und – wo das Format ein zuverlässiges Ausführungsflag
 besitzt – als zusätzliche Stütze für eine Ausführung. Die zwischengespeicherte Zeit ist normalerweise der **Zeitpunkt der letzten Änderung der Datei**,
@@ -79,7 +79,6 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `InsertFlags`, `ShimFlags` | Rohe Kompatibilitätsflags; `Executed` ist das von Juntei interpretierte Ergebnis, sofern unterstützt. |
 | `DataSize` | Größe der Daten dieses Eintrags, nützlich für die strukturelle Validierung. |
 | `Machine` | Von neueren Formaten aufgezeichnete Architektur (`x64`, `x86`, `ARM64`). |
-| `FileSize`, `LastUpdateTimeUTC` | Windows-XP-spezifische zwischengespeicherte Metadaten, sofern vorhanden. |
 | `PackageName`, `PackageVersion`, `PackagePublisherID` | Identität paketierter Anwendungen in unterstützten Einträgen. Die Herausgeber-ID ist Kontext, kein Signaturnachweis. |
 | `RegistryPath`, `RegistryValueName` | Exakte Quelle aus Hive-Schlüssel/-Wert. Für die Validierung beibehalten. |
 | `CacheValueSize` | Größe des gesamten Registry-Werts, nicht die `DataSize` des einzelnen Eintrags. |

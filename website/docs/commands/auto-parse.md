@@ -41,7 +41,7 @@ With `--image-layout auto`, a volume with `Windows` at its root and no collectio
 The artifact parsers need filesystem paths. Juntei therefore copies the files they read from the
 reader's NTFS volumes into a private staging workspace, then runs the usual parsers: registry
 hives and their transaction logs, NTFS metadata files, databases, prefetch files, shortcuts, jump
-lists, Outlook files, PSReadLine history files, Recycle Bin index files, RDP bitmap caches, Defender detection history files and Defender quarantine folders. The transaction logs and checkpoint files beside an ESE database are copied with it, so that a dirty database is read with its logs replayed (see [ESE Log Replay](ese-recover.md)). Every other file is an empty placeholder
+lists, Outlook files, PSReadLine history files, Recycle Bin index files, RDP bitmap caches, remote access tool logs, Defender detection history files and Defender quarantine folders. The transaction logs and checkpoint files beside an ESE database are copied with it, so that a dirty database is read with its logs replayed (see [ESE Log Replay](ese-recover.md)). Every other file is an empty placeholder
 with its original modification time, so directories and paths look as they do on the disk.
 persistence-hunter reads a placeholder's content from the image only when it needs it, such as
 an executable that a persistence entry refers to.
@@ -210,8 +210,12 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - LNK shortcuts
 - Jump Lists
 - Recycle Bin: deleted items' original paths, sizes, deletion times and users
+- Scheduled task files (`Windows\System32\Tasks` and `Windows\Tasks\*.job`): each task's actions,
+  account, triggers, settings and registration details, and a `.job` file's last run
 - RDP bitmap caches: the tiles of the remote screens a user saw, with a collage image of each cache
   file
+- AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs: connections, session
+  requests, remote IDs and addresses, authentications, file transfers, commands and session ends
 - ShimCache
 - Persistence Hunter (131 cross-source persistence checks with allow/block profiles)
 - Defender detection history: every detection with its status, user, process and resources,
@@ -337,6 +341,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -350,6 +356,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -362,7 +370,9 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── Registry-Services.csv
 │   │   ├── Registry-Services-logs.txt
 │   │   ├── Registry-TaskCache.csv
-│   │   └── Registry-TaskCache-logs.txt
+│   │   ├── Registry-TaskCache-logs.txt
+│   │   ├── ScheduledTasks.csv
+│   │   └── ScheduledTasks-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -378,6 +388,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── Prefetch-logs.txt
 │   │   ├── PrefetchTimeline.csv
 │   │   ├── PrefetchTimeline-logs.txt
+│   │   ├── PCA.csv
+│   │   ├── PCA-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -390,12 +402,18 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── Registry-SecuritySettings-logs.txt
 │   │   ├── DefenderHistory.csv
 │   │   ├── DefenderHistory-logs.txt
+│   │   ├── DefenderLogs.csv
+│   │   ├── DefenderLogs-logs.txt
 │   │   ├── DefenderQuarantine.csv
 │   │   ├── DefenderQuarantine-logs.txt
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -423,13 +441,13 @@ CSV keeps separate tables because each artifact has different columns:
 | `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open and Save As dialogs, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | Network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications |
-| `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL |
-| `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache |
+| `NetworkActivity` | CryptoAPI's URL cache (`certutil -urlcache` downloads, CRLs and OCSP responses); network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications |
+| `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL |
+| `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` and `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility, BAM and DAM, FeatureUsage and pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU activity, UserAssist, Windows Timeline (`ActivitiesCache.db`) |
 | `Registry` | General hive keys and values, including recovered records |
 | `SecurityProducts` | Defender detection history; Defender quarantine metadata and optional extracted content; security settings (Defender, UAC, credential protection, RDP, firewall, logging) |
-| `ShellHistory` | PowerShell PSReadLine command history; file modification time is metadata, with no command execution times |
+| `ShellHistory` | PowerShell PSReadLine command history; file modification time is metadata, with no command execution times; the histories of Unix shells (Git Bash and WSL) and of the Python and Node.js prompts |
 | `SystemInformation` | Names, Windows version, time zone, last shutdown, profiles, SIDs and audit policy; SRUM energy/capacity, identity maps and unknown providers |
 
 Categories help organize investigations; they are not proof of a particular activity. For example,
@@ -445,9 +463,13 @@ in `NetworkActivity`, `ProcessExecution` and `SystemInformation`, with a shared
 
 Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PCA.csv`,
+`CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
+`ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, and
-`DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Registry-derived tables use the `Registry-` prefix, including
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, and
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Registry-derived tables use the `Registry-` prefix, including
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` and `Registry-SystemInfo.csv`.
 General hive keys and values are in `Registry-Dump.csv`. Amcache tables are
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -617,7 +639,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## Usage
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -710,3 +732,23 @@ file's modification time, including original image metadata, never a command exe
 has no `-Z` option. The combined `-j` timeline includes the history rows. They have no times, so
 `super-timeline` makes no events from them and counts them as untimed records. See
 [PowerShell History](../artifacts/powershell-history.md).
+
+## PowerShell transcripts
+
+Files named `PowerShell_transcript.*.txt` are found in any folder and copied during VHDX/E01
+staging. Results are saved as `ShellHistory/PowerShellTranscripts.csv` (or `.json`/`.jsonl` for
+the selected format). The times are the computer's local time without an offset, so `-Z` leaves
+them as written and `super-timeline` needs `--assume-offset` to place them. Commands without a
+start time stay in the parsed results only. See
+[PowerShell Transcripts](../artifacts/powershell-transcripts.md).
+
+## Unix shell and REPL histories
+
+`.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`,
+`.python_history` and `.node_repl_history` are found in user, service and system profiles and in
+the home folders of WSL distributions (`rootfs\home\<user>` and `rootfs\root`, and the first WSL
+release's `lxss\home\<user>` and `lxss\root`), and copied during VHDX/E01 staging. The same names
+in other folders are left out. Results are saved as `ShellHistory/ShellHistory.csv` (or
+`.json`/`.jsonl` for the selected format). The times are UTC, so `-Z` shows them at its offset, and
+`super-timeline` makes an event of each entry with a time. Most entries have none and stay in the
+parsed results only. See [Unix Shell and REPL History](../artifacts/shell-history.md).

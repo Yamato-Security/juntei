@@ -762,12 +762,25 @@ fn plan(
         || named_input(&entry.name)
         || crate::group_policy::is_policy_file(&parent.join(&entry.name))
         || crate::iis::is_log_path(&parent.join(&entry.name))
-        || (entry.name.eq_ignore_ascii_case("INFO")
-            && crate::recycle_bin::is_legacy_info_path(&parent.join(&entry.name)))
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
+        // PowerShell transcripts, by name, in any folder.
+        || crate::powershell_transcript::is_transcript_path(&parent.join(&entry.name))
+        // Unix shell and REPL histories, by name, in a profile or WSL home folder.
+        || crate::shell_history::is_history_path(&parent.join(&entry.name))
+        // Remote access logs and configuration, by name and folder.
+        || crate::remote_access::is_log_path(&parent.join(&entry.name))
+        // The Program Compatibility Assistant's logs, by name.
+        || crate::pca::is_log_path(&parent.join(&entry.name))
+        // CryptoAPI's URL cache: every MetaData and Content file of a CryptnetUrlCache folder.
+        || crate::cryptnet_url_cache::is_cache_path(&parent.join(&entry.name))
+        // Task Scheduler task definitions: every file below Windows\System32\Tasks, and the
+        // .job files in Windows\Tasks.
+        || crate::scheduled_tasks::is_task_path(&parent.join(&entry.name))
         // Defender's detection history files are small, and recognized by their content.
-        || crate::defender_history::is_history_path(&parent.join(&entry.name));
+        || crate::defender_history::is_history_path(&parent.join(&entry.name))
+        // Defender's protection and detection logs, by name.
+        || crate::defender_logs::is_log_path(&parent.join(&entry.name));
     if !local {
         // Keep the name and times. Report the file only when a parser would have read it.
         return if selected {
@@ -1344,39 +1357,6 @@ pub(super) mod tests {
     }
 
     #[test]
-    fn recycle_bin_review_stages_windows95_info_indexes() {
-        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let root = tempfile::tempdir().unwrap();
-        let image_path = root.path().join("sample.vhdx");
-        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
-        io::copy(
-            &mut flate2::read::GzDecoder::new(gz),
-            &mut File::create(&image_path).unwrap(),
-        )
-        .unwrap();
-        let image = Arc::new(Image::open(&image_path).unwrap());
-        let mut record = ROOT_RECORD;
-        let mut entry = None;
-        for name in ["C", "Users", "sample", "Data", "small.txt"] {
-            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
-            record = next.record;
-            entry = Some(next);
-        }
-        let mut entry = entry.unwrap();
-        entry.name = "INFO".into();
-        let header = fs::read(repo.join("test_files/recycle_bin/rifiuti2/INFO-95-ja-1")).unwrap();
-        assert!(!content_input("INFO", &header));
-        assert!(matches!(
-            plan(&image, 0, &entry, false, Path::new("C/RECYCLED")),
-            Ok(Some(Plan::Copy))
-        ));
-        assert!(matches!(
-            plan(&image, 0, &entry, false, Path::new("C/Documents")),
-            Ok(Some(Plan::Placeholder(_)))
-        ));
-    }
-
-    #[test]
     fn group_policy_stages_local_domain_and_preference_files_but_not_unrelated_xml() {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
         let root = tempfile::tempdir().unwrap();
@@ -1434,6 +1414,265 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn cryptnet_url_cache_files_are_staged_by_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        entry.name = "42144B09D3FB4C625C8B9515846C4CD0".into();
+        for folder in [
+            "C/Users/sample/AppData/LocalLow/Microsoft/CryptnetUrlCache/MetaData",
+            "C/Users/sample/AppData/LocalLow/Microsoft/CryptnetUrlCache/Content",
+            "C/Windows/System32/config/systemprofile/AppData/LocalLow/Microsoft/CryptnetUrlCache/MetaData",
+        ] {
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}"
+            );
+        }
+        // The same name elsewhere is not a cache file.
+        assert!(matches!(
+            plan(
+                &image,
+                0,
+                &entry,
+                false,
+                Path::new("C/Users/sample/AppData/LocalLow/Microsoft/MetaData")
+            ),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn shell_histories_are_staged_in_profile_and_home_folders() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for (name, folder) in [
+            (".bash_history", "C/Users/sample"),
+            (".python_history", "C/Users/sample"),
+            ("fish_history", "C/Users/sample/.local/share/fish"),
+            (
+                ".zsh_history",
+                "C/Users/sample/AppData/Local/Packages/CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc/LocalState/rootfs/home/analyst",
+            ),
+            (".sh_history", "C/Users/sample/AppData/Local/lxss/root"),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // The same name elsewhere is not a history file.
+        entry.name = ".bash_history".into();
+        assert!(matches!(
+            plan(
+                &image,
+                0,
+                &entry,
+                false,
+                Path::new("C/Users/sample/Documents")
+            ),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn scheduled_task_files_are_staged_by_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for (folder, name) in [
+            ("C/Windows/System32/Tasks", "GameOver"),
+            (
+                "C/Windows/System32/Tasks/Microsoft/Windows/Defrag",
+                "ScheduledDefrag",
+            ),
+            // Task Scheduler 1.0's .job files.
+            ("C/Windows/Tasks", "At1.job"),
+            ("C/WINDOWS/Tasks", "GoogleUpdateTaskMachineUA.JOB"),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // The other files of Task Scheduler 1.0's folder and other folders named Tasks are not
+        // this artifact.
+        for (folder, name) in [
+            ("C/Windows/Tasks", "SA.DAT"),
+            ("C/Windows/Tasks", "desktop.ini"),
+            ("C/Users/sample/Tasks", "GameOver"),
+            ("C/Users/sample/Tasks", "At1.job"),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{folder}/{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn pca_logs_are_staged_by_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let folder = Path::new("C/Windows/appcompat/pca");
+        for name in [
+            "PcaAppLaunchDic.txt",
+            "PcaGeneralDb0.txt",
+            "PcaGeneralDb1.txt",
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(plan(&image, 0, &entry, false, folder), Ok(Some(Plan::Copy))),
+                "{name}"
+            );
+        }
+        entry.name = "PcaGeneralDic.txt".into();
+        assert!(matches!(
+            plan(&image, 0, &entry, false, folder),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn powershell_transcripts_are_staged_by_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        // The user's Documents folder by date, and a policy's output folder.
+        for (folder, name) in [
+            (
+                "C/Users/sample/Documents/20240305",
+                "PowerShell_transcript.WS01.Kq7Lm2Xa.20240305091244.txt",
+            ),
+            (
+                "C/Transcripts/20240306",
+                "powershell_transcript.SRV01.Zx9Pq4Rt.20240306220001.TXT",
+            ),
+            (
+                "C/Users/sample/Documents",
+                "PowerShell_transcript.20131002142734.txt",
+            ),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{name}"
+            );
+        }
+        for name in ["PowerShell_transcript.txt", "PowerShell_transcript.log"] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(
+                        &image,
+                        0,
+                        &entry,
+                        false,
+                        Path::new("C/Users/sample/Documents")
+                    ),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn powershell_history_is_staged_only_from_psreadline_folders() {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
         let root = tempfile::tempdir().unwrap();
@@ -1484,6 +1723,86 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn remote_access_logs_are_staged_by_name_and_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for (folder, name) in [
+            ("C/ProgramData/AnyDesk", "connection_trace.txt"),
+            ("C/ProgramData/AnyDesk", "ad_svc.trace"),
+            ("C/Program Files/TeamViewer", "Connections_incoming.txt"),
+            ("C/Program Files/TeamViewer", "TeamViewer15_Logfile.log"),
+            (
+                "C/Users/sample/AppData/Roaming/TeamViewer",
+                "Connections.txt",
+            ),
+            (
+                "C/Program Files (x86)/Splashtop/Splashtop Remote/Server/log",
+                "SPLog.txt",
+            ),
+            (
+                "C/Windows/ServiceProfiles/LocalService/AppData/Roaming/RustDesk/log/server",
+                "RustDesk_rCURRENT.log",
+            ),
+            (
+                "C/Program Files/ATERA Networks/AteraAgent/Packages/AgentPackageRunCommandInteractive",
+                "log.txt",
+            ),
+            (
+                "C/ProgramData/ScreenConnect Client (0123456789abcdef)",
+                "user.config",
+            ),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // Common names outside the tools' folders are other programs' files.
+        for name in [
+            "Connections.txt",
+            "RustDesk_rCURRENT.log",
+            "user.config",
+            "log.txt",
+            "admin.trace",
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(
+                        &image,
+                        0,
+                        &entry,
+                        false,
+                        Path::new("C/Users/sample/Documents")
+                    ),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn defender_history_is_staged_only_from_detection_history_folders() {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
         let root = tempfile::tempdir().unwrap();
@@ -1520,6 +1839,48 @@ pub(super) mod tests {
                 false,
                 Path::new("C/ProgramData/Microsoft/Windows Defender/Scans/History/Service")
             ),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn defender_logs_are_staged_by_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let support = Path::new("C/ProgramData/Microsoft/Windows Defender/Support");
+        for name in [
+            "MPLog-20220310-113238.log",
+            "MPDetection-20220310-113238.log",
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, support),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{name}"
+            );
+        }
+        // Defender's other logs are in other formats.
+        entry.name = "MpCmdRun.log".into();
+        assert!(matches!(
+            plan(&image, 0, &entry, false, support),
             Ok(Some(Plan::Placeholder(_)))
         ));
     }

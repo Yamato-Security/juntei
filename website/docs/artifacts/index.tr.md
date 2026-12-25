@@ -10,7 +10,10 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 |---|---|---|
 | Hangi ilke bu bilgisayara bir başlangıç betiği dağıtmış olabilir? | [Grup İlkesi kayıt defteri durumu](group-policy.md#registry) | [Grup İlkesi dosyaları](group-policy.md#files), [Prefetch](prefetch.md) |
 | Hangi PowerShell komut satırları kaydedilmiş? | [PowerShell geçmişi](powershell-history.md) | PowerShell olay günlükleri, süreç telemetrisi, Prefetch |
+| Bir PowerShell oturumu ne çalıştırdı ve ne gösterdi? | [PowerShell transkriptleri](powershell-transcripts.md) | [PowerShell geçmişi](powershell-history.md), PowerShell olay günlükleri, süreç telemetrisi |
+| Git Bash'te, bir WSL dağıtımında veya Python ve Node.js istemlerinde neler yazıldı? | [Unix kabuğu ve REPL geçmişi](shell-history.md) | [PowerShell geçmişi](powershell-history.md), işlem oluşturma olayları, [Prefetch](prefetch.md), `$MFT` ve USN Günlüğü |
 | Bu yürütülebilir dosya çalıştı mı? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), olay günlükleri |
+| Bir kullanıcı Windows 11'de bir programı en son ne zaman başlattı ve program çöktü mü? | [Program Uyumluluk Yardımcısı Günlükleri](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Bu dosya hiç var oldu mu? | [Amcache](amcache.md), [$MFT](mft.md) | [USN Günlüğü](usn-journal.md), [$I30](i30.md), [Windows Search Dizini](windows-search.md), ShimCache |
 | Bu bilgisayarda hangi dosyalar, e-postalar ve sayfalar vardı ve bir belgede ne yazıyordu? | [Windows Search Dizini](windows-search.md) | [$MFT](mft.md), [USN Günlüğü](usn-journal.md), [Outlook](outlook.md), [Web Tarayıcıları](browser.md) |
 | Bir dosya ne zaman oluşturuldu, yeniden adlandırıldı veya silindi? | [USN Günlüğü](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender karantinası |
@@ -22,12 +25,16 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Bir kullanıcı hangi programları ve dosyaları açtı, programlar ne kadar süre kullanıldı? | [Windows Zaman Çizelgesi](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Bir program büyük miktarda veri aktardı mı? | [SRUM](srum.md) | Güvenlik duvarı, proxy, DNS, paket veya EDR telemetrisi |
 | Bir kullanıcı hangi web sitelerini ziyaret etti ve neler indirdi? | [Web Tarayıcıları](browser.md), [Internet Explorer ve Eski Edge](webcache.md) | Proxy ve DNS günlükleri, `$MFT` ve USN Günlüğü, Defender, SRUM |
+| `certutil` veya Windows URL üzerinden neler indirdi ve dosya hâlâ önbellekte mi? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), işlem oluşturma olayları, proxy ve DNS günlükleri, `$MFT` ve USN Günlüğü |
 | Bir kullanıcı kimlerle e-posta alışverişinde bulundu ve iletilere neler eklenmişti? | [Outlook](outlook.md) | Posta sunucusu ve ağ geçidi günlükleri, `$MFT` ve USN Günlüğü, Defender, LNK ve Jump Lists |
 | Bu sunucuyu hangi istemciler ve hesaplar, hangi günlerde kullandı? | [Kullanıcı Erişim Günlüğü (UAL)](ual.md) | Security olay günlükleri, SMB ve RDP günlükleri, güvenlik duvarı günlükleri |
+| AnyDesk, TeamViewer, Splashtop, RustDesk, Atera veya ScreenConnect ile kim, nereden bağlandı ve neleri aktardı ya da çalıştırdı? | [Uzaktan Erişim Aracı Günlükleri](remote-access-logs.md) | Hizmet oluşturma ve oturum açma olayları, [Prefetch](prefetch.md), [Amcache](amcache.md), güvenlik duvarı ve proxy günlükleri |
 | Bir kullanıcı Uzak Masaüstü ile ulaştığı bilgisayarlarda ne gördü? | [RDP Bitmap Önbelleği](rdp-cache.md) | [Uzaktan Erişim (Kullanıcı Tarafı)](remote-access.md), [Jump Lists](jump-lists.md), uzak bilgisayarların oturum açma olayları ve [UAL](ual.md) |
 | Bir GPO birçok bilgisayara görev, betik veya yönetici dağıttı mı ve hangilerine? | [Active Directory'de Grup İlkesi](group-policy-ad.md) | Bilgisayarların Grup İlkesi olay günlükleri, [Görev Zamanlayıcı Önbelleği](taskcache.md), [Hizmetler](services.md), [SAM](sam.md) |
 | Kalıcılık yapılandırıldı mı? | [Hizmetler](services.md), [TaskCache](taskcache.md), [Kayıt Defteri](registry.md) | Olay günlükleri, Prefetch, `$MFT` |
+| Hangi zamanlanmış görevler kayıtlı, ne çalıştırıyorlar, hangi hesapla ve ne zaman başlıyorlar? Bir `.job` görevi en son ne zaman çalıştı? | [Zamanlanmış Görev Dosyaları](scheduled-tasks.md) | [TaskCache](taskcache.md), Task Scheduler ve Security olay günlükleri, [Prefetch](prefetch.md) |
 | Defender neyi tespit etti ve buna karşı ne yaptı? | [Defender Tespit Geçmişi](defender-history.md) | [Defender Karantinası](defender-quarantine.md), olay günlükleri |
+| Defender hangi programları taradı ve hangi komut satırlarını ve dosyaları raporladı? | [Defender Koruma Günlükleri](defender-logs.md) | [Defender Tespit Geçmişi](defender-history.md), [Prefetch](prefetch.md), olay günlükleri |
 | Defender neyi kaldırdı? | [Defender Karantinası](defender-quarantine.md) | Olay günlükleri, `$MFT`, USN Journal |
 | Yerel hesaplar eklendi veya değiştirildi mi? | [SAM](sam.md) | Security olay günlükleri ve kayıt defteri işlem geçmişi |
 

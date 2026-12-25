@@ -9,7 +9,10 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 |---|---|---|
 | 哪個原則可能將啟動指令碼部署到這部電腦？ | [群組原則登錄狀態](group-policy.md#registry) | [群組原則檔案](group-policy.md#files), [Prefetch](prefetch.md) |
 | 儲存了哪些 PowerShell 命令列？ | [PowerShell 歷程記錄](powershell-history.md) | PowerShell 事件記錄、程序遙測、Prefetch |
+| PowerShell 工作階段執行了什麼，又顯示了什麼？ | [PowerShell 文字記錄](powershell-transcripts.md) | [PowerShell 歷程記錄](powershell-history.md)、PowerShell 事件記錄、處理程序遙測 |
+| 在 Git Bash、WSL 發行版或 Python 與 Node.js 的提示字元中輸入了什麼？ | [Unix Shell 與 REPL 歷程記錄](shell-history.md) | [PowerShell 歷程記錄](powershell-history.md)、處理程序建立事件、[Prefetch](prefetch.md)、`$MFT` 與 USN Journal |
 | 這個執行檔是否曾經執行？ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)、[SRUM](srum.md)、事件記錄 |
+| 使用者最後一次在 Windows 11 上啟動某個程式是什麼時候，它是否當機了？ | [程式相容性助理記錄檔](pca.md) | [Amcache](amcache.md)、[Prefetch](prefetch.md)、[BAM](bam.md) |
 | 這個檔案是否曾經存在？ | [Amcache](amcache.md)、[$MFT](mft.md) | [USN Journal](usn-journal.md)、[$I30](i30.md)、[Windows Search 索引](windows-search.md)、ShimCache |
 | 這部電腦上曾有哪些檔案、電子郵件與網頁，而文件中寫了什麼？ | [Windows Search 索引](windows-search.md) | [$MFT](mft.md)、[USN Journal](usn-journal.md)、[Outlook](outlook.md)、[網頁瀏覽器](browser.md) |
 | 檔案是何時被建立、重新命名或刪除的？ | [USN Journal](usn-journal.md) | [$MFT](mft.md)、[$I30](i30.md)、Defender 隔離資料 |
@@ -21,12 +24,16 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 使用者開啟了哪些程式與檔案，這些程式又使用了多久？ | [Windows 時間軸](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
 | 是否有程式傳輸了大量資料？ | [SRUM](srum.md) | 防火牆、Proxy、DNS、封包或 EDR 遙測資料 |
 | 使用者造訪了哪些網站，又下載了什麼？ | [網頁瀏覽器](browser.md)、[Internet Explorer 與舊版 Edge](webcache.md) | Proxy 與 DNS 記錄、`$MFT` 與 USN Journal、Defender、SRUM |
+| `certutil` 或 Windows 依 URL 下載了什麼，該檔案是否仍在快取中？ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)、處理程序建立事件、Proxy 與 DNS 記錄、`$MFT` 與 USN Journal |
 | 使用者與誰往來電子郵件，又附加了什麼？ | [Outlook](outlook.md) | 郵件伺服器與閘道記錄、`$MFT` 與 USN Journal、Defender、LNK 與 Jump Lists |
 | 哪些用戶端與帳戶使用過這台伺服器，又是在哪幾天？ | [使用者存取記錄 (UAL)](ual.md) | Security 事件記錄、SMB 與 RDP 記錄、防火牆記錄 |
+| 誰透過 AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 或 ScreenConnect 連線、從哪裡連線，又傳輸或執行了什麼？ | [遠端存取工具記錄檔](remote-access-logs.md) | 服務建立與登入事件、[Prefetch](prefetch.md)、[Amcache](amcache.md)、防火牆與 Proxy 記錄 |
 | 使用者在透過遠端桌面連上的電腦上看到了什麼？ | [RDP 點陣圖快取](rdp-cache.md) | [遠端存取（使用者端）](remote-access.md)、[Jump Lists](jump-lists.md)、遠端電腦的登入事件與 [UAL](ual.md) |
 | GPO 是否將工作、指令碼或系統管理員推送到許多電腦上，又推送到了哪些電腦？ | [Active Directory 中的群組原則](group-policy-ad.md) | 各電腦的群組原則事件記錄、[工作排程器快取](taskcache.md)、[服務](services.md)、[SAM](sam.md) |
 | 是否設定了持續存取機制？ | [服務](services.md)、[TaskCache](taskcache.md)、[登錄](registry.md) | 事件記錄、Prefetch、`$MFT` |
+| 註冊了哪些排程工作？它們執行什麼、以哪個帳戶執行、何時啟動？`.job` 工作上次是何時執行的？ | [排程工作檔案](scheduled-tasks.md) | [TaskCache](taskcache.md)、工作排程器與 Security 事件記錄、[Prefetch](prefetch.md) |
 | Defender 偵測到了什麼，又採取了什麼處置？ | [Defender 偵測歷程記錄](defender-history.md) | [Defender 隔離資料](defender-quarantine.md)、事件記錄 |
+| Defender 掃描了哪些程式，又回報了哪些命令列與檔案？ | [Defender 防護記錄檔](defender-logs.md) | [Defender 偵測歷程記錄](defender-history.md)、[Prefetch](prefetch.md)、事件記錄 |
 | Defender 移除了什麼？ | [Defender 隔離資料](defender-quarantine.md) | 事件記錄、`$MFT`、USN Journal |
 | 是否新增或變更了本機帳戶？ | [SAM](sam.md) | Security 事件記錄與登錄交易歷程 |
 

@@ -103,6 +103,8 @@ plugins:
       nav_translations:
         Shell History: "シェル履歴"
         PowerShell History: "PowerShell 履歴"
+        PowerShell Transcripts: "PowerShell トランスクリプト"
+        Unix Shell and REPL History: "Unix シェルと REPL の履歴"
         Super Timeline: "統合タイムライン"
         YARA Scan: "YARAスキャン"
         Event Log Carving: "イベントログのカービング"
@@ -138,6 +140,7 @@ plugins:
         BAM and DAM: BAM / DAM
         MuiCache: MuiCache
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: プログラム互換性アシスタントのログ
         SRUM: SRUM
         UserAssist: UserAssist
         File System and File Existence: ファイルシステムとファイルの存在
@@ -163,9 +166,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer と従来の Edge
         Communication: コミュニケーション
         Network Activity: ネットワークの活動
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: ネットワーク
         Lateral Movement: 横展開
         Remote Access (User Side): リモートアクセス (ユーザー側)
+        Remote Access Tool Logs: リモートアクセスツールのログ
         Group Policy Analysis: "グループ ポリシーの分析"
         Group Policy in Active Directory: "Active Directory のグループ ポリシー"
         User Access Logging (UAL): ユーザーアクセスログ (UAL)
@@ -176,12 +181,14 @@ plugins:
         USB Devices: USB デバイス
         Security Products: セキュリティ製品
         Defender Detection History: Defender の検出履歴
+        Defender Protection Logs: Defender の保護ログ
         Defender Quarantine: Defender の隔離データ
         Security Settings: セキュリティ設定
         Registry and Persistence: レジストリと永続化
         Registry Hives: レジストリハイブ
         Windows Services: Windows サービス
         Task Scheduler Cache: タスクスケジューラキャッシュ
+        Scheduled Task Files: "スケジュールされたタスクのファイル"
         Registry Autostarts: レジストリの自動起動
         Boot Configuration (BCD): ブート構成 (BCD)
         Accounts: アカウント
@@ -205,6 +212,8 @@ plugins:
       nav_translations:
         Shell History: "Shell 歷程記錄"
         PowerShell History: "PowerShell 歷程記錄"
+        PowerShell Transcripts: "PowerShell 文字記錄"
+        Unix Shell and REPL History: "Unix Shell 與 REPL 歷程記錄"
         Super Timeline: "超級時間軸"
         YARA Scan: "YARA 掃描"
         Event Log Carving: "事件記錄擷取"
@@ -248,9 +257,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer 與舊版 Edge
         Communication: 通訊
         Network Activity: 網路活動
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: 網路
         Lateral Movement: 橫向移動
         Remote Access (User Side): 遠端存取（使用者端）
+        Remote Access Tool Logs: 遠端存取工具記錄檔
         Group Policy Analysis: "群組原則分析"
         Group Policy in Active Directory: "Active Directory 中的群組原則"
         User Access Logging (UAL): 使用者存取記錄 (UAL)
@@ -260,12 +271,14 @@ plugins:
         USB Devices: USB 裝置
         Security Products: 資安產品
         Defender Detection History: Defender 偵測歷程記錄
+        Defender Protection Logs: Defender 防護記錄檔
         Defender Quarantine: Defender 隔離資料
         Security Settings: 安全性設定
         Registry and Persistence: 登錄與持續存取
         Registry Hives: 登錄區
         Windows Services: Windows 服務
         Task Scheduler Cache: 工作排程器快取
+        Scheduled Task Files: "排程工作檔案"
         Registry Autostarts: 登錄自動啟動項目
         Boot Configuration (BCD): 開機設定 (BCD)
         Accounts: 帳戶
@@ -288,6 +301,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: 程式相容性助理記錄檔
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -307,6 +321,8 @@ plugins:
       nav_translations:
         Shell History: "셸 기록"
         PowerShell History: "PowerShell 기록"
+        PowerShell Transcripts: "PowerShell 트랜스크립트"
+        Unix Shell and REPL History: "Unix 셸 및 REPL 기록"
         Super Timeline: "슈퍼 타임라인"
         YARA Scan: "YARA 검사"
         Event Log Carving: "이벤트 로그 카빙"
@@ -350,9 +366,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer와 레거시 Edge
         Communication: 커뮤니케이션
         Network Activity: 네트워크 활동
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: 네트워크
         Lateral Movement: 측면 이동
         Remote Access (User Side): 원격 액세스 (사용자 측)
+        Remote Access Tool Logs: 원격 액세스 도구 로그
         Group Policy Analysis: "그룹 정책 분석"
         Group Policy in Active Directory: "Active Directory의 그룹 정책"
         User Access Logging (UAL): 사용자 액세스 로깅 (UAL)
@@ -362,12 +380,14 @@ plugins:
         USB Devices: USB 장치
         Security Products: 보안 제품
         Defender Detection History: Defender 탐지 기록
+        Defender Protection Logs: Defender 보호 로그
         Defender Quarantine: Defender 격리 데이터
         Security Settings: 보안 설정
         Registry and Persistence: 레지스트리와 지속성
         Registry Hives: 레지스트리 하이브
         Windows Services: Windows 서비스
         Task Scheduler Cache: 작업 스케줄러 캐시
+        Scheduled Task Files: "예약된 작업 파일"
         Registry Autostarts: 레지스트리 자동 실행
         Boot Configuration (BCD): 부팅 구성 (BCD)
         Accounts: 계정
@@ -390,6 +410,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: 프로그램 호환성 관리자 로그
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -409,6 +430,8 @@ plugins:
       nav_translations:
         Shell History: "Shell-Verlauf"
         PowerShell History: "PowerShell-Verlauf"
+        PowerShell Transcripts: "PowerShell-Transkripte"
+        Unix Shell and REPL History: "Unix-Shell- und REPL-Verlauf"
         Super Timeline: "Gesamttimeline"
         YARA Scan: "YARA-Scan"
         Event Log Carving: "Ereignisprotokoll-Carving"
@@ -452,9 +475,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer und Edge Legacy
         Communication: Kommunikation
         Network Activity: Netzwerkaktivität
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: Netzwerke
         Lateral Movement: Laterale Bewegung
         Remote Access (User Side): Fernzugriff (Benutzerseite)
+        Remote Access Tool Logs: Protokolle von Fernzugriffstools
         Group Policy Analysis: "Gruppenrichtlinienanalyse"
         Group Policy in Active Directory: "Gruppenrichtlinien in Active Directory"
         User Access Logging (UAL): Benutzerzugriffsprotokollierung (UAL)
@@ -464,12 +489,14 @@ plugins:
         USB Devices: USB-Geräte
         Security Products: Sicherheitsprodukte
         Defender Detection History: Defender-Erkennungsverlauf
+        Defender Protection Logs: Defender-Schutzprotokolle
         Defender Quarantine: Defender-Quarantäne
         Security Settings: Sicherheitseinstellungen
         Registry and Persistence: Registry und Persistenz
         Registry Hives: Registry-Hives
         Windows Services: Windows-Dienste
         Task Scheduler Cache: Aufgabenplaner-Cache
+        Scheduled Task Files: "Dateien geplanter Aufgaben"
         Registry Autostarts: Registry-Autostarts
         Boot Configuration (BCD): Startkonfiguration (BCD)
         Accounts: Konten
@@ -492,6 +519,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Protokolle des Programmkompatibilitäts-Assistenten
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -511,6 +539,8 @@ plugins:
       nav_translations:
         Shell History: "Kabuk geçmişi"
         PowerShell History: "PowerShell geçmişi"
+        PowerShell Transcripts: "PowerShell transkriptleri"
+        Unix Shell and REPL History: "Unix kabuğu ve REPL geçmişi"
         Super Timeline: "Birleşik zaman çizelgesi"
         YARA Scan: "YARA Taraması"
         Event Log Carving: "Olay Günlüğü Oyma"
@@ -554,9 +584,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer ve Eski Edge
         Communication: İletişim
         Network Activity: Ağ Etkinliği
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: Ağlar
         Lateral Movement: Yanal Hareket
         Remote Access (User Side): Uzaktan Erişim (Kullanıcı Tarafı)
+        Remote Access Tool Logs: Uzaktan Erişim Aracı Günlükleri
         Group Policy Analysis: "Grup İlkesi Analizi"
         Group Policy in Active Directory: "Active Directory'de Grup İlkesi"
         User Access Logging (UAL): Kullanıcı Erişim Günlüğü (UAL)
@@ -566,12 +598,14 @@ plugins:
         USB Devices: USB Aygıtları
         Security Products: Güvenlik Ürünleri
         Defender Detection History: Defender Tespit Geçmişi
+        Defender Protection Logs: Defender Koruma Günlükleri
         Defender Quarantine: Defender Karantinası
         Security Settings: Güvenlik Ayarları
         Registry and Persistence: Kayıt Defteri ve Kalıcılık
         Registry Hives: Kayıt Defteri Kovanları
         Windows Services: Windows Hizmetleri
         Task Scheduler Cache: Görev Zamanlayıcı Önbelleği
+        Scheduled Task Files: "Zamanlanmış Görev Dosyaları"
         Registry Autostarts: Kayıt Defteri Otomatik Başlatmaları
         Boot Configuration (BCD): Önyükleme Yapılandırması (BCD)
         Accounts: Hesaplar
@@ -594,6 +628,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Program Uyumluluk Yardımcısı Günlükleri
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -613,6 +648,8 @@ plugins:
       nav_translations:
         Shell History: "Historique du shell"
         PowerShell History: "Historique PowerShell"
+        PowerShell Transcripts: "Transcriptions PowerShell"
+        Unix Shell and REPL History: "Historique des shells Unix et des REPL"
         Super Timeline: "Chronologie globale"
         YARA Scan: "Analyse YARA"
         Event Log Carving: "Carving des journaux d'événements"
@@ -656,9 +693,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer et l'ancien Edge
         Communication: Communication
         Network Activity: Activité réseau
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: Réseaux
         Lateral Movement: Déplacement latéral
         Remote Access (User Side): Accès à distance (côté utilisateur)
+        Remote Access Tool Logs: Journaux des outils d'accès à distance
         Group Policy Analysis: "Analyse des stratégies de groupe"
         Group Policy in Active Directory: "Stratégies de groupe dans Active Directory"
         User Access Logging (UAL): Journalisation des accès utilisateur (UAL)
@@ -668,12 +707,14 @@ plugins:
         USB Devices: Périphériques USB
         Security Products: Produits de sécurité
         Defender Detection History: Historique des détections Defender
+        Defender Protection Logs: Journaux de protection Defender
         Defender Quarantine: Quarantaine Defender
         Security Settings: Paramètres de sécurité
         Registry and Persistence: Registre et persistance
         Registry Hives: Ruches du Registre
         Windows Services: Services Windows
         Task Scheduler Cache: Cache du Planificateur de tâches
+        Scheduled Task Files: "Fichiers des tâches planifiées"
         Registry Autostarts: Démarrages automatiques du Registre
         Boot Configuration (BCD): Configuration de démarrage (BCD)
         Accounts: Comptes
@@ -696,6 +737,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Journaux de l'Assistant Compatibilité des programmes
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -715,6 +757,8 @@ plugins:
       nav_translations:
         Shell History: "Historial del shell"
         PowerShell History: "Historial de PowerShell"
+        PowerShell Transcripts: "Transcripciones de PowerShell"
+        Unix Shell and REPL History: "Historial de shells Unix y REPL"
         Super Timeline: "Súper línea de tiempo"
         YARA Scan: "Análisis YARA"
         Event Log Carving: "Carving de registros de eventos"
@@ -758,9 +802,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer y Edge heredado
         Communication: Comunicación
         Network Activity: Actividad de red
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: Redes
         Lateral Movement: Movimiento lateral
         Remote Access (User Side): Acceso remoto (lado del usuario)
+        Remote Access Tool Logs: Registros de herramientas de acceso remoto
         Group Policy Analysis: "Análisis de directivas de grupo"
         Group Policy in Active Directory: "Directivas de grupo en Active Directory"
         User Access Logging (UAL): Registro de acceso de usuarios (UAL)
@@ -770,12 +816,14 @@ plugins:
         USB Devices: Dispositivos USB
         Security Products: Productos de seguridad
         Defender Detection History: Historial de detecciones de Defender
+        Defender Protection Logs: Registros de protección de Defender
         Defender Quarantine: Cuarentena de Defender
         Security Settings: Configuración de seguridad
         Registry and Persistence: Registro y persistencia
         Registry Hives: Hives del Registro
         Windows Services: Servicios de Windows
         Task Scheduler Cache: Caché del Programador de tareas
+        Scheduled Task Files: "Archivos de tareas programadas"
         Registry Autostarts: Inicio automático en el Registro
         Boot Configuration (BCD): Configuración de arranque (BCD)
         Accounts: Cuentas
@@ -798,6 +846,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Registros del Asistente para la compatibilidad de programas
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -817,6 +866,8 @@ plugins:
       nav_translations:
         Shell History: "Histórico do shell"
         PowerShell History: "Histórico do PowerShell"
+        PowerShell Transcripts: "Transcrições do PowerShell"
+        Unix Shell and REPL History: "Histórico de shells Unix e REPLs"
         Super Timeline: "Super linha do tempo"
         YARA Scan: "Varredura YARA"
         Event Log Carving: "Carving de logs de eventos"
@@ -860,9 +911,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer e Edge legado
         Communication: Comunicação
         Network Activity: Atividade de rede
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: Redes
         Lateral Movement: Movimentação lateral
         Remote Access (User Side): Acesso remoto (lado do usuário)
+        Remote Access Tool Logs: Logs de ferramentas de acesso remoto
         Group Policy Analysis: "Análise de Política de Grupo"
         Group Policy in Active Directory: "Política de Grupo no Active Directory"
         User Access Logging (UAL): Registro de acesso do usuário (UAL)
@@ -872,12 +925,14 @@ plugins:
         USB Devices: Dispositivos USB
         Security Products: Produtos de segurança
         Defender Detection History: Histórico de detecções do Defender
+        Defender Protection Logs: Logs de proteção do Defender
         Defender Quarantine: Quarentena do Defender
         Security Settings: Configurações de segurança
         Registry and Persistence: Registro e persistência
         Registry Hives: Hives do Registro
         Windows Services: Serviços do Windows
         Task Scheduler Cache: Cache do Agendador de Tarefas
+        Scheduled Task Files: "Arquivos de tarefas agendadas"
         Registry Autostarts: Inicializações automáticas do Registro
         Boot Configuration (BCD): Configuração de inicialização (BCD)
         Accounts: Contas
@@ -900,6 +955,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Logs do Assistente de Compatibilidade de Programas
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -919,6 +975,8 @@ plugins:
       nav_translations:
         Shell History: "Історія оболонки"
         PowerShell History: "Історія PowerShell"
+        PowerShell Transcripts: "Транскрипти PowerShell"
+        Unix Shell and REPL History: "Історія оболонок Unix і REPL"
         Super Timeline: "Суперхронологія"
         YARA Scan: "Сканування YARA"
         Event Log Carving: "Вирізання журналів подій"
@@ -962,9 +1020,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer і застарілий Edge
         Communication: Комунікації
         Network Activity: Мережева активність
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: Мережі
         Lateral Movement: Латеральне переміщення
         Remote Access (User Side): Віддалений доступ (з боку користувача)
+        Remote Access Tool Logs: Журнали засобів віддаленого доступу
         Group Policy Analysis: "Аналіз групових політик"
         Group Policy in Active Directory: "Групові політики в Active Directory"
         User Access Logging (UAL): Журналювання доступу користувачів (UAL)
@@ -974,12 +1034,14 @@ plugins:
         USB Devices: Пристрої USB
         Security Products: Засоби захисту
         Defender Detection History: Історія виявлень Defender
+        Defender Protection Logs: Журнали захисту Defender
         Defender Quarantine: Карантин Defender
         Security Settings: Параметри безпеки
         Registry and Persistence: Реєстр і закріплення
         Registry Hives: Кущі реєстру
         Windows Services: Служби Windows
         Task Scheduler Cache: Кеш планувальника завдань
+        Scheduled Task Files: "Файли запланованих завдань"
         Registry Autostarts: Автозапуск через реєстр
         Boot Configuration (BCD): Конфігурація завантаження (BCD)
         Accounts: Облікові записи
@@ -1002,6 +1064,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Журнали помічника із сумісності програм
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1021,6 +1084,8 @@ plugins:
       nav_translations:
         Shell History: "शेल इतिहास"
         PowerShell History: "PowerShell इतिहास"
+        PowerShell Transcripts: "PowerShell ट्रांसक्रिप्ट"
+        Unix Shell and REPL History: "Unix शेल और REPL इतिहास"
         Super Timeline: "सुपर टाइमलाइन"
         YARA Scan: "YARA स्कैन"
         Event Log Carving: "इवेंट लॉग कार्विंग"
@@ -1064,9 +1129,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer और लेगेसी Edge
         Communication: संचार
         Network Activity: नेटवर्क गतिविधि
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: नेटवर्क
         Lateral Movement: लैटरल मूवमेंट
         Remote Access (User Side): रिमोट एक्सेस (उपयोगकर्ता पक्ष)
+        Remote Access Tool Logs: रिमोट एक्सेस टूल लॉग
         Group Policy Analysis: "समूह नीति विश्लेषण"
         Group Policy in Active Directory: "Active Directory में समूह नीति"
         User Access Logging (UAL): उपयोगकर्ता एक्सेस लॉगिंग (UAL)
@@ -1076,12 +1143,14 @@ plugins:
         USB Devices: USB डिवाइस
         Security Products: सुरक्षा उत्पाद
         Defender Detection History: Defender पहचान इतिहास
+        Defender Protection Logs: Defender सुरक्षा लॉग
         Defender Quarantine: Defender क्वारंटीन
         Security Settings: सुरक्षा सेटिंग
         Registry and Persistence: रेजिस्ट्री और पर्सिस्टेंस
         Registry Hives: रेजिस्ट्री हाइव
         Windows Services: Windows सेवाएँ
         Task Scheduler Cache: टास्क शेड्यूलर कैश
+        Scheduled Task Files: "शेड्यूल्ड टास्क फ़ाइलें"
         Registry Autostarts: रेजिस्ट्री ऑटोस्टार्ट
         Boot Configuration (BCD): बूट कॉन्फ़िगरेशन (BCD)
         Accounts: खाते
@@ -1104,6 +1173,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: प्रोग्राम संगतता सहायक लॉग
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1123,6 +1193,8 @@ plugins:
       nav_translations:
         Shell History: "Riwayat shell"
         PowerShell History: "Riwayat PowerShell"
+        PowerShell Transcripts: "Transkrip PowerShell"
+        Unix Shell and REPL History: "Riwayat shell Unix dan REPL"
         Super Timeline: "Linimasa gabungan"
         YARA Scan: "Pemindaian YARA"
         Event Log Carving: "Carving Log Peristiwa"
@@ -1166,9 +1238,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer dan Edge lama
         Communication: Komunikasi
         Network Activity: Aktivitas jaringan
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: Jaringan
         Lateral Movement: Pergerakan lateral
         Remote Access (User Side): Akses jarak jauh (sisi pengguna)
+        Remote Access Tool Logs: Log alat akses jarak jauh
         Group Policy Analysis: "Analisis Kebijakan Grup"
         Group Policy in Active Directory: "Kebijakan Grup di Active Directory"
         User Access Logging (UAL): Pencatatan Akses Pengguna (UAL)
@@ -1178,12 +1252,14 @@ plugins:
         USB Devices: Perangkat USB
         Security Products: Produk keamanan
         Defender Detection History: Riwayat Deteksi Defender
+        Defender Protection Logs: Log Perlindungan Defender
         Defender Quarantine: Karantina Defender
         Security Settings: Pengaturan keamanan
         Registry and Persistence: Registry dan persistensi
         Registry Hives: Hive Registry
         Windows Services: Layanan Windows
         Task Scheduler Cache: Cache Penjadwal Tugas
+        Scheduled Task Files: "Berkas Tugas Terjadwal"
         Registry Autostarts: Autostart Registry
         Boot Configuration (BCD): Konfigurasi boot (BCD)
         Accounts: Akun
@@ -1206,6 +1282,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: Log Asisten Kompatibilitas Program
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1225,6 +1302,8 @@ plugins:
       nav_translations:
         Shell History: "Shell မှတ်တမ်း"
         PowerShell History: "PowerShell မှတ်တမ်း"
+        PowerShell Transcripts: "PowerShell transcript ဖိုင်များ"
+        Unix Shell and REPL History: "Unix shell နှင့် REPL မှတ်တမ်း"
         Super Timeline: "စူပါအချိန်လိုင်း"
         YARA Scan: "YARA စစ်ဆေးမှု"
         Event Log Carving: "Event log များကို carve လုပ်ခြင်း"
@@ -1268,9 +1347,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer နှင့် legacy Edge
         Communication: ဆက်သွယ်ရေး
         Network Activity: ကွန်ရက် လှုပ်ရှားမှု
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: ကွန်ရက်များ
         Lateral Movement: ကွန်ရက်အတွင်း ဘေးတိုက်ရွေ့လျားမှု
         Remote Access (User Side): အဝေးမှ ဝင်ရောက်မှု (အသုံးပြုသူဘက်)
+        Remote Access Tool Logs: အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ
         Group Policy Analysis: "Group Policy ခွဲခြမ်းစိတ်ဖြာမှု"
         Group Policy in Active Directory: "Active Directory ရှိ Group Policy"
         User Access Logging (UAL): အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)
@@ -1280,12 +1361,14 @@ plugins:
         USB Devices: USB စက်ပစ္စည်းများ
         Security Products: လုံခြုံရေးထုတ်ကုန်များ
         Defender Detection History: Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း
+        Defender Protection Logs: Defender ကာကွယ်မှု မှတ်တမ်းများ
         Defender Quarantine: Defender သီးခြားခွဲထားသော ဒေတာ
         Security Settings: လုံခြုံရေးဆက်တင်များ
         Registry and Persistence: Registry နှင့် အမြဲတမ်းဝင်ရောက်နိုင်မှု
         Registry Hives: Registry hive များ
         Windows Services: Windows ဝန်ဆောင်မှုများ
         Task Scheduler Cache: Task Scheduler cache
+        Scheduled Task Files: "Scheduled task ဖိုင်များ"
         Registry Autostarts: Registry အလိုအလျောက် စတင်မှု
         Boot Configuration (BCD): Boot ပြင်ဆင်မှု (BCD)
         Accounts: အကောင့်များ
@@ -1308,6 +1391,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1327,6 +1411,8 @@ plugins:
       nav_translations:
         Shell History: "ประวัติเชลล์"
         PowerShell History: "ประวัติ PowerShell"
+        PowerShell Transcripts: "ทรานสคริปต์ PowerShell"
+        Unix Shell and REPL History: "ประวัติเชลล์ Unix และ REPL"
         Super Timeline: "ซุปเปอร์ไทม์ไลน์"
         YARA Scan: "การสแกน YARA"
         Event Log Carving: "การกู้คืนล็อกเหตุการณ์แบบ carving"
@@ -1370,9 +1456,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer และ Edge รุ่นเก่า
         Communication: การสื่อสาร
         Network Activity: กิจกรรมเครือข่าย
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: เครือข่าย
         Lateral Movement: การเคลื่อนย้ายภายในเครือข่าย
         Remote Access (User Side): การเข้าถึงระยะไกล (ฝั่งผู้ใช้)
+        Remote Access Tool Logs: บันทึกของเครื่องมือเข้าถึงระยะไกล
         Group Policy Analysis: "การวิเคราะห์นโยบายกลุ่ม"
         Group Policy in Active Directory: "นโยบายกลุ่มใน Active Directory"
         User Access Logging (UAL): การบันทึกการเข้าถึงของผู้ใช้ (UAL)
@@ -1382,12 +1470,14 @@ plugins:
         USB Devices: อุปกรณ์ USB
         Security Products: ผลิตภัณฑ์ความปลอดภัย
         Defender Detection History: ประวัติการตรวจจับของ Defender
+        Defender Protection Logs: บันทึกการป้องกันของ Defender
         Defender Quarantine: ข้อมูลที่ Defender กักกัน
         Security Settings: การตั้งค่าความปลอดภัย
         Registry and Persistence: รีจิสทรีและการคงอยู่
         Registry Hives: ไฮฟ์รีจิสทรี
         Windows Services: บริการ Windows
         Task Scheduler Cache: แคช Task Scheduler
+        Scheduled Task Files: "ไฟล์งานตามกำหนดเวลา"
         Registry Autostarts: การเริ่มอัตโนมัติผ่านรีจิสทรี
         Boot Configuration (BCD): การกำหนดค่าบูต (BCD)
         Accounts: บัญชี
@@ -1410,6 +1500,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1429,6 +1520,8 @@ plugins:
       nav_translations:
         Shell History: "سجل الصدفة"
         PowerShell History: "سجل PowerShell"
+        PowerShell Transcripts: "نصوص جلسات PowerShell"
+        Unix Shell and REPL History: "سجل أوامر صدفات Unix وREPL"
         Super Timeline: "الجدول الزمني الشامل"
         YARA Scan: "فحص YARA"
         Event Log Carving: "استخلاص سجلات الأحداث"
@@ -1472,9 +1565,11 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer وEdge القديم
         Communication: الاتصالات
         Network Activity: نشاط الشبكة
+        CryptnetUrlCache: CryptnetUrlCache
         Networks: الشبكات
         Lateral Movement: الحركة الجانبية
         Remote Access (User Side): الوصول عن بُعد (جهة المستخدم)
+        Remote Access Tool Logs: سجلات أدوات الوصول عن بُعد
         Group Policy Analysis: "تحليل نهج المجموعة"
         Group Policy in Active Directory: "نهج المجموعة في Active Directory"
         User Access Logging (UAL): تسجيل وصول المستخدمين (UAL)
@@ -1484,12 +1579,14 @@ plugins:
         USB Devices: أجهزة USB
         Security Products: منتجات الأمان
         Defender Detection History: سجل اكتشافات Defender
+        Defender Protection Logs: سجلات حماية Defender
         Defender Quarantine: حجر Defender
         Security Settings: إعدادات الأمان
         Registry and Persistence: سجل Windows والاستمرارية
         Registry Hives: خلايا سجل Windows
         Windows Services: خدمات Windows
         Task Scheduler Cache: ذاكرة التخزين المؤقت لجدولة المهام
+        Scheduled Task Files: "ملفات المهام المجدولة"
         Registry Autostarts: التشغيل التلقائي عبر سجل Windows
         Boot Configuration (BCD): تكوين الإقلاع (BCD)
         Accounts: الحسابات
@@ -1512,6 +1609,7 @@ plugins:
         NTFS: NTFS
         SQLite: SQLite
         Prefetch: Prefetch
+        Program Compatibility Assistant Logs: سجلات مساعد توافق البرامج
         SRUM: SRUM
         UserAssist: UserAssist
         MuiCache: MuiCache
@@ -1571,6 +1669,7 @@ nav:
           - BAM and DAM: artifacts/bam.md
           - MuiCache: artifacts/muicache.md
           - Prefetch: artifacts/prefetch.md
+          - Program Compatibility Assistant Logs: artifacts/pca.md
           - SRUM: artifacts/srum.md
           - UserAssist: artifacts/userassist.md
           - Windows Timeline: artifacts/activities-cache.md
@@ -1596,12 +1695,16 @@ nav:
           - Internet Explorer and Legacy Edge: artifacts/webcache.md
       - Shell History:
           - PowerShell History: artifacts/powershell-history.md
+          - PowerShell Transcripts: artifacts/powershell-transcripts.md
+          - Unix Shell and REPL History: artifacts/shell-history.md
       - Communication:
           - Outlook: artifacts/outlook.md
       - Network Activity:
+          - CryptnetUrlCache: artifacts/cryptnet-url-cache.md
           - Networks: artifacts/networks.md
       - Lateral Movement:
           - Remote Access (User Side): artifacts/remote-access.md
+          - Remote Access Tool Logs: artifacts/remote-access-logs.md
           - User Access Logging (UAL): artifacts/ual.md
           - RDP Bitmap Cache: artifacts/rdp-cache.md
           - Group Policy in Active Directory: artifacts/group-policy-ad.md
@@ -1611,12 +1714,14 @@ nav:
           - USB Devices: artifacts/usb.md
       - Security Products:
           - Defender Detection History: artifacts/defender-history.md
+          - Defender Protection Logs: artifacts/defender-logs.md
           - Defender Quarantine: artifacts/defender-quarantine.md
           - Security Settings: artifacts/security-settings.md
       - Registry and Persistence:
           - Registry Hives: artifacts/registry.md
           - Windows Services: artifacts/services.md
           - Task Scheduler Cache: artifacts/taskcache.md
+          - Scheduled Task Files: artifacts/scheduled-tasks.md
           - Registry Autostarts: artifacts/persistence.md
           - Boot Configuration (BCD): artifacts/bcd.md
       - Accounts:

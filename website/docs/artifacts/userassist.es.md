@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | Programas (`executable`), Windows 7 y posteriores |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | Accesos directos (`shortcut`), Windows 7 y posteriores |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programas y accesos directos (`active_desktop`), de Windows 2000 a Vista |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Barra de herramientas de Internet (`internet_toolbar`), de Windows 2000 a Vista |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programas y accesos directos (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Barra de herramientas de Internet (`internet_toolbar`), Windows Vista |
 
 Los demás GUID se notifican como `other`. Recopile `NTUSER.DAT` junto con sus registros de transacciones para cada
 perfil, y el hive `SOFTWARE` del sistema, que proporciona el SID del usuario.
@@ -43,7 +43,7 @@ perfil, y el hive `SOFTWARE` del sistema, que proporciona el SID del usuario.
   (Introducción, Calculadora, Paint, Notas rápidas, …). Sus recuentos de ejecuciones descienden desde 14,
   y todos comparten una misma hora de última ejecución, en torno al momento en que se creó el perfil. No son actividad
   del usuario.
-- **La versión 3 cuenta a partir de 5** (de Windows 2000 a Vista). El recuento almacenado empieza en 5, por lo que se le
+- **La versión 3 cuenta a partir de 5** (Windows Vista). El recuento almacenado empieza en 5, por lo que se le
   resta 5. Un recuento almacenado inferior a 5 se notifica en `Problems`.
 - **Las rutas usan la ruta predeterminada de la carpeta conocida** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`). Una carpeta redirigida a otro lugar sigue mostrando su ruta predeterminada. Los identificadores de aplicación

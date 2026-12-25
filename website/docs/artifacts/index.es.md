@@ -10,7 +10,10 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 |---|---|---|
 | ¿Qué directiva pudo distribuir un script de inicio a este equipo? | [Estado de las directivas en el Registro](group-policy.md#registry) | [Archivos de directiva de grupo](group-policy.md#files), [Prefetch](prefetch.md) |
 | ¿Qué líneas de comandos de PowerShell se guardaron? | [Historial de PowerShell](powershell-history.md) | Registros de eventos de PowerShell, telemetría de procesos, Prefetch |
+| ¿Qué ejecutó una sesión de PowerShell y qué mostró? | [Transcripciones de PowerShell](powershell-transcripts.md) | [Historial de PowerShell](powershell-history.md), registros de eventos de PowerShell, telemetría de procesos |
+| ¿Qué se tecleó en Git Bash, en una distribución de WSL o en los prompts de Python y Node.js? | [Historial de shells Unix y REPL](shell-history.md) | [Historial de PowerShell](powershell-history.md), eventos de creación de procesos, [Prefetch](prefetch.md), `$MFT` y Diario USN |
 | ¿Se ejecutó este ejecutable? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), registros de eventos |
+| ¿Cuándo inició un usuario un programa por última vez en Windows 11, y se cerró de forma inesperada? | [Registros del Asistente para la compatibilidad de programas](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | ¿Estuvo presente alguna vez este archivo? | [Amcache](amcache.md), [$MFT](mft.md) | [Diario USN](usn-journal.md), [$I30](i30.md), [Índice de Windows Search](windows-search.md), ShimCache |
 | ¿Qué archivos, correos electrónicos y páginas había en este equipo, y qué decía un documento? | [Índice de Windows Search](windows-search.md) | [$MFT](mft.md), [Diario USN](usn-journal.md), [Outlook](outlook.md), [Navegadores web](browser.md) |
 | ¿Cuándo se creó, renombró o eliminó un archivo? | [Diario USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), cuarentena de Defender |
@@ -22,12 +25,16 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué programas y archivos abrió un usuario y cuánto tiempo se usaron los programas? | [Escala de tiempo de Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | ¿Transfirió un programa una gran cantidad de datos? | [SRUM](srum.md) | Telemetría de cortafuegos, proxy, DNS, paquetes o EDR |
 | ¿Qué sitios web visitó un usuario y qué descargó? | [Navegadores web](browser.md), [Internet Explorer y Edge heredado](webcache.md) | Registros de proxy y DNS, `$MFT` y Diario USN, Defender, SRUM |
+| ¿Qué descargaron `certutil` o Windows por URL, y sigue el archivo en la caché? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de creación de procesos, registros de proxy y DNS, `$MFT` y Diario USN |
 | ¿Con quién intercambió correos electrónicos un usuario y qué se adjuntó? | [Outlook](outlook.md) | Registros de servidores y pasarelas de correo, `$MFT` y Diario USN, Defender, LNK y Jump Lists |
 | ¿Qué clientes y cuentas usaron este servidor, y en qué días? | [Registro de acceso de usuarios (UAL)](ual.md) | Registros de eventos Security, registros de SMB y RDP, registros del cortafuegos |
+| ¿Quién se conectó con AnyDesk, TeamViewer, Splashtop, RustDesk, Atera o ScreenConnect, desde dónde y qué transfirió o ejecutó? | [Registros de herramientas de acceso remoto](remote-access-logs.md) | Eventos de creación de servicios e inicio de sesión, [Prefetch](prefetch.md), [Amcache](amcache.md), registros del cortafuegos y del proxy |
 | ¿Qué vio un usuario en los equipos a los que accedió con Escritorio remoto? | [Caché de mapas de bits de RDP](rdp-cache.md) | [Acceso remoto (lado del usuario)](remote-access.md), [Jump Lists](jump-lists.md), los eventos de inicio de sesión de los equipos remotos y [UAL](ual.md) |
 | ¿Distribuyó un GPO tareas, scripts o administradores a muchos equipos, y a cuáles? | [Directivas de grupo en Active Directory](group-policy-ad.md) | Los registros de eventos de directiva de grupo de los equipos, [Caché del Programador de tareas](taskcache.md), [Servicios](services.md), [SAM](sam.md) |
 | ¿Se configuró persistencia? | [Servicios](services.md), [TaskCache](taskcache.md), [Registro](registry.md) | Registros de eventos, Prefetch, `$MFT` |
+| ¿Qué tareas programadas están registradas, qué ejecutan, con qué cuenta y cuándo se inician? ¿Cuándo se ejecutó por última vez una tarea `.job`? | [Archivos de tareas programadas](scheduled-tasks.md) | [TaskCache](taskcache.md), registros de eventos del Programador de tareas y de Security, [Prefetch](prefetch.md) |
 | ¿Qué detectó Defender y qué hizo al respecto? | [Historial de detecciones de Defender](defender-history.md) | [Cuarentena de Defender](defender-quarantine.md), registros de eventos |
+| ¿Qué programas analizó Defender y qué líneas de comandos y archivos notificó? | [Registros de protección de Defender](defender-logs.md) | [Historial de detecciones de Defender](defender-history.md), [Prefetch](prefetch.md), registros de eventos |
 | ¿Qué eliminó Defender? | [Cuarentena de Defender](defender-quarantine.md) | Registros de eventos, `$MFT`, Diario USN |
 | ¿Se añadieron o modificaron cuentas locales? | [SAM](sam.md) | Registros de eventos Security e historial de transacciones del Registro |
 

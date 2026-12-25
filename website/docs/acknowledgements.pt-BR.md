@@ -74,6 +74,9 @@ cada projeto para conhecer sua licença.
 - O **wddh-parser**, da Orange Cyberdefense, descreveu o formato do histórico de detecções do Defender, e suas amostras
   vêm com os valores que o WMI informou para elas. O analisador `windefender_history` do Plaso e o artefato
   `Windows.Applications.DefenderHistory` do Velociraptor serviram de referências independentes.
+- O **mplog_parser**, da Intrinsec, foi a referência para os logs de proteção do Defender, junto com as
+  descrições das entradas feitas pela **CrowdStrike** e pelo **artefacts.help**; o DFIR Artifact Museum
+  forneceu logs públicos.
 - O **Plaso**, o **Chainsaw** e o **Velociraptor** forneceram comparações de analisadores, evidências
   de teste ou comportamento de referência orientado à coleta para vários artefatos.
 - O **Hindsight**, da Obsidian Forensics, e as definições do **SQLiteHunter**, da Velocidex, serviram de
@@ -82,8 +85,29 @@ cada projeto para conhecer sua licença.
   ActivitiesCache e o plugin activitiescache do **dissect.target** serviram de referência para o banco de dados
   da Linha do tempo do Windows, com o Plaso e o dissect.database como leituras independentes; o DFIR Artifact
   Museum forneceu seus bancos de dados de teste públicos.
-- O **rifiuti2**, de Abel Cheung, serviu de referência para os arquivos `$I` e o INFO2 da Lixeira, junto com a
-  documentação **dtformats** da libyal sobre os dois formatos.
+- O **CryptnetURLCacheParser** de AbdulRhman Alfaifi e a documentação da Microsoft sobre as estruturas do cache
+  de URLs em `wincrypt.h` serviram de referência para o CryptnetUrlCache.
+- O artigo de Andrew Rathbun no AboutDFIR e o **PCAParser** dele, a pesquisa da **Sygnia** e os analisadores de
+  PCA do **Plaso** serviram de referência para os logs do Assistente de Compatibilidade de Programas; o DFIR
+  Artifact Museum forneceu arquivos públicos.
+- O analisador de transcrições do PowerShell do **Plaso** e as transcrições de teste dele em inglês e em alemão
+  serviram de referência para as transcrições do PowerShell, junto com o código-fonte do PowerShell que as grava.
+- Os analisadores de histórico de bash, zsh e fish do **Plaso** e os arquivos de teste deles serviram de referência
+  para os históricos de shell, junto com o código-fonte do bash, zsh, fish, ksh93, CPython, libedit e Node.js, que
+  os gravam e leem.
+- O esquema do Agendador de Tarefas da Microsoft serviu de referência para os arquivos de tarefas agendadas; o DFIR
+  Artifact Museum forneceu arquivos de tarefas públicos do Windows 10 e do Windows Server 2022. O formato de arquivo
+  .JOB do [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  da Microsoft serviu de referência para os arquivos `.job` do Agendador de Tarefas 1.0, com o analisador `winjob` do
+  **Plaso** como segunda referência; o arquivo de teste `wintask.job` do Plaso está nos testes do Juntei.
+- O **rifiuti2**, de Abel Cheung, serviu de referência para os arquivos `$I` da Lixeira, junto com a
+  documentação **dtformats** da libyal sobre o formato.
+- O **DLEAPP**, de Alexis Brignoni, forneceu logs de laboratório do AnyDesk com os resultados esperados e com as
+  codificações e os relógios medidos. Os analisadores de TeamViewer e os arquivos de teste do **Plaso**, o artigo
+  *Legitimate RATs* da Synacktiv, com os trechos dos logs do seu laboratório no DFIR Artifact Museum, e os plugins
+  de acesso remoto do **dissect.target** da Fox-IT serviram de referência para os logs do AnyDesk, TeamViewer,
+  Splashtop e RustDesk. A análise do JPCERT/CC e da Trend Micro apresentada no JSAC 2023 sobre ferramentas
+  legítimas abusadas em ataques de ransomware mostrou o log de comandos do Atera em um computador japonês.
 - O **bmc-tools** da ANSSI e seu boletim do CERT-FR sobre o formato, o **RdpCacheStitcher** do BSI, o artefato
   RDPCache do **Velociraptor** e o plugin de cache RDP do **dissect.target** serviram de referência para os caches
   de bitmaps do RDP, junto com o cache persistente de bitmaps e o decodificador de RLE intercalado do **FreeRDP**.

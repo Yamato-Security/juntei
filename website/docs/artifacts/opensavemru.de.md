@@ -10,11 +10,9 @@ Wenn ein Programm den allgemeinen Dialog „Öffnen“ oder „Speichern unter�
 - **welches Programm den Dialog verwendet hat und in welchem Ordner er sich befand:** `LastVisitedPidlMRU` (und
   `LastVisitedPidlMRULegacy` für Programme, die die älteren Dialoge verwenden);
 - **Programme, die den Dialog angezeigt haben:** `CIDSizeMRU` (die Größe des Dialogs pro Programm) und
-  `FirstFolder` (der Pfad eines Programms und ein Ordner);
-- unter Windows 2000 und XP `OpenSaveMRU` (Pfade pro Erweiterung) und `LastVisitedMRU` (Programme und
-  ihre Ordner als Pfade).
+  `FirstFolder` (der Pfad eines Programms und ein Ordner).
 
-Seit Windows Vista sind die Dateien und Ordner Shell-Item-Listen, also dieselben Strukturen wie das Ziel einer
+Die Dateien und Ordner sind Shell-Item-Listen, also dieselben Strukturen wie das Ziel einer
 Verknüpfung: Jedes Element ist ein Teil des Pfads (Dieser PC, ein Laufwerk, ein Ordner, die Datei), und
 ein Datei- oder Ordnerelement kann eigene Zeitstempel und eine NTFS-Dateireferenz enthalten.
 
@@ -33,8 +31,6 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\ComDlg32\
   LastVisitedPidlMRULegacy      the same
   CIDSizeMRU                    program name
   FirstFolder                   program path, then a folder path
-  OpenSaveMRU\<extension>       paths, MRUList order (2000 and XP)
-  LastVisitedMRU                program name, then a folder path (2000 and XP)
 ```
 
 Sichern Sie `NTUSER.DAT` mit seinen Transaktionsprotokollen für jedes Profil.
@@ -96,10 +92,10 @@ Datei jedes Hives (den ersten Eintrag von `*`) auf.
 | Feld | Interpretation |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Host, der Profilinhaber (aus dem Pfad oder den Shell-Ordnern), die SID aus der `ProfileList` des Systems und der Hive. |
-| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU`, `FirstFolder`, `OpenSaveMRU` oder `LastVisitedMRU`. |
+| `List` | `OpenSavePidlMRU`, `LastVisitedPidlMRU`, `LastVisitedPidlMRULegacy`, `CIDSizeMRU` oder `FirstFolder`. |
 | `Extension` | Der Unterschlüssel der Erweiterung (`docx`, `*`); leer bei den übrigen Listen. |
 | `MRU-Position`, `IsMostRecent` | Die Position in der Liste des Schlüssels (0 ist der neueste); leer, wenn die Liste den Wert nicht nennt. |
-| `ValueName` | Die Nummer (`MRUListEx`) oder der Buchstabe (`MRUList`) des Werts. |
+| `ValueName` | Die Nummer (`MRUListEx`) des Werts. |
 | `Program` | Das Programm, das den Dialog angezeigt hat. |
 | `Path` | Die Datei oder der Ordner: die verbundenen Namen der Shell-Items oder der als Text gespeicherte Pfad. |
 | `ItemType` | Der Typ des letzten Shell-Items: `file`, `directory`, `root_folder`, `volume`, `network_location`, `property_view`, `unknown`, … |

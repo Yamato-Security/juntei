@@ -38,7 +38,9 @@ Werkzeuge. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 
 | Befehl | Eingabeartefakt | Ausführlicher Leitfaden |
 |---|---|---|
+| `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` und `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender-Erkennungsverlauf](../artifacts/defender-history.md) |
+| `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender-Schutzprotokolle](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender-Quarantäneverzeichnis oder -eintrag | [Defender-Quarantäne](../artifacts/defender-quarantine.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Gruppenrichtliniendateien](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
@@ -46,9 +48,14 @@ Werkzeuge. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 | `parse-file lnk` | `*.lnk` | [LNK-Verknüpfungen](../artifacts/lnk.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell-Verlauf](../artifacts/powershell-history.md) |
+| `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell-Transkripte](../artifacts/powershell-transcripts.md) |
+| `parse-file pca` | `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt` | [Protokolle des Programmkompatibilitäts-Assistenten](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [RDP-Bitmap-Cache](../artifacts/rdp-cache.md) |
-| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Papierkorb](../artifacts/recycle-bin.md) |
+| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*` | [Papierkorb](../artifacts/recycle-bin.md) |
+| `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk-Protokolle, `log.txt` von Atera, `user.config` von ScreenConnect | [Protokolle von Fernzugriffstools](../artifacts/remote-access-logs.md) |
+| `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, exportiertes Aufgaben-XML | [Dateien geplanter Aufgaben](../artifacts/scheduled-tasks.md) |
+| `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix-Shell- und REPL-Verlauf](../artifacts/shell-history.md) |
 
 ## [NTFS-Befehle](filesystem.md) { #ntfs-commands }
 
@@ -77,7 +84,7 @@ Werkzeuge. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 | `parse-registry app-history` | `NTUSER.DAT` | [Anwendungsverlauf](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [Listen zuletzt verwendeter Elemente (MRU)](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (mit `SAM`, `SOFTWARE` für Benutzernamen) | [BAM / DAM](../artifacts/bam.md) |
-| `parse-registry muicache` | `UsrClass.dat` (`NTUSER.DAT` unter Windows XP) | [MuiCache](../artifacts/muicache.md) |
+| `parse-registry muicache` | `UsrClass.dat` | [MuiCache](../artifacts/muicache.md) |
 | `parse-registry installed-programs` | `SOFTWARE`, `NTUSER.DAT` | [Installierte Programme](../artifacts/installed-programs.md) |
 | `parse-registry open-save-mru` | `NTUSER.DAT` | [Dialoge zum Öffnen und Speichern unter](../artifacts/opensavemru.md) |
 | `parse-registry persistence` | `SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat` | [Registry-Autostarts](../artifacts/persistence.md) |

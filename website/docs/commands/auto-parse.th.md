@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 โหมด `--image-layout auto` ถือว่าเป็นดิสก์เมื่อพบ `Windows` ที่รากของโวลุ่มและไม่พบเครื่องหมายของชุดข้อมูลที่เก็บรวบรวม สำหรับชุดข้อมูลเชิงตรรกะ รวมถึงชุดที่แตกไว้ที่ราก ให้ใช้ `--image-layout collection` เพื่ออ่านเฉพาะดัชนีที่ส่งออกมาแล้ว ส่วน `--image-layout disk` อ่านดัชนีของดิสก์โดยตรง โดยเส้นทางต้นทางลงท้ายด้วย `:$INDEX_ALLOCATION:$I30`
 
-พาร์เซอร์ต้องใช้พาธ Juntei จึงคัดลอกไฟล์ที่พาร์เซอร์อ่านไปยังพื้นที่ชั่วคราวส่วนตัวด้วยบัฟเฟอร์จำกัด ได้แก่ ไฮฟ์รีจิสทรีและล็อกธุรกรรม ไฟล์เมทาดาทา NTFS ฐานข้อมูล ไฟล์ Prefetch ช็อตคัต Jump List ไฟล์ Outlook ไฟล์ประวัติ PSReadLine ไฟล์ดัชนีของถังรีไซเคิล แคชบิตแมปของ RDP ไฟล์ประวัติการตรวจจับของ Defender และโฟลเดอร์กักกันของ Defender ล็อกธุรกรรมและไฟล์เช็กพอยต์ที่อยู่ข้างฐานข้อมูล ESE จะถูกคัดลอกไปพร้อมกับฐานข้อมูล เพื่อให้ฐานข้อมูลที่อยู่ในสถานะ dirty ถูกอ่านโดยเล่นซ้ำล็อกแล้ว (ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)) ไฟล์อื่นทั้งหมดจะเป็นไฟล์แทนที่ว่างที่คงเวลาแก้ไขเดิมไว้ ไดเรกทอรีและพาธจึงดูเหมือนบนดิสก์ persistence-hunter จะอ่านเนื้อหาของไฟล์แทนที่จากอิมเมจเฉพาะเมื่อจำเป็น เช่น ไฟล์ปฏิบัติการที่รายการ persistence อ้างถึง **ต้องมีพื้นที่สำหรับไฟล์ที่คัดลอก** นอกเหนือจากผลลัพธ์ หากรองรับจะเขียนพื้นที่ศูนย์เป็นพื้นที่ sparse โดยรักษาชื่อ โครงสร้าง ฮาร์ดลิงก์ และเวลาแก้ไข เวลาแหล่งข้อมูล LNK และ Jump List มาจากสแนปช็อตเมทาดาทา NTFS เดิม ไม่ใช่สำเนาชั่วคราว เมื่อจบตามปกติรวมถึงกรณีพาร์เซอร์ผิดพลาดจะลบสำเนา แต่การบังคับหยุดอาจทิ้งไฟล์ไว้ ต้นฉบับอ่านอย่างเดียวและใช้ล็อก VHDX ที่ค้างในหน่วยความจำเท่านั้น
+พาร์เซอร์ต้องใช้พาธ Juntei จึงคัดลอกไฟล์ที่พาร์เซอร์อ่านไปยังพื้นที่ชั่วคราวส่วนตัวด้วยบัฟเฟอร์จำกัด ได้แก่ ไฮฟ์รีจิสทรีและล็อกธุรกรรม ไฟล์เมทาดาทา NTFS ฐานข้อมูล ไฟล์ Prefetch ช็อตคัต Jump List ไฟล์ Outlook ไฟล์ประวัติ PSReadLine ไฟล์ดัชนีของถังรีไซเคิล แคชบิตแมปของ RDP ล็อกของเครื่องมือเข้าถึงระยะไกล ไฟล์ประวัติการตรวจจับของ Defender และโฟลเดอร์กักกันของ Defender ล็อกธุรกรรมและไฟล์เช็กพอยต์ที่อยู่ข้างฐานข้อมูล ESE จะถูกคัดลอกไปพร้อมกับฐานข้อมูล เพื่อให้ฐานข้อมูลที่อยู่ในสถานะ dirty ถูกอ่านโดยเล่นซ้ำล็อกแล้ว (ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)) ไฟล์อื่นทั้งหมดจะเป็นไฟล์แทนที่ว่างที่คงเวลาแก้ไขเดิมไว้ ไดเรกทอรีและพาธจึงดูเหมือนบนดิสก์ persistence-hunter จะอ่านเนื้อหาของไฟล์แทนที่จากอิมเมจเฉพาะเมื่อจำเป็น เช่น ไฟล์ปฏิบัติการที่รายการ persistence อ้างถึง **ต้องมีพื้นที่สำหรับไฟล์ที่คัดลอก** นอกเหนือจากผลลัพธ์ หากรองรับจะเขียนพื้นที่ศูนย์เป็นพื้นที่ sparse โดยรักษาชื่อ โครงสร้าง ฮาร์ดลิงก์ และเวลาแก้ไข เวลาแหล่งข้อมูล LNK และ Jump List มาจากสแนปช็อตเมทาดาทา NTFS เดิม ไม่ใช่สำเนาชั่วคราว เมื่อจบตามปกติรวมถึงกรณีพาร์เซอร์ผิดพลาดจะลบสำเนา แต่การบังคับหยุดอาจทิ้งไฟล์ไว้ ต้นฉบับอ่านอย่างเดียวและใช้ล็อก VHDX ที่ค้างในหน่วยความจำเท่านั้น
 
 การค้นหาโฮสต์ CSV/JSON/JSONL และ `-j` ใช้ขั้นตอนปกติ `Image` ใน `manifest.json` ระบุอิมเมจต้นฉบับ ส่วน `EvidenceRoot` ระบุพาธสัมพัทธ์ภายใน ข้อผิดพลาดการอ่านและชื่อไม่ปลอดภัยอยู่ใน `ImageErrors` และแถวล้มเหลวของ `manifest.csv` จะเก็บผลที่อ่านได้และคืนรหัส 1 หากอินพุตไม่สมบูรณ์ ไม่เปลี่ยนชื่ออันตรายหรือกำกวม และนอกจากดัชนีไดเรกทอรีที่กล่าวไว้ข้างต้นแล้ว จะไม่แยกสตรีม NTFS ที่มีชื่อ เช่น alternate data stream `Zone.Identifier` อาร์ติแฟกต์ที่รวบรวมเป็นไฟล์ปกติยังใช้ได้
 
@@ -186,7 +186,11 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - ทางลัด LNK
 - Jump Lists
 - ถังรีไซเคิล: พาธเดิม ขนาด เวลาที่ลบ และผู้ใช้ของรายการที่ถูกลบ
+- ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`): action บัญชีที่ใช้รัน ทริกเกอร์
+  การตั้งค่า และรายละเอียดการลงทะเบียนของแต่ละงาน และการทำงานครั้งล่าสุดของไฟล์ `.job`
 - แคชบิตแมปของ RDP: ไทล์ของหน้าจอระยะไกลที่ผู้ใช้เห็น พร้อมภาพคอลลาจของแคชแต่ละไฟล์
+- ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect: การเชื่อมต่อ คำขอเซสชัน
+  ID และที่อยู่ระยะไกล การยืนยันตัวตน การถ่ายโอนไฟล์ คำสั่ง และการสิ้นสุดเซสชัน
 - ShimCache
 - Persistence Hunter (การตรวจสอบการคงอยู่ข้ามแหล่งข้อมูล 131 รายการพร้อมโปรไฟล์ allow/block)
 - ประวัติการตรวจจับของ Defender: การตรวจจับทุกครั้งพร้อมสถานะ ผู้ใช้ โปรเซส และทรัพยากร
@@ -309,6 +313,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -322,6 +328,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -334,7 +342,9 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── Registry-Services.csv
 │   │   ├── Registry-Services-logs.txt
 │   │   ├── Registry-TaskCache.csv
-│   │   └── Registry-TaskCache-logs.txt
+│   │   ├── Registry-TaskCache-logs.txt
+│   │   ├── ScheduledTasks.csv
+│   │   └── ScheduledTasks-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -350,6 +360,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── Prefetch-logs.txt
 │   │   ├── PrefetchTimeline.csv
 │   │   ├── PrefetchTimeline-logs.txt
+│   │   ├── PCA.csv
+│   │   ├── PCA-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -362,12 +374,18 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── Registry-SecuritySettings-logs.txt
 │   │   ├── DefenderHistory.csv
 │   │   ├── DefenderHistory-logs.txt
+│   │   ├── DefenderLogs.csv
+│   │   ├── DefenderLogs-logs.txt
 │   │   ├── DefenderQuarantine.csv
 │   │   ├── DefenderQuarantine-logs.txt
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -396,13 +414,13 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `FileAndFolderOpening` | Jump Lists, ทางลัด LNK, Microsoft Office, รายการ MRU, กล่องโต้ตอบ Open และ Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, ดัชนี Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM |
-| `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); รวมถึงนโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller |
-| `Persistence` | การกำหนดค่าบูต (BCD), การเริ่มอัตโนมัติผ่านรีจิสทรี, บริการ, TaskCache |
+| `NetworkActivity` | แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM |
+| `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); รวมถึงนโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller |
+| `Persistence` | การกำหนดค่าบูต (BCD), การเริ่มอัตโนมัติผ่านรีจิสทรี, บริการ, TaskCache, ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`) |
 | `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
 | `Registry` | คีย์และค่าของไฮฟ์ทั่วไป รวมถึงเรคคอร์ดที่กู้คืน |
 | `SecurityProducts` | ประวัติการตรวจจับของ Defender; เมทาดาทาการกักกันของ Defender และเนื้อหาที่แยกออกมา (ไม่บังคับ); การตั้งค่าความปลอดภัย (Defender, UAC, การป้องกันข้อมูลรับรอง, RDP, ไฟร์วอลล์, การบันทึก) |
-| `ShellHistory` | ประวัติคำสั่ง PowerShell PSReadLine เวลาแก้ไขไฟล์เป็นเมทาดาทา ไม่มีเวลาที่คำสั่งทำงาน |
+| `ShellHistory` | ประวัติคำสั่ง PowerShell PSReadLine (เวลาแก้ไขไฟล์เป็นเมทาดาทา ไม่มีเวลาที่คำสั่งทำงาน) และประวัติของเชลล์ Unix (Git Bash และ WSL) และของพรอมต์ Python และ Node.js |
 | `SystemInformation` | ชื่อ เวอร์ชัน Windows เขตเวลา การปิดเครื่องครั้งล่าสุด โปรไฟล์ SID และนโยบายการตรวจสอบ; พลังงาน/ความจุ, identity map และ provider ที่ไม่รู้จักของ SRUM |
 
 หมวดหมู่ช่วยจัดระเบียบการตรวจสอบ แต่ไม่ใช่หลักฐานของกิจกรรมใดกิจกรรมหนึ่ง ตัวอย่างเช่น
@@ -418,8 +436,12 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 
 ชื่อไฟล์ CSV เริ่มต้นได้แก่ `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PCA.csv`,
+`CryptnetUrlCache.csv`,
+`ShellHistory.csv`,
+`ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` และ
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` และ
 `ActivitiesCache.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` และ `Registry-SystemInfo.csv`
 คีย์และค่าของไฮฟ์ทั่วไปอยู่ใน `Registry-Dump.csv` ตาราง Amcache ได้แก่
@@ -590,7 +612,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## การใช้งาน { #usage }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -674,3 +696,17 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ค้นหาไฟล์ `<Host>_history.txt` ที่อยู่ในโฟลเดอร์ `PSReadLine` โดยตรงแบบเรียกซ้ำ และคัดลอกระหว่างเตรียมไฟล์จาก VHDX/E01 ไฟล์ที่มีส่วนท้ายเหมือนกันแต่อยู่นอกโฟลเดอร์นี้จะไม่รวมอยู่ด้วย สำหรับสำเนาที่เปลี่ยนชื่อหรืออยู่ในตำแหน่งกำหนดเอง ให้แยกวิเคราะห์อย่างชัดเจนด้วย `parse-file powershell-history -f <FILE>`
 
 บันทึกผลเป็น `ShellHistory/PowerShellHistory.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) พร้อมรายการในแมนนิเฟสต์และล็อกพาร์เซอร์ตามปกติ `FileLastWriteTime` คือเวลาแก้ไขไฟล์ต้นทาง รวมถึงเมทาดาทาอิมเมจเดิม ไม่ใช่เวลาที่คำสั่งทำงาน `auto-parse -Z` เปลี่ยนออฟเซ็ตที่แสดงพร้อมกับเวลาเอาต์พุตอื่น ส่วนพาร์เซอร์เดี่ยวไม่มีตัวเลือก `-Z` ไทม์ไลน์ `-j` แบบรวมจะมีแถวประวัติด้วย แถวเหล่านี้ไม่มีเวลา `super-timeline` จึงไม่สร้างเหตุการณ์จากแถวเหล่านี้ และนับเป็นระเบียนที่ไม่มีเวลา ดู [ประวัติ PowerShell](../artifacts/powershell-history.md)
+
+## ทรานสคริปต์ PowerShell { #powershell-transcripts }
+
+ค้นหาไฟล์ที่ชื่อ `PowerShell_transcript.*.txt` ในทุกโฟลเดอร์ และคัดลอกระหว่างเตรียมไฟล์จาก VHDX/E01 บันทึกผลเป็น `ShellHistory/PowerShellTranscripts.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) เวลาเป็นเวลาท้องถิ่นของคอมพิวเตอร์ที่ไม่มีออฟเซ็ต `-Z` จึงคงเวลาไว้ตามที่เขียน และ `super-timeline` ต้องใช้ `--assume-offset` เพื่อจัดวางเวลาเหล่านี้ในไทม์ไลน์ คำสั่งที่ไม่มีเวลาเริ่มจะอยู่ในผลการพาร์สเท่านั้น ดู [ทรานสคริปต์ PowerShell](../artifacts/powershell-transcripts.md)
+
+## ประวัติเชลล์ Unix และ REPL { #unix-shell-and-repl-histories }
+
+ค้นหา `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`,
+`.python_history` และ `.node_repl_history` ในโปรไฟล์ผู้ใช้ โปรไฟล์บริการ และโปรไฟล์ระบบ รวมถึงในโฟลเดอร์โฮม
+ของดิสทริบิวชัน WSL (`rootfs\home\<user>` และ `rootfs\root` รวมถึง `lxss\home\<user>` และ `lxss\root`
+ของ WSL รุ่นแรก) และคัดลอกระหว่างเตรียมไฟล์จาก VHDX/E01 ไฟล์ชื่อเดียวกันในโฟลเดอร์อื่นจะไม่รวมอยู่ด้วย
+บันทึกผลเป็น `ShellHistory/ShellHistory.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) เวลาเป็น UTC `-Z`
+จึงแสดงเวลาตามออฟเซ็ตที่ระบุ และ `super-timeline` สร้างหนึ่งเหตุการณ์จากแต่ละรายการที่มีเวลา รายการส่วนใหญ่
+ไม่มีเวลาและจะอยู่ในผลการพาร์สเท่านั้น ดู [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md)

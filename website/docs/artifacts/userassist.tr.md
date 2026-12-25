@@ -31,8 +31,8 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\UserAssist\{GUID}\Count
 |---|---|
 | `{CEBFF5CD-ACE2-4F4F-9178-9926F41749EA}` | Programlar (`executable`), Windows 7 ve sonrası |
 | `{F4E57C4B-2036-45F0-A9AB-443BCFE33D9F}` | Kısayollar (`shortcut`), Windows 7 ve sonrası |
-| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programlar ve kısayollar (`active_desktop`), Windows 2000'den Vista'ya |
-| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet araç çubuğu (`internet_toolbar`), Windows 2000'den Vista'ya |
+| `{75048700-EF1F-11D0-9888-006097DEACF9}` | Programlar ve kısayollar (`active_desktop`), Windows Vista |
+| `{5E6AB780-7743-11CF-A12B-00AA004AE837}` | Internet araç çubuğu (`internet_toolbar`), Windows Vista |
 
 Diğer GUID'ler `other` olarak raporlanır. Her profil için `NTUSER.DAT` dosyasını işlem günlükleriyle
 birlikte ve kullanıcının SID'sini veren sistemin `SOFTWARE` kovanını toplayın.
@@ -43,7 +43,7 @@ birlikte ve kullanıcının SID'sini veren sistemin `SOFTWARE` kovanını toplay
   (Getting Started, Calculator, Paint, Sticky Notes, …) başlar. Bunların çalıştırma sayıları 14'ten geriye
   doğru sayar ve hepsi, profilin oluşturulduğu zamana yakın tek bir son çalıştırma zamanını paylaşır.
   Bunlar kullanıcı etkinliği değildir.
-- **Sürüm 3, 5'ten saymaya başlar** (Windows 2000'den Vista'ya). Saklanan sayı 5'ten başlar, bu nedenle
+- **Sürüm 3, 5'ten saymaya başlar** (Windows Vista). Saklanan sayı 5'ten başlar, bu nedenle
   ondan 5 çıkarılır. 5'in altındaki bir saklanan sayı `Problems` içinde raporlanır.
 - **Yollar bilinen klasörün varsayılan yolunu kullanır** (`%windir%\system32`, `%ProgramFiles%`,
   `%APPDATA%\…`). Başka bir yere yönlendirilmiş bir klasör yine de varsayılanını gösterir. Uygulama

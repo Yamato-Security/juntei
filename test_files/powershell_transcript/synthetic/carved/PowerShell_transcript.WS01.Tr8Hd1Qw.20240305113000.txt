@@ -1,0 +1,7 @@
+﻿Ping statistics for 192.0.2.10:
+    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
+PS C:\Users\alice> Remove-Item C:\Windows\Temp\a.ps1
+**********************
+Windows PowerShell transcript end
+End time: 20240305120001
+**********************

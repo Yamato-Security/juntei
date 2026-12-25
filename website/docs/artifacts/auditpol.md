@@ -3,8 +3,7 @@
 ## What it is
 
 The audit policy says which security events Windows logs to the Security event log. It is set
-per subcategory on Windows Vista and later (59 on Windows 10 and 11), and per category on
-Windows XP and Server 2003. Each one logs successes, failures, both, or nothing.
+per subcategory (59 on Windows 10 and 11). Each one logs successes, failures, both, or nothing.
 
 LSA keeps the policy in force in the `SECURITY` hive, whether it came from `auditpol`, local
 security policy or Group Policy.
@@ -23,10 +22,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista and later keep a 12-byte header, then one setting per subcategory, category by
 category, then how many subcategories each category has. Versions differ only in those counts:
 each adds subcategories at the end of a category (56 on the Windows 8.x and Server 2012 R2 hives
-read, 59 on Windows 10, 11 and Server 2022). Windows XP and Server 2003 keep whether auditing is
-on (one byte, then padding Windows doesn't clear) and nine category settings. That layout was
-checked on the public Windows XP image of NIST's CFReDS Hacking Case, which audits nothing; the
-values of its category settings follow Microsoft's documentation.
+read, 59 on Windows 10, 11 and Server 2022). A value with one setting per category, the layout of
+Windows before Vista, is not decoded: Juntei writes one record with its bytes in `DataRaw` and the
+unsupported layout in `Problems`.
 
 Collect `SECURITY` with its transaction logs, and the system's `SYSTEM` hive, which names the
 host.
@@ -55,8 +53,6 @@ host.
 - **Subcategories versus categories.** On Windows Vista and later, the subcategories are what
   Windows uses (unless the `SCENoApplyLegacyAuditPolicy` security option is off and a legacy
   category policy overrides them).
-- **Windows XP and 2003:** with auditing off (`AuditingEnabled` False), no category is audited,
-  whatever its setting.
 - **Events:** `Events` lists the main events of each subcategory, from Microsoft's documentation
   of the advanced audit policy settings. These are what an investigation usually looks for, not
   every event the subcategory logs.
@@ -92,17 +88,16 @@ disabled in the captured policy; this does not establish the policy during earli
 | Field | Interpretation |
 |---|---|
 | `Host`, `SourcePath` | Host (from the system's `SYSTEM` hive), and the `SECURITY` hive. |
-| `Layout` | `subcategories` (Windows Vista and later) or `categories` (XP and 2003); empty when the value doesn't decode. |
+| `Layout` | `subcategories`; empty when the value doesn't decode. |
 | `Category`, `Subcategory` | As `auditpol` names them. |
 | `SubcategoryGUID`, `SubcategoryID` | The subcategory's GUID, and its message ID as event 4719 gives it (`%%12548`). |
 | `Setting` | `none`, `success`, `failure` or `success_and_failure`. |
 | `Success`, `Failure` | Whether successes and failures are logged. |
-| `AuditingEnabled` | Windows XP and 2003: whether auditing is on at all. |
 | `Events` | The subcategory's main event IDs. |
 | `KeyLastWrittenUTC` | `PolAdtEv`'s last write: about when the policy last changed. |
 | `DataRaw` | The value's bytes (hex), when it doesn't decode whole. |
 | `TransactionLogStatus`, `LogsApplied` | Registry recovery context. |
-| `Problems` | An unknown layout or size, counts that don't add up, and values past 3. |
+| `Problems` | An unknown or unsupported layout or size, counts that don't add up, and values past 3. |
 
 ## Investigation strategy
 

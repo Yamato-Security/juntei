@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 يتعرّف `--image-layout auto` على القرص بوجود مجلد `Windows` في الجذر وغياب علامات حاوية الجمع. للمجموعات المنطقية، بما فيها المفكوكة في الجذر مباشرة، يقرأ `--image-layout collection` الفهارس المصدّرة فقط. يقرأ `--image-layout disk` فهارس القرص الأصلية وينتهي مسار المصدر بـ `:$INDEX_ALLOCATION:$I30`.
 
-تحتاج المحللات إلى مسارات، لذلك ينسخ Juntei الملفات التي تقرؤها المحللات إلى مساحة مؤقتة خاصة بمخازن قراءة محدودة: خلايا السجل وسجلات معاملاتها، وملفات بيانات NTFS الوصفية، وقواعد البيانات، وملفات Prefetch، والاختصارات، وJump Lists، وملفات Outlook، وملفات سجل PSReadLine، وملفات الفهرس في سلة المحذوفات، وذاكرات التخزين المؤقت لصور RDP النقطية، وملفات سجل اكتشافات Defender، ومجلدات العزل في Defender. وتُنسخ سجلات المعاملات وملفات نقاط التحقق الموجودة بجانب قاعدة بيانات ESE معها، كي تُقرأ قاعدة البيانات غير المتسقة بعد إعادة تشغيل سجلاتها (راجع [إعادة تشغيل سجلات ESE](ese-recover.md)). يصبح كل ملف آخر عنصراً نائباً فارغاً يحتفظ بوقت تعديله الأصلي، فتبدو المجلدات والمسارات كما هي على القرص. لا يقرأ persistence-hunter محتوى العنصر النائب من الصورة إلا عند الحاجة، مثل ملف تنفيذي يشير إليه إدخال استمرارية. **وفّر مساحة للملفات المنسوخة** إضافة إلى النتائج. تُكتب مناطق الأصفار كفجوات حيثما أمكن. تُحفظ الأسماء والبنية والروابط الصلبة وأوقات التعديل. تأتي أوقات مصادر LNK وJump Lists من لقطة بيانات NTFS الأصلية لا من النسخ المؤقتة. يحذف الانتهاء الطبيعي، بما فيه أخطاء المحللات، النسخ؛ وقد يتركها الإنهاء القسري. المصدر للقراءة فقط وتُطبّق سجلات VHDX المعلقة في الذاكرة وحدها.
+تحتاج المحللات إلى مسارات، لذلك ينسخ Juntei الملفات التي تقرؤها المحللات إلى مساحة مؤقتة خاصة بمخازن قراءة محدودة: خلايا السجل وسجلات معاملاتها، وملفات بيانات NTFS الوصفية، وقواعد البيانات، وملفات Prefetch، والاختصارات، وJump Lists، وملفات Outlook، وملفات سجل PSReadLine، وملفات الفهرس في سلة المحذوفات، وذاكرات التخزين المؤقت لصور RDP النقطية، وسجلات أدوات الوصول عن بُعد، وملفات سجل اكتشافات Defender، ومجلدات العزل في Defender. وتُنسخ سجلات المعاملات وملفات نقاط التحقق الموجودة بجانب قاعدة بيانات ESE معها، كي تُقرأ قاعدة البيانات غير المتسقة بعد إعادة تشغيل سجلاتها (راجع [إعادة تشغيل سجلات ESE](ese-recover.md)). يصبح كل ملف آخر عنصراً نائباً فارغاً يحتفظ بوقت تعديله الأصلي، فتبدو المجلدات والمسارات كما هي على القرص. لا يقرأ persistence-hunter محتوى العنصر النائب من الصورة إلا عند الحاجة، مثل ملف تنفيذي يشير إليه إدخال استمرارية. **وفّر مساحة للملفات المنسوخة** إضافة إلى النتائج. تُكتب مناطق الأصفار كفجوات حيثما أمكن. تُحفظ الأسماء والبنية والروابط الصلبة وأوقات التعديل. تأتي أوقات مصادر LNK وJump Lists من لقطة بيانات NTFS الأصلية لا من النسخ المؤقتة. يحذف الانتهاء الطبيعي، بما فيه أخطاء المحللات، النسخ؛ وقد يتركها الإنهاء القسري. المصدر للقراءة فقط وتُطبّق سجلات VHDX المعلقة في الذاكرة وحدها.
 
 يستخدم اكتشاف الأجهزة وCSV/JSON/JSONL و`-j` مسار المعالجة المعتاد. يحدد `Image` في `manifest.json` الصورة الأصلية، ويحدد `EvidenceRoot` المسار النسبي داخلها. تُسجّل أخطاء القراءة والأسماء غير الآمنة في `ImageErrors` وصفوف الفشل في `manifest.csv`. تُحفظ النتائج المقروءة ويُرجع الإدخال غير المكتمل الرمز 1. لا تُعاد تسمية الأسماء الخطرة أو الملتبسة. باستثناء فهارس المجلدات الموضحة أعلاه، لا تُستخرج تدفقات NTFS المسماة مثل تدفق البيانات البديل `Zone.Identifier`؛ وتبقى الآثار المجموعة كملفات عادية متاحة.
 
@@ -185,8 +185,12 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - اختصارات LNK
 - Jump Lists
 - سلة المحذوفات: المسارات الأصلية للعناصر المحذوفة وأحجامها وأوقات حذفها ومستخدموها
+- ملفات المهام المجدولة (`Windows\System32\Tasks` و`Windows\Tasks\*.job`): إجراءات كل مهمة، والحساب الذي
+  تعمل به، ومشغّلاتها، وإعداداتها، وتفاصيل تسجيلها، وآخر تشغيل لملف `.job`
 - ذاكرات التخزين المؤقت لصور RDP النقطية: مربعات الشاشات البعيدة التي رآها المستخدم، مع صورة مجمّعة
   (collage) لكل ملف من ملفات ذاكرة التخزين المؤقت
+- سجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect: الاتصالات، وطلبات الجلسات،
+  والمعرّفات والعناوين البعيدة، والمصادقات، وعمليات نقل الملفات، والأوامر، ونهايات الجلسات
 - ShimCache
 - Persistence Hunter ‏(131 فحصًا للاستمرارية عبر المصادر مع ملفات تعريف السماح/الحظر)
 - سجل اكتشافات Defender: كل اكتشاف مع حالته ومستخدمه وعمليته وموارده، بما في ذلك التهديدات التي لم
@@ -308,6 +312,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -321,6 +327,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -333,7 +341,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── Registry-Services.csv
 │   │   ├── Registry-Services-logs.txt
 │   │   ├── Registry-TaskCache.csv
-│   │   └── Registry-TaskCache-logs.txt
+│   │   ├── Registry-TaskCache-logs.txt
+│   │   ├── ScheduledTasks.csv
+│   │   └── ScheduledTasks-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -349,6 +359,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── Prefetch-logs.txt
 │   │   ├── PrefetchTimeline.csv
 │   │   ├── PrefetchTimeline-logs.txt
+│   │   ├── PCA.csv
+│   │   ├── PCA-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -361,12 +373,18 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── Registry-SecuritySettings-logs.txt
 │   │   ├── DefenderHistory.csv
 │   │   ├── DefenderHistory-logs.txt
+│   │   ├── DefenderLogs.csv
+│   │   ├── DefenderLogs-logs.txt
 │   │   ├── DefenderQuarantine.csv
 │   │   ├── DefenderQuarantine-logs.txt
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -394,13 +412,13 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `FileAndFolderOpening` | Jump Lists، واختصارات LNK، وMicrosoft Office، وقوائم MRU، ومربعات حوار الفتح والحفظ باسم، وRecentDocs، وShellBags |
 | `FileExistence` | Amcache، سلة المحذوفات، ShimCache، فهرس Windows Search |
 | `FileSystem` | `$Boot`، `$I30`، `$LogFile`، `$MFT`، `$Secure:$SDS`، دفتر يومية USN |
-| `NetworkActivity` | ملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية |
-| `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال |
-| `Persistence` | تكوين الإقلاع (BCD)، والتشغيل التلقائي عبر سجل Windows، والخدمات، وTaskCache |
+| `NetworkActivity` | ذاكرة التخزين المؤقت لعناوين URL في CryptoAPI (تنزيلات `certutil -urlcache`، وقوائم CRL، واستجابات OCSP)؛ وملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية |
+| `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال |
+| `Persistence` | تكوين الإقلاع (BCD)، والتشغيل التلقائي عبر سجل Windows، والخدمات، وTaskCache، وملفات المهام المجدولة (`Windows\System32\Tasks` و`Windows\Tasks\*.job`) |
 | `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist، والمخطط الزمني لـ Windows ‏(`ActivitiesCache.db`) |
 | `Registry` | مفاتيح الخلايا وقيمها العامة، بما في ذلك السجلات المستعادة |
 | `SecurityProducts` | سجل اكتشافات Defender؛ والبيانات الوصفية لحجر Defender والمحتوى المستخرج الاختياري؛ وإعدادات الأمان (Defender، وUAC، وحماية بيانات الاعتماد، وRDP، وجدار الحماية، والتسجيل) |
-| `ShellHistory` | سجل أوامر PowerShell PSReadLine؛ وقت تعديل الملف بيانات وصفية، دون أوقات لتنفيذ الأوامر |
+| `ShellHistory` | سجل أوامر PowerShell PSReadLine؛ وقت تعديل الملف بيانات وصفية، دون أوقات لتنفيذ الأوامر؛ وسجلات أوامر صدفات Unix ‏(Git Bash وWSL) وموجّهات Python وNode.js |
 | `SystemInformation` | الأسماء، وإصدار Windows، والمنطقة الزمنية، وآخر إيقاف تشغيل، وملفات التعريف، ومعرّفات SID، ونهج التدقيق؛ وطاقة/سعة SRUM، وخرائط الهوية، والمزوّدات غير المعروفة |
 
 تساعد الفئات على تنظيم التحقيقات؛ لكنها ليست دليلًا على نشاط بعينه. فمثلًا،
@@ -416,9 +434,13 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 
 أسماء ملفات CSV الافتراضية هي `Registry-SAM.csv`، `LNK.csv`، `RecycleBin.csv`، `RdpCache.csv`، `Registry-RecentDocs.csv`، `Registry-ShimCache.csv`، `LogFile.csv`،
 `I30.csv`، `MFT.csv`، `UsnJournal.csv`، `Boot.csv`، `SecureSDS.csv`، `Registry-Networks.csv`، `Registry-Persistence.csv`، `Registry-Services.csv`، `Registry-TaskCache.csv`، `Registry-BCD.csv`،
+`PCA.csv`،
+`CryptnetUrlCache.csv`،
+`ShellHistory.csv`،
+`ScheduledTasks.csv`،
 `Registry-SecuritySettings.csv`،
-`PrefetchTimeline.csv`، `Prefetch.csv`، `Registry-UserAssist.csv`، `Registry-AppCompat.csv`، `Registry-Office.csv`، `Registry-FeatureUsage.csv`، `Registry-AppHistory.csv`، `Registry-MRU.csv`، `Registry-SystemInfo.csv`، `Registry-RemoteAccess.csv`، `Registry-OpenSaveMRU.csv`، `Registry-InstalledPrograms.csv`، `Registry-BAM.csv`، `Registry-MuiCache.csv`، `Registry-ShellBags.csv`، `Registry-USB.csv`، `Registry-SecuritySettings.csv`، `Registry-AuditPolicy.csv`، `Registry-Dump.csv`،
-`DefenderHistory.csv`، و`DefenderQuarantine.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
+`PrefetchTimeline.csv`، `Prefetch.csv`، `Registry-UserAssist.csv`، `Registry-AppCompat.csv`، `Registry-Office.csv`، `Registry-FeatureUsage.csv`، `Registry-AppHistory.csv`، `Registry-MRU.csv`، `Registry-SystemInfo.csv`، `Registry-RemoteAccess.csv`، `RemoteAccessLogs.csv`، `Registry-OpenSaveMRU.csv`، `Registry-InstalledPrograms.csv`، `Registry-BAM.csv`، `Registry-MuiCache.csv`، `Registry-ShellBags.csv`، `Registry-USB.csv`، `Registry-SecuritySettings.csv`، `Registry-AuditPolicy.csv`، `Registry-Dump.csv`،
+`DefenderHistory.csv`، و`DefenderLogs.csv`، و`DefenderQuarantine.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
 `Registry-ShimCache.csv` و`Registry-UserAssist.csv` و`Registry-BAM.csv` و`Registry-SystemInfo.csv`.
 وتوجد مفاتيح الخلايا وقيمها العامة في `Registry-Dump.csv`. وجداول Amcache هي
 `FileExistence/Registry-Amcache-Devices.csv` و`Registry-Amcache-Files.csv`
@@ -588,7 +610,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## الاستخدام { #usage }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -672,3 +694,11 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 تُكتشف ملفات `<Host>_history.txt` الموجودة مباشرةً داخل مجلد `PSReadLine` بالبحث المتكرر وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. تُستبعد الملفات ذات اللاحقة نفسها خارج ذلك المجلد؛ حلّل النسخ المعاد تسميتها أو الموجودة في مواقع مخصصة صراحةً باستخدام `parse-file powershell-history -f <FILE>`.
 
 تُحفظ النتائج باسم `ShellHistory/PowerShellHistory.csv` (أو `.json`/`.jsonl` للتنسيق المحدد)، مع إدخالات البيان وسجل المحلل المعتادة. `FileLastWriteTime` هو وقت تعديل الملف المصدر، بما في ذلك بيانات الصورة الأصلية، وليس وقت تنفيذ الأمر أبداً. يغيّر `auto-parse -Z` إزاحة عرضه مع بقية أوقات الناتج؛ ولا يملك المحلل المستقل خيار `-Z`. يتضمن الخط الزمني المدمج `-j` صفوف السجل. وليست لها أوقات، لذا لا ينشئ `super-timeline` منها أي أحداث ويحتسبها ضمن السجلات غير المحددة بوقت. انظر [سجل PowerShell](../artifacts/powershell-history.md).
+
+## نصوص جلسات PowerShell { #powershell-transcripts }
+
+تُكتشف الملفات المسماة `PowerShell_transcript.*.txt` في أي مجلد وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. تُحفظ النتائج باسم `ShellHistory/PowerShellTranscripts.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). والأوقات هي الوقت المحلي للحاسوب دون إزاحة، لذا يتركها `-Z` كما كُتبت، ويحتاج `super-timeline` إلى `--assume-offset` لوضعها على الخط الزمني. أما الأوامر التي لا وقت بدء لها فتبقى في النتائج المحللة فقط. انظر [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md).
+
+## سجلات أوامر صدفات Unix وREPL { #unix-shell-and-repl-histories }
+
+تُكتشف `.bash_history` و`.sh_history` و`.zsh_history` و`.zhistory` و`.local\share\fish\fish_history` و`.python_history` و`.node_repl_history` في ملفات تعريف المستخدمين والخدمات والنظام، وفي المجلدات الرئيسية لتوزيعات WSL ‏(`rootfs\home\<user>` و`rootfs\root`، و`lxss\home\<user>` و`lxss\root` في إصدار WSL الأول)، وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. وتُستبعد الأسماء نفسها في المجلدات الأخرى. تُحفظ النتائج باسم `ShellHistory/ShellHistory.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). والأوقات بتوقيت UTC، لذا يعرضها `-Z` بإزاحته، وينشئ `super-timeline` حدثًا من كل إدخال له وقت. ومعظم الإدخالات لا وقت لها فتبقى في النتائج المحللة فقط. انظر [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md).

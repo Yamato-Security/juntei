@@ -2,9 +2,9 @@
 
 ## 개요 { #what-it-is }
 
-감사 정책은 Windows가 Security 이벤트 로그에 어떤 보안 이벤트를 기록할지를 정합니다. Windows Vista
-이상에서는 하위 범주별로(Windows 10 및 11에서는 59개), Windows XP 및 Server 2003에서는 범주별로
-설정됩니다. 각 항목은 성공, 실패, 둘 다를 기록하거나 아무것도 기록하지 않습니다.
+감사 정책은 Windows가 Security 이벤트 로그에 어떤 보안 이벤트를 기록할지를 정합니다. 정책은 하위
+범주별로 설정됩니다(Windows 10 및 11에서는 59개). 각 항목은 성공, 실패, 둘 다를 기록하거나 아무것도
+기록하지 않습니다.
 
 LSA는 현재 적용 중인 정책을 `SECURITY` 하이브에 보관하며, 이는 정책이 `auditpol`, 로컬 보안 정책,
 그룹 정책 중 어디에서 왔는지와 관계없습니다.
@@ -23,9 +23,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista 이상은 12바이트 헤더, 범주별로 정렬된 하위 범주당 하나의 설정, 그리고 각 범주에 속한
 하위 범주 수를 순서대로 보관합니다. 버전 간 차이는 이 개수뿐입니다. 각 버전은 범주 끝에 하위 범주를
 추가합니다(읽어 본 Windows 8.x 및 Server 2012 R2 하이브에서는 56개, Windows 10, 11 및 Server
-2022에서는 59개). Windows XP 및 Server 2003은 감사 활성화 여부(1바이트, 이어서 Windows가 지우지 않는
-패딩)와 9개의 범주 설정을 보관합니다. 이 레이아웃은 아무것도 감사하지 않는 NIST CFReDS Hacking Case의
-공개 Windows XP 이미지로 확인했으며, 범주 설정 값은 Microsoft 문서를 따릅니다.
+2022에서는 59개). 범주마다 설정이 하나씩 있는 값, 즉 Vista 이전 Windows의 레이아웃은 디코딩하지
+않습니다. Juntei는 레코드 하나를 기록하고, 그 값의 바이트를 `DataRaw`에, 지원되지 않는 레이아웃이라는
+사실을 `Problems`에 남깁니다.
 
 `SECURITY`를 트랜잭션 로그와 함께 수집하고, 호스트 이름이 들어 있는 시스템의 `SYSTEM` 하이브도
 수집하십시오.
@@ -51,8 +51,6 @@ Windows Vista 이상은 12바이트 헤더, 범주별로 정렬된 하위 범주
   4719는 각 변경을 기록합니다(Security 로그에 남아 있는 한). 공격자는 감사를 끈 다음 다시 켤 수 있습니다.
 - **하위 범주와 범주.** Windows Vista 이상에서는 Windows가 하위 범주를 사용합니다(단,
   `SCENoApplyLegacyAuditPolicy` 보안 옵션이 꺼져 있고 레거시 범주 정책이 이를 재정의하는 경우는 예외).
-- **Windows XP 및 2003:** 감사가 꺼져 있으면(`AuditingEnabled` False) 설정과 관계없이 어떤 범주도
-  감사되지 않습니다.
 - **이벤트:** `Events`는 Microsoft의 고급 감사 정책 설정 문서에 따른 각 하위 범주의 주요 이벤트를
   나열합니다. 이는 조사에서 일반적으로 찾는 이벤트이며, 해당 하위 범주가 기록하는 모든 이벤트는 아닙니다.
 
@@ -87,17 +85,16 @@ juntei parse-registry auditpol -f SECURITY -t jsonl | jq -r 'select(.Setting == 
 | 필드 | 해석 |
 |---|---|
 | `Host`, `SourcePath` | 호스트(시스템의 `SYSTEM` 하이브에서 얻음)와 `SECURITY` 하이브입니다. |
-| `Layout` | `subcategories`(Windows Vista 이상) 또는 `categories`(XP 및 2003)이며, 값이 디코딩되지 않으면 비어 있습니다. |
+| `Layout` | `subcategories`이며, 값이 디코딩되지 않으면 비어 있습니다. |
 | `Category`, `Subcategory` | `auditpol`이 사용하는 이름입니다. |
 | `SubcategoryGUID`, `SubcategoryID` | 하위 범주의 GUID와, 이벤트 4719가 제공하는 형식의 메시지 ID(`%%12548`)입니다. |
 | `Setting` | `none`, `success`, `failure` 또는 `success_and_failure`입니다. |
 | `Success`, `Failure` | 성공과 실패가 기록되는지 여부입니다. |
-| `AuditingEnabled` | Windows XP 및 2003: 감사 자체가 켜져 있는지 여부입니다. |
 | `Events` | 하위 범주의 주요 이벤트 ID입니다. |
 | `KeyLastWrittenUTC` | `PolAdtEv`의 마지막 쓰기 시간으로, 정책이 마지막으로 변경된 대략적인 시간입니다. |
 | `DataRaw` | 값 전체가 디코딩되지 않는 경우 값의 바이트(16진수)입니다. |
 | `TransactionLogStatus`, `LogsApplied` | 레지스트리 복구 컨텍스트입니다. |
-| `Problems` | 알 수 없는 레이아웃 또는 크기, 합계가 맞지 않는 개수, 3을 초과하는 값입니다. |
+| `Problems` | 알 수 없거나 지원되지 않는 레이아웃 또는 크기, 합계가 맞지 않는 개수, 3을 초과하는 값입니다. |
 
 ## 조사 전략 { #investigation-strategy }
 

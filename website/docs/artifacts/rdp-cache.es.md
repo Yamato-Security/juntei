@@ -10,7 +10,7 @@ fragmentos de lo que el usuario vio en los equipos remotos: ventanas, texto, nom
 | Cliente | Archivos de caché | Teselas |
 |---|---|---|
 | Windows 7 y posteriores | `Cache0000.bin`, `Cache0001.bin`, …, de hasta 100 MB cada uno | De 32 bits, una tras otra |
-| Windows XP, Server 2003 y anteriores | `bcache2.bmc` (8 bits por píxel), `bcache22.bmc` (16), `bcache23.bmc` (24) y `bcache24.bmc` (32), de hasta 10 MB cada uno | Una por cada ranura de 64 × 64; algunas comprimidas |
+| Clientes anteriores | `bcache2.bmc` (8 bits por píxel), `bcache22.bmc` (16), `bcache23.bmc` (24) y `bcache24.bmc` (32), de hasta 10 MB cada uno | Una por cada ranura de 64 × 64; algunas comprimidas |
 
 Windows 10 y posteriores también dejan un `bcache24.bmc` vacío junto a los archivos `.bin`.
 
@@ -22,8 +22,7 @@ era ni cuándo.
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 El valor `BitmapPersistCacheLocation` de `HKCU\Software\Microsoft\Terminal Server Client` puede trasladar la caché a

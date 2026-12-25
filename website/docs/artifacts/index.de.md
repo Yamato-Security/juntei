@@ -10,7 +10,10 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 |---|---|---|
 | Welche Richtlinie könnte ein Startskript auf diesem Computer verteilt haben? | [Gruppenrichtlinien in der Registrierung](group-policy.md#registry) | [Gruppenrichtliniendateien](group-policy.md#files), [Prefetch](prefetch.md) |
 | Welche PowerShell-Befehlszeilen wurden gespeichert? | [PowerShell-Verlauf](powershell-history.md) | PowerShell-Ereignisprotokolle, Prozesstelemetrie, Prefetch |
+| Was hat eine PowerShell-Sitzung ausgeführt, und was hat sie angezeigt? | [PowerShell-Transkripte](powershell-transcripts.md) | [PowerShell-Verlauf](powershell-history.md), PowerShell-Ereignisprotokolle, Prozesstelemetrie |
+| Was wurde in Git Bash, einer WSL-Distribution oder den Eingabeaufforderungen von Python und Node.js eingegeben? | [Unix-Shell- und REPL-Verlauf](shell-history.md) | [PowerShell-Verlauf](powershell-history.md), Prozesserstellungsereignisse, [Prefetch](prefetch.md), `$MFT` und USN-Journal |
 | Wurde diese ausführbare Datei ausgeführt? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), Ereignisprotokolle |
+| Wann hat ein Benutzer ein Programm unter Windows 11 zuletzt gestartet, und ist es abgestürzt? | [Protokolle des Programmkompatibilitäts-Assistenten](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | War diese Datei jemals vorhanden? | [Amcache](amcache.md), [$MFT](mft.md) | [USN-Journal](usn-journal.md), [$I30](i30.md), [Windows-Search-Index](windows-search.md), ShimCache |
 | Welche Dateien, E-Mails und Seiten befanden sich auf diesem Computer, und was stand in einem Dokument? | [Windows-Search-Index](windows-search.md) | [$MFT](mft.md), [USN-Journal](usn-journal.md), [Outlook](outlook.md), [Webbrowser](browser.md) |
 | Wann wurde eine Datei erstellt, umbenannt oder gelöscht? | [USN-Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender-Quarantäne |
@@ -22,12 +25,16 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Welche Programme und Dateien hat ein Benutzer geöffnet, und wie lange wurden die Programme verwendet? | [Windows-Zeitachse](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Hat ein Programm eine große Datenmenge übertragen? | [SRUM](srum.md) | Telemetrie von Firewall, Proxy, DNS, Paketmitschnitten oder EDR |
 | Welche Websites hat ein Benutzer besucht, und was hat er heruntergeladen? | [Webbrowser](browser.md), [Internet Explorer und Edge Legacy](webcache.md) | Proxy- und DNS-Protokolle, `$MFT` und USN-Journal, Defender, SRUM |
+| Was haben `certutil` oder Windows über eine URL heruntergeladen, und liegt die Datei noch im Cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), Prozesserstellungsereignisse, Proxy- und DNS-Protokolle, `$MFT` und USN-Journal |
 | Mit wem hat ein Benutzer E-Mails ausgetauscht, und was war angehängt? | [Outlook](outlook.md) | Protokolle von Mailservern und Gateways, `$MFT` und USN-Journal, Defender, LNK und Jump Lists |
 | Welche Clients und Konten haben diesen Server genutzt, und an welchen Tagen? | [Benutzerzugriffsprotokollierung (UAL)](ual.md) | Security-Ereignisprotokolle, SMB- und RDP-Protokolle, Firewall-Protokolle |
+| Wer hat sich mit AnyDesk, TeamViewer, Splashtop, RustDesk, Atera oder ScreenConnect verbunden, von wo aus, und was wurde übertragen oder ausgeführt? | [Protokolle von Fernzugriffstools](remote-access-logs.md) | Ereignisse zur Diensterstellung und Anmeldung, [Prefetch](prefetch.md), [Amcache](amcache.md), Firewall- und Proxyprotokolle |
 | Was hat ein Benutzer auf den Computern gesehen, die er per Remotedesktop erreicht hat? | [RDP-Bitmap-Cache](rdp-cache.md) | [Fernzugriff (Benutzerseite)](remote-access.md), [Jump Lists](jump-lists.md), die Anmeldeereignisse der entfernten Computer und [UAL](ual.md) |
 | Hat ein GPO Aufgaben, Skripte oder Administratoren an viele Computer verteilt, und an welche? | [Gruppenrichtlinien in Active Directory](group-policy-ad.md) | Die Gruppenrichtlinien-Ereignisprotokolle der Computer, [Aufgabenplaner-Cache](taskcache.md), [Dienste](services.md), [SAM](sam.md) |
 | Wurde Persistenz eingerichtet? | [Dienste](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Ereignisprotokolle, Prefetch, `$MFT` |
+| Welche geplanten Aufgaben sind registriert, was führen sie aus, unter welchem Konto und wann starten sie? Wann lief eine `.job`-Aufgabe zuletzt? | [Dateien geplanter Aufgaben](scheduled-tasks.md) | [TaskCache](taskcache.md), die Ereignisprotokolle der Aufgabenplanung und Security, [Prefetch](prefetch.md) |
 | Was hat Defender erkannt, und was hat es dagegen unternommen? | [Defender-Erkennungsverlauf](defender-history.md) | [Defender-Quarantäne](defender-quarantine.md), Ereignisprotokolle |
+| Welche Programme hat Defender gescannt, und welche Befehlszeilen und Dateien hat es gemeldet? | [Defender-Schutzprotokolle](defender-logs.md) | [Defender-Erkennungsverlauf](defender-history.md), [Prefetch](prefetch.md), Ereignisprotokolle |
 | Was hat Defender entfernt? | [Defender-Quarantäne](defender-quarantine.md) | Ereignisprotokolle, `$MFT`, USN-Journal |
 | Wurden lokale Konten hinzugefügt oder geändert? | [SAM](sam.md) | Security-Ereignisprotokolle und Transaktionsverlauf der Registry |
 

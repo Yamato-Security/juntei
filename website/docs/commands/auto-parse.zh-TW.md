@@ -34,7 +34,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 預設的 `--image-layout auto` 將根目錄含有 `Windows` 且沒有收集容器標記的磁碟區視為磁碟。邏輯收集資料（包含直接展開至根目錄的情形）請使用 `--image-layout collection`，只讀取已匯出的索引。`--image-layout disk` 讀取原生索引，來源路徑以 `:$INDEX_ALLOCATION:$I30` 結尾。
 
-解析器需要檔案路徑，因此會將讀取器公開的 NTFS 檔案中解析器會讀取的檔案（登錄 Hive 及其交易記錄、NTFS 中繼資料檔、資料庫、Prefetch 檔、捷徑、Jump List、Outlook 檔案、PSReadLine 歷程記錄檔案、資源回收筒索引檔、RDP 點陣圖快取、Defender 偵測歷程記錄檔案與 Defender 隔離資料夾）串流複製至專用暫存目錄。ESE 資料庫旁的交易記錄檔與檢查點檔案會隨資料庫一併複製，因此 dirty 資料庫會在重播其記錄檔後讀取（請參閱 [ESE 交易記錄重播](ese-recover.md)）。其他檔案則成為保留原始更新時刻的空白預留位置，因此目錄與路徑看起來與磁碟上相同。persistence-hunter 僅在需要時才從映像檔讀取預留位置的內容，例如持續性項目所指向的執行檔。**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；LNK 與 Jump List 的來源建立、更新、存取時刻使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
+解析器需要檔案路徑，因此會將讀取器公開的 NTFS 檔案中解析器會讀取的檔案（登錄 Hive 及其交易記錄、NTFS 中繼資料檔、資料庫、Prefetch 檔、捷徑、Jump List、Outlook 檔案、PSReadLine 歷程記錄檔案、資源回收筒索引檔、RDP 點陣圖快取、遠端存取工具記錄檔、Defender 偵測歷程記錄檔案與 Defender 隔離資料夾）串流複製至專用暫存目錄。ESE 資料庫旁的交易記錄檔與檢查點檔案會隨資料庫一併複製，因此 dirty 資料庫會在重播其記錄檔後讀取（請參閱 [ESE 交易記錄重播](ese-recover.md)）。其他檔案則成為保留原始更新時刻的空白預留位置，因此目錄與路徑看起來與磁碟上相同。persistence-hunter 僅在需要時才從映像檔讀取預留位置的內容，例如持續性項目所指向的執行檔。**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；LNK 與 Jump List 的來源建立、更新、存取時刻使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
 
 主機偵測、CSV/JSON/JSONL 和 `-j` 使用一般證據目錄的解析流程。`manifest.json` 中的 `Image` 識別原始映像；`EvidenceRoot` 識別內部相對路徑。讀取失敗或不安全的名稱會記錄在 `ImageErrors` 與 `manifest.csv` 的失敗列。保留可讀取資料的結果；輸入不完整時結束代碼為 1。不會擅自重新命名不安全或曖昧的名稱，除上述目錄索引外，也不會抽取具名 NTFS 串流（例如替代資料串流 `Zone.Identifier`）；初步蒐證映像中已收集為一般檔案的證據仍可使用。
 
@@ -182,8 +182,11 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - LNK 捷徑
 - Jump Lists
 - 資源回收筒：已刪除項目的原始路徑、大小、刪除時間與使用者
+- 排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`）：每個工作的動作、帳戶、觸發程序、設定與註冊資訊，以及 `.job` 檔案的上次執行
 - RDP 點陣圖快取：使用者看過的遠端畫面圖塊，以及每個快取檔案的
   拼貼圖
+- AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔：連線、工作階段要求、遠端 ID 與位址、驗證、檔案傳輸、命令與工作階段結束
+  與工作階段結束
 - ShimCache
 - Persistence Hunter（131 項跨來源的持續存取檢查，含允許／封鎖設定檔）
 - Defender 偵測歷程記錄：每一次偵測及其狀態、使用者、處理程序與資源，
@@ -305,6 +308,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -318,6 +323,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── RdpCache-logs.txt
 │   │   ├── Registry-RemoteAccess.csv
 │   │   ├── Registry-RemoteAccess-logs.txt
+│   │   ├── RemoteAccessLogs.csv
+│   │   ├── RemoteAccessLogs-logs.txt
 │   │   ├── UAL-Clients.csv
 │   │   ├── UAL-RoleAccess.csv
 │   │   ├── UAL-SystemIdentity.csv
@@ -330,7 +337,9 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── Registry-Services.csv
 │   │   ├── Registry-Services-logs.txt
 │   │   ├── Registry-TaskCache.csv
-│   │   └── Registry-TaskCache-logs.txt
+│   │   ├── Registry-TaskCache-logs.txt
+│   │   ├── ScheduledTasks.csv
+│   │   └── ScheduledTasks-logs.txt
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
@@ -346,6 +355,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── Prefetch-logs.txt
 │   │   ├── PrefetchTimeline.csv
 │   │   ├── PrefetchTimeline-logs.txt
+│   │   ├── PCA.csv
+│   │   ├── PCA-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -358,12 +369,18 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── Registry-SecuritySettings-logs.txt
 │   │   ├── DefenderHistory.csv
 │   │   ├── DefenderHistory-logs.txt
+│   │   ├── DefenderLogs.csv
+│   │   ├── DefenderLogs-logs.txt
 │   │   ├── DefenderQuarantine.csv
 │   │   ├── DefenderQuarantine-logs.txt
 │   │   └── DefenderQuarantined/  # only with -x
 │   ├── ShellHistory/
 │   │   ├── PowerShellHistory.csv
-│   │   └── PowerShellHistory-logs.txt
+│   │   ├── PowerShellHistory-logs.txt
+│   │   ├── PowerShellTranscripts.csv
+│   │   ├── PowerShellTranscripts-logs.txt
+│   │   ├── ShellHistory.csv
+│   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
@@ -391,13 +408,13 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
 | `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
-| `NetworkActivity` | 網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知 |
-| `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則 |
-| `Persistence` | 開機設定（BCD）、登錄自動啟動項目、服務、TaskCache |
+| `NetworkActivity` | CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知 |
+| `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則 |
+| `Persistence` | 開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
 | `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
 | `Registry` | 一般的登錄區機碼與值，包括復原的記錄 |
 | `SecurityProducts` | Defender 偵測歷程記錄；Defender 隔離中繼資料與選擇性擷取的內容；安全性設定（Defender、UAC、認證保護、RDP、防火牆、記錄） |
-| `ShellHistory` | PowerShell PSReadLine 命令歷程記錄；檔案修改時間是中繼資料，沒有命令執行時間 |
+| `ShellHistory` | PowerShell PSReadLine 命令歷程記錄；檔案修改時間是中繼資料，沒有命令執行時間；Unix shell（Git Bash 與 WSL）以及 Python 與 Node.js 提示字元的歷程記錄 |
 | `SystemInformation` | 名稱、Windows 版本、時區、最後一次關機、設定檔、SID 與稽核原則；SRUM 能源／容量、身分對應表與未知提供者 |
 
 類別有助於整理調查工作；但並不能證明特定活動。例如，
@@ -413,8 +430,12 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 
 預設的 CSV 檔名為 `Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、
 `I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、
+`PCA.csv`、
+`CryptnetUrlCache.csv`、
+`ShellHistory.csv`、
+`ScheduledTasks.csv`、
 `Registry-SecuritySettings.csv`、
-`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv` 以及
+`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv` 以及
 `ActivitiesCache.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
 `Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv` 與 `Registry-SystemInfo.csv`。
 一般的登錄區機碼與值位於 `Registry-Dump.csv`。Amcache 資料表為
@@ -584,7 +605,7 @@ juntei auto-parse -d evidence -o parsed -T 4
 ## 用法 { #usage }
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -663,3 +684,11 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 會遞迴探索直接位於 `PSReadLine` 資料夾內的 `<Host>_history.txt`，並在 VHDX/E01 暫存作業期間複製。同樣後綴但位於該資料夾外的檔案會排除；自訂位置或重新命名的副本請明確使用 `parse-file powershell-history -f <FILE>` 解析。
 
 結果儲存為 `ShellHistory/PowerShellHistory.csv`（依所選格式也可為 `.json`/`.jsonl`），並產生一般的資訊清單與解析器日誌項目。`FileLastWriteTime` 是來源檔案修改時間，包含原始映像檔中繼資料，絕非命令執行時間。`auto-parse -Z` 會與其他輸出時間一起變更其顯示時差；獨立解析器沒有 `-Z` 選項。合併的 `-j` 時間軸會包含歷程記錄的資料列。由於這些資料列沒有時間，`super-timeline` 不會從中產生事件，而是將其計為無時間的記錄。請參閱 [PowerShell 歷程記錄](../artifacts/powershell-history.md)。
+
+## PowerShell 文字記錄 { #powershell-transcripts }
+
+會在任何資料夾中探索名為 `PowerShell_transcript.*.txt` 的檔案，並在 VHDX/E01 暫存作業期間複製。結果儲存為 `ShellHistory/PowerShellTranscripts.csv`（依所選格式也可為 `.json`/`.jsonl`）。這些時間是不含時區偏移的電腦本機時間，因此 `-Z` 會保留其寫入的原樣，而 `super-timeline` 需要 `--assume-offset` 才能將它們排入時間軸。沒有開始時間的命令只會保留在剖析結果中。請參閱 [PowerShell 文字記錄](../artifacts/powershell-transcripts.md)。
+
+## Unix Shell 與 REPL 歷程記錄 { #unix-shell-and-repl-histories }
+
+會在使用者、服務與系統設定檔，以及 WSL 發行版的主資料夾（`rootfs\home\<user>` 與 `rootfs\root`，以及第一版 WSL 的 `lxss\home\<user>` 與 `lxss\root`）中探索 `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`.local\share\fish\fish_history`、`.python_history` 與 `.node_repl_history`，並在 VHDX/E01 暫存作業期間複製。其他資料夾中的相同名稱會被略過。結果儲存為 `ShellHistory/ShellHistory.csv`（依所選格式也可為 `.json`/`.jsonl`）。這些時間為 UTC，因此 `-Z` 會以其時區偏移顯示，而 `super-timeline` 會為每個有時間的項目產生一個事件。大多數項目沒有時間，只會保留在剖析結果中。請參閱 [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)。

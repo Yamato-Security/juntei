@@ -6,6 +6,7 @@
 | NTFS `$MFT` | `parse-ntfs mft` | 檔案、已刪除的記錄、路徑、時間戳記、ADS | 被重複使用的記錄與時間戳記竄改可能造成誤導 |
 | NTFS `$LogFile` | `parse-ntfs logfile` | redo／undo 中繼資料、舊名稱與時間戳記、對 USN 日誌的寫入 | 循環保留時間短；中繼資料時間並非交易時間；不進行重播 |
 | Prefetch | `parse-file prefetch` | 程式執行、執行次數、最近的執行時間、載入的檔案 | 只保留有限的執行時間歷程 |
+| 程式相容性助理記錄檔（Windows 11） | `parse-file pca` | 每個程式的最後一次啟動、附結束代碼的異常結束、遭封鎖的驅動程式與失敗的安裝程式，並附有 Amcache 程式 ID | 只有部分啟動會被記錄（從命令列或排程工作啟動的不會）；啟動時間只是最後一次啟動 |
 | USN 日誌 `$J` | `parse-ntfs usn-journal` | 建立、刪除、重新命名、寫入、歷史路徑 | 循環日誌；記錄的是變更，而非檔案內容 |
 | 目錄索引 `$I30` | `parse-ntfs i30` | 目錄中的檔案；殘留於索引 slack 中、可能已刪除或已重新命名之檔案的名稱、時間與大小 | slack 並不完整，也無法說明項目何時被移除 |
 | NTFS 開機磁區 `$Boot` | `parse-ntfs boot` | LNK、Jump Lists 與 Prefetch 所記錄的磁碟區序號；幾何資訊與 `$MFT` 位置；可跨主機比較的開機程式碼雜湊值 | 序號可能被變更或重複；開機程式碼不同只是線索，並非 bootkit 的證明 |
@@ -22,10 +23,14 @@
 | LNK 捷徑 | `parse-file lnk` | 開啟過的目標、參數、磁碟區、共用資料夾、來源機器 | 即使目標從未執行，也可以建立捷徑 |
 | Jump Lists | `parse-file jump-lists` | 應用程式開啟過的項目、釘選、使用情形與內嵌的 LNK 資料 | 行為與保留方式因應用程式而異 |
 | PowerShell PSReadLine 歷程記錄 | `parse-file powershell-history` | 儲存的命令列、使用者、主機及來源行號 | 沒有逐一命令的時間戳記；檔案修改時間僅為中繼資料 |
+| PowerShell 文字記錄 | `parse-file powershell-transcript` | 命令及其輸出；每個工作階段的使用者、電腦、主機應用程式與處理程序；使用叫用標頭時，每個命令的開始時間 | 本機時間不含時區偏移；沒有叫用標頭時，命令沒有時間；以 `-Command` 執行的指令碼不會記錄任何命令 |
+| Unix Shell 與 REPL 歷程記錄（Git Bash、WSL、Python、Node.js） | `parse-file shell-history` | 在 bash、zsh、fish、ksh93 以及 Python 與 Node.js 提示字元中輸入的命令，附有使用者、WSL 發行版，以及 shell 有寫入時的時間 | 大多數項目沒有時間（bash 只有在設定 `HISTTIMEFORMAT` 時才寫入時間戳記）；大多數 shell 在結束時才儲存歷程記錄，且歷程記錄可以關閉或編輯；不讀取 WSL 2 磁碟 |
 | RDP 點陣圖快取（`Cache????.bin`、`bcache*.bmc`） | `parse-file rdp-cache` | 使用者透過遠端桌面用戶端看過的遠端畫面圖塊，會另存為影像，並為每個快取檔案產生一張拼貼圖 | 沒有時間或電腦名稱；一個快取混雜了許多工作階段；圖塊只是畫面的片段，而非完整畫面 |
-| 資源回收筒（`$I` 檔案、INFO2） | `parse-file recycle-bin` | 使用者刪除到回收筒的項目：原始路徑、大小、刪除時間、使用者，以及已刪除的內容是否仍在 | Shift+Delete 與大多數程式會略過回收筒；清空回收筒會刪除 `$I` 檔案（INFO2 會保留已標記的記錄） |
+| 資源回收筒（`$I` 檔案） | `parse-file recycle-bin` | 使用者刪除到回收筒的項目：原始路徑、大小、刪除時間、使用者，以及已刪除的內容是否仍在 | Shift+Delete 與大多數程式會略過回收筒；清空回收筒會刪除 `$I` 檔案 |
+| 遠端存取工具記錄檔（AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect） | `parse-file remote-access` | 連線及對方的 ID、名稱與位址、每個連線的獲准方式、工作階段的開始與結束、檔案傳輸、AnyDesk 命令列、透過 Atera 執行的命令及其輸出、ScreenConnect 中繼主機 | 連線記錄無法說明另一端是誰，也無法說明對方做了什麼；各工具與各記錄檔的時鐘不同 |
 | ShimCache | `parse-registry shimcache` | 歷史執行檔路徑與相容性檢查 | 快取可能要到關機時才寫出；單一項目不等於執行 |
 | Defender 偵測歷程記錄 | `parse-file defender-history` | 每一次偵測，包括從未被隔離的偵測：威脅、狀態、使用者、處理程序、資源、雜湊值 | 偵測是產品的判定，並不能證明威脅曾經執行或已被移除 |
+| Defender 防護記錄檔（`MPLog`、`MPDetection`） | `parse-file defender-logs` | Defender 為其掃描檔案的程式、偵測與修復、回報的命令列、附帶雜湊值的雲端查詢、遭封鎖的檔案、行為監控、排除項目、服務的啟動與版本 | 保留期間不一；部分區塊寫入不含時區偏移的本機時間；偵測是產品的判定 |
 | Defender 隔離資料 | `parse-file defender-quarantine` | 偵測、原始路徑、雜湊值、下載來源、復原的位元組 | 偵測名稱是產品的判定；擷取具有危險性 |
 | 登錄區 | `parse-registry read` | 設定、持續存取、已刪除／重播的值 | 機碼時間並非值的時間；即時登錄區需要交易記錄 |
 | 服務 | `parse-registry services` | 服務／驅動程式的持續存取與失敗動作 | 設定並不能證明服務曾啟動 |
@@ -33,6 +38,7 @@
 | Microsoft Office | `parse-registry office` | 各 Office 應用程式開啟過的文件與資料夾及其時間；使用者啟用了巨集的文件；巨集設定與信任的位置 | 啟用巨集並不能證明巨集曾執行；信任記錄的路徑依 Office 寫入的方式儲存 |
 | 開啟與另存新檔對話方塊 | `parse-registry open-save-mru` | 透過通用對話方塊開啟或儲存的檔案（依副檔名區分），以及使用這些對話方塊的程式與資料夾 | 只有每份清單中最近的項目附有時間；無法區分開啟與儲存 |
 | TaskCache | `parse-registry taskcache` | 排程工作的動作、中繼資料、隱藏的工作 | 若要取得執行期證明，請與工作 XML 及事件記錄交叉比對 |
+| 排程工作檔案 | `parse-file scheduled-tasks` | 每個工作的動作、帳戶、以文字描述的觸發程序及其時區基準、設定與註冊資訊；`.job` 檔案的上次執行時間、結束代碼與狀態 | 註冊日期由註冊該工作的一方寫入，可能缺少或不實；觸發程序是排程，而非執行；`.job` 檔案只保留上次執行，且為本機時間，也不記錄帳戶 |
 | 開機設定 (BCD) | `parse-registry bcd` | 開機項目；關閉復原、忽略失敗、測試簽署、關閉完整性檢查、安全模式，以及各項的設定時間 | 存放區常未被收集（EFI 系統磁碟分割、`\Boot`）；設定會被繼承 |
 | 登錄自動啟動項目 | `parse-registry persistence` | Run 機碼、Winlogon、IFEO、AppInit/AppCert DLL、LSA 套件、COM 劫持及其他自動啟動位置 | 是設定，而非執行的證明；大多數項目是 Windows 的預設值 |
 | 應用程式相容性 | `parse-registry app-compat` | 相容性層、程式相容性助理觀察到執行過的程式、CIT 程式與模組使用情形、自訂 shim 資料庫 | 程式相容性助理項目不帶執行時間；CIT 資料大多來自 Windows 7 與 8 |
@@ -42,10 +48,11 @@
 | USB 裝置 | `parse-registry usb` | USB 儲存裝置與其他裝置、序號、安裝／連接／移除時間、磁碟機代號、磁碟區名稱與序號、掛載過裝置的使用者 | 只保留最後一次連接與移除；磁碟機代號會被重複使用 |
 | MuiCache | `parse-registry muicache` | 與使用者 Shell 設定檔相關聯的快取程式路徑、描述與公司 | 沒有個別程式的時間；設定檔不一定是處理程序的帳戶，且中繼資料可被偽造 |
 | UserAssist | `parse-registry user-assist` | 使用者從檔案總管啟動的程式與捷徑，以及執行次數、焦點時間與最後執行時間 | 只計算從檔案總管的啟動；新設定檔會預先植入預設項目 |
+| CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI 與 `certutil -urlcache` 下載的 URL，以及最後同步時間、HTTP 回應詳細資料與內容的雜湊 | 每個 URL 只保留最後一次同步；大多數項目是 Windows 本身的憑證檢查 |
 | 網路 | `parse-registry networks` | 加入過的網路及其首次／最後連線時間、閘道 MAC、介面與 DHCP 租約、共用資料夾、連接埠 Proxy、路由 | 設定檔時間為當地時間，並以目前的時區轉換；"Network 2" 之類的名稱會重複出現 |
 | 安全性設定 | `parse-registry security-settings` | Defender（及其排除項目）、UAC、WDigest／LSA 保護、RDP、防火牆、SMBv1、PowerShell 記錄與 AMSI、事件記錄與證據相關設定，並標示削弱預設值的設定 | 被削弱的設定並非遭入侵的證明；不存在的值（Windows 的預設值）不會被回報 |
 | 應用程式歷程 | `parse-registry app-history` | 使用者執行過的 Sysinternals 工具、壓縮檔與資料夾歷程（WinRAR、7-Zip、WinZip）、OneDrive 帳戶、Adobe 最近使用的檔案、TeamViewer 與 CCleaner 的值 | 大多數清單項目沒有時間；只有每份清單中最近的項目附有時間 |
-| MRU 清單 | `parse-registry mru` | 「執行」對話方塊的命令、在檔案總管輸入的路徑、檔案總管的搜尋、在 Internet Explorer 輸入的網址（附時間）、小畫家與 WordPad 的檔案、XP 的搜尋字詞 | 除了輸入的網址之外，只有每份清單中最近的項目附有時間；輸入過不等於執行過 |
+| MRU 清單 | `parse-registry mru` | 「執行」對話方塊的命令、在檔案總管輸入的路徑、檔案總管的搜尋、在 Internet Explorer 輸入的網址（附時間）、小畫家與 WordPad 的檔案 | 除了輸入的網址之外，只有每份清單中最近的項目附有時間；輸入過不等於執行過 |
 | 遠端存取（使用者端） | `parse-registry remote-access` | 使用者以遠端桌面、PuTTY 與 WinSCP 連線過的電腦、已接受的 SSH 主機金鑰、對應的磁碟機與共用資料夾 | 儲存或輸入過的目標不等於連線成功；清單機碼的所有項目只共用一個時間 |
 | 已安裝程式 | `parse-registry installed-programs` | 已安裝的程式（全機與個別使用者）、Windows Installer 產品、App Paths、WSL 發行版與封裝應用程式 | 安裝日期由安裝程式寫入；乾淨解除安裝的程式不會留下項目 |
 | SAM | `parse-registry sam` | 本機帳戶、旗標、RID、登入／密碼中繼資料 | 僅限本機帳戶；最後登入值並非完整的登入歷程 |

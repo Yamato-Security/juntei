@@ -10,7 +10,10 @@ but the investigator must still interpret what each source means.
 |---|---|---|
 | Which policy could have delivered a startup script to this computer? | [Group Policy registry state](group-policy.md#registry) | [Group Policy files](group-policy.md#files), [Prefetch](prefetch.md) |
 | Which PowerShell command lines were saved? | [PowerShell History](powershell-history.md) | PowerShell event logs, process telemetry, Prefetch |
+| What did a PowerShell session run, and what did it show? | [PowerShell Transcripts](powershell-transcripts.md) | [PowerShell History](powershell-history.md), PowerShell event logs, process telemetry |
+| What was typed in Git Bash, a WSL distribution or the Python and Node.js prompts? | [Unix Shell and REPL History](shell-history.md) | [PowerShell History](powershell-history.md), process creation events, [Prefetch](prefetch.md), `$MFT` and USN Journal |
 | Did this executable run? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event logs |
+| When did a user last launch a program on Windows 11, and did it crash? | [Program Compatibility Assistant Logs](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Was this file ever present? | [Amcache](amcache.md), [$MFT](mft.md) | [USN Journal](usn-journal.md), [$I30](i30.md), [Windows Search Index](windows-search.md), ShimCache |
 | Which files, e-mails and pages were on this computer, and what did a document say? | [Windows Search Index](windows-search.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [Outlook](outlook.md), [Web Browsers](browser.md) |
 | When was a file created, renamed, or deleted? | [USN Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender quarantine |
@@ -22,12 +25,16 @@ but the investigator must still interpret what each source means.
 | Which programs and files did a user open, and how long were the programs in use? | [Windows Timeline](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Did a program transfer a large amount of data? | [SRUM](srum.md) | Firewall, proxy, DNS, packet or EDR telemetry |
 | Which websites did a user visit, and what did they download? | [Web Browsers](browser.md), [Internet Explorer and Legacy Edge](webcache.md) | Proxy and DNS logs, `$MFT` and USN Journal, Defender, SRUM |
+| What did `certutil` or Windows download by URL, and is the file still in the cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy and DNS logs, `$MFT` and USN Journal |
 | Who did a user exchange e-mail with, and what was attached? | [Outlook](outlook.md) | Mail server and gateway logs, `$MFT` and USN Journal, Defender, LNK and Jump Lists |
 | Which clients and accounts used this server, and on which days? | [User Access Logging (UAL)](ual.md) | Security event logs, SMB and RDP logs, firewall logs |
+| Who connected with AnyDesk, TeamViewer, Splashtop, RustDesk, Atera or ScreenConnect, from where, and what did they transfer or run? | [Remote Access Tool Logs](remote-access-logs.md) | Service creation and logon events, [Prefetch](prefetch.md), [Amcache](amcache.md), firewall and proxy logs |
 | What did a user see on the computers they reached with Remote Desktop? | [RDP Bitmap Cache](rdp-cache.md) | [Remote Access (User Side)](remote-access.md), [Jump Lists](jump-lists.md), the remote computers' logon events and [UAL](ual.md) |
 | Did a GPO push tasks, scripts or administrators to many computers, and to which? | [Group Policy in Active Directory](group-policy-ad.md) | The computers' Group Policy event logs, [Task Scheduler Cache](taskcache.md), [Services](services.md), [SAM](sam.md) |
 | Was persistence configured? | [Services](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Event logs, Prefetch, `$MFT` |
+| Which scheduled tasks are registered, what do they run, as which account and when do they start? When did a `.job` task last run? | [Scheduled Task Files](scheduled-tasks.md) | [TaskCache](taskcache.md), Task Scheduler and Security event logs, [Prefetch](prefetch.md) |
 | What did Defender detect, and what did it do about it? | [Defender Detection History](defender-history.md) | [Defender Quarantine](defender-quarantine.md), event logs |
+| Which programs did Defender scan, and which command lines and files did it report? | [Defender Protection Logs](defender-logs.md) | [Defender Detection History](defender-history.md), [Prefetch](prefetch.md), event logs |
 | What did Defender remove? | [Defender Quarantine](defender-quarantine.md) | Event logs, `$MFT`, USN Journal |
 | Were local accounts added or changed? | [SAM](sam.md) | Security event logs and registry transaction history |
 

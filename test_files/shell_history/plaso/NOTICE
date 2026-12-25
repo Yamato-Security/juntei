@@ -1,0 +1,7 @@
+The files bash_history, bash_history_desync, zsh_extended_history.txt and
+fish_history are plaso's test_data files of the same names (shell history
+files), under the Apache License 2.0 (LICENSE, in this directory). Copyright
+the plaso authors.
+
+Source: https://github.com/log2timeline/plaso at commit
+34d63daad1beee52006f93de75ff17934700e3af. Unmodified.

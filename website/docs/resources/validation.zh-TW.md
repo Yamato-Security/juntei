@@ -15,6 +15,14 @@ Security Ronin 的
 [輸出文件](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 定義了每一個執行檔、裝置、發現與摘要欄位。
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` 會依照 Microsoft 在 `wincrypt.h` 中記載的結構，自行讀取這些檔案。沒有任何
+公開的資料集包含這些檔案，因此測試使用合成快取。AbdulRhman Alfaifi 的
+[CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)
+從它能讀取的每個項目中，讀取到相同的 URL、最後同步時間、Last-Modified 時間、內容大小、ETag 與 Content
+的 MD5。此配置也已在不公開的真實快取上驗證過。
+
 ## 主檔案表 { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) 的 mft crate 是 Omer
@@ -42,12 +50,35 @@ Juntei 另外加入了 CLI 測試：在公開的 go-ntfs 測試磁碟區（2,129
 筆數。這些來源證據並未隨儲存庫散布。這些檢查驗證的是輸出的
 一致性，而非每一筆記錄下來的交易都代表一個已完成的使用者動作。
 
+## PowerShell 文字記錄 { #powershell-transcripts }
+
+`parse-file powershell-transcript` 會自行讀取這些檔案。plaso 的英文與德文 Windows PowerShell 5.1 文字記錄，產生了
+plaso 測試所預期的標頭值、命令與輸出。PowerShell 7.6.6 寫入的文字記錄（使用叫用標頭的互動式工作階段、一次
+`-Command` 執行、最精簡的標頭及其後附加的工作階段、遭強制結束的工作階段，以及原則文字記錄）都能逐一工作階段
+正確讀取。
+
+## Unix Shell 與 REPL 歷程記錄 { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` 會依照寫入與讀取這些檔案的各個程式（bash 5.3、zsh、fish、ksh93、CPython 3.14、
+libedit 以及 Node.js 22 與 24）的程式碼，自行讀取這些檔案。plaso 的 bash、zsh 與 fish 範例，產生了 plaso
+測試所預期的項目與時間。bash、zsh、fish、ksh93、Python、libedit 與 Node.js 為測試寫入了歷程記錄，而每個程式
+讀回自己的檔案時，得到的命令與時間都與 Juntei 相同：`history -r`（bash，設定 `HISTTIMEFORMAT`）、
+`fc -R`（zsh）、`history`（fish）、`hist -l`（ksh93）、`read_history_file`（Python 的新 REPL）、
+`read_history()`（libedit）與 `setupHistory()`（Node.js 24）。另以 Python 分別讀取每個測試檔案，也得到相同的
+資料列，CSV 與 JSON 皆然。
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) 是
 ForensicRS 的 [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) 之維護分支。其解碼輸出曾與
 libyal 獨立的 Prefetch 實作 [libscca](https://github.com/libyal/libscca)
 進行比較。
+
+## 程式相容性助理記錄檔 { #program-compatibility-assistant-logs }
+
+`parse-file pca` 會自行讀取這些檔案。在 DFIRArtifactMuseum 的 Windows 11 22H2 檔案上，結果與 Andrew Rathbun 的
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) 的全部 231 列逐欄位相同；plaso 的測試檔案也產生了
+plaso 的 PCA 剖析器所預期的值。
 
 ## USN 日誌 { #usn-journal }
 
@@ -198,14 +229,11 @@ Jump Lists 中，全部 13,057 個共同比較的儲存格——包括精確到 
 ## 資源回收筒 { #recycle-bin }
 
 `parse-file recycle-bin` 是 Juntei 自有的剖析器。在 [rifiuti2](https://github.com/abelcheung/rifiuti2)
-的公開樣本上，rifiuti2 能讀取的每一筆記錄，其索引、刪除時間（精確到秒，與 rifiuti2 的顯示方式相同）、
-移除狀態、大小與路徑都一致：共 92 筆記錄，其中 67 筆來自 Windows 95 至 Server 2003 的十一個 INFO2
-檔案，25 筆來自三個存放 Windows Vista 與 Windows 10 `$I` 檔案的資料夾。INFO2 的 ANSI 路徑在 rifiuti2
-自身測試所使用的字碼頁下皆一致。Juntei 也能讀取 rifiuti2 拒絕處理的內容：混用兩種 `$I` 版本的資料夾、
-沒有路徑的 `$I` 標頭，以及遭截斷的記錄，並逐一回報其損毀情形。Plaso 測試資料中的 `$I` 與 INFO2 檔案，
-得出的時間、大小、路徑、索引與磁碟機都與 Plaso 測試的預期值相同。在 Digital Corpora 公開的 M57-Jean
-磁碟映像檔（Windows XP）上以 `auto-parse --e01` 讀取時，INFO2 記錄與 rifiuti2 一致，而位於其旁的
-回收檔案 `Dc1.jpg`，也正是 Juntei 所給出的名稱。
+的公開樣本上，rifiuti2 能讀取的每一筆記錄，其刪除時間（精確到秒，與 rifiuti2 的顯示方式相同）、
+大小與路徑都一致：共 25 筆記錄，來自三個存放 Windows Vista 與 Windows 10 `$I` 檔案的資料夾。
+Juntei 也能讀取 rifiuti2 拒絕處理的內容：混用兩種 `$I` 版本的資料夾、
+沒有路徑的 `$I` 標頭，以及遭截斷的記錄，並逐一回報其損毀情形。
+Plaso 測試資料中的 `$I` 檔案，得出的時間、大小與路徑都與 Plaso 測試的預期值相同。
 
 ## RDP 點陣圖快取 { #rdp-bitmap-cache }
 
@@ -238,6 +266,28 @@ Sootmark 的
 [defender](https://github.com/Sootmark/defender) crate 之維護分支。由剖析器的測試工具以 Defender
 格式寫入的隔離資料夾，可由獨立的
 `dissect.target` 隔離資料讀取器一致地解碼。
+
+## Microsoft Defender 防護記錄檔 { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` 以同一個剖析器的 `read_mplog` 讀取這些記錄檔。在 DFIRArtifactMuseum 的三份公開防護記錄檔上，
+此剖析器讀取了 Intrinsec 的 [mplog_parser](https://github.com/Intrinsec/mplog_parser) 所讀取的每一列，以及該工具遺漏的項目。
+Juntei 的測試會從記錄檔本身的文字計算每一種項目的數量，並檢查剖析器讀取的每一個值都位於某個欄位或 `Details` 中。
+
+## 遠端存取工具記錄檔 { #remote-access-tool-logs }
+
+`parse-file remote-access` 會自行讀取這些工具的文字記錄檔。來自 DLEAPP 實驗室資料的 Windows 11 上的
+AnyDesk 9.8.3 與 Ubuntu 上的 AnyDesk 8.1.0，產生了 DLEAPP 預期的每一筆連線資料列、傳輸資料列與追蹤事件，
+且行號與時間皆相同；只有兩筆命令列不同，差異在於 Juntei 會移除的尾端空格。來自 plaso 測試檔案的
+TeamViewer 15.50.5，其連線清單產生了與 plaso 相同的值，其記錄檔則產生了與 plaso 相同的 1,013 筆項目；
+以其 `Start:` 行的時區偏移換算後，記錄檔中的工作階段與傳入連線的開始與結束相符。測試也會針對相同的
+要求，將 AnyDesk 的連線清單與其追蹤記錄檔比對。找不到授權允許使用的真實 Atera 或 ScreenConnect 檔案：它們的
+測試使用依 Synacktiv、JPCERT/CC 與趨勢科技公開的記錄行（Atera）以及 .NET 設定格式（ScreenConnect）撰寫的檔案。
+
+## 排程工作檔案 { #scheduled-task-files }
+
+`parse-file scheduled-tasks` 依照 Microsoft 的工作排程器結構描述自行讀取 XML。為了比較而以 Python 的 ElementTree 另外撰寫的獨立讀取程式，在 DFIR Artifact Museum 的 Windows 10 與 Windows Server 2022 電腦上全部 204 個工作檔案中，對註冊資訊、設定、觸發程序（含每個邊界的基準）、主體與動作的值，共 5,976 個欄位，都得到與 Juntei 相同的結果；CSV 輸出也與 JSONL 保有相同的值。合成的測試檔案涵蓋每種觸發程序與動作類型、每項設定、兩種位元組順序的 UTF-16、UTF-8、填補、未知元素與損毀的檔案；ElementTree 會拒絕讀取損毀的檔案，因此測試會檢查 Juntei 從中保留了什麼。
+
+工作排程器 1.0 的 `.job` 檔案依照 Microsoft [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) 第 2.4 節讀取，並以 plaso 的 `winjob` 剖析器作為第二個參考依據。為了比較而僅依規格以 Python 的 `struct` 模組另外撰寫的獨立讀取程式，會讀取固定長度區段的每個欄位、上次執行時間、字串、使用者資料與保留資料、每個觸發程序的值（含每種觸發程序類型的日、週與月），以及工作簽章。它的 `SCHED_*` 名稱取自 Microsoft 的工作排程器錯誤與成功常數清單，該清單與 Juntei 的表格有相同的 43 個名稱。在 plaso 的 Windows 7 測試檔案 `wintask.job` 與 17 個含 `.job` 內容的合成檔案上，全部 3,181 個欄位都得到相同的值，CSV 輸出也與 JSONL 保有相同的值（792 個儲存格）。`wintask.job` 也得到 plaso 測試所預期的值：上次執行於 2013-08-24 12:42:00.112、自 2013-07-12 15:42 起且沒有結束日期的每日觸發程序，以及程式、參數與作者 `Brian`。合成檔案涵蓋 Windows Vista、7、8、8.1 與 10 的產品版本、每個欄位與觸發程序類型、狀態代碼、工作簽章、未知的版本與值、指向檔案外的位移、比檔案還長的字串、超出檔案所能容納的觸發程序數量、300 個觸發程序，以及被截斷的檔案。在 3,000 份隨機變更、插入或截掉位元組的副本上，對於仍含有工作的 2,952 份副本，兩種讀取在全部 280,413 個欄位上都一致，而且 Juntei 能讀完每一份副本而不中斷。規格稱為觸發程序陣列大小的欄位，Juntei 會依照 Windows 的寫法與 plaso 的讀法，當作觸發程序的數量讀取。找不到其他以相容授權公開的 `.job` 檔案（DFIR Artifact Museum 只有工作 XML）。
 
 ## 從登錄檔衍生的跡證 { #registry-derived-artifacts }
 

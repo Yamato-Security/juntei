@@ -16,6 +16,14 @@ Juntei သည် Security Ronin ၏
 [output စာတမ်း](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 သည် executable၊ device၊ finding နှင့် summary field တိုင်းကို သတ်မှတ်ပါသည်။
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` သည် Microsoft က `wincrypt.h` တွင် မှတ်တမ်းပြုထားသော structure များအတိုင်း ဖိုင်များကို
+ကိုယ်တိုင် ဖတ်ပါသည်။ ဤဖိုင်များ ပါဝင်သော အများသုံး collection မရှိသောကြောင့် စမ်းသပ်မှုများတွင် synthetic cache များကို
+အသုံးပြုပါသည်။ AbdulRhman Alfaifi ၏ [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)
+သည် ၎င်းဖတ်နိုင်သော entry တိုင်းမှ တူညီသော URL၊ နောက်ဆုံး sync အချိန်၊ Last-Modified အချိန်၊ content အရွယ်အစား၊ ETag
+နှင့် Content MD5 တို့ကို ဖတ်ပါသည်။ Layout ကို အများသုံး မဟုတ်သော တကယ့် cache များနှင့်လည်း တိုက်စစ်ထားပါသည်။
+
 ## ပင်မဖိုင်ဇယား { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ၏ mft crate သည် Omer
@@ -44,12 +52,37 @@ record 708,465 ခုလုံးသည် JSONL နှင့် field တစ်
 အရေအတွက်များကို ထိန်းထားခဲ့ပါသည်။ ရင်းမြစ် အထောက်အထားကို repository နှင့်အတူ ဖြန့်ဝေမထားပါ။ ဤစစ်ဆေးချက်များသည် output
 ကိုက်ညီမှုကို အတည်ပြုခြင်းသာ ဖြစ်ပြီး log ထဲရှိ transaction တိုင်းသည် ပြီးမြောက်ခဲ့သော အသုံးပြုသူ လုပ်ဆောင်ချက်ကို ကိုယ်စားပြုကြောင်း မဟုတ်ပါ။
 
+## PowerShell transcript ဖိုင်များ { #powershell-transcripts }
+
+`parse-file powershell-transcript` သည် ဖိုင်များကို ကိုယ်တိုင် ဖတ်ပါသည်။ plaso ၏ အင်္ဂလိပ်နှင့် ဂျာမန်ဘာသာ Windows
+PowerShell 5.1 transcript များသည် plaso ၏ စမ်းသပ်မှုများ မျှော်လင့်ထားသော header value များ၊ command များနှင့်
+output ကို ပေးပါသည်။ PowerShell 7.6.6 ရေးခဲ့သော transcript များ (invocation header များပါသော interactive session၊
+`-Command` run တစ်ခု၊ append လုပ်ထားသော session ပါသည့် minimal header တစ်ခု၊ kill လုပ်ခံရသော session တစ်ခုနှင့်
+မူဝါဒဖြင့် transcription) ကို session တစ်ခုချင်းစီ ဖတ်ပါသည်။
+
+## Unix shell နှင့် REPL မှတ်တမ်းများ { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` သည် ဖိုင်များကို ကိုယ်တိုင် ဖတ်ပြီး ၎င်းတို့ကို ရေးသားကာ ဖတ်သော program တစ်ခုစီ၏ code ကို
+လိုက်နာပါသည်- bash 5.3၊ zsh၊ fish၊ ksh93၊ CPython 3.14၊ libedit နှင့် Node.js 22 နှင့် 24။ plaso ၏ bash၊ zsh နှင့် fish
+နမူနာများသည် plaso ၏ စမ်းသပ်မှုများ မျှော်လင့်ထားသော entry များနှင့် အချိန်များကို ပေးပါသည်။ bash၊ zsh၊ fish၊ ksh93၊
+Python၊ libedit နှင့် Node.js တို့သည် စမ်းသပ်မှုများအတွက် history များကို ရေးခဲ့ပြီး program တစ်ခုစီက ၎င်း၏ ဖိုင်ကို
+ပြန်ဖတ်ရာတွင် Juntei နှင့် တူညီသော command များနှင့် အချိန်များကို ရရှိပါသည်- `history -r` (bash၊ `HISTTIMEFORMAT`
+ဖြင့်)၊ `fc -R` (zsh)၊ `history` (fish)၊ `hist -l` (ksh93)၊ `read_history_file` (Python ၏ REPL အသစ်)၊
+`read_history()` (libedit) နှင့် `setupHistory()` (Node.js 24)။ စမ်းသပ်ဖိုင်တိုင်းကို Python ဖြင့် သီးခြားဖတ်ကြည့်ခြင်းကလည်း
+CSV နှင့် JSON နှစ်မျိုးလုံးတွင် တူညီသော row များကို ပေးပါသည်။
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) သည်
 ForensicRS ၏ [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) ၏ ထိန်းသိမ်းထားသော fork ဖြစ်ပါသည်။ ၎င်း၏ decode
 လုပ်ထားသော output ကို libyal ၏ လွတ်လပ်သော Prefetch implementation ဖြစ်သည့် [libscca](https://github.com/libyal/libscca)
 နှင့် နှိုင်းယှဉ်ခဲ့ပါသည်။
+
+## ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ { #program-compatibility-assistant-logs }
+
+`parse-file pca` သည် ဖိုင်များကို ကိုယ်တိုင် ဖတ်ပါသည်။ DFIRArtifactMuseum ၏ Windows 11 22H2 ဖိုင်များတွင် Andrew Rathbun ၏
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) ၏ row 231 ခုလုံးသည် field တိုင်း တူညီပြီး plaso ၏ စမ်းသပ်ဖိုင်များသည်
+plaso ၏ PCA parser များ မျှော်လင့်ထားသော value များကို ပေးပါသည်။
 
 ## USN ဂျာနယ် { #usn-journal }
 
@@ -218,16 +251,12 @@ Jump List မဟုတ်သော ဖိုင်) ကို Juntei က decode 
 ## အမှိုက်ပုံး (Recycle Bin) { #recycle-bin }
 
 `parse-file recycle-bin` သည် Juntei ၏ ကိုယ်ပိုင် parser ဖြစ်ပါသည်။ [rifiuti2](https://github.com/abelcheung/rifiuti2) ၏
-အများသုံး sample များပေါ်တွင် rifiuti2 ဖတ်နိုင်သော record တိုင်း၏ index၊ ဖျက်ချိန် (rifiuti2 ပြသသည့်အတိုင်း စက္ကန့်အထိ)၊
-bin မှ ဖယ်ရှားမှု အခြေအနေ၊ အရွယ်အစားနှင့် path တို့သည် တူညီခဲ့ပါသည်- record 92 ခု ဖြစ်ပြီး 67 ခုသည် Windows 95 မှ
-Server 2003 အထိ INFO2 ဖိုင် ဆယ့်တစ်ခုမှ ဖြစ်ကာ 25 ခုသည် Windows Vista နှင့် Windows 10 `$I` ဖိုင်များ ပါသော ဖိုင်တွဲ
-သုံးခုမှ ဖြစ်ပါသည်။ INFO2 ၏ ANSI path များသည် rifiuti2 ၏ ကိုယ်ပိုင် test များ အသုံးပြုသော code page များတွင်
-ကိုက်ညီခဲ့ပါသည်။ Juntei သည် rifiuti2 ငြင်းပယ်သည့်အရာများကိုလည်း ဖတ်ပါသည်- `$I` ဗားရှင်း နှစ်မျိုးလုံး ရောနှောနေသော
+အများသုံး sample များပေါ်တွင် rifiuti2 ဖတ်နိုင်သော record တိုင်း၏ ဖျက်ချိန် (rifiuti2 ပြသသည့်အတိုင်း စက္ကန့်အထိ)၊
+အရွယ်အစားနှင့် path တို့သည် တူညီခဲ့ပါသည်- Windows Vista နှင့် Windows 10 `$I` ဖိုင်များ ပါသော ဖိုင်တွဲ သုံးခုမှ
+record 25 ခု ဖြစ်ပါသည်။ Juntei သည် rifiuti2 ငြင်းပယ်သည့်အရာများကိုလည်း ဖတ်ပါသည်- `$I` ဗားရှင်း နှစ်မျိုးလုံး ရောနှောနေသော
 ဖိုင်တွဲ၊ path မပါသော `$I` header နှင့် ဖြတ်တောက်ခံထားရသော record များ ဖြစ်ပြီး တစ်ခုချင်းစီ၏ ပျက်စီးမှုကို
-အစီရင်ခံပါသည်။ Plaso ၏ test ဒေတာရှိ `$I` နှင့် INFO2 ဖိုင်များသည် Plaso ၏ test များ မျှော်လင့်ထားသော အချိန်၊
-အရွယ်အစား၊ path၊ index နှင့် drive များကို ပေးပါသည်။ Digital Corpora ၏ အများသုံး M57-Jean disk image (Windows XP) ကို
-`auto-parse --e01` ဖြင့် ဖတ်သောအခါ INFO2 record သည် rifiuti2 နှင့် ကိုက်ညီပြီး ၎င်းဘေးရှိ recycle လုပ်ထားသော ဖိုင်
-`Dc1.jpg` ၏ အမည်သည်လည်း Juntei ပေးသော အမည်နှင့် တူညီပါသည်။
+အစီရင်ခံပါသည်။ Plaso ၏ test ဒေတာရှိ `$I` ဖိုင်များသည် Plaso ၏ test များ မျှော်လင့်ထားသော အချိန်၊ အရွယ်အစားနှင့်
+path များကို ပေးပါသည်။
 
 ## RDP ဘစ်မက် ကက်ရှ် { #rdp-bitmap-cache }
 
@@ -263,6 +292,59 @@ position တို့နှင့် ကိုက်ညီခဲ့ပါသည�
 Sootmark ၏ [defender](https://github.com/Sootmark/defender) crate ၏ ထိန်းသိမ်းထားသော fork ဖြစ်ပါသည်။ Parser ၏ test tooling
 က Defender ပုံစံဖြင့် ရေးသားထားသော quarantine ဖိုင်တွဲကို လွတ်လပ်သော `dissect.target` quarantine reader က ကိုက်ညီစွာ
 decode လုပ်ပါသည်။
+
+## Microsoft Defender ကာကွယ်မှု မှတ်တမ်းများ { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` သည် တူညီသော parser ၏ `read_mplog` ဖြင့် log များကို ဖတ်ပါသည်။ DFIRArtifactMuseum ၏
+အများသုံး protection log သုံးခုတွင် parser သည် Intrinsec ၏ [mplog_parser](https://github.com/Intrinsec/mplog_parser) ဖတ်သော row
+တိုင်းကို ဖတ်ပြီး ထို parser လွတ်သွားသော entry များကိုလည်း ဖတ်ပါသည်။ Juntei ၏ စမ်းသပ်မှုများသည် log များ၏ ကိုယ်ပိုင် စာသားထဲရှိ
+entry အမျိုးအစား တစ်ခုစီကို ရေတွက်ပြီး parser ဖတ်သော value တိုင်းသည် column တစ်ခုခု သို့မဟုတ် `Details` ထဲတွင် ရှိကြောင်း
+စစ်ဆေးပါသည်။
+
+## အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ { #remote-access-tool-logs }
+
+`parse-file remote-access` သည် tool များ၏ text log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ DLEAPP ၏ lab ဒေတာမှ Windows 11
+ပေါ်ရှိ AnyDesk 9.8.3 နှင့် Ubuntu ပေါ်ရှိ AnyDesk 8.1.0 တို့သည် DLEAPP မျှော်လင့်ထားသော connection row၊ transfer
+row နှင့် trace event တိုင်းကို တူညီသော စာကြောင်းများနှင့် အချိန်များတွင် ပေးခဲ့ပါသည်။ Juntei ဖယ်ရှားသော နောက်ဆုံးရှိ
+space ကြောင့် command line နှစ်ခုသာ ကွဲပြားပါသည်။ plaso ၏ စမ်းသပ်ဖိုင်များမှ TeamViewer 15.50.5 ၏ connection
+စာရင်းများသည် plaso ၏ value များကို ပေးခဲ့ပြီး ၎င်း၏ log သည် plaso ၏ entry 1,013 ခုကို ပေးခဲ့ပါသည်။ ၎င်း၏ `Start:`
+စာကြောင်းများ၏ offset ဖြင့် ပြောင်းလဲလိုက်သောအခါ log ၏ session သည် အဝင် ချိတ်ဆက်မှု၏ စတင်ချိန်နှင့် ပြီးဆုံးချိန်နှင့်
+ကိုက်ညီပါသည်။ စမ်းသပ်မှုများသည် တူညီသော တောင်းဆိုချက်များအတွက် AnyDesk ၏ connection စာရင်းကို ၎င်း၏ trace များနှင့်လည်း
+တိုက်စစ်ပါသည်။ license ရှိသော အစစ်အမှန် Atera သို့မဟုတ် ScreenConnect ဖိုင်များကို မတွေ့ရပါ- ၎င်းတို့၏ စမ်းသပ်မှုများသည်
+Synacktiv၊ JPCERT/CC နှင့် Trend Micro ထုတ်ပြန်ခဲ့သော စာကြောင်းများ (Atera) နှင့် .NET ၏ settings format (ScreenConnect)
+မှ ရေးထားသော ဖိုင်များကို အသုံးပြုပါသည်။
+
+## Scheduled task ဖိုင်များ { #scheduled-task-files }
+
+`parse-file scheduled-tasks` သည် Microsoft ၏ Task Scheduler schema ကို လိုက်နာ၍ XML ကို ကိုယ်တိုင် ဖတ်ပါသည်။ နှိုင်းယှဉ်ရန်
+အတွက် Python ၏ ElementTree ဖြင့် ရေးထားသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုသည် DFIR Artifact Museum ၏ Windows 10
+နှင့် Windows Server 2022 စက်များမှ task ဖိုင် 204 ခုလုံးတွင် တူညီသော မှတ်ပုံတင်မှု အသေးစိတ်များ၊ setting များ၊ trigger
+များ (boundary တိုင်း၏ အခြေခံနှင့်အတူ)၊ principal နှင့် action value များကို စုစုပေါင်း field 5,976 ခု တွေ့ရှိပြီး CSV
+output တွင် JSONL နှင့် တူညီသော value များ ပါဝင်ပါသည်။ synthetic စမ်းသပ်ဖိုင်များသည် trigger နှင့် action
+အမျိုးအစားတိုင်း၊ setting တိုင်း၊ byte order နှစ်မျိုးလုံးရှိ UTF-16၊ UTF-8၊ padding၊ unknown element များနှင့်
+ပျက်စီးနေသော ဖိုင်များကို လွှမ်းခြုံပါသည်။ ElementTree သည် ပျက်စီးနေသော ဖိုင်များကို လက်မခံသောကြောင့် စမ်းသပ်မှုများသည်
+Juntei က ၎င်းတို့မှ ထိန်းထားသည့်အရာကို စစ်ဆေးပါသည်။
+
+Task Scheduler 1.0 `.job` ဖိုင်များကို Microsoft ၏
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+၏ section 2.4 အတိုင်း ဖတ်ပြီး plaso ၏ `winjob` parser ကို ဒုတိယ ကိုးကားချက်အဖြစ် အသုံးပြုပါသည်။ နှိုင်းယှဉ်ရန်အတွက်
+specification တစ်ခုတည်းကို အခြေခံ၍ Python ၏ `struct` module ဖြင့် ရေးထားသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုသည်
+fixed-length အပိုင်း၏ field တိုင်း၊ နောက်ဆုံး run ချိန်၊ string များ၊ user data နှင့် reserved data၊ trigger value
+တိုင်း (trigger အမျိုးအစားတစ်ခုစီ၏ ရက်၊ အပတ်နှင့် လများနှင့်အတူ) နှင့် job signature ကို ဖတ်ပါသည်။ ၎င်းသည်
+`SCHED_*` အမည်များကို Microsoft ၏ Task Scheduler error နှင့် success constant စာရင်းမှ ယူပြီး ထိုစာရင်းတွင် Juntei ၏
+table နှင့် တူညီသော အမည် 43 ခု ပါဝင်ပါသည်။ plaso ၏ Windows 7 စမ်းသပ်ဖိုင် `wintask.job` နှင့် `.job` content ပါသော
+synthetic ဖိုင် 17 ခုတွင် ၎င်းသည် field 3,181 ခုလုံး၌ တူညီသော value များကို တွေ့ရှိပြီး CSV output တွင် JSONL နှင့်
+တူညီသော value များ ပါဝင်ပါသည် (cell 792 ခု)။ `wintask.job` သည် plaso ၏ စမ်းသပ်မှုများ မျှော်လင့်ထားသော value
+များကိုလည်း ပေးပါသည်- 2013-08-24 12:42:00.112 တွင် နောက်ဆုံး run၊ end date မပါဘဲ 2013-07-12 15:42 မှ စသော daily
+trigger၊ program၊ parameter များနှင့် author `Brian`။ synthetic ဖိုင်များသည် Windows Vista၊ 7၊ 8၊ 8.1 နှင့် 10
+၏ product version များ၊ field နှင့် trigger အမျိုးအစားတိုင်း၊ status code များ၊ job signature၊ မသိသော version နှင့်
+value များ၊ ဖိုင်အပြင်ဘက်သို့ ညွှန်သော offset များ၊ ဖိုင်ထက် ရှည်သော string များ၊ ဖိုင်ထက် ကြီးသော trigger
+အရေအတွက်များ၊ trigger 300 ခုနှင့် ဖြတ်တောက်ခံထားရသော ဖိုင်များကို လွှမ်းခြုံပါသည်။ ဤဖိုင်များ၏ byte များကို
+ကျပန်း ပြောင်းလဲ၊ ထည့်သွင်း သို့မဟုတ် ဖြတ်ထားသော မိတ္တူ 3,000 ခုတွင် task တစ်ခု ကျန်ရှိနေသေးသော မိတ္တူ 2,952 ခု၏
+field 280,413 ခုလုံး၌ ဖတ်ရှုမှု နှစ်ခု ကိုက်ညီပြီး Juntei သည် မိတ္တူတိုင်းကို ရပ်တန့်မသွားဘဲ ဖတ်ပါသည်။ specification
+က trigger array ၏ size ဟု ခေါ်သော field ကို Juntei သည် Windows ရေးသည့်အတိုင်းနှင့် plaso ဖတ်သည့်အတိုင်း trigger
+အရေအတွက်အဖြစ် ဖတ်ပါသည်။ ကိုက်ညီသော license ဖြင့် အခြား အများသုံး `.job` ဖိုင်များကို မတွေ့ရပါ (DFIR Artifact Museum
+တွင် task XML သာ ရှိပါသည်)။
 
 ## Registry မှ ဆင်းသက်လာသော artifact များ { #registry-derived-artifacts }
 

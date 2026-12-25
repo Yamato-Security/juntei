@@ -458,7 +458,7 @@ Diese Einstellungen sorgen dafür, dass ein Befehl oder eine Bibliothek während
 |---|---|
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` | `GinaDLL` |
 
-**Untersuchungshinweise:** Dies ist vor allem für Systeme vor Vista relevant. Ein übrig gebliebener Schlüssel auf einem neueren System ist kein Beweis für eine wirksame Anmeldeerweiterung; prüfen Sie die Version der Quelle und jede referenzierte DLL.
+**Untersuchungshinweise:** Windows Vista und neuer ignorieren `GinaDLL`; ein Wert ist daher ein Überbleibsel oder ein Versuch, Anmeldeinformationen abzugreifen, keine wirksame Anmeldeerweiterung. Prüfen Sie jede referenzierte DLL und wann der Wert geschrieben wurde.
 
 **Weitere Informationen:** [Microsoft-Dokumentation](https://learn.microsoft.com/en-us/windows/win32/secauthn/gina).
 

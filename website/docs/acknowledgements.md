@@ -82,6 +82,9 @@ embedded in Juntei; consult each project for its license.
 - Orange Cyberdefense's **wddh-parser** laid out the Defender detection history format, and its
   samples come with the values WMI reported for them. Plaso's `windefender_history` parser and
   Velociraptor's `Windows.Applications.DefenderHistory` artifact were independent references.
+- Intrinsec's **mplog_parser** was the reference for Defender's protection logs, with
+  **CrowdStrike**'s and **artefacts.help**'s descriptions of their entries; the DFIR Artifact Museum
+  supplied public logs.
 - **Plaso**, **Chainsaw**, and **Velociraptor** supplied parser comparisons, test evidence, or
   collection-oriented reference behavior across several artifacts.
 - Obsidian Forensics' **Hindsight** and Velocidex's **SQLiteHunter** definitions were references
@@ -90,8 +93,29 @@ embedded in Juntei; consult each project for its license.
   **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
   with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
   public test databases.
-- Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files and INFO2, with libyal's
-  **dtformats** documentation of both formats.
+- AbdulRhman Alfaifi's **CryptnetURLCacheParser** and Microsoft's documentation of the
+  `wincrypt.h` URL cache structures were references for CryptnetUrlCache.
+- Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and
+  **Plaso**'s PCA parsers were references for the Program Compatibility Assistant logs; the DFIR
+  Artifact Museum supplied public files.
+- **Plaso**'s PowerShell transcript parser and its English and German test transcripts were
+  references for PowerShell transcripts, with the PowerShell source code that writes them.
+- **Plaso**'s bash, zsh and fish history parsers and their test files were references for shell
+  histories, with the source code of bash, zsh, fish, ksh93, CPython, libedit and Node.js, which
+  write and read them.
+- Microsoft's Task Scheduler schema was the reference for scheduled task files; the DFIR Artifact
+  Museum supplied public task files from Windows 10 and Windows Server 2022. Microsoft's
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  .JOB file format was the reference for Task Scheduler 1.0 `.job` files, with **Plaso**'s `winjob`
+  parser as a second reference; Plaso's `wintask.job` test file is in Juntei's tests.
+- Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files, with libyal's
+  **dtformats** documentation of the format.
+- Alexis Brignoni's **DLEAPP** supplied AnyDesk lab logs with their expected results and measured
+  encodings and clocks. **Plaso**'s TeamViewer parsers and test files, Synacktiv's article
+  *Legitimate RATs*, with the excerpts of its lab logs in the DFIR Artifact Museum, and Fox-IT's
+  **dissect.target** remote access plugins were references for AnyDesk, TeamViewer, Splashtop and
+  RustDesk logs. JPCERT/CC and Trend Micro's JSAC 2023 analysis of legitimate tools abused in
+  ransomware attacks showed Atera's command log on a Japanese computer.
 - ANSSI's **bmc-tools** and its CERT-FR bulletin on the format, BSI's **RdpCacheStitcher**,
   **Velociraptor**'s RDPCache artifact and **dissect.target**'s RDP cache plugin were references for
   RDP bitmap caches, with **FreeRDP**'s persistent bitmap cache and interleaved RLE decoder.

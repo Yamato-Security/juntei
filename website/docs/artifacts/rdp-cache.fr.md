@@ -11,7 +11,7 @@ fichiers, commandes et bureaux.
 | Client | Fichiers de cache | Tuiles |
 |---|---|---|
 | Windows 7 et versions ultérieures | `Cache0000.bin`, `Cache0001.bin`, …, jusqu'à 100 Mo chacun | 32 bits, les unes après les autres |
-| Windows XP, Server 2003 et versions antérieures | `bcache2.bmc` (8 bits par pixel), `bcache22.bmc` (16), `bcache23.bmc` (24) et `bcache24.bmc` (32), jusqu'à 10 Mo chacun | Une par emplacement de 64 × 64 ; certaines compressées |
+| Clients plus anciens | `bcache2.bmc` (8 bits par pixel), `bcache22.bmc` (16), `bcache23.bmc` (24) et `bcache24.bmc` (32), jusqu'à 10 Mo chacun | Une par emplacement de 64 × 64 ; certaines compressées |
 
 Windows 10 et versions ultérieures laissent aussi un fichier `bcache24.bmc` vide à côté des fichiers `.bin`.
 
@@ -23,8 +23,7 @@ de quel ordinateur il s'agissait, ni quand.
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 La valeur `BitmapPersistCacheLocation` de `HKCU\Software\Microsoft\Terminal Server Client` peut déplacer le cache.

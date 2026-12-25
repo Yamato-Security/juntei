@@ -22,7 +22,7 @@ L'Explorateur conserve, dans le `NTUSER.DAT` de l'utilisateur, plusieurs enregis
 - **Éléments épinglés à la barre des tâches** (`Taskband`) : les programmes épinglés à la barre des tâches, sous forme d'éléments du shell
   (`Favorites`) et sous forme du lien de chaque raccourci épinglé (`FavoritesResolve`). Sous Windows 10 et
   versions ultérieures, chaque élément épinglé indique s'il l'a été par Windows (`SystemPinned`) ou par l'utilisateur (`UserPinned`).
-- **ProgramsCache** (`StartPage`, `StartPage2` ; de Windows XP à 7) : les programmes mis en cache du menu Démarrer
+- **ProgramsCache** (`StartPage`, `StartPage2` ; Windows Vista et 7) : les programmes mis en cache du menu Démarrer
   (`ProgramsCache`) et, sous Windows 7, les programmes épinglés au menu Démarrer et à la barre des tâches
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`).
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 Le `KeyCreationTime` de `FeatureUsage` correspond au début du comptage ; la synthèse l'affiche. Collectez

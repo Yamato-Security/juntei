@@ -10,7 +10,10 @@
 |---|---|---|
 | ما النهج الذي ربما وزّع برنامجًا نصيًا لبدء التشغيل على هذا الحاسوب؟ | [حالة نهج المجموعة في السجل](group-policy.md#registry) | [ملفات نهج المجموعة](group-policy.md#files), [Prefetch](prefetch.md) |
 | ما أسطر أوامر PowerShell التي حُفظت؟ | [سجل PowerShell](powershell-history.md) | سجلات أحداث PowerShell، بيانات مراقبة العمليات، Prefetch |
+| ما الذي شغّلته جلسة PowerShell، وما الذي عرضته؟ | [نصوص جلسات PowerShell](powershell-transcripts.md) | [سجل PowerShell](powershell-history.md)، سجلات أحداث PowerShell، بيانات مراقبة العمليات |
+| ما الذي كُتب في Git Bash، أو في توزيعة WSL، أو في موجّهات Python وNode.js؟ | [سجل أوامر صدفات Unix وREPL](shell-history.md) | [سجل PowerShell](powershell-history.md)، أحداث إنشاء العمليات، [Prefetch](prefetch.md)، `$MFT` ودفتر يومية USN |
 | هل شُغّل هذا الملف التنفيذي؟ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)، [SRUM](srum.md)، سجلات الأحداث |
+| متى شغّل المستخدم برنامجًا آخر مرة على Windows 11، وهل تعطّل؟ | [سجلات مساعد توافق البرامج](pca.md) | [Amcache](amcache.md)، [Prefetch](prefetch.md)، [BAM](bam.md) |
 | هل كان هذا الملف موجودًا في أي وقت؟ | [Amcache](amcache.md)، [$MFT](mft.md) | [دفتر يومية USN](usn-journal.md)، [$I30](i30.md)، [فهرس Windows Search](windows-search.md)، ShimCache |
 | ما الملفات ورسائل البريد الإلكتروني والصفحات التي كانت على هذا الكمبيوتر، وماذا جاء في مستند ما؟ | [فهرس Windows Search](windows-search.md) | [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md)، [Outlook](outlook.md)، [متصفحات الويب](browser.md) |
 | متى أُنشئ ملف أو أُعيدت تسميته أو حُذف؟ | [دفتر يومية USN](usn-journal.md) | [$MFT](mft.md)، [$I30](i30.md)، حجر Defender |
@@ -22,12 +25,16 @@
 | ما البرامج والملفات التي فتحها المستخدم، وكم من الوقت استُخدمت البرامج؟ | [المخطط الزمني لـ Windows](activities-cache.md) | [Prefetch](prefetch.md)، [UserAssist](userassist.md)، [Jump Lists](jump-lists.md)، [LNK](lnk.md) |
 | هل نقل برنامج ما كمية كبيرة من البيانات؟ | [SRUM](srum.md) | الجدار الناري، أو الوكيل (proxy)، أو DNS، أو الحزم، أو بيانات EDR |
 | ما مواقع الويب التي زارها المستخدم، وماذا نزّل؟ | [متصفحات الويب](browser.md)، [Internet Explorer وEdge القديم](webcache.md) | سجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN، وDefender، وSRUM |
+| ماذا نزّل `certutil` أو Windows عبر عنوان URL، وهل لا يزال الملف في ذاكرة التخزين المؤقت؟ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)، وأحداث إنشاء العمليات، وسجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN |
 | مع من تبادل المستخدم رسائل البريد الإلكتروني، وماذا أُرفق بها؟ | [Outlook](outlook.md) | سجلات خادم البريد وبوابة البريد، و`$MFT` ودفتر يومية USN، وDefender، وLNK وJump Lists |
 | ما العملاء والحسابات التي استخدمت هذا الخادم، وفي أي أيام؟ | [تسجيل وصول المستخدمين (UAL)](ual.md) | سجلات أحداث Security، وسجلات SMB وRDP، وسجلات الجدار الناري |
+| من اتصل عبر AnyDesk أو TeamViewer أو Splashtop أو RustDesk أو Atera أو ScreenConnect، ومن أين، وما الذي نقله أو شغّله؟ | [سجلات أدوات الوصول عن بُعد](remote-access-logs.md) | أحداث إنشاء الخدمات وتسجيل الدخول، و[Prefetch](prefetch.md)، و[Amcache](amcache.md)، وسجلات الجدار الناري والوكيل (proxy) |
 | ماذا رأى المستخدم على أجهزة الكمبيوتر التي وصل إليها عبر سطح المكتب البعيد؟ | [ذاكرة التخزين المؤقت لصور RDP النقطية](rdp-cache.md) | [الوصول عن بُعد (جهة المستخدم)](remote-access.md)، و[Jump Lists](jump-lists.md)، وأحداث تسجيل الدخول على أجهزة الكمبيوتر البعيدة، و[UAL](ual.md) |
 | هل دفع GPO مهامّ مجدولة أو برامج نصية أو مسؤولين إلى أجهزة كمبيوتر كثيرة، وإلى أيها؟ | [نهج المجموعة في Active Directory](group-policy-ad.md) | سجلات أحداث نهج المجموعة على أجهزة الكمبيوتر، [ذاكرة التخزين المؤقت لجدولة المهام](taskcache.md)، [الخدمات](services.md)، [SAM](sam.md) |
 | هل جرى تكوين آلية استمرارية؟ | [الخدمات](services.md)، [TaskCache](taskcache.md)، [سجل Windows](registry.md) | سجلات الأحداث، Prefetch، `$MFT` |
+| ما المهام المجدولة المسجّلة، وماذا تشغّل، وبأي حساب، ومتى تبدأ؟ ومتى عملت مهمة `.job` آخر مرة؟ | [ملفات المهام المجدولة](scheduled-tasks.md) | [TaskCache](taskcache.md)، سجلات أحداث Task Scheduler وSecurity، [Prefetch](prefetch.md) |
 | ما الذي اكتشفه Defender، وماذا فعل حياله؟ | [سجل اكتشافات Defender](defender-history.md) | [حجر Defender](defender-quarantine.md)، سجلات الأحداث |
+| ما البرامج التي فحصها Defender، وما أسطر الأوامر والملفات التي أبلغ عنها؟ | [سجلات حماية Defender](defender-logs.md) | [سجل اكتشافات Defender](defender-history.md)، [Prefetch](prefetch.md)، سجلات الأحداث |
 | ما الذي أزاله Defender؟ | [حجر Defender](defender-quarantine.md) | سجلات الأحداث، `$MFT`، دفتر يومية USN |
 | هل أُضيفت حسابات محلية أو غُيّرت؟ | [SAM](sam.md) | سجلات أحداث Security وسجل معاملات سجل Windows |
 

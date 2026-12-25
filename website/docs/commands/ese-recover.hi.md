@@ -95,7 +95,7 @@ Clean Shutdown के रूप में चिह्नित, उन टू�
 पढ़े जाते हैं, और कॉपी कभी इनमें से कोई फ़ाइल नहीं होती, `-C` के साथ भी नहीं।
 
 ```text
-Version: 1.4.0 (Arashi Release)
+Version: 1.5.0 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

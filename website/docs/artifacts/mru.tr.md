@@ -12,7 +12,6 @@ Windows ve programları, kullanıcının en son yazdığı veya açtığı öğe
 - **TypedURLs:** Internet Explorer'ın adres çubuğuna yazılan adresler ve Windows 8'den itibaren
   her birinin ne zaman yazıldığını gösteren `TypedURLsTime`.
 - **Paint ve WordPad:** her birinin en son açtığı dosyalar (`Recent File List`).
-- **ACMru (Windows XP):** Arama Yardımcısı'nın (Search Assistant) arama türüne göre terimleri.
 
 <span class="evidence-strength">En iyi sonuç:</span> kullanıcı bu komutu, yolu,
 arama terimini veya adresi yazmıştır ya da program bu dosyayı açmıştır. Her listenin yalnızca en son girdisi
@@ -29,11 +28,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-`ACMru`'nun alt anahtarları arama türleridir: `5603` dosya ve klasör adları, `5604` dosyalardaki sözcükler veya
-ifadeler, `5647` bilgisayarlar ve kişiler, `5001` Internet.
 
 Her profil için `NTUSER.DAT` dosyasını işlem günlükleriyle (transaction logs) birlikte toplayın.
 
@@ -47,9 +42,9 @@ Her profil için `NTUSER.DAT` dosyasını işlem günlükleriyle (transaction lo
   BAM, UserAssist ve işlem oluşturma olaylarıyla ilişkilendirin.
 - **Listeler kısadır.** Her biri yalnızca en son girdilerini tutar; gizlilik ayarları ve temizleme
   araçları bunları siler. Silinmiş değerler için `parse-registry read --recover-deleted` kullanın.
-- **Terimler yazılan şeylerdir.** WordWheelQuery ve ACMru bulunan sonucu değil, yazılan metni tutar.
+- **Terimler yazılan şeylerdir.** WordWheelQuery bulunan sonucu değil, yazılan metni tutar.
 - **Sıra listeden gelir.** RunMRU'nun `MRUList` ve WordWheelQuery'nin `MRUListEx` değerleri
-  sırayı verir; diğerlerinde sırayı değerin numarası belirler (`url1`, `File1` ve `000` en son olanlardır).
+  sırayı verir; diğerlerinde sırayı değerin numarası belirler (`url1` ve `File1` en son olanlardır).
 
 ## Juntei ile ayrıştırma { #parse-with-juntei }
 
@@ -63,7 +58,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -85,10 +80,9 @@ listenin en son girdisi) en yeniden eskiye doğru listeler.
 | Alan | Yorumlama |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | Ana bilgisayar, profil sahibi (yoldan veya kabuk klasörlerinden), sistemin `ProfileList` anahtarından alınan SID ve kovan. |
-| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, `Wordpad` veya `ACMru`. |
-| `Subkey` | `ACMru`'nun alt anahtarı: arama türü (`5603`, `5604`, `5647`, `5001`). |
+| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint` veya `Wordpad`. |
 | `MRU-Position`, `IsMostRecent` | Listedeki yer (0 en son olandır); liste değeri adlandırmıyorsa boştur. |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | Komut (`\1` olmadan), yol, arama terimi, adres veya dosya. |
 | `TypedTimeUTC` | Adresin ne zaman yazıldığı, `TypedURLsTime` değerinden. |
 | `LastUsedUTC` | Anahtarın son yazma zamanı, yalnızca en son girdi için. |

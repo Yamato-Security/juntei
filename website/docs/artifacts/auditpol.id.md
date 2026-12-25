@@ -3,8 +3,8 @@
 ## Apa itu kebijakan audit { #what-it-is }
 
 Kebijakan audit menentukan peristiwa keamanan mana yang dicatat Windows ke log peristiwa Security. Kebijakan ini diatur
-per subkategori pada Windows Vista dan yang lebih baru (59 pada Windows 10 dan 11), serta per kategori pada
-Windows XP dan Server 2003. Masing-masing mencatat keberhasilan, kegagalan, keduanya, atau tidak sama sekali.
+per subkategori (59 pada Windows 10 dan 11). Masing-masing mencatat keberhasilan, kegagalan, keduanya, atau tidak
+sama sekali.
 
 LSA menyimpan kebijakan yang berlaku di hive `SECURITY`, baik yang berasal dari `auditpol`, kebijakan keamanan
 lokal, maupun Group Policy.
@@ -23,10 +23,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista dan yang lebih baru menyimpan header 12 byte, lalu satu pengaturan per subkategori, kategori demi
 kategori, lalu jumlah subkategori yang dimiliki setiap kategori. Versi-versi hanya berbeda dalam jumlah tersebut:
 setiap versi menambahkan subkategori di akhir sebuah kategori (56 pada hive Windows 8.x dan Server 2012 R2
-yang dibaca, 59 pada Windows 10, 11, dan Server 2022). Windows XP dan Server 2003 menyimpan apakah audit
-aktif (satu byte, lalu padding yang tidak dibersihkan Windows) dan sembilan pengaturan kategori. Tata letak itu
-diperiksa pada image Windows XP publik dari CFReDS Hacking Case milik NIST, yang tidak mengaudit apa pun;
-nilai pengaturan kategorinya mengikuti dokumentasi Microsoft.
+yang dibaca, 59 pada Windows 10, 11, dan Server 2022). Nilai dengan satu pengaturan per kategori, yaitu tata
+letak Windows sebelum Vista, tidak didekode: Juntei menulis satu record berisi byte nilai tersebut di `DataRaw`
+dan mencatat di `Problems` bahwa tata letaknya tidak didukung.
 
 Kumpulkan `SECURITY` beserta log transaksinya, serta hive `SYSTEM` milik sistem, yang menyebutkan nama
 host.
@@ -55,8 +54,6 @@ host.
 - **Subkategori versus kategori.** Pada Windows Vista dan yang lebih baru, subkategorilah yang
   digunakan Windows (kecuali opsi keamanan `SCENoApplyLegacyAuditPolicy` dinonaktifkan dan kebijakan kategori
   lama menimpanya).
-- **Windows XP dan 2003:** dengan audit dinonaktifkan (`AuditingEnabled` False), tidak ada kategori yang diaudit,
-  apa pun pengaturannya.
 - **Peristiwa:** `Events` mencantumkan peristiwa utama setiap subkategori, berdasarkan dokumentasi Microsoft
   tentang pengaturan advanced audit policy. Inilah yang biasanya dicari dalam investigasi, bukan
   setiap peristiwa yang dicatat subkategori tersebut.
@@ -92,17 +89,16 @@ dinonaktifkan dalam kebijakan yang ditangkap; hal ini tidak menetapkan kebijakan
 | Field | Interpretasi |
 |---|---|
 | `Host`, `SourcePath` | Host (dari hive `SYSTEM` milik sistem), dan hive `SECURITY`. |
-| `Layout` | `subcategories` (Windows Vista dan yang lebih baru) atau `categories` (XP dan 2003); kosong bila nilai tidak dapat didekode. |
+| `Layout` | `subcategories`; kosong bila nilai tidak dapat didekode. |
 | `Category`, `Subcategory` | Sebagaimana dinamai oleh `auditpol`. |
 | `SubcategoryGUID`, `SubcategoryID` | GUID subkategori, dan message ID-nya sebagaimana diberikan oleh peristiwa 4719 (`%%12548`). |
 | `Setting` | `none`, `success`, `failure`, atau `success_and_failure`. |
 | `Success`, `Failure` | Apakah keberhasilan dan kegagalan dicatat. |
-| `AuditingEnabled` | Windows XP dan 2003: apakah audit aktif sama sekali. |
 | `Events` | Event ID utama subkategori. |
 | `KeyLastWrittenUTC` | Last write dari `PolAdtEv`: kira-kira kapan kebijakan terakhir berubah. |
 | `DataRaw` | Byte nilai (hex), bila tidak dapat didekode secara utuh. |
 | `TransactionLogStatus`, `LogsApplied` | Konteks pemulihan registry. |
-| `Problems` | Tata letak atau ukuran yang tidak diketahui, hitungan yang tidak sesuai, dan nilai di atas 3. |
+| `Problems` | Tata letak atau ukuran yang tidak diketahui atau tidak didukung, hitungan yang tidak sesuai, dan nilai di atas 3. |
 
 ## Strategi investigasi { #investigation-strategy }
 

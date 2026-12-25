@@ -1,0 +1,5 @@
+31/08/2022 17:02:11 WorkingDirectory C:\Windows\system32
+01/09/2022 11:27:21 WorkingDirectory C:\Windows\system32
+01/09/2022 11:27:48 Command: whoami
+01/09/2022 11:27:56 Command: cd C:\Users\lab
+01/09/2022 11:28:01 Command: dir

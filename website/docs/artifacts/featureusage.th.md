@@ -22,7 +22,7 @@ Explorer เก็บระเบียนหลายประเภทเก�
 - **รายการที่ปักหมุดบนแถบงาน** (`Taskband`): โปรแกรมที่ปักหมุดไว้บนแถบงาน ในรูปแบบ shell item
   (`Favorites`) และในรูปแบบลิงก์ของทางลัดแต่ละรายการที่ปักหมุด (`FavoritesResolve`) บน Windows 10 ขึ้นไป
   แต่ละรายการระบุว่า Windows เป็นผู้ปักหมุด (`SystemPinned`) หรือผู้ใช้เป็นผู้ปักหมุด (`UserPinned`)
-- **ProgramsCache** (`StartPage`, `StartPage2`; Windows XP ถึง 7): โปรแกรมที่เมนู Start
+- **ProgramsCache** (`StartPage`, `StartPage2`; Windows Vista และ 7): โปรแกรมที่เมนู Start
   แคชไว้ (`ProgramsCache`) และบน Windows 7 รวมถึงโปรแกรมที่ปักหมุดไว้บนเมนู Start และแถบงาน
   (`ProgramsCacheSMP`, `ProgramsCacheTBP`)
 
@@ -40,7 +40,7 @@ Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}         AppId
 Software\Microsoft\Windows\CurrentVersion\Search\RecentApps\{GUID}\RecentItems\{GUID}   DisplayName, Path, LastAccessedTime
 Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband                Favorites, FavoritesResolve
 Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage2              ProgramsCache, ProgramsCacheSMP, ProgramsCacheTBP
-Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows XP, Vista)
+Software\Microsoft\Windows\CurrentVersion\Explorer\StartPage               ProgramsCache (Windows Vista)
 ```
 
 `KeyCreationTime` ของ `FeatureUsage` คือเวลาที่เริ่มนับ ซึ่งแสดงอยู่ในส่วนสรุป ให้เก็บรวบรวม

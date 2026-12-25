@@ -41,7 +41,9 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | الأمر | الأثر الرقمي المُدخل | الدليل التفصيلي |
 |---|---|---|
+| `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` و`Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [سجل اكتشافات Defender](../artifacts/defender-history.md) |
+| `parse-file defender-logs` | `MPLog-*.log`، `MPDetection-*.log` | [سجلات حماية Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | شجرة حجر Defender أو أحد إدخالاتها | [حجر Defender](../artifacts/defender-quarantine.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [ملفات نهج المجموعة](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C | [IIS W3C](execution.md#parse-file-iis) |
@@ -49,9 +51,14 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file lnk` | `*.lnk` | [اختصارات LNK](../artifacts/lnk.md) |
 | `parse-file outlook` | `*.pst`، `*.ost`، `*.msg`، `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [سجل PowerShell](../artifacts/powershell-history.md) |
+| `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md) |
+| `parse-file pca` | `PcaAppLaunchDic.txt`، `PcaGeneralDb*.txt` | [سجلات مساعد توافق البرامج](../artifacts/pca.md) |
 | `parse-file prefetch` | `*.pf` | [Prefetch](../artifacts/prefetch.md) |
 | `parse-file rdp-cache` | `Cache????.bin`، `bcache*.bmc` | [ذاكرة التخزين المؤقت لصور RDP النقطية](../artifacts/rdp-cache.md) |
-| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`، `RECYCLER\<SID>\INFO2`، `RECYCLED\INFO2` | [سلة المحذوفات](../artifacts/recycle-bin.md) |
+| `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*` | [سلة المحذوفات](../artifacts/recycle-bin.md) |
+| `parse-file remote-access` | `connection_trace.txt`، `file_transfer_trace.txt`، `*.trace`، `Connections_incoming.txt`، `Connections.txt`، `TeamViewer*_Logfile.log`، `SPLog.txt`، `FTCLog.txt`، سجلات RustDesk، و`log.txt` الخاص بـ Atera، و`user.config` الخاص بـ ScreenConnect | [سجلات أدوات الوصول عن بُعد](../artifacts/remote-access-logs.md) |
+| `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`، و`Windows\Tasks\*.job`، وملفات XML المُصدَّرة للمهام | [ملفات المهام المجدولة](../artifacts/scheduled-tasks.md) |
+| `parse-file shell-history` | `.bash_history`، `.sh_history`، `.zsh_history`، `.zhistory`، `fish_history`، `.python_history`، `.node_repl_history` | [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md) |
 
 ## [أوامر NTFS](filesystem.md) { #ntfs-commands }
 
@@ -80,7 +87,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry app-history` | `NTUSER.DAT` | [سجل التطبيقات](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [قوائم العناصر المستخدمة مؤخرًا (MRU)](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (مع `SAM` و`SOFTWARE` لأسماء المستخدمين) | [BAM / DAM](../artifacts/bam.md) |
-| `parse-registry muicache` | `UsrClass.dat` (`NTUSER.DAT` في Windows XP) | [MuiCache](../artifacts/muicache.md) |
+| `parse-registry muicache` | `UsrClass.dat` | [MuiCache](../artifacts/muicache.md) |
 | `parse-registry installed-programs` | `SOFTWARE`، `NTUSER.DAT` | [البرامج المثبتة](../artifacts/installed-programs.md) |
 | `parse-registry open-save-mru` | `NTUSER.DAT` | [مربعات حوار الفتح والحفظ باسم](../artifacts/opensavemru.md) |
 | `parse-registry persistence` | `SOFTWARE`، `SYSTEM`، `NTUSER.DAT`، `UsrClass.dat` | [التشغيل التلقائي عبر سجل Windows](../artifacts/persistence.md) |

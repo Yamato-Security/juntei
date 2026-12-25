@@ -20,7 +20,7 @@ heures d'exécution récentes enregistrées, sous réserve du comportement du sy
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei prend en charge les versions de format 17 à 31 (de Windows XP à Windows 11), y compris les fichiers compressés
+Juntei prend en charge les versions de format 23 à 31 (de Windows Vista à Windows 11), y compris les fichiers compressés
 de Windows 8 et versions ultérieures. Collectez l'ensemble du répertoire afin de pouvoir comparer les empreintes des noms d'exécutables et les enregistrements
 voisins.
 

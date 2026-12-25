@@ -12,7 +12,6 @@ Windows y sus programas mantienen listas breves de lo último que un usuario esc
 - **TypedURLs:** direcciones escritas en la barra de direcciones de Internet Explorer y, desde Windows 8,
   `TypedURLsTime`, que indica cuándo se escribió cada una.
 - **Paint y WordPad:** los últimos archivos que abrió cada uno (`Recent File List`).
-- **ACMru (Windows XP):** los términos del Asistente para búsqueda, por tipo de búsqueda.
 
 <span class="evidence-strength">Mejor conclusión:</span> el usuario escribió este comando, ruta,
 término de búsqueda o dirección, o el programa abrió este archivo. Solo la entrada más reciente de cada lista
@@ -29,11 +28,7 @@ Software\Microsoft\Internet Explorer\TypedURLs                     url1, url2, �
 Software\Microsoft\Internet Explorer\TypedURLsTime                 url1, url2, … (FILETIME)
 Software\Microsoft\Windows\CurrentVersion\Applets\Paint\Recent File List    File1, File2, …
 Software\Microsoft\Windows\CurrentVersion\Applets\Wordpad\Recent File List  File1, File2, …
-Software\Microsoft\Search Assistant\ACMru\<kind>                   000, 001, … (Windows XP)
 ```
-
-Las subclaves de `ACMru` son los tipos de búsqueda: `5603` nombres de archivos y carpetas, `5604` palabras o frases en
-archivos, `5647` equipos y personas, `5001` Internet.
 
 Recopile `NTUSER.DAT` junto con sus registros de transacciones para cada perfil.
 
@@ -47,9 +42,9 @@ Recopile `NTUSER.DAT` junto con sus registros de transacciones para cada perfil.
   con Prefetch, BAM, UserAssist y los eventos de creación de procesos.
 - **Las listas son breves.** Cada una conserva solo sus entradas más recientes, y la configuración de privacidad y las herramientas
   de limpieza las borran. Utilice `parse-registry read --recover-deleted` para los valores eliminados.
-- **Los términos son lo que se escribió.** WordWheelQuery y ACMru conservan el texto escrito, no lo que se encontró.
+- **Los términos son lo que se escribió.** WordWheelQuery conserva el texto escrito, no lo que se encontró.
 - **El orden lo da la lista.** `MRUList` de RunMRU y `MRUListEx` de WordWheelQuery indican el
-  orden; en las demás, lo indica el número del valor (`url1`, `File1` y `000` son los más recientes).
+  orden; en las demás, lo indica el número del valor (`url1` y `File1` son los más recientes).
 
 ## Análisis con Juntei { #parse-with-juntei }
 
@@ -63,7 +58,7 @@ Input:
       --no-logs          Do not replay logs
 
 Filtering:
-      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+      --list <LISTS>  runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
 
 Output:
   -o, --output <FILE>       Save records
@@ -85,10 +80,9 @@ entrada más reciente de cada lista), empezando por la más nueva.
 | Campo | Interpretación |
 |---|---|
 | `Host`, `User`, `UserSID`, `SourcePath` | El host, el propietario del perfil (obtenido de la ruta o de las carpetas del shell), el SID procedente de `ProfileList` del sistema y el hive. |
-| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint`, `Wordpad` o `ACMru`. |
-| `Subkey` | La subclave de `ACMru`: el tipo de búsqueda (`5603`, `5604`, `5647`, `5001`). |
+| `List` | `RunMRU`, `TypedPaths`, `WordWheelQuery`, `TypedURLs`, `Paint` o `Wordpad`. |
 | `MRU-Position`, `IsMostRecent` | La posición en la lista (0 es la más reciente); vacío cuando la lista no nombra el valor. |
-| `ValueName` | `a`, `0`, `url1`, `File1`, `000`, … |
+| `ValueName` | `a`, `0`, `url1`, `File1`, … |
 | `Value` | El comando (sin su `\1`), la ruta, el término de búsqueda, la dirección o el archivo. |
 | `TypedTimeUTC` | Cuándo se escribió la dirección, según `TypedURLsTime`. |
 | `LastUsedUTC` | La hora de última escritura de la clave, solo para la entrada más reciente. |

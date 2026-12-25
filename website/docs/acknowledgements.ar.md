@@ -68,6 +68,8 @@
 - عرضت أداة **wddh-parser** من Orange Cyberdefense تنسيق سجل اكتشافات Defender، وتأتي عيّناتها مع
   القيم التي أبلغت عنها WMI لها. وكان محلل `windefender_history` في Plaso وأثر
   `Windows.Applications.DefenderHistory` في Velociraptor مرجعين مستقلين.
+- كانت أداة **mplog_parser** من Intrinsec المرجع لسجلات حماية Defender، إلى جانب أوصاف **CrowdStrike**
+  و**artefacts.help** لإدخالاتها؛ ووفّر DFIR Artifact Museum سجلات عامة.
 - قدّمت **Plaso** و**Chainsaw** و**Velociraptor** مقارنات للمحللات، أو أدلة اختبار، أو سلوكًا
   مرجعيًا موجهًا نحو الجمع عبر عدة آثار رقمية.
 - كانت أداة **Hindsight** من Obsidian Forensics وتعريفات **SQLiteHunter** من Velocidex مرجعين لسجل
@@ -76,8 +78,25 @@
   والمكوّن الإضافي activitiescache في **dissect.target** مراجع لقاعدة بيانات المخطط الزمني لـ Windows،
   وقدّم Plaso وdissect.database قراءات مستقلة؛ وأتاح DFIR Artifact Museum قواعد بيانات الاختبار العامة
   الخاصة به.
-- كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` وINFO2 في سلة المحذوفات، إلى جانب
-  توثيق libyal للتنسيقين في **dtformats**.
+- كانت أداة **CryptnetURLCacheParser** من AbdulRhman Alfaifi وتوثيق Microsoft لبنى ذاكرة التخزين المؤقت
+  لعناوين URL في `wincrypt.h` مراجعَ لـ CryptnetUrlCache.
+- كانت مقالة Andrew Rathbun على AboutDFIR وأداته **PCAParser**، وأبحاث **Sygnia**، ومحللات PCA في
+  **Plaso** مراجعَ لسجلات مساعد توافق البرامج؛ وأتاح DFIR Artifact Museum ملفات عامة.
+- كان محلل نصوص جلسات PowerShell في **Plaso** ونصوص جلسات الاختبار الإنجليزية والألمانية الخاصة به مراجعَ لنصوص جلسات PowerShell، إلى جانب الشيفرة المصدرية لـ PowerShell التي تكتبها.
+- كانت محللات سجلات أوامر bash وzsh وfish في **Plaso** وملفات الاختبار الخاصة بها مراجعَ لسجلات أوامر الصدفات، إلى جانب الشيفرة المصدرية لـ bash وzsh وfish وksh93 وCPython وlibedit وNode.js، التي تكتبها وتقرؤها.
+- كان مخطط Task Scheduler من Microsoft المرجعَ لملفات المهام المجدولة؛ وأتاح DFIR Artifact Museum ملفات مهام
+  عامة من Windows 10 وWindows Server 2022. وكان تنسيق ملفات .JOB في
+  [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+  من Microsoft المرجعَ لملفات `.job` الخاصة بـ Task Scheduler 1.0، مع المحلل `winjob` في **Plaso** مرجعًا ثانيًا؛
+  ويوجد ملف الاختبار `wintask.job` من Plaso في اختبارات Juntei.
+- كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` في سلة المحذوفات، إلى جانب
+  توثيق libyal لهذا التنسيق في **dtformats**.
+- قدّمت أداة **DLEAPP** من Alexis Brignoni سجلات AnyDesk من المختبر مع نتائجها المتوقعة وترميزاتها
+  وساعاتها المقيسة. وكانت محللات TeamViewer وملفات الاختبار في **Plaso**، ومقالة Synacktiv ‏*Legitimate RATs*
+  مع مقتطفات سجلات مختبرها في DFIR Artifact Museum، والمكوّنات الإضافية للوصول عن بُعد في **dissect.target**
+  من Fox-IT، مراجعَ لسجلات AnyDesk وTeamViewer وSplashtop وRustDesk. وأظهر تحليل JPCERT/CC وTrend Micro
+  في JSAC 2023 للأدوات المشروعة التي يُساء استخدامها في هجمات برامج الفدية سجلَّ أوامر Atera على حاسوب
+  ياباني.
 - كانت أداة **bmc-tools** من ANSSI ونشرة CERT-FR عن التنسيق، وأداة **RdpCacheStitcher** من BSI، وأثر
   RDPCache في **Velociraptor**، ومكوّن ذاكرة التخزين المؤقت لـ RDP الإضافي في **dissect.target**، مراجعَ لذاكرات
   التخزين المؤقت لصور RDP النقطية، إلى جانب ذاكرة التخزين المؤقت الدائمة للصور النقطية ومفكك ضغط interleaved RLE

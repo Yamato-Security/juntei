@@ -8,6 +8,10 @@ Juntei が維持するパーサー クレートは、公的証拠と独立した
 
 Juntei 用途 [ys-amcache-パーサー](https://github.com/Yamato-Security/ys-amcache-parser)、アパッチ-2.0 Security Ronin のフォーク [amcache-フォレンジック](https://github.com/SecurityRonin/amcache-forensic)。その [出力ドキュメント](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md) すべての実行可能ファイル、デバイス、検索結果、および概要フィールドを定義します。
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` は、Microsoft が `wincrypt.h` で文書化している構造体に従って、ファイルを独自に読み取ります。これらのファイルを含む公開コレクションはないため、テストには合成キャッシュを使用しています。AbdulRhman Alfaifi の [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) は、読み取れるすべてのエントリから同じ URL、最終同期時刻、Last-Modified 時刻、コンテンツのサイズ、ETag、Content の MD5 を読み取ります。レイアウトは、公開されていない実際のキャッシュでも確認しました。
+
 ## マスターファイルテーブル { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の mft クレートは、Omer Ben-Amram の [mft](https://github.com/omerbenamram/mft) クレートの保守フォークです。 8 つの `$MFT` ファイル (クレートのサンプル、NIST ハッキング ケース、6 つの DFIR Artifact Museum ファイル) 全体で、1,048,733 CSV の行と列が順番に参照パーサーと一致しました。比較では、デフォルトの出力、`--all-times`、`--short-names`、および `--cutoff` を対象としました。タイムスタンプの表示は意図的に異なっていました。
@@ -20,9 +24,21 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 このコマンドは、プライベートに収集された 6 つの Windows ログでもチェックされました。708,465 でエクスポートされたすべての CSV レコードは、フィールドごとに JSONL フィールドと一致し、ホストごとの `auto-parse` エクスポートでは同じレコード数が保持されました。ソース証拠はリポジトリとともに配布されません。これらのチェックでは、出力の一貫性が検証されますが、ログに記録されたすべてのトランザクションが完了したユーザー アクションを表しているかどうかは検証されません。
 
+## PowerShell トランスクリプト { #powershell-transcripts }
+
+`parse-file powershell-transcript` はファイルを独自に読み取ります。plaso にある英語とドイツ語の Windows PowerShell 5.1 のトランスクリプトでは、plaso のテストが期待するヘッダーの値、コマンド、出力が得られます。PowerShell 7.6.6 が書き込んだトランスクリプト (呼び出しヘッダー付きの対話型セッション、`-Command` での実行、最小限のヘッダーと追記されたセッション、強制終了されたセッション、ポリシーによるトランスクリプション) は、セッションごとに正しく読み取れることを確認しています。
+
+## Unix シェルと REPL の履歴 { #unix-shell-and-repl-histories }
+
+`parse-file shell-history` は、ファイルを書き込み、読み取る各プログラム (bash 5.3、zsh、fish、ksh93、CPython 3.14、libedit、Node.js 22 と 24) のコードに従って、ファイルを独自に読み取ります。plaso にある bash、zsh、fish のサンプルでは、plaso のテストが期待するエントリと時刻が得られます。テスト用の履歴は bash、zsh、fish、ksh93、Python、libedit、Node.js が書き込み、各プログラムが自身のファイルを読み戻した結果は、コマンドも時刻も Juntei と一致しました。読み戻しには、`history -r` (bash、`HISTTIMEFORMAT` を設定)、`fc -R` (zsh)、`history` (fish)、`hist -l` (ksh93)、`read_history_file` (Python の新しい REPL)、`read_history()` (libedit)、`setupHistory()` (Node.js 24) を使用しました。すべてのテスト ファイルを Python で別途読み取った結果も、CSV と JSON のどちらでも同じレコードになります。
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser) は、ForensicRS の [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) の保守フォークです。デコードされた出力は、libyal の独立した Prefetch 実装である [libscca](https://github.com/libyal/libscca) と比較されました。
+
+## プログラム互換性アシスタントのログ { #program-compatibility-assistant-logs }
+
+`parse-file pca` はファイルを独自に読み取ります。DFIRArtifactMuseum の Windows 11 22H2 のファイルでは、Andrew Rathbun の [PCAParser](https://github.com/AndrewRathbun/PCAParser) の 231 行すべてがフィールドごとに一致し、plaso のテスト ファイルでは plaso の PCA パーサーが期待する値が得られます。
 
 ## USN ジャーナル { #usn-journal }
 
@@ -90,7 +106,7 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 ## ごみ箱 { #recycle-bin }
 
-`parse-file recycle-bin` は Juntei 独自のパーサーです。[rifiuti2](https://github.com/abelcheung/rifiuti2) の公開サンプルでは、rifiuti2 が読み取るすべてのレコードで、インデックス、削除日時 (rifiuti2 の表示どおり秒単位)、削除状態、サイズ、パスが一致しました。対象は 92 レコードで、Windows 95 から Server 2003 の INFO2 ファイル 11 個の 67 レコードと、Windows Vista と Windows 10 の `$I` ファイルのフォルダー 3 つの 25 レコードです。INFO2 の ANSI パスも、rifiuti2 自身のテストが使うコード ページで一致しました。Juntei は rifiuti2 が拒否するもの、つまり両方の `$I` バージョンが混在するフォルダー、パスのない `$I` ヘッダー、切り詰められたレコードも読み取り、それぞれの破損を報告します。Plaso のテスト データにある `$I` ファイルと INFO2 では、Plaso のテストが期待する日時、サイズ、パス、インデックス、ドライブが得られます。Digital Corpora が公開している M57-Jean ディスク イメージ (Windows XP) を `auto-parse --e01` で読み取ると、INFO2 のレコードは rifiuti2 と一致し、その横にある復元対象のファイル `Dc1.jpg` は Juntei が付ける名前と同じでした。
+`parse-file recycle-bin` は Juntei 独自のパーサーです。[rifiuti2](https://github.com/abelcheung/rifiuti2) の公開サンプルでは、rifiuti2 が読み取るすべてのレコードで、削除日時 (rifiuti2 の表示どおり秒単位)、サイズ、パスが一致しました。対象は Windows Vista と Windows 10 の `$I` ファイルのフォルダー 3 つにある 25 レコードです。Juntei は rifiuti2 が拒否するもの、つまり両方の `$I` バージョンが混在するフォルダー、パスのない `$I` ヘッダー、切り詰められたレコードも読み取り、それぞれの破損を報告します。Plaso のテスト データにある `$I` ファイルでは、Plaso のテストが期待する日時、サイズ、パスが得られます。
 
 ## RDP ビットマップキャッシュ { #rdp-bitmap-cache }
 
@@ -105,6 +121,20 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 ## Microsoft Defender 隔離 { #microsoft-defender-quarantine }
 
 [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) は、Sootmark の [defender](https://github.com/Sootmark/defender) クレートの保守フォークです。パーサーのテスト ツールによって Defender の形式で書き込まれた隔離フォルダーは、独立した `dissect.target` 隔離リーダーによって一貫してデコードされます。
+
+## Microsoft Defender の保護ログ { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs` は、同じパーサーの `read_mplog` でログを読み取ります。DFIRArtifactMuseum の 3 つの公開保護ログでは、Intrinsec の [mplog_parser](https://github.com/Intrinsec/mplog_parser) が読み取るすべての行に加えて、そのツールが見落とすエントリもパーサーが読み取ります。Juntei のテストは、ログ自体のテキストにあるエントリを種類ごとに数え、パーサーが読み取るすべての値が列または `Details` に入っていることを確認します。
+
+## リモートアクセスツールのログ { #remote-access-tool-logs }
+
+`parse-file remote-access` は、ツールのテキスト ログを独自に読み取ります。DLEAPP のラボ データにある Windows 11 上の AnyDesk 9.8.3 と Ubuntu 上の AnyDesk 8.1.0 では、DLEAPP が期待するすべての接続行、転送行、トレース イベントが、同じ行と時刻で得られました。異なるのは 2 つのコマンドラインだけで、その差は Juntei が削除する末尾の空白です。plaso のテスト ファイルにある TeamViewer 15.50.5 では、接続リストから plaso と同じ値が、ログから plaso と同じ 1,013 個のエントリが得られました。ログの `Start:` 行のオフセットで変換すると、ログにあるセッションは着信接続の開始と終了に一致します。テストでは、同じ要求について、AnyDesk の接続リストをトレースとも照合しています。ライセンス上利用できる実際の Atera や ScreenConnect のファイルは見つかりませんでした。そのため、これらのテストでは、Synacktiv、JPCERT/CC、トレンドマイクロが公開した行 (Atera) と、.NET の設定形式 (ScreenConnect) をもとに作成したファイルを使用しています。
+
+## スケジュールされたタスクのファイル { #scheduled-task-files }
+
+`parse-file scheduled-tasks` は、Microsoft のタスク スケジューラ スキーマに従って XML を独自に読み取ります。比較のために Python の ElementTree で別途作成した読み取り処理は、DFIR Artifact Museum にある Windows 10 と Windows Server 2022 のマシンの 204 個のタスク ファイルすべてで、登録情報、設定、トリガー (すべての境界の基準を含む)、プリンシパル、アクションについて、合計 5,976 個のフィールドで Juntei と同じ値を得ます。また、CSV 出力には JSONL と同じ値が含まれます。合成したテスト ファイルは、すべての種類のトリガーとアクション、すべての設定、両方のバイト順の UTF-16、UTF-8、パディング、未知の要素、破損したファイルを網羅しています。ElementTree は破損したファイルを読み取らないため、テストでは、それらのファイルから Juntei が何を残すかを確認しています。
+
+タスク スケジューラ 1.0 の `.job` ファイルは、Microsoft の [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) のセクション 2.4 に従って読み取り、plaso の `winjob` パーサーを 2 つ目の参考資料としています。比較のために仕様だけをもとに Python の `struct` モジュールで別途作成した読み取り処理は、固定長セクションのすべてのフィールド、最終実行時刻、文字列、ユーザー データと予約データ、すべてのトリガーの値 (トリガーの種類ごとの日、週、月を含む)、ジョブ署名を読み取ります。`SCHED_*` の名前は、Microsoft のタスク スケジューラのエラー定数と成功定数の一覧から取っており、この一覧には Juntei の表と同じ 43 個の名前があります。plaso の Windows 7 のテスト ファイル `wintask.job` と、`.job` の内容を持つ 17 個の合成ファイルでは、3,181 個のフィールドすべてで同じ値が得られ、CSV 出力には JSONL と同じ値が含まれます (792 セル)。`wintask.job` からは、plaso のテストが期待する値も得られます。最終実行は 2013-08-24 12:42:00.112、毎日のトリガーは終了日なしの 2013-07-12 15:42 から、そしてプログラム、パラメーター、作成者 `Brian` です。合成ファイルは、Windows Vista、7、8、8.1、10 の製品バージョン、すべてのフィールドとトリガーの種類、状態コード、ジョブ署名、未知のバージョンと値、ファイルの外を指すオフセット、ファイルより長い文字列、ファイルに収まらないトリガー数、300 個のトリガー、途中で切れたファイルを網羅しています。これらのファイルのバイトをランダムに変更、挿入、切り捨てた 3,000 個のコピーでは、タスクが残っている 2,952 個のコピーの 280,413 個のフィールドすべてで 2 つの読み取り結果が一致し、Juntei はすべてのコピーを止まることなく読み取ります。仕様がトリガー配列のサイズと呼ぶフィールドを、Juntei は、Windows の書き込み方と plaso の読み取り方に合わせて、トリガーの数として読み取ります。互換性のあるライセンスで公開されているほかの `.job` ファイルは見つかりませんでした (DFIR Artifact Museum にあるのはタスク XML だけです)。
 
 ## レジストリ由来のアーティファクト { #registry-derived-artifacts }
 

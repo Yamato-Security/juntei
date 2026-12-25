@@ -73,6 +73,9 @@ kendisine başvurun.
 - Orange Cyberdefense'in **wddh-parser** aracı Defender tespit geçmişi biçimini ortaya koymuştur; örnekleri de
   WMI'nin onlar için raporladığı değerlerle birlikte gelir. Plaso'nun `windefender_history` ayrıştırıcısı ve
   Velociraptor'ın `Windows.Applications.DefenderHistory` artefaktı bağımsız referanslar olmuştur.
+- Intrinsec'in **mplog_parser** aracı, **CrowdStrike** ve **artefacts.help** kaynaklarının girdilere
+  ilişkin açıklamalarıyla birlikte Defender koruma günlükleri için referans olmuştur; DFIR Artifact Museum
+  herkese açık günlükler sağlamıştır.
 - **Plaso**, **Chainsaw** ve **Velociraptor**, çeşitli artefaktlar genelinde ayrıştırıcı
   karşılaştırmaları, test kanıtları veya toplama odaklı referans davranış sağlamıştır.
 - Obsidian Forensics'in **Hindsight** aracı ve Velocidex'in **SQLiteHunter** tanımları, tarayıcı
@@ -81,8 +84,23 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
-- Abel Cheung'un **rifiuti2** aracı, libyal'ın her iki biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
-  Kutusu `$I` dosyaları ve INFO2 için referans olmuştur.
+- AbdulRhman Alfaifi'nin **CryptnetURLCacheParser** aracı ve Microsoft'un `wincrypt.h` URL önbelleği
+  yapılarına ilişkin belgeleri, CryptnetUrlCache için referans olmuştur.
+- Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun
+  PCA ayrıştırıcıları, Program Uyumluluk Yardımcısı günlükleri için referans olmuştur; DFIR Artifact Museum
+  herkese açık dosyalar sağlamıştır.
+- **Plaso**'nun PowerShell transkript ayrıştırıcısı ile İngilizce ve Almanca test transkriptleri, bunları yazan PowerShell kaynak koduyla birlikte PowerShell transkriptleri için referans olmuştur.
+- **Plaso**'nun bash, zsh ve fish geçmişi ayrıştırıcıları ile test dosyaları, bu geçmişleri yazan ve okuyan bash, zsh, fish, ksh93, CPython, libedit ve Node.js kaynak kodlarıyla birlikte kabuk geçmişleri için referans olmuştur.
+- Microsoft'un Task Scheduler şeması zamanlanmış görev dosyaları için referans olmuştur; DFIR Artifact Museum, Windows 10 ve Windows Server 2022'den herkese açık görev dosyaları sağlamıştır. Microsoft'un [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) .JOB dosya biçimi Görev Zamanlayıcı 1.0 `.job` dosyaları için referans olmuş, **Plaso**'nun `winjob` ayrıştırıcısı da ikinci referans olarak kullanılmıştır; Plaso'nun `wintask.job` test dosyası Juntei'nin testlerinde yer alır.
+- Abel Cheung'un **rifiuti2** aracı, libyal'ın bu biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
+  Kutusu `$I` dosyaları için referans olmuştur.
+- Alexis Brignoni'nin **DLEAPP** aracı, beklenen sonuçları ve ölçülmüş kodlama ve saat bilgileriyle birlikte
+  AnyDesk laboratuvar günlükleri sağlamıştır. **Plaso**'nun TeamViewer ayrıştırıcıları ve test dosyaları,
+  Synacktiv'in *Legitimate RATs* makalesi ve DFIR Artifact Museum'daki laboratuvar günlüğü alıntıları ile
+  Fox-IT'nin **dissect.target** uzaktan erişim eklentileri, AnyDesk, TeamViewer, Splashtop ve RustDesk
+  günlükleri için referans olmuştur. JPCERT/CC ve Trend Micro'nun, fidye yazılımı saldırılarında kötüye
+  kullanılan meşru araçlara ilişkin JSAC 2023 analizi, Japonca ayarlı bir bilgisayardaki Atera komut
+  günlüğünü göstermiştir.
 - ANSSI'nin **bmc-tools** aracı ve biçim hakkındaki CERT-FR bülteni, BSI'nin **RdpCacheStitcher** aracı,
   **Velociraptor**'ın RDPCache artefaktı ve **dissect.target**'ın RDP önbelleği eklentisi, **FreeRDP**'nin kalıcı
   bitmap önbelleği ve serpiştirmeli (interleaved) RLE kod çözücüsüyle birlikte RDP bitmap önbellekleri için referans

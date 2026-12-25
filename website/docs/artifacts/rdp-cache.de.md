@@ -11,7 +11,7 @@ und Desktops.
 | Client | Cachedateien | Kacheln |
 |---|---|---|
 | Windows 7 und neuer | `Cache0000.bin`, `Cache0001.bin`, …, jeweils bis zu 100 MB | 32 Bit, eine nach der anderen |
-| Windows XP, Server 2003 und älter | `bcache2.bmc` (8 Bit pro Pixel), `bcache22.bmc` (16), `bcache23.bmc` (24) und `bcache24.bmc` (32), jeweils bis zu 10 MB | Eine pro Slot von 64 × 64; einige komprimiert |
+| Ältere Clients | `bcache2.bmc` (8 Bit pro Pixel), `bcache22.bmc` (16), `bcache23.bmc` (24) und `bcache24.bmc` (32), jeweils bis zu 10 MB | Eine pro Slot von 64 × 64; einige komprimiert |
 
 Windows 10 und neuer legen außerdem eine leere `bcache24.bmc` neben den `.bin`-Dateien an.
 
@@ -23,8 +23,7 @@ Der Cache gibt nicht an, welcher Computer das war und wann.
 
 ```text
 %LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\Cache????.bin    Windows 7 and later
-%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache24.bmc     (empty on Windows 10 and later)
-%USERPROFILE%\Local Settings\Application Data\Microsoft\Terminal Server Client\Cache\bcache*.bmc    Windows XP and earlier
+%LOCALAPPDATA%\Microsoft\Terminal Server Client\Cache\bcache*.bmc      older clients (bcache24.bmc is empty on Windows 10 and later)
 ```
 
 Der Wert `BitmapPersistCacheLocation` unter `HKCU\Software\Microsoft\Terminal Server Client` kann den Cache an einen

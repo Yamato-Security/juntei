@@ -46,7 +46,7 @@ CSV 是預設檔案格式。指定 `-t csv`、`-t json` 或 `-t jsonl` 而不指
 | 欄位 | 解讀 |
 |---|---|
 | `SourceFile` | 相對於輸入目錄的路徑，使用 `/`；`-f` 僅含檔名。不會匯出絕對來源路徑。 |
-| `User` | 由路徑判斷的設定檔名稱。`AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine`（或 `.local/share/powershell/PSReadLine`）的上一層資料夾即為使用者名稱；輸入為該設定檔或 `PSReadLine` 資料夾本身時亦同。目錄輸入也會辨識輸入根目錄下的 `Users`/`Documents and Settings` 結構。未知值在 CSV 為空，在 JSON 為 `null`。 |
+| `User` | 由路徑判斷的設定檔名稱。`AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine`（或 `.local/share/powershell/PSReadLine`）的上一層資料夾即為使用者名稱；輸入為該設定檔或 `PSReadLine` 資料夾本身時亦同。目錄輸入也會辨識輸入根目錄下的 `Users` 結構。未知值在 CSV 為空，在 JSON 為 `null`。 |
 | `ShellHost` | `_history.txt` 前的檔名前綴，例如 `ConsoleHost`；重新命名後無此後綴的檔案則為未知。 |
 | `LineNumber` | 從 1 開始的實體行號，包括略過的空行。 |
 | `EntryStartLine` | 接續鏈起始的實體行號，或此行本身的行號。 |

@@ -20,7 +20,7 @@ use std::path::PathBuf;
 
 /// The version that the banner, every help screen and `--version` show: the version from
 /// Cargo.toml and the release name after it. Change the release name with each release.
-pub const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (Arashi Release)");
+pub const VERSION: &str = concat!(env!("CARGO_PKG_VERSION"), " (Christmas Release)");
 const AUTHOR: &str =
     "Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)";
 
@@ -377,6 +377,10 @@ impl PersistenceSeverity {
 
 #[derive(Args, Clone, Debug, Default)]
 pub struct PersistenceHunterOptions {
+    /// Internal: collection label already assigned to this host by auto-parse.
+    #[arg(long, hide = true, requires = "directory")]
+    pub auto_computer: Option<String>,
+
     /// Internal: the disk images of staged files that were not copied, read on demand.
     #[arg(long = "image-files", hide = true)]
     pub image_files: Option<PathBuf>,
@@ -733,6 +737,17 @@ pub enum FileCommands {
     #[command(author = AUTHOR, version = VERSION, disable_help_flag = true)]
     Iis(crate::iis::Options),
 
+    /// Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
+    #[command(
+        name = "cryptnet-url-cache",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file cryptnet-url-cache <INPUT> [OPTIONS]\n\nRead the MetaData and Content files of each CryptnetUrlCache folder: the URL, last sync time and HTTP\nresponse details of everything CryptoAPI and certutil -urlcache downloaded, with the content's hashes.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    CryptnetUrlCache(CryptnetUrlCacheOptions),
+
     /// Parse Defender detection history
     #[command(
         author = AUTHOR,
@@ -742,6 +757,17 @@ pub enum FileCommands {
         disable_version_flag = true
     )]
     DefenderHistory(DefenderHistoryOptions),
+
+    /// Parse Defender MPLog and MPDetection logs
+    #[command(
+        name = "defender-logs",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file defender-logs <INPUT> [OPTIONS]\n\nRead the protection logs (MPLog-*.log) and detection logs (MPDetection-*.log) in\nProgramData\\Microsoft\\Windows Defender\\Support.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    DefenderLogs(DefenderLogsOptions),
 
     /// Parse Defender quarantine
     #[command(
@@ -804,6 +830,28 @@ pub enum FileCommands {
     )]
     PowerShellHistory(PowerShellHistoryOptions),
 
+    /// Parse PowerShell transcripts (Start-Transcript and transcription policy)
+    #[command(
+        name = "powershell-transcript",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file powershell-transcript <INPUT> [OPTIONS]\n\nRead the transcripts that Start-Transcript and transcription policy write\n(PowerShell_transcript.<computer>.<id>.<time>.txt): each session's header, commands, output and end.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    PowerShellTranscript(PowerShellTranscriptOptions),
+
+    /// Parse Windows 11 Program Compatibility Assistant logs
+    #[command(
+        name = "pca",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file pca <INPUT> [OPTIONS]\n\nRead PcaAppLaunchDic.txt (each program's last launch) and PcaGeneralDb0.txt and PcaGeneralDb1.txt\n(abnormal exits and other compatibility events) in C:\\Windows\\appcompat\\pca.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    Pca(PcaOptions),
+
     /// Parse Prefetch files
     #[command(
         author = AUTHOR,
@@ -824,7 +872,7 @@ pub enum FileCommands {
     )]
     RdpCache(RdpCacheOptions),
 
-    /// Parse Recycle Bin index files ($I files and INFO2)
+    /// Parse Recycle Bin index files ($I files)
     #[command(
         author = AUTHOR,
         version = VERSION,
@@ -833,6 +881,39 @@ pub enum FileCommands {
         disable_version_flag = true
     )]
     RecycleBin(RecycleBinOptions),
+
+    /// Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+    #[command(
+        name = "remote-access",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file remote-access <INPUT> [OPTIONS]\n\nRead connection_trace.txt, file_transfer_trace.txt and *.trace (AnyDesk), Connections_incoming.txt,\nConnections.txt and TeamViewer*_Logfile.log (TeamViewer), SPLog.txt and FTCLog.txt (Splashtop),\nthe logs in a RustDesk folder, Atera's package logs (Packages\\AgentPackage*\\log.txt) and a
+ScreenConnect client's user.config.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    RemoteAccess(RemoteAccessOptions),
+
+    /// Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+    #[command(
+        name = "shell-history",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file shell-history <INPUT> [OPTIONS]\n\nRead .bash_history, .sh_history (bash or ksh93), .zsh_history, .zhistory, fish_history (in\n.local\\share\\fish), .python_history and .node_repl_history in user profiles and WSL home folders:\none row per command, with the time the shell wrote for it (bash time stamps, zsh EXTENDED_HISTORY,\nfish).\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    ShellHistory(ShellHistoryOptions),
+    /// Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
+    #[command(
+        name = "scheduled-tasks",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]\n\nRead the Task Scheduler's task definitions (the XML files in Windows\\System32\\Tasks), Task Scheduler 1.0's\n.job files (Windows\\Tasks) and exported task XML: one record per action, with the task's registration details,\nprincipal, settings and triggers, and a .job file's last run time, exit code and status.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    ScheduledTasks(ScheduledTasksOptions),
 }
 
 /// What `auto-parse` writes.
@@ -1290,6 +1371,252 @@ impl MftOptions {
     }
 
     /// Entries on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file powershell-transcript` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PowerShellTranscriptOutputType {
+    /// One row per header, command, block of output and footer
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct PowerShellTranscriptOptions {
+    /// Directory to search recursively for PowerShell_transcript.*.txt
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one PowerShell transcript (any name)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<PowerShellTranscriptOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl PowerShellTranscriptOptions {
+    pub fn output_type(&self) -> PowerShellTranscriptOutputType {
+        self.output_type
+            .unwrap_or(PowerShellTranscriptOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file cryptnet-url-cache` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CryptnetUrlCacheOutputType {
+    /// One row per cache entry
+    Csv,
+    /// One pretty-printed JSON object per entry
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct CryptnetUrlCacheOptions {
+    /// Directory to search recursively for CryptnetUrlCache folders
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one MetaData file (its Content file is read from ..\Content)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<CryptnetUrlCacheOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl CryptnetUrlCacheOptions {
+    pub fn output_type(&self) -> CryptnetUrlCacheOutputType {
+        self.output_type.unwrap_or(CryptnetUrlCacheOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file shell-history` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ShellHistoryOutputType {
+    /// One row per history entry
+    Csv,
+    /// One pretty-printed JSON object per entry
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct ShellHistoryOptions {
+    /// Directory to search recursively for history files in user profiles and WSL home folders
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one history file (another name is recognized by its content)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<ShellHistoryOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl ShellHistoryOptions {
+    pub fn output_type(&self) -> ShellHistoryOutputType {
+        self.output_type.unwrap_or(ShellHistoryOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file scheduled-tasks` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScheduledTasksOutputType {
+    /// One row per action of each task
+    Csv,
+    /// One pretty-printed JSON object per action
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct ScheduledTasksOptions {
+    /// Directory to search recursively for Windows\System32\Tasks folders and Windows\Tasks\*.job files (or a copied Tasks folder)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one task file, .job file or exported task XML
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<ScheduledTasksOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl ScheduledTasksOptions {
+    pub fn output_type(&self) -> ScheduledTasksOutputType {
+        self.output_type.unwrap_or(ScheduledTasksOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file pca` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PcaOutputType {
+    /// One row per log line
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct PcaOptions {
+    /// Directory to search recursively for PcaAppLaunchDic.txt and PcaGeneralDb<n>.txt
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one PCA log (PcaAppLaunchDic.txt or PcaGeneralDb<n>.txt)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<PcaOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl PcaOptions {
+    pub fn output_type(&self) -> PcaOutputType {
+        self.output_type.unwrap_or(PcaOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
     pub fn data_on_stdout(&self) -> bool {
         self.output.is_none() && self.output_type.is_some()
     }
@@ -2358,17 +2685,13 @@ pub enum RecycleBinOutputType {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct RecycleBinOptions {
-    /// Directory to search recursively for Recycle Bin index files ($I files, INFO2)
+    /// Directory to search recursively for Recycle Bin index files ($I files)
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
-    /// File path to one $I or INFO2 file
+    /// File path to one $I file
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
-
-    /// Code page of INFO2's ANSI paths: the system's ANSI code page (932 for Japanese)
-    #[arg(help_heading = Some("Input"), long = "code-page", value_name = "CP", default_value_t = 1252, display_order = 102)]
-    pub code_page: u16,
 
     /// Save every record to a file
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
@@ -2553,6 +2876,108 @@ pub struct DefenderHistoryOptions {
 impl DefenderHistoryOptions {
     pub fn output_type(&self) -> DefenderHistoryOutputType {
         self.output_type.unwrap_or(DefenderHistoryOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file defender-logs` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DefenderLogsOutputType {
+    /// One row per log entry
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct DefenderLogsOptions {
+    /// Directory to search recursively for Defender logs (MPLog-*.log and MPDetection-*.log)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one Defender log (MPLog-*.log or MPDetection-*.log)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<DefenderLogsOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl DefenderLogsOptions {
+    pub fn output_type(&self) -> DefenderLogsOutputType {
+        self.output_type.unwrap_or(DefenderLogsOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file remote-access` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RemoteAccessOutputType {
+    /// One row per event (and per line with --all-lines)
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct RemoteAccessOptions {
+    /// Directory to search recursively for AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one log (connection_trace.txt, ad_svc.trace, Connections_incoming.txt, TeamViewer15_Logfile.log, SPLog.txt…)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Include every log line, not only connections, sessions, addresses and file transfers
+    #[arg(help_heading = Some("Input"), short = 'a', long = "all-lines", display_order = 102)]
+    pub all_lines: bool,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<RemoteAccessOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl RemoteAccessOptions {
+    pub fn output_type(&self) -> RemoteAccessOutputType {
+        self.output_type.unwrap_or(RemoteAccessOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
@@ -3511,11 +3936,11 @@ impl RegistryShellBagsOptions {
 #[derive(Args, Clone, Debug, Default)]
 #[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
 pub struct RegistryMuiCacheOptions {
-    /// Directory to search recursively for UsrClass.dat and NTUSER.DAT hives
+    /// Directory to search recursively for UsrClass.dat hives
     #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
     pub directory: Option<PathBuf>,
 
-    /// File path to one UsrClass.dat (Windows Vista and later) or NTUSER.DAT (Windows XP) hive
+    /// File path to one UsrClass.dat hive
     #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
     pub filepath: Option<PathBuf>,
 
@@ -3777,7 +4202,7 @@ pub struct RegistryMruOptions {
     #[arg(help_heading = Some("Input"), long = "no-logs", display_order = 104)]
     pub no_logs: bool,
 
-    /// Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad, acmru
+    /// Only these lists (comma separated): runmru, typedpaths, wordwheelquery, typedurls, paint, wordpad
     #[arg(help_heading = Some("Filtering"), long, value_name = "LISTS", value_enum, value_delimiter = ',', ignore_case = true, hide_possible_values = true, display_order = 200)]
     pub list: Vec<RegistryMruList>,
 
@@ -3822,8 +4247,6 @@ pub enum RegistryMruList {
     Paint,
     /// Files WordPad opened last (Applets\Wordpad\Recent File List)
     Wordpad,
-    /// Windows XP's search terms (Search Assistant\ACMru)
-    Acmru,
 }
 
 #[derive(Args, Clone, Debug, Default)]

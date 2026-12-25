@@ -3,8 +3,7 @@
 ## Qué es { #what-it-is }
 
 La directiva de auditoría indica qué eventos de seguridad registra Windows en el registro de eventos Security. Se configura
-por subcategoría en Windows Vista y versiones posteriores (59 en Windows 10 y 11), y por categoría en
-Windows XP y Server 2003. Cada una registra los aciertos, los errores, ambos o nada.
+por subcategoría (59 en Windows 10 y 11). Cada una registra los aciertos, los errores, ambos o nada.
 
 LSA guarda la directiva vigente en el hive `SECURITY`, tanto si procede de `auditpol`, de la directiva de seguridad
 local o de la directiva de grupo.
@@ -23,10 +22,9 @@ Policy\PolAdtEv          (default value)
 Windows Vista y las versiones posteriores guardan un encabezado de 12 bytes, después una configuración por subcategoría, categoría por
 categoría, y después cuántas subcategorías tiene cada categoría. Las versiones solo difieren en esos recuentos:
 cada una añade subcategorías al final de una categoría (56 en los hives de Windows 8.x y Server 2012 R2
-leídos, 59 en Windows 10, 11 y Server 2022). Windows XP y Server 2003 guardan si la auditoría está
-activada (un byte, seguido de relleno que Windows no borra) y nueve configuraciones de categoría. Esa estructura se
-comprobó con la imagen pública de Windows XP del Hacking Case de CFReDS del NIST, que no audita nada; los
-valores de sus configuraciones de categoría siguen la documentación de Microsoft.
+leídos, 59 en Windows 10, 11 y Server 2022). Un valor con una configuración por categoría, la estructura de las versiones
+de Windows anteriores a Vista, no se decodifica: Juntei escribe un registro con sus bytes en `DataRaw` e indica en
+`Problems` que la estructura no es compatible.
 
 Recopile `SECURITY` junto con sus registros de transacciones, y el hive `SYSTEM` del sistema, que indica el nombre del
 host.
@@ -55,8 +53,6 @@ host.
 - **Subcategorías frente a categorías.** En Windows Vista y versiones posteriores, Windows utiliza las subcategorías
   (salvo que la opción de seguridad `SCENoApplyLegacyAuditPolicy` esté desactivada y una directiva heredada por
   categorías las invalide).
-- **Windows XP y 2003:** con la auditoría desactivada (`AuditingEnabled` False), no se audita ninguna categoría,
-  sea cual sea su configuración.
 - **Eventos:** `Events` enumera los eventos principales de cada subcategoría, según la documentación de Microsoft
   sobre la configuración de la directiva de auditoría avanzada. Son los que suele buscar una investigación, no
   todos los eventos que registra la subcategoría.
@@ -92,17 +88,16 @@ deshabilitados en la directiva capturada; esto no establece cuál era la directi
 | Campo | Interpretación |
 |---|---|
 | `Host`, `SourcePath` | Host (según el hive `SYSTEM` del sistema) y el hive `SECURITY`. |
-| `Layout` | `subcategories` (Windows Vista y posteriores) o `categories` (XP y 2003); vacío cuando el valor no se puede decodificar. |
+| `Layout` | `subcategories`; vacío cuando el valor no se puede decodificar. |
 | `Category`, `Subcategory` | Tal como los denomina `auditpol`. |
 | `SubcategoryGUID`, `SubcategoryID` | GUID de la subcategoría y su identificador de mensaje tal como lo indica el evento 4719 (`%%12548`). |
 | `Setting` | `none`, `success`, `failure` o `success_and_failure`. |
 | `Success`, `Failure` | Si se registran los aciertos y los errores. |
-| `AuditingEnabled` | Windows XP y 2003: si la auditoría está activada en absoluto. |
 | `Events` | Identificadores de los eventos principales de la subcategoría. |
 | `KeyLastWrittenUTC` | Última escritura de `PolAdtEv`: aproximadamente cuándo cambió la directiva por última vez. |
 | `DataRaw` | Bytes del valor (en hexadecimal) cuando no se decodifica por completo. |
 | `TransactionLogStatus`, `LogsApplied` | Contexto de la recuperación del Registro. |
-| `Problems` | Una estructura o un tamaño desconocidos, recuentos que no cuadran y valores superiores a 3. |
+| `Problems` | Una estructura desconocida o no compatible, un tamaño desconocido, recuentos que no cuadran y valores superiores a 3. |
 
 ## Estrategia de investigación { #investigation-strategy }
 

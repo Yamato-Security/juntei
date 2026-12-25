@@ -6,6 +6,7 @@
 | NTFS `$MFT` | `parse-ntfs mft` | 파일, 삭제된 레코드, 경로, 타임스탬프, ADS | 재사용된 레코드와 타임스톰핑으로 인해 오해할 수 있음 |
 | NTFS `$LogFile` | `parse-ntfs logfile` | redo/undo 메타데이터, 이전 이름과 타임스탬프, USN 저널에 대한 쓰기 | 순환 구조로 보존 기간이 짧음, 메타데이터 시간은 트랜잭션 시간이 아님, 재생하지 않음 |
 | Prefetch | `parse-file prefetch` | 프로그램 실행, 실행 횟수, 최근 실행 시간, 로드된 파일 | 제한된 실행 시간 기록만 보존됨 |
+| 프로그램 호환성 관리자 로그(Windows 11) | `parse-file pca` | 각 프로그램의 마지막 실행, 종료 코드가 포함된 비정상 종료, 차단된 드라이버와 실패한 설치 프로그램, 그리고 이에 대한 Amcache 프로그램 ID | 일부 실행만 기록됨(명령줄이나 예약된 작업에서의 실행은 기록되지 않음), 실행 시간은 마지막 실행뿐임 |
 | USN 저널 `$J` | `parse-ntfs usn-journal` | 생성, 삭제, 이름 변경, 쓰기, 과거 경로 | 순환 저널이며, 파일 내용이 아니라 변경 사항을 기록함 |
 | 디렉터리 인덱스 `$I30` | `parse-ntfs i30` | 디렉터리 내 파일, 인덱스 슬랙에 남아 있는 삭제되었거나 이름이 변경되었을 수 있는 파일의 이름, 시간, 크기 | 슬랙은 부분적이며 엔트리가 언제 제거되었는지 알려 주지 않음 |
 | NTFS 부트 섹터 `$Boot` | `parse-ntfs boot` | LNK, Jump Lists, Prefetch가 기록하는 볼륨 일련 번호, 지오메트리와 `$MFT` 위치, 호스트 간 비교를 위한 부트 코드 해시 | 일련 번호는 변경되거나 중복될 수 있음, 부트 코드가 다른 것은 단서이지 부트킷의 증명이 아님 |
@@ -22,10 +23,14 @@
 | LNK 바로 가기 | `parse-file lnk` | 열린 대상, 인수, 볼륨, 공유, 원본 머신 | 대상이 실행되지 않아도 바로 가기가 생성될 수 있음 |
 | Jump Lists | `parse-file jump-lists` | 애플리케이션이 연 항목, 고정, 사용 내역 및 포함된 LNK 데이터 | 애플리케이션별로 동작과 보존 방식이 다름 |
 | PowerShell PSReadLine 기록 | `parse-file powershell-history` | 저장된 명령줄, 사용자, 호스트 및 소스 줄 번호 | 명령별 타임스탬프 없음. 파일 수정 시각은 메타데이터일 뿐임 |
+| PowerShell 트랜스크립트 | `parse-file powershell-transcript` | 명령과 그 출력. 각 세션의 사용자, 컴퓨터, 호스트 애플리케이션, 프로세스. 호출 헤더가 있으면 각 명령의 시작 시간 | 오프셋 없는 로컬 시간. 호출 헤더가 없으면 명령에 시간이 없음. `-Command`로 실행한 스크립트는 명령을 기록하지 않음 |
+| Unix 셸 및 REPL 기록(Git Bash, WSL, Python, Node.js) | `parse-file shell-history` | bash, zsh, fish, ksh93와 Python 및 Node.js 프롬프트에서 입력한 명령. 사용자, WSL 배포판, 셸이 기록한 경우 시간 | 대부분의 항목에 시간이 없음(bash는 `HISTTIMEFORMAT`이 있을 때만 타임스탬프를 기록함). 대부분의 셸은 종료될 때 기록을 저장하며, 기록은 끄거나 편집할 수 있음. WSL 2 디스크는 읽지 않음 |
 | RDP 비트맵 캐시(`Cache????.bin`, `bcache*.bmc`) | `parse-file rdp-cache` | 사용자가 원격 데스크톱 클라이언트로 본 원격 화면의 타일. 이미지와 캐시 파일별 콜라주로 저장됨 | 시간이나 컴퓨터 이름이 없음. 하나의 캐시에 여러 세션이 섞여 있음. 타일은 화면 전체가 아니라 화면의 조각임 |
-| 휴지통(`$I` 파일, INFO2) | `parse-file recycle-bin` | 사용자가 휴지통으로 삭제한 항목: 원래 경로, 크기, 삭제 시각, 사용자, 삭제된 콘텐츠가 아직 남아 있는지 여부 | Shift+Delete와 대부분의 프로그램은 휴지통을 거치지 않음, 휴지통을 비우면 `$I` 파일이 삭제됨(INFO2는 표시된 레코드를 유지함) |
+| 휴지통(`$I` 파일) | `parse-file recycle-bin` | 사용자가 휴지통으로 삭제한 항목: 원래 경로, 크기, 삭제 시각, 사용자, 삭제된 콘텐츠가 아직 남아 있는지 여부 | Shift+Delete와 대부분의 프로그램은 휴지통을 거치지 않음, 휴지통을 비우면 `$I` 파일이 삭제됨 |
+| 원격 액세스 도구 로그(AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, ScreenConnect) | `parse-file remote-access` | 상대방의 ID, 이름, 주소가 포함된 연결, 각 연결의 승인 방식, 세션 시작과 종료, 파일 전송, AnyDesk 명령줄, Atera로 실행한 명령과 그 출력, ScreenConnect 릴레이 | 연결 레코드로는 상대편에 누가 있었는지, 무엇을 했는지 알 수 없습니다. 도구와 로그마다 시계가 다릅니다 |
 | ShimCache | `parse-registry shimcache` | 과거 실행 파일 경로와 호환성 검사 | 종료될 때까지 캐시가 플러시되지 않을 수 있음, 엔트리만으로는 실행이 아님 |
 | Defender 탐지 기록 | `parse-file defender-history` | 격리되지 않은 것을 포함한 모든 탐지: 위협, 상태, 사용자, 프로세스, 리소스, 해시 | 탐지는 제품의 판정이며, 위협이 실행되었거나 제거되었다는 증명이 아님 |
+| Defender 보호 로그(`MPLog`, `MPDetection`) | `parse-file defender-logs` | Defender가 파일을 검사하게 만든 프로그램, 탐지와 치료, 보고된 명령줄, 해시가 포함된 클라우드 조회, 차단된 파일, 동작 모니터링, 제외, 서비스 시작과 버전 | 보존 기간이 일정하지 않습니다. 일부 블록은 오프셋 없는 로컬 시간을 기록합니다. 탐지는 제품의 판정입니다 |
 | Defender 격리 데이터 | `parse-file defender-quarantine` | 탐지, 원래 경로, 해시, 다운로드 출처, 복구된 바이트 | 탐지 이름은 제품의 판정임, 추출은 위험함 |
 | 레지스트리 하이브 | `parse-registry read` | 구성, 지속성, 삭제/재생된 값 | 키 시간은 값의 시간이 아님, 라이브 하이브에는 트랜잭션 로그가 필요함 |
 | 서비스 | `parse-registry services` | 서비스/드라이버 지속성과 실패 시 동작 | 구성은 서비스가 시작되었음을 증명하지 않음 |
@@ -33,6 +38,7 @@
 | Microsoft Office | `parse-registry office` | 각 Office 애플리케이션이 연 문서와 폴더 및 그 시간, 사용자가 매크로를 활성화한 문서, 매크로 설정과 신뢰할 수 있는 위치 | 매크로 활성화는 매크로가 실행되었다는 증명이 아님, 신뢰 레코드의 경로는 Office가 기록한 그대로 저장됨 |
 | 열기 및 다른 이름으로 저장 대화 상자 | `parse-registry open-save-mru` | 공용 대화 상자를 통해 열거나 저장한 파일(확장자별), 그리고 이를 사용한 프로그램과 폴더 | 각 목록의 가장 최근 엔트리만 날짜가 있음, 열기와 저장을 구분하지 않음 |
 | TaskCache | `parse-registry taskcache` | 예약된 작업의 동작, 메타데이터, 숨겨진 작업 | 런타임 증명을 위해 작업 XML 및 이벤트 로그와 상관 분석 필요 |
+| 예약된 작업 파일 | `parse-file scheduled-tasks` | 각 작업의 동작, 계정, 문장으로 나타낸 트리거와 그 시간대 기준, 설정, 등록 정보, 그리고 `.job` 파일의 마지막 실행 시간, 종료 코드, 상태 | 등록 날짜는 작업을 등록한 쪽이 기록한 값이므로 없거나 사실과 다를 수 있음, 트리거는 일정이지 실행이 아님, `.job` 파일에는 마지막 실행만 현지 시간으로 남고 계정은 없음 |
 | 부팅 구성 (BCD) | `parse-registry bcd` | 부팅 항목, 복구 비활성화, 실패 무시, 테스트 서명, 무결성 검사 비활성화, 안전 모드와 각각이 설정된 시점 | 저장소가 수집되지 않는 경우가 많음(EFI 시스템 파티션, `\Boot`), 설정은 상속됨 |
 | 레지스트리 자동 실행 | `parse-registry persistence` | Run 키, Winlogon, IFEO, AppInit/AppCert DLL, LSA 패키지, COM 하이재킹 및 기타 자동 실행 위치 | 구성이지 실행의 증명이 아님, 대부분의 엔트리는 Windows 기본값임 |
 | 애플리케이션 호환성 | `parse-registry app-compat` | 호환성 레이어, 프로그램 호환성 관리자가 실행을 확인한 프로그램, CIT 프로그램 및 모듈 사용, 사용자 지정 shim 데이터베이스 | 프로그램 호환성 관리자 엔트리에는 실행 시간이 없음, CIT 데이터는 대부분 Windows 7 및 8의 것임 |
@@ -42,10 +48,11 @@
 | USB 장치 | `parse-registry usb` | USB 저장 장치 및 기타 장치, 일련 번호, 설치/연결/제거 시간, 드라이브 문자, 볼륨 이름과 일련 번호, 장치를 마운트한 사용자 | 마지막 연결과 제거만 보존됨, 드라이브 문자는 재사용됨 |
 | MuiCache | `parse-registry muicache` | 사용자의 셸 프로필과 연관된 캐시된 프로그램 경로, 설명 및 회사 | 프로그램별 시간이 없음, 프로필이 반드시 프로세스 계정인 것은 아니며 메타데이터는 위조될 수 있음 |
 | UserAssist | `parse-registry user-assist` | 사용자가 탐색기에서 시작한 프로그램과 바로 가기, 실행 횟수, 포커스 시간 및 마지막 실행 | 탐색기에서의 시작만 집계됨, 새 프로필에는 기본 항목이 미리 채워짐 |
+| CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI와 `certutil -urlcache`가 다운로드한 URL, 마지막 동기화 시간, HTTP 응답 정보, 콘텐츠의 해시 | URL마다 마지막 동기화만 보관됨, 대부분의 엔트리는 Windows 자체의 인증서 확인임 |
 | 네트워크 | `parse-registry networks` | 연결한 네트워크와 최초/마지막 연결 시간, 게이트웨이 MAC, 인터페이스와 DHCP 임대, 공유, 포트 프록시, 경로 | 프로필 시간은 로컬 시간이며 현재 표준 시간대로 변환됨, "Network 2" 같은 이름은 반복됨 |
 | 보안 설정 | `parse-registry security-settings` | Defender(및 그 제외 항목), UAC, WDigest/LSA 보호, RDP, 방화벽, SMBv1, PowerShell 로깅 및 AMSI, 이벤트 로그 및 증거 관련 설정(기본값을 약화시키는 경우 표시) | 약화된 설정은 침해의 증명이 아님, 존재하지 않는 값(Windows 기본값)은 보고되지 않음 |
 | 애플리케이션 기록 | `parse-registry app-history` | 사용자가 실행한 Sysinternals 도구, 압축 및 폴더 기록(WinRAR, 7-Zip, WinZip), OneDrive 계정, Adobe 최근 파일, TeamViewer 및 CCleaner 값 | 대부분의 목록 엔트리에는 시간이 없음, 각 목록의 가장 최근 엔트리만 날짜가 있음 |
-| MRU 목록 | `parse-registry mru` | 실행 대화 상자 명령, 탐색기에 입력한 경로, 탐색기 검색, Internet Explorer에 입력한 주소(시간 포함), 그림판 및 워드패드 파일, XP 검색어 | 입력한 주소를 제외하면 각 목록의 가장 최근 엔트리만 날짜가 있음, 입력했다고 실행된 것은 아님 |
+| MRU 목록 | `parse-registry mru` | 실행 대화 상자 명령, 탐색기에 입력한 경로, 탐색기 검색, Internet Explorer에 입력한 주소(시간 포함), 그림판 및 워드패드 파일 | 입력한 주소를 제외하면 각 목록의 가장 최근 엔트리만 날짜가 있음, 입력했다고 실행된 것은 아님 |
 | 원격 액세스 (사용자 측) | `parse-registry remote-access` | 사용자가 원격 데스크톱, PuTTY, WinSCP로 접속한 컴퓨터, 수락한 SSH 호스트 키, 매핑된 드라이브와 공유 | 저장되거나 입력된 대상이 성공한 연결은 아님, 목록 키에는 모든 항목에 대해 하나의 시간만 있음 |
 | 설치된 프로그램 | `parse-registry installed-programs` | 설치된 프로그램(머신 전체 및 사용자별), Windows Installer 제품, App Paths, WSL 배포판 및 패키지 앱 | 설치 날짜는 설치 프로그램이 기록한 값임, 깨끗하게 제거된 프로그램은 엔트리를 남기지 않음 |
 | SAM | `parse-registry sam` | 로컬 계정, 플래그, RID, 로그온/암호 메타데이터 | 로컬 계정만 해당, 마지막 로그온 값은 완전한 로그온 기록이 아님 |

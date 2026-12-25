@@ -10,7 +10,10 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 |---|---|---|
 | นโยบายใดอาจส่งสคริปต์เริ่มต้นระบบมายังคอมพิวเตอร์เครื่องนี้ | [สถานะนโยบายกลุ่มในรีจิสทรี](group-policy.md#registry) | [ไฟล์นโยบายกลุ่ม](group-policy.md#files), [Prefetch](prefetch.md) |
 | บันทึกบรรทัดคำสั่ง PowerShell ใดไว้บ้าง? | [ประวัติ PowerShell](powershell-history.md) | ล็อกเหตุการณ์ PowerShell, เทเลเมทรีของโปรเซส, Prefetch |
+| เซสชัน PowerShell รันอะไรไปบ้าง และแสดงผลอะไร | [ทรานสคริปต์ PowerShell](powershell-transcripts.md) | [ประวัติ PowerShell](powershell-history.md), ล็อกเหตุการณ์ PowerShell, เทเลเมทรีของโปรเซส |
+| มีการพิมพ์อะไรใน Git Bash ดิสทริบิวชัน WSL หรือพรอมต์ของ Python และ Node.js | [ประวัติเชลล์ Unix และ REPL](shell-history.md) | [ประวัติ PowerShell](powershell-history.md), เหตุการณ์การสร้างโปรเซส, [Prefetch](prefetch.md), `$MFT` และ USN Journal |
 | ไฟล์ปฏิบัติการนี้เคยทำงานหรือไม่ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event log |
+| ผู้ใช้เปิดใช้โปรแกรมบน Windows 11 ครั้งล่าสุดเมื่อใด และโปรแกรมแครชหรือไม่ | [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | ไฟล์นี้เคยมีอยู่หรือไม่ | [Amcache](amcache.md), [$MFT](mft.md) | [USN Journal](usn-journal.md), [$I30](i30.md), [ดัชนี Windows Search](windows-search.md), ShimCache |
 | ไฟล์ อีเมล และหน้าเว็บใดบ้างที่เคยอยู่บนคอมพิวเตอร์เครื่องนี้ และเอกสารมีเนื้อหาว่าอย่างไร | [ดัชนี Windows Search](windows-search.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [Outlook](outlook.md), [เว็บเบราว์เซอร์](browser.md) |
 | ไฟล์ถูกสร้าง เปลี่ยนชื่อ หรือลบเมื่อใด | [USN Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), ข้อมูลที่ Defender กักกัน |
@@ -22,12 +25,16 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | ผู้ใช้เปิดโปรแกรมและไฟล์ใดบ้าง และใช้งานโปรแกรมเหล่านั้นนานเท่าใด | [ไทม์ไลน์ของ Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | โปรแกรมถ่ายโอนข้อมูลปริมาณมากหรือไม่ | [SRUM](srum.md) | telemetry จากไฟร์วอลล์ พร็อกซี DNS แพ็กเก็ต หรือ EDR |
 | ผู้ใช้เข้าชมเว็บไซต์ใดบ้าง และดาวน์โหลดอะไร | [เว็บเบราว์เซอร์](browser.md), [Internet Explorer และ Edge รุ่นเก่า](webcache.md) | บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal, Defender, SRUM |
+| `certutil` หรือ Windows ดาวน์โหลดอะไรผ่าน URL และไฟล์ยังอยู่ในแคชหรือไม่ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), เหตุการณ์การสร้างโปรเซส, บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal |
 | ผู้ใช้รับส่งอีเมลกับใคร และมีอะไรแนบมาบ้าง | [Outlook](outlook.md) | บันทึกของเมลเซิร์ฟเวอร์และเกตเวย์, `$MFT` และ USN Journal, Defender, LNK และ Jump Lists |
 | ไคลเอนต์และบัญชีใดใช้งานเซิร์ฟเวอร์นี้ และในวันใดบ้าง | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](ual.md) | Security event log, บันทึกของ SMB และ RDP, บันทึกของไฟร์วอลล์ |
+| ใครเชื่อมต่อด้วย AnyDesk, TeamViewer, Splashtop, RustDesk, Atera หรือ ScreenConnect จากที่ใด และถ่ายโอนหรือรันอะไรบ้าง | [บันทึกของเครื่องมือเข้าถึงระยะไกล](remote-access-logs.md) | เหตุการณ์การสร้างบริการและการเข้าสู่ระบบ, [Prefetch](prefetch.md), [Amcache](amcache.md), บันทึกของไฟร์วอลล์และพร็อกซี |
 | ผู้ใช้เห็นอะไรบนคอมพิวเตอร์ที่เชื่อมต่อด้วย Remote Desktop | [แคชบิตแมปของ RDP](rdp-cache.md) | [การเข้าถึงระยะไกล (ฝั่งผู้ใช้)](remote-access.md), [Jump Lists](jump-lists.md), เหตุการณ์การเข้าสู่ระบบบนคอมพิวเตอร์ระยะไกล และ [UAL](ual.md) |
 | GPO ได้ส่งงานตามกำหนดเวลา สคริปต์ หรือผู้ดูแลระบบไปยังคอมพิวเตอร์จำนวนมากหรือไม่ และส่งไปยังเครื่องใดบ้าง | [นโยบายกลุ่มใน Active Directory](group-policy-ad.md) | event log ของนโยบายกลุ่มบนคอมพิวเตอร์เหล่านั้น, [แคช Task Scheduler](taskcache.md), [บริการ](services.md), [SAM](sam.md) |
 | มีการกำหนดค่าการคงอยู่ (persistence) หรือไม่ | [บริการ](services.md), [TaskCache](taskcache.md), [รีจิสทรี](registry.md) | Event log, Prefetch, `$MFT` |
+| มีงานตามกำหนดเวลาใดลงทะเบียนไว้บ้าง งานเหล่านั้นรันอะไร ด้วยบัญชีใด และเริ่มทำงานเมื่อใด งาน `.job` ทำงานครั้งล่าสุดเมื่อใด | [ไฟล์งานตามกำหนดเวลา](scheduled-tasks.md) | [TaskCache](taskcache.md), event log ของ Task Scheduler และ Security, [Prefetch](prefetch.md) |
 | Defender ตรวจจับอะไรได้ และจัดการกับสิ่งนั้นอย่างไร | [ประวัติการตรวจจับของ Defender](defender-history.md) | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md), Event log |
+| Defender สแกนโปรแกรมใดบ้าง และรายงานบรรทัดคำสั่งและไฟล์ใดบ้าง | [บันทึกการป้องกันของ Defender](defender-logs.md) | [ประวัติการตรวจจับของ Defender](defender-history.md), [Prefetch](prefetch.md), Event log |
 | Defender ลบอะไรออกไปบ้าง | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md) | Event log, `$MFT`, USN Journal |
 | มีการเพิ่มหรือเปลี่ยนแปลงบัญชีภายในเครื่องหรือไม่ | [SAM](sam.md) | Security event log และประวัติ transaction ของรีจิสทรี |
 

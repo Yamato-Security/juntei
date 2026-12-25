@@ -14,6 +14,14 @@ Juntei는 Security Ronin의 [amcache-forensic](https://github.com/SecurityRonin/
 [출력 문서](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)는 모든 실행 파일, 장치,
 발견 사항, 요약 필드를 정의합니다.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache`는 Microsoft가 `wincrypt.h`에 문서화한 구조체에 따라 파일을 직접 읽습니다. 이
+파일이 들어 있는 공개 컬렉션이 없으므로 테스트에는 합성 캐시를 사용합니다. AbdulRhman Alfaifi의
+[CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)는 읽을 수 있는 모든
+엔트리에서 같은 URL, 마지막 동기화 시간, Last-Modified 시간, 콘텐츠 크기, ETag, Content MD5를 읽습니다.
+레이아웃은 공개되지 않은 실제 캐시와도 대조했습니다.
+
 ## 마스터 파일 테이블 { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser)의 mft 크레이트는 Omer Ben-Amram의
@@ -42,11 +50,34 @@ Juntei는 공개 go-ntfs 테스트 볼륨(2,129개 레코드)에서 모든 CSV �
 함께 배포되지 않습니다. 이러한 확인은 출력의 일관성을 검증하는 것이며, 기록된 모든 트랜잭션이 완료된 사용자
 동작을 나타낸다는 것을 검증하지는 않습니다.
 
+## PowerShell 트랜스크립트 { #powershell-transcripts }
+
+`parse-file powershell-transcript`는 파일을 직접 읽습니다. plaso의 영어 및 독일어 Windows PowerShell 5.1
+트랜스크립트에서는 plaso의 테스트가 기대하는 헤더 값, 명령, 출력이 나옵니다. PowerShell 7.6.6이 기록한
+트랜스크립트(호출 헤더가 있는 대화형 세션, `-Command` 실행, 최소 헤더와 추가된 세션, 강제 종료된 세션, 정책
+트랜스크립션)는 세션별로 올바르게 읽힙니다.
+
+## Unix 셸 및 REPL 기록 { #unix-shell-and-repl-histories }
+
+`parse-file shell-history`는 파일을 쓰고 읽는 각 프로그램(bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit,
+Node.js 22 및 24)의 코드를 따라 파일을 직접 읽습니다. plaso의 bash, zsh, fish 샘플에서는 plaso의 테스트가
+기대하는 항목과 시간이 나옵니다. 테스트용 기록은 bash, zsh, fish, ksh93, Python, libedit, Node.js가 기록했으며,
+각 프로그램이 자신의 파일을 다시 읽은 결과는 명령과 시간 모두 Juntei와 같았습니다. 다시 읽는 데에는
+`history -r`(bash, `HISTTIMEFORMAT` 설정), `fc -R`(zsh), `history`(fish), `hist -l`(ksh93),
+`read_history_file`(Python의 새 REPL), `read_history()`(libedit), `setupHistory()`(Node.js 24)를 사용했습니다.
+모든 테스트 파일을 Python으로 따로 읽은 결과도 CSV와 JSON 모두 같은 행이 나옵니다.
+
 ## Prefetch { #prefetch }
 
 [ys-prefetch-parser](https://github.com/Yamato-Security/ys-prefetch-parser)는 ForensicRS의
 [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch)를 유지 관리하는 포크입니다. 디코딩된 출력은
 libyal의 독립적인 Prefetch 구현인 [libscca](https://github.com/libyal/libscca)와 비교되었습니다.
+
+## 프로그램 호환성 관리자 로그 { #program-compatibility-assistant-logs }
+
+`parse-file pca`는 파일을 직접 읽습니다. DFIRArtifactMuseum의 Windows 11 22H2 파일에서 Andrew Rathbun의
+[PCAParser](https://github.com/AndrewRathbun/PCAParser) 결과 231개 행이 모든 필드에서 일치하며, plaso의 테스트
+파일에서는 plaso의 PCA 파서가 기대하는 값이 나옵니다.
 
 ## USN 저널 { #usn-journal }
 
@@ -200,14 +231,11 @@ List 관련 작업을 사용하며, 포함된 링크는 `ys-lnk-parser`로 디�
 ## 휴지통 { #recycle-bin }
 
 `parse-file recycle-bin`은 Juntei의 자체 파서입니다. [rifiuti2](https://github.com/abelcheung/rifiuti2)의 공개
-샘플에서 rifiuti2가 읽는 모든 레코드는 인덱스, 삭제 시각(rifiuti2가 표시하는 대로 초 단위까지), 제거 상태,
-크기, 경로가 모두 같았습니다. 총 92개 레코드로, 67개는 Windows 95부터 Server 2003까지의 INFO2 파일 11개에서,
-25개는 Windows Vista 및 Windows 10의 `$I` 파일이 들어 있는 폴더 3개에서 나왔습니다. INFO2의 ANSI 경로는
-rifiuti2 자체 테스트가 사용하는 코드 페이지에서 일치했습니다. Juntei는 rifiuti2가 거부하는 파일도 읽습니다.
-두 가지 `$I` 버전이 섞인 폴더, 경로가 없는 `$I` 헤더, 잘린 레코드가 그것이며, 각각의 손상 내용을 보고합니다.
-Plaso 테스트 데이터의 `$I` 및 INFO2 파일에서는 Plaso 테스트가 기대하는 시각, 크기, 경로, 인덱스, 드라이브를
-얻습니다. Digital Corpora의 공개 M57-Jean 디스크 이미지(Windows XP)를 `auto-parse --e01`로 읽었을 때 INFO2
-레코드는 rifiuti2와 일치했고, 그 옆에 있는 휴지통 파일 `Dc1.jpg`의 이름도 Juntei가 부여한 이름과 같았습니다.
+샘플에서 rifiuti2가 읽는 모든 레코드는 삭제 시각(rifiuti2가 표시하는 대로 초 단위까지), 크기, 경로가 모두
+같았습니다. 대상은 Windows Vista 및 Windows 10의 `$I` 파일이 들어 있는 폴더 3개에 있는 레코드 25개입니다.
+Juntei는 rifiuti2가 거부하는 파일도 읽습니다. 두 가지 `$I` 버전이 섞인 폴더, 경로가 없는 `$I` 헤더, 잘린
+레코드가 그것이며, 각각의 손상 내용을 보고합니다. Plaso 테스트 데이터의 `$I` 파일에서는 Plaso 테스트가
+기대하는 시각, 크기, 경로를 얻습니다.
 
 ## RDP 비트맵 캐시 { #rdp-bitmap-cache }
 
@@ -240,6 +268,50 @@ AppCompatCache 값 17개에서, 모든 항목이 참조 파서가 출력한 경�
 [ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser)는 Sootmark의
 [defender](https://github.com/Sootmark/defender) 크레이트를 유지 관리하는 포크입니다. 파서의 테스트 도구가
 Defender 형식으로 기록한 격리 폴더는 독립적인 `dissect.target` 격리 리더에서도 일관되게 디코딩됩니다.
+
+## Microsoft Defender 보호 로그 { #microsoft-defender-protection-logs }
+
+`parse-file defender-logs`는 같은 파서의 `read_mplog`로 로그를 읽습니다. DFIRArtifactMuseum의 공개 보호 로그 3개에서
+파서는 Intrinsec의 [mplog_parser](https://github.com/Intrinsec/mplog_parser)가 읽는 모든 행과 함께 그 도구가
+놓치는 엔트리도 읽습니다. Juntei의 테스트는 로그 자체의 텍스트에서 종류별로 엔트리 수를 세고, 파서가 읽는 모든
+값이 열이나 `Details`에 들어 있는지 확인합니다.
+
+## 원격 액세스 도구 로그 { #remote-access-tool-logs }
+
+`parse-file remote-access`는 도구의 텍스트 로그를 직접 읽습니다. DLEAPP 실습 데이터에 있는 Windows 11의
+AnyDesk 9.8.3과 Ubuntu의 AnyDesk 8.1.0에서는 DLEAPP가 예상하는 모든 연결 행, 전송 행, 트레이스 이벤트가
+같은 줄과 시간으로 나왔습니다. 다른 것은 명령줄 두 개뿐이며, 그 차이는 Juntei가 제거하는 끝의 공백입니다.
+plaso 테스트 파일에 있는 TeamViewer 15.50.5에서는 연결 목록이 plaso와 같은 값을, 로그가 plaso와 같은
+1,013개 항목을 냈습니다. 로그의 `Start:` 줄의 오프셋으로 변환하면 로그의 세션은 수신 연결의 시작 및
+종료와 일치합니다. 테스트에서는 같은 요청에 대해 AnyDesk의 연결 목록을 트레이스와도 대조합니다.
+사용이 허가된 실제 Atera나 ScreenConnect 파일은 찾지 못했습니다. 이들의 테스트에는 Synacktiv, JPCERT/CC,
+트렌드마이크로가 공개한 줄(Atera)과 .NET 설정 형식(ScreenConnect)으로 작성한 파일을 사용합니다.
+
+## 예약된 작업 파일 { #scheduled-task-files }
+
+`parse-file scheduled-tasks`는 Microsoft의 작업 스케줄러 스키마에 따라 XML을 직접 읽습니다. 비교를 위해 Python의
+ElementTree로 따로 작성한 독립적인 판독기는 DFIR Artifact Museum에 있는 Windows 10 및 Windows Server 2022
+컴퓨터의 작업 파일 204개 모두에서 등록 정보, 설정, 트리거(모든 경계의 기준 포함), 주체, 동작의 값을 총 5,976개
+필드에 걸쳐 Juntei와 똑같이 얻으며, CSV 출력에는 JSONL과 같은 값이 들어 있습니다. 합성 테스트 파일은 모든
+트리거 및 동작 유형, 모든 설정, 두 바이트 순서의 UTF-16, UTF-8, 패딩, 알 수 없는 요소, 손상된 파일을 다룹니다.
+ElementTree는 손상된 파일을 거부하므로, 테스트에서는 Juntei가 그 파일에서 무엇을 보존하는지 확인합니다.
+
+작업 스케줄러 1.0 `.job` 파일은 Microsoft
+[MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
+섹션 2.4에 따라 읽으며, plaso의 `winjob` 파서를 두 번째 참고 자료로 삼습니다. 비교를 위해 사양만 보고 Python의
+`struct` 모듈로 따로 작성한 독립적인 판독기는 고정 길이 섹션의 모든 필드, 마지막 실행 시간, 문자열, 사용자 데이터와
+예약 데이터, 모든 트리거 값(각 트리거 유형의 일, 주, 월 포함), 작업 서명을 읽습니다. `SCHED_*` 이름은 Microsoft의
+작업 스케줄러 오류 및 성공 상수 목록에서 가져오며, 이 목록에는 Juntei의 표와 같은 43개 이름이 있습니다. plaso의
+Windows 7 테스트 파일 `wintask.job`과 `.job` 내용을 담은 합성 파일 17개에서는 필드 3,181개 모두에서 같은 값을
+얻으며, CSV 출력에는 JSONL과 같은 값이 들어 있습니다(셀 792개). `wintask.job`에서는 plaso의 테스트가 예상하는
+값도 나옵니다. 마지막 실행은 2013-08-24 12:42:00.112, 매일 트리거는 종료 날짜 없이 2013-07-12 15:42부터이며,
+프로그램, 매개 변수, 작성자 `Brian`도 일치합니다. 합성 파일은 Windows Vista, 7, 8, 8.1, 10의 제품 버전,
+모든 필드와 트리거 유형, 상태 코드, 작업 서명, 알 수 없는 버전과 값, 파일 밖을 가리키는 오프셋, 파일보다 긴 문자열,
+파일에 들어갈 수 없을 만큼 큰 트리거 수, 트리거 300개, 중간에 잘린 파일을 다룹니다. 이 파일들의 바이트를 무작위로
+바꾸거나 삽입하거나 잘라 낸 사본 3,000개에서는, 작업이 아직 남아 있는 사본 2,952개의 필드 280,413개 모두에서 두
+판독 결과가 일치하며, Juntei는 모든 사본을 멈추지 않고 읽습니다. 사양이 트리거 배열의 크기라고 부르는 필드를
+Juntei는 Windows가 기록하고 plaso가 읽는 방식대로 트리거 수로 읽습니다. 호환되는 라이선스로 공개된 다른 `.job`
+파일은 찾지 못했습니다(DFIR Artifact Museum에는 작업 XML만 있습니다).
 
 ## 레지스트리 기반 아티팩트 { #registry-derived-artifacts }
 

@@ -20,7 +20,7 @@ Windows Prefetch फ़ाइलें ऐप्लिकेशन के startu
 C:\Windows\Prefetch\*.pf
 ```
 
-Juntei format versions 17 से 31 (Windows XP से Windows 11) तक का समर्थन करता है, जिसमें compressed
+Juntei format versions 23 से 31 (Windows Vista से Windows 11) तक का समर्थन करता है, जिसमें compressed
 Windows 8+ फ़ाइलें भी शामिल हैं। पूरी directory एकत्र करें ताकि executable-name hashes और पड़ोसी records की
 तुलना की जा सके।
 

@@ -65,6 +65,8 @@ Juntei 中；授權條款請參閱各專案。
 - Orange Cyberdefense 的 **wddh-parser** 闡明了 Defender 偵測歷程記錄的格式，其範例也附有 WMI
   針對這些範例回報的值。Plaso 的 `windefender_history` 剖析器與 Velociraptor 的
   `Windows.Applications.DefenderHistory` 跡證定義則是獨立的參考依據。
+- Intrinsec 的 **mplog_parser**，以及 **CrowdStrike** 與 **artefacts.help** 對記錄檔項目的說明，是 Defender
+  防護記錄檔的參考依據；DFIR Artifact Museum 提供了公開的記錄檔。
 - **Plaso**、**Chainsaw** 與 **Velociraptor** 在多種跡證上提供了剖析器比較、測試證據，
   或以收集為導向的參考行為。
 - Obsidian Forensics 的 **Hindsight** 與 Velocidex 的 **SQLiteHunter** 定義，是瀏覽歷程、下載、
@@ -72,8 +74,22 @@ Juntei 中；授權條款請參閱各專案。
 - **Plaso** 的 `windows_timeline` 剖析器、Velocidex 的 **SQLiteHunter** ActivitiesCache 定義，以及
   **dissect.target** 的 activitiescache 外掛程式，是 Windows 時間軸資料庫的參考依據，Plaso 與
   dissect.database 則提供了獨立的讀取結果；DFIR Artifact Museum 提供了其公開的測試資料庫。
-- Abel Cheung 的 **rifiuti2** 是資源回收筒 `$I` 檔案與 INFO2 的參考依據，libyal 的 **dtformats**
-  文件則說明了這兩種格式。
+- AbdulRhman Alfaifi 的 **CryptnetURLCacheParser**，以及 Microsoft 針對 `wincrypt.h` 中 URL 快取結構的
+  說明文件，是 CryptnetUrlCache 的參考依據。
+- Andrew Rathbun 在 AboutDFIR 上的文章及其 **PCAParser**、**Sygnia** 的研究，以及 **Plaso** 的 PCA 剖析器，
+  是程式相容性助理記錄檔的參考依據；DFIR Artifact Museum 提供了公開檔案。
+- **Plaso** 的 PowerShell 文字記錄剖析器及其英文與德文測試文字記錄，是 PowerShell 文字記錄的參考依據，
+  另外也參考了寫入這些文字記錄的 PowerShell 原始碼。
+- **Plaso** 的 bash、zsh 與 fish 歷程記錄剖析器及其測試檔案，是 shell 歷程記錄的參考依據，另外也參考了
+  寫入與讀取這些歷程記錄的 bash、zsh、fish、ksh93、CPython、libedit 與 Node.js 原始碼。
+- Microsoft 的工作排程器結構描述是排程工作檔案的參考依據；DFIR Artifact Museum 提供了 Windows 10 與 Windows Server 2022 的公開工作檔案。Microsoft [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) 的 .JOB 檔案格式是工作排程器 1.0 `.job` 檔案的參考依據，**Plaso** 的 `winjob` 剖析器則是第二個參考依據；Plaso 的 `wintask.job` 測試檔案收錄於 Juntei 的測試中。
+- Abel Cheung 的 **rifiuti2** 是資源回收筒 `$I` 檔案的參考依據，libyal 的 **dtformats**
+  文件則說明了此格式。
+- Alexis Brignoni 的 **DLEAPP** 提供了附有預期結果的 AnyDesk 實驗室記錄檔，以及實測的編碼與時鐘。
+  **Plaso** 的 TeamViewer 剖析器與測試檔案、Synacktiv 的文章 *Legitimate RATs* 及其收錄於
+  DFIR Artifact Museum 的實驗室記錄檔摘錄，以及 Fox-IT 的 **dissect.target** 遠端存取外掛程式，是
+  AnyDesk、TeamViewer、Splashtop 與 RustDesk 記錄檔的參考依據。JPCERT/CC 與趨勢科技在 JSAC 2023 對勒索軟體攻擊中
+  遭濫用之合法工具的分析，呈現了日文環境電腦上的 Atera 命令記錄檔。
 - ANSSI 的 **bmc-tools** 及其關於此格式的 CERT-FR 公告、BSI 的 **RdpCacheStitcher**、**Velociraptor** 的
   RDPCache 跡證定義，以及 **dissect.target** 的 RDP 快取外掛程式，是 RDP 點陣圖快取的參考依據；
   **FreeRDP** 的持續性點陣圖快取與交錯式 RLE 解碼器亦然。

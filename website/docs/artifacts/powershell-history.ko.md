@@ -46,7 +46,7 @@ juntei parse-file powershell-history -f copied-history.txt -t jsonl
 | 필드 | 해석 |
 |---|---|
 | `SourceFile` | 입력 디렉터리 기준 상대 경로이며 `/`를 사용합니다. `-f`에서는 파일명만 출력합니다. 절대 소스 경로는 내보내지 않습니다. |
-| `User` | 경로에서 판단한 프로필 이름. `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine`(또는 `.local/share/powershell/PSReadLine`) 바로 위의 폴더 이름이 사용자 이름이며, 입력이 해당 프로필이나 `PSReadLine` 폴더 자체인 경우에도 마찬가지입니다. 디렉터리 입력은 입력 루트 아래의 `Users`/`Documents and Settings` 구조도 인식합니다. 알 수 없는 값은 CSV에서 비어 있고 JSON에서는 `null`입니다. |
+| `User` | 경로에서 판단한 프로필 이름. `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine`(또는 `.local/share/powershell/PSReadLine`) 바로 위의 폴더 이름이 사용자 이름이며, 입력이 해당 프로필이나 `PSReadLine` 폴더 자체인 경우에도 마찬가지입니다. 디렉터리 입력은 입력 루트 아래의 `Users` 구조도 인식합니다. 알 수 없는 값은 CSV에서 비어 있고 JSON에서는 `null`입니다. |
 | `ShellHost` | `_history.txt` 앞의 파일명 접두부(예: `ConsoleHost`). 이름 변경으로 해당 접미사가 없으면 알 수 없습니다. |
 | `LineNumber` | 1부터 시작하는 물리적 줄 번호. 건너뛴 빈 줄도 포함합니다. |
 | `EntryStartLine` | 연속 줄 체인의 시작 물리적 줄 번호 또는 이 줄 자체의 번호. |

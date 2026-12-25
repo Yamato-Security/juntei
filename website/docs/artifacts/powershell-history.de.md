@@ -46,7 +46,7 @@ CSV ist das Standarddateiformat. Mit `-t csv`, `-t json` oder `-t jsonl` ohne `-
 | Feld | Interpretation |
 |---|---|
 | `SourceFile` | Pfad relativ zur Verzeichniseingabe, mit `/`; bei `-f` nur der Dateiname. Es wird kein absoluter Quellpfad exportiert. |
-| `User` | Profilname aus dem Pfad. Der Ordner oberhalb von `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (oder `.local/share/powershell/PSReadLine`) benennt den Benutzer, auch wenn die Eingabe dieses Profil oder der `PSReadLine`-Ordner selbst ist. Verzeichniseingabe erkennt auch Strukturen mit `Users`/`Documents and Settings` unterhalb des Eingabestamms. Unbekannte Werte sind in CSV leer und in JSON `null`. |
+| `User` | Profilname aus dem Pfad. Der Ordner oberhalb von `AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine` (oder `.local/share/powershell/PSReadLine`) benennt den Benutzer, auch wenn die Eingabe dieses Profil oder der `PSReadLine`-Ordner selbst ist. Verzeichniseingabe erkennt auch Strukturen mit `Users` unterhalb des Eingabestamms. Unbekannte Werte sind in CSV leer und in JSON `null`. |
 | `ShellHost` | Dateinamenspräfix vor `_history.txt`, etwa `ConsoleHost`; bei umbenannten Dateien ohne dieses Suffix unbekannt. |
 | `LineNumber` | Physische Zeilennummer ab 1, einschließlich übersprungener Leerzeilen. |
 | `EntryStartLine` | Erste physische Zeile der Fortsetzungskette oder die Nummer dieser Zeile selbst. |
