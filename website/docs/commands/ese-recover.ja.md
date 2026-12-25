@@ -72,7 +72,7 @@ Juntei は推測で処理を進めず、再生を拒否します。拒否した�
 `juntei ese-recover` は、ダーティなデータベースの復旧済みコピーを書き出します。このコピーではログが再生され、ヘッダーが Clean Shutdown とマークされているため、整合性のあるデータベースしか読み取れないツールでも使用できます。データベースとログは読み取るだけで、`-C` を指定した場合でも、コピーがそれらのいずれかを上書きすることはありません。
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

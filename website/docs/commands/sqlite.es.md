@@ -8,7 +8,7 @@ lee sin SQLite, con los cambios más recientes de sus archivos `-wal`, y nunca e
 de los navegadores también recupera las entradas eliminadas.
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -29,7 +29,7 @@ Options:
 Escala de tiempo de Windows (`ActivitiesCache.db`): actividades, subidas pendientes y filas eliminadas recuperadas
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -62,7 +62,7 @@ Consulte [Escala de tiempo de Windows](../artifacts/activities-cache.md).
 ## `parse-sqlite browser` { #parse-sqlite-browser }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -95,7 +95,7 @@ Consulte [Navegadores web](../artifacts/browser.md).
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

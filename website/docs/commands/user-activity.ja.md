@@ -5,7 +5,7 @@
 稼働中のシステムからコピーしたデータベースは、通常ダーティな状態です。最新の変更はまだトランザクション ログにしか存在しません。すべての `parse-ese` コマンドは、既定で、ダーティなデータベースの隣にあるログをどのファイルも変更せずにメモリ上で再生し、再生した内容を表示します。`--no-log-replay` を指定すると、データベースをそのまま読み取ります。[`ese-recover`](ese-recover.md) は復旧済みのコピーを書き出します。詳しくは [ESE ログの再生](ese-recover.md) を参照してください。
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -25,7 +25,7 @@ Options:
 ## `parse-ese srum` { #parse-ese-srum }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -61,7 +61,7 @@ juntei parse-ese srum -f SRUDB.dat -t jsonl | jq 'select(.Provider == "NetworkUs
 ## `parse-ese ual` { #parse-ese-ual }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -95,7 +95,7 @@ juntei parse-ese ual -d Sum -t jsonl | jq 'select(.Table == "CLIENTS")'
 ## `parse-ese webcache` { #parse-ese-webcache }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

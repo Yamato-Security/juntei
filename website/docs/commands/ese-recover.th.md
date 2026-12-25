@@ -91,7 +91,7 @@ Juntei เลือกที่จะปฏิเสธแทนการคา�
 ฐานข้อมูลและบันทึกจะถูกอ่านเท่านั้น และสำเนาจะไม่ถูกเขียนลงบนไฟล์ใดไฟล์หนึ่งในนั้นเลย แม้จะใช้ `-C`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

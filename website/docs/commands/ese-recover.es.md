@@ -93,7 +93,7 @@ encabezado marcado como Clean Shutdown, para las herramientas que solo leen base
 datos y los registros solo se leen, y la copia nunca es uno de ellos, ni siquiera con `-C`.
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

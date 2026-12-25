@@ -18,7 +18,7 @@ SYSVOL과 수집된 컴퓨터가 있으면 함께 사용하여 다음 질문에 
 ## 사용법 { #usage }
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

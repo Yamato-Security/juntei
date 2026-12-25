@@ -95,7 +95,7 @@ Juntei радше відмовляється, ніж вгадує. У таком
 База даних і журнали лише читаються, а копія ніколи не може бути одним із цих файлів, навіть з `-C`.
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:

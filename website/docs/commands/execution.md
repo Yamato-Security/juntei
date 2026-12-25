@@ -8,7 +8,7 @@ command.
 Windows 11 22H2+ · [Program Compatibility Assistant Logs](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -42,7 +42,7 @@ Options:
 ## `parse-file cryptnet-url-cache`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -80,7 +80,7 @@ as a file fetched with `certutil -urlcache`. See [CryptnetUrlCache](../artifacts
 ## `parse-file defender-history`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -114,7 +114,7 @@ One record per resource of each detection, including threats Defender never quar
 ## `parse-file defender-logs`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -153,7 +153,7 @@ behavior monitoring, exclusions and the service's starts and versions. See
 ## `parse-file defender-quarantine`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -190,7 +190,7 @@ ownership, permissions and SDDL. See [Defender Quarantine](../artifacts/defender
 [Group Policy files](../artifacts/group-policy.md#files) — Local policies, cached templates, registry settings, security templates, preferences and script registrations
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -258,7 +258,7 @@ Juntei skips IIS log entries that it can identify as FTP, SMTP or NNTP. A busy s
 ## `parse-file jump-lists`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -292,7 +292,7 @@ See [Jump Lists](../artifacts/jump-lists.md).
 ## `parse-file lnk`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -326,7 +326,7 @@ See [LNK Shortcuts](../artifacts/lnk.md).
 ## `parse-file outlook`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -365,7 +365,7 @@ and with `--properties` every property as stored. See [Outlook](../artifacts/out
 ## `parse-file pca`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -432,7 +432,7 @@ for encoding and interpretation.
 ## `parse-file powershell-transcript`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -470,7 +470,7 @@ See [PowerShell Transcripts](../artifacts/powershell-transcripts.md).
 ## `parse-file prefetch`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -506,7 +506,7 @@ See [Prefetch](../artifacts/prefetch.md).
 ## `parse-file rdp-cache`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -542,7 +542,7 @@ See [RDP Bitmap Cache](../artifacts/rdp-cache.md).
 ## `parse-file recycle-bin`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -575,7 +575,7 @@ See [Recycle Bin](../artifacts/recycle-bin.md).
 ## `parse-file remote-access`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -616,7 +616,7 @@ UTC time. See [Remote Access Tool Logs](../artifacts/remote-access-logs.md).
 ## `parse-file shell-history`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
@@ -656,7 +656,7 @@ entries have no time. See [Unix Shell and REPL History](../artifacts/shell-histo
 ## `parse-file scheduled-tasks`
 
 ```text
-Version: 1.5.0 (Christmas Release)
+Version: 1.5.1 (Christmas Release)
 Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 
 Usage:
