@@ -16,6 +16,15 @@ fork berlisensi Apache-2.0 dari
 [Dokumentasi keluarannya](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 mendefinisikan setiap field executable, device, finding, dan summary.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` membaca berkas-berkas itu sendiri, mengikuti struktur yang didokumentasikan
+Microsoft di `wincrypt.h`. Tidak ada koleksi publik yang memuat berkas ini, sehingga pengujian menggunakan cache
+sintetis. [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) karya AbdulRhman
+Alfaifi membaca URL, waktu sinkronisasi terakhir, waktu Last-Modified, ukuran konten, ETag, dan MD5 Content yang
+sama dari setiap entri yang dapat dibacanya. Tata letaknya juga telah diperiksa terhadap cache nyata yang tidak
+bersifat publik.
+
 ## Master File Table { #master-file-table }
 
 Crate mft dari [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) adalah fork yang dikelola dari crate

@@ -24,6 +24,7 @@ but the investigator must still interpret what each source means.
 | Which programs and files did a user open, and how long were the programs in use? | [Windows Timeline](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Did a program transfer a large amount of data? | [SRUM](srum.md) | Firewall, proxy, DNS, packet or EDR telemetry |
 | Which websites did a user visit, and what did they download? | [Web Browsers](browser.md), [Internet Explorer and Legacy Edge](webcache.md) | Proxy and DNS logs, `$MFT` and USN Journal, Defender, SRUM |
+| What did `certutil` or Windows download by URL, and is the file still in the cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy and DNS logs, `$MFT` and USN Journal |
 | Who did a user exchange e-mail with, and what was attached? | [Outlook](outlook.md) | Mail server and gateway logs, `$MFT` and USN Journal, Defender, LNK and Jump Lists |
 | Which clients and accounts used this server, and on which days? | [User Access Logging (UAL)](ual.md) | Security event logs, SMB and RDP logs, firewall logs |
 | Who connected with AnyDesk, TeamViewer, Splashtop, RustDesk, Atera or ScreenConnect, from where, and what did they transfer or run? | [Remote Access Tool Logs](remote-access-logs.md) | Service creation and logon events, [Prefetch](prefetch.md), [Amcache](amcache.md), firewall and proxy logs |

@@ -324,6 +324,8 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -418,7 +420,7 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 | `FileAndFolderOpening` | Jump Lists, accesos directos LNK, Microsoft Office, listas MRU, cuadros de diálogo Abrir y Guardar como, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Papelera de reciclaje, ShimCache, índice de Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diario USN |
-| `NetworkActivity` | Perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas; conexiones, tráfico y notificaciones push de SRUM |
+| `NetworkActivity` | Caché de URL de CryptoAPI (descargas de `certutil -urlcache`, CRL y respuestas OCSP); perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas; conexiones, tráfico y notificaciones push de SRUM |
 | `LateralMovement` | Conexiones salientes de Escritorio remoto, PuTTY y WinSCP de los usuarios, unidades asignadas y recursos compartidos; registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect; cachés de mapas de bits de RDP (las teselas de las pantallas remotas); registro de acceso de usuarios (los clientes de los roles de un servidor); directivas de grupo a partir del `ntds.dit` y de SYSVOL de un controlador de dominio |
 | `Persistence` | Configuración de arranque (BCD), inicios automáticos del Registro, servicios, TaskCache |
 | `ProcessExecution` | Compatibilidad de aplicaciones, BAM y DAM, FeatureUsage y elementos anclados, MuiCache, Prefetch, línea de tiempo de Prefetch, actividad de aplicaciones/CPU de SRUM, UserAssist, Escala de tiempo de Windows (`ActivitiesCache.db`) |
@@ -442,6 +444,7 @@ en `NetworkActivity`, `ProcessExecution` y `SystemInformation`, con un archivo c
 Los nombres de archivo CSV predeterminados son `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
+`CryptnetUrlCache.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` y
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Las tablas derivadas del Registro usan el prefijo `Registry-`, incluidas

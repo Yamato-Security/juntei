@@ -22,6 +22,7 @@ mod browser;
 mod carve_evtx;
 mod cli;
 mod color;
+mod cryptnet_url_cache;
 mod defender_history;
 mod defender_logs;
 mod defender_quarantine;
@@ -406,6 +407,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = powershell_transcript::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::CryptnetUrlCache(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = cryptnet_url_cache::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

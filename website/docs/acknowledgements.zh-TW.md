@@ -71,6 +71,8 @@ Juntei 中；授權條款請參閱各專案。
 - **Plaso** 的 `windows_timeline` 剖析器、Velocidex 的 **SQLiteHunter** ActivitiesCache 定義，以及
   **dissect.target** 的 activitiescache 外掛程式，是 Windows 時間軸資料庫的參考依據，Plaso 與
   dissect.database 則提供了獨立的讀取結果；DFIR Artifact Museum 提供了其公開的測試資料庫。
+- AbdulRhman Alfaifi 的 **CryptnetURLCacheParser**，以及 Microsoft 針對 `wincrypt.h` 中 URL 快取結構的
+  說明文件，是 CryptnetUrlCache 的參考依據。
 - Andrew Rathbun 在 AboutDFIR 上的文章及其 **PCAParser**、**Sygnia** 的研究，以及 **Plaso** 的 PCA 剖析器，
   是程式相容性助理記錄檔的參考依據；DFIR Artifact Museum 提供了公開檔案。
 - **Plaso** 的 PowerShell 文字記錄剖析器及其英文與德文測試文字記錄，是 PowerShell 文字記錄的參考依據，

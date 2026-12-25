@@ -1,7 +1,7 @@
 # Perintah berkas { #file-commands }
 
-`parse-file` menangani berkas yang khusus untuk artefak tertentu: Prefetch, pintasan, Jump Lists,
-riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, serta log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect. Jump List otomatis
+`parse-file` menangani berkas yang khusus untuk artefak tertentu: Prefetch, pintasan, Jump Lists, cache URL
+CryptoAPI, riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, serta log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect. Jump List otomatis
 menggunakan kontainer compound-file; Jump List kustom menggunakan tata letak biner yang berbeda.
 Keduanya termasuk dalam perintah artefak yang sama.
 
@@ -15,6 +15,7 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
+  cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
@@ -35,6 +36,44 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file cryptnet-url-cache <INPUT> [OPTIONS]
+
+Read the MetaData and Content files of each CryptnetUrlCache folder: the URL, last sync time and HTTP
+response details of everything CryptoAPI and certutil -urlcache downloaded, with the content's hashes.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CryptnetUrlCache folders
+  -f, --file <FILE>      File path to one MetaData file (its Content file is read from ..\Content)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file cryptnet-url-cache -d evidence/ -o cryptnet-url-cache.csv
+juntei parse-file cryptnet-url-cache -f CryptnetUrlCache/MetaData/42144B09D3FB4C625C8B9515846C4CD0 -t jsonl
+```
+
+Satu rekaman per entri cache, berisi URL, waktu sinkronisasi terakhirnya (UTC), detail respons server, serta
+jenis dan hash kontennya. Ringkasan mencantumkan unduhan yang bukan data sertifikat, misalnya berkas yang
+diambil dengan `certutil -urlcache`. Lihat [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md).
 
 ## `parse-file defender-history` { #parse-file-defender-history }
 

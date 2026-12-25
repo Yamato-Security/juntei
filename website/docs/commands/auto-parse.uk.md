@@ -311,6 +311,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── CryptnetUrlCache.csv
+│   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -405,7 +407,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `FileAndFolderOpening` | Jump Lists, ярлики LNK, Microsoft Office, списки MRU, діалоги відкриття та збереження файлів, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, кошик, ShimCache, індекс Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
-| `NetworkActivity` | Мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM |
+| `NetworkActivity` | Кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM |
 | `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену |
 | `Persistence` | Конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache |
 | `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
@@ -428,6 +430,7 @@ Amcache і Jump Lists мають по одному спільному журна
 Типові імена файлів CSV: `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
+`CryptnetUrlCache.csv`,
 `Registry-SecuritySettings.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` і `ActivitiesCache.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема

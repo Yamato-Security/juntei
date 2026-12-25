@@ -733,6 +733,17 @@ pub enum FileCommands {
     #[command(author = AUTHOR, version = VERSION, disable_help_flag = true)]
     Iis(crate::iis::Options),
 
+    /// Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
+    #[command(
+        name = "cryptnet-url-cache",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file cryptnet-url-cache <INPUT> [OPTIONS]\n\nRead the MetaData and Content files of each CryptnetUrlCache folder: the URL, last sync time and HTTP\nresponse details of everything CryptoAPI and certutil -urlcache downloaded, with the content's hashes.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    CryptnetUrlCache(CryptnetUrlCacheOptions),
+
     /// Parse Defender detection history
     #[command(
         author = AUTHOR,
@@ -1382,6 +1393,55 @@ impl PowerShellTranscriptOptions {
     pub fn output_type(&self) -> PowerShellTranscriptOutputType {
         self.output_type
             .unwrap_or(PowerShellTranscriptOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file cryptnet-url-cache` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CryptnetUrlCacheOutputType {
+    /// One row per cache entry
+    Csv,
+    /// One pretty-printed JSON object per entry
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct CryptnetUrlCacheOptions {
+    /// Directory to search recursively for CryptnetUrlCache folders
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one MetaData file (its Content file is read from ..\Content)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<CryptnetUrlCacheOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl CryptnetUrlCacheOptions {
+    pub fn output_type(&self) -> CryptnetUrlCacheOutputType {
+        self.output_type.unwrap_or(CryptnetUrlCacheOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.

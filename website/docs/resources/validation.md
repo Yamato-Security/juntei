@@ -16,6 +16,14 @@ Apache-2.0 fork of Security Ronin's
 [output documentation](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 defines every executable, device, finding, and summary field.
 
+## CryptnetUrlCache
+
+`parse-file cryptnet-url-cache` reads the files itself, following the structures Microsoft
+documents in `wincrypt.h`. No public collection has these files, so the tests use synthetic caches.
+AbdulRhman Alfaifi's [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)
+reads the same URL, last sync time, Last-Modified time, content size, ETag and Content MD5 from
+every entry it can read. The layout was also checked against real caches that are not public.
+
 ## Master File Table
 
 The mft crate of [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) is a maintained fork of Omer

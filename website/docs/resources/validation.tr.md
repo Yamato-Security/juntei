@@ -17,6 +17,15 @@ bir çatalı olan [ys-amcache-parser](https://github.com/Yamato-Security/ys-amca
 Onun [çıktı belgeleri](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 her yürütülebilir dosya, aygıt, bulgu ve özet alanını tanımlar.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` dosyaları kendisi okur ve Microsoft'un `wincrypt.h` içinde belgelediği
+yapıları izler. Herkese açık hiçbir koleksiyonda bu dosyalar bulunmadığından testler sentetik önbellekler
+kullanır. AbdulRhman Alfaifi'nin [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)
+aracı, okuyabildiği her girdiden aynı URL'yi, son eşitleme zamanını, Last-Modified zamanını, içerik
+boyutunu, ETag değerini ve Content MD5 karmasını okur. Düzen ayrıca herkese açık olmayan gerçek
+önbelleklerle de karşılaştırılmıştır.
+
 ## Ana Dosya Tablosu { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) içindeki mft crate'i, Omer

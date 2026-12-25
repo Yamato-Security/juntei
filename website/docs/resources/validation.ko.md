@@ -14,6 +14,14 @@ Juntei는 Security Ronin의 [amcache-forensic](https://github.com/SecurityRonin/
 [출력 문서](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)는 모든 실행 파일, 장치,
 발견 사항, 요약 필드를 정의합니다.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache`는 Microsoft가 `wincrypt.h`에 문서화한 구조체에 따라 파일을 직접 읽습니다. 이
+파일이 들어 있는 공개 컬렉션이 없으므로 테스트에는 합성 캐시를 사용합니다. AbdulRhman Alfaifi의
+[CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)는 읽을 수 있는 모든
+엔트리에서 같은 URL, 마지막 동기화 시간, Last-Modified 시간, 콘텐츠 크기, ETag, Content MD5를 읽습니다.
+레이아웃은 공개되지 않은 실제 캐시와도 대조했습니다.
+
 ## 마스터 파일 테이블 { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser)의 mft 크레이트는 Omer Ben-Amram의

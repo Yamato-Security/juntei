@@ -748,7 +748,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "shellbags" => "FileAndFolderOpening",
             "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
             "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-            "iis" | "networks" => "NetworkActivity",
+            "cryptnet-url-cache" | "iis" | "networks" => "NetworkActivity",
             "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
                 "LateralMovement"
             }
@@ -823,6 +823,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "powershell-history"
             | "powershell-transcript"
             | "pca"
+            | "cryptnet-url-cache"
             | "rdp-cache"
             | "recycle-bin" => ("parse-file", artifact),
             "remote-access-logs" => ("parse-file", "remote-access"),

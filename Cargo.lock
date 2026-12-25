@@ -1121,6 +1121,7 @@ dependencies = [
  "iis-sigma-rules",
  "indicatif",
  "lznt1",
+ "md-5 0.11.0",
  "memchr",
  "memmap2",
  "quick-xml",

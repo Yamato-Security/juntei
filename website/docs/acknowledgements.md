@@ -81,6 +81,8 @@ embedded in Juntei; consult each project for its license.
   **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
   with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
   public test databases.
+- AbdulRhman Alfaifi's **CryptnetURLCacheParser** and Microsoft's documentation of the
+  `wincrypt.h` URL cache structures were references for CryptnetUrlCache.
 - Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and
   **Plaso**'s PCA parsers were references for the Program Compatibility Assistant logs; the DFIR
   Artifact Museum supplied public files.

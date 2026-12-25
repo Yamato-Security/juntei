@@ -772,6 +772,8 @@ fn plan(
         || crate::remote_access::is_log_path(&parent.join(&entry.name))
         // The Program Compatibility Assistant's logs, by name.
         || crate::pca::is_log_path(&parent.join(&entry.name))
+        // CryptoAPI's URL cache: every MetaData and Content file of a CryptnetUrlCache folder.
+        || crate::cryptnet_url_cache::is_cache_path(&parent.join(&entry.name))
         // Defender's detection history files are small, and recognized by their content.
         || crate::defender_history::is_history_path(&parent.join(&entry.name))
         // Defender's protection and detection logs, by name.
@@ -1436,6 +1438,53 @@ pub(super) mod tests {
                 &entry,
                 false,
                 Path::new("C/Users/sample/Documents")
+            ),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn cryptnet_url_cache_files_are_staged_by_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        entry.name = "42144B09D3FB4C625C8B9515846C4CD0".into();
+        for folder in [
+            "C/Users/sample/AppData/LocalLow/Microsoft/CryptnetUrlCache/MetaData",
+            "C/Users/sample/AppData/LocalLow/Microsoft/CryptnetUrlCache/Content",
+            "C/Windows/System32/config/systemprofile/AppData/LocalLow/Microsoft/CryptnetUrlCache/MetaData",
+        ] {
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}"
+            );
+        }
+        // The same name elsewhere is not a cache file.
+        assert!(matches!(
+            plan(
+                &image,
+                0,
+                &entry,
+                false,
+                Path::new("C/Users/sample/AppData/LocalLow/Microsoft/MetaData")
             ),
             Ok(Some(Plan::Placeholder(_)))
         ));

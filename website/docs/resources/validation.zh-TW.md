@@ -15,6 +15,14 @@ Security Ronin 的
 [輸出文件](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 定義了每一個執行檔、裝置、發現與摘要欄位。
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` 會依照 Microsoft 在 `wincrypt.h` 中記載的結構，自行讀取這些檔案。沒有任何
+公開的資料集包含這些檔案，因此測試使用合成快取。AbdulRhman Alfaifi 的
+[CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)
+從它能讀取的每個項目中，讀取到相同的 URL、最後同步時間、Last-Modified 時間、內容大小、ETag 與 Content
+的 MD5。此配置也已在不公開的真實快取上驗證過。
+
 ## 主檔案表 { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) 的 mft crate 是 Omer

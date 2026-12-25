@@ -213,6 +213,7 @@ for coverage reporting, resource limits, and interpreting matches.
 
 | Artifact | Type |
 | --- | --- |
+| **CryptnetUrlCache** (`CryptnetUrlCache\MetaData`, `Content`) — URLs CryptoAPI and `certutil -urlcache` downloaded, with each one's last sync time, HTTP response details and the content's hashes and kind. | File |
 | **IIS W3C and HTTPERR logs** — Site requests, HTTP.sys errors and optional Sigma alerts with source line numbers. | File |
 | **Networks** (`SOFTWARE`, `SYSTEM`) — Networks joined with first and last connection times in UTC, gateway MAC addresses and DNS suffixes, interfaces and DHCP leases, shares, port proxies and persistent routes. | Registry |
 

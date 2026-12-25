@@ -24,6 +24,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Program dan berkas apa yang dibuka pengguna, dan berapa lama program-program itu digunakan? | [Linimasa Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Apakah sebuah program mentransfer data dalam jumlah besar? | [SRUM](srum.md) | Telemetri firewall, proxy, DNS, paket, atau EDR |
 | Situs web mana yang dikunjungi pengguna, dan apa yang diunduhnya? | [Browser web](browser.md), [Internet Explorer dan Edge lama](webcache.md) | Log proxy dan DNS, `$MFT` dan Jurnal USN, Defender, SRUM |
+| Apa yang diunduh `certutil` atau Windows melalui URL, dan apakah berkasnya masih ada di cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), peristiwa pembuatan proses, log proxy dan DNS, `$MFT` dan Jurnal USN |
 | Dengan siapa pengguna bertukar e-mail, dan apa yang dilampirkan? | [Outlook](outlook.md) | Log server dan gateway e-mail, `$MFT` dan Jurnal USN, Defender, LNK dan Jump Lists |
 | Klien dan akun mana yang menggunakan server ini, dan pada hari apa saja? | [Pencatatan Akses Pengguna (UAL)](ual.md) | Log peristiwa Security, log SMB dan RDP, log firewall |
 | Siapa yang terhubung dengan AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, atau ScreenConnect, dari mana, dan apa yang ditransfer atau dijalankannya? | [Log alat akses jarak jauh](remote-access-logs.md) | Peristiwa pembuatan layanan dan logon, [Prefetch](prefetch.md), [Amcache](amcache.md), log firewall dan proxy |

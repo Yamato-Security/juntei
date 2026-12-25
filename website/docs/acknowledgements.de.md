@@ -78,6 +78,8 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   und das activitiescache-Plugin von **dissect.target** dienten als Referenzen für die Datenbank der
   Windows-Zeitachse, mit Plaso und dissect.database als unabhängigen Lesarten; das DFIR Artifact Museum stellte
   seine öffentlichen Testdatenbanken bereit.
+- Der **CryptnetURLCacheParser** von AbdulRhman Alfaifi und die Microsoft-Dokumentation der URL-Cache-Strukturen in
+  `wincrypt.h` dienten als Referenzen für CryptnetUrlCache.
 - Der Fachbeitrag von Andrew Rathbun auf AboutDFIR und sein **PCAParser**, die Forschung von **Sygnia** und die
   PCA-Parser von **Plaso** dienten als Referenzen für die Protokolle des Programmkompatibilitäts-Assistenten; das DFIR
   Artifact Museum stellte öffentliche Dateien bereit.

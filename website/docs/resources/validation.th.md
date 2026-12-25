@@ -16,6 +16,14 @@ fork ภายใต้ Apache-2.0 ของ
 [เอกสารเอาต์พุต](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 ของพาร์เซอร์นี้กำหนดทุกฟิลด์ของไฟล์ปฏิบัติการ อุปกรณ์ ข้อค้นพบ และข้อมูลสรุป
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` อ่านไฟล์เหล่านี้ด้วยตัวเอง โดยยึดตามโครงสร้างที่ Microsoft
+อธิบายไว้ใน `wincrypt.h` ไม่มีชุดข้อมูลสาธารณะใดที่มีไฟล์เหล่านี้ การทดสอบจึงใช้แคชสังเคราะห์
+[CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) ของ AbdulRhman Alfaifi
+อ่าน URL เวลาซิงก์ครั้งล่าสุด เวลา Last-Modified ขนาดเนื้อหา ETag และ MD5 ของ Content ได้ตรงกันในทุกรายการ
+ที่อ่านได้ นอกจากนี้ยังได้ตรวจสอบโครงสร้างเทียบกับแคชจริงที่ไม่เปิดเผยต่อสาธารณะด้วย
+
 ## ตารางไฟล์หลัก { #master-file-table }
 
 crate mft ของ [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) เป็น fork ที่ดูแลต่อจาก crate

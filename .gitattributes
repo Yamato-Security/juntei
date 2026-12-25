@@ -23,3 +23,5 @@ test_files/remote_access/** -text
 test_files/defender_logs/**/*.log binary
 # PowerShell transcripts: UTF-8 with a byte order mark and CRLF, and UTF-16 text, kept byte for byte
 test_files/powershell_transcript/** -text
+# CryptnetUrlCache MetaData and Content files: binary headers and CRLF text, whatever their name
+test_files/cryptnet_url_cache/synthetic/** binary

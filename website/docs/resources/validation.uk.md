@@ -16,6 +16,15 @@ Juntei використовує [ys-amcache-parser](https://github.com/Yamato-Se
 [документація щодо виводу](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 визначає кожне поле виконуваних файлів, пристроїв, знахідок і зведення.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` читає ці файли самостійно, спираючись на структури, які Microsoft
+описує у `wincrypt.h`. Жодна публічна колекція не містить таких файлів, тому тести використовують
+синтетичні кеші. [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)
+Абдулрахмана Алфайфі читає ті самі URL, час останньої синхронізації, час Last-Modified, розмір вмісту,
+ETag і MD5 вмісту з кожного запису, який він здатен прочитати. Формат також перевірено на реальних
+кешах, які не є публічними.
+
 ## Головна файлова таблиця { #master-file-table }
 
 Крейт mft у [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) — це підтримуваний форк крейта

@@ -46,6 +46,7 @@
 | USB 장치 | `parse-registry usb` | USB 저장 장치 및 기타 장치, 일련 번호, 설치/연결/제거 시간, 드라이브 문자, 볼륨 이름과 일련 번호, 장치를 마운트한 사용자 | 마지막 연결과 제거만 보존됨, 드라이브 문자는 재사용됨 |
 | MuiCache | `parse-registry muicache` | 사용자의 셸 프로필과 연관된 캐시된 프로그램 경로, 설명 및 회사 | 프로그램별 시간이 없음, 프로필이 반드시 프로세스 계정인 것은 아니며 메타데이터는 위조될 수 있음 |
 | UserAssist | `parse-registry user-assist` | 사용자가 탐색기에서 시작한 프로그램과 바로 가기, 실행 횟수, 포커스 시간 및 마지막 실행 | 탐색기에서의 시작만 집계됨, 새 프로필에는 기본 항목이 미리 채워짐 |
+| CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI와 `certutil -urlcache`가 다운로드한 URL, 마지막 동기화 시간, HTTP 응답 정보, 콘텐츠의 해시 | URL마다 마지막 동기화만 보관됨, 대부분의 엔트리는 Windows 자체의 인증서 확인임 |
 | 네트워크 | `parse-registry networks` | 연결한 네트워크와 최초/마지막 연결 시간, 게이트웨이 MAC, 인터페이스와 DHCP 임대, 공유, 포트 프록시, 경로 | 프로필 시간은 로컬 시간이며 현재 표준 시간대로 변환됨, "Network 2" 같은 이름은 반복됨 |
 | 보안 설정 | `parse-registry security-settings` | Defender(및 그 제외 항목), UAC, WDigest/LSA 보호, RDP, 방화벽, SMBv1, PowerShell 로깅 및 AMSI, 이벤트 로그 및 증거 관련 설정(기본값을 약화시키는 경우 표시) | 약화된 설정은 침해의 증명이 아님, 존재하지 않는 값(Windows 기본값)은 보고되지 않음 |
 | 애플리케이션 기록 | `parse-registry app-history` | 사용자가 실행한 Sysinternals 도구, 압축 및 폴더 기록(WinRAR, 7-Zip, WinZip), OneDrive 계정, Adobe 최근 파일, TeamViewer 및 CCleaner 값 | 대부분의 목록 엔트리에는 시간이 없음, 각 목록의 가장 최근 엔트리만 날짜가 있음 |

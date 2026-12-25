@@ -81,6 +81,8 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- AbdulRhman Alfaifi'nin **CryptnetURLCacheParser** aracı ve Microsoft'un `wincrypt.h` URL önbelleği
+  yapılarına ilişkin belgeleri, CryptnetUrlCache için referans olmuştur.
 - Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun
   PCA ayrıştırıcıları, Program Uyumluluk Yardımcısı günlükleri için referans olmuştur; DFIR Artifact Museum
   herkese açık dosyalar sağlamıştır.

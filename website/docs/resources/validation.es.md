@@ -18,6 +18,15 @@ bifurcación con licencia Apache-2.0 de
 [documentación de salida](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 define todos los campos de ejecutables, dispositivos, hallazgos y resumen.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` lee los archivos por sí mismo, siguiendo las estructuras que Microsoft
+documenta en `wincrypt.h`. Ninguna colección pública contiene estos archivos, por lo que las pruebas usan cachés
+sintéticas. El [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) de AbdulRhman
+Alfaifi obtiene los mismos valores de URL, hora de la última sincronización, hora Last-Modified, tamaño del
+contenido, ETag y MD5 del archivo Content en todas las entradas que puede leer. La estructura también se cotejó con cachés reales que no son
+públicas.
+
 ## Tabla maestra de archivos { #master-file-table }
 
 El crate mft de [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) es una

@@ -24,6 +24,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | ผู้ใช้เปิดโปรแกรมและไฟล์ใดบ้าง และใช้งานโปรแกรมเหล่านั้นนานเท่าใด | [ไทม์ไลน์ของ Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | โปรแกรมถ่ายโอนข้อมูลปริมาณมากหรือไม่ | [SRUM](srum.md) | telemetry จากไฟร์วอลล์ พร็อกซี DNS แพ็กเก็ต หรือ EDR |
 | ผู้ใช้เข้าชมเว็บไซต์ใดบ้าง และดาวน์โหลดอะไร | [เว็บเบราว์เซอร์](browser.md), [Internet Explorer และ Edge รุ่นเก่า](webcache.md) | บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal, Defender, SRUM |
+| `certutil` หรือ Windows ดาวน์โหลดอะไรผ่าน URL และไฟล์ยังอยู่ในแคชหรือไม่ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), เหตุการณ์การสร้างโปรเซส, บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal |
 | ผู้ใช้รับส่งอีเมลกับใคร และมีอะไรแนบมาบ้าง | [Outlook](outlook.md) | บันทึกของเมลเซิร์ฟเวอร์และเกตเวย์, `$MFT` และ USN Journal, Defender, LNK และ Jump Lists |
 | ไคลเอนต์และบัญชีใดใช้งานเซิร์ฟเวอร์นี้ และในวันใดบ้าง | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](ual.md) | Security event log, บันทึกของ SMB และ RDP, บันทึกของไฟร์วอลล์ |
 | ใครเชื่อมต่อด้วย AnyDesk, TeamViewer, Splashtop, RustDesk, Atera หรือ ScreenConnect จากที่ใด และถ่ายโอนหรือรันอะไรบ้าง | [บันทึกของเครื่องมือเข้าถึงระยะไกล](remote-access-logs.md) | เหตุการณ์การสร้างบริการและการเข้าสู่ระบบ, [Prefetch](prefetch.md), [Amcache](amcache.md), บันทึกของไฟร์วอลล์และพร็อกซี |

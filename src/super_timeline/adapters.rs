@@ -87,6 +87,7 @@ pub const ARTIFACTS: &[&str] = &[
     "browser",
     "bcd",
     "boot",
+    "cryptnet-url-cache",
     "defender-history",
     "defender-logs",
     "defender-quarantine",
@@ -1721,6 +1722,7 @@ fn build(
         "powershell-history" => {}
         "powershell-transcript" => activity::powershell_transcript(&mut b),
         "pca" => activity::pca(&mut b),
+        "cryptnet-url-cache" => activity::cryptnet_url_cache(&mut b),
         "remote-access-logs" => activity::remote_access_logs(&mut b),
         "defender-logs" => activity::defender_logs(&mut b),
         "ual" => activity::ual(&mut b),

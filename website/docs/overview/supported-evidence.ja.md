@@ -46,6 +46,7 @@
 | USB デバイス | `parse-registry usb` | USB ストレージおよびその他のデバイス、シリアル番号、インストール/到着/削除時間、ドライブ文字、ボリューム名とシリアル、それらをマウントしたユーザー | 最後の到着と削除のみが保持されます。ドライブ文字は再利用されます |
 | MuiCache | `parse-registry muicache` | ユーザーのシェル プロファイルに関連付けられたキャッシュされたプログラム パス、説明、および会社 | プログラムあたりの時間はありません。プロファイルは必ずしもプロセス アカウントであるとは限らず、メタデータは偽造される可能性があります |
 | UserAssist | `parse-registry user-assist` | ユーザーがエクスプローラーから開始したプログラムとショートカット、実行回数、フォーカス時間、最後の実行情報 | Explorer の起動のみがカウントされます。新しいプロファイルにはデフォルトの項目がシードされます |
+| CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI と `certutil -urlcache` がダウンロードした URL、最終同期時刻、HTTP 応答の詳細、コンテンツのハッシュ | 各 URL の最後の同期だけが保持されます。ほとんどのエントリは Windows 自身の証明書確認です |
 | ネットワーク | `parse-registry networks` | 最初/最後の接続時間、ゲートウェイ MAC、インターフェイス、および DHCP リース、共有、ポート プロキシ、ルートで参加したネットワーク | プロファイル時間はローカル時間であり、現在のタイムゾーンで変換されます。 「ネットワーク 2」のような名前を繰り返す |
 | セキュリティ設定 | `parse-registry security-settings` | Defender (およびその除外)、UAC、WDigest/LSA 保護、RDP、ファイアウォール、SMBv1、PowerShell ログおよび AMSI、イベント ログおよび証拠の設定、デフォルトを弱める箇所にフラグが付けられます | 弱めの設定は妥協の証拠ではありません。欠損値 (Windows の のデフォルト) は報告されません |
 | アプリケーション履歴 | `parse-registry app-history` | ユーザーが実行した Sysinternals ツール、アーカイブとフォルダーの履歴 (WinRAR、7-Zip、WinZip)、OneDrive アカウント、Adobe の最近のファイル、TeamViewer、および CCleaner の値 | ほとんどのリストエントリには時間がありません。各リストの最新のエントリのみに日付が付けられます |

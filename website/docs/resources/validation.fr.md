@@ -16,6 +16,15 @@ fork sous licence Apache-2.0 de
 [documentation de sortie](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 définit chaque champ d'exécutable, de périphérique, de constat et de résumé.
 
+## CryptnetUrlCache { #cryptneturlcache }
+
+`parse-file cryptnet-url-cache` lit lui-même les fichiers, selon les structures que Microsoft documente dans
+`wincrypt.h`. Aucune collection publique ne contient ces fichiers : les tests utilisent donc des caches
+synthétiques. Le [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser)
+d'AbdulRhman Alfaifi lit, dans chaque entrée qu'il parvient à lire, les mêmes valeurs d'URL, d'heure de
+dernière synchronisation, d'heure Last-Modified, de taille du contenu, d'ETag et de MD5 du contenu. La disposition a aussi été vérifiée
+sur de vrais caches qui ne sont pas publics.
+
 ## Table de fichiers principale { #master-file-table }
 
 La crate mft de [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) est un fork maintenu de la crate
