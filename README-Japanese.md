@@ -27,10 +27,6 @@ Juntei は **59 分類、計 264 種類**の Windows フォレンジックアー
 各表の「対応数」は解析できるアーティファクトの種類数です。たとえば BAM と DAM は同じ分類に含まれますが、別々に数えます。
 [解析コマンド別の内訳と集計方法](https://yamato-security.github.io/juntei/ja/overview/supported-evidence/#individual-artifacts)をご覧ください。
 
-**バージョン 1.5.0** では、タスク スケジューラの XML と `.job` ファイル、シェルと対話環境の履歴、
-PowerShell トランスクリプト、CryptnetUrlCache、Windows 11 の PCA ログ、リモートアクセスツールのログ、
-Microsoft Defender の保護ログの解析に対応しました。
-
 `juntei auto-parse -d <EVIDENCE> -o <OUTPUT>` を実行すると、収集済みの複数の Windows システムを
 自動検出し、対応するすべてのアーティファクトを並列に解析します。結果はコンピュータと証拠のカテゴリ別に
 整理され、各結果の隣に `<artifact>-logs.txt` が保存されます。`-j <FILE>` を追加すると、CSV や JSON の
