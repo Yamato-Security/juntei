@@ -188,6 +188,7 @@ plugins:
         Registry Hives: レジストリハイブ
         Windows Services: Windows サービス
         Task Scheduler Cache: タスクスケジューラキャッシュ
+        Scheduled Task Files: "スケジュールされたタスクのファイル"
         Registry Autostarts: レジストリの自動起動
         Boot Configuration (BCD): ブート構成 (BCD)
         Accounts: アカウント
@@ -277,6 +278,7 @@ plugins:
         Registry Hives: 登錄區
         Windows Services: Windows 服務
         Task Scheduler Cache: 工作排程器快取
+        Scheduled Task Files: "排程工作檔案"
         Registry Autostarts: 登錄自動啟動項目
         Boot Configuration (BCD): 開機設定 (BCD)
         Accounts: 帳戶
@@ -385,6 +387,7 @@ plugins:
         Registry Hives: 레지스트리 하이브
         Windows Services: Windows 서비스
         Task Scheduler Cache: 작업 스케줄러 캐시
+        Scheduled Task Files: "예약된 작업 파일"
         Registry Autostarts: 레지스트리 자동 실행
         Boot Configuration (BCD): 부팅 구성 (BCD)
         Accounts: 계정
@@ -493,6 +496,7 @@ plugins:
         Registry Hives: Registry-Hives
         Windows Services: Windows-Dienste
         Task Scheduler Cache: Aufgabenplaner-Cache
+        Scheduled Task Files: "Dateien geplanter Aufgaben"
         Registry Autostarts: Registry-Autostarts
         Boot Configuration (BCD): Startkonfiguration (BCD)
         Accounts: Konten
@@ -601,6 +605,7 @@ plugins:
         Registry Hives: Kayıt Defteri Kovanları
         Windows Services: Windows Hizmetleri
         Task Scheduler Cache: Görev Zamanlayıcı Önbelleği
+        Scheduled Task Files: "Zamanlanmış Görev Dosyaları"
         Registry Autostarts: Kayıt Defteri Otomatik Başlatmaları
         Boot Configuration (BCD): Önyükleme Yapılandırması (BCD)
         Accounts: Hesaplar
@@ -709,6 +714,7 @@ plugins:
         Registry Hives: Ruches du Registre
         Windows Services: Services Windows
         Task Scheduler Cache: Cache du Planificateur de tâches
+        Scheduled Task Files: "Fichiers des tâches planifiées"
         Registry Autostarts: Démarrages automatiques du Registre
         Boot Configuration (BCD): Configuration de démarrage (BCD)
         Accounts: Comptes
@@ -817,6 +823,7 @@ plugins:
         Registry Hives: Hives del Registro
         Windows Services: Servicios de Windows
         Task Scheduler Cache: Caché del Programador de tareas
+        Scheduled Task Files: "Archivos de tareas programadas"
         Registry Autostarts: Inicio automático en el Registro
         Boot Configuration (BCD): Configuración de arranque (BCD)
         Accounts: Cuentas
@@ -925,6 +932,7 @@ plugins:
         Registry Hives: Hives do Registro
         Windows Services: Serviços do Windows
         Task Scheduler Cache: Cache do Agendador de Tarefas
+        Scheduled Task Files: "Arquivos de tarefas agendadas"
         Registry Autostarts: Inicializações automáticas do Registro
         Boot Configuration (BCD): Configuração de inicialização (BCD)
         Accounts: Contas
@@ -1033,6 +1041,7 @@ plugins:
         Registry Hives: Кущі реєстру
         Windows Services: Служби Windows
         Task Scheduler Cache: Кеш планувальника завдань
+        Scheduled Task Files: "Файли запланованих завдань"
         Registry Autostarts: Автозапуск через реєстр
         Boot Configuration (BCD): Конфігурація завантаження (BCD)
         Accounts: Облікові записи
@@ -1141,6 +1150,7 @@ plugins:
         Registry Hives: रेजिस्ट्री हाइव
         Windows Services: Windows सेवाएँ
         Task Scheduler Cache: टास्क शेड्यूलर कैश
+        Scheduled Task Files: "शेड्यूल्ड टास्क फ़ाइलें"
         Registry Autostarts: रेजिस्ट्री ऑटोस्टार्ट
         Boot Configuration (BCD): बूट कॉन्फ़िगरेशन (BCD)
         Accounts: खाते
@@ -1249,6 +1259,7 @@ plugins:
         Registry Hives: Hive Registry
         Windows Services: Layanan Windows
         Task Scheduler Cache: Cache Penjadwal Tugas
+        Scheduled Task Files: "Berkas Tugas Terjadwal"
         Registry Autostarts: Autostart Registry
         Boot Configuration (BCD): Konfigurasi boot (BCD)
         Accounts: Akun
@@ -1357,6 +1368,7 @@ plugins:
         Registry Hives: Registry hive များ
         Windows Services: Windows ဝန်ဆောင်မှုများ
         Task Scheduler Cache: Task Scheduler cache
+        Scheduled Task Files: "Scheduled task ဖိုင်များ"
         Registry Autostarts: Registry အလိုအလျောက် စတင်မှု
         Boot Configuration (BCD): Boot ပြင်ဆင်မှု (BCD)
         Accounts: အကောင့်များ
@@ -1465,6 +1477,7 @@ plugins:
         Registry Hives: ไฮฟ์รีจิสทรี
         Windows Services: บริการ Windows
         Task Scheduler Cache: แคช Task Scheduler
+        Scheduled Task Files: "ไฟล์งานตามกำหนดเวลา"
         Registry Autostarts: การเริ่มอัตโนมัติผ่านรีจิสทรี
         Boot Configuration (BCD): การกำหนดค่าบูต (BCD)
         Accounts: บัญชี
@@ -1573,6 +1586,7 @@ plugins:
         Registry Hives: خلايا سجل Windows
         Windows Services: خدمات Windows
         Task Scheduler Cache: ذاكرة التخزين المؤقت لجدولة المهام
+        Scheduled Task Files: "ملفات المهام المجدولة"
         Registry Autostarts: التشغيل التلقائي عبر سجل Windows
         Boot Configuration (BCD): تكوين الإقلاع (BCD)
         Accounts: الحسابات
@@ -1707,6 +1721,7 @@ nav:
           - Registry Hives: artifacts/registry.md
           - Windows Services: artifacts/services.md
           - Task Scheduler Cache: artifacts/taskcache.md
+          - Scheduled Task Files: artifacts/scheduled-tasks.md
           - Registry Autostarts: artifacts/persistence.md
           - Boot Configuration (BCD): artifacts/bcd.md
       - Accounts:

@@ -317,6 +317,10 @@ günlükleriyle karşılaştırır. Lisansı kullanıma uygun gerçek Atera veya
 bulunamadı: bunların testleri, Synacktiv, JPCERT/CC ve Trend Micro'nun yayımladığı satırlardan (Atera) ve
 .NET'in ayar biçiminden (ScreenConnect) yazılmış dosyalar kullanır.
 
+## Zamanlanmış görev dosyaları { #scheduled-task-files }
+
+`parse-file scheduled-tasks`, XML'i Microsoft'un Task Scheduler şemasını izleyerek kendisi okur. Karşılaştırma için Python'un ElementTree modülüyle yazılmış bağımsız bir okuma, DFIR Artifact Museum'un Windows 10 ve Windows Server 2022 makinelerindeki 204 görev dosyasının tamamında aynı kayıt ayrıntılarını, ayarları, tetikleyicileri (her sınırın dayanağıyla birlikte), sorumlu ve eylem değerlerini, toplam 5.976 alanı bulur; CSV çıktısı da JSONL ile aynı değerleri içerir. Yapay test dosyaları her tetikleyici ve eylem türünü, her ayarı, iki bayt sırasında UTF-16'yı, UTF-8'i, dolguyu, bilinmeyen öğeleri ve hasarlı dosyaları kapsar; ElementTree hasarlı dosyaları reddettiği için testler, Juntei'nin bu dosyalardan neyi koruduğunu denetler.
+
 ## Kayıt defterinden türetilen artefaktlar { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser); ayrılmış anahtarlar,

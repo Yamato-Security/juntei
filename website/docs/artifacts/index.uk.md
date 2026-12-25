@@ -32,6 +32,7 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Що бачив користувач на комп'ютерах, до яких підключався через віддалений робочий стіл? | [Кеш растрових зображень RDP](rdp-cache.md) | [Віддалений доступ (з боку користувача)](remote-access.md), [Jump Lists](jump-lists.md), події входу на віддалених комп'ютерах і [UAL](ual.md) |
 | Чи розгорнув GPO завдання, скрипти або адміністраторів на багатьох комп'ютерах і на яких саме? | [Групові політики в Active Directory](group-policy-ad.md) | Журнали подій групової політики на комп'ютерах, [Кеш планувальника завдань](taskcache.md), [Служби](services.md), [SAM](sam.md) |
 | Чи було налаштовано закріплення? | [Служби](services.md), [TaskCache](taskcache.md), [Реєстр](registry.md) | Журнали подій, Prefetch, `$MFT` |
+| Які заплановані завдання зареєстровано, що вони запускають, від імені якого облікового запису та коли запускаються? | [Файли запланованих завдань](scheduled-tasks.md) | [TaskCache](taskcache.md), журнали подій Task Scheduler і Security, [Prefetch](prefetch.md) |
 | Що виявив Defender і що він із цим зробив? | [Історія виявлень Defender](defender-history.md) | [Карантин Defender](defender-quarantine.md), журнали подій |
 | Які програми сканував Defender і про які командні рядки та файли він повідомив? | [Журнали захисту Defender](defender-logs.md) | [Історія виявлень Defender](defender-history.md), [Prefetch](prefetch.md), журнали подій |
 | Що видалив Defender? | [Карантин Defender](defender-quarantine.md) | Журнали подій, `$MFT`, журнал USN |

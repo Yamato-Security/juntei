@@ -1,7 +1,7 @@
 # Perintah berkas { #file-commands }
 
 `parse-file` menangani berkas yang khusus untuk artefak tertentu: Prefetch, pintasan, Jump Lists, cache URL
-CryptoAPI, riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect, serta riwayat shell Unix dan prompt Python dan Node.js. Jump List otomatis
+CryptoAPI, riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, berkas tugas Task Scheduler, log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect, serta riwayat shell Unix dan prompt Python dan Node.js. Jump List otomatis
 menggunakan kontainer compound-file; Jump List kustom menggunakan tata letak biner yang berbeda.
 Keduanya termasuk dalam perintah artefak yang sama.
 
@@ -32,6 +32,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  scheduled-tasks        Parse scheduled task definitions (the XML files in Windows\System32\Tasks and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
@@ -647,3 +648,42 @@ juntei parse-file shell-history -f copied/.zsh_history -t jsonl
 Satu rekaman per entri riwayat, sesuai urutan dalam berkas, dengan pengguna, distribusi WSL, dan waktu yang ditulis
 shell untuk entri tersebut (stempel waktu bash, `EXTENDED_HISTORY` milik zsh, dan fish), dalam UTC. Sebagian besar
 entri tidak memiliki waktu. Lihat [Riwayat shell Unix dan REPL](../artifacts/shell-history.md).
+
+## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
+one record per action, with the task's registration details, principal, settings and triggers.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+```
+
+Satu rekaman per tindakan dari setiap tugas (satu untuk tugas tanpa tindakan), dengan perintah atau COM handler,
+akun yang menjalankannya, pemicu dalam bentuk kata-kata, setiap pengaturan, dan detail registrasi. Waktu tetap
+sebagaimana tertulis, beserta dasar zona waktunya. Ringkasan mencantumkan apa yang dijalankan tugas-tugas di luar
+`\Microsoft\`. Lihat [Berkas Tugas Terjadwal](../artifacts/scheduled-tasks.md).

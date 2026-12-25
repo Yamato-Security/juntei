@@ -54,6 +54,7 @@ yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 | `parse-file rdp-cache` | `Cache????.bin`, `bcache*.bmc` | [RDP Bitmap Önbelleği](../artifacts/rdp-cache.md) |
 | `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`, `RECYCLER\<SID>\INFO2`, `RECYCLED\INFO2` | [Geri Dönüşüm Kutusu](../artifacts/recycle-bin.md) |
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk günlükleri, Atera'nın `log.txt` dosyası, ScreenConnect'in `user.config` dosyası | [Uzaktan Erişim Aracı Günlükleri](../artifacts/remote-access-logs.md) |
+| `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, dışa aktarılmış görev XML'i | [Zamanlanmış Görev Dosyaları](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md) |
 
 ## [NTFS Komutları](filesystem.md) { #ntfs-commands }

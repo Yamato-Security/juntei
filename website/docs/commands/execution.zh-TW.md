@@ -1,7 +1,7 @@
 # 檔案命令 { #file-commands }
 
 `parse-file` 處理特定跡證的檔案：Prefetch、捷徑、Jump Lists、CryptoAPI 的 URL 快取、Defender 偵測歷程記錄、記錄檔與隔離資料、PowerShell 歷程記錄與文字記錄、
-Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 的記錄檔，以及 Unix shell 與 Python、Node.js 提示字元的歷程記錄。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
+Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案、工作排程器的工作檔案、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 的記錄檔，以及 Unix shell 與 Python、Node.js 提示字元的歷程記錄。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
 二進位配置。兩者都屬於同一個跡證命令。
 
 Windows 11 22H2+ · [程式相容性助理記錄檔](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -31,6 +31,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  scheduled-tasks        Parse scheduled task definitions (the XML files in Windows\System32\Tasks and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
@@ -642,3 +643,39 @@ juntei parse-file shell-history -f copied/.zsh_history -t jsonl
 
 每個歷程記錄項目依檔案中的順序各產生一筆記錄，附有使用者、WSL 發行版，以及 shell 為該項目寫入的時間（bash 時間戳記、
 zsh 的 `EXTENDED_HISTORY` 與 fish），以 UTC 表示。大多數項目沒有時間。請參閱 [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)。
+
+## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
+one record per action, with the task's registration details, principal, settings and triggers.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+```
+
+每個工作的每個動作各產生一筆記錄（沒有動作的工作產生一筆），附有命令或 COM 處理常式、執行時使用的帳戶、以文字描述的觸發程序、所有設定與註冊資訊。時間保留寫入時的原樣，並註明其時區基準。摘要會列出 `\Microsoft\` 以外的工作執行什麼。請參閱 [排程工作檔案](../artifacts/scheduled-tasks.md)。

@@ -87,6 +87,8 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   Referenzen für PowerShell-Transkripte, ergänzt durch den Quellcode von PowerShell, der sie schreibt.
 - Die bash-, zsh- und fish-Verlaufsparser von **Plaso** und ihre Testdateien dienten als Referenzen für Shell-Verläufe,
   ergänzt durch den Quellcode von bash, zsh, fish, ksh93, CPython, libedit und Node.js, die sie schreiben und lesen.
+- Das Schema der Aufgabenplanung von Microsoft diente als Referenz für die Dateien geplanter Aufgaben; das DFIR Artifact
+  Museum stellte öffentliche Aufgabendateien von Windows 10 und Windows Server 2022 bereit.
 - **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien und INFO2 des Papierkorbs, ergänzt durch die
   **dtformats**-Dokumentation von libyal zu beiden Formaten.
 - **DLEAPP** von Alexis Brignoni lieferte AnyDesk-Laborprotokolle mit den erwarteten Ergebnissen sowie gemessene

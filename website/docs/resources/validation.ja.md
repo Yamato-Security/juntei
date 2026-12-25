@@ -130,6 +130,10 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 `parse-file remote-access` は、ツールのテキスト ログを独自に読み取ります。DLEAPP のラボ データにある Windows 11 上の AnyDesk 9.8.3 と Ubuntu 上の AnyDesk 8.1.0 では、DLEAPP が期待するすべての接続行、転送行、トレース イベントが、同じ行と時刻で得られました。異なるのは 2 つのコマンドラインだけで、その差は Juntei が削除する末尾の空白です。plaso のテスト ファイルにある TeamViewer 15.50.5 では、接続リストから plaso と同じ値が、ログから plaso と同じ 1,013 個のエントリが得られました。ログの `Start:` 行のオフセットで変換すると、ログにあるセッションは着信接続の開始と終了に一致します。テストでは、同じ要求について、AnyDesk の接続リストをトレースとも照合しています。ライセンス上利用できる実際の Atera や ScreenConnect のファイルは見つかりませんでした。そのため、これらのテストでは、Synacktiv、JPCERT/CC、トレンドマイクロが公開した行 (Atera) と、.NET の設定形式 (ScreenConnect) をもとに作成したファイルを使用しています。
 
+## スケジュールされたタスクのファイル { #scheduled-task-files }
+
+`parse-file scheduled-tasks` は、Microsoft のタスク スケジューラ スキーマに従って XML を独自に読み取ります。比較のために Python の ElementTree で別途作成した読み取り処理は、DFIR Artifact Museum にある Windows 10 と Windows Server 2022 のマシンの 204 個のタスク ファイルすべてで、登録情報、設定、トリガー (すべての境界の基準を含む)、プリンシパル、アクションについて、合計 5,976 個のフィールドで Juntei と同じ値を得ます。また、CSV 出力には JSONL と同じ値が含まれます。合成したテスト ファイルは、すべての種類のトリガーとアクション、すべての設定、両方のバイト順の UTF-16、UTF-8、パディング、未知の要素、破損したファイルを網羅しています。ElementTree は破損したファイルを読み取らないため、テストでは、それらのファイルから Juntei が何を残すかを確認しています。
+
 ## レジストリ由来のアーティファクト { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) は、割り当てられたキー、値、ダーティ ハイブ トランザクション リプレイ、フリーセル リカバリ、セル スラック、ハイブ ビンを超えたデータ、およびリプレイによって削除または置換されたレコードについて [yarp](https://github.com/msuhanov/yarp) と比較されます。アーティファクト固有の比較には次のものが含まれます。

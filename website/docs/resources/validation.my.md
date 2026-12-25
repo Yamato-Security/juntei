@@ -318,6 +318,17 @@ space ကြောင့် command line နှစ်ခုသာ ကွဲပ�
 Synacktiv၊ JPCERT/CC နှင့် Trend Micro ထုတ်ပြန်ခဲ့သော စာကြောင်းများ (Atera) နှင့် .NET ၏ settings format (ScreenConnect)
 မှ ရေးထားသော ဖိုင်များကို အသုံးပြုပါသည်။
 
+## Scheduled task ဖိုင်များ { #scheduled-task-files }
+
+`parse-file scheduled-tasks` သည် Microsoft ၏ Task Scheduler schema ကို လိုက်နာ၍ XML ကို ကိုယ်တိုင် ဖတ်ပါသည်။ နှိုင်းယှဉ်ရန်
+အတွက် Python ၏ ElementTree ဖြင့် ရေးထားသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုသည် DFIR Artifact Museum ၏ Windows 10
+နှင့် Windows Server 2022 စက်များမှ task ဖိုင် 204 ခုလုံးတွင် တူညီသော မှတ်ပုံတင်မှု အသေးစိတ်များ၊ setting များ၊ trigger
+များ (boundary တိုင်း၏ အခြေခံနှင့်အတူ)၊ principal နှင့် action value များကို စုစုပေါင်း field 5,976 ခု တွေ့ရှိပြီး CSV
+output တွင် JSONL နှင့် တူညီသော value များ ပါဝင်ပါသည်။ synthetic စမ်းသပ်ဖိုင်များသည် trigger နှင့် action
+အမျိုးအစားတိုင်း၊ setting တိုင်း၊ byte order နှစ်မျိုးလုံးရှိ UTF-16၊ UTF-8၊ padding၊ unknown element များနှင့်
+ပျက်စီးနေသော ဖိုင်များကို လွှမ်းခြုံပါသည်။ ElementTree သည် ပျက်စီးနေသော ဖိုင်များကို လက်မခံသောကြောင့် စမ်းသပ်မှုများသည်
+Juntei က ၎င်းတို့မှ ထိန်းထားသည့်အရာကို စစ်ဆေးပါသည်။
+
 ## Registry မှ ဆင်းသက်လာသော artifact များ { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) ကို allocate လုပ်ထားသော key များ၊ value များ၊

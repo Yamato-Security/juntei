@@ -316,6 +316,17 @@ ScreenConnect mit passender Lizenz wurden nicht gefunden: Ihre Tests verwenden D
 JPCERT/CC und Trend Micro veröffentlichten Zeilen (Atera) bzw. im Einstellungsformat von .NET (ScreenConnect)
 geschrieben wurden.
 
+## Dateien geplanter Aufgaben { #scheduled-task-files }
+
+`parse-file scheduled-tasks` liest das XML selbst und folgt dabei dem Schema der Aufgabenplanung von Microsoft. Ein
+für den Vergleich geschriebenes, unabhängiges Einlesen mit ElementTree von Python findet in allen 204 Aufgabendateien
+der Rechner mit Windows 10 und Windows Server 2022 aus dem DFIR Artifact Museum dieselben Werte für
+Registrierungsangaben, Einstellungen, Trigger (mit dem Zeitbezug jeder Grenze), Prinzipal und Aktionen, insgesamt
+5.976 Felder, und die CSV-Ausgabe enthält dieselben Werte wie die JSONL-Ausgabe. Die synthetischen Testdateien decken
+jeden Trigger- und Aktionstyp, jede Einstellung, UTF-16 in beiden Bytereihenfolgen, UTF-8, Padding, unbekannte
+Elemente und beschädigte Dateien ab; ElementTree lehnt die beschädigten Dateien ab, daher prüfen die Tests, was Juntei
+aus ihnen behält.
+
 ## Aus der Registry abgeleitete Artefakte { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) wird mit

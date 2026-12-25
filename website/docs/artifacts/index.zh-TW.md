@@ -31,6 +31,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 使用者在透過遠端桌面連上的電腦上看到了什麼？ | [RDP 點陣圖快取](rdp-cache.md) | [遠端存取（使用者端）](remote-access.md)、[Jump Lists](jump-lists.md)、遠端電腦的登入事件與 [UAL](ual.md) |
 | GPO 是否將工作、指令碼或系統管理員推送到許多電腦上，又推送到了哪些電腦？ | [Active Directory 中的群組原則](group-policy-ad.md) | 各電腦的群組原則事件記錄、[工作排程器快取](taskcache.md)、[服務](services.md)、[SAM](sam.md) |
 | 是否設定了持續存取機制？ | [服務](services.md)、[TaskCache](taskcache.md)、[登錄](registry.md) | 事件記錄、Prefetch、`$MFT` |
+| 註冊了哪些排程工作？它們執行什麼、以哪個帳戶執行、何時啟動？ | [排程工作檔案](scheduled-tasks.md) | [TaskCache](taskcache.md)、工作排程器與 Security 事件記錄、[Prefetch](prefetch.md) |
 | Defender 偵測到了什麼，又採取了什麼處置？ | [Defender 偵測歷程記錄](defender-history.md) | [Defender 隔離資料](defender-quarantine.md)、事件記錄 |
 | Defender 掃描了哪些程式，又回報了哪些命令列與檔案？ | [Defender 防護記錄檔](defender-logs.md) | [Defender 偵測歷程記錄](defender-history.md)、[Prefetch](prefetch.md)、事件記錄 |
 | Defender 移除了什麼？ | [Defender 隔離資料](defender-quarantine.md) | 事件記錄、`$MFT`、USN Journal |

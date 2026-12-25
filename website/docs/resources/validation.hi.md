@@ -306,6 +306,16 @@ incoming connection की शुरुआत और अंत से मेल 
 का उपयोग करते हैं जो Synacktiv, JPCERT/CC और Trend Micro द्वारा प्रकाशित lines (Atera) और .NET के settings
 format (ScreenConnect) से लिखी गईं।
 
+## शेड्यूल्ड टास्क फ़ाइलें { #scheduled-task-files }
+
+`parse-file scheduled-tasks` Microsoft के Task Scheduler schema का पालन करते हुए XML को स्वयं पढ़ता है। तुलना के
+लिए Python के ElementTree से लिखी गई एक स्वतंत्र reading, DFIR Artifact Museum की Windows 10 और Windows Server
+2022 machines की सभी 204 task files में वही registration details, settings, triggers (हर boundary के आधार के
+साथ), principal और action values पाती है, कुल 5,976 fields, और CSV output में वही values होती हैं जो JSONL में।
+Synthetic test files हर trigger और action type, हर setting, दोनों byte orders में UTF-16, UTF-8, padding, unknown
+elements और क्षतिग्रस्त files को cover करती हैं; ElementTree क्षतिग्रस्त files को अस्वीकार कर देता है, इसलिए tests
+यह जाँचते हैं कि Juntei उनसे क्या रखता है।
+
 ## Registry से प्राप्त आर्टिफ़ैक्ट { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) की तुलना

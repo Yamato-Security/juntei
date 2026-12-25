@@ -290,6 +290,15 @@ plaso 테스트 파일에 있는 TeamViewer 15.50.5에서는 연결 목록이 pl
 사용이 허가된 실제 Atera나 ScreenConnect 파일은 찾지 못했습니다. 이들의 테스트에는 Synacktiv, JPCERT/CC,
 트렌드마이크로가 공개한 줄(Atera)과 .NET 설정 형식(ScreenConnect)으로 작성한 파일을 사용합니다.
 
+## 예약된 작업 파일 { #scheduled-task-files }
+
+`parse-file scheduled-tasks`는 Microsoft의 작업 스케줄러 스키마에 따라 XML을 직접 읽습니다. 비교를 위해 Python의
+ElementTree로 따로 작성한 독립적인 판독기는 DFIR Artifact Museum에 있는 Windows 10 및 Windows Server 2022
+컴퓨터의 작업 파일 204개 모두에서 등록 정보, 설정, 트리거(모든 경계의 기준 포함), 주체, 동작의 값을 총 5,976개
+필드에 걸쳐 Juntei와 똑같이 얻으며, CSV 출력에는 JSONL과 같은 값이 들어 있습니다. 합성 테스트 파일은 모든
+트리거 및 동작 유형, 모든 설정, 두 바이트 순서의 UTF-16, UTF-8, 패딩, 알 수 없는 요소, 손상된 파일을 다룹니다.
+ElementTree는 손상된 파일을 거부하므로, 테스트에서는 Juntei가 그 파일에서 무엇을 보존하는지 확인합니다.
+
 ## 레지스트리 기반 아티팩트 { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)는 할당된 키, 값, 더티 하이브

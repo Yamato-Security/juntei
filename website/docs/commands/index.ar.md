@@ -57,6 +57,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file rdp-cache` | `Cache????.bin`، `bcache*.bmc` | [ذاكرة التخزين المؤقت لصور RDP النقطية](../artifacts/rdp-cache.md) |
 | `parse-file recycle-bin` | `$Recycle.Bin\<SID>\$I*`، `RECYCLER\<SID>\INFO2`، `RECYCLED\INFO2` | [سلة المحذوفات](../artifacts/recycle-bin.md) |
 | `parse-file remote-access` | `connection_trace.txt`، `file_transfer_trace.txt`، `*.trace`، `Connections_incoming.txt`، `Connections.txt`، `TeamViewer*_Logfile.log`، `SPLog.txt`، `FTCLog.txt`، سجلات RustDesk، و`log.txt` الخاص بـ Atera، و`user.config` الخاص بـ ScreenConnect | [سجلات أدوات الوصول عن بُعد](../artifacts/remote-access-logs.md) |
+| `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`، وملفات XML المُصدَّرة للمهام | [ملفات المهام المجدولة](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`، `.sh_history`، `.zsh_history`، `.zhistory`، `fish_history`، `.python_history`، `.node_repl_history` | [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md) |
 
 ## [أوامر NTFS](filesystem.md) { #ntfs-commands }

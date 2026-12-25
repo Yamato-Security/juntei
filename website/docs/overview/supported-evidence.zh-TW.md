@@ -38,6 +38,7 @@
 | Microsoft Office | `parse-registry office` | 各 Office 應用程式開啟過的文件與資料夾及其時間；使用者啟用了巨集的文件；巨集設定與信任的位置 | 啟用巨集並不能證明巨集曾執行；信任記錄的路徑依 Office 寫入的方式儲存 |
 | 開啟與另存新檔對話方塊 | `parse-registry open-save-mru` | 透過通用對話方塊開啟或儲存的檔案（依副檔名區分），以及使用這些對話方塊的程式與資料夾 | 只有每份清單中最近的項目附有時間；無法區分開啟與儲存 |
 | TaskCache | `parse-registry taskcache` | 排程工作的動作、中繼資料、隱藏的工作 | 若要取得執行期證明，請與工作 XML 及事件記錄交叉比對 |
+| 排程工作檔案 | `parse-file scheduled-tasks` | 每個工作的動作、帳戶、以文字描述的觸發程序及其時區基準、設定與註冊資訊 | 註冊日期由註冊該工作的一方寫入，可能缺少或不實；觸發程序是排程，而非執行 |
 | 開機設定 (BCD) | `parse-registry bcd` | 開機項目；關閉復原、忽略失敗、測試簽署、關閉完整性檢查、安全模式，以及各項的設定時間 | 存放區常未被收集（EFI 系統磁碟分割、`\Boot`）；設定會被繼承 |
 | 登錄自動啟動項目 | `parse-registry persistence` | Run 機碼、Winlogon、IFEO、AppInit/AppCert DLL、LSA 套件、COM 劫持及其他自動啟動位置 | 是設定，而非執行的證明；大多數項目是 Windows 的預設值 |
 | 應用程式相容性 | `parse-registry app-compat` | 相容性層、程式相容性助理觀察到執行過的程式、CIT 程式與模組使用情形、自訂 shim 資料庫 | 程式相容性助理項目不帶執行時間；CIT 資料大多來自 Windows 7 與 8 |

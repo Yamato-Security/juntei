@@ -1,7 +1,7 @@
 # फ़ाइल कमांड { #file-commands }
 
 `parse-file` आर्टिफ़ैक्ट-विशिष्ट फ़ाइलों को संभालता है: Prefetch, शॉर्टकट, Jump Lists, CryptoAPI का URL cache, Defender
-पहचान इतिहास, logs और क्वारंटीन, PowerShell इतिहास और ट्रांसक्रिप्ट, Outlook की PST, OST, MSG और OFT फ़ाइलें, रीसायकल बिन की index फ़ाइलें, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect के logs, और Unix shells तथा Python और Node.js prompts की histories। Automatic Jump Lists एक compound-file
+पहचान इतिहास, logs और क्वारंटीन, PowerShell इतिहास और ट्रांसक्रिप्ट, Outlook की PST, OST, MSG और OFT फ़ाइलें, रीसायकल बिन की index फ़ाइलें, Task Scheduler की task फ़ाइलें, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect के logs, और Unix shells तथा Python और Node.js prompts की histories। Automatic Jump Lists एक compound-file
 container का उपयोग करती हैं; custom Jump Lists एक अलग binary layout का उपयोग करती हैं। दोनों एक ही
 आर्टिफ़ैक्ट command के अंतर्गत आती हैं।
 
@@ -32,6 +32,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  scheduled-tasks        Parse scheduled task definitions (the XML files in Windows\System32\Tasks and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
@@ -649,3 +650,42 @@ juntei parse-file shell-history -f copied/.zsh_history -t jsonl
 हर history entry के लिए एक record, file के क्रम में, उपयोगकर्ता, WSL distribution और उस समय के साथ जो shell ने
 entry के लिए लिखा (bash time stamps, zsh का `EXTENDED_HISTORY` और fish), UTC में। ज़्यादातर entries का कोई समय
 नहीं होता। [Unix शेल और REPL इतिहास](../artifacts/shell-history.md) देखें।
+
+## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
+one record per action, with the task's registration details, principal, settings and triggers.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+```
+
+हर task के हर action के लिए एक record (बिना actions वाले task के लिए एक), जिसमें command या COM handler,
+वह account जिससे वह चलता है, शब्दों में triggers, हर setting और registration details होती हैं। समय जैसे लिखे हैं
+वैसे ही रहते हैं, अपने time zone आधार के साथ। सारांश बताता है कि `\Microsoft\` के बाहर के tasks क्या चलाते हैं।
+[शेड्यूल्ड टास्क फ़ाइलें](../artifacts/scheduled-tasks.md) देखें।

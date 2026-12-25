@@ -87,6 +87,8 @@ Juntei इसलिए अस्तित्व में है क्यों
 - **Plaso** के bash, zsh और fish history parsers और उनकी test files shell histories के लिए संदर्भ रहे, साथ
   में bash, zsh, fish, ksh93, CPython, libedit और Node.js का source code भी, जो इन histories को लिखते और
   पढ़ते हैं।
+- Microsoft का Task Scheduler schema scheduled task files के लिए संदर्भ रहा; DFIR Artifact Museum ने
+  Windows 10 और Windows Server 2022 की सार्वजनिक task files उपलब्ध कराईं।
 - Abel Cheung का **rifiuti2**, libyal के **dtformats** में दोनों formats के documentation के साथ,
   रीसायकल बिन की `$I` files और INFO2 के लिए संदर्भ रहा।
 - Alexis Brignoni के **DLEAPP** ने AnyDesk lab logs उनके अपेक्षित परिणामों और मापे गए encodings और clocks के

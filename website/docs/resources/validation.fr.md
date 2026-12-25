@@ -317,6 +317,17 @@ aussi la liste de connexions d'AnyDesk à ses traces pour les mêmes demandes. A
 ScreenConnect sous une licence adaptée n'a été trouvé : leurs tests utilisent des fichiers écrits à partir des lignes
 publiées par Synacktiv, JPCERT/CC et Trend Micro (Atera) et du format de paramètres de .NET (ScreenConnect).
 
+## Fichiers des tâches planifiées { #scheduled-task-files }
+
+`parse-file scheduled-tasks` lit lui-même le XML, en suivant le schéma du Planificateur de tâches de Microsoft. Une
+lecture indépendante, écrite avec ElementTree de Python pour la comparaison, trouve les mêmes valeurs d'inscription,
+de paramètres, de déclencheurs (avec la référence horaire de chaque limite), de principal et d'action dans les 204
+fichiers de tâches des machines Windows 10 et Windows Server 2022 du DFIR Artifact Museum, soit 5 976 champs au
+total, et la sortie CSV contient les mêmes valeurs que la sortie JSONL. Les fichiers de test synthétiques couvrent
+tous les types de déclencheurs et d'actions, tous les paramètres, l'UTF-16 dans les deux ordres d'octets, l'UTF-8, le
+remplissage, les éléments inconnus et les fichiers endommagés ; ElementTree refuse les fichiers endommagés, si bien
+que les tests vérifient ce que Juntei en conserve.
+
 ## Artefacts issus du Registre { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) est comparé à

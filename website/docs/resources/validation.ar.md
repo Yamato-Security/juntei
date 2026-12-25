@@ -295,6 +295,15 @@ Windows 10 والإصدارات الأحدث الأخرى، لا تحتوي إل
 حقيقية من Atera أو ScreenConnect مرخّصة للاستخدام: لذا تستخدم اختباراتهما ملفات كُتبت من الأسطر التي
 نشرتها Synacktiv وJPCERT/CC وTrend Micro ‏(Atera) ومن تنسيق إعدادات .NET ‏(ScreenConnect).
 
+## ملفات المهام المجدولة { #scheduled-task-files }
+
+يقرأ `parse-file scheduled-tasks` ملفات XML بنفسه، متّبعًا مخطط Task Scheduler من Microsoft. وتجد قراءة مستقلة
+كُتبت باستخدام ElementTree في Python لغرض المقارنة قيم تفاصيل التسجيل والإعدادات والمشغّلات (مع أساس كل حد من حدودها)
+والكيان الأمني والإجراءات نفسها في ملفات المهام الـ 204 جميعها من جهازَي Windows 10 وWindows Server 2022 في
+DFIR Artifact Museum، أي 5,976 حقلًا في المجموع، ويحمل إخراج CSV القيم نفسها التي يحملها JSONL. وتغطي ملفات
+الاختبار الاصطناعية كل أنواع المشغّلات والإجراءات، وكل إعداد، وUTF-16 بترتيبَي البايتات، وUTF-8، والحشو، والعناصر
+غير المعروفة، والملفات التالفة؛ ويرفض ElementTree الملفات التالفة، لذا تتحقق الاختبارات مما يحتفظ به Juntei منها.
+
 ## الآثار الرقمية المستمدة من سجل Windows { #registry-derived-artifacts }
 
 يُقارن [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) مع

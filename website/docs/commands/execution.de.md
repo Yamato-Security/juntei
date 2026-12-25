@@ -2,7 +2,7 @@
 
 `parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, Verknüpfungen, Jump Lists, den URL-Cache von CryptoAPI, den Defender-Erkennungsverlauf, die Defender-Protokolle und die Defender-Quarantäne,
 den PowerShell-Verlauf und die PowerShell-Transkripte,
-die PST-, OST-, MSG- und OFT-Dateien von Outlook, die Indexdateien des Papierkorbs, die Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect sowie die Verläufe von Unix-Shells und der Eingabeaufforderungen von Python und Node.js. Automatische Jump Lists verwenden einen Compound-File-Container; benutzerdefinierte Jump Lists verwenden ein anderes
+die PST-, OST-, MSG- und OFT-Dateien von Outlook, die Indexdateien des Papierkorbs, die Aufgabendateien der Aufgabenplanung, die Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect sowie die Verläufe von Unix-Shells und der Eingabeaufforderungen von Python und Node.js. Automatische Jump Lists verwenden einen Compound-File-Container; benutzerdefinierte Jump Lists verwenden ein anderes
 binäres Layout. Beide gehören zum selben Artefaktbefehl.
 
 Windows 11 22H2+ · [Protokolle des Programmkompatibilitäts-Assistenten](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -32,6 +32,7 @@ Commands:
   rdp-cache              Parse RDP bitmap caches (Cache????.bin and bcache*.bmc) and save their screen tiles as images
   recycle-bin            Parse Recycle Bin index files ($I files and INFO2)
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
+  scheduled-tasks        Parse scheduled task definitions (the XML files in Windows\System32\Tasks and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
 
 Options:
@@ -650,3 +651,42 @@ juntei parse-file shell-history -f copied/.zsh_history -t jsonl
 Ein Datensatz je Verlaufseintrag, in Dateireihenfolge, mit dem Benutzer, der WSL-Distribution und der Zeit, die die
 Shell für den Eintrag geschrieben hat (Zeitstempel von bash, `EXTENDED_HISTORY` von zsh und fish), in UTC. Die meisten
 Einträge haben keine Zeit. Siehe [Unix-Shell- und REPL-Verlauf](../artifacts/shell-history.md).
+
+## `parse-file scheduled-tasks` { #parse-file-scheduled-tasks }
+
+```text
+Version: 1.4.0 (Arashi Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file scheduled-tasks <INPUT> [OPTIONS]
+
+Read the Task Scheduler's task definitions (the XML files in Windows\System32\Tasks) and exported task XML:
+one record per action, with the task's registration details, principal, settings and triggers.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows\System32\Tasks folders (or a copied Tasks folder)
+  -f, --file <FILE>      File path to one task file or exported task XML
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file scheduled-tasks -d evidence/ -o scheduled-tasks.csv
+juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
+```
+
+Ein Datensatz je Aktion jeder Aufgabe (einer bei einer Aufgabe ohne Aktionen), mit dem Befehl oder COM-Handler,
+dem Konto, unter dem die Aktion läuft, den Triggern in Worten, jeder Einstellung und den Registrierungsangaben. Zeiten
+bleiben wie geschrieben, mit ihrem Zeitbezug. Die Zusammenfassung listet auf, was Aufgaben außerhalb von
+`\Microsoft\` ausführen. Siehe [Dateien geplanter Aufgaben](../artifacts/scheduled-tasks.md).
