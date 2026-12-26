@@ -25,6 +25,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | Команда | Вхідний артефакт | Докладний посібник |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 і новіші) | [Завдання BITS](../artifacts/bits.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Журналювання доступу користувачів (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer і застарілий Edge](../artifacts/webcache.md) |

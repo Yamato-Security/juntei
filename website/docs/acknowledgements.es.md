@@ -115,6 +115,9 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   AnyDesk, TeamViewer, Splashtop y RustDesk. El análisis de JPCERT/CC y Trend Micro presentado en la JSAC 2023 sobre
   herramientas legítimas utilizadas de forma indebida en ataques de ransomware mostró el registro de comandos de Atera
   en un equipo japonés.
+- **BitsParser** de Mandiant (Apache-2.0) y **bits_parser** de la ANSSI (MIT) sirvieron de referencia para los registros
+  de trabajos y de archivos de las colas de BITS. BitsParser fue además una lectura independiente de `qmgr.db`, y
+  **dissect.esedb** de Fox-IT leyó las filas para una segunda decodificación escrita para la comparación.
 - **bmc-tools** de la ANSSI y su boletín del CERT-FR sobre el formato, **RdpCacheStitcher** del BSI, el artefacto
   RDPCache de **Velociraptor** y el plugin de caché de RDP de **dissect.target** sirvieron de referencia para las
   cachés de mapas de bits de RDP, junto con la caché persistente de mapas de bits y el decodificador de RLE

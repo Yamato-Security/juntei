@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**264 artefactos individuales en 59 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefactos individuales en 60 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
@@ -28,6 +28,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Transfirió un programa una gran cantidad de datos? | [SRUM](srum.md) | Telemetría de cortafuegos, proxy, DNS, paquetes o EDR |
 | ¿Qué sitios web visitó un usuario y qué descargó? | [Navegadores web](browser.md), [Internet Explorer y Edge heredado](webcache.md) | Registros de proxy y DNS, `$MFT` y Diario USN, Defender, SRUM |
 | ¿Qué descargaron `certutil` o Windows por URL, y sigue el archivo en la caché? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de creación de procesos, registros de proxy y DNS, `$MFT` y Diario USN |
+| ¿Qué puso un programa en cola para descargar o subir con BITS, y qué se ejecuta cuando termina el trabajo? | [Trabajos BITS](bits.md) | Registro de eventos BITS-Client, eventos de creación de procesos, [Prefetch](prefetch.md), `$MFT` y Diario USN, registros de proxy |
 | ¿Con quién intercambió correos electrónicos un usuario y qué se adjuntó? | [Outlook](outlook.md) | Registros de servidores y pasarelas de correo, `$MFT` y Diario USN, Defender, LNK y Jump Lists |
 | ¿Qué solicitudes web llegaron a IIS y cuáles rechazó HTTP.sys? | [Registros W3C de IIS y HTTPERR](../commands/execution.md#parse-file-iis) | Registros de aplicaciones web y eventos de creación de procesos |
 | ¿Qué clientes y cuentas usaron este servidor, y en qué días? | [Registro de acceso de usuarios (UAL)](ual.md) | Registros de eventos Security, registros de SMB y RDP, registros del cortafuegos |

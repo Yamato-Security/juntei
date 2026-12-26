@@ -159,7 +159,7 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
-[**အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 60 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 265 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
@@ -181,6 +181,8 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
   ဖျက်ထားသည့် row များ
 - ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history (Chromium-based နှင့် Firefox-based ဘရောက်ဇာများ)
 - Internet Explorer နှင့် legacy Edge ၏ WebCache: history၊ download များ၊ cookie များနှင့် cache entry များ
+- BITS job များ (`qmgr.db`): URL၊ local path၊ ပိုင်ရှင်၊ state၊ error များနှင့် notification command line ပါသော
+  တန်းစီထားသည့် download နှင့် upload တိုင်း၊ database မှ carve လုပ်ထားသော ယခင် record များ
 - Windows Search အညွှန်း: index လုပ်ထားသော ဖိုင်၊ ဖိုင်တွဲ၊ e-mail နှင့် ဝဘ်စာမျက်နှာတိုင်းကို ၎င်း၏ metadata နှင့်
   စာသား ကောက်နုတ်ချက်နှင့်အတူ `Windows.edb` မှနှင့် Windows 11 22H2 နှင့် နောက်ပိုင်း၏ SQLite database များမှ
   table တစ်ခုတည်းတွင်
@@ -324,6 +326,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
@@ -424,7 +428,7 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 | `FileAndFolderOpening` | Jump Lists၊ LNK shortcut များ၊ Microsoft Office၊ MRU စာရင်းများ၊ Open နှင့် Save As dialog များ၊ RecentDocs၊ ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search အညွှန်း |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | CryptoAPI ၏ URL cache (`certutil -urlcache` download များ၊ CRL များနှင့် OCSP response များ)။ ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ၊ SRUM ချိတ်ဆက်မှုများ၊ traffic နှင့် push notification များ |
+| `NetworkActivity` | BITS job များ (တန်းစီထားသော download နှင့် upload များ)။ CryptoAPI ၏ URL cache (`certutil -urlcache` download များ၊ CRL များနှင့် OCSP response များ)။ ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ၊ SRUM ချိတ်ဆက်မှုများ၊ traffic နှင့် push notification များ |
 | `LateralMovement` | အသုံးပြုသူများ၏ အပြင်ဘက်သို့ Remote Desktop၊ PuTTY နှင့် WinSCP ချိတ်ဆက်မှုများ၊ map လုပ်ထားသော drive များနှင့် share များ။ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect log များ။ RDP bitmap cache များ (အဝေးရှိ မျက်နှာပြင်များ၏ tile များ)။ အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (server တစ်ခု၏ role များကို အသုံးပြုသော client များ)။ domain controller ၏ `ntds.dit` နှင့် SYSVOL မှ Group Policy |
 | `Persistence` | Boot ပြင်ဆင်မှု (BCD)၊ registry autostart များ၊ service များ၊ TaskCache၊ scheduled task ဖိုင်များ (`Windows\System32\Tasks` နှင့် `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility၊ BAM နှင့် DAM၊ FeatureUsage နှင့် pin များ၊ MuiCache၊ Prefetch၊ Prefetch timeline၊ SRUM application/CPU လှုပ်ရှားမှု၊ UserAssist၊ Windows အချိန်လိုင်း (`ActivitiesCache.db`) |
@@ -447,6 +451,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 မူလ CSV ဖိုင်အမည်များမှာ `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
+`BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,

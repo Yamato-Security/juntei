@@ -260,6 +260,21 @@ fn srum_buckets_preserve_counters_and_intervals_without_inventing_a_duration_tim
 }
 
 #[test]
+fn bits_transfer_roles_distinguish_uploads_from_downloads() {
+    for (job_type, role) in [
+        ("Download", "download_activity"),
+        ("Upload", "upload_activity"),
+        ("UploadReply", "upload_activity"),
+        ("", "transfer_activity"),
+    ] {
+        let value = json!({"JobType":job_type,"JobName":"job","TransferCompletionTime":DATE});
+        let p = project(&value, &ctx("bits"), &policy());
+        assert_eq!(p.events.len(), 1);
+        assert_eq!(p.events[0].event.details["TimeRole"], role);
+    }
+}
+
+#[test]
 fn shortcut_target_times_and_collection_times_have_different_roles() {
     let v = json!({"SourceFile":"/evidence/x.lnk","SourceModified":DATE,"TargetPath":"C:\\target","Header":{"TargetCreated":DATE,"TargetAccessed":DATE}});
     let p = project(&v, &ctx("lnk"), &policy());

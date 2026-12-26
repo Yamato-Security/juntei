@@ -16,6 +16,32 @@ Apache-2.0-Fork von
 [Ausgabedokumentation](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 definiert jedes Feld zu ausführbaren Dateien, Geräten, Befunden und Zusammenfassungen.
 
+## BITS-Jobs { #bits-jobs }
+
+`parse-ese bits` liest `qmgr.db` mit dem ESE-Leser von
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) und dekodiert die Job- und Dateidatensätze selbst;
+Microsoft dokumentiert sie nicht. Da keine öffentliche Warteschlange verfügbar war, verwenden die Tests eine reale
+Warteschlange von Windows 11 (Build 26300) mit 16 Jobs, die eigens dafür auf einem Laborcomputer angelegt wurden; die
+Warteschlange wurde anschließend bereinigt. Für diese Jobs stimmten 568 Werte mit dem überein, was Windows direkt nach
+dem Laden der kopierten Warteschlange durch BITS meldete (`Get-BitsTransfer -AllUsers` und `bitsadmin /info /verbose`):
+Namen, Beschreibungen, Typen, Status, Prioritäten, Besitzer mit ihren Integritätsstufen, Benachrichtigungsbefehlszeilen
+und -Flags, die drei Zeiten der Jobs, Proxys, ACL-Flags, Fehler, Wiederholungseinstellungen, Übertragungsrichtlinien,
+HTTP-Methoden, Antwortdateien sowie für jede Datei URL, lokaler Pfad, Größe und übertragene Bytes. Eine unabhängige
+Dekodierung in Python, die die Zeilen mit `dissect.esedb` von Fox-IT liest, ergab dieselben 58 Datensätze mit allen
+2.552 Werten, per Carving gewonnene Datensätze eingeschlossen. [BitsParser](https://github.com/fireeye/BitsParser) von
+Mandiant las dieselben Namen, Beschreibungen, Status, Prioritäten, Besitzer, Benachrichtigungsbefehle, Erstellungszeiten,
+Pfade, URLs und Größen, soweit sein Layout reicht. Upload-Jobs und Upload-Dateien liest es nicht, ebenso wenig die Zeiten
+eines Jobs mit einem Fehler, und sein `ModifiedTime` ist eine andere im Job gespeicherte Zeit, nicht die
+Änderungszeit, die Windows meldet.
+
+Eine „dirty“ Warteschlange, die mit der ESE von Windows selbst erstellt wurde (festgeschriebene Änderungen, eine
+Entfernung und eine offene Transaktion), wird mit eingespieltem Protokoll so gelesen, wie `esentutl /r` von Windows sie
+wiederherstellt: dieselben 15 Jobs und 18 Dateien. Eine reale „dirty“ Kopie, die nicht veröffentlicht wird, weil sich
+ihr Protokoll nicht bereinigen ließ, ergab dieselben Zeilen wie ihre Wiederherstellung durch Windows.
+[bits_parser](https://github.com/ANSSI-FR/bits_parser) der ANSSI liest die Warteschlangen `qmgr0.dat` und `qmgr1.dat`
+von Windows Vista bis 8.1, die Juntei noch nicht liest: Es gab keine öffentlichen Beispiele davon, um einen Leser nach
+demselben Maßstab zu validieren.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` liest die Dateien selbst und folgt dabei den Strukturen, die Microsoft in

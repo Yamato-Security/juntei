@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**264 artefacts répartis en 59 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefacts répartis en 60 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,
@@ -28,6 +28,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Un programme a-t-il transféré une grande quantité de données ? | [SRUM](srum.md) | Télémétrie du pare-feu, du proxy, DNS, des paquets ou de l'EDR |
 | Quels sites web un utilisateur a-t-il visités, et qu'a-t-il téléchargé ? | [Navigateurs web](browser.md), [Internet Explorer et l'ancien Edge](webcache.md) | Journaux du proxy et DNS, `$MFT` et journal USN, Defender, SRUM |
 | Qu'est-ce que `certutil` ou Windows a téléchargé par URL, et le fichier est-il encore dans le cache ? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), événements de création de processus, journaux du proxy et DNS, `$MFT` et journal USN |
+| Qu'est-ce qu'un programme a mis en file d'attente pour téléchargement ou envoi avec BITS, et qu'est-ce qui s'exécute à la fin de la tâche ? | [Tâches BITS](bits.md) | Journal d'événements BITS-Client, événements de création de processus, [Prefetch](prefetch.md), `$MFT` et journal USN, journaux du proxy |
 | Avec qui un utilisateur a-t-il échangé des e-mails, et qu'est-ce qui y était joint ? | [Outlook](outlook.md) | Journaux des serveurs et passerelles de messagerie, `$MFT` et journal USN, Defender, LNK et Jump Lists |
 | Quelles requêtes web ont atteint IIS ou ont été rejetées par HTTP.sys ? | [Journaux W3C d’IIS et HTTPERR](../commands/execution.md#parse-file-iis) | Journaux des applications web et événements de création de processus |
 | Quels clients et quels comptes ont utilisé ce serveur, et quels jours ? | [Journalisation des accès utilisateur (UAL)](ual.md) | Journaux d'événements Security, journaux SMB et RDP, journaux du pare-feu |

@@ -90,6 +90,8 @@ Juntei 中；授權條款請參閱各專案。
   DFIR Artifact Museum 的實驗室記錄檔摘錄，以及 Fox-IT 的 **dissect.target** 遠端存取外掛程式，是
   AnyDesk、TeamViewer、Splashtop 與 RustDesk 記錄檔的參考依據。JPCERT/CC 與趨勢科技在 JSAC 2023 對勒索軟體攻擊中
   遭濫用之合法工具的分析，呈現了日文環境電腦上的 Atera 命令記錄檔。
+- Mandiant 的 **BitsParser**（Apache-2.0）與 ANSSI 的 **bits_parser**（MIT）是 BITS 佇列中工作與檔案記錄的參考依據。
+  BitsParser 也是 `qmgr.db` 的獨立讀取依據，而 Fox-IT 的 **dissect.esedb** 則在為此比較而撰寫的第二套解碼中讀取資料列。
 - ANSSI 的 **bmc-tools** 及其關於此格式的 CERT-FR 公告、BSI 的 **RdpCacheStitcher**、**Velociraptor** 的
   RDPCache 跡證定義，以及 **dissect.target** 的 RDP 快取外掛程式，是 RDP 點陣圖快取的參考依據；
   **FreeRDP** 的持續性點陣圖快取與交錯式 RLE 解碼器亦然。

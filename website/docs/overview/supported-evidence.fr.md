@@ -1,6 +1,6 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
-[**264 artefacts répartis en 59 familles**](#individual-artifacts)
+[**265 artefacts répartis en 60 familles**](#individual-artifacts)
 
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
@@ -49,6 +49,7 @@
 | Périphériques USB | `parse-registry usb` | Stockage USB et autres périphériques, numéros de série, heures d'installation/de connexion/de retrait, lettres de lecteur, noms et numéros de série des volumes, utilisateurs qui les ont montés | Seules la dernière connexion et le dernier retrait sont conservés ; les lettres de lecteur sont réutilisées |
 | MuiCache | `parse-registry muicache` | Chemins, descriptions et sociétés des programmes mis en cache, associés au profil shell d'un utilisateur | Pas d'heure par programme ; le profil n'est pas nécessairement le compte du processus, et les métadonnées peuvent être falsifiées |
 | UserAssist | `parse-registry user-assist` | Programmes et raccourcis démarrés par un utilisateur depuis l'Explorateur, avec le nombre d'exécutions, le temps de focus et la dernière exécution | Seuls les démarrages depuis l'Explorateur sont comptés ; les nouveaux profils sont initialisés avec des éléments par défaut |
+| Tâches BITS (`qmgr.db`) | `parse-ese bits` | Téléchargements et envois mis en file d'attente avec BITS : URL, chemins locaux, propriétaires, états, erreurs, proxys, la commande de notification qu'une tâche exécute à sa fin, les heures de la tâche ; versions antérieures récupérées par carving dans le fichier | Les tâches terminées quittent la file d'attente ; l'état est celui du dernier enregistrement par BITS ; les fichiers `qmgr0.dat` et `qmgr1.dat` de Windows Vista à 8.1 ne sont pas lus |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | URL téléchargées par CryptoAPI et `certutil -urlcache`, avec les heures de dernière synchronisation, les détails des réponses HTTP et les empreintes du contenu | Seule la dernière synchronisation de chaque URL est conservée ; la plupart des entrées sont les propres vérifications de certificats de Windows |
 | Réseaux | `parse-registry networks` | Réseaux rejoints avec heures de première/dernière connexion, adresses MAC des passerelles, interfaces et baux DHCP, partages, proxys de ports, routes | Les heures des profils sont locales, converties avec le fuseau horaire actuel ; des noms comme « Network 2 » se répètent |
 | Paramètres de sécurité | `parse-registry security-settings` | Defender (et ses exclusions), UAC, WDigest/protection LSA, RDP, pare-feu, SMBv1, journalisation PowerShell et AMSI, paramètres du journal des événements et des preuves, signalés lorsqu'ils affaiblissent la configuration par défaut | Un paramètre affaibli n'est pas une preuve de compromission ; les valeurs manquantes (valeurs par défaut de Windows) ne sont pas signalées |
@@ -64,7 +65,7 @@
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
-## 264 artefacts répartis en 59 familles { #individual-artifacts }
+## 265 artefacts répartis en 60 familles { #individual-artifacts }
 
 Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
 

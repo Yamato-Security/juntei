@@ -159,7 +159,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**59 समूहों में 264 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**60 समूहों में 265 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -180,6 +180,8 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - Windows टाइमलाइन (`ActivitiesCache.db`): activities, pending uploads और recover की गई deleted rows
 - Web browser का history, downloads, cookies और form history (Chromium- और Firefox-based browsers)
 - Internet Explorer और legacy Edge का WebCache: history, downloads, cookies और cache entries
+- BITS jobs (`qmgr.db`): हर queued download और upload, उसके URL, local path, owner, state, errors और
+  notification command line के साथ, और database से carve किए गए पुराने records
 - Windows Search index: हर indexed फ़ाइल, folder, e-mail और web page, उसके metadata और text extract के
   साथ, `Windows.edb` से और Windows 11 22H2 और बाद के SQLite databases से, एक ही table में
 - Outlook PST, OST, MSG और OFT files: folders, items, recipients, attachments, contacts, calendar
@@ -322,6 +324,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
@@ -422,7 +426,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open और Save As संवाद, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications |
+| `NetworkActivity` | BITS jobs (queued downloads और uploads); CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications |
 | `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect logs; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
@@ -445,6 +449,7 @@ Amcache और Jump Lists प्रत्येक के लिए उनकी
 Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
+`BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,

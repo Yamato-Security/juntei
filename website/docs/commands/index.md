@@ -28,6 +28,7 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 
 | Command | Input artifact | Detailed guide |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 and later) | [BITS Jobs](../artifacts/bits.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [User Access Logging (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer and Legacy Edge](../artifacts/webcache.md) |

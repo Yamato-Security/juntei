@@ -29,6 +29,7 @@ continua mantendo os registros nativos.
 
 | Comando | Artefato de entrada | Guia detalhado |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 e posteriores) | [Trabalhos do BITS](../artifacts/bits.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Registro de acesso do usuário (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer e Edge legado](../artifacts/webcache.md) |

@@ -105,6 +105,10 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   TeamViewer, de Splashtop et de RustDesk. L'analyse de JPCERT/CC et de Trend Micro présentée à la JSAC 2023 sur les
   outils légitimes détournés lors d'attaques par rançongiciel a montré le journal de commandes d'Atera sur un
   ordinateur japonais.
+- **BitsParser** de Mandiant (Apache-2.0) et **bits_parser** de l'ANSSI (MIT) ont servi de références pour les
+  enregistrements de tâches et de fichiers des files d'attente BITS. BitsParser a également servi de lecture
+  indépendante de `qmgr.db`, et **dissect.esedb** de Fox-IT a lu les lignes pour un second décodage, écrit pour la
+  comparaison.
 - **bmc-tools** de l'ANSSI et son bulletin du CERT-FR sur le format, **RdpCacheStitcher** du BSI, l'artefact RDPCache
   de **Velociraptor** et le plugin de cache RDP de **dissect.target** ont servi de références pour les caches bitmap
   RDP, avec le cache bitmap persistant et le décodeur RLE entrelacé de **FreeRDP**.

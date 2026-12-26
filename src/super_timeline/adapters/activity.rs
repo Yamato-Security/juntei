@@ -738,6 +738,90 @@ pub(super) fn cryptnet_url_cache(b: &mut Builder<'_, '_>) {
     );
 }
 
+/// BITS jobs (`parse-ese bits`): each file of a job at the job's creation, last modification
+/// and transfer completion, the times BITS stored for the job (UTC). The time of the file at its
+/// source describes the server's copy, not activity on this computer, so it stays in Details. A
+/// record carved from the database keeps its offset in the event ID, so that it never folds into
+/// the current job it may repeat.
+pub(super) fn bits(b: &mut Builder<'_, '_>) {
+    for key in [
+        "JobName",
+        "Description",
+        "JobID",
+        "JobType",
+        "State",
+        "Priority",
+        "OwnerSID",
+        "OwnerIntegrity",
+        "OwnerElevated",
+        "CreatorProgram",
+        "NotifyCommandLine",
+        "NotifyFlags",
+        "FileCount",
+        "FileIndex",
+        "FileID",
+        "LocalName",
+        "TempName",
+        "BytesTotal",
+        "BytesTransferred",
+        "SourceFileTime",
+        "ReplyFile",
+        "HttpMethod",
+        "ProxyUsage",
+        "ProxyList",
+        "ProxyBypassList",
+        "CustomHeaders",
+        "ErrorCode",
+        "ErrorContext",
+        "TransientErrorCount",
+        "Record",
+        "Page",
+        "Offset",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.user = text(b.value, &["User", "OwnerSID"]);
+    b.path = text(b.value, &["RemoteName", "LocalName", "JobName"]);
+    b.id = format!(
+        "BITS:{}:Job:{}:File:{}:{}:{}",
+        text(b.value, &["Record"]),
+        text(b.value, &["JobID"]),
+        text(b.value, &["FileIndex", "FileID"]),
+        text(b.value, &["Offset"]),
+        b.source
+    );
+    b.named(
+        &["CreationTime"],
+        "BITS job created",
+        "recorded_activity",
+        true,
+    );
+    b.named(
+        &["ModificationTime"],
+        "BITS job last modified",
+        "activity_metadata",
+        true,
+    );
+    let role = match text(b.value, &["JobType"]).as_str() {
+        "Download" => "download_activity",
+        "Upload" | "UploadReply" => "upload_activity",
+        _ => "transfer_activity",
+    };
+    b.named(
+        &["TransferCompletionTime"],
+        "BITS job transfer completed",
+        role,
+        true,
+    );
+}
+
 /// Scheduled tasks (`parse-file scheduled-tasks`): each action at its task's registration date,
 /// which the task's author or the program that registered it wrote and which can be missing or
 /// set to any value, and a `.job` file's task at its most recent run, which the Task Scheduler

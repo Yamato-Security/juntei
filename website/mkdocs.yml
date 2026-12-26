@@ -169,6 +169,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer と従来の Edge
         Communication: コミュニケーション
         Network Activity: ネットワークの活動
+        BITS Jobs: BITS ジョブ
         CryptnetUrlCache: CryptnetUrlCache
         Networks: ネットワーク
         Lateral Movement: 横展開
@@ -260,6 +261,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer 與舊版 Edge
         Communication: 通訊
         Network Activity: 網路活動
+        BITS Jobs: BITS 工作
         CryptnetUrlCache: CryptnetUrlCache
         Networks: 網路
         Lateral Movement: 橫向移動
@@ -369,6 +371,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer와 레거시 Edge
         Communication: 커뮤니케이션
         Network Activity: 네트워크 활동
+        BITS Jobs: BITS 작업
         CryptnetUrlCache: CryptnetUrlCache
         Networks: 네트워크
         Lateral Movement: 측면 이동
@@ -478,6 +481,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer und Edge Legacy
         Communication: Kommunikation
         Network Activity: Netzwerkaktivität
+        BITS Jobs: BITS-Jobs
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Netzwerke
         Lateral Movement: Laterale Bewegung
@@ -587,6 +591,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer ve Eski Edge
         Communication: İletişim
         Network Activity: Ağ Etkinliği
+        BITS Jobs: BITS İşleri
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Ağlar
         Lateral Movement: Yanal Hareket
@@ -696,6 +701,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer et l'ancien Edge
         Communication: Communication
         Network Activity: Activité réseau
+        BITS Jobs: Tâches BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Réseaux
         Lateral Movement: Déplacement latéral
@@ -805,6 +811,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer y Edge heredado
         Communication: Comunicación
         Network Activity: Actividad de red
+        BITS Jobs: Trabajos BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Redes
         Lateral Movement: Movimiento lateral
@@ -914,6 +921,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer e Edge legado
         Communication: Comunicação
         Network Activity: Atividade de rede
+        BITS Jobs: Trabalhos do BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Redes
         Lateral Movement: Movimentação lateral
@@ -1023,6 +1031,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer і застарілий Edge
         Communication: Комунікації
         Network Activity: Мережева активність
+        BITS Jobs: Завдання BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Мережі
         Lateral Movement: Латеральне переміщення
@@ -1132,6 +1141,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer और लेगेसी Edge
         Communication: संचार
         Network Activity: नेटवर्क गतिविधि
+        BITS Jobs: BITS जॉब्स
         CryptnetUrlCache: CryptnetUrlCache
         Networks: नेटवर्क
         Lateral Movement: लैटरल मूवमेंट
@@ -1241,6 +1251,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer dan Edge lama
         Communication: Komunikasi
         Network Activity: Aktivitas jaringan
+        BITS Jobs: Job BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Jaringan
         Lateral Movement: Pergerakan lateral
@@ -1350,6 +1361,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer နှင့် legacy Edge
         Communication: ဆက်သွယ်ရေး
         Network Activity: ကွန်ရက် လှုပ်ရှားမှု
+        BITS Jobs: BITS job များ
         CryptnetUrlCache: CryptnetUrlCache
         Networks: ကွန်ရက်များ
         Lateral Movement: ကွန်ရက်အတွင်း ဘေးတိုက်ရွေ့လျားမှု
@@ -1459,6 +1471,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer และ Edge รุ่นเก่า
         Communication: การสื่อสาร
         Network Activity: กิจกรรมเครือข่าย
+        BITS Jobs: งาน BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: เครือข่าย
         Lateral Movement: การเคลื่อนย้ายภายในเครือข่าย
@@ -1568,6 +1581,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer وEdge القديم
         Communication: الاتصالات
         Network Activity: نشاط الشبكة
+        BITS Jobs: مهام BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: الشبكات
         Lateral Movement: الحركة الجانبية
@@ -1703,6 +1717,7 @@ nav:
       - Communication:
           - Outlook: artifacts/outlook.md
       - Network Activity:
+          - BITS Jobs: artifacts/bits.md
           - CryptnetUrlCache: artifacts/cryptnet-url-cache.md
           - Networks: artifacts/networks.md
       - Lateral Movement:

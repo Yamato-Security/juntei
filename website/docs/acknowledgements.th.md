@@ -100,6 +100,9 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   **dissect.target** จาก Fox-IT เป็นข้อมูลอ้างอิงสำหรับล็อกของ AnyDesk, TeamViewer, Splashtop และ RustDesk
   การวิเคราะห์ของ JPCERT/CC และ Trend Micro ในงาน JSAC 2023 เกี่ยวกับเครื่องมือที่ถูกต้องตามกฎหมายซึ่งถูกนำไปใช้
   ในการโจมตีด้วยแรนซัมแวร์ แสดงล็อกคำสั่งของ Atera บนคอมพิวเตอร์ภาษาญี่ปุ่น
+- **BitsParser** ของ Mandiant (Apache-2.0) และ **bits_parser** ของ ANSSI (MIT) เป็นข้อมูลอ้างอิงสำหรับเรคคอร์ดงานและ
+  เรคคอร์ดไฟล์ในคิวของ BITS นอกจากนี้ BitsParser ยังเป็นการอ่าน `qmgr.db` โดยอิสระ และ **dissect.esedb** ของ Fox-IT
+  ใช้อ่านแถวสำหรับการถอดรหัสชุดที่สองซึ่งเขียนขึ้นเพื่อการเปรียบเทียบนี้
 - **bmc-tools** ของ ANSSI และประกาศของ CERT-FR เกี่ยวกับรูปแบบนี้, **RdpCacheStitcher** ของ BSI,
   อาร์ติแฟกต์ RDPCache ของ **Velociraptor** และปลั๊กอินแคช RDP ของ **dissect.target** เป็นข้อมูลอ้างอิง
   สำหรับแคชบิตแมปของ RDP ร่วมกับแคชบิตแมปแบบถาวรและตัวถอดรหัส interleaved RLE ของ **FreeRDP**

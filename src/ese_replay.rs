@@ -611,10 +611,11 @@ pub fn is_ntds_log_head(name: &str, head: &[u8]) -> bool {
 }
 
 /// Whether a file name is one of the ESE databases Juntei's parsers read: `SRUDB.dat`, the UAL
-/// `.mdb` files, `WebCacheV01.dat`, `Windows.edb` and `ntds.dit`. Disk-image staging copies the log streams
-/// beside them.
+/// `.mdb` files, `WebCacheV01.dat`, `Windows.edb`, `ntds.dit` and BITS's `qmgr.db`. Disk-image
+/// staging copies the log streams beside them.
 pub fn is_database_name(name: &str) -> bool {
     crate::srum::is_database_name(name)
+        || crate::bits::is_database_name(name)
         || crate::ual::is_database_name(name)
         || crate::webcache::is_database_name(name)
         || name.eq_ignore_ascii_case("Windows.edb")
@@ -738,6 +739,7 @@ mod tests {
             "WebCacheV01.dat",
             "windows.edb",
             "NTDS.dit",
+            "qmgr.db",
         ] {
             assert!(is_database_name(name), "{name}");
         }

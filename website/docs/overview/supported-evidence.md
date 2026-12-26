@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**264 individual artifacts in 59 families**](#individual-artifacts)
+[**265 individual artifacts in 60 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -49,6 +49,7 @@
 | USB devices | `parse-registry usb` | USB storage and other devices, serial numbers, install/arrival/removal times, drive letters, volume names and serials, users who mounted them | Only the last arrival and removal are kept; drive letters are reused |
 | MuiCache | `parse-registry muicache` | Cached program paths, descriptions and companies associated with a user's shell profile | No time per program; the profile is not necessarily the process account, and metadata can be forged |
 | UserAssist | `parse-registry user-assist` | Programs and shortcuts a user started from Explorer, with run counts, focus time and last run | Only Explorer starts are counted; new profiles are seeded with default items |
+| BITS jobs (`qmgr.db`) | `parse-ese bits` | Downloads and uploads queued with BITS: URLs, local paths, owners, states, errors, proxies, the notification command a job runs when it ends, the job's times; earlier versions carved from the file | Finished jobs leave the queue; the state is as of BITS's last save; `qmgr0.dat` and `qmgr1.dat` of Windows Vista to 8.1 are not read |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | URLs CryptoAPI and `certutil -urlcache` downloaded, with last sync times, HTTP response details and the content's hashes | Only the last sync of each URL is kept; most entries are Windows' own certificate checks |
 | Networks | `parse-registry networks` | Networks joined with first/last connection times, gateway MACs, interfaces and DHCP leases, shares, port proxies, routes | Profile times are local, converted with the current time zone; names like "Network 2" repeat |
 | Security settings | `parse-registry security-settings` | Defender (and its exclusions), UAC, WDigest/LSA protection, RDP, firewall, SMBv1, PowerShell logging and AMSI, event log and evidence settings, flagged where they weaken the default | A weakened setting isn't proof of compromise; missing values (Windows' defaults) aren't reported |
@@ -64,7 +65,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 264 individual artifacts in 59 families { #individual-artifacts }
+## 265 individual artifacts in 60 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

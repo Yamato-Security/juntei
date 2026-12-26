@@ -102,6 +102,10 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   Fox-IT menjadi referensi untuk log AnyDesk, TeamViewer, Splashtop, dan RustDesk. Analisis JPCERT/CC dan
   Trend Micro di JSAC 2023 tentang alat sah yang disalahgunakan dalam serangan ransomware menunjukkan log
   perintah Atera di komputer berbahasa Jepang.
+- **BitsParser** (Apache-2.0) milik Mandiant dan **bits_parser** (MIT) milik ANSSI menjadi referensi untuk
+  record job dan berkas dalam antrean BITS. BitsParser juga menjadi pembacaan independen atas `qmgr.db`, dan
+  **dissect.esedb** dari Fox-IT membaca baris-barisnya untuk dekode kedua yang ditulis khusus untuk
+  perbandingan tersebut.
 - **bmc-tools** milik ANSSI beserta buletin CERT-FR-nya tentang format tersebut, **RdpCacheStitcher**
   milik BSI, artefak RDPCache milik **Velociraptor**, dan plugin RDP cache milik **dissect.target**
   menjadi referensi untuk cache bitmap RDP, bersama persistent bitmap cache dan dekoder interleaved

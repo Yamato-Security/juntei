@@ -23,7 +23,7 @@ Juntei という名前は、深い慈悲の心を持つ仏教の尊格「准胝�
 
 ## 対応アーティファクト
 
-Juntei は **59 分類、計 264 種類**の Windows フォレンジックアーティファクトに対応しています。
+Juntei は **60 分類、計 265 種類**の Windows フォレンジックアーティファクトに対応しています。
 各表の「対応数」は解析できるアーティファクトの種類数です。たとえば BAM と DAM は同じ分類に含まれますが、別々に数えます。
 [解析コマンド別の内訳と集計方法](https://yamato-security.github.io/juntei/ja/overview/supported-evidence/#individual-artifacts)をご覧ください。
 
@@ -204,6 +204,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 
 | アーティファクト | 形式 | 対応数 |
 | --- | --- | ---: |
+| **[BITS ジョブ](https://yamato-security.github.io/juntei/ja/artifacts/bits/)** (`qmgr.db`) — Background Intelligent Transfer Service (BITS) でプログラムが登録したダウンロードとアップロード。ファイルごとの URL とローカルパス、ジョブの所有者、状態、エラー、プロキシ、ジョブの終了時に BITS が実行するコマンド、ジョブの日時を示します。データベースファイルに残る以前のジョブも復元します。 | ESE | 1 |
 | **[CryptnetUrlCache](https://yamato-security.github.io/juntei/ja/artifacts/cryptnet-url-cache/)** (`CryptnetUrlCache\MetaData`、`Content`) — CryptoAPI と `certutil -urlcache` がダウンロードした URL。それぞれの最終同期時刻、HTTP 応答の詳細、コンテンツのハッシュと種類も記録します。 | File | 2 |
 | **[IIS W3C と HTTPERR のログ](https://yamato-security.github.io/juntei/ja/commands/execution/#parse-file-iis)** — サイトへのリクエスト、HTTP.sys のエラー、任意の Sigma 検知結果と元の行番号。 | File | 2 |
 | **[ネットワーク](https://yamato-security.github.io/juntei/ja/artifacts/networks/)** (`SOFTWARE`、`SYSTEM`) — 接続したネットワークと UTC の初回・最終接続時刻、ゲートウェイの MAC アドレス、DNS サフィックス、インターフェースと DHCP リース、共有、ポートプロキシ、永続ルート。 | Registry | 7 |

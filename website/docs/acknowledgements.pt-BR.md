@@ -108,6 +108,9 @@ cada projeto para conhecer sua licença.
   de acesso remoto do **dissect.target** da Fox-IT serviram de referência para os logs do AnyDesk, TeamViewer,
   Splashtop e RustDesk. A análise do JPCERT/CC e da Trend Micro apresentada no JSAC 2023 sobre ferramentas
   legítimas abusadas em ataques de ransomware mostrou o log de comandos do Atera em um computador japonês.
+- O **BitsParser** da Mandiant (Apache-2.0) e o **bits_parser** da ANSSI (MIT) serviram de referência para os
+  registros de trabalhos e de arquivos das filas do BITS. O BitsParser também serviu como leitura independente do
+  `qmgr.db`, e o **dissect.esedb** da Fox-IT leu as linhas para uma segunda decodificação, escrita para a comparação.
 - O **bmc-tools** da ANSSI e seu boletim do CERT-FR sobre o formato, o **RdpCacheStitcher** do BSI, o artefato
   RDPCache do **Velociraptor** e o plugin de cache RDP do **dissect.target** serviram de referência para os caches
   de bitmaps do RDP, junto com o cache persistente de bitmaps e o decodificador de RLE intercalado do **FreeRDP**.

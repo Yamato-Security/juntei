@@ -3,9 +3,10 @@
 `parse-ese`는 ESE(Extensible Storage Engine) 데이터베이스를 처리합니다. SRUM의 `SRUDB.dat`는 ESE 데이터베이스이며,
 선택적으로 지정하는 SOFTWARE 하이브를 통해 계정 이름과 Wi-Fi 이름을 보강합니다. Windows Server의 사용자 액세스 로깅
 데이터베이스(`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`)도 ESE 데이터베이스이며, Internet Explorer와
-레거시 Edge가 방문 기록, 다운로드, 쿠키, 캐시를 저장하는 `WebCacheV01.dat`와 Windows 11 21H2까지의 Windows Search 색인인
-`Windows.edb`도 마찬가지입니다(22H2 이후의 SQLite 색인은
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)가 읽습니다).
+레거시 Edge가 방문 기록, 다운로드, 쿠키, 캐시를 저장하는 `WebCacheV01.dat`, Windows 11 21H2까지의 Windows Search 색인인
+`Windows.edb`(22H2 이후의 SQLite 색인은 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)가
+읽습니다), Windows 10 이상에서 BITS(Background Intelligent Transfer Service)의 작업 대기열인 `qmgr.db`도
+마찬가지입니다.
 
 실행 중인 시스템에서 복사한 데이터베이스는 보통 더티 상태이며, 최신 변경 사항은 아직 트랜잭션 로그에만
 있습니다. 모든 `parse-ese` 명령어는 기본적으로 더티 데이터베이스 옆에 있는 로그를 어떤 파일도 변경하지 않고
@@ -21,6 +22,7 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
   help            Print this message or the help of the given subcommand(s)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
@@ -30,6 +32,44 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese bits` { #parse-ese-bits }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese bits <INPUT> [OPTIONS]
+
+Read the Background Intelligent Transfer Service's job queue: each file of each job with the job's
+owner, state, notification command line, proxy, errors and times, and older records carved from it.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for BITS queue databases (qmgr.db)
+  -f, --file <FILE>      File path to one qmgr.db
+      --no-log-replay    Read a dirty qmgr.db as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese bits -f qmgr.db -o bits.csv
+juntei parse-ese bits -d evidence/ -t jsonl \
+  | jq 'select(.NotifyCommandLine != null) | {JobName, OwnerSID, NotifyCommandLine, Record}'
+```
+
+[BITS 작업](../artifacts/bits.md)을 참조하십시오.
 
 ## `parse-ese srum` { #parse-ese-srum }
 

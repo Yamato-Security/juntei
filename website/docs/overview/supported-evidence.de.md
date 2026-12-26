@@ -1,6 +1,6 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
-[**264 einzelne Artefakte in 59 Gruppen**](#individual-artifacts)
+[**265 einzelne Artefakte in 60 Gruppen**](#individual-artifacts)
 
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
@@ -49,6 +49,7 @@
 | USB-Geräte | `parse-registry usb` | USB-Speicher und andere Geräte, Seriennummern, Installations-/Anschluss-/Entfernungszeiten, Laufwerksbuchstaben, Volume-Namen und -Seriennummern, Benutzer, die sie eingebunden haben | Nur der letzte Anschluss und die letzte Entfernung werden aufbewahrt; Laufwerksbuchstaben werden wiederverwendet |
 | MuiCache | `parse-registry muicache` | Zwischengespeicherte Programmpfade, Beschreibungen und Unternehmen, die dem Shell-Profil eines Benutzers zugeordnet sind | Keine Zeit pro Programm; das Profil ist nicht notwendigerweise das Prozesskonto, und Metadaten können gefälscht sein |
 | UserAssist | `parse-registry user-assist` | Programme und Verknüpfungen, die ein Benutzer über den Explorer gestartet hat, mit Ausführungszählern, Fokuszeit und letzter Ausführung | Nur Starts über den Explorer werden gezählt; neue Profile werden mit Standardelementen vorbelegt |
+| BITS-Jobs (`qmgr.db`) | `parse-ese bits` | Mit BITS in die Warteschlange gestellte Downloads und Uploads: URLs, lokale Pfade, Besitzer, Status, Fehler, Proxys, der Benachrichtigungsbefehl, den ein Job bei seinem Ende ausführt, die Zeiten des Jobs; frühere, per Carving aus der Datei gewonnene Versionen | Abgeschlossene Jobs verlassen die Warteschlange; der Status entspricht der letzten Speicherung durch BITS; `qmgr0.dat` und `qmgr1.dat` von Windows Vista bis 8.1 werden nicht gelesen |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | Von CryptoAPI und `certutil -urlcache` heruntergeladene URLs mit letzten Synchronisierungszeiten, Details der HTTP-Antwort und Hashes des Inhalts | Pro URL bleibt nur die letzte Synchronisierung erhalten; die meisten Einträge sind Zertifikatsprüfungen von Windows selbst |
 | Netzwerke | `parse-registry networks` | Verbundene Netzwerke mit erster/letzter Verbindungszeit, Gateway-MACs, Schnittstellen und DHCP-Leases, Freigaben, Port-Proxys, Routen | Profilzeiten sind lokal und werden mit der aktuellen Zeitzone umgerechnet; Namen wie „Netzwerk 2“ wiederholen sich |
 | Sicherheitseinstellungen | `parse-registry security-settings` | Defender (und seine Ausschlüsse), UAC, WDigest/LSA-Schutz, RDP, Firewall, SMBv1, PowerShell-Protokollierung und AMSI, Ereignisprotokoll- und Beweiseinstellungen, gekennzeichnet, wo sie den Standard abschwächen | Eine abgeschwächte Einstellung ist kein Beweis für eine Kompromittierung; fehlende Werte (Windows-Standards) werden nicht gemeldet |
@@ -64,7 +65,7 @@
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
-## 264 einzelne Artefakte in 59 Gruppen { #individual-artifacts }
+## 265 einzelne Artefakte in 60 Gruppen { #individual-artifacts }
 
 Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
 
