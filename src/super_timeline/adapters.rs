@@ -18,6 +18,7 @@ use std::io;
 
 mod activity;
 mod gpo;
+mod ntds;
 
 pub struct Policy {
     pub assumed: Option<chrono::FixedOffset>,
@@ -106,6 +107,7 @@ pub const ARTIFACTS: &[&str] = &[
     "mru",
     "muicache",
     "networks",
+    "ntds",
     "office",
     "opensavemru",
     "outlook",
@@ -1731,6 +1733,7 @@ fn build(
         "defender-logs" => activity::defender_logs(&mut b),
         "ual" => activity::ual(&mut b),
         "gpo-analysis" => gpo::gpo(&mut b),
+        "ntds" => ntds::ntds(&mut b),
         "webcache" => activity::webcache(&mut b),
         "windows-search" => activity::windows_search(&mut b),
         "lnk" | "jump-lists" => links(&mut b),

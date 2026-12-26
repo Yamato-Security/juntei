@@ -44,6 +44,7 @@ mod mft;
 mod mft_csv;
 mod mft_inspect;
 mod mount;
+mod ntds;
 mod outlook;
 mod output_schema;
 mod pca;
@@ -252,6 +253,17 @@ fn main() {
             }
         },
         Commands::ParseEse(source) => match &source.cmd {
+            EseCommands::Ntds(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = ntds::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
             EseCommands::Srum(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {

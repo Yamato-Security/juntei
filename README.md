@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **264 individual Windows forensic artifacts in 59 families**.
+Juntei supports **265 individual Windows forensic artifacts in 60 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -171,6 +171,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[Remote access tool logs](https://yamato-security.github.io/juntei/artifacts/remote-access-logs/)** (AnyDesk `connection_trace.txt`, `file_transfer_trace.txt` and `*.trace`; TeamViewer `Connections_incoming.txt`, `Connections.txt` and `TeamViewer*_Logfile.log`; Splashtop `SPLog.txt` and `FTCLog.txt`; RustDesk logs; Atera `Packages\AgentPackage*\log.txt`; ScreenConnect `user.config`) — Connections with the other side's ID, name and address, how each was approved, session requests and ends, file transfers, AnyDesk's command lines, commands run through Atera with their output and ScreenConnect's relays, each with its time as written and its basis in UTC. | File | 11 |
 | **[User Access Logging](https://yamato-security.github.io/juntei/artifacts/ual/)** (`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`) — The client addresses and accounts that used a Windows Server's roles (file shares, Active Directory, DHCP, IIS and more), with daily request counts. | ESE | 7 |
 | **[Group Policy in Active Directory](https://yamato-security.github.io/juntei/artifacts/group-policy-ad/)** (`ntds.dit`) — A domain controller's GPOs with the change time of each attribute, their links, permissions and WMI filters, and the users and computers they apply to, checked against SYSVOL and what each computer applied. | ESE | 3 |
+| **[Active Directory accounts](https://yamato-security.github.io/juntei/artifacts/ntds/)** (`ntds.dit`) — A domain controller's users, computers, groups, managed service accounts and trust accounts, deleted ones included, with account flags, SPNs, delegation, password, logon and deletion times and direct group memberships with the times they were added and removed. Password hashes are never read. | ESE | 1 |
 | **[RDP bitmap cache](https://yamato-security.github.io/juntei/artifacts/rdp-cache/)** (`Cache????.bin`, `bcache*.bmc`) — Tiles of the remote screens a user saw with the Remote Desktop client, saved as images for RdpCacheStitcher and as a collage of each cache file, including the compressed tiles of older clients. | File | 1 |
 
 ### System Information
