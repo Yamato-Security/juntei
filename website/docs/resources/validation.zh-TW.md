@@ -291,7 +291,7 @@ TeamViewer 15.50.5，其連線清單產生了與 plaso 相同的值，其記錄�
 
 ## Windows 防火牆記錄檔 { #windows-firewall-logs }
 
-`parse-file firewall` 會依每個記錄檔的 `#Fields` 標頭自行讀取記錄檔。為了比較而以 Python 另外撰寫、與 Juntei 不共用任何程式碼的獨立讀取程式，在 16 個測試記錄檔全部 530 筆記錄的每個欄位（11,130 個欄位）上，無論是 CSV、JSON 或 JSONL 輸出，都得到相同的值，每筆記錄的問題數量也相同。這些記錄檔包括 Windows 11 版本 26H2 在實驗室 VM 上寫入的三個記錄檔（含一行 `INFO-EVENTS-LOST` 的目前記錄檔，以及來自不同次輪替的兩個 `pfirewall.log.old` 檔案，其中一個含有 NUL 填補；所有位址皆已替換）、17 欄位配置的 plaso 公開測試記錄檔，以及合成記錄檔，涵蓋 Windows Vista 到 Windows 10 的配置、其他欄位順序與時間格式、重複與缺少的標頭，以及損毀的行。plaso 的記錄檔產生了 plaso 測試所預期的 15 筆項目，以及測試針對其中一筆檢查的全部十個值：時間、兩端的位址與連接埠、大小、TCP 旗標，以及序號、確認號碼與視窗大小。Juntei 的測試也會將 Windows 11 記錄檔的每筆記錄與其所在行的欄位比對。
+`parse-file firewall` 會依每個記錄檔的 `#Fields` 標頭自行讀取記錄檔。為了比較而以 Python 另外撰寫、與 Juntei 不共用任何程式碼的獨立讀取程式，在 16 個測試記錄檔全部 530 筆記錄的每個欄位（11,660 個欄位）上，無論是 CSV、JSON 或 JSONL 輸出，都得到相同的值，每筆記錄的問題數量也相同。這些記錄檔包括 Windows 11 版本 26H2 在實驗室 VM 上寫入的三個記錄檔（含一行 `INFO-EVENTS-LOST` 的目前記錄檔，以及來自不同次輪替的兩個 `pfirewall.log.old` 檔案，其中一個含有 NUL 填補；所有位址皆已替換）、17 欄位配置的 plaso 公開測試記錄檔，以及合成記錄檔，涵蓋 Windows Vista 到 Windows 10 的配置、其他欄位順序與時間格式、重複與缺少的標頭，以及損毀的行。plaso 的記錄檔產生了 plaso 測試所預期的 15 筆項目，以及測試針對其中一筆檢查的全部十個值：時間、兩端的位址與連接埠、大小、TCP 旗標，以及序號、確認號碼與視窗大小。Juntei 的測試也會將 Windows 11 記錄檔的每筆記錄與其所在行的欄位比對。
 
 ## 從登錄檔衍生的跡證 { #registry-derived-artifacts }
 

@@ -147,6 +147,7 @@ could be read, and `Problems` says what was wrong.
 | `Details` | Fields Windows doesn't write and values after the last field (`Extra1`, `Extra2` and so on), as `name: value` pairs. |
 | `SourceFile` | The log, relative to the input directory. |
 | `Line` | The line number in the log. |
+| `LinePart` | Position starting at 1 when NUL bytes split a line into several parts. Empty for an intact line. |
 | `Problems` | A line that is cut short or damaged, a value that is not what its field holds, a log without a header or a header without a time format. Do not suppress. |
 
 Each `-` in the log is an empty value. JSON and JSONL keep the same fields: `Line` is a number,

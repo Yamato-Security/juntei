@@ -149,6 +149,7 @@ gelesen werden konnte, und `Problems` nennt, was nicht stimmte.
 | `Details` | Felder, die Windows nicht schreibt, und Werte nach dem letzten Feld (`Extra1`, `Extra2` usw.), als `name: value`-Paare. |
 | `SourceFile` | Das Protokoll, relativ zum Eingabeverzeichnis. |
 | `Line` | Die Zeilennummer im Protokoll. |
+| `LinePart` | Position ab 1, wenn NUL-Bytes eine Zeile in mehrere Teile trennen. Bei einer ungeteilten Zeile bleibt das Feld leer. |
 | `Problems` | Eine abgeschnittene oder beschädigte Zeile, ein Wert, der nicht zu seinem Feld passt, ein Protokoll ohne Header oder ein Header ohne Zeitformat. Nicht unterdrücken. |
 
 Jedes `-` im Protokoll ist ein leerer Wert. JSON und JSONL behalten dieselben Felder: `Line` ist eine Zahl, `Details`

@@ -146,6 +146,7 @@ pun yang dapat dibaca, dan `Problems` menyebutkan apa yang salah.
 | `Details` | Field yang tidak ditulis Windows dan nilai sesudah field terakhir (`Extra1`, `Extra2`, dan seterusnya), sebagai pasangan `name: value`. |
 | `SourceFile` | Log, relatif terhadap direktori masukan. |
 | `Line` | Nomor baris di dalam log. |
+| `LinePart` | Urutan bagian mulai dari 1 jika byte NUL memisahkan satu baris menjadi beberapa bagian. Kosong jika baris utuh. |
 | `Problems` | Baris yang terpotong atau rusak, nilai yang tidak sesuai dengan field-nya, log tanpa header, atau header tanpa format waktu. Jangan disembunyikan. |
 
 Setiap `-` di log adalah nilai kosong. JSON dan JSONL mempertahankan field yang sama: `Line` adalah angka,

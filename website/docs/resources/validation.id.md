@@ -337,7 +337,7 @@ lain dengan lisensi yang kompatibel (DFIR Artifact Museum hanya memiliki XML tug
 
 `parse-file firewall` membaca log-nya sendiri, menurut header `#Fields` milik setiap log. Pembacaan independen
 yang ditulis dengan Python untuk perbandingan, yang tidak berbagi kode dengan Juntei, menemukan nilai yang sama
-di setiap field dari semua 530 catatan pada 16 log uji (11,130 field), baik di keluaran CSV, JSON, maupun JSONL,
+di setiap field dari semua 530 catatan pada 16 log uji (11,660 field), baik di keluaran CSV, JSON, maupun JSONL,
 serta jumlah masalah yang sama pada setiap catatan. Log tersebut terdiri atas tiga log yang ditulis Windows 11
 versi 26H2 di VM lab (log aktif dengan satu baris `INFO-EVENTS-LOST`, dan dua berkas
 `pfirewall.log.old` dari rotasi yang berbeda, salah satunya dengan padding NUL; setiap alamat diganti), log uji publik milik plaso dalam tata letak 17 field, dan log

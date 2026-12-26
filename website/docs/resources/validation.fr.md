@@ -349,7 +349,7 @@ compatible n'a été trouvé (le DFIR Artifact Museum ne contient que du XML de 
 
 `parse-file firewall` lit lui-même les journaux, d'après l'en-tête `#Fields` de chaque journal. Une lecture
 indépendante écrite en Python pour la comparaison, qui ne partage aucun code avec Juntei, trouve la même valeur dans
-chaque champ des 530 enregistrements des 16 journaux de test (11 130 champs), aussi bien dans la sortie CSV que dans
+chaque champ des 530 enregistrements des 16 journaux de test (11 660 champs), aussi bien dans la sortie CSV que dans
 les sorties JSON et JSONL, et le même nombre de problèmes pour chaque enregistrement. Ces journaux sont trois journaux
 écrits par Windows 11 version 26H2 sur une VM de laboratoire (le journal courant, avec une ligne `INFO-EVENTS-LOST`, et deux
 fichiers `pfirewall.log.old` issus de rotations différentes, dont l'un avec un remplissage de NUL, toutes les adresses

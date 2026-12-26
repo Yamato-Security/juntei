@@ -334,7 +334,7 @@ Specification जिस field को trigger array का size कहती ह�
 
 `parse-file firewall` logs को स्वयं पढ़ता है, हर log के `#Fields` header के अनुसार। तुलना के लिए Python में
 लिखी गई एक स्वतंत्र reading, जो Juntei के साथ कोई code साझा नहीं करती, 16 test logs के सभी 530 records के हर
-field में वही value पाती है (11,130 fields), CSV, JSON और JSONL तीनों outputs में, और हर record पर problems की
+field में वही value पाती है (11,660 fields), CSV, JSON और JSONL तीनों outputs में, और हर record पर problems की
 संख्या भी वही होती है। ये logs हैं: Windows 11 version 26H2 द्वारा एक lab VM पर लिखे गए तीन logs (एक `INFO-EVENTS-LOST`
 line वाला current log, और अलग-अलग rotations से दो `pfirewall.log.old` files, जिनमें से एक में NUL padding है;
 हर address बदल दिया गया है), 17-field layout में plaso का सार्वजनिक test log, और synthetic logs, जिनमें Windows Vista से Windows 10 तक

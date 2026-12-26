@@ -346,7 +346,7 @@ Artifact Museum has task XML only).
 
 `parse-file firewall` reads the logs itself, by each log's `#Fields` header. An independent reading
 written in Python for the comparison, which shares no code with Juntei, finds the same value in
-every field of all 530 records of the 16 test logs (11,130 fields), in the CSV, JSON and JSONL
+every field of all 530 records of the 16 test logs (11,660 fields), in the CSV, JSON and JSONL
 output alike, and the same number of problems on each record. The logs are three that Windows 11
 version 26H2 wrote on a lab VM (the current log with one `INFO-EVENTS-LOST` line, and two
 `pfirewall.log.old` files from different rotations, one with NUL padding, every address replaced), plaso's public test log in the 17-field

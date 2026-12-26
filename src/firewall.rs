@@ -40,6 +40,7 @@ use std::fs::File;
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 /// Files that could not be read are printed up to this many; the rest are only counted.
 const MAX_PRINTED_ERRORS: usize = 20;
@@ -105,6 +106,7 @@ const SOURCE_IP: usize = 2;
 const DESTINATION_IP: usize = 4;
 const DESTINATION_PORT: usize = 5;
 const DIRECTION: usize = 6;
+const PID: usize = 7;
 const INFO: usize = 15;
 
 /// The action of the line Windows writes when its log buffer overflowed; `info` holds the number
@@ -241,7 +243,7 @@ fn looks_like_record(line: &[u8]) -> bool {
     let mut words = line
         .split(u8::is_ascii_whitespace)
         .filter(|w| !w.is_empty());
-    let (Some(date), Some(time), Some(_)) = (words.next(), words.next(), words.next()) else {
+    let (Some(date), Some(time), Some(action)) = (words.next(), words.next(), words.next()) else {
         return false;
     };
     let shape = |word: &[u8], pattern: &[u8]| {
@@ -254,23 +256,32 @@ fn looks_like_record(line: &[u8]) -> bool {
                 }
             })
     };
-    shape(date, b"9999-99-99") && shape(time, b"99:99:99")
+    shape(date, b"9999-99-99")
+        && shape(time, b"99:99:99")
+        && [
+            "ALLOW",
+            "DROP",
+            "OPEN",
+            "CLOSE",
+            "OPEN-INBOUND",
+            EVENTS_LOST,
+        ]
+        .iter()
+        .any(|a| action.eq_ignore_ascii_case(a.as_bytes()))
 }
 
-/// How a file without the header is still read: named `pfirewall.log` or `.old`, with its first
-/// non-blank line in the shape of a record.
+/// A rotated log can start in the middle of a record. Look for an intact record in the
+/// prefix, but don't treat an unrelated log as firewall evidence just because it has a date.
 fn headerless_log(head: &[u8]) -> bool {
-    head.split(|b| *b == b'\n')
+    head.split(|b| matches!(b, b'\n' | 0))
         .map(trim_line)
-        .find(|line| !line.is_empty())
-        .is_some_and(looks_like_record)
+        .any(looks_like_record)
 }
 
-/// Read the next line into `buf`, without its `\n` and keeping at most [`MAX_LINE`] bytes and
-/// a carriage return. Returns the line's whole length, or `None` at the end of the file.
-fn next_line(reader: &mut impl BufRead, buf: &mut Vec<u8>) -> io::Result<Option<usize>> {
+/// Keep a bounded prefix, with room for CR and one byte to detect truncation. NUL runs can
+/// span several input buffers. Keep one separator between records, ignoring leading padding.
+fn next_line(reader: &mut impl BufRead, buf: &mut Vec<u8>) -> io::Result<bool> {
     buf.clear();
-    let mut total = 0usize;
     let mut any = false;
     loop {
         let available = match reader.fill_buf() {
@@ -279,20 +290,33 @@ fn next_line(reader: &mut impl BufRead, buf: &mut Vec<u8>) -> io::Result<Option<
             Err(e) => return Err(e),
         };
         if available.is_empty() {
-            return Ok(any.then_some(total));
+            return Ok(any);
         }
         any = true;
         let (chunk, end) = match memchr::memchr(b'\n', available) {
             Some(i) => (&available[..i], Some(i + 1)),
             None => (available, None),
         };
-        let room = (MAX_LINE + 1).saturating_sub(buf.len());
-        buf.extend_from_slice(&chunk[..chunk.len().min(room)]);
-        total = total.saturating_add(chunk.len());
+        let room = MAX_LINE + 2 - buf.len();
+        if room > 0 {
+            if memchr::memchr(0, chunk).is_none() {
+                buf.extend_from_slice(&chunk[..chunk.len().min(room)]);
+            } else {
+                for &byte in chunk {
+                    if byte == 0 && (buf.is_empty() || buf.last() == Some(&0)) {
+                        continue;
+                    }
+                    buf.push(byte);
+                    if buf.len() == MAX_LINE + 2 {
+                        break;
+                    }
+                }
+            }
+        }
         let used = end.unwrap_or(available.len());
         reader.consume(used);
         if end.is_some() {
-            return Ok(Some(total));
+            return Ok(true);
         }
     }
 }
@@ -331,8 +355,8 @@ enum Slot {
 /// A `#Fields` list.
 #[derive(Clone, Debug)]
 struct Layout {
-    /// The fields as written, in order.
-    names: Vec<String>,
+    /// Counts also reserve names used by a custom header when assigning surplus values.
+    counts: BTreeMap<String, usize>,
     slots: Vec<Slot>,
     /// Problems of the list itself, given to every record it reads.
     problems: Vec<String>,
@@ -340,17 +364,18 @@ struct Layout {
 
 impl Layout {
     fn new(fields: &str) -> Self {
-        let names: Vec<String> = fields.split_ascii_whitespace().map(str::to_owned).collect();
-        let mut slots = Vec::with_capacity(names.len());
+        let mut slots = Vec::with_capacity(CLASSIC_FIELDS.len() + 1);
         let mut problems = Vec::new();
-        let mut seen: Vec<String> = Vec::new();
-        for name in &names {
+        let mut counts = BTreeMap::<String, usize>::new();
+        for name in fields.split_ascii_whitespace() {
             let lower = name.to_ascii_lowercase();
-            let repeats = seen.iter().filter(|s| **s == lower).count();
-            seen.push(lower.clone());
-            if repeats > 0 {
-                problems.push(format!("The #Fields line names {name} more than once"));
-                slots.push(Slot::Other(format!("{name} ({})", repeats + 1)));
+            let count = counts.entry(lower.clone()).or_default();
+            *count += 1;
+            if *count > 1 {
+                if *count == 2 {
+                    problems.push(format!("The #Fields line names {name} more than once"));
+                }
+                slots.push(Slot::Other(format!("{name} ({count})")));
                 continue;
             }
             slots.push(match lower.as_str() {
@@ -359,14 +384,14 @@ impl Layout {
                 _ => COLUMNS
                     .iter()
                     .position(|(field, _, _)| *field == lower)
-                    .map_or_else(|| Slot::Other(name.clone()), Slot::Column),
+                    .map_or_else(|| Slot::Other(name.to_owned()), Slot::Column),
             });
         }
         if !slots.contains(&Slot::Date) || !slots.contains(&Slot::Time) {
             problems.push("The #Fields line has no date or no time field".into());
         }
         Self {
-            names,
+            counts,
             slots,
             problems,
         }
@@ -374,13 +399,15 @@ impl Layout {
 
     /// Windows' list for a line without a `#Fields` line before it: Windows 11's when the line
     /// has its 18 values, else that of Windows Vista to Windows 10.
-    fn default_for(values: usize) -> Self {
-        let mut fields = CLASSIC_FIELDS.join(" ");
+    fn default_for(values: usize) -> &'static Self {
+        static CLASSIC: LazyLock<Layout> = LazyLock::new(|| Layout::new(&CLASSIC_FIELDS.join(" ")));
+        static WITH_PID: LazyLock<Layout> =
+            LazyLock::new(|| Layout::new(&format!("{} {PID_FIELD}", CLASSIC_FIELDS.join(" "))));
         if values == CLASSIC_FIELDS.len() + 1 {
-            fields.push(' ');
-            fields.push_str(PID_FIELD);
+            &WITH_PID
+        } else {
+            &CLASSIC
         }
-        Self::new(&fields)
     }
 }
 
@@ -407,7 +434,7 @@ impl Header {
     fn read(&mut self, line: &str) {
         let bytes = line.as_bytes();
         if let Some(value) = directive(bytes, b"Fields") {
-            self.layout = Some(Layout::new(&String::from_utf8_lossy(value)));
+            self.layout = (!value.is_empty()).then(|| Layout::new(&String::from_utf8_lossy(value)));
         } else if let Some(value) = directive(bytes, b"Time Format") {
             let value = String::from_utf8_lossy(value);
             (self.zone, self.zone_problem) = if value.eq_ignore_ascii_case("local") {
@@ -424,6 +451,9 @@ impl Header {
                 )
             };
         } else if let Some(value) = directive(bytes, b"Version") {
+            // A new log header starts a separate clock and field list. A missing directive
+            // must never inherit a previous segment's UTC designation or column order.
+            *self = Self::new();
             self.version = Some(String::from_utf8_lossy(value).chars().take(32).collect());
         }
     }
@@ -441,6 +471,8 @@ struct Record {
     /// Fields this command doesn't know, and values beyond the field list, in order.
     details: Vec<(String, String)>,
     line: u64,
+    /// One-based position when a physical line contains multiple NUL-separated parts.
+    line_part: Option<usize>,
     problems: Vec<String>,
 }
 
@@ -539,14 +571,10 @@ fn record_time(date: &str, time: &str, zone: Zone) -> Result<String, String> {
 /// A record from the values of a line.
 fn record(text: &str, line: u64, header: &Header) -> Record {
     let values: Vec<&str> = text.split_ascii_whitespace().collect();
-    let default;
-    let layout = match &header.layout {
-        Some(layout) => layout,
-        None => {
-            default = Layout::default_for(values.len());
-            &default
-        }
-    };
+    let layout = header
+        .layout
+        .as_ref()
+        .unwrap_or_else(|| Layout::default_for(values.len()));
     let mut r = Record {
         zone: "",
         line,
@@ -598,13 +626,12 @@ fn record(text: &str, line: u64, header: &Header) -> Record {
     if values.len() < expected {
         // Windows writes INFO-EVENTS-LOST with the 17 fields of the older list, also when the
         // header names pid: no field after path is missing from it.
-        let only_after_path = r.column(ACTION).eq_ignore_ascii_case(EVENTS_LOST)
+        let only_pid_missing = r.column(ACTION).eq_ignore_ascii_case(EVENTS_LOST)
+            && values.len() + 1 == expected
             && layout
-                .names
-                .iter()
-                .position(|name| name.eq_ignore_ascii_case("path"))
-                .is_some_and(|path| values.len() > path);
-        if !only_after_path {
+                .slots
+                .ends_with(&[Slot::Column(DIRECTION), Slot::Column(PID)]);
+        if !only_pid_missing {
             r.problems.push(format!(
                 "{} of {expected} fields: the line is cut short",
                 values.len()
@@ -613,8 +640,13 @@ fn record(text: &str, line: u64, header: &Header) -> Record {
     } else if values.len() > expected {
         let extra = &values[expected..];
         for (n, value) in extra.iter().enumerate() {
-            r.details
-                .push((format!("Extra{}", n + 1), (*value).to_owned()));
+            let mut key = format!("Extra{}", n + 1);
+            // Keep a custom column named "Extra1" as well as the first surplus value.
+            // A field token cannot contain a space, so the suffix cannot be a header name.
+            if let Some(count) = layout.counts.get(&key.to_ascii_lowercase()) {
+                key.push_str(&format!(" ({})", count + 1));
+            }
+            r.details.push((key, (*value).to_owned()));
         }
         r.problems.push(format!(
             "{} values for {expected} fields: the values after the last field are in Details (Extra1 to Extra{})",
@@ -652,10 +684,19 @@ fn read_source(
 ) -> Result<io::Result<FileResult>, Skip> {
     let mut file = File::open(&source.path).map_err(|e| Skip::Unreadable(e.to_string()))?;
     let mut head = Vec::with_capacity(HEAD_BYTES);
-    (&mut file)
-        .take(HEAD_BYTES as u64)
-        .read_to_end(&mut head)
-        .map_err(|e| Skip::Unreadable(e.to_string()))?;
+    loop {
+        (&mut file)
+            .take((HEAD_BYTES - head.len()) as u64)
+            .read_to_end(&mut head)
+            .map_err(|e| Skip::Unreadable(e.to_string()))?;
+        // Named logs are already selected. Skip any leading NUL allocation padding before
+        // testing their header, without changing line numbers or expanding the probe buffer.
+        if !source.named || head.len() < HEAD_BYTES || head[0] != 0 {
+            break;
+        }
+        let padding = head.iter().take_while(|&&b| b == 0).count();
+        head.drain(..padding);
+    }
     if head.iter().all(|b| *b == 0 || b.is_ascii_whitespace()) {
         return Err(Skip::NotLog("empty".into()));
     }
@@ -677,9 +718,9 @@ fn read_source(
     let mut buf = Vec::with_capacity(512);
     let mut number = 0u64;
     loop {
-        let length = match next_line(&mut reader, &mut buf) {
-            Ok(Some(length)) => length,
-            Ok(None) => break,
+        match next_line(&mut reader, &mut buf) {
+            Ok(true) => {}
+            Ok(false) => break,
             Err(e) => {
                 result.read_error = Some(e.to_string());
                 break;
@@ -691,7 +732,7 @@ fn read_source(
             line = line.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(line);
         }
         let line = line.strip_suffix(b"\r").unwrap_or(line);
-        let long = length > MAX_LINE + 1 || line.len() > MAX_LINE;
+        let long = line.len() > MAX_LINE;
         let line = &line[..line.len().min(MAX_LINE)];
         // Windows leaves runs of NUL bytes where it reserved space it never wrote, usually
         // before the first record. A run between two parts of a line splits it.
@@ -700,7 +741,7 @@ fn read_source(
             .map(trim_line)
             .filter(|part| !part.is_empty())
             .collect();
-        for part in &parts {
+        for (index, part) in parts.iter().enumerate() {
             let text = String::from_utf8_lossy(part);
             if text.starts_with('#') {
                 header.read(&text);
@@ -711,6 +752,7 @@ fn read_source(
             }
             let mut r = record(&text, number, &header);
             if parts.len() > 1 {
+                r.line_part = Some(index + 1);
                 r.problems.push(format!(
                     "NUL bytes split line {number} into {} parts: each part is a separate record",
                     parts.len()
@@ -932,7 +974,7 @@ pub fn run(opts: &FirewallOptions) -> i32 {
 fn csv_header() -> Vec<&'static str> {
     let mut header = vec!["Time", "TimeZone"];
     header.extend(COLUMNS.iter().map(|(_, column, _)| *column));
-    header.extend(["Details", "SourceFile", "Line", "Problems"]);
+    header.extend(["Details", "SourceFile", "Line", "LinePart", "Problems"]);
     header
 }
 
@@ -943,6 +985,7 @@ fn csv_row(source: &Source, r: &Record) -> Vec<String> {
         r.details_text(),
         source.shown.clone(),
         r.line.to_string(),
+        r.line_part.map(|p| p.to_string()).unwrap_or_default(),
         r.problems.join("; "),
     ]);
     row
@@ -967,6 +1010,7 @@ fn json_record(source: &Source, r: &Record) -> Json {
     record.insert("Details".into(), r.details_json());
     record.insert("SourceFile".into(), json!(source.shown));
     record.insert("Line".into(), json!(r.line));
+    record.insert("LinePart".into(), json!(r.line_part));
     record.insert("Problems".into(), json!(r.problems));
     Json::Object(record)
 }
@@ -1100,10 +1144,26 @@ impl Stats {
             if r.zone != "Local" {
                 self.not_local += 1;
             }
-            if self.first.as_ref().is_none_or(|first| r.time < *first) {
+            // Compare the clock values as printed. Sorting the raw strings puts every
+            // space-separated local time before every UTC time on the same day.
+            fn wall_time(time: &str) -> (&str, &str) {
+                time.trim_end_matches('Z')
+                    .split_once([' ', 'T'])
+                    .unwrap_or_default()
+            }
+            let written = wall_time(&r.time);
+            if self
+                .first
+                .as_ref()
+                .is_none_or(|first| written < wall_time(first))
+            {
                 self.first = Some(r.time.clone());
             }
-            if self.last.as_ref().is_none_or(|last| r.time > *last) {
+            if self
+                .last
+                .as_ref()
+                .is_none_or(|last| written > wall_time(last))
+            {
                 self.last = Some(r.time.clone());
             }
         }
@@ -1393,6 +1453,34 @@ mod tests {
         assert!(r.problems.is_empty(), "{:?}", r.problems);
         let r = record("2026-12-26 22:59:47 ALLOW TCP 192.0.2.8", 8, &h);
         assert_eq!(r.problems, ["5 of 18 fields: the line is cut short"]);
+        let reordered = header("date time action path info pid", "Local");
+        let cut = record("2026-12-26 22:59:47 INFO-EVENTS-LOST -", 9, &reordered);
+        assert_eq!(cut.problems, ["4 of 6 fields: the line is cut short"]);
+    }
+
+    #[test]
+    fn mixed_headers_summarize_the_clocks_as_written() {
+        let mut stats = Stats::default();
+        for (time, zone) in [("00:00:00", "UTC"), ("23:59:59", "Local")] {
+            let h = header("date time action", zone);
+            stats.count(&record(&format!("2026-12-25 {time} DROP"), 1, &h));
+        }
+        assert_eq!(stats.first.as_deref(), Some("2026-12-25T00:00:00Z"));
+        assert_eq!(stats.last.as_deref(), Some("2026-12-25 23:59:59"));
+    }
+
+    #[test]
+    fn padding_before_the_header_does_not_hide_a_named_log() {
+        let mut bytes = vec![0; HEAD_BYTES * 2 - 1];
+        bytes.extend_from_slice(HEADER_11.as_bytes());
+        bytes.extend_from_slice(
+            b"2026-12-26 22:59:47 INFO-EVENTS-LOST - - - - - - - - - - - - 495 -\r\n",
+        );
+        let rows = read_text(&bytes, "pfirewall.log");
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].line, 6);
+        assert_eq!(rows[0].line_part, None);
+        assert_eq!(rows[0].column(INFO), "495");
     }
 
     #[test]
@@ -1550,5 +1638,11 @@ mod tests {
         assert_eq!(r.column(ACTION), "ALLOW");
         assert_eq!(r.details, [("action (2)".to_owned(), "DROP".to_owned())]);
         assert_eq!(r.problems, ["The #Fields line names action more than once"]);
+        let h = header("date time action Extra1 Extra1", "Local");
+        let r = record("2026-12-26 22:55:01 ALLOW one two three", 2, &h);
+        assert_eq!(
+            r.details_json(),
+            json!({"Extra1":"one", "Extra1 (2)":"two", "Extra1 (3)":"three"})
+        );
     }
 }

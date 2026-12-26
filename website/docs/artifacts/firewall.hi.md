@@ -146,6 +146,7 @@ header गायब हो, उदाहरण के लिए क्यों�
 | `Details` | ऐसे fields जिन्हें Windows नहीं लिखता, और आख़िरी field के बाद की values (`Extra1`, `Extra2` आदि), `name: value` जोड़ों के रूप में। |
 | `SourceFile` | Log, input directory के सापेक्ष। |
 | `Line` | Log में line number। |
+| `LinePart` | जब NUL बाइट किसी पंक्ति को कई भागों में बाँटते हैं, तो यह भाग संख्या 1 से शुरू होती है। पंक्ति पूरी होने पर यह फ़ील्ड खाली रहता है। |
 | `Problems` | बीच में कटी या क्षतिग्रस्त line, ऐसी value जो अपने field के अनुरूप नहीं है, header के बिना log या time format के बिना header। इसे suppress न करें। |
 
 Log में हर `-` एक खाली value है। JSON और JSONL वही fields रखते हैं: `Line` एक संख्या है, `Details` एक

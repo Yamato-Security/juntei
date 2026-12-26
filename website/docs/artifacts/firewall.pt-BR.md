@@ -143,6 +143,7 @@ o que pôde ser lido, e `Problems` informa o que estava errado.
 | `Details` | Campos que o Windows não grava e valores depois do último campo (`Extra1`, `Extra2` e assim por diante), como pares `name: value`. |
 | `SourceFile` | O log, relativo ao diretório de entrada. |
 | `Line` | O número da linha no log. |
+| `LinePart` | Posição a partir de 1 quando bytes NUL dividem a linha em várias partes. Em branco se a linha estiver intacta. |
 | `Problems` | Uma linha cortada ou danificada, um valor que não é o que o campo deveria conter, um log sem cabeçalho ou um cabeçalho sem formato de horário. Não suprima. |
 
 Cada `-` no log é um valor vazio. JSON e JSONL mantêm os mesmos campos: `Line` é um número, `Details` é um objeto,

@@ -143,6 +143,7 @@ satır, okunabilen kısmını korur ve `Problems` neyin yanlış olduğunu belir
 | `Details` | Windows'un yazmadığı alanlar ve son alandan sonraki değerler (`Extra1`, `Extra2` vb.), `name: value` çiftleri olarak. |
 | `SourceFile` | Günlük, girdi dizinine göre göreli yoluyla. |
 | `Line` | Günlükteki satır numarası. |
+| `LinePart` | NUL baytları satırı birkaç parçaya böldüğünde 1’den başlayan parça numarası. Satır bölünmemişse boş kalır. |
 | `Problems` | Yarıda kesilmiş veya hasarlı bir satır, alanına uymayan bir değer, başlığı olmayan bir günlük veya zaman biçimini belirtmeyen bir başlık. Gizlemeyin. |
 
 Günlükteki her `-` boş bir değerdir. JSON ve JSONL aynı alanları tutar: `Line` bir sayı, `Details` bir nesne,

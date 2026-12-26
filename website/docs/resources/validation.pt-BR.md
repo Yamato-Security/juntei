@@ -343,7 +343,7 @@ compatível foi encontrado (o DFIR Artifact Museum só tem XML de tarefas).
 
 O `parse-file firewall` lê os logs por conta própria, pelo cabeçalho `#Fields` de cada log. Uma leitura independente,
 escrita em Python para a comparação e sem nenhum código em comum com o Juntei, encontra o mesmo valor em todos os
-campos dos 530 registros dos 16 logs de teste (11.130 campos), tanto na saída CSV quanto na JSON e na JSONL, e o mesmo
+campos dos 530 registros dos 16 logs de teste (11.660 campos), tanto na saída CSV quanto na JSON e na JSONL, e o mesmo
 número de problemas em cada registro. Os logs são três que o Windows 11 versão 26H2 gravou em uma VM de laboratório
 (o log atual, com uma linha `INFO-EVENTS-LOST`, e dois arquivos `pfirewall.log.old` de rotações diferentes, um
 deles com preenchimento NUL, com todos os endereços substituídos), o log de teste público do plaso no layout de 17 campos e logs sintéticos com o layout do

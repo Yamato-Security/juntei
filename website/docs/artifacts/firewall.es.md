@@ -145,6 +145,7 @@ con bytes NUL o de más de 8192 bytes conserva lo que se pudo leer, y `Problems`
 | `Details` | Los campos que Windows no escribe y los valores después del último campo (`Extra1`, `Extra2`, etc.), como pares `name: value`. |
 | `SourceFile` | El archivo de registro, relativo al directorio de entrada. |
 | `Line` | El número de línea en el archivo. |
+| `LinePart` | Posición a partir de 1 cuando los bytes NUL dividen una línea en varias partes. Se deja en blanco si la línea está intacta. |
 | `Problems` | Una línea cortada o dañada, un valor que no corresponde a su campo, un archivo sin encabezado o un encabezado sin formato de hora. No lo suprima. |
 
 Cada `-` del archivo es un valor vacío. JSON y JSONL conservan los mismos campos: `Line` es un número, `Details` un

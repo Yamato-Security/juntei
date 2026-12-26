@@ -37,7 +37,7 @@ fields as before. The logs hold no computer or user names.
 ## Validation
 
 An independent Python reading of the logs, written for the comparison and sharing no code with
-Juntei, finds the same values in every field of all 530 records of the 16 files above (11,130
+Juntei, finds the same values in every field of all 530 records of the 16 files above (11,660
 fields), in CSV, JSON and JSONL alike, and the same number of problems for each record. The IIS log
 is not read by either (Juntei refuses it). On plaso's log, Juntei gives plaso's 15 entries and all
 10 values plaso's test checks for entry 7 (`2005-04-11 08:06:26`, `123.45.78.90:80` to

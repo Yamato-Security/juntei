@@ -350,7 +350,7 @@ field 280,413 ခုလုံး၌ ဖတ်ရှုမှု နှစ်ခ�
 
 `parse-file firewall` သည် log တစ်ခုစီ၏ `#Fields` header အတိုင်း log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ နှိုင်းယှဉ်ရန်အတွက်
 Python ဖြင့် ရေးထားပြီး Juntei နှင့် code မျှဝေခြင်း မရှိသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုသည် စမ်းသပ် log 16 ခုရှိ
-record 530 ခုလုံး၏ field တိုင်းတွင် (field 11,130 ခု) CSV၊ JSON နှင့် JSONL output အားလုံး၌ တူညီသော value ကို
+record 530 ခုလုံး၏ field တိုင်းတွင် (field 11,660 ခု) CSV၊ JSON နှင့် JSONL output အားလုံး၌ တူညီသော value ကို
 တွေ့ရှိပြီး record တစ်ခုစီရှိ problem အရေအတွက်လည်း တူညီပါသည်။ log များမှာ Windows 11 version 26H2 က lab VM ပေါ်တွင်
 ရေးခဲ့သော log သုံးခု (`INFO-EVENTS-LOST` စာကြောင်းတစ်ကြောင်း ပါသော လက်ရှိ log နှင့်
 မတူညီသော rotation များမှ `pfirewall.log.old` ဖိုင် နှစ်ခု၊ ၎င်းတို့ထဲမှ တစ်ခုတွင် NUL padding ပါသည်၊ address တိုင်းကို အစားထိုးထားသည်)၊ 17-field layout ရှိ plaso ၏

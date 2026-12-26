@@ -361,7 +361,7 @@ fn csv_json_and_jsonl_hold_the_same_values() {
                     .collect::<Vec<_>>()
                     .join("; "),
                 "Problems" => problems(record).join("; "),
-                "Line" => value.to_string(),
+                "Line" | "LinePart" if !value.is_null() => value.to_string(),
                 _ => value.as_str().unwrap_or_default().to_owned(),
             };
             assert_eq!(cell, &expected, "{name}: {record}");
@@ -493,6 +493,98 @@ fn help_names_the_command_and_its_options() {
     }
     let r = run(&["parse-file", "-h"]);
     assert!(r.stdout.contains("firewall"), "{}", r.stdout);
+}
+
+#[test]
+fn damaged_or_rotated_logs_keep_complete_records_and_reset_the_header() {
+    let dir = tempfile::tempdir().unwrap();
+    let log = dir.path().join("pfirewall.log.old");
+    let path = log.to_str().unwrap();
+    let classic = "2026-12-25 11:00:00 DROP TCP 192.0.2.3 192.0.2.4 51110 8080 60 S 123 0 64240 - - - RECEIVE 4";
+    // The start of the first line is gone. The next complete record is still readable.
+    std::fs::write(&log, format!("0 64240 - - - RECEIVE 4\r\n{classic}\r\n")).unwrap();
+    let parsed = rows(&["-f", path]);
+    let last = parsed.last().unwrap();
+    assert_eq!(last["Line"], 2);
+    assert_eq!(last["DestinationPort"], "8080");
+    assert_eq!(last["TimeZone"], "Unknown");
+    assert!(!problems(last).is_empty());
+
+    let header = "#Version: 1.5\r\n#Software: Microsoft Windows Firewall\r\n";
+    std::fs::write(
+        &log,
+        format!(
+            "{header}#Time Format: UTC\r\n#Fields: date time action Extra1\r\n\
+             2026-12-25 11:00:00 ALLOW first second\r\n\
+             {header}#Fields: date time action\r\n2026-12-25 11:01:00 DROP\r\n\
+             {header}#Time Format: Local\r\n{classic}\r\n"
+        ),
+    )
+    .unwrap();
+    let parsed = rows(&["-f", path]);
+    assert_eq!(parsed[0]["TimeZone"], "UTC");
+    assert_eq!(parsed[0]["Details"]["Extra1"], "first");
+    assert_eq!(parsed[0]["Details"]["Extra1 (2)"], "second");
+    assert_eq!(parsed[1]["TimeZone"], "Unknown");
+    assert_eq!(parsed[1]["Time"], "2026-12-25 11:01:00");
+    assert_eq!(parsed[2]["TimeZone"], "Local");
+    assert_eq!(parsed[2]["ProcessID"], "4");
+    assert!(!problems(&parsed[2]).is_empty());
+}
+
+#[test]
+fn sorted_timeline_preserves_distinct_drops_on_a_nul_split_line() {
+    let dir = tempfile::tempdir().unwrap();
+    let log = dir.path().join("pfirewall.log");
+    let header = "#Software: Microsoft Windows Firewall\r\n#Time Format: UTC\r\n#Fields: date time action protocol src-ip dst-ip src-port dst-port path\r\n";
+    let prefix = "2026-12-25 11:00:00 DROP TCP 192.0.2.3 192.0.2.4 51110";
+    let padding = "\0".repeat(70_000);
+    let data = format!(
+        "{header}{padding}{prefix} 8080 FORWARD{padding}{prefix} 8081 FORWARD\r\n\
+         {prefix} 8082 UNKNOWN\r\n"
+    );
+    std::fs::write(&log, data.as_bytes()).unwrap();
+    for kind in ["csv", "json", "jsonl"] {
+        let parsed = dir.path().join(format!("parsed.{kind}"));
+        let parsed = parsed.to_str().unwrap();
+        let result = firewall(&["-f", log.to_str().unwrap(), "-o", parsed, "-t", kind]);
+        assert_eq!(result.code, 0, "{}", result.all());
+        let out = dir.path().join("timeline.jsonl");
+        let result = run(&[
+            "super-timeline",
+            "-f",
+            parsed,
+            "--input-artifact",
+            "firewall",
+            "--computer",
+            "HOST1",
+            "--sort",
+            "--full",
+            "--no-compression",
+            "-o",
+            out.to_str().unwrap(),
+            "-t",
+            "jsonl",
+            "-q",
+            "-K",
+            "-C",
+        ]);
+        assert_eq!(result.code, 0, "{}", result.all());
+        let mut events: Vec<Value> = std::fs::read_to_string(&out)
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        events.sort_by_key(|row| text(row, "Path").to_owned());
+        assert_eq!(events.len(), 3, "{kind}: {events:?}");
+        for (i, event) in events.iter().enumerate() {
+            assert!(text(event, "Path").ends_with(&format!(":{}", 8080 + i)));
+            assert_eq!(event["Details"]["TimeRole"], "network_block");
+        }
+        assert_ne!(events[0]["RecordID"], events[1]["RecordID"]);
+        assert_eq!(events[2]["RecordID"], "Line:5:pfirewall.log");
+    }
+    assert_eq!(std::fs::read(log).unwrap(), data.as_bytes());
 }
 
 #[test]

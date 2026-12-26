@@ -831,6 +831,7 @@ pub(super) fn firewall(b: &mut Builder<'_, '_>) {
         "Details",
         "TimeZone",
         "Line",
+        "LinePart",
         "Problems",
     ] {
         if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
@@ -865,7 +866,15 @@ pub(super) fn firewall(b: &mut Builder<'_, '_>) {
             .trim()
             .to_owned(),
     };
-    b.id = format!("Line:{}:{}", text(b.value, &["Line"]), b.source);
+    // NUL-separated records can have the same timestamp and action. Keep their source
+    // coordinates distinct so sorting never consolidates separate packets.
+    let line = text(b.value, &["Line"]);
+    let part = text(b.value, &["LinePart"]);
+    b.id = if part.is_empty() {
+        format!("Line:{line}:{}", b.source)
+    } else {
+        format!("Line:{line}:Part:{part}:{}", b.source)
+    };
     let (label, role) = match (
         action.to_ascii_uppercase().as_str(),
         direction.to_ascii_uppercase().as_str(),
@@ -886,15 +895,27 @@ pub(super) fn firewall(b: &mut Builder<'_, '_>) {
             "Windows Firewall dropped inbound packet".to_owned(),
             "network_block",
         ),
+        ("DROP", "FORWARD") => (
+            "Windows Firewall dropped forwarded packet".to_owned(),
+            "network_block",
+        ),
+        ("DROP", _) => (
+            "Windows Firewall dropped packet".to_owned(),
+            "network_block",
+        ),
         ("INFO-EVENTS-LOST", _) => (
             "Windows Firewall could not log every event".to_owned(),
             "observation",
         ),
-        _ => (
+        (other, _) => (
             format!("Windows Firewall {action} {direction}")
                 .trim()
                 .to_owned(),
-            "network_connection",
+            if matches!(other, "ALLOW" | "OPEN" | "OPEN-INBOUND" | "CLOSE") {
+                "network_connection"
+            } else {
+                "observation"
+            },
         ),
     };
     b.named(&["Time"], &label, role, false);

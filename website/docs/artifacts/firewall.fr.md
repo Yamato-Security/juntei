@@ -149,6 +149,7 @@ pu être lu, et `Problems` indique ce qui n'allait pas.
 | `Details` | Les champs que Windows n'écrit pas et les valeurs situées après le dernier champ (`Extra1`, `Extra2`, etc.), sous forme de paires `name: value`. |
 | `SourceFile` | Le journal, relatif au répertoire d'entrée. |
 | `Line` | Le numéro de ligne dans le journal. |
+| `LinePart` | Position à partir de 1 lorsque des octets NUL divisent la ligne en plusieurs parties. Le champ reste vide pour une ligne intacte. |
 | `Problems` | Une ligne tronquée ou endommagée, une valeur qui ne correspond pas à ce que contient son champ, un journal sans en-tête ou un en-tête sans format d'heure. Ne les masquez pas. |
 
 Chaque `-` du journal est une valeur vide. JSON et JSONL conservent les mêmes champs : `Line` est un nombre, `Details`
