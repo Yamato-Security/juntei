@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **264 individual Windows forensic artifacts in 59 families**.
+Juntei supports **265 individual Windows forensic artifacts in 60 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -207,6 +207,7 @@ for coverage reporting, resource limits, and interpreting matches.
 
 | Artifact family | Type | Count |
 | --- | --- | ---: |
+| **[BITS jobs](https://yamato-security.github.io/juntei/artifacts/bits/)** (`qmgr.db`) — Downloads and uploads programs queued with the Background Intelligent Transfer Service: each file's URL and local path, the job's owner, state, errors, proxy and the command BITS runs when the job ends, with the job's times; earlier versions of jobs carved from the database file. | ESE | 1 |
 | **[CryptnetUrlCache](https://yamato-security.github.io/juntei/artifacts/cryptnet-url-cache/)** (`CryptnetUrlCache\MetaData`, `Content`) — URLs CryptoAPI and `certutil -urlcache` downloaded, with each one's last sync time, HTTP response details and the content's hashes and kind. | File | 2 |
 | **[IIS W3C and HTTPERR logs](https://yamato-security.github.io/juntei/commands/execution/#parse-file-iis)** — Site requests, HTTP.sys errors and optional Sigma alerts with source line numbers. | File | 2 |
 | **[Networks](https://yamato-security.github.io/juntei/artifacts/networks/)** (`SOFTWARE`, `SYSTEM`) — Networks joined with first and last connection times in UTC, gateway MAC addresses and DNS suffixes, interfaces and DHCP leases, shares, port proxies and persistent routes. | Registry | 7 |

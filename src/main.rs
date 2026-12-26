@@ -17,6 +17,7 @@ mod activities_cache;
 mod amcache;
 mod amcache_output;
 mod auto_parse;
+mod bits;
 mod boot;
 mod browser;
 mod carve_evtx;
@@ -252,6 +253,17 @@ fn main() {
             }
         },
         Commands::ParseEse(source) => match &source.cmd {
+            EseCommands::Bits(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = bits::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
             EseCommands::Srum(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {

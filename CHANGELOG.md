@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+**New Features:**
+
+- Add `parse-ese bits` for the job queue of the Background Intelligent Transfer Service (`qmgr.db`, Windows 10 and later): one record per file of each job, with the job's name, description, type, state, priority, owner SID (well-known accounts named), integrity level, the program that created it, notification command line and flags, proxy settings, errors, retry settings and creation, modification and transfer completion times, and each file's URL, local and temporary paths, sizes and byte ranges. A dirty database is read with its transaction logs replayed. Earlier versions of jobs and files still in the database file are carved and kept apart from the current jobs (never joined by GUID), and the summary lists every notification command line. `auto-parse` saves the jobs under `NetworkActivity`, disk-image staging copies the logs beside `qmgr.db`, and `super-timeline` places each job at the times BITS recorded. The `qmgr0.dat` and `qmgr1.dat` files of Windows Vista to 8.1 are listed as not read for now. (#210) (@YamatoSecurity)
+
 ## 1.5.1 [2026/12/25] - Christmas Release
 
 **Enhancements:**

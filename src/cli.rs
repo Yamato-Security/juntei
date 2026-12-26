@@ -683,6 +683,16 @@ pub struct EseCommand {
 
 #[derive(Subcommand)]
 pub enum EseCommands {
+    /// Parse BITS job queues (qmgr.db of Windows 10 and later)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-ese bits <INPUT> [OPTIONS]\n\nRead the Background Intelligent Transfer Service's job queue: each file of each job with the job's\nowner, state, notification command line, proxy, errors and times, and older records carved from it.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    Bits(BitsOptions),
+
     /// Parse SRUM databases
     #[command(
         author = AUTHOR,
@@ -2091,6 +2101,64 @@ pub struct MountOptions {
 
     #[clap(flatten)]
     pub common: CommonOptions,
+}
+
+/// What `parse-ese bits` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BitsOutputType {
+    /// One CSV row per file of each job
+    Csv,
+    /// One pretty-printed JSON object per file of each job
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct BitsOptions {
+    /// Directory to search recursively for BITS queue databases (qmgr.db)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one qmgr.db
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Read a dirty qmgr.db as it is, without replaying its transaction logs (edb*.log, edb.chk)
+    #[arg(help_heading = Some("Input"), long, display_order = 102)]
+    pub no_log_replay: bool,
+
+    /// Save every record to this file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<BitsOutputType>,
+
+    /// Overwrite the output file when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl BitsOptions {
+    pub fn output_type(&self) -> BitsOutputType {
+        self.output_type.unwrap_or(BitsOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t json` or `-t jsonl` without `-o`): nothing but the data may be
+    /// printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none()
+            && matches!(
+                self.output_type,
+                Some(BitsOutputType::Json | BitsOutputType::Jsonl)
+            )
+    }
 }
 
 /// What `parse-ese windows-search` and `parse-sqlite windows-search` write.
