@@ -60,6 +60,8 @@ Collect the whole `logs` folder, including the rotated and compressed copies. Di
 copies the files with `access` in their names from server folders, and any other file with one of
 the names above whose start is an access log.
 
+Juntei also checks dated rotations such as `access.log-20261226.gz`. If the first request fills the entire sample, Juntei checks its prefix and then validates the full record during parsing.
+
 ## Analyst cautions
 
 - **The client address is the connection's.** Behind a reverse proxy or load balancer it is the
@@ -152,6 +154,8 @@ server, virtual host and port, or by log folder when there is no virtual host.
 
 `--rule-notices` prints the credits and license texts of the bundled rules, as in
 `parse-file iis`.
+
+In `auto-parse`, both parsers share the custom rule path. If the custom rules apply only to the other server type, this parser still runs its bundled rules.
 
 ## Output fields
 

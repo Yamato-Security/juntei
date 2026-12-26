@@ -59,6 +59,8 @@ Sichern Sie den gesamten Ordner `logs`, einschließlich der rotierten und kompri
 Datenträgerabbildern werden die Dateien mit `access` im Namen aus Serverordnern kopiert sowie jede andere Datei mit
 einem der oben genannten Namen, deren Anfang ein Zugriffsprotokoll ist.
 
+Juntei prüft auch rotierte Dateien mit Datum wie `access.log-20261226.gz`. Füllt die erste Anfrage die gesamte Stichprobe, prüft Juntei zuerst den Anfang und beim Parsen den vollständigen Eintrag.
+
 ## Hinweise für die Analyse { #analyst-cautions }
 
 - **Die Clientadresse ist die der Verbindung.** Hinter einem Reverse Proxy oder Load Balancer ist es die Adresse des
@@ -153,6 +155,8 @@ oder, wenn es keinen virtuellen Host gibt, nach Protokollordner.
 
 `--rule-notices` gibt die Quellenangaben und Lizenztexte der mitgelieferten Regeln aus, wie bei
 `parse-file iis`.
+
+Bei `auto-parse` teilen sich beide Parser den Pfad zu den eigenen Regeln. Gelten diese nur für den anderen Servertyp, wendet dieser Parser weiterhin die mitgelieferten Regeln an.
 
 ## Ausgabefelder { #output-fields }
 

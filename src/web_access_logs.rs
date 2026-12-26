@@ -230,7 +230,15 @@ fn server_of(path: &Path) -> Option<Server> {
 fn candidate_name(name: &str) -> bool {
     let name = name.to_ascii_lowercase();
     let name = name.strip_suffix(".gz").unwrap_or(&name);
-    if name.ends_with(".log") || name.contains(".log.") {
+    if name.ends_with(".log")
+        || name.contains(".log.")
+        || name.rsplit_once(".log-").is_some_and(|(_, suffix)| {
+            suffix.starts_with(|c: char| c.is_ascii_digit())
+                && suffix
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || matches!(b, b'-' | b'_'))
+        })
+    {
         return true;
     }
     name.contains("access")
@@ -247,7 +255,7 @@ fn candidate_name(name: &str) -> bool {
 pub(crate) fn is_log_path(path: &Path) -> bool {
     path.file_name()
         .and_then(|n| n.to_str())
-        .is_some_and(|name| name.to_ascii_lowercase().contains("access"))
+        .is_some_and(|name| candidate_name(name) && name.to_ascii_lowercase().contains("access"))
         && server_of(path).is_some()
 }
 
@@ -271,8 +279,18 @@ pub(crate) fn is_log_head(name: &str, head: &[u8], whole: bool) -> bool {
     }
     let data = data.strip_prefix(b"\xef\xbb\xbf").unwrap_or(data);
     let mut lines: Vec<&[u8]> = data.split(|b| *b == b'\n').collect();
-    if !complete {
-        lines.pop();
+    if !complete && let Some(partial) = lines.pop() {
+        // A long first request can occupy the entire probe (including a gzip prefix).
+        // Require a client, ident, user, a valid timestamp and the opening request quote.
+        // The parser checks the full line before accepting the file.
+        if partial.len() >= 4096 && lines.iter().all(|l| l.trim_ascii().is_empty()) {
+            let (line, _) = line_text(partial);
+            return find_time(&line).is_some_and(|(start, end)| {
+                line[..start].split_ascii_whitespace().count() >= 3
+                    && parse_time(&line[start + 2..end - 1]).is_ok()
+                    && line[end..].starts_with(" \"")
+            });
+        }
     }
     let mut total = 0;
     let mut parsed = 0;
@@ -852,6 +870,7 @@ impl Request {
         if self.site.is_some() {
             put("s-sitename", &self.site);
         }
+        w3c::add_header_aliases(&mut event);
         match self.status.as_deref().map(str::parse::<i64>) {
             Some(Ok(n)) => event.insert("sc-status", n),
             Some(Err(_)) => event.insert("sc-status", self.status.as_deref().unwrap_or_default()),
@@ -998,21 +1017,14 @@ pub fn run(opts: &Options) -> Result<()> {
     }
     let scan = opts.sigma || opts.sigma_rules.is_some();
     let rules = if scan {
-        sigma::load(opts.sigma_rules.as_deref(), sigma::Logs::Access)?
+        sigma::load(
+            opts.sigma_rules.as_deref(),
+            sigma::Logs::Access,
+            opts.source_prefix.is_some(),
+        )?
     } else {
         sigma::RuleSet::default()
     };
-    if let Some(path) = &opts.sigma_rules
-        && rules.custom == 0
-    {
-        let message = format!(
-            "No applicable Apache, Nginx or Tomcat webserver rules in {}",
-            path.display()
-        );
-        // auto-parse gives the same rules to the IIS scan, which may use them.
-        ensure!(opts.source_prefix.is_some(), "{message}");
-        eprintln!("{message}; only the bundled rules are used");
-    }
     fs::create_dir_all(output)?;
     let ext = opts.output_type.as_str();
     let alert_path = output.join(format!("WebAccessLogs-SigmaAlerts.{ext}"));
@@ -1073,8 +1085,14 @@ pub fn run(opts: &Options) -> Result<()> {
             .unwrap_or(Path::new(""))
             .join(relative);
         let source = crate::iis::source_label(&source_path);
-        // auto-parse gives the volume root: a folder above it (the computer's) names no server.
-        let server = server_of(if auto { relative } else { file });
+        // Resolve a standalone relative input for server identification only. Running
+        // from nginx/logs with "-f access.log" must select the same rules as a full path.
+        // During auto-parse a folder above the volume root may be a computer name.
+        let server = if auto {
+            server_of(relative)
+        } else {
+            server_of(&std::path::absolute(file)?)
+        };
         let mut reader = match open_log(file) {
             Ok(reader) => reader,
             Err(e) => {
@@ -1673,6 +1691,10 @@ mod tests {
             assert_eq!(server_of(Path::new(path)), server, "{path}");
         }
         assert!(is_log_path(Path::new("C/nginx/logs/access.log.3.gz")));
+        assert!(is_log_path(Path::new(
+            "C/nginx/logs/access.log-20261226.gz"
+        )));
+        assert!(!is_log_path(Path::new("C/nginx/access.dll")));
         assert!(!is_log_path(Path::new("C/nginx/logs/error.log")));
         assert!(!is_log_path(Path::new("C/Users/a/access.log")));
 
@@ -1682,6 +1704,12 @@ mod tests {
         assert!(!is_log_head("notes.txt", &log, true));
         // The last line of a head that is not the whole file is not judged.
         assert!(!is_log_head("access.log", &log[..60], false));
+        let long = format!(
+            "192.0.2.5 - - [26/Dec/2026:14:06:52 +0900] \"GET /{}",
+            "a".repeat(5000)
+        );
+        assert!(is_log_head("shop.log", &long.as_bytes()[..4096], false));
+        assert!(!is_log_head("shop.log", &long.as_bytes()[..4096], true));
         assert!(is_log_head("access.log", &log[..log.len() - 1], true));
         let mut mixed = log.clone();
         mixed.extend(b"not a log line\n".repeat(4));

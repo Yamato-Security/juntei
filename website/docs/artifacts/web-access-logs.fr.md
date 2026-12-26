@@ -58,6 +58,8 @@ Collectez tout le dossier `logs`, y compris les copies issues de la rotation et 
 images disque copie les fichiers dont le nom contient `access` depuis les dossiers des serveurs, ainsi que tout autre
 fichier portant l'un des noms ci-dessus et dont le début est un journal d'accès.
 
+Juntei vérifie aussi les journaux archivés avec une date, comme `access.log-20261226.gz`. Si la première requête dépasse la taille de l’échantillon, Juntei examine son début puis valide l’enregistrement complet pendant l’analyse.
+
 ## Précautions d'analyse { #analyst-cautions }
 
 - **L'adresse du client est celle de la connexion.** Derrière un proxy inverse ou un répartiteur de charge, c'est celle
@@ -152,6 +154,8 @@ ordinateur, serveur, hôte virtuel et port, ou par dossier de journaux en l'abse
 
 `--rule-notices` affiche les crédits et les textes de licence des règles fournies, comme avec
 `parse-file iis`.
+
+Avec `auto-parse`, les deux analyseurs partagent le chemin des règles personnalisées. Si celles-ci visent uniquement l’autre type de serveur, cet analyseur applique quand même les règles intégrées.
 
 ## Champs de sortie { #output-fields }
 

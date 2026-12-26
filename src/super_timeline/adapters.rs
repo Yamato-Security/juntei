@@ -1943,6 +1943,25 @@ fn build(
                 b.projection.counts.web_requests_omitted += 1;
                 return (b.projection, b.failure);
             }
+            // Preserve the client, request and original offset on the alert itself. A
+            // normalized timestamp and a path alone cannot identify who sent a request.
+            for key in [
+                "TimeZoneOffset",
+                "Server",
+                "Site",
+                "ServerPort",
+                "ClientIP",
+                "Method",
+                "URIQuery",
+                "HTTPVersion",
+                "UserAgent",
+                "Referer",
+                "RuleSource",
+            ] {
+                if let Some(v) = get(value, &[key]).filter(|v| v.as_str() != Some("")) {
+                    b.extra.insert(key.into(), compact(v, 0));
+                }
+            }
             b.path = text(value, &["URIStem"]);
             b.user = text(value, &["User"]);
             b.id = format!(

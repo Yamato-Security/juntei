@@ -34,6 +34,8 @@ C:\Program Files\Apache Software Foundation\Tomcat <version>\logs\localhost_acce
 
 請收集整個 `logs` 資料夾，包括輪替與壓縮的副本。從磁碟映像檔剖析時，會從伺服器資料夾複製名稱含有 `access` 的檔案，以及任何名稱符合上述名稱之一、且開頭是存取記錄的其他檔案。
 
+Juntei 也會檢查帶日期的輪替記錄檔，例如 `access.log-20261226.gz`。若第一筆請求超過取樣範圍，Juntei 會先檢查開頭，並在解析時驗證完整記錄。
+
 ## 分析注意事項 { #analyst-cautions }
 
 - **用戶端位址是連線的位址。** 在反向 Proxy 或負載平衡器後方，除非伺服器已設定為記錄轉送位址（mod_remoteip、Nginx 的 realip 模組或 Tomcat 的 `RemoteIpValve`），否則記錄的是 Proxy 的位址。轉送位址來自任何用戶端都能傳送的標頭。
@@ -83,6 +85,8 @@ Juntei 會將 `WebAccessLogs-Requests` 寫入輸出目錄；使用 `--sigma` 或
 每筆要求都以規則所使用的 IIS W3C 欄位名稱比對：`c-ip`、`cs-username`、`cs-method`、`cs-uri-stem`、`cs-uri-query`、`cs-version`、`sc-status` 與 `sc-bytes`。含虛擬主機的行會加上 `s-sitename` 與 `s-port`；combined 行會加上 `cs(Referer)` 與 `cs(User-Agent)`。記錄的 `-` 視為 null 值；格式中沒有的欄位則視為不存在。也會加入 `parse-file iis` 的解碼後 URI 檢視，因此同一筆要求無論出現在哪一種記錄檔，規則看到的值都相同。`--sigma-rules` 可加入您自己的規則與關聯規則；其他伺服器的規則不會套用，IIS 專用的規則則會造成錯誤。關聯規則依電腦、伺服器、虛擬主機與連接埠將要求分組；沒有虛擬主機時則依記錄檔資料夾分組。
 
 `--rule-notices` 會輸出內建規則的出處與授權條款文字，與 `parse-file iis` 相同。
+
+在 `auto-parse` 中，兩個解析器共用自訂規則路徑。即使自訂規則只適用於另一種伺服器，此解析器仍會執行內建規則。
 
 ## 輸出欄位 { #output-fields }
 

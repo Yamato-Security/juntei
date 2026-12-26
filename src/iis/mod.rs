@@ -266,7 +266,11 @@ pub fn run(opts: &Options) -> Result<()> {
     );
     let scan = opts.scan.sigma || opts.scan.sigma_rules.is_some();
     let rules = if scan {
-        sigma::load(opts.scan.sigma_rules.as_deref(), sigma::Logs::Iis)?
+        sigma::load(
+            opts.scan.sigma_rules.as_deref(),
+            sigma::Logs::Iis,
+            opts.source_prefix.is_some(),
+        )?
     } else {
         sigma::RuleSet::default()
     };

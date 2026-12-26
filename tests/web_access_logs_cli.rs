@@ -550,6 +550,113 @@ fn a_line_longer_than_the_limit_is_reported_and_the_next_lines_are_read() {
 }
 
 #[test]
+fn directory_discovery_handles_rotations_and_long_first_requests() {
+    use std::io::Write;
+    let dir = tempfile::tempdir().unwrap();
+    let logs = dir.path().join("nginx/logs");
+    std::fs::create_dir_all(&logs).unwrap();
+    let record = |size| {
+        format!(
+            "192.0.2.1 - - [26/Dec/2026:10:00:00 +0000] \"GET /index.html HTTP/1.1\" 200 45 \"-\" \"{}\"\n",
+            "a".repeat(size)
+        )
+    };
+    let short = record(10);
+    let plain = record(24 * 1024) + &short;
+    std::fs::write(logs.join("access.log.1"), &plain).unwrap();
+    for (name, text) in [
+        ("access.log-20261225.gz", short.clone()),
+        ("access.log.2.gz", record(90 * 1024) + &short),
+    ] {
+        let mut gzip = flate2::write::GzEncoder::new(
+            std::fs::File::create(logs.join(name)).unwrap(),
+            flate2::Compression::fast(),
+        );
+        gzip.write_all(text.as_bytes()).unwrap();
+        gzip.finish().unwrap();
+    }
+    std::fs::write(logs.join("error.log"), "x".repeat(80 * 1024)).unwrap();
+    let (r, rows, _) = tables(&["-d", dir.path().to_str().unwrap()], &[]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert_eq!(rows.len(), 5);
+    assert!(rows.iter().all(|x| x["URIStem"] == "/index.html"));
+    assert_eq!(rows.iter().filter(|x| x["SourceLine"] == 2).count(), 2);
+}
+
+#[test]
+fn relative_input_uses_the_server_folder_without_exposing_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let logs = dir.path().join("nginx/logs");
+    std::fs::create_dir_all(&logs).unwrap();
+    std::fs::copy(fixture(LAB_NGINX), logs.join("access.log")).unwrap();
+    let output = dir.path().join("out");
+    let result = Command::new(env!("CARGO_BIN_EXE_juntei"))
+        .current_dir(&logs)
+        .args(["parse-file", "web-access-logs", "-f", "access.log", "-o"])
+        .arg(&output)
+        .args(["-q", "-K"])
+        .output()
+        .unwrap();
+    assert!(result.status.success(), "{result:?}");
+    let (_, rows) = csv_rows(&output.join("WebAccessLogs-Requests.csv"));
+    assert!(!rows.is_empty());
+    assert!(
+        rows.iter()
+            .all(|row| row["Server"] == "Nginx" && row["SourceFile"] == "access.log")
+    );
+}
+
+#[test]
+fn auto_parse_applies_server_specific_rules_only_to_the_target_log() {
+    let dir = tempfile::tempdir().unwrap();
+    let evidence = dir.path().join("evidence");
+    let host = evidence.join("HOST1/C");
+    let nginx = host.join("nginx/logs");
+    let iis = host.join("inetpub/logs/LogFiles/W3SVC1");
+    for folder in [&nginx, &iis, &host.join("Windows/System32")] {
+        std::fs::create_dir_all(folder).unwrap();
+    }
+    std::fs::write(nginx.join("access.log"),
+        "192.0.2.1 - - [26/Dec/2026:10:00:00 +0000] \"GET /probe HTTP/1.1\" 200 45 \"-\" \"AgentX\"\n").unwrap();
+    std::fs::write(iis.join("u_ex261226.log"),
+        "#Fields: date time c-ip cs-method cs-uri-stem cs-uri-query cs(User-Agent) cs(Referer) sc-status\n2026-12-26 10:00:00 192.0.2.1 GET /probe - AgentX - 200\n").unwrap();
+    let rule = dir.path().join("check.yml");
+    for (service, expected, other) in [
+        ("nginx", "WebAccessLogs", "IIS"),
+        ("iis", "IIS", "WebAccessLogs"),
+    ] {
+        std::fs::write(&rule, format!(
+            "title: Custom agent\nlogsource: {{category: webserver, service: {service}}}\ndetection:\n  selection:\n    cs(User-Agent)|contains: AgentX\n    cs(Referer): null\n  condition: selection\nlevel: medium\n"
+        )).unwrap();
+        let output = dir.path().join(service);
+        let r = run(&[
+            "auto-parse",
+            "-d",
+            evidence.to_str().unwrap(),
+            "-o",
+            output.to_str().unwrap(),
+            "--sigma-rules",
+            rule.to_str().unwrap(),
+            "-q",
+            "-K",
+        ]);
+        assert_eq!(r.code, 0, "{}", r.all());
+        let category = output.join("HOST1/NetworkActivity");
+        for (name, hits) in [(expected, 1), (other, 0)] {
+            let (_, alerts) = csv_rows(&category.join(format!("{name}-SigmaAlerts.csv")));
+            assert_eq!(
+                alerts
+                    .iter()
+                    .filter(|a| a["RuleTitle"] == "Custom agent")
+                    .count(),
+                hits,
+                "{service}: {name}"
+            );
+        }
+    }
+}
+
+#[test]
 fn csv_json_and_jsonl_hold_the_same_values() {
     let dir = tempfile::tempdir().unwrap();
     let input = file("lab");

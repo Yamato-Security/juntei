@@ -272,6 +272,19 @@ fn field_name(s: &str) -> String {
     }
 }
 
+/// Rules can use the spellings printed by IIS as well as Sigma's hyphenated names.
+/// Preserve the distinction between a missing column and an explicit logged dash.
+pub(crate) fn add_header_aliases(event: &mut Event) {
+    for (key, alias) in [
+        ("cs-user-agent", "cs(User-Agent)"),
+        ("cs-referer", "cs(Referer)"),
+    ] {
+        if let Some(value) = event.get(key).cloned() {
+            event.insert(alias, value);
+        }
+    }
+}
+
 pub(super) struct Record<'a> {
     pub fields: Map<String, Value>,
     pub raw: &'a str,
@@ -367,6 +380,7 @@ impl Record<'_> {
                 }
             }
         }
+        add_header_aliases(&mut event);
         event.insert("IISLogType", self.log_type());
         event.insert("IISRawRequest", self.raw);
         let stem = if self.is_http_error() {

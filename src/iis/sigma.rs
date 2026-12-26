@@ -138,8 +138,8 @@ pub(crate) struct RuleSet {
     engine: CorrelationEngine,
     /// The IDs, names and titles of bundled rules whose logsource is for other logs.
     skipped: HashSet<String>,
-    /// The rules loaded from `--sigma-rules`.
-    pub custom: usize,
+    /// The shared rule path includes a web rule for the other auto-parse task.
+    other_web_rules: bool,
 }
 
 /// The logs a scan reads, which decide the webserver rules that apply.
@@ -414,7 +414,7 @@ struct Pending {
     bundled: bool,
 }
 
-pub(crate) fn load(extra: Option<&Path>, logs: Logs) -> Result<RuleSet> {
+pub(crate) fn load(extra: Option<&Path>, logs: Logs, auto: bool) -> Result<RuleSet> {
     let mut rules = RuleSet::default();
     let mut pending = Vec::new();
     let mut ids = HashSet::new();
@@ -477,17 +477,14 @@ pub(crate) fn load(extra: Option<&Path>, logs: Logs) -> Result<RuleSet> {
         }
     }
     resolve(&mut rules, pending, &mut custom)?;
-    rules.custom = custom;
-    // An access log scan decides itself: auto-parse gives the same rules to both scans.
+    // Auto-parse shares a single rule path between both parsers. An Nginx-only ruleset
+    // must not break IIS (or vice versa). Still report a completely unrelated ruleset.
     if let Some(path) = extra
-        && logs == Logs::Iis
+        && custom == 0
     {
-        ensure!(
-            custom > 0,
-            "No applicable {} in {}",
-            logs.rules(),
-            path.display()
-        );
+        let message = format!("No applicable {} in {}", logs.rules(), path.display());
+        ensure!(auto && rules.other_web_rules, "{message}");
+        eprintln!("{message}. Using only the bundled rules for this parser.");
     }
     Ok(rules)
 }
@@ -693,6 +690,12 @@ fn add(
                         rules.skipped.insert(label.to_owned());
                     }
                 }
+            } else {
+                let other = match logs {
+                    Logs::Iis => Logs::Access,
+                    Logs::Access => Logs::Iis,
+                };
+                rules.other_web_rules |= other.applies(&doc["logsource"]).is_some();
             }
             continue;
         };
@@ -762,7 +765,7 @@ fn every_bundled_iis_rule_is_loaded_once() -> Result<()> {
             );
         }
     }
-    let rules = load(None, Logs::Iis)?;
+    let rules = load(None, Logs::Iis, false)?;
     let registered: BTreeSet<_> = rules
         .detections()
         .into_iter()
@@ -817,7 +820,7 @@ fn access_log_scans_load_the_bundled_rules_without_a_service() -> Result<()> {
             }
         }
     }
-    let rules = load(None, Logs::Access)?;
+    let rules = load(None, Logs::Access, false)?;
     let loaded: BTreeSet<_> = rules
         .detections()
         .into_iter()

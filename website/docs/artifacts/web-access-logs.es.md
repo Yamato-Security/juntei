@@ -57,6 +57,8 @@ Recopile toda la carpeta `logs`, incluidas las copias rotadas y comprimidas. El 
 archivos con `access` en el nombre desde las carpetas de los servidores, y cualquier otro archivo con uno de los
 nombres anteriores cuyo comienzo sea un registro de acceso.
 
+Juntei también comprueba archivos rotados con fecha como `access.log-20261226.gz`. Si la primera solicitud ocupa toda la muestra, comprueba el inicio y valida el registro completo durante el análisis.
+
 ## Precauciones para el analista { #analyst-cautions }
 
 - **La dirección del cliente es la de la conexión.** Detrás de un proxy inverso o un equilibrador de carga es la del
@@ -149,6 +151,8 @@ puerto, o por carpeta de registros cuando no hay host virtual.
 
 `--rule-notices` muestra los créditos y los textos de licencia de las reglas incluidas, como en
 `parse-file iis`.
+
+En `auto-parse`, ambos analizadores comparten la ruta de las reglas personalizadas. Si estas solo se aplican al otro tipo de servidor, este analizador sigue usando las reglas incluidas.
 
 ## Campos de salida { #output-fields }
 

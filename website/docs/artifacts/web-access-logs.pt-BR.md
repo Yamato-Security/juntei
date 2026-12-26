@@ -59,6 +59,8 @@ Colete a pasta `logs` inteira, inclusive as cópias rotacionadas e compactadas. 
 disco copia das pastas dos servidores os arquivos com `access` no nome, além de qualquer outro arquivo
 com um dos nomes acima cujo início seja um log de acesso.
 
+O Juntei também verifica logs rotacionados com data, como `access.log-20261226.gz`. Se a primeira requisição ocupar toda a amostra, ele verifica o início e valida o registro completo durante a análise.
+
 ## Cuidados para o analista { #analyst-cautions }
 
 - **O endereço do cliente é o da conexão.** Atrás de um proxy reverso ou de um balanceador de carga,
@@ -155,6 +157,8 @@ virtual e porta, ou pela pasta do log quando não há host virtual.
 
 O `--rule-notices` exibe os créditos e os textos de licença das regras incluídas, como no
 `parse-file iis`.
+
+Em `auto-parse`, os dois analisadores compartilham o caminho das regras personalizadas. Se elas se aplicarem apenas ao outro tipo de servidor, este analisador ainda usa as regras incluídas.
 
 ## Campos de saída { #output-fields }
 

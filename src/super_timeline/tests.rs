@@ -205,7 +205,7 @@ fn iis_requests_are_opt_in_but_sigma_matches_are_not() {
 
 #[test]
 fn web_access_requests_are_opt_in_but_sigma_matches_are_not() {
-    let request = json!({"Timestamp":DATE,"TimeZoneOffset":"+09:00","SourceFile":"C/nginx/logs/access.log","SourceLine":7,"Server":"Nginx","URIStem":"/shell.php","User":"analyst"});
+    let request = json!({"Timestamp":DATE,"TimeZoneOffset":"+09:00","SourceFile":"C/nginx/logs/access.log","SourceLine":7,"Server":"Nginx","URIStem":"/shell.php","User":"analyst","ClientIP":"192.0.2.8","Method":"GET","URIQuery":"id=9"});
     let p = project(&request, &ctx("web-access-logs"), &policy());
     assert!(p.events.is_empty());
     assert_eq!(p.counts.web_requests_omitted, 1);
@@ -223,6 +223,9 @@ fn web_access_requests_are_opt_in_but_sigma_matches_are_not() {
     let event = &p.events[0].event;
     assert_eq!(event.details["TimeRole"], "web_request");
     assert_eq!(event.timestamp_type, "Nginx HTTP request");
+    assert_eq!(event.details["Method"], "GET");
+    assert_eq!(event.details["TimeZoneOffset"], "+09:00");
+    assert_eq!(event.details["URIQuery"], "id=9");
     assert_eq!(event.timestamp, DATE);
     assert_eq!(event.path, "/shell.php");
     assert_eq!(event.user, "analyst");
@@ -230,6 +233,8 @@ fn web_access_requests_are_opt_in_but_sigma_matches_are_not() {
     alert["RuleTitle"] = json!("Windows Webshell Strings");
     alert["RuleID"] = json!("00000000-0000-0000-0000-000000000002");
     let p = project(&alert, &ctx("web-access-logs"), &policy());
+    assert_eq!(p.events[0].event.details["ClientIP"], "192.0.2.8");
+    assert_eq!(p.events[0].event.details["Server"], "Nginx");
     assert_eq!(p.events.len(), 1);
     assert_eq!(p.events[0].event.details["TimeRole"], "web_detection");
     assert_eq!(p.events[0].event.timestamp_type, "Windows Webshell Strings");

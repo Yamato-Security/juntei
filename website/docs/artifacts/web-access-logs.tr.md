@@ -59,6 +59,8 @@ günlük de okunur; yalnızca `Server` alanı boş kalır.
 hazırlığı, sunucu klasörlerinden adında `access` geçen dosyaları ve yukarıdaki adlardan birini taşıyan,
 başlangıcı erişim günlüğü olan diğer her dosyayı kopyalar.
 
+Juntei, `access.log-20261226.gz` gibi tarihli döndürülmüş günlükleri de denetler. İlk istek örneğin tamamını kaplarsa önce başlangıcı denetler, ardından ayrıştırma sırasında kaydın tamamını doğrular.
+
 ## Analist için uyarılar { #analyst-cautions }
 
 - **İstemci adresi bağlantının adresidir.** Ters proxy veya yük dengeleyicinin arkasında bu adres,
@@ -155,6 +157,8 @@ göre, sanal ana bilgisayar yoksa günlük klasörüne göre gruplar.
 
 `--rule-notices`, `parse-file iis` komutunda olduğu gibi yerleşik kuralların kaynak bilgilerini ve
 lisans metinlerini yazdırır.
+
+`auto-parse` ile iki ayrıştırıcı aynı özel kural yolunu kullanır. Özel kurallar yalnızca diğer sunucu türüne uygulansa bile bu ayrıştırıcı yerleşik kuralları çalıştırır.
 
 ## Çıktı alanları { #output-fields }
 

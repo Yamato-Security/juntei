@@ -34,6 +34,8 @@ C:\Program Files\Apache Software Foundation\Tomcat <version>\logs\localhost_acce
 
 순환된 사본과 압축된 사본을 포함하여 `logs` 폴더 전체를 수집하십시오. 디스크 이미지를 처리할 때는 서버 폴더에서 이름에 `access`가 들어간 파일을 복사하고, 위에 나온 이름 중 하나를 가지며 시작 부분이 액세스 로그인 그 밖의 파일도 복사합니다.
 
+Juntei는 `access.log-20261226.gz` 같은 날짜별 순환 로그도 확인합니다. 첫 요청이 표본 범위를 넘으면 앞부분을 확인한 뒤 파싱할 때 전체 레코드를 검증합니다.
+
 ## 분석 시 주의 사항 { #analyst-cautions }
 
 - **클라이언트 주소는 연결의 주소입니다.** 리버스 프록시나 로드 밸런서 뒤에서는, 서버가 전달된 주소를 기록하도록 설정되어 있지 않은 한(mod_remoteip, Nginx의 realip 모듈, Tomcat의 `RemoteIpValve`) 프록시의 주소가 됩니다. 전달된 주소는 어떤 클라이언트든 보낼 수 있는 헤더에서 가져온 값입니다.
@@ -83,6 +85,8 @@ Juntei는 출력 디렉터리에 `WebAccessLogs-Requests`를 기록하고, `--si
 각 요청은 규칙이 사용하는 IIS W3C 필드 이름으로 대조됩니다. `c-ip`, `cs-username`, `cs-method`, `cs-uri-stem`, `cs-uri-query`, `cs-version`, `sc-status`, `sc-bytes`입니다. 가상 호스트가 있는 행은 `s-sitename`과 `s-port`를, combined 행은 `cs(Referer)`와 `cs(User-Agent)`를 더합니다. 기록된 `-`는 null 값이고, 형식에 없는 필드는 존재하지 않는 것으로 취급합니다. `parse-file iis`의 디코딩된 URI 보기도 추가되므로, 같은 요청이라면 어느 로그에서든 규칙은 같은 값을 봅니다. `--sigma-rules`로 직접 만든 규칙과 상관 규칙을 추가할 수 있습니다. 다른 서버용 규칙은 적용되지 않으며, IIS 전용 규칙은 오류가 됩니다. 상관 규칙은 컴퓨터, 서버, 가상 호스트, 포트별로 요청을 묶고, 가상 호스트가 없으면 로그 폴더별로 묶습니다.
 
 `--rule-notices`는 `parse-file iis`와 마찬가지로 내장 규칙의 출처와 라이선스 문구를 출력합니다.
+
+`auto-parse`에서는 두 파서가 사용자 지정 규칙 경로를 공유합니다. 사용자 지정 규칙이 다른 서버 유형에만 적용되어도 이 파서는 내장 규칙을 실행합니다.
 
 ## 출력 필드 { #output-fields }
 

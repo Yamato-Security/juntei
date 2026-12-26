@@ -56,6 +56,8 @@ Kumpulkan seluruh folder `logs`, termasuk salinan rotasi dan salinan terkompresi
 berkas dengan `access` di namanya dari folder server, serta berkas lain apa pun dengan salah satu nama di atas
 yang bagian awalnya adalah log akses.
 
+Juntei juga memeriksa log hasil rotasi bertanggal seperti `access.log-20261226.gz`. Jika permintaan pertama memenuhi seluruh sampel, Juntei memeriksa bagian awal dan memvalidasi seluruh rekaman saat penguraian.
+
 ## Peringatan bagi analis { #analyst-cautions }
 
 - **Alamat klien adalah alamat koneksi.** Di belakang reverse proxy atau load balancer, alamat itu milik proxy,
@@ -146,6 +148,8 @@ aturan yang hanya untuk IIS menjadi kesalahan. Korelasi mengelompokkan permintaa
 virtual host, dan port, atau berdasarkan folder log bila tidak ada virtual host.
 
 `--rule-notices` mencetak kredit dan teks lisensi aturan bawaan, seperti pada `parse-file iis`.
+
+Dalam `auto-parse`, kedua pengurai memakai jalur aturan khusus yang sama. Jika aturan khusus hanya berlaku untuk jenis server lain, pengurai ini tetap menjalankan aturan bawaan.
 
 ## Field keluaran { #output-fields }
 

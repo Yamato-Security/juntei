@@ -56,6 +56,8 @@ Server file के नाम से लिया जाता है (`nginx_acc
 copy करता है जिनके नाम में `access` हो, और ऊपर दिए गए नामों वाली कोई भी दूसरी file, अगर उसकी शुरुआत एक access log
 है।
 
+Juntei तारीख वाले रोटेट किए गए लॉग भी जाँचता है, जैसे `access.log-20261226.gz`। अगर पहला अनुरोध पूरे नमूने को भर देता है, तो Juntei पहले उसका शुरुआती हिस्सा जाँचता है और पार्स करते समय पूरे रिकॉर्ड की पुष्टि करता है।
+
 ## विश्लेषक के लिए सावधानियाँ { #analyst-cautions }
 
 - **Client address connection का होता है।** Reverse proxy या load balancer के पीछे यह proxy का address होता है,
@@ -145,6 +147,8 @@ SigmaHQ के generic webserver नियम (SQL injection, cross-site scripti
 या virtual host न होने पर log folder के अनुसार।
 
 `--rule-notices` bundled नियमों के credits और license texts print करता है, जैसे `parse-file iis` में।
+
+`auto-parse` में दोनों पार्सर कस्टम नियमों का एक ही पथ इस्तेमाल करते हैं। अगर कस्टम नियम सिर्फ दूसरे प्रकार के सर्वर पर लागू होते हैं, तब भी यह पार्सर अपने अंतर्निहित नियम चलाता है।
 
 ## आउटपुट fields { #output-fields }
 
