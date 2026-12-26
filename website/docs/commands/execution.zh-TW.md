@@ -1,7 +1,7 @@
 # 檔案命令 { #file-commands }
 
 `parse-file` 處理特定跡證的檔案：Prefetch、捷徑、Jump Lists、CryptoAPI 的 URL 快取、Defender 偵測歷程記錄、記錄檔與隔離資料、PowerShell 歷程記錄與文字記錄、
-Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案、工作排程器的工作檔案、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 的記錄檔，以及 Unix shell 與 Python、Node.js 提示字元的歷程記錄。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
+Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案、工作排程器的工作檔案、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 的記錄檔、IIS、Apache、Nginx 與 Tomcat 的存取記錄檔，以及 Unix shell 與 Python、Node.js 提示字元的歷程記錄。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
 二進位配置。兩者都屬於同一個跡證命令。
 
 Windows 11 22H2+ · [程式相容性助理記錄檔](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -33,6 +33,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
@@ -250,6 +251,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 CVE-2026-105519 規則會合併 `cs-uri-stem` 與 `cs-uri-query`，檢查路徑與查詢字串交界處的目錄遍歷特徵。即使伺服器回傳錯誤，規則仍會標示這類嘗試。單憑 `200` 回應無法證實已成功繞過授權檢查。
 
 Juntei 會略過 IIS 記錄中可識別為 FTP、SMTP 或 NNTP 的流量。流量大的伺服器可能記錄數百萬筆要求，因此 [`super-timeline`](super-timeline.md) 預設只加入 Sigma 警示；若要加入所有要求，請使用 `--include-iis-requests`。
+
+Apache、Nginx 與 Tomcat 請使用 [`parse-file web-access-logs`](#parse-file-web-access-logs)，它會寫入相同的要求欄位，並執行非 IIS 專用的規則。
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -680,3 +683,46 @@ juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 每個工作的每個動作各產生一筆記錄（沒有動作的工作產生一筆），附有命令或 COM 處理常式、執行時使用的帳戶、以文字描述的觸發程序、所有設定與註冊資訊。工作排程器 1.0 的 `.job` 檔案（`Windows\Tasks\*.job`）會填入相同的欄位，並加上上次執行時間（本機時間）、結束代碼與狀態；這些檔案不記錄帳戶。時間保留寫入時的原樣，並註明其時區基準。摘要會列出 `\Microsoft\` 以外的工作所執行的命令。請參閱 [排程工作檔案](../artifacts/scheduled-tasks.md)。
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+Common 與 Combined Log Format 的記錄檔中，每筆要求各產生一筆記錄，使用 `parse-file iis` 的要求欄位；不論有無虛擬主機與額外欄位、是純文字還是 gzip 壓縮皆可讀取。欄位包括 UTC 時間與記錄的時差、用戶端、拆分為方法、路徑與查詢的要求、狀態、大小、使用者、使用者代理程式與參照網頁（Referer）。跳脫字元會被解碼，`Raw` 保留記錄時的原始行。不是存取記錄行的行也會保留其資料列，並在 `Problems` 中說明原因。目錄輸入依內容辨識記錄檔。`--sigma` 會以 21 條非 IIS 專用的內建網頁伺服器規則掃描這些要求。請參閱 [網頁存取記錄檔](../artifacts/web-access-logs.md)。

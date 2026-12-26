@@ -1,7 +1,7 @@
 # أوامر الملفات { #file-commands }
 
 يتعامل `parse-file` مع الملفات الخاصة بآثار رقمية محددة: Prefetch، والاختصارات، وJump Lists، وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI، وسجل اكتشافات
-Defender وسجلاته وحجره، وسجل PowerShell ونصوص جلساته، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وملفات المهام في Task Scheduler، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect، وسجلات أوامر صدفات Unix وموجّهات Python وNode.js. تستخدم Jump Lists التلقائية حاوية ملف مركّب
+Defender وسجلاته وحجره، وسجل PowerShell ونصوص جلساته، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وملفات المهام في Task Scheduler، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect، وسجلات الوصول في IIS وApache وNginx وTomcat، وسجلات أوامر صدفات Unix وموجّهات Python وNode.js. تستخدم Jump Lists التلقائية حاوية ملف مركّب
 (compound file)؛ بينما تستخدم Jump Lists المخصصة بنية ثنائية مختلفة. وكلتاهما تتبعان أمر الأثر
 الرقمي نفسه.
 
@@ -34,6 +34,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
@@ -252,6 +253,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 تجمع قاعدة CVE-2026-105519 بين `cs-uri-stem` و`cs-uri-query` للبحث عن نمط اجتياز المجلدات عند الحد الفاصل بين المسار والاستعلام. ترصد القاعدة المحاولات حتى لو أعاد الخادم خطأً. لا تكفي الاستجابة `200` وحدها لإثبات تجاوز التحقق من الصلاحيات.
 
 يتخطى Juntei حركة FTP وSMTP وNNTP التي يمكن تمييزها في IIS. ولأن الخادم المزدحم قد يسجّل ملايين الطلبات، لا يضيف [`super-timeline`](super-timeline.md) افتراضيًا إلا تنبيهات Sigma؛ ولإضافة جميع الطلبات استخدم `--include-iis-requests`.
+
+أما Apache وNginx وTomcat فاستخدم لها [`parse-file web-access-logs`](#parse-file-web-access-logs)، الذي يكتب أعمدة الطلبات نفسها ويشغّل القواعد غير المقتصرة على IIS.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -689,3 +692,51 @@ juntei parse-file scheduled-tasks -f At1.job -t json
 Task Scheduler 1.0 ‏(`Windows\Tasks\*.job`) الأعمدة نفسها، وتضيف وقت آخر تشغيل (بالتوقيت المحلي) ورمز الخروج
 والحالة؛ لكنها لا تسجّل أي حساب. وتبقى الأوقات كما كُتبت، مع أساس منطقتها الزمنية. ويسرد الملخص الأوامر التي
 تشغّلها المهام الموجودة خارج `\Microsoft\`. راجع [ملفات المهام المجدولة](../artifacts/scheduled-tasks.md).
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+صف واحد لكل طلب بتنسيقَي Common Log Format وCombined Log Format، مع مضيف افتراضي وحقول إضافية أو دونهما،
+نصًا عاديًا أو مضغوطًا بـ gzip، بأعمدة الطلبات في `parse-file iis`: الوقت بتوقيت UTC مع الإزاحة المسجلة، والعميل،
+والطلب مقسّمًا إلى الطريقة والمسار والاستعلام، والحالة، والحجم، والمستخدم، ووكيل المستخدم، والمُحيل (Referer).
+وتُفك تسلسلات الهروب، ويحتفظ `Raw` بالسطر كما سُجّل. وتحتفظ الأسطر التي ليست أسطر سجل وصول بصفّها مع السبب في
+`Problems`. ويتعرّف إدخال المجلد على السجلات من محتواها. ويفحص `--sigma` الطلبات بقواعد خوادم الويب المضمّنة
+الـ 21 غير المقتصرة على IIS. راجع [سجلات الوصول إلى الويب](../artifacts/web-access-logs.md).

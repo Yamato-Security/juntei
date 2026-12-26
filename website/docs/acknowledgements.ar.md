@@ -89,6 +89,9 @@
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   من Microsoft المرجعَ لملفات `.job` الخاصة بـ Task Scheduler 1.0، مع المحلل `winjob` في **Plaso** مرجعًا ثانيًا؛
   ويوجد ملف الاختبار `wintask.job` من Plaso في اختبارات Juntei.
+- كانت وثائق **Apache httpd** و**Nginx** و**Apache Tomcat** وشيفرتها المصدرية المراجعَ لسجلات الوصول في خوادم
+  الويب، مع محلل سجلات الوصول في Apache من **Plaso** قراءةً مستقلة؛ ويوجد ملف الاختبار `apache_access.log` من
+  Plaso وسجل Nginx من DFIR Artifact Museum في اختبارات Juntei.
 - كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` في سلة المحذوفات، إلى جانب
   توثيق libyal لهذا التنسيق في **dtformats**.
 - قدّمت أداة **DLEAPP** من Alexis Brignoni سجلات AnyDesk من المختبر مع نتائجها المتوقعة وترميزاتها

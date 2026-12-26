@@ -160,7 +160,7 @@ Konfigurasi zona waktu sistem yang dikumpulkan tersedia di hasil
 
 ## Parser yang dijalankannya { #parsers-it-runs }
 
-[**264 artefak dalam 59 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**267 artefak dalam 60 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Kegagalan satu parser tidak menghentikan parser lainnya. `auto-parse` menjalankan tugas-tugas ini untuk setiap komputer
 yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasarkan sumber yang sama seperti penguraian manual, seperti
@@ -212,6 +212,7 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - [Riwayat PowerShell](../artifacts/powershell-history.md), [Transkrip PowerShell](../artifacts/powershell-transcripts.md), [Riwayat shell Unix dan REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Log IIS W3C dan HTTPERR](execution.md#parse-file-iis)
+- [Log akses web](../artifacts/web-access-logs.md) (Apache, Nginx, dan Tomcat)
 - [Log Perlindungan Defender](../artifacts/defender-logs.md)
 - [Kompatibilitas aplikasi](../artifacts/appcompat.md), [FeatureUsage, RecentApps, dan item yang disematkan di taskbar](../artifacts/featureusage.md), [Riwayat aplikasi](../artifacts/app-history.md)
 - [Daftar MRU (Most-Recently-Used)](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Pengaturan keamanan](../artifacts/security-settings.md)
@@ -329,7 +330,10 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
 │   │   ├── SRUM-NetworkUsages.csv
-│   │   └── SRUM-PushNotifications.csv
+│   │   ├── SRUM-PushNotifications.csv
+│   │   ├── WebAccessLogs-Requests.csv
+│   │   ├── WebAccessLogs-SigmaAlerts.csv
+│   │   └── WebAccessLogs-logs.txt
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
@@ -423,7 +427,7 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 | `FileAndFolderOpening` | Jump Lists, pintasan LNK, Microsoft Office, daftar MRU, dialog Open dan Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, indeks Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Jurnal USN |
-| `NetworkActivity` | Cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM |
+| `NetworkActivity` | Cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM; log akses Apache, Nginx, dan Tomcat beserta peringatan Sigma-nya |
 | `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server); Kebijakan Grup dari `ntds.dit` dan SYSVOL milik domain controller |
 | `Persistence` | Konfigurasi boot (BCD), autostart registry, layanan, TaskCache, berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist, Linimasa Windows (`ActivitiesCache.db`) |
@@ -447,6 +451,7 @@ Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, 
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -627,8 +632,8 @@ Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
-IIS Sigma:
-      --sigma               Scan IIS requests with the bundled webserver Sigma rules
+Web Server Sigma:
+      --sigma               Scan IIS, Apache, Nginx and Tomcat requests with the bundled webserver Sigma rules
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:

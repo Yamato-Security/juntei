@@ -21,6 +21,7 @@
 | [`parse-file remote-access`](../artifacts/remote-access-logs.md) | 11 | `AnyDesk connection_trace.txt`, `AnyDesk file_transfer_trace.txt`, `AnyDesk *.trace`, `TeamViewer Connections_incoming.txt`, `TeamViewer Connections.txt`, `TeamViewer*_Logfile.log`, `Splashtop SPLog.txt`, `Splashtop FTCLog.txt`, `RustDesk`, `Atera log.txt`, `ScreenConnect user.config` |
 | [`parse-file scheduled-tasks`](../artifacts/scheduled-tasks.md) | 2 | `Task Scheduler 2.0 XML`, `Task Scheduler 1.0 (*.job)` |
 | [`parse-file shell-history`](../artifacts/shell-history.md) | 6 | `.bash_history`, `.sh_history`, `.zsh_history / .zhistory`, `fish_history`, `.python_history`, `.node_repl_history` |
+| [`parse-file web-access-logs`](../artifacts/web-access-logs.md) | 3 | `Apache httpd access log`, `Nginx access log`, `Tomcat AccessLogValve log` |
 | [`parse-ntfs boot`](../artifacts/boot.md) | 1 | `$Boot` |
 | [`parse-ntfs i30`](../artifacts/i30.md) | 1 | `$I30` |
 | [`parse-ntfs logfile`](../artifacts/logfile.md) | 1 | `$LogFile` |

@@ -100,6 +100,10 @@ cada projeto para conhecer sua licença.
   .JOB do [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   da Microsoft serviu de referência para os arquivos `.job` do Agendador de Tarefas 1.0, com o analisador `winjob` do
   **Plaso** como segunda referência; o arquivo de teste `wintask.job` do Plaso está nos testes do Juntei.
+- A documentação e o código-fonte do **Apache httpd**, do **Nginx** e do **Apache Tomcat** serviram de
+  referência para os logs de acesso de servidores web, com o analisador de logs de acesso do Apache do **Plaso**
+  como leitura independente; o arquivo de teste `apache_access.log` do Plaso e um log do Nginx do DFIR Artifact
+  Museum estão nos testes do Juntei.
 - O **rifiuti2**, de Abel Cheung, serviu de referência para os arquivos `$I` da Lixeira, junto com a
   documentação **dtformats** da libyal sobre o formato.
 - O **DLEAPP**, de Alexis Brignoni, forneceu logs de laboratório do AnyDesk com os resultados esperados e com as

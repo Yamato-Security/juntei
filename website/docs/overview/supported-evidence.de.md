@@ -1,6 +1,6 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
-[**264 einzelne Artefakte in 59 Gruppen**](#individual-artifacts)
+[**267 einzelne Artefakte in 60 Gruppen**](#individual-artifacts)
 
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 | Benutzerzugriffsprotokollierung (UAL) | `parse-ese ual` | Welche Clientadressen und Konten die Rollen eines Windows Servers (Dateifreigaben, Active Directory, DHCP, IIS) genutzt haben, und an welchen Tagen | Anforderungen werden pro Tag gezählt, nicht einzeln protokolliert; die Adresse kann ein NAT oder Proxy sein; einer „dirty“ `Current.mdb` fehlen ihre neuesten Änderungen |
 | Internet Explorer und Edge Legacy (WebCache) | `parse-ese webcache` | Besuchte Seiten und im Datei-Explorer geöffnete lokale Dateien, heruntergeladene Dateien und ihre Herkunft, Cookies, zwischengespeicherte Dateien mit ihren HTTP-Headern | Ein Verlaufseintrag ist eine URL mit ihrem letzten Besuch, nicht jeder einzelne Besuch; gelöschte Einträge werden nicht wiederhergestellt; einer „dirty“ Datenbank fehlen ihre neuesten Änderungen |
 | [IIS-W3C- und HTTPERR-Protokolle](../commands/execution.md#parse-file-iis) | `parse-file iis` | Webanfragen, Statuscodes, HTTP.sys-Fehler und optionale Sigma-Treffer | HTTP.sys kann Anfragen abweisen, bevor sie IIS erreichen. Ein Treffer allein belegt keinen erfolgreichen Angriff. |
+| [Zugriffsprotokolle von Apache, Nginx und Tomcat](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | Webanfragen mit ihren UTC-Zeiten und protokollierten Offsets, Statuscodes, Benutzer, User-Agents und optionale Sigma-Treffer | Keine Anfrageinhalte; der Client kann ein Proxy sein; ein Treffer allein belegt keinen erfolgreichen Angriff |
 | Windows-Search-Index | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 und neuer) | Jede Datei, jeder Ordner, jede E-Mail und jede Webseite, die der Indexer gelesen hat, mit Pfad, Größe, Besitzer, Dateizeiten, dem Zeitpunkt der Indizierung, Titel, Autor, einem Textauszug und dem Computernamen; seit dem letzten Crawl gelöschte Elemente | Die Zeiten sind Kopien, die der Indexer übernommen hat; der Index zeigt, dass der Indexer ein Element gelesen hat, nicht, dass ein Benutzer es geöffnet hat; einer „dirty“ `Windows.edb` fehlen die Änderungen in ihren Transaktionsprotokollen, und einer ohne ihre `-wal`-Datei gesicherten SQLite-Datenbank fehlen ihre neuesten Änderungen |
 | Webbrowser (Chromium- und Firefox-basiert) | `parse-sqlite browser` | Besuchte Seiten und wie sie aufgerufen wurden, heruntergeladene Dateien und ihre Herkunft, Cookies, in Webformulare eingegebene Werte; wiederhergestellte gelöschte Besuche, Downloads und Formulareinträge | Ein Besuch kann eine Weiterleitung, ein Frame oder eine von einem anderen Programm geöffnete Seite sein; Cookie-Werte von Chromium sind verschlüsselt; gelöschte Einträge sind verloren, sobald der Browser sie mit Nullen überschreibt oder einen Checkpoint ausführt |
 | Windows-Zeitachse (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Anwendungen und Dateien, die ein Benutzer geöffnet hat, wie lange Anwendungen verwendet wurden, Kopier- und Einfügevorgänge und synchronisierter Text der Zwischenablage, je Konto; ausstehende Uploads und wiederhergestellte gelöschte Aktivitäten | Eine Aktivität kann von einem anderen Gerät des Kontos synchronisiert worden sein; nur Anwendungen, die Aktivitäten melden, nennen die Dateien, die sie öffnen; Datensätze laufen nach etwa 30 Tagen ab (7 bei Kopieren und Einfügen) |
@@ -64,7 +65,7 @@
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
-## 264 einzelne Artefakte in 59 Gruppen { #individual-artifacts }
+## 267 einzelne Artefakte in 60 Gruppen { #individual-artifacts }
 
 Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
 

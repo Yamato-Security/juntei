@@ -26,8 +26,8 @@ use std::{
 };
 use walkdir::WalkDir;
 
-pub(super) const REQUEST_ID: &str = "JunteiKeptRow";
-pub(super) const LOG_SCOPE: &str = "IISLogScope";
+pub(crate) const REQUEST_ID: &str = "JunteiKeptRow";
+pub(crate) const LOG_SCOPE: &str = "IISLogScope";
 const PATH_CHANGE_RULE: &str = "ffcfa544-e915-426e-8b4d-66af80b131f3";
 
 /// Keep the recorded W3C fields intact. The built-in correlation needs an
@@ -74,9 +74,12 @@ pub(super) fn log_scope(
     ))?))
 }
 
-pub(super) struct Detection {
+pub(crate) struct Detection {
     pub source: String,
     pub level: String,
+    /// The one access log server (`apache`, `nginx` or `tomcat`) the rule's logsource names.
+    /// IIS scans never set it.
+    pub server: Option<String>,
     /// Whether a match is an alert by itself. A rule that correlations refer to is not, unless
     /// one of them sets `generate: true`.
     pub standalone: bool,
@@ -92,7 +95,7 @@ pub(super) struct Detection {
 /// Report only matches of base rules referenced by active custom correlations. Count
 /// each base-rule hit once even if several correlations refer to that rule.
 #[derive(Default)]
-pub(super) struct HttpErrorExclusions {
+pub(crate) struct HttpErrorExclusions {
     matches: u64,
     suppressed: u64,
 }
@@ -121,7 +124,7 @@ impl HttpErrorExclusions {
     }
 }
 
-pub(super) struct Correlation {
+pub(crate) struct Correlation {
     pub rule: SigmaCorrelationRule,
     pub source: String,
     /// Base rule indices in the correlation's declared order.
@@ -129,10 +132,68 @@ pub(super) struct Correlation {
 }
 
 #[derive(Default)]
-pub(super) struct RuleSet {
+pub(crate) struct RuleSet {
     detections: Vec<Detection>,
     pub correlations: Vec<Correlation>,
     engine: CorrelationEngine,
+    /// The IDs, names and titles of bundled rules whose logsource is for other logs.
+    skipped: HashSet<String>,
+    /// The shared rule path includes a web rule for the other auto-parse task.
+    other_web_rules: bool,
+}
+
+/// The logs a scan reads, which decide the webserver rules that apply.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Logs {
+    /// IIS W3C and HTTPERR logs: rules without a service, or for `iis`.
+    Iis,
+    /// Apache, Nginx and Tomcat access logs: rules without a service, or for one of these
+    /// servers. IIS-only rules are never applied.
+    Access,
+}
+
+/// The servers whose access logs `parse-file web-access-logs` reads, as a Sigma logsource
+/// names them.
+pub(crate) const ACCESS_SERVERS: [&str; 3] = ["apache", "nginx", "tomcat"];
+
+impl Logs {
+    /// Whether a rule with this logsource applies, and the one server it is limited to.
+    fn applies(self, log: &Value) -> Option<Option<String>> {
+        if log["category"].as_str() != Some("webserver") {
+            return None;
+        }
+        let service = log["service"].as_str().map(str::to_ascii_lowercase);
+        let product = log["product"].as_str().map(str::to_ascii_lowercase);
+        match self {
+            Logs::Iis => (service.as_deref().is_none_or(|v| v == "iis")
+                && product
+                    .as_deref()
+                    .is_none_or(|v| matches!(v, "windows" | "iis")))
+            .then_some(None),
+            Logs::Access => {
+                let mut server: Option<String> = None;
+                for name in [service, product.filter(|p| p != "windows")]
+                    .into_iter()
+                    .flatten()
+                {
+                    if !ACCESS_SERVERS.contains(&name.as_str())
+                        || server.as_ref().is_some_and(|s| *s != name)
+                    {
+                        return None;
+                    }
+                    server = Some(name);
+                }
+                Some(server)
+            }
+        }
+    }
+
+    fn rules(self) -> &'static str {
+        match self {
+            Logs::Iis => "IIS webserver rules",
+            Logs::Access => "Apache, Nginx or Tomcat webserver rules",
+        }
+    }
 }
 
 impl RuleSet {
@@ -353,13 +414,14 @@ struct Pending {
     bundled: bool,
 }
 
-pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
+pub(crate) fn load(extra: Option<&Path>, logs: Logs, auto: bool) -> Result<RuleSet> {
     let mut rules = RuleSet::default();
     let mut pending = Vec::new();
     let mut ids = HashSet::new();
     // The shared IIS rules of Kumade and Juntei. A correlation file holds the correlation
     // and the base rules only it uses. Every other file holds exactly one rule.
     for file in iis_sigma_rules::RULES {
+        let skipped = rules.skipped.len();
         let count = add(
             file.yaml,
             file.source,
@@ -367,9 +429,12 @@ pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
             &mut rules,
             &mut pending,
             true,
+            logs,
         )?;
+        // An access log scan leaves out the IIS-only rules.
+        let other_logs = logs == Logs::Access && count == 0 && rules.skipped.len() > skipped;
         ensure!(
-            file.correlation || count == 1,
+            file.correlation || count == 1 || other_logs,
             "Invalid bundled rule {}",
             file.path
         );
@@ -407,16 +472,19 @@ pub(super) fn load(extra: Option<&Path>) -> Result<RuleSet> {
                 &mut rules,
                 &mut pending,
                 false,
+                logs,
             )?;
         }
     }
     resolve(&mut rules, pending, &mut custom)?;
-    if let Some(path) = extra {
-        ensure!(
-            custom > 0,
-            "No applicable IIS webserver rules in {}",
-            path.display()
-        );
+    // Auto-parse shares a single rule path between both parsers. An Nginx-only ruleset
+    // must not break IIS (or vice versa). Still report a completely unrelated ruleset.
+    if let Some(path) = extra
+        && custom == 0
+    {
+        let message = format!("No applicable {} in {}", logs.rules(), path.display());
+        ensure!(auto && rules.other_web_rules, "{message}");
+        eprintln!("{message}. Using only the bundled rules for this parser.");
     }
     Ok(rules)
 }
@@ -485,6 +553,16 @@ fn resolve(rules: &mut RuleSet, pending: Vec<Pending>, custom: &mut usize) -> Re
     for p in pending {
         let Some(targets) = targets(&bases, &p.rule.correlation.rules).filter(|t| !t.is_empty())
         else {
+            // A bundled correlation over IIS-only rules is left out with them.
+            if p.bundled
+                && p.rule
+                    .correlation
+                    .rules
+                    .iter()
+                    .any(|r| rules.skipped.contains(r))
+            {
+                continue;
+            }
             ensure!(
                 !p.bundled,
                 "Bundled correlation {:?} has an unknown or ambiguous base rule",
@@ -554,7 +632,7 @@ fn resolve(rules: &mut RuleSet, pending: Vec<Pending>, custom: &mut usize) -> Re
 }
 
 /// The part of a matched event that its correlations read.
-pub(super) fn correlation_event(detection: &Detection, event: &Event) -> Event {
+pub(crate) fn correlation_event(detection: &Detection, event: &Event) -> Event {
     let mut kept = Event::new();
     for field in &detection.correlation_fields {
         if let Some(value) = event.get(field) {
@@ -571,6 +649,7 @@ fn add(
     rules: &mut RuleSet,
     pending: &mut Vec<Pending>,
     bundled: bool,
+    logs: Logs,
 ) -> Result<usize> {
     let mut count = 0;
     for doc in serde_yaml_ng::Deserializer::from_str(data) {
@@ -604,17 +683,22 @@ fn add(
             });
             continue;
         }
-        let log = &doc["logsource"];
-        if log["category"].as_str() != Some("webserver")
-            || log["service"]
-                .as_str()
-                .is_some_and(|v| !v.eq_ignore_ascii_case("iis"))
-            || log["product"]
-                .as_str()
-                .is_some_and(|v| !matches!(v.to_ascii_lowercase().as_str(), "windows" | "iis"))
-        {
+        let Some(server) = logs.applies(&doc["logsource"]) else {
+            if bundled {
+                for key in ["id", "name", "title"] {
+                    if let Some(label) = doc[key].as_str() {
+                        rules.skipped.insert(label.to_owned());
+                    }
+                }
+            } else {
+                let other = match logs {
+                    Logs::Iis => Logs::Access,
+                    Logs::Access => Logs::Iis,
+                };
+                rules.other_web_rules |= other.applies(&doc["logsource"]).is_some();
+            }
             continue;
-        }
+        };
         // In an access log a Sigma keyword searches the raw record. Keep field-based
         // selectors (including their modifiers) unchanged.
         if let Some(selections) = doc["detection"].as_mapping_mut() {
@@ -651,6 +735,7 @@ fn add(
             .add_base_rule(rules.detections.len().to_string(), rule);
         rules.detections.push(Detection {
             level,
+            server,
             source: source.to_owned(),
             standalone: true,
             correlation_fields: Vec::new(),
@@ -680,7 +765,7 @@ fn every_bundled_iis_rule_is_loaded_once() -> Result<()> {
             );
         }
     }
-    let rules = load(None)?;
+    let rules = load(None, Logs::Iis, false)?;
     let registered: BTreeSet<_> = rules
         .detections()
         .into_iter()
@@ -707,4 +792,83 @@ fn shipped_rule_licenses_match_the_rule_crate() {
             license.path
         );
     }
+}
+
+// An access log scan loads exactly the bundled webserver rules without a service (none of the
+// bundled rules names Apache, Nginx or Tomcat), and leaves out every IIS-only rule and the
+// correlations over them.
+#[test]
+fn access_log_scans_load_the_bundled_rules_without_a_service() -> Result<()> {
+    let mut expected = BTreeSet::new();
+    let mut correlations = BTreeSet::new();
+    for file in iis_sigma_rules::RULES {
+        let docs: Vec<Value> = serde_yaml_ng::Deserializer::from_str(file.yaml)
+            .map(Value::deserialize)
+            .collect::<Result<_, _>>()?;
+        let bases_apply = docs
+            .iter()
+            .filter(|d| d.get("correlation").is_none())
+            .all(|d| d["logsource"]["service"].is_null());
+        for doc in &docs {
+            let id = doc["id"].as_str().unwrap().to_owned();
+            if doc.get("correlation").is_some() {
+                if bases_apply {
+                    correlations.insert(id);
+                }
+            } else if doc["logsource"]["service"].is_null() {
+                expected.insert(id);
+            }
+        }
+    }
+    let rules = load(None, Logs::Access, false)?;
+    let loaded: BTreeSet<_> = rules
+        .detections()
+        .into_iter()
+        .filter_map(|(rule, d)| {
+            assert!(d.server.is_none());
+            rule.id.clone()
+        })
+        .collect();
+    assert_eq!(loaded, expected);
+    let loaded: BTreeSet<_> = rules
+        .correlations
+        .iter()
+        .filter_map(|c| c.rule.id.clone())
+        .collect();
+    assert_eq!(loaded, correlations);
+    // 18 standalone rules, and the IIS2Bleed correlation with its two base rules.
+    assert_eq!((expected.len(), correlations.len()), (20, 1));
+    assert_eq!(rules.len(), 21);
+    Ok(())
+}
+
+#[test]
+fn access_log_rules_name_at_most_one_server() {
+    let log = |yaml: &str| serde_yaml_ng::from_str::<Value>(yaml).unwrap();
+    let access = |yaml: &str| Logs::Access.applies(&log(yaml));
+    assert_eq!(access("category: webserver"), Some(None));
+    assert_eq!(
+        access("{category: webserver, service: Apache}"),
+        Some(Some("apache".into()))
+    );
+    assert_eq!(
+        access("{category: webserver, product: windows, service: nginx}"),
+        Some(Some("nginx".into()))
+    );
+    assert_eq!(
+        access("{category: webserver, product: tomcat, service: tomcat}"),
+        Some(Some("tomcat".into()))
+    );
+    assert_eq!(access("{category: webserver, service: iis}"), None);
+    assert_eq!(
+        access("{category: webserver, product: nginx, service: apache}"),
+        None
+    );
+    assert_eq!(access("{category: webserver, product: linux}"), None);
+    assert_eq!(access("{category: proxy}"), None);
+    // IIS scans keep their logsource filter.
+    let iis = |yaml: &str| Logs::Iis.applies(&log(yaml));
+    assert_eq!(iis("{category: webserver, service: IIS}"), Some(None));
+    assert_eq!(iis("{category: webserver, product: windows}"), Some(None));
+    assert_eq!(iis("{category: webserver, service: apache}"), None);
 }

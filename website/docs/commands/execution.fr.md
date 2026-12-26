@@ -1,7 +1,7 @@
 # Commandes de fichiers { #file-commands }
 
 `parse-file` traite les fichiers propres à certains artefacts : Prefetch, raccourcis, Jump Lists, cache d'URL de CryptoAPI, historique des détections, journaux et quarantaine
-Defender, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, fichiers de tâches du Planificateur de tâches, journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect, et historiques des shells Unix et des invites de Python et de Node.js. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
+Defender, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, fichiers de tâches du Planificateur de tâches, journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect, journaux d'accès d'IIS, d'Apache, de Nginx et de Tomcat, et historiques des shells Unix et des invites de Python et de Node.js. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
 disposition binaire différente. Les deux relèvent de la même commande d'artefact.
 
 Windows 11 22H2+ · [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -33,6 +33,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
@@ -252,6 +253,8 @@ D’autres règles signalent les accès à des chemins sensibles, la navigation 
 La règle CVE-2026-105519 combine `cs-uri-stem` et `cs-uri-query` pour détecter une traversée de répertoires à la jonction du chemin et de la chaîne de requête. Elle signale aussi les tentatives qui entraînent une erreur du serveur. Une réponse `200` ne suffit pas à prouver un contournement des contrôles d’accès.
 
 Juntei ignore le trafic IIS identifiable comme FTP, SMTP ou NNTP. Un serveur très sollicité pouvant journaliser des millions de requêtes, [`super-timeline`](super-timeline.md) n’ajoute par défaut que les alertes Sigma ; `--include-iis-requests` ajoute toutes les requêtes.
+
+Pour Apache, Nginx et Tomcat, utilisez [`parse-file web-access-logs`](#parse-file-web-access-logs), qui écrit les mêmes colonnes de requête et applique les règles qui ne sont pas réservées à IIS.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -694,3 +697,53 @@ les mêmes colonnes et y ajoutent la dernière heure d'exécution (heure locale)
 n'enregistrent pas de compte. Les heures restent telles qu'elles sont écrites, avec leur référence horaire. Le résumé
 liste les commandes qu'exécutent les tâches situées hors de `\Microsoft\`. Voir
 [Fichiers des tâches planifiées](../artifacts/scheduled-tasks.md).
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+Un enregistrement par requête aux formats Common Log Format et Combined Log Format, avec ou sans hôte virtuel et
+champs supplémentaires, non compressé ou compressé avec gzip, dans les colonnes de requête de `parse-file iis` :
+l'heure en UTC avec le décalage journalisé, le client, la requête découpée en méthode, chemin et chaîne de requête, le
+statut, la taille, l'utilisateur, l'agent utilisateur et le référent. Les séquences d'échappement sont décodées et
+`Raw` conserve la ligne telle qu'elle a été journalisée. Les lignes qui ne sont pas des lignes de journal d'accès
+conservent leur enregistrement, avec la raison dans `Problems`. L'entrée par répertoire reconnaît les journaux à leur
+contenu. `--sigma` analyse les requêtes avec les 21 règles webserver fournies qui ne sont pas réservées à IIS. Voir
+[Journaux d'accès web](../artifacts/web-access-logs.md).

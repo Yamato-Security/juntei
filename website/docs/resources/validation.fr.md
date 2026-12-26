@@ -345,6 +345,30 @@ sans s'arrêter. Juntei lit le champ que la spécification appelle la taille du 
 de déclencheurs, comme Windows l'écrit et comme plaso le lit. Aucun autre fichier `.job` public sous une licence
 compatible n'a été trouvé (le DFIR Artifact Museum ne contient que du XML de tâches).
 
+## Journaux d'accès des serveurs web { #web-server-access-logs }
+
+`parse-file web-access-logs` lit lui-même les journaux, en suivant les formats documentés du module mod_log_config
+d'Apache httpd, du module de journalisation de Nginx et de l'AccessLogValve de Tomcat. Les journaux de test sont le
+journal de test Apache de plaso, un journal Nginx du DFIR Artifact Museum, des journaux écrits pour les tests par Apache
+httpd 2.4.71, Nginx 1.30.6 et Apache Tomcat 10.1.63 (dix journaux aux formats common et combined, `vhost_common`
+d'Apache, `vhost_combined` de Debian, `main` de Nginx et formats avec des champs supplémentaires) avec les mêmes 29
+requêtes, dont des attaques et les séquences d'échappement qu'écrit chaque serveur, et des fichiers synthétiques avec
+des variantes rares, des lignes endommagées, des copies issues de la rotation et compressées avec gzip, et des fichiers
+qui ne sont pas des journaux d'accès.
+
+Une lecture indépendante, écrite en Python pour la comparaison, analyse chaque ligne avec des expressions régulières
+construites à partir des formats documentés et décode les séquences d'échappement selon les règles de chaque serveur,
+tirées de son code source. Sur les 23 journaux d'accès, soit 391 lignes, elle trouve les mêmes 11 lignes qui ne sont
+pas des lignes de journal d'accès et les mêmes 18 valeurs dans chacune des 380 autres lignes (6 840 valeurs), et la
+sortie CSV contient les mêmes valeurs que la sortie JSONL (9 384 cellules). Le journal de test Apache de plaso donne
+les 14 entrées et les valeurs qu'attendent les tests de plaso ; Juntei conserve aussi la ligne 8, que plaso ignore avec
+un avertissement, et décode le `\"` que plaso laisse tel quel.
+
+Pour l'analyse Sigma, les requêtes de chaque fichier ont été écrites dans un journal IIS W3C avec les mêmes champs et
+analysées avec `parse-file iis --sigma`. Les 20 règles de détection fournies qui s'appliquent aux deux ont donné les
+mêmes 148 alertes sur les mêmes 362 requêtes. Sur 3 000 copies des fichiers de test dont des octets aléatoires ont
+été modifiés, insérés ou coupés, Juntei a lu chaque fichier sans s'arrêter.
+
 ## Artefacts issus du Registre { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) est comparé à

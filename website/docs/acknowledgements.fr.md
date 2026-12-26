@@ -96,6 +96,10 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   de Microsoft a servi de référence pour les fichiers `.job` du Planificateur de tâches 1.0, avec le parseur `winjob`
   de **Plaso** comme seconde référence ; le fichier de test `wintask.job` de Plaso figure dans les tests de Juntei.
+- La documentation et le code source d'**Apache httpd**, de **Nginx** et d'**Apache Tomcat** ont servi de référence
+  pour les journaux d'accès des serveurs web, avec le parseur de journaux d'accès Apache de **Plaso** comme lecture
+  indépendante ; le fichier de test `apache_access.log` de Plaso et un journal Nginx du DFIR Artifact Museum figurent
+  dans les tests de Juntei.
 - **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` de la Corbeille, avec la
   documentation **dtformats** de libyal sur ce format.
 - **DLEAPP** d'Alexis Brignoni a fourni des journaux de laboratoire AnyDesk avec leurs résultats attendus, ainsi que des

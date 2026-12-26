@@ -56,6 +56,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, log RustDesk, `log.txt` milik Atera, `user.config` milik ScreenConnect | [Log alat akses jarak jauh](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML tugas hasil ekspor | [Berkas Tugas Terjadwal](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Riwayat shell Unix dan REPL](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt`, beserta salinan rotasi atau gzip-nya | [Log akses web](../artifacts/web-access-logs.md) |
 
 ## [Perintah NTFS](filesystem.md) { #ntfs-commands }
 

@@ -87,6 +87,7 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 - Парсер транскриптів PowerShell у **Plaso** та його англійські й німецькі тестові транскрипти разом із вихідним кодом PowerShell, який їх записує, слугували еталоном для транскриптів PowerShell.
 - Парсери історії bash, zsh і fish у **Plaso** та їхні тестові файли разом із вихідним кодом bash, zsh, fish, ksh93, CPython, libedit і Node.js, які їх записують і читають, слугували еталоном для історій оболонок.
 - Схема Task Scheduler від Microsoft слугувала еталоном для файлів запланованих завдань; DFIR Artifact Museum надав публічні файли завдань із Windows 10 і Windows Server 2022. Формат файлу .JOB з [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) від Microsoft слугував еталоном для файлів `.job` Планувальника завдань 1.0, а парсер `winjob` у **Plaso** — другим еталоном; тестовий файл Plaso `wintask.job` входить до тестів Juntei.
+- Документація та вихідний код **Apache httpd**, **Nginx** і **Apache Tomcat** слугували еталоном для журналів доступу вебсерверів, а парсер журналів доступу Apache у **Plaso** — незалежним прочитанням; тестовий файл Plaso `apache_access.log` і журнал Nginx із DFIR Artifact Museum входять до тестів Juntei.
 - **rifiuti2** Абеля Чеунга разом з документацією цього формату в **dtformats** від libyal слугував
   еталоном для файлів `$I` кошика.
 - **DLEAPP** Алексіса Бріньоні надав лабораторні журнали AnyDesk з очікуваними результатами, а також

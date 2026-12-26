@@ -14,7 +14,7 @@ die <em>keine</em> Ereignisprotokolle sind. Er wandelt gesicherte Beweise in ein
 um und bewahrt dabei den Kontext, den Ermittelnde benötigen, um Fehlschlüsse zu vermeiden.
 </p>
 
-[**264 einzelne Artefakte in 59 Gruppen**](overview/supported-evidence.md#individual-artifacts)
+[**267 einzelne Artefakte in 60 Gruppen**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [Hier beginnen :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

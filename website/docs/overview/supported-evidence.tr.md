@@ -1,6 +1,6 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
-[**59 ailede 264 ayrı adli bilişim artefaktı**](#individual-artifacts)
+[**60 ailede 267 ayrı adli bilişim artefaktı**](#individual-artifacts)
 
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 | Kullanıcı Erişim Günlüğü (UAL) | `parse-ese ual` | Bir Windows Server'ın rollerini (dosya paylaşımları, Active Directory, DHCP, IIS) hangi istemci adreslerinin ve hesapların hangi günlerde kullandığı | İstekler tek tek kaydedilmez, gün başına sayılır; adres bir NAT veya proxy olabilir; kirli bir `Current.mdb` dosyasında en yeni değişiklikler eksiktir |
 | Internet Explorer ve eski Edge (WebCache) | `parse-ese webcache` | Ziyaret edilen sayfalar ve Dosya Gezgini'nde açılan yerel dosyalar, indirilen dosyalar ve nereden indirildikleri, çerezler, HTTP üst bilgileriyle birlikte önbelleğe alınan dosyalar | Bir geçmiş girdisi her ziyareti değil, son ziyaretiyle birlikte bir URL'yi gösterir; silinmiş girdiler kurtarılmaz; kirli bir veritabanında en yeni değişiklikler eksiktir |
 | [IIS W3C ve HTTPERR günlükleri](../commands/execution.md#parse-file-iis) | `parse-file iis` | Web istekleri, durum kodları, HTTP.sys hataları ve isteğe bağlı Sigma eşleşmeleri | HTTP.sys bir isteği IIS’e ulaşmadan reddedebilir. Tek başına eşleşme saldırının başarılı olduğunu kanıtlamaz. |
+| [Apache, Nginx ve Tomcat erişim günlükleri](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | UTC zamanları ve kaydedilen ofsetleriyle web istekleri, durum kodları, kullanıcılar, kullanıcı aracıları ve isteğe bağlı Sigma eşleşmeleri | İstek gövdeleri yoktur; istemci bir proxy olabilir; tek başına eşleşme saldırının başarılı olduğunu kanıtlamaz |
 | Windows Search dizini | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 ve sonrası) | Dizin oluşturucunun okuduğu her dosya, klasör, e-posta ve web sayfası; yolu, boyutu, sahibi, dosya zamanları, dizine eklendiği zaman, başlığı, yazarı, bir metin alıntısı ve bilgisayar adıyla birlikte; son taramadan bu yana silinen öğeler | Zamanlar dizin oluşturucunun aldığı kopyalardır; dizin, bir öğeyi dizin oluşturucunun okuduğunu gösterir, bir kullanıcının açtığını değil; kirli bir `Windows.edb` dosyasında işlem günlüklerindeki değişiklikler eksiktir, `-wal` dosyası olmadan toplanan bir SQLite veritabanında da en yeni değişiklikler eksiktir |
 | Web tarayıcıları (Chromium ve Firefox tabanlı) | `parse-sqlite browser` | Ziyaret edilen sayfalar ve bunlara nasıl gelindiği, indirilen dosyalar ve nereden indirildikleri, çerezler, web formlarına yazılan değerler; silinmiş ziyaretler, indirmeler ve form girdileri kurtarılır | Bir ziyaret bir yönlendirme, bir çerçeve veya başka bir programın açtığı bir sayfa olabilir; Chromium çerez değerleri şifrelidir; tarayıcı silinmiş girdileri sıfırladığında veya bir denetim noktası (checkpoint) uyguladığında bu girdiler kaybolur |
 | Windows Zaman Çizelgesi (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Bir kullanıcının açtığı uygulamalar ve dosyalar, uygulamaların ne kadar süre kullanıldığı, kopyalama ve yapıştırmalar ile eşitlenen pano metni, hesap başına; bekleyen yüklemeler ve silinmiş etkinlikler kurtarılır | Bir etkinlik hesabın başka bir cihazından eşitlenmiş olabilir; açtıkları dosyaları yalnızca etkinlik bildiren uygulamalar adlandırır; kayıtların süresi yaklaşık 30 gün sonra dolar (kopyalama ve yapıştırmalar için 7 gün) |
@@ -64,7 +65,7 @@
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | İlgili dosyanın bulunmaması eksik toplama veya önbelleğin yenilenmesinden kaynaklanabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
-## 59 ailede 264 ayrı adli bilişim artefaktı { #individual-artifacts }
+## 60 ailede 267 ayrı adli bilişim artefaktı { #individual-artifacts }
 
 Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
 

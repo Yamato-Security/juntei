@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
-[**264 أثرًا رقميًا ضمن 59 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**267 أثرًا رقميًا ضمن 60 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
@@ -211,6 +211,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - [سجل PowerShell](../artifacts/powershell-history.md)، [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md)، [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [سجلات IIS W3C وHTTPERR](execution.md#parse-file-iis)
+- [سجلات الوصول إلى الويب](../artifacts/web-access-logs.md) (Apache وNginx وTomcat)
 - [سجلات حماية Defender](../artifacts/defender-logs.md)
 - [توافق التطبيقات](../artifacts/appcompat.md)، [FeatureUsage وRecentApps والعناصر المثبتة على شريط المهام](../artifacts/featureusage.md)، [سجل التطبيقات](../artifacts/app-history.md)
 - [قوائم العناصر المستخدمة مؤخرًا (MRU)](../artifacts/mru.md)، [Microsoft Office](../artifacts/office.md)، [إعدادات الأمان](../artifacts/security-settings.md)
@@ -327,7 +328,10 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
 │   │   ├── SRUM-NetworkUsages.csv
-│   │   └── SRUM-PushNotifications.csv
+│   │   ├── SRUM-PushNotifications.csv
+│   │   ├── WebAccessLogs-Requests.csv
+│   │   ├── WebAccessLogs-SigmaAlerts.csv
+│   │   └── WebAccessLogs-logs.txt
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
@@ -421,7 +425,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `FileAndFolderOpening` | Jump Lists، واختصارات LNK، وMicrosoft Office، وقوائم MRU، ومربعات حوار الفتح والحفظ باسم، وRecentDocs، وShellBags |
 | `FileExistence` | Amcache، سلة المحذوفات، ShimCache، فهرس Windows Search |
 | `FileSystem` | `$Boot`، `$I30`، `$LogFile`، `$MFT`، `$Secure:$SDS`، دفتر يومية USN |
-| `NetworkActivity` | ذاكرة التخزين المؤقت لعناوين URL في CryptoAPI (تنزيلات `certutil -urlcache`، وقوائم CRL، واستجابات OCSP)؛ وملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية |
+| `NetworkActivity` | ذاكرة التخزين المؤقت لعناوين URL في CryptoAPI (تنزيلات `certutil -urlcache`، وقوائم CRL، واستجابات OCSP)؛ وملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية؛ وسجلات الوصول في Apache وNginx وTomcat مع تنبيهات Sigma الخاصة بها |
 | `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال |
 | `Persistence` | تكوين الإقلاع (BCD)، والتشغيل التلقائي عبر سجل Windows، والخدمات، وTaskCache، وملفات المهام المجدولة (`Windows\System32\Tasks` و`Windows\Tasks\*.job`) |
 | `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist، والمخطط الزمني لـ Windows ‏(`ActivitiesCache.db`) |
@@ -445,6 +449,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `I30.csv`، `MFT.csv`، `UsnJournal.csv`، `Boot.csv`، `SecureSDS.csv`، `Registry-Networks.csv`، `Registry-Persistence.csv`، `Registry-Services.csv`، `Registry-TaskCache.csv`، `Registry-BCD.csv`،
 `PCA.csv`،
 `CryptnetUrlCache.csv`،
+`WebAccessLogs-Requests.csv`، `WebAccessLogs-SigmaAlerts.csv`،
 `ShellHistory.csv`،
 `ScheduledTasks.csv`،
 `Registry-SecuritySettings.csv`،
@@ -625,8 +630,8 @@ Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
-IIS Sigma:
-      --sigma               Scan IIS requests with the bundled webserver Sigma rules
+Web Server Sigma:
+      --sigma               Scan IIS, Apache, Nginx and Tomcat requests with the bundled webserver Sigma rules
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:

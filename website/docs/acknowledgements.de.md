@@ -95,6 +95,10 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   von Microsoft diente als Referenz für die `.job`-Dateien der Aufgabenplanung 1.0, mit dem Parser `winjob` von
   **Plaso** als zweiter Referenz; die Testdatei `wintask.job` von Plaso ist in den Tests von Juntei enthalten.
+- Die Dokumentation und der Quellcode von **Apache httpd**, **Nginx** und **Apache Tomcat** dienten als Referenz für
+  die Zugriffsprotokolle von Webservern, mit dem Parser für Apache-Zugriffsprotokolle von **Plaso** als unabhängiger
+  Lesart; die Testdatei `apache_access.log` von Plaso und ein Nginx-Protokoll aus dem DFIR Artifact Museum sind in den
+  Tests von Juntei enthalten.
 - **rifiuti2** von Abel Cheung diente als Referenz für die `$I`-Dateien des Papierkorbs, ergänzt durch die
   **dtformats**-Dokumentation von libyal zu diesem Format.
 - **DLEAPP** von Alexis Brignoni lieferte AnyDesk-Laborprotokolle mit den erwarteten Ergebnissen sowie gemessene

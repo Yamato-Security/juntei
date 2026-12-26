@@ -92,6 +92,9 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   ของ Microsoft เป็นข้อมูลอ้างอิงสำหรับไฟล์ `.job` ของ Task Scheduler 1.0 โดยมีพาร์เซอร์ `winjob` ของ **Plaso**
   เป็นข้อมูลอ้างอิงที่สอง และไฟล์ทดสอบ `wintask.job` ของ Plaso อยู่ในการทดสอบของ Juntei
+- เอกสารและซอร์สโค้ดของ **Apache httpd**, **Nginx** และ **Apache Tomcat** เป็นข้อมูลอ้างอิงสำหรับล็อกการเข้าถึง
+  ของเว็บเซิร์ฟเวอร์ โดยมีพาร์เซอร์ล็อกการเข้าถึง Apache ของ **Plaso** เป็นการอ่านแยกต่างหาก ไฟล์ทดสอบ
+  `apache_access.log` ของ Plaso และล็อก Nginx จาก DFIR Artifact Museum อยู่ในการทดสอบของ Juntei
 - **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` ของถังรีไซเคิล ร่วมกับเอกสาร
   **dtformats** ของ libyal ที่อธิบายรูปแบบนี้
 - **DLEAPP** ของ Alexis Brignoni ให้ล็อกจากแล็บของ AnyDesk พร้อมผลลัพธ์ที่คาดหวัง และข้อมูลการเข้ารหัสอักขระ

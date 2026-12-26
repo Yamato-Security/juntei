@@ -89,6 +89,9 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   .JOB 파일 형식은 작업 스케줄러 1.0 `.job` 파일의 참고 자료가 되었고, **Plaso**의 `winjob` 파서가 두 번째
   참고 자료가 되었습니다. Plaso의 `wintask.job` 테스트 파일은 Juntei의 테스트에 포함되어 있습니다.
+- **Apache httpd**, **Nginx**, **Apache Tomcat**의 문서와 소스 코드는 웹 서버 액세스 로그의 참고 자료가
+  되었으며, **Plaso**의 Apache 액세스 로그 파서는 독립적인 판독 결과를 제공했습니다. Plaso의
+  `apache_access.log` 테스트 파일과 DFIR Artifact Museum의 Nginx 로그는 Juntei의 테스트에 포함되어 있습니다.
 - Abel Cheung의 **rifiuti2**는 휴지통 `$I` 파일의 참고 자료가 되었으며, libyal의 **dtformats**
   문서가 그 형식을 설명합니다.
 - Alexis Brignoni의 **DLEAPP**는 예상 결과가 포함된 AnyDesk 실습 로그와 인코딩 및 시계의 측정 결과를

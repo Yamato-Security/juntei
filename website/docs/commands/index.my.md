@@ -60,6 +60,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk log များ, Atera ၏ `log.txt`, ScreenConnect ၏ `user.config` | [အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, export လုပ်ထားသော task XML | [Scheduled task ဖိုင်များ](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` နှင့် ၎င်းတို့၏ rotate လုပ်ထားသော သို့မဟုတ် gzip မိတ္တူများ | [ဝဘ် ဝင်ရောက်မှု မှတ်တမ်းများ](../artifacts/web-access-logs.md) |
 
 ## [NTFS ညွှန်ကြားချက်များ](filesystem.md) { #ntfs-commands }
 

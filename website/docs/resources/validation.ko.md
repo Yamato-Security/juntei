@@ -313,6 +313,27 @@ Windows 7 테스트 파일 `wintask.job`과 `.job` 내용을 담은 합성 파�
 Juntei는 Windows가 기록하고 plaso가 읽는 방식대로 트리거 수로 읽습니다. 호환되는 라이선스로 공개된 다른 `.job`
 파일은 찾지 못했습니다(DFIR Artifact Museum에는 작업 XML만 있습니다).
 
+## 웹 서버 액세스 로그 { #web-server-access-logs }
+
+`parse-file web-access-logs`는 Apache httpd의 mod_log_config, Nginx의 로그 모듈, Tomcat의 AccessLogValve에
+문서화된 형식에 따라 로그를 직접 읽습니다. 테스트 로그는 plaso의 Apache 테스트 로그, DFIR Artifact Museum의
+Nginx 로그, Apache httpd 2.4.71, Nginx 1.30.6, Apache Tomcat 10.1.63이 테스트를 위해 기록한 로그(common
+및 combined 형식, Apache의 `vhost_common`, Debian의 `vhost_combined`, Nginx의 `main`, 추가 필드가 있는 형식으로 된
+로그 10개),
+그리고 합성 파일입니다. 서버가 기록한 로그에는 공격과 각 서버가 기록하는 이스케이프를 포함한 같은 요청 29개가 들어
+있습니다. 합성 파일은 드문 변형, 손상된 행, 순환되었거나 gzip으로 압축된 사본, 액세스 로그가 아닌 파일을 다룹니다.
+
+비교를 위해 Python으로 따로 작성한 독립적인 판독기는 문서화된 형식으로 만든 정규식으로 각 행을 대조하고, 각 서버의
+소스 코드에서 가져온 이스케이프 규칙으로 디코딩합니다. 액세스 로그 23개(391행)에서 이 판독기는 액세스 로그 행이
+아닌 같은 11개 행을 찾아내고, 나머지 380개 행 각각에서 같은 값 18개(총 6,840개)를 얻으며, CSV 출력에는 JSONL과
+같은 값이 들어 있습니다(셀 9,384개). plaso의 Apache 테스트 로그에서는 plaso의 테스트가 예상하는 엔트리 14개와 그
+값을 얻습니다. Juntei는 plaso가 경고와 함께 건너뛰는 8번째 행도 유지하며, plaso가 그대로 두는 `\"`를 디코딩합니다.
+
+Sigma 검사의 경우, 각 파일의 요청을 같은 필드를 가진 IIS W3C 로그로 기록한 뒤 `parse-file iis --sigma`로
+검사했습니다. 두 로그에 모두 적용되는 내장 탐지 규칙 20개는 같은 요청 362개에서 같은 경보 148개를 생성했습니다.
+테스트 파일의 바이트를 무작위로 바꾸거나 삽입하거나 잘라 낸 사본 3,000개에서 Juntei는 모든 파일을 멈추지 않고
+읽었습니다.
+
 ## 레지스트리 기반 아티팩트 { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)는 할당된 키, 값, 더티 하이브

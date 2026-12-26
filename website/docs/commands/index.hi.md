@@ -56,6 +56,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk के logs, Atera का `log.txt`, ScreenConnect का `user.config` | [रिमोट एक्सेस टूल लॉग](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, export किया गया task XML | [शेड्यूल्ड टास्क फ़ाइलें](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix शेल और REPL इतिहास](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` और उनकी rotated या gzip copies | [वेब एक्सेस लॉग](../artifacts/web-access-logs.md) |
 
 ## [NTFS कमांड](filesystem.md) { #ntfs-commands }
 

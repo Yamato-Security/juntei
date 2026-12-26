@@ -1,6 +1,6 @@
 # ファイルコマンド { #file-commands }
 
-`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、Jump Lists、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、タスク スケジューラのタスク ファイル、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ、および Unix シェルと、Python と Node.js のプロンプトの履歴) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
+`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、Jump Lists、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、タスク スケジューラのタスク ファイル、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ、IIS、Apache、Nginx、Tomcat のアクセスログ、および Unix シェルと、Python と Node.js のプロンプトの履歴) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
 
 Windows 11 22H2+ · [プログラム互換性アシスタントのログ](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
@@ -31,6 +31,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
@@ -242,6 +243,8 @@ IIS ログから Exchange の ProxyShell に特徴的なルーティング、Exc
 CVE-2026-105519 のルールは、`cs-uri-stem` と `cs-uri-query` を結合し、パスとクエリの境界に現れるトラバーサルのパターンを検知します。サーバーがエラーを返した試行も検知対象です。`200` 応答だけでは認可の回避に成功したとは判断できません。
 
 Juntei は IIS ログで FTP、SMTP、NNTP と識別できた通信を解析対象から除外します。アクセスの多いサーバーではリクエストが数百万件になることがあるため、[`super-timeline`](super-timeline.md) は既定では Sigma アラートだけを追加します。すべてのリクエストを追加するには `--include-iis-requests` を指定してください。
+
+Apache、Nginx、Tomcat には [`parse-file web-access-logs`](#parse-file-web-access-logs) を使用してください。同じリクエストの列を出力し、IIS 専用ではないルールを実行します。
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -667,3 +670,46 @@ juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 各タスクのアクションごとに 1 つのレコード (アクションのないタスクでは 1 つ) を出力します。各レコードには、コマンドまたは COM ハンドラー、タスクを実行するアカウント、文章で表したトリガー、すべての設定、登録情報が含まれます。タスク スケジューラ 1.0 の `.job` ファイル (`Windows\Tasks\*.job`) も同じ列を埋め、最終実行時刻 (ローカル時刻)、終了コード、状態を加えます。これらのファイルにはアカウントは記録されません。時刻は書かれたままで、どのタイムゾーンを基準にしているかも示します。概要には、`\Microsoft\` 以外のタスクが実行するコマンドが表示されます。[スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) を参照してください。
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+Common Log Format と Combined Log Format のログから、リクエストごとに 1 つのレコードを `parse-file iis` と同じリクエストの列で出力します。仮想ホストや追加フィールドの有無、プレーン テキストか gzip 圧縮かは問いません。列には、UTC の時刻と記録された UTC オフセット、クライアント、メソッド、パス、クエリに分けたリクエスト、ステータス、サイズ、ユーザー、ユーザーエージェント、参照元 (Referer) が含まれます。エスケープはデコードされ、`Raw` には記録されたとおりの行が残ります。アクセスログの行ではない行もレコードとして残り、その理由が `Problems` に示されます。ディレクトリ入力では、ログを内容で識別します。`--sigma` は、IIS 専用ではない 21 個の同梱 Web サーバー ルールでリクエストをスキャンします。[Web アクセスログ](../artifacts/web-access-logs.md) を参照してください。

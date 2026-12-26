@@ -150,6 +150,7 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | Kebijakan audit, keamanan, MuiCache, registry umum | Penulisan terakhir kunci jika ada; nilai/penghitung tanpa waktu tetap dalam masukan asli. |
 | Persistence Hunter | Penulisan kunci dan perubahan terkait. Temuan bukan otomatis instalasi bertanggal atau putusan kompromi. |
 | IIS | Waktu tercatat setiap permintaan yang cocok dengan aturan Sigma, dengan judul aturan sebagai jenis timestamp. Gunakan `--include-iis-requests` untuk menambahkan semua baris dari `IIS-Requests` bersama peringatan. Kecocokan bisa berupa penjajakan atau percobaan yang gagal, jadi periksa status HTTP. |
+| Log akses Apache, Nginx, dan Tomcat | Sama untuk `WebAccessLogs-SigmaAlerts`: setiap kecocokan pada waktu permintaannya, dikonversi ke UTC dari offset yang tercatat. Gunakan `--include-web-requests` untuk menambahkan semua baris dari `WebAccessLogs-Requests`; baris yang bukan baris log akses tidak memiliki waktu dan tidak disertakan. |
 | Hayabusa | Waktu peristiwa/alert dengan aturan, tingkat, kanal, ID dan konteks. Aturan serta korelasi berbeda tidak digabung. |
 
 Ekspor default mempertahankan semua proyeksi waktu, termasuk metadata berulang; hanya waktu FN nama pendek 8.3 yang mengulang waktu nama panjangnya yang ditulis sekali, seperti dijelaskan di atas. Ekspor ini tidak melakukan pengurutan global atau konsolidasi duplikat. Dengan `--sort`, proyeksi duplikat digabung sehingga jumlah barisnya bisa lebih sedikit daripada ekspor tak terurut dari masukan yang sama. Waktu sama dengan makna/sumber berbeda tetap dipertahankan di kedua mode. Identitas duplikat mencakup komputer, sumber, artefak, rekaman, makna waktu dan pemulihan. Hasil gabungan menyimpan `DuplicateCount` dan referensi alternatif terbatas. Sumber berbeda tidak digabung hanya karena jalur/waktu mirip. Tanpa sumber mentah, identitas masukan mencegah penggabungan koleksi berbeda.
@@ -171,11 +172,12 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 Tanggal saja juga memerlukan opsi itu; tengah malam adalah asumsi **presisi harian**, bukan peristiwa teramati. Nama zona dan DST tidak diterima. Nilai hilang/nol/rusak/di luar rentang tidak membuat peristiwa epoch palsu; tanggal 1970 yang sah dipertahankan.
 
-Tiga kategori dikecualikan secara default:
+Empat kategori dikecualikan secara default:
 
 - `--include-collection-times`: metadata berkas LNK/Jump List di sistem koleksi/analisis, ditandai `collection_filesystem` dan dibedakan dari aktivitas endpoint.
 - `--include-interpreted-times`: nilai registry umum QWORD ditafsir sebagai FILETIME dan berlabel `interpreted_value` karena banyak sebenarnya penghitung.
 - `--include-iis-requests`: semua permintaan IIS, termasuk yang memicu peringatan, berlabel `IIS HTTP request`. Server web yang sibuk dapat mencatat jutaan permintaan.
+- `--include-web-requests`: semua permintaan Apache, Nginx, dan Tomcat, termasuk yang memicu peringatan, berlabel `Apache HTTP request`, `Nginx HTTP request`, atau `Tomcat HTTP request` (`Web server HTTP request` bila server tidak diketahui).
 
 ## Keluaran dan lewati catatan { #output-and-skipped-records }
 

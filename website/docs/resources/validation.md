@@ -342,6 +342,30 @@ the specification calls the size of the trigger array as a count of triggers, as
 and plaso reads it. No other public `.job` files under a compatible license were found (the DFIR
 Artifact Museum has task XML only).
 
+## Web server access logs
+
+`parse-file web-access-logs` reads the logs itself, following the documented formats of Apache
+httpd's mod_log_config, Nginx's log module and Tomcat's AccessLogValve. The test logs are plaso's
+Apache test log, an Nginx log from the DFIR Artifact Museum, logs that Apache httpd 2.4.71, Nginx
+1.30.6 and Apache Tomcat 10.1.63 wrote for the tests (ten logs covering the common and combined
+formats, Apache's `vhost_common`, Debian's `vhost_combined`, Nginx's `main` and formats with extra
+fields) with the same 29 requests, among them attacks and the escapes each server writes, and
+synthetic files with rare variants, damaged lines, rotated and gzip copies and files that are not
+access logs.
+
+An independent reading written in Python for the comparison matches each line with regular
+expressions built from the documented formats and decodes the escapes with each server's rules,
+taken from its source code. On the 23 access logs, 391 lines, it finds the same 11 lines that are
+not access log lines and the same 18 values in each of the other 380 lines (6,840 values), and the
+CSV output holds the same values as the JSONL (9,384 cells). plaso's Apache test log gives the 14
+entries and the values plaso's tests expect; Juntei also keeps line 8, which plaso skips with a
+warning, and decodes the `\"` that plaso keeps.
+
+For the Sigma scan, the requests of every file were written into an IIS W3C log with the same
+fields and scanned with `parse-file iis --sigma`. The 20 bundled detection rules that apply to both
+gave the same 148 alerts on the same 362 requests. On 3,000 copies of the test files with random
+bytes changed, inserted or cut off, Juntei read every file without stopping.
+
 ## Registry-derived artifacts
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) is compared with

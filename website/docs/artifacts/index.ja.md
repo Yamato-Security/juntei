@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**59 分類、計 264 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**60 分類、計 267 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイス履歴、リソース アカウンティング、およびセキュリティ製品に重複するトレースを保存します。 Juntei はこれらのソースを解析しますが、調査者は依然として各ソースの意味を解釈する必要があります。
 
@@ -28,6 +28,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | `certutil` や Windows は URL から何をダウンロードしましたか。そのファイルはまだキャッシュに残っていますか? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)、プロセス作成イベント、プロキシと DNS のログ、`$MFT` と USN ジャーナル |
 | ユーザーは誰と電子メールをやり取りし、何が添付されていましたか? | [Outlook](outlook.md) | メール サーバーとゲートウェイのログ、`$MFT` と USN ジャーナル、Defender、LNK と Jump Lists |
 | どの Web リクエストが IIS に届き、どれが HTTP.sys に拒否されたか。 | [IIS W3C ログと HTTPERR ログ](../commands/execution.md#parse-file-iis) | Web アプリケーションのログとプロセス作成イベント |
+| Apache、Nginx、Tomcat のサーバーにどのリクエストが届きましたか。攻撃のように見えるものはありましたか? | [Web アクセスログ](web-access-logs.md) | Web アプリケーションのログ、Web ルートにあるファイル (`$MFT` と USN ジャーナル)、プロセス作成イベント |
 | このサーバーを利用したのはどのクライアントとアカウントで、それはどの日ですか? | [ユーザーアクセスログ (UAL)](ual.md) | セキュリティ イベント ログ、SMB と RDP のログ、ファイアウォール ログ |
 | AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect で接続したのは誰で、どこから接続し、何を転送または実行しましたか? | [リモートアクセスツールのログ](remote-access-logs.md) | サービスの作成とログオンのイベント、[Prefetch](prefetch.md)、[Amcache](amcache.md)、ファイアウォールとプロキシのログ |
 | ユーザーはリモート デスクトップで接続したコンピューター上で何を見ましたか? | [RDP ビットマップキャッシュ](rdp-cache.md) | [リモートアクセス (ユーザー側)](remote-access.md)、[Jump Lists](jump-lists.md)、接続先コンピューターのログオン イベントと [UAL](ual.md) |

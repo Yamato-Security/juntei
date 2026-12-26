@@ -334,6 +334,9 @@ pub struct SuperTimelineOptions {
     /// Add all IIS request and HTTPERR rows alongside Sigma alert rows
     #[arg(help_heading = "Records", long, display_order = 322)]
     pub include_iis_requests: bool,
+    /// Add all Apache, Nginx and Tomcat request rows alongside Sigma alert rows
+    #[arg(help_heading = "Records", long, display_order = 323)]
+    pub include_web_requests: bool,
     /// Maximum parallel input workers
     #[arg(help_heading = "Performance", short = 'T', long, value_name = "N", value_parser = parse_auto_threads, display_order = 350)]
     pub threads: Option<usize>,
@@ -904,6 +907,17 @@ ScreenConnect client's user.config.\n\n{all-args}",
         disable_version_flag = true
     )]
     ShellHistory(ShellHistoryOptions),
+    /// Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
+    #[command(
+        name = "web-access-logs",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]\n\nRead the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and\nCombined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one\nrequest per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    WebAccessLogs(crate::web_access_logs::Options),
+
     /// Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
     #[command(
         name = "scheduled-tasks",
@@ -969,10 +983,21 @@ pub enum ImageLayout {
     Collection,
 }
 
+/// auto-parse scans the IIS and the Apache, Nginx and Tomcat requests with the same rules.
+#[derive(Args, Debug, Default, Clone)]
+pub struct WebSigmaOptions {
+    /// Scan IIS, Apache, Nginx and Tomcat requests with the bundled webserver Sigma rules
+    #[arg(long, help_heading = "Web Server Sigma")]
+    pub sigma: bool,
+    /// Also load webserver rules from a YAML file or directory (enables the scan)
+    #[arg(long, value_name = "PATH", help_heading = "Web Server Sigma")]
+    pub sigma_rules: Option<PathBuf>,
+}
+
 #[derive(Args, Clone, Debug)]
 pub struct AutoParseOptions {
     #[command(flatten)]
-    pub iis_sigma: crate::iis::ScanOptions,
+    pub web_sigma: WebSigmaOptions,
 
     #[arg(skip)]
     pub(crate) image_source_metadata: Option<PathBuf>,

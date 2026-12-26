@@ -639,16 +639,23 @@ pub fn run(opts: &SuperTimelineOptions) -> i32 {
                 "Untimed records: ",
                 &summary["Counts"]["UntimedRecords"].to_string(),
             );
-            if summary["Counts"]["IisRequestsOmitted"]
-                .as_u64()
-                .unwrap_or(0)
-                > 0
-            {
-                util::p_label(
-                    opts.common.no_color,
+            for (key, label) in [
+                (
+                    "IisRequestsOmitted",
                     "IIS requests left out (add --include-iis-requests): ",
-                    &summary["Counts"]["IisRequestsOmitted"].to_string(),
-                );
+                ),
+                (
+                    "WebRequestsOmitted",
+                    "Apache, Nginx and Tomcat requests left out (add --include-web-requests): ",
+                ),
+            ] {
+                if summary["Counts"][key].as_u64().unwrap_or(0) > 0 {
+                    util::p_label(
+                        opts.common.no_color,
+                        label,
+                        &summary["Counts"][key].to_string(),
+                    );
+                }
             }
             for (key, label) in [
                 ("InvalidTimestamps", "Invalid timestamps: "),

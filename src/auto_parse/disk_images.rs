@@ -762,6 +762,9 @@ fn plan(
         || named_input(&entry.name)
         || crate::group_policy::is_policy_file(&parent.join(&entry.name))
         || crate::iis::is_log_path(&parent.join(&entry.name))
+        // Apache, Nginx and Tomcat access logs by name in the servers' folders. Others are
+        // recognized by their first lines below.
+        || crate::web_access_logs::is_log_path(&parent.join(&entry.name))
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
         // PowerShell transcripts, by name, in any folder.
@@ -806,6 +809,11 @@ fn plan(
                     || crate::ese_replay::is_ntds_log_head(&entry.name, &head)
                     || (crate::iis::is_w3c_head(&entry.name, &head)
                         && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
+                    || crate::web_access_logs::is_log_head(
+                        &entry.name,
+                        &head,
+                        stat.size <= HEAD_BYTES,
+                    )
                 {
                     return Ok(Some(Plan::Copy));
                 }
@@ -1559,6 +1567,66 @@ pub(super) mod tests {
             ("C/Windows/Tasks", "desktop.ini"),
             ("C/Users/sample/Tasks", "GameOver"),
             ("C/Users/sample/Tasks", "At1.job"),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{folder}/{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn web_access_logs_are_staged_by_name_in_server_folders() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for (folder, name) in [
+            ("C/xampp/apache/logs", "access.log"),
+            ("C/Apache24/logs", "ssl_access.log.1"),
+            ("C/nginx-1.30.6/logs", "access.log.2.gz"),
+            (
+                "C/Program Files/Apache Software Foundation/Tomcat 10.1/logs",
+                "localhost_access_log.2026-12-26.txt",
+            ),
+            (
+                "C/Users/sample/Documents",
+                "tomcat_access_log.2026-12-26.txt",
+            ),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // A server's other logs, and access logs outside a server folder, are read only when
+        // their first lines are access log lines (this file's are not).
+        for (folder, name) in [
+            ("C/xampp/apache/logs", "error.log"),
+            ("C/Users/sample/Documents", "access.log"),
+            ("C/Windows/Logs", "access.log"),
         ] {
             entry.name = name.into();
             assert!(

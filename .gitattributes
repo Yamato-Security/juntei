@@ -30,3 +30,5 @@ test_files/shell_history/** -text
 test_files/scheduled_tasks/**/Tasks/** binary
 test_files/scheduled_tasks/synthetic/exports/** binary
 test_files/scheduled_tasks/synthetic_jobs/exports/** binary
+# Web server access logs: CR LF, a byte order mark, invalid UTF-8 and gzip, kept byte for byte
+test_files/web_access_logs/** -text

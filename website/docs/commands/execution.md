@@ -1,7 +1,7 @@
 # File Commands
 
 `parse-file` handles artifact-specific files: Prefetch, shortcuts, Jump Lists, CryptoAPI's URL
-cache, Defender detection history, logs and quarantine, PowerShell history and transcripts, Outlook's PST, OST, MSG and OFT files, the Recycle Bin's index files, the Task Scheduler's task files, the logs of AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect, and the histories of Unix shells and of the Python and Node.js prompts. Automatic Jump Lists use a compound-file
+cache, Defender detection history, logs and quarantine, PowerShell history and transcripts, Outlook's PST, OST, MSG and OFT files, the Recycle Bin's index files, the Task Scheduler's task files, the logs of AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect, the access logs of IIS, Apache, Nginx and Tomcat, and the histories of Unix shells and of the Python and Node.js prompts. Automatic Jump Lists use a compound-file
 container; custom Jump Lists use a different binary layout. Both belong to the same artifact
 command.
 
@@ -34,6 +34,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
@@ -252,6 +253,8 @@ Other rules flag requests for sensitive paths, forced browsing, scripts in uploa
 The CVE-2026-105519 rule checks `cs-uri-stem` and `cs-uri-query` together for a traversal pattern at the query boundary. It flags attempts even if the server returns an error. A `200` response alone cannot prove an authorization bypass.
 
 Juntei skips IIS log entries that it can identify as FTP, SMTP or NNTP. A busy server can log millions of requests, so [`super-timeline`](super-timeline.md) adds only the Sigma alerts unless you give it `--include-iis-requests`.
+
+For Apache, Nginx and Tomcat, use [`parse-file web-access-logs`](#parse-file-web-access-logs), which writes the same request columns and runs the rules that are not IIS-only.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -695,3 +698,52 @@ details. Task Scheduler 1.0 `.job` files (`Windows\Tasks\*.job`) fill the same c
 last run time (local time), exit code and status; they do not record an account. Times stay as
 written, with their time zone basis. The summary lists the commands that tasks outside
 `\Microsoft\` run. See [Scheduled Task Files](../artifacts/scheduled-tasks.md).
+
+## `parse-file web-access-logs`
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+One row per request in the Common and Combined Log Formats, with or without a virtual host and
+extra fields, plain or gzip-compressed, in the request columns of `parse-file iis`: the time in
+UTC with the logged offset, the client, the request split into method, path and query, the status,
+the size, the user, the user agent and the referer. Escapes are decoded and `Raw` keeps the line
+as logged. Lines that are not access log lines keep their row with the reason in `Problems`.
+Directory input recognizes the logs by their content. `--sigma` scans the requests with the 21
+bundled webserver rules that are not IIS-only. See [Web Access Logs](../artifacts/web-access-logs.md).

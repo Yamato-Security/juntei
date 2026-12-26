@@ -108,6 +108,10 @@ embedded in Juntei; consult each project for its license.
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   .JOB file format was the reference for Task Scheduler 1.0 `.job` files, with **Plaso**'s `winjob`
   parser as a second reference; Plaso's `wintask.job` test file is in Juntei's tests.
+- The documentation and source code of **Apache httpd**, **Nginx** and **Apache Tomcat** were the
+  references for web server access logs, with **Plaso**'s Apache access log parser as an
+  independent reading; Plaso's `apache_access.log` test file and an Nginx log from the DFIR
+  Artifact Museum are in Juntei's tests.
 - Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files, with libyal's
   **dtformats** documentation of the format.
 - Alexis Brignoni's **DLEAPP** supplied AnyDesk lab logs with their expected results and measured

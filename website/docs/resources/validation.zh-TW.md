@@ -289,6 +289,14 @@ TeamViewer 15.50.5，其連線清單產生了與 plaso 相同的值，其記錄�
 
 工作排程器 1.0 的 `.job` 檔案依照 Microsoft [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) 第 2.4 節讀取，並以 plaso 的 `winjob` 剖析器作為第二個參考依據。為了比較而僅依規格以 Python 的 `struct` 模組另外撰寫的獨立讀取程式，會讀取固定長度區段的每個欄位、上次執行時間、字串、使用者資料與保留資料、每個觸發程序的值（含每種觸發程序類型的日、週與月），以及工作簽章。它的 `SCHED_*` 名稱取自 Microsoft 的工作排程器錯誤與成功常數清單，該清單與 Juntei 的表格有相同的 43 個名稱。在 plaso 的 Windows 7 測試檔案 `wintask.job` 與 17 個含 `.job` 內容的合成檔案上，全部 3,181 個欄位都得到相同的值，CSV 輸出也與 JSONL 保有相同的值（792 個儲存格）。`wintask.job` 也得到 plaso 測試所預期的值：上次執行於 2013-08-24 12:42:00.112、自 2013-07-12 15:42 起且沒有結束日期的每日觸發程序，以及程式、參數與作者 `Brian`。合成檔案涵蓋 Windows Vista、7、8、8.1 與 10 的產品版本、每個欄位與觸發程序類型、狀態代碼、工作簽章、未知的版本與值、指向檔案外的位移、比檔案還長的字串、超出檔案所能容納的觸發程序數量、300 個觸發程序，以及被截斷的檔案。在 3,000 份隨機變更、插入或截掉位元組的副本上，對於仍含有工作的 2,952 份副本，兩種讀取在全部 280,413 個欄位上都一致，而且 Juntei 能讀完每一份副本而不中斷。規格稱為觸發程序陣列大小的欄位，Juntei 會依照 Windows 的寫法與 plaso 的讀法，當作觸發程序的數量讀取。找不到其他以相容授權公開的 `.job` 檔案（DFIR Artifact Museum 只有工作 XML）。
 
+## 網頁伺服器存取記錄檔 { #web-server-access-logs }
+
+`parse-file web-access-logs` 依照 Apache httpd 的 mod_log_config、Nginx 的記錄模組與 Tomcat 的 AccessLogValve 所記載的格式，自行讀取記錄檔。測試用的記錄檔包括：plaso 的 Apache 測試記錄檔、DFIR Artifact Museum 的一份 Nginx 記錄檔、Apache httpd 2.4.71、Nginx 1.30.6 與 Apache Tomcat 10.1.63 為測試寫入的記錄檔（以 common 與 combined 格式、Apache 的 `vhost_common`、Debian 的 `vhost_combined`、Nginx 的 `main`，以及含額外欄位之格式寫成的十個記錄檔），以及合成檔案。伺服器寫入的記錄檔包含相同的 29 筆要求，其中有攻擊，也有各伺服器所寫入的跳脫字元。合成檔案涵蓋罕見的變體、損毀的行、輪替與 gzip 壓縮的副本，以及不是存取記錄檔的檔案。
+
+為了比較而以 Python 另外撰寫的獨立讀取程式，以依所記載格式建立的規則運算式比對每一行，並依各伺服器原始碼中的跳脫規則解碼。在 23 個存取記錄檔共 391 行中，它找出相同的 11 行非存取記錄行，並在其餘 380 行的每一行中得到相同的 18 個值（共 6,840 個值），CSV 輸出也與 JSONL 保有相同的值（9,384 個儲存格）。plaso 的 Apache 測試記錄檔得到 plaso 測試所預期的 14 筆項目與其值；Juntei 也保留了 plaso 以警告略過的第 8 行，並解碼 plaso 保留原樣的 `\"`。
+
+在 Sigma 掃描方面，每個檔案的要求都被寫入具有相同欄位的 IIS W3C 記錄檔，再以 `parse-file iis --sigma` 掃描。適用於兩者的 20 條內建偵測規則，在相同的 362 筆要求上產生相同的 148 筆警示。在 3,000 份隨機變更、插入或截掉位元組的測試檔案副本上，Juntei 讀完了每個檔案而不中斷。
+
 ## 從登錄檔衍生的跡證 { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) 會與

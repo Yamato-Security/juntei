@@ -1,6 +1,6 @@
 # အထောက်အထား လမ်းညွှန် { #artifact-guide }
 
-[**အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 60 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 267 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒေတာဘေ့စ်များ၊ user-interface မှတ်တမ်း၊ resource accounting နှင့်
 လုံခြုံရေးထုတ်ကုန်များတွင် တစ်ခုနှင့်တစ်ခု ထပ်နေသော ခြေရာများကို ထိန်းသိမ်းထားသည်။ Juntei သည် ဤရင်းမြစ်များကို
@@ -30,6 +30,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | `certutil` သို့မဟုတ် Windows က URL မှတစ်ဆင့် မည်သည့်အရာကို download လုပ်ခဲ့ပြီး ထိုဖိုင်သည် cache ထဲတွင် ရှိနေဆဲလား။ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)၊ process ဖန်တီးမှု event များ၊ proxy နှင့် DNS log များ၊ `$MFT` နှင့် USN Journal |
 | အသုံးပြုသူက မည်သူနှင့် e-mail အပြန်အလှန် ပေးပို့ခဲ့ပြီး မည်သည့်အရာများကို ပူးတွဲထားခဲ့သနည်း။ | [Outlook](outlook.md) | Mail server နှင့် gateway log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ LNK နှင့် Jump Lists |
 | မည်သည့် ဝဘ်တောင်းဆိုချက်များ IIS သို့ ရောက်ပြီး မည်သည်တို့ကို HTTP.sys က ငြင်းပယ်ခဲ့သနည်း။ | [IIS W3C နှင့် HTTPERR လော့ဂ်များ](../commands/execution.md#parse-file-iis) | ဝဘ်အက်ပ် လော့ဂ်များနှင့် ပရိုဆက်စ်ဖန်တီးသည့် ဖြစ်ရပ်များ |
+| မည်သည့် ဝဘ်တောင်းဆိုချက်များ Apache၊ Nginx သို့မဟုတ် Tomcat server သို့ ရောက်ခဲ့ပြီး တိုက်ခိုက်မှုနှင့် တူသော တောင်းဆိုချက် ရှိခဲ့သလား။ | [ဝဘ် ဝင်ရောက်မှု မှတ်တမ်းများ](web-access-logs.md) | ဝဘ်အက်ပ် လော့ဂ်များ၊ web root ထဲရှိ ဖိုင်များ (`$MFT` နှင့် USN Journal)၊ ပရိုဆက်စ်ဖန်တီးသည့် ဖြစ်ရပ်များ |
 | ဤ server ကို မည်သည့် client များနှင့် account များက မည်သည့်နေ့များတွင် အသုံးပြုခဲ့သနည်း။ | [အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)](ual.md) | Security event log များ၊ SMB နှင့် RDP log များ၊ firewall log များ |
 | AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera သို့မဟုတ် ScreenConnect ဖြင့် မည်သူ ချိတ်ဆက်ခဲ့သနည်း၊ မည်သည့်နေရာမှနည်း၊ ဘာကို လွှဲပြောင်းခဲ့သနည်း သို့မဟုတ် run ခဲ့သနည်း။ | [အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ](remote-access-logs.md) | Service ဖန်တီးမှုနှင့် logon event များ၊ [Prefetch](prefetch.md)၊ [Amcache](amcache.md)၊ firewall နှင့် proxy log များ |
 | အသုံးပြုသူက Remote Desktop ဖြင့် ရောက်ရှိခဲ့သော ကွန်ပျူတာများပေါ်တွင် မည်သည့်အရာများကို မြင်ခဲ့သနည်း။ | [RDP ဘစ်မက် ကက်ရှ်](rdp-cache.md) | [အဝေးမှ ဝင်ရောက်မှု (အသုံးပြုသူဘက်)](remote-access.md)၊ [Jump Lists](jump-lists.md)၊ အဝေးရှိ ကွန်ပျူတာများ၏ logon event များနှင့် [UAL](ual.md) |
