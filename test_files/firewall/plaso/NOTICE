@@ -1,0 +1,5 @@
+windows_firewall.log is plaso's test_data/windows_firewall.log (a Windows Firewall log),
+under the Apache License 2.0 (LICENSE, in this directory). Copyright the plaso authors.
+
+Source: https://github.com/log2timeline/plaso at commit
+5db413214ba662a7ad73c3e5529b4d9a8ebf064c. Unmodified.
