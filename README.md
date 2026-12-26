@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **264 individual Windows forensic artifacts in 59 families**.
+Juntei supports **265 individual Windows forensic artifacts in 60 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -155,6 +155,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | --- | --- | ---: |
 | **[Local accounts](https://yamato-security.github.io/juntei/artifacts/sam/)** (`SAM`) — Local usernames, RIDs, account flags, and recorded logon and password metadata. | Registry | 1 |
 | **[LSA secrets](https://yamato-security.github.io/juntei/artifacts/lsa-secrets/)** (`SECURITY`) — Which secrets LSA holds (autologon, service account and machine account passwords) and when they were set, and cached domain logons in use; names and times only, nothing decrypted. | Registry | 2 |
+| **[AD CS certification authority database](https://yamato-security.github.io/juntei/artifacts/certlog/)** (`<CA name>.edb`) — Every certificate request a CA received: who asked for it and when, what became of it, and the certificate it issued with its names, key usages and SID; notes where a certificate names an identity other than the requester. | ESE | 1 |
 
 ### Applications
 

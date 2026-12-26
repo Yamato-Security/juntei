@@ -87,6 +87,9 @@ fn timestamp_field(key: &str) -> bool {
                 | "CreatedInCloud"
                 | "LastModifiedOnClient"
                 | "OriginalLastModifiedOnClient"
+                // A certificate's validity (parse-ese certlog).
+                | "NotBefore"
+                | "NotAfter"
         )
         || ["LastRun", "PreviousRun"].iter().any(|prefix| {
             key.strip_prefix(prefix)

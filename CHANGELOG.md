@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+**New Features:**
+
+- Add `parse-ese certlog` for the database of an Active Directory Certificate Services certification authority (`<CA name>.edb` in `Windows\System32\CertLog`): one record per certificate request with who asked for it, when, and what became of it (issued, denied, failed, pending or revoked, with the reason and both revocation times), joined with the issued certificate (serial number, validity, subject, subject alternative names, key usages, the SID extension and the template), the request attributes and the extensions. Notes say where a request or its certificate names an identity other than the requester (a UPN, a DNS name or a SID) and whether the certificate allows client authentication, as in ESC1. A dirty database is read with its transaction logs replayed in memory, and a damaged one keeps what was read. `auto-parse` saves the requests under `Accounts` and stages the database and its logs from VHDX and E01 images; `super-timeline` places each request at its submission, at its issue, denial or failure, and at its revocation. (#282) (@YamatoSecurity)
+
 ## 1.5.1 [2026/12/25] - Christmas Release
 
 **Enhancements:**

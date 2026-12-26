@@ -66,7 +66,9 @@ const CATEGORIES: &[&str] = &[
 /// Investigative categories are independent of a parser's storage format or command group.
 fn artifact_category(artifact: &str) -> &'static str {
     match artifact {
-        "lsa-secrets" | "sam" => "Accounts",
+        // Certificates are credentials: the CA's database says which account got one, and for
+        // whom.
+        "certlog" | "lsa-secrets" | "sam" => "Accounts",
         "app-history" => "Applications",
         "installed-programs" => "Applications",
         "browser" | "webcache" => "BrowserActivity",
@@ -106,6 +108,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "bcd" => "Registry-BCD",
         "boot" => "Boot",
         "browser" => "Browser",
+        "certlog" => "CertLog",
         "appcompat" => "Registry-AppCompat",
         "auditpol" => "Registry-AuditPolicy",
         "app-history" => "Registry-AppHistory",
@@ -1667,6 +1670,8 @@ fn build_tasks(
         );
         add("iis", &["parse-file", "iis"], OutputShape::Directory, &[]);
         add("ual", &["parse-ese", "ual"], OutputShape::CsvDirectory, &[]);
+        // An AD CS certification authority's database, with its transaction logs beside it.
+        add("certlog", &["parse-ese", "certlog"], OutputShape::File, &[]);
         // A domain controller's ntds.dit, with SYSVOL and the transaction logs beside the
         // database in the same collection, and every collected computer of the evidence to
         // confirm what applied (the parsers run in the evidence directory).
@@ -2126,6 +2131,9 @@ impl InputInventory {
             }
             if crate::cryptnet_url_cache::is_cache_path(&path) {
                 found.add_size("cryptnet-url-cache", size);
+            }
+            if crate::certlog::is_database_path(&path) {
+                found.add_size("certlog", size);
             }
             if crate::scheduled_tasks::is_task_path(&path) {
                 found.add_size("scheduled-tasks", size);
@@ -3225,6 +3233,8 @@ mod tests {
         assert_eq!(artifact_filename("pca"), "PCA");
         assert_eq!(artifact_category("cryptnet-url-cache"), "NetworkActivity");
         assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
+        assert_eq!(artifact_category("certlog"), "Accounts");
+        assert_eq!(artifact_filename("certlog"), "CertLog");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
         assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");

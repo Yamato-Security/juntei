@@ -738,7 +738,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             );
         }
         let category = match artifact {
-            "lsa-secrets" | "sam" => "Accounts",
+            "certlog" | "lsa-secrets" | "sam" => "Accounts",
             "app-history" => "Applications",
             "installed-programs" => "Applications",
             "browser" | "webcache" => "BrowserActivity",
@@ -807,7 +807,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "mft" | "usn-journal" | "logfile" | "i30" | "boot" | "secure-sds" => {
                 ("parse-ntfs", artifact)
             }
-            "srum" | "ual" | "webcache" | "windows-search" => ("parse-ese", artifact),
+            "certlog" | "srum" | "ual" | "webcache" | "windows-search" => ("parse-ese", artifact),
             "browser" | "activities-cache" => ("parse-sqlite", artifact),
             "prefetch-timeline" => ("parse-file", "prefetch"),
             "prefetch"

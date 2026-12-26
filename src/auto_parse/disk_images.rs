@@ -774,6 +774,8 @@ fn plan(
         || crate::pca::is_log_path(&parent.join(&entry.name))
         // CryptoAPI's URL cache: every MetaData and Content file of a CryptnetUrlCache folder.
         || crate::cryptnet_url_cache::is_cache_path(&parent.join(&entry.name))
+        // An AD CS CA database and its transaction logs and checkpoint, in a CertLog folder.
+        || crate::certlog::is_staged_path(&parent.join(&entry.name))
         // Task Scheduler task definitions: every file below Windows\System32\Tasks, and the
         // .job files in Windows\Tasks.
         || crate::scheduled_tasks::is_task_path(&parent.join(&entry.name))
@@ -1458,6 +1460,65 @@ pub(super) mod tests {
             ),
             Ok(Some(Plan::Placeholder(_)))
         ));
+    }
+
+    #[test]
+    fn certlog_databases_and_logs_are_staged_by_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for name in [
+            "EXAMPLE-CA.edb",
+            "edb.chk",
+            "edb.log",
+            "edb0000A.log",
+            "edbres00001.jrs",
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(
+                        &image,
+                        0,
+                        &entry,
+                        false,
+                        Path::new("C/Windows/System32/CertLog")
+                    ),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{name}"
+            );
+        }
+        // The same names elsewhere, and other files of the folder, are not the CA's.
+        for (folder, name) in [
+            ("C/Windows/System32", "EXAMPLE-CA.edb"),
+            ("C/Windows/System32/CertLog", "certsrv.log"),
+            ("C/Windows/System32/CertLog", "tmp.edb"),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{folder}/{name}"
+            );
+        }
     }
 
     #[test]
