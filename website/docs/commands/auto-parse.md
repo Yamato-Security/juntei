@@ -183,7 +183,7 @@ Collected systems' time-zone configuration is available in the
 
 ## Parsers it runs
 
-[**264 individual artifacts in 59 families**](../overview/supported-evidence.md#individual-artifacts)
+[**267 individual artifacts in 60 families**](../overview/supported-evidence.md#individual-artifacts)
 
 One parser failing does not stop the others. `auto-parse` runs these jobs for every discovered
 computer. Jobs use the same source-grouped commands as manual parsing, such as
@@ -236,6 +236,7 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - [PowerShell History](../artifacts/powershell-history.md), [PowerShell Transcripts](../artifacts/powershell-transcripts.md), [Unix Shell and REPL History](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [IIS W3C and HTTPERR logs](execution.md#parse-file-iis)
+- [Web Access Logs](../artifacts/web-access-logs.md) (Apache, Nginx and Tomcat)
 - [Defender Protection Logs](../artifacts/defender-logs.md)
 - [Application Compatibility](../artifacts/appcompat.md), [FeatureUsage, RecentApps and Taskbar Pins](../artifacts/featureusage.md), [Application History](../artifacts/app-history.md)
 - [Most-Recently-Used Lists](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Security Settings](../artifacts/security-settings.md)
@@ -356,7 +357,10 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
 │   │   ├── SRUM-NetworkUsages.csv
-│   │   └── SRUM-PushNotifications.csv
+│   │   ├── SRUM-PushNotifications.csv
+│   │   ├── WebAccessLogs-Requests.csv
+│   │   ├── WebAccessLogs-SigmaAlerts.csv
+│   │   └── WebAccessLogs-logs.txt
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
@@ -450,7 +454,7 @@ CSV keeps separate tables because each artifact has different columns:
 | `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open and Save As dialogs, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | CryptoAPI's URL cache (`certutil -urlcache` downloads, CRLs and OCSP responses); network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications |
+| `NetworkActivity` | CryptoAPI's URL cache (`certutil -urlcache` downloads, CRLs and OCSP responses); network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications; Apache, Nginx and Tomcat access logs with their Sigma alerts |
 | `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` and `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility, BAM and DAM, FeatureUsage and pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU activity, UserAssist, Windows Timeline (`ActivitiesCache.db`) |
@@ -474,6 +478,7 @@ Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpC
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -654,8 +659,8 @@ Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
-IIS Sigma:
-      --sigma               Scan IIS requests with the bundled webserver Sigma rules
+Web Server Sigma:
+      --sigma               Scan IIS, Apache, Nginx and Tomcat requests with the bundled webserver Sigma rules
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:

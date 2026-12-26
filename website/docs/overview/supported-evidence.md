@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**264 individual artifacts in 59 families**](#individual-artifacts)
+[**267 individual artifacts in 60 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 | User Access Logging (UAL) | `parse-ese ual` | Which client addresses and accounts used a Windows Server's roles (file shares, Active Directory, DHCP, IIS), and on which days | Requests are counted per day, not logged one by one; the address can be a NAT or proxy; a dirty `Current.mdb` misses its newest changes |
 | Internet Explorer and legacy Edge (WebCache) | `parse-ese webcache` | Pages visited and local files opened in File Explorer, files downloaded and from where, cookies, cached files with their HTTP headers | A history entry is a URL with its last visit, not each visit; deleted entries are not recovered; a dirty database misses its newest changes |
 | [IIS W3C and HTTPERR logs](../commands/execution.md#parse-file-iis) | `parse-file iis` | Web requests, status codes, HTTP.sys errors and optional Sigma matches | HTTP.sys can reject a request before it reaches IIS. A match alone does not prove the attack succeeded. |
+| [Apache, Nginx and Tomcat access logs](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | Web requests with their UTC times and logged offsets, status codes, users, user agents and optional Sigma matches | No request bodies; the client can be a proxy; a match alone does not prove the attack succeeded |
 | Windows Search index | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 and later) | Every file, folder, e-mail and web page the indexer read, with its path, size, owner, file times, the time it was indexed, title, author, a text extract and the computer name; items deleted since the last crawl | The times are copies the indexer took; the index shows that the indexer read an item, not that a user opened it; a dirty `Windows.edb` misses the changes in its transaction logs, and an SQLite database collected without its `-wal` file misses its newest changes |
 | Web browsers (Chromium- and Firefox-based) | `parse-sqlite browser` | Pages visited and how, files downloaded and from where, cookies, values typed in web forms; deleted visits, downloads and form entries recovered | A visit can be a redirect, a frame or a page another program opened; Chromium cookie values are encrypted; deleted entries are gone once the browser zeroes or checkpoints them |
 | Windows Timeline (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Applications and files a user opened, how long applications were in use, copies and pastes and synchronized clipboard text, per account; pending uploads and deleted activities recovered | An activity can be synchronized from another device of the account; only applications that report activities name the files they open; records expire after about 30 days (7 for copies and pastes) |
@@ -64,7 +65,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 264 individual artifacts in 59 families { #individual-artifacts }
+## 267 individual artifacts in 60 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

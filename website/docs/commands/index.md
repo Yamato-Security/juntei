@@ -59,6 +59,7 @@ tools. See [ESE Log Replay](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk logs, Atera's `log.txt`, ScreenConnect's `user.config` | [Remote Access Tool Logs](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, exported task XML | [Scheduled Task Files](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix Shell and REPL History](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` and rotated or gzip copies | [Web Access Logs](../artifacts/web-access-logs.md) |
 
 ## [NTFS commands](filesystem.md)
 

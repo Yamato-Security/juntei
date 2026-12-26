@@ -1705,6 +1705,7 @@ nav:
       - Network Activity:
           - CryptnetUrlCache: artifacts/cryptnet-url-cache.md
           - Networks: artifacts/networks.md
+          - Web Access Logs: artifacts/web-access-logs.md
       - Lateral Movement:
           - Remote Access (User Side): artifacts/remote-access.md
           - Remote Access Tool Logs: artifacts/remote-access-logs.md
