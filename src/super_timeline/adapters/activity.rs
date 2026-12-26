@@ -809,10 +809,15 @@ pub(super) fn bits(b: &mut Builder<'_, '_>) {
         "activity_metadata",
         true,
     );
+    let role = match text(b.value, &["JobType"]).as_str() {
+        "Download" => "download_activity",
+        "Upload" | "UploadReply" => "upload_activity",
+        _ => "transfer_activity",
+    };
     b.named(
         &["TransferCompletionTime"],
         "BITS job transfer completed",
-        "download_activity",
+        role,
         true,
     );
 }

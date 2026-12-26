@@ -544,6 +544,11 @@ fn directory_search_finds_queues_and_names_the_files_it_does_not_read() {
         r.stderr
     );
 
+    // Even an unsupported queue remains evidence when the output is overwritten.
+    let legacy = downloader.join("qmgr0.dat");
+    let r = bits(&["-d", arg(&root), "-o", arg(&legacy), "-C"]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert_eq!(std::fs::read(&legacy).unwrap(), b"legacy queue");
     // Only the legacy files: nothing is read.
     let old = temp.path().join("old");
     std::fs::create_dir_all(&old).unwrap();
@@ -602,6 +607,12 @@ fn malformed_and_other_files_are_reported_without_records() {
     let r = bits(&["-f", arg(&temp.path().join("missing.db"))]);
     assert_eq!(r.code, 1);
     assert!(r.all().contains("The file does not exist"), "{}", r.all());
+
+    let report = temp.path().join("previous.csv");
+    std::fs::write(&report, b"previous export").unwrap();
+    let r = bits(&["-f", arg(&text), "-o", arg(&report), "-C"]);
+    assert_eq!(r.code, 1);
+    assert_eq!(std::fs::read(report).unwrap(), b"previous export");
 
     // Each file is reported and the search goes on; no records, so the exit status is 1.
     let r = bits(&["-d", arg(temp.path()), "-t", "jsonl"]);

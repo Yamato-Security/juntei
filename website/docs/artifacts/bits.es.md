@@ -97,11 +97,12 @@ juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.NotifyCommandLine != nul
 juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.Record == "Current") | {JobName, State, RemoteName, LocalName}'
 ```
 
-CSV es el formato de archivo predeterminado. Con `-t csv`, `-t json` o `-t jsonl` y sin `-o`, los registros se
-escriben en stdout. Sin ninguna de las dos opciones, solo se muestra un resumen: los trabajos y archivos actuales y
-recuperados por carving, los trabajos actuales contados por estado y por propietario, y todas las líneas de comandos
-de notificación. Añada `-C` para sobrescribir una salida existente. La salida nunca se escribe sobre la base de datos
-ni sobre sus registros, ni siquiera con `-C`.
+Use `-o` para guardar el archivo en CSV, el formato predeterminado. Sin archivo de salida, `-t json`
+o `-t jsonl` envían los registros a la salida estándar. En los demás casos se resumen los trabajos y
+archivos actuales y recuperados, los trabajos actuales por estado y propietario y los primeros 20
+comandos de notificación distintos. Use `-C` para reemplazar un informe. Juntei protege las bases de
+datos de entrada, sus registros de transacciones y las colas antiguas encontradas al buscar en
+directorios. Si no se lee ningún registro, se conserva el informe anterior.
 
 Juntei escribe un registro por cada archivo de cada trabajo, con los campos del trabajo repetidos, y un registro para
 un trabajo sin archivos. Primero van los trabajos actuales, en el orden de la tabla, con sus archivos en el orden en

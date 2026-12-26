@@ -93,10 +93,12 @@ juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.NotifyCommandLine != nul
 juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.Record == "Current") | {JobName, State, RemoteName, LocalName}'
 ```
 
-CSV डिफ़ॉल्ट फ़ाइल format है। `-t csv`, `-t json` या `-t jsonl` के साथ `-o` न देने पर records stdout पर
-लिखे जाते हैं। दोनों में से कोई विकल्प न देने पर केवल सारांश दिखता है: current और carved jobs और files, state
-और owner के अनुसार गिने गए current jobs, और हर notification command line। मौजूदा output को overwrite करने के
-लिए `-C` जोड़ें। Output कभी भी database या उसके logs के ऊपर नहीं लिखा जाता, `-C` के साथ भी नहीं।
+डिफ़ॉल्ट CSV रूप में फ़ाइल सहेजने के लिए `-o` दें। आउटपुट फ़ाइल के बिना `-t json` या `-t jsonl`
+रिकॉर्ड को मानक आउटपुट पर भेजता है। अन्य स्थितियों में टर्मिनल वर्तमान और पुनर्प्राप्त जॉब और
+फ़ाइलों का सारांश, स्थिति और स्वामी के अनुसार वर्तमान जॉब की गिनती और पहले 20 अलग-अलग सूचना कमांड
+दिखाता है। पुरानी रिपोर्ट बदलने के लिए `-C` दें। Juntei इनपुट डेटाबेस, उनके ट्रांज़ैक्शन लॉग और
+डायरेक्टरी की खोज में मिली पुरानी क्यू को सुरक्षित रखता है। कोई रिकॉर्ड न पढ़ पाने पर पुरानी रिपोर्ट
+बनी रहती है।
 
 Juntei हर job की हर file के लिए एक record लिखता है, जिसमें job के fields दोहराए जाते हैं, और बिना files वाले
 job के लिए एक record। पहले current jobs आते हैं, table के क्रम में, और उनकी files उसी क्रम में जिसमें job उन्हें

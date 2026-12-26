@@ -96,10 +96,11 @@ juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.NotifyCommandLine != nul
 juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.Record == "Current") | {JobName, State, RemoteName, LocalName}'
 ```
 
-Varsayılan dosya biçimi CSV'dir. `-t csv`, `-t json` veya `-t jsonl` verilip `-o` verilmezse kayıtlar
-stdout'a yazılır. İki seçenek de verilmezse yalnızca bir özet gösterilir: güncel ve oyulmuş işler ve dosyalar,
-duruma ve sahibe göre sayılan güncel işler ve tüm bildirim komut satırları. Var olan çıktının üzerine yazmak için
-`-C` ekleyin. Çıktı, `-C` ile bile hiçbir zaman veritabanının veya günlüklerinin üzerine yazılmaz.
+Varsayılan CSV biçiminde kaydetmek için `-o` kullanın. Çıktı dosyası yoksa `-t json` veya `-t jsonl`
+kayıtları standart çıktıya gönderir. Diğer durumlarda terminal mevcut ve kurtarılan işleri ve
+dosyaları, durum ve sahibe göre mevcut işleri ve ilk 20 farklı bildirim komutunu özetler. Raporu
+değiştirmek için `-C` kullanın. Juntei kaynak veritabanlarını, işlem günlüklerini ve dizin
+taramasında bulunan eski kuyrukları korur. Hiç kayıt okunamazsa eski rapor korunur.
 
 Juntei her işin her dosyası için, işin alanları tekrarlanmış olarak bir kayıt, dosyası olmayan bir iş için de bir
 kayıt yazar. Önce güncel işler tablo sırasıyla, dosyaları da işin listelediği sırayla gelir; ardından oyulmuş

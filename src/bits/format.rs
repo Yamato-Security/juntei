@@ -272,11 +272,8 @@ impl<'a> Reader<'a> {
 
 /// Where `pattern` occurs in `data`, in order (overlapping occurrences included).
 pub(crate) fn find_all<'a>(data: &'a [u8], pattern: &'a [u8]) -> impl Iterator<Item = usize> + 'a {
-    let first = pattern.first().copied();
-    data.iter()
-        .enumerate()
-        .filter(move |(_, b)| Some(**b) == first)
-        .map(|(i, _)| i)
+    memchr::memchr_iter(pattern.first().copied().unwrap_or(0), data)
+        .filter(|_| !pattern.is_empty())
         .filter(move |&i| data.get(i..i + pattern.len()) == Some(pattern))
 }
 
@@ -284,6 +281,11 @@ pub(crate) fn find_all<'a>(data: &'a [u8], pattern: &'a [u8]) -> impl Iterator<I
 /// start like one: a known class GUID, then a priority, state and type in range, a job GUID and a
 /// readable name.
 pub(crate) fn job(data: &[u8]) -> Option<Job> {
+    let (job, r) = job_header(data)?;
+    Some(finish_job(job, r))
+}
+
+fn job_header(data: &[u8]) -> Option<(Job, Reader<'_>)> {
     let mut job = Job::default();
     let mut r = Reader { data, pos: 0 };
     let class = r.guid("the class GUID").ok()?;
@@ -307,12 +309,16 @@ pub(crate) fn job(data: &[u8]) -> Option<Job> {
     job.name = r.text("the name", &mut problems).ok()?;
     job.name.as_ref()?;
     job.problems = problems;
+    Some((job, r))
+}
+
+fn finish_job(mut job: Job, mut r: Reader<'_>) -> Job {
     if let Err(Stop(why)) = job_body(&mut r, &mut job) {
         job.problems
             .push(format!("not read past this point: {why}"));
     }
     job.length = r.pos;
-    Some(job)
+    job
 }
 
 /// The fields after the name; stops at the first that cannot be read.
@@ -343,12 +349,11 @@ fn job_body(r: &mut Reader<'_>, job: &mut Job) -> Read<()> {
             "{count} files, more than the record can hold"
         )));
     }
-    let mut ids = Vec::with_capacity(count as usize);
-    for _ in 0..count {
-        ids.push(r.guid("a file GUID")?);
-    }
-    job.file_ids = Some(ids);
+    // A corrupted count can still fit in the remaining bytes of a queue page. Check
+    // the boundary before treating arbitrary bytes as file IDs or allocating rows.
+    let ids = r.bytes(count as usize * 16, "the file list")?;
     r.mark(&TRANSFER_MARK, "the end of the file list")?;
+    job.file_ids = Some(ids.as_chunks::<16>().0.to_vec());
     let errors = r.u32("the error count")?;
     if errors > MAX_ERRORS {
         return Err(Stop(format!("{errors} errors")));
@@ -427,6 +432,11 @@ fn job_body(r: &mut Reader<'_>, job: &mut Job) -> Read<()> {
 /// Read a file record from the start of `data` (its first class GUID). `None` when it does not
 /// start like one: the class GUID, then a local name (after the time of an upload).
 pub(crate) fn file(data: &[u8]) -> Option<FileRecord> {
+    let (record, r) = file_header(data)?;
+    Some(finish_file(record, r))
+}
+
+fn file_header(data: &[u8]) -> Option<(FileRecord, Reader<'_>)> {
     if data.get(..16)? != FILE_CLASS {
         return None;
     }
@@ -434,8 +444,8 @@ pub(crate) fn file(data: &[u8]) -> Option<FileRecord> {
     // is not a plausible character count.
     let mut problems = Vec::new();
     let mut r = Reader { data, pos: 16 };
-    let (mut record, mut r) = match r.text("the local name", &mut problems) {
-        Ok(Some(name)) if problems.is_empty() => (
+    let (record, r) = match r.text("the local name", &mut problems) {
+        Ok(Some(name)) if problems.is_empty() && !name.is_empty() => (
             FileRecord {
                 local_name: Some(name),
                 ..FileRecord::default()
@@ -447,7 +457,7 @@ pub(crate) fn file(data: &[u8]) -> Option<FileRecord> {
             let mut r = Reader { data, pos: 16 };
             let time = r.u64("the local file's time").ok()?;
             let name = r.text("the local name", &mut problems).ok()??;
-            if !problems.is_empty() {
+            if !problems.is_empty() || name.is_empty() {
                 return None;
             }
             (
@@ -460,13 +470,17 @@ pub(crate) fn file(data: &[u8]) -> Option<FileRecord> {
             )
         }
     };
+    Some((record, r))
+}
+
+fn finish_file(mut record: FileRecord, mut r: Reader<'_>) -> FileRecord {
     if let Err(Stop(why)) = file_body(&mut r, &mut record) {
         record
             .problems
             .push(format!("not read past this point: {why}"));
     }
     record.length = r.pos;
-    Some(record)
+    record
 }
 
 fn file_body(r: &mut Reader<'_>, f: &mut FileRecord) -> Read<()> {
@@ -516,49 +530,83 @@ pub(crate) struct Found<T> {
     pub record: T,
 }
 
-/// Every job record in `data`, in file order. A class GUID inside a record already found (its
-/// closing GUID, a record nested in damage) does not start another.
-pub(crate) fn carve_jobs(data: &[u8]) -> Vec<Found<Job>> {
-    let mut found = Vec::new();
-    let mut next = 0;
-    for at in find_all(data, &JOB_CLASS) {
-        if at < next {
-            continue;
+/// The opening and closing class GUIDs are identical. Only a GUID followed by a
+/// credible header starts a new record. Look ahead one such header so a damaged
+/// record cannot use the next one's header as its trailer or consume it as data.
+/// Keep the same per-record bound as the ESE reader and stream the candidates.
+fn carved<'a, T: 'a>(
+    data: &'a [u8],
+    class: &'static [u8; 16],
+    header: fn(&'a [u8]) -> Option<(T, Reader<'a>)>,
+) -> impl Iterator<Item = (usize, T, Reader<'a>)> {
+    let mut starts = find_all(data, class)
+        .filter_map(move |at| {
+            let offset = if class == &JOB_CLASS
+                && at >= 16
+                && data[at - 16..at] == UPLOAD_CLASS
+                && matches!(data.get(at + 28), Some(1 | 2))
+            {
+                // An upload's wrapper also ends in UPLOAD_CLASS. Do not attach that
+                // trailer to a download that happens to start immediately after it.
+                at - 16
+            } else {
+                at
+            };
+            let end = data
+                .len()
+                .min(offset.saturating_add(super::ROW_LONG_VALUE_LIMIT));
+            let (record, r) = header(&data[offset..end])?;
+            Some((offset, record, r))
+        })
+        .peekable();
+    std::iter::from_fn(move || {
+        loop {
+            let (offset, record, mut r) = starts.next()?;
+            if let Some((next, ..)) = starts.peek() {
+                let len = next.saturating_sub(offset).min(r.data.len());
+                if len < r.pos {
+                    continue;
+                }
+                r.data = &r.data[..len];
+            }
+            return Some((offset, record, r));
         }
-        let start = if at >= 16 && data[at - 16..at] == UPLOAD_CLASS {
-            at - 16
-        } else {
-            at
-        };
-        if start < next {
-            continue;
-        }
-        if let Some(job) = job(&data[start..]) {
-            next = start + job.length.max(16);
-            found.push(Found {
-                offset: start,
-                record: job,
-            });
-        }
-    }
-    found
+    })
 }
 
-/// Every file record in `data`, in file order, with the file's GUID when the bytes before the
-/// record are the start of a `Files` row holding it inline ([`row_file_id`]).
-pub(crate) fn carve_files(data: &[u8]) -> Vec<(Found<FileRecord>, Option<[u8; 16]>)> {
-    let mut found = Vec::new();
-    let mut next = 0;
-    for at in find_all(data, &FILE_CLASS) {
-        if at < next {
-            continue;
+/// Jobs in byte-offset order, including readable fragments.
+pub(crate) fn carve_jobs(data: &[u8]) -> impl Iterator<Item = Found<Job>> + '_ {
+    fn header(data: &[u8]) -> Option<(Job, Reader<'_>)> {
+        let (job, r) = job_header(data)?;
+        // Windows 11 upload trailers resemble an empty name followed by a length
+        // of 0xffffffff. Require a plausible next field for an otherwise empty name.
+        if job.name.as_deref() == Some("") {
+            let len = u32::from_le_bytes(data.get(r.pos..r.pos + 4)?.try_into().ok()?);
+            if len > MAX_STRING_CHARS {
+                return None;
+            }
         }
-        if let Some(record) = file(&data[at..]) {
-            next = at + record.length.max(16);
-            found.push((Found { offset: at, record }, row_file_id(data, at)));
-        }
+        Some((job, r))
     }
-    found
+    carved(data, &JOB_CLASS, header).map(|(offset, job, r)| Found {
+        offset,
+        record: finish_job(job, r),
+    })
+}
+
+/// Files with a GUID when the surrounding Files row still holds it inline.
+pub(crate) fn carve_files(
+    data: &[u8],
+) -> impl Iterator<Item = (Found<FileRecord>, Option<[u8; 16]>)> + '_ {
+    carved(data, &FILE_CLASS, file_header).map(|(offset, record, r)| {
+        (
+            Found {
+                offset,
+                record: finish_file(record, r),
+            },
+            row_file_id(data, offset),
+        )
+    })
 }
 
 /// The `Files` row header that precedes a file record kept inline in its row: the record's
@@ -726,7 +774,7 @@ pub(crate) mod tests {
         data.extend(&one);
         data.extend([0; 7]);
         data.extend(&two);
-        let found = carve_jobs(&data);
+        let found: Vec<_> = carve_jobs(&data).collect();
         assert_eq!(found.len(), 2);
         assert_eq!(found[0].offset, 100);
         assert_eq!(found[1].offset, 100 + one.len() + 7);
@@ -765,6 +813,42 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_missing_end_marker_does_not_consume_the_next_record() {
+        let mut data = job_bytes("incomplete", &[], false);
+        data.truncate(data.len() - JOB_CLASS.len());
+        let second = data.len();
+        data.extend(job_bytes("intact", &[[1; 16]], false));
+        let jobs: Vec<_> = carve_jobs(&data).collect();
+        assert_eq!(jobs.len(), 2);
+        assert!(!jobs[0].record.complete);
+        assert!(jobs[0].record.length <= second);
+        assert_eq!(jobs[1].offset, second);
+        assert_eq!(jobs[1].record.name.as_deref(), Some("intact"));
+        assert!(jobs[1].record.complete);
+        let mut data = file_bytes(None);
+        data.truncate(data.len() - FILE_CLASS.len());
+        let second = data.len();
+        data.extend(file_bytes(Some(0x01DD_9540_0000_0000)));
+        let files: Vec<_> = carve_files(&data).collect();
+        assert_eq!(files.len(), 2);
+        assert!(!files[0].0.record.complete);
+        assert!(files[0].0.record.length <= second);
+        assert_eq!(files[1].0.offset, second);
+        assert!(files[1].0.record.complete);
+    }
+
+    #[test]
+    fn a_damaged_file_count_does_not_emit_unrelated_guids() {
+        let mut data = job_bytes("one", &[[7; 16]], false);
+        let count = find_all(&data, &TRANSFER_MARK).next().unwrap() + 16;
+        data[count..count + 4].copy_from_slice(&5u32.to_le_bytes());
+        let job = job(&data).unwrap();
+        assert!(job.file_ids.is_none());
+        assert!(!job.complete);
+        assert!(!job.problems.is_empty());
+    }
+
+    #[test]
     fn file_records_of_downloads_and_uploads() {
         let raw = file_bytes(None);
         let f = file(&raw).unwrap();
@@ -793,10 +877,10 @@ pub(crate) mod tests {
         data.extend([9; 16]);
         data.extend(ROW_AFTER_ID);
         data.extend(file_bytes(None));
-        let found = carve_files(&data);
+        let found: Vec<_> = carve_files(&data).collect();
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].1, Some([9; 16]));
-        let found = carve_files(&file_bytes(None));
+        let found: Vec<_> = carve_files(&file_bytes(None)).collect();
         assert_eq!(found[0].1, None);
     }
 }

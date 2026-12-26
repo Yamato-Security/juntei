@@ -100,11 +100,12 @@ juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.NotifyCommandLine != nul
 juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.Record == "Current") | {JobName, State, RemoteName, LocalName}'
 ```
 
-CSV est le format de fichier par défaut. Avec `-t csv`, `-t json` ou `-t jsonl` sans `-o`, les enregistrements sont
-écrits sur stdout. Sans aucune de ces options, seul un résumé s'affiche : les tâches et les fichiers actuels et
-récupérés par carving, les tâches actuelles comptées par état et par propriétaire, et chaque ligne de commande de
-notification. Ajoutez `-C` pour écraser une sortie existante. La sortie n'est jamais écrite par-dessus la base de
-données ou ses journaux, même avec `-C`.
+Utilisez `-o` pour enregistrer le fichier au format CSV par défaut. Sans fichier de sortie,
+`-t json` ou `-t jsonl` envoie les enregistrements vers la sortie standard. Sinon, le terminal
+résume les tâches et fichiers actuels et récupérés, les tâches actuelles par état et propriétaire et
+les 20 premières commandes de notification distinctes. Utilisez `-C` pour remplacer un rapport.
+Juntei protège les bases sources, leurs journaux de transactions et les anciennes files trouvées
+dans les répertoires. Si aucun enregistrement ne peut être lu, le rapport existant est conservé.
 
 Juntei écrit un enregistrement par fichier de chaque tâche, en répétant les champs de la tâche, et un enregistrement
 pour une tâche sans fichier. Les tâches actuelles viennent en premier, dans l'ordre de la table, avec leurs fichiers

@@ -97,11 +97,12 @@ juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.NotifyCommandLine != nul
 juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.Record == "Current") | {JobName, State, RemoteName, LocalName}'
 ```
 
-CSV adalah format berkas bawaan. Dengan `-t csv`, `-t json`, atau `-t jsonl` tanpa `-o`, catatan ditulis ke
-stdout. Tanpa kedua opsi tersebut, hanya ringkasan yang ditampilkan: job dan berkas yang masih ada dan hasil
-carving, job yang masih ada dihitung per status dan pemilik, serta setiap baris perintah notifikasi.
-Tambahkan `-C` untuk menimpa keluaran yang sudah ada. Keluaran tidak pernah ditulis menimpa database atau
-log-nya, bahkan dengan `-C`.
+Gunakan `-o` untuk menyimpan berkas dalam format bawaan CSV. Tanpa berkas keluaran, `-t json` atau
+`-t jsonl` mengirim rekaman ke stdout. Jika tidak, terminal merangkum pekerjaan dan berkas saat ini
+serta hasil pemulihan, pekerjaan saat ini menurut status dan pemilik, serta 20 perintah notifikasi
+unik pertama. Gunakan `-C` untuk menimpa laporan. Juntei melindungi basis data masukan, log
+transaksi, dan antrean lama yang ditemukan saat menelusuri direktori. Jika tidak ada rekaman yang
+terbaca, laporan lama tetap utuh.
 
 Juntei menulis satu catatan per berkas dari setiap job, dengan field job diulang, dan satu catatan untuk job
 tanpa berkas. Job yang masih ada ditulis lebih dulu, sesuai urutan tabel, dengan berkas-berkasnya sesuai

@@ -98,11 +98,12 @@ juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.NotifyCommandLine != nul
 juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.Record == "Current") | {JobName, State, RemoteName, LocalName}'
 ```
 
-CSV ist das Standarddateiformat. Mit `-t csv`, `-t json` oder `-t jsonl` ohne `-o` werden Datensätze auf stdout
-ausgegeben. Ohne beide Optionen erscheint nur eine Zusammenfassung: die aktuellen und gecarvten Jobs und Dateien,
-die aktuellen Jobs nach Status und Besitzer gezählt sowie jede Benachrichtigungsbefehlszeile. Mit `-C` überschreiben
-Sie eine vorhandene Ausgabe. Die Ausgabe wird niemals über die Datenbank oder ihre Protokolle geschrieben, auch nicht
-mit `-C`.
+Mit `-o` speichern Sie eine Datei im Standardformat CSV. Ohne Ausgabedatei schreiben `-t json` und
+`-t jsonl` die Datensätze auf die Standardausgabe. Sonst zeigt das Terminal aktuelle und
+rekonstruierte Aufträge und Dateien, aktuelle Aufträge nach Status und Besitzer sowie die ersten 20
+unterschiedlichen Benachrichtigungsbefehle. Mit `-C` überschreiben Sie einen Bericht.
+Eingabedatenbanken, ihre Transaktionsprotokolle und bei der Verzeichnissuche gefundene ältere
+Warteschlangen bleiben geschützt. Sind keine Datensätze lesbar, bleibt der alte Bericht erhalten.
 
 Juntei schreibt einen Datensatz pro Datei jedes Jobs, jeweils mit den Feldern des Jobs, und einen Datensatz für einen
 Job ohne Dateien. Zuerst kommen die aktuellen Jobs in Tabellenreihenfolge, mit ihren Dateien in der Reihenfolge, in

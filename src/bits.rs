@@ -94,10 +94,17 @@ pub(crate) fn guid_text(raw: &[u8; 16]) -> String {
 pub(crate) fn notify_command_line(program: &str, parameters: &str) -> String {
     let program = program.trim();
     let parameters = parameters.trim();
-    if parameters
-        .to_lowercase()
-        .starts_with(&program.to_lowercase())
-    {
+    let executable = program.trim_matches('"').to_lowercase();
+    let command = parameters.to_lowercase();
+    let has_program = if let Some(quoted) = command.strip_prefix('"') {
+        quoted
+            .strip_prefix(&executable)
+            .and_then(|s| s.strip_prefix('"'))
+    } else {
+        command.strip_prefix(&executable)
+    }
+    .is_some_and(|tail| tail.is_empty() || tail.starts_with(char::is_whitespace));
+    if executable.is_empty() || has_program {
         parameters.to_string()
     } else {
         format!("{program} {parameters}").trim().to_string()
@@ -409,13 +416,14 @@ fn parse(source: &Source, replay: bool) -> Result<Parsed, Skip> {
     let mut dropped = 0usize;
     let mut keep = |offset: usize, length: usize| {
         let bytes = &data[offset..offset + length];
-        if current.contains(bytes) || !seen.insert(bytes) {
+        if current.contains(bytes) || seen.contains(bytes) {
             return false;
         }
         if carved >= MAX_CARVED {
             dropped += 1;
             return false;
         }
+        seen.insert(bytes);
         carved += 1;
         true
     };
@@ -452,7 +460,11 @@ fn parse(source: &Source, replay: bool) -> Result<Parsed, Skip> {
 /// The output records of one database: each current job with its files (joined by the file
 /// GUIDs it lists), the current files no job lists, each carved job with the file GUIDs it
 /// lists, and each carved file.
-fn rows<'a>(parsed: &'a Parsed, source: &'a str) -> Vec<Row<'a>> {
+fn for_each_row<'a>(
+    parsed: &'a Parsed,
+    source: &'a str,
+    mut emit: impl FnMut(Row<'a>) -> Result<(), String>,
+) -> Result<(), String> {
     let current_files: HashMap<[u8; 16], &FileEntry> = parsed
         .files
         .iter()
@@ -460,23 +472,22 @@ fn rows<'a>(parsed: &'a Parsed, source: &'a str) -> Vec<Row<'a>> {
         .filter_map(|f| f.id.map(|id| (id, f)))
         .collect();
     let mut listed: HashSet<[u8; 16]> = HashSet::new();
-    let mut out = Vec::new();
     for entry in &parsed.jobs {
         let is_current = matches!(entry.origin, Origin::Current { .. });
         let ids = entry
             .job
             .as_ref()
-            .and_then(|job| job.file_ids.clone())
+            .and_then(|job| job.file_ids.as_deref())
             .unwrap_or_default();
         if ids.is_empty() {
-            out.push(Row {
+            emit(Row {
                 job: Some(entry),
                 file: None,
                 file_index: None,
                 file_id: None,
                 source,
                 link_problems: Vec::new(),
-            });
+            })?;
             continue;
         }
         for (index, id) in ids.iter().enumerate() {
@@ -491,14 +502,14 @@ fn rows<'a>(parsed: &'a Parsed, source: &'a str) -> Vec<Row<'a>> {
             } else {
                 None
             };
-            out.push(Row {
+            emit(Row {
                 job: Some(entry),
                 file,
                 file_index: Some(index + 1),
                 file_id: Some(*id),
                 source,
                 link_problems,
-            });
+            })?;
         }
     }
     for entry in &parsed.files {
@@ -506,7 +517,7 @@ fn rows<'a>(parsed: &'a Parsed, source: &'a str) -> Vec<Row<'a>> {
         if is_current && entry.id.is_some_and(|id| listed.contains(&id)) {
             continue;
         }
-        out.push(Row {
+        emit(Row {
             job: None,
             file: Some(entry),
             file_index: None,
@@ -517,9 +528,9 @@ fn rows<'a>(parsed: &'a Parsed, source: &'a str) -> Vec<Row<'a>> {
             } else {
                 Vec::new()
             },
-        });
+        })?;
     }
-    out
+    Ok(())
 }
 
 // --- values -------------------------------------------------------------------------------------
@@ -890,6 +901,8 @@ struct Stats {
     records: usize,
     states: BTreeMap<String, usize>,
     owners: BTreeMap<String, usize>,
+    /// Keep the first examples in input order without scanning the whole list per job.
+    seen_commands: HashSet<([u8; 16], String)>,
     /// (job GUID, job name, record, command line), each once.
     commands: Vec<(String, String, &'static str, String)>,
     problems: usize,
@@ -917,15 +930,12 @@ impl Stats {
                     job.notify_program.as_deref().unwrap_or_default(),
                     job.notify_parameters.as_deref().unwrap_or_default(),
                 );
-                let id = guid_text(&job.id);
                 if !command.is_empty()
-                    && !self
-                        .commands
-                        .iter()
-                        .any(|(i, _, _, c)| *i == id && *c == command)
+                    && self.seen_commands.insert((job.id, command.clone()))
+                    && self.commands.len() < MAX_PRINTED
                 {
                     self.commands.push((
-                        id,
+                        guid_text(&job.id),
                         job.name.clone().unwrap_or_default(),
                         entry.origin.record(),
                         command,
@@ -973,19 +983,21 @@ pub fn run(opts: &BitsOptions) -> i32 {
                 );
                 return 1;
             }
-            let mut found: Vec<Source> = util::find_files(d, is_database_name)
-                .into_iter()
-                .map(|path| Source::under(d, path))
-                .collect();
+            let (mut found, old): (Vec<Source>, Vec<Source>) =
+                util::find_files(d, |name| is_database_name(name) || is_legacy_name(name))
+                    .into_iter()
+                    .map(|path| Source::under(d, path))
+                    .partition(|s| {
+                        s.path
+                            .file_name()
+                            .is_some_and(|n| n.eq_ignore_ascii_case("qmgr.db"))
+                    });
             found.sort_by(|a, b| a.shown.cmp(&b.shown));
-            legacy = util::find_files(d, is_legacy_name)
-                .into_iter()
-                .map(|path| Source::under(d, path).shown)
-                .collect();
-            legacy.sort();
+            legacy = old;
+            legacy.sort_by(|a, b| a.shown.cmp(&b.shown));
             if found.is_empty() {
-                for shown in &legacy {
-                    report_error(None, &legacy_note(shown));
+                for old in &legacy {
+                    report_error(None, &legacy_note(&old.shown));
                 }
                 report_error(
                     None,
@@ -997,32 +1009,24 @@ pub fn run(opts: &BitsOptions) -> i32 {
         }
         (None, None) => unreachable!("clap requires -f or -d"),
     };
-    let sink =
-        match crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
+    // Wait for a readable record. A bad queue must not
+    // truncate a previous export when -C is set.
+    let start_output = || -> Result<Option<Records>, String> {
+        crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
             sources
                 .iter()
                 .flat_map(|source| {
                     // The transaction logs beside the database are inputs too.
                     std::iter::once(source.path.clone()).chain(ese_replay::log_files(&source.path))
                 })
+                .chain(legacy.iter().map(|s| s.path.clone()))
                 .collect()
-        }) {
-            Ok(sink) => sink,
-            Err(msg) => {
-                report_error(None, &msg);
-                return 1;
-            }
-        };
-    let mut records = match sink
+        })?
         .map(|sink| Records::new(sink, opts.output_type()))
         .transpose()
-    {
-        Ok(records) => records,
-        Err(e) => {
-            report_error(None, &format!("Could not write the records: {e}"));
-            return 1;
-        }
+        .map_err(|e| format!("Could not write the records: {e}"))
     };
+    let mut records = None;
     if !data_on_stdout {
         let total: u64 = sources
             .iter()
@@ -1054,8 +1058,8 @@ pub fn run(opts: &BitsOptions) -> i32 {
             report_error(bar, message);
         }
     };
-    for shown in &legacy {
-        report(bar.as_ref(), &mut printed, &legacy_note(shown));
+    for old in &legacy {
+        report(bar.as_ref(), &mut printed, &legacy_note(&old.shown));
     }
     for source in &sources {
         if let Some(b) = &bar {
@@ -1087,17 +1091,24 @@ pub fn run(opts: &BitsOptions) -> i32 {
                         &format!("{}: {problem}", source.shown),
                     );
                 }
-                for row in rows(&parsed, &source.shown) {
-                    stats.records += 1;
-                    if let Some(records) = &mut records
-                        && let Err(e) = records.write(&row)
-                    {
-                        if let Some(b) = &bar {
-                            b.abandon();
-                        }
-                        report_error(None, &format!("Could not write the records: {e}"));
-                        return 1;
+                let result = for_each_row(&parsed, &source.shown, |row| {
+                    if stats.records == 0 {
+                        records = start_output()?;
                     }
+                    stats.records += 1;
+                    if let Some(records) = &mut records {
+                        records
+                            .write(&row)
+                            .map_err(|e| format!("Could not write the records: {e}"))?;
+                    }
+                    Ok(())
+                });
+                if let Err(e) = result {
+                    if let Some(b) = &bar {
+                        b.abandon();
+                    }
+                    report_error(None, &e);
+                    return 1;
                 }
             }
             Err(Skip::NotBits(why)) => {
@@ -1236,15 +1247,15 @@ fn print_summary(stats: &Stats, no_color: bool) {
             "Notification command lines (BITS runs them when a job completes or fails):",
             true,
         );
-        for (id, name, record, command) in stats.commands.iter().take(MAX_PRINTED) {
+        for (id, name, record, command) in &stats.commands {
             p(None, &format!("  {id} {name} ({record}): {command}"), true);
         }
-        if stats.commands.len() > MAX_PRINTED {
+        if stats.seen_commands.len() > MAX_PRINTED {
             p(
                 None,
                 &format!(
                     "  … and {} more",
-                    fmt_num(stats.commands.len() - MAX_PRINTED)
+                    fmt_num(stats.seen_commands.len() - MAX_PRINTED)
                 ),
                 true,
             );
@@ -1263,6 +1274,18 @@ mod tests {
             guid_text(&format::JOB_CLASS),
             "{E10956A1-AF43-42C9-92E6-6F9856EBA7F6}"
         );
+    }
+
+    #[test]
+    fn notification_program_matching_respects_quotes_and_token_boundaries() {
+        let path = r"C:\Program Files\Tools\notify.exe";
+        let quoted = r#""C:\Program Files\Tools\notify.exe" --done"#;
+        assert_eq!(notify_command_line(path, quoted), quoted);
+        assert_eq!(
+            notify_command_line("foo.exe", "foo.exe.bak /v"),
+            "foo.exe foo.exe.bak /v"
+        );
+        assert_eq!(notify_command_line("foo.exe", "FOO.exe\t/v"), "FOO.exe\t/v");
     }
 
     #[test]
@@ -1337,7 +1360,12 @@ mod tests {
             ],
             ..Parsed::default()
         };
-        let rows = rows(&parsed, "qmgr.db");
+        let mut rows = Vec::new();
+        for_each_row(&parsed, "qmgr.db", |row| {
+            rows.push(row);
+            Ok(())
+        })
+        .unwrap();
         assert_eq!(rows.len(), 3);
         assert!(rows[0].file.is_some() && rows[0].link_problems.is_empty());
         assert!(rows[1].file.is_none());
