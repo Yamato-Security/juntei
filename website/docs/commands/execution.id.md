@@ -1,7 +1,7 @@
 # Perintah berkas { #file-commands }
 
 `parse-file` menangani berkas yang khusus untuk artefak tertentu: Prefetch, pintasan, Jump Lists, cache URL
-CryptoAPI, riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, berkas tugas Task Scheduler, log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect, serta riwayat shell Unix dan prompt Python dan Node.js. Jump List otomatis
+CryptoAPI, riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, berkas tugas Task Scheduler, log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect, log akses IIS, Apache, Nginx, dan Tomcat, serta riwayat shell Unix dan prompt Python dan Node.js. Jump List otomatis
 menggunakan kontainer compound-file; Jump List kustom menggunakan tata letak biner yang berbeda.
 Keduanya termasuk dalam perintah artefak yang sama.
 
@@ -253,6 +253,8 @@ Aturan lain menandai permintaan ke jalur sensitif, penelusuran paksa, skrip dala
 Aturan CVE-2026-105519 menggabungkan `cs-uri-stem` dan `cs-uri-query` untuk mencari pola penelusuran direktori di batas jalur dan kueri. Aturan ini juga menandai upaya yang menghasilkan respons kesalahan dari server. Respons `200` saja tidak membuktikan bahwa pemeriksaan otorisasi berhasil dilewati.
 
 Juntei melewati lalu lintas IIS yang teridentifikasi sebagai FTP, SMTP, atau NNTP. Karena server yang sibuk dapat mencatat jutaan permintaan, [`super-timeline`](super-timeline.md) secara default hanya menambahkan peringatan Sigma; gunakan `--include-iis-requests` untuk menambahkan semua permintaan.
+
+Untuk Apache, Nginx, dan Tomcat, gunakan [`parse-file web-access-logs`](#parse-file-web-access-logs), yang menulis kolom permintaan yang sama dan menjalankan aturan yang tidak khusus IIS.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -691,3 +693,51 @@ Task Scheduler 1.0 (`Windows\Tasks\*.job`) mengisi kolom yang sama dan menambahk
 (waktu lokal), kode keluar, dan status; berkas ini tidak mencatat akun. Waktu tetap sebagaimana tertulis, beserta
 dasar zona waktunya. Ringkasan mencantumkan perintah yang dijalankan tugas-tugas di luar `\Microsoft\`. Lihat
 [Berkas Tugas Terjadwal](../artifacts/scheduled-tasks.md).
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+Satu catatan per permintaan dalam Common Log Format dan Combined Log Format, dengan atau tanpa virtual host dan
+field tambahan, biasa atau terkompresi gzip, dalam kolom permintaan `parse-file iis`: waktu dalam UTC beserta offset
+yang tercatat, klien, permintaan yang dipecah menjadi metode, path, dan kueri, status, ukuran, pengguna, user agent,
+dan referer. Escape didekode dan `Raw` menyimpan baris sebagaimana tercatat. Baris yang bukan baris log akses tetap
+mendapat catatannya beserta alasannya di `Problems`. Masukan direktori mengenali log dari isinya. `--sigma` memindai
+permintaan dengan 21 aturan webserver bawaan yang tidak khusus IIS. Lihat [Log akses web](../artifacts/web-access-logs.md).

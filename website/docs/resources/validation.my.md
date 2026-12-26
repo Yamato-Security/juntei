@@ -346,6 +346,32 @@ field 280,413 ခုလုံး၌ ဖတ်ရှုမှု နှစ်ခ�
 အရေအတွက်အဖြစ် ဖတ်ပါသည်။ ကိုက်ညီသော license ဖြင့် အခြား အများသုံး `.job` ဖိုင်များကို မတွေ့ရပါ (DFIR Artifact Museum
 တွင် task XML သာ ရှိပါသည်)။
 
+## ဝဘ်ဆာဗာ access log များ { #web-server-access-logs }
+
+`parse-file web-access-logs` သည် Apache httpd ၏ mod_log_config၊ Nginx ၏ log module နှင့် Tomcat ၏ AccessLogValve
+တို့၏ စာတမ်းပြုစုထားသော format များကို လိုက်နာ၍ log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ စမ်းသပ် log များမှာ plaso ၏
+Apache စမ်းသပ် log၊ DFIR Artifact Museum မှ Nginx log တစ်ခု၊ Apache httpd 2.4.71၊ Nginx 1.30.6 နှင့် Apache
+Tomcat 10.1.63 တို့က စမ်းသပ်မှုများအတွက် (common နှင့် combined format များ၊ Apache ၏ `vhost_common`၊ Debian ၏
+`vhost_combined`၊ Nginx ၏ `main` နှင့် အပို field များပါသော format များဖြင့် log ဆယ်ခု) တူညီသော request 29 ခုကို
+ရေးခဲ့သော log များ
+(၎င်းတို့ထဲတွင် တိုက်ခိုက်မှုများနှင့် server တစ်ခုစီ ရေးသော escape များ ပါဝင်သည်) နှင့် ရှားပါးသော ပုံစံကွဲများ၊
+ပျက်စီးနေသော စာကြောင်းများ၊ rotate လုပ်ထားသော မိတ္တူများ၊ gzip မိတ္တူများနှင့် access log မဟုတ်သော ဖိုင်များ ပါသော
+synthetic ဖိုင်များ ဖြစ်ပါသည်။
+
+နှိုင်းယှဉ်ရန်အတွက် Python ဖြင့် ရေးထားသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုသည် စာကြောင်းတစ်ကြောင်းစီကို
+စာတမ်းပြုစုထားသော format များမှ တည်ဆောက်ထားသော regular expression များဖြင့် ကိုက်ညီမှု စစ်ဆေးပြီး escape များကို
+server တစ်ခုစီ၏ source code မှ ယူထားသော ၎င်း၏ စည်းမျဉ်းများဖြင့် decode လုပ်ပါသည်။ access log 23 ခု၊ စာကြောင်း
+391 ကြောင်းတွင် ၎င်းသည် access log စာကြောင်း မဟုတ်သော တူညီသည့် စာကြောင်း 11 ကြောင်းကို တွေ့ရှိပြီး ကျန်စာကြောင်း
+380 ကြောင်း တစ်ကြောင်းစီတွင် တူညီသော value 18 ခုစီ (value 6,840 ခု) ကို တွေ့ရှိပါသည်။ CSV output တွင် JSONL နှင့်
+တူညီသော value များ ပါဝင်ပါသည် (cell 9,384 ခု)။ plaso ၏ Apache စမ်းသပ် log သည် plaso ၏ စမ်းသပ်မှုများ
+မျှော်လင့်ထားသော entry 14 ခုနှင့် value များကို ပေးပါသည်။ Juntei သည် plaso က warning ဖြင့် ကျော်သွားသော စာကြောင်း
+8 ကိုလည်း ထိန်းထားပြီး plaso က မပြောင်းဘဲ ထားသော `\"` ကို decode လုပ်ပါသည်။
+
+Sigma scan အတွက် ဖိုင်တိုင်း၏ request များကို တူညီသော field များပါသည့် IIS W3C log တစ်ခုထဲသို့ ရေးပြီး
+`parse-file iis --sigma` ဖြင့် scan လုပ်ခဲ့ပါသည်။ နှစ်မျိုးလုံးတွင် အကျုံးဝင်သော ပါဝင်ပြီးသား detection rule 20 ခုသည်
+တူညီသော request 362 ခုပေါ်တွင် တူညီသော alert 148 ခုကို ပေးခဲ့ပါသည်။ စမ်းသပ်ဖိုင်များ၏ byte များကို ကျပန်း
+ပြောင်းလဲ၊ ထည့်သွင်း သို့မဟုတ် ဖြတ်ထားသော မိတ္တူ 3,000 ခုတွင် Juntei သည် ဖိုင်တိုင်းကို ရပ်တန့်မသွားဘဲ ဖတ်ခဲ့ပါသည်။
+
 ## Registry မှ ဆင်းသက်လာသော artifact များ { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) ကို allocate လုပ်ထားသော key များ၊ value များ၊

@@ -99,6 +99,10 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   ရှိ .JOB file format သည် Task Scheduler 1.0 `.job` ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး **Plaso** ၏ `winjob`
   parser သည် ဒုတိယ ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။ Plaso ၏ `wintask.job` စမ်းသပ်ဖိုင်သည် Juntei ၏ စမ်းသပ်မှုများတွင်
   ပါဝင်ပါသည်။
+- **Apache httpd**၊ **Nginx** နှင့် **Apache Tomcat** တို့၏ documentation နှင့် source code သည် web server access
+  log များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး **Plaso** ၏ Apache access log parser သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခု
+  ဖြစ်ခဲ့ပါသည်။ Plaso ၏ `apache_access.log` စမ်းသပ်ဖိုင်နှင့် DFIR Artifact Museum မှ Nginx log တစ်ခုသည် Juntei ၏
+  စမ်းသပ်မှုများတွင် ပါဝင်ပါသည်။
 - Abel Cheung ၏ **rifiuti2** သည် Recycle Bin ၏ `$I` ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး libyal ၏
   **dtformats** စာတမ်းက ထို format ကို ရှင်းပြထားပါသည်။
 - Alexis Brignoni ၏ **DLEAPP** သည် AnyDesk lab log များကို ၎င်းတို့၏ မျှော်လင့်ထားသော ရလဒ်များ၊ တိုင်းတာထားသော

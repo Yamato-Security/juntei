@@ -343,6 +343,30 @@ Spezifikation als Größe des Trigger-Arrays bezeichnet, als Anzahl der Trigger,
 liest. Weitere öffentliche `.job`-Dateien unter einer kompatiblen Lizenz wurden nicht gefunden (das DFIR Artifact
 Museum enthält nur Aufgaben-XML).
 
+## Zugriffsprotokolle von Webservern { #web-server-access-logs }
+
+`parse-file web-access-logs` liest die Protokolle selbst und folgt dabei den dokumentierten Formaten von mod_log_config
+in Apache httpd, dem Log-Modul von Nginx und dem AccessLogValve von Tomcat. Die Testprotokolle sind das
+Apache-Testprotokoll von plaso, ein Nginx-Protokoll aus dem DFIR Artifact Museum, Protokolle, die Apache httpd 2.4.71,
+Nginx 1.30.6 und Apache Tomcat 10.1.63 für die Tests geschrieben haben (zehn Protokolle in den Formaten common und
+combined, `vhost_common` von Apache, `vhost_combined` von Debian, `main` von Nginx und Formaten mit zusätzlichen
+Feldern), jeweils mit denselben 29 Anfragen, darunter Angriffe und die Escape-Sequenzen, die jeder Server schreibt,
+sowie synthetische Dateien mit seltenen Varianten, beschädigten Zeilen, rotierten und Gzip-Kopien und Dateien, die keine
+Zugriffsprotokolle sind.
+
+Ein für den Vergleich in Python geschriebenes, unabhängiges Einlesen gleicht jede Zeile mit regulären Ausdrücken ab,
+die aus den dokumentierten Formaten gebildet sind, und dekodiert die Escape-Sequenzen nach den Regeln des jeweiligen
+Servers, die seinem Quellcode entnommen sind. In den 23 Zugriffsprotokollen mit 391 Zeilen findet es dieselben 11
+Zeilen, die keine Zugriffsprotokollzeilen sind, und in jeder der übrigen 380 Zeilen dieselben 18 Werte (6.840 Werte),
+und die CSV-Ausgabe enthält dieselben Werte wie die JSONL-Ausgabe (9.384 Zellen). Das Apache-Testprotokoll von plaso
+ergibt die 14 Einträge und die Werte, die die Tests von plaso erwarten; Juntei behält außerdem Zeile 8, die plaso mit
+einer Warnung überspringt, und dekodiert das `\"`, das plaso unverändert lässt.
+
+Für den Sigma-Scan wurden die Anfragen jeder Datei in ein IIS-W3C-Protokoll mit denselben Feldern geschrieben und mit
+`parse-file iis --sigma` geprüft. Die 20 mitgelieferten Erkennungsregeln, die für beide gelten, ergaben dieselben 148
+Alarme bei denselben 362 Anfragen. Bei 3.000 Kopien der Testdateien, in denen zufällige Bytes geändert, eingefügt oder
+abgeschnitten wurden, las Juntei jede Datei, ohne abzubrechen.
+
 ## Aus der Registry abgeleitete Artefakte { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) wird mit

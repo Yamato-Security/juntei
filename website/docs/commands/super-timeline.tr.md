@@ -150,6 +150,7 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | Denetim ilkesi, güvenlik ayarları, MuiCache, genel kayıt defteri | Varsa anahtar son yazımı; zamansız değer ve sayaçlar yerel girdide kalır. |
 | Persistence Hunter | Destekleyici anahtar yazımı ve ilişkili değişim. Bulgu tek başına zamanlanmış kurulum veya ihlal hükmü değildir. |
 | IIS | Bir Sigma kuralıyla eşleşen her isteğin kayıtlı zamanı; zaman damgası türü kural başlığıdır. Uyarılara `IIS-Requests` içindeki tüm satırları eklemek için `--include-iis-requests` kullanın. Eşleşme bir yoklama ya da başarısız bir girişim olabilir; HTTP durumunu kontrol edin. |
+| Apache, Nginx ve Tomcat erişim günlükleri | `WebAccessLogs-SigmaAlerts` için de aynısı geçerlidir: her eşleşme, kaydedilen ofsetten UTC'ye dönüştürülen istek zamanında eklenir. `WebAccessLogs-Requests` içindeki tüm satırları eklemek için `--include-web-requests` kullanın; erişim günlüğü satırı olmayan satırların zamanı yoktur ve dışarıda bırakılır. |
 | Hayabusa | Kural, seviye, kanal, olay ID ve bağlamla olay/uyarı zamanı. Farklı kurallar ve korelasyon satırları ayrı kalır. |
 
 Varsayılan dışa aktarım, yinelenen metaveriler dahil zaman damgalarından üretilen her olayı korur; yalnızca 8.3 kısa adın uzun adınkini tekrarlayan FN zamanları, yukarıda açıklandığı gibi bir kez yazılır. Genel sıralama yapmaz ve yinelenenleri birleştirmez. `--sort` ile yinelenen olaylar birleştirildiğinden aynı girdilerin sıralanmamış dışa aktarımından daha az satır çıkabilir. Eşit zamanlı fakat anlamı veya kaynağı farklı olaylar her iki modda da korunur. Kimlik; bilgisayar, kaynak, artefakt, kayıt, zaman anlamı ve kurtarma durumunu içerir. Birleştirmeler `DuplicateCount` ve sınırlı alternatif referansları taşır. Yalnızca benzer yol/zamanla farklı kaynaklar birleşmez. Ham kaynak yoksa girdi kimliği ayrı toplamaları korur.
@@ -171,11 +172,12 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 Yalnızca tarihler de bu seçeneği gerektirir; gece yarısı **gün hassasiyetli** varsayımdır, gözlenen olay değildir. Saat dilimi adları ve yaz saati kabul edilmez. Eksik, sıfır, bozuk veya aralık dışı değerler yapay epoch olayı üretmez; geçerli açık 1970 tarihi korunur.
 
-Üç kategori varsayılan olarak dışlanır:
+Dört kategori varsayılan olarak dışlanır:
 
 - `--include-collection-times`: toplama/analiz sistemindeki LNK/Jump List kaynak dosya zamanları, `collection_filesystem` olarak uç nokta etkinliğinden ayrılır.
 - `--include-interpreted-times`: okuyucunun FILETIME olarak yorumladığı genel kayıt defteri QWORD değerleri. Çoğu sayaç olduğundan `interpreted_value` etiketi taşır.
 - `--include-iis-requests`: uyarı oluşturanlar da dahil olmak üzere tüm IIS istekleri, `IIS HTTP request` etiketiyle. Yoğun bir web sunucusu bunlardan milyonlarcasını kaydedebilir.
+- `--include-web-requests`: uyarı oluşturanlar da dahil olmak üzere tüm Apache, Nginx ve Tomcat istekleri; `Apache HTTP request`, `Nginx HTTP request` veya `Tomcat HTTP request` etiketiyle (sunucu bilinmiyorsa `Web server HTTP request`).
 
 ## Çıktı ve atlanan kayıtlar { #output-and-skipped-records }
 

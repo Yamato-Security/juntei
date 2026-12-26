@@ -14,7 +14,7 @@ geliştirdiği platformlar arası ayrıştırıcıdır. Toplanan kanıtları tut
 kayıtlarına dönüştürürken bir inceleyicinin yanlış sonuçlara varmaktan kaçınması için gereken bağlamı korur.
 </p>
 
-[**59 ailede 264 ayrı adli bilişim artefaktı**](overview/supported-evidence.md#individual-artifacts)
+[**60 ailede 267 ayrı adli bilişim artefaktı**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [Buradan başlayın :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

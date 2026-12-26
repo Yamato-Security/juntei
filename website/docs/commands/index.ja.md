@@ -51,6 +51,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、`Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、`SPLog.txt`、`FTCLog.txt`、RustDesk のログ、Atera の `log.txt`、ScreenConnect の `user.config` | [リモートアクセスツールのログ](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`、`Windows\Tasks\*.job`、エクスポートされたタスク XML | [スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history` | [Unix シェルと REPL の履歴](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`、`access_log`、`localhost_access_log.*.txt` と、そのローテーションされたコピーや gzip 圧縮されたコピー | [Web アクセスログ](../artifacts/web-access-logs.md) |
 
 ## [NTFS コマンド](filesystem.md) { #ntfs-commands }
 

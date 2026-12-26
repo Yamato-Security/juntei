@@ -1,6 +1,6 @@
 # Fontes de evidência compatíveis { #supported-evidence }
 
-[**264 artefatos individuais em 59 famílias**](#individual-artifacts)
+[**267 artefatos individuais em 60 famílias**](#individual-artifacts)
 
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 | Registro de acesso do usuário (UAL) | `parse-ese ual` | Quais endereços de cliente e quais contas usaram as funções de um Windows Server (compartilhamentos de arquivos, Active Directory, DHCP, IIS), e em quais dias | As solicitações são contadas por dia, não registradas uma a uma; o endereço pode ser um NAT ou um proxy; um `Current.mdb` sujo não contém suas alterações mais recentes |
 | Internet Explorer e Edge legado (WebCache) | `parse-ese webcache` | Páginas visitadas e arquivos locais abertos no Explorador de Arquivos, arquivos baixados e de onde vieram, cookies, arquivos em cache com seus cabeçalhos HTTP | Uma entrada do histórico é uma URL com sua última visita, não cada visita; entradas excluídas não são recuperadas; um banco de dados sujo não contém suas alterações mais recentes |
 | [Logs W3C do IIS e HTTPERR](../commands/execution.md#parse-file-iis) | `parse-file iis` | Solicitações web, códigos de status, erros do HTTP.sys e correspondências opcionais do Sigma | O HTTP.sys pode rejeitar uma solicitação antes de ela chegar ao IIS. Uma correspondência isolada não comprova o êxito do ataque. |
+| [Logs de acesso do Apache, Nginx e Tomcat](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | Solicitações web com os horários em UTC e os deslocamentos registrados, códigos de status, usuários, agentes de usuário e correspondências opcionais do Sigma | Não há corpos de solicitação; o cliente pode ser um proxy; uma correspondência isolada não comprova o êxito do ataque |
 | Índice do Windows Search | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 e posteriores) | Cada arquivo, pasta, e-mail e página web que o indexador leu, com seu caminho, tamanho, proprietário, horários de arquivo, o horário em que foi indexado, título, autor, um extrato de texto e o nome do computador; itens excluídos desde o último rastreamento | Os horários são cópias tiradas pelo indexador; o índice mostra que o indexador leu um item, não que um usuário o abriu; um `Windows.edb` sujo não contém as alterações de seus logs de transação, e um banco de dados SQLite coletado sem seu arquivo `-wal` não contém suas alterações mais recentes |
 | Navegadores web (baseados no Chromium e no Firefox) | `parse-sqlite browser` | Páginas visitadas e como se chegou a elas, arquivos baixados e de onde vieram, cookies, valores digitados em formulários web; visitas, downloads e entradas de formulários excluídos recuperados | Uma visita pode ser um redirecionamento, um frame ou uma página que outro programa abriu; os valores dos cookies do Chromium são criptografados; as entradas excluídas se perdem assim que o navegador as zera ou faz um checkpoint |
 | Linha do tempo do Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Aplicativos e arquivos que um usuário abriu, por quanto tempo os aplicativos ficaram em uso, operações de copiar e colar e texto sincronizado da área de transferência, por conta; uploads pendentes e atividades excluídas recuperadas | Uma atividade pode ter sido sincronizada de outro dispositivo da conta; só os aplicativos que informam atividades nomeiam os arquivos que abrem; os registros expiram após cerca de 30 dias (7 para operações de copiar e colar) |
@@ -64,7 +65,7 @@
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
 | Informações do sistema | `parse-registry system-info` | Nomes do computador e do domínio, versão e data de instalação do Windows, fuso horário, último desligamento, último usuário, perfis, SIDs | A configuração no momento da coleta; `InstallDate` muda com atualizações de recursos, e o Windows 11 se identifica como Windows 10 |
 
-## 264 artefatos individuais em 59 famílias { #individual-artifacts }
+## 267 artefatos individuais em 60 famílias { #individual-artifacts }
 
 Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjunto de registros de banco de dados. BAM e DAM são contados separadamente. As versões ESE e SQLite do Windows Search formam uma única família. Cópias, logs rotacionados, arquivos de recuperação, imagens de disco e regras de detecção não aumentam o total.
 

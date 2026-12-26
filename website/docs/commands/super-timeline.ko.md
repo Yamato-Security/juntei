@@ -178,6 +178,7 @@ CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체
 | 감사 정책, 보안 설정, MuiCache, 일반 레지스트리 | 제공된 경우 키의 마지막 쓰기 시간입니다. 시간 정보가 없는 값/카운터는 네이티브 입력에서 계속 확인할 수 있습니다. |
 | Persistence Hunter | 근거가 되는 키의 마지막 쓰기 시간과 상관된 변경 시간입니다. 탐지 결과 자체는 타임스탬프가 있는 설치 기록도, 침해 판정도 아닙니다. |
 | IIS | Sigma 규칙과 일치한 각 요청의 기록 시간이며, 규칙 제목이 타임스탬프 유형이 됩니다. `--include-iis-requests`를 지정하면 경보와 함께 `IIS-Requests`의 모든 행이 추가됩니다. 탐색이나 실패한 시도도 일치할 수 있으므로 HTTP 상태를 확인하십시오. |
+| Apache, Nginx 및 Tomcat 액세스 로그 | `WebAccessLogs-SigmaAlerts`도 같습니다. 일치한 각 요청을 요청 시간에 추가하며, 이 시간은 기록된 오프셋을 사용해 UTC로 변환됩니다. `--include-web-requests`를 지정하면 `WebAccessLogs-Requests`의 모든 행이 추가됩니다. 액세스 로그 행이 아닌 행은 시간이 없으므로 제외됩니다. |
 | Hayabusa | 규칙, 수준, 채널, 이벤트 ID, 가능한 세부 컨텍스트를 포함한 이벤트/경보 타임스탬프입니다. 여러 규칙과 서로 다른 상관 규칙 행은 각각 별도로 유지됩니다. |
 
 기본 내보내기는 반복되는 메타데이터를 포함하여 모든 타임스탬프 투영을 유지합니다. 단, 위에서 설명한 대로 긴 이름의
@@ -215,13 +216,16 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 값, 0, 유효하지 않은 값, 범위를 벗어난 값으로 에포크 시각의 합성 이벤트를 만들지 않습니다. 명시적으로 기록된
 유효한 1970년 날짜는 유지됩니다.
 
-다음 세 가지 선택적 범주는 기본적으로 제외됩니다.
+다음 네 가지 선택적 범주는 기본적으로 제외됩니다.
 
 - `--include-collection-times`: 수집/분석용 파일 시스템에 있는 LNK/Jump List 소스 파일의 메타데이터입니다. 이
   이벤트에는 `collection_filesystem` 레이블이 붙어 엔드포인트 활동과 구분됩니다.
 - `--include-interpreted-times`: 레지스트리 리더가 FILETIME으로 해석해 표시한 일반 레지스트리 QWORD 값입니다.
   이러한 값 중 상당수는 실제로는 카운터이므로 `interpreted_value` 레이블이 붙습니다.
 - `--include-iis-requests`: 경보를 생성한 요청을 포함하여 모든 IIS 요청을 추가합니다. `IIS HTTP request` 레이블이 붙습니다. 요청이 많은 웹 서버에서는 수백만 건이 될 수 있습니다.
+- `--include-web-requests`: 경보를 생성한 요청을 포함하여 모든 Apache, Nginx 및 Tomcat 요청을 추가합니다.
+  `Apache HTTP request`, `Nginx HTTP request` 또는 `Tomcat HTTP request` 레이블이 붙으며, 서버를 알 수 없으면
+  `Web server HTTP request` 레이블이 붙습니다.
 
 ## 출력 및 건너뛴 레코드 { #output-and-skipped-records }
 

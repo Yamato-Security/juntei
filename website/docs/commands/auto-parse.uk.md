@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## Парсери, які вона запускає { #parsers-it-runs }
 
-[**264 окремі артефакти у 59 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**267 окремих артефактів у 60 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Збій одного парсера не зупиняє інші. `auto-parse` запускає ці завдання для кожного виявленого
 комп'ютера. Завдання використовують ті самі згруповані за джерелом команди, що й ручний аналіз, як-от
@@ -211,6 +211,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - [Історія PowerShell](../artifacts/powershell-history.md), [Транскрипти PowerShell](../artifacts/powershell-transcripts.md), [Історія оболонок Unix і REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Журнали IIS W3C та HTTPERR](execution.md#parse-file-iis)
+- [Журнали доступу вебсерверів](../artifacts/web-access-logs.md) (Apache, Nginx і Tomcat)
 - [Журнали захисту Defender](../artifacts/defender-logs.md)
 - [Сумісність програм](../artifacts/appcompat.md), [FeatureUsage, RecentApps і закріплені на панелі завдань елементи](../artifacts/featureusage.md), [Історія програм](../artifacts/app-history.md)
 - [Списки MRU](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Параметри безпеки](../artifacts/security-settings.md)
@@ -328,7 +329,10 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
 │   │   ├── SRUM-NetworkUsages.csv
-│   │   └── SRUM-PushNotifications.csv
+│   │   ├── SRUM-PushNotifications.csv
+│   │   ├── WebAccessLogs-Requests.csv
+│   │   ├── WebAccessLogs-SigmaAlerts.csv
+│   │   └── WebAccessLogs-logs.txt
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
@@ -422,7 +426,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `FileAndFolderOpening` | Jump Lists, ярлики LNK, Microsoft Office, списки MRU, діалоги відкриття та збереження файлів, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, кошик, ShimCache, індекс Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
-| `NetworkActivity` | Кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM |
+| `NetworkActivity` | Кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM; журнали доступу Apache, Nginx і Tomcat з їхніми сповіщеннями Sigma |
 | `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену |
 | `Persistence` | Конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache, файли запланованих завдань (`Windows\System32\Tasks` і `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
@@ -446,6 +450,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,

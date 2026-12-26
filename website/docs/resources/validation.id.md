@@ -333,6 +333,29 @@ membaca setiap salinan tanpa berhenti. Juntei membaca field yang oleh spesifikas
 sebagai jumlah pemicu, sebagaimana Windows menulisnya dan plaso membacanya. Tidak ditemukan berkas `.job` publik
 lain dengan lisensi yang kompatibel (DFIR Artifact Museum hanya memiliki XML tugas).
 
+## Log akses server web { #web-server-access-logs }
+
+`parse-file web-access-logs` membaca log-nya sendiri, mengikuti format terdokumentasi dari mod_log_config milik
+Apache httpd, modul log Nginx, dan AccessLogValve milik Tomcat. Log ujinya adalah log uji Apache milik plaso, log
+Nginx dari DFIR Artifact Museum, log yang ditulis Apache httpd 2.4.71, Nginx 1.30.6, dan Apache Tomcat 10.1.63
+untuk pengujian (sepuluh log dalam format common dan combined, `vhost_common` milik Apache, `vhost_combined` milik
+Debian, `main` milik Nginx, dan format dengan field tambahan) dengan 29 permintaan yang sama, di antaranya serangan dan escape yang
+ditulis setiap server, serta berkas sintetis berisi varian langka, baris rusak, salinan rotasi dan gzip, dan
+berkas yang bukan log akses.
+
+Pembacaan independen yang ditulis dengan Python untuk perbandingan mencocokkan setiap baris dengan ekspresi
+reguler yang dibangun dari format terdokumentasi dan mendekode escape dengan aturan setiap server, yang diambil
+dari kode sumbernya. Pada 23 log akses, 391 baris, pembacaan ini menemukan 11 baris yang sama yang bukan baris
+log akses dan 18 nilai yang sama di setiap 380 baris lainnya (6,840 nilai), dan keluaran CSV memuat nilai yang
+sama dengan JSONL (9,384 sel). Log uji Apache milik plaso menghasilkan 14 entri dan nilai yang diharapkan
+pengujian plaso; Juntei juga mempertahankan baris 8, yang dilewati plaso dengan peringatan, dan mendekode `\"`
+yang dibiarkan plaso apa adanya.
+
+Untuk pemindaian Sigma, permintaan dari setiap berkas ditulis ke log IIS W3C dengan field yang sama dan dipindai
+dengan `parse-file iis --sigma`. 20 aturan deteksi bawaan yang berlaku untuk keduanya menghasilkan 148
+peringatan yang sama pada 362 permintaan yang sama. Pada 3,000 salinan berkas uji yang byte-nya diubah,
+disisipi, atau dipotong secara acak, Juntei membaca setiap berkas tanpa berhenti.
+
 ## Artefak turunan registry { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) dibandingkan dengan

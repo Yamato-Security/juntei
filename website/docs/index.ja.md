@@ -12,7 +12,7 @@ hide:
 <strong>Juntei</strong> は、Yamato Security が開発する、イベントログ<em>以外</em>の Windows フォレンジックアーティファクトを解析するクロスプラットフォームツールです。収集した証拠を一貫した CSV・JSON・JSONL レコードに変換し、調査員が誤った結論を避けるために必要な情報を保持します。
 </p>
 
-[**59 分類、計 264 種類のアーティファクト**](overview/supported-evidence.md#individual-artifacts)
+[**60 分類、計 267 種類のアーティファクト**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [はじめる :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

@@ -1,7 +1,7 @@
 # 파일 명령어 { #file-commands }
 
 `parse-file`는 아티팩트별 파일을 처리합니다: Prefetch, 바로 가기, Jump Lists, CryptoAPI의 URL 캐시, Defender
-탐지 기록, 로그 및 격리 데이터, PowerShell 기록 및 트랜스크립트, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, 작업 스케줄러의 작업 파일, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그, 그리고 Unix 셸과 Python 및 Node.js 프롬프트의 기록. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
+탐지 기록, 로그 및 격리 데이터, PowerShell 기록 및 트랜스크립트, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, 작업 스케줄러의 작업 파일, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그, IIS, Apache, Nginx 및 Tomcat의 액세스 로그, 그리고 Unix 셸과 Python 및 Node.js 프롬프트의 기록. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
 Jump Lists는 다른 바이너리 레이아웃을 사용합니다. 두 가지 모두 같은 아티팩트 명령어에 속합니다.
 
 Windows 11 22H2+ · [프로그램 호환성 관리자 로그](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -251,6 +251,8 @@ IIS 로그에서 Exchange ProxyShell의 특징적인 라우팅, Exchange 정적 
 CVE-2026-105519 규칙은 `cs-uri-stem`과 `cs-uri-query`를 결합하여 경로와 쿼리의 경계에서 디렉터리 탐색 패턴을 찾습니다. 서버가 오류를 반환한 시도도 탐지합니다. `200` 응답만으로는 권한 검사를 우회했다고 단정할 수 없습니다.
 
 Juntei는 IIS 로그에서 FTP, SMTP 또는 NNTP로 식별되는 트래픽을 건너뜁니다. 요청이 많은 서버는 수백만 건을 기록할 수 있으므로 [`super-timeline`](super-timeline.md)은 기본적으로 Sigma 경보만 추가합니다. 모든 요청을 추가하려면 `--include-iis-requests`를 지정하십시오.
+
+Apache, Nginx, Tomcat에는 [`parse-file web-access-logs`](#parse-file-web-access-logs)를 사용하십시오. 같은 요청 열을 출력하고 IIS 전용이 아닌 규칙을 실행합니다.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -685,3 +687,47 @@ juntei parse-file scheduled-tasks -f At1.job -t json
 
 각 작업의 동작마다 레코드를 하나씩 출력하며(동작이 없는 작업은 레코드 하나), 각 레코드에는 명령 또는 COM 처리기, 작업을 실행하는 계정, 문장으로 나타낸 트리거, 모든 설정, 등록 정보가 포함됩니다. 작업 스케줄러 1.0 `.job` 파일(`Windows\Tasks\*.job`)도 같은 열을 채우며, 마지막 실행 시간(현지 시간), 종료 코드, 상태를 추가합니다. 이 파일에는 계정이 기록되지 않습니다. 시간은 기록된 그대로 두며, 어떤 시간대를 기준으로 하는지도 함께 표시합니다. 요약에는 `\Microsoft\` 밖의 작업이 실행하는 명령이 표시됩니다.
 [예약된 작업 파일](../artifacts/scheduled-tasks.md)을 참조하십시오.
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+Common 및 Combined Log Format의 로그에서 요청마다 레코드를 하나씩 `parse-file iis`와 같은 요청 열로 출력합니다. 가상 호스트와 추가 필드의 유무, 일반 텍스트 또는 gzip 압축 여부와 관계없이 읽습니다. 열에는 기록된 오프셋과 함께 UTC로 나타낸 시간, 클라이언트, 메서드·경로·쿼리로 나눈 요청, 상태, 크기, 사용자, 사용자 에이전트, 참조 페이지(Referer)가 포함됩니다. 이스케이프는 디코딩되며 `Raw`에는 기록된 그대로의 행이 남습니다. 액세스 로그 행이 아닌 행도 레코드로 남고, 그 이유가 `Problems`에 표시됩니다. 디렉터리 입력은 내용으로 로그를 인식합니다. `--sigma`는 IIS 전용이 아닌 내장 웹 서버 규칙 21개로 요청을 검사합니다.
+[웹 액세스 로그](../artifacts/web-access-logs.md)를 참조하십시오.

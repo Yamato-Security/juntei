@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**264 artefatos individuais em 59 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**267 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -30,6 +30,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | O que o `certutil` ou o Windows baixou por URL, e o arquivo ainda está no cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de criação de processos, logs de proxy e DNS, `$MFT` e Diário USN |
 | Com quem um usuário trocou e-mails, e o que estava anexado? | [Outlook](outlook.md) | Logs de servidores e gateways de e-mail, `$MFT` e Diário USN, Defender, LNK e Jump Lists |
 | Quais solicitações web chegaram ao IIS ou foram rejeitadas pelo HTTP.sys? | [Logs W3C do IIS e HTTPERR](../commands/execution.md#parse-file-iis) | Logs de aplicativos web e eventos de criação de processos |
+| Quais solicitações chegaram a um servidor Apache, Nginx ou Tomcat, e alguma delas parecia um ataque? | [Logs de acesso web](web-access-logs.md) | Logs de aplicativos web, arquivos na raiz web (`$MFT` e Diário USN), eventos de criação de processos |
 | Quais clientes e contas usaram este servidor, e em quais dias? | [Registro de acesso do usuário (UAL)](ual.md) | Logs de eventos Security, logs de SMB e RDP, logs de firewall |
 | Quem se conectou com AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ou ScreenConnect, de onde, e o que transferiu ou executou? | [Logs de ferramentas de acesso remoto](remote-access-logs.md) | Eventos de criação de serviço e de logon, [Prefetch](prefetch.md), [Amcache](amcache.md), logs de firewall e de proxy |
 | O que um usuário viu nos computadores que acessou pela Área de Trabalho Remota? | [Cache de bitmaps do RDP](rdp-cache.md) | [Acesso remoto (lado do usuário)](remote-access.md), [Jump Lists](jump-lists.md), os eventos de logon dos computadores remotos e o [UAL](ual.md) |

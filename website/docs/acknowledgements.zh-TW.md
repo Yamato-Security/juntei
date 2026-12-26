@@ -83,6 +83,9 @@ Juntei 中；授權條款請參閱各專案。
 - **Plaso** 的 bash、zsh 與 fish 歷程記錄剖析器及其測試檔案，是 shell 歷程記錄的參考依據，另外也參考了
   寫入與讀取這些歷程記錄的 bash、zsh、fish、ksh93、CPython、libedit 與 Node.js 原始碼。
 - Microsoft 的工作排程器結構描述是排程工作檔案的參考依據；DFIR Artifact Museum 提供了 Windows 10 與 Windows Server 2022 的公開工作檔案。Microsoft [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) 的 .JOB 檔案格式是工作排程器 1.0 `.job` 檔案的參考依據，**Plaso** 的 `winjob` 剖析器則是第二個參考依據；Plaso 的 `wintask.job` 測試檔案收錄於 Juntei 的測試中。
+- **Apache httpd**、**Nginx** 與 **Apache Tomcat** 的說明文件與原始碼是網頁伺服器存取記錄檔的參考依據，
+  **Plaso** 的 Apache 存取記錄剖析器則提供了獨立的讀取結果；Plaso 的 `apache_access.log` 測試檔案，以及
+  DFIR Artifact Museum 的一份 Nginx 記錄檔，都收錄於 Juntei 的測試中。
 - Abel Cheung 的 **rifiuti2** 是資源回收筒 `$I` 檔案的參考依據，libyal 的 **dtformats**
   文件則說明了此格式。
 - Alexis Brignoni 的 **DLEAPP** 提供了附有預期結果的 AnyDesk 實驗室記錄檔，以及實測的編碼與時鐘。

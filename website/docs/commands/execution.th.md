@@ -1,7 +1,7 @@
 # คำสั่งสำหรับไฟล์ { #file-commands }
 
 `parse-file` จัดการไฟล์เฉพาะของแต่ละอาร์ติแฟกต์ ได้แก่ Prefetch, ทางลัด, Jump Lists, แคช URL ของ CryptoAPI, ประวัติการตรวจจับของ Defender ล็อกของ Defender และข้อมูลที่ Defender
-กักกัน ประวัติและทรานสคริปต์ของ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล ไฟล์งานของ Task Scheduler ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect และประวัติของเชลล์ Unix และของพรอมต์ Python และ Node.js Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
+กักกัน ประวัติและทรานสคริปต์ของ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล ไฟล์งานของ Task Scheduler ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect ล็อกการเข้าถึงของ IIS, Apache, Nginx และ Tomcat และประวัติของเชลล์ Unix และของพรอมต์ Python และ Node.js Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
 ส่วน custom Jump Lists ใช้โครงสร้างไบนารีที่ต่างออกไป ทั้งสองแบบอยู่ภายใต้คำสั่งอาร์ติแฟกต์เดียวกัน
 
 Windows 11 22H2+ · [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -252,6 +252,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 กฎ CVE-2026-105519 ตรวจ `cs-uri-stem` และ `cs-uri-query` ร่วมกันเพื่อหารูปแบบการย้อนขึ้นไปยังไดเรกทอรีระดับบนตรงรอยต่อระหว่างพาธกับคิวรี กฎจะแจ้งเตือนแม้เซิร์ฟเวอร์จะส่งข้อผิดพลาดกลับมา การตอบกลับ `200` เพียงอย่างเดียวยืนยันไม่ได้ว่ามีการข้ามการตรวจสอบสิทธิ์สำเร็จ
 
 Juntei ข้ามทราฟฟิกในบันทึก IIS ที่ระบุได้ว่าเป็น FTP, SMTP หรือ NNTP เนื่องจากเซิร์ฟเวอร์ที่มีผู้ใช้มากอาจบันทึกคำขอได้หลายล้านรายการ [`super-timeline`](super-timeline.md) จึงเพิ่มเฉพาะการแจ้งเตือน Sigma โดยค่าเริ่มต้น ใช้ `--include-iis-requests` เพื่อเพิ่มคำขอทั้งหมด
+
+สำหรับ Apache, Nginx และ Tomcat ให้ใช้ [`parse-file web-access-logs`](#parse-file-web-access-logs) ซึ่งเขียนคอลัมน์คำขอชุดเดียวกันและรันกฎที่ไม่ได้ใช้กับ IIS เท่านั้น
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -692,3 +694,51 @@ handler บัญชีที่ใช้รัน ทริกเกอร์�
 (เวลาท้องถิ่น) รหัสการออก (exit code) และสถานะ แต่ไม่ได้บันทึกบัญชีไว้ เวลาคงไว้ตามที่เขียน
 พร้อมระบุเขตเวลาที่ใช้อ้างอิง สรุปจะแสดงรายการคำสั่งที่งานนอก `\Microsoft\` รัน
 ดู [ไฟล์งานตามกำหนดเวลา](../artifacts/scheduled-tasks.md)
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+หนึ่งแถวต่อหนึ่งคำขอในรูปแบบ Common Log Format และ Combined Log Format ทั้งที่มีและไม่มี virtual host
+และฟิลด์เพิ่มเติม ทั้งไฟล์ข้อความธรรมดาและไฟล์ที่บีบอัดด้วย gzip โดยใช้คอลัมน์คำขอเดียวกับ `parse-file iis` ได้แก่
+เวลาเป็น UTC พร้อมออฟเซ็ตที่บันทึกไว้ ไคลเอนต์ คำขอที่แยกเป็นเมธอด พาธ และคิวรี สถานะ ขนาด ผู้ใช้ user agent
+และ referer อักขระหลีก (escape) จะถูกถอดรหัส และ `Raw` เก็บบรรทัดไว้ตามที่บันทึก บรรทัดที่ไม่ใช่บรรทัดของล็อกการเข้าถึง
+ยังคงได้แถวของตัวเองพร้อมเหตุผลใน `Problems` อินพุตแบบไดเรกทอรีจะจดจำล็อกจากเนื้อหาของไฟล์ `--sigma` สแกนคำขอ
+ด้วยกฎเว็บเซิร์ฟเวอร์ที่มาพร้อมกัน 21 ข้อที่ไม่ได้ใช้กับ IIS เท่านั้น ดู [บันทึกการเข้าถึงเว็บ](../artifacts/web-access-logs.md)

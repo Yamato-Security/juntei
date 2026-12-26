@@ -96,6 +96,9 @@ Juntei इसलिए अस्तित्व में है क्यों
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   का .JOB file format संदर्भ रहा, और **Plaso** का `winjob` parser दूसरा संदर्भ; Plaso की `wintask.job` test file
   Juntei के tests में है।
+- **Apache httpd**, **Nginx** और **Apache Tomcat** के documentation और source code web server access logs के लिए
+  संदर्भ रहे, और **Plaso** का Apache access log parser एक स्वतंत्र reading; Plaso की `apache_access.log` test file
+  और DFIR Artifact Museum का एक Nginx log Juntei के tests में हैं।
 - Abel Cheung का **rifiuti2**, libyal के **dtformats** में इस format के documentation के साथ,
   रीसायकल बिन की `$I` files के लिए संदर्भ रहा।
 - Alexis Brignoni के **DLEAPP** ने AnyDesk lab logs उनके अपेक्षित परिणामों और मापे गए encodings और clocks के

@@ -339,6 +339,29 @@ todas as cópias sem parar. O Juntei lê o campo que a especificação chama de 
 contagem de gatilhos, como o Windows o grava e o plaso o lê. Nenhum outro arquivo `.job` público com licença
 compatível foi encontrado (o DFIR Artifact Museum só tem XML de tarefas).
 
+## Logs de acesso de servidores web { #web-server-access-logs }
+
+O `parse-file web-access-logs` lê os logs por conta própria, seguindo os formatos documentados do mod_log_config
+do Apache httpd, do módulo de log do Nginx e da AccessLogValve do Tomcat. Os logs de teste são o log de teste do
+Apache do plaso, um log do Nginx do DFIR Artifact Museum, logs que o Apache httpd 2.4.71, o Nginx 1.30.6 e o
+Apache Tomcat 10.1.63 gravaram para os testes (dez logs nos formatos common e combined, `vhost_common` do
+Apache, `vhost_combined` do Debian, `main` do Nginx e formatos com campos extras) com as mesmas 29 solicitações, entre elas
+ataques e os escapes que cada servidor grava, e arquivos sintéticos com variantes raras, linhas danificadas,
+cópias rotacionadas e gzip e arquivos que não são logs de acesso.
+
+Uma leitura independente, escrita em Python para a comparação, confronta cada linha com expressões regulares
+construídas a partir dos formatos documentados e decodifica os escapes com as regras de cada servidor, tiradas
+do código-fonte dele. Nos 23 logs de acesso, com 391 linhas, ela encontra as mesmas 11 linhas que não são linhas
+de log de acesso e os mesmos 18 valores em cada uma das outras 380 linhas (6.840 valores), e a saída CSV contém
+os mesmos valores que a JSONL (9.384 células). O log de teste do Apache do plaso dá as 14 entradas e os valores
+que os testes do plaso esperam; o Juntei também mantém a linha 8, que o plaso ignora com um aviso, e decodifica o
+`\"` que o plaso mantém.
+
+Para a varredura Sigma, as solicitações de cada arquivo foram gravadas em um log IIS W3C com os mesmos campos e
+verificadas com `parse-file iis --sigma`. As 20 regras de detecção incluídas que se aplicam aos dois deram os
+mesmos 148 alertas nas mesmas 362 solicitações. Em 3.000 cópias dos arquivos de teste com bytes aleatórios
+alterados, inseridos ou cortados, o Juntei leu todos os arquivos sem parar.
+
 ## Artefatos derivados do Registro { #registry-derived-artifacts }
 
 O [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) é comparado com o

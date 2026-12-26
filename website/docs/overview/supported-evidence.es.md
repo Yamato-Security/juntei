@@ -1,6 +1,6 @@
 # Fuentes de evidencia compatibles { #supported-evidence }
 
-[**264 artefactos individuales en 59 familias**](#individual-artifacts)
+[**267 artefactos individuales en 60 familias**](#individual-artifacts)
 
 | Fuente de evidencia | Comando de Juntei | Más útil para | Limitación importante |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 | Registro de acceso de usuarios (UAL) | `parse-ese ual` | Qué direcciones de cliente y qué cuentas usaron los roles de un Windows Server (recursos compartidos de archivos, Active Directory, DHCP, IIS) y en qué días | Las solicitudes se cuentan por día, no se registran una a una; la dirección puede ser un NAT o un proxy; a un `Current.mdb` sucio le faltan sus cambios más recientes |
 | Internet Explorer y Edge heredado (WebCache) | `parse-ese webcache` | Páginas visitadas y archivos locales abiertos en el Explorador de archivos, archivos descargados y su procedencia, cookies, archivos en caché con sus encabezados HTTP | Una entrada del historial es una URL con su última visita, no cada visita; las entradas eliminadas no se recuperan; a una base de datos sucia le faltan sus cambios más recientes |
 | [Registros W3C de IIS y HTTPERR](../commands/execution.md#parse-file-iis) | `parse-file iis` | Solicitudes web, códigos de estado, errores de HTTP.sys y coincidencias opcionales de Sigma | HTTP.sys puede rechazar una solicitud antes de que llegue a IIS. Una coincidencia por sí sola no demuestra que el ataque tuviera éxito. |
+| [Registros de acceso de Apache, Nginx y Tomcat](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | Solicitudes web con sus horas UTC y los desfases registrados, códigos de estado, usuarios, agentes de usuario y coincidencias opcionales de Sigma | Sin cuerpos de solicitud; el cliente puede ser un proxy; una coincidencia por sí sola no demuestra que el ataque tuviera éxito |
 | Índice de Windows Search | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 y posteriores) | Cada archivo, carpeta, correo electrónico y página web que leyó el indizador, con su ruta, tamaño, propietario, horas de archivo, la hora en que se indizó, título, autor, un extracto de texto y el nombre del equipo; elementos eliminados desde el último rastreo | Las horas son copias que tomó el indizador; el índice demuestra que el indizador leyó un elemento, no que un usuario lo abriera; a un `Windows.edb` sucio le faltan los cambios de sus registros de transacciones, y a una base de datos SQLite recopilada sin su archivo `-wal` le faltan sus cambios más recientes |
 | Navegadores web (basados en Chromium y en Firefox) | `parse-sqlite browser` | Páginas visitadas y cómo se llegó a ellas, archivos descargados y su procedencia, cookies, valores escritos en formularios web; visitas, descargas y entradas de formularios eliminadas recuperadas | Una visita puede ser una redirección, un marco o una página que abrió otro programa; los valores de las cookies de Chromium están cifrados; las entradas eliminadas se pierden en cuanto el navegador las rellena con ceros o ejecuta un punto de control |
 | Escala de tiempo de Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Aplicaciones y archivos que abrió un usuario, cuánto tiempo se usaron las aplicaciones, copias y pegados y texto sincronizado del portapapeles, por cuenta; subidas pendientes y actividades eliminadas recuperadas | Una actividad puede estar sincronizada desde otro dispositivo de la cuenta; solo las aplicaciones que notifican actividades nombran los archivos que abren; los registros caducan al cabo de unos 30 días (7 para las copias y los pegados) |
@@ -64,7 +65,7 @@
 | Estado de las directivas en el Registro | `parse-registry group-policy` | Vínculos, listas e historial de equipo y usuario, controladores de dominio y horas de procesamiento | Una entrada en el Registro sin el archivo correspondiente puede deberse a una recogida incompleta o a la actualización de la caché. Busque eventos de creación de procesos en ese equipo antes de afirmar que hubo ejecución. |
 | Información del sistema | `parse-registry system-info` | Nombres del equipo y del dominio, versión y fecha de instalación de Windows, zona horaria, último apagado, último usuario, perfiles, SID | La configuración en el momento de la recopilación; `InstallDate` cambia con las actualizaciones de características, y Windows 11 se identifica como Windows 10 |
 
-## 264 artefactos individuales en 59 familias { #individual-artifacts }
+## 267 artefactos individuales en 60 familias { #individual-artifacts }
 
 Cada entrada corresponde a un tipo de archivo, un artefacto del Registro o un conjunto de registros de base de datos. BAM y DAM se cuentan por separado. Las versiones ESE y SQLite de Windows Search forman una sola familia. Las copias, los registros rotados, los archivos de recuperación, las imágenes de disco y las reglas de detección no aumentan el total.
 

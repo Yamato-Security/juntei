@@ -59,6 +59,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, ล็อกของ RustDesk, `log.txt` ของ Atera, `user.config` ของ ScreenConnect | [บันทึกของเครื่องมือเข้าถึงระยะไกล](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML ของงานที่ส่งออกมา | [ไฟล์งานตามกำหนดเวลา](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` และสำเนาที่ถูกหมุนเวียนหรือบีบอัดด้วย gzip | [บันทึกการเข้าถึงเว็บ](../artifacts/web-access-logs.md) |
 
 ## [คำสั่ง NTFS](filesystem.md) { #ntfs-commands }
 
