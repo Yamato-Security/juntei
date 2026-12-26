@@ -1,7 +1,7 @@
 # ဖိုင် ညွှန်ကြားချက်များ { #file-commands }
 
 `parse-file` သည် အထောက်အထားအမျိုးအစား သီးသန့်ဖိုင်များကို ကိုင်တွယ်သည်- Prefetch၊ ဖြတ်လမ်းများ၊ Jump Lists၊ CryptoAPI ၏ URL
-cache၊ Defender detection history၊ log များနှင့် quarantine၊ PowerShell မှတ်တမ်းနှင့် transcript ဖိုင်များ၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များ၊ Task Scheduler ၏ task ဖိုင်များ၊ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များနှင့် Unix shell များ၊ Python နှင့် Node.js prompt များ၏ မှတ်တမ်းများ။ Automatic Jump Lists သည် compound-file container ကို
+cache၊ Defender detection history၊ log များနှင့် quarantine၊ Windows Firewall log များ၊ PowerShell မှတ်တမ်းနှင့် transcript ဖိုင်များ၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များ၊ Task Scheduler ၏ task ဖိုင်များ၊ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များနှင့် Unix shell များ၊ Python နှင့် Node.js prompt များ၏ မှတ်တမ်းများ။ Automatic Jump Lists သည် compound-file container ကို
 အသုံးပြုပြီး custom Jump Lists သည် မတူညီသော binary layout ကို အသုံးပြုသည်။ နှစ်မျိုးစလုံးသည် တူညီသော အထောက်အထား
 ညွှန်ကြားချက်တစ်ခုတည်းတွင် ပါဝင်သည်။
 
@@ -19,6 +19,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -184,6 +185,48 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 ထုတ်ယူခြင်း (extraction) သည် binary security stream များကို ထိန်းသိမ်းထားပြီး ပိုင်ဆိုင်မှု၊ ခွင့်ပြုချက်များနှင့် SDDL
 ပါဝင်သော ဖတ်ရှုနိုင်သည့် `.security_descriptor.txt` အစီရင်ခံစာများကိုလည်း ဖန်တီးပေးသည်။ [Defender သီးခြားခွဲထားသော ဒေတာ](../artifacts/defender-quarantine.md) ကို ကြည့်ပါ။
+
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+log ၏ စာကြောင်းတစ်ကြောင်းလျှင် record တစ်ခု ဖြစ်သည်- firewall က ခွင့်ပြုခဲ့သော connection တစ်ခုစီ၊ drop လုပ်ခဲ့သော
+packet တစ်ခုစီနှင့် lost-events စာကြောင်းတစ်ကြောင်းစီကို log ၏ ကိုယ်ပိုင် `#Fields` header အတိုင်း ဖတ်ပြီး အချိန်ကို
+ကွန်ပျူတာ၏ local time ဖြင့် ရေးထားသည့်အတိုင်း ထားသည်။ အနှစ်ချုပ်တွင် drop လုပ်ခဲ့သော packet များ၏ ရင်းမြစ်များနှင့်
+ခွင့်ပြုခဲ့သော inbound connection များကို local port အလိုက် စာရင်းပြုစုပြသည်။
+[Windows Firewall မှတ်တမ်းများ](../artifacts/firewall.md) ကို ကြည့်ပါ။
 
 ## `parse-file group-policy` { #parse-file-group-policy }
 

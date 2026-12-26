@@ -40,6 +40,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender 偵測歷程記錄](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`、`MPDetection-*.log` | [Defender 防護記錄檔](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender 隔離資料樹狀結構或項目 | [Defender 隔離資料](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`、`pfirewall.log.old` 與其他路徑上的記錄檔 | [Windows 防火牆記錄檔](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [群組原則檔案](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C 與 HTTPERR 記錄檔](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`、`*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |

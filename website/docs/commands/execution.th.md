@@ -1,7 +1,7 @@
 # คำสั่งสำหรับไฟล์ { #file-commands }
 
 `parse-file` จัดการไฟล์เฉพาะของแต่ละอาร์ติแฟกต์ ได้แก่ Prefetch, ทางลัด, Jump Lists, แคช URL ของ CryptoAPI, ประวัติการตรวจจับของ Defender ล็อกของ Defender และข้อมูลที่ Defender
-กักกัน ประวัติและทรานสคริปต์ของ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล ไฟล์งานของ Task Scheduler ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect และประวัติของเชลล์ Unix และของพรอมต์ Python และ Node.js Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
+กักกัน ล็อกของไฟร์วอลล์ Windows ประวัติและทรานสคริปต์ของ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล ไฟล์งานของ Task Scheduler ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect และประวัติของเชลล์ Unix และของพรอมต์ Python และ Node.js Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
 ส่วน custom Jump Lists ใช้โครงสร้างไบนารีที่ต่างออกไป ทั้งสองแบบอยู่ภายใต้คำสั่งอาร์ติแฟกต์เดียวกัน
 
 Windows 11 22H2+ · [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -18,6 +18,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -183,6 +184,47 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 การแยกไฟล์ออกมา (extraction) จะเก็บรักษาสตรีมความปลอดภัยแบบไบนารีไว้ และยังสร้างรายงาน `.security_descriptor.txt` ที่อ่านได้
 ซึ่งแสดงความเป็นเจ้าของ สิทธิ์ และ SDDL ดู [ข้อมูลที่ Defender กักกัน](../artifacts/defender-quarantine.md)
+
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+หนึ่งเรคคอร์ดต่อหนึ่งบรรทัดของล็อก ได้แก่ การเชื่อมต่อแต่ละรายการที่ไฟร์วอลล์อนุญาต แพ็กเก็ตแต่ละรายการที่ไฟร์วอลล์ทิ้ง
+และบรรทัด lost-events โดยอ่านตามส่วนหัว `#Fields` ของล็อกนั้นเอง และเก็บเวลาตามที่เขียนไว้เป็นเวลาท้องถิ่นของคอมพิวเตอร์
+สรุปจะแสดงแหล่งที่มาของแพ็กเก็ตที่ถูกทิ้ง และการเชื่อมต่อขาเข้าที่ได้รับอนุญาตแยกตามพอร์ตภายในเครื่อง ดู
+[บันทึกของไฟร์วอลล์ Windows](../artifacts/firewall.md)
 
 ## `parse-file group-policy` { #parse-file-group-policy }
 

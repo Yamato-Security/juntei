@@ -313,6 +313,10 @@ Windows 7 테스트 파일 `wintask.job`과 `.job` 내용을 담은 합성 파�
 Juntei는 Windows가 기록하고 plaso가 읽는 방식대로 트리거 수로 읽습니다. 호환되는 라이선스로 공개된 다른 `.job`
 파일은 찾지 못했습니다(DFIR Artifact Museum에는 작업 XML만 있습니다).
 
+## Windows 방화벽 로그 { #windows-firewall-logs }
+
+`parse-file firewall`은 각 로그의 `#Fields` 헤더에 따라 로그를 직접 읽습니다. 비교를 위해 Python으로 따로 작성했으며 Juntei와 코드를 공유하지 않는 독립적인 판독기는, 테스트 로그 16개에 있는 레코드 530개의 모든 필드(11,130개)에서 CSV, JSON, JSONL 출력 모두 같은 값을 얻으며, 각 레코드의 문제 수도 같습니다. 테스트 로그는 실습용 VM에서 Windows 11 버전 26H2가 기록한 로그 3개(`INFO-EVENTS-LOST` 줄이 하나 있는 현재 로그와, 서로 다른 순환에서 생긴 `pfirewall.log.old` 파일 2개로, 그중 하나에는 NUL 패딩이 있으며 주소는 모두 바꾸었습니다), 17개 필드 레이아웃으로 된 plaso의 공개 테스트 로그, 그리고 Windows Vista부터 Windows 10까지의 레이아웃, 다른 필드 순서와 시간 형식, 반복되거나 빠진 헤더, 손상된 줄을 담은 합성 로그입니다. plaso의 로그에서는 plaso의 테스트가 예상하는 엔트리 15개를 얻고, 그중 하나에 대해 테스트가 확인하는 값 10개도 모두 일치합니다. 시간, 두 주소와 포트, 크기, TCP 플래그, 시퀀스 번호, 확인 응답 번호, 창 크기입니다. Juntei의 테스트는 Windows 11 로그의 모든 레코드를 그 줄의 필드와도 비교합니다.
+
 ## 레지스트리 기반 아티팩트 { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)는 할당된 키, 값, 더티 하이브

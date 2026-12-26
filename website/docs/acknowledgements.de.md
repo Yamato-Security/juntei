@@ -90,6 +90,9 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   Referenzen für PowerShell-Transkripte, ergänzt durch den Quellcode von PowerShell, der sie schreibt.
 - Die bash-, zsh- und fish-Verlaufsparser von **Plaso** und ihre Testdateien dienten als Referenzen für Shell-Verläufe,
   ergänzt durch den Quellcode von bash, zsh, fish, ksh93, CPython, libedit und Node.js, die sie schreiben und lesen.
+- Der Windows-Firewall-Parser von **Plaso** und sein Testprotokoll dienten als Referenzen für die Protokolle der
+  Windows-Firewall, ergänzt durch die Dokumentation von Microsoft zu den Feldern des Protokolls; das Testprotokoll von
+  Plaso ist in den Tests von Juntei enthalten.
 - Das Schema der Aufgabenplanung von Microsoft diente als Referenz für die Dateien geplanter Aufgaben; das DFIR Artifact
   Museum stellte öffentliche Aufgabendateien von Windows 10 und Windows Server 2022 bereit. Das .JOB-Dateiformat aus
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

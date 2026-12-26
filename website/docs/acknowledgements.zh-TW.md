@@ -82,6 +82,8 @@ Juntei 中；授權條款請參閱各專案。
   另外也參考了寫入這些文字記錄的 PowerShell 原始碼。
 - **Plaso** 的 bash、zsh 與 fish 歷程記錄剖析器及其測試檔案，是 shell 歷程記錄的參考依據，另外也參考了
   寫入與讀取這些歷程記錄的 bash、zsh、fish、ksh93、CPython、libedit 與 Node.js 原始碼。
+- **Plaso** 的 Windows 防火牆剖析器及其測試記錄檔，是 Windows 防火牆記錄檔的參考依據，另外也參考了
+  Microsoft 對記錄檔欄位的說明文件；plaso 的測試記錄檔收錄於 Juntei 的測試中。
 - Microsoft 的工作排程器結構描述是排程工作檔案的參考依據；DFIR Artifact Museum 提供了 Windows 10 與 Windows Server 2022 的公開工作檔案。Microsoft [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) 的 .JOB 檔案格式是工作排程器 1.0 `.job` 檔案的參考依據，**Plaso** 的 `winjob` 剖析器則是第二個參考依據；Plaso 的 `wintask.job` 測試檔案收錄於 Juntei 的測試中。
 - Abel Cheung 的 **rifiuti2** 是資源回收筒 `$I` 檔案的參考依據，libyal 的 **dtformats**
   文件則說明了此格式。

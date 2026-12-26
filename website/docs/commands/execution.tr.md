@@ -1,6 +1,6 @@
 # Dosya Komutları { #file-commands }
 
-`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, CryptoAPI'nin URL önbelleği, Defender tespit geçmişi, günlükleri ve karantinası, PowerShell geçmişi ve transkriptleri,
+`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, CryptoAPI'nin URL önbelleği, Defender tespit geçmişi, günlükleri ve karantinası, Windows Güvenlik Duvarı günlükleri, PowerShell geçmişi ve transkriptleri,
 Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları, Görev Zamanlayıcı'nın görev dosyaları, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri ve Unix kabukları ile Python ve Node.js istemlerinin geçmişleri. Otomatik Jump Lists bileşik dosya (compound file)
 kapsayıcısı kullanır; özel Jump Lists farklı bir ikili düzen kullanır. Her ikisi de aynı artefakt
 komutuna aittir.
@@ -19,6 +19,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -184,6 +185,47 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 Çıkarma işlemi ikili güvenlik akışlarını korur ve ayrıca sahiplik, izinler ve SDDL içeren okunabilir
 `.security_descriptor.txt` raporları oluşturur. Bkz. [Defender Karantinası](../artifacts/defender-quarantine.md).
+
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+Günlüğün her satırı için bir kayıt: güvenlik duvarının izin verdiği her bağlantı, bıraktığı her paket ve
+kaybolan olayları bildiren her satır. Satırlar günlüğün kendi `#Fields` başlığına göre okunur; zaman, bilgisayarın yerel saatiyle
+yazıldığı gibi kalır. Özet, bırakılan paketlerin kaynaklarını ve izin verilen gelen bağlantıları yerel bağlantı
+noktasına göre listeler. Bkz. [Windows Güvenlik Duvarı Günlükleri](../artifacts/firewall.md).
 
 ## `parse-file group-policy` { #parse-file-group-policy }
 

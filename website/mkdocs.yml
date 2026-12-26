@@ -171,6 +171,7 @@ plugins:
         Network Activity: ネットワークの活動
         CryptnetUrlCache: CryptnetUrlCache
         Networks: ネットワーク
+        Windows Firewall Logs: Windows ファイアウォールのログ
         Lateral Movement: 横展開
         Remote Access (User Side): リモートアクセス (ユーザー側)
         Remote Access Tool Logs: リモートアクセスツールのログ
@@ -262,6 +263,7 @@ plugins:
         Network Activity: 網路活動
         CryptnetUrlCache: CryptnetUrlCache
         Networks: 網路
+        Windows Firewall Logs: Windows 防火牆記錄檔
         Lateral Movement: 橫向移動
         Remote Access (User Side): 遠端存取（使用者端）
         Remote Access Tool Logs: 遠端存取工具記錄檔
@@ -371,6 +373,7 @@ plugins:
         Network Activity: 네트워크 활동
         CryptnetUrlCache: CryptnetUrlCache
         Networks: 네트워크
+        Windows Firewall Logs: Windows 방화벽 로그
         Lateral Movement: 측면 이동
         Remote Access (User Side): 원격 액세스 (사용자 측)
         Remote Access Tool Logs: 원격 액세스 도구 로그
@@ -480,6 +483,7 @@ plugins:
         Network Activity: Netzwerkaktivität
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Netzwerke
+        Windows Firewall Logs: Windows-Firewall-Protokolle
         Lateral Movement: Laterale Bewegung
         Remote Access (User Side): Fernzugriff (Benutzerseite)
         Remote Access Tool Logs: Protokolle von Fernzugriffstools
@@ -589,6 +593,7 @@ plugins:
         Network Activity: Ağ Etkinliği
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Ağlar
+        Windows Firewall Logs: Windows Güvenlik Duvarı Günlükleri
         Lateral Movement: Yanal Hareket
         Remote Access (User Side): Uzaktan Erişim (Kullanıcı Tarafı)
         Remote Access Tool Logs: Uzaktan Erişim Aracı Günlükleri
@@ -698,6 +703,7 @@ plugins:
         Network Activity: Activité réseau
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Réseaux
+        Windows Firewall Logs: Journaux du Pare-feu Windows
         Lateral Movement: Déplacement latéral
         Remote Access (User Side): Accès à distance (côté utilisateur)
         Remote Access Tool Logs: Journaux des outils d'accès à distance
@@ -807,6 +813,7 @@ plugins:
         Network Activity: Actividad de red
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Redes
+        Windows Firewall Logs: Registros del Firewall de Windows
         Lateral Movement: Movimiento lateral
         Remote Access (User Side): Acceso remoto (lado del usuario)
         Remote Access Tool Logs: Registros de herramientas de acceso remoto
@@ -916,6 +923,7 @@ plugins:
         Network Activity: Atividade de rede
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Redes
+        Windows Firewall Logs: Logs do Firewall do Windows
         Lateral Movement: Movimentação lateral
         Remote Access (User Side): Acesso remoto (lado do usuário)
         Remote Access Tool Logs: Logs de ferramentas de acesso remoto
@@ -1025,6 +1033,7 @@ plugins:
         Network Activity: Мережева активність
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Мережі
+        Windows Firewall Logs: Журнали брандмауера Windows
         Lateral Movement: Латеральне переміщення
         Remote Access (User Side): Віддалений доступ (з боку користувача)
         Remote Access Tool Logs: Журнали засобів віддаленого доступу
@@ -1134,6 +1143,7 @@ plugins:
         Network Activity: नेटवर्क गतिविधि
         CryptnetUrlCache: CryptnetUrlCache
         Networks: नेटवर्क
+        Windows Firewall Logs: Windows फ़ायरवॉल लॉग
         Lateral Movement: लैटरल मूवमेंट
         Remote Access (User Side): रिमोट एक्सेस (उपयोगकर्ता पक्ष)
         Remote Access Tool Logs: रिमोट एक्सेस टूल लॉग
@@ -1243,6 +1253,7 @@ plugins:
         Network Activity: Aktivitas jaringan
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Jaringan
+        Windows Firewall Logs: Log Windows Firewall
         Lateral Movement: Pergerakan lateral
         Remote Access (User Side): Akses jarak jauh (sisi pengguna)
         Remote Access Tool Logs: Log alat akses jarak jauh
@@ -1352,6 +1363,7 @@ plugins:
         Network Activity: ကွန်ရက် လှုပ်ရှားမှု
         CryptnetUrlCache: CryptnetUrlCache
         Networks: ကွန်ရက်များ
+        Windows Firewall Logs: Windows Firewall မှတ်တမ်းများ
         Lateral Movement: ကွန်ရက်အတွင်း ဘေးတိုက်ရွေ့လျားမှု
         Remote Access (User Side): အဝေးမှ ဝင်ရောက်မှု (အသုံးပြုသူဘက်)
         Remote Access Tool Logs: အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ
@@ -1461,6 +1473,7 @@ plugins:
         Network Activity: กิจกรรมเครือข่าย
         CryptnetUrlCache: CryptnetUrlCache
         Networks: เครือข่าย
+        Windows Firewall Logs: บันทึกของไฟร์วอลล์ Windows
         Lateral Movement: การเคลื่อนย้ายภายในเครือข่าย
         Remote Access (User Side): การเข้าถึงระยะไกล (ฝั่งผู้ใช้)
         Remote Access Tool Logs: บันทึกของเครื่องมือเข้าถึงระยะไกล
@@ -1570,6 +1583,7 @@ plugins:
         Network Activity: نشاط الشبكة
         CryptnetUrlCache: CryptnetUrlCache
         Networks: الشبكات
+        Windows Firewall Logs: سجلات جدار حماية Windows
         Lateral Movement: الحركة الجانبية
         Remote Access (User Side): الوصول عن بُعد (جهة المستخدم)
         Remote Access Tool Logs: سجلات أدوات الوصول عن بُعد

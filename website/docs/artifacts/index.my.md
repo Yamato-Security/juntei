@@ -1,6 +1,6 @@
 # အထောက်အထား လမ်းညွှန် { #artifact-guide }
 
-[**အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 60 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 265 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒေတာဘေ့စ်များ၊ user-interface မှတ်တမ်း၊ resource accounting နှင့်
 လုံခြုံရေးထုတ်ကုန်များတွင် တစ်ခုနှင့်တစ်ခု ထပ်နေသော ခြေရာများကို ထိန်းသိမ်းထားသည်။ Juntei သည် ဤရင်းမြစ်များကို
@@ -27,6 +27,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | အသုံးပြုသူက မည်သည့် program များနှင့် ဖိုင်များကို ဖွင့်ခဲ့ပြီး program များကို မည်မျှ ကြာကြာ အသုံးပြုခဲ့သနည်း။ | [Windows အချိန်လိုင်း](activities-cache.md) | [Prefetch](prefetch.md)၊ [UserAssist](userassist.md)၊ [Jump Lists](jump-lists.md)၊ [LNK](lnk.md) |
 | ပရိုဂရမ်တစ်ခုက ဒေတာ ပမာဏများစွာ လွှဲပြောင်းခဲ့သလား။ | [SRUM](srum.md) | Firewall၊ proxy၊ DNS၊ packet သို့မဟုတ် EDR telemetry |
 | အသုံးပြုသူက မည်သည့် website များကို ကြည့်ရှုခဲ့ပြီး မည်သည့်အရာများကို download လုပ်ခဲ့သနည်း။ | [ဝဘ် ဘရောက်ဇာများ](browser.md)၊ [Internet Explorer နှင့် legacy Edge](webcache.md) | Proxy နှင့် DNS log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ SRUM |
+| Firewall က မည်သည့် connection များကို ခွင့်ပြုခဲ့သနည်း သို့မဟုတ် ပိတ်ဆို့ခဲ့သနည်း၊ ၎င်းတို့သည် မည်သည့် address များမှ မည်သည့် port များသို့ ဖြစ်သနည်း။ | [Windows Firewall မှတ်တမ်းများ](firewall.md) | Security 5156 နှင့် 5157 event များ၊ [SRUM](srum.md)၊ [ကွန်ရက်များ](networks.md)၊ proxy၊ DNS နှင့် အဝေးရှိ ကွန်ပျူတာများ၏ log များ |
 | `certutil` သို့မဟုတ် Windows က URL မှတစ်ဆင့် မည်သည့်အရာကို download လုပ်ခဲ့ပြီး ထိုဖိုင်သည် cache ထဲတွင် ရှိနေဆဲလား။ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)၊ process ဖန်တီးမှု event များ၊ proxy နှင့် DNS log များ၊ `$MFT` နှင့် USN Journal |
 | အသုံးပြုသူက မည်သူနှင့် e-mail အပြန်အလှန် ပေးပို့ခဲ့ပြီး မည်သည့်အရာများကို ပူးတွဲထားခဲ့သနည်း။ | [Outlook](outlook.md) | Mail server နှင့် gateway log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ LNK နှင့် Jump Lists |
 | မည်သည့် ဝဘ်တောင်းဆိုချက်များ IIS သို့ ရောက်ပြီး မည်သည်တို့ကို HTTP.sys က ငြင်းပယ်ခဲ့သနည်း။ | [IIS W3C နှင့် HTTPERR လော့ဂ်များ](../commands/execution.md#parse-file-iis) | ဝဘ်အက်ပ် လော့ဂ်များနှင့် ပရိုဆက်စ်ဖန်တီးသည့် ဖြစ်ရပ်များ |

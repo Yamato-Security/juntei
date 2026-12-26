@@ -1,7 +1,7 @@
 # Comandos de arquivos { #file-commands }
 
 `parse-file` trata arquivos específicos de artefatos: Prefetch, atalhos, Jump Lists, o cache de URLs da CryptoAPI, o histórico de detecções, os logs e a quarentena do
-Defender, o histórico e as transcrições do PowerShell, os arquivos PST, OST, MSG e OFT do Outlook, os arquivos de índice da Lixeira, os arquivos de tarefas do Agendador de Tarefas, os logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect e os históricos dos shells Unix e dos prompts do Python e do Node.js. As Jump Lists automáticas usam um contêiner de arquivo composto; as Jump Lists personalizadas usam um
+Defender, os logs do Firewall do Windows, o histórico e as transcrições do PowerShell, os arquivos PST, OST, MSG e OFT do Outlook, os arquivos de índice da Lixeira, os arquivos de tarefas do Agendador de Tarefas, os logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect e os históricos dos shells Unix e dos prompts do Python e do Node.js. As Jump Lists automáticas usam um contêiner de arquivo composto; as Jump Lists personalizadas usam um
 layout binário diferente. Ambas pertencem ao mesmo comando de artefato.
 
 Windows 11 22H2+ · [Logs do Assistente de Compatibilidade de Programas](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -18,6 +18,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -183,6 +184,47 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 A extração preserva os fluxos binários de segurança e também cria relatórios `.security_descriptor.txt` legíveis com
 proprietário, permissões e SDDL. Consulte [Quarentena do Defender](../artifacts/defender-quarantine.md).
+
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+Um registro por linha do log: cada conexão que o firewall permitiu, cada pacote que descartou e cada linha
+que informa eventos perdidos. As linhas são lidas pelo cabeçalho `#Fields` do próprio log, e o horário fica como foi
+gravado, no horário local do computador. O resumo lista as origens dos pacotes descartados e as conexões de entrada
+permitidas por porta local. Consulte [Logs do Firewall do Windows](../artifacts/firewall.md).
 
 ## `parse-file group-policy` { #parse-file-group-policy }
 

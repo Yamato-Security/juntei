@@ -1,6 +1,6 @@
 # Посібник з артефактів { #artifact-guide }
 
-[**264 окремі артефакти у 59 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**265 окремих артефактів у 60 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows зберігає сліди, що перетинаються, у файловій системі, реєстрі, базах даних сумісності,
 історії інтерфейсу користувача, обліку ресурсів і засобах захисту. Juntei розбирає ці джерела,
@@ -27,6 +27,7 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Які програми й файли відкривав користувач і як довго використовувалися програми? | [Часова шкала Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Чи передавала програма великий обсяг даних? | [SRUM](srum.md) | Телеметрія брандмауера, проксі, DNS, пакетів або EDR |
 | Які вебсайти відвідував користувач і що він завантажував? | [Веб-браузери](browser.md), [Internet Explorer і застарілий Edge](webcache.md) | Журнали проксі та DNS, `$MFT` і журнал USN, Defender, SRUM |
+| Які підключення брандмауер дозволив або заблокував, з яких адрес і на які порти? | [Журнали брандмауера Windows](firewall.md) | Події Security 5156 і 5157, [SRUM](srum.md), [Мережі](networks.md), журнали проксі, DNS і віддалених комп'ютерів |
 | Що `certutil` або Windows завантажили за URL і чи файл досі є в кеші? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), події створення процесів, журнали проксі та DNS, `$MFT` і журнал USN |
 | З ким користувач обмінювався електронними листами і що було у вкладеннях? | [Outlook](outlook.md) | Журнали поштового сервера та поштового шлюзу, `$MFT` і журнал USN, Defender, LNK і Jump Lists |
 | Які вебзапити досягли IIS, а які відхилив HTTP.sys? | [Журнали IIS W3C та HTTPERR](../commands/execution.md#parse-file-iis) | Журнали вебзастосунків і події створення процесів |

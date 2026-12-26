@@ -149,6 +149,7 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | Sistem bilgisi, kurulu programlar, AppCompat, uygulama geçmişi | Kurulum, kapanma, envanter/etkinlik ve anahtar metaverileri. Yerel profil/sürüm dizilerinin iç zamanları korunur. |
 | Denetim ilkesi, güvenlik ayarları, MuiCache, genel kayıt defteri | Varsa anahtar son yazımı; zamansız değer ve sayaçlar yerel girdide kalır. |
 | Persistence Hunter | Destekleyici anahtar yazımı ve ilişkili değişim. Bulgu tek başına zamanlanmış kurulum veya ihlal hükmü değildir. |
+| Windows Güvenlik Duvarı günlükleri | Güvenlik duvarının ne yaptığıyla etiketlenmiş olarak her satırın zamanı (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) ya da bir `INFO-EVENTS-LOST` satırı için `Windows Firewall could not log every event`; yol olarak protokol, adresler ve bağlantı noktaları kullanılır. Zamanlar ofsetsiz yerel saattir, bu nedenle `--assume-offset` gerektirir. İzin verilen bir bağlantı, oturumun başarılı olduğunu göstermez. |
 | IIS | Bir Sigma kuralıyla eşleşen her isteğin kayıtlı zamanı; zaman damgası türü kural başlığıdır. Uyarılara `IIS-Requests` içindeki tüm satırları eklemek için `--include-iis-requests` kullanın. Eşleşme bir yoklama ya da başarısız bir girişim olabilir; HTTP durumunu kontrol edin. |
 | Hayabusa | Kural, seviye, kanal, olay ID ve bağlamla olay/uyarı zamanı. Farklı kurallar ve korelasyon satırları ayrı kalır. |
 

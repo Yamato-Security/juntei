@@ -333,6 +333,20 @@ membaca setiap salinan tanpa berhenti. Juntei membaca field yang oleh spesifikas
 sebagai jumlah pemicu, sebagaimana Windows menulisnya dan plaso membacanya. Tidak ditemukan berkas `.job` publik
 lain dengan lisensi yang kompatibel (DFIR Artifact Museum hanya memiliki XML tugas).
 
+## Log Windows Firewall { #windows-firewall-logs }
+
+`parse-file firewall` membaca log-nya sendiri, menurut header `#Fields` milik setiap log. Pembacaan independen
+yang ditulis dengan Python untuk perbandingan, yang tidak berbagi kode dengan Juntei, menemukan nilai yang sama
+di setiap field dari semua 530 catatan pada 16 log uji (11,130 field), baik di keluaran CSV, JSON, maupun JSONL,
+serta jumlah masalah yang sama pada setiap catatan. Log tersebut terdiri atas tiga log yang ditulis Windows 11
+versi 26H2 di VM lab (log aktif dengan satu baris `INFO-EVENTS-LOST`, dan dua berkas
+`pfirewall.log.old` dari rotasi yang berbeda, salah satunya dengan padding NUL; setiap alamat diganti), log uji publik milik plaso dalam tata letak 17 field, dan log
+sintetis dengan tata letak Windows Vista hingga Windows 10, urutan field dan format waktu lain, header yang
+berulang dan hilang, serta baris rusak. Log milik plaso menghasilkan 15 entri yang diharapkan pengujian plaso,
+dan kesepuluh nilai yang diperiksa pengujian tersebut untuk salah satu entri: waktu, kedua alamat dan port,
+ukuran, flag TCP, serta nomor sequence, acknowledgment, dan window. Pengujian Juntei juga membandingkan setiap
+catatan dari log Windows 11 dengan field pada barisnya.
+
 ## Artefak turunan registry { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) dibandingkan dengan

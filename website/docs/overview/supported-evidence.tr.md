@@ -1,6 +1,6 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
-[**59 ailede 264 ayrı adli bilişim artefaktı**](#individual-artifacts)
+[**60 ailede 265 ayrı adli bilişim artefaktı**](#individual-artifacts)
 
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
@@ -50,6 +50,7 @@
 | MuiCache | `parse-registry muicache` | Bir kullanıcının kabuk profiliyle ilişkili önbelleğe alınmış program yolları, açıklamaları ve şirketleri | Program başına zaman yoktur; profil, işlemin hesabı olmak zorunda değildir ve meta veriler sahte olabilir |
 | UserAssist | `parse-registry user-assist` | Kullanıcının Explorer'dan başlattığı programlar ve kısayollar; çalıştırma sayıları, odak süresi ve son çalıştırma ile birlikte | Yalnızca Explorer'dan yapılan başlatmalar sayılır; yeni profiller varsayılan öğelerle başlatılır |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI'nin ve `certutil -urlcache` komutunun indirdiği URL'ler; son eşitleme zamanları, HTTP yanıt ayrıntıları ve içeriğin karmalarıyla birlikte | Her URL'nin yalnızca son eşitlemesi saklanır; girdilerin çoğu Windows'un kendi sertifika denetimleridir |
+| Windows Güvenlik Duvarı günlükleri | `parse-file firewall` | Güvenlik duvarının izin verdiği bağlantılar ve bıraktığı paketler; protokol, adresler, bağlantı noktaları, yön ve yeni Windows 11 sürümlerinde işlem kimliğiyle birlikte | Varsayılan olarak kapalıdır ve yalnızca yapılandırılan olaylar kaydedilir; yerel zamanlar ofset içermez; döndürülmüş dosyalardan yalnızca biri saklanır |
 | Ağlar | `parse-registry networks` | İlk/son bağlantı zamanlarıyla katılınan ağlar, ağ geçidi MAC adresleri, arabirimler ve DHCP kiralamaları, paylaşımlar, port proxy'leri, yönlendirmeler | Profil zamanları yereldir ve geçerli saat dilimiyle dönüştürülür; "Network 2" gibi adlar tekrarlanır |
 | Güvenlik ayarları | `parse-registry security-settings` | Defender (ve dışlamaları), UAC, WDigest/LSA koruması, RDP, güvenlik duvarı, SMBv1, PowerShell günlüğü ve AMSI, olay günlüğü ve kanıt ayarları; varsayılanı zayıflattıkları yerde işaretlenmiş olarak | Zayıflatılmış bir ayar ele geçirilmenin kanıtı değildir; eksik değerler (Windows varsayılanları) raporlanmaz |
 | Uygulama geçmişi | `parse-registry app-history` | Kullanıcının çalıştırdığı Sysinternals araçları, arşiv ve klasör geçmişi (WinRAR, 7-Zip, WinZip), OneDrive hesapları, Adobe son dosyaları, TeamViewer ve CCleaner değerleri | Liste girdilerinin çoğunun zamanı yoktur; yalnızca her listenin en son girdisinin tarihi vardır |
@@ -64,7 +65,7 @@
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | İlgili dosyanın bulunmaması eksik toplama veya önbelleğin yenilenmesinden kaynaklanabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
-## 59 ailede 264 ayrı adli bilişim artefaktı { #individual-artifacts }
+## 60 ailede 265 ayrı adli bilişim artefaktı { #individual-artifacts }
 
 Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
 

@@ -1,6 +1,6 @@
 # समर्थित साक्ष्य स्रोत { #supported-evidence }
 
-[**59 समूहों में 264 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
+[**60 समूहों में 265 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
 
 | साक्ष्य स्रोत | Juntei command | सबसे अधिक उपयोगी | महत्वपूर्ण सीमा |
 |---|---|---|---|
@@ -50,6 +50,7 @@
 | MuiCache | `parse-registry muicache` | उपयोगकर्ता के shell profile से जुड़े cache किए गए program paths, विवरण और companies | प्रति program कोई समय नहीं; profile ज़रूरी नहीं कि process account हो, और metadata जाली हो सकता है |
 | UserAssist | `parse-registry user-assist` | उपयोगकर्ता द्वारा Explorer से शुरू किए गए programs और shortcuts, run counts, focus समय और अंतिम run के साथ | केवल Explorer starts गिने जाते हैं; नए profiles में default items पहले से डाले होते हैं |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI और `certutil -urlcache` द्वारा download किए गए URLs, last sync times, HTTP response details और content के hashes के साथ | हर URL का केवल आख़िरी sync रखा जाता है; ज़्यादातर entries Windows की अपनी certificate checks होती हैं |
+| Windows फ़ायरवॉल लॉग | `parse-file firewall` | Firewall द्वारा allow किए गए connections और drop किए गए packets, protocol, addresses, ports, direction और हाल के Windows 11 पर process ID के साथ | डिफ़ॉल्ट रूप से बंद, और केवल वही log होता है जो configure किया गया हो; offset रहित local समय; केवल एक rotated file रखी जाती है |
 | नेटवर्क | `parse-registry networks` | जुड़े गए networks, पहले/अंतिम connection समय, gateway MACs, interfaces और DHCP leases, shares, port proxies, routes | Profile समय local होते हैं, वर्तमान time zone से convert किए गए; "Network 2" जैसे नाम दोहराए जाते हैं |
 | सुरक्षा सेटिंग | `parse-registry security-settings` | Defender (और उसकी exclusions), UAC, WDigest/LSA protection, RDP, firewall, SMBv1, PowerShell logging और AMSI, event log और साक्ष्य settings, जहाँ वे default को कमज़ोर करती हैं वहाँ flag की गई | कमज़ोर की गई setting compromise का प्रमाण नहीं; लापता values (Windows के defaults) report नहीं की जातीं |
 | ऐप्लिकेशन इतिहास | `parse-registry app-history` | उपयोगकर्ता द्वारा चलाए गए Sysinternals tools, archive और folder इतिहास (WinRAR, 7-Zip, WinZip), OneDrive accounts, Adobe की हाल की फ़ाइलें, TeamViewer और CCleaner values | अधिकांश सूची entries का कोई समय नहीं होता; हर सूची की केवल सबसे हाल की entry का समय होता है |
@@ -64,7 +65,7 @@
 | रजिस्ट्री में समूह नीति की स्थिति | `parse-registry group-policy` | कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय | रजिस्ट्री में संकेत होने पर भी फ़ाइल न मिलने का कारण अधूरा संग्रह या कैश अपडेट हो सकता है। स्क्रिप्ट चलने की पुष्टि के लिए उसी कंप्यूटर पर प्रोसेस बनने की घटनाएँ देखें। |
 | सिस्टम जानकारी | `parse-registry system-info` | Computer और domain नाम, Windows version और install तिथि, time zone, अंतिम shutdown, अंतिम उपयोगकर्ता, profiles, SIDs | Collection के समय का configuration; `InstallDate` feature upgrades के साथ बदलता है, और Windows 11 स्वयं को Windows 10 कहता है |
 
-## 59 समूहों में 264 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
+## 60 समूहों में 265 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
 
 हर प्रविष्टि एक अलग फ़ाइल प्रकार, रजिस्ट्री आर्टिफ़ैक्ट या डेटाबेस रिकॉर्ड समूह है। BAM और DAM को अलग-अलग गिना जाता है। Windows Search के ESE और SQLite संस्करण एक ही समूह में हैं। प्रतियों, रोटेट किए गए लॉग, रिकवरी फ़ाइलों, डिस्क इमेज और डिटेक्शन नियमों को अलग से नहीं गिना जाता।
 
