@@ -1,6 +1,6 @@
 # Artefaktleitfaden { #artifact-guide }
 
-[**264 einzelne Artefakte in 59 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**265 einzelne Artefakte in 60 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows bewahrt sich überschneidende Spuren im Dateisystem, in der Registry, in Kompatibilitätsdatenbanken,
 im Verlauf der Benutzeroberfläche, in der Ressourcenerfassung und in Sicherheitsprodukten. Juntei parst diese Quellen,
@@ -33,6 +33,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Welche Clients und Konten haben diesen Server genutzt, und an welchen Tagen? | [Benutzerzugriffsprotokollierung (UAL)](ual.md) | Security-Ereignisprotokolle, SMB- und RDP-Protokolle, Firewall-Protokolle |
 | Wer hat sich mit AnyDesk, TeamViewer, Splashtop, RustDesk, Atera oder ScreenConnect verbunden, von wo aus, und was wurde übertragen oder ausgeführt? | [Protokolle von Fernzugriffstools](remote-access-logs.md) | Ereignisse zur Diensterstellung und Anmeldung, [Prefetch](prefetch.md), [Amcache](amcache.md), Firewall- und Proxyprotokolle |
 | Was hat ein Benutzer auf den Computern gesehen, die er per Remotedesktop erreicht hat? | [RDP-Bitmap-Cache](rdp-cache.md) | [Fernzugriff (Benutzerseite)](remote-access.md), [Jump Lists](jump-lists.md), die Anmeldeereignisse der entfernten Computer und [UAL](ual.md) |
+| Welche Domänenkonten wurden erstellt, gelöscht oder privilegierten Gruppen hinzugefügt, und welche dürfen delegieren? | [Active-Directory-Konten](ntds.md) | Security-Ereignisprotokolle der Domänencontroller (4720, 4726, 4728, 4732, 4756), [Gruppenrichtlinien in Active Directory](group-policy-ad.md) |
 | Hat ein GPO Aufgaben, Skripte oder Administratoren an viele Computer verteilt, und an welche? | [Gruppenrichtlinien in Active Directory](group-policy-ad.md) | Die Gruppenrichtlinien-Ereignisprotokolle der Computer, [Aufgabenplaner-Cache](taskcache.md), [Dienste](services.md), [SAM](sam.md) |
 | Wurde Persistenz eingerichtet? | [Dienste](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Ereignisprotokolle, Prefetch, `$MFT` |
 | Welche geplanten Aufgaben sind registriert, was führen sie aus, unter welchem Konto und wann starten sie? Wann lief eine `.job`-Aufgabe zuletzt? | [Dateien geplanter Aufgaben](scheduled-tasks.md) | [TaskCache](taskcache.md), die Ereignisprotokolle der Aufgabenplanung und Security, [Prefetch](prefetch.md) |

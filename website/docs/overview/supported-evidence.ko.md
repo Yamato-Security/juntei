@@ -1,6 +1,6 @@
 # 지원하는 증거 유형 { #supported-evidence }
 
-[**59개 범주에 속하는 아티팩트 264종**](#individual-artifacts)
+[**60개 범주에 속하는 아티팩트 265종**](#individual-artifacts)
 
 | 증거 출처 | Juntei 명령어 | 가장 유용한 용도 | 중요한 제한 사항 |
 |---|---|---|---|
@@ -59,12 +59,13 @@
 | SAM | `parse-registry sam` | 로컬 계정, 플래그, RID, 로그온/암호 메타데이터 | 로컬 계정만 해당, 마지막 로그온 값은 완전한 로그온 기록이 아님 |
 | LSA 비밀 정보 | `parse-registry lsa-secrets` | LSA가 보유한 비밀 정보(자동 로그온, 서비스 계정, 컴퓨터 계정)와 설정 시점, 사용 중인 캐시된 도메인 로그온 | 이름과 시간만 제공하며 아무것도 복호화하지 않음, `DefaultPassword`는 자동 로그온 없이도 존재함 |
 | 감사 정책 | `parse-registry auditpol` | 시스템이 기록하도록 설정된 보안 이벤트, 따라서 이벤트가 없어도 아무것도 의미하지 않는 경우 | 하이브가 마지막으로 기록된 시점의 정책임, 변경 사항은 이벤트 4719로 기록됨 |
+| [Active Directory 계정](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | 삭제된 것을 포함한 사용자, 컴퓨터, 그룹, 관리 서비스 계정, 트러스트 계정: 계정 플래그, SPN, 위임, 생성·암호·로그온·삭제 시간, 그룹 구성원 자격과 그 추가 및 제거 시간 | `lastLogon`과 `badPasswordTime`은 도메인 컨트롤러 한 대의 값임, `lastLogonTimestamp`는 최대 14일 늦음, 글로벌 카탈로그가 보관하는 다른 도메인의 사본에는 계정 특성이 많이 빠져 있음, 삭제 표시(tombstone)에는 특성이 거의 남지 않음 |
 | [Active Directory 그룹 정책](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | 도메인 컨트롤러의 GPO, 링크, 권한 및 적용 범위 | 링크만으로 컴퓨터가 정책을 적용했다고 볼 수 없습니다. 엔드포인트의 레지스트리와 캐시된 정책 파일을 대조하세요. |
 | 그룹 정책 파일 | `parse-file group-policy` | 로컬 정책, 캐시된 템플릿, 레지스트리 설정, 보안 템플릿, 기본 설정 및 스크립트 등록 정보 | 로컬 캐시가 불완전해도 Windows에 링크가 남을 수 있습니다. 스크립트 등록만으로는 실행을 입증할 수 없습니다. |
 | 레지스트리의 그룹 정책 상태 | `parse-registry group-policy` | 컴퓨터 및 사용자별 정책 링크, 정책 목록, 처리 기록, 도메인 컨트롤러 및 처리 시각 | 레지스트리 흔적만 남은 경우 일부 파일을 수집하지 못했거나 캐시가 갱신되었을 수 있습니다. 실행 사실을 보고하기 전에 해당 호스트에서 프로세스 생성 이벤트를 확인합니다. |
 | 시스템 정보 | `parse-registry system-info` | 컴퓨터 및 도메인 이름, Windows 버전과 설치 날짜, 표준 시간대, 마지막 종료, 마지막 사용자, 프로필, SID | 수집 시점의 구성임, `InstallDate`는 기능 업그레이드 시 바뀌며 Windows 11은 자신을 Windows 10으로 표시함 |
 
-## 59개 범주에 속하는 아티팩트 264종 { #individual-artifacts }
+## 60개 범주에 속하는 아티팩트 265종 { #individual-artifacts }
 
 서로 다른 파일 유형, 레지스트리 아티팩트, 데이터베이스 레코드 집합을 기준으로 집계합니다. BAM과 DAM은 각각 집계합니다. Windows Search의 ESE 버전과 SQLite 버전은 한 범주로 묶습니다. 복사본, 순환 로그, 복구용 파일, 디스크 이미지 및 탐지 규칙은 별도로 세지 않습니다.
 

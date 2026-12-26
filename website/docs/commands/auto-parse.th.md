@@ -160,7 +160,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
-[**อาร์ติแฟกต์ 264 ชนิดใน 59 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 265 ชนิดใน 60 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
@@ -178,6 +178,8 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - SRUM
 - การบันทึกการเข้าถึงของผู้ใช้ (UAL)
 - การวิเคราะห์นโยบายกลุ่มจาก `ntds.dit` ของ domain controller พร้อม SYSVOL และคอมพิวเตอร์ทุกเครื่องที่เก็บรวบรวมมา
+- บัญชี Active Directory ใน `ntds.dit` ของ domain controller ได้แก่ ผู้ใช้ คอมพิวเตอร์ กลุ่ม บัญชีบริการที่มีการจัดการ (managed service account)
+  และบัญชีความเชื่อถือ (trust account) พร้อมแฟล็ก delegation เวลา และการเป็นสมาชิกกลุ่ม
 - ไทม์ไลน์ของ Windows (`ActivitiesCache.db`): กิจกรรม การอัปโหลดที่รอดำเนินการ และแถวที่ถูกลบซึ่งกู้คืนได้
 - ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ (เบราว์เซอร์ที่ใช้ Chromium และ Firefox เป็นพื้นฐาน)
 - WebCache ของ Internet Explorer และ Edge รุ่นเก่า: ประวัติ การดาวน์โหลด คุกกี้ และรายการแคช
@@ -332,6 +334,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
+│   │   ├── NTDS.csv  # accounts, computers and groups, from a domain controller
+│   │   ├── NTDS-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -424,7 +428,7 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, ดัชนี Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM |
-| `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); รวมถึงนโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller |
+| `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); นโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller; รวมถึงบัญชี คอมพิวเตอร์ และกลุ่มของ Active Directory จาก `ntds.dit` |
 | `Persistence` | การกำหนดค่าบูต (BCD), การเริ่มอัตโนมัติผ่านรีจิสทรี, บริการ, TaskCache, ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`) |
 | `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
 | `Registry` | คีย์และค่าของไฮฟ์ทั่วไป รวมถึงเรคคอร์ดที่กู้คืน |
@@ -447,6 +451,7 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`NTDS.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -466,6 +471,8 @@ Registry-Amcache-Files.csv และ `Registry-Amcache-Summary.csv` Jump Lists �
 ตารางของนโยบายกลุ่มอยู่ใน `LateralMovement` โดยแยกหนึ่งไฟล์ต่อหนึ่งตาราง เช่น `GPO-GPOs.csv` และ
 `GPO-Affected.csv` พร้อม `GPO-logs.txt` ดู
 [การวิเคราะห์นโยบายกลุ่ม](gpo-analysis.md#in-auto-parse-and-super-timeline)
+บัญชี Active Directory อยู่ใน `LateralMovement/NTDS.csv` ข้างตารางของนโยบายกลุ่ม พร้อม
+`NTDS-logs.txt` ดู [บัญชี Active Directory](../artifacts/ntds.md#automatic-parsing)
 เรคคอร์ดของแคชบิตแมปของ RDP อยู่ใน `LateralMovement/RdpCache.csv` และภาพคอลลาจของแคชแต่ละไฟล์อยู่ใน
 `LateralMovement/RdpCache/<user>/<cache file>/` โดยมีไทล์ทุกไทล์อยู่ข้างกันเมื่อระบุ
 `--extract-rdp-tiles` ดู [แคชบิตแมปของ RDP](../artifacts/rdp-cache.md#automatic-parsing)

@@ -133,6 +133,34 @@ der von `dissect.esedb` bereitgestellten Werte überein.
 Werte überein. In jeder Client-Zeile reichten die Tage mit Anzahlen vom UTC-Tag von `InsertDate` bis zum UTC-Tag von
 `LastAccess` und ergaben in der Summe `TotalAccesses`.
 
+## Active-Directory-Konten { #active-directory-accounts }
+
+`parse-ese ntds` liest `ntds.dit` mit demselben ESE-Leser und derselben Wiedergabe der Transaktionsprotokolle wie
+`gpo-analysis`. Jede exportierte Spalte jedes Sicherheitsprinzipals (alle außer `SourceFile` und `Problems`) wurde
+mit einer unabhängigen Lesart verglichen: dissect.database 1.1 von Fox-IT für die Objekte und ihre Attribute und
+der ESE-Leser von dissect für die Zeilen der `link_table`, die der ESE-Leser von impacket (0.13.1) Zeile für Zeile
+gleich las. Die Metadaten der Gruppenmitgliedschaften, die Replikationsmetadaten der Löschungen, die
+LargeInteger-Zeitpunkte sowie die Konto- und Gruppen-Flags dekodierte das Vergleichsskript selbst, anhand der
+Spezifikationen von Microsoft.
+
+| Datenbank | Sicherheitsprinzipale | Verglichene Werte | Abweichend |
+|---|---:|---:|---:|
+| Domänencontroller des DFIR Artifact Museum, unverändert (`--no-log-replay`) | 97 | 4.365 | 0 |
+| Derselbe, Protokolle eingespielt (dissect liest die von `ese-recover` geschriebene Kopie) | 97 | 4.365 | 0 |
+| Domänencontroller des GOAD-Labors (Tests von dissect.database) | 183 | 8.235 | 0 |
+| Beispieldatenbank `fve` von dissect.database | 93 | 4.185 | 0 |
+| Beispieldatenbank `large` von dissect.database | 41.346 | 1.860.570 | 0 |
+
+Die beiden ESE-Leser stimmten bei jeder Zeile der `link_table` überein (84, 137, 90 und 29.063 Zeilen). Die
+GOAD-Datenbank enthält eine entfernte Gruppenmitgliedschaft: Die Metadaten ihres Werts datieren die Entfernung auf
+dieselbe Sekunde wie ihr `link_deltime`. Keine der Beispieldatenbanken enthält eingeschränkte oder
+ressourcenbasierte Delegierung, ein gruppenverwaltetes Dienstkonto, ein Konto mit Ablaufdatum oder eine
+deaktivierte Mitgliedschaft; Unit-Tests decken diese Fälle daher mit synthetischen Werten ab. Die Tests prüfen
+außerdem, dass kein Wert eines geheimen Attributs (Kennwort-Hashes, ergänzende Anmeldeinformationen, Werte von
+Vertrauensstellungs- und LSA-Secrets, der PEK) in ein Ausgabeformat gelangt. Eine AD-LDS-Datenbank wird gemeldet
+und nicht gelesen, und abgeschnittene und beschädigte Kopien behalten, was lesbar ist. Details und Prüfsummen
+stehen in `test_files/ntds/README.md`.
+
 ## Webbrowser { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ist ein gepflegter Fork der Crates

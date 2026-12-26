@@ -1,6 +1,6 @@
 # 아티팩트 가이드 { #artifact-guide }
 
-[**59개 범주에 속하는 아티팩트 264종**](../overview/supported-evidence.md#individual-artifacts)
+[**60개 범주에 속하는 아티팩트 265종**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을
@@ -33,6 +33,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | 어떤 클라이언트와 계정이 어느 날에 이 서버를 사용했는가? | [사용자 액세스 로깅 (UAL)](ual.md) | Security 이벤트 로그, SMB 및 RDP 로그, 방화벽 로그 |
 | 누가 AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 또는 ScreenConnect로 어디에서 연결했으며, 무엇을 전송하거나 실행했습니까? | [원격 액세스 도구 로그](remote-access-logs.md) | 서비스 생성 및 로그온 이벤트, [Prefetch](prefetch.md), [Amcache](amcache.md), 방화벽 및 프록시 로그 |
 | 사용자가 원격 데스크톱으로 접속한 컴퓨터에서 무엇을 보았는가? | [RDP 비트맵 캐시](rdp-cache.md) | [원격 액세스 (사용자 측)](remote-access.md), [Jump Lists](jump-lists.md), 원격 컴퓨터의 로그온 이벤트 및 [UAL](ual.md) |
+| 어떤 도메인 계정이 생성, 삭제되거나 권한 있는 그룹에 추가되었으며, 어떤 계정이 위임할 수 있는가? | [Active Directory 계정](ntds.md) | 도메인 컨트롤러의 Security 이벤트 로그(4720, 4726, 4728, 4732, 4756), [Active Directory의 그룹 정책](group-policy-ad.md) |
 | GPO가 작업, 스크립트 또는 관리자를 여러 컴퓨터에 배포했으며, 그 대상은 어느 컴퓨터입니까? | [Active Directory의 그룹 정책](group-policy-ad.md) | 컴퓨터의 그룹 정책 이벤트 로그, [작업 스케줄러 캐시](taskcache.md), [서비스](services.md), [SAM](sam.md) |
 | 지속성이 구성되었는가? | [서비스](services.md), [TaskCache](taskcache.md), [레지스트리](registry.md) | 이벤트 로그, Prefetch, `$MFT` |
 | 어떤 예약된 작업이 등록되어 있으며, 각각 무엇을 어떤 계정으로 언제 실행합니까? `.job` 작업은 마지막으로 언제 실행되었습니까? | [예약된 작업 파일](scheduled-tasks.md) | [TaskCache](taskcache.md), 작업 스케줄러 및 Security 이벤트 로그, [Prefetch](prefetch.md) |

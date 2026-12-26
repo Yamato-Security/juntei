@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**264 individual artifacts in 59 families**](#individual-artifacts)
+[**265 individual artifacts in 60 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -59,12 +59,13 @@
 | SAM | `parse-registry sam` | Local accounts, flags, RIDs, logon/password metadata | Local accounts only; last-logon values are not a complete logon history |
 | LSA secrets | `parse-registry lsa-secrets` | Which secrets LSA holds (autologon, service accounts, machine account) and when they were set; cached domain logons in use | Names and times only, nothing decrypted; `DefaultPassword` exists without autologon |
 | Audit policy | `parse-registry auditpol` | Which security events the system was set to log, and so which missing events say nothing | The policy when the hive was last written; changes are logged by event 4719 |
+| [Active Directory accounts](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Users, computers, groups, managed service and trust accounts, deleted ones included: account flags, SPNs and delegation; created, password, logon and deletion times; group memberships with the times they were added and removed | `lastLogon` and `badPasswordTime` are one domain controller's; `lastLogonTimestamp` lags by up to 14 days; a global catalog's copy of another domain lacks many account attributes; tombstones keep few attributes |
 | [Group Policy in Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, links, permissions and scope on a domain controller | A link does not prove a computer applied the policy. Compare the endpoint's registry and cached policy files. |
 | Group Policy files | `parse-file group-policy` | Local policies, cached templates, registry settings, security templates, preferences and script registrations | Windows can retain a link even when the local cache is incomplete. A registered script alone does not prove execution. |
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 264 individual artifacts in 59 families { #individual-artifacts }
+## 265 individual artifacts in 60 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

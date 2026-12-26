@@ -158,7 +158,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**59 類，共 264 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**60 類，共 265 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -176,6 +176,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - SRUM
 - 使用者存取記錄 (UAL)
 - 網域控制站 `ntds.dit` 的群組原則分析，並結合 SYSVOL 與每一台已收集的電腦
+- 網域控制站 `ntds.dit` 中的 Active Directory 帳戶：使用者、電腦、群組、受管理的服務帳戶與信任帳戶，及其旗標、委派、時間與群組成員資格
 - Windows 時間軸（`ActivitiesCache.db`）：活動、等待上傳的作業，以及復原的已刪除資料列
 - 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程（Chromium 與 Firefox 系列瀏覽器）
 - Internet Explorer 與舊版 Edge 的 WebCache：瀏覽歷程記錄、下載、Cookie 與快取項目
@@ -327,6 +328,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
+│   │   ├── NTDS.csv  # accounts, computers and groups, from a domain controller
+│   │   ├── NTDS-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -418,7 +421,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
 | `NetworkActivity` | CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知 |
-| `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則 |
+| `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則；來自 `ntds.dit` 的 Active Directory 帳戶、電腦與群組 |
 | `Persistence` | 開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
 | `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
 | `Registry` | 一般的登錄區機碼與值，包括復原的記錄 |
@@ -441,6 +444,7 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、
 `PCA.csv`、
 `CryptnetUrlCache.csv`、
+`NTDS.csv`、
 `ShellHistory.csv`、
 `ScheduledTasks.csv`、
 `Registry-SecuritySettings.csv`、
@@ -460,6 +464,8 @@ SRUM 資料表以 `SRUM-` 檔名直接放在其類別之下，例如
 群組原則的資料表位於 `LateralMovement`，每個資料表一個檔案，例如 `GPO-GPOs.csv` 與
 `GPO-Affected.csv`，並附有 `GPO-logs.txt`；請參閱
 [群組原則分析](gpo-analysis.md#in-auto-parse-and-super-timeline)。
+Active Directory 帳戶位於 `LateralMovement/NTDS.csv`，與群組原則的資料表放在一起，並附有 `NTDS-logs.txt`；請參閱
+[Active Directory 帳戶](../artifacts/ntds.md#automatic-parsing)。
 RDP 點陣圖快取的記錄位於 `LateralMovement/RdpCache.csv`，每個快取檔案的拼貼圖則位於
 `LateralMovement/RdpCache/<user>/<cache file>/`；指定 `--extract-rdp-tiles` 時，每個圖塊也會存放在
 旁邊；請參閱 [RDP 點陣圖快取](../artifacts/rdp-cache.md#automatic-parsing)。

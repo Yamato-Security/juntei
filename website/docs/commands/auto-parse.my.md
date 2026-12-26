@@ -159,7 +159,7 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
-[**အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 60 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 265 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
@@ -177,6 +177,8 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 - SRUM
 - အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)
 - domain controller ၏ `ntds.dit` ကို SYSVOL နှင့် စုဆောင်းထားသော ကွန်ပျူတာတိုင်းနှင့်အတူ Group Policy ခွဲခြမ်းစိတ်ဖြာခြင်း
+- domain controller ၏ `ntds.dit` ရှိ Active Directory account များ- user များ၊ ကွန်ပျူတာများ၊ group များ၊ managed
+  service account များနှင့် trust account များကို ၎င်းတို့၏ flag များ၊ delegation၊ အချိန်များနှင့် group membership များနှင့်အတူ
 - Windows အချိန်လိုင်း (`ActivitiesCache.db`): activity များ၊ ဆိုင်းငံ့ထားသော upload များနှင့် ပြန်လည်ရယူထားသော
   ဖျက်ထားသည့် row များ
 - ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history (Chromium-based နှင့် Firefox-based ဘရောက်ဇာများ)
@@ -334,6 +336,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
+│   │   ├── NTDS.csv  # accounts, computers and groups, from a domain controller
+│   │   ├── NTDS-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -425,7 +429,7 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search အညွှန်း |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | CryptoAPI ၏ URL cache (`certutil -urlcache` download များ၊ CRL များနှင့် OCSP response များ)။ ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ၊ SRUM ချိတ်ဆက်မှုများ၊ traffic နှင့် push notification များ |
-| `LateralMovement` | အသုံးပြုသူများ၏ အပြင်ဘက်သို့ Remote Desktop၊ PuTTY နှင့် WinSCP ချိတ်ဆက်မှုများ၊ map လုပ်ထားသော drive များနှင့် share များ။ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect log များ။ RDP bitmap cache များ (အဝေးရှိ မျက်နှာပြင်များ၏ tile များ)။ အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (server တစ်ခု၏ role များကို အသုံးပြုသော client များ)။ domain controller ၏ `ntds.dit` နှင့် SYSVOL မှ Group Policy |
+| `LateralMovement` | အသုံးပြုသူများ၏ အပြင်ဘက်သို့ Remote Desktop၊ PuTTY နှင့် WinSCP ချိတ်ဆက်မှုများ၊ map လုပ်ထားသော drive များနှင့် share များ။ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect log များ။ RDP bitmap cache များ (အဝေးရှိ မျက်နှာပြင်များ၏ tile များ)။ အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (server တစ်ခု၏ role များကို အသုံးပြုသော client များ)။ domain controller ၏ `ntds.dit` နှင့် SYSVOL မှ Group Policy။ `ntds.dit` မှ Active Directory account များ၊ ကွန်ပျူတာများနှင့် group များ |
 | `Persistence` | Boot ပြင်ဆင်မှု (BCD)၊ registry autostart များ၊ service များ၊ TaskCache၊ scheduled task ဖိုင်များ (`Windows\System32\Tasks` နှင့် `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility၊ BAM နှင့် DAM၊ FeatureUsage နှင့် pin များ၊ MuiCache၊ Prefetch၊ Prefetch timeline၊ SRUM application/CPU လှုပ်ရှားမှု၊ UserAssist၊ Windows အချိန်လိုင်း (`ActivitiesCache.db`) |
 | `Registry` | ပြန်လည်ရယူထားသော record များ အပါအဝင် ယေဘုယျ hive key များနှင့် value များ |
@@ -448,6 +452,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`NTDS.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -467,6 +472,8 @@ SRUM table များသည် ၎င်းတို့၏ အမျိုး�
 Group Policy table များသည် `LateralMovement` တွင် table တစ်ခုလျှင် ဖိုင်တစ်ခုစီ ရှိပါသည်၊ ဥပမာ
 `GPO-GPOs.csv` နှင့် `GPO-Affected.csv` တို့ကို `GPO-logs.txt` နှင့်အတူ ထားပါသည်။
 [Group Policy ခွဲခြမ်းစိတ်ဖြာခြင်း](gpo-analysis.md#in-auto-parse-and-super-timeline) ကို ကြည့်ပါ။
+Active Directory account များသည် Group Policy table များဘေးရှိ `LateralMovement/NTDS.csv` တွင် ရှိပြီး
+`NTDS-logs.txt` နှင့်အတူ ထားပါသည်။ [Active Directory အကောင့်များ](../artifacts/ntds.md#automatic-parsing) ကို ကြည့်ပါ။
 RDP bitmap cache record များသည် `LateralMovement/RdpCache.csv` တွင် ရှိပြီး cache ဖိုင်တစ်ခုစီ၏ collage သည်
 `LateralMovement/RdpCache/<user>/<cache file>/` တွင် ရှိပါသည်။ `--extract-rdp-tiles` ကို ပေးထားလျှင် tile
 တိုင်းကိုလည်း ၎င်း၏ဘေးတွင် ထားပါသည်။ [RDP ဘစ်မက် ကက်ရှ်](../artifacts/rdp-cache.md#automatic-parsing) ကို ကြည့်ပါ။

@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**264 artefactos individuales en 59 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefactos individuales en 60 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
@@ -33,6 +33,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué clientes y cuentas usaron este servidor, y en qué días? | [Registro de acceso de usuarios (UAL)](ual.md) | Registros de eventos Security, registros de SMB y RDP, registros del cortafuegos |
 | ¿Quién se conectó con AnyDesk, TeamViewer, Splashtop, RustDesk, Atera o ScreenConnect, desde dónde y qué transfirió o ejecutó? | [Registros de herramientas de acceso remoto](remote-access-logs.md) | Eventos de creación de servicios e inicio de sesión, [Prefetch](prefetch.md), [Amcache](amcache.md), registros del cortafuegos y del proxy |
 | ¿Qué vio un usuario en los equipos a los que accedió con Escritorio remoto? | [Caché de mapas de bits de RDP](rdp-cache.md) | [Acceso remoto (lado del usuario)](remote-access.md), [Jump Lists](jump-lists.md), los eventos de inicio de sesión de los equipos remotos y [UAL](ual.md) |
+| ¿Qué cuentas del dominio se crearon, se eliminaron o se añadieron a grupos privilegiados, y cuáles pueden delegar? | [Cuentas de Active Directory](ntds.md) | Registros de eventos Security de los controladores de dominio (4720, 4726, 4728, 4732, 4756), [Directivas de grupo en Active Directory](group-policy-ad.md) |
 | ¿Distribuyó un GPO tareas, scripts o administradores a muchos equipos, y a cuáles? | [Directivas de grupo en Active Directory](group-policy-ad.md) | Los registros de eventos de directiva de grupo de los equipos, [Caché del Programador de tareas](taskcache.md), [Servicios](services.md), [SAM](sam.md) |
 | ¿Se configuró persistencia? | [Servicios](services.md), [TaskCache](taskcache.md), [Registro](registry.md) | Registros de eventos, Prefetch, `$MFT` |
 | ¿Qué tareas programadas están registradas, qué ejecutan, con qué cuenta y cuándo se inician? ¿Cuándo se ejecutó por última vez una tarea `.job`? | [Archivos de tareas programadas](scheduled-tasks.md) | [TaskCache](taskcache.md), registros de eventos del Programador de tareas y de Security, [Prefetch](prefetch.md) |

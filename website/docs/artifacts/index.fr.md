@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**264 artefacts répartis en 59 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefacts répartis en 60 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,
@@ -33,6 +33,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Quels clients et quels comptes ont utilisé ce serveur, et quels jours ? | [Journalisation des accès utilisateur (UAL)](ual.md) | Journaux d'événements Security, journaux SMB et RDP, journaux du pare-feu |
 | Qui s'est connecté avec AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ou ScreenConnect, depuis où, et qu'a-t-il transféré ou exécuté ? | [Journaux des outils d'accès à distance](remote-access-logs.md) | Événements de création de service et d'ouverture de session, [Prefetch](prefetch.md), [Amcache](amcache.md), journaux du pare-feu et du proxy |
 | Qu'a vu un utilisateur sur les ordinateurs auxquels il a accédé par le Bureau à distance ? | [Cache bitmap RDP](rdp-cache.md) | [Accès à distance (côté utilisateur)](remote-access.md), [Jump Lists](jump-lists.md), les événements d'ouverture de session des ordinateurs distants et [UAL](ual.md) |
+| Quels comptes du domaine ont été créés, supprimés ou ajoutés à des groupes privilégiés, et lesquels peuvent déléguer ? | [Comptes Active Directory](ntds.md) | Journaux d'événements Security des contrôleurs de domaine (4720, 4726, 4728, 4732, 4756), [Stratégies de groupe dans Active Directory](group-policy-ad.md) |
 | Un GPO a-t-il déployé des tâches, des scripts ou des administrateurs sur de nombreux ordinateurs, et sur lesquels ? | [Stratégies de groupe dans Active Directory](group-policy-ad.md) | Les journaux d'événements de stratégie de groupe des ordinateurs, [Cache du Planificateur de tâches](taskcache.md), [Services](services.md), [SAM](sam.md) |
 | Une persistance a-t-elle été configurée ? | [Services](services.md), [TaskCache](taskcache.md), [Registre](registry.md) | Journaux d'événements, Prefetch, `$MFT` |
 | Quelles tâches planifiées sont inscrites, qu'exécutent-elles, sous quel compte et quand démarrent-elles ? Quand une tâche `.job` s'est-elle exécutée pour la dernière fois ? | [Fichiers des tâches planifiées](scheduled-tasks.md) | [TaskCache](taskcache.md), journaux d'événements du Planificateur de tâches et Security, [Prefetch](prefetch.md) |

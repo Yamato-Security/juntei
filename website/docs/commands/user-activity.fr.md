@@ -7,6 +7,8 @@ sont, elles aussi, des bases de données ESE, tout comme `WebCacheV01.dat`, où 
 conservent leur historique, leurs téléchargements, leurs cookies et leur cache, et `Windows.edb`, l'index de
 Windows Search jusqu'à Windows 11 21H2 (l'index SQLite de 22H2 et des versions ultérieures est lu par
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+La base de données Active Directory d'un contrôleur de domaine, `ntds.dit`, est elle aussi une base de
+données ESE.
 
 Une base de données copiée depuis un système en cours d'exécution est généralement dans un état « dirty » : ses
 modifications les plus récentes ne se trouvent encore que dans ses journaux de transactions. Par défaut, chaque
@@ -23,6 +25,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -31,6 +34,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+Un enregistrement par utilisateur, ordinateur, contrôleur de domaine, compte de service administré, compte
+d'approbation, groupe et principal de sécurité étranger, y compris ceux qui ont été supprimés. Les hachages de mots
+de passe et les autres secrets ne sont jamais lus. Les bases de données d'instances AD LDS sont signalées, mais pas
+lues. Voir [Comptes Active Directory](../artifacts/ntds.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

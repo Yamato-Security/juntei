@@ -1,4 +1,5 @@
 | [`gpo-analysis`](../artifacts/group-policy-ad.md) | 3 | `groupPolicyContainer`, `gPLink`, `msWMI-Som` |
+| [`parse-ese ntds`](../artifacts/ntds.md) | 1 | `datatable principals + link_table memberships` |
 | [`parse-ese srum`](../artifacts/srum.md) | 14 | `AppResourceUseInfo`, `AppTimelineProvider`, `EnergyEstimation`, `EnergyUsage`, `NetworkBytes`, `NetworkConnections`, `NetworkUsages`, `ProcessorTime`, `PushNotifications`, `SizeInBytes`, `SruDbIdMapTable`, `TaggedEnergy`, `TotalUsed`, `vfuprov` |
 | [`parse-ese ual`](../artifacts/ual.md) | 7 | `CLIENTS`, `ROLE_ACCESS`, `DNS`, `VIRTUALMACHINES`, `SYSTEM_IDENTITY`, `CHAINED_DATABASES`, `ROLE_IDS` |
 | [`parse-ese webcache`](../artifacts/webcache.md) | 5 | `WebCache History`, `WebCache Downloads`, `WebCache Cookies`, `WebCache Entries`, `WebCache Containers` |

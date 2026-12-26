@@ -6,6 +6,7 @@
 เช่นเดียวกับ `WebCacheV01.dat` ซึ่ง Internet Explorer และ Edge รุ่นเก่าใช้เก็บประวัติ การดาวน์โหลด คุกกี้ และแคช
 และ `Windows.edb` ซึ่งเป็นดัชนี Windows Search จนถึง Windows 11 21H2 (ดัชนี SQLite ของ 22H2 ขึ้นไปอ่านด้วย
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search))
+ฐานข้อมูล Active Directory ของ domain controller ซึ่งก็คือ `ntds.dit` ก็เป็นฐานข้อมูล ESE เช่นกัน
 
 ฐานข้อมูลที่คัดลอกจากระบบที่กำลังทำงานมักอยู่ในสถานะ dirty โดยการเปลี่ยนแปลงล่าสุดยังคงมีอยู่เฉพาะในบันทึกธุรกรรม
 ทุกคำสั่ง `parse-ese` จะเล่นซ้ำบันทึกที่อยู่ข้างฐานข้อมูลที่อยู่ในสถานะ dirty ในหน่วยความจำเป็นค่าเริ่มต้น
@@ -21,6 +22,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -29,6 +31,46 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+หนึ่งเรคคอร์ดต่อผู้ใช้ คอมพิวเตอร์ domain controller บัญชีบริการที่มีการจัดการ บัญชีความเชื่อถือ กลุ่ม
+และ foreign security principal แต่ละรายการ รวมถึงที่ถูกลบแล้ว Juntei ไม่อ่านแฮชรหัสผ่านและความลับอื่น ๆ เลย
+ฐานข้อมูลของอินสแตนซ์ AD LDS จะถูกรายงานไว้แต่ไม่ถูกอ่าน ดู [บัญชี Active Directory](../artifacts/ntds.md)
 
 ## `parse-ese srum` { #parse-ese-srum }
 

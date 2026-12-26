@@ -1,6 +1,6 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
-[**59 ailede 264 ayrı adli bilişim artefaktı**](#individual-artifacts)
+[**60 ailede 265 ayrı adli bilişim artefaktı**](#individual-artifacts)
 
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
@@ -59,12 +59,13 @@
 | SAM | `parse-registry sam` | Yerel hesaplar, bayraklar, RID'ler, oturum açma/parola meta verileri | Yalnızca yerel hesaplar; son oturum açma değerleri eksiksiz bir oturum açma geçmişi değildir |
 | LSA sırları | `parse-registry lsa-secrets` | LSA'nın hangi sırları tuttuğu (otomatik oturum açma, hizmet hesapları, makine hesabı) ve bunların ne zaman ayarlandığı; kullanımdaki önbelleğe alınmış etki alanı oturum açma bilgileri | Yalnızca adlar ve zamanlar, hiçbir şeyin şifresi çözülmez; `DefaultPassword` otomatik oturum açma olmadan da bulunur |
 | Denetim ilkesi | `parse-registry auditpol` | Sistemin hangi güvenlik olaylarını günlüğe kaydedecek şekilde ayarlandığı ve dolayısıyla hangi eksik olayların hiçbir şey ifade etmediği | Kovanın en son yazıldığı andaki ilke; değişiklikler 4719 olayıyla günlüğe kaydedilir |
+| [Active Directory hesapları](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Silinmiş olanlar dahil kullanıcılar, bilgisayarlar, gruplar, yönetilen hizmet hesapları ve güven hesapları: hesap bayrakları, SPN'ler ve yetki devri; oluşturulma, parola, oturum açma ve silinme zamanları; eklendikleri ve kaldırıldıkları zamanlarla birlikte grup üyelikleri | `lastLogon` ve `badPasswordTime` tek bir etki alanı denetleyicisine aittir; `lastLogonTimestamp` 14 güne kadar geride kalabilir; genel katalogdaki başka bir etki alanı kopyasında birçok hesap özniteliği yoktur; mezar taşları (tombstone) az sayıda öznitelik tutar |
 | [Active Directory Grup İlkesi](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | Etki alanı denetleyicisindeki GPO’lar, bağlantılar, izinler ve kapsam | Bağlantı, bilgisayarın ilkeyi uyguladığını kanıtlamaz. Uç noktadaki kayıt defteri ve önbelleğe alınmış ilke dosyalarıyla karşılaştırın. |
 | Grup İlkesi dosyaları | `parse-file group-policy` | Yerel ilkeler, önbellekteki şablonlar, kayıt defteri ayarları, güvenlik şablonları, tercihler ve betik kayıtları | Yerel önbellek eksik olsa da Windows bağlantıyı saklayabilir. Betiğin kayıtlı olması çalıştırıldığını kanıtlamaz. |
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | İlgili dosyanın bulunmaması eksik toplama veya önbelleğin yenilenmesinden kaynaklanabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
-## 59 ailede 264 ayrı adli bilişim artefaktı { #individual-artifacts }
+## 60 ailede 265 ayrı adli bilişim artefaktı { #individual-artifacts }
 
 Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
 

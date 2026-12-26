@@ -1238,7 +1238,7 @@ pub(super) mod tests {
             "$Secure_$SDS",
             "Users_$I30",
             "client_info.json",
-            // gpo-analysis copies the database; its logs and SYSVOL are read on demand
+            // gpo-analysis and ntds copy the database; its logs and SYSVOL are read on demand
             "ntds.dit",
             "NTDS.DIT",
             // Windows Search: the ESE index, and the SQLite databases of Windows 11 22H2 and later

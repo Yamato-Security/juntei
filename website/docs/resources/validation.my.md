@@ -133,6 +133,34 @@ database 11 ခုတွင် ထုတ်ပေးခဲ့သော entry 45,
 လွတ်လပ်သော decoding နှင့် ကိုက်ညီခဲ့ပါသည်။ Client row တိုင်းတွင် အရေအတွက်ရှိသော နေ့များသည် `InsertDate` ၏ UTC နေ့မှ
 `LastAccess` ၏ UTC နေ့အထိ ရှိခဲ့ပြီး ၎င်းတို့၏ ပေါင်းလဒ်သည် `TotalAccesses` နှင့် ညီခဲ့ပါသည်။
 
+## Active Directory အကောင့်များ { #active-directory-accounts }
+
+`parse-ese ntds` သည် `ntds.dit` ကို `gpo-analysis` နှင့် တူညီသော ESE reader နှင့် တူညီသော transaction log replay
+ဖြင့် ဖတ်ပါသည်။ Principal တိုင်း၏ export လုပ်သော column တိုင်း (`SourceFile` နှင့် `Problems` မှလွဲ၍ အားလုံး) ကို
+သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုနှင့် နှိုင်းယှဉ်ခဲ့ပါသည်- object များနှင့် ၎င်းတို့၏ attribute များအတွက် Fox-IT ၏
+dissect.database 1.1 ကိုလည်းကောင်း၊ `link_table` ၏ row များအတွက် dissect ၏ ESE reader ကိုလည်းကောင်း အသုံးပြုခဲ့ပြီး
+ထို row များကို impacket ၏ ESE reader (0.13.1) ကလည်း row တစ်ခုချင်းစီ တူညီစွာ ဖတ်ခဲ့ပါသည်။ နှိုင်းယှဉ်သည့် script
+သည် group membership metadata၊ ဖျက်ခြင်းများ၏ replication metadata၊ LargeInteger အချိန်များနှင့် account နှင့် group
+flag များကို Microsoft ၏ specification များအတိုင်း ကိုယ်တိုင် decode လုပ်ခဲ့ပါသည်။
+
+| Database | Principal | နှိုင်းယှဉ်ခဲ့သော value | ကွာခြားမှု |
+|---|---:|---:|---:|
+| DFIR Artifact Museum domain controller၊ မူလအတိုင်း (`--no-log-replay`) | 97 | 4,365 | 0 |
+| ထို database ပင်၊ log များကို replay လုပ်ပြီး (`ese-recover` ရေးသော မိတ္တူကို dissect က ဖတ်သည်) | 97 | 4,365 | 0 |
+| GOAD domain controller (dissect.database ၏ test များ) | 183 | 8,235 | 0 |
+| dissect.database ၏ `fve` နမူနာ | 93 | 4,185 | 0 |
+| dissect.database ၏ `large` နမူနာ | 41,346 | 1,860,570 | 0 |
+
+ESE reader နှစ်ခုသည် `link_table` ၏ row တိုင်း (row 84၊ 137၊ 90 နှင့် 29,063 ခု) တွင် ကိုက်ညီခဲ့ပါသည်။ GOAD
+database တွင် ဖယ်ရှားထားသော group membership တစ်ခု ရှိပါသည်- ၎င်း၏ value ၏ metadata က ဖယ်ရှားချိန်ကို ၎င်း၏
+`link_deltime` နှင့် တူညီသော စက္ကန့်အဖြစ် ဖော်ပြပါသည်။ မည်သည့် နမူနာတွင်မျှ constrained သို့မဟုတ် resource-based
+delegation၊ group managed service account၊ သက်တမ်းကုန်ရက် ပါသော account သို့မဟုတ် deactivate လုပ်ထားသော membership
+မပါသောကြောင့် unit test များက ၎င်းတို့ကို synthetic value များဖြင့် စစ်ဆေးပါသည်။ Test များသည် လျှို့ဝှက် attribute
+(password hash များ၊ supplemental credential များ၊ trust နှင့် LSA secret value များ၊ PEK) ၏ value တစ်ခုမျှ မည်သည့်
+output format ထဲသို့မျှ မရောက်ကြောင်းကိုလည်း စစ်ဆေးပါသည်။ AD LDS database ကို ဖော်ပြသော်လည်း မဖတ်ပါ။
+ဖြတ်တောက်ခံထားရသော မိတ္တူများနှင့် ပျက်စီးနေသော မိတ္တူများသည် ဖတ်နိုင်သမျှကို ထိန်းထားပါသည်။ အသေးစိတ်နှင့် checksum
+များသည် `test_files/ntds/README.md` တွင် ရှိပါသည်။
+
 ## ဝဘ် ဘရောက်ဇာများ { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) သည် Sootmark ၏ browser၊ sqlite နှင့်

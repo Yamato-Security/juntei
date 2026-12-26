@@ -160,7 +160,7 @@ A configuração de fuso horário dos sistemas coletados está disponível nos r
 
 ## Analisadores que ele executa { #parsers-it-runs }
 
-[**264 artefatos individuais em 59 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 A falha de um analisador não interrompe os outros. O `auto-parse` executa estas tarefas para cada computador
 descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise manual, como
@@ -178,6 +178,8 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - SRUM
 - Registro de acesso do usuário (UAL)
 - Análise de Política de Grupo do `ntds.dit` de um controlador de domínio, com o SYSVOL e todos os computadores coletados
+- Contas do Active Directory no `ntds.dit` de um controlador de domínio: usuários, computadores, grupos,
+  contas de serviço gerenciadas e contas de confiança, com seus flags, delegação, horários e associações a grupos
 - Linha do tempo do Windows (`ActivitiesCache.db`): atividades, uploads pendentes e linhas excluídas recuperadas
 - Histórico, downloads, cookies e histórico de formulários de navegadores web (navegadores baseados no Chromium e no Firefox)
 - WebCache do Internet Explorer e do Edge legado: histórico, downloads, cookies e entradas do cache
@@ -331,6 +333,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
+│   │   ├── NTDS.csv  # accounts, computers and groups, from a domain controller
+│   │   ├── NTDS-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -422,7 +426,7 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `FileExistence` | Amcache, Lixeira, ShimCache, índice do Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diário USN |
 | `NetworkActivity` | Cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM |
-| `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor); Política de Grupo do `ntds.dit` e do SYSVOL de um controlador de domínio |
+| `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor); Política de Grupo do `ntds.dit` e do SYSVOL de um controlador de domínio; contas, computadores e grupos do Active Directory do `ntds.dit` |
 | `Persistence` | Configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
 | `Registry` | Chaves e valores gerais dos hives, incluindo registros recuperados |
@@ -445,6 +449,7 @@ Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`NTDS.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -464,6 +469,8 @@ As tabelas do Registro de acesso do usuário ficam em `LateralMovement`, um arqu
 As tabelas da Política de Grupo ficam em `LateralMovement`, um arquivo por tabela, como `GPO-GPOs.csv` e
 `GPO-Affected.csv`, com `GPO-logs.txt`; consulte
 [Análise de Política de Grupo](gpo-analysis.md#in-auto-parse-and-super-timeline).
+As contas do Active Directory ficam em `LateralMovement/NTDS.csv`, ao lado das tabelas da Política de Grupo,
+com `NTDS-logs.txt`; consulte [Contas do Active Directory](../artifacts/ntds.md#automatic-parsing).
 Os registros do cache de bitmaps do RDP ficam em `LateralMovement/RdpCache.csv`, e a colagem de cada arquivo de
 cache fica em `LateralMovement/RdpCache/<user>/<cache file>/`, com todos os blocos ao lado quando
 `--extract-rdp-tiles` é informado; consulte [Cache de bitmaps do RDP](../artifacts/rdp-cache.md#automatic-parsing).

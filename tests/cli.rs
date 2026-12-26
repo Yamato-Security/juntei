@@ -394,7 +394,11 @@ fn source_help_lists_artifacts_and_leaf_help_shows_the_full_command() {
                 "muicache",
             ][..],
         ),
-        ("parse-ese", "Parse ESE databases", &["srum", "ual"][..]),
+        (
+            "parse-ese",
+            "Parse ESE databases",
+            &["ntds", "srum", "ual"][..],
+        ),
         (
             "parse-file",
             "Parse file artifacts",
@@ -749,9 +753,8 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
             "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
             "cryptnet-url-cache" | "iis" | "networks" => "NetworkActivity",
-            "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
-                "LateralMovement"
-            }
+            "gpo-analysis" | "ntds" | "rdp-cache" | "remote-access" | "remote-access-logs"
+            | "ual" => "LateralMovement",
             "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
             | "taskcache" => "Persistence",
             "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
@@ -807,7 +810,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "mft" | "usn-journal" | "logfile" | "i30" | "boot" | "secure-sds" => {
                 ("parse-ntfs", artifact)
             }
-            "srum" | "ual" | "webcache" | "windows-search" => ("parse-ese", artifact),
+            "ntds" | "srum" | "ual" | "webcache" | "windows-search" => ("parse-ese", artifact),
             "browser" | "activities-cache" => ("parse-sqlite", artifact),
             "prefetch-timeline" => ("parse-file", "prefetch"),
             "prefetch"

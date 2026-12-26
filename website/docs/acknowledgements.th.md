@@ -78,6 +78,9 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
   โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
   ให้ฐานข้อมูลทดสอบสาธารณะของตน
+- **dissect.database** ของ Fox-IT เป็นการอ่านผลอย่างเป็นอิสระสำหรับบัญชี Active Directory ใน `ntds.dit`
+  โดยมีตัวอ่าน ESE ของ **impacket** จาก Fortra เป็นการอ่าน `link_table` อีกชุดหนึ่ง
+  ชุดทดสอบของ dissect.database ให้ฐานข้อมูลของ domain controller ในแล็บ GOAD และฐานข้อมูล AD LDS
 - **CryptnetURLCacheParser** ของ AbdulRhman Alfaifi และเอกสารของ Microsoft ที่อธิบายโครงสร้างแคช URL
   ใน `wincrypt.h` เป็นข้อมูลอ้างอิงสำหรับ CryptnetUrlCache
 - บทความของ Andrew Rathbun บน AboutDFIR และ **PCAParser** ของเขา งานวิจัยของ **Sygnia** และพาร์เซอร์ PCA

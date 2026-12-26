@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**264 أثرًا رقميًا ضمن 59 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**265 أثرًا رقميًا ضمن 60 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -33,6 +33,7 @@
 | ما العملاء والحسابات التي استخدمت هذا الخادم، وفي أي أيام؟ | [تسجيل وصول المستخدمين (UAL)](ual.md) | سجلات أحداث Security، وسجلات SMB وRDP، وسجلات الجدار الناري |
 | من اتصل عبر AnyDesk أو TeamViewer أو Splashtop أو RustDesk أو Atera أو ScreenConnect، ومن أين، وما الذي نقله أو شغّله؟ | [سجلات أدوات الوصول عن بُعد](remote-access-logs.md) | أحداث إنشاء الخدمات وتسجيل الدخول، و[Prefetch](prefetch.md)، و[Amcache](amcache.md)، وسجلات الجدار الناري والوكيل (proxy) |
 | ماذا رأى المستخدم على أجهزة الكمبيوتر التي وصل إليها عبر سطح المكتب البعيد؟ | [ذاكرة التخزين المؤقت لصور RDP النقطية](rdp-cache.md) | [الوصول عن بُعد (جهة المستخدم)](remote-access.md)، و[Jump Lists](jump-lists.md)، وأحداث تسجيل الدخول على أجهزة الكمبيوتر البعيدة، و[UAL](ual.md) |
+| ما حسابات المجال التي أُنشئت أو حُذفت أو أُضيفت إلى مجموعات ذات امتيازات، وأيها يُسمح له بالتفويض (delegation)؟ | [حسابات Active Directory](ntds.md) | سجلات أحداث Security على وحدات التحكم بالمجال (4720، 4726، 4728، 4732، 4756)، [نهج المجموعة في Active Directory](group-policy-ad.md) |
 | هل دفع GPO مهامّ مجدولة أو برامج نصية أو مسؤولين إلى أجهزة كمبيوتر كثيرة، وإلى أيها؟ | [نهج المجموعة في Active Directory](group-policy-ad.md) | سجلات أحداث نهج المجموعة على أجهزة الكمبيوتر، [ذاكرة التخزين المؤقت لجدولة المهام](taskcache.md)، [الخدمات](services.md)، [SAM](sam.md) |
 | هل جرى تكوين آلية استمرارية؟ | [الخدمات](services.md)، [TaskCache](taskcache.md)، [سجل Windows](registry.md) | سجلات الأحداث، Prefetch، `$MFT` |
 | ما المهام المجدولة المسجّلة، وماذا تشغّل، وبأي حساب، ومتى تبدأ؟ ومتى عملت مهمة `.job` آخر مرة؟ | [ملفات المهام المجدولة](scheduled-tasks.md) | [TaskCache](taskcache.md)، سجلات أحداث Task Scheduler وSecurity، [Prefetch](prefetch.md) |

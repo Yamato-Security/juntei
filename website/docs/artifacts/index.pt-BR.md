@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**264 artefatos individuais em 59 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -33,6 +33,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Quais clientes e contas usaram este servidor, e em quais dias? | [Registro de acesso do usuário (UAL)](ual.md) | Logs de eventos Security, logs de SMB e RDP, logs de firewall |
 | Quem se conectou com AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ou ScreenConnect, de onde, e o que transferiu ou executou? | [Logs de ferramentas de acesso remoto](remote-access-logs.md) | Eventos de criação de serviço e de logon, [Prefetch](prefetch.md), [Amcache](amcache.md), logs de firewall e de proxy |
 | O que um usuário viu nos computadores que acessou pela Área de Trabalho Remota? | [Cache de bitmaps do RDP](rdp-cache.md) | [Acesso remoto (lado do usuário)](remote-access.md), [Jump Lists](jump-lists.md), os eventos de logon dos computadores remotos e o [UAL](ual.md) |
+| Quais contas de domínio foram criadas, excluídas ou adicionadas a grupos privilegiados, e quais podem delegar? | [Contas do Active Directory](ntds.md) | Os logs de eventos Security dos controladores de domínio (4720, 4726, 4728, 4732, 4756), [Política de Grupo no Active Directory](group-policy-ad.md) |
 | Um GPO distribuiu tarefas, scripts ou administradores para muitos computadores, e para quais? | [Política de Grupo no Active Directory](group-policy-ad.md) | Os logs de eventos da Política de Grupo dos computadores, [Cache do Agendador de Tarefas](taskcache.md), [Serviços](services.md), [SAM](sam.md) |
 | Foi configurada persistência? | [Serviços](services.md), [TaskCache](taskcache.md), [Registro](registry.md) | Logs de eventos, Prefetch, `$MFT` |
 | Quais tarefas agendadas estão registradas, o que executam, com qual conta e quando são iniciadas? Quando uma tarefa `.job` foi executada pela última vez? | [Arquivos de tarefas agendadas](scheduled-tasks.md) | [TaskCache](taskcache.md), logs de eventos do Agendador de Tarefas e Security, [Prefetch](prefetch.md) |

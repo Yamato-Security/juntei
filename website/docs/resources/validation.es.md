@@ -145,6 +145,34 @@ independiente de los valores que expone `dissect.esedb`. En cada fila de cliente
 recuento fue el día UTC de `InsertDate`, el último, el día UTC de `LastAccess`, y los recuentos sumaban
 `TotalAccesses`.
 
+## Cuentas de Active Directory { #active-directory-accounts }
+
+`parse-ese ntds` lee `ntds.dit` con el mismo lector ESE y la misma reproducción de registros de transacciones que
+`gpo-analysis`. Todas las columnas exportadas de todas las entidades de seguridad (todas salvo `SourceFile` y
+`Problems`) se compararon con una lectura independiente: dissect.database 1.1 de Fox-IT para los objetos y sus
+atributos, y el lector ESE de dissect para las filas de `link_table`, que el lector ESE de impacket (0.13.1) leyó
+igual, fila por fila. El script de comparación decodificó por su cuenta, a partir de las especificaciones de
+Microsoft, los metadatos de las pertenencias a grupos, los metadatos de replicación de las eliminaciones, las horas
+LargeInteger y los indicadores de cuenta y de grupo.
+
+| Base de datos | Entidades de seguridad | Valores comparados | Diferentes |
+|---|---:|---:|---:|
+| Controlador de dominio del DFIR Artifact Museum, tal cual (`--no-log-replay`) | 97 | 4365 | 0 |
+| El mismo, con los registros reproducidos (dissect lee la copia que escribió `ese-recover`) | 97 | 4365 | 0 |
+| Controlador de dominio de GOAD (pruebas de dissect.database) | 183 | 8235 | 0 |
+| Muestra `fve` de dissect.database | 93 | 4185 | 0 |
+| Muestra `large` de dissect.database | 41 346 | 1 860 570 | 0 |
+
+Los dos lectores ESE coincidieron en todas las filas de `link_table` (84, 137, 90 y 29 063 filas). La base de
+datos de GOAD tiene una pertenencia a un grupo quitada: los metadatos de su valor fechan su eliminación en el mismo
+segundo que su `link_deltime`. Ninguna de las muestras contiene delegación restringida o basada en recursos, una
+cuenta de servicio administrada de grupo, una cuenta con fecha de caducidad ni una pertenencia desactivada, por lo
+que las pruebas unitarias cubren estos casos con valores sintéticos. Las pruebas también comprueban que ningún
+valor de un atributo secreto (hashes de contraseñas, credenciales complementarias, valores de secretos de confianza
+y de LSA, la clave PEK) llega a ningún formato de salida. Una base de datos de AD LDS se notifica y no se lee, y las
+copias truncadas o dañadas conservan lo que se puede leer. Los detalles y las sumas de comprobación están en
+`test_files/ntds/README.md`.
+
 ## Navegadores web { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) es una bifurcación mantenida de los

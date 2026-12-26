@@ -1,6 +1,6 @@
 # အထောက်အထား လမ်းညွှန် { #artifact-guide }
 
-[**အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 60 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 265 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒေတာဘေ့စ်များ၊ user-interface မှတ်တမ်း၊ resource accounting နှင့်
 လုံခြုံရေးထုတ်ကုန်များတွင် တစ်ခုနှင့်တစ်ခု ထပ်နေသော ခြေရာများကို ထိန်းသိမ်းထားသည်။ Juntei သည် ဤရင်းမြစ်များကို
@@ -33,6 +33,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | ဤ server ကို မည်သည့် client များနှင့် account များက မည်သည့်နေ့များတွင် အသုံးပြုခဲ့သနည်း။ | [အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)](ual.md) | Security event log များ၊ SMB နှင့် RDP log များ၊ firewall log များ |
 | AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera သို့မဟုတ် ScreenConnect ဖြင့် မည်သူ ချိတ်ဆက်ခဲ့သနည်း၊ မည်သည့်နေရာမှနည်း၊ ဘာကို လွှဲပြောင်းခဲ့သနည်း သို့မဟုတ် run ခဲ့သနည်း။ | [အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ](remote-access-logs.md) | Service ဖန်တီးမှုနှင့် logon event များ၊ [Prefetch](prefetch.md)၊ [Amcache](amcache.md)၊ firewall နှင့် proxy log များ |
 | အသုံးပြုသူက Remote Desktop ဖြင့် ရောက်ရှိခဲ့သော ကွန်ပျူတာများပေါ်တွင် မည်သည့်အရာများကို မြင်ခဲ့သနည်း။ | [RDP ဘစ်မက် ကက်ရှ်](rdp-cache.md) | [အဝေးမှ ဝင်ရောက်မှု (အသုံးပြုသူဘက်)](remote-access.md)၊ [Jump Lists](jump-lists.md)၊ အဝေးရှိ ကွန်ပျူတာများ၏ logon event များနှင့် [UAL](ual.md) |
+| မည်သည့် domain account များကို ဖန်တီးခဲ့သနည်း၊ ဖျက်ခဲ့သနည်း သို့မဟုတ် privileged group များထဲသို့ ထည့်ခဲ့သနည်း၊ မည်သည့် account များက delegate လုပ်နိုင်သနည်း။ | [Active Directory အကောင့်များ](ntds.md) | Domain controller များ၏ Security event log များ (4720၊ 4726၊ 4728၊ 4732၊ 4756)၊ [Active Directory ရှိ Group Policy](group-policy-ad.md) |
 | GPO တစ်ခုသည် task များ၊ script များ သို့မဟုတ် administrator များကို ကွန်ပျူတာများစွာသို့ ဖြန့်ခဲ့သလား၊ မည်သည့် ကွန်ပျူတာများသို့နည်း။ | [Active Directory ရှိ Group Policy](group-policy-ad.md) | ကွန်ပျူတာများ၏ Group Policy event log များ၊ [Task Scheduler cache](taskcache.md)၊ [ဝန်ဆောင်မှုများ](services.md)၊ [SAM](sam.md) |
 | အမြဲတမ်းဝင်ရောက်နိုင်မှု (persistence) ကို ပြင်ဆင်ထားခဲ့သလား။ | [ဝန်ဆောင်မှုများ](services.md)၊ [TaskCache](taskcache.md)၊ [Registry](registry.md) | Event log များ၊ Prefetch၊ `$MFT` |
 | မည်သည့် scheduled task များကို မှတ်ပုံတင်ထားပြီး ၎င်းတို့သည် ဘာကို run သနည်း၊ မည်သည့် account ဖြင့် မည်သည့်အချိန်တွင် စတင်သနည်း။ `.job` task တစ်ခုကို နောက်ဆုံး မည်သည့်အချိန်တွင် run ခဲ့သနည်း။ | [Scheduled task ဖိုင်များ](scheduled-tasks.md) | [TaskCache](taskcache.md)၊ Task Scheduler နှင့် Security event log များ၊ [Prefetch](prefetch.md) |

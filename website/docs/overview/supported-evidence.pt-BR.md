@@ -1,6 +1,6 @@
 # Fontes de evidência compatíveis { #supported-evidence }
 
-[**264 artefatos individuais em 59 famílias**](#individual-artifacts)
+[**265 artefatos individuais em 60 famílias**](#individual-artifacts)
 
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
@@ -59,12 +59,13 @@
 | SAM | `parse-registry sam` | Contas locais, flags, RIDs, metadados de logon/senha | Apenas contas locais; os valores de último logon não são um histórico completo de logons |
 | Segredos LSA | `parse-registry lsa-secrets` | Quais segredos a LSA contém (logon automático, contas de serviço, conta de computador) e quando foram definidos; logons de domínio em cache em uso | Apenas nomes e horários, nada é descriptografado; `DefaultPassword` existe mesmo sem logon automático |
 | Política de auditoria | `parse-registry auditpol` | Quais eventos de segurança o sistema estava configurado para registrar e, portanto, quais eventos ausentes não significam nada | A política de quando o hive foi gravado pela última vez; alterações são registradas pelo evento 4719 |
+| [Contas do Active Directory](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Usuários, computadores, grupos, contas de serviço gerenciadas e contas de confiança, inclusive os excluídos: flags de conta, SPNs e delegação; horários de criação, de senha, de logon e de exclusão; associações a grupos com os horários em que foram adicionadas e removidas | `lastLogon` e `badPasswordTime` são de um único controlador de domínio; `lastLogonTimestamp` pode estar até 14 dias atrasado; a cópia de outro domínio em um catálogo global não tem muitos atributos de conta; os tombstones guardam poucos atributos |
 | [Política de Grupo no Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, vínculos, permissões e escopo em um controlador de domínio | Um vínculo não comprova que o computador aplicou a política. Compare com o Registro e os arquivos de política em cache no computador. |
 | Arquivos de Política de Grupo | `parse-file group-policy` | Políticas locais, modelos em cache, configurações do Registro, modelos de segurança, preferências e scripts cadastrados | O Windows pode manter um vínculo mesmo com o cache incompleto. O cadastro de um script por si só não comprova sua execução. |
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
 | Informações do sistema | `parse-registry system-info` | Nomes do computador e do domínio, versão e data de instalação do Windows, fuso horário, último desligamento, último usuário, perfis, SIDs | A configuração no momento da coleta; `InstallDate` muda com atualizações de recursos, e o Windows 11 se identifica como Windows 10 |
 
-## 264 artefatos individuais em 59 famílias { #individual-artifacts }
+## 265 artefatos individuais em 60 famílias { #individual-artifacts }
 
 Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjunto de registros de banco de dados. BAM e DAM são contados separadamente. As versões ESE e SQLite do Windows Search formam uma única família. Cópias, logs rotacionados, arquivos de recuperação, imagens de disco e regras de detecção não aumentam o total.
 

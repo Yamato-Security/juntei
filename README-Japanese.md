@@ -23,7 +23,7 @@ Juntei という名前は、深い慈悲の心を持つ仏教の尊格「准胝�
 
 ## 対応アーティファクト
 
-Juntei は **59 分類、計 264 種類**の Windows フォレンジックアーティファクトに対応しています。
+Juntei は **60 分類、計 265 種類**の Windows フォレンジックアーティファクトに対応しています。
 各表の「対応数」は解析できるアーティファクトの種類数です。たとえば BAM と DAM は同じ分類に含まれますが、別々に数えます。
 [解析コマンド別の内訳と集計方法](https://yamato-security.github.io/juntei/ja/overview/supported-evidence/#individual-artifacts)をご覧ください。
 
@@ -168,6 +168,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[リモートアクセスツールのログ](https://yamato-security.github.io/juntei/ja/artifacts/remote-access-logs/)** (AnyDesk の `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、TeamViewer の `Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、Splashtop の `SPLog.txt`、`FTCLog.txt`、RustDesk のログ、Atera の `Packages\AgentPackage*\log.txt`、ScreenConnect の `user.config`) — 接続相手の ID、名前、アドレス、接続の承認方法、セッションの要求と終了、ファイル転送、AnyDesk のコマンドライン、Atera で実行されたコマンドとその出力、ScreenConnect の中継サーバー。各時刻を書かれたとおりに残し、UTC への変換の根拠も記録します。 | File | 11 |
 | **[ユーザーアクセスログ (UAL)](https://yamato-security.github.io/juntei/ja/artifacts/ual/)** (`Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb`) — Windows Server の役割（ファイル共有、Active Directory、DHCP、IIS など）を使用したクライアントのアドレスとアカウント、日ごとの要求回数。 | ESE | 7 |
 | **[Active Directory のグループ ポリシー](https://yamato-security.github.io/juntei/ja/artifacts/group-policy-ad/)** (`ntds.dit`) — ドメインコントローラーの GPO と属性ごとの変更日時、リンク、アクセス許可、WMI フィルター、適用されるユーザーとコンピュータです。SYSVOL や各コンピュータが適用した内容と照合します。 | ESE | 3 |
+| **[Active Directory のアカウント](https://yamato-security.github.io/juntei/ja/artifacts/ntds/)** (`ntds.dit`) — ドメインコントローラーのユーザー、コンピューター、グループ、管理されたサービスアカウント、信頼アカウントです。削除されたものも含め、アカウントのフラグ、SPN、委任、パスワード・ログオン・削除の日時、直接のグループメンバーシップとその追加・削除の日時を示します。パスワードハッシュは読み取りません。 | ESE | 1 |
 | **[RDP ビットマップキャッシュ](https://yamato-security.github.io/juntei/ja/artifacts/rdp-cache/)** (`Cache????.bin`、`bcache*.bmc`) — ユーザーがリモートデスクトップクライアントで見たリモート画面のタイル。RdpCacheStitcher 用の画像と、キャッシュファイルごとのコラージュ画像として保存します。古いクライアントの圧縮タイルにも対応します。 | File | 1 |
 
 ### システム情報
