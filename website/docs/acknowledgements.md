@@ -103,6 +103,8 @@ embedded in Juntei; consult each project for its license.
 - **Plaso**'s bash, zsh and fish history parsers and their test files were references for shell
   histories, with the source code of bash, zsh, fish, ksh93, CPython, libedit and Node.js, which
   write and read them.
+- **Plaso**'s Windows Firewall parser and its test log were references for Windows Firewall
+  logs, with Microsoft's documentation of the log's fields; plaso's test log is in Juntei's tests.
 - Microsoft's Task Scheduler schema was the reference for scheduled task files; the DFIR Artifact
   Museum supplied public task files from Windows 10 and Windows Server 2022. Microsoft's
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

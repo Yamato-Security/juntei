@@ -183,6 +183,7 @@ attack. The adapters intentionally keep these distinctions:
 | System Info, installed programs, AppCompat, application history | Explicit install, shutdown, inventory/activity and key metadata fields. Native System Info profile/version arrays retain their nested times. |
 | Audit policy, security settings, MuiCache, generic registry | Key last-write times when supplied; untimed values/counters remain available in native input. |
 | Persistence Hunter | Supporting key last write and correlated change time. A finding is not itself a timestamped installation or a verdict of compromise. |
+| Windows Firewall logs | Every line's time, labeled with what the firewall did (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) or, for an `INFO-EVENTS-LOST` line, `Windows Firewall could not log every event`, with the protocol, addresses and ports as the path. The times are local without an offset, so they need `--assume-offset`. An allowed connection does not show that the session worked. |
 | IIS | The logged time of each request that matched a Sigma rule, with the rule title as the timestamp type. Use `--include-iis-requests` to add every row from `IIS-Requests` alongside the alerts. A match can be a probe or a failed attempt, so check the HTTP status. |
 | Hayabusa | Event/alert timestamp with rule, level, channel, event ID and available detail context. Multiple rules and distinct correlation rows remain separate. |
 

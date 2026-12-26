@@ -7,6 +7,7 @@
 | [`parse-file defender-history`](../artifacts/defender-history.md) | 1 | `DetectionHistory` |
 | [`parse-file defender-logs`](../artifacts/defender-logs.md) | 2 | `MPLog-*.log`, `MPDetection-*.log` |
 | [`parse-file defender-quarantine`](../artifacts/defender-quarantine.md) | 3 | `Quarantine\Entries`, `Quarantine\Resources`, `Quarantine\ResourceData` |
+| [`parse-file firewall`](../artifacts/firewall.md) | 1 | `pfirewall.log` |
 | [`parse-file group-policy`](../artifacts/group-policy.md#files) | 8 | `GPT.ini`, `Registry.pol`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, `GPO.cmt`, `comment.cmtx`, `Preferences\*.xml` |
 | [`parse-file iis`](../commands/execution.md#parse-file-iis) | 2 | `IIS W3C`, `HTTPERR` |
 | [`parse-file jump-lists`](../artifacts/jump-lists.md) | 2 | `*.automaticDestinations-ms`, `*.customDestinations-ms` |

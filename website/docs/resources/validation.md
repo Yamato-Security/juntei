@@ -342,6 +342,20 @@ the specification calls the size of the trigger array as a count of triggers, as
 and plaso reads it. No other public `.job` files under a compatible license were found (the DFIR
 Artifact Museum has task XML only).
 
+## Windows Firewall logs
+
+`parse-file firewall` reads the logs itself, by each log's `#Fields` header. An independent reading
+written in Python for the comparison, which shares no code with Juntei, finds the same value in
+every field of all 530 records of the 16 test logs (11,130 fields), in the CSV, JSON and JSONL
+output alike, and the same number of problems on each record. The logs are three that Windows 11
+version 26H2 wrote on a lab VM (the current log with one `INFO-EVENTS-LOST` line, and two
+`pfirewall.log.old` files from different rotations, one with NUL padding, every address replaced), plaso's public test log in the 17-field
+layout and synthetic logs with the Windows Vista to Windows 10 layout, other field orders and time
+formats, repeated and missing headers and damaged lines. plaso's log gives the 15 entries plaso's
+tests expect, and all ten values they check for one of them: the time, both addresses and ports,
+the size, the TCP flags and the sequence, acknowledgment and window numbers. Juntei's tests also
+compare every record of the Windows 11 logs with the fields of its line.
+
 ## Registry-derived artifacts
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) is compared with
