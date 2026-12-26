@@ -3,9 +3,10 @@
 `parse-ese`, Extensible Storage Engine veritabanlarını işler. SRUM'un `SRUDB.dat` dosyası bir ESE veritabanıdır;
 isteğe bağlı SOFTWARE kovanı hesap ve Wi-Fi adlarını zenginleştirir. Windows Server'ın Kullanıcı Erişim Günlüğü
 veritabanları (`Current.mdb`, `{GUID}.mdb` ve `SystemIdentity.mdb`) da ESE veritabanlarıdır; Internet Explorer
-ile eski Edge'in geçmişlerini, indirmelerini, çerezlerini ve önbelleklerini tuttuğu `WebCacheV01.dat` dosyası ve
-Windows 11 21H2'ye kadarki Windows Search dizini olan `Windows.edb` de öyledir (22H2 ve sonrasının SQLite
-dizinini [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) okur).
+ile eski Edge'in geçmişlerini, indirmelerini, çerezlerini ve önbelleklerini tuttuğu `WebCacheV01.dat` dosyası,
+Windows 11 21H2'ye kadarki Windows Search dizini olan `Windows.edb` (22H2 ve sonrasının SQLite
+dizinini [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) okur) ve Windows 10 ve sonrasında
+Arka Plan Akıllı Aktarım Hizmeti'nin (BITS) iş kuyruğu olan `qmgr.db` de öyledir.
 
 Çalışan bir sistemden kopyalanan bir veritabanı genellikle kirlidir: en yeni değişiklikleri hâlâ yalnızca işlem
 günlüklerindedir. Her `parse-ese` komutu, kirli bir veritabanının yanındaki günlükleri varsayılan olarak hiçbir
@@ -21,6 +22,7 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
   help            Print this message or the help of the given subcommand(s)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
@@ -30,6 +32,44 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese bits` { #parse-ese-bits }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese bits <INPUT> [OPTIONS]
+
+Read the Background Intelligent Transfer Service's job queue: each file of each job with the job's
+owner, state, notification command line, proxy, errors and times, and older records carved from it.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for BITS queue databases (qmgr.db)
+  -f, --file <FILE>      File path to one qmgr.db
+      --no-log-replay    Read a dirty qmgr.db as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese bits -f qmgr.db -o bits.csv
+juntei parse-ese bits -d evidence/ -t jsonl \
+  | jq 'select(.NotifyCommandLine != null) | {JobName, OwnerSID, NotifyCommandLine, Record}'
+```
+
+Bkz. [BITS İşleri](../artifacts/bits.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

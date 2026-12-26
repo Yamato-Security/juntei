@@ -1,6 +1,6 @@
 # คู่มืออาร์ติแฟกต์ { #artifact-guide }
 
-[**อาร์ติแฟกต์ 264 ชนิดใน 59 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 265 ชนิดใน 60 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows เก็บรักษาร่องรอยที่ซ้อนทับกันไว้ในระบบไฟล์ รีจิสทรี ฐานข้อมูลความเข้ากันได้
 ประวัติของส่วนติดต่อผู้ใช้ การบันทึกการใช้ทรัพยากร และผลิตภัณฑ์ความปลอดภัย Juntei วิเคราะห์แหล่งข้อมูลเหล่านี้
@@ -28,6 +28,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | โปรแกรมถ่ายโอนข้อมูลปริมาณมากหรือไม่ | [SRUM](srum.md) | telemetry จากไฟร์วอลล์ พร็อกซี DNS แพ็กเก็ต หรือ EDR |
 | ผู้ใช้เข้าชมเว็บไซต์ใดบ้าง และดาวน์โหลดอะไร | [เว็บเบราว์เซอร์](browser.md), [Internet Explorer และ Edge รุ่นเก่า](webcache.md) | บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal, Defender, SRUM |
 | `certutil` หรือ Windows ดาวน์โหลดอะไรผ่าน URL และไฟล์ยังอยู่ในแคชหรือไม่ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), เหตุการณ์การสร้างโปรเซส, บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal |
+| โปรแกรมเข้าคิวอะไรไว้ให้ BITS ดาวน์โหลดหรืออัปโหลด และอะไรจะทำงานเมื่องานสิ้นสุด | [งาน BITS](bits.md) | event log ของ BITS-Client, เหตุการณ์การสร้างโปรเซส, [Prefetch](prefetch.md), `$MFT` และ USN Journal, บันทึกของพร็อกซี |
 | ผู้ใช้รับส่งอีเมลกับใคร และมีอะไรแนบมาบ้าง | [Outlook](outlook.md) | บันทึกของเมลเซิร์ฟเวอร์และเกตเวย์, `$MFT` และ USN Journal, Defender, LNK และ Jump Lists |
 | คำขอเว็บใดถึง IIS และคำขอใดถูก HTTP.sys ปฏิเสธ | [ล็อก IIS W3C และ HTTPERR](../commands/execution.md#parse-file-iis) | ล็อกเว็บแอปพลิเคชันและเหตุการณ์สร้างโปรเซส |
 | ไคลเอนต์และบัญชีใดใช้งานเซิร์ฟเวอร์นี้ และในวันใดบ้าง | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](ual.md) | Security event log, บันทึกของ SMB และ RDP, บันทึกของไฟร์วอลล์ |

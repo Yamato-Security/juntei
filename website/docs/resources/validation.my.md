@@ -16,6 +16,33 @@ Juntei သည် Security Ronin ၏
 [output စာတမ်း](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 သည် executable၊ device၊ finding နှင့် summary field တိုင်းကို သတ်မှတ်ပါသည်။
 
+## BITS job များ { #bits-jobs }
+
+`parse-ese bits` သည် `qmgr.db` ကို
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) ၏ ESE reader ဖြင့် ဖတ်ပြီး job နှင့် ဖိုင်
+record များကို ကိုယ်တိုင် decode လုပ်ပါသည်။ Microsoft သည် ၎င်းတို့ကို မှတ်တမ်းပြုမထားပါ။ အများသုံး queue တစ်ခုမျှ
+မရရှိနိုင်သောကြောင့် စမ်းသပ်မှုများတွင် ဤရည်ရွယ်ချက်အတွက် lab ကွန်ပျူတာတစ်လုံးပေါ်တွင် ပြုလုပ်ထားသော job 16 ခုပါသည့်
+တကယ့် Windows 11 queue (build 26300) ကို sanitize လုပ်ပြီး အသုံးပြုပါသည်။ ထို job များအတွက် ကူးယူထားသော queue ကို
+BITS က load လုပ်ပြီးချင်း Windows က အစီရင်ခံခဲ့သည့်အရာ (`Get-BitsTransfer -AllUsers` နှင့်
+`bitsadmin /info /verbose`) နှင့် value 568 ခု တူညီခဲ့ပါသည်- အမည်များ၊ description များ၊ type များ၊ state များ၊
+priority များ၊ integrity level များပါသော ပိုင်ရှင်များ၊ notification command line များနှင့် flag များ၊ job ၏
+အချိန်သုံးခု၊ proxy များ၊ ACL flag များ၊ error များ၊ retry setting များ၊ transfer policy များ၊ HTTP method များ၊ reply
+ဖိုင်များနှင့် ဖိုင်တစ်ခုစီ၏ URL၊ local path၊ အရွယ်အစားနှင့် transfer ပြီးသော byte များ။ Fox-IT ၏ `dissect.esedb` ဖြင့်
+row များကို ဖတ်သော လွတ်လပ်သည့် Python decoding တစ်ခုက carve လုပ်ထားသော record များ အပါအဝင် တူညီသော record 58 ခုကို
+value 2,552 ခုလုံးနှင့်အတူ ထုတ်ပေးခဲ့ပါသည်။ Mandiant ၏ [BitsParser](https://github.com/fireeye/BitsParser) သည်
+၎င်း၏ layout ရောက်နိုင်သမျှ နေရာများတွင် တူညီသော အမည်များ၊ description များ၊ state များ၊ priority များ၊ ပိုင်ရှင်များ၊
+notification command များ၊ ဖန်တီးချိန်များ၊ path များ၊ URL များနှင့် အရွယ်အစားများကို ဖတ်ခဲ့ပါသည်။ ၎င်းသည် upload job
+များ သို့မဟုတ် upload ဖိုင်များကို မဖတ်ပါ၊ error ရှိသော job ၏ အချိန်များကိုလည်း မဖတ်ပါ။ ၎င်း၏ `ModifiedTime` သည်
+Windows က အစီရင်ခံသော modification time မဟုတ်ဘဲ job ထဲတွင် သိမ်းဆည်းထားသော အခြားအချိန်တစ်ခု ဖြစ်ပါသည်။
+
+Windows ကိုယ်တိုင်၏ ESE ဖြင့် ပြုလုပ်ထားသော dirty queue တစ်ခု (commit လုပ်ပြီးသော ပြောင်းလဲမှုများ၊ ဖယ်ရှားမှုတစ်ခုနှင့်
+ဖွင့်ထားဆဲ transaction တစ်ခု) ကို Windows ၏ `esentutl /r` က recover လုပ်သည့်အတိုင်း ၎င်း၏ log ကို replay လုပ်ပြီး
+ဖတ်ပါသည်- တူညီသော job 15 ခုနှင့် ဖိုင် 18 ခု။ log ကို sanitize မလုပ်နိုင်သောကြောင့် ထုတ်ပြန်မထားသော တကယ့် dirty
+မိတ္တူတစ်ခုသည် Windows က ၎င်းကို recover လုပ်ခဲ့သည့် ရလဒ်နှင့် တူညီသော row များကို ပေးခဲ့ပါသည်။ ANSSI ၏
+[bits_parser](https://github.com/ANSSI-FR/bits_parser) သည် Windows Vista မှ 8.1 အထိ၏ `qmgr0.dat` နှင့် `qmgr1.dat`
+queue များကို ဖတ်ပါသည်။ Juntei သည် ၎င်းတို့ကို မဖတ်သေးပါ- reader တစ်ခုကို တူညီသော စံနှုန်းအထိ validate လုပ်ရန်
+၎င်းတို့၏ အများသုံး sample မရရှိနိုင်ခဲ့ပါ။
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` သည် Microsoft က `wincrypt.h` တွင် မှတ်တမ်းပြုထားသော structure များအတိုင်း ဖိုင်များကို

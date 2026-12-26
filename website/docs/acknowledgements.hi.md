@@ -104,6 +104,9 @@ Juntei इसलिए अस्तित्व में है क्यों
   AnyDesk, TeamViewer, Splashtop और RustDesk logs के लिए संदर्भ रहे। Ransomware हमलों में दुरुपयोग किए गए
   वैध tools पर JPCERT/CC और Trend Micro के JSAC 2023 विश्लेषण ने एक Japanese computer पर Atera का command
   log दिखाया।
+- Mandiant का **BitsParser** (Apache-2.0) और ANSSI का **bits_parser** (MIT) BITS queues के job और file
+  records के लिए संदर्भ रहे। BitsParser `qmgr.db` की एक स्वतंत्र reading भी था, और Fox-IT के
+  **dissect.esedb** ने तुलना के लिए लिखी गई एक दूसरी decoding के लिए rows पढ़ीं।
 - ANSSI का **bmc-tools** और इस format पर उसका CERT-FR bulletin, BSI का **RdpCacheStitcher**,
   **Velociraptor** का RDPCache artifact और **dissect.target** का RDP cache plugin, **FreeRDP** के
   persistent bitmap cache और interleaved RLE decoder के साथ, RDP bitmap caches के लिए संदर्भ रहे।

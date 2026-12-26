@@ -8,6 +8,12 @@ Juntei が維持するパーサー クレートは、公的証拠と独立した
 
 Juntei 用途 [ys-amcache-パーサー](https://github.com/Yamato-Security/ys-amcache-parser)、アパッチ-2.0 Security Ronin のフォーク [amcache-フォレンジック](https://github.com/SecurityRonin/amcache-forensic)。その [出力ドキュメント](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md) すべての実行可能ファイル、デバイス、検索結果、および概要フィールドを定義します。
 
+## BITS ジョブ { #bits-jobs }
+
+`parse-ese bits` は、[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) の ESE リーダーで `qmgr.db` を読み取り、ジョブとファイルのレコードは独自にデコードします。これらのレコードは Microsoft が文書化していません。公開されているキューがなかったため、テストには、ラボのコンピューターで検証用に作成した 16 個のジョブを含む実際の Windows 11 (ビルド 26300) のキューを、サニタイズして使用しています。これらのジョブについて、コピーしたキューを BITS が読み込んだ直後に Windows が報告した内容 (`Get-BitsTransfer -AllUsers` と `bitsadmin /info /verbose`) と、568 個の値が一致しました。対象は、名前、説明、種類、状態、優先度、所有者とその整合性レベル、通知コマンドラインとフラグ、ジョブの 3 つの時刻、プロキシ、ACL フラグ、エラー、再試行の設定、転送ポリシー、HTTP メソッド、応答ファイル、および各ファイルの URL、ローカル パス、サイズ、転送済みバイト数です。Fox-IT の `dissect.esedb` で行を読み取る独立した Python のデコードでも、カービングしたレコードを含めて同じ 58 件のレコードが得られ、2,552 個の値がすべて一致しました。Mandiant の [BitsParser](https://github.com/fireeye/BitsParser) は、そのレイアウトが対応している範囲で、同じ名前、説明、状態、優先度、所有者、通知コマンド、作成時刻、パス、URL、サイズを読み取りました。ただし、アップロード ジョブとアップロードのファイルは読み取らず、エラーを抱えたジョブの時刻も読み取りません。また、BitsParser の `ModifiedTime` は、ジョブに保存されている別の時刻であり、Windows が報告する変更時刻ではありません。
+
+Windows 自身の ESE で作成したダーティなキュー (コミット済みの変更、削除、未完了のトランザクションを含む) は、Windows の `esentutl /r` による復旧と同じようにログを再生して読み取られ、同じ 15 個のジョブと 18 個のファイルが得られます。ログをサニタイズできないため公開していない実際のダーティなコピーでも、Windows で復旧した場合と同じ行が得られました。ANSSI の [bits_parser](https://github.com/ANSSI-FR/bits_parser) は Windows Vista から 8.1 の `qmgr0.dat` と `qmgr1.dat` のキューを読み取りますが、Juntei はまだこれらを読み取りません。同じ水準でリーダーを検証するための公開サンプルがなかったためです。
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` は、Microsoft が `wincrypt.h` で文書化している構造体に従って、ファイルを独自に読み取ります。これらのファイルを含む公開コレクションはないため、テストには合成キャッシュを使用しています。AbdulRhman Alfaifi の [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) は、読み取れるすべてのエントリから同じ URL、最終同期時刻、Last-Modified 時刻、コンテンツのサイズ、ETag、Content の MD5 を読み取ります。レイアウトは、公開されていない実際のキャッシュでも確認しました。

@@ -1,6 +1,6 @@
 # Fontes de evidência compatíveis { #supported-evidence }
 
-[**264 artefatos individuais em 59 famílias**](#individual-artifacts)
+[**265 artefatos individuais em 60 famílias**](#individual-artifacts)
 
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
@@ -49,6 +49,7 @@
 | Dispositivos USB | `parse-registry usb` | Armazenamento USB e outros dispositivos, números de série, horários de instalação/chegada/remoção, letras de unidade, nomes e números de série de volumes, usuários que os montaram | Somente a última chegada e a última remoção são mantidas; letras de unidade são reutilizadas |
 | MuiCache | `parse-registry muicache` | Caminhos, descrições e empresas de programas em cache associados ao perfil do shell de um usuário | Sem horário por programa; o perfil não é necessariamente a conta do processo, e os metadados podem ser forjados |
 | UserAssist | `parse-registry user-assist` | Programas e atalhos que um usuário iniciou pelo Explorer, com contagem de execuções, tempo em foco e última execução | Somente as inicializações pelo Explorer são contadas; perfis novos recebem itens padrão |
+| Trabalhos do BITS (`qmgr.db`) | `parse-ese bits` | Downloads e uploads colocados na fila com o BITS: URLs, caminhos locais, proprietários, estados, erros, proxies, o comando de notificação que um trabalho executa quando termina, os horários do trabalho; versões anteriores recuperadas do arquivo por carving | Trabalhos concluídos saem da fila; o estado é o do último salvamento do BITS; `qmgr0.dat` e `qmgr1.dat` do Windows Vista ao 8.1 não são lidos |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | URLs que a CryptoAPI e o `certutil -urlcache` baixaram, com os horários da última sincronização, os detalhes da resposta HTTP e os hashes do conteúdo | Apenas a última sincronização de cada URL é mantida; a maioria das entradas são verificações de certificados do próprio Windows |
 | Redes | `parse-registry networks` | Redes às quais o sistema se conectou, com horários da primeira/última conexão, MACs de gateway, interfaces e concessões DHCP, compartilhamentos, proxies de porta, rotas | Os horários dos perfis são locais, convertidos com o fuso horário atual; nomes como "Network 2" se repetem |
 | Configurações de segurança | `parse-registry security-settings` | Defender (e suas exclusões), UAC, proteção WDigest/LSA, RDP, firewall, SMBv1, log e AMSI do PowerShell, configurações de log de eventos e de evidências, sinalizadas quando enfraquecem o padrão | Uma configuração enfraquecida não é prova de comprometimento; valores ausentes (os padrões do Windows) não são relatados |
@@ -64,7 +65,7 @@
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
 | Informações do sistema | `parse-registry system-info` | Nomes do computador e do domínio, versão e data de instalação do Windows, fuso horário, último desligamento, último usuário, perfis, SIDs | A configuração no momento da coleta; `InstallDate` muda com atualizações de recursos, e o Windows 11 se identifica como Windows 10 |
 
-## 264 artefatos individuais em 59 famílias { #individual-artifacts }
+## 265 artefatos individuais em 60 famílias { #individual-artifacts }
 
 Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjunto de registros de banco de dados. BAM e DAM são contados separadamente. As versões ESE e SQLite do Windows Search formam uma única família. Cópias, logs rotacionados, arquivos de recuperação, imagens de disco e regras de detecção não aumentam o total.
 

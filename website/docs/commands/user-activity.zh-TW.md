@@ -3,9 +3,10 @@
 `parse-ese` 處理 Extensible Storage Engine（ESE）資料庫。SRUM 的 `SRUDB.dat` 即為 ESE 資料庫；
 選用的 SOFTWARE 登錄區可用來補充帳戶與 Wi-Fi 名稱。Windows Server 的使用者存取記錄資料庫
 （`Current.mdb`、`{GUID}.mdb` 與 `SystemIdentity.mdb`）同樣是 ESE 資料庫；Internet Explorer 與
-舊版 Edge 保存其瀏覽歷程記錄、下載、Cookie 與快取的 `WebCacheV01.dat`，以及到 Windows 11 21H2 為止的
-Windows Search 索引 `Windows.edb` 亦然（22H2 及之後版本的 SQLite 索引由
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) 讀取）。
+舊版 Edge 保存其瀏覽歷程記錄、下載、Cookie 與快取的 `WebCacheV01.dat`、到 Windows 11 21H2 為止的
+Windows Search 索引 `Windows.edb`（22H2 及之後版本的 SQLite 索引由
+[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) 讀取），以及 Windows 10 及更新版本中
+Background Intelligent Transfer Service（BITS）的工作佇列 `qmgr.db` 亦然。
 
 從執行中系統複製的資料庫通常處於 dirty 狀態：其最新的變更仍只存在於交易記錄檔中。每個 `parse-ese` 命令預設都會在記憶體中重播 dirty 資料庫旁的記錄檔，不會變更任何檔案，並會說明重播了哪些內容；`--no-log-replay` 則會依原樣讀取資料庫。[`ese-recover`](ese-recover.md) 會寫出復原後的副本。請參閱 [ESE 交易記錄重播](ese-recover.md)。
 
@@ -17,6 +18,7 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
   help            Print this message or the help of the given subcommand(s)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
@@ -26,6 +28,44 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese bits` { #parse-ese-bits }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese bits <INPUT> [OPTIONS]
+
+Read the Background Intelligent Transfer Service's job queue: each file of each job with the job's
+owner, state, notification command line, proxy, errors and times, and older records carved from it.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for BITS queue databases (qmgr.db)
+  -f, --file <FILE>      File path to one qmgr.db
+      --no-log-replay    Read a dirty qmgr.db as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese bits -f qmgr.db -o bits.csv
+juntei parse-ese bits -d evidence/ -t jsonl \
+  | jq 'select(.NotifyCommandLine != null) | {JobName, OwnerSID, NotifyCommandLine, Record}'
+```
+
+請參閱 [BITS 工作](../artifacts/bits.md)。
 
 ## `parse-ese srum` { #parse-ese-srum }
 

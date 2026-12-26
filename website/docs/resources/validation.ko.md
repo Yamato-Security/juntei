@@ -14,6 +14,28 @@ Juntei는 Security Ronin의 [amcache-forensic](https://github.com/SecurityRonin/
 [출력 문서](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)는 모든 실행 파일, 장치,
 발견 사항, 요약 필드를 정의합니다.
 
+## BITS 작업 { #bits-jobs }
+
+`parse-ese bits`는 [ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser)의 ESE 리더로 `qmgr.db`를
+읽고, 작업 레코드와 파일 레코드는 직접 디코딩합니다. Microsoft는 이 레코드를 문서화하지 않았습니다. 공개된 대기열이
+없었으므로, 테스트에는 실습용 컴퓨터에서 테스트 목적으로 만든 작업 16개가 들어 있는 실제 Windows 11(빌드 26300)
+대기열을 민감한 정보를 제거한 뒤 사용합니다. 이 작업들에 대해, 복사한 대기열을 BITS가 불러온 직후 Windows가 보고한
+내용(`Get-BitsTransfer -AllUsers` 및 `bitsadmin /info /verbose`)과 568개의 값이 일치했습니다. 대상은 이름, 설명,
+유형, 상태, 우선순위, 소유자와 그 무결성 수준, 알림 명령줄과 플래그, 작업의 세 가지 시간, 프록시, ACL 플래그, 오류,
+재시도 설정, 전송 정책, HTTP 메서드, 회신 파일, 그리고 각 파일의 URL, 로컬 경로, 크기, 전송된 바이트 수입니다.
+Fox-IT의 `dissect.esedb`로 행을 읽는 독립적인 Python 디코딩에서도 카빙한 레코드를 포함해 같은 58개 레코드가 나왔고,
+2,552개의 값이 모두 일치했습니다. Mandiant의 [BitsParser](https://github.com/fireeye/BitsParser)는 그 레이아웃이
+다루는 범위에서 같은 이름, 설명, 상태, 우선순위, 소유자, 알림 명령, 생성 시간, 경로, URL, 크기를 읽었습니다. 다만
+업로드 작업과 업로드 파일은 읽지 않으며, 오류가 있는 작업의 시간도 읽지 않습니다. 또한 BitsParser의
+`ModifiedTime`은 작업에 저장된 다른 시간이며, Windows가 보고하는 수정 시간이 아닙니다.
+
+Windows 자체의 ESE로 만든 더티 대기열(커밋된 변경, 삭제, 열린 상태의 트랜잭션 포함)은 Windows의 `esentutl /r`이
+복구하는 것과 같은 방식으로 로그를 재생해 읽으며, 같은 작업 15개와 파일 18개가 나옵니다. 로그에서 민감한 정보를
+제거할 수 없어 공개하지 않은 실제 더티 사본에서도 Windows가 복구한 결과와 같은 행이 나왔습니다. ANSSI의
+[bits_parser](https://github.com/ANSSI-FR/bits_parser)는 Windows Vista부터 8.1까지의 `qmgr0.dat` 및
+`qmgr1.dat` 대기열을 읽지만, Juntei는 아직 이를 읽지 않습니다. 같은 수준으로 리더를 검증할 수 있는 공개 샘플이
+없었기 때문입니다.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache`는 Microsoft가 `wincrypt.h`에 문서화한 구조체에 따라 파일을 직접 읽습니다. 이

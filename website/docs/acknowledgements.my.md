@@ -108,6 +108,10 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ ransomware တိုက်ခိုက်မှုများတွင် အလွဲသုံးစားလုပ်ခံရသော တရားဝင် tool များအကြောင်း
   JPCERT/CC နှင့် Trend Micro ၏ JSAC 2023 ခွဲခြမ်းစိတ်ဖြာချက်က ဂျပန် ကွန်ပျူတာတစ်လုံးပေါ်ရှိ Atera ၏ command log ကို
   ပြသခဲ့ပါသည်။
+- Mandiant ၏ **BitsParser** (Apache-2.0) နှင့် ANSSI ၏ **bits_parser** (MIT) တို့သည် BITS queue များ၏ job နှင့်
+  file record များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ BitsParser သည် `qmgr.db` ၏ လွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုလည်း
+  ဖြစ်ခဲ့ပြီး နှိုင်းယှဉ်ရန်အတွက် ရေးသားထားသော ဒုတိယ decoding တစ်ခုအတွက် Fox-IT ၏ **dissect.esedb** က row များကို
+  ဖတ်ခဲ့ပါသည်။
 - ANSSI ၏ **bmc-tools** နှင့် format အကြောင်း ၎င်း၏ CERT-FR bulletin၊ BSI ၏ **RdpCacheStitcher**၊
   **Velociraptor** ၏ RDPCache artifact နှင့် **dissect.target** ၏ RDP cache plugin တို့သည် RDP bitmap cache
   များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပြီး **FreeRDP** ၏ persistent bitmap cache နှင့် interleaved RLE decoder

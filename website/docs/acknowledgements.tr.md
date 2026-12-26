@@ -101,6 +101,9 @@ kendisine başvurun.
   günlükleri için referans olmuştur. JPCERT/CC ve Trend Micro'nun, fidye yazılımı saldırılarında kötüye
   kullanılan meşru araçlara ilişkin JSAC 2023 analizi, Japonca ayarlı bir bilgisayardaki Atera komut
   günlüğünü göstermiştir.
+- Mandiant'ın **BitsParser** (Apache-2.0) ve ANSSI'nin **bits_parser** (MIT) araçları BITS kuyruklarındaki iş ve
+  dosya kayıtları için referans olmuştur. BitsParser ayrıca `qmgr.db` dosyasının bağımsız bir okumasını sağlamış,
+  Fox-IT'nin **dissect.esedb** kitaplığı da karşılaştırma için yazılan ikinci bir çözümlemede satırları okumuştur.
 - ANSSI'nin **bmc-tools** aracı ve biçim hakkındaki CERT-FR bülteni, BSI'nin **RdpCacheStitcher** aracı,
   **Velociraptor**'ın RDPCache artefaktı ve **dissect.target**'ın RDP önbelleği eklentisi, **FreeRDP**'nin kalıcı
   bitmap önbelleği ve serpiştirmeli (interleaved) RLE kod çözücüsüyle birlikte RDP bitmap önbellekleri için referans

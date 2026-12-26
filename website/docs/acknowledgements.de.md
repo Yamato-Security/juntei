@@ -103,6 +103,9 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   **dissect.target** von Fox-IT dienten als Referenzen für die Protokolle von AnyDesk, TeamViewer, Splashtop und
   RustDesk. Die auf der JSAC 2023 vorgestellte Analyse von JPCERT/CC und Trend Micro zu legitimen Tools, die bei
   Ransomware-Angriffen missbraucht werden, zeigte das Befehlsprotokoll von Atera auf einem japanischen Computer.
+- **BitsParser** von Mandiant (Apache-2.0) und **bits_parser** der ANSSI (MIT) dienten als Referenzen für die Job- und
+  Dateidatensätze von BITS-Warteschlangen. BitsParser war außerdem eine unabhängige Lesart von `qmgr.db`, und
+  **dissect.esedb** von Fox-IT las die Zeilen für eine zweite, eigens für den Vergleich geschriebene Dekodierung.
 - **bmc-tools** der ANSSI und ihr CERT-FR-Bulletin zum Format, **RdpCacheStitcher** des BSI, das RDPCache-Artefakt
   von **Velociraptor** und das RDP-Cache-Plugin von **dissect.target** dienten als Referenzen für RDP-Bitmap-Caches,
   ergänzt durch den persistenten Bitmap-Cache und den Interleaved-RLE-Decoder von **FreeRDP**.

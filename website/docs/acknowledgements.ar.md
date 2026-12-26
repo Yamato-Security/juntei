@@ -97,6 +97,9 @@
   من Fox-IT، مراجعَ لسجلات AnyDesk وTeamViewer وSplashtop وRustDesk. وأظهر تحليل JPCERT/CC وTrend Micro
   في JSAC 2023 للأدوات المشروعة التي يُساء استخدامها في هجمات برامج الفدية سجلَّ أوامر Atera على حاسوب
   ياباني.
+- كانت أداة **BitsParser** من Mandiant ‏(ترخيص Apache-2.0) وأداة **bits_parser** من ANSSI ‏(ترخيص MIT) مرجعَين لسجلات
+  المهام والملفات في قوائم انتظار BITS. وكانت BitsParser أيضًا قراءةً مستقلة لـ `qmgr.db`، وقرأت **dissect.esedb** من
+  Fox-IT الصفوف لفك ترميز ثانٍ كُتب من أجل المقارنة.
 - كانت أداة **bmc-tools** من ANSSI ونشرة CERT-FR عن التنسيق، وأداة **RdpCacheStitcher** من BSI، وأثر
   RDPCache في **Velociraptor**، ومكوّن ذاكرة التخزين المؤقت لـ RDP الإضافي في **dissect.target**، مراجعَ لذاكرات
   التخزين المؤقت لصور RDP النقطية، إلى جانب ذاكرة التخزين المؤقت الدائمة للصور النقطية ومفكك ضغط interleaved RLE

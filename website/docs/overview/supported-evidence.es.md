@@ -1,6 +1,6 @@
 # Fuentes de evidencia compatibles { #supported-evidence }
 
-[**264 artefactos individuales en 59 familias**](#individual-artifacts)
+[**265 artefactos individuales en 60 familias**](#individual-artifacts)
 
 | Fuente de evidencia | Comando de Juntei | Más útil para | Limitación importante |
 |---|---|---|---|
@@ -49,6 +49,7 @@
 | Dispositivos USB | `parse-registry usb` | Almacenamiento USB y otros dispositivos, números de serie, horas de instalación, llegada y extracción, letras de unidad, nombres y números de serie de volumen, usuarios que los montaron | Solo se conservan la última llegada y la última extracción; las letras de unidad se reutilizan |
 | MuiCache | `parse-registry muicache` | Rutas, descripciones y compañías de programas en caché asociadas al perfil de shell de un usuario | Sin hora por programa; el perfil no es necesariamente la cuenta del proceso y los metadatos pueden falsificarse |
 | UserAssist | `parse-registry user-assist` | Programas y accesos directos que un usuario inició desde el Explorador, con recuentos de ejecución, tiempo en primer plano y última ejecución | Solo se cuentan los inicios desde el Explorador; los perfiles nuevos se inicializan con elementos predeterminados |
+| Trabajos BITS (`qmgr.db`) | `parse-ese bits` | Descargas y subidas en cola con BITS: URL, rutas locales, propietarios, estados, errores, proxies, el comando de notificación que ejecuta un trabajo al terminar y las horas del trabajo; versiones anteriores recuperadas (carving) del archivo | Los trabajos terminados salen de la cola; el estado es el del último guardado de BITS; no se leen `qmgr0.dat` ni `qmgr1.dat` de Windows Vista a 8.1 |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | URL que descargaron CryptoAPI y `certutil -urlcache`, con las horas de la última sincronización, los detalles de la respuesta HTTP y los hashes del contenido | Solo se conserva la última sincronización de cada URL; la mayoría de las entradas son comprobaciones de certificados del propio Windows |
 | Redes | `parse-registry networks` | Redes a las que se unió el equipo con las horas de primera y última conexión, MAC de las puertas de enlace, interfaces y concesiones DHCP, recursos compartidos, proxies de puertos, rutas | Las horas de los perfiles son locales y se convierten con la zona horaria actual; nombres como "Network 2" se repiten |
 | Configuración de seguridad | `parse-registry security-settings` | Defender (y sus exclusiones), UAC, protección de WDigest/LSA, RDP, firewall, SMBv1, registro de PowerShell y AMSI, configuración del registro de eventos y de las evidencias, marcados cuando debilitan la configuración predeterminada | Un ajuste debilitado no es prueba de compromiso; los valores ausentes (los predeterminados de Windows) no se notifican |
@@ -64,7 +65,7 @@
 | Estado de las directivas en el Registro | `parse-registry group-policy` | Vínculos, listas e historial de equipo y usuario, controladores de dominio y horas de procesamiento | Una entrada en el Registro sin el archivo correspondiente puede deberse a una recogida incompleta o a la actualización de la caché. Busque eventos de creación de procesos en ese equipo antes de afirmar que hubo ejecución. |
 | Información del sistema | `parse-registry system-info` | Nombres del equipo y del dominio, versión y fecha de instalación de Windows, zona horaria, último apagado, último usuario, perfiles, SID | La configuración en el momento de la recopilación; `InstallDate` cambia con las actualizaciones de características, y Windows 11 se identifica como Windows 10 |
 
-## 264 artefactos individuales en 59 familias { #individual-artifacts }
+## 265 artefactos individuales en 60 familias { #individual-artifacts }
 
 Cada entrada corresponde a un tipo de archivo, un artefacto del Registro o un conjunto de registros de base de datos. BAM y DAM se cuentan por separado. Las versiones ESE y SQLite de Windows Search forman una sola familia. Las copias, los registros rotados, los archivos de recuperación, las imágenes de disco y las reglas de detección no aumentan el total.
 

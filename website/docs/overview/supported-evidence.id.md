@@ -1,6 +1,6 @@
 # Sumber bukti yang didukung { #supported-evidence }
 
-[**264 artefak dalam 59 kelompok**](#individual-artifacts)
+[**265 artefak dalam 60 kelompok**](#individual-artifacts)
 
 | Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
 |---|---|---|---|
@@ -49,6 +49,7 @@
 | Perangkat USB | `parse-registry usb` | Penyimpanan USB dan perangkat lain, nomor seri, waktu instalasi/kedatangan/pelepasan, huruf drive, nama dan nomor seri volume, pengguna yang me-mount-nya | Hanya kedatangan dan pelepasan terakhir yang disimpan; huruf drive digunakan ulang |
 | MuiCache | `parse-registry muicache` | Path program yang di-cache, deskripsi, dan perusahaan yang terkait dengan profil shell pengguna | Tidak ada waktu per program; profil belum tentu akun proses, dan metadata dapat dipalsukan |
 | UserAssist | `parse-registry user-assist` | Program dan pintasan yang dijalankan pengguna dari Explorer, dengan jumlah eksekusi, waktu fokus, dan eksekusi terakhir | Hanya start dari Explorer yang dihitung; profil baru diisi dengan item default |
+| Job BITS (`qmgr.db`) | `parse-ese bits` | Unduhan dan unggahan yang diantrekan dengan BITS: URL, path lokal, pemilik, status, error, proxy, perintah notifikasi yang dijalankan job saat berakhir, waktu-waktu job; versi lama yang di-carve dari berkas | Job yang sudah selesai keluar dari antrean; status adalah keadaan saat BITS terakhir menyimpannya; `qmgr0.dat` dan `qmgr1.dat` dari Windows Vista hingga 8.1 tidak dibaca |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | URL yang diunduh CryptoAPI dan `certutil -urlcache`, dengan waktu sinkronisasi terakhir, detail respons HTTP, dan hash kontennya | Hanya sinkronisasi terakhir setiap URL yang disimpan; sebagian besar entri adalah pemeriksaan sertifikat milik Windows sendiri |
 | Jaringan | `parse-registry networks` | Jaringan yang pernah diikuti beserta waktu koneksi pertama/terakhir, MAC gateway, antarmuka dan lease DHCP, share, port proxy, rute | Waktu profil adalah waktu lokal, dikonversi dengan zona waktu saat ini; nama seperti "Network 2" berulang |
 | Pengaturan keamanan | `parse-registry security-settings` | Defender (dan pengecualiannya), UAC, proteksi WDigest/LSA, RDP, firewall, SMBv1, logging PowerShell dan AMSI, pengaturan log peristiwa dan bukti, ditandai bila melemahkan default | Pengaturan yang dilemahkan bukan bukti kompromi; nilai yang tidak ada (default Windows) tidak dilaporkan |
@@ -64,7 +65,7 @@
 | Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
-## 264 artefak dalam 59 kelompok { #individual-artifacts }
+## 265 artefak dalam 60 kelompok { #individual-artifacts }
 
 Setiap entri mewakili jenis berkas, artefak registri, atau kumpulan rekaman basis data yang berbeda. BAM dan DAM dihitung terpisah. Versi ESE dan SQLite dari Windows Search masuk satu kelompok. Salinan, rotasi log, berkas pemulihan, citra disk, dan aturan deteksi tidak menambah jumlah artefak.
 

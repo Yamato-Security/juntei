@@ -4,8 +4,9 @@
 वैकल्पिक SOFTWARE hive account और Wi-Fi के नामों से जानकारी को समृद्ध करता है। Windows Server के
 User Access Logging databases (`Current.mdb`, `{GUID}.mdb` और `SystemIdentity.mdb`) भी ESE databases हैं, और
 `WebCacheV01.dat` भी, जिसमें Internet Explorer और legacy Edge अपना history, downloads, cookies और cache रखते हैं,
-और `Windows.edb` भी, जो Windows 11 21H2 तक का Windows Search index है (22H2 और बाद का SQLite index
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) पढ़ता है)।
+`Windows.edb` भी, जो Windows 11 21H2 तक का Windows Search index है (22H2 और बाद का SQLite index
+[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) पढ़ता है), और `qmgr.db` भी, जो
+Windows 10 और बाद के versions में Background Intelligent Transfer Service (BITS) की job queue है।
 
 चल रहे system से copy किया गया database आमतौर पर dirty होता है: उसके सबसे नए बदलाव अब भी केवल उसके
 transaction logs में होते हैं। हर `parse-ese` command default रूप से dirty database के पास मौजूद logs को
@@ -21,6 +22,7 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
   help            Print this message or the help of the given subcommand(s)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
@@ -30,6 +32,44 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese bits` { #parse-ese-bits }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese bits <INPUT> [OPTIONS]
+
+Read the Background Intelligent Transfer Service's job queue: each file of each job with the job's
+owner, state, notification command line, proxy, errors and times, and older records carved from it.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for BITS queue databases (qmgr.db)
+  -f, --file <FILE>      File path to one qmgr.db
+      --no-log-replay    Read a dirty qmgr.db as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese bits -f qmgr.db -o bits.csv
+juntei parse-ese bits -d evidence/ -t jsonl \
+  | jq 'select(.NotifyCommandLine != null) | {JobName, OwnerSID, NotifyCommandLine, Record}'
+```
+
+[BITS जॉब्स](../artifacts/bits.md) देखें।
 
 ## `parse-ese srum` { #parse-ese-srum }
 

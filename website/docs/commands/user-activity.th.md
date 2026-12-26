@@ -4,8 +4,9 @@
 และไฮฟ์ SOFTWARE (ไม่บังคับ) ช่วยเติมชื่อบัญชีและชื่อ Wi-Fi ให้สมบูรณ์ขึ้น ฐานข้อมูลการบันทึกการเข้าถึงของผู้ใช้
 (User Access Logging) ของ Windows Server (`Current.mdb`, `{GUID}.mdb` และ `SystemIdentity.mdb`) ก็เป็นฐานข้อมูล ESE เช่นกัน
 เช่นเดียวกับ `WebCacheV01.dat` ซึ่ง Internet Explorer และ Edge รุ่นเก่าใช้เก็บประวัติ การดาวน์โหลด คุกกี้ และแคช
-และ `Windows.edb` ซึ่งเป็นดัชนี Windows Search จนถึง Windows 11 21H2 (ดัชนี SQLite ของ 22H2 ขึ้นไปอ่านด้วย
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search))
+`Windows.edb` ซึ่งเป็นดัชนี Windows Search จนถึง Windows 11 21H2 (ดัชนี SQLite ของ 22H2 ขึ้นไปอ่านด้วย
+[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)) และ `qmgr.db` ซึ่งเป็นคิวงานของ
+Background Intelligent Transfer Service (BITS) ใน Windows 10 ขึ้นไป
 
 ฐานข้อมูลที่คัดลอกจากระบบที่กำลังทำงานมักอยู่ในสถานะ dirty โดยการเปลี่ยนแปลงล่าสุดยังคงมีอยู่เฉพาะในบันทึกธุรกรรม
 ทุกคำสั่ง `parse-ese` จะเล่นซ้ำบันทึกที่อยู่ข้างฐานข้อมูลที่อยู่ในสถานะ dirty ในหน่วยความจำเป็นค่าเริ่มต้น
@@ -20,6 +21,7 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
   help            Print this message or the help of the given subcommand(s)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
@@ -29,6 +31,44 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese bits` { #parse-ese-bits }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese bits <INPUT> [OPTIONS]
+
+Read the Background Intelligent Transfer Service's job queue: each file of each job with the job's
+owner, state, notification command line, proxy, errors and times, and older records carved from it.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for BITS queue databases (qmgr.db)
+  -f, --file <FILE>      File path to one qmgr.db
+      --no-log-replay    Read a dirty qmgr.db as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese bits -f qmgr.db -o bits.csv
+juntei parse-ese bits -d evidence/ -t jsonl \
+  | jq 'select(.NotifyCommandLine != null) | {JobName, OwnerSID, NotifyCommandLine, Record}'
+```
+
+ดู [งาน BITS](../artifacts/bits.md)
 
 ## `parse-ese srum` { #parse-ese-srum }
 

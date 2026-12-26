@@ -25,6 +25,7 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 
 | Commande | Artefact d'entrée | Guide détaillé |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 et versions ultérieures) | [Tâches BITS](../artifacts/bits.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Journalisation des accès utilisateur (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer et l'ancien Edge](../artifacts/webcache.md) |

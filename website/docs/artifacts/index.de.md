@@ -1,6 +1,6 @@
 # Artefaktleitfaden { #artifact-guide }
 
-[**264 einzelne Artefakte in 59 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**265 einzelne Artefakte in 60 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows bewahrt sich überschneidende Spuren im Dateisystem, in der Registry, in Kompatibilitätsdatenbanken,
 im Verlauf der Benutzeroberfläche, in der Ressourcenerfassung und in Sicherheitsprodukten. Juntei parst diese Quellen,
@@ -28,6 +28,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Hat ein Programm eine große Datenmenge übertragen? | [SRUM](srum.md) | Telemetrie von Firewall, Proxy, DNS, Paketmitschnitten oder EDR |
 | Welche Websites hat ein Benutzer besucht, und was hat er heruntergeladen? | [Webbrowser](browser.md), [Internet Explorer und Edge Legacy](webcache.md) | Proxy- und DNS-Protokolle, `$MFT` und USN-Journal, Defender, SRUM |
 | Was haben `certutil` oder Windows über eine URL heruntergeladen, und liegt die Datei noch im Cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), Prozesserstellungsereignisse, Proxy- und DNS-Protokolle, `$MFT` und USN-Journal |
+| Was hat ein Programm mit BITS zum Download oder Upload in die Warteschlange gestellt, und was wird ausgeführt, wenn der Job endet? | [BITS-Jobs](bits.md) | Ereignisprotokoll BITS-Client, Prozesserstellungsereignisse, [Prefetch](prefetch.md), `$MFT` und USN-Journal, Proxyprotokolle |
 | Mit wem hat ein Benutzer E-Mails ausgetauscht, und was war angehängt? | [Outlook](outlook.md) | Protokolle von Mailservern und Gateways, `$MFT` und USN-Journal, Defender, LNK und Jump Lists |
 | Welche Webanfragen erreichten IIS und welche wies HTTP.sys ab? | [IIS-W3C- und HTTPERR-Protokolle](../commands/execution.md#parse-file-iis) | Webanwendungsprotokolle und Ereignisse zur Prozesserstellung |
 | Welche Clients und Konten haben diesen Server genutzt, und an welchen Tagen? | [Benutzerzugriffsprotokollierung (UAL)](ual.md) | Security-Ereignisprotokolle, SMB- und RDP-Protokolle, Firewall-Protokolle |
