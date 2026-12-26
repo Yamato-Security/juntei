@@ -6,6 +6,7 @@ Pencatatan Akses Pengguna (User Access Logging) milik Windows Server (`Current.m
 serta `WebCacheV01.dat`, tempat Internet Explorer dan Edge lama menyimpan riwayat, unduhan, cookie, dan cache-nya,
 dan `Windows.edb`, indeks Windows Search hingga Windows 11 21H2 (indeks SQLite pada 22H2 dan yang lebih baru
 dibaca oleh [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+Basis data Active Directory milik domain controller, `ntds.dit`, juga merupakan basis data ESE.
 
 Basis data yang disalin dari sistem yang sedang berjalan biasanya dirty: perubahan terbarunya masih hanya
 ada di log transaksinya. Setiap perintah `parse-ese` secara default memutar ulang log di sebelah basis data
@@ -31,6 +32,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+Satu catatan per pengguna, komputer, domain controller, akun layanan terkelola, akun trust, grup, dan
+foreign security principal, termasuk yang telah dihapus. Hash kata sandi dan rahasia lainnya tidak pernah
+dibaca. Basis data instans AD LDS dilaporkan dan tidak dibaca. Lihat
+[Akun Active Directory](../artifacts/ntds.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

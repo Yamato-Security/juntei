@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## Парсери, які вона запускає { #parsers-it-runs }
 
-[**264 окремі артефакти у 59 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**265 окремих артефактів у 60 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Збій одного парсера не зупиняє інші. `auto-parse` запускає ці завдання для кожного виявленого
 комп'ютера. Завдання використовують ті самі згруповані за джерелом команди, що й ручний аналіз, як-от
@@ -178,6 +178,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - SRUM
 - журналювання доступу користувачів (UAL)
 - аналіз групової політики з `ntds.dit` контролера домену разом із SYSVOL і кожним зібраним комп'ютером
+- облікові записи Active Directory з `ntds.dit` контролера домену: користувачі, комп'ютери, групи, керовані
+  облікові записи служб і облікові записи довіри з їхніми прапорцями, делегуванням, часовими позначками та членством у групах
 - часова шкала Windows (`ActivitiesCache.db`): дії, очікувані вивантаження та відновлені видалені рядки
 - історія, завантаження, файли cookie та історія форм веб-браузерів (браузери на основі Chromium і Firefox)
 - WebCache Internet Explorer і застарілого Edge: історія, завантаження, файли cookie та записи кешу
@@ -332,6 +334,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
+│   │   ├── NTDS.csv  # accounts, computers and groups, from a domain controller
+│   │   ├── NTDS-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -423,7 +427,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `FileExistence` | Amcache, кошик, ShimCache, індекс Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
 | `NetworkActivity` | Кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM |
-| `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену |
+| `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену; облікові записи, комп'ютери та групи Active Directory з `ntds.dit` |
 | `Persistence` | Конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache, файли запланованих завдань (`Windows\System32\Tasks` і `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
 | `Registry` | Загальні ключі та значення кущів, включно з відновленими записами |
@@ -446,6 +450,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`NTDS.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -465,6 +470,8 @@ Registry-Amcache-Files.csv і `Registry-Amcache-Summary.csv`. Jump Lists вик�
 Таблиці групової політики розміщуються в `LateralMovement`, по одному файлу на таблицю, наприклад `GPO-GPOs.csv` і
 `GPO-Affected.csv`, разом із `GPO-logs.txt`; див.
 [Аналіз групової політики](gpo-analysis.md#in-auto-parse-and-super-timeline).
+Облікові записи Active Directory розміщуються в `LateralMovement/NTDS.csv`, поруч із таблицями групової політики,
+разом із `NTDS-logs.txt`; див. [Облікові записи Active Directory](../artifacts/ntds.md#automatic-parsing).
 Записи кешу растрових зображень RDP розміщуються в `LateralMovement/RdpCache.csv`, а колаж кожного файлу кешу —
 у `LateralMovement/RdpCache/<user>/<cache file>/`, поруч з усіма плитками, якщо задано
 `--extract-rdp-tiles`; див. [Кеш растрових зображень RDP](../artifacts/rdp-cache.md#automatic-parsing).

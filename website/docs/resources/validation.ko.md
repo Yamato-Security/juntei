@@ -127,6 +127,20 @@ Windows 11 `$Boot`는 같은 호스트의 LNK 파일이 기록한 볼륨 일련 
 클라이언트 행에서 요청 수가 있는 날짜는 `InsertDate`의 UTC 날짜에서 시작하여 `LastAccess`의 UTC 날짜에서
 끝났으며, 그 합계는 `TotalAccesses`와 일치했습니다.
 
+## Active Directory 계정 { #active-directory-accounts }
+
+`parse-ese ntds`는 `gpo-analysis`와 같은 ESE 리더와 같은 트랜잭션 로그 재생으로 `ntds.dit`를 읽습니다. 모든 보안 주체의 내보낸 모든 열(`SourceFile`과 `Problems` 제외)을 독립적인 판독 결과와 비교했습니다. 개체와 그 특성은 Fox-IT의 dissect.database 1.1로, `link_table`의 행은 dissect의 ESE 리더로 읽었으며, impacket의 ESE 리더(0.13.1)도 이 행들을 한 행씩 똑같이 읽었습니다. 비교 스크립트는 그룹 구성원 자격 메타데이터, 삭제의 복제 메타데이터, LargeInteger 시간, 계정 및 그룹 플래그를 Microsoft 사양에 따라 직접 디코딩했습니다.
+
+| 데이터베이스 | 보안 주체 | 비교한 값 | 차이 |
+|---|---:|---:|---:|
+| DFIR Artifact Museum 도메인 컨트롤러, 있는 그대로(`--no-log-replay`) | 97 | 4,365 | 0 |
+| 같은 데이터베이스, 로그 재생 후(`ese-recover`가 기록한 사본을 dissect로 읽음) | 97 | 4,365 | 0 |
+| GOAD 도메인 컨트롤러(dissect.database의 테스트) | 183 | 8,235 | 0 |
+| dissect.database의 `fve` 샘플 | 93 | 4,185 | 0 |
+| dissect.database의 `large` 샘플 | 41,346 | 1,860,570 | 0 |
+
+두 ESE 리더는 `link_table`의 모든 행(84개, 137개, 90개, 29,063개)에서 일치했습니다. GOAD 데이터베이스에는 제거된 그룹 구성원 자격이 있으며, 그 값의 메타데이터에 기록된 제거 시점은 `link_deltime`과 같은 초입니다. 제한된 위임이나 리소스 기반 제한된 위임, 그룹 관리 서비스 계정, 만료 날짜가 있는 계정, 비활성화된 구성원 자격을 담은 샘플은 없으므로, 이러한 경우는 합성 값을 사용한 단위 테스트로 다룹니다. 테스트에서는 비밀 특성의 값(암호 해시, 추가 자격 증명, 트러스트 및 LSA 비밀 값, PEK)이 어떤 출력 형식에도 나타나지 않는지도 확인합니다. AD LDS 데이터베이스는 읽지 않고 보고만 하며, 중간에 잘렸거나 손상된 사본에서는 읽을 수 있는 부분을 유지합니다. 자세한 내용과 체크섬은 `test_files/ntds/README.md`에 있습니다.
+
 ## 웹 브라우저 { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)는 Sootmark의 browser, sqlite, plist

@@ -6,6 +6,7 @@
 레거시 Edge가 방문 기록, 다운로드, 쿠키, 캐시를 저장하는 `WebCacheV01.dat`와 Windows 11 21H2까지의 Windows Search 색인인
 `Windows.edb`도 마찬가지입니다(22H2 이후의 SQLite 색인은
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)가 읽습니다).
+도메인 컨트롤러의 Active Directory 데이터베이스인 `ntds.dit`도 ESE 데이터베이스입니다.
 
 실행 중인 시스템에서 복사한 데이터베이스는 보통 더티 상태이며, 최신 변경 사항은 아직 트랜잭션 로그에만
 있습니다. 모든 `parse-ese` 명령어는 기본적으로 더티 데이터베이스 옆에 있는 로그를 어떤 파일도 변경하지 않고
@@ -31,6 +32,46 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+사용자, 컴퓨터, 도메인 컨트롤러, 관리 서비스 계정, 트러스트 계정, 그룹, 외부 보안 주체마다 삭제된 것을 포함하여
+레코드를 하나씩 출력합니다. 암호 해시와 기타 비밀 정보는 읽지 않습니다. AD LDS 인스턴스 데이터베이스는 읽지 않고
+보고만 합니다. [Active Directory 계정](../artifacts/ntds.md)을 참조하십시오.
 
 ## `parse-ese srum` { #parse-ese-srum }
 

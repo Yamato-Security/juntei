@@ -1,6 +1,6 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
-[**264 artefacts répartis en 59 familles**](#individual-artifacts)
+[**265 artefacts répartis en 60 familles**](#individual-artifacts)
 
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
@@ -59,12 +59,13 @@
 | SAM | `parse-registry sam` | Comptes locaux, indicateurs, RID, métadonnées d'ouverture de session/de mot de passe | Comptes locaux uniquement ; les valeurs de dernière ouverture de session ne constituent pas un historique complet des ouvertures de session |
 | Secrets LSA | `parse-registry lsa-secrets` | Secrets détenus par LSA (ouverture de session automatique, comptes de service, compte d'ordinateur) et date de leur définition ; ouvertures de session de domaine mises en cache utilisées | Noms et heures uniquement, rien n'est déchiffré ; `DefaultPassword` existe même sans ouverture de session automatique |
 | Stratégie d’audit | `parse-registry auditpol` | Événements de sécurité que le système était configuré pour journaliser, et donc événements dont l'absence ne signifie rien | Stratégie en vigueur lors de la dernière écriture de la ruche ; les modifications sont journalisées par l'événement 4719 |
+| [Comptes Active Directory](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Utilisateurs, ordinateurs, groupes, comptes de service administrés et comptes d'approbation, y compris supprimés : indicateurs de compte, SPN et délégation ; heures de création, de définition du mot de passe, d'ouverture de session et de suppression ; appartenances aux groupes avec leurs heures d'ajout et de retrait | `lastLogon` et `badPasswordTime` sont propres à un seul contrôleur de domaine ; `lastLogonTimestamp` peut avoir jusqu'à 14 jours de retard ; la copie d'un autre domaine détenue par un catalogue global n'a pas beaucoup d'attributs de compte ; les tombstones conservent peu d'attributs |
 | [Stratégie de groupe dans Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPO, liens, autorisations et étendue sur un contrôleur de domaine | Un lien ne prouve pas que la machine a appliqué la stratégie. Recoupez avec le Registre et les fichiers de stratégie en cache sur le poste. |
 | Fichiers de stratégie de groupe | `parse-file group-policy` | Stratégies locales, modèles en cache, paramètres du registre, modèles de sécurité, préférences et scripts déclarés | Windows peut conserver un lien malgré un cache incomplet. La présence d’un script dans la configuration ne prouve pas son exécution. |
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
-## 264 artefacts répartis en 59 familles { #individual-artifacts }
+## 265 artefacts répartis en 60 familles { #individual-artifacts }
 
 Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
 

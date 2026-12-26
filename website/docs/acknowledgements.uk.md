@@ -79,6 +79,9 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   плагін activitiescache від **dissect.target** слугували еталоном для бази даних часової шкали Windows,
   а Plaso і dissect.database — незалежними прочитаннями; DFIR Artifact Museum надав свої публічні тестові
   бази даних.
+- **dissect.database** від Fox-IT був незалежним прочитанням облікових записів Active Directory у
+  `ntds.dit`, а зчитувач ESE з **impacket** від Fortra — другим прочитанням `link_table`. Тести
+  dissect.database надали бази даних контролера домену лабораторії GOAD і AD LDS.
 - **CryptnetURLCacheParser** Абдулрахмана Алфайфі та документація Microsoft щодо структур кешу URL-адрес
   у `wincrypt.h` слугували еталоном для CryptnetUrlCache.
 - Стаття Ендрю Ратбана на AboutDFIR і його **PCAParser**, дослідження **Sygnia** та парсери PCA у

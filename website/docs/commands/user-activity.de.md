@@ -6,6 +6,7 @@ von Windows Server (`Current.mdb`, `{GUID}.mdb` und `SystemIdentity.mdb`) ESE-Da
 in der Internet Explorer und der alte Edge ihren Verlauf, ihre Downloads, Cookies und ihren Cache speichern, und
 `Windows.edb`, der Windows-Search-Index bis Windows 11 21H2 (den SQLite-Index von 22H2 und neuer liest
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+Auch die Active-Directory-Datenbank eines Domänencontrollers, `ntds.dit`, ist eine ESE-Datenbank.
 
 Eine von einem laufenden System kopierte Datenbank ist meist „dirty“: Ihre neuesten Änderungen stehen noch nur in
 ihren Transaktionsprotokollen. Jeder `parse-ese`-Befehl spielt die Protokolle neben einer „dirty“ Datenbank
@@ -31,6 +32,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+Ein Datensatz pro Benutzer, Computer, Domänencontroller, verwaltetem Dienstkonto, Vertrauensstellungskonto, Gruppe
+und fremdem Sicherheitsprinzipal, auch für gelöschte. Kennwort-Hashes und andere Geheimnisse werden nie gelesen.
+Datenbanken von AD-LDS-Instanzen werden gemeldet, aber nicht gelesen. Siehe
+[Active-Directory-Konten](../artifacts/ntds.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

@@ -1,6 +1,6 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
-[**59 ailede 264 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**60 ailede 265 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu
@@ -33,6 +33,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Bu sunucuyu hangi istemciler ve hesaplar, hangi günlerde kullandı? | [Kullanıcı Erişim Günlüğü (UAL)](ual.md) | Security olay günlükleri, SMB ve RDP günlükleri, güvenlik duvarı günlükleri |
 | AnyDesk, TeamViewer, Splashtop, RustDesk, Atera veya ScreenConnect ile kim, nereden bağlandı ve neleri aktardı ya da çalıştırdı? | [Uzaktan Erişim Aracı Günlükleri](remote-access-logs.md) | Hizmet oluşturma ve oturum açma olayları, [Prefetch](prefetch.md), [Amcache](amcache.md), güvenlik duvarı ve proxy günlükleri |
 | Bir kullanıcı Uzak Masaüstü ile ulaştığı bilgisayarlarda ne gördü? | [RDP Bitmap Önbelleği](rdp-cache.md) | [Uzaktan Erişim (Kullanıcı Tarafı)](remote-access.md), [Jump Lists](jump-lists.md), uzak bilgisayarların oturum açma olayları ve [UAL](ual.md) |
+| Hangi etki alanı hesapları oluşturuldu, silindi veya ayrıcalıklı gruplara eklendi ve hangileri yetki devredebilir? | [Active Directory Hesapları](ntds.md) | Etki alanı denetleyicilerinin Security olay günlükleri (4720, 4726, 4728, 4732, 4756), [Active Directory'de Grup İlkesi](group-policy-ad.md) |
 | Bir GPO birçok bilgisayara görev, betik veya yönetici dağıttı mı ve hangilerine? | [Active Directory'de Grup İlkesi](group-policy-ad.md) | Bilgisayarların Grup İlkesi olay günlükleri, [Görev Zamanlayıcı Önbelleği](taskcache.md), [Hizmetler](services.md), [SAM](sam.md) |
 | Kalıcılık yapılandırıldı mı? | [Hizmetler](services.md), [TaskCache](taskcache.md), [Kayıt Defteri](registry.md) | Olay günlükleri, Prefetch, `$MFT` |
 | Hangi zamanlanmış görevler kayıtlı, ne çalıştırıyorlar, hangi hesapla ve ne zaman başlıyorlar? Bir `.job` görevi en son ne zaman çalıştı? | [Zamanlanmış Görev Dosyaları](scheduled-tasks.md) | [TaskCache](taskcache.md), Task Scheduler ve Security olay günlükleri, [Prefetch](prefetch.md) |

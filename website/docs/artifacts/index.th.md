@@ -1,6 +1,6 @@
 # คู่มืออาร์ติแฟกต์ { #artifact-guide }
 
-[**อาร์ติแฟกต์ 264 ชนิดใน 59 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 265 ชนิดใน 60 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows เก็บรักษาร่องรอยที่ซ้อนทับกันไว้ในระบบไฟล์ รีจิสทรี ฐานข้อมูลความเข้ากันได้
 ประวัติของส่วนติดต่อผู้ใช้ การบันทึกการใช้ทรัพยากร และผลิตภัณฑ์ความปลอดภัย Juntei วิเคราะห์แหล่งข้อมูลเหล่านี้
@@ -33,6 +33,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | ไคลเอนต์และบัญชีใดใช้งานเซิร์ฟเวอร์นี้ และในวันใดบ้าง | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](ual.md) | Security event log, บันทึกของ SMB และ RDP, บันทึกของไฟร์วอลล์ |
 | ใครเชื่อมต่อด้วย AnyDesk, TeamViewer, Splashtop, RustDesk, Atera หรือ ScreenConnect จากที่ใด และถ่ายโอนหรือรันอะไรบ้าง | [บันทึกของเครื่องมือเข้าถึงระยะไกล](remote-access-logs.md) | เหตุการณ์การสร้างบริการและการเข้าสู่ระบบ, [Prefetch](prefetch.md), [Amcache](amcache.md), บันทึกของไฟร์วอลล์และพร็อกซี |
 | ผู้ใช้เห็นอะไรบนคอมพิวเตอร์ที่เชื่อมต่อด้วย Remote Desktop | [แคชบิตแมปของ RDP](rdp-cache.md) | [การเข้าถึงระยะไกล (ฝั่งผู้ใช้)](remote-access.md), [Jump Lists](jump-lists.md), เหตุการณ์การเข้าสู่ระบบบนคอมพิวเตอร์ระยะไกล และ [UAL](ual.md) |
+| บัญชีโดเมนใดถูกสร้าง ถูกลบ หรือถูกเพิ่มเข้ากลุ่มที่มีสิทธิ์สูง และบัญชีใดได้รับอนุญาตให้ทำ delegation | [บัญชี Active Directory](ntds.md) | Security event log ของ domain controller (4720, 4726, 4728, 4732, 4756), [นโยบายกลุ่มใน Active Directory](group-policy-ad.md) |
 | GPO ได้ส่งงานตามกำหนดเวลา สคริปต์ หรือผู้ดูแลระบบไปยังคอมพิวเตอร์จำนวนมากหรือไม่ และส่งไปยังเครื่องใดบ้าง | [นโยบายกลุ่มใน Active Directory](group-policy-ad.md) | event log ของนโยบายกลุ่มบนคอมพิวเตอร์เหล่านั้น, [แคช Task Scheduler](taskcache.md), [บริการ](services.md), [SAM](sam.md) |
 | มีการกำหนดค่าการคงอยู่ (persistence) หรือไม่ | [บริการ](services.md), [TaskCache](taskcache.md), [รีจิสทรี](registry.md) | Event log, Prefetch, `$MFT` |
 | มีงานตามกำหนดเวลาใดลงทะเบียนไว้บ้าง งานเหล่านั้นรันอะไร ด้วยบัญชีใด และเริ่มทำงานเมื่อใด งาน `.job` ทำงานครั้งล่าสุดเมื่อใด | [ไฟล์งานตามกำหนดเวลา](scheduled-tasks.md) | [TaskCache](taskcache.md), event log ของ Task Scheduler และ Security, [Prefetch](prefetch.md) |

@@ -131,6 +131,33 @@ bunların 145'i istemci satırı), her değer `dissect.esedb` tarafından sunula
 çözümüyle eşleşti. Her istemci satırında, sayı bulunan günler `InsertDate` değerinin UTC gününden
 `LastAccess` değerinin UTC gününe kadar uzandı ve toplamları `TotalAccesses` değerine eşit oldu.
 
+## Active Directory hesapları { #active-directory-accounts }
+
+`parse-ese ntds`, `ntds.dit` dosyasını `gpo-analysis` ile aynı ESE okuyucusuyla ve aynı işlem günlüğü yeniden
+oynatmasıyla okur. Her güvenlik sorumlusunun dışa aktarılan her sütunu (`SourceFile` ve `Problems` dışındaki
+tümü) bağımsız bir okumayla karşılaştırıldı: nesneler ve öznitelikleri için Fox-IT'in dissect.database 1.1
+sürümü, `link_table` satırları için ise dissect'in ESE okuyucusu kullanıldı; impacket'in ESE okuyucusu (0.13.1)
+bu satırları satır satır aynı okudu. Karşılaştırma betiği grup üyeliği meta verilerini, silme işlemlerinin
+çoğaltma meta verilerini, LargeInteger zamanlarını ve hesap ile grup bayraklarını Microsoft'un belirtimlerine
+dayanarak kendisi çözdü.
+
+| Veritabanı | Güvenlik sorumluları | Karşılaştırılan değerler | Farklı |
+|---|---:|---:|---:|
+| DFIR Artifact Museum etki alanı denetleyicisi, olduğu haliyle (`--no-log-replay`) | 97 | 4.365 | 0 |
+| Aynısı, günlükler yeniden oynatılmış olarak (dissect, `ese-recover` aracının yazdığı kopyayı okuyor) | 97 | 4.365 | 0 |
+| GOAD etki alanı denetleyicisi (dissect.database testleri) | 183 | 8.235 | 0 |
+| dissect.database'in `fve` örneği | 93 | 4.185 | 0 |
+| dissect.database'in `large` örneği | 41.346 | 1.860.570 | 0 |
+
+İki ESE okuyucusu `link_table` tablosunun her satırında uyuştu (84, 137, 90 ve 29.063 satır). GOAD veritabanında
+kaldırılmış bir grup üyeliği vardır: değerin meta verileri kaldırma zamanını `link_deltime` ile aynı saniyeye
+tarihler. Örneklerin hiçbirinde kısıtlı veya kaynak tabanlı yetki devri, grup yönetilen hizmet hesabı, son kullanma
+tarihi olan bir hesap ya da devre dışı bırakılmış bir üyelik bulunmadığından birim testleri bunları sentetik
+değerlerle kapsar. Testler ayrıca gizli bir özniteliğin hiçbir değerinin (parola karmaları, ek kimlik bilgileri,
+güven ve LSA sırlarının değerleri, PEK) hiçbir çıktı biçimine ulaşmadığını denetler. AD LDS veritabanı bildirilir,
+ancak okunmaz; kesik ve hasarlı kopyalar okunabilen kısımlarını korur. Ayrıntılar ve sağlama toplamları
+`test_files/ntds/README.md` dosyasındadır.
+
 ## Web tarayıcıları { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), Sootmark'ın browser, sqlite

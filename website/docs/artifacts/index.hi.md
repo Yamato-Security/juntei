@@ -1,6 +1,6 @@
 # आर्टिफ़ैक्ट मार्गदर्शिका { #artifact-guide }
 
-[**59 समूहों में 264 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**60 समूहों में 265 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows file system, registry, compatibility databases,
 user-interface history, resource accounting और सुरक्षा उत्पादों में एक-दूसरे से जुड़े (overlapping) निशान सुरक्षित रखता है। Juntei इन स्रोतों को parse करता है,
@@ -33,6 +33,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | किन clients और accounts ने इस server का उपयोग किया, और किन दिनों में? | [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](ual.md) | Security event logs, SMB और RDP logs, firewall logs |
 | AnyDesk, TeamViewer, Splashtop, RustDesk, Atera या ScreenConnect से किसने connect किया, कहाँ से, और क्या transfer किया या चलाया? | [रिमोट एक्सेस टूल लॉग](remote-access-logs.md) | Service creation और logon events, [Prefetch](prefetch.md), [Amcache](amcache.md), firewall और proxy logs |
 | उपयोगकर्ता ने Remote Desktop से जिन computers तक पहुँच बनाई, उन पर उसने क्या देखा? | [RDP बिटमैप कैश](rdp-cache.md) | [रिमोट एक्सेस (उपयोगकर्ता पक्ष)](remote-access.md), [Jump Lists](jump-lists.md), remote computers के logon events और [UAL](ual.md) |
+| कौन-से domain accounts बनाए गए, हटाए गए या privileged groups में जोड़े गए, और कौन-से delegate कर सकते हैं? | [Active Directory खाते](ntds.md) | Domain controllers के Security event logs (4720, 4726, 4728, 4732, 4756), [Active Directory में समूह नीति](group-policy-ad.md) |
 | क्या किसी GPO ने कई computers पर tasks, scripts या administrators भेजे, और किन computers पर? | [Active Directory में समूह नीति](group-policy-ad.md) | Computers के समूह नीति event logs, [टास्क शेड्यूलर कैश](taskcache.md), [सेवाएँ](services.md), [SAM](sam.md) |
 | क्या persistence configure किया गया था? | [सेवाएँ](services.md), [TaskCache](taskcache.md), [रेजिस्ट्री](registry.md) | Event logs, Prefetch, `$MFT` |
 | कौन-से scheduled tasks register हैं, वे क्या चलाते हैं, किस account से और कब शुरू होते हैं? कोई `.job` task आखिरी बार कब चला? | [शेड्यूल्ड टास्क फ़ाइलें](scheduled-tasks.md) | [TaskCache](taskcache.md), Task Scheduler और Security event logs, [Prefetch](prefetch.md) |

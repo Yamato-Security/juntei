@@ -6,6 +6,7 @@
 舊版 Edge 保存其瀏覽歷程記錄、下載、Cookie 與快取的 `WebCacheV01.dat`，以及到 Windows 11 21H2 為止的
 Windows Search 索引 `Windows.edb` 亦然（22H2 及之後版本的 SQLite 索引由
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) 讀取）。
+網域控制站的 Active Directory 資料庫 `ntds.dit` 也是 ESE 資料庫。
 
 從執行中系統複製的資料庫通常處於 dirty 狀態：其最新的變更仍只存在於交易記錄檔中。每個 `parse-ese` 命令預設都會在記憶體中重播 dirty 資料庫旁的記錄檔，不會變更任何檔案，並會說明重播了哪些內容；`--no-log-replay` 則會依原樣讀取資料庫。[`ese-recover`](ese-recover.md) 會寫出復原後的副本。請參閱 [ESE 交易記錄重播](ese-recover.md)。
 
@@ -27,6 +28,45 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+每個使用者、電腦、網域控制站、受管理的服務帳戶、信任帳戶、群組與外部安全性主體各一筆記錄，包括已刪除者。
+絕不讀取密碼雜湊與其他機密。AD LDS 執行個體資料庫只會回報而不會讀取。請參閱 [Active Directory 帳戶](../artifacts/ntds.md)。
 
 ## `parse-ese srum` { #parse-ese-srum }
 

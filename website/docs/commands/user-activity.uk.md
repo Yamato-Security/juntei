@@ -6,6 +6,7 @@
 також бази даних ESE, як і `WebCacheV01.dat`, де Internet Explorer і застарілий Edge зберігають свою історію,
 завантаження, файли cookie та кеш, і `Windows.edb` — індекс Windows Search до Windows 11 21H2 (індекс SQLite у 22H2 і новіших читає
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+База даних Active Directory контролера домену, `ntds.dit`, — це теж база даних ESE.
 
 База даних, скопійована з працюючої системи, зазвичай «брудна»: її найновіші зміни досі є лише в її
 журналах транзакцій. Кожна команда `parse-ese` за замовчуванням відтворює в пам’яті журнали, що лежать
@@ -31,6 +32,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+По одному запису на кожного користувача, комп'ютер, контролер домену, керований обліковий запис
+служби, обліковий запис довіри, групу та зовнішній суб'єкт безпеки, включно з видаленими. Хеші
+паролів та інші секрети ніколи не читаються. Про бази даних екземплярів AD LDS Juntei лише повідомляє,
+не читаючи їх. Див. [Облікові записи Active Directory](../artifacts/ntds.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**59 類，共 264 種鑑識跡證**](#individual-artifacts)
+[**60 類，共 265 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -59,12 +59,13 @@
 | SAM | `parse-registry sam` | 本機帳戶、旗標、RID、登入／密碼中繼資料 | 僅限本機帳戶；最後登入值並非完整的登入歷程 |
 | LSA 機密資訊 | `parse-registry lsa-secrets` | LSA 持有哪些機密資訊（自動登入、服務帳戶、電腦帳戶）及其設定時間；使用中的快取網域登入 | 只有名稱與時間，不解密任何內容；即使沒有自動登入，也會存在 `DefaultPassword` |
 | 稽核原則 | `parse-registry auditpol` | 系統被設定為記錄哪些安全性事件，從而得知哪些事件的缺席不具意義 | 這是登錄區最後一次寫入時的原則；變更會由事件 4719 記錄 |
+| [Active Directory 帳戶](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | 使用者、電腦、群組、受管理的服務帳戶與信任帳戶，包括已刪除者：帳戶旗標、SPN 與委派；建立、密碼、登入與刪除時間；群組成員資格及其加入與移除的時間 | `lastLogon` 與 `badPasswordTime` 只屬於一台網域控制站；`lastLogonTimestamp` 最多落後 14 天；通用類別目錄所保存的另一個網域的副本缺少許多帳戶屬性；墓碑（tombstone）只保留少數屬性 |
 | [Active Directory 群組原則](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | 網域控制站上的 GPO、連結、權限與適用範圍 | 有連結不代表電腦已套用原則。請比對端點的登錄與快取的原則檔案。 |
 | 群組原則檔案 | `parse-file group-policy` | 本機原則、快取範本、登錄設定、安全性範本、喜好設定及指令碼登錄資訊 | 本機快取不完整時，Windows 仍可能保留連結。指令碼已登錄並不能證明它曾執行。 |
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 59 類，共 264 種鑑識跡證 { #individual-artifacts }
+## 60 類，共 265 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

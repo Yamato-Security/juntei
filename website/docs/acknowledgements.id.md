@@ -80,6 +80,9 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
   Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
   publiknya.
+- **dissect.database** dari Fox-IT menjadi pembacaan independen atas akun Active Directory di
+  `ntds.dit`, dengan pembaca ESE **impacket** milik Fortra sebagai pembacaan kedua atas `link_table`.
+  Pengujian dissect.database menyediakan database domain controller lab GOAD dan AD LDS.
 - **CryptnetURLCacheParser** milik AbdulRhman Alfaifi dan dokumentasi Microsoft tentang struktur cache URL
   `wincrypt.h` menjadi referensi untuk CryptnetUrlCache.
 - Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik

@@ -1,6 +1,6 @@
 # Fuentes de evidencia compatibles { #supported-evidence }
 
-[**264 artefactos individuales en 59 familias**](#individual-artifacts)
+[**265 artefactos individuales en 60 familias**](#individual-artifacts)
 
 | Fuente de evidencia | Comando de Juntei | Más útil para | Limitación importante |
 |---|---|---|---|
@@ -59,12 +59,13 @@
 | SAM | `parse-registry sam` | Cuentas locales, indicadores, RID, metadatos de inicio de sesión y contraseña | Solo cuentas locales; los valores de último inicio de sesión no son un historial completo de inicios de sesión |
 | Secretos LSA | `parse-registry lsa-secrets` | Qué secretos guarda LSA (inicio de sesión automático, cuentas de servicio, cuenta de equipo) y cuándo se establecieron; inicios de sesión de dominio en caché en uso | Solo nombres y horas, no se descifra nada; `DefaultPassword` existe sin inicio de sesión automático |
 | Directiva de auditoría | `parse-registry auditpol` | Qué eventos de seguridad estaba configurado el sistema para registrar y, por tanto, qué eventos ausentes no significan nada | La directiva vigente cuando se escribió el hive por última vez; los cambios se registran con el evento 4719 |
+| [Cuentas de Active Directory](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Usuarios, equipos, grupos, cuentas de servicio administradas y cuentas de confianza, incluidos los eliminados: indicadores de cuenta, SPN y delegación; horas de creación, de establecimiento de la contraseña, de inicio de sesión y de eliminación; pertenencias a grupos con las horas en que se añadieron y se quitaron | `lastLogon` y `badPasswordTime` son de un solo controlador de dominio; `lastLogonTimestamp` va hasta 14 días por detrás; a la copia de otro dominio que tiene un catálogo global le faltan muchos atributos de cuenta; los tombstones conservan pocos atributos |
 | [Directiva de grupo de Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPO, vínculos, permisos y ámbito en un controlador de dominio | Un vínculo no demuestra que el equipo aplicase la directiva. Contrasta los datos con el Registro y los archivos de directivas en caché del equipo. |
 | Archivos de directiva de grupo | `parse-file group-policy` | Directivas locales, plantillas en caché, valores del Registro, plantillas de seguridad, preferencias y scripts configurados | Windows puede conservar un vínculo aunque falte parte de la caché. La configuración de un script por sí sola no demuestra su ejecución. |
 | Estado de las directivas en el Registro | `parse-registry group-policy` | Vínculos, listas e historial de equipo y usuario, controladores de dominio y horas de procesamiento | Una entrada en el Registro sin el archivo correspondiente puede deberse a una recogida incompleta o a la actualización de la caché. Busque eventos de creación de procesos en ese equipo antes de afirmar que hubo ejecución. |
 | Información del sistema | `parse-registry system-info` | Nombres del equipo y del dominio, versión y fecha de instalación de Windows, zona horaria, último apagado, último usuario, perfiles, SID | La configuración en el momento de la recopilación; `InstallDate` cambia con las actualizaciones de características, y Windows 11 se identifica como Windows 10 |
 
-## 264 artefactos individuales en 59 familias { #individual-artifacts }
+## 265 artefactos individuales en 60 familias { #individual-artifacts }
 
 Cada entrada corresponde a un tipo de archivo, un artefacto del Registro o un conjunto de registros de base de datos. BAM y DAM se cuentan por separado. Las versiones ESE y SQLite de Windows Search forman una sola familia. Las copias, los registros rotados, los archivos de recuperación, las imágenes de disco y las reglas de detección no aumentan el total.
 

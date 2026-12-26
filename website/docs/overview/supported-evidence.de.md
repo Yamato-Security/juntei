@@ -1,6 +1,6 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
-[**264 einzelne Artefakte in 59 Gruppen**](#individual-artifacts)
+[**265 einzelne Artefakte in 60 Gruppen**](#individual-artifacts)
 
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
@@ -59,12 +59,13 @@
 | SAM | `parse-registry sam` | Lokale Konten, Flags, RIDs, Anmelde-/Kennwortmetadaten | Nur lokale Konten; Werte der letzten Anmeldung sind kein vollständiger Anmeldeverlauf |
 | LSA-Secrets | `parse-registry lsa-secrets` | Welche Secrets die LSA enthält (Autologon, Dienstkonten, Computerkonto) und wann sie gesetzt wurden; belegte zwischengespeicherte Domänenanmeldungen | Nur Namen und Zeiten, nichts wird entschlüsselt; `DefaultPassword` existiert auch ohne Autologon |
 | Überwachungsrichtlinie | `parse-registry auditpol` | Welche Sicherheitsereignisse das System protokollieren sollte und welche fehlenden Ereignisse daher nichts aussagen | Die Richtlinie zum Zeitpunkt des letzten Schreibens des Hives; Änderungen werden durch Ereignis 4719 protokolliert |
+| [Active-Directory-Konten](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Benutzer, Computer, Gruppen, verwaltete Dienstkonten und Vertrauensstellungskonten, auch gelöschte: Konto-Flags, SPNs und Delegierung; Erstellungs-, Kennwort-, Anmelde- und Löschzeitpunkte; Gruppenmitgliedschaften mit den Zeitpunkten ihrer Aufnahme und Entfernung | `lastLogon` und `badPasswordTime` gelten nur für einen Domänencontroller; `lastLogonTimestamp` liegt bis zu 14 Tage zurück; der Kopie einer anderen Domäne in einem globalen Katalog fehlen viele Kontoattribute; Tombstones behalten wenige Attribute |
 | [Gruppenrichtlinien in Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, Verknüpfungen, Berechtigungen und Geltungsbereich auf einem Domänencontroller | Eine Verknüpfung belegt keine Anwendung der Richtlinie. Vergleichen Sie die Registry und die zwischengespeicherten Richtliniendateien auf dem Endgerät. |
 | Gruppenrichtliniendateien | `parse-file group-policy` | Lokale Richtlinien, zwischengespeicherte Vorlagen, Registrierungseinstellungen, Sicherheitsvorlagen, Einstellungen und Skriptzuweisungen | Windows kann eine Verknüpfung trotz lückenhaftem Cache behalten. Die Zuweisung eines Skripts allein belegt keine Ausführung. |
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
-## 264 einzelne Artefakte in 59 Gruppen { #individual-artifacts }
+## 265 einzelne Artefakte in 60 Gruppen { #individual-artifacts }
 
 Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
 

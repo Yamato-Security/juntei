@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**59 分類、計 264 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**60 分類、計 265 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイス履歴、リソース アカウンティング、およびセキュリティ製品に重複するトレースを保存します。 Juntei はこれらのソースを解析しますが、調査者は依然として各ソースの意味を解釈する必要があります。
 
@@ -31,6 +31,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | このサーバーを利用したのはどのクライアントとアカウントで、それはどの日ですか? | [ユーザーアクセスログ (UAL)](ual.md) | セキュリティ イベント ログ、SMB と RDP のログ、ファイアウォール ログ |
 | AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect で接続したのは誰で、どこから接続し、何を転送または実行しましたか? | [リモートアクセスツールのログ](remote-access-logs.md) | サービスの作成とログオンのイベント、[Prefetch](prefetch.md)、[Amcache](amcache.md)、ファイアウォールとプロキシのログ |
 | ユーザーはリモート デスクトップで接続したコンピューター上で何を見ましたか? | [RDP ビットマップキャッシュ](rdp-cache.md) | [リモートアクセス (ユーザー側)](remote-access.md)、[Jump Lists](jump-lists.md)、接続先コンピューターのログオン イベントと [UAL](ual.md) |
+| どのドメイン アカウントが作成または削除されたり、特権グループに追加されたりしましたか? 委任が可能なアカウントはどれですか? | [Active Directory のアカウント](ntds.md) | ドメイン コントローラーのセキュリティ イベント ログ (4720、4726、4728、4732、4756)、[Active Directory のグループ ポリシー](group-policy-ad.md) |
 | GPO がタスク、スクリプト、管理者を多数のコンピューターに配布しましたか? 配布先はどのコンピューターですか? | [Active Directory のグループ ポリシー](group-policy-ad.md) | コンピューターのグループ ポリシーのイベント ログ、[タスクスケジューラキャッシュ](taskcache.md)、[サービス](services.md)、[SAM](sam.md) |
 | 永続性が設定されましたか? | [サービス](services.md)、[TaskCache](taskcache.md)、[レジストリ](registry.md) | イベントログ、Prefetch、`$MFT` |
 | どのスケジュールされたタスクが登録されていて、それぞれ何を、どのアカウントで、いつ実行しますか? `.job` のタスクが最後に実行されたのはいつですか? | [スケジュールされたタスクのファイル](scheduled-tasks.md) | [TaskCache](taskcache.md)、タスク スケジューラとセキュリティのイベント ログ、[Prefetch](prefetch.md) |

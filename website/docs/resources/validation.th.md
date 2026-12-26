@@ -133,6 +133,32 @@ SDDL รวมถึงเงื่อนไขของ callback ACE ทั้�
 ในทุกแถวไคลเอนต์ วันที่มีจำนวนคำขออยู่ในช่วงตั้งแต่วันตาม UTC ของ `InsertDate` ถึงวันตาม UTC ของ
 `LastAccess` และผลรวมของจำนวนเหล่านั้นเท่ากับ `TotalAccesses`
 
+## บัญชี Active Directory { #active-directory-accounts }
+
+`parse-ese ntds` อ่าน `ntds.dit` ด้วยตัวอ่าน ESE ตัวเดียวกันและการเล่นซ้ำบันทึกธุรกรรมแบบเดียวกับ
+`gpo-analysis` ทุกคอลัมน์ที่ส่งออกของ principal ทุกรายการ (ยกเว้น `SourceFile` และ `Problems`) ได้รับการเปรียบเทียบ
+กับการอ่านโดยอิสระ ได้แก่ dissect.database 1.1 ของ Fox-IT สำหรับอ็อบเจกต์และแอตทริบิวต์ และตัวอ่าน ESE ของ
+dissect สำหรับแถวของ `link_table` ซึ่งตัวอ่าน ESE ของ impacket (0.13.1) อ่านได้ตรงกันทุกแถว สคริปต์เปรียบเทียบ
+ถอดรหัสเมทาดาทาของการเป็นสมาชิกกลุ่ม เมทาดาทาการจำลองแบบของการลบ เวลาแบบ LargeInteger
+และแฟล็กของบัญชีและกลุ่มด้วยตัวเองตามข้อกำหนดของ Microsoft
+
+| ฐานข้อมูล | Principal | ค่าที่เปรียบเทียบ | ต่างกัน |
+|---|---:|---:|---:|
+| domain controller ของ DFIR Artifact Museum ตามสภาพที่เป็นอยู่ (`--no-log-replay`) | 97 | 4,365 | 0 |
+| ฐานข้อมูลเดียวกันหลังเล่นซ้ำล็อก (dissect อ่านสำเนาที่ `ese-recover` เขียนไว้) | 97 | 4,365 | 0 |
+| domain controller ของ GOAD (จากชุดทดสอบของ dissect.database) | 183 | 8,235 | 0 |
+| ตัวอย่าง `fve` ของ dissect.database | 93 | 4,185 | 0 |
+| ตัวอย่าง `large` ของ dissect.database | 41,346 | 1,860,570 | 0 |
+
+ตัวอ่าน ESE ทั้งสองตัวให้ผลตรงกันในทุกแถวของ `link_table` (84, 137, 90 และ 29,063 แถว) ฐานข้อมูล GOAD
+มีการเป็นสมาชิกกลุ่มที่ถูกนำออกหนึ่งรายการ และเมทาดาทาของค่านั้นระบุเวลาที่นำออกตรงกับ `link_deltime`
+ของค่านั้นในวินาทีเดียวกัน ไม่มีตัวอย่างใดที่มี constrained delegation หรือ resource-based delegation
+group managed service account บัญชีที่มีวันหมดอายุ หรือการเป็นสมาชิกที่ถูกปิดการใช้งาน (deactivated) การทดสอบหน่วย
+(unit test) จึงครอบคลุมกรณีเหล่านี้ด้วยค่าสังเคราะห์ การทดสอบยังตรวจสอบด้วยว่าไม่มีค่าใดของแอตทริบิวต์ลับ
+(แฮชรหัสผ่าน supplemental credentials ค่าความลับของ trust และของ LSA และ PEK) หลุดไปถึงเอาต์พุตรูปแบบใดเลย
+ฐานข้อมูล AD LDS จะถูกรายงานไว้แต่ไม่ถูกอ่าน และสำเนาที่ถูกตัดท้ายหรือเสียหายจะยังคงได้ส่วนที่อ่านได้
+รายละเอียดและ checksum อยู่ใน `test_files/ntds/README.md`
+
 ## เว็บเบราว์เซอร์ { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) เป็น fork ที่ดูแลต่อจาก crate

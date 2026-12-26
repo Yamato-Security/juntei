@@ -81,6 +81,9 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   und das activitiescache-Plugin von **dissect.target** dienten als Referenzen für die Datenbank der
   Windows-Zeitachse, mit Plaso und dissect.database als unabhängigen Lesarten; das DFIR Artifact Museum stellte
   seine öffentlichen Testdatenbanken bereit.
+- **dissect.database** von Fox-IT war die unabhängige Lesart der Active-Directory-Konten in `ntds.dit`, mit dem
+  ESE-Leser von **impacket** (Fortra) als zweiter Lesart der `link_table`. Die Tests von dissect.database lieferten
+  die Datenbanken des Domänencontrollers aus dem GOAD-Labor und von AD LDS.
 - Der **CryptnetURLCacheParser** von AbdulRhman Alfaifi und die Microsoft-Dokumentation der URL-Cache-Strukturen in
   `wincrypt.h` dienten als Referenzen für CryptnetUrlCache.
 - Der Fachbeitrag von Andrew Rathbun auf AboutDFIR und sein **PCAParser**, die Forschung von **Sygnia** und die

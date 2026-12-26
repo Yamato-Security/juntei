@@ -1,6 +1,6 @@
 # Panduan artefak { #artifact-guide }
 
-[**264 artefak dalam 59 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefak dalam 60 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,
@@ -33,6 +33,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Klien dan akun mana yang menggunakan server ini, dan pada hari apa saja? | [Pencatatan Akses Pengguna (UAL)](ual.md) | Log peristiwa Security, log SMB dan RDP, log firewall |
 | Siapa yang terhubung dengan AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, atau ScreenConnect, dari mana, dan apa yang ditransfer atau dijalankannya? | [Log alat akses jarak jauh](remote-access-logs.md) | Peristiwa pembuatan layanan dan logon, [Prefetch](prefetch.md), [Amcache](amcache.md), log firewall dan proxy |
 | Apa yang dilihat pengguna di komputer yang dijangkaunya dengan Remote Desktop? | [Cache Bitmap RDP](rdp-cache.md) | [Akses jarak jauh (sisi pengguna)](remote-access.md), [Jump Lists](jump-lists.md), peristiwa logon di komputer jarak jauh, dan [UAL](ual.md) |
+| Akun domain mana yang dibuat, dihapus, atau ditambahkan ke grup berhak istimewa, dan akun mana yang boleh melakukan delegasi? | [Akun Active Directory](ntds.md) | Log peristiwa Security di domain controller (4720, 4726, 4728, 4732, 4756), [Kebijakan Grup di Active Directory](group-policy-ad.md) |
 | Apakah sebuah GPO mendorong tugas, skrip, atau administrator ke banyak komputer, dan ke komputer mana saja? | [Kebijakan Grup di Active Directory](group-policy-ad.md) | Log peristiwa Kebijakan Grup di komputer-komputer tersebut, [Cache Penjadwal Tugas](taskcache.md), [Layanan](services.md), [SAM](sam.md) |
 | Apakah persistensi dikonfigurasi? | [Layanan](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Log peristiwa, Prefetch, `$MFT` |
 | Tugas terjadwal apa saja yang terdaftar, apa yang dijalankannya, dengan akun apa, dan kapan dimulai? Kapan tugas `.job` terakhir berjalan? | [Berkas Tugas Terjadwal](scheduled-tasks.md) | [TaskCache](taskcache.md), log peristiwa Task Scheduler dan Security, [Prefetch](prefetch.md) |
