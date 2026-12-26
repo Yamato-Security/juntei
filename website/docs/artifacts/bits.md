@@ -94,11 +94,12 @@ juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.NotifyCommandLine != nul
 juntei parse-ese bits -f qmgr.db -t jsonl | jq 'select(.Record == "Current") | {JobName, State, RemoteName, LocalName}'
 ```
 
-Use `-o` to save CSV, the default file format. Without an output file, `-t json` or `-t jsonl` sends
-records to stdout. Otherwise the terminal shows a summary of current and carved jobs and files,
-current jobs by state and owner, and the first 20 distinct notification commands. Use `-C` to
-replace an existing report. Juntei protects the input databases, their transaction logs and any
-legacy queues found during directory scans. It keeps an existing report if no records can be read.
+`-o` saves the records, as CSV unless another format is chosen. Without an output file, `-t json`
+or `-t jsonl` sends the records to stdout. Otherwise only a summary is shown: the current and carved
+jobs and files, the current jobs by state and owner, and the first 20 distinct notification command
+lines. Add `-C` to overwrite an existing output. The output is never written over the databases,
+their transaction logs or a legacy queue that a directory search found, and an existing output is
+kept when no record can be read.
 
 Juntei writes one record per file of each job, with the job's fields repeated, and one record for
 a job without files. The current jobs come first, in table order, with their files in the order
