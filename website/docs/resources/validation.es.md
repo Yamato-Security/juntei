@@ -351,6 +351,20 @@ el campo que la especificación llama tamaño de la matriz de desencadenadores c
 como lo escribe Windows y lo lee plaso. No se encontraron otros archivos `.job` públicos con una licencia compatible
 (el DFIR Artifact Museum solo tiene XML de tareas).
 
+## Registros del Firewall de Windows { #windows-firewall-logs }
+
+`parse-file firewall` lee los archivos por sí mismo, según el encabezado `#Fields` de cada archivo. Una lectura
+independiente escrita en Python para la comparación, que no comparte código con Juntei, encuentra el mismo valor en
+cada campo de los 530 registros de los 16 archivos de prueba (11 660 campos), por igual en la salida CSV, JSON y JSONL,
+y el mismo número de problemas en cada registro. Los archivos son tres que escribió Windows 11 versión 26H2 en una VM
+de laboratorio (el archivo actual, con una línea `INFO-EVENTS-LOST`, y dos archivos
+`pfirewall.log.old` de rotaciones distintas, uno de ellos con relleno de NUL, con todas las direcciones sustituidas), el registro de prueba público de plaso con la estructura de
+17 campos y archivos sintéticos con la estructura de Windows Vista a Windows 10, otros órdenes de campos y formatos de
+hora, encabezados repetidos y ausentes y líneas dañadas. El archivo de plaso da las 15 entradas que esperan las pruebas
+de plaso, y los diez valores que comprueban en una de ellas: la hora, las dos direcciones y los dos puertos, el tamaño,
+los indicadores TCP y los números de secuencia, de confirmación y de ventana. Las pruebas de Juntei también comparan
+cada registro de los archivos de Windows 11 con los campos de su línea.
+
 ## Artefactos derivados del Registro { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) se compara con

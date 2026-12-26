@@ -29,6 +29,7 @@ mod defender_quarantine;
 mod disk_image;
 mod ese_recover;
 mod ese_replay;
+mod firewall;
 mod gpo;
 mod group_policy;
 mod hive;
@@ -431,6 +432,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = cryptnet_url_cache::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::Firewall(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = firewall::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

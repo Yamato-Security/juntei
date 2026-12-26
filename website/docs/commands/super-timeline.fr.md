@@ -149,6 +149,7 @@ Une date renseigne sur un objet enregistré ; elle ne prouve seule ni exécution
 | Informations système, programmes installés, AppCompat, historique applicatif | Installation, arrêt, inventaire/activité et clés. Les tableaux natifs de profils/versions conservent leurs dates imbriquées. |
 | Audit, paramètres de sécurité, MuiCache, registre générique | Dernière écriture de clé si disponible ; valeurs et compteurs sans date restent dans l'entrée native. |
 | Persistence Hunter | Écriture de clé et changement corrélé. Un résultat ne prouve seul ni installation datée ni compromission. |
+| Journaux du Pare-feu Windows | L'heure de chaque ligne, étiquetée avec ce qu'a fait le pare-feu (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) ou, pour une ligne `INFO-EVENTS-LOST`, avec `Windows Firewall could not log every event` ; le protocole, les adresses et les ports servent de chemin. Les heures sont locales sans décalage et nécessitent donc `--assume-offset`. Une connexion autorisée ne montre pas que la session a abouti. |
 | IIS | Heure journalisée de chaque requête correspondant à une règle Sigma ; le titre de la règle sert de type d'horodatage. L’option `--include-iis-requests` ajoute toutes les lignes de `IIS-Requests` aux alertes. Une correspondance peut venir d'une sonde ou d'une tentative infructueuse : vérifiez le statut HTTP. |
 | Hayabusa | Date d'événement/alerte, règle, niveau, canal, ID et contexte. Les règles et lignes de corrélation distinctes restent séparées. |
 

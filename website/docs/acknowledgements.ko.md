@@ -84,6 +84,8 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   PowerShell 소스 코드와 함께 PowerShell 트랜스크립트의 참고 자료가 되었습니다.
 - **Plaso**의 bash, zsh, fish 기록 파서와 그 테스트 파일은, 기록을 쓰고 읽는 bash, zsh, fish, ksh93,
   CPython, libedit, Node.js의 소스 코드와 함께 셸 기록의 참고 자료가 되었습니다.
+- **Plaso**의 Windows 방화벽 파서와 그 테스트 로그는, 로그 필드에 관한 Microsoft의 문서와 함께 Windows 방화벽
+  로그의 참고 자료가 되었습니다. plaso의 테스트 로그는 Juntei의 테스트에 포함되어 있습니다.
 - Microsoft의 작업 스케줄러 스키마는 예약된 작업 파일의 참고 자료가 되었으며, DFIR Artifact Museum은
   Windows 10과 Windows Server 2022의 공개 작업 파일을 제공했습니다. Microsoft의
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

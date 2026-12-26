@@ -149,6 +149,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | 系統資訊、已安裝程式、AppCompat、應用程式歷程 | 明確的安裝、關機、清冊／活動以及機碼中繼資料欄位。原生系統資訊的設定檔／版本陣列會保留其巢狀時間。 |
 | 稽核原則、安全性設定、MuiCache、一般登錄區 | 有提供時採用機碼最後寫入時間；無時間戳記的值／計數器仍保留在原生輸入中。 |
 | Persistence Hunter | 作為佐證的機碼最後寫入時間，以及相關聯的變更時間。發現項目本身既不是帶有時間戳記的安裝事件，也不是已遭入侵的判定。 |
+| Windows 防火牆記錄檔 | 每一行的時間，並以防火牆所做的處置（`Windows Firewall allowed inbound connection`、`Windows Firewall dropped inbound packet`）作為標籤，`INFO-EVENTS-LOST` 行則標為 `Windows Firewall could not log every event`；路徑為通訊協定、位址與連接埠。這些時間是不含時區偏移的本機時間，因此需要 `--assume-offset`。允許的連線並不代表工作階段成功。 |
 | IIS | 符合 Sigma 規則之每筆要求的記錄時間，並以規則標題作為時間戳記類型。使用 `--include-iis-requests` 即可在警示之外加入 `IIS-Requests` 的所有資料列。探測或失敗的嘗試也可能符合規則，請確認 HTTP 狀態。 |
 | Hayabusa | 事件／警示時間戳記，並附上規則、等級、通道、事件 ID 與可取得的詳細脈絡。多條規則以及不同的關聯規則資料列都會分開保留。 |
 

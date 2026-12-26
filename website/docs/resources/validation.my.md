@@ -346,6 +346,21 @@ field 280,413 ခုလုံး၌ ဖတ်ရှုမှု နှစ်ခ�
 အရေအတွက်အဖြစ် ဖတ်ပါသည်။ ကိုက်ညီသော license ဖြင့် အခြား အများသုံး `.job` ဖိုင်များကို မတွေ့ရပါ (DFIR Artifact Museum
 တွင် task XML သာ ရှိပါသည်)။
 
+## Windows Firewall မှတ်တမ်းများ { #windows-firewall-logs }
+
+`parse-file firewall` သည် log တစ်ခုစီ၏ `#Fields` header အတိုင်း log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ နှိုင်းယှဉ်ရန်အတွက်
+Python ဖြင့် ရေးထားပြီး Juntei နှင့် code မျှဝေခြင်း မရှိသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုသည် စမ်းသပ် log 16 ခုရှိ
+record 530 ခုလုံး၏ field တိုင်းတွင် (field 11,660 ခု) CSV၊ JSON နှင့် JSONL output အားလုံး၌ တူညီသော value ကို
+တွေ့ရှိပြီး record တစ်ခုစီရှိ problem အရေအတွက်လည်း တူညီပါသည်။ log များမှာ Windows 11 version 26H2 က lab VM ပေါ်တွင်
+ရေးခဲ့သော log သုံးခု (`INFO-EVENTS-LOST` စာကြောင်းတစ်ကြောင်း ပါသော လက်ရှိ log နှင့်
+မတူညီသော rotation များမှ `pfirewall.log.old` ဖိုင် နှစ်ခု၊ ၎င်းတို့ထဲမှ တစ်ခုတွင် NUL padding ပါသည်၊ address တိုင်းကို အစားထိုးထားသည်)၊ 17-field layout ရှိ plaso ၏
+အများသုံး စမ်းသပ် log နှင့် Windows Vista မှ Windows 10 အထိ၏ layout၊ အခြား field အစီအစဉ်များနှင့် time format များ၊
+ထပ်နေသော နှင့် ပျောက်နေသော header များနှင့် ပျက်စီးနေသော စာကြောင်းများ ပါဝင်သော synthetic log များ ဖြစ်ပါသည်။
+plaso ၏ log သည် plaso ၏ စမ်းသပ်မှုများ မျှော်လင့်ထားသော entry 15 ခုကို ပေးပြီး ၎င်းတို့ထဲမှ တစ်ခုအတွက် စစ်ဆေးသော
+value ဆယ်ခုလုံးကိုလည်း ပေးပါသည်- အချိန်၊ address နှင့် port နှစ်ခုစလုံး၊ size၊ TCP flag များနှင့် sequence၊
+acknowledgment နှင့် window နံပါတ်များ။ Juntei ၏ စမ်းသပ်မှုများသည် Windows 11 log များ၏ record တိုင်းကို ၎င်း၏
+စာကြောင်းရှိ field များနှင့်လည်း နှိုင်းယှဉ်ပါသည်။
+
 ## Registry မှ ဆင်းသက်လာသော artifact များ { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) ကို allocate လုပ်ထားသော key များ၊ value များ၊

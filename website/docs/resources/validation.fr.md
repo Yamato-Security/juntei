@@ -345,6 +345,22 @@ sans s'arrêter. Juntei lit le champ que la spécification appelle la taille du 
 de déclencheurs, comme Windows l'écrit et comme plaso le lit. Aucun autre fichier `.job` public sous une licence
 compatible n'a été trouvé (le DFIR Artifact Museum ne contient que du XML de tâches).
 
+## Journaux du Pare-feu Windows { #windows-firewall-logs }
+
+`parse-file firewall` lit lui-même les journaux, d'après l'en-tête `#Fields` de chaque journal. Une lecture
+indépendante écrite en Python pour la comparaison, qui ne partage aucun code avec Juntei, trouve la même valeur dans
+chaque champ des 530 enregistrements des 16 journaux de test (11 660 champs), aussi bien dans la sortie CSV que dans
+les sorties JSON et JSONL, et le même nombre de problèmes pour chaque enregistrement. Ces journaux sont trois journaux
+écrits par Windows 11 version 26H2 sur une VM de laboratoire (le journal courant, avec une ligne `INFO-EVENTS-LOST`, et deux
+fichiers `pfirewall.log.old` issus de rotations différentes, dont l'un avec un remplissage de NUL, toutes les adresses
+étant remplacées), le
+journal de test public de plaso dans la disposition à 17 champs, et des journaux synthétiques avec la disposition de
+Windows Vista à Windows 10, d'autres ordres de champs et formats d'heure, des en-têtes répétés ou absents et des lignes
+endommagées. Le journal de plaso donne les 15 entrées qu'attendent les tests de plaso, et les dix valeurs qu'ils
+vérifient pour l'une d'elles : l'heure, les deux adresses et les deux ports, la taille, les indicateurs TCP et les
+numéros de séquence, d'acquittement et de fenêtre. Les tests de Juntei comparent aussi chaque enregistrement des
+journaux Windows 11 avec les champs de sa ligne.
+
 ## Artefacts issus du Registre { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) est comparé à

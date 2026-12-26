@@ -339,6 +339,20 @@ todas as cópias sem parar. O Juntei lê o campo que a especificação chama de 
 contagem de gatilhos, como o Windows o grava e o plaso o lê. Nenhum outro arquivo `.job` público com licença
 compatível foi encontrado (o DFIR Artifact Museum só tem XML de tarefas).
 
+## Logs do Firewall do Windows { #windows-firewall-logs }
+
+O `parse-file firewall` lê os logs por conta própria, pelo cabeçalho `#Fields` de cada log. Uma leitura independente,
+escrita em Python para a comparação e sem nenhum código em comum com o Juntei, encontra o mesmo valor em todos os
+campos dos 530 registros dos 16 logs de teste (11.660 campos), tanto na saída CSV quanto na JSON e na JSONL, e o mesmo
+número de problemas em cada registro. Os logs são três que o Windows 11 versão 26H2 gravou em uma VM de laboratório
+(o log atual, com uma linha `INFO-EVENTS-LOST`, e dois arquivos `pfirewall.log.old` de rotações diferentes, um
+deles com preenchimento NUL, com todos os endereços substituídos), o log de teste público do plaso no layout de 17 campos e logs sintéticos com o layout do
+Windows Vista ao Windows 10, outras ordens de campos e formatos de horário, cabeçalhos repetidos e ausentes e linhas
+danificadas. O log do plaso dá as 15 entradas que os testes do plaso esperam e todos os dez valores que eles verificam
+em uma delas: o horário, os dois endereços e as duas portas, o tamanho, as flags TCP e os números de sequência, de
+confirmação e de janela. Os testes do Juntei também comparam cada registro dos logs do Windows 11 com os campos da
+linha correspondente.
+
 ## Artefatos derivados do Registro { #registry-derived-artifacts }
 
 O [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) é comparado com o

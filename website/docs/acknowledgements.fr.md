@@ -90,6 +90,9 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - Les parseurs d'historique bash, zsh et fish de **Plaso** et leurs fichiers de test ont servi de références pour les
   historiques de shell, avec le code source de bash, zsh, fish, ksh93, CPython, libedit et Node.js, qui les écrivent et
   les lisent.
+- Le parseur du Pare-feu Windows de **Plaso** et son journal de test ont servi de références pour les journaux du
+  Pare-feu Windows, avec la documentation de Microsoft sur les champs du journal ; le journal de test de Plaso figure
+  dans les tests de Juntei.
 - Le schéma du Planificateur de tâches de Microsoft a servi de référence pour les fichiers des tâches planifiées ;
   le DFIR Artifact Museum a fourni des fichiers de tâches publics de Windows 10 et de Windows Server 2022. Le format
   de fichier .JOB de

@@ -804,6 +804,123 @@ pub(super) fn scheduled_tasks(b: &mut Builder<'_, '_>) {
     );
 }
 
+/// Windows Firewall logs (`parse-file firewall`): every line at the time Windows wrote it. The
+/// header says the times are the computer's local time, written without an offset, so they need
+/// `--assume-offset` (a log whose header says UTC is read as UTC). Every line is an event, allowed
+/// connections included: they show which process connected where, or which address connected to
+/// this computer, and Windows caps each log at its maximum size (4 MB by default, 32 MB at most)
+/// and keeps one older copy. A line without a valid time stays in the parsed input only.
+pub(super) fn firewall(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Action",
+        "Protocol",
+        "SourceIP",
+        "SourcePort",
+        "DestinationIP",
+        "DestinationPort",
+        "Direction",
+        "ProcessID",
+        "Size",
+        "TcpFlags",
+        "TcpSyn",
+        "TcpAck",
+        "TcpWin",
+        "IcmpType",
+        "IcmpCode",
+        "Info",
+        "Details",
+        "TimeZone",
+        "Line",
+        "LinePart",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+                && value.as_object().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    let action = text(b.value, &["Action"]);
+    let direction = text(b.value, &["Direction"]);
+    // `TCP 192.0.2.8:49182 -> 192.0.2.10:5985`, an IPv6 address in brackets before its port.
+    let endpoint = |address: &str, port: &str| match (address, port) {
+        ("", "") => String::new(),
+        (address, "") => address.to_owned(),
+        (address, port) if address.contains(':') => format!("[{address}]:{port}"),
+        (address, port) => format!("{address}:{port}"),
+    };
+    let source = endpoint(
+        &text(b.value, &["SourceIP"]),
+        &text(b.value, &["SourcePort"]),
+    );
+    let destination = endpoint(
+        &text(b.value, &["DestinationIP"]),
+        &text(b.value, &["DestinationPort"]),
+    );
+    b.path = match (source.is_empty(), destination.is_empty()) {
+        (true, true) => String::new(),
+        _ => format!("{} {source} -> {destination}", text(b.value, &["Protocol"]))
+            .trim()
+            .to_owned(),
+    };
+    // NUL-separated records can have the same timestamp and action. Keep their source
+    // coordinates distinct so sorting never consolidates separate packets.
+    let line = text(b.value, &["Line"]);
+    let part = text(b.value, &["LinePart"]);
+    b.id = if part.is_empty() {
+        format!("Line:{line}:{}", b.source)
+    } else {
+        format!("Line:{line}:Part:{part}:{}", b.source)
+    };
+    let (label, role) = match (
+        action.to_ascii_uppercase().as_str(),
+        direction.to_ascii_uppercase().as_str(),
+    ) {
+        ("ALLOW", "SEND") => (
+            "Windows Firewall allowed outbound connection".to_owned(),
+            "network_connection",
+        ),
+        ("ALLOW", "RECEIVE") => (
+            "Windows Firewall allowed inbound connection".to_owned(),
+            "network_connection",
+        ),
+        ("DROP", "SEND") => (
+            "Windows Firewall dropped outbound packet".to_owned(),
+            "network_block",
+        ),
+        ("DROP", "RECEIVE") => (
+            "Windows Firewall dropped inbound packet".to_owned(),
+            "network_block",
+        ),
+        ("DROP", "FORWARD") => (
+            "Windows Firewall dropped forwarded packet".to_owned(),
+            "network_block",
+        ),
+        ("DROP", _) => (
+            "Windows Firewall dropped packet".to_owned(),
+            "network_block",
+        ),
+        ("INFO-EVENTS-LOST", _) => (
+            "Windows Firewall could not log every event".to_owned(),
+            "observation",
+        ),
+        (other, _) => (
+            format!("Windows Firewall {action} {direction}")
+                .trim()
+                .to_owned(),
+            if matches!(other, "ALLOW" | "OPEN" | "OPEN-INBOUND" | "CLOSE") {
+                "network_connection"
+            } else {
+                "observation"
+            },
+        ),
+    };
+    b.named(&["Time"], &label, role, false);
+}
+
 /// PowerShell transcripts (`parse-file powershell-transcript`): each session's start and end, and
 /// each command at the start time PowerShell wrote for it. The times are the computer's local
 /// time without an offset, so they need `--assume-offset`. A command without a start time (no

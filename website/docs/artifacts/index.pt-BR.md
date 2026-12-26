@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**264 artefatos individuais em 59 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -27,6 +27,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Quais programas e arquivos um usuário abriu, e por quanto tempo os programas ficaram em uso? | [Linha do tempo do Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Um programa transferiu uma grande quantidade de dados? | [SRUM](srum.md) | Telemetria de firewall, proxy, DNS, pacotes ou EDR |
 | Quais sites um usuário visitou, e o que ele baixou? | [Navegadores web](browser.md), [Internet Explorer e Edge legado](webcache.md) | Logs de proxy e DNS, `$MFT` e Diário USN, Defender, SRUM |
+| Quais conexões o firewall permitiu ou bloqueou, de quais endereços e para quais portas? | [Logs do Firewall do Windows](firewall.md) | Eventos 5156 e 5157 do Security, [SRUM](srum.md), [Redes](networks.md), logs de proxy, DNS e dos computadores remotos |
 | O que o `certutil` ou o Windows baixou por URL, e o arquivo ainda está no cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de criação de processos, logs de proxy e DNS, `$MFT` e Diário USN |
 | Com quem um usuário trocou e-mails, e o que estava anexado? | [Outlook](outlook.md) | Logs de servidores e gateways de e-mail, `$MFT` e Diário USN, Defender, LNK e Jump Lists |
 | Quais solicitações web chegaram ao IIS ou foram rejeitadas pelo HTTP.sys? | [Logs W3C do IIS e HTTPERR](../commands/execution.md#parse-file-iis) | Logs de aplicativos web e eventos de criação de processos |

@@ -149,6 +149,7 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | Informasi sistem, program terpasang, AppCompat, riwayat aplikasi | Metadata pemasangan, shutdown, inventaris/aktivitas dan kunci. Array profil/versi asli mempertahankan waktu bertingkat. |
 | Kebijakan audit, keamanan, MuiCache, registry umum | Penulisan terakhir kunci jika ada; nilai/penghitung tanpa waktu tetap dalam masukan asli. |
 | Persistence Hunter | Penulisan kunci dan perubahan terkait. Temuan bukan otomatis instalasi bertanggal atau putusan kompromi. |
+| Log Windows Firewall | Waktu setiap baris, diberi label sesuai tindakan firewall (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) atau, untuk baris `INFO-EVENTS-LOST`, `Windows Firewall could not log every event`, dengan protokol, alamat, dan port sebagai path. Waktunya lokal tanpa offset, sehingga memerlukan `--assume-offset`. Koneksi yang diizinkan tidak menunjukkan bahwa sesinya berhasil. |
 | IIS | Waktu tercatat setiap permintaan yang cocok dengan aturan Sigma, dengan judul aturan sebagai jenis timestamp. Gunakan `--include-iis-requests` untuk menambahkan semua baris dari `IIS-Requests` bersama peringatan. Kecocokan bisa berupa penjajakan atau percobaan yang gagal, jadi periksa status HTTP. |
 | Hayabusa | Waktu peristiwa/alert dengan aturan, tingkat, kanal, ID dan konteks. Aturan serta korelasi berbeda tidak digabung. |
 

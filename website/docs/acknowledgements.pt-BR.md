@@ -95,6 +95,9 @@ cada projeto para conhecer sua licença.
 - Os analisadores de histórico de bash, zsh e fish do **Plaso** e os arquivos de teste deles serviram de referência
   para os históricos de shell, junto com o código-fonte do bash, zsh, fish, ksh93, CPython, libedit e Node.js, que
   os gravam e leem.
+- O analisador do Firewall do Windows do **Plaso** e o log de teste dele serviram de referência para os logs do
+  Firewall do Windows, junto com a documentação da Microsoft sobre os campos do log; o log de teste do plaso está nos
+  testes do Juntei.
 - O esquema do Agendador de Tarefas da Microsoft serviu de referência para os arquivos de tarefas agendadas; o DFIR
   Artifact Museum forneceu arquivos de tarefas públicos do Windows 10 e do Windows Server 2022. O formato de arquivo
   .JOB do [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
