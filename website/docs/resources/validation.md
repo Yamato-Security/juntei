@@ -16,6 +16,32 @@ Apache-2.0 fork of Security Ronin's
 [output documentation](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 defines every executable, device, finding, and summary field.
 
+## BITS jobs
+
+`parse-ese bits` reads `qmgr.db` with
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser)'s ESE reader and decodes the
+job and file records itself; Microsoft does not document them. No public queue was available, so
+the tests use a real Windows 11 queue (build 26300) with 16 jobs made on a lab computer for the
+purpose, sanitized. For those jobs, 568 values compared equal with what Windows reported right
+after BITS loaded the copied queue (`Get-BitsTransfer -AllUsers` and `bitsadmin /info /verbose`):
+names, descriptions, types, states, priorities, owners with their integrity levels, notification
+command lines and flags, the three job times, proxies, ACL flags, errors, retry settings, transfer
+policies, HTTP methods, reply files, and each file's URL, local path, size and bytes transferred.
+An independent Python decoding, reading the rows with Fox-IT's `dissect.esedb`, gave the same 58
+records with all 2,552 values, carved records included. Mandiant's
+[BitsParser](https://github.com/fireeye/BitsParser) read the same names, descriptions, states,
+priorities, owners, notification commands, creation times, paths, URLs and sizes where its layout
+reaches; it does not read upload jobs or upload files, nor the times of a job that holds an error,
+and its `ModifiedTime` is a different time stored in the job, not the modification time Windows
+reports.
+
+A dirty queue made with Windows' own ESE (committed changes, a removal and an open transaction) is
+read with its log replayed as Windows' `esentutl /r` recovers it: the same 15 jobs and 18 files. A
+real dirty copy, not published because its log could not be sanitized, gave the same rows as
+Windows' recovery of it. ANSSI's [bits_parser](https://github.com/ANSSI-FR/bits_parser) reads the
+`qmgr0.dat` and `qmgr1.dat` queues of Windows Vista to 8.1, which Juntei does not read yet: no
+public sample of them was available to validate a reader to the same standard.
+
 ## CryptnetUrlCache
 
 `parse-file cryptnet-url-cache` reads the files itself, following the structures Microsoft

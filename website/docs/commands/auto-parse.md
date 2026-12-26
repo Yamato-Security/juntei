@@ -183,7 +183,7 @@ Collected systems' time-zone configuration is available in the
 
 ## Parsers it runs
 
-[**264 individual artifacts in 59 families**](../overview/supported-evidence.md#individual-artifacts)
+[**265 individual artifacts in 60 families**](../overview/supported-evidence.md#individual-artifacts)
 
 One parser failing does not stop the others. `auto-parse` runs these jobs for every discovered
 computer. Jobs use the same source-grouped commands as manual parsing, such as
@@ -204,6 +204,8 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - Windows Timeline (`ActivitiesCache.db`): activities, pending uploads and recovered deleted rows
 - Web browser history, downloads, cookies and form history (Chromium- and Firefox-based browsers)
 - Internet Explorer and legacy Edge's WebCache: history, downloads, cookies and cache entries
+- BITS jobs (`qmgr.db`): each queued download and upload with its URL, local path, owner, state,
+  errors and notification command line, and earlier records carved from the database
 - Windows Search index: every indexed file, folder, e-mail and web page with its metadata and
   text extract, from `Windows.edb` and from the SQLite databases of Windows 11 22H2 and later, in
   one table
@@ -350,6 +352,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── Registry-Networks.csv
@@ -450,7 +454,7 @@ CSV keeps separate tables because each artifact has different columns:
 | `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open and Save As dialogs, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | CryptoAPI's URL cache (`certutil -urlcache` downloads, CRLs and OCSP responses); network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications |
+| `NetworkActivity` | BITS jobs (queued downloads and uploads); CryptoAPI's URL cache (`certutil -urlcache` downloads, CRLs and OCSP responses); network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications |
 | `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` and `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility, BAM and DAM, FeatureUsage and pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU activity, UserAssist, Windows Timeline (`ActivitiesCache.db`) |
@@ -473,6 +477,7 @@ in `NetworkActivity`, `ProcessExecution` and `SystemInformation`, with a shared
 Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
+`BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,

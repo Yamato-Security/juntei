@@ -1703,6 +1703,7 @@ nav:
       - Communication:
           - Outlook: artifacts/outlook.md
       - Network Activity:
+          - BITS Jobs: artifacts/bits.md
           - CryptnetUrlCache: artifacts/cryptnet-url-cache.md
           - Networks: artifacts/networks.md
       - Lateral Movement:

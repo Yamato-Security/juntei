@@ -4,8 +4,10 @@
 the optional SOFTWARE hive enriches account and Wi-Fi names. The User Access Logging databases of
 Windows Server (`Current.mdb`, `{GUID}.mdb` and `SystemIdentity.mdb`) are ESE databases too, as
 is `WebCacheV01.dat`, where Internet Explorer and legacy Edge keep their history, downloads,
-cookies and cache, and `Windows.edb`, the Windows Search index up to Windows 11 21H2 (the SQLite
-index of 22H2 and later is read by [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+cookies and cache, `Windows.edb`, the Windows Search index up to Windows 11 21H2 (the SQLite
+index of 22H2 and later is read by [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)),
+and `qmgr.db`, the job queue of the Background Intelligent Transfer Service (BITS) in Windows 10 and
+later.
 
 A database copied from a running system is usually dirty: its newest changes are still only in its
 transaction logs. Every `parse-ese` command replays the logs beside a dirty database in memory by
@@ -21,6 +23,7 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
   help            Print this message or the help of the given subcommand(s)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
@@ -30,6 +33,44 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese bits`
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese bits <INPUT> [OPTIONS]
+
+Read the Background Intelligent Transfer Service's job queue: each file of each job with the job's
+owner, state, notification command line, proxy, errors and times, and older records carved from it.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for BITS queue databases (qmgr.db)
+  -f, --file <FILE>      File path to one qmgr.db
+      --no-log-replay    Read a dirty qmgr.db as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese bits -f qmgr.db -o bits.csv
+juntei parse-ese bits -d evidence/ -t jsonl \
+  | jq 'select(.NotifyCommandLine != null) | {JobName, OwnerSID, NotifyCommandLine, Record}'
+```
+
+See [BITS Jobs](../artifacts/bits.md).
 
 ## `parse-ese srum`
 
