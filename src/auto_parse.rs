@@ -77,7 +77,7 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-        "cryptnet-url-cache" | "iis" | "networks" => "NetworkActivity",
+        "cryptnet-url-cache" | "iis" | "networks" | "web-access-logs" => "NetworkActivity",
         // Group Policy pushes settings, tasks and scripts from a domain controller to every
         // computer in scope: like remote access, it is how actions reach other computers.
         "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
@@ -158,6 +158,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "taskcache" => "Registry-TaskCache",
         "usb" => "Registry-USB",
         "ual" => "UAL",
+        "web-access-logs" => "WebAccessLogs",
         "usn-journal" => "UsnJournal",
         "userassist" => "Registry-UserAssist",
         "webcache" => "WebCache",
@@ -892,6 +893,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
                 | "jump-lists"
                 | "outlook"
                 | "ual"
+                | "web-access-logs"
                 | "webcache"
         ) && task.output_type == AutoOutputType::Csv
             && result.status == TaskStatus::Succeeded
@@ -980,7 +982,9 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
                 });
             }
             if result.status == TaskStatus::Succeeded {
-                if matches!(task.artifact, "iis" | "gpo-analysis") && !task.timeline_only {
+                if matches!(task.artifact, "iis" | "gpo-analysis" | "web-access-logs")
+                    && !task.timeline_only
+                {
                     result.output_files = annotated
                         .iter()
                         .map(|f| f.path.to_string_lossy().into_owned())
@@ -1486,8 +1490,8 @@ fn build_tasks(
     // `link/..` to where the link points, as the containment check does, while removing it from
     // the text would name another directory, which can be inside the evidence. `TaskPaths`
     // spells it the same way, so that the parsers' messages show it as `.`.
-    let custom_iis_rules = opts
-        .iis_sigma
+    let custom_web_rules = opts
+        .web_sigma
         .sigma_rules
         .as_deref()
         .map(std::path::absolute)
@@ -1572,10 +1576,24 @@ fn build_tasks(
                         "--code-page".into(),
                         opts.code_page.to_string().into(),
                     ]);
-                    if opts.iis_sigma.sigma {
+                    if opts.web_sigma.sigma {
                         args.push("--sigma".into());
                     }
-                    if let Some(path) = &custom_iis_rules {
+                    if let Some(path) = &custom_web_rules {
+                        args.extend(["--sigma-rules".into(), path.as_os_str().into()]);
+                    }
+                }
+                if artifact == "web-access-logs" {
+                    args.extend([
+                        "--computer".into(),
+                        host.computer.clone().into(),
+                        "--source-prefix".into(),
+                        root.clone().into_os_string(),
+                    ]);
+                    if opts.web_sigma.sigma {
+                        args.push("--sigma".into());
+                    }
+                    if let Some(path) = &custom_web_rules {
                         args.extend(["--sigma-rules".into(), path.as_os_str().into()]);
                     }
                 }
@@ -1666,6 +1684,12 @@ fn build_tasks(
             srum_extra,
         );
         add("iis", &["parse-file", "iis"], OutputShape::Directory, &[]);
+        add(
+            "web-access-logs",
+            &["parse-file", "web-access-logs"],
+            OutputShape::Directory,
+            &[],
+        );
         add("ual", &["parse-ese", "ual"], OutputShape::CsvDirectory, &[]);
         // A domain controller's ntds.dit, with SYSVOL and the transaction logs beside the
         // database in the same collection, and every collected computer of the evidence to
@@ -2105,6 +2129,9 @@ impl InputInventory {
             }
             if crate::iis::is_directory_input(&path) {
                 found.add_size("iis", size);
+            }
+            if crate::web_access_logs::is_directory_input(&path) {
+                found.add_size("web-access-logs", size);
             }
             if crate::group_policy::is_policy_file(&path) {
                 found.add_size("group-policy", size);
@@ -3225,6 +3252,8 @@ mod tests {
         assert_eq!(artifact_filename("pca"), "PCA");
         assert_eq!(artifact_category("cryptnet-url-cache"), "NetworkActivity");
         assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
+        assert_eq!(artifact_category("web-access-logs"), "NetworkActivity");
+        assert_eq!(artifact_filename("web-access-logs"), "WebAccessLogs");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
         assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");

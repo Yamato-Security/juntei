@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+**New Features:**
+
+- Add `parse-file web-access-logs` for the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat: one row per request in the Common and Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed, in the request columns of `parse-file iis`. Times keep the logged UTC offset and are converted to UTC, each server's escapes are decoded, and lines that are not access log lines are kept with the reason in `Problems`. Logs are recognized by their content, so renamed and rotated copies are read and other `.log` files are not. `--sigma` scans the requests with the 21 bundled webserver rules that are not IIS-only (20 detections and a correlation). `auto-parse` saves the requests and alerts under `NetworkActivity`, its `--sigma` scans these logs too, and disk-image staging includes them; `super-timeline` adds the alerts, and every request with the new `--include-web-requests`. (#283) (@YamatoSecurity)
+
 ## 1.5.1 [2026/12/25] - Christmas Release
 
 **Enhancements:**

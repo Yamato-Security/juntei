@@ -67,6 +67,7 @@ mod time_display;
 mod ual;
 mod usn_journal;
 mod util;
+mod web_access_logs;
 mod webcache;
 mod windows_search;
 mod yara_scan;
@@ -306,6 +307,18 @@ fn main() {
             FileCommands::Iis(opts) => {
                 display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 let code = match iis::run(opts) {
+                    Ok(()) => 0,
+                    Err(error) => {
+                        eprintln!("{error:#}");
+                        1
+                    }
+                };
+                print_elapsed(start, opts.common.no_color);
+                code
+            }
+            FileCommands::WebAccessLogs(opts) => {
+                display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                let code = match web_access_logs::run(opts) {
                     Ok(()) => 0,
                     Err(error) => {
                         eprintln!("{error:#}");

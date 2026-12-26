@@ -36,6 +36,7 @@ fn policy() -> Policy {
         collection: false,
         interpreted: false,
         iis_requests: false,
+        web_requests: false,
         diagnostics: true,
         references: Default::default(),
     }
@@ -200,6 +201,45 @@ fn iis_requests_are_opt_in_but_sigma_matches_are_not() {
     assert_eq!(p.events.len(), 1);
     assert_eq!(p.events[0].event.details["TimeRole"], "web_detection");
     assert_eq!(p.counts.iis_requests_omitted, 0);
+}
+
+#[test]
+fn web_access_requests_are_opt_in_but_sigma_matches_are_not() {
+    let request = json!({"Timestamp":DATE,"TimeZoneOffset":"+09:00","SourceFile":"C/nginx/logs/access.log","SourceLine":7,"Server":"Nginx","URIStem":"/shell.php","User":"analyst"});
+    let p = project(&request, &ctx("web-access-logs"), &policy());
+    assert!(p.events.is_empty());
+    assert_eq!(p.counts.web_requests_omitted, 1);
+    assert_eq!(p.counts.iis_requests_omitted, 0);
+    let mut settings = policy();
+    settings.iis_requests = true;
+    assert!(
+        project(&request, &ctx("web-access-logs"), &settings)
+            .events
+            .is_empty()
+    );
+    settings.web_requests = true;
+    let p = project(&request, &ctx("web-access-logs"), &settings);
+    assert_eq!(p.events.len(), 1);
+    let event = &p.events[0].event;
+    assert_eq!(event.details["TimeRole"], "web_request");
+    assert_eq!(event.timestamp_type, "Nginx HTTP request");
+    assert_eq!(event.timestamp, DATE);
+    assert_eq!(event.path, "/shell.php");
+    assert_eq!(event.user, "analyst");
+    let mut alert = request.clone();
+    alert["RuleTitle"] = json!("Windows Webshell Strings");
+    alert["RuleID"] = json!("00000000-0000-0000-0000-000000000002");
+    let p = project(&alert, &ctx("web-access-logs"), &policy());
+    assert_eq!(p.events.len(), 1);
+    assert_eq!(p.events[0].event.details["TimeRole"], "web_detection");
+    assert_eq!(p.events[0].event.timestamp_type, "Windows Webshell Strings");
+    assert_eq!(p.counts.web_requests_omitted, 0);
+    // A line that is not an access log line has no time.
+    let unparsed = json!({"Timestamp":null,"SourceFile":"C/nginx/logs/access.log","SourceLine":8,"Problems":["Not an access log line"]});
+    let p = project(&unparsed, &ctx("web-access-logs"), &policy());
+    assert!(p.events.is_empty());
+    assert_eq!(p.counts.web_requests_omitted, 0);
+    assert_eq!(p.counts.untimed_records, 1);
 }
 
 #[test]

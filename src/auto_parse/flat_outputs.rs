@@ -40,6 +40,8 @@ fn table_name<'a>(artifact: &str, name: &'a str) -> Option<&'a str> {
         ("jump-lists", "CustomDestinations.csv") => Some("CustomDestinations"),
         ("iis", "IIS-Requests.csv") => Some("Requests"),
         ("iis", "IIS-SigmaAlerts.csv") => Some("SigmaAlerts"),
+        ("web-access-logs", "WebAccessLogs-Requests.csv") => Some("Requests"),
+        ("web-access-logs", "WebAccessLogs-SigmaAlerts.csv") => Some("SigmaAlerts"),
         ("browser", "Browser-History.csv") => Some("History"),
         ("browser", "Browser-Downloads.csv") => Some("Downloads"),
         ("browser", "Browser-Cookies.csv") => Some("Cookies"),
@@ -181,6 +183,7 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
                 | "jump-lists"
                 | "outlook"
                 | "ual"
+                | "web-access-logs"
                 | "webcache"
         ) && !stem.starts_with("Registry-")
         {
@@ -244,6 +247,21 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
                         {
                             continue;
                         }
+                        // The same for web-access-logs's JSON tables.
+                        if task.artifact == "web-access-logs"
+                            && path.parent() == Some(category.join(stem).as_path())
+                            && matches!(
+                                path.file_name().and_then(|n| n.to_str()),
+                                Some(
+                                    "WebAccessLogs-Requests.json"
+                                        | "WebAccessLogs-SigmaAlerts.json"
+                                        | "WebAccessLogs-Requests.jsonl"
+                                        | "WebAccessLogs-SigmaAlerts.jsonl"
+                                )
+                            )
+                        {
+                            continue;
+                        }
                         // The same for gpo-analysis's JSON tables.
                         if task.artifact == "gpo-analysis"
                             && path.parent() == Some(category.join(stem).as_path())
@@ -283,6 +301,7 @@ pub(super) fn clear_previous(root: &Path, tasks: &[Task]) -> io::Result<()> {
                                 | "jump-lists"
                                 | "outlook"
                                 | "ual"
+                                | "web-access-logs"
                                 | "webcache"
                         ) && path == category.join(name)
                         {
