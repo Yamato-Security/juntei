@@ -167,7 +167,7 @@ RFC 3339.
 | `ServicePrincipalNames` | `servicePrincipalName`. Qualquer usuário do domínio pode pedir um tíquete de serviço para uma conta de usuário que tenha SPN. |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (`msDS-AllowedToDelegateTo` está definido) e `resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` está definido). |
 | `AllowedToDelegateTo` | Os serviços da delegação restrita, de `msDS-AllowedToDelegateTo`. |
-| `AllowedToActOnBehalfOf` | Delegação restrita baseada em recursos: as entidades de segurança que o descritor de segurança em `msDS-AllowedToActOnBehalfOfOtherIdentity` permite, como `name (SID)`, ou só o SID quando o banco de dados não tem o nome. |
+| `AllowedToActOnBehalfOf` | Candidatos diretos à delegação baseada em recursos em `msDS-AllowedToActOnBehalfOfOtherIdentity`, como `name (SID)` ou SID. O Juntei verifica o direito de acesso de controle e as negações diretas aplicáveis. Grupos e permissões condicionais podem alterar o acesso efetivo. |
 | `Description` | `description`. |
 | `HostName` | O `dNSHostName` de um computador. |
 | `OperatingSystem`, `OperatingSystemVersion` | O `operatingSystem` e o `operatingSystemVersion` de um computador, como o próprio computador os gravou pela última vez. |

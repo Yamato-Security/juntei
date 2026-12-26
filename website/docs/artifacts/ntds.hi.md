@@ -167,7 +167,7 @@ CSV में lists `|` से जोड़ी जाती हैं, और JS
 | `ServicePrincipalNames` | `servicePrincipalName`। SPN वाले user account के लिए कोई भी domain user service ticket माँग सकता है। |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (`msDS-AllowedToDelegateTo` set है) और `resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` set है)। |
 | `AllowedToDelegateTo` | Constrained delegation की services, `msDS-AllowedToDelegateTo` से। |
-| `AllowedToActOnBehalfOf` | Resource-based constrained delegation: वे principals जिन्हें `msDS-AllowedToActOnBehalfOfOtherIdentity` का security descriptor अनुमति देता है, `name (SID)` के रूप में, या केवल SID, जब database में उसका नाम न हो। |
+| `AllowedToActOnBehalfOf` | `msDS-AllowedToActOnBehalfOfOtherIdentity` में संसाधन-आधारित प्रत्यायोजन के प्रत्यक्ष उम्मीदवार `name (SID)` या SID के रूप में दिखते हैं। Juntei नियंत्रण पहुँच अधिकार और लागू प्रत्यक्ष निषेधों की जाँच करता है। समूह सदस्यता और सशर्त अनुमतियों से वास्तविक पहुँच बदल सकती है। |
 | `Description` | `description`। |
 | `HostName` | Computer का `dNSHostName`। |
 | `OperatingSystem`, `OperatingSystemVersion` | Computer का `operatingSystem` और `operatingSystemVersion`, जैसा computer ने उन्हें आख़िरी बार लिखा। |

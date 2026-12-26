@@ -167,7 +167,7 @@ Lists are joined with `|` in CSV and are arrays in JSON and JSONL. Times are UTC
 | `ServicePrincipalNames` | `servicePrincipalName`. A user account with an SPN can be asked for a service ticket by any domain user. |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (`msDS-AllowedToDelegateTo` is set) and `resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` is set). |
 | `AllowedToDelegateTo` | The services of constrained delegation, from `msDS-AllowedToDelegateTo`. |
-| `AllowedToActOnBehalfOf` | Resource-based constrained delegation: the principals that the security descriptor in `msDS-AllowedToActOnBehalfOfOtherIdentity` allows, as `name (SID)`, or the SID alone when the database does not name it. |
+| `AllowedToActOnBehalfOf` | Direct candidates for resource-based delegation in `msDS-AllowedToActOnBehalfOfOtherIdentity`, shown as `name (SID)` or SID. Juntei checks control access and applicable direct denies. Group membership and conditional permissions can change effective access. |
 | `Description` | `description`. |
 | `HostName` | A computer's `dNSHostName`. |
 | `OperatingSystem`, `OperatingSystemVersion` | A computer's `operatingSystem` and `operatingSystemVersion`, as the computer last wrote them. |

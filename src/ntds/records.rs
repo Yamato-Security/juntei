@@ -320,15 +320,14 @@ impl Memberships {
     }
 }
 
-/// The records of every principal, in the database's order.
-pub fn records(dir: &Directory, memberships: &Memberships, source_file: &str) -> Vec<Record> {
-    dir.principals
-        .iter()
-        .map(|p| record(dir, memberships, p, source_file))
-        .collect()
-}
-
-fn record(dir: &Directory, memberships: &Memberships, p: &Principal, source_file: &str) -> Record {
+/// Format one principal at a time so the export never retains a second copy of
+/// every group, member list and account in a large domain.
+pub(super) fn record(
+    dir: &Directory,
+    memberships: &Memberships,
+    p: &Principal,
+    source_file: &str,
+) -> Record {
     let object = dir.object(p.object);
     let kind = p.kind.unwrap_or(Kind::User);
     let sid = object.sid.clone().unwrap_or_default();
@@ -656,7 +655,11 @@ mod tests {
             ),
             (2, 1, 1, 1)
         );
-        let records = records(&dir, &memberships, "Windows/NTDS/ntds.dit");
+        let records: Vec<_> = dir
+            .principals
+            .iter()
+            .map(|p| record(&dir, &memberships, p, "Windows/NTDS/ntds.dit"))
+            .collect();
         let [gmsa, group, alice, web, _] = records.as_slice() else {
             panic!("{records:?}");
         };
@@ -749,7 +752,11 @@ mod tests {
         let mut dir = directory();
         dir.principals[3].rbcd = Some(Rbcd::Unreadable("truncated DACL".into()));
         let memberships = Memberships::new(&dir);
-        let records = records(&dir, &memberships, "ntds.dit");
+        let records: Vec<_> = dir
+            .principals
+            .iter()
+            .map(|p| record(&dir, &memberships, p, "ntds.dit"))
+            .collect();
         assert_eq!(records[3].delegation, ["resource_based"]);
         assert!(records[3].act_on_behalf.is_empty());
         assert_eq!(

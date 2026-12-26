@@ -163,7 +163,7 @@ RFC 3339.
 | `ServicePrincipalNames` | `servicePrincipalName`. Квиток служби для облікового запису користувача з SPN може запросити будь-який користувач домену. |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (задано `msDS-AllowedToDelegateTo`) і `resource_based` (задано `msDS-AllowedToActOnBehalfOfOtherIdentity`). |
 | `AllowedToDelegateTo` | Служби обмеженого делегування з `msDS-AllowedToDelegateTo`. |
-| `AllowedToActOnBehalfOf` | Обмежене делегування на основі ресурсів: суб'єкти безпеки, яким дозволяє дескриптор безпеки в `msDS-AllowedToActOnBehalfOfOtherIdentity`, у вигляді `name (SID)` або лише SID, якщо в базі даних немає імені. |
+| `AllowedToActOnBehalfOf` | Прямі кандидати на делегування на основі ресурсів у `msDS-AllowedToActOnBehalfOfOtherIdentity` у вигляді `name (SID)` або SID. Juntei перевіряє право керування доступом і застосовні прямі заборони. Членство в групах та умовні дозволи можуть змінити фактичний доступ. |
 | `Description` | `description`. |
 | `HostName` | `dNSHostName` комп'ютера. |
 | `OperatingSystem`, `OperatingSystemVersion` | `operatingSystem` і `operatingSystemVersion` комп'ютера в тому вигляді, у якому комп'ютер записав їх востаннє. |

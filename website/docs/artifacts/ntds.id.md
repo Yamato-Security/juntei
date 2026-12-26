@@ -171,7 +171,7 @@ RFC 3339.
 | `ServicePrincipalNames` | `servicePrincipalName`. Setiap pengguna domain dapat meminta tiket layanan untuk akun pengguna yang memiliki SPN. |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (`msDS-AllowedToDelegateTo` ditetapkan), dan `resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` ditetapkan). |
 | `AllowedToDelegateTo` | Layanan untuk constrained delegation, dari `msDS-AllowedToDelegateTo`. |
-| `AllowedToActOnBehalfOf` | Resource-based constrained delegation: principal yang diizinkan oleh security descriptor di `msDS-AllowedToActOnBehalfOfOtherIdentity`, dalam bentuk `name (SID)`, atau SID saja bila database tidak menyebutkan namanya. |
+| `AllowedToActOnBehalfOf` | Kandidat langsung delegasi berbasis sumber daya dalam `msDS-AllowedToActOnBehalfOfOtherIdentity`, sebagai `name (SID)` atau SID. Juntei memeriksa hak akses kontrol dan penolakan langsung yang berlaku. Keanggotaan grup dan izin bersyarat dapat mengubah akses efektif. |
 | `Description` | `description`. |
 | `HostName` | `dNSHostName` milik komputer. |
 | `OperatingSystem`, `OperatingSystemVersion` | `operatingSystem` dan `operatingSystemVersion` milik komputer, sebagaimana terakhir ditulis oleh komputer tersebut. |

@@ -314,10 +314,12 @@ pub fn read(db: Database<'_>) -> Result<Directory, String> {
         }
     }
 
-    // Domain naming contexts. The domain controller's own domain is writable (instanceType 4); a
-    // global catalog also holds read-only partial copies of the forest's other domains.
+    // A full domain replica may itself be read-only on an RODC.
+    let member_base = schema.link_base(MEMBER_LINK.0, MEMBER_LINK.1);
+    let server_base = schema.link_base(SERVER_REFERENCE_LINK.0, SERVER_REFERENCE_LINK.1);
+    let links = db::directory_links(&db, schema, &[member_base, server_base], &mut problems);
     let mut domain_of_nc: HashMap<u32, u32> = HashMap::new();
-    let contexts = domain_contexts(&cross_refs, |dnt| {
+    let contexts = domain_contexts(&cross_refs, &links.full_replicas, |dnt| {
         let object = *dir.by_dnt.get(&dnt)?;
         (!dir.objects[object as usize].phantom).then(|| pending[object as usize].instance_type)
     });
@@ -339,7 +341,7 @@ pub fn read(db: Database<'_>) -> Result<Directory, String> {
     }
     if dir.domains.iter().all(|d| d.partial) {
         problems.push(
-            "No writable domain naming context was found (no crossRef flagged as a domain): GPOs are listed, but scope can't be resolved".into(),
+            "No full domain naming context was identified: GPOs are listed, but scope can't be resolved".into(),
         );
     }
     for (i, p) in pending.iter().enumerate() {
@@ -406,33 +408,25 @@ pub fn read(db: Database<'_>) -> Result<Directory, String> {
 
     // Linked attributes. A removed value (linked value replication keeps it, marked with its
     // deletion time) and a deactivated one are not memberships.
-    let member_base = schema.link_base(MEMBER_LINK.0, MEMBER_LINK.1);
-    let server_base = schema.link_base(SERVER_REFERENCE_LINK.0, SERVER_REFERENCE_LINK.1);
     let mut server_reference: HashMap<u32, u32> = HashMap::new();
-    match db::read_links(&db, &[member_base, server_base], &mut problems) {
-        Some(links) => {
-            for link in links {
-                if !link.active() {
-                    if link.base == member_base {
-                        dir.deactivated_links += 1;
-                    }
-                    continue;
-                }
-                let (Some(&l), Some(&b)) =
-                    (dir.by_dnt.get(&link.link), dir.by_dnt.get(&link.backlink))
-                else {
-                    continue;
-                };
-                if link.base == member_base {
-                    if let Some(p) = dir.principals.get_mut(&b) {
-                        p.member_of.push(l);
-                    }
-                } else {
-                    server_reference.insert(l, b);
-                }
+    for link in links.values {
+        if !link.active() {
+            if link.base == member_base {
+                dir.deactivated_links += 1;
             }
+            continue;
         }
-        None => problems.push("no link_table: group memberships can't be read".into()),
+        let (Some(&l), Some(&b)) = (dir.by_dnt.get(&link.link), dir.by_dnt.get(&link.backlink))
+        else {
+            continue;
+        };
+        if link.base == member_base {
+            if let Some(p) = dir.principals.get_mut(&b) {
+                p.member_of.push(l);
+            }
+        } else {
+            server_reference.insert(l, b);
+        }
     }
 
     // Domain controllers: NTDS Settings → its server (the parent, or the last known parent of a

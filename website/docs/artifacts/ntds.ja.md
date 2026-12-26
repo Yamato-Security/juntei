@@ -111,7 +111,7 @@ CSV ではリストを `|` で連結し、JSON と JSONL では配列にしま�
 | `ServicePrincipalNames` | `servicePrincipalName`。SPN を持つユーザー アカウントについては、どのドメイン ユーザーでもサービス チケットを要求できます。 |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`)、`protocol_transition` (`trusted_to_auth_for_delegation`)、`constrained` (`msDS-AllowedToDelegateTo` が設定されている)、`resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` が設定されている)。 |
 | `AllowedToDelegateTo` | 制約付き委任のサービス。`msDS-AllowedToDelegateTo` から取得します。 |
-| `AllowedToActOnBehalfOf` | リソースベースの制約付き委任。`msDS-AllowedToActOnBehalfOfOtherIdentity` のセキュリティ記述子が許可するプリンシパルを `name (SID)` の形式で示します。データベースに名前がない場合は SID だけを示します。 |
+| `AllowedToActOnBehalfOf` | `msDS-AllowedToActOnBehalfOfOtherIdentity` にあるリソースベースの委任の直接の候補を `name (SID)` または SID で示します。制御アクセス権と直接適用される拒否を確認します。グループ所属や条件付きのアクセス許可によって有効な権限は変わります。 |
 | `Description` | `description`。 |
 | `HostName` | コンピューターの `dNSHostName`。 |
 | `OperatingSystem`、`OperatingSystemVersion` | コンピューターの `operatingSystem` と `operatingSystemVersion`。コンピューターが最後に書き込んだ値です。 |

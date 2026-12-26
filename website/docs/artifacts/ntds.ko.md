@@ -111,7 +111,7 @@ Juntei는 보안 주체마다 레코드를 하나씩, 데이터베이스별로 �
 | `ServicePrincipalNames` | `servicePrincipalName`입니다. SPN이 있는 사용자 계정에 대해서는 모든 도메인 사용자가 서비스 티켓을 요청할 수 있습니다. |
 | `Delegation` | `unconstrained`(`trusted_for_delegation`), `protocol_transition`(`trusted_to_auth_for_delegation`), `constrained`(`msDS-AllowedToDelegateTo`가 설정됨), `resource_based`(`msDS-AllowedToActOnBehalfOfOtherIdentity`가 설정됨)입니다. |
 | `AllowedToDelegateTo` | 제한된 위임의 서비스로, `msDS-AllowedToDelegateTo`에서 가져옵니다. |
-| `AllowedToActOnBehalfOf` | 리소스 기반 제한된 위임입니다. `msDS-AllowedToActOnBehalfOfOtherIdentity`의 보안 설명자가 허용하는 보안 주체를 `name (SID)` 형식으로, 데이터베이스에 이름이 없으면 SID만 표시합니다. |
+| `AllowedToActOnBehalfOf` | `msDS-AllowedToActOnBehalfOfOtherIdentity`에 직접 지정된 리소스 기반 위임 후보를 `name (SID)` 또는 SID로 표시합니다. 제어 액세스 권한과 직접 적용되는 거부 항목을 확인합니다. 그룹 소속과 조건부 권한에 따라 실제 액세스 권한은 달라질 수 있습니다. |
 | `Description` | `description`입니다. |
 | `HostName` | 컴퓨터의 `dNSHostName`입니다. |
 | `OperatingSystem`, `OperatingSystemVersion` | 컴퓨터의 `operatingSystem`과 `operatingSystemVersion`으로, 컴퓨터가 마지막으로 기록한 값입니다. |

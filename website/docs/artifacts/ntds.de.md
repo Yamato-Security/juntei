@@ -169,7 +169,7 @@ Listen werden in CSV mit `|` verbunden und sind in JSON und JSONL Arrays. Zeitpu
 | `ServicePrincipalNames` | `servicePrincipalName`. Für ein Benutzerkonto mit SPN kann jeder Domänenbenutzer ein Dienstticket anfordern. |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (`msDS-AllowedToDelegateTo` ist gesetzt) und `resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` ist gesetzt). |
 | `AllowedToDelegateTo` | Die Dienste der eingeschränkten Delegierung, aus `msDS-AllowedToDelegateTo`. |
-| `AllowedToActOnBehalfOf` | Ressourcenbasierte eingeschränkte Delegierung: die Sicherheitsprinzipale, die die Sicherheitsbeschreibung in `msDS-AllowedToActOnBehalfOfOtherIdentity` zulässt, als `name (SID)`, oder nur die SID, wenn die Datenbank keinen Namen dafür enthält. |
+| `AllowedToActOnBehalfOf` | Direkte Kandidaten für die ressourcenbasierte Delegierung in `msDS-AllowedToActOnBehalfOfOtherIdentity` als `name (SID)` oder SID. Juntei prüft das erweiterte Zugriffsrecht und direkt anwendbare Verweigerungen. Gruppenmitgliedschaften und bedingte Berechtigungen können den effektiven Zugriff ändern. |
 | `Description` | `description`. |
 | `HostName` | Der `dNSHostName` eines Computers. |
 | `OperatingSystem`, `OperatingSystemVersion` | `operatingSystem` und `operatingSystemVersion` eines Computers, wie der Computer sie zuletzt geschrieben hat. |

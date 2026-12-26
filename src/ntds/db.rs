@@ -601,20 +601,24 @@ pub struct CrossRef {
 /// read-only partial copy. `head` gives the instanceType of a DNT's object, `None` for a phantom
 /// or an object that isn't there. Other domainDNS heads (DomainDnsZones, ForestDnsZones) are not
 /// domains.
-pub fn domain_contexts(
-    cross_refs: &[CrossRef],
+pub fn domain_contexts<'a>(
+    cross_refs: &'a [CrossRef],
+    full_replicas: &HashSet<u32>,
     head: impl Fn(u32) -> Option<Option<i64>>,
-) -> Vec<(&CrossRef, bool)> {
+) -> Vec<(&'a CrossRef, bool)> {
     cross_refs
         .iter()
         .filter(|c| c.system_flags & 2 != 0)
-        .filter_map(|c| Some((c, domain_replica(head(c.nc)?)?)))
+        .filter_map(|c| {
+            let read_only = domain_replica(head(c.nc)?)?;
+            Some((c, read_only && !full_replicas.contains(&c.nc)))
+        })
         .collect()
 }
 
 /// How the database holds a domain naming context, from its head's instanceType
 /// ([MS-ADTS] 6.1.1.2.1.1.2.1): `Some(false)` writable (the domain controller's own domain),
-/// `Some(true)` a global catalog's read-only partial replica, `None` not an NC head.
+/// `Some(true)` read-only (full on an RODC or partial on a GC), `None` not an NC head.
 pub fn domain_replica(instance_type: Option<i64>) -> Option<bool> {
     const NC_HEAD: i64 = 1;
     const WRITE: i64 = 4;
@@ -715,9 +719,9 @@ pub fn ntds_sid(bytes: &[u8]) -> Option<String> {
     Some(text)
 }
 
-/// DSTIME (seconds since 1601-01-01 UTC) as RFC 3339 UTC. Zero and negative times are none.
+/// DSTIME (seconds since 1601-01-01 UTC). Reject unset times and years outside RFC 3339.
 pub fn dstime(seconds: i64) -> Option<String> {
-    if seconds <= 0 {
+    if !(1..=265_046_774_399).contains(&seconds) {
         return None;
     }
     let unix = seconds.checked_sub(11_644_473_600)?;
@@ -792,10 +796,41 @@ pub fn link_metadata(data: &[u8]) -> Result<LinkMeta, String> {
     })
 }
 
-/// The values of the linked attributes `bases` (link bases, `linkID / 2`), in key order; `None`
-/// when the database has no `link_table`.
-pub fn read_links(db: &Database, bases: &[u32], problems: &mut Vec<String>) -> Option<Vec<Link>> {
-    let table = db.table("link_table")?;
+#[derive(Default)]
+pub struct DirectoryLinks {
+    pub values: Vec<Link>,
+    pub own_dsa: Option<u32>,
+    pub full_replicas: HashSet<u32>,
+}
+
+impl DirectoryLinks {
+    fn push(&mut self, link: Link, full_base: u32) {
+        if link.base != full_base {
+            self.values.push(link);
+        } else if Some(link.link) == self.own_dsa && link.active() {
+            // MS-ADTS, nTDSDSA object: msDS-hasFullReplicaNCs names the full read-only
+            // replicas of this DC. A neighbor's links tell us nothing about this copy.
+            self.full_replicas.insert(link.backlink);
+        }
+    }
+}
+
+/// Read the requested linked attributes and the local DSA's replica list in one pass.
+pub fn directory_links(
+    db: &Database,
+    schema: &Schema,
+    bases: &[u32],
+    problems: &mut Vec<String>,
+) -> DirectoryLinks {
+    let mut out = DirectoryLinks {
+        own_dsa: own_dsa(db),
+        ..Default::default()
+    };
+    let full_base = schema.link_base("msDS-hasFullReplicaNCs", 2104);
+    let Some(table) = db.table("link_table") else {
+        problems.push("no link_table: group memberships can't be read".into());
+        return out;
+    };
     let c = |n: &str| table.column_index(n);
     let (link, backlink, base, deleted, deactivated, metadata) = (
         c("link_DNT"),
@@ -805,9 +840,16 @@ pub fn read_links(db: &Database, bases: &[u32], problems: &mut Vec<String>) -> O
         c("link_deactivetime"),
         c("link_metadata"),
     );
-    let mut out = Vec::new();
-    let Ok(mut rows) = db.rows(&table.name) else {
-        return Some(out);
+    if link.is_none() || backlink.is_none() || base.is_none() {
+        problems.push("link_table: missing link_DNT, backlink_DNT or link_base column".into());
+        return out;
+    }
+    let mut rows = match db.rows(&table.name) {
+        Ok(rows) => rows,
+        Err(e) => {
+            problems.push(format!("link_table: {e}"));
+            return out;
+        }
     };
     for row in &mut rows {
         let (Some(l), Some(b), Some(k)) = (int(&row, link), int(&row, backlink), int(&row, base))
@@ -815,20 +857,23 @@ pub fn read_links(db: &Database, bases: &[u32], problems: &mut Vec<String>) -> O
             continue;
         };
         let k = k as u32;
-        if !bases.contains(&k) {
+        if k != full_base && !bases.contains(&k) {
             continue;
         }
-        out.push(Link {
-            link: l as u32,
-            backlink: b as u32,
-            base: k,
-            removed: value(&row, deleted).map(|v| first(v).as_i64().unwrap_or(0)),
-            deactivated: value(&row, deactivated).map(|v| first(v).as_i64().unwrap_or(0)),
-            meta: bytes(&row, metadata).map(|m| link_metadata(&m)),
-        });
+        out.push(
+            Link {
+                link: l as u32,
+                backlink: b as u32,
+                base: k,
+                removed: value(&row, deleted).map(|v| first(v).as_i64().unwrap_or(0)),
+                deactivated: value(&row, deactivated).map(|v| first(v).as_i64().unwrap_or(0)),
+                meta: bytes(&row, metadata).map(|m| link_metadata(&m)),
+            },
+            full_base,
+        );
     }
     problems.extend(rows.problems().iter().map(|p| format!("link_table: {p}")));
-    Some(out)
+    out
 }
 
 /// The DNT of the database's own DSA object (its domain controller's NTDS Settings), from
@@ -881,7 +926,7 @@ mod tests {
                 ..CrossRef::default()
             },
         ];
-        let found = domain_contexts(&refs, |dnt| match dnt {
+        let found = domain_contexts(&refs, &HashSet::new(), |dnt| match dnt {
             10 => Some(Some(5)),
             11 => Some(Some(1)),
             12 => Some(Some(5)),
@@ -889,6 +934,39 @@ mod tests {
         });
         let found: Vec<(u32, bool)> = found.iter().map(|(c, p)| (c.nc, *p)).collect();
         assert_eq!(found, [(10, false), (11, true)]);
+
+        // A read-only DC may also be a global catalog. Only its local active
+        // msDS-hasFullReplicaNCs link changes the classification.
+        let mut links = DirectoryLinks {
+            own_dsa: Some(50),
+            ..Default::default()
+        };
+        for (link, backlink, removed, deactivated) in [
+            (50, 10, None, None),
+            (51, 11, None, None),
+            (50, 11, Some(1), None),
+            (50, 11, None, Some(1)),
+        ] {
+            links.push(
+                Link {
+                    link,
+                    backlink,
+                    base: 1052,
+                    removed,
+                    deactivated,
+                    ..Default::default()
+                },
+                1052,
+            );
+        }
+        assert!(links.values.is_empty());
+        let found = domain_contexts(&refs, &links.full_replicas, |dnt| {
+            (dnt != 13).then_some(Some(1))
+        });
+        assert_eq!(
+            found.iter().map(|(c, p)| (c.nc, *p)).collect::<Vec<_>>(),
+            [(10, false), (11, true)]
+        );
     }
 
     fn header_page(state: u32) -> Vec<u8> {
@@ -1015,6 +1093,15 @@ mod tests {
         };
         assert!(!link.active());
         assert!(Link::default().active());
+    }
+
+    #[test]
+    fn directory_times_must_fit_the_exported_date_format() {
+        assert_eq!(
+            dstime(265_046_774_399).as_deref(),
+            Some("9999-12-31T23:59:59Z")
+        );
+        assert_eq!(dstime(265_046_774_400), None);
     }
 
     #[test]

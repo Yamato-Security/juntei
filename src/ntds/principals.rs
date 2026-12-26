@@ -23,7 +23,7 @@ use super::db::{
     self, CrossRef, Datatable, Link, bytes, domain_contexts, int, replication_metadata, text, texts,
 };
 use ese::{Database, Row};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// The attributes read, with the base schema's ATTRTYP as a fallback when the schema doesn't
 /// name them.
@@ -241,7 +241,7 @@ pub struct Object {
 /// `msDS-AllowedToActOnBehalfOfOtherIdentity`, as far as it could be read.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Rbcd {
-    /// The SIDs its DACL allows, in order.
+    /// Direct control-access grants in DACL order. Group membership is not evaluated.
     Allowed(Vec<String>),
     /// Set, but its security descriptor couldn't be read (why).
     Unreadable(String),
@@ -518,8 +518,11 @@ pub fn read(db: &Database<'_>) -> Result<Directory, NotRead> {
         }
     }
 
-    // Domain naming contexts.
-    let contexts = domain_contexts(&cross_refs, |dnt| {
+    // Read linked attributes once. The local DSA's full replica links distinguish an
+    // RODC's own domain from the other domains of a global catalog.
+    let member = schema.link_base(MEMBER_LINK.0, MEMBER_LINK.1);
+    let links = db::directory_links(db, schema, &[member], &mut problems);
+    let contexts = domain_contexts(&cross_refs, &links.full_replicas, |dnt| {
         let object = *dir.by_dnt.get(&dnt)?;
         (!dir.objects[object as usize].phantom).then(|| instance_types[object as usize])
     });
@@ -545,7 +548,8 @@ pub fn read(db: &Database<'_>) -> Result<Directory, NotRead> {
     }
     if dir.domains.iter().all(|d| d.partial) {
         problems.push(
-            "No writable domain naming context was found (no crossRef flagged as a domain): the accounts can't be placed in their domain".into(),
+            "No full domain naming context was identified: the local domain could not be confirmed"
+                .into(),
         );
     }
 
@@ -553,14 +557,11 @@ pub fn read(db: &Database<'_>) -> Result<Directory, NotRead> {
     resolve_rbcd(db, &mut dir, &mut problems);
 
     // Group memberships.
-    let member = schema.link_base(MEMBER_LINK.0, MEMBER_LINK.1);
-    match db::read_links(db, &[member], &mut problems) {
-        Some(links) => dir.members = links,
-        None => problems.push("no link_table: group memberships can't be read".into()),
-    }
+    dir.members = links.values;
 
     // The domain controller: its NTDS Settings' server.
-    dir.dc = db::own_dsa(db)
+    dir.dc = links
+        .own_dsa
         .and_then(|dsa| dir.by_dnt.get(&dsa))
         .and_then(|&dsa| dir.object(dsa).parent)
         .map(|server| dir.object(server).rdn.clone());
@@ -635,18 +636,40 @@ fn principal(
     }
 }
 
-/// The SIDs an `msDS-AllowedToActOnBehalfOfOtherIdentity` security descriptor allows.
+/// Direct candidates from the RBCD DACL. The KDC checks DS control access, not just
+/// the presence of an allow ACE (MS-SFU 3.2.5.2.3 and Samba source4/kdc/pac-glue.c).
+/// No access token is available here to resolve group grants or group denials.
 pub fn rbcd_from(sd: &[u8]) -> Rbcd {
     use crate::security_descriptor::{ParsedAcl, parse};
+    const INHERIT_ONLY: u8 = 0x08;
+    const CONTROL_ACCESS: u32 = 0x100;
+    const GENERIC_ALL: u32 = 0x1000_0000;
     match parse(sd) {
         Ok(parsed) => match parsed.dacl {
-            ParsedAcl::Entries(entries) => Rbcd::Allowed(
-                entries
-                    .into_iter()
-                    .filter(|a| matches!(a.kind, 0 | 5))
-                    .filter_map(|a| a.sid)
-                    .collect(),
-            ),
+            ParsedAcl::Entries(entries) => {
+                let mut allowed = Vec::new();
+                let mut decided = HashSet::new();
+                for ace in entries {
+                    // A GUID-scoped ACE does not grant the general control-access right.
+                    if !matches!(ace.kind, 0 | 1 | 5 | 6)
+                        || ace.flags & INHERIT_ONLY != 0
+                        || ace.object.is_some()
+                        || ace.mask.unwrap_or(0) & (CONTROL_ACCESS | GENERIC_ALL) == 0
+                    {
+                        continue;
+                    }
+                    let Some(sid) = ace.sid else { continue };
+                    let deny = matches!(ace.kind, 1 | 6);
+                    // Access checks stop at the first decision for the requested right.
+                    if deny && sid == "S-1-1-0" {
+                        break;
+                    }
+                    if decided.insert(sid.clone()) && !deny {
+                        allowed.push(sid);
+                    }
+                }
+                Rbcd::Allowed(allowed)
+            }
             ParsedAcl::Absent | ParsedAcl::Null => {
                 Rbcd::Unreadable("the security descriptor has no DACL".into())
             }
@@ -860,6 +883,26 @@ mod tests {
             rbcd_from(&none),
             Rbcd::Unreadable("the security descriptor has no DACL".into())
         );
+    }
+
+    #[test]
+    fn resource_based_delegation_needs_applicable_control_access() {
+        // DACL starts at byte 20. Each ACE below has a SID with one subauthority.
+        let mut sd = descriptor(&[&[11], &[12], &[13], &[14], &[14], &[15], &[15]]);
+        let ace = |i: usize| 28 + 20 * i;
+        sd[ace(0) + 4..ace(0) + 8].copy_from_slice(&0x10u32.to_le_bytes()); // read property
+        sd[ace(1) + 1] = 0x08; // inherit only
+        sd[ace(2) + 4..ace(2) + 8].copy_from_slice(&0x100u32.to_le_bytes()); // control access
+        sd[ace(3)] = 1; // deny 14 before its allow
+        assert_eq!(
+            rbcd_from(&sd),
+            Rbcd::Allowed(vec!["S-1-5-13".into(), "S-1-5-15".into()])
+        );
+        // An Everyone denial before the remaining allow entries also applies.
+        sd[ace(2)] = 1;
+        sd[ace(2) + 15] = 1;
+        sd[ace(2) + 16..ace(2) + 20].fill(0);
+        assert_eq!(rbcd_from(&sd), Rbcd::Allowed(vec![]));
     }
 
     #[test]

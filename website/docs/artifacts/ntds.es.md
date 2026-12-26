@@ -166,7 +166,7 @@ Las listas se unen con `|` en CSV y son matrices en JSON y JSONL. Las horas est�
 | `ServicePrincipalNames` | `servicePrincipalName`. Cualquier usuario del dominio puede pedir un ticket de servicio para una cuenta de usuario con un SPN. |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (`msDS-AllowedToDelegateTo` está establecido) y `resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` está establecido). |
 | `AllowedToDelegateTo` | Los servicios de la delegación restringida, tomados de `msDS-AllowedToDelegateTo`. |
-| `AllowedToActOnBehalfOf` | Delegación restringida basada en recursos: las entidades de seguridad que permite el descriptor de seguridad de `msDS-AllowedToActOnBehalfOfOtherIdentity`, como `name (SID)`, o solo el SID cuando la base de datos no le da nombre. |
+| `AllowedToActOnBehalfOf` | Candidatos directos a la delegación basada en recursos en `msDS-AllowedToActOnBehalfOfOtherIdentity`, como `name (SID)` o SID. Juntei comprueba el derecho de acceso de control y las denegaciones directas aplicables. Los grupos y permisos condicionales pueden cambiar el acceso efectivo. |
 | `Description` | `description`. |
 | `HostName` | El `dNSHostName` de un equipo. |
 | `OperatingSystem`, `OperatingSystemVersion` | Los atributos `operatingSystem` y `operatingSystemVersion` de un equipo, tal como los escribió el equipo por última vez. |

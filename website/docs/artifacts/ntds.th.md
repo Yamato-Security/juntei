@@ -161,7 +161,7 @@ contact และอ็อบเจกต์ `trustedDomain` ไม่ใช่ 
 | `ServicePrincipalNames` | `servicePrincipalName` ผู้ใช้โดเมนทุกคนสามารถขอ service ticket สำหรับบัญชีผู้ใช้ที่มี SPN ได้ |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (มีการตั้งค่า `msDS-AllowedToDelegateTo`) และ `resource_based` (มีการตั้งค่า `msDS-AllowedToActOnBehalfOfOtherIdentity`) |
 | `AllowedToDelegateTo` | บริการของ constrained delegation จาก `msDS-AllowedToDelegateTo` |
-| `AllowedToActOnBehalfOf` | resource-based constrained delegation: principal ที่ตัวบอกความปลอดภัยใน `msDS-AllowedToActOnBehalfOfOtherIdentity` อนุญาต ในรูปแบบ `name (SID)` หรือเป็น SID อย่างเดียวเมื่อฐานข้อมูลไม่มีชื่อของ principal นั้น |
+| `AllowedToActOnBehalfOf` | ผู้ที่อาจได้รับการมอบสิทธิ์ตามทรัพยากรโดยตรงใน `msDS-AllowedToActOnBehalfOfOtherIdentity` แสดงเป็น `name (SID)` หรือ SID โดย Juntei ตรวจสอบสิทธิ์การเข้าถึงเพื่อควบคุมและรายการปฏิเสธโดยตรงที่มีผล สมาชิกภาพกลุ่มและสิทธิ์แบบมีเงื่อนไขอาจเปลี่ยนสิทธิ์ที่ใช้ได้จริง |
 | `Description` | `description` |
 | `HostName` | `dNSHostName` ของคอมพิวเตอร์ |
 | `OperatingSystem`, `OperatingSystemVersion` | `operatingSystem` และ `operatingSystemVersion` ของคอมพิวเตอร์ ตามที่คอมพิวเตอร์เขียนไว้ครั้งล่าสุด |

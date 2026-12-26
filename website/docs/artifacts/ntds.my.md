@@ -173,7 +173,7 @@ UTC ဖြစ်သည်။
 | `ServicePrincipalNames` | `servicePrincipalName`။ SPN ရှိသော user account အတွက် မည်သည့် domain user မဆို service ticket တောင်းနိုင်သည်။ |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`)၊ `protocol_transition` (`trusted_to_auth_for_delegation`)၊ `constrained` (`msDS-AllowedToDelegateTo` ကို သတ်မှတ်ထားသည်) နှင့် `resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` ကို သတ်မှတ်ထားသည်)။ |
 | `AllowedToDelegateTo` | `msDS-AllowedToDelegateTo` မှ constrained delegation ၏ service များ။ |
-| `AllowedToActOnBehalfOf` | Resource-based constrained delegation- `msDS-AllowedToActOnBehalfOfOtherIdentity` ရှိ security descriptor က ခွင့်ပြုထားသော principal များကို `name (SID)` အဖြစ်၊ database တွင် အမည်မရှိလျှင် SID သီးသန့်ဖြင့်။ |
+| `AllowedToActOnBehalfOf` | `msDS-AllowedToActOnBehalfOfOtherIdentity` တွင် ရင်းမြစ်အခြေပြု ကိုယ်စားဆောင်ရွက်ခွင့် တိုက်ရိုက်ရနိုင်သူများကို `name (SID)` သို့မဟုတ် SID ဖြင့် ပြသည်။ Juntei က ထိန်းချုပ်ဝင်ရောက်ခွင့်နှင့် သက်ဆိုင်သော တိုက်ရိုက်ငြင်းပယ်ချက်များကို စစ်ဆေးသည်။ အုပ်စုဝင်ဖြစ်မှုနှင့် အခြေအနေအလိုက် ခွင့်ပြုချက်များကြောင့် အမှန်တကယ် ရရှိသည့်အခွင့်အရေး ကွာခြားနိုင်သည်။ |
 | `Description` | `description`။ |
 | `HostName` | ကွန်ပျူတာ၏ `dNSHostName`။ |
 | `OperatingSystem`, `OperatingSystemVersion` | ကွန်ပျူတာ၏ `operatingSystem` နှင့် `operatingSystemVersion`၊ ကွန်ပျူတာက နောက်ဆုံး ရေးခဲ့သည့်အတိုင်း။ |

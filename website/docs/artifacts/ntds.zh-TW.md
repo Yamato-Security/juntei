@@ -111,7 +111,7 @@ Juntei 會為每個安全性主體寫入一筆記錄，逐一處理各資料庫�
 | `ServicePrincipalNames` | `servicePrincipalName`。對於具有 SPN 的使用者帳戶，任何網域使用者都可以要求其服務票證。 |
 | `Delegation` | `unconstrained`（`trusted_for_delegation`）、`protocol_transition`（`trusted_to_auth_for_delegation`）、`constrained`（已設定 `msDS-AllowedToDelegateTo`）與 `resource_based`（已設定 `msDS-AllowedToActOnBehalfOfOtherIdentity`）。 |
 | `AllowedToDelegateTo` | 限制委派的服務，取自 `msDS-AllowedToDelegateTo`。 |
-| `AllowedToActOnBehalfOf` | 以資源為基礎的限制委派：`msDS-AllowedToActOnBehalfOfOtherIdentity` 中的安全性描述元所允許的安全性主體，以 `name (SID)` 表示；資料庫中沒有其名稱時，只顯示 SID。 |
+| `AllowedToActOnBehalfOf` | `msDS-AllowedToActOnBehalfOfOtherIdentity` 中直接列出的資源型委派候選主體，以 `name (SID)` 或 SID 顯示。Juntei 會檢查控制存取權及直接適用的拒絕項目。群組成員資格和條件式權限可能影響實際存取權。 |
 | `Description` | `description`。 |
 | `HostName` | 電腦的 `dNSHostName`。 |
 | `OperatingSystem`、`OperatingSystemVersion` | 電腦的 `operatingSystem` 與 `operatingSystemVersion`，為該電腦最後一次寫入的值。 |

@@ -284,11 +284,8 @@ fn parse(
         })
         .collect();
     parsed.problems.extend(dir.problems.iter().cloned());
-    for (principal, record) in
-        dir.principals
-            .iter()
-            .zip(records::records(&dir, &memberships, &source.shown))
-    {
+    for principal in &dir.principals {
+        let record = records::record(&dir, &memberships, principal, &source.shown);
         if !*started {
             *started = true;
             *output = start().map_err(Skip::Output)?;

@@ -160,7 +160,7 @@ Problems: 0
 | `ServicePrincipalNames` | `servicePrincipalName`. ويمكن لأي مستخدم في المجال طلب تذكرة خدمة (service ticket) لحساب مستخدم له SPN. |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`)، و`protocol_transition` (`trusted_to_auth_for_delegation`)، و`constrained` (عند ضبط `msDS-AllowedToDelegateTo`)، و`resource_based` (عند ضبط `msDS-AllowedToActOnBehalfOfOtherIdentity`). |
 | `AllowedToDelegateTo` | خدمات التفويض المقيّد (constrained delegation)، من `msDS-AllowedToDelegateTo`. |
-| `AllowedToActOnBehalfOf` | التفويض المقيّد القائم على الموارد (resource-based constrained delegation): الكيانات التي يسمح لها واصف الأمان في `msDS-AllowedToActOnBehalfOfOtherIdentity`، بصيغة `name (SID)`، أو SID وحده عندما لا تحتوي قاعدة البيانات على اسمه. |
+| `AllowedToActOnBehalfOf` | المرشحون المباشرون للتفويض المستند إلى الموارد في `msDS-AllowedToActOnBehalfOfOtherIdentity` بصيغة `name (SID)` أو SID. يفحص Juntei حق الوصول للتحكم وإدخالات الرفض المباشرة المنطبقة. قد تغيّر عضوية المجموعات والأذونات المشروطة الوصول الفعلي. |
 | `Description` | `description`. |
 | `HostName` | السمة `dNSHostName` للكمبيوتر. |
 | `OperatingSystem`، `OperatingSystemVersion` | السمتان `operatingSystem` و`operatingSystemVersion` للكمبيوتر، كما كتبهما الكمبيوتر آخر مرة. |

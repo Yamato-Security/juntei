@@ -167,7 +167,7 @@ Listeler CSV'de `|` ile birleştirilir; JSON ve JSONL'de dizidir. Zamanlar RFC 3
 | `ServicePrincipalNames` | `servicePrincipalName`. SPN'si olan bir kullanıcı hesabı için herhangi bir etki alanı kullanıcısı hizmet bileti isteyebilir. |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (`msDS-AllowedToDelegateTo` ayarlı) ve `resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` ayarlı). |
 | `AllowedToDelegateTo` | `msDS-AllowedToDelegateTo` özniteliğinden, kısıtlı yetki devrinin hizmetleri. |
-| `AllowedToActOnBehalfOf` | Kaynak tabanlı kısıtlı yetki devri: `msDS-AllowedToActOnBehalfOfOtherIdentity` içindeki güvenlik tanımlayıcısının izin verdiği güvenlik sorumluları, `name (SID)` biçiminde; veritabanı adı içermiyorsa yalnızca SID. |
+| `AllowedToActOnBehalfOf` | `msDS-AllowedToActOnBehalfOfOtherIdentity` içindeki doğrudan kaynak tabanlı temsil adayları `name (SID)` veya SID olarak gösterilir. Juntei denetim erişimi hakkını ve geçerli doğrudan retleri kontrol eder. Grup üyeliği ve koşullu izinler etkin erişimi değiştirebilir. |
 | `Description` | `description`. |
 | `HostName` | Bir bilgisayarın `dNSHostName` değeri. |
 | `OperatingSystem`, `OperatingSystemVersion` | Bir bilgisayarın `operatingSystem` ve `operatingSystemVersion` değerleri, bilgisayarın bunları en son yazdığı haliyle. |

@@ -170,7 +170,7 @@ RFC 3339.
 | `ServicePrincipalNames` | `servicePrincipalName`. N'importe quel utilisateur du domaine peut demander un ticket de service pour un compte utilisateur doté d'un SPN. |
 | `Delegation` | `unconstrained` (`trusted_for_delegation`), `protocol_transition` (`trusted_to_auth_for_delegation`), `constrained` (`msDS-AllowedToDelegateTo` est défini) et `resource_based` (`msDS-AllowedToActOnBehalfOfOtherIdentity` est défini). |
 | `AllowedToDelegateTo` | Les services de la délégation contrainte, tirés de `msDS-AllowedToDelegateTo`. |
-| `AllowedToActOnBehalfOf` | Délégation contrainte basée sur les ressources : les principaux de sécurité qu'autorise le descripteur de sécurité de `msDS-AllowedToActOnBehalfOfOtherIdentity`, sous la forme `name (SID)`, ou le SID seul lorsque la base de données ne le nomme pas. |
+| `AllowedToActOnBehalfOf` | Candidats directs à la délégation basée sur les ressources dans `msDS-AllowedToActOnBehalfOfOtherIdentity`, sous la forme `name (SID)` ou SID. Juntei vérifie le droit d’accès de contrôle et les refus directs applicables. Les groupes et les autorisations conditionnelles peuvent modifier l’accès effectif. |
 | `Description` | `description`. |
 | `HostName` | Le `dNSHostName` d'un ordinateur. |
 | `OperatingSystem`, `OperatingSystemVersion` | Les attributs `operatingSystem` et `operatingSystemVersion` d'un ordinateur, tels que l'ordinateur les a écrits pour la dernière fois. |

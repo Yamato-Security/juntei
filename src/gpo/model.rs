@@ -81,7 +81,7 @@ pub struct Principal {
     pub member_of: Vec<u32>,
 }
 
-/// A domain naming context of the database: the domain controller's own (writable), or a
+/// A domain naming context of the database: the domain controller's own (full), or a
 /// global catalog's read-only partial copy of another domain.
 #[derive(Clone, Debug, Default)]
 pub struct Domain {
