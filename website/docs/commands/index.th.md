@@ -28,6 +28,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | คำสั่ง | อาร์ติแฟกต์อินพุต | คู่มือโดยละเอียด |
 |---|---|---|
+| `parse-ese certlog` | ESE `<CA name>.edb` ใน `Windows\System32\CertLog` | [ฐานข้อมูลผู้ออกใบรับรองของ AD CS](../artifacts/certlog.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer และ Edge รุ่นเก่า](../artifacts/webcache.md) |

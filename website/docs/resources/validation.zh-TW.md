@@ -15,6 +15,18 @@ Security Ronin 的
 [輸出文件](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 定義了每一個執行檔、裝置、發現與摘要欄位。
 
+## AD CS 憑證授權單位資料庫 { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` 以 [ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) 的 ESE
+讀取器讀取 CA 資料庫，並以自有的 DER 編碼讀取器解碼憑證。比較的對象是一份獨立的讀取結果：資料列以
+`dissect.database` 的 ESE 讀取器讀取，憑證與 Microsoft 延伸以 Python 的 `cryptography` 套件與 `pyasn1`
+讀取，名稱、代碼與身分註記則依照文件記載的規則推導。在 dissect.database 測試中的 Windows Server 2019 CA
+公開資料庫上，其 11 筆要求的全部 528 個欄位皆一致。另以 Windows 11 本身的 ESE 依相同配置寫入一個合成
+資料庫，並連同其交易記錄檔保留在 dirty 狀態：Juntei 在記憶體中重播後得到的 16 筆記錄，與以
+`esentutl /r` 復原的複本相同，且全部 768 個欄位都與該複本的獨立讀取結果一致（為此讓 dissect.database
+透過 `dissect.util` 的解碼器支援 Windows 11 ESE 的 LZ4 壓縮）。CA 所儲存的序號、雜湊與有效期間，在兩個
+資料庫中都與憑證一致。
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` 會依照 Microsoft 在 `wincrypt.h` 中記載的結構，自行讀取這些檔案。沒有任何

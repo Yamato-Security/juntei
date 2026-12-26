@@ -81,6 +81,13 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   und das activitiescache-Plugin von **dissect.target** dienten als Referenzen für die Datenbank der
   Windows-Zeitachse, mit Plaso und dissect.database als unabhängigen Lesarten; das DFIR Artifact Museum stellte
   seine öffentlichen Testdatenbanken bereit.
+- Das `certlog`-Werkzeug aus **dissect.database** von Fox-IT und die öffentliche Zertifizierungsstellendatenbank von
+  William Billaud in den Tests des Projekts, Microsofts
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) sowie die Leser der
+  Zertifizierungsstellendatenbank von **Velociraptor** und **artemis** dienten als Referenzen für die Datenbanken von
+  AD CS-Zertifizierungsstellen; dissect.database mit dem Python-Paket **cryptography** war die unabhängige Lesart.
+  Die Forschung *Certified Pre-Owned* von SpecterOps beschrieb den Missbrauch von Zertifikatvorlagen, nach dem die
+  Identitätshinweise suchen.
 - Der **CryptnetURLCacheParser** von AbdulRhman Alfaifi und die Microsoft-Dokumentation der URL-Cache-Strukturen in
   `wincrypt.h` dienten als Referenzen für CryptnetUrlCache.
 - Der Fachbeitrag von Andrew Rathbun auf AboutDFIR und sein **PCAParser**, die Forschung von **Sygnia** und die

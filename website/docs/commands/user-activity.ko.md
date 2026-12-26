@@ -6,6 +6,8 @@
 레거시 Edge가 방문 기록, 다운로드, 쿠키, 캐시를 저장하는 `WebCacheV01.dat`와 Windows 11 21H2까지의 Windows Search 색인인
 `Windows.edb`도 마찬가지입니다(22H2 이후의 SQLite 색인은
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)가 읽습니다).
+Active Directory 인증서 서비스(AD CS) 인증 기관의 데이터베이스인 `Windows\System32\CertLog`의
+`<CA name>.edb`도 ESE 데이터베이스입니다.
 
 실행 중인 시스템에서 복사한 데이터베이스는 보통 더티 상태이며, 최신 변경 사항은 아직 트랜잭션 로그에만
 있습니다. 모든 `parse-ese` 명령어는 기본적으로 더티 데이터베이스 옆에 있는 로그를 어떤 파일도 변경하지 않고
@@ -21,6 +23,7 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
@@ -30,6 +33,43 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese certlog` { #parse-ese-certlog }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese certlog <INPUT> [OPTIONS]
+
+Read an Active Directory Certificate Services CA database (<CA name>.edb in Windows\System32\CertLog):
+one record per certificate request, joined with its issued certificate, request attributes and extensions.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CA databases (.edb files in CertLog folders and other .edb files with the CA tables)
+  -f, --file <FILE>      File path to one CA database (<CA name>.edb), whatever its name
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every certificate request to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
+```
+
+[AD CS 인증 기관 데이터베이스](../artifacts/certlog.md)를 참조하십시오.
 
 ## `parse-ese srum` { #parse-ese-srum }
 

@@ -1,6 +1,6 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
-[**264 artefacts répartis en 59 familles**](#individual-artifacts)
+[**265 artefacts répartis en 60 familles**](#individual-artifacts)
 
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
@@ -56,6 +56,7 @@
 | Listes MRU | `parse-registry mru` | Commandes de la boîte de dialogue Exécuter, chemins saisis dans l'Explorateur, recherches dans l'Explorateur, adresses saisies dans Internet Explorer (avec leurs heures), fichiers Paint et WordPad | Seule l'entrée la plus récente de chaque liste est datée, hormis les adresses saisies ; saisi ne signifie pas exécuté |
 | Accès à distance (côté utilisateur) | `parse-registry remote-access` | Ordinateurs auxquels un utilisateur a accédé avec le Bureau à distance, PuTTY et WinSCP, clés d'hôte SSH acceptées, lecteurs mappés et partages | Une cible enregistrée ou saisie n'est pas une connexion réussie ; les clés de liste ont une seule heure pour tous leurs éléments |
 | Programmes installés | `parse-registry installed-programs` | Programmes installés (pour toute la machine et par utilisateur), produits Windows Installer, App Paths, distributions WSL et applications empaquetées | La date d'installation est celle du programme d'installation ; les programmes désinstallés proprement ne laissent aucune entrée |
+| Base de données de l'autorité de certification AD CS | `parse-ese certlog` | Chaque demande de certificat reçue par une AC : qui l'a faite et quand, son issue (certificat délivré ou révoqué, demande refusée), et les noms, usages et SID du certificat ; des notes lorsqu'un certificat désigne une identité autre que celle du demandeur | Une note est une piste, pas un verdict ; les noms ne sont comparés qu'au sein de la base de données ; une base de données « dirty » lue sans ses journaux ne contient pas ses demandes les plus récentes |
 | SAM | `parse-registry sam` | Comptes locaux, indicateurs, RID, métadonnées d'ouverture de session/de mot de passe | Comptes locaux uniquement ; les valeurs de dernière ouverture de session ne constituent pas un historique complet des ouvertures de session |
 | Secrets LSA | `parse-registry lsa-secrets` | Secrets détenus par LSA (ouverture de session automatique, comptes de service, compte d'ordinateur) et date de leur définition ; ouvertures de session de domaine mises en cache utilisées | Noms et heures uniquement, rien n'est déchiffré ; `DefaultPassword` existe même sans ouverture de session automatique |
 | Stratégie d’audit | `parse-registry auditpol` | Événements de sécurité que le système était configuré pour journaliser, et donc événements dont l'absence ne signifie rien | Stratégie en vigueur lors de la dernière écriture de la ruche ; les modifications sont journalisées par l'événement 4719 |
@@ -64,7 +65,7 @@
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
-## 264 artefacts répartis en 59 familles { #individual-artifacts }
+## 265 artefacts répartis en 60 familles { #individual-artifacts }
 
 Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
 

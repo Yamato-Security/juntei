@@ -160,7 +160,7 @@ La configuration du fuseau horaire des systèmes collectés est disponible dans 
 
 ## Parseurs exécutés { #parsers-it-runs }
 
-[**264 artefacts répartis en 59 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefacts répartis en 60 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 L'échec d'un parseur n'arrête pas les autres. `auto-parse` exécute ces tâches pour chaque ordinateur
 découvert. Les tâches utilisent les mêmes commandes regroupées par source que l'analyse manuelle, telles que
@@ -177,6 +177,8 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 - Secteurs de démarrage `$Boot` et descripteurs de sécurité `$Secure:$SDS`
 - SRUM
 - Journalisation des accès utilisateur (UAL)
+- [Base de données de l'autorité de certification AD CS](../artifacts/certlog.md) : chaque demande de certificat
+  d'une AC, avec son certificat et des notes lorsqu'elle désigne une identité autre que celle du demandeur
 - Analyse des stratégies de groupe du `ntds.dit` d'un contrôleur de domaine, avec SYSVOL et chaque ordinateur collecté
 - Chronologie Windows (`ActivitiesCache.db`) : activités, envois en attente et lignes supprimées récupérées
 - Historique, téléchargements, cookies et historique des formulaires des navigateurs web (navigateurs basés sur Chromium et sur Firefox)
@@ -248,6 +250,8 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -414,7 +418,7 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 
 | Catégorie | Artefacts |
 |---|---|
-| `Accounts` | Comptes locaux SAM, noms et horodatages des secrets LSA |
+| `Accounts` | Comptes locaux SAM, noms et horodatages des secrets LSA, demandes de certificat AD CS |
 | `Applications` | Historique des applications (traces d'outils tiers) |
 | `Applications` | Programmes installés |
 | `BrowserActivity` | Historique, téléchargements, cookies et historique des formulaires des navigateurs web, avec les entrées supprimées récupérées ; WebCache d'Internet Explorer et de l'ancien Edge |

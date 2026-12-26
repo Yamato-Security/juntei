@@ -16,6 +16,21 @@ Juntei သည် Security Ronin ၏
 [output စာတမ်း](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 သည် executable၊ device၊ finding နှင့် summary field တိုင်းကို သတ်မှတ်ပါသည်။
 
+## AD CS certification authority ဒေတာဘေ့စ် { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` သည် CA database ကို
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) ၏ ESE reader ဖြင့် ဖတ်ပြီး certificate များကို
+၎င်းတို့၏ DER encoding အတွက် ကိုယ်ပိုင် reader ဖြင့် decode လုပ်ပါသည်။ ၎င်းကို သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုနှင့်
+နှိုင်းယှဉ်ခဲ့ပါသည်- row များအတွက် `dissect.database` ၏ ESE reader၊ certificate များနှင့် Microsoft extension များအတွက်
+Python ၏ `cryptography` package နှင့် `pyasn1`၊ အမည်များ၊ code များနှင့် identity မှတ်ချက်များအတွက် မှတ်တမ်းပြုထားသော
+စည်းမျဉ်းများ။ dissect.database ၏ test များမှ Windows Server 2019 CA ၏ အများသုံး database တွင် ၎င်း၏ request 11 ခု၏
+field 528 ခုလုံး ကိုက်ညီခဲ့ပါသည်။ Windows 11 ကိုယ်ပိုင် ESE ဖြင့် တူညီသော layout အတိုင်း ရေးထားသော synthetic database
+တစ်ခုကို ၎င်း၏ transaction log များနှင့်အတူ dirty အဖြစ် ချန်ထားခဲ့ပါသည်- Juntei ၏ memory ထဲ replay သည်
+`esentutl /r` ဖြင့် recover လုပ်ထားသော ၎င်း၏ မိတ္တူနှင့် တူညီသော record 16 ခုကို ပေးခဲ့ပြီး field 768 ခုလုံးသည်
+ထိုမိတ္တူကို သီးခြားလွတ်လပ်စွာ ဖတ်ရှုမှုနှင့် ကိုက်ညီခဲ့ပါသည် (dissect.database ကို `dissect.util` ၏ decoder ဖြင့်
+Windows 11 ESE ၏ LZ4 compression ကို ဖတ်နိုင်အောင် ပြင်ဆင်ခဲ့ပါသည်)။ CA သိမ်းဆည်းထားသော serial number များ၊ hash
+များနှင့် validity တို့သည် database နှစ်ခုလုံးရှိ certificate များနှင့် ကိုက်ညီခဲ့ပါသည်။
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` သည် Microsoft က `wincrypt.h` တွင် မှတ်တမ်းပြုထားသော structure များအတိုင်း ဖိုင်များကို

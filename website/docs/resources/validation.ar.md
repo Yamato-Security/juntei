@@ -16,6 +16,19 @@
 [توثيق الإخراج](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md) الخاص به
 كل حقل من حقول الملفات التنفيذية والأجهزة والنتائج والملخص.
 
+## قاعدة بيانات المرجع المصدق في AD CS { #ad-cs-certification-authority-database }
+
+يقرأ `parse-ese certlog` قاعدة بيانات المرجع المصدق بقارئ ESE الموجود في
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser)، ويفك ترميز الشهادات بقارئه الخاص لترميز DER.
+وقد قورن بقراءة مستقلة: قارئ ESE في `dissect.database` للصفوف، وحزمة `cryptography` في Python و`pyasn1` للشهادات
+وامتدادات Microsoft، والقواعد الموثقة للأسماء والرموز وملاحظات الهوية. وعلى قاعدة البيانات العامة لمرجع مصدق يعمل
+بنظام Windows Server 2019 من اختبارات dissect.database، تطابقت جميع الحقول الـ 528 لطلباتها الـ 11. وتُركت قاعدة
+بيانات اصطناعية كتبها محرك ESE الخاص بـ Windows 11 نفسه بالبنية ذاتها غير متسقة مع سجلات معاملاتها: فأعطت إعادة
+التشغيل التي يجريها Juntei في الذاكرة السجلات الـ 16 نفسها التي أعطتها نسختها المستعادة بـ `esentutl /r`، وتطابقت
+جميع الحقول الـ 768 مع القراءة المستقلة لتلك النسخة (بعد أن عُلّمت dissect.database ضغط LZ4 الذي يستخدمه ESE في
+Windows 11 بمفكك الترميز في `dissect.util`). وتطابقت الأرقام التسلسلية والتجزئات وفترات الصلاحية التي يخزنها المرجع
+المصدق مع الشهادات في كلتا قاعدتي البيانات.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 يقرأ `parse-file cryptnet-url-cache` الملفات بنفسه، متّبعًا البنى التي توثقها Microsoft في `wincrypt.h`.

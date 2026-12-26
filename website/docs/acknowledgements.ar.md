@@ -78,6 +78,12 @@
   والمكوّن الإضافي activitiescache في **dissect.target** مراجع لقاعدة بيانات المخطط الزمني لـ Windows،
   وقدّم Plaso وdissect.database قراءات مستقلة؛ وأتاح DFIR Artifact Museum قواعد بيانات الاختبار العامة
   الخاصة به.
+- كانت أداة `certlog` في **dissect.database** من Fox-IT وقاعدة بيانات المرجع المصدق العامة من William Billaud في
+  اختباراتها، ووثيقة
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) من Microsoft، وقارئا قاعدة بيانات
+  المرجع المصدق في **Velociraptor** و**artemis** مراجعَ لقواعد بيانات المرجع المصدق في AD CS؛ وقدّمت dissect.database
+  مع حزمة **cryptography** في Python القراءةَ المستقلة. ووصفت أبحاث *Certified Pre-Owned* من SpecterOps إساءة استخدام
+  قوالب الشهادات التي تبحث عنها ملاحظات الهوية.
 - كانت أداة **CryptnetURLCacheParser** من AbdulRhman Alfaifi وتوثيق Microsoft لبنى ذاكرة التخزين المؤقت
   لعناوين URL في `wincrypt.h` مراجعَ لـ CryptnetUrlCache.
 - كانت مقالة Andrew Rathbun على AboutDFIR وأداته **PCAParser**، وأبحاث **Sygnia**، ومحللات PCA في

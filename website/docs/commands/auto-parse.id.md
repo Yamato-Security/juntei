@@ -160,7 +160,7 @@ Konfigurasi zona waktu sistem yang dikumpulkan tersedia di hasil
 
 ## Parser yang dijalankannya { #parsers-it-runs }
 
-[**264 artefak dalam 59 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefak dalam 60 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Kegagalan satu parser tidak menghentikan parser lainnya. `auto-parse` menjalankan tugas-tugas ini untuk setiap komputer
 yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasarkan sumber yang sama seperti penguraian manual, seperti
@@ -177,6 +177,8 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - Sektor boot `$Boot` dan deskriptor keamanan `$Secure:$SDS`
 - SRUM
 - Pencatatan Akses Pengguna (UAL)
+- [Database Otoritas Sertifikasi AD CS](../artifacts/certlog.md): setiap permintaan sertifikat ke
+  sebuah CA, beserta sertifikatnya dan keterangan bila permintaan itu menyebut identitas selain pemohon
 - Analisis Kebijakan Grup atas `ntds.dit` milik domain controller, bersama SYSVOL dan setiap komputer yang dikumpulkan
 - Linimasa Windows (`ActivitiesCache.db`): aktivitas, unggahan tertunda, dan baris terhapus yang dipulihkan
 - Riwayat, unduhan, cookie, dan riwayat formulir browser web (browser berbasis Chromium dan Firefox)
@@ -248,6 +250,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -414,7 +418,7 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 
 | Kategori | Artefak |
 |---|---|
-| `Accounts` | Akun lokal SAM, nama dan waktu LSA secrets |
+| `Accounts` | Akun lokal SAM, nama dan waktu LSA secrets, permintaan sertifikat AD CS |
 | `Applications` | Riwayat aplikasi (jejak alat pihak ketiga) |
 | `Applications` | Program terinstal |
 | `BrowserActivity` | Riwayat, unduhan, cookie, dan riwayat formulir browser web, termasuk entri terhapus yang dipulihkan; WebCache milik Internet Explorer dan Edge lama |

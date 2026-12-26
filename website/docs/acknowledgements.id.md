@@ -80,6 +80,11 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
   Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
   publiknya.
+- Alat `certlog` **dissect.database** dari Fox-IT dan database CA publik karya William Billaud dalam pengujiannya,
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) dari Microsoft, serta pembaca database CA
+  milik **Velociraptor** dan **artemis** menjadi referensi untuk database otoritas sertifikasi AD CS;
+  dissect.database bersama paket **cryptography** Python menjadi pembacaan independen. Riset *Certified Pre-Owned*
+  dari SpecterOps menjelaskan penyalahgunaan templat sertifikat yang dicari oleh keterangan identitas.
 - **CryptnetURLCacheParser** milik AbdulRhman Alfaifi dan dokumentasi Microsoft tentang struktur cache URL
   `wincrypt.h` menjadi referensi untuk CryptnetUrlCache.
 - Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik

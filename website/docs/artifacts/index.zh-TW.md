@@ -1,6 +1,6 @@
 # 跡證指南 { #artifact-guide }
 
-[**59 類，共 264 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**60 類，共 265 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程、資源用量統計與資安產品中
 保留彼此重疊的痕跡。Juntei 會解析這些來源，但每個來源代表什麼意義，仍須由調查人員判讀。
@@ -39,6 +39,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | Defender 掃描了哪些程式，又回報了哪些命令列與檔案？ | [Defender 防護記錄檔](defender-logs.md) | [Defender 偵測歷程記錄](defender-history.md)、[Prefetch](prefetch.md)、事件記錄 |
 | Defender 移除了什麼？ | [Defender 隔離資料](defender-quarantine.md) | 事件記錄、`$MFT`、USN Journal |
 | 是否新增或變更了本機帳戶？ | [SAM](sam.md) | Security 事件記錄與登錄交易歷程 |
+| 誰從 CA 取得了憑證，憑證又是以哪個身分核發的？能否用它以他人身分登入？ | [AD CS 憑證授權單位資料庫](certlog.md) | 網域控制站的 Security 事件記錄（含憑證欄位的事件 4768）、CA 稽核事件、[UAL](ual.md) |
 
 ## 先讀警告，再看欄位 { #read-warnings-before-fields }
 

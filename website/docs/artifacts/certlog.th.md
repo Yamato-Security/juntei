@@ -1,0 +1,227 @@
+# ฐานข้อมูลผู้ออกใบรับรองของ AD CS { #ad-cs-certification-authority-database }
+
+## สิ่งที่ฐานข้อมูลบันทึกไว้ { #what-the-database-records }
+
+ผู้ออกใบรับรอง (certification authority หรือ CA) ของ Active Directory Certificate Services (AD CS) เก็บคำขอใบรับรอง
+ทุกรายการที่ได้รับไว้ในฐานข้อมูล ESE ซึ่งตั้งชื่อตาม CA ตารางสี่ตารางในฐานข้อมูลนี้บอกว่าใครขอใบรับรองใด และคำขอนั้น
+ลงเอยอย่างไร:
+
+- `Requests`: หนึ่งแถวต่อหนึ่งคำขอ ประกอบด้วยบัญชีที่จะได้รับใบรับรอง (`$RequesterName`) บัญชีที่ส่งคำขอ
+  (`$CallerName`) เวลาที่ CA ได้รับคำขอและเวลาที่พิจารณาเสร็จ ผลการพิจารณา (disposition) ได้แก่ ออกให้แล้ว รอดำเนินการ
+  ถูกปฏิเสธ ล้มเหลว หรือถูกเพิกถอน รหัสสถานะและข้อความ ตลอดจนเวลาและเหตุผลของการเพิกถอน
+- `Certificates`: ใบรับรองที่ออกให้ และสำเนาฟิลด์ของใบรับรองที่ CA เก็บไว้ (หมายเลขซีเรียล ช่วงเวลาที่ใช้ได้ subject
+  แม่แบบ ความยาวคีย์ และแฮช SHA-1)
+- `RequestAttributes`: คู่ชื่อกับค่าที่มาพร้อมกับคำขอ เช่น แม่แบบ คอมพิวเตอร์ที่ส่งคำขอ และแอตทริบิวต์ `SAN`
+- `CertificateExtensions`: ส่วนขยายของใบรับรอง หรือของคำขอที่ไม่ได้รับใบรับรอง พร้อมผู้ที่เพิ่มส่วนขยายแต่ละรายการ
+  (คำขอ โมดูลนโยบาย หรือผู้ดูแลระบบ)
+
+Juntei เขียนหนึ่งเรคคอร์ดต่อหนึ่งคำขอ โดยรวมข้อมูลจากอีกสามตารางเข้าด้วยกัน และถอดรหัสใบรับรองที่ออกให้เพื่ออ่าน
+หมายเลขซีเรียล ช่วงเวลาที่ใช้ได้ subject และผู้ออก ชื่อทางเลือกของ subject (subject alternative name หรือ SAN เช่น UPN
+ชื่อ DNS ที่อยู่อีเมล URL และอื่น ๆ) การใช้คีย์แบบขยาย (enhanced key usage) และนโยบายแอปพลิเคชัน แม่แบบ และส่วนขยาย
+SID (`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2) Juntei บันทึกหมายเหตุเมื่อคำขอหรือใบรับรองระบุตัวตนอื่นที่
+ไม่ใช่ผู้ขอ และระบุว่าใบรับรองใช้ยืนยันตัวตนของไคลเอนต์ได้หรือไม่ การใช้แม่แบบใบรับรองในทางที่ผิด เช่น ESC1
+จะปรากฏในลักษณะนี้ คือผู้ใช้ขอใบรับรองในนามของผู้ดูแลระบบโดเมน แล้วใช้ใบรับรองนั้นเข้าสู่ระบบในฐานะผู้ดูแลระบบคนนั้น
+
+<span class="evidence-strength">ข้อสรุปที่ดีที่สุด:</span> CA ได้รับคำขอจากบัญชีผู้ขอ ณ เวลาที่บันทึกไว้ และออกใบรับรอง
+ปฏิเสธ หรือดำเนินการไม่สำเร็จตามที่บันทึกไว้ ใบรับรองที่ออกให้ระบุตัวตนตามที่บันทึกไว้ และใช้ได้ตามวัตถุประสงค์ที่บันทึกไว้
+
+## ตำแหน่งและการเก็บรวบรวม { #location-and-collection }
+
+```text
+C:\Windows\System32\CertLog\<CA name>.edb
+C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
+```
+
+ค่ารีจิสทรี `DBDirectory` และ `DBLogDirectory` ภายใต้
+`HKLM\SYSTEM\CurrentControlSet\Services\CertSvc\Configuration` สามารถย้ายฐานข้อมูลและบันทึกธุรกรรมไปไว้ในโฟลเดอร์อื่นได้
+บริการ Certificate Services เปิดฐานข้อมูลค้างไว้ตลอดเวลาที่ทำงาน ให้เก็บรวบรวมโฟลเดอร์ `CertLog` ทั้งโฟลเดอร์ด้วยเครื่องมือ
+เก็บรวบรวมทางนิติวิทยาศาสตร์หรือจาก Volume Shadow Copy หรือใช้ข้อมูลสำรองที่สร้างด้วย `certutil -backupDB` ซึ่งมีทั้ง
+ฐานข้อมูลและบันทึกธุรกรรม
+
+!!! warning "ฐานข้อมูลที่อยู่ในสถานะ dirty"
+    ฐานข้อมูลที่คัดลอกจาก CA ที่กำลังทำงานมักอยู่ในสถานะ dirty คำขอและการเปลี่ยนแปลงล่าสุดอาจยังมีอยู่เฉพาะใน
+    บันทึกธุรกรรม Juntei จะเล่นซ้ำบันทึกที่อยู่ข้างฐานข้อมูลในหน่วยความจำโดยไม่เปลี่ยนแปลงไฟล์ใด ๆ และแจ้งว่าได้เล่นซ้ำแล้ว
+    ส่วน `--no-log-replay` จะอ่านฐานข้อมูลตามที่เก็บรวบรวมมา ดู
+    [การเล่นซ้ำล็อก ESE](../commands/ese-recover.md)
+
+เมื่อใช้ `-d` Juntei จะอ่านไฟล์ `.edb` ทุกไฟล์ในโฟลเดอร์ชื่อ `CertLog` และไฟล์ `.edb` อื่นทุกไฟล์ที่แค็ตตาล็อกมีตาราง
+`Requests` ของ CA (ฐานข้อมูลที่ถูกย้ายหรือข้อมูลสำรอง) ส่วน `auto-parse` และการเตรียมไฟล์จากอิมเมจดิสก์จะค้นหาเฉพาะใน
+โฟลเดอร์ `CertLog` และบันทึกธุรกรรมต้องอยู่ข้างฐานข้อมูล
+
+## ข้อควรระวังสำหรับนักวิเคราะห์ { #analyst-cautions }
+
+- **หมายเหตุเป็นเพียงเบาะแส ไม่ใช่ข้อสรุป** ใบรับรองของเว็บเซิร์ฟเวอร์ระบุชื่อโฮสต์ ตัวแทนการลงทะเบียน (enrollment
+  agent) ขอใบรับรองแทนผู้ใช้คนอื่น และบัญชีที่ถูกเปลี่ยนชื่อยังคงมีใบรับรองเดิม ให้อ่านแม่แบบ ผู้ส่งคำขอ และแอตทริบิวต์
+  ของคำขอก่อนตัดสิน
+- **ผู้ขอและผู้ส่งคำขอ** `Requester` คือบัญชีที่จะได้รับใบรับรอง ส่วน `Caller` คือบัญชีที่ส่งคำขอ ทั้งสองจะต่างกันเมื่อ
+  ตัวแทนการลงทะเบียนลงทะเบียนในนามของผู้ใช้คนอื่น (ESC3 ใช้จุดนี้ในทางที่ผิด)
+- **`UPN` เป็นข้อมูลของ CA ไม่ใช่ของใบรับรอง** ในฐานข้อมูลที่ทดสอบ `$UPN` เก็บ UPN ของผู้ขอใน Active Directory
+  เมื่อแม่แบบสร้าง subject จาก Active Directory และจะว่างเมื่อผู้ลงทะเบียนระบุ subject เอง MS-CSRA ของ Microsoft
+  อธิบายว่าค่านี้คือ UPN ของชื่อทางเลือกของ subject Juntei ถือว่า SAN UPN ที่เท่ากับค่านี้เป็นของผู้ขอเอง ดังนั้นบัญชีที่
+  UPN ถูกเปลี่ยนใน Active Directory ก่อนลงทะเบียน (ESC9 และ ESC10) จะไม่ได้รับหมายเหตุ
+- **SID ถูกเปรียบเทียบภายในฐานข้อมูล** SID จะจับคู่กับบัญชีได้ผ่านใบรับรองของบัญชีนั้นเองในฐานข้อมูลเดียวกันเท่านั้น
+  หากไม่มีใบรับรองดังกล่าว จะรู้จักได้เพียงบัญชี Administrator ในตัวของโดเมน (RID 500)
+- **คำขอที่ถูกปฏิเสธหรือล้มเหลวแสดงสิ่งที่ถูกขอ** ชื่อและวัตถุประสงค์ของคำขอนั้นมาจากแถวของคำขอใน
+  `CertificateExtensions` (`ExtensionSource` เป็น `CertificateExtensions`) ไม่ได้มาจากใบรับรอง
+- **นาฬิกาของ CA** `SubmittedTime`, `ResolvedTime` และ `RevokedTime` เป็นเวลาของ CA แบบ UTC
+  `NotBefore` มักเร็วกว่าเวลาส่งคำขอ 10 นาที เพื่อเผื่อความคลาดเคลื่อนของนาฬิกา
+  `RevocationEffectiveTime` เป็นค่าที่ผู้ดูแลระบบผู้เพิกถอนใบรับรองเลือกเอง และกำหนดเป็นเวลาในอดีตได้
+- **ถูกเพิกถอนไม่ได้แปลว่าใช้ไม่ได้** ใบรับรองที่ถูกเพิกถอนยังใช้งานได้จนกว่า domain controller จะเห็น CRL
+  ที่มีใบรับรองนั้นอยู่ในรายการ
+- **ช่องว่างไม่ใช่หลักฐานของการลบ** ผู้ดูแลระบบลบแถวได้ (`certutil -deleterow`) แต่ ESE ก็อาจข้าม `RequestID`
+  หลังจาก CA รีสตาร์ทได้เช่นกัน ฐานข้อมูลทดสอบสังเคราะห์ของ Juntei ซึ่งเขียนด้วย ESE ของ Windows เอง ก็มีช่องว่าง
+  ลักษณะนี้
+
+## วิเคราะห์ด้วย Juntei { #parse-with-juntei }
+
+```text
+Usage: juntei parse-ese certlog <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Recursively find CA databases (.edb in CertLog folders, or with the CA tables)
+  -f, --file <FILE>      Parse one CA database, whatever its name
+      --no-log-replay    Read a dirty database as it is
+
+Output:
+  -o, --output <FILE>       Save records
+  -t, --output-type <TYPE>  csv, json, or jsonl
+  -C, --clobber             Overwrite an existing output
+```
+
+```bash
+juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
+  | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
+```
+
+CSV เป็นรูปแบบไฟล์เริ่มต้น เมื่อใช้ `-t json` หรือ `-t jsonl` โดยไม่มี `-o` เรคคอร์ดจะถูกเขียนไปยัง stdout
+ในกรณีอื่นที่ไม่มี `-o` จะแสดงเพียงสรุป ได้แก่ จำนวนคำขอแยกตามผลการพิจารณา จำนวนใบรับรองที่ถอดรหัสได้ คำขอที่มี
+หมายเหตุเกี่ยวกับตัวตน และคำขอที่ใบรับรองใช้ยืนยันตัวตนของไคลเอนต์ในนามตัวตนอื่นได้ เพิ่ม `-C` เพื่อเขียนทับเอาต์พุต
+ที่มีอยู่ เอาต์พุตจะไม่ถูกเขียนทับไฟล์อินพุตใด ๆ เลย แม้จะใช้ `-C`
+
+เรคคอร์ดเรียงทีละฐานข้อมูลตามลำดับพาธ แล้วเรียงตาม `RequestID` แถวใบรับรองที่ไม่มีแถวคำขอจะกลายเป็นเรคคอร์ดของ
+ตัวเอง พร้อมหมายเหตุใน `Problems` ความเสียหายไม่ทำให้การทำงานหยุดลง เพจที่อ่านไม่ได้ ตารางที่หายไป หรือใบรับรองที่
+ถอดรหัสไม่ได้ จะยังคงได้ส่วนที่อ่านได้ และ `Problems` หรือข้อความที่แสดงจะบอกว่ามีอะไรผิดปกติ Juntei ไม่อ่านตาราง `CRLs`
+
+## ฟิลด์เอาต์พุต { #output-fields }
+
+| ฟิลด์ | การตีความ |
+|---|---|
+| `SubmittedTime` | เวลาที่ CA ได้รับคำขอ (`SubmittedWhen`, UTC) |
+| `ResolvedTime` | เวลาที่ CA ออกใบรับรอง ปฏิเสธ หรือดำเนินการไม่สำเร็จ (`ResolvedWhen`, UTC) สำหรับคำขอที่ออกให้จากคิวรอดำเนินการ คือเวลาที่ออกใบรับรอง |
+| `RevokedTime` | เวลาที่บันทึกการเพิกถอน (`RevokedWhen`, UTC) |
+| `RevocationEffectiveTime` | เวลาที่การเพิกถอนเริ่มมีผล (`RevokedEffectiveWhen`, UTC) ตามที่ผู้ดูแลระบบกำหนด |
+| `RequestID` | หมายเลขของคำขอในฐานข้อมูล |
+| `Disposition`, `DispositionValue` | ผลการพิจารณาคำขอ และตัวเลขที่จัดเก็บไว้ (ดู [ผลการพิจารณาคำขอ](#dispositions)) |
+| `Requester` | บัญชีที่จะได้รับใบรับรองตามคำขอ (`DOMAIN\user` โดยบัญชีคอมพิวเตอร์ลงท้ายด้วย `$`) |
+| `Caller` | บัญชีที่ส่งคำขอ |
+| `RequestMachine` | ชื่อ DNS ของคอมพิวเตอร์ที่ส่งคำขอจากแอตทริบิวต์ `rmd` หรือชื่อของคอมพิวเตอร์จาก `ccm` |
+| `Template` | ชื่อแม่แบบ ได้แก่ แอตทริบิวต์ `CertificateTemplate` ส่วนขยายชื่อแม่แบบของใบรับรอง หรือ `$CertificateTemplate` ของ CA เมื่อค่านั้นเป็นชื่อ |
+| `TemplateOID` | object identifier ของแม่แบบ สำหรับแม่แบบเวอร์ชัน 2 ขึ้นไป |
+| `SubjectDN` | subject ของใบรับรองตามที่ CA บันทึกไว้ หรือตามที่อยู่ในใบรับรอง |
+| `RequestSubjectDN` | subject ที่คำขอระบุมา |
+| `UPN` | `$UPN` ของ CA (ดูข้อควรระวังด้านบน) |
+| `SanUPN`, `SanDNS`, `SanEmail`, `SanURL` | ชื่อทางเลือกของ subject ชนิดเหล่านี้ |
+| `SanSID` | SID ใน SAN URL ที่อยู่ในรูปแบบ strong mapping `tag:microsoft.com,2022-09-14:sid:<SID>` |
+| `SanOther` | ชื่อทางเลือกของ subject ชนิดอื่น ได้แก่ `GUID={…}` (GUID ของอ็อบเจ็กต์ไดเรกทอรีของคอมพิวเตอร์), `IP=`, `DirName=`, `RID=` และ `<OID>=#<hex>` สำหรับชื่อชนิดอื่น |
+| `ExtensionSID` | SID ในส่วนขยาย SID ซึ่ง Windows ใช้สำหรับการแมปใบรับรองแบบเข้มงวด (strong certificate mapping) |
+| `ExtensionSource` | แหล่งที่อ่านชื่อ วัตถุประสงค์ และ SID ได้แก่ `Certificate` หรือ `CertificateExtensions` สำหรับคำขอที่ไม่มีใบรับรอง |
+| `RequestedSAN` | แอตทริบิวต์ `SAN` ของคำขอตามที่ผู้ขอส่งมา (`upn=…&dns=…`) CA จะใช้ค่านี้เฉพาะเมื่อตั้งค่า `EDITF_ATTRIBUTESUBJECTALTNAME2` ไว้ (ESC6) |
+| `EnhancedKeyUsage`, `ApplicationPolicies` | วัตถุประสงค์ในส่วนขยายทั้งสอง แสดงตามชื่อ (object identifier ที่ไม่มีชื่อจะคงไว้ตามเดิม) |
+| `ClientAuthentication` | วัตถุประสงค์ที่ทำให้ใบรับรองใช้ยืนยันตัวตนของไคลเอนต์ได้ ได้แก่ `Client Authentication`, `Smart Card Logon`, `PKINIT Client Authentication` หรือ `Any Purpose` หรือ `No EKU (any purpose)` สำหรับใบรับรองที่ไม่มีส่วนขยายทั้งสอง ว่างเปล่าเมื่อไม่ได้ถอดรหัสใบรับรอง |
+| `IdentityNotes` | กรณีที่คำขอหรือใบรับรองระบุตัวตนอื่น (ดู [หมายเหตุเกี่ยวกับตัวตน](#identity-notes)) |
+| `SerialNumber` | หมายเลขซีเรียลของใบรับรอง เป็นเลขฐานสิบหกตัวพิมพ์เล็ก |
+| `NotBefore`, `NotAfter` | ช่วงเวลาที่ใบรับรองใช้ได้ (UTC เป็นวินาทีเต็ม) |
+| `CertificateHash` | แฮช SHA-1 (thumbprint) ของใบรับรอง |
+| `KeyAlgorithm`, `KeyLength` | อัลกอริทึมของคีย์สาธารณะ และความยาวคีย์เป็นบิต |
+| `IssuerDN` | ผู้ออก (issuer) ของใบรับรอง |
+| `RequestType`, `RequestTypeValue` | รูปแบบของคำขอและช่องทางที่คำขอมาถึง (`PKCS10, Full Response`) และตัวเลขที่จัดเก็บไว้ |
+| `RequestFlags`, `RequestFlagsValue` | แฟล็กของคำขอตามชื่อ (`Force UTF-8`, `Enroll on behalf of`, `Renewal`, `Publish error` และอื่น ๆ) และตัวเลขที่จัดเก็บไว้ |
+| `StatusCode`, `Status` | ผลลัพธ์ในรูป HRESULT และชื่อของผลลัพธ์นั้น (`CERTSRV_E_TEMPLATE_DENIED`) |
+| `DispositionMessage` | ข้อความของ CA เช่น `Denied by Policy Module` พร้อมเหตุผล หรือ `Resubmitted by DOMAIN\admin` |
+| `RevocationReason`, `RevocationReasonValue` | เหตุผลที่ใบรับรองถูกเพิกถอน (`Key compromise`, `Superseded`, `Certificate hold` และอื่น ๆ) และตัวเลขที่จัดเก็บไว้ ว่างเปล่าหากใบรับรองไม่ได้ถูกเพิกถอน |
+| `RequestAttributes` | แอตทริบิวต์ทุกรายการของคำขอในรูป `name=value` |
+| `Extensions` | ทุกแถวของ `CertificateExtensions` สำหรับคำขอนั้น ได้แก่ object identifier ชื่อ ผู้ที่เพิ่ม และเป็น critical หรือถูกปิดใช้งานหรือไม่ |
+| `SourceFile` | ฐานข้อมูล เป็นพาธสัมพัทธ์จากไดเรกทอรีอินพุต |
+| `Problems` | สิ่งที่อ่านไม่ได้ และคอลัมน์ของ CA ที่ไม่ตรงกับใบรับรอง ห้ามซ่อนไว้ |
+
+JSON และ JSONL มีฟิลด์เดียวกันตามลำดับเดียวกัน โดยตัวเลขยังคงเป็นตัวเลข รายการเป็นอาร์เรย์ และค่าว่างเป็น `null`
+ใน CSV รายการแต่ละรายการคั่นด้วย `|`
+
+## ผลการพิจารณาคำขอ { #dispositions }
+
+| ค่า | `Disposition` | ความหมาย |
+|---:|---|---|
+| 8 | `Active` | กำลังดำเนินการ |
+| 9 | `Pending` | รอให้ผู้จัดการใบรับรอง (certificate manager) ออกใบรับรองหรือปฏิเสธ |
+| 12 | `Foreign certificate` | ใบรับรองที่นำเข้าจาก CA อื่น |
+| 15 | `CA certificate` | ใบรับรองของ CA เอง |
+| 16 | `CA certificate chain` | ใบรับรองในห่วงโซ่ของ CA |
+| 17 | `KRA certificate` | ใบรับรองของตัวแทนการกู้คืนคีย์ (key recovery agent) |
+| 20 | `Issued` | ออกให้แล้ว |
+| 21 | `Revoked` | ออกให้แล้ว จากนั้นถูกเพิกถอน |
+| 30 | `Failed` | CA ดำเนินการกับคำขอไม่ได้ เช่น คำขอที่ไม่ได้ระบุแม่แบบ |
+| 31 | `Denied` | ถูกปฏิเสธโดยโมดูลนโยบายหรือผู้จัดการใบรับรอง |
+
+## หมายเหตุเกี่ยวกับตัวตน { #identity-notes }
+
+หมายเหตุแต่ละรายการบอกว่าพบอะไร โดยเรียงตามลำดับนี้:
+
+| หมายเหตุ | เมื่อใด |
+|---|---|
+| `Allows client authentication for an identity other than the requester: …` | มีหมายเหตุหนึ่งในหกรายการด้านล่าง ซึ่งไล่ลงไปจนถึงหมายเหตุ RID 500 และใบรับรองใช้ยืนยันตัวตนของไคลเอนต์ได้ (โดยแสดงรายการวัตถุประสงค์) |
+| `SAN UPN … does not match the requester …` | ส่วนชื่อผู้ใช้ของ UPN ไม่ใช่ชื่อของบัญชีผู้ขอ และ UPN นั้นไม่ใช่ `$UPN` ของ CA |
+| `SAN DNS name … does not match the requesting computer …` | คอมพิวเตอร์ขอใบรับรองสำหรับชื่อโฮสต์ที่ไม่ใช่ชื่อของตนเอง (โดเมนแม่ของชื่อตนเองไม่ถูกบันทึกเป็นหมายเหตุ) |
+| `SAN DNS name … is in a client authentication certificate requested by a user account` | ผู้ใช้ขอใบรับรองสำหรับยืนยันตัวตนของไคลเอนต์ที่ระบุชื่อโฮสต์ |
+| `SID … is in the SID extension of the certificate that … requested (request …)` | SID ในส่วนขยาย SID หรือใน SAN URL เป็นของบัญชีอื่น โดยดูจากใบรับรองของบัญชีนั้นเองในฐานข้อมูล |
+| `SID … differs from SID … in the SID extension of the requester's certificate of request …` | ใบรับรองของผู้ขอเองมี SID อื่น |
+| `SID … is a domain's built-in Administrator account (RID 500)` | SID ลงท้ายด้วย `-500` ผู้ขอไม่ใช่บัญชีที่ชื่อ `Administrator` และไม่มีใบรับรองใดในฐานข้อมูลที่บอกว่า SID นี้เป็นของใคร |
+| `SAN URL SID … differs from the SID extension …` | ใบรับรองระบุ SID สองค่าที่ต่างกัน |
+| `The SAN request attribute asked for … (…)` | แอตทริบิวต์ `SAN` ขอ UPN ชื่อ DNS หรือ SID URL ที่ไม่ใช่ของผู้ขอ และระบุว่าใบรับรองที่ออกให้มีค่านั้นหรือไม่ |
+| `Submitted by … on behalf of …` | ผู้ส่งคำขอไม่ใช่ผู้ขอ |
+
+## พฤติกรรมในไทม์ไลน์ { #timeline-behavior }
+
+`auto-parse` บันทึกเรคคอร์ดเป็น `Accounts/CertLog.csv` (หรือ `.json`/`.jsonl`) และเพิ่มลงในไทม์ไลน์แบบรวม `-j`
+ส่วน `-Z` จะแปลงฟิลด์เวลาทุกฟิลด์ รวมถึง `NotBefore` และ `NotAfter` `super-timeline` สร้างเหตุการณ์ได้สูงสุดสามรายการ
+ต่อหนึ่งคำขอ โดยใช้ผู้ขอเป็นผู้ใช้ และใช้ SAN UPN แรกเป็นพาธ หากไม่มีจะใช้ชื่อ DNS แรกใน SAN และหากไม่มีอีกจะใช้ subject:
+
+| ฟิลด์ | เหตุการณ์ |
+|---|---|
+| `SubmittedTime` | `AD CS certificate request submitted` |
+| `ResolvedTime` | `AD CS certificate issued`, `AD CS certificate request denied`, `AD CS certificate request failed` หรือ `AD CS certificate request resolved` สำหรับผลการพิจารณาอื่น |
+| `RevokedTime` | `AD CS certificate revoked` |
+
+ช่วงเวลาที่ใช้ได้ เวลาที่การเพิกถอนมีผล และหมายเหตุเกี่ยวกับตัวตนยังคงอยู่ในรายละเอียด
+
+## กลยุทธ์การตรวจสอบ { #investigation-strategy }
+
+1. เริ่มจากจำนวนใบรับรองที่ใช้ยืนยันตัวตนของไคลเอนต์ในนามตัวตนอื่นได้ในสรุป แล้วอ่าน `IdentityNotes`, `Template` และ
+   `RequestAttributes` ของเรคคอร์ดเหล่านั้น
+2. สำหรับใบรับรองที่น่าสงสัย ให้ค้นหาการยืนยันตัวตน Kerberos ด้วยใบรับรองนั้นใน Security event log ของ domain controller
+   (เหตุการณ์ 4768 ที่มีฟิลด์ใบรับรอง) และการเข้าสู่ระบบผ่าน Schannel แล้วค้นหาหมายเลขซีเรียลและ thumbprint
+   ในหลักฐานอื่น
+3. ตรวจสอบว่าแม่แบบใดถูกใช้ร่วมกับแอตทริบิวต์ `SAN` หรือกับ subject ที่ผู้ลงทะเบียนระบุเอง และบัญชีใดขอใบรับรอง
+   จากแม่แบบเหล่านั้น แล้วเปรียบเทียบกับการตั้งค่าของแม่แบบใน Active Directory
+4. เปรียบเทียบ `Caller` กับ `Requester` เพื่อหากิจกรรมของตัวแทนการลงทะเบียน และดู `DispositionMessage` เพื่อหาคำขอ
+   ที่ผู้จัดการใบรับรองส่งใหม่
+5. ตรวจสอบว่าใบรับรองที่น่าสงสัยถูกเพิกถอนแล้วหรือไม่ (`RevokedTime`) และหลังจากนั้นมีการเผยแพร่ CRL ที่มีใบรับรอง
+   เหล่านั้นแล้วหรือไม่
+
+## เวอร์ชันที่ทดสอบ { #tested-versions }
+
+การทดสอบใช้ฐานข้อมูลสาธารณะของ CA บน Windows Server 2019 จากชุดทดสอบของ fox-it/dissect.database ซึ่งมีคำขอ
+ESC1 สามรายการ และฐานข้อมูลสังเคราะห์ที่เขียนด้วย ESE ของ Windows 11 เองในโครงสร้างเดียวกัน โดยปล่อยไว้ในสถานะ dirty
+พร้อมบันทึกธุรกรรม ทุกฟิลด์ของทุกคำขอถูกเปรียบเทียบกับผลการอ่านด้วย dissect.database และแพ็กเกจ `cryptography`
+ของ Python ดู [การตรวจสอบความถูกต้องของพาร์เซอร์](../resources/validation.md#ad-cs-certification-authority-database)
+
+## รายละเอียดเพิ่มเติม { #further-details }
+
+- [Microsoft: MS-CSRA, Certificate Services Remote Administration Protocol](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/)
+- [Microsoft: KB5014754 การเปลี่ยนแปลงการยืนยันตัวตนด้วยใบรับรองบน domain controller ของ Windows](https://support.microsoft.com/en-us/topic/kb5014754-certificate-based-authentication-changes-on-windows-domain-controllers-ad2c23b0-15d8-4340-a468-4d4f3b188f16)
+- [Microsoft: certutil](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/certutil)
+- [SpecterOps: Certified Pre-Owned](https://specterops.io/wp-content/uploads/sites/3/2022/06/Certified_Pre-Owned.pdf)
+- [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
+- [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
+- [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](ual.md): ไคลเอนต์ของบทบาท CA แยกตามวัน

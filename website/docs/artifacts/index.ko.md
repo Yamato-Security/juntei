@@ -1,6 +1,6 @@
 # 아티팩트 가이드 { #artifact-guide }
 
-[**59개 범주에 속하는 아티팩트 264종**](../overview/supported-evidence.md#individual-artifacts)
+[**60개 범주에 속하는 아티팩트 265종**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을
@@ -40,6 +40,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | Defender가 어떤 프로그램을 검사했으며, 어떤 명령줄과 파일을 보고했는가? | [Defender 보호 로그](defender-logs.md) | [Defender 탐지 기록](defender-history.md), [Prefetch](prefetch.md), 이벤트 로그 |
 | Defender가 무엇을 제거했는가? | [Defender 격리 데이터](defender-quarantine.md) | 이벤트 로그, `$MFT`, USN 저널 |
 | 로컬 계정이 추가되거나 변경되었는가? | [SAM](sam.md) | Security 이벤트 로그 및 레지스트리 트랜잭션 기록 |
+| 누가 CA에서 인증서를 받았으며, 어떤 ID의 인증서인가? 그 인증서로 다른 사람으로 로그온할 수 있는가? | [AD CS 인증 기관 데이터베이스](certlog.md) | 도메인 컨트롤러의 Security 이벤트 로그(인증서 필드가 있는 이벤트 4768), CA 감사 이벤트, [UAL](ual.md) |
 
 ## 필드보다 경고를 먼저 읽기 { #read-warnings-before-fields }
 

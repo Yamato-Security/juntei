@@ -16,6 +16,21 @@ fork sob Apache-2.0 do
 [documentação de saída](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 define todos os campos de executáveis, dispositivos, constatações e resumo.
 
+## Banco de dados da autoridade de certificação do AD CS { #ad-cs-certification-authority-database }
+
+O `parse-ese certlog` lê o banco de dados da AC com o leitor ESE do
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) e decodifica os certificados com um leitor
+próprio da sua codificação DER. Ele foi comparado com uma leitura independente: o leitor ESE do
+`dissect.database` para as linhas, o pacote `cryptography` do Python e o `pyasn1` para os certificados e as
+extensões da Microsoft, e as regras documentadas para os nomes, os códigos e as observações de identidade. No
+banco de dados público de uma AC do Windows Server 2019 que vem dos testes do dissect.database, todos os 528
+campos das suas 11 solicitações coincidiram. Um banco de dados sintético, gravado pelo próprio ESE do
+Windows 11 no mesmo layout, foi deixado sujo com seus logs de transação: a reprodução em memória do Juntei
+gerou os mesmos 16 registros que a cópia recuperada com `esentutl /r`, e todos os 768 campos coincidiram com a
+leitura independente dessa cópia (para isso, o dissect.database passou a ler a compressão LZ4 do ESE do
+Windows 11 com o decodificador do `dissect.util`). Os números de série, os hashes e a validade que a AC
+armazena coincidiram com os certificados nos dois bancos de dados.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 O `parse-file cryptnet-url-cache` lê os arquivos por conta própria, seguindo as estruturas que a Microsoft

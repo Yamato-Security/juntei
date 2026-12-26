@@ -22,6 +22,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | コマンド | 入力アーティファクト | 詳細ガイド |
 |---|---|---|
+| `parse-ese certlog` | `Windows\System32\CertLog` 内の ESE `<CA name>.edb` | [AD CS 証明機関データベース](../artifacts/certlog.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` | [ユーザーアクセスログ (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer と従来の Edge](../artifacts/webcache.md) |

@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**264 individual artifacts in 59 families**](#individual-artifacts)
+[**265 individual artifacts in 60 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -56,6 +56,7 @@
 | MRU lists | `parse-registry mru` | Run dialog commands, typed Explorer paths, Explorer searches, typed Internet Explorer addresses (with their times), Paint and WordPad files | Only each list's most recent entry is dated, typed addresses aside; typed is not executed |
 | Remote access (user side) | `parse-registry remote-access` | Computers a user reached with Remote Desktop, PuTTY and WinSCP, accepted SSH host keys, mapped drives and shares | A saved or typed target isn't a successful connection; list keys have one time for all their items |
 | Installed programs | `parse-registry installed-programs` | Installed programs (machine-wide and per user), Windows Installer products, App Paths, WSL distributions and packaged apps | The install date is the installer's; cleanly uninstalled programs leave no entry |
+| AD CS certification authority database | `parse-ese certlog` | Every certificate request a CA received: who asked for it and when, whether it was issued, denied or revoked, and the certificate's names, purposes and SID; notes where a certificate names an identity other than the requester | A note is a lead, not a verdict; names are compared within the database only; a dirty database read without its logs misses its newest requests |
 | SAM | `parse-registry sam` | Local accounts, flags, RIDs, logon/password metadata | Local accounts only; last-logon values are not a complete logon history |
 | LSA secrets | `parse-registry lsa-secrets` | Which secrets LSA holds (autologon, service accounts, machine account) and when they were set; cached domain logons in use | Names and times only, nothing decrypted; `DefaultPassword` exists without autologon |
 | Audit policy | `parse-registry auditpol` | Which security events the system was set to log, and so which missing events say nothing | The policy when the hive was last written; changes are logged by event 4719 |
@@ -64,7 +65,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 264 individual artifacts in 59 families { #individual-artifacts }
+## 265 individual artifacts in 60 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

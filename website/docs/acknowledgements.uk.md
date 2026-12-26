@@ -79,6 +79,12 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   плагін activitiescache від **dissect.target** слугували еталоном для бази даних часової шкали Windows,
   а Plaso і dissect.database — незалежними прочитаннями; DFIR Artifact Museum надав свої публічні тестові
   бази даних.
+- Інструмент `certlog` з **dissect.database** від Fox-IT і публічна база даних ЦС Вільяма Бійо з його тестів,
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) від Microsoft, а також
+  читачі бази даних ЦС у **Velociraptor** і **artemis** слугували еталоном для баз даних центрів сертифікації
+  AD CS; незалежним прочитанням був dissect.database разом із пакетом **cryptography** мови Python.
+  Дослідження *Certified Pre-Owned* від SpecterOps описало зловживання шаблонами сертифікатів, ознаки якого
+  шукають примітки про ідентичність.
 - **CryptnetURLCacheParser** Абдулрахмана Алфайфі та документація Microsoft щодо структур кешу URL-адрес
   у `wincrypt.h` слугували еталоном для CryptnetUrlCache.
 - Стаття Ендрю Ратбана на AboutDFIR і його **PCAParser**, дослідження **Sygnia** та парсери PCA у

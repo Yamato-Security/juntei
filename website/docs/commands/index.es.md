@@ -29,6 +29,7 @@ registros nativos.
 
 | Comando | Artefacto de entrada | Guía detallada |
 |---|---|---|
+| `parse-ese certlog` | ESE `<CA name>.edb` en `Windows\System32\CertLog` | [Base de datos de la entidad de certificación de AD CS](../artifacts/certlog.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Registro de acceso de usuarios (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer y Edge heredado](../artifacts/webcache.md) |

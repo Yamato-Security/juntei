@@ -14,7 +14,7 @@ que <em>não</em> são logs de eventos. Ele transforma as evidências coletadas 
 consistentes, preservando o contexto de que o investigador precisa para evitar conclusões falsas.
 </p>
 
-[**264 artefatos individuais em 59 famílias**](overview/supported-evidence.md#individual-artifacts)
+[**265 artefatos individuais em 60 famílias**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [Comece aqui :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

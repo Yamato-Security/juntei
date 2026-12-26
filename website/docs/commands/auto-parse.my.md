@@ -159,7 +159,7 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
-[**အုပ်စု 59 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 264 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 60 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 265 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
@@ -176,6 +176,8 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 - `$Boot` boot sector များနှင့် `$Secure:$SDS` security descriptor များ
 - SRUM
 - အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)
+- [AD CS Certification Authority ဒေတာဘေ့စ်](../artifacts/certlog.md): CA တစ်ခု၏ certificate request တိုင်းကို
+  ၎င်း၏ certificate နှင့်အတူ၊ requester မဟုတ်သော အခြား identity ကို အမည်တပ်ထားသည့်နေရာများတွင် မှတ်ချက်များနှင့်အတူ
 - domain controller ၏ `ntds.dit` ကို SYSVOL နှင့် စုဆောင်းထားသော ကွန်ပျူတာတိုင်းနှင့်အတူ Group Policy ခွဲခြမ်းစိတ်ဖြာခြင်း
 - Windows အချိန်လိုင်း (`ActivitiesCache.db`): activity များ၊ ဆိုင်းငံ့ထားသော upload များနှင့် ပြန်လည်ရယူထားသော
   ဖျက်ထားသည့် row များ
@@ -249,6 +251,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -415,7 +419,7 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 
 | အမျိုးအစား | Artifact များ |
 |---|---|
-| `Accounts` | SAM စက်တွင်း account များ၊ LSA secret များ၏ အမည်များနှင့် အချိန်များ |
+| `Accounts` | SAM စက်တွင်း account များ၊ LSA secret များ၏ အမည်များနှင့် အချိန်များ၊ AD CS certificate request များ |
 | `Applications` | Application မှတ်တမ်း (third-party tool များ၏ ခြေရာများ) |
 | `Applications` | ထည့်သွင်းထားသော ပရိုဂရမ်များ |
 | `BrowserActivity` | ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history၊ ပြန်လည်ရယူထားသော ဖျက်ထားသည့် entry များ အပါအဝင်။ Internet Explorer နှင့် legacy Edge ၏ WebCache |

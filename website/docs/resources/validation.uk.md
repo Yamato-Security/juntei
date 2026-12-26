@@ -16,6 +16,20 @@ Juntei використовує [ys-amcache-parser](https://github.com/Yamato-Se
 [документація щодо виводу](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 визначає кожне поле виконуваних файлів, пристроїв, знахідок і зведення.
 
+## База даних центру сертифікації AD CS { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` читає базу даних ЦС за допомогою читача ESE з
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) і декодує сертифікати власним читачем
+їхнього кодування DER. Його порівнювали з незалежним прочитанням: читачем ESE з `dissect.database` для
+рядків, пакетом `cryptography` мови Python і `pyasn1` для сертифікатів і розширень Microsoft, а також
+задокументованими правилами для імен, кодів і приміток про ідентичність. На публічній базі даних ЦС
+Windows Server 2019 із тестів dissect.database збіглися всі 528 полів її 11 запитів. Синтетичну базу даних,
+записану власним ESE Windows 11 у тому самому форматі, залишили «брудною» разом із журналами транзакцій:
+відтворення журналів у пам'яті в Juntei дало ті самі 16 записів, що й її копія, відновлена командою
+`esentutl /r`, і всі 768 полів збіглися з незалежним прочитанням цієї копії (для цього dissect.database
+навчили читати стиснення LZ4 в ESE Windows 11 за допомогою декодера з `dissect.util`). Серійні номери, хеші
+та строк дії, які зберігає ЦС, збіглися із сертифікатами в обох базах даних.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` читає ці файли самостійно, спираючись на структури, які Microsoft

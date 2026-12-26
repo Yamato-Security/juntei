@@ -89,6 +89,12 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   ActivitiesCache y el plugin activitiescache de **dissect.target** sirvieron de referencia para la base de datos
   de la Escala de tiempo de Windows, con Plaso y dissect.database como lecturas independientes; el DFIR Artifact
   Museum aportó sus bases de datos de prueba públicas.
+- La herramienta `certlog` de **dissect.database** de Fox-IT y la base de datos pública de una CA de William Billaud
+  incluida en sus pruebas, [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) de
+  Microsoft y los lectores de la base de datos de la CA de **Velociraptor** y **artemis** sirvieron de referencia para
+  las bases de datos de entidades de certificación de AD CS; dissect.database con el paquete **cryptography** de Python
+  fue la lectura independiente. La investigación *Certified Pre-Owned* de SpecterOps describió el abuso de plantillas
+  de certificado que buscan las notas de identidad.
 - El **CryptnetURLCacheParser** de AbdulRhman Alfaifi y la documentación de Microsoft sobre las estructuras de la
   caché de URL de `wincrypt.h` sirvieron de referencia para CryptnetUrlCache.
 - El artículo de Andrew Rathbun en AboutDFIR y su **PCAParser**, la investigación de **Sygnia** y los analizadores

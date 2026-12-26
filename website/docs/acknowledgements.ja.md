@@ -50,6 +50,7 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 - **Plaso**、**Chainsaw**、および **Velociraptor** は、複数のアーティファクトにわたるパーサー比較、テスト証拠、またはコレクション指向の参照動作を提供しました。
 - Obsidian Forensics の **Hindsight** と Velocidex の **SQLiteHunter** の定義は、ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴の参考資料となりました。
 - **Plaso** の `windows_timeline` パーサー、Velocidex の **SQLiteHunter** の ActivitiesCache 定義、**dissect.target** の activitiescache プラグインは Windows タイムラインのデータベースの参考資料となりました。Plaso と dissect.database は、独立した読み取り結果として照合に使用しています。DFIR Artifact Museum は公開テスト データベースを提供しています。
+- Fox-IT の **dissect.database** の `certlog` ツールとそのテストに含まれる William Billaud の公開 CA データベース、Microsoft の [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/)、**Velociraptor** と **artemis** の CA データベースのリーダーは、AD CS の証明機関データベースの参考資料となりました。dissect.database と Python の **cryptography** パッケージは、独立した読み取り結果として照合に使用しています。SpecterOps の調査 *Certified Pre-Owned* は、ID の注記が探す証明書テンプレートの悪用について解説しています。
 - AbdulRhman Alfaifi の **CryptnetURLCacheParser** と、`wincrypt.h` の URL キャッシュ構造体に関する Microsoft の文書は、CryptnetUrlCache の参考資料となりました。
 - AboutDFIR に掲載された Andrew Rathbun の解説記事と同氏の **PCAParser**、**Sygnia** の研究、**Plaso** の PCA パーサーは、プログラム互換性アシスタントのログの参考資料となりました。DFIR Artifact Museum は公開ファイルを提供しています。
 - **Plaso** の PowerShell トランスクリプト パーサーと、その英語とドイツ語のテスト用トランスクリプトは、PowerShell トランスクリプトの参考資料となりました。トランスクリプトを書き込む PowerShell のソース コードも参考にしています。

@@ -6,6 +6,8 @@
 також бази даних ESE, як і `WebCacheV01.dat`, де Internet Explorer і застарілий Edge зберігають свою історію,
 завантаження, файли cookie та кеш, і `Windows.edb` — індекс Windows Search до Windows 11 21H2 (індекс SQLite у 22H2 і новіших читає
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+Базою даних ESE є й база даних центру сертифікації служб сертифікатів Active Directory —
+`<CA name>.edb` у `Windows\System32\CertLog`.
 
 База даних, скопійована з працюючої системи, зазвичай «брудна»: її найновіші зміни досі є лише в її
 журналах транзакцій. Кожна команда `parse-ese` за замовчуванням відтворює в пам’яті журнали, що лежать
@@ -21,6 +23,7 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
@@ -30,6 +33,43 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese certlog` { #parse-ese-certlog }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese certlog <INPUT> [OPTIONS]
+
+Read an Active Directory Certificate Services CA database (<CA name>.edb in Windows\System32\CertLog):
+one record per certificate request, joined with its issued certificate, request attributes and extensions.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CA databases (.edb files in CertLog folders and other .edb files with the CA tables)
+  -f, --file <FILE>      File path to one CA database (<CA name>.edb), whatever its name
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every certificate request to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
+```
+
+Див. [База даних центру сертифікації AD CS](../artifacts/certlog.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

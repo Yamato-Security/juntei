@@ -1,6 +1,6 @@
 # คู่มืออาร์ติแฟกต์ { #artifact-guide }
 
-[**อาร์ติแฟกต์ 264 ชนิดใน 59 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 265 ชนิดใน 60 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows เก็บรักษาร่องรอยที่ซ้อนทับกันไว้ในระบบไฟล์ รีจิสทรี ฐานข้อมูลความเข้ากันได้
 ประวัติของส่วนติดต่อผู้ใช้ การบันทึกการใช้ทรัพยากร และผลิตภัณฑ์ความปลอดภัย Juntei วิเคราะห์แหล่งข้อมูลเหล่านี้
@@ -40,6 +40,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | Defender สแกนโปรแกรมใดบ้าง และรายงานบรรทัดคำสั่งและไฟล์ใดบ้าง | [บันทึกการป้องกันของ Defender](defender-logs.md) | [ประวัติการตรวจจับของ Defender](defender-history.md), [Prefetch](prefetch.md), Event log |
 | Defender ลบอะไรออกไปบ้าง | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md) | Event log, `$MFT`, USN Journal |
 | มีการเพิ่มหรือเปลี่ยนแปลงบัญชีภายในเครื่องหรือไม่ | [SAM](sam.md) | Security event log และประวัติ transaction ของรีจิสทรี |
+| ใครได้รับใบรับรองจาก CA และในนามของตัวตนใด ใบรับรองนั้นใช้เข้าสู่ระบบในฐานะบุคคลอื่นได้หรือไม่ | [ฐานข้อมูลผู้ออกใบรับรองของ AD CS](certlog.md) | Security event log ของ domain controller (เหตุการณ์ 4768 ที่มีฟิลด์ใบรับรอง), เหตุการณ์การตรวจสอบ (audit) ของ CA, [UAL](ual.md) |
 
 ## อ่านคำเตือนก่อนอ่านฟิลด์ { #read-warnings-before-fields }
 

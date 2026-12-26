@@ -80,6 +80,11 @@ Juntei इसलिए अस्तित्व में है क्यों
   **dissect.target** का activitiescache plugin Windows टाइमलाइन database के लिए संदर्भ रहे, और Plaso तथा
   dissect.database ने स्वतंत्र readings दीं; DFIR Artifact Museum ने अपने सार्वजनिक test databases उपलब्ध
   कराए।
+- Fox-IT का **dissect.database** `certlog` tool और उसके tests में William Billaud का सार्वजनिक CA database,
+  Microsoft का [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), और **Velociraptor** तथा **artemis** के
+  CA database readers AD CS certification authority databases के लिए संदर्भ रहे; Python के **cryptography**
+  package के साथ dissect.database ने स्वतंत्र reading दी। SpecterOps के *Certified Pre-Owned* research ने उस
+  certificate template abuse का वर्णन किया जिसे identity notes खोजते हैं।
 - AbdulRhman Alfaifi का **CryptnetURLCacheParser** और `wincrypt.h` की URL cache structures पर Microsoft का
   documentation CryptnetUrlCache के लिए संदर्भ रहे।
 - AboutDFIR पर Andrew Rathbun का write-up और उनका **PCAParser**, **Sygnia** का research और **Plaso** के PCA

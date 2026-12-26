@@ -78,6 +78,12 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
   โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
   ให้ฐานข้อมูลทดสอบสาธารณะของตน
+- เครื่องมือ `certlog` ของ **dissect.database** จาก Fox-IT และฐานข้อมูล CA สาธารณะของ William Billaud ในชุดทดสอบ
+  ของเครื่องมือนั้น
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) ของ Microsoft และตัวอ่านฐานข้อมูล CA
+  ของ **Velociraptor** และ **artemis** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลผู้ออกใบรับรองของ AD CS โดยมี dissect.database
+  ร่วมกับแพ็กเกจ **cryptography** ของ Python เป็นการอ่านผลอย่างเป็นอิสระ งานวิจัย *Certified Pre-Owned* ของ SpecterOps
+  อธิบายการใช้แม่แบบใบรับรองในทางที่ผิดซึ่งหมายเหตุเกี่ยวกับตัวตนใช้ตรวจหา
 - **CryptnetURLCacheParser** ของ AbdulRhman Alfaifi และเอกสารของ Microsoft ที่อธิบายโครงสร้างแคช URL
   ใน `wincrypt.h` เป็นข้อมูลอ้างอิงสำหรับ CryptnetUrlCache
 - บทความของ Andrew Rathbun บน AboutDFIR และ **PCAParser** ของเขา งานวิจัยของ **Sygnia** และพาร์เซอร์ PCA

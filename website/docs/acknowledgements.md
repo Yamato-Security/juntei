@@ -93,6 +93,13 @@ embedded in Juntei; consult each project for its license.
   **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
   with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
   public test databases.
+- Fox-IT's **dissect.database** `certlog` tool and William Billaud's public CA database in its
+  tests, Microsoft's
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), and
+  **Velociraptor**'s and **artemis**'s readers of the CA database were references for AD CS
+  certification authority databases; dissect.database with Python's **cryptography** package was
+  the independent reading. SpecterOps' *Certified Pre-Owned* research described the certificate
+  template abuse the identity notes look for.
 - AbdulRhman Alfaifi's **CryptnetURLCacheParser** and Microsoft's documentation of the
   `wincrypt.h` URL cache structures were references for CryptnetUrlCache.
 - Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and

@@ -160,7 +160,7 @@ A configuração de fuso horário dos sistemas coletados está disponível nos r
 
 ## Analisadores que ele executa { #parsers-it-runs }
 
-[**264 artefatos individuais em 59 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 A falha de um analisador não interrompe os outros. O `auto-parse` executa estas tarefas para cada computador
 descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise manual, como
@@ -177,6 +177,9 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - Setores de inicialização `$Boot` e descritores de segurança `$Secure:$SDS`
 - SRUM
 - Registro de acesso do usuário (UAL)
+- [Banco de dados da autoridade de certificação do AD CS](../artifacts/certlog.md): cada solicitação de
+  certificado de uma AC, com o certificado emitido e observações quando ela indica uma identidade diferente
+  da do solicitante
 - Análise de Política de Grupo do `ntds.dit` de um controlador de domínio, com o SYSVOL e todos os computadores coletados
 - Linha do tempo do Windows (`ActivitiesCache.db`): atividades, uploads pendentes e linhas excluídas recuperadas
 - Histórico, downloads, cookies e histórico de formulários de navegadores web (navegadores baseados no Chromium e no Firefox)
@@ -246,6 +249,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -412,7 +417,7 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 
 | Categoria | Artefatos |
 |---|---|
-| `Accounts` | Contas locais SAM, nomes e horários dos segredos LSA |
+| `Accounts` | Contas locais SAM, nomes e horários dos segredos LSA, solicitações de certificado do AD CS |
 | `Applications` | Histórico de aplicativos (vestígios de ferramentas de terceiros) |
 | `Applications` | Programas instalados |
 | `BrowserActivity` | Histórico, downloads, cookies e histórico de formulários de navegadores web, com as entradas excluídas recuperadas; WebCache do Internet Explorer e do Edge legado |

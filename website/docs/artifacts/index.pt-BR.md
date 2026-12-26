@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**264 artefatos individuais em 59 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -40,6 +40,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Quais programas o Defender verificou, e quais linhas de comando e arquivos ele relatou? | [Logs de proteção do Defender](defender-logs.md) | [Histórico de detecções do Defender](defender-history.md), [Prefetch](prefetch.md), logs de eventos |
 | O que o Defender removeu? | [Quarentena do Defender](defender-quarantine.md) | Logs de eventos, `$MFT`, Diário USN |
 | Contas locais foram adicionadas ou alteradas? | [SAM](sam.md) | Logs de eventos Security e histórico de transações do Registro |
+| Quem obteve um certificado da AC, e para qual identidade? Ele permite fazer logon como outra pessoa? | [Banco de dados da autoridade de certificação do AD CS](certlog.md) | Logs de eventos Security dos controladores de domínio (evento 4768 com campos de certificado), eventos de auditoria da AC, [UAL](ual.md) |
 
 ## Leia os avisos antes dos campos { #read-warnings-before-fields }
 

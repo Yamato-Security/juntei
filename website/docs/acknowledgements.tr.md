@@ -84,6 +84,13 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- Fox-IT'nin **dissect.database** `certlog` aracı ile testlerindeki William Billaud'nun herkese açık CA
+  veritabanı, Microsoft'un
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) belgesi ve
+  **Velociraptor** ile **artemis**'in CA veritabanı okuyucuları, AD CS sertifika yetkilisi veritabanları için
+  referans olmuştur; bağımsız okumayı Python'un **cryptography** paketiyle birlikte dissect.database
+  sağlamıştır. SpecterOps'un *Certified Pre-Owned* araştırması, kimlik notlarının aradığı sertifika şablonu
+  kötüye kullanımını tanımlamıştır.
 - AbdulRhman Alfaifi'nin **CryptnetURLCacheParser** aracı ve Microsoft'un `wincrypt.h` URL önbelleği
   yapılarına ilişkin belgeleri, CryptnetUrlCache için referans olmuştur.
 - Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun

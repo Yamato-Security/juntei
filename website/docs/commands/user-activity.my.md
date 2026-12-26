@@ -6,6 +6,8 @@
 Internet Explorer နှင့် legacy Edge တို့က ၎င်းတို့၏ history၊ download များ၊ cookie များနှင့် cache ကို သိမ်းဆည်းသော
 `WebCacheV01.dat` နှင့် Windows 11 21H2 အထိ Windows Search အညွှန်း ဖြစ်သော `Windows.edb` တို့သည်လည်း ESE ဒေတာဘေ့စ်များ
 ဖြစ်သည် (22H2 နှင့် နောက်ပိုင်း၏ SQLite အညွှန်းကို [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) က ဖတ်သည်)။
+Active Directory Certificate Services certification authority ၏ ဒေတာဘေ့စ်ဖြစ်သော `Windows\System32\CertLog`
+ရှိ `<CA name>.edb` သည်လည်း ESE ဒေတာဘေ့စ် ဖြစ်သည်။
 
 လည်ပတ်နေသော စနစ်မှ ကူးယူထားသော ဒေတာဘေ့စ်သည် များသောအားဖြင့် dirty ဖြစ်နေပြီး ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများသည်
 ၎င်း၏ transaction log များတွင်သာ ရှိနေသေးသည်။ `parse-ese` ညွှန်ကြားချက်တိုင်းသည် မူလအားဖြင့် dirty ဒေတာဘေ့စ်ဘေးရှိ log များကို
@@ -21,6 +23,7 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
@@ -30,6 +33,43 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese certlog` { #parse-ese-certlog }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese certlog <INPUT> [OPTIONS]
+
+Read an Active Directory Certificate Services CA database (<CA name>.edb in Windows\System32\CertLog):
+one record per certificate request, joined with its issued certificate, request attributes and extensions.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CA databases (.edb files in CertLog folders and other .edb files with the CA tables)
+  -f, --file <FILE>      File path to one CA database (<CA name>.edb), whatever its name
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every certificate request to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
+```
+
+[AD CS Certification Authority ဒေတာဘေ့စ်](../artifacts/certlog.md) ကို ကြည့်ပါ။
 
 ## `parse-ese srum` { #parse-ese-srum }
 

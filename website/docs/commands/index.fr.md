@@ -25,6 +25,7 @@ Pour une chronologie des artefacts analysés, utilisez [`juntei super-timeline -
 
 | Commande | Artefact d'entrée | Guide détaillé |
 |---|---|---|
+| `parse-ese certlog` | ESE `<CA name>.edb` dans `Windows\System32\CertLog` | [Base de données de l'autorité de certification AD CS](../artifacts/certlog.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Journalisation des accès utilisateur (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer et l'ancien Edge](../artifacts/webcache.md) |

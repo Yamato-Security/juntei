@@ -16,6 +16,21 @@ Apache-2.0 fork of Security Ronin's
 [output documentation](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 defines every executable, device, finding, and summary field.
 
+## AD CS certification authority database
+
+`parse-ese certlog` reads the CA database with
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser)'s ESE reader and decodes the
+certificates with its own reader of their DER encoding. It was compared with an independent
+reading: `dissect.database`'s ESE reader for the rows, with Python's `cryptography` package and
+`pyasn1` for the certificates and the Microsoft extensions, and the documented rules for the names,
+codes and identity notes. On the public database of a Windows Server 2019 CA from
+dissect.database's tests, all 528 fields of its 11 requests matched. A synthetic database written
+with Windows 11's own ESE in the same layout was left dirty with its transaction logs: Juntei's
+replay in memory gave the same 16 records as its copy recovered by `esentutl /r`, and all 768 fields
+matched the independent reading of that copy (dissect.database was taught the LZ4 compression of
+Windows 11's ESE with `dissect.util`'s decoder). The serial numbers, hashes and validity the CA
+stores matched the certificates in both databases.
+
 ## CryptnetUrlCache
 
 `parse-file cryptnet-url-cache` reads the files itself, following the structures Microsoft
