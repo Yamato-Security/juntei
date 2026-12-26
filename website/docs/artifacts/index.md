@@ -1,6 +1,6 @@
 # Artifact Guide
 
-[**264 individual artifacts in 59 families**](../overview/supported-evidence.md#individual-artifacts)
+[**265 individual artifacts in 60 families**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows preserves overlapping traces in the file system, registry, compatibility databases,
 user-interface history, resource accounting, and security products. Juntei parses these sources,
@@ -33,6 +33,7 @@ but the investigator must still interpret what each source means.
 | Which clients and accounts used this server, and on which days? | [User Access Logging (UAL)](ual.md) | Security event logs, SMB and RDP logs, firewall logs |
 | Who connected with AnyDesk, TeamViewer, Splashtop, RustDesk, Atera or ScreenConnect, from where, and what did they transfer or run? | [Remote Access Tool Logs](remote-access-logs.md) | Service creation and logon events, [Prefetch](prefetch.md), [Amcache](amcache.md), firewall and proxy logs |
 | What did a user see on the computers they reached with Remote Desktop? | [RDP Bitmap Cache](rdp-cache.md) | [Remote Access (User Side)](remote-access.md), [Jump Lists](jump-lists.md), the remote computers' logon events and [UAL](ual.md) |
+| Which domain accounts were created, deleted or added to privileged groups, and which may delegate? | [Active Directory Accounts](ntds.md) | Domain controllers' Security event logs (4720, 4726, 4728, 4732, 4756), [Group Policy in Active Directory](group-policy-ad.md) |
 | Did a GPO push tasks, scripts or administrators to many computers, and to which? | [Group Policy in Active Directory](group-policy-ad.md) | The computers' Group Policy event logs, [Task Scheduler Cache](taskcache.md), [Services](services.md), [SAM](sam.md) |
 | Was persistence configured? | [Services](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Event logs, Prefetch, `$MFT` |
 | Which scheduled tasks are registered, what do they run, as which account and when do they start? When did a `.job` task last run? | [Scheduled Task Files](scheduled-tasks.md) | [TaskCache](taskcache.md), Task Scheduler and Security event logs, [Prefetch](prefetch.md) |

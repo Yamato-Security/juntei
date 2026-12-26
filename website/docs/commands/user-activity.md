@@ -6,6 +6,7 @@ Windows Server (`Current.mdb`, `{GUID}.mdb` and `SystemIdentity.mdb`) are ESE da
 is `WebCacheV01.dat`, where Internet Explorer and legacy Edge keep their history, downloads,
 cookies and cache, and `Windows.edb`, the Windows Search index up to Windows 11 21H2 (the SQLite
 index of 22H2 and later is read by [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+A domain controller's Active Directory database, `ntds.dit`, is one too.
 
 A database copied from a running system is usually dirty: its newest changes are still only in its
 transaction logs. Every `parse-ese` command replays the logs beside a dirty database in memory by
@@ -22,6 +23,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -30,6 +32,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds`
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+One record per user, computer, domain controller, managed service account, trust account, group
+and foreign security principal, deleted ones included. Password hashes and other secrets are never
+read. AD LDS instance databases are reported and not read. See
+[Active Directory Accounts](../artifacts/ntds.md).
 
 ## `parse-ese srum`
 

@@ -1711,6 +1711,7 @@ nav:
           - User Access Logging (UAL): artifacts/ual.md
           - RDP Bitmap Cache: artifacts/rdp-cache.md
           - Group Policy in Active Directory: artifacts/group-policy-ad.md
+          - Active Directory Accounts: artifacts/ntds.md
           - Open and Save As Dialogs: artifacts/opensavemru.md
           - ShellBags: artifacts/shellbags.md
       - External Devices:
