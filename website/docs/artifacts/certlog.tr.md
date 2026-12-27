@@ -55,7 +55,7 @@ alınmış bir yedeği kullanın.
   Karar vermeden önce şablonu, göndereni ve istek özniteliklerini okuyun.
 - **İstek sahibi ve gönderen.** `Requester` sertifikanın verildiği hesaptır; `Caller` isteği gönderendir.
   Bir kayıt aracısı başka bir kullanıcı adına kayıt yaptığında ikisi farklıdır (ESC3 bunu kötüye kullanır).
-- CA’nın `UPN` sütununu (`$UPN`) sertifikanın SAN alanıyla karşılaştırın. CA, kayıttan önce değişen adı kaydedebilir. İkisi eşleşse de istemci kimlik doğrulama sertifikalarında hesap adı veya aynı hesabın önceki bir onaylı isteği farklıysa not eklenir. Takma ad veya yasal bir ad değişikliği de olabilir. Etki alanı denetleyicisindeki [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) olayında `userPrincipalName` değişikliklerini inceleyin. Veritabanı tek başına ESC9 veya ESC10’u doğrulamaz.
+- CA’nın `UPN` sütununu (`$UPN`) sertifikanın SAN alanıyla karşılaştırın. CA, kayıttan önce değişen adı kaydedebilir. İkisi eşleşse de istemci kimlik doğrulama sertifikalarında aynı hesabın önceki bir onaylı isteği farklıysa not eklenir. UPN hesap adından farklıysa ve etki alanı kısmı yoksa ya da bir bilgisayar hesabını, yerleşik Administrator hesabını veya bu CA’dan sertifika istemiş başka bir hesabı gösteriyorsa da not eklenir. E-posta biçimindeki UPN’ler gibi yalnızca hesap adından farklı olan UPN’lere not eklenmez. Etki alanı denetleyicisindeki [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) olayında `userPrincipalName` değişikliklerini inceleyin. Veritabanı tek başına ESC9 veya ESC10’u doğrulamaz.
 - **SID'ler veritabanı içinde karşılaştırılır.** Bir SID bir hesapla yalnızca o hesabın aynı veritabanındaki
   kendi sertifikaları üzerinden eşleştirilir. Bu sertifikalar yoksa yalnızca bir etki alanının yerleşik
   Administrator hesabı (RID 500) tanınır.
@@ -179,7 +179,7 @@ Her not, neyin bulunduğunu belirtir; notlar şu sırayla gelir:
 | `SAN URL SID … differs from the SID extension …` | Sertifika iki farklı SID belirtir. |
 | `The SAN request attribute asked for … (…)` | `SAN` özniteliği istek sahibine ait olmayan bir UPN, DNS adı veya SID URL'si istemiştir; not, verilen sertifikanın bunu içerip içermediğini de belirtir. |
 | `Submitted by … on behalf of …` | Gönderen, istek sahibi değildir. |
-| `SAN UPN … matches the CA record …` | SAN, CA’nın kaydettiği UPN ile eşleşir ancak hesap adı veya önceki istek farklıdır. Takma adları ve dizin değişikliklerini inceleyin. |
+| `SAN UPN … matches the CA record …` | SAN, CA’nın kaydettiği UPN ile eşleşir ancak aynı hesabın önceki isteğinden veya şüpheli bir şekilde hesap adından farklıdır (yukarıdaki uyarılara bakın). Kayıttan önceki UPN değişikliklerini inceleyin. |
 
 ## Sertifika iptal listeleri (CRL) { #crls }
 

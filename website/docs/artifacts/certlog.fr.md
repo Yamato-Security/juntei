@@ -56,7 +56,7 @@ sauvegarde faite avec `certutil -backupDB`, qui contient la base de données et 
 - **Demandeur et appelant.** `Requester` est le compte auquel le certificat est destiné ; `Caller` a soumis la
   demande. Ils diffèrent lorsqu'un agent d'inscription demande un certificat pour le compte d'un autre utilisateur
   (ce qu'exploite ESC3).
-- Comparez la colonne `UPN` de la CA (`$UPN`) au SAN du certificat. La CA peut enregistrer un nom modifié avant l’inscription. Même si les deux concordent, un certificat d’authentification client mérite examen si le nom du compte ou une demande antérieure acceptée pour ce compte diffère. Il peut s’agir d’un alias ou d’un changement légitime. Vérifiez les modifications de `userPrincipalName` dans l’événement [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) du contrôleur de domaine. La base seule ne permet pas de conclure à ESC9 ou ESC10.
+- Comparez la colonne `UPN` de la CA (`$UPN`) au SAN du certificat. La CA peut enregistrer un nom modifié avant l’inscription. Même si les deux concordent, un certificat d’authentification client reçoit une note si une demande antérieure acceptée pour ce compte diffère. Il en reçoit une aussi si l’UPN diffère du nom du compte et n’a pas de partie domaine, ou désigne un compte d’ordinateur, le compte Administrator intégré ou un autre compte ayant demandé des certificats à cette CA. Un UPN qui diffère seulement du nom du compte, comme un UPN au format e-mail, ne reçoit pas de note. Vérifiez les modifications de `userPrincipalName` dans l’événement [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) du contrôleur de domaine. La base seule ne permet pas de conclure à ESC9 ou ESC10.
 - **Les SID sont comparés au sein de la base de données.** Un SID n'est associé à un compte que par les propres
   certificats de ce compte dans la même base de données. Sans eux, seul le compte Administrateur intégré d'un domaine
   (RID 500) est reconnu.
@@ -179,7 +179,7 @@ Chaque note indique ce qui a été trouvé, dans cet ordre :
 | `SAN URL SID … differs from the SID extension …` | Le certificat désigne deux SID différents. |
 | `The SAN request attribute asked for … (…)` | L'attribut `SAN` demandait un UPN, un nom DNS ou une URL de SID qui n'est pas celui du demandeur ; la note précise si le certificat délivré le contient. |
 | `Submitted by … on behalf of …` | L'appelant n'est pas le demandeur. |
-| `SAN UPN … matches the CA record …` | Le SAN correspond à l’UPN enregistré par la CA, mais le nom du compte ou une demande antérieure diffère. Vérifiez les alias et les modifications de l’annuaire. |
+| `SAN UPN … matches the CA record …` | Le SAN correspond à l’UPN enregistré par la CA, mais diffère d’une demande antérieure du même compte ou, de façon suspecte, du nom du compte (voir les précautions ci-dessus). Recherchez un changement d’UPN avant l’inscription. |
 
 ## Listes de révocation de certificats (CRL) { #crls }
 

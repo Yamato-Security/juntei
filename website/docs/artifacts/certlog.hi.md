@@ -55,7 +55,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
 - **Requester और caller।** `Requester` वह account है जिसके लिए certificate है; `Caller` ने request submit
   किया। ये तब अलग होते हैं जब कोई enrollment agent किसी दूसरे user की ओर से enroll करता है (ESC3 इसी का
   दुरुपयोग करता है)।
-- CA के `UPN` कॉलम (`$UPN`) की तुलना प्रमाणपत्र के SAN से करें। नामांकन से पहले बदला नाम भी CA में दर्ज हो सकता है। दोनों समान होने पर भी क्लाइंट प्रमाणीकरण प्रमाणपत्र पर टिप्पणी मिलती है यदि खाते का नाम या उसके पिछले स्वीकृत अनुरोध का नाम अलग हो। यह वैध उपनाम या नाम परिवर्तन भी हो सकता है। डोमेन नियंत्रक के इवेंट [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) में `userPrincipalName` के बदलाव जाँचें। केवल डेटाबेस से ESC9 या ESC10 की पुष्टि नहीं हो सकती।
+- CA के `UPN` कॉलम (`$UPN`) की तुलना प्रमाणपत्र के SAN से करें। नामांकन से पहले बदला नाम भी CA में दर्ज हो सकता है। दोनों समान होने पर भी क्लाइंट प्रमाणीकरण प्रमाणपत्र पर टिप्पणी मिलती है यदि उसी खाते के पिछले स्वीकृत अनुरोध का नाम अलग हो। टिप्पणी तब भी मिलती है जब UPN खाते के नाम से अलग हो और उसमें डोमेन भाग न हो, या वह किसी कंप्यूटर खाते, बिल्ट-इन Administrator या इस CA से प्रमाणपत्र माँगने वाले किसी दूसरे खाते को दर्शाए। जो UPN केवल खाते के नाम से अलग है, जैसे ईमेल जैसा UPN, उस पर टिप्पणी नहीं मिलती। डोमेन नियंत्रक के इवेंट [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) में `userPrincipalName` के बदलाव जाँचें। केवल डेटाबेस से ESC9 या ESC10 की पुष्टि नहीं हो सकती।
 - **SIDs की तुलना database के भीतर ही होती है।** किसी SID का किसी account से मिलान केवल उसी database में उस
   account के अपने certificates के ज़रिए होता है। उनके बिना, केवल किसी domain के built-in Administrator account
   (RID 500) को पहचाना जाता है।
@@ -178,7 +178,7 @@ values `null` होती हैं। CSV में list items `|` से अ�
 | `SAN URL SID … differs from the SID extension …` | Certificate में दो अलग-अलग SIDs हैं। |
 | `The SAN request attribute asked for … (…)` | `SAN` attribute ने ऐसा UPN, DNS name या SID URL माँगा जो requester का नहीं है, और note यह भी बताता है कि जारी किए गए certificate में वह है या नहीं। |
 | `Submitted by … on behalf of …` | Caller और requester अलग accounts हैं। |
-| `SAN UPN … matches the CA record …` | SAN और CA में दर्ज UPN समान हैं लेकिन खाते का नाम या पिछला अनुरोध अलग है। उपनाम और डायरेक्टरी में बदलाव जाँचें। |
+| `SAN UPN … matches the CA record …` | SAN और CA में दर्ज UPN समान हैं लेकिन उसी खाते के पिछले अनुरोध से अलग हैं, या खाते के नाम से संदिग्ध रूप से अलग हैं (ऊपर की सावधानियाँ देखें)। नामांकन से पहले UPN में बदलाव जाँचें। |
 
 ## प्रमाणपत्र निरस्तीकरण सूचियाँ (CRL) { #crls }
 

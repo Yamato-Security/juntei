@@ -56,7 +56,7 @@ inteira com um coletor forense ou a partir de uma cópia de sombra de volume, ou
 - **Solicitante e remetente.** `Requester` é a conta a que o certificado se destina; `Caller` enviou a
   solicitação. Eles diferem quando um agente de registro faz o registro em nome de outro usuário (o ESC3 abusa
   disso).
-- Compare a coluna `UPN` da AC (`$UPN`) ao SAN do certificado. A AC pode registrar um nome alterado antes da inscrição. Mesmo se coincidirem, certificados de autenticação de cliente recebem uma observação se o nome da conta ou uma solicitação anterior aprovada para essa conta for diferente. Pode ser um alias ou uma alteração legítima. Confira as mudanças de `userPrincipalName` no evento [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) do controlador de domínio. O banco sozinho não comprova ESC9 ou ESC10.
+- Compare a coluna `UPN` da AC (`$UPN`) ao SAN do certificado. A AC pode registrar um nome alterado antes da inscrição. Mesmo se coincidirem, certificados de autenticação de cliente recebem uma observação se uma solicitação anterior aprovada para essa conta for diferente. Também recebem uma se o UPN for diferente do nome da conta e não tiver parte de domínio ou indicar uma conta de computador, a conta Administrator interna ou outra conta que solicitou certificados a esta AC. Um UPN que só difere do nome da conta, como um UPN no formato de e-mail, não recebe observação. Confira as mudanças de `userPrincipalName` no evento [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) do controlador de domínio. O banco sozinho não comprova ESC9 ou ESC10.
 - **Os SIDs são comparados dentro do banco de dados.** Um SID só é associado a uma conta pelos certificados da
   própria conta no mesmo banco de dados. Sem eles, apenas a conta Administrator interna de um domínio (RID 500) é
   reconhecida.
@@ -178,7 +178,7 @@ Cada observação diz o que foi encontrado, nesta ordem:
 | `SAN URL SID … differs from the SID extension …` | O certificado indica dois SIDs diferentes. |
 | `The SAN request attribute asked for … (…)` | O atributo `SAN` pediu um UPN, um nome DNS ou uma URL de SID que não é do solicitante; a observação diz também se o certificado emitido o contém. |
 | `Submitted by … on behalf of …` | O remetente não é o solicitante. |
-| `SAN UPN … matches the CA record …` | O SAN coincide com o UPN da AC, mas o nome da conta ou uma solicitação anterior difere. Confira aliases e alterações no diretório. |
+| `SAN UPN … matches the CA record …` | O SAN coincide com o UPN da AC, mas difere de uma solicitação anterior da mesma conta ou, de forma suspeita, do nome da conta (veja os cuidados acima). Verifique se o UPN foi alterado antes da inscrição. |
 
 ## Listas de revogação de certificados (CRLs) { #crls }
 

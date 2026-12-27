@@ -90,7 +90,8 @@ fn siblings(system: &Path, evidence: &Path) -> Vec<PathBuf> {
 
 /// Scanning D is only needed when auto-parse selected the Windows volume as its host root.
 /// A registration authorizes that exact folder only. For a partial collection with no SYSTEM
-/// hive, the caller must confirm the CA catalog on each candidate in the other volumes.
+/// hive, or one whose hive is dirty and could not be recovered, the caller must confirm the CA
+/// catalog on each candidate in the other volumes.
 pub(crate) fn extra_inputs(system: &Path, evidence: &Path) -> Vec<PathBuf> {
     let system = ntds::canonical(system);
     let evidence = ntds::canonical(evidence);
@@ -98,16 +99,21 @@ pub(crate) fn extra_inputs(system: &Path, evidence: &Path) -> Vec<PathBuf> {
     if volumes.is_empty() {
         return Vec::new();
     }
-    let Some(hive) = ntds::hive_in(&system) else {
-        return volumes
+    let probe = || {
+        volumes
             .iter()
             .flat_map(|v| crate::util::find_files(v, crate::certlog::is_edb_name))
-            .collect();
+            .collect()
     };
-    let Some(database) = ntds::recovered(&hive)
-        .and_then(|h| directories(&h))
-        .and_then(|d| d.database)
-    else {
+    let Some(hive) = ntds::hive_in(&system) else {
+        return probe();
+    };
+    // A dirty hive without its logs can name a stale folder, so don't follow it. It must not
+    // hide a database that the same collection without any hive would have found.
+    let Some(recovered) = ntds::recovered(&hive) else {
+        return probe();
+    };
+    let Some(database) = directories(&recovered).and_then(|d| d.database) else {
         return vec![];
     };
     let folders = Layout::system(&hive, &system).map(&database);
@@ -283,6 +289,34 @@ mod tests {
         );
         assert_eq!(recovered.db.rows("Requests").unwrap().count(), 16);
         assert_eq!(fs::read(&db).unwrap(), data);
+    }
+
+    #[test]
+    fn an_unrecoverable_hive_falls_back_to_probing_the_other_volumes() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = ntds::canonical(tmp.path());
+        let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("test_files/certlog/synthetic/EXAMPLE-CA.edb.gz");
+        let mut bytes = Vec::new();
+        GzDecoder::new(fs::File::open(fixture).unwrap())
+            .read_to_end(&mut bytes)
+            .unwrap();
+        let db = root.join("D/PKI/Moved/Example-CA.edb");
+        put(&db, &bytes);
+        put(&root.join("D/Other/not-a-ca.edb"), b"");
+        let c = root.join("C");
+        let found = || crate::certlog::other_volumes(&c, &root);
+        // A clean hive's registration is followed, and here it names another folder.
+        let hive = system(&root, r"D:\Stale");
+        assert!(found().is_empty());
+        // Without its logs, a dirty hive is ignored as if it were missing.
+        let mut data = fs::read(&hive).unwrap();
+        data[4] = data[4].wrapping_add(1);
+        fs::write(&hive, &data).unwrap();
+        assert!(ntds::recovered(&hive).is_none());
+        assert_eq!(found(), std::slice::from_ref(&db));
+        fs::remove_file(&hive).unwrap();
+        assert_eq!(found(), [db]);
     }
 
     #[test]

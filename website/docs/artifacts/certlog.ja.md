@@ -31,7 +31,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
 
 - **注記は手がかりであり、結論ではありません。** Web サーバーの証明書はホスト名を指定しますし、登録エージェントはほかのユーザーのために証明書を要求します。また、名前を変更したアカウントも、それまでの証明書を保持し続けます。判断する前に、テンプレート、呼び出し元、要求属性を確認してください。
 - **要求者と呼び出し元。** `Requester` は証明書の対象となるアカウントで、`Caller` は要求を送信したアカウントです。登録エージェントがほかのユーザーの代理で登録すると、両者は異なります (ESC3 はこれを悪用します)。
-- CA の `UPN` 列（`$UPN`）と証明書の SAN を比較します。登録前に変更された名前を CA が記録することもあります。クライアント認証用の証明書では両者が一致していても、要求者のアカウント名や同一アカウントの過去の発行記録と異なれば注記が付きます。別名や正規の改名の可能性もあります。ドメインコントローラーのイベント [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) で `userPrincipalName` の変更を確認してください。このデータベースだけでは ESC9 や ESC10 と断定できません。
+- CA の `UPN` 列（`$UPN`）と証明書の SAN を比較します。登録前に変更された名前を CA が記録することもあります。クライアント認証用の証明書では両者が一致していても、同一アカウントの過去の発行記録と異なれば注記が付きます。要求者のアカウント名と異なり、ドメイン部分がない場合や、コンピューター アカウント、ビルトインの Administrator、この CA に証明書を要求した別のアカウントを示す場合も注記が付きます。メールアドレス形式の UPN のように、アカウント名と異なるだけでは注記は付きません。ドメインコントローラーのイベント [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) で `userPrincipalName` の変更を確認してください。このデータベースだけでは ESC9 や ESC10 と断定できません。
 - **SID の照合はデータベース内で行います。** SID がアカウントに結び付けられるのは、同じデータベースにあるそのアカウント自身の証明書を通じてだけです。そうした証明書がない場合に認識できるのは、ドメインの組み込み Administrator アカウント (RID 500) だけです。
 - **拒否または失敗した要求からは、何が要求されたかがわかります。** その名前と用途は、証明書ではなく `CertificateExtensions` の行から取得されます (`ExtensionSource` は `CertificateExtensions` になります)。
 - **CA の時計。** `SubmittedTime`、`ResolvedTime`、`RevokedTime` は CA の時刻で、UTC です。`NotBefore` は、時計のずれを見込んで、通常は送信の 10 分前になります。`RevocationEffectiveTime` は証明書を失効させた管理者が選ぶ時刻で、過去の時刻にすることもできます。
@@ -141,7 +141,7 @@ JSON と JSONL は同じフィールドを同じ順序で保持します。数�
 | `SAN URL SID … differs from the SID extension …` | 証明書が 2 つの異なる SID を指定している場合。 |
 | `The SAN request attribute asked for … (…)` | `SAN` 属性が、要求者のものではない UPN、DNS 名、または SID URL を求めた場合。発行された証明書にそれが含まれているかどうかも示されます。 |
 | `Submitted by … on behalf of …` | 呼び出し元が要求者ではない場合。 |
-| `SAN UPN … matches the CA record …` | SAN と CA の記録した UPN は一致しますが、アカウント名や過去の要求とは異なります。別名やディレクトリの変更を調べてください。 |
+| `SAN UPN … matches the CA record …` | SAN と CA の記録した UPN は一致しますが、同一アカウントの過去の要求と異なるか、アカウント名と不審な形で異なります（上記の注意点を参照）。登録前の UPN の変更を調べてください。 |
 
 ## 証明書失効リスト（CRL） { #crls }
 

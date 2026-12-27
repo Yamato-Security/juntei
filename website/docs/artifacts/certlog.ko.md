@@ -31,7 +31,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
 
 - **메모는 단서일 뿐 결론이 아닙니다.** 웹 서버 인증서는 호스트 이름을 지정하고, 등록 에이전트는 다른 사용자를 위해 인증서를 요청하며, 이름이 바뀐 계정도 기존 인증서를 그대로 가지고 있습니다. 판단하기 전에 템플릿, 호출자, 요청 특성을 확인하십시오.
 - **요청자와 호출자.** `Requester`는 인증서의 대상 계정이고, `Caller`는 요청을 제출한 계정입니다. 등록 에이전트가 다른 사용자를 대신하여 등록하면 둘이 달라집니다(ESC3는 이를 악용합니다).
-- CA의 `UPN` 열(`$UPN`)과 인증서의 SAN을 비교합니다. 등록 전에 바꾼 이름을 CA가 기록할 수 있습니다. 클라이언트 인증서의 두 값이 일치해도 요청자의 계정 이름이나 같은 계정으로 이전에 발급된 요청과 다르면 검토 메모가 표시됩니다. 별칭이나 정상적인 이름 변경일 수도 있습니다. 도메인 컨트롤러의 이벤트 [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136)에서 `userPrincipalName` 변경을 확인하세요. 데이터베이스만으로 ESC9 또는 ESC10을 확정할 수 없습니다.
+- CA의 `UPN` 열(`$UPN`)과 인증서의 SAN을 비교합니다. 등록 전에 바꾼 이름을 CA가 기록할 수 있습니다. 클라이언트 인증서의 두 값이 일치해도 같은 계정으로 이전에 발급된 요청과 다르면 검토 메모가 표시됩니다. 요청자의 계정 이름과 다르면서 도메인 부분이 없거나 컴퓨터 계정, 기본 제공 Administrator 또는 이 CA에 인증서를 요청한 다른 계정을 가리키는 경우에도 메모가 표시됩니다. 전자 메일 형식의 UPN처럼 계정 이름과 다르기만 한 경우에는 메모가 표시되지 않습니다. 도메인 컨트롤러의 이벤트 [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136)에서 `userPrincipalName` 변경을 확인하세요. 데이터베이스만으로 ESC9 또는 ESC10을 확정할 수 없습니다.
 - **SID는 데이터베이스 안에서만 비교합니다.** SID는 같은 데이터베이스에 있는 해당 계정 자신의 인증서를 통해서만 계정과 연결됩니다. 그런 인증서가 없으면 도메인의 기본 제공 Administrator 계정(RID 500)만 인식합니다.
 - **거부되거나 실패한 요청은 무엇을 요청했는지 보여 줍니다.** 그 이름과 용도는 인증서가 아니라 `CertificateExtensions`의 행에서 가져옵니다(`ExtensionSource`가 `CertificateExtensions`입니다).
 - **CA의 시계.** `SubmittedTime`, `ResolvedTime`, `RevokedTime`은 CA 기준의 UTC 시간입니다. `NotBefore`는 시계 차이를 고려하여 보통 제출 10분 전으로 설정됩니다. `RevocationEffectiveTime`은 인증서를 해지한 관리자가 정하는 값이며 과거 시점으로 설정할 수도 있습니다.
@@ -141,7 +141,7 @@ JSON과 JSONL에는 같은 필드가 같은 순서로 들어 있습니다. 숫�
 | `SAN URL SID … differs from the SID extension …` | 인증서가 서로 다른 SID 두 개를 지정한 경우입니다. |
 | `The SAN request attribute asked for … (…)` | `SAN` 특성이 요청자의 것이 아닌 UPN, DNS 이름 또는 SID URL을 요구한 경우이며, 발급된 인증서에 그 값이 들어 있는지도 표시합니다. |
 | `Submitted by … on behalf of …` | 호출자가 요청자가 아닌 경우입니다. |
-| `SAN UPN … matches the CA record …` | SAN과 CA가 기록한 UPN은 일치하지만 계정 이름이나 이전 요청과 다릅니다. 별칭과 디렉터리 변경을 확인하세요. |
+| `SAN UPN … matches the CA record …` | SAN과 CA가 기록한 UPN은 일치하지만 같은 계정의 이전 요청과 다르거나 계정 이름과 의심스러운 방식으로 다릅니다(위의 주의 사항 참조). 등록 전 UPN 변경을 확인하세요. |
 
 ## 인증서 해지 목록(CRL) { #crls }
 

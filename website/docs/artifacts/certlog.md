@@ -59,7 +59,7 @@ With `-d`, Juntei checks `.edb` files under `CertLog` and recognizes other CA da
 - **Requester and caller.** `Requester` is the account the certificate is for; `Caller` submitted
   the request. They differ when an enrollment agent enrolls on behalf of another user (ESC3 abuses
   this).
-- Compare the CA’s `UPN` column (`$UPN`) with the certificate’s SAN. If someone changed the account’s sign-in name before enrollment, the CA and the certificate may both show that name. For a client authentication certificate, a matching SAN can still merit review when the name differs from the requester’s account or an earlier issued request for the same account. An alias or rename may explain the difference. Check `userPrincipalName` changes in domain controller event [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136). The database alone cannot establish ESC9 or ESC10.
+- Compare the CA’s `UPN` column (`$UPN`) with the certificate’s SAN. If someone changed the account’s sign-in name before enrollment, the CA and the certificate may both show that name. For a client authentication certificate, Juntei notes a matching SAN that differs from an earlier issued request for the same account. It also notes one that differs from the requester’s account name and has no domain part or names a computer account, the built-in Administrator or another account that requested certificates from the CA. A UPN that only differs from the account name, such as an e-mail style UPN, gets no note. Check `userPrincipalName` changes in domain controller event [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136). The database alone cannot establish ESC9 or ESC10.
 - **SIDs are compared within the database.** A SID is matched to an account only through that
   account's own certificates in the same database. Without them, only a domain's built-in
   Administrator account (RID 500) is recognized.
@@ -182,7 +182,7 @@ Each note says what was found, in this order:
 | `SAN URL SID … differs from the SID extension …` | The certificate names two different SIDs. |
 | `The SAN request attribute asked for … (…)` | The `SAN` attribute asked for a UPN, DNS name or SID URL that is not the requester's, and whether the issued certificate holds it. |
 | `Submitted by … on behalf of …` | The caller is not the requester. |
-| `SAN UPN … matches the CA record …` | The SAN matches the CA’s recorded UPN, but the account name or a previous request differs. Review possible aliases and directory changes. |
+| `SAN UPN … matches the CA record …` | The SAN matches the CA’s recorded UPN, but it differs from an earlier request for the same account or from the account name in a suspicious way (see the cautions above). Check for a UPN change before enrollment. |
 
 ## Certificate revocation lists (CRLs) { #crls }
 

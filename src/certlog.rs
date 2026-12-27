@@ -1174,9 +1174,24 @@ struct Facts {
     /// Requesting account (lower case) -> the SIDs of its own certificates.
     by_account: HashMap<String, Vec<Owner>>,
     full: bool,
+    /// The account names (lower case, without the domain) of every request in the database.
+    accounts: HashSet<String>,
+    accounts_full: bool,
 }
 
 impl Facts {
+    fn requester(&mut self, requester: &str) {
+        let name = account(requester).to_lowercase();
+        if self.accounts.contains(&name) {
+            return;
+        }
+        if self.accounts.len() >= MAX_FACTS || name.len() > 1024 {
+            self.accounts_full = true;
+            return;
+        }
+        self.accounts.insert(name);
+    }
+
     fn add(&mut self, requester: &str, request: i64, sid: &str) {
         if self.by_sid.len() >= MAX_FACTS || self.by_account.len() >= MAX_FACTS {
             self.full = true;
@@ -1268,6 +1283,11 @@ fn names_only_requester(names: &Names, requester: &str, recorded_upn: Option<&st
 fn read_facts(db: &Database<'_>) -> Facts {
     let mut facts = Facts::default();
     for (request, certificate) in Pairs::new(db) {
+        if let Some(requester) = request.as_ref().and_then(|r| r.requester.as_deref())
+            && !requester.is_empty()
+        {
+            facts.requester(requester);
+        }
         let (Some(request), Some(certificate)) = (request, certificate) else {
             continue;
         };
@@ -1297,7 +1317,7 @@ struct UpnHistory {
 }
 
 impl UpnHistory {
-    fn observe(&mut self, record: &mut Record) -> bool {
+    fn observe(&mut self, record: &mut Record, facts: &Facts) -> bool {
         if !matches!(record.disposition(), Some(20 | 21)) || record.certificate.is_none() {
             return false;
         }
@@ -1325,15 +1345,31 @@ impl UpnHistory {
                 "SAN UPN {upn} matches the CA record for {requester}, but request {id} recorded {other}. Check userPrincipalName changes on the domain controller (Security 5136)."
             ))
         } else {
-            // An alternate sign-in name is also legitimate. This is a lead for review,
-            // never enough to label the certificate as authenticating another account.
+            // Many domains use e-mail style UPNs, so a UPN that differs from the account name
+            // is normal. Only the shapes that a UPN change before enrollment (ESC9, ESC10)
+            // produces are leads, never enough to label the certificate as another account's.
             let name = account(requester);
             let local = upn.rsplit_once('@').map_or(upn, |(user, _)| user);
             let matches = same(local, name)
                 || same(upn, name)
                 || name.strip_suffix('$').is_some_and(|n| same(n, local));
-            (!matches).then(|| format!(
-                "SAN UPN {upn} matches the CA record but differs from the account name {requester}. Check for a legitimate alias or a UPN change (Security 5136)."
+            let why = if matches {
+                None
+            } else if !upn.contains('@') {
+                Some(
+                    "has no domain part, so a domain controller can map it to the account with that name",
+                )
+            } else if local.ends_with('$') {
+                Some("names a computer account")
+            } else if same(local, "administrator") {
+                Some("names the built-in Administrator account")
+            } else if facts.accounts.contains(&local.to_lowercase()) {
+                Some("names another account that requested certificates from this CA")
+            } else {
+                None
+            };
+            why.map(|why| format!(
+                "SAN UPN {upn} matches the CA record but differs from the account name {requester} and {why}. Check for a UPN change before enrollment (Security 5136)."
             ))
         };
         if requester.len() > 1024
@@ -2254,6 +2290,12 @@ fn parse(
             fmt_num(MAX_FACTS)
         ));
     }
+    if facts.accounts_full {
+        parsed.problems.push(format!(
+            "more than {} requesting accounts: UPNs are compared with the first ones only",
+            fmt_num(MAX_FACTS)
+        ));
+    }
     let mut attributes = Grouped::new(&db, ATTRIBUTES, read_attribute);
     let mut extensions = Grouped::new(&db, EXTENSIONS, read_extension);
     let mut upns = UpnHistory::default();
@@ -2271,7 +2313,7 @@ fn parse(
             extensions.take(id),
             &facts,
         );
-        if upns.observe(&mut record) {
+        if upns.observe(&mut record, &facts) {
             stats.review_upn += 1;
         }
         write_record(&mut exports.requests, source, &record, stats)?;
@@ -2760,32 +2802,66 @@ mod tests {
             r.identity_notes(&Facts::default());
             r
         }
+        let mut facts = Facts::default();
+        for requester in [
+            r"EXAMPLE\Alice",
+            r"OTHER\bob",
+            r"OTHER\carol",
+            r"OTHER\Node$",
+        ] {
+            facts.requester(requester);
+        }
         let mut history = UpnHistory::default();
-        assert!(!history.observe(&mut issued(1, r"EXAMPLE\Alice", "alice@example.test")));
-        assert!(!history.observe(&mut issued(2, r"example\ALICE", "ALICE@example.test")));
+        let mut observe = |record: &mut Record| history.observe(record, &facts);
+        assert!(!observe(&mut issued(
+            1,
+            r"EXAMPLE\Alice",
+            "alice@example.test"
+        )));
+        assert!(!observe(&mut issued(
+            2,
+            r"example\ALICE",
+            "ALICE@example.test"
+        )));
         let mut changed = issued(3, r"EXAMPLE\alice", "administrator@example.test");
-        assert!(history.observe(&mut changed));
+        assert!(observe(&mut changed));
         assert!(changed.notes[0].contains("request 2 recorded ALICE@example.test"));
         assert!(!changed.client_authentication_for_other);
+        // E-mail style UPNs that differ from the account name are normal.
         let mut alias = issued(4, r"OTHER\alice", "alice.smith@other.test");
-        assert!(history.observe(&mut alias));
-        assert!(alias.notes[0].contains("legitimate alias"));
-        assert!(!alias.client_authentication_for_other);
+        assert!(!observe(&mut alias));
+        assert!(alias.notes.is_empty());
         let mut bare = issued(5, r"OTHER\bob", "Administrator");
-        assert!(history.observe(&mut bare));
+        assert!(observe(&mut bare));
+        assert!(bare.notes[0].contains("has no domain part"));
+        assert!(!bare.client_authentication_for_other);
         let mut denied = issued(6, r"OTHER\bob", "admin@example.test");
         denied.request.as_mut().unwrap().disposition = Some(31);
-        assert!(!history.observe(&mut denied));
+        assert!(!observe(&mut denied));
         let mut server = issued(7, r"OTHER\bob", "admin@example.test");
         server.client_authentication.clear();
-        assert!(!history.observe(&mut server));
-        assert!(!history.observe(&mut issued(8, r"OTHER\Node$", "node@other.test")));
+        assert!(!observe(&mut server));
+        assert!(!observe(&mut issued(8, r"OTHER\Node$", "node@other.test")));
         let mut supplied = issued(9, r"OTHER\bob", "evil@example.test");
         supplied.certificate_row.as_mut().unwrap().upn = Some("bob@other.test".into());
         assert!(
-            !history.observe(&mut supplied),
+            !observe(&mut supplied),
             "the existing foreign SAN check covers this"
         );
+        let mut computer = issued(10, r"OTHER\dave", "DC01$@other.test");
+        assert!(observe(&mut computer));
+        assert!(computer.notes[0].contains("names a computer account"));
+        let mut builtin = issued(11, r"OTHER\erin", "Administrator@other.test");
+        assert!(observe(&mut builtin));
+        assert!(builtin.notes[0].contains("built-in Administrator"));
+        let mut other = issued(12, r"OTHER\frank", "Carol@other.test");
+        assert!(observe(&mut other));
+        assert!(other.notes[0].contains("names another account"));
+        assert!(!observe(&mut issued(
+            13,
+            r"OTHER\grace",
+            "grace.hopper@other.test"
+        )));
     }
 
     #[test]

@@ -58,7 +58,7 @@ mit `certutil -backupDB` erstellte Sicherung, die die Datenbank und ihre Protoko
 - **Anforderer und Aufrufer.** `Requester` ist das Konto, für das das Zertifikat bestimmt ist; `Caller` hat die
   Anforderung eingereicht. Beide unterscheiden sich, wenn ein Registrierungs-Agent ein Zertifikat im Namen eines
   anderen Benutzers anfordert (ESC3 missbraucht das).
-- Vergleichen Sie die CA-Spalte `UPN` (`$UPN`) mit dem SAN des Zertifikats. Die CA kann einen vor der Registrierung geänderten Namen erfassen. Auch bei Übereinstimmung gibt es bei Clientauthentifizierung einen Hinweis, wenn der Kontoname oder eine frühere Ausstellung für dieses Konto abweicht. Prüfen Sie Aliasse, Umbenennungen und Änderungen von `userPrincipalName` im Ereignis [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) auf dem Domänencontroller. Die Datenbank allein belegt weder ESC9 noch ESC10.
+- Vergleichen Sie die CA-Spalte `UPN` (`$UPN`) mit dem SAN des Zertifikats. Die CA kann einen vor der Registrierung geänderten Namen erfassen. Auch bei Übereinstimmung gibt es bei Clientauthentifizierung einen Hinweis, wenn eine frühere Ausstellung für dieses Konto abweicht. Ebenso, wenn der UPN vom Kontonamen abweicht und keinen Domänenteil hat oder ein Computerkonto, den integrierten Administrator oder ein anderes Konto nennt, das bei dieser CA Zertifikate beantragt hat. Ein UPN, der nur vom Kontonamen abweicht, etwa im E-Mail-Format, erhält keinen Hinweis. Prüfen Sie Änderungen von `userPrincipalName` im Ereignis [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) auf dem Domänencontroller. Die Datenbank allein belegt weder ESC9 noch ESC10.
 - **SIDs werden innerhalb der Datenbank verglichen.** Eine SID wird einem Konto nur über dessen eigene Zertifikate in
   derselben Datenbank zugeordnet. Ohne diese wird nur das integrierte Administratorkonto einer Domäne (RID 500)
   erkannt.
@@ -182,7 +182,7 @@ Jeder Hinweis nennt, was gefunden wurde, in dieser Reihenfolge:
 | `SAN URL SID … differs from the SID extension …` | Das Zertifikat nennt zwei verschiedene SIDs. |
 | `The SAN request attribute asked for … (…)` | Das Attribut `SAN` verlangte einen UPN, einen DNS-Namen oder eine SID-URL, die nicht dem Anforderer gehören; dazu, ob das ausgestellte Zertifikat sie enthält. |
 | `Submitted by … on behalf of …` | Der Aufrufer ist nicht der Anforderer. |
-| `SAN UPN … matches the CA record …` | SAN und gespeicherter UPN stimmen überein, doch der Kontoname oder ein früherer Antrag weicht ab. Prüfen Sie Aliasse und Verzeichnisänderungen. |
+| `SAN UPN … matches the CA record …` | SAN und gespeicherter UPN stimmen überein, weichen aber von einem früheren Antrag desselben Kontos oder auf verdächtige Weise vom Kontonamen ab (siehe Hinweise oben). Prüfen Sie UPN-Änderungen vor der Registrierung. |
 
 ## Zertifikatsperrlisten (CRLs) { #crls }
 

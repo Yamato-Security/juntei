@@ -31,7 +31,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
 
 - **註記是線索，而非定論。** 網頁伺服器憑證會指定主機名稱，註冊代理人會代替其他使用者要求憑證，而重新命名的帳戶也會保留原有的憑證。下結論之前，請先查看範本、呼叫者與要求屬性。
 - **要求者與呼叫者。** `Requester` 是憑證的對象帳戶；`Caller` 是提交要求的帳戶。當註冊代理人代表其他使用者註冊時，兩者就會不同（ESC3 就是濫用這一點）。
-- 請比對 CA 的 `UPN` 欄（`$UPN`）與憑證的 SAN。CA 可能記錄了註冊前變更的名稱。用戶端驗證憑證的兩者即使相同，若與要求者的帳戶名稱或同一帳戶先前獲發憑證的記錄不同，仍會加註。這也可能是別名或正常更名。請在網域控制站事件 [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) 中查核 `userPrincipalName` 的變更。單靠資料庫無法證實 ESC9 或 ESC10。
+- 請比對 CA 的 `UPN` 欄（`$UPN`）與憑證的 SAN。CA 可能記錄了註冊前變更的名稱。用戶端驗證憑證的兩者即使相同，若與同一帳戶先前獲發憑證的記錄不同，仍會加註。若與要求者的帳戶名稱不同，且沒有網域部分，或指向電腦帳戶、內建的 Administrator 或曾向此 CA 要求憑證的其他帳戶，也會加註。若只是與帳戶名稱不同（例如電子郵件格式的 UPN），則不會加註。請在網域控制站事件 [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) 中查核 `userPrincipalName` 的變更。單靠資料庫無法證實 ESC9 或 ESC10。
 - **SID 只在同一個資料庫內比對。** 只有透過同一個資料庫中某帳戶自己的憑證，SID 才能對應到該帳戶。若沒有這類憑證，只能辨識出網域內建的 Administrator 帳戶（RID 500）。
 - **遭拒或失敗的要求會顯示當初要求了什麼。** 其名稱與用途來自 `CertificateExtensions` 中的資料列，而不是來自憑證（`ExtensionSource` 為 `CertificateExtensions`）。
 - **CA 的時鐘。** `SubmittedTime`、`ResolvedTime` 與 `RevokedTime` 是 CA 的 UTC 時間。為了容許時鐘誤差，`NotBefore` 通常比提交時間早 10 分鐘。`RevocationEffectiveTime` 由撤銷憑證的系統管理員選定，可以設在過去的時間。
@@ -141,7 +141,7 @@ JSON 與 JSONL 以相同順序保留相同的欄位：數字維持為數字，�
 | `SAN URL SID … differs from the SID extension …` | 憑證指定了兩個不同的 SID。 |
 | `The SAN request attribute asked for … (…)` | `SAN` 屬性要求了不屬於要求者的 UPN、DNS 名稱或 SID URL，並註明核發的憑證是否包含它。 |
 | `Submitted by … on behalf of …` | 呼叫者不是要求者。 |
-| `SAN UPN … matches the CA record …` | SAN 與 CA 記錄的 UPN 相符，但與帳戶名稱或先前要求不符。請檢查別名與目錄變更。 |
+| `SAN UPN … matches the CA record …` | SAN 與 CA 記錄的 UPN 相符，但與同一帳戶先前的要求不同，或與帳戶名稱的差異可疑（請參閱上方的注意事項）。請檢查註冊前的 UPN 變更。 |
 
 ## 憑證撤銷清單（CRL） { #crls }
 

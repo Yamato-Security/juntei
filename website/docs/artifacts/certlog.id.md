@@ -56,7 +56,7 @@ memuat database beserta log-nya.
 - **Pemohon dan pengirim.** `Requester` adalah akun pemilik sertifikat; `Caller` adalah akun yang mengirimkan
   permintaan. Keduanya berbeda ketika agen pendaftaran mendaftarkan sertifikat atas nama pengguna lain (ESC3
   menyalahgunakan hal ini).
-- Bandingkan kolom `UPN` pada CA (`$UPN`) dengan SAN sertifikat. CA dapat mencatat nama yang diubah sebelum pendaftaran. Sekalipun cocok, sertifikat autentikasi klien diberi catatan jika nama akun atau permintaan terdahulu yang disetujui untuk akun itu berbeda. Alias atau penggantian nama yang sah bisa menjadi penyebabnya. Periksa perubahan `userPrincipalName` pada peristiwa [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) di pengontrol domain. Basis data saja tidak memastikan ESC9 atau ESC10.
+- Bandingkan kolom `UPN` pada CA (`$UPN`) dengan SAN sertifikat. CA dapat mencatat nama yang diubah sebelum pendaftaran. Sekalipun cocok, sertifikat autentikasi klien diberi catatan jika permintaan terdahulu yang disetujui untuk akun itu berbeda. Catatan juga diberikan jika UPN berbeda dari nama akun dan tidak memiliki bagian domain, atau menunjuk akun komputer, akun Administrator bawaan, atau akun lain yang pernah meminta sertifikat dari CA ini. UPN yang hanya berbeda dari nama akun, seperti UPN berformat e-mail, tidak diberi catatan. Periksa perubahan `userPrincipalName` pada peristiwa [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) di pengontrol domain. Basis data saja tidak memastikan ESC9 atau ESC10.
 - **SID hanya dibandingkan di dalam database.** Sebuah SID dicocokkan dengan sebuah akun hanya melalui sertifikat
   milik akun itu sendiri di database yang sama. Tanpa sertifikat tersebut, hanya akun Administrator bawaan domain
   (RID 500) yang dikenali.
@@ -178,7 +178,7 @@ Setiap keterangan menyebutkan apa yang ditemukan, dengan urutan berikut:
 | `SAN URL SID … differs from the SID extension …` | Sertifikat menyebut dua SID yang berbeda. |
 | `The SAN request attribute asked for … (…)` | Atribut `SAN` meminta UPN, nama DNS, atau URL SID yang bukan milik pemohon, beserta apakah sertifikat yang diterbitkan memuatnya. |
 | `Submitted by … on behalf of …` | Pengirim bukan pemohon. |
-| `SAN UPN … matches the CA record …` | SAN cocok dengan UPN pada CA, tetapi nama akun atau permintaan sebelumnya berbeda. Tinjau alias dan perubahan direktori. |
+| `SAN UPN … matches the CA record …` | SAN cocok dengan UPN pada CA, tetapi berbeda dari permintaan sebelumnya untuk akun yang sama atau berbeda dari nama akun dengan cara yang mencurigakan (lihat peringatan di atas). Periksa perubahan UPN sebelum pendaftaran. |
 
 ## Daftar pencabutan sertifikat (CRL) { #crls }
 
