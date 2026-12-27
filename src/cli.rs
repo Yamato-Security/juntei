@@ -621,7 +621,7 @@ pub struct DpapiOptions {
     #[arg(help_heading = Some("Input"), long = "master-keys", value_name = "DIR", action = ArgAction::Append, display_order = 102)]
     pub master_keys: Vec<PathBuf>,
 
-    /// A user's password: [USER=]PASSWORD, USER a profile folder name or SID; without USER= it is tried for every user (repeatable)
+    /// A user's password: [USER=]PASSWORD, USER a profile folder name or SID; without USER= it is tried for every user, and *=PASSWORD tries a password containing = for every user (repeatable)
     #[arg(help_heading = Some("Keys"), long, value_name = "[USER=]PASSWORD", action = ArgAction::Append, display_order = 200)]
     pub password: Vec<SecretArg>,
 
