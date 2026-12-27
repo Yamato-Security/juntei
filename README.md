@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **272 individual Windows forensic artifacts in 64 families**.
+Juntei supports **276 individual Windows forensic artifacts in 65 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -204,6 +204,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | Artifact family | Type | Count |
 | --- | --- | ---: |
 | **[Outlook](https://yamato-security.github.io/juntei/artifacts/outlook/)** (`*.pst`, `*.ost`, `*.msg`, `*.oft`) — The folders and items of PST and OST stores (OSTs of Outlook 2013 and later included) and saved messages and templates: e-mail with its senders, recipients, times and attachments (SHA-256, optional extraction), the items embedded in attachments, contacts, calendar items, tasks, the folders' hidden items and every property as stored. | File | 4 |
+| **[Windows notifications](https://yamato-security.github.io/juntei/artifacts/notifications/)** (`wpndatabase.db`) — Each user's toast, tile, badge and raw notifications with the app that sent them and their arrival and expiry times, tag, group, title, text, launch argument, images and actions; every app registered for notifications with its settings; push channels. Read with the `-wal` file, with recovered deleted notifications. A notification in the database shows that Windows received it, not that the user saw it. | SQLite | 4 |
 
 ### Network Activity
 

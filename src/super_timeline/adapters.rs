@@ -112,6 +112,7 @@ pub const ARTIFACTS: &[&str] = &[
     "mru",
     "muicache",
     "networks",
+    "notifications",
     "ntds",
     "office",
     "opensavemru",
@@ -1724,6 +1725,7 @@ fn build(
         }
         "browser" => activity::browser(&mut b),
         "activities-cache" => activity::activities_cache(&mut b),
+        "notifications" => activity::notifications(&mut b),
         "outlook" => activity::outlook(&mut b),
         "recycle-bin" => activity::recycle_bin(&mut b),
         // Cached screen tiles have no times: their records stay in the parsed input only.

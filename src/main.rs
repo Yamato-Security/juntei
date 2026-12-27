@@ -47,6 +47,7 @@ mod mft;
 mod mft_csv;
 mod mft_inspect;
 mod mount;
+mod notifications;
 mod ntds;
 mod outlook;
 mod output_schema;
@@ -238,6 +239,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = browser::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            SqliteCommands::Notifications(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = notifications::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }
