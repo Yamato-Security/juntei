@@ -853,6 +853,17 @@ pub enum FileCommands {
     )]
     Lnk(LnkOptions),
 
+    /// Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
+    #[command(
+        name = "notepad-tabs",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file notepad-tabs <INPUT> [OPTIONS]\n\nRead the files Windows 11 Notepad keeps its session in (LocalState\\TabState and WindowState in its\npackage folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and\neach window's tab order and position.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    NotepadTabs(NotepadTabsOptions),
+
     /// Parse Outlook PST, OST, MSG and OFT files
     #[command(
         author = AUTHOR,
@@ -3169,6 +3180,55 @@ pub struct DefenderLogsOptions {
 impl DefenderLogsOptions {
     pub fn output_type(&self) -> DefenderLogsOutputType {
         self.output_type.unwrap_or(DefenderLogsOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file notepad-tabs` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotepadTabsOutputType {
+    /// One row per tab and per window file
+    Csv,
+    /// One pretty-printed JSON object per tab or window file
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct NotepadTabsOptions {
+    /// Directory to search recursively for Notepad's TabState and WindowState folders
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<NotepadTabsOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl NotepadTabsOptions {
+    pub fn output_type(&self) -> NotepadTabsOutputType {
+        self.output_type.unwrap_or(NotepadTabsOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.

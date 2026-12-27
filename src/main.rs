@@ -47,6 +47,7 @@ mod mft;
 mod mft_csv;
 mod mft_inspect;
 mod mount;
+mod notepad_tabs;
 mod ntds;
 mod outlook;
 mod output_schema;
@@ -481,6 +482,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = cryptnet_url_cache::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::NotepadTabs(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = notepad_tabs::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

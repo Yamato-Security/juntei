@@ -74,9 +74,8 @@ fn artifact_category(artifact: &str) -> &'static str {
         "browser" | "webcache" => "BrowserActivity",
         "outlook" => "Communication",
         "usb" => "ExternalDevices",
-        "jump-lists" | "lnk" | "mru" | "office" | "opensavemru" | "recentdocs" | "shellbags" => {
-            "FileAndFolderOpening"
-        }
+        "jump-lists" | "lnk" | "mru" | "notepad-tabs" | "office" | "opensavemru" | "recentdocs"
+        | "shellbags" => "FileAndFolderOpening",
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
         "bits" | "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
@@ -134,6 +133,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "lsa-secrets" => "Registry-LsaSecrets",
         "mft" => "MFT",
         "networks" => "Registry-Networks",
+        "notepad-tabs" => "NotepadTabs",
         "office" => "Registry-Office",
         "outlook" => "Outlook",
         "mru" => "Registry-MRU",
@@ -1857,6 +1857,12 @@ fn build_tasks(
             &[],
         );
         add(
+            "notepad-tabs",
+            &["parse-file", "notepad-tabs"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "shimcache",
             &["parse-registry", "shimcache"],
             OutputShape::File,
@@ -2221,6 +2227,9 @@ impl InputInventory {
             // Windows Firewall logs, by name or by the header of a .log or .old file.
             if crate::firewall::is_directory_input(&path) {
                 found.add_size("firewall", size);
+            }
+            if crate::notepad_tabs::is_state_path(&path) {
+                found.add_size("notepad-tabs", size);
             }
             if crate::i30::is_i30_file(&path) {
                 found.add_size("i30", size);
@@ -3352,6 +3361,8 @@ mod tests {
         assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
         assert_eq!(artifact_category("firewall"), "NetworkActivity");
         assert_eq!(artifact_filename("firewall"), "FirewallLogs");
+        assert_eq!(artifact_category("notepad-tabs"), "FileAndFolderOpening");
+        assert_eq!(artifact_filename("notepad-tabs"), "NotepadTabs");
         assert_eq!(artifact_category("web-access-logs"), "NetworkActivity");
         assert_eq!(artifact_filename("web-access-logs"), "WebAccessLogs");
         assert_eq!(artifact_category("bits"), "NetworkActivity");

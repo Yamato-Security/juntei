@@ -23,7 +23,7 @@ Juntei という名前は、深い慈悲の心を持つ仏教の尊格「准胝�
 
 ## 対応アーティファクト
 
-Juntei は **64 分類、計 272 種類**の Windows フォレンジックアーティファクトに対応しています。
+Juntei は **65 分類、計 274 種類**の Windows フォレンジックアーティファクトに対応しています。
 各表の「対応数」は解析できるアーティファクトの種類数です。たとえば BAM と DAM は同じ分類に含まれますが、別々に数えます。
 [解析コマンド別の内訳と集計方法](https://yamato-security.github.io/juntei/ja/overview/supported-evidence/#individual-artifacts)をご覧ください。
 
@@ -123,6 +123,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[最近使った文書](https://yamato-security.github.io/juntei/ja/artifacts/recentdocs/)** (`NTUSER.DAT` の `RecentDocs`) — 最近アクセスしたファイルとフォルダ。直近に使った順に記録されます。 | Registry | 1 |
 | **[ファイルを開く・名前を付けて保存ダイアログ](https://yamato-security.github.io/juntei/ja/artifacts/opensavemru/)** (`NTUSER.DAT` の `ComDlg32`) — 共通ダイアログで開いた・保存したファイルを拡張子別に記録し、使用したプログラムとフォルダも示します。 | Registry | 5 |
 | **[ShellBags](https://yamato-security.github.io/juntei/ja/artifacts/shellbags/)** (`UsrClass.dat`、`NTUSER.DAT` の `BagMRU`) — ユーザーが Explorer で開いたフォルダのフルパス。リムーバブルドライブ、ネットワーク共有、ポータブルデバイス、ZIP、FTP を含みます。 | Registry | 1 |
+| **[メモ帳のタブ](https://yamato-security.github.io/juntei/ja/artifacts/notepad-tabs/)** (`TabState`、`WindowState`) — Windows 11 のメモ帳がセッションをまたいで保持するタブ。保存したファイルのパス、エンコード、設定、未保存のタブと未保存の変更のテキスト（編集を再現します）、各ウィンドウのタブの並び順を示します。 | File | 2 |
 
 ### 外部デバイス
 
