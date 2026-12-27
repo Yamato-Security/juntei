@@ -1,0 +1,8 @@
+#Version: 1.5
+#Software: Microsoft Windows Firewall
+#Time Format: Local
+#Fields: date time action protocol src-ip dst-ip src-port dst-port size tcpflags tcpsyn tcpack tcpwin icmptype icmpcode info path pid
+
+2026-11-30 08:05:00 ALLOW TCP 198.51.100.7 192.0.2.10 49160 3389 0 - 0 0 0 - - - RECEIVE 1288
+2026-11-30 08:05:03 ALLOW UDP 192.0.2.10 198.51.100.53 61000 53 0 - - - - - - - SEND 2140
+2026-11-30 08:05:09 DROP ICMP 198.51.100.7 192.0.2.10 - - 84 - - - - 8 0 - RECEIVE 4

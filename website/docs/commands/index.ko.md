@@ -45,6 +45,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender 탐지 기록](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender 보호 로그](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender 격리 트리 또는 항목 | [Defender 격리 데이터](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`, `pfirewall.log.old` 및 다른 경로의 로그 | [Windows 방화벽 로그](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [그룹 정책 파일](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C 및 HTTPERR 로그](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |

@@ -46,6 +46,7 @@ ferramentas. Consulte [Reprodução de logs do ESE](ese-recover.md).
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Histórico de detecções do Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Logs de proteção do Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Árvore ou entrada de quarentena do Defender | [Quarentena do Defender](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`, `pfirewall.log.old` e logs em outros caminhos | [Logs do Firewall do Windows](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Arquivos de Política de Grupo](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [Logs W3C do IIS e HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |

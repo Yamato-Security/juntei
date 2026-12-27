@@ -1,0 +1,7 @@
+#Version: 1.5
+#Software: Microsoft Windows Firewall
+#Time Format: Local
+#Fields: time date action protocol src-ip src-port dst-ip dst-port path pid rule-id size info
+10:00:00 2026-01-02 ALLOW TCP 192.0.2.10 50001 198.51.100.20 443 SEND 5000 {0E2A}-out 0 -
+10:00:01 2026-01-02 DROP TCP 203.0.113.9 41000 192.0.2.10 22 RECEIVE 4 - 60 -
+10:00:02 2026-01-02 DROP UDP 203.0.113.9 41001 192.0.2.10 161 RECEIVE 4 {77AB}-in 40 -

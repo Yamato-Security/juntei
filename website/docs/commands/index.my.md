@@ -46,6 +46,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender ကာကွယ်မှု မှတ်တမ်းများ](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender quarantine tree သို့မဟုတ် entry | [Defender သီးခြားခွဲထားသော ဒေတာ](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`၊ `pfirewall.log.old` နှင့် အခြား path များရှိ log များ | [Windows Firewall မှတ်တမ်းများ](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [အုပ်စုမူဝါဒဖိုင်များ](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C နှင့် HTTPERR လော့ဂ်များ](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |

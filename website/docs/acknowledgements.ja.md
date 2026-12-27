@@ -54,6 +54,7 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 - AboutDFIR に掲載された Andrew Rathbun の解説記事と同氏の **PCAParser**、**Sygnia** の研究、**Plaso** の PCA パーサーは、プログラム互換性アシスタントのログの参考資料となりました。DFIR Artifact Museum は公開ファイルを提供しています。
 - **Plaso** の PowerShell トランスクリプト パーサーと、その英語とドイツ語のテスト用トランスクリプトは、PowerShell トランスクリプトの参考資料となりました。トランスクリプトを書き込む PowerShell のソース コードも参考にしています。
 - **Plaso** の bash、zsh、fish の履歴パーサーとそのテスト ファイルは、シェルの履歴の参考資料となりました。履歴を書き込み、読み取る bash、zsh、fish、ksh93、CPython、libedit、Node.js のソース コードも参考にしています。
+- **Plaso** の Windows ファイアウォール パーサーとそのテスト ログは、Microsoft によるログのフィールドの説明とともに、Windows ファイアウォールのログの参考資料となりました。plaso のテスト ログは Juntei のテストに含まれています。
 - Microsoft のタスク スケジューラ スキーマは、スケジュールされたタスクのファイルの参考資料となりました。DFIR Artifact Museum は、Windows 10 と Windows Server 2022 の公開タスク ファイルを提供しました。Microsoft の [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) の .JOB ファイル形式はタスク スケジューラ 1.0 の `.job` ファイルの参考資料となり、**Plaso** の `winjob` パーサーを 2 つ目の参考資料としました。Plaso のテスト ファイル `wintask.job` は Juntei のテストに含まれています。
 - **Apache httpd**、**Nginx**、**Apache Tomcat** のドキュメントとソース コードは、Web サーバーのアクセスログの参考資料となりました。**Plaso** の Apache アクセスログ パーサーは、独立した読み取り結果として照合に使用しています。Plaso のテスト ファイル `apache_access.log` と、DFIR Artifact Museum の Nginx ログは Juntei のテストに含まれています。
 - Abel Cheung の **rifiuti2** はごみ箱の `$I` ファイルの参考実装となり、libyal の **dtformats** の文書がその形式を説明しています。

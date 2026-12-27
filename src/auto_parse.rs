@@ -77,7 +77,9 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-        "cryptnet-url-cache" | "iis" | "networks" | "web-access-logs" => "NetworkActivity",
+        "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
+            "NetworkActivity"
+        }
         // Group Policy pushes settings, tasks and scripts from a domain controller to every
         // computer in scope: like remote access, it is how actions reach other computers.
         "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
@@ -114,6 +116,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "defender-logs" => "DefenderLogs",
         "defender-quarantine" => "DefenderQuarantine",
         "featureusage" => "Registry-FeatureUsage",
+        "firewall" => "FirewallLogs",
         "gpo-analysis" => "GPO",
         "group-policy" => "GroupPolicy",
         "registry-group-policy" => "Registry-GroupPolicy",
@@ -1811,6 +1814,12 @@ fn build_tasks(
             &[],
         );
         add(
+            "firewall",
+            &["parse-file", "firewall"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "shimcache",
             &["parse-registry", "shimcache"],
             OutputShape::File,
@@ -2156,6 +2165,10 @@ impl InputInventory {
             }
             if crate::scheduled_tasks::is_task_path(&path) {
                 found.add_size("scheduled-tasks", size);
+            }
+            // Windows Firewall logs, by name or by the header of a .log or .old file.
+            if crate::firewall::is_directory_input(&path) {
+                found.add_size("firewall", size);
             }
             if crate::i30::is_i30_file(&path) {
                 found.add_size("i30", size);
@@ -3252,6 +3265,8 @@ mod tests {
         assert_eq!(artifact_filename("pca"), "PCA");
         assert_eq!(artifact_category("cryptnet-url-cache"), "NetworkActivity");
         assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
+        assert_eq!(artifact_category("firewall"), "NetworkActivity");
+        assert_eq!(artifact_filename("firewall"), "FirewallLogs");
         assert_eq!(artifact_category("web-access-logs"), "NetworkActivity");
         assert_eq!(artifact_filename("web-access-logs"), "WebAccessLogs");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
