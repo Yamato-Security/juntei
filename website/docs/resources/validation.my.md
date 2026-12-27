@@ -139,6 +139,20 @@ ForensicRS ၏ [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) �
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) ၏ row 231 ခုလုံးသည် field တိုင်း တူညီပြီး plaso ၏ စမ်းသပ်ဖိုင်များသည်
 plaso ၏ PCA parser များ မျှော်လင့်ထားသော value များကို ပေးပါသည်။
 
+## .NET CLR အသုံးပြုမှု မှတ်တမ်းများ { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` သည် log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ နှိုင်းယှဉ်ရန်အတွက် Python ဖြင့် ရေးထားပြီး Juntei နှင့်
+code မျှဝေခြင်း မရှိသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခု (value များအတွက် Python ၏ `csv` module နှင့် runtime ၏ စာကြောင်း
+ပုံစံ သုံးမျိုးအတွက် regular expression များ) သည် စမ်းသပ်အစုရှိ log 31 ခုလုံး၏ column တိုင်းတွင် CSV၊ JSON နှင့် JSONL output
+အားလုံး၌ တူညီသော value ကို တွေ့ရှိပြီး Juntei က problem ဖော်ပြသော log များအတွက်သာ problem များကို ဖော်ပြပါသည်။ log များမှာ
+Windows 11 version 26H2 (ARM64) lab VM ပေါ်တွင် `clr.dll` 4.8.10011.0 က ရေးခဲ့သော log 19 ခု (စမ်းသပ်ပရိုဂရမ်များနှင့် Windows
+PowerShell ကို အသုံးပြုသူ၊ SYSTEM၊ LocalService နှင့် NetworkService အဖြစ် x64၊ x86 နှင့် ARM64 runtime များတွင် run ခဲ့သည်)
+နှင့် synthetic log 12 ခု ဖြစ်ပါသည်- ဗလာ၊ NUL ဖြင့် ပြည့်နေသော၊ ပြတ်နေသော၊ padding ပါသော၊ UTF-16 နှင့် byte order mark ပါသော
+UTF-8၊ LF line break များ၊ UTF-8 မဟုတ်သော byte များ၊ စာလုံး 60,000 ပါသော စာကြောင်းတစ်ကြောင်း၊ ပုံစံမမှန်သော စာကြောင်းများ၊
+ရောနှောနေသော architecture များနှင့် packaged app တစ်ခု၏ ဖိုင်တွဲ။ VM run များက runtime သည် log ကို မည်သည့်အခါ ရေးသည်ကိုလည်း
+အတည်ပြုခဲ့ပါသည်- ပုံမှန် shutdown ဖြစ်ချိန်တွင်သာ၊ 24 နာရီအတွင်း အများဆုံး တစ်ကြိမ်၊ ဖိုင်ကို အစားထိုး၍၊ 32 KiB ထက် ဘယ်တော့မှ
+မကျော်ဘဲ ထို build တွင် `AllowPotentiallyInsecureAutoNgenBehaviors` သတ်မှတ်ထားမှသာ ရေးပါသည်။
+
 ## USN ဂျာနယ် { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ၏ usn crate သည်
@@ -252,6 +266,77 @@ Log များက ထိန်းသိမ်းထားသော row ဗာ�
 ဖြစ်ပါသည်။ Synthetic database တွင် ဖျက်ထားသော activity နှင့် upload လုပ်ပြီးသော operation တို့သည် Juntei
 ပြန်လည်ရယူသော row နှစ်ခု ဖြစ်ပါသည်။
 
+## Capability Access Manager { #capability-access-manager }
+
+`parse-sqlite capability-access` သည် `CapabilityAccessManager.db` နှင့်
+`CapabilityConsentStorage.db` ကို [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ၏
+SQLite reader ဖြင့် `-wal` ဖိုင်များကို အသုံးချကာ ဖတ်ပါသည်။ Commit လုပ်ခွင့်ပြုသော license ဖြင့် အများသုံး database
+တစ်ခုမျှ မတွေ့သောကြောင့် row များ၏ အဓိပ္ပာယ်ကို Windows 11 lab VM (build 26300) ပေါ်တွင် စစ်ဆေးခဲ့ပါသည်- script များက
+အချိန်များကို မှတ်တမ်းတင်နေစဉ် PowerShell နှင့် test program တစ်ခုက တည်နေရာကို အသုံးပြုသူအဖြစ်နှင့် SYSTEM အဖြစ်
+အသုံးပြုခဲ့ပါသည်။ အသုံးပြုမှုတစ်ခုစီသည် ရပ်တန့်သည့်အခါ row တစ်ခု ရရှိခဲ့ပြီး ၎င်း၏ စတင်ချိန်နှင့် ရပ်တန့်ချိန်တို့သည်
+မှတ်တမ်းတင်ထားသော အချိန်များနှင့် 0.05 စက္ကန့်အတွင်း ကိုက်ညီခဲ့ပါသည်။ `FileID` string များသည် `0000` နောက်တွင် program
+ဖိုင်များ၏ SHA-1 (`sha1sum` ဖြင့် စစ်ဆေးထားသည်) ဆက်ပါသော string များ ဖြစ်ပြီး setting 14 ခုသည် registry ၏ `ConsentStore` key များ၏
+`Value` (1 `Allow`၊ 2 `Deny`၊ 3 `Prompt`) နှင့် ကိုက်ညီခဲ့ပါသည်။
+
+- Database တစ်ခုစီ၏ မိတ္တူကို ၎င်း၏ `-wal` ဖိုင်နှင့်အတူ ဖတ်သော Python ၏ `sqlite3` library နှင့် lookup များ၊
+  အချိန်များ၊ SHA-1 နှင့် setting အမည်များကို သီးခြား decode လုပ်ပြီး နှိုင်းယှဉ်ရာ test database များ၏ live record
+  44 ခု၏ value 434 ခု အားလုံး ကိုက်ညီခဲ့ပြီး စမ်းသပ်နေစဉ် ယူထားသော VM ၏ ကိုယ်ပိုင် database မိတ္တူ လေးခု (တစ်ခုလျှင်
+  record 89 ခုအထိ) ၏ value တိုင်းလည်း ကိုက်ညီခဲ့ပါသည်။
+- `-wal` ဖိုင်တစ်ခုစီ၏ commit လုပ်ထားသော state တိုင်းကို `sqlite3` ဖြင့် ဖတ်ခဲ့ပါသည်- Juntei က `-wal` frame များမှ
+  ပြန်လည်ရယူသော ဖျက်ထားသည့် row များသည် ယခင် state တစ်ခုတွင် ရှိပြီး နောက်ဆုံး state တွင် မရှိပါ။ Commit
+  မလုပ်ထားသော row သည် မည်သည့် state တွင်မျှ မရှိပါ။
+- dissect.target ၏ `cam` plugin test နှင့် ၎င်း၏ test database (local တွင်သာ အသုံးပြုပြီး commit မလုပ်ထားပါ)- Edge
+  microphone အသုံးပြုမှု၊ Sound Recorder အသုံးပြုမှုနှင့် identity row တို့ တူညီပြီး ၎င်း၏ live row သုံးခု၏ value 38
+  ခု အားလုံး ကိုက်ညီခဲ့ပါသည်။
+
+## Diagnostic ဒေတာ { #diagnostic-data }
+
+`parse-sqlite event-transcript` သည် `EventTranscript.db` ကို တူညီသော SQLite reader ဖြင့် ဖတ်ပါသည်။ ၎င်းကို
+Plaso ၏ အများသုံး database (Windows 10၊ event 2,526 ခု)၊ Windows 11 lab VM ၏ database (event 22 ခု၊ ၎င်း၏ `-wal`
+ဖိုင်နှင့်အတူ) နှင့် synthetic database များပေါ်တွင် နှိုင်းယှဉ်ခဲ့ပါသည်:
+
+- Plaso ၏ test နှင့်- event 2,526 ခုနှင့် ပထမ event ၏ အမည်၊ hash၊ အချိန်၊ keyword များ၊ logging binary များ၊
+  producer၊ provider group၊ payload အရွယ်အစား၊ iKey နှင့် version တို့ ကိုက်ညီခဲ့ပါသည်။
+- Database တစ်ခုစီ၏ မိတ္တူကို ၎င်း၏ `-wal` ဖိုင်နှင့်အတူ ဖတ်သော Python ၏ `sqlite3` library နှင့် အချိန်များ၊
+  lookup များ၊ tag များနှင့် payload များကို သီးခြား decode လုပ်ပြီး နှိုင်းယှဉ်ရာ test database များ၏ live event
+  2,543 ခု၏ value 50,860 ခု အားလုံးနှင့် VM ၏ event 22 ခု၏ value 440 ခု အားလုံး ကိုက်ညီခဲ့ပါသည်။
+- Synthetic database ၏ `-wal` ဖိုင်ရှိ commit လုပ်ထားသော state တိုင်းကို `sqlite3` ဖြင့် ဖတ်ခဲ့ပါသည်- Juntei က
+  `-wal` frame တစ်ခုမှ ပြန်လည်ရယူသော ဖျက်ထားသည့် event သည် ယခင် state တစ်ခုတွင် ရှိပြီး နောက်ဆုံး state တွင်
+  မရှိပါ။ Commit မလုပ်ထားသော event သည် မည်သည့် state တွင်မျှ မရှိပါ။
+
+Plaso ၏ database တွင် event တိုင်း၏ `timestamp` သည် ၎င်း၏ payload ၏ `time` ဖြစ်ပါသည်။ Lab VM ပေါ်တွင် event
+အချိန်များသည် system နာရီထက် 4 ရက် 10 နာရီ နောက်ကျနေခဲ့ပြီး event တိုင်းအတွက် ပမာဏ တူညီခဲ့ပါသည်။
+`AppInteractivitySummary` payload တစ်ခု၏ `AggregationStartTime` က system နာရီကို ပြခဲ့ပါသည်။
+
+## Windows အသိပေးချက်များ { #windows-notifications }
+
+`parse-sqlite notifications` သည် `wpndatabase.db` ကို
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ၏ SQLite reader ဖြင့် `-wal` ဖိုင်ကို
+အသုံးချကာ ဖတ်ပါသည်။ ၎င်းကို Plaso ၏ အများသုံး Windows 10 database နှင့် test များအတွက် ပြုလုပ်ထားသော database
+များပေါ်တွင် နှိုင်းယှဉ်ခဲ့ပါသည်: PowerShell မှ app ID သုံးခုဖြင့် ထုတ်ခဲ့သော စိတ်ကူးယဉ် toast များအတွက် Windows 11
+build 26300 က lab VM ပေါ်တွင် သိမ်းဆည်းခဲ့သည်ကို ပြန်လည်ပြုလုပ်ထားသော database နှစ်ခု (ပြောင်းလဲမှုတိုင်း `-wal`
+ဖိုင်ထဲတွင် ရှိနေဆဲ ဖြစ်သော တစ်ခုနှင့် condense လုပ်ခြင်း၊ ဖယ်ရှားခြင်းများနှင့် checkpoint တစ်ခုအပြီး တစ်ခု) နှင့်
+notification အမျိုးအစားတိုင်း၊ ပုံမှန်မဟုတ်သော value များနှင့် ပျက်စီးနေသော payload များ ပါဝင်သော synthetic database
+များ ဖြစ်ပါသည်။
+
+- Juntei နှင့် code မျှဝေမထားသော Python script တစ်ခုသည် database တစ်ခုစီ၏ မိတ္တူကို Python ၏ `sqlite3` library
+  ဖြင့် ဖတ်ပြီး အချိန်များကို ကိုယ်တိုင် ပြောင်းလဲကာ payload များကို ElementTree ဖြင့် ဖတ်ခဲ့ပါသည်: live record 122 ခု၏
+  value 1,566 ခု အားလုံးသည် တစ်ခုမှလွဲ၍ ကိုက်ညီခဲ့ပါသည်။ ထိုတစ်ခုမှာ synthetic payload တစ်ခု၏ document type
+  declaration က သတ်မှတ်ထားသော entity တစ်ခု ဖြစ်ပြီး ElementTree က ၎င်းကို ချဲ့ထွင်ဖော်ပြသော်လည်း Juntei က
+  ရေးထားသည့်အတိုင်း ထားပါသည်။ အခြား app များ၏ တကယ့် notification များ ပါဝင်သော lab VM ၏ ကိုယ်ပိုင် database ၏
+  မိတ္တူ လေးခု (ထုတ်ပြန်ထားခြင်း မရှိ) တွင် record 263 ခုမှ 274 ခုအထိနှင့် value အများဆုံး 2,724 ခုအထိ တစ်ခုစီ
+  ကိုက်ညီခဲ့ပါသည်။
+- `-wal` ဖိုင်တစ်ခုစီ၏ commit လုပ်ထားသော state တိုင်းကို `sqlite3` ဖြင့် ဖတ်ခဲ့ပါသည်: Juntei က ပြဿနာမရှိဘဲ
+  ပြန်လည်ရယူသော ဖျက်ထားသည့် notification တစ်ခုစီသည် ယခင် state တစ်ခု၏ row ဖြစ်ပြီး ID၊ အမျိုးအစား၊ order၊ tag၊
+  ရောက်ရှိချိန်နှင့် payload တူညီပါသည် (replay နှစ်ခုတွင် 2 ခုအနက် 2 ခုနှင့် 34 ခုအနက် 33 ခု၊ VM မှ မိတ္တူတစ်ခုတွင်
+  79 ခုအနက် 77 ခု)။ ကျန်သည်များမှာ row တစ်ခုနှင့် ပုံသဏ္ဌာန် ကိုက်ညီသော်လည်း မှန်ကန်သော အချိန် မပါသည့်အရာများ ဖြစ်ပြီး
+  ထိုအကြောင်းကို `Problems` တွင် ဖော်ပြပါသည်။
+- Plaso ၏ database အတွက် test value များ (ပထမ handler နှင့် toast ကို ၎င်းတို့၏ အချိန်များနှင့်အတူ) တူညီပါသည်။
+- Lab VM ပေါ်တွင် toast တစ်ခုစီ၏ ရောက်ရှိချိန်သည် script က ၎င်းကို မထုတ်မီနှင့် ထုတ်ပြီးနောက် log မှတ်ခဲ့သော
+  အချိန်များကြားတွင် ရှိခဲ့ပြီး သက်တမ်းကုန်ချိန်သည် script သတ်မှတ်ခဲ့သည့်အချိန် (သို့မဟုတ် ရက်သုံးရက်အကြာ) ဖြစ်ခဲ့ကာ
+  boot အချိန်သည် WMI ဖော်ပြခဲ့သည့်အချိန်နှင့် ကိုက်ညီခဲ့ပြီး handler တစ်ခု၏ ဖန်တီးချိန်သည် app ၏ ပထမဆုံး toast နှင့်
+  ကိုက်ညီခဲ့ပါသည်။
+
 ## Internet Explorer နှင့် legacy Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` သည် `WebCacheV01.dat` ကို
@@ -331,6 +416,14 @@ Jump List 77 ခုတွင် 100 ns အထိ timestamp များ အပ�
 ကိုက်ညီခဲ့ပါသည်။ ကိုးကား parser က ငြင်းပယ်ခဲ့သော ဖိုင်ခြောက်ခု (ဗလာ custom list များ၊ footer ပျောက်နေခြင်း သို့မဟုတ်
 Jump List မဟုတ်သော ဖိုင်) ကို Juntei က decode လုပ်ခဲ့ခြင်း သို့မဟုတ် ရှင်းလင်းစွာ အစီရင်ခံခဲ့ခြင်း ဖြစ်ပါသည်။
 
+## Notepad tab များ { #notepad-tabs }
+
+`parse-file notepad-tabs` သည် ဖိုင်များကို ကိုယ်တိုင် ဖတ်သည်။ ogmini နှင့် AbdulRhman Alfaifi တို့၏ format ဖော်ပြချက်များမှ နှိုင်းယှဉ်ရန်အတွက် ရေးထားပြီး Juntei နှင့် code မျှဝေမထားသော သီးခြား Python reader တစ်ခုသည် lab၊ ogmini နှင့် synthetic စမ်းသပ်ဖိုင်များ၏ record 63 ခုရှိ field 1,449 ခုလုံးတွင်လည်းကောင်း၊ lab session ၏ နောက်ထပ် snapshot လေးခုတွင်လည်းကောင်း တူညီသော value ကို ပေးသည်။ ကွာခြားချက်များသည် ပျက်စီးနေသော synthetic ဖိုင်များတွင်သာ ရှိပြီး ထိုနေရာတွင် Juntei သည် ဖတ်နိုင်သမျှကို ထိန်းထားသော်လည်း ပိုတင်းကျပ်သော reader က မထိန်းပါ- ပြတ်နေသော စာသား၊ ပြတ်နေသော edit chunk ၏ ဖတ်နိုင်သော အပိုင်း၊ tab ဖိုင်မရှိသော state ဖိုင်များ၏ record များ၊ ပြတ်နေသော window copy ၏ record များနှင့် tab စာရင်း ပြည့်စုံသော တစ်ခုတည်းသော window copy (၎င်း၏ CRC32 စစ်ဆေးမှု မအောင်မြင်ပါ) က နေရာချထားသော tab။ ခုနှစ် 9999 ကျော်သော ဖိုင်အချိန်သည် Juntei တွင် ဗလာဖြစ်ပြီး problem တစ်ခုနှင့်အတူ ပါသည်။
+
+source မှ build လုပ်ထားသော Alfaifi ၏ [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 သည် tab ဖိုင် 125 ခုကို ဖတ်သည်- session ၏ အချိန်မှတ် ရှစ်ခုရှိ lab ဖိုင်များ၊ ogmini ၏ ဖိုင်များ၊ synthetic ဖိုင်များနှင့် notepad_parser ၏ ကိုယ်ပိုင် နမူနာများ၊ ၎င်းတို့ထဲမှ ကြီးမားသော နမူနာများကို Juntei ၏ စမ်းသပ်မှုများတွင် ထည့်မထားပါ။ နှိုင်းယှဉ်ခဲ့သော value 1,541 ခုလုံးသည် Juntei ၏ value များနှင့် ကိုက်ညီသည်- tab အမျိုးအစား၊ path၊ အရွယ်အစား၊ ဖိုင်အချိန် (notepad_parser ပြသသည့်အတိုင်း စက္ကန့်အထိ)၊ SHA-256၊ encoding၊ line ending များ၊ edit chunk များကို အသုံးချထားသော စာသား၊ chunk အရေအတွက်နှင့် state ဖိုင်မရှိသော tab များအတွက် selection နှင့် ဆက်တင်များ။
+
+lab ဖိုင်များသည် VM ပေါ်တွင် keystroke များဖြင့် မောင်းနှင်ခဲ့သော Windows 11 ပေါ်ရှိ Notepad 11.2609 မှ ဖြစ်သည်။ file tab တစ်ခုစီ၏ သိမ်းထားသော အချိန်သည် Notepad က ဖိုင်ကို မဖွင့်မီ သတ်မှတ်ထားသည့်အတိုင်း သို့မဟုတ် Notepad ၏ ကိုယ်ပိုင် save က ချန်ထားခဲ့သည့်အတိုင်း ဖိုင်၏ နောက်ဆုံး ရေးသားချိန်နှင့် 100 နာနိုစက္ကန့်အထိ တူညီပြီး tab တိုင်း၏ replay လုပ်ထားသော စာသားသည် ရိုက်ထည့်ခဲ့သည့်အရာနှင့် ကိုက်ညီသည်။
+
 ## အမှိုက်ပုံး (Recycle Bin) { #recycle-bin }
 
 `parse-file recycle-bin` သည် Juntei ၏ ကိုယ်ပိုင် parser ဖြစ်ပါသည်။ [rifiuti2](https://github.com/abelcheung/rifiuti2) ၏
@@ -360,6 +453,37 @@ tile များ ပါဝင်သော အများသုံး `.bmc` ca
 decode လုပ်ပါသည်။ order တစ်ခုသည် ပထမ row တွင် စတင်ပြီး ထို row ကို ကျော်လွန်၍ ဆက်သွားသည့်အခါ နှစ်ခု၏ ရလဒ်
 ကွဲပြားပါသည်- Juntei သည် order တစ်ခုလုံးအတွက် ပထမ row ၏ စည်းမျဉ်းများကို ဆက်ထိန်းထားသော specification နှင့်
 FreeRDP ၏ decoder ကို လိုက်နာပြီး bmc-tools မူ order ၏ အလယ်တွင် စည်းမျဉ်းကို ပြောင်းလဲပါသည်။
+
+## Thumbnail cache များ { #thumbnail-caches }
+
+`parse-file thumbcache` သည် Juntei ၏ ကိုယ်ပိုင် parser ဖြစ်ပါသည်။ နှိုင်းယှဉ်ရန်အတွက် Python ဖြင့် ရေးသားထားပြီး Juntei
+နှင့် code မျှဝေခြင်း မရှိသော သီးခြားလွတ်လပ်သည့် ဖတ်ရှုမှုတစ်ခုသည် format ဗားရှင်းတိုင်း၏ cache များရှိ entry နှင့်
+index entry 830 ခု (field 18,234 ခု) ၏ field တိုင်းတွင် တူညီသော value ကို တွေ့ရှိပါသည်- DFIR Artifact Museum ၏
+Windows 10 နှင့် Windows 11 cache များ၊ [dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache) ၏
+Windows Vista၊ 7၊ 8.1၊ 10 နှင့် 11 test cache များ၊ dfirlabs ၏
+[Greendale specimens](https://github.com/dfirlabs/greendale-specimens) ၏ Windows 7 cache များ၊ စမ်းသပ်မှုအတွက်
+ပြုလုပ်ထားသော ပုံများ၏ thumbnail များကို မဖန်တီးမီနှင့် ဖန်တီးပြီးနောက် lab VM ပေါ်ရှိ Windows 11 version 26H2 က
+ရေးခဲ့သော cache များနှင့် Windows Vista မှ 11 အထိ synthetic cache များ ဖြစ်ပါသည်။ Windows ရေးခဲ့သော cache များ၏
+header နှင့် data checksum တိုင်း ကိုက်ညီပြီး ၎င်းတို့မှ carve လုပ်ခဲ့သော entry တစ်ခုမျှ မရှိပါ။ Juntei ၏
+စမ်းသပ်မှုများတွင် DFIR Artifact Museum ၏ Windows 11 cache များ၊ lab VM မှ test ပုံ သုံးပုံ၏ entry များနှင့်
+ပျက်စီးနေသော ဖိုင်များ ပါဝင်သည့် synthetic cache များ ပါဝင်ပါသည်။
+
+သီးခြား program အဖြစ် run ထားသော dissect.thumbcache သည် တူညီသော entry 820 ခုကို တူညီသော cache ID များ၊
+identifier များ၊ extension များနှင့် ပုံ၏ SHA-256 များဖြင့် ဖတ်ပါသည်။ ၎င်းသည် Windows 8 cache များ (format version
+30) ကို မဖတ်ပါ။ တူညီသော index entry များကိုလည်း ဖတ်ပါသည်။ ခြွင်းချက်မှာ Windows 8.1 index များ ဖြစ်ပြီး ထိုနေရာတွင်
+၎င်းသည် slot တိုင်းကို 4 byte နောက်ကျ၍ ဖတ်ပါသည်- ထိုနေရာရှိ ၎င်း၏ cache ID များတွင် flag byte များ ပါနေပြီး ၎င်း၏
+ကိုယ်ပိုင် Windows 8.1 test index မှ ၎င်းဖတ်သော cache ID 51 ခုအနက် တစ်ခုမျှ ဘေးရှိ cache များထဲမှ entry တစ်ခု၏ ID မဟုတ်ပါ။ Juntei
+သည် slot များကို byte 120 မှ စ၍ ဖတ်ပါသည်- ၎င်းသည် slot အရေအတွက်နှင့် ဖိုင်အရွယ်အစားအရ slot များ ရှိရမည့်နေရာ
+ဖြစ်ပြီး ၎င်းတို့၏ offset များက တူညီသော cache ID ပါသည့် entry များကို ညွှန်ပြသည့်နေရာလည်း ဖြစ်ပါသည်။ Windows 8
+ရေးခဲ့သော cache များကို မရရှိခဲ့ပါ။ synthetic cache များသည် libwtcdb ၏ ဖော်ပြချက်အတိုင်း ဖြစ်ပါသည်။
+
+cache ID များသည် Windows Search ထိန်းထားသော ID များ ဖြစ်ပါသည်။ lab VM ပေါ်တွင် Windows က ၎င်း၏ thumbnail API
+(`IThumbnailCache`) မှတစ်ဆင့် ပြန်ပေးခဲ့သော thumbnail ID များနှင့် ဖိုင်များ၏ `System.ThumbnailCacheId` တို့သည်
+၎င်းတို့၏ entry များ၏ `CacheID` value များ ဖြစ်ခဲ့ပြီး VM ၏ `Windows.db` ရှိ item 13 ခုသည် ၎င်း၏ cache များနှင့်
+ချိတ်ဆက်ပါသည်။ DFIR Artifact Museum ၏ Windows 11 နှင့် Windows 10 အညွှန်းများသည် item 7 ခုနှင့် 8 ခုကို
+(နောက်တစ်ခုမှာ ၎င်း၏ clean နှင့် dirty မိတ္တူ နှစ်ခုစလုံးတွင်) ချိတ်ဆက်ပြီး Greendale ၏ Windows 7 အညွှန်းသည် 5 ခုကို
+ချိတ်ဆက်ပါသည်။ [Thumbnail တစ်ခုကို ၎င်း၏ ဖိုင်နှင့် ချိတ်ဆက်ခြင်း](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file)
+တွင် ဖော်ပြထားသည့်အတိုင်း ဖြစ်ပါသည်။
 
 ## ShimCache { #shimcache }
 

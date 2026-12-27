@@ -156,6 +156,21 @@ O `parse-file pca` lê os arquivos por conta própria. Nos arquivos do Windows 1
 todas as 231 linhas do [PCAParser](https://github.com/AndrewRathbun/PCAParser) de Andrew Rathbun coincidem
 campo a campo, e os arquivos de teste do plaso dão os valores que os analisadores de PCA do plaso esperam.
 
+## Logs de uso do CLR do .NET { #net-clr-usage-logs }
+
+O `parse-file clr-usage-logs` lê os logs por conta própria. Uma leitura independente, escrita em Python para a
+comparação e sem nenhum código em comum com o Juntei (o módulo `csv` do Python para os valores e expressões regulares
+para os três formatos de linha do runtime), encontra o mesmo valor em todas as colunas dos 31 logs do conjunto de
+teste, tanto na saída CSV quanto na JSON e na JSONL, e relata problemas exatamente nos logs em que o Juntei relata
+problemas. Os logs são 19 que o `clr.dll` 4.8.10011.0 gravou em uma VM de laboratório com o Windows 11 versão 26H2
+(ARM64) para programas de teste e o Windows PowerShell, executados como um usuário, SYSTEM, LocalService e
+NetworkService nos runtimes x64, x86 e ARM64, e 12 logs sintéticos: vazio, preenchido com NUL, cortado, com
+preenchimento, UTF-16 e UTF-8 com marca de ordem de bytes, quebras de linha LF, bytes que não são UTF-8, uma linha de
+60.000 caracteres, linhas malformadas, arquiteturas misturadas e a pasta de um aplicativo empacotado. As execuções na
+VM também estabeleceram quando o runtime grava um log: apenas em um encerramento normal, no máximo uma vez em 24
+horas, substituindo o arquivo, nunca acima de 32 KiB e, nesse build, apenas com
+`AllowPotentiallyInsecureAutoNgenBehaviors` definido.
+
 ## Diário USN { #usn-journal }
 
 O crate usn do [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) é um fork mantido
@@ -266,6 +281,74 @@ Todo estado confirmado dos arquivos `-wal` dos bancos de dados do museu (57 e 14
 que os logs guardam são estados anteriores de atividades que ainda estão na tabela. No banco de dados sintético, a
 atividade excluída e a operação enviada são as duas linhas que o Juntei recupera.
 
+## Capability Access Manager { #capability-access-manager }
+
+O `parse-sqlite capability-access` lê o `CapabilityAccessManager.db` e o `CapabilityConsentStorage.db` com o leitor
+SQLite do [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), aplicando os arquivos `-wal`.
+Não foi encontrado nenhum banco de dados público com uma licença que permita incluí-lo no repositório, então o
+significado das linhas foi verificado em uma VM de laboratório com Windows 11 (build 26300): a localização foi usada
+pelo PowerShell e por um programa de teste, como usuário e como SYSTEM, enquanto scripts registravam os horários.
+Cada uso gerou uma linha quando terminou, com horários de início e fim a menos de 0,05 segundo dos registrados; as
+strings de `FileID` são `0000` seguido do SHA-1 dos arquivos dos programas (conferido com `sha1sum`); as 14
+configurações correspondem ao `Value` das chaves `ConsentStore` do Registro (1 `Allow`, 2 `Deny`, 3 `Prompt`).
+
+- A biblioteca `sqlite3` do Python, lendo uma cópia de cada banco de dados com seu arquivo `-wal`, com os valores
+  das tabelas de consulta, os horários, o SHA-1 e os nomes das configurações decodificados separadamente: todos os
+  434 valores dos 44 registros atuais dos bancos de dados de teste coincidiram, assim como todos os valores de
+  quatro cópias dos próprios bancos de dados da VM feitas durante o teste (até 89 registros cada).
+- Todo estado confirmado de cada arquivo `-wal` foi lido com o `sqlite3`: as linhas excluídas que o Juntei recupera
+  de frames do `-wal` estão em um estado anterior e não no último, e a linha sem commit não está em nenhum.
+- O teste do plugin `cam` do dissect.target e seu banco de dados de teste (usados localmente, fora do repositório):
+  o mesmo uso do microfone pelo Edge, o mesmo uso pelo Gravador de Som e a mesma linha de identidade, e todos os 38
+  valores das suas três linhas atuais.
+
+## Dados de diagnóstico { #diagnostic-data }
+
+O `parse-sqlite event-transcript` lê o `EventTranscript.db` com o mesmo leitor SQLite. Ele foi comparado no banco de
+dados público do Plaso (Windows 10, 2.526 eventos), no banco de dados de uma VM de laboratório com Windows 11 (22
+eventos, com seu arquivo `-wal`) e em bancos de dados sintéticos:
+
+- com o teste do Plaso: 2.526 eventos, e o nome, o hash, o horário, as palavras-chave, os binários que o
+  registraram, o produtor, o grupo de provedores, o tamanho da carga útil, o iKey e a versão do primeiro evento;
+- com a biblioteca `sqlite3` do Python lendo uma cópia de cada banco de dados com seu arquivo `-wal`, e os horários,
+  os valores das tabelas de consulta, as tags e as cargas úteis decodificados separadamente: todos os 50.860 valores
+  dos 2.543 eventos atuais dos bancos de dados de teste coincidiram, assim como todos os 440 valores dos 22 eventos
+  da VM;
+- todo estado confirmado do arquivo `-wal` do banco de dados sintético foi lido com o `sqlite3`: o evento excluído
+  que o Juntei recupera de um frame do `-wal` está em um estado anterior e não no último, e o evento sem commit não
+  está em nenhum.
+
+No banco de dados do Plaso, o `timestamp` de cada evento é o `time` da sua carga útil. Na VM de laboratório, os
+horários dos eventos estavam 4 dias e 10 horas atrás do relógio do sistema, com a mesma diferença em todos os
+eventos; o `AggregationStartTime` da carga útil de um `AppInteractivitySummary` mostrava o relógio do sistema.
+
+## Notificações do Windows { #windows-notifications }
+
+O `parse-sqlite notifications` lê o `wpndatabase.db` com o leitor SQLite do
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), aplicando o arquivo `-wal`. Ele foi
+comparado no banco de dados público do Windows 10 do Plaso e em bancos de dados criados para os testes: dois que
+reproduzem o que o Windows 11 build 26300 armazenou em uma VM de laboratório para toasts fictícios disparados pelo
+PowerShell com três IDs de aplicativo (um com todas as alterações ainda no arquivo `-wal`, outro após a condensação,
+remoções e um checkpoint), e bancos de dados sintéticos com todos os tipos de notificação, valores incomuns e cargas
+úteis danificadas.
+
+- Um script Python que não compartilha código com o Juntei leu uma cópia de cada banco de dados com a biblioteca
+  `sqlite3` do Python, converteu os horários por conta própria e leu as cargas úteis com o ElementTree: todos os
+  1.566 valores dos 122 registros ativos coincidiram, exceto um, uma entidade definida pela declaração de tipo de
+  documento de uma carga útil sintética, que o ElementTree expande e o Juntei mantém como escrita. Em quatro cópias
+  do próprio banco de dados da VM de laboratório, com notificações reais de outros aplicativos (não publicadas), de
+  263 a 274 registros e até 2.724 valores em cada uma coincidiram.
+- Todo estado confirmado de cada arquivo `-wal` foi lido com o `sqlite3`: cada notificação excluída que o Juntei
+  recupera sem problemas é uma linha de um estado anterior, com o mesmo ID, tipo, ordem, tag, horário de chegada e
+  carga útil (2 de 2 e 33 de 34 nas duas reproduções, 77 de 79 em uma cópia da VM). As demais são formas que cabem
+  em uma linha mas não contêm um horário válido, e isso é indicado em `Problems`.
+- Os valores de teste do Plaso para o seu banco de dados (o primeiro manipulador e o primeiro toast, com seus
+  horários) são iguais.
+- Na VM de laboratório, o horário de chegada de cada toast ficou entre os horários que o script registrou antes e
+  depois de dispará-lo, a expiração foi a que o script definiu (ou, sem ela, três dias depois), o horário de
+  inicialização coincidiu com o informado pelo WMI e o horário de criação de um manipulador coincidiu com o primeiro
+  toast do aplicativo.
+
 ## Internet Explorer e Edge legado (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 O `parse-ese webcache` lê o `WebCacheV01.dat` com o
@@ -342,6 +425,30 @@ públicas, todas as 13.057 células de comparação em comum — incluindo carim
 analisador de referência. Seis arquivos que a referência recusou (listas personalizadas vazias, um rodapé ausente ou um arquivo
 que não era uma Jump List) foram decodificados ou relatados explicitamente pelo Juntei.
 
+## Abas do Bloco de Notas { #notepad-tabs }
+
+O `parse-file notepad-tabs` lê os arquivos por conta própria. Um leitor independente em Python, escrito para a
+comparação a partir das descrições do formato feitas por ogmini e AbdulRhman Alfaifi e que não compartilha código
+com o Juntei, fornece o mesmo valor em todos os 1.449 campos dos 63 registros dos arquivos de teste do laboratório,
+de ogmini e sintéticos, e em mais quatro snapshots da sessão do laboratório. As únicas diferenças estão nos arquivos
+sintéticos danificados, em que o Juntei mantém o que pode ser lido e o leitor mais rigoroso não: um texto cortado, a
+parte legível de um bloco de edição cortado, os registros de arquivos de estado sem arquivo de aba e de uma cópia de
+janela cortada, e a aba posicionada pela única cópia de janela com uma lista de abas inteira (que falha na sua
+verificação CRC32). Um horário de arquivo depois do ano 9999 fica vazio no Juntei, com um problema relatado.
+
+O [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 de Alfaifi, compilado a partir do
+código-fonte, lê 125 arquivos de aba: os arquivos do laboratório em oito momentos da sessão, os arquivos de ogmini,
+os arquivos sintéticos e as amostras do próprio notepad_parser, das quais as grandes ficaram fora dos testes do
+Juntei. Todos os 1.541 valores comparados coincidem com os do Juntei: o tipo de aba, o caminho, o tamanho, o horário
+do arquivo (com precisão de segundos, como o notepad_parser o mostra), o SHA-256, a codificação, os finais de linha,
+o texto com os blocos de edição aplicados, o número de blocos e, nas abas sem arquivo de estado, a seleção e as
+configurações.
+
+Os arquivos do laboratório vêm do Bloco de Notas 11.2609 no Windows 11, operado com pressionamentos de tecla em uma
+VM. O horário armazenado de cada aba de arquivo é igual, com precisão de 100 nanossegundos, ao horário da última
+gravação do arquivo, como estava definido antes de o Bloco de Notas abri-lo ou como o próprio salvamento do Bloco de
+Notas o deixou, e o texto reaplicado de cada aba coincide com o que foi digitado.
+
 ## Lixeira { #recycle-bin }
 
 O `parse-file recycle-bin` é um analisador próprio do Juntei. Nas amostras públicas do
@@ -368,6 +475,35 @@ bloco anterior, slots danificados e 3.000 blocos aleatórios de 16 bits compacta
 bmc-tools decodificam todos os 3.000 para os mesmos pixels. Quando uma ordem começa na primeira linha e continua além
 dela, os dois diferem: o Juntei segue a especificação e o decodificador do FreeRDP, que mantêm as regras da primeira
 linha durante toda a ordem, enquanto o bmc-tools muda de regras no meio dela.
+
+## Caches de miniaturas { #thumbnail-caches }
+
+O `parse-file thumbcache` é um analisador próprio do Juntei. Uma leitura independente escrita em Python para a
+comparação, que não compartilha código com o Juntei, encontra o mesmo valor em todos os campos de 830 entradas e
+entradas de índice (18.234 campos) de caches de todas as versões do formato: os caches do Windows 10 e do Windows 11
+do DFIR Artifact Museum, os caches de teste do Windows Vista, 7, 8.1, 10 e 11 do
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache), os caches do Windows 7 dos
+[Greendale specimens](https://github.com/dfirlabs/greendale-specimens) da dfirlabs, caches que o Windows 11 versão
+26H2 gravou em uma VM de laboratório antes e depois de criar miniaturas de imagens feitas para os testes, e caches
+sintéticos do Windows Vista ao 11. Todas as somas de verificação de cabeçalho e de dados dos caches que o Windows
+gravou conferem, e nenhuma entrada foi recuperada deles por carving. Os testes do Juntei incluem os caches do
+Windows 11 do museu, as entradas das três imagens de teste da VM de laboratório e os caches sintéticos, com arquivos
+danificados.
+
+O dissect.thumbcache, executado como um programa separado, lê as mesmas 820 entradas, com os mesmos IDs de cache,
+identificadores, extensões e SHA-256 das imagens; ele não lê caches do Windows 8 (versão 30 do formato). Ele também
+lê as mesmas entradas de índice, exceto nos índices do Windows 8.1, em que lê cada slot 4 bytes depois de onde ele
+começa: ali, os seus IDs de cache contêm bytes de flags, e nenhum dos 51 IDs de cache que ele lê do seu próprio
+índice de teste do Windows 8.1 é o ID de uma entrada nos caches ao lado dele. O Juntei lê os slots a partir do byte 120, onde a
+contagem de slots e o tamanho do arquivo os colocam e onde os seus deslocamentos apontam para entradas com os mesmos
+IDs de cache. Não havia caches gravados pelo Windows 8 disponíveis; os sintéticos seguem a descrição da libwtcdb.
+
+Os IDs de cache são os que o Windows Search mantém. Na VM de laboratório, os IDs de miniatura que o Windows retornou
+pela sua API de miniaturas (`IThumbnailCache`) e o `System.ThumbnailCacheId` dos arquivos eram os valores `CacheID`
+das suas entradas, e 13 itens do `Windows.db` da VM se ligam aos seus caches. Os índices do Windows 11 e do
+Windows 10 do museu ligam 7 e 8 itens (o último tanto na cópia limpa quanto na suja), e o índice do Windows 7 do
+Greendale, 5, conforme descrito em
+[Relacionar uma miniatura ao seu arquivo](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
 
 ## ShimCache { #shimcache }
 

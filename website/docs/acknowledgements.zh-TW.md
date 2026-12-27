@@ -74,6 +74,12 @@ Juntei 中；授權條款請參閱各專案。
 - **Plaso** 的 `windows_timeline` 剖析器、Velocidex 的 **SQLiteHunter** ActivitiesCache 定義，以及
   **dissect.target** 的 activitiescache 外掛程式，是 Windows 時間軸資料庫的參考依據，Plaso 與
   dissect.database 則提供了獨立的讀取結果；DFIR Artifact Museum 提供了其公開的測試資料庫。
+- **dissect.target** 的 `cam` 外掛程式及其測試資料庫，是 Capability Access Manager 資料庫的參考依據。
+- **Plaso** 的 EventTranscript 剖析器及其測試資料庫，是診斷資料（`EventTranscript.db`）的參考依據；
+  Plaso 的測試資料庫收錄在 Juntei 的測試中。
+- **Plaso** 的 `windows_push_notification` 剖析器與 Velocidex 的 **SQLiteHunter** 通知服務定義，連同 Zane Gittins
+  為 **Velociraptor** 撰寫的 `Windows.Forensics.NotificationsDatabase` 跡證定義，以及 Microsoft 對快顯通知、動態磚與
+  徽章結構描述的說明文件，是 Windows 通知資料庫的參考依據；Plaso 的測試資料庫收錄於 Juntei 的測試中。
 - Fox-IT 的 **dissect.database** 是 `ntds.dit` 中 Active Directory 帳戶的獨立讀取依據，Fortra 的 **impacket**
   ESE 讀取器則是 `link_table` 的第二個讀取依據。dissect.database 的測試提供了 GOAD 實驗室網域控制站與 AD LDS
   資料庫。
@@ -83,6 +89,8 @@ Juntei 中；授權條款請參閱各專案。
   **artemis** 的 CA 資料庫讀取器，是 AD CS 憑證授權單位資料庫的參考依據，dissect.database 搭配 Python 的
   **cryptography** 套件則提供了獨立的讀取結果。SpecterOps 的 *Certified Pre-Owned* 研究說明了身分註記所要
   找出的憑證範本濫用手法。
+- **bohops** 對竄改 .NET CLR 使用記錄檔手法的研究，是執行階段何時寫入使用記錄檔以及
+  `NGenAssemblyUsageLog` 設定的參考依據。
 - AbdulRhman Alfaifi 的 **CryptnetURLCacheParser**，以及 Microsoft 針對 `wincrypt.h` 中 URL 快取結構的
   說明文件，是 CryptnetUrlCache 的參考依據。
 - Andrew Rathbun 在 AboutDFIR 上的文章及其 **PCAParser**、**Sygnia** 的研究，以及 **Plaso** 的 PCA 剖析器，
@@ -93,6 +101,7 @@ Juntei 中；授權條款請參閱各專案。
   寫入與讀取這些歷程記錄的 bash、zsh、fish、ksh93、CPython、libedit 與 Node.js 原始碼。
 - **Plaso** 的 Windows 防火牆剖析器及其測試記錄檔，是 Windows 防火牆記錄檔的參考依據，另外也參考了
   Microsoft 對記錄檔欄位的說明文件；plaso 的測試記錄檔收錄於 Juntei 的測試中。
+- ogmini 的 **Notepad-State-Library**（MIT）與部落格文章是 Windows 11 記事本索引標籤與視窗檔案的參考依據，另外也參考了 AbdulRhman Alfaifi 的文章 *Exploring Windows Artifacts: Notepad Files*、他的 **notepad_parser**（MIT 或 Apache-2.0），以及 **Velociraptor** 的 `Windows.Forensics.NotepadParser` 跡證定義。Notepad-State-Library 與 notepad_parser 的公開測試檔案收錄於 Juntei 的測試中，notepad_parser 則提供了獨立的讀取結果。
 - Microsoft 的工作排程器結構描述是排程工作檔案的參考依據；DFIR Artifact Museum 提供了 Windows 10 與 Windows Server 2022 的公開工作檔案。Microsoft [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) 的 .JOB 檔案格式是工作排程器 1.0 `.job` 檔案的參考依據，**Plaso** 的 `winjob` 剖析器則是第二個參考依據；Plaso 的 `wintask.job` 測試檔案收錄於 Juntei 的測試中。
 - **Apache httpd**、**Nginx** 與 **Apache Tomcat** 的說明文件與原始碼是網頁伺服器存取記錄檔的參考依據，
   **Plaso** 的 Apache 存取記錄剖析器則提供了獨立的讀取結果；Plaso 的 `apache_access.log` 測試檔案，以及
@@ -109,6 +118,11 @@ Juntei 中；授權條款請參閱各專案。
 - ANSSI 的 **bmc-tools** 及其關於此格式的 CERT-FR 公告、BSI 的 **RdpCacheStitcher**、**Velociraptor** 的
   RDPCache 跡證定義，以及 **dissect.target** 的 RDP 快取外掛程式，是 RDP 點陣圖快取的參考依據；
   **FreeRDP** 的持續性點陣圖快取與交錯式 RLE 解碼器亦然。
+- Joachim Metz 的 **libwtcdb** 對 Windows 檔案總管縮圖快取格式的說明文件、Eric Kutcher 的 **Thumbcache Viewer**
+  與 Fox-IT 的 **dissect.thumbcache** 是縮圖快取的參考依據，dissect.thumbcache 也提供了獨立的讀取結果。
+  Yogesh Khatri 發表於其 **Velociraptor** ThumbCache 跡證定義中的研究，說明了電腦本身磁碟以外之檔案的識別碼。
+  DFIR Artifact Museum 提供了公開的 Windows 10 與 11 快取，dfirlabs 的 Greendale 範例則提供了 Windows 7 的快取
+  及其 Windows Search 索引。
 
 ## 規格與研究 { #specifications-and-research }
 

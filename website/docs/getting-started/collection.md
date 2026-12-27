@@ -20,6 +20,7 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
 | Internet Explorer and legacy Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search index | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 to 11 21H2; `Windows.db` and `Windows-gather.db` from 22H2) |
 | Windows Timeline | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` with its `-wal` and `-shm` files |
+| Windows notifications | `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db` with its `-wal` and `-shm` files |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` before Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, and `.msg` files wherever they were saved |
 | Web browsers | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` and the other browsers' profile folders |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` and other user/system locations |
@@ -59,6 +60,9 @@ assuming the latest changes are present.
 - Collect `ActivitiesCache.db` with the `ActivitiesCache.db-wal` file beside it. The service keeps
   the newest activities in the `-wal` file, and on Windows 11 every table can be there while the
   database file is an empty page.
+- Collect `wpndatabase.db` with the `wpndatabase.db-wal` file beside it: the newest notifications,
+  and the older page versions that deleted notifications are recovered from, stay in the `-wal`
+  file until SQLite copies the log into the database, by default once it holds about 1,000 pages.
 - Collect the whole `WebCache` folder: Windows keeps `WebCacheV01.dat` open while the user is
   logged on, and its newest changes can be present only in the `V01*.log` transaction logs.
 - Collect Windows Search's whole `Applications\Windows` folder from an image, a volume shadow

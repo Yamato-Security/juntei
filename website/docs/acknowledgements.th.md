@@ -78,6 +78,14 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
   โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
   ให้ฐานข้อมูลทดสอบสาธารณะของตน
+- ปลั๊กอิน `cam` ของ **dissect.target** และฐานข้อมูลทดสอบของปลั๊กอินนั้นเป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลของ
+  Capability Access Manager
+- พาร์เซอร์ EventTranscript ของ **Plaso** และฐานข้อมูลทดสอบของพาร์เซอร์นั้นเป็นข้อมูลอ้างอิงสำหรับข้อมูลการวินิจฉัย
+  (`EventTranscript.db`) และฐานข้อมูลทดสอบของ Plaso อยู่ในการทดสอบของ Juntei
+- พาร์เซอร์ `windows_push_notification` ของ **Plaso** และนิยามบริการการแจ้งเตือนของ **SQLiteHunter** ของ Velocidex
+  ร่วมกับอาร์ติแฟกต์ `Windows.Forensics.NotificationsDatabase` สำหรับ **Velociraptor** ของ Zane Gittins
+  เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลการแจ้งเตือนของ Windows ร่วมกับเอกสารของ Microsoft ที่อธิบายสคีมาของโทสต์
+  ไทล์ และแบดจ์ ส่วนฐานข้อมูลทดสอบของ Plaso อยู่ในการทดสอบของ Juntei
 - **dissect.database** ของ Fox-IT เป็นการอ่านผลอย่างเป็นอิสระสำหรับบัญชี Active Directory ใน `ntds.dit`
   โดยมีตัวอ่าน ESE ของ **impacket** จาก Fortra เป็นการอ่าน `link_table` อีกชุดหนึ่ง
   ชุดทดสอบของ dissect.database ให้ฐานข้อมูลของ domain controller ในแล็บ GOAD และฐานข้อมูล AD LDS
@@ -88,6 +96,8 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   ของ **Velociraptor** และ **artemis** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลผู้ออกใบรับรองของ AD CS โดยมี dissect.database
   ร่วมกับแพ็กเกจ **cryptography** ของ Python เป็นการอ่านผลอย่างเป็นอิสระ งานวิจัย *Certified Pre-Owned* ของ SpecterOps
   อธิบายการใช้แม่แบบใบรับรองในทางที่ผิดซึ่งหมายเหตุเกี่ยวกับตัวตนใช้ตรวจหา
+- งานวิจัยของ **bohops** เรื่องการปลอมแปลงบันทึกการใช้งาน .NET CLR เป็นข้อมูลอ้างอิงว่า runtime เขียนบันทึกการใช้งาน
+  เมื่อใด และเป็นข้อมูลอ้างอิงสำหรับการตั้งค่า `NGenAssemblyUsageLog`
 - **CryptnetURLCacheParser** ของ AbdulRhman Alfaifi และเอกสารของ Microsoft ที่อธิบายโครงสร้างแคช URL
   ใน `wincrypt.h` เป็นข้อมูลอ้างอิงสำหรับ CryptnetUrlCache
 - บทความของ Andrew Rathbun บน AboutDFIR และ **PCAParser** ของเขา งานวิจัยของ **Sygnia** และพาร์เซอร์ PCA
@@ -99,6 +109,7 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   ร่วมกับซอร์สโค้ดของ bash, zsh, fish, ksh93, CPython, libedit และ Node.js ซึ่งเป็นโปรแกรมที่เขียนและอ่านไฟล์เหล่านี้
 - พาร์เซอร์ไฟร์วอลล์ Windows ของ **Plaso** และล็อกทดสอบของพาร์เซอร์นี้เป็นข้อมูลอ้างอิงสำหรับล็อกของไฟร์วอลล์ Windows
   ร่วมกับเอกสารของ Microsoft ที่อธิบายฟิลด์ของล็อก และล็อกทดสอบของ plaso อยู่ในการทดสอบของ Juntei
+- **Notepad-State-Library** (MIT) และบล็อกโพสต์ของ ogmini เป็นข้อมูลอ้างอิงสำหรับไฟล์แท็บและไฟล์หน้าต่างของ Notepad ใน Windows 11 ร่วมกับบทความ *Exploring Windows Artifacts: Notepad Files* ของ AbdulRhman Alfaifi, **notepad_parser** (MIT หรือ Apache-2.0) ของเขา และอาร์ติแฟกต์ `Windows.Forensics.NotepadParser` ของ **Velociraptor** ไฟล์ทดสอบสาธารณะของ Notepad-State-Library และ notepad_parser อยู่ในการทดสอบของ Juntei และ notepad_parser เป็นการอ่านไฟล์โดยอิสระ
 - สคีมาของ Task Scheduler ของ Microsoft เป็นข้อมูลอ้างอิงสำหรับไฟล์งานตามกำหนดเวลา
   ส่วน DFIR Artifact Museum ให้ไฟล์งานสาธารณะจาก Windows 10 และ Windows Server 2022 รูปแบบไฟล์ .JOB ใน
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
@@ -121,6 +132,12 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 - **bmc-tools** ของ ANSSI และประกาศของ CERT-FR เกี่ยวกับรูปแบบนี้, **RdpCacheStitcher** ของ BSI,
   อาร์ติแฟกต์ RDPCache ของ **Velociraptor** และปลั๊กอินแคช RDP ของ **dissect.target** เป็นข้อมูลอ้างอิง
   สำหรับแคชบิตแมปของ RDP ร่วมกับแคชบิตแมปแบบถาวรและตัวถอดรหัส interleaved RLE ของ **FreeRDP**
+- เอกสารรูปแบบแคชรูปขนาดย่อของ Windows Explorer ใน **libwtcdb** ของ Joachim Metz,
+  **Thumbcache Viewer** ของ Eric Kutcher และ **dissect.thumbcache** ของ Fox-IT เป็นข้อมูลอ้างอิงสำหรับ
+  แคชรูปขนาดย่อ และ dissect.thumbcache ยังเป็นการอ่านผลอย่างเป็นอิสระด้วย งานวิจัยของ Yogesh Khatri
+  ซึ่งเผยแพร่ไว้ในอาร์ติแฟกต์ ThumbCache ของ **Velociraptor** อธิบายตัวระบุของไฟล์ที่อยู่นอกดิสก์ของคอมพิวเตอร์เอง
+  DFIR Artifact Museum ให้แคชสาธารณะของ Windows 10 และ 11 ส่วน Greendale specimens ของ dfirlabs ให้แคชของ
+  Windows 7 พร้อมดัชนี Windows Search ของเครื่องเดียวกัน
 
 ## ข้อกำหนดและงานวิจัย { #specifications-and-research }
 

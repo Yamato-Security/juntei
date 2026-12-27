@@ -11,7 +11,8 @@
 // PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
 // and limitations under the RPL.
 
-//! Explicit timestamp maps for browser, WebCache, Outlook, UAL and Windows Timeline exports.
+//! Explicit timestamp maps for browser, WebCache, Outlook, UAL, Windows Timeline, notification
+//! database, Capability Access Manager and diagnostic data (EventTranscript.db) exports.
 //! Scheduled, expiry, inventory and housekeeping clocks never imply an observed action.
 use super::*;
 
@@ -809,6 +810,47 @@ pub(super) fn cryptnet_url_cache(b: &mut Builder<'_, '_>) {
     );
 }
 
+/// Thumbnail caches (`parse-file thumbcache`): only Windows Vista's index keeps a time, the last
+/// modification of the thumbnail's source file as the index recorded it. The entries of later
+/// versions have no time and stay in the parsed input only.
+pub(super) fn thumbcache(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Cache",
+        "CacheID",
+        "Identifier",
+        "Extension",
+        "ImageType",
+        "Width",
+        "Height",
+        "DataSize",
+        "SHA256",
+        "ImageFile",
+        "IndexCaches",
+        "WrittenBy",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.path = String::new();
+    b.id = format!(
+        "Thumbcache:{}:{}",
+        text(b.value, &["SourceFile"]),
+        text(b.value, &["Offset"])
+    );
+    b.named(
+        &["FileModified"],
+        "Thumbnail source file last modified (Windows Vista thumbnail index)",
+        "file_metadata",
+        true,
+    );
+}
+
 /// BITS jobs (`parse-ese bits`): each file of a job at the job's creation, last modification
 /// and transfer completion, the times BITS stored for the job (UTC). The time of the file at its
 /// source describes the server's copy, not activity on this computer, so it stays in Details. A
@@ -1187,6 +1229,48 @@ pub(super) fn firewall(b: &mut Builder<'_, '_>) {
         ),
     };
     b.named(&["Time"], &label, role, false);
+}
+
+/// Windows 11 Notepad's tabs (`parse-file notepad-tabs`): a file tab at the file's last write
+/// time as Notepad last read or saved it (UTC), which it keeps only while the tab has unsaved
+/// changes. It is the file's time, not when the tab was opened or edited. Untitled tabs, file
+/// tabs without unsaved changes and window records have no time and stay in the parsed input.
+pub(super) fn notepad_tabs(b: &mut Builder<'_, '_>) {
+    for key in [
+        "TabType",
+        "TabStatus",
+        "SavedFileSize",
+        "FileSHA256",
+        "Encoding",
+        "LineEndings",
+        "Text",
+        "UnsavedChunks",
+        "DeletedText",
+        "WindowID",
+        "TabPosition",
+        "IsActiveTab",
+        "StateFile",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.user = text(b.value, &["User"]);
+    b.path = text(b.value, &["FilePath"]);
+    b.id = format!("NotepadTab:{}:{}", text(b.value, &["TabID"]), b.source);
+    if text(b.value, &["RecordType"]) == "Tab" {
+        b.named(
+            &["FileModified"],
+            "Notepad tab stored file modification",
+            "target_metadata",
+            true,
+        );
+    }
 }
 
 /// PowerShell transcripts (`parse-file powershell-transcript`): each session's start and end, and
@@ -1694,4 +1778,219 @@ pub(super) fn activities_cache(b: &mut Builder<'_, '_>) {
             ),
         ],
     );
+}
+
+/// Capability Access Manager (`CapabilityAccessManager.db`): when an app or program started and
+/// stopped using a capability (camera, microphone, location and others). Windows writes the row
+/// when the use stops. Prompt, identity and privacy setting rows have no time an investigation
+/// can read as an action, and stay in the parsed records only.
+pub(super) fn capability_access(b: &mut Builder<'_, '_>) {
+    // Rows of transactions that never committed stay in the parsed records only.
+    if matches!(
+        text(b.value, &["Status"]).as_str(),
+        "Uncommitted" | "InvalidWAL"
+    ) || text(b.value, &["RecordType"]) != "Usage"
+    {
+        return;
+    }
+    let table = text(b.value, &["Table"]);
+    context(
+        b,
+        &table,
+        &[
+            "Capability",
+            "AppType",
+            "PackageFamilyName",
+            "BinaryPath",
+            "AppName",
+            "ServiceName",
+            "UserSID",
+            "User",
+            "UserSource",
+            "AccessBlocked",
+            "DurationSeconds",
+            "FileID",
+            "SHA1",
+            "ProgramID",
+            "AccessGUID",
+            "Label",
+            "Context",
+            "RowID",
+            "Problems",
+        ],
+    );
+    b.path = text(b.value, &["BinaryPath", "PackageFamilyName"]);
+    b.user = text(b.value, &["User", "UserSID"]);
+    identity(
+        b,
+        &table,
+        &[
+            "RowID",
+            "Status",
+            "StartTime",
+            "StopTime",
+            "Capability",
+            "BinaryPath",
+            "PackageFamilyName",
+            "UserSID",
+        ],
+    );
+    let capability = match text(b.value, &["Capability"]) {
+        capability if capability.is_empty() => "unknown capability".to_string(),
+        capability => capability,
+    };
+    let started = format!("Capability use started ({capability})");
+    let stopped = format!("Capability use stopped ({capability})");
+    times(
+        b,
+        &[
+            ("StartTime", &started, "recorded_activity"),
+            ("StopTime", &stopped, "recorded_activity"),
+        ],
+    );
+}
+
+/// Diagnostic data (`EventTranscript.db`): the time each diagnostic data event was recorded, by
+/// the telemetry client's clock. The payload stays in the parsed records only: it can be large.
+pub(super) fn event_transcript(b: &mut Builder<'_, '_>) {
+    // Rows of transactions that never committed stay in the parsed records only.
+    if matches!(
+        text(b.value, &["Status"]).as_str(),
+        "Uncommitted" | "InvalidWAL"
+    ) {
+        return;
+    }
+    context(
+        b,
+        "events_persisted",
+        &[
+            "EventName",
+            "Producer",
+            "ProviderGroupGUID",
+            "LoggingBinary",
+            "FriendlyLoggingBinary",
+            "UserSID",
+            "User",
+            "UserSource",
+            "Tags",
+            "Categories",
+            "RowID",
+            "Problems",
+        ],
+    );
+    b.path = text(b.value, &["LoggingBinary"]);
+    b.user = text(b.value, &["User", "UserSID"]);
+    identity(
+        b,
+        "events_persisted",
+        &["RowID", "Status", "Time", "EventName", "UserSID"],
+    );
+    let name = match text(b.value, &["EventName"]) {
+        name if name.is_empty() => "unknown event".to_string(),
+        name => name,
+    };
+    let label = format!("Diagnostic data event ({name})");
+    times(b, &[("Time", &label, "recorded_activity")]);
+}
+
+/// Windows notifications (`wpndatabase.db`): when Windows received a notification and when it is
+/// set to expire, when an application's handler was created (it registered with the notification
+/// platform) and last changed, and when a cloud push channel was opened and expires. A
+/// notification's arrival does not show that the user saw it or acted on it.
+pub(super) fn notifications(b: &mut Builder<'_, '_>) {
+    // Preserve speculative WAL rows in the native export only.
+    let status = text(b.value, &["Status"]);
+    let origin = text(b.value, &["RecoveredFrom"]);
+    if matches!(status.as_str(), "Uncommitted" | "InvalidWAL")
+        || origin.contains("uncommitted WAL frame")
+        || origin.contains("invalid WAL frame")
+    {
+        return;
+    }
+    let record = match text(b.value, &["RecordType"]).as_str() {
+        "" => "Notification".to_string(),
+        record => record.to_string(),
+    };
+    context(
+        b,
+        &record,
+        &[
+            "AppID",
+            "HandlerType",
+            "NotificationType",
+            "Title",
+            "Body",
+            "Attribution",
+            "Launch",
+            "Scenario",
+            "ImageSources",
+            "Tag",
+            "Group",
+            "DisplayTimestamp",
+            "NotificationID",
+            "HandlerID",
+            "NotificationCount",
+            "ChannelID",
+            "ChannelURI",
+            "URL",
+            "Problems",
+        ],
+    );
+    b.path = text(b.value, &["AppID", "ChannelURI", "URL"]);
+    match record.as_str() {
+        "Handler" => {
+            identity(b, &record, &["AppID", "HandlerID"]);
+            b.named(
+                &["HandlerCreatedTime"],
+                "Windows notification handler created (app registered for notifications)",
+                "activity_metadata",
+                true,
+            );
+            // A handler never changed has its creation time here too
+            if text(b.value, &["HandlerModifiedTime"]) != text(b.value, &["HandlerCreatedTime"]) {
+                b.named(
+                    &["HandlerModifiedTime"],
+                    "Windows notification handler last modified",
+                    "activity_metadata",
+                    true,
+                );
+            }
+        }
+        "PushChannel" => {
+            identity(b, &record, &["ChannelID"]);
+            times(
+                b,
+                &[
+                    (
+                        "ChannelCreatedTime",
+                        "Windows push notification channel created",
+                        "activity_metadata",
+                    ),
+                    (
+                        "ChannelExpiryTime",
+                        "Windows push notification channel expiration (scheduled)",
+                        "configuration_metadata",
+                    ),
+                ],
+            );
+        }
+        // A timed notification's row records no time.
+        "TimedNotification" => identity(b, &record, &["HandlerID", "URL"]),
+        _ => {
+            identity(b, &record, &["NotificationID", "AppID"]);
+            let kind = match text(b.value, &["NotificationType"]) {
+                kind if kind.is_empty() => "type unknown".to_string(),
+                kind => kind,
+            };
+            let arrived = format!("Windows notification arrived ({kind})");
+            let expiry = format!("Windows notification expiration ({kind}, scheduled removal)");
+            times(
+                b,
+                &[
+                    ("ArrivalTime", &arrived, "recorded_activity"),
+                    ("ExpiryTime", &expiry, "configuration_metadata"),
+                ],
+            );
+        }
+    }
 }

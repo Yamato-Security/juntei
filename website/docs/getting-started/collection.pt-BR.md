@@ -20,6 +20,7 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
 | Internet Explorer e Edge legado (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Índice do Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (do Windows 7 ao 11 21H2; `Windows.db` e `Windows-gather.db` a partir do 22H2) |
 | Linha do tempo do Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` com seus arquivos `-wal` e `-shm` |
+| Notificações do Windows | `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db` com seus arquivos `-wal` e `-shm` |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` antes do Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, e os arquivos `.msg` onde quer que tenham sido salvos |
 | Navegadores web | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` e as pastas de perfil dos outros navegadores |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` e outros locais do usuário/do sistema |
@@ -57,6 +58,9 @@ Por padrão, o Juntei tenta reproduzir na memória os logs de transações dos b
 - Colete o `ActivitiesCache.db` com o arquivo `ActivitiesCache.db-wal` ao lado dele. O serviço mantém as
   atividades mais recentes no arquivo `-wal`, e no Windows 11 todas as tabelas podem estar lá enquanto o arquivo
   do banco de dados é uma página vazia.
+- Colete o `wpndatabase.db` com o arquivo `wpndatabase.db-wal` ao lado dele: as notificações mais recentes e as
+  versões mais antigas das páginas das quais as excluídas são recuperadas ficam no arquivo `-wal` até que o SQLite
+  copie o log para o banco de dados, por padrão quando ele chega a cerca de 1.000 páginas.
 - Colete a pasta `WebCache` inteira: o Windows mantém o `WebCacheV01.dat` aberto enquanto o usuário está conectado,
   e suas alterações mais recentes ficam apenas nos logs de transação `V01*.log`, que o Juntei reproduz em memória.
 - Colete a pasta `Applications\Windows` inteira do Windows Search a partir de uma imagem, de uma cópia de sombra de

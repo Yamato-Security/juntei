@@ -79,6 +79,14 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   плагін activitiescache від **dissect.target** слугували еталоном для бази даних часової шкали Windows,
   а Plaso і dissect.database — незалежними прочитаннями; DFIR Artifact Museum надав свої публічні тестові
   бази даних.
+- Плагін `cam` від **dissect.target** і його тестова база даних слугували еталоном для баз даних
+  Capability Access Manager.
+- Парсер EventTranscript від **Plaso** і його тестова база даних слугували еталоном для діагностичних
+  даних (`EventTranscript.db`); тестова база даних Plaso входить до тестів Juntei.
+- Парсер `windows_push_notification` від **Plaso**, визначення служби сповіщень у **SQLiteHunter** від
+  Velocidex і артефакт `Windows.Forensics.NotificationsDatabase` для **Velociraptor** від Зейна
+  Гіттінса разом із документацією Microsoft щодо схем спливаючих сповіщень, плиток та індикаторів
+  слугували еталоном для бази даних сповіщень Windows; тестова база даних Plaso входить до тестів Juntei.
 - **dissect.database** від Fox-IT був незалежним прочитанням облікових записів Active Directory у
   `ntds.dit`, а зчитувач ESE з **impacket** від Fortra — другим прочитанням `link_table`. Тести
   dissect.database надали бази даних контролера домену лабораторії GOAD і AD LDS.
@@ -92,6 +100,8 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   AD CS; незалежним прочитанням був dissect.database разом із пакетом **cryptography** мови Python.
   Дослідження *Certified Pre-Owned* від SpecterOps описало зловживання шаблонами сертифікатів, ознаки якого
   шукають примітки про ідентичність.
+- Дослідження **bohops** про підробку журналів використання .NET CLR допомогло з'ясувати, коли середовище
+  виконання записує журнали використання, і слугувало довідкою щодо параметра `NGenAssemblyUsageLog`.
 - **CryptnetURLCacheParser** Абдулрахмана Алфайфі та документація Microsoft щодо структур кешу URL-адрес
   у `wincrypt.h` слугували еталоном для CryptnetUrlCache.
 - Стаття Ендрю Ратбана на AboutDFIR і його **PCAParser**, дослідження **Sygnia** та парсери PCA у
@@ -100,6 +110,7 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 - Парсер транскриптів PowerShell у **Plaso** та його англійські й німецькі тестові транскрипти разом із вихідним кодом PowerShell, який їх записує, слугували еталоном для транскриптів PowerShell.
 - Парсери історії bash, zsh і fish у **Plaso** та їхні тестові файли разом із вихідним кодом bash, zsh, fish, ksh93, CPython, libedit і Node.js, які їх записують і читають, слугували еталоном для історій оболонок.
 - Парсер журналів брандмауера Windows у **Plaso** та його тестовий журнал разом з документацією Microsoft щодо полів журналу слугували еталоном для журналів брандмауера Windows; тестовий журнал plaso входить до тестів Juntei.
+- **Notepad-State-Library** (MIT) і дописи в блозі ogmini слугували еталоном для файлів вкладок і вікон Блокнота Windows 11 разом зі статтею Абдулрахмана Алфайфі *Exploring Windows Artifacts: Notepad Files*, його **notepad_parser** (MIT або Apache-2.0) та артефактом `Windows.Forensics.NotepadParser` у **Velociraptor**. Публічні тестові файли Notepad-State-Library і notepad_parser входять до тестів Juntei, а notepad_parser слугував незалежним прочитанням.
 - Схема Task Scheduler від Microsoft слугувала еталоном для файлів запланованих завдань; DFIR Artifact Museum надав публічні файли завдань із Windows 10 і Windows Server 2022. Формат файлу .JOB з [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) від Microsoft слугував еталоном для файлів `.job` Планувальника завдань 1.0, а парсер `winjob` у **Plaso** — другим еталоном; тестовий файл Plaso `wintask.job` входить до тестів Juntei.
 - Документація та вихідний код **Apache httpd**, **Nginx** і **Apache Tomcat** слугували еталоном для журналів доступу вебсерверів, а парсер журналів доступу Apache у **Plaso** — незалежним прочитанням; тестовий файл Plaso `apache_access.log` і журнал Nginx із DFIR Artifact Museum входять до тестів Juntei.
 - **rifiuti2** Абеля Чеунга разом з документацією цього формату в **dtformats** від libyal слугував
@@ -117,6 +128,11 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 - **bmc-tools** від ANSSI та бюлетень CERT-FR про цей формат, **RdpCacheStitcher** від BSI, артефакт RDPCache
   у **Velociraptor** і плагін кешу RDP у **dissect.target** слугували еталонами для кешів растрових зображень RDP
   разом із постійним кешем растрових зображень і декодером перемежованого (interleaved) RLE у **FreeRDP**.
+- Документація формату кешу ескізів Windows Explorer у **libwtcdb** Йоахима Метца, **Thumbcache Viewer** Еріка
+  Катчера та **dissect.thumbcache** від Fox-IT слугували еталонами для кешів ескізів, а dissect.thumbcache — ще й
+  незалежним прочитанням. Дослідження Йогеша Кхатрі, опубліковане в його артефакті ThumbCache для **Velociraptor**,
+  описало ідентифікатори файлів поза власними дисками комп'ютера. DFIR Artifact Museum надав публічні кеші
+  Windows 10 і 11, а зразки Greendale від dfirlabs — кеші Windows 7 разом з їхнім індексом Windows Search.
 
 ## Специфікації та дослідження { #specifications-and-research }
 

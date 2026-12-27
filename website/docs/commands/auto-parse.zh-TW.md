@@ -34,7 +34,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 使用 `--image-layout auto` 時，復原目錄索引時會將根目錄含有 `Windows` 且沒有收集容器標記的磁碟區視為磁碟。邏輯收集資料（尤其是已直接展開至磁碟區根目錄的資料）請使用 `--image-layout collection`，此時只會讀取已匯出的索引。若要明確復原原生索引，請使用 `--image-layout disk`；原生來源的路徑以 `:$INDEX_ALLOCATION:$I30` 結尾。
 
-Juntei 會將剖析所需的檔案從映像內的 NTFS 磁碟區複製到專用的暫存工作區。例如登錄區、NTFS 中繼資料、資料庫、IIS 等網頁伺服器的記錄、Windows 防火牆記錄、PowerShell 文字記錄、殼層歷程記錄和排程工作。對於 ESE 資料庫，Juntei 也會複製同一資料夾中的交易記錄和檢查點檔案，以便進行[ESE 交易記錄重播](ese-recover.md)。其他一般檔案通常以保留原始修改時間的空白檔案表示。當 `persistence-hunter` 需要檔案內容時，例如自動啟動項目指向的執行檔，才會直接從映像讀取。
+Juntei 會將剖析所需的檔案從映像內的 NTFS 磁碟區複製到專用的暫存工作區。例如登錄區、NTFS 中繼資料、資料庫、IIS 等網頁伺服器的記錄、Windows 防火牆記錄、PowerShell 文字記錄、殼層歷程記錄、縮圖快取和排程工作。對於 ESE 資料庫，Juntei 也會複製同一資料夾中的交易記錄和檢查點檔案，以便進行[ESE 交易記錄重播](ese-recover.md)。其他一般檔案通常以保留原始修改時間的空白檔案表示。當 `persistence-hunter` 需要檔案內容時，例如自動啟動項目指向的執行檔，才會直接從映像讀取。
 
 **除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；PowerShell 歷程記錄來源的更新時刻，以及 LNK 與 Jump List 的來源建立、更新、存取時刻，皆使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
 
@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**65 類，共 280 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**71 類，共 294 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -182,6 +182,11 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 網域控制站 `ntds.dit` 的群組原則分析，並結合 SYSVOL 與每一台已收集的電腦
 - 網域控制站 `ntds.dit` 中的 Active Directory 帳戶：使用者、電腦、群組、受管理的服務帳戶與信任帳戶，及其旗標、委派、時間與群組成員資格
 - Windows 時間軸（`ActivitiesCache.db`）：活動、等待上傳的作業，以及復原的已刪除資料列
+- [Capability Access Manager](../artifacts/capability-access.md)（`CapabilityAccessManager.db`、
+  `CapabilityConsentStorage.db`）：相機、麥克風、位置與其他功能的使用、提示，以及隱私權設定
+- [診斷資料](../artifacts/event-transcript.md)（`EventTranscript.db`）：Windows 為診斷資料檢視器
+  保存的事件
+- Windows 通知（`wpndatabase.db`）：快顯通知、動態磚、徽章與原始通知及其文字、已註冊接收通知的應用程式、推播通道，以及復原的已刪除通知
 - 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程（Chromium 與 Firefox 系列瀏覽器）
 - Internet Explorer 與舊版 Edge 的 WebCache：瀏覽歷程記錄、下載、Cookie 與快取項目
 - BITS 工作（`qmgr.db`）：每個已排入佇列的下載與上傳，包含其 URL、本機路徑、擁有者、狀態、錯誤與通知命令列，以及從資料庫擷取（carving）出的較早記錄
@@ -189,7 +194,10 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作
 - LNK 捷徑
 - Jump Lists
+- [記事本索引標籤](../artifacts/notepad-tabs.md)：Windows 11 記事本的索引標籤，包括其檔案、設定與文字（已重播未儲存的編輯），以及其視窗的索引標籤順序
 - 資源回收筒：已刪除項目的原始路徑、大小、刪除時間與使用者
+- [縮圖快取](../artifacts/thumbcache.md)：檔案總管快取的每一張縮圖，連同其快取 ID、
+  影像類型、大小與 SHA-256（不會儲存影像）
 - 排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`）：每個工作的動作、帳戶、觸發程序、設定與註冊資訊，以及 `.job` 檔案的上次執行
 - RDP 點陣圖快取：使用者看過的遠端畫面圖塊，以及每個快取檔案的
   拼貼圖
@@ -210,6 +218,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - LSA 機密資訊的名稱與時間，以及使用中的快取網域登入（不會解密任何內容）
 - [DPAPI 認證資訊與金鑰](../artifacts/dpapi.md)：主金鑰、CREDHIST、認證管理員檔案、保存庫、Wi-Fi 設定檔與 Chromium 瀏覽器金鑰，以及電腦本身的 `DPAPI_SYSTEM` 能開啟的內容（不接受密碼，也不會揭露任何機密資訊）
 - [程式相容性助理記錄檔](../artifacts/pca.md)
+- [.NET CLR 使用記錄檔](../artifacts/clr-usage-logs.md)
 - [PowerShell 歷程記錄](../artifacts/powershell-history.md)、[PowerShell 文字記錄](../artifacts/powershell-transcripts.md)、[Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows 防火牆記錄檔](../artifacts/firewall.md)
@@ -277,6 +286,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -295,6 +306,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -314,6 +327,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -379,6 +394,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
+│   │   ├── CapabilityAccess.csv
+│   │   ├── CapabilityAccess-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -393,6 +410,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -418,6 +437,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── ShellHistory.csv
 │   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── EventTranscript.csv
+│       ├── EventTranscript-logs.txt
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
@@ -439,19 +460,19 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `Applications` | 應用程式歷程（第三方工具的痕跡） |
 | `Applications` | 已安裝程式 |
 | `BrowserActivity` | 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程，以及復原的已刪除項目；Internet Explorer 與舊版 Edge 的 WebCache |
-| `Communication` | Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作 |
+| `Communication` | Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作；Windows 通知（`wpndatabase.db`） |
 | `ExternalDevices` | USB 裝置與磁碟區 |
-| `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
-| `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
+| `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、記事本索引標籤、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
+| `FileExistence` | Amcache、資源回收筒、ShimCache、縮圖快取、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
 | `NetworkActivity` | BITS 工作（已排入佇列的下載與上傳）；CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；IIS 要求，以及指定 `--sigma` 時的 Sigma 警示；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知；Apache、Nginx 與 Tomcat 存取記錄檔及其 Sigma 警示 |
 | `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則；來自 `ntds.dit` 的 Active Directory 帳戶、電腦與群組 |
 | `Persistence` | Persistence Hunter 的發現項目、開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
-| `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
+| `ProcessExecution` | 應用程式相容性、BAM 與 DAM、Capability Access Manager（相機、麥克風與位置的使用）、.NET CLR 使用記錄檔、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
 | `Registry` | 一般的登錄區機碼與值，包括復原的記錄 |
 | `SecurityProducts` | Defender 偵測歷程記錄；Defender 隔離中繼資料與選擇性擷取的內容；安全性設定（Defender、UAC、認證保護、RDP、防火牆、記錄） |
 | `ShellHistory` | PowerShell PSReadLine 命令歷程記錄；檔案修改時間是中繼資料，沒有命令執行時間；Unix shell（Git Bash 與 WSL）以及 Python 與 Node.js 提示字元的歷程記錄 |
-| `SystemInformation` | 名稱、Windows 版本、時區、最後一次關機、設定檔、SID 與稽核原則；SRUM 能源／容量、身分對應表與未知提供者 |
+| `SystemInformation` | 名稱、Windows 版本、時區、最後一次關機、設定檔、SID 與稽核原則；診斷資料（`EventTranscript.db`）；SRUM 能源／容量、身分對應表與未知提供者 |
 
 類別有助於整理調查工作；但並不能證明特定活動。例如，
 單憑 Amcache 與 ShimCache 項目並不能確立有執行過。SRUM 記錄的是資源使用情形；
@@ -468,9 +489,11 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、
 `PersistenceHunter.csv`、
 `PCA.csv`、
+`CLRUsageLogs.csv`、
 `BitsJobs.csv`、
 `CryptnetUrlCache.csv`、
 `FirewallLogs.csv`、
+`NotepadTabs.csv`、
 `WebAccessLogs-Requests.csv`、`WebAccessLogs-SigmaAlerts.csv`、
 `NTDS.csv`、
 `PowerShellHistory.csv`、`PowerShellTranscripts.csv`、
@@ -479,8 +502,8 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `Registry-LsaSecrets.csv`、
 `DPAPI.csv`、
 `GroupPolicy.csv`、`Registry-GroupPolicy.csv`、
-`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv` 以及
-`ActivitiesCache.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
+`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`Thumbcache.csv`、`WindowsSearch.csv`、`ActivitiesCache.csv`、`Notifications.csv`、`CapabilityAccess.csv` 以及
+`EventTranscript.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
 `Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv` 與 `Registry-SystemInfo.csv`。
 一般的登錄區機碼與值位於 `Registry-Dump.csv`。Amcache 資料表為
 `FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv` 與
@@ -513,7 +536,9 @@ Internet Explorer 與舊版 Edge 的 WebCache 資料表也位於此處：`WebCac
 Outlook 的資料表位於 `Communication`：`Outlook-Files.csv`、`Outlook-Folders.csv`、
 `Outlook-Items.csv`、`Outlook-Recipients.csv`、`Outlook-Attachments.csv`、`Outlook-Contacts.csv`、
 `Outlook-Calendar.csv` 與 `Outlook-Tasks.csv`，並附有 `Outlook-logs.txt`；請參閱
-[Outlook](../artifacts/outlook.md#automatic-parsing)。
+[Outlook](../artifacts/outlook.md#automatic-parsing)。Windows 通知位於
+`Communication/Notifications.csv`，並附有 `Notifications-logs.txt`；請參閱
+[Windows 通知](../artifacts/notifications.md#timeline-behavior)。
 請參閱 [SRUM 完整配置表](../artifacts/srum.md#categorized-auto-parse-output)。
 
 記錄檔名與首字母大寫的跡證名稱一致，例如 `Registry-SAM-logs.txt`、`PrefetchTimeline-logs.txt`
@@ -742,3 +767,11 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Unix Shell 與 REPL 歷程記錄 { #unix-shell-and-repl-histories }
 
 會在使用者、服務與系統設定檔，以及 WSL 發行版的主資料夾（`rootfs\home\<user>` 與 `rootfs\root`，以及第一版 WSL 的 `lxss\home\<user>` 與 `lxss\root`）中探索 `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`.local\share\fish\fish_history`、`.python_history` 與 `.node_repl_history`，並在 VHDX/E01 暫存作業期間複製。其他資料夾中的相同名稱會被略過。結果儲存為 `ShellHistory/ShellHistory.csv`（依所選格式也可為 `.json`/`.jsonl`）。這些時間為 UTC，因此 `-Z` 會以其時區偏移顯示，而 `super-timeline` 會為每個有時間的項目產生一個事件。大多數項目沒有時間，只會保留在剖析結果中。請參閱 [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)。
+
+## 記事本索引標籤 { #notepad-tabs }
+
+會在任何設定檔中探索 `TabState` 與 `WindowState` 資料夾內以 GUID 命名的檔案（`<GUID>.bin`、`<GUID>.0.bin` 與 `<GUID>.1.bin`），並在 VHDX/E01 暫存作業期間複製。其他資料夾中的相同名稱會被略過。結果儲存為 `FileAndFolderOpening/NotepadTabs.csv`（依所選格式也可為 `.json`/`.jsonl`）。記事本保存的檔案時間為 UTC，因此 `-Z` 會以其時區偏移顯示，而 `super-timeline` 會為每個索引標籤保存的檔案時間產生一個事件。請參閱 [記事本索引標籤](../artifacts/notepad-tabs.md)。
+
+## 縮圖快取 { #thumbnail-caches }
+
+會在任何資料夾中探索 `thumbcache_*.db` 檔案（包括 `thumbcache_idx.db`），並在 VHDX/E01 暫存作業期間複製。結果儲存為 `FileExistence/Thumbcache.csv`（依所選格式也可為 `.json`/`.jsonl`），每張快取的縮圖一列。影像不會儲存；如需影像，請對收集到的 `Explorer` 資料夾執行 `parse-file thumbcache --extract <DIR>`。只有 Windows Vista 的索引有時間，即來源檔案的最後修改時間：`-Z` 會以其時區偏移顯示，而 `super-timeline` 會為每個時間產生一個事件。請參閱 [縮圖快取](../artifacts/thumbcache.md)。

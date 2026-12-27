@@ -80,8 +80,9 @@ commande. `auto-parse` lit les deux formats dans la même sortie. Utilisez `-f` 
   ne se décode pas reste en hexadécimal, avec une note dans `Problems`.
 - L'index SQLite nomme le type de chaque propriété dans sa table de métadonnées, et Juntei décode chaque valeur
   selon ce type. Une valeur qui ne correspond pas à son type reste telle qu'elle est stockée, avec une note dans
-  `Problems`. Les valeurs que l'index ESE stocke sur 8 octets sans type, comme `System_ThumbnailCacheId`, sont en
-  hexadécimal depuis `Windows.edb` et des nombres depuis `Windows.db`.
+  `Problems`. `System_ThumbnailCacheId` est un nombre dans les deux index. La page
+  [Cache des miniatures](thumbcache.md#link-a-thumbnail-to-its-file) explique comment le faire correspondre aux
+  caches de miniatures.
 
 ## Analyser avec Juntei { #parse-with-juntei }
 

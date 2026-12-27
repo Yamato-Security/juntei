@@ -50,20 +50,26 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 - **Plaso**、**Chainsaw**、**Velociraptor** は、複数のアーティファクトについて、パーサーの比較、テスト証拠、収集を前提とした参照動作を提供しました。
 - Obsidian Forensics の **Hindsight** と Velocidex の **SQLiteHunter** の定義は、ブラウザーの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴の参考資料となりました。
 - **Plaso** の `windows_timeline` パーサー、Velocidex の **SQLiteHunter** の ActivitiesCache 定義、**dissect.target** の activitiescache プラグインは Windows タイムラインのデータベースの参考資料となりました。Plaso と dissect.database は、独立した読み取り結果として照合に使用しています。DFIR Artifact Museum は公開テスト データベースを提供しています。
+- **dissect.target** の `cam` プラグインとそのテスト データベースは、Capability Access Manager のデータベースの参考資料となりました。
+- **Plaso** の EventTranscript パーサーとそのテスト データベースは、診断データ (`EventTranscript.db`) の参考資料となりました。Plaso のテスト データベースは Juntei のテストに含まれています。
+- **Plaso** の `windows_push_notification` パーサーと、Velocidex の **SQLiteHunter** の通知サービス定義、そして **Velociraptor** 向けの Zane Gittins の `Windows.Forensics.NotificationsDatabase` アーティファクトは、トースト、タイル、バッジのスキーマに関する Microsoft のドキュメントとともに、Windows の通知データベースの参考資料となりました。Plaso のテスト データベースは Juntei のテストに含まれています。
 - Fox-IT の **dissect.database** は `ntds.dit` の Active Directory アカウントの独立した読み取り結果となり、Fortra の **impacket** の ESE リーダーは `link_table` の 2 つ目の読み取り結果となりました。dissect.database のテストは、GOAD ラボのドメイン コントローラーと AD LDS のデータベースを提供しています。
 - Fortra の **impacket** (`dpapi` モジュールと `secretsdump`) は、DPAPI のマスターキー、CREDHIST、資格情報、Vault、Wi-Fi のキー、`DPAPI_SYSTEM` の独立した読み取り結果となりました。DPAPI と資格情報マネージャーの構造に関する Microsoft の文書は、形式の参考資料となりました。Chromium のアプリバインド暗号化について公開されている研究は、そのキーのフラグの参考資料となりました。
 - Fox-IT の **dissect.database** の `certlog` ツールとそのテストに含まれる William Billaud の公開 CA データベース、Microsoft の [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/)、**Velociraptor** と **artemis** の CA データベースのリーダーは、AD CS の証明機関データベースの参考資料となりました。dissect.database と Python の **cryptography** パッケージは、独立した読み取り結果として照合に使用しています。SpecterOps の調査 *Certified Pre-Owned* は、ID の注記が探す証明書テンプレートの悪用について解説しています。
+- **bohops** による .NET CLR 使用状況ログの改ざんに関する研究は、ランタイムが使用状況ログを書き込む条件と `NGenAssemblyUsageLog` 設定の参考資料となりました。
 - AbdulRhman Alfaifi の **CryptnetURLCacheParser** と、`wincrypt.h` の URL キャッシュ構造体に関する Microsoft の文書は、CryptnetUrlCache の参考資料となりました。
 - AboutDFIR に掲載された Andrew Rathbun の解説記事と同氏の **PCAParser**、**Sygnia** の研究、**Plaso** の PCA パーサーは、プログラム互換性アシスタントのログの参考資料となりました。DFIR Artifact Museum は公開ファイルを提供しています。
 - **Plaso** の PowerShell トランスクリプト パーサーと、その英語とドイツ語のテスト用トランスクリプトは、PowerShell トランスクリプトの参考資料となりました。トランスクリプトを書き込む PowerShell のソース コードも参考にしています。
 - **Plaso** の bash、zsh、fish の履歴パーサーとそのテスト ファイルは、シェルの履歴の参考資料となりました。履歴を書き込み、読み取る bash、zsh、fish、ksh93、CPython、libedit、Node.js のソース コードも参考にしています。
 - **Plaso** の Windows ファイアウォール パーサーとそのテスト ログは、Microsoft によるログのフィールドの説明とともに、Windows ファイアウォールのログの参考資料となりました。plaso のテスト ログは Juntei のテストに含まれています。
+- ogmini の **Notepad-State-Library** (MIT) とブログ記事は、AbdulRhman Alfaifi の解説記事 *Exploring Windows Artifacts: Notepad Files*、同氏の **notepad_parser** (MIT または Apache-2.0)、**Velociraptor** の `Windows.Forensics.NotepadParser` アーティファクトとともに、Windows 11 のメモ帳のタブとウィンドウのファイルの参考資料となりました。Notepad-State-Library と notepad_parser の公開テスト ファイルは Juntei のテストに含まれており、notepad_parser は独立した読み取り結果として照合に使用しています。
 - Microsoft のタスク スケジューラのスキーマは、スケジュールされたタスクのファイルの参考資料となりました。DFIR Artifact Museum は、Windows 10 と Windows Server 2022 の公開タスク ファイルを提供しました。Microsoft の [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) の .JOB ファイル形式はタスク スケジューラ 1.0 の `.job` ファイルの参考資料となり、**Plaso** の `winjob` パーサーを 2 つ目の参考資料としました。Plaso のテスト ファイル `wintask.job` は Juntei のテストに含まれています。
 - **Apache httpd**、**Nginx**、**Apache Tomcat** のドキュメントとソース コードは、Web サーバーのアクセスログの参考資料となりました。**Plaso** の Apache アクセスログ パーサーは、独立した読み取り結果として照合に使用しています。Plaso のテスト ファイル `apache_access.log` と、DFIR Artifact Museum の Nginx ログは Juntei のテストに含まれています。
 - Abel Cheung の **rifiuti2** はごみ箱の `$I` ファイルの参考実装となりました。形式については libyal の **dtformats** の文書も参考にしています。
 - Alexis Brignoni の **DLEAPP** は、AnyDesk のラボ ログを、期待される結果と、実測したエンコーディングおよび時刻の基準とともに提供しました。**Plaso** の TeamViewer パーサーとテスト ファイル、DFIR Artifact Museum にあるラボ ログの抜粋を含む Synacktiv の記事 *Legitimate RATs*、Fox-IT の **dissect.target** のリモートアクセス プラグインは、AnyDesk、TeamViewer、Splashtop、RustDesk のログの参考資料となりました。JPCERT/CC とトレンドマイクロによる、ランサムウェア攻撃で悪用された正規ツールの JSAC 2023 の分析は、日本語環境のコンピューターでの Atera のコマンド ログを示しました。
 - Mandiant の **BitsParser** (Apache-2.0) と ANSSI の **bits_parser** (MIT) は、BITS キューのジョブとファイルのレコードの参考資料となりました。BitsParser は `qmgr.db` の独立した読み取り結果にもなり、Fox-IT の **dissect.esedb** は、比較のために作成した 2 つ目のデコードで行を読み取りました。
 - ANSSI の **bmc-tools** と、その形式に関する CERT-FR の文書、BSI の **RdpCacheStitcher**、**Velociraptor** の RDPCache アーティファクト、**dissect.target** の RDP キャッシュ プラグインは、RDP ビットマップキャッシュの参考となりました。**FreeRDP** の永続ビットマップキャッシュとインターリーブ RLE デコーダーも参考にしています。
+- Joachim Metz による Windows エクスプローラーのサムネイルキャッシュ形式の **libwtcdb** ドキュメント、Eric Kutcher の **Thumbcache Viewer**、Fox-IT の **dissect.thumbcache** は、サムネイルキャッシュの参考となりました。dissect.thumbcache は独立した読み取り結果にもなりました。Yogesh Khatri の研究は、本人の **Velociraptor** の ThumbCache アーティファクトで公開されており、コンピューター自身のディスク以外にあるファイルの識別子を説明しています。DFIR Artifact Museum は公開されている Windows 10 と 11 のキャッシュを、dfirlabs の Greendale specimens は Windows 7 のキャッシュとその Windows Search のインデックスを提供しました。
 
 ## 仕様と研究 { #specifications-and-research }
 

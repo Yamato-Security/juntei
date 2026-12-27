@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 `--image-layout auto` ile, kökünde `Windows` bulunan ve toplama işareti taşımayan bir birim, dizin indeksi kurtarma için disk olarak ele alınır. Mantıksal bir koleksiyon için, özellikle birim köküne düzleştirilmişse, `--image-layout collection` kullanın; bu düzen yalnızca dışa aktarılmış indeksleri okur. Yerel indeksleri açıkça kurtarmak için `--image-layout disk` kullanın. Yerel kaynaklar `:$INDEX_ALLOCATION:$I30` ile biter.
 
-Juntei, ayrıştırma için gereken dosyaları görüntüdeki NTFS birimlerinden özel bir çalışma alanına kopyalar. Kayıt defteri kovanları, NTFS üst verileri, veritabanları, IIS ve diğer web sunucularının günlükleri, Windows Güvenlik Duvarı günlükleri, PowerShell dökümleri, kabuk geçmişleri ve zamanlanmış görevler bunlara örnektir. ESE veritabanları için Juntei aynı klasördeki işlem günlüklerini ve denetim noktalarını da kopyalar (bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md)). Diğer normal dosyalar genellikle özgün değiştirilme zamanını koruyan boş dosyalarla temsil edilir. `persistence-hunter`, otomatik başlatma kaydının işaret ettiği bir program gibi bir dosyanın içeriğine ihtiyaç duyduğunda bu içeriği doğrudan görüntüden okur.
+Juntei, ayrıştırma için gereken dosyaları görüntüdeki NTFS birimlerinden özel bir çalışma alanına kopyalar. Kayıt defteri kovanları, NTFS üst verileri, veritabanları, IIS ve diğer web sunucularının günlükleri, Windows Güvenlik Duvarı günlükleri, PowerShell dökümleri, kabuk geçmişleri, küçük resim önbellekleri ve zamanlanmış görevler bunlara örnektir. ESE veritabanları için Juntei aynı klasördeki işlem günlüklerini ve denetim noktalarını da kopyalar (bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md)). Diğer normal dosyalar genellikle özgün değiştirilme zamanını koruyan boş dosyalarla temsil edilir. `persistence-hunter`, otomatik başlatma kaydının işaret ettiği bir program gibi bir dosyanın içeriğine ihtiyaç duyduğunda bu içeriği doğrudan görüntüden okur.
 
 **Sonuçlara ek olarak kopyalanan dosyalar için alan gerekir.** Sıfırla dolu bölgeler, ana bilgisayarın dosya sistemi destekliyorsa seyrek (delik olarak) yazılır. Adlar, dizin yapısı, sabit bağlantılar ve değiştirme zamanları korunur. PowerShell geçmişi kaynaklarının değiştirme zamanları ile LNK ve Jump List kaynaklarının oluşturma/değiştirme/erişim zamanları geçici dosyalardan değil, özgün NTFS meta verilerinin bir anlık görüntüsünden alınır. Çalışma alanı, bildirilen ayrıştırıcı hataları olsa bile normal bitişte kaldırılır; zorla sonlandırma geçici dosyalar bırakabilir. Kaynak salt okunurdur; bekleyen VHDX günlükleri yalnızca bellekte uygulanır.
 
@@ -165,7 +165,7 @@ sonuçlarında bulunur.
 
 ## Çalıştırdığı ayrıştırıcılar { #parsers-it-runs }
 
-[**65 ailede 280 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**71 ailede 294 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Bir ayrıştırıcının başarısız olması diğerlerini durdurmaz. `auto-parse`, keşfedilen her bilgisayar
 için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`
@@ -189,6 +189,13 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - Bir etki alanı denetleyicisinin `ntds.dit` veritabanındaki Active Directory hesapları: bayrakları, yetki devri
   ayarları, zamanları ve grup üyelikleriyle birlikte kullanıcılar, bilgisayarlar, gruplar, yönetilen hizmet hesapları ve güven hesapları
 - Windows Zaman Çizelgesi (`ActivitiesCache.db`): etkinlikler, bekleyen yüklemeler ve kurtarılan silinmiş satırlar
+- [Yetenek Erişim Yöneticisi](../artifacts/capability-access.md) (`CapabilityAccessManager.db`,
+  `CapabilityConsentStorage.db`): kameranın, mikrofonun, konumun ve diğer yeteneklerin kullanımları,
+  izin istemleri ve gizlilik ayarları
+- [Tanılama Verileri](../artifacts/event-transcript.md) (`EventTranscript.db`): Windows'un Tanılama
+  Veri Görüntüleyicisi için tuttuğu olaylar
+- Windows bildirimleri (`wpndatabase.db`): metinleriyle birlikte toast, kutucuk, rozet ve ham bildirimler,
+  bildirimler için kayıtlı uygulamalar, anında iletme kanalları ve kurtarılan silinmiş bildirimler
 - Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi (Chromium ve Firefox tabanlı tarayıcılar)
 - Internet Explorer'ın ve eski Edge'in WebCache verileri: geçmiş, indirmeler, çerezler ve önbellek girdileri
 - BITS işleri (`qmgr.db`): kuyruktaki her indirme ve karşıya yükleme; URL'si, yerel yolu, sahibi, durumu,
@@ -198,7 +205,10 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - Outlook PST, OST, MSG ve OFT dosyaları: klasörler, öğeler, alıcılar, ekler, kişiler, takvim öğeleri ve görevler
 - LNK kısayolları
 - Jump Lists
+- [Not Defteri Sekmeleri](../artifacts/notepad-tabs.md): Windows 11 Not Defteri'nin sekmeleri (dosyaları, ayarları ve kaydedilmemiş düzenlemeleri yeniden uygulanmış metinleriyle) ve pencerelerinin sekme sırası
 - Geri Dönüşüm Kutusu: silinen öğelerin özgün yolları, boyutları, silinme zamanları ve kullanıcıları
+- [Küçük resim önbellekleri](../artifacts/thumbcache.md): Explorer'ın önbelleğe aldığı her küçük resim; önbellek
+  kimliği, görüntü türü, boyutu ve SHA-256 değeriyle (görüntüler kaydedilmez)
 - Zamanlanmış görev dosyaları (`Windows\System32\Tasks` ve `Windows\Tasks\*.job`): her görevin eylemleri, hesabı,
   tetikleyicileri, ayarları ve kayıt ayrıntıları ile bir `.job` dosyasının son çalıştırması
 - RDP bitmap önbellekleri: bir kullanıcının gördüğü uzak ekranların karoları ve her önbellek dosyasının bir kolaj
@@ -225,6 +235,7 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
   Yöneticisi dosyaları, kasalar, Wi-Fi profilleri ve Chromium tarayıcı anahtarları ile bilgisayarın kendi
   `DPAPI_SYSTEM` değerinin açtıkları (hiçbir parola alınmaz ve hiçbir sır açığa çıkarılmaz)
 - [Program Uyumluluk Yardımcısı Günlükleri](../artifacts/pca.md)
+- [.NET CLR Kullanım Günlükleri](../artifacts/clr-usage-logs.md)
 - [PowerShell geçmişi](../artifacts/powershell-history.md), [PowerShell transkriptleri](../artifacts/powershell-transcripts.md), [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows Güvenlik Duvarı Günlükleri](../artifacts/firewall.md)
@@ -294,6 +305,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -312,6 +325,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -331,6 +346,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -396,6 +413,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
+│   │   ├── CapabilityAccess.csv
+│   │   ├── CapabilityAccess-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -410,6 +429,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -435,6 +456,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── ShellHistory.csv
 │   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── EventTranscript.csv
+│       ├── EventTranscript-logs.txt
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
@@ -456,19 +479,19 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 | `Applications` | Uygulama geçmişi (üçüncü taraf araçların izleri) |
 | `Applications` | Yüklü programlar |
 | `BrowserActivity` | Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi; kurtarılan silinmiş girdilerle birlikte; Internet Explorer'ın ve eski Edge'in WebCache verileri |
-| `Communication` | Outlook PST, OST, MSG ve OFT dosyaları: klasörler, öğeler, alıcılar, ekler, kişiler, takvim öğeleri ve görevler |
+| `Communication` | Outlook PST, OST, MSG ve OFT dosyaları: klasörler, öğeler, alıcılar, ekler, kişiler, takvim öğeleri ve görevler; Windows bildirimleri (`wpndatabase.db`) |
 | `ExternalDevices` | USB aygıtları ve birimleri |
-| `FileAndFolderOpening` | Jump Lists, LNK kısayolları, Microsoft Office, MRU listeleri, Aç ve Farklı Kaydet iletişim kutuları, RecentDocs, ShellBags |
-| `FileExistence` | Amcache, Geri Dönüşüm Kutusu, ShimCache, Windows Search dizini |
+| `FileAndFolderOpening` | Jump Lists, LNK kısayolları, Microsoft Office, MRU listeleri, Not Defteri sekmeleri, Aç ve Farklı Kaydet iletişim kutuları, RecentDocs, ShellBags |
+| `FileExistence` | Amcache, Geri Dönüşüm Kutusu, ShimCache, küçük resim önbellekleri, Windows Search dizini |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS işleri (kuyruğa alınmış indirmeler ve karşıya yüklemeler); CryptoAPI'nin URL önbelleği (`certutil -urlcache` indirmeleri, CRL'ler ve OCSP yanıtları); Windows Güvenlik Duvarı günlükleri (izin verilen bağlantılar ve bırakılan paketler); IIS istekleri ve `--sigma` ile bunların Sigma uyarıları; ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar; SRUM bağlantıları, trafik ve anında iletme bildirimleri; Apache, Nginx ve Tomcat erişim günlükleri ve bunların Sigma uyarıları |
 | `LateralMovement` | Kullanıcıların giden Uzak Masaüstü, PuTTY ve WinSCP bağlantıları, eşlenmiş sürücüler ve paylaşımlar; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ve ScreenConnect günlükleri; RDP bitmap önbellekleri (uzak ekranların karoları); Kullanıcı Erişim Günlüğü (bir sunucunun rollerinin istemcileri); bir etki alanı denetleyicisinin `ntds.dit` veritabanından ve SYSVOL'dan Grup İlkesi; `ntds.dit` veritabanından Active Directory hesapları, bilgisayarları ve grupları |
 | `Persistence` | Persistence Hunter bulguları, önyükleme yapılandırması (BCD), kayıt defteri otomatik başlatmaları, hizmetler, TaskCache, zamanlanmış görev dosyaları (`Windows\System32\Tasks` ve `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Uygulama uyumluluğu, BAM ve DAM, FeatureUsage ve sabitlenmiş öğeler, MuiCache, Prefetch, Prefetch zaman çizelgesi, SRUM uygulama/CPU etkinliği, UserAssist, Windows Zaman Çizelgesi (`ActivitiesCache.db`) |
+| `ProcessExecution` | Uygulama uyumluluğu, BAM ve DAM, Yetenek Erişim Yöneticisi (kamera, mikrofon ve konum kullanımları), .NET CLR kullanım günlükleri, FeatureUsage ve sabitlenmiş öğeler, MuiCache, Prefetch, Prefetch zaman çizelgesi, SRUM uygulama/CPU etkinliği, UserAssist, Windows Zaman Çizelgesi (`ActivitiesCache.db`) |
 | `Registry` | Kurtarılmış kayıtlar dahil genel kovan anahtarları ve değerleri |
 | `SecurityProducts` | Defender tespit geçmişi; Defender karantina meta verileri ve isteğe bağlı çıkarılmış içerik; güvenlik ayarları (Defender, UAC, kimlik bilgisi koruması, RDP, güvenlik duvarı, günlük kaydı) |
 | `ShellHistory` | PowerShell PSReadLine komut geçmişi; dosya değiştirme zamanı meta veridir, komut yürütme zamanları yoktur; Unix kabuklarının (Git Bash ve WSL) ve Python ile Node.js istemlerinin geçmişleri |
-| `SystemInformation` | Adlar, Windows sürümü, saat dilimi, son kapatma, profiller, SID'ler ve denetim ilkesi; SRUM enerji/kapasite, kimlik eşlemeleri ve bilinmeyen sağlayıcılar |
+| `SystemInformation` | Adlar, Windows sürümü, saat dilimi, son kapatma, profiller, SID'ler ve denetim ilkesi; tanılama verileri (`EventTranscript.db`); SRUM enerji/kapasite, kimlik eşlemeleri ve bilinmeyen sağlayıcılar |
 
 Kategoriler incelemeleri düzenlemeye yardımcı olur; belirli bir etkinliğin kanıtı değildir. Örneğin,
 Amcache ve ShimCache girdileri tek başına yürütmeyi kanıtlamaz. SRUM kaynak kullanımını kaydeder; bir
@@ -486,9 +509,11 @@ Varsayılan CSV dosya adları şunlardır: `Registry-SAM.csv`, `LNK.csv`, `Recyc
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -498,7 +523,7 @@ Varsayılan CSV dosya adları şunlardır: `Registry-SAM.csv`, `LNK.csv`, `Recyc
 `DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` ve `ActivitiesCache.csv`. Kayıt defterinden türetilen tablolar `Registry-` önekini kullanır; buna
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` ve `EventTranscript.csv`. Kayıt defterinden türetilen tablolar `Registry-` önekini kullanır; buna
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` ve `Registry-SystemInfo.csv`
 dahildir. Genel kovan anahtarları ve değerleri `Registry-Dump.csv` içindedir. Amcache tabloları
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
@@ -533,7 +558,9 @@ WebCache tabloları da oradadır: `WebCache-History.csv`, `WebCache-Downloads.cs
 Outlook tabloları `Communication` içindedir: `Outlook-Files.csv`, `Outlook-Folders.csv`,
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv` ve `Outlook-Tasks.csv`, bunlarla birlikte `Outlook-logs.txt` bulunur; bkz.
-[Outlook](../artifacts/outlook.md#automatic-parsing).
+[Outlook](../artifacts/outlook.md#automatic-parsing). Windows bildirimleri `Communication/Notifications.csv`
+içindedir, bununla birlikte `Notifications-logs.txt` bulunur; bkz.
+[Windows Bildirimleri](../artifacts/notifications.md#timeline-behavior).
 [SRUM yerleşiminin tam tablosuna](../artifacts/srum.md#categorized-auto-parse-output) bakın.
 
 Günlükler, büyük harfle başlayan artefakt adıyla eşleşir; örneğin `Registry-SAM-logs.txt`,
@@ -775,3 +802,11 @@ Sonuçlar, olağan manifest ve ayrıştırıcı günlük kayıtlarıyla birlikte
 ## Unix kabuğu ve REPL geçmişleri { #unix-shell-and-repl-histories }
 
 `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` ve `.node_repl_history` dosyaları kullanıcı, hizmet ve sistem profillerinde ve WSL dağıtımlarının ev klasörlerinde (`rootfs\home\<user>` ve `rootfs\root` ile ilk WSL sürümündeki `lxss\home\<user>` ve `lxss\root`) bulunur ve VHDX/E01 hazırlığı sırasında kopyalanır. Başka klasörlerdeki aynı adlı dosyalar dışarıda bırakılır. Sonuçlar `ShellHistory/ShellHistory.csv` (veya seçilen biçime göre `.json`/`.jsonl`) olarak kaydedilir. Zamanlar UTC'dir; bu nedenle `-Z` onları belirtilen ofsette gösterir ve `super-timeline` zamanı olan her girdiden bir olay oluşturur. Girdilerin çoğunun zamanı yoktur ve bunlar yalnızca ayrıştırılmış sonuçlarda kalır. Bkz. [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md).
+
+## Not Defteri sekmeleri { #notepad-tabs }
+
+`TabState` ve `WindowState` klasörlerindeki, adı bir GUID olan dosyalar (`<GUID>.bin`, `<GUID>.0.bin` ve `<GUID>.1.bin`) herhangi bir profilde bulunur ve VHDX/E01 hazırlığı sırasında kopyalanır. Başka klasörlerdeki aynı adlı dosyalar dışarıda bırakılır. Sonuçlar `FileAndFolderOpening/NotepadTabs.csv` (veya seçilen biçime göre `.json`/`.jsonl`) olarak kaydedilir. Saklanan dosya zamanları UTC'dir; bu nedenle `-Z` onları belirtilen ofsette gösterir ve `super-timeline` her sekmenin saklanan dosya zamanından bir olay oluşturur. Bkz. [Not Defteri Sekmeleri](../artifacts/notepad-tabs.md).
+
+## Küçük resim önbellekleri { #thumbnail-caches }
+
+`thumbcache_idx.db` dahil `thumbcache_*.db` dosyaları herhangi bir klasörde bulunur ve VHDX/E01 hazırlığı sırasında kopyalanır. Sonuçlar, önbelleğe alınan her küçük resim için bir satır olmak üzere `FileExistence/Thumbcache.csv` (veya seçilen biçime göre `.json`/`.jsonl`) olarak kaydedilir. Görüntüler kaydedilmez; bunlar için toplanan `Explorer` klasörlerinde `parse-file thumbcache --extract <DIR>` komutunu çalıştırın. Yalnızca Windows Vista'nın indeksinde zaman vardır, o da kaynak dosyaların son değiştirilme zamanlarıdır: `-Z` bunları belirtilen ofsette gösterir ve `super-timeline` her birinden bir olay oluşturur. Bkz. [Küçük Resim Önbelleği](../artifacts/thumbcache.md).

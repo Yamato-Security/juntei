@@ -72,12 +72,13 @@ fn artifact_category(artifact: &str) -> &'static str {
         "app-history" => "Applications",
         "installed-programs" => "Applications",
         "browser" | "webcache" => "BrowserActivity",
-        "outlook" => "Communication",
+        "notifications" | "outlook" => "Communication",
         "usb" => "ExternalDevices",
-        "jump-lists" | "lnk" | "mru" | "office" | "opensavemru" | "recentdocs" | "shellbags" => {
-            "FileAndFolderOpening"
+        "jump-lists" | "lnk" | "mru" | "notepad-tabs" | "office" | "opensavemru" | "recentdocs"
+        | "shellbags" => "FileAndFolderOpening",
+        "amcache" | "recycle-bin" | "shimcache" | "thumbcache" | "windows-search" => {
+            "FileExistence"
         }
-        "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
         "bits" | "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
             "NetworkActivity"
@@ -90,14 +91,16 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
         | "taskcache" => "Persistence",
-        "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
-        | "pca" | "prefetch-timeline" | "userassist" => "ProcessExecution",
+        "activities-cache" | "appcompat" | "bam" | "capability-access" | "clr-usage-logs"
+        | "featureusage" | "muicache" | "prefetch" | "pca" | "prefetch-timeline" | "userassist" => {
+            "ProcessExecution"
+        }
         "registry" => "Registry",
         "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
             "SecurityProducts"
         }
         "powershell-history" | "powershell-transcript" | "shell-history" => "ShellHistory",
-        "system-info" | "srum" => "SystemInformation",
+        "event-transcript" | "system-info" | "srum" => "SystemInformation",
         "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
         _ => unreachable!("unclassified auto-parse artifact: {artifact}"),
     }
@@ -111,6 +114,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "bcd" => "Registry-BCD",
         "bits" => "BitsJobs",
         "boot" => "Boot",
+        "capability-access" => "CapabilityAccess",
         "browser" => "Browser",
         "certlog" => "CertLog",
         "appcompat" => "Registry-AppCompat",
@@ -121,6 +125,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "defender-logs" => "DefenderLogs",
         "defender-quarantine" => "DefenderQuarantine",
         "dpapi" => "DPAPI",
+        "event-transcript" => "EventTranscript",
         "featureusage" => "Registry-FeatureUsage",
         "firewall" => "FirewallLogs",
         "gpo-analysis" => "GPO",
@@ -135,6 +140,8 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "lsa-secrets" => "Registry-LsaSecrets",
         "mft" => "MFT",
         "networks" => "Registry-Networks",
+        "notepad-tabs" => "NotepadTabs",
+        "notifications" => "Notifications",
         "office" => "Registry-Office",
         "outlook" => "Outlook",
         "mru" => "Registry-MRU",
@@ -146,6 +153,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "powershell-transcript" => "PowerShellTranscripts",
         "shell-history" => "ShellHistory",
         "pca" => "PCA",
+        "clr-usage-logs" => "CLRUsageLogs",
         "cryptnet-url-cache" => "CryptnetUrlCache",
         "prefetch" => "Prefetch",
         "prefetch-timeline" => "PrefetchTimeline",
@@ -166,6 +174,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "srum" => "SRUM",
         "system-info" => "Registry-SystemInfo",
         "taskcache" => "Registry-TaskCache",
+        "thumbcache" => "Thumbcache",
         "usb" => "Registry-USB",
         "ual" => "UAL",
         "web-access-logs" => "WebAccessLogs",
@@ -1771,6 +1780,24 @@ fn build_tasks(
             OutputShape::File,
             &[],
         );
+        add(
+            "capability-access",
+            &["parse-sqlite", "capability-access"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "event-transcript",
+            &["parse-sqlite", "event-transcript"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "notifications",
+            &["parse-sqlite", "notifications"],
+            OutputShape::File,
+            &[],
+        );
         let code_page = opts.code_page.to_string();
         add(
             "lnk",
@@ -1833,12 +1860,24 @@ fn build_tasks(
             &[],
         );
         add(
+            "thumbcache",
+            &["parse-file", "thumbcache"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "remote-access-logs",
             &["parse-file", "remote-access"],
             OutputShape::File,
             &[],
         );
         add("pca", &["parse-file", "pca"], OutputShape::File, &[]);
+        add(
+            "clr-usage-logs",
+            &["parse-file", "clr-usage-logs"],
+            OutputShape::File,
+            &[],
+        );
         add(
             "cryptnet-url-cache",
             &["parse-file", "cryptnet-url-cache"],
@@ -1854,6 +1893,12 @@ fn build_tasks(
         add(
             "firewall",
             &["parse-file", "firewall"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "notepad-tabs",
+            &["parse-file", "notepad-tabs"],
             OutputShape::File,
             &[],
         );
@@ -2099,6 +2144,15 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
         "activities-cache",
         crate::activities_cache::is_database_name,
     ),
+    (
+        "capability-access",
+        crate::capability_access::is_database_name,
+    ),
+    (
+        "event-transcript",
+        crate::event_transcript::is_database_name,
+    ),
+    ("notifications", crate::notifications::is_database_name),
     ("webcache", crate::webcache::is_database_name),
     ("windows-search", crate::windows_search::is_staged_name),
     ("outlook", crate::outlook::is_outlook_name),
@@ -2106,6 +2160,7 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     ("jump-lists", crate::jump_lists::is_jump_list_name),
     ("recycle-bin", crate::recycle_bin::is_index_name),
     ("rdp-cache", crate::rdp_cache::is_cache_name),
+    ("thumbcache", crate::thumbcache::is_thumbcache_name),
     ("shimcache", crate::shimcache::is_system_name),
     ("boot", crate::boot::is_boot_name),
     ("secure-sds", crate::secure_sds::is_sds_name),
@@ -2211,6 +2266,9 @@ impl InputInventory {
             if crate::pca::is_log_path(&path) {
                 found.add_size("pca", size);
             }
+            if crate::clr_usage_logs::is_log_path(&path) {
+                found.add_size("clr-usage-logs", size);
+            }
             if crate::cryptnet_url_cache::is_cache_path(&path) {
                 found.add_size("cryptnet-url-cache", size);
             }
@@ -2228,6 +2286,9 @@ impl InputInventory {
             // Windows Firewall logs, by name or by the header of a .log or .old file.
             if crate::firewall::is_directory_input(&path) {
                 found.add_size("firewall", size);
+            }
+            if crate::notepad_tabs::is_state_path(&path) {
+                found.add_size("notepad-tabs", size);
             }
             if crate::i30::is_i30_file(&path) {
                 found.add_size("i30", size);
@@ -3355,10 +3416,14 @@ mod tests {
         }
         assert_eq!(artifact_category("pca"), "ProcessExecution");
         assert_eq!(artifact_filename("pca"), "PCA");
+        assert_eq!(artifact_category("clr-usage-logs"), "ProcessExecution");
+        assert_eq!(artifact_filename("clr-usage-logs"), "CLRUsageLogs");
         assert_eq!(artifact_category("cryptnet-url-cache"), "NetworkActivity");
         assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
         assert_eq!(artifact_category("firewall"), "NetworkActivity");
         assert_eq!(artifact_filename("firewall"), "FirewallLogs");
+        assert_eq!(artifact_category("notepad-tabs"), "FileAndFolderOpening");
+        assert_eq!(artifact_filename("notepad-tabs"), "NotepadTabs");
         assert_eq!(artifact_category("web-access-logs"), "NetworkActivity");
         assert_eq!(artifact_filename("web-access-logs"), "WebAccessLogs");
         assert_eq!(artifact_category("bits"), "NetworkActivity");
@@ -3367,6 +3432,10 @@ mod tests {
         assert_eq!(artifact_filename("certlog"), "CertLog");
         assert_eq!(artifact_category("dpapi"), "Accounts");
         assert_eq!(artifact_filename("dpapi"), "DPAPI");
+        assert_eq!(artifact_category("capability-access"), "ProcessExecution");
+        assert_eq!(artifact_filename("capability-access"), "CapabilityAccess");
+        assert_eq!(artifact_category("event-transcript"), "SystemInformation");
+        assert_eq!(artifact_filename("event-transcript"), "EventTranscript");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
         assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");
@@ -3378,6 +3447,8 @@ mod tests {
         );
         assert_eq!(artifact_category("shell-history"), "ShellHistory");
         assert_eq!(artifact_filename("shell-history"), "ShellHistory");
+        assert_eq!(artifact_category("thumbcache"), "FileExistence");
+        assert_eq!(artifact_filename("thumbcache"), "Thumbcache");
         assert_eq!(artifact_category("remote-access-logs"), "LateralMovement");
         assert_eq!(artifact_filename("remote-access-logs"), "RemoteAccessLogs");
         assert_eq!(artifact_category("defender-logs"), "SecurityProducts");

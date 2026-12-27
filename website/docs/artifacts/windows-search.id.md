@@ -80,8 +80,8 @@ keluaran yang sama. Gunakan `-f` untuk satu berkas.
   mendekodenya; nilai yang tidak dapat didekode tetap dalam heksadesimal, dengan catatan di `Problems`.
 - Indeks SQLite menyebutkan tipe setiap properti di tabel metadatanya, dan Juntei mendekode setiap nilai
   berdasarkan tipe itu. Nilai yang tidak sesuai dengan tipenya tetap seperti yang tersimpan, dengan catatan
-  di `Problems`. Nilai yang disimpan indeks ESE sebagai 8 byte tanpa tipe, seperti
-  `System_ThumbnailCacheId`, berupa heksadesimal dari `Windows.edb` dan berupa angka dari `Windows.db`.
+  di `Problems`. `System_ThumbnailCacheId` berupa angka dari kedua indeks. [Cache Thumbnail](thumbcache.md#link-a-thumbnail-to-its-file)
+  menjelaskan cara mencocokkannya dengan cache thumbnail.
 
 ## Mengurai dengan Juntei { #parse-with-juntei }
 

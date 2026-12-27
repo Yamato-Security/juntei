@@ -150,6 +150,23 @@ Kodu çözülmüş çıktısı, libyal'ın bağımsız Prefetch uygulaması olan
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) aracının 231 satırının tümü alan alan aynıdır; plaso'nun
 test dosyaları da plaso'nun PCA ayrıştırıcılarının beklediği değerleri verir.
 
+## .NET CLR kullanım günlükleri { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` günlükleri kendisi okur. Karşılaştırma için Python'da yazılan ve Juntei ile
+hiçbir kodu paylaşmayan bağımsız bir okuma (değerler için Python'un `csv` modülü, çalışma zamanının üç
+satır biçimi için düzenli ifadeler), test kümesindeki 31 günlüğün tamamında, CSV, JSON ve JSONL
+çıktısında aynı şekilde, her sütunda aynı değeri bulur ve tam olarak Juntei'nin sorun bildirdiği
+günlükler için sorun bildirir. Günlüklerin 19'u, `clr.dll` 4.8.10011.0 dosyasının bir Windows 11 sürüm
+26H2 (ARM64) laboratuvar sanal makinesinde test programları ve Windows PowerShell için yazdığı
+günlüklerdir; programlar bir kullanıcı, SYSTEM, LocalService ve NetworkService olarak x64, x86 ve ARM64
+çalışma zamanlarında çalıştırıldı. Kalan 12'si sentetik günlüklerdir: boş, NUL ile doldurulmuş,
+kesilmiş, dolgulu, UTF-16 ve bayt sırası işaretli UTF-8 dosyalar, LF satır sonları, UTF-8 olmayan
+baytlar, 60.000 karakterlik bir satır, hatalı biçimlendirilmiş satırlar, karışık mimariler ve
+paketlenmiş bir uygulamanın klasörü. Sanal makinedeki çalıştırmalar, çalışma zamanının bir günlüğü ne
+zaman yazdığını da ortaya koydu: yalnızca normal bir kapanmada, 24 saatte en fazla bir kez, dosyanın
+yerine yenisini yazarak, hiçbir zaman 32 KiB'ı aşmadan ve bu yapıda yalnızca
+`AllowPotentiallyInsecureAutoNgenBehaviors` ayarlıyken.
+
 ## USN Günlüğü { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) içindeki usn crate'i,
@@ -266,6 +283,82 @@ Günlüklerin tuttuğu eski satır sürümleri, tabloda hâlâ bulunan etkinlikl
 Sentetik veritabanında Juntei'nin kurtardığı iki satır, silinmiş etkinlik ve karşıya yüklenmiş
 işlemdir.
 
+## Yetenek Erişim Yöneticisi { #capability-access-manager }
+
+`parse-sqlite capability-access`, `CapabilityAccessManager.db` ve
+`CapabilityConsentStorage.db` dosyalarını
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) kütüphanesinin SQLite
+okuyucusuyla okur ve `-wal` dosyalarını uygular. Depoya eklenmesine izin veren bir lisansla
+yayımlanmış herkese açık bir veritabanı bulunamadığından, satırların anlamı Windows 11 çalıştıran bir
+laboratuvar sanal makinesinde (derleme 26300) denetlendi: betikler zamanları günlüğe yazarken konum,
+PowerShell ve bir test programı tarafından hem bir kullanıcı hem de SYSTEM olarak kullanıldı. Her
+kullanım bittiğinde tek bir satır aldı ve başlangıç ile bitiş zamanları günlüğe yazılanlardan en fazla
+0,05 saniye farklıydı. `FileID` dizeleri `0000` ve ardından program dosyalarının SHA-1 değerinden oluşur
+(`sha1sum` ile denetlendi); 14 ayar, kayıt defterindeki `ConsentStore` anahtarlarının `Value`
+değerleriyle eşleşir (1 `Allow`, 2 `Deny`, 3 `Prompt`).
+
+- Her veritabanının `-wal` dosyasıyla birlikte bir kopyasını okuyan Python `sqlite3` kütüphanesi;
+  arama tablolarındaki değerler, zamanlar, SHA-1 ve ayar adları ayrıca çözüldü: test veritabanlarındaki
+  44 mevcut kaydın 434 değerinin tamamı eşleşti; sanal makinenin kendi veritabanlarından test sırasında
+  alınan dört kopyanın (her biri en fazla 89 kayıt) her değeri de eşleşti.
+- Her `-wal` dosyasının işlenmiş (committed) her durumu `sqlite3` ile okundu: Juntei'nin `-wal`
+  çerçevelerinden kurtardığı silinmiş satırlar daha önceki bir durumda bulunur, son durumda bulunmaz;
+  işlenmemiş satır ise hiçbir durumda bulunmaz.
+- dissect.target'ın `cam` eklentisinin testi ve test veritabanı (yerel olarak kullanıldı, depoya
+  eklenmedi): aynı Edge mikrofon kullanımı, Ses Kaydedici kullanımı ve kimlik satırı ile üç mevcut
+  satırının 38 değerinin tamamı.
+
+## Tanılama verileri { #diagnostic-data }
+
+`parse-sqlite event-transcript`, `EventTranscript.db` dosyasını aynı SQLite okuyucusuyla okur. Plaso'nun
+herkese açık veritabanında (Windows 10, 2.526 olay), Windows 11 çalıştıran bir laboratuvar sanal
+makinesinin veritabanında (`-wal` dosyasıyla birlikte 22 olay) ve sentetik veritabanlarında
+karşılaştırıldı:
+
+- Plaso'nun testiyle: 2.526 olay ve ilk olayın adı, karması (hash), zamanı, anahtar sözcükleri, olayı
+  günlüğe yazan ikili dosyaları, üreticisi, sağlayıcı grubu, yük boyutu, iKey değeri ve sürümü;
+- her veritabanının `-wal` dosyasıyla birlikte bir kopyasını okuyan Python `sqlite3` kütüphanesiyle;
+  zamanlar, arama tablolarındaki değerler, etiketler ve yükler ayrıca çözüldü: test veritabanlarındaki
+  2.543 mevcut olayın 50.860 değerinin tamamı ve sanal makinenin 22 olayının 440 değerinin tamamı
+  eşleşti;
+- sentetik veritabanının `-wal` dosyasının işlenmiş her durumu `sqlite3` ile okundu: Juntei'nin bir
+  `-wal` çerçevesinden kurtardığı silinmiş olay daha önceki bir durumda bulunur, son durumda bulunmaz;
+  işlenmemiş olay ise hiçbir durumda bulunmaz.
+
+Plaso'nun veritabanında her olayın `timestamp` değeri, yükündeki `time` değeridir. Laboratuvar sanal
+makinesinde olay zamanları sistem saatinin 4 gün 10 saat gerisindeydi ve bu fark her olayda aynıydı;
+bir `AppInteractivitySummary` yükündeki `AggregationStartTime` ise sistem saatini gösteriyordu.
+
+## Windows bildirimleri { #windows-notifications }
+
+`parse-sqlite notifications`, `wpndatabase.db` dosyasını
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) kütüphanesinin SQLite
+okuyucusuyla okur ve `-wal` dosyasını uygular. Plaso'nun herkese açık Windows 10 veritabanında ve testler
+için hazırlanan veritabanlarında karşılaştırıldı: Windows 11 derleme 26300'ün bir laboratuvar sanal
+makinesinde, PowerShell'den üç uygulama kimliği altında gönderilen uydurma toast bildirimleri için
+sakladıklarını yeniden oluşturan iki veritabanı (biri tüm değişiklikleri hâlâ `-wal` dosyasındayken,
+diğeri yoğunlaştırma, silmeler ve bir denetim noktasından sonra) ve her bildirim türünü, olağandışı
+değerleri ve hasarlı yükleri içeren sentetik veritabanları.
+
+- Juntei ile hiçbir kodu paylaşmayan bir Python betiği, her veritabanının bir kopyasını Python'un
+  `sqlite3` kütüphanesiyle okudu, zamanları kendisi dönüştürdü ve yükleri ElementTree ile okudu: 122
+  canlı kaydın 1.566 değerinin biri dışında tamamı eşleşti. Eşleşmeyen değer, sentetik bir yükün belge
+  türü bildiriminin tanımladığı bir varlıktır (entity); ElementTree onu genişletir, Juntei ise yazıldığı
+  gibi tutar. Laboratuvar sanal makinesinin kendi veritabanının, diğer uygulamaların gerçek bildirimlerini
+  içeren dört kopyasında (yayımlanmamıştır) her birinde 263 ile 274 arasında kayıt ve 2.724'e kadar değer
+  eşleşti.
+- Her `-wal` dosyasının işlenmiş (committed) her durumu `sqlite3` ile okundu: Juntei'nin sorunsuz
+  kurtardığı her silinmiş bildirim, önceki bir durumun aynı kimlik, tür, sıra, etiket, geliş zamanı ve
+  yüke sahip bir satırıdır (iki yeniden oluşturmada 2'de 2 ve 34'te 33, sanal makineden alınan bir
+  kopyada 79'da 77). Diğerleri bir satıra uyan ama geçerli bir zaman içermeyen yapılardır ve bunu
+  `Problems` içinde belirtir.
+- Plaso'nun kendi veritabanı için verdiği test değerleri (zamanlarıyla birlikte ilk işleyici ve ilk
+  toast) aynıdır.
+- Laboratuvar sanal makinesinde her toast bildiriminin geliş zamanı, betiğin bildirimi göndermeden hemen
+  önce ve sonra kaydettiği zamanların arasına düştü; süre sonu betiğin ayarladığı zamandı (ayarlanmadıysa
+  üç gün sonrası); önyükleme zamanı WMI'nin bildirdiği zamanla, bir işleyicinin oluşturulma zamanı da
+  uygulamanın ilk toast bildirimiyle eşleşti.
+
 ## Internet Explorer ve eski Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache`, `WebCacheV01.dat` dosyasını
@@ -347,6 +440,14 @@ hücresinin tümü referans ayrıştırıcıyla eşleşti. Referansın reddetti�
 eksik bir altbilgi veya Jump List olmayan bir dosya) Juntei tarafından ya kodu çözüldü ya da açıkça
 raporlandı.
 
+## Not Defteri sekmeleri { #notepad-tabs }
+
+`parse-file notepad-tabs` dosyaları kendisi okur. Karşılaştırma için ogmini'nin ve AbdulRhman Alfaifi'nin biçim açıklamalarından yazılmış ve Juntei ile hiçbir kodu paylaşmayan bağımsız bir Python okuyucusu, laboratuvar, ogmini ve yapay test dosyalarının 63 kaydındaki 1.449 alanın tamamında ve laboratuvar oturumunun dört ek anlık görüntüsünde aynı değeri verir. Tek farklar, Juntei'nin okunabileni koruduğu, daha katı okuyucunun ise korumadığı hasarlı yapay dosyalardadır: kesik bir metin, kesik bir düzenleme parçasının okunabilen kısmı, sekme dosyası olmayan durum dosyalarının ve kesik bir pencere kopyasının kayıtları ve sekme listesi bütün olan tek pencere kopyasının (bu kopya CRC32 denetiminden geçemez) yerleştirdiği sekme. 9999 yılından sonraki bir dosya zamanı Juntei'de boştur ve bir sorun olarak bildirilir.
+
+Alfaifi'nin kaynaktan derlenen [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 aracı 125 sekme dosyasını okur: oturumun sekiz noktasındaki laboratuvar dosyaları, ogmini'nin dosyaları, yapay dosyalar ve notepad_parser'ın kendi örnekleri; büyük olanlar Juntei'nin testlerine alınmamıştır. Karşılaştırılan 1.541 değerin tamamı Juntei'ninkilerle aynıdır: sekme türü, yol, boyut, dosya zamanı (notepad_parser'ın gösterdiği gibi saniyeye kadar), SHA-256, kodlama, satır sonları, düzenleme parçaları uygulanmış metin, parça sayısı ve durum dosyası olmayan sekmeler için seçim ve ayarlar.
+
+Laboratuvar dosyaları, bir sanal makinede tuş vuruşlarıyla kullanılan Windows 11 üzerindeki Not Defteri 11.2609'dan alınmıştır. Her dosya sekmesinin saklanan zamanı, dosyanın son yazma zamanına 100 nanosaniyeye kadar eşittir: Not Defteri dosyayı açmadan önce ayarlanan zamana ya da Not Defteri'nin kendi kaydetmesinin bıraktığı zamana. Her sekmenin yeniden uygulanmış metni de yazılanla eşleşir.
+
 ## Geri Dönüşüm Kutusu { #recycle-bin }
 
 `parse-file recycle-bin`, Juntei'nin kendi ayrıştırıcısıdır. [rifiuti2](https://github.com/abelcheung/rifiuti2)
@@ -373,6 +474,35 @@ rastgele 16 bitlik karo; bu karolarda hiçbir komut karonun ilk satırının son
 karonun hepsini aynı piksellere çözer. Bir komut ilk satırda başlayıp bu satırın ötesine geçtiğinde ikisi ayrışır:
 Juntei, komutun tamamı boyunca ilk satırın kurallarını koruyan spesifikasyonu ve FreeRDP'nin kod çözücüsünü izler;
 bmc-tools ise komutun ortasında kural değiştirir.
+
+## Küçük resim önbellekleri { #thumbnail-caches }
+
+`parse-file thumbcache`, Juntei'nin kendi ayrıştırıcısıdır. Karşılaştırma için Python ile yazılmış ve Juntei ile
+hiçbir kodu paylaşmayan bağımsız bir okuma, her biçim sürümünden önbelleklerdeki 830 girdi ve indeks girdisinin
+(18.234 alan) her alanında aynı değeri bulur. Bu önbellekler şunlardır: DFIR Artifact Museum'un Windows 10 ve
+Windows 11 önbellekleri, [dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache) aracının Windows Vista,
+7, 8.1, 10 ve 11 test önbellekleri, dfirlabs'in [Greendale örneklerindeki](https://github.com/dfirlabs/greendale-specimens)
+Windows 7 önbellekleri, Windows 11 sürüm 26H2'nin bir laboratuvar sanal makinesinde, testler için hazırlanan
+görüntülerin küçük resimlerini oluşturmadan önce ve sonra yazdığı önbellekler ve Windows Vista'dan 11'e kadar
+sentetik önbellekler. Windows'un yazdığı önbelleklerin her başlık ve veri sağlama toplamı uyar ve bunlardan hiçbir
+girdi oyulmamıştır. Juntei'nin testleri müzenin Windows 11 önbelleklerini, laboratuvar sanal makinesindeki üç test
+görüntüsünün girdilerini ve hasarlı dosyalarla birlikte sentetik önbellekleri içerir.
+
+Ayrı bir program olarak çalıştırılan dissect.thumbcache, aynı 820 girdiyi aynı önbellek kimlikleri, tanımlayıcılar,
+uzantılar ve görüntü SHA-256 değerleriyle okur; Windows 8 önbelleklerini (biçim sürümü 30) okumaz. Aynı indeks
+girdilerini de okur; ancak Windows 8.1 indekslerinde her yuvayı 4 bayt geç okur: oradaki önbellek kimlikleri bayrak
+baytları içerir ve kendi Windows 8.1 test indeksinden okuduğu 51 önbellek kimliğinin hiçbiri, yanındaki
+önbelleklerde bulunan bir girdinin kimliği değildir. Juntei yuvaları, yuva sayısı ile dosya boyutunun yuvaları yerleştirdiği ve ofsetlerinin
+aynı önbellek kimliklerine sahip girdileri gösterdiği yerden, yani 120. bayttan itibaren okur. Windows 8'in yazdığı
+hiçbir önbellek bulunamadı; sentetik olanlar libwtcdb'nin açıklamasını izler.
+
+Önbellek kimlikleri, Windows Search'ün tuttuğu kimliklerdir. Laboratuvar sanal makinesinde Windows'un küçük resim
+API'si (`IThumbnailCache`) aracılığıyla döndürdüğü küçük resim kimlikleri ve dosyaların `System.ThumbnailCacheId`
+değerleri, girdilerinin `CacheID` değerleriydi; sanal makinenin `Windows.db` dosyasındaki 13 öğe önbelleklerine
+bağlanır. Müzenin Windows 11 ve Windows 10 dizinleri sırasıyla 7 ve 8 öğeyi (ikincisi temiz ve kirli kopyalarında
+aynı şekilde), Greendale Windows 7 dizini ise 5 öğeyi bağlar; bu bağlantılar
+[Küçük resmi dosyasına bağlama](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file) bölümünde anlatıldığı gibi
+kurulur.
 
 ## ShimCache { #shimcache }
 

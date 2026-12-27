@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**65 類，共 280 種鑑識跡證**](#individual-artifacts)
+[**71 類，共 294 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | NTFS `$LogFile` | `parse-ntfs logfile` | redo／undo 中繼資料、舊名稱與時間戳記、對 USN 日誌的寫入 | 循環保留時間短；中繼資料時間並非交易時間；不進行重播 |
 | Prefetch | `parse-file prefetch` | 程式執行、執行次數、最近的執行時間、載入的檔案 | 只保留有限的執行時間歷程 |
 | 程式相容性助理記錄檔（Windows 11） | `parse-file pca` | 每個程式的最後一次啟動、附結束代碼的異常結束、遭封鎖的驅動程式與失敗的安裝程式，並附有 Amcache 程式 ID | 只有部分啟動會被記錄（從命令列或排程工作啟動的不會）；啟動時間只是最後一次啟動 |
+| .NET CLR 使用記錄檔 | `parse-file clr-usage-logs` | 以各帳戶身分執行過的 .NET Framework 程式的名稱，以及它們載入的 GAC 組件與原生映像 | 檔案中沒有時間（請改看其 `$MFT` 時間）；只在正常結束時寫入，最多一天一次，且在測試過的執行階段組建上，只有設定了某個登錄值時才會寫入 |
 | USN 日誌 `$J` | `parse-ntfs usn-journal` | 建立、刪除、重新命名、寫入、歷史路徑 | 循環日誌；記錄的是變更，而非檔案內容 |
 | 目錄索引 `$I30` | `parse-ntfs i30` | 目錄中的檔案；殘留於索引 slack 中、可能已刪除或已重新命名之檔案的名稱、時間與大小 | slack 並不完整，也無法說明項目何時被移除 |
 | NTFS 開機磁區 `$Boot` | `parse-ntfs boot` | LNK、Jump Lists 與 Prefetch 所記錄的磁碟區序號；幾何資訊與 `$MFT` 位置；可跨主機比較的開機程式碼雜湊值 | 序號可能被變更或重複；開機程式碼不同只是線索，並非 bootkit 的證明 |
@@ -19,11 +20,16 @@
 | [IIS W3C 與 HTTPERR 記錄檔](../commands/execution.md#parse-file-iis) | `parse-file iis` | 網頁要求、狀態碼、HTTP.sys 錯誤與選用的 Sigma 規則比對結果 | HTTP.sys 可能在要求抵達 IIS 前就拒絕它。符合規則並不能證明攻擊成功。 |
 | [Apache、Nginx 與 Tomcat 存取記錄檔](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | 網頁要求及其 UTC 時間與記錄的 UTC 時差、狀態碼、使用者、使用者代理程式與選用的 Sigma 規則比對結果 | 不含要求本文；用戶端可能是 Proxy；符合規則並不能證明攻擊成功。 |
 | Windows Search 索引 | `parse-ese windows-search`（`Windows.edb`）、`parse-sqlite windows-search`（`Windows.db`，Windows 11 22H2 及之後版本） | 索引子讀取過的每一個檔案、資料夾、電子郵件與網頁，連同其路徑、大小、擁有者、檔案時間、建立索引的時間、標題、作者、文字摘錄與電腦名稱；自上次編目以來已刪除的項目 | 這些時間是索引子複製的副本；索引顯示的是索引子曾讀取某個項目，而非使用者曾開啟它；dirty 的 `Windows.edb` 會缺少其交易記錄檔中的變更，而未連同其 `-wal` 檔案一起收集的 SQLite 資料庫會缺少其最新的變更 |
+| 縮圖快取 | `parse-file thumbcache` | 檔案總管為使用者的圖片、影片、文件與資料夾建立的縮圖，可能在檔案消失後仍然存在：每張影像（以 `--extract` 儲存）、其 SHA-256 與快取 ID（Windows Search 索引會將快取 ID 連結到檔案的路徑）；擷取（carving）出的項目 | 除了 Windows Vista 的來源修改時間之外沒有任何時間；大多數項目不會指名其檔案；磁碟清理可能會清除這些快取 |
 | 網頁瀏覽器（Chromium 與 Firefox 系列） | `parse-sqlite browser` | 造訪過的網頁及造訪方式、下載的檔案及其來源、Cookie、在網頁表單中輸入的值；復原已刪除的造訪、下載與表單項目 | 一次造訪可能是重新導向、框架或其他程式開啟的網頁；Chromium 的 Cookie 值經過加密；瀏覽器將已刪除的項目清零或執行檢查點後，這些項目即無法復原 |
 | Windows 時間軸（`ActivitiesCache.db`） | `parse-sqlite activities-cache` | 使用者開啟的應用程式與檔案、應用程式的使用時間長度、複製與貼上，以及同步的剪貼簿文字，皆依帳戶區分；復原待上傳的作業與已刪除的活動 | 活動可能是從該帳戶的其他裝置同步而來；只有會回報活動的應用程式才會記下其開啟的檔案；記錄約在 30 天後到期（複製與貼上為 7 天） |
+| [Capability Access Manager](../artifacts/capability-access.md)（`CapabilityAccessManager.db`、`CapabilityConsentStorage.db`） | `parse-sqlite capability-access` | 哪些封裝應用程式與傳統型程式使用了相機、麥克風、位置與其他功能，使用的時間（開始與結束）以及使用者 SID；在存取關閉時提出要求的應用程式；隱私權設定；復原已刪除的資料列 | 資料列在使用結束時才寫入，因此進行中的使用不會出現；僅限較新的 Windows 11（較早的版本只在登錄檔的 `ConsentStore` 機碼中保存最後一次使用，此命令不讀取這些機碼） |
+| [診斷資料](../artifacts/event-transcript.md)（`EventTranscript.db`） | `parse-sqlite event-transcript` | Windows 傳送的診斷資料事件：應用程式焦點與輸入摘要、應用程式啟動、Edge 的瀏覽、軟體與裝置事件，連同其標籤與 JSON 酬載；復原已刪除的事件 | 只在診斷資料檢視器開啟期間存在；預設最多保存 30 天或 1 GB；時間是遙測用戶端的時鐘，可能與系統時鐘有所偏差 |
 | Outlook（PST、OST、MSG、OFT） | `parse-file outlook` | 電子郵件及其寄件者、收件者、時間與附件；連絡人、行事曆項目與工作；資料夾、隱藏的設定項目，以及依原樣儲存的每一個屬性 | 寄件者的地址可能遭偽造；已不在任何資料夾中的項目不會被復原；尚不讀取離線通訊錄、自動完成與其他 Outlook 檔案 |
+| Windows 通知（`wpndatabase.db`） | `parse-sqlite notifications` | 每位使用者的應用程式送出的快顯通知、動態磚、徽章與原始通知，附有其送達與到期時間，以及酬載中的文字、啟動引數、圖片與動作；每一個已註冊接收通知的應用程式及其設定；推播通道；復原的已刪除通知 | 通知只表示 Windows 收到了它，並不表示使用者看過；Windows 只保留尚未到期的通知，且每個應用程式只保留最新的幾則；文字是應用程式寫入的內容；不讀取早期 Windows 10 的 `appdb.dat` |
 | LNK 捷徑 | `parse-file lnk` | 開啟過的目標、參數、磁碟區、共用資料夾、來源機器 | 即使目標從未執行，也可以建立捷徑 |
 | Jump Lists | `parse-file jump-lists` | 應用程式開啟過的項目、釘選、使用情形與內嵌的 LNK 資料 | 行為與保留方式因應用程式而異 |
+| 記事本索引標籤 | `parse-file notepad-tabs` | 在 Windows 11 記事本中輸入但從未儲存的文字、檔案的未儲存變更（已重播編輯）、在記事本中開啟的檔案，以及視窗的索引標籤順序 | 只有最後一個工作階段；沒有輸入的時間；在較新的版本中，已儲存檔案的索引標籤不含文字 |
 | PowerShell PSReadLine 歷程記錄 | `parse-file powershell-history` | 儲存的命令列、使用者、主機及來源行號 | 沒有逐一命令的時間戳記；檔案修改時間僅為中繼資料 |
 | PowerShell 文字記錄 | `parse-file powershell-transcript` | 命令及其輸出；每個工作階段的使用者、電腦、主機應用程式與處理程序；使用叫用標頭時，每個命令的開始時間 | 本機時間不含時區偏移；沒有叫用標頭時，命令沒有時間；以 `-Command` 執行的指令碼不會記錄任何命令 |
 | Unix Shell 與 REPL 歷程記錄（Git Bash、WSL、Python、Node.js） | `parse-file shell-history` | 在 bash、zsh、fish、ksh93 以及 Python 與 Node.js 提示字元中輸入的命令，附有使用者、WSL 發行版，以及 shell 有寫入時的時間 | 大多數項目沒有時間（bash 只有在設定 `HISTTIMEFORMAT` 時才寫入時間戳記）；大多數 shell 在結束時才儲存歷程記錄，且歷程記錄可以關閉或編輯；不讀取 WSL 2 磁碟 |
@@ -70,7 +76,7 @@
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 65 類，共 280 種鑑識跡證 { #individual-artifacts }
+## 71 類，共 294 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

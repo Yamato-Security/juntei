@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 เมื่อใช้ `--image-layout auto` โวลุ่มที่มี `Windows` อยู่ที่รากและไม่มีเครื่องหมายของชุดข้อมูลที่เก็บรวบรวม จะถูกถือว่าเป็นดิสก์สำหรับการกู้คืนดัชนีไดเรกทอรี สำหรับชุดข้อมูลที่เก็บรวบรวมแบบเชิงตรรกะ โดยเฉพาะชุดที่ไฟล์ถูกวางรวมไว้ที่รากของโวลุ่ม ให้ใช้ `--image-layout collection` ซึ่งจะอ่านเฉพาะดัชนีที่ส่งออกมาแล้ว ใช้ `--image-layout disk` เพื่อกู้คืนดัชนีดั้งเดิมของดิสก์อย่างชัดแจ้ง แหล่งที่มาของดัชนีดั้งเดิมจะลงท้ายด้วย `:$INDEX_ALLOCATION:$I30`
 
-Juntei คัดลอกไฟล์ที่จำเป็นสำหรับการแยกวิเคราะห์จากโวลุ่ม NTFS ในอิมเมจไปยังพื้นที่ทำงานส่วนตัว ตัวอย่างเช่น ไฮฟ์รีจิสทรี เมตาดาตาของ NTFS ฐานข้อมูล บันทึกของ IIS และเว็บเซิร์ฟเวอร์อื่น บันทึกของ Windows Firewall บันทึกข้อความของ PowerShell ประวัติเชลล์ และงานตามกำหนดเวลา สำหรับฐานข้อมูล ESE นั้น Juntei จะคัดลอกบันทึกธุรกรรมและไฟล์จุดตรวจสอบที่อยู่ในโฟลเดอร์เดียวกันด้วย (ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)) โดยทั่วไปไฟล์ปกติอื่น ๆ จะแสดงเป็นไฟล์ว่างที่คงเวลาแก้ไขเดิมไว้ เมื่อ `persistence-hunter` ต้องใช้เนื้อหาของไฟล์ เช่น โปรแกรมที่รายการเริ่มต้นระบบอ้างถึง จึงจะอ่านเนื้อหานั้นจากอิมเมจโดยตรง
+Juntei คัดลอกไฟล์ที่จำเป็นสำหรับการแยกวิเคราะห์จากโวลุ่ม NTFS ในอิมเมจไปยังพื้นที่ทำงานส่วนตัว ตัวอย่างเช่น ไฮฟ์รีจิสทรี เมตาดาตาของ NTFS ฐานข้อมูล บันทึกของ IIS และเว็บเซิร์ฟเวอร์อื่น บันทึกของ Windows Firewall บันทึกข้อความของ PowerShell ประวัติเชลล์ แคชรูปขนาดย่อ และงานตามกำหนดเวลา สำหรับฐานข้อมูล ESE นั้น Juntei จะคัดลอกบันทึกธุรกรรมและไฟล์จุดตรวจสอบที่อยู่ในโฟลเดอร์เดียวกันด้วย (ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)) โดยทั่วไปไฟล์ปกติอื่น ๆ จะแสดงเป็นไฟล์ว่างที่คงเวลาแก้ไขเดิมไว้ เมื่อ `persistence-hunter` ต้องใช้เนื้อหาของไฟล์ เช่น โปรแกรมที่รายการเริ่มต้นระบบอ้างถึง จึงจะอ่านเนื้อหานั้นจากอิมเมจโดยตรง
 
 **ต้องมีพื้นที่ดิสก์ชั่วคราวเพียงพอสำหรับไฟล์ที่คัดลอก** นอกเหนือจากผลลัพธ์ การอ่านใช้บัฟเฟอร์ที่มีขนาดจำกัด และส่วนที่เป็นศูนย์ทั้งหมดจะถูกเขียนเป็นช่องว่าง (hole) หากระบบไฟล์ของเครื่องรองรับ ชื่อไฟล์ โครงสร้างไดเรกทอรี ฮาร์ดลิงก์ และเวลาแก้ไขไฟล์เดิมจะถูกรักษาไว้ เวลาแก้ไขของไฟล์ประวัติ PowerShell ต้นทาง และเวลาสร้าง แก้ไข และเข้าถึงของไฟล์ LNK และ Jump List ต้นทาง มาจากสแนปช็อตของเมทาดาทา NTFS เดิม ไม่ใช่จากไฟล์ชั่วคราว พื้นที่ทำงานจะถูกลบเมื่อจบการทำงานตามปกติ รวมถึงเมื่อมีการรายงานข้อผิดพลาดของพาร์เซอร์ แต่การบังคับหยุดอาจทิ้งไฟล์ชั่วคราวไว้ อิมเมจต้นทางถูกเปิดแบบอ่านอย่างเดียว และการอัปเดตล็อก VHDX ที่ค้างอยู่จะถูกนำมาใช้ในหน่วยความจำเท่านั้น
 
@@ -162,7 +162,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
-[**อาร์ติแฟกต์ 280 ชนิดใน 65 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 294 ชนิดใน 71 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
@@ -186,6 +186,13 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - บัญชี Active Directory ใน `ntds.dit` ของ domain controller ได้แก่ ผู้ใช้ คอมพิวเตอร์ กลุ่ม บัญชีบริการที่มีการจัดการ (managed service account)
   และบัญชีความเชื่อถือ (trust account) พร้อมแฟล็ก delegation เวลา และการเป็นสมาชิกกลุ่ม
 - ไทม์ไลน์ของ Windows (`ActivitiesCache.db`): กิจกรรม การอัปโหลดที่รอดำเนินการ และแถวที่ถูกลบซึ่งกู้คืนได้
+- [Capability Access Manager](../artifacts/capability-access.md) (`CapabilityAccessManager.db`,
+  `CapabilityConsentStorage.db`): การใช้กล้อง ไมโครโฟน ตำแหน่งที่ตั้ง และความสามารถอื่น ๆ
+  คำขอสิทธิ์ และการตั้งค่าความเป็นส่วนตัว
+- [ข้อมูลการวินิจฉัย](../artifacts/event-transcript.md) (`EventTranscript.db`): เหตุการณ์ที่ Windows
+  เก็บไว้ให้ Diagnostic Data Viewer
+- การแจ้งเตือนของ Windows (`wpndatabase.db`): การแจ้งเตือนแบบโทสต์ ไทล์ แบดจ์ และ raw พร้อมข้อความ
+  แอปที่ลงทะเบียนรับการแจ้งเตือน ช่องทางพุช และการแจ้งเตือนที่ถูกลบซึ่งกู้คืนได้
 - ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ (เบราว์เซอร์ที่ใช้ Chromium และ Firefox เป็นพื้นฐาน)
 - WebCache ของ Internet Explorer และ Edge รุ่นเก่า: ประวัติ การดาวน์โหลด คุกกี้ และรายการแคช
 - งาน BITS (`qmgr.db`): การดาวน์โหลดและการอัปโหลดแต่ละรายการที่เข้าคิวไว้ พร้อม URL พาธในเครื่อง เจ้าของ สถานะ
@@ -196,7 +203,10 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
   และงาน
 - ทางลัด LNK
 - Jump Lists
+- [แท็บของ Notepad](../artifacts/notepad-tabs.md): แท็บของ Notepad ใน Windows 11 พร้อมไฟล์ การตั้งค่า และข้อความ (เล่นซ้ำการแก้ไขที่ยังไม่ได้บันทึก) และลำดับแท็บของหน้าต่าง
 - ถังรีไซเคิล: พาธเดิม ขนาด เวลาที่ลบ และผู้ใช้ของรายการที่ถูกลบ
+- [แคชรูปขนาดย่อ](../artifacts/thumbcache.md): รูปขนาดย่อทุกรูปที่ Explorer แคชไว้ พร้อม ID แคช ชนิดของภาพ ขนาด
+  และ SHA-256 (ไม่ได้บันทึกตัวภาพ)
 - ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`): action บัญชีที่ใช้รัน ทริกเกอร์
   การตั้งค่า และรายละเอียดการลงทะเบียนของแต่ละงาน และการทำงานครั้งล่าสุดของไฟล์ `.job`
 - แคชบิตแมปของ RDP: ไทล์ของหน้าจอระยะไกลที่ผู้ใช้เห็น พร้อมภาพคอลลาจของแคชแต่ละไฟล์
@@ -218,6 +228,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - ชื่อและเวลาของ LSA secrets และการเข้าสู่ระบบโดเมนที่แคชไว้ซึ่งใช้งานอยู่ (ไม่มีการถอดรหัสใด ๆ)
 - [ข้อมูลรับรองและคีย์ของ DPAPI](../artifacts/dpapi.md): มาสเตอร์คีย์, CREDHIST, ไฟล์ของ Credential Manager, vault, โปรไฟล์ Wi-Fi และคีย์ของเบราว์เซอร์ Chromium พร้อมสิ่งที่ `DPAPI_SYSTEM` ของคอมพิวเตอร์เครื่องนั้นเองเปิดได้ (ไม่รับรหัสผ่านใด ๆ และไม่เปิดเผยความลับใด ๆ)
 - [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md)
+- [บันทึกการใช้งาน .NET CLR](../artifacts/clr-usage-logs.md)
 - [ประวัติ PowerShell](../artifacts/powershell-history.md), [ทรานสคริปต์ PowerShell](../artifacts/powershell-transcripts.md), [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [บันทึกของไฟร์วอลล์ Windows](../artifacts/firewall.md)
@@ -286,6 +297,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -304,6 +317,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -323,6 +338,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -388,6 +405,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
+│   │   ├── CapabilityAccess.csv
+│   │   ├── CapabilityAccess-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -402,6 +421,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -427,6 +448,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── ShellHistory.csv
 │   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── EventTranscript.csv
+│       ├── EventTranscript-logs.txt
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
@@ -449,19 +472,19 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `Applications` | ประวัติแอปพลิเคชัน (ร่องรอยของเครื่องมือจากบุคคลที่สาม) |
 | `Applications` | โปรแกรมที่ติดตั้ง |
 | `BrowserActivity` | ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ พร้อมรายการที่ถูกลบซึ่งกู้คืนได้ รวมถึง WebCache ของ Internet Explorer และ Edge รุ่นเก่า |
-| `Communication` | ไฟล์ PST, OST, MSG และ OFT ของ Outlook: โฟลเดอร์ รายการ ผู้รับ สิ่งที่แนบ ผู้ติดต่อ รายการปฏิทิน และงาน |
+| `Communication` | ไฟล์ PST, OST, MSG และ OFT ของ Outlook: โฟลเดอร์ รายการ ผู้รับ สิ่งที่แนบ ผู้ติดต่อ รายการปฏิทิน และงาน รวมถึงการแจ้งเตือนของ Windows (`wpndatabase.db`) |
 | `ExternalDevices` | อุปกรณ์และวอลุ่ม USB |
-| `FileAndFolderOpening` | Jump Lists, ทางลัด LNK, Microsoft Office, รายการ MRU, กล่องโต้ตอบ Open และ Save As, RecentDocs, ShellBags |
-| `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, ดัชนี Windows Search |
+| `FileAndFolderOpening` | Jump Lists, ทางลัด LNK, Microsoft Office, รายการ MRU, แท็บของ Notepad, กล่องโต้ตอบ Open และ Save As, RecentDocs, ShellBags |
+| `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, แคชรูปขนาดย่อ, ดัชนี Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | งาน BITS (การดาวน์โหลดและการอัปโหลดที่เข้าคิวไว้); แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); บันทึกของไฟร์วอลล์ Windows (การเชื่อมต่อที่อนุญาตและแพ็กเก็ตที่ถูกทิ้ง); คำขอ IIS และการแจ้งเตือน Sigma ของคำขอเหล่านั้นเมื่อใช้ `--sigma`; โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM; ล็อกการเข้าถึงของ Apache, Nginx และ Tomcat พร้อมการแจ้งเตือน Sigma |
 | `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); นโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller; รวมถึงบัญชี คอมพิวเตอร์ และกลุ่มของ Active Directory จาก `ntds.dit` |
 | `Persistence` | ผลการตรวจพบของ Persistence Hunter, การกำหนดค่าบูต (BCD), การเริ่มอัตโนมัติผ่านรีจิสทรี, บริการ, TaskCache, ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`) |
-| `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
+| `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, Capability Access Manager (การใช้กล้อง ไมโครโฟน และตำแหน่งที่ตั้ง), บันทึกการใช้งาน .NET CLR, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
 | `Registry` | คีย์และค่าของไฮฟ์ทั่วไป รวมถึงเรคคอร์ดที่กู้คืน |
 | `SecurityProducts` | ประวัติการตรวจจับของ Defender; เมทาดาทาการกักกันของ Defender และเนื้อหาที่แยกออกมา (ไม่บังคับ); การตั้งค่าความปลอดภัย (Defender, UAC, การป้องกันข้อมูลรับรอง, RDP, ไฟร์วอลล์, การบันทึก) |
 | `ShellHistory` | ประวัติคำสั่ง PowerShell PSReadLine (เวลาแก้ไขไฟล์เป็นเมทาดาทา ไม่มีเวลาที่คำสั่งทำงาน) และประวัติของเชลล์ Unix (Git Bash และ WSL) และของพรอมต์ Python และ Node.js |
-| `SystemInformation` | ชื่อ เวอร์ชัน Windows เขตเวลา การปิดเครื่องครั้งล่าสุด โปรไฟล์ SID และนโยบายการตรวจสอบ; พลังงาน/ความจุ, identity map และ provider ที่ไม่รู้จักของ SRUM |
+| `SystemInformation` | ชื่อ เวอร์ชัน Windows เขตเวลา การปิดเครื่องครั้งล่าสุด โปรไฟล์ SID และนโยบายการตรวจสอบ; ข้อมูลการวินิจฉัย (`EventTranscript.db`); พลังงาน/ความจุ, identity map และ provider ที่ไม่รู้จักของ SRUM |
 
 หมวดหมู่ช่วยจัดระเบียบการตรวจสอบ แต่ไม่ใช่หลักฐานของกิจกรรมใดกิจกรรมหนึ่ง ตัวอย่างเช่น
 รายการ Amcache และ ShimCache เพียงลำพังไม่ได้ยืนยันการเรียกใช้งาน SRUM บันทึกการใช้ทรัพยากร
@@ -478,9 +501,11 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -489,8 +514,8 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `Registry-LsaSecrets.csv`,
 `DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` และ
-`ActivitiesCache.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` และ
+`EventTranscript.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` และ `Registry-SystemInfo.csv`
 คีย์และค่าของไฮฟ์ทั่วไปอยู่ใน `Registry-Dump.csv` ตาราง Amcache ได้แก่
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
@@ -524,6 +549,8 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv` และ `Outlook-Tasks.csv` พร้อม `Outlook-logs.txt` ดู
 [Outlook](../artifacts/outlook.md#automatic-parsing)
+การแจ้งเตือนของ Windows อยู่ใน `Communication/Notifications.csv` พร้อม `Notifications-logs.txt` ดู
+[การแจ้งเตือนของ Windows](../artifacts/notifications.md#timeline-behavior)
 ดู[ตารางการจัดวาง SRUM ทั้งหมด](../artifacts/srum.md#categorized-auto-parse-output)
 
 บันทึกใช้ชื่อตามชื่ออาร์ติแฟกต์ที่ขึ้นต้นด้วยตัวพิมพ์ใหญ่ เช่น `Registry-SAM-logs.txt`, `PrefetchTimeline-logs.txt`
@@ -764,3 +791,16 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 บันทึกผลเป็น `ShellHistory/ShellHistory.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) เวลาเป็น UTC `-Z`
 จึงแสดงเวลาตามออฟเซ็ตที่ระบุ และ `super-timeline` สร้างหนึ่งเหตุการณ์จากแต่ละรายการที่มีเวลา รายการส่วนใหญ่
 ไม่มีเวลาและจะอยู่ในผลการพาร์สเท่านั้น ดู [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md)
+
+## แท็บของ Notepad { #notepad-tabs }
+
+ค้นหาไฟล์ที่ตั้งชื่อตาม GUID (`<GUID>.bin`, `<GUID>.0.bin` และ `<GUID>.1.bin`) ในโฟลเดอร์ `TabState` และ `WindowState` ของทุกโปรไฟล์ และคัดลอกระหว่างเตรียมไฟล์จาก VHDX/E01 ไฟล์ชื่อเดียวกันในโฟลเดอร์อื่นจะไม่รวมอยู่ด้วย บันทึกผลเป็น `FileAndFolderOpening/NotepadTabs.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) เวลาของไฟล์ที่ Notepad เก็บไว้เป็น UTC `-Z` จึงแสดงเวลาตามออฟเซ็ตที่ระบุ และ `super-timeline` สร้างเหตุการณ์จากเวลาของไฟล์ที่เก็บไว้ในแต่ละแท็บ ดู [แท็บของ Notepad](../artifacts/notepad-tabs.md)
+
+## แคชรูปขนาดย่อ { #thumbnail-caches }
+
+ค้นหาไฟล์ `thumbcache_*.db` ซึ่งรวมถึง `thumbcache_idx.db` ในทุกโฟลเดอร์ และคัดลอกระหว่างเตรียมไฟล์จาก VHDX/E01
+บันทึกผลเป็น `FileExistence/Thumbcache.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) หนึ่งแถวต่อรูปขนาดย่อ
+ที่แคชไว้หนึ่งรูป ไม่ได้บันทึกตัวภาพ หากต้องการภาพ ให้รัน `parse-file thumbcache --extract <DIR>` กับโฟลเดอร์
+`Explorer` ที่เก็บรวบรวมมา มีเพียงดัชนีของ Windows Vista ที่มีเวลา คือเวลาแก้ไขครั้งล่าสุดของไฟล์ต้นทาง `-Z`
+จะแสดงเวลาเหล่านี้ตามออฟเซ็ตที่ระบุ และ `super-timeline` สร้างหนึ่งเหตุการณ์จากแต่ละเวลา ดู
+[แคชรูปขนาดย่อ](../artifacts/thumbcache.md)

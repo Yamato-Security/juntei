@@ -84,6 +84,15 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- **dissect.target**'ın `cam` eklentisi ve test veritabanı, Yetenek Erişim Yöneticisi'nin (Capability
+  Access Manager) veritabanları için referans olmuştur.
+- **Plaso**'nun EventTranscript ayrıştırıcısı ve test veritabanı, tanılama verileri
+  (`EventTranscript.db`) için referans olmuştur; Plaso'nun test veritabanı Juntei'nin testlerinde yer alır.
+- **Plaso**'nun `windows_push_notification` ayrıştırıcısı, Velocidex'in **SQLiteHunter** bildirim
+  hizmeti tanımı ve Zane Gittins'in **Velociraptor** için yazdığı
+  `Windows.Forensics.NotificationsDatabase` artefaktı, Microsoft'un toast, kutucuk ve rozet
+  şemalarına ilişkin belgeleriyle birlikte Windows bildirim veritabanı için referans olmuştur.
+  Plaso'nun test veritabanı Juntei'nin testlerinde yer alır.
 - Fox-IT'in **dissect.database** projesi, `ntds.dit` içindeki Active Directory hesaplarının bağımsız
   okuması olmuştur; Fortra'nın **impacket** ESE okuyucusu ise `link_table` için ikinci bir okuma
   sağlamıştır. dissect.database'in testleri, GOAD laboratuvarının etki alanı denetleyicisi ve AD LDS
@@ -101,6 +110,8 @@ kendisine başvurun.
   referans olmuştur; bağımsız okumayı Python'un **cryptography** paketiyle birlikte dissect.database
   sağlamıştır. SpecterOps'un *Certified Pre-Owned* araştırması, kimlik notlarının aradığı sertifika şablonu
   kötüye kullanımını tanımlamıştır.
+- **bohops**'un .NET CLR kullanım günlüklerinin kurcalanması üzerine araştırması, çalışma zamanının
+  kullanım günlüklerini ne zaman yazdığı ve `NGenAssemblyUsageLog` ayarı için referans olmuştur.
 - AbdulRhman Alfaifi'nin **CryptnetURLCacheParser** aracı ve Microsoft'un `wincrypt.h` URL önbelleği
   yapılarına ilişkin belgeleri, CryptnetUrlCache için referans olmuştur.
 - Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun
@@ -109,6 +120,7 @@ kendisine başvurun.
 - **Plaso**'nun PowerShell transkript ayrıştırıcısı ile İngilizce ve Almanca test transkriptleri, bunları yazan PowerShell kaynak koduyla birlikte PowerShell transkriptleri için referans olmuştur.
 - **Plaso**'nun bash, zsh ve fish geçmişi ayrıştırıcıları ile test dosyaları, bu geçmişleri yazan ve okuyan bash, zsh, fish, ksh93, CPython, libedit ve Node.js kaynak kodlarıyla birlikte kabuk geçmişleri için referans olmuştur.
 - **Plaso**'nun Windows Güvenlik Duvarı ayrıştırıcısı ile test günlüğü, Microsoft'un günlük alanlarına ilişkin belgeleriyle birlikte Windows Güvenlik Duvarı günlükleri için referans olmuştur; plaso'nun test günlüğü Juntei'nin testlerinde yer alır.
+- ogmini'nin **Notepad-State-Library** (MIT) kütüphanesi ve blog yazıları, AbdulRhman Alfaifi'nin *Exploring Windows Artifacts: Notepad Files* yazısı, **notepad_parser** aracı (MIT veya Apache-2.0) ve **Velociraptor**'ın `Windows.Forensics.NotepadParser` artefaktıyla birlikte Windows 11 Not Defteri'nin sekme ve pencere dosyaları için referans olmuştur. Notepad-State-Library ve notepad_parser'ın herkese açık test dosyaları Juntei'nin testlerinde yer alır; notepad_parser ayrıca bağımsız bir okuma sağlamıştır.
 - Microsoft'un Task Scheduler şeması zamanlanmış görev dosyaları için referans olmuştur; DFIR Artifact Museum, Windows 10 ve Windows Server 2022'den herkese açık görev dosyaları sağlamıştır. Microsoft'un [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) .JOB dosya biçimi Görev Zamanlayıcı 1.0 `.job` dosyaları için referans olmuş, **Plaso**'nun `winjob` ayrıştırıcısı da ikinci referans olarak kullanılmıştır; Plaso'nun `wintask.job` test dosyası Juntei'nin testlerinde yer alır.
 - **Apache httpd**, **Nginx** ve **Apache Tomcat**'in belgeleri ve kaynak kodları web sunucusu erişim günlükleri için referans olmuş, **Plaso**'nun Apache erişim günlüğü ayrıştırıcısı da bağımsız bir okuma olarak kullanılmıştır; Plaso'nun `apache_access.log` test dosyası ve DFIR Artifact Museum'dan bir Nginx günlüğü Juntei'nin testlerinde yer alır.
 - Abel Cheung'un **rifiuti2** aracı, libyal'ın bu biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
@@ -127,6 +139,12 @@ kendisine başvurun.
   **Velociraptor**'ın RDPCache artefaktı ve **dissect.target**'ın RDP önbelleği eklentisi, **FreeRDP**'nin kalıcı
   bitmap önbelleği ve serpiştirmeli (interleaved) RLE kod çözücüsüyle birlikte RDP bitmap önbellekleri için referans
   olmuştur.
+- Joachim Metz'in Windows Explorer küçük resim önbelleği biçimini anlatan **libwtcdb** belgeleri, Eric Kutcher'ın
+  **Thumbcache Viewer** aracı ve Fox-IT'nin **dissect.thumbcache** kitaplığı küçük resim önbellekleri için referans
+  olmuştur; dissect.thumbcache ayrıca bağımsız bir okuma sağlamıştır. Yogesh Khatri'nin **Velociraptor** ThumbCache
+  artefaktında yayımlanan araştırması, bilgisayarın kendi diskleri dışındaki dosyaların tanımlayıcılarını
+  açıklamıştır. DFIR Artifact Museum herkese açık Windows 10 ve 11 önbelleklerini, dfirlabs'in Greendale örnekleri de
+  Windows Search dizinleriyle birlikte Windows 7 önbelleklerini sağlamıştır.
 
 ## Spesifikasyonlar ve araştırmalar { #specifications-and-research }
 

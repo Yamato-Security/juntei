@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 مع `--image-layout auto`، تُعامَل وحدة التخزين التي يوجد مجلد `Windows` في جذرها ولا توجد فيها علامات مجموعة جمع بوصفها قرصًا لاستعادة فهارس المجلدات. استخدم `--image-layout collection` لمجموعة جمع منطقية، ولا سيما إذا سُطّحت إلى جذر وحدة التخزين؛ فهو لا يقرأ إلا الفهارس المصدَّرة. واستخدم `--image-layout disk` لاستعادة فهارس القرص الأصلية صراحةً. وتنتهي المصادر الأصلية بـ `:$INDEX_ALLOCATION:$I30`.
 
-ينسخ Juntei الملفات التي يحتاج إليها التحليل من وحدات تخزين NTFS في صورة القرص إلى مساحة عمل خاصة. من الأمثلة على ذلك خلايا السجل وبيانات NTFS الوصفية وقواعد البيانات وسجلات IIS وخوادم الويب الأخرى وسجلات جدار حماية Windows ونصوص جلسات PowerShell ومحفوظات الأوامر والمهام المجدولة. بالنسبة إلى قواعد بيانات ESE، ينسخ Juntei أيضًا سجلات المعاملات وملفات نقاط التحقق الموجودة في المجلد نفسه (راجع [إعادة تطبيق سجلات ESE](ese-recover.md)). تُمثَّل الملفات العادية الأخرى عادةً بملفات فارغة تحتفظ بوقت التعديل الأصلي. عندما يحتاج `persistence-hunter` إلى محتوى ملف، مثل برنامج يشير إليه إدخال بدء التشغيل، فإنه يقرأه من الصورة مباشرة.
+ينسخ Juntei الملفات التي يحتاج إليها التحليل من وحدات تخزين NTFS في صورة القرص إلى مساحة عمل خاصة. من الأمثلة على ذلك خلايا السجل وبيانات NTFS الوصفية وقواعد البيانات وسجلات IIS وخوادم الويب الأخرى وسجلات جدار حماية Windows ونصوص جلسات PowerShell ومحفوظات الأوامر وذاكرات التخزين المؤقت للصور المصغّرة والمهام المجدولة. بالنسبة إلى قواعد بيانات ESE، ينسخ Juntei أيضًا سجلات المعاملات وملفات نقاط التحقق الموجودة في المجلد نفسه (راجع [إعادة تطبيق سجلات ESE](ese-recover.md)). تُمثَّل الملفات العادية الأخرى عادةً بملفات فارغة تحتفظ بوقت التعديل الأصلي. عندما يحتاج `persistence-hunter` إلى محتوى ملف، مثل برنامج يشير إليه إدخال بدء التشغيل، فإنه يقرأه من الصورة مباشرة.
 
 **وفّر مساحة كافية على القرص للملفات المنسوخة** إضافة إلى النتائج. وتستخدم القراءة مخازن مؤقتة محدودة الحجم؛ وتُكتب المناطق المملوءة بالأصفار كفجوات حيثما يدعم ذلك نظام الملفات المضيف. وتُحفظ أسماء الملفات الأصلية وبنية المجلدات والروابط الصلبة وأوقات تعديل الملفات. وتأتي أوقات تعديل ملفات سجل PowerShell المصدر، وأوقات إنشاء ملفات LNK وJump Lists المصدر وتعديلها والوصول إليها، من لقطة لبيانات NTFS الوصفية الأصلية، لا من الملفات المؤقتة أبدًا. وتُزال مساحة العمل عند الانتهاء الطبيعي، بما في ذلك حالات أخطاء المحللات المُبلَّغ عنها؛ وقد يترك الإنهاء القسري ملفات مؤقتة. وتُفتح الصورة المصدر للقراءة فقط، وتُطبَّق تحديثات سجل VHDX المعلقة في الذاكرة فقط.
 
@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
-[**280 أثرًا رقميًا ضمن 65 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**294 أثرًا رقميًا ضمن 71 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
@@ -186,6 +186,13 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - حسابات Active Directory في `ntds.dit` الخاص بوحدة تحكم بالمجال: المستخدمون وأجهزة الكمبيوتر والمجموعات وحسابات
   الخدمة المُدارة (managed service accounts) وحسابات الثقة (trust accounts)، مع أعلامها والتفويض والأوقات وعضويات المجموعات
 - المخطط الزمني لـ Windows ‏(`ActivitiesCache.db`): الأنشطة، وعمليات الرفع المعلّقة، والصفوف المحذوفة المستعادة
+- [Capability Access Manager](../artifacts/capability-access.md) ‏(`CapabilityAccessManager.db`،
+  `CapabilityConsentStorage.db`): استخدامات الكاميرا والميكروفون والموقع والقدرات الأخرى، والمطالبات
+  وإعدادات الخصوصية
+- [البيانات التشخيصية](../artifacts/event-transcript.md) ‏(`EventTranscript.db`): الأحداث التي احتفظ بها
+  Windows لعارض البيانات التشخيصية
+- إشعارات Windows ‏(`wpndatabase.db`): الإشعارات المنبثقة والمربعات والشارات والإشعارات الأولية مع نصوصها،
+  والتطبيقات المسجلة لدى منصة الإشعارات، وقنوات الإشعارات الفورية، والإشعارات المحذوفة المستعادة
 - سجل التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج في متصفحات الويب (المتصفحات المبنية على Chromium وFirefox)
 - قاعدة WebCache الخاصة بـ Internet Explorer وEdge القديم: سجل التصفح والتنزيلات وملفات تعريف الارتباط وإدخالات ذاكرة التخزين المؤقت
 - مهام BITS ‏(`qmgr.db`): كل تنزيل وعملية رفع في قائمة الانتظار مع عنوان URL والمسار المحلي والمالك والحالة
@@ -195,7 +202,10 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - ملفات Outlook من نوع PST وOST وMSG وOFT: المجلدات والعناصر والمستلمون والمرفقات وجهات الاتصال وعناصر التقويم والمهام
 - اختصارات LNK
 - Jump Lists
+- [علامات تبويب Notepad](../artifacts/notepad-tabs.md): علامات تبويب Notepad في Windows 11 مع ملفاتها وإعداداتها ونصوصها (بعد إعادة تطبيق التعديلات غير المحفوظة)، وترتيب علامات التبويب في نوافذه
 - سلة المحذوفات: المسارات الأصلية للعناصر المحذوفة وأحجامها وأوقات حذفها ومستخدموها
+- [ذاكرات التخزين المؤقت للصور المصغّرة](../artifacts/thumbcache.md): كل صورة مصغّرة خزّنها Explorer مؤقتًا، مع
+  معرّف تخزينها المؤقت ونوع صورتها وحجمها وتجزئة SHA-256 الخاصة بها (لا تُحفظ الصور)
 - ملفات المهام المجدولة (`Windows\System32\Tasks` و`Windows\Tasks\*.job`): إجراءات كل مهمة، والحساب الذي
   تعمل به، ومشغّلاتها، وإعداداتها، وتفاصيل تسجيلها، وآخر تشغيل لملف `.job`
 - ذاكرات التخزين المؤقت لصور RDP النقطية: مربعات الشاشات البعيدة التي رآها المستخدم، مع صورة مجمّعة
@@ -220,6 +230,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
   بيانات الاعتماد، والخزائن، وملفات تعريف Wi-Fi، ومفاتيح متصفحات Chromium، مع ما يفتحه `DPAPI_SYSTEM`
   الخاص بالكمبيوتر نفسه (لا تُستخدم أي كلمة مرور ولا يُكشف أي سرّ)
 - [سجلات مساعد توافق البرامج](../artifacts/pca.md)
+- [سجلات استخدام .NET CLR](../artifacts/clr-usage-logs.md)
 - [سجل PowerShell](../artifacts/powershell-history.md)، [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md)، [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [سجلات جدار حماية Windows](../artifacts/firewall.md)
@@ -287,6 +298,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -305,6 +318,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -324,6 +339,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -389,6 +406,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
+│   │   ├── CapabilityAccess.csv
+│   │   ├── CapabilityAccess-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -403,6 +422,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -428,6 +449,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── ShellHistory.csv
 │   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── EventTranscript.csv
+│       ├── EventTranscript-logs.txt
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
@@ -449,19 +472,19 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `Applications` | سجل التطبيقات (آثار أدوات الجهات الخارجية) |
 | `Applications` | البرامج المثبتة |
 | `BrowserActivity` | سجل التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج في متصفحات الويب، مع الإدخالات المحذوفة المستعادة؛ وقاعدة WebCache الخاصة بـ Internet Explorer وEdge القديم |
-| `Communication` | ملفات Outlook من نوع PST وOST وMSG وOFT: المجلدات والعناصر والمستلمون والمرفقات وجهات الاتصال وعناصر التقويم والمهام |
+| `Communication` | ملفات Outlook من نوع PST وOST وMSG وOFT: المجلدات والعناصر والمستلمون والمرفقات وجهات الاتصال وعناصر التقويم والمهام؛ وإشعارات Windows ‏(`wpndatabase.db`) |
 | `ExternalDevices` | أجهزة USB ووحدات التخزين |
-| `FileAndFolderOpening` | Jump Lists، واختصارات LNK، وMicrosoft Office، وقوائم MRU، ومربعات حوار الفتح والحفظ باسم، وRecentDocs، وShellBags |
-| `FileExistence` | Amcache، سلة المحذوفات، ShimCache، فهرس Windows Search |
+| `FileAndFolderOpening` | Jump Lists، واختصارات LNK، وMicrosoft Office، وقوائم MRU، وعلامات تبويب Notepad، ومربعات حوار الفتح والحفظ باسم، وRecentDocs، وShellBags |
+| `FileExistence` | Amcache، سلة المحذوفات، ShimCache، ذاكرات التخزين المؤقت للصور المصغّرة، فهرس Windows Search |
 | `FileSystem` | `$Boot`، `$I30`، `$LogFile`، `$MFT`، `$Secure:$SDS`، دفتر يومية USN |
 | `NetworkActivity` | مهام BITS (التنزيلات وعمليات الرفع في قائمة الانتظار)؛ وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI (تنزيلات `certutil -urlcache`، وقوائم CRL، واستجابات OCSP)؛ وسجلات جدار حماية Windows (الاتصالات المسموح بها والحزم المُسقَطة)؛ وطلبات IIS، ومع `--sigma` تنبيهات Sigma الخاصة بها؛ وملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية؛ وسجلات الوصول في Apache وNginx وTomcat مع تنبيهات Sigma الخاصة بها |
 | `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال؛ وحسابات Active Directory وأجهزة الكمبيوتر والمجموعات من `ntds.dit` |
 | `Persistence` | نتائج Persistence Hunter، وتكوين الإقلاع (BCD)، والتشغيل التلقائي عبر سجل Windows، والخدمات، وTaskCache، وملفات المهام المجدولة (`Windows\System32\Tasks` و`Windows\Tasks\*.job`) |
-| `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist، والمخطط الزمني لـ Windows ‏(`ActivitiesCache.db`) |
+| `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وCapability Access Manager (استخدامات الكاميرا والميكروفون والموقع)، وسجلات استخدام .NET CLR، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist، والمخطط الزمني لـ Windows ‏(`ActivitiesCache.db`) |
 | `Registry` | مفاتيح الخلايا وقيمها العامة، بما في ذلك السجلات المستعادة |
 | `SecurityProducts` | سجل اكتشافات Defender؛ والبيانات الوصفية لحجر Defender والمحتوى المستخرج الاختياري؛ وإعدادات الأمان (Defender، وUAC، وحماية بيانات الاعتماد، وRDP، وجدار الحماية، والتسجيل) |
 | `ShellHistory` | سجل أوامر PowerShell PSReadLine؛ وقت تعديل الملف بيانات وصفية، دون أوقات لتنفيذ الأوامر؛ وسجلات أوامر صدفات Unix ‏(Git Bash وWSL) وموجّهات Python وNode.js |
-| `SystemInformation` | الأسماء، وإصدار Windows، والمنطقة الزمنية، وآخر إيقاف تشغيل، وملفات التعريف، ومعرّفات SID، ونهج التدقيق؛ وطاقة/سعة SRUM، وخرائط الهوية، والمزوّدات غير المعروفة |
+| `SystemInformation` | الأسماء، وإصدار Windows، والمنطقة الزمنية، وآخر إيقاف تشغيل، وملفات التعريف، ومعرّفات SID، ونهج التدقيق؛ والبيانات التشخيصية (`EventTranscript.db`)؛ وطاقة/سعة SRUM، وخرائط الهوية، والمزوّدات غير المعروفة |
 
 تساعد الفئات على تنظيم التحقيقات؛ لكنها ليست دليلًا على نشاط بعينه. فمثلًا،
 لا تثبت إدخالات Amcache وShimCache وحدها التنفيذ. ويسجل SRUM استخدام الموارد؛
@@ -478,9 +501,11 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `I30.csv`، `MFT.csv`، `UsnJournal.csv`، `Boot.csv`، `SecureSDS.csv`، `Registry-Networks.csv`، `Registry-Persistence.csv`، `Registry-Services.csv`، `Registry-TaskCache.csv`، `Registry-BCD.csv`،
 `PersistenceHunter.csv`،
 `PCA.csv`،
+`CLRUsageLogs.csv`،
 `BitsJobs.csv`،
 `CryptnetUrlCache.csv`،
 `FirewallLogs.csv`،
+`NotepadTabs.csv`،
 `WebAccessLogs-Requests.csv`، `WebAccessLogs-SigmaAlerts.csv`،
 `NTDS.csv`،
 `PowerShellHistory.csv`، `PowerShellTranscripts.csv`،
@@ -490,7 +515,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `DPAPI.csv`،
 `GroupPolicy.csv`، `Registry-GroupPolicy.csv`،
 `PrefetchTimeline.csv`، `Prefetch.csv`، `Registry-UserAssist.csv`، `Registry-AppCompat.csv`، `Registry-Office.csv`، `Registry-FeatureUsage.csv`، `Registry-AppHistory.csv`، `Registry-MRU.csv`، `Registry-SystemInfo.csv`، `Registry-RemoteAccess.csv`، `RemoteAccessLogs.csv`، `Registry-OpenSaveMRU.csv`، `Registry-InstalledPrograms.csv`، `Registry-BAM.csv`، `Registry-MuiCache.csv`، `Registry-ShellBags.csv`، `Registry-USB.csv`، `Registry-SecuritySettings.csv`، `Registry-AuditPolicy.csv`، `Registry-Dump.csv`،
-`DefenderHistory.csv`، و`DefenderLogs.csv`، و`DefenderQuarantine.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
+`DefenderHistory.csv`، و`DefenderLogs.csv`، و`DefenderQuarantine.csv`، و`Thumbcache.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`، و`Notifications.csv`، و`CapabilityAccess.csv`، و`EventTranscript.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
 `Registry-ShimCache.csv` و`Registry-UserAssist.csv` و`Registry-BAM.csv` و`Registry-SystemInfo.csv`.
 وتوجد مفاتيح الخلايا وقيمها العامة في `Registry-Dump.csv`. وجداول Amcache هي
 `FileExistence/Registry-Amcache-Devices.csv` و`Registry-Amcache-Files.csv`
@@ -525,7 +550,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 وتوجد جداول Outlook في `Communication`: ‏`Outlook-Files.csv` و`Outlook-Folders.csv`
 و`Outlook-Items.csv` و`Outlook-Recipients.csv` و`Outlook-Attachments.csv` و`Outlook-Contacts.csv`
 و`Outlook-Calendar.csv` و`Outlook-Tasks.csv`، مع `Outlook-logs.txt`؛ راجع
-[Outlook](../artifacts/outlook.md#automatic-parsing).
+[Outlook](../artifacts/outlook.md#automatic-parsing). وتوجد إشعارات Windows في
+`Communication/Notifications.csv`، مع `Notifications-logs.txt`؛ راجع
+[إشعارات Windows](../artifacts/notifications.md#timeline-behavior).
 راجع [جدول توزيع SRUM الكامل](../artifacts/srum.md#categorized-auto-parse-output).
 
 تطابق السجلات اسم الأثر الرقمي بأحرفه الكبيرة، مثل `Registry-SAM-logs.txt` و`PrefetchTimeline-logs.txt`
@@ -760,3 +787,11 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## سجلات أوامر صدفات Unix وREPL { #unix-shell-and-repl-histories }
 
 تُكتشف `.bash_history` و`.sh_history` و`.zsh_history` و`.zhistory` و`.local\share\fish\fish_history` و`.python_history` و`.node_repl_history` في ملفات تعريف المستخدمين والخدمات والنظام، وفي المجلدات الرئيسية لتوزيعات WSL ‏(`rootfs\home\<user>` و`rootfs\root`، و`lxss\home\<user>` و`lxss\root` في إصدار WSL الأول)، وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. وتُستبعد الأسماء نفسها في المجلدات الأخرى. تُحفظ النتائج باسم `ShellHistory/ShellHistory.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). والأوقات بتوقيت UTC، لذا يعرضها `-Z` بإزاحته، وينشئ `super-timeline` حدثًا من كل إدخال له وقت. ومعظم الإدخالات لا وقت لها فتبقى في النتائج المحللة فقط. انظر [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md).
+
+## علامات تبويب Notepad { #notepad-tabs }
+
+تُكتشف الملفات التي اسمها معرّف GUID ‏(`<GUID>.bin` و`<GUID>.0.bin` و`<GUID>.1.bin`) في المجلدين `TabState` و`WindowState` في أي ملف تعريف، وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. وتُستبعد الأسماء نفسها في المجلدات الأخرى. تُحفظ النتائج باسم `FileAndFolderOpening/NotepadTabs.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). وأوقات الملفات المخزنة بتوقيت UTC، لذا يعرضها `-Z` بإزاحته، وينشئ `super-timeline` حدثًا من وقت الملف المخزن لكل علامة تبويب. انظر [علامات تبويب Notepad](../artifacts/notepad-tabs.md).
+
+## ذاكرات التخزين المؤقت للصور المصغّرة { #thumbnail-caches }
+
+تُكتشف ملفات `thumbcache_*.db`، ومنها `thumbcache_idx.db`، في أي مجلد، وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. تُحفظ النتائج باسم `FileExistence/Thumbcache.csv` (أو `.json`/`.jsonl` للتنسيق المحدد)، بصف واحد لكل صورة مصغّرة مخزنة مؤقتًا. ولا تُحفظ الصور؛ وللحصول عليها شغّل `parse-file thumbcache --extract <DIR>` على مجلدات `Explorer` المجموعة. ولا أوقات إلا في فهرس Windows Vista، وهي أوقات آخر تعديل للملفات المصدر: يعرضها `-Z` بإزاحته، وينشئ `super-timeline` حدثًا من كل منها. انظر [ذاكرة التخزين المؤقت للصور المصغّرة](../artifacts/thumbcache.md).

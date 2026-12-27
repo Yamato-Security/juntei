@@ -89,6 +89,15 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   ActivitiesCache y el plugin activitiescache de **dissect.target** sirvieron de referencia para la base de datos
   de la Escala de tiempo de Windows, con Plaso y dissect.database como lecturas independientes; el DFIR Artifact
   Museum aportó sus bases de datos de prueba públicas.
+- El plugin `cam` de **dissect.target** y su base de datos de prueba sirvieron de referencia para las bases de datos
+  del Capability Access Manager.
+- El analizador EventTranscript de **Plaso** y su base de datos de prueba sirvieron de referencia para los datos de
+  diagnóstico (`EventTranscript.db`); la base de datos de prueba de Plaso está en las pruebas de Juntei.
+- El analizador `windows_push_notification` de **Plaso** y la definición del servicio de notificaciones de
+  **SQLiteHunter** de Velocidex, junto con el artefacto `Windows.Forensics.NotificationsDatabase` de Zane Gittins
+  para **Velociraptor**, sirvieron de referencia para la base de datos de notificaciones de Windows, con la
+  documentación de Microsoft sobre los esquemas de notificaciones del sistema, iconos y distintivos; la base de datos
+  de prueba de Plaso está en las pruebas de Juntei.
 - **dissect.database** de Fox-IT fue la lectura independiente de las cuentas de Active Directory de `ntds.dit`,
   con el lector ESE de **impacket** de Fortra como segunda lectura de `link_table`. Las pruebas de dissect.database
   aportaron las bases de datos del controlador de dominio del laboratorio GOAD y de AD LDS.
@@ -103,6 +112,8 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   las bases de datos de entidades de certificación de AD CS; dissect.database con el paquete **cryptography** de Python
   fue la lectura independiente. La investigación *Certified Pre-Owned* de SpecterOps describió el abuso de plantillas
   de certificado que buscan las notas de identidad.
+- La investigación de **bohops** sobre la manipulación de los registros de uso del CLR de .NET sirvió de referencia
+  sobre cuándo escribe el runtime los registros de uso y sobre la opción `NGenAssemblyUsageLog`.
 - El **CryptnetURLCacheParser** de AbdulRhman Alfaifi y la documentación de Microsoft sobre las estructuras de la
   caché de URL de `wincrypt.h` sirvieron de referencia para CryptnetUrlCache.
 - El artículo de Andrew Rathbun en AboutDFIR y su **PCAParser**, la investigación de **Sygnia** y los analizadores
@@ -117,6 +128,11 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
 - El analizador del Firewall de Windows de **Plaso** y su registro de prueba sirvieron de referencia para los registros
   del Firewall de Windows, junto con la documentación de Microsoft sobre los campos del registro; el registro de prueba
   de Plaso está en las pruebas de Juntei.
+- La **Notepad-State-Library** (MIT) de ogmini y sus entradas de blog fueron la referencia para los archivos de
+  pestañas y ventanas del Bloc de notas de Windows 11, junto con el artículo *Exploring Windows Artifacts: Notepad
+  Files* de AbdulRhman Alfaifi, su **notepad_parser** (MIT o Apache-2.0) y el artefacto
+  `Windows.Forensics.NotepadParser` de **Velociraptor**. Hay archivos de prueba públicos de Notepad-State-Library y
+  de notepad_parser en las pruebas de Juntei, y notepad_parser sirvió de lectura independiente.
 - El esquema del Programador de tareas de Microsoft sirvió de referencia para los archivos de tareas programadas; el
   DFIR Artifact Museum aportó archivos de tareas públicos de Windows 10 y Windows Server 2022. El formato de archivo
   .JOB de
@@ -143,6 +159,12 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   RDPCache de **Velociraptor** y el plugin de caché de RDP de **dissect.target** sirvieron de referencia para las
   cachés de mapas de bits de RDP, junto con la caché persistente de mapas de bits y el decodificador de RLE
   entrelazado de **FreeRDP**.
+- La documentación de **libwtcdb** de Joachim Metz sobre el formato de la caché de miniaturas del Explorador de
+  Windows, **Thumbcache Viewer** de Eric Kutcher y **dissect.thumbcache** de Fox-IT sirvieron de referencia para las
+  cachés de miniaturas, y dissect.thumbcache fue además una lectura independiente. La investigación de Yogesh Khatri,
+  publicada en su artefacto ThumbCache de **Velociraptor**, describió los identificadores de los archivos situados
+  fuera de los discos del propio equipo. El DFIR Artifact Museum aportó cachés públicas de Windows 10 y 11, y los
+  especímenes de Greendale de dfirlabs aportaron cachés de Windows 7 con su índice de Windows Search.
 
 ## Especificaciones e investigación { #specifications-and-research }
 

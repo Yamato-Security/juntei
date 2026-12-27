@@ -93,6 +93,14 @@ embedded in Juntei; consult each project for its license.
   **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
   with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
   public test databases.
+- **dissect.target**'s `cam` plugin and its test database were references for the Capability
+  Access Manager's databases.
+- **Plaso**'s EventTranscript parser and its test database were references for diagnostic data
+  (`EventTranscript.db`); Plaso's test database is in Juntei's tests.
+- **Plaso**'s `windows_push_notification` parser and Velocidex's **SQLiteHunter** notification
+  service definition, with Zane Gittins' `Windows.Forensics.NotificationsDatabase` artifact for
+  **Velociraptor**, were references for the Windows notification database, with Microsoft's
+  documentation of the toast, tile and badge schemas; Plaso's test database is in Juntei's tests.
 - Fox-IT's **dissect.database** was the independent reading of Active Directory accounts in
   `ntds.dit`, with Fortra's **impacket** ESE reader as a second reading of `link_table`.
   dissect.database's tests supplied the GOAD lab domain controller and AD LDS databases.
@@ -108,6 +116,8 @@ embedded in Juntei; consult each project for its license.
   certification authority databases; dissect.database with Python's **cryptography** package was
   the independent reading. SpecterOps' *Certified Pre-Owned* research described the certificate
   template abuse the identity notes look for.
+- **bohops**' research on .NET CLR usage log tampering was a reference for when the runtime writes
+  usage logs and for the `NGenAssemblyUsageLog` setting.
 - AbdulRhman Alfaifi's **CryptnetURLCacheParser** and Microsoft's documentation of the
   `wincrypt.h` URL cache structures were references for CryptnetUrlCache.
 - Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and
@@ -120,6 +130,11 @@ embedded in Juntei; consult each project for its license.
   write and read them.
 - **Plaso**'s Windows Firewall parser and its test log were references for Windows Firewall
   logs, with Microsoft's documentation of the log's fields; plaso's test log is in Juntei's tests.
+- ogmini's **Notepad-State-Library** (MIT) and blog posts were the reference for Windows 11
+  Notepad's tab and window files, with AbdulRhman Alfaifi's write-up *Exploring Windows Artifacts:
+  Notepad Files*, his **notepad_parser** (MIT or Apache-2.0) and **Velociraptor**'s
+  `Windows.Forensics.NotepadParser` artifact. Public test files of Notepad-State-Library and
+  notepad_parser are in Juntei's tests, and notepad_parser was an independent reading.
 - Microsoft's Task Scheduler schema was the reference for scheduled task files; the DFIR Artifact
   Museum supplied public task files from Windows 10 and Windows Server 2022. Microsoft's
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
@@ -143,6 +158,12 @@ embedded in Juntei; consult each project for its license.
 - ANSSI's **bmc-tools** and its CERT-FR bulletin on the format, BSI's **RdpCacheStitcher**,
   **Velociraptor**'s RDPCache artifact and **dissect.target**'s RDP cache plugin were references for
   RDP bitmap caches, with **FreeRDP**'s persistent bitmap cache and interleaved RLE decoder.
+- Joachim Metz's **libwtcdb** documentation of the Windows Explorer thumbnail cache format, Eric
+  Kutcher's **Thumbcache Viewer** and Fox-IT's **dissect.thumbcache** were references for thumbnail
+  caches, and dissect.thumbcache was an independent reading. Yogesh Khatri's research, published in
+  his **Velociraptor** ThumbCache artifact, described the identifiers of files outside the
+  computer's own disks. The DFIR Artifact Museum supplied public Windows 10 and 11 caches, and
+  dfirlabs' Greendale specimens supplied Windows 7 caches with their Windows Search index.
 
 ## Specifications and research
 

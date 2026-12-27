@@ -111,6 +111,10 @@ libyal 獨立的 Prefetch 實作 [libscca](https://github.com/libyal/libscca)
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) 的全部 231 列逐欄位相同；plaso 的測試檔案也產生了
 plaso 的 PCA 剖析器所預期的值。
 
+## .NET CLR 使用記錄檔 { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` 會自行讀取這些記錄檔。為了比較而以 Python 另外撰寫、與 Juntei 不共用任何程式碼的獨立讀取程式（以 Python 的 `csv` 模組讀取值，並以規則運算式讀取執行階段的三種行格式），在測試集全部 31 個記錄檔的每個欄位上，無論是 CSV、JSON 或 JSONL 輸出，都得到相同的值，而且回報問題的記錄檔也與 Juntei 回報問題的記錄檔完全一致。這些記錄檔包括 `clr.dll` 4.8.10011.0 在 Windows 11 版本 26H2（ARM64）實驗室 VM 上寫入的 19 個記錄檔，來自以使用者、SYSTEM、LocalService 與 NetworkService 身分，在 x64、x86 與 ARM64 執行階段中執行的測試程式與 Windows PowerShell；以及 12 個合成記錄檔：空的、填滿 NUL 的、被截斷的、有填補的、UTF-16 與帶位元組順序標記的 UTF-8、LF 換行、不是 UTF-8 的位元組、一行 60,000 個字元、格式錯誤的行、混合的架構，以及封裝應用程式的資料夾。這些 VM 執行也確認了執行階段寫入記錄檔的時機：只在正常關閉時寫入、24 小時內最多一次、會取代整個檔案、絕不超過 32 KiB，而且在該組建上只有設定了 `AllowPotentiallyInsecureAutoNgenBehaviors` 才會寫入。
+
 ## USN 日誌 { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) 的 usn crate 是
@@ -203,6 +207,61 @@ ys-browser-parser 的表單歷程測試資料庫。全部 293 筆造訪、21 筆
 沒有任何活動被刪除，Juntei 也未復原任何活動。記錄檔保留的較舊資料列版本，是仍在資料表中之活動的較早
 狀態。在合成資料庫中，已刪除的活動與已上傳的作業，正是 Juntei 復原的兩個資料列。
 
+## Capability Access Manager { #capability-access-manager }
+
+`parse-sqlite capability-access` 以 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 的 SQLite
+讀取器讀取 `CapabilityAccessManager.db` 與 `CapabilityConsentStorage.db`，並套用其 `-wal` 檔案。由於找不到
+授權允許收錄的公開資料庫，資料列的意義是在 Windows 11 實驗室 VM（組建 26300）上確認的：讓 PowerShell 與
+一個測試程式分別以使用者與 SYSTEM 身分使用位置，同時以指令碼記錄時間。每次使用都在結束時產生一個資料列，
+其開始與結束時間與記錄的時間相差不到 0.05 秒；`FileID` 字串是 `0000` 後接程式檔案的 SHA-1（以 `sha1sum`
+確認）；14 項設定與登錄檔 `ConsentStore` 機碼的 `Value` 一致（1 `Allow`、2 `Deny`、3 `Prompt`）。
+
+- 與以 Python 的 `sqlite3` 函式庫讀取各資料庫連同其 `-wal` 檔案之複本、再另行解碼查閱值、時間、SHA-1
+  與設定名稱的結果比較：測試資料庫中 44 筆現存記錄的全部 434 個值皆一致，測試期間取得的四份 VM 本身資料庫
+  複本（每份最多 89 筆記錄）的每一個值亦然。
+- 以 `sqlite3` 讀取了每個 `-wal` 檔案的每一個已認可狀態：Juntei 從 `-wal` 訊框復原的已刪除資料列存在於
+  較早的狀態中、不在最後的狀態中，而未認可的資料列則不在任何狀態中。
+- dissect.target 的 `cam` 外掛程式測試及其測試資料庫（僅在本機使用，未收錄）：同一筆 Edge 麥克風使用、
+  錄音機使用與身分識別資料列，以及其三個現存資料列的全部 38 個值皆一致。
+
+## 診斷資料 { #diagnostic-data }
+
+`parse-sqlite event-transcript` 以同一個 SQLite 讀取器讀取 `EventTranscript.db`。比較的對象是 Plaso 的公開
+資料庫（Windows 10，2,526 個事件）、Windows 11 實驗室 VM 的資料庫（22 個事件，連同其 `-wal` 檔案）以及
+合成資料庫：
+
+- 與 Plaso 的測試比較：2,526 個事件，以及第一個事件的名稱、雜湊、時間、關鍵字、記錄的二進位檔、
+  產生者、提供者群組、酬載大小、iKey 與版本皆相同；
+- 與以 Python 的 `sqlite3` 函式庫讀取各資料庫連同其 `-wal` 檔案之複本、再另行解碼時間、查閱值、標籤與
+  酬載的結果比較：測試資料庫中 2,543 個現存事件的全部 50,860 個值皆一致，VM 的 22 個事件的全部 440 個值
+  亦然；
+- 以 `sqlite3` 讀取了合成資料庫 `-wal` 檔案的每一個已認可狀態：Juntei 從 `-wal` 訊框復原的已刪除事件
+  存在於較早的狀態中、不在最後的狀態中，而未認可的事件則不在任何狀態中。
+
+在 Plaso 的資料庫中，每個事件的 `timestamp` 都等於其酬載的 `time`。在實驗室 VM 上，事件時間比系統時鐘
+落後 4 天又 10 小時，且每個事件落後的量都相同；`AppInteractivitySummary` 酬載的 `AggregationStartTime`
+則顯示系統時鐘的時間。
+
+## Windows 通知 { #windows-notifications }
+
+`parse-sqlite notifications` 以 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 的 SQLite
+讀取器讀取 `wpndatabase.db`，並套用其 `-wal` 檔案。比較的對象是 Plaso 的公開 Windows 10 資料庫，以及為測試
+製作的資料庫：其中兩個重現了 Windows 11 組建 26300 在實驗室 VM 上，為以三個應用程式 ID 從 PowerShell 發出的
+虛構快顯通知所儲存的內容（一個的所有變更仍在 `-wal` 檔案中，另一個則經過精簡、移除與檢查點之後），另有涵蓋
+每一種通知類型、特殊值與損毀酬載的合成資料庫。
+
+- 一支與 Juntei 不共用任何程式碼的 Python 指令碼，以 Python 的 `sqlite3` 函式庫讀取各資料庫的複本，自行轉換
+  時間，並以 ElementTree 讀取酬載：122 筆現存記錄的 1,566 個值中，除了一個之外全部一致。不一致的是一個由合成
+  酬載的文件類型宣告所定義的實體，ElementTree 會將其展開，而 Juntei 則依原樣保留。在實驗室 VM 本身資料庫的
+  四份複本上（含有其他應用程式的真實通知，未公開），每份 263 至 274 筆記錄、最多 2,724 個值皆一致。
+- 以 `sqlite3` 讀取了每個 `-wal` 檔案的每一個已認可狀態：Juntei 順利復原的每一則已刪除通知，都是某個較早
+  狀態中的資料列，其 ID、類型、順序、標籤、送達時間與酬載皆相同（兩個重現資料庫中分別為 2 筆中的 2 筆與 34 筆中的 33 筆，
+  VM 的一份複本中為 79 筆中的 77 筆）。其餘的則是符合資料列形狀、但沒有有效時間的資料，並會在 `Problems` 中註明。
+- Plaso 為其資料庫準備的測試值（第一個處理常式與快顯通知及其時間）皆相同。
+- 在實驗室 VM 上，每則快顯通知的送達時間都落在指令碼發出通知前後所記錄的時間之間，到期時間是指令碼所設定的
+  時間（未設定時為三天後），開機時間與 WMI 回報的時間一致，而處理常式的建立時間與該應用程式的第一則快顯通知
+  一致。
+
 ## Internet Explorer 與舊版 Edge（WebCache） { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` 使用 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)
@@ -271,6 +330,14 @@ Jump Lists 中，全部 13,057 個共同比較的儲存格——包括精確到 
 參考剖析器一致。參考剖析器拒絕處理的六個檔案（空白的自訂清單、缺少頁尾，或
 並非 Jump List 的檔案），Juntei 則加以解碼或明確地回報。
 
+## 記事本索引標籤 { #notepad-tabs }
+
+`parse-file notepad-tabs` 自行讀取這些檔案。另外有一個為了比較而撰寫的 Python 讀取程式，依據 ogmini 與 AbdulRhman Alfaifi 對此格式的說明寫成，與 Juntei 不共用任何程式碼。它在實驗室、ogmini 與合成測試檔案的 63 筆記錄共 1,449 個欄位中，以及實驗室工作階段的另外四個快照中，都得到相同的值。唯一的差異出現在損毀的合成檔案上：Juntei 會保留可讀取的部分，而較嚴格的讀取程式不會。這些差異包括被截斷的文字、被截斷之編輯區塊中可讀取的部分、沒有索引標籤檔案之狀態檔案的記錄、被截斷之視窗副本的記錄，以及由唯一一份索引標籤清單完整的視窗副本（未通過其 CRC32 檢查）所決定的索引標籤位置。晚於 9999 年的檔案時間在 Juntei 中為空，並附上問題說明。
+
+Alfaifi 的 [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0（從原始碼建置）讀取了 125 個索引標籤檔案：工作階段中八個時間點的實驗室檔案、ogmini 的檔案、合成檔案，以及 notepad_parser 本身的範例，其中較大的範例未收錄於 Juntei 的測試中。比較的 1,541 個值全都與 Juntei 的一致：索引標籤類型、路徑、大小、檔案時間（依 notepad_parser 的顯示方式精確到秒）、SHA-256、編碼、行尾符號、套用編輯區塊後的文字、區塊數量，以及沒有狀態檔案之索引標籤的選取範圍與設定。
+
+實驗室檔案來自 VM 上 Windows 11 的記事本 11.2609，以按鍵操作。每個檔案索引標籤保存的時間都與檔案的上次寫入時間相同，精確到 100 奈秒，無論該時間是在記事本開啟檔案之前設定的，還是記事本本身儲存後留下的；而每個索引標籤重播後的文字，都與輸入的內容相符。
+
 ## 資源回收筒 { #recycle-bin }
 
 `parse-file recycle-bin` 是 Juntei 自有的剖析器。在 [rifiuti2](https://github.com/abelcheung/rifiuti2)
@@ -294,6 +361,28 @@ Plaso 測試資料中的 `$I` 檔案，得出的時間、大小與路徑都與 P
 的每一種指令（order），且沒有任何指令延續超過圖塊第一列的結尾。Juntei 與 bmc-tools 將這 3,000 個圖塊全部
 解碼為相同的像素。當某個指令從第一列開始並延續到該列之後時，兩者的結果就會不同：Juntei 遵循規格與
 FreeRDP 的解碼器，在整個指令中沿用第一列的規則，而 bmc-tools 則會在指令中途改變規則。
+
+## 縮圖快取 { #thumbnail-caches }
+
+`parse-file thumbcache` 是 Juntei 自有的剖析器。另一套為此比較而以 Python 撰寫、與 Juntei 不共用任何程式碼的
+獨立讀取實作，在各種格式版本的快取中，對 830 個項目與索引項目的每一個欄位（共 18,234 個欄位）都讀取到相同的值。
+這些快取包括：DFIR Artifact Museum 的 Windows 10 與 Windows 11 快取、[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache)
+的 Windows Vista、7、8.1、10 與 11 測試快取、dfirlabs 的 [Greendale 範例](https://github.com/dfirlabs/greendale-specimens)中的
+Windows 7 快取、Windows 11 版本 26H2 在實驗室 VM 上為測試用影像建立縮圖前後所寫入的快取，以及 Windows Vista 至 11 的
+合成快取。Windows 寫入的快取中，每一個標頭與資料的總和檢查碼都相符，也沒有從中擷取（carving）出任何項目。
+Juntei 的測試包含 Museum 的 Windows 11 快取、實驗室 VM 上三張測試影像的項目，以及合成快取，並包含損毀的檔案。
+
+以獨立程式執行的 dissect.thumbcache 讀取到相同的 820 個項目，其快取 ID、識別碼、副檔名與影像的 SHA-256 都相同；
+它不讀取 Windows 8 的快取（格式版本 30）。它也讀取到相同的索引項目，但 Windows 8.1 的索引除外：它讀取每個槽位時
+都晚了 4 個位元組，因此它在其中讀到的快取 ID 含有旗標位元組，而它從自己的 Windows 8.1 測試索引讀到的 51 個快取 ID，沒有
+一個是旁邊快取中某個項目的 ID。Juntei 從位移 120 開始讀取槽位：槽位數量與檔案大小決定了槽位位於該處，而從該處
+讀取時，槽位的位移會指向具有相同快取 ID 的項目。目前沒有 Windows 8 寫入的快取可用；合成快取依循 libwtcdb 的說明。
+
+這些快取 ID 就是 Windows Search 所保存的 ID。在實驗室 VM 上，Windows 透過其縮圖 API（`IThumbnailCache`）傳回的
+縮圖 ID 與檔案的 `System.ThumbnailCacheId`，都是其項目的 `CacheID` 值，而該 VM 的 `Windows.db` 中有 13 個項目
+連結到其快取。依[將縮圖連結到其檔案](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file)所述的方法，Museum 的
+Windows 11 與 Windows 10 索引分別連結 7 個與 8 個項目（後者的正常關閉副本與 dirty 副本皆然），Greendale 的
+Windows 7 索引則連結 5 個。
 
 ## ShimCache { #shimcache }
 

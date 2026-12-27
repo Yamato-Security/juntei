@@ -1,6 +1,6 @@
 # Panduan artefak { #artifact-guide }
 
-[**280 artefak dalam 65 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**294 artefak dalam 71 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,
@@ -16,21 +16,27 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Apa yang diketik di Git Bash, distribusi WSL, atau prompt Python dan Node.js? | [Riwayat shell Unix dan REPL](shell-history.md) | [Riwayat PowerShell](powershell-history.md), peristiwa pembuatan proses, [Prefetch](prefetch.md), `$MFT` dan Jurnal USN |
 | Apakah executable ini berjalan? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), log peristiwa |
 | Kapan pengguna terakhir kali menjalankan sebuah program di Windows 11, dan apakah program itu crash? | [Log Asisten Kompatibilitas Program](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| Program .NET Framework apa yang berjalan sebagai setiap akun, dan pustaka apa yang dimuatnya? | [Log Penggunaan .NET CLR](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), peristiwa pembuatan proses, `$MFT` dan Jurnal USN |
 | Apakah berkas ini pernah ada? | [Amcache](amcache.md), [$MFT](mft.md) | [Jurnal USN](usn-journal.md), [$I30](i30.md), [Indeks Windows Search](windows-search.md), ShimCache |
 | Berkas, e-mail, dan halaman apa saja yang ada di komputer ini, dan apa isi sebuah dokumen? | [Indeks Windows Search](windows-search.md) | [$MFT](mft.md), [Jurnal USN](usn-journal.md), [Outlook](outlook.md), [Browser web](browser.md) |
+| Seperti apa gambar, video, dan dokumen yang dijelajahi pengguna, bahkan setelah semuanya dihapus? | [Cache Thumbnail](thumbcache.md) | [Indeks Windows Search](windows-search.md), [Keranjang Sampah (Recycle Bin)](recycle-bin.md), [$MFT](mft.md), [Jurnal USN](usn-journal.md) |
 | Kapan sebuah berkas dibuat, diubah namanya, atau dihapus? | [Jurnal USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), karantina Defender |
 | Apa yang dihapus pengguna ke Recycle Bin, dan kapan? | [Keranjang Sampah (Recycle Bin)](recycle-bin.md) | [Jurnal USN](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Nama atau timestamp apa yang ada sebelum perubahan metadata? | [$LogFile](logfile.md) | [$MFT](mft.md), [Jurnal USN](usn-journal.md), [$I30](i30.md) |
 | Siapa pemilik sebuah berkas, dan siapa yang boleh mengubahnya? | [$Secure:$SDS](secure-sds.md) dengan [$MFT](mft.md) | [SAM](sam.md), log peristiwa Security |
 | Di volume mana target sebuah pintasan atau berkas Prefetch berada? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [perangkat USB](usb.md) |
+| Apa yang diketik di Notepad dan tidak pernah disimpan, dan berkas apa saja yang terbuka di dalamnya? | [Tab Notepad](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` dan Jurnal USN |
 | Apa yang dibuka oleh pengguna? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Linimasa Windows](activities-cache.md), SRUM, Prefetch |
 | Program dan berkas apa yang dibuka pengguna, dan berapa lama program-program itu digunakan? | [Linimasa Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| Program mana yang menggunakan kamera, mikrofon, atau lokasi, dan kapan? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), peristiwa pembuatan proses |
+| Apa yang dicatat data diagnostik Windows tentang aplikasi, perangkat, dan halaman yang digunakan? | [Data Diagnostik](event-transcript.md) | [Browser web](browser.md), [Linimasa Windows](activities-cache.md), [SRUM](srum.md), log peristiwa |
 | Apakah sebuah program mentransfer data dalam jumlah besar? | [SRUM](srum.md) | Telemetri firewall, proxy, DNS, paket, atau EDR |
 | Situs web mana yang dikunjungi pengguna, dan apa yang diunduhnya? | [Browser web](browser.md), [Internet Explorer dan Edge lama](webcache.md) | Log proxy dan DNS, `$MFT` dan Jurnal USN, Defender, SRUM |
 | Koneksi mana yang diizinkan atau diblokir firewall, dari alamat mana dan ke port mana? | [Log Windows Firewall](firewall.md) | Peristiwa Security 5156 dan 5157, [SRUM](srum.md), [Jaringan](networks.md), log proxy, DNS, dan log komputer jarak jauh |
 | Apa yang diunduh `certutil` atau Windows melalui URL, dan apakah berkasnya masih ada di cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), peristiwa pembuatan proses, log proxy dan DNS, `$MFT` dan Jurnal USN |
 | Apa yang diantrekan sebuah program untuk diunduh atau diunggah dengan BITS, dan apa yang dijalankan saat job-nya berakhir? | [Job BITS](bits.md) | Log peristiwa BITS-Client, peristiwa pembuatan proses, [Prefetch](prefetch.md), `$MFT` dan Jurnal USN, log proxy |
 | Dengan siapa pengguna bertukar e-mail, dan apa yang dilampirkan? | [Outlook](outlook.md) | Log server dan gateway e-mail, `$MFT` dan Jurnal USN, Defender, LNK dan Jump Lists |
+| Aplikasi mana yang menampilkan notifikasi, dan apa isi pesan, peringatan, dan pengingatnya? | [Notifikasi Windows](notifications.md) | Data milik aplikasi itu sendiri, [SRUM](srum.md), [Outlook](outlook.md), [Browser web](browser.md) |
 | Permintaan web mana yang mencapai IIS atau ditolak oleh HTTP.sys? | [Log IIS W3C dan HTTPERR](../commands/execution.md#parse-file-iis) | Log aplikasi web dan peristiwa pembuatan proses |
 | Permintaan mana yang mencapai server Apache, Nginx, atau Tomcat, dan apakah ada yang tampak seperti serangan? | [Log akses web](web-access-logs.md) | Log aplikasi web, berkas di web root (`$MFT` dan Jurnal USN), peristiwa pembuatan proses |
 | Klien dan akun mana yang menggunakan server ini, dan pada hari apa saja? | [Pencatatan Akses Pengguna (UAL)](ual.md) | Log peristiwa Security, log SMB dan RDP, log firewall |

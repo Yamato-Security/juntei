@@ -41,6 +41,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 
 | Perintah | Artefak input | Panduan terperinci |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [Log Penggunaan .NET CLR](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` dan `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Riwayat Deteksi Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Log Perlindungan Defender](../artifacts/defender-logs.md) |
@@ -50,6 +51,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 | `parse-file iis` | IIS W3C / HTTPERR | [Log IIS W3C dan HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Pintasan LNK](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | Berkas `TabState` dan `WindowState` milik Notepad | [Tab Notepad](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [Riwayat PowerShell](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [Transkrip PowerShell](../artifacts/powershell-transcripts.md) |
@@ -60,6 +62,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, log RustDesk, `log.txt` milik Atera, `user.config` milik ScreenConnect | [Log alat akses jarak jauh](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML tugas hasil ekspor | [Berkas Tugas Terjadwal](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Riwayat shell Unix dan REPL](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Cache Thumbnail](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt`, beserta salinan rotasi atau gzip-nya | [Log akses web](../artifacts/web-access-logs.md) |
 
 ## [Perintah NTFS](filesystem.md) { #ntfs-commands }
@@ -111,7 +114,10 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 | Perintah | Artefak input | Panduan terperinci |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (beserta berkas `-wal`-nya) | [Linimasa Windows](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (beserta berkas `-wal`-nya) | [Notifikasi Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Browser web](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (beserta berkas `-wal`-nya) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (beserta berkas `-wal`-nya) | [Data Diagnostik](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 dan yang lebih baru) | [Indeks Windows Search](../artifacts/windows-search.md) |
 
 ## Tipe sumber dan perubahan format { #source-types-and-format-changes }

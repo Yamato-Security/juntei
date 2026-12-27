@@ -36,6 +36,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | コマンド | 入力アーティファクト | 詳細ガイド |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [.NET CLR 使用状況ログ](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` と `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender の検出履歴](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender の保護ログ](../artifacts/defender-logs.md) |
@@ -45,6 +46,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C ログと HTTPERR ログ](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK ショートカット](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | メモ帳の `TabState` と `WindowState` のファイル | [メモ帳のタブ](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell 履歴](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell トランスクリプト](../artifacts/powershell-transcripts.md) |
@@ -55,6 +57,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、`Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、`SPLog.txt`、`FTCLog.txt`、RustDesk のログ、Atera の `log.txt`、ScreenConnect の `user.config` | [リモートアクセスツールのログ](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`、`Windows\Tasks\*.job`、エクスポートされたタスク XML | [スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history` | [Unix シェルと REPL の履歴](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`、`thumbcache_idx.db` | [サムネイルキャッシュ](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`、`access_log`、`localhost_access_log.*.txt` と、そのローテーションされたコピーや gzip 圧縮されたコピー | [Web アクセスログ](../artifacts/web-access-logs.md) |
 
 ## [NTFS コマンド](filesystem.md) { #ntfs-commands }
@@ -106,7 +109,10 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | コマンド | 入力アーティファクト | 詳細ガイド |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (その `-wal` ファイルとともに) | [Windows タイムライン](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (その `-wal` ファイルとともに) | [Windows の通知](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web ブラウザ](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (それぞれの `-wal` ファイルとともに) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (その `-wal` ファイルとともに) | [診断データ](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 以降) | [Windows Search のインデックス](../artifacts/windows-search.md) |
 
 ## ソースの種類とフォーマットの変更 { #source-types-and-format-changes }
