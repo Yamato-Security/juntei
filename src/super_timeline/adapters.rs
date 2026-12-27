@@ -92,6 +92,7 @@ pub const ARTIFACTS: &[&str] = &[
     "bits",
     "boot",
     "certlog",
+    "clr-usage-logs",
     "cryptnet-url-cache",
     "defender-history",
     "defender-logs",
@@ -1728,6 +1729,8 @@ fn build(
         "recycle-bin" => activity::recycle_bin(&mut b),
         // Cached screen tiles have no times: their records stay in the parsed input only.
         "rdp-cache" => {}
+        // A usage log holds no time: the file's own times are in $MFT, not in its records.
+        "clr-usage-logs" => {}
         // A history line has no time either: FileLastWriteTime is the file's, not a command's.
         "powershell-history" => {}
         "powershell-transcript" => activity::powershell_transcript(&mut b),

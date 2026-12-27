@@ -23,6 +23,7 @@ mod browser;
 mod carve_evtx;
 mod certlog;
 mod cli;
+mod clr_usage_logs;
 mod color;
 mod cryptnet_url_cache;
 mod defender_history;
@@ -481,6 +482,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = cryptnet_url_cache::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::ClrUsageLogs(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = clr_usage_logs::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }
