@@ -1,6 +1,6 @@
 # Artefaktleitfaden { #artifact-guide }
 
-[**265 einzelne Artefakte in 60 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**269 einzelne Artefakte in 62 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows bewahrt sich überschneidende Spuren im Dateisystem, in der Registry, in Kompatibilitätsdatenbanken,
 im Verlauf der Benutzeroberfläche, in der Ressourcenerfassung und in Sicherheitsprodukten. Juntei parst diese Quellen,
@@ -27,9 +27,11 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Welche Programme und Dateien hat ein Benutzer geöffnet, und wie lange wurden die Programme verwendet? | [Windows-Zeitachse](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Hat ein Programm eine große Datenmenge übertragen? | [SRUM](srum.md) | Telemetrie von Firewall, Proxy, DNS, Paketmitschnitten oder EDR |
 | Welche Websites hat ein Benutzer besucht, und was hat er heruntergeladen? | [Webbrowser](browser.md), [Internet Explorer und Edge Legacy](webcache.md) | Proxy- und DNS-Protokolle, `$MFT` und USN-Journal, Defender, SRUM |
+| Welche Verbindungen hat die Firewall zugelassen oder blockiert, von welchen Adressen und zu welchen Ports? | [Windows-Firewall-Protokolle](firewall.md) | Security-Ereignisse 5156 und 5157, [SRUM](srum.md), [Netzwerke](networks.md), Proxy- und DNS-Protokolle sowie die Protokolle der entfernten Computer |
 | Was haben `certutil` oder Windows über eine URL heruntergeladen, und liegt die Datei noch im Cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), Prozesserstellungsereignisse, Proxy- und DNS-Protokolle, `$MFT` und USN-Journal |
 | Mit wem hat ein Benutzer E-Mails ausgetauscht, und was war angehängt? | [Outlook](outlook.md) | Protokolle von Mailservern und Gateways, `$MFT` und USN-Journal, Defender, LNK und Jump Lists |
 | Welche Webanfragen erreichten IIS und welche wies HTTP.sys ab? | [IIS-W3C- und HTTPERR-Protokolle](../commands/execution.md#parse-file-iis) | Webanwendungsprotokolle und Ereignisse zur Prozesserstellung |
+| Welche Anfragen erreichten einen Apache-, Nginx- oder Tomcat-Server, und sah eine davon nach einem Angriff aus? | [Webzugriffsprotokolle](web-access-logs.md) | Webanwendungsprotokolle, Dateien im Web-Stammverzeichnis (`$MFT` und USN-Journal), Ereignisse zur Prozesserstellung |
 | Welche Clients und Konten haben diesen Server genutzt, und an welchen Tagen? | [Benutzerzugriffsprotokollierung (UAL)](ual.md) | Security-Ereignisprotokolle, SMB- und RDP-Protokolle, Firewall-Protokolle |
 | Wer hat sich mit AnyDesk, TeamViewer, Splashtop, RustDesk, Atera oder ScreenConnect verbunden, von wo aus, und was wurde übertragen oder ausgeführt? | [Protokolle von Fernzugriffstools](remote-access-logs.md) | Ereignisse zur Diensterstellung und Anmeldung, [Prefetch](prefetch.md), [Amcache](amcache.md), Firewall- und Proxyprotokolle |
 | Was hat ein Benutzer auf den Computern gesehen, die er per Remotedesktop erreicht hat? | [RDP-Bitmap-Cache](rdp-cache.md) | [Fernzugriff (Benutzerseite)](remote-access.md), [Jump Lists](jump-lists.md), die Anmeldeereignisse der entfernten Computer und [UAL](ual.md) |

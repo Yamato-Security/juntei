@@ -38,6 +38,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender の検出履歴](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender の保護ログ](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender 隔離ツリーまたはエントリ | [Defender 隔離](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`、`pfirewall.log.old`、およびほかのパスにあるログ | [Windows ファイアウォールのログ](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [グループポリシーのファイル](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C ログと HTTPERR ログ](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
@@ -52,6 +53,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、`Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、`SPLog.txt`、`FTCLog.txt`、RustDesk のログ、Atera の `log.txt`、ScreenConnect の `user.config` | [リモートアクセスツールのログ](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`、`Windows\Tasks\*.job`、エクスポートされたタスク XML | [スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history` | [Unix シェルと REPL の履歴](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`、`access_log`、`localhost_access_log.*.txt` と、そのローテーションされたコピーや gzip 圧縮されたコピー | [Web アクセスログ](../artifacts/web-access-logs.md) |
 
 ## [NTFS コマンド](filesystem.md) { #ntfs-commands }
 

@@ -379,6 +379,43 @@ el campo que la especificación llama tamaño de la matriz de desencadenadores c
 como lo escribe Windows y lo lee plaso. No se encontraron otros archivos `.job` públicos con una licencia compatible
 (el DFIR Artifact Museum solo tiene XML de tareas).
 
+## Registros del Firewall de Windows { #windows-firewall-logs }
+
+`parse-file firewall` lee los archivos por sí mismo, según el encabezado `#Fields` de cada archivo. Una lectura
+independiente escrita en Python para la comparación, que no comparte código con Juntei, encuentra el mismo valor en
+cada campo de los 530 registros de los 16 archivos de prueba (11 660 campos), por igual en la salida CSV, JSON y JSONL,
+y el mismo número de problemas en cada registro. Los archivos son tres que escribió Windows 11 versión 26H2 en una VM
+de laboratorio (el archivo actual, con una línea `INFO-EVENTS-LOST`, y dos archivos
+`pfirewall.log.old` de rotaciones distintas, uno de ellos con relleno de NUL, con todas las direcciones sustituidas), el registro de prueba público de plaso con la estructura de
+17 campos y archivos sintéticos con la estructura de Windows Vista a Windows 10, otros órdenes de campos y formatos de
+hora, encabezados repetidos y ausentes y líneas dañadas. El archivo de plaso da las 15 entradas que esperan las pruebas
+de plaso, y los diez valores que comprueban en una de ellas: la hora, las dos direcciones y los dos puertos, el tamaño,
+los indicadores TCP y los números de secuencia, de confirmación y de ventana. Las pruebas de Juntei también comparan
+cada registro de los archivos de Windows 11 con los campos de su línea.
+
+## Registros de acceso de servidores web { #web-server-access-logs }
+
+`parse-file web-access-logs` lee los registros por sí mismo, siguiendo los formatos documentados de mod_log_config de
+Apache httpd, del módulo de registro de Nginx y de AccessLogValve de Tomcat. Los registros de prueba son el registro de
+prueba de Apache de plaso, un registro de Nginx del DFIR Artifact Museum, registros que Apache httpd 2.4.71, Nginx
+1.30.6 y Apache Tomcat 10.1.63 escribieron para las pruebas (diez registros en los formatos common y combined,
+`vhost_common` de Apache, `vhost_combined` de Debian, `main` de Nginx y formatos con campos adicionales) con las mismas
+29 solicitudes, entre ellas ataques y las secuencias de escape que escribe cada servidor, y archivos sintéticos con
+variantes poco comunes, líneas dañadas, copias rotadas y comprimidas con gzip y archivos que no son registros de acceso.
+
+Una lectura independiente escrita en Python para la comparación analiza cada línea con expresiones regulares
+construidas a partir de los formatos documentados y decodifica las secuencias de escape con las reglas de cada
+servidor, tomadas de su código fuente. En los 23 registros de acceso, con 391 líneas, encuentra las mismas 11 líneas
+que no son líneas de registro de acceso y los mismos 18 valores en cada una de las otras 380 líneas (6840 valores), y
+la salida CSV contiene los mismos valores que la JSONL (9384 celdas). El registro de prueba de Apache de plaso da las
+14 entradas y los valores que esperan las pruebas de plaso; Juntei también conserva la línea 8, que plaso omite con
+una advertencia, y decodifica el `\"` que plaso mantiene sin decodificar.
+
+Para el análisis Sigma, las solicitudes de cada archivo se escribieron en un registro de IIS W3C con los mismos campos
+y se analizaron con `parse-file iis --sigma`. Las 20 reglas de detección incluidas que se aplican a ambos dieron las
+mismas 148 alertas en las mismas 362 solicitudes. En 3000 copias de los archivos de prueba con bytes aleatorios
+modificados, insertados o recortados, Juntei leyó todos los archivos sin detenerse.
+
 ## Artefactos derivados del Registro { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) se compara con

@@ -43,6 +43,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Історія виявлень Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Журнали захисту Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Дерево або запис карантину Defender | [Карантин Defender](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`, `pfirewall.log.old` і журнали за іншими шляхами | [Журнали брандмауера Windows](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Файли групової політики](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [Журнали IIS W3C та HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
@@ -57,6 +58,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, журнали RustDesk, `log.txt` Atera, `user.config` ScreenConnect | [Журнали інструментів віддаленого доступу](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, експортований XML завдань | [Файли запланованих завдань](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Історія оболонок Unix і REPL](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` і їхні ротовані або стиснені gzip копії | [Журнали доступу вебсерверів](../artifacts/web-access-logs.md) |
 
 ## [Команди NTFS](filesystem.md) { #ntfs-commands }
 

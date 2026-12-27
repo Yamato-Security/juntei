@@ -47,6 +47,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Historial de detecciones de Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Registros de protección de Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Árbol o entrada de la cuarentena de Defender | [Cuarentena de Defender](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`, `pfirewall.log.old` y registros en otras rutas | [Registros del Firewall de Windows](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Archivos de directiva de grupo](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [Registros W3C de IIS y HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
@@ -61,6 +62,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, registros de RustDesk, `log.txt` de Atera, `user.config` de ScreenConnect | [Registros de herramientas de acceso remoto](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML de tarea exportado | [Archivos de tareas programadas](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Historial de shells Unix y REPL](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` y sus copias rotadas o comprimidas con gzip | [Registros de acceso web](../artifacts/web-access-logs.md) |
 
 ## [Comandos NTFS](filesystem.md) { #ntfs-commands }
 

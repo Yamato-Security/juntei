@@ -27,6 +27,7 @@ pub struct Policy {
     pub collection: bool,
     pub interpreted: bool,
     pub iis_requests: bool,
+    pub web_requests: bool,
     /// Keep detailed adapter diagnostics for inspection; exports need only aggregate counts.
     pub diagnostics: bool,
     /// Exported (portable) references, so event identity does not depend on where the parsed
@@ -61,6 +62,7 @@ impl Policy {
             collection: opts.include_collection_times,
             interpreted: opts.include_interpreted_times,
             iis_requests: opts.include_iis_requests,
+            web_requests: opts.include_web_requests,
             diagnostics: false,
             references,
         })
@@ -93,6 +95,7 @@ pub const ARTIFACTS: &[&str] = &[
     "defender-logs",
     "defender-quarantine",
     "featureusage",
+    "firewall",
     "gpo-analysis",
     "group-policy",
     "hayabusa",
@@ -140,6 +143,7 @@ pub const ARTIFACTS: &[&str] = &[
     "usb",
     "userassist",
     "usn-journal",
+    "web-access-logs",
     "webcache",
     "windows-search",
 ];
@@ -1729,6 +1733,7 @@ fn build(
         "pca" => activity::pca(&mut b),
         "cryptnet-url-cache" => activity::cryptnet_url_cache(&mut b),
         "scheduled-tasks" => activity::scheduled_tasks(&mut b),
+        "firewall" => activity::firewall(&mut b),
         "remote-access-logs" => activity::remote_access_logs(&mut b),
         "defender-logs" => activity::defender_logs(&mut b),
         "ual" => activity::ual(&mut b),
@@ -1930,6 +1935,54 @@ fn build(
                 b.named(&["Timestamp"], &label, role, true);
             } else if title.is_empty() {
                 b.named(&["Timestamp"], "IIS HTTP request", "web_request", true);
+            } else {
+                b.named(&["Timestamp"], &title, "web_detection", true);
+            }
+        }
+        "web-access-logs" => {
+            let title = text(value, &["RuleTitle"]);
+            // Like IIS: the requests stay in WebAccessLogs-Requests, and by default only the Sigma
+            // matches become events. A line that is not a request has no time (untimed).
+            if title.is_empty() && !b.policy.web_requests && !text(value, &["Timestamp"]).is_empty()
+            {
+                b.projection.counts.web_requests_omitted += 1;
+                return (b.projection, b.failure);
+            }
+            // Preserve the client, request and original offset on the alert itself. A
+            // normalized timestamp and a path alone cannot identify who sent a request.
+            for key in [
+                "TimeZoneOffset",
+                "Server",
+                "Site",
+                "ServerPort",
+                "ClientIP",
+                "Method",
+                "URIQuery",
+                "HTTPVersion",
+                "UserAgent",
+                "Referer",
+                "RuleSource",
+            ] {
+                if let Some(v) = get(value, &[key]).filter(|v| v.as_str() != Some("")) {
+                    b.extra.insert(key.into(), compact(v, 0));
+                }
+            }
+            b.path = text(value, &["URIStem"]);
+            b.user = text(value, &["User"]);
+            b.id = format!(
+                "{}:{}:{}",
+                text(value, &["SourceFile"]),
+                text(value, &["SourceLine"]),
+                text(value, &["RuleID"])
+            );
+            if title.is_empty() {
+                let server = text(value, &["Server"]);
+                let label = if server.is_empty() {
+                    "Web server HTTP request".to_owned()
+                } else {
+                    format!("{server} HTTP request")
+                };
+                b.named(&["Timestamp"], &label, "web_request", true);
             } else {
                 b.named(&["Timestamp"], &title, "web_detection", true);
             }

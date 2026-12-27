@@ -47,6 +47,7 @@ ferramentas. Consulte [Reprodução de logs do ESE](ese-recover.md).
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Histórico de detecções do Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Logs de proteção do Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Árvore ou entrada de quarentena do Defender | [Quarentena do Defender](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`, `pfirewall.log.old` e logs em outros caminhos | [Logs do Firewall do Windows](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Arquivos de Política de Grupo](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [Logs W3C do IIS e HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
@@ -61,6 +62,7 @@ ferramentas. Consulte [Reprodução de logs do ESE](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, logs do RustDesk, o `log.txt` do Atera, o `user.config` do ScreenConnect | [Logs de ferramentas de acesso remoto](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML de tarefas exportado | [Arquivos de tarefas agendadas](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Histórico de shells Unix e REPLs](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` e cópias rotacionadas ou compactadas com gzip | [Logs de acesso web](../artifacts/web-access-logs.md) |
 
 ## [Comandos NTFS](filesystem.md) { #ntfs-commands }
 

@@ -41,6 +41,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender 偵測歷程記錄](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`、`MPDetection-*.log` | [Defender 防護記錄檔](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender 隔離資料樹狀結構或項目 | [Defender 隔離資料](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`、`pfirewall.log.old` 與其他路徑上的記錄檔 | [Windows 防火牆記錄檔](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [群組原則檔案](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C 與 HTTPERR 記錄檔](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`、`*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
@@ -55,6 +56,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、`Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、`SPLog.txt`、`FTCLog.txt`、RustDesk 記錄檔、Atera 的 `log.txt`、ScreenConnect 的 `user.config` | [遠端存取工具記錄檔](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`、`Windows\Tasks\*.job`、匯出的工作 XML | [排程工作檔案](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history` | [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`、`access_log`、`localhost_access_log.*.txt`，以及輪替或 gzip 壓縮的副本 | [網頁存取記錄檔](../artifacts/web-access-logs.md) |
 
 ## [NTFS 命令](filesystem.md) { #ntfs-commands }
 

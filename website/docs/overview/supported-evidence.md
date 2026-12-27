@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**265 individual artifacts in 60 families**](#individual-artifacts)
+[**269 individual artifacts in 62 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -17,6 +17,7 @@
 | User Access Logging (UAL) | `parse-ese ual` | Which client addresses and accounts used a Windows Server's roles (file shares, Active Directory, DHCP, IIS), and on which days | Requests are counted per day, not logged one by one; the address can be a NAT or proxy; a dirty `Current.mdb` misses its newest changes |
 | Internet Explorer and legacy Edge (WebCache) | `parse-ese webcache` | Pages visited and local files opened in File Explorer, files downloaded and from where, cookies, cached files with their HTTP headers | A history entry is a URL with its last visit, not each visit; deleted entries are not recovered; a dirty database misses its newest changes |
 | [IIS W3C and HTTPERR logs](../commands/execution.md#parse-file-iis) | `parse-file iis` | Web requests, status codes, HTTP.sys errors and optional Sigma matches | HTTP.sys can reject a request before it reaches IIS. A match alone does not prove the attack succeeded. |
+| [Apache, Nginx and Tomcat access logs](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | Web requests with their UTC times and logged offsets, status codes, users, user agents and optional Sigma matches | No request bodies; the client can be a proxy; a match alone does not prove the attack succeeded |
 | Windows Search index | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 and later) | Every file, folder, e-mail and web page the indexer read, with its path, size, owner, file times, the time it was indexed, title, author, a text extract and the computer name; items deleted since the last crawl | The times are copies the indexer took; the index shows that the indexer read an item, not that a user opened it; a dirty `Windows.edb` misses the changes in its transaction logs, and an SQLite database collected without its `-wal` file misses its newest changes |
 | Web browsers (Chromium- and Firefox-based) | `parse-sqlite browser` | Pages visited and how, files downloaded and from where, cookies, values typed in web forms; deleted visits, downloads and form entries recovered | A visit can be a redirect, a frame or a page another program opened; Chromium cookie values are encrypted; deleted entries are gone once the browser zeroes or checkpoints them |
 | Windows Timeline (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Applications and files a user opened, how long applications were in use, copies and pastes and synchronized clipboard text, per account; pending uploads and deleted activities recovered | An activity can be synchronized from another device of the account; only applications that report activities name the files they open; records expire after about 30 days (7 for copies and pastes) |
@@ -50,6 +51,7 @@
 | MuiCache | `parse-registry muicache` | Cached program paths, descriptions and companies associated with a user's shell profile | No time per program; the profile is not necessarily the process account, and metadata can be forged |
 | UserAssist | `parse-registry user-assist` | Programs and shortcuts a user started from Explorer, with run counts, focus time and last run | Only Explorer starts are counted; new profiles are seeded with default items |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | URLs CryptoAPI and `certutil -urlcache` downloaded, with last sync times, HTTP response details and the content's hashes | Only the last sync of each URL is kept; most entries are Windows' own certificate checks |
+| Windows Firewall logs | `parse-file firewall` | Connections the firewall allowed and packets it dropped, with protocol, addresses, ports, direction and, on recent Windows 11, the process ID | Off by default and only what was configured is logged; local times without an offset; one rotated file is kept |
 | Networks | `parse-registry networks` | Networks joined with first/last connection times, gateway MACs, interfaces and DHCP leases, shares, port proxies, routes | Profile times are local, converted with the current time zone; names like "Network 2" repeat |
 | Security settings | `parse-registry security-settings` | Defender (and its exclusions), UAC, WDigest/LSA protection, RDP, firewall, SMBv1, PowerShell logging and AMSI, event log and evidence settings, flagged where they weaken the default | A weakened setting isn't proof of compromise; missing values (Windows' defaults) aren't reported |
 | Application history | `parse-registry app-history` | Sysinternals tools a user ran, archive and folder history (WinRAR, 7-Zip, WinZip), OneDrive accounts, Adobe recent files, TeamViewer and CCleaner values | Most list entries have no time; only the most recent entry of each list is dated |
@@ -65,7 +67,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 265 individual artifacts in 60 families { #individual-artifacts }
+## 269 individual artifacts in 62 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

@@ -22,7 +22,7 @@ use std::{
     sync::LazyLock,
 };
 
-const MAX_LINE: usize = 1024 * 1024;
+pub(crate) const MAX_LINE: usize = 1024 * 1024;
 
 #[derive(Default)]
 pub(super) struct Stats {
@@ -272,6 +272,19 @@ fn field_name(s: &str) -> String {
     }
 }
 
+/// Rules can use the spellings printed by IIS as well as Sigma's hyphenated names.
+/// Preserve the distinction between a missing column and an explicit logged dash.
+pub(crate) fn add_header_aliases(event: &mut Event) {
+    for (key, alias) in [
+        ("cs-user-agent", "cs(User-Agent)"),
+        ("cs-referer", "cs(Referer)"),
+    ] {
+        if let Some(value) = event.get(key).cloned() {
+            event.insert(alias, value);
+        }
+    }
+}
+
 pub(super) struct Record<'a> {
     pub fields: Map<String, Value>,
     pub raw: &'a str,
@@ -367,6 +380,7 @@ impl Record<'_> {
                 }
             }
         }
+        add_header_aliases(&mut event);
         event.insert("IISLogType", self.log_type());
         event.insert("IISRawRequest", self.raw);
         let stem = if self.is_http_error() {
@@ -378,9 +392,7 @@ impl Record<'_> {
             if let Some(query) = query {
                 event.insert("cs-uri-query", query);
             }
-            let uri = self.get("cs-uri");
-            event.insert("IISDecodedURI", decoded_path(uri));
-            event.insert("c-uri", uri);
+            add_uri_views(&mut event, self.get("cs-uri").to_owned());
             stem
         } else {
             let stem = self.get("cs-uri-stem");
@@ -390,9 +402,7 @@ impl Record<'_> {
             } else {
                 format!("{stem}?{query}")
             };
-            // Attack payloads are usually in the query, percent-encoded, sometimes twice.
-            event.insert("IISDecodedURI", decoded_path(&uri));
-            event.insert("c-uri", uri);
+            add_uri_views(&mut event, uri);
             stem
         };
         // A dash in a declared cs-username column is distinct from an absent
@@ -400,35 +410,50 @@ impl Record<'_> {
         if self.fields.get("cs-username") == Some(&Value::Null) {
             event.insert("IISUsernameDash", true);
         }
-        let decoded = decoded_path(stem);
-        event.insert("IISCanonicalPath", canonical_path(&decoded));
-        event.insert("IISDecodedPath", decoded);
-        // In legacy IIS text the byte 0x85 may represent either a typographic
-        // ellipsis in Windows ANSI or a C1 next-line marker. Offer the latter
-        // interpretation to the structural signature; keep the logged text intact.
-        if self.ansi_c1 && stem.contains('…') {
-            event.insert(
-                "IISAnsiControlPath",
-                decoded_path(&stem.replace('…', "\u{0085}")),
-            );
-        }
-        // Some IIS collectors transcode UTF-8 bytes as Windows-1252 and then save UTF-8.
-        // Make a second view only when the inverse conversion succeeds losslessly.
-        if !stem.is_ascii() {
-            let (bytes, _, had_errors) = encoding_rs::WINDOWS_1252.encode(stem);
-            if !had_errors
-                && let Ok(recovered) = std::str::from_utf8(&bytes)
-                && recovered != stem
-            {
-                event.insert("IISRecoveredPath", decoded_path(recovered));
-            }
-        }
+        add_path_views(&mut event, stem, self.ansi_c1);
         event
     }
 }
 
-// A corrupt file without newlines must not cause an unbounded allocation.
-fn line<R: BufRead>(reader: &mut R, buf: &mut Vec<u8>) -> io::Result<Option<bool>> {
+/// The joined URI views that the shared webserver rules read: `c-uri` (the stem and query joined
+/// with `?`) and `IISDecodedURI`. Attack payloads are usually in the query, percent-encoded,
+/// sometimes twice.
+pub(crate) fn add_uri_views(event: &mut Event, uri: String) {
+    event.insert("IISDecodedURI", decoded_path(&uri));
+    event.insert("c-uri", uri);
+}
+
+/// The path views that the shared webserver rules read: `IISDecodedPath`, `IISCanonicalPath`,
+/// and the alternative readings of a path converted between Windows-1252 and UTF-8.
+pub(crate) fn add_path_views(event: &mut Event, stem: &str, ansi_c1: bool) {
+    let decoded = decoded_path(stem);
+    event.insert("IISCanonicalPath", canonical_path(&decoded));
+    event.insert("IISDecodedPath", decoded);
+    // In legacy IIS text the byte 0x85 may represent either a typographic
+    // ellipsis in Windows ANSI or a C1 next-line marker. Offer the latter
+    // interpretation to the structural signature; keep the logged text intact.
+    if ansi_c1 && stem.contains('…') {
+        event.insert(
+            "IISAnsiControlPath",
+            decoded_path(&stem.replace('…', "\u{0085}")),
+        );
+    }
+    // Some IIS collectors transcode UTF-8 bytes as Windows-1252 and then save UTF-8.
+    // Make a second view only when the inverse conversion succeeds losslessly.
+    if !stem.is_ascii() {
+        let (bytes, _, had_errors) = encoding_rs::WINDOWS_1252.encode(stem);
+        if !had_errors
+            && let Ok(recovered) = std::str::from_utf8(&bytes)
+            && recovered != stem
+        {
+            event.insert("IISRecoveredPath", decoded_path(recovered));
+        }
+    }
+}
+
+// A corrupt file without newlines must not cause an unbounded allocation. Returns whether the
+// line fits in MAX_LINE, or None at the end of the input.
+pub(crate) fn line<R: BufRead>(reader: &mut R, buf: &mut Vec<u8>) -> io::Result<Option<bool>> {
     buf.clear();
     let mut oversized = false;
     loop {

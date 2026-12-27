@@ -1,0 +1,10 @@
+#Version: 2.0
+#Software: Microsoft Windows Firewall
+#Fields: date time action info
+2026-12-02 01:00:00 ALLOW none
+#Time Format: Solar
+2026-12-02 01:00:01 ALLOW solar
+#Time Format: UTC
+2026-12-02 01:00:02 ALLOW utc
+#Time Format: Local
+2026-12-02 01:00:03 ALLOW local

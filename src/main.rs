@@ -29,6 +29,7 @@ mod defender_quarantine;
 mod disk_image;
 mod ese_recover;
 mod ese_replay;
+mod firewall;
 mod gpo;
 mod group_policy;
 mod hive;
@@ -68,6 +69,7 @@ mod time_display;
 mod ual;
 mod usn_journal;
 mod util;
+mod web_access_logs;
 mod webcache;
 mod windows_search;
 mod yara_scan;
@@ -327,6 +329,18 @@ fn main() {
                 print_elapsed(start, opts.common.no_color);
                 code
             }
+            FileCommands::WebAccessLogs(opts) => {
+                display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                let code = match web_access_logs::run(opts) {
+                    Ok(()) => 0,
+                    Err(error) => {
+                        eprintln!("{error:#}");
+                        1
+                    }
+                };
+                print_elapsed(start, opts.common.no_color);
+                code
+            }
             FileCommands::Prefetch(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {
@@ -443,6 +457,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = cryptnet_url_cache::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::Firewall(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = firewall::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

@@ -20,7 +20,7 @@ use std::{
 };
 use tempfile::NamedTempFile;
 
-const REQUEST: &[&str] = &[
+pub(crate) const REQUEST: &[&str] = &[
     "Comp",
     "Timestamp",
     "SourceFile",
@@ -53,7 +53,7 @@ const REQUEST: &[&str] = &[
     "HTTPVersion",
     "LoggedURI",
 ];
-const ALERT: &[&str] = &[
+pub(crate) const ALERT: &[&str] = &[
     "Comp",
     "Timestamp",
     "SourceFile",
@@ -84,29 +84,35 @@ enum Writer {
     Csv(Box<csv::Writer<std::fs::File>>),
     Json(BufWriter<std::fs::File>),
 }
-pub(super) struct Table {
+/// One result table of a web server log scan (`parse-file iis` and `parse-file web-access-logs`),
+/// written to a temporary file beside the results and published when the scan is complete.
+pub(crate) struct Table {
     writer: Writer,
     temp: NamedTempFile,
     dest: PathBuf,
     headers: &'static [&'static str],
+    /// Columns whose lists CSV writes as one text joined with "; " (JSON keeps the list).
+    joined: &'static [&'static str],
     json_array: bool,
     rows: usize,
 }
 impl Table {
-    pub fn new(root: &std::path::Path, opts: &super::Options, alert: bool) -> Result<Self> {
-        let format = opts.output_type;
-        // The auto-parse annotator and SIEM exporter consume a stream of individual
-        // objects. Standalone JSON instead forms a single document for general readers.
-        let json_array = format == AutoOutputType::Json && opts.source_prefix.is_none();
-        let (name, headers) = if alert {
-            ("IIS-SigmaAlerts", ALERT)
-        } else {
-            ("IIS-Requests", REQUEST)
-        };
+    /// `name` without the extension. `auto_parse`: the auto-parse annotator and SIEM exporter
+    /// consume a stream of individual objects, so JSON is written one object per line there.
+    pub fn new(
+        root: &std::path::Path,
+        name: &str,
+        headers: &'static [&'static str],
+        format: AutoOutputType,
+        auto_parse: bool,
+        clobber: bool,
+    ) -> Result<Self> {
+        // Standalone JSON forms a single document for general readers.
+        let json_array = format == AutoOutputType::Json && !auto_parse;
         let dest = root.join(format!("{name}.{}", format.as_str()));
         match std::fs::symlink_metadata(&dest) {
             Ok(meta) => {
-                anyhow::ensure!(opts.clobber, "Output already exists: {}", dest.display());
+                anyhow::ensure!(clobber, "Output already exists: {}", dest.display());
                 anyhow::ensure!(
                     meta.is_file(),
                     "Output is not a regular file: {}",
@@ -133,16 +139,29 @@ impl Table {
             temp,
             dest,
             headers,
+            joined: &[],
             json_array,
             rows: 0,
         })
     }
+
+    pub fn join_lists_in_csv(mut self, columns: &'static [&'static str]) -> Self {
+        self.joined = columns;
+        self
+    }
     pub fn row(&mut self, row: &Map<String, Value>) -> Result<()> {
         match &mut self.writer {
-            Writer::Csv(w) => w.write_record(self.headers.iter().map(|k| match row.get(*k) {
-                None | Some(Value::Null) => String::new(),
-                Some(Value::String(s)) => s.clone(),
-                Some(v) => v.to_string(),
+            Writer::Csv(w) => w.write_record(self.headers.iter().map(|k| {
+                match row.get(*k) {
+                    None | Some(Value::Null) => String::new(),
+                    Some(Value::String(s)) => s.clone(),
+                    Some(Value::Array(items)) if self.joined.contains(k) => items
+                        .iter()
+                        .map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_owned))
+                        .collect::<Vec<_>>()
+                        .join("; "),
+                    Some(v) => v.to_string(),
+                }
             }))?,
             Writer::Json(w) => {
                 if self.rows > 0 && self.json_array {
