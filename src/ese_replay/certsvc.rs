@@ -170,9 +170,17 @@ pub(crate) fn streams(database: &Path, boundary: &Path) -> Option<Streams> {
     let volumes = siblings(&system, &boundary);
     let belongs =
         |path: &Path| path.starts_with(&system) || volumes.iter().any(|v| path.starts_with(v));
-    let layout = Layout::system(&hive, &system);
-    let dbs = layout.map(dirs.database.as_deref()?);
-    if !belongs(&canonical) || dbs.len() != 1 || canonical.parent()? != dbs[0] {
+    if !belongs(&canonical) {
+        return None;
+    }
+    let registered = dirs.database.as_deref()?;
+    let layout = if volumes.is_empty() {
+        Layout::single_volume(&hive, &system, registered)
+    } else {
+        Layout::system(&hive, &system)
+    };
+    let dbs = layout.map(registered);
+    if dbs.len() != 1 || canonical.parent()? != dbs[0] {
         return None;
     }
     let map = |value: Option<String>| {
@@ -275,6 +283,36 @@ mod tests {
         );
         assert_eq!(recovered.db.rows("Requests").unwrap().count(), 16);
         assert_eq!(fs::read(&db).unwrap(), data);
+    }
+
+    #[test]
+    fn an_unlettered_volume_can_replay_its_own_registered_stream_only() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = ntds::canonical(tmp.path());
+        let volume = root.join("FlatCA");
+        let db = volume.join("PKI/Active/Example.edb");
+        let logs = volume.join("CA-Logs");
+        let checkpoint = volume.join("Windows/Checkpoint");
+        let hive = volume.join("Windows/System32/config/SYSTEM");
+        let key = r"ControlSet001\Services\CertSvc\Configuration";
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        tree.text(key, "DBDirectory", r"C:\PKI\Active");
+        tree.text(key, "DBLogDirectory", r"c:\ca-logs");
+        tree.text(key, "DBSystemDirectory", r"%SystemRoot%\Checkpoint");
+        put(&hive, &Builder::new().hive(&tree, "SYSTEM"));
+        put(&db, b"");
+        put(&logs.join("edb.log"), b"");
+        put(&checkpoint.join("edb.chk"), b"");
+        let located = streams(&db, &volume).unwrap();
+        assert_eq!(located.logs, [logs]);
+        assert_eq!(located.working, [checkpoint]);
+        let other = volume.join("Backup/Example.edb");
+        put(&other, b"");
+        assert!(streams(&other, &volume).is_none());
+        // A known drive letter cannot be reinterpreted to make the path fit.
+        fs::rename(&volume, root.join("D")).unwrap();
+        assert!(streams(&root.join("D/PKI/Active/Example.edb"), &root.join("D")).is_none());
     }
 
     #[test]

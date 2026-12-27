@@ -537,6 +537,20 @@ impl Layout {
         }
     }
 
+    /// Do not even enumerate siblings on a drive-scoped scan. A flat export
+    /// without a letter can take the registered database's drive letter only
+    /// when the caller confirms the entire path under this Windows volume.
+    pub(super) fn single_volume(hive: &Path, system: &Path, registered: &str) -> Self {
+        let mut layout = Self::system(hive, system);
+        layout.root = None;
+        if layout.known.is_empty()
+            && let Some((letter, _)) = split_drive(registered)
+        {
+            layout.known.push((system.to_path_buf(), letter));
+        }
+        layout
+    }
+
     /// Resolve only variables with an unambiguous meaning on the captured system.
     /// Never expand environment variables from the analyst's own computer.
     fn system_parts(&self, value: &str) -> Option<Vec<String>> {
