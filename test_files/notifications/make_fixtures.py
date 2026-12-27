@@ -533,6 +533,30 @@ def rolled_back(work, out):
     con.close()
 
 
+def reused_handler(work, out):
+    """Two different applications used the same handler number in successive commits."""
+    db = work / "reused-handler" / "wpndatabase.db"
+    db.parent.mkdir()
+    con = sqlite3.connect(db)
+    con.executescript("PRAGMA page_size=4096; PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0;")
+    create(con)
+    con.commit()
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+    for ident, label in [(1, "First"), (2, "Second")]:
+        if ident == 2:
+            con.execute("DELETE FROM Notification")
+            con.execute("DELETE FROM NotificationHandler")
+            con.commit()
+        handler(con, 1, "Sample." + label, f"2026-01-01 09:0{ident}:00", settings=[])
+        toast(con, ident, ident, 1,
+              f"<toast><visual><binding><text>{label}</text></binding></visual></toast>",
+              label, None, T0 + ident * MINUTE, T0 + DAY, boot=T0 - DAY)
+        con.commit()
+    for suffix in ["", "-wal"]:
+        gz(Path(str(db) + suffix), out / "synthetic" / "reused-handler" / (db.name + suffix + ".gz"))
+    con.close()
+
+
 def others(work, out):
     """`synthetic/minimal/`: a Notification table without ArrivalTime and no other table.
     `synthetic/not-notifications/`: another program's database under the same name."""
@@ -565,6 +589,7 @@ def main():
         replay(work, out)
         synthetic(work, out)
         rolled_back(work, out)
+        reused_handler(work, out)
         others(work, out)
 
 

@@ -226,6 +226,7 @@ fn read_bounded(path: &Path) -> io::Result<Vec<u8>> {
 /// A table's columns by name (case ignored, as SQL compares names).
 struct Columns {
     names: Vec<String>,
+    rowid_alias: Option<String>,
     /// Declared types, upper case.
     types: Vec<String>,
     by_name: HashMap<String, usize>,
@@ -248,6 +249,11 @@ impl Columns {
             .collect();
         Self {
             names,
+            rowid_alias: table
+                .columns
+                .iter()
+                .find(|c| c.rowid_alias)
+                .map(|c| c.name.clone()),
             types,
             by_name,
         }
@@ -255,6 +261,20 @@ impl Columns {
 
     fn has(&self, name: &str) -> bool {
         self.by_name.contains_key(&name.to_ascii_lowercase())
+    }
+
+    /// Live rows already contain the primary key. For a recovered cell use its
+    /// rowid only if the schema actually aliases that column to the rowid.
+    fn key(&self, values: &[Value], name: &str, recovered: Option<&RecoveredRecord>) -> Json {
+        if let Some(record) = recovered
+            && self
+                .rowid_alias
+                .as_deref()
+                .is_some_and(|alias| alias.eq_ignore_ascii_case(name))
+        {
+            return json!(record.rowid);
+        }
+        typed(self.get(values, name))
     }
 
     /// The value of column `name`, NULL when the table has no such column.
@@ -437,6 +457,8 @@ struct Handler {
     modified: Json,
     /// From a recovered (deleted) row.
     deleted: bool,
+    /// Different apps have owned this number in committed database states.
+    ambiguous: bool,
 }
 
 /// What a database's other tables add to the records.
@@ -750,13 +772,26 @@ fn parse(
     if let Some(table) = db.table(Kind::Handler.table()) {
         let columns = Columns::new(table);
         for (record, values) in found(table) {
-            let Some(id) = record.rowid else {
+            let Some(id) = columns.key(&values, "RecordId", Some(record)).as_i64() else {
                 continue;
             };
-            if RowState::recovered(record).uncertain()
-                || joins.handlers.contains_key(&id)
-                || row_key(Kind::Handler, &columns, &values, record.rowid)
-                    .is_some_and(|key| live.contains(&(Kind::Handler, key)))
+            if RowState::recovered(record).uncertain() {
+                continue;
+            }
+            if let Some(known) = joins.handlers.get_mut(&id) {
+                if let Some(app) = columns.get(&values, "PrimaryId").as_text()
+                    && !app.is_empty()
+                    && !known
+                        .app
+                        .as_str()
+                        .is_some_and(|s| s.eq_ignore_ascii_case(app))
+                {
+                    known.ambiguous = true;
+                }
+                continue;
+            }
+            if row_key(Kind::Handler, &columns, &values, record.rowid)
+                .is_some_and(|key| live.contains(&(Kind::Handler, key)))
             {
                 continue;
             }
@@ -898,6 +933,7 @@ fn handler(columns: &Columns, values: &[Value], problems: &mut Vec<String>) -> H
         created: sqlite_time("CreatedTime", get("CreatedTime"), problems),
         modified: sqlite_time("ModifiedTime", get("ModifiedTime"), problems),
         deleted: false,
+        ambiguous: false,
     }
 }
 
@@ -913,11 +949,9 @@ fn read_handlers(db: &Database<'_>) -> HashMap<i64, Handler> {
         return handlers;
     };
     for row in &mut rows {
-        let id = columns
-            .get(&row.values, "RecordId")
-            .as_integer()
-            .unwrap_or(row.rowid);
-        handlers.insert(id, handler(&columns, &row.values, &mut Vec::new()));
+        if let Some(id) = columns.get(&row.values, "RecordId").as_integer() {
+            handlers.insert(id, handler(&columns, &row.values, &mut Vec::new()));
+        }
     }
     handlers
 }
@@ -1524,11 +1558,7 @@ fn build(
     );
     set("RecordType", json!(kind.label()));
     set("Status", json!(state.label()));
-    // The INTEGER PRIMARY KEY: a recovered record whose cell start was overwritten has no rowid
-    let rowid = |name: &str| match recovery {
-        Some(r) => r.record.rowid.map_or(Json::Null, |id| json!(id)),
-        None => typed(get(name)),
-    };
+    let key = |name: &str| columns.key(values, name, recovery.map(|r| r.record));
     let handler_id = get("HandlerId").as_integer();
     let joined = |set: &mut dyn FnMut(&'static str, Json), problems: &mut Vec<String>| {
         set("HandlerID", typed(get("HandlerId")));
@@ -1537,6 +1567,9 @@ fn build(
             return;
         }
         match handler_id.and_then(|id| joins.handlers.get(&id)) {
+            Some(handler) if state == RowState::Deleted && handler.ambiguous => {
+                problems.push("This handler number belonged to multiple apps".into());
+            }
             Some(handler) => {
                 set("AppID", handler.app.clone());
                 set("HandlerType", handler.kind.clone());
@@ -1645,7 +1678,7 @@ fn build(
             );
             set("BootTime", filetime("BootId", get("BootId"), &mut problems));
             set("NotificationID", typed(get("Id")));
-            set("Order", rowid("Order"));
+            set("Order", key("Order"));
             set(
                 "ActivityID",
                 guid("ActivityId", get("ActivityId"), &mut problems),
@@ -1656,15 +1689,13 @@ fn build(
         }
         Kind::Handler => {
             let handler = handler(columns, values, &mut problems);
-            let id = match recovery {
-                Some(r) => r.record.rowid,
-                None => get("RecordId").as_integer(),
-            };
+            let handler_key = key("RecordId");
+            let id = handler_key.as_i64();
             set("AppID", handler.app);
             set("HandlerType", handler.kind);
             set("HandlerCreatedTime", handler.created);
             set("HandlerModifiedTime", handler.modified);
-            set("HandlerID", rowid("RecordId"));
+            set("HandlerID", handler_key);
             if state == RowState::Live {
                 set(
                     "NotificationCount",
@@ -2330,6 +2361,7 @@ mod tests {
         };
         let columns = Columns {
             names: vec!["Payload".into(), "Type".into()],
+            rowid_alias: None,
             types: vec!["TEXT".into(), "TEXT".into()],
             by_name: HashMap::from([("payload".into(), 0), ("type".into(), 1)]),
         };

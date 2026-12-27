@@ -1022,6 +1022,78 @@ fn an_unrelated_table_named_notification_is_not_windows_evidence() {
 }
 
 #[test]
+fn handler_reuse_does_not_attribute_a_deleted_toast_to_the_new_app() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = unpack("synthetic/reused-handler", temp.path());
+    let r = run(&[
+        "parse-sqlite",
+        "notifications",
+        "-f",
+        arg(&db),
+        "-t",
+        "jsonl",
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let rows = jsonl(&r.stdout);
+    let live = notification(&rows, "Live", "Second");
+    assert_eq!(live["AppID"], "Sample.Second");
+    assert!(live["Problems"].is_null());
+    let deleted = notification(&rows, "Deleted", "First");
+    assert_eq!(deleted["HandlerID"], live["HandlerID"]);
+    assert_eq!(deleted["Title"], "First");
+    assert!(deleted["AppID"].is_null(), "{deleted}");
+    assert!(deleted["HandlerCreatedTime"].is_null());
+    assert!(
+        deleted["Problems"]
+            .as_str()
+            .unwrap()
+            .contains("multiple apps")
+    );
+    assert_eq!(handler(&rows, "Sample.First")["Status"], "Deleted");
+}
+
+#[test]
+fn handler_with_a_null_record_id_does_not_claim_the_rowid() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = unpack("synthetic/windows11", temp.path());
+    // Make RecordId an ordinary nullable column. Its stored NULL no longer
+    // denotes the rowid, even if a notification references that number.
+    let mut bytes = std::fs::read(&db).unwrap();
+    let prefix = b"[RecordId] INTEGER PRIMARY KEY";
+    // This file also contains an older copy of the schema in free space.
+    while let Some(start) = bytes.windows(prefix.len()).position(|s| s == prefix) {
+        bytes[start + b"[RecordId] INTEGER".len()..start + prefix.len()].fill(b' ');
+    }
+    std::fs::write(&db, bytes).unwrap();
+    let r = run(&[
+        "parse-sqlite",
+        "notifications",
+        "-f",
+        arg(&db),
+        "-t",
+        "jsonl",
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let rows = jsonl(&r.stdout);
+    let tile = rows.iter().find(|r| r["NotificationID"] == 31).unwrap();
+    assert!(rows.iter().any(|r| r["RecordType"] == "Handler"
+        && r["Status"] == "Live"
+        && r["HandlerID"].is_null()));
+    assert_eq!(tile["HandlerID"], 1);
+    assert!(tile["AppID"].is_null(), "{tile}");
+    assert!(
+        tile["Problems"]
+            .as_str()
+            .unwrap()
+            .contains("has no NotificationHandler row")
+    );
+}
+
+#[test]
 fn a_reused_handler_number_does_not_attribute_a_pending_toast_to_the_live_app() {
     let temp = tempfile::tempdir().unwrap();
     let db = unpack("synthetic/rollback", temp.path());
