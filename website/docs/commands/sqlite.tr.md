@@ -19,6 +19,7 @@ Commands:
   activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
   browser           Parse browser history, downloads, cookies and form history
   help              Print this message or the help of the given subcommand(s)
+  notifications     Parse Windows notification databases (wpndatabase.db)
   windows-search    Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:

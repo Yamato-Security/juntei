@@ -1772,6 +1772,7 @@ nav:
           - Unix Shell and REPL History: artifacts/shell-history.md
       - Communication:
           - Outlook: artifacts/outlook.md
+          - Windows Notifications: artifacts/notifications.md
       - Network Activity:
           - BITS Jobs: artifacts/bits.md
           - CryptnetUrlCache: artifacts/cryptnet-url-cache.md

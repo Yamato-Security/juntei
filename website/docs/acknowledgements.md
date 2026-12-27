@@ -93,6 +93,10 @@ embedded in Juntei; consult each project for its license.
   **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
   with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
   public test databases.
+- **Plaso**'s `windows_push_notification` parser and Velocidex's **SQLiteHunter** notification
+  service definition, with Zane Gittins' `Windows.Forensics.NotificationsDatabase` artifact for
+  **Velociraptor**, were references for the Windows notification database, with Microsoft's
+  documentation of the toast, tile and badge schemas; Plaso's test database is in Juntei's tests.
 - Fox-IT's **dissect.database** was the independent reading of Active Directory accounts in
   `ntds.dit`, with Fortra's **impacket** ESE reader as a second reading of `link_table`.
   dissect.database's tests supplied the GOAD lab domain controller and AD LDS databases.

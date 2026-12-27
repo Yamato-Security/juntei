@@ -235,6 +235,31 @@ with `sqlite3`: no activity was deleted in them, and Juntei recovers none. The o
 the logs keep are earlier states of activities still in the table. In the synthetic database, the
 deleted activity and the uploaded operation are the two rows Juntei recovers.
 
+## Windows notifications
+
+`parse-sqlite notifications` reads `wpndatabase.db` with the SQLite reader of
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), applying the `-wal`
+file. It was compared on Plaso's public Windows 10 database and on databases made for the tests:
+two that replay what Windows 11 build 26300 stored on a lab VM for made-up toasts raised from
+PowerShell under three app IDs (one with every change still in the `-wal` file, one after
+condensing, removals and a checkpoint), and synthetic ones with every notification type, odd values
+and damaged payloads.
+
+- A Python script that shares no code with Juntei read a copy of each database with Python's
+  `sqlite3` library, converted the times itself and read the payloads with ElementTree: all 1,566
+  values of the 122 live records matched but one, an entity that a synthetic payload's document
+  type declaration defines, which ElementTree expands and Juntei keeps as written. On four copies
+  of the lab VM's own database, with other apps' real notifications (not published), 263 to 274
+  records and up to 2,724 values each matched.
+- Every committed state of each `-wal` file was read with `sqlite3`: each deleted notification
+  Juntei recovers without a problem is a row of an earlier state, with the same ID, type, order,
+  tag, arrival time and payload (2 of 2 and 33 of 34 in the two replays, 77 of 79 in a copy from
+  the VM). The others are shapes that fit a row but hold no valid time, and say so in `Problems`.
+- Plaso's test values for its database (the first handler and toast with their times) are equal.
+- On the lab VM, each toast's arrival time fell between the times the script logged before and
+  after raising it, the expiry was the one the script set (else three days later), the boot time
+  matched the one WMI reported and a handler's creation time matched the app's first toast.
+
 ## Internet Explorer and legacy Edge (WebCache)
 
 `parse-ese webcache` reads `WebCacheV01.dat` with
