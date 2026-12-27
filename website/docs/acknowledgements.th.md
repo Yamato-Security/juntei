@@ -87,6 +87,8 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   ของ **Velociraptor** และ **artemis** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลผู้ออกใบรับรองของ AD CS โดยมี dissect.database
   ร่วมกับแพ็กเกจ **cryptography** ของ Python เป็นการอ่านผลอย่างเป็นอิสระ งานวิจัย *Certified Pre-Owned* ของ SpecterOps
   อธิบายการใช้แม่แบบใบรับรองในทางที่ผิดซึ่งหมายเหตุเกี่ยวกับตัวตนใช้ตรวจหา
+- งานวิจัยของ **bohops** เรื่องการปลอมแปลงบันทึกการใช้งาน .NET CLR เป็นข้อมูลอ้างอิงว่า runtime เขียนบันทึกการใช้งาน
+  เมื่อใด และเป็นข้อมูลอ้างอิงสำหรับการตั้งค่า `NGenAssemblyUsageLog`
 - **CryptnetURLCacheParser** ของ AbdulRhman Alfaifi และเอกสารของ Microsoft ที่อธิบายโครงสร้างแคช URL
   ใน `wincrypt.h` เป็นข้อมูลอ้างอิงสำหรับ CryptnetUrlCache
 - บทความของ Andrew Rathbun บน AboutDFIR และ **PCAParser** ของเขา งานวิจัยของ **Sygnia** และพาร์เซอร์ PCA

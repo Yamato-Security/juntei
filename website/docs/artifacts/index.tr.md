@@ -1,6 +1,6 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
-[**64 ailede 272 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**65 ailede 273 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu
@@ -16,6 +16,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Git Bash'te, bir WSL dağıtımında veya Python ve Node.js istemlerinde neler yazıldı? | [Unix kabuğu ve REPL geçmişi](shell-history.md) | [PowerShell geçmişi](powershell-history.md), işlem oluşturma olayları, [Prefetch](prefetch.md), `$MFT` ve USN Günlüğü |
 | Bu yürütülebilir dosya çalıştı mı? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), olay günlükleri |
 | Bir kullanıcı Windows 11'de bir programı en son ne zaman başlattı ve program çöktü mü? | [Program Uyumluluk Yardımcısı Günlükleri](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| Her hesapla hangi .NET Framework programları çalıştı ve hangi kitaplıkları yüklediler? | [.NET CLR Kullanım Günlükleri](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), işlem oluşturma olayları, `$MFT` ve USN Günlüğü |
 | Bu dosya hiç var oldu mu? | [Amcache](amcache.md), [$MFT](mft.md) | [USN Günlüğü](usn-journal.md), [$I30](i30.md), [Windows Search Dizini](windows-search.md), ShimCache |
 | Bu bilgisayarda hangi dosyalar, e-postalar ve sayfalar vardı ve bir belgede ne yazıyordu? | [Windows Search Dizini](windows-search.md) | [$MFT](mft.md), [USN Günlüğü](usn-journal.md), [Outlook](outlook.md), [Web Tarayıcıları](browser.md) |
 | Bir dosya ne zaman oluşturuldu, yeniden adlandırıldı veya silindi? | [USN Günlüğü](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender karantinası |

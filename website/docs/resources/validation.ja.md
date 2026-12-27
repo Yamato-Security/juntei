@@ -50,6 +50,10 @@ Juntei 側では、さらに CLI テストを追加しています。これら�
 
 `parse-file pca` はファイルを独自に読み取ります。DFIRArtifactMuseum の Windows 11 22H2 のファイルでは、Andrew Rathbun の [PCAParser](https://github.com/AndrewRathbun/PCAParser) の 231 行すべてがフィールドごとに一致し、plaso のテスト ファイルでは plaso の PCA パーサーが期待する値が得られます。
 
+## .NET CLR 使用状況ログ { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` はログを独自に読み取ります。比較のために Python で別途作成した、Juntei とコードを共有しない読み取り処理 (値は Python の `csv` モジュールで、ランタイムの 3 種類の行の形式は正規表現で読み取ります) は、テスト セットの 31 個のログすべてで、CSV、JSON、JSONL のどの出力でも、すべての列で同じ値を得ます。問題を報告するログも、Juntei が問題を報告するログとちょうど一致します。テストに使ったログは、Windows 11 バージョン 26H2 (ARM64) のラボの VM で `clr.dll` 4.8.10011.0 が書き込んだ 19 個のログと、12 個の合成ログです。前者は、テスト プログラムと Windows PowerShell を、ユーザー、SYSTEM、LocalService、NetworkService として、x64、x86、ARM64 の各ランタイムで実行したときのものです。合成ログは、空のファイル、NUL で埋められたファイル、途中で切れたファイル、パディングのあるファイル、UTF-16 とバイト オーダー マーク付きの UTF-8、LF の改行、UTF-8 ではないバイト、60,000 文字の行、不正な形式の行、異なるアーキテクチャの混在、パッケージ アプリのフォルダーです。VM での実行では、ランタイムがログを書き込む条件も確認しました。書き込みは正常なシャットダウン時だけで、24 時間に多くても 1 回、ファイル全体を置き換え、32 KiB を超えることはなく、このビルドでは `AllowPotentiallyInsecureAutoNgenBehaviors` が設定されている場合に限られます。
+
 ## USN ジャーナル { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の usn クレートは、[Sootmark usn](https://github.com/Sootmark/usn) の保守フォークです。実際のジャーナル 6 つで、Juntei が時刻を考慮して求めた親パスは、独立した別のパーサーがパスを解決できたすべての箇所で、そのパーサーと一致しました。さらに Juntei は、比較対象のパーサーでは未解決のままだった 4,321 レコードも解決しました。カーバーは、880 MB の `$MFT` データでテストしても、誤ったレコードを 1 件も生成しませんでした。

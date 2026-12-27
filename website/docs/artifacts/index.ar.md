@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**272 أثرًا رقميًا ضمن 64 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**273 أثرًا رقميًا ضمن 65 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -16,6 +16,7 @@
 | ما الذي كُتب في Git Bash، أو في توزيعة WSL، أو في موجّهات Python وNode.js؟ | [سجل أوامر صدفات Unix وREPL](shell-history.md) | [سجل PowerShell](powershell-history.md)، أحداث إنشاء العمليات، [Prefetch](prefetch.md)، `$MFT` ودفتر يومية USN |
 | هل شُغّل هذا الملف التنفيذي؟ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)، [SRUM](srum.md)، سجلات الأحداث |
 | متى شغّل المستخدم برنامجًا آخر مرة على Windows 11، وهل تعطّل؟ | [سجلات مساعد توافق البرامج](pca.md) | [Amcache](amcache.md)، [Prefetch](prefetch.md)، [BAM](bam.md) |
+| ما برامج .NET Framework التي عملت بكل حساب، وما المكتبات التي حمّلتها؟ | [سجلات استخدام .NET CLR](clr-usage-logs.md) | [Prefetch](prefetch.md)، [Amcache](amcache.md)، أحداث إنشاء العمليات، `$MFT` ودفتر يومية USN |
 | هل كان هذا الملف موجودًا في أي وقت؟ | [Amcache](amcache.md)، [$MFT](mft.md) | [دفتر يومية USN](usn-journal.md)، [$I30](i30.md)، [فهرس Windows Search](windows-search.md)، ShimCache |
 | ما الملفات ورسائل البريد الإلكتروني والصفحات التي كانت على هذا الكمبيوتر، وماذا جاء في مستند ما؟ | [فهرس Windows Search](windows-search.md) | [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md)، [Outlook](outlook.md)، [متصفحات الويب](browser.md) |
 | متى أُنشئ ملف أو أُعيدت تسميته أو حُذف؟ | [دفتر يومية USN](usn-journal.md) | [$MFT](mft.md)، [$I30](i30.md)، حجر Defender |

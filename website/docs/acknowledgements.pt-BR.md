@@ -96,6 +96,8 @@ cada projeto para conhecer sua licença.
   autoridades de certificação do AD CS; o dissect.database com o pacote **cryptography** do Python foi a leitura
   independente. A pesquisa *Certified Pre-Owned* da SpecterOps descreveu o abuso de modelos de certificado que
   as observações de identidade procuram.
+- A pesquisa de **bohops** sobre a adulteração dos logs de uso do CLR do .NET serviu de referência para saber quando o
+  runtime grava logs de uso e para a configuração `NGenAssemblyUsageLog`.
 - O **CryptnetURLCacheParser** de AbdulRhman Alfaifi e a documentação da Microsoft sobre as estruturas do cache
   de URLs em `wincrypt.h` serviram de referência para o CryptnetUrlCache.
 - O artigo de Andrew Rathbun no AboutDFIR e o **PCAParser** dele, a pesquisa da **Sygnia** e os analisadores de

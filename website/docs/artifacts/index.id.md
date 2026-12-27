@@ -1,6 +1,6 @@
 # Panduan artefak { #artifact-guide }
 
-[**272 artefak dalam 64 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**273 artefak dalam 65 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,
@@ -16,6 +16,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Apa yang diketik di Git Bash, distribusi WSL, atau prompt Python dan Node.js? | [Riwayat shell Unix dan REPL](shell-history.md) | [Riwayat PowerShell](powershell-history.md), peristiwa pembuatan proses, [Prefetch](prefetch.md), `$MFT` dan Jurnal USN |
 | Apakah executable ini berjalan? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), log peristiwa |
 | Kapan pengguna terakhir kali menjalankan sebuah program di Windows 11, dan apakah program itu crash? | [Log Asisten Kompatibilitas Program](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| Program .NET Framework apa yang berjalan sebagai setiap akun, dan pustaka apa yang dimuatnya? | [Log Penggunaan .NET CLR](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), peristiwa pembuatan proses, `$MFT` dan Jurnal USN |
 | Apakah berkas ini pernah ada? | [Amcache](amcache.md), [$MFT](mft.md) | [Jurnal USN](usn-journal.md), [$I30](i30.md), [Indeks Windows Search](windows-search.md), ShimCache |
 | Berkas, e-mail, dan halaman apa saja yang ada di komputer ini, dan apa isi sebuah dokumen? | [Indeks Windows Search](windows-search.md) | [$MFT](mft.md), [Jurnal USN](usn-journal.md), [Outlook](outlook.md), [Browser web](browser.md) |
 | Kapan sebuah berkas dibuat, diubah namanya, atau dihapus? | [Jurnal USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), karantina Defender |

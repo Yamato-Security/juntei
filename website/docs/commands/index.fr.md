@@ -41,6 +41,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 
 | Commande | Artefact d'entrée | Guide détaillé |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [Journaux d'utilisation du CLR .NET](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` et `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Historique des détections Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Journaux de protection Defender](../artifacts/defender-logs.md) |

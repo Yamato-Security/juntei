@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**272 individual artifacts in 64 families**](#individual-artifacts)
+[**273 individual artifacts in 65 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | NTFS `$LogFile` | `parse-ntfs logfile` | Redo/undo metadata, old names and timestamps, writes to the USN Journal | Short circular retention; metadata times are not transaction times; no replay |
 | Prefetch | `parse-file prefetch` | Program execution, run count, recent run times, loaded files | Only a limited run-time history is retained |
 | Program Compatibility Assistant logs (Windows 11) | `parse-file pca` | Each program's last launch, abnormal exits with exit codes, blocked drivers and failed installers, with Amcache program IDs | Only some launches are recorded (not from the command line or scheduled tasks); a launch time is only the last one |
+| .NET CLR usage logs | `parse-file clr-usage-logs` | The names of the .NET Framework programs that ran as each account, with the GAC assemblies and native images they loaded | No times in the file (read its `$MFT` times); written only at a normal exit, at most once a day, and on the tested runtime build only with a registry value set |
 | USN Journal `$J` | `parse-ntfs usn-journal` | Creates, deletes, renames, writes, historical paths | Circular journal; records changes, not file contents |
 | Directory indexes `$I30` | `parse-ntfs i30` | Files in a directory; names, times, and sizes of possible deleted or renamed files left in index slack | Slack is partial and says nothing about when an entry was removed |
 | NTFS boot sector `$Boot` | `parse-ntfs boot` | The volume serial number LNK, Jump Lists and Prefetch record; geometry and `$MFT` location; boot code hash to compare across hosts | Serial numbers can be changed or repeated; a differing boot code is a lead, not proof of a bootkit |
@@ -69,7 +70,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 272 individual artifacts in 64 families { #individual-artifacts }
+## 273 individual artifacts in 65 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

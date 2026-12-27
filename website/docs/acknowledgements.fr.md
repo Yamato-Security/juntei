@@ -89,6 +89,8 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   références pour les bases de données des autorités de certification AD CS ; dissect.database avec le package Python
   **cryptography** a constitué la lecture indépendante. Les travaux *Certified Pre-Owned* de SpecterOps ont décrit
   l'abus de modèles de certificats que recherchent les notes d'identité.
+- Les recherches de **bohops** sur la falsification des journaux d'utilisation du CLR .NET ont servi de référence pour
+  savoir quand le runtime écrit les journaux d'utilisation et pour le paramètre `NGenAssemblyUsageLog`.
 - Le **CryptnetURLCacheParser** d'AbdulRhman Alfaifi et la documentation de Microsoft sur les structures du cache
   d'URL de `wincrypt.h` ont servi de références pour CryptnetUrlCache.
 - L'article d'Andrew Rathbun sur AboutDFIR et son **PCAParser**, les recherches de **Sygnia** et les parseurs PCA

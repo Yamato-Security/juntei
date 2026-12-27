@@ -98,6 +98,10 @@ libyal 獨立的 Prefetch 實作 [libscca](https://github.com/libyal/libscca)
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) 的全部 231 列逐欄位相同；plaso 的測試檔案也產生了
 plaso 的 PCA 剖析器所預期的值。
 
+## .NET CLR 使用記錄檔 { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` 會自行讀取這些記錄檔。為了比較而以 Python 另外撰寫、與 Juntei 不共用任何程式碼的獨立讀取程式（以 Python 的 `csv` 模組讀取值，並以規則運算式讀取執行階段的三種行格式），在測試集全部 31 個記錄檔的每個欄位上，無論是 CSV、JSON 或 JSONL 輸出，都得到相同的值，而且回報問題的記錄檔也與 Juntei 回報問題的記錄檔完全一致。這些記錄檔包括 `clr.dll` 4.8.10011.0 在 Windows 11 版本 26H2（ARM64）實驗室 VM 上寫入的 19 個記錄檔，來自以使用者、SYSTEM、LocalService 與 NetworkService 身分，在 x64、x86 與 ARM64 執行階段中執行的測試程式與 Windows PowerShell；以及 12 個合成記錄檔：空的、填滿 NUL 的、被截斷的、有填補的、UTF-16 與帶位元組順序標記的 UTF-8、LF 換行、不是 UTF-8 的位元組、一行 60,000 個字元、格式錯誤的行、混合的架構，以及封裝應用程式的資料夾。這些 VM 執行也確認了執行階段寫入記錄檔的時機：只在正常關閉時寫入、24 小時內最多一次、會取代整個檔案、絕不超過 32 KiB，而且在該組建上只有設定了 `AllowPotentiallyInsecureAutoNgenBehaviors` 才會寫入。
+
 ## USN 日誌 { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) 的 usn crate 是

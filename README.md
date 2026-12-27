@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **272 individual Windows forensic artifacts in 64 families**.
+Juntei supports **273 individual Windows forensic artifacts in 65 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -94,6 +94,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[Application compatibility](https://yamato-security.github.io/juntei/artifacts/appcompat/)** (`SOFTWARE`, `NTUSER.DAT`) — Compatibility layers, programs the Program Compatibility Assistant saw run, CIT program and module use, and custom shim databases. | Registry | 7 |
 | **[Prefetch](https://yamato-security.github.io/juntei/artifacts/prefetch/)** (`*.pf`) — Program run counts, recent execution times, and referenced files. | File | 1 |
 | **[Program Compatibility Assistant logs](https://yamato-security.github.io/juntei/artifacts/pca/)** (Windows 11 `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt`) — Each program's last launch, and abnormal exits with their exit codes, blocked drivers and failed installers, with Amcache program IDs. | File | 2 |
+| **[.NET CLR usage logs](https://yamato-security.github.io/juntei/artifacts/clr-usage-logs/)** (`CLR_v4.0\UsageLogs\*.log`) — The names of the .NET Framework programs that ran in each profile, with the runtime's architecture and the GAC assemblies and native images they loaded. The logs hold no times. | File | 1 |
 | **[SRUM](https://yamato-security.github.io/juntei/artifacts/srum/)** (`SRUDB.dat`) — Application and user resource usage, including network bytes sent and received. | ESE | 14 |
 | **[UserAssist](https://yamato-security.github.io/juntei/artifacts/userassist/)** (`NTUSER.DAT`) — Programs and shortcuts a user started from Explorer, with run counts, focus time, and last run times. | Registry | 1 |
 | **[FeatureUsage and pins](https://yamato-security.github.io/juntei/artifacts/featureusage/)** (`NTUSER.DAT`) — How often a user switched to, launched, or clicked each application; recent apps and their files; taskbar pins and the Start menu's programs. | Registry | 4 |

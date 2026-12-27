@@ -1,6 +1,6 @@
 # Sumber bukti yang didukung { #supported-evidence }
 
-[**272 artefak dalam 64 kelompok**](#individual-artifacts)
+[**273 artefak dalam 65 kelompok**](#individual-artifacts)
 
 | Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | NTFS `$LogFile` | `parse-ntfs logfile` | Metadata redo/undo, nama dan timestamp lama, penulisan ke Jurnal USN | Retensi sirkular yang singkat; waktu metadata bukan waktu transaksi; tidak ada pemutaran ulang |
 | Prefetch | `parse-file prefetch` | Eksekusi program, jumlah eksekusi, waktu eksekusi terbaru, berkas yang dimuat | Hanya riwayat waktu eksekusi yang terbatas yang disimpan |
 | Log Asisten Kompatibilitas Program (Windows 11) | `parse-file pca` | Peluncuran terakhir setiap program, abnormal exit beserta kode keluarnya, driver yang diblokir, dan installer yang gagal, dengan ID program Amcache | Hanya sebagian peluncuran yang tercatat (tidak dari baris perintah atau scheduled task); waktu peluncuran hanyalah peluncuran terakhir |
+| Log penggunaan .NET CLR | `parse-file clr-usage-logs` | Nama program .NET Framework yang berjalan sebagai setiap akun, beserta assembly GAC dan native image yang dimuatnya | Tidak ada waktu di dalam berkas (baca waktu `$MFT`-nya); hanya ditulis saat keluar secara normal, paling banyak sekali sehari, dan pada build runtime yang diuji hanya jika sebuah nilai registry diatur |
 | Jurnal USN `$J` | `parse-ntfs usn-journal` | Pembuatan, penghapusan, penggantian nama, penulisan, path historis | Jurnal sirkular; mencatat perubahan, bukan konten berkas |
 | Indeks direktori `$I30` | `parse-ntfs i30` | Berkas dalam sebuah direktori; nama, waktu, dan ukuran berkas yang mungkin telah dihapus atau diganti namanya yang tertinggal di slack indeks | Slack bersifat parsial dan tidak menyatakan apa pun tentang kapan sebuah entri dihapus |
 | Sektor boot NTFS `$Boot` | `parse-ntfs boot` | Nomor seri volume yang dicatat oleh LNK, Jump Lists, dan Prefetch; geometri dan lokasi `$MFT`; hash boot code untuk dibandingkan antar-host | Nomor seri dapat diubah atau berulang; boot code yang berbeda adalah petunjuk, bukan bukti adanya bootkit |
@@ -69,7 +70,7 @@
 | Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
-## 272 artefak dalam 64 kelompok { #individual-artifacts }
+## 273 artefak dalam 65 kelompok { #individual-artifacts }
 
 Setiap entri mewakili jenis berkas, artefak registri, atau kumpulan rekaman basis data yang berbeda. BAM dan DAM dihitung terpisah. Versi ESE dan SQLite dari Windows Search masuk satu kelompok. Salinan, rotasi log, berkas pemulihan, citra disk, dan aturan deteksi tidak menambah jumlah artefak.
 
