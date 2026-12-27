@@ -508,6 +508,39 @@ fn csv_json_and_jsonl_hold_the_same_records_and_leave_the_sources_unchanged() {
 }
 
 #[test]
+fn reused_ids_do_not_assign_a_new_user_or_program_to_an_older_usage() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = unpack("synthetic/reused-ids", temp.path());
+    let r = run(&[
+        "parse-sqlite",
+        "capability-access",
+        "-d",
+        arg(&dir),
+        "-t",
+        "jsonl",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let rows = jsonl(&r.stdout);
+    assert_eq!(rows.len(), 2);
+    let live = of(&rows, "NonPackagedUsageHistory", "Live")[0];
+    assert_eq!(live["BinaryPath"], r"C:\Test\Second.exe");
+    assert_eq!(live["Capability"], "location");
+    assert_eq!(live["AppName"], "Second");
+    assert!(live["UserSID"].as_str().unwrap().ends_with("-1002"));
+    assert!(live["Problems"].is_null());
+    let deleted = of(&rows, "NonPackagedUsageHistory", "Deleted")[0];
+    assert_eq!(deleted["ServiceName"], "StableService");
+    assert_eq!(deleted["RowID"], 1);
+    for key in ["Capability", "BinaryPath", "AppName", "UserSID"] {
+        assert!(deleted[key].is_null(), "{key}: {deleted}");
+    }
+    let problems = deleted["Problems"].as_str().unwrap();
+    for key in ["Capability 1", "BinaryFullPath 1", "AppName 1", "UserSid 1"] {
+        assert!(problems.contains(key), "{problems}");
+    }
+}
+
+#[test]
 fn synthetic_databases_cover_packaged_apps_references_and_recovered_rows() {
     let temp = tempfile::tempdir().unwrap();
     let dir = unpack("synthetic/windows11", &temp.path().join("w11"));

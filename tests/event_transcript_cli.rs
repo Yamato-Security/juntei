@@ -550,6 +550,36 @@ fn csv_json_and_jsonl_hold_the_same_records_and_leave_the_sources_unchanged() {
 }
 
 #[test]
+fn reused_ids_do_not_assign_a_new_producer_or_group_to_an_old_event() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = unpack("synthetic/reused-ids", temp.path());
+    let r = records_of(&dir.join("EventTranscript.db"));
+    assert_eq!(r.code, 0, "{}", r.all());
+    let rows = jsonl(&r.stdout);
+    assert_eq!(rows.len(), 2);
+    let live = rows.iter().find(|r| r["Status"] == "Live").unwrap();
+    assert_eq!(live["Producer"], "Second");
+    assert_eq!(
+        live["ProviderGroupGUID"],
+        "00000000-0000-4000-8000-000000000002"
+    );
+    assert!(live["Problems"].is_null());
+    let old = rows.iter().find(|r| r["Status"] == "Deleted").unwrap();
+    assert_eq!(old["EventName"], "First.Event");
+    assert_eq!(old["ProducerID"], 1);
+    assert_eq!(old["ProviderGroupID"], 1);
+    assert!(
+        old["Producer"].is_null() && old["ProviderGroupGUID"].is_null(),
+        "{old}"
+    );
+    let problems = old["Problems"].as_str().unwrap();
+    assert!(
+        problems.contains("producer_id 1") && problems.contains("provider_group_id 1"),
+        "{problems}"
+    );
+}
+
+#[test]
 fn synthetic_events_cover_lookups_unusual_values_and_recovered_rows() {
     let temp = tempfile::tempdir().unwrap();
     let dir = unpack("synthetic/windows11", temp.path());

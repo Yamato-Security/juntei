@@ -8,6 +8,7 @@ Kept gzipped; the tests decompress them.
 | `vm/` | A lab VM, rebuilt by `make_fixtures.py` from `vm-rows.json` | Windows 11 build 26300, December 2026, `user_version` 12 (`producers.producer_id_name`). 6 of the 22 events the VM wrote, with identifiers replaced (see below). The first 3 are in the database file, the other 3 only in its `-wal` file. |
 | `synthetic/windows11/` | `make_fixtures.py` | Invented events in the VM's table definitions: a system event whose friendly binary name ends in a NUL, two tags (and a duplicate tag row) with a Japanese tag name beside the English one, a category, Microsoft Edge's producer (1000) and provider group, a producer, provider group and tag ID that point nowhere, a value in `extra1`, a payload that is no JSON, one that is a JSON array, a timestamp 0 and one that is text, a payload over 1 MiB. Two events deleted before the last checkpoint (free space of the database file only); in the `-wal` file only, one event and one deleted again; one event copied after a cache spill and before its transaction was rolled back (uncommitted frames). |
 | `synthetic/events-only/` | `make_fixtures.py` | `user_version` 11's events table alone: no producers, provider groups or tags, no `-wal` file. |
+| `synthetic/reused-ids/` | `make_fixtures.py` | A deleted event and a live event have the same producer and group IDs with different names and GUIDs in the WAL. |
 | `synthetic/not-transcript/` | `make_fixtures.py` | Another program's SQLite database named `EventTranscript.db`. |
 
 `make_fixtures.py` writes `vm/` and `synthetic/` with Python's `sqlite3` module
@@ -78,6 +79,8 @@ da8e88ee884da96ef23d6eb676fb1e5782f7387e15d543cd40eae9d026fccb82  synthetic/wind
 d05852a865fd7c33d0f3704d49292e259a21b27c161e803e6c259b0e8b7ef835  synthetic/windows11/EventTranscript.db-wal
 31e1cd372f646eddbdc3b51f741f79e2940e04dc65c440db30b9f178579eae80  synthetic/events-only/EventTranscript.db
 ef20ecb1b8804a1fac81e219d99fd8f2ed78fe6e107f3d4bb62e181224a2b53c  synthetic/not-transcript/EventTranscript.db
+c9db02d7479de4b37786ddca203a55e0202d007eee85f0df498183cd19f885f5  synthetic/reused-ids/EventTranscript.db
+d80f47966f03934216abac66ecd345f96646365e897f94e2b09f1ebebaa33ed2  synthetic/reused-ids/EventTranscript.db-wal
 ```
 
 ## Independent readings

@@ -248,6 +248,42 @@ pub(crate) fn assign_by_page(
     record
 }
 
+/// Check whether a lookup number has conflicting text in another database state.
+/// A previous value does not say *which* event used it. Only use identifiable
+/// cells on the lookup table's own pages, never a guessed row on a free page.
+pub(crate) fn conflicting_lookup_id(
+    db: &Database<'_>,
+    owners: &HashMap<u32, String>,
+    record: &RecoveredRecord,
+    key: &str,
+    names: &[&str],
+    current: &HashMap<i64, String>,
+) -> Option<i64> {
+    let name = record.table.as_deref()?;
+    if !matches!(
+        record.evidence,
+        browser_sqlite::Evidence::CellPointer | browser_sqlite::Evidence::Cell
+    ) || owners.get(&record.page)?.as_str() != name
+        || matches!(record.area, browser_sqlite::Area::FreePage)
+    {
+        return None;
+    }
+    let table = db.table(name)?;
+    let get = |column: &str| {
+        let index = table
+            .columns
+            .iter()
+            .position(|c| c.name.eq_ignore_ascii_case(column))?;
+        record.values.get(index)?.as_ref()
+    };
+    let id = get(key)?.as_integer()?;
+    let live = current.get(&id)?;
+    let old = names
+        .iter()
+        .find_map(|column| get(column)?.as_text().filter(|s| !s.is_empty()))?;
+    (!live.eq_ignore_ascii_case(old)).then_some(id)
+}
+
 /// A recovered record's values, NULL where they were lost.
 pub(crate) fn recovered_values(record: &RecoveredRecord) -> Vec<Value> {
     record

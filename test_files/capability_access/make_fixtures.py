@@ -327,6 +327,29 @@ def windows11_1537(work, out):
     gz(db, out / "synthetic" / "windows11-1537" / "CapabilityAccessManager.db.gz")
 
 
+def reused_ids(work, out):
+    """A deleted usage and a live one reference the same numbers in different dictionaries."""
+    db = work / "reuse" / "CapabilityAccessManager.db"
+    con = create(db, USAGE_SCHEMA, 1538)
+    strings(con, "ServiceNames", [(1, "StableService")])
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+    for n, (app, capability) in enumerate([("First", "microphone"), ("Second", "location")], 1):
+        con.execute("BEGIN")
+        if n == 2:
+            for table in ["NonPackagedUsageHistory", "AppNames", "BinaryFullPaths", "Capabilities", "Users"]:
+                con.execute(f"DELETE FROM {table}")
+            con.commit()
+            con.execute("BEGIN")
+        strings(con, "AppNames", [(1, app)])
+        strings(con, "BinaryFullPaths", [(1, f"C:\\Test\\{app}.exe")])
+        strings(con, "Users", [(1, USER[:-1] + str(n))])
+        strings(con, "Capabilities", [(1, capability)])
+        usage(con, n, T0 + n * MINUTE, T0 + n * MINUTE + 10, 1, 1, 1, 1, service=1)
+        con.commit()
+    snapshot(db, out / "synthetic" / "reused-ids")
+    con.close()
+
+
 def foreign(work, out):
     """`synthetic/not-cam/`: another program's SQLite database under the same name."""
     db = work / "other" / "CapabilityAccessManager.db"
@@ -345,6 +368,7 @@ def main():
         vm(work, out)
         windows11(work, out)
         windows11_1537(work, out)
+        reused_ids(work, out)
         foreign(work, out)
 
 

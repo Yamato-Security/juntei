@@ -165,6 +165,9 @@ struct Lookups {
     producers: HashMap<i64, String>,
     /// `provider_groups`: the group's GUID by its ID
     groups: HashMap<i64, String>,
+    /// Which IDs would assign a current name or GUID to an unrelated older event.
+    reused_producers: HashSet<i64>,
+    reused_groups: HashSet<i64>,
     /// Tag names by event name hash
     tags: HashMap<i64, Vec<String>>,
     /// Category names by event name hash
@@ -437,7 +440,7 @@ fn parse(
                 .push(format!("{EVENTS} has no {name} column"));
         }
     }
-    let lookups = Lookups::read(db, &mut parsed.problems);
+    let mut lookups = Lookups::read(db, &mut parsed.problems);
     let write = |records: &mut Option<Records>, stats: &mut Stats, record: Record| {
         stats.record(&record);
         match records {
@@ -500,13 +503,38 @@ fn parse(
             .map(|problem| format!("recovery: {problem}")),
     );
     let owners = sq::page_owners(db);
-    let found: Vec<RecoveredRecord> = recovered
-        .records
-        .iter()
-        .chain(&recovered.older_versions)
-        .map(|record| sq::assign_by_page(record, &owners))
-        .filter(|record| record.table.as_deref() == Some(table.name.as_str()))
-        .collect();
+    let mut found = Vec::new();
+    for row in recovered.records.iter().chain(&recovered.older_versions) {
+        let record = sq::assign_by_page(row, &owners);
+        let Some(name) = record.table.as_deref() else {
+            continue;
+        };
+        if name == table.name {
+            found.push(record);
+        } else if name.eq_ignore_ascii_case("producers")
+            && let Some(id) = sq::conflicting_lookup_id(
+                db,
+                &owners,
+                &record,
+                "producer_id",
+                &["producer_id_text", "producer_id_name"],
+                &lookups.producers,
+            )
+        {
+            lookups.reused_producers.insert(id);
+        } else if name.eq_ignore_ascii_case("provider_groups")
+            && let Some(id) = sq::conflicting_lookup_id(
+                db,
+                &owners,
+                &record,
+                "group_id",
+                &["group_guid"],
+                &lookups.groups,
+            )
+        {
+            lookups.reused_groups.insert(id);
+        }
+    }
     let mut fragments = 0usize;
     for (found, values) in recovered_rows(&columns, found.iter(), &live) {
         if capped {
@@ -731,6 +759,12 @@ fn build(
     let hash = get("full_event_name_hash").as_integer();
     let producer_id = get("producer_id").as_integer();
     let producer = producer_id.and_then(|id| {
+        if state != RowState::Live && lookups.reused_producers.contains(&id) {
+            problems.push(format!(
+                "producer_id {id} has conflicting names in producers"
+            ));
+            return None;
+        }
         let name = lookups.producers.get(&id).cloned();
         if name.is_none() && lookups.has_producers {
             problems.push(format!("producer_id {id} is not in producers"));
@@ -739,6 +773,12 @@ fn build(
     });
     let group_id = get("provider_group_id").as_integer();
     let group = group_id.and_then(|id| {
+        if state != RowState::Live && lookups.reused_groups.contains(&id) {
+            problems.push(format!(
+                "provider_group_id {id} has conflicting GUIDs in provider_groups"
+            ));
+            return None;
+        }
         let guid = lookups.groups.get(&id).cloned();
         if guid.is_none() && lookups.has_groups {
             problems.push(format!("provider_group_id {id} is not in provider_groups"));

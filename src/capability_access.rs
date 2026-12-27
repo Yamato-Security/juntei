@@ -367,6 +367,7 @@ struct Parsed {
 #[derive(Default)]
 struct Lookups {
     tables: HashMap<&'static str, HashMap<i64, String>>,
+    reused: HashSet<(&'static str, i64)>,
 }
 
 impl Lookups {
@@ -411,7 +412,13 @@ impl Lookups {
 
     /// The text a reference column stands for: nothing for 0 or NULL (none). A column holding
     /// text holds the value itself (the consent tables).
-    fn resolve(&self, column: &str, value: &Value, problems: &mut Vec<String>) -> Option<String> {
+    fn resolve(
+        &self,
+        column: &str,
+        value: &Value,
+        state: RowState,
+        problems: &mut Vec<String>,
+    ) -> Option<String> {
         match value {
             Value::Null | Value::Integer(0) => None,
             Value::Text(text) if text.is_empty() => None,
@@ -421,6 +428,10 @@ impl Lookups {
                     .iter()
                     .find(|(name, _)| name.eq_ignore_ascii_case(column))
                     .map_or("lookup", |(_, lookup)| *lookup);
+                if state != RowState::Live && self.reused.contains(&(lookup, *id)) {
+                    problems.push(format!("{column} {id} has conflicting values in {lookup}"));
+                    return None;
+                }
                 match self.tables.get(lookup) {
                     Some(map) => {
                         let text = map.get(id).cloned();
@@ -592,7 +603,7 @@ fn parse(
             }
         }
     }
-    let lookups = Lookups::read(db, &mut parsed.problems);
+    let mut lookups = Lookups::read(db, &mut parsed.problems);
     let recovered = db.recover();
     parsed.problems.extend(
         recovered
@@ -607,6 +618,18 @@ fn parse(
         .chain(&recovered.older_versions)
         .map(|record| sq::assign_by_page(record, &owners))
         .collect();
+    for record in &recovered {
+        if let Some(name) = record.table.as_deref()
+            && let Some((&lookup, current)) = lookups
+                .tables
+                .iter()
+                .find(|(table, _)| table.eq_ignore_ascii_case(name))
+            && let Some(id) =
+                sq::conflicting_lookup_id(db, &owners, record, "ID", &["StringValue"], current)
+        {
+            lookups.reused.insert((lookup, id));
+        }
+    }
     let write = |records: &mut Option<Records>, stats: &mut Stats, record: Record| {
         stats.record(&record);
         match records {
@@ -831,7 +854,7 @@ fn build(
     };
     let resolve = |name: &str, problems: &mut Vec<String>| {
         if columns.has(name) {
-            lookups.resolve(name, get(name), problems)
+            lookups.resolve(name, get(name), state, problems)
         } else {
             None
         }
@@ -1381,28 +1404,53 @@ mod tests {
         );
         let mut problems = Vec::new();
         assert_eq!(
-            lookups.resolve("Capability", &Value::Integer(1), &mut problems),
+            lookups.resolve(
+                "Capability",
+                &Value::Integer(1),
+                RowState::Live,
+                &mut problems
+            ),
             Some("microphone".into())
         );
         assert_eq!(
-            lookups.resolve("Capability", &Value::Integer(0), &mut problems),
+            lookups.resolve(
+                "Capability",
+                &Value::Integer(0),
+                RowState::Live,
+                &mut problems
+            ),
             None
         );
         assert_eq!(
-            lookups.resolve("Capability", &Value::Text("webcam".into()), &mut problems),
+            lookups.resolve(
+                "Capability",
+                &Value::Text("webcam".into()),
+                RowState::Live,
+                &mut problems
+            ),
             Some("webcam".into())
         );
         assert!(problems.is_empty());
         assert_eq!(
-            lookups.resolve("Capability", &Value::Integer(9), &mut problems),
+            lookups.resolve(
+                "Capability",
+                &Value::Integer(9),
+                RowState::Live,
+                &mut problems
+            ),
             None
         );
         assert_eq!(
-            lookups.resolve("UserSid", &Value::Integer(2), &mut problems),
+            lookups.resolve("UserSid", &Value::Integer(2), RowState::Live, &mut problems),
             None
         );
         assert_eq!(
-            lookups.resolve("Capability", &Value::Real(1.5), &mut problems),
+            lookups.resolve(
+                "Capability",
+                &Value::Real(1.5),
+                RowState::Live,
+                &mut problems
+            ),
             Some("1.5".into())
         );
         assert_eq!(problems.len(), 3, "{problems:?}");

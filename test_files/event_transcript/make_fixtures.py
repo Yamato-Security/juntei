@@ -179,6 +179,27 @@ def events_only(work, out, data):
     gz(db, out / "synthetic" / "events-only" / "EventTranscript.db.gz")
 
 
+def reused_ids(work, out, data):
+    """The same producer and group numbers name different sources in successive commits."""
+    db = work / "reuse" / "EventTranscript.db"
+    con = create(db, data["schema"], 12)
+    con.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+    for n, name in enumerate(["First", "Second"], 1):
+        con.execute("BEGIN")
+        if n == 2:
+            for table in ["events_persisted", "producers", "provider_groups"]:
+                con.execute(f"DELETE FROM {table}")
+            con.commit()
+            con.execute("BEGIN")
+        con.execute("INSERT INTO producers VALUES (1, ?)", (name,))
+        con.execute("INSERT INTO provider_groups VALUES (1, ?)",
+                    (f"00000000-0000-4000-8000-00000000000{n}",))
+        insert(con, event(n, name + ".Event", n))
+        con.commit()
+    snapshot(db, out / "synthetic" / "reused-ids")
+    con.close()
+
+
 def foreign(work, out):
     """`synthetic/not-transcript/`: another program's SQLite database under the same name."""
     db = work / "other" / "EventTranscript.db"
@@ -198,6 +219,7 @@ def main():
         vm(work, out, data)
         windows11(work, out, data)
         events_only(work, out, data)
+        reused_ids(work, out, data)
         foreign(work, out)
 
 

@@ -48,6 +48,7 @@ Invented values in the same table definitions.
 | --- | --- |
 | `synthetic/windows11/` | Every table and lookup table. Packaged uses (Camera with the webcam, Sound Recorder with the microphone for half a second), a desktop program's microphone and webcam uses with its `FileID`, `ProgramID`, `AccessGUID`, `Label` 2 and `Context` 1, a use with `AccessBlocked` 1 and only a stop time, a service's use as SYSTEM with its `ServiceName`, an identity row and both prompt tables. Two uses deleted before the last checkpoint (in free space of the database file only), and in the `-wal` file only: a second user's use, a use whose capability and app name are not in their lookup tables with its stop before its start, one deleted again, and one whose start time is text. A packaged use copied after a cache spill and before its transaction was rolled back (uncommitted frames). `CapabilityConsentStorage.db` has every consent table, a setting value 0 and no `-wal` file. |
 | `synthetic/windows11-1537/` | The older table definitions (`user_version` 1537): no `Context` columns, no `BinaryName` column, no `PackagedGlobalPromptHistory` or `BinaryNames` table. |
+| `synthetic/reused-ids/` | A microphone use is deleted, then another user and app use location with the same lookup numbers. Only the service name stays the same. |
 | `synthetic/not-cam/` | Another program's SQLite database named `CapabilityAccessManager.db`. |
 
 SHA-256 of the uncompressed files:
@@ -62,6 +63,8 @@ de2cd67a3bb3fbb677981952d7ea04ce6aba3d0ec585ae2266ce6d6c4b90913b  synthetic/wind
 c9905d54895448555c6be486e0a739f01721e50dfb907e6a8ef4d7e468e7181a  synthetic/windows11/CapabilityConsentStorage.db
 5b7d12236a0f4a68a79ef5cb42aa3a4f5e5cd5dcb89cb151a9d9363bab2f5a66  synthetic/windows11-1537/CapabilityAccessManager.db
 b8397440d5382818d376c57dea7cc59a414320fd2c6d1472fc8808ea74857ebc  synthetic/not-cam/CapabilityAccessManager.db
+7c7017dc2999e0fb70a708710b7a32e92d8fe1c97ddec3781272bb8ac67e9a2c  synthetic/reused-ids/CapabilityAccessManager.db
+9781d44184faf691b3c40a3a2917f5315f05db7c3b1c3a1d380154fb4476b28c  synthetic/reused-ids/CapabilityAccessManager.db-wal
 ```
 
 ## Independent readings
