@@ -20,6 +20,7 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
 | Internet Explorer dan Edge lama (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Indeks Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 hingga 11 21H2; `Windows.db` dan `Windows-gather.db` sejak 22H2) |
 | Linimasa Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` beserta berkas `-wal` dan `-shm`-nya |
+| Notifikasi Windows | `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db` beserta berkas `-wal` dan `-shm`-nya |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` sebelum Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, dan berkas `.msg` di mana pun berkas itu disimpan |
 | Browser web | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\`, dan folder profil browser lainnya |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` dan lokasi pengguna/sistem lainnya |
@@ -57,6 +58,9 @@ Secara default, Juntei mencoba memutar ulang log transaksi basis data ESE di baw
 - Kumpulkan `ActivitiesCache.db` beserta berkas `ActivitiesCache.db-wal` di sampingnya. Layanan menyimpan
   aktivitas terbaru di berkas `-wal`, dan di Windows 11 setiap tabel dapat berada di sana sementara berkas
   database-nya hanya berupa satu halaman kosong.
+- Kumpulkan `wpndatabase.db` beserta berkas `wpndatabase.db-wal` di sampingnya: notifikasi terbaru, serta versi
+  halaman lama yang menjadi sumber pemulihan notifikasi terhapus, tetap berada di berkas `-wal` sampai SQLite
+  menyalin log ke dalam database, yang secara bawaan terjadi setelah log berisi sekitar 1.000 halaman.
 - Kumpulkan seluruh folder `WebCache`: Windows terus membuka `WebCacheV01.dat` selama pengguna masuk (log on),
   dan perubahan terbarunya hanya ada di log transaksi `V01*.log`, yang diputar ulang Juntei di memori.
 - Kumpulkan seluruh folder `Applications\Windows` milik Windows Search dari image, volume shadow copy,

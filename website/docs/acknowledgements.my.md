@@ -87,6 +87,11 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
 - **Plaso** ၏ EventTranscript parser နှင့် ၎င်း၏ test database တို့သည် diagnostic ဒေတာ (`EventTranscript.db`)
   အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ Plaso ၏ test database ကို Juntei ၏ test များတွင် ထည့်သွင်းထားပါသည်။
+- **Plaso** ၏ `windows_push_notification` parser နှင့် Velocidex ၏ **SQLiteHunter** notification service
+  definition တို့သည် **Velociraptor** အတွက် Zane Gittins ရေးသားသော `Windows.Forensics.NotificationsDatabase`
+  artifact နှင့်အတူ Windows အသိပေးချက် database အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပြီး toast၊ tile နှင့် badge
+  schema များအကြောင်း Microsoft ၏ documentation ကိုလည်း ကိုးကားခဲ့ပါသည်။ Plaso ၏ test database သည် Juntei ၏ test
+  များထဲတွင် ပါဝင်ပါသည်။
 - Fox-IT ၏ **dissect.database** သည် `ntds.dit` ရှိ Active Directory account များအတွက် သီးခြားလွတ်လပ်သော
   ဖတ်ရှုမှု ဖြစ်ခဲ့ပြီး Fortra ၏ **impacket** ESE reader သည် `link_table` ၏ ဒုတိယ ဖတ်ရှုမှု ဖြစ်ခဲ့ပါသည်။
   dissect.database ၏ test များက GOAD lab domain controller နှင့် AD LDS database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
@@ -96,6 +101,8 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   ဖြစ်ခဲ့ပြီး Python ၏ **cryptography** package နှင့်အတူ dissect.database သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှု
   ဖြစ်ခဲ့ပါသည်။ SpecterOps ၏ *Certified Pre-Owned* သုတေသနက identity မှတ်ချက်များ ရှာဖွေသော certificate template
   အလွဲသုံးစားမှုကို ဖော်ပြခဲ့ပါသည်။
+- .NET CLR အသုံးပြုမှု မှတ်တမ်းများကို လိမ်လည်ပြင်ဆင်ခြင်းဆိုင်ရာ **bohops** ၏ သုတေသနသည် runtime က အသုံးပြုမှု မှတ်တမ်းများကို
+  မည်သည့်အခါ ရေးသည်နှင့် `NGenAssemblyUsageLog` setting အတွက် ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။
 - AbdulRhman Alfaifi ၏ **CryptnetURLCacheParser** နှင့် `wincrypt.h` URL cache structure များအကြောင်း Microsoft ၏
   စာတမ်းတို့သည် CryptnetUrlCache အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
 - AboutDFIR ပေါ်ရှိ Andrew Rathbun ၏ write-up နှင့် ၎င်း၏ **PCAParser**၊ **Sygnia** ၏ သုတေသနနှင့် **Plaso** ၏ PCA
@@ -108,6 +115,7 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
 - **Plaso** ၏ Windows Firewall parser နှင့် ၎င်း၏ test log တို့သည် log ၏ field များအကြောင်း Microsoft ၏ စာတမ်းနှင့်အတူ
   Windows Firewall log များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ plaso ၏ test log သည် Juntei ၏ စမ်းသပ်မှုများတွင် ပါဝင်ပါသည်။
+- ogmini ၏ **Notepad-State-Library** (MIT) နှင့် blog post များသည် AbdulRhman Alfaifi ၏ ဆောင်းပါး *Exploring Windows Artifacts: Notepad Files*၊ သူ၏ **notepad_parser** (MIT သို့မဟုတ် Apache-2.0) နှင့် **Velociraptor** ၏ `Windows.Forensics.NotepadParser` artifact တို့နှင့်အတူ Windows 11 Notepad ၏ tab နှင့် window ဖိုင်များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ Notepad-State-Library နှင့် notepad_parser ၏ အများသုံး test ဖိုင်များသည် Juntei ၏ စမ်းသပ်မှုများတွင် ပါဝင်ပြီး notepad_parser သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှု ဖြစ်ခဲ့ပါသည်။
 - Microsoft ၏ Task Scheduler schema သည် scheduled task ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး DFIR Artifact
   Museum က Windows 10 နှင့် Windows Server 2022 မှ အများသုံး task ဖိုင်များကို ပံ့ပိုးပေးခဲ့ပါသည်။ Microsoft ၏
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
@@ -135,6 +143,13 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   **Velociraptor** ၏ RDPCache artifact နှင့် **dissect.target** ၏ RDP cache plugin တို့သည် RDP bitmap cache
   များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပြီး **FreeRDP** ၏ persistent bitmap cache နှင့် interleaved RLE decoder
   တို့ကိုလည်း ကိုးကားခဲ့ပါသည်။
+- Windows Explorer thumbnail cache format အကြောင်း Joachim Metz ၏ **libwtcdb** စာတမ်း၊ Eric Kutcher ၏
+  **Thumbcache Viewer** နှင့် Fox-IT ၏ **dissect.thumbcache** တို့သည် thumbnail cache များအတွက် ကိုးကားချက်များ
+  ဖြစ်ခဲ့ပြီး dissect.thumbcache သည် လွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုလည်း ဖြစ်ခဲ့ပါသည်။ Yogesh Khatri ၏ သုတေသနကို ၎င်း၏
+  **Velociraptor** ThumbCache artifact တွင် ထုတ်ပြန်ထားပြီး ကွန်ပျူတာ၏ ကိုယ်ပိုင် disk များ ပြင်ပရှိ ဖိုင်များ၏
+  identifier များကို ဖော်ပြခဲ့ပါသည်။ DFIR Artifact Museum က အများသုံး Windows 10 နှင့် 11 cache များကို
+  ပံ့ပိုးပေးခဲ့ပြီး dfirlabs ၏ Greendale specimens က Windows 7 cache များကို ၎င်းတို့၏ Windows Search အညွှန်းနှင့်အတူ
+  ပံ့ပိုးပေးခဲ့ပါသည်။
 
 ## Spec များနှင့် သုတေသန { #specifications-and-research }
 

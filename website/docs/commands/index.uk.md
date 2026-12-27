@@ -41,6 +41,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | Команда | Вхідний артефакт | Докладний посібник |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [Журнали використання .NET CLR](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` і `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Історія виявлень Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Журнали захисту Defender](../artifacts/defender-logs.md) |
@@ -50,6 +51,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file iis` | IIS W3C / HTTPERR | [Журнали IIS W3C та HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Ярлики LNK](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | Файли `TabState` і `WindowState` Блокнота | [Вкладки Блокнота](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [Історія PowerShell](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [Транскрипти PowerShell](../artifacts/powershell-transcripts.md) |
@@ -60,6 +62,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, журнали RustDesk, `log.txt` Atera, `user.config` ScreenConnect | [Журнали інструментів віддаленого доступу](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, експортований XML завдань | [Файли запланованих завдань](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Історія оболонок Unix і REPL](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Кеш ескізів](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` і їхні ротовані або стиснені gzip копії | [Журнали доступу вебсерверів](../artifacts/web-access-logs.md) |
 
 ## [Команди NTFS](filesystem.md) { #ntfs-commands }
@@ -111,6 +114,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | Команда | Вхідний артефакт | Докладний посібник |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (разом із файлом `-wal`) | [Часова шкала Windows](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (разом із файлом `-wal`) | [Сповіщення Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Веб-браузери](../artifacts/browser.md) |
 | `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (разом із їхніми файлами `-wal`) | [Capability Access Manager](../artifacts/capability-access.md) |
 | `parse-sqlite event-transcript` | `EventTranscript.db` (разом із файлом `-wal`) | [Діагностичні дані](../artifacts/event-transcript.md) |

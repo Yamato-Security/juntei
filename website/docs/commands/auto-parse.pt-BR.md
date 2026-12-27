@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 Com `--image-layout auto`, um volume com `Windows` na raiz e sem marcadores de coleta é tratado como um disco para a recuperação de índices de diretório. Use `--image-layout collection` para uma coleta lógica, especialmente se ela tiver sido achatada na raiz do volume. Essa opção lê apenas índices exportados. Use `--image-layout disk` para recuperar explicitamente os índices nativos. As fontes nativas terminam em `:$INDEX_ALLOCATION:$I30`.
 
-O Juntei copia os arquivos necessários à análise dos volumes NTFS da imagem para uma área de trabalho privada. Alguns exemplos são as seções do Registro, os metadados NTFS, os bancos de dados, os logs do IIS e de outros servidores Web, os logs do Firewall do Windows, as transcrições do PowerShell, os históricos do shell e as tarefas agendadas. Para os bancos de dados ESE, o Juntei também copia os logs de transações e os arquivos de ponto de verificação da mesma pasta para a [Reprodução de logs do ESE](ese-recover.md). Em geral, os demais arquivos comuns são representados por arquivos vazios com a hora de modificação original. Se o `persistence-hunter` precisar do conteúdo de um arquivo, como um programa de inicialização automática, ele o lê diretamente da imagem.
+O Juntei copia os arquivos necessários à análise dos volumes NTFS da imagem para uma área de trabalho privada. Alguns exemplos são as seções do Registro, os metadados NTFS, os bancos de dados, os logs do IIS e de outros servidores Web, os logs do Firewall do Windows, as transcrições do PowerShell, os históricos do shell, os caches de miniaturas e as tarefas agendadas. Para os bancos de dados ESE, o Juntei também copia os logs de transações e os arquivos de ponto de verificação da mesma pasta para a [Reprodução de logs do ESE](ese-recover.md). Em geral, os demais arquivos comuns são representados por arquivos vazios com a hora de modificação original. Se o `persistence-hunter` precisar do conteúdo de um arquivo, como um programa de inicialização automática, ele o lê diretamente da imagem.
 
 **Reserve espaço para os arquivos copiados**, além dos resultados. Regiões nulas são gravadas como lacunas quando permitido. Nomes, estrutura, hard links e horários de modificação são preservados. Os horários de modificação de origem do histórico do PowerShell e os horários de criação, modificação e acesso de origem de LNK e Jump Lists vêm de um snapshot dos metadados NTFS originais, nunca dos arquivos temporários. O término normal, mesmo com erros de parser, remove as cópias; uma interrupção forçada pode deixá-las. A origem permanece somente leitura; logs VHDX pendentes são aplicados apenas na memória.
 
@@ -162,7 +162,7 @@ A configuração de fuso horário dos sistemas coletados está disponível nos r
 
 ## Analisadores que ele executa { #parsers-it-runs }
 
-[**277 artefatos individuais em 66 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**286 artefatos individuais em 70 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 A falha de um analisador não interrompe os outros. O `auto-parse` executa estas tarefas para cada computador
 descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise manual, como
@@ -192,6 +192,8 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
   solicitações e configurações de privacidade
 - [Dados de diagnóstico](../artifacts/event-transcript.md) (`EventTranscript.db`): os eventos que o Windows
   guardou para o Visualizador de Dados de Diagnóstico
+- Notificações do Windows (`wpndatabase.db`): toasts, blocos, selos e notificações brutas com seu texto, os
+  aplicativos registrados para notificações, os canais push e as notificações excluídas recuperadas
 - Histórico, downloads, cookies e histórico de formulários de navegadores web (navegadores baseados no Chromium e no Firefox)
 - WebCache do Internet Explorer e do Edge legado: histórico, downloads, cookies e entradas do cache
 - Trabalhos do BITS (`qmgr.db`): cada download e upload na fila, com URL, caminho local, proprietário, estado,
@@ -200,7 +202,11 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - Arquivos PST, OST, MSG e OFT do Outlook: pastas, itens, destinatários, anexos, contatos, itens de calendário e tarefas
 - Atalhos LNK
 - Jump Lists
+- [Abas do Bloco de Notas](../artifacts/notepad-tabs.md): as abas do Bloco de Notas do Windows 11 com seus arquivos,
+  configurações e texto (edições não salvas reaplicadas) e a ordem das abas das suas janelas
 - Lixeira: caminhos originais, tamanhos, horários de exclusão e usuários dos itens excluídos
+- [Caches de miniaturas](../artifacts/thumbcache.md): cada miniatura que o Explorer guardou em cache, com o ID de
+  cache, o tipo de imagem, o tamanho e o SHA-256 (as imagens não são salvas)
 - Arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`): as ações, a conta, os gatilhos,
   as configurações e os detalhes de registro de cada tarefa, e a última execução de um arquivo `.job`
 - Caches de bitmaps do RDP: os blocos das telas remotas que um usuário viu, com uma imagem de colagem de cada
@@ -222,6 +228,7 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas
 - nomes e horários dos segredos LSA, e logons de domínio em cache em uso (nada é descriptografado)
 - [Logs do Assistente de Compatibilidade de Programas](../artifacts/pca.md)
+- [Logs de uso do CLR do .NET](../artifacts/clr-usage-logs.md)
 - [Histórico do PowerShell](../artifacts/powershell-history.md), [Transcrições do PowerShell](../artifacts/powershell-transcripts.md), [Histórico de shells Unix e REPLs](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Logs do Firewall do Windows](../artifacts/firewall.md)
@@ -288,6 +295,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -306,6 +315,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -325,6 +336,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -406,6 +419,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -454,15 +469,15 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `Applications` | Histórico de aplicativos (vestígios de ferramentas de terceiros) |
 | `Applications` | Programas instalados |
 | `BrowserActivity` | Histórico, downloads, cookies e histórico de formulários de navegadores web, com as entradas excluídas recuperadas; WebCache do Internet Explorer e do Edge legado |
-| `Communication` | Arquivos PST, OST, MSG e OFT do Outlook: pastas, itens, destinatários, anexos, contatos, itens de calendário e tarefas |
+| `Communication` | Arquivos PST, OST, MSG e OFT do Outlook: pastas, itens, destinatários, anexos, contatos, itens de calendário e tarefas; notificações do Windows (`wpndatabase.db`) |
 | `ExternalDevices` | Dispositivos e volumes USB |
-| `FileAndFolderOpening` | Jump Lists, atalhos LNK, Microsoft Office, listas MRU, caixas de diálogo Abrir e Salvar como, RecentDocs, ShellBags |
-| `FileExistence` | Amcache, Lixeira, ShimCache, índice do Windows Search |
+| `FileAndFolderOpening` | Jump Lists, atalhos LNK, Microsoft Office, listas MRU, abas do Bloco de Notas, caixas de diálogo Abrir e Salvar como, RecentDocs, ShellBags |
+| `FileExistence` | Amcache, Lixeira, ShimCache, caches de miniaturas, índice do Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diário USN |
 | `NetworkActivity` | Trabalhos do BITS (downloads e uploads na fila); cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); logs do Firewall do Windows (conexões permitidas e pacotes descartados); solicitações do IIS e, com `--sigma`, seus alertas Sigma; perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM; logs de acesso do Apache, do Nginx e do Tomcat com seus alertas Sigma |
 | `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor); Política de Grupo do `ntds.dit` e do SYSVOL de um controlador de domínio; contas, computadores e grupos do Active Directory do `ntds.dit` |
 | `Persistence` | Constatações do Persistence Hunter, configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, Capability Access Manager (usos da câmera, do microfone e da localização), FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
+| `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, Capability Access Manager (usos da câmera, do microfone e da localização), logs de uso do CLR do .NET, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
 | `Registry` | Chaves e valores gerais dos hives, incluindo registros recuperados |
 | `SecurityProducts` | Histórico de detecções do Defender; metadados da quarentena do Defender e conteúdo extraído opcional; configurações de segurança (Defender, UAC, proteção de credenciais, RDP, firewall, registro em log) |
 | `ShellHistory` | Histórico de comandos do PowerShell PSReadLine; o horário de modificação do arquivo é metadado, sem horários de execução dos comandos; os históricos dos shells Unix (Git Bash e WSL) e dos prompts do Python e do Node.js |
@@ -483,9 +498,11 @@ Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -494,7 +511,7 @@ Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `CapabilityAccess.csv` e `EventTranscript.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` e `EventTranscript.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` e `Registry-SystemInfo.csv`.
 As chaves e valores gerais dos hives ficam em `Registry-Dump.csv`. As tabelas do Amcache são
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
@@ -526,7 +543,9 @@ legado também ficam lá: `WebCache-History.csv`, `WebCache-Downloads.csv`,
 As tabelas do Outlook ficam em `Communication`: `Outlook-Files.csv`, `Outlook-Folders.csv`,
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv` e `Outlook-Tasks.csv`, com `Outlook-logs.txt`; consulte
-[Outlook](../artifacts/outlook.md#automatic-parsing).
+[Outlook](../artifacts/outlook.md#automatic-parsing). As notificações do Windows ficam em
+`Communication/Notifications.csv`, com `Notifications-logs.txt`; consulte
+[Notificações do Windows](../artifacts/notifications.md#timeline-behavior).
 Consulte a [tabela completa de posicionamento do SRUM](../artifacts/srum.md#categorized-auto-parse-output).
 
 Os logs correspondem ao nome do artefato com iniciais maiúsculas, como `Registry-SAM-logs.txt`, `PrefetchTimeline-logs.txt`
@@ -763,3 +782,11 @@ Arquivos chamados `PowerShell_transcript.*.txt` são encontrados em qualquer pas
 ## Históricos de shells Unix e REPLs { #unix-shell-and-repl-histories }
 
 Os arquivos `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` e `.node_repl_history` são encontrados nos perfis de usuário, de serviço e do sistema e nas pastas pessoais das distribuições do WSL (`rootfs\home\<user>` e `rootfs\root`, além de `lxss\home\<user>` e `lxss\root` na primeira versão do WSL), e são copiados durante o staging de VHDX/E01. Os mesmos nomes em outras pastas ficam de fora. Os resultados são salvos como `ShellHistory/ShellHistory.csv` (ou `.json`/`.jsonl` conforme o formato escolhido). Os horários estão em UTC; por isso, o `-Z` os exibe no deslocamento escolhido, e o `super-timeline` gera um evento a partir de cada entrada com horário. A maioria das entradas não tem horário e fica apenas nos resultados da análise. Veja [Histórico de shells Unix e REPLs](../artifacts/shell-history.md).
+
+## Abas do Bloco de Notas { #notepad-tabs }
+
+Arquivos nomeados com um GUID (`<GUID>.bin`, `<GUID>.0.bin` e `<GUID>.1.bin`) nas pastas `TabState` e `WindowState` são encontrados em qualquer perfil e copiados durante a preparação das imagens VHDX/E01. Os mesmos nomes em outras pastas são ignorados. Os resultados são salvos como `FileAndFolderOpening/NotepadTabs.csv` (ou `.json`/`.jsonl` conforme o formato escolhido). Os horários de arquivo armazenados estão em UTC; por isso, o `-Z` os exibe no deslocamento escolhido, e o `super-timeline` gera um evento a partir do horário de arquivo armazenado de cada aba. Veja [Abas do Bloco de Notas](../artifacts/notepad-tabs.md).
+
+## Caches de miniaturas { #thumbnail-caches }
+
+Os arquivos `thumbcache_*.db`, entre eles o `thumbcache_idx.db`, são encontrados em qualquer pasta e copiados durante o staging de VHDX/E01. Os resultados são salvos como `FileExistence/Thumbcache.csv` (ou `.json`/`.jsonl` conforme o formato escolhido), uma linha por miniatura em cache. As imagens não são salvas; para obtê-las, execute `parse-file thumbcache --extract <DIR>` nas pastas `Explorer` coletadas. Apenas o índice do Windows Vista tem horários, os da última modificação dos arquivos de origem: o `-Z` os exibe no deslocamento escolhido, e o `super-timeline` gera um evento a partir de cada um. Veja [Cache de miniaturas](../artifacts/thumbcache.md).

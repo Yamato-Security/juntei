@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **277 individual Windows forensic artifacts in 66 families**.
+Juntei supports **286 individual Windows forensic artifacts in 70 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -94,6 +94,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[Application compatibility](https://yamato-security.github.io/juntei/artifacts/appcompat/)** (`SOFTWARE`, `NTUSER.DAT`) — Compatibility layers, programs the Program Compatibility Assistant saw run, CIT program and module use, and custom shim databases. | Registry | 7 |
 | **[Prefetch](https://yamato-security.github.io/juntei/artifacts/prefetch/)** (`*.pf`) — Program run counts, recent execution times, and referenced files. | File | 1 |
 | **[Program Compatibility Assistant logs](https://yamato-security.github.io/juntei/artifacts/pca/)** (Windows 11 `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt`) — Each program's last launch, and abnormal exits with their exit codes, blocked drivers and failed installers, with Amcache program IDs. | File | 2 |
+| **[.NET CLR usage logs](https://yamato-security.github.io/juntei/artifacts/clr-usage-logs/)** (`CLR_v4.0\UsageLogs\*.log`) — The names of the .NET Framework programs that ran in each profile, with the runtime's architecture and the GAC assemblies and native images they loaded. The logs hold no times. | File | 1 |
 | **[SRUM](https://yamato-security.github.io/juntei/artifacts/srum/)** (`SRUDB.dat`) — Application and user resource usage, including network bytes sent and received. | ESE | 14 |
 | **[UserAssist](https://yamato-security.github.io/juntei/artifacts/userassist/)** (`NTUSER.DAT`) — Programs and shortcuts a user started from Explorer, with run counts, focus time, and last run times. | Registry | 1 |
 | **[FeatureUsage and pins](https://yamato-security.github.io/juntei/artifacts/featureusage/)** (`NTUSER.DAT`) — How often a user switched to, launched, or clicked each application; recent apps and their files; taskbar pins and the Start menu's programs. | Registry | 4 |
@@ -115,6 +116,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[ShimCache / AppCompatCache](https://yamato-security.github.io/juntei/artifacts/shimcache/)** (`SYSTEM` hive) — Cached application paths, timestamps, and compatibility flags; an entry alone does not prove execution. | Registry | 1 |
 | **[Recycle Bin](https://yamato-security.github.io/juntei/artifacts/recycle-bin/)** (`$I` files) — The files and folders users deleted to the Recycle Bin: original path, size, deletion time and user, and whether the deleted content is still in the bin. | File | 1 |
 | **[Windows Search index](https://yamato-security.github.io/juntei/artifacts/windows-search/)** (`Windows.edb`, `Windows.db`, `Windows-gather.db`) — Every file, folder, e-mail and web page Windows Search indexed, with its path, size, owner, file times, the time it was indexed, title, author, an extract of its text and the computer name; items deleted since stay until the next crawl. Windows 7 to Windows 11 21H2 from `Windows.edb`, and Windows 11 22H2 and later from the SQLite databases with their write-ahead logs, in one table. | ESE, SQLite | 2 |
+| **[Thumbnail cache](https://yamato-security.github.io/juntei/artifacts/thumbcache/)** (`thumbcache_*.db`, `thumbcache_idx.db`) — The thumbnails Windows' shell cached of a user's pictures, videos, documents and folders, from Windows Vista to Windows 11: each one's cache ID, which links it to the file's path in the Windows Search index, image type, dimensions and SHA-256, with its checksums checked; the images can be saved, and entries left in free space are recovered. | File | 2 |
 
 ### File and Folder Opening
 
@@ -127,6 +129,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[Recent documents](https://yamato-security.github.io/juntei/artifacts/recentdocs/)** (`NTUSER.DAT` `RecentDocs`) — Recently accessed files and folders in most-recently-used order. | Registry | 1 |
 | **[Open and Save As dialogs](https://yamato-security.github.io/juntei/artifacts/opensavemru/)** (`NTUSER.DAT` `ComDlg32`) — Files opened or saved through the common dialogs, by extension, and the programs and folders that used them. | Registry | 5 |
 | **[ShellBags](https://yamato-security.github.io/juntei/artifacts/shellbags/)** (`UsrClass.dat`, `NTUSER.DAT` `BagMRU`) — Folders a user opened in Explorer, including removable drives, network shares, portable devices, ZIP archives and FTP sites, as full paths. | Registry | 1 |
+| **[Notepad tabs](https://yamato-security.github.io/juntei/artifacts/notepad-tabs/)** (`TabState`, `WindowState`) — The tabs Windows 11 Notepad keeps between sessions: each saved file's path, encoding and settings, the text of unsaved tabs and unsaved changes with the edits replayed, and each window's tab order. | File | 2 |
 
 ### External Devices
 
@@ -206,6 +209,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | Artifact family | Type | Count |
 | --- | --- | ---: |
 | **[Outlook](https://yamato-security.github.io/juntei/artifacts/outlook/)** (`*.pst`, `*.ost`, `*.msg`, `*.oft`) — The folders and items of PST and OST stores (OSTs of Outlook 2013 and later included) and saved messages and templates: e-mail with its senders, recipients, times and attachments (SHA-256, optional extraction), the items embedded in attachments, contacts, calendar items, tasks, the folders' hidden items and every property as stored. | File | 4 |
+| **[Windows notifications](https://yamato-security.github.io/juntei/artifacts/notifications/)** (`wpndatabase.db`) — Each user's toast, tile, badge and raw notifications with the app that sent them and their arrival and expiry times, tag, group, title, text, launch argument, images and actions; every app registered for notifications with its settings; push channels. Read with the `-wal` file, with recovered deleted notifications. A notification in the database shows that Windows received it, not that the user saw it. | SQLite | 4 |
 
 ### Network Activity
 

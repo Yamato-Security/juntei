@@ -50,6 +50,10 @@ Juntei 側では、さらに CLI テストを追加しています。これら�
 
 `parse-file pca` はファイルを独自に読み取ります。DFIRArtifactMuseum の Windows 11 22H2 のファイルでは、Andrew Rathbun の [PCAParser](https://github.com/AndrewRathbun/PCAParser) の 231 行すべてがフィールドごとに一致し、plaso のテスト ファイルでは plaso の PCA パーサーが期待する値が得られます。
 
+## .NET CLR 使用状況ログ { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` はログを独自に読み取ります。比較のために Python で別途作成した、Juntei とコードを共有しない読み取り処理 (値は Python の `csv` モジュールで、ランタイムの 3 種類の行の形式は正規表現で読み取ります) は、テスト セットの 31 個のログすべてで、CSV、JSON、JSONL のどの出力でも、すべての列で同じ値を得ます。問題を報告するログも、Juntei が問題を報告するログとちょうど一致します。テストに使ったログは、Windows 11 バージョン 26H2 (ARM64) のラボの VM で `clr.dll` 4.8.10011.0 が書き込んだ 19 個のログと、12 個の合成ログです。前者は、テスト プログラムと Windows PowerShell を、ユーザー、SYSTEM、LocalService、NetworkService として、x64、x86、ARM64 の各ランタイムで実行したときのものです。合成ログは、空のファイル、NUL で埋められたファイル、途中で切れたファイル、パディングのあるファイル、UTF-16 とバイト オーダー マーク付きの UTF-8、LF の改行、UTF-8 ではないバイト、60,000 文字の行、不正な形式の行、異なるアーキテクチャの混在、パッケージ アプリのフォルダーです。VM での実行では、ランタイムがログを書き込む条件も確認しました。書き込みは正常なシャットダウン時だけで、24 時間に多くても 1 回、ファイル全体を置き換え、32 KiB を超えることはなく、このビルドでは `AllowPotentiallyInsecureAutoNgenBehaviors` が設定されている場合に限られます。
+
 ## USN ジャーナル { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の usn クレートは、[Sootmark usn](https://github.com/Sootmark/usn) の保守フォークです。実際のジャーナル 6 つで、Juntei が時刻を考慮して求めた親パスは、独立した別のパーサーがパスを解決できたすべての箇所で、そのパーサーと一致しました。さらに Juntei は、比較対象のパーサーでは未解決のままだった 4,321 レコードも解決しました。カーバーは、880 MB の `$MFT` データでテストしても、誤ったレコードを 1 件も生成しませんでした。
@@ -120,6 +124,15 @@ Juntei 側では、さらに CLI テストを追加しています。これら�
 
 Plaso のデータベースでは、すべてのイベントの `timestamp` がペイロードの `time` と同じです。ラボ VM では、イベントの時刻がシステムの時計より 4 日と 10 時間遅れており、その差はすべてのイベントで同じでした。`AppInteractivitySummary` のペイロードの `AggregationStartTime` は、システムの時計の時刻を示していました。
 
+## Windows の通知 { #windows-notifications }
+
+`parse-sqlite notifications` は、[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) の SQLite リーダーで `wpndatabase.db` を読み取り、`-wal` ファイルを適用します。Plaso の公開されている Windows 10 のデータベースと、テスト用に作成したデータベースで比較しました。テスト用のデータベースは、ラボの VM で PowerShell から 3 つのアプリ ID で表示した架空のトーストについて Windows 11 ビルド 26300 が保存した内容を再現する 2 つのデータベース (すべての変更がまだ `-wal` ファイルにあるものと、縮約、削除、チェックポイントの後のもの) と、すべての種類の通知、特殊な値、破損したペイロードを含む合成データベースです。
+
+- Juntei とコードを共有しない Python スクリプトで、各データベースのコピーを Python の `sqlite3` ライブラリで読み取り、時刻を独自に変換し、ペイロードを ElementTree で読み取りました。現存する 122 件のレコードの 1,566 個の値は、1 つを除いてすべて一致しました。一致しなかったのは、合成ペイロードの文書型宣言が定義しているエンティティで、ElementTree はこれを展開し、Juntei は書かれたとおりに保持します。ほかのアプリの実際の通知 (公開していません) を含む、ラボの VM 自体のデータベースの 4 つのコピーでは、それぞれ 263〜274 件のレコードと最大 2,724 個の値が一致しました。
+- 各 `-wal` ファイルのコミットされたすべての状態を `sqlite3` で読み取りました。Juntei が問題なく復元した削除済みの通知はどれも、以前の状態にあった行で、ID、種類、順序、タグ、到着日時、ペイロードが同じでした (2 つの再現では 2 件中 2 件と 34 件中 33 件、VM からのコピーでは 79 件中 77 件)。それ以外は、行の形には合うものの有効な時刻を持たないもので、そのことが `Problems` に記載されます。
+- Plaso がそのデータベースに対して用意しているテストの値 (最初のハンドラーとトースト、およびそれらの時刻) は同じでした。
+- ラボの VM では、各トーストの到着日時はスクリプトがトーストを表示する直前と直後に記録した時刻の間にあり、有効期限はスクリプトが設定したもの (設定しなかった場合は 3 日後) でした。ブート時刻は WMI が報告したものと一致し、ハンドラーの作成日時はそのアプリの最初のトーストの日時と一致しました。
+
 ## Internet Explorer と従来の Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` は、[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) を使用して `WebCacheV01.dat` を読み取ります。Plaso の 2 つの公開 WebCache データベース (Internet Explorer 11 のものと、従来の Edge の閲覧履歴、ダウンロード、Cookie を含む Windows 10 のダーティなもの) で、`dissect.database` の ESE リーダーと比較しました。4,156 行すべてが値ごとに一致しました。内訳は、44 のコンテナー、182 件の履歴エントリ、6 件のダウンロード、170 件の Cookie、3,754 件のその他のエントリです。比較側では、ダウンロード レコードを独自にデコードしました。データベースが削除済みとしてフラグを付けているレコードは、どちらからも除外しました。
@@ -146,6 +159,14 @@ Plaso のデータベースでは、すべてのイベントの `timestamp` が�
 
 [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) は、Sootmark による複合ファイルと Jump List の実装を利用しており、埋め込まれたリンクは `ys-lnk-parser` でデコードします。公開されている 77 個の Jump List で、比較対象として共通する 13,057 個のセルすべてが、100 ns 単位のタイムスタンプも含めて参照パーサーと一致しました。参照パーサーが読み取りを拒否した 6 つのファイル (空のカスタム リスト、フッターが欠けたファイル、Jump List ではないファイル) は、Juntei がデコードするか、明示的に報告しました。
 
+## メモ帳のタブ { #notepad-tabs }
+
+`parse-file notepad-tabs` は、ファイルを独自に読み取ります。比較のために ogmini と AbdulRhman Alfaifi による形式の説明から作成し、Juntei とコードを共有しない独立した Python のリーダーは、ラボ、ogmini、合成のテスト ファイルの 63 件のレコードにある 1,449 個のフィールドすべてと、ラボのセッションの 4 つの追加のスナップショットで、Juntei と同じ値を出力します。異なるのは破損した合成ファイルだけで、Juntei は読み取れる部分を残し、より厳格なリーダーは残しません。対象は、途中で切れたテキスト、途中で切れた編集チャンクの読み取れる部分、タブ ファイルのない状態ファイルのレコード、途中で切れたウィンドウのコピーのレコード、およびタブの一覧が完全な唯一のウィンドウのコピー (CRC32 チェックには失敗します) によるタブの配置です。9999 年より後のファイルの時刻は、Juntei では空になり、問題として報告されます。
+
+ソースからビルドした Alfaifi の [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 で、125 個のタブ ファイルを読み取りました。対象は、セッション中の 8 つの時点のラボのファイル、ogmini のファイル、合成ファイル、および notepad_parser 自身のサンプルです。サンプルのうち大きなものは、Juntei のテストには含めていません。比較した 1,541 個の値は、すべて Juntei と一致しました。比較したのは、タブの種類、パス、サイズ、ファイルの時刻 (notepad_parser の表示に合わせて秒単位)、SHA-256、エンコーディング、改行コード、編集チャンクを適用したテキスト、チャンクの数、および状態ファイルのないタブの選択範囲と設定です。
+
+ラボのファイルは、VM 上の Windows 11 でキー入力によって操作したメモ帳 11.2609 のものです。各ファイルのタブに記録された時刻は、メモ帳が開く前に設定したファイルの最終書き込み時刻、またはメモ帳自身の保存によるファイルの最終書き込み時刻と、100 ナノ秒単位まで一致します。また、すべてのタブの再現したテキストは、入力した内容と一致します。
+
 ## ごみ箱 { #recycle-bin }
 
 `parse-file recycle-bin` は Juntei 独自のパーサーです。[rifiuti2](https://github.com/abelcheung/rifiuti2) の公開サンプルでは、rifiuti2 が読み取るすべてのレコードで、削除日時 (rifiuti2 の表示どおり秒単位)、サイズ、パスが一致しました。対象は Windows Vista と Windows 10 の `$I` ファイルのフォルダー 3 つにある 25 レコードです。Juntei は rifiuti2 が拒否するもの、つまり両方の `$I` バージョンが混在するフォルダー、パスのない `$I` ヘッダー、切り詰められたレコードも読み取り、それぞれの破損を報告します。Plaso のテスト データにある `$I` ファイルでは、Plaso のテストが期待する日時、サイズ、パスが得られます。
@@ -155,6 +176,14 @@ Plaso のデータベースでは、すべてのイベントの `timestamp` が�
 `parse-file rdp-cache` は Juntei 独自のパーサーです。CODE BLUE 2026 CTF のコレクションに含まれる 6 台のホストの 1 つである kofu では、3 つの `Cache????.bin` ファイルにある 1,911 個のタイルのすべてが、[bmc-tools](https://github.com/ANSSI-FR/bmc-tools) が作成する画像とピクセル単位で一致します。ApoorvCTF 2025 の「Phantom Connection」チャレンジで公開されている `Cache0000.bin` の 1,980 個のタイルも同様で、そのうち 105 個は 64 × 48 ピクセルです。bmc-tools はすべてのタイルを幅 64 ピクセルとして読み取るため、画面の右端にある幅の狭いタイルは歪んで出力されます。Juntei は各タイルをそれぞれの幅で読み取ります。
 
 タイルを含む公開の `.bmc` キャッシュは見つかりませんでした。上記のサンプルは、ほかの Windows 10 以降のクライアントと同様に、空の `bcache24.bmc` しか持っていません。そのため `.bmc` の読み取りは、形式どおりに作成したファイルでテストしました。4 種類すべての色深度の非圧縮タイル、小さいタイルの後に以前のタイルの末尾が続くもの、破損したスロット、そして MS-RDPBCGR 3.1.9 のすべてのオーダーを使う、RLE 圧縮されたランダムな 16 ビット タイル 3,000 個です。この 3,000 個では、タイルの最初の行の終わりを越えて続くオーダーはありません。Juntei と bmc-tools は 3,000 個すべてを同じピクセルにデコードします。オーダーが最初の行で始まり、その行を越えて続く場合は、両者の結果が異なります。Juntei は仕様と FreeRDP のデコーダーに従ってオーダー全体で最初の行の規則を使い続けますが、bmc-tools はオーダーの途中で規則を切り替えます。
+
+## サムネイルキャッシュ { #thumbnail-caches }
+
+`parse-file thumbcache` は Juntei 独自のパーサーです。比較のために Python で書いた、Juntei とコードを共有しない独立した読み取り処理は、すべての形式バージョンのキャッシュにある 830 個のエントリとインデックス エントリ (18,234 個のフィールド) について、すべてのフィールドで同じ値を得ます。対象は、DFIR Artifact Museum の Windows 10 と Windows 11 のキャッシュ、[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache) のテスト用の Windows Vista、7、8.1、10、11 のキャッシュ、dfirlabs の [Greendale specimens](https://github.com/dfirlabs/greendale-specimens) の Windows 7 のキャッシュ、ラボの VM で Windows 11 バージョン 26H2 が、テスト用に作成した画像のサムネイルを作る前と後に書き込んだキャッシュ、Windows Vista から 11 までの合成キャッシュです。Windows が書き込んだキャッシュでは、すべてのヘッダーとデータのチェックサムが一致し、カービングされたエントリはありませんでした。Juntei のテストには、DFIR Artifact Museum の Windows 11 のキャッシュ、ラボの VM から得た 3 つのテスト画像のエントリ、破損したファイルを含む合成キャッシュが含まれています。
+
+別のプログラムとして実行した dissect.thumbcache は、同じ 820 個のエントリを、同じキャッシュ ID、識別子、拡張子、画像の SHA-256 とともに読み取ります。ただし、Windows 8 のキャッシュ (形式バージョン 30) は読み取りません。インデックス エントリも同じものを読み取りますが、Windows 8.1 のインデックスだけは例外で、すべてのスロットを 4 バイト後ろにずれた位置から読み取ります。そのため、そこでのキャッシュ ID にはフラグのバイトが入り、dissect.thumbcache が自身の Windows 8.1 のテスト用インデックスから読み取る 51 個のキャッシュ ID のうち、隣にあるキャッシュのエントリの ID と一致するものは 1 つもありません。Juntei はスロットをオフセット 120 から読み取ります。これはスロット数とファイル サイズから決まる位置であり、そこから読み取ったスロットのオフセットは、同じキャッシュ ID を持つエントリを指します。Windows 8 が書き込んだキャッシュは入手できなかったため、合成キャッシュは libwtcdb の説明に従って作成しました。
+
+キャッシュ ID は、Windows Search が保持しているものと同じです。ラボの VM では、Windows がサムネイル API (`IThumbnailCache`) を通じて返したサムネイル ID と、ファイルの `System.ThumbnailCacheId` が、それぞれのエントリの `CacheID` の値と一致し、VM の `Windows.db` の 13 項目がそのキャッシュと結び付きます。[サムネイルをファイルと結び付ける](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file)で説明している方法で、DFIR Artifact Museum の Windows 11 と Windows 10 のインデックスはそれぞれ 7 項目と 8 項目 (後者はクリーンなコピーとダーティなコピーのどちらでも)、Greendale の Windows 7 のインデックスは 5 項目を結び付けます。
 
 ## ShimCache { #shimcache }
 

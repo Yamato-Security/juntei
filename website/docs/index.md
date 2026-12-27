@@ -14,7 +14,7 @@ that are <em>not</em> event logs. It turns collected evidence into consistent CS
 records while preserving the context an investigator needs to avoid false conclusions.
 </p>
 
-[**277 individual artifacts in 66 families**](overview/supported-evidence.md#individual-artifacts)
+[**286 individual artifacts in 70 families**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [Start here :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

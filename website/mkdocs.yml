@@ -184,6 +184,10 @@ plugins:
         RDP Bitmap Cache: RDP ビットマップキャッシュ
         Diagnostic Data: 診断データ
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: メモ帳のタブ
+        Windows Notifications: Windows の通知
+        Thumbnail Cache: サムネイルキャッシュ
+        .NET CLR Usage Logs: .NET CLR 使用状況ログ
         Open and Save As Dialogs: ファイルを開く・名前を付けて保存
         ShellBags: ShellBags
         External Devices: 外部デバイス
@@ -282,6 +286,10 @@ plugins:
         RDP Bitmap Cache: RDP 點陣圖快取
         Diagnostic Data: 診斷資料
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: 記事本索引標籤
+        Windows Notifications: Windows 通知
+        Thumbnail Cache: 縮圖快取
+        .NET CLR Usage Logs: .NET CLR 使用記錄檔
         Open and Save As Dialogs: 開啟與另存新檔對話方塊
         External Devices: 外部裝置
         USB Devices: USB 裝置
@@ -398,6 +406,10 @@ plugins:
         RDP Bitmap Cache: RDP 비트맵 캐시
         Diagnostic Data: 진단 데이터
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: 메모장 탭
+        Windows Notifications: Windows 알림
+        Thumbnail Cache: 썸네일 캐시
+        .NET CLR Usage Logs: .NET CLR 사용 로그
         Open and Save As Dialogs: 열기 및 다른 이름으로 저장 대화 상자
         External Devices: 외부 장치
         USB Devices: USB 장치
@@ -514,6 +526,10 @@ plugins:
         RDP Bitmap Cache: RDP-Bitmap-Cache
         Diagnostic Data: Diagnosedaten
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: Editor-Tabs (Notepad)
+        Windows Notifications: Windows-Benachrichtigungen
+        Thumbnail Cache: Miniaturansichten-Cache
+        .NET CLR Usage Logs: .NET-CLR-Nutzungsprotokolle
         Open and Save As Dialogs: Dialoge zum Öffnen und Speichern unter
         External Devices: Externe Geräte
         USB Devices: USB-Geräte
@@ -630,6 +646,10 @@ plugins:
         RDP Bitmap Cache: RDP Bitmap Önbelleği
         Diagnostic Data: Tanılama Verileri
         Capability Access Manager: Yetenek Erişim Yöneticisi
+        Notepad Tabs: Not Defteri Sekmeleri
+        Windows Notifications: Windows Bildirimleri
+        Thumbnail Cache: Küçük Resim Önbelleği
+        .NET CLR Usage Logs: .NET CLR Kullanım Günlükleri
         Open and Save As Dialogs: Aç ve Farklı Kaydet İletişim Kutuları
         External Devices: Harici Aygıtlar
         USB Devices: USB Aygıtları
@@ -746,6 +766,10 @@ plugins:
         RDP Bitmap Cache: Cache bitmap RDP
         Diagnostic Data: Données de diagnostic
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: Onglets du Bloc-notes
+        Windows Notifications: Notifications Windows
+        Thumbnail Cache: Cache des miniatures
+        .NET CLR Usage Logs: Journaux d'utilisation du CLR .NET
         Open and Save As Dialogs: Boîtes de dialogue Ouvrir et Enregistrer sous
         External Devices: Périphériques externes
         USB Devices: Périphériques USB
@@ -862,6 +886,10 @@ plugins:
         RDP Bitmap Cache: Caché de mapas de bits de RDP
         Diagnostic Data: Datos de diagnóstico
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: Pestañas del Bloc de notas
+        Windows Notifications: Notificaciones de Windows
+        Thumbnail Cache: Caché de miniaturas
+        .NET CLR Usage Logs: Registros de uso del CLR de .NET
         Open and Save As Dialogs: Cuadros de diálogo Abrir y Guardar como
         External Devices: Dispositivos externos
         USB Devices: Dispositivos USB
@@ -978,6 +1006,10 @@ plugins:
         RDP Bitmap Cache: Cache de bitmaps do RDP
         Diagnostic Data: Dados de diagnóstico
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: Abas do Bloco de Notas
+        Windows Notifications: Notificações do Windows
+        Thumbnail Cache: Cache de miniaturas
+        .NET CLR Usage Logs: Logs de uso do CLR do .NET
         Open and Save As Dialogs: Caixas de diálogo Abrir e Salvar como
         External Devices: Dispositivos externos
         USB Devices: Dispositivos USB
@@ -1094,6 +1126,10 @@ plugins:
         RDP Bitmap Cache: Кеш растрових зображень RDP
         Diagnostic Data: Діагностичні дані
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: Вкладки Блокнота
+        Windows Notifications: Сповіщення Windows
+        Thumbnail Cache: Кеш ескізів
+        .NET CLR Usage Logs: Журнали використання .NET CLR
         Open and Save As Dialogs: Діалоги відкриття та збереження файлів
         External Devices: Зовнішні пристрої
         USB Devices: Пристрої USB
@@ -1210,6 +1246,10 @@ plugins:
         RDP Bitmap Cache: RDP बिटमैप कैश
         Diagnostic Data: डायग्नोस्टिक डेटा
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: Notepad टैब
+        Windows Notifications: Windows सूचनाएँ
+        Thumbnail Cache: थंबनेल कैश
+        .NET CLR Usage Logs: .NET CLR उपयोग लॉग
         Open and Save As Dialogs: खोलें और इस रूप में सहेजें संवाद
         External Devices: बाहरी डिवाइस
         USB Devices: USB डिवाइस
@@ -1326,6 +1366,10 @@ plugins:
         RDP Bitmap Cache: Cache Bitmap RDP
         Diagnostic Data: Data Diagnostik
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: Tab Notepad
+        Windows Notifications: Notifikasi Windows
+        Thumbnail Cache: Cache Thumbnail
+        .NET CLR Usage Logs: Log Penggunaan .NET CLR
         Open and Save As Dialogs: Dialog Buka dan Simpan Sebagai
         External Devices: Perangkat eksternal
         USB Devices: Perangkat USB
@@ -1442,6 +1486,10 @@ plugins:
         RDP Bitmap Cache: RDP ဘစ်မက် ကက်ရှ်
         Diagnostic Data: Diagnostic ဒေတာ
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: Notepad tab များ
+        Windows Notifications: Windows အသိပေးချက်များ
+        Thumbnail Cache: Thumbnail ကက်ရှ်
+        .NET CLR Usage Logs: .NET CLR အသုံးပြုမှု မှတ်တမ်းများ
         Open and Save As Dialogs: ဖွင့်ရန်နှင့် အမည်သစ်ဖြင့် သိမ်းရန် dialog များ
         External Devices: ပြင်ပစက်ပစ္စည်းများ
         USB Devices: USB စက်ပစ္စည်းများ
@@ -1558,6 +1606,10 @@ plugins:
         RDP Bitmap Cache: แคชบิตแมปของ RDP
         Diagnostic Data: ข้อมูลการวินิจฉัย
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: แท็บของ Notepad
+        Windows Notifications: การแจ้งเตือนของ Windows
+        Thumbnail Cache: แคชรูปขนาดย่อ
+        .NET CLR Usage Logs: บันทึกการใช้งาน .NET CLR
         Open and Save As Dialogs: กล่องโต้ตอบเปิดและบันทึกเป็น
         External Devices: อุปกรณ์ภายนอก
         USB Devices: อุปกรณ์ USB
@@ -1674,6 +1726,10 @@ plugins:
         RDP Bitmap Cache: ذاكرة التخزين المؤقت لصور RDP النقطية
         Diagnostic Data: البيانات التشخيصية
         Capability Access Manager: Capability Access Manager
+        Notepad Tabs: علامات تبويب Notepad
+        Windows Notifications: إشعارات Windows
+        Thumbnail Cache: ذاكرة التخزين المؤقت للصور المصغّرة
+        .NET CLR Usage Logs: سجلات استخدام .NET CLR
         Open and Save As Dialogs: مربعات حوار الفتح والحفظ باسم
         External Devices: الأجهزة الخارجية
         USB Devices: أجهزة USB
@@ -1769,6 +1825,7 @@ nav:
           - FeatureUsage and Pins: artifacts/featureusage.md
           - BAM and DAM: artifacts/bam.md
           - Capability Access Manager: artifacts/capability-access.md
+          - .NET CLR Usage Logs: artifacts/clr-usage-logs.md
           - MuiCache: artifacts/muicache.md
           - Prefetch: artifacts/prefetch.md
           - Program Compatibility Assistant Logs: artifacts/pca.md
@@ -1786,11 +1843,13 @@ nav:
           - ShimCache: artifacts/shimcache.md
           - Recycle Bin: artifacts/recycle-bin.md
           - Windows Search Index: artifacts/windows-search.md
+          - Thumbnail Cache: artifacts/thumbcache.md
       - File and Folder Opening:
           - LNK Shortcuts: artifacts/lnk.md
           - Microsoft Office: artifacts/office.md
           - Jump Lists: artifacts/jump-lists.md
           - MRU Lists: artifacts/mru.md
+          - Notepad Tabs: artifacts/notepad-tabs.md
           - RecentDocs: artifacts/recentdocs.md
       - Browser Activity:
           - Web Browsers: artifacts/browser.md
@@ -1801,6 +1860,7 @@ nav:
           - Unix Shell and REPL History: artifacts/shell-history.md
       - Communication:
           - Outlook: artifacts/outlook.md
+          - Windows Notifications: artifacts/notifications.md
       - Network Activity:
           - BITS Jobs: artifacts/bits.md
           - CryptnetUrlCache: artifacts/cryptnet-url-cache.md

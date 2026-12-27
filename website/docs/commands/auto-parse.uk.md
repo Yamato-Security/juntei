@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 У режимі `--image-layout auto` том із каталогом `Windows` у корені та без ознак колекції вважається диском, і з нього відновлюються індекси каталогів. Для логічної колекції, особливо якщо її вміст перенесено в корінь тому, використовуйте `--image-layout collection`: тоді читаються лише експортовані індекси. Щоб явно відновити власні індекси диска, використовуйте `--image-layout disk`. Шляхи власних індексів закінчуються на `:$INDEX_ALLOCATION:$I30`.
 
-Juntei копіює потрібні для аналізу файли з томів NTFS в образі до окремого робочого каталогу. Приклади таких файлів — кущі реєстру, метадані NTFS, бази даних, журнали IIS та інших вебсерверів, журнали брандмауера Windows, стенограми PowerShell, історія команд оболонки та заплановані завдання. Для баз даних ESE Juntei також копіює журнали транзакцій і файли контрольних точок із того самого каталогу (див. [Відтворення журналів ESE](ese-recover.md)). Решту звичайних файлів здебільшого представляють порожні файли з початковим часом зміни. Коли `persistence-hunter` потрібен вміст файлу, наприклад програми з автозапуску, він читає його безпосередньо з образу.
+Juntei копіює потрібні для аналізу файли з томів NTFS в образі до окремого робочого каталогу. Приклади таких файлів — кущі реєстру, метадані NTFS, бази даних, журнали IIS та інших вебсерверів, журнали брандмауера Windows, стенограми PowerShell, історія команд оболонки, кеші ескізів і заплановані завдання. Для баз даних ESE Juntei також копіює журнали транзакцій і файли контрольних точок із того самого каталогу (див. [Відтворення журналів ESE](ese-recover.md)). Решту звичайних файлів здебільшого представляють порожні файли з початковим часом зміни. Коли `persistence-hunter` потрібен вміст файлу, наприклад програми з автозапуску, він читає його безпосередньо з образу.
 
 **Потрібне місце для скопійованих файлів**, окрім результатів. Нульові області записуються як розріджені, якщо це підтримується. Зберігаються імена, структура, жорсткі посилання та час зміни. Час зміни файлів історії PowerShell, а також часи створення, зміни й доступу файлів LNK і Jump Lists беруться зі знімка оригінальних метаданих NTFS, ніколи з тимчасових копій. Нормальне завершення, навіть з помилками парсерів, видаляє копії; примусове завершення може залишити їх. Джерело лише для читання; незастосований журнал VHDX відтворюється тільки в пам’яті.
 
@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## Парсери, які вона запускає { #parsers-it-runs }
 
-[**277 окремих артефактів у 66 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**286 окремих артефактів у 70 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Збій одного парсера не зупиняє інші. `auto-parse` запускає ці завдання для кожного виявленого
 комп'ютера. Завдання використовують ті самі згруповані за джерелом команди, що й ручний аналіз, як-от
@@ -191,6 +191,9 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
   запити й параметри конфіденційності
 - [Діагностичні дані](../artifacts/event-transcript.md) (`EventTranscript.db`): події, які Windows
   зберегла для засобу перегляду діагностичних даних
+- сповіщення Windows (`wpndatabase.db`): спливаючі сповіщення, плитки, індикатори та необроблені
+  сповіщення з їхнім текстом, програми, зареєстровані для сповіщень, канали push-сповіщень і відновлені
+  видалені сповіщення
 - історія, завантаження, файли cookie та історія форм веб-браузерів (браузери на основі Chromium і Firefox)
 - WebCache Internet Explorer і застарілого Edge: історія, завантаження, файли cookie та записи кешу
 - завдання BITS (`qmgr.db`): кожне завантаження й вивантаження в черзі з URL, локальним шляхом, власником,
@@ -200,7 +203,10 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - файли Outlook PST, OST, MSG і OFT: папки, елементи, одержувачі, вкладення, контакти, елементи календаря та завдання
 - ярлики LNK
 - Jump Lists
+- [Вкладки Блокнота](../artifacts/notepad-tabs.md): вкладки Блокнота Windows 11 з їхніми файлами, налаштуваннями й текстом (з відтвореними незбереженими правками) і порядок вкладок у його вікнах
 - кошик: початкові шляхи, розміри, час видалення та користувачі видалених елементів
+- [Кеші ескізів](../artifacts/thumbcache.md): кожен ескіз, який закешував Explorer, з ідентифікатором кешу,
+  типом зображення, розміром і SHA-256 (самі зображення не зберігаються)
 - файли запланованих завдань (`Windows\System32\Tasks` і `Windows\Tasks\*.job`): дії, обліковий запис, тригери,
   параметри й відомості про реєстрацію кожного завдання, а також останній запуск із файлу `.job`
 - кеші растрових зображень RDP: плитки віддалених екранів, які бачив користувач, і зображення-колаж кожного
@@ -222,6 +228,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути
 - імена та час секретів LSA, а також кешовані доменні входи, що використовуються (нічого не розшифровується)
 - [Журнали помічника із сумісності програм](../artifacts/pca.md)
+- [Журнали використання .NET CLR](../artifacts/clr-usage-logs.md)
 - [Історія PowerShell](../artifacts/powershell-history.md), [Транскрипти PowerShell](../artifacts/powershell-transcripts.md), [Історія оболонок Unix і REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Журнали брандмауера Windows](../artifacts/firewall.md)
@@ -288,6 +295,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -306,6 +315,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -325,6 +336,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -406,6 +419,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -454,15 +469,15 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `Applications` | Історія програм (сліди сторонніх інструментів) |
 | `Applications` | Встановлені програми |
 | `BrowserActivity` | Історія, завантаження, файли cookie та історія форм веб-браузерів разом із відновленими видаленими записами; WebCache Internet Explorer і застарілого Edge |
-| `Communication` | Файли Outlook PST, OST, MSG і OFT: папки, елементи, одержувачі, вкладення, контакти, елементи календаря та завдання |
+| `Communication` | Файли Outlook PST, OST, MSG і OFT: папки, елементи, одержувачі, вкладення, контакти, елементи календаря та завдання; сповіщення Windows (`wpndatabase.db`) |
 | `ExternalDevices` | Пристрої та томи USB |
-| `FileAndFolderOpening` | Jump Lists, ярлики LNK, Microsoft Office, списки MRU, діалоги відкриття та збереження файлів, RecentDocs, ShellBags |
-| `FileExistence` | Amcache, кошик, ShimCache, індекс Windows Search |
+| `FileAndFolderOpening` | Jump Lists, ярлики LNK, Microsoft Office, списки MRU, вкладки Блокнота, діалоги відкриття та збереження файлів, RecentDocs, ShellBags |
+| `FileExistence` | Amcache, кошик, ShimCache, кеші ескізів, індекс Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
 | `NetworkActivity` | Завдання BITS (завантаження й вивантаження в черзі); кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); журнали брандмауера Windows (дозволені підключення та відкинуті пакети); запити IIS і, з `--sigma`, сповіщення Sigma для них; мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM; журнали доступу Apache, Nginx і Tomcat з їхніми сповіщеннями Sigma |
 | `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену; облікові записи, комп'ютери та групи Active Directory з `ntds.dit` |
 | `Persistence` | Результати Persistence Hunter, конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache, файли запланованих завдань (`Windows\System32\Tasks` і `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Сумісність програм, BAM і DAM, Capability Access Manager (використання камери, мікрофона та розташування), FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
+| `ProcessExecution` | Сумісність програм, BAM і DAM, Capability Access Manager (використання камери, мікрофона та розташування), журнали використання .NET CLR, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
 | `Registry` | Загальні ключі та значення кущів, включно з відновленими записами |
 | `SecurityProducts` | Історія виявлень Defender; метадані карантину Defender і необов'язково вилучений вміст; параметри безпеки (Defender, UAC, захист облікових даних, RDP, брандмауер, журналювання) |
 | `ShellHistory` | Історія команд PowerShell PSReadLine; час зміни файлу є метаданими, часів виконання команд немає; історії оболонок Unix (Git Bash і WSL) та інтерактивних консолей Python і Node.js |
@@ -483,9 +498,11 @@ Amcache і Jump Lists мають по одному спільному журна
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -494,7 +511,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `CapabilityAccess.csv` і `EventTranscript.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` і `EventTranscript.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` і `Registry-SystemInfo.csv`.
 Загальні ключі та значення кущів містяться в `Registry-Dump.csv`. Таблиці Amcache:
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
@@ -526,7 +543,9 @@ Internet Explorer і застарілого Edge: `WebCache-History.csv`, `WebCa
 Таблиці Outlook розміщуються в `Communication`: `Outlook-Files.csv`, `Outlook-Folders.csv`,
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv` і `Outlook-Tasks.csv`, разом із `Outlook-logs.txt`; див.
-[Outlook](../artifacts/outlook.md#automatic-parsing).
+[Outlook](../artifacts/outlook.md#automatic-parsing). Сповіщення Windows розміщуються в
+`Communication/Notifications.csv`, разом із `Notifications-logs.txt`; див.
+[Сповіщення Windows](../artifacts/notifications.md#timeline-behavior).
 Див. [повну таблицю розміщення SRUM](../artifacts/srum.md#categorized-auto-parse-output).
 
 Імена журналів відповідають назві артефакту з великої літери, як-от `Registry-SAM-logs.txt`, `PrefetchTimeline-logs.txt`
@@ -759,3 +778,11 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Історії оболонок Unix і REPL { #unix-shell-and-repl-histories }
 
 Файли `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` і `.node_repl_history` знаходяться в профілях користувачів, службових і системних профілях, а також у домашніх папках дистрибутивів WSL (`rootfs\home\<user>` і `rootfs\root`, а в першому випуску WSL — `lxss\home\<user>` і `lxss\root`) і копіюються під час підготовки VHDX/E01. Файли з такими самими назвами в інших папках пропускаються. Результати зберігаються як `ShellHistory/ShellHistory.csv` (або `.json`/`.jsonl` для вибраного формату). Час у них — UTC, тому `-Z` показує його із заданим зміщенням, а `super-timeline` створює подію з кожного запису, що має час. Більшість записів часу не мають і залишаються лише в результатах розбору. Див. [Історія оболонок Unix і REPL](../artifacts/shell-history.md).
+
+## Вкладки Блокнота { #notepad-tabs }
+
+Файли, названі за GUID (`<GUID>.bin`, `<GUID>.0.bin` і `<GUID>.1.bin`), у папках `TabState` і `WindowState` знаходяться в будь-якому профілі й копіюються під час підготовки VHDX/E01. Файли з такими самими назвами в інших папках пропускаються. Результати зберігаються як `FileAndFolderOpening/NotepadTabs.csv` (або `.json`/`.jsonl` для вибраного формату). Збережений час файлів указано в UTC, тому `-Z` показує його із заданим зміщенням, а `super-timeline` створює подію зі збереженого часу файлу кожної вкладки. Див. [Вкладки Блокнота](../artifacts/notepad-tabs.md).
+
+## Кеші ескізів { #thumbnail-caches }
+
+Файли `thumbcache_*.db`, серед них і `thumbcache_idx.db`, знаходяться в будь-якій папці й копіюються під час підготовки VHDX/E01. Результати зберігаються як `FileExistence/Thumbcache.csv` (або `.json`/`.jsonl` для вибраного формату), по одному рядку на кожен закешований ескіз. Самі зображення не зберігаються; щоб отримати їх, запустіть `parse-file thumbcache --extract <DIR>` на зібраних папках `Explorer`. Час має лише індекс Windows Vista — це час останньої зміни вихідних файлів: `-Z` показує його із заданим зміщенням, а `super-timeline` створює подію з кожного такого значення. Див. [Кеш ескізів](../artifacts/thumbcache.md).

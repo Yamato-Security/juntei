@@ -80,6 +80,10 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   되었습니다.
 - **Plaso**의 EventTranscript 파서와 그 테스트 데이터베이스는 진단 데이터(`EventTranscript.db`)의 참고 자료가
   되었습니다. Plaso의 테스트 데이터베이스는 Juntei의 테스트에 포함되어 있습니다.
+- **Plaso**의 `windows_push_notification` 파서와 Velocidex **SQLiteHunter**의 알림 서비스 정의, 그리고 Zane Gittins가
+  **Velociraptor**용으로 작성한 `Windows.Forensics.NotificationsDatabase` 아티팩트는 토스트, 타일, 배지 스키마에 관한
+  Microsoft 문서와 함께 Windows 알림 데이터베이스의 참고 자료가 되었습니다. Plaso의 테스트 데이터베이스는 Juntei의
+  테스트에 포함되어 있습니다.
 - Fox-IT의 **dissect.database**는 `ntds.dit`에 있는 Active Directory 계정의 독립적인 판독 결과를 제공했으며, Fortra의
   **impacket** ESE 리더는 `link_table`의 두 번째 판독 결과를 제공했습니다. dissect.database의 테스트는 GOAD 랩의
   도메인 컨트롤러와 AD LDS 데이터베이스를 제공했습니다.
@@ -88,6 +92,8 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   **artemis**의 CA 데이터베이스 리더는 AD CS 인증 기관 데이터베이스의 참고 자료가 되었으며, dissect.database와
   Python의 **cryptography** 패키지는 독립적인 판독 결과를 제공했습니다. SpecterOps의 *Certified Pre-Owned*
   연구는 ID 메모가 찾아내는 인증서 템플릿 악용을 설명했습니다.
+- **bohops**의 .NET CLR 사용 로그 변조 기법 연구는 런타임이 사용 로그를 기록하는 조건과
+  `NGenAssemblyUsageLog` 설정의 참고 자료가 되었습니다.
 - AbdulRhman Alfaifi의 **CryptnetURLCacheParser**와 `wincrypt.h`의 URL 캐시 구조체에 관한 Microsoft 문서는
   CryptnetUrlCache의 참고 자료가 되었습니다.
 - AboutDFIR에 실린 Andrew Rathbun의 분석 글과 그의 **PCAParser**, **Sygnia**의 연구, **Plaso**의 PCA 파서는
@@ -98,6 +104,7 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   CPython, libedit, Node.js의 소스 코드와 함께 셸 기록의 참고 자료가 되었습니다.
 - **Plaso**의 Windows 방화벽 파서와 그 테스트 로그는, 로그 필드에 관한 Microsoft의 문서와 함께 Windows 방화벽
   로그의 참고 자료가 되었습니다. plaso의 테스트 로그는 Juntei의 테스트에 포함되어 있습니다.
+- ogmini의 **Notepad-State-Library**(MIT)와 블로그 글은 AbdulRhman Alfaifi의 글 *Exploring Windows Artifacts: Notepad Files*, 그의 **notepad_parser**(MIT 또는 Apache-2.0), **Velociraptor**의 `Windows.Forensics.NotepadParser` 아티팩트와 함께 Windows 11 메모장의 탭 및 창 파일의 참고 자료가 되었습니다. Notepad-State-Library와 notepad_parser의 공개 테스트 파일은 Juntei의 테스트에 포함되어 있으며, notepad_parser는 독립적인 판독 결과가 되었습니다.
 - Microsoft의 작업 스케줄러 스키마는 예약된 작업 파일의 참고 자료가 되었으며, DFIR Artifact Museum은
   Windows 10과 Windows Server 2022의 공개 작업 파일을 제공했습니다. Microsoft의
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
@@ -119,6 +126,11 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 - ANSSI의 **bmc-tools**와 이 형식에 관한 CERT-FR 공지, BSI의 **RdpCacheStitcher**, **Velociraptor**의
   RDPCache 아티팩트, **dissect.target**의 RDP 캐시 플러그인은 RDP 비트맵 캐시의 참고 자료가 되었으며,
   **FreeRDP**의 영구 비트맵 캐시와 인터리브 RLE 디코더도 참고했습니다.
+- Joachim Metz의 **libwtcdb**에 있는 Windows 탐색기 썸네일 캐시 형식 문서, Eric Kutcher의 **Thumbcache Viewer**,
+  Fox-IT의 **dissect.thumbcache**는 썸네일 캐시의 참고 자료가 되었으며, dissect.thumbcache는 독립적인 판독 결과도
+  제공했습니다. Yogesh Khatri가 자신의 **Velociraptor** ThumbCache 아티팩트로 공개한 연구는 컴퓨터 자체의 디스크
+  밖에 있는 파일의 식별자를 설명했습니다. DFIR Artifact Museum은 공개된 Windows 10 및 11 캐시를, dfirlabs의
+  Greendale 표본(specimens)은 Windows 7 캐시와 그 Windows Search 색인을 제공했습니다.
 
 ## 사양과 연구 { #specifications-and-research }
 

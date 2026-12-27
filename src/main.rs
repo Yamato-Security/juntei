@@ -24,6 +24,7 @@ mod capability_access;
 mod carve_evtx;
 mod certlog;
 mod cli;
+mod clr_usage_logs;
 mod color;
 mod cryptnet_url_cache;
 mod defender_history;
@@ -49,6 +50,8 @@ mod mft;
 mod mft_csv;
 mod mft_inspect;
 mod mount;
+mod notepad_tabs;
+mod notifications;
 mod ntds;
 mod outlook;
 mod output_schema;
@@ -70,6 +73,7 @@ mod shimcache;
 mod sqlite_evidence;
 mod srum;
 mod super_timeline;
+mod thumbcache;
 mod time_display;
 mod ual;
 mod usn_journal;
@@ -263,6 +267,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = event_transcript::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            SqliteCommands::Notifications(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = notifications::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }
@@ -511,6 +526,28 @@ fn main() {
                 }
                 code
             }
+            FileCommands::NotepadTabs(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = notepad_tabs::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::ClrUsageLogs(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = clr_usage_logs::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
             FileCommands::Firewall(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {
@@ -539,6 +576,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = shell_history::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::Thumbcache(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = thumbcache::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

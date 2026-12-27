@@ -44,6 +44,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | 명령어 | 입력 아티팩트 | 상세 가이드 |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [.NET CLR 사용 로그](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` 및 `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender 탐지 기록](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender 보호 로그](../artifacts/defender-logs.md) |
@@ -53,6 +54,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C 및 HTTPERR 로그](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK 바로 가기](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | 메모장의 `TabState` 및 `WindowState` 파일 | [메모장 탭](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell 기록](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell 트랜스크립트](../artifacts/powershell-transcripts.md) |
@@ -63,6 +65,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk 로그, Atera의 `log.txt`, ScreenConnect의 `user.config` | [원격 액세스 도구 로그](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, 내보낸 작업 XML | [예약된 작업 파일](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix 셸 및 REPL 기록](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [썸네일 캐시](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` 및 순환되었거나 gzip으로 압축된 사본 | [웹 액세스 로그](../artifacts/web-access-logs.md) |
 
 ## [NTFS 명령어](filesystem.md) { #ntfs-commands }
@@ -114,6 +117,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | 명령어 | 입력 아티팩트 | 상세 가이드 |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db`(`-wal` 파일 포함) | [Windows 타임라인](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db`(`-wal` 파일 포함) | [Windows 알림](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [웹 브라우저](../artifacts/browser.md) |
 | `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db`(각 `-wal` 파일 포함) | [Capability Access Manager](../artifacts/capability-access.md) |
 | `parse-sqlite event-transcript` | `EventTranscript.db`(`-wal` 파일 포함) | [진단 데이터](../artifacts/event-transcript.md) |

@@ -41,6 +41,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 
 | Commande | Artefact d'entrée | Guide détaillé |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [Journaux d'utilisation du CLR .NET](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` et `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Historique des détections Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Journaux de protection Defender](../artifacts/defender-logs.md) |
@@ -50,6 +51,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 | `parse-file iis` | IIS W3C / HTTPERR | [Journaux W3C d’IIS et HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Raccourcis LNK](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | Fichiers `TabState` et `WindowState` du Bloc-notes | [Onglets du Bloc-notes](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [Historique PowerShell](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [Transcriptions PowerShell](../artifacts/powershell-transcripts.md) |
@@ -60,6 +62,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, journaux de RustDesk, `log.txt` d'Atera, `user.config` de ScreenConnect | [Journaux des outils d'accès à distance](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML de tâche exporté | [Fichiers des tâches planifiées](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Historique des shells Unix et des REPL](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Cache des miniatures](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` et leurs copies issues de la rotation ou compressées avec gzip | [Journaux d'accès web](../artifacts/web-access-logs.md) |
 
 ## [Commandes NTFS](filesystem.md) { #ntfs-commands }
@@ -111,6 +114,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 | Commande | Artefact d'entrée | Guide détaillé |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (avec son fichier `-wal`) | [Chronologie Windows](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (avec son fichier `-wal`) | [Notifications Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navigateurs web](../artifacts/browser.md) |
 | `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (avec leurs fichiers `-wal`) | [Capability Access Manager](../artifacts/capability-access.md) |
 | `parse-sqlite event-transcript` | `EventTranscript.db` (avec son fichier `-wal`) | [Données de diagnostic](../artifacts/event-transcript.md) |

@@ -82,6 +82,10 @@
   Capability Access Manager.
 - كان محلل EventTranscript في **Plaso** وقاعدة بيانات الاختبار الخاصة به مرجعَين للبيانات التشخيصية
   (`EventTranscript.db`)؛ وتوجد قاعدة بيانات الاختبار من Plaso في اختبارات Juntei.
+- كان المحلل `windows_push_notification` في **Plaso** وتعريف خدمة الإشعارات في **SQLiteHunter** من
+  Velocidex، مع أثر `Windows.Forensics.NotificationsDatabase` الذي كتبه Zane Gittins لـ
+  **Velociraptor**، مراجعَ لقاعدة بيانات إشعارات Windows، إلى جانب توثيق Microsoft لمخططات الإشعارات
+  المنبثقة والمربعات والشارات؛ وقاعدة بيانات الاختبار الخاصة بـ Plaso مضمَّنة في اختبارات Juntei.
 - كانت **dissect.database** من Fox-IT القراءةَ المستقلة لحسابات Active Directory في `ntds.dit`، مع قارئ ESE
   في **impacket** من Fortra قراءةً ثانية لـ `link_table`. وقدّمت اختبارات dissect.database قاعدة بيانات
   وحدة التحكم بالمجال في مختبر GOAD وقاعدة بيانات AD LDS.
@@ -91,6 +95,8 @@
   المرجع المصدق في **Velociraptor** و**artemis** مراجعَ لقواعد بيانات المرجع المصدق في AD CS؛ وقدّمت dissect.database
   مع حزمة **cryptography** في Python القراءةَ المستقلة. ووصفت أبحاث *Certified Pre-Owned* من SpecterOps إساءة استخدام
   قوالب الشهادات التي تبحث عنها ملاحظات الهوية.
+- كانت أبحاث **bohops** حول التلاعب بسجلات استخدام .NET CLR مرجعًا لمعرفة متى تكتب بيئة التشغيل سجلات
+  الاستخدام، ولإعداد `NGenAssemblyUsageLog`.
 - كانت أداة **CryptnetURLCacheParser** من AbdulRhman Alfaifi وتوثيق Microsoft لبنى ذاكرة التخزين المؤقت
   لعناوين URL في `wincrypt.h` مراجعَ لـ CryptnetUrlCache.
 - كانت مقالة Andrew Rathbun على AboutDFIR وأداته **PCAParser**، وأبحاث **Sygnia**، ومحللات PCA في
@@ -98,6 +104,7 @@
 - كان محلل نصوص جلسات PowerShell في **Plaso** ونصوص جلسات الاختبار الإنجليزية والألمانية الخاصة به مراجعَ لنصوص جلسات PowerShell، إلى جانب الشيفرة المصدرية لـ PowerShell التي تكتبها.
 - كانت محللات سجلات أوامر bash وzsh وfish في **Plaso** وملفات الاختبار الخاصة بها مراجعَ لسجلات أوامر الصدفات، إلى جانب الشيفرة المصدرية لـ bash وzsh وfish وksh93 وCPython وlibedit وNode.js، التي تكتبها وتقرؤها.
 - كان محلل جدار حماية Windows في **Plaso** وسجل الاختبار الخاص به مرجعَين لسجلات جدار حماية Windows، إلى جانب توثيق Microsoft لحقول السجل؛ ويوجد سجل الاختبار من plaso في اختبارات Juntei.
+- كانت **Notepad-State-Library** ‏(MIT) من ogmini وتدويناته المرجعَ لملفات علامات التبويب والنوافذ في Notepad على Windows 11، إلى جانب مقالة AbdulRhman Alfaifi ‏*Exploring Windows Artifacts: Notepad Files*، وأداته **notepad_parser** ‏(MIT أو Apache-2.0)، والأثر `Windows.Forensics.NotepadParser` في **Velociraptor**. وتوجد ملفات الاختبار العامة من Notepad-State-Library وnotepad_parser في اختبارات Juntei، وقدّم notepad_parser قراءةً مستقلة.
 - كان مخطط Task Scheduler من Microsoft المرجعَ لملفات المهام المجدولة؛ وأتاح DFIR Artifact Museum ملفات مهام
   عامة من Windows 10 وWindows Server 2022. وكان تنسيق ملفات .JOB في
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
@@ -121,6 +128,12 @@
   RDPCache في **Velociraptor**، ومكوّن ذاكرة التخزين المؤقت لـ RDP الإضافي في **dissect.target**، مراجعَ لذاكرات
   التخزين المؤقت لصور RDP النقطية، إلى جانب ذاكرة التخزين المؤقت الدائمة للصور النقطية ومفكك ضغط interleaved RLE
   في **FreeRDP**.
+- كانت وثائق **libwtcdb** التي كتبها Joachim Metz عن تنسيق ذاكرة التخزين المؤقت للصور المصغّرة في Windows
+  Explorer، وأداة **Thumbcache Viewer** من Eric Kutcher، و**dissect.thumbcache** من Fox-IT، مراجعَ لذاكرات
+  التخزين المؤقت للصور المصغّرة، وكانت dissect.thumbcache أيضًا قراءةً مستقلة. ووصف بحث Yogesh Khatri، المنشور
+  في أثر ThumbCache الذي كتبه لـ **Velociraptor**، معرّفاتِ الملفات الموجودة خارج أقراص الكمبيوتر نفسه. وقدّم
+  DFIR Artifact Museum ذاكرات تخزين مؤقت عامة من Windows 10 و11، وقدّمت عينات Greendale من dfirlabs ذاكرات
+  تخزين مؤقت من Windows 7 مع فهرس Windows Search الخاص بها.
 
 ## المواصفات والأبحاث { #specifications-and-research }
 

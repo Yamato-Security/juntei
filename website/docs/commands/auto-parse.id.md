@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 Dengan `--image-layout auto`, volume yang memiliki direktori `Windows` di akarnya dan tidak memiliki penanda koleksi diperlakukan sebagai disk untuk pemulihan indeks direktori. Gunakan `--image-layout collection` untuk koleksi logis, terutama jika koleksi itu telah diratakan ke akar volume; opsi ini hanya membaca indeks yang telah diekspor. Gunakan `--image-layout disk` untuk memulihkan indeks asli secara eksplisit. Sumber asli berakhiran `:$INDEX_ALLOCATION:$I30`.
 
-Juntei menyalin berkas yang diperlukan parser dari volume NTFS dalam citra ke ruang kerja privat. Contohnya meliputi hive registri, metadata NTFS, basis data, log IIS dan server web lain, log Windows Firewall, transkrip PowerShell, riwayat shell, serta tugas terjadwal. Untuk basis data ESE, Juntei juga menyalin log transaksi dan berkas titik pemeriksaan dari folder yang sama untuk [Pemutaran Ulang Log ESE](ese-recover.md). Berkas biasa lainnya umumnya diwakili oleh berkas kosong dengan waktu modifikasi asli. Jika `persistence-hunter` memerlukan isi berkas, misalnya program yang dijalankan saat sistem dimulai, isinya dibaca langsung dari citra.
+Juntei menyalin berkas yang diperlukan parser dari volume NTFS dalam citra ke ruang kerja privat. Contohnya meliputi hive registri, metadata NTFS, basis data, log IIS dan server web lain, log Windows Firewall, transkrip PowerShell, riwayat shell, cache thumbnail, serta tugas terjadwal. Untuk basis data ESE, Juntei juga menyalin log transaksi dan berkas titik pemeriksaan dari folder yang sama untuk [Pemutaran Ulang Log ESE](ese-recover.md). Berkas biasa lainnya umumnya diwakili oleh berkas kosong dengan waktu modifikasi asli. Jika `persistence-hunter` memerlukan isi berkas, misalnya program yang dijalankan saat sistem dimulai, isinya dibaca langsung dari citra.
 
 **Sediakan ruang untuk berkas yang disalin**, selain untuk hasil. Wilayah nol ditulis sebagai lubang jika didukung. Nama, struktur, hard link, dan waktu modifikasi dipertahankan. Waktu modifikasi sumber riwayat PowerShell serta waktu pembuatan/modifikasi/akses sumber LNK dan Jump List berasal dari snapshot metadata NTFS asli, bukan salinan sementara. Penyelesaian normal, termasuk kesalahan parser, menghapus salinan; penghentian paksa dapat meninggalkannya. Sumber tetap hanya-baca; log VHDX tertunda diterapkan hanya di memori.
 
@@ -162,7 +162,7 @@ Konfigurasi zona waktu sistem yang dikumpulkan tersedia di hasil
 
 ## Parser yang dijalankannya { #parsers-it-runs }
 
-[**277 artefak dalam 66 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**286 artefak dalam 70 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Kegagalan satu parser tidak menghentikan parser lainnya. `auto-parse` menjalankan tugas-tugas ini untuk setiap komputer
 yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasarkan sumber yang sama seperti penguraian manual, seperti
@@ -191,6 +191,8 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
   izin, serta pengaturan privasi
 - [Data Diagnostik](../artifacts/event-transcript.md) (`EventTranscript.db`): peristiwa yang disimpan Windows
   untuk Diagnostic Data Viewer
+- Notifikasi Windows (`wpndatabase.db`): toast, tile, badge, dan notifikasi raw beserta teksnya, aplikasi yang
+  terdaftar untuk notifikasi, channel push, dan notifikasi terhapus yang dipulihkan
 - Riwayat, unduhan, cookie, dan riwayat formulir browser web (browser berbasis Chromium dan Firefox)
 - WebCache milik Internet Explorer dan Edge lama: riwayat, unduhan, cookie, dan entri cache
 - Job BITS (`qmgr.db`): setiap unduhan dan unggahan dalam antrean beserta URL, path lokal, pemilik,
@@ -201,7 +203,11 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - Berkas PST, OST, MSG, dan OFT Outlook: folder, item, penerima, lampiran, kontak, item kalender, dan tugas
 - Pintasan LNK
 - Jump Lists
+- [Tab Notepad](../artifacts/notepad-tabs.md): tab Notepad Windows 11 beserta berkas, pengaturan, dan teksnya (edit
+  yang belum disimpan diterapkan ulang) serta urutan tab di jendela-jendelanya
 - Recycle Bin: path asli, ukuran, waktu penghapusan, dan pengguna dari item yang dihapus
+- [Cache thumbnail](../artifacts/thumbcache.md): setiap thumbnail yang di-cache Explorer, dengan ID cache,
+  tipe gambar, ukuran, dan SHA-256-nya (gambarnya tidak disimpan)
 - Berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`): tindakan, akun, pemicu, pengaturan,
   dan detail registrasi setiap tugas, serta eksekusi terakhir berkas `.job`
 - Cache bitmap RDP: tile dari layar jarak jauh yang dilihat pengguna, dengan gambar kolase untuk setiap
@@ -223,6 +229,7 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - profil jaringan, antarmuka, share, port proxy, dan route
 - nama dan waktu LSA secrets, serta cached domain logon yang sedang digunakan (tidak ada yang didekripsi)
 - [Log Asisten Kompatibilitas Program](../artifacts/pca.md)
+- [Log Penggunaan .NET CLR](../artifacts/clr-usage-logs.md)
 - [Riwayat PowerShell](../artifacts/powershell-history.md), [Transkrip PowerShell](../artifacts/powershell-transcripts.md), [Riwayat shell Unix dan REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Log Windows Firewall](../artifacts/firewall.md)
@@ -289,6 +296,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -307,6 +316,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -326,6 +337,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -407,6 +420,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -455,15 +470,15 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 | `Applications` | Riwayat aplikasi (jejak alat pihak ketiga) |
 | `Applications` | Program terinstal |
 | `BrowserActivity` | Riwayat, unduhan, cookie, dan riwayat formulir browser web, termasuk entri terhapus yang dipulihkan; WebCache milik Internet Explorer dan Edge lama |
-| `Communication` | Berkas PST, OST, MSG, dan OFT Outlook: folder, item, penerima, lampiran, kontak, item kalender, dan tugas |
+| `Communication` | Berkas PST, OST, MSG, dan OFT Outlook: folder, item, penerima, lampiran, kontak, item kalender, dan tugas; notifikasi Windows (`wpndatabase.db`) |
 | `ExternalDevices` | Perangkat dan volume USB |
-| `FileAndFolderOpening` | Jump Lists, pintasan LNK, Microsoft Office, daftar MRU, dialog Open dan Save As, RecentDocs, ShellBags |
-| `FileExistence` | Amcache, Recycle Bin, ShimCache, indeks Windows Search |
+| `FileAndFolderOpening` | Jump Lists, pintasan LNK, Microsoft Office, daftar MRU, tab Notepad, dialog Open dan Save As, RecentDocs, ShellBags |
+| `FileExistence` | Amcache, Recycle Bin, ShimCache, cache thumbnail, indeks Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Jurnal USN |
 | `NetworkActivity` | Job BITS (unduhan dan unggahan dalam antrean); cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); log Windows Firewall (koneksi yang diizinkan dan paket yang dibuang); permintaan IIS dan, dengan `--sigma`, peringatan Sigma-nya; profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM; log akses Apache, Nginx, dan Tomcat beserta peringatan Sigma-nya |
 | `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server); Kebijakan Grup dari `ntds.dit` dan SYSVOL milik domain controller; akun, komputer, dan grup Active Directory dari `ntds.dit` |
 | `Persistence` | Temuan Persistence Hunter, konfigurasi boot (BCD), autostart registry, layanan, TaskCache, berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, Capability Access Manager (penggunaan kamera, mikrofon, dan lokasi), FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist, Linimasa Windows (`ActivitiesCache.db`) |
+| `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, Capability Access Manager (penggunaan kamera, mikrofon, dan lokasi), log penggunaan .NET CLR, FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist, Linimasa Windows (`ActivitiesCache.db`) |
 | `Registry` | Key dan nilai hive umum, termasuk record yang dipulihkan |
 | `SecurityProducts` | Riwayat deteksi Defender; metadata karantina Defender dan konten hasil ekstraksi opsional; pengaturan keamanan (Defender, UAC, perlindungan kredensial, RDP, firewall, logging) |
 | `ShellHistory` | Riwayat perintah PowerShell PSReadLine; waktu modifikasi berkas adalah metadata, tanpa waktu eksekusi perintah; riwayat shell Unix (Git Bash dan WSL) serta prompt Python dan Node.js |
@@ -484,9 +499,11 @@ Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, 
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -495,7 +512,7 @@ Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, 
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `CapabilityAccess.csv`, dan `EventTranscript.csv`. Tabel yang berasal dari registry menggunakan prefiks `Registry-`, termasuk
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv`, dan `EventTranscript.csv`. Tabel yang berasal dari registry menggunakan prefiks `Registry-`, termasuk
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv`, dan `Registry-SystemInfo.csv`.
 Key dan nilai hive umum ada di `Registry-Dump.csv`. Tabel Amcache adalah
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
@@ -527,7 +544,9 @@ lama juga berada di sana: `WebCache-History.csv`, `WebCache-Downloads.csv`,
 Tabel Outlook berada di `Communication`: `Outlook-Files.csv`, `Outlook-Folders.csv`,
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv`, dan `Outlook-Tasks.csv`, beserta `Outlook-logs.txt`; lihat
-[Outlook](../artifacts/outlook.md#automatic-parsing).
+[Outlook](../artifacts/outlook.md#automatic-parsing). Notifikasi Windows berada di
+`Communication/Notifications.csv`, beserta `Notifications-logs.txt`; lihat
+[Notifikasi Windows](../artifacts/notifications.md#timeline-behavior).
 Lihat [tabel penempatan SRUM selengkapnya](../artifacts/srum.md#categorized-auto-parse-output).
 
 Log sesuai dengan nama artefak yang ditulis dengan huruf kapital, seperti `Registry-SAM-logs.txt`, `PrefetchTimeline-logs.txt`,
@@ -759,3 +778,11 @@ Berkas bernama `PowerShell_transcript.*.txt` ditemukan di folder mana pun dan di
 ## Riwayat shell Unix dan REPL { #unix-shell-and-repl-histories }
 
 Berkas `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history`, dan `.node_repl_history` ditemukan di profil pengguna, layanan, dan sistem serta di folder home distribusi WSL (`rootfs\home\<user>` dan `rootfs\root`, serta `lxss\home\<user>` dan `lxss\root` pada rilis WSL pertama), lalu disalin saat staging VHDX/E01. Nama yang sama di folder lain dikecualikan. Hasil disimpan sebagai `ShellHistory/ShellHistory.csv` (atau `.json`/`.jsonl` sesuai format pilihan). Waktunya dalam UTC, sehingga `-Z` menampilkannya pada offset yang dipilih, dan `super-timeline` membuat peristiwa dari setiap entri yang memiliki waktu. Sebagian besar entri tidak memiliki waktu dan hanya ada dalam hasil penguraian. Lihat [Riwayat shell Unix dan REPL](../artifacts/shell-history.md).
+
+## Tab Notepad { #notepad-tabs }
+
+Berkas yang dinamai dengan GUID (`<GUID>.bin`, `<GUID>.0.bin`, dan `<GUID>.1.bin`) di folder `TabState` dan `WindowState` ditemukan di profil mana pun, lalu disalin saat staging VHDX/E01. Nama yang sama di folder lain dikecualikan. Hasil disimpan sebagai `FileAndFolderOpening/NotepadTabs.csv` (atau `.json`/`.jsonl` sesuai format pilihan). Waktu berkas yang tersimpan dalam UTC, sehingga `-Z` menampilkannya pada offset yang dipilih, dan `super-timeline` membuat peristiwa dari waktu berkas tersimpan milik setiap tab. Lihat [Tab Notepad](../artifacts/notepad-tabs.md).
+
+## Cache thumbnail { #thumbnail-caches }
+
+Berkas `thumbcache_*.db`, termasuk `thumbcache_idx.db`, ditemukan di folder mana pun dan disalin saat staging VHDX/E01. Hasil disimpan sebagai `FileExistence/Thumbcache.csv` (atau `.json`/`.jsonl` sesuai format pilihan), satu baris per thumbnail yang di-cache. Gambarnya tidak disimpan; jalankan `parse-file thumbcache --extract <DIR>` pada folder `Explorer` yang dikumpulkan untuk mendapatkannya. Hanya indeks Windows Vista yang memiliki waktu, yaitu waktu modifikasi terakhir berkas sumber: `-Z` menampilkannya pada offset yang dipilih dan `super-timeline` membuat peristiwa dari setiap waktu tersebut. Lihat [Cache Thumbnail](../artifacts/thumbcache.md).

@@ -124,6 +124,22 @@ de libyal.
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) d'Andrew Rathbun sont identiques champ par champ, et les
 fichiers de test de plaso donnent les valeurs qu'attendent les parseurs PCA de plaso.
 
+## Journaux d'utilisation du CLR .NET { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` lit lui-même les journaux. Une lecture indépendante écrite en Python pour la comparaison,
+qui ne partage aucun code avec Juntei (le module `csv` de Python pour les valeurs et des expressions régulières pour
+les trois formats de ligne du runtime), trouve la même valeur dans chaque colonne des 31 journaux du jeu de test,
+aussi bien dans la sortie CSV que dans les sorties JSON et JSONL, et signale des problèmes exactement pour les
+journaux pour lesquels Juntei en signale. Ces journaux sont 19 journaux écrits par `clr.dll` 4.8.10011.0 sur une VM
+de laboratoire Windows 11 version 26H2 (ARM64) pour des programmes de test et pour Windows PowerShell, exécutés en
+tant qu'utilisateur, SYSTEM, LocalService et NetworkService dans les runtimes x64, x86 et ARM64, et 12 journaux
+synthétiques : un journal vide, un journal rempli de NUL, un journal coupé, un journal avec remplissage, de l'UTF-16
+et de l'UTF-8 avec marque d'ordre des octets, des fins de ligne LF, des octets qui ne sont pas de l'UTF-8, une ligne
+de 60 000 caractères, des lignes mal formées, des architectures mélangées et le dossier d'une application
+empaquetée. Les exécutions sur la VM ont aussi établi quand le runtime écrit un journal : seulement lors d'un arrêt
+normal, au plus une fois toutes les 24 heures, en remplaçant le fichier, jamais au-delà de 32 Kio et, sur cette
+build, seulement si `AllowPotentiallyInsecureAutoNgenBehaviors` est défini.
+
 ## Journal USN { #usn-journal }
 
 La crate usn de [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) est un fork
@@ -284,6 +300,35 @@ laboratoire, les heures des événements avaient 4 jours et 10 heures de retard 
 pour tous les événements ; le `AggregationStartTime` de la charge utile d'un événement `AppInteractivitySummary`
 indiquait l'horloge système.
 
+## Notifications Windows { #windows-notifications }
+
+`parse-sqlite notifications` lit `wpndatabase.db` avec le lecteur SQLite de
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), en appliquant le fichier `-wal`. Il a
+été comparé sur la base de données publique de Windows 10 de Plaso et sur des bases créées pour les tests : deux
+qui rejouent ce que Windows 11 build 26300 a stocké sur une VM de laboratoire pour des toasts fictifs déclenchés
+depuis PowerShell sous trois identifiants d'application (l'une avec toutes les modifications encore dans le fichier
+`-wal`, l'autre après condensation, suppressions et un point de contrôle), et des bases synthétiques contenant tous
+les types de notifications, des valeurs inhabituelles et des charges utiles endommagées.
+
+- Un script Python qui ne partage aucun code avec Juntei a lu une copie de chaque base de données avec la
+  bibliothèque `sqlite3` de Python, a converti lui-même les dates et a lu les charges utiles avec ElementTree : les
+  1 566 valeurs des 122 enregistrements actuels correspondaient toutes sauf une, une entité définie par la
+  déclaration de type de document d'une charge utile synthétique, qu'ElementTree développe et que Juntei conserve
+  telle qu'elle est écrite. Sur quatre copies de la propre base de données de la VM de laboratoire, avec de vraies
+  notifications d'autres applications (non publiées), de 263 à 274 enregistrements et jusqu'à 2 724 valeurs
+  correspondaient pour chaque copie.
+- Chaque état validé de chaque fichier `-wal` a été lu avec `sqlite3` : chaque notification supprimée que Juntei
+  récupère sans problème est une ligne d'un état antérieur, avec les mêmes identifiant, type, ordre, tag, heure
+  d'arrivée et charge utile (2 sur 2 et 33 sur 34 dans les deux rejeux, 77 sur 79 dans une copie provenant de la
+  VM). Les autres sont des structures qui ont la forme d'une ligne mais ne contiennent aucune date valide, et le
+  signalent dans `Problems`.
+- Les valeurs de test de Plaso pour sa base de données (le premier gestionnaire et le premier toast, avec leurs
+  dates) sont identiques.
+- Sur la VM de laboratoire, l'heure d'arrivée de chaque toast se situait entre les heures que le script avait
+  journalisées avant et après son déclenchement, l'expiration était celle que le script avait définie (sinon trois
+  jours plus tard), l'heure de démarrage correspondait à celle signalée par WMI et la date de création d'un
+  gestionnaire correspondait au premier toast de l'application.
+
 ## Internet Explorer et l'ancien Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` lit `WebCacheV01.dat` avec
@@ -362,6 +407,31 @@ publiques, les 13 057 cellules de comparaison partagées, y compris les horodat
 parseur de référence. Six fichiers refusés par la référence (listes personnalisées vides, pied de page manquant, ou fichier
 qui n'était pas une Jump List) ont été soit décodés, soit explicitement signalés par Juntei.
 
+## Onglets du Bloc-notes { #notepad-tabs }
+
+`parse-file notepad-tabs` lit les fichiers lui-même. Un lecteur Python indépendant, écrit pour la comparaison à partir
+des descriptions du format par ogmini et AbdulRhman Alfaifi, et qui ne partage aucun code avec Juntei, donne la même
+valeur pour les 1 449 champs des 63 enregistrements des fichiers de test du laboratoire, d'ogmini et synthétiques,
+ainsi que pour quatre instantanés supplémentaires de la session de laboratoire. Les seules différences portent sur les
+fichiers synthétiques endommagés, où Juntei conserve ce qui peut être lu et où le lecteur plus strict ne le fait pas :
+un texte tronqué, la partie lisible d'un bloc de modification tronqué, les enregistrements de fichiers d'état sans
+fichier d'onglet et d'une copie de fenêtre tronquée, et l'onglet placé par la seule copie de fenêtre dont la liste
+d'onglets est complète (qui échoue à son contrôle CRC32). Une date de fichier postérieure à l'an 9999 est vide dans
+Juntei, avec un problème signalé.
+
+[notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 d'Alfaifi, compilé à partir des sources,
+lit 125 fichiers d'onglet : les fichiers du laboratoire à huit moments de la session, les fichiers d'ogmini, les
+fichiers synthétiques et les propres échantillons de notepad_parser, dont les plus volumineux ne figurent pas dans les
+tests de Juntei. Les 1 541 valeurs comparées concordent toutes avec celles de Juntei : le type d'onglet, le chemin, la
+taille, la date du fichier (à la seconde près, telle que notepad_parser l'affiche), le SHA-256, l'encodage, les fins
+de ligne, le texte avec les blocs de modification appliqués, le nombre de blocs et, pour les onglets sans fichier
+d'état, la sélection et les paramètres.
+
+Les fichiers du laboratoire proviennent du Bloc-notes 11.2609 sous Windows 11, piloté par des frappes clavier dans une
+VM. La date stockée de chaque onglet de fichier est égale, à 100 nanosecondes près, à la date de dernière écriture du
+fichier, telle qu'elle avait été fixée avant que le Bloc-notes ne l'ouvre ou telle que l'enregistrement par le
+Bloc-notes l'a laissée, et le texte rejoué de chaque onglet correspond à ce qui a été saisi.
+
 ## Corbeille { #recycle-bin }
 
 `parse-file recycle-bin` est le parseur propre à Juntei. Sur les échantillons publics de
@@ -390,6 +460,36 @@ première ligne d'une tuile. Juntei et bmc-tools décodent les 3 000 tuiles en 
 commence sur la première ligne et la dépasse, les deux divergent : Juntei suit la spécification et le décodeur de
 FreeRDP, qui conservent les règles de la première ligne pour tout l'ordre, tandis que bmc-tools change de règles au
 milieu de celui-ci.
+
+## Caches de miniatures { #thumbnail-caches }
+
+`parse-file thumbcache` est le parseur propre à Juntei. Une lecture indépendante, écrite en Python pour la
+comparaison et qui ne partage aucun code avec Juntei, trouve la même valeur dans chaque champ de 830 entrées et
+entrées d'index (18 234 champs) de caches de toutes les versions du format : les caches Windows 10 et Windows 11 du
+DFIR Artifact Museum, les caches de test de [dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache) pour
+Windows Vista, 7, 8.1, 10 et 11, les caches Windows 7 des
+[spécimens Greendale](https://github.com/dfirlabs/greendale-specimens) de dfirlabs, les caches qu'a écrits
+Windows 11 version 26H2 sur une VM de laboratoire avant et après avoir créé les miniatures d'images conçues pour les
+tests, et des caches synthétiques de Windows Vista à 11. Toutes les sommes de contrôle d'en-tête et de données des
+caches écrits par Windows concordent, et aucune entrée n'en a été récupérée par carving. Les tests de Juntei
+comprennent les caches Windows 11 du musée, les entrées des trois images de test de la VM de laboratoire et les caches
+synthétiques, avec des fichiers endommagés.
+
+dissect.thumbcache, exécuté comme programme distinct, lit les mêmes 820 entrées, avec les mêmes ID de cache,
+identifiants, extensions et SHA-256 d'image ; il ne lit pas les caches de Windows 8 (version 30 du format). Il lit
+aussi les mêmes entrées d'index, sauf dans les index de Windows 8.1, où il lit chaque emplacement avec 4 octets de
+retard : ses ID de cache y contiennent des octets d'indicateurs, et aucun des 51 ID de cache qu'il lit dans son
+propre index de test Windows 8.1 n'est celui d'une entrée des caches situés à côté. Juntei lit les emplacements à partir de l'octet 120,
+là où le nombre d'emplacements et la taille du fichier les placent, et là où leurs positions désignent des entrées
+portant les mêmes ID de cache. Aucun cache écrit par Windows 8 n'était disponible ; les caches synthétiques suivent
+la description de libwtcdb.
+
+Les ID de cache sont ceux que conserve Windows Search. Sur la VM de laboratoire, les ID de miniature que Windows a
+renvoyés par son API de miniatures (`IThumbnailCache`) et le `System.ThumbnailCacheId` des fichiers étaient les
+valeurs `CacheID` de leurs entrées, et 13 éléments du `Windows.db` de la VM sont reliés à ses caches. Les index
+Windows 11 et Windows 10 du musée relient respectivement 7 et 8 éléments (ce dernier aussi bien dans sa copie propre
+que dans sa copie « dirty »), et l'index Windows 7 de Greendale en relie 5, comme l'explique
+[Relier une miniature à son fichier](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
 
 ## ShimCache { #shimcache }
 

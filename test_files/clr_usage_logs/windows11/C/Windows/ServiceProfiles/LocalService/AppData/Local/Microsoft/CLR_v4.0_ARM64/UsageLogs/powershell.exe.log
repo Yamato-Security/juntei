@@ -1,0 +1,16 @@
+1,"fusion","GAC",0
+1,"WinRT","NotApp",1
+3,"System, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\System\d851091b35decb649f3d2f9020417259\System.ni.dll",0
+3,"System.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\System.Core\f58cca2ef4651d2f63d590a156ab222d\System.Core.ni.dll",0
+3,"Microsoft.PowerShell.ConsoleHost, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\Microsoft.Pb378ec07#\42f8d0537520e58dcb6a8de066a5294b\Microsoft.PowerShell.ConsoleHost.ni.dll",0
+3,"System.Management.Automation, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\System.Manaa57fc8cc#\9268faef5b2d5c1c98985e1ac9e6c665\System.Management.Automation.ni.dll",0
+3,"Microsoft.Management.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\Microsoft.Mf49f6405#\b8fb2dfba83127fc30fe58c75970487e\Microsoft.Management.Infrastructure.ni.dll",0
+3,"System.Xml, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\System.Xml\6bab2b3817e9b2fda65fdb8bb53101d8\System.Xml.ni.dll",0
+3,"System.Management, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\System.Management\0687fa24c9fd8eb17e0f263555a0a448\System.Management.ni.dll",0
+3,"System.DirectoryServices, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\System.Dired13b18a9#\f54a66f6f0548a3ed6417cdea9beec2c\System.DirectoryServices.ni.dll",0
+2,"System.Numerics, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089",0
+3,"System.Data, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\System.Data\dcdfc23594e0de87e2fa2f1b39ea6470\System.Data.ni.dll",0
+3,"System.Configuration, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\System.Configuration\0e17c22383e4e920ba611e3f35fc0613\System.Configuration.ni.dll",0
+3,"Microsoft.PowerShell.Security, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\Microsoft.P6f792626#\09c4bec275ed869178ea9dd4aaa46fe4\Microsoft.PowerShell.Security.ni.dll",0
+3,"System.Transactions, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089","C:\WINDOWS\assembly\NativeImages_v4.0.30319_ARM64\System.Transactions\9c319fd89baad517cd1d839dd9f9340d\System.Transactions.ni.dll",0
+2,"Microsoft.CSharp, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a",0

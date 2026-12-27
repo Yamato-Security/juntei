@@ -44,6 +44,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | الأمر | الأثر الرقمي المُدخل | الدليل التفصيلي |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [سجلات استخدام .NET CLR](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` و`Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [سجل اكتشافات Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`، `MPDetection-*.log` | [سجلات حماية Defender](../artifacts/defender-logs.md) |
@@ -53,6 +54,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file iis` | IIS W3C / HTTPERR | [سجلات IIS W3C وHTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`، `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [اختصارات LNK](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | ملفات `TabState` و`WindowState` الخاصة بـ Notepad | [علامات تبويب Notepad](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`، `*.ost`، `*.msg`، `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [سجل PowerShell](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md) |
@@ -63,6 +65,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`، `file_transfer_trace.txt`، `*.trace`، `Connections_incoming.txt`، `Connections.txt`، `TeamViewer*_Logfile.log`، `SPLog.txt`، `FTCLog.txt`، سجلات RustDesk، و`log.txt` الخاص بـ Atera، و`user.config` الخاص بـ ScreenConnect | [سجلات أدوات الوصول عن بُعد](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`، و`Windows\Tasks\*.job`، وملفات XML المُصدَّرة للمهام | [ملفات المهام المجدولة](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`، `.sh_history`، `.zsh_history`، `.zhistory`، `fish_history`، `.python_history`، `.node_repl_history` | [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`، `thumbcache_idx.db` | [ذاكرة التخزين المؤقت للصور المصغّرة](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`، `access_log`، `localhost_access_log.*.txt` والنسخ المدوّرة أو المضغوطة بـ gzip | [سجلات الوصول إلى الويب](../artifacts/web-access-logs.md) |
 
 ## [أوامر NTFS](filesystem.md) { #ntfs-commands }
@@ -114,6 +117,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | الأمر | الأثر الرقمي المُدخل | الدليل التفصيلي |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` ‏(مع ملف `-wal` الخاص به) | [المخطط الزمني لـ Windows](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` ‏(مع ملف `-wal` الخاص به) | [إشعارات Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`، `Cookies`، `Web Data`، `places.sqlite`، `cookies.sqlite`، `formhistory.sqlite` | [متصفحات الويب](../artifacts/browser.md) |
 | `parse-sqlite capability-access` | `CapabilityAccessManager.db`، `CapabilityConsentStorage.db` ‏(مع ملفَّي `-wal` الخاصين بهما) | [Capability Access Manager](../artifacts/capability-access.md) |
 | `parse-sqlite event-transcript` | `EventTranscript.db` ‏(مع ملف `-wal` الخاص به) | [البيانات التشخيصية](../artifacts/event-transcript.md) |

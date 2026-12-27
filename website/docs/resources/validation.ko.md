@@ -114,6 +114,10 @@ libyal의 독립적인 Prefetch 구현인 [libscca](https://github.com/libyal/li
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) 결과 231개 행이 모든 필드에서 일치하며, plaso의 테스트
 파일에서는 plaso의 PCA 파서가 기대하는 값이 나옵니다.
 
+## .NET CLR 사용 로그 { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs`는 로그를 직접 읽습니다. 비교를 위해 Python으로 따로 작성했으며 Juntei와 코드를 공유하지 않는 독립적인 판독기(값은 Python의 `csv` 모듈로, 런타임의 세 가지 줄 형식은 정규식으로 읽음)는, 테스트 세트의 로그 31개 모두의 모든 열에서 CSV, JSON, JSONL 출력 모두 같은 값을 얻으며, 문제를 보고하는 로그도 Juntei가 문제를 보고하는 로그와 정확히 같습니다. 테스트 로그는 실습용 VM의 Windows 11 버전 26H2(ARM64)에서 `clr.dll` 4.8.10011.0이 기록한 로그 19개와 합성 로그 12개입니다. 앞의 로그는 테스트 프로그램과 Windows PowerShell을 사용자, SYSTEM, LocalService, NetworkService로, x64, x86, ARM64 런타임에서 실행해 얻었습니다. 합성 로그는 빈 파일, NUL로 채운 파일, 잘린 파일, 패딩이 있는 파일, UTF-16과 바이트 순서 표시가 있는 UTF-8, LF 줄 바꿈, UTF-8이 아닌 바이트, 60,000자짜리 줄, 형식이 잘못된 줄, 섞인 아키텍처, 패키지 앱의 폴더입니다. VM 실행으로 런타임이 로그를 기록하는 조건도 확인했습니다. 정상 종료 시에만, 24시간에 최대 한 번, 파일을 통째로 교체하며, 32 KiB를 넘지 않고, 해당 빌드에서는 `AllowPotentiallyInsecureAutoNgenBehaviors`가 설정된 경우에만 기록합니다.
+
 ## USN 저널 { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser)의 usn 크레이트는
@@ -244,6 +248,29 @@ Plaso의 데이터베이스에서는 모든 이벤트의 `timestamp`가 페이�
 시스템 시계보다 4일 10시간 늦었으며, 그 차이는 모든 이벤트에서 같았습니다. `AppInteractivitySummary`
 페이로드의 `AggregationStartTime`은 시스템 시계를 나타냈습니다.
 
+## Windows 알림 { #windows-notifications }
+
+`parse-sqlite notifications`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)의 SQLite 리더로
+`wpndatabase.db`를 읽고 `-wal` 파일을 적용합니다. Plaso의 공개 Windows 10 데이터베이스와 테스트용으로 만든
+데이터베이스를 대상으로 비교했습니다. 테스트용 데이터베이스 중 2개는 실습용 VM에서 PowerShell로 세 가지 앱 ID를
+사용해 띄운 가상의 토스트에 대해 Windows 11 빌드 26300이 저장한 내용을 재현한 것입니다(하나는 모든 변경 사항이
+아직 `-wal` 파일에 있고, 다른 하나는 축약, 제거, 체크포인트를 거친 것입니다). 나머지는 모든 알림 유형, 특이한 값,
+손상된 페이로드를 담은 합성 데이터베이스입니다.
+
+- Juntei와 코드를 공유하지 않는 Python 스크립트가 각 데이터베이스의 사본을 Python `sqlite3` 라이브러리로 읽고,
+  시간을 직접 변환하고, 페이로드를 ElementTree로 읽었습니다. 현재 레코드 122개의 값 1,566개가 하나를 제외하고
+  모두 일치했습니다. 일치하지 않은 하나는 합성 페이로드의 문서 형식 선언이 정의하는 엔터티로, ElementTree는 이를
+  확장하고 Juntei는 작성된 그대로 유지합니다. 다른 앱의 실제 알림이 들어 있는(공개하지 않음) 실습용 VM 자체
+  데이터베이스의 사본 4개에서는 각각 레코드 263~274개와 최대 2,724개의 값이 일치했습니다.
+- 각 `-wal` 파일의 커밋된 모든 상태를 `sqlite3`로 읽었습니다. Juntei가 문제없이 복구한 삭제 알림은 모두 이전
+  상태에 있던 행이었고, ID, 유형, 순서, 태그, 도착 시간, 페이로드가 같았습니다(두 재현본에서 2개 중 2개와 34개 중
+  33개, VM에서 가져온 사본에서 79개 중 77개). 나머지는 행의 형태에는 맞지만 유효한 시간이 없는 것으로, 그 사실이
+  `Problems`에 표시됩니다.
+- Plaso가 해당 데이터베이스에 대해 준비한 테스트 값(첫 번째 처리기와 토스트, 그리고 그 시간)이 같았습니다.
+- 실습용 VM에서 각 토스트의 도착 시간은 스크립트가 토스트를 띄우기 직전과 직후에 기록한 시간 사이에 있었고, 만료
+  시간은 스크립트가 설정한 시간(설정하지 않은 경우 3일 후)이었습니다. 부팅 시간은 WMI가 보고한 시간과 일치했고,
+  처리기의 생성 시간은 해당 앱의 첫 번째 토스트와 일치했습니다.
+
 ## Internet Explorer와 레거시 Edge(WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)로
@@ -314,6 +341,14 @@ List 관련 작업을 사용하며, 포함된 링크는 `ys-lnk-parser`로 디�
 6개(빈 사용자 지정 목록, 바닥글 누락, 또는 Jump List가 아닌 파일)는 Juntei가 디코딩하거나 명시적으로
 보고했습니다.
 
+## 메모장 탭 { #notepad-tabs }
+
+`parse-file notepad-tabs`는 파일을 직접 읽습니다. 비교를 위해 ogmini와 AbdulRhman Alfaifi의 형식 설명을 바탕으로 작성했고 Juntei와 코드를 공유하지 않는 별도의 Python 판독기는, 실습 환경, ogmini, 합성 테스트 파일의 레코드 63개에 있는 필드 1,449개 모두와 실습 세션의 추가 스냅숏 4개에서 같은 값을 냅니다. 차이는 손상된 합성 파일에서만 나타나며, Juntei는 읽을 수 있는 부분을 유지하지만 더 엄격한 판독기는 그렇지 않습니다. 해당하는 것은 잘린 텍스트, 잘린 편집 청크의 읽을 수 있는 부분, 탭 파일이 없는 상태 파일의 레코드, 잘린 창 사본의 레코드, 그리고 탭 목록이 온전한 유일한 창 사본(CRC32 검사에는 실패함)에 따라 위치가 정해진 탭입니다. 9999년 이후의 파일 시간은 Juntei에서 비어 있으며, 문제로 보고됩니다.
+
+소스에서 빌드한 Alfaifi의 [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0으로 탭 파일 125개를 읽었습니다. 세션의 여덟 시점에서 얻은 실습 파일, ogmini의 파일, 합성 파일, notepad_parser 자체 샘플이며, 그중 큰 샘플은 Juntei의 테스트에서 제외했습니다. 비교한 값 1,541개가 모두 Juntei와 일치합니다. 비교 항목은 탭 유형, 경로, 크기, 파일 시간(notepad_parser가 표시하는 대로 초 단위), SHA-256, 인코딩, 줄 끝 형식, 편집 청크를 적용한 텍스트, 청크 수, 그리고 상태 파일이 없는 탭의 선택 영역과 설정입니다.
+
+실습 파일은 VM의 Windows 11에서 키 입력으로 조작한 메모장 11.2609가 기록한 것입니다. 각 파일 탭에 보관된 시간은, 메모장이 파일을 열기 전에 설정한 값이든 메모장 자체의 저장으로 남은 값이든, 파일의 마지막 쓰기 시간과 100나노초 단위까지 같습니다. 또한 모든 탭의 재생한 텍스트는 입력한 내용과 일치합니다.
+
 ## 휴지통 { #recycle-bin }
 
 `parse-file recycle-bin`은 Juntei의 자체 파서입니다. [rifiuti2](https://github.com/abelcheung/rifiuti2)의 공개
@@ -340,6 +375,33 @@ kofu에서는 `Cache????.bin` 파일 3개에 들어 있는 타일 1,911개가 �
 3,000개 모두를 같은 픽셀로 디코딩합니다. 오더가 첫 행에서 시작해 그 행을 넘어 이어지면 둘의 결과가
 달라집니다. Juntei는 사양과 FreeRDP 디코더를 따라 오더 전체에 첫 행의 규칙을 유지하지만, bmc-tools는 오더
 중간에 규칙을 바꿉니다.
+
+## 썸네일 캐시 { #thumbnail-caches }
+
+`parse-file thumbcache`는 Juntei의 자체 파서입니다. 비교를 위해 Python으로 따로 작성했으며 Juntei와 코드를
+공유하지 않는 독립적인 판독기는, 모든 형식 버전의 캐시에 있는 엔트리와 인덱스 엔트리 830개의 모든 필드(18,234개)에서
+같은 값을 얻습니다. 대상 캐시는 DFIR Artifact Museum의 Windows 10 및 Windows 11 캐시,
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache)의 Windows Vista, 7, 8.1, 10, 11 테스트 캐시,
+dfirlabs의 [Greendale 표본](https://github.com/dfirlabs/greendale-specimens)에 있는 Windows 7 캐시, 실습용 VM에서
+Windows 11 버전 26H2가 테스트용으로 만든 이미지의 썸네일을 만들기 전과 후에 기록한 캐시, 그리고 Windows Vista부터
+11까지의 합성 캐시입니다. Windows가 기록한 캐시의 헤더 체크섬과 데이터 체크섬은 모두 일치하며, 이 캐시에서
+카빙된 엔트리는 없었습니다. Juntei의 테스트에는 DFIR Artifact Museum의 Windows 11 캐시, 실습용 VM에서 얻은 테스트
+이미지 3개의 엔트리, 그리고 손상된 파일을 포함한 합성 캐시가 들어 있습니다.
+
+별도 프로그램으로 실행한 dissect.thumbcache는 같은 엔트리 820개를 같은 캐시 ID, 식별자, 확장명, 이미지
+SHA-256으로 읽습니다. Windows 8 캐시(형식 버전 30)는 읽지 못합니다. 인덱스 엔트리도 같게 읽지만, Windows 8.1
+인덱스에서는 모든 슬롯을 4바이트 늦게 읽습니다. 그 결과 이 인덱스에서 dissect.thumbcache가 출력하는 캐시 ID에는
+플래그 바이트가 들어가며, dissect.thumbcache가 자체 Windows 8.1 테스트 인덱스에서 읽는 캐시 ID 51개 중 어느 것도 옆에 있는
+캐시의 엔트리 ID가 아닙니다. Juntei는 슬롯을 120바이트 위치부터 읽습니다. 슬롯 수와 파일 크기로 계산하면 슬롯은
+그 위치에 있으며, 그렇게 읽은 슬롯의 오프셋은 같은 캐시 ID를 가진 엔트리를 가리킵니다. Windows 8이 기록한 캐시는
+구할 수 없었으며, 합성 캐시는 libwtcdb의 설명을 따릅니다.
+
+캐시 ID는 Windows Search가 보관하는 ID와 같습니다. 실습용 VM에서 Windows가 썸네일 API(`IThumbnailCache`)로
+반환한 썸네일 ID와 파일의 `System.ThumbnailCacheId`는 해당 엔트리의 `CacheID` 값과 같았으며, VM의 `Windows.db`에
+있는 항목 13개가 그 VM의 캐시와 연결됩니다.
+[썸네일을 파일과 연결하기](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file)에서 설명한 방법으로, DFIR
+Artifact Museum의 Windows 11 색인과 Windows 10 색인은 각각 항목 7개와 8개를(Windows 10 색인은 정상 사본과 더티
+사본 모두), Greendale의 Windows 7 색인은 항목 5개를 연결합니다.
 
 ## ShimCache { #shimcache }
 

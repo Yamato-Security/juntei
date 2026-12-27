@@ -1,7 +1,7 @@
 # Dosya Komutları { #file-commands }
 
-`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, CryptoAPI'nin URL önbelleği, Defender tespit geçmişi, günlükleri ve karantinası, Windows Güvenlik Duvarı günlükleri, PowerShell geçmişi ve transkriptleri,
-Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları, Görev Zamanlayıcı'nın görev dosyaları, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri, IIS, Apache, Nginx ve Tomcat erişim günlükleri ve Unix kabukları ile Python ve Node.js istemlerinin geçmişleri. Otomatik Jump Lists bileşik dosya (compound file)
+`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, .NET Framework'ün kullanım günlükleri, CryptoAPI'nin URL önbelleği, Defender tespit geçmişi, günlükleri ve karantinası, Windows Güvenlik Duvarı günlükleri, Windows 11 Not Defteri'nin kaydedilmiş sekmeleri, PowerShell geçmişi ve transkriptleri,
+Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları, Görev Zamanlayıcı'nın görev dosyaları, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri, IIS, Apache, Nginx ve Tomcat erişim günlükleri, Unix kabukları ile Python ve Node.js istemlerinin geçmişleri ve Explorer'ın küçük resim önbellekleri. Otomatik Jump Lists bileşik dosya (compound file)
 kapsayıcısı kullanır; özel Jump Lists farklı bir ikili düzen kullanır. Her ikisi de aynı artefakt
 komutuna aittir.
 
@@ -15,6 +15,7 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
+  clr-usage-logs         Parse the .NET Framework's assembly usage logs (CLR_v4.0\UsageLogs\<program>.log)
   cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
@@ -25,6 +26,7 @@ Commands:
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists             Parse Jump Lists
   lnk                    Parse shortcuts
+  notepad-tabs           Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
   outlook                Parse Outlook PST, OST, MSG and OFT files
   pca                    Parse Windows 11 Program Compatibility Assistant logs
   powershell-history     Parse PowerShell command history (PSReadLine)
@@ -35,11 +37,53 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file clr-usage-logs` { #parse-file-clr-usage-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file clr-usage-logs <INPUT> [OPTIONS]
+
+Read the logs the .NET Framework 4 runtime writes for Auto NGen: UsageLogs\<program>.log in the
+CLR_v4.0, CLR_v4.0_32 and CLR_v4.0_ARM64 folders of each profile's AppData\Local\Microsoft. One row
+per log, with the program it is named after, the user from the profile path and the GAC assemblies
+and native images the program loaded. The logs hold no times.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CLR usage logs (.log files in Microsoft\CLR_*\UsageLogs folders)
+  -f, --file <FILE>      File path to one CLR usage log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file clr-usage-logs -d evidence/ -o clr-usage-logs.csv
+juntei parse-file clr-usage-logs -f Users/analyst/AppData/Local/Microsoft/CLR_v4.0/UsageLogs/powershell.exe.log -t json
+```
+
+Günlük başına bir kayıt: günlüğe adını veren program, profil yolundan alınan kullanıcı, çalışma
+zamanının mimarisi ve günlüğün satırlarındaki bağlama bağlamları, GAC derlemeleri ve yerel görüntüler.
+Günlüklerde zaman bulunmaz; bunun yerine dosyaların `$MFT` zamanlarını okuyun. Özet, kullanıcıları ve
+programları listeler. Bkz. [.NET CLR Kullanım Günlükleri](../artifacts/clr-usage-logs.md).
 
 ## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
 
@@ -367,6 +411,43 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 Bkz. [LNK Kısayolları](../artifacts/lnk.md).
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+Her sekme için bir kayıt ve her WindowState kopyası için bir kayıt. Bir sekme, kaydedilmiş dosyasının yolunu, kodlamasını ve satır sonlarını, ayarlarını ve metnini gösterir; Not Defteri'nin metnin arkasında tuttuğu kaydedilmemiş düzenlemeler metne yeniden uygulanır. Bir pencere sekmelerini sırayla, etkin sekmeyi ve pencerenin konumunu ve boyutunu gösterir. Özet, kaydedilmemiş metni olan her sekmeyi listeler. Bkz. [Not Defteri Sekmeleri](../artifacts/notepad-tabs.md).
 
 ## `parse-file outlook` { #parse-file-outlook }
 
@@ -736,6 +817,49 @@ içerir. Görev Zamanlayıcı 1.0 `.job` dosyaları (`Windows\Tasks\*.job`) ayn�
 zamanını (yerel saat), çıkış kodunu ve durumu ekler; bu dosyalar hesap kaydetmez. Zamanlar, saat dilimi
 dayanaklarıyla birlikte yazıldığı gibi kalır. Özet, `\Microsoft\` dışındaki görevlerin çalıştırdığı komutları
 listeler. Bkz. [Zamanlanmış Görev Dosyaları](../artifacts/scheduled-tasks.md).
+
+## `parse-file thumbcache` { #parse-file-thumbcache }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file thumbcache <INPUT> [OPTIONS]
+
+Read Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,
+thumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from
+Windows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum
+results. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for thumbnail caches (thumbcache_*.db)
+  -f, --file <FILE>      File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+
+Output:
+  -o, --output <FILE>       Save every entry's record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -x, --extract <DIR>       Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+  -C, --clobber             Overwrite files when saving or extracting
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file thumbcache -d evidence/ -o thumbcache.csv --extract thumbnails/
+juntei parse-file thumbcache -f Explorer/thumbcache_256.db -t jsonl
+```
+
+Önbelleğe alınan her küçük resim için bir kayıt yazılır: önbellek kimliği, tanımlayıcısı, görüntü türü ve boyutu,
+SHA-256 değeri, Windows'un sağlama toplamlarının uyup uymadığı ve `thumbcache_idx.db` dosyasından, aynı önbellek
+kimliğini tutan önbellekler. `--extract`, her görüntüyü Windows'un sakladığı hâliyle, her önbellek dosyası için bir
+klasöre kaydeder. Önbellek kimliği, Windows Search'ün `System.ThumbnailCacheId` özelliğidir ve bir küçük resmi
+dosyasının yoluna bağlar. Bkz. [Küçük Resim Önbelleği](../artifacts/thumbcache.md).
 
 ## `parse-file web-access-logs` { #parse-file-web-access-logs }
 

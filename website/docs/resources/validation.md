@@ -125,6 +125,21 @@ implementation.
 rows of Andrew Rathbun's [PCAParser](https://github.com/AndrewRathbun/PCAParser) are equal field
 for field, and plaso's test files give the values plaso's PCA parsers expect.
 
+## .NET CLR usage logs
+
+`parse-file clr-usage-logs` reads the logs itself. An independent reading written in Python for the
+comparison, which shares no code with Juntei (Python's `csv` module for the values and regular
+expressions for the runtime's three line formats), finds the same value in every column of all 31
+logs of the test set, in the CSV, JSON and JSONL output alike, and reports problems for exactly the
+logs Juntei reports problems for. The logs are 19 that `clr.dll` 4.8.10011.0 wrote on a Windows 11
+version 26H2 (ARM64) lab VM for test programs and Windows PowerShell, run as a user, SYSTEM,
+LocalService and NetworkService in the x64, x86 and ARM64 runtimes, and 12 synthetic logs: empty,
+NUL-filled, cut, padded, UTF-16 and UTF-8 with a byte order mark, LF line breaks, bytes that are not
+UTF-8, a 60,000-character line, malformed lines, mixed architectures and a packaged app's folder.
+The VM runs also established when the runtime writes a log: at a normal shutdown only, at most once
+in 24 hours, replacing the file, never over 32 KiB and, on that build, only with
+`AllowPotentiallyInsecureAutoNgenBehaviors` set.
+
 ## USN Journal
 
 The usn crate of [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) is a maintained
@@ -277,6 +292,31 @@ In Plaso's database every event's `timestamp` is its payload's `time`. On the la
 times were 4 days and 10 hours behind the system clock, by the same amount for every event; an
 `AppInteractivitySummary` payload's `AggregationStartTime` showed the system clock.
 
+## Windows notifications
+
+`parse-sqlite notifications` reads `wpndatabase.db` with the SQLite reader of
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), applying the `-wal`
+file. It was compared on Plaso's public Windows 10 database and on databases made for the tests:
+two that replay what Windows 11 build 26300 stored on a lab VM for made-up toasts raised from
+PowerShell under three app IDs (one with every change still in the `-wal` file, one after
+condensing, removals and a checkpoint), and synthetic ones with every notification type, odd values
+and damaged payloads.
+
+- A Python script that shares no code with Juntei read a copy of each database with Python's
+  `sqlite3` library, converted the times itself and read the payloads with ElementTree: all 1,566
+  values of the 122 live records matched but one, an entity that a synthetic payload's document
+  type declaration defines, which ElementTree expands and Juntei keeps as written. On four copies
+  of the lab VM's own database, with other apps' real notifications (not published), 263 to 274
+  records and up to 2,724 values each matched.
+- Every committed state of each `-wal` file was read with `sqlite3`: each deleted notification
+  Juntei recovers without a problem is a row of an earlier state, with the same ID, type, order,
+  tag, arrival time and payload (2 of 2 and 33 of 34 in the two replays, 77 of 79 in a copy from
+  the VM). The others are shapes that fit a row but hold no valid time, and say so in `Problems`.
+- Plaso's test values for its database (the first handler and toast with their times) are equal.
+- On the lab VM, each toast's arrival time fell between the times the script logged before and
+  after raising it, the expiry was the one the script set (else three days later), the boot time
+  matched the one WMI reported and a handler's creation time matched the app's first toast.
+
 ## Internet Explorer and legacy Edge (WebCache)
 
 `parse-ese webcache` reads `WebCacheV01.dat` with
@@ -355,6 +395,29 @@ Jump Lists, all 13,057 shared comparison cellsâ€”including timestamps to 100 nsâ
 reference parser. Six files the reference refused (empty custom lists, a missing footer, or a file
 that was not a Jump List) were either decoded or explicitly reported by Juntei.
 
+## Notepad tabs
+
+`parse-file notepad-tabs` reads the files itself. An independent Python reader written for the
+comparison from ogmini's and AbdulRhman Alfaifi's descriptions of the format, which shares no code
+with Juntei, gives the same value in all 1,449 fields of the 63 records of the lab, ogmini and
+synthetic test files, and in four more snapshots of the lab session. The only differences are on
+the damaged synthetic files, where Juntei keeps what can be read and the stricter reader does not:
+a cut text, the readable part of a cut edit chunk, the records of state files without a tab file
+and of a cut window copy and the tab placed by the only window copy with a whole tab list (which
+fails its CRC32 check). A file time past the year 9999 is empty in Juntei, with a problem.
+
+Alfaifi's [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0, built from
+source, reads 125 tab files: the lab files at eight points of the session, ogmini's files, the
+synthetic files and notepad_parser's own samples, with the large ones left out of Juntei's tests.
+All 1,541 compared values agree with Juntei's: the tab type, path, size, file time (to the second,
+as notepad_parser shows it), SHA-256, encoding, line endings, the text with the edit chunks
+applied, the number of chunks and, for tabs without a state file, the selection and settings.
+
+The lab files are from Notepad 11.2609 on Windows 11, driven with keystrokes on a VM. Each file
+tab's stored time equals the file's last write time, to the 100 nanoseconds, as set before Notepad
+opened it or as Notepad's own save left it, and the replayed text of every tab matches what was
+typed.
+
 ## Recycle Bin
 
 `parse-file recycle-bin` is Juntei's own parser. On the public samples of
@@ -381,6 +444,34 @@ MS-RDPBCGR 3.1.9, with no order running past the end of a tile's first row. Junt
 decode all 3,000 to the same pixels. When an order starts on the first row and runs past it, the two
 differ: Juntei follows the specification and FreeRDP's decoder, which keep the first row's rules for
 the whole order, while bmc-tools changes rules in the middle of it.
+
+## Thumbnail caches
+
+`parse-file thumbcache` is Juntei's own parser. An independent reading written in Python for the
+comparison, which shares no code with Juntei, finds the same value in every field of 830 entries
+and index entries (18,234 fields) of caches of every format version: the DFIR Artifact Museum's
+Windows 10 and Windows 11 caches, [dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache)'s
+test caches of Windows Vista, 7, 8.1, 10 and 11, the Windows 7 caches of dfirlabs'
+[Greendale specimens](https://github.com/dfirlabs/greendale-specimens), caches Windows 11 version
+26H2 wrote on a lab VM before and after it made thumbnails of images made for the tests, and
+synthetic caches of Windows Vista to 11. Every header and data checksum of the caches Windows wrote
+matches, and no entries were carved from them. Juntei's tests include the museum's Windows 11
+caches, the three test images' entries from the lab VM and the synthetic caches, with damaged files.
+
+dissect.thumbcache, run as a separate program, reads the same 820 entries, with the same cache IDs,
+identifiers, extensions and image SHA-256s; it doesn't read Windows 8 caches (format version 30).
+It also reads the same index entries, except in Windows 8.1 indexes, where it reads every slot 4
+bytes late: its cache IDs there hold flag bytes, and none of the 51 cache IDs it reads from its own
+Windows 8.1 test index is the ID of an entry in the caches beside it. Juntei reads the slots from byte 120, where the
+slot count and the file size put them and where their offsets point to entries with the same cache
+IDs. No caches Windows 8 wrote were available; the synthetic ones follow libwtcdb's description.
+
+The cache IDs are the ones Windows Search keeps. On the lab VM, the thumbnail IDs Windows returned
+through its thumbnail API (`IThumbnailCache`) and the files' `System.ThumbnailCacheId` were the
+`CacheID` values of their entries, and 13 items of the VM's `Windows.db` link to its caches. The
+museum's Windows 11 and Windows 10 indexes link 7 and 8 items (the latter in its clean and dirty
+copies alike), and the Greendale Windows 7 index 5, as described in
+[Link a thumbnail to its file](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
 
 ## ShimCache
 

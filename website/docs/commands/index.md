@@ -44,6 +44,7 @@ tools. See [ESE Log Replay](ese-recover.md).
 
 | Command | Input artifact | Detailed guide |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [.NET CLR Usage Logs](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` and `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender Detection History](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender Protection Logs](../artifacts/defender-logs.md) |
@@ -53,6 +54,7 @@ tools. See [ESE Log Replay](ese-recover.md).
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C and HTTPERR logs](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK Shortcuts](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | Notepad's `TabState` and `WindowState` files | [Notepad Tabs](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell History](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell Transcripts](../artifacts/powershell-transcripts.md) |
@@ -63,6 +65,7 @@ tools. See [ESE Log Replay](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk logs, Atera's `log.txt`, ScreenConnect's `user.config` | [Remote Access Tool Logs](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, exported task XML | [Scheduled Task Files](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix Shell and REPL History](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Thumbnail Cache](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` and rotated or gzip copies | [Web Access Logs](../artifacts/web-access-logs.md) |
 
 ## [NTFS commands](filesystem.md)
@@ -114,6 +117,7 @@ tools. See [ESE Log Replay](ese-recover.md).
 | Command | Input artifact | Detailed guide |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (with its `-wal` file) | [Windows Timeline](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (with its `-wal` file) | [Windows Notifications](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web Browsers](../artifacts/browser.md) |
 | `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (with their `-wal` files) | [Capability Access Manager](../artifacts/capability-access.md) |
 | `parse-sqlite event-transcript` | `EventTranscript.db` (with its `-wal` file) | [Diagnostic Data](../artifacts/event-transcript.md) |

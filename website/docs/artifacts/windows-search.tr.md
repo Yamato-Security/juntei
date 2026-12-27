@@ -79,8 +79,8 @@ yazar. Tek bir dosya için `-f` kullanın.
   kodunu çözer; çözülemeyen bir değer onaltılık olarak kalır ve `Problems` içinde bir not bulunur.
 - SQLite dizini her özelliğin türünü kendi meta veri tablosunda adlandırır ve Juntei her değerin kodunu
   bu türe göre çözer. Türüne uymayan bir değer saklandığı gibi kalır ve `Problems` içinde bir not
-  bulunur. ESE dizininin tür bilgisi olmadan 8 bayt olarak sakladığı `System_ThumbnailCacheId` gibi
-  değerler `Windows.edb` dosyasından onaltılık, `Windows.db` dosyasından ise sayı olarak gelir.
+  bulunur. `System_ThumbnailCacheId` her iki dizinden de sayı olarak gelir. Bu değerin küçük resim
+  önbellekleriyle nasıl eşleştirileceğini [Küçük Resim Önbelleği](thumbcache.md#link-a-thumbnail-to-its-file) açıklar.
 
 ## Juntei ile ayrıştırma { #parse-with-juntei }
 

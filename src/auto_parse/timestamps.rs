@@ -104,6 +104,11 @@ fn raw_field(key: &str) -> bool {
             | "OtherColumns"
             // A JSON payload kept as stored (parse-sqlite event-transcript)
             | "Payload"
+            // Key and value tables of the notification database: keys as the app wrote them
+            | "NotificationData"
+            | "HandlerSettings"
+            | "HandlerAssets"
+            | "TransientTable"
             | "Raw"
             | "DataRaw"
             | "ValueState"

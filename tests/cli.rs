@@ -746,11 +746,13 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "app-history" => "Applications",
             "installed-programs" => "Applications",
             "browser" | "webcache" => "BrowserActivity",
-            "outlook" => "Communication",
+            "notifications" | "outlook" => "Communication",
             "usb" => "ExternalDevices",
-            "jump-lists" | "lnk" | "mru" | "office" | "opensavemru" | "recentdocs"
-            | "shellbags" => "FileAndFolderOpening",
-            "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
+            "jump-lists" | "lnk" | "mru" | "notepad-tabs" | "office" | "opensavemru"
+            | "recentdocs" | "shellbags" => "FileAndFolderOpening",
+            "amcache" | "recycle-bin" | "shimcache" | "thumbcache" | "windows-search" => {
+                "FileExistence"
+            }
             "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
             "bits" | "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
                 "NetworkActivity"
@@ -759,10 +761,9 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "ual" => "LateralMovement",
             "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
             | "taskcache" => "Persistence",
-            "activities-cache" | "appcompat" | "bam" | "capability-access" | "featureusage"
-            | "muicache" | "prefetch" | "pca" | "prefetch-timeline" | "userassist" => {
-                "ProcessExecution"
-            }
+            "activities-cache" | "appcompat" | "bam" | "capability-access" | "clr-usage-logs"
+            | "featureusage" | "muicache" | "prefetch" | "pca" | "prefetch-timeline"
+            | "userassist" => "ProcessExecution",
             "registry" => "Registry",
             "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
                 "SecurityProducts"
@@ -817,9 +818,8 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "bits" | "certlog" | "ntds" | "srum" | "ual" | "webcache" | "windows-search" => {
                 ("parse-ese", artifact)
             }
-            "browser" | "activities-cache" | "capability-access" | "event-transcript" => {
-                ("parse-sqlite", artifact)
-            }
+            "browser" | "activities-cache" | "capability-access" | "event-transcript"
+            | "notifications" => ("parse-sqlite", artifact),
             "prefetch-timeline" => ("parse-file", "prefetch"),
             "prefetch"
             | "lnk"
@@ -834,11 +834,14 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "powershell-transcript"
             | "shell-history"
             | "pca"
+            | "clr-usage-logs"
             | "cryptnet-url-cache"
             | "firewall"
+            | "notepad-tabs"
             | "scheduled-tasks"
             | "rdp-cache"
             | "recycle-bin"
+            | "thumbcache"
             | "web-access-logs" => ("parse-file", artifact),
             "remote-access-logs" => ("parse-file", "remote-access"),
             "registry" => ("parse-registry", "read"),

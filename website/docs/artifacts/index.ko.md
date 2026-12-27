@@ -1,6 +1,6 @@
 # 아티팩트 가이드 { #artifact-guide }
 
-[**66개 범주에 속하는 아티팩트 277종**](../overview/supported-evidence.md#individual-artifacts)
+[**70개 범주에 속하는 아티팩트 286종**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을
@@ -16,14 +16,17 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | Git Bash, WSL 배포판 또는 Python 및 Node.js 프롬프트에서 무엇을 입력했는가? | [Unix 셸 및 REPL 기록](shell-history.md) | [PowerShell 기록](powershell-history.md), 프로세스 생성 이벤트, [Prefetch](prefetch.md), `$MFT` 및 USN 저널 |
 | 이 실행 파일이 실행되었는가? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), 이벤트 로그 |
 | Windows 11에서 사용자가 프로그램을 마지막으로 실행한 것은 언제이며, 그 프로그램은 충돌했는가? | [프로그램 호환성 관리자 로그](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| 각 계정으로 어떤 .NET Framework 프로그램이 실행되었고, 그 프로그램은 어떤 라이브러리를 로드했는가? | [.NET CLR 사용 로그](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), 프로세스 생성 이벤트, `$MFT` 및 USN 저널 |
 | 이 파일이 존재한 적이 있는가? | [Amcache](amcache.md), [$MFT](mft.md) | [USN 저널](usn-journal.md), [$I30](i30.md), [Windows Search 색인](windows-search.md), ShimCache |
 | 이 컴퓨터에 어떤 파일, 이메일, 페이지가 있었고 문서에는 무슨 내용이 적혀 있었는가? | [Windows Search 색인](windows-search.md) | [$MFT](mft.md), [USN 저널](usn-journal.md), [Outlook](outlook.md), [웹 브라우저](browser.md) |
+| 사용자가 살펴본 사진, 동영상, 문서는 삭제된 뒤라도 어떤 모습이었는가? | [썸네일 캐시](thumbcache.md) | [Windows Search 색인](windows-search.md), [휴지통](recycle-bin.md), [$MFT](mft.md), [USN 저널](usn-journal.md) |
 | 파일이 언제 생성, 이름 변경 또는 삭제되었는가? | [USN 저널](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender 격리 데이터 |
 | 사용자가 무엇을 언제 휴지통으로 삭제했는가? | [휴지통](recycle-bin.md) | [USN 저널](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | 메타데이터가 변경되기 전에 어떤 이름 또는 타임스탬프가 존재했는가? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN 저널](usn-journal.md), [$I30](i30.md) |
 | 파일의 소유자는 누구이며, 누가 변경할 수 있는가? | [$Secure:$SDS](secure-sds.md) 및 [$MFT](mft.md) | [SAM](sam.md), Security 이벤트 로그 |
 | 바로 가기 또는 Prefetch 파일의 대상은 어느 볼륨에 있었는가? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [USB 장치](usb.md) |
 | 사용자가 무엇을 열었는가? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows 타임라인](activities-cache.md), SRUM, Prefetch |
+| 메모장에 입력하고 저장하지 않은 텍스트는 무엇이며, 메모장에서 어떤 파일이 열려 있었는가? | [메모장 탭](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` 및 USN 저널 |
 | 사용자가 어떤 프로그램과 파일을 열었고, 프로그램을 얼마나 오래 사용했는가? | [Windows 타임라인](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | 어떤 프로그램이 카메라, 마이크 또는 위치를 언제 사용했는가? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), 프로세스 생성 이벤트 |
 | Windows 진단 데이터는 사용된 앱, 장치, 페이지에 대해 무엇을 기록했는가? | [진단 데이터](event-transcript.md) | [웹 브라우저](browser.md), [Windows 타임라인](activities-cache.md), [SRUM](srum.md), 이벤트 로그 |
@@ -33,6 +36,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | `certutil`이나 Windows가 URL로 무엇을 다운로드했고, 그 파일이 아직 캐시에 남아 있는가? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), 프로세스 생성 이벤트, 프록시 및 DNS 로그, `$MFT` 및 USN 저널 |
 | 프로그램이 BITS로 무엇을 다운로드 또는 업로드하도록 대기열에 넣었고, 작업이 끝나면 무엇이 실행되는가? | [BITS 작업](bits.md) | BITS-Client 이벤트 로그, 프로세스 생성 이벤트, [Prefetch](prefetch.md), `$MFT` 및 USN 저널, 프록시 로그 |
 | 사용자가 누구와 이메일을 주고받았고, 무엇이 첨부되었는가? | [Outlook](outlook.md) | 메일 서버 및 게이트웨이 로그, `$MFT` 및 USN 저널, Defender, LNK 및 Jump Lists |
+| 어떤 앱이 알림을 표시했고, 메시지, 경고, 미리 알림에는 무슨 내용이 있었는가? | [Windows 알림](notifications.md) | 앱 자체의 데이터, [SRUM](srum.md), [Outlook](outlook.md), [웹 브라우저](browser.md) |
 | 어떤 웹 요청이 IIS에 도달했고, 어떤 요청이 HTTP.sys에서 거부되었는가? | [IIS W3C 및 HTTPERR 로그](../commands/execution.md#parse-file-iis) | 웹 애플리케이션 로그 및 프로세스 생성 이벤트 |
 | 어떤 요청이 Apache, Nginx 또는 Tomcat 서버에 도달했고, 그중 공격으로 보이는 요청이 있었는가? | [웹 액세스 로그](web-access-logs.md) | 웹 애플리케이션 로그, 웹 루트의 파일(`$MFT` 및 USN 저널), 프로세스 생성 이벤트 |
 | 어떤 클라이언트와 계정이 어느 날에 이 서버를 사용했는가? | [사용자 액세스 로깅 (UAL)](ual.md) | Security 이벤트 로그, SMB 및 RDP 로그, 방화벽 로그 |

@@ -4,9 +4,9 @@
 資料庫中：Chromium 系列瀏覽器的 `History`、`Cookies` 與 `Web Data`，以及 Firefox 的 `places.sqlite`、
 `cookies.sqlite` 與 `formhistory.sqlite`。Windows 11 22H2 及之後的版本也將 Windows Search 索引保存在
 SQLite 資料庫中：`Windows.db` 與 `Windows-gather.db`。Windows 也將 SQLite 用於 Windows 時間軸
-（`ActivitiesCache.db`）、Capability Access Manager（`CapabilityAccessManager.db` 與 `CapabilityConsentStorage.db`）
+（`ActivitiesCache.db`）、每位使用者的通知（`wpndatabase.db`）、Capability Access Manager（`CapabilityAccessManager.db` 與 `CapabilityConsentStorage.db`）
 以及診斷資料檢視器（`EventTranscript.db`）。Juntei 不依賴 SQLite 即可讀取這些資料庫，會納入其 `-wal` 檔案中的最新
-變更，且絕不寫入這些資料庫。對於瀏覽器、Windows 時間軸、Capability Access Manager 與診斷資料的資料庫，
+變更，且絕不寫入這些資料庫。對於瀏覽器、Windows 時間軸、通知、Capability Access Manager 與診斷資料的資料庫，
 它還會復原已刪除的項目。
 
 ```text
@@ -22,6 +22,7 @@ Commands:
   capability-access  Parse the Capability Access Manager databases (camera, microphone and location use)
   event-transcript   Parse the diagnostic data that Diagnostic Data Viewer shows (EventTranscript.db)
   help               Print this message or the help of the given subcommand(s)
+  notifications     Parse Windows notification databases (wpndatabase.db)
   windows-search     Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
@@ -172,6 +173,43 @@ juntei parse-sqlite event-transcript -f EventTranscript.db -t jsonl | jq 'select
 ```
 
 請參閱 [診斷資料](../artifacts/event-transcript.md)。
+
+## `parse-sqlite notifications` { #parse-sqlite-notifications }
+
+Windows 通知（`wpndatabase.db`）：快顯通知、動態磚、徽章與原始通知及其文字、已註冊接收通知的應用程式、推播通道，以及復原的已刪除通知
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite notifications <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows notification databases (wpndatabase.db)
+  -f, --file <FILE>      File path to one wpndatabase.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite notifications -d Users -o notifications.csv
+juntei parse-sqlite notifications -f wpndatabase.db -t jsonl \
+  | jq 'select(.RecordType == "Notification") | {ArrivalTime, AppID, Title, Body}'
+```
+
+單一檔案包含每一則通知、每一個已註冊接收通知的應用程式（包括沒有任何通知的應用程式）與每一個推播通道，並以
+`RecordType` 資料行區分。請參閱 [Windows 通知](../artifacts/notifications.md)。
 
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 

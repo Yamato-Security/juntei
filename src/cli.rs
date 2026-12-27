@@ -686,6 +686,16 @@ pub enum SqliteCommands {
     )]
     EventTranscript(EventTranscriptOptions),
 
+    /// Parse Windows notification databases (wpndatabase.db)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-sqlite notifications <INPUT> [OPTIONS]\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    Notifications(NotificationsOptions),
+
     /// Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
     #[command(
         author = AUTHOR,
@@ -790,6 +800,17 @@ pub enum FileCommands {
     #[command(author = AUTHOR, version = VERSION, disable_help_flag = true)]
     Iis(crate::iis::Options),
 
+    /// Parse the .NET Framework's assembly usage logs (CLR_v4.0\UsageLogs\<program>.log)
+    #[command(
+        name = "clr-usage-logs",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file clr-usage-logs <INPUT> [OPTIONS]\n\nRead the logs the .NET Framework 4 runtime writes for Auto NGen: UsageLogs\\<program>.log in the\nCLR_v4.0, CLR_v4.0_32 and CLR_v4.0_ARM64 folders of each profile's AppData\\Local\\Microsoft. One row\nper log, with the program it is named after, the user from the profile path and the GAC assemblies\nand native images the program loaded. The logs hold no times.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    ClrUsageLogs(ClrUsageLogsOptions),
+
     /// Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
     #[command(
         name = "cryptnet-url-cache",
@@ -872,6 +893,17 @@ pub enum FileCommands {
         disable_version_flag = true
     )]
     Lnk(LnkOptions),
+
+    /// Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
+    #[command(
+        name = "notepad-tabs",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file notepad-tabs <INPUT> [OPTIONS]\n\nRead the files Windows 11 Notepad keeps its session in (LocalState\\TabState and WindowState in its\npackage folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and\neach window's tab order and position.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    NotepadTabs(NotepadTabsOptions),
 
     /// Parse Outlook PST, OST, MSG and OFT files
     #[command(
@@ -968,6 +1000,17 @@ ScreenConnect client's user.config.\n\n{all-args}",
         disable_version_flag = true
     )]
     ShellHistory(ShellHistoryOptions),
+
+    /// Parse Windows thumbnail caches (thumbcache_*.db) and save their images
+    #[command(
+        name = "thumbcache",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file thumbcache <INPUT> [OPTIONS]\n\nRead Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,\nthumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from\nWindows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum\nresults. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    Thumbcache(ThumbcacheOptions),
     /// Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
     #[command(
         name = "web-access-logs",
@@ -2861,6 +2904,60 @@ impl EventTranscriptOptions {
     }
 }
 
+/// What `parse-sqlite notifications` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotificationsOutputType {
+    /// One CSV row per notification, handler and push channel
+    Csv,
+    /// One pretty-printed JSON object per record
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct NotificationsOptions {
+    /// Directory to search recursively for Windows notification databases (wpndatabase.db)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one wpndatabase.db (its -wal file next to it is read too)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to this file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<NotificationsOutputType>,
+
+    /// Overwrite the output file when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl NotificationsOptions {
+    pub fn output_type(&self) -> NotificationsOutputType {
+        self.output_type.unwrap_or(NotificationsOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t json` or `-t jsonl` without `-o`): nothing but the data may be
+    /// printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none()
+            && matches!(
+                self.output_type,
+                Some(NotificationsOutputType::Json | NotificationsOutputType::Jsonl)
+            )
+    }
+}
+
 /// What `parse-file lnk` writes.
 #[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LnkOutputType {
@@ -3035,6 +3132,69 @@ pub struct RdpCacheOptions {
 impl RdpCacheOptions {
     pub fn output_type(&self) -> RdpCacheOutputType {
         self.output_type.unwrap_or(RdpCacheOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file thumbcache` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThumbcacheOutputType {
+    /// One row per cache entry
+    Csv,
+    /// One pretty-printed JSON object per cache entry
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+#[clap(group(ArgGroup::new("destination").args(["output", "extract"]).multiple(true)))]
+pub struct ThumbcacheOptions {
+    /// Directory to search recursively for thumbnail caches (thumbcache_*.db)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every entry's record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<ThumbcacheOutputType>,
+
+    /// Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+    #[arg(help_heading = Some("Output"), short = 'x', long, value_name = "DIR", display_order = 302)]
+    pub extract: Option<PathBuf>,
+
+    /// The directory as ImageFile shows it, in place of --extract's
+    #[arg(
+        long = "extract-shown-as",
+        value_name = "DIR",
+        requires = "extract",
+        hide = true
+    )]
+    pub extract_shown_as: Option<PathBuf>,
+
+    /// Overwrite files when saving or extracting
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "destination", display_order = 303)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl ThumbcacheOptions {
+    pub fn output_type(&self) -> ThumbcacheOutputType {
+        self.output_type.unwrap_or(ThumbcacheOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
@@ -3297,6 +3457,104 @@ pub struct DefenderLogsOptions {
 impl DefenderLogsOptions {
     pub fn output_type(&self) -> DefenderLogsOutputType {
         self.output_type.unwrap_or(DefenderLogsOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file notepad-tabs` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotepadTabsOutputType {
+    /// One row per tab and per window file
+    Csv,
+    /// One pretty-printed JSON object per tab or window file
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct NotepadTabsOptions {
+    /// Directory to search recursively for Notepad's TabState and WindowState folders
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<NotepadTabsOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl NotepadTabsOptions {
+    pub fn output_type(&self) -> NotepadTabsOutputType {
+        self.output_type.unwrap_or(NotepadTabsOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file clr-usage-logs` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ClrUsageLogsOutputType {
+    /// One row per log
+    Csv,
+    /// One pretty-printed JSON object per log
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct ClrUsageLogsOptions {
+    /// Directory to search recursively for CLR usage logs (.log files in Microsoft\CLR_*\UsageLogs folders)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one CLR usage log
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<ClrUsageLogsOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl ClrUsageLogsOptions {
+    pub fn output_type(&self) -> ClrUsageLogsOutputType {
+        self.output_type.unwrap_or(ClrUsageLogsOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.

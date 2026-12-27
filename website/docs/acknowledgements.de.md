@@ -85,6 +85,11 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   Capability Access Managers.
 - Der EventTranscript-Parser von **Plaso** und seine Testdatenbank dienten als Referenzen für die Diagnosedaten
   (`EventTranscript.db`); die Testdatenbank von Plaso ist in den Tests von Juntei enthalten.
+- Der `windows_push_notification`-Parser von **Plaso** und die Definition des Benachrichtigungsdienstes in
+  **SQLiteHunter** von Velocidex dienten zusammen mit Zane Gittins' Artefakt
+  `Windows.Forensics.NotificationsDatabase` für **Velociraptor** als Referenzen für die Benachrichtigungsdatenbank
+  von Windows, ergänzt um Microsofts Dokumentation der Toast-, Kachel- und Badge-Schemas; die Testdatenbank von
+  Plaso ist in den Tests von Juntei enthalten.
 - **dissect.database** von Fox-IT war die unabhängige Lesart der Active-Directory-Konten in `ntds.dit`, mit dem
   ESE-Leser von **impacket** (Fortra) als zweiter Lesart der `link_table`. Die Tests von dissect.database lieferten
   die Datenbanken des Domänencontrollers aus dem GOAD-Labor und von AD LDS.
@@ -95,6 +100,8 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   AD CS-Zertifizierungsstellen; dissect.database mit dem Python-Paket **cryptography** war die unabhängige Lesart.
   Die Forschung *Certified Pre-Owned* von SpecterOps beschrieb den Missbrauch von Zertifikatvorlagen, nach dem die
   Identitätshinweise suchen.
+- Die Forschung von **bohops** zur Manipulation von .NET-CLR-Nutzungsprotokollen diente als Referenz dafür, wann die
+  Laufzeitumgebung Nutzungsprotokolle schreibt, und für die Einstellung `NGenAssemblyUsageLog`.
 - Der **CryptnetURLCacheParser** von AbdulRhman Alfaifi und die Microsoft-Dokumentation der URL-Cache-Strukturen in
   `wincrypt.h` dienten als Referenzen für CryptnetUrlCache.
 - Der Fachbeitrag von Andrew Rathbun auf AboutDFIR und sein **PCAParser**, die Forschung von **Sygnia** und die
@@ -107,6 +114,11 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 - Der Windows-Firewall-Parser von **Plaso** und sein Testprotokoll dienten als Referenzen für die Protokolle der
   Windows-Firewall, ergänzt durch die Dokumentation von Microsoft zu den Feldern des Protokolls; das Testprotokoll von
   Plaso ist in den Tests von Juntei enthalten.
+- Die **Notepad-State-Library** (MIT) und die Blogbeiträge von ogmini dienten als Referenz für die Tab- und
+  Fensterdateien des Editors von Windows 11, ergänzt durch den Artikel *Exploring Windows Artifacts: Notepad Files*
+  von AbdulRhman Alfaifi, seinen **notepad_parser** (MIT oder Apache-2.0) und das Artefakt
+  `Windows.Forensics.NotepadParser` von **Velociraptor**. Öffentliche Testdateien der Notepad-State-Library und von
+  notepad_parser sind in den Tests von Juntei enthalten, und notepad_parser diente als unabhängige Lesart.
 - Das Schema der Aufgabenplanung von Microsoft diente als Referenz für die Dateien geplanter Aufgaben; das DFIR Artifact
   Museum stellte öffentliche Aufgabendateien von Windows 10 und Windows Server 2022 bereit. Das .JOB-Dateiformat aus
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
@@ -130,6 +142,13 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 - **bmc-tools** der ANSSI und ihr CERT-FR-Bulletin zum Format, **RdpCacheStitcher** des BSI, das RDPCache-Artefakt
   von **Velociraptor** und das RDP-Cache-Plugin von **dissect.target** dienten als Referenzen für RDP-Bitmap-Caches,
   ergänzt durch den persistenten Bitmap-Cache und den Interleaved-RLE-Decoder von **FreeRDP**.
+- Die **libwtcdb**-Dokumentation von Joachim Metz zum Format des Miniaturansichten-Caches des Windows-Explorers,
+  **Thumbcache Viewer** von Eric Kutcher und **dissect.thumbcache** von Fox-IT dienten als Referenzen für
+  Miniaturansichten-Caches; dissect.thumbcache war außerdem eine unabhängige Lesart. Die Forschung von Yogesh Khatri,
+  veröffentlicht in seinem ThumbCache-Artefakt für **Velociraptor**, beschrieb die Bezeichner von Dateien außerhalb der
+  eigenen Datenträger des Computers. Das DFIR Artifact Museum stellte öffentliche Caches von Windows 10 und 11 bereit,
+  die Greendale-Specimens von dfirlabs stellten Caches von Windows 7 mit dem zugehörigen Windows-Search-Index
+  bereit.
 
 ## Spezifikationen und Forschung { #specifications-and-research }
 

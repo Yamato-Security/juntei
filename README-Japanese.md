@@ -23,7 +23,7 @@ Juntei という名前は、深い慈悲の心を持つ仏教の尊格「准胝�
 
 ## 対応アーティファクト
 
-Juntei は **66 分類、計 277 種類**の Windows フォレンジックアーティファクトに対応しています。
+Juntei は **70 分類、計 286 種類**の Windows フォレンジックアーティファクトに対応しています。
 各表の「対応数」は解析できるアーティファクトの種類数です。たとえば BAM と DAM は同じ分類に含まれますが、別々に数えます。
 [解析コマンド別の内訳と集計方法](https://yamato-security.github.io/juntei/ja/overview/supported-evidence/#individual-artifacts)をご覧ください。
 
@@ -91,6 +91,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[アプリケーション互換性](https://yamato-security.github.io/juntei/ja/artifacts/appcompat/)** (`SOFTWARE`、`NTUSER.DAT`) — 互換性レイヤー、Program Compatibility Assistant が実行を認識したプログラム、CIT のプログラム・モジュール使用情報、カスタム互換性データベース。 | Registry | 7 |
 | **[Prefetch](https://yamato-security.github.io/juntei/ja/artifacts/prefetch/)** (`*.pf`) — プログラムの実行回数、直近の実行時刻、参照ファイル。 | File | 1 |
 | **[プログラム互換性アシスタントのログ](https://yamato-security.github.io/juntei/ja/artifacts/pca/)** (Windows 11 の `PcaAppLaunchDic.txt`、`PcaGeneralDb*.txt`) — 各プログラムの最後の起動、異常終了とその終了コード、ブロックされたドライバー、失敗したインストーラー。Amcache のプログラム ID も記録します。 | File | 2 |
+| **[.NET CLR 使用状況ログ](https://yamato-security.github.io/juntei/ja/artifacts/clr-usage-logs/)** (`CLR_v4.0\UsageLogs\*.log`) — 各プロファイルで実行された .NET Framework のプログラムの名前と、ランタイムのアーキテクチャ、プログラムが読み込んだ GAC アセンブリとネイティブイメージを示します。ログには時刻が記録されません。 | File | 1 |
 | **[SRUM](https://yamato-security.github.io/juntei/ja/artifacts/srum/)** (`SRUDB.dat`) — アプリケーションとユーザーのリソース使用情報。ネットワーク送受信バイト数などを含みます。 | ESE | 14 |
 | **[UserAssist](https://yamato-security.github.io/juntei/ja/artifacts/userassist/)** (`NTUSER.DAT`) — ユーザーが Explorer から起動したプログラムとショートカット。実行回数、フォーカス時間、最終実行時刻を含みます。 | Registry | 1 |
 | **[FeatureUsage とピン留め](https://yamato-security.github.io/juntei/ja/artifacts/featureusage/)** (`NTUSER.DAT`) — アプリの切り替え・起動・クリックの回数、最近使ったアプリとファイル、タスクバーのピン留め、スタートメニューのプログラム。 | Registry | 4 |
@@ -112,6 +113,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[ShimCache / AppCompatCache](https://yamato-security.github.io/juntei/ja/artifacts/shimcache/)** (`SYSTEM` ハイブ) — キャッシュされたアプリケーションのパス、タイムスタンプ、互換性フラグ。エントリが存在するだけでは実行を証明できません。 | Registry | 1 |
 | **[ごみ箱](https://yamato-security.github.io/juntei/ja/artifacts/recycle-bin/)** (`$I` ファイル) — ユーザーがごみ箱に移動したファイルとフォルダー。元のパス、サイズ、削除日時、ユーザーと、削除された内容がまだごみ箱にあるかを記録します。 | File | 1 |
 | **[Windows Search のインデックス](https://yamato-security.github.io/juntei/ja/artifacts/windows-search/)** (`Windows.edb`、`Windows.db`、`Windows-gather.db`) — Windows Search がインデックスを作成したすべてのファイル、フォルダー、メール、Web ページ。パス、サイズ、所有者、ファイルの日時、インデックス作成日時、タイトル、作成者、本文の抜粋、コンピューター名を含み、その後削除された項目も次のクロールまで残ります。Windows 7 から Windows 11 21H2 までは `Windows.edb` から、Windows 11 22H2 以降は SQLite データベースからライトアヘッドログ（`-wal`）も含めて読み取り、1 つの表にまとめます。 | ESE、SQLite | 2 |
+| **[サムネイルキャッシュ](https://yamato-security.github.io/juntei/ja/artifacts/thumbcache/)** (`thumbcache_*.db`、`thumbcache_idx.db`) — Windows のシェルがユーザーの画像、動画、文書、フォルダーについてキャッシュしたサムネイル（Windows Vista から Windows 11 まで）。それぞれのキャッシュ ID（Windows Search のインデックスでファイルのパスと結び付けられます）、画像の形式、縦横のサイズ、SHA-256 を記録し、チェックサムを検証します。画像を保存でき、空き領域に残ったエントリも復元します。 | File | 2 |
 
 ### ファイルとフォルダのオープン
 
@@ -124,6 +126,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[最近使った文書](https://yamato-security.github.io/juntei/ja/artifacts/recentdocs/)** (`NTUSER.DAT` の `RecentDocs`) — 最近アクセスしたファイルとフォルダ。直近に使った順に記録されます。 | Registry | 1 |
 | **[ファイルを開く・名前を付けて保存ダイアログ](https://yamato-security.github.io/juntei/ja/artifacts/opensavemru/)** (`NTUSER.DAT` の `ComDlg32`) — 共通ダイアログで開いた・保存したファイルを拡張子別に記録し、使用したプログラムとフォルダも示します。 | Registry | 5 |
 | **[ShellBags](https://yamato-security.github.io/juntei/ja/artifacts/shellbags/)** (`UsrClass.dat`、`NTUSER.DAT` の `BagMRU`) — ユーザーが Explorer で開いたフォルダのフルパス。リムーバブルドライブ、ネットワーク共有、ポータブルデバイス、ZIP、FTP を含みます。 | Registry | 1 |
+| **[メモ帳のタブ](https://yamato-security.github.io/juntei/ja/artifacts/notepad-tabs/)** (`TabState`、`WindowState`) — Windows 11 のメモ帳がセッションをまたいで保持するタブ。保存したファイルのパス、エンコード、設定、未保存のタブと未保存の変更のテキスト（編集を再現します）、各ウィンドウのタブの並び順を示します。 | File | 2 |
 
 ### 外部デバイス
 
@@ -203,6 +206,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | アーティファクト | 形式 | 対応数 |
 | --- | --- | ---: |
 | **[Outlook](https://yamato-security.github.io/juntei/ja/artifacts/outlook/)** (`*.pst`、`*.ost`、`*.msg`、`*.oft`) — PST・OST ストア（Outlook 2013 以降の OST を含む）のフォルダーとアイテム、保存されたメッセージとテンプレート。差出人、受信者、日時、添付ファイル（SHA-256、抽出も可能）付きのメール、添付ファイルに埋め込まれたアイテム、連絡先、予定表アイテム、タスク、フォルダーの非表示アイテム、保存されているすべてのプロパティ。 | File | 4 |
+| **[Windows の通知](https://yamato-security.github.io/juntei/ja/artifacts/notifications/)** (`wpndatabase.db`) — ユーザーごとのトースト、タイル、バッジ、raw 通知を、送信したアプリ、到着日時と有効期限、タグとグループ、ペイロードのタイトル、本文、起動引数、画像、アクションとともに読み取ります。通知に登録したすべてのアプリとその設定、プッシュチャネルも読み取ります。`-wal` ファイルを適用し、削除された通知も復元します。データベースにある通知は Windows が受け取ったことを示しますが、ユーザーが見たことは示しません。 | SQLite | 4 |
 
 ### ネットワークの活動
 

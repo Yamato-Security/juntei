@@ -115,6 +115,20 @@ milik libyal.
 seluruh 231 baris [PCAParser](https://github.com/AndrewRathbun/PCAParser) milik Andrew Rathbun sama untuk
 setiap field, dan berkas uji plaso menghasilkan nilai yang diharapkan oleh parser PCA milik plaso.
 
+## Log Penggunaan .NET CLR { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` membaca sendiri log-log tersebut. Pembacaan independen yang ditulis dengan Python untuk
+perbandingan, yang tidak berbagi kode dengan Juntei (modul `csv` Python untuk nilai-nilainya dan ekspresi reguler
+untuk tiga format baris runtime), menemukan nilai yang sama di setiap kolom dari seluruh 31 log dalam set uji, baik
+di keluaran CSV, JSON, maupun JSONL, dan melaporkan masalah tepat pada log yang juga dilaporkan bermasalah oleh
+Juntei. Log tersebut terdiri atas 19 log yang ditulis `clr.dll` 4.8.10011.0 di VM lab Windows 11 versi 26H2 (ARM64)
+untuk program uji dan Windows PowerShell, yang dijalankan sebagai pengguna, SYSTEM, LocalService, dan NetworkService
+di runtime x64, x86, dan ARM64, serta 12 log sintetis: kosong, berisi NUL, terpotong, ber-padding, UTF-16 dan UTF-8
+dengan byte order mark, jeda baris LF, byte yang bukan UTF-8, baris sepanjang 60.000 karakter, baris yang salah
+format, arsitektur campuran, dan folder aplikasi terpaket. Eksekusi di VM juga memastikan kapan runtime menulis log:
+hanya saat berhenti secara normal, paling banyak sekali dalam 24 jam, dengan mengganti berkasnya, tidak pernah
+melebihi 32 KiB, dan pada build tersebut hanya jika `AllowPotentiallyInsecureAutoNgenBehaviors` diatur.
+
 ## Jurnal USN { #usn-journal }
 
 Crate usn dari [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) adalah fork yang
@@ -266,6 +280,33 @@ Dalam database Plaso, `timestamp` setiap peristiwa sama dengan `time` milik payl
 peristiwa tertinggal 4 hari 10 jam dari jam sistem, dengan selisih yang sama untuk setiap peristiwa;
 `AggregationStartTime` milik payload `AppInteractivitySummary` menunjukkan jam sistem.
 
+## Notifikasi Windows { #windows-notifications }
+
+`parse-sqlite notifications` membaca `wpndatabase.db` dengan pembaca SQLite milik
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), dengan menerapkan berkas `-wal`.
+Perintah ini dibandingkan pada database publik Windows 10 milik Plaso dan pada database yang dibuat untuk
+pengujian: dua database yang memutar ulang apa yang disimpan Windows 11 build 26300 di VM lab untuk toast
+karangan yang dimunculkan dari PowerShell dengan tiga ID aplikasi (satu dengan setiap perubahan masih berada
+di berkas `-wal`, satu lagi setelah peringkasan, penghapusan, dan checkpoint), serta database sintetis dengan
+setiap tipe notifikasi, nilai yang tidak lazim, dan payload yang rusak.
+
+- Skrip Python yang tidak berbagi kode dengan Juntei membaca salinan setiap database dengan pustaka `sqlite3`
+  milik Python, mengonversi waktunya sendiri, dan membaca payload dengan ElementTree: seluruh 1.566 nilai dari
+  122 catatan live cocok kecuali satu, yaitu sebuah entity yang didefinisikan oleh deklarasi tipe dokumen
+  dalam salah satu payload sintetis, yang diekspansi oleh ElementTree dan dipertahankan Juntei sebagaimana
+  tertulis. Pada empat salinan database milik VM lab itu sendiri, yang berisi notifikasi nyata dari aplikasi
+  lain (tidak dipublikasikan), 263 hingga 274 catatan dan hingga 2.724 nilai di setiap salinan cocok.
+- Setiap keadaan yang sudah di-commit dari setiap berkas `-wal` dibaca dengan `sqlite3`: setiap notifikasi
+  terhapus yang dipulihkan Juntei tanpa masalah adalah baris dari keadaan sebelumnya, dengan ID, tipe, urutan,
+  tag, waktu kedatangan, dan payload yang sama (2 dari 2 dan 33 dari 34 pada kedua database putar ulang, 77
+  dari 79 pada salinan dari VM). Sisanya adalah bentuk yang cocok dengan sebuah baris tetapi tidak memuat waktu
+  yang valid, dan hal itu disebutkan di `Problems`.
+- Nilai uji Plaso untuk database-nya (handler dan toast pertama beserta waktunya) sama.
+- Di VM lab, waktu kedatangan setiap toast jatuh di antara waktu yang dicatat skrip sebelum dan sesudah
+  memunculkannya, waktu kedaluwarsanya adalah yang ditetapkan skrip (atau jika tidak, tiga hari kemudian),
+  waktu boot cocok dengan yang dilaporkan WMI, dan waktu pembuatan sebuah handler cocok dengan toast pertama
+  aplikasi tersebut.
+
 ## Internet Explorer dan Edge lama (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` membaca `WebCacheV01.dat` dengan
@@ -346,6 +387,30 @@ publik, seluruh 13.057 sel perbandingan bersama—termasuk timestamp hingga 100 
 parser referensi. Enam berkas yang ditolak parser referensi (custom list kosong, footer yang hilang, atau berkas
 yang bukan Jump List) didekode atau dilaporkan secara eksplisit oleh Juntei.
 
+## Tab Notepad { #notepad-tabs }
+
+`parse-file notepad-tabs` membaca berkas-berkas itu sendiri. Sebuah pembaca Python independen yang ditulis untuk
+perbandingan ini berdasarkan deskripsi format dari ogmini dan AbdulRhman Alfaifi, dan tidak berbagi kode dengan
+Juntei, memberikan nilai yang sama pada seluruh 1.449 field dari 63 catatan dalam berkas uji lab, ogmini, dan
+sintetis, serta pada empat snapshot tambahan dari sesi lab. Satu-satunya perbedaan ada pada berkas sintetis yang
+rusak, tempat Juntei mempertahankan apa yang dapat dibaca sedangkan pembaca yang lebih ketat tidak: teks yang
+terpotong, bagian yang masih terbaca dari potongan edit yang terpotong, catatan berkas status tanpa berkas tab dan
+salinan jendela yang terpotong, serta tab yang ditempatkan oleh satu-satunya salinan jendela dengan daftar tab yang
+utuh (yang gagal dalam pemeriksaan CRC32-nya). Waktu berkas setelah tahun 9999 kosong di Juntei, disertai masalah
+yang dilaporkan.
+
+[notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 karya Alfaifi, yang dibangun dari kode
+sumber, membaca 125 berkas tab: berkas lab pada delapan titik sesi, berkas ogmini, berkas sintetis, dan sampel milik
+notepad_parser sendiri, dengan sampel yang besar tidak dimasukkan ke dalam pengujian Juntei. Seluruh 1.541 nilai yang
+dibandingkan cocok dengan nilai Juntei: jenis tab, path, ukuran, waktu berkas (hingga detik, sebagaimana ditampilkan
+notepad_parser), SHA-256, encoding, akhir baris, teks dengan potongan edit diterapkan, jumlah potongan, dan, untuk
+tab tanpa berkas status, seleksi dan pengaturannya.
+
+Berkas lab berasal dari Notepad 11.2609 di Windows 11, yang dioperasikan dengan ketukan tombol pada sebuah VM. Waktu
+tersimpan setiap tab berkas sama dengan waktu tulis terakhir berkasnya, hingga ketelitian 100 nanodetik, sebagaimana
+diatur sebelum Notepad membukanya atau sebagaimana ditinggalkan oleh penyimpanan Notepad sendiri, dan teks hasil
+penerapan ulang setiap tab cocok dengan apa yang diketik.
+
 ## Keranjang Sampah (Recycle Bin) { #recycle-bin }
 
 `parse-file recycle-bin` adalah parser milik Juntei sendiri. Pada sampel publik
@@ -374,6 +439,34 @@ mendekode seluruh 3.000 tile tersebut menjadi piksel yang sama. Ketika sebuah or
 dan berlanjut melewatinya, hasil keduanya berbeda: Juntei mengikuti spesifikasi dan dekoder FreeRDP, yang
 mempertahankan aturan baris pertama untuk seluruh order, sedangkan bmc-tools mengganti aturan di tengah
 order tersebut.
+
+## Cache thumbnail { #thumbnail-caches }
+
+`parse-file thumbcache` adalah parser milik Juntei sendiri. Sebuah pembacaan independen yang ditulis dalam
+Python khusus untuk perbandingan ini, dan tidak berbagi kode dengan Juntei, menemukan nilai yang sama di setiap
+field dari 830 entri dan entri indeks (18.234 field) dalam cache dari setiap versi format: cache Windows 10 dan
+Windows 11 milik DFIR Artifact Museum, cache uji Windows Vista, 7, 8.1, 10, dan 11 milik
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache), cache Windows 7 dari
+[spesimen Greendale](https://github.com/dfirlabs/greendale-specimens) milik dfirlabs, cache yang ditulis
+Windows 11 versi 26H2 di sebuah VM lab sebelum dan sesudah membuat thumbnail dari gambar yang dibuat untuk
+pengujian, serta cache sintetis Windows Vista hingga 11. Setiap checksum header dan data dari cache yang ditulis
+Windows cocok, dan tidak ada entri yang di-carve dari cache tersebut. Pengujian Juntei mencakup cache Windows 11
+milik museum, entri ketiga gambar uji dari VM lab, dan cache sintetis, termasuk berkas yang rusak.
+
+dissect.thumbcache, yang dijalankan sebagai program terpisah, membaca 820 entri yang sama, dengan ID cache,
+pengenal, ekstensi, dan SHA-256 gambar yang sama; alat ini tidak membaca cache Windows 8 (versi format 30).
+Alat ini juga membaca entri indeks yang sama, kecuali di indeks Windows 8.1, tempat alat ini membaca setiap slot
+4 byte terlambat: ID cache-nya di sana berisi byte flag, dan tak satu pun dari 51 ID cache yang dibacanya dari indeks uji
+Windows 8.1 miliknya sendiri merupakan ID sebuah entri di cache yang ada di sampingnya. Juntei membaca slot mulai dari byte
+120, tempat jumlah slot dan ukuran berkas menempatkannya dan tempat offset-nya menunjuk ke entri dengan ID cache
+yang sama. Tidak tersedia cache yang ditulis Windows 8; cache sintetisnya mengikuti deskripsi libwtcdb.
+
+ID cache tersebut adalah ID yang disimpan Windows Search. Di VM lab, ID thumbnail yang dikembalikan Windows
+melalui API thumbnail-nya (`IThumbnailCache`) dan `System.ThumbnailCacheId` milik berkas-berkasnya adalah nilai
+`CacheID` dari entri-entrinya, dan 13 item di `Windows.db` milik VM tersebut terkait dengan cache-nya. Indeks
+Windows 11 dan Windows 10 milik museum mengaitkan 7 dan 8 item (yang terakhir sama di salinan bersih maupun
+salinan dirty-nya), dan indeks Windows 7 Greendale 5 item, seperti dijelaskan di
+[Mengaitkan thumbnail dengan berkasnya](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
 
 ## ShimCache { #shimcache }
 

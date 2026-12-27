@@ -1,6 +1,6 @@
 # 跡證指南 { #artifact-guide }
 
-[**66 類，共 277 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**70 類，共 286 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程、資源用量統計與資安產品中
 保留彼此重疊的痕跡。Juntei 會解析這些來源，但每個來源代表什麼意義，仍須由調查人員判讀。
@@ -15,14 +15,17 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 在 Git Bash、WSL 發行版或 Python 與 Node.js 的提示字元中輸入了什麼？ | [Unix Shell 與 REPL 歷程記錄](shell-history.md) | [PowerShell 歷程記錄](powershell-history.md)、處理程序建立事件、[Prefetch](prefetch.md)、`$MFT` 與 USN Journal |
 | 這個執行檔是否曾經執行？ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)、[SRUM](srum.md)、事件記錄 |
 | 使用者最後一次在 Windows 11 上啟動某個程式是什麼時候，它是否當機了？ | [程式相容性助理記錄檔](pca.md) | [Amcache](amcache.md)、[Prefetch](prefetch.md)、[BAM](bam.md) |
+| 各帳戶執行過哪些 .NET Framework 程式，它們又載入了哪些程式庫？ | [.NET CLR 使用記錄檔](clr-usage-logs.md) | [Prefetch](prefetch.md)、[Amcache](amcache.md)、處理程序建立事件、`$MFT` 與 USN Journal |
 | 這個檔案是否曾經存在？ | [Amcache](amcache.md)、[$MFT](mft.md) | [USN Journal](usn-journal.md)、[$I30](i30.md)、[Windows Search 索引](windows-search.md)、ShimCache |
 | 這部電腦上曾有哪些檔案、電子郵件與網頁，而文件中寫了什麼？ | [Windows Search 索引](windows-search.md) | [$MFT](mft.md)、[USN Journal](usn-journal.md)、[Outlook](outlook.md)、[網頁瀏覽器](browser.md) |
+| 使用者瀏覽過的圖片、影片與文件長什麼樣子，即使已被刪除？ | [縮圖快取](thumbcache.md) | [Windows Search 索引](windows-search.md)、[資源回收筒](recycle-bin.md)、[$MFT](mft.md)、[USN Journal](usn-journal.md) |
 | 檔案是何時被建立、重新命名或刪除的？ | [USN Journal](usn-journal.md) | [$MFT](mft.md)、[$I30](i30.md)、Defender 隔離資料 |
 | 使用者將哪些項目刪除到資源回收筒，又是何時刪除的？ | [資源回收筒](recycle-bin.md) | [USN Journal](usn-journal.md)、[$MFT](mft.md)、[LNK](lnk.md)、[Jump Lists](jump-lists.md) |
 | 中繼資料變更之前存在的是什麼名稱或時間戳記？ | [$LogFile](logfile.md) | [$MFT](mft.md)、[USN Journal](usn-journal.md)、[$I30](i30.md) |
 | 檔案的擁有者是誰，誰可以變更它？ | [$Secure:$SDS](secure-sds.md) 搭配 [$MFT](mft.md) | [SAM](sam.md)、Security 事件記錄 |
 | 捷徑或 Prefetch 檔案的目標位於哪個磁碟區？ | [$Boot](boot.md) | [LNK](lnk.md)、[Prefetch](prefetch.md)、[USB 裝置](usb.md) |
 | 使用者開啟了什麼？ | [Jump Lists](jump-lists.md)、[LNK](lnk.md)、[RecentDocs](recentdocs.md) | [Windows 時間軸](activities-cache.md)、SRUM、Prefetch |
+| 在記事本中輸入但從未儲存的是什麼文字？記事本中開啟了哪些檔案？ | [記事本索引標籤](notepad-tabs.md) | [Jump Lists](jump-lists.md)、[LNK](lnk.md)、[RecentDocs](recentdocs.md)、`$MFT` 與 USN Journal |
 | 使用者開啟了哪些程式與檔案，這些程式又使用了多久？ | [Windows 時間軸](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
 | 哪些程式使用了相機、麥克風或位置，又是在何時？ | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md)、[Amcache](amcache.md)、[BAM](bam.md)、處理程序建立事件 |
 | Windows 的診斷資料記錄了哪些關於所用應用程式、裝置與網頁的資訊？ | [診斷資料](event-transcript.md) | [網頁瀏覽器](browser.md)、[Windows 時間軸](activities-cache.md)、[SRUM](srum.md)、事件記錄 |
@@ -32,6 +35,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | `certutil` 或 Windows 依 URL 下載了什麼，該檔案是否仍在快取中？ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)、處理程序建立事件、Proxy 與 DNS 記錄、`$MFT` 與 USN Journal |
 | 程式以 BITS 將什麼排入佇列下載或上傳，工作結束時又會執行什麼？ | [BITS 工作](bits.md) | BITS-Client 事件記錄、處理程序建立事件、[Prefetch](prefetch.md)、`$MFT` 與 USN Journal、Proxy 記錄 |
 | 使用者與誰往來電子郵件，又附加了什麼？ | [Outlook](outlook.md) | 郵件伺服器與閘道記錄、`$MFT` 與 USN Journal、Defender、LNK 與 Jump Lists |
+| 哪些應用程式顯示過通知？訊息、警示與提醒的內容是什麼？ | [Windows 通知](notifications.md) | 應用程式本身的資料、[SRUM](srum.md)、[Outlook](outlook.md)、[網頁瀏覽器](browser.md) |
 | 哪些網頁要求到達 IIS，哪些被 HTTP.sys 拒絕？ | [IIS W3C 與 HTTPERR 記錄檔](../commands/execution.md#parse-file-iis) | 網頁應用程式記錄檔與處理程序建立事件 |
 | 哪些要求到達了 Apache、Nginx 或 Tomcat 伺服器，其中是否有看似攻擊的要求？ | [網頁存取記錄檔](web-access-logs.md) | 網頁應用程式記錄檔、網站根目錄中的檔案（`$MFT` 與 USN Journal）、處理程序建立事件 |
 | 哪些用戶端與帳戶使用過這台伺服器，又是在哪幾天？ | [使用者存取記錄 (UAL)](ual.md) | Security 事件記錄、SMB 與 RDP 記錄、防火牆記錄 |

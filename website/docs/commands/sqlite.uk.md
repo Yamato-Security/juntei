@@ -4,10 +4,10 @@
 записи форм у базах даних SQLite: `History`, `Cookies` і `Web Data` у браузерах на основі Chromium та
 `places.sqlite`, `cookies.sqlite` і `formhistory.sqlite` у Firefox. Windows 11 22H2 і новіші також
 зберігають індекс Windows Search у базах даних SQLite: `Windows.db` і `Windows-gather.db`. Windows також
-використовує SQLite для часової шкали Windows (`ActivitiesCache.db`), Capability Access Manager
+використовує SQLite для часової шкали Windows (`ActivitiesCache.db`), сповіщень кожного користувача (`wpndatabase.db`), Capability Access Manager
 (`CapabilityAccessManager.db` і `CapabilityConsentStorage.db`) і засобу перегляду діагностичних даних
 (`EventTranscript.db`). Juntei читає їх без SQLite, з найновішими змінами з їхніх файлів `-wal`, і
-ніколи в них не записує. З баз даних браузерів, часової шкали Windows, Capability Access Manager і
+ніколи в них не записує. З баз даних браузерів, часової шкали Windows, сповіщень, Capability Access Manager і
 діагностичних даних він також відновлює видалені записи.
 
 ```text
@@ -23,6 +23,7 @@ Commands:
   capability-access  Parse the Capability Access Manager databases (camera, microphone and location use)
   event-transcript   Parse the diagnostic data that Diagnostic Data Viewer shows (EventTranscript.db)
   help               Print this message or the help of the given subcommand(s)
+  notifications     Parse Windows notification databases (wpndatabase.db)
   windows-search     Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
@@ -174,6 +175,44 @@ juntei parse-sqlite event-transcript -f EventTranscript.db -t jsonl | jq 'select
 ```
 
 Див. [Діагностичні дані](../artifacts/event-transcript.md).
+
+## `parse-sqlite notifications` { #parse-sqlite-notifications }
+
+Сповіщення Windows (`wpndatabase.db`): спливаючі сповіщення, плитки, індикатори та необроблені сповіщення з їхнім текстом, програми, зареєстровані для сповіщень, канали push-сповіщень і відновлені видалені сповіщення
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite notifications <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows notification databases (wpndatabase.db)
+  -f, --file <FILE>      File path to one wpndatabase.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite notifications -d Users -o notifications.csv
+juntei parse-sqlite notifications -f wpndatabase.db -t jsonl \
+  | jq 'select(.RecordType == "Notification") | {ArrivalTime, AppID, Title, Body}'
+```
+
+Один файл зі стовпцем `RecordType` містить усі сповіщення, усі програми, зареєстровані для сповіщень
+(також ті, що не мають жодного сповіщення), і всі канали push-сповіщень. Див.
+[Сповіщення Windows](../artifacts/notifications.md).
 
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 

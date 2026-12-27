@@ -20,6 +20,7 @@ Juntei, Windows'tan önceden toplanmış dosyaları ayrıştırır. Güvenilir b
 | Internet Explorer ve eski Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search dizini | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7'den 11 21H2'ye kadar; 22H2'den itibaren `Windows.db` ve `Windows-gather.db`) |
 | Windows Zaman Çizelgesi | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` ile yanındaki `-wal` ve `-shm` dosyaları |
+| Windows bildirimleri | `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db` ile yanındaki `-wal` ve `-shm` dosyaları |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (Outlook 2010'dan önce `%LOCALAPPDATA%\Microsoft\Outlook\*.pst`), `%APPDATA%\Microsoft\Templates\*.oft` ve kaydedildikleri her yerdeki `.msg` dosyaları |
 | Web tarayıcıları | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` ve diğer tarayıcıların profil klasörleri |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` ve diğer kullanıcı/sistem konumları |
@@ -59,6 +60,10 @@ Juntei, aşağıdaki ESE veritabanlarının işlem günlüklerini varsayılan ol
 - `ActivitiesCache.db` dosyasını yanındaki `ActivitiesCache.db-wal` dosyasıyla birlikte toplayın. Hizmet
   en yeni etkinlikleri `-wal` dosyasında tutar ve Windows 11'de veritabanı dosyası boş bir sayfayken her
   tablo orada olabilir.
+- `wpndatabase.db` dosyasını yanındaki `wpndatabase.db-wal` dosyasıyla birlikte toplayın: en yeni
+  bildirimler ve silinmiş bildirimlerin kurtarıldığı eski sayfa sürümleri, SQLite günlüğü veritabanına
+  kopyalayana kadar `-wal` dosyasında kalır; bu, varsayılan olarak günlük yaklaşık 1.000 sayfaya
+  ulaştığında olur.
 - `WebCache` klasörünün tamamını toplayın: Windows, kullanıcı oturum açtığı sürece `WebCacheV01.dat`
   dosyasını açık tutar ve en yeni değişiklikleri yalnızca `V01*.log` işlem günlüklerinde bulunur; Juntei
   bu günlükleri bellekte yeniden oynatır.
