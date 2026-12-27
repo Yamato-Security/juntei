@@ -52,6 +52,7 @@ Input:
 
 Output:
   -o, --output <FILE>       Save every certificate request to this file
+      --crl-output <FILE>   Also save certificate revocation lists to a separate file in the same format
   -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
   -C, --clobber             Overwrite the output file when saving
 
@@ -64,7 +65,7 @@ Display Settings:
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 ```
 

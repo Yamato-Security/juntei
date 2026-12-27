@@ -22,9 +22,7 @@ certificate ကို decode လုပ်၍ ၎င်း၏ serial number၊ va
 (UPN၊ DNS name၊ e-mail address၊ URL နှင့် အခြား)၊ enhanced key usage များနှင့် application policy များ၊ template
 နှင့် SID extension (`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2) တို့ကို ဖတ်သည်။ request သို့မဟုတ် ၎င်း၏
 certificate က requester မဟုတ်သော အခြား identity တစ်ခုကို အမည်တပ်ထားသည့်နေရာတွင် မှတ်ချက်ရေးပြီး certificate က
-client authentication ကို ခွင့်ပြုမပြုကိုလည်း ဖော်ပြသည်။ ESC1 ကဲ့သို့ certificate template အလွဲသုံးစားမှုကို
-ဤနည်းဖြင့် တွေ့ရသည်- အသုံးပြုသူတစ်ဦးက domain administrator ၏ အမည်ဖြင့် certificate တောင်းပြီး ထို certificate
-ဖြင့် ထို administrator အဖြစ် logon ဝင်နိုင်သည်။
+client authentication ကို ခွင့်ပြုမပြုကိုလည်း ဖော်ပြသည်။ ESC1 စုံစမ်းရာတွင် အသုံးပြုသူတစ်ဦးက ဒိုမိန်းစီမံခန့်ခွဲသူ၏ အမည်ပါ လက်မှတ်ကို ရခဲ့နိုင်သည်။ ဒိုမိန်းထိန်းချုပ်စက်၏ လက်မှတ်ချိတ်ဆက်မှုကို စစ်ပြီး အတည်ပြုမှုအတွက် သီးခြားမှတ်တမ်းများကို ရှာပါ။
 
 <span class="evidence-strength">အကောင်းဆုံး ကောက်ချက်:</span> CA သည် မှတ်တမ်းတင်ထားသော အချိန်တွင် request
 ပြုလုပ်သော account ထံမှ request ကို လက်ခံခဲ့ပြီး မှတ်တမ်းအတိုင်း issue၊ deny သို့မဟုတ် fail လုပ်ခဲ့သည်။
@@ -51,10 +49,7 @@ service သည် run နေစဉ် database ကို ဖွင့်ထာ�
     `--no-log-replay` သည် database ကို စုဆောင်းထားသည့်အတိုင်း ဖတ်သည်။
     [ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](../commands/ese-recover.md) ကို ကြည့်ပါ။
 
-`-d` ပါလျှင် Juntei သည် `CertLog` ဟု အမည်ရှိသော ဖိုင်တွဲထဲရှိ `.edb` ဖိုင်တိုင်းကိုလည်းကောင်း၊ catalog တွင် CA ၏
-`Requests` table ပါသော အခြား `.edb` ဖိုင်တိုင်း (ရွှေ့ထားသော database သို့မဟုတ် backup) ကိုလည်းကောင်း ဖတ်သည်။
-`auto-parse` နှင့် disk image staging သည် `CertLog` ဖိုင်တွဲများထဲတွင်သာ ရှာပြီး log များသည် database ဘေးတွင်
-ရှိရမည်။
+`-d` က `CertLog` အောက်ရှိ `.edb` ဖိုင်များကို စစ်ပြီး အခြား CA ဒေတာဘေ့စ်များကို `Requests` ဇယားဖြင့် ခွဲခြားသည်။ နေရာပြောင်းထားလျှင် စုဆောင်းထားသည့် `SYSTEM` hive ပါဝင်သော စက်တစ်ခုလုံး၏ အချက်အလက်ကို ရွေးပါ။ `auto-parse` က ထိုစက်မှ စုဆောင်းထားသော drive များတွင် `DBDirectory`၊ `DBLogDirectory` နှင့် `DBSystemDirectory` ကိုသုံး၍ ဒေတာဘေ့စ်၊ မှတ်တမ်းနှင့် checkpoint ကိုရှာသည်။ drive တစ်ခုသာ ရွေးလျှင် ထိုနေရာတွင်သာ ရှာသည်။ image ထဲတွင် မှတ်ပုံမတင်ထားသော အရန်ဖိုင်များအတွက် ESE ဖိုင်၏ ပထမ 4 MiB ကို စစ်သည်။ လွတ်ကျန်သော ဖိုင်ကို `-f` ဖြင့် သတ်မှတ်ပါ။
 
 ## စိစစ်သူများ သတိပြုရန် { #analyst-cautions }
 
@@ -65,11 +60,7 @@ service သည် run နေစဉ် database ကို ဖွင့်ထာ�
 - **Requester နှင့် caller။** `Requester` သည် certificate ရရှိမည့် account ဖြစ်ပြီး `Caller` သည် request ကို
   တင်သွင်းခဲ့သော account ဖြစ်သည်။ enrollment agent တစ်ခုက အခြားအသုံးပြုသူကိုယ်စား enroll လုပ်သည့်အခါ ၎င်းတို့
   ကွဲပြားသည် (ESC3 သည် ဤအချက်ကို အလွဲသုံးစားလုပ်သည်)။
-- **`UPN` သည် CA ၏ မှတ်တမ်း ဖြစ်ပြီး certificate ၏ မှတ်တမ်း မဟုတ်ပါ။** စမ်းသပ်ခဲ့သော database များတွင် template
-  က subject ကို Active Directory မှ တည်ဆောက်သည့်အခါ `$UPN` တွင် Active Directory ရှိ requester ၏ UPN ပါပြီး
-  enrollee ကိုယ်တိုင် subject ကို ပေးသည့်အခါ ဗလာ ဖြစ်သည်။ Microsoft ၏ MS-CSRA က ၎င်းကို subject alternative
-  name ၏ UPN ဟု ဖော်ပြသည်။ Juntei သည် ၎င်းနှင့် တူညီသော SAN UPN ကို requester ကိုယ်ပိုင် UPN အဖြစ် သတ်မှတ်သောကြောင့်
-  enroll မလုပ်မီ Active Directory တွင် UPN ပြောင်းလဲခံထားရသော account (ESC9 နှင့် ESC10) သည် မှတ်ချက် မရပါ။
+- CA ၏ `UPN` ကော်လံ (`$UPN`) နှင့် လက်မှတ်၏ SAN ကို နှိုင်းယှဉ်ပါ။ လက်မှတ်မလျှောက်မီ ပြောင်းထားသည့်အမည်ကို CA က မှတ်တမ်းတင်ထားနိုင်သည်။ နှစ်ခုတူသော်လည်း အသုံးပြုသူအတည်ပြုရန် လက်မှတ်တွင် အကောင့်အမည် သို့မဟုတ် ယခင်ခွင့်ပြုခဲ့သော တောင်းဆိုချက်နှင့် ကွာခြားလျှင် မှတ်ချက်ထည့်သည်။ အမည်ကွဲ သို့မဟုတ် တရားဝင်အမည်ပြောင်းခြင်း ဖြစ်နိုင်သည်။ ဒိုမိန်းထိန်းချုပ်စက်၏ ဖြစ်ရပ် [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) တွင် `userPrincipalName` ပြောင်းလဲမှုကို စစ်ပါ။ ဒေတာဘေ့စ်တစ်ခုတည်းဖြင့် ESC9 သို့မဟုတ် ESC10 ကို အတည်မပြုနိုင်ပါ။
 - **SID များကို database အတွင်း၌သာ နှိုင်းယှဉ်သည်။** SID တစ်ခုကို account တစ်ခုနှင့် တူညီသော database ရှိ ထို
   account ၏ ကိုယ်ပိုင် certificate များမှတစ်ဆင့်သာ ကိုက်ညီစေသည်။ ၎င်းတို့ မရှိလျှင် domain တစ်ခု၏ built-in
   Administrator account (RID 500) ကိုသာ မှတ်မိသည်။
@@ -80,8 +71,7 @@ service သည် run နေစဉ် database ကို ဖွင့်ထာ�
   နာရီကွာဟမှုကို ထည့်တွက်ရန် `NotBefore` သည် များသောအားဖြင့် တင်သွင်းချိန်ထက် 10 မိနစ် စောသည်။
   `RevocationEffectiveTime` ကို certificate ကို revoke လုပ်ခဲ့သော administrator က ရွေးချယ်ပြီး အတိတ်အချိန်သို့
   သတ်မှတ်ထားနိုင်သည်။
-- **Revoke လုပ်ထားခြင်းသည် အသုံးမပြုနိုင်ခြင်း မဟုတ်ပါ။** Revoke လုပ်ထားသော certificate သည် ၎င်းကို
-  စာရင်းသွင်းထားသော CRL ကို domain controller များ မြင်သည်အထိ ဆက်လက် အလုပ်လုပ်သည်။
+- ထုတ်ပြန်ထားခြင်းက ဒိုမိန်းထိန်းချုပ်စက်သည် စာရင်းကို စစ်ပြီးကြောင်း သို့မဟုတ် အကောင့်ဝင်ရောက်မှု အောင်မြင်ကြောင်း မပြနိုင်ပါ။
 - **ကွက်လပ်များသည် ဖျက်ခဲ့ခြင်း၏ သက်သေ မဟုတ်ပါ။** Administrator များသည် row များကို ဖျက်နိုင်သော်လည်း
   (`certutil -deleterow`) CA ပြန်စတင်ပြီးနောက် ESE ကလည်း `RequestID` တစ်ခုကို ကျော်သွားနိုင်သည်- Windows ကိုယ်ပိုင်
   ESE ဖြင့် ရေးထားသော Juntei ၏ synthetic test database တွင် ထိုကဲ့သို့ ကွက်လပ်တစ်ခု ရှိသည်။
@@ -98,12 +88,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -115,10 +106,7 @@ certificate များ၊ identity မှတ်ချက်ပါသော req
 authentication ကို ခွင့်ပြုသော request များ။ ရှိပြီးသား output ကို ထပ်ရေးရန် `-C` ထည့်ပါ။ `-C` ပါသော်လည်း
 output ကို input ဖိုင်တစ်ခုခုပေါ်သို့ ဘယ်တော့မှ ထပ်မရေးပါ။
 
-Record များသည် database အလိုက် path အစီအစဉ်အတိုင်း၊ ထို့နောက် `RequestID` အလိုက် ထွက်လာသည်။ request row မရှိသော
-certificate row သည် `Problems` တွင် မှတ်ချက်ပါသော သီးခြား record တစ်ခု ဖြစ်လာသည်။ ပျက်စီးမှုက run ကို
-မရပ်တန့်စေပါ- ဖတ်မရသော page၊ ပျောက်နေသော table သို့မဟုတ် decode မလုပ်နိုင်သော certificate တို့သည် ဖတ်နိုင်သမျှကို
-ထိန်းထားပြီး `Problems` သို့မဟုတ် message များက ဘာမှားနေသည်ကို ဖော်ပြသည်။ `CRLs` table ကို မဖတ်ပါ။
+တောင်းဆိုချက်များကို ဒေတာဘေ့စ်လမ်းကြောင်းနှင့် `RequestID` အလိုက် စီသည်။ တောင်းဆိုချက်မရှိသော လက်မှတ်များကိုလည်း သိမ်းသည်။ ပျောက်ဆုံးမှုနှင့် ဖတ်ယူမှုအမှားများကို `Problems` နှင့် မှတ်တမ်းတွင် ကြည့်ပါ။
 
 ## ထုတ်ယူမှု field များ { #output-fields }
 
@@ -197,6 +185,22 @@ JSON နှင့် JSONL သည် တူညီသော field များက
 | `SAN URL SID … differs from the SID extension …` | certificate က မတူညီသော SID နှစ်ခုကို အမည်တပ်ထားသည်။ |
 | `The SAN request attribute asked for … (…)` | `SAN` attribute က requester ၏ မဟုတ်သော UPN၊ DNS name သို့မဟုတ် SID URL ကို တောင်းခဲ့ပြီး ထုတ်ပေးခဲ့သော certificate တွင် ၎င်း ပါမပါကိုလည်း ဖော်ပြသည်။ |
 | `Submitted by … on behalf of …` | caller သည် requester မဟုတ်ပါ။ |
+| `SAN UPN … matches the CA record …` | SAN နှင့် CA မှတ်တမ်းရှိ UPN တူသော်လည်း အကောင့်အမည် သို့မဟုတ် ယခင်တောင်းဆိုချက်နှင့် ကွာနေသည်။ အမည်ကွဲများနှင့် လမ်းညွှန်ပြောင်းလဲမှုများကို စစ်ပါ။ |
+
+## လက်မှတ်ရုပ်သိမ်းစာရင်းများ (CRL) { #crls }
+
+`-o` နှင့်အတူ `--crl-output` ကိုသုံး၍ `CRLs` ဇယားကို တူညီသောပုံစံဖြင့် သီးခြားသိမ်းပါ။ စာရင်းအလွတ်အပါအဝင် စာရင်းတစ်ခုလျှင် တစ်ကြောင်းဖြစ်သည်။ `auto-parse` က `Accounts/CertLog-CRLs.csv` သို့မဟုတ် သက်ဆိုင်ရာ JSON ဖိုင်ကို ရေးသည်။ `super-timeline` တွင် ပထမထုတ်ပြန်မှုနှင့် အချိန်မတူသော နောက်ဆုံးကြိုးစားမှုကို ပြပြီး စီစဉ်ထားသည့်အချိန်များကို ချန်ထားသည်။
+
+| Field | အဓိပ္ပာယ်ဖော်ပုံ |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | ထုတ်ပေးသူနှင့် CA သော့၊ အတန်း၊ အပိုင်း၊ အမှတ်၊ အမျိုးအစားနှင့် အနိမ့်ဆုံးအခြေခံအမှတ်။ |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | သက်တမ်း၊ စတင်သက်ရောက်ချိန်နှင့် ဖြန့်ဝေမှုပြီးဆုံးမည့် ခန့်မှန်းချိန်။ |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | ပထမထုတ်ပြန်မှု၊ နောက်ဆုံးကြိုးစားမှုနှင့် နောက်ထုတ်ပြန်မည့်အချိန်။ |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | ကြိုးစားမှုများ၊ အလံများ၊ မူရင်းတန်ဖိုး၊ အခြေအနေနှင့် အသေးစိတ်။ သုညသည် CA က အောင်မြင်ကြောင်း မှတ်တမ်းတင်ထားခြင်းဖြစ်သည်။ |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | မှတ်တမ်းပါအရေအတွက်၊ အမှတ်စဉ်များနှင့် ဖယ်ရှားထားသော အမှတ်စဉ်များ။ |
+| `SHA256`, `SourceFile`, `Problems` | ကုဒ်သွင်းထားသောစာရင်း၏ hash၊ မူရင်းဒေတာဘေ့စ်နှင့် ဖတ်ယူမှုအမှားများ။ |
+
+အမှတ်စဉ်ကို အခြေခံစာရင်းနှင့် သက်ဆိုင်သော အပြောင်းအလဲစာရင်းများတွင် တိုက်စစ်ပါ။ စာရင်းမှဖယ်ခြင်း (အကြောင်းရင်း 8) သည် ယာယီရပ်ဆိုင်းမှုကို ပယ်ဖျက်ခြင်း ဖြစ်နိုင်သည်။ တစ်စာရင်းလျှင် ပထမ 65,536 ခုကို ပြပြီး ဖြတ်ထားလျှင် အသိပေးသည်။ Juntei သည် လက်မှတ်ရေးထိုးမှုကို မစစ်ပါ။ ရှည်လျားသောတန်ဖိုးများကို တစ်တန်းလျှင် 16 MiB အထိ ဖတ်သည်။ စာရင်းကြီးထဲမှာ အမှတ်စဉ်ကို မတွေ့လျှင် ဖတ်ယူမှုအမှားများကို စစ်ပါ။
 
 ## Timeline အပြုအမူ { #timeline-behavior }
 
@@ -246,3 +250,7 @@ dissect.database နှင့် Python ၏ `cryptography` package တို့�
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)](ual.md)- CA ၏ role ကို အသုံးပြုသော client များ၊ နေ့အလိုက်
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

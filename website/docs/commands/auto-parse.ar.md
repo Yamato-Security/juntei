@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
-[**265 أثرًا رقميًا ضمن 60 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**266 أثرًا رقميًا ضمن 60 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
@@ -179,6 +179,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - تسجيل وصول المستخدمين (UAL)
 - [قاعدة بيانات المرجع المصدق في AD CS](../artifacts/certlog.md): كل طلبات الشهادات لدى المرجع المصدق، مع شهادة
   كل طلب، وملاحظات حين يذكر الطلب هوية غير هوية مقدّمه
+- [قوائم إبطال الشهادات](../artifacts/certlog.md#crls)
 - تحليل نهج المجموعة من `ntds.dit` الخاص بوحدة تحكم بالمجال، مع SYSVOL وكل أجهزة الكمبيوتر المجمّعة
 - المخطط الزمني لـ Windows ‏(`ActivitiesCache.db`): الأنشطة، وعمليات الرفع المعلّقة، والصفوف المحذوفة المستعادة
 - سجل التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج في متصفحات الويب (المتصفحات المبنية على Chromium وFirefox)
@@ -249,6 +250,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 ├── HOST1/
 │   ├── Accounts/
 │   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt

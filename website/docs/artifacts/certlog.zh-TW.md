@@ -9,7 +9,7 @@ Active Directory 憑證服務（AD CS）的憑證授權單位（CA）會將收�
 - `RequestAttributes`：隨要求送出的名稱與值配對，例如範本、提出要求的電腦，以及 `SAN` 屬性。
 - `CertificateExtensions`：憑證的延伸（若要求未獲核發，則為要求的延伸），以及每個延伸是由誰加入的（要求、原則模組或系統管理員）。
 
-Juntei 會為每筆要求寫入一筆記錄，並聯結其他三個資料表。它會解碼核發的憑證，取出序號、有效期間、主體與簽發者、主體別名（UPN、DNS 名稱、電子郵件地址、URL 等）、增強金鑰使用方法與應用程式原則、範本，以及 SID 延伸（`szOID_NTDS_CA_SECURITY_EXT`，1.3.6.1.4.1.311.25.2）。當要求或其憑證指定了要求者以外的身分時，Juntei 會加上註記，並註明該憑證是否可用於用戶端驗證。ESC1 之類的憑證範本濫用就會在這裡顯現：使用者以網域系統管理員的名義要求憑證，之後就能用這張憑證以該系統管理員的身分登入。
+Juntei 會為每筆要求寫入一筆記錄，並聯結其他三個資料表。它會解碼核發的憑證，取出序號、有效期間、主體與簽發者、主體別名（UPN、DNS 名稱、電子郵件地址、URL 等）、增強金鑰使用方法與應用程式原則、範本，以及 SID 延伸（`szOID_NTDS_CA_SECURITY_EXT`，1.3.6.1.4.1.311.25.2）。當要求或其憑證指定了要求者以外的身分時，Juntei 會加上註記，並註明該憑證是否可用於用戶端驗證。例如調查 ESC1 時，使用者可能曾取得含網域系統管理員名稱的憑證。請確認網域控制站的憑證對應原則，並另行查證實際驗證記錄。
 
 <span class="evidence-strength">最佳結論：</span>CA 在所記錄的時間收到來自要求帳戶的要求，並依記錄將其核發、拒絕或判定為失敗；核發的憑證指定了所記錄的身分，並允許所記錄的用途。
 
@@ -25,17 +25,17 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
 !!! warning "Dirty 資料庫"
     從執行中的 CA 複製的資料庫通常處於 dirty 狀態：最新的要求與變更可能仍只存在於交易記錄檔中。Juntei 會在記憶體中重播資料庫旁的記錄檔，不會變更任何檔案，並會加以說明。`--no-log-replay` 則會依收集時的狀態讀取資料庫。請參閱 [ESE 交易記錄重播](../commands/ese-recover.md)。
 
-使用 `-d` 時，Juntei 會讀取名為 `CertLog` 的資料夾中的每個 `.edb` 檔案，以及資料庫目錄（catalog）中含有 CA 之 `Requests` 資料表的其他每個 `.edb` 檔案（移動過的資料庫或備份）。`auto-parse` 與磁碟映像的暫存處理只會在 `CertLog` 資料夾中尋找，而且記錄檔必須位於資料庫旁。
+`-d` 會檢查 `CertLog` 下的 `.edb`，並透過 `Requests` 資料表辨識其他位置的 CA 資料庫。若 CA 已移動，請指定含所收集 `SYSTEM` 登錄區的整部主機。`auto-parse` 會根據 `DBDirectory`、`DBLogDirectory` 和 `DBSystemDirectory` 在同一主機收集到的磁碟中尋找資料庫、記錄與檢查點。只指定一個磁碟時，搜尋限於該磁碟。對於映像中未登錄的備份，會檢查 ESE 檔案開頭的 4 MiB。若已知的資料庫未被找到，可用 `-f` 指定。
 
 ## 分析注意事項 { #analyst-cautions }
 
 - **註記是線索，而非定論。** 網頁伺服器憑證會指定主機名稱，註冊代理人會代替其他使用者要求憑證，而重新命名的帳戶也會保留原有的憑證。下結論之前，請先查看範本、呼叫者與要求屬性。
 - **要求者與呼叫者。** `Requester` 是憑證的對象帳戶；`Caller` 是提交要求的帳戶。當註冊代理人代表其他使用者註冊時，兩者就會不同（ESC3 就是濫用這一點）。
-- **`UPN` 是 CA 的記錄，而非憑證的內容。** 在測試過的資料庫中，當範本依 Active Directory 的資訊建立主體時，`$UPN` 保存要求者在 Active Directory 中的 UPN；當由註冊者自行提供主體時則為空白。Microsoft 的 MS-CSRA 將其描述為主體別名中的 UPN。Juntei 會將與其相同的 SAN UPN 視為要求者自己的 UPN，因此在註冊前於 Active Directory 中變更了 UPN 的帳戶（ESC9 與 ESC10）不會得到註記。
+- 請比對 CA 的 `UPN` 欄（`$UPN`）與憑證的 SAN。CA 可能記錄了註冊前變更的名稱。用戶端驗證憑證的兩者即使相同，若與要求者的帳戶名稱或同一帳戶先前獲發憑證的記錄不同，仍會加註。這也可能是別名或正常更名。請在網域控制站事件 [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) 中查核 `userPrincipalName` 的變更。單靠資料庫無法證實 ESC9 或 ESC10。
 - **SID 只在同一個資料庫內比對。** 只有透過同一個資料庫中某帳戶自己的憑證，SID 才能對應到該帳戶。若沒有這類憑證，只能辨識出網域內建的 Administrator 帳戶（RID 500）。
 - **遭拒或失敗的要求會顯示當初要求了什麼。** 其名稱與用途來自 `CertificateExtensions` 中的資料列，而不是來自憑證（`ExtensionSource` 為 `CertificateExtensions`）。
 - **CA 的時鐘。** `SubmittedTime`、`ResolvedTime` 與 `RevokedTime` 是 CA 的 UTC 時間。為了容許時鐘誤差，`NotBefore` 通常比提交時間早 10 分鐘。`RevocationEffectiveTime` 由撤銷憑證的系統管理員選定，可以設在過去的時間。
-- **已撤銷不代表無法使用。** 已撤銷的憑證會持續有效，直到網域控制站看到列出它的 CRL 為止。
+- 發佈記錄無法證明網域控制站曾查閱清單或使用者已成功登入。
 - **編號有缺口不能證明有刪除。** 系統管理員可以刪除資料列（`certutil -deleterow`），但 CA 重新啟動後，ESE 也可能跳過某個 `RequestID`：以 Windows 本身的 ESE 寫入的 Juntei 合成測試資料庫，就有這樣的缺口。
 
 ## 使用 Juntei 剖析 { #parse-with-juntei }
@@ -50,12 +50,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -63,7 +64,7 @@ juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
 
 CSV 是預設檔案格式。指定 `-t json` 或 `-t jsonl` 而不指定 `-o` 時，記錄會寫至標準輸出。其他情況下若不指定 `-o`，只會顯示摘要：依處置結果區分的要求數、已解碼的憑證數、帶有身分註記的要求數，以及憑證可用於其他身分之用戶端驗證的要求數。加入 `-C` 可覆寫現有輸出。即使使用 `-C`，輸出也絕不會寫入並覆蓋任何一個輸入檔案。
 
-記錄會依路徑順序逐一處理每個資料庫，並依 `RequestID` 排列。沒有對應要求資料列的憑證資料列會自成一筆記錄，並在 `Problems` 中加上說明。損毀不會中止執行：無法讀取的頁面、缺少的資料表或無法解碼的憑證，都會保留能讀取的部分，並由 `Problems` 或訊息說明問題所在。不會讀取 `CRLs` 資料表。
+要求依資料庫路徑和 `RequestID` 排序。即使沒有要求記錄，憑證仍會保留。請查看 `Problems` 和記錄以瞭解缺漏和解碼錯誤。
 
 ## 輸出欄位 { #output-fields }
 
@@ -140,6 +141,22 @@ JSON 與 JSONL 以相同順序保留相同的欄位：數字維持為數字，�
 | `SAN URL SID … differs from the SID extension …` | 憑證指定了兩個不同的 SID。 |
 | `The SAN request attribute asked for … (…)` | `SAN` 屬性要求了不屬於要求者的 UPN、DNS 名稱或 SID URL，並註明核發的憑證是否包含它。 |
 | `Submitted by … on behalf of …` | 呼叫者不是要求者。 |
+| `SAN UPN … matches the CA record …` | SAN 與 CA 記錄的 UPN 相符，但與帳戶名稱或先前要求不符。請檢查別名與目錄變更。 |
+
+## 憑證撤銷清單（CRL） { #crls }
+
+搭配 `-o` 使用 `--crl-output`，即可將 `CRLs` 資料表另存為相同格式的檔案。每份清單一列，包括空清單。`auto-parse` 會寫入 `Accounts/CertLog-CRLs.csv` 或對應的 JSON 檔。`super-timeline` 只列出首次發佈和時間不同的最後一次嘗試，排除預定時間。
+
+| 欄位 | 判讀 |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | 簽發者和 CA 金鑰、資料列、分割區、清單編號、類型及最小基本編號。 |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | 有效期間、生效時間和預估傳播完成時間。 |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | 首次發佈、最後一次嘗試和下次預定發佈時間。 |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | 嘗試次數、旗標及其原始值、狀態和詳細資訊。狀態為零表示 CA 回報成功。 |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | 記錄的項目數、所列序號及其中已移除的序號。 |
+| `SHA256`, `SourceFile`, `Problems` | 編碼清單的雜湊、來源資料庫和讀取錯誤。 |
+
+請在基本 CRL 和適用的差異 CRL 中比對序號。從清單移除（原因 8）可能表示解除暫停。每份 CRL 最多顯示前 65,536 個序號，並標示截斷。Juntei 不會驗證簽章。長值的讀取上限為每列 16 MiB。若大型清單中缺少序號，請先檢查讀取錯誤。
 
 ## 時間軸行為 { #timeline-behavior }
 
@@ -174,3 +191,7 @@ JSON 與 JSONL 以相同順序保留相同的欄位：數字維持為數字，�
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [使用者存取記錄 (UAL)](ual.md)：CA 角色的用戶端，以天為單位
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

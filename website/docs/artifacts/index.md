@@ -1,6 +1,6 @@
 # Artifact Guide
 
-[**265 individual artifacts in 60 families**](../overview/supported-evidence.md#individual-artifacts)
+[**266 individual artifacts in 60 families**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows preserves overlapping traces in the file system, registry, compatibility databases,
 user-interface history, resource accounting, and security products. Juntei parses these sources,

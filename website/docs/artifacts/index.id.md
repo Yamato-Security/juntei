@@ -1,6 +1,6 @@
 # Panduan artefak { #artifact-guide }
 
-[**265 artefak dalam 60 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**266 artefak dalam 60 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,

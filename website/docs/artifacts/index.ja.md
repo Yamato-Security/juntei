@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**60 分類、計 265 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**60 分類、計 266 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイス履歴、リソース アカウンティング、およびセキュリティ製品に重複するトレースを保存します。 Juntei はこれらのソースを解析しますが、調査者は依然として各ソースの意味を解釈する必要があります。
 

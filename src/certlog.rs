@@ -16,7 +16,8 @@
 //!
 //! An enterprise or standalone CA keeps every certificate request in an ESE database,
 //! `%SystemRoot%\System32\CertLog\<CA name>.edb` unless its `DBDirectory` setting moved it, with
-//! the transaction logs `edb*.log` and the checkpoint `edb.chk` beside it. The `Requests` table
+//! the transaction logs `edb*.log` and the checkpoint `edb.chk` beside it or at the paths in
+//! `DBLogDirectory` and `DBSystemDirectory`. The `Requests` table
 //! holds one row per request (who asked, when, what became of it), `Certificates` the issued
 //! certificate and the CA's view of its subject, `RequestAttributes` the name-value pairs that
 //! came with the request, and `CertificateExtensions` the extensions of the certificate (or of a
@@ -24,7 +25,10 @@
 //! tables by `RequestID`, and the issued certificate is decoded for its serial number, validity,
 //! subject alternative names, key usages and the SID extension (`szOID_NTDS_CA_SECURITY_EXT`).
 //!
-//! The four tables are read as streams, never whole: `Requests` and `Certificates` are stored in
+//! The independent `CRLs` table holds the CA's publication history. A separate output preserves
+//! empty base and delta lists, their serials and publication errors without duplicating requests.
+//!
+//! The four request tables are read as streams. `Requests` and `Certificates` are stored in
 //! `RequestID` order and are merged; the other two are stored in insertion order, so the rows
 //! written after later requests (an extension added by an administrator, the certificate of a
 //! request issued from the pending queue) are found in a first pass and kept until their request
@@ -51,6 +55,7 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
 mod certificate;
+mod crl;
 
 /// The largest database read: CA databases of large enterprises reach tens of GiB.
 const MAX_FILE_SIZE: u64 = 64 * 1024 * 1024 * 1024;
@@ -398,7 +403,7 @@ fn in_certlog_folder(path: &Path) -> bool {
         .is_some_and(|folder| folder.eq_ignore_ascii_case("CertLog"))
 }
 
-fn is_edb_name(name: &str) -> bool {
+pub(crate) fn is_edb_name(name: &str) -> bool {
     name.len() > 4
         && name
             .get(name.len() - 4..)
@@ -407,8 +412,7 @@ fn is_edb_name(name: &str) -> bool {
         && !name.eq_ignore_ascii_case("tmp.edb")
 }
 
-/// A CA database by its path: an `.edb` file in a `CertLog` folder. The inventory of auto-parse
-/// sizes the task by these files.
+/// A CA database by its path: an `.edb` file in a `CertLog` folder.
 pub fn is_database_path(path: &Path) -> bool {
     in_certlog_folder(path)
         && path
@@ -429,16 +433,22 @@ pub fn is_staged_path(path: &Path) -> bool {
 /// One database file to read.
 struct Source {
     path: PathBuf,
+    streams: Option<ese_replay::certsvc::Streams>,
     /// `SourceFile`: the path below the input directory with `/` between its names, or the name
     /// of a file given with `-f`. Never an absolute path.
     shown: String,
 }
 
 impl Source {
-    fn under(root: &Path, path: PathBuf) -> Self {
+    fn under(root: &Path, path: PathBuf, boundary: &Path) -> Self {
         let shown =
             crate::powershell_history::parts(path.strip_prefix(root).unwrap_or(&path)).join("/");
-        Self { path, shown }
+        let streams = ese_replay::certsvc::streams(&path, Some(boundary));
+        Self {
+            path,
+            shown,
+            streams,
+        }
     }
 
     fn given(path: PathBuf) -> Self {
@@ -446,39 +456,120 @@ impl Source {
             .last()
             .cloned()
             .unwrap_or_default();
-        Self { path, shown }
+        let streams = ese_replay::certsvc::streams(&path, None);
+        Self {
+            path,
+            shown,
+            streams,
+        }
     }
+
+    fn inputs(&self, boundary: Option<&Path>) -> impl Iterator<Item = PathBuf> + '_ {
+        let related = self.streams.as_ref().map_or_else(
+            || ese_replay::certsvc::registry_inputs(&self.path, boundary),
+            ese_replay::certsvc::Streams::inputs,
+        );
+        std::iter::once(self.path.clone())
+            .chain(ese_replay::log_files(&self.path))
+            .chain(related)
+    }
+}
+
+/// Both the size estimate and the parser must select the same external databases.
+pub(crate) fn other_volumes(root: &Path, boundary: &Path) -> Vec<PathBuf> {
+    let (Ok(root), Ok(boundary)) = (root.canonicalize(), boundary.canonicalize()) else {
+        return vec![];
+    };
+    let Some(parent) = root.parent().filter(|p| p.starts_with(&boundary)) else {
+        return vec![];
+    };
+    ese_replay::certsvc::extra_inputs(&root, &boundary)
+        .into_iter()
+        .filter(|file| file.symlink_metadata().is_ok_and(|m| m.is_file()))
+        .filter_map(|file| file.canonicalize().ok())
+        .filter(|file| {
+            file.starts_with(parent) && !file.starts_with(&root) && holds_ca_tables(file)
+        })
+        .collect()
 }
 
 /// The databases under `dir`, in path order: every `.edb` file in a `CertLog` folder, and every
 /// other `.edb` file whose catalog has the CA tables (a database `DBDirectory` moved, or a
-/// backup). Also how many other `.edb` files were left out.
-fn find_inputs(dir: &Path) -> (Vec<Source>, usize) {
+/// backup). Keep the other files too, so a destination can never overwrite a probed database.
+fn find_inputs(dir: &Path) -> (Vec<Source>, Vec<PathBuf>) {
     let mut found = Vec::new();
-    let mut others = 0;
+    let mut others = Vec::new();
+    // Only auto-parse owns the other captured drives. A direct -d is bounded by its argument.
+    let root = dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf());
+    let boundary = std::env::var_os(ese_replay::REPORT_ENV)
+        .and_then(|_| std::env::current_dir().ok()?.canonicalize().ok())
+        .filter(|p| root.starts_with(p))
+        .unwrap_or_else(|| root.clone());
     for path in util::find_files(dir, is_edb_name) {
-        if in_certlog_folder(&path) || holds_ca_tables(&path) {
-            found.push(Source::under(dir, path));
-        } else {
-            others += 1;
+        if !path.symlink_metadata().is_ok_and(|m| m.is_file()) {
+            continue;
         }
+        if in_certlog_folder(&path) || holds_ca_tables(&path) {
+            found.push(Source::under(dir, path, &boundary));
+        } else {
+            others.push(path);
+        }
+    }
+    if root != boundary
+        && let Some(parent) = root.parent()
+    {
+        let extra = other_volumes(&root, &boundary);
+        if !extra.is_empty()
+            && let Some(volume) = root.file_name()
+        {
+            // Keep C/PKI/CA.edb distinct from D/PKI/CA.edb in mixed collections.
+            for source in &mut found {
+                source.shown = format!("{}/{}", volume.to_string_lossy(), source.shown);
+            }
+        }
+        found.extend(
+            extra
+                .into_iter()
+                .map(|p| Source::under(parent, p, &boundary)),
+        );
+        found.sort_by(|a, b| a.shown.cmp(&b.shown));
     }
     (found, others)
 }
 
-/// Whether an ESE database's catalog, read as the file is, has the CA's `Requests` table.
-fn holds_ca_tables(path: &Path) -> bool {
+/// Whether the on-disk catalog identifies a CA request or publication table.
+pub(crate) fn holds_ca_tables(path: &Path) -> bool {
+    if !path.symlink_metadata().is_ok_and(|m| m.is_file()) {
+        return false;
+    }
     let Ok(mapped) = open(path) else {
         return false;
     };
-    let data = mapped.bytes();
+    ca_catalog(mapped.bytes())
+}
+
+fn ca_catalog(data: &[u8]) -> bool {
     data.get(4..8) == Some(&ESE_SIGNATURE[..])
         && Database::open(data).is_ok_and(|db| is_ca_database(&db))
+}
+
+/// A CA backup or relocated database in an image without a usable SYSTEM hive. Probe
+/// only ESE candidates, bounded independently of the database's full size. A registered
+/// directory or CertLog folder is staged even if the catalog is damaged or farther in.
+pub(crate) fn image_catalog(name: &str, mut head: Vec<u8>, tail: impl Read) -> io::Result<bool> {
+    const MAX_PROBE: u64 = 4 * 1024 * 1024;
+    if !is_edb_name(name) || head.get(4..8) != Some(&ESE_SIGNATURE[..]) {
+        return Ok(false);
+    }
+    tail.take(MAX_PROBE.saturating_sub(head.len() as u64))
+        .read_to_end(&mut head)?;
+    Ok(ca_catalog(&head))
 }
 
 fn is_ca_database(db: &Database<'_>) -> bool {
     db.table(REQUESTS)
         .is_some_and(|table| table.column_index("RequestID").is_some())
+        || crl::identifies_ca(db)
 }
 
 // --- reading ------------------------------------------------------------------------------------
@@ -488,6 +579,7 @@ enum Skip {
     /// Not an ESE database, or not a CA one.
     NotCa(String),
     Unreadable(String),
+    Write(io::Error),
 }
 
 /// The file's bytes: mapped when the operating system allows it, read otherwise.
@@ -601,6 +693,21 @@ fn ticks(row: &EseRow, table: &Table, column: &str) -> Option<u64> {
         _ => None,
     }
     .filter(|ticks| *ticks != 0)
+}
+
+fn time_field(column: &str, ticks: Option<u64>, problems: &mut Vec<String>) -> Json {
+    let Some(ticks) = ticks else {
+        return Json::Null;
+    };
+    let text = crate::lnk::filetime(ticks);
+    if text.is_empty() {
+        problems.push(format!(
+            "{column} holds 0x{ticks:016x}, which is not a time"
+        ));
+        Json::Null
+    } else {
+        json!(text)
+    }
 }
 
 /// One `Requests` row.
@@ -1176,6 +1283,71 @@ fn read_facts(db: &Database<'_>) -> Facts {
     facts
 }
 
+/// The CA may have read a changed directory UPN when it built the SAN. Compare issued
+/// requests in ID order within one database, independently of the SID extension (which
+/// may be absent). Keep only the most recent observed UPN for each domain-qualified name.
+#[derive(Default)]
+struct UpnHistory {
+    previous: HashMap<String, (i64, String)>,
+    limited: bool,
+}
+
+impl UpnHistory {
+    fn observe(&mut self, record: &mut Record) -> bool {
+        if !matches!(record.disposition(), Some(20 | 21)) || record.certificate.is_none() {
+            return false;
+        }
+        let (Some(requester), Some(upn)) = (
+            record.requester(),
+            record
+                .certificate_row
+                .as_ref()
+                .and_then(|c| c.upn.as_deref()),
+        ) else {
+            return false;
+        };
+        if upn.is_empty() || requester.is_empty() || !record.names.upn.iter().any(|s| same(s, upn))
+        {
+            return false;
+        }
+        let key = requester.to_lowercase();
+        let previous = self.previous.get(&key);
+        let note = if record.client_authentication.is_empty() {
+            None
+        } else if let Some((id, other)) =
+            previous.filter(|(id, other)| *id < record.id && !same(other, upn))
+        {
+            Some(format!(
+                "SAN UPN {upn} matches the CA record for {requester}, but request {id} recorded {other}. Check userPrincipalName changes on the domain controller (Security 5136)."
+            ))
+        } else {
+            // An alternate sign-in name is also legitimate. This is a lead for review,
+            // never enough to label the certificate as authenticating another account.
+            let name = account(requester);
+            let local = upn.rsplit_once('@').map_or(upn, |(user, _)| user);
+            let matches = same(local, name)
+                || same(upn, name)
+                || name.strip_suffix('$').is_some_and(|n| same(n, local));
+            (!matches).then(|| format!(
+                "SAN UPN {upn} matches the CA record but differs from the account name {requester}. Check for a legitimate alias or a UPN change (Security 5136)."
+            ))
+        };
+        if requester.len() > 1024
+            || upn.len() > 1024
+            || (previous.is_none() && self.previous.len() >= MAX_FACTS)
+        {
+            self.limited = true;
+        } else {
+            self.previous.insert(key, (record.id, upn.to_owned()));
+        }
+        if let Some(note) = note {
+            record.notes.push(note);
+            return true;
+        }
+        false
+    }
+}
+
 // --- records ------------------------------------------------------------------------------------
 
 /// Where the subject alternative names, key usages and SID of a record were read.
@@ -1559,20 +1731,7 @@ impl Record {
         let row = self.certificate_row.as_ref();
         let certificate = self.certificate.as_ref();
         let mut problems = self.problems.clone();
-        let mut time = |column: &str, ticks: Option<u64>| -> Json {
-            let Some(ticks) = ticks else {
-                return Json::Null;
-            };
-            let text = crate::lnk::filetime(ticks);
-            if text.is_empty() {
-                problems.push(format!(
-                    "{column} holds 0x{ticks:016x}, which is not a time"
-                ));
-                Json::Null
-            } else {
-                json!(text)
-            }
-        };
+        let mut time = |column, ticks| time_field(column, ticks, &mut problems);
         let submitted = time("SubmittedWhen", request.and_then(|r| r.submitted));
         let resolved = time("ResolvedWhen", request.and_then(|r| r.resolved));
         let revoked = time("RevokedWhen", request.and_then(|r| r.revoked));
@@ -1857,11 +2016,15 @@ enum Records {
 
 impl Records {
     /// A CSV gets its header now, so that it has one also without records.
-    fn new(out: Box<dyn Write>, output_type: CertLogOutputType) -> io::Result<Self> {
+    fn new(
+        out: Box<dyn Write>,
+        output_type: CertLogOutputType,
+        header: &[&str],
+    ) -> io::Result<Self> {
         Ok(match output_type {
             CertLogOutputType::Csv => {
                 let mut csv = csv::Writer::from_writer(out);
-                csv.write_record(crate::output_schema::labels(CSV_HEADER.iter().copied())?)?;
+                csv.write_record(crate::output_schema::labels(header.iter().copied())?)?;
                 Records::Csv(Box::new(csv))
             }
             CertLogOutputType::Json => Records::Json(out, true),
@@ -1893,6 +2056,90 @@ impl Records {
     }
 }
 
+/// Prepare both destinations before touching existing output. A bad database or a
+/// write failure must not truncate an earlier export, even with -C.
+struct Exports<'a> {
+    requests: Option<Records>,
+    crls: Option<Records>,
+    files: Vec<(tempfile::NamedTempFile, &'a Path)>,
+}
+
+impl<'a> Exports<'a> {
+    fn new(
+        opts: &'a CertLogOptions,
+        inputs: &[Source],
+        other_edbs: &[PathBuf],
+    ) -> Result<Self, String> {
+        let request = opts.output.as_deref();
+        let crl = opts.crl_output.as_deref();
+        if let (Some(a), Some(b)) = (request, crl) {
+            let target = |p| crate::auto_parse::absolute_candidate(p).map_err(|e| e.to_string());
+            let (a, b) = (target(a)?, target(b)?);
+            if a.starts_with(&b)
+                || b.starts_with(&a)
+                || a.as_os_str().eq_ignore_ascii_case(b.as_os_str())
+                || same_file::is_same_file(&a, &b).unwrap_or(false)
+            {
+                return Err("Choose separate files for -o and --crl-output".into());
+            }
+        }
+        for path in request.into_iter().chain(crl) {
+            crate::registry::check_not_read(path, || {
+                inputs
+                    .iter()
+                    .flat_map(|source| source.inputs(opts.directory.as_deref()))
+                    .chain(other_edbs.iter().cloned())
+                    .collect()
+            })?;
+            util::check_output(path, false, opts.clobber)?;
+        }
+        let mut files = Vec::new();
+        let mut prepare =
+            |path: Option<&'a Path>, stdout, header: &[&str]| -> io::Result<Option<Records>> {
+                let sink: Box<dyn Write> = if let Some(path) = path {
+                    let parent = path
+                        .parent()
+                        .filter(|p| !p.as_os_str().is_empty())
+                        .unwrap_or(Path::new("."));
+                    std::fs::create_dir_all(parent)?;
+                    let temp = tempfile::NamedTempFile::new_in(parent)?;
+                    let writer = io::BufWriter::new(temp.reopen()?);
+                    files.push((temp, path));
+                    Box::new(writer)
+                } else if stdout {
+                    Box::new(io::BufWriter::new(io::stdout()))
+                } else {
+                    return Ok(None);
+                };
+                Records::new(sink, opts.output_type(), header).map(Some)
+            };
+        let requests = prepare(request, opts.data_on_stdout(), CSV_HEADER)
+            .map_err(|e| format!("Could not open the request output: {e}"))?;
+        let crls = prepare(crl, false, crl::HEADER)
+            .map_err(|e| format!("Could not open the CRL output: {e}"))?;
+        Ok(Self {
+            requests,
+            crls,
+            files,
+        })
+    }
+
+    fn finish(self, clobber: bool) -> io::Result<()> {
+        for records in self.requests.into_iter().chain(self.crls) {
+            records.finish()?;
+        }
+        for (temp, path) in self.files {
+            let saved = if clobber {
+                temp.persist(path)
+            } else {
+                temp.persist_noclobber(path)
+            };
+            saved.map_err(|e| io::Error::other(format!("{}: {}", path.display(), e.error)))?;
+        }
+        Ok(())
+    }
+}
+
 // --- parsing ------------------------------------------------------------------------------------
 
 #[derive(Default)]
@@ -1918,6 +2165,9 @@ struct Stats {
     dispositions: BTreeMap<i64, usize>,
     with_notes: usize,
     client_authentication_for_other: usize,
+    review_upn: usize,
+    crls: usize,
+    crl_problems: usize,
     with_problems: usize,
     problems: usize,
 }
@@ -1952,9 +2202,7 @@ fn write_record(
         stats.with_problems += 1;
     }
     if let Some(records) = records {
-        records
-            .write(fields)
-            .map_err(|e| Skip::Unreadable(format!("could not write the records: {e}")))?;
+        records.write(fields).map_err(Skip::Write)?;
     }
     Ok(())
 }
@@ -1963,7 +2211,7 @@ fn write_record(
 fn parse(
     source: &Source,
     replay: bool,
-    records: &mut Option<Records>,
+    exports: &mut Exports<'_>,
     stats: &mut Stats,
 ) -> Result<Parsed, Skip> {
     let mapped = open(&source.path)?;
@@ -1974,12 +2222,12 @@ fn parse(
         ));
     }
     // A dirty database is read with its transaction logs replayed in memory.
-    let opened =
-        ese_replay::open(data, &source.path, replay).map_err(|e| Skip::NotCa(e.to_string()))?;
+    let opened = ese_replay::open_certlog(data, &source.path, replay, source.streams.as_ref())
+        .map_err(|e| Skip::NotCa(e.to_string()))?;
     let db = opened.db;
     if !is_ca_database(&db) {
         return Err(Skip::NotCa(
-            "no Requests table with a RequestID column, so not an AD CS CA database".into(),
+            "no Requests table with a RequestID column or recognizable AD CS CRLs table".into(),
         ));
     }
     let mut parsed = Parsed {
@@ -1987,13 +2235,14 @@ fn parse(
         replay: Some(opened.replay),
         problems: db.problems.clone(),
     };
-    for name in [CERTIFICATES, ATTRIBUTES, EXTENSIONS] {
+    for name in [REQUESTS, CERTIFICATES, ATTRIBUTES, EXTENSIONS] {
         if db.table(name).is_none() {
             parsed
                 .problems
                 .push(format!("the database has no {name} table"));
         }
     }
+    crl::read(&db, source, &mut exports.crls, stats, &mut parsed)?;
     let facts = read_facts(&db);
     if facts.full {
         parsed.problems.push(format!(
@@ -2003,6 +2252,7 @@ fn parse(
     }
     let mut attributes = Grouped::new(&db, ATTRIBUTES, read_attribute);
     let mut extensions = Grouped::new(&db, EXTENSIONS, read_extension);
+    let mut upns = UpnHistory::default();
     let mut pairs = Pairs::new(&db);
     for (request, certificate) in pairs.by_ref() {
         let id = request
@@ -2010,14 +2260,22 @@ fn parse(
             .map(|r| r.id)
             .or(certificate.as_ref().map(|c| c.id))
             .unwrap_or_default();
-        let record = Record::new(
+        let mut record = Record::new(
             request,
             certificate,
             attributes.take(id),
             extensions.take(id),
             &facts,
         );
-        write_record(records, source, &record, stats)?;
+        if upns.observe(&mut record) {
+            stats.review_upn += 1;
+        }
+        write_record(&mut exports.requests, source, &record, stats)?;
+    }
+    if upns.limited {
+        parsed
+            .problems
+            .push("Some UPN history was omitted due to the account or name length limit".into());
     }
     parsed.problems.extend(pairs.problems());
     parsed.problems.extend(attributes.finish());
@@ -2041,13 +2299,13 @@ pub fn run(opts: &CertLogOptions) -> i32 {
 
     // --- inputs ---------------------------------------------------------------------------
     let mut stats = Stats::default();
-    let inputs = match (&opts.filepath, &opts.directory) {
+    let (inputs, other_edbs) = match (&opts.filepath, &opts.directory) {
         (Some(f), _) => {
             if !f.is_file() {
                 report_error(None, &format!("The file does not exist: {}", f.display()));
                 return 1;
             }
-            vec![Source::given(f.clone())]
+            (vec![Source::given(f.clone())], vec![])
         }
         (None, Some(d)) => {
             if !d.is_dir() {
@@ -2068,34 +2326,15 @@ pub fn run(opts: &CertLogOptions) -> i32 {
                 );
                 return 1;
             }
-            stats.other_databases = others;
-            found
+            stats.other_databases = others.len();
+            (found, others)
         }
         (None, None) => unreachable!("clap requires -f or -d"),
     };
-    let sink =
-        match crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
-            inputs
-                .iter()
-                .flat_map(|source| {
-                    // The transaction logs beside the database are inputs too.
-                    std::iter::once(source.path.clone()).chain(ese_replay::log_files(&source.path))
-                })
-                .collect()
-        }) {
-            Ok(sink) => sink,
-            Err(msg) => {
-                report_error(None, &msg);
-                return 1;
-            }
-        };
-    let mut records = match sink
-        .map(|sink| Records::new(sink, opts.output_type()))
-        .transpose()
-    {
-        Ok(records) => records,
-        Err(e) => {
-            report_error(None, &format!("Could not write the records: {e}"));
+    let mut exports = match Exports::new(opts, &inputs, &other_edbs) {
+        Ok(exports) => exports,
+        Err(msg) => {
+            report_error(None, &msg);
             return 1;
         }
     };
@@ -2130,7 +2369,7 @@ pub fn run(opts: &CertLogOptions) -> i32 {
         if let Some(b) = &bar {
             b.set_message(progress::message(&source.path));
         }
-        match parse(source, !opts.no_log_replay, &mut records, &mut stats) {
+        match parse(source, !opts.no_log_replay, &mut exports, &mut stats) {
             Ok(parsed) => {
                 stats.databases += 1;
                 if let Some(replay) = &parsed.replay {
@@ -2164,16 +2403,14 @@ pub fn run(opts: &CertLogOptions) -> i32 {
                     &format!("Not read as an AD CS CA database: {}: {why}", source.shown),
                 );
             }
-            Err(Skip::Unreadable(why)) => {
-                if why.starts_with("could not write the records") {
-                    // The output is gone (a full disk, a closed pipe): reading on cannot save
-                    // anything.
-                    if let Some(b) = &bar {
-                        b.abandon();
-                    }
-                    report_error(None, &format!("Could not write the records: {why}"));
-                    return 1;
+            Err(Skip::Write(e)) => {
+                if let Some(b) = &bar {
+                    b.abandon();
                 }
+                report_error(None, &format!("Could not write the records: {e}"));
+                return 1;
+            }
+            Err(Skip::Unreadable(why)) => {
                 stats.unreadable += 1;
                 report(
                     bar.as_ref(),
@@ -2198,9 +2435,10 @@ pub fn run(opts: &CertLogOptions) -> i32 {
     if let Some(b) = &bar {
         b.finish_with_message(progress::finished_message(no_color));
     }
-    if let Some(records) = records
-        && let Err(e) = records.finish()
-    {
+    let summary_only = opts.output.is_none() && !data_on_stdout;
+    let any_records =
+        stats.records > 0 || (stats.crls > 0 && (opts.crl_output.is_some() || summary_only));
+    if any_records && let Err(e) = exports.finish(opts.clobber) {
         report_error(None, &format!("Could not write the records: {e}"));
         return 1;
     }
@@ -2208,23 +2446,30 @@ pub fn run(opts: &CertLogOptions) -> i32 {
     // --- summary ---------------------------------------------------------------------------
     if !data_on_stdout {
         print_summary(&stats, no_color);
-        if stats.records > 0 {
+        if any_records {
             if let Some(out) = &opts.output {
                 p_label(
                     no_color,
                     "Results saved: ",
                     &format!("{} ({})", out.display(), util::file_size_display(out)),
                 );
+                if let Some(crl) = &opts.crl_output {
+                    p_label(
+                        no_color,
+                        "CRLs saved: ",
+                        &format!("{} ({})", crl.display(), util::file_size_display(crl)),
+                    );
+                }
             } else {
                 p(
                     None,
-                    "To save every record, add -o <FILE> (-t csv, json or jsonl).",
+                    "To save every record, add -o <FILE> for requests and --crl-output <FILE> for CRLs (-t csv, json or jsonl).",
                     true,
                 );
             }
         }
     }
-    i32::from(stats.records == 0)
+    i32::from(!any_records)
 }
 
 fn print_summary(stats: &Stats, no_color: bool) {
@@ -2252,6 +2497,18 @@ fn print_summary(stats: &Stats, no_color: bool) {
         );
     }
     p_label(no_color, "Certificate requests: ", &fmt_num(stats.records));
+    p_label(
+        no_color,
+        "Certificate revocation lists: ",
+        &fmt_num(stats.crls),
+    );
+    if stats.crl_problems > 0 {
+        p_label(
+            no_color,
+            "CRLs with problems: ",
+            &fmt_num(stats.crl_problems),
+        );
+    }
     if !stats.dispositions.is_empty() {
         p_label(
             no_color,
@@ -2288,6 +2545,13 @@ fn print_summary(stats: &Stats, no_color: bool) {
             &fmt_num(stats.client_authentication_for_other),
         );
     }
+    if stats.review_upn > 0 {
+        p_label(
+            no_color,
+            "Client authentication UPNs to review: ",
+            &fmt_num(stats.review_upn),
+        );
+    }
     if stats.with_problems > 0 {
         p_label(
             no_color,
@@ -2303,6 +2567,29 @@ fn print_summary(stats: &Stats, no_color: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn image_staging_identifies_the_ca_catalog_without_copying_unrelated_databases() {
+        let mut data = Vec::new();
+        flate2::read::GzDecoder::new(
+            &include_bytes!("../test_files/certlog/dissect/CertLog.edb.gz")[..],
+        )
+        .read_to_end(&mut data)
+        .unwrap();
+        let (head, tail) = data.split_at(4096);
+        let stage = |name| image_catalog(name, head.to_vec(), tail).unwrap();
+        assert!(stage("Relocated.EDB"));
+        assert!(!stage("tmp.edb"));
+        assert!(!stage("other.db"));
+        assert!(!image_catalog("Truncated.edb", head.to_vec(), io::empty()).unwrap());
+        assert!(!image_catalog("Other.edb", vec![0; 4096], tail).unwrap());
+        let dirs = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let unrelated = File::open(dirs.join("test_files/srum/win10_rathbunvm_SRUDB.dat")).unwrap();
+        let mut input = io::BufReader::new(unrelated);
+        let mut head = vec![0; 4096];
+        input.read_exact(&mut head).unwrap();
+        assert!(!image_catalog("Other.edb", head, input).unwrap());
+    }
 
     /// DER of a GeneralNames value with one UPN.
     fn upn_san(upn: &str) -> Vec<u8> {
@@ -2335,6 +2622,7 @@ mod tests {
         Source {
             path: PathBuf::from("CA.edb"),
             shown: "CA.edb".into(),
+            streams: None,
         }
     }
 
@@ -2344,7 +2632,7 @@ mod tests {
 
     #[test]
     fn column_names_are_kept_by_the_json_normalizer() {
-        for name in CSV_HEADER {
+        for name in CSV_HEADER.iter().chain(crl::HEADER) {
             assert_eq!(crate::output_schema::name(name), *name);
             assert_eq!(crate::output_schema::field_name(name), *name);
         }
@@ -2414,6 +2702,52 @@ mod tests {
         assert_eq!(account("analyst"), "analyst");
         assert!(is_rid_500("S-1-5-21-1-2-3-500"));
         assert!(!is_rid_500("S-1-5-21-1-2-3-1500") && !is_rid_500("S-1-5-32-500"));
+    }
+
+    #[test]
+    fn recorded_upn_changes_are_review_leads_even_without_a_sid_extension() {
+        fn issued(id: i64, requester: &str, upn: &str) -> Record {
+            let mut r = Record {
+                id,
+                request: Some(request(id, requester, 20)),
+                certificate_row: Some(CertificateRow {
+                    upn: Some(upn.into()),
+                    ..Default::default()
+                }),
+                certificate: Some(Certificate::default()),
+                client_authentication: vec!["Client Authentication".into()],
+                ..Default::default()
+            };
+            r.names.upn.push(upn.into());
+            r.identity_notes(&Facts::default());
+            r
+        }
+        let mut history = UpnHistory::default();
+        assert!(!history.observe(&mut issued(1, r"EXAMPLE\Alice", "alice@example.test")));
+        assert!(!history.observe(&mut issued(2, r"example\ALICE", "ALICE@example.test")));
+        let mut changed = issued(3, r"EXAMPLE\alice", "administrator@example.test");
+        assert!(history.observe(&mut changed));
+        assert!(changed.notes[0].contains("request 2 recorded ALICE@example.test"));
+        assert!(!changed.client_authentication_for_other);
+        let mut alias = issued(4, r"OTHER\alice", "alice.smith@other.test");
+        assert!(history.observe(&mut alias));
+        assert!(alias.notes[0].contains("legitimate alias"));
+        assert!(!alias.client_authentication_for_other);
+        let mut bare = issued(5, r"OTHER\bob", "Administrator");
+        assert!(history.observe(&mut bare));
+        let mut denied = issued(6, r"OTHER\bob", "admin@example.test");
+        denied.request.as_mut().unwrap().disposition = Some(31);
+        assert!(!history.observe(&mut denied));
+        let mut server = issued(7, r"OTHER\bob", "admin@example.test");
+        server.client_authentication.clear();
+        assert!(!history.observe(&mut server));
+        assert!(!history.observe(&mut issued(8, r"OTHER\Node$", "node@other.test")));
+        let mut supplied = issued(9, r"OTHER\bob", "evil@example.test");
+        supplied.certificate_row.as_mut().unwrap().upn = Some("bob@other.test".into());
+        assert!(
+            !history.observe(&mut supplied),
+            "the existing foreign SAN check covers this"
+        );
     }
 
     #[test]

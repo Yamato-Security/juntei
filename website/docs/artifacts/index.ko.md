@@ -1,6 +1,6 @@
 # 아티팩트 가이드 { #artifact-guide }
 
-[**60개 범주에 속하는 아티팩트 265종**](../overview/supported-evidence.md#individual-artifacts)
+[**60개 범주에 속하는 아티팩트 266종**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을

@@ -183,7 +183,7 @@ Collected systems' time-zone configuration is available in the
 
 ## Parsers it runs
 
-[**265 individual artifacts in 60 families**](../overview/supported-evidence.md#individual-artifacts)
+[**266 individual artifacts in 60 families**](../overview/supported-evidence.md#individual-artifacts)
 
 One parser failing does not stop the others. `auto-parse` runs these jobs for every discovered
 computer. Jobs use the same source-grouped commands as manual parsing, such as
@@ -202,6 +202,7 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - User Access Logging (UAL)
 - [AD CS Certification Authority Database](../artifacts/certlog.md): every certificate request of a
   CA, with its certificate and notes where it names an identity other than the requester
+- [Certificate revocation lists](../artifacts/certlog.md#crls)
 - Group Policy analysis of a domain controller's `ntds.dit`, with SYSVOL and every collected computer
 - Windows Timeline (`ActivitiesCache.db`): activities, pending uploads and recovered deleted rows
 - Web browser history, downloads, cookies and form history (Chromium- and Firefox-based browsers)
@@ -278,6 +279,7 @@ CSV keeps separate tables because each artifact has different columns:
 ├── HOST1/
 │   ├── Accounts/
 │   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt

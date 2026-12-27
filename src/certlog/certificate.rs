@@ -84,7 +84,7 @@ pub(super) fn element(data: &[u8]) -> Result<(Element<'_>, &[u8]), String> {
 }
 
 /// The one element `data` holds, of type `tag`.
-fn only<'a>(data: &'a [u8], tag: u8, what: &str) -> Result<Element<'a>, String> {
+pub(super) fn only<'a>(data: &'a [u8], tag: u8, what: &str) -> Result<Element<'a>, String> {
     let (found, rest) = element(data)?;
     if found.tag != tag {
         return Err(format!(
@@ -272,7 +272,7 @@ fn quoted(value: &str) -> String {
 }
 
 /// An X.509 time (UTCTime or GeneralizedTime) as RFC 3339 UTC.
-fn time(element: Element<'_>) -> Result<String, String> {
+pub(super) fn time(element: Element<'_>) -> Result<String, String> {
     let text =
         std::str::from_utf8(element.body).map_err(|_| "a time that isn't ASCII".to_string())?;
     let (digits, century) = match element.tag {
@@ -360,6 +360,14 @@ pub(super) struct Extension {
     pub value: Vec<u8>,
 }
 
+/// The same serial format for certificates and CRL entries.
+pub(super) fn serial_number(mut bytes: &[u8]) -> String {
+    while bytes.len() > 1 && bytes[0] == 0 {
+        bytes = &bytes[1..];
+    }
+    crate::util::hex_lower(bytes)
+}
+
 /// Read a certificate.
 pub(super) fn certificate(der: &[u8]) -> Result<Certificate, String> {
     let (outer, _) = element(der)?;
@@ -417,10 +425,6 @@ pub(super) fn certificate(der: &[u8]) -> Result<Certificate, String> {
             });
         }
     }
-    let mut serial_bytes = serial.body;
-    while serial_bytes.len() > 1 && serial_bytes[0] == 0 {
-        serial_bytes = &serial_bytes[1..];
-    }
     let times = children(validity.body)?;
     let [not_before, not_after] = times[..] else {
         return Err("the validity is not two times".into());
@@ -435,7 +439,7 @@ pub(super) fn certificate(der: &[u8]) -> Result<Certificate, String> {
         .transpose()?
         .unwrap_or_default();
     Ok(Certificate {
-        serial: crate::util::hex_lower(serial_bytes),
+        serial: serial_number(serial.body),
         issuer: name(issuer.body)?,
         subject: name(subject.body)?,
         not_before: time(not_before)?,

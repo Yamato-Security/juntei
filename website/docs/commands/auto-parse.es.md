@@ -168,7 +168,7 @@ La configuración de zona horaria de los sistemas recopilados está disponible e
 
 ## Analizadores que ejecuta { #parsers-it-runs }
 
-[**265 artefactos individuales en 60 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**266 artefactos individuales en 60 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 El fallo de un analizador no detiene a los demás. `auto-parse` ejecuta estos trabajos para cada
 equipo descubierto. Los trabajos usan los mismos comandos agrupados por fuente que el análisis
@@ -187,6 +187,7 @@ manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `par
 - Registro de acceso de usuarios (UAL)
 - [Base de datos de la entidad de certificación de AD CS](../artifacts/certlog.md): cada solicitud de certificado
   de una CA, con su certificado y notas cuando nombra una identidad distinta de la del solicitante
+- [Listas de revocación de certificados](../artifacts/certlog.md#crls)
 - Análisis de directivas de grupo del `ntds.dit` de un controlador de dominio, con SYSVOL y todos los equipos recopilados
 - Escala de tiempo de Windows (`ActivitiesCache.db`): actividades, subidas pendientes y filas eliminadas recuperadas
 - Historial, descargas, cookies e historial de formularios de los navegadores web (navegadores basados en Chromium y en Firefox)
@@ -263,6 +264,7 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 ├── HOST1/
 │   ├── Accounts/
 │   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt

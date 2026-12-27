@@ -19,8 +19,7 @@ Juntei เขียนหนึ่งเรคคอร์ดต่อหนึ�
 หมายเลขซีเรียล ช่วงเวลาที่ใช้ได้ subject และผู้ออก ชื่อทางเลือกของ subject (subject alternative name หรือ SAN เช่น UPN
 ชื่อ DNS ที่อยู่อีเมล URL และอื่น ๆ) การใช้คีย์แบบขยาย (enhanced key usage) และนโยบายแอปพลิเคชัน แม่แบบ และส่วนขยาย
 SID (`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2) Juntei บันทึกหมายเหตุเมื่อคำขอหรือใบรับรองระบุตัวตนอื่นที่
-ไม่ใช่ผู้ขอ และระบุว่าใบรับรองใช้ยืนยันตัวตนของไคลเอนต์ได้หรือไม่ การใช้แม่แบบใบรับรองในทางที่ผิด เช่น ESC1
-จะปรากฏในลักษณะนี้ คือผู้ใช้ขอใบรับรองในนามของผู้ดูแลระบบโดเมน แล้วใช้ใบรับรองนั้นเข้าสู่ระบบในฐานะผู้ดูแลระบบคนนั้น
+ไม่ใช่ผู้ขอ และระบุว่าใบรับรองใช้ยืนยันตัวตนของไคลเอนต์ได้หรือไม่ ในการสืบสวน ESC1 ผู้ใช้อาจได้รับใบรับรองที่ระบุชื่อของผู้ดูแลระบบโดเมน ให้ตรวจนโยบายการจับคู่ใบรับรองบนตัวควบคุมโดเมนและหาหลักฐานการยืนยันตัวตนจากแหล่งอื่น
 
 <span class="evidence-strength">ข้อสรุปที่ดีที่สุด:</span> CA ได้รับคำขอจากบัญชีผู้ขอ ณ เวลาที่บันทึกไว้ และออกใบรับรอง
 ปฏิเสธ หรือดำเนินการไม่สำเร็จตามที่บันทึกไว้ ใบรับรองที่ออกให้ระบุตัวตนตามที่บันทึกไว้ และใช้ได้ตามวัตถุประสงค์ที่บันทึกไว้
@@ -44,9 +43,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
     ส่วน `--no-log-replay` จะอ่านฐานข้อมูลตามที่เก็บรวบรวมมา ดู
     [การเล่นซ้ำล็อก ESE](../commands/ese-recover.md)
 
-เมื่อใช้ `-d` Juntei จะอ่านไฟล์ `.edb` ทุกไฟล์ในโฟลเดอร์ชื่อ `CertLog` และไฟล์ `.edb` อื่นทุกไฟล์ที่แค็ตตาล็อกมีตาราง
-`Requests` ของ CA (ฐานข้อมูลที่ถูกย้ายหรือข้อมูลสำรอง) ส่วน `auto-parse` และการเตรียมไฟล์จากอิมเมจดิสก์จะค้นหาเฉพาะใน
-โฟลเดอร์ `CertLog` และบันทึกธุรกรรมต้องอยู่ข้างฐานข้อมูล
+`-d` ตรวจไฟล์ `.edb` ใน `CertLog` และระบุฐานข้อมูล CA ในตำแหน่งอื่นจากตาราง `Requests` หากย้ายฐานข้อมูล ให้ระบุหลักฐานทั้งเครื่องพร้อมไฮฟ์ `SYSTEM` ที่เก็บมา `auto-parse` ใช้ `DBDirectory`, `DBLogDirectory` และ `DBSystemDirectory` ค้นหาฐานข้อมูล ล็อก และจุดตรวจสอบในไดรฟ์ที่เก็บจากเครื่องเดียวกัน หากระบุไดรฟ์เดียวจะค้นหาเฉพาะในนั้น สำหรับข้อมูลสำรองที่ไม่ได้ลงทะเบียนในอิมเมจ จะตรวจ 4 MiB แรกของไฟล์ ESE ใช้ `-f` เพื่อระบุไฟล์ที่ทราบตำแหน่งแต่ค้นหาไม่พบ
 
 ## ข้อควรระวังสำหรับนักวิเคราะห์ { #analyst-cautions }
 
@@ -55,10 +52,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
   ของคำขอก่อนตัดสิน
 - **ผู้ขอและผู้ส่งคำขอ** `Requester` คือบัญชีที่จะได้รับใบรับรอง ส่วน `Caller` คือบัญชีที่ส่งคำขอ ทั้งสองจะต่างกันเมื่อ
   ตัวแทนการลงทะเบียนลงทะเบียนในนามของผู้ใช้คนอื่น (ESC3 ใช้จุดนี้ในทางที่ผิด)
-- **`UPN` เป็นข้อมูลของ CA ไม่ใช่ของใบรับรอง** ในฐานข้อมูลที่ทดสอบ `$UPN` เก็บ UPN ของผู้ขอใน Active Directory
-  เมื่อแม่แบบสร้าง subject จาก Active Directory และจะว่างเมื่อผู้ลงทะเบียนระบุ subject เอง MS-CSRA ของ Microsoft
-  อธิบายว่าค่านี้คือ UPN ของชื่อทางเลือกของ subject Juntei ถือว่า SAN UPN ที่เท่ากับค่านี้เป็นของผู้ขอเอง ดังนั้นบัญชีที่
-  UPN ถูกเปลี่ยนใน Active Directory ก่อนลงทะเบียน (ESC9 และ ESC10) จะไม่ได้รับหมายเหตุ
+- เปรียบเทียบคอลัมน์ `UPN` ของ CA (`$UPN`) กับ SAN ในใบรับรอง CA อาจบันทึกชื่อที่เปลี่ยนก่อนลงทะเบียน แม้ค่าจะตรงกัน ใบรับรองที่ใช้ยืนยันตัวตนไคลเอนต์จะมีหมายเหตุหากชื่อบัญชีหรือคำขอเดิมที่อนุมัติให้บัญชีนี้แตกต่างกัน ชื่อแทนหรือการเปลี่ยนชื่อตามปกติก็เป็นไปได้ ตรวจการเปลี่ยน `userPrincipalName` ในเหตุการณ์ [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) บนตัวควบคุมโดเมน ฐานข้อมูลเพียงอย่างเดียวยืนยัน ESC9 หรือ ESC10 ไม่ได้
 - **SID ถูกเปรียบเทียบภายในฐานข้อมูล** SID จะจับคู่กับบัญชีได้ผ่านใบรับรองของบัญชีนั้นเองในฐานข้อมูลเดียวกันเท่านั้น
   หากไม่มีใบรับรองดังกล่าว จะรู้จักได้เพียงบัญชี Administrator ในตัวของโดเมน (RID 500)
 - **คำขอที่ถูกปฏิเสธหรือล้มเหลวแสดงสิ่งที่ถูกขอ** ชื่อและวัตถุประสงค์ของคำขอนั้นมาจากแถวของคำขอใน
@@ -66,8 +60,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
 - **นาฬิกาของ CA** `SubmittedTime`, `ResolvedTime` และ `RevokedTime` เป็นเวลาของ CA แบบ UTC
   `NotBefore` มักเร็วกว่าเวลาส่งคำขอ 10 นาที เพื่อเผื่อความคลาดเคลื่อนของนาฬิกา
   `RevocationEffectiveTime` เป็นค่าที่ผู้ดูแลระบบผู้เพิกถอนใบรับรองเลือกเอง และกำหนดเป็นเวลาในอดีตได้
-- **ถูกเพิกถอนไม่ได้แปลว่าใช้ไม่ได้** ใบรับรองที่ถูกเพิกถอนยังใช้งานได้จนกว่า domain controller จะเห็น CRL
-  ที่มีใบรับรองนั้นอยู่ในรายการ
+- การเผยแพร่ไม่ได้ยืนยันว่าตัวควบคุมโดเมนตรวจรายการแล้วหรือเข้าสู่ระบบสำเร็จ
 - **ช่องว่างไม่ใช่หลักฐานของการลบ** ผู้ดูแลระบบลบแถวได้ (`certutil -deleterow`) แต่ ESE ก็อาจข้าม `RequestID`
   หลังจาก CA รีสตาร์ทได้เช่นกัน ฐานข้อมูลทดสอบสังเคราะห์ของ Juntei ซึ่งเขียนด้วย ESE ของ Windows เอง ก็มีช่องว่าง
   ลักษณะนี้
@@ -84,12 +77,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -100,9 +94,7 @@ CSV เป็นรูปแบบไฟล์เริ่มต้น เมื
 หมายเหตุเกี่ยวกับตัวตน และคำขอที่ใบรับรองใช้ยืนยันตัวตนของไคลเอนต์ในนามตัวตนอื่นได้ เพิ่ม `-C` เพื่อเขียนทับเอาต์พุต
 ที่มีอยู่ เอาต์พุตจะไม่ถูกเขียนทับไฟล์อินพุตใด ๆ เลย แม้จะใช้ `-C`
 
-เรคคอร์ดเรียงทีละฐานข้อมูลตามลำดับพาธ แล้วเรียงตาม `RequestID` แถวใบรับรองที่ไม่มีแถวคำขอจะกลายเป็นเรคคอร์ดของ
-ตัวเอง พร้อมหมายเหตุใน `Problems` ความเสียหายไม่ทำให้การทำงานหยุดลง เพจที่อ่านไม่ได้ ตารางที่หายไป หรือใบรับรองที่
-ถอดรหัสไม่ได้ จะยังคงได้ส่วนที่อ่านได้ และ `Problems` หรือข้อความที่แสดงจะบอกว่ามีอะไรผิดปกติ Juntei ไม่อ่านตาราง `CRLs`
+คำขอเรียงตามพาธฐานข้อมูลและ `RequestID` ใบรับรองที่ไม่มีคำขอยังคงอยู่ ตรวจข้อมูลที่ขาดและข้อผิดพลาดในการถอดรหัสได้ใน `Problems` และล็อก
 
 ## ฟิลด์เอาต์พุต { #output-fields }
 
@@ -180,6 +172,22 @@ JSON และ JSONL มีฟิลด์เดียวกันตามล�
 | `SAN URL SID … differs from the SID extension …` | ใบรับรองระบุ SID สองค่าที่ต่างกัน |
 | `The SAN request attribute asked for … (…)` | แอตทริบิวต์ `SAN` ขอ UPN ชื่อ DNS หรือ SID URL ที่ไม่ใช่ของผู้ขอ และระบุว่าใบรับรองที่ออกให้มีค่านั้นหรือไม่ |
 | `Submitted by … on behalf of …` | ผู้ส่งคำขอไม่ใช่ผู้ขอ |
+| `SAN UPN … matches the CA record …` | SAN ตรงกับ UPN ที่ CA บันทึกไว้ แต่ต่างจากชื่อบัญชีหรือคำขอก่อนหน้า ตรวจสอบชื่อแทนและการเปลี่ยนแปลงในไดเรกทอรี |
+
+## รายการเพิกถอนใบรับรอง (CRL) { #crls }
+
+ใช้ `--crl-output` คู่กับ `-o` เพื่อบันทึกตาราง `CRLs` เป็นไฟล์แยกในรูปแบบเดียวกัน หนึ่งแถวต่อหนึ่งรายการรวมถึงรายการว่าง `auto-parse` เขียนไฟล์ `Accounts/CertLog-CRLs.csv` หรือไฟล์ JSON ที่เทียบเท่า `super-timeline` แสดงการเผยแพร่ครั้งแรกและความพยายามครั้งสุดท้ายหากเวลาต่างกัน โดยไม่รวมเวลาตามกำหนด
+
+| ฟิลด์ | การตีความ |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | ผู้ออกและคีย์ CA แถว พาร์ทิชัน หมายเลขรายการ ประเภท และหมายเลขรายการฐานต่ำสุด |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | ช่วงเวลาที่ใช้ได้ เวลาเริ่มมีผล และเวลาที่คาดว่าจะเผยแพร่ครบ |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | การเผยแพร่ครั้งแรก ความพยายามครั้งสุดท้าย และกำหนดการครั้งถัดไป |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | จำนวนครั้ง แฟล็ก ค่าดิบ สถานะ และรายละเอียด ศูนย์หมายถึง CA รายงานว่าสำเร็จ |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | จำนวนที่บันทึก หมายเลขซีเรียลในรายการและส่วนที่ถูกลบออก |
+| `SHA256`, `SourceFile`, `Problems` | แฮชของรายการที่เข้ารหัสรูปแบบแล้ว ฐานข้อมูลต้นทาง และข้อผิดพลาดในการอ่าน |
+
+เทียบหมายเลขซีเรียลกับรายการหลักและรายการส่วนเปลี่ยนแปลงที่เกี่ยวข้อง การลบออก (เหตุผล 8) อาจหมายถึงการยกเลิกการระงับ แสดงเฉพาะ 65,536 หมายเลขแรกต่อรายการและแจ้งเตือนเมื่อตัดข้อมูล Juntei ไม่ตรวจสอบลายเซ็น การอ่านค่าขนาดใหญ่จำกัดไว้ที่ 16 MiB ต่อแถว หากไม่พบหมายเลขในรายการขนาดใหญ่ ให้ตรวจข้อผิดพลาดในการอ่านด้วย
 
 ## พฤติกรรมในไทม์ไลน์ { #timeline-behavior }
 
@@ -225,3 +233,7 @@ ESC1 สามรายการ และฐานข้อมูลสัง�
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](ual.md): ไคลเอนต์ของบทบาท CA แยกตามวัน
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

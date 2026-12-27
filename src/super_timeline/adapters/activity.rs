@@ -743,6 +743,48 @@ pub(super) fn cryptnet_url_cache(b: &mut Builder<'_, '_>) {
 /// revoked the certificate. The time a revocation takes effect, which the administrator chooses
 /// and can set in the past, and the certificate's validity stay in the details.
 pub(super) fn certlog(b: &mut Builder<'_, '_>) {
+    if field(b.value, "CRL-RowID").is_some() {
+        // The scheduled next publication, the validity interval and the estimated
+        // propagation time do not show that an action took place.
+        b.id = format!("CertLog:CRL:{}:{}", b.source, text(b.value, &["CRL-RowID"]));
+        b.path = text(b.value, &["IssuerDN"]);
+        for key in [
+            "CRL-RowID",
+            "CRL-Number",
+            "CA-KeyID",
+            "Kind",
+            "MinBase",
+            "PartitionIndex",
+            "EntryCount",
+            "PublishAttempts",
+            "PublishFlags",
+            "PublishStatusCode",
+            "PublishError",
+            "SHA256",
+            "Problems",
+        ] {
+            if let Some((actual, value)) =
+                field(b.value, key).filter(|(_, v)| !v.is_null() && v.as_str() != Some(""))
+            {
+                b.extra.insert(actual.into(), compact(value, 0));
+            }
+        }
+        b.named(
+            &["ThisPublishTime"],
+            "AD CS CRL publication attempt",
+            "crl_publication",
+            true,
+        );
+        if text(b.value, &["LastPublishTime"]) != text(b.value, &["ThisPublishTime"]) {
+            b.named(
+                &["LastPublishTime"],
+                "AD CS CRL last publication attempt",
+                "crl_last_publication",
+                true,
+            );
+        }
+        return;
+    }
     for key in [
         "RequestID",
         "Disposition",

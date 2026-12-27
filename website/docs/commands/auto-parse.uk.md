@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## Парсери, які вона запускає { #parsers-it-runs }
 
-[**265 окремих артефактів у 60 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**266 окремих артефактів у 60 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Збій одного парсера не зупиняє інші. `auto-parse` запускає ці завдання для кожного виявленого
 комп'ютера. Завдання використовують ті самі згруповані за джерелом команди, що й ручний аналіз, як-от
@@ -179,6 +179,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - журналювання доступу користувачів (UAL)
 - [база даних центру сертифікації AD CS](../artifacts/certlog.md): кожен запит на сертифікат до ЦС разом
   із виданим сертифікатом і примітками, якщо запит вказує іншу ідентичність, ніж запитувач
+- [Списки відкликаних сертифікатів](../artifacts/certlog.md#crls)
 - аналіз групової політики з `ntds.dit` контролера домену разом із SYSVOL і кожним зібраним комп'ютером
 - часова шкала Windows (`ActivitiesCache.db`): дії, очікувані вивантаження та відновлені видалені рядки
 - історія, завантаження, файли cookie та історія форм веб-браузерів (браузери на основі Chromium і Firefox)
@@ -250,6 +251,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 ├── HOST1/
 │   ├── Accounts/
 │   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt

@@ -20,9 +20,7 @@ Juntei écrit un enregistrement par demande, joint aux trois autres tables. Il d
 série, validité, objet et émetteur, autres noms de l'objet (UPN, nom DNS, adresse e-mail, URL et autres),
 utilisations améliorées de la clé et stratégies d'application, modèle et extension SID
 (`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2). Il signale les cas où la demande ou son certificat désigne une
-identité autre que celle du demandeur, et indique si le certificat permet l'authentification du client. C'est ainsi
-qu'apparaît un abus de modèle de certificat comme ESC1 : un utilisateur demande un certificat au nom d'un
-administrateur du domaine, puis s'en sert pour ouvrir une session sous l'identité de cet administrateur.
+identité autre que celle du demandeur, et indique si le certificat permet l'authentification du client. Dans une enquête ESC1, un utilisateur peut avoir obtenu un certificat au nom d’un administrateur du domaine. Vérifiez le mappage des certificats sur le contrôleur de domaine et recherchez des traces indépendantes d’authentification.
 
 <span class="evidence-strength">Meilleure conclusion :</span> l'AC a reçu la demande du compte demandeur à l'heure
 enregistrée et, comme enregistré, a délivré le certificat, refusé la demande ou échoué à la traiter ; un certificat
@@ -48,10 +46,7 @@ sauvegarde faite avec `certutil -backupDB`, qui contient la base de données et 
     `--no-log-replay` lit la base de données telle qu'elle a été collectée. Voir
     [Rejeu des journaux ESE](../commands/ese-recover.md).
 
-Avec `-d`, Juntei lit chaque fichier `.edb` d'un dossier nommé `CertLog` et chaque autre fichier `.edb` dont le
-catalogue contient la table `Requests` de l'AC (une base de données déplacée ou une sauvegarde). `auto-parse` et le
-staging des images disque ne cherchent que dans les dossiers `CertLog`, et les journaux doivent se trouver à côté de
-la base de données.
+`-d` examine les fichiers `.edb` de `CertLog` et reconnaît les autres bases de la CA grâce à la table `Requests`. Pour une base déplacée, indiquez la collecte complète de l’hôte avec la ruche `SYSTEM`. `auto-parse` utilise `DBDirectory`, `DBLogDirectory` et `DBSystemDirectory` pour retrouver la base, les journaux et le point de contrôle sur les volumes collectés du même hôte. Si vous indiquez un seul volume, la recherche s’y limite. Pour les sauvegardes non enregistrées dans une image, Juntei examine les 4 premiers Mio du fichier ESE. Utilisez `-f` si une base connue manque.
 
 ## Précautions d'analyse { #analyst-cautions }
 
@@ -61,11 +56,7 @@ la base de données.
 - **Demandeur et appelant.** `Requester` est le compte auquel le certificat est destiné ; `Caller` a soumis la
   demande. Ils diffèrent lorsqu'un agent d'inscription demande un certificat pour le compte d'un autre utilisateur
   (ce qu'exploite ESC3).
-- **`UPN` est l'enregistrement de l'AC, pas celui du certificat.** Dans les bases de données testées, `$UPN` contient
-  l'UPN du demandeur dans Active Directory lorsque le modèle construit l'objet à partir d'Active Directory, et il est
-  vide lorsque l'objet est fourni dans la demande. MS-CSRA de Microsoft le décrit comme l'UPN de l'autre nom de
-  l'objet. Juntei considère qu'un UPN de SAN égal à cette valeur est celui du demandeur ; un compte dont l'UPN a été
-  modifié dans Active Directory avant l'inscription (ESC9 et ESC10) n'obtient donc aucune note.
+- Comparez la colonne `UPN` de la CA (`$UPN`) au SAN du certificat. La CA peut enregistrer un nom modifié avant l’inscription. Même si les deux concordent, un certificat d’authentification client mérite examen si le nom du compte ou une demande antérieure acceptée pour ce compte diffère. Il peut s’agir d’un alias ou d’un changement légitime. Vérifiez les modifications de `userPrincipalName` dans l’événement [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) du contrôleur de domaine. La base seule ne permet pas de conclure à ESC9 ou ESC10.
 - **Les SID sont comparés au sein de la base de données.** Un SID n'est associé à un compte que par les propres
   certificats de ce compte dans la même base de données. Sans eux, seul le compte Administrateur intégré d'un domaine
   (RID 500) est reconnu.
@@ -75,8 +66,7 @@ la base de données.
   `NotBefore` précède généralement la soumission de 10 minutes, pour tenir compte des écarts d'horloge.
   `RevocationEffectiveTime` est choisi par l'administrateur qui a révoqué le certificat et peut être fixé dans le
   passé.
-- **Révoqué ne veut pas dire inutilisable.** Un certificat révoqué continue de fonctionner jusqu'à ce que les
-  contrôleurs de domaine voient une CRL qui le liste.
+- La publication ne prouve ni la consultation de la liste par un contrôleur de domaine ni la réussite d’une connexion.
 - **Un trou ne prouve pas une suppression.** Les administrateurs peuvent supprimer des lignes
   (`certutil -deleterow`), mais ESE peut aussi sauter un `RequestID` après un redémarrage de l'AC : la base de données
   de test synthétique de Juntei, écrite avec le moteur ESE de Windows lui-même, présente un tel trou.
@@ -93,12 +83,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -110,11 +101,7 @@ comportant des notes d'identité et celles dont le certificat permet l'authentif
 identité. Ajoutez `-C` pour écraser une sortie existante. La sortie n'est jamais écrite par-dessus l'un des fichiers
 d'entrée, même avec `-C`.
 
-Les enregistrements sont produits base de données par base de données, dans l'ordre des chemins, puis par
-`RequestID`. Une ligne de certificat sans ligne de demande devient un enregistrement à part entière, avec une note
-dans `Problems`. Les dommages n'interrompent pas l'exécution : une page illisible, une table manquante ou un
-certificat impossible à décoder conserve tout ce qui a pu être lu, et `Problems` ou les messages indiquent ce qui
-n'allait pas. La table `CRLs` n'est pas lue.
+Les demandes sont triées par chemin de base puis par `RequestID`. Les certificats sans demande sont conservés. Consultez `Problems` et le journal pour les lacunes et erreurs de décodage.
 
 ## Champs de sortie { #output-fields }
 
@@ -192,6 +179,22 @@ Chaque note indique ce qui a été trouvé, dans cet ordre :
 | `SAN URL SID … differs from the SID extension …` | Le certificat désigne deux SID différents. |
 | `The SAN request attribute asked for … (…)` | L'attribut `SAN` demandait un UPN, un nom DNS ou une URL de SID qui n'est pas celui du demandeur ; la note précise si le certificat délivré le contient. |
 | `Submitted by … on behalf of …` | L'appelant n'est pas le demandeur. |
+| `SAN UPN … matches the CA record …` | Le SAN correspond à l’UPN enregistré par la CA, mais le nom du compte ou une demande antérieure diffère. Vérifiez les alias et les modifications de l’annuaire. |
+
+## Listes de révocation de certificats (CRL) { #crls }
+
+Ajoutez `--crl-output` à `-o` pour enregistrer la table `CRLs` au même format avec une ligne par liste, même vide. `auto-parse` écrit `Accounts/CertLog-CRLs.csv` ou son équivalent JSON. `super-timeline` affiche la publication initiale et la dernière tentative si elle est distincte, sans les dates prévues.
+
+| Champ | Interprétation |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | Émetteur et clé de CA, ligne, partition, numéro, type et numéro de base minimal. |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | Validité, prise d’effet et fin estimée de propagation. |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | Publication initiale, dernière tentative et prochaine publication prévue. |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | Tentatives, indicateurs, valeur brute, état et détails. Zéro indique un succès déclaré par la CA. |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | Nombre enregistré, numéros de série et sous-ensemble retiré. |
+| `SHA256`, `SourceFile`, `Problems` | Empreinte de la liste encodée, base source et erreurs de lecture. |
+
+Comparez le numéro de série à la liste de base et aux listes delta applicables. Un retrait (motif 8) peut lever une suspension. Les 65 536 premiers numéros de série de chaque liste sont affichés et toute troncature est signalée. Juntei ne vérifie pas la signature. Les valeurs longues sont limitées à 16 Mio par ligne. Vérifiez les erreurs de lecture avant de conclure à l’absence d’un numéro dans une grande liste.
 
 ## Comportement dans la chronologie { #timeline-behavior }
 
@@ -239,3 +242,7 @@ chaque demande a été comparé à une lecture faite par dissect.database et le 
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor : Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [Journalisation des accès utilisateur (UAL)](ual.md) : clients du rôle de l'AC, par jour
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

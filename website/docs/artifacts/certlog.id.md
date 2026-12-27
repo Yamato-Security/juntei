@@ -21,8 +21,7 @@ diterbitkan untuk mengambil nomor seri, masa berlaku, subjek, dan penerbitnya, n
 alternative name: UPN, nama DNS, alamat e-mail, URL, dan lainnya), enhanced key usage dan kebijakan aplikasinya,
 templatnya, serta ekstensi SID (`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2). Juntei memberi keterangan bila
 permintaan atau sertifikatnya menyebut identitas selain pemohon, dan menunjukkan apakah sertifikat itu mengizinkan
-autentikasi klien. Dari sinilah penyalahgunaan templat sertifikat seperti ESC1 terlihat: seorang pengguna meminta
-sertifikat atas nama administrator domain, lalu dapat logon sebagai administrator tersebut dengan sertifikat itu.
+autentikasi klien. Dalam investigasi ESC1, pengguna mungkin memperoleh sertifikat atas nama administrator domain. Periksa pemetaan sertifikat pada pengontrol domain dan cari bukti autentikasi dari sumber lain.
 
 <span class="evidence-strength">Kesimpulan terbaik:</span> CA menerima permintaan dari akun pemohon pada waktu yang
 tercatat dan menerbitkan, menolak, atau menggagalkannya seperti yang tercatat; sertifikat yang diterbitkan menyebut
@@ -47,9 +46,7 @@ memuat database beserta log-nya.
     pun, dan menyatakannya. `--no-log-replay` membaca database apa adanya saat dikumpulkan. Lihat
     [Pemutaran Ulang Log ESE](../commands/ese-recover.md).
 
-Dengan `-d`, Juntei membaca setiap berkas `.edb` di folder bernama `CertLog` dan setiap berkas `.edb` lain yang
-katalognya memiliki tabel `Requests` milik CA (database yang dipindahkan atau cadangan). `auto-parse` dan staging
-image disk hanya mencari di folder `CertLog`, dan log harus berada di samping database.
+`-d` memeriksa berkas `.edb` di `CertLog` dan mengenali basis data CA lain dari tabel `Requests`. Jika basis data dipindahkan, pilih seluruh hasil pengumpulan host termasuk hive `SYSTEM`. `auto-parse` memakai `DBDirectory`, `DBLogDirectory`, dan `DBSystemDirectory` untuk menemukan basis data, log, dan titik pemeriksaan pada drive yang dikumpulkan dari host itu. Jika hanya satu drive dipilih, pencarian terbatas pada drive tersebut. Untuk cadangan yang tidak terdaftar dalam citra, 4 MiB pertama berkas ESE diperiksa. Gunakan `-f` untuk berkas yang terlewat.
 
 ## Peringatan bagi analis { #analyst-cautions }
 
@@ -59,11 +56,7 @@ image disk hanya mencari di folder `CertLog`, dan log harus berada di samping da
 - **Pemohon dan pengirim.** `Requester` adalah akun pemilik sertifikat; `Caller` adalah akun yang mengirimkan
   permintaan. Keduanya berbeda ketika agen pendaftaran mendaftarkan sertifikat atas nama pengguna lain (ESC3
   menyalahgunakan hal ini).
-- **`UPN` adalah catatan CA, bukan isi sertifikat.** Dalam database yang diuji, `$UPN` berisi UPN pemohon di Active
-  Directory bila templat membentuk subjek dari Active Directory, dan kosong bila pendaftar sendiri yang memberikan
-  subjek. MS-CSRA dari Microsoft menyebutnya sebagai UPN dari nama alternatif subjek. Juntei menganggap SAN UPN yang
-  sama dengan nilai ini sebagai milik pemohon sendiri, sehingga akun yang UPN-nya diubah di Active Directory sebelum
-  mendaftar (ESC9 dan ESC10) tidak mendapat keterangan.
+- Bandingkan kolom `UPN` pada CA (`$UPN`) dengan SAN sertifikat. CA dapat mencatat nama yang diubah sebelum pendaftaran. Sekalipun cocok, sertifikat autentikasi klien diberi catatan jika nama akun atau permintaan terdahulu yang disetujui untuk akun itu berbeda. Alias atau penggantian nama yang sah bisa menjadi penyebabnya. Periksa perubahan `userPrincipalName` pada peristiwa [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) di pengontrol domain. Basis data saja tidak memastikan ESC9 atau ESC10.
 - **SID hanya dibandingkan di dalam database.** Sebuah SID dicocokkan dengan sebuah akun hanya melalui sertifikat
   milik akun itu sendiri di database yang sama. Tanpa sertifikat tersebut, hanya akun Administrator bawaan domain
   (RID 500) yang dikenali.
@@ -72,8 +65,7 @@ image disk hanya mencari di folder `CertLog`, dan log harus berada di samping da
 - **Jam CA.** `SubmittedTime`, `ResolvedTime`, dan `RevokedTime` adalah waktu CA dalam UTC. `NotBefore` biasanya
   10 menit sebelum pengajuan, untuk mengantisipasi selisih jam. `RevocationEffectiveTime` dipilih oleh administrator
   yang mencabut sertifikat dan dapat diatur ke waktu lampau.
-- **Dicabut bukan berarti tidak dapat dipakai.** Sertifikat yang dicabut tetap berfungsi sampai domain controller
-  melihat CRL (daftar pencabutan sertifikat) yang mencantumkannya.
+- Publikasi tidak membuktikan bahwa pengontrol domain memeriksa daftar atau bahwa proses masuk berhasil.
 - **Celah bukan bukti penghapusan.** Administrator dapat menghapus baris (`certutil -deleterow`), tetapi ESE juga
   dapat melompati sebuah `RequestID` setelah CA dimulai ulang: database uji sintetis Juntei, yang ditulis dengan ESE
   milik Windows sendiri, memiliki celah seperti itu.
@@ -90,12 +82,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -107,10 +100,7 @@ permintaan dengan keterangan identitas, dan permintaan yang sertifikatnya mengiz
 identitas lain. Tambahkan `-C` untuk menimpa keluaran yang sudah ada. Keluaran tidak pernah ditulis menimpa salah
 satu berkas masukan, bahkan dengan `-C`.
 
-Catatan disusun database demi database sesuai urutan path, lalu menurut `RequestID`. Baris sertifikat tanpa baris
-permintaan menjadi catatan tersendiri, dengan keterangan di `Problems`. Kerusakan tidak menghentikan proses: halaman
-yang tidak dapat dibaca, tabel yang hilang, atau sertifikat yang tidak dapat didekode tetap mempertahankan apa pun
-yang dapat dibaca, dan `Problems` atau pesan yang ditampilkan menyebutkan apa yang salah. Tabel `CRLs` tidak dibaca.
+Permintaan diurutkan menurut jalur basis data dan `RequestID`. Sertifikat tanpa permintaan tetap disimpan. Lihat `Problems` dan log untuk data yang hilang dan kegagalan dekode.
 
 ## Field keluaran { #output-fields }
 
@@ -188,6 +178,22 @@ Setiap keterangan menyebutkan apa yang ditemukan, dengan urutan berikut:
 | `SAN URL SID … differs from the SID extension …` | Sertifikat menyebut dua SID yang berbeda. |
 | `The SAN request attribute asked for … (…)` | Atribut `SAN` meminta UPN, nama DNS, atau URL SID yang bukan milik pemohon, beserta apakah sertifikat yang diterbitkan memuatnya. |
 | `Submitted by … on behalf of …` | Pengirim bukan pemohon. |
+| `SAN UPN … matches the CA record …` | SAN cocok dengan UPN pada CA, tetapi nama akun atau permintaan sebelumnya berbeda. Tinjau alias dan perubahan direktori. |
+
+## Daftar pencabutan sertifikat (CRL) { #crls }
+
+Tambahkan `--crl-output` bersama `-o` untuk menyimpan tabel `CRLs` secara terpisah dalam format yang sama, satu baris per daftar termasuk daftar kosong. `auto-parse` menulis `Accounts/CertLog-CRLs.csv` atau padanannya dalam JSON. `super-timeline` menampilkan publikasi pertama dan percobaan terakhir jika waktunya berbeda. Waktu terjadwal dilewati.
+
+| Field | Interpretasi |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | Penerbit dan kunci CA, baris, partisi, nomor, jenis, dan nomor dasar minimum. |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | Masa berlaku, waktu efektif, dan perkiraan selesainya penyebaran. |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | Publikasi pertama, percobaan terakhir, dan jadwal publikasi berikutnya. |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | Percobaan, bendera, nilai mentah, status, dan detail. Nol berarti CA melaporkan keberhasilan. |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | Jumlah entri, nomor seri, dan nomor yang dihapus dari daftar. |
+| `SHA256`, `SourceFile`, `Problems` | Hash daftar terenkode, basis data sumber, dan kesalahan baca. |
+
+Bandingkan nomor seri dengan daftar dasar dan delta yang sesuai. Penghapusan (alasan 8) dapat membatalkan penangguhan. Hingga 65.536 nomor seri pertama per daftar ditampilkan dan pemotongan dilaporkan. Juntei tidak memverifikasi tanda tangan. Nilai panjang dibatasi 16 MiB per baris. Periksa kesalahan baca jika nomor seri tidak ditemukan dalam daftar besar.
 
 ## Perilaku timeline { #timeline-behavior }
 
@@ -235,3 +241,7 @@ permintaan dibandingkan dengan pembacaan oleh dissect.database dan paket `crypto
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [Pencatatan Akses Pengguna (UAL)](ual.md): klien role CA, per hari
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

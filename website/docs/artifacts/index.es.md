@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**265 artefactos individuales en 60 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**266 artefactos individuales en 60 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,

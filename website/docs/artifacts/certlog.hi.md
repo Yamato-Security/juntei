@@ -21,9 +21,7 @@ Juntei हर request के लिए एक record लिखता है, ज
 e-mail address, URL और अन्य), उसके enhanced key usages और application policies, उसका template और SID
 extension (`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2) पढ़ता है। जहाँ request या उसका certificate
 requester के अलावा किसी दूसरी identity का नाम देता है, वहाँ यह note जोड़ता है, और यह भी बताता है कि certificate
-client authentication की अनुमति देता है या नहीं। ESC1 जैसा certificate template abuse इसी तरह दिखता है: कोई
-user किसी domain administrator के नाम पर certificate माँगता है और फिर उस certificate से उस administrator के रूप
-में log on कर सकता है।
+client authentication की अनुमति देता है या नहीं। ESC1 की जाँच में किसी उपयोगकर्ता को डोमेन एडमिन के नाम का प्रमाणपत्र मिला हो सकता है। डोमेन नियंत्रक की प्रमाणपत्र मैपिंग नीति और प्रमाणीकरण के अन्य रिकॉर्ड जाँचें।
 
 <span class="evidence-strength">सर्वोत्तम निष्कर्ष:</span> CA को दर्ज समय पर request करने वाले account से
 request मिला, और उसने उसे दर्ज किए अनुसार issue, deny या fail किया; जारी किया गया certificate दर्ज identities
@@ -47,9 +45,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
     replay करता है, और यह बताता है। `--no-log-replay` database को जैसा संग्रहित किया गया वैसा पढ़ता है।
     [ESE लॉग रीप्ले](../commands/ese-recover.md) देखें।
 
-`-d` के साथ, Juntei `CertLog` नाम वाले folder की हर `.edb` file पढ़ता है, और हर ऐसी दूसरी `.edb` file भी जिसके
-catalog में CA की `Requests` table है (कोई दूसरी जगह ले जाया गया database या backup)। `auto-parse` और
-disk-image staging केवल `CertLog` folders में देखते हैं, और logs का database के बगल में होना ज़रूरी है।
+`-d`, `CertLog` में `.edb` फ़ाइलें जाँचता है और `Requests` तालिका से अन्य CA डेटाबेस पहचानता है। स्थान बदलने पर पूरे होस्ट का संग्रह दें, जिसमें `SYSTEM` हाइव भी हो। `auto-parse` उसी होस्ट की एकत्रित ड्राइव पर `DBDirectory`, `DBLogDirectory` और `DBSystemDirectory` से डेटाबेस, लॉग और चेकपॉइंट खोजता है। एक ड्राइव चुनने पर खोज उसी तक सीमित रहती है। इमेज में अपंजीकृत बैकअप के लिए ESE फ़ाइल के पहले 4 MiB जाँचे जाते हैं। छूटी हुई ज्ञात फ़ाइल के लिए `-f` दें।
 
 ## विश्लेषक के लिए सावधानियाँ { #analyst-cautions }
 
@@ -59,11 +55,7 @@ disk-image staging केवल `CertLog` folders में देखते ह�
 - **Requester और caller।** `Requester` वह account है जिसके लिए certificate है; `Caller` ने request submit
   किया। ये तब अलग होते हैं जब कोई enrollment agent किसी दूसरे user की ओर से enroll करता है (ESC3 इसी का
   दुरुपयोग करता है)।
-- **`UPN` CA का record है, certificate का नहीं।** जाँचे गए databases में, जब template subject को Active
-  Directory से बनाता है, तब `$UPN` में Active Directory में दर्ज requester का UPN होता है, और जब enrollee
-  स्वयं subject देता है, तब यह खाली होता है। Microsoft का MS-CSRA इसे subject alternative name का UPN बताता है।
-  Juntei इसके बराबर SAN UPN को requester का अपना UPN मानता है, इसलिए जिस account का UPN enroll करने से पहले
-  Active Directory में बदला गया था (ESC9 और ESC10), उसे कोई note नहीं मिलता।
+- CA के `UPN` कॉलम (`$UPN`) की तुलना प्रमाणपत्र के SAN से करें। नामांकन से पहले बदला नाम भी CA में दर्ज हो सकता है। दोनों समान होने पर भी क्लाइंट प्रमाणीकरण प्रमाणपत्र पर टिप्पणी मिलती है यदि खाते का नाम या उसके पिछले स्वीकृत अनुरोध का नाम अलग हो। यह वैध उपनाम या नाम परिवर्तन भी हो सकता है। डोमेन नियंत्रक के इवेंट [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) में `userPrincipalName` के बदलाव जाँचें। केवल डेटाबेस से ESC9 या ESC10 की पुष्टि नहीं हो सकती।
 - **SIDs की तुलना database के भीतर ही होती है।** किसी SID का किसी account से मिलान केवल उसी database में उस
   account के अपने certificates के ज़रिए होता है। उनके बिना, केवल किसी domain के built-in Administrator account
   (RID 500) को पहचाना जाता है।
@@ -73,8 +65,7 @@ disk-image staging केवल `CertLog` folders में देखते ह�
   आमतौर पर submission से 10 मिनट पहले होता है, ताकि clocks के अंतर की गुंजाइश रहे।
   `RevocationEffectiveTime` वह administrator चुनता है जिसने certificate revoke किया, और इसे अतीत की तारीख पर भी
   set किया जा सकता है।
-- **Revoked का मतलब बेकार नहीं।** Revoked certificate तब तक काम करता रहता है जब तक domain controllers को ऐसी
-  CRL नहीं दिखती जिसमें वह सूचीबद्ध हो।
+- प्रकाशन यह प्रमाणित नहीं करता कि डोमेन नियंत्रक ने सूची जाँची या लॉगऑन सफल हुआ।
 - **अंतराल deletion का प्रमाण नहीं हैं।** Administrators rows delete कर सकते हैं (`certutil -deleterow`),
   लेकिन CA के restart होने के बाद ESE भी कोई `RequestID` छोड़ सकता है: Windows के अपने ESE से लिखे गए Juntei के
   synthetic test database में ऐसा एक अंतराल है।
@@ -91,12 +82,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -108,10 +100,7 @@ notes वाले requests, और वे requests जिनका certificate 
 अनुमति देता है। मौजूदा output को overwrite करने के लिए `-C` जोड़ें। Output कभी भी किसी input फ़ाइल के ऊपर नहीं
 लिखा जाता, `-C` के साथ भी नहीं।
 
-Records एक-एक database करके path के क्रम में, और फिर `RequestID` के क्रम में आते हैं। जिस certificate row की
-कोई request row नहीं है, वह अपना अलग record बनती है, और `Problems` में इसका note होता है। क्षति run को नहीं
-रोकती: न पढ़ा जा सकने वाला page, गायब table या decode न हो सकने वाला certificate, जितना पढ़ा जा सका उतना
-रखते हैं, और `Problems` या messages बताते हैं कि क्या गलत था। `CRLs` table नहीं पढ़ी जाती।
+अनुरोध डेटाबेस के पथ और `RequestID` के क्रम में आते हैं। अनुरोध के बिना भी प्रमाणपत्र रखे जाते हैं। अधूरे डेटा और डिकोडिंग त्रुटियों के लिए `Problems` और लॉग देखें।
 
 ## आउटपुट fields { #output-fields }
 
@@ -189,6 +178,22 @@ values `null` होती हैं। CSV में list items `|` से अ�
 | `SAN URL SID … differs from the SID extension …` | Certificate में दो अलग-अलग SIDs हैं। |
 | `The SAN request attribute asked for … (…)` | `SAN` attribute ने ऐसा UPN, DNS name या SID URL माँगा जो requester का नहीं है, और note यह भी बताता है कि जारी किए गए certificate में वह है या नहीं। |
 | `Submitted by … on behalf of …` | Caller और requester अलग accounts हैं। |
+| `SAN UPN … matches the CA record …` | SAN और CA में दर्ज UPN समान हैं लेकिन खाते का नाम या पिछला अनुरोध अलग है। उपनाम और डायरेक्टरी में बदलाव जाँचें। |
+
+## प्रमाणपत्र निरस्तीकरण सूचियाँ (CRL) { #crls }
+
+`-o` के साथ `--crl-output` देने पर `CRLs` तालिका उसी फ़ॉर्मैट में अलग सहेजी जाती है। हर सूची की एक पंक्ति होती है, खाली सूची की भी। `auto-parse` इसे `Accounts/CertLog-CRLs.csv` या समकक्ष JSON फ़ाइल में लिखता है। `super-timeline` पहला प्रकाशन और अलग समय पर हुआ अंतिम प्रयास दिखाता है। निर्धारित समय छोड़ दिए जाते हैं।
+
+| Field | व्याख्या |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | जारीकर्ता और CA कुंजी, पंक्ति, विभाजन, संख्या, प्रकार और न्यूनतम मूल संख्या। |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | वैधता, प्रभावी समय और प्रसार पूरा होने का अनुमान। |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | पहला प्रकाशन, अंतिम प्रयास और अगले प्रकाशन का समय। |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | प्रयास, फ़्लैग, मूल मान, स्थिति और विवरण। शून्य का अर्थ है कि CA ने सफलता दर्ज की। |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | दर्ज संख्या, सूचीबद्ध क्रम संख्याएँ और उनमें से हटाई गई संख्याएँ। |
+| `SHA256`, `SourceFile`, `Problems` | एन्कोड की गई सूची का हैश, स्रोत डेटाबेस और पठन त्रुटियाँ। |
+
+क्रम संख्या का मिलान मूल सूची और संबंधित डेल्टा सूचियों से करें। सूची से हटाने (कारण 8) का अर्थ रोक हटना हो सकता है। हर सूची के पहले 65,536 नंबर दिखते हैं और कटौती की सूचना मिलती है। Juntei हस्ताक्षर सत्यापित नहीं करता। लंबे मान पढ़ने की सीमा प्रति पंक्ति 16 MiB है। बड़ी सूची से कोई क्रम संख्या गायब हो तो पढ़ने की त्रुटियाँ भी जाँचें।
 
 ## Timeline व्यवहार { #timeline-behavior }
 
@@ -236,3 +241,7 @@ database, जिसे उसके transaction logs के साथ dirty छ�
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](ual.md): CA की role के clients, दिन के अनुसार
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

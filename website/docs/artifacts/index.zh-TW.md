@@ -1,6 +1,6 @@
 # 跡證指南 { #artifact-guide }
 
-[**60 類，共 265 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**60 類，共 266 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程、資源用量統計與資安產品中
 保留彼此重疊的痕跡。Juntei 會解析這些來源，但每個來源代表什麼意義，仍須由調查人員判讀。

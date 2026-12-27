@@ -111,7 +111,7 @@ pub(crate) fn registration(database: &Path) -> Option<Registration> {
 
 /// `path` made absolute with links resolved, without the `\\?\` prefix Windows gives it, so
 /// that the folders read well in messages.
-fn canonical(path: &Path) -> PathBuf {
+pub(super) fn canonical(path: &Path) -> PathBuf {
     let full = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
     #[cfg(windows)]
     {
@@ -235,7 +235,7 @@ fn parameters(hive: &Path) -> Option<Parameters> {
 }
 
 /// The hive with its transaction logs replayed.
-fn recovered(hive: &Path) -> Option<registry::Hive> {
+pub(super) fn recovered(hive: &Path) -> Option<registry::Hive> {
     let mut logs = crate::registry::logs_next_to(hive);
     logs.retain(|p| p.symlink_metadata().is_ok_and(|m| m.is_file()));
     logs.sort_by_key(|p| p.to_string_lossy().to_ascii_uppercase());
@@ -347,7 +347,7 @@ fn in_collection(path: &Path) -> bool {
         || std::env::current_dir().is_ok_and(|root| path.starts_with(canonical(&root)))
 }
 
-fn volume_parent(volume: &Path) -> Option<&Path> {
+pub(super) fn volume_parent(volume: &Path) -> Option<&Path> {
     volume
         .parent()
         .filter(|p| is_volume(volume) && in_collection(p))
@@ -355,15 +355,23 @@ fn volume_parent(volume: &Path) -> Option<&Path> {
 
 /// Never interpret adjacent computer directories as additional disks. Only inspect
 /// siblings of a recognizable volume, and stop at its collection boundary.
-fn system_hive(database: &Path) -> Option<(PathBuf, PathBuf)> {
+pub(super) fn system_hive(database: &Path) -> Option<(PathBuf, PathBuf)> {
+    system_hive_within(database, None)
+}
+
+pub(super) fn system_hive_within(
+    database: &Path,
+    boundary: Option<&Path>,
+) -> Option<(PathBuf, PathBuf)> {
+    let inside = |p: &Path| boundary.is_none_or(|root| p.starts_with(root)) && in_collection(p);
     for dir in database.parent()?.ancestors().take(MAX_UP + 1) {
-        if !in_collection(dir) {
+        if !inside(dir) {
             break;
         }
         if let Some(hive) = hive_in(dir) {
             return Some((hive, dir.to_path_buf()));
         }
-        if let Some(parent) = volume_parent(dir) {
+        if let Some(parent) = volume_parent(dir).filter(|p| inside(p)) {
             let mut found = subfolders(parent)
                 .into_iter()
                 .filter(|v| is_volume(v))
@@ -376,7 +384,7 @@ fn system_hive(database: &Path) -> Option<(PathBuf, PathBuf)> {
     None
 }
 
-fn hive_in(volume: &Path) -> Option<PathBuf> {
+pub(super) fn hive_in(volume: &Path) -> Option<PathBuf> {
     let config = resolve(volume, &["Windows", "System32", "config"])?;
     let hive = child(&config, "SYSTEM")?;
     hive.symlink_metadata()
@@ -385,7 +393,7 @@ fn hive_in(volume: &Path) -> Option<PathBuf> {
 }
 
 /// The subfolders of `dir`, not links; none when there are more than a set of volume folders.
-fn subfolders(dir: &Path) -> Vec<PathBuf> {
+pub(super) fn subfolders(dir: &Path) -> Vec<PathBuf> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
     };
@@ -403,7 +411,7 @@ fn subfolders(dir: &Path) -> Vec<PathBuf> {
 }
 
 /// The entry of `dir` named `name` in any case: the only one, never a link.
-fn child(dir: &Path, name: &str) -> Option<PathBuf> {
+pub(super) fn child(dir: &Path, name: &str) -> Option<PathBuf> {
     let mut matches = std::fs::read_dir(dir).ok()?.flatten().filter(|entry| {
         entry.file_name().eq_ignore_ascii_case(name)
             && entry.file_type().is_ok_and(|t| !t.is_symlink())
@@ -425,7 +433,7 @@ fn resolve(dir: &Path, parts: &[impl AsRef<str>]) -> Option<PathBuf> {
 
 /// `X:\a\b` as its drive letter (upper case) and folder names. `None` for network, device and
 /// relative paths, and for paths that climb with `..`.
-fn split_drive(value: &str) -> Option<(u8, Vec<String>)> {
+pub(super) fn split_drive(value: &str) -> Option<(u8, Vec<String>)> {
     let value = value.strip_prefix(r"\\?\").unwrap_or(value);
     let [drive, b':', ..] = value.as_bytes() else {
         return None;
@@ -489,7 +497,7 @@ pub(crate) fn is_volume(path: &Path) -> bool {
 }
 
 /// The volume folders of a collection, and the drive letters known for them.
-struct Layout {
+pub(super) struct Layout {
     /// The folder holding the volume folders.
     root: Option<PathBuf>,
     /// Volume folders and their drive letters.
@@ -507,7 +515,7 @@ impl Layout {
         layout
     }
 
-    fn system(hive: &Path, system: &Path) -> Self {
+    pub(super) fn system(hive: &Path, system: &Path) -> Self {
         let root = volume_parent(system).map(Path::to_path_buf);
         let mut known = Vec::new();
         if let Some(letter) = letter_of(system) {
@@ -532,6 +540,10 @@ impl Layout {
     /// Resolve only variables with an unambiguous meaning on the captured system.
     /// Never expand environment variables from the analyst's own computer.
     fn system_parts(&self, value: &str) -> Option<Vec<String>> {
+        Self::expand_system(value, &self.windows)
+    }
+
+    pub(super) fn expand_system(value: &str, windows: &str) -> Option<Vec<String>> {
         for (variable, under_windows) in [
             ("%SystemRoot%", true),
             ("%windir%", true),
@@ -546,7 +558,7 @@ impl Layout {
                 }
                 let mut parts = path_parts(rest)?;
                 if under_windows {
-                    parts.insert(0, self.windows.clone());
+                    parts.insert(0, windows.to_owned());
                 }
                 return Some(parts);
             }
@@ -556,7 +568,7 @@ impl Layout {
 
     /// The folders the Windows path `value` may be in the collection: on a volume whose letter
     /// is known, else in the volume folders named after its letter, else in any volume folder.
-    fn map(&self, value: &str) -> Vec<PathBuf> {
+    pub(super) fn map(&self, value: &str) -> Vec<PathBuf> {
         let value = value.trim();
         if value.starts_with('%') {
             return self

@@ -1,6 +1,6 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
-[**60 ailede 265 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**60 ailede 266 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu

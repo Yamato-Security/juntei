@@ -21,8 +21,7 @@ numarasını, geçerlilik süresini, konusunu ve vereni, konu alternatif adları
 URL ve diğerleri), gelişmiş anahtar kullanımlarını ve uygulama ilkelerini, şablonunu ve SID uzantısını
 (`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2) okur. İsteğin veya sertifikasının istek sahibinden
 başka bir kimlik belirttiği durumları ve sertifikanın istemci kimlik doğrulamasına izin verip vermediğini
-not eder. ESC1 gibi sertifika şablonu kötüye kullanımları böyle görünür: bir kullanıcı bir etki alanı
-yöneticisi adına sertifika ister ve ardından bu sertifikayla o yönetici olarak oturum açabilir.
+not eder. Örneğin ESC1 incelemesinde kullanıcı, etki alanı yöneticisinin adını taşıyan bir sertifika almış olabilir. Etki alanı denetleyicisindeki sertifika eşlemesini inceleyin ve kimlik doğrulamayı başka kayıtlardan doğrulayın.
 
 <span class="evidence-strength">En iyi sonuç:</span> CA, isteği kaydedilen zamanda istekte bulunan hesaptan
 almış ve kaydedildiği gibi vermiş, reddetmiş veya işleyememiştir; verilen bir sertifika kaydedilen kimlikleri
@@ -47,10 +46,7 @@ alınmış bir yedeği kullanın.
     değiştirmeden bellekte yeniden oynatır ve bunu belirtir. `--no-log-replay` veritabanını toplandığı
     haliyle okur. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](../commands/ese-recover.md).
 
-Juntei `-d` ile `CertLog` adlı bir klasördeki her `.edb` dosyasını ve kataloğunda CA'nın `Requests`
-tablosu bulunan diğer her `.edb` dosyasını (taşınmış bir veritabanı veya bir yedek) okur. `auto-parse` ve
-disk imajı hazırlığı yalnızca `CertLog` klasörlerine bakar; günlüklerin de veritabanının yanında olması
-gerekir.
+`-d`, `CertLog` altındaki `.edb` dosyalarını inceler ve diğer CA veritabanlarını `Requests` tablosundan tanır. Taşınan bir CA için toplanan `SYSTEM` kovanı dahil tüm makineyi belirtin. `auto-parse` aynı makinenin toplanan sürücülerinde veritabanını, günlükleri ve denetim noktasını `DBDirectory`, `DBLogDirectory` ve `DBSystemDirectory` ile bulur. Tek sürücü seçilirse arama onunla sınırlıdır. İmajda kayıtlı olmayan yedekler için ESE dosyasının ilk 4 MiB’ı incelenir. Bulunmayan bilinen dosyayı `-f` ile belirtin.
 
 ## Analist için uyarılar { #analyst-cautions }
 
@@ -59,11 +55,7 @@ gerekir.
   Karar vermeden önce şablonu, göndereni ve istek özniteliklerini okuyun.
 - **İstek sahibi ve gönderen.** `Requester` sertifikanın verildiği hesaptır; `Caller` isteği gönderendir.
   Bir kayıt aracısı başka bir kullanıcı adına kayıt yaptığında ikisi farklıdır (ESC3 bunu kötüye kullanır).
-- **`UPN` sertifikanın değil, CA'nın kaydıdır.** Test edilen veritabanlarında, şablon konuyu Active
-  Directory'den oluşturduğunda `$UPN` istek sahibinin Active Directory'deki UPN değerini tutar; konu istekte
-  sağlandığında ise boştur. Microsoft'un MS-CSRA belgesi bunu konu alternatif adındaki UPN olarak tanımlar.
-  Juntei buna eşit bir SAN UPN değerini istek sahibinin kendi UPN'i sayar; bu nedenle UPN'i kayıttan önce
-  Active Directory'de değiştirilmiş bir hesap (ESC9 ve ESC10) not almaz.
+- CA’nın `UPN` sütununu (`$UPN`) sertifikanın SAN alanıyla karşılaştırın. CA, kayıttan önce değişen adı kaydedebilir. İkisi eşleşse de istemci kimlik doğrulama sertifikalarında hesap adı veya aynı hesabın önceki bir onaylı isteği farklıysa not eklenir. Takma ad veya yasal bir ad değişikliği de olabilir. Etki alanı denetleyicisindeki [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) olayında `userPrincipalName` değişikliklerini inceleyin. Veritabanı tek başına ESC9 veya ESC10’u doğrulamaz.
 - **SID'ler veritabanı içinde karşılaştırılır.** Bir SID bir hesapla yalnızca o hesabın aynı veritabanındaki
   kendi sertifikaları üzerinden eşleştirilir. Bu sertifikalar yoksa yalnızca bir etki alanının yerleşik
   Administrator hesabı (RID 500) tanınır.
@@ -74,8 +66,7 @@ gerekir.
   farklarını karşılamak için `NotBefore` genellikle gönderimden 10 dakika öncedir.
   `RevocationEffectiveTime` sertifikayı iptal eden yönetici tarafından seçilir ve geçmiş bir zamana
   ayarlanabilir.
-- **İptal edilmiş olması kullanılamaz olduğu anlamına gelmez.** İptal edilen bir sertifika, etki alanı
-  denetleyicileri onu listeleyen bir CRL görene kadar çalışmaya devam eder.
+- Yayımlanması, etki alanı denetleyicisinin listeyi kontrol ettiğini veya oturum açıldığını kanıtlamaz.
 - **Boşluklar silme işleminin kanıtı değildir.** Yöneticiler satır silebilir (`certutil -deleterow`), ancak
   ESE de CA yeniden başlatıldıktan sonra bir `RequestID` değerini atlayabilir: Juntei'nin Windows'un kendi
   ESE'siyle yazılmış sentetik test veritabanında böyle bir boşluk vardır.
@@ -92,12 +83,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -109,10 +101,7 @@ sertifikalar, kimlik notu olan istekler ve sertifikası başka bir kimlik için 
 veren istekler. Var olan çıktının üzerine yazmak için `-C` ekleyin. Çıktı, `-C` ile bile hiçbir zaman girdi
 dosyalarından birinin üzerine yazılmaz.
 
-Kayıtlar, veritabanları yol sırasıyla ve her veritabanında `RequestID` sırasıyla gelir. İstek satırı olmayan
-bir sertifika satırı, `Problems` alanında bir notla birlikte ayrı bir kayıt olur. Hasar çalışmayı durdurmaz:
-okunamayan bir sayfa, eksik bir tablo veya çözülemeyen bir sertifika okunabilen her şeyi korur ve `Problems`
-alanı ya da iletiler neyin yanlış olduğunu belirtir. `CRLs` tablosu okunmaz.
+İstekler veritabanı yolu ve `RequestID` sırasındadır. İsteği bulunmayan sertifikalar korunur. Eksik kayıtlar ve kod çözme hataları için `Problems` alanına ve günlüğe bakın.
 
 ## Çıktı alanları { #output-fields }
 
@@ -190,6 +179,22 @@ Her not, neyin bulunduğunu belirtir; notlar şu sırayla gelir:
 | `SAN URL SID … differs from the SID extension …` | Sertifika iki farklı SID belirtir. |
 | `The SAN request attribute asked for … (…)` | `SAN` özniteliği istek sahibine ait olmayan bir UPN, DNS adı veya SID URL'si istemiştir; not, verilen sertifikanın bunu içerip içermediğini de belirtir. |
 | `Submitted by … on behalf of …` | Gönderen, istek sahibi değildir. |
+| `SAN UPN … matches the CA record …` | SAN, CA’nın kaydettiği UPN ile eşleşir ancak hesap adı veya önceki istek farklıdır. Takma adları ve dizin değişikliklerini inceleyin. |
+
+## Sertifika iptal listeleri (CRL) { #crls }
+
+`-o` ile birlikte `--crl-output` kullanıldığında `CRLs` tablosu aynı biçimde ayrı kaydedilir. Boş listeler dahil her liste bir satırdır. `auto-parse`, `Accounts/CertLog-CRLs.csv` veya eşdeğer JSON dosyasını yazar. `super-timeline` ilk yayını ve zamanı farklı olan son denemeyi gösterir, planlanan saatleri atlar.
+
+| Alan | Yorumlama |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | Veren kuruluş ile CA anahtarı, satır, bölüm, numara, tür ve en küçük temel numara. |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | Geçerlilik, yürürlüğe giriş ve tahmini yayılma zamanı. |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | İlk yayın, son deneme ve sonraki planlı yayın. |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | Denemeler, bayraklar, ham değer, durum ve ayrıntılar. Sıfır, CA’nın başarı bildirdiğini gösterir. |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | Kayıt sayısı, seri numaraları ve bunlardan listeden çıkarılanlar. |
+| `SHA256`, `SourceFile`, `Problems` | Kodlanmış listenin özeti, kaynak veritabanı ve okuma hataları. |
+
+Seri numarasını temel liste ve ilgili delta listeleriyle karşılaştırın. Listeden çıkarma (neden 8) askıya almayı kaldırabilir. Liste başına ilk 65.536 seri numarası gösterilir ve kesinti bildirilir. Juntei imzayı doğrulamaz. Uzun değerler satır başına 16 MiB ile sınırlıdır. Büyük bir listede seri numarası eksikse okuma hatalarını kontrol edin.
 
 ## Zaman çizelgesi davranışı { #timeline-behavior }
 
@@ -237,3 +242,7 @@ dissect.database ve Python'un `cryptography` paketiyle yapılan bir okumayla kar
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [Kullanıcı Erişim Günlüğü (UAL)](ual.md): CA rolünün istemcileri, günlere göre
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

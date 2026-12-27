@@ -18,8 +18,7 @@
 التسلسلي وفترة صلاحيتها وموضوعها ومُصدِرها، وأسمائها البديلة للموضوع (subject alternative names، مثل UPN واسم DNS
 وعنوان البريد الإلكتروني وURL وغيرها)، واستخدامات المفتاح المحسّنة (enhanced key usage) ونُهج التطبيقات، وقالبها،
 وامتداد SID ‏(`szOID_NTDS_CA_SECURITY_EXT`، 1.3.6.1.4.1.311.25.2). ويدوّن ملاحظة حين يذكر الطلب أو شهادته هوية غير
-هوية مقدّم الطلب، ويبيّن ما إذا كانت الشهادة تسمح بمصادقة العميل. وبهذا تظهر إساءة استخدام قوالب الشهادات مثل ESC1:
-إذ يطلب مستخدمٌ شهادة باسم مسؤول المجال، ثم يستطيع أن يسجّل الدخول بها بصفته ذلك المسؤول.
+هوية مقدّم الطلب، ويبيّن ما إذا كانت الشهادة تسمح بمصادقة العميل. عند التحقيق في ESC1، قد يكون مستخدم حصل على شهادة تحمل اسم مسؤول المجال. راجع سياسة ربط الشهادات في وحدة تحكم المجال وابحث عن سجل آخر يثبت المصادقة.
 
 <span class="evidence-strength">أفضل استنتاج:</span> تلقى المرجع المصدق الطلب من الحساب الطالب في الوقت المسجل،
 وأصدره أو رفضه أو فشل في معالجته كما هو مسجل؛ وتذكر الشهادة الصادرة الهويات المسجلة وتسمح بالأغراض المسجلة.
@@ -43,9 +42,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
     ملف، ويذكر ذلك. أما `--no-log-replay` فيقرأ قاعدة البيانات كما جُمعت. راجع
     [إعادة تشغيل سجلات ESE](../commands/ese-recover.md).
 
-مع `-d`، يقرأ Juntei كل ملف `.edb` في مجلد اسمه `CertLog`، وكل ملف `.edb` آخر يحتوي كتالوجه على جدول `Requests`
-الخاص بالمرجع المصدق (قاعدة بيانات منقولة أو نسخة احتياطية). أما `auto-parse` والتجهيز المؤقت لصور الأقراص فلا
-يبحثان إلا في مجلدات `CertLog`، ويجب أن تكون السجلات بجانب قاعدة البيانات.
+يفحص `-d` ملفات `.edb` في `CertLog` ويتعرّف على قواعد بيانات المرجع المصدّق الأخرى من جدول `Requests`. إذا نُقلت القاعدة فحدّد مجموعة أدلة الجهاز كاملة بما فيها خلية السجل `SYSTEM`. يستخدم `auto-parse` القيم `DBDirectory` و`DBLogDirectory` و`DBSystemDirectory` للعثور على القاعدة والسجلات ونقطة التحقق في وحدات التخزين المجمعة للجهاز نفسه. يقتصر البحث على وحدة واحدة عند تحديدها. للنسخ الاحتياطية غير المسجلة داخل الصور، يفحص أول 4 MiB من ملف ESE. استخدم `-f` لملف معروف لم يظهر.
 
 ## تحذيرات للمحلل { #analyst-cautions }
 
@@ -54,10 +51,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
   قبل أن تحكم.
 - **مقدّم الطلب والجهة المرسِلة.** `Requester` هو الحساب الذي تصدر الشهادة له؛ و`Caller` هو الحساب الذي أرسل الطلب.
   ويختلفان عندما يسجّل وكيل تسجيل نيابةً عن مستخدم آخر (وهذا ما يستغله ESC3).
-- **`UPN` هو سجل المرجع المصدق، لا سجل الشهادة.** في قواعد البيانات المختبرة، يحمل `$UPN` اسم UPN الخاص بمقدّم الطلب في
-  Active Directory عندما يبني القالب الموضوع من Active Directory، ويكون فارغًا عندما يحدد المسجَّل الموضوع بنفسه. وتصفه
-  وثيقة MS-CSRA من Microsoft بأنه UPN الوارد في الاسم البديل للموضوع. ويعدّ Juntei أي SAN UPN يساويه خاصًا بمقدّم الطلب
-  نفسه، لذا لا يحصل على ملاحظةٍ الحسابُ الذي غُيّر UPN الخاص به في Active Directory قبل التسجيل (ESC9 وESC10).
+- قارن عمود `UPN` لدى المرجع المصدّق (`$UPN`) بحقل SAN في الشهادة. قد يُسجّل الاسم المعدّل قبل التسجيل. حتى مع التطابق، تظهر ملاحظة لشهادة مصادقة العميل إذا اختلف اسم الحساب أو طلب سابق أُجيز للحساب نفسه. قد يكون السبب اسمًا بديلًا أو تغييرًا مشروعًا. تحقّق من تغييرات `userPrincipalName` في الحدث [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) على وحدة تحكم المجال. لا تثبت القاعدة وحدها وقوع ESC9 أو ESC10.
 - **تُقارن معرّفات SID داخل قاعدة البيانات.** لا يُربط SID بحساب إلا عبر شهادات ذلك الحساب نفسه في قاعدة البيانات
   نفسها. ومن دونها، لا يُتعرّف إلا على حساب Administrator المضمّن في المجال (RID 500).
 - **الطلب المرفوض أو الفاشل يبيّن ما طُلب.** تأتي أسماؤه وأغراضه من صفوفه في `CertificateExtensions` (وتكون قيمة
@@ -65,8 +59,7 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
 - **ساعة المرجع المصدق.** `SubmittedTime` و`ResolvedTime` و`RevokedTime` أوقات المرجع المصدق بتوقيت UTC.
   وعادةً ما يسبق `NotBefore` وقتَ تقديم الطلب بـ 10 دقائق، لاستيعاب فروق الساعات.
   أما `RevocationEffectiveTime` فيختاره المسؤول الذي أبطل الشهادة، ويمكن ضبطه على وقت في الماضي.
-- **الإبطال لا يعني تعذّر الاستخدام.** تظل الشهادة المُبطَلة صالحة للعمل إلى أن ترى وحدات التحكم بالمجال قائمة إبطال
-  شهادات (CRL) تدرجها.
+- لا يثبت النشر أن وحدة تحكم المجال تحقّقت من القائمة أو أن تسجيل الدخول نجح.
 - **الفجوات ليست دليلًا على الحذف.** يمكن للمسؤولين حذف الصفوف (`certutil -deleterow`)، لكن ESE قد يتخطى أيضًا قيمة
   `RequestID` بعد إعادة تشغيل المرجع المصدق: فقاعدة بيانات الاختبار الاصطناعية الخاصة بـ Juntei، التي كتبها محرك ESE
   الخاص بـ Windows نفسه، فيها فجوة كهذه.
@@ -83,12 +76,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -99,10 +93,7 @@ CSV هو تنسيق الملف الافتراضي. ومع `-t json` أو `-t jso
 تسمح شهادتها بمصادقة العميل لهوية أخرى. أضف `-C` لاستبدال ناتج موجود. ولا يُكتب الإخراج أبدًا فوق أحد ملفات الإدخال،
 حتى مع `-C`.
 
-تأتي السجلات قاعدةَ بيانات تلو الأخرى بترتيب المسار، ثم حسب `RequestID`. ويصبح صف الشهادة الذي لا يقابله صف طلب
-سجلًا قائمًا بذاته، مع ملاحظة في `Problems`. ولا يوقف التلف التشغيل: فالصفحة التي تتعذر قراءتها، أو الجدول المفقود،
-أو الشهادة التي يتعذر فك ترميزها، يُحتفظ منها بكل ما أمكن قراءته، ويذكر `Problems` أو الرسائل ما كان خاطئًا. ولا
-يُقرأ الجدول `CRLs`.
+تُرتّب الطلبات حسب مسار القاعدة ثم `RequestID`. تُحفظ الشهادات التي لا يقابلها طلب. راجع `Problems` والسجل لمعرفة النواقص وأخطاء فك الترميز.
 
 ## حقول الإخراج { #output-fields }
 
@@ -180,6 +171,22 @@ CSV هو تنسيق الملف الافتراضي. ومع `-t json` أو `-t jso
 | `SAN URL SID … differs from the SID extension …` | تذكر الشهادة معرّفَي SID مختلفين. |
 | `The SAN request attribute asked for … (…)` | طلبت السمة `SAN` اسم UPN أو اسم DNS أو SID URL لا يخص مقدّم الطلب، مع بيان ما إذا كانت الشهادة الصادرة تحمله. |
 | `Submitted by … on behalf of …` | الجهة المرسِلة ليست مقدّم الطلب. |
+| `SAN UPN … matches the CA record …` | يتطابق SAN مع UPN المسجّل لكن اسم الحساب أو طلبًا سابقًا يختلف. تحقّق من الأسماء البديلة وتغييرات الدليل. |
+
+## قوائم إبطال الشهادات (CRL) { #crls }
+
+أضف `--crl-output` إلى `-o` لحفظ جدول `CRLs` في ملف مستقل بالتنسيق نفسه، في صف لكل قائمة حتى الفارغة. يكتب `auto-parse` الملف `Accounts/CertLog-CRLs.csv` أو ما يعادله بصيغة JSON. يعرض `super-timeline` النشر الأول والمحاولة الأخيرة إن اختلف وقتها، ويتجاوز الأوقات المجدولة.
+
+| الحقل | التفسير |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | الجهة المصدرة ومفتاحها والصف والقسم ورقم القائمة ونوعها وأدنى رقم أساسي. |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | الصلاحية ووقت السريان والوقت المتوقع لاكتمال الانتشار. |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | أول نشر وآخر محاولة وموعد النشر التالي. |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | المحاولات والأعلام والقيمة الخام والحالة والتفاصيل. الصفر يعني أن المرجع أفاد بالنجاح. |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | العدد المسجّل والأرقام التسلسلية وما أُزيل منها. |
+| `SHA256`, `SourceFile`, `Problems` | بصمة القائمة المرمّزة وقاعدة المصدر وأخطاء القراءة. |
+
+قارن الرقم التسلسلي بالقائمة الأساسية وقوائم التغييرات ذات الصلة. قد تعني الإزالة (السبب 8) رفع التعليق. تظهر أول 65,536 قيمة لكل قائمة مع تنبيه عند الاقتطاع. لا يتحقق Juntei من التوقيع. حد قراءة القيم الطويلة هو 16 MiB لكل صف. تحقّق من أخطاء القراءة قبل استنتاج غياب رقم تسلسلي من قائمة كبيرة.
 
 ## سلوك الجدول الزمني { #timeline-behavior }
 
@@ -223,3 +230,7 @@ CSV هو تنسيق الملف الافتراضي. ومع `-t json` أو `-t jso
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [تسجيل وصول المستخدمين (UAL)](ual.md): عملاء دور المرجع المصدق، حسب اليوم
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

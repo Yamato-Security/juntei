@@ -22,9 +22,7 @@ ausgestellte Zertifikat: Seriennummer, Gültigkeit, Antragsteller (Subject) und 
 Antragstellernamen (UPN, DNS-Name, E-Mail-Adresse, URL und weitere), die erweiterten Schlüsselverwendungen und
 Anwendungsrichtlinien, die Vorlage und die SID-Erweiterung (`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2). Es
 weist darauf hin, wenn die Anforderung oder ihr Zertifikat eine andere Identität als den Anforderer nennt, und gibt an,
-ob das Zertifikat die Clientauthentifizierung erlaubt. Daran zeigt sich der Missbrauch von Zertifikatvorlagen wie
-ESC1: Ein Benutzer fordert ein Zertifikat auf den Namen eines Domänenadministrators an und kann sich damit
-anschließend als dieser Administrator anmelden.
+ob das Zertifikat die Clientauthentifizierung erlaubt. Bei ESC1 kann ein Benutzer beispielsweise ein Zertifikat mit dem Namen eines Domänenadministrators erhalten haben. Prüfen Sie die Zertifikatzuordnung auf dem Domänencontroller und suchen Sie nach eigenständigen Anmeldebelegen.
 
 <span class="evidence-strength">Bestmögliche Schlussfolgerung:</span> Die Zertifizierungsstelle hat die Anforderung
 zum aufgezeichneten Zeitpunkt vom anfordernden Konto erhalten und sie wie aufgezeichnet mit einem Zertifikat
@@ -50,9 +48,7 @@ mit `certutil -backupDB` erstellte Sicherung, die die Datenbank und ihre Protoko
     Datenbank im Arbeitsspeicher ein, ohne eine Datei zu verändern, und weist darauf hin. `--no-log-replay` liest die
     Datenbank so, wie sie gesichert wurde. Siehe [ESE-Log-Wiedergabe](../commands/ese-recover.md).
 
-Mit `-d` liest Juntei jede `.edb`-Datei in einem Ordner namens `CertLog` und jede andere `.edb`-Datei, deren Katalog
-die Tabelle `Requests` der Zertifizierungsstelle enthält (eine verlegte Datenbank oder eine Sicherung). `auto-parse`
-und das Staging von Disk-Images suchen nur in `CertLog`-Ordnern, und die Protokolle müssen neben der Datenbank liegen.
+`-d` prüft `.edb`-Dateien in `CertLog` und erkennt weitere CA-Datenbanken an der Tabelle `Requests`. Bei einer verschobenen Datenbank geben Sie den gesamten Rechner einschließlich der gesicherten Struktur `SYSTEM` an. `auto-parse` sucht über `DBDirectory`, `DBLogDirectory` und `DBSystemDirectory` nach Datenbank, Protokollen und Prüfpunkt auf den erfassten Laufwerken dieses Rechners. Ein einzelnes gewähltes Laufwerk begrenzt die Suche. Bei nicht registrierten Sicherungen in Abbildern werden die ersten 4 MiB der ESE-Datei geprüft. Übersehene Dateien lassen sich mit `-f` angeben.
 
 ## Hinweise für die Analyse { #analyst-cautions }
 
@@ -62,12 +58,7 @@ und das Staging von Disk-Images suchen nur in `CertLog`-Ordnern, und die Protoko
 - **Anforderer und Aufrufer.** `Requester` ist das Konto, für das das Zertifikat bestimmt ist; `Caller` hat die
   Anforderung eingereicht. Beide unterscheiden sich, wenn ein Registrierungs-Agent ein Zertifikat im Namen eines
   anderen Benutzers anfordert (ESC3 missbraucht das).
-- **`UPN` ist der Eintrag der Zertifizierungsstelle, nicht der des Zertifikats.** In den getesteten Datenbanken
-  enthält `$UPN` den UPN des Anforderers in Active Directory, wenn die Vorlage den Antragsteller aus Active Directory
-  bildet, und ist leer, wenn der Antragsteller in der Anforderung angegeben wird. Microsofts MS-CSRA beschreibt den
-  Wert als UPN des alternativen Antragstellernamens. Juntei wertet einen SAN-UPN, der ihm gleicht, als den eigenen
-  des Anforderers; ein Konto, dessen UPN vor der Registrierung in Active Directory geändert wurde (ESC9 und ESC10),
-  erhält daher keinen Hinweis.
+- Vergleichen Sie die CA-Spalte `UPN` (`$UPN`) mit dem SAN des Zertifikats. Die CA kann einen vor der Registrierung geänderten Namen erfassen. Auch bei Übereinstimmung gibt es bei Clientauthentifizierung einen Hinweis, wenn der Kontoname oder eine frühere Ausstellung für dieses Konto abweicht. Prüfen Sie Aliasse, Umbenennungen und Änderungen von `userPrincipalName` im Ereignis [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136) auf dem Domänencontroller. Die Datenbank allein belegt weder ESC9 noch ESC10.
 - **SIDs werden innerhalb der Datenbank verglichen.** Eine SID wird einem Konto nur über dessen eigene Zertifikate in
   derselben Datenbank zugeordnet. Ohne diese wird nur das integrierte Administratorkonto einer Domäne (RID 500)
   erkannt.
@@ -78,8 +69,7 @@ und das Staging von Disk-Images suchen nur in `CertLog`-Ordnern, und die Protoko
   Zertifizierungsstelle in UTC. `NotBefore` liegt meist 10 Minuten vor der Einreichung, um Abweichungen zwischen den
   Uhren auszugleichen. `RevocationEffectiveTime` wählt der Administrator, der das Zertifikat gesperrt hat; der Wert
   kann in der Vergangenheit liegen.
-- **Gesperrt heißt nicht unbrauchbar.** Ein gesperrtes Zertifikat funktioniert weiter, bis die Domänencontroller eine
-  CRL sehen, die es aufführt.
+- Die Veröffentlichung belegt weder eine Prüfung durch einen Domänencontroller noch eine erfolgreiche Anmeldung.
 - **Lücken beweisen keine Löschung.** Administratoren können Zeilen löschen (`certutil -deleterow`), aber ESE kann
   nach einem Neustart der Zertifizierungsstelle auch eine `RequestID` überspringen: Die synthetische Testdatenbank von
   Juntei, geschrieben mit der ESE von Windows selbst, hat eine solche Lücke.
@@ -96,12 +86,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -113,11 +104,7 @@ Zertifikate, die Anforderungen mit Identitätshinweisen und diejenigen, deren Ze
 eine andere Identität erlaubt. Mit `-C` überschreiben Sie eine vorhandene Ausgabe. Die Ausgabe wird niemals über eine
 der Eingabedateien geschrieben, auch nicht mit `-C`.
 
-Die Datensätze folgen Datenbank für Datenbank in Pfadreihenfolge und darin nach `RequestID`. Eine Zertifikatzeile ohne
-Anforderungszeile wird zu einem eigenen Datensatz, mit einem Hinweis in `Problems`. Beschädigungen brechen den Lauf
-nicht ab: Eine Seite, die nicht gelesen werden kann, eine fehlende Tabelle oder ein Zertifikat, das sich nicht
-dekodieren lässt, behält alles, was gelesen werden konnte, und `Problems` oder die Meldungen nennen, was nicht stimmte.
-Die Tabelle `CRLs` wird nicht gelesen.
+Anträge sind nach Datenbankpfad und `RequestID` geordnet. Zertifikate ohne Antrag bleiben erhalten. `Problems` und das Protokoll weisen auf Lücken und Dekodierfehler hin.
 
 ## Ausgabefelder { #output-fields }
 
@@ -195,6 +182,22 @@ Jeder Hinweis nennt, was gefunden wurde, in dieser Reihenfolge:
 | `SAN URL SID … differs from the SID extension …` | Das Zertifikat nennt zwei verschiedene SIDs. |
 | `The SAN request attribute asked for … (…)` | Das Attribut `SAN` verlangte einen UPN, einen DNS-Namen oder eine SID-URL, die nicht dem Anforderer gehören; dazu, ob das ausgestellte Zertifikat sie enthält. |
 | `Submitted by … on behalf of …` | Der Aufrufer ist nicht der Anforderer. |
+| `SAN UPN … matches the CA record …` | SAN und gespeicherter UPN stimmen überein, doch der Kontoname oder ein früherer Antrag weicht ab. Prüfen Sie Aliasse und Verzeichnisänderungen. |
+
+## Zertifikatsperrlisten (CRLs) { #crls }
+
+Mit `--crl-output` zusätzlich zu `-o` speichern Sie die Tabelle `CRLs` im gleichen Format mit einer Zeile pro Liste, auch für leere Listen. `auto-parse` schreibt `Accounts/CertLog-CRLs.csv` oder die entsprechende JSON-Datei. `super-timeline` zeigt die erste Veröffentlichung und einen zeitlich abweichenden letzten Versuch. Planzeiten entfallen.
+
+| Feld | Interpretation |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | Aussteller und CA-Schlüssel, Zeile, Partition, Listennummer, Typ und Mindestbasisnummer. |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | Gültigkeit, Wirksamkeit und geschätzter Abschluss der Verteilung. |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | Erste Veröffentlichung, letzter Versuch und nächster Termin. |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | Versuche, Flags, Rohwert, Status und Details. Null bedeutet, dass die CA Erfolg meldete. |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | Gespeicherte Anzahl, Seriennummern und daraus entfernte Nummern. |
+| `SHA256`, `SourceFile`, `Problems` | Hash der kodierten Liste, Quelldatenbank und Lesefehler. |
+
+Vergleichen Sie die Seriennummer mit der Basisliste und den zugehörigen Deltas. Eine Entfernung (Grund 8) kann eine vorläufige Sperre aufheben. Pro Liste erscheinen maximal die ersten 65.536 Seriennummern mit einem Hinweis bei Kürzung. Juntei prüft die Signatur nicht. Pro Zeile werden bis zu 16 MiB an langen Werten gelesen. Prüfen Sie Lesefehler, wenn Seriennummern in großen Listen fehlen.
 
 ## Verhalten in der Zeitleiste { #timeline-behavior }
 
@@ -243,3 +246,7 @@ Anforderung wurde mit einer Auswertung durch dissect.database und das Python-Pak
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [Benutzerzugriffsprotokollierung (UAL)](ual.md): Clients der Rolle der Zertifizierungsstelle, nach Tagen
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

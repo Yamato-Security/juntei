@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**265 artefacts répartis en 60 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**266 artefacts répartis en 60 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,

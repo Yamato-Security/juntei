@@ -159,7 +159,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**60 समूहों में 265 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**60 समूहों में 266 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -178,6 +178,7 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - User Access Logging (UAL)
 - [AD CS प्रमाणन प्राधिकरण डेटाबेस](../artifacts/certlog.md): किसी CA का हर certificate request, उसके
   certificate के साथ, और जहाँ वह requester के अलावा किसी दूसरी identity का नाम देता है, वहाँ notes
+- [प्रमाणपत्र निरस्तीकरण सूचियाँ](../artifacts/certlog.md#crls)
 - किसी domain controller के `ntds.dit` का समूह नीति विश्लेषण, SYSVOL और हर संग्रहित computer के साथ
 - Windows टाइमलाइन (`ActivitiesCache.db`): activities, pending uploads और recover की गई deleted rows
 - Web browser का history, downloads, cookies और form history (Chromium- और Firefox-based browsers)
@@ -250,6 +251,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 ├── HOST1/
 │   ├── Accounts/
 │   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt

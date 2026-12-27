@@ -178,6 +178,7 @@ fn public_database_requests_match_dissect_and_the_decoded_certificates() {
     for text in [
         "Database files: 1",
         "Certificate requests: 11",
+        "Certificate revocation lists: 2",
         "Dispositions: CA certificate 1, Issued 7, Denied 3",
         "Certificates decoded: 8",
         "Requests with identity notes: 8",
@@ -664,6 +665,232 @@ fn damaged_databases_are_reported_without_losing_the_rest() {
 }
 
 #[test]
+fn base_and_delta_crls_are_distinct_even_with_the_same_number_and_no_entries() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = public(temp.path(), "CertLog.edb");
+    let out = temp.path().join("requests");
+    let crl = temp.path().join("published");
+    let mut reference = Vec::new();
+    for format in ["json", "jsonl", "csv"] {
+        let r = run(&[
+            "parse-ese",
+            "certlog",
+            "-f",
+            arg(&db),
+            "-t",
+            format,
+            "-o",
+            arg(&out),
+            "--crl-output",
+            arg(&crl),
+            "-C",
+        ]);
+        assert_eq!(r.code, 0, "{}", r.all());
+        let text = std::fs::read_to_string(&crl).unwrap();
+        match format {
+            "json" => {
+                reference = serde_json::Deserializer::from_str(&text)
+                    .into_iter::<Value>()
+                    .map(Result::unwrap)
+                    .collect()
+            }
+            "jsonl" => assert_eq!(jsonl(&text), reference),
+            _ => {
+                let (header, rows) = csv_rows(&crl);
+                assert_eq!(header.len(), 25);
+                assert_eq!(rows.len(), 2);
+                assert_eq!(rows[1]["Kind"], "Delta");
+                assert_eq!(rows[1]["SHA256"], reference[1]["SHA256"]);
+                assert_eq!(csv_rows(&out).1.len(), 11);
+            }
+        }
+    }
+    assert_eq!(reference.len(), 2);
+    for (i, kind) in ["Base", "Delta"].iter().enumerate() {
+        let row = &reference[i];
+        assert_eq!(row["CRL-RowID"], i + 1);
+        assert_eq!(row["CRL-Number"], 1);
+        assert_eq!(row["Kind"], *kind);
+        assert_eq!(row["MinBase"], i);
+        assert_eq!(row["PublishFlags"], serde_json::json!([kind, "Complete"]));
+        assert_eq!(row["PublishStatusCode"], "0x00000000");
+        assert_eq!(row["EntryCount"], 0);
+        assert_eq!(row["SerialNumbers"], serde_json::json!([]));
+        assert_eq!(
+            row["PropagationCompleteTime"],
+            "2025-09-30T21:00:46.949905100Z"
+        );
+        assert_eq!(row["SourceFile"], "CertLog.edb");
+        assert_eq!(
+            row["IssuerDN"],
+            "CN=SEVENKINGDOMS-CA, DC=sevenkingdoms, DC=local"
+        );
+        assert_eq!(row["Problems"], "");
+    }
+    assert_eq!(
+        reference[0]["SHA256"],
+        "fcb0d5f6b34113ae2b47634e417161b124afc34236defe839ccbd9592c95d102"
+    );
+    assert_eq!(
+        reference[1]["SHA256"],
+        "40269e8da7de70b29c7a65a918a64c5665a07adbe980ac5b9b527678c46f4845"
+    );
+}
+
+#[test]
+fn partial_catalogs_keep_the_surviving_table_and_report_the_missing_one() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = public(temp.path(), "moved.edb");
+    let intact = std::fs::read(&db).unwrap();
+    let out = temp.path().join("requests.jsonl");
+    let lists = temp.path().join("lists.jsonl");
+    let parse = || {
+        run(&[
+            "parse-ese",
+            "certlog",
+            "-d",
+            arg(temp.path()),
+            "-t",
+            "jsonl",
+            "-o",
+            arg(&out),
+            "--crl-output",
+            arg(&lists),
+            "-C",
+        ])
+    };
+    let hide = |names: &[&[u8]]| {
+        let mut data = intact.clone();
+        // Damage only the catalog names in a new copy of the public fixture.
+        for name in names {
+            for (idx, _) in intact
+                .windows(name.len())
+                .enumerate()
+                .filter(|(_, v)| v == name)
+            {
+                data[idx] = b'X';
+            }
+        }
+        std::fs::write(&db, data).unwrap();
+    };
+    hide(&[b"CRLs"]);
+    let r = parse();
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert!(r.all().contains("no CRLs table"), "{}", r.all());
+    assert_eq!(jsonl(&std::fs::read_to_string(&out).unwrap()).len(), 11);
+    assert_eq!(std::fs::metadata(&lists).unwrap().len(), 0);
+    hide(&[b"Requests", b"Certificates"]);
+    let r = parse();
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert!(r.all().contains("no Requests table"), "{}", r.all());
+    assert_eq!(std::fs::metadata(&out).unwrap().len(), 0);
+    assert_eq!(jsonl(&std::fs::read_to_string(&lists).unwrap()).len(), 2);
+}
+
+#[test]
+fn crl_export_must_not_overwrite_evidence_or_the_other_output() {
+    let temp = tempfile::tempdir().unwrap();
+    let folder = temp.path().join("evidence");
+    let db = synthetic(&folder);
+    let out = temp.path().join("requests.csv");
+    let other_db = folder.join("unrelated.edb");
+    let hive = folder.join("Windows/System32/config/SYSTEM");
+    std::fs::create_dir_all(hive.parent().unwrap()).unwrap();
+    std::fs::write(&hive, "unreadable hive").unwrap();
+    std::fs::write(&other_db, "another database").unwrap();
+    std::fs::write(&out, "prior results").unwrap();
+    for protected in [
+        &db,
+        &folder.join("edb.log"),
+        &folder.join("edb.chk"),
+        &hive,
+        &other_db,
+        &out,
+    ] {
+        let before = sha256(protected);
+        let r = run(&[
+            "parse-ese",
+            "certlog",
+            "-d",
+            arg(&folder),
+            "-o",
+            arg(&out),
+            "--crl-output",
+            arg(protected),
+            "-C",
+        ]);
+        assert_eq!(r.code, 1, "{}", r.all());
+        assert_eq!(sha256(protected), before);
+        assert_eq!(std::fs::read_to_string(&out).unwrap(), "prior results");
+    }
+    let r = run(&[
+        "parse-ese",
+        "certlog",
+        "-f",
+        arg(&db),
+        "--crl-output",
+        arg(&out),
+    ]);
+    assert_eq!(r.code, 2, "{}", r.all());
+    let r = run(&[
+        "parse-ese",
+        "certlog",
+        "-f",
+        arg(&other_db),
+        "-o",
+        arg(&out),
+        "--crl-output",
+        arg(&temp.path().join("new.csv")),
+        "-C",
+    ]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    assert_eq!(std::fs::read_to_string(&out).unwrap(), "prior results");
+    assert!(!temp.path().join("new.csv").exists());
+}
+
+#[test]
+fn auto_parse_can_find_a_moved_ca_on_a_sibling_drive_in_an_incomplete_collection() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("evidence");
+    let system = root.join("TESTCA/C");
+    std::fs::create_dir_all(system.join("Windows/System32")).unwrap();
+    let db = public(&root, "TESTCA/D/PKI/Backup.EDB");
+    let before = sha256(&db);
+    let output = temp.path().join("out");
+    let child = run(&["parse-ese", "certlog", "-d", arg(&system)]);
+    assert_eq!(child.code, 1, "{}", child.all());
+    let run_auto = |path| {
+        run(&[
+            "auto-parse",
+            "-d",
+            arg(path),
+            "-o",
+            arg(&output),
+            "-t",
+            "jsonl",
+            "-C",
+            "-T",
+            "2",
+            "-q",
+        ])
+    };
+    let r = run_auto(&root);
+    assert!(r.all().contains("Total filesize: 1.0 MiB"), "{}", r.all());
+    let path = output.join("TESTCA/Accounts/CertLog.jsonl");
+    let text = std::fs::read_to_string(&path).unwrap();
+    let records = jsonl(&text);
+    assert_eq!(records.len(), 11);
+    assert_eq!(records[0]["SourceFile"], "D/PKI/Backup.EDB");
+    let lists = path.with_file_name("CertLog-CRLs.jsonl");
+    assert_eq!(jsonl(&std::fs::read_to_string(&lists).unwrap()).len(), 2);
+    std::fs::rename(&db, db.with_extension("bak")).unwrap();
+    let r = run_auto(&root);
+    assert!(r.code == 0 || r.code == 1, "{}", r.all());
+    assert!(!path.exists() && !lists.exists(), "{}", r.all());
+    assert_eq!(sha256(&db.with_extension("bak")), before);
+}
+
+#[test]
 fn input_and_output_errors() {
     let temp = tempfile::tempdir().unwrap();
     let db = public(temp.path(), "CA.edb");
@@ -749,6 +976,7 @@ fn help_names_the_command_and_its_options() {
         "-f, --file <FILE>",
         "--no-log-replay",
         "-o, --output <FILE>",
+        "--crl-output <FILE>",
         "-t, --output-type <TYPE>",
         "-C, --clobber",
     ] {
@@ -843,9 +1071,24 @@ fn auto_parse_saves_the_requests_under_accounts_and_the_timelines() {
         "an absolute path leaked"
     );
     let all = jsonl(&std::fs::read_to_string(&combined).unwrap());
-    let requests: Vec<_> = all.iter().filter(|r| r["Artifact"] == "certlog").collect();
+    let requests: Vec<_> = all
+        .iter()
+        .filter(|r| r["Artifact"] == "certlog" && r.get("RequestID").is_some())
+        .collect();
     assert_eq!(requests.len(), 16);
     assert!(requests.iter().all(|r| r["Comp"] == "HOST1"));
+    let crls: Vec<_> = all
+        .iter()
+        .filter(|r| r["Artifact"] == "certlog" && r.get("CRL-RowID").is_some())
+        .collect();
+    assert_eq!(crls.len(), 1);
+    assert_eq!(crls[0]["Comp"], "HOST1");
+    assert_eq!(crls[0]["Kind"], "Base");
+    assert_eq!(crls[0]["ThisPublishTime"], "2026-11-02T18:00:00.123+09:00");
+    let (_, crl_rows) = csv_rows(&output.join("HOST1/Accounts/CertLog-CRLs.csv"));
+    assert_eq!(crl_rows.len(), 1);
+    assert_eq!(crl_rows[0]["ThisPublishTime"], crls[0]["ThisPublishTime"]);
+    assert_eq!(crl_rows[0]["Problems"], "");
 
     let timeline = temp.path().join("timeline.jsonl");
     let r = run(&[
@@ -873,6 +1116,7 @@ fn auto_parse_saves_the_requests_under_accounts_and_the_timelines() {
             .or_default() += 1;
     }
     let expected = BTreeMap::from([
+        ("AD CS CRL publication attempt", 1),
         ("AD CS certificate request submitted", 16),
         ("AD CS certificate issued", 13),
         ("AD CS certificate request resolved", 1),

@@ -160,7 +160,7 @@ A configuração de fuso horário dos sistemas coletados está disponível nos r
 
 ## Analisadores que ele executa { #parsers-it-runs }
 
-[**265 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**266 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 A falha de um analisador não interrompe os outros. O `auto-parse` executa estas tarefas para cada computador
 descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise manual, como
@@ -180,6 +180,7 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - [Banco de dados da autoridade de certificação do AD CS](../artifacts/certlog.md): cada solicitação de
   certificado de uma AC, com o certificado emitido e observações quando ela indica uma identidade diferente
   da do solicitante
+- [Listas de revogação de certificados](../artifacts/certlog.md#crls)
 - Análise de Política de Grupo do `ntds.dit` de um controlador de domínio, com o SYSVOL e todos os computadores coletados
 - Linha do tempo do Windows (`ActivitiesCache.db`): atividades, uploads pendentes e linhas excluídas recuperadas
 - Histórico, downloads, cookies e histórico de formulários de navegadores web (navegadores baseados no Chromium e no Firefox)
@@ -250,6 +251,7 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 ├── HOST1/
 │   ├── Accounts/
 │   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt

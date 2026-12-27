@@ -163,7 +163,7 @@ sonuçlarında bulunur.
 
 ## Çalıştırdığı ayrıştırıcılar { #parsers-it-runs }
 
-[**60 ailede 265 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**60 ailede 266 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Bir ayrıştırıcının başarısız olması diğerlerini durdurmaz. `auto-parse`, keşfedilen her bilgisayar
 için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`
@@ -182,6 +182,7 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - Kullanıcı Erişim Günlüğü (UAL)
 - [AD CS Sertifika Yetkilisi Veritabanı](../artifacts/certlog.md): bir CA'nın aldığı her sertifika isteği;
   verilen sertifikası ve istek, istek sahibinden başka bir kimlik belirttiğinde notlarla birlikte
+- [Sertifika iptal listeleri](../artifacts/certlog.md#crls)
 - Bir etki alanı denetleyicisinin `ntds.dit` veritabanının SYSVOL ve toplanan her bilgisayarla birlikte Grup İlkesi analizi
 - Windows Zaman Çizelgesi (`ActivitiesCache.db`): etkinlikler, bekleyen yüklemeler ve kurtarılan silinmiş satırlar
 - Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi (Chromium ve Firefox tabanlı tarayıcılar)
@@ -256,6 +257,7 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 ├── HOST1/
 │   ├── Accounts/
 │   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt

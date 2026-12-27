@@ -75,6 +75,11 @@ values of the synthetic database as they are stored; the comparison taught it th
 `dissect.util`'s decoder. Both databases' `$SerialNumber`, `$CertificateHash2`, `NotBefore` and
 `NotAfter` columns agree with the certificates they describe.
 
+The public database has a base CRL and a delta CRL with the same number. The synthetic
+database has one base CRL. All three have zero entries. The 75 exported fields matched the ESE
+rows and the DER lists decoded with Python's `cryptography`. The tests in `src/certlog/crl.rs`
+also exercise ordinary serial numbers, removal from a CRL, truncated lists and damaged entries.
+
 ## SHA-256
 
 Each synthetic file is stored compressed with `gzip -9 -n`; `dissect/CertLog.edb.gz` is stored as

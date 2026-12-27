@@ -9,7 +9,7 @@ Active Directory 인증서 서비스(AD CS) 인증 기관(CA)은 받은 모든 �
 - `RequestAttributes`: 요청과 함께 전달된 이름-값 쌍입니다. 템플릿, 요청한 컴퓨터, `SAN` 특성 등이 있습니다.
 - `CertificateExtensions`: 인증서의 확장(발급되지 않은 요청이면 요청의 확장)과 각 확장을 누가 추가했는지(요청, 정책 모듈, 관리자)입니다.
 
-Juntei는 나머지 세 테이블을 결합하여 요청마다 하나의 레코드를 기록합니다. 발급된 인증서를 디코딩하여 일련 번호, 유효 기간, 주체와 발급자, 주체 대체 이름(UPN, DNS 이름, 전자 메일 주소, URL 등), 확장 키 사용과 애플리케이션 정책, 템플릿, SID 확장(`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2)을 꺼냅니다. 요청이나 그 인증서가 요청자가 아닌 다른 ID를 지정하면 이를 메모로 남기고, 인증서로 클라이언트 인증을 할 수 있는지도 함께 표시합니다. ESC1과 같은 인증서 템플릿 악용은 여기에서 드러납니다. 사용자가 도메인 관리자의 이름으로 인증서를 요청한 뒤, 그 인증서로 해당 관리자로 로그온할 수 있게 되기 때문입니다.
+Juntei는 나머지 세 테이블을 결합하여 요청마다 하나의 레코드를 기록합니다. 발급된 인증서를 디코딩하여 일련 번호, 유효 기간, 주체와 발급자, 주체 대체 이름(UPN, DNS 이름, 전자 메일 주소, URL 등), 확장 키 사용과 애플리케이션 정책, 템플릿, SID 확장(`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2)을 꺼냅니다. 요청이나 그 인증서가 요청자가 아닌 다른 ID를 지정하면 이를 메모로 남기고, 인증서로 클라이언트 인증을 할 수 있는지도 함께 표시합니다. ESC1 조사에서는 사용자가 도메인 관리자 이름으로 인증서를 발급받은 흔적을 찾습니다. 도메인 컨트롤러의 인증서 매핑 설정을 검토하고 실제 인증 기록과 대조하세요.
 
 <span class="evidence-strength">가장 타당한 결론:</span> CA는 기록된 시간에 요청한 계정으로부터 요청을 받았고, 기록된 대로 발급, 거부 또는 실패로 처리했습니다. 발급된 인증서는 기록된 ID를 지정하며 기록된 용도로 사용할 수 있습니다.
 
@@ -25,17 +25,17 @@ C:\Windows\System32\CertLog\edb.chk, edb*.log, edbres*.jrs   (transaction logs)
 !!! warning "더티 데이터베이스"
     실행 중인 CA에서 복사한 데이터베이스는 보통 더티 상태이며, 최신 요청과 변경 사항이 아직 트랜잭션 로그에만 있을 수 있습니다. Juntei는 데이터베이스 옆에 있는 로그를 어떤 파일도 변경하지 않고 메모리에서 재생하며, 재생했다는 사실을 표시합니다. `--no-log-replay`를 지정하면 데이터베이스를 수집된 그대로 읽습니다. [ESE 로그 재생](../commands/ese-recover.md)을 참조하십시오.
 
-`-d`를 지정하면 Juntei는 `CertLog`라는 이름의 폴더에 있는 모든 `.edb` 파일과, 카탈로그에 CA의 `Requests` 테이블이 있는 그 밖의 모든 `.edb` 파일(옮겨진 데이터베이스나 백업)을 읽습니다. `auto-parse`와 디스크 이미지 스테이징은 `CertLog` 폴더만 찾으며, 로그는 데이터베이스 옆에 있어야 합니다.
+`-d`는 `CertLog` 아래의 `.edb` 파일을 확인하고 다른 위치의 CA 데이터베이스는 `Requests` 테이블로 식별합니다. 이전한 CA는 수집한 `SYSTEM` 하이브를 포함한 호스트 전체를 지정하세요. `auto-parse`는 동일한 호스트에서 수집한 드라이브의 `DBDirectory`, `DBLogDirectory`, `DBSystemDirectory`를 이용해 데이터베이스, 로그, 검사점을 찾습니다. 드라이브 하나만 지정하면 그 범위만 검색합니다. 이미지에 등록되지 않은 백업은 ESE 파일 앞부분 4 MiB를 검사합니다. 누락된 데이터베이스는 `-f`로 지정하세요.
 
 ## 분석 시 주의 사항 { #analyst-cautions }
 
 - **메모는 단서일 뿐 결론이 아닙니다.** 웹 서버 인증서는 호스트 이름을 지정하고, 등록 에이전트는 다른 사용자를 위해 인증서를 요청하며, 이름이 바뀐 계정도 기존 인증서를 그대로 가지고 있습니다. 판단하기 전에 템플릿, 호출자, 요청 특성을 확인하십시오.
 - **요청자와 호출자.** `Requester`는 인증서의 대상 계정이고, `Caller`는 요청을 제출한 계정입니다. 등록 에이전트가 다른 사용자를 대신하여 등록하면 둘이 달라집니다(ESC3는 이를 악용합니다).
-- **`UPN`은 인증서가 아니라 CA의 기록입니다.** 테스트한 데이터베이스에서 `$UPN`은 템플릿이 Active Directory 정보로 주체를 만들 때 Active Directory에 있는 요청자의 UPN을 담고, 등록자가 주체를 직접 제공할 때는 비어 있었습니다. Microsoft의 MS-CSRA는 이를 주체 대체 이름의 UPN으로 설명합니다. Juntei는 이 값과 같은 SAN UPN을 요청자 자신의 것으로 보므로, 등록 전에 Active Directory에서 UPN이 변경된 계정(ESC9 및 ESC10)에는 메모가 붙지 않습니다.
+- CA의 `UPN` 열(`$UPN`)과 인증서의 SAN을 비교합니다. 등록 전에 바꾼 이름을 CA가 기록할 수 있습니다. 클라이언트 인증서의 두 값이 일치해도 요청자의 계정 이름이나 같은 계정으로 이전에 발급된 요청과 다르면 검토 메모가 표시됩니다. 별칭이나 정상적인 이름 변경일 수도 있습니다. 도메인 컨트롤러의 이벤트 [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136)에서 `userPrincipalName` 변경을 확인하세요. 데이터베이스만으로 ESC9 또는 ESC10을 확정할 수 없습니다.
 - **SID는 데이터베이스 안에서만 비교합니다.** SID는 같은 데이터베이스에 있는 해당 계정 자신의 인증서를 통해서만 계정과 연결됩니다. 그런 인증서가 없으면 도메인의 기본 제공 Administrator 계정(RID 500)만 인식합니다.
 - **거부되거나 실패한 요청은 무엇을 요청했는지 보여 줍니다.** 그 이름과 용도는 인증서가 아니라 `CertificateExtensions`의 행에서 가져옵니다(`ExtensionSource`가 `CertificateExtensions`입니다).
 - **CA의 시계.** `SubmittedTime`, `ResolvedTime`, `RevokedTime`은 CA 기준의 UTC 시간입니다. `NotBefore`는 시계 차이를 고려하여 보통 제출 10분 전으로 설정됩니다. `RevocationEffectiveTime`은 인증서를 해지한 관리자가 정하는 값이며 과거 시점으로 설정할 수도 있습니다.
-- **해지되었다고 사용할 수 없는 것은 아닙니다.** 해지된 인증서는 도메인 컨트롤러가 그 인증서를 나열한 CRL을 확인할 때까지 계속 작동합니다.
+- 게시 기록만으로 도메인 컨트롤러가 목록을 확인했거나 로그온에 성공했다고 판단할 수 없습니다.
 - **번호가 빠졌다고 삭제의 증거는 아닙니다.** 관리자는 행을 삭제할 수 있지만(`certutil -deleterow`), CA가 다시 시작된 뒤 ESE가 `RequestID`를 건너뛰기도 합니다. Windows 자체의 ESE로 작성한 Juntei의 합성 테스트 데이터베이스에도 이런 빈 번호가 있습니다.
 
 ## Juntei로 파싱하기 { #parse-with-juntei }
@@ -50,12 +50,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -63,7 +64,7 @@ juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
 
 기본 파일 형식은 CSV입니다. `-t json` 또는 `-t jsonl`을 지정하고 `-o`를 생략하면 레코드를 stdout으로 출력합니다. 그 밖의 경우 `-o`가 없으면 요약만 표시합니다. 요약에는 처리 결과별 요청 수, 디코딩된 인증서 수, ID 메모가 있는 요청 수, 인증서로 다른 ID의 클라이언트 인증을 할 수 있는 요청 수가 표시됩니다. 기존 출력을 덮어쓰려면 `-C`를 추가하십시오. `-C`를 지정하더라도 출력이 입력 파일 위에 덮어쓰이는 일은 없습니다.
 
-레코드는 데이터베이스별로 경로 순서에 따라, 그 안에서는 `RequestID` 순서로 나옵니다. 요청 행이 없는 인증서 행은 별도의 레코드가 되며 `Problems`에 메모가 남습니다. 손상이 있어도 실행은 멈추지 않습니다. 읽을 수 없는 페이지, 없는 테이블, 디코딩할 수 없는 인증서가 있어도 읽을 수 있었던 부분은 유지되며, `Problems`나 메시지가 무엇이 잘못되었는지 알려 줍니다. `CRLs` 테이블은 읽지 않습니다.
+요청은 데이터베이스 경로와 `RequestID` 순으로 정렬합니다. 요청이 없는 인증서도 보존합니다. 누락과 디코딩 오류는 `Problems`와 로그에서 확인하세요.
 
 ## 출력 필드 { #output-fields }
 
@@ -140,6 +141,22 @@ JSON과 JSONL에는 같은 필드가 같은 순서로 들어 있습니다. 숫�
 | `SAN URL SID … differs from the SID extension …` | 인증서가 서로 다른 SID 두 개를 지정한 경우입니다. |
 | `The SAN request attribute asked for … (…)` | `SAN` 특성이 요청자의 것이 아닌 UPN, DNS 이름 또는 SID URL을 요구한 경우이며, 발급된 인증서에 그 값이 들어 있는지도 표시합니다. |
 | `Submitted by … on behalf of …` | 호출자가 요청자가 아닌 경우입니다. |
+| `SAN UPN … matches the CA record …` | SAN과 CA가 기록한 UPN은 일치하지만 계정 이름이나 이전 요청과 다릅니다. 별칭과 디렉터리 변경을 확인하세요. |
+
+## 인증서 해지 목록(CRL) { #crls }
+
+`-o`와 함께 `--crl-output`을 지정하면 `CRLs` 테이블이 같은 형식의 별도 파일에 저장됩니다. 빈 목록을 포함해 목록당 한 행입니다. `auto-parse`는 `Accounts/CertLog-CRLs.csv` 또는 해당 JSON 파일에 저장합니다. `super-timeline`은 최초 게시와 시간이 다른 마지막 시도만 표시하며 예정 시각은 제외합니다.
+
+| 필드 | 해석 |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | 발급자와 CA 키, 행, 파티션, 목록 번호, 종류 및 최소 기본 번호. |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | 유효 기간, 적용 시각과 전파 완료 예상 시각. |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | 최초 게시, 마지막 시도, 다음 게시 예정 시각. |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | 시도 횟수, 플래그와 원시 값, 상태 및 세부 정보. 상태가 0이면 CA가 성공을 보고했습니다. |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | 기록된 항목 수, 일련번호와 그중 목록에서 제거된 번호. |
+| `SHA256`, `SourceFile`, `Problems` | 인코딩된 목록의 해시, 원본 데이터베이스 및 읽기 오류. |
+
+기본 CRL과 해당 델타 CRL에서 일련번호를 확인하세요. 목록 제거(사유 8)는 보류 해제일 수 있습니다. CRL마다 처음 65,536개까지 표시하고 생략을 알립니다. 서명을 검증하지 않습니다. 긴 값은 행당 16 MiB까지 읽습니다. 큰 목록에 일련번호가 없으면 읽기 오류도 확인하세요.
 
 ## 타임라인 동작 { #timeline-behavior }
 
@@ -174,3 +191,7 @@ JSON과 JSONL에는 같은 필드가 같은 순서로 들어 있습니다. 숫�
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [사용자 액세스 로깅 (UAL)](ual.md): CA 역할의 클라이언트(일별)
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

@@ -152,7 +152,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
-[**60개 범주에 속하는 아티팩트 265종**](../overview/supported-evidence.md#individual-artifacts)
+[**60개 범주에 속하는 아티팩트 266종**](../overview/supported-evidence.md#individual-artifacts)
 
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
@@ -171,6 +171,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 사용자 액세스 로깅 (UAL)
 - [AD CS 인증 기관 데이터베이스](../artifacts/certlog.md): CA가 받은 모든 인증서 요청과 해당 인증서, 그리고 요청자가
   아닌 다른 ID가 지정된 경우의 메모
+- [인증서 해지 목록](../artifacts/certlog.md#crls)
 - 도메인 컨트롤러 `ntds.dit`의 그룹 정책 분석(SYSVOL 및 수집된 모든 컴퓨터와 함께)
 - Windows 타임라인(`ActivitiesCache.db`): 활동, 업로드 대기 중인 작업 및 복구된 삭제 행
 - 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록(Chromium 및 Firefox 기반 브라우저)
@@ -237,6 +238,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 ├── HOST1/
 │   ├── Accounts/
 │   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt

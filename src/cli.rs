@@ -2133,12 +2133,16 @@ pub struct CertLogOptions {
     #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
     pub output: Option<PathBuf>,
 
+    /// Also save certificate revocation lists to a separate file in the same format
+    #[arg(help_heading = Some("Output"), long, value_name = "FILE", requires = "output", display_order = 301)]
+    pub crl_output: Option<PathBuf>,
+
     /// Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
-    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 302)]
     pub output_type: Option<CertLogOutputType>,
 
     /// Overwrite the output file when saving
-    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 303)]
     pub clobber: bool,
 
     #[clap(flatten)]

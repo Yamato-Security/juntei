@@ -1,6 +1,6 @@
 # समर्थित साक्ष्य स्रोत { #supported-evidence }
 
-[**60 समूहों में 265 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
+[**60 समूहों में 266 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
 
 | साक्ष्य स्रोत | Juntei command | सबसे अधिक उपयोगी | महत्वपूर्ण सीमा |
 |---|---|---|---|
@@ -56,7 +56,7 @@
 | MRU सूचियाँ | `parse-registry mru` | Run dialog commands, Explorer में type किए गए paths, Explorer searches, Internet Explorer में type किए गए addresses (उनके समय के साथ), Paint और WordPad फ़ाइलें | Type किए गए addresses को छोड़कर, हर सूची की केवल सबसे हाल की entry का समय होता है; type करना निष्पादन नहीं है |
 | रिमोट एक्सेस (उपयोगकर्ता पक्ष) | `parse-registry remote-access` | वे computers जिन तक उपयोगकर्ता Remote Desktop, PuTTY और WinSCP से पहुँचा, स्वीकार की गई SSH host keys, mapped drives और shares | सहेजा गया या type किया गया target सफल connection नहीं है; सूची keys में उनके सभी items के लिए एक ही समय होता है |
 | इंस्टॉल किए गए प्रोग्राम | `parse-registry installed-programs` | Install किए गए programs (पूरे machine के लिए और प्रति उपयोगकर्ता), Windows Installer products, App Paths, WSL distributions और packaged apps | Install तिथि installer की होती है; साफ़ तरीके से uninstall किए गए programs कोई entry नहीं छोड़ते |
-| AD CS प्रमाणन प्राधिकरण डेटाबेस | `parse-ese certlog` | किसी CA को मिला हर certificate request: किसने और कब माँगा, वह issue, deny या revoke हुआ या नहीं, और certificate के names, purposes और SID; जहाँ certificate requester के अलावा किसी दूसरी identity का नाम देता है, वहाँ notes | Note एक lead है, निर्णय नहीं; names की तुलना केवल database के भीतर होती है; अपने logs के बिना पढ़े गए dirty database में उसके सबसे नए requests नहीं होते |
+| AD CS प्रमाणन प्राधिकरण डेटाबेस · [प्रमाणपत्र निरस्तीकरण सूचियाँ](../artifacts/certlog.md#crls) | `parse-ese certlog` | किसी CA को मिला हर certificate request: किसने और कब माँगा, वह issue, deny या revoke हुआ या नहीं, और certificate के names, purposes और SID; जहाँ certificate requester के अलावा किसी दूसरी identity का नाम देता है, वहाँ notes | Note एक lead है, निर्णय नहीं; names की तुलना केवल database के भीतर होती है; अपने logs के बिना पढ़े गए dirty database में उसके सबसे नए requests नहीं होते |
 | SAM | `parse-registry sam` | Local accounts, flags, RIDs, logon/password metadata | केवल local accounts; last-logon values पूर्ण logon इतिहास नहीं हैं |
 | LSA सीक्रेट | `parse-registry lsa-secrets` | LSA कौन-से secrets रखता है (autologon, service accounts, machine account) और वे कब सेट किए गए; उपयोग में cached domain logons | केवल नाम और समय, कुछ भी decrypt नहीं; `DefaultPassword` autologon के बिना भी मौजूद होता है |
 | ऑडिट नीति | `parse-registry auditpol` | सिस्टम किन security events को log करने के लिए सेट था, और इसलिए कौन-से लापता events कुछ नहीं बताते | Hive के आख़िरी बार लिखे जाने के समय की policy; बदलाव event 4719 द्वारा log किए जाते हैं |
@@ -65,7 +65,7 @@
 | रजिस्ट्री में समूह नीति की स्थिति | `parse-registry group-policy` | कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय | रजिस्ट्री में संकेत होने पर भी फ़ाइल न मिलने का कारण अधूरा संग्रह या कैश अपडेट हो सकता है। स्क्रिप्ट चलने की पुष्टि के लिए उसी कंप्यूटर पर प्रोसेस बनने की घटनाएँ देखें। |
 | सिस्टम जानकारी | `parse-registry system-info` | Computer और domain नाम, Windows version और install तिथि, time zone, अंतिम shutdown, अंतिम उपयोगकर्ता, profiles, SIDs | Collection के समय का configuration; `InstallDate` feature upgrades के साथ बदलता है, और Windows 11 स्वयं को Windows 10 कहता है |
 
-## 60 समूहों में 265 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
+## 60 समूहों में 266 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
 
 हर प्रविष्टि एक अलग फ़ाइल प्रकार, रजिस्ट्री आर्टिफ़ैक्ट या डेटाबेस रिकॉर्ड समूह है। BAM और DAM को अलग-अलग गिना जाता है। Windows Search के ESE और SQLite संस्करण एक ही समूह में हैं। प्रतियों, रोटेट किए गए लॉग, रिकवरी फ़ाइलों, डिस्क इमेज और डिटेक्शन नियमों को अलग से नहीं गिना जाता।
 

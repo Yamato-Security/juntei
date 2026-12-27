@@ -22,9 +22,9 @@ certificate for its serial number, validity, subject and issuer, its subject alt
 (UPN, DNS name, e-mail address, URL and others), its enhanced key usages and application policies,
 its template and the SID extension (`szOID_NTDS_CA_SECURITY_EXT`, 1.3.6.1.4.1.311.25.2). It notes
 where the request or its certificate names an identity other than the requester, and whether the
-certificate allows client authentication. This is how certificate template abuse such as ESC1
-shows: a user asks for a certificate in the name of a domain administrator and can then log on as
-that administrator with it.
+certificate allows client authentication. In an ESC1 investigation, for example, a user may have obtained a
+certificate that names a domain administrator. Check how the domain controllers mapped certificates
+to accounts and look for independent evidence of authentication.
 
 <span class="evidence-strength">Best conclusion:</span> the CA received the request from the
 requesting account at the recorded time and issued, denied or failed it as recorded; an issued
@@ -45,13 +45,11 @@ made with `certutil -backupDB`, which holds the database and its logs.
 
 !!! warning "Dirty databases"
     A database copied from a running CA is usually dirty: the newest requests and changes can still
-    be only in its transaction logs. Juntei replays the logs beside the database in memory, without
-    changing any file, and says so. `--no-log-replay` reads the database as collected. See
+    be only in its transaction logs. Juntei replays matching logs in memory, leaving the evidence
+    unchanged. The log and manifest identify which files it used. `--no-log-replay` reads the database as collected. See
     [ESE Log Replay](../commands/ese-recover.md).
 
-With `-d`, Juntei reads every `.edb` file in a folder named `CertLog` and every other `.edb` file
-whose catalog has the CA's `Requests` table (a moved database or a backup). `auto-parse` and
-disk-image staging look only in `CertLog` folders, and the logs must be beside the database.
+With `-d`, Juntei checks `.edb` files under `CertLog` and recognizes other CA databases by the `Requests` table. For a relocated CA, supply the whole host including the captured `SYSTEM` hive. `auto-parse` resolves `DBDirectory`, `DBLogDirectory` and `DBSystemDirectory` for the database, logs and checkpoint across that host’s collected drives. A scan limited to one drive stays on it. For unregistered image backups, Juntei probes the first 4 MiB of the ESE file. Use `-f` for a known database it misses.
 
 ## Analyst cautions
 
@@ -61,11 +59,7 @@ disk-image staging look only in `CertLog` folders, and the logs must be beside t
 - **Requester and caller.** `Requester` is the account the certificate is for; `Caller` submitted
   the request. They differ when an enrollment agent enrolls on behalf of another user (ESC3 abuses
   this).
-- **`UPN` is the CA's record, not the certificate's.** In the databases tested, `$UPN` holds the
-  requester's UPN in Active Directory when the template builds the subject from Active Directory,
-  and is empty when the enrollee supplies the subject. Microsoft's MS-CSRA describes it as the UPN of
-  the subject alternative name. Juntei counts a SAN UPN equal to it as the requester's own, so an
-  account whose UPN was changed in Active Directory before enrolling (ESC9 and ESC10) gets no note.
+- Compare the CA’s `UPN` column (`$UPN`) with the certificate’s SAN. If someone changed the account’s sign-in name before enrollment, the CA and the certificate may both show that name. For a client authentication certificate, a matching SAN can still merit review when the name differs from the requester’s account or an earlier issued request for the same account. An alias or rename may explain the difference. Check `userPrincipalName` changes in domain controller event [5136](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-5136). The database alone cannot establish ESC9 or ESC10.
 - **SIDs are compared within the database.** A SID is matched to an account only through that
   account's own certificates in the same database. Without them, only a domain's built-in
   Administrator account (RID 500) is recognized.
@@ -75,8 +69,7 @@ disk-image staging look only in `CertLog` folders, and the logs must be beside t
   `NotBefore` is usually 10 minutes before the submission, to allow for clock differences.
   `RevocationEffectiveTime` is chosen by the administrator who revoked the certificate and can be
   set in the past.
-- **Revoked is not unusable.** A revoked certificate keeps working until the domain controllers see
-  a CRL that lists it.
+- Publication does not prove that a domain controller checked the list or that a logon succeeded.
 - **Gaps are not proof of deletion.** Administrators can delete rows (`certutil -deleterow`), but ESE
   can also skip a `RequestID` after the CA restarts: Juntei's synthetic test database, written with
   Windows' own ESE, has such a gap.
@@ -93,12 +86,13 @@ Input:
 
 Output:
   -o, --output <FILE>       Save records
+      --crl-output <FILE>   Also save certificate revocation lists in this format
   -t, --output-type <TYPE>  csv, json, or jsonl
   -C, --clobber             Overwrite an existing output
 ```
 
 ```bash
-juntei parse-ese certlog -d CertLog -o certlog.csv
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
 juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl \
   | jq 'select(.ClientAuthentication | length > 0) | {RequestID, Requester, SanUPN, Template}'
@@ -110,11 +104,7 @@ decoded, the requests with identity notes and those whose certificate allows cli
 for another identity. Add `-C` to overwrite an existing output. The output is never written over
 one of the input files, even with `-C`.
 
-Records come database by database in path order, and by `RequestID`. A certificate row without a
-request row becomes a record of its own, with a note in `Problems`. Damage does not stop the run: a
-page that cannot be read, a table that is missing or a certificate that cannot be decoded keeps
-whatever could be read, and `Problems` or the messages say what was wrong. The `CRLs` table is not
-read.
+Requests are ordered by database path and `RequestID`. Certificates without a request are kept. Check `Problems` and the log for missing rows and decoding errors.
 
 ## Output fields
 
@@ -192,6 +182,22 @@ Each note says what was found, in this order:
 | `SAN URL SID … differs from the SID extension …` | The certificate names two different SIDs. |
 | `The SAN request attribute asked for … (…)` | The `SAN` attribute asked for a UPN, DNS name or SID URL that is not the requester's, and whether the issued certificate holds it. |
 | `Submitted by … on behalf of …` | The caller is not the requester. |
+| `SAN UPN … matches the CA record …` | The SAN matches the CA’s recorded UPN, but the account name or a previous request differs. Review possible aliases and directory changes. |
+
+## Certificate revocation lists (CRLs) { #crls }
+
+Add `--crl-output` alongside `-o` to save the `CRLs` table in the same format, one row per list including empty lists. `auto-parse` writes `Accounts/CertLog-CRLs.csv` or its JSON equivalent. `super-timeline` shows the initial publication and a distinct last attempt. It excludes scheduled updates and estimated propagation times.
+
+| Field | Interpretation |
+|---|---|
+| `IssuerDN`, `CA-KeyID`, `CRL-RowID`, `PartitionIndex`, `CRL-Number`, `Kind`, `MinBase` | Issuer and CA key, row, partition, list number, type and minimum base number. |
+| `ThisUpdateTime`, `NextUpdateTime`, `EffectiveTime`, `PropagationCompleteTime` | Recorded validity, effective time and estimated propagation. |
+| `ThisPublishTime`, `LastPublishTime`, `NextPublishTime` | Initial publication, last attempt and scheduled next publication. |
+| `PublishAttempts`, `PublishFlags`, `PublishFlagsValue`, `PublishStatusCode`, `PublishError` | Attempts, flags, raw value, status and details. Zero status means the CA reported success. |
+| `EntryCount`, `SerialNumbers`, `RemovedSerialNumbers` | Recorded entry count, listed serials and the subset removed from the list. |
+| `SHA256`, `SourceFile`, `Problems` | Hash of the encoded list, source database and read errors. |
+
+Compare the serial with the base list and its applicable deltas. A removal (reason 8) can lift a hold. The output lists the first 65,536 serials per CRL and reports truncation. Juntei does not verify the signature. The reader limits long values to 16 MiB per row. If a list exceeds that limit, check the reported problems before drawing conclusions from missing serials.
 
 ## Timeline behavior
 
@@ -239,3 +245,7 @@ reading by dissect.database and Python's `cryptography` package; see
 - [fox-it/dissect.database](https://github.com/fox-it/dissect.database)
 - [Velociraptor: Windows.ADCS.CertificateAuthority.EDB](https://docs.velociraptor.app/exchange/artifacts/pages/windows.adcs.certificateauthority.edb/)
 - [User Access Logging (UAL)](ual.md): clients of the CA's role, by day
+- [Microsoft MS-CSRA §3.1.1.4.1](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/57f94966-f12a-479b-8ba6-f085704f274e)
+- [Microsoft MS-CSRA §3.1.1.4.2](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/814bb512-c0be-4812-867c-c2603a12ac8c)
+- [RFC 5280 §5.3.1](https://www.rfc-editor.org/rfc/rfc5280.html#section-5.3.1)
+- [Microsoft AD CS · DBDirectory](https://learn.microsoft.com/en-us/troubleshoot/windows-server/certificates-and-public-key-infrastructure-pki/move-certificate-server-database-log-files)

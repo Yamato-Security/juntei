@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**265 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**266 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,

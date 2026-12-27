@@ -133,7 +133,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 実行されるパーサー { #parsers-it-runs }
 
-[**60 分類、計 265 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**60 分類、計 266 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 1 つのパーサーが失敗しても、他のパーサーは停止しません。 `auto-parse` は、検出されたすべてのコンピューターに対してこれらのジョブを実行します。ジョブは、手動解析と同じソース グループ化されたコマンド (`parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum`、`parse-file prefetch` など) を使用します。
 
@@ -149,6 +149,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - SRUM
 - ユーザーアクセスログ (UAL)
 - [AD CS 証明機関データベース](../artifacts/certlog.md): CA が受け付けたすべての証明書要求と、その証明書、および要求者以外の ID が指定されている場合の注記
+- [証明書失効リスト](../artifacts/certlog.md#crls)
 - ドメイン コントローラーの `ntds.dit` を、SYSVOL とすべての収集済みコンピューターとあわせて使うグループ ポリシー分析
 - Windows タイムライン (`ActivitiesCache.db`): アクティビティ、アップロード待ちの操作、復元された削除済みの行
 - Web ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴 (Chromium 系および Firefox 系ブラウザ)
@@ -202,6 +203,7 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 ├── HOST1/
 │   ├── Accounts/
 │   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
