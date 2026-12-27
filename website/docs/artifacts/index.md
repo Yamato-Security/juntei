@@ -1,6 +1,6 @@
 # Artifact Guide
 
-[**264 individual artifacts in 59 families**](../overview/supported-evidence.md#individual-artifacts)
+[**265 individual artifacts in 60 families**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows preserves overlapping traces in the file system, registry, compatibility databases,
 user-interface history, resource accounting, and security products. Juntei parses these sources,
@@ -27,6 +27,7 @@ but the investigator must still interpret what each source means.
 | Which programs and files did a user open, and how long were the programs in use? | [Windows Timeline](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Did a program transfer a large amount of data? | [SRUM](srum.md) | Firewall, proxy, DNS, packet or EDR telemetry |
 | Which websites did a user visit, and what did they download? | [Web Browsers](browser.md), [Internet Explorer and Legacy Edge](webcache.md) | Proxy and DNS logs, `$MFT` and USN Journal, Defender, SRUM |
+| Which connections did the firewall allow or block, from which addresses and to which ports? | [Windows Firewall Logs](firewall.md) | Security 5156 and 5157 events, [SRUM](srum.md), [Networks](networks.md), proxy, DNS and remote computers' logs |
 | What did `certutil` or Windows download by URL, and is the file still in the cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy and DNS logs, `$MFT` and USN Journal |
 | Who did a user exchange e-mail with, and what was attached? | [Outlook](outlook.md) | Mail server and gateway logs, `$MFT` and USN Journal, Defender, LNK and Jump Lists |
 | Which web requests reached IIS or were rejected by HTTP.sys? | [IIS W3C and HTTPERR logs](../commands/execution.md#parse-file-iis) | Web application logs and process creation events |

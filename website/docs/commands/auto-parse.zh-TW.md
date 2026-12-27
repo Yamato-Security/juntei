@@ -158,7 +158,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**59 類，共 264 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**60 類，共 265 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -206,6 +206,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - [程式相容性助理記錄檔](../artifacts/pca.md)
 - [PowerShell 歷程記錄](../artifacts/powershell-history.md)、[PowerShell 文字記錄](../artifacts/powershell-transcripts.md)、[Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [Windows 防火牆記錄檔](../artifacts/firewall.md)
 - [IIS W3C 與 HTTPERR 記錄檔](execution.md#parse-file-iis)
 - [Defender 防護記錄檔](../artifacts/defender-logs.md)
 - [應用程式相容性](../artifacts/appcompat.md)、[FeatureUsage、RecentApps 與工作列釘選項目](../artifacts/featureusage.md)、[應用程式歷程](../artifacts/app-history.md)
@@ -319,6 +320,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   ├── NetworkActivity/
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
+│   │   ├── FirewallLogs.csv
+│   │   ├── FirewallLogs-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -417,7 +420,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
 | `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
-| `NetworkActivity` | CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知 |
+| `NetworkActivity` | CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知 |
 | `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則 |
 | `Persistence` | 開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
 | `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
@@ -441,6 +444,7 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、
 `PCA.csv`、
 `CryptnetUrlCache.csv`、
+`FirewallLogs.csv`、
 `ShellHistory.csv`、
 `ScheduledTasks.csv`、
 `Registry-SecuritySettings.csv`、

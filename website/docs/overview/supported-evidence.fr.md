@@ -1,6 +1,6 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
-[**264 artefacts répartis en 59 familles**](#individual-artifacts)
+[**265 artefacts répartis en 60 familles**](#individual-artifacts)
 
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
@@ -50,6 +50,7 @@
 | MuiCache | `parse-registry muicache` | Chemins, descriptions et sociétés des programmes mis en cache, associés au profil shell d'un utilisateur | Pas d'heure par programme ; le profil n'est pas nécessairement le compte du processus, et les métadonnées peuvent être falsifiées |
 | UserAssist | `parse-registry user-assist` | Programmes et raccourcis démarrés par un utilisateur depuis l'Explorateur, avec le nombre d'exécutions, le temps de focus et la dernière exécution | Seuls les démarrages depuis l'Explorateur sont comptés ; les nouveaux profils sont initialisés avec des éléments par défaut |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | URL téléchargées par CryptoAPI et `certutil -urlcache`, avec les heures de dernière synchronisation, les détails des réponses HTTP et les empreintes du contenu | Seule la dernière synchronisation de chaque URL est conservée ; la plupart des entrées sont les propres vérifications de certificats de Windows |
+| Journaux du Pare-feu Windows | `parse-file firewall` | Connexions autorisées et paquets rejetés par le pare-feu, avec le protocole, les adresses, les ports, le sens et, sur les versions récentes de Windows 11, l'ID de processus | Désactivé par défaut, et seul ce qui a été configuré est journalisé ; heures locales sans décalage ; un seul fichier de rotation est conservé |
 | Réseaux | `parse-registry networks` | Réseaux rejoints avec heures de première/dernière connexion, adresses MAC des passerelles, interfaces et baux DHCP, partages, proxys de ports, routes | Les heures des profils sont locales, converties avec le fuseau horaire actuel ; des noms comme « Network 2 » se répètent |
 | Paramètres de sécurité | `parse-registry security-settings` | Defender (et ses exclusions), UAC, WDigest/protection LSA, RDP, pare-feu, SMBv1, journalisation PowerShell et AMSI, paramètres du journal des événements et des preuves, signalés lorsqu'ils affaiblissent la configuration par défaut | Un paramètre affaibli n'est pas une preuve de compromission ; les valeurs manquantes (valeurs par défaut de Windows) ne sont pas signalées |
 | Historique des applications | `parse-registry app-history` | Outils Sysinternals exécutés par un utilisateur, historique des archives et des dossiers (WinRAR, 7-Zip, WinZip), comptes OneDrive, fichiers récents Adobe, valeurs TeamViewer et CCleaner | La plupart des entrées de liste n'ont pas d'heure ; seule l'entrée la plus récente de chaque liste est datée |
@@ -64,7 +65,7 @@
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
-## 264 artefacts répartis en 59 familles { #individual-artifacts }
+## 265 artefacts répartis en 60 familles { #individual-artifacts }
 
 Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
 

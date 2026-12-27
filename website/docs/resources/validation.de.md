@@ -343,6 +343,20 @@ Spezifikation als Größe des Trigger-Arrays bezeichnet, als Anzahl der Trigger,
 liest. Weitere öffentliche `.job`-Dateien unter einer kompatiblen Lizenz wurden nicht gefunden (das DFIR Artifact
 Museum enthält nur Aufgaben-XML).
 
+## Windows-Firewall-Protokolle { #windows-firewall-logs }
+
+`parse-file firewall` liest die Protokolle selbst, anhand des `#Fields`-Headers jedes Protokolls. Ein für den
+Vergleich in Python geschriebenes, unabhängiges Einlesen, das keinen Code mit Juntei teilt, findet in jedem Feld aller
+530 Datensätze der 16 Testprotokolle (11.660 Felder) denselben Wert, in der CSV-, JSON- und JSONL-Ausgabe
+gleichermaßen, und bei jedem Datensatz dieselbe Anzahl von Problemen. Die Protokolle sind drei, die Windows 11
+Version 26H2 auf einer Labor-VM geschrieben hat (das aktuelle Protokoll mit einer `INFO-EVENTS-LOST`-Zeile und zwei
+`pfirewall.log.old`-Dateien aus verschiedenen Rotationen, eine davon mit NUL-Auffüllung, alle Adressen ersetzt), das öffentliche Testprotokoll von plaso im
+Layout mit 17 Feldern sowie synthetische Protokolle mit dem Layout von Windows Vista bis Windows 10, anderen
+Feldreihenfolgen und Zeitformaten, wiederholten und fehlenden Headern und beschädigten Zeilen. Das Protokoll von plaso
+ergibt die 15 Einträge, die die Tests von plaso erwarten, und alle zehn Werte, die sie bei einem davon prüfen: die
+Zeit, beide Adressen und Ports, die Größe, die TCP-Flags sowie die Sequenz-, Bestätigungs- und Fensternummern. Die
+Tests von Juntei vergleichen außerdem jeden Datensatz der Windows-11-Protokolle mit den Feldern seiner Zeile.
+
 ## Aus der Registry abgeleitete Artefakte { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) wird mit

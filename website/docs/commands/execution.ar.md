@@ -1,7 +1,7 @@
 # أوامر الملفات { #file-commands }
 
 يتعامل `parse-file` مع الملفات الخاصة بآثار رقمية محددة: Prefetch، والاختصارات، وJump Lists، وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI، وسجل اكتشافات
-Defender وسجلاته وحجره، وسجل PowerShell ونصوص جلساته، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وملفات المهام في Task Scheduler، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect، وسجلات أوامر صدفات Unix وموجّهات Python وNode.js. تستخدم Jump Lists التلقائية حاوية ملف مركّب
+Defender وسجلاته وحجره، وسجلات جدار حماية Windows، وسجل PowerShell ونصوص جلساته، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وملفات المهام في Task Scheduler، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect، وسجلات أوامر صدفات Unix وموجّهات Python وNode.js. تستخدم Jump Lists التلقائية حاوية ملف مركّب
 (compound file)؛ بينما تستخدم Jump Lists المخصصة بنية ثنائية مختلفة. وكلتاهما تتبعان أمر الأثر
 الرقمي نفسه.
 
@@ -19,6 +19,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -184,6 +185,46 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 يحتفظ الاستخراج بتدفقات الأمان الثنائية، وينشئ أيضًا تقارير `.security_descriptor.txt` مقروءة تتضمن
 الملكية والأذونات وSDDL. راجع [حجر Defender](../artifacts/defender-quarantine.md).
+
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+سجل واحد لكل سطر في السجل: كل اتصال سمح به جدار الحماية، وكل حزمة أسقطها، وكل سطر lost-events، ويُقرأ كل
+منها وفق ترويسة `#Fields` في السجل نفسه، مع الوقت كما كُتب بالتوقيت المحلي للكمبيوتر. ويسرد الملخص مصادر
+الحزم المُسقَطة والاتصالات الواردة المسموح بها حسب المنفذ المحلي. راجع [سجلات جدار حماية Windows](../artifacts/firewall.md).
 
 ## `parse-file group-policy` { #parse-file-group-policy }
 

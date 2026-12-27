@@ -160,7 +160,7 @@ A configuração de fuso horário dos sistemas coletados está disponível nos r
 
 ## Analisadores que ele executa { #parsers-it-runs }
 
-[**264 artefatos individuais em 59 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**265 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 A falha de um analisador não interrompe os outros. O `auto-parse` executa estas tarefas para cada computador
 descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise manual, como
@@ -209,6 +209,7 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - [Logs do Assistente de Compatibilidade de Programas](../artifacts/pca.md)
 - [Histórico do PowerShell](../artifacts/powershell-history.md), [Transcrições do PowerShell](../artifacts/powershell-transcripts.md), [Histórico de shells Unix e REPLs](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [Logs do Firewall do Windows](../artifacts/firewall.md)
 - [Logs W3C do IIS e HTTPERR](execution.md#parse-file-iis)
 - [Logs de proteção do Defender](../artifacts/defender-logs.md)
 - [Compatibilidade de aplicativos](../artifacts/appcompat.md), [FeatureUsage, RecentApps e itens fixados na barra de tarefas](../artifacts/featureusage.md), [Histórico de aplicativos](../artifacts/app-history.md)
@@ -323,6 +324,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   ├── NetworkActivity/
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
+│   │   ├── FirewallLogs.csv
+│   │   ├── FirewallLogs-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -421,7 +424,7 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `FileAndFolderOpening` | Jump Lists, atalhos LNK, Microsoft Office, listas MRU, caixas de diálogo Abrir e Salvar como, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Lixeira, ShimCache, índice do Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diário USN |
-| `NetworkActivity` | Cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM |
+| `NetworkActivity` | Cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); logs do Firewall do Windows (conexões permitidas e pacotes descartados); perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM |
 | `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor); Política de Grupo do `ntds.dit` e do SYSVOL de um controlador de domínio |
 | `Persistence` | Configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
@@ -445,6 +448,7 @@ Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`FirewallLogs.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,

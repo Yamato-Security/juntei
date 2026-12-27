@@ -30,3 +30,6 @@ test_files/shell_history/** -text
 test_files/scheduled_tasks/**/Tasks/** binary
 test_files/scheduled_tasks/synthetic/exports/** binary
 test_files/scheduled_tasks/synthetic_jobs/exports/** binary
+# Windows Firewall logs: CRLF or LF, NUL padding and damaged bytes, kept byte for byte
+test_files/firewall/**/*.log -text
+test_files/firewall/**/*.old -text

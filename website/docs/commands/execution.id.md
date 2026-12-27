@@ -1,7 +1,7 @@
 # Perintah berkas { #file-commands }
 
 `parse-file` menangani berkas yang khusus untuk artefak tertentu: Prefetch, pintasan, Jump Lists, cache URL
-CryptoAPI, riwayat deteksi, log, dan karantina Defender, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, berkas tugas Task Scheduler, log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect, serta riwayat shell Unix dan prompt Python dan Node.js. Jump List otomatis
+CryptoAPI, riwayat deteksi, log, dan karantina Defender, log Windows Firewall, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, berkas tugas Task Scheduler, log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect, serta riwayat shell Unix dan prompt Python dan Node.js. Jump List otomatis
 menggunakan kontainer compound-file; Jump List kustom menggunakan tata letak biner yang berbeda.
 Keduanya termasuk dalam perintah artefak yang sama.
 
@@ -19,6 +19,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -184,6 +185,47 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 Ekstraksi mempertahankan stream keamanan biner dan juga membuat laporan `.security_descriptor.txt` yang mudah dibaca berisi
 kepemilikan, izin, dan SDDL. Lihat [Karantina Defender](../artifacts/defender-quarantine.md).
+
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+Satu catatan per baris log: setiap koneksi yang diizinkan firewall, paket yang dibuangnya, dan baris
+lost-events, dibaca menurut header `#Fields` milik log itu sendiri, dengan waktu sebagaimana tertulis dalam
+waktu lokal komputer. Ringkasan mencantumkan sumber paket yang dibuang dan koneksi masuk yang diizinkan per
+port lokal. Lihat [Log Windows Firewall](../artifacts/firewall.md).
 
 ## `parse-file group-policy` { #parse-file-group-policy }
 

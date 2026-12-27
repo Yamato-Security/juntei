@@ -1,6 +1,6 @@
 # 跡證指南 { #artifact-guide }
 
-[**59 類，共 264 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**60 類，共 265 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程、資源用量統計與資安產品中
 保留彼此重疊的痕跡。Juntei 會解析這些來源，但每個來源代表什麼意義，仍須由調查人員判讀。
@@ -26,6 +26,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 使用者開啟了哪些程式與檔案，這些程式又使用了多久？ | [Windows 時間軸](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
 | 是否有程式傳輸了大量資料？ | [SRUM](srum.md) | 防火牆、Proxy、DNS、封包或 EDR 遙測資料 |
 | 使用者造訪了哪些網站，又下載了什麼？ | [網頁瀏覽器](browser.md)、[Internet Explorer 與舊版 Edge](webcache.md) | Proxy 與 DNS 記錄、`$MFT` 與 USN Journal、Defender、SRUM |
+| 防火牆允許或封鎖了哪些連線？來自哪些位址、連往哪些連接埠？ | [Windows 防火牆記錄檔](firewall.md) | Security 5156 與 5157 事件、[SRUM](srum.md)、[網路](networks.md)、Proxy 與 DNS 記錄、遠端電腦的記錄 |
 | `certutil` 或 Windows 依 URL 下載了什麼，該檔案是否仍在快取中？ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)、處理程序建立事件、Proxy 與 DNS 記錄、`$MFT` 與 USN Journal |
 | 使用者與誰往來電子郵件，又附加了什麼？ | [Outlook](outlook.md) | 郵件伺服器與閘道記錄、`$MFT` 與 USN Journal、Defender、LNK 與 Jump Lists |
 | 哪些網頁要求到達 IIS，哪些被 HTTP.sys 拒絕？ | [IIS W3C 與 HTTPERR 記錄檔](../commands/execution.md#parse-file-iis) | 網頁應用程式記錄檔與處理程序建立事件 |

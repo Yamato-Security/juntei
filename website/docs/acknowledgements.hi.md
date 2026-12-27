@@ -90,6 +90,8 @@ Juntei इसलिए अस्तित्व में है क्यों
 - **Plaso** के bash, zsh और fish history parsers और उनकी test files shell histories के लिए संदर्भ रहे, साथ
   में bash, zsh, fish, ksh93, CPython, libedit और Node.js का source code भी, जो इन histories को लिखते और
   पढ़ते हैं।
+- **Plaso** का Windows Firewall parser और उसका test log, log के fields पर Microsoft के documentation के साथ,
+  Windows फ़ायरवॉल लॉग के लिए संदर्भ रहे; plaso का test log Juntei के tests में है।
 - Microsoft का Task Scheduler schema scheduled task files के लिए संदर्भ रहा; DFIR Artifact Museum ने
   Windows 10 और Windows Server 2022 की सार्वजनिक task files उपलब्ध कराईं। Task Scheduler 1.0 की `.job` files
   के लिए Microsoft के

@@ -1,5 +1,11 @@
 # Changes
 
+## Unreleased
+
+**New Features:**
+
+- `parse-file firewall` reads Windows Firewall's text logs (`pfirewall.log` and `pfirewall.log.old`, or a log at a path a policy set): one row per allowed connection, dropped packet or lost-events line, each read by the log's `#Fields` header, so the older 17-field layout and Windows 11's `pid` field both work. Times stay in the computer's local time as written, with a `TimeZone` column. `auto-parse` finds the logs by name and by header and saves them as `NetworkActivity/FirewallLogs.csv`, and `super-timeline` adds every line when you give `--assume-offset`. (#201) (@YamatoSecurity)
+
 ## 1.5.1 [2026/12/25] - Christmas Release
 
 **Enhancements:**

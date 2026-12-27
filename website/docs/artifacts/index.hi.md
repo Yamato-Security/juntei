@@ -1,6 +1,6 @@
 # आर्टिफ़ैक्ट मार्गदर्शिका { #artifact-guide }
 
-[**59 समूहों में 264 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**60 समूहों में 265 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows file system, registry, compatibility databases,
 user-interface history, resource accounting और सुरक्षा उत्पादों में एक-दूसरे से जुड़े (overlapping) निशान सुरक्षित रखता है। Juntei इन स्रोतों को parse करता है,
@@ -27,6 +27,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | उपयोगकर्ता ने कौन-से programs और files खोले, और programs कितनी देर उपयोग में रहे? | [Windows टाइमलाइन](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | क्या किसी प्रोग्राम ने बड़ी मात्रा में data transfer किया? | [SRUM](srum.md) | Firewall, proxy, DNS, packet या EDR telemetry |
 | उपयोगकर्ता ने किन websites पर visit किया, और क्या download किया? | [वेब ब्राउज़र](browser.md), [Internet Explorer और लेगेसी Edge](webcache.md) | Proxy और DNS logs, `$MFT` और USN Journal, Defender, SRUM |
+| Firewall ने कौन-से connections allow या block किए, किन addresses से और किन ports पर? | [Windows फ़ायरवॉल लॉग](firewall.md) | Security 5156 और 5157 events, [SRUM](srum.md), [नेटवर्क](networks.md), proxy, DNS और remote computers के logs |
 | `certutil` या Windows ने URL से क्या download किया, और क्या वह file अब भी cache में है? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy और DNS logs, `$MFT` और USN Journal |
 | उपयोगकर्ता ने किसके साथ e-mail का आदान-प्रदान किया, और उनके साथ क्या attach था? | [Outlook](outlook.md) | Mail server और gateway logs, `$MFT` और USN Journal, Defender, LNK और Jump Lists |
 | कौन से वेब अनुरोध IIS तक पहुँचे और किन्हें HTTP.sys ने अस्वीकार किया? | [IIS W3C और HTTPERR लॉग](../commands/execution.md#parse-file-iis) | वेब ऐप्लिकेशन लॉग और प्रोसेस बनाने के इवेंट |

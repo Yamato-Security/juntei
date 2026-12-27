@@ -1,6 +1,6 @@
 # 檔案命令 { #file-commands }
 
-`parse-file` 處理特定跡證的檔案：Prefetch、捷徑、Jump Lists、CryptoAPI 的 URL 快取、Defender 偵測歷程記錄、記錄檔與隔離資料、PowerShell 歷程記錄與文字記錄、
+`parse-file` 處理特定跡證的檔案：Prefetch、捷徑、Jump Lists、CryptoAPI 的 URL 快取、Defender 偵測歷程記錄、記錄檔與隔離資料、Windows 防火牆記錄檔、PowerShell 歷程記錄與文字記錄、
 Outlook 的 PST、OST、MSG 與 OFT 檔案、資源回收筒的索引檔案、工作排程器的工作檔案、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 的記錄檔，以及 Unix shell 與 Python、Node.js 提示字元的歷程記錄。自動 Jump Lists 使用複合檔案容器；自訂 Jump Lists 則使用不同的
 二進位配置。兩者都屬於同一個跡證命令。
 
@@ -18,6 +18,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -182,6 +183,44 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 
 擷取時會保留二進位的安全性資料流，並另外建立可讀的 `.security_descriptor.txt` 報告，內含
 擁有者、權限與 SDDL。請參閱 [Defender 隔離資料](../artifacts/defender-quarantine.md)。
+
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+記錄檔的每一行輸出一筆記錄：防火牆允許的每個連線、丟棄的每個封包，以及每個事件遺失行，皆依記錄檔本身的 `#Fields` 標頭讀取，時間則以電腦本機時間保留原樣。摘要會列出被丟棄封包的來源，以及依本機連接埠分組的已允許傳入連線。請參閱 [Windows 防火牆記錄檔](../artifacts/firewall.md)。
 
 ## `parse-file group-policy` { #parse-file-group-policy }
 

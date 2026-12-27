@@ -93,6 +93,8 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
 - **Plaso** ၏ bash၊ zsh နှင့် fish history parser များနှင့် ၎င်းတို့၏ test ဖိုင်များသည် shell history များကို ရေးသားပြီး
   ဖတ်သော bash၊ zsh၊ fish၊ ksh93၊ CPython၊ libedit နှင့် Node.js ၏ source code နှင့်အတူ ထို history များအတွက်
   ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
+- **Plaso** ၏ Windows Firewall parser နှင့် ၎င်း၏ test log တို့သည် log ၏ field များအကြောင်း Microsoft ၏ စာတမ်းနှင့်အတူ
+  Windows Firewall log များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ plaso ၏ test log သည် Juntei ၏ စမ်းသပ်မှုများတွင် ပါဝင်ပါသည်။
 - Microsoft ၏ Task Scheduler schema သည် scheduled task ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး DFIR Artifact
   Museum က Windows 10 နှင့် Windows Server 2022 မှ အများသုံး task ဖိုင်များကို ပံ့ပိုးပေးခဲ့ပါသည်။ Microsoft ၏
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **264 individual Windows forensic artifacts in 59 families**.
+Juntei supports **265 individual Windows forensic artifacts in 60 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -210,6 +210,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[CryptnetUrlCache](https://yamato-security.github.io/juntei/artifacts/cryptnet-url-cache/)** (`CryptnetUrlCache\MetaData`, `Content`) — URLs CryptoAPI and `certutil -urlcache` downloaded, with each one's last sync time, HTTP response details and the content's hashes and kind. | File | 2 |
 | **[IIS W3C and HTTPERR logs](https://yamato-security.github.io/juntei/commands/execution/#parse-file-iis)** — Site requests, HTTP.sys errors and optional Sigma alerts with source line numbers. | File | 2 |
 | **[Networks](https://yamato-security.github.io/juntei/artifacts/networks/)** (`SOFTWARE`, `SYSTEM`) — Networks joined with first and last connection times in UTC, gateway MAC addresses and DNS suffixes, interfaces and DHCP leases, shares, port proxies and persistent routes. | Registry | 7 |
+| **[Windows Firewall logs](https://yamato-security.github.io/juntei/artifacts/firewall/)** (`pfirewall.log`, `pfirewall.log.old`) — Connections Windows Firewall allowed and packets it dropped: protocol, addresses, ports, direction, TCP and ICMP details, the process ID on recent Windows 11 versions, and how many lines Windows could not log. Each line is read by the log's own field list, and times stay in local time as written. | File | 1 |
 
 ### Security Products
 
