@@ -151,6 +151,7 @@ Une date renseigne sur un objet enregistré ; elle ne prouve seule ni exécution
 | Persistence Hunter | Écriture de clé et changement corrélé. Un résultat ne prouve seul ni installation datée ni compromission. |
 | Journaux du Pare-feu Windows | L'heure de chaque ligne, étiquetée avec ce qu'a fait le pare-feu (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) ou, pour une ligne `INFO-EVENTS-LOST`, avec `Windows Firewall could not log every event` ; le protocole, les adresses et les ports servent de chemin. Les heures sont locales sans décalage et nécessitent donc `--assume-offset`. Une connexion autorisée ne montre pas que la session a abouti. |
 | IIS | Heure journalisée de chaque requête correspondant à une règle Sigma ; le titre de la règle sert de type d'horodatage. L’option `--include-iis-requests` ajoute toutes les lignes de `IIS-Requests` aux alertes. Une correspondance peut venir d'une sonde ou d'une tentative infructueuse : vérifiez le statut HTTP. |
+| Journaux d'accès d'Apache, de Nginx et de Tomcat | De même pour `WebAccessLogs-SigmaAlerts` : chaque correspondance à l'heure de sa requête, convertie en UTC à partir du décalage journalisé. L'option `--include-web-requests` ajoute toutes les lignes de `WebAccessLogs-Requests` ; les lignes qui ne sont pas des lignes de journal d'accès n'ont pas d'heure et sont laissées de côté. |
 | Hayabusa | Date d'événement/alerte, règle, niveau, canal, ID et contexte. Les règles et lignes de corrélation distinctes restent séparées. |
 
 L'export par défaut conserve toutes les projections de dates, y compris les métadonnées répétées ; seules les dates FN d'un nom court 8.3 qui répètent celles de son nom long sont écrites une seule fois, comme décrit ci-dessus. Il n'effectue ni tri global ni consolidation des doublons. Avec `--sort`, les projections en double sont consolidées ; un export trié peut donc compter moins de lignes qu'un export non trié des mêmes entrées. Les dates égales de sens ou de sources différents restent distinctes dans les deux modes. L'identité des doublons inclut ordinateur, source, artefact, enregistrement, sens et récupération. Les consolidations indiquent `DuplicateCount` et des références alternatives limitées. Des sources différentes ne fusionnent jamais sur la seule similarité des chemins/dates. Sans source brute, l'identité d'entrée protège les captures distinctes.
@@ -172,11 +173,14 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 Les dates seules exigent aussi cette option : leur minuit est une hypothèse de **précision journalière**, pas un événement observé. Noms de fuseaux et heure d'été sont refusés. Absence, zéro, erreur ou dépassement ne créent pas d'événement d'époque artificiel ; une vraie date 1970 reste acceptée.
 
-Trois catégories sont exclues par défaut :
+Quatre catégories sont exclues par défaut :
 
 - `--include-collection-times` : métadonnées des fichiers sources LNK/Jump List sur le système de collecte/analyse, étiquetées `collection_filesystem` et séparées de l'activité du poste.
 - `--include-interpreted-times` : valeurs QWORD du registre générique interprétées en FILETIME. Elles portent `interpreted_value` car beaucoup sont des compteurs.
 - `--include-iis-requests` : toutes les requêtes IIS, y compris celles qui ont déclenché une alerte, étiquetées `IIS HTTP request`. Un serveur web très sollicité peut en journaliser des millions.
+- `--include-web-requests` : toutes les requêtes Apache, Nginx et Tomcat, y compris celles qui ont déclenché une
+  alerte, étiquetées `Apache HTTP request`, `Nginx HTTP request` ou `Tomcat HTTP request`
+  (`Web server HTTP request` lorsque le serveur n'est pas connu).
 
 ## Sortie et enregistrements ignorés { #output-and-skipped-records }
 

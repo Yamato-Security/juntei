@@ -159,7 +159,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**60 समूहों में 265 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**61 समूहों में 268 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -212,6 +212,7 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows फ़ायरवॉल लॉग](../artifacts/firewall.md)
 - [IIS W3C और HTTPERR लॉग](execution.md#parse-file-iis)
+- [वेब एक्सेस लॉग](../artifacts/web-access-logs.md) (Apache, Nginx और Tomcat)
 - [Defender सुरक्षा लॉग](../artifacts/defender-logs.md)
 - [ऐप्लिकेशन संगतता](../artifacts/appcompat.md), [FeatureUsage, RecentApps और Taskbar पिन](../artifacts/featureusage.md), [ऐप्लिकेशन इतिहास](../artifacts/app-history.md)
 - [हाल में उपयोग की गई (MRU) सूचियाँ](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [सुरक्षा सेटिंग](../artifacts/security-settings.md)
@@ -331,7 +332,10 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
 │   │   ├── SRUM-NetworkUsages.csv
-│   │   └── SRUM-PushNotifications.csv
+│   │   ├── SRUM-PushNotifications.csv
+│   │   ├── WebAccessLogs-Requests.csv
+│   │   ├── WebAccessLogs-SigmaAlerts.csv
+│   │   └── WebAccessLogs-logs.txt
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
@@ -425,7 +429,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open और Save As संवाद, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); Windows Firewall logs (allowed connections और dropped packets); network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications |
+| `NetworkActivity` | CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); Windows Firewall logs (allowed connections और dropped packets); network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications; Apache, Nginx और Tomcat के access logs, उनके Sigma alerts के साथ |
 | `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect logs; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
@@ -450,6 +454,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -630,8 +635,8 @@ Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
-IIS Sigma:
-      --sigma               Scan IIS requests with the bundled webserver Sigma rules
+Web Server Sigma:
+      --sigma               Scan IIS, Apache, Nginx and Tomcat requests with the bundled webserver Sigma rules
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:

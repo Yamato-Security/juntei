@@ -1,0 +1,3 @@
+www.example.com 203.0.113.51 - - [26/Dec/2026:12:30:00 +0000] "GET / HTTP/1.1" 200 45
+www.example.com 203.0.113.51 - - [26/Dec/2026:12:30:01 +0000] "GET /a HTTP/1.1" 200 45
+www.example.com host03.example.org ident analyst [26/Dec/2026:12:30:02 +0000] "GET /b HTTP/1.1" 200 45

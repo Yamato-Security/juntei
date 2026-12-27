@@ -12,9 +12,10 @@
 // and limitations under the RPL.
 
 mod kept_rows;
-mod sigma;
-mod tables;
-mod w3c;
+pub(crate) mod scan;
+pub(crate) mod sigma;
+pub(crate) mod tables;
+pub(crate) mod w3c;
 
 use crate::cli::{AutoOutputType, CommonOptions};
 use anyhow::{Context, Result, ensure};
@@ -187,7 +188,7 @@ pub(crate) fn is_directory_input(path: &Path) -> bool {
 
 // Keep distinct directory names distinct even when they contain invalid UTF-8.
 // The same label identifies both the exported evidence and its correlation scope.
-fn source_label(path: &Path) -> String {
+pub(crate) fn source_label(path: &Path) -> String {
     const MARKER: &str = "escaped:";
     match path.to_str() {
         Some(s) if !s.starts_with(MARKER) => s.replace(std::path::MAIN_SEPARATOR, "/"),
@@ -198,25 +199,41 @@ fn source_label(path: &Path) -> String {
     }
 }
 
+/// Source credits and license texts of the bundled webserver rules.
+pub(crate) const RULE_NOTICES: &str = concat!(
+    include_str!("../../THIRD_PARTY_NOTICES/iis/README.md"),
+    "\n",
+    include_str!("../../THIRD_PARTY_NOTICES/iis/sigmahq.txt"),
+    "\n",
+    include_str!("../../THIRD_PARTY_NOTICES/iis/bluefox.txt"),
+    "\n",
+    include_str!("../../THIRD_PARTY_NOTICES/iis/uniqu3.txt"),
+    "\n",
+    include_str!("../../THIRD_PARTY_NOTICES/iis/offseq.txt"),
+    "\n",
+    include_str!("../../THIRD_PARTY_NOTICES/iis/iis2heal.txt"),
+    "\n"
+);
+
+fn table(output: &Path, opts: &Options, alert: bool) -> Result<Table> {
+    let (name, headers) = if alert {
+        ("IIS-SigmaAlerts", tables::ALERT)
+    } else {
+        ("IIS-Requests", tables::REQUEST)
+    };
+    Table::new(
+        output,
+        name,
+        headers,
+        opts.output_type,
+        opts.source_prefix.is_some(),
+        opts.clobber,
+    )
+}
+
 pub fn run(opts: &Options) -> Result<()> {
     if opts.rule_notices {
-        print!(
-            "{}",
-            concat!(
-                include_str!("../../THIRD_PARTY_NOTICES/iis/README.md"),
-                "\n",
-                include_str!("../../THIRD_PARTY_NOTICES/iis/sigmahq.txt"),
-                "\n",
-                include_str!("../../THIRD_PARTY_NOTICES/iis/bluefox.txt"),
-                "\n",
-                include_str!("../../THIRD_PARTY_NOTICES/iis/uniqu3.txt"),
-                "\n",
-                include_str!("../../THIRD_PARTY_NOTICES/iis/offseq.txt"),
-                "\n",
-                include_str!("../../THIRD_PARTY_NOTICES/iis/iis2heal.txt"),
-                "\n"
-            )
-        );
+        print!("{RULE_NOTICES}");
         return Ok(());
     }
     let output = opts
@@ -249,11 +266,14 @@ pub fn run(opts: &Options) -> Result<()> {
     );
     let scan = opts.scan.sigma || opts.scan.sigma_rules.is_some();
     let rules = if scan {
-        sigma::load(opts.scan.sigma_rules.as_deref())?
+        sigma::load(
+            opts.scan.sigma_rules.as_deref(),
+            sigma::Logs::Iis,
+            opts.source_prefix.is_some(),
+        )?
     } else {
         sigma::RuleSet::default()
     };
-    let detections = rules.detections();
     let label = match opts.code_page {
         932 => "shift_jis".to_string(),
         936 => "gbk".into(),
@@ -299,16 +319,13 @@ pub fn run(opts: &Options) -> Result<()> {
             "Previous alert table is not a regular file"
         );
     }
-    let mut requests = Table::new(output, opts, false)?;
-    let mut alerts = scan.then(|| Table::new(output, opts, true)).transpose()?;
+    let mut requests = table(output, opts, false)?;
+    let mut alerts = scan.then(|| table(output, opts, true)).transpose()?;
     let mut stats = w3c::Stats::default();
     let mut hits = 0;
     let mut read_errors = 0;
-    // Matches of rules that correlations refer to, and the alert columns of their requests.
     // Correlations are evaluated once every log has been read.
-    let mut kept: Vec<sigma_rust::TimestampedEvent> = Vec::new();
-    let mut kept_rows = kept_rows::KeptRows::new(output);
-    let mut excluded = sigma::HttpErrorExclusions::default();
+    let mut sigma_scan = scan.then(|| scan::Scan::new(&rules, output));
     for file in files {
         let relative = file.strip_prefix(root)?;
         let source = source_label(
@@ -359,54 +376,18 @@ pub fn run(opts: &Options) -> Result<()> {
             row.insert("Timestamp".into(), json!(r.timestamp()));
             row.insert("SourceFile".into(), json!(source));
             row.insert("SourceLine".into(), json!(r.line));
-            if let Some(alerts) = &mut alerts {
-                let event = r.event();
-                // Every base-rule hit for this physical source line shares one
-                // identity, even if another line has identical content and time.
-                let mut request = None;
-                for &(rule, d) in &detections {
-                    if !rule.is_match(&event) {
-                        continue;
-                    }
-                    // HTTP.sys errors can describe connections that never reached a site.
-                    // Do not turn them into stages of an IIS request correlation.
-                    if r.is_http_error() {
-                        excluded.record(d);
-                    } else if d.referenced
-                        && let Some(timestamp) = r.datetime()
-                    {
-                        let id = match request {
-                            Some(id) => id,
-                            None => *request.insert(kept_rows.push(&row)?),
-                        };
-                        let mut event = sigma::correlation_event(d, &event);
-                        if d.correlation_fields.iter().any(|f| f == sigma::LOG_SCOPE)
-                            && let Some(scope) = sigma::log_scope(&r, comp, web_site, relative)?
-                        {
-                            event.insert(sigma::LOG_SCOPE, scope);
-                        }
-                        event.insert(sigma::REQUEST_ID, id as i64);
-                        kept.push(sigma_rust::TimestampedEvent {
-                            event,
-                            timestamp,
-                            rule,
-                        });
-                    }
-                    if d.standalone {
-                        let mut hit = row.clone();
-                        for (key, v) in [
-                            ("RuleTitle", json!(rule.title)),
-                            ("RuleID", json!(rule.id)),
-                            ("Level", json!(d.level)),
-                            ("RuleAuthor", json!(rule.author)),
-                            ("RuleSource", json!(d.source)),
-                        ] {
-                            hit.insert(key.into(), v);
-                        }
-                        alerts.row(&hit)?;
-                        hits += 1;
-                    }
-                }
+            if let (Some(alerts), Some(sigma_scan)) = (&mut alerts, &mut sigma_scan) {
+                // HTTP.sys errors can describe connections that never reached a site.
+                // Do not turn them into stages of an IIS request correlation.
+                sigma_scan.request(
+                    &row,
+                    &r.event(),
+                    r.datetime(),
+                    !r.is_http_error(),
+                    |_| true,
+                    || sigma::log_scope(&r, comp, web_site, relative),
+                    alerts,
+                )?;
             }
             for (out, key) in [
                 ("ServerComputer", "s-computername"),
@@ -450,29 +431,9 @@ pub fn run(opts: &Options) -> Result<()> {
             "No supported IIS W3C logs or HTTPERR logs were found (expected a #Fields header)"
         }
     );
-    if let Some(alerts) = &mut alerts {
-        if let Some(warning) = excluded.warning() {
-            eprintln!("Warning: {warning}");
-        }
+    if let (Some(alerts), Some(sigma_scan)) = (&mut alerts, sigma_scan) {
         // One alert per request that took part in a correlation, in request order.
-        for (i, c) in rules
-            .fired(&kept, |i| kept_rows.stem(i))
-            .context("Evaluating IIS correlations")?
-        {
-            let rule = &rules.correlations[c].rule;
-            let mut hit = kept_rows.row(i)?;
-            for (key, v) in [
-                ("RuleTitle", json!(rule.title)),
-                ("RuleID", json!(rule.id)),
-                ("Level", json!(rule.level)),
-                ("RuleAuthor", json!(rule.author)),
-                ("RuleSource", json!(rules.correlations[c].source)),
-            ] {
-                hit.insert(key.into(), v);
-            }
-            alerts.row(&hit)?;
-            hits += 1;
-        }
+        hits = sigma_scan.finish(alerts, "Evaluating IIS correlations")?;
     }
     // Finish both temporary tables before replacing any previous result.
     requests.finish_writing()?;

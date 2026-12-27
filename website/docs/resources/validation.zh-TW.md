@@ -293,6 +293,14 @@ TeamViewer 15.50.5，其連線清單產生了與 plaso 相同的值，其記錄�
 
 `parse-file firewall` 會依每個記錄檔的 `#Fields` 標頭自行讀取記錄檔。為了比較而以 Python 另外撰寫、與 Juntei 不共用任何程式碼的獨立讀取程式，在 16 個測試記錄檔全部 530 筆記錄的每個欄位（11,660 個欄位）上，無論是 CSV、JSON 或 JSONL 輸出，都得到相同的值，每筆記錄的問題數量也相同。這些記錄檔包括 Windows 11 版本 26H2 在實驗室 VM 上寫入的三個記錄檔（含一行 `INFO-EVENTS-LOST` 的目前記錄檔，以及來自不同次輪替的兩個 `pfirewall.log.old` 檔案，其中一個含有 NUL 填補；所有位址皆已替換）、17 欄位配置的 plaso 公開測試記錄檔，以及合成記錄檔，涵蓋 Windows Vista 到 Windows 10 的配置、其他欄位順序與時間格式、重複與缺少的標頭，以及損毀的行。plaso 的記錄檔產生了 plaso 測試所預期的 15 筆項目，以及測試針對其中一筆檢查的全部十個值：時間、兩端的位址與連接埠、大小、TCP 旗標，以及序號、確認號碼與視窗大小。Juntei 的測試也會將 Windows 11 記錄檔的每筆記錄與其所在行的欄位比對。
 
+## 網頁伺服器存取記錄檔 { #web-server-access-logs }
+
+`parse-file web-access-logs` 依照 Apache httpd 的 mod_log_config、Nginx 的記錄模組與 Tomcat 的 AccessLogValve 所記載的格式，自行讀取記錄檔。測試用的記錄檔包括：plaso 的 Apache 測試記錄檔、DFIR Artifact Museum 的一份 Nginx 記錄檔、Apache httpd 2.4.71、Nginx 1.30.6 與 Apache Tomcat 10.1.63 為測試寫入的記錄檔（以 common 與 combined 格式、Apache 的 `vhost_common`、Debian 的 `vhost_combined`、Nginx 的 `main`，以及含額外欄位之格式寫成的十個記錄檔），以及合成檔案。伺服器寫入的記錄檔包含相同的 29 筆要求，其中有攻擊，也有各伺服器所寫入的跳脫字元。合成檔案涵蓋罕見的變體、損毀的行、輪替與 gzip 壓縮的副本，以及不是存取記錄檔的檔案。
+
+為了比較而以 Python 另外撰寫的獨立讀取程式，以依所記載格式建立的規則運算式比對每一行，並依各伺服器原始碼中的跳脫規則解碼。在 23 個存取記錄檔共 391 行中，它找出相同的 11 行非存取記錄行，並在其餘 380 行的每一行中得到相同的 18 個值（共 6,840 個值），CSV 輸出也與 JSONL 保有相同的值（9,384 個儲存格）。plaso 的 Apache 測試記錄檔得到 plaso 測試所預期的 14 筆項目與其值；Juntei 也保留了 plaso 以警告略過的第 8 行，並解碼 plaso 保留原樣的 `\"`。
+
+在 Sigma 掃描方面，每個檔案的要求都被寫入具有相同欄位的 IIS W3C 記錄檔，再以 `parse-file iis --sigma` 掃描。適用於兩者的 20 條內建偵測規則，在相同的 362 筆要求上產生相同的 148 筆警示。在 3,000 份隨機變更、插入或截掉位元組的測試檔案副本上，Juntei 讀完了每個檔案而不中斷。
+
 ## 從登錄檔衍生的跡證 { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) 會與

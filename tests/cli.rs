@@ -748,7 +748,9 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "shellbags" => "FileAndFolderOpening",
             "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
             "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-            "cryptnet-url-cache" | "firewall" | "iis" | "networks" => "NetworkActivity",
+            "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
+                "NetworkActivity"
+            }
             "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
                 "LateralMovement"
             }
@@ -827,7 +829,8 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "firewall"
             | "scheduled-tasks"
             | "rdp-cache"
-            | "recycle-bin" => ("parse-file", artifact),
+            | "recycle-bin"
+            | "web-access-logs" => ("parse-file", artifact),
             "remote-access-logs" => ("parse-file", "remote-access"),
             "registry" => ("parse-registry", "read"),
             "registry-group-policy" => ("parse-registry", "group-policy"),
