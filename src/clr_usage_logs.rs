@@ -41,7 +41,7 @@ use crate::progress;
 use crate::util::{self, error_msg, fmt_num, p, p_label};
 use indicatif::ProgressBar;
 use serde_json::{Map, Value as Json, json};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -70,11 +70,6 @@ fn without_log(name: &str) -> Option<&str> {
         .then(|| &name[..cut])
 }
 
-fn named(path: &Path, name: &str) -> bool {
-    path.file_name()
-        .is_some_and(|n| n.to_string_lossy().eq_ignore_ascii_case(name))
-}
-
 /// A runtime's folder: `CLR_v4.0`, `CLR_v4.0_32`, `CLR_v4.0_ARM64` and any other `CLR_` name.
 fn is_runtime_folder(name: &str) -> bool {
     name.get(..4)
@@ -84,16 +79,13 @@ fn is_runtime_folder(name: &str) -> bool {
 /// A `.log` file in the `UsageLogs` folder of a runtime's folder, where the runtime writes its
 /// usage logs. `ngen.log`, beside `UsageLogs`, is the NGen service's own log and is not selected.
 pub(crate) fn is_log_path(path: &Path) -> bool {
-    path.file_name()
-        .is_some_and(|name| without_log(&name.to_string_lossy()).is_some())
-        && path.parent().is_some_and(|folder| {
-            named(folder, "UsageLogs")
-                && folder.parent().is_some_and(|runtime| {
-                    runtime
-                        .file_name()
-                        .is_some_and(|name| is_runtime_folder(&name.to_string_lossy()))
-                })
-        })
+    // Avoid splitting every path in a disk image. A flattened collection can preserve
+    // the original Windows path (backslashes included) in a single Unix file name.
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("log"))
+        && matches!(parts(path).as_slice(), [.., runtime, folder, file]
+            if is_runtime_folder(runtime) && folder.eq_ignore_ascii_case("UsageLogs")
+                && without_log(file).is_some())
 }
 
 /// Whose log a file is and which runtime wrote it, from the folders above it.
@@ -206,11 +198,8 @@ impl Source {
     fn new(path: PathBuf, shown: String) -> Self {
         let layout = std::path::absolute(&path).unwrap_or_else(|_| path.clone());
         let names = parts(&layout);
-        let name = path
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let program = without_log(&name).map_or_else(|| name.clone(), str::to_owned);
+        let name = names.last().map_or("", String::as_str);
+        let program = without_log(name).unwrap_or(name).to_owned();
         Self {
             owner: owner_of(&names),
             path,
@@ -459,7 +448,17 @@ fn read_log(bytes: &[u8], owner: &Owner) -> Log {
     }
 
     let mut line_problems = Vec::new();
-    let mut not_utf8 = Vec::new();
+    let mut more = 0;
+    let mut problem = |message| {
+        if line_problems.len() < MAX_LINE_PROBLEMS {
+            line_problems.push(message);
+        } else {
+            more += 1;
+        }
+    };
+    let mut context_ids = BTreeSet::new();
+    let mut not_utf8 = 0;
+    let mut first_invalid = None;
     let mut lf_only = 0usize;
     let mut blank = 0usize;
     let mut lines = bytes.split(|b| *b == b'\n').peekable();
@@ -490,23 +489,27 @@ fn read_log(bytes: &[u8], owner: &Owner) -> Log {
         }
         let text = String::from_utf8_lossy(line);
         if std::str::from_utf8(line).is_err() {
-            not_utf8.push(number);
+            first_invalid.get_or_insert(number);
+            not_utf8 += 1;
         }
         if line.contains(&0) {
-            line_problems.push(format!("Line {number} contains NUL bytes"));
+            problem(format!("Line {number} contains NUL bytes"));
         }
         match parse_line(&text, number) {
-            Ok(Line::Context(context)) => log.contexts.push(context),
+            Ok(Line::Context(context)) => {
+                context_ids.insert(context.id);
+                log.contexts.push(context);
+            }
             Ok(Line::Assembly(assembly)) => {
-                if !log.contexts.iter().any(|c| c.id == assembly.context) {
-                    line_problems.push(format!(
+                if !context_ids.contains(&assembly.context) {
+                    problem(format!(
                         "Line {number} refers to context {}, which no earlier line declares",
                         assembly.context
                     ));
                 }
                 log.assemblies.push(assembly);
             }
-            Err(problem) => line_problems.push(problem),
+            Err(message) => problem(message),
         }
     }
     if lf_only > 0 {
@@ -521,14 +524,12 @@ fn read_log(bytes: &[u8], owner: &Owner) -> Log {
         log.problems
             .push(format!("{} blank lines were skipped", fmt_num(blank)));
     }
-    if let Some(first) = not_utf8.first() {
+    if let Some(first) = first_invalid {
         log.problems.push(format!(
             "{} not UTF-8 text (the first is line {first}); invalid bytes are shown as U+FFFD",
-            lines_count(not_utf8.len(), "is", "are")
+            lines_count(not_utf8, "is", "are")
         ));
     }
-    let more = line_problems.len().saturating_sub(MAX_LINE_PROBLEMS);
-    line_problems.truncate(MAX_LINE_PROBLEMS);
     log.problems.extend(line_problems);
     if more == 1 {
         log.problems.push("1 more line has a problem".into());
@@ -991,10 +992,15 @@ struct Stats {
 
 impl Stats {
     fn count(&mut self, source: &Source, log: &Log, unreadable: bool) {
-        self.logs += 1;
         if unreadable {
             self.unreadable += 1;
+            // Still emit the diagnostic row, but do not count a failed read as a
+            // parsed log (or as evidence of a program with no assemblies).
+            if log.contexts.is_empty() && log.assemblies.is_empty() {
+                return;
+            }
         }
+        self.logs += 1;
         if !log.problems.is_empty() {
             self.with_problems += 1;
         }

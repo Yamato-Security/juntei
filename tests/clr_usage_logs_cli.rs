@@ -455,6 +455,58 @@ fn csv_json_and_jsonl_hold_the_same_values() {
 }
 
 #[test]
+#[cfg(unix)]
+fn flattened_windows_path_has_the_same_program_in_both_input_modes() {
+    let dir = tempfile::tempdir().unwrap();
+    let log = dir
+        .path()
+        .join(r"C:\Users\ann\AppData\Local\Microsoft\CLR_v4.0\UsageLogs\test.exe.log");
+    std::fs::write(&log, b"1,\"fusion\",\"GAC\",0\r\n2,\"System\",0\r\n").unwrap();
+    let single = row(log.to_str().unwrap());
+    let found = rows(&["-d", dir.path().to_str().unwrap()]);
+    assert_eq!(found.len(), 1);
+    for r in [&single, &found[0]] {
+        assert_eq!(r["ExecutableName"], "test.exe");
+        assert_eq!(r["User"], "ann");
+        assert_eq!(r["RuntimeFolder"], "CLR_v4.0");
+    }
+    assert_eq!(single["SourceFile"], "test.exe.log");
+    assert_eq!(
+        found[0]["SourceFile"],
+        "C:/Users/ann/AppData/Local/Microsoft/CLR_v4.0/UsageLogs/test.exe.log"
+    );
+}
+
+#[test]
+#[cfg(unix)]
+fn unreadable_files_keep_diagnostics_but_do_not_count_as_parsed() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = tempfile::tempdir().unwrap();
+    let logs = dir.path().join("Microsoft/CLR_v4.0/UsageLogs");
+    std::fs::create_dir_all(&logs).unwrap();
+    let denied = logs.join("denied.exe.log");
+    std::fs::write(&denied, b"1,\"fusion\",\"GAC\",0\r\n").unwrap();
+    std::fs::set_permissions(&denied, std::fs::Permissions::from_mode(0o000)).unwrap();
+    if std::fs::File::open(&denied).is_ok() {
+        return; // A privileged test runner may still read it.
+    }
+    let r = clr(&["-f", denied.to_str().unwrap(), "-t", "jsonl"]);
+    assert_eq!(r.code, 1, "{}", r.all());
+    let record: Value = serde_json::from_str(&r.stdout).unwrap();
+    assert!(
+        record["Problems"][0]
+            .as_str()
+            .unwrap()
+            .contains("Could not read")
+    );
+    std::fs::write(logs.join("readable.exe.log"), b"1,\"fusion\",\"GAC\",0\r\n").unwrap();
+    let r = clr(&["-d", dir.path().to_str().unwrap()]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert!(r.stdout.contains("Usage logs parsed: 1"), "{}", r.all());
+    assert!(r.stdout.contains("Could not read: 1"), "{}", r.all());
+}
+
+#[test]
 fn inputs_that_are_missing_or_not_usage_logs() {
     let r = clr(&["-d", "test_files/pca"]);
     assert_eq!(r.code, 1);
