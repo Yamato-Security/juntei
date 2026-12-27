@@ -1762,6 +1762,7 @@ nav:
           - Microsoft Office: artifacts/office.md
           - Jump Lists: artifacts/jump-lists.md
           - MRU Lists: artifacts/mru.md
+          - Notepad Tabs: artifacts/notepad-tabs.md
           - RecentDocs: artifacts/recentdocs.md
       - Browser Activity:
           - Web Browsers: artifacts/browser.md

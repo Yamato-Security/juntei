@@ -15,6 +15,7 @@
 | [`parse-file iis`](../commands/execution.md#parse-file-iis) | 2 | `IIS W3C`, `HTTPERR` |
 | [`parse-file jump-lists`](../artifacts/jump-lists.md) | 2 | `*.automaticDestinations-ms`, `*.customDestinations-ms` |
 | [`parse-file lnk`](../artifacts/lnk.md) | 1 | `*.lnk` |
+| [`parse-file notepad-tabs`](../artifacts/notepad-tabs.md) | 2 | `TabState`, `WindowState` |
 | [`parse-file outlook`](../artifacts/outlook.md) | 4 | `PST`, `OST`, `MSG`, `OFT` |
 | [`parse-file pca`](../artifacts/pca.md) | 2 | `PcaAppLaunchDic.txt`, `PcaGeneralDb*.txt` |
 | [`parse-file powershell-history`](../artifacts/powershell-history.md) | 1 | `PSReadLine\*_history.txt` |

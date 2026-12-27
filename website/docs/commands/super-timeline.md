@@ -171,6 +171,7 @@ attack. The adapters intentionally keep these distinctions:
 | SRUM | Provider timestamp/bucket, connection start, explicit start/end interval fields and application-identifier metadata. Bytes, duration and other counters are not dates. |
 | LNK | Target MAC timestamps, tracking-identifier creation and shell-item times. They describe stored target metadata, not necessarily when the shortcut was opened. |
 | Jump Lists | Entry last-use metadata, tracking-identifier creation and embedded LNK target times. The default omits collection-side container file times. |
+| Notepad tabs | Each tab's stored file time, labeled `Notepad tab stored file modification`, with the file's path: the file's last write time when Notepad read or saved it, which Notepad keeps while the tab has unsaved changes. It is not when the text was typed, and the tab files' own times come from the `$MFT`. |
 | RDP bitmap cache | No events: cached tiles have no times. Their records stay in the parsed input. |
 | Windows Timeline | An activity's start and end, when the service and the recording device last changed it, when the cloud created it, its scheduled expiration and a pending upload's creation and expiration, each labeled with what it means. A synchronized activity can come from another device of the account, so it does not by itself show that anything ran on this computer; expirations are scheduled deadlines. |
 | PowerShell history | No events: history lines have no times, and `FileLastWriteTime` is the file's, not a command's. Their records stay in the parsed input. |
