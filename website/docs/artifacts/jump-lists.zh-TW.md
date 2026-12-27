@@ -67,21 +67,21 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | 欄位群組 | 欄位與判讀 |
 |---|---|
 | 來源 | `SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`：Jump List 容器及其檔案系統時間。 |
-| 應用程式 | `AppId`、`AppIdDescription`：檔案名稱中的 AppID 與已知的應用程式對應。不要從未知的雜湊推斷身分。 |
+| 應用程式 | `AppId`、`AppID-Description`：檔案名稱中的 AppID 與已知的應用程式對應。不要從未知的雜湊推斷身分。 |
 | 容器 | `HasSps`、`DestListVersion`、`LastUsedEntryNumber`：DestList 結構／版本與標頭脈絡。 |
 | 排序 | `MRU`、`EntryNumber`：最近使用的位置，以及十六進位的項目／資料流識別碼。 |
 | 使用中繼資料 | `CreationTime`、`LastModified`、`InteractionCount`、`PinStatus`、`PinPosition`：DestList 的生命週期／使用／釘選狀態。請依版本判讀。 |
-| 主機／路徑 | `Hostname`、`MacAddress`、`Path`、`DisplayPath`：目標位置與追蹤脈絡。主機／MAC 不可作為唯一的歸因依據。 |
+| 主機／路徑 | `Hostname`、`MAC-Address`、`Path`、`DisplayPath`：目標位置與追蹤脈絡。主機／MAC 不可作為唯一的歸因依據。 |
 | 追蹤 ID | `FileBirthDroid`、`FileDroid`、`VolumeBirthDroid`、`VolumeDroid`：用於關聯被移動的目標與內嵌 LNK 的追蹤資訊。 |
 | 備註 | `Notes`：說明未連結的資料流、復原的殘留資料，或其他剖析器脈絡。 |
-| 內嵌 LNK | `TargetCreated`、`TargetModified`、`TargetAccessed`、`FileSize`、`RelativePath`、`WorkingDirectory`、`FileAttributes`、`HeaderFlags`、`DriveType`、`VolumeSerialNumber`、`VolumeLabel`、`LocalPath`、`CommonPath`、`TargetIDAbsolutePath`、`TargetMFTEntryNumber`、`TargetMFTSequenceNumber`、`MachineID`、`MachineMACAddress`、`TrackerCreatedOn`、`ExtraBlocksPresent`、`Args`：請依 [LNK 捷徑](lnk.md)中的說明判讀。 |
+| 內嵌 LNK | `TargetCreated`、`TargetModified`、`TargetAccessed`、`FileSize`、`RelativePath`、`WorkingDirectory`、`FileAttributes`、`HeaderFlags`、`DriveType`、`VolumeSerialNumber`、`VolumeLabel`、`LocalPath`、`CommonPath`、`TargetID-AbsolutePath`、`TargetMFT-EntryNumber`、`TargetMFT-SequenceNumber`、`MachineID`、`MachineMAC-Address`、`TrackerCreatedOn`、`ExtraBlocksPresent`、`Args`：請依 [LNK 捷徑](lnk.md)中的說明判讀。 |
 | 其他 LNK | `NetworkPath`、`Name`、`IconLocation`：來自內嵌捷徑的網路與顯示欄位。 |
 | 驗證 | `Problems`：缺少的資料流、截斷、數量不一致或連結損毀。 |
 
 ## CustomDestinations CSV 欄位 { #customdestinations-csv-fields }
 
 自訂清單的輸出以 `SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`、`AppId`、
-`AppIdDescription` 與 `EntryName`（類別名稱或 `Tasks`）開頭，接著是上方列出的所有內嵌 LNK 欄位，
+`AppID-Description` 與 `EntryName`（類別名稱或 `Tasks`）開頭，接著是上方列出的所有內嵌 LNK 欄位，
 然後是 `Notes`、`NetworkPath`、`Name`、`IconLocation` 與 `Problems`。
 
 JSON/JSONL 另外保留 DestList 標頭、每個項目的分數／檢查碼／屬性存放區、

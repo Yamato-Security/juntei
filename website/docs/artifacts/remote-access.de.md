@@ -51,7 +51,7 @@ Er liefert die SID jedes Benutzers.
 
 - **Schlüsselzeiten sind Listenzeiten.** `Default`, `SshHostKeys` und `Map Network Drive MRU` enthalten Listen,
   und der letzte Schreibzugriff auf ihren Schlüssel ist der Zeitpunkt der letzten Änderung der Liste. Diese Zeit gehört zum ersten Element
-  (`MruPosition` 0). Für die anderen ist sie nur eine Obergrenze. Ein Schlüssel `Servers\<host>`, ein Sitzungs-,
+  (`MRU-Position` 0). Für die anderen ist sie nur eine Obergrenze. Ein Schlüssel `Servers\<host>`, ein Sitzungs-,
   `Network\<letter>`- oder Freigabeschlüssel hat seine eigene Zeit.
 - **Gespeichert heißt nicht verwendet.** Eine PuTTY- oder WinSCP-Sitzung kann gespeichert werden, ohne jemals eine Verbindung herzustellen. PuTTY
   schreibt `Recent sessions` neu, wenn eine gespeicherte Sitzung gestartet wird, und fügt einen Hostschlüssel hinzu, wenn ein Server

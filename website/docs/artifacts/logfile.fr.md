@@ -46,8 +46,8 @@ prouve pas qu'elle n'a jamais eu lieu.
 - Les LSN (numéros de séquence du journal) ordonnent les enregistrements **au sein du journal d'un seul volume**. Ce ne sont pas des heures
   d'horloge, et ils ne doivent pas être comparés entre hôtes ou entre volumes. Des enregistrements issus de passages antérieurs du tampon circulaire
   peuvent subsister à côté d'une activité plus récente.
-- Un emplacement de la table des transactions est réutilisé. Regroupez par `TransactionFirstLsn`, `TransactionId`, identité
-  du client et source, plutôt que par `TransactionId` seul. Les chaînes peuvent pointer en dehors des données conservées.
+- Un emplacement de la table des transactions est réutilisé. Regroupez par `TransactionFirstLSN`, `TransactionID`, identité
+  du client et source, plutôt que par `TransactionID` seul. Les chaînes peuvent pointer en dehors des données conservées.
 - Les références de fichier contiennent un numéro d'entrée **et un numéro de séquence**. Sans cela, la réutilisation d'une entrée MFT peut
   faire apparaître des fichiers sans rapport comme un même fichier.
 - Les chemins fournis par `$MFT` décrivent **l'état de la MFT collectée**, et non un chemin historique
@@ -100,7 +100,7 @@ Un journal entier et ses enregistrements analysés sont conservés en mémoire �
 de la mémoire et du travail. `--raw-data` peut considérablement augmenter la taille de la sortie. Dans `auto-parse`, utilisez `-T` pour
 limiter le nombre de processus de parseur simultanés sur une machine disposant de peu de mémoire.
 
-Si une MFT adjacente ne peut pas être lue, Juntei émet un avertissement et exporte le journal sans chemins ; `MftSource`
+Si une MFT adjacente ne peut pas être lue, Juntei émet un avertissement et exporte le journal sans chemins ; `MFT-Source`
 reste alors nul. Cet échec d'enrichissement n'entraîne pas l'abandon des preuves principales lisibles.
 Les correspondances MFT manquantes ou ambiguës produisent également un avertissement et un compteur `Logs without a matching MFT`
 dans la synthèse ; elles ne sont pas comptées comme des échecs d'analyse.
@@ -181,7 +181,7 @@ Chaque objet de nom de fichier comprend les références du fichier et du parent
 `Size`, `AllocatedSize`, `Attr` et `ReparseValue`. `NameEscaped` signale de l'UTF-16 non valide
 représenté au moyen de séquences d'échappement. Une valeur de reparse peut être une balise de point d'analyse (reparse tag) ou une taille d'attributs étendus.
 
-Les objets d'horodatage conservent à la fois `Utc` et l'entier `Filetime` ; une valeur sentinelle ou non valide peut
+Les objets d'horodatage conservent à la fois `UTC` et l'entier `Filetime` ; une valeur sentinelle ou non valide peut
 avoir une représentation UTC nulle tout en conservant son entier d'origine. `RedoTimes` et `UndoTimes`
 contiennent `Created`, `Modified`, `Changed` et `Accessed` ; les valeurs des membres manquants sont nulles.
 
@@ -208,7 +208,7 @@ Par exemple, pour trouver tous les enregistrements portant un nom de fichier chi
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

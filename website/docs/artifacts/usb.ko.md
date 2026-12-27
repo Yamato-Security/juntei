@@ -111,7 +111,7 @@ Output:
 ```bash
 juntei parse-registry usb -d evidence/ -o usb.csv
 juntei parse-registry usb -f C/Windows/System32/config/SYSTEM -t jsonl \
-  | jq 'select(.DeviceClass == "usbstor") | {Vendor, Product, Serial, LastArrival, DriveLetters, Users}'
+  | jq 'select(.DeviceClass == "usbstor") | {Vendor, Product, Serial, LastArrival, DriveLetters, User}'
 ```
 
 요약에는 마지막으로 연결된 USB 저장 장치가 드라이브 문자와 함께 최신 순으로 나열되며, 장치 키가 없는 USB

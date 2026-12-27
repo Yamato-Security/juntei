@@ -113,7 +113,7 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
    စာရွက်စာတမ်းများကို ရှာပြီး credential များ သို့မဟုတ် export များကဲ့သို့ အမည်ပေးထားသော ဖိုင်များကို ရှာပါ။
 3. ပရိုဂရမ်တစ်ခုကို ၎င်း နောက်ဆုံးအသုံးပြုခဲ့သော ဖိုင်တွဲနှင့် ချိတ်ဆက်ရန် `LastVisitedPidlMRU` ကို အသုံးပြုပြီး dialog များကို
    အသုံးပြုခဲ့ဖူးသော ပရိုဂရမ်များအတွက် `CIDSizeMRU` နှင့် `FirstFolder` ကို အသုံးပြုပါ။
-4. Path များနှင့် `MftEntry` ကို `$MFT`၊ USN Journal၊ LNK ဖိုင်များ၊ jump list များ၊ ShellBags နှင့် RecentDocs
+4. Path များနှင့် `MFT-Entry` ကို `$MFT`၊ USN Journal၊ LNK ဖိုင်များ၊ jump list များ၊ ShellBags နှင့် RecentDocs
    တို့နှင့် ဆက်စပ်စစ်ဆေးပါ။
 
 ## နောက်ထပ် အသေးစိတ်များ { #further-details }

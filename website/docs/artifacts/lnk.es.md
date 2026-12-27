@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | Horas del destino | `TargetCreated`, `TargetModified`, `TargetAccessed`: instantáneas registradas en el LNK; pistas históricas útiles, no metadatos actuales del destino. |
 | Datos básicos del destino | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: contexto registrado del destino y del inicio. Los argumentos pueden cambiar el significado. |
 | Volumen | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: identifican el contexto fijo, extraíble o de red y permiten correlacionar otros accesos directos. |
-| Rutas | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: representaciones complementarias de la ruta. Revise las discrepancias y las rutas del espacio de nombres del shell. |
-| Comportamiento de inicio | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: cómo inicia o configura el shell el destino. `Args` es fundamental. |
-| Identidad NTFS | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: referencia del destino en el momento de crear el vínculo; haga coincidir ambos con `$MFT`. |
-| Seguimiento | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: seguimiento de vínculos distribuidos. Utilícelos para correlacionar, no como única base de atribución. |
+| Rutas | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: representaciones complementarias de la ruta. Revise las discrepancias y las rutas del espacio de nombres del shell. |
+| Comportamiento de inicio | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: cómo inicia o configura el shell el destino. `Args` es fundamental. |
+| Identidad NTFS | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: referencia del destino en el momento de crear el vínculo; haga coincidir ambos con `$MFT`. |
+| Seguimiento | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: seguimiento de vínculos distribuidos. Utilícelos para correlacionar, no como única base de atribución. |
 | Bloques adicionales | `ExtraBlocksPresent`: lista de las estructuras opcionales disponibles; explica qué otros campos están respaldados. |
 | Presentación | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: datos de visualización y del destino con las variables de entorno expandidas. Los atacantes pueden usar nombres o iconos engañosos. |
 | Carpetas del shell | `KnownFolder`, `SpecialFolder`: identificadores decodificados de carpetas del shell de Windows. |

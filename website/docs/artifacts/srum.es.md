@@ -169,7 +169,7 @@ y el texto decodificado del programa, SID u objeto que usan las filas de los pro
 
 ## Estrategia de investigación { #investigation-strategy }
 
-1. Identifique el programa con `EXE-Info`, `AppType` y `AppID`; no confunda `Id` con el PID.
+1. Identifique el programa con `EXE-Info`, `AppType` y `AppID`; no confunda `ID` con el PID.
 2. Agrupe las filas de red por programa, usuario, perfil, interfaz e intervalo de tiempo.
 3. Compare los bytes enviados y recibidos con las líneas base normales y con otros hosts.
 4. Correlacione los intervalos sospechosos con Prefetch, los registros de eventos, los datos de

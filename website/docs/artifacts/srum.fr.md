@@ -157,7 +157,7 @@ et le texte décodé du programme/SID/objet utilisé par les lignes des fourniss
 
 ## Stratégie d'investigation { #investigation-strategy }
 
-1. Identifiez le programme avec `EXE-Info`, `AppType` et `AppID` ; ne confondez pas `Id` avec le PID.
+1. Identifiez le programme avec `EXE-Info`, `AppType` et `AppID` ; ne confondez pas `ID` avec le PID.
 2. Regroupez les lignes réseau par programme, utilisateur, profil, interface et intervalle de temps.
 3. Comparez les octets envoyés/reçus avec les références habituelles et avec d'autres hôtes.
 4. Corrélez les intervalles suspects avec Prefetch, les journaux d'événements, les données DNS/proxy/pare-feu et les accès aux fichiers.

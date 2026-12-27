@@ -153,7 +153,7 @@ callback, resource-attribute และ ACE อื่นที่ไม่รอ�
 
 ## กลยุทธ์การตรวจสอบ { #investigation-strategy }
 
-1. เริ่มจาก `ThreatName`, `Path`, `QuarantineTime`, `EntryId` และแฮช
+1. เริ่มจาก `ThreatName`, `Path`, `QuarantineTime`, `EntryID` และแฮช
 2. ตรวจสอบ `Problems` และเปรียบเทียบขนาดที่บันทึกไว้กับเนื้อหาที่กู้คืนได้
 3. ใช้ SHA-256 เชื่อมโยงไปยังโฮสต์อื่น EDR, sandbox และข้อมูล threat intelligence
 4. เชื่อมโยงพาธ/เวลาเดิมกับ `$MFT`, บันทึก USN, Prefetch, Amcache และ event log

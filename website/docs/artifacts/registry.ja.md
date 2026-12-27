@@ -2,37 +2,37 @@
 
 ## レジストリ ハイブとは { #what-registry-hives-are }
 
-Windows レジストリは、システムとユーザーの構成をバイナリ ハイブ ファイルに保存します。キーはツリーを形成します。キーの下の値には型指定されたデータが含まれます。レジストリ アーティファクトは、永続性、インストールされているソフトウェア、サービス、アカウント、ネットワーク構成、ユーザー アクティビティ、セキュリティ設定、および Windows 状態のほぼすべての部分を記述します。
+Windows レジストリは、システムとユーザーの設定をバイナリのハイブ ファイルに保存します。キーはツリー構造をなし、キーの下の値には型付きのデータが入ります。レジストリのアーティファクトからは、永続化、インストールされたソフトウェア、サービス、アカウント、ネットワーク設定、ユーザーの活動、セキュリティ設定など、Windows の状態のほぼすべてがわかります。
 
-Juntei の汎用リーダーは、プライマリ ハイブをデコードし、トランザクション ログを再生し、損傷を報告し、削除/フリーセル、セル スラック、レムナント、プレリプレイ、およびトランザクション ログのみのレコードを回復できます。
+Juntei の汎用リーダーは、どのプライマリ ハイブもデコードし、トランザクション ログを再生し、破損を報告します。また、削除済みのセルや空きセル、セル スラック、残存データ、ログ再生前の状態、トランザクション ログにだけ残るレコードを復元できます。
 
 <span class="evidence-strength">この証拠から判断できること:</span> ハイブ内に、そのキーや値の状態が存在した、または復元可能な形で残っていました。キーの最終書き込み時刻が示すのは、キーが変更されたことです。どの値を変更したか、理由は何かまでは分かりません。
 
-## 一般的な巣箱と場所 { #common-hives-and-locations }
+## 主なハイブと場所 { #common-hives-and-locations }
 
 | ハイブ | 一般的なパス | 証拠の例 |
 |---|---|---|
 | `SYSTEM` | `C:\Windows\System32\config\SYSTEM` | サービス、ドライバー、コントロール セット、ホスト名、マウントされたデバイス、ShimCache |
-| `SOFTWARE` | `C:\Windows\System32\config\SOFTWARE` | インストールされているソフトウェア、TaskCache、プロファイル、Windows 構成 |
-| `SAM` | `C:\Windows\System32\config\SAM` | ローカルアカウントとアカウントメタデータ |
-| `SECURITY` | `C:\Windows\System32\config\SECURITY` | ローカル セキュリティ ポリシー/シークレット メタデータ (アクセス依存) |
-| `DEFAULT` | `C:\Windows\System32\config\DEFAULT` | デフォルトのシステムプロファイル構成 |
-| `NTUSER.DAT` | `C:\Users\<user>\NTUSER.DAT` | ユーザー設定、実行キー、RecentDocs、アプリケーションアクティビティ |
-| `UsrClass.dat` | `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` | シェル クラス、COM/ユーザー シェル アクティビティ |
-| `Amcache.hve` | `C:\Windows\AppCompat\Programs\Amcache.hve` | アプリケーション インベントリ (セマンティック出力には `parse-registry amcache` を使用) |
+| `SOFTWARE` | `C:\Windows\System32\config\SOFTWARE` | インストールされたソフトウェア、TaskCache、プロファイル、Windows の設定 |
+| `SAM` | `C:\Windows\System32\config\SAM` | ローカル アカウントとアカウントのメタデータ |
+| `SECURITY` | `C:\Windows\System32\config\SECURITY` | ローカル セキュリティ ポリシーとシークレットのメタデータ (読み取れる範囲はアクセス権による) |
+| `DEFAULT` | `C:\Windows\System32\config\DEFAULT` | 既定のシステム プロファイルの設定 |
+| `NTUSER.DAT` | `C:\Users\<user>\NTUSER.DAT` | ユーザー設定、Run キー、RecentDocs、アプリケーションの活動 |
+| `UsrClass.dat` | `%LOCALAPPDATA%\Microsoft\Windows\UsrClass.dat` | シェル クラス、COM とユーザーのシェル操作 |
+| `Amcache.hve` | `C:\Windows\AppCompat\Programs\Amcache.hve` | アプリケーションのインベントリ (内容を解釈した出力には `parse-registry amcache` を使用) |
 
-隣接する `.LOG`、`.LOG1`、および `.LOG2` ファイルを収集します。 Windows の実行中にコピーされたハイブはダーティである可能性があります。トランザクション ログには、プライマリ ファイルだけではまだ反映されていないコミットされた状態が含まれています。
+隣にある `.LOG`、`.LOG1`、`.LOG2` ファイルも収集してください。Windows の実行中にコピーしたハイブはダーティな場合があります。トランザクション ログには、コミット済みでもプライマリ ファイルにはまだ反映されていない状態が含まれています。
 
 ## 分析時の注意点 { #analyst-cautions }
 
-- キーの最終書き込みタイムスタンプは、個々の値ではなく、**key** に適用されます。
-- 通常、レジストリ値には独立したタイムスタンプがありません。
-- `CurrentControlSet` は、`SYSTEM\Select` を通じて解決されるアナリスト/Windows エイリアスです。これは文字通りの保存されたキーではありません。
-- 削除されたレコードは、部分的であったり、古くなったり、回復ソース間で重複したり、上書きされたりする可能性があります。
-- トランザクション ログのみのレコードには、履歴/中間状態が表示されます。 `recovered_from` について説明します。
-- `absent_value` の結果は、クエリされたキーは存在するが、解析された状態ではその値が欠落していることを意味します。値が存在しなかったことを証明するものではありません。
-- 文字列、パス、コマンド ラインは構成であり、構成されたアクションが実行されたことを証明するものではありません。
-- 該当するログのないダーティなハイブでは、古い状態が省略されたり、公開されたりする可能性があります。
+- キーの最終書き込みタイムスタンプは、個々の値ではなく**キー**に対するものです。
+- 通常、レジストリの値には独自のタイムスタンプがありません。
+- `CurrentControlSet` は、`SYSTEM\Select` によって解決される、アナリストと Windows が使う別名です。実際に保存されているキーではありません。
+- 削除されたレコードは、一部しか残っていない、古い、複数の復元元で重複している、上書きされている、といった場合があります。
+- トランザクション ログにだけあるレコードは、過去の状態や途中の状態を示します。報告では `RecoveredFrom` (どこから復元したか) を説明してください。
+- `absent_value` の結果は、照会したキーは存在するものの、解析した状態にはその値がないことを意味します。その値が一度も存在しなかったことを証明するものではありません。
+- 文字列、パス、コマンドラインは設定であり、設定された動作が実行された証拠ではありません。
+- 適用できるログがないダーティ ハイブでは、最新の状態が欠けていたり、古い状態が見えたりすることがあります。
 
 ## Juntei で解析する { #parse-with-juntei }
 
@@ -80,46 +80,46 @@ juntei parse-registry read -f SOFTWARE --raw-data -o software.jsonl -t jsonl
 
 | フィールド | 解釈 |
 |---|---|
-| `Host` | 利用可能なシステムコンテキストから派生したホスト名。 Juntei が安全に識別できない場合は空です。 |
-| `HiveType` | ハイブ カテゴリ (`SYSTEM`、`SOFTWARE`、`NTUSER.DAT` など) が検出されました。パスを解釈するために使用します。 |
-| `SourcePath` | 正確な入力ハイブ。ディレクトリ モードでホストとユーザーを組み合わせる場合は必須です。 |
-| `RecordType` | `key`、`value`、`default_value`、または `absent_value`。不在はクエリ/状態にのみ適用されます。 |
-| `KeyPath` | ハイブのルートの下のパス。 `[unknown]` は、未解決の削除された祖先をマークします。 |
-| `KeyLastWrittenUTC` | キー全体の最後の変更。どの値が変更されたのかを特定できません。 |
-| `ValueName` | 名前付きの値。デフォルト/名前のない値の場合は空です。 |
-| `ValueType` | レジストリ タイプ (`REG_SZ`、`REG_DWORD`、`REG_BINARY` など)。タイプは解釈に影響を与えます。 |
-| `ValueData` | 型を認識したレンダリング値。複数の文字列は JSON のリストに残ります。 |
-| `DataSize` | サイズは値によって記録されます。生のバイトと `Problems` と比較します。 |
-| `ValueDataRaw` | デコードが失敗した場合、または `--raw-data` が使用された場合の正確なバイト数。検証のために保存します。 |
-| `ValueU64` | JavaScript の精度を損なうことのない、DWORD/QWORD の整数表現。 |
-| `ValueFiletimeUTC` | オプションの QWORD-as-FILETIME レンダリング。キーのスキーマが FILETIME を定義している場合にのみ意味があります。 |
-| `AllocationStatus` | `allocated`、`deleted_complete`、`deleted_partial`、`residual_value_only`、または `transaction_log_recovered`。自信をコントロールします。 |
+| `Host` | 利用できるシステムの情報から求めたホスト名。Juntei が確実に特定できない場合は空です。 |
+| `HiveType` | 検出されたハイブの種類 (`SYSTEM`、`SOFTWARE`、`NTUSER.DAT` など)。パスの解釈に使います。 |
+| `SourcePath` | 入力ハイブそのもの。ディレクトリ モードで複数のホストやユーザーのハイブをまとめて読み取る場合に欠かせません。 |
+| `RecordType` | `key`、`value`、`default_value`、または `absent_value`。値がないという結果は、その照会と解析した状態についてだけ言えることです。 |
+| `KeyPath` | ハイブのルートからのパス。`[unknown]` は、削除された親キーをたどれなかった部分を示します。 |
+| `KeyLastWrittenUTC` | キー全体の最終更新日時。どの値が変更されたかはわかりません。 |
+| `ValueName` | 値の名前。既定の (名前のない) 値の場合は空です。 |
+| `ValueType` | レジストリの型 (`REG_SZ`、`REG_DWORD`、`REG_BINARY` など)。型によって解釈が変わります。 |
+| `ValueData` | 型に応じて表示した値。複数文字列の値は、JSON ではリストのままです。 |
+| `DataSize` | 値に記録されているサイズ。生のバイト列や `Problems` と比べてください。 |
+| `ValueDataRaw` | デコードに失敗した場合、または `--raw-data` を指定した場合の、正確なバイト列。検証のために保存してください。 |
+| `ValueU64` | DWORD/QWORD の数値全体。JavaScript で精度が失われない表現です。 |
+| `ValueFiletimeUTC` | QWORD を FILETIME として表示したもの (オプション)。キーのスキーマで FILETIME と決まっている場合にだけ意味があります。 |
+| `AllocationStatus` | `allocated`、`deleted_complete`、`deleted_partial`、`residual_value_only`、または `transaction_log_recovered`。信頼度を左右します。 |
 | `RecoveredFrom` | `free_cell`、`cell_slack`、`remnant_data`、`before_replay`、または `SYSTEM.LOG1#1234` などのログ エントリ。 |
-| `TransactionLogStatus` | このレコード/ハイブ コンテキストの場合は、`clean`、`replayed`、`unchanged`、または `not_applied`。 |
-| `LogsApplied` | トランザクション ログ ファイル名 Juntei が再生されました。これらをレポートに記録します。 |
-| `Problems` | 損傷、セルの欠落、型の不一致、未解決のリスト/親、またはその他の制限。 |
+| `TransactionLogStatus` | このレコードとハイブについての `clean`、`replayed`、`unchanged`、または `not_applied`。 |
+| `LogsApplied` | Juntei が再生したトランザクション ログのファイル名。報告書に記録してください。 |
+| `Problems` | 破損、欠けているセル、型の不一致、たどれないリストや親キー、その他の制約。 |
 
-## 回復状態の解釈 { #recovery-status-interpretation }
+## 復元状態の解釈 { #recovery-status-interpretation }
 
 | ステータス | 意味 |
 |---|---|
-| `deleted_complete` | 削除されたキー/値は、完全な既知のパス/データで復元されました。まだ歴史的であり、アクティブな状態ではありません。 |
-| `deleted_partial` | 一部のパス、値リスト、値、またはデータが上書きされたか、読み取り不能になりました。再利用されたセルの隙間を埋めないでください。 |
-| `residual_value_only` | 十分なキーコンテキストがなくても値は存続しました。 `KeyPath` が存在しない可能性があります。 |
-| `transaction_log_recovered` | 状態は再生前/ログ バージョンにのみ存在し、現在割り当てられている/空きレコードには存在しません。 |
+| `deleted_complete` | 削除されたキーまたは値が、既知のパスとデータをすべて保ったまま復元されました。それでも過去の状態であり、現在有効な状態ではありません。 |
+| `deleted_partial` | パス、値リスト、値、データの一部が上書きされたか、読み取れません。再利用されたセルの内容で欠けた部分を埋めないでください。 |
+| `residual_value_only` | 値は残っていますが、キーの情報が十分ではありません。`KeyPath` がない場合があります。 |
+| `transaction_log_recovered` | ログ再生前の状態またはログ内のバージョンにだけ存在し、現在の割り当て済みレコードにも空きレコードにも存在しない状態です。 |
 
 ## 調査戦略 { #investigation-strategy }
 
-1. わかっている場合は、正確なセマンティック キーから始めます。検出には正規表現/データ検索を使用します。
-2. コンテンツの前に `TransactionLogStatus`、`AllocationStatus`、`RecoveredFrom`、および `Problems` を確認してください。
-3. 文書化されたキーのスキーマに従ってデータを解釈します。 `REG_BINARY` は自己記述型ではありません。
-4. 構成を実行時の証拠 (イベント ログ、Prefetch、SRUM、サービス/タスク) と関連付けます。
-5. 新規または係争中の分野の生データを保存します。
+1. 調べるキーが決まっている場合は、そのキーを正確に指定して始めます。手がかりを探すときは、正規表現やデータの検索を使います。
+2. 内容を見る前に、`TransactionLogStatus`、`AllocationStatus`、`RecoveredFrom`、`Problems` を確認してください。
+3. データは、そのキーについて文書化されたスキーマに従って解釈します。`REG_BINARY` は、それ自体では意味がわかりません。
+4. 設定を、実行時の証拠 (イベント ログ、Prefetch、SRUM、サービスやタスク) と照合します。
+5. 新しいフィールドや解釈が分かれるフィールドについては、生データを保存してください。
 
 ## さらに詳しい情報 { #further-details }
 
-- [ys-レジストリ-パーサー](https://github.com/Yamato-Security/ys-registry-parser)
-- [マキシム・スハノフのレジストリ形式仕様](https://github.com/msuhanov/regf)
+- [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
+- [Maxim Suhanov によるレジストリ形式の仕様](https://github.com/msuhanov/regf)
 - [yarp レジストリ パーサー](https://github.com/msuhanov/yarp)
 - [libyal libregf](https://github.com/libyal/libregf)
-- [Microsoft: レジストリ値のタイプ](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-value-types)
+- [Microsoft: レジストリ値の型](https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-value-types)

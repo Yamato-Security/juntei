@@ -131,7 +131,7 @@ identitas hive; salinan di dalam direktori sementara milik pengguna tidak dapat 
 Drive sistem asli yang tercatat di SOFTWARE dipetakan ke volume sistem yang ditangkap, sehingga me-mount
 volume `C:` asli di bawah label drive bukti yang berbeda tidak membuang metadata payload.
 
-`auto-parse` juga menjalankan hunter dan menyimpan `persistence/PersistenceHunter.csv` (atau `.json`/`.jsonl`)
+`auto-parse` juga menjalankan hunter dan menyimpan `Persistence/PersistenceHunter.csv` (atau `.json`/`.jsonl`)
 di dalam direktori setiap komputer, dengan `PersistenceHunter-logs.txt` di sebelahnya. Temuannya juga masuk ke
 timeline SIEM opsional `-j <FILE>`. Analisis otomatis menggunakan `--min-severity info` untuk mempertahankan
 inventaris konfigurasi yang lengkap, termasuk entri yang cocok dengan aturan allow.

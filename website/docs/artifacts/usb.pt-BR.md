@@ -116,7 +116,7 @@ Output:
 ```bash
 juntei parse-registry usb -d evidence/ -o usb.csv
 juntei parse-registry usb -f C/Windows/System32/config/SYSTEM -t jsonl \
-  | jq 'select(.DeviceClass == "usbstor") | {Vendor, Product, Serial, LastArrival, DriveLetters, Users}'
+  | jq 'select(.DeviceClass == "usbstor") | {Vendor, Product, Serial, LastArrival, DriveLetters, User}'
 ```
 
 O resumo lista os dispositivos de armazenamento USB que chegaram por último (os mais recentes primeiro), com suas letras

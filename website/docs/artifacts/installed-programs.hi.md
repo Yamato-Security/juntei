@@ -57,7 +57,7 @@ C:\Users\<user>\NTUSER.DAT
 - **Publisher.** यह installer द्वारा दिया गया registry metadata है, सत्यापित signature
   जानकारी नहीं।
 - **Architecture.** `Wow6432Node` 64-bit Windows पर 32-bit programs रखता है (`Architecture` `x86`,
-  `Wow64` `True`); अन्य entries सिस्टम के अपने architecture की होती हैं (खाली)। किसी package का
+  `WOW64` `True`); अन्य entries सिस्टम के अपने architecture की होती हैं (खाली)। किसी package का
   architecture उसका अपना होता है (`x64`, `neutral`, …)।
 - **WSL.** `Version` distribution के `Flags` से लिया गया WSL version है (`0x8`: यह WSL 2 की
   virtual machine में चलता है)। Distribution का अपना `Version` value (`Details` में) उसके file system का

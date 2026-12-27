@@ -68,21 +68,21 @@ archivos únicos `JumpLists.json` o `JumpLists.jsonl`; la estructura de los regi
 | Grupo de campos | Campos e interpretación |
 |---|---|
 | Origen | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: el contenedor de la Jump List y sus horas del sistema de archivos. |
-| Aplicación | `AppId`, `AppIdDescription`: AppID del nombre de archivo y correspondencia con una aplicación conocida. No deduzca la identidad a partir de un hash desconocido. |
+| Aplicación | `AppId`, `AppID-Description`: AppID del nombre de archivo y correspondencia con una aplicación conocida. No deduzca la identidad a partir de un hash desconocido. |
 | Contenedor | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: estructura y versión de DestList y contexto del encabezado. |
 | Orden | `MRU`, `EntryNumber`: posición de uso más reciente e identificador hexadecimal de la entrada o del flujo. |
 | Metadatos de uso | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: ciclo de vida, uso y estado de anclaje en DestList. Interprételos según la versión. |
-| Host y ruta | `Hostname`, `MacAddress`, `Path`, `DisplayPath`: ubicación del destino y contexto de seguimiento. El host o la MAC no bastan como única base de atribución. |
+| Host y ruta | `Hostname`, `MAC-Address`, `Path`, `DisplayPath`: ubicación del destino y contexto de seguimiento. El host o la MAC no bastan como única base de atribución. |
 | Identificadores de seguimiento | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid`: correlacionan destinos movidos y el seguimiento del LNK incrustado. |
 | Notas | `Notes`: informa de flujos no vinculados, restos recuperados u otro contexto del analizador. |
-| LNK incrustado | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: interprételos como se describe en [Accesos directos LNK](lnk.md). |
+| LNK incrustado | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: interprételos como se describe en [Accesos directos LNK](lnk.md). |
 | LNK adicional | `NetworkPath`, `Name`, `IconLocation`: campos de red y de presentación del acceso directo incrustado. |
 | Validación | `Problems`: flujos ausentes, truncamiento, recuentos discrepantes o vínculos dañados. |
 
 ## Campos CSV de CustomDestinations { #customdestinations-csv-fields }
 
 La salida personalizada empieza por `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription` y `EntryName` (nombre de la categoría o `Tasks`), seguidos de todos los campos de LNK incrustado
+`AppID-Description` y `EntryName` (nombre de la categoría o `Tasks`), seguidos de todos los campos de LNK incrustado
 indicados arriba, y después `Notes`, `NetworkPath`, `Name`, `IconLocation` y `Problems`.
 
 Además, JSON/JSONL conserva el encabezado de DestList, la puntuación, la suma de comprobación y el almacén de propiedades de cada entrada,

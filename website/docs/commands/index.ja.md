@@ -1,6 +1,6 @@
 # コマンド一覧 { #command-list }
 
-個々のパーサーはソース タイプごとにグループ化されています。 `juntei --help`、`juntei <SOURCE> --help`、または `juntei <SOURCE> <ARTIFACT> --help` を実行してそれらを調べます。
+個々のパーサーは、ソースの種類ごとにグループ化されています。`juntei --help`、`juntei <SOURCE> --help`、`juntei <SOURCE> <ARTIFACT> --help` を実行すると、各パーサーを確認できます。
 
 ```bash
 juntei parse-ntfs --help
@@ -8,9 +8,9 @@ juntei parse-registry amcache --help
 juntei parse-file prefetch -d evidence/ -o prefetch.csv
 ```
 
-マルチコンピューター Windows 証拠収集の場合は、[`juntei auto-parse -d <EVIDENCE> -o <OUTPUT>`](auto-parse.md) を使用します。同じグループ化されたコマンドを呼び出し、結果とログをコンピュータおよび調査カテゴリごとに整理します。
+複数のコンピューターから収集した Windows の証拠には、[`juntei auto-parse -d <EVIDENCE> -o <OUTPUT>`](auto-parse.md) を使用します。このコマンドは同じグループ化されたコマンドを呼び出し、結果とログをコンピューターと調査カテゴリごとに整理します。
 
-[`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timeline.md) は、解析済みアーティファクトの各時刻を意味付きイベントに展開します。デフォルトでは並べ替えず、`--sort` を指定すると時系列に並べ替えて重複を統合します。`auto-parse -j` は引き続きネイティブレコードを保持します。
+解析済みのアーティファクト全体にわたるタイムラインには、[`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timeline.md) を使用します。各タイムスタンプを展開し、その意味をラベル付けします。既定では並べ替えません。`--sort` を指定すると時系列に並べ替え、重複を統合します。`auto-parse -j` は引き続き元の形式のレコードを保持します。
 
 ## [ディスクイメージ](mount.md) { #disk-images }
 
@@ -69,19 +69,19 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-registry amcache` | `Amcache.hve` | [Amcache](../artifacts/amcache.md) |
 | `parse-registry networks` | `SOFTWARE`, `SYSTEM` | [ネットワーク](../artifacts/networks.md) |
-| `parse-registry lsa-secrets` | `SECURITY` | [LSA 秘密](../artifacts/lsa-secrets.md) |
+| `parse-registry lsa-secrets` | `SECURITY` | [LSA シークレット](../artifacts/lsa-secrets.md) |
 | `parse-registry bcd` | `BCD` (および `BCD-Template`) | [ブート構成データ (BCD)](../artifacts/bcd.md) |
 | `parse-registry app-compat` | `SOFTWARE`, `NTUSER.DAT` | [アプリケーションの互換性](../artifacts/appcompat.md) |
 | `parse-registry auditpol` | `SECURITY` | [監査ポリシー](../artifacts/auditpol.md) |
-| `parse-registry office` | `NTUSER.DAT` | [Microsoft オフィス](../artifacts/office.md) |
-| `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage、RecentApps およびタスクバー ピン](../artifacts/featureusage.md) |
+| `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
+| `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage、RecentApps、タスクバーのピン留め](../artifacts/featureusage.md) |
 | `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [レジストリに残るグループポリシーの状態](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [アプリケーション履歴](../artifacts/app-history.md) |
-| `parse-registry mru` | `NTUSER.DAT` | [最近使用したリスト](../artifacts/mru.md) |
+| `parse-registry mru` | `NTUSER.DAT` | [MRU リスト](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM` (ユーザー名には `SAM`、`SOFTWARE` を使用) | [BAM および DAM](../artifacts/bam.md) |
 | `parse-registry muicache` | `UsrClass.dat` | [MuiCache](../artifacts/muicache.md) |
-| `parse-registry installed-programs` | `SOFTWARE`, `NTUSER.DAT` | [インストールされたプログラム](../artifacts/installed-programs.md) |
-| `parse-registry open-save-mru` | `NTUSER.DAT` | [ダイアログを開いて名前を付けて保存](../artifacts/opensavemru.md) |
+| `parse-registry installed-programs` | `SOFTWARE`, `NTUSER.DAT` | [インストールされているプログラム](../artifacts/installed-programs.md) |
+| `parse-registry open-save-mru` | `NTUSER.DAT` | [「開く」および「名前を付けて保存」ダイアログ](../artifacts/opensavemru.md) |
 | `parse-registry persistence` | `SOFTWARE`, `SYSTEM`, `NTUSER.DAT`, `UsrClass.dat` | [レジストリの自動起動](../artifacts/persistence.md) |
 | `parse-registry read` | 任意のプライマリ レジストリ ハイブ | [レジストリ ハイブ](../artifacts/registry.md) |
 | `parse-registry recent-docs` | `NTUSER.DAT` | [RecentDocs](../artifacts/recentdocs.md) |
@@ -91,8 +91,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry services` | `SYSTEM` | [Windows サービス](../artifacts/services.md) |
 | `parse-registry shimcache` | `SYSTEM` またはエクスポートされた AppCompatCache 値 | [ShimCache](../artifacts/shimcache.md) |
 | `parse-registry system-info` | 1 つのシステムの `SYSTEM`、`SOFTWARE`、`SAM`、`SECURITY` | [システム情報](../artifacts/system-info.md) |
-| `parse-registry taskcache` | `SOFTWARE` | [Tタスク スケジューラ キャッシュ](../artifacts/taskcache.md) |
-| `parse-registry usb` | `SYSTEM`、`SOFTWARE` および `NTUSER.DAT` を含む | [USB デバイス](../artifacts/usb.md) |
+| `parse-registry taskcache` | `SOFTWARE` | [タスク スケジューラ キャッシュ](../artifacts/taskcache.md) |
+| `parse-registry usb` | `SYSTEM` (`SOFTWARE` と `NTUSER.DAT` も使用) | [USB デバイス](../artifacts/usb.md) |
 | `parse-registry user-assist` | `NTUSER.DAT` | [UserAssist](../artifacts/userassist.md) |
 | `parse-registry shell-bags` | `UsrClass.dat`, `NTUSER.DAT` | [ShellBags](../artifacts/shellbags.md) |
 
@@ -100,19 +100,19 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | コマンド | 入力アーティファクト | 詳細ガイド |
 |---|---|---|
-| `parse-sqlite activities-cache` | `ActivitiesCache.db` (`-wal` ファイルを含む) | [Windows タイムライン](../artifacts/activities-cache.md) |
+| `parse-sqlite activities-cache` | `ActivitiesCache.db` (その `-wal` ファイルとともに) | [Windows タイムライン](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web ブラウザ](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 以降) | [Windows Search のインデックス](../artifacts/windows-search.md) |
 
 ## ソースの種類とフォーマットの変更 { #source-types-and-format-changes }
 
-グループは、Juntei が現在サポートしている形式を説明します。 `parse-registry amcache` は `Amcache.hve` を読み取ります。 SQLite Amcache インベントリ データベースのサポートを意味するものではありません。アーティファクト パーサー クレートは分離されたままであるため、別のストレージ形式のサポートを個別に追加できます。
+グループは、Juntei が現在対応している形式を表しています。`parse-registry amcache` は `Amcache.hve` を読み取りますが、SQLite 形式の Amcache インベントリ データベースに対応しているという意味ではありません。アーティファクト パーサーのクレートは分かれたままなので、別の保存形式への対応を個別に追加できます。
 
-以前のフラット パーサー名は、上記のソースとアーティファクトのパスに置き換えられました。アーティファクト名の後に既存のパーサー オプションを保持します。 `auto-parse` および既存のレジストリ サブコマンドの名前は維持されます。
+以前のフラットなパーサー名は、上記の「ソース + アーティファクト」形式のパスに置き換えられました。既存のパーサー オプションは、アーティファクト名の後にそのまま指定してください。`auto-parse` と既存のレジストリ サブコマンドの名前は変わりません。
 
 ## [Persistence Hunter](persistence-hunter.md) { #persistence-hunter }
 
-`juntei persistence-hunter` は複数のソース形式をハントするため、トップレベルの分析コマンドです。これは、`parse-registry persistence` の完全な構成インベントリを 131 チェック、許可/ブロック分類、ペイロード メタデータ、カバレッジ、およびタイムスタンプ相関で補完します。
+`juntei persistence-hunter` は複数のソース形式にまたがってハンティングを行うため、トップレベルの分析コマンドになっています。`parse-registry persistence` による設定の完全なインベントリを、131 項目のチェック、許可/ブロックの分類、ペイロードのメタデータ、カバレッジ、タイムスタンプの相関で補完します。
 
 ## [グループ ポリシー分析](gpo-analysis.md) { #group-policy-analysis }
 

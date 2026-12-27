@@ -45,7 +45,7 @@ perfis, e o hive `SOFTWARE` do sistema, que fornece o SID do usuário de um `NTU
 - **O horário da última gravação de uma chave** muda quando seu `MRUListEx` é regravado, ou seja, quando um de seus
   itens é aberto e movido para a frente. Assim, o horário da chave em que está o valor de um item
   (`ParentKeyLastWrittenUTC`) é quando o item foi aberto pela última vez **somente quando ele é o item mais recente
-  dessa chave** (`IsMostRecentInParent` verdadeiro, `MruPosition` 0). Para os demais itens, é um
+  dessa chave** (`IsMostRecentInParent` verdadeiro, `MRU-Position` 0). Para os demais itens, é um
   horário posterior, de quando um item irmão foi aberto.
 - A própria chave de um item (`KeyLastWrittenUTC`) data da mesma forma a abertura de seu filho mais recente.
 
@@ -54,14 +54,14 @@ perfis, e o hive `SOFTWARE` do sistema, que fornece o SID do usuário de um `NTU
 - **A ausência prova pouco.** O Explorer grava ShellBags quando o modo de exibição de uma pasta é salvo; uma pasta
   vista apenas brevemente, ou aberta de outra forma (uma linha de comando, um script, um programa), pode não ter nenhuma.
   Um usuário pode excluir as chaves.
-- **Uma referência NTFS é a da pasta** (`MftEntry`, `MftSequence`) no momento em que o item foi gravado.
+- **Uma referência NTFS é a da pasta** (`MFT-Entry`, `MFT-Sequence`) no momento em que o item foi gravado.
   Procure-a no `$MFT` para ver se a mesma pasta ainda existe, ou se outro arquivo reutilizou a
   entrada.
 - **As unidades removíveis** são nomeadas por sua letra de unidade. A letra é a que a unidade tinha na época;
   associe-a ao histórico de USB e de dispositivos montados para identificar o dispositivo.
 - **Os nomes vêm do item.** Uma pasta renomeada depois mantém seu nome antigo aqui. As pastas raiz e as pastas
   conhecidas são nomeadas como as ferramentas forenses costumam nomeá-las (`This PC`, `Quick Access`, `Downloads`);
-  `Guid` fornece seu identificador.
+  `GUID` fornece seu identificador.
 - **Resultados de pesquisa, bibliotecas e páginas do Painel de Controle** são modos de exibição, não pastas em disco
   (`property_view`, `control_panel_item`, `control_panel_category`).
 - **Um item que nenhum analisador conhece** mantém seus bytes em `DataRaw`, com `ItemType` `unknown` e seu
@@ -121,7 +121,7 @@ com seus usuários.
 
 ## Estratégia de investigação { #investigation-strategy }
 
-1. Liste as unidades removíveis (`volume` com o `Guid` de Unidades Removíveis), os locais de rede, as pastas
+1. Liste as unidades removíveis (`volume` com o `GUID` de Unidades Removíveis), os locais de rede, as pastas
    FTP e os dispositivos portáteis, e as pastas abaixo deles.
 2. Procure pastas de interesse: locais de preparação graváveis pelo usuário (`Temp`, `ProgramData`, `Public`),
    pastas de ferramentas e de arquivos compactados, perfis de outros usuários e pastas que não existem mais (verifique a
@@ -135,4 +135,4 @@ com seus usuários.
 - [libyal libfwsi: formato Windows Shell Item](https://github.com/libyal/libfwsi/blob/main/documentation/Windows%20Shell%20Item%20format.asciidoc)
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
-A busca do SID a partir de `ProfileList` exige um SID único e sintaticamente válido. Mapeamentos ambíguos de pastas de perfil e chaves de backup como `S-1-...bak` deixam `UserSid` desconhecido.
+A busca do SID a partir de `ProfileList` exige um SID único e sintaticamente válido. Mapeamentos ambíguos de pastas de perfil e chaves de backup como `S-1-...bak` deixam `UserSID` desconhecido.

@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | Waktu target | `TargetCreated`, `TargetModified`, `TargetAccessed`: snapshot yang dicatat di dalam LNK; petunjuk historis yang berguna, bukan metadata target saat ini. |
 | Dasar target | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: konteks target/peluncuran yang tercatat. Argumen dapat mengubah makna. |
 | Volume | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: mengidentifikasi konteks tetap/lepas pasang/jaringan dan mengorelasikan pintasan lain. |
-| Path | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: representasi path yang saling melengkapi. Tinjau perbedaan di antaranya serta path shell namespace. |
-| Perilaku peluncuran | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: cara shell meluncurkan atau mengonfigurasi target. `Args` sangat penting. |
-| Identitas NTFS | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: referensi target saat tautan dibuat; cocokkan keduanya dengan `$MFT`. |
-| Pelacakan | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking. Gunakan sebagai korelasi, bukan satu-satunya dasar atribusi. |
+| Path | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: representasi path yang saling melengkapi. Tinjau perbedaan di antaranya serta path shell namespace. |
+| Perilaku peluncuran | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: cara shell meluncurkan atau mengonfigurasi target. `Args` sangat penting. |
+| Identitas NTFS | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: referensi target saat tautan dibuat; cocokkan keduanya dengan `$MFT`. |
+| Pelacakan | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking. Gunakan sebagai korelasi, bukan satu-satunya dasar atribusi. |
 | Blok tambahan | `ExtraBlocksPresent`: daftar struktur opsional yang tersedia; menjelaskan field lain mana yang didukung. |
 | Tampilan | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: data tampilan dan data target yang variabel lingkungannya telah diekspansi. Penyerang dapat menggunakan nama/ikon yang menyesatkan. |
 | Folder shell | `KnownFolder`, `SpecialFolder`: pengenal folder shell Windows yang telah didekode. |

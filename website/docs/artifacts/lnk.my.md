@@ -73,10 +73,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | ပစ်မှတ် အချိန်များ | `TargetCreated`, `TargetModified`, `TargetAccessed`: LNK တွင် မှတ်တမ်းတင်ထားသော snapshot များ။ အသုံးဝင်သော သမိုင်းဆိုင်ရာ သဲလွန်စများဖြစ်ပြီး လက်ရှိ ပစ်မှတ် metadata မဟုတ်ပါ။ |
 | ပစ်မှတ် အခြေခံ | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: မှတ်တမ်းတင်ထားသော ပစ်မှတ်/စတင်ဖွင့်မှု အခြေအနေ။ Argument များက အဓိပ္ပာယ်ကို ပြောင်းလဲစေနိုင်သည်။ |
 | Volume | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: fixed/removable/network အခြေအနေကို ခွဲခြားပြီး အခြား ဖြတ်လမ်းများနှင့် ချိတ်ဆက်စစ်ဆေးရန်။ |
-| Path များ | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: တစ်ခုနှင့်တစ်ခု ဖြည့်စွက်ပေးသော path ဖော်ပြပုံများ။ ကွဲလွဲချက်များနှင့် shell namespace path များကို ပြန်လည်သုံးသပ်ပါ။ |
-| စတင်ဖွင့်မှု အပြုအမူ | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: shell က ပစ်မှတ်ကို စတင်ဖွင့်ပုံ သို့မဟုတ် ပြင်ဆင်ပုံ။ `Args` သည် အရေးကြီးဆုံးဖြစ်သည်။ |
-| NTFS ကိုယ်ပိုင်အမှတ်အသား | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: link ဖန်တီးချိန်က ပစ်မှတ် reference။ နှစ်ခုစလုံးကို `$MFT` နှင့် တိုက်ဆိုင်စစ်ဆေးပါ။ |
-| Tracking | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking။ ချိတ်ဆက်စစ်ဆေးရန်သာ အသုံးပြုပြီး ၎င်းတစ်ခုတည်းဖြင့် တာဝန်ရှိသူကို သတ်မှတ်ခြင်း မပြုပါနှင့်။ |
+| Path များ | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: တစ်ခုနှင့်တစ်ခု ဖြည့်စွက်ပေးသော path ဖော်ပြပုံများ။ ကွဲလွဲချက်များနှင့် shell namespace path များကို ပြန်လည်သုံးသပ်ပါ။ |
+| စတင်ဖွင့်မှု အပြုအမူ | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: shell က ပစ်မှတ်ကို စတင်ဖွင့်ပုံ သို့မဟုတ် ပြင်ဆင်ပုံ။ `Args` သည် အရေးကြီးဆုံးဖြစ်သည်။ |
+| NTFS ကိုယ်ပိုင်အမှတ်အသား | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: link ဖန်တီးချိန်က ပစ်မှတ် reference။ နှစ်ခုစလုံးကို `$MFT` နှင့် တိုက်ဆိုင်စစ်ဆေးပါ။ |
+| Tracking | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: distributed-link tracking။ ချိတ်ဆက်စစ်ဆေးရန်သာ အသုံးပြုပြီး ၎င်းတစ်ခုတည်းဖြင့် တာဝန်ရှိသူကို သတ်မှတ်ခြင်း မပြုပါနှင့်။ |
 | အပို block များ | `ExtraBlocksPresent`: ရရှိနိုင်သော optional ဖွဲ့စည်းပုံများ၏ စာရင်း။ အခြား မည်သည့် field များကို ထောက်ပံ့ထားသည်ကို ရှင်းပြသည်။ |
 | ဖော်ပြပုံ | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: ပြသမှုနှင့် environment ချဲ့ထွင်ထားသော ပစ်မှတ်ဒေတာ။ တိုက်ခိုက်သူများက လှည့်စားသော အမည်/icon များကို အသုံးပြုနိုင်သည်။ |
 | Shell ဖိုင်တွဲများ | `KnownFolder`, `SpecialFolder`: decode လုပ်ထားသော Windows shell ဖိုင်တွဲ identifier များ။ |

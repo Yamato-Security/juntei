@@ -153,7 +153,7 @@ Entry 1: ALLOW (type 0x00)
 
 ## 調查策略 { #investigation-strategy }
 
-1. 從 `ThreatName`、`Path`、`QuarantineTime`、`EntryId` 與雜湊值著手。
+1. 從 `ThreatName`、`Path`、`QuarantineTime`、`EntryID` 與雜湊值著手。
 2. 驗證 `Problems`，並比較所記錄的大小與復原出的內容。
 3. 以 SHA-256 為樞紐，查詢其他主機、EDR、沙箱與威脅情資資料。
 4. 將原始路徑／時間與 `$MFT`、USN 日誌、Prefetch、Amcache 及事件記錄交叉比對。

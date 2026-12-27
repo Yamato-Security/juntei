@@ -53,7 +53,7 @@ Colete os quatro hives com seus logs de transação. Qualquer um deles, sozinho,
 - **Os horários do Registro estão em UTC; o fuso horário serve para todo o resto.** Os horários das chaves, os FILETIMEs e a maioria
   dos horários de eventos estão em UTC. Logs de texto, alguns logs de aplicativos e datas gravadas em nomes ou cadeias de caracteres
   (como `Source OS (Updated on …)`) podem estar em horário local. `Bias` é o número de minutos do horário padrão local
-  até o UTC (`UTC = local + Bias`). `UtcOffset` e `DaylightUtcOffset` fornecem os dois deslocamentos,
+  até o UTC (`UTC = local + Bias`). `UTC-Offset` e `DaylightUTC-Offset` fornecem os dois deslocamentos,
   e `TimeZoneDescription` informa quando o horário de verão começa e termina.
 - **O fuso horário pode mudar.** `TimeZoneLastWrittenUTC` é a última gravação da chave. O Windows também
   regrava a chave por conta própria quando atualiza `ActiveTimeBias` (o deslocamento em vigor naquele momento), então um
@@ -79,9 +79,9 @@ Colete os quatro hives com seus logs de transação. Qualquer um deles, sozinho,
 - **Perfis:** `ProfileList` lista todos os usuários (e serviços) que tiveram um perfil no
   sistema, incluindo contas excluídas até que seu perfil seja removido. O Windows 10 e posteriores gravam
   `LocalProfileLoadTime` e `LocalProfileUnloadTime`: aproximadamente a última entrada e a última saída.
-- **SIDs:** as contas locais são `MachineSid-<RID>`, e as contas de domínio, `DomainSid-<RID>`.
-  `MachineSid` vem do `SAM` (ou, na falta dele, de `PolAcDmS` do `SECURITY`). Os dois devem coincidir;
-  quando não coincidem, `Problems` indica isso, como aconteceria com hives de sistemas diferentes. `DomainSid` fica vazio
+- **SIDs:** as contas locais são `MachineSID-<RID>`, e as contas de domínio, `DomainSID-<RID>`.
+  `MachineSID` vem do `SAM` (ou, na falta dele, de `PolAcDmS` do `SECURITY`). Os dois devem coincidir;
+  quando não coincidem, `Problems` indica isso, como aconteceria com hives de sistemas diferentes. `DomainSID` fica vazio
   em um grupo de trabalho.
 - **Um diretório, um sistema.** Com `-d`, os hives de um diretório são de um único sistema.
   Cópias de `RegBack` e um segundo hive do mesmo tipo (`SYSTEM.old`) geram registros próprios.
@@ -145,13 +145,13 @@ encontrou.
 
 ## Estratégia de investigação { #investigation-strategy }
 
-1. Leia primeiro o fuso horário: anote `UtcOffset`, as datas do horário de verão e se o fuso foi
+1. Leia primeiro o fuso horário: anote `UTC-Offset`, as datas do horário de verão e se o fuso foi
    alterado recentemente. Use-o para converter os logs em horário local.
 2. Anote a versão, a build e a data de instalação. Verifique `PreviousVersions` em busca de atualizações e compare
    a data de instalação com os horários mais antigos do sistema de arquivos e dos logs de eventos.
 3. Anote `LastShutdownUTC`: atividade posterior a ele sem um novo horário de desligamento sugere uma falha, uma queda
    de energia ou uma coleta ao vivo.
-4. Use `MachineSid` e `DomainSid` para distinguir contas locais de contas de domínio nos SIDs encontrados em outros lugares (BAM,
+4. Use `MachineSID` e `DomainSID` para distinguir contas locais de contas de domínio nos SIDs encontrados em outros lugares (BAM,
    `ProfileList`, logs de eventos), e os horários de carregamento e descarregamento dos perfis para as últimas entradas.
 5. Correlacione os nomes do computador e do domínio com os logs de eventos, e com `CompNameLastWrittenUTC`
    e `PrimaryDomainLastWrittenUTC` para renomeações e ingressos em domínio.

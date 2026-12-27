@@ -51,7 +51,7 @@ too: it gives each user's SID.
 
 - **Key times are list times.** `Default`, `SshHostKeys` and `Map Network Drive MRU` hold lists,
   and their key's last write is when the list last changed. That time belongs to the first item
-  (`MruPosition` 0). For the others it is only an upper bound. A `Servers\<host>`, session,
+  (`MRU-Position` 0). For the others it is only an upper bound. A `Servers\<host>`, session,
   `Network\<letter>` or share key has its own time.
 - **Saved isn't used.** A PuTTY or WinSCP session can be saved without ever connecting. PuTTY
   rewrites `Recent sessions` when a saved session is started, and adds a host key when a server is

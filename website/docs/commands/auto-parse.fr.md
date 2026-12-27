@@ -325,6 +325,9 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 │   ├── NetworkActivity/
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
+│   │   ├── IIS-Requests.csv  # when IIS logs are found
+│   │   ├── IIS-SigmaAlerts.csv  # with --sigma or --sigma-rules
+│   │   ├── IIS-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
@@ -345,6 +348,8 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 │   │   ├── UAL-SystemIdentity.csv
 │   │   └── UAL-logs.txt
 │   ├── Persistence/
+│   │   ├── PersistenceHunter.csv
+│   │   ├── PersistenceHunter-logs.txt
 │   │   ├── Registry-BCD.csv
 │   │   ├── Registry-BCD-logs.txt
 │   │   ├── Registry-Persistence.csv
@@ -423,9 +428,9 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 | `FileAndFolderOpening` | Jump Lists, raccourcis LNK, Microsoft Office, listes MRU, boîtes de dialogue Ouvrir et Enregistrer sous, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Corbeille, ShimCache, index de Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Journal USN |
-| `NetworkActivity` | Cache d'URL de CryptoAPI (téléchargements `certutil -urlcache`, CRL et réponses OCSP) ; profils réseau, interfaces, partages, proxys de ports et routes ; connexions, trafic et notifications push SRUM |
+| `NetworkActivity` | Cache d'URL de CryptoAPI (téléchargements `certutil -urlcache`, CRL et réponses OCSP) ; requêtes IIS et, avec `--sigma`, leurs alertes Sigma ; profils réseau, interfaces, partages, proxys de ports et routes ; connexions, trafic et notifications push SRUM |
 | `LateralMovement` | Connexions sortantes Bureau à distance, PuTTY et WinSCP des utilisateurs, lecteurs mappés et partages ; journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect ; caches bitmap RDP (les tuiles des écrans distants) ; journalisation des accès utilisateur (les clients des rôles d'un serveur) ; stratégies de groupe issues du `ntds.dit` et de SYSVOL d'un contrôleur de domaine |
-| `Persistence` | Configuration de démarrage (BCD), démarrages automatiques du Registre, services, TaskCache, fichiers des tâches planifiées (`Windows\System32\Tasks` et `Windows\Tasks\*.job`) |
+| `Persistence` | Résultats de Persistence Hunter, configuration de démarrage (BCD), démarrages automatiques du Registre, services, TaskCache, fichiers des tâches planifiées (`Windows\System32\Tasks` et `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Compatibilité des applications, BAM et DAM, FeatureUsage et éléments épinglés, MuiCache, Prefetch, chronologie Prefetch, activité des applications/du CPU SRUM, UserAssist, Chronologie Windows (`ActivitiesCache.db`) |
 | `Registry` | Clés et valeurs générales des ruches, y compris les enregistrements récupérés |
 | `SecurityProducts` | Historique des détections de Defender ; métadonnées de quarantaine de Defender et contenu extrait facultatif ; paramètres de sécurité (Defender, UAC, protection des identifiants, RDP, pare-feu, journalisation) |
@@ -445,21 +450,27 @@ dans `NetworkActivity`, `ProcessExecution` et `SystemInformation`, avec un fichi
 
 Les noms de fichiers CSV par défaut sont `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
+`PersistenceHunter.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
-`Registry-SecuritySettings.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv` et
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`. Les tables issues du Registre utilisent le préfixe `Registry-`, notamment
+`Registry-LsaSecrets.csv`,
+`GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` et `ActivitiesCache.csv`. Les tables issues du Registre utilisent le préfixe `Registry-`, notamment
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` et `Registry-SystemInfo.csv`.
 Les clés et valeurs générales des ruches se trouvent dans `Registry-Dump.csv`. Les tables Amcache sont
-`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`,
-Registry-Amcache-Files.csv et `Registry-Amcache-Summary.csv`. Les Jump Lists utilisent
+`FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
+et `Registry-Amcache-Summary.csv`. Les Jump Lists utilisent
 `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` et
 `JumpLists-CustomDestinations.csv`. Il n'existe pas de sous-répertoires Amcache ou Jump Lists.
 Les tables SRUM utilisent des noms de fichiers `SRUM-` directement sous leur catégorie, par exemple
 `NetworkActivity/SRUM-NetworkConnections.csv`.
+Les requêtes IIS se trouvent dans `NetworkActivity/IIS-Requests.csv`, avec `IIS-logs.txt`. Avec `--sigma` ou
+`--sigma-rules`, les correspondances avec les règles se trouvent dans `IIS-SigmaAlerts.csv` ; consultez
+[Journaux W3C d’IIS et HTTPERR](execution.md#parse-file-iis).
 Les tables de la journalisation des accès utilisateur se trouvent dans `LateralMovement`, à raison d'un fichier par
 table, par exemple `UAL-Clients.csv` et `UAL-SystemIdentity.csv`, avec `UAL-logs.txt` ; consultez
 [Journalisation des accès utilisateur (UAL)](../artifacts/ual.md#automatic-parsing).

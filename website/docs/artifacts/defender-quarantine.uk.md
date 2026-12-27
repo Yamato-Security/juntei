@@ -153,7 +153,7 @@ callback-, resource-attribute- та інші непідтримувані ACE я
 
 ## Стратегія розслідування { #investigation-strategy }
 
-1. Почніть із `ThreatName`, `Path`, `QuarantineTime`, `EntryId` і хешів.
+1. Почніть із `ThreatName`, `Path`, `QuarantineTime`, `EntryID` і хешів.
 2. Перевірте `Problems` і порівняйте записаний розмір із відновленим вмістом.
 3. Використовуйте SHA-256 як точку переходу до інших хостів, EDR, пісочниці та даних розвідки загроз.
 4. Зіставляйте початковий шлях/час із `$MFT`, журналом USN, Prefetch, Amcache і журналами подій.

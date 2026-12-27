@@ -156,7 +156,7 @@ Log मूल capture aliases को सुरक्षित रखता ह�
 
 ## जाँच की रणनीति { #investigation-strategy }
 
-1. `EXE-Info`, `AppType` और `AppID` से program की पहचान करें; `Id` को PID न समझें।
+1. `EXE-Info`, `AppType` और `AppID` से program की पहचान करें; `ID` को PID न समझें।
 2. Network rows को program, उपयोगकर्ता, profile, interface और समय अंतराल के अनुसार group करें।
 3. भेजे/प्राप्त bytes की तुलना सामान्य baselines और अन्य hosts से करें।
 4. संदिग्ध अंतरालों को Prefetch, event logs, DNS/proxy/firewall डेटा और file access से correlate करें।

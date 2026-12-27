@@ -46,7 +46,7 @@ volume के `$MFT` और `$Extend\$UsnJrnl:$J` को समय में ज
 - LSNs (log sequence numbers) records को **एक volume के log के भीतर** क्रमबद्ध करते हैं। ये clock समय नहीं हैं
   और इनकी तुलना hosts या volumes के बीच नहीं की जानी चाहिए। पुराने circular-buffer चक्रों के records
   नई गतिविधि के साथ बचे रह सकते हैं।
-- Transaction-table slot का पुनः उपयोग होता है। केवल `TransactionId` के बजाय `TransactionFirstLsn`, `TransactionId`, client
+- Transaction-table slot का पुनः उपयोग होता है। केवल `TransactionID` के बजाय `TransactionFirstLSN`, `TransactionID`, client
   पहचान और स्रोत के आधार पर समूह बनाएँ। Chains रखे गए data के बाहर की ओर इशारा कर सकती हैं।
 - File references में एक entry number **और एक sequence number** होता है। अन्यथा MFT entry का पुनः उपयोग
   असंबंधित फ़ाइलों को एक ही फ़ाइल जैसा दिखा सकता है।
@@ -100,7 +100,7 @@ JSON में `null` होते हैं। खाली arrays का अ�
 memory और काम बढ़ता है। `--raw-data` output का आकार बहुत बढ़ा सकता है। `auto-parse` में, कम memory वाली मशीन पर
 समवर्ती parser processes सीमित करने के लिए `-T` का उपयोग करें।
 
-यदि साथ वाला MFT पढ़ा नहीं जा सकता, तो Juntei चेतावनी देता है और log को paths के बिना export करता है; तब `MftSource`
+यदि साथ वाला MFT पढ़ा नहीं जा सकता, तो Juntei चेतावनी देता है और log को paths के बिना export करता है; तब `MFT-Source`
 null रहता है। यह enrichment विफलता पठनीय प्राथमिक साक्ष्य को नहीं हटाती।
 लापता या अस्पष्ट MFT मिलान भी एक चेतावनी और summary में `Logs without a matching MFT`
 count उत्पन्न करते हैं; इन्हें parse विफलताओं के रूप में नहीं गिना जाता।
@@ -181,7 +181,7 @@ file record का unnamed `$DATA` आकार उसके संभवतः 
 `Size`, `AllocatedSize`, `Attr` और `ReparseValue` शामिल होते हैं। `NameEscaped` escapes के साथ दर्शाए गए अमान्य UTF-16 की
 पहचान करता है। Reparse value एक reparse tag या extended-attribute आकार हो सकता है।
 
-Timestamp objects `Utc` और integer `Filetime` दोनों सुरक्षित रखते हैं; कोई sentinel या अमान्य value
+Timestamp objects `UTC` और integer `Filetime` दोनों सुरक्षित रखते हैं; कोई sentinel या अमान्य value
 अपना मूल integer बनाए रखते हुए null UTC प्रतिनिधित्व रख सकता है। `RedoTimes` और `UndoTimes`
 में `Created`, `Modified`, `Changed` और `Accessed` होते हैं; लापता सदस्यों के values null होते हैं।
 
@@ -208,7 +208,7 @@ value सुरक्षित रखते हैं, भले ही ना�
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

@@ -46,8 +46,8 @@ D:\$LogFile
 - LSN (log sequence number) ใช้เรียงลำดับระเบียน **ภายใน log ของวอลุ่มเดียว** ไม่ใช่เวลาตามนาฬิกา
   และต้องไม่นำไปเปรียบเทียบข้ามโฮสต์หรือข้ามวอลุ่ม ระเบียนจากรอบก่อนหน้าของ circular buffer
   อาจยังหลงเหลืออยู่ปะปนกับกิจกรรมที่ใหม่กว่า
-- ช่อง (slot) ใน transaction table ถูกนำกลับมาใช้ใหม่ ให้จัดกลุ่มด้วย `TransactionFirstLsn`, `TransactionId`, ตัวตนของ
-  client และแหล่งที่มา แทนที่จะใช้ `TransactionId` เพียงอย่างเดียว สายโซ่อาจชี้ออกไปนอกข้อมูลที่เก็บไว้
+- ช่อง (slot) ใน transaction table ถูกนำกลับมาใช้ใหม่ ให้จัดกลุ่มด้วย `TransactionFirstLSN`, `TransactionID`, ตัวตนของ
+  client และแหล่งที่มา แทนที่จะใช้ `TransactionID` เพียงอย่างเดียว สายโซ่อาจชี้ออกไปนอกข้อมูลที่เก็บไว้
 - file reference ประกอบด้วยหมายเลข entry **และหมายเลข sequence** มิฉะนั้นการนำ MFT entry กลับมาใช้ใหม่อาจ
   ทำให้ไฟล์ที่ไม่เกี่ยวข้องกันดูเหมือนเป็นไฟล์เดียวกัน
 - พาธที่ได้จาก `$MFT` อธิบาย **สถานะของ MFT ที่เก็บรวบรวมมา** ไม่ใช่พาธในอดีตที่สร้างขึ้นใหม่
@@ -100,7 +100,7 @@ log ทั้งไฟล์และระเบียนที่วิเค�
 การใช้หน่วยความจำและปริมาณงาน `--raw-data` อาจเพิ่มขนาดเอาต์พุตได้มาก ใน `auto-parse` ให้ใช้ `-T` เพื่อ
 จำกัดจำนวนโพรเซสพาร์เซอร์ที่ทำงานพร้อมกันบนเครื่องที่มีหน่วยความจำจำกัด
 
-หากอ่าน MFT ที่อยู่ข้างเคียงไม่ได้ Juntei จะแสดงคำเตือนและส่งออก log โดยไม่มีพาธ ซึ่ง `MftSource`
+หากอ่าน MFT ที่อยู่ข้างเคียงไม่ได้ Juntei จะแสดงคำเตือนและส่งออก log โดยไม่มีพาธ ซึ่ง `MFT-Source`
 จะยังคงเป็น null ความล้มเหลวในการเสริมข้อมูลนี้จะไม่ทิ้งหลักฐานหลักที่อ่านได้
 การไม่พบหรือการจับคู่ MFT ที่กำกวมจะทำให้เกิดคำเตือนและจำนวน `Logs without a matching MFT`
 ในส่วนสรุปด้วย แต่ไม่นับเป็นความล้มเหลวในการวิเคราะห์
@@ -181,7 +181,7 @@ file record ที่ถอดรหัสแล้วจะมีลำดั�
 `Size`, `AllocatedSize`, `Attr` และ `ReparseValue` `NameEscaped` ระบุ UTF-16 ที่ไม่ถูกต้อง
 ซึ่งแสดงด้วย escape ค่า reparse อาจเป็น reparse tag หรือขนาดของ extended attribute
 
-ออบเจ็กต์ timestamp เก็บทั้ง `Utc` และจำนวนเต็ม `Filetime` ไว้ ค่า sentinel หรือค่าที่ไม่ถูกต้องอาจ
+ออบเจ็กต์ timestamp เก็บทั้ง `UTC` และจำนวนเต็ม `Filetime` ไว้ ค่า sentinel หรือค่าที่ไม่ถูกต้องอาจ
 มีการแสดง UTC เป็น null ขณะที่ยังคงเก็บจำนวนเต็มต้นฉบับไว้ `RedoTimes` และ `UndoTimes`
 มี `Created`, `Modified`, `Changed` และ `Accessed` สมาชิกที่ไม่มีอยู่จะมีค่าเป็น null
 
@@ -208,7 +208,7 @@ file record ที่ถอดรหัสแล้วจะมีลำดั�
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

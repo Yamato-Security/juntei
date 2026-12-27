@@ -114,7 +114,7 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
    以及名稱看起來像憑證或匯出資料的檔案。
 3. 使用 `LastVisitedPidlMRU` 將程式與其最後使用的資料夾連結起來，並以 `CIDSizeMRU` 與
    `FirstFolder` 找出曾使用過對話方塊的程式。
-4. 將路徑與 `MftEntry` 與 `$MFT`、USN Journal、LNK 檔案、Jump Lists、
+4. 將路徑與 `MFT-Entry` 與 `$MFT`、USN Journal、LNK 檔案、Jump Lists、
    ShellBags 以及 RecentDocs 交叉比對。
 
 ## 延伸資訊 { #further-details }

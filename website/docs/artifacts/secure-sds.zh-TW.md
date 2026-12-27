@@ -110,7 +110,7 @@ JSON／JSONL 具有相同的欄位與名稱，數字以數字表示，空值為 
 2. 檢視屬於使用者帳戶（`S-1-5-21-…`）的擁有者：可疑帳戶擁有哪些檔案，
    以及哪些帳戶擁有系統目錄中的檔案。
 3. 在程式執行或載入來源的目錄上尋找寬鬆的 ACL：具有 `(F)`、`(M)` 或 `(W)` 的
-   `Everyone`、`Authenticated Users` 或 `User`，以及 NULL DACL。
+   `Everyone`、`Authenticated Users` 或 `Users`，以及 NULL DACL。
 4. 僅由單一檔案或由一組不尋常檔案使用的描述元，可能顯示在
    正常安裝程序之外建立或變更的檔案。
 5. 以 Security 事件記錄項目（4670、搭配 SACL 的 4663）及

@@ -46,8 +46,8 @@ evidence that it never happened.
 - LSNs (log sequence numbers) order records **within one volume's log**. They are not clock times
   and must not be compared across hosts or volumes. Records from older circular-buffer passes
   can survive alongside newer activity.
-- A transaction-table slot is reused. Group with `TransactionFirstLsn`, `TransactionId`, client
-  identity, and source rather than `TransactionId` alone. Chains can point outside retained data.
+- A transaction-table slot is reused. Group with `TransactionFirstLSN`, `TransactionID`, client
+  identity, and source rather than `TransactionID` alone. Chains can point outside retained data.
 - File references contain an entry number **and a sequence number**. Reuse of an MFT entry can
   otherwise make unrelated files appear to be the same file.
 - Paths supplied by `$MFT` describe the **collected MFT state**, not a reconstructed historical
@@ -100,7 +100,7 @@ One whole log and its parsed records are held in memory at a time. Resolving MFT
 memory and work. `--raw-data` can greatly increase output size. In `auto-parse`, use `-T` to
 limit concurrent parser processes on a memory-constrained machine.
 
-If an adjacent MFT cannot be read, Juntei warns and exports the log without paths; `MftSource`
+If an adjacent MFT cannot be read, Juntei warns and exports the log without paths; `MFT-Source`
 then remains null. This enrichment failure does not discard readable primary evidence.
 Missing or ambiguous MFT matches also produce a warning and a `Logs without a matching MFT`
 count in the summary; they do not count as parse failures.
@@ -181,7 +181,7 @@ Each filename object includes the file and parent references (`Raw`, `EntryNumbe
 `Size`, `AllocatedSize`, `Attr` and `ReparseValue`. `NameEscaped` identifies invalid UTF-16
 represented with escapes. A reparse value can be a reparse tag or extended-attribute size.
 
-Timestamp objects preserve both `Utc` and the integer `Filetime`; a sentinel or invalid value can
+Timestamp objects preserve both `UTC` and the integer `Filetime`; a sentinel or invalid value can
 have a null UTC representation while retaining its original integer. `RedoTimes` and `UndoTimes`
 contain `Created`, `Modified`, `Changed`, and `Accessed`; missing members' values are null.
 
@@ -208,7 +208,7 @@ For example, find all records carrying an encrypted filename on either side:
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

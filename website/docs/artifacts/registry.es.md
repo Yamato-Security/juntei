@@ -44,7 +44,7 @@ el archivo principal por sí solo aún no refleja.
 - Los registros eliminados pueden ser parciales, obsoletos, estar duplicados entre fuentes de
   recuperación o haberse sobrescrito.
 - Los registros presentes solo en los registros de transacciones muestran un estado histórico o
-  intermedio. Explique `recovered_from`.
+  intermedio. Explique `RecoveredFrom`.
 - Un resultado `absent_value` significa que la clave consultada existe pero carece de ese valor en
   el estado analizado; no prueba que el valor nunca haya existido.
 - Las cadenas, rutas y líneas de comandos son configuración, no una prueba de que la acción

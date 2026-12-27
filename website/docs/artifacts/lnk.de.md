@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | Zielzeiten | `TargetCreated`, `TargetModified`, `TargetAccessed`: in der LNK-Datei aufgezeichnete Momentaufnahmen; nützliche historische Hinweise, keine aktuellen Zielmetadaten. |
 | Zielgrundlagen | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: aufgezeichneter Ziel-/Startkontext. Argumente können die Bedeutung ändern. |
 | Volume | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: identifizieren festen/wechselbaren/Netzwerkkontext und korrelieren andere Verknüpfungen. |
-| Pfade | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: einander ergänzende Pfaddarstellungen. Prüfen Sie Abweichungen und Shell-Namespace-Pfade. |
-| Startverhalten | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: wie die Shell das Ziel startet oder konfiguriert. `Args` ist entscheidend. |
-| NTFS-Identität | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: Zielreferenz zum Zeitpunkt der Link-Erstellung; gleichen Sie beide mit `$MFT` ab. |
-| Verfolgung | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: verteilte Linkverfolgung. Zur Korrelation verwenden, nicht allein zur Zuordnung. |
+| Pfade | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: einander ergänzende Pfaddarstellungen. Prüfen Sie Abweichungen und Shell-Namespace-Pfade. |
+| Startverhalten | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: wie die Shell das Ziel startet oder konfiguriert. `Args` ist entscheidend. |
+| NTFS-Identität | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: Zielreferenz zum Zeitpunkt der Link-Erstellung; gleichen Sie beide mit `$MFT` ab. |
+| Verfolgung | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: verteilte Linkverfolgung. Zur Korrelation verwenden, nicht allein zur Zuordnung. |
 | Zusätzliche Blöcke | `ExtraBlocksPresent`: Liste der vorhandenen optionalen Strukturen; erklärt, welche anderen Felder unterstützt werden. |
 | Darstellung | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: Anzeige- und umgebungsvariablen-expandierte Zieldaten. Angreifer können irreführende Namen/Symbole verwenden. |
 | Shell-Ordner | `KnownFolder`, `SpecialFolder`: dekodierte Kennungen von Windows-Shell-Ordnern. |

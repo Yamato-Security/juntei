@@ -131,7 +131,7 @@ Identität eines Hives; eine Kopie im temporären Verzeichnis eines Benutzers ka
 Das in SOFTWARE aufgezeichnete ursprüngliche Systemlaufwerk wird dem gesicherten Systemvolume zugeordnet; wird ein ursprüngliches
 `C:`-Volume unter einem anderen Laufwerksbuchstaben der Beweise eingebunden, gehen daher keine Payload-Metadaten verloren.
 
-`auto-parse` führt den Hunter ebenfalls aus und speichert `persistence/PersistenceHunter.csv` (oder `.json`/`.jsonl`)
+`auto-parse` führt den Hunter ebenfalls aus und speichert `Persistence/PersistenceHunter.csv` (oder `.json`/`.jsonl`)
 im Verzeichnis jedes Computers, mit `PersistenceHunter-logs.txt` daneben. Seine Befunde fließen zudem in
 die optionale SIEM-Zeitleiste `-j <FILE>` ein. Die automatische Analyse verwendet `--min-severity info`, um das
 vollständige Konfigurationsinventar zu bewahren, einschließlich der Einträge, auf die Zulassungsregeln zutreffen.

@@ -47,7 +47,7 @@ Profile တိုင်းအတွက် `UsrClass.dat` နှင့် `NTUSER
 - **Key တစ်ခု၏ last-write အချိန်** သည် ၎င်း၏ `MRUListEx` ကို ပြန်ရေးသည့်အခါ ပြောင်းလဲသည်၊ ဆိုလိုသည်မှာ ၎င်း၏ item
   တစ်ခုကို ဖွင့်ပြီး ရှေ့ဆုံးသို့ ရွှေ့သည့်အခါ ဖြစ်သည်။ ထို့ကြောင့် item ၏ တန်ဖိုး ပါဝင်သော key ၏ အချိန်
   (`ParentKeyLastWrittenUTC`) သည် **၎င်းသည် ထို key ရှိ နောက်ဆုံး item ဖြစ်သည့်အခါတွင်သာ** (`IsMostRecentInParent`
-  true, `MruPosition` 0) item ကို နောက်ဆုံးဖွင့်ခဲ့သည့်အချိန် ဖြစ်သည်။ အခြား item များအတွက် ၎င်းသည် ညီအစ်ကို item
+  true, `MRU-Position` 0) item ကို နောက်ဆုံးဖွင့်ခဲ့သည့်အချိန် ဖြစ်သည်။ အခြား item များအတွက် ၎င်းသည် ညီအစ်ကို item
   တစ်ခုကို ဖွင့်ခဲ့သည့် နောက်ပိုင်းအချိန် ဖြစ်သည်။
 - Item ၏ ကိုယ်ပိုင် key (`KeyLastWrittenUTC`) သည် ၎င်း၏ နောက်ဆုံး child ကို ဖွင့်ခဲ့ချိန်ကို ထိုနည်းတူ ရက်စွဲသတ်မှတ်ပေးသည်။
 
@@ -56,14 +56,14 @@ Profile တိုင်းအတွက် `UsrClass.dat` နှင့် `NTUSER
 - **မရှိခြင်းသည် အနည်းငယ်သာ သက်သေပြသည်။** Explorer သည် ဖိုင်တွဲ၏ view ကို သိမ်းဆည်းသည့်အခါ ShellBags ကို ရေးသည်။
   ခဏတာသာ ကြည့်ခဲ့သော ဖိုင်တွဲ သို့မဟုတ် အခြားနည်းဖြင့် (command line၊ script၊ ပရိုဂရမ်) ဖွင့်ခဲ့သော ဖိုင်တွဲတွင် မရှိနိုင်ပါ။
   အသုံးပြုသူက key များကို ဖျက်နိုင်သည်။
-- **NTFS reference တစ်ခုသည် item ကို ရေးသားခဲ့ချိန်က ဖိုင်တွဲ၏ reference ဖြစ်သည်** (`MftEntry`, `MftSequence`)။
+- **NTFS reference တစ်ခုသည် item ကို ရေးသားခဲ့ချိန်က ဖိုင်တွဲ၏ reference ဖြစ်သည်** (`MFT-Entry`, `MFT-Sequence`)။
   တူညီသော ဖိုင်တွဲ ရှိနေဆဲ ဟုတ်/မဟုတ် သို့မဟုတ် အခြားဖိုင်က entry ကို ပြန်လည်အသုံးပြုခဲ့ခြင်း ရှိ/မရှိ သိရန် `$MFT` တွင်
   ရှာဖွေပါ။
 - **Removable drive များ** ကို ၎င်းတို့၏ drive letter ဖြင့် အမည်ပေးထားသည်။ Letter သည် ထိုစဉ်က drive တွင် ရှိခဲ့သော letter
   ဖြစ်သည်။ Device အတွက် USB နှင့် mount လုပ်ခဲ့သော device မှတ်တမ်းနှင့် တိုက်ဆိုင်ပါ။
 - **အမည်များသည် item မှ လာသည်။** နောက်ပိုင်းတွင် အမည်ပြောင်းခဲ့သော ဖိုင်တွဲသည် ဤနေရာတွင် ၎င်း၏ အမည်ဟောင်းကို
   ဆက်ထိန်းထားသည်။ Root နှင့် known ဖိုင်တွဲများကို forensic tool များက အများအားဖြင့် အမည်ပေးသည့်အတိုင်း (`This PC`,
-  `Quick Access`, `Downloads`) အမည်ပေးထားသည်။ `Guid` သည် ၎င်းတို့၏ identifier ကို ပေးသည်။
+  `Quick Access`, `Downloads`) အမည်ပေးထားသည်။ `GUID` သည် ၎င်းတို့၏ identifier ကို ပေးသည်။
 - **ရှာဖွေမှုရလဒ်များ၊ library များနှင့် Control Panel စာမျက်နှာများ** သည် view များဖြစ်ပြီး disk ပေါ်ရှိ ဖိုင်တွဲများ မဟုတ်ပါ
   (`property_view`, `control_panel_item`, `control_panel_category`)။
 - **မည်သည့် parser မျှ မသိသော item** သည် ၎င်း၏ byte များကို `DataRaw` တွင် `ItemType` `unknown` နှင့် `ItemClass`
@@ -124,7 +124,7 @@ Shell item များကို `parse-file lnk` ၏ shell item parser ဖြ�
 
 ## စုံစမ်းစစ်ဆေးမှု ဗျူဟာ { #investigation-strategy }
 
-1. Removable drive များ (Removable Drives `Guid` ပါသော `volume`)၊ network တည်နေရာများ၊ FTP ဖိုင်တွဲများနှင့်
+1. Removable drive များ (Removable Drives `GUID` ပါသော `volume`)၊ network တည်နေရာများ၊ FTP ဖိုင်တွဲများနှင့်
    portable device များနှင့် ၎င်းတို့အောက်ရှိ ဖိုင်တွဲများကို စာရင်းပြုစုပါ။
 2. စိတ်ဝင်စားဖွယ် ဖိုင်တွဲများကို ရှာဖွေပါ- အသုံးပြုသူ ရေးသားနိုင်သော staging နေရာများ (`Temp`, `ProgramData`,
    `Public`)၊ tool နှင့် archive ဖိုင်တွဲများ၊ အခြားအသုံးပြုသူများ၏ profile များနှင့် မရှိတော့သော ဖိုင်တွဲများ (`$MFT` ရှိ
@@ -140,4 +140,4 @@ Shell item များကို `parse-file lnk` ၏ shell item parser ဖြ�
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
 `ProfileList` မှ SID ရှာဖွေခြင်းသည် syntax အရ မှန်ကန်သော တစ်မူထူးခြားသည့် SID တစ်ခု လိုအပ်သည်။ ရှင်းလင်းမှုမရှိသော
-profile ဖိုင်တွဲ mapping များနှင့် `S-1-...bak` ကဲ့သို့သော backup key များသည် `UserSid` ကို မသိရှိသည့်အတိုင်း ထားသည်။
+profile ဖိုင်တွဲ mapping များနှင့် `S-1-...bak` ကဲ့သို့သော backup key များသည် `UserSID` ကို မသိရှိသည့်အတိုင်း ထားသည်။

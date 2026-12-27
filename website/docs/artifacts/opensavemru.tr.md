@@ -117,7 +117,7 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
    dosyaları ve belgeleri ve kimlik bilgisi veya dışa aktarma gibi adlandırılmış dosyaları arayın.
 3. Bir programı en son kullandığı klasöre bağlamak için `LastVisitedPidlMRU`, iletişim kutularını hiç
    kullanmış programlar için ise `CIDSizeMRU` ve `FirstFolder` kullanın.
-4. Yolları ve `MftEntry` değerini `$MFT`, USN Journal, LNK dosyaları, jump list'ler, ShellBags ve
+4. Yolları ve `MFT-Entry` değerini `$MFT`, USN Journal, LNK dosyaları, jump list'ler, ShellBags ve
    RecentDocs ile ilişkilendirin.
 
 ## Daha fazla ayrıntı { #further-details }

@@ -68,21 +68,21 @@ single `JumpLists.json` or `JumpLists.jsonl` files; the record structure is unch
 | Field group | Fields and interpretation |
 |---|---|
 | Source | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: the Jump List container and its file-system times. |
-| Application | `AppId`, `AppIdDescription`: file-name AppID and known application mapping. Do not infer identity from an unknown hash. |
+| Application | `AppId`, `AppID-Description`: file-name AppID and known application mapping. Do not infer identity from an unknown hash. |
 | Container | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList structure/version and header context. |
 | Ordering | `MRU`, `EntryNumber`: most-recent-use position and hexadecimal entry/stream identifier. |
 | Use metadata | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: DestList lifecycle/use/pin state. Interpret by version. |
-| Host/path | `Hostname`, `MacAddress`, `Path`, `DisplayPath`: target location and tracking context. Host/MAC is not sole attribution. |
+| Host/path | `Hostname`, `MAC-Address`, `Path`, `DisplayPath`: target location and tracking context. Host/MAC is not sole attribution. |
 | Tracking IDs | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid`: correlate moved targets and embedded LNK tracking. |
 | Notes | `Notes`: tells you about unattached streams, recovered leftovers, or other parser context. |
-| Embedded LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: interpret as described on [LNK Shortcuts](lnk.md). |
+| Embedded LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: interpret as described on [LNK Shortcuts](lnk.md). |
 | Additional LNK | `NetworkPath`, `Name`, `IconLocation`: network and presentation fields from the embedded shortcut. |
 | Validation | `Problems`: missing streams, truncation, count disagreement, or link damage. |
 
 ## CustomDestinations CSV fields
 
 Custom output starts with `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription`, and `EntryName` (category name or `Tasks`), followed by all embedded LNK fields
+`AppID-Description`, and `EntryName` (category name or `Tasks`), followed by all embedded LNK fields
 listed above, then `Notes`, `NetworkPath`, `Name`, `IconLocation`, and `Problems`.
 
 JSON/JSONL additionally preserves the DestList header, per-entry score/checksum/property store,

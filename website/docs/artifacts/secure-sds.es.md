@@ -110,7 +110,7 @@ JSON/JSONL tienen los mismos campos y nombres, con los números como números, `
 2. Fíjese en los propietarios que son cuentas de usuario (`S-1-5-21-…`): qué archivos posee una cuenta sospechosa
    y qué cuentas poseen archivos en directorios del sistema.
 3. Busque ACL permisivas en directorios desde los que se ejecutan o cargan programas: `Everyone`,
-   `Authenticated Users` o `User` con `(F)`, `(M)` o `(W)`, y DACL NULL.
+   `Authenticated Users` o `Users` con `(F)`, `(M)` o `(W)`, y DACL NULL.
 4. Un descriptor utilizado por un solo archivo, o por un conjunto inusual de archivos, puede revelar archivos que se
    crearon o modificaron fuera de una instalación normal.
 5. Corrobore los cambios de propietario y de permisos con las entradas del registro de eventos Security (4670, 4663 con una

@@ -153,7 +153,7 @@ des autres flux.
 
 ## Stratégie d'investigation { #investigation-strategy }
 
-1. Partez de `ThreatName`, `Path`, `QuarantineTime`, `EntryId` et des empreintes.
+1. Partez de `ThreatName`, `Path`, `QuarantineTime`, `EntryID` et des empreintes.
 2. Validez `Problems` et comparez la taille enregistrée avec le contenu récupéré.
 3. Pivotez sur le SHA-256 vers d'autres hôtes, l'EDR, les sandbox et les données de renseignement sur les menaces.
 4. Corrélez le chemin/l'heure d'origine avec `$MFT`, le journal USN, Prefetch, Amcache et les journaux d'événements.

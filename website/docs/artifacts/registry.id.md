@@ -36,7 +36,7 @@ dirty; log transaksi berisi kondisi yang telah di-commit yang belum tercermin pa
 - `CurrentControlSet` adalah alias analis/Windows yang di-resolve melalui `SYSTEM\Select`; ini bukan
   key yang benar-benar tersimpan.
 - Record yang terhapus dapat bersifat parsial, usang, terduplikasi di berbagai sumber pemulihan, atau tertimpa.
-- Record yang hanya ada di log transaksi menunjukkan kondisi historis/antara. Jelaskan `recovered_from`.
+- Record yang hanya ada di log transaksi menunjukkan kondisi historis/antara. Jelaskan `RecoveredFrom`.
 - Hasil `absent_value` berarti key yang di-query ada tetapi tidak memiliki nilai tersebut dalam kondisi yang diurai;
   ini tidak membuktikan bahwa nilai tersebut tidak pernah ada.
 - String, path, dan command line merupakan konfigurasi, bukan bukti bahwa tindakan yang dikonfigurasi telah dijalankan.

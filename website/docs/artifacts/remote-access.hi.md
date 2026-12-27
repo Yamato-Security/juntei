@@ -51,7 +51,7 @@ Software\Microsoft\Windows\CurrentVersion\Explorer\MountPoints2\##server#share
 
 - **Key times list times हैं।** `Default`, `SshHostKeys` और `Map Network Drive MRU` lists रखते हैं,
   और उनकी key का last write वह समय है जब list अंतिम बार बदली। वह समय पहले item
-  (`MruPosition` 0) का है। अन्य के लिए यह केवल ऊपरी सीमा है। `Servers\<host>`, session,
+  (`MRU-Position` 0) का है। अन्य के लिए यह केवल ऊपरी सीमा है। `Servers\<host>`, session,
   `Network\<letter>` या share key का अपना समय होता है।
 - **सहेजा गया उपयोग किया गया नहीं है।** PuTTY या WinSCP session बिना कभी connect किए सहेजा जा सकता है। PuTTY
   सहेजा गया session शुरू होने पर `Recent sessions` फिर से लिखता है, और किसी server तक पहली बार पहुँचने पर

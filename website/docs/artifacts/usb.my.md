@@ -119,7 +119,7 @@ Output:
 ```bash
 juntei parse-registry usb -d evidence/ -o usb.csv
 juntei parse-registry usb -f C/Windows/System32/config/SYSTEM -t jsonl \
-  | jq 'select(.DeviceClass == "usbstor") | {Vendor, Product, Serial, LastArrival, DriveLetters, Users}'
+  | jq 'select(.DeviceClass == "usbstor") | {Vendor, Product, Serial, LastArrival, DriveLetters, User}'
 ```
 
 အနှစ်ချုပ်သည် နောက်ဆုံး ချိတ်ဆက်ခဲ့သော USB storage device များကို (အသစ်ဆုံးကို ပထမ) ၎င်းတို့၏ drive letter များနှင့်အတူ

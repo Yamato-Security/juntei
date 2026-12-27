@@ -57,7 +57,7 @@ in UTC umzurechnen.
 - **Nur erste und letzte Verbindung.** Jedes Profil hat genau eine erste und eine letzte Verbindung, nicht jede
   Verbindung. Der letzte Schreibzugriff auf den Profilschlüssel entspricht meist der letzten Verbindung.
 - **Namen wiederholen sich.** Windows benennt nicht verwaltete kabelgebundene Netzwerke „Network“, „Network 2“ usw.
-  WLAN-SSIDs sind nicht eindeutig. Verwenden Sie `GatewayMac` und `DnsSuffix`, um Netzwerke zu unterscheiden, und
+  WLAN-SSIDs sind nicht eindeutig. Verwenden Sie `GatewayMAC` und `DNS-Suffix`, um Netzwerke zu unterscheiden, und
   korrelieren Sie diese mit DHCP-Protokollen und dem Asset-Inventar. Eine Gateway-MAC ist nicht zwangsläufig die BSSID eines WLAN-Access-Points und belegt allein keinen physischen Standort.
 - **Freigaben, Proxys und Routen** sind Konfiguration: Eine Freigabe oder ein Portproxy kann eingerichtet und
   nie verwendet worden sein. Die einzelnen Werte haben keinen eigenen Zeitstempel; der letzte Schreibzugriff auf den Schlüssel gibt an, wann sich einer von ihnen
@@ -124,7 +124,7 @@ persistente Route auf.
 
 1. Sortieren Sie die Profile nach `LastConnectedUTC` und prüfen Sie die Netzwerke im zeitlichen Umfeld des Vorfalls: unbekannte
    WLANs, mobile Hotspots, VPNs.
-2. Verwenden Sie `GatewayMac` und `DnsSuffix`, um gleichnamige Netzwerke zu unterscheiden und ein
+2. Verwenden Sie `GatewayMAC` und `DNS-Suffix`, um gleichnamige Netzwerke zu unterscheiden und ein
    Netzwerk über mehrere Hosts hinweg zuzuordnen.
 3. Prüfen Sie jeden Portproxy und jede Freigabe. Ein Portproxy auf Port 3389 oder 445 eines internen Hosts oder eine Freigabe
    eines Staging-Ordners (`C:\ProgramData`, `C:\Users\Public`) ist ein Ansatzpunkt. Korrelieren Sie mit den Ereignisprotokollen

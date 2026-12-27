@@ -36,7 +36,7 @@ sujo (dirty); os logs de transação contêm estado confirmado que o arquivo pri
 - `CurrentControlSet` é um alias do analista/do Windows resolvido por meio de `SYSTEM\Select`; não é uma
   chave armazenada literalmente.
 - Registros excluídos podem estar parciais, desatualizados, duplicados entre fontes de recuperação ou sobrescritos.
-- Registros existentes apenas nos logs de transação mostram um estado histórico/intermediário. Explique `recovered_from`.
+- Registros existentes apenas nos logs de transação mostram um estado histórico/intermediário. Explique `RecoveredFrom`.
 - Um resultado `absent_value` significa que a chave consultada existe, mas não tem esse valor no estado analisado;
   isso não prova que o valor nunca existiu.
 - Cadeias de caracteres, caminhos e linhas de comando são configuração, não prova de que a ação configurada foi executada.

@@ -45,7 +45,7 @@ perfil, y el hive `SOFTWARE` del sistema, que proporciona el SID del usuario de 
 - **La hora de última escritura de una clave** cambia cuando se reescribe su `MRUListEx`, es decir, cuando se abre uno de sus
   elementos y pasa a la primera posición. Por tanto, la hora de la clave en la que está el valor de un elemento
   (`ParentKeyLastWrittenUTC`) es la de la última apertura del elemento **solo cuando es el elemento más reciente
-  de esa clave** (`IsMostRecentInParent` verdadero, `MruPosition` 0). Para los demás elementos, es una
+  de esa clave** (`IsMostRecentInParent` verdadero, `MRU-Position` 0). Para los demás elementos, es una
   hora posterior, en la que se abrió un elemento hermano.
 - La clave propia de un elemento (`KeyLastWrittenUTC`) fecha de la misma forma la apertura de su elemento secundario más
   reciente.
@@ -55,14 +55,14 @@ perfil, y el hive `SOFTWARE` del sistema, que proporciona el SID del usuario de 
 - **La ausencia demuestra poco.** El Explorador escribe los ShellBags cuando se guarda la vista de una carpeta; una carpeta
   vista solo brevemente, o abierta de otro modo (una línea de comandos, un script, un programa), puede no tener ninguno.
   Un usuario puede eliminar las claves.
-- **Una referencia NTFS es la de la carpeta** (`MftEntry`, `MftSequence`) cuando se escribió el elemento.
+- **Una referencia NTFS es la de la carpeta** (`MFT-Entry`, `MFT-Sequence`) cuando se escribió el elemento.
   Búsquela en la `$MFT` para ver si la misma carpeta sigue existiendo o si otro archivo reutilizó la
   entrada.
 - **Las unidades extraíbles** se nombran por su letra de unidad. La letra es la que tenía la unidad en ese momento;
   hágala coincidir con el historial de dispositivos USB y de dispositivos montados para identificar el dispositivo.
 - **Los nombres proceden del elemento.** Una carpeta renombrada después conserva aquí su nombre antiguo. Las carpetas raíz y las carpetas
   conocidas se nombran como suelen nombrarlas las herramientas forenses (`This PC`, `Quick Access`, `Downloads`);
-  `Guid` proporciona su identificador.
+  `GUID` proporciona su identificador.
 - **Los resultados de búsqueda, las bibliotecas y las páginas del Panel de control** son vistas, no carpetas en disco
   (`property_view`, `control_panel_item`, `control_panel_category`).
 - **Un elemento que ningún analizador conoce** conserva sus bytes en `DataRaw`, con `ItemType` `unknown` y su
@@ -122,7 +122,7 @@ con sus usuarios.
 
 ## Estrategia de investigación { #investigation-strategy }
 
-1. Enumere las unidades extraíbles (`volume` con el `Guid` de Unidades extraíbles), las ubicaciones de red, las carpetas
+1. Enumere las unidades extraíbles (`volume` con el `GUID` de Unidades extraíbles), las ubicaciones de red, las carpetas
    FTP y los dispositivos portátiles, y las carpetas situadas bajo ellos.
 2. Busque carpetas de interés: ubicaciones de preparación con permisos de escritura para el usuario (`Temp`, `ProgramData`, `Public`),
    carpetas de herramientas y de archivos comprimidos, perfiles de otros usuarios y carpetas que ya no existen (compruebe la
@@ -136,4 +136,4 @@ con sus usuarios.
 - [libyal libfwsi: formato Windows Shell Item](https://github.com/libyal/libfwsi/blob/main/documentation/Windows%20Shell%20Item%20format.asciidoc)
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
-La búsqueda del SID en `ProfileList` requiere un único SID sintácticamente válido. Las correspondencias ambiguas de carpetas de perfil y las claves de copia de seguridad como `S-1-...bak` dejan `UserSid` como desconocido.
+La búsqueda del SID en `ProfileList` requiere un único SID sintácticamente válido. Las correspondencias ambiguas de carpetas de perfil y las claves de copia de seguridad como `S-1-...bak` dejan `UserSID` como desconocido.

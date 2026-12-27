@@ -74,21 +74,21 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | Field အုပ်စု | Field များနှင့် အဓိပ္ပာယ်ဖော်ပုံ |
 |---|---|
 | Source | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: Jump List container နှင့် ၎င်း၏ ဖိုင်စနစ် အချိန်များ။ |
-| အပလီကေးရှင်း | `AppId`, `AppIdDescription`: ဖိုင်အမည်ရှိ AppID နှင့် သိရှိထားသော အပလီကေးရှင်း mapping။ မသိသော hash မှ ကိုယ်ပိုင်အမှတ်အသားကို ကောက်ချက်မချပါနှင့်။ |
+| အပလီကေးရှင်း | `AppId`, `AppID-Description`: ဖိုင်အမည်ရှိ AppID နှင့် သိရှိထားသော အပလီကေးရှင်း mapping။ မသိသော hash မှ ကိုယ်ပိုင်အမှတ်အသားကို ကောက်ချက်မချပါနှင့်။ |
 | Container | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList ဖွဲ့စည်းပုံ/ဗားရှင်းနှင့် header အခြေအနေ။ |
 | အစီအစဉ် | `MRU`, `EntryNumber`: နောက်ဆုံးအသုံးပြုမှု နေရာနှင့် hexadecimal entry/stream identifier။ |
 | အသုံးပြုမှု metadata | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: DestList ၏ သက်တမ်း/အသုံးပြုမှု/ပင်ထိုးမှု အခြေအနေ။ ဗားရှင်းအလိုက် အဓိပ္ပာယ်ဖော်ပါ။ |
-| Host/path | `Hostname`, `MacAddress`, `Path`, `DisplayPath`: ပစ်မှတ် တည်နေရာနှင့် tracking အခြေအနေ။ Host/MAC သည် တာဝန်ရှိသူ သတ်မှတ်ရန် တစ်ခုတည်းသော အချက် မဟုတ်ပါ။ |
+| Host/path | `Hostname`, `MAC-Address`, `Path`, `DisplayPath`: ပစ်မှတ် တည်နေရာနှင့် tracking အခြေအနေ။ Host/MAC သည် တာဝန်ရှိသူ သတ်မှတ်ရန် တစ်ခုတည်းသော အချက် မဟုတ်ပါ။ |
 | Tracking ID များ | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid`: ရွှေ့ပြောင်းထားသော ပစ်မှတ်များနှင့် ထည့်သွင်းထားသော LNK tracking ကို ချိတ်ဆက်စစ်ဆေးရန်။ |
 | မှတ်ချက်များ | `Notes`: မချိတ်ဆက်ထားသော stream များ၊ ပြန်လည်ရယူထားသော ကျန်ရှိနေသည့်အရာများ သို့မဟုတ် အခြား parser အခြေအနေကို ဖော်ပြသည်။ |
-| ထည့်သွင်းထားသော LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: [LNK ဖြတ်လမ်းများ](lnk.md) တွင် ဖော်ပြထားသည့်အတိုင်း အဓိပ္ပာယ်ဖော်ပါ။ |
+| ထည့်သွင်းထားသော LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: [LNK ဖြတ်လမ်းများ](lnk.md) တွင် ဖော်ပြထားသည့်အတိုင်း အဓိပ္ပာယ်ဖော်ပါ။ |
 | အပို LNK | `NetworkPath`, `Name`, `IconLocation`: ထည့်သွင်းထားသော ဖြတ်လမ်းမှ network နှင့် ဖော်ပြပုံ field များ။ |
 | မှန်ကန်မှု စစ်ဆေးခြင်း | `Problems`: ပျောက်နေသော stream များ၊ ဖြတ်တောက်ခံရမှု၊ အရေအတွက် ကွဲလွဲမှု သို့မဟုတ် link ပျက်စီးမှု။ |
 
 ## CustomDestinations CSV field များ { #customdestinations-csv-fields }
 
 Custom output သည် `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription` နှင့် `EntryName` (category အမည် သို့မဟုတ် `Tasks`) ဖြင့် စတင်ပြီး အထက်တွင် ဖော်ပြထားသော
+`AppID-Description` နှင့် `EntryName` (category အမည် သို့မဟုတ် `Tasks`) ဖြင့် စတင်ပြီး အထက်တွင် ဖော်ပြထားသော
 ထည့်သွင်းထားသည့် LNK field အားလုံး၊ ထို့နောက် `Notes`, `NetworkPath`, `Name`, `IconLocation` နှင့် `Problems`
 တို့ ဆက်လက်ပါဝင်သည်။
 

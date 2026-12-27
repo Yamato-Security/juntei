@@ -45,7 +45,7 @@ Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
 - **เวลาเขียนล่าสุดของคีย์** จะเปลี่ยนเมื่อ `MRUListEx` ของคีย์ถูกเขียนใหม่ คือเมื่อ item หนึ่งใน
   คีย์นั้นถูกเปิดและย้ายไปไว้ด้านหน้า ดังนั้นเวลาของคีย์ที่ค่าของ item อยู่
   (`ParentKeyLastWrittenUTC`) คือเวลาที่ item นั้นถูกเปิดครั้งล่าสุด **เฉพาะเมื่อเป็น item ล่าสุด
-  ในคีย์นั้นเท่านั้น** (`IsMostRecentInParent` เป็น true, `MruPosition` 0) สำหรับ item อื่น ๆ จะเป็น
+  ในคีย์นั้นเท่านั้น** (`IsMostRecentInParent` เป็น true, `MRU-Position` 0) สำหรับ item อื่น ๆ จะเป็น
   เวลาที่ช้ากว่า คือเวลาที่ item พี่น้อง (sibling) ถูกเปิด
 - คีย์ของ item เอง (`KeyLastWrittenUTC`) ระบุวันที่การเปิด child ล่าสุดของ item นั้นด้วยวิธีเดียวกัน
 
@@ -54,13 +54,13 @@ Software\Microsoft\Windows\Shell\BagMRU         (desktop and network items)
 - **การไม่มีอยู่พิสูจน์ได้น้อย** Explorer เขียน ShellBags เมื่อมุมมองของโฟลเดอร์ถูกบันทึก โฟลเดอร์ที่
   ถูกดูเพียงชั่วครู่ หรือถูกเปิดด้วยวิธีอื่น (บรรทัดคำสั่ง สคริปต์ โปรแกรม) อาจไม่มี ShellBag เลย
   ผู้ใช้อาจลบคีย์เหล่านี้ได้
-- **NTFS reference เป็นของโฟลเดอร์** (`MftEntry`, `MftSequence`) ณ ตอนที่ item ถูกเขียน
+- **NTFS reference เป็นของโฟลเดอร์** (`MFT-Entry`, `MFT-Sequence`) ณ ตอนที่ item ถูกเขียน
   ให้ค้นหาใน `$MFT` เพื่อดูว่าโฟลเดอร์เดิมยังคงอยู่ หรือไฟล์อื่นนำ entry นั้นกลับมาใช้ใหม่
 - **ไดรฟ์แบบถอดได้** ถูกตั้งชื่อตามอักษรไดรฟ์ อักษรนั้นคืออักษรที่ไดรฟ์มีอยู่ในตอนนั้น
   ให้จับคู่กับประวัติ USB และ mounted device เพื่อระบุอุปกรณ์
 - **ชื่อมาจาก item** โฟลเดอร์ที่ถูกเปลี่ยนชื่อภายหลังจะยังคงชื่อเดิมไว้ที่นี่ โฟลเดอร์ root และ known
   folder ถูกตั้งชื่อตามที่เครื่องมือนิติวิทยาศาสตร์ดิจิทัลทั่วไปใช้ (`This PC`, `Quick Access`, `Downloads`)
-  `Guid` ให้ตัวระบุของโฟลเดอร์เหล่านั้น
+  `GUID` ให้ตัวระบุของโฟลเดอร์เหล่านั้น
 - **ผลการค้นหา ไลบรารี และหน้า Control Panel** เป็นมุมมอง ไม่ใช่โฟลเดอร์บนดิสก์
   (`property_view`, `control_panel_item`, `control_panel_category`)
 - **item ที่ไม่มีพาร์เซอร์ใดรู้จัก** จะเก็บไบต์ไว้ใน `DataRaw` โดยมี `ItemType` เป็น `unknown` และ
@@ -120,7 +120,7 @@ shell item ถูกถอดรหัสด้วย ys-lnk-parser ซึ่ง
 
 ## กลยุทธ์การตรวจสอบ { #investigation-strategy }
 
-1. แสดงรายการไดรฟ์แบบถอดได้ (`volume` ที่มี `Guid` ของ Removable Drives) ตำแหน่งเครือข่าย โฟลเดอร์ FTP
+1. แสดงรายการไดรฟ์แบบถอดได้ (`volume` ที่มี `GUID` ของ Removable Drives) ตำแหน่งเครือข่าย โฟลเดอร์ FTP
    และอุปกรณ์พกพา รวมถึงโฟลเดอร์ที่อยู่ภายใต้สิ่งเหล่านั้น
 2. มองหาโฟลเดอร์ที่น่าสนใจ: ตำแหน่งพักไฟล์ที่ผู้ใช้เขียนได้ (`Temp`, `ProgramData`, `Public`)
    โฟลเดอร์เครื่องมือและไฟล์บีบอัด โปรไฟล์ของผู้ใช้อื่น และโฟลเดอร์ที่ไม่มีอยู่แล้ว (ตรวจสอบ
@@ -134,4 +134,4 @@ shell item ถูกถอดรหัสด้วย ys-lnk-parser ซึ่ง
 - [libyal libfwsi: รูปแบบ Windows Shell Item](https://github.com/libyal/libfwsi/blob/main/documentation/Windows%20Shell%20Item%20format.asciidoc)
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
-การค้นหา SID จาก `ProfileList` ต้องมี SID ที่ไม่ซ้ำกันและถูกต้องตามไวยากรณ์เพียงหนึ่งค่า การจับคู่โฟลเดอร์โปรไฟล์ที่กำกวมและคีย์สำรอง เช่น `S-1-...bak` จะทำให้ `UserSid` เป็นค่าที่ไม่ทราบ
+การค้นหา SID จาก `ProfileList` ต้องมี SID ที่ไม่ซ้ำกันและถูกต้องตามไวยากรณ์เพียงหนึ่งค่า การจับคู่โฟลเดอร์โปรไฟล์ที่กำกวมและคีย์สำรอง เช่น `S-1-...bak` จะทำให้ `UserSID` เป็นค่าที่ไม่ทราบ

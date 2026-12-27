@@ -45,7 +45,7 @@ number है, जहाँ फ़ोल्डर की view settings होत
 - **किसी key का last-write समय** तब बदलता है जब उसका `MRUListEx` फिर से लिखा जाता है, यानी जब उसके किसी
   item को खोला जाता है और आगे ले जाया जाता है। इसलिए उस key का समय जिसमें किसी item की value है
   (`ParentKeyLastWrittenUTC`) वह समय है जब item अंतिम बार खोला गया था **केवल तब जब वह उस key का सबसे हाल का
-  item हो** (`IsMostRecentInParent` true, `MruPosition` 0)। अन्य items के लिए यह बाद का
+  item हो** (`IsMostRecentInParent` true, `MRU-Position` 0)। अन्य items के लिए यह बाद का
   समय है, जब किसी sibling को खोला गया।
 - किसी item की अपनी key (`KeyLastWrittenUTC`) उसी तरह उसके सबसे हाल के child के खुलने का समय
   बताती है।
@@ -55,14 +55,14 @@ number है, जहाँ फ़ोल्डर की view settings होत
 - **अनुपस्थिति बहुत कम सिद्ध करती है।** Explorer ShellBags तब लिखता है जब किसी फ़ोल्डर का view सहेजा जाता है; थोड़ी देर के लिए
   देखा गया, या किसी अन्य तरीके से (command line, script, प्रोग्राम) खोला गया फ़ोल्डर, शायद कोई ShellBag न रखे।
   उपयोगकर्ता keys हटा सकता है।
-- **NTFS reference फ़ोल्डर का होता है** (`MftEntry`, `MftSequence`) जब item लिखा गया था।
+- **NTFS reference फ़ोल्डर का होता है** (`MFT-Entry`, `MFT-Sequence`) जब item लिखा गया था।
   यह देखने के लिए कि वही फ़ोल्डर अभी भी मौजूद है या किसी अन्य फ़ाइल ने entry फिर से उपयोग की, इसे `$MFT` में
   खोजें।
 - **Removable drives** को उनके drive letter से नाम दिया जाता है। Letter वह है जो drive के पास उस समय था;
   device के लिए इसका मिलान USB और mounted-device history से करें।
 - **नाम item से आते हैं।** बाद में rename किया गया फ़ोल्डर यहाँ अपना पुराना नाम रखता है। Root और known
   folders को वैसे नाम दिए जाते हैं जैसे forensic टूल आमतौर पर देते हैं (`This PC`, `Quick Access`, `Downloads`);
-  `Guid` उनका identifier देता है।
+  `GUID` उनका identifier देता है।
 - **Search results, libraries और Control Panel pages** views हैं, disk पर फ़ोल्डर नहीं
   (`property_view`, `control_panel_item`, `control_panel_category`)।
 - **ऐसा item जिसे कोई parser नहीं जानता** अपने bytes `DataRaw` में रखता है, `ItemType` `unknown` और उसकी
@@ -122,7 +122,7 @@ Summary सबसे हाल में खोले गए फ़ोल्ड�
 
 ## जाँच की रणनीति { #investigation-strategy }
 
-1. Removable drives (Removable Drives `Guid` वाला `volume`), network locations, FTP
+1. Removable drives (Removable Drives `GUID` वाला `volume`), network locations, FTP
    folders और portable devices, और उनके अंतर्गत के फ़ोल्डर सूचीबद्ध करें।
 2. रुचि के फ़ोल्डर खोजें: उपयोगकर्ता द्वारा लिखने योग्य staging स्थान (`Temp`, `ProgramData`, `Public`),
    टूल और archive फ़ोल्डर, अन्य उपयोगकर्ताओं की profiles, और ऐसे फ़ोल्डर जो अब मौजूद नहीं हैं (`$MFT` में
@@ -136,4 +136,4 @@ Summary सबसे हाल में खोले गए फ़ोल्ड�
 - [libyal libfwsi: Windows Shell Item format](https://github.com/libyal/libfwsi/blob/main/documentation/Windows%20Shell%20Item%20format.asciidoc)
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
-`ProfileList` से SID lookup के लिए एक अद्वितीय, syntactically मान्य SID आवश्यक है। अस्पष्ट profile-folder mappings और `S-1-...bak` जैसी backup keys `UserSid` को अज्ञात छोड़ देती हैं।
+`ProfileList` से SID lookup के लिए एक अद्वितीय, syntactically मान्य SID आवश्यक है। अस्पष्ट profile-folder mappings और `S-1-...bak` जैसी backup keys `UserSID` को अज्ञात छोड़ देती हैं।

@@ -114,7 +114,7 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
    และไฟล์ที่มีชื่อคล้ายข้อมูลรับรอง (credential) หรือไฟล์ส่งออก
 3. ใช้ `LastVisitedPidlMRU` เพื่อเชื่อมโยงโปรแกรมกับโฟลเดอร์ที่ใช้ล่าสุด และใช้ `CIDSizeMRU` และ
    `FirstFolder` สำหรับโปรแกรมที่เคยใช้กล่องโต้ตอบเลย
-4. เชื่อมโยงพาธและ `MftEntry` กับ `$MFT`, USN Journal, ไฟล์ LNK, Jump Lists,
+4. เชื่อมโยงพาธและ `MFT-Entry` กับ `$MFT`, USN Journal, ไฟล์ LNK, Jump Lists,
    ShellBags และ RecentDocs
 
 ## รายละเอียดเพิ่มเติม { #further-details }

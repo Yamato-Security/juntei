@@ -58,7 +58,7 @@ bilgileri verir.
 - **Kayıt defteri zamanları UTC'dir; saat dilimi geri kalan her şey içindir.** Anahtar zamanları,
   FILETIME'lar ve çoğu olay zamanı UTC'dir. Metin günlükleri, bazı uygulama günlükleri ve adlara veya
   dizelere yazılmış tarihler (`Source OS (Updated on …)` gibi) yerel olabilir. `Bias`, yerel standart
-  saatten UTC'ye olan dakika farkıdır (`UTC = local + Bias`). `UtcOffset` ve `DaylightUtcOffset` iki
+  saatten UTC'ye olan dakika farkıdır (`UTC = local + Bias`). `UTC-Offset` ve `DaylightUTC-Offset` iki
   ofseti verir; `TimeZoneDescription` ise yaz saatinin ne zaman başlayıp bittiğini söyler.
 - **Saat dilimi değişebilir.** `TimeZoneLastWrittenUTC`, anahtarın son yazılma zamanıdır. Windows,
   `ActiveTimeBias` değerini (o anda geçerli olan ofset) güncellediğinde anahtarı kendiliğinden de
@@ -87,10 +87,10 @@ bilgileri verir.
   hesaplar da profilleri kaldırılana kadar buna dahildir. Windows 10 ve sonrası
   `LocalProfileLoadTime` ve `LocalProfileUnloadTime` değerlerini yazar: yaklaşık son oturum açma ve
   oturum kapatma.
-- **SID'ler:** yerel hesaplar `MachineSid-<RID>`, etki alanı hesapları `DomainSid-<RID>` biçimindedir.
-  `MachineSid`, `SAM` kovanından gelir (yoksa `SECURITY` kovanının `PolAcDmS` değerinden). İkisinin
+- **SID'ler:** yerel hesaplar `MachineSID-<RID>`, etki alanı hesapları `DomainSID-<RID>` biçimindedir.
+  `MachineSID`, `SAM` kovanından gelir (yoksa `SECURITY` kovanının `PolAcDmS` değerinden). İkisinin
   eşleşmesi gerekir; eşleşmediklerinde, farklı sistemlerin kovanlarında olacağı gibi, `Problems` bunu
-  belirtir. Bir çalışma grubunda `DomainSid` boştur.
+  belirtir. Bir çalışma grubunda `DomainSID` boştur.
 - **Bir dizin, bir sistem.** `-d` ile bir dizindeki kovanlar tek bir sisteme aittir. `RegBack`
   kopyaları ve aynı türden ikinci bir kovan (`SYSTEM.old`) kendi kayıtlarını oluşturur. `-f` ile
   verilen kovanlar tek bir sisteme aittir ve diğerleri onların yanında aranır.
@@ -152,14 +152,14 @@ sistemleri listelerken her sistemin saat dilimini yazdırır.
 
 ## İnceleme stratejisi { #investigation-strategy }
 
-1. Önce saat dilimini okuyun: `UtcOffset` değerini, yaz saati tarihlerini ve saat diliminin yakın
+1. Önce saat dilimini okuyun: `UTC-Offset` değerini, yaz saati tarihlerini ve saat diliminin yakın
    zamanda değiştirilip değiştirilmediğini not edin. Yerel saatli günlükleri bununla dönüştürün.
 2. Sürümü, derlemeyi ve kurulum tarihini not edin. Yükseltmeler için `PreviousVersions` değerini
    denetleyin ve kurulum tarihini en eski dosya sistemi ve olay günlüğü zamanlarıyla karşılaştırın.
 3. `LastShutdownUTC` değerini not edin: ondan sonra yeni bir kapatma zamanı olmadan gerçekleşen
    etkinlik bir çökmeye, güç kaybına veya canlı toplamaya işaret eder.
 4. Başka yerlerdeki SID'lerde (BAM, `ProfileList`, olay günlükleri) yerel hesapları etki alanı
-   hesaplarından ayırmak için `MachineSid` ve `DomainSid` değerlerini, son oturum açmalar için ise
+   hesaplarından ayırmak için `MachineSID` ve `DomainSID` değerlerini, son oturum açmalar için ise
    profillerin yükleme ve kaldırma zamanlarını kullanın.
 5. Yeniden adlandırmalar ve etki alanına katılmalar için bilgisayar ve etki alanı adlarını olay
    günlükleriyle ve `CompNameLastWrittenUTC` ve `PrimaryDomainLastWrittenUTC` ile ilişkilendirin.

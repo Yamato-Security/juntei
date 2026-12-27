@@ -47,7 +47,7 @@ sistemin `SOFTWARE` kovanını toplayın.
   bu durumda `FirstUsedUTC` boştur ve `KeyLastWrittenUTC` yalnızca son ayar değişikliğidir. `-accepteula`
   ile ya da başka bir kullanıcı olarak çalıştırılan bir araç (PsExec'in uzak tarafı SYSTEM olarak çalışır),
   o kullanıcının anahtarına yazar.
-- **Zamanlar değil, konumlar.** Liste girdileri sıralıdır (`MruPosition` 0 en sonuncusudur), ancak yalnızca
+- **Zamanlar değil, konumlar.** Liste girdileri sıralıdır (`MRU-Position` 0 en sonuncusudur), ancak yalnızca
   liste anahtarının son yazılması en son girdiyi tarihlendirir. Daha eski girdiler daha önce, bilinmeyen bir
   zamanda kullanılmıştır.
 - **Yazılan adlar.** WinRAR'ın `ArcName` değeri, arşiv oluşturulurken yazılan arşiv adıdır: çoğunlukla

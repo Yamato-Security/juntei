@@ -36,7 +36,7 @@ dirty; transaction logs contain committed state that the primary file alone does
 - `CurrentControlSet` is an analyst/Windows alias resolved through `SYSTEM\Select`; it is not a
   literal stored key.
 - Deleted records can be partial, stale, duplicated across recovery sources, or overwritten.
-- Transaction-log-only records show historical/intermediate state. Explain `recovered_from`.
+- Transaction-log-only records show historical/intermediate state. Explain `RecoveredFrom`.
 - An `absent_value` result means the queried key exists but lacks that value in the parsed state;
   it does not prove the value never existed.
 - Strings, paths, and command lines are configuration, not proof the configured action ran.

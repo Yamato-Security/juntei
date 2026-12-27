@@ -110,7 +110,7 @@ JSON/JSONL têm os mesmos campos e nomes, com números como números, `null` par
 2. Examine os proprietários que são contas de usuário (`S-1-5-21-…`): quais arquivos uma conta suspeita
    possui e quais contas possuem arquivos em diretórios do sistema.
 3. Procure ACLs permissivas em diretórios a partir dos quais programas são executados ou carregados: `Everyone`,
-   `Authenticated Users` ou `User` com `(F)`, `(M)` ou `(W)`, e DACLs NULL.
+   `Authenticated Users` ou `Users` com `(F)`, `(M)` ou `(W)`, e DACLs NULL.
 4. Um descritor usado por apenas um arquivo, ou por um conjunto incomum de arquivos, pode revelar arquivos que foram
    criados ou alterados fora de uma instalação normal.
 5. Corrobore alterações de propriedade e de permissões com entradas do log de eventos Security (4670, 4663 com uma

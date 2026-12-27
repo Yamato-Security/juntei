@@ -110,7 +110,7 @@ JSON/JSONL memiliki field dan nama yang sama, dengan angka sebagai angka, `null`
 2. Perhatikan pemilik yang berupa akun pengguna (`S-1-5-21-…`): berkas mana yang dimiliki akun mencurigakan,
    dan akun mana yang memiliki berkas di direktori sistem.
 3. Cari ACL yang permisif pada direktori tempat program dijalankan atau dimuat: `Everyone`,
-   `Authenticated Users`, atau `User` dengan `(F)`, `(M)`, atau `(W)`, serta NULL DACL.
+   `Authenticated Users`, atau `Users` dengan `(F)`, `(M)`, atau `(W)`, serta NULL DACL.
 4. Descriptor yang hanya digunakan oleh satu berkas, atau oleh sekumpulan berkas yang tidak biasa, dapat menunjukkan berkas yang
    dibuat atau diubah di luar instalasi normal.
 5. Korroborasi perubahan kepemilikan dan izin dengan entri log peristiwa Security (4670, 4663 dengan

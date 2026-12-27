@@ -131,7 +131,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -T 4 -o PersistenceHu
 기록된 원래 시스템 드라이브는 캡처된 시스템 볼륨에 매핑되므로, 원래의 `C:` 볼륨을 다른 증거 드라이브
 레이블로 마운트하더라도 페이로드 메타데이터가 버려지지 않습니다.
 
-`auto-parse`도 헌터를 실행하여 각 컴퓨터 디렉터리 안에 `persistence/PersistenceHunter.csv`(또는
+`auto-parse`도 헌터를 실행하여 각 컴퓨터 디렉터리 안에 `Persistence/PersistenceHunter.csv`(또는
 `.json`/`.jsonl`)를 저장하고, 그 옆에 `PersistenceHunter-logs.txt`를 둡니다. 탐지 결과는 선택 사항인
 `-j <FILE>` SIEM 타임라인에도 포함됩니다. 자동 파싱은 허용 규칙과 일치하는 항목을 포함한 전체 구성
 인벤토리를 유지하기 위해 `--min-severity info`를 사용합니다.

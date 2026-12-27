@@ -58,7 +58,7 @@ adlandırır; `SOFTWARE` içindeki `ProfileList` ise her kullanıcının SID'ini
 - **Yayımcı.** Bu, yükleyicinin sağladığı kayıt defteri meta verisidir; doğrulanmış imza
   bilgisi değildir.
 - **Mimari.** `Wow6432Node`, 64 bit Windows'ta 32 bit programları tutar (`Architecture` `x86`,
-  `Wow64` `True`); diğer girdiler sistemin kendi mimarisindedir (boş). Bir paketin
+  `WOW64` `True`); diğer girdiler sistemin kendi mimarisindedir (boş). Bir paketin
   mimarisi kendisine aittir (`x64`, `neutral`, …).
 - **WSL.** `Version`, dağıtımın `Flags` değerinden alınan WSL sürümüdür (`0x8`: WSL 2'nin
   sanal makinesinde çalışır). Dağıtımın kendi `Version` değeri (`Details` içinde) dosya sisteminin

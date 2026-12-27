@@ -1,15 +1,15 @@
 # MuiCache { #muicache }
 
-## MuiCacheとは { #what-muicache-is }
+## MuiCache とは { #what-muicache-is }
 
-ユーザーがプログラムを開始すると、Windows は、シェルが表示する名前 (`FileDescription`、たとえば、`cmd.exe` の場合は「Windows コマンド プロセッサ」) のプログラムのバージョン リソースを読み取り、ユーザーごとに `MuiCache` にキャッシュします。 Windows 8 以降も会社 (`CompanyName`) をキャッシュします。キャッシュはプログラムのフルパスによってキー化されます。
+ユーザーがプログラムを起動すると、Windows はシェルに表示する名前をプログラムのバージョン リソースから読み取り (`FileDescription`。たとえば `cmd.exe` の場合は「Windows コマンド プロセッサ」)、ユーザーごとに `MuiCache` にキャッシュします。Windows 8 以降では、会社名 (`CompanyName`) もキャッシュします。キャッシュのキーはプログラムのフル パスです。
 
-- **Windows 8 以降:** プログラムごとに 2 つの値、`<path>.FriendlyAppName` および `<path>.ApplicationCompany`。
-- **Windows Vista および 7:** プログラムごとに 1 つの値 `<path>` がフレンドリ名を保持します。
+- **Windows 8 以降:** プログラムごとに 2 つの値 (`<path>.FriendlyAppName` と `<path>.ApplicationCompany`)。
+- **Windows Vista と 7:** プログラムごとに 1 つの値 (`<path>`) があり、フレンドリ名を保持します。
 
-MuiCache は、ユーザーのシェル セッションにプログラム実行リードを提供します。これには、リムーバブル ドライブ、ネットワーク共有、存在しないフォルダー上のプログラムなど、ファイル自体が付けた名前と会社が含まれます。
+MuiCache からは、ユーザーのシェル セッションでのプログラム実行の手がかりが得られます。リムーバブル ドライブ、ネットワーク共有、すでに存在しないフォルダーにあったプログラムも含まれ、ファイル自体が示した名前と会社名もわかります。
 
-<span class="evidence-strength">この証拠から判断できること:</span> このシェルプロファイルに、ファイルのパス、説明、会社名がキャッシュされていました。他の実行アーティファクトと関連付けてください。このプロファイルは、プロセスの実行アカウントを特定するものではありません。MuiCache にプログラムごとの時刻や実行回数はありません。
+<span class="evidence-strength">この証拠から判断できること:</span> このシェル プロファイルに、ファイルのパス、説明、会社名がキャッシュされていました。他の実行アーティファクトと関連付けてください。このプロファイルは、プロセスの実行アカウントを特定するものではありません。MuiCache にプログラムごとの時刻や実行回数はありません。
 
 ## 場所 { #location }
 
@@ -18,19 +18,19 @@ C:\Users\<user>\AppData\Local\Microsoft\Windows\UsrClass.dat     Windows Vista a
 Local Settings\Software\Microsoft\Windows\Shell\MuiCache
 ```
 
-`LangID` (キャッシュされた文字列の言語) はプログラムではないため、省略されます。 `@<file>,-<number>` (`@shell32.dll,-22019`) という名前の値は、プログラムではなく、シェルが独自のメニューとファイル タイプ用にキャッシュしたリソース文字列です。それらは省略され、要約ではカウントされます。`NTUSER.DAT` には MuiCache がありません。
+`LangID` (キャッシュされた文字列の言語) はプログラムではないため、除外します。`@<file>,-<number>` (`@shell32.dll,-22019`) という名前の値は、シェルが自身のメニューやファイルの種類のためにキャッシュしたリソース文字列で、プログラムではありません。これらは除外し、件数を概要に表示します。`NTUSER.DAT` には MuiCache はありません。
 
-すべてのプロファイルのトランザクション ログとともに `UsrClass.dat` を収集し、ホスト名とユーザー名についてはシステムの `SYSTEM` および `SOFTWARE` ハイブを収集します。
+すべてのプロファイルの `UsrClass.dat` をトランザクション ログとともに収集し、ホスト名とユーザー名を得るために、システムの `SYSTEM` と `SOFTWARE` ハイブも収集してください。
 
 ## 分析時の注意点 { #analyst-cautions }
 
-- **プロファイルの所有者は必ずしもプロセス アカウントである必要はありません。** 別のアカウントで起動されたプログラムは、このユーザーのセッションにウィンドウを表示し、このユーザーのキャッシュにメタデータを残すことができます。 `User` および `UserSid` は、プロセス セキュリティ コンテキストではなく、ハイブの所有者を識別します。
-- **プログラムごとの時間はありません。** `KeyLastWrittenUTC` はキーの最後の書き込みです。つまり、特定のプログラムが実行されたときではなく、そのプログラムに対する最新の変更です。 Prefetch、BAM、UserAssist およびイベント ログに時間が表示されます。
-- **ユーザーが手動で起動したプログラムだけではありません。** `Open with`（「プログラムから開く」）、シェル拡張、インストーラの子プロセスなど、シェル自身が読み込んだ DLL やプログラムも現れることがあります。例として `explorerframe.dll` や `shell32.dll` があります。
-- **名前はファイルに由来します。** `FriendlyAppName` および `AppCompany` は、実行時にファイルのバージョン リソースが示したものです。マルウェアはあらゆる説明や会社名を主張できます。名前を変更したツールは元の説明を保持するため、その内容が明らかになる可能性があります (フレンドリ名がリモート アクセス ツールである `svchost.exe` という名前のファイル)。
-- **パスごとに 1 つのエントリ。** 同じプログラムを再度実行しても、エントリは追加されません。別のパスにあるコピーでも同様です。プログラムのエントリは、ファイルが削除された後も残ることがあります。
-- **両方の形式が 1 つのパスに対応します。** パスに両方の形式のフレンドリ名がある場合 (アップグレードされたプロファイル)、それぞれが独自のレコードを取得するため、どちらの値も失われません。
-- **破損した値。** 文字列ではない値、無効な値、UTF-16、または全体を読み取ることができない値は、そのバイト (`FriendlyAppNameRaw`、`AppCompanyRaw`) を保持し、`Problems` で報告されます。無効な UTF-16 によっても、表示されるテキストに置換文字が生成される可能性があります。元のバイトには生の列を使用します。
+- **プロファイルの所有者がプロセスのアカウントとは限りません。** 別のアカウントで起動されたプログラムが、このユーザーのセッションにウィンドウを表示し、このユーザーのキャッシュにメタデータを残すことがあります。`User` と `UserSID` が示すのはハイブの所有者で、プロセスのセキュリティ コンテキストではありません。
+- **プログラムごとの時刻はありません。** `KeyLastWrittenUTC` はキーの最終書き込み日時で、キー内のいずれかのプログラムに対する最新の変更を示します。特定のプログラムが実行された日時ではありません。時刻は Prefetch、BAM、UserAssist、イベント ログからわかります。
+- **ユーザーが手動で起動したプログラムだけではありません。** `Open with` (「プログラムから開く」)、シェル拡張、インストーラーの子プロセスなど、シェル自身が読み込んだ DLL やプログラムも現れることがあります。例として `explorerframe.dll` や `shell32.dll` があります。
+- **名前はファイルに由来します。** `FriendlyAppName` と `AppCompany` は、実行時にファイルのバージョン リソースに書かれていた内容です。マルウェアはどんな説明や会社名でも名乗れます。名前を変えたツールは元の説明を保持するので、そこから正体がわかることがあります (名前は `svchost.exe` なのに、フレンドリ名がリモート アクセス ツールのものになっているファイルなど)。
+- **エントリはパスごとに 1 つです。** 同じプログラムをもう一度実行してもエントリは増えませんが、別のパスにあるコピーを実行するとエントリが増えます。ファイルが削除された後も、プログラムのエントリが残ることがあります。
+- **1 つのパスに両方の形式がある場合。** 1 つのパスに両方の形式のフレンドリ名がある場合 (アップグレードされたプロファイル)、それぞれを別のレコードにするので、どちらの値も失われません。
+- **破損した値。** 文字列でない値、有効な UTF-16 でない値、全体を読み取れない値は、バイト列 (`FriendlyAppNameRaw`、`AppCompanyRaw`) を保持し、`Problems` に報告します。無効な UTF-16 があると、表示されるテキストに置換文字が入ることもあります。元のバイト列は Raw の列で確認してください。
 
 ## Juntei で解析する { #parse-with-juntei }
 
@@ -54,31 +54,31 @@ juntei parse-registry muicache -f UsrClass.dat -t jsonl \
   | jq 'select(.Path | test("\\\\(Users|ProgramData|Temp)\\\\"; "i"))'
 ```
 
-この概要には、Windows および Program Files フォルダー (ユーザー フォルダー、他のドライブ、ネットワーク共有) の外側にあるプログラムとそのユーザー、および取り残されたリソース文字列の数がリストされます。他の名前の Program Files フォルダー (他の言語では Windows) もリストされます。相対パスと環境変数フォルダーをエスケープするパスはリストされたままになります。通常のドライブ パスは、検査者のファイル システムにアクセスせずに `.` および `..` コンポーネントを解決した後にチェックされます。
+概要には、Windows フォルダーと Program Files フォルダーの外 (ユーザー フォルダー、ほかのドライブ、ネットワーク共有) にあるプログラムとそのユーザー、除外したリソース文字列の数が表示されます。別の名前の Program Files フォルダー (他の言語の Windows で使われるもの) にあるプログラムも表示されます。相対パスや、環境変数のフォルダーの外に出るパスも表示されたままです。通常のドライブ パスは、`.` と `..` の要素を解決してから判定します。その際、調査担当者のファイル システムにはアクセスしません。
 
 ## 出力フィールド { #output-fields }
 
 | フィールド | 解釈 |
 |---|---|
-| `Host`, `User`, `UserSID`, `SourcePath` | ホスト、プロファイル フォルダーの名前、ユーザーの SID (`UsrClass.dat` のルート キーによって名前が付けられます。それ以外の場合はシステムの `ProfileList`)、およびハイブ。 |
+| `Host`, `User`, `UserSID`, `SourcePath` | ホスト、プロファイル フォルダーの名前、ユーザーの SID (`UsrClass.dat` のルート キーの名前から取得。取得できない場合はシステムの `ProfileList` から取得)、ハイブ。 |
 | `HiveType` | `UsrClass.dat`。 |
 | `Path` | プログラムのパス: `.FriendlyAppName` または `.ApplicationCompany` を除いた値の名前。 |
 | `FriendlyAppName` | プログラムの説明 (`<path>.FriendlyAppName` または `<path>`)。 |
-| `AppCompany` | プログラムの会社、`<path>.ApplicationCompany` (Windows 8 以降)。 |
-| `KeyPath`, `KeyLastWrittenUTC` | MuiCache キーとその最後の書き込み: そのプログラムに対する最新の変更。 |
-| `FriendlyAppNameRaw`, `AppCompanyRaw` | 値のバイト (16 進数) (きれいにデコードされるテキストではない場合)。 |
-| `TransactionLogStatus`, `LogsApplied` | レジストリ回復コンテキスト: `replayed` (ログにプログラムの値の 1 つが書き込まれたとき)。 |
-| `Problems` | 値が文字列ではないか、有効な UTF-16 ではないか、読み取ることができません。 |
+| `AppCompany` | プログラムの会社名 (`<path>.ApplicationCompany`。Windows 8 以降)。 |
+| `KeyPath`, `KeyLastWrittenUTC` | MuiCache キーと、その最終書き込み日時 (キー内のいずれかのプログラムに対する最新の変更)。 |
+| `FriendlyAppNameRaw`, `AppCompanyRaw` | 値のバイト列 (16 進数)。正しくデコードできるテキストでない場合に出力します。 |
+| `TransactionLogStatus`, `LogsApplied` | レジストリ復元のコンテキスト。ログがそのプログラムの値のいずれかを書き込んだ場合は `replayed`。 |
+| `Problems` | 文字列でない値、有効な UTF-16 でない値、読み取れない値。 |
 
 ## 調査戦略 { #investigation-strategy }
 
-1. ユーザーが書き込み可能な場所 (`\Users\`、`Downloads`、`Temp`、`ProgramData`)、他のドライブ、ネットワーク共有、管理ツール、リモート アクセス ツール、およびアーカイブ ツールにあるプログラムを確認します。
-2. ファイル名をそのフレンドリ名および会社名と比較します。不一致があると、名前が変更されたツールまたはマスカレード ファイルが明らかになる可能性があります。
-3. Prefetch、BAM、および UserAssist (実行時)、Amcache および ShimCache (ファイルのハッシュと存在)、および `$MFT` (ファイルがまだ存在するかどうか) と相関します。
-4. 削除された MuiCache 値には、`UsrClass.dat` で `parse-registry read --recover-deleted` を使用します。
+1. ユーザーが書き込める場所 (`\Users\`、`Downloads`、`Temp`、`ProgramData`)、ほかのドライブ、ネットワーク共有にあるプログラムと、管理ツール、リモート アクセス ツール、アーカイブ ツールを確認します。
+2. ファイル名をフレンドリ名や会社名と比べます。一致しない場合、名前を変えたツールや、別のファイルを装ったファイルが見つかることがあります。
+3. Prefetch、BAM、UserAssist (実行日時)、Amcache と ShimCache (ファイルのハッシュと存在)、`$MFT` (ファイルがまだあるかどうか) と突き合わせます。
+4. 削除された MuiCache の値は、`UsrClass.dat` に対して `parse-registry read --recover-deleted` を使って探します。
 
 ## さらに詳しい情報 { #further-details }
 
 - [Microsoft: VERSIONINFO リソース](https://learn.microsoft.com/en-us/windows/win32/menurc/versioninfo-resource)
-- [Cサイバートリアージ: MuiCache 実験、GUI セッション、およびプロセスアカウント制限](https://www.cybertriage.com/blog/muicache-2026-guide/)
-- [ys-レジストリ-パーサー](https://github.com/Yamato-Security/ys-registry-parser)
+- [Cyber Triage: MuiCache の実験、GUI セッション、プロセス アカウントの制約](https://www.cybertriage.com/blog/muicache-2026-guide/)
+- [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)

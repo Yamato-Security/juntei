@@ -58,7 +58,7 @@ el `ProfileList` de `SOFTWARE` proporciona el SID de cada usuario.
 - **Editor.** Son metadatos del Registro proporcionados por el instalador, no información de firma
   verificada.
 - **Arquitectura.** `Wow6432Node` contiene programas de 32 bits en Windows de 64 bits (`Architecture` `x86`,
-  `Wow64` `True`); las demás entradas son de la arquitectura propia del sistema (vacío). La
+  `WOW64` `True`); las demás entradas son de la arquitectura propia del sistema (vacío). La
   arquitectura de un paquete es la suya propia (`x64`, `neutral`, …).
 - **WSL.** `Version` es la versión de WSL según los `Flags` de la distribución (`0x8`: se ejecuta en la
   máquina virtual de WSL 2). El propio valor `Version` de la distribución (en `Details`) es la versión de su sistema de archivos,

@@ -47,7 +47,7 @@ ve bir `NTUSER.DAT` kullanıcısının SID'sini veren sistemin `SOFTWARE` kovan�
 - **Bir anahtarın son yazılma zamanı**, `MRUListEx` değeri yeniden yazıldığında, yani öğelerinden biri
   açılıp öne taşındığında değişir. Dolayısıyla bir öğenin değerinin bulunduğu anahtarın zamanı
   (`ParentKeyLastWrittenUTC`), öğenin en son açıldığı zamandır; **ancak yalnızca öğe o anahtardaki en son
-  öğe olduğunda** (`IsMostRecentInParent` true, `MruPosition` 0). Diğer öğeler için bu, bir kardeş öğenin
+  öğe olduğunda** (`IsMostRecentInParent` true, `MRU-Position` 0). Diğer öğeler için bu, bir kardeş öğenin
   açıldığı daha sonraki bir zamandır.
 - Bir öğenin kendi anahtarı (`KeyLastWrittenUTC`), en son alt öğesinin açılışını aynı şekilde tarihlendirir.
 
@@ -56,14 +56,14 @@ ve bir `NTUSER.DAT` kullanıcısının SID'sini veren sistemin `SOFTWARE` kovan�
 - **Yokluk pek bir şey kanıtlamaz.** Explorer, bir klasörün görünümü kaydedildiğinde ShellBags yazar; yalnızca
   kısa süre görülen veya başka bir yolla (komut satırı, betik, program) açılan bir klasörün hiç kaydı
   olmayabilir. Kullanıcı anahtarları silebilir.
-- **Bir NTFS referansı**, öğe yazıldığı andaki klasöre aittir (`MftEntry`, `MftSequence`). Aynı klasörün hâlâ
+- **Bir NTFS referansı**, öğe yazıldığı andaki klasöre aittir (`MFT-Entry`, `MFT-Sequence`). Aynı klasörün hâlâ
   var olup olmadığını veya girdiyi başka bir dosyanın yeniden kullanıp kullanmadığını görmek için `$MFT`
   içinde arayın.
 - **Çıkarılabilir sürücüler** sürücü harfleriyle adlandırılır. Harf, sürücünün o sırada sahip olduğu harftir;
   aygıt için USB ve bağlanmış aygıt geçmişiyle eşleştirin.
 - **Adlar öğeden gelir.** Daha sonra yeniden adlandırılan bir klasör burada eski adını korur. Kök ve bilinen
   klasörler, adli bilişim araçlarının yaygın olarak adlandırdığı şekilde adlandırılır (`This PC`,
-  `Quick Access`, `Downloads`); `Guid` bunların tanımlayıcısını verir.
+  `Quick Access`, `Downloads`); `GUID` bunların tanımlayıcısını verir.
 - **Arama sonuçları, kitaplıklar ve Denetim Masası sayfaları** diskteki klasörler değil, görünümlerdir
   (`property_view`, `control_panel_item`, `control_panel_category`).
 - **Hiçbir ayrıştırıcının tanımadığı bir öğe**, baytlarını `ItemType` `unknown` ve sınıf baytı `ItemClass`
@@ -124,7 +124,7 @@ kullanıcılarıyla birlikte listeler.
 
 ## İnceleme stratejisi { #investigation-strategy }
 
-1. Çıkarılabilir sürücüleri (Removable Drives `Guid` değerine sahip `volume`), ağ konumlarını, FTP
+1. Çıkarılabilir sürücüleri (Removable Drives `GUID` değerine sahip `volume`), ağ konumlarını, FTP
    klasörlerini ve taşınabilir aygıtları ve bunların altındaki klasörleri listeleyin.
 2. İlgi çekici klasörleri arayın: kullanıcının yazabildiği hazırlık konumları (`Temp`, `ProgramData`,
    `Public`), araç ve arşiv klasörleri, diğer kullanıcıların profilleri ve artık var olmayan klasörler
@@ -140,5 +140,5 @@ kullanıcılarıyla birlikte listeler.
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
 `ProfileList` üzerinden SID araması, benzersiz ve sözdizimsel olarak geçerli tek bir SID gerektirir.
-Belirsiz profil klasörü eşlemeleri ve `S-1-...bak` gibi yedek anahtarlar `UserSid` değerini bilinmeyen
+Belirsiz profil klasörü eşlemeleri ve `S-1-...bak` gibi yedek anahtarlar `UserSID` değerini bilinmeyen
 olarak bırakır.

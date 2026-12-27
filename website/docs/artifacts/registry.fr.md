@@ -36,7 +36,7 @@ dans un état « dirty » ; les journaux de transactions contiennent un état
 - `CurrentControlSet` est un alias utilisé par les analystes et Windows, résolu au moyen de `SYSTEM\Select` ; il ne s'agit pas
   d'une clé littéralement stockée.
 - Les enregistrements supprimés peuvent être partiels, obsolètes, dupliqués entre plusieurs sources de récupération, ou écrasés.
-- Les enregistrements présents uniquement dans les journaux de transactions montrent un état historique/intermédiaire. Expliquez `recovered_from`.
+- Les enregistrements présents uniquement dans les journaux de transactions montrent un état historique/intermédiaire. Expliquez `RecoveredFrom`.
 - Un résultat `absent_value` signifie que la clé interrogée existe mais ne possède pas cette valeur dans l'état analysé ;
   cela ne prouve pas que la valeur n'a jamais existé.
 - Les chaînes, chemins et lignes de commande relèvent de la configuration, et ne prouvent pas que l'action configurée s'est exécutée.

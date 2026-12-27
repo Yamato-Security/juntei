@@ -112,7 +112,7 @@ juntei parse-registry open-save-mru -f NTUSER.DAT -t jsonl \
    자격 증명이나 내보내기 파일처럼 보이는 이름의 파일을 찾습니다.
 3. `LastVisitedPidlMRU`를 사용하여 프로그램과 그 프로그램이 마지막으로 사용한 폴더를 연결하고, `CIDSizeMRU`와
    `FirstFolder`로 대화 상자를 한 번이라도 사용한 프로그램을 확인합니다.
-4. 경로와 `MftEntry`를 `$MFT`, USN 저널, LNK 파일, Jump Lists, ShellBags, RecentDocs와 상관 분석합니다.
+4. 경로와 `MFT-Entry`를 `$MFT`, USN 저널, LNK 파일, Jump Lists, ShellBags, RecentDocs와 상관 분석합니다.
 
 ## 추가 정보 { #further-details }
 

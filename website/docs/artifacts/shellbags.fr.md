@@ -45,7 +45,7 @@ profil, ainsi que la ruche `SOFTWARE` du système, qui fournit le SID de l'utili
 - **L'heure de dernière écriture d'une clé** change lorsque son `MRUListEx` est réécrit, c'est-à-dire lorsque l'un de ses
   éléments est ouvert et placé en tête. Ainsi, l'heure de la clé contenant la valeur d'un élément
   (`ParentKeyLastWrittenUTC`) correspond à la dernière ouverture de l'élément **uniquement lorsqu'il est l'élément le plus récent
-  de cette clé** (`IsMostRecentInParent` à true, `MruPosition` 0). Pour les autres éléments, il s'agit d'une
+  de cette clé** (`IsMostRecentInParent` à true, `MRU-Position` 0). Pour les autres éléments, il s'agit d'une
   heure ultérieure, celle de l'ouverture d'un élément frère.
 - La clé propre d'un élément (`KeyLastWrittenUTC`) date de la même manière l'ouverture de son enfant le plus
   récent.
@@ -55,14 +55,14 @@ profil, ainsi que la ruche `SOFTWARE` du système, qui fournit le SID de l'utili
 - **L'absence prouve peu de chose.** L'Explorateur écrit les ShellBags lorsque l'affichage d'un dossier est enregistré ; un dossier
   vu seulement brièvement, ou ouvert d'une autre manière (ligne de commande, script, programme), peut ne pas en avoir.
   Un utilisateur peut supprimer les clés.
-- **Une référence NTFS est celle du dossier** (`MftEntry`, `MftSequence`) au moment où l'élément a été écrit.
+- **Une référence NTFS est celle du dossier** (`MFT-Entry`, `MFT-Sequence`) au moment où l'élément a été écrit.
   Recherchez-la dans le `$MFT` pour voir si le même dossier existe toujours, ou si un autre fichier a réutilisé
   l'entrée.
 - **Les lecteurs amovibles** sont nommés par leur lettre de lecteur. Il s'agit de la lettre qu'avait alors le lecteur ;
   faites-la correspondre avec l'historique USB et des périphériques montés pour identifier l'appareil.
 - **Les noms proviennent de l'élément.** Un dossier renommé ultérieurement conserve ici son ancien nom. Les dossiers racine et les dossiers
   connus sont nommés comme les outils forensiques les nomment couramment (`This PC`, `Quick Access`, `Downloads`) ;
-  `Guid` donne leur identifiant.
+  `GUID` donne leur identifiant.
 - **Les résultats de recherche, les bibliothèques et les pages du Panneau de configuration** sont des vues, et non des dossiers sur disque
   (`property_view`, `control_panel_item`, `control_panel_category`).
 - **Un élément qu'aucun parseur ne connaît** conserve ses octets dans `DataRaw`, avec l'`ItemType` `unknown` et son
@@ -122,7 +122,7 @@ avec leurs utilisateurs.
 
 ## Stratégie d'investigation { #investigation-strategy }
 
-1. Listez les lecteurs amovibles (`volume` avec le `Guid` Removable Drives), les emplacements réseau, les dossiers
+1. Listez les lecteurs amovibles (`volume` avec le `GUID` Removable Drives), les emplacements réseau, les dossiers
    FTP et les appareils portables, ainsi que les dossiers situés en dessous.
 2. Recherchez les dossiers dignes d'intérêt : emplacements de préparation accessibles en écriture par l'utilisateur (`Temp`, `ProgramData`, `Public`),
    dossiers d'outils et d'archives, profils d'autres utilisateurs, et dossiers qui n'existent plus (vérifiez la
@@ -136,4 +136,4 @@ avec leurs utilisateurs.
 - [libyal libfwsi : format Windows Shell Item](https://github.com/libyal/libfwsi/blob/main/documentation/Windows%20Shell%20Item%20format.asciidoc)
 - [libyal winreg-kb : Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
-La recherche du SID dans `ProfileList` nécessite un SID unique et syntaxiquement valide. Les correspondances ambiguës avec des dossiers de profil et les clés de sauvegarde telles que `S-1-...bak` laissent `UserSid` inconnu.
+La recherche du SID dans `ProfileList` nécessite un SID unique et syntaxiquement valide. Les correspondances ambiguës avec des dossiers de profil et les clés de sauvegarde telles que `S-1-...bak` laissent `UserSID` inconnu.

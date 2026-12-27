@@ -36,7 +36,7 @@ Sichern Sie die benachbarten Dateien `.LOG`, `.LOG1` und `.LOG2`. Ein bei laufen
 - `CurrentControlSet` ist ein Alias von Analysten/Windows, der über `SYSTEM\Select` aufgelöst wird; es ist kein
   tatsächlich gespeicherter Schlüssel.
 - Gelöschte Datensätze können unvollständig, veraltet, über mehrere Wiederherstellungsquellen hinweg dupliziert oder überschrieben sein.
-- Datensätze, die nur in Transaktionsprotokollen vorkommen, zeigen einen historischen/zwischenzeitlichen Zustand. Erläutern Sie `recovered_from`.
+- Datensätze, die nur in Transaktionsprotokollen vorkommen, zeigen einen historischen/zwischenzeitlichen Zustand. Erläutern Sie `RecoveredFrom`.
 - Ein Ergebnis `absent_value` bedeutet, dass der abgefragte Schlüssel existiert, ihm im geparsten Zustand aber dieser Wert fehlt;
   es beweist nicht, dass der Wert nie existiert hat.
 - Zeichenfolgen, Pfade und Befehlszeilen sind Konfiguration, kein Beweis dafür, dass die konfigurierte Aktion ausgeführt wurde.

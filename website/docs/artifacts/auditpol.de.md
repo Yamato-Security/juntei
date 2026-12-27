@@ -35,14 +35,14 @@ Host benennt.
   Einstellungsflags lassen `Success` und `Failure` leer und werden aus den Zählungen überwachter Einstellungen ausgeschlossen.
   Eine beschädigte Zähltabelle kann das reservierte Wort nicht zu einer weiteren Überwachungseinstellung machen.
   Sicherungen können zusätzliche Slots jenseits des Namens-/GUID-Katalogs enthalten. Deren Einstellungen und
-  numerische `SubcategoryId` werden mit leeren Namen/GUIDs beibehalten; ein nicht zugeordneter Slot ist für sich genommen
+  numerische `SubcategoryID` werden mit leeren Namen/GUIDs beibehalten; ein nicht zugeordneter Slot ist für sich genommen
   kein Hinweis auf Beschädigung.
 
 
 - **Die Reihenfolge ist die von Windows.** Innerhalb einer Kategorie stehen die Einstellungen in der Reihenfolge der
   Meldungs-IDs der Unterkategorien, nicht ihrer GUIDs. Special Logon (`%%12548`, Index 4 von Logon/Logoff)
   steht vor IPsec Quick Mode. Tools, die sie in GUID-Reihenfolge lesen, melden für die Standardeinstellung von Windows 10
-  Special Logon als „No Auditing“ und IPsec Quick Mode als „Success“. `SubcategoryId` ist
+  Special Logon als „No Auditing“ und IPsec Quick Mode als „Success“. `SubcategoryID` ist
   dieselbe ID, die Ereignis 4719 (System audit policy was changed) angibt, sodass sich beide abgleichen lassen.
 - **Die geltende Richtlinie, nicht ihre Quelle.** Gruppenrichtlinie und lokale Richtlinie schreiben denselben Wert.
   Die `audit.csv` der Gruppenrichtlinie (in SYSVOL und `C:\Windows\System32\GroupPolicy`) zeigt, was

@@ -46,7 +46,7 @@ los SID de los usuarios.
   en ese caso `FirstUsedUTC` está vacío y `KeyLastWrittenUTC` es solo el último cambio de configuración. Una herramienta
   ejecutada con `-accepteula`, o como otro usuario (el lado remoto de PsExec se ejecuta como SYSTEM), escribe la
   clave de ese usuario.
-- **Posiciones, no horas.** Las entradas de las listas están ordenadas (`MruPosition` 0 es la más reciente), pero
+- **Posiciones, no horas.** Las entradas de las listas están ordenadas (`MRU-Position` 0 es la más reciente), pero
   solo la última escritura de la clave de la lista fecha la más reciente. Las entradas anteriores se usaron antes, en un
   momento desconocido.
 - **Nombres escritos.** El `ArcName` de WinRAR es el nombre del archivo comprimido escrito al crear uno: a menudo, un nombre

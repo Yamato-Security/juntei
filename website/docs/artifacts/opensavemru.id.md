@@ -114,7 +114,7 @@ terbaru setiap hive (entri pertama dari `*`).
    jaringan, serta berkas yang namanya menyerupai kredensial atau hasil ekspor.
 3. Gunakan `LastVisitedPidlMRU` untuk mengaitkan sebuah program dengan folder yang terakhir digunakannya, serta `CIDSizeMRU` dan
    `FirstFolder` untuk program yang pernah menggunakan dialog sama sekali.
-4. Korelasikan path dan `MftEntry` dengan `$MFT`, Jurnal USN, berkas LNK, jump list,
+4. Korelasikan path dan `MFT-Entry` dengan `$MFT`, Jurnal USN, berkas LNK, jump list,
    ShellBags, dan RecentDocs.
 
 ## Detail lebih lanjut { #further-details }

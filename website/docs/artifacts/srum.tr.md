@@ -162,7 +162,7 @@ ve kodu çözülmüş program/SID/nesne metni.
 
 ## İnceleme stratejisi { #investigation-strategy }
 
-1. Programı `EXE-Info`, `AppType` ve `AppID` ile belirleyin; `Id` değerini PID ile karıştırmayın.
+1. Programı `EXE-Info`, `AppType` ve `AppID` ile belirleyin; `ID` değerini PID ile karıştırmayın.
 2. Ağ satırlarını program, kullanıcı, profil, arabirim ve zaman aralığına göre gruplayın.
 3. Gönderilen/alınan baytları normal temel değerlerle ve diğer ana bilgisayarlarla karşılaştırın.
 4. Şüpheli aralıkları Prefetch, olay günlükleri, DNS/proxy/güvenlik duvarı verileri ve dosya

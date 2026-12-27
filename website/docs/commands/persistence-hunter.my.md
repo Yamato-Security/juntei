@@ -135,7 +135,7 @@ export များသာ hive ၏ ကိုယ်ပိုင်အမှတ်
 သို့ map လုပ်သောကြောင့် မူရင်း `C:` volume ကို အခြား evidence drive label အောက်တွင် mount လုပ်ခြင်းသည် payload metadata
 ကို မပယ်ဖျက်ပါ။
 
-`auto-parse` သည် hunter ကိုလည်း run ပြီး ကွန်ပျူတာ directory တစ်ခုစီအတွင်း `persistence/PersistenceHunter.csv` (သို့မဟုတ်
+`auto-parse` သည် hunter ကိုလည်း run ပြီး ကွန်ပျူတာ directory တစ်ခုစီအတွင်း `Persistence/PersistenceHunter.csv` (သို့မဟုတ်
 `.json`/`.jsonl`) ကို ၎င်း၏ ဘေးတွင် `PersistenceHunter-logs.txt` နှင့်အတူ သိမ်းဆည်းသည်။ ၎င်း၏ တွေ့ရှိချက်များသည်
 ရွေးချယ်နိုင်သော `-j <FILE>` SIEM timeline ထဲသို့လည်း ဝင်ရောက်သည်။ အလိုအလျောက် ခွဲခြမ်းစိတ်ဖြာခြင်းသည် allow rule များနှင့်
 ကိုက်ညီသော entry များ အပါအဝင် ပြင်ဆင်မှု စာရင်းအပြည့်အစုံကို ထိန်းသိမ်းထားရန် `--min-severity info` ကို အသုံးပြုသည်။

@@ -1,6 +1,6 @@
 # Birleşik zaman çizelgesi { #super-timeline }
 
-`super-timeline` ayrıştırılmış artefaktları ortak şemalı olaylara dönüştürür. Çıktı **varsayılan olarak sıralanmamıştır**: işçilerin bitiş sırasından bağımsız olarak, bulunan girdi dosyalarının sırasını ve her ayrıştırıcının olay yansıtma sırasını izler. Kronolojik sıralama ve yinelenenlerin birleştirilmesi için `--sort` ekleyin. Bir Prefetch kaydındaki birden çok yürütme zamanı veya bir MFT kaydındaki sekiz ya da daha fazla dosya zamanı ayrı etiketlenir. Böylece kaynakları karşılaştırırken zamanların anlamı kaybolmaz.
+`super-timeline` ayrıştırılmış artefaktları ortak şemalı olaylara dönüştürür. Çıktı **varsayılan olarak sıralanmamıştır**: çalışanların bitiş sırasından bağımsız olarak, bulunan girdi dosyalarının sırasını ve her ayrıştırıcının olay yansıtma sırasını izler. Kronolojik sıralama ve yinelenenlerin birleştirilmesi için `--sort` ekleyin. Bir Prefetch kaydındaki birden çok yürütme zamanı veya bir MFT kaydındaki sekiz ya da daha fazla dosya zamanı ayrı etiketlenir. Böylece kaynakları karşılaştırırken zamanların anlamı kaybolmaz.
 
 Özgün kanıt dizini yerine [`auto-parse`](auto-parse.md) sonuçlarını kullanın:
 
@@ -66,9 +66,9 @@ Güncel manifestler sonuç dizininin taşınmasını destekler; eski mutlak yoll
 
 Manifestteki VHDX/E01 görüntülerinde kaynak referansı görüntüyü ve iç yolu içerir; görüntü adı bağlamda korunur. Sonuçları okumak için geçici hazırlama dizini gerekmez.
 
-Kayıttan ham bir kaynak veya net bir bildirim komutu alınır. `-d` ile ham kaynak referansları kanıt dizinine göredir ve `Details.ParsedFile` ayrıştırılan dizine göredir. SRUM CSV tabloları, yalnızca ana bilgisayarın benzersiz şekilde tanımlanabilen toplanmış bir SRUDB.dat dosyasına sahip olması durumunda bir veritabanına atanır. Aksi halde `SourceFile` ayrıştırılmış dosyayı işaret eder ve `Details.RawSourceAvailable`, `false`'tir.
+Ham kaynak, kaydın kendisinden veya belirsizlik taşımayan bir manifest komutundan alınır. `-d` ile ham kaynak referansları kanıt dizinine, `Details.ParsedFile` ise ayrıştırılmış sonuç dizinine göredir. SRUM CSV tabloları, ancak bilgisayardan toplanmış ve kesin olarak tanımlanabilen tek bir SRUDB.dat varsa bu veritabanına atanır. Aksi halde `SourceFile` ayrıştırılmış dosyayı gösterir ve `Details.RawSourceAvailable` değeri `false` olur.
 
-Bağımsız bir girişe dosya adıyla başvurulur. Aynı dosya adına sahip girişler farklı `./Inputs/<ID>/<filename>` referanslarını kullanır. Bilinen kanıt köklerinin dışındaki mutlak ham kaynak yolları, `./Sources/<ID>/<filename>` tanımlayıcılarını kullanır. Bu şeffaf olmayan referanslar, analistin mutlak dizin adlarını dışa aktarmadan kaynak ayrımlarını korur; Orijinal kaynak için `ParsedFile` ve `InputRecord`'i kullanarak yerel kayda bakın. Kanıta kaydedilen Windows yürütülebilir yolları gibi yollar değişmeden kalır.
+Bağımsız bir girdi, dosya adıyla gösterilir. Aynı dosya adına sahip girdiler birbirinden ayrı `./Inputs/<ID>/<filename>` referansları alır. Bilinen kanıt köklerinin dışındaki mutlak ham kaynak yolları `./Sources/<ID>/<filename>` tanımlayıcılarını kullanır. Bu opak referanslar, analistin mutlak dizin adlarını dışa aktarmadan kaynakları birbirinden ayırt etmeyi sağlar; özgün kaynak için `ParsedFile` ve `InputRecord` ile yerel kayda bakın. Windows yürütülebilir dosya yolları gibi kanıtta kayıtlı yollar değişmeden kalır.
 
 ## Ortak olay alanları { #common-event-fields }
 
@@ -81,7 +81,7 @@ Bağımsız bir girişe dosya adıyla başvurulur. Aynı dosya adına sahip giri
 | `User` | Varsa kayıtlı hesap veya SID; boş olabilir. |
 | `Path` | İlgili dosya, kayıt defteri anahtarı veya artefakta özgü nesne. |
 | `Message` | Zaman çizelgesi görüntüleyicisi için kısa açıklama. Yerel profil, yalnızca `TimestampType: Path` tekrarı olacaksa bunu boş bırakır; Timesketch profili her zaman doldurur. |
-| `SourceFile` | Kanıta dayalı ham kaynak referansı veya kökü bilinmediğinde göreceli kaynak tanımlayıcı; aksi takdirde yukarıda açıklanan ayrıştırılmış dosya geri dönüşü. |
+| `SourceFile` | Kanıt dizinine göre ham kaynak referansı; kökü bilinmiyorsa göreli bir kaynak tanımlayıcısı; ikisi de yoksa yukarıda açıklanan, ayrıştırılmış dosyayı gösteren yedek referans. |
 | `SourceField` | Zamanı sağlayan tam alan veya iç içe konum. |
 | `RecordID` | Artefakta özgü kayıt kimliği; mutlaka EVTX kayıt ID değeri değildir. |
 | `Details` | Özgün zaman, hassasiyet, zaman temeli/rolü, dosya, kayıt/konum ve kurtarma/kural metaverilerinin yapılandırılmış bağlamı. Varsayılan değerindeki öğeler, aşağıda listelendiği gibi yazılmaz. |
@@ -123,10 +123,10 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | USN Günlüğü | Günlük zamanı ve değişiklik nedenleri; bir kayıt birden fazla değişikliği tam başlangıç saati olmadan açıklayabilir. |
 | LogFile | Saklı redo/undo zaman görüntüleri ve dosya adları ayrı tutulur. LSN ve dosya ofsetleri kimliktir, tarihe çevrilmez. |
 | Prefetch | Kayıtlı yürütmeler; `--sort` ile eşleşen Prefetch zaman çizelgesiyle birleştirilir. Birim oluşturma metaverileri ayrıca etiketlenir. |
-| Tarayıcı SQLite veritabanları | Ziyaretler, kurtarılan son ziyaretler, indirme başlangıç/bitişi, çerez zamanları ve form ilk/son kullanım ya da silme izleri. Bitiş başarı/yürütme kanıtı değildir; çerez son kullanımı yapılandırılmış süredir. Kurtarma durumu, güven ve köken korunur. |
+| Tarayıcı SQLite veritabanları | Ziyaretler, kurtarılan son ziyaretler, indirme başlangıç/bitişi, çerez zamanları ve form ilk/son kullanım ya da silme izleri. Bitiş başarı/yürütme kanıtı değildir; çerezin son kullanma zamanı ayarlanmış bir son tarihtir. Kurtarma durumu, güven ve köken korunur. |
 | Internet Explorer / eski Edge WebCache | Erişim, oluşturma/değiştirme, son kullanma, eşitleme, indirme, çerez ve kapsayıcı bakım zamanları. Önbellek bakımı kullanıcının sayfayı açtığını otomatik olarak kanıtlamaz. |
 | Outlook PST, OST, MSG ve OFT | İleti gönderimi/teslimi, klasör/öğe/ek oluşturma-değiştirme, takvim ve görev zamanları, hatırlatmalar ve açıkça zaman türündeki özellikler. Planlanan saat toplantı, hatırlatma veya yürütme kanıtı değildir; teslim, okuma kanıtı değildir. |
-| Kullanıcı Erişim Günlüğü (UAL) | İlk/son erişim meta verileri, veritabanı ekleme/oluşturma, ilk/son görülme ve depolanan işletim sistemi önyükleme süresi. Rol, hesap, kaynak adresi ve günlük sayaçlar bağlam olarak kalır. Günlük tarihler/sayımlar gece yarısı oturum açmaları icat edilmemiştir; zamansız kimlik ve DNS satırları orijinal ayrıştırılmış sonuçlarda kalır. |
+| Kullanıcı Erişim Günlüğü (UAL) | İlk/son erişim metaverileri, veritabanına ekleme/oluşturma, ilk/son görülme ve kayıtlı işletim sistemi önyükleme zamanı. Rol, hesap, kaynak adresi ve günlük sayaçlar bağlam olarak kalır. Günlük tarihler ve sayılar uydurma gece yarısı oturum açma olaylarına dönüştürülmez; zamansız kimlik ve DNS satırları özgün ayrıştırılmış sonuçlarda kalır. |
 | Grup İlkesi analizi | GPO ve WMI filtresi oluşturma ve değiştirme ile çoğaltma meta verilerinden her GPO, bağlantı ve WMI filtresi özniteliğinin son değişikliği (sürümü ve etki alanı denetleyicisiyle). Tercih düzenlemeleri ve Grup İlkesi işlemesi, Grup İlkesi dosyalarının ve kayıt defteri durumunun olaylarıdır. Bir değişiklik zamanı, değişikliği kimin yaptığını söylemez; SYSVOL dosya zamanları `$MFT` kayıtlarına bırakılır. |
 | Amcache | Envanter anahtarı yazımı, üst birim bağlamı, kurulum ve PE bağlama metaverileri. Envanter veya LinkDate tek başına yürütme kanıtı değildir. |
 | ShimCache | Dosya değişikliği, önbellek güncellemesi ve anahtar son yazımı otomatik olarak yürütme zamanı değildir. |
@@ -148,11 +148,11 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | Ağlar ve USB | Ağ profili/kira, aygıt kurma/geliş/çıkarma ve anahtar bağlamı. Yerel USB kullanıcı MountPoints2 zamanları ilgili kullanıcı kovanını korur. |
 | Sistem bilgisi, kurulu programlar, AppCompat, uygulama geçmişi | Kurulum, kapanma, envanter/etkinlik ve anahtar metaverileri. Yerel profil/sürüm dizilerinin iç zamanları korunur. |
 | Denetim ilkesi, güvenlik ayarları, MuiCache, genel kayıt defteri | Varsa anahtar son yazımı; zamansız değer ve sayaçlar yerel girdide kalır. |
-| Persistence Hunter | Destekleyici anahtar yazımı ve ilişkili değişim. Bulgu tek başına zamanlanmış kurulum veya ihlal hükmü değildir. |
+| Persistence Hunter | Destekleyici anahtar yazımı ve ilişkili değişim. Bulgu tek başına zaman damgalı bir kurulum veya ihlal hükmü değildir. |
 | IIS | Bir Sigma kuralıyla eşleşen her isteğin kayıtlı zamanı; zaman damgası türü kural başlığıdır. Uyarılara `IIS-Requests` içindeki tüm satırları eklemek için `--include-iis-requests` kullanın. Eşleşme bir yoklama ya da başarısız bir girişim olabilir; HTTP durumunu kontrol edin. |
 | Hayabusa | Kural, seviye, kanal, olay ID ve bağlamla olay/uyarı zamanı. Farklı kurallar ve korelasyon satırları ayrı kalır. |
 
-Varsayılan dışa aktarım, yinelenen metaveriler dahil zaman damgalarından üretilen her olayı korur; yalnızca 8.3 kısa adın uzun adınkini tekrarlayan FN zamanları, yukarıda açıklandığı gibi bir kez yazılır. Genel sıralama yapmaz ve yinelenenleri birleştirmez. `--sort` ile yinelenen olaylar birleştirildiğinden aynı girdilerin sıralanmamış dışa aktarımından daha az satır çıkabilir. Eşit zamanlı fakat anlamı veya kaynağı farklı olaylar her iki modda da korunur. Kimlik; bilgisayar, kaynak, artefakt, kayıt, zaman anlamı ve kurtarma durumunu içerir. Birleştirmeler `DuplicateCount` ve sınırlı alternatif referansları taşır. Yalnızca benzer yol/zamanla farklı kaynaklar birleşmez. Ham kaynak yoksa girdi kimliği ayrı toplamaları korur.
+Varsayılan dışa aktarım, yinelenen metaveriler dahil zaman damgalarından üretilen her olayı korur; yalnızca 8.3 kısa adın uzun adınkini tekrarlayan FN zamanları, yukarıda açıklandığı gibi bir kez yazılır. Genel sıralama yapmaz ve yinelenenleri birleştirmez. `--sort` ile yinelenen olaylar birleştirildiğinden aynı girdilerin sıralanmamış dışa aktarımından daha az satır çıkabilir. Eşit zamanlı fakat anlamı veya kaynağı farklı olaylar her iki modda da korunur. Yinelenen sayılmak için bilgisayar, kaynak, artefakt, kayıt, zaman anlamı ve kurtarma durumunun aynı olması gerekir. Birleştirmeler `DuplicateCount` ve sınırlı alternatif referansları taşır. Yalnızca benzer yol/zamanla farklı kaynaklar birleşmez. Ham kaynak yoksa girdi kimliği ayrı toplamaları korur.
 
 `--merge-times`, bir kaydın aynı zamandaki olayları yalnızca anlam ve kaynak alanı bakımından farklıysa bunları tek satıra yazar. Bu durumda `TimestampType` ve `SourceField`, birleştirilen tüm değerleri yansıtma sırasıyla ` | ` ile ayırarak listeler; örneğin `MFT SI Data modified | MFT SI Metadata changed | MFT SI Created`. Tek bir anlamı arayan filtre onu liste içinde aramalıdır. Yolu, kaynağı veya `Details` değeri farklı olaylar kendi satırlarında kalır.
 
@@ -162,7 +162,7 @@ Bilinen UTC alanları ve açık ofsetler UTC'ye çevrilir. 100 ns FILETIME dahil
 
 Bazı shell/FAT alanları `Z` ile yazılsa bile yerel saattir. Değer ve köken korunur ama eksik saat dilimi veya önceki dönüşüm doğrulanamaz. Kesin makineler arası ilişki için özgün artefaktı ve sistem ayarlarını inceleyin.
 
-Yapıt tanımlı saat dilimi olmayan saf bir zaman damgası, sessizce UTC olarak ele alınmak yerine çözümlenmemiş olarak sayılır. Kanıt bunu haklı çıkarıyorsa, imzalı bir sabit mahsup sağlayın:
+Ofset içermeyen ve artefaktın da saat dilimini tanımlamadığı bir zaman damgası sessizce UTC kabul edilmez; çözümlenmemiş olarak sayılır. Kanıt bunu destekliyorsa işaretli (+/-) sabit bir ofset verin:
 
 ```bash
 juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
@@ -179,37 +179,37 @@ Yalnızca tarihler de bu seçeneği gerektirir; gece yarısı **gün hassasiyetl
 
 ## Çıktı ve atlanan kayıtlar { #output-and-skipped-records }
 
-Komut, **yalnızca `-o` ile seçilen zaman çizelgesini**, `-t` (varsayılan olarak `csv` veya `jsonl`) ile seçilen formatta yazar. Zamansız kayıt, tanılama veya özet için tamamlayıcı dosyalar ya da kayıt başına tanılama biriktiricileri oluşturmaz. Daha önceki çalıştırmalardan mevcut tamamlayıcı dosyalara dokunulmaz.
+Komut, **yalnızca `-o` ile seçilen zaman çizelgesini**, `-t` ile seçilen biçimde (varsayılan `csv`, ya da `jsonl`) yazar. Zamansız kayıtlar, tanılama veya özet için ek dosyalar ya da kayıt başına tanılama biriktirme dosyaları oluşturmaz. Önceki çalıştırmalardan kalan ek dosyalara dokunulmaz.
 
 Varsayılan çıktı kompakt biçimdedir ve gzip ile sıkıştırılır. `-o SuperTimeline.csv` ile `SuperTimeline.csv.gz` yazılır. Sıkıştırmasız çıktı için `.gz` ile bitmeyen bir ad ve `--no-compression` kullanın. `--full` özgün iletileri, ayrıntıları ve MFT kısa adlarının ayrı satırlarını korur. İki seçenek birbirinden bağımsızdır.
 
 MFT kısa adı yalnızca eşleşme her iki yönde de tekse ve tarih filtresinden önce FN zaman damgaları eşleşiyorsa birleştirilir. Belirsiz adlar ayrı satırlarda kalır.
 
-Kısa adın kaynak başvurusu uzun adınkinden farklıysa `Details` içindeki `ShortNameInputRecord`, `ShortNameLocation` veya `ShortNameSourceField` alanına bakın.
+Birleştirilen kısa ad, uzun ad satırının ayrıştırılmış dosyasını, girdi kaydını, konumunu ve kaynak alanını kullanır. Bir referans farklıysa kısa adın yerini bulmak için `Details` içindeki `ShortNameInputRecord`, `ShortNameLocation` veya `ShortNameSourceField` alanına bakın. Timesketch profili zorunlu ileti alanını her iki modda da korur.
 
-Terminal özeti, zaman çizelgesi olaylarının ve zamansız kayıtların sayısını rapor eder. Sıfırdan farklı geçersiz zaman damgası ve çözümlenmemiş saat dilimi sayıları ayrı ayrı gösterilir. `--sort` ile birleştirilmiş kopyaların sayısını da rapor eder. Uzun adda tutulan kısa ad zamanlarının sayısını ve `--merge-times` ile başka bir olayın satırına birleştirilen olayların sayısını da bildirir. Bir zaman çizelgesi olayı oluşturmayan kayıtlar ve tüm yapı bağlamı için orijinal ayrıştırılmış sonuçları saklayın.
+Terminal özeti, zaman çizelgesi olaylarının ve zamansız kayıtların sayısını bildirir. Sıfırdan farklıysa geçersiz zaman damgası ve çözümlenmemiş saat dilimi sayıları ayrıca gösterilir. `--sort` ile birleştirilen yinelenenlerin sayısı da bildirilir. Ayrıca uzun adda tutulan kısa ad zamanlarının sayısını ve `--merge-times` ile başka bir olayın satırına birleştirilen olayların sayısını bildirir. Zaman çizelgesi olayı üretmeyen kayıtlar ve artefaktın tam bağlamı için özgün ayrıştırılmış sonuçları saklayın.
 
-Gerekçeli bir saat dilimi varsayımını bekleyen geçerli tarihler, geçersiz zaman damgaları yerine çözümlenmemiş saat dilimleri olarak sayılır. Hiçbir zaman damgası icat edilmez ve kullanılabilir bir eşlenmiş zamanı olmayan kayıtlar, sentetik çağ olayları olarak zaman çizelgesine eklenmez.
+Gerekçeli bir saat dilimi varsayımı bekleyen geçerli tarihler, geçersiz zaman damgası olarak değil, çözümlenmemiş saat dilimi olarak sayılır. Hiçbir zaman damgası uydurulmaz; kullanılabilir bir zamana eşlenemeyen kayıtlar zaman çizelgesine yapay epoch olayları olarak eklenmez.
 
-Geçerli süreleri istenen aralığın dışında olan kayıtlar, zamansız değil, filtrelenmiş olarak sayılır. Başarılı bir dışa aktarma, seçilen ayrıştırılmış girişlerin başarıyla işlendiği anlamına gelir; bu, her eserin toplandığı, her alanın bir zaman damgası olduğu veya her saldırının tespit edilebildiği anlamına gelmez.
+Geçerli zamanı istenen aralığın dışında kalan kayıtlar zamansız değil, filtrelenmiş olarak sayılır. Başarılı bir dışa aktarım, seçilen ayrıştırılmış girdilerin sorunsuz işlendiği anlamına gelir; her artefaktın toplandığı, her alanın bir zaman damgası olduğu veya her saldırının tespit edilebildiği anlamına gelmez.
 
 CSV, sistem profilleri, USB kullanıcı bağlama noktaları ve shell yapılarını düzleştirebilir; yerel JSON/JSONL daha zengindir. CSV ile kaybolan veri geri üretilemez. Desteklenmeyen artefaktlar ve bozuk girdiler kısmi başarı değil hata verir.
 
 ## Performans ve güvenli çıktı { #performance-and-output-safety }
 
-Girdiler akışla paralel işlenir. Varsayılan olarak her işçi biçimlendirilmiş bir olay parçası yazar; parçalar sıralanmadan ve olay yapıları yeniden okunmadan girdi dosyası sırasıyla uç uca eklenir. Birden çok dosya işlense de CSV tek başlık içerir. Çıktı sırası işçi sayısından bağımsız olarak deterministiktir; kronolojik sıra anlamına gelmez.
+Girdiler akışla paralel işlenir. Varsayılan olarak her çalışan biçimlendirilmiş bir olay parçası yazar; parçalar sıralanmadan ve olay yapıları yeniden okunmadan girdi dosyası sırasıyla uç uca eklenir. Birden çok dosya işlense de CSV tek başlık içerir. Çıktı sırası çalışan sayısından bağımsız olarak deterministiktir; kronolojik sıra anlamına gelmez.
 
-`Input files`, seçilen ayrıştırılmış girişlerin ve Hayabusa zaman çizelgelerinin birleşik boyutunu gösterir. `Results saved` kaydedilen zaman çizelgesi dosyasının boyutunu gösterir. Her ikisi de `auto-parse` ile aynı insan tarafından okunabilen `KiB`/`MiB`/`GiB` birimlerini kullanır.
+`Input files`, seçilen ayrıştırılmış girdilerin ve Hayabusa zaman çizelgelerinin toplam boyutunu gösterir. `Results saved`, kaydedilen zaman çizelgesi dosyasının boyutunu gösterir. İkisi de `auto-parse` ile aynı, kolay okunur `KiB`/`MiB`/`GiB` birimlerini kullanır.
 
-`--sort` ile tamponlar özel geçici dizine taşar, ardından sınırlı birleştirme geçişleri kronolojik çıktı üretir. Sıralama tam saniye/nanosaniye kullanır, 1970 öncesini de destekler. Eşit zamanların sırası işçi ve bütçeden bağımsızdır. İlerleme çubuğu, tekrarlanan geçişler dahil ara ve son birleştirmelerde işlenen her olayla ilerler; terminalde görünür, çıktı yönlendirildiğinde gizlenir.
+`--sort` ile tamponlar özel geçici dizine taşar, ardından sınırlı birleştirme geçişleri kronolojik çıktı üretir. Sıralama tam saniye/nanosaniye kullanır, 1970 öncesini de destekler. Eşit zamanlı olayların sırası çalışan sayısından ve sıralama bütçesinden bağımsız olarak deterministiktir. İlerleme çubuğu, tekrarlanan geçişler dahil ara ve son birleştirmelerde işlenen her olayla ilerler; terminalde görünür, çıktı yönlendirildiğinde gizlenir.
 
-`--memory-limit` yalnızca `--sort` ile geçerlidir: toplam **sıralama tampon bütçesidir**, işlem RSS sınırı değildir. Kayıtlar, JSON nesneleri, CSV tamponları ve birleştirmeler ek bellek ister; küçük bütçe işçi sayısını azaltır. `--max-record-size` varsayılan 16 MiB kayıt sınırıdır. Biçimli JSON dizisi tek belge sayılır; gerekirse sınırı artırın veya JSONL kullanın. CSV ön okuması da sınıra dahildir.
+`--memory-limit` yalnızca `--sort` ile geçerlidir: toplam **sıralama tampon bütçesidir**, işlem RSS sınırı değildir. Kayıtlar, JSON nesneleri, CSV tamponları ve birleştirmeler ek bellek ister; küçük bütçe çalışan sayısını azaltır. `--max-record-size` varsayılan 16 MiB kayıt sınırıdır. Biçimli JSON dizisi tek belge sayılır; gerekirse sınırı artırın veya JSONL kullanın. CSV ön okuması da sınıra dahildir.
 
 Geçici disk, sonuçlara ek olarak biçimlendirilmiş olay parçalarını (varsayılan) veya genişletilmiş sıralama kayıtlarını ve birleştirme geçişlerini (`--sort`) karşılamalıdır. Her iki modda da çıktı geçici olarak hazırlanır ve girdi hatasında yayımlanmaz. Bir kayıt çok olay üretebilir; gerektiğinde zaman/artefakt filtreleyip yeterli boş alan seçin.
 
-Ctrl+C birlikte iptal eder, özel sıralama/hazırlama dizinlerini kaldırır ve `130` koduyla çıkar. Linux ve macOS'te bu aynı zamanda SIGTERM ve SIGHUP için de geçerlidir. İptal, yayın başlamadan önce zaman çizelgesinin okunması, normalleştirilmesi, birleştirilmesi ve yazılması sırasında kontrol edilir. Yakalanamayan sonlandırma veya güç kaybı hala geçici dosyalar bırakabilir.
+Ctrl+C işlemi denetimli biçimde iptal eder: özel sıralama/hazırlama dizinlerini siler ve `130` koduyla çıkar. Linux ve macOS'te SIGTERM ve SIGHUP için de aynısı geçerlidir. İptal isteği, yayımlama başlamadan önce zaman çizelgesinin okunması, normalleştirilmesi, birleştirilmesi ve yazılması sırasında denetlenir. Yakalanamayan bir sonlandırma veya güç kesintisi yine de geçici dosyalar bırakabilir.
 
-Mevcut çıkışlar `-C` gerektirir. Zaman çizelgesi girdilerin, bildirimlerin, başvurulan yerel kanıtların veya bunların korunan kanıt dizinlerinin üzerine yazılmamalıdır. Giriş hataları veya sıralama hataları mevcut zaman çizelgesine dokunulmaz. Tamamlanan zaman çizelgesi, varış yerinin yanına yerleştirilir ve atomik olarak onun yerine geçer. Daha önceki tam bir dışa aktarma işlemini korurken her çalıştırma için yeni bir çıktı dosya adı kullanın.
+Var olan bir çıktının üzerine yazmak için `-C` gerekir. Zaman çizelgesi girdilerin, manifestlerin, başvurulan yerel kanıtların veya bunların korunan kanıt dizinlerinin üzerine yazamaz. Girdi hataları veya sıralama hataları mevcut zaman çizelgesini değiştirmez. Tamamlanan zaman çizelgesi hedefin yanında hazırlanır ve hedefin yerine atomik olarak geçer. Önceki tam bir dışa aktarımı korumak önemliyse her çalıştırmada yeni bir çıktı dosya adı kullanın.
 
 ## Ayrıntılar { #further-details }
 
@@ -219,12 +219,12 @@ Mevcut çıkışlar `-C` gerektirir. Zaman çizelgesi girdilerin, bildirimlerin,
 - [Kanıt ve yorumlama](../overview/evidence-model.md)
 - [Çıktı biçimleri](../getting-started/output-formats.md)
 
-Akım Juntei girişler aşağıdaki gibi kısaltılmış etiketleri kullanır: `Comp`, `Filename`, `Args` Ve `Attr`. MFT CSV aynı zamanda mevcut durumu da kabul eder `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN` Ve `HasADS` başlıklar, sıra numarası nesillerini tutarak ve DOS/ADS ayrımlar bozulmadan. Dışa aktarılan eski etiketler kabul edilmeye devam eder ve `SourceField` gerçek girişteki yazımı korur. Hayabusa girdi kendi değerini korur `Computer` alan. Etkinlik zaman damgaları olmayan önyükleme sektörü ve güvenlik tanımlayıcı meta verileri, orijinal ayrıştırılmış sonuçlarda kalır; zaman çizelgesi olayları yaratmaz.
+Güncel Juntei girdileri `Comp`, `Filename`, `Args` ve `Attr` gibi kısaltılmış etiketler kullanır. MFT CSV ayrıca güncel `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN` ve `HasADS` başlıklarını da kabul eder; sıra numarasıyla ayrılan giriş kuşaklarını ve DOS/ADS ayrımlarını olduğu gibi korur. Eski dışa aktarım etiketleri de kabul edilmeye devam eder ve `SourceField` gerçek girdideki yazımı korur. Hayabusa girdisi kendi `Computer` alanını korur. Olay zaman damgası içermeyen önyükleme sektörü ve güvenlik tanımlayıcısı metaverileri özgün ayrıştırılmış sonuçlarda kalır; zaman çizelgesi olayı oluşturmaz.
 
 ## Yeni çok tablolu ayrıştırıcılar { #newer-multi-table-parsers }
 
-Yerel JSON/JSONL tablo adını içerir. Bağımsız CSV için tarayıcı, WebCache ve Outlook sütun şemasını kullanır; CSV dosyasını yeniden adlandırmak veya kaynak eki yorumlamayı değiştirmez. UAL bilinen zaman alanlarını kullanır, sayaçları veya tarih benzeri metni tarih saymaz.
+Yerel JSON/JSONL her tablonun adını taşır. Bağımsız bir CSV için tarayıcı, WebCache ve Outlook adaptörleri tabloyu sütun şemasından tanır; bu nedenle CSV dosyasını yeniden adlandırmak veya otomatik ayrıştırmanın kaynak eklerini kullanmak zaman damgalarının yorumunu değiştirmez. UAL yalnızca açıkça bilinen zaman alanlarını kullanır; erişim sayaçları ve tarihe benzeyen ilgisiz metinler tarih olarak tahmin edilmez.
 
-Outlook özellikleri yalnızca bildirilen zaman/çoklu zaman türünde yansıtılır. Tarihli metin metin kalır. Gömülü iletiler kimlik/üst referanslarını korur; çıkarma zamanı ekin kayıtlı zamanı yerine geçmez. Zamansız dosya, alıcı, kişi veya özellik satırları yerel veride kalır ve terminal özeti bunları zamansız kayıt olarak sayar.
+Outlook özellik satırları yalnızca bildirilen türleri zaman veya çoklu zaman türüyse yansıtılır. Tarih içeren bir metin, metin olarak kalır. Gömülü iletiler kimlik/üst referanslarını korur; çıkarma zamanı ekin kayıtlı zamanı yerine geçmez. Zamansız dosya, alıcı, kişi veya özellik satırları yerel veride kalır ve terminal özeti bunları zamansız kayıt olarak sayar.
 
-Aynı CSV/JSONL şemaları geçerlidir; yeni artefakt yüzlerce CSV sütunu eklemez. Özel bağlam `Details` içindedir.
+Aynı CSV/JSONL şemaları geçerlidir; yeni artefakt yüzlerce CSV sütunu eklemez. Artefakta özgü bağlam `Details` içinde kalır.

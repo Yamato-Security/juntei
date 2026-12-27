@@ -153,7 +153,7 @@ stream lainnya.
 
 ## Strategi investigasi { #investigation-strategy }
 
-1. Mulailah dari `ThreatName`, `Path`, `QuarantineTime`, `EntryId`, dan hash.
+1. Mulailah dari `ThreatName`, `Path`, `QuarantineTime`, `EntryID`, dan hash.
 2. Validasi `Problems` dan bandingkan ukuran yang tercatat dengan konten yang dipulihkan.
 3. Lakukan pivot SHA-256 ke host lain, EDR, sandbox, dan data threat intelligence.
 4. Korelasikan path/waktu asli dengan `$MFT`, Jurnal USN, Prefetch, Amcache, dan log peristiwa.

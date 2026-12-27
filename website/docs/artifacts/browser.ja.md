@@ -52,7 +52,7 @@
 - `Removed` のフォーム入力履歴の行は、Firefox の `moz_deleted_formhistory` に由来します。このテーブルには Android 版 Firefox が Sync のために書き込みます。デスクトップ版 Firefox では通常は空です。
 - 信頼度が `Low` の削除済みエントリは、別のレコードの断片である可能性があります。現存する行や他の証拠と照合してください。
 - 削除済みの行がないことは、何も削除されなかったことを意味しません。ゼロで埋められた領域やチェックポイントの後には、復元できるものは残りません。削除された Cookie は、現時点では復元されません。
-- データベースの内容からブラウザの系統を判定します。対応するプロファイルのパスがあれば `Browser` を Chrome や Firefox などに絞り込みますが、内容と矛盾するパスでは系統を変更しません。それ以外は `Chromium-based`、`Firefox-based`、`Safari`（判定不能なら `Unknown`）です。`User` と `Profile` はパスから取得するため、コピーすると情報が失われる場合があります。
+- `Browser` は、まずデータベースの内容から判定します。テーブルの構成から、Chromium 系か Firefox 系かがわかります。次に、同じ系統のプロファイル フォルダーにあれば、そのフォルダーからブラウザ名 (Chrome、Edge、Firefox など) を決めます。証拠を別のプロファイルにコピーした場合のように、別の系統のフォルダーにあっても判定は変わりません。ブラウザのフォルダーにない場合、ラベルは `Chromium-based`、`Firefox-based`、`Safari` のいずれかになり、内容からもパスからも判定できない場合は `Unknown` になります。`User` と `Profile` はパスだけから取得するため、ファイルを別の場所にコピーすると失われます。
 - ロールバック ジャーナル (`-journal`) は読み取りません。Internet Explorer と従来の Edge の `WebCacheV01.dat` は `parse-ese webcache` で読み取ります。[Internet Explorer と従来の Edge](webcache.md)を参照してください。
 
 ## Juntei で解析する { #parse-with-juntei }

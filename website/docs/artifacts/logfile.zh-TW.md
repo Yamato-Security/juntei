@@ -46,8 +46,8 @@ D:\$LogFile
 - LSN（記錄序號）用於排序**單一磁碟區記錄內**的記錄。它們不是時鐘時間，
   也不得跨主機或跨磁碟區比較。來自較早一輪循環緩衝區的記錄
   可能與較新的活動並存。
-- 交易表的槽位會被重複使用。請以 `TransactionFirstLsn`、`TransactionId`、用戶端
-  身分與來源進行分組，而不是只用 `TransactionId`。交易鏈可能指向已保留資料之外。
+- 交易表的槽位會被重複使用。請以 `TransactionFirstLSN`、`TransactionID`、用戶端
+  身分與來源進行分組，而不是只用 `TransactionID`。交易鏈可能指向已保留資料之外。
 - 檔案參照包含項目編號**與序號**。否則 MFT 項目被重複使用時，
   可能讓不相關的檔案看起來像是同一個檔案。
 - 由 `$MFT` 提供的路徑描述的是**所收集之 MFT 的狀態**，而非重建出的歷史
@@ -100,7 +100,7 @@ CSV 中為空，在 JSON 中為 `null`。空陣列表示沒有解碼出任何項
 記憶體用量與處理量。`--raw-data` 可能大幅增加輸出大小。在 `auto-parse` 中，於記憶體有限的
 機器上請使用 `-T` 限制同時執行的剖析器處理程序數量。
 
-若無法讀取相鄰的 MFT，Juntei 會發出警告，並在不含路徑的情況下匯出記錄；此時 `MftSource`
+若無法讀取相鄰的 MFT，Juntei 會發出警告，並在不含路徑的情況下匯出記錄；此時 `MFT-Source`
 會維持 null。此豐富化失敗不會捨棄可讀取的主要證據。
 找不到相符的 MFT 或比對結果不明確時，也會產生警告，並在摘要中計入 `Logs without a matching MFT`；
 這些不計為剖析失敗。
@@ -181,7 +181,7 @@ undo。已解碼的 `$DATA` 屬性即使沒有檔名也會呈現其大小。已�
 `Size`、`AllocatedSize`、`Attr` 與 `ReparseValue`。`NameEscaped` 用於識別以逸出序列
 表示的無效 UTF-16。重新剖析值可能是重新剖析標籤或延伸屬性大小。
 
-時間戳記物件會同時保留 `Utc` 與整數 `Filetime`；哨兵值或無效值的
+時間戳記物件會同時保留 `UTC` 與整數 `Filetime`；哨兵值或無效值的
 UTC 表示可能為 null，但仍保留其原始整數。`RedoTimes` 與 `UndoTimes`
 包含 `Created`、`Modified`、`Changed` 與 `Accessed`；缺少的成員其值為 null。
 
@@ -208,7 +208,7 @@ UTC 表示可能為 null，但仍保留其原始整數。`RedoTimes` 與 `UndoTi
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

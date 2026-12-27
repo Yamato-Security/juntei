@@ -53,7 +53,7 @@ Hive လေးခုကို ၎င်းတို့၏ transaction log မျ
 - **Registry အချိန်များသည် UTC ဖြစ်ပြီး time zone သည် အခြားအရာအားလုံးအတွက် ဖြစ်ပါသည်။** Key အချိန်များ၊ FILETIME များနှင့်
   event အချိန်အများစုသည် UTC ဖြစ်ပါသည်။ Text log များ၊ application log အချို့နှင့် အမည်များ သို့မဟုတ် string များထဲ ရေးထားသော ရက်စွဲများ
   (`Source OS (Updated on …)` ကဲ့သို့) သည် local ဖြစ်နိုင်ပါသည်။ `Bias` သည် local standard အချိန်မှ UTC သို့ မိနစ်ဖြစ်ပါသည်
-  (`UTC = local + Bias`)။ `UtcOffset` နှင့် `DaylightUtcOffset` က offset နှစ်ခုကို ပေးပြီး
+  (`UTC = local + Bias`)။ `UTC-Offset` နှင့် `DaylightUTC-Offset` က offset နှစ်ခုကို ပေးပြီး
   `TimeZoneDescription` သည် daylight အချိန် စတင်ချိန်နှင့် ကုန်ဆုံးချိန်ကို ဖော်ပြပါသည်။
 - **Time zone ပြောင်းလဲနိုင်ပါသည်။** `TimeZoneLastWrittenUTC` သည် key ၏ နောက်ဆုံးရေးသားချိန် ဖြစ်ပါသည်။ Windows သည်
   `ActiveTimeBias` (ထိုအချိန်က သက်ရောက်နေသော offset) ကို update လုပ်သည့်အခါ key ကို ကိုယ်တိုင် ပြန်ရေးသောကြောင့်
@@ -79,9 +79,9 @@ Hive လေးခုကို ၎င်းတို့၏ transaction log မျ
 - **Profile များ:** `ProfileList` သည် စနစ်ပေါ်တွင် profile ရှိခဲ့ဖူးသော အသုံးပြုသူ (နှင့် service) တိုင်းကို ဖော်ပြပြီး ဖျက်ထားသော
   account များကိုလည်း ၎င်းတို့၏ profile ကို မဖယ်ရှားမချင်း ပါဝင်ပါသည်။ Windows 10 နှင့် နောက်ပိုင်းတွင်
   `LocalProfileLoadTime` နှင့် `LocalProfileUnloadTime` ကို ရေးသားပါသည်: နောက်ဆုံး sign-in နှင့် sign-out ခန့် ဖြစ်ပါသည်။
-- **SID များ:** စက်တွင်း account များသည် `MachineSid-<RID>`၊ domain account များသည် `DomainSid-<RID>` ဖြစ်ပါသည်။
-  `MachineSid` သည် `SAM` မှ လာပါသည် (မဟုတ်လျှင် `SECURITY` ၏ `PolAcDmS` မှ)။ နှစ်ခုသည် ကိုက်ညီသင့်ပါသည်။
-  မကိုက်ညီလျှင် မတူညီသော စနစ်များ၏ hive များကဲ့သို့ `Problems` က ထိုသို့ ဖော်ပြပါသည်။ Workgroup တွင် `DomainSid` သည်
+- **SID များ:** စက်တွင်း account များသည် `MachineSID-<RID>`၊ domain account များသည် `DomainSID-<RID>` ဖြစ်ပါသည်။
+  `MachineSID` သည် `SAM` မှ လာပါသည် (မဟုတ်လျှင် `SECURITY` ၏ `PolAcDmS` မှ)။ နှစ်ခုသည် ကိုက်ညီသင့်ပါသည်။
+  မကိုက်ညီလျှင် မတူညီသော စနစ်များ၏ hive များကဲ့သို့ `Problems` က ထိုသို့ ဖော်ပြပါသည်။ Workgroup တွင် `DomainSID` သည်
   ဗလာ ဖြစ်ပါသည်။
 - **ဖိုင်တွဲတစ်ခု၊ စနစ်တစ်ခု။** `-d` ဖြင့် ဖိုင်တွဲတစ်ခုအတွင်းရှိ hive များကို စနစ်တစ်ခု၏ hive များအဖြစ် မှတ်ယူပါသည်။
   `RegBack` မိတ္တူများနှင့် အမျိုးအစားတူ ဒုတိယ hive (`SYSTEM.old`) တို့သည် ကိုယ်ပိုင် record များ ဖြစ်ပါသည်။
@@ -144,14 +144,14 @@ juntei parse-registry system-info -f SYSTEM -f SOFTWARE -t jsonl \
 
 ## စုံစမ်းစစ်ဆေးမှု ဗျူဟာ { #investigation-strategy }
 
-1. Time zone ကို ဦးစွာ ဖတ်ပါ: `UtcOffset`၊ daylight saving ရက်စွဲများနှင့် zone ကို မကြာသေးမီက ပြောင်းခဲ့/မပြောင်းခဲ့ကို
+1. Time zone ကို ဦးစွာ ဖတ်ပါ: `UTC-Offset`၊ daylight saving ရက်စွဲများနှင့် zone ကို မကြာသေးမီက ပြောင်းခဲ့/မပြောင်းခဲ့ကို
    မှတ်သားပါ။ Local-time log များကို ၎င်းဖြင့် ပြောင်းလဲပါ။
 2. ဗားရှင်း၊ build နှင့် ထည့်သွင်းသည့်ရက်စွဲကို မှတ်သားပါ။ Upgrade များအတွက် `PreviousVersions` ကို စစ်ဆေးပြီး ထည့်သွင်းသည့်ရက်စွဲကို
    အဟောင်းဆုံး ဖိုင်စနစ်နှင့် event log အချိန်များနှင့် နှိုင်းယှဉ်ပါ။
 3. `LastShutdownUTC` ကို မှတ်သားပါ: ၎င်းနောက်ပိုင်း shutdown အချိန်အသစ် မရှိဘဲ လှုပ်ရှားမှု ရှိခြင်းသည် crash၊ ပါဝါပြတ်တောက်မှု
    သို့မဟုတ် live collection ကို ညွှန်ပြပါသည်။
 4. အခြားနေရာများရှိ SID များ (BAM၊ `ProfileList`၊ event log များ) တွင် စက်တွင်းနှင့် domain account များကို ခွဲခြားရန်
-   `MachineSid` နှင့် `DomainSid` ကို အသုံးပြုပြီး နောက်ဆုံး sign-in များအတွက် profile များ၏ load နှင့် unload အချိန်များကို အသုံးပြုပါ။
+   `MachineSID` နှင့် `DomainSID` ကို အသုံးပြုပြီး နောက်ဆုံး sign-in များအတွက် profile များ၏ load နှင့် unload အချိန်များကို အသုံးပြုပါ။
 5. ကွန်ပျူတာနှင့် domain အမည်များကို event log များနှင့် ဆက်စပ်စစ်ဆေးပြီး အမည်ပြောင်းခြင်းနှင့် domain join များအတွက်
    `CompNameLastWrittenUTC` နှင့် `PrimaryDomainLastWrittenUTC` တို့နှင့် ဆက်စပ်စစ်ဆေးပါ။
 

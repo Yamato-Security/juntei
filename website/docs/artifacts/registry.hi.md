@@ -36,7 +36,7 @@ dirty हो सकता है; transaction logs में committed state ह
 - `CurrentControlSet` एक विश्लेषक/Windows alias है जो `SYSTEM\Select` के माध्यम से resolve होता है; यह
   वास्तव में संग्रहीत key नहीं है।
 - Deleted records आंशिक, पुराने, कई recovery sources में duplicated, या overwritten हो सकते हैं।
-- केवल transaction-log में मौजूद records ऐतिहासिक/मध्यवर्ती state दिखाते हैं। `recovered_from` को स्पष्ट करें।
+- केवल transaction-log में मौजूद records ऐतिहासिक/मध्यवर्ती state दिखाते हैं। `RecoveredFrom` को स्पष्ट करें।
 - `absent_value` परिणाम का अर्थ है कि query की गई key मौजूद है लेकिन parse की गई state में उसमें वह value नहीं है;
   यह सिद्ध नहीं करता कि value कभी मौजूद नहीं थी।
 - Strings, paths और command lines configuration हैं, इस बात का प्रमाण नहीं कि configure की गई क्रिया चली।

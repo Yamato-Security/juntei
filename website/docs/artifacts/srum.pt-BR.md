@@ -156,7 +156,7 @@ e o texto decodificado do programa/SID/objeto usado pelas linhas dos provedores.
 
 ## Estratégia de investigação { #investigation-strategy }
 
-1. Identifique o programa com `EXE-Info`, `AppType` e `AppID`; não confunda `Id` com PID.
+1. Identifique o programa com `EXE-Info`, `AppType` e `AppID`; não confunda `ID` com PID.
 2. Agrupe as linhas de rede por programa, usuário, perfil, interface e intervalo de tempo.
 3. Compare os bytes enviados/recebidos com as linhas de base normais e com outros hosts.
 4. Correlacione os intervalos suspeitos com Prefetch, logs de eventos, dados de DNS/proxy/firewall e acesso a arquivos.

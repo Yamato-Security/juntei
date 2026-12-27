@@ -1,12 +1,12 @@
 # LNK のショートカット { #lnk-shortcuts }
 
-Juntei はアーティファクトのレコード、メタデータ、解析時の診断情報を保持します。パーサー固有の検知ルールは Juntei Pro で評価します。Persistence Hunter の既存チェックとポリシープロファイルは引き続き利用できます。
+Juntei はアーティファクトのレコード、メタデータ、解析時の診断情報を保持します。パーサー固有の検知ルールは Juntei Pro で評価します。Persistence Hunter の既存チェックとポリシー プロファイルは引き続き利用できます。
 
 ## LNK ファイルとは { #what-lnk-files-are }
 
-Windows シェル リンク (`.lnk`) ファイルには、ターゲットと起動引数、作業ディレクトリ、アイコン、ウィンドウ状態、ターゲット メタデータ、ボリューム/ネットワーク情報、シェル名前空間項目、およびオプションの分散リンク追跡識別子が記述されます。 Windows とアプリケーションは、最近使ったアイテム、デスクトップ、スタート メニュー、その他の場所にそれらを作成します。攻撃者は悪意のあるショートカットを直接配布することもあります。
+Windows のシェル リンク (`.lnk`) ファイルには、ターゲット (リンク先) とその起動引数、作業ディレクトリ、アイコン、ウィンドウの状態、ターゲットのメタデータ、ボリュームとネットワークの情報、シェル名前空間の項目、そして必要に応じて分散リンク トラッキングの識別子が記録されます。Windows とアプリケーションは、[最近使った項目]、デスクトップ、スタート メニューなどの場所にこれらを作成します。攻撃者が悪意のあるショートカットを直接送り付けることもあります。
 
-最近使ったフォルダー LNK は、リムーバブル ドライブやネットワーク共有など、存在しないターゲットとのユーザー操作をサポートできます。任意の LNK は、クリックされなくても存在できます。
+Recent フォルダーの LNK は、リムーバブル ドライブやネットワーク共有上のものも含め、もう存在しないターゲットをユーザーが操作したことの裏付けになります。一方、任意の場所にある LNK は、一度もクリックされないまま存在していることもあります。
 
 <span class="evidence-strength">この証拠から判断できること:</span> 記録されたリンク先の情報を含むショートカットが作成、または更新されました。保存場所や周辺のアーティファクトを考慮して、実際の使用を裏付けるか判断してください。
 
@@ -19,16 +19,16 @@ Windows シェル リンク (`.lnk`) ファイルには、ターゲットと起�
 %PROGRAMDATA%\Microsoft\Windows\Start Menu\Programs\...
 ```
 
-`Recent` だけでなく、ユーザー プロファイル全体と収集されたアーカイブ/電子メール コンテンツを検索します。場所によって解釈が変わるため、ソース ファイル自体の時間とパスを保存してください。
+`Recent` だけでなく、ユーザー プロファイル全体と、収集したアーカイブやメールの内容も検索してください。保存場所によって解釈が変わるため、ショートカット ファイル自体の日時とパスを保持してください。
 
 ## 分析時の注意点 { #analyst-cautions }
 
-- ターゲット時間、サイズ、MFT 参照、およびボリューム データは、LNK に保存されるスナップショットです。これらはショートカット ファイル自体のメタデータではないため、古い可能性があります。
-- `MachineID`、MAC、およびトラッカーの作成時間は、分散リンク追跡コンテキストを表します。これは通常、リンクを作成/更新したマシンであり、リンクを見つけたマシンである必要はありません。
-- MAC のような UUID ノードは、仮想化、ランダム化、または非ネットワーク ID から取得される可能性があります。
-- `Args` は、無害な実行可能ファイル (`powershell.exe`、`rundll32.exe`、`mshta.exe`) を危険なものにする可能性があります。
-- ANSI 文字列にはソース システムのコード ページが必要です。多くの日本語リンクには `--code-page 932` を使用してください。
-- ショートカットは作成またはコピーできます。そのフィールドを、Prefetch、ジャンプ リスト、RecentDocs、イベント ログ、またはその他のサポートのない実行と同一視しないでください。
+- ターゲットの日時、サイズ、MFT 参照、ボリュームのデータは、LNK に保存されたスナップショットです。ショートカット ファイル自体のメタデータではなく、古くなっている可能性があります。
+- `MachineID`、MAC、トラッカーの作成日時は分散リンク トラッキングの情報で、一般にはリンクを作成または更新したコンピューターを表します。LNK が見つかったコンピューターとは限りません。
+- MAC アドレスのように見える UUID のノード部分は、仮想化、ランダム化、またはネットワーク以外の識別子から作られている場合があります。
+- `Args` によって、無害な実行ファイル (`powershell.exe`、`rundll32.exe`、`mshta.exe`) が危険なものになることがあります。
+- ANSI 文字列を読むには、元のシステムのコード ページが必要です。日本語のリンクの多くには `--code-page 932` を使用してください。
+- ショートカットは細工したりコピーしたりできます。Prefetch、ジャンプ リスト、RecentDocs、イベント ログなどの裏付けなしに、そのフィールドを実行の証拠とみなさないでください。
 
 ## Juntei で解析する { #parse-with-juntei }
 
@@ -53,39 +53,39 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 
 ## CSV 出力フィールド { #csv-output-fields }
 
-| フィールドグループ | フィールドと解釈 |
+| フィールド グループ | フィールドと解釈 |
 |---|---|
-| ソース | `SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`: ショートカット パスとホスト ファイル システムの時間。これらは目標タイムとは別のものです。 |
-| 目標タイム | `TargetCreated`、`TargetModified`、`TargetAccessed`: LNK に記録されたスナップショット。現在のターゲットのメタデータではなく、有用な歴史的手がかり。 |
-| ターゲットの基本 | `FileSize`、`RelativePath`、`WorkingDirectory`、`FileAttributes`、`HeaderFlags`: 記録されたターゲット/起動コンテキスト。引数によって意味が変わる可能性があります。 |
-| ボリューム | `DriveType`、`VolumeSerialNumber`、`VolumeLabel`: 固定/削除可能/ネットワーク コンテキストを識別し、他のショートカットを関連付けます。 |
-| パス | `LocalPath`、`NetworkPath`、`CommonPath`、`TargetIDAbsolutePath`: 相補的なパス表現。不一致とシェル名前空間パスを確認します。 |
-| 起動動作 | `Args`、`ShowWindow`、`HotKey`、`ShimLayer`、`DarwinId`: シェルがターゲットを起動または構成する方法。 `Args` は重要です。 |
-| NTFS ID | `TargetMFTEntryNumber`、`TargetMFTSequenceNumber`: リンク作成時のターゲット参照。両方とも `$MFT` に一致します。 |
-| 追跡 | `MachineID`、`MachineMACAddress`、`TrackerCreatedOn`、`VolumeDroid`、`FileDroid`、`VolumeDroidBirth`、`FileDroidBirth`: 分散リンク トラッキング。帰属のみではなく、相関関係として使用してください。 |
-| 追加ブロック | `ExtraBlocksPresent`: 利用可能なオプションの構造のリスト。他のどのフィールドがサポートされているかについて説明します。 |
-| プレゼンテーション | `Name`、`IconLocation`、`IconIndex`、`IconEnvironment`、`EnvironmentVariables`: 表示および環境拡張されたターゲット データ。攻撃者は誤解を招く名前やアイコンを使用する可能性があります。 |
-| シェルフォルダー | `KnownFolder`、`SpecialFolder`: デコードされた Windows シェル フォルダー識別子。 |
-| ネットワーク | `NetworkDevice`、`NetworkProvider`: ネットワーク共有/デバイスおよびプロバイダーのコンテキスト。 |
-| エンコーディング | `ConsoleCodePage`: コンソール コード ページが存在する場合は記録されます。パーサー `--code-page` とは別のものです。 |
-| 追跡データ | `AppendedBytes`: 論理終了後のバイト数。予期しないデータは、密輸または不正な形式のファイルを示している可能性があります。 |
-| 検証 | `Problems`: 損傷、切り捨て、不整合なブロック、またはデコードの制限。レビューに含めます。 |
+| ソース | `SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`: ショートカットのパスと、ホストのファイル システム上の日時。ターゲットの日時とは別のものです。 |
+| ターゲットの日時 | `TargetCreated`、`TargetModified`、`TargetAccessed`: LNK に記録されたスナップショット。過去の状態を知る手がかりになりますが、現在のターゲットのメタデータではありません。 |
+| ターゲットの基本情報 | `FileSize`、`RelativePath`、`WorkingDirectory`、`FileAttributes`、`HeaderFlags`: 記録されたターゲットと起動の情報。引数によって意味が変わることがあります。 |
+| ボリューム | `DriveType`、`VolumeSerialNumber`、`VolumeLabel`: 固定、リムーバブル、ネットワークのどれかを識別し、ほかのショートカットとの関連付けに使います。 |
+| パス | `LocalPath`、`NetworkPath`、`CommonPath`、`TargetID-AbsolutePath`: 互いに補い合うパスの表現。食い違いやシェル名前空間のパスを確認してください。 |
+| 起動動作 | `Args`、`ShowWindow`、`HotKey`、`ShimLayer`、`DarwinID`: シェルがターゲットをどのように起動または構成するか。`Args` が特に重要です。 |
+| NTFS ID | `TargetMFT-EntryNumber`、`TargetMFT-SequenceNumber`: リンク作成時のターゲットの参照。両方を `$MFT` と照合してください。 |
+| 追跡 | `MachineID`、`MachineMAC-Address`、`TrackerCreatedOn`、`VolumeDroid`、`FileDroid`、`VolumeDroidBirth`、`FileDroidBirth`: 分散リンク トラッキング。関連付けに使い、これだけで帰属を判断しないでください。 |
+| 追加ブロック | `ExtraBlocksPresent`: 存在するオプションの構造の一覧。ほかのどのフィールドに裏付けとなる構造があるかがわかります。 |
+| 表示 | `Name`、`IconLocation`、`IconIndex`、`IconEnvironment`、`EnvironmentVariables`: 表示名と、環境変数を展開したターゲットのデータ。攻撃者は、誤解を招く名前やアイコンを使うことがあります。 |
+| シェル フォルダー | `KnownFolder`、`SpecialFolder`: デコードした Windows シェル フォルダーの識別子。 |
+| ネットワーク | `NetworkDevice`、`NetworkProvider`: ネットワーク共有またはデバイスと、プロバイダーの情報。 |
+| エンコーディング | `ConsoleCodePage`: 記録されている場合はコンソールのコード ページ。パーサーの `--code-page` とは別のものです。 |
+| 末尾のデータ | `AppendedBytes`: 論理的な終端より後のバイト列。予期しないデータは、データの隠し込み (スマグリング) や不正な形式のファイルを示している可能性があります。 |
+| 検証 | `Problems`: 破損、切り詰め、ブロックの不整合、デコードの制限。レビューの対象に含めてください。 |
 
-JSON/JSONL は、すべてのターゲット ID 項目 (種類、名前、GUID、FAT 時間および MFT 参照)、すべての追加データ ブロック、プロパティ ストア プロパティ、コンソール設定、および生の構造関係をさらに保持します。フラットな CSV 行だけに依存するのではなく、疑わしいショートカットに使用してください。ネストされた `TargetItems` 時間は、格納されたオフセットのない FAT シェル項目クロックから取得されます。従来の `Z` レンダリングは UTC を証明しません。 `auto-parse --timezone` はそれらを保存します。 LNK ヘッダーのターゲット FILETIME とトラッカー時間は、変換可能な絶対タイムスタンプのままです。
+JSON/JSONL には、さらに、すべてのターゲット ID 項目 (種類、名前、GUID、FAT の日時、MFT 参照)、すべての追加データ ブロック、プロパティ ストアのプロパティ、コンソールの設定、構造どうしの生の関係が保持されます。疑わしいショートカットでは、フラットな CSV の行だけに頼らず、こちらを使用してください。ネストされた `TargetItems` の日時は、オフセットが保存されていない FAT のシェル項目の時刻から取得されます。従来どおり `Z` を付けて表示されますが、UTC である証明にはなりません。`auto-parse --timezone` はこれらの値を変換せずに保持します。LNK ヘッダーのターゲットの FILETIME とトラッカーの日時は、変換できる絶対タイムスタンプのままです。
 
 ## 調査戦略 { #investigation-strategy }
 
-1. ターゲットフィールドを解釈する前に、ソースの場所とソース時間を調べてください。
-2. ターゲット パス、`Args`、`WorkingDirectory`、および環境ブロックからの効果的な起動を再構築します。
-3. ターゲット MFT リファレンス、ボリューム シリアル、ネットワーク パス、ドロイド、MachineID、および MAC を証拠全体にピボットします。
-4. 実行については、Prefetch とイベント ログを確認してください。ユーザー操作については、Jump Lists/RecentDocs を確認してください。
-5. 悪意のある添付ファイルの場合は、追加されたデータを保存し、LNK 自体をハッシュ/分析します。
+1. ターゲットのフィールドを解釈する前に、ショートカット自体の場所と日時を確認します。
+2. ターゲットのパス、`Args`、`WorkingDirectory`、環境変数のブロックから、実際に起動される内容を再構成します。
+3. ターゲットの MFT 参照、ボリューム シリアル番号、ネットワーク パス、Droid、MachineID、MAC を手がかりに、ほかの証拠を横断して検索します。
+4. 実行については Prefetch とイベント ログを、ユーザーの操作についてはジャンプ リストと RecentDocs を確認します。
+5. 悪意のある添付ファイルの場合は、末尾に付加されたデータを保持し、LNK 自体のハッシュを取って分析します。
 
 ## さらに詳しい情報 { #further-details }
 
-- [Microsoft オープン仕様: MS-SHLLINK](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-shllink/)
+- [Microsoft Open Specifications: MS-SHLLINK](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-shllink/)
 - [ys-lnk-parser](https://github.com/Yamato-Security/ys-lnk-parser)
-- [Sootmark シェル](https://github.com/Sootmark/shell)
+- [Sootmark shell](https://github.com/Sootmark/shell)
 - [LnkParse3](https://github.com/Matmaus/LnkParse3)
 
 `TargetItemTypes`: CSV (`|`): `RootFolder|FileEntry|CdBurn`; JSON/JSONL: `["RootFolder", "FileEntry", "CdBurn"]`.

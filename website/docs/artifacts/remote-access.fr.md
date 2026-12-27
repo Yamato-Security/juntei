@@ -51,7 +51,7 @@ elle fournit le SID de chaque utilisateur.
 
 - **Les heures des clés sont des heures de liste.** `Default`, `SshHostKeys` et `Map Network Drive MRU` contiennent des listes,
   et la dernière écriture de leur clé correspond à la dernière modification de la liste. Cette heure appartient au premier élément
-  (`MruPosition` 0). Pour les autres, ce n'est qu'une borne supérieure. Une clé `Servers\<host>`, de session,
+  (`MRU-Position` 0). Pour les autres, ce n'est qu'une borne supérieure. Une clé `Servers\<host>`, de session,
   `Network\<letter>` ou de partage possède sa propre heure.
 - **Enregistré ne signifie pas utilisé.** Une session PuTTY ou WinSCP peut être enregistrée sans jamais se connecter. PuTTY
   réécrit `Recent sessions` lorsqu'une session enregistrée est lancée, et ajoute une clé d'hôte lorsqu'un serveur est

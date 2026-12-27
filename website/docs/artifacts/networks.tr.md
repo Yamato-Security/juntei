@@ -61,8 +61,8 @@ SYSTEM kovanı gereklidir.
 - **Yalnızca ilk ve son.** Her profilin her bağlantısı değil, yalnızca bir ilk ve bir son bağlantısı
   vardır. Profil anahtarının son yazılma zamanı genellikle son bağlantıyla eşleşir.
 - **Adlar tekrarlanır.** Windows, yönetilmeyen kablolu ağları "Network", "Network 2" vb. olarak
-  adlandırır. Wi-Fi SSID'leri benzersiz değildir. Ağları birbirinden ayırmak için `GatewayMac` ve
-  `DnsSuffix` kullanın ve bunları DHCP günlükleri ve varlık envanteriyle ilişkilendirin. Bir ağ geçidi
+  adlandırır. Wi-Fi SSID'leri benzersiz değildir. Ağları birbirinden ayırmak için `GatewayMAC` ve
+  `DNS-Suffix` kullanın ve bunları DHCP günlükleri ve varlık envanteriyle ilişkilendirin. Bir ağ geçidi
   MAC adresi mutlaka bir Wi-Fi erişim noktası BSSID'si değildir ve tek başına fiziksel konumu
   kanıtlamaz.
 - **Paylaşımlar, proxy'ler ve yollar** yapılandırmadır: bir paylaşım veya bağlantı noktası proxy'si
@@ -132,7 +132,7 @@ kalıcı yolu listeler.
 1. Profilleri `LastConnectedUTC` değerine göre sıralayın ve olay zamanı civarındaki ağları denetleyin:
    bilinmeyen Wi-Fi ağları, mobil erişim noktaları, VPN'ler.
 2. Aynı ada sahip ağları birbirinden ayırmak ve bir ağı ana bilgisayarlar arasında eşleştirmek için
-   `GatewayMac` ve `DnsSuffix` kullanın.
+   `GatewayMAC` ve `DNS-Suffix` kullanın.
 3. Her bağlantı noktası proxy'sini ve paylaşımı denetleyin. Dahili bir ana bilgisayarın 3389 veya 445
    numaralı bağlantı noktasına yönelen bir proxy ya da bir hazırlık klasörünün (`C:\ProgramData`,
    `C:\Users\Public`) paylaşımı bir ipucudur. Olay günlükleri (`netsh` işlem oluşturma, 5142/5144

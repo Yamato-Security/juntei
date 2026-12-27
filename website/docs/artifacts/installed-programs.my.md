@@ -59,7 +59,7 @@ C:\Users\<user>\NTUSER.DAT
   ဖြစ်ရန် မလိုပါ။
 - **Publisher။** ၎င်းသည် installer က ပေးထားသော registry metadata ဖြစ်ပြီး အတည်ပြုထားသော signature အချက်အလက် မဟုတ်ပါ။
 - **Architecture။** `Wow6432Node` တွင် 64-bit Windows ပေါ်ရှိ 32-bit ပရိုဂရမ်များ ပါဝင်သည် (`Architecture` `x86`,
-  `Wow64` `True`)။ အခြား entry များသည် စနစ်၏ ကိုယ်ပိုင် architecture ဖြစ်သည် (ဗလာ)။ Package ၏ architecture
+  `WOW64` `True`)။ အခြား entry များသည် စနစ်၏ ကိုယ်ပိုင် architecture ဖြစ်သည် (ဗလာ)။ Package ၏ architecture
   မှာ ၎င်း၏ ကိုယ်ပိုင်ဖြစ်သည် (`x64`, `neutral`, …)။
 - **WSL။** `Version` သည် distribution ၏ `Flags` မှ WSL version ဖြစ်သည် (`0x8`: WSL 2 ၏ virtual machine တွင်
   run သည်)။ Distribution ၏ ကိုယ်ပိုင် `Version` value (`Details` တွင်) မှာ ၎င်း၏ ဖိုင်စနစ် version ဖြစ်ပြီး WSL 1

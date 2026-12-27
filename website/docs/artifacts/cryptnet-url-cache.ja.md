@@ -31,10 +31,10 @@ C:\Windows\ServiceProfiles\NetworkService\AppData\LocalLow\Microsoft\CryptnetUrl
 - **ほとんどのエントリは Windows 自身の証明書確認です。** CRL、OCSP 応答、発行者の証明書、`ctldl.windowsupdate.com` から取得した信頼リストの CAB は、どのコンピューターにもあります。まずは、内容が証明書データではないダウンロードを確認してください。概要には、ASN.1 (DER)、PEM、空の内容と、信頼リストのオブジェクトの種類の CAB を除く、すべてのダウンロードが一覧表示されます。
 - **最後の同期だけが保持されます。** 同じ URL を再びダウンロードするとエントリが置き換えられるため、最終同期時刻は最初ではなく、最新のダウンロードまたは再検証の時刻です。クエリ文字列が異なれば別の URL となり、別のエントリになります。
 - **アカウントはキャッシュの持ち主であり、ユーザーの操作を示すものではありません。** ユーザーが実行した `certutil` は、そのユーザーのキャッシュに書き込みます。サービスやスケジュールされたタスクなどから SYSTEM として実行された場合は、`systemprofile` に書き込みます。LocalService または NetworkService として実行されるサービスは、それぞれのキャッシュに書き込みます。Juntei は、アカウントを `Profile` に、アプリ コンテナーのパッケージを `Package` に出力します。
-- **削除と判断する前に収集状況を確認する。** ファイルが片方しかない場合、収集漏れや隔離、削除などが考えられます。`certutil -urlcache <URL> delete` は 1 件、`certutil -urlcache * delete` は全件を削除します。`Problems` を確認してください。大文字と小文字だけが異なる名前が複数ある場合、Juntei は完全一致で一意に特定できるファイルだけをペアにします。
+- **削除と判断する前に、収集状況を確認してください。** ファイルが片方しかない場合、収集漏れや隔離、削除などが考えられます。`certutil -urlcache <URL> delete` は 1 件、`certutil -urlcache * delete` は全件を削除します。`Problems` を確認してください。大文字と小文字だけが異なる名前が複数ある場合、Juntei は完全一致で一意に特定できるファイルだけをペアにします。
 - **サーバーの時刻は、サーバー上のファイルについての時刻です。** `LastModified`、ETag、`ThisUpdate`、`NextUpdate`、`PublishTime` は、サーバーまたはダウンロードされたオブジェクトから得たものです。別の場所でホストされている同じペイロードを結び付ける手がかりにはなりますが、コンピューター上の活動を示すものではありません。
 - **時刻は UTC です。** すべての時刻は UTC の FILETIME です。
-- **キャッシュの名前を確認する。** `NameMatchesURL` は不一致の場合に `false`、URL を検証できない場合に空欄になります。不一致だけではファイルの由来は断定できません。`Problems` も確認してください。
+- **キャッシュの名前を確認してください。** `NameMatchesURL` は不一致の場合に `false`、URL を検証できない場合に空欄になります。不一致だけではファイルの由来は断定できません。`Problems` も確認してください。
 
 ## Juntei で解析する { #parse-with-juntei }
 
@@ -80,9 +80,9 @@ Juntei は、エントリごとに 1 つのレコードを、キャッシュの�
 | `ResponseType` | `HTTP`。HTTP 応答の詳細が保持されていない場合は `None`。 |
 | `ResponseFlags` | キャッシュされたコピーをサーバーと照合して確認した場合は `Validated`。その他のフラグは 16 進数で示します。 |
 | `ThisUpdate`、`NextUpdate` | CRL、OCSP 応答、または信頼リストの this-update と next-update の時刻 (UTC)。 |
-| `PublishTime` | 次回の更新データの公開予定時刻（記録がある場合、UTC）。 |
+| `PublishTime` | 次回の更新データの公開予定時刻 (記録がある場合、UTC)。 |
 | `PreFetchStatus` | Windows による CRL、OCSP 応答、信頼リストのバックグラウンド更新の状態。`Pending`、`OCSP offline` (エラー 4304)、`Unchanged` (エラー 4350)、`Invalid content` (エラー 13)、または `Error n` です。 |
-| `ExpireTime` | オブジェクトの有効期限（UTC）。実際の削除時期はキャッシュのポリシーによって異なります。 |
+| `ExpireTime` | オブジェクトの有効期限 (UTC)。実際の削除時期はキャッシュのポリシーによって異なります。 |
 | `FlushExemptSeconds` | `Default` (`CryptnetDefaultFlushExemptSeconds` レジストリ値。変更されていなければ 28 日)、`Disabled` (削除されない)、または秒数。 |
 | `ProxyID` | 応答の `Via`、ETag、`Last-Modified` ヘッダーから Windows が計算する MD5 ハッシュの一部 (16 進数)。0 の場合は空です。 |
 | `NameMatchesURL` | ファイル名 (`<hash>_` がある場合はその後ろの部分) が URL の MD5 と一致するかどうか。 |

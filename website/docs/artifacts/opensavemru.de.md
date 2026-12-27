@@ -114,7 +114,7 @@ Datei jedes Hives (den ersten Eintrag von `*`) auf.
    Netzwerk sowie nach Dateien, deren Namen auf Anmeldedaten oder Exporte hindeuten.
 3. Verwenden Sie `LastVisitedPidlMRU`, um ein Programm mit dem zuletzt verwendeten Ordner zu verknüpfen, sowie `CIDSizeMRU` und
    `FirstFolder` für Programme, die die Dialoge überhaupt verwendet haben.
-4. Korrelieren Sie die Pfade und `MftEntry` mit der `$MFT`, dem USN-Journal, LNK-Dateien, Jump Lists,
+4. Korrelieren Sie die Pfade und `MFT-Entry` mit der `$MFT`, dem USN-Journal, LNK-Dateien, Jump Lists,
    ShellBags und RecentDocs.
 
 ## Weitere Informationen { #further-details }

@@ -46,8 +46,8 @@ Beleg dafür, dass sie nie stattgefunden hat.
 - LSNs (Log Sequence Numbers) ordnen Datensätze **innerhalb des Protokolls eines Volumes**. Sie sind keine Uhrzeiten
   und dürfen nicht über Hosts oder Volumes hinweg verglichen werden. Datensätze aus älteren Durchläufen des Ringpuffers
   können neben neuerer Aktivität erhalten bleiben.
-- Ein Slot der Transaktionstabelle wird wiederverwendet. Gruppieren Sie mit `TransactionFirstLsn`, `TransactionId`, Client-Identität
-  und Quelle statt nur mit `TransactionId`. Ketten können auf Bereiche außerhalb der erhaltenen Daten verweisen.
+- Ein Slot der Transaktionstabelle wird wiederverwendet. Gruppieren Sie mit `TransactionFirstLSN`, `TransactionID`, Client-Identität
+  und Quelle statt nur mit `TransactionID`. Ketten können auf Bereiche außerhalb der erhaltenen Daten verweisen.
 - Dateireferenzen enthalten eine Eintragsnummer **und eine Sequenznummer**. Andernfalls kann die Wiederverwendung eines MFT-Eintrags
   dazu führen, dass nicht zusammenhängende Dateien als dieselbe Datei erscheinen.
 - Von der `$MFT` gelieferte Pfade beschreiben den **gesicherten MFT-Zustand**, keinen rekonstruierten historischen
@@ -100,7 +100,7 @@ Es wird jeweils ein vollständiges Protokoll samt seinen geparsten Datensätzen 
 Speicherbedarf und Aufwand. `--raw-data` kann die Ausgabegröße stark erhöhen. Verwenden Sie in `auto-parse` `-T`, um
 auf einem Rechner mit begrenztem Speicher die Anzahl gleichzeitiger Parserprozesse zu beschränken.
 
-Wenn eine benachbarte MFT nicht gelesen werden kann, gibt Juntei eine Warnung aus und exportiert das Protokoll ohne Pfade; `MftSource`
+Wenn eine benachbarte MFT nicht gelesen werden kann, gibt Juntei eine Warnung aus und exportiert das Protokoll ohne Pfade; `MFT-Source`
 bleibt dann null. Dieser Fehler bei der Anreicherung verwirft keine lesbaren primären Beweisdaten.
 Fehlende oder mehrdeutige MFT-Zuordnungen erzeugen ebenfalls eine Warnung und einen Zähler `Logs without a matching MFT`
 in der Zusammenfassung; sie zählen nicht als Parse-Fehler.
@@ -181,7 +181,7 @@ Jedes Dateinamenobjekt enthält die Referenzen auf Datei und übergeordnetes Ver
 `Size`, `AllocatedSize`, `Attr` und `ReparseValue`. `NameEscaped` kennzeichnet ungültiges UTF-16,
 das mit Escape-Sequenzen dargestellt wird. Ein Reparse-Wert kann ein Reparse-Tag oder die Größe erweiterter Attribute sein.
 
-Zeitstempelobjekte bewahren sowohl `Utc` als auch die ganzzahlige `Filetime`; ein Sentinel- oder ungültiger Wert kann
+Zeitstempelobjekte bewahren sowohl `UTC` als auch die ganzzahlige `Filetime`; ein Sentinel- oder ungültiger Wert kann
 eine UTC-Darstellung von null haben und dennoch seine ursprüngliche Ganzzahl behalten. `RedoTimes` und `UndoTimes`
 enthalten `Created`, `Modified`, `Changed` und `Accessed`; die Werte fehlender Elemente sind null.
 
@@ -208,7 +208,7 @@ Finden Sie beispielsweise alle Datensätze, die auf einer der beiden Seiten eine
 ```bash
 jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
   .Name | endswith(".encrypted"))) |
-  {Lsn, TransactionId, TransactionFirstLsn, RedoOperation, UndoOperation,
+  {LSN, TransactionID, TransactionFirstLSN, RedoOperation, UndoOperation,
    RedoFileNames, UndoFileNames}' logfile.jsonl
 ```
 

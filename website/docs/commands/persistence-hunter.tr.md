@@ -135,7 +135,7 @@ kovanının yerini alamaz. SOFTWARE kovanında kaydedilen özgün sistem sürüc
 eşlenir; böylece özgün bir `C:` birimini farklı bir kanıt sürücüsü etiketi altında bağlamak yük meta
 verilerinin atılmasına neden olmaz.
 
-`auto-parse` da avcıyı çalıştırır ve her bilgisayar dizininin içine `persistence/PersistenceHunter.csv`
+`auto-parse` da avcıyı çalıştırır ve her bilgisayar dizininin içine `Persistence/PersistenceHunter.csv`
 (veya `.json`/`.jsonl`) dosyasını, yanına da `PersistenceHunter-logs.txt` dosyasını kaydeder. Bulguları ayrıca
 isteğe bağlı `-j <FILE>` SIEM zaman çizelgesine de girer. Otomatik ayrıştırma, izin kurallarıyla eşleşen
 girdiler dahil olmak üzere eksiksiz yapılandırma envanterini korumak için `--min-severity info` kullanır.

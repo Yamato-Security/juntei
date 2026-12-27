@@ -159,7 +159,7 @@ and decoded program/SID/object text used by provider rows.
 
 ## Investigation strategy
 
-1. Identify the program with `EXE-Info`, `AppType`, and `AppID`; do not confuse `Id` with PID.
+1. Identify the program with `EXE-Info`, `AppType`, and `AppID`; do not confuse `ID` with PID.
 2. Group network rows by program, user, profile, interface, and time interval.
 3. Compare bytes sent/received with normal baselines and other hosts.
 4. Correlate suspicious intervals with Prefetch, event logs, DNS/proxy/firewall data, and file access.

@@ -36,13 +36,13 @@ Windows Vista 이상은 12바이트 헤더, 범주별로 정렬된 하위 범주
   보존됩니다. 알 수 없는 설정 플래그는 `Success`와 `Failure`를 비워 두며 감사 설정 수 집계에서
   제외됩니다. 손상된 개수 테이블로 인해 예약된 워드가 다른 감사 설정으로 승격되지는 않습니다.
   캡처에는 이름/GUID 카탈로그 범위를 넘어서는 추가 슬롯이 포함될 수 있습니다. 해당 설정과 숫자
-  `SubcategoryId`는 이름/GUID가 빈 상태로 유지되며, 매핑되지 않은 슬롯 자체가 손상의 증거는 아닙니다.
+  `SubcategoryID`는 이름/GUID가 빈 상태로 유지되며, 매핑되지 않은 슬롯 자체가 손상의 증거는 아닙니다.
 
 
 - **순서는 Windows 고유의 순서입니다.** 범주 내에서 설정은 하위 범주 GUID가 아닌 메시지 ID 순서로
   배열됩니다. Special Logon(`%%12548`, Logon/Logoff의 인덱스 4)은 IPsec Quick Mode보다 앞에 옵니다.
   GUID 순서로 읽는 도구는 Windows 10의 기본값을 Special Logon "No Auditing", IPsec Quick Mode
-  "Success"로 보고합니다. `SubcategoryId`는 이벤트 4719(System audit policy was changed)가 제공하는
+  "Success"로 보고합니다. `SubcategoryID`는 이벤트 4719(System audit policy was changed)가 제공하는
   것과 동일한 ID이므로 둘을 서로 대조할 수 있습니다.
 - **출처가 아닌 현재 적용 중인 정책.** 그룹 정책과 로컬 정책은 같은 값을 기록합니다. 그룹 정책의
   `audit.csv`(SYSVOL 및 `C:\Windows\System32\GroupPolicy`에 있음)는 적용하려고 했던 내용을

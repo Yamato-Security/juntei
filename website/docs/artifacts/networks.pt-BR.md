@@ -57,7 +57,7 @@ dos perfis em UTC.
 - **Apenas a primeira e a última.** Cada perfil tem uma primeira e uma última conexão, não todas as
   conexões. A última gravação da chave do perfil geralmente coincide com a última conexão.
 - **Os nomes se repetem.** O Windows nomeia redes cabeadas não gerenciadas como "Network", "Network 2" e assim por diante.
-  Os SSIDs de Wi-Fi não são únicos. Use `GatewayMac` e `DnsSuffix` para diferenciar as redes e
+  Os SSIDs de Wi-Fi não são únicos. Use `GatewayMAC` e `DNS-Suffix` para diferenciar as redes e
   correlacione-os com logs de DHCP e com o inventário de ativos. Um MAC de gateway não é necessariamente o BSSID de um ponto de acesso Wi-Fi e, sozinho, não estabelece a localização física.
 - **Compartilhamentos, proxies e rotas** são configuração: um compartilhamento ou um proxy de porta pode ser configurado e
   nunca usado. Nenhum valor tem horário próprio; a última gravação da chave indica quando qualquer um deles
@@ -124,7 +124,7 @@ rotas persistentes.
 
 1. Ordene os perfis por `LastConnectedUTC` e verifique as redes próximas ao incidente: redes
    Wi-Fi desconhecidas, hotspots móveis, VPNs.
-2. Use `GatewayMac` e `DnsSuffix` para diferenciar redes com o mesmo nome e para associar uma
+2. Use `GatewayMAC` e `DNS-Suffix` para diferenciar redes com o mesmo nome e para associar uma
    rede entre hosts.
 3. Verifique todos os proxies de porta e compartilhamentos. Um proxy de porta para a porta 3389 ou 445 de um host interno, ou um compartilhamento
    de uma pasta de preparação (`C:\ProgramData`, `C:\Users\Public`), é uma pista. Correlacione com os logs

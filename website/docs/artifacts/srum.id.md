@@ -157,7 +157,7 @@ dan teks program/SID/objek yang didekode yang digunakan oleh baris provider.
 
 ## Strategi investigasi { #investigation-strategy }
 
-1. Identifikasi program dengan `EXE-Info`, `AppType`, dan `AppID`; jangan menyamakan `Id` dengan PID.
+1. Identifikasi program dengan `EXE-Info`, `AppType`, dan `AppID`; jangan menyamakan `ID` dengan PID.
 2. Kelompokkan baris jaringan berdasarkan program, pengguna, profil, antarmuka, dan interval waktu.
 3. Bandingkan byte yang dikirim/diterima dengan baseline normal dan host lain.
 4. Korelasikan interval yang mencurigakan dengan Prefetch, log peristiwa, data DNS/proxy/firewall, dan akses berkas.

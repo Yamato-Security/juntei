@@ -152,7 +152,7 @@ Entry 1: ALLOW (type 0x00)
 
 ## استراتيجية التحقيق { #investigation-strategy }
 
-1. ابدأ من `ThreatName` و`Path` و`QuarantineTime` و`EntryId` والتجزئات.
+1. ابدأ من `ThreatName` و`Path` و`QuarantineTime` و`EntryID` والتجزئات.
 2. تحقق من `Problems` وقارن الحجم المسجل بالمحتوى المسترد.
 3. انطلق من SHA-256 إلى المضيفات الأخرى، وEDR، وبيئات الاختبار المعزولة (sandbox)، وبيانات استخبارات
    التهديدات.

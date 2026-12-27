@@ -57,7 +57,7 @@ C:\Windows\System32\config\SYSTEM (ControlSet00N\…)
 - **केवल पहला और अंतिम।** प्रत्येक profile में एक पहला और एक अंतिम connection होता है, हर
   connection नहीं। Profile key का अंतिम write आमतौर पर अंतिम connection से मेल खाता है।
 - **नाम दोहराए जाते हैं।** Windows unmanaged wired networks का नाम "Network", "Network 2" आदि रखता है।
-  Wi-Fi SSIDs अद्वितीय नहीं होते। Networks में भेद करने के लिए `GatewayMac` और `DnsSuffix` का उपयोग करें, और
+  Wi-Fi SSIDs अद्वितीय नहीं होते। Networks में भेद करने के लिए `GatewayMAC` और `DNS-Suffix` का उपयोग करें, और
   इन्हें DHCP logs और asset inventory से correlate करें। Gateway MAC आवश्यक रूप से Wi-Fi access point का BSSID नहीं होता और अकेले भौतिक स्थान स्थापित नहीं करता।
 - **Shares, proxies और routes** configuration हैं: कोई share या port proxy सेट किया जा सकता है और
   कभी उपयोग न किया जाए। प्रत्येक value का अपना कोई समय नहीं होता; key का अंतिम write वह समय है जब इनमें से कोई भी
@@ -125,7 +125,7 @@ persistent route को सूचीबद्ध करता है।
 1. Profiles को `LastConnectedUTC` के अनुसार sort करें और incident के आसपास के networks जाँचें: अज्ञात
    Wi-Fi networks, mobile hotspots, VPNs।
 2. समान नाम वाले networks में भेद करने, और hosts के बीच किसी network का मिलान करने के लिए
-   `GatewayMac` और `DnsSuffix` का उपयोग करें।
+   `GatewayMAC` और `DNS-Suffix` का उपयोग करें।
 3. हर port proxy और share जाँचें। किसी internal host के 3389 या 445 तक port proxy, या किसी
    staging folder (`C:\ProgramData`, `C:\Users\Public`) का share एक सुराग है। Event
    logs (`netsh` process creation, 5142/5144 share events) और key times से correlate करें।

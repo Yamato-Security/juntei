@@ -36,14 +36,14 @@ Server 2012 R2 hive များတွင် 56 ခု၊ Windows 10၊ 11 န�
   မသိသော ဆက်တင် flag များသည် `Success` နှင့် `Failure` ကို ဗလာထားပြီး audit လုပ်ထားသော ဆက်တင် အရေအတွက်များမှ
   ချန်လှပ်ထားသည်။ ပျက်စီးနေသော အရေအတွက်ဇယားသည် reserved word ကို အခြား audit ဆက်တင်အဖြစ် မြှင့်တင်၍ မရပါ။
   ဖမ်းယူထားသော ဒေတာများတွင် အမည်/GUID catalogue ထက်ကျော်လွန်သော slot အပိုများ ပါဝင်နိုင်သည်။ ၎င်းတို့၏ ဆက်တင်များနှင့်
-  ဂဏန်း `SubcategoryId` ကို ဗလာ အမည်/GUID များဖြင့် ထိန်းသိမ်းထားသည်။ mapping မရှိသော slot တစ်ခုသည် ၎င်းကိုယ်တိုင်
+  ဂဏန်း `SubcategoryID` ကို ဗလာ အမည်/GUID များဖြင့် ထိန်းသိမ်းထားသည်။ mapping မရှိသော slot တစ်ခုသည် ၎င်းကိုယ်တိုင်
   ပျက်စီးမှု၏ အထောက်အထား မဟုတ်ပါ။
 
 
 - **အစီအစဉ်သည် Windows ၏ ကိုယ်ပိုင်ဖြစ်သည်။** Category တစ်ခုအတွင်း ဆက်တင်များသည် subcategory များ၏ GUID အစီအစဉ်
   မဟုတ်ဘဲ ၎င်းတို့၏ message ID အစီအစဉ်အတိုင်း ရှိသည်။ Special Logon (`%%12548`၊ Logon/Logoff ၏ index 4) သည်
   IPsec Quick Mode ရှေ့တွင် ရှိသည်။ ၎င်းတို့ကို GUID အစီအစဉ်ဖြင့် ဖတ်သော tool များသည် Windows 10 ၏ ပုံသေတန်ဖိုးကို
-  Special Logon "No Auditing" နှင့် IPsec Quick Mode "Success" ဟု ဖော်ပြကြသည်။ `SubcategoryId` သည် event 4719
+  Special Logon "No Auditing" နှင့် IPsec Quick Mode "Success" ဟု ဖော်ပြကြသည်။ `SubcategoryID` သည် event 4719
   (System audit policy was changed) က ပေးသော ID နှင့် တူညီသောကြောင့် နှစ်ခုကို တိုက်ဆိုင်နိုင်သည်။
 - **အသက်ဝင်နေသော မူဝါဒဖြစ်ပြီး ၎င်း၏ ရင်းမြစ်မဟုတ်ပါ။** Group Policy နှင့် local policy တို့သည် တူညီသော တန်ဖိုးကို
   ရေးသည်။ Group Policy ၏ `audit.csv` (SYSVOL နှင့် `C:\Windows\System32\GroupPolicy` တွင်) သည် အသုံးချရန်

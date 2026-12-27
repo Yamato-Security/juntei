@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | Horários do destino | `TargetCreated`, `TargetModified`, `TargetAccessed`: instantâneos registrados no LNK; pistas históricas úteis, não metadados atuais do destino. |
 | Dados básicos do destino | `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`: contexto registrado do destino/inicialização. Os argumentos podem mudar o significado. |
 | Volume | `DriveType`, `VolumeSerialNumber`, `VolumeLabel`: identificam o contexto fixo/removível/de rede e permitem correlacionar outros atalhos. |
-| Caminhos | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetIDAbsolutePath`: representações complementares do caminho. Revise divergências e caminhos do namespace do shell. |
-| Comportamento de inicialização | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinId`: como o shell inicia ou configura o destino. `Args` é fundamental. |
-| Identidade NTFS | `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`: referência do destino no momento da criação do link; compare ambos com o `$MFT`. |
-| Rastreamento | `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: rastreamento de links distribuídos. Use para correlação, não como atribuição isolada. |
+| Caminhos | `LocalPath`, `NetworkPath`, `CommonPath`, `TargetID-AbsolutePath`: representações complementares do caminho. Revise divergências e caminhos do namespace do shell. |
+| Comportamento de inicialização | `Args`, `ShowWindow`, `HotKey`, `ShimLayer`, `DarwinID`: como o shell inicia ou configura o destino. `Args` é fundamental. |
+| Identidade NTFS | `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`: referência do destino no momento da criação do link; compare ambos com o `$MFT`. |
+| Rastreamento | `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `VolumeDroid`, `FileDroid`, `VolumeDroidBirth`, `FileDroidBirth`: rastreamento de links distribuídos. Use para correlação, não como atribuição isolada. |
 | Blocos extras | `ExtraBlocksPresent`: lista das estruturas opcionais disponíveis; explica quais outros campos são sustentados. |
 | Apresentação | `Name`, `IconLocation`, `IconIndex`, `IconEnvironment`, `EnvironmentVariables`: dados de exibição e do destino com variáveis de ambiente expandidas. Atacantes podem usar nomes/ícones enganosos. |
 | Pastas do shell | `KnownFolder`, `SpecialFolder`: identificadores de pastas do shell do Windows decodificados. |

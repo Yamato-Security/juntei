@@ -68,10 +68,10 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 | 目標時間 | `TargetCreated`、`TargetModified`、`TargetAccessed`：記錄在 LNK 中的快照；是有用的歷史線索，而非目標目前的中繼資料。 |
 | 目標基本資訊 | `FileSize`、`RelativePath`、`WorkingDirectory`、`FileAttributes`、`HeaderFlags`：所記錄的目標／啟動脈絡。參數可能改變其意義。 |
 | 磁碟區 | `DriveType`、`VolumeSerialNumber`、`VolumeLabel`：識別固定／卸除式／網路脈絡，並與其他捷徑交叉比對。 |
-| 路徑 | `LocalPath`、`NetworkPath`、`CommonPath`、`TargetIDAbsolutePath`：互補的路徑表示方式。請檢視彼此不一致之處與 Shell 命名空間路徑。 |
-| 啟動行為 | `Args`、`ShowWindow`、`HotKey`、`ShimLayer`、`DarwinId`：Shell 如何啟動或設定目標。`Args` 至關重要。 |
-| NTFS 識別 | `TargetMFTEntryNumber`、`TargetMFTSequenceNumber`：建立連結時的目標參照；請同時比對兩者與 `$MFT`。 |
-| 追蹤 | `MachineID`、`MachineMACAddress`、`TrackerCreatedOn`、`VolumeDroid`、`FileDroid`、`VolumeDroidBirth`、`FileDroidBirth`：分散式連結追蹤。請用於交叉比對，不可單獨作為歸因依據。 |
+| 路徑 | `LocalPath`、`NetworkPath`、`CommonPath`、`TargetID-AbsolutePath`：互補的路徑表示方式。請檢視彼此不一致之處與 Shell 命名空間路徑。 |
+| 啟動行為 | `Args`、`ShowWindow`、`HotKey`、`ShimLayer`、`DarwinID`：Shell 如何啟動或設定目標。`Args` 至關重要。 |
+| NTFS 識別 | `TargetMFT-EntryNumber`、`TargetMFT-SequenceNumber`：建立連結時的目標參照；請同時比對兩者與 `$MFT`。 |
+| 追蹤 | `MachineID`、`MachineMAC-Address`、`TrackerCreatedOn`、`VolumeDroid`、`FileDroid`、`VolumeDroidBirth`、`FileDroidBirth`：分散式連結追蹤。請用於交叉比對，不可單獨作為歸因依據。 |
 | 額外區塊 | `ExtraBlocksPresent`：可用的選用結構清單；說明其他哪些欄位有資料支撐。 |
 | 顯示 | `Name`、`IconLocation`、`IconIndex`、`IconEnvironment`、`EnvironmentVariables`：顯示資料與展開環境變數後的目標資料。攻擊者可能使用誤導性的名稱／圖示。 |
 | Shell 資料夾 | `KnownFolder`、`SpecialFolder`：解碼後的 Windows Shell 資料夾識別碼。 |

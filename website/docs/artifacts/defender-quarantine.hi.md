@@ -153,7 +153,7 @@ extraction को नहीं रोकता।
 
 ## जाँच की रणनीति { #investigation-strategy }
 
-1. `ThreatName`, `Path`, `QuarantineTime`, `EntryId` और hashes से शुरुआत करें।
+1. `ThreatName`, `Path`, `QuarantineTime`, `EntryID` और hashes से शुरुआत करें।
 2. `Problems` सत्यापित करें और दर्ज आकार की तुलना recover किए गए content से करें।
 3. SHA-256 को अन्य hosts, EDR, sandbox और threat-intelligence data में pivot करें।
 4. मूल path/समय को `$MFT`, USN Journal, Prefetch, Amcache और event logs से correlate करें।

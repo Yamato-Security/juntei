@@ -46,7 +46,7 @@ SID pengguna.
   `FirstUsedUTC` kemudian kosong dan `KeyLastWrittenUTC` hanya menunjukkan perubahan pengaturan terakhir. Alat yang
   dijalankan dengan `-accepteula`, atau sebagai pengguna lain (sisi jarak jauh PsExec berjalan sebagai SYSTEM), menulis
   key milik pengguna tersebut.
-- **Posisi, bukan waktu.** Entri daftar berurutan (`MruPosition` 0 adalah yang terbaru), tetapi
+- **Posisi, bukan waktu.** Entri daftar berurutan (`MRU-Position` 0 adalah yang terbaru), tetapi
   hanya last write dari key daftar yang memberi tanggal pada entri terbaru. Entri yang lebih lama digunakan lebih awal, pada
   waktu yang tidak diketahui.
 - **Nama yang diketik.** `ArcName` milik WinRAR adalah nama arsip yang diketik saat membuat arsip: sering kali nama

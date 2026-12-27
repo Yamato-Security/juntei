@@ -45,7 +45,7 @@ profile, and the system's `SOFTWARE` hive, which gives an `NTUSER.DAT` user's SI
 - **A key's last-write time** changes when its `MRUListEx` is rewritten, that is when one of its
   items is opened and moved to the front. So the time of the key an item's value is in
   (`ParentKeyLastWrittenUTC`) is when the item was last opened **only when it is the most recent
-  item in that key** (`IsMostRecentInParent` true, `MruPosition` 0). For the other items, it is a
+  item in that key** (`IsMostRecentInParent` true, `MRU-Position` 0). For the other items, it is a
   later time, when a sibling was opened.
 - An item's own key (`KeyLastWrittenUTC`) dates the opening of its most recent child the same
   way.
@@ -55,14 +55,14 @@ profile, and the system's `SOFTWARE` hive, which gives an `NTUSER.DAT` user's SI
 - **Absence proves little.** Explorer writes ShellBags when a folder's view is saved; a folder
   seen only briefly, or opened another way (a command line, a script, a program), may have none.
   A user may delete the keys.
-- **An NTFS reference is the folder's** (`MftEntry`, `MftSequence`) when the item was written.
+- **An NTFS reference is the folder's** (`MFT-Entry`, `MFT-Sequence`) when the item was written.
   Look it up in the `$MFT` to see whether the same folder still exists, or another file reused the
   entry.
 - **Removable drives** are named by their drive letter. The letter is the one the drive had then;
   match it with the USB and mounted-device history for the device.
 - **Names come from the item.** A folder renamed later keeps its old name here. Root and known
   folders are named as forensic tools commonly name them (`This PC`, `Quick Access`, `Downloads`);
-  `Guid` gives their identifier.
+  `GUID` gives their identifier.
 - **Search results, libraries and Control Panel pages** are views, not folders on disk
   (`property_view`, `control_panel_item`, `control_panel_category`).
 - **An item no parser knows** keeps its bytes in `DataRaw`, with `ItemType` `unknown` and its
@@ -122,7 +122,7 @@ with their users.
 
 ## Investigation strategy
 
-1. List removable drives (`volume` with the Removable Drives `Guid`), network locations, FTP
+1. List removable drives (`volume` with the Removable Drives `GUID`), network locations, FTP
    folders and portable devices, and the folders under them.
 2. Look for folders of interest: user-writable staging places (`Temp`, `ProgramData`, `Public`),
    tool and archive folders, other users' profiles, and folders that no longer exist (check the
@@ -136,4 +136,4 @@ with their users.
 - [libyal libfwsi: Windows Shell Item format](https://github.com/libyal/libfwsi/blob/main/documentation/Windows%20Shell%20Item%20format.asciidoc)
 - [libyal winreg-kb: Most recently used (BagMRU)](https://winreg-kb.readthedocs.io/en/latest/sources/explorer-keys/Most-recently-used.html)
 
-SID lookup from `ProfileList` requires one unique, syntactically valid SID. Ambiguous profile-folder mappings and backup keys such as `S-1-...bak` leave `UserSid` unknown.
+SID lookup from `ProfileList` requires one unique, syntactically valid SID. Ambiguous profile-folder mappings and backup keys such as `S-1-...bak` leave `UserSID` unknown.

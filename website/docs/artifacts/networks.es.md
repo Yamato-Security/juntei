@@ -60,7 +60,7 @@ convertir las horas de los perfiles a UTC.
 - **Solo la primera y la última.** Cada perfil tiene una primera y una última conexión, no todas las
   conexiones. La última escritura de la clave del perfil suele coincidir con la última conexión.
 - **Los nombres se repiten.** Windows denomina las redes cableadas no administradas "Network",
-  "Network 2", etc. Los SSID de Wi-Fi no son únicos. Utilice `GatewayMac` y `DnsSuffix` para
+  "Network 2", etc. Los SSID de Wi-Fi no son únicos. Utilice `GatewayMAC` y `DNS-Suffix` para
   distinguir las redes, y correlaciónelos con los registros DHCP y el inventario de activos. La MAC de una puerta de enlace no es necesariamente el BSSID de un punto de acceso Wi-Fi y por sí sola no determina la ubicación física.
 - **Los recursos compartidos, los proxies y las rutas** son configuración: un recurso compartido o
   un proxy de puertos puede configurarse y no usarse nunca. Ningún valor tiene una hora propia; la
@@ -128,7 +128,7 @@ todos los recursos compartidos, proxies de puertos y rutas persistentes.
 
 1. Ordene los perfiles por `LastConnectedUTC` y revise las redes en torno al incidente: redes Wi-Fi
    desconocidas, puntos de acceso móviles, VPN.
-2. Utilice `GatewayMac` y `DnsSuffix` para distinguir redes con el mismo nombre y para relacionar
+2. Utilice `GatewayMAC` y `DNS-Suffix` para distinguir redes con el mismo nombre y para relacionar
    una red entre hosts.
 3. Revise todos los proxies de puertos y recursos compartidos. Un proxy de puertos hacia el 3389 o
    el 445 de un host interno, o un recurso compartido de una carpeta de preparación

@@ -53,7 +53,7 @@ Sichern Sie die vier Hives mit ihren Transaktionsprotokollen. Jeder von ihnen li
 - **Registry-Zeitstempel sind UTC; die Zeitzone gilt für alles andere.** Schlüsselzeitstempel, FILETIMEs und die meisten
   Ereigniszeitstempel sind UTC. Textprotokolle, manche Anwendungsprotokolle sowie Datumsangaben in Namen oder Zeichenfolgen
   (etwa `Source OS (Updated on …)`) können lokal sein. `Bias` ist die Anzahl Minuten von der lokalen Standardzeit
-  zu UTC (`UTC = local + Bias`). `UtcOffset` und `DaylightUtcOffset` geben die beiden Offsets an,
+  zu UTC (`UTC = local + Bias`). `UTC-Offset` und `DaylightUTC-Offset` geben die beiden Offsets an,
   und `TimeZoneDescription` gibt an, wann die Sommerzeit beginnt und endet.
 - **Die Zeitzone kann sich ändern.** `TimeZoneLastWrittenUTC` ist der letzte Schreibzugriff auf den Schlüssel. Windows
   schreibt den Schlüssel auch selbstständig neu, wenn es `ActiveTimeBias` (den zu diesem Zeitpunkt geltenden Offset) aktualisiert; ein
@@ -79,9 +79,9 @@ Sichern Sie die vier Hives mit ihren Transaktionsprotokollen. Jeder von ihnen li
 - **Profile:** `ProfileList` führt jeden Benutzer (und Dienst) auf, der auf dem System ein Profil hatte,
   einschließlich gelöschter Konten, bis ihr Profil entfernt wird. Ab Windows 10 schreibt Windows
   `LocalProfileLoadTime` und `LocalProfileUnloadTime`: ungefähr die letzte Anmeldung und Abmeldung.
-- **SIDs:** Lokale Konten sind `MachineSid-<RID>`, Domänenkonten `DomainSid-<RID>`.
-  `MachineSid` stammt aus dem `SAM` (andernfalls aus `PolAcDmS` in `SECURITY`). Die beiden sollten übereinstimmen;
-  ist dies nicht der Fall, meldet `Problems` dies, wie es bei Hives unterschiedlicher Systeme zu erwarten wäre. `DomainSid` ist
+- **SIDs:** Lokale Konten sind `MachineSID-<RID>`, Domänenkonten `DomainSID-<RID>`.
+  `MachineSID` stammt aus dem `SAM` (andernfalls aus `PolAcDmS` in `SECURITY`). Die beiden sollten übereinstimmen;
+  ist dies nicht der Fall, meldet `Problems` dies, wie es bei Hives unterschiedlicher Systeme zu erwarten wäre. `DomainSID` ist
   in einer Arbeitsgruppe leer.
 - **Ein Verzeichnis, ein System.** Mit `-d` gehören die Hives in einem Verzeichnis zu einem System.
   `RegBack`-Kopien und ein zweiter Hive derselben Art (`SYSTEM.old`) bilden eigene Datensätze.
@@ -145,13 +145,13 @@ auflistet.
 
 ## Untersuchungsstrategie { #investigation-strategy }
 
-1. Lesen Sie zuerst die Zeitzone: Notieren Sie `UtcOffset`, die Sommerzeitdaten und ob die Zeitzone
+1. Lesen Sie zuerst die Zeitzone: Notieren Sie `UTC-Offset`, die Sommerzeitdaten und ob die Zeitzone
    kürzlich geändert wurde. Rechnen Sie Protokolle in lokaler Zeit damit um.
 2. Notieren Sie Version, Build und Installationsdatum. Prüfen Sie `PreviousVersions` auf Upgrades und vergleichen Sie
    das Installationsdatum mit den ältesten Zeitstempeln im Dateisystem und in den Ereignisprotokollen.
 3. Notieren Sie `LastShutdownUTC`: Aktivität danach ohne neuen Herunterfahrzeitpunkt deutet auf einen Absturz, einen Stromausfall
    oder eine Live-Sicherung hin.
-4. Verwenden Sie `MachineSid` und `DomainSid`, um in SIDs an anderen Stellen (BAM,
+4. Verwenden Sie `MachineSID` und `DomainSID`, um in SIDs an anderen Stellen (BAM,
    `ProfileList`, Ereignisprotokolle) lokale von Domänenkonten zu unterscheiden, und die Lade- und Entladezeiten der Profile für die letzten Anmeldungen.
 5. Korrelieren Sie Computer- und Domänennamen mit den Ereignisprotokollen sowie mit `CompNameLastWrittenUTC`
    und `PrimaryDomainLastWrittenUTC`, um Umbenennungen und Domänenbeitritte zu erkennen.

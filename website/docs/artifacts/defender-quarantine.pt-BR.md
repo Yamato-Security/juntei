@@ -153,7 +153,7 @@ dos demais fluxos.
 
 ## Estratégia de investigação { #investigation-strategy }
 
-1. Comece por `ThreatName`, `Path`, `QuarantineTime`, `EntryId` e os hashes.
+1. Comece por `ThreatName`, `Path`, `QuarantineTime`, `EntryID` e os hashes.
 2. Valide `Problems` e compare o tamanho registrado com o conteúdo recuperado.
 3. Pivote o SHA-256 para outros hosts, EDR, sandbox e dados de inteligência de ameaças.
 4. Correlacione o caminho/horário original com `$MFT`, Diário USN, Prefetch, Amcache e logs de eventos.

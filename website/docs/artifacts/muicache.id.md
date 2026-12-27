@@ -38,7 +38,7 @@ Kumpulkan `UsrClass.dat` beserta log transaksinya untuk setiap profil, serta hiv
 
 - **Pemilik profil belum tentu akun proses.** Program yang dijalankan dengan akun
   lain dapat menampilkan jendela di sesi pengguna ini dan meninggalkan metadata di cache pengguna ini.
-  `User` dan `UserSid` mengidentifikasi pemilik hive, bukan konteks keamanan proses.
+  `User` dan `UserSID` mengidentifikasi pemilik hive, bukan konteks keamanan proses.
 - **Tidak ada waktu per program.** `KeyLastWrittenUTC` adalah last write kunci: perubahan terbaru pada
   salah satu programnya, bukan waktu program tertentu dijalankan. Prefetch, BAM, UserAssist, dan log peristiwa memberikan
   waktu.

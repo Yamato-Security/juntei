@@ -36,14 +36,14 @@ kovanıyla birlikte toplayın.
   korunur. Bilinmeyen ayar bayrakları `Success` ve `Failure` alanlarını boş bırakır ve denetlenen ayar
   sayımlarının dışında tutulur. Hasarlı bir sayı tablosu, ayrılmış sözcüğü başka bir denetim ayarına
   yükseltemez. Yakalamalar, ad/GUID kataloğunun ötesinde ek yuvalar içerebilir. Bunların ayarları ve sayısal
-  `SubcategoryId` değerleri boş adlar/GUID'lerle korunur; eşlenmemiş bir yuva kendi başına bozulma kanıtı
+  `SubcategoryID` değerleri boş adlar/GUID'lerle korunur; eşlenmemiş bir yuva kendi başına bozulma kanıtı
   değildir.
 
 
 - **Sıra Windows'un kendi sırasıdır.** Bir kategori içinde ayarlar, alt kategorilerin GUID'lerinin değil
   ileti kimliklerinin sırasındadır. Special Logon (`%%12548`, Logon/Logoff'un 4. dizini) IPsec Quick
   Mode'dan önce gelir. Bunları GUID sırasıyla okuyan araçlar, Windows 10'un varsayılanını Special Logon
-  "No Auditing" ve IPsec Quick Mode "Success" olarak raporlar. `SubcategoryId`, 4719 olayının (System audit
+  "No Auditing" ve IPsec Quick Mode "Success" olarak raporlar. `SubcategoryID`, 4719 olayının (System audit
   policy was changed) verdiği kimlikle aynıdır; böylece ikisi eşleştirilebilir.
 - **Kaynağı değil, yürürlükteki ilke.** Group Policy ve yerel ilke aynı değeri yazar. Group Policy'nin
   `audit.csv` dosyası (SYSVOL içinde ve `C:\Windows\System32\GroupPolicy` içinde) neyin uygulanmasının

@@ -2,17 +2,17 @@
 
 ## Windows が保持するもの { #what-windows-keeps }
 
-Windows とインストーラーは、インストールされたソフトウェアをいくつかのレジストリ リストに記録します。各リストには、プログラム、製品、ディストリビューション、またはパッケージごとに 1 つのキーがあります。 Juntei はキーごとに 1 つのレコードを与えます。
+Windows とインストーラーは、インストールされたソフトウェアをいくつかのレジストリの一覧に記録します。各一覧にはプログラム、製品、ディストリビューション、パッケージごとに 1 つのキーがあり、Juntei はキーごとに 1 件のレコードを出力します。
 
 | ソース | ハイブとキー | 保持しているもの |
 |---|---|---|
-| `uninstall` | `SOFTWARE` および `NTUSER.DAT` `…\CurrentVersion\Uninstall\*` および `SOFTWARE\Wow6432Node\…` | 設定と *プログラムと機能* のリスト: 名前、バージョン、発行元、インストール日、フォルダー、アンインストール コマンド、サイズ、非表示かどうか |
-| `msi_product` | `SOFTWARE\Classes\Installer\Products\*`, `NTUSER.DAT` `Software\Microsoft\Installer\Products\*` | Windows インストーラー製品: 製品名とバージョン、パッケージのファイル名、およびインストール元のフォルダー |
-| `app_path` | `SOFTWARE` および `NTUSER.DAT` `…\CurrentVersion\App Paths\*` | プログラム Windows は名前 (`Win+R`、`start tool`) で始まります: プログラムのパスとそのフォルダー |
-| `wsl` | `NTUSER.DAT` `…\CurrentVersion\Lxss\{GUID}` | Windows Linux ディストリビューションのサブシステム: 名前、そのファイルまたはディスクの場所、WSL 1 または 2 |
-| `package` | `SOFTWARE` `…\Appx\AppxAllUserStore` | パッケージ化された (ストア) アプリ: すべてのユーザーにプロビジョニングされ、Windows 独自の、ステージングされ、プロビジョニング解除され、各ユーザーの |
+| `uninstall` | `SOFTWARE` と `NTUSER.DAT` の `…\CurrentVersion\Uninstall\*`、および `SOFTWARE\Wow6432Node\…` | 設定アプリと *プログラムと機能* に表示される内容: 名前、バージョン、発行元、インストール日、フォルダー、アンインストール コマンド、サイズ、非表示かどうか |
+| `msi_product` | `SOFTWARE\Classes\Installer\Products\*`、`NTUSER.DAT` の `Software\Microsoft\Installer\Products\*` | Windows Installer の製品: 製品名とバージョン、パッケージのファイル名、インストール元のフォルダー |
+| `app_path` | `SOFTWARE` と `NTUSER.DAT` の `…\CurrentVersion\App Paths\*` | Windows が名前だけで起動するプログラム (`Win+R`、`start tool`): プログラムのパスとそのフォルダー |
+| `wsl` | `NTUSER.DAT` の `…\CurrentVersion\Lxss\{GUID}` | Windows Subsystem for Linux のディストリビューション: 名前、ファイルまたはディスクの場所、WSL 1 か 2 か |
+| `package` | `SOFTWARE` の `…\Appx\AppxAllUserStore` | パッケージ アプリ (Store アプリ): 全ユーザー向けにプロビジョニングされたもの、Windows 標準のもの、ステージングされたもの、プロビジョニング解除されたもの、各ユーザーのもの |
 
-<span class="evidence-strength">この証拠から判断できること:</span> このプログラム、製品、パッケージが、コンピュータ全体またはこのユーザー向けにインストール、あるいは登録されました。インストール日はインストーラが記録した値で、キーの最終書き込み時刻は、そのエントリを最後に変更した時刻です。
+<span class="evidence-strength">この証拠から判断できること:</span> このプログラム、製品、パッケージが、すべてのユーザー向けまたはこのユーザー向けに、システムにインストール (または登録) されました。インストール日はインストーラーが書き込んだ値で、キーの最終書き込み時刻はエントリが最後に変更された時刻です。
 
 ## 場所 { #location }
 
@@ -30,21 +30,21 @@ C:\Users\<user>\NTUSER.DAT
   Software\Microsoft\Windows\CurrentVersion\Lxss\{GUID}
 ```
 
-`SOFTWARE`、すべての `NTUSER.DAT`、およびそれらのトランザクション ログを収集します。 `SYSTEM` はホストの名前であり、`SOFTWARE` の `ProfileList` は各ユーザーの SID を示します。
+`SOFTWARE`、すべての `NTUSER.DAT`、それらのトランザクション ログを収集します。`SYSTEM` からはホスト名が、`SOFTWARE` の `ProfileList` からは各ユーザーの SID がわかります。
 
 ## 分析時の注意点 { #analyst-cautions }
 
-- **インストールの日付とキーの時間。** `InstallDate` は、インストーラーによって現地時間で書き込まれた日付 (時間なし) です。インストーラーによっては、それを書き込まないものもあれば、別の形式 (`InstallDateRaw` に書かれたままにする) を書き込むものもあります。更新により、日付を変更せずにエントリを書き換えたり、プログラムをあまり変更せずに日付を変更したりできます。`InstallDate` と `KeyLastWrittenUTC` を比較してください。
-- **アンインストールされたソフトウェア。** 完全に削除されたプログラムはキーを失います。削除された `Uninstall` キーには `parse-registry read --recover-deleted` を使用し、残されたトレースには Amcache、Prefetch、および `$MFT` を使用します。
-- **ユーザーごとの登録。** `NTUSER.DAT` エントリは、プロファイルに登録されたソフトウェアを識別します。この範囲では、誰がインストーラーを実行したか、または管理者権限が使用されたかどうかは確立されません。
-- **Hiddenエントリー.** `SystemComponent`は、*プログラムと機能*からエントリーを非表示にします。 `DisplayName` のないエントリ (アップデート、コンポーネント) も表示されません。それらはすべて報告されています。
-- **製品コード.** GUID 形状の `Uninstall` キーは、`ProductCode` までのパックされた `msi_product` キーと照合できます。 GUID の形をした名前だけでは、Windows インストーラーがエントリを作成したことを証明するものではありません。
-- **App Paths.** これらは、実行記録ではなく、プログラムを見つけるために使用される登録です。 `Path` 値は複数の検索ディレクトリを保持できますが、必ずしもインストール ディレクトリである必要はありません。
-- **Publisher.** これは、インストーラーによって提供されるレジストリ メタデータであり、検証された署名情報ではありません。
-- **Architecture.** `Wow6432Node` は、64 ビット Windows (`Architecture` `x86`、`Wow64`) 上に 32 ビット プログラムを保持します`True`);他のエントリはシステム独自のアーキテクチャ (空) です。パッケージのアーキテクチャは独自です (`x64`、`neutral`、…)。
-- **WSL.** `Version` は、ディストリビューションの `Flags` の WSL バージョンです (`0x8`: WSL 2 の仮想で実行されます)マシン）。ディストリビューション自体の `Version` 値 (`Details` 内) はそのファイル システムのバージョンであり、WSL 1 ディストリビューションでも 2 になります。 `BasePath` には、`ext4.vhdx` (WSL 2) または `rootfs` (WSL 1) が保持されています。これを収集して内部を確認します。
-- **Packages.** `<SID>` リストは、各ユーザーに登録されたパッケージです。ほとんどは Windows 独自のものです。 `Deprovisioned` パッケージは新規ユーザー用に削除され、`EndOfLife\<SID>` パッケージはそのユーザー用に削除されました。
-- **破損した値。** 不正な数値、間違った値のタイプ、および無効な UTF ～ 16 は、`Problems` で報告され、`DataRaw` に保持されます。これには、ゼロバイトの現在値の空の 16 進文字列が含まれます。オプションの数値フィールド内のクリーンな空の文字列は、存在しないものとして扱われます。パッケージ バージョンには、符号なし 16 ビットの範囲内にある 4 つの 10 進数コンポーネントが含まれている必要があります。 `-t` がレコードを標準出力にストリームするとき、ハイブレベルの警告が標準エラー出力に残ります。
+- **インストール日とキーの最終書き込み時刻。** `InstallDate` はインストーラーがローカル時刻で書き込む日付 (時刻なし) です。書き込まないインストーラーも、別の形式で書き込むインストーラーもあります (その場合は書かれたまま `InstallDateRaw` に保持します)。更新によって日付が変わらないままエントリが書き換えられることも、プログラムがほとんど変わらないまま日付だけが変わることもあります。`InstallDate` と `KeyLastWrittenUTC` を比較してください。
+- **アンインストールされたソフトウェア。** 正常にアンインストールされたプログラムはキーも削除されます。削除された `Uninstall` キーには `parse-registry read --recover-deleted` を、残った痕跡には Amcache、Prefetch、`$MFT` を使用します。
+- **ユーザーごとの登録。** `NTUSER.DAT` のエントリから、プロファイルに登録されたソフトウェアがわかります。ただし、この範囲だけでは、誰がインストーラーを実行したかや、管理者権限が使われたかどうかはわかりません。
+- **非表示のエントリ。** `SystemComponent` が設定されたエントリは *プログラムと機能* に表示されません。`DisplayName` のないエントリ (更新プログラム、コンポーネント) も表示されません。Juntei はこれらもすべて出力します。
+- **製品コード。** GUID 形式の名前の `Uninstall` キーは、`ProductCode` を使ってパック形式の `msi_product` キーと照合できます。GUID 形式の名前だけでは、Windows Installer がエントリを作成したことの証明にはなりません。
+- **App Paths。** プログラムの場所を見つけるための登録情報であり、実行の記録ではありません。`Path` 値には複数の検索ディレクトリが入ることがあり、インストール ディレクトリとは限りません。
+- **発行元。** インストーラーが書き込んだレジストリのメタデータであり、検証済みの署名情報ではありません。
+- **アーキテクチャ。** `Wow6432Node` には、64 ビット Windows 上の 32 ビット プログラムが入ります (`Architecture` は `x86`、`WOW64` は `True`)。それ以外のエントリはシステム本来のアーキテクチャです (空欄)。パッケージのアーキテクチャはパッケージ自身のものです (`x64`、`neutral` など)。
+- **WSL。** `Version` は、ディストリビューションの `Flags` から得た WSL のバージョンです (`0x8` は WSL 2 の仮想マシンで動作することを示します)。ディストリビューション自体の `Version` 値 (`Details` 内) はファイル システムのバージョンで、WSL 1 のディストリビューションでも 2 になります。`BasePath` には `ext4.vhdx` (WSL 2) または `rootfs` (WSL 1) があります。中身を調べるには、これを収集してください。
+- **パッケージ。** `<SID>` の一覧は各ユーザーに登録されたパッケージで、ほとんどは Windows 標準のものです。`Deprovisioned` のパッケージは新規ユーザー向けに削除されたもの、`EndOfLife\<SID>` のパッケージはそのユーザー向けに削除されたものです。
+- **破損した値。** 不正な数値、誤った値の型、無効な UTF-16 は `Problems` に報告し、`DataRaw` に保持します。値が存在してもデータが 0 バイトの場合は、空の 16 進文字列を保持します。省略可能な数値フィールドが正常な空文字列の場合は、値がないものとして扱います。パッケージのバージョンは 4 つの 10 進数の要素で構成され、各要素が符号なし 16 ビットの範囲内でなければなりません。`-t` でレコードを標準出力に出力する場合も、ハイブ単位の警告は標準エラー出力に出ます。
 
 ## Juntei で解析する { #parse-with-juntei }
 
@@ -68,7 +68,7 @@ juntei parse-registry installed-programs -d evidence/ -t jsonl \
   | jq 'select(.Scope == "user" and .Source != "package")'
 ```
 
-この概要には、最後に (`InstallDate` によって) インストールされたプログラム、ユーザーが自分でインストールしたもの、および WSL ディストリビューションがリストされます。
+概要には、最後にインストールされたプログラム (`InstallDate` 順)、ユーザーが自分用にインストールしたもの、WSL ディストリビューションが表示されます。
 
 ## 出力フィールド { #output-fields }
 
@@ -77,32 +77,32 @@ juntei parse-registry installed-programs -d evidence/ -t jsonl \
 | `Host`, `SourcePath`, `HiveType` | ホスト、ハイブ ファイル、および `SOFTWARE` または `NTUSER.DAT`。 |
 | `User`, `UserSID` | ユーザー ハイブのユーザー (そのプロファイル フォルダーと `ProfileList` SID)、またはパッケージがリストされているユーザー。 |
 | `Source`, `Scope` | リスト (`uninstall`、`msi_product`、`app_path`、`wsl`、`package`)、および `machine` または `user`。 |
-| `Name`, `Version`, `Publisher` | `DisplayName`、`DisplayVersion`、`Publisher`;製品の `ProductName` および `Version`。アプリパスのプログラムファイル名。ディストリビューションの名前と WSL のバージョン。パッケージの名前とバージョン。 |
-| `InstallDate`, `InstallDateRaw` | `YYYYMMDD` が書き込まれたときの日付として `InstallDate`。それ以外は書かれているとおりです。 |
+| `Name`, `Version`, `Publisher` | `DisplayName`、`DisplayVersion`、`Publisher`。製品の `ProductName` と `Version`。App Path のプログラム ファイル名。ディストリビューションの名前と WSL のバージョン。パッケージの名前とバージョン。 |
+| `InstallDate`, `InstallDateRaw` | `YYYYMMDD` 形式で書かれている場合は日付としての `InstallDate`。それ以外の形式は書かれたまま。 |
 | `KeyLastWrittenUTC` | エントリのキーが最後に変更されたとき。 |
-| `InstallLocation`, `InstallSource` | `InstallLocation` (アプリパスの `Path`、ディストリビューションの `BasePath`、パッケージの `Path`)。 `InstallSource` (製品の最後に使用されたソース フォルダー)。 |
+| `InstallLocation`, `InstallSource` | `InstallLocation` (App Path の `Path`、ディストリビューションの `BasePath`、パッケージの `Path`)。`InstallSource` (製品が最後に使用したインストール元フォルダー)。 |
 | `Program` | App Path のプログラム。 |
 | `UninstallCommand`, `QuietUninstallCommand` | `UninstallString`, `QuietUninstallString`. |
-| `SizeKB`, `SystemComponent`, `WindowsInstaller` | `EstimatedSize` (KiB);それが隠されているかどうか。 Windows インストーラーがインストールしたかどうか。 |
-| `ProductCode` | Windows インストーラーの製品コード (`{GUID}`)。 |
+| `SizeKB`, `SystemComponent`, `WindowsInstaller` | `EstimatedSize` (KiB 単位)。非表示かどうか。Windows Installer がインストールしたかどうか。 |
+| `ProductCode` | Windows Installer の製品コード (`{GUID}`)。 |
 | `Architecture`, `WOW64` | `Wow6432Node` の下の `x86`、またはパッケージのアーキテクチャ。キーが `Wow6432Node` の下にあるかどうか。 |
-| `Details` | 詳細: `DisplayIcon`、`ModifyPath`、`ParentKeyName`、`ReleaseType`、`Inno Setup: User` (Inno Setup インストーラーを実行したアカウント)。製品の `PackageCode`、`PackageName`。ディストリビューションの `Flags`、`State`、`DefaultUid`、`Version`、`PackageFamilyName`、`Default`。パッケージの `List`、`ResourceId`、`PublisherId`。 |
+| `Details` | そのほかの値: `DisplayIcon`、`ModifyPath`、`ParentKeyName`、`ReleaseType`、`Inno Setup: User` (Inno Setup のインストーラーを実行したアカウント)。製品の `PackageCode`、`PackageName`。ディストリビューションの `Flags`、`State`、`DefaultUid`、`Version`、`PackageFamilyName`、`Default`。パッケージの `List`、`ResourceId`、`PublisherId`。 |
 | `KeyPath` | エントリのキー。 |
-| `DataRaw` | 名前と異なる値のバイト (16 進数)。 |
-| `TransactionLogStatus`, `LogsApplied` | レジストリ回復コンテキスト。 |
+| `DataRaw` | 名前が示す内容と異なる値のバイト列 (16 進数)。 |
+| `TransactionLogStatus`, `LogsApplied` | レジストリ復旧の状況。 |
 | `Problems` | 読み取れなかった値、または名前が示すものと異なる値。 |
 
 ## 調査戦略 { #investigation-strategy }
 
-1. インシデントを中心に `InstallDate` および `KeyLastWrittenUTC` で並べ替えます。リモート アクセス ツール、トンネリングおよびファイル転送クライアント、アーカイバ、スクリプト ランタイム、セキュリティ ツールを見てみましょう。
-2. `Scope` `user` レコードを確認します: 管理者権限なしでインストールされたソフトウェア。
-3. ユーザーが書き込み可能なフォルダー (`Downloads`、`AppData`、`Temp`、`ProgramData`) については、`InstallLocation`、`InstallSource`、および `UninstallCommand` を確認します。
+1. インシデント前後の時間帯で `InstallDate` と `KeyLastWrittenUTC` を並べ替え、リモート アクセス ツール、トンネリングやファイル転送のクライアント、アーカイバー、スクリプト ランタイム、セキュリティ ツールを確認します。
+2. `Scope` が `user` のレコードを確認します。管理者権限なしでインストールされたソフトウェアです。
+3. `InstallLocation`、`InstallSource`、`UninstallCommand` に、ユーザーが書き込み可能なフォルダー (`Downloads`、`AppData`、`Temp`、`ProgramData`) が含まれていないか確認します。
 4. WSL ディストリビューションを探し、その `BasePath` を収集します。
-5. Amcache および Prefetch (インストーラーと実行中のプログラム)、`$MFT` (インストール フォルダーの作成)、およびアプリケーション イベント ログ (MsiInstaller イベント) と関連付けます。
+5. Amcache と Prefetch (インストーラーとプログラムの実行)、`$MFT` (インストール フォルダーの作成)、Application イベント ログ (MsiInstaller イベント) と関連付けます。
 
 ## さらに詳しい情報 { #further-details }
 
-- [Microsoft: レジストリ キー ](https://learn.microsoft.com/en-us/windows/win32/msi/uninstall-registry-key) をアンインストールします
-- [Microsoft: アプリの登録 (アプリのパス)](https://learn.microsoft.com/en-us/windows/win32/shell/app-registration)
+- [Microsoft: Uninstall レジストリ キー](https://learn.microsoft.com/en-us/windows/win32/msi/uninstall-registry-key)
+- [Microsoft: アプリの登録 (App Paths)](https://learn.microsoft.com/en-us/windows/win32/shell/app-registration)
 - [Microsoft: パッケージ ID の概要](https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/package-identity-overview)
-- [ys-レジストリ-パーサー](https://github.com/Yamato-Security/ys-registry-parser)
+- [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)

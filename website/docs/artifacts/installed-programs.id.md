@@ -58,7 +58,7 @@ Kumpulkan `SOFTWARE`, setiap `NTUSER.DAT`, beserta log transaksinya. `SYSTEM` me
 - **Penerbit.** Ini adalah metadata registry yang diberikan oleh installer, bukan informasi
   tanda tangan yang telah diverifikasi.
 - **Arsitektur.** `Wow6432Node` menyimpan program 32-bit pada Windows 64-bit (`Architecture` `x86`,
-  `Wow64` `True`); entri lain menggunakan arsitektur sistem itu sendiri (kosong). Arsitektur
+  `WOW64` `True`); entri lain menggunakan arsitektur sistem itu sendiri (kosong). Arsitektur
   paket adalah arsitekturnya sendiri (`x64`, `neutral`, …).
 - **WSL.** `Version` adalah versi WSL dari `Flags` distribusi (`0x8`: berjalan di
   mesin virtual WSL 2). Nilai `Version` milik distribusi itu sendiri (di `Details`) adalah versi sistem berkasnya,

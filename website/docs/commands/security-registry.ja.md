@@ -42,9 +42,9 @@ Options:
   -h, --help  Print help
 ```
 
-正規コマンドは、`app-compat`、`feature-usage`、`open-save-mru`、`recent-docs`、`user-assist`、および `shell-bags` です。以前のスペル (`appcompat`、`featureusage`、`opensavemru`、`recentdocs`、`userassist`、および `shellbags`) は、既存のスクリプトの隠しエイリアスとして引き続き受け入れられます。自動解析では正規名が使用されます。アーティファクト識別子、結果スキーマ、および出力ファイル名は変更されません。
+正式なコマンド名は `app-compat`、`feature-usage`、`open-save-mru`、`recent-docs`、`user-assist`、`shell-bags` です。以前の表記 (`appcompat`、`featureusage`、`opensavemru`、`recentdocs`、`userassist`、`shellbags`) も、既存のスクリプトのために非表示のエイリアスとして引き続き使用できます。自動解析では正式な名前を使用します。アーティファクト識別子、結果のスキーマ、出力ファイル名は変わりません。
 
-レジストリ コマンドは、`-f <HIVE>` または `-d <COLLECTION>` および構造化出力オプションを受け入れます。 `amcache` は、ハイブがダーティ状態の場合、隣接する Amcache のトランザクション ログを自動的に再生します。ただし、ログを明示的に指定するオプションや、再生を省略するオプションはありません。 `shimcache` は、デフォルトで隣接する SYSTEM ログを再生し、エクスポートされた生の AppCompatCache 値も受け入れます。他のレジストリ コマンドは、隣接するログを自動的に再生します。 `--log1` / `--log2` を使用してログに明示的に名前を付けるか、`--no-logs` を使用して再生せずにプライマリ ハイブを検査します。
+レジストリ コマンドは、`-f <HIVE>` または `-d <COLLECTION>` と、構造化出力のオプションを受け付けます。`amcache` は、ハイブがダーティな場合、隣にある Amcache のトランザクション ログを自動的に再生します。ただし、ログを指定するオプションや再生を省略するオプションはありません。`shimcache` は既定で隣にある SYSTEM のログを再生し、エクスポートされた生の AppCompatCache 値も受け付けます。そのほかのレジストリ コマンドは、隣にあるログを自動的に再生します。ログを明示的に指定するには `--log1` / `--log2` を、再生せずにプライマリ ハイブを調べるには `--no-logs` を使用します。
 
 ## `parse-registry amcache` { #parse-registry-amcache }
 
@@ -117,7 +117,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-ユーザーは、ホストと同様に、システムの `SAM` および `SOFTWARE` (`ProfileList`) から名前が付けられます。 [BAM および DAM](../artifacts/bam.md) を参照してください。
+ユーザー名は、ホストと同じ方法で見つけたシステムの `SAM` と `SOFTWARE` (`ProfileList`) から取得します。[BAM および DAM](../artifacts/bam.md) を参照してください。
 
 ## `parse-registry group-policy` { #parse-registry-group-policy }
 
@@ -186,7 +186,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Uninstall` エントリ、Windows インストーラー製品、アプリ パス、WSL ディストリビューション、およびパッケージ化されたアプリ。ユーザー ハイブのユーザーは、そのプロファイル フォルダーとシステムの `ProfileList` から取得されます。 「[インストールされたプログラム」](../artifacts/installed-programs.md)を参照してください。
+`Uninstall` のエントリ、Windows Installer の製品、App Paths、WSL ディストリビューション、パッケージ アプリ。ユーザー ハイブのユーザーは、プロファイル フォルダーとシステムの `ProfileList` から取得します。[インストールされているプログラム](../artifacts/installed-programs.md) を参照してください。
 
 ## `parse-registry muicache` { #parse-registry-muicache }
 
@@ -217,7 +217,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-ユーザーはコレクション内のハイブの場所に基づいて名前が付けられ、SID は `UsrClass.dat` のルート キーまたはシステムの `SOFTWARE` (`ProfileList`) に基づいて付けられます。 [MuiCache](../artifacts/muicache.md)を参照してください。
+ユーザー名はハイブの収集データ内での場所から、SID は `UsrClass.dat` のルート キーまたはシステムの `SOFTWARE` (`ProfileList`) から取得します。[MuiCache](../artifacts/muicache.md) を参照してください。
 
 ## `parse-registry open-save-mru` { #parse-registry-open-save-mru }
 
@@ -249,7 +249,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-各シェル項目リストは ys-lnk-parser でデコードされ、パスに結合されます。 「[ダイアログを開くおよび名前を付けて保存」](../artifacts/opensavemru.md)を参照してください。
+各シェル アイテム リストは ys-lnk-parser でデコードし、パスに結合します。[「開く」および「名前を付けて保存」ダイアログ](../artifacts/opensavemru.md) を参照してください。
 
 ## `parse-registry remote-access` { #parse-registry-remote-access }
 
@@ -280,7 +280,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-ユーザーの SID は、ホストと同様にシステムの `SOFTWARE` (`ProfileList`) から取得されます。保存されたパスワードは存在するものとして報告され、デコードされることはありません。 [リモート アクセス (ユーザー側)](../artifacts/remote-access.md) を参照してください。
+ユーザーの SID は、ホストと同じ方法で見つけたシステムの `SOFTWARE` (`ProfileList`) から取得します。保存されたパスワードは存在することだけを報告し、デコードはしません。[リモートアクセス (ユーザー側)](../artifacts/remote-access.md) を参照してください。
 
 
 ## `parse-registry system-info` { #parse-registry-system-info }
@@ -310,7 +310,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-システムごとに 1 つのレコード: その名前、ドメインまたはワークグループ、Windows のバージョンとインストール日、タイムゾーン、最後のシャットダウン、最後のユーザー、プロファイル、および SID。 1 つのディレクトリ内のハイブは 1 つのシステムのものです。 `-f`、与えられたじんましん、およびその隣で見つかった 4 つのじんましんのうちの他のもの。 [システム情報](../artifacts/system-info.md)を参照してください。
+システムごとに 1 件のレコードを出力します: 名前、ドメインまたはワークグループ、Windows のバージョンとインストール日、タイムゾーン、最後のシャットダウン、最後のユーザー、プロファイル、SID。1 つのディレクトリ内のハイブは 1 つのシステムのものとして扱います。`-f` では、指定したハイブと、その隣で見つかった 4 種類のうちの残りのハイブを使用します。[システム情報](../artifacts/system-info.md) を参照してください。
 
 
 ## `parse-registry mru` { #parse-registry-mru }
@@ -345,7 +345,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-[最近使用されたリスト](../artifacts/mru.md)を参照してください。
+[MRU リスト](../artifacts/mru.md) を参照してください。
 
 
 ## `parse-registry app-history` { #parse-registry-app-history }
@@ -377,7 +377,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-Sysinternals ツール、WinRAR、7-Zip および WinZip 履歴、OneDrive アカウント、Adobe 最近のファイル、TeamViewer および CCleaner。 [アプリケーション履歴](../artifacts/app-history.md)を参照してください。
+Sysinternals のツール、WinRAR・7-Zip・WinZip の履歴、OneDrive のアカウント、Adobe 製品の最近使用したファイル、TeamViewer、CCleaner。[アプリケーション履歴](../artifacts/app-history.md) を参照してください。
 
 
 ## `parse-registry feature-usage` { #parse-registry-feature-usage }
@@ -409,7 +409,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`FeatureUsage`、`RecentApps`、`Taskband`、および `ProgramsCache` を読み取ります。 [FeatureUsage、RecentApps、およびタスクバー ピン](../artifacts/featureusage.md)を参照してください。
+`FeatureUsage`、`RecentApps`、`Taskband`、`ProgramsCache` を読み取ります。[FeatureUsage、RecentApps、タスクバーのピン留め](../artifacts/featureusage.md) を参照してください。
 
 
 ## `parse-registry security-settings` { #parse-registry-security-settings }
@@ -476,7 +476,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-「[Microsoft Office](../artifacts/office.md)」を参照してください。
+[Microsoft Office](../artifacts/office.md) を参照してください。
 
 ### 例 { #examples }
 
@@ -491,7 +491,7 @@ juntei parse-registry persistence -d collection/ -o persistence.csv
 juntei parse-registry user-assist -d collection/ -o userassist.csv
 ```
 
-完全なオプションとフィールド セマンティクスは、[Registry Hives](../artifacts/registry.md)、[Windows Services](../artifacts/services.md)、[RecentDocs](../artifacts/recentdocs.md)、にあります。 [Microsoft Office](../artifacts/office.md)、[Tタスク スケジューラ キャッシュ](../artifacts/taskcache.md)、[SAM ローカル アカウント](../artifacts/sam.md)、[Rレジストリ](../artifacts/persistence.md)、および [UserAssist](../artifacts/userassist.md) を自動起動します。
+すべてのオプションとフィールドの意味については、[レジストリ ハイブ](../artifacts/registry.md)、[Windows サービス](../artifacts/services.md)、[RecentDocs](../artifacts/recentdocs.md)、[Microsoft Office](../artifacts/office.md)、[タスク スケジューラ キャッシュ](../artifacts/taskcache.md)、[SAM ローカル アカウント](../artifacts/sam.md)、[レジストリの自動起動](../artifacts/persistence.md)、[UserAssist](../artifacts/userassist.md) を参照してください。
 
 
 ## `parse-registry auditpol` { #parse-registry-auditpol }
@@ -523,7 +523,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-`Policy\PolAdtEv` の監査ポリシーのサブカテゴリごとに 1 つのレコード: ログ内容、その GUID およびメッセージ ID、およびそのメイン イベント。 [監査ポリシー](../artifacts/auditpol.md)を参照してください。
+`Policy\PolAdtEv` にある監査ポリシーのサブカテゴリごとに 1 件のレコード: 記録される内容、GUID とメッセージ ID、主なイベント。[監査ポリシー](../artifacts/auditpol.md) を参照してください。
 
 
 ## `parse-registry app-compat` { #parse-registry-app-compat }
@@ -555,7 +555,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-互換性レイヤー、プログラム互換性アシスタントの `Store` および `Persisted`、CIT、およびカスタム シム データベース。 ShimCache は `parse-registry shimcache` です。 [アプリケーションの互換性](../artifacts/appcompat.md)を参照してください。
+互換性レイヤー、プログラム互換性アシスタントの `Store` と `Persisted`、CIT、カスタム シム データベース。ShimCache は `parse-registry shimcache` で解析します。[アプリケーションの互換性](../artifacts/appcompat.md) を参照してください。
 
 
 ## `parse-registry bcd` { #parse-registry-bcd }
@@ -587,7 +587,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-ストアのオブジェクトごとに 1 つのレコード。テスト署名、整合性チェック、リカバリ、ブート ステータス ポリシー、および継承を通じて解決されるセーフ モードを備えています。 「[ブート構成データ (BCD)](../artifacts/bcd.md)」を参照してください。
+ストアのオブジェクトごとに 1 件のレコード。テスト署名、整合性チェック、回復、ブート ステータス ポリシー、セーフ モードは、継承をたどって解決します。[ブート構成データ (BCD)](../artifacts/bcd.md) を参照してください。
 
 
 ## `parse-registry lsa-secrets` { #parse-registry-lsa-secrets }
@@ -619,7 +619,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-LSA シークレット (`Policy\Secrets\<name>`) ごとに 1 つのレコード (その種類、名前が付けられたサービスまたはユーザー、その値がいつ設定されたか、データを保持するかどうか)、およびキャッシュされたログオン (`Cache`) 用に 1 つのレコード。名前と時刻のみ: 何も復号化されません。 [LSA シークレット](../artifacts/lsa-secrets.md) を参照してください。
+LSA シークレット (`Policy\Secrets\<name>`) ごとに 1 件のレコード (種類、名前が示すサービスまたはユーザー、値が設定された時刻、値にデータがあるかどうか) と、キャッシュされたログオン (`Cache`) の 1 件のレコード。読み取るのは名前と時刻だけで、何も復号しません。[LSA シークレット](../artifacts/lsa-secrets.md) を参照してください。
 
 
 ## `parse-registry networks` { #parse-registry-networks }
@@ -654,7 +654,7 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-プロファイル時間は、システムの `SYSTEM` ハイブのタイム ゾーンを使用して UTC に変換され、ホストとして検出され、検出されたとおりに保持されます。 「[ネットワーク](../artifacts/networks.md)」を参照してください。
+プロファイルの時刻は、ホストと同じ方法で見つけたシステムの `SYSTEM` ハイブのタイムゾーンを使って UTC に変換し、記録されていたままの値も保持します。[ネットワーク](../artifacts/networks.md) を参照してください。
 
 
 ## `parse-registry persistence` { #parse-registry-persistence }
@@ -1006,9 +1006,9 @@ juntei parse-registry muicache -d collection/ -o muicache.csv
 juntei parse-registry shell-bags -d collection/ -o shellbags.csv
 ```
 
-完全なオプションとフィールド セマンティクスは、[Registry Hives](../artifacts/registry.md)、[Windows Services](../artifacts/services.md)、[RecentDocs](../artifacts/recentdocs.md)、[Task にあります。スケジューラ キャッシュ](../artifacts/taskcache.md)、[SAM ローカル アカウント](../artifacts/sam.md)、[レジストリ自動起動](../artifacts/persistence.md)、[UserAssist](../artifacts/userassist.md)、 [BAM および DAM](../artifacts/bam.md)、[インストールされたプログラム](../artifacts/installed-programs.md)、[MuiCache](../artifacts/muicache.md)、 [ShellBags](../artifacts/shellbags.md)、および [USB デバイス](../artifacts/usb.md)。
+すべてのオプションとフィールドの意味については、[レジストリ ハイブ](../artifacts/registry.md)、[Windows サービス](../artifacts/services.md)、[RecentDocs](../artifacts/recentdocs.md)、[タスク スケジューラ キャッシュ](../artifacts/taskcache.md)、[SAM ローカル アカウント](../artifacts/sam.md)、[レジストリの自動起動](../artifacts/persistence.md)、[UserAssist](../artifacts/userassist.md)、[BAM および DAM](../artifacts/bam.md)、[インストールされているプログラム](../artifacts/installed-programs.md)、[MuiCache](../artifacts/muicache.md)、[ShellBags](../artifacts/shellbags.md)、[USB デバイス](../artifacts/usb.md) を参照してください。
 
-[ダイアログを開くおよび名前を付けて保存](../artifacts/opensavemru.md)も参照してください。
+[「開く」および「名前を付けて保存」ダイアログ](../artifacts/opensavemru.md) も参照してください。
 
 [リモートアクセス](../artifacts/remote-access.md)も参照してください。
 

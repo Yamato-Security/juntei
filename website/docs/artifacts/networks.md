@@ -57,7 +57,7 @@ times to UTC.
 - **First and last only.** Each profile has one first and one last connection, not every
   connection. The profile key's last write usually matches the last connection.
 - **Names repeat.** Windows names unmanaged wired networks "Network", "Network 2", and so on.
-  Wi-Fi SSIDs are not unique. Use `GatewayMac` and `DnsSuffix` to tell networks apart, and
+  Wi-Fi SSIDs are not unique. Use `GatewayMAC` and `DNS-Suffix` to tell networks apart, and
   correlate these with DHCP logs and asset inventory. A gateway MAC is not necessarily a Wi-Fi access point BSSID and alone does not establish physical location.
 - **Shares, proxies and routes** are configuration: a share or a port proxy can be set up and
   never used. Each value has no time of its own; the key's last write is when any of them
@@ -124,7 +124,7 @@ persistent route.
 
 1. Sort the profiles by `LastConnectedUTC` and check the networks around the incident: unknown
    Wi-Fi networks, mobile hotspots, VPNs.
-2. Use `GatewayMac` and `DnsSuffix` to tell networks with the same name apart, and to match a
+2. Use `GatewayMAC` and `DNS-Suffix` to tell networks with the same name apart, and to match a
    network across hosts.
 3. Check every port proxy and share. A port proxy to an internal host's 3389 or 445, or a share
    of a staging folder (`C:\ProgramData`, `C:\Users\Public`), is a lead. Correlate with event

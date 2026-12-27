@@ -35,14 +35,14 @@ host.
   de configuración desconocidos dejan `Success` y `Failure` vacíos y se excluyen de los recuentos de configuraciones auditadas.
   Una tabla de recuentos dañada no puede convertir la palabra reservada en otra configuración de auditoría.
   Las capturas pueden contener posiciones adicionales más allá del catálogo de nombres y GUID. Sus configuraciones y el
-  `SubcategoryId` numérico se conservan con nombres y GUID vacíos; una posición sin correspondencia no es por sí misma
+  `SubcategoryID` numérico se conservan con nombres y GUID vacíos; una posición sin correspondencia no es por sí misma
   una evidencia de daños.
 
 
 - **El orden es el del propio Windows.** Dentro de una categoría, las configuraciones siguen el orden de los
   identificadores de mensaje de las subcategorías, no el de sus GUID. Inicio de sesión especial (`%%12548`, índice
   4 de Inicio y cierre de sesión) va antes que Modo rápido de IPsec. Las herramientas que las leen en orden de GUID informan de que el valor
-  predeterminado de Windows 10 es "No Auditing" para Inicio de sesión especial y "Success" para Modo rápido de IPsec. `SubcategoryId` es el
+  predeterminado de Windows 10 es "No Auditing" para Inicio de sesión especial y "Success" para Modo rápido de IPsec. `SubcategoryID` es el
   mismo identificador que indica el evento 4719 (System audit policy was changed), por lo que ambos se pueden hacer coincidir.
 - **La directiva vigente, no su origen.** La directiva de grupo y la directiva local escriben el mismo valor.
   El `audit.csv` de la directiva de grupo (en SYSVOL y en `C:\Windows\System32\GroupPolicy`) muestra lo que se

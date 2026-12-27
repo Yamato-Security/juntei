@@ -68,21 +68,21 @@ einzelne Dateien `JumpLists.json` oder `JumpLists.jsonl`; die Datensatzstruktur 
 | Feldgruppe | Felder und Interpretation |
 |---|---|
 | Quelle | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: der Jump-List-Container und seine Dateisystemzeiten. |
-| Anwendung | `AppId`, `AppIdDescription`: AppID aus dem Dateinamen und bekannte Anwendungszuordnung. Leiten Sie aus einem unbekannten Hash keine Identität ab. |
+| Anwendung | `AppId`, `AppID-Description`: AppID aus dem Dateinamen und bekannte Anwendungszuordnung. Leiten Sie aus einem unbekannten Hash keine Identität ab. |
 | Container | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList-Struktur/-Version und Header-Kontext. |
 | Reihenfolge | `MRU`, `EntryNumber`: Position der jüngsten Nutzung und hexadezimale Eintrags-/Stream-Kennung. |
 | Nutzungsmetadaten | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: Lebenszyklus-/Nutzungs-/Anheftstatus aus der DestList. Je nach Version interpretieren. |
-| Host/Pfad | `Hostname`, `MacAddress`, `Path`, `DisplayPath`: Zielort und Verfolgungskontext. Host/MAC ist keine alleinige Zuordnung. |
+| Host/Pfad | `Hostname`, `MAC-Address`, `Path`, `DisplayPath`: Zielort und Verfolgungskontext. Host/MAC ist keine alleinige Zuordnung. |
 | Verfolgungs-IDs | `FileBirthDroid`, `FileDroid`, `VolumeBirthDroid`, `VolumeDroid`: korrelieren verschobene Ziele und die Verfolgung eingebetteter LNKs. |
 | Hinweise | `Notes`: informiert über nicht zugeordnete Streams, wiederhergestellte Überreste oder anderen Parserkontext. |
-| Eingebettete LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetIDAbsolutePath`, `TargetMFTEntryNumber`, `TargetMFTSequenceNumber`, `MachineID`, `MachineMACAddress`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: wie unter [LNK-Verknüpfungen](lnk.md) beschrieben interpretieren. |
+| Eingebettete LNK | `TargetCreated`, `TargetModified`, `TargetAccessed`, `FileSize`, `RelativePath`, `WorkingDirectory`, `FileAttributes`, `HeaderFlags`, `DriveType`, `VolumeSerialNumber`, `VolumeLabel`, `LocalPath`, `CommonPath`, `TargetID-AbsolutePath`, `TargetMFT-EntryNumber`, `TargetMFT-SequenceNumber`, `MachineID`, `MachineMAC-Address`, `TrackerCreatedOn`, `ExtraBlocksPresent`, `Args`: wie unter [LNK-Verknüpfungen](lnk.md) beschrieben interpretieren. |
 | Zusätzliche LNK-Felder | `NetworkPath`, `Name`, `IconLocation`: Netzwerk- und Darstellungsfelder aus der eingebetteten Verknüpfung. |
 | Validierung | `Problems`: fehlende Streams, Kürzung, abweichende Anzahlen oder beschädigte Links. |
 
 ## CustomDestinations-CSV-Felder { #customdestinations-csv-fields }
 
 Die benutzerdefinierte Ausgabe beginnt mit `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
-`AppIdDescription` und `EntryName` (Kategoriename oder `Tasks`), gefolgt von allen oben aufgeführten eingebetteten LNK-Feldern,
+`AppID-Description` und `EntryName` (Kategoriename oder `Tasks`), gefolgt von allen oben aufgeführten eingebetteten LNK-Feldern,
 dann `Notes`, `NetworkPath`, `Name`, `IconLocation` und `Problems`.
 
 JSON/JSONL bewahrt zusätzlich den DestList-Header, Score/Prüfsumme/Property Store pro Eintrag,
