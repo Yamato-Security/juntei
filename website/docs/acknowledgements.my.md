@@ -83,6 +83,11 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   **dissect.target** ၏ activitiescache plugin တို့သည် Windows အချိန်လိုင်း database အတွက် ကိုးကားချက်များ
   ဖြစ်ခဲ့ပြီး Plaso နှင့် dissect.database တို့သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုများ ဖြစ်ခဲ့ပါသည်။ DFIR Artifact
   Museum က ၎င်း၏ အများသုံး test database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
+- **Plaso** ၏ `windows_push_notification` parser နှင့် Velocidex ၏ **SQLiteHunter** notification service
+  definition တို့သည် **Velociraptor** အတွက် Zane Gittins ရေးသားသော `Windows.Forensics.NotificationsDatabase`
+  artifact နှင့်အတူ Windows အသိပေးချက် database အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပြီး toast၊ tile နှင့် badge
+  schema များအကြောင်း Microsoft ၏ documentation ကိုလည်း ကိုးကားခဲ့ပါသည်။ Plaso ၏ test database သည် Juntei ၏ test
+  များထဲတွင် ပါဝင်ပါသည်။
 - Fox-IT ၏ **dissect.database** သည် `ntds.dit` ရှိ Active Directory account များအတွက် သီးခြားလွတ်လပ်သော
   ဖတ်ရှုမှု ဖြစ်ခဲ့ပြီး Fortra ၏ **impacket** ESE reader သည် `link_table` ၏ ဒုတိယ ဖတ်ရှုမှု ဖြစ်ခဲ့ပါသည်။
   dissect.database ၏ test များက GOAD lab domain controller နှင့် AD LDS database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
@@ -92,6 +97,8 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   ဖြစ်ခဲ့ပြီး Python ၏ **cryptography** package နှင့်အတူ dissect.database သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှု
   ဖြစ်ခဲ့ပါသည်။ SpecterOps ၏ *Certified Pre-Owned* သုတေသနက identity မှတ်ချက်များ ရှာဖွေသော certificate template
   အလွဲသုံးစားမှုကို ဖော်ပြခဲ့ပါသည်။
+- .NET CLR အသုံးပြုမှု မှတ်တမ်းများကို လိမ်လည်ပြင်ဆင်ခြင်းဆိုင်ရာ **bohops** ၏ သုတေသနသည် runtime က အသုံးပြုမှု မှတ်တမ်းများကို
+  မည်သည့်အခါ ရေးသည်နှင့် `NGenAssemblyUsageLog` setting အတွက် ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။
 - AbdulRhman Alfaifi ၏ **CryptnetURLCacheParser** နှင့် `wincrypt.h` URL cache structure များအကြောင်း Microsoft ၏
   စာတမ်းတို့သည် CryptnetUrlCache အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
 - AboutDFIR ပေါ်ရှိ Andrew Rathbun ၏ write-up နှင့် ၎င်း၏ **PCAParser**၊ **Sygnia** ၏ သုတေသနနှင့် **Plaso** ၏ PCA
@@ -132,6 +139,13 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   **Velociraptor** ၏ RDPCache artifact နှင့် **dissect.target** ၏ RDP cache plugin တို့သည် RDP bitmap cache
   များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပြီး **FreeRDP** ၏ persistent bitmap cache နှင့် interleaved RLE decoder
   တို့ကိုလည်း ကိုးကားခဲ့ပါသည်။
+- Windows Explorer thumbnail cache format အကြောင်း Joachim Metz ၏ **libwtcdb** စာတမ်း၊ Eric Kutcher ၏
+  **Thumbcache Viewer** နှင့် Fox-IT ၏ **dissect.thumbcache** တို့သည် thumbnail cache များအတွက် ကိုးကားချက်များ
+  ဖြစ်ခဲ့ပြီး dissect.thumbcache သည် လွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုလည်း ဖြစ်ခဲ့ပါသည်။ Yogesh Khatri ၏ သုတေသနကို ၎င်း၏
+  **Velociraptor** ThumbCache artifact တွင် ထုတ်ပြန်ထားပြီး ကွန်ပျူတာ၏ ကိုယ်ပိုင် disk များ ပြင်ပရှိ ဖိုင်များ၏
+  identifier များကို ဖော်ပြခဲ့ပါသည်။ DFIR Artifact Museum က အများသုံး Windows 10 နှင့် 11 cache များကို
+  ပံ့ပိုးပေးခဲ့ပြီး dfirlabs ၏ Greendale specimens က Windows 7 cache များကို ၎င်းတို့၏ Windows Search အညွှန်းနှင့်အတူ
+  ပံ့ပိုးပေးခဲ့ပါသည်။
 
 ## Spec များနှင့် သုတေသန { #specifications-and-research }
 

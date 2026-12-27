@@ -732,10 +732,12 @@ fn is_time_property(name: &str) -> bool {
 }
 
 /// Whether an 8-byte binary property is an integer, stored in the schema's byte order: sizes,
-/// counts and durations (100 ns units).
+/// counts, durations (100 ns units) and the thumbnail cache ID, which `Windows.db` types as an
+/// integer and `parse-file thumbcache` shows in hexadecimal.
 fn is_integer_property(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     lower == "system_size"
+        || lower == "system_thumbnailcacheid"
         || lower.ends_with("_size")
         || lower.ends_with("filecount")
         || lower.contains("duration")
@@ -2018,7 +2020,7 @@ mod tests {
         assert_eq!(problems.len(), 1);
         // Eight bytes that are no time stay hexadecimal, unset times stay unset
         let p = property(
-            &column("4678-System_ThumbnailCacheID"),
+            &column("4678-System_SFGAOFlags"),
             &Value::Binary(vec![0xBD, 0xAE, 0xFA, 0x18, 0xD1, 0x9D, 0x62, 0xE1]),
             Schema::PropertyStore,
             &mut problems,
@@ -2119,6 +2121,46 @@ mod tests {
         assert!(!is_time_property("System_Media_Duration"));
         assert!(is_integer_property("System_Size"));
         assert!(is_integer_property("System_Document_TotalEditingTime"));
+        assert!(is_integer_property("System_ThumbnailCacheId"));
+        assert!(!is_time_property("System_ThumbnailCacheId"));
+    }
+
+    #[test]
+    fn thumbnail_cache_ids_are_numbers_in_the_schemas_byte_order() {
+        let column = |name: &str| Column {
+            id: 1,
+            name: name.into(),
+            column_type: ColumnType::Binary,
+            codepage: 0,
+            flags: 0,
+            max_size: 8,
+            record_offset: 0,
+            default: None,
+            from_template: false,
+        };
+        let id: u64 = 0xBA68_9453_6805_5D49;
+        for (name, schema, bytes) in [
+            (
+                "System_ThumbnailCacheId",
+                Schema::Windows7,
+                id.to_be_bytes(),
+            ),
+            (
+                "4447-System_ThumbnailCacheId",
+                Schema::PropertyStore,
+                id.to_le_bytes(),
+            ),
+        ] {
+            let mut problems = Vec::new();
+            let value = property(
+                &column(name),
+                &Value::Binary(bytes.to_vec()),
+                schema,
+                &mut problems,
+            );
+            assert_eq!(value.value, json!(id), "{name}");
+            assert!(value.time.is_none() && problems.is_empty(), "{name}");
+        }
     }
 
     #[test]

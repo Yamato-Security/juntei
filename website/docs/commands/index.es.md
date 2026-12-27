@@ -45,6 +45,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 
 | Comando | Artefacto de entrada | Guía detallada |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [Registros de uso del CLR de .NET](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` y `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Historial de detecciones de Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Registros de protección de Defender](../artifacts/defender-logs.md) |
@@ -65,6 +66,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, registros de RustDesk, `log.txt` de Atera, `user.config` de ScreenConnect | [Registros de herramientas de acceso remoto](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML de tarea exportado | [Archivos de tareas programadas](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Historial de shells Unix y REPL](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Caché de miniaturas](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` y sus copias rotadas o comprimidas con gzip | [Registros de acceso web](../artifacts/web-access-logs.md) |
 
 ## [Comandos NTFS](filesystem.md) { #ntfs-commands }
@@ -116,6 +118,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 | Comando | Artefacto de entrada | Guía detallada |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (con su archivo `-wal`) | [Escala de tiempo de Windows](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (con su archivo `-wal`) | [Notificaciones de Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navegadores web](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 y posteriores) | [Índice de Windows Search](../artifacts/windows-search.md) |
 

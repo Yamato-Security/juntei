@@ -1,6 +1,6 @@
 # Посібник з артефактів { #artifact-guide }
 
-[**274 окремі артефакти у 65 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**281 окремий артефакт у 68 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows зберігає сліди, що перетинаються, у файловій системі, реєстрі, базах даних сумісності,
 історії інтерфейсу користувача, обліку ресурсів і засобах захисту. Juntei розбирає ці джерела,
@@ -16,8 +16,10 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Що вводили в Git Bash, у дистрибутиві WSL або в інтерактивних консолях Python і Node.js? | [Історія оболонок Unix і REPL](shell-history.md) | [Історія PowerShell](powershell-history.md), події створення процесів, [Prefetch](prefetch.md), `$MFT` і журнал USN |
 | Чи запускався цей виконуваний файл? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), журнали подій |
 | Коли користувач востаннє запускав програму у Windows 11 і чи вона аварійно завершилася? | [Журнали помічника із сумісності програм](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| Які програми .NET Framework працювали від імені кожного облікового запису і які бібліотеки вони завантажували? | [Журнали використання .NET CLR](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), події створення процесів, `$MFT` і журнал USN |
 | Чи був цей файл колись присутній? | [Amcache](amcache.md), [$MFT](mft.md) | [Журнал USN](usn-journal.md), [$I30](i30.md), [Індекс Windows Search](windows-search.md), ShimCache |
 | Які файли, листи та сторінки були на цьому комп'ютері і що було сказано в документі? | [Індекс Windows Search](windows-search.md) | [$MFT](mft.md), [Журнал USN](usn-journal.md), [Outlook](outlook.md), [Веб-браузери](browser.md) |
+| Який вигляд мали зображення, відео та документи, які переглядав користувач, навіть якщо їх уже видалено? | [Кеш ескізів](thumbcache.md) | [Індекс Windows Search](windows-search.md), [Кошик](recycle-bin.md), [$MFT](mft.md), [Журнал USN](usn-journal.md) |
 | Коли файл було створено, перейменовано або видалено? | [Журнал USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), карантин Defender |
 | Що користувач видалив до кошика і коли? | [Кошик](recycle-bin.md) | [Журнал USN](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Яке ім'я або часова позначка існували до зміни метаданих? | [$LogFile](logfile.md) | [$MFT](mft.md), [журнал USN](usn-journal.md), [$I30](i30.md) |
@@ -32,6 +34,7 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Що `certutil` або Windows завантажили за URL і чи файл досі є в кеші? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), події створення процесів, журнали проксі та DNS, `$MFT` і журнал USN |
 | Що програма поставила в чергу BITS на завантаження чи вивантаження і що запуститься, коли завдання закінчиться? | [Завдання BITS](bits.md) | Журнал подій BITS-Client, події створення процесів, [Prefetch](prefetch.md), `$MFT` і журнал USN, журнали проксі |
 | З ким користувач обмінювався електронними листами і що було у вкладеннях? | [Outlook](outlook.md) | Журнали поштового сервера та поштового шлюзу, `$MFT` і журнал USN, Defender, LNK і Jump Lists |
+| Які програми показували сповіщення і що було в повідомленнях, попередженнях і нагадуваннях? | [Сповіщення Windows](notifications.md) | Власні дані програм, [SRUM](srum.md), [Outlook](outlook.md), [Веб-браузери](browser.md) |
 | Які вебзапити досягли IIS, а які відхилив HTTP.sys? | [Журнали IIS W3C та HTTPERR](../commands/execution.md#parse-file-iis) | Журнали вебзастосунків і події створення процесів |
 | Які запити надійшли до сервера Apache, Nginx або Tomcat і чи був якийсь із них схожий на атаку? | [Журнали доступу вебсерверів](web-access-logs.md) | Журнали вебзастосунків, файли в кореневому каталозі вебсайту (`$MFT` і журнал USN), події створення процесів |
 | Які клієнти й облікові записи використовували цей сервер і в які дні? | [Журналювання доступу користувачів (UAL)](ual.md) | Журнали подій Security, журнали SMB і RDP, журнали брандмауера |

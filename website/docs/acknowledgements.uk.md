@@ -79,6 +79,10 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   плагін activitiescache від **dissect.target** слугували еталоном для бази даних часової шкали Windows,
   а Plaso і dissect.database — незалежними прочитаннями; DFIR Artifact Museum надав свої публічні тестові
   бази даних.
+- Парсер `windows_push_notification` від **Plaso**, визначення служби сповіщень у **SQLiteHunter** від
+  Velocidex і артефакт `Windows.Forensics.NotificationsDatabase` для **Velociraptor** від Зейна
+  Гіттінса разом із документацією Microsoft щодо схем спливаючих сповіщень, плиток та індикаторів
+  слугували еталоном для бази даних сповіщень Windows; тестова база даних Plaso входить до тестів Juntei.
 - **dissect.database** від Fox-IT був незалежним прочитанням облікових записів Active Directory у
   `ntds.dit`, а зчитувач ESE з **impacket** від Fortra — другим прочитанням `link_table`. Тести
   dissect.database надали бази даних контролера домену лабораторії GOAD і AD LDS.
@@ -88,6 +92,8 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   AD CS; незалежним прочитанням був dissect.database разом із пакетом **cryptography** мови Python.
   Дослідження *Certified Pre-Owned* від SpecterOps описало зловживання шаблонами сертифікатів, ознаки якого
   шукають примітки про ідентичність.
+- Дослідження **bohops** про підробку журналів використання .NET CLR допомогло з'ясувати, коли середовище
+  виконання записує журнали використання, і слугувало довідкою щодо параметра `NGenAssemblyUsageLog`.
 - **CryptnetURLCacheParser** Абдулрахмана Алфайфі та документація Microsoft щодо структур кешу URL-адрес
   у `wincrypt.h` слугували еталоном для CryptnetUrlCache.
 - Стаття Ендрю Ратбана на AboutDFIR і його **PCAParser**, дослідження **Sygnia** та парсери PCA у
@@ -114,6 +120,11 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 - **bmc-tools** від ANSSI та бюлетень CERT-FR про цей формат, **RdpCacheStitcher** від BSI, артефакт RDPCache
   у **Velociraptor** і плагін кешу RDP у **dissect.target** слугували еталонами для кешів растрових зображень RDP
   разом із постійним кешем растрових зображень і декодером перемежованого (interleaved) RLE у **FreeRDP**.
+- Документація формату кешу ескізів Windows Explorer у **libwtcdb** Йоахима Метца, **Thumbcache Viewer** Еріка
+  Катчера та **dissect.thumbcache** від Fox-IT слугували еталонами для кешів ескізів, а dissect.thumbcache — ще й
+  незалежним прочитанням. Дослідження Йогеша Кхатрі, опубліковане в його артефакті ThumbCache для **Velociraptor**,
+  описало ідентифікатори файлів поза власними дисками комп'ютера. DFIR Artifact Museum надав публічні кеші
+  Windows 10 і 11, а зразки Greendale від dfirlabs — кеші Windows 7 разом з їхнім індексом Windows Search.
 
 ## Специфікації та дослідження { #specifications-and-research }
 

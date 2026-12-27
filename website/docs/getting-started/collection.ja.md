@@ -20,6 +20,7 @@ Juntei は Windows から収集済みのファイルを解析します。信頼�
 | Internet Explorer と従来の Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Windows Search のインデックス | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (Windows 7 から 11 21H2 まで。22H2 以降は `Windows.db` と `Windows-gather.db`) |
 | Windows タイムライン | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` と、その `-wal` ファイルおよび `-shm` ファイル |
+| Windows の通知 | `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db` と、その `-wal` ファイルおよび `-shm` ファイル |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`、`%USERPROFILE%\Documents\Outlook Files\*.pst` (Outlook 2010 より前は `%LOCALAPPDATA%\Microsoft\Outlook\*.pst`)、`%APPDATA%\Microsoft\Templates\*.oft`、および保存先にある `.msg` ファイル |
 | Web ブラウザ | `%LOCALAPPDATA%\Google\Chrome\User Data\`、`%LOCALAPPDATA%\Microsoft\Edge\User Data\`、`%APPDATA%\Mozilla\Firefox\Profiles\`、およびその他のブラウザのプロファイル フォルダー |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` およびその他のユーザー/システムの場所 |
@@ -46,6 +47,7 @@ Juntei は Windows から収集済みのファイルを解析します。信頼�
 - ユーザーアクセスログの `Sum` ディレクトリ全体を収集します。`SystemIdentity.mdb` には役割の名前と、年ごとの `{GUID}.mdb` データベースの一覧が記録されています。SRUM と同様に、Juntei はダーティなデータベースの隣にあるトランザクション ログ `Svc*.log` と `Svc.chk` を再生します。
 - ブラウザのデータベースは、隣にある `-wal` ファイル (`places.sqlite-wal`、`cookies.sqlite-wal`) と一緒に収集します。最新の変更と、削除済みエントリの復元元となる古いバージョンのページは、ブラウザがチェックポイントを行うまでそこにしか存在しません。
 - `ActivitiesCache.db` は、隣にある `ActivitiesCache.db-wal` ファイルと一緒に収集します。サービスは最新のアクティビティを `-wal` ファイルに保持します。Windows 11 では、すべてのテーブルがこのファイルにあり、データベース ファイル自体は空のページだけということもあります。
+- `wpndatabase.db` は、隣にある `wpndatabase.db-wal` ファイルと一緒に収集します。最新の通知と、削除された通知を復元する元になる古いバージョンのページは、SQLite がログをデータベースにコピーするまで `-wal` ファイルに残ります。このコピーは、既定ではログが約 1,000 ページになった時点で行われます。
 - `WebCache` フォルダー全体を収集します。Windows はユーザーがログオンしている間 `WebCacheV01.dat` を開いたままにしており、その最新の変更は `V01*.log` トランザクション ログにしか存在しません。Juntei はこのログをメモリ上で再生します。
 - Windows Search の `Applications\Windows` フォルダー全体を、イメージまたはボリューム シャドウ コピーから収集するか、`WSearch` サービスを停止してから収集します。サービスの実行中 `Windows.edb` は開かれたままで、その最新の変更は `MSS*.log` トランザクション ログにしか存在しません。Juntei はこのログをメモリ上で再生します。Windows 11 22H2 以降では、`Windows.db` と `Windows-gather.db` の最新の変更はそれぞれの `-wal` ファイルにあり、Juntei はこれを読み取ります。これらのファイルも収集してください。
 - Outlook の OST と PST ファイルは、Outlook を終了した状態で収集するか、ディスク イメージまたはボリューム シャドウ コピーから収集します。Outlook は実行中これらのファイルを開いたままにします。既定のフォルダー以外にある PST も探してください。ユーザーがアーカイブを他のフォルダー、ドライブ、ファイル共有に移していることがあります。

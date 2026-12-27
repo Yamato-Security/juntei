@@ -41,6 +41,7 @@ Werkzeuge. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 
 | Befehl | Eingabeartefakt | Ausführlicher Leitfaden |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [.NET-CLR-Nutzungsprotokolle](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` und `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender-Erkennungsverlauf](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender-Schutzprotokolle](../artifacts/defender-logs.md) |
@@ -61,6 +62,7 @@ Werkzeuge. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk-Protokolle, `log.txt` von Atera, `user.config` von ScreenConnect | [Protokolle von Fernzugriffstools](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, exportiertes Aufgaben-XML | [Dateien geplanter Aufgaben](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix-Shell- und REPL-Verlauf](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Miniaturansichten-Cache](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` sowie rotierte oder Gzip-Kopien | [Webzugriffsprotokolle](../artifacts/web-access-logs.md) |
 
 ## [NTFS-Befehle](filesystem.md) { #ntfs-commands }
@@ -112,6 +114,7 @@ Werkzeuge. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 | Befehl | Eingabeartefakt | Ausführlicher Leitfaden |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (mit seiner `-wal`-Datei) | [Windows-Zeitachse](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (mit seiner `-wal`-Datei) | [Windows-Benachrichtigungen](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Webbrowser](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 und neuer) | [Windows-Search-Index](../artifacts/windows-search.md) |
 

@@ -1,6 +1,6 @@
 # Artefaktleitfaden { #artifact-guide }
 
-[**274 einzelne Artefakte in 65 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**281 einzelne Artefakte in 68 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows bewahrt sich überschneidende Spuren im Dateisystem, in der Registry, in Kompatibilitätsdatenbanken,
 im Verlauf der Benutzeroberfläche, in der Ressourcenerfassung und in Sicherheitsprodukten. Juntei parst diese Quellen,
@@ -16,8 +16,10 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Was wurde in Git Bash, einer WSL-Distribution oder den Eingabeaufforderungen von Python und Node.js eingegeben? | [Unix-Shell- und REPL-Verlauf](shell-history.md) | [PowerShell-Verlauf](powershell-history.md), Prozesserstellungsereignisse, [Prefetch](prefetch.md), `$MFT` und USN-Journal |
 | Wurde diese ausführbare Datei ausgeführt? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), Ereignisprotokolle |
 | Wann hat ein Benutzer ein Programm unter Windows 11 zuletzt gestartet, und ist es abgestürzt? | [Protokolle des Programmkompatibilitäts-Assistenten](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| Welche .NET-Framework-Programme liefen unter welchem Konto, und welche Bibliotheken haben sie geladen? | [.NET-CLR-Nutzungsprotokolle](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), Prozesserstellungsereignisse, `$MFT` und USN-Journal |
 | War diese Datei jemals vorhanden? | [Amcache](amcache.md), [$MFT](mft.md) | [USN-Journal](usn-journal.md), [$I30](i30.md), [Windows-Search-Index](windows-search.md), ShimCache |
 | Welche Dateien, E-Mails und Seiten befanden sich auf diesem Computer, und was stand in einem Dokument? | [Windows-Search-Index](windows-search.md) | [$MFT](mft.md), [USN-Journal](usn-journal.md), [Outlook](outlook.md), [Webbrowser](browser.md) |
+| Wie sahen die Bilder, Videos und Dokumente aus, die ein Benutzer durchsucht hat, auch nachdem sie gelöscht wurden? | [Miniaturansichten-Cache](thumbcache.md) | [Windows-Search-Index](windows-search.md), [Papierkorb](recycle-bin.md), [$MFT](mft.md), [USN-Journal](usn-journal.md) |
 | Wann wurde eine Datei erstellt, umbenannt oder gelöscht? | [USN-Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender-Quarantäne |
 | Was hat ein Benutzer in den Papierkorb verschoben, und wann? | [Papierkorb](recycle-bin.md) | [USN-Journal](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Welcher Name oder Zeitstempel existierte vor einer Metadatenänderung? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN-Journal](usn-journal.md), [$I30](i30.md) |
@@ -32,6 +34,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Was haben `certutil` oder Windows über eine URL heruntergeladen, und liegt die Datei noch im Cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), Prozesserstellungsereignisse, Proxy- und DNS-Protokolle, `$MFT` und USN-Journal |
 | Was hat ein Programm mit BITS zum Download oder Upload in die Warteschlange gestellt, und was wird ausgeführt, wenn der Job endet? | [BITS-Jobs](bits.md) | Ereignisprotokoll BITS-Client, Prozesserstellungsereignisse, [Prefetch](prefetch.md), `$MFT` und USN-Journal, Proxyprotokolle |
 | Mit wem hat ein Benutzer E-Mails ausgetauscht, und was war angehängt? | [Outlook](outlook.md) | Protokolle von Mailservern und Gateways, `$MFT` und USN-Journal, Defender, LNK und Jump Lists |
+| Welche Apps haben Benachrichtigungen angezeigt, und was stand in den Nachrichten, Warnungen und Erinnerungen? | [Windows-Benachrichtigungen](notifications.md) | Die eigenen Daten der Apps, [SRUM](srum.md), [Outlook](outlook.md), [Webbrowser](browser.md) |
 | Welche Webanfragen erreichten IIS und welche wies HTTP.sys ab? | [IIS-W3C- und HTTPERR-Protokolle](../commands/execution.md#parse-file-iis) | Webanwendungsprotokolle und Ereignisse zur Prozesserstellung |
 | Welche Anfragen erreichten einen Apache-, Nginx- oder Tomcat-Server, und sah eine davon nach einem Angriff aus? | [Webzugriffsprotokolle](web-access-logs.md) | Webanwendungsprotokolle, Dateien im Web-Stammverzeichnis (`$MFT` und USN-Journal), Ereignisse zur Prozesserstellung |
 | Welche Clients und Konten haben diesen Server genutzt, und an welchen Tagen? | [Benutzerzugriffsprotokollierung (UAL)](ual.md) | Security-Ereignisprotokolle, SMB- und RDP-Protokolle, Firewall-Protokolle |

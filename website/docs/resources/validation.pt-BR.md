@@ -127,6 +127,21 @@ O `parse-file pca` lê os arquivos por conta própria. Nos arquivos do Windows 1
 todas as 231 linhas do [PCAParser](https://github.com/AndrewRathbun/PCAParser) de Andrew Rathbun coincidem
 campo a campo, e os arquivos de teste do plaso dão os valores que os analisadores de PCA do plaso esperam.
 
+## Logs de uso do CLR do .NET { #net-clr-usage-logs }
+
+O `parse-file clr-usage-logs` lê os logs por conta própria. Uma leitura independente, escrita em Python para a
+comparação e sem nenhum código em comum com o Juntei (o módulo `csv` do Python para os valores e expressões regulares
+para os três formatos de linha do runtime), encontra o mesmo valor em todas as colunas dos 31 logs do conjunto de
+teste, tanto na saída CSV quanto na JSON e na JSONL, e relata problemas exatamente nos logs em que o Juntei relata
+problemas. Os logs são 19 que o `clr.dll` 4.8.10011.0 gravou em uma VM de laboratório com o Windows 11 versão 26H2
+(ARM64) para programas de teste e o Windows PowerShell, executados como um usuário, SYSTEM, LocalService e
+NetworkService nos runtimes x64, x86 e ARM64, e 12 logs sintéticos: vazio, preenchido com NUL, cortado, com
+preenchimento, UTF-16 e UTF-8 com marca de ordem de bytes, quebras de linha LF, bytes que não são UTF-8, uma linha de
+60.000 caracteres, linhas malformadas, arquiteturas misturadas e a pasta de um aplicativo empacotado. As execuções na
+VM também estabeleceram quando o runtime grava um log: apenas em um encerramento normal, no máximo uma vez em 24
+horas, substituindo o arquivo, nunca acima de 32 KiB e, nesse build, apenas com
+`AllowPotentiallyInsecureAutoNgenBehaviors` definido.
+
 ## Diário USN { #usn-journal }
 
 O crate usn do [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) é um fork mantido
@@ -236,6 +251,33 @@ Todo estado confirmado dos arquivos `-wal` dos bancos de dados do museu (57 e 14
 `sqlite3`: nenhuma atividade foi excluída neles, e o Juntei não recupera nenhuma. As versões mais antigas de linhas
 que os logs guardam são estados anteriores de atividades que ainda estão na tabela. No banco de dados sintético, a
 atividade excluída e a operação enviada são as duas linhas que o Juntei recupera.
+
+## Notificações do Windows { #windows-notifications }
+
+O `parse-sqlite notifications` lê o `wpndatabase.db` com o leitor SQLite do
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), aplicando o arquivo `-wal`. Ele foi
+comparado no banco de dados público do Windows 10 do Plaso e em bancos de dados criados para os testes: dois que
+reproduzem o que o Windows 11 build 26300 armazenou em uma VM de laboratório para toasts fictícios disparados pelo
+PowerShell com três IDs de aplicativo (um com todas as alterações ainda no arquivo `-wal`, outro após a condensação,
+remoções e um checkpoint), e bancos de dados sintéticos com todos os tipos de notificação, valores incomuns e cargas
+úteis danificadas.
+
+- Um script Python que não compartilha código com o Juntei leu uma cópia de cada banco de dados com a biblioteca
+  `sqlite3` do Python, converteu os horários por conta própria e leu as cargas úteis com o ElementTree: todos os
+  1.566 valores dos 122 registros ativos coincidiram, exceto um, uma entidade definida pela declaração de tipo de
+  documento de uma carga útil sintética, que o ElementTree expande e o Juntei mantém como escrita. Em quatro cópias
+  do próprio banco de dados da VM de laboratório, com notificações reais de outros aplicativos (não publicadas), de
+  263 a 274 registros e até 2.724 valores em cada uma coincidiram.
+- Todo estado confirmado de cada arquivo `-wal` foi lido com o `sqlite3`: cada notificação excluída que o Juntei
+  recupera sem problemas é uma linha de um estado anterior, com o mesmo ID, tipo, ordem, tag, horário de chegada e
+  carga útil (2 de 2 e 33 de 34 nas duas reproduções, 77 de 79 em uma cópia da VM). As demais são formas que cabem
+  em uma linha mas não contêm um horário válido, e isso é indicado em `Problems`.
+- Os valores de teste do Plaso para o seu banco de dados (o primeiro manipulador e o primeiro toast, com seus
+  horários) são iguais.
+- Na VM de laboratório, o horário de chegada de cada toast ficou entre os horários que o script registrou antes e
+  depois de dispará-lo, a expiração foi a que o script definiu (ou, sem ela, três dias depois), o horário de
+  inicialização coincidiu com o informado pelo WMI e o horário de criação de um manipulador coincidiu com o primeiro
+  toast do aplicativo.
 
 ## Internet Explorer e Edge legado (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
@@ -363,6 +405,35 @@ bloco anterior, slots danificados e 3.000 blocos aleatórios de 16 bits compacta
 bmc-tools decodificam todos os 3.000 para os mesmos pixels. Quando uma ordem começa na primeira linha e continua além
 dela, os dois diferem: o Juntei segue a especificação e o decodificador do FreeRDP, que mantêm as regras da primeira
 linha durante toda a ordem, enquanto o bmc-tools muda de regras no meio dela.
+
+## Caches de miniaturas { #thumbnail-caches }
+
+O `parse-file thumbcache` é um analisador próprio do Juntei. Uma leitura independente escrita em Python para a
+comparação, que não compartilha código com o Juntei, encontra o mesmo valor em todos os campos de 830 entradas e
+entradas de índice (18.234 campos) de caches de todas as versões do formato: os caches do Windows 10 e do Windows 11
+do DFIR Artifact Museum, os caches de teste do Windows Vista, 7, 8.1, 10 e 11 do
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache), os caches do Windows 7 dos
+[Greendale specimens](https://github.com/dfirlabs/greendale-specimens) da dfirlabs, caches que o Windows 11 versão
+26H2 gravou em uma VM de laboratório antes e depois de criar miniaturas de imagens feitas para os testes, e caches
+sintéticos do Windows Vista ao 11. Todas as somas de verificação de cabeçalho e de dados dos caches que o Windows
+gravou conferem, e nenhuma entrada foi recuperada deles por carving. Os testes do Juntei incluem os caches do
+Windows 11 do museu, as entradas das três imagens de teste da VM de laboratório e os caches sintéticos, com arquivos
+danificados.
+
+O dissect.thumbcache, executado como um programa separado, lê as mesmas 820 entradas, com os mesmos IDs de cache,
+identificadores, extensões e SHA-256 das imagens; ele não lê caches do Windows 8 (versão 30 do formato). Ele também
+lê as mesmas entradas de índice, exceto nos índices do Windows 8.1, em que lê cada slot 4 bytes depois de onde ele
+começa: ali, os seus IDs de cache contêm bytes de flags, e nenhum dos 51 IDs de cache que ele lê do seu próprio
+índice de teste do Windows 8.1 é o ID de uma entrada nos caches ao lado dele. O Juntei lê os slots a partir do byte 120, onde a
+contagem de slots e o tamanho do arquivo os colocam e onde os seus deslocamentos apontam para entradas com os mesmos
+IDs de cache. Não havia caches gravados pelo Windows 8 disponíveis; os sintéticos seguem a descrição da libwtcdb.
+
+Os IDs de cache são os que o Windows Search mantém. Na VM de laboratório, os IDs de miniatura que o Windows retornou
+pela sua API de miniaturas (`IThumbnailCache`) e o `System.ThumbnailCacheId` dos arquivos eram os valores `CacheID`
+das suas entradas, e 13 itens do `Windows.db` da VM se ligam aos seus caches. Os índices do Windows 11 e do
+Windows 10 do museu ligam 7 e 8 itens (o último tanto na cópia limpa quanto na suja), e o índice do Windows 7 do
+Greendale, 5, conforme descrito em
+[Relacionar uma miniatura ao seu arquivo](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
 
 ## ShimCache { #shimcache }
 

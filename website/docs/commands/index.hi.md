@@ -41,6 +41,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | Command | Input आर्टिफ़ैक्ट | विस्तृत मार्गदर्शिका |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [.NET CLR उपयोग लॉग](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` और `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender पहचान इतिहास](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender सुरक्षा लॉग](../artifacts/defender-logs.md) |
@@ -61,6 +62,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk के logs, Atera का `log.txt`, ScreenConnect का `user.config` | [रिमोट एक्सेस टूल लॉग](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, export किया गया task XML | [शेड्यूल्ड टास्क फ़ाइलें](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix शेल और REPL इतिहास](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [थंबनेल कैश](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` और उनकी rotated या gzip copies | [वेब एक्सेस लॉग](../artifacts/web-access-logs.md) |
 
 ## [NTFS कमांड](filesystem.md) { #ntfs-commands }
@@ -112,6 +114,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | Command | Input आर्टिफ़ैक्ट | विस्तृत मार्गदर्शिका |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (उसकी `-wal` file के साथ) | [Windows टाइमलाइन](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (उसकी `-wal` file के साथ) | [Windows सूचनाएँ](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [वेब ब्राउज़र](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 और बाद के संस्करण) | [Windows Search इंडेक्स](../artifacts/windows-search.md) |
 

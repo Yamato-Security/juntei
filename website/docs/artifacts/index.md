@@ -1,6 +1,6 @@
 # Artifact Guide
 
-[**274 individual artifacts in 65 families**](../overview/supported-evidence.md#individual-artifacts)
+[**281 individual artifacts in 68 families**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows preserves overlapping traces in the file system, registry, compatibility databases,
 user-interface history, resource accounting, and security products. Juntei parses these sources,
@@ -16,8 +16,10 @@ but the investigator must still interpret what each source means.
 | What was typed in Git Bash, a WSL distribution or the Python and Node.js prompts? | [Unix Shell and REPL History](shell-history.md) | [PowerShell History](powershell-history.md), process creation events, [Prefetch](prefetch.md), `$MFT` and USN Journal |
 | Did this executable run? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event logs |
 | When did a user last launch a program on Windows 11, and did it crash? | [Program Compatibility Assistant Logs](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| Which .NET Framework programs ran as each account, and which libraries did they load? | [.NET CLR Usage Logs](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), process creation events, `$MFT` and USN Journal |
 | Was this file ever present? | [Amcache](amcache.md), [$MFT](mft.md) | [USN Journal](usn-journal.md), [$I30](i30.md), [Windows Search Index](windows-search.md), ShimCache |
 | Which files, e-mails and pages were on this computer, and what did a document say? | [Windows Search Index](windows-search.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [Outlook](outlook.md), [Web Browsers](browser.md) |
+| What did the pictures, videos and documents a user browsed look like, even after they were deleted? | [Thumbnail Cache](thumbcache.md) | [Windows Search Index](windows-search.md), [Recycle Bin](recycle-bin.md), [$MFT](mft.md), [USN Journal](usn-journal.md) |
 | When was a file created, renamed, or deleted? | [USN Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender quarantine |
 | What did a user delete to the Recycle Bin, and when? | [Recycle Bin](recycle-bin.md) | [USN Journal](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | What name or timestamp existed before a metadata change? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [$I30](i30.md) |
@@ -32,6 +34,7 @@ but the investigator must still interpret what each source means.
 | What did `certutil` or Windows download by URL, and is the file still in the cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy and DNS logs, `$MFT` and USN Journal |
 | What did a program queue for download or upload with BITS, and what runs when the job ends? | [BITS Jobs](bits.md) | BITS-Client event log, process creation events, [Prefetch](prefetch.md), `$MFT` and USN Journal, proxy logs |
 | Who did a user exchange e-mail with, and what was attached? | [Outlook](outlook.md) | Mail server and gateway logs, `$MFT` and USN Journal, Defender, LNK and Jump Lists |
+| Which apps showed notifications, and what did the messages, alerts and reminders say? | [Windows Notifications](notifications.md) | The apps' own data, [SRUM](srum.md), [Outlook](outlook.md), [Web Browsers](browser.md) |
 | Which web requests reached IIS or were rejected by HTTP.sys? | [IIS W3C and HTTPERR logs](../commands/execution.md#parse-file-iis) | Web application logs and process creation events |
 | Which requests reached an Apache, Nginx or Tomcat server, and did any look like an attack? | [Web Access Logs](web-access-logs.md) | Web application logs, files in the web root (`$MFT` and USN Journal), process creation events |
 | Which clients and accounts used this server, and on which days? | [User Access Logging (UAL)](ual.md) | Security event logs, SMB and RDP logs, firewall logs |

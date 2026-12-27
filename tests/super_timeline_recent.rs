@@ -121,6 +121,18 @@ fn newer_parsers_csv_and_jsonl_have_the_same_timestamp_events() {
             "ActivitiesCache.db",
         ),
         (
+            "notifications",
+            "parse-sqlite",
+            "test_files/notifications/windows11-wal/wpndatabase.db.gz",
+            "wpndatabase.db",
+        ),
+        (
+            "notifications",
+            "parse-sqlite",
+            "test_files/notifications/synthetic/windows11/wpndatabase.db.gz",
+            "wpndatabase.db",
+        ),
+        (
             "outlook",
             "parse-file",
             "test_files/outlook/apache-poi/msgClassAppointment.msg",
@@ -289,6 +301,16 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
         &repo("test_files/activities_cache/museum/Win10-APTSimulatorVM/ActivitiesCache.db.gz"),
         &timeline.join("ActivitiesCache.db"),
     );
+    let notifications = user.join("AppData/Local/Microsoft/Windows/Notifications");
+    fs::create_dir_all(&notifications).unwrap();
+    for suffix in ["", "-wal"] {
+        unpack(
+            &repo(&format!(
+                "test_files/notifications/windows11-wal/wpndatabase.db{suffix}.gz"
+            )),
+            &notifications.join(format!("wpndatabase.db{suffix}")),
+        );
+    }
     fs::create_dir_all(user.join("Documents")).unwrap();
     fs::copy(
         repo("test_files/outlook/apache-poi/msgClassAppointment.msg"),
@@ -334,6 +356,7 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
     for artifact in [
         "activities-cache",
         "browser",
+        "notifications",
         "outlook",
         "ual",
         "webcache",
@@ -361,6 +384,7 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
     for artifact in [
         "activities-cache",
         "browser",
+        "notifications",
         "outlook",
         "ual",
         "webcache",

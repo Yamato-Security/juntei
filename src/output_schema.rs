@@ -233,6 +233,23 @@ pub fn headers<'a>(labels: impl IntoIterator<Item = &'a str>) -> io::Result<Vec<
         .collect()
 }
 
+/// Fields whose keys come from the evidence: registry-value and Zone.Identifier names, database
+/// columns kept as stored (`OtherColumns`), and the key and value tables of the notification
+/// database. Their keys keep their original spelling.
+fn source_keys(label: &str) -> bool {
+    matches!(
+        label,
+        "Details"
+            | "DataRaw"
+            | "ZoneIdentifier"
+            | "OtherColumns"
+            | "NotificationData"
+            | "HandlerSettings"
+            | "HandlerAssets"
+            | "TransientTable"
+    )
+}
+
 /// Rename record fields without interpreting or changing any of their values. Dictionaries
 /// containing registry-value/Zone.Identifier names, and database columns kept as stored
 /// (`OtherColumns`), retain their original keys and spelling.
@@ -243,10 +260,7 @@ pub fn normalize(value: &mut Value) -> io::Result<()> {
             let mut renamed = serde_json::Map::with_capacity(fields.len());
             for (key, mut child) in std::mem::take(fields) {
                 let label = name(&key);
-                if !matches!(
-                    label.as_str(),
-                    "Details" | "DataRaw" | "ZoneIdentifier" | "OtherColumns"
-                ) {
+                if !source_keys(&label) {
                     normalize(&mut child)?;
                 }
                 if renamed.insert(label.clone(), child).is_some() {
@@ -270,10 +284,7 @@ pub fn rename_fields(value: &mut Value) -> io::Result<()> {
             let mut renamed = serde_json::Map::with_capacity(fields.len());
             for (key, mut child) in std::mem::take(fields) {
                 let label = field_name(&key).to_owned();
-                if !matches!(
-                    label.as_str(),
-                    "Details" | "DataRaw" | "ZoneIdentifier" | "OtherColumns"
-                ) {
+                if !source_keys(&label) {
                     rename_fields(&mut child)?;
                 }
                 if renamed.insert(label.clone(), child).is_some() {
@@ -348,6 +359,12 @@ mod tests {
         assert_eq!(v["DataRaw"]["some_key"], "00");
         // Database columns kept as stored keep their names
         assert_eq!(v["OtherColumns"]["DdsDeviceId"], "x");
+        let mut v = json!({"NotificationData":{"progressValue":"1"},
+            "HandlerSettings":{"s:toast":1},"TransientTable":[{"RecurrenceId":"x"}]});
+        normalize(&mut v).unwrap();
+        assert_eq!(v["NotificationData"]["progressValue"], "1");
+        assert_eq!(v["HandlerSettings"]["s:toast"], 1);
+        assert_eq!(v["TransientTable"][0]["RecurrenceId"], "x");
     }
     #[test]
     fn collisions_fail_instead_of_discarding_data() {

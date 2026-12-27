@@ -84,6 +84,11 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- **Plaso**'nun `windows_push_notification` ayrıştırıcısı, Velocidex'in **SQLiteHunter** bildirim
+  hizmeti tanımı ve Zane Gittins'in **Velociraptor** için yazdığı
+  `Windows.Forensics.NotificationsDatabase` artefaktı, Microsoft'un toast, kutucuk ve rozet
+  şemalarına ilişkin belgeleriyle birlikte Windows bildirim veritabanı için referans olmuştur.
+  Plaso'nun test veritabanı Juntei'nin testlerinde yer alır.
 - Fox-IT'in **dissect.database** projesi, `ntds.dit` içindeki Active Directory hesaplarının bağımsız
   okuması olmuştur; Fortra'nın **impacket** ESE okuyucusu ise `link_table` için ikinci bir okuma
   sağlamıştır. dissect.database'in testleri, GOAD laboratuvarının etki alanı denetleyicisi ve AD LDS
@@ -95,6 +100,8 @@ kendisine başvurun.
   referans olmuştur; bağımsız okumayı Python'un **cryptography** paketiyle birlikte dissect.database
   sağlamıştır. SpecterOps'un *Certified Pre-Owned* araştırması, kimlik notlarının aradığı sertifika şablonu
   kötüye kullanımını tanımlamıştır.
+- **bohops**'un .NET CLR kullanım günlüklerinin kurcalanması üzerine araştırması, çalışma zamanının
+  kullanım günlüklerini ne zaman yazdığı ve `NGenAssemblyUsageLog` ayarı için referans olmuştur.
 - AbdulRhman Alfaifi'nin **CryptnetURLCacheParser** aracı ve Microsoft'un `wincrypt.h` URL önbelleği
   yapılarına ilişkin belgeleri, CryptnetUrlCache için referans olmuştur.
 - Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun
@@ -122,6 +129,12 @@ kendisine başvurun.
   **Velociraptor**'ın RDPCache artefaktı ve **dissect.target**'ın RDP önbelleği eklentisi, **FreeRDP**'nin kalıcı
   bitmap önbelleği ve serpiştirmeli (interleaved) RLE kod çözücüsüyle birlikte RDP bitmap önbellekleri için referans
   olmuştur.
+- Joachim Metz'in Windows Explorer küçük resim önbelleği biçimini anlatan **libwtcdb** belgeleri, Eric Kutcher'ın
+  **Thumbcache Viewer** aracı ve Fox-IT'nin **dissect.thumbcache** kitaplığı küçük resim önbellekleri için referans
+  olmuştur; dissect.thumbcache ayrıca bağımsız bir okuma sağlamıştır. Yogesh Khatri'nin **Velociraptor** ThumbCache
+  artefaktında yayımlanan araştırması, bilgisayarın kendi diskleri dışındaki dosyaların tanımlayıcılarını
+  açıklamıştır. DFIR Artifact Museum herkese açık Windows 10 ve 11 önbelleklerini, dfirlabs'in Greendale örnekleri de
+  Windows Search dizinleriyle birlikte Windows 7 önbelleklerini sağlamıştır.
 
 ## Spesifikasyonlar ve araştırmalar { #specifications-and-research }
 

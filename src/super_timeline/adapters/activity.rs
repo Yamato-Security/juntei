@@ -11,7 +11,8 @@
 // PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
 // and limitations under the RPL.
 
-//! Explicit timestamp maps for browser, WebCache, Outlook, UAL and Windows Timeline exports.
+//! Explicit timestamp maps for browser, WebCache, Outlook, UAL, Windows Timeline and notification
+//! database exports.
 //! Scheduled, expiry, inventory and housekeeping clocks never imply an observed action.
 use super::*;
 
@@ -734,6 +735,47 @@ pub(super) fn cryptnet_url_cache(b: &mut Builder<'_, '_>) {
         &["LastSyncTime"],
         "CryptnetUrlCache download or revalidation",
         "download_activity",
+        true,
+    );
+}
+
+/// Thumbnail caches (`parse-file thumbcache`): only Windows Vista's index keeps a time, the last
+/// modification of the thumbnail's source file as the index recorded it. The entries of later
+/// versions have no time and stay in the parsed input only.
+pub(super) fn thumbcache(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Cache",
+        "CacheID",
+        "Identifier",
+        "Extension",
+        "ImageType",
+        "Width",
+        "Height",
+        "DataSize",
+        "SHA256",
+        "ImageFile",
+        "IndexCaches",
+        "WrittenBy",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.path = String::new();
+    b.id = format!(
+        "Thumbcache:{}:{}",
+        text(b.value, &["SourceFile"]),
+        text(b.value, &["Offset"])
+    );
+    b.named(
+        &["FileModified"],
+        "Thumbnail source file last modified (Windows Vista thumbnail index)",
+        "file_metadata",
         true,
     );
 }
@@ -1665,4 +1707,106 @@ pub(super) fn activities_cache(b: &mut Builder<'_, '_>) {
             ),
         ],
     );
+}
+
+/// Windows notifications (`wpndatabase.db`): when Windows received a notification and when it is
+/// set to expire, when an application's handler was created (it registered with the notification
+/// platform) and last changed, and when a cloud push channel was opened and expires. A
+/// notification's arrival does not show that the user saw it or acted on it.
+pub(super) fn notifications(b: &mut Builder<'_, '_>) {
+    // Preserve speculative WAL rows in the native export only.
+    let status = text(b.value, &["Status"]);
+    let origin = text(b.value, &["RecoveredFrom"]);
+    if matches!(status.as_str(), "Uncommitted" | "InvalidWAL")
+        || origin.contains("uncommitted WAL frame")
+        || origin.contains("invalid WAL frame")
+    {
+        return;
+    }
+    let record = match text(b.value, &["RecordType"]).as_str() {
+        "" => "Notification".to_string(),
+        record => record.to_string(),
+    };
+    context(
+        b,
+        &record,
+        &[
+            "AppID",
+            "HandlerType",
+            "NotificationType",
+            "Title",
+            "Body",
+            "Attribution",
+            "Launch",
+            "Scenario",
+            "ImageSources",
+            "Tag",
+            "Group",
+            "DisplayTimestamp",
+            "NotificationID",
+            "HandlerID",
+            "NotificationCount",
+            "ChannelID",
+            "ChannelURI",
+            "URL",
+            "Problems",
+        ],
+    );
+    b.path = text(b.value, &["AppID", "ChannelURI", "URL"]);
+    match record.as_str() {
+        "Handler" => {
+            identity(b, &record, &["AppID", "HandlerID"]);
+            b.named(
+                &["HandlerCreatedTime"],
+                "Windows notification handler created (app registered for notifications)",
+                "activity_metadata",
+                true,
+            );
+            // A handler never changed has its creation time here too
+            if text(b.value, &["HandlerModifiedTime"]) != text(b.value, &["HandlerCreatedTime"]) {
+                b.named(
+                    &["HandlerModifiedTime"],
+                    "Windows notification handler last modified",
+                    "activity_metadata",
+                    true,
+                );
+            }
+        }
+        "PushChannel" => {
+            identity(b, &record, &["ChannelID"]);
+            times(
+                b,
+                &[
+                    (
+                        "ChannelCreatedTime",
+                        "Windows push notification channel created",
+                        "activity_metadata",
+                    ),
+                    (
+                        "ChannelExpiryTime",
+                        "Windows push notification channel expiration (scheduled)",
+                        "configuration_metadata",
+                    ),
+                ],
+            );
+        }
+        // A timed notification's row records no time.
+        "TimedNotification" => identity(b, &record, &["HandlerID", "URL"]),
+        _ => {
+            identity(b, &record, &["NotificationID", "AppID"]);
+            let kind = match text(b.value, &["NotificationType"]) {
+                kind if kind.is_empty() => "type unknown".to_string(),
+                kind => kind,
+            };
+            let arrived = format!("Windows notification arrived ({kind})");
+            let expiry = format!("Windows notification expiration ({kind}, scheduled removal)");
+            times(
+                b,
+                &[
+                    ("ArrivalTime", &arrived, "recorded_activity"),
+                    ("ExpiryTime", &expiry, "configuration_metadata"),
+                ],
+            );
+        }
+    }
 }

@@ -1,6 +1,6 @@
 # आर्टिफ़ैक्ट मार्गदर्शिका { #artifact-guide }
 
-[**65 समूहों में 274 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**68 समूहों में 281 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows file system, registry, compatibility databases,
 user-interface history, resource accounting और सुरक्षा उत्पादों में एक-दूसरे से जुड़े (overlapping) निशान सुरक्षित रखता है। Juntei इन स्रोतों को parse करता है,
@@ -16,8 +16,10 @@ user-interface history, resource accounting और सुरक्षा उत�
 | Git Bash, किसी WSL distribution या Python और Node.js के prompts में क्या टाइप किया गया? | [Unix शेल और REPL इतिहास](shell-history.md) | [PowerShell इतिहास](powershell-history.md), process creation events, [Prefetch](prefetch.md), `$MFT` और USN जर्नल |
 | क्या यह executable चला? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event logs |
 | Windows 11 पर उपयोगकर्ता ने किसी program को आख़िरी बार कब launch किया, और क्या वह crash हुआ? | [प्रोग्राम संगतता सहायक लॉग](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| हर account के रूप में कौन-से .NET Framework programs चले, और उन्होंने कौन-सी libraries load कीं? | [.NET CLR उपयोग लॉग](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), process creation events, `$MFT` और USN जर्नल |
 | क्या यह फ़ाइल कभी मौजूद थी? | [Amcache](amcache.md), [$MFT](mft.md) | [USN जर्नल](usn-journal.md), [$I30](i30.md), [Windows Search इंडेक्स](windows-search.md), ShimCache |
 | इस computer पर कौन सी फ़ाइलें, e-mails और pages थे, और किसी document में क्या लिखा था? | [Windows Search इंडेक्स](windows-search.md) | [$MFT](mft.md), [USN जर्नल](usn-journal.md), [Outlook](outlook.md), [वेब ब्राउज़र](browser.md) |
+| उपयोगकर्ता ने जो pictures, videos और documents browse किए, वे कैसे दिखते थे, भले ही वे delete हो चुके हों? | [थंबनेल कैश](thumbcache.md) | [Windows Search इंडेक्स](windows-search.md), [रीसायकल बिन](recycle-bin.md), [$MFT](mft.md), [USN जर्नल](usn-journal.md) |
 | कोई फ़ाइल कब बनाई गई, rename की गई या हटाई गई? | [USN जर्नल](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender क्वारंटीन |
 | उपयोगकर्ता ने रीसायकल बिन में क्या delete किया, और कब? | [रीसायकल बिन](recycle-bin.md) | [USN जर्नल](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Metadata बदलाव से पहले कौन-सा नाम या timestamp मौजूद था? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN जर्नल](usn-journal.md), [$I30](i30.md) |
@@ -32,6 +34,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | `certutil` या Windows ने URL से क्या download किया, और क्या वह file अब भी cache में है? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy और DNS logs, `$MFT` और USN Journal |
 | किसी program ने BITS से download या upload के लिए क्या queue किया, और job ख़त्म होने पर क्या चलता है? | [BITS जॉब्स](bits.md) | BITS-Client event log, process creation events, [Prefetch](prefetch.md), `$MFT` और USN Journal, proxy logs |
 | उपयोगकर्ता ने किसके साथ e-mail का आदान-प्रदान किया, और उनके साथ क्या attach था? | [Outlook](outlook.md) | Mail server और gateway logs, `$MFT` और USN Journal, Defender, LNK और Jump Lists |
+| किन apps ने notifications दिखाए, और messages, alerts और reminders में क्या लिखा था? | [Windows सूचनाएँ](notifications.md) | Apps का अपना data, [SRUM](srum.md), [Outlook](outlook.md), [वेब ब्राउज़र](browser.md) |
 | कौन से वेब अनुरोध IIS तक पहुँचे और किन्हें HTTP.sys ने अस्वीकार किया? | [IIS W3C और HTTPERR लॉग](../commands/execution.md#parse-file-iis) | वेब ऐप्लिकेशन लॉग और प्रोसेस बनाने के इवेंट |
 | कौन से अनुरोध Apache, Nginx या Tomcat सर्वर तक पहुँचे, और क्या उनमें से कोई हमले जैसा दिखा? | [वेब एक्सेस लॉग](web-access-logs.md) | वेब ऐप्लिकेशन लॉग, वेब रूट की फ़ाइलें (`$MFT` और USN Journal), प्रोसेस बनाने के इवेंट |
 | किन clients और accounts ने इस server का उपयोग किया, और किन दिनों में? | [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](ual.md) | Security event logs, SMB और RDP logs, firewall logs |

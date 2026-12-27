@@ -92,6 +92,7 @@ pub const ARTIFACTS: &[&str] = &[
     "bits",
     "boot",
     "certlog",
+    "clr-usage-logs",
     "cryptnet-url-cache",
     "defender-history",
     "defender-logs",
@@ -113,6 +114,7 @@ pub const ARTIFACTS: &[&str] = &[
     "muicache",
     "networks",
     "notepad-tabs",
+    "notifications",
     "ntds",
     "office",
     "opensavemru",
@@ -142,6 +144,7 @@ pub const ARTIFACTS: &[&str] = &[
     "srum",
     "system-info",
     "taskcache",
+    "thumbcache",
     "ual",
     "usb",
     "userassist",
@@ -1725,12 +1728,16 @@ fn build(
         }
         "browser" => activity::browser(&mut b),
         "activities-cache" => activity::activities_cache(&mut b),
+        "notifications" => activity::notifications(&mut b),
         "outlook" => activity::outlook(&mut b),
         "recycle-bin" => activity::recycle_bin(&mut b),
         // Cached screen tiles have no times: their records stay in the parsed input only.
         "rdp-cache" => {}
+        // A usage log holds no time: the file's own times are in $MFT, not in its records.
+        "clr-usage-logs" => {}
         // A history line has no time either: FileLastWriteTime is the file's, not a command's.
         "powershell-history" => {}
+        "thumbcache" => activity::thumbcache(&mut b),
         "powershell-transcript" => activity::powershell_transcript(&mut b),
         "shell-history" => activity::shell_history(&mut b),
         "pca" => activity::pca(&mut b),

@@ -83,8 +83,9 @@ database အသစ်များ၏ ဘေးတွင် ဆက်ထားရ
   ကျန်ရှိပြီး `Problems` တွင် မှတ်ချက် ပါသည်။
 - SQLite အညွှန်းသည် property တစ်ခုစီ၏ type ကို ၎င်း၏ metadata table တွင် အမည်ဖော်ပြထားပြီး Juntei သည် value
   တိုင်းကို ထို type အတိုင်း decode လုပ်သည်။ ၎င်း၏ type နှင့် မကိုက်ညီသော value သည် သိမ်းဆည်းထားသည့်အတိုင်း
-  ကျန်ရှိပြီး `Problems` တွင် မှတ်ချက် ပါသည်။ `System_ThumbnailCacheId` ကဲ့သို့ ESE အညွှန်းက type မပါဘဲ 8 byte
-  အဖြစ် သိမ်းဆည်းသော value များသည် `Windows.edb` မှဆိုလျှင် hexadecimal ဖြစ်ပြီး `Windows.db` မှဆိုလျှင် နံပါတ် ဖြစ်သည်။
+  ကျန်ရှိပြီး `Problems` တွင် မှတ်ချက် ပါသည်။ `System_ThumbnailCacheId` သည် အညွှန်းနှစ်ခုလုံးတွင် နံပါတ် ဖြစ်သည်။
+  ၎င်းကို thumbnail cache များနှင့် ချိတ်ဆက်ပုံကို [Thumbnail ကက်ရှ်](thumbcache.md#link-a-thumbnail-to-its-file)
+  တွင် ရှင်းပြထားသည်။
 
 ## Juntei ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း { #parse-with-juntei }
 

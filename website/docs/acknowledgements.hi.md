@@ -80,6 +80,10 @@ Juntei इसलिए अस्तित्व में है क्यों
   **dissect.target** का activitiescache plugin Windows टाइमलाइन database के लिए संदर्भ रहे, और Plaso तथा
   dissect.database ने स्वतंत्र readings दीं; DFIR Artifact Museum ने अपने सार्वजनिक test databases उपलब्ध
   कराए।
+- **Plaso** का `windows_push_notification` parser और Velocidex की **SQLiteHunter** notification service
+  definition, साथ में **Velociraptor** के लिए Zane Gittins का `Windows.Forensics.NotificationsDatabase`
+  artifact, Microsoft के toast, tile और badge schemas के documentation के साथ Windows notification
+  database के लिए संदर्भ रहे; Plaso का test database Juntei के tests में शामिल है।
 - Fox-IT का **dissect.database** `ntds.dit` में Active Directory accounts की स्वतंत्र reading रहा, और
   Fortra के **impacket** का ESE reader `link_table` की दूसरी reading रहा।
   dissect.database के tests ने GOAD lab का domain controller और AD LDS databases उपलब्ध कराए।
@@ -88,6 +92,8 @@ Juntei इसलिए अस्तित्व में है क्यों
   CA database readers AD CS certification authority databases के लिए संदर्भ रहे; Python के **cryptography**
   package के साथ dissect.database ने स्वतंत्र reading दी। SpecterOps के *Certified Pre-Owned* research ने उस
   certificate template abuse का वर्णन किया जिसे identity notes खोजते हैं।
+- .NET CLR usage log tampering पर **bohops** का research इस बात के लिए संदर्भ रहा कि runtime usage logs कब
+  लिखता है, और `NGenAssemblyUsageLog` setting के लिए भी।
 - AbdulRhman Alfaifi का **CryptnetURLCacheParser** और `wincrypt.h` की URL cache structures पर Microsoft का
   documentation CryptnetUrlCache के लिए संदर्भ रहे।
 - AboutDFIR पर Andrew Rathbun का write-up और उनका **PCAParser**, **Sygnia** का research और **Plaso** के PCA
@@ -124,6 +130,12 @@ Juntei इसलिए अस्तित्व में है क्यों
 - ANSSI का **bmc-tools** और इस format पर उसका CERT-FR bulletin, BSI का **RdpCacheStitcher**,
   **Velociraptor** का RDPCache artifact और **dissect.target** का RDP cache plugin, **FreeRDP** के
   persistent bitmap cache और interleaved RLE decoder के साथ, RDP bitmap caches के लिए संदर्भ रहे।
+- Windows Explorer thumbnail cache format पर Joachim Metz का **libwtcdb** documentation, Eric Kutcher का
+  **Thumbcache Viewer** और Fox-IT का **dissect.thumbcache** thumbnail caches के लिए संदर्भ रहे, और
+  dissect.thumbcache एक स्वतंत्र reading भी रहा। Yogesh Khatri के research ने, जो उनके **Velociraptor**
+  ThumbCache artifact में प्रकाशित है, computer की अपनी disks से बाहर की फ़ाइलों के identifiers का वर्णन किया।
+  DFIR Artifact Museum ने सार्वजनिक Windows 10 और 11 caches दिए, और dfirlabs के Greendale specimens ने Windows 7
+  caches उनके Windows Search index के साथ दिए।
 
 ## Specification और शोध { #specifications-and-research }
 

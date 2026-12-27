@@ -45,6 +45,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 
 | ညွှန်ကြားချက် | Input အထောက်အထား | အသေးစိတ် လမ်းညွှန် |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [.NET CLR အသုံးပြုမှု မှတ်တမ်းများ](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` နှင့် `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender ကာကွယ်မှု မှတ်တမ်းများ](../artifacts/defender-logs.md) |
@@ -65,6 +66,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk log များ, Atera ၏ `log.txt`, ScreenConnect ၏ `user.config` | [အဝေးမှ ဝင်ရောက်သည့် ကိရိယာ မှတ်တမ်းများ](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, export လုပ်ထားသော task XML | [Scheduled task ဖိုင်များ](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [Thumbnail ကက်ရှ်](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` နှင့် ၎င်းတို့၏ rotate လုပ်ထားသော သို့မဟုတ် gzip မိတ္တူများ | [ဝဘ် ဝင်ရောက်မှု မှတ်တမ်းများ](../artifacts/web-access-logs.md) |
 
 ## [NTFS ညွှန်ကြားချက်များ](filesystem.md) { #ntfs-commands }
@@ -116,6 +118,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | ညွှန်ကြားချက် | Input အထောက်အထား | အသေးစိတ် လမ်းညွှန် |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (၎င်း၏ `-wal` ဖိုင်နှင့်အတူ) | [Windows အချိန်လိုင်း](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (၎င်း၏ `-wal` ဖိုင်နှင့်အတူ) | [Windows အသိပေးချက်များ](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [ဝဘ် ဘရောက်ဇာများ](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 နှင့် နောက်ပိုင်း) | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
 

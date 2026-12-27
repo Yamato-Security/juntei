@@ -80,8 +80,8 @@ Ausgabe. Verwenden Sie `-f` für eine einzelne Datei.
   sie; ein Wert, der sich nicht dekodieren lässt, bleibt hexadezimal, mit einem Hinweis in `Problems`.
 - Der SQLite-Index nennt den Typ jeder Eigenschaft in seiner Metadatentabelle, und Juntei dekodiert jeden Wert
   danach. Ein Wert, der nicht zu seinem Typ passt, bleibt so, wie er gespeichert ist, mit einem Hinweis in
-  `Problems`. Werte, die der ESE-Index als 8 Bytes ohne Typ speichert, etwa `System_ThumbnailCacheId`, sind aus
-  `Windows.edb` hexadezimal und aus `Windows.db` Zahlen.
+  `Problems`. `System_ThumbnailCacheId` ist in beiden Indizes eine Zahl. Wie Sie den Wert mit den
+  Miniaturansichten-Caches abgleichen, erklärt [Miniaturansichten-Cache](thumbcache.md#link-a-thumbnail-to-its-file).
 
 ## Mit Juntei parsen { #parse-with-juntei }
 

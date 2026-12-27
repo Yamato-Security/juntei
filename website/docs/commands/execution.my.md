@@ -1,7 +1,7 @@
 # ဖိုင် ညွှန်ကြားချက်များ { #file-commands }
 
-`parse-file` သည် အထောက်အထားအမျိုးအစား သီးသန့်ဖိုင်များကို ကိုင်တွယ်သည်- Prefetch၊ ဖြတ်လမ်းများ၊ Jump Lists၊ CryptoAPI ၏ URL
-cache၊ Defender detection history၊ log များနှင့် quarantine၊ Windows Firewall log များ၊ Windows 11 Notepad သိမ်းထားသော tab များ၊ PowerShell မှတ်တမ်းနှင့် transcript ဖိုင်များ၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များ၊ Task Scheduler ၏ task ဖိုင်များ၊ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များ၊ IIS၊ Apache၊ Nginx နှင့် Tomcat ၏ access log များနှင့် Unix shell များ၊ Python နှင့် Node.js prompt များ၏ မှတ်တမ်းများ။ Automatic Jump Lists သည် compound-file container ကို
+`parse-file` သည် အထောက်အထားအမျိုးအစား သီးသန့်ဖိုင်များကို ကိုင်တွယ်သည်- Prefetch၊ ဖြတ်လမ်းများ၊ Jump Lists၊ .NET Framework ၏ အသုံးပြုမှု log များ၊ CryptoAPI ၏ URL
+cache၊ Defender detection history၊ log များနှင့် quarantine၊ Windows Firewall log များ၊ Windows 11 Notepad သိမ်းထားသော tab များ၊ PowerShell မှတ်တမ်းနှင့် transcript ဖိုင်များ၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များ၊ Task Scheduler ၏ task ဖိုင်များ၊ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များ၊ IIS၊ Apache၊ Nginx နှင့် Tomcat ၏ access log များ၊ Unix shell များ၊ Python နှင့် Node.js prompt များ၏ မှတ်တမ်းများနှင့် Explorer ၏ thumbnail cache များ။ Automatic Jump Lists သည် compound-file container ကို
 အသုံးပြုပြီး custom Jump Lists သည် မတူညီသော binary layout ကို အသုံးပြုသည်။ နှစ်မျိုးစလုံးသည် တူညီသော အထောက်အထား
 ညွှန်ကြားချက်တစ်ခုတည်းတွင် ပါဝင်သည်။
 
@@ -15,6 +15,7 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
+  clr-usage-logs         Parse the .NET Framework's assembly usage logs (CLR_v4.0\UsageLogs\<program>.log)
   cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
@@ -36,11 +37,53 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file clr-usage-logs` { #parse-file-clr-usage-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file clr-usage-logs <INPUT> [OPTIONS]
+
+Read the logs the .NET Framework 4 runtime writes for Auto NGen: UsageLogs\<program>.log in the
+CLR_v4.0, CLR_v4.0_32 and CLR_v4.0_ARM64 folders of each profile's AppData\Local\Microsoft. One row
+per log, with the program it is named after, the user from the profile path and the GAC assemblies
+and native images the program loaded. The logs hold no times.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CLR usage logs (.log files in Microsoft\CLR_*\UsageLogs folders)
+  -f, --file <FILE>      File path to one CLR usage log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file clr-usage-logs -d evidence/ -o clr-usage-logs.csv
+juntei parse-file clr-usage-logs -f Users/analyst/AppData/Local/Microsoft/CLR_v4.0/UsageLogs/powershell.exe.log -t json
+```
+
+log တစ်ခုလျှင် record တစ်ခု ရေးပြီး တစ်ခုစီတွင် log ၏ အမည်ဖြစ်သော ပရိုဂရမ်၊ profile path မှ အသုံးပြုသူ၊ runtime ၏
+architecture နှင့် log ၏ စာကြောင်းများမှ binding context များ၊ GAC assembly များနှင့် native image များ ပါဝင်သည်။ log များတွင်
+အချိန် မပါပါ။ ယင်းအစား ဖိုင်များ၏ `$MFT` အချိန်များကို ဖတ်ပါ။ အနှစ်ချုပ်တွင် အသုံးပြုသူများနှင့် ပရိုဂရမ်များကို
+စာရင်းပြုစုပြသည်။ [.NET CLR အသုံးပြုမှု မှတ်တမ်းများ](../artifacts/clr-usage-logs.md) ကို ကြည့်ပါ။
 
 ## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
 
@@ -776,6 +819,49 @@ task တစ်ခုစီ၏ action တစ်ခုလျှင် record တ�
 run ချိန် (local time)၊ exit code နှင့် status ကို ထပ်ထည့်သည်။ ၎င်းတို့တွင် account ကို မှတ်တမ်းမတင်ပါ။ အချိန်များကို
 ၎င်းတို့၏ time zone အခြေခံနှင့်အတူ ရေးထားသည့်အတိုင်း ထားသည်။ `\Microsoft\` အပြင်ဘက်ရှိ task များက run သည့်
 command များကို အနှစ်ချုပ်တွင် စာရင်းပြုစုသည်။ [Scheduled task ဖိုင်များ](../artifacts/scheduled-tasks.md) ကို ကြည့်ပါ။
+
+## `parse-file thumbcache` { #parse-file-thumbcache }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file thumbcache <INPUT> [OPTIONS]
+
+Read Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,
+thumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from
+Windows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum
+results. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for thumbnail caches (thumbcache_*.db)
+  -f, --file <FILE>      File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+
+Output:
+  -o, --output <FILE>       Save every entry's record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -x, --extract <DIR>       Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+  -C, --clobber             Overwrite files when saving or extracting
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file thumbcache -d evidence/ -o thumbcache.csv --extract thumbnails/
+juntei parse-file thumbcache -f Explorer/thumbcache_256.db -t jsonl
+```
+
+cache လုပ်ထားသော thumbnail တစ်ခုလျှင် record တစ်ခုကို ၎င်း၏ cache ID၊ identifier၊ ပုံအမျိုးအစားနှင့် အရွယ်အစား၊ SHA-256၊
+Windows ၏ checksum များ ကိုက်ညီခြင်း ရှိ/မရှိနှင့် `thumbcache_idx.db` မှ တူညီသော cache ID ကို ထိန်းထားသည့် cache များနှင့်အတူ
+ရေးသည်။ `--extract` သည် ပုံတစ်ခုစီကို Windows သိမ်းဆည်းခဲ့သည့်အတိုင်း cache ဖိုင်တစ်ခုလျှင် ဖိုင်တွဲတစ်ခုဖြင့် သိမ်းဆည်းသည်။
+cache ID သည် Windows Search ၏ `System.ThumbnailCacheId` ဖြစ်ပြီး thumbnail ကို ၎င်း၏ ဖိုင်၏ path နှင့် ချိတ်ဆက်ပေးသည်။
+[Thumbnail ကက်ရှ်](../artifacts/thumbcache.md) ကို ကြည့်ပါ။
 
 ## `parse-file web-access-logs` { #parse-file-web-access-logs }
 

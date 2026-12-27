@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 ပုံမှန် `--image-layout auto` သည် root တွင် `Windows` ရှိပြီး စုဆောင်းမှု အမှတ်အသားများ မရှိလျှင် disk ဟု သတ်မှတ်သည်။ Root ထဲသို့ ဖြည်ထားသည့် စုဆောင်းမှုအပါအဝင် logical collection များအတွက် `--image-layout collection` သည် ထုတ်ယူထားသော index များကိုသာ ဖတ်သည်။ `--image-layout disk` သည် မူရင်း disk index များကို ဖတ်ပြီး source လမ်းကြောင်းသည် `:$INDEX_ALLOCATION:$I30` ဖြင့် ဆုံးသည်။
 
-Juntei သည် စိစစ်ရန် လိုအပ်သော ဖိုင်များကို အီမေ့ချ်ရှိ NTFS ဗော်လျူမ်များမှ သီးသန့် အလုပ်နေရာသို့ ကူးယူသည်။ ဥပမာအားဖြင့် registry hive များ၊ NTFS မက်တာဒေတာ၊ ဒေတာဘေ့စ်များ၊ IIS နှင့် အခြား ဝဘ်ဆာဗာများ၏ မှတ်တမ်းများ၊ Windows Firewall မှတ်တမ်းများ၊ PowerShell စာသားမှတ်တမ်းများ၊ shell မှတ်တမ်းများနှင့် အချိန်ဇယား သတ်မှတ်ထားသော အလုပ်များ ပါဝင်သည်။ ESE ဒေတာဘေ့စ်များအတွက် ဖိုင်တွဲတူရှိ လုပ်ငန်းစဉ် မှတ်တမ်းများနှင့် checkpoint ဖိုင်များကိုလည်း ကူးယူသည် ([ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ)။ အခြား သာမန်ဖိုင်များကို မူလပြင်ဆင်ချိန် ပါဝင်သော ဖိုင်အလွတ်များဖြင့် ကိုယ်စားပြုလေ့ရှိသည်။ စနစ်စတင်ချိန်တွင် လုပ်ဆောင်သည့် ပရိုဂရမ်ကဲ့သို့ ဖိုင်တစ်ခု၏ အကြောင်းအရာကို လိုအပ်မှသာ `persistence-hunter` က အီမေ့ချ်မှ တိုက်ရိုက်ဖတ်သည်။
+Juntei သည် စိစစ်ရန် လိုအပ်သော ဖိုင်များကို အီမေ့ချ်ရှိ NTFS ဗော်လျူမ်များမှ သီးသန့် အလုပ်နေရာသို့ ကူးယူသည်။ ဥပမာအားဖြင့် registry hive များ၊ NTFS မက်တာဒေတာ၊ ဒေတာဘေ့စ်များ၊ IIS နှင့် အခြား ဝဘ်ဆာဗာများ၏ မှတ်တမ်းများ၊ Windows Firewall မှတ်တမ်းများ၊ PowerShell စာသားမှတ်တမ်းများ၊ shell မှတ်တမ်းများ၊ thumbnail cache များနှင့် အချိန်ဇယား သတ်မှတ်ထားသော အလုပ်များ ပါဝင်သည်။ ESE ဒေတာဘေ့စ်များအတွက် ဖိုင်တွဲတူရှိ လုပ်ငန်းစဉ် မှတ်တမ်းများနှင့် checkpoint ဖိုင်များကိုလည်း ကူးယူသည် ([ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ)။ အခြား သာမန်ဖိုင်များကို မူလပြင်ဆင်ချိန် ပါဝင်သော ဖိုင်အလွတ်များဖြင့် ကိုယ်စားပြုလေ့ရှိသည်။ စနစ်စတင်ချိန်တွင် လုပ်ဆောင်သည့် ပရိုဂရမ်ကဲ့သို့ ဖိုင်တစ်ခု၏ အကြောင်းအရာကို လိုအပ်မှသာ `persistence-hunter` က အီမေ့ချ်မှ တိုက်ရိုက်ဖတ်သည်။
 
 **ရလဒ်များအပြင် ကူးယူသောဖိုင်များအတွက် disk နေရာ လိုအပ်သည်။** ပံ့ပိုးလျှင် သုညဧရိယာများကို sparse အဖြစ် ရေးသည်။ အမည်၊ ဖွဲ့စည်းပုံ၊ hard link နှင့် modification time များကို ထိန်းသိမ်းသည်။ PowerShell history source modification time နှင့် LNK နှင့် Jump List source time များသည် ယာယီဖိုင်များမှ မဟုတ်ဘဲ မူရင်း NTFS metadata snapshot မှ လာသည်။ Parser error ရှိလည်း ပုံမှန်အဆုံးသတ်ပါက မိတ္တူများကို ဖယ်ရှားပြီး forced termination တွင် ကျန်နိုင်သည်။ မူရင်းကို read-only ထားပြီး pending VHDX log များကို memory ထဲတွင်သာ အသုံးချသည်။
 
@@ -161,7 +161,7 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
-[**အုပ်စု 65 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 274 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 68 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 281 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
@@ -186,6 +186,8 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
   service account များနှင့် trust account များကို ၎င်းတို့၏ flag များ၊ delegation၊ အချိန်များနှင့် group membership များနှင့်အတူ
 - Windows အချိန်လိုင်း (`ActivitiesCache.db`): activity များ၊ ဆိုင်းငံ့ထားသော upload များနှင့် ပြန်လည်ရယူထားသော
   ဖျက်ထားသည့် row များ
+- Windows အသိပေးချက်များ (`wpndatabase.db`): toast၊ tile၊ badge နှင့် raw notification များကို ၎င်းတို့၏ စာသားနှင့်အတူ၊
+  notification များအတွက် register လုပ်ထားသော app များ၊ push channel များနှင့် ပြန်လည်ရယူထားသော ဖျက်ထားသည့် notification များ
 - ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history (Chromium-based နှင့် Firefox-based ဘရောက်ဇာများ)
 - Internet Explorer နှင့် legacy Edge ၏ WebCache: history၊ download များ၊ cookie များနှင့် cache entry များ
 - BITS job များ (`qmgr.db`): URL၊ local path၊ ပိုင်ရှင်၊ state၊ error များနှင့် notification command line ပါသော
@@ -199,6 +201,8 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 - Jump Lists
 - [Notepad tab များ](../artifacts/notepad-tabs.md): Windows 11 Notepad ၏ tab များ၊ ၎င်းတို့၏ ဖိုင်များ၊ ဆက်တင်များနှင့် စာသား (မသိမ်းရသေးသော edit များကို replay လုပ်ထားသည်) နှင့် ၎င်း၏ window များ၏ tab အစီအစဉ်
 - Recycle Bin: ဖျက်ထားသော item များ၏ မူလ path၊ အရွယ်အစား၊ ဖျက်ချိန်နှင့် အသုံးပြုသူ
+- [Thumbnail cache များ](../artifacts/thumbcache.md): Explorer က cache လုပ်ထားသော thumbnail တစ်ခုစီ၊ ၎င်း၏ cache ID၊
+  ပုံအမျိုးအစား၊ အရွယ်အစားနှင့် SHA-256 တို့နှင့်အတူ (ပုံများကို မသိမ်းဆည်းပါ)
 - Scheduled task ဖိုင်များ (`Windows\System32\Tasks` နှင့် `Windows\Tasks\*.job`): task တစ်ခုစီ၏ action များ၊ account၊
   trigger များ၊ setting များနှင့် မှတ်ပုံတင်မှု အသေးစိတ်များ၊ `.job` ဖိုင်၏ နောက်ဆုံး run
 - RDP bitmap cache များ: အသုံးပြုသူ မြင်ခဲ့သော အဝေးရှိ မျက်နှာပြင်များ၏ tile များ၊ cache ဖိုင်တစ်ခုစီ၏
@@ -220,6 +224,7 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 - ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ
 - LSA secret များ၏ အမည်များနှင့် အချိန်များ၊ အသုံးပြုဆဲ cached domain logon များ (မည်သည့်အရာကိုမျှ decrypt မလုပ်ပါ)
 - [ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ](../artifacts/pca.md)
+- [.NET CLR အသုံးပြုမှု မှတ်တမ်းများ](../artifacts/clr-usage-logs.md)
 - [PowerShell မှတ်တမ်း](../artifacts/powershell-history.md), [PowerShell transcript ဖိုင်များ](../artifacts/powershell-transcripts.md), [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows Firewall မှတ်တမ်းများ](../artifacts/firewall.md)
@@ -286,6 +291,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -325,6 +332,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -404,6 +413,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -450,15 +461,15 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 | `Applications` | Application မှတ်တမ်း (third-party tool များ၏ ခြေရာများ) |
 | `Applications` | ထည့်သွင်းထားသော ပရိုဂရမ်များ |
 | `BrowserActivity` | ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history၊ ပြန်လည်ရယူထားသော ဖျက်ထားသည့် entry များ အပါအဝင်။ Internet Explorer နှင့် legacy Edge ၏ WebCache |
-| `Communication` | Outlook PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ: ဖိုင်တွဲများ၊ item များ၊ လက်ခံသူများ၊ ပူးတွဲဖိုင်များ၊ contact များ၊ ပြက္ခဒိန် item များနှင့် task များ |
+| `Communication` | Outlook PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ: ဖိုင်တွဲများ၊ item များ၊ လက်ခံသူများ၊ ပူးတွဲဖိုင်များ၊ contact များ၊ ပြက္ခဒိန် item များနှင့် task များ။ Windows အသိပေးချက်များ (`wpndatabase.db`) |
 | `ExternalDevices` | USB device များနှင့် volume များ |
 | `FileAndFolderOpening` | Jump Lists၊ LNK shortcut များ၊ Microsoft Office၊ MRU စာရင်းများ၊ Notepad tab များ၊ Open နှင့် Save As dialog များ၊ RecentDocs၊ ShellBags |
-| `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search အညွှန်း |
+| `FileExistence` | Amcache, Recycle Bin, ShimCache, thumbnail cache များ, Windows Search အညွှန်း |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS job များ (တန်းစီထားသော download နှင့် upload များ)။ CryptoAPI ၏ URL cache (`certutil -urlcache` download များ၊ CRL များနှင့် OCSP response များ)။ Windows Firewall log များ (ခွင့်ပြုခဲ့သော connection များနှင့် drop လုပ်ခဲ့သော packet များ)။ IIS တောင်းဆိုချက်များနှင့် `--sigma` ဖြင့် ၎င်းတို့၏ Sigma သတိပေးချက်များ။ ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ၊ SRUM ချိတ်ဆက်မှုများ၊ traffic နှင့် push notification များ။ Apache၊ Nginx နှင့် Tomcat access log များနှင့် ၎င်းတို့၏ Sigma alert များ |
 | `LateralMovement` | အသုံးပြုသူများ၏ အပြင်ဘက်သို့ Remote Desktop၊ PuTTY နှင့် WinSCP ချိတ်ဆက်မှုများ၊ map လုပ်ထားသော drive များနှင့် share များ။ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect log များ။ RDP bitmap cache များ (အဝေးရှိ မျက်နှာပြင်များ၏ tile များ)။ အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (server တစ်ခု၏ role များကို အသုံးပြုသော client များ)။ domain controller ၏ `ntds.dit` နှင့် SYSVOL မှ Group Policy။ `ntds.dit` မှ Active Directory account များ၊ ကွန်ပျူတာများနှင့် group များ |
 | `Persistence` | Persistence Hunter ၏ တွေ့ရှိချက်များ၊ boot ပြင်ဆင်မှု (BCD)၊ registry autostart များ၊ service များ၊ TaskCache၊ scheduled task ဖိုင်များ (`Windows\System32\Tasks` နှင့် `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Application compatibility၊ BAM နှင့် DAM၊ FeatureUsage နှင့် pin များ၊ MuiCache၊ Prefetch၊ Prefetch timeline၊ SRUM application/CPU လှုပ်ရှားမှု၊ UserAssist၊ Windows အချိန်လိုင်း (`ActivitiesCache.db`) |
+| `ProcessExecution` | Application compatibility၊ BAM နှင့် DAM၊ .NET CLR အသုံးပြုမှု မှတ်တမ်းများ၊ FeatureUsage နှင့် pin များ၊ MuiCache၊ Prefetch၊ Prefetch timeline၊ SRUM application/CPU လှုပ်ရှားမှု၊ UserAssist၊ Windows အချိန်လိုင်း (`ActivitiesCache.db`) |
 | `Registry` | ပြန်လည်ရယူထားသော record များ အပါအဝင် ယေဘုယျ hive key များနှင့် value များ |
 | `SecurityProducts` | Defender detection history၊ Defender quarantine metadata နှင့် ရွေးချယ်နိုင်သော ထုတ်ယူထားသည့် အကြောင်းအရာ၊ လုံခြုံရေးဆက်တင်များ (Defender၊ UAC၊ credential ကာကွယ်မှု၊ RDP၊ firewall၊ logging) |
 | `ShellHistory` | PowerShell PSReadLine command မှတ်တမ်း။ ဖိုင်ပြင်ဆင်ချိန်သည် metadata သာဖြစ်ပြီး command လုပ်ဆောင်ချိန်များ မပါဝင်ပါ။ Unix shell များ (Git Bash နှင့် WSL) နှင့် Python၊ Node.js prompt များ၏ မှတ်တမ်းများ |
@@ -479,6 +490,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
@@ -491,7 +503,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`၊ `DefenderLogs.csv`၊ `DefenderQuarantine.csv`၊ `WindowsSearch.csv` နှင့် `ActivitiesCache.csv` တို့ ဖြစ်ပါသည်။ Registry မှ ဆင်းသက်လာသော table များသည်
+`DefenderHistory.csv`၊ `DefenderLogs.csv`၊ `DefenderQuarantine.csv`၊ `Thumbcache.csv`၊ `WindowsSearch.csv`၊ `ActivitiesCache.csv` နှင့် `Notifications.csv` တို့ ဖြစ်ပါသည်။ Registry မှ ဆင်းသက်လာသော table များသည်
 `Registry-ShimCache.csv`၊ `Registry-UserAssist.csv`၊ `Registry-BAM.csv` နှင့် `Registry-SystemInfo.csv` အပါအဝင် `Registry-` prefix ကို အသုံးပြုပါသည်။
 ယေဘုယျ hive key များနှင့် value များသည် `Registry-Dump.csv` တွင် ရှိပါသည်။ Amcache table များမှာ
 `FileExistence/Registry-Amcache-Devices.csv`၊ `Registry-Amcache-Files.csv`
@@ -523,7 +535,9 @@ Internet Explorer နှင့် legacy Edge ၏ WebCache table များလ
 Outlook table များသည် `Communication` တွင် ရှိပါသည်: `Outlook-Files.csv`၊ `Outlook-Folders.csv`၊
 `Outlook-Items.csv`၊ `Outlook-Recipients.csv`၊ `Outlook-Attachments.csv`၊ `Outlook-Contacts.csv`၊
 `Outlook-Calendar.csv` နှင့် `Outlook-Tasks.csv` တို့ကို `Outlook-logs.txt` နှင့်အတူ ထားပါသည်။
-[Outlook](../artifacts/outlook.md#automatic-parsing) ကို ကြည့်ပါ။
+[Outlook](../artifacts/outlook.md#automatic-parsing) ကို ကြည့်ပါ။ Windows အသိပေးချက်များသည်
+`Communication/Notifications.csv` တွင် `Notifications-logs.txt` နှင့်အတူ ရှိပါသည်။
+[Windows အသိပေးချက်များ](../artifacts/notifications.md#timeline-behavior) ကို ကြည့်ပါ။
 [SRUM နေရာချထားမှု table အပြည့်အစုံ](../artifacts/srum.md#categorized-auto-parse-output) ကို ကြည့်ပါ။
 
 Log များသည် `Registry-SAM-logs.txt`၊ `PrefetchTimeline-logs.txt`
@@ -763,3 +777,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Notepad tab များ { #notepad-tabs }
 
 `TabState` နှင့် `WindowState` folder များထဲရှိ GUID ဖြင့် အမည်ပေးထားသော ဖိုင်များ (`<GUID>.bin`၊ `<GUID>.0.bin` နှင့် `<GUID>.1.bin`) ကို မည်သည့် profile တွင်မဆို ရှာဖွေပြီး VHDX/E01 staging လုပ်စဉ် ကူးယူသည်။ အခြား folder များရှိ တူညီသောအမည်ရှိ ဖိုင်များကို ချန်လှပ်သည်။ ရလဒ်များကို `FileAndFolderOpening/NotepadTabs.csv` (သို့မဟုတ် ရွေးထားသည့်ပုံစံအလိုက် `.json`/`.jsonl`) အဖြစ် သိမ်းသည်။ Notepad သိမ်းထားသော ဖိုင်အချိန်များသည် UTC ဖြစ်သောကြောင့် `-Z` သည် ၎င်းတို့ကို ၎င်း၏ offset ဖြင့် ပြသပြီး `super-timeline` သည် tab တစ်ခုစီတွင် သိမ်းထားသော ဖိုင်အချိန်မှ event တစ်ခုကို ဖန်တီးသည်။ [Notepad tab များ](../artifacts/notepad-tabs.md) ကို ကြည့်ပါ။
+
+## Thumbnail cache များ { #thumbnail-caches }
+
+`thumbcache_idx.db` အပါအဝင် `thumbcache_*.db` ဖိုင်များကို မည်သည့် folder တွင်မဆို ရှာဖွေပြီး VHDX/E01 staging လုပ်စဉ် ကူးယူသည်။ ရလဒ်များကို `FileExistence/Thumbcache.csv` (သို့မဟုတ် ရွေးထားသည့်ပုံစံအလိုက် `.json`/`.jsonl`) အဖြစ် cache လုပ်ထားသော thumbnail တစ်ခုလျှင် row တစ်ခုဖြင့် သိမ်းသည်။ ပုံများကို မသိမ်းဆည်းပါ- ၎င်းတို့ကို ရရန် စုဆောင်းထားသော `Explorer` folder များပေါ်တွင် `parse-file thumbcache --extract <DIR>` ကို run ပါ။ Windows Vista ၏ index တွင်သာ အချိန် ပါပြီး ၎င်းတို့မှာ မူရင်းဖိုင်များ၏ နောက်ဆုံး ပြင်ဆင်ချိန်များ ဖြစ်သည်- `-Z` သည် ၎င်းတို့ကို ၎င်း၏ offset ဖြင့် ပြသပြီး `super-timeline` သည် တစ်ခုစီမှ event တစ်ခုကို ဖန်တီးသည်။ [Thumbnail ကက်ရှ်](../artifacts/thumbcache.md) ကို ကြည့်ပါ။

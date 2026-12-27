@@ -1,6 +1,6 @@
 # အထောက်အထား လမ်းညွှန် { #artifact-guide }
 
-[**အုပ်စု 65 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 274 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 68 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 281 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒေတာဘေ့စ်များ၊ user-interface မှတ်တမ်း၊ resource accounting နှင့်
 လုံခြုံရေးထုတ်ကုန်များတွင် တစ်ခုနှင့်တစ်ခု ထပ်နေသော ခြေရာများကို ထိန်းသိမ်းထားသည်။ Juntei သည် ဤရင်းမြစ်များကို
@@ -16,8 +16,10 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | Git Bash၊ WSL distribution တစ်ခု သို့မဟုတ် Python နှင့် Node.js prompt များတွင် ဘာကို ရိုက်ထည့်ခဲ့သနည်း။ | [Unix shell နှင့် REPL မှတ်တမ်း](shell-history.md) | [PowerShell မှတ်တမ်း](powershell-history.md)၊ process ဖန်တီးမှု event များ၊ [Prefetch](prefetch.md)၊ `$MFT` နှင့် USN ဂျာနယ် |
 | ဤ executable ကို run ခဲ့သလား။ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)၊ [SRUM](srum.md)၊ event log များ |
 | Windows 11 ပေါ်တွင် အသုံးပြုသူက ပရိုဂရမ်တစ်ခုကို နောက်ဆုံး မည်သည့်အချိန်တွင် စတင်ဖွင့်ခဲ့ပြီး ၎င်း crash ဖြစ်ခဲ့သလား။ | [ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ](pca.md) | [Amcache](amcache.md)၊ [Prefetch](prefetch.md)၊ [BAM](bam.md) |
+| အကောင့်တစ်ခုစီဖြင့် မည်သည့် .NET Framework ပရိုဂရမ်များ run ခဲ့ပြီး ၎င်းတို့က မည်သည့် library များကို load လုပ်ခဲ့သနည်း။ | [.NET CLR အသုံးပြုမှု မှတ်တမ်းများ](clr-usage-logs.md) | [Prefetch](prefetch.md)၊ [Amcache](amcache.md)၊ process ဖန်တီးမှု event များ၊ `$MFT` နှင့် USN ဂျာနယ် |
 | ဤဖိုင် တစ်ချိန်ချိန်တွင် တည်ရှိခဲ့သလား။ | [Amcache](amcache.md)၊ [$MFT](mft.md) | [USN ဂျာနယ်](usn-journal.md)၊ [$I30](i30.md)၊ [Windows Search အညွှန်း](windows-search.md)၊ ShimCache |
 | ဤကွန်ပျူတာပေါ်တွင် မည်သည့် ဖိုင်များ၊ e-mail များနှင့် စာမျက်နှာများ ရှိခဲ့ပြီး စာရွက်စာတမ်းတစ်ခုတွင် မည်သည့်အရာ ပါခဲ့သနည်း။ | [Windows Search အညွှန်း](windows-search.md) | [$MFT](mft.md)၊ [USN ဂျာနယ်](usn-journal.md)၊ [Outlook](outlook.md)၊ [ဝဘ် ဘရောက်ဇာများ](browser.md) |
+| အသုံးပြုသူ ကြည့်ရှုခဲ့သော ပုံများ၊ ဗီဒီယိုများနှင့် စာရွက်စာတမ်းများသည် ဖျက်ပြီးနောက်တွင်ပင် မည်သို့ ပုံပေါ်ခဲ့သနည်း။ | [Thumbnail ကက်ရှ်](thumbcache.md) | [Windows Search အညွှန်း](windows-search.md)၊ [အမှိုက်ပုံး (Recycle Bin)](recycle-bin.md)၊ [$MFT](mft.md)၊ [USN ဂျာနယ်](usn-journal.md) |
 | ဖိုင်တစ်ခုကို မည်သည့်အချိန်တွင် ဖန်တီး၊ အမည်ပြောင်း သို့မဟုတ် ဖျက်ခဲ့သနည်း။ | [USN ဂျာနယ်](usn-journal.md) | [$MFT](mft.md)၊ [$I30](i30.md)၊ Defender quarantine |
 | အသုံးပြုသူက မည်သည့်အရာကို Recycle Bin ထဲသို့ မည်သည့်အချိန်တွင် ဖျက်ခဲ့သနည်း။ | [အမှိုက်ပုံး (Recycle Bin)](recycle-bin.md) | [USN ဂျာနယ်](usn-journal.md)၊ [$MFT](mft.md)၊ [LNK](lnk.md)၊ [Jump Lists](jump-lists.md) |
 | Metadata ပြောင်းလဲမှုမတိုင်မီ မည်သည့်အမည် သို့မဟုတ် timestamp ရှိခဲ့သနည်း။ | [$LogFile](logfile.md) | [$MFT](mft.md)၊ [USN ဂျာနယ်](usn-journal.md)၊ [$I30](i30.md) |
@@ -32,6 +34,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | `certutil` သို့မဟုတ် Windows က URL မှတစ်ဆင့် မည်သည့်အရာကို download လုပ်ခဲ့ပြီး ထိုဖိုင်သည် cache ထဲတွင် ရှိနေဆဲလား။ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)၊ process ဖန်တီးမှု event များ၊ proxy နှင့် DNS log များ၊ `$MFT` နှင့် USN Journal |
 | program တစ်ခုက BITS ဖြင့် download သို့မဟုတ် upload လုပ်ရန် မည်သည့်အရာကို တန်းစီထားခဲ့ပြီး job ပြီးဆုံးသည့်အခါ မည်သည့်အရာ run မည်နည်း။ | [BITS job များ](bits.md) | BITS-Client event log၊ process ဖန်တီးမှု event များ၊ [Prefetch](prefetch.md)၊ `$MFT` နှင့် USN Journal၊ proxy log များ |
 | အသုံးပြုသူက မည်သူနှင့် e-mail အပြန်အလှန် ပေးပို့ခဲ့ပြီး မည်သည့်အရာများကို ပူးတွဲထားခဲ့သနည်း။ | [Outlook](outlook.md) | Mail server နှင့် gateway log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ LNK နှင့် Jump Lists |
+| မည်သည့် app များက notification များ ပြခဲ့ပြီး message၊ alert နှင့် reminder များတွင် မည်သို့ ရေးထားသနည်း။ | [Windows အသိပေးချက်များ](notifications.md) | App များ၏ ကိုယ်ပိုင် ဒေတာ၊ [SRUM](srum.md)၊ [Outlook](outlook.md)၊ [ဝဘ် ဘရောက်ဇာများ](browser.md) |
 | မည်သည့် ဝဘ်တောင်းဆိုချက်များ IIS သို့ ရောက်ပြီး မည်သည်တို့ကို HTTP.sys က ငြင်းပယ်ခဲ့သနည်း။ | [IIS W3C နှင့် HTTPERR လော့ဂ်များ](../commands/execution.md#parse-file-iis) | ဝဘ်အက်ပ် လော့ဂ်များနှင့် ပရိုဆက်စ်ဖန်တီးသည့် ဖြစ်ရပ်များ |
 | မည်သည့် ဝဘ်တောင်းဆိုချက်များ Apache၊ Nginx သို့မဟုတ် Tomcat server သို့ ရောက်ခဲ့ပြီး တိုက်ခိုက်မှုနှင့် တူသော တောင်းဆိုချက် ရှိခဲ့သလား။ | [ဝဘ် ဝင်ရောက်မှု မှတ်တမ်းများ](web-access-logs.md) | ဝဘ်အက်ပ် လော့ဂ်များ၊ web root ထဲရှိ ဖိုင်များ (`$MFT` နှင့် USN Journal)၊ ပရိုဆက်စ်ဖန်တီးသည့် ဖြစ်ရပ်များ |
 | ဤ server ကို မည်သည့် client များနှင့် account များက မည်သည့်နေ့များတွင် အသုံးပြုခဲ့သနည်း။ | [အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)](ual.md) | Security event log များ၊ SMB နှင့် RDP log များ၊ firewall log များ |

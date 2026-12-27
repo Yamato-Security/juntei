@@ -80,6 +80,10 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
   Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
   publiknya.
+- Parser `windows_push_notification` milik **Plaso** dan definisi layanan notifikasi **SQLiteHunter** dari
+  Velocidex, bersama artefak `Windows.Forensics.NotificationsDatabase` karya Zane Gittins untuk
+  **Velociraptor**, menjadi referensi untuk database notifikasi Windows, dengan dokumentasi Microsoft tentang
+  skema toast, tile, dan badge; database uji milik Plaso ada di pengujian Juntei.
 - **dissect.database** dari Fox-IT menjadi pembacaan independen atas akun Active Directory di
   `ntds.dit`, dengan pembaca ESE **impacket** milik Fortra sebagai pembacaan kedua atas `link_table`.
   Pengujian dissect.database menyediakan database domain controller lab GOAD dan AD LDS.
@@ -88,6 +92,8 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   milik **Velociraptor** dan **artemis** menjadi referensi untuk database otoritas sertifikasi AD CS;
   dissect.database bersama paket **cryptography** Python menjadi pembacaan independen. Riset *Certified Pre-Owned*
   dari SpecterOps menjelaskan penyalahgunaan templat sertifikat yang dicari oleh keterangan identitas.
+- Riset **bohops** tentang manipulasi log penggunaan .NET CLR menjadi referensi tentang kapan runtime menulis log
+  penggunaan dan tentang pengaturan `NGenAssemblyUsageLog`.
 - **CryptnetURLCacheParser** milik AbdulRhman Alfaifi dan dokumentasi Microsoft tentang struktur cache URL
   `wincrypt.h` menjadi referensi untuk CryptnetUrlCache.
 - Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik
@@ -128,6 +134,12 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   milik BSI, artefak RDPCache milik **Velociraptor**, dan plugin RDP cache milik **dissect.target**
   menjadi referensi untuk cache bitmap RDP, bersama persistent bitmap cache dan dekoder interleaved
   RLE milik **FreeRDP**.
+- Dokumentasi **libwtcdb** karya Joachim Metz tentang format cache thumbnail Windows Explorer,
+  **Thumbcache Viewer** karya Eric Kutcher, dan **dissect.thumbcache** dari Fox-IT menjadi referensi
+  untuk cache thumbnail, dan dissect.thumbcache menjadi pembacaan independen. Riset Yogesh Khatri, yang
+  diterbitkan dalam artefak ThumbCache miliknya untuk **Velociraptor**, menjelaskan pengenal berkas yang
+  berada di luar disk komputer itu sendiri. DFIR Artifact Museum menyediakan cache publik Windows 10 dan
+  11, dan spesimen Greendale milik dfirlabs menyediakan cache Windows 7 beserta indeks Windows Search-nya.
 
 ## Spesifikasi dan riset { #specifications-and-research }
 

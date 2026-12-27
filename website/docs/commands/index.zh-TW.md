@@ -39,6 +39,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | 命令 | 輸入跡證 | 詳細指南 |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [.NET CLR 使用記錄檔](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` 與 `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender 偵測歷程記錄](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`、`MPDetection-*.log` | [Defender 防護記錄檔](../artifacts/defender-logs.md) |
@@ -59,6 +60,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`、`file_transfer_trace.txt`、`*.trace`、`Connections_incoming.txt`、`Connections.txt`、`TeamViewer*_Logfile.log`、`SPLog.txt`、`FTCLog.txt`、RustDesk 記錄檔、Atera 的 `log.txt`、ScreenConnect 的 `user.config` | [遠端存取工具記錄檔](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`、`Windows\Tasks\*.job`、匯出的工作 XML | [排程工作檔案](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`fish_history`、`.python_history`、`.node_repl_history` | [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`、`thumbcache_idx.db` | [縮圖快取](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`、`access_log`、`localhost_access_log.*.txt`，以及輪替或 gzip 壓縮的副本 | [網頁存取記錄檔](../artifacts/web-access-logs.md) |
 
 ## [NTFS 命令](filesystem.md) { #ntfs-commands }
@@ -110,6 +112,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | 命令 | 輸入跡證 | 詳細指南 |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db`（連同其 `-wal` 檔案） | [Windows 時間軸](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db`（連同其 `-wal` 檔案） | [Windows 通知](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`、`Cookies`、`Web Data`、`places.sqlite`、`cookies.sqlite`、`formhistory.sqlite` | [網頁瀏覽器](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`、`Windows-gather.db`（Windows 11 22H2 及之後版本） | [Windows Search 索引](../artifacts/windows-search.md) |
 

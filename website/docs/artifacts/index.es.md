@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**274 artefactos individuales en 65 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**281 artefactos individuales en 68 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
@@ -16,8 +16,10 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué se tecleó en Git Bash, en una distribución de WSL o en los prompts de Python y Node.js? | [Historial de shells Unix y REPL](shell-history.md) | [Historial de PowerShell](powershell-history.md), eventos de creación de procesos, [Prefetch](prefetch.md), `$MFT` y Diario USN |
 | ¿Se ejecutó este ejecutable? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), registros de eventos |
 | ¿Cuándo inició un usuario un programa por última vez en Windows 11, y se cerró de forma inesperada? | [Registros del Asistente para la compatibilidad de programas](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| ¿Qué programas de .NET Framework se ejecutaron con cada cuenta y qué bibliotecas cargaron? | [Registros de uso del CLR de .NET](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), eventos de creación de procesos, `$MFT` y Diario USN |
 | ¿Estuvo presente alguna vez este archivo? | [Amcache](amcache.md), [$MFT](mft.md) | [Diario USN](usn-journal.md), [$I30](i30.md), [Índice de Windows Search](windows-search.md), ShimCache |
 | ¿Qué archivos, correos electrónicos y páginas había en este equipo, y qué decía un documento? | [Índice de Windows Search](windows-search.md) | [$MFT](mft.md), [Diario USN](usn-journal.md), [Outlook](outlook.md), [Navegadores web](browser.md) |
+| ¿Qué aspecto tenían las imágenes, los vídeos y los documentos que examinó un usuario, aunque ya se hayan eliminado? | [Caché de miniaturas](thumbcache.md) | [Índice de Windows Search](windows-search.md), [Papelera de reciclaje](recycle-bin.md), [$MFT](mft.md), [Diario USN](usn-journal.md) |
 | ¿Cuándo se creó, renombró o eliminó un archivo? | [Diario USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), cuarentena de Defender |
 | ¿Qué envió un usuario a la Papelera de reciclaje y cuándo? | [Papelera de reciclaje](recycle-bin.md) | [Diario USN](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | ¿Qué nombre o marca de tiempo existía antes de un cambio de metadatos? | [$LogFile](logfile.md) | [$MFT](mft.md), [Diario USN](usn-journal.md), [$I30](i30.md) |
@@ -32,6 +34,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué descargaron `certutil` o Windows por URL, y sigue el archivo en la caché? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de creación de procesos, registros de proxy y DNS, `$MFT` y Diario USN |
 | ¿Qué puso un programa en cola para descargar o subir con BITS, y qué se ejecuta cuando termina el trabajo? | [Trabajos BITS](bits.md) | Registro de eventos BITS-Client, eventos de creación de procesos, [Prefetch](prefetch.md), `$MFT` y Diario USN, registros de proxy |
 | ¿Con quién intercambió correos electrónicos un usuario y qué se adjuntó? | [Outlook](outlook.md) | Registros de servidores y pasarelas de correo, `$MFT` y Diario USN, Defender, LNK y Jump Lists |
+| ¿Qué aplicaciones mostraron notificaciones y qué decían los mensajes, las alertas y los recordatorios? | [Notificaciones de Windows](notifications.md) | Los datos propios de las aplicaciones, [SRUM](srum.md), [Outlook](outlook.md), [Navegadores web](browser.md) |
 | ¿Qué solicitudes web llegaron a IIS y cuáles rechazó HTTP.sys? | [Registros W3C de IIS y HTTPERR](../commands/execution.md#parse-file-iis) | Registros de aplicaciones web y eventos de creación de procesos |
 | ¿Qué solicitudes llegaron a un servidor Apache, Nginx o Tomcat, y alguna parecía un ataque? | [Registros de acceso web](web-access-logs.md) | Registros de aplicaciones web, archivos en la raíz web (`$MFT` y Diario USN), eventos de creación de procesos |
 | ¿Qué clientes y cuentas usaron este servidor, y en qué días? | [Registro de acceso de usuarios (UAL)](ual.md) | Registros de eventos Security, registros de SMB y RDP, registros del cortafuegos |

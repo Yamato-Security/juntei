@@ -3,9 +3,11 @@
 `parse-sqlite` procesa bases de datos SQLite. Los navegadores web guardan su historial, sus descargas, sus cookies y sus
 entradas de formularios en bases de datos SQLite: `History`, `Cookies` y `Web Data` en los navegadores basados en
 Chromium, y `places.sqlite`, `cookies.sqlite` y `formhistory.sqlite` en Firefox. Windows 11 22H2 y posteriores
-también guardan el índice de Windows Search en bases de datos SQLite: `Windows.db` y `Windows-gather.db`. Juntei las
-lee sin SQLite, con los cambios más recientes de sus archivos `-wal`, y nunca escribe en ellas. De las bases de datos
-de los navegadores también recupera las entradas eliminadas.
+también guardan el índice de Windows Search en bases de datos SQLite: `Windows.db` y `Windows-gather.db`. Windows
+guarda además en SQLite su Escala de tiempo (`ActivitiesCache.db`) y las notificaciones de cada usuario
+(`wpndatabase.db`). Juntei las lee sin SQLite, con los cambios más recientes de sus archivos `-wal`, y nunca escribe
+en ellas. De las bases de datos de los navegadores, de la Escala de tiempo y de las notificaciones también recupera
+las entradas eliminadas.
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -18,6 +20,7 @@ Commands:
   activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
   browser           Parse browser history, downloads, cookies and form history
   help              Print this message or the help of the given subcommand(s)
+  notifications     Parse Windows notification databases (wpndatabase.db)
   windows-search    Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
@@ -91,6 +94,46 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 Consulte [Navegadores web](../artifacts/browser.md).
+
+## `parse-sqlite notifications` { #parse-sqlite-notifications }
+
+Notificaciones de Windows (`wpndatabase.db`): notificaciones del sistema, iconos, distintivos y notificaciones sin
+procesar con su texto, las aplicaciones registradas para recibir notificaciones, los canales push y las
+notificaciones eliminadas recuperadas
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite notifications <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows notification databases (wpndatabase.db)
+  -f, --file <FILE>      File path to one wpndatabase.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite notifications -d Users -o notifications.csv
+juntei parse-sqlite notifications -f wpndatabase.db -t jsonl \
+  | jq 'select(.RecordType == "Notification") | {ArrivalTime, AppID, Title, Body}'
+```
+
+Un único archivo contiene todas las notificaciones, todas las aplicaciones registradas para recibir notificaciones
+(también las que no tienen ninguna) y todos los canales push, con una columna `RecordType`. Consulte
+[Notificaciones de Windows](../artifacts/notifications.md).
 
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 

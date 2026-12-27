@@ -790,6 +790,8 @@ fn plan(
         || crate::remote_access::is_log_path(&parent.join(&entry.name))
         // The Program Compatibility Assistant's logs, by name.
         || crate::pca::is_log_path(&parent.join(&entry.name))
+        // The .NET Framework's usage logs: every .log file in a CLR_*\UsageLogs folder.
+        || crate::clr_usage_logs::is_log_path(&parent.join(&entry.name))
         // CryptoAPI's URL cache: every MetaData and Content file of a CryptnetUrlCache folder.
         || crate::cryptnet_url_cache::is_cache_path(&parent.join(&entry.name))
         // An AD CS CA database and its transaction logs and checkpoint, in a CertLog folder.
@@ -1259,6 +1261,7 @@ pub(super) mod tests {
             "History",
             "WebCacheV01.dat",
             "ActivitiesCache.db",
+            "wpndatabase.db",
             "Notes.lnk",
             "5f7b5f1e01b83767.automaticDestinations-ms",
             "mail.pst",
@@ -1391,6 +1394,21 @@ pub(super) mod tests {
             let name = format!("ActivitiesCache.db-{suffix}");
             assert!(is_companion(&name, &copied));
             assert!(!is_companion(&name, &HashSet::new()));
+        }
+    }
+
+    #[test]
+    fn notification_database_companions_require_their_database() {
+        let copied = HashSet::from(["wpndatabase.db".to_string()]);
+        for suffix in ["wal", "shm"] {
+            let name = format!("wpndatabase.db-{suffix}");
+            assert!(is_companion(&name, &copied));
+            assert!(!is_companion(&name, &HashSet::new()));
+        }
+        // The service's other files in the folder are not read
+        for name in ["WPNPRMRY.tmp", "appdb.dat"] {
+            assert!(!named_input(name), "{name}");
+            assert!(!is_companion(name, &copied), "{name}");
         }
     }
 
@@ -1549,6 +1567,42 @@ pub(super) mod tests {
                 false,
                 Path::new(&format!("{local}/TabState"))
             ),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn thumbnail_caches_are_staged_by_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let folder = Path::new("C/Users/sample/AppData/Local/Microsoft/Windows/Explorer");
+        for name in ["thumbcache_256.db", "thumbcache_idx.db", "thumbcache_sr.db"] {
+            entry.name = name.into();
+            assert!(
+                matches!(plan(&image, 0, &entry, false, folder), Ok(Some(Plan::Copy))),
+                "{name}"
+            );
+        }
+        // Explorer's icon cache beside them is not read.
+        entry.name = "iconcache_32.db".into();
+        assert!(matches!(
+            plan(&image, 0, &entry, false, folder),
             Ok(Some(Plan::Placeholder(_)))
         ));
     }
@@ -1855,6 +1909,63 @@ pub(super) mod tests {
         entry.name = "PcaGeneralDic.txt".into();
         assert!(matches!(
             plan(&image, 0, &entry, false, folder),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn clr_usage_logs_are_staged_by_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for (folder, name) in [
+            (
+                "C/Users/sample/AppData/Local/Microsoft/CLR_v4.0/UsageLogs",
+                "tool.exe.log",
+            ),
+            (
+                "C/Users/sample/AppData/Local/Microsoft/CLR_v4.0_32/UsageLogs",
+                "powershell.exe.log",
+            ),
+            (
+                "C/Windows/ServiceProfiles/LocalService/AppData/Local/Microsoft/CLR_v4.0_ARM64/UsageLogs",
+                "TOOL.EXE.LOG",
+            ),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // The NGen service's own log, beside UsageLogs, is not a usage log.
+        entry.name = "ngen.log".into();
+        assert!(matches!(
+            plan(
+                &image,
+                0,
+                &entry,
+                false,
+                Path::new("C/Users/sample/AppData/Local/Microsoft/CLR_v4.0")
+            ),
             Ok(Some(Plan::Placeholder(_)))
         ));
     }

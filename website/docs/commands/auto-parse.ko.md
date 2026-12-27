@@ -35,7 +35,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 `--image-layout auto`를 사용하면 루트에 `Windows`가 있고 수집 컨테이너 표시가 없는 볼륨을 디렉터리 인덱스 복구에서 디스크로 취급합니다. 논리 수집본, 특히 볼륨 루트에 풀어 놓은 수집본에는 `--image-layout collection`을 사용하십시오. 이 경우 내보낸 인덱스만 읽습니다. 원본 인덱스를 명시적으로 복구하려면 `--image-layout disk`를 사용하십시오. 원본 인덱스의 출처는 `:$INDEX_ALLOCATION:$I30`으로 끝납니다.
 
-Juntei는 이미지의 NTFS 볼륨에서 분석에 필요한 파일을 전용 임시 작업 공간으로 복사합니다. 예를 들면 레지스트리 하이브, NTFS 메타데이터, 데이터베이스, IIS 등 웹 서버의 로그, Windows 방화벽 로그, PowerShell 기록 파일, 셸 기록, 예약된 작업이 있습니다. ESE 데이터베이스의 경우 [ESE 로그 재생](ese-recover.md)를 위해 같은 폴더의 트랜잭션 로그와 체크포인트도 복사합니다. 그 밖의 일반 파일은 보통 원래 수정 시각을 유지한 빈 파일로 표시됩니다. `persistence-hunter`는 자동 시작 항목이 참조하는 실행 파일 등의 내용이 필요할 때만 이미지에서 직접 읽습니다.
+Juntei는 이미지의 NTFS 볼륨에서 분석에 필요한 파일을 전용 임시 작업 공간으로 복사합니다. 예를 들면 레지스트리 하이브, NTFS 메타데이터, 데이터베이스, IIS 등 웹 서버의 로그, Windows 방화벽 로그, PowerShell 기록 파일, 셸 기록, 썸네일 캐시, 예약된 작업이 있습니다. ESE 데이터베이스의 경우 [ESE 로그 재생](ese-recover.md)를 위해 같은 폴더의 트랜잭션 로그와 체크포인트도 복사합니다. 그 밖의 일반 파일은 보통 원래 수정 시각을 유지한 빈 파일로 표시됩니다. `persistence-hunter`는 자동 시작 항목이 참조하는 실행 파일 등의 내용이 필요할 때만 이미지에서 직접 읽습니다.
 
 **결과 외에 복사되는 파일을 저장할 공간이 필요합니다.** 버퍼 크기는 제한되며 지원되는 파일시스템에서는 0 영역을 희소 영역으로 기록합니다. 이름, 디렉터리, 하드 링크, 수정 시각을 보존합니다. PowerShell 기록 소스 파일의 수정 시각과 LNK 및 Jump List 소스 파일의 생성·수정·접근 시각은 임시 파일이 아닌 원래 NTFS 메타데이터 스냅샷에서 가져옵니다. 파서 오류를 포함한 정상 종료 시 임시 복사본을 삭제하지만 강제 종료 시 남을 수 있습니다. 원본은 읽기 전용이며 미적용 VHDX 로그는 메모리에서만 반영합니다.
 
@@ -154,7 +154,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
-[**65개 범주에 속하는 아티팩트 274종**](../overview/supported-evidence.md#individual-artifacts)
+[**68개 범주에 속하는 아티팩트 281종**](../overview/supported-evidence.md#individual-artifacts)
 
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
@@ -177,6 +177,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 도메인 컨트롤러 `ntds.dit`의 그룹 정책 분석(SYSVOL 및 수집된 모든 컴퓨터와 함께)
 - 도메인 컨트롤러 `ntds.dit`의 Active Directory 계정: 사용자, 컴퓨터, 그룹, 관리 서비스 계정, 트러스트 계정과 그 플래그, 위임, 시간, 그룹 구성원 자격
 - Windows 타임라인(`ActivitiesCache.db`): 활동, 업로드 대기 중인 작업 및 복구된 삭제 행
+- Windows 알림(`wpndatabase.db`): 토스트, 타일, 배지, 원시 알림과 그 텍스트, 알림을 받도록 등록된 앱, 푸시 채널 및
+  복구된 삭제 알림
 - 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록(Chromium 및 Firefox 기반 브라우저)
 - Internet Explorer와 레거시 Edge의 WebCache: 방문 기록, 다운로드, 쿠키 및 캐시 항목
 - BITS 작업(`qmgr.db`): 대기열에 있는 각 다운로드와 업로드의 URL, 로컬 경로, 소유자, 상태, 오류 및 알림 명령줄, 그리고 데이터베이스에서 카빙한 이전 레코드
@@ -186,6 +188,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - Jump Lists
 - [메모장 탭](../artifacts/notepad-tabs.md): Windows 11 메모장의 탭(파일, 설정, 저장되지 않은 편집을 재생한 텍스트)과 창의 탭 순서
 - 휴지통: 삭제된 항목의 원래 경로, 크기, 삭제 시각, 사용자
+- [썸네일 캐시](../artifacts/thumbcache.md): 탐색기가 캐시한 각 썸네일과 그 캐시 ID, 이미지 형식, 크기,
+  SHA-256(이미지는 저장하지 않음)
 - 예약된 작업 파일(`Windows\System32\Tasks` 및 `Windows\Tasks\*.job`): 각 작업의 동작, 계정, 트리거, 설정, 등록 정보, 그리고 `.job` 파일의 마지막 실행
 - RDP 비트맵 캐시: 사용자가 본 원격 화면의 타일과 캐시 파일마다 하나의 콜라주 이미지
 - AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그: 연결, 세션 요청, 원격 ID와 주소,
@@ -205,6 +209,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로
 - LSA 비밀 정보의 이름과 시간, 사용 중인 캐시된 도메인 로그온(아무것도 복호화하지 않음)
 - [프로그램 호환성 관리자 로그](../artifacts/pca.md)
+- [.NET CLR 사용 로그](../artifacts/clr-usage-logs.md)
 - [PowerShell 기록](../artifacts/powershell-history.md), [PowerShell 트랜스크립트](../artifacts/powershell-transcripts.md), [Unix 셸 및 REPL 기록](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows 방화벽 로그](../artifacts/firewall.md)
@@ -269,6 +274,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -308,6 +315,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -387,6 +396,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -433,15 +444,15 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `Applications` | 애플리케이션 기록(서드 파티 도구의 흔적) |
 | `Applications` | 설치된 프로그램 |
 | `BrowserActivity` | 복구된 삭제 항목을 포함한 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록, 그리고 Internet Explorer와 레거시 Edge의 WebCache |
-| `Communication` | Outlook PST, OST, MSG 및 OFT 파일: 폴더, 항목, 받는 사람, 첨부 파일, 연락처, 일정 항목 및 작업 |
+| `Communication` | Outlook PST, OST, MSG 및 OFT 파일: 폴더, 항목, 받는 사람, 첨부 파일, 연락처, 일정 항목 및 작업. Windows 알림(`wpndatabase.db`) |
 | `ExternalDevices` | USB 장치와 볼륨 |
 | `FileAndFolderOpening` | Jump Lists, LNK 바로 가기, Microsoft Office, MRU 목록, 메모장 탭, 열기 및 다른 이름으로 저장 대화 상자, RecentDocs, ShellBags |
-| `FileExistence` | Amcache, 휴지통, ShimCache, Windows Search 색인 |
+| `FileExistence` | Amcache, 휴지통, ShimCache, 썸네일 캐시, Windows Search 색인 |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN 저널 |
 | `NetworkActivity` | BITS 작업(대기열에 있는 다운로드 및 업로드). CryptoAPI의 URL 캐시(`certutil -urlcache` 다운로드, CRL 및 OCSP 응답). Windows 방화벽 로그(허용된 연결과 드롭된 패킷). IIS 요청 및 `--sigma` 지정 시 해당 Sigma 경보. 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로. SRUM 연결, 트래픽 및 푸시 알림. Apache, Nginx 및 Tomcat 액세스 로그와 그 Sigma 경보 |
 | `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트). 도메인 컨트롤러의 `ntds.dit`와 SYSVOL에서 가져온 그룹 정책. `ntds.dit`에서 가져온 Active Directory 계정, 컴퓨터, 그룹 |
 | `Persistence` | Persistence Hunter 탐지 결과, 부팅 구성(BCD), 레지스트리 자동 실행, 서비스, TaskCache, 예약된 작업 파일(`Windows\System32\Tasks` 및 `Windows\Tasks\*.job`) |
-| `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
+| `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, .NET CLR 사용 로그, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
 | `Registry` | 복구된 레코드를 포함한 일반 하이브 키와 값 |
 | `SecurityProducts` | Defender 탐지 기록. Defender 격리 메타데이터 및 선택적으로 추출된 콘텐츠. 보안 설정(Defender, UAC, 자격 증명 보호, RDP, 방화벽, 로깅) |
 | `ShellHistory` | PowerShell PSReadLine 명령 기록. 파일 수정 시각은 메타데이터이며 명령 실행 시각은 없음. Unix 셸(Git Bash 및 WSL)과 Python 및 Node.js 프롬프트의 기록 |
@@ -462,6 +473,7 @@ Jump Lists는 각각 접두사가 붙은 테이블 옆에 하나의 공유 로�
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
@@ -474,7 +486,7 @@ Jump Lists는 각각 접두사가 붙은 테이블 옆에 하나의 공유 로�
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`입니다. 레지스트리에서 파생된 테이블은 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`,
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`입니다. 레지스트리에서 파생된 테이블은 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`,
 `Registry-BAM.csv`, `Registry-SystemInfo.csv`를 포함하여 `Registry-` 접두사를 사용합니다. 일반 하이브 키와 값은
 `Registry-Dump.csv`에 있습니다. Amcache 테이블은 `FileExistence/Registry-Amcache-Devices.csv`,
 `Registry-Amcache-Files.csv`, `Registry-Amcache-Summary.csv`입니다. Jump Lists는
@@ -504,7 +516,9 @@ Internet Explorer와 레거시 Edge의 WebCache 테이블도 이곳에 있으며
 Outlook 테이블은 `Communication`에 있으며(`Outlook-Files.csv`, `Outlook-Folders.csv`,
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv`, `Outlook-Tasks.csv`), `Outlook-logs.txt`도 함께 있습니다.
-[Outlook](../artifacts/outlook.md#automatic-parsing)을 참조하십시오.
+[Outlook](../artifacts/outlook.md#automatic-parsing)을 참조하십시오. Windows 알림은
+`Communication/Notifications.csv`에 있으며, `Notifications-logs.txt`도 함께 있습니다.
+[Windows 알림](../artifacts/notifications.md#timeline-behavior)을 참조하십시오.
 [SRUM 배치 표 전체](../artifacts/srum.md#categorized-auto-parse-output)를 참조하십시오.
 
 로그는 `Registry-SAM-logs.txt`, `PrefetchTimeline-logs.txt`, `Registry-UserAssist-logs.txt`처럼 대문자로 시작하는
@@ -735,3 +749,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## 메모장 탭 { #notepad-tabs }
 
 모든 프로필에서 `TabState` 및 `WindowState` 폴더에 있는, GUID를 이름으로 하는 파일(`<GUID>.bin`, `<GUID>.0.bin`, `<GUID>.1.bin`)을 찾아 VHDX/E01 준비 과정에서 복사합니다. 다른 폴더에 있는 같은 이름의 파일은 제외합니다. 결과는 `FileAndFolderOpening/NotepadTabs.csv` 또는 선택한 형식의 `.json`/`.jsonl`로 저장합니다. 메모장이 보관한 파일 시간은 UTC이므로 `-Z`를 지정하면 해당 오프셋으로 표시되며, `super-timeline`은 각 탭에 보관된 파일 시간으로 이벤트를 만듭니다. [메모장 탭](../artifacts/notepad-tabs.md)을 참조하십시오.
+
+## 썸네일 캐시 { #thumbnail-caches }
+
+`thumbcache_idx.db`를 포함한 `thumbcache_*.db` 파일을 어느 폴더에 있든 찾아 VHDX/E01 준비 과정에서 복사합니다. 결과는 `FileExistence/Thumbcache.csv` 또는 선택한 형식의 `.json`/`.jsonl`로 저장하며, 캐시된 썸네일마다 한 행입니다. 이미지는 저장하지 않으므로, 이미지가 필요하면 수집한 `Explorer` 폴더에 `parse-file thumbcache --extract <DIR>`를 실행하십시오. 시간이 있는 것은 Windows Vista의 인덱스뿐이며, 원본 파일의 마지막 수정 시간입니다. `-Z`를 지정하면 해당 오프셋으로 표시되고, `super-timeline`은 각 시간으로 이벤트를 만듭니다. [썸네일 캐시](../artifacts/thumbcache.md)를 참조하십시오.

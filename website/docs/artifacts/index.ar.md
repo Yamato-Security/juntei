@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**274 أثرًا رقميًا ضمن 65 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**281 أثرًا رقميًا ضمن 68 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -16,8 +16,10 @@
 | ما الذي كُتب في Git Bash، أو في توزيعة WSL، أو في موجّهات Python وNode.js؟ | [سجل أوامر صدفات Unix وREPL](shell-history.md) | [سجل PowerShell](powershell-history.md)، أحداث إنشاء العمليات، [Prefetch](prefetch.md)، `$MFT` ودفتر يومية USN |
 | هل شُغّل هذا الملف التنفيذي؟ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)، [SRUM](srum.md)، سجلات الأحداث |
 | متى شغّل المستخدم برنامجًا آخر مرة على Windows 11، وهل تعطّل؟ | [سجلات مساعد توافق البرامج](pca.md) | [Amcache](amcache.md)، [Prefetch](prefetch.md)، [BAM](bam.md) |
+| ما برامج .NET Framework التي عملت بكل حساب، وما المكتبات التي حمّلتها؟ | [سجلات استخدام .NET CLR](clr-usage-logs.md) | [Prefetch](prefetch.md)، [Amcache](amcache.md)، أحداث إنشاء العمليات، `$MFT` ودفتر يومية USN |
 | هل كان هذا الملف موجودًا في أي وقت؟ | [Amcache](amcache.md)، [$MFT](mft.md) | [دفتر يومية USN](usn-journal.md)، [$I30](i30.md)، [فهرس Windows Search](windows-search.md)، ShimCache |
 | ما الملفات ورسائل البريد الإلكتروني والصفحات التي كانت على هذا الكمبيوتر، وماذا جاء في مستند ما؟ | [فهرس Windows Search](windows-search.md) | [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md)، [Outlook](outlook.md)، [متصفحات الويب](browser.md) |
+| كيف كانت تبدو الصور ومقاطع الفيديو والمستندات التي تصفحها المستخدم، حتى بعد حذفها؟ | [ذاكرة التخزين المؤقت للصور المصغّرة](thumbcache.md) | [فهرس Windows Search](windows-search.md)، [سلة المحذوفات](recycle-bin.md)، [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md) |
 | متى أُنشئ ملف أو أُعيدت تسميته أو حُذف؟ | [دفتر يومية USN](usn-journal.md) | [$MFT](mft.md)، [$I30](i30.md)، حجر Defender |
 | ما الذي حذفه المستخدم إلى سلة المحذوفات، ومتى؟ | [سلة المحذوفات](recycle-bin.md) | [دفتر يومية USN](usn-journal.md)، [$MFT](mft.md)، [LNK](lnk.md)، [Jump Lists](jump-lists.md) |
 | ما الاسم أو الطابع الزمني الذي كان موجودًا قبل تغيير البيانات الوصفية؟ | [$LogFile](logfile.md) | [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md)، [$I30](i30.md) |
@@ -32,6 +34,7 @@
 | ماذا نزّل `certutil` أو Windows عبر عنوان URL، وهل لا يزال الملف في ذاكرة التخزين المؤقت؟ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)، وأحداث إنشاء العمليات، وسجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN |
 | ما الذي أدرجه برنامج في قائمة انتظار BITS للتنزيل أو الرفع، وما الذي يعمل عند انتهاء المهمة؟ | [مهام BITS](bits.md) | سجل أحداث BITS-Client، وأحداث إنشاء العمليات، و[Prefetch](prefetch.md)، و`$MFT` ودفتر يومية USN، وسجلات الوكيل (proxy) |
 | مع من تبادل المستخدم رسائل البريد الإلكتروني، وماذا أُرفق بها؟ | [Outlook](outlook.md) | سجلات خادم البريد وبوابة البريد، و`$MFT` ودفتر يومية USN، وDefender، وLNK وJump Lists |
+| ما التطبيقات التي عرضت إشعارات، وماذا قالت الرسائل والتنبيهات والتذكيرات؟ | [إشعارات Windows](notifications.md) | بيانات التطبيقات نفسها، و[SRUM](srum.md)، و[Outlook](outlook.md)، و[متصفحات الويب](browser.md) |
 | ما طلبات الويب التي وصلت إلى IIS وأيّها رفضها HTTP.sys؟ | [سجلات IIS W3C وHTTPERR](../commands/execution.md#parse-file-iis) | سجلات تطبيقات الويب وأحداث إنشاء العمليات |
 | ما الطلبات التي وصلت إلى خادم Apache أو Nginx أو Tomcat، وهل بدا أيٌّ منها هجومًا؟ | [سجلات الوصول إلى الويب](web-access-logs.md) | سجلات تطبيقات الويب، والملفات في جذر الويب (`$MFT` ودفتر يومية USN)، وأحداث إنشاء العمليات |
 | ما العملاء والحسابات التي استخدمت هذا الخادم، وفي أي أيام؟ | [تسجيل وصول المستخدمين (UAL)](ual.md) | سجلات أحداث Security، وسجلات SMB وRDP، وسجلات الجدار الناري |
