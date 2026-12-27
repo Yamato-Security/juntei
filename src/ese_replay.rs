@@ -516,7 +516,10 @@ pub(crate) fn open_certlog<'a>(
     replay: bool,
     ca: Option<&certsvc::Streams>,
 ) -> Result<Opened<'a>, ese::Error> {
-    open_registered(data, path, None, replay, ca)
+    // An unregistered CA uses adjacent logs only, even if someone named the
+    // database ntds.dit. Do not let it trigger Active Directory hive discovery.
+    let local = ca.is_none().then(|| directory_of(path));
+    open_registered(data, path, local.as_deref(), replay, ca)
 }
 
 fn open_registered<'a>(
@@ -612,7 +615,7 @@ fn shown_in(dir: Option<&Path>, folder: &Path, name: &str) -> String {
 }
 
 /// The folder a database is in (`.` for a bare file name).
-fn directory_of(path: &Path) -> PathBuf {
+pub(crate) fn directory_of(path: &Path) -> PathBuf {
     path.parent()
         .filter(|parent| !parent.as_os_str().is_empty())
         .map_or_else(|| PathBuf::from("."), Path::to_path_buf)

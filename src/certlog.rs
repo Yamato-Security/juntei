@@ -443,7 +443,7 @@ impl Source {
     fn under(root: &Path, path: PathBuf, boundary: &Path) -> Self {
         let shown =
             crate::powershell_history::parts(path.strip_prefix(root).unwrap_or(&path)).join("/");
-        let streams = ese_replay::certsvc::streams(&path, Some(boundary));
+        let streams = ese_replay::certsvc::streams(&path, boundary);
         Self {
             path,
             shown,
@@ -456,21 +456,25 @@ impl Source {
             .last()
             .cloned()
             .unwrap_or_default();
-        let streams = ese_replay::certsvc::streams(&path, None);
+        // -f declares no collection root. Looking for SYSTEM in ancestors here
+        // could open the analyst's own registry on Windows.
         Self {
             path,
             shown,
-            streams,
+            streams: None,
         }
     }
 
     fn inputs(&self, boundary: Option<&Path>) -> impl Iterator<Item = PathBuf> + '_ {
-        let related = self.streams.as_ref().map_or_else(
-            || ese_replay::certsvc::registry_inputs(&self.path, boundary),
-            ese_replay::certsvc::Streams::inputs,
-        );
+        let related = match (&self.streams, boundary) {
+            (Some(streams), _) => streams.inputs(),
+            (None, Some(root)) => ese_replay::certsvc::registry_inputs(&self.path, root),
+            (None, None) => vec![],
+        };
         std::iter::once(self.path.clone())
-            .chain(ese_replay::log_files(&self.path))
+            .chain(ese_replay::log_files_in(&ese_replay::directory_of(
+                &self.path,
+            )))
             .chain(related)
     }
 }
@@ -2616,6 +2620,40 @@ mod tests {
             caller: Some(requester.into()),
             ..RequestRow::default()
         }
+    }
+
+    #[test]
+    fn single_database_ignores_registry_and_logs_outside_its_directory() {
+        use crate::persistence_hunter::checks::registry_tests::{Builder, Node};
+        use std::fs;
+        let tmp = tempfile::tempdir().unwrap();
+        let host = tmp.path();
+        let mut tree = Node::default();
+        tree.number("Select", "Current", 1);
+        let key = r"ControlSet001\Services\CertSvc\Configuration";
+        tree.text(key, "DBDirectory", r"D:\CA");
+        tree.text(key, "DBLogDirectory", r"C:\Logs");
+        let hive = host.join("C/Windows/System32/config/SYSTEM");
+        let log = host.join("C/Logs/edb.log");
+        let db = host.join("D/CA/Example.edb");
+        let local = db.with_file_name("edb.chk");
+        for p in [&hive, &log, &db, &local] {
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, []).unwrap();
+        }
+        fs::write(&hive, Builder::new().hive(&tree, "SYSTEM")).unwrap();
+        // -d has an explicit evidence root and can discover the other volume.
+        let captured = Source::under(host, db.clone(), host);
+        assert!(captured.streams.is_some());
+        assert!(
+            captured
+                .inputs(Some(host))
+                .any(|p| p.ends_with("Logs/edb.log"))
+        );
+        // -f may be a standalone copy anywhere on the analyst's Windows drive.
+        let single = Source::given(db.clone());
+        assert!(single.streams.is_none());
+        assert_eq!(single.inputs(None).collect::<Vec<_>>(), [db, local]);
     }
 
     fn source() -> Source {

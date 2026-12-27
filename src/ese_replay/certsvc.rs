@@ -67,10 +67,8 @@ pub(crate) fn directories(hive: &registry::Hive) -> Option<Directories> {
 
 /// Only sibling volumes of a single captured host are eligible. Respect a run scoped to C
 /// itself, even when the hive points to a real D drive elsewhere on disk.
-fn siblings(system: &Path, evidence: Option<&Path>) -> Vec<PathBuf> {
-    let Some(parent) =
-        ntds::volume_parent(system).filter(|p| evidence.is_none_or(|root| p.starts_with(root)))
-    else {
+fn siblings(system: &Path, evidence: &Path) -> Vec<PathBuf> {
+    let Some(parent) = ntds::volume_parent(system).filter(|p| p.starts_with(evidence)) else {
         return vec![];
     };
     let mut volumes = Vec::new();
@@ -96,7 +94,7 @@ fn siblings(system: &Path, evidence: Option<&Path>) -> Vec<PathBuf> {
 pub(crate) fn extra_inputs(system: &Path, evidence: &Path) -> Vec<PathBuf> {
     let system = ntds::canonical(system);
     let evidence = ntds::canonical(evidence);
-    let volumes = siblings(&system, Some(&evidence));
+    let volumes = siblings(&system, &evidence);
     if volumes.is_empty() {
         return Vec::new();
     }
@@ -151,9 +149,9 @@ impl Streams {
 
 /// The SYSTEM hive and its transaction logs are inputs even if recovery failed or
 /// the configured directory pointed elsewhere. Protect them on a clobber run.
-pub(crate) fn registry_inputs(database: &Path, boundary: Option<&Path>) -> Vec<PathBuf> {
-    let boundary = boundary.map(ntds::canonical);
-    let Some((hive, _)) = ntds::system_hive_within(&ntds::canonical(database), boundary.as_deref())
+pub(crate) fn registry_inputs(database: &Path, boundary: &Path) -> Vec<PathBuf> {
+    let boundary = ntds::canonical(boundary);
+    let Some((hive, _)) = ntds::system_hive_within(&ntds::canonical(database), Some(&boundary))
     else {
         return vec![];
     };
@@ -164,12 +162,12 @@ pub(crate) fn registry_inputs(database: &Path, boundary: Option<&Path>) -> Vec<P
 
 /// Trust the registered stream only for the captured database directory it names. A backup
 /// elsewhere in the collection must use its own adjacent logs.
-pub(crate) fn streams(database: &Path, boundary: Option<&Path>) -> Option<Streams> {
+pub(crate) fn streams(database: &Path, boundary: &Path) -> Option<Streams> {
     let canonical = ntds::canonical(database);
-    let boundary = boundary.map(ntds::canonical);
-    let (hive, system) = ntds::system_hive_within(&canonical, boundary.as_deref())?;
+    let boundary = ntds::canonical(boundary);
+    let (hive, system) = ntds::system_hive_within(&canonical, Some(&boundary))?;
     let dirs = directories(&ntds::recovered(&hive)?)?;
-    let volumes = siblings(&system, boundary.as_deref());
+    let volumes = siblings(&system, &boundary);
     let belongs =
         |path: &Path| path.starts_with(&system) || volumes.iter().any(|v| path.starts_with(v));
     let layout = Layout::system(&hive, &system);
@@ -257,9 +255,9 @@ mod tests {
             std::slice::from_ref(&db)
         );
         assert!(extra_inputs(&root.join("C"), &root.join("C")).is_empty());
-        assert!(streams(&backup, Some(&root)).is_none());
-        assert!(streams(&db, Some(&root.join("D"))).is_none());
-        let streams = streams(&db, Some(&root)).unwrap();
+        assert!(streams(&backup, &root).is_none());
+        assert!(streams(&db, &root.join("D")).is_none());
+        let streams = streams(&db, &root).unwrap();
         let protected = streams.inputs();
         for path in [
             &hive,
@@ -297,7 +295,7 @@ mod tests {
             assert!(extra_inputs(&c, &root).is_empty(), "{value}");
         }
         system(&root, r"D:\CA");
-        assert!(streams(&root.join("D/CA/test.edb"), Some(&root)).is_some());
+        assert!(streams(&root.join("D/CA/test.edb"), &root).is_some());
         #[cfg(unix)]
         {
             std::os::unix::fs::symlink(root.join("D/CA"), root.join("D/link")).unwrap();
@@ -307,6 +305,6 @@ mod tests {
         }
         fs::create_dir_all(root.join("D/Windows/System32")).unwrap();
         assert!(extra_inputs(&c, &root).is_empty());
-        assert!(streams(&root.join("D/CA/test.edb"), Some(&root)).is_none());
+        assert!(streams(&root.join("D/CA/test.edb"), &root).is_none());
     }
 }
