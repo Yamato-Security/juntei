@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## Парсери, які вона запускає { #parsers-it-runs }
 
-[**281 окремий артефакт у 68 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**286 окремих артефактів у 70 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Збій одного парсера не зупиняє інші. `auto-parse` запускає ці завдання для кожного виявленого
 комп'ютера. Завдання використовують ті самі згруповані за джерелом команди, що й ручний аналіз, як-от
@@ -186,6 +186,11 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - облікові записи Active Directory з `ntds.dit` контролера домену: користувачі, комп'ютери, групи, керовані
   облікові записи служб і облікові записи довіри з їхніми прапорцями, делегуванням, часовими позначками та членством у групах
 - часова шкала Windows (`ActivitiesCache.db`): дії, очікувані вивантаження та відновлені видалені рядки
+- [Capability Access Manager](../artifacts/capability-access.md) (`CapabilityAccessManager.db`,
+  `CapabilityConsentStorage.db`): використання камери, мікрофона, розташування та інших можливостей,
+  запити й параметри конфіденційності
+- [Діагностичні дані](../artifacts/event-transcript.md) (`EventTranscript.db`): події, які Windows
+  зберегла для засобу перегляду діагностичних даних
 - сповіщення Windows (`wpndatabase.db`): спливаючі сповіщення, плитки, індикатори та необроблені
   сповіщення з їхнім текстом, програми, зареєстровані для сповіщень, канали push-сповіщень і відновлені
   видалені сповіщення
@@ -398,6 +403,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
+│   │   ├── CapabilityAccess.csv
+│   │   ├── CapabilityAccess-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -439,6 +446,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── ShellHistory.csv
 │   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── EventTranscript.csv
+│       ├── EventTranscript-logs.txt
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
@@ -468,11 +477,11 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `NetworkActivity` | Завдання BITS (завантаження й вивантаження в черзі); кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); журнали брандмауера Windows (дозволені підключення та відкинуті пакети); запити IIS і, з `--sigma`, сповіщення Sigma для них; мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM; журнали доступу Apache, Nginx і Tomcat з їхніми сповіщеннями Sigma |
 | `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену; облікові записи, комп'ютери та групи Active Directory з `ntds.dit` |
 | `Persistence` | Результати Persistence Hunter, конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache, файли запланованих завдань (`Windows\System32\Tasks` і `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Сумісність програм, BAM і DAM, журнали використання .NET CLR, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
+| `ProcessExecution` | Сумісність програм, BAM і DAM, Capability Access Manager (використання камери, мікрофона та розташування), журнали використання .NET CLR, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
 | `Registry` | Загальні ключі та значення кущів, включно з відновленими записами |
 | `SecurityProducts` | Історія виявлень Defender; метадані карантину Defender і необов'язково вилучений вміст; параметри безпеки (Defender, UAC, захист облікових даних, RDP, брандмауер, журналювання) |
 | `ShellHistory` | Історія команд PowerShell PSReadLine; час зміни файлу є метаданими, часів виконання команд немає; історії оболонок Unix (Git Bash і WSL) та інтерактивних консолей Python і Node.js |
-| `SystemInformation` | Імена, версія Windows, часовий пояс, останнє завершення роботи, профілі, SID і політика аудиту; енергоспоживання/ємність SRUM, карти ідентичностей і невідомі провайдери |
+| `SystemInformation` | Імена, версія Windows, часовий пояс, останнє завершення роботи, профілі, SID і політика аудиту; діагностичні дані (`EventTranscript.db`); енергоспоживання/ємність SRUM, карти ідентичностей і невідомі провайдери |
 
 Категорії допомагають упорядкувати розслідування; вони не є доказом певної активності. Наприклад,
 записи Amcache і ShimCache самі по собі не встановлюють факту виконання. SRUM записує використання ресурсів;
@@ -502,7 +511,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` і `Notifications.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` і `EventTranscript.csv`. Таблиці, отримані з реєстру, мають префікс `Registry-`, зокрема
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` і `Registry-SystemInfo.csv`.
 Загальні ключі та значення кущів містяться в `Registry-Dump.csv`. Таблиці Amcache:
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`

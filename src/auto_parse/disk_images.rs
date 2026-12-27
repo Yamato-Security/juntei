@@ -1261,6 +1261,9 @@ pub(super) mod tests {
             "History",
             "WebCacheV01.dat",
             "ActivitiesCache.db",
+            "CapabilityAccessManager.db",
+            "CapabilityConsentStorage.db",
+            "EventTranscript.db",
             "wpndatabase.db",
             "Notes.lnk",
             "5f7b5f1e01b83767.automaticDestinations-ms",
@@ -1394,6 +1397,26 @@ pub(super) mod tests {
             let name = format!("ActivitiesCache.db-{suffix}");
             assert!(is_companion(&name, &copied));
             assert!(!is_companion(&name, &HashSet::new()));
+        }
+    }
+
+    #[test]
+    fn capability_access_and_event_transcript_companions_require_their_database() {
+        let copied = HashSet::from([
+            "capabilityaccessmanager.db".to_string(),
+            "capabilityconsentstorage.db".to_string(),
+            "eventtranscript.db".to_string(),
+        ]);
+        for name in [
+            "CapabilityAccessManager.db-wal",
+            "CapabilityAccessManager.db-shm",
+            "CapabilityConsentStorage.db-wal",
+            "CapabilityConsentStorage.db-shm",
+            "EventTranscript.db-wal",
+            "EventTranscript.db-shm",
+        ] {
+            assert!(is_companion(name, &copied), "{name}");
+            assert!(!is_companion(name, &HashSet::new()), "{name}");
         }
     }
 

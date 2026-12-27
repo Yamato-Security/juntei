@@ -253,6 +253,48 @@ Log များက ထိန်းသိမ်းထားသော row ဗာ�
 ဖြစ်ပါသည်။ Synthetic database တွင် ဖျက်ထားသော activity နှင့် upload လုပ်ပြီးသော operation တို့သည် Juntei
 ပြန်လည်ရယူသော row နှစ်ခု ဖြစ်ပါသည်။
 
+## Capability Access Manager { #capability-access-manager }
+
+`parse-sqlite capability-access` သည် `CapabilityAccessManager.db` နှင့်
+`CapabilityConsentStorage.db` ကို [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ၏
+SQLite reader ဖြင့် `-wal` ဖိုင်များကို အသုံးချကာ ဖတ်ပါသည်။ Commit လုပ်ခွင့်ပြုသော license ဖြင့် အများသုံး database
+တစ်ခုမျှ မတွေ့သောကြောင့် row များ၏ အဓိပ္ပာယ်ကို Windows 11 lab VM (build 26300) ပေါ်တွင် စစ်ဆေးခဲ့ပါသည်- script များက
+အချိန်များကို မှတ်တမ်းတင်နေစဉ် PowerShell နှင့် test program တစ်ခုက တည်နေရာကို အသုံးပြုသူအဖြစ်နှင့် SYSTEM အဖြစ်
+အသုံးပြုခဲ့ပါသည်။ အသုံးပြုမှုတစ်ခုစီသည် ရပ်တန့်သည့်အခါ row တစ်ခု ရရှိခဲ့ပြီး ၎င်း၏ စတင်ချိန်နှင့် ရပ်တန့်ချိန်တို့သည်
+မှတ်တမ်းတင်ထားသော အချိန်များနှင့် 0.05 စက္ကန့်အတွင်း ကိုက်ညီခဲ့ပါသည်။ `FileID` string များသည် `0000` နောက်တွင် program
+ဖိုင်များ၏ SHA-1 (`sha1sum` ဖြင့် စစ်ဆေးထားသည်) ဆက်ပါသော string များ ဖြစ်ပြီး setting 14 ခုသည် registry ၏ `ConsentStore` key များ၏
+`Value` (1 `Allow`၊ 2 `Deny`၊ 3 `Prompt`) နှင့် ကိုက်ညီခဲ့ပါသည်။
+
+- Database တစ်ခုစီ၏ မိတ္တူကို ၎င်း၏ `-wal` ဖိုင်နှင့်အတူ ဖတ်သော Python ၏ `sqlite3` library နှင့် lookup များ၊
+  အချိန်များ၊ SHA-1 နှင့် setting အမည်များကို သီးခြား decode လုပ်ပြီး နှိုင်းယှဉ်ရာ test database များ၏ live record
+  44 ခု၏ value 434 ခု အားလုံး ကိုက်ညီခဲ့ပြီး စမ်းသပ်နေစဉ် ယူထားသော VM ၏ ကိုယ်ပိုင် database မိတ္တူ လေးခု (တစ်ခုလျှင်
+  record 89 ခုအထိ) ၏ value တိုင်းလည်း ကိုက်ညီခဲ့ပါသည်။
+- `-wal` ဖိုင်တစ်ခုစီ၏ commit လုပ်ထားသော state တိုင်းကို `sqlite3` ဖြင့် ဖတ်ခဲ့ပါသည်- Juntei က `-wal` frame များမှ
+  ပြန်လည်ရယူသော ဖျက်ထားသည့် row များသည် ယခင် state တစ်ခုတွင် ရှိပြီး နောက်ဆုံး state တွင် မရှိပါ။ Commit
+  မလုပ်ထားသော row သည် မည်သည့် state တွင်မျှ မရှိပါ။
+- dissect.target ၏ `cam` plugin test နှင့် ၎င်း၏ test database (local တွင်သာ အသုံးပြုပြီး commit မလုပ်ထားပါ)- Edge
+  microphone အသုံးပြုမှု၊ Sound Recorder အသုံးပြုမှုနှင့် identity row တို့ တူညီပြီး ၎င်း၏ live row သုံးခု၏ value 38
+  ခု အားလုံး ကိုက်ညီခဲ့ပါသည်။
+
+## Diagnostic ဒေတာ { #diagnostic-data }
+
+`parse-sqlite event-transcript` သည် `EventTranscript.db` ကို တူညီသော SQLite reader ဖြင့် ဖတ်ပါသည်။ ၎င်းကို
+Plaso ၏ အများသုံး database (Windows 10၊ event 2,526 ခု)၊ Windows 11 lab VM ၏ database (event 22 ခု၊ ၎င်း၏ `-wal`
+ဖိုင်နှင့်အတူ) နှင့် synthetic database များပေါ်တွင် နှိုင်းယှဉ်ခဲ့ပါသည်:
+
+- Plaso ၏ test နှင့်- event 2,526 ခုနှင့် ပထမ event ၏ အမည်၊ hash၊ အချိန်၊ keyword များ၊ logging binary များ၊
+  producer၊ provider group၊ payload အရွယ်အစား၊ iKey နှင့် version တို့ ကိုက်ညီခဲ့ပါသည်။
+- Database တစ်ခုစီ၏ မိတ္တူကို ၎င်း၏ `-wal` ဖိုင်နှင့်အတူ ဖတ်သော Python ၏ `sqlite3` library နှင့် အချိန်များ၊
+  lookup များ၊ tag များနှင့် payload များကို သီးခြား decode လုပ်ပြီး နှိုင်းယှဉ်ရာ test database များ၏ live event
+  2,543 ခု၏ value 50,860 ခု အားလုံးနှင့် VM ၏ event 22 ခု၏ value 440 ခု အားလုံး ကိုက်ညီခဲ့ပါသည်။
+- Synthetic database ၏ `-wal` ဖိုင်ရှိ commit လုပ်ထားသော state တိုင်းကို `sqlite3` ဖြင့် ဖတ်ခဲ့ပါသည်- Juntei က
+  `-wal` frame တစ်ခုမှ ပြန်လည်ရယူသော ဖျက်ထားသည့် event သည် ယခင် state တစ်ခုတွင် ရှိပြီး နောက်ဆုံး state တွင်
+  မရှိပါ။ Commit မလုပ်ထားသော event သည် မည်သည့် state တွင်မျှ မရှိပါ။
+
+Plaso ၏ database တွင် event တိုင်း၏ `timestamp` သည် ၎င်း၏ payload ၏ `time` ဖြစ်ပါသည်။ Lab VM ပေါ်တွင် event
+အချိန်များသည် system နာရီထက် 4 ရက် 10 နာရီ နောက်ကျနေခဲ့ပြီး event တိုင်းအတွက် ပမာဏ တူညီခဲ့ပါသည်။
+`AppInteractivitySummary` payload တစ်ခု၏ `AggregationStartTime` က system နာရီကို ပြခဲ့ပါသည်။
+
 ## Windows အသိပေးချက်များ { #windows-notifications }
 
 `parse-sqlite notifications` သည် `wpndatabase.db` ကို

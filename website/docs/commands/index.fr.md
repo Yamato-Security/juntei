@@ -116,6 +116,8 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (avec son fichier `-wal`) | [Chronologie Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite notifications` | `wpndatabase.db` (avec son fichier `-wal`) | [Notifications Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navigateurs web](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (avec leurs fichiers `-wal`) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (avec son fichier `-wal`) | [Données de diagnostic](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 et versions ultérieures) | [Index de Windows Search](../artifacts/windows-search.md) |
 
 ## Types de sources et changements de format { #source-types-and-format-changes }

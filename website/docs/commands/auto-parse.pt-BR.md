@@ -162,7 +162,7 @@ A configuração de fuso horário dos sistemas coletados está disponível nos r
 
 ## Analisadores que ele executa { #parsers-it-runs }
 
-[**281 artefatos individuais em 68 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**286 artefatos individuais em 70 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 A falha de um analisador não interrompe os outros. O `auto-parse` executa estas tarefas para cada computador
 descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise manual, como
@@ -187,6 +187,11 @@ descoberto. As tarefas usam os mesmos comandos agrupados por origem da análise 
 - Contas do Active Directory no `ntds.dit` de um controlador de domínio: usuários, computadores, grupos,
   contas de serviço gerenciadas e contas de confiança, com seus flags, delegação, horários e associações a grupos
 - Linha do tempo do Windows (`ActivitiesCache.db`): atividades, uploads pendentes e linhas excluídas recuperadas
+- [Capability Access Manager](../artifacts/capability-access.md) (`CapabilityAccessManager.db`,
+  `CapabilityConsentStorage.db`): usos da câmera, do microfone, da localização e de outras funcionalidades,
+  solicitações e configurações de privacidade
+- [Dados de diagnóstico](../artifacts/event-transcript.md) (`EventTranscript.db`): os eventos que o Windows
+  guardou para o Visualizador de Dados de Diagnóstico
 - Notificações do Windows (`wpndatabase.db`): toasts, blocos, selos e notificações brutas com seu texto, os
   aplicativos registrados para notificações, os canais push e as notificações excluídas recuperadas
 - Histórico, downloads, cookies e histórico de formulários de navegadores web (navegadores baseados no Chromium e no Firefox)
@@ -398,6 +403,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
+│   │   ├── CapabilityAccess.csv
+│   │   ├── CapabilityAccess-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -439,6 +446,8 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 │   │   ├── ShellHistory.csv
 │   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── EventTranscript.csv
+│       ├── EventTranscript-logs.txt
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
@@ -468,11 +477,11 @@ O CSV mantém tabelas separadas porque cada artefato tem colunas diferentes:
 | `NetworkActivity` | Trabalhos do BITS (downloads e uploads na fila); cache de URLs da CryptoAPI (downloads do `certutil -urlcache`, CRLs e respostas OCSP); logs do Firewall do Windows (conexões permitidas e pacotes descartados); solicitações do IIS e, com `--sigma`, seus alertas Sigma; perfis de rede, interfaces, compartilhamentos, proxies de porta e rotas; conexões, tráfego e notificações push do SRUM; logs de acesso do Apache, do Nginx e do Tomcat com seus alertas Sigma |
 | `LateralMovement` | Conexões de saída dos usuários por Área de Trabalho Remota, PuTTY e WinSCP, unidades mapeadas e compartilhamentos; logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect; caches de bitmaps do RDP (os blocos das telas remotas); Registro de acesso do usuário (os clientes das funções de um servidor); Política de Grupo do `ntds.dit` e do SYSVOL de um controlador de domínio; contas, computadores e grupos do Active Directory do `ntds.dit` |
 | `Persistence` | Constatações do Persistence Hunter, configuração de inicialização (BCD), inicializações automáticas do Registro, serviços, TaskCache, arquivos de tarefas agendadas (`Windows\System32\Tasks` e `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, logs de uso do CLR do .NET, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
+| `ProcessExecution` | Compatibilidade de aplicativos, BAM e DAM, Capability Access Manager (usos da câmera, do microfone e da localização), logs de uso do CLR do .NET, FeatureUsage e itens fixados, MuiCache, Prefetch, linha do tempo do Prefetch, atividade de aplicativos/CPU do SRUM, UserAssist, Linha do tempo do Windows (`ActivitiesCache.db`) |
 | `Registry` | Chaves e valores gerais dos hives, incluindo registros recuperados |
 | `SecurityProducts` | Histórico de detecções do Defender; metadados da quarentena do Defender e conteúdo extraído opcional; configurações de segurança (Defender, UAC, proteção de credenciais, RDP, firewall, registro em log) |
 | `ShellHistory` | Histórico de comandos do PowerShell PSReadLine; o horário de modificação do arquivo é metadado, sem horários de execução dos comandos; os históricos dos shells Unix (Git Bash e WSL) e dos prompts do Python e do Node.js |
-| `SystemInformation` | Nomes, versão do Windows, fuso horário, último desligamento, perfis, SIDs e política de auditoria; energia/capacidade, mapas de identidade e provedores desconhecidos do SRUM |
+| `SystemInformation` | Nomes, versão do Windows, fuso horário, último desligamento, perfis, SIDs e política de auditoria; dados de diagnóstico (`EventTranscript.db`); energia/capacidade, mapas de identidade e provedores desconhecidos do SRUM |
 
 As categorias ajudam a organizar as investigações; não são prova de uma atividade específica. Por exemplo,
 entradas do Amcache e do ShimCache, por si sós, não estabelecem execução. O SRUM registra o uso de recursos;
@@ -502,7 +511,7 @@ Os nomes de arquivo CSV padrão são `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` e `Notifications.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv` e `EventTranscript.csv`. As tabelas derivadas do Registro usam o prefixo `Registry-`, incluindo
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` e `Registry-SystemInfo.csv`.
 As chaves e valores gerais dos hives ficam em `Registry-Dump.csv`. As tabelas do Amcache são
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`

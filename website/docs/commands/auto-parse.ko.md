@@ -154,7 +154,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
-[**68개 범주에 속하는 아티팩트 281종**](../overview/supported-evidence.md#individual-artifacts)
+[**70개 범주에 속하는 아티팩트 286종**](../overview/supported-evidence.md#individual-artifacts)
 
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
@@ -177,6 +177,10 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 도메인 컨트롤러 `ntds.dit`의 그룹 정책 분석(SYSVOL 및 수집된 모든 컴퓨터와 함께)
 - 도메인 컨트롤러 `ntds.dit`의 Active Directory 계정: 사용자, 컴퓨터, 그룹, 관리 서비스 계정, 트러스트 계정과 그 플래그, 위임, 시간, 그룹 구성원 자격
 - Windows 타임라인(`ActivitiesCache.db`): 활동, 업로드 대기 중인 작업 및 복구된 삭제 행
+- [Capability Access Manager](../artifacts/capability-access.md)(`CapabilityAccessManager.db`,
+  `CapabilityConsentStorage.db`): 카메라, 마이크, 위치 및 기타 기능의 사용, 프롬프트 및 개인 정보 설정
+- [진단 데이터](../artifacts/event-transcript.md)(`EventTranscript.db`): Windows가 진단 데이터 뷰어를 위해
+  보관한 이벤트
 - Windows 알림(`wpndatabase.db`): 토스트, 타일, 배지, 원시 알림과 그 텍스트, 알림을 받도록 등록된 앱, 푸시 채널 및
   복구된 삭제 알림
 - 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록(Chromium 및 Firefox 기반 브라우저)
@@ -382,6 +386,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
+│   │   ├── CapabilityAccess.csv
+│   │   ├── CapabilityAccess-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -423,6 +429,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── ShellHistory.csv
 │   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── EventTranscript.csv
+│       ├── EventTranscript-logs.txt
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
@@ -452,11 +460,11 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `NetworkActivity` | BITS 작업(대기열에 있는 다운로드 및 업로드). CryptoAPI의 URL 캐시(`certutil -urlcache` 다운로드, CRL 및 OCSP 응답). Windows 방화벽 로그(허용된 연결과 드롭된 패킷). IIS 요청 및 `--sigma` 지정 시 해당 Sigma 경보. 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로. SRUM 연결, 트래픽 및 푸시 알림. Apache, Nginx 및 Tomcat 액세스 로그와 그 Sigma 경보 |
 | `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트). 도메인 컨트롤러의 `ntds.dit`와 SYSVOL에서 가져온 그룹 정책. `ntds.dit`에서 가져온 Active Directory 계정, 컴퓨터, 그룹 |
 | `Persistence` | Persistence Hunter 탐지 결과, 부팅 구성(BCD), 레지스트리 자동 실행, 서비스, TaskCache, 예약된 작업 파일(`Windows\System32\Tasks` 및 `Windows\Tasks\*.job`) |
-| `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, .NET CLR 사용 로그, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
+| `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, Capability Access Manager(카메라, 마이크 및 위치 사용), .NET CLR 사용 로그, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
 | `Registry` | 복구된 레코드를 포함한 일반 하이브 키와 값 |
 | `SecurityProducts` | Defender 탐지 기록. Defender 격리 메타데이터 및 선택적으로 추출된 콘텐츠. 보안 설정(Defender, UAC, 자격 증명 보호, RDP, 방화벽, 로깅) |
 | `ShellHistory` | PowerShell PSReadLine 명령 기록. 파일 수정 시각은 메타데이터이며 명령 실행 시각은 없음. Unix 셸(Git Bash 및 WSL)과 Python 및 Node.js 프롬프트의 기록 |
-| `SystemInformation` | 이름, Windows 버전, 표준 시간대, 마지막 종료, 프로필, SID 및 감사 정책. SRUM 에너지/용량, ID 맵 및 알 수 없는 공급자 |
+| `SystemInformation` | 이름, Windows 버전, 표준 시간대, 마지막 종료, 프로필, SID 및 감사 정책. 진단 데이터(`EventTranscript.db`). SRUM 에너지/용량, ID 맵 및 알 수 없는 공급자 |
 
 범주는 조사를 정리하는 데 도움을 주지만, 특정 활동의 증거는 아닙니다. 예를 들어 Amcache와 ShimCache 항목만으로는
 실행이 입증되지 않습니다. SRUM은 리소스 사용량을 기록합니다. 프로그램이 실행되었다는 결론을 내리기 전에
@@ -486,7 +494,7 @@ Jump Lists는 각각 접두사가 붙은 테이블 옆에 하나의 공유 로�
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`입니다. 레지스트리에서 파생된 테이블은 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`,
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`, `CapabilityAccess.csv`, `EventTranscript.csv`입니다. 레지스트리에서 파생된 테이블은 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`,
 `Registry-BAM.csv`, `Registry-SystemInfo.csv`를 포함하여 `Registry-` 접두사를 사용합니다. 일반 하이브 키와 값은
 `Registry-Dump.csv`에 있습니다. Amcache 테이블은 `FileExistence/Registry-Amcache-Devices.csv`,
 `Registry-Amcache-Files.csv`, `Registry-Amcache-Summary.csv`입니다. Jump Lists는

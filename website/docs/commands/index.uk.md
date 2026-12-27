@@ -116,6 +116,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (разом із файлом `-wal`) | [Часова шкала Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite notifications` | `wpndatabase.db` (разом із файлом `-wal`) | [Сповіщення Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Веб-браузери](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (разом із їхніми файлами `-wal`) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (разом із файлом `-wal`) | [Діагностичні дані](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 і новіші) | [Індекс Windows Search](../artifacts/windows-search.md) |
 
 ## Типи джерел і зміни форматів { #source-types-and-format-changes }

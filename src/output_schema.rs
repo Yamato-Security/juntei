@@ -247,12 +247,15 @@ fn source_keys(label: &str) -> bool {
             | "HandlerSettings"
             | "HandlerAssets"
             | "TransientTable"
+            // A JSON payload kept as stored (parse-sqlite event-transcript)
+            | "Payload"
     )
 }
 
 /// Rename record fields without interpreting or changing any of their values. Dictionaries
-/// containing registry-value/Zone.Identifier names, and database columns kept as stored
-/// (`OtherColumns`), retain their original keys and spelling.
+/// containing registry-value/Zone.Identifier names, database columns kept as stored
+/// (`OtherColumns`) and JSON payloads kept as stored (`Payload`) retain their original keys and
+/// spelling.
 pub fn normalize(value: &mut Value) -> io::Result<()> {
     match value {
         Value::Array(values) => values.iter_mut().try_for_each(normalize),
@@ -348,7 +351,7 @@ mod tests {
             "zone_identifier":{"HostUrl":"https://example.test"},
             "registry_values":[{"name":"some_name","raw_data_hex":"00"}],
             "unknown_flags":["SOME_FLAG"],"data_raw":{"some_key":"00"},
-            "OtherColumns":{"DdsDeviceId":"x"}});
+            "OtherColumns":{"DdsDeviceId":"x"},"Payload":{"iKey":"o:1","ext":{"utc":{"seq":1}}}});
         normalize(&mut v).unwrap();
         assert_eq!(v["ProcessID"], 42);
         assert_eq!(v["Details"]["raw_name"], "x");
@@ -359,6 +362,9 @@ mod tests {
         assert_eq!(v["DataRaw"]["some_key"], "00");
         // Database columns kept as stored keep their names
         assert_eq!(v["OtherColumns"]["DdsDeviceId"], "x");
+        // So do JSON payloads
+        assert_eq!(v["Payload"]["iKey"], "o:1");
+        assert_eq!(v["Payload"]["ext"]["utc"]["seq"], 1);
         let mut v = json!({"NotificationData":{"progressValue":"1"},
             "HandlerSettings":{"s:toast":1},"TransientTable":[{"RecurrenceId":"x"}]});
         normalize(&mut v).unwrap();

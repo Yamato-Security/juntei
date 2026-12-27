@@ -80,6 +80,10 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
   Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
   publiknya.
+- Plugin `cam` milik **dissect.target** beserta database ujinya menjadi referensi untuk database Capability
+  Access Manager.
+- Parser EventTranscript milik **Plaso** beserta database ujinya menjadi referensi untuk data diagnostik
+  (`EventTranscript.db`); database uji Plaso disertakan dalam pengujian Juntei.
 - Parser `windows_push_notification` milik **Plaso** dan definisi layanan notifikasi **SQLiteHunter** dari
   Velocidex, bersama artefak `Windows.Forensics.NotificationsDatabase` karya Zane Gittins untuk
   **Velociraptor**, menjadi referensi untuk database notifikasi Windows, dengan dokumentasi Microsoft tentang

@@ -141,6 +141,8 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | RDP 點陣圖快取 | 不產生事件：快取的圖塊沒有時間。其記錄仍保留在剖析後的輸入中。 |
 | Windows 通知 | 每則通知送達的時間與排定的到期時間；應用程式的處理常式建立的時間（應用程式註冊接收通知）與最後變更的時間；推播通道開啟的時間與其到期時間。送達只表示 Windows 收到了該通知，並不表示使用者看過它；到期時間是排定的期限。 |
 | Windows 時間軸 | 活動的開始與結束、服務與記錄裝置最後一次變更它的時間、雲端建立它的時間、其排定的到期時間，以及待上傳作業的建立與到期時間，每一項都標示其意義。同步而來的活動可能來自該帳戶的其他裝置，因此它本身並不能證明這部電腦上曾執行任何東西；到期時間是排定的期限。 |
+| [Capability Access Manager](../artifacts/capability-access.md#timeline-behavior) | 每次使用的開始與結束（`Capability use started (webcam)`、`Capability use stopped (webcam)`），並以程式路徑或套件系列名稱作為路徑。提示、身分識別與設定的資料列仍保留在剖析後的輸入中。使用記錄並不能顯示程式錄下了什麼。 |
+| [診斷資料](../artifacts/event-transcript.md#timeline-behavior) | 每個事件的時間，標示為 `Diagnostic data event (<event name>)`，並以記錄的二進位檔作為路徑；酬載仍保留在剖析後的輸入中。此時間是遙測用戶端的時鐘，可能與系統時鐘不同。 |
 | .NET CLR 使用記錄檔 | 不產生事件：記錄檔中沒有時間。請改用各記錄檔在 `$MFT` 與 USN Journal 中的記錄。其記錄仍保留在剖析後的輸入中。 |
 | PowerShell 歷程記錄 | 不產生事件：歷程記錄的各行沒有時間，而 `FileLastWriteTime` 是檔案的時間，不是命令的時間。其記錄仍保留在剖析後的輸入中。 |
 | 資源回收筒 | 每個項目被移至回收筒的時間，並附上回收筒的使用者、原始路徑，以及已刪除的內容是否已被收集。這不是清空回收筒的時間，也不是項目本身的檔案時間。 |

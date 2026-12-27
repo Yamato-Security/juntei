@@ -93,6 +93,10 @@ embedded in Juntei; consult each project for its license.
   **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
   with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
   public test databases.
+- **dissect.target**'s `cam` plugin and its test database were references for the Capability
+  Access Manager's databases.
+- **Plaso**'s EventTranscript parser and its test database were references for diagnostic data
+  (`EventTranscript.db`); Plaso's test database is in Juntei's tests.
 - **Plaso**'s `windows_push_notification` parser and Velocidex's **SQLiteHunter** notification
   service definition, with Zane Gittins' `Windows.Forensics.NotificationsDatabase` artifact for
   **Velociraptor**, were references for the Windows notification database, with Microsoft's

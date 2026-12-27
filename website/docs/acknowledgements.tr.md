@@ -84,6 +84,10 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- **dissect.target**'ın `cam` eklentisi ve test veritabanı, Yetenek Erişim Yöneticisi'nin (Capability
+  Access Manager) veritabanları için referans olmuştur.
+- **Plaso**'nun EventTranscript ayrıştırıcısı ve test veritabanı, tanılama verileri
+  (`EventTranscript.db`) için referans olmuştur; Plaso'nun test veritabanı Juntei'nin testlerinde yer alır.
 - **Plaso**'nun `windows_push_notification` ayrıştırıcısı, Velocidex'in **SQLiteHunter** bildirim
   hizmeti tanımı ve Zane Gittins'in **Velociraptor** için yazdığı
   `Windows.Forensics.NotificationsDatabase` artefaktı, Microsoft'un toast, kutucuk ve rozet

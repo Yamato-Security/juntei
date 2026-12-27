@@ -78,6 +78,10 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
   โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
   ให้ฐานข้อมูลทดสอบสาธารณะของตน
+- ปลั๊กอิน `cam` ของ **dissect.target** และฐานข้อมูลทดสอบของปลั๊กอินนั้นเป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลของ
+  Capability Access Manager
+- พาร์เซอร์ EventTranscript ของ **Plaso** และฐานข้อมูลทดสอบของพาร์เซอร์นั้นเป็นข้อมูลอ้างอิงสำหรับข้อมูลการวินิจฉัย
+  (`EventTranscript.db`) และฐานข้อมูลทดสอบของ Plaso อยู่ในการทดสอบของ Juntei
 - พาร์เซอร์ `windows_push_notification` ของ **Plaso** และนิยามบริการการแจ้งเตือนของ **SQLiteHunter** ของ Velocidex
   ร่วมกับอาร์ติแฟกต์ `Windows.Forensics.NotificationsDatabase` สำหรับ **Velociraptor** ของ Zane Gittins
   เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลการแจ้งเตือนของ Windows ร่วมกับเอกสารของ Microsoft ที่อธิบายสคีมาของโทสต์

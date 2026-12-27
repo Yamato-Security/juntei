@@ -120,6 +120,8 @@ ferramentas. Consulte [Reprodução de logs do ESE](ese-recover.md).
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (com seu arquivo `-wal`) | [Linha do tempo do Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite notifications` | `wpndatabase.db` (com seu arquivo `-wal`) | [Notificações do Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navegadores web](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (com seus arquivos `-wal`) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (com seu arquivo `-wal`) | [Dados de diagnóstico](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 e posteriores) | [Índice do Windows Search](../artifacts/windows-search.md) |
 
 ## Tipos de fonte e mudanças de formato { #source-types-and-format-changes }

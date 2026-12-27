@@ -116,6 +116,8 @@ yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (`-wal` dosyasıyla birlikte) | [Windows Zaman Çizelgesi](../artifacts/activities-cache.md) |
 | `parse-sqlite notifications` | `wpndatabase.db` (`-wal` dosyasıyla birlikte) | [Windows Bildirimleri](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web Tarayıcıları](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (`-wal` dosyalarıyla birlikte) | [Yetenek Erişim Yöneticisi](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (`-wal` dosyasıyla birlikte) | [Tanılama Verileri](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 ve sonrası) | [Windows Search Dizini](../artifacts/windows-search.md) |
 
 ## Kaynak türleri ve biçim değişiklikleri { #source-types-and-format-changes }

@@ -1,6 +1,6 @@
 # Посібник з артефактів { #artifact-guide }
 
-[**281 окремий артефакт у 68 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**286 окремих артефактів у 70 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows зберігає сліди, що перетинаються, у файловій системі, реєстрі, базах даних сумісності,
 історії інтерфейсу користувача, обліку ресурсів і засобах захисту. Juntei розбирає ці джерела,
@@ -28,6 +28,8 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Що відкривав користувач? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Часова шкала Windows](activities-cache.md), SRUM, Prefetch |
 | Що набрали в Блокноті й так і не зберегли, і які файли були в ньому відкриті? | [Вкладки Блокнота](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` і журнал USN |
 | Які програми й файли відкривав користувач і як довго використовувалися програми? | [Часова шкала Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| Які програми використовували камеру, мікрофон або розташування і коли? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), події створення процесів |
+| Що діагностичні дані Windows записали про використані програми, пристрої та сторінки? | [Діагностичні дані](event-transcript.md) | [Веб-браузери](browser.md), [Часова шкала Windows](activities-cache.md), [SRUM](srum.md), журнали подій |
 | Чи передавала програма великий обсяг даних? | [SRUM](srum.md) | Телеметрія брандмауера, проксі, DNS, пакетів або EDR |
 | Які вебсайти відвідував користувач і що він завантажував? | [Веб-браузери](browser.md), [Internet Explorer і застарілий Edge](webcache.md) | Журнали проксі та DNS, `$MFT` і журнал USN, Defender, SRUM |
 | Які підключення брандмауер дозволив або заблокував, з яких адрес і на які порти? | [Журнали брандмауера Windows](firewall.md) | Події Security 5156 і 5157, [SRUM](srum.md), [Мережі](networks.md), журнали проксі, DNS і віддалених комп'ютерів |

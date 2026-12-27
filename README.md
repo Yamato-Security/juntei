@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **281 individual Windows forensic artifacts in 68 families**.
+Juntei supports **286 individual Windows forensic artifacts in 70 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -100,6 +100,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[FeatureUsage and pins](https://yamato-security.github.io/juntei/artifacts/featureusage/)** (`NTUSER.DAT`) — How often a user switched to, launched, or clicked each application; recent apps and their files; taskbar pins and the Start menu's programs. | Registry | 4 |
 | **[MuiCache](https://yamato-security.github.io/juntei/artifacts/muicache/)** (`UsrClass.dat`) — Program paths, descriptions and companies cached in a user's shell profile. | Registry | 1 |
 | **[Windows Timeline](https://yamato-security.github.io/juntei/artifacts/activities-cache/)** (`ActivitiesCache.db`) — Each account's activity history: applications and files opened, how long applications were in use, copies and pastes and synchronized clipboard text, with pending uploads and recovered deleted activities, read with the `-wal` file. A synchronized activity can come from another device. | SQLite | 3 |
+| **[Capability Access Manager](https://yamato-security.github.io/juntei/artifacts/capability-access/)** (`CapabilityAccessManager.db`, `CapabilityConsentStorage.db`) — When each app or program used the camera, microphone, location or another capability, with start and stop times and the user's SID; apps that asked while access was off; the privacy settings. Deleted rows are recovered, and the `-wal` files are read. | SQLite | 4 |
 
 ### File System and File Existence
 
@@ -186,6 +187,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[Audit policy](https://yamato-security.github.io/juntei/artifacts/auditpol/)** (`SECURITY` `PolAdtEv`) — Which security events the system was set to log, per subcategory, and so which missing events say nothing. | Registry | 1 |
 | **[Group Policy files](https://yamato-security.github.io/juntei/artifacts/group-policy/#files)** — Local policies, cached templates, registry settings, security templates, preferences and script registrations. | File | 8 |
 | **[Group Policy registry state](https://yamato-security.github.io/juntei/artifacts/group-policy/#registry)** — Machine and user links, policy lists, history, domain controllers and processing times. | Registry | 10 |
+| **[Diagnostic data](https://yamato-security.github.io/juntei/artifacts/event-transcript/)** (`EventTranscript.db`) — The diagnostic data events Windows kept for Diagnostic Data Viewer: each event's time, name, logging program, user SID, privacy tags and JSON payload (app launches and use, devices, software inventory, browsing), with deleted events recovered, read with the `-wal` file. It exists only while the viewer is on. | SQLite | 1 |
 
 ### Shell History
 

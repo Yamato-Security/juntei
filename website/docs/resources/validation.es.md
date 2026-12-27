@@ -260,6 +260,51 @@ También se leyó con `sqlite3` cada estado confirmado de los archivos `-wal` de
 filas que conservan los WAL son estados anteriores de actividades que siguen en la tabla. En la base de datos
 sintética, la actividad eliminada y la operación subida son las dos filas que recupera Juntei.
 
+## Capability Access Manager { #capability-access-manager }
+
+`parse-sqlite capability-access` lee `CapabilityAccessManager.db` y `CapabilityConsentStorage.db` con el lector de
+SQLite de [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) y aplica los archivos `-wal`.
+No se encontró ninguna base de datos pública con una licencia que permita incluirla en el repositorio, así que el
+significado de las filas se comprobó en una máquina virtual de laboratorio con Windows 11 (compilación 26300):
+PowerShell y un programa de prueba usaron la ubicación, como usuario y como SYSTEM, mientras unos scripts anotaban
+las horas. Cada uso generó una fila al terminar, con horas de inicio y de fin a menos de 0,05 segundos de las
+anotadas; las cadenas `FileID` son `0000` seguido del SHA-1 de los archivos de programa (comprobado con `sha1sum`);
+las 14 configuraciones coinciden con el `Value` de las claves `ConsentStore` del Registro (1 `Allow`, 2 `Deny`,
+3 `Prompt`).
+
+- La biblioteca `sqlite3` de Python, leyendo una copia de cada base de datos con su archivo `-wal`, con las tablas
+  de consulta, las horas, el SHA-1 y los nombres de las configuraciones decodificados por separado: coincidieron
+  los 434 valores de los 44 registros actuales de las bases de datos de prueba, y también todos los valores de
+  cuatro copias de las propias bases de datos de la máquina virtual tomadas durante la prueba (hasta 89 registros
+  cada una).
+- Se leyó con `sqlite3` cada estado confirmado de cada archivo `-wal`: las filas eliminadas que Juntei recupera de
+  los frames del `-wal` están en un estado anterior y no en el último, y la fila sin confirmar no está en ninguno.
+- La prueba del plugin `cam` de dissect.target y su base de datos de prueba (usada localmente, no incluida en el
+  repositorio): el mismo uso del micrófono por Edge, el mismo uso de Grabadora de sonido y la misma fila de
+  identidad, y los 38 valores de sus tres filas actuales.
+
+## Datos de diagnóstico { #diagnostic-data }
+
+`parse-sqlite event-transcript` lee `EventTranscript.db` con el mismo lector de SQLite. Se comparó con la base de
+datos pública de Plaso (Windows 10, 2526 eventos), con la base de datos de una máquina virtual de laboratorio con
+Windows 11 (22 eventos, con su archivo `-wal`) y con bases de datos sintéticas:
+
+- con la prueba de Plaso: 2526 eventos, y el nombre, el hash, la hora, las palabras clave, los binarios que lo
+  registraron, el productor, el grupo de proveedores, el tamaño de la carga útil, la iKey y la versión del primer
+  evento;
+- con la biblioteca `sqlite3` de Python leyendo una copia de cada base de datos con su archivo `-wal`, con las
+  horas, las tablas de consulta, las etiquetas y las cargas útiles decodificadas por separado: coincidieron los
+  50 860 valores de los 2543 eventos actuales de las bases de datos de prueba, y los 440 valores de los 22 eventos
+  de la máquina virtual;
+- se leyó con `sqlite3` cada estado confirmado del archivo `-wal` de la base de datos sintética: el evento eliminado
+  que Juntei recupera de un frame del `-wal` está en un estado anterior y no en el último, y el evento sin confirmar
+  no está en ninguno.
+
+En la base de datos de Plaso, el `timestamp` de cada evento es el `time` de su carga útil. En la máquina virtual de
+laboratorio, las horas de los eventos iban 4 días y 10 horas por detrás del reloj del sistema, con la misma
+diferencia en todos los eventos; el `AggregationStartTime` de la carga útil de un evento `AppInteractivitySummary`
+mostraba el reloj del sistema.
+
 ## Notificaciones de Windows { #windows-notifications }
 
 `parse-sqlite notifications` lee `wpndatabase.db` con el lector SQLite de

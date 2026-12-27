@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**68 分類、計 281 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**70 分類、計 286 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイスの履歴、リソース使用量の記録、セキュリティ製品に、互いに重なり合う痕跡を残します。Juntei はこれらのソースを解析しますが、それぞれのソースが何を意味するかは調査者が解釈する必要があります。
 
@@ -26,6 +26,8 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | ユーザーは何を開きましたか? | [Jump Lists](jump-lists.md)、[LNK](lnk.md)、[RecentDocs](recentdocs.md) | [Windows タイムライン](activities-cache.md)、SRUM、Prefetch |
 | メモ帳で入力され、保存されなかったテキストは何ですか? メモ帳ではどのファイルが開かれていましたか? | [メモ帳のタブ](notepad-tabs.md) | [Jump Lists](jump-lists.md)、[LNK](lnk.md)、[RecentDocs](recentdocs.md)、`$MFT` と USN ジャーナル |
 | ユーザーはどのプログラムとファイルを開き、プログラムをどのくらいの時間使用しましたか? | [Windows タイムライン](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
+| どのプログラムがいつカメラ、マイク、位置情報を使用しましたか? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md)、[Amcache](amcache.md)、[BAM](bam.md)、プロセス作成イベント |
+| 使用されたアプリ、デバイス、ページについて、Windows の診断データには何が記録されましたか? | [診断データ](event-transcript.md) | [Web ブラウザ](browser.md)、[Windows タイムライン](activities-cache.md)、[SRUM](srum.md)、イベントログ |
 | プログラムが大量のデータを転送しましたか? | [SRUM](srum.md) | ファイアウォール、プロキシ、DNS、パケットまたは EDR テレメトリ |
 | ユーザーはどの Web サイトを閲覧し、何をダウンロードしましたか? | [Web ブラウザ](browser.md)、[Internet Explorer と従来の Edge](webcache.md) | プロキシと DNS のログ、`$MFT` と USN ジャーナル、Defender、SRUM |
 | ファイアウォールは、どのアドレスからどのポートへの接続を許可またはブロックしましたか? | [Windows ファイアウォールのログ](firewall.md) | Security 5156 と 5157 のイベント、[SRUM](srum.md)、[ネットワーク](networks.md)、プロキシと DNS のログ、リモート コンピューターのログ |

@@ -1,6 +1,6 @@
 # คู่มืออาร์ติแฟกต์ { #artifact-guide }
 
-[**อาร์ติแฟกต์ 281 ชนิดใน 68 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 286 ชนิดใน 70 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows เก็บรักษาร่องรอยที่ซ้อนทับกันไว้ในระบบไฟล์ รีจิสทรี ฐานข้อมูลความเข้ากันได้
 ประวัติของส่วนติดต่อผู้ใช้ การบันทึกการใช้ทรัพยากร และผลิตภัณฑ์ความปลอดภัย Juntei วิเคราะห์แหล่งข้อมูลเหล่านี้
@@ -28,6 +28,8 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | ผู้ใช้เปิดอะไรบ้าง | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [ไทม์ไลน์ของ Windows](activities-cache.md), SRUM, Prefetch |
 | มีการพิมพ์อะไรใน Notepad โดยไม่เคยบันทึก และไฟล์ใดเปิดอยู่ใน Notepad | [แท็บของ Notepad](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` และ USN Journal |
 | ผู้ใช้เปิดโปรแกรมและไฟล์ใดบ้าง และใช้งานโปรแกรมเหล่านั้นนานเท่าใด | [ไทม์ไลน์ของ Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| โปรแกรมใดใช้กล้อง ไมโครโฟน หรือตำแหน่งที่ตั้ง และใช้เมื่อใด | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), เหตุการณ์การสร้างโปรเซส |
+| ข้อมูลการวินิจฉัยของ Windows บันทึกอะไรไว้เกี่ยวกับแอป อุปกรณ์ และหน้าเว็บที่ใช้งาน | [ข้อมูลการวินิจฉัย](event-transcript.md) | [เว็บเบราว์เซอร์](browser.md), [ไทม์ไลน์ของ Windows](activities-cache.md), [SRUM](srum.md), event log |
 | โปรแกรมถ่ายโอนข้อมูลปริมาณมากหรือไม่ | [SRUM](srum.md) | telemetry จากไฟร์วอลล์ พร็อกซี DNS แพ็กเก็ต หรือ EDR |
 | ผู้ใช้เข้าชมเว็บไซต์ใดบ้าง และดาวน์โหลดอะไร | [เว็บเบราว์เซอร์](browser.md), [Internet Explorer และ Edge รุ่นเก่า](webcache.md) | บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal, Defender, SRUM |
 | ไฟร์วอลล์อนุญาตหรือบล็อกการเชื่อมต่อใดบ้าง จากที่อยู่ใด และไปยังพอร์ตใด | [บันทึกของไฟร์วอลล์ Windows](firewall.md) | เหตุการณ์ Security 5156 และ 5157, [SRUM](srum.md), [เครือข่าย](networks.md), บันทึกของพร็อกซี DNS และคอมพิวเตอร์ระยะไกล |

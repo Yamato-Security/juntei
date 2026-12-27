@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**281 artefacts répartis en 68 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**286 artefacts répartis en 70 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,
@@ -28,6 +28,8 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Qu'a-t-on saisi dans le Bloc-notes sans jamais l'enregistrer, et quels fichiers y étaient ouverts ? | [Onglets du Bloc-notes](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` et journal USN |
 | Qu'a ouvert un utilisateur ? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Chronologie Windows](activities-cache.md), SRUM, Prefetch |
 | Quels programmes et fichiers un utilisateur a-t-il ouverts, et combien de temps les programmes ont-ils été utilisés ? | [Chronologie Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| Quels programmes ont utilisé la caméra, le microphone ou la localisation, et quand ? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), événements de création de processus |
+| Qu'ont enregistré les données de diagnostic de Windows sur les applications, les appareils et les pages utilisés ? | [Données de diagnostic](event-transcript.md) | [Navigateurs web](browser.md), [Chronologie Windows](activities-cache.md), [SRUM](srum.md), journaux d'événements |
 | Un programme a-t-il transféré une grande quantité de données ? | [SRUM](srum.md) | Télémétrie du pare-feu, du proxy, DNS, des paquets ou de l'EDR |
 | Quels sites web un utilisateur a-t-il visités, et qu'a-t-il téléchargé ? | [Navigateurs web](browser.md), [Internet Explorer et l'ancien Edge](webcache.md) | Journaux du proxy et DNS, `$MFT` et journal USN, Defender, SRUM |
 | Quelles connexions le pare-feu a-t-il autorisées ou bloquées, depuis quelles adresses et vers quels ports ? | [Journaux du Pare-feu Windows](firewall.md) | Événements Security 5156 et 5157, [SRUM](srum.md), [Réseaux](networks.md), journaux du proxy et DNS, journaux des ordinateurs distants |

@@ -194,6 +194,41 @@ ys-browser-parser 的表單歷程測試資料庫。全部 293 筆造訪、21 筆
 沒有任何活動被刪除，Juntei 也未復原任何活動。記錄檔保留的較舊資料列版本，是仍在資料表中之活動的較早
 狀態。在合成資料庫中，已刪除的活動與已上傳的作業，正是 Juntei 復原的兩個資料列。
 
+## Capability Access Manager { #capability-access-manager }
+
+`parse-sqlite capability-access` 以 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 的 SQLite
+讀取器讀取 `CapabilityAccessManager.db` 與 `CapabilityConsentStorage.db`，並套用其 `-wal` 檔案。由於找不到
+授權允許收錄的公開資料庫，資料列的意義是在 Windows 11 實驗室 VM（組建 26300）上確認的：讓 PowerShell 與
+一個測試程式分別以使用者與 SYSTEM 身分使用位置，同時以指令碼記錄時間。每次使用都在結束時產生一個資料列，
+其開始與結束時間與記錄的時間相差不到 0.05 秒；`FileID` 字串是 `0000` 後接程式檔案的 SHA-1（以 `sha1sum`
+確認）；14 項設定與登錄檔 `ConsentStore` 機碼的 `Value` 一致（1 `Allow`、2 `Deny`、3 `Prompt`）。
+
+- 與以 Python 的 `sqlite3` 函式庫讀取各資料庫連同其 `-wal` 檔案之複本、再另行解碼查閱值、時間、SHA-1
+  與設定名稱的結果比較：測試資料庫中 44 筆現存記錄的全部 434 個值皆一致，測試期間取得的四份 VM 本身資料庫
+  複本（每份最多 89 筆記錄）的每一個值亦然。
+- 以 `sqlite3` 讀取了每個 `-wal` 檔案的每一個已認可狀態：Juntei 從 `-wal` 訊框復原的已刪除資料列存在於
+  較早的狀態中、不在最後的狀態中，而未認可的資料列則不在任何狀態中。
+- dissect.target 的 `cam` 外掛程式測試及其測試資料庫（僅在本機使用，未收錄）：同一筆 Edge 麥克風使用、
+  錄音機使用與身分識別資料列，以及其三個現存資料列的全部 38 個值皆一致。
+
+## 診斷資料 { #diagnostic-data }
+
+`parse-sqlite event-transcript` 以同一個 SQLite 讀取器讀取 `EventTranscript.db`。比較的對象是 Plaso 的公開
+資料庫（Windows 10，2,526 個事件）、Windows 11 實驗室 VM 的資料庫（22 個事件，連同其 `-wal` 檔案）以及
+合成資料庫：
+
+- 與 Plaso 的測試比較：2,526 個事件，以及第一個事件的名稱、雜湊、時間、關鍵字、記錄的二進位檔、
+  產生者、提供者群組、酬載大小、iKey 與版本皆相同；
+- 與以 Python 的 `sqlite3` 函式庫讀取各資料庫連同其 `-wal` 檔案之複本、再另行解碼時間、查閱值、標籤與
+  酬載的結果比較：測試資料庫中 2,543 個現存事件的全部 50,860 個值皆一致，VM 的 22 個事件的全部 440 個值
+  亦然；
+- 以 `sqlite3` 讀取了合成資料庫 `-wal` 檔案的每一個已認可狀態：Juntei 從 `-wal` 訊框復原的已刪除事件
+  存在於較早的狀態中、不在最後的狀態中，而未認可的事件則不在任何狀態中。
+
+在 Plaso 的資料庫中，每個事件的 `timestamp` 都等於其酬載的 `time`。在實驗室 VM 上，事件時間比系統時鐘
+落後 4 天又 10 小時，且每個事件落後的量都相同；`AppInteractivitySummary` 酬載的 `AggregationStartTime`
+則顯示系統時鐘的時間。
+
 ## Windows 通知 { #windows-notifications }
 
 `parse-sqlite notifications` 以 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 的 SQLite

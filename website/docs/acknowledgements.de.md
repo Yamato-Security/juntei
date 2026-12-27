@@ -81,6 +81,10 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   und das activitiescache-Plugin von **dissect.target** dienten als Referenzen für die Datenbank der
   Windows-Zeitachse, mit Plaso und dissect.database als unabhängigen Lesarten; das DFIR Artifact Museum stellte
   seine öffentlichen Testdatenbanken bereit.
+- Das `cam`-Plugin von **dissect.target** und seine Testdatenbank dienten als Referenzen für die Datenbanken des
+  Capability Access Managers.
+- Der EventTranscript-Parser von **Plaso** und seine Testdatenbank dienten als Referenzen für die Diagnosedaten
+  (`EventTranscript.db`); die Testdatenbank von Plaso ist in den Tests von Juntei enthalten.
 - Der `windows_push_notification`-Parser von **Plaso** und die Definition des Benachrichtigungsdienstes in
   **SQLiteHunter** von Velocidex dienten zusammen mit Zane Gittins' Artefakt
   `Windows.Forensics.NotificationsDatabase` für **Velociraptor** als Referenzen für die Benachrichtigungsdatenbank

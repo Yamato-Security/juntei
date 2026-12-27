@@ -250,6 +250,48 @@ with `sqlite3`: no activity was deleted in them, and Juntei recovers none. The o
 the logs keep are earlier states of activities still in the table. In the synthetic database, the
 deleted activity and the uploaded operation are the two rows Juntei recovers.
 
+## Capability Access Manager
+
+`parse-sqlite capability-access` reads `CapabilityAccessManager.db` and
+`CapabilityConsentStorage.db` with the SQLite reader of
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), applying the `-wal`
+files. No public database under a license that allows committing it was found, so the meaning of
+the rows was checked on a Windows 11 lab VM (build 26300): the location was used by PowerShell and
+by a test program, as a user and as SYSTEM, while scripts logged the times. Each use got one row
+when it stopped, with start and stop times within 0.05 seconds of the logged ones; the `FileID`
+strings are `0000` followed by the SHA-1 of the program files (checked with `sha1sum`); the 14 settings
+match the `Value` of the registry's `ConsentStore` keys (1 `Allow`, 2 `Deny`, 3 `Prompt`).
+
+- Python's `sqlite3` library, reading a copy of each database with its `-wal` file, and the lookups,
+  times, SHA-1 and setting names decoded separately: all 434 values of the 44 live records of the
+  test databases matched, and so did every value of four copies of the VM's own databases taken
+  during the test (up to 89 records each).
+- Every committed state of each `-wal` file was read with `sqlite3`: the deleted rows Juntei
+  recovers from `-wal` frames are in an earlier state and not in the last one, and the uncommitted
+  row is in none.
+- dissect.target's `cam` plugin test and its test database (used locally, not committed): the same
+  Edge microphone use, Sound Recorder use and identity row, and all 38 values of its three live
+  rows.
+
+## Diagnostic data
+
+`parse-sqlite event-transcript` reads `EventTranscript.db` with the same SQLite reader. It was
+compared on Plaso's public database (Windows 10, 2,526 events), a Windows 11 lab VM's database
+(22 events, with its `-wal` file) and synthetic ones:
+
+- with Plaso's test: 2,526 events, and the first event's name, hash, time, keywords, logging
+  binaries, producer, provider group, payload size, iKey and version;
+- with Python's `sqlite3` library reading a copy of each database with its `-wal` file, and the
+  times, lookups, tags and payloads decoded separately: all 50,860 values of the 2,543 live events
+  of the test databases matched, and all 440 values of the VM's 22 events;
+- every committed state of the synthetic database's `-wal` file was read with `sqlite3`: the
+  deleted event Juntei recovers from a `-wal` frame is in an earlier state and not in the last one,
+  and the uncommitted event is in none.
+
+In Plaso's database every event's `timestamp` is its payload's `time`. On the lab VM, the event
+times were 4 days and 10 hours behind the system clock, by the same amount for every event; an
+`AppInteractivitySummary` payload's `AggregationStartTime` showed the system clock.
+
 ## Windows notifications
 
 `parse-sqlite notifications` reads `wpndatabase.db` with the SQLite reader of

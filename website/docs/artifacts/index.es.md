@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**281 artefactos individuales en 68 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**286 artefactos individuales en 70 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
@@ -28,6 +28,8 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué se escribió en el Bloc de notas sin guardarlo nunca, y qué archivos estaban abiertos en él? | [Pestañas del Bloc de notas](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` y Diario USN |
 | ¿Qué abrió un usuario? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Escala de tiempo de Windows](activities-cache.md), SRUM, Prefetch |
 | ¿Qué programas y archivos abrió un usuario y cuánto tiempo se usaron los programas? | [Escala de tiempo de Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| ¿Qué programas usaron la cámara, el micrófono o la ubicación, y cuándo? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), eventos de creación de procesos |
+| ¿Qué registraron los datos de diagnóstico de Windows sobre las aplicaciones, los dispositivos y las páginas que se usaron? | [Datos de diagnóstico](event-transcript.md) | [Navegadores web](browser.md), [Escala de tiempo de Windows](activities-cache.md), [SRUM](srum.md), registros de eventos |
 | ¿Transfirió un programa una gran cantidad de datos? | [SRUM](srum.md) | Telemetría de cortafuegos, proxy, DNS, paquetes o EDR |
 | ¿Qué sitios web visitó un usuario y qué descargó? | [Navegadores web](browser.md), [Internet Explorer y Edge heredado](webcache.md) | Registros de proxy y DNS, `$MFT` y Diario USN, Defender, SRUM |
 | ¿Qué conexiones permitió o bloqueó el firewall, desde qué direcciones y hacia qué puertos? | [Registros del Firewall de Windows](firewall.md) | Eventos Security 5156 y 5157, [SRUM](srum.md), [Redes](networks.md), registros de proxy y DNS y registros de los equipos remotos |

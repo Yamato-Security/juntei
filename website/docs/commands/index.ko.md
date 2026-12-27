@@ -119,6 +119,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-sqlite activities-cache` | `ActivitiesCache.db`(`-wal` 파일 포함) | [Windows 타임라인](../artifacts/activities-cache.md) |
 | `parse-sqlite notifications` | `wpndatabase.db`(`-wal` 파일 포함) | [Windows 알림](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [웹 브라우저](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db`(각 `-wal` 파일 포함) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db`(`-wal` 파일 포함) | [진단 데이터](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db`(Windows 11 22H2 이후) | [Windows Search 색인](../artifacts/windows-search.md) |
 
 ## 소스 유형과 형식 변경 { #source-types-and-format-changes }

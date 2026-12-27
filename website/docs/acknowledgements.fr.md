@@ -80,6 +80,10 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   le plugin activitiescache de **dissect.target** ont servi de références pour la base de données de la
   Chronologie Windows, avec Plaso et dissect.database comme lectures indépendantes ; le DFIR Artifact Museum a
   fourni ses bases de données de test publiques.
+- Le plugin `cam` de **dissect.target** et sa base de données de test ont servi de références pour les bases de
+  données du Capability Access Manager.
+- Le parseur EventTranscript de **Plaso** et sa base de données de test ont servi de références pour les données de
+  diagnostic (`EventTranscript.db`) ; la base de données de test de Plaso figure dans les tests de Juntei.
 - Le parseur `windows_push_notification` de **Plaso** et la définition du service de notification de
   **SQLiteHunter** de Velocidex, avec l'artefact `Windows.Forensics.NotificationsDatabase` de Zane Gittins pour
   **Velociraptor**, ont servi de références pour la base de données des notifications Windows, avec la

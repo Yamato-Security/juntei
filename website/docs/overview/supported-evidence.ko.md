@@ -1,6 +1,6 @@
 # 지원하는 증거 유형 { #supported-evidence }
 
-[**68개 범주에 속하는 아티팩트 281종**](#individual-artifacts)
+[**70개 범주에 속하는 아티팩트 286종**](#individual-artifacts)
 
 | 증거 출처 | Juntei 명령어 | 가장 유용한 용도 | 중요한 제한 사항 |
 |---|---|---|---|
@@ -23,6 +23,8 @@
 | 썸네일 캐시 | `parse-file thumbcache` | 탐색기가 사용자의 사진, 동영상, 문서, 폴더로 만든 썸네일로, 원본 파일보다 오래 남을 수 있음. 각 이미지(`--extract`로 저장), 그 SHA-256, 그리고 Windows Search 색인이 파일의 경로와 연결하는 캐시 ID. 카빙한 엔트리 | Windows Vista의 원본 파일 수정 시간 외에는 시간이 없음, 대부분의 엔트리는 어느 파일의 것인지 나타내지 않음, 디스크 정리로 캐시가 지워질 수 있음 |
 | 웹 브라우저(Chromium 및 Firefox 기반) | `parse-sqlite browser` | 방문한 페이지와 방문 경위, 다운로드한 파일과 그 출처, 쿠키, 웹 양식에 입력한 값. 삭제된 방문, 다운로드 및 양식 항목의 복구 | 방문은 리디렉션, 프레임 또는 다른 프로그램이 연 페이지일 수 있음, Chromium의 쿠키 값은 암호화되어 있음, 브라우저가 0으로 덮어쓰거나 체크포인트를 수행하면 삭제된 항목은 사라짐 |
 | Windows 타임라인(`ActivitiesCache.db`) | `parse-sqlite activities-cache` | 계정별로 사용자가 연 애플리케이션과 파일, 애플리케이션을 사용한 시간, 복사와 붙여넣기, 동기화된 클립보드 텍스트. 업로드 대기 중인 작업과 삭제된 활동의 복구 | 활동이 계정의 다른 장치에서 동기화된 것일 수 있음, 활동을 보고하는 애플리케이션만 여는 파일의 이름을 남김, 레코드는 약 30일(복사와 붙여넣기는 7일) 후 만료됨 |
+| [Capability Access Manager](../artifacts/capability-access.md)(`CapabilityAccessManager.db`, `CapabilityConsentStorage.db`) | `parse-sqlite capability-access` | 어떤 패키지 앱과 데스크톱 프로그램이 카메라, 마이크, 위치 및 기타 기능을 언제(시작과 종료) 어떤 사용자 SID로 사용했는지. 액세스가 꺼져 있을 때 요청한 앱. 개인 정보 설정. 삭제된 행의 복구 | 행은 사용이 끝날 때 기록되므로 진행 중인 사용은 없음. 최신 Windows 11만 해당(이전 버전은 마지막 사용을 레지스트리의 `ConsentStore` 키에 보관하며, 이 명령은 그 키를 읽지 않음) |
+| [진단 데이터](../artifacts/event-transcript.md)(`EventTranscript.db`) | `parse-sqlite event-transcript` | Windows가 보낸 진단 데이터 이벤트: 앱 포커스와 입력 요약, 앱 실행, Edge 탐색, 소프트웨어 및 장치 이벤트와 그 태그 및 JSON 페이로드. 삭제된 이벤트의 복구 | 진단 데이터 뷰어가 켜져 있는 동안에만 존재함. 기본적으로 최대 30일 또는 1GB까지 보관함. 시간은 원격 분석 클라이언트의 시계이며 시스템 시계와 어긋날 수 있음 |
 | Outlook(PST, OST, MSG, OFT) | `parse-file outlook` | 보낸 사람, 받는 사람, 시각, 첨부 파일이 포함된 이메일. 연락처, 일정 항목, 작업. 폴더, 숨겨진 설정 항목, 저장된 그대로의 모든 속성 | 보낸 사람의 주소는 위조될 수 있음, 더 이상 어느 폴더에도 없는 항목은 복구되지 않음, 오프라인 주소록, 자동 완성 및 기타 Outlook 파일은 아직 읽지 않음 |
 | Windows 알림(`wpndatabase.db`) | `parse-sqlite notifications` | 각 사용자의 앱이 보낸 토스트, 타일, 배지, 원시 알림과 그 도착 및 만료 시간, 페이로드의 텍스트, 시작 인수, 이미지, 작업. 알림을 받도록 등록된 모든 앱과 그 설정. 푸시 채널. 삭제된 알림 복구 | 알림은 Windows가 받았다는 뜻일 뿐 사용자가 보았다는 뜻은 아님, Windows는 만료되지 않은 알림과 앱별 최신 알림만 보관함, 텍스트는 앱이 작성한 내용임, 초기 Windows 10의 `appdb.dat`는 읽지 않음 |
 | LNK 바로 가기 | `parse-file lnk` | 열린 대상, 인수, 볼륨, 공유, 원본 머신 | 대상이 실행되지 않아도 바로 가기가 생성될 수 있음 |
@@ -73,7 +75,7 @@
 | 레지스트리의 그룹 정책 상태 | `parse-registry group-policy` | 컴퓨터 및 사용자별 정책 링크, 정책 목록, 처리 기록, 도메인 컨트롤러 및 처리 시각 | 레지스트리 흔적만 남은 경우 일부 파일을 수집하지 못했거나 캐시가 갱신되었을 수 있습니다. 실행 사실을 보고하기 전에 해당 호스트에서 프로세스 생성 이벤트를 확인합니다. |
 | 시스템 정보 | `parse-registry system-info` | 컴퓨터 및 도메인 이름, Windows 버전과 설치 날짜, 표준 시간대, 마지막 종료, 마지막 사용자, 프로필, SID | 수집 시점의 구성임, `InstallDate`는 기능 업그레이드 시 바뀌며 Windows 11은 자신을 Windows 10으로 표시함 |
 
-## 68개 범주에 속하는 아티팩트 281종 { #individual-artifacts }
+## 70개 범주에 속하는 아티팩트 286종 { #individual-artifacts }
 
 서로 다른 파일 유형, 레지스트리 아티팩트, 데이터베이스 레코드 집합을 기준으로 집계합니다. BAM과 DAM은 각각 집계합니다. Windows Search의 ESE 버전과 SQLite 버전은 한 범주로 묶습니다. 복사본, 순환 로그, 복구용 파일, 디스크 이미지 및 탐지 규칙은 별도로 세지 않습니다.
 

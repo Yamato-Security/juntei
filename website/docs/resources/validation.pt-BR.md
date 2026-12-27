@@ -252,6 +252,47 @@ Todo estado confirmado dos arquivos `-wal` dos bancos de dados do museu (57 e 14
 que os logs guardam são estados anteriores de atividades que ainda estão na tabela. No banco de dados sintético, a
 atividade excluída e a operação enviada são as duas linhas que o Juntei recupera.
 
+## Capability Access Manager { #capability-access-manager }
+
+O `parse-sqlite capability-access` lê o `CapabilityAccessManager.db` e o `CapabilityConsentStorage.db` com o leitor
+SQLite do [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), aplicando os arquivos `-wal`.
+Não foi encontrado nenhum banco de dados público com uma licença que permita incluí-lo no repositório, então o
+significado das linhas foi verificado em uma VM de laboratório com Windows 11 (build 26300): a localização foi usada
+pelo PowerShell e por um programa de teste, como usuário e como SYSTEM, enquanto scripts registravam os horários.
+Cada uso gerou uma linha quando terminou, com horários de início e fim a menos de 0,05 segundo dos registrados; as
+strings de `FileID` são `0000` seguido do SHA-1 dos arquivos dos programas (conferido com `sha1sum`); as 14
+configurações correspondem ao `Value` das chaves `ConsentStore` do Registro (1 `Allow`, 2 `Deny`, 3 `Prompt`).
+
+- A biblioteca `sqlite3` do Python, lendo uma cópia de cada banco de dados com seu arquivo `-wal`, com os valores
+  das tabelas de consulta, os horários, o SHA-1 e os nomes das configurações decodificados separadamente: todos os
+  434 valores dos 44 registros atuais dos bancos de dados de teste coincidiram, assim como todos os valores de
+  quatro cópias dos próprios bancos de dados da VM feitas durante o teste (até 89 registros cada).
+- Todo estado confirmado de cada arquivo `-wal` foi lido com o `sqlite3`: as linhas excluídas que o Juntei recupera
+  de frames do `-wal` estão em um estado anterior e não no último, e a linha sem commit não está em nenhum.
+- O teste do plugin `cam` do dissect.target e seu banco de dados de teste (usados localmente, fora do repositório):
+  o mesmo uso do microfone pelo Edge, o mesmo uso pelo Gravador de Som e a mesma linha de identidade, e todos os 38
+  valores das suas três linhas atuais.
+
+## Dados de diagnóstico { #diagnostic-data }
+
+O `parse-sqlite event-transcript` lê o `EventTranscript.db` com o mesmo leitor SQLite. Ele foi comparado no banco de
+dados público do Plaso (Windows 10, 2.526 eventos), no banco de dados de uma VM de laboratório com Windows 11 (22
+eventos, com seu arquivo `-wal`) e em bancos de dados sintéticos:
+
+- com o teste do Plaso: 2.526 eventos, e o nome, o hash, o horário, as palavras-chave, os binários que o
+  registraram, o produtor, o grupo de provedores, o tamanho da carga útil, o iKey e a versão do primeiro evento;
+- com a biblioteca `sqlite3` do Python lendo uma cópia de cada banco de dados com seu arquivo `-wal`, e os horários,
+  os valores das tabelas de consulta, as tags e as cargas úteis decodificados separadamente: todos os 50.860 valores
+  dos 2.543 eventos atuais dos bancos de dados de teste coincidiram, assim como todos os 440 valores dos 22 eventos
+  da VM;
+- todo estado confirmado do arquivo `-wal` do banco de dados sintético foi lido com o `sqlite3`: o evento excluído
+  que o Juntei recupera de um frame do `-wal` está em um estado anterior e não no último, e o evento sem commit não
+  está em nenhum.
+
+No banco de dados do Plaso, o `timestamp` de cada evento é o `time` da sua carga útil. Na VM de laboratório, os
+horários dos eventos estavam 4 dias e 10 horas atrás do relógio do sistema, com a mesma diferença em todos os
+eventos; o `AggregationStartTime` da carga útil de um `AppInteractivitySummary` mostrava o relógio do sistema.
+
 ## Notificações do Windows { #windows-notifications }
 
 O `parse-sqlite notifications` lê o `wpndatabase.db` com o leitor SQLite do

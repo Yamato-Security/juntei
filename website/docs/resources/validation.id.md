@@ -238,6 +238,48 @@ Versi baris lama yang disimpan log adalah keadaan sebelumnya dari aktivitas yang
 database sintetis, aktivitas yang dihapus dan operasi yang telah diunggah adalah dua baris yang dipulihkan
 Juntei.
 
+## Capability Access Manager { #capability-access-manager }
+
+`parse-sqlite capability-access` membaca `CapabilityAccessManager.db` dan
+`CapabilityConsentStorage.db` dengan pembaca SQLite milik
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), dengan menerapkan berkas `-wal`.
+Tidak ditemukan database publik dengan lisensi yang mengizinkannya di-commit, sehingga makna baris-barisnya
+diperiksa di VM lab Windows 11 (build 26300): lokasi digunakan oleh PowerShell dan oleh program uji, sebagai
+pengguna dan sebagai SYSTEM, sementara skrip mencatat waktunya. Setiap penggunaan menghasilkan satu baris saat
+penggunaan itu berhenti, dengan waktu mulai dan berhenti yang selisihnya tidak lebih dari 0,05 detik dari waktu
+yang dicatat; string `FileID` berupa `0000` diikuti SHA-1 berkas program (diperiksa dengan `sha1sum`); ke-14
+pengaturan cocok dengan `Value` pada key `ConsentStore` registry (1 `Allow`, 2 `Deny`, 3 `Prompt`).
+
+- Pustaka `sqlite3` milik Python, yang membaca salinan setiap database beserta berkas `-wal`-nya, serta lookup,
+  waktu, SHA-1, dan nama pengaturan yang didekode secara terpisah: seluruh 434 nilai dari 44 record live pada
+  database uji cocok, begitu pula setiap nilai dari empat salinan database milik VM itu sendiri yang diambil
+  selama pengujian (masing-masing hingga 89 record).
+- Setiap keadaan yang sudah di-commit dalam setiap berkas `-wal` dibaca dengan `sqlite3`: baris terhapus yang
+  dipulihkan Juntei dari frame `-wal` ada di keadaan sebelumnya dan tidak ada di keadaan terakhir, dan baris
+  yang belum di-commit tidak ada di keadaan mana pun.
+- Pengujian plugin `cam` milik dissect.target beserta database ujinya (digunakan secara lokal, tidak
+  di-commit): penggunaan mikrofon oleh Edge, penggunaan Sound Recorder, dan baris identitas yang sama, serta
+  seluruh 38 nilai dari tiga baris live-nya.
+
+## Data diagnostik { #diagnostic-data }
+
+`parse-sqlite event-transcript` membaca `EventTranscript.db` dengan pembaca SQLite yang sama. Perintah ini
+dibandingkan pada database publik milik Plaso (Windows 10, 2.526 peristiwa), database VM lab Windows 11
+(22 peristiwa, beserta berkas `-wal`-nya), dan database sintetis:
+
+- dengan pengujian Plaso: 2.526 peristiwa, serta nama, hash, waktu, keyword, biner pencatat, producer, provider
+  group, ukuran payload, iKey, dan versi peristiwa pertama;
+- dengan pustaka `sqlite3` milik Python yang membaca salinan setiap database beserta berkas `-wal`-nya, serta
+  waktu, lookup, tag, dan payload yang didekode secara terpisah: seluruh 50.860 nilai dari 2.543 peristiwa live
+  pada database uji cocok, begitu pula seluruh 440 nilai dari 22 peristiwa milik VM;
+- setiap keadaan yang sudah di-commit dalam berkas `-wal` database sintetis dibaca dengan `sqlite3`:
+  peristiwa terhapus yang dipulihkan Juntei dari frame `-wal` ada di keadaan sebelumnya dan tidak ada di
+  keadaan terakhir, dan peristiwa yang belum di-commit tidak ada di keadaan mana pun.
+
+Dalam database Plaso, `timestamp` setiap peristiwa sama dengan `time` milik payload-nya. Di VM lab, waktu
+peristiwa tertinggal 4 hari 10 jam dari jam sistem, dengan selisih yang sama untuk setiap peristiwa;
+`AggregationStartTime` milik payload `AppInteractivitySummary` menunjukkan jam sistem.
+
 ## Notifikasi Windows { #windows-notifications }
 
 `parse-sqlite notifications` membaca `wpndatabase.db` dengan pembaca SQLite milik

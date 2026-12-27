@@ -80,6 +80,10 @@ Juntei इसलिए अस्तित्व में है क्यों
   **dissect.target** का activitiescache plugin Windows टाइमलाइन database के लिए संदर्भ रहे, और Plaso तथा
   dissect.database ने स्वतंत्र readings दीं; DFIR Artifact Museum ने अपने सार्वजनिक test databases उपलब्ध
   कराए।
+- **dissect.target** का `cam` plugin और उसका test database Capability Access Manager के databases के लिए
+  संदर्भ रहे।
+- **Plaso** का EventTranscript parser और उसका test database डायग्नोस्टिक डेटा (`EventTranscript.db`) के
+  लिए संदर्भ रहे; Plaso का test database Juntei के tests में है।
 - **Plaso** का `windows_push_notification` parser और Velocidex की **SQLiteHunter** notification service
   definition, साथ में **Velociraptor** के लिए Zane Gittins का `Windows.Forensics.NotificationsDatabase`
   artifact, Microsoft के toast, tile और badge schemas के documentation के साथ Windows notification

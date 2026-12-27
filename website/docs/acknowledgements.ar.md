@@ -78,6 +78,10 @@
   والمكوّن الإضافي activitiescache في **dissect.target** مراجع لقاعدة بيانات المخطط الزمني لـ Windows،
   وقدّم Plaso وdissect.database قراءات مستقلة؛ وأتاح DFIR Artifact Museum قواعد بيانات الاختبار العامة
   الخاصة به.
+- كان المكوّن الإضافي `cam` في **dissect.target** وقاعدة بيانات الاختبار الخاصة به مرجعَين لقاعدتَي بيانات
+  Capability Access Manager.
+- كان محلل EventTranscript في **Plaso** وقاعدة بيانات الاختبار الخاصة به مرجعَين للبيانات التشخيصية
+  (`EventTranscript.db`)؛ وتوجد قاعدة بيانات الاختبار من Plaso في اختبارات Juntei.
 - كان المحلل `windows_push_notification` في **Plaso** وتعريف خدمة الإشعارات في **SQLiteHunter** من
   Velocidex، مع أثر `Windows.Forensics.NotificationsDatabase` الذي كتبه Zane Gittins لـ
   **Velociraptor**، مراجعَ لقاعدة بيانات إشعارات Windows، إلى جانب توثيق Microsoft لمخططات الإشعارات

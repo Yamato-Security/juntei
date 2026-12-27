@@ -3,10 +3,12 @@
 `parse-sqlite` verarbeitet SQLite-Datenbanken. Webbrowser speichern ihren Verlauf, ihre Downloads, Cookies und
 Formulareinträge in SQLite-Datenbanken: `History`, `Cookies` und `Web Data` der Chromium-basierten Browser sowie
 `places.sqlite`, `cookies.sqlite` und `formhistory.sqlite` von Firefox. Windows 11 22H2 und neuer halten auch den
-Windows-Search-Index in SQLite-Datenbanken: `Windows.db` und `Windows-gather.db`. Auch die Zeitachse
-(`ActivitiesCache.db`) und die Benachrichtigungen jedes Benutzers (`wpndatabase.db`) speichert Windows in SQLite.
-Juntei liest sie ohne SQLite, mit den neuesten Änderungen ihrer `-wal`-Dateien, und schreibt nie in sie. Aus
-Browser-, Zeitachsen- und Benachrichtigungsdatenbanken stellt es außerdem gelöschte Einträge wieder her.
+Windows-Search-Index in SQLite-Datenbanken: `Windows.db` und `Windows-gather.db`. Windows verwendet SQLite außerdem
+für die Windows-Zeitachse (`ActivitiesCache.db`), die Benachrichtigungen jedes Benutzers (`wpndatabase.db`), den Capability Access Manager (`CapabilityAccessManager.db` und
+`CapabilityConsentStorage.db`) und den Diagnosedaten-Viewer (`EventTranscript.db`). Juntei liest sie ohne SQLite,
+mit den neuesten Änderungen ihrer `-wal`-Dateien, und schreibt nie in sie. Aus den Datenbanken der Browser, der
+Windows-Zeitachse, der Benachrichtigungen, des Capability Access Managers und der Diagnosedaten stellt es außerdem gelöschte Einträge wieder
+her.
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -16,11 +18,13 @@ Usage:
   juntei parse-sqlite <COMMAND> [OPTIONS]
 
 Commands:
-  activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
-  browser           Parse browser history, downloads, cookies and form history
-  help              Print this message or the help of the given subcommand(s)
-  notifications     Parse Windows notification databases (wpndatabase.db)
-  windows-search    Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
+  activities-cache   Parse Windows Timeline databases (ActivitiesCache.db)
+  browser            Parse browser history, downloads, cookies and form history
+  capability-access  Parse the Capability Access Manager databases (camera, microphone and location use)
+  event-transcript   Parse the diagnostic data that Diagnostic Data Viewer shows (EventTranscript.db)
+  help               Print this message or the help of the given subcommand(s)
+  notifications      Parse Windows notification databases (wpndatabase.db)
+  windows-search     Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
   -h, --help  Print help
@@ -93,6 +97,84 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 Siehe [Webbrowser](../artifacts/browser.md).
+
+## `parse-sqlite capability-access` { #parse-sqlite-capability-access }
+
+Capability Access Manager (`CapabilityAccessManager.db`, `CapabilityConsentStorage.db`): Verwendungen der Kamera,
+des Mikrofons, des Standorts und anderer Funktionen, Abfragen und Datenschutzeinstellungen
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite capability-access <INPUT> [OPTIONS]
+
+Read which apps and programs used the camera, microphone, location and other capabilities, and
+when (CapabilityAccessManager.db of Windows 11), and the privacy settings (CapabilityConsentStorage.db).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CapabilityAccessManager.db and CapabilityConsentStorage.db
+  -f, --file <FILE>      File path to one of the databases (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite capability-access -d CapabilityAccessManager -o capability-access.csv
+juntei parse-sqlite capability-access -f CapabilityAccessManager.db -t jsonl | jq 'select(.RecordType == "Usage")'
+```
+
+Siehe [Capability Access Manager](../artifacts/capability-access.md).
+
+## `parse-sqlite event-transcript` { #parse-sqlite-event-transcript }
+
+Diagnosedaten (`EventTranscript.db`): die Ereignisse, die Windows für den Diagnosedaten-Viewer aufbewahrt hat, mit
+ihren Tags und JSON-Payloads
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite event-transcript <INPUT> [OPTIONS]
+
+Read the diagnostic data events Windows kept for Diagnostic Data Viewer (EventTranscript.db),
+with their time, name, producer, logging binary, user SID, tags and JSON payload.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for EventTranscript.db
+  -f, --file <FILE>      File path to EventTranscript.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite event-transcript -d EventTranscript -o event-transcript.csv
+juntei parse-sqlite event-transcript -f EventTranscript.db -t jsonl | jq 'select(.Tags // [] | index("Browsing History"))'
+```
+
+Siehe [Diagnosedaten](../artifacts/event-transcript.md).
 
 ## `parse-sqlite notifications` { #parse-sqlite-notifications }
 

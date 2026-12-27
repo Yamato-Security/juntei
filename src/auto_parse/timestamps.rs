@@ -102,6 +102,8 @@ fn raw_field(key: &str) -> bool {
         key,
         "Details"
             | "OtherColumns"
+            // A JSON payload kept as stored (parse-sqlite event-transcript)
+            | "Payload"
             // Key and value tables of the notification database: keys as the app wrote them
             | "NotificationData"
             | "HandlerSettings"
@@ -342,7 +344,7 @@ mod tests {
         let mut retained = RetainedTimes::default();
         let at = "2026-10-20T08:46:38.2001668Z";
         let mut value = json!({"LastRunTimes":[at],"Attr":[{"Data":{"Created":at}}],"KeyLastWritten":at,"LastShutdown":at,"Name":at,
-            "OtherColumns":{"UnknownEventTime":at},"ValueData":at,"DataRaw":{"Created":at},"RegistryValues":[{"Name":"Created","Decoded":at}],
+            "OtherColumns":{"UnknownEventTime":at},"Payload":{"data":{"AggregationStartTime":at}},"ValueData":at,"DataRaw":{"Created":at},"RegistryValues":[{"Name":"Created","Decoded":at}],
             "FirstConnectedLocal":"2026-10-20T08:46:38.200", "ItemCreated":at, "TargetItems":[{"Created":at}], "Raw":{"Timestamp":at}, "ZoneIdentifier":{"LastRun":at},
             "Nested":{"UTC":at,"Filetime":134000000000000000u64}});
         value_times(&mut value, "", offset, &mut retained).unwrap();
@@ -363,6 +365,7 @@ mod tests {
         assert_eq!(value["DataRaw"]["Created"], at);
         assert_eq!(value["Raw"]["Timestamp"], at);
         assert_eq!(value["OtherColumns"]["UnknownEventTime"], at);
+        assert_eq!(value["Payload"]["data"]["AggregationStartTime"], at);
         assert_eq!(value["RegistryValues"][0]["Decoded"], at);
         assert_eq!(value["ZoneIdentifier"]["LastRun"], at);
         assert_eq!(value["FirstConnectedLocal"], "2026-10-20T08:46:38.200");

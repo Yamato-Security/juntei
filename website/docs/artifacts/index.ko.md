@@ -1,6 +1,6 @@
 # 아티팩트 가이드 { #artifact-guide }
 
-[**68개 범주에 속하는 아티팩트 281종**](../overview/supported-evidence.md#individual-artifacts)
+[**70개 범주에 속하는 아티팩트 286종**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을
@@ -28,6 +28,8 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | 사용자가 무엇을 열었는가? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows 타임라인](activities-cache.md), SRUM, Prefetch |
 | 메모장에 입력하고 저장하지 않은 텍스트는 무엇이며, 메모장에서 어떤 파일이 열려 있었는가? | [메모장 탭](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` 및 USN 저널 |
 | 사용자가 어떤 프로그램과 파일을 열었고, 프로그램을 얼마나 오래 사용했는가? | [Windows 타임라인](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| 어떤 프로그램이 카메라, 마이크 또는 위치를 언제 사용했는가? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), 프로세스 생성 이벤트 |
+| Windows 진단 데이터는 사용된 앱, 장치, 페이지에 대해 무엇을 기록했는가? | [진단 데이터](event-transcript.md) | [웹 브라우저](browser.md), [Windows 타임라인](activities-cache.md), [SRUM](srum.md), 이벤트 로그 |
 | 프로그램이 대량의 데이터를 전송했는가? | [SRUM](srum.md) | 방화벽, 프록시, DNS, 패킷 또는 EDR 텔레메트리 |
 | 사용자가 어떤 웹사이트를 방문했고, 무엇을 다운로드했는가? | [웹 브라우저](browser.md), [Internet Explorer와 레거시 Edge](webcache.md) | 프록시 및 DNS 로그, `$MFT` 및 USN 저널, Defender, SRUM |
 | 방화벽이 어떤 주소에서 어떤 포트로 가는 연결을 허용하거나 차단했는가? | [Windows 방화벽 로그](firewall.md) | Security 5156 및 5157 이벤트, [SRUM](srum.md), [네트워크](networks.md), 프록시 및 DNS 로그, 원격 컴퓨터의 로그 |

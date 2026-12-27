@@ -23,7 +23,7 @@ Juntei という名前は、深い慈悲の心を持つ仏教の尊格「准胝�
 
 ## 対応アーティファクト
 
-Juntei は **68 分類、計 281 種類**の Windows フォレンジックアーティファクトに対応しています。
+Juntei は **70 分類、計 286 種類**の Windows フォレンジックアーティファクトに対応しています。
 各表の「対応数」は解析できるアーティファクトの種類数です。たとえば BAM と DAM は同じ分類に含まれますが、別々に数えます。
 [解析コマンド別の内訳と集計方法](https://yamato-security.github.io/juntei/ja/overview/supported-evidence/#individual-artifacts)をご覧ください。
 
@@ -97,6 +97,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[FeatureUsage とピン留め](https://yamato-security.github.io/juntei/ja/artifacts/featureusage/)** (`NTUSER.DAT`) — アプリの切り替え・起動・クリックの回数、最近使ったアプリとファイル、タスクバーのピン留め、スタートメニューのプログラム。 | Registry | 4 |
 | **[MuiCache](https://yamato-security.github.io/juntei/ja/artifacts/muicache/)** (`UsrClass.dat`) — ユーザーのシェルプロファイルにキャッシュされたプログラムのパス、説明、会社名。 | Registry | 1 |
 | **[Windows タイムライン](https://yamato-security.github.io/juntei/ja/artifacts/activities-cache/)** (`ActivitiesCache.db`) — アカウントごとのアクティビティ履歴。開いたアプリケーションとファイル、アプリケーションの使用時間、コピーと貼り付け、同期されたクリップボードのテキストを、アップロード待ちの操作と復元した削除済みアクティビティとともに、`-wal` ファイルを適用して読み取ります。同期されたアクティビティは別のデバイスのものである場合があります。 | SQLite | 3 |
+| **[Capability Access Manager](https://yamato-security.github.io/juntei/ja/artifacts/capability-access/)** (`CapabilityAccessManager.db`、`CapabilityConsentStorage.db`) — アプリやプログラムがカメラ、マイク、位置情報などの機能を使った開始・終了時刻とユーザーの SID、アクセスがオフのときに要求したアプリ、プライバシー設定。削除された行も復元し、`-wal` ファイルを適用して読み取ります。 | SQLite | 4 |
 
 ### ファイルシステムとファイルの存在
 
@@ -183,6 +184,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[監査ポリシー](https://yamato-security.github.io/juntei/ja/artifacts/auditpol/)** (`SECURITY` の `PolAdtEv`) — セキュリティイベントの記録設定をサブカテゴリ別に示します。記録がないことを判断材料にできない場合の把握に役立ちます。 | Registry | 1 |
 | **[グループポリシーのファイル](https://yamato-security.github.io/juntei/ja/artifacts/group-policy/#files)** — ローカルポリシー、キャッシュ、レジストリ設定、セキュリティテンプレート、基本設定、スクリプトの登録内容。 | File | 8 |
 | **[レジストリに残るグループポリシーの状態](https://yamato-security.github.io/juntei/ja/artifacts/group-policy/#registry)** — コンピューターとユーザーのポリシーリンク、一覧、履歴、ドメインコントローラー、処理時刻。 | Registry | 10 |
+| **[診断データ](https://yamato-security.github.io/juntei/ja/artifacts/event-transcript/)** (`EventTranscript.db`) — 診断データ ビューアーのために Windows が保存した診断データのイベント。各イベントの時刻、名前、記録したプログラム、ユーザーの SID、プライバシータグ、JSON のペイロード (アプリの起動と使用、デバイス、ソフトウェアのインベントリ、閲覧など) を、復元した削除済みイベントとともに `-wal` ファイルを適用して読み取ります。ビューアーがオンの間だけ存在します。 | SQLite | 1 |
 
 ### シェル履歴
 

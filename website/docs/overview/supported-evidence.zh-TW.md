@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**68 類，共 281 種鑑識跡證**](#individual-artifacts)
+[**70 類，共 286 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -23,6 +23,8 @@
 | 縮圖快取 | `parse-file thumbcache` | 檔案總管為使用者的圖片、影片、文件與資料夾建立的縮圖，可能在檔案消失後仍然存在：每張影像（以 `--extract` 儲存）、其 SHA-256 與快取 ID（Windows Search 索引會將快取 ID 連結到檔案的路徑）；擷取（carving）出的項目 | 除了 Windows Vista 的來源修改時間之外沒有任何時間；大多數項目不會指名其檔案；磁碟清理可能會清除這些快取 |
 | 網頁瀏覽器（Chromium 與 Firefox 系列） | `parse-sqlite browser` | 造訪過的網頁及造訪方式、下載的檔案及其來源、Cookie、在網頁表單中輸入的值；復原已刪除的造訪、下載與表單項目 | 一次造訪可能是重新導向、框架或其他程式開啟的網頁；Chromium 的 Cookie 值經過加密；瀏覽器將已刪除的項目清零或執行檢查點後，這些項目即無法復原 |
 | Windows 時間軸（`ActivitiesCache.db`） | `parse-sqlite activities-cache` | 使用者開啟的應用程式與檔案、應用程式的使用時間長度、複製與貼上，以及同步的剪貼簿文字，皆依帳戶區分；復原待上傳的作業與已刪除的活動 | 活動可能是從該帳戶的其他裝置同步而來；只有會回報活動的應用程式才會記下其開啟的檔案；記錄約在 30 天後到期（複製與貼上為 7 天） |
+| [Capability Access Manager](../artifacts/capability-access.md)（`CapabilityAccessManager.db`、`CapabilityConsentStorage.db`） | `parse-sqlite capability-access` | 哪些封裝應用程式與傳統型程式使用了相機、麥克風、位置與其他功能，使用的時間（開始與結束）以及使用者 SID；在存取關閉時提出要求的應用程式；隱私權設定；復原已刪除的資料列 | 資料列在使用結束時才寫入，因此進行中的使用不會出現；僅限較新的 Windows 11（較早的版本只在登錄檔的 `ConsentStore` 機碼中保存最後一次使用，此命令不讀取這些機碼） |
+| [診斷資料](../artifacts/event-transcript.md)（`EventTranscript.db`） | `parse-sqlite event-transcript` | Windows 傳送的診斷資料事件：應用程式焦點與輸入摘要、應用程式啟動、Edge 的瀏覽、軟體與裝置事件，連同其標籤與 JSON 酬載；復原已刪除的事件 | 只在診斷資料檢視器開啟期間存在；預設最多保存 30 天或 1 GB；時間是遙測用戶端的時鐘，可能與系統時鐘有所偏差 |
 | Outlook（PST、OST、MSG、OFT） | `parse-file outlook` | 電子郵件及其寄件者、收件者、時間與附件；連絡人、行事曆項目與工作；資料夾、隱藏的設定項目，以及依原樣儲存的每一個屬性 | 寄件者的地址可能遭偽造；已不在任何資料夾中的項目不會被復原；尚不讀取離線通訊錄、自動完成與其他 Outlook 檔案 |
 | Windows 通知（`wpndatabase.db`） | `parse-sqlite notifications` | 每位使用者的應用程式送出的快顯通知、動態磚、徽章與原始通知，附有其送達與到期時間，以及酬載中的文字、啟動引數、圖片與動作；每一個已註冊接收通知的應用程式及其設定；推播通道；復原的已刪除通知 | 通知只表示 Windows 收到了它，並不表示使用者看過；Windows 只保留尚未到期的通知，且每個應用程式只保留最新的幾則；文字是應用程式寫入的內容；不讀取早期 Windows 10 的 `appdb.dat` |
 | LNK 捷徑 | `parse-file lnk` | 開啟過的目標、參數、磁碟區、共用資料夾、來源機器 | 即使目標從未執行，也可以建立捷徑 |
@@ -73,7 +75,7 @@
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 68 類，共 281 種鑑識跡證 { #individual-artifacts }
+## 70 類，共 286 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

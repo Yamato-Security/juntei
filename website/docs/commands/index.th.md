@@ -119,6 +119,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (พร้อมไฟล์ `-wal`) | [ไทม์ไลน์ของ Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite notifications` | `wpndatabase.db` (พร้อมไฟล์ `-wal`) | [การแจ้งเตือนของ Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [เว็บเบราว์เซอร์](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (พร้อมไฟล์ `-wal` ของแต่ละฐานข้อมูล) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (พร้อมไฟล์ `-wal`) | [ข้อมูลการวินิจฉัย](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 ขึ้นไป) | [ดัชนี Windows Search](../artifacts/windows-search.md) |
 
 ## ชนิดของแหล่งข้อมูลและการเปลี่ยนแปลงรูปแบบ { #source-types-and-format-changes }

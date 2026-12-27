@@ -74,6 +74,9 @@ Juntei 中；授權條款請參閱各專案。
 - **Plaso** 的 `windows_timeline` 剖析器、Velocidex 的 **SQLiteHunter** ActivitiesCache 定義，以及
   **dissect.target** 的 activitiescache 外掛程式，是 Windows 時間軸資料庫的參考依據，Plaso 與
   dissect.database 則提供了獨立的讀取結果；DFIR Artifact Museum 提供了其公開的測試資料庫。
+- **dissect.target** 的 `cam` 外掛程式及其測試資料庫，是 Capability Access Manager 資料庫的參考依據。
+- **Plaso** 的 EventTranscript 剖析器及其測試資料庫，是診斷資料（`EventTranscript.db`）的參考依據；
+  Plaso 的測試資料庫收錄在 Juntei 的測試中。
 - **Plaso** 的 `windows_push_notification` 剖析器與 Velocidex 的 **SQLiteHunter** 通知服務定義，連同 Zane Gittins
   為 **Velociraptor** 撰寫的 `Windows.Forensics.NotificationsDatabase` 跡證定義，以及 Microsoft 對快顯通知、動態磚與
   徽章結構描述的說明文件，是 Windows 通知資料庫的參考依據；Plaso 的測試資料庫收錄於 Juntei 的測試中。

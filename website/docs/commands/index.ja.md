@@ -111,6 +111,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (その `-wal` ファイルとともに) | [Windows タイムライン](../artifacts/activities-cache.md) |
 | `parse-sqlite notifications` | `wpndatabase.db` (その `-wal` ファイルとともに) | [Windows の通知](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web ブラウザ](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (それぞれの `-wal` ファイルとともに) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (その `-wal` ファイルとともに) | [診断データ](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 以降) | [Windows Search のインデックス](../artifacts/windows-search.md) |
 
 ## ソースの種類とフォーマットの変更 { #source-types-and-format-changes }

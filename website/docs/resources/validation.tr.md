@@ -253,6 +253,52 @@ Günlüklerin tuttuğu eski satır sürümleri, tabloda hâlâ bulunan etkinlikl
 Sentetik veritabanında Juntei'nin kurtardığı iki satır, silinmiş etkinlik ve karşıya yüklenmiş
 işlemdir.
 
+## Yetenek Erişim Yöneticisi { #capability-access-manager }
+
+`parse-sqlite capability-access`, `CapabilityAccessManager.db` ve
+`CapabilityConsentStorage.db` dosyalarını
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) kütüphanesinin SQLite
+okuyucusuyla okur ve `-wal` dosyalarını uygular. Depoya eklenmesine izin veren bir lisansla
+yayımlanmış herkese açık bir veritabanı bulunamadığından, satırların anlamı Windows 11 çalıştıran bir
+laboratuvar sanal makinesinde (derleme 26300) denetlendi: betikler zamanları günlüğe yazarken konum,
+PowerShell ve bir test programı tarafından hem bir kullanıcı hem de SYSTEM olarak kullanıldı. Her
+kullanım bittiğinde tek bir satır aldı ve başlangıç ile bitiş zamanları günlüğe yazılanlardan en fazla
+0,05 saniye farklıydı. `FileID` dizeleri `0000` ve ardından program dosyalarının SHA-1 değerinden oluşur
+(`sha1sum` ile denetlendi); 14 ayar, kayıt defterindeki `ConsentStore` anahtarlarının `Value`
+değerleriyle eşleşir (1 `Allow`, 2 `Deny`, 3 `Prompt`).
+
+- Her veritabanının `-wal` dosyasıyla birlikte bir kopyasını okuyan Python `sqlite3` kütüphanesi;
+  arama tablolarındaki değerler, zamanlar, SHA-1 ve ayar adları ayrıca çözüldü: test veritabanlarındaki
+  44 mevcut kaydın 434 değerinin tamamı eşleşti; sanal makinenin kendi veritabanlarından test sırasında
+  alınan dört kopyanın (her biri en fazla 89 kayıt) her değeri de eşleşti.
+- Her `-wal` dosyasının işlenmiş (committed) her durumu `sqlite3` ile okundu: Juntei'nin `-wal`
+  çerçevelerinden kurtardığı silinmiş satırlar daha önceki bir durumda bulunur, son durumda bulunmaz;
+  işlenmemiş satır ise hiçbir durumda bulunmaz.
+- dissect.target'ın `cam` eklentisinin testi ve test veritabanı (yerel olarak kullanıldı, depoya
+  eklenmedi): aynı Edge mikrofon kullanımı, Ses Kaydedici kullanımı ve kimlik satırı ile üç mevcut
+  satırının 38 değerinin tamamı.
+
+## Tanılama verileri { #diagnostic-data }
+
+`parse-sqlite event-transcript`, `EventTranscript.db` dosyasını aynı SQLite okuyucusuyla okur. Plaso'nun
+herkese açık veritabanında (Windows 10, 2.526 olay), Windows 11 çalıştıran bir laboratuvar sanal
+makinesinin veritabanında (`-wal` dosyasıyla birlikte 22 olay) ve sentetik veritabanlarında
+karşılaştırıldı:
+
+- Plaso'nun testiyle: 2.526 olay ve ilk olayın adı, karması (hash), zamanı, anahtar sözcükleri, olayı
+  günlüğe yazan ikili dosyaları, üreticisi, sağlayıcı grubu, yük boyutu, iKey değeri ve sürümü;
+- her veritabanının `-wal` dosyasıyla birlikte bir kopyasını okuyan Python `sqlite3` kütüphanesiyle;
+  zamanlar, arama tablolarındaki değerler, etiketler ve yükler ayrıca çözüldü: test veritabanlarındaki
+  2.543 mevcut olayın 50.860 değerinin tamamı ve sanal makinenin 22 olayının 440 değerinin tamamı
+  eşleşti;
+- sentetik veritabanının `-wal` dosyasının işlenmiş her durumu `sqlite3` ile okundu: Juntei'nin bir
+  `-wal` çerçevesinden kurtardığı silinmiş olay daha önceki bir durumda bulunur, son durumda bulunmaz;
+  işlenmemiş olay ise hiçbir durumda bulunmaz.
+
+Plaso'nun veritabanında her olayın `timestamp` değeri, yükündeki `time` değeridir. Laboratuvar sanal
+makinesinde olay zamanları sistem saatinin 4 gün 10 saat gerisindeydi ve bu fark her olayda aynıydı;
+bir `AppInteractivitySummary` yükündeki `AggregationStartTime` ise sistem saatini gösteriyordu.
+
 ## Windows bildirimleri { #windows-notifications }
 
 `parse-sqlite notifications`, `wpndatabase.db` dosyasını

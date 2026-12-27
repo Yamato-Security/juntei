@@ -1,0 +1,6 @@
+EventTranscript.db.gz is plaso's test_data/windows/EventTranscript.db (a Windows diagnostic data
+database), under the Apache License 2.0 (LICENSE, in this directory). Copyright the plaso authors.
+
+Source: https://github.com/log2timeline/plaso at commit
+34d63daad1beee52006f93de75ff17934700e3af (the file last changed in
+849b807e431d28d2efb6434b458b40db7d17724e). Compressed with gzip, otherwise unmodified.

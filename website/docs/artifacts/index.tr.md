@@ -1,6 +1,6 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
-[**68 ailede 281 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**70 ailede 286 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu
@@ -28,6 +28,8 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Bir kullanıcı neyi açtı? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows Zaman Çizelgesi](activities-cache.md), SRUM, Prefetch |
 | Not Defteri'ne ne yazıldı ve hiç kaydedilmedi, Not Defteri'nde hangi dosyalar açıktı? | [Not Defteri Sekmeleri](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` ve USN Günlüğü |
 | Bir kullanıcı hangi programları ve dosyaları açtı, programlar ne kadar süre kullanıldı? | [Windows Zaman Çizelgesi](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| Kamerayı, mikrofonu veya konumu hangi programlar ne zaman kullandı? | [Yetenek Erişim Yöneticisi](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), işlem oluşturma olayları |
+| Windows'un tanılama verileri, kullanılan uygulamalar, cihazlar ve sayfalar hakkında neler kaydetti? | [Tanılama Verileri](event-transcript.md) | [Web Tarayıcıları](browser.md), [Windows Zaman Çizelgesi](activities-cache.md), [SRUM](srum.md), olay günlükleri |
 | Bir program büyük miktarda veri aktardı mı? | [SRUM](srum.md) | Güvenlik duvarı, proxy, DNS, paket veya EDR telemetrisi |
 | Bir kullanıcı hangi web sitelerini ziyaret etti ve neler indirdi? | [Web Tarayıcıları](browser.md), [Internet Explorer ve Eski Edge](webcache.md) | Proxy ve DNS günlükleri, `$MFT` ve USN Günlüğü, Defender, SRUM |
 | Güvenlik duvarı hangi bağlantılara izin verdi, hangilerini engelledi; bunlar hangi adreslerden geldi ve hangi bağlantı noktalarına gitti? | [Windows Güvenlik Duvarı Günlükleri](firewall.md) | Security 5156 ve 5157 olayları, [SRUM](srum.md), [Ağlar](networks.md), proxy, DNS ve uzak bilgisayarların günlükleri |

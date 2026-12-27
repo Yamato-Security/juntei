@@ -1,6 +1,6 @@
 # Panduan artefak { #artifact-guide }
 
-[**281 artefak dalam 68 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**286 artefak dalam 70 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,
@@ -28,6 +28,8 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Apa yang diketik di Notepad dan tidak pernah disimpan, dan berkas apa saja yang terbuka di dalamnya? | [Tab Notepad](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` dan Jurnal USN |
 | Apa yang dibuka oleh pengguna? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Linimasa Windows](activities-cache.md), SRUM, Prefetch |
 | Program dan berkas apa yang dibuka pengguna, dan berapa lama program-program itu digunakan? | [Linimasa Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| Program mana yang menggunakan kamera, mikrofon, atau lokasi, dan kapan? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), peristiwa pembuatan proses |
+| Apa yang dicatat data diagnostik Windows tentang aplikasi, perangkat, dan halaman yang digunakan? | [Data Diagnostik](event-transcript.md) | [Browser web](browser.md), [Linimasa Windows](activities-cache.md), [SRUM](srum.md), log peristiwa |
 | Apakah sebuah program mentransfer data dalam jumlah besar? | [SRUM](srum.md) | Telemetri firewall, proxy, DNS, paket, atau EDR |
 | Situs web mana yang dikunjungi pengguna, dan apa yang diunduhnya? | [Browser web](browser.md), [Internet Explorer dan Edge lama](webcache.md) | Log proxy dan DNS, `$MFT` dan Jurnal USN, Defender, SRUM |
 | Koneksi mana yang diizinkan atau diblokir firewall, dari alamat mana dan ke port mana? | [Log Windows Firewall](firewall.md) | Peristiwa Security 5156 dan 5157, [SRUM](srum.md), [Jaringan](networks.md), log proxy, DNS, dan log komputer jarak jauh |

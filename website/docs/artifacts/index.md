@@ -1,6 +1,6 @@
 # Artifact Guide
 
-[**281 individual artifacts in 68 families**](../overview/supported-evidence.md#individual-artifacts)
+[**286 individual artifacts in 70 families**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows preserves overlapping traces in the file system, registry, compatibility databases,
 user-interface history, resource accounting, and security products. Juntei parses these sources,
@@ -28,6 +28,8 @@ but the investigator must still interpret what each source means.
 | What did a user open? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows Timeline](activities-cache.md), SRUM, Prefetch |
 | What was typed in Notepad and never saved, and which files were open in it? | [Notepad Tabs](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` and USN Journal |
 | Which programs and files did a user open, and how long were the programs in use? | [Windows Timeline](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| Which programs used the camera, microphone or location, and when? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), process creation events |
+| What did Windows' diagnostic data record about the apps, devices and pages used? | [Diagnostic Data](event-transcript.md) | [Web Browsers](browser.md), [Windows Timeline](activities-cache.md), [SRUM](srum.md), event logs |
 | Did a program transfer a large amount of data? | [SRUM](srum.md) | Firewall, proxy, DNS, packet or EDR telemetry |
 | Which websites did a user visit, and what did they download? | [Web Browsers](browser.md), [Internet Explorer and Legacy Edge](webcache.md) | Proxy and DNS logs, `$MFT` and USN Journal, Defender, SRUM |
 | Which connections did the firewall allow or block, from which addresses and to which ports? | [Windows Firewall Logs](firewall.md) | Security 5156 and 5157 events, [SRUM](srum.md), [Networks](networks.md), proxy, DNS and remote computers' logs |
