@@ -4,8 +4,12 @@
 form entry များကို SQLite database များတွင် သိမ်းဆည်းသည်။ ဥပမာ Chromium-based ဘရောက်ဇာများ၏ `History`၊ `Cookies` နှင့်
 `Web Data`၊ Firefox ၏ `places.sqlite`၊ `cookies.sqlite` နှင့် `formhistory.sqlite` တို့ ဖြစ်သည်။ Windows 11 22H2 နှင့်
 နောက်ပိုင်းတို့သည်လည်း Windows Search အညွှန်းကို SQLite database များဖြစ်သော `Windows.db` နှင့် `Windows-gather.db`
-တို့တွင် သိမ်းဆည်းသည်။ Juntei သည် ၎င်းတို့ကို SQLite မလိုဘဲ ၎င်းတို့၏ `-wal` ဖိုင်များရှိ နောက်ဆုံး ပြောင်းလဲမှုများနှင့်အတူ
-ဖတ်ပြီး ၎င်းတို့ထဲသို့ ဘယ်တော့မှ မရေးပါ။ ဘရောက်ဇာ database များမှမူ ဖျက်ထားသော entry များကိုလည်း ပြန်လည်ရယူသည်။
+တို့တွင် သိမ်းဆည်းသည်။ Windows သည် Windows အချိန်လိုင်း (`ActivitiesCache.db`)၊ Capability Access Manager
+(`CapabilityAccessManager.db` နှင့် `CapabilityConsentStorage.db`) နှင့် Diagnostic Data Viewer
+(`EventTranscript.db`) တို့အတွက်လည်း SQLite ကို အသုံးပြုသည်။ Juntei သည် ၎င်းတို့ကို SQLite မလိုဘဲ ၎င်းတို့၏
+`-wal` ဖိုင်များရှိ နောက်ဆုံး ပြောင်းလဲမှုများနှင့်အတူ ဖတ်ပြီး ၎င်းတို့ထဲသို့ ဘယ်တော့မှ မရေးပါ။ ဘရောက်ဇာ၊ Windows
+အချိန်လိုင်း၊ Capability Access Manager နှင့် diagnostic ဒေတာ database များမှမူ ဖျက်ထားသော entry များကိုလည်း
+ပြန်လည်ရယူသည်။
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -93,6 +97,84 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 [ဝဘ် ဘရောက်ဇာများ](../artifacts/browser.md) ကို ကြည့်ပါ။
+
+## `parse-sqlite capability-access` { #parse-sqlite-capability-access }
+
+Capability Access Manager (`CapabilityAccessManager.db`, `CapabilityConsentStorage.db`): camera၊ microphone၊
+တည်နေရာနှင့် အခြား capability များကို အသုံးပြုမှုများ၊ prompt များနှင့် privacy setting များ
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite capability-access <INPUT> [OPTIONS]
+
+Read which apps and programs used the camera, microphone, location and other capabilities, and
+when (CapabilityAccessManager.db of Windows 11), and the privacy settings (CapabilityConsentStorage.db).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CapabilityAccessManager.db and CapabilityConsentStorage.db
+  -f, --file <FILE>      File path to one of the databases (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite capability-access -d CapabilityAccessManager -o capability-access.csv
+juntei parse-sqlite capability-access -f CapabilityAccessManager.db -t jsonl | jq 'select(.RecordType == "Usage")'
+```
+
+[Capability Access Manager](../artifacts/capability-access.md) ကို ကြည့်ပါ။
+
+## `parse-sqlite event-transcript` { #parse-sqlite-event-transcript }
+
+Diagnostic ဒေတာ (`EventTranscript.db`): Diagnostic Data Viewer အတွက် Windows သိမ်းထားသော event များကို ၎င်းတို့၏
+tag များနှင့် JSON payload များနှင့်အတူ
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite event-transcript <INPUT> [OPTIONS]
+
+Read the diagnostic data events Windows kept for Diagnostic Data Viewer (EventTranscript.db),
+with their time, name, producer, logging binary, user SID, tags and JSON payload.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for EventTranscript.db
+  -f, --file <FILE>      File path to EventTranscript.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite event-transcript -d EventTranscript -o event-transcript.csv
+juntei parse-sqlite event-transcript -f EventTranscript.db -t jsonl | jq 'select(.Tags // [] | index("Browsing History"))'
+```
+
+[Diagnostic ဒေတာ](../artifacts/event-transcript.md) ကို ကြည့်ပါ။
 
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 

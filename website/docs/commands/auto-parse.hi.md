@@ -161,7 +161,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**66 समूहों में 277 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -185,6 +185,11 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - किसी domain controller के `ntds.dit` के Active Directory accounts: users, computers, groups, managed
   service और trust accounts, उनके flags, delegation, समय और group memberships के साथ
 - Windows टाइमलाइन (`ActivitiesCache.db`): activities, pending uploads और recover की गई deleted rows
+- [Capability Access Manager](../artifacts/capability-access.md) (`CapabilityAccessManager.db`,
+  `CapabilityConsentStorage.db`): camera, microphone, location और अन्य capabilities के उपयोग, prompts और
+  privacy settings
+- [डायग्नोस्टिक डेटा](../artifacts/event-transcript.md) (`EventTranscript.db`): वे events जो Windows ने
+  "Diagnostic Data Viewer" के लिए रखे
 - Web browser का history, downloads, cookies और form history (Chromium- और Firefox-based browsers)
 - Internet Explorer और legacy Edge का WebCache: history, downloads, cookies और cache entries
 - BITS jobs (`qmgr.db`): हर queued download और upload, उसके URL, local path, owner, state, errors और
@@ -385,6 +390,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
+│   │   ├── CapabilityAccess.csv
+│   │   ├── CapabilityAccess-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -424,6 +431,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── ShellHistory.csv
 │   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── EventTranscript.csv
+│       ├── EventTranscript-logs.txt
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
@@ -453,11 +462,11 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `NetworkActivity` | BITS jobs (queued downloads और uploads); CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); Windows Firewall logs (allowed connections और dropped packets); IIS requests और, `--sigma` के साथ, उनके Sigma alerts; network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications; Apache, Nginx और Tomcat के access logs, उनके Sigma alerts के साथ |
 | `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect logs; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति; `ntds.dit` से Active Directory accounts, computers और groups |
 | `Persistence` | Persistence Hunter के findings, boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
+| `ProcessExecution` | Application compatibility, BAM और DAM, Capability Access Manager (camera, microphone और location के उपयोग), FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
 | `Registry` | सामान्य hive keys और values, recover किए गए records सहित |
 | `SecurityProducts` | Defender detection history; Defender quarantine metadata और वैकल्पिक रूप से extract किया गया content; security settings (Defender, UAC, credential protection, RDP, firewall, logging) |
 | `ShellHistory` | PowerShell PSReadLine कमांड इतिहास; फ़ाइल संशोधन समय मेटाडेटा है, कमांड निष्पादन समय नहीं होते; Unix शेल (Git Bash और WSL) और Python तथा Node.js प्रॉम्प्ट के इतिहास |
-| `SystemInformation` | नाम, Windows संस्करण, time zone, अंतिम shutdown, profiles, SIDs और audit policy; SRUM energy/capacity, identity maps और अज्ञात providers |
+| `SystemInformation` | नाम, Windows संस्करण, time zone, अंतिम shutdown, profiles, SIDs और audit policy; डायग्नोस्टिक डेटा (`EventTranscript.db`); SRUM energy/capacity, identity maps और अज्ञात providers |
 
 श्रेणियाँ जाँच को व्यवस्थित करने में मदद करती हैं; वे किसी विशेष गतिविधि का प्रमाण नहीं हैं। उदाहरण के लिए,
 केवल Amcache और ShimCache entries execution स्थापित नहीं करतीं। SRUM resource उपयोग दर्ज करता है;
@@ -485,7 +494,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` और `ActivitiesCache.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `CapabilityAccess.csv` और `EventTranscript.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` और `Registry-SystemInfo.csv` शामिल हैं।
 सामान्य hive keys और values `Registry-Dump.csv` में होते हैं। Amcache tables
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`

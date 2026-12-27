@@ -162,7 +162,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
-[**อาร์ติแฟกต์ 272 ชนิดใน 64 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 277 ชนิดใน 66 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
@@ -186,6 +186,11 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - บัญชี Active Directory ใน `ntds.dit` ของ domain controller ได้แก่ ผู้ใช้ คอมพิวเตอร์ กลุ่ม บัญชีบริการที่มีการจัดการ (managed service account)
   และบัญชีความเชื่อถือ (trust account) พร้อมแฟล็ก delegation เวลา และการเป็นสมาชิกกลุ่ม
 - ไทม์ไลน์ของ Windows (`ActivitiesCache.db`): กิจกรรม การอัปโหลดที่รอดำเนินการ และแถวที่ถูกลบซึ่งกู้คืนได้
+- [Capability Access Manager](../artifacts/capability-access.md) (`CapabilityAccessManager.db`,
+  `CapabilityConsentStorage.db`): การใช้กล้อง ไมโครโฟน ตำแหน่งที่ตั้ง และความสามารถอื่น ๆ
+  คำขอสิทธิ์ และการตั้งค่าความเป็นส่วนตัว
+- [ข้อมูลการวินิจฉัย](../artifacts/event-transcript.md) (`EventTranscript.db`): เหตุการณ์ที่ Windows
+  เก็บไว้ให้ Diagnostic Data Viewer
 - ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ (เบราว์เซอร์ที่ใช้ Chromium และ Firefox เป็นพื้นฐาน)
 - WebCache ของ Internet Explorer และ Edge รุ่นเก่า: ประวัติ การดาวน์โหลด คุกกี้ และรายการแคช
 - งาน BITS (`qmgr.db`): การดาวน์โหลดและการอัปโหลดแต่ละรายการที่เข้าคิวไว้ พร้อม URL พาธในเครื่อง เจ้าของ สถานะ
@@ -385,6 +390,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   ├── ProcessExecution/
 │   │   ├── ActivitiesCache.csv
 │   │   ├── ActivitiesCache-logs.txt
+│   │   ├── CapabilityAccess.csv
+│   │   ├── CapabilityAccess-logs.txt
 │   │   ├── Registry-AppCompat.csv
 │   │   ├── Registry-AppCompat-logs.txt
 │   │   ├── Registry-FeatureUsage.csv
@@ -424,6 +431,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── ShellHistory.csv
 │   │   └── ShellHistory-logs.txt
 │   └── SystemInformation/
+│       ├── EventTranscript.csv
+│       ├── EventTranscript-logs.txt
 │       ├── GroupPolicy.csv
 │       ├── GroupPolicy-logs.txt
 │       ├── Registry-AuditPolicy.csv
@@ -454,11 +463,11 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `NetworkActivity` | งาน BITS (การดาวน์โหลดและการอัปโหลดที่เข้าคิวไว้); แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); บันทึกของไฟร์วอลล์ Windows (การเชื่อมต่อที่อนุญาตและแพ็กเก็ตที่ถูกทิ้ง); คำขอ IIS และการแจ้งเตือน Sigma ของคำขอเหล่านั้นเมื่อใช้ `--sigma`; โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM; ล็อกการเข้าถึงของ Apache, Nginx และ Tomcat พร้อมการแจ้งเตือน Sigma |
 | `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); นโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller; รวมถึงบัญชี คอมพิวเตอร์ และกลุ่มของ Active Directory จาก `ntds.dit` |
 | `Persistence` | ผลการตรวจพบของ Persistence Hunter, การกำหนดค่าบูต (BCD), การเริ่มอัตโนมัติผ่านรีจิสทรี, บริการ, TaskCache, ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`) |
-| `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
+| `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, Capability Access Manager (การใช้กล้อง ไมโครโฟน และตำแหน่งที่ตั้ง), FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
 | `Registry` | คีย์และค่าของไฮฟ์ทั่วไป รวมถึงเรคคอร์ดที่กู้คืน |
 | `SecurityProducts` | ประวัติการตรวจจับของ Defender; เมทาดาทาการกักกันของ Defender และเนื้อหาที่แยกออกมา (ไม่บังคับ); การตั้งค่าความปลอดภัย (Defender, UAC, การป้องกันข้อมูลรับรอง, RDP, ไฟร์วอลล์, การบันทึก) |
 | `ShellHistory` | ประวัติคำสั่ง PowerShell PSReadLine (เวลาแก้ไขไฟล์เป็นเมทาดาทา ไม่มีเวลาที่คำสั่งทำงาน) และประวัติของเชลล์ Unix (Git Bash และ WSL) และของพรอมต์ Python และ Node.js |
-| `SystemInformation` | ชื่อ เวอร์ชัน Windows เขตเวลา การปิดเครื่องครั้งล่าสุด โปรไฟล์ SID และนโยบายการตรวจสอบ; พลังงาน/ความจุ, identity map และ provider ที่ไม่รู้จักของ SRUM |
+| `SystemInformation` | ชื่อ เวอร์ชัน Windows เขตเวลา การปิดเครื่องครั้งล่าสุด โปรไฟล์ SID และนโยบายการตรวจสอบ; ข้อมูลการวินิจฉัย (`EventTranscript.db`); พลังงาน/ความจุ, identity map และ provider ที่ไม่รู้จักของ SRUM |
 
 หมวดหมู่ช่วยจัดระเบียบการตรวจสอบ แต่ไม่ใช่หลักฐานของกิจกรรมใดกิจกรรมหนึ่ง ตัวอย่างเช่น
 รายการ Amcache และ ShimCache เพียงลำพังไม่ได้ยืนยันการเรียกใช้งาน SRUM บันทึกการใช้ทรัพยากร
@@ -485,8 +494,8 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` และ
-`ActivitiesCache.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `CapabilityAccess.csv` และ
+`EventTranscript.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` และ `Registry-SystemInfo.csv`
 คีย์และค่าของไฮฟ์ทั่วไปอยู่ใน `Registry-Dump.csv` ตาราง Amcache ได้แก่
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`

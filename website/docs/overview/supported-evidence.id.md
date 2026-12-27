@@ -1,6 +1,6 @@
 # Sumber bukti yang didukung { #supported-evidence }
 
-[**272 artefak dalam 64 kelompok**](#individual-artifacts)
+[**277 artefak dalam 66 kelompok**](#individual-artifacts)
 
 | Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
 |---|---|---|---|
@@ -21,6 +21,8 @@
 | Indeks Windows Search | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 dan yang lebih baru) | Setiap berkas, folder, e-mail, dan halaman web yang dibaca pengindeks, beserta path, ukuran, pemilik, waktu berkas, waktu pengindeksan, judul, penulis, cuplikan teks, dan nama komputernya; item yang dihapus sejak perayapan terakhir | Waktunya adalah salinan yang diambil pengindeks; indeks menunjukkan bahwa pengindeks membaca sebuah item, bukan bahwa pengguna membukanya; `Windows.edb` yang dirty kehilangan perubahan di log transaksinya, dan database SQLite yang dikumpulkan tanpa berkas `-wal`-nya kehilangan perubahan terbarunya |
 | Browser web (berbasis Chromium dan Firefox) | `parse-sqlite browser` | Halaman yang dikunjungi dan caranya, berkas yang diunduh dan asalnya, cookie, nilai yang diketik di formulir web; kunjungan, unduhan, dan entri formulir yang terhapus dipulihkan | Sebuah kunjungan bisa berupa redirect, frame, atau halaman yang dibuka program lain; nilai cookie Chromium terenkripsi; entri terhapus hilang setelah browser mengisinya dengan nol atau melakukan checkpoint |
 | Linimasa Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Aplikasi dan berkas yang dibuka pengguna, berapa lama aplikasi digunakan, penyalinan dan penempelan serta teks clipboard yang disinkronkan, per akun; unggahan tertunda dan aktivitas terhapus dipulihkan | Sebuah aktivitas dapat disinkronkan dari perangkat lain milik akun; hanya aplikasi yang melaporkan aktivitas yang menyebutkan berkas yang dibukanya; catatan kedaluwarsa setelah sekitar 30 hari (7 hari untuk penyalinan dan penempelan) |
+| [Capability Access Manager](../artifacts/capability-access.md) (`CapabilityAccessManager.db`, `CapabilityConsentStorage.db`) | `parse-sqlite capability-access` | Aplikasi paket dan program desktop mana yang menggunakan kamera, mikrofon, lokasi, dan kapabilitas lainnya, kapan (mulai dan berhenti), dan di bawah SID pengguna mana; aplikasi yang meminta akses saat akses dimatikan; pengaturan privasi; baris terhapus dipulihkan | Sebuah baris baru ditulis saat penggunaan berhenti, sehingga penggunaan yang masih berlangsung tidak ada; hanya Windows 11 versi terbaru (versi sebelumnya menyimpan penggunaan terakhir di key `ConsentStore` registry, yang tidak dibaca perintah ini) |
+| [Data diagnostik](../artifacts/event-transcript.md) (`EventTranscript.db`) | `parse-sqlite event-transcript` | Peristiwa data diagnostik yang dikirim Windows: ringkasan fokus dan input aplikasi, peluncuran aplikasi, navigasi Edge, peristiwa perangkat lunak dan perangkat, beserta tag dan payload JSON-nya; peristiwa terhapus dipulihkan | Hanya ada selama Diagnostic Data Viewer diaktifkan; secara default menyimpan hingga 30 hari atau 1 GB; waktunya berasal dari jam klien telemetri, yang dapat bergeser dari jam sistem |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mail beserta pengirim, penerima, waktu, dan lampirannya; kontak, item kalender, dan tugas; folder, item pengaturan tersembunyi, dan setiap properti sebagaimana tersimpan | Alamat pengirim dapat dipalsukan; item yang sudah tidak ada di folder mana pun tidak dipulihkan; buku alamat offline, autocomplete, dan berkas Outlook lainnya belum dibaca |
 | Pintasan LNK | `parse-file lnk` | Target yang dibuka, argumen, volume, share, mesin sumber | Pintasan dapat dibuat tanpa targetnya dijalankan |
 | Jump Lists | `parse-file jump-lists` | Item yang dibuka aplikasi, penyematan, penggunaan, dan data LNK yang tertanam | Perilaku dan retensi bergantung pada aplikasi |
@@ -69,7 +71,7 @@
 | Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
-## 272 artefak dalam 64 kelompok { #individual-artifacts }
+## 277 artefak dalam 66 kelompok { #individual-artifacts }
 
 Setiap entri mewakili jenis berkas, artefak registri, atau kumpulan rekaman basis data yang berbeda. BAM dan DAM dihitung terpisah. Versi ESE dan SQLite dari Windows Search masuk satu kelompok. Salinan, rotasi log, berkas pemulihan, citra disk, dan aturan deteksi tidak menambah jumlah artefak.
 

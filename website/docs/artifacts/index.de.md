@@ -1,6 +1,6 @@
 # Artefaktleitfaden { #artifact-guide }
 
-[**272 einzelne Artefakte in 64 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**277 einzelne Artefakte in 66 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows bewahrt sich überschneidende Spuren im Dateisystem, in der Registry, in Kompatibilitätsdatenbanken,
 im Verlauf der Benutzeroberfläche, in der Ressourcenerfassung und in Sicherheitsprodukten. Juntei parst diese Quellen,
@@ -25,6 +25,8 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Auf welchem Volume befand sich das Ziel einer Verknüpfung oder Prefetch-Datei? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [USB-Geräte](usb.md) |
 | Was hat ein Benutzer geöffnet? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows-Zeitachse](activities-cache.md), SRUM, Prefetch |
 | Welche Programme und Dateien hat ein Benutzer geöffnet, und wie lange wurden die Programme verwendet? | [Windows-Zeitachse](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| Welche Programme haben Kamera, Mikrofon oder Standort verwendet, und wann? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), Prozesserstellungsereignisse |
+| Was haben die Diagnosedaten von Windows über die verwendeten Apps, Geräte und Seiten aufgezeichnet? | [Diagnosedaten](event-transcript.md) | [Webbrowser](browser.md), [Windows-Zeitachse](activities-cache.md), [SRUM](srum.md), Ereignisprotokolle |
 | Hat ein Programm eine große Datenmenge übertragen? | [SRUM](srum.md) | Telemetrie von Firewall, Proxy, DNS, Paketmitschnitten oder EDR |
 | Welche Websites hat ein Benutzer besucht, und was hat er heruntergeladen? | [Webbrowser](browser.md), [Internet Explorer und Edge Legacy](webcache.md) | Proxy- und DNS-Protokolle, `$MFT` und USN-Journal, Defender, SRUM |
 | Welche Verbindungen hat die Firewall zugelassen oder blockiert, von welchen Adressen und zu welchen Ports? | [Windows-Firewall-Protokolle](firewall.md) | Security-Ereignisse 5156 und 5157, [SRUM](srum.md), [Netzwerke](networks.md), Proxy- und DNS-Protokolle sowie die Protokolle der entfernten Computer |

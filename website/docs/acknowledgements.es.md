@@ -89,6 +89,10 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   ActivitiesCache y el plugin activitiescache de **dissect.target** sirvieron de referencia para la base de datos
   de la Escala de tiempo de Windows, con Plaso y dissect.database como lecturas independientes; el DFIR Artifact
   Museum aportó sus bases de datos de prueba públicas.
+- El plugin `cam` de **dissect.target** y su base de datos de prueba sirvieron de referencia para las bases de datos
+  del Capability Access Manager.
+- El analizador EventTranscript de **Plaso** y su base de datos de prueba sirvieron de referencia para los datos de
+  diagnóstico (`EventTranscript.db`); la base de datos de prueba de Plaso está en las pruebas de Juntei.
 - **dissect.database** de Fox-IT fue la lectura independiente de las cuentas de Active Directory de `ntds.dit`,
   con el lector ESE de **impacket** de Fortra como segunda lectura de `link_table`. Las pruebas de dissect.database
   aportaron las bases de datos del controlador de dominio del laboratorio GOAD y de AD LDS.

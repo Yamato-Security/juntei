@@ -207,6 +207,43 @@ ys-browser-parser의 양식 기록 테스트 데이터베이스를 대상으로,
 있는 활동의 이전 상태입니다. 합성 데이터베이스에서는 삭제된 활동과 업로드된 작업이 Juntei가 복구하는 두
 행입니다.
 
+## Capability Access Manager { #capability-access-manager }
+
+`parse-sqlite capability-access`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)의
+SQLite 리더로 `CapabilityAccessManager.db`와 `CapabilityConsentStorage.db`를 읽고 `-wal` 파일을 적용합니다.
+커밋이 허용되는 라이선스의 공개 데이터베이스를 찾지 못했기 때문에, 행의 의미는 Windows 11 랩 VM(빌드 26300)에서
+확인했습니다. 스크립트가 시간을 기록하는 동안 PowerShell과 테스트 프로그램이 사용자 및 SYSTEM으로 위치를
+사용했습니다. 각 사용은 끝날 때 행 하나가 기록되었고, 시작 및 종료 시간은 기록된 시간과 0.05초 이내로
+일치했습니다. `FileID` 문자열은 `0000` 뒤에 프로그램 파일의 SHA-1이 이어진 형태였으며(`sha1sum`으로 확인), 설정 14개는
+레지스트리 `ConsentStore` 키의 `Value`와 일치했습니다(1 `Allow`, 2 `Deny`, 3 `Prompt`).
+
+- 각 데이터베이스의 사본을 `-wal` 파일과 함께 읽은 Python `sqlite3` 라이브러리의 결과(조회 값, 시간, SHA-1,
+  설정 이름은 별도로 디코딩): 테스트 데이터베이스의 라이브 레코드 44개의 값 434개가 모두 일치했고, 테스트 중에
+  만든 VM 자체 데이터베이스의 사본 4개(각각 최대 89개 레코드)의 값도 모두 일치했습니다.
+- 각 `-wal` 파일에 커밋된 모든 상태를 `sqlite3`로 읽었습니다. Juntei가 `-wal` 프레임에서 복구하는 삭제된 행은
+  이전 상태에는 있고 마지막 상태에는 없으며, 커밋되지 않은 행은 어느 상태에도 없습니다.
+- dissect.target의 `cam` 플러그인 테스트와 그 테스트 데이터베이스(로컬에서만 사용했고 커밋하지 않음): 같은
+  Edge의 마이크 사용, 녹음기 사용, ID 행이 나왔고, 라이브 행 3개의 값 38개가 모두 일치했습니다.
+
+## 진단 데이터 { #diagnostic-data }
+
+`parse-sqlite event-transcript`는 같은 SQLite 리더로 `EventTranscript.db`를 읽습니다. Plaso의 공개
+데이터베이스(Windows 10, 이벤트 2,526개), Windows 11 랩 VM의 데이터베이스(이벤트 22개, `-wal` 파일 포함),
+합성 데이터베이스를 대상으로 다음과 비교했습니다.
+
+- Plaso의 테스트: 이벤트 2,526개, 그리고 첫 번째 이벤트의 이름, 해시, 시간, 키워드, 로깅 바이너리, 생산자,
+  공급자 그룹, 페이로드 크기, iKey, 버전.
+- 각 데이터베이스의 사본을 `-wal` 파일과 함께 읽은 Python `sqlite3` 라이브러리의 결과(시간, 조회 값, 태그,
+  페이로드는 별도로 디코딩): 테스트 데이터베이스의 라이브 이벤트 2,543개의 값 50,860개가 모두 일치했고,
+  VM 이벤트 22개의 값 440개도 모두 일치했습니다.
+- 합성 데이터베이스의 `-wal` 파일에 커밋된 모든 상태를 `sqlite3`로 읽었습니다. Juntei가 `-wal` 프레임에서
+  복구하는 삭제된 이벤트는 이전 상태에는 있고 마지막 상태에는 없으며, 커밋되지 않은 이벤트는 어느 상태에도
+  없습니다.
+
+Plaso의 데이터베이스에서는 모든 이벤트의 `timestamp`가 페이로드의 `time`과 같습니다. 랩 VM에서는 이벤트 시간이
+시스템 시계보다 4일 10시간 늦었으며, 그 차이는 모든 이벤트에서 같았습니다. `AppInteractivitySummary`
+페이로드의 `AggregationStartTime`은 시스템 시계를 나타냈습니다.
+
 ## Internet Explorer와 레거시 Edge(WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)로

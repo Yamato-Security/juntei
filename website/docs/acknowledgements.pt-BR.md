@@ -85,6 +85,10 @@ cada projeto para conhecer sua licença.
   ActivitiesCache e o plugin activitiescache do **dissect.target** serviram de referência para o banco de dados
   da Linha do tempo do Windows, com o Plaso e o dissect.database como leituras independentes; o DFIR Artifact
   Museum forneceu seus bancos de dados de teste públicos.
+- O plugin `cam` do **dissect.target** e seu banco de dados de teste serviram de referência para os bancos de
+  dados do Capability Access Manager.
+- O analisador EventTranscript do **Plaso** e seu banco de dados de teste serviram de referência para os dados de
+  diagnóstico (`EventTranscript.db`); o banco de dados de teste do Plaso está nos testes do Juntei.
 - O **dissect.database** da Fox-IT foi a leitura independente das contas do Active Directory no
   `ntds.dit`, com o leitor ESE do **impacket**, da Fortra, como segunda leitura da `link_table`. Os
   testes do dissect.database forneceram os bancos de dados do controlador de domínio do laboratório GOAD

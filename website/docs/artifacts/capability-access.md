@@ -30,7 +30,7 @@ say what the program did with the camera, microphone or location, or who was at 
 
 The same settings are in the registry, under
 `Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\<capability>`: in
-`HKLM` for the whole computer, and in each user's `NTUSER.DAT` for the user's switch, its
+`HKLM` for the whole computer, and in each user's `NTUSER.DAT` for the user's switch, with a
 `NonPackaged` subkey for desktop apps and a subkey per package family. Their `Value` is `Allow`,
 `Deny` or `Prompt`, the 1, 2 and 3 of the database. Before the database, Windows kept only the
 last use of each app there, as FILETIMEs in `LastUsedTimeStart` and `LastUsedTimeStop` values of a
@@ -86,8 +86,8 @@ them; use `-f` for one database.
 - `Label`, `Context`, `AccessGUID` and `ProgramID` are kept as stored. Their meaning is not
   documented; they were 0 for the lab VM's uses. `ProgramID` has the form of Amcache's program
   IDs.
-- The tables whose name ends in `WithConsentID` and `ShowGlobalPrompts` were empty on the lab VM:
-  their values are kept as numbers, without a scope or a setting name.
+- The tables whose names end in `WithConsentID`, and the `ShowGlobalPrompts` table, were empty on
+  the lab VM: their values are kept as numbers, without a scope or a setting name.
 - The `-wal` file keeps older versions of pages. Deleted rows that survive there or in free space
   are recovered with `Status` `Deleted`, a confidence and where they were found. Earlier versions
   of rows still in the tables, such as a setting before it changed, are not written. Carved
@@ -132,8 +132,8 @@ The summary counts the databases (and how many had a `-wal` file applied), the u
 capability, the apps and programs, the user SIDs, the blocked uses, the range of usage times, the
 prompt and identity rows, the settings, the deleted rows recovered, the rows of uncommitted or
 invalid log frames and the problems. A database whose `-wal` file is missing, unreadable or
-damaged is reported and read as far as possible. A file with one of the names that is not one of
-these databases is reported and skipped; the others are still read.
+damaged is reported and read as far as possible. A file with one of these names that is not such a
+database is reported and skipped; the others are still read.
 
 ## Output fields
 

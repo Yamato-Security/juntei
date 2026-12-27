@@ -115,6 +115,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` ‏(مع ملف `-wal` الخاص به) | [المخطط الزمني لـ Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`، `Cookies`، `Web Data`، `places.sqlite`، `cookies.sqlite`، `formhistory.sqlite` | [متصفحات الويب](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`، `CapabilityConsentStorage.db` ‏(مع ملفَّي `-wal` الخاصين بهما) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` ‏(مع ملف `-wal` الخاص به) | [البيانات التشخيصية](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`، `Windows-gather.db` ‏(Windows 11 22H2 والإصدارات الأحدث) | [فهرس Windows Search](../artifacts/windows-search.md) |
 
 ## أنواع المصادر وتغييرات التنسيق { #source-types-and-format-changes }

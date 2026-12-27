@@ -237,6 +237,53 @@ aucune activité n'y a été supprimée, et Juntei n'en récupère aucune. Les a
 journaux conservent sont des états antérieurs d'activités toujours présentes dans la table. Dans la base de
 données synthétique, l'activité supprimée et l'opération envoyée sont les deux lignes que Juntei récupère.
 
+## Capability Access Manager { #capability-access-manager }
+
+`parse-sqlite capability-access` lit `CapabilityAccessManager.db` et
+`CapabilityConsentStorage.db` avec le lecteur SQLite de
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), en appliquant les fichiers `-wal`.
+Aucune base de données publique sous une licence permettant de l'ajouter au dépôt n'a été trouvée ; la
+signification des lignes a donc été vérifiée sur une VM de laboratoire Windows 11 (build 26300) : PowerShell et un
+programme de test ont utilisé la localisation, en tant qu'utilisateur et en tant que SYSTEM, pendant que des scripts
+journalisaient les heures. Chaque utilisation a produit une ligne au moment où elle s'est arrêtée, avec des heures
+de début et de fin à moins de 0,05 seconde de celles journalisées ; les chaînes `FileID` sont `0000` suivi du SHA-1
+des fichiers des programmes (vérifié avec `sha1sum`) ; les 14 paramètres correspondent à la `Value` des clés
+`ConsentStore` du Registre (1 `Allow`, 2 `Deny`, 3 `Prompt`).
+
+- Avec la bibliothèque `sqlite3` de Python lisant une copie de chaque base de données avec son fichier `-wal`, les
+  valeurs des tables de correspondance, les heures, les SHA-1 et les noms des paramètres étant décodés
+  séparément : les 434 valeurs des 44 enregistrements actuels des bases de données de test correspondaient toutes,
+  de même que chaque valeur de quatre copies des propres bases de données de la VM prises pendant le test (jusqu'à
+  89 enregistrements chacune).
+- Chaque état validé de chaque fichier `-wal` a été lu avec `sqlite3` : les lignes supprimées que Juntei récupère
+  dans les trames `-wal` figurent dans un état antérieur et pas dans le dernier, et la ligne non validée ne figure
+  dans aucun.
+- Le test du plugin `cam` de dissect.target et sa base de données de test (utilisés localement, non ajoutés au
+  dépôt) : la même utilisation du microphone par Edge, la même utilisation par l'Enregistreur vocal et la même
+  ligne d'identité, ainsi que les 38 valeurs de ses trois lignes actuelles.
+
+## Données de diagnostic { #diagnostic-data }
+
+`parse-sqlite event-transcript` lit `EventTranscript.db` avec le même lecteur SQLite. Il a été comparé sur la base de
+données publique de Plaso (Windows 10, 2 526 événements), sur la base de données d'une VM de laboratoire
+Windows 11 (22 événements, avec son fichier `-wal`) et sur des bases synthétiques :
+
+- avec le test de Plaso : 2 526 événements, ainsi que le nom, le hachage, l'heure, les mots-clés, les binaires
+  journalisants, le producteur, le groupe de fournisseurs, la taille de la charge utile, l'iKey et la version du
+  premier événement ;
+- avec la bibliothèque `sqlite3` de Python lisant une copie de chaque base de données avec son fichier `-wal`, les
+  heures, les valeurs des tables de correspondance, les balises et les charges utiles étant décodées
+  séparément : les 50 860 valeurs des 2 543 événements actuels des bases de données de test correspondaient toutes,
+  ainsi que les 440 valeurs des 22 événements de la VM ;
+- chaque état validé du fichier `-wal` de la base synthétique a été lu avec `sqlite3` : l'événement supprimé que
+  Juntei récupère dans une trame `-wal` figure dans un état antérieur et pas dans le dernier, et l'événement non
+  validé ne figure dans aucun.
+
+Dans la base de données de Plaso, le `timestamp` de chaque événement est le `time` de sa charge utile. Sur la VM de
+laboratoire, les heures des événements avaient 4 jours et 10 heures de retard sur l'horloge système, du même écart
+pour tous les événements ; le `AggregationStartTime` de la charge utile d'un événement `AppInteractivitySummary`
+indiquait l'horloge système.
+
 ## Internet Explorer et l'ancien Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` lit `WebCacheV01.dat` avec

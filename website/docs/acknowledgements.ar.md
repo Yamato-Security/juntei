@@ -78,6 +78,10 @@
   والمكوّن الإضافي activitiescache في **dissect.target** مراجع لقاعدة بيانات المخطط الزمني لـ Windows،
   وقدّم Plaso وdissect.database قراءات مستقلة؛ وأتاح DFIR Artifact Museum قواعد بيانات الاختبار العامة
   الخاصة به.
+- كان المكوّن الإضافي `cam` في **dissect.target** وقاعدة بيانات الاختبار الخاصة به مرجعَين لقاعدتَي بيانات
+  Capability Access Manager.
+- كان محلل EventTranscript في **Plaso** وقاعدة بيانات الاختبار الخاصة به مرجعَين للبيانات التشخيصية
+  (`EventTranscript.db`)؛ وتوجد قاعدة بيانات الاختبار من Plaso في اختبارات Juntei.
 - كانت **dissect.database** من Fox-IT القراءةَ المستقلة لحسابات Active Directory في `ntds.dit`، مع قارئ ESE
   في **impacket** من Fortra قراءةً ثانية لـ `link_table`. وقدّمت اختبارات dissect.database قاعدة بيانات
   وحدة التحكم بالمجال في مختبر GOAD وقاعدة بيانات AD LDS.

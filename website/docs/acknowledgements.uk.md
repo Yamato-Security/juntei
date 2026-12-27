@@ -79,6 +79,10 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   плагін activitiescache від **dissect.target** слугували еталоном для бази даних часової шкали Windows,
   а Plaso і dissect.database — незалежними прочитаннями; DFIR Artifact Museum надав свої публічні тестові
   бази даних.
+- Плагін `cam` від **dissect.target** і його тестова база даних слугували еталоном для баз даних
+  Capability Access Manager.
+- Парсер EventTranscript від **Plaso** і його тестова база даних слугували еталоном для діагностичних
+  даних (`EventTranscript.db`); тестова база даних Plaso входить до тестів Juntei.
 - **dissect.database** від Fox-IT був незалежним прочитанням облікових записів Active Directory у
   `ntds.dit`, а зчитувач ESE з **impacket** від Fortra — другим прочитанням `link_table`. Тести
   dissect.database надали бази даних контролера домену лабораторії GOAD і AD LDS.

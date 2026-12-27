@@ -80,6 +80,10 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
   Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
   publiknya.
+- Plugin `cam` milik **dissect.target** beserta database ujinya menjadi referensi untuk database Capability
+  Access Manager.
+- Parser EventTranscript milik **Plaso** beserta database ujinya menjadi referensi untuk data diagnostik
+  (`EventTranscript.db`); database uji Plaso disertakan dalam pengujian Juntei.
 - **dissect.database** dari Fox-IT menjadi pembacaan independen atas akun Active Directory di
   `ntds.dit`, dengan pembaca ESE **impacket** milik Fortra sebagai pembacaan kedua atas `link_table`.
   Pengujian dissect.database menyediakan database domain controller lab GOAD dan AD LDS.

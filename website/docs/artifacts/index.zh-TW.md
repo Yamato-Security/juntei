@@ -1,6 +1,6 @@
 # 跡證指南 { #artifact-guide }
 
-[**64 類，共 272 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**66 類，共 277 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程、資源用量統計與資安產品中
 保留彼此重疊的痕跡。Juntei 會解析這些來源，但每個來源代表什麼意義，仍須由調查人員判讀。
@@ -24,6 +24,8 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 捷徑或 Prefetch 檔案的目標位於哪個磁碟區？ | [$Boot](boot.md) | [LNK](lnk.md)、[Prefetch](prefetch.md)、[USB 裝置](usb.md) |
 | 使用者開啟了什麼？ | [Jump Lists](jump-lists.md)、[LNK](lnk.md)、[RecentDocs](recentdocs.md) | [Windows 時間軸](activities-cache.md)、SRUM、Prefetch |
 | 使用者開啟了哪些程式與檔案，這些程式又使用了多久？ | [Windows 時間軸](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
+| 哪些程式使用了相機、麥克風或位置，又是在何時？ | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md)、[Amcache](amcache.md)、[BAM](bam.md)、處理程序建立事件 |
+| Windows 的診斷資料記錄了哪些關於所用應用程式、裝置與網頁的資訊？ | [診斷資料](event-transcript.md) | [網頁瀏覽器](browser.md)、[Windows 時間軸](activities-cache.md)、[SRUM](srum.md)、事件記錄 |
 | 是否有程式傳輸了大量資料？ | [SRUM](srum.md) | 防火牆、Proxy、DNS、封包或 EDR 遙測資料 |
 | 使用者造訪了哪些網站，又下載了什麼？ | [網頁瀏覽器](browser.md)、[Internet Explorer 與舊版 Edge](webcache.md) | Proxy 與 DNS 記錄、`$MFT` 與 USN Journal、Defender、SRUM |
 | 防火牆允許或封鎖了哪些連線？來自哪些位址、連往哪些連接埠？ | [Windows 防火牆記錄檔](firewall.md) | Security 5156 與 5157 事件、[SRUM](srum.md)、[網路](networks.md)、Proxy 與 DNS 記錄、遠端電腦的記錄 |

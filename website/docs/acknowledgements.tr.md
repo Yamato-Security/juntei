@@ -84,6 +84,10 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- **dissect.target**'ın `cam` eklentisi ve test veritabanı, Yetenek Erişim Yöneticisi'nin (Capability
+  Access Manager) veritabanları için referans olmuştur.
+- **Plaso**'nun EventTranscript ayrıştırıcısı ve test veritabanı, tanılama verileri
+  (`EventTranscript.db`) için referans olmuştur; Plaso'nun test veritabanı Juntei'nin testlerinde yer alır.
 - Fox-IT'in **dissect.database** projesi, `ntds.dit` içindeki Active Directory hesaplarının bağımsız
   okuması olmuştur; Fortra'nın **impacket** ESE okuyucusu ise `link_table` için ikinci bir okuma
   sağlamıştır. dissect.database'in testleri, GOAD laboratuvarının etki alanı denetleyicisi ve AD LDS

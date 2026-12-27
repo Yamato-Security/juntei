@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**272 أثرًا رقميًا ضمن 64 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**277 أثرًا رقميًا ضمن 66 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -25,6 +25,8 @@
 | على أي وحدة تخزين كان هدف اختصار أو ملف Prefetch؟ | [$Boot](boot.md) | [LNK](lnk.md)، [Prefetch](prefetch.md)، [أجهزة USB](usb.md) |
 | ماذا فتح المستخدم؟ | [Jump Lists](jump-lists.md)، [LNK](lnk.md)، [RecentDocs](recentdocs.md) | [المخطط الزمني لـ Windows](activities-cache.md)، SRUM، Prefetch |
 | ما البرامج والملفات التي فتحها المستخدم، وكم من الوقت استُخدمت البرامج؟ | [المخطط الزمني لـ Windows](activities-cache.md) | [Prefetch](prefetch.md)، [UserAssist](userassist.md)، [Jump Lists](jump-lists.md)، [LNK](lnk.md) |
+| ما البرامج التي استخدمت الكاميرا أو الميكروفون أو الموقع، ومتى؟ | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md)، [Amcache](amcache.md)، [BAM](bam.md)، أحداث إنشاء العمليات |
+| ماذا سجّلت البيانات التشخيصية في Windows عن التطبيقات والأجهزة والصفحات المستخدمة؟ | [البيانات التشخيصية](event-transcript.md) | [متصفحات الويب](browser.md)، [المخطط الزمني لـ Windows](activities-cache.md)، [SRUM](srum.md)، سجلات الأحداث |
 | هل نقل برنامج ما كمية كبيرة من البيانات؟ | [SRUM](srum.md) | الجدار الناري، أو الوكيل (proxy)، أو DNS، أو الحزم، أو بيانات EDR |
 | ما مواقع الويب التي زارها المستخدم، وماذا نزّل؟ | [متصفحات الويب](browser.md)، [Internet Explorer وEdge القديم](webcache.md) | سجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN، وDefender، وSRUM |
 | ما الاتصالات التي سمح بها جدار الحماية أو حظرها، ومن أي عناوين وإلى أي منافذ؟ | [سجلات جدار حماية Windows](firewall.md) | أحداث Security ‏5156 و5157، و[SRUM](srum.md)، و[الشبكات](networks.md)، وسجلات الوكيل (proxy) وDNS وأجهزة الكمبيوتر البعيدة |

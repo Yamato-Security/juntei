@@ -4,9 +4,9 @@
 form entries in SQLite databases: Chromium-based browsers' `History`, `Cookies` and `Web Data`,
 and Firefox's `places.sqlite`, `cookies.sqlite` and `formhistory.sqlite`. Windows 11 22H2 and
 later keep the Windows Search index in SQLite databases too: `Windows.db` and `Windows-gather.db`.
-So do Windows Timeline (`ActivitiesCache.db`), the Capability Access Manager
-(`CapabilityAccessManager.db` and `CapabilityConsentStorage.db`) and Diagnostic Data Viewer
-(`EventTranscript.db`). Juntei reads them without SQLite, with the newest changes of their `-wal`
+Windows also uses SQLite for Windows Timeline (`ActivitiesCache.db`), the Capability Access
+Manager (`CapabilityAccessManager.db` and `CapabilityConsentStorage.db`) and the Diagnostic Data
+Viewer (`EventTranscript.db`). Juntei reads them without SQLite, with the newest changes of their `-wal`
 files, and never writes to them. From browser, Windows Timeline, Capability Access Manager and
 diagnostic data databases it also recovers deleted entries.
 

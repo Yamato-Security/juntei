@@ -1,6 +1,6 @@
 # အထောက်အထား လမ်းညွှန် { #artifact-guide }
 
-[**အုပ်စု 64 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 272 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 66 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 277 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒေတာဘေ့စ်များ၊ user-interface မှတ်တမ်း၊ resource accounting နှင့်
 လုံခြုံရေးထုတ်ကုန်များတွင် တစ်ခုနှင့်တစ်ခု ထပ်နေသော ခြေရာများကို ထိန်းသိမ်းထားသည်။ Juntei သည် ဤရင်းမြစ်များကို
@@ -25,6 +25,8 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | ဖြတ်လမ်း သို့မဟုတ် Prefetch ဖိုင်၏ ပစ်မှတ်သည် မည်သည့် volume ပေါ်တွင် ရှိခဲ့သနည်း။ | [$Boot](boot.md) | [LNK](lnk.md)၊ [Prefetch](prefetch.md)၊ [USB စက်ပစ္စည်းများ](usb.md) |
 | အသုံးပြုသူက မည်သည့်အရာကို ဖွင့်ခဲ့သနည်း။ | [Jump Lists](jump-lists.md)၊ [LNK](lnk.md)၊ [RecentDocs](recentdocs.md) | [Windows အချိန်လိုင်း](activities-cache.md)၊ SRUM၊ Prefetch |
 | အသုံးပြုသူက မည်သည့် program များနှင့် ဖိုင်များကို ဖွင့်ခဲ့ပြီး program များကို မည်မျှ ကြာကြာ အသုံးပြုခဲ့သနည်း။ | [Windows အချိန်လိုင်း](activities-cache.md) | [Prefetch](prefetch.md)၊ [UserAssist](userassist.md)၊ [Jump Lists](jump-lists.md)၊ [LNK](lnk.md) |
+| မည်သည့် program များက camera၊ microphone သို့မဟုတ် တည်နေရာကို မည်သည့်အချိန်တွင် အသုံးပြုခဲ့သနည်း။ | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md)၊ [Amcache](amcache.md)၊ [BAM](bam.md)၊ process ဖန်တီးမှု event များ |
+| အသုံးပြုခဲ့သော app များ၊ device များနှင့် စာမျက်နှာများအကြောင်း Windows ၏ diagnostic ဒေတာက ဘာကို မှတ်တမ်းတင်ခဲ့သနည်း။ | [Diagnostic ဒေတာ](event-transcript.md) | [ဝဘ် ဘရောက်ဇာများ](browser.md)၊ [Windows အချိန်လိုင်း](activities-cache.md)၊ [SRUM](srum.md)၊ event log များ |
 | ပရိုဂရမ်တစ်ခုက ဒေတာ ပမာဏများစွာ လွှဲပြောင်းခဲ့သလား။ | [SRUM](srum.md) | Firewall၊ proxy၊ DNS၊ packet သို့မဟုတ် EDR telemetry |
 | အသုံးပြုသူက မည်သည့် website များကို ကြည့်ရှုခဲ့ပြီး မည်သည့်အရာများကို download လုပ်ခဲ့သနည်း။ | [ဝဘ် ဘရောက်ဇာများ](browser.md)၊ [Internet Explorer နှင့် legacy Edge](webcache.md) | Proxy နှင့် DNS log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ SRUM |
 | Firewall က မည်သည့် connection များကို ခွင့်ပြုခဲ့သနည်း သို့မဟုတ် ပိတ်ဆို့ခဲ့သနည်း၊ ၎င်းတို့သည် မည်သည့် address များမှ မည်သည့် port များသို့ ဖြစ်သနည်း။ | [Windows Firewall မှတ်တမ်းများ](firewall.md) | Security 5156 နှင့် 5157 event များ၊ [SRUM](srum.md)၊ [ကွန်ရက်များ](networks.md)၊ proxy၊ DNS နှင့် အဝေးရှိ ကွန်ပျူတာများ၏ log များ |

@@ -238,6 +238,48 @@ Zeilenversionen, die die Logs aufbewahren, sind frühere Zustände von Aktivitä
 In der synthetischen Datenbank sind die gelöschte Aktivität und der hochgeladene Vorgang die beiden Zeilen, die
 Juntei wiederherstellt.
 
+## Capability Access Manager { #capability-access-manager }
+
+`parse-sqlite capability-access` liest `CapabilityAccessManager.db` und `CapabilityConsentStorage.db` mit dem
+SQLite-Leser von [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) und wendet dabei die
+`-wal`-Dateien an. Es fand sich keine öffentliche Datenbank unter einer Lizenz, die ihre Aufnahme ins Repository
+erlaubt. Die Bedeutung der Zeilen wurde daher auf einer Lab-VM mit Windows 11 (Build 26300) geprüft: PowerShell und
+ein Testprogramm verwendeten den Standort, als Benutzer und als SYSTEM, während Skripte die Zeiten protokollierten.
+Jede Verwendung erhielt beim Beenden eine Zeile, mit Start- und Stoppzeiten, die höchstens 0,05 Sekunden von den
+protokollierten abwichen; die `FileID`-Zeichenfolgen bestehen aus `0000`, gefolgt vom SHA-1 der Programmdateien (mit
+`sha1sum` geprüft); die 14 Einstellungen stimmen mit dem `Value` der `ConsentStore`-Schlüssel der Registry überein
+(1 `Allow`, 2 `Deny`, 3 `Prompt`).
+
+- Die Python-Bibliothek `sqlite3` las eine Kopie jeder Datenbank mit ihrer `-wal`-Datei, wobei Nachschlagewerte,
+  Zeiten, SHA-1 und Einstellungsnamen separat dekodiert wurden: Alle 434 Werte der 44 vorhandenen Datensätze der
+  Testdatenbanken stimmten überein, ebenso jeder Wert von vier Kopien der eigenen Datenbanken der VM, die während
+  des Tests erstellt wurden (bis zu 89 Datensätze je Kopie).
+- Jeder festgeschriebene Zustand jeder `-wal`-Datei wurde mit `sqlite3` gelesen: Die gelöschten Zeilen, die Juntei
+  aus `-wal`-Frames wiederherstellt, stehen in einem früheren Zustand und nicht im letzten, und die nicht
+  festgeschriebene Zeile steht in keinem.
+- Der Test des `cam`-Plugins von dissect.target und seine Testdatenbank (lokal verwendet, nicht ins Repository
+  aufgenommen): dieselbe Mikrofonverwendung durch Edge, dieselbe Verwendung durch den Audiorekorder und dieselbe
+  Identitätszeile sowie alle 38 Werte seiner drei vorhandenen Zeilen.
+
+## Diagnosedaten { #diagnostic-data }
+
+`parse-sqlite event-transcript` liest `EventTranscript.db` mit demselben SQLite-Leser. Es wurde anhand der
+öffentlichen Datenbank von Plaso (Windows 10, 2.526 Ereignisse), der Datenbank einer Lab-VM mit Windows 11
+(22 Ereignisse, mit ihrer `-wal`-Datei) und synthetischer Datenbanken verglichen:
+
+- mit dem Test von Plaso: 2.526 Ereignisse sowie Name, Hash, Zeit, Schlüsselwörter, protokollierende Binärdateien,
+  Erzeuger, Providergruppe, Payload-Größe, iKey und Version des ersten Ereignisses;
+- mit der Python-Bibliothek `sqlite3`, die eine Kopie jeder Datenbank mit ihrer `-wal`-Datei las, wobei Zeiten,
+  Nachschlagewerte, Tags und Payloads separat dekodiert wurden: Alle 50.860 Werte der 2.543 vorhandenen Ereignisse
+  der Testdatenbanken stimmten überein, ebenso alle 440 Werte der 22 Ereignisse der VM;
+- jeder festgeschriebene Zustand der `-wal`-Datei der synthetischen Datenbank wurde mit `sqlite3` gelesen: Das
+  gelöschte Ereignis, das Juntei aus einem `-wal`-Frame wiederherstellt, steht in einem früheren Zustand und nicht
+  im letzten, und das nicht festgeschriebene Ereignis steht in keinem.
+
+In der Datenbank von Plaso ist der `timestamp` jedes Ereignisses gleich dem `time` seiner Payload. Auf der Lab-VM
+lagen die Ereigniszeiten 4 Tage und 10 Stunden hinter der Systemuhr, bei jedem Ereignis um denselben Betrag; der
+Wert `AggregationStartTime` einer `AppInteractivitySummary`-Payload folgte der Systemuhr.
+
 ## Internet Explorer und Edge Legacy (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` liest `WebCacheV01.dat` mit

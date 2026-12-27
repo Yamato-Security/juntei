@@ -244,7 +244,7 @@ files. No public database under a license that allows committing it was found, s
 the rows was checked on a Windows 11 lab VM (build 26300): the location was used by PowerShell and
 by a test program, as a user and as SYSTEM, while scripts logged the times. Each use got one row
 when it stopped, with start and stop times within 0.05 seconds of the logged ones; the `FileID`
-strings are `0000` and the SHA-1 of the program files (checked with `sha1sum`); the 14 settings
+strings are `0000` followed by the SHA-1 of the program files (checked with `sha1sum`); the 14 settings
 match the `Value` of the registry's `ConsentStore` keys (1 `Allow`, 2 `Deny`, 3 `Prompt`).
 
 - Python's `sqlite3` library, reading a copy of each database with its `-wal` file, and the lookups,

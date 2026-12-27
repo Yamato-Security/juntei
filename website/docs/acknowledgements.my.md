@@ -83,6 +83,10 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   **dissect.target** ၏ activitiescache plugin တို့သည် Windows အချိန်လိုင်း database အတွက် ကိုးကားချက်များ
   ဖြစ်ခဲ့ပြီး Plaso နှင့် dissect.database တို့သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုများ ဖြစ်ခဲ့ပါသည်။ DFIR Artifact
   Museum က ၎င်း၏ အများသုံး test database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
+- **dissect.target** ၏ `cam` plugin နှင့် ၎င်း၏ test database တို့သည် Capability Access Manager ၏ database
+  များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
+- **Plaso** ၏ EventTranscript parser နှင့် ၎င်း၏ test database တို့သည် diagnostic ဒေတာ (`EventTranscript.db`)
+  အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ Plaso ၏ test database ကို Juntei ၏ test များတွင် ထည့်သွင်းထားပါသည်။
 - Fox-IT ၏ **dissect.database** သည် `ntds.dit` ရှိ Active Directory account များအတွက် သီးခြားလွတ်လပ်သော
   ဖတ်ရှုမှု ဖြစ်ခဲ့ပြီး Fortra ၏ **impacket** ESE reader သည် `link_table` ၏ ဒုတိယ ဖတ်ရှုမှု ဖြစ်ခဲ့ပါသည်။
   dissect.database ၏ test များက GOAD lab domain controller နှင့် AD LDS database များကို ပံ့ပိုးပေးခဲ့ပါသည်။

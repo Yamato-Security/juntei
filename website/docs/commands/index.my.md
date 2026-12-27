@@ -116,6 +116,8 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (၎င်း၏ `-wal` ဖိုင်နှင့်အတူ) | [Windows အချိန်လိုင်း](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [ဝဘ် ဘရောက်ဇာများ](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (၎င်းတို့၏ `-wal` ဖိုင်များနှင့်အတူ) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (၎င်း၏ `-wal` ဖိုင်နှင့်အတူ) | [Diagnostic ဒေတာ](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 နှင့် နောက်ပိုင်း) | [Windows Search အညွှန်း](../artifacts/windows-search.md) |
 
 ## Source အမျိုးအစားများနှင့် format ပြောင်းလဲမှုများ { #source-types-and-format-changes }

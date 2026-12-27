@@ -116,6 +116,8 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (con su archivo `-wal`) | [Escala de tiempo de Windows](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navegadores web](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (con sus archivos `-wal`) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (con su archivo `-wal`) | [Datos de diagnóstico](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 y posteriores) | [Índice de Windows Search](../artifacts/windows-search.md) |
 
 ## Tipos de origen y cambios de formato { #source-types-and-format-changes }

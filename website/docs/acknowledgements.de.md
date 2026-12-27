@@ -81,6 +81,10 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   und das activitiescache-Plugin von **dissect.target** dienten als Referenzen für die Datenbank der
   Windows-Zeitachse, mit Plaso und dissect.database als unabhängigen Lesarten; das DFIR Artifact Museum stellte
   seine öffentlichen Testdatenbanken bereit.
+- Das `cam`-Plugin von **dissect.target** und seine Testdatenbank dienten als Referenzen für die Datenbanken des
+  Capability Access Managers.
+- Der EventTranscript-Parser von **Plaso** und seine Testdatenbank dienten als Referenzen für die Diagnosedaten
+  (`EventTranscript.db`); die Testdatenbank von Plaso ist in den Tests von Juntei enthalten.
 - **dissect.database** von Fox-IT war die unabhängige Lesart der Active-Directory-Konten in `ntds.dit`, mit dem
   ESE-Leser von **impacket** (Fortra) als zweiter Lesart der `link_table`. Die Tests von dissect.database lieferten
   die Datenbanken des Domänencontrollers aus dem GOAD-Labor und von AD LDS.

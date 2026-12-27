@@ -112,6 +112,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (उसकी `-wal` file के साथ) | [Windows टाइमलाइन](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [वेब ब्राउज़र](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (उनकी `-wal` files के साथ) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (उसकी `-wal` file के साथ) | [डायग्नोस्टिक डेटा](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 और बाद के संस्करण) | [Windows Search इंडेक्स](../artifacts/windows-search.md) |
 
 ## स्रोत types और format में बदलाव { #source-types-and-format-changes }

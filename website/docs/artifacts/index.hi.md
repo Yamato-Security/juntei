@@ -1,6 +1,6 @@
 # आर्टिफ़ैक्ट मार्गदर्शिका { #artifact-guide }
 
-[**64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**66 समूहों में 277 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows file system, registry, compatibility databases,
 user-interface history, resource accounting और सुरक्षा उत्पादों में एक-दूसरे से जुड़े (overlapping) निशान सुरक्षित रखता है। Juntei इन स्रोतों को parse करता है,
@@ -25,6 +25,8 @@ user-interface history, resource accounting और सुरक्षा उत�
 | किसी शॉर्टकट या Prefetch फ़ाइल का target किस volume पर था? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [USB डिवाइस](usb.md) |
 | उपयोगकर्ता ने क्या खोला? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows टाइमलाइन](activities-cache.md), SRUM, Prefetch |
 | उपयोगकर्ता ने कौन-से programs और files खोले, और programs कितनी देर उपयोग में रहे? | [Windows टाइमलाइन](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
+| किन programs ने camera, microphone या location का उपयोग किया, और कब? | [Capability Access Manager](capability-access.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), [BAM](bam.md), process creation events |
+| Windows के डायग्नोस्टिक डेटा ने उपयोग किए गए apps, devices और pages के बारे में क्या दर्ज किया? | [डायग्नोस्टिक डेटा](event-transcript.md) | [वेब ब्राउज़र](browser.md), [Windows टाइमलाइन](activities-cache.md), [SRUM](srum.md), event logs |
 | क्या किसी प्रोग्राम ने बड़ी मात्रा में data transfer किया? | [SRUM](srum.md) | Firewall, proxy, DNS, packet या EDR telemetry |
 | उपयोगकर्ता ने किन websites पर visit किया, और क्या download किया? | [वेब ब्राउज़र](browser.md), [Internet Explorer और लेगेसी Edge](webcache.md) | Proxy और DNS logs, `$MFT` और USN Journal, Defender, SRUM |
 | Firewall ने कौन-से connections allow या block किए, किन addresses से और किन ports पर? | [Windows फ़ायरवॉल लॉग](firewall.md) | Security 5156 और 5157 events, [SRUM](srum.md), [नेटवर्क](networks.md), proxy, DNS और remote computers के logs |

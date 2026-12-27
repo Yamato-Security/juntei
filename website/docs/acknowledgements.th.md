@@ -78,6 +78,10 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
   โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
   ให้ฐานข้อมูลทดสอบสาธารณะของตน
+- ปลั๊กอิน `cam` ของ **dissect.target** และฐานข้อมูลทดสอบของปลั๊กอินนั้นเป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลของ
+  Capability Access Manager
+- พาร์เซอร์ EventTranscript ของ **Plaso** และฐานข้อมูลทดสอบของพาร์เซอร์นั้นเป็นข้อมูลอ้างอิงสำหรับข้อมูลการวินิจฉัย
+  (`EventTranscript.db`) และฐานข้อมูลทดสอบของ Plaso อยู่ในการทดสอบของ Juntei
 - **dissect.database** ของ Fox-IT เป็นการอ่านผลอย่างเป็นอิสระสำหรับบัญชี Active Directory ใน `ntds.dit`
   โดยมีตัวอ่าน ESE ของ **impacket** จาก Fortra เป็นการอ่าน `link_table` อีกชุดหนึ่ง
   ชุดทดสอบของ dissect.database ให้ฐานข้อมูลของ domain controller ในแล็บ GOAD และฐานข้อมูล AD LDS
