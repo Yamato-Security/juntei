@@ -303,6 +303,8 @@ mod tests {
             .unwrap();
         let db = root.join("D/PKI/Moved/Example-CA.edb");
         put(&db, &bytes);
+        // other_volumes returns canonical paths (with \\?\ on Windows).
+        let db = db.canonicalize().unwrap();
         put(&root.join("D/Other/not-a-ca.edb"), b"");
         let c = root.join("C");
         let found = || crate::certlog::other_volumes(&c, &root);
