@@ -26,6 +26,7 @@ komutları çağırır ve sonuçları ve günlükleri bilgisayara ve inceleme ka
 | Komut | Girdi artefaktı | Ayrıntılı kılavuz |
 |---|---|---|
 | `parse-ese bits` | ESE `qmgr.db` (Windows 10 ve sonrası) | [BITS İşleri](../artifacts/bits.md) |
+| `parse-ese ntds` | ESE `ntds.dit` (bir etki alanı denetleyicisinin Active Directory veritabanı) | [Active Directory Hesapları](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Kullanıcı Erişim Günlüğü (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer ve Eski Edge](../artifacts/webcache.md) |
@@ -43,6 +44,7 @@ yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender Tespit Geçmişi](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender Koruma Günlükleri](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender karantina ağacı veya girdisi | [Defender Karantinası](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`, `pfirewall.log.old` ve başka yollardaki günlükler | [Windows Güvenlik Duvarı Günlükleri](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Grup İlkesi dosyaları](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C ve HTTPERR günlükleri](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
@@ -57,6 +59,7 @@ yazar. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk günlükleri, Atera'nın `log.txt` dosyası, ScreenConnect'in `user.config` dosyası | [Uzaktan Erişim Aracı Günlükleri](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, dışa aktarılmış görev XML'i | [Zamanlanmış Görev Dosyaları](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` ve döndürülmüş ya da gzip ile sıkıştırılmış kopyaları | [Web Erişim Günlükleri](../artifacts/web-access-logs.md) |
 
 ## [NTFS Komutları](filesystem.md) { #ntfs-commands }
 

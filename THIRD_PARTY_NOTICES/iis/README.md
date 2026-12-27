@@ -1,6 +1,6 @@
 # IIS rule sources and validation
 
-Juntei compiles in the IIS rules of [iis-sigma-rules v1.0.1](https://github.com/Yamato-Security/iis-sigma-rules/tree/v1.0.1), which Kumade also uses, and runs them locally with Yamato Security's [sigma-rust](https://github.com/Yamato-Security/sigma-rust/tree/v0.7.4), which also evaluates Sigma correlation rules. The collecting server does not need an Internet connection. Rule IDs, authors and source links appear in the alert output. Yamato Security's rules use the Detection Rule License 1.1. The upstream rules retain their respective licenses, included in this directory.
+Juntei compiles in the IIS rules of [iis-sigma-rules v1.0.1](https://github.com/Yamato-Security/iis-sigma-rules/tree/v1.0.1), which Kumade also uses, and runs them locally with Yamato Security's [sigma-rust](https://github.com/Yamato-Security/sigma-rust/tree/v0.7.5), which also evaluates Sigma correlation rules. The collecting server does not need an Internet connection. Rule IDs, authors and source links appear in the alert output. Yamato Security's rules use the Detection Rule License 1.1. The upstream rules retain their respective licenses, included in this directory.
 
 | Source | Included | Adaptation |
 |---|---:|---|

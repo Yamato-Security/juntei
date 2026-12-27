@@ -80,6 +80,9 @@ Juntei इसलिए अस्तित्व में है क्यों
   **dissect.target** का activitiescache plugin Windows टाइमलाइन database के लिए संदर्भ रहे, और Plaso तथा
   dissect.database ने स्वतंत्र readings दीं; DFIR Artifact Museum ने अपने सार्वजनिक test databases उपलब्ध
   कराए।
+- Fox-IT का **dissect.database** `ntds.dit` में Active Directory accounts की स्वतंत्र reading रहा, और
+  Fortra के **impacket** का ESE reader `link_table` की दूसरी reading रहा।
+  dissect.database के tests ने GOAD lab का domain controller और AD LDS databases उपलब्ध कराए।
 - AbdulRhman Alfaifi का **CryptnetURLCacheParser** और `wincrypt.h` की URL cache structures पर Microsoft का
   documentation CryptnetUrlCache के लिए संदर्भ रहे।
 - AboutDFIR पर Andrew Rathbun का write-up और उनका **PCAParser**, **Sygnia** का research और **Plaso** के PCA
@@ -90,12 +93,17 @@ Juntei इसलिए अस्तित्व में है क्यों
 - **Plaso** के bash, zsh और fish history parsers और उनकी test files shell histories के लिए संदर्भ रहे, साथ
   में bash, zsh, fish, ksh93, CPython, libedit और Node.js का source code भी, जो इन histories को लिखते और
   पढ़ते हैं।
+- **Plaso** का Windows Firewall parser और उसका test log, log के fields पर Microsoft के documentation के साथ,
+  Windows फ़ायरवॉल लॉग के लिए संदर्भ रहे; plaso का test log Juntei के tests में है।
 - Microsoft का Task Scheduler schema scheduled task files के लिए संदर्भ रहा; DFIR Artifact Museum ने
   Windows 10 और Windows Server 2022 की सार्वजनिक task files उपलब्ध कराईं। Task Scheduler 1.0 की `.job` files
   के लिए Microsoft के
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   का .JOB file format संदर्भ रहा, और **Plaso** का `winjob` parser दूसरा संदर्भ; Plaso की `wintask.job` test file
   Juntei के tests में है।
+- **Apache httpd**, **Nginx** और **Apache Tomcat** के documentation और source code web server access logs के लिए
+  संदर्भ रहे, और **Plaso** का Apache access log parser एक स्वतंत्र reading; Plaso की `apache_access.log` test file
+  और DFIR Artifact Museum का एक Nginx log Juntei के tests में हैं।
 - Abel Cheung का **rifiuti2**, libyal के **dtformats** में इस format के documentation के साथ,
   रीसायकल बिन की `$I` files के लिए संदर्भ रहा।
 - Alexis Brignoni के **DLEAPP** ने AnyDesk lab logs उनके अपेक्षित परिणामों और मापे गए encodings और clocks के

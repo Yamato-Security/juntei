@@ -8,6 +8,7 @@ Internet Explorer နှင့် legacy Edge တို့က ၎င်းတိ
 အညွှန်းကို [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) က ဖတ်သည်) နှင့် Windows 10 နှင့်
 နောက်ပိုင်းရှိ Background Intelligent Transfer Service (BITS) ၏ job queue ဖြစ်သော `qmgr.db` တို့သည်လည်း ESE
 ဒေတာဘေ့စ်များ ဖြစ်သည်။
+Domain controller ၏ Active Directory ဒေတာဘေ့စ်ဖြစ်သော `ntds.dit` သည်လည်း ESE ဒေတာဘေ့စ် ဖြစ်သည်။
 
 လည်ပတ်နေသော စနစ်မှ ကူးယူထားသော ဒေတာဘေ့စ်သည် များသောအားဖြင့် dirty ဖြစ်နေပြီး ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများသည်
 ၎င်း၏ transaction log များတွင်သာ ရှိနေသေးသည်။ `parse-ese` ညွှန်ကြားချက်တိုင်းသည် မူလအားဖြင့် dirty ဒေတာဘေ့စ်ဘေးရှိ log များကို
@@ -25,6 +26,7 @@ Usage:
 Commands:
   bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -71,6 +73,47 @@ juntei parse-ese bits -d evidence/ -t jsonl \
 ```
 
 [BITS job များ](../artifacts/bits.md) ကို ကြည့်ပါ။
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+User၊ ကွန်ပျူတာ၊ domain controller၊ managed service account၊ trust account၊ group နှင့် foreign security principal
+တစ်ခုလျှင် record တစ်ခုစီ ရှိပြီး ဖျက်ထားသည်များလည်း ပါဝင်သည်။ Password hash များနှင့် အခြား လျှို့ဝှက်ဒေတာများကို
+ဘယ်တော့မှ မဖတ်ပါ။ AD LDS instance ဒေတာဘေ့စ်များကို ဖော်ပြသော်လည်း မဖတ်ပါ။
+[Active Directory အကောင့်များ](../artifacts/ntds.md) ကို ကြည့်ပါ။
 
 ## `parse-ese srum` { #parse-ese-srum }
 

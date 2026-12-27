@@ -16,8 +16,8 @@
 //! WMI filters. [`super::ntds`] fills it from a database; the tests build it by hand, so the
 //! scope and filtering logic is checked on domains the public sample doesn't have.
 
+pub use crate::ntds::db::{Meta, dstime, guid_text, ntds_sid};
 use std::collections::HashMap;
-use std::fmt::Write;
 
 /// The Apply Group Policy extended right (`Apply-Group-Policy` in CN=Extended-Rights).
 pub const APPLY_GROUP_POLICY: &str = "edacfd8f-ffb3-11d1-b41d-00a0c968f939";
@@ -81,7 +81,7 @@ pub struct Principal {
     pub member_of: Vec<u32>,
 }
 
-/// A domain naming context of the database: the domain controller's own (writable), or a
+/// A domain naming context of the database: the domain controller's own (full), or a
 /// global catalog's read-only partial copy of another domain.
 #[derive(Clone, Debug, Default)]
 pub struct Domain {
@@ -101,19 +101,6 @@ impl Domain {
     pub fn key(&self) -> String {
         self.dns_name.to_ascii_lowercase()
     }
-}
-
-/// One entry of an object's replication metadata: when an attribute last changed, and where.
-#[derive(Clone, Debug)]
-pub struct Meta {
-    pub attid: u32,
-    pub attribute: String,
-    pub version: u32,
-    /// Seconds since 1601-01-01 UTC (DSTIME).
-    pub time: i64,
-    pub invocation: String,
-    pub originating_usn: i64,
-    pub local_usn: i64,
 }
 
 /// An access control entry of a GPO's DACL.
@@ -295,6 +282,8 @@ pub struct Directory {
     pub dsas: Vec<Dsa>,
     /// Names of schema objects and extended rights by schemaIDGUID / rightsGuid (lower case).
     pub guid_names: HashMap<String, String>,
+    /// `member` values that are not memberships: removed (kept with their deletion time for
+    /// linked value replication) or deactivated.
     pub deactivated_links: u64,
     pub problems: Vec<String>,
 }
@@ -303,24 +292,10 @@ impl Directory {
     /// The distinguished name, escaped as LDAP writes it (RFC 4514; `\0A` for the newline of a
     /// deleted object's name).
     pub fn dn(&self, index: u32) -> String {
-        let mut parts = Vec::new();
-        let mut at = Some(index);
-        let mut guard = 0;
-        while let Some(i) = at {
-            let Some(object) = self.objects.get(i as usize) else {
-                break;
-            };
-            if object.rdn_type.is_empty() {
-                break;
-            }
-            parts.push(format!("{}={}", object.rdn_type, escape_rdn(&object.rdn)));
-            at = object.parent;
-            guard += 1;
-            if guard > 512 {
-                break;
-            }
-        }
-        parts.join(",")
+        crate::ntds::db::dn(index, |i| {
+            let object = self.objects.get(i as usize)?;
+            Some((object.rdn_type.as_str(), object.rdn.as_str(), object.parent))
+        })
     }
 
     pub fn object(&self, index: u32) -> &Object {
@@ -514,84 +489,10 @@ pub fn is_guid(text: &str) -> bool {
             .all(|(p, n)| p.len() == n && p.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
-/// A GUID's 16 bytes as stored (the first three fields little-endian), as text.
-pub fn guid_text(bytes: &[u8]) -> Option<String> {
-    let b: &[u8; 16] = bytes.try_into().ok()?;
-    Some(format!(
-        "{:08x}-{:04x}-{:04x}-{:02x}{:02x}-{:02x}{:02x}{:02x}{:02x}{:02x}{:02x}",
-        u32::from_le_bytes([b[0], b[1], b[2], b[3]]),
-        u16::from_le_bytes([b[4], b[5]]),
-        u16::from_le_bytes([b[6], b[7]]),
-        b[8],
-        b[9],
-        b[10],
-        b[11],
-        b[12],
-        b[13],
-        b[14],
-        b[15]
-    ))
-}
-
-/// A SID as ntds.dit stores it: the last subauthority (the RID) is big-endian, so that the
-/// index sorts accounts by RID.
-pub fn ntds_sid(bytes: &[u8]) -> Option<String> {
-    let count = usize::from(*bytes.get(1)?);
-    if bytes.first() != Some(&1) || count > 15 || bytes.len() != 8 + count * 4 {
-        return None;
-    }
-    let authority = bytes[2..8]
-        .iter()
-        .fold(0u64, |a, &b| (a << 8) | u64::from(b));
-    let mut text = format!("S-1-{authority}");
-    for i in 0..count {
-        let at = 8 + i * 4;
-        let raw = [bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]];
-        let value = if i + 1 == count {
-            u32::from_be_bytes(raw)
-        } else {
-            u32::from_le_bytes(raw)
-        };
-        let _ = write!(text, "-{value}");
-    }
-    Some(text)
-}
-
 /// The domain part of a SID (`S-1-5-21-a-b-c`) and its RID.
 pub fn split_rid(sid: &str) -> Option<(&str, u32)> {
     let (domain, rid) = sid.rsplit_once('-')?;
     Some((domain, rid.parse().ok()?))
-}
-
-/// DSTIME (seconds since 1601-01-01 UTC) as RFC 3339 UTC. Zero and negative times are none.
-pub fn dstime(seconds: i64) -> Option<String> {
-    if seconds <= 0 {
-        return None;
-    }
-    let unix = seconds.checked_sub(11_644_473_600)?;
-    chrono::DateTime::from_timestamp(unix, 0)
-        .map(|t| t.to_rfc3339_opts(chrono::SecondsFormat::Secs, true))
-}
-
-/// Escape an RDN value as LDAP writes it.
-pub fn escape_rdn(value: &str) -> String {
-    let mut out = String::with_capacity(value.len());
-    let count = value.chars().count();
-    for (i, c) in value.chars().enumerate() {
-        match c {
-            ',' | '+' | '"' | '\\' | '<' | '>' | ';' | '=' => {
-                out.push('\\');
-                out.push(c);
-            }
-            '#' if i == 0 => out.push_str("\\#"),
-            ' ' if i == 0 || i + 1 == count => out.push_str("\\ "),
-            c if (c as u32) < 0x20 || c == '\u{7f}' => {
-                let _ = write!(out, "\\{:02X}", c as u32);
-            }
-            c => out.push(c),
-        }
-    }
-    out
 }
 
 /// The entries of a `gPLink` value, in stored order: `[LDAP://<GPO DN>;<options>]…`.
@@ -914,9 +815,6 @@ mod tests {
         );
         assert!(is_guid("{31B2F340-016D-11D2-945F-00C04FB984F9}"));
         assert!(!is_guid("{31B2F340-016D-11D2-945F-00C04FB984F}"));
-        assert_eq!(escape_rdn("Bird Man\nDEL:4b95"), "Bird Man\\0ADEL:4b95");
-        assert_eq!(escape_rdn(" a,b+c#"), "\\ a\\,b\\+c#");
-        assert_eq!(escape_rdn("#x "), "\\#x\\ ");
         assert_eq!(
             extensions_text(
                 "[{35378EAC-683F-11D2-A89A-00C04FBBCFA2}{53D6AB1B-2488-11D1-A28C-00C04FB94F17}][{827d319e-6eac-11d2-a4ea-00c04f79f83a}{803E14A0-B4FB-11D0-A0D0-00A0C90F574B}]"

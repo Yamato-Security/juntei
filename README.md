@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **265 individual Windows forensic artifacts in 60 families**.
+Juntei supports **270 individual Windows forensic artifacts in 63 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -171,6 +171,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[Remote access tool logs](https://yamato-security.github.io/juntei/artifacts/remote-access-logs/)** (AnyDesk `connection_trace.txt`, `file_transfer_trace.txt` and `*.trace`; TeamViewer `Connections_incoming.txt`, `Connections.txt` and `TeamViewer*_Logfile.log`; Splashtop `SPLog.txt` and `FTCLog.txt`; RustDesk logs; Atera `Packages\AgentPackage*\log.txt`; ScreenConnect `user.config`) — Connections with the other side's ID, name and address, how each was approved, session requests and ends, file transfers, AnyDesk's command lines, commands run through Atera with their output and ScreenConnect's relays, each with its time as written and its basis in UTC. | File | 11 |
 | **[User Access Logging](https://yamato-security.github.io/juntei/artifacts/ual/)** (`Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb`) — The client addresses and accounts that used a Windows Server's roles (file shares, Active Directory, DHCP, IIS and more), with daily request counts. | ESE | 7 |
 | **[Group Policy in Active Directory](https://yamato-security.github.io/juntei/artifacts/group-policy-ad/)** (`ntds.dit`) — A domain controller's GPOs with the change time of each attribute, their links, permissions and WMI filters, and the users and computers they apply to, checked against SYSVOL and what each computer applied. | ESE | 3 |
+| **[Active Directory accounts](https://yamato-security.github.io/juntei/artifacts/ntds/)** (`ntds.dit`) — A domain controller's users, computers, groups, managed service accounts and trust accounts, deleted ones included, with account flags, SPNs, delegation, password, logon and deletion times and direct group memberships with the times they were added and removed. Password hashes are never read. | ESE | 1 |
 | **[RDP bitmap cache](https://yamato-security.github.io/juntei/artifacts/rdp-cache/)** (`Cache????.bin`, `bcache*.bmc`) — Tiles of the remote screens a user saw with the Remote Desktop client, saved as images for RdpCacheStitcher and as a collage of each cache file, including the compressed tiles of older clients. | File | 1 |
 
 ### System Information
@@ -210,7 +211,9 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[BITS jobs](https://yamato-security.github.io/juntei/artifacts/bits/)** (`qmgr.db`) — Downloads and uploads programs queued with the Background Intelligent Transfer Service: each file's URL and local path, the job's owner, state, errors, proxy and the command BITS runs when the job ends, with the job's times; earlier versions of jobs carved from the database file. | ESE | 1 |
 | **[CryptnetUrlCache](https://yamato-security.github.io/juntei/artifacts/cryptnet-url-cache/)** (`CryptnetUrlCache\MetaData`, `Content`) — URLs CryptoAPI and `certutil -urlcache` downloaded, with each one's last sync time, HTTP response details and the content's hashes and kind. | File | 2 |
 | **[IIS W3C and HTTPERR logs](https://yamato-security.github.io/juntei/commands/execution/#parse-file-iis)** — Site requests, HTTP.sys errors and optional Sigma alerts with source line numbers. | File | 2 |
+| **[Apache, Nginx and Tomcat access logs](https://yamato-security.github.io/juntei/artifacts/web-access-logs/)** (`access.log`, `access_log`, `localhost_access_log.*.txt`) — Requests in the Common and Combined Log Formats with their UTC times and logged offsets, and optional Sigma alerts with source line numbers. | File | 3 |
 | **[Networks](https://yamato-security.github.io/juntei/artifacts/networks/)** (`SOFTWARE`, `SYSTEM`) — Networks joined with first and last connection times in UTC, gateway MAC addresses and DNS suffixes, interfaces and DHCP leases, shares, port proxies and persistent routes. | Registry | 7 |
+| **[Windows Firewall logs](https://yamato-security.github.io/juntei/artifacts/firewall/)** (`pfirewall.log`, `pfirewall.log.old`) — Connections Windows Firewall allowed and packets it dropped: protocol, addresses, ports, direction, TCP and ICMP details, the process ID on recent Windows 11 versions, and how many lines Windows could not log. Each line is read by the log's own field list, and times stay in local time as written. | File | 1 |
 
 ### Security Products
 

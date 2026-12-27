@@ -136,6 +136,20 @@ SDDL，包括其 3,384 個回呼 ACE 的條件。
 在每一筆用戶端資料列中，有計數的日子都從 `InsertDate` 的 UTC 日期開始、到 `LastAccess` 的
 UTC 日期為止，且其總和等於 `TotalAccesses`。
 
+## Active Directory 帳戶 { #active-directory-accounts }
+
+`parse-ese ntds` 使用與 `gpo-analysis` 相同的 ESE 讀取器與相同的交易記錄重播來讀取 `ntds.dit`。每個安全性主體的每個匯出欄位（`SourceFile` 與 `Problems` 除外）都與獨立的讀取結果比較過：物件及其屬性使用 Fox-IT 的 dissect.database 1.1，`link_table` 的資料列使用 dissect 的 ESE 讀取器，而 impacket 的 ESE 讀取器（0.13.1）逐列讀取這些資料列，也得到相同的結果。比較用的指令碼依據 Microsoft 的規格，自行解碼群組成員資格中繼資料、刪除的複寫中繼資料、LargeInteger 時間，以及帳戶與群組旗標。
+
+| 資料庫 | 安全性主體 | 比較的值 | 差異 |
+|---|---:|---:|---:|
+| DFIR Artifact Museum 的網域控制站，依原樣（`--no-log-replay`） | 97 | 4,365 | 0 |
+| 同一個資料庫，重播記錄檔後（dissect 讀取 `ese-recover` 寫出的副本） | 97 | 4,365 | 0 |
+| GOAD 網域控制站（dissect.database 的測試） | 183 | 8,235 | 0 |
+| dissect.database 的 `fve` 樣本 | 93 | 4,185 | 0 |
+| dissect.database 的 `large` 樣本 | 41,346 | 1,860,570 | 0 |
+
+兩個 ESE 讀取器對 `link_table` 的每一筆資料列（84、137、90 與 29,063 筆）都一致。GOAD 資料庫有一項已移除的群組成員資格：其值的中繼資料所記錄的移除時間，與其 `link_deltime` 在同一秒。沒有任何樣本含有限制委派或以資源為基礎的限制委派、群組受管理的服務帳戶、設有到期日的帳戶或已停用的成員資格，因此由單元測試以合成的值涵蓋這些情況。測試也會確認機密屬性的任何值（密碼雜湊、補充認證、信任與 LSA 機密值、PEK）都不會出現在任何輸出格式中。AD LDS 資料庫只會回報而不會讀取，被截斷或損毀的副本則會保留可讀取的部分。詳細資料與檢查碼請見 `test_files/ntds/README.md`。
+
 ## 網頁瀏覽器 { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 是 Sootmark 的 browser、
@@ -294,6 +308,18 @@ TeamViewer 15.50.5，其連線清單產生了與 plaso 相同的值，其記錄�
 `parse-file scheduled-tasks` 依照 Microsoft 的工作排程器結構描述自行讀取 XML。為了比較而以 Python 的 ElementTree 另外撰寫的獨立讀取程式，在 DFIR Artifact Museum 的 Windows 10 與 Windows Server 2022 電腦上全部 204 個工作檔案中，對註冊資訊、設定、觸發程序（含每個邊界的基準）、主體與動作的值，共 5,976 個欄位，都得到與 Juntei 相同的結果；CSV 輸出也與 JSONL 保有相同的值。合成的測試檔案涵蓋每種觸發程序與動作類型、每項設定、兩種位元組順序的 UTF-16、UTF-8、填補、未知元素與損毀的檔案；ElementTree 會拒絕讀取損毀的檔案，因此測試會檢查 Juntei 從中保留了什麼。
 
 工作排程器 1.0 的 `.job` 檔案依照 Microsoft [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) 第 2.4 節讀取，並以 plaso 的 `winjob` 剖析器作為第二個參考依據。為了比較而僅依規格以 Python 的 `struct` 模組另外撰寫的獨立讀取程式，會讀取固定長度區段的每個欄位、上次執行時間、字串、使用者資料與保留資料、每個觸發程序的值（含每種觸發程序類型的日、週與月），以及工作簽章。它的 `SCHED_*` 名稱取自 Microsoft 的工作排程器錯誤與成功常數清單，該清單與 Juntei 的表格有相同的 43 個名稱。在 plaso 的 Windows 7 測試檔案 `wintask.job` 與 17 個含 `.job` 內容的合成檔案上，全部 3,181 個欄位都得到相同的值，CSV 輸出也與 JSONL 保有相同的值（792 個儲存格）。`wintask.job` 也得到 plaso 測試所預期的值：上次執行於 2013-08-24 12:42:00.112、自 2013-07-12 15:42 起且沒有結束日期的每日觸發程序，以及程式、參數與作者 `Brian`。合成檔案涵蓋 Windows Vista、7、8、8.1 與 10 的產品版本、每個欄位與觸發程序類型、狀態代碼、工作簽章、未知的版本與值、指向檔案外的位移、比檔案還長的字串、超出檔案所能容納的觸發程序數量、300 個觸發程序，以及被截斷的檔案。在 3,000 份隨機變更、插入或截掉位元組的副本上，對於仍含有工作的 2,952 份副本，兩種讀取在全部 280,413 個欄位上都一致，而且 Juntei 能讀完每一份副本而不中斷。規格稱為觸發程序陣列大小的欄位，Juntei 會依照 Windows 的寫法與 plaso 的讀法，當作觸發程序的數量讀取。找不到其他以相容授權公開的 `.job` 檔案（DFIR Artifact Museum 只有工作 XML）。
+
+## Windows 防火牆記錄檔 { #windows-firewall-logs }
+
+`parse-file firewall` 會依每個記錄檔的 `#Fields` 標頭自行讀取記錄檔。為了比較而以 Python 另外撰寫、與 Juntei 不共用任何程式碼的獨立讀取程式，在 16 個測試記錄檔全部 530 筆記錄的每個欄位（11,660 個欄位）上，無論是 CSV、JSON 或 JSONL 輸出，都得到相同的值，每筆記錄的問題數量也相同。這些記錄檔包括 Windows 11 版本 26H2 在實驗室 VM 上寫入的三個記錄檔（含一行 `INFO-EVENTS-LOST` 的目前記錄檔，以及來自不同次輪替的兩個 `pfirewall.log.old` 檔案，其中一個含有 NUL 填補；所有位址皆已替換）、17 欄位配置的 plaso 公開測試記錄檔，以及合成記錄檔，涵蓋 Windows Vista 到 Windows 10 的配置、其他欄位順序與時間格式、重複與缺少的標頭，以及損毀的行。plaso 的記錄檔產生了 plaso 測試所預期的 15 筆項目，以及測試針對其中一筆檢查的全部十個值：時間、兩端的位址與連接埠、大小、TCP 旗標，以及序號、確認號碼與視窗大小。Juntei 的測試也會將 Windows 11 記錄檔的每筆記錄與其所在行的欄位比對。
+
+## 網頁伺服器存取記錄檔 { #web-server-access-logs }
+
+`parse-file web-access-logs` 依照 Apache httpd 的 mod_log_config、Nginx 的記錄模組與 Tomcat 的 AccessLogValve 所記載的格式，自行讀取記錄檔。測試用的記錄檔包括：plaso 的 Apache 測試記錄檔、DFIR Artifact Museum 的一份 Nginx 記錄檔、Apache httpd 2.4.71、Nginx 1.30.6 與 Apache Tomcat 10.1.63 為測試寫入的記錄檔（以 common 與 combined 格式、Apache 的 `vhost_common`、Debian 的 `vhost_combined`、Nginx 的 `main`，以及含額外欄位之格式寫成的十個記錄檔），以及合成檔案。伺服器寫入的記錄檔包含相同的 29 筆要求，其中有攻擊，也有各伺服器所寫入的跳脫字元。合成檔案涵蓋罕見的變體、損毀的行、輪替與 gzip 壓縮的副本，以及不是存取記錄檔的檔案。
+
+為了比較而以 Python 另外撰寫的獨立讀取程式，以依所記載格式建立的規則運算式比對每一行，並依各伺服器原始碼中的跳脫規則解碼。在 23 個存取記錄檔共 391 行中，它找出相同的 11 行非存取記錄行，並在其餘 380 行的每一行中得到相同的 18 個值（共 6,840 個值），CSV 輸出也與 JSONL 保有相同的值（9,384 個儲存格）。plaso 的 Apache 測試記錄檔得到 plaso 測試所預期的 14 筆項目與其值；Juntei 也保留了 plaso 以警告略過的第 8 行，並解碼 plaso 保留原樣的 `\"`。
+
+在 Sigma 掃描方面，每個檔案的要求都被寫入具有相同欄位的 IIS W3C 記錄檔，再以 `parse-file iis --sigma` 掃描。適用於兩者的 20 條內建偵測規則，在相同的 362 筆要求上產生相同的 148 筆警示。在 3,000 份隨機變更、插入或截掉位元組的測試檔案副本上，Juntei 讀完了每個檔案而不中斷。
 
 ## 從登錄檔衍生的跡證 { #registry-derived-artifacts }
 

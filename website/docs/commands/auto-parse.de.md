@@ -159,7 +159,7 @@ Die Zeitzonenkonfiguration der gesicherten Systeme finden Sie in den Ergebnissen
 
 ## Ausgeführte Parser { #parsers-it-runs }
 
-[**265 einzelne Artefakte in 60 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**270 einzelne Artefakte in 63 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Fällt ein Parser aus, werden die übrigen nicht angehalten. `auto-parse` führt für jeden erkannten
 Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Befehle wie das manuelle Parsen, etwa
@@ -177,6 +177,9 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 - SRUM
 - Benutzerzugriffsprotokollierung (UAL)
 - Gruppenrichtlinienanalyse der `ntds.dit` eines Domänencontrollers, mit SYSVOL und jedem gesicherten Computer
+- Active-Directory-Konten in der `ntds.dit` eines Domänencontrollers: Benutzer, Computer, Gruppen, verwaltete
+  Dienstkonten und Vertrauensstellungskonten mit ihren Flags, ihrer Delegierung, ihren Zeitpunkten und
+  Gruppenmitgliedschaften
 - Windows-Zeitachse (`ActivitiesCache.db`): Aktivitäten, ausstehende Uploads und wiederhergestellte gelöschte Zeilen
 - Webbrowser-Verlauf, Downloads, Cookies und Formularverlauf (Chromium- und Firefox-basierte Browser)
 - WebCache von Internet Explorer und dem alten Edge: Verlauf, Downloads, Cookies und Cache-Einträge
@@ -210,7 +213,9 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 - [Protokolle des Programmkompatibilitäts-Assistenten](../artifacts/pca.md)
 - [PowerShell-Verlauf](../artifacts/powershell-history.md), [PowerShell-Transkripte](../artifacts/powershell-transcripts.md), [Unix-Shell- und REPL-Verlauf](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [Windows-Firewall-Protokolle](../artifacts/firewall.md)
 - [IIS-W3C- und HTTPERR-Protokolle](execution.md#parse-file-iis)
+- [Webzugriffsprotokolle](../artifacts/web-access-logs.md) (Apache, Nginx und Tomcat)
 - [Defender-Schutzprotokolle](../artifacts/defender-logs.md)
 - [Anwendungskompatibilität](../artifacts/appcompat.md), [FeatureUsage, RecentApps und an die Taskleiste angeheftete Elemente](../artifacts/featureusage.md), [Anwendungsverlauf](../artifacts/app-history.md)
 - [Listen zuletzt verwendeter Elemente (MRU)](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Sicherheitseinstellungen](../artifacts/security-settings.md)
@@ -326,14 +331,21 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 │   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
+│   │   ├── FirewallLogs.csv
+│   │   ├── FirewallLogs-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
 │   │   ├── SRUM-NetworkUsages.csv
-│   │   └── SRUM-PushNotifications.csv
+│   │   ├── SRUM-PushNotifications.csv
+│   │   ├── WebAccessLogs-Requests.csv
+│   │   ├── WebAccessLogs-SigmaAlerts.csv
+│   │   └── WebAccessLogs-logs.txt
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
+│   │   ├── NTDS.csv  # accounts, computers and groups, from a domain controller
+│   │   ├── NTDS-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -424,8 +436,8 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 | `FileAndFolderOpening` | Jump Lists, LNK-Verknüpfungen, Microsoft Office, MRU-Listen, Dialoge zum Öffnen und Speichern unter, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Papierkorb, ShimCache, Windows-Search-Index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN-Journal |
-| `NetworkActivity` | BITS-Jobs (in die Warteschlange gestellte Downloads und Uploads); URL-Cache von CryptoAPI (Downloads mit `certutil -urlcache`, CRLs und OCSP-Antworten); Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen; SRUM-Verbindungen, -Datenverkehr und -Push-Benachrichtigungen |
-| `LateralMovement` | Ausgehende Remotedesktop-, PuTTY- und WinSCP-Verbindungen der Benutzer, zugeordnete Laufwerke und Freigaben; Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect; RDP-Bitmap-Caches (die Kacheln der entfernten Bildschirme); Benutzerzugriffsprotokollierung (die Clients der Rollen eines Servers); Gruppenrichtlinien aus der `ntds.dit` und SYSVOL eines Domänencontrollers |
+| `NetworkActivity` | BITS-Jobs (in die Warteschlange gestellte Downloads und Uploads); URL-Cache von CryptoAPI (Downloads mit `certutil -urlcache`, CRLs und OCSP-Antworten); Protokolle der Windows-Firewall (zugelassene Verbindungen und verworfene Pakete); Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen; SRUM-Verbindungen, -Datenverkehr und -Push-Benachrichtigungen; Zugriffsprotokolle von Apache, Nginx und Tomcat mit ihren Sigma-Alarmen |
+| `LateralMovement` | Ausgehende Remotedesktop-, PuTTY- und WinSCP-Verbindungen der Benutzer, zugeordnete Laufwerke und Freigaben; Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect; RDP-Bitmap-Caches (die Kacheln der entfernten Bildschirme); Benutzerzugriffsprotokollierung (die Clients der Rollen eines Servers); Gruppenrichtlinien aus der `ntds.dit` und SYSVOL eines Domänencontrollers; Active-Directory-Konten, Computer und Gruppen aus der `ntds.dit` |
 | `Persistence` | Startkonfiguration (BCD), Registry-Autostarts, Dienste, TaskCache, Dateien geplanter Aufgaben (`Windows\System32\Tasks` und `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Anwendungskompatibilität, BAM und DAM, FeatureUsage und angeheftete Elemente, MuiCache, Prefetch, Prefetch-Zeitleiste, SRUM-Anwendungs-/CPU-Aktivität, UserAssist, Windows-Zeitachse (`ActivitiesCache.db`) |
 | `Registry` | Allgemeine Hive-Schlüssel und -Werte, einschließlich wiederhergestellter Datensätze |
@@ -449,6 +461,9 @@ Die standardmäßigen CSV-Dateinamen sind `Registry-SAM.csv`, `LNK.csv`, `Recycl
 `PCA.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
+`FirewallLogs.csv`,
+`WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
+`NTDS.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -468,6 +483,8 @@ Die Tabellen der Benutzerzugriffsprotokollierung liegen in `LateralMovement`, ei
 Die Gruppenrichtlinientabellen liegen in `LateralMovement`, eine Datei pro Tabelle, etwa `GPO-GPOs.csv` und
 `GPO-Affected.csv`, zusammen mit `GPO-logs.txt`; siehe
 [Gruppenrichtlinienanalyse](gpo-analysis.md#in-auto-parse-and-super-timeline).
+Die Active-Directory-Konten liegen in `LateralMovement/NTDS.csv`, neben den Gruppenrichtlinientabellen, zusammen
+mit `NTDS-logs.txt`; siehe [Active-Directory-Konten](../artifacts/ntds.md#automatic-parsing).
 Die Datensätze des RDP-Bitmap-Caches liegen in `LateralMovement/RdpCache.csv`, die Collage jeder Cachedatei liegt in
 `LateralMovement/RdpCache/<user>/<cache file>/`, daneben jede Kachel, wenn `--extract-rdp-tiles` angegeben ist; siehe
 [RDP-Bitmap-Cache](../artifacts/rdp-cache.md#automatic-parsing).
@@ -630,8 +647,8 @@ Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
-IIS Sigma:
-      --sigma               Scan IIS requests with the bundled webserver Sigma rules
+Web Server Sigma:
+      --sigma               Scan IIS, Apache, Nginx and Tomcat requests with the bundled webserver Sigma rules
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:

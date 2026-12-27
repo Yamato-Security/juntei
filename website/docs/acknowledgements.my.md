@@ -83,6 +83,9 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   **dissect.target** ၏ activitiescache plugin တို့သည် Windows အချိန်လိုင်း database အတွက် ကိုးကားချက်များ
   ဖြစ်ခဲ့ပြီး Plaso နှင့် dissect.database တို့သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုများ ဖြစ်ခဲ့ပါသည်။ DFIR Artifact
   Museum က ၎င်း၏ အများသုံး test database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
+- Fox-IT ၏ **dissect.database** သည် `ntds.dit` ရှိ Active Directory account များအတွက် သီးခြားလွတ်လပ်သော
+  ဖတ်ရှုမှု ဖြစ်ခဲ့ပြီး Fortra ၏ **impacket** ESE reader သည် `link_table` ၏ ဒုတိယ ဖတ်ရှုမှု ဖြစ်ခဲ့ပါသည်။
+  dissect.database ၏ test များက GOAD lab domain controller နှင့် AD LDS database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
 - AbdulRhman Alfaifi ၏ **CryptnetURLCacheParser** နှင့် `wincrypt.h` URL cache structure များအကြောင်း Microsoft ၏
   စာတမ်းတို့သည် CryptnetUrlCache အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
 - AboutDFIR ပေါ်ရှိ Andrew Rathbun ၏ write-up နှင့် ၎င်း၏ **PCAParser**၊ **Sygnia** ၏ သုတေသနနှင့် **Plaso** ၏ PCA
@@ -93,12 +96,18 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
 - **Plaso** ၏ bash၊ zsh နှင့် fish history parser များနှင့် ၎င်းတို့၏ test ဖိုင်များသည် shell history များကို ရေးသားပြီး
   ဖတ်သော bash၊ zsh၊ fish၊ ksh93၊ CPython၊ libedit နှင့် Node.js ၏ source code နှင့်အတူ ထို history များအတွက်
   ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
+- **Plaso** ၏ Windows Firewall parser နှင့် ၎င်း၏ test log တို့သည် log ၏ field များအကြောင်း Microsoft ၏ စာတမ်းနှင့်အတူ
+  Windows Firewall log များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ plaso ၏ test log သည် Juntei ၏ စမ်းသပ်မှုများတွင် ပါဝင်ပါသည်။
 - Microsoft ၏ Task Scheduler schema သည် scheduled task ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး DFIR Artifact
   Museum က Windows 10 နှင့် Windows Server 2022 မှ အများသုံး task ဖိုင်များကို ပံ့ပိုးပေးခဲ့ပါသည်။ Microsoft ၏
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   ရှိ .JOB file format သည် Task Scheduler 1.0 `.job` ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး **Plaso** ၏ `winjob`
   parser သည် ဒုတိယ ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။ Plaso ၏ `wintask.job` စမ်းသပ်ဖိုင်သည် Juntei ၏ စမ်းသပ်မှုများတွင်
   ပါဝင်ပါသည်။
+- **Apache httpd**၊ **Nginx** နှင့် **Apache Tomcat** တို့၏ documentation နှင့် source code သည် web server access
+  log များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး **Plaso** ၏ Apache access log parser သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခု
+  ဖြစ်ခဲ့ပါသည်။ Plaso ၏ `apache_access.log` စမ်းသပ်ဖိုင်နှင့် DFIR Artifact Museum မှ Nginx log တစ်ခုသည် Juntei ၏
+  စမ်းသပ်မှုများတွင် ပါဝင်ပါသည်။
 - Abel Cheung ၏ **rifiuti2** သည် Recycle Bin ၏ `$I` ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး libyal ၏
   **dtformats** စာတမ်းက ထို format ကို ရှင်းပြထားပါသည်။
 - Alexis Brignoni ၏ **DLEAPP** သည် AnyDesk lab log များကို ၎င်းတို့၏ မျှော်လင့်ထားသော ရလဒ်များ၊ တိုင်းတာထားသော

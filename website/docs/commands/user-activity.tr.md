@@ -7,6 +7,7 @@ ile eski Edge'in geçmişlerini, indirmelerini, çerezlerini ve önbelleklerini 
 Windows 11 21H2'ye kadarki Windows Search dizini olan `Windows.edb` (22H2 ve sonrasının SQLite
 dizinini [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) okur) ve Windows 10 ve sonrasında
 Arka Plan Akıllı Aktarım Hizmeti'nin (BITS) iş kuyruğu olan `qmgr.db` de öyledir.
+Bir etki alanı denetleyicisinin Active Directory veritabanı olan `ntds.dit` de bir ESE veritabanıdır.
 
 Çalışan bir sistemden kopyalanan bir veritabanı genellikle kirlidir: en yeni değişiklikleri hâlâ yalnızca işlem
 günlüklerindedir. Her `parse-ese` komutu, kirli bir veritabanının yanındaki günlükleri varsayılan olarak hiçbir
@@ -24,6 +25,7 @@ Usage:
 Commands:
   bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -70,6 +72,47 @@ juntei parse-ese bits -d evidence/ -t jsonl \
 ```
 
 Bkz. [BITS İşleri](../artifacts/bits.md).
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+Silinmiş olanlar dahil her kullanıcı, bilgisayar, etki alanı denetleyicisi, yönetilen hizmet hesabı,
+güven hesabı, grup ve yabancı güvenlik sorumlusu için bir kayıt yazılır. Parola karmaları ve diğer
+sırlar hiçbir zaman okunmaz. AD LDS örneklerinin veritabanları bildirilir, ancak okunmaz. Bkz.
+[Active Directory Hesapları](../artifacts/ntds.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

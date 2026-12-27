@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**265 artefatos individuais em 60 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**270 artefatos individuais em 63 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -27,13 +27,16 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Quais programas e arquivos um usuário abriu, e por quanto tempo os programas ficaram em uso? | [Linha do tempo do Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Um programa transferiu uma grande quantidade de dados? | [SRUM](srum.md) | Telemetria de firewall, proxy, DNS, pacotes ou EDR |
 | Quais sites um usuário visitou, e o que ele baixou? | [Navegadores web](browser.md), [Internet Explorer e Edge legado](webcache.md) | Logs de proxy e DNS, `$MFT` e Diário USN, Defender, SRUM |
+| Quais conexões o firewall permitiu ou bloqueou, de quais endereços e para quais portas? | [Logs do Firewall do Windows](firewall.md) | Eventos 5156 e 5157 do Security, [SRUM](srum.md), [Redes](networks.md), logs de proxy, DNS e dos computadores remotos |
 | O que o `certutil` ou o Windows baixou por URL, e o arquivo ainda está no cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de criação de processos, logs de proxy e DNS, `$MFT` e Diário USN |
 | O que um programa colocou na fila para download ou upload com o BITS, e o que é executado quando o trabalho termina? | [Trabalhos do BITS](bits.md) | Log de eventos BITS-Client, eventos de criação de processos, [Prefetch](prefetch.md), `$MFT` e Diário USN, logs de proxy |
 | Com quem um usuário trocou e-mails, e o que estava anexado? | [Outlook](outlook.md) | Logs de servidores e gateways de e-mail, `$MFT` e Diário USN, Defender, LNK e Jump Lists |
 | Quais solicitações web chegaram ao IIS ou foram rejeitadas pelo HTTP.sys? | [Logs W3C do IIS e HTTPERR](../commands/execution.md#parse-file-iis) | Logs de aplicativos web e eventos de criação de processos |
+| Quais solicitações chegaram a um servidor Apache, Nginx ou Tomcat, e alguma delas parecia um ataque? | [Logs de acesso web](web-access-logs.md) | Logs de aplicativos web, arquivos na raiz web (`$MFT` e Diário USN), eventos de criação de processos |
 | Quais clientes e contas usaram este servidor, e em quais dias? | [Registro de acesso do usuário (UAL)](ual.md) | Logs de eventos Security, logs de SMB e RDP, logs de firewall |
 | Quem se conectou com AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ou ScreenConnect, de onde, e o que transferiu ou executou? | [Logs de ferramentas de acesso remoto](remote-access-logs.md) | Eventos de criação de serviço e de logon, [Prefetch](prefetch.md), [Amcache](amcache.md), logs de firewall e de proxy |
 | O que um usuário viu nos computadores que acessou pela Área de Trabalho Remota? | [Cache de bitmaps do RDP](rdp-cache.md) | [Acesso remoto (lado do usuário)](remote-access.md), [Jump Lists](jump-lists.md), os eventos de logon dos computadores remotos e o [UAL](ual.md) |
+| Quais contas de domínio foram criadas, excluídas ou adicionadas a grupos privilegiados, e quais podem delegar? | [Contas do Active Directory](ntds.md) | Os logs de eventos Security dos controladores de domínio (4720, 4726, 4728, 4732, 4756), [Política de Grupo no Active Directory](group-policy-ad.md) |
 | Um GPO distribuiu tarefas, scripts ou administradores para muitos computadores, e para quais? | [Política de Grupo no Active Directory](group-policy-ad.md) | Os logs de eventos da Política de Grupo dos computadores, [Cache do Agendador de Tarefas](taskcache.md), [Serviços](services.md), [SAM](sam.md) |
 | Foi configurada persistência? | [Serviços](services.md), [TaskCache](taskcache.md), [Registro](registry.md) | Logs de eventos, Prefetch, `$MFT` |
 | Quais tarefas agendadas estão registradas, o que executam, com qual conta e quando são iniciadas? Quando uma tarefa `.job` foi executada pela última vez? | [Arquivos de tarefas agendadas](scheduled-tasks.md) | [TaskCache](taskcache.md), logs de eventos do Agendador de Tarefas e Security, [Prefetch](prefetch.md) |

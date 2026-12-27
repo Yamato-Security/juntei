@@ -159,6 +159,34 @@ der von `dissect.esedb` bereitgestellten Werte überein.
 Werte überein. In jeder Client-Zeile reichten die Tage mit Anzahlen vom UTC-Tag von `InsertDate` bis zum UTC-Tag von
 `LastAccess` und ergaben in der Summe `TotalAccesses`.
 
+## Active-Directory-Konten { #active-directory-accounts }
+
+`parse-ese ntds` liest `ntds.dit` mit demselben ESE-Leser und derselben Wiedergabe der Transaktionsprotokolle wie
+`gpo-analysis`. Jede exportierte Spalte jedes Sicherheitsprinzipals (alle außer `SourceFile` und `Problems`) wurde
+mit einer unabhängigen Lesart verglichen: dissect.database 1.1 von Fox-IT für die Objekte und ihre Attribute und
+der ESE-Leser von dissect für die Zeilen der `link_table`, die der ESE-Leser von impacket (0.13.1) Zeile für Zeile
+gleich las. Die Metadaten der Gruppenmitgliedschaften, die Replikationsmetadaten der Löschungen, die
+LargeInteger-Zeitpunkte sowie die Konto- und Gruppen-Flags dekodierte das Vergleichsskript selbst, anhand der
+Spezifikationen von Microsoft.
+
+| Datenbank | Sicherheitsprinzipale | Verglichene Werte | Abweichend |
+|---|---:|---:|---:|
+| Domänencontroller des DFIR Artifact Museum, unverändert (`--no-log-replay`) | 97 | 4.365 | 0 |
+| Derselbe, Protokolle eingespielt (dissect liest die von `ese-recover` geschriebene Kopie) | 97 | 4.365 | 0 |
+| Domänencontroller des GOAD-Labors (Tests von dissect.database) | 183 | 8.235 | 0 |
+| Beispieldatenbank `fve` von dissect.database | 93 | 4.185 | 0 |
+| Beispieldatenbank `large` von dissect.database | 41.346 | 1.860.570 | 0 |
+
+Die beiden ESE-Leser stimmten bei jeder Zeile der `link_table` überein (84, 137, 90 und 29.063 Zeilen). Die
+GOAD-Datenbank enthält eine entfernte Gruppenmitgliedschaft: Die Metadaten ihres Werts datieren die Entfernung auf
+dieselbe Sekunde wie ihr `link_deltime`. Keine der Beispieldatenbanken enthält eingeschränkte oder
+ressourcenbasierte Delegierung, ein gruppenverwaltetes Dienstkonto, ein Konto mit Ablaufdatum oder eine
+deaktivierte Mitgliedschaft; Unit-Tests decken diese Fälle daher mit synthetischen Werten ab. Die Tests prüfen
+außerdem, dass kein Wert eines geheimen Attributs (Kennwort-Hashes, ergänzende Anmeldeinformationen, Werte von
+Vertrauensstellungs- und LSA-Secrets, der PEK) in ein Ausgabeformat gelangt. Eine AD-LDS-Datenbank wird gemeldet
+und nicht gelesen, und abgeschnittene und beschädigte Kopien behalten, was lesbar ist. Details und Prüfsummen
+stehen in `test_files/ntds/README.md`.
+
 ## Webbrowser { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ist ein gepflegter Fork der Crates
@@ -368,6 +396,44 @@ geändert, eingefügt oder abgeschnitten wurden, stimmen beide Lesarten in allen
 Spezifikation als Größe des Trigger-Arrays bezeichnet, als Anzahl der Trigger, so wie Windows es schreibt und plaso es
 liest. Weitere öffentliche `.job`-Dateien unter einer kompatiblen Lizenz wurden nicht gefunden (das DFIR Artifact
 Museum enthält nur Aufgaben-XML).
+
+## Windows-Firewall-Protokolle { #windows-firewall-logs }
+
+`parse-file firewall` liest die Protokolle selbst, anhand des `#Fields`-Headers jedes Protokolls. Ein für den
+Vergleich in Python geschriebenes, unabhängiges Einlesen, das keinen Code mit Juntei teilt, findet in jedem Feld aller
+530 Datensätze der 16 Testprotokolle (11.660 Felder) denselben Wert, in der CSV-, JSON- und JSONL-Ausgabe
+gleichermaßen, und bei jedem Datensatz dieselbe Anzahl von Problemen. Die Protokolle sind drei, die Windows 11
+Version 26H2 auf einer Labor-VM geschrieben hat (das aktuelle Protokoll mit einer `INFO-EVENTS-LOST`-Zeile und zwei
+`pfirewall.log.old`-Dateien aus verschiedenen Rotationen, eine davon mit NUL-Auffüllung, alle Adressen ersetzt), das öffentliche Testprotokoll von plaso im
+Layout mit 17 Feldern sowie synthetische Protokolle mit dem Layout von Windows Vista bis Windows 10, anderen
+Feldreihenfolgen und Zeitformaten, wiederholten und fehlenden Headern und beschädigten Zeilen. Das Protokoll von plaso
+ergibt die 15 Einträge, die die Tests von plaso erwarten, und alle zehn Werte, die sie bei einem davon prüfen: die
+Zeit, beide Adressen und Ports, die Größe, die TCP-Flags sowie die Sequenz-, Bestätigungs- und Fensternummern. Die
+Tests von Juntei vergleichen außerdem jeden Datensatz der Windows-11-Protokolle mit den Feldern seiner Zeile.
+
+## Zugriffsprotokolle von Webservern { #web-server-access-logs }
+
+`parse-file web-access-logs` liest die Protokolle selbst und folgt dabei den dokumentierten Formaten von mod_log_config
+in Apache httpd, dem Log-Modul von Nginx und dem AccessLogValve von Tomcat. Die Testprotokolle sind das
+Apache-Testprotokoll von plaso, ein Nginx-Protokoll aus dem DFIR Artifact Museum, Protokolle, die Apache httpd 2.4.71,
+Nginx 1.30.6 und Apache Tomcat 10.1.63 für die Tests geschrieben haben (zehn Protokolle in den Formaten common und
+combined, `vhost_common` von Apache, `vhost_combined` von Debian, `main` von Nginx und Formaten mit zusätzlichen
+Feldern), jeweils mit denselben 29 Anfragen, darunter Angriffe und die Escape-Sequenzen, die jeder Server schreibt,
+sowie synthetische Dateien mit seltenen Varianten, beschädigten Zeilen, rotierten und Gzip-Kopien und Dateien, die keine
+Zugriffsprotokolle sind.
+
+Ein für den Vergleich in Python geschriebenes, unabhängiges Einlesen gleicht jede Zeile mit regulären Ausdrücken ab,
+die aus den dokumentierten Formaten gebildet sind, und dekodiert die Escape-Sequenzen nach den Regeln des jeweiligen
+Servers, die seinem Quellcode entnommen sind. In den 23 Zugriffsprotokollen mit 391 Zeilen findet es dieselben 11
+Zeilen, die keine Zugriffsprotokollzeilen sind, und in jeder der übrigen 380 Zeilen dieselben 18 Werte (6.840 Werte),
+und die CSV-Ausgabe enthält dieselben Werte wie die JSONL-Ausgabe (9.384 Zellen). Das Apache-Testprotokoll von plaso
+ergibt die 14 Einträge und die Werte, die die Tests von plaso erwarten; Juntei behält außerdem Zeile 8, die plaso mit
+einer Warnung überspringt, und dekodiert das `\"`, das plaso unverändert lässt.
+
+Für den Sigma-Scan wurden die Anfragen jeder Datei in ein IIS-W3C-Protokoll mit denselben Feldern geschrieben und mit
+`parse-file iis --sigma` geprüft. Die 20 mitgelieferten Erkennungsregeln, die für beide gelten, ergaben dieselben 148
+Alarme bei denselben 362 Anfragen. Bei 3.000 Kopien der Testdateien, in denen zufällige Bytes geändert, eingefügt oder
+abgeschnitten wurden, las Juntei jede Datei, ohne abzubrechen.
 
 ## Aus der Registry abgeleitete Artefakte { #registry-derived-artifacts }
 

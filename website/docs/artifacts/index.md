@@ -1,6 +1,6 @@
 # Artifact Guide
 
-[**265 individual artifacts in 60 families**](../overview/supported-evidence.md#individual-artifacts)
+[**270 individual artifacts in 63 families**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows preserves overlapping traces in the file system, registry, compatibility databases,
 user-interface history, resource accounting, and security products. Juntei parses these sources,
@@ -27,13 +27,16 @@ but the investigator must still interpret what each source means.
 | Which programs and files did a user open, and how long were the programs in use? | [Windows Timeline](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Did a program transfer a large amount of data? | [SRUM](srum.md) | Firewall, proxy, DNS, packet or EDR telemetry |
 | Which websites did a user visit, and what did they download? | [Web Browsers](browser.md), [Internet Explorer and Legacy Edge](webcache.md) | Proxy and DNS logs, `$MFT` and USN Journal, Defender, SRUM |
+| Which connections did the firewall allow or block, from which addresses and to which ports? | [Windows Firewall Logs](firewall.md) | Security 5156 and 5157 events, [SRUM](srum.md), [Networks](networks.md), proxy, DNS and remote computers' logs |
 | What did `certutil` or Windows download by URL, and is the file still in the cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy and DNS logs, `$MFT` and USN Journal |
 | What did a program queue for download or upload with BITS, and what runs when the job ends? | [BITS Jobs](bits.md) | BITS-Client event log, process creation events, [Prefetch](prefetch.md), `$MFT` and USN Journal, proxy logs |
 | Who did a user exchange e-mail with, and what was attached? | [Outlook](outlook.md) | Mail server and gateway logs, `$MFT` and USN Journal, Defender, LNK and Jump Lists |
 | Which web requests reached IIS or were rejected by HTTP.sys? | [IIS W3C and HTTPERR logs](../commands/execution.md#parse-file-iis) | Web application logs and process creation events |
+| Which requests reached an Apache, Nginx or Tomcat server, and did any look like an attack? | [Web Access Logs](web-access-logs.md) | Web application logs, files in the web root (`$MFT` and USN Journal), process creation events |
 | Which clients and accounts used this server, and on which days? | [User Access Logging (UAL)](ual.md) | Security event logs, SMB and RDP logs, firewall logs |
 | Who connected with AnyDesk, TeamViewer, Splashtop, RustDesk, Atera or ScreenConnect, from where, and what did they transfer or run? | [Remote Access Tool Logs](remote-access-logs.md) | Service creation and logon events, [Prefetch](prefetch.md), [Amcache](amcache.md), firewall and proxy logs |
 | What did a user see on the computers they reached with Remote Desktop? | [RDP Bitmap Cache](rdp-cache.md) | [Remote Access (User Side)](remote-access.md), [Jump Lists](jump-lists.md), the remote computers' logon events and [UAL](ual.md) |
+| Which domain accounts were created, deleted or added to privileged groups, and which may delegate? | [Active Directory Accounts](ntds.md) | Domain controllers' Security event logs (4720, 4726, 4728, 4732, 4756), [Group Policy in Active Directory](group-policy-ad.md) |
 | Did a GPO push tasks, scripts or administrators to many computers, and to which? | [Group Policy in Active Directory](group-policy-ad.md) | The computers' Group Policy event logs, [Task Scheduler Cache](taskcache.md), [Services](services.md), [SAM](sam.md) |
 | Was persistence configured? | [Services](services.md), [TaskCache](taskcache.md), [Registry](registry.md) | Event logs, Prefetch, `$MFT` |
 | Which scheduled tasks are registered, what do they run, as which account and when do they start? When did a `.job` task last run? | [Scheduled Task Files](scheduled-tasks.md) | [TaskCache](taskcache.md), Task Scheduler and Security event logs, [Prefetch](prefetch.md) |

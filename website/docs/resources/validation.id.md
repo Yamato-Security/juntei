@@ -151,6 +151,32 @@ nilai-nilai yang diekspos oleh `dissect.esedb`.
 `dissect.esedb`. Pada setiap baris klien, hari-hari yang memiliki hitungan berlangsung dari hari UTC `InsertDate`
 hingga hari UTC `LastAccess`, dan jumlah hitungannya sama dengan `TotalAccesses`.
 
+## Akun Active Directory { #active-directory-accounts }
+
+`parse-ese ntds` membaca `ntds.dit` dengan pembaca ESE yang sama dan pemutaran ulang log transaksi yang sama
+seperti `gpo-analysis`. Setiap kolom yang diekspor dari setiap principal (semua kecuali `SourceFile` dan
+`Problems`) dibandingkan dengan pembacaan independen: dissect.database 1.1 dari Fox-IT untuk objek beserta
+atributnya, dan pembaca ESE milik dissect untuk baris-baris `link_table`, yang dibaca sama persis, baris demi
+baris, oleh pembaca ESE milik impacket (0.13.1). Skrip perbandingan mendekode sendiri metadata keanggotaan grup,
+metadata replikasi penghapusan, waktu LargeInteger, serta flag akun dan grup, berdasarkan spesifikasi Microsoft.
+
+| Database | Principal | Nilai yang dibandingkan | Berbeda |
+|---|---:|---:|---:|
+| Domain controller DFIR Artifact Museum, apa adanya (`--no-log-replay`) | 97 | 4.365 | 0 |
+| Database yang sama, dengan log diputar ulang (dissect membaca salinan yang ditulis `ese-recover`) | 97 | 4.365 | 0 |
+| Domain controller GOAD (pengujian dissect.database) | 183 | 8.235 | 0 |
+| Sampel `fve` milik dissect.database | 93 | 4.185 | 0 |
+| Sampel `large` milik dissect.database | 41.346 | 1.860.570 | 0 |
+
+Kedua pembaca ESE sepakat pada setiap baris `link_table` (84, 137, 90, dan 29.063 baris). Database GOAD
+memiliki satu keanggotaan grup yang telah dicabut: metadata nilainya menempatkan pencabutan pada detik yang
+sama dengan `link_deltime`-nya. Tidak satu pun sampel memuat constrained delegation atau resource-based
+delegation, group managed service account, akun dengan tanggal kedaluwarsa, atau keanggotaan yang dinonaktifkan,
+sehingga pengujian unit mencakup hal-hal tersebut dengan nilai sintetis. Pengujian juga memastikan bahwa tidak
+ada nilai atribut rahasia (hash kata sandi, supplemental credentials, nilai rahasia trust dan LSA, PEK) yang
+masuk ke format keluaran mana pun. Database AD LDS dilaporkan dan tidak dibaca, dan salinan yang terpotong atau
+rusak tetap mempertahankan apa yang dapat dibaca. Detail dan checksum ada di `test_files/ntds/README.md`.
+
 ## Browser web { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) adalah fork yang dikelola dari crate
@@ -359,6 +385,43 @@ acak, kedua pembacaan sepakat pada semua 280,413 field dari 2,952 salinan yang m
 membaca setiap salinan tanpa berhenti. Juntei membaca field yang oleh spesifikasi disebut ukuran array pemicu
 sebagai jumlah pemicu, sebagaimana Windows menulisnya dan plaso membacanya. Tidak ditemukan berkas `.job` publik
 lain dengan lisensi yang kompatibel (DFIR Artifact Museum hanya memiliki XML tugas).
+
+## Log Windows Firewall { #windows-firewall-logs }
+
+`parse-file firewall` membaca log-nya sendiri, menurut header `#Fields` milik setiap log. Pembacaan independen
+yang ditulis dengan Python untuk perbandingan, yang tidak berbagi kode dengan Juntei, menemukan nilai yang sama
+di setiap field dari semua 530 catatan pada 16 log uji (11,660 field), baik di keluaran CSV, JSON, maupun JSONL,
+serta jumlah masalah yang sama pada setiap catatan. Log tersebut terdiri atas tiga log yang ditulis Windows 11
+versi 26H2 di VM lab (log aktif dengan satu baris `INFO-EVENTS-LOST`, dan dua berkas
+`pfirewall.log.old` dari rotasi yang berbeda, salah satunya dengan padding NUL; setiap alamat diganti), log uji publik milik plaso dalam tata letak 17 field, dan log
+sintetis dengan tata letak Windows Vista hingga Windows 10, urutan field dan format waktu lain, header yang
+berulang dan hilang, serta baris rusak. Log milik plaso menghasilkan 15 entri yang diharapkan pengujian plaso,
+dan kesepuluh nilai yang diperiksa pengujian tersebut untuk salah satu entri: waktu, kedua alamat dan port,
+ukuran, flag TCP, serta nomor sequence, acknowledgment, dan window. Pengujian Juntei juga membandingkan setiap
+catatan dari log Windows 11 dengan field pada barisnya.
+
+## Log akses server web { #web-server-access-logs }
+
+`parse-file web-access-logs` membaca log-nya sendiri, mengikuti format terdokumentasi dari mod_log_config milik
+Apache httpd, modul log Nginx, dan AccessLogValve milik Tomcat. Log ujinya adalah log uji Apache milik plaso, log
+Nginx dari DFIR Artifact Museum, log yang ditulis Apache httpd 2.4.71, Nginx 1.30.6, dan Apache Tomcat 10.1.63
+untuk pengujian (sepuluh log dalam format common dan combined, `vhost_common` milik Apache, `vhost_combined` milik
+Debian, `main` milik Nginx, dan format dengan field tambahan) dengan 29 permintaan yang sama, di antaranya serangan dan escape yang
+ditulis setiap server, serta berkas sintetis berisi varian langka, baris rusak, salinan rotasi dan gzip, dan
+berkas yang bukan log akses.
+
+Pembacaan independen yang ditulis dengan Python untuk perbandingan mencocokkan setiap baris dengan ekspresi
+reguler yang dibangun dari format terdokumentasi dan mendekode escape dengan aturan setiap server, yang diambil
+dari kode sumbernya. Pada 23 log akses, 391 baris, pembacaan ini menemukan 11 baris yang sama yang bukan baris
+log akses dan 18 nilai yang sama di setiap 380 baris lainnya (6,840 nilai), dan keluaran CSV memuat nilai yang
+sama dengan JSONL (9,384 sel). Log uji Apache milik plaso menghasilkan 14 entri dan nilai yang diharapkan
+pengujian plaso; Juntei juga mempertahankan baris 8, yang dilewati plaso dengan peringatan, dan mendekode `\"`
+yang dibiarkan plaso apa adanya.
+
+Untuk pemindaian Sigma, permintaan dari setiap berkas ditulis ke log IIS W3C dengan field yang sama dan dipindai
+dengan `parse-file iis --sigma`. 20 aturan deteksi bawaan yang berlaku untuk keduanya menghasilkan 148
+peringatan yang sama pada 362 permintaan yang sama. Pada 3,000 salinan berkas uji yang byte-nya diubah,
+disisipi, atau dipotong secara acak, Juntei membaca setiap berkas tanpa berhenti.
 
 ## Artefak turunan registry { #registry-derived-artifacts }
 

@@ -170,6 +170,34 @@ independiente de los valores que expone `dissect.esedb`. En cada fila de cliente
 recuento fue el día UTC de `InsertDate`, el último, el día UTC de `LastAccess`, y los recuentos sumaban
 `TotalAccesses`.
 
+## Cuentas de Active Directory { #active-directory-accounts }
+
+`parse-ese ntds` lee `ntds.dit` con el mismo lector ESE y la misma reproducción de registros de transacciones que
+`gpo-analysis`. Todas las columnas exportadas de todas las entidades de seguridad (todas salvo `SourceFile` y
+`Problems`) se compararon con una lectura independiente: dissect.database 1.1 de Fox-IT para los objetos y sus
+atributos, y el lector ESE de dissect para las filas de `link_table`, que el lector ESE de impacket (0.13.1) leyó
+igual, fila por fila. El script de comparación decodificó por su cuenta, a partir de las especificaciones de
+Microsoft, los metadatos de las pertenencias a grupos, los metadatos de replicación de las eliminaciones, las horas
+LargeInteger y los indicadores de cuenta y de grupo.
+
+| Base de datos | Entidades de seguridad | Valores comparados | Diferentes |
+|---|---:|---:|---:|
+| Controlador de dominio del DFIR Artifact Museum, tal cual (`--no-log-replay`) | 97 | 4365 | 0 |
+| El mismo, con los registros reproducidos (dissect lee la copia que escribió `ese-recover`) | 97 | 4365 | 0 |
+| Controlador de dominio de GOAD (pruebas de dissect.database) | 183 | 8235 | 0 |
+| Muestra `fve` de dissect.database | 93 | 4185 | 0 |
+| Muestra `large` de dissect.database | 41 346 | 1 860 570 | 0 |
+
+Los dos lectores ESE coincidieron en todas las filas de `link_table` (84, 137, 90 y 29 063 filas). La base de
+datos de GOAD tiene una pertenencia a un grupo quitada: los metadatos de su valor fechan su eliminación en el mismo
+segundo que su `link_deltime`. Ninguna de las muestras contiene delegación restringida o basada en recursos, una
+cuenta de servicio administrada de grupo, una cuenta con fecha de caducidad ni una pertenencia desactivada, por lo
+que las pruebas unitarias cubren estos casos con valores sintéticos. Las pruebas también comprueban que ningún
+valor de un atributo secreto (hashes de contraseñas, credenciales complementarias, valores de secretos de confianza
+y de LSA, la clave PEK) llega a ningún formato de salida. Una base de datos de AD LDS se notifica y no se lee, y las
+copias truncadas o dañadas conservan lo que se puede leer. Los detalles y las sumas de comprobación están en
+`test_files/ntds/README.md`.
+
 ## Navegadores web { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) es una bifurcación mantenida de los
@@ -375,6 +403,43 @@ copias de estos archivos con bytes aleatorios modificados, insertados o recortad
 el campo que la especificación llama tamaño de la matriz de desencadenadores como un número de desencadenadores, tal
 como lo escribe Windows y lo lee plaso. No se encontraron otros archivos `.job` públicos con una licencia compatible
 (el DFIR Artifact Museum solo tiene XML de tareas).
+
+## Registros del Firewall de Windows { #windows-firewall-logs }
+
+`parse-file firewall` lee los archivos por sí mismo, según el encabezado `#Fields` de cada archivo. Una lectura
+independiente escrita en Python para la comparación, que no comparte código con Juntei, encuentra el mismo valor en
+cada campo de los 530 registros de los 16 archivos de prueba (11 660 campos), por igual en la salida CSV, JSON y JSONL,
+y el mismo número de problemas en cada registro. Los archivos son tres que escribió Windows 11 versión 26H2 en una VM
+de laboratorio (el archivo actual, con una línea `INFO-EVENTS-LOST`, y dos archivos
+`pfirewall.log.old` de rotaciones distintas, uno de ellos con relleno de NUL, con todas las direcciones sustituidas), el registro de prueba público de plaso con la estructura de
+17 campos y archivos sintéticos con la estructura de Windows Vista a Windows 10, otros órdenes de campos y formatos de
+hora, encabezados repetidos y ausentes y líneas dañadas. El archivo de plaso da las 15 entradas que esperan las pruebas
+de plaso, y los diez valores que comprueban en una de ellas: la hora, las dos direcciones y los dos puertos, el tamaño,
+los indicadores TCP y los números de secuencia, de confirmación y de ventana. Las pruebas de Juntei también comparan
+cada registro de los archivos de Windows 11 con los campos de su línea.
+
+## Registros de acceso de servidores web { #web-server-access-logs }
+
+`parse-file web-access-logs` lee los registros por sí mismo, siguiendo los formatos documentados de mod_log_config de
+Apache httpd, del módulo de registro de Nginx y de AccessLogValve de Tomcat. Los registros de prueba son el registro de
+prueba de Apache de plaso, un registro de Nginx del DFIR Artifact Museum, registros que Apache httpd 2.4.71, Nginx
+1.30.6 y Apache Tomcat 10.1.63 escribieron para las pruebas (diez registros en los formatos common y combined,
+`vhost_common` de Apache, `vhost_combined` de Debian, `main` de Nginx y formatos con campos adicionales) con las mismas
+29 solicitudes, entre ellas ataques y las secuencias de escape que escribe cada servidor, y archivos sintéticos con
+variantes poco comunes, líneas dañadas, copias rotadas y comprimidas con gzip y archivos que no son registros de acceso.
+
+Una lectura independiente escrita en Python para la comparación analiza cada línea con expresiones regulares
+construidas a partir de los formatos documentados y decodifica las secuencias de escape con las reglas de cada
+servidor, tomadas de su código fuente. En los 23 registros de acceso, con 391 líneas, encuentra las mismas 11 líneas
+que no son líneas de registro de acceso y los mismos 18 valores en cada una de las otras 380 líneas (6840 valores), y
+la salida CSV contiene los mismos valores que la JSONL (9384 celdas). El registro de prueba de Apache de plaso da las
+14 entradas y los valores que esperan las pruebas de plaso; Juntei también conserva la línea 8, que plaso omite con
+una advertencia, y decodifica el `\"` que plaso mantiene sin decodificar.
+
+Para el análisis Sigma, las solicitudes de cada archivo se escribieron en un registro de IIS W3C con los mismos campos
+y se analizaron con `parse-file iis --sigma`. Las 20 reglas de detección incluidas que se aplican a ambos dieron las
+mismas 148 alertas en las mismas 362 solicitudes. En 3000 copias de los archivos de prueba con bytes aleatorios
+modificados, insertados o recortados, Juntei leyó todos los archivos sin detenerse.
 
 ## Artefactos derivados del Registro { #registry-derived-artifacts }
 

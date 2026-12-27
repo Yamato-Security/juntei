@@ -1,8 +1,8 @@
 # Dateibefehle { #file-commands }
 
-`parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, Verknüpfungen, Jump Lists, den URL-Cache von CryptoAPI, den Defender-Erkennungsverlauf, die Defender-Protokolle und die Defender-Quarantäne,
+`parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, Verknüpfungen, Jump Lists, den URL-Cache von CryptoAPI, den Defender-Erkennungsverlauf, die Defender-Protokolle und die Defender-Quarantäne, die Protokolle der Windows-Firewall,
 den PowerShell-Verlauf und die PowerShell-Transkripte,
-die PST-, OST-, MSG- und OFT-Dateien von Outlook, die Indexdateien des Papierkorbs, die Aufgabendateien der Aufgabenplanung, die Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect sowie die Verläufe von Unix-Shells und der Eingabeaufforderungen von Python und Node.js. Automatische Jump Lists verwenden einen Compound-File-Container; benutzerdefinierte Jump Lists verwenden ein anderes
+die PST-, OST-, MSG- und OFT-Dateien von Outlook, die Indexdateien des Papierkorbs, die Aufgabendateien der Aufgabenplanung, die Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect, die Zugriffsprotokolle von IIS, Apache, Nginx und Tomcat sowie die Verläufe von Unix-Shells und der Eingabeaufforderungen von Python und Node.js. Automatische Jump Lists verwenden einen Compound-File-Container; benutzerdefinierte Jump Lists verwenden ein anderes
 binäres Layout. Beide gehören zum selben Artefaktbefehl.
 
 Windows 11 22H2+ · [Protokolle des Programmkompatibilitäts-Assistenten](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -19,6 +19,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -34,6 +35,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
@@ -186,6 +188,47 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 Die Extraktion bewahrt binäre Sicherheitsstreams und erstellt zusätzlich lesbare `.security_descriptor.txt`-Berichte mit
 Besitzer, Berechtigungen und SDDL. Siehe [Defender-Quarantäne](../artifacts/defender-quarantine.md).
 
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+Ein Datensatz pro Zeile des Protokolls, gelesen anhand des eigenen `#Fields`-Headers des Protokolls: jede Verbindung,
+die die Firewall zugelassen hat, jedes verworfene Paket und jede Zeile über verlorene Einträge. Die Zeit bleibt, wie sie
+geschrieben wurde, in der Ortszeit des Computers. Die Zusammenfassung listet die Quellen verworfener Pakete und die
+zugelassenen eingehenden Verbindungen nach lokalem Port auf. Siehe [Windows-Firewall-Protokolle](../artifacts/firewall.md).
+
 ## `parse-file group-policy` { #parse-file-group-policy }
 
 [Gruppenrichtliniendateien](../artifacts/group-policy.md#files) — Lokale Richtlinien, zwischengespeicherte Vorlagen, Registrierungseinstellungen, Sicherheitsvorlagen, Einstellungen und Skriptzuweisungen
@@ -253,6 +296,8 @@ Weitere Regeln melden Zugriffe auf sensible Pfade, erzwungenes Browsen, Skripte 
 Die Regel für CVE-2026-105519 prüft `cs-uri-stem` und `cs-uri-query` gemeinsam auf ein Traversal-Muster am Übergang vom Pfad zur Abfrage. Sie meldet Versuche auch bei einer Fehlerantwort des Servers. Eine Antwort mit `200` allein belegt keine Umgehung der Zugriffskontrolle.
 
 Juntei überspringt erkennbaren FTP-, SMTP- und NNTP-Verkehr von IIS. Da ein stark genutzter Server Millionen Anfragen protokollieren kann, fügt [`super-timeline`](super-timeline.md) standardmäßig nur die Sigma-Treffer hinzu; mit `--include-iis-requests` kommen alle Anfragen hinzu.
+
+Für Apache, Nginx und Tomcat verwenden Sie [`parse-file web-access-logs`](#parse-file-web-access-logs). Der Befehl schreibt dieselben Anfragespalten und wendet die Regeln an, die nicht nur für IIS gelten.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -693,3 +738,52 @@ dem Konto, unter dem die Aktion läuft, den Triggern in Worten, jeder Einstellun
 Ausführungszeit (Ortszeit), den Exit-Code und den Status; ein Konto zeichnen sie nicht auf. Zeiten bleiben wie
 geschrieben, mit ihrem Zeitbezug. Die Zusammenfassung listet die Befehle auf, die Aufgaben außerhalb von
 `\Microsoft\` ausführen. Siehe [Dateien geplanter Aufgaben](../artifacts/scheduled-tasks.md).
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+Ein Datensatz je Anfrage im Common und Combined Log Format, mit oder ohne virtuellen Host und zusätzliche Felder,
+unkomprimiert oder gzip-komprimiert, in den Anfragespalten von `parse-file iis`: die Zeit in UTC mit dem protokollierten
+Offset, der Client, die in Methode, Pfad und Abfrage aufgeteilte Anfrage, der Status, die Größe, der Benutzer, der
+User-Agent und der Referer. Escape-Sequenzen werden dekodiert, und `Raw` enthält die Zeile wie protokolliert. Zeilen,
+die keine Zugriffsprotokollzeilen sind, behalten ihren Datensatz mit dem Grund in `Problems`. Bei Verzeichniseingabe
+werden die Protokolle an ihrem Inhalt erkannt. `--sigma` prüft die Anfragen mit den 21 mitgelieferten Webserver-Regeln,
+die nicht nur für IIS gelten. Siehe [Webzugriffsprotokolle](../artifacts/web-access-logs.md).

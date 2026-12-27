@@ -159,6 +159,34 @@ dont 145 lignes de clients), chaque valeur correspondait à un décodage indépe
 `dissect.esedb`. Dans chaque ligne de client, le premier jour comportant un décompte était le jour UTC de
 `InsertDate`, le dernier le jour UTC de `LastAccess`, et la somme des décomptes était égale à `TotalAccesses`.
 
+## Comptes Active Directory { #active-directory-accounts }
+
+`parse-ese ntds` lit `ntds.dit` avec le même lecteur ESE et le même rejeu des journaux de transactions que
+`gpo-analysis`. Chaque colonne exportée de chaque principal de sécurité (toutes sauf `SourceFile` et `Problems`) a
+été comparée à une lecture indépendante : dissect.database 1.1 de Fox-IT pour les objets et leurs attributs, et le
+lecteur ESE de dissect pour les lignes de `link_table`, que le lecteur ESE d'impacket (0.13.1) a lues à
+l'identique, ligne par ligne. Le script de comparaison a décodé lui-même, d'après les spécifications de Microsoft,
+les métadonnées des appartenances aux groupes, les métadonnées de réplication des suppressions, les heures
+LargeInteger et les indicateurs de compte et de groupe.
+
+| Base de données | Principaux | Valeurs comparées | Différences |
+|---|---:|---:|---:|
+| Contrôleur de domaine du DFIR Artifact Museum, tel quel (`--no-log-replay`) | 97 | 4 365 | 0 |
+| Le même, journaux rejoués (dissect lit la copie écrite par `ese-recover`) | 97 | 4 365 | 0 |
+| Contrôleur de domaine GOAD (tests de dissect.database) | 183 | 8 235 | 0 |
+| Échantillon `fve` de dissect.database | 93 | 4 185 | 0 |
+| Échantillon `large` de dissect.database | 41 346 | 1 860 570 | 0 |
+
+Les deux lecteurs ESE ont concordé sur chaque ligne de `link_table` (84, 137, 90 et 29 063 lignes). La base de
+données GOAD contient une appartenance à un groupe retirée : les métadonnées de sa valeur datent le retrait de la
+même seconde que son `link_deltime`. Aucun des échantillons ne contient de délégation contrainte ou basée sur les
+ressources, de compte de service administré de groupe, de compte avec une date d'expiration ni d'appartenance
+désactivée ; des tests unitaires couvrent donc ces cas avec des valeurs synthétiques. Les tests vérifient aussi
+qu'aucune valeur d'un attribut secret (hachages de mots de passe, informations d'identification supplémentaires,
+valeurs des secrets d'approbation et LSA, clé PEK) n'atteint un format de sortie. Une base de données AD LDS est
+signalée et non lue, et les copies tronquées ou endommagées conservent ce qui est lisible. Les détails et les
+sommes de contrôle se trouvent dans `test_files/ntds/README.md`.
+
 ## Navigateurs web { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) est un fork maintenu des crates
@@ -369,6 +397,46 @@ lectures concordent sur les 280 413 champs des 2 952 copies qui contiennent en
 sans s'arrêter. Juntei lit le champ que la spécification appelle la taille du tableau des déclencheurs comme un nombre
 de déclencheurs, comme Windows l'écrit et comme plaso le lit. Aucun autre fichier `.job` public sous une licence
 compatible n'a été trouvé (le DFIR Artifact Museum ne contient que du XML de tâches).
+
+## Journaux du Pare-feu Windows { #windows-firewall-logs }
+
+`parse-file firewall` lit lui-même les journaux, d'après l'en-tête `#Fields` de chaque journal. Une lecture
+indépendante écrite en Python pour la comparaison, qui ne partage aucun code avec Juntei, trouve la même valeur dans
+chaque champ des 530 enregistrements des 16 journaux de test (11 660 champs), aussi bien dans la sortie CSV que dans
+les sorties JSON et JSONL, et le même nombre de problèmes pour chaque enregistrement. Ces journaux sont trois journaux
+écrits par Windows 11 version 26H2 sur une VM de laboratoire (le journal courant, avec une ligne `INFO-EVENTS-LOST`, et deux
+fichiers `pfirewall.log.old` issus de rotations différentes, dont l'un avec un remplissage de NUL, toutes les adresses
+étant remplacées), le
+journal de test public de plaso dans la disposition à 17 champs, et des journaux synthétiques avec la disposition de
+Windows Vista à Windows 10, d'autres ordres de champs et formats d'heure, des en-têtes répétés ou absents et des lignes
+endommagées. Le journal de plaso donne les 15 entrées qu'attendent les tests de plaso, et les dix valeurs qu'ils
+vérifient pour l'une d'elles : l'heure, les deux adresses et les deux ports, la taille, les indicateurs TCP et les
+numéros de séquence, d'acquittement et de fenêtre. Les tests de Juntei comparent aussi chaque enregistrement des
+journaux Windows 11 avec les champs de sa ligne.
+
+## Journaux d'accès des serveurs web { #web-server-access-logs }
+
+`parse-file web-access-logs` lit lui-même les journaux, en suivant les formats documentés du module mod_log_config
+d'Apache httpd, du module de journalisation de Nginx et de l'AccessLogValve de Tomcat. Les journaux de test sont le
+journal de test Apache de plaso, un journal Nginx du DFIR Artifact Museum, des journaux écrits pour les tests par Apache
+httpd 2.4.71, Nginx 1.30.6 et Apache Tomcat 10.1.63 (dix journaux aux formats common et combined, `vhost_common`
+d'Apache, `vhost_combined` de Debian, `main` de Nginx et formats avec des champs supplémentaires) avec les mêmes 29
+requêtes, dont des attaques et les séquences d'échappement qu'écrit chaque serveur, et des fichiers synthétiques avec
+des variantes rares, des lignes endommagées, des copies issues de la rotation et compressées avec gzip, et des fichiers
+qui ne sont pas des journaux d'accès.
+
+Une lecture indépendante, écrite en Python pour la comparaison, analyse chaque ligne avec des expressions régulières
+construites à partir des formats documentés et décode les séquences d'échappement selon les règles de chaque serveur,
+tirées de son code source. Sur les 23 journaux d'accès, soit 391 lignes, elle trouve les mêmes 11 lignes qui ne sont
+pas des lignes de journal d'accès et les mêmes 18 valeurs dans chacune des 380 autres lignes (6 840 valeurs), et la
+sortie CSV contient les mêmes valeurs que la sortie JSONL (9 384 cellules). Le journal de test Apache de plaso donne
+les 14 entrées et les valeurs qu'attendent les tests de plaso ; Juntei conserve aussi la ligne 8, que plaso ignore avec
+un avertissement, et décode le `\"` que plaso laisse tel quel.
+
+Pour l'analyse Sigma, les requêtes de chaque fichier ont été écrites dans un journal IIS W3C avec les mêmes champs et
+analysées avec `parse-file iis --sigma`. Les 20 règles de détection fournies qui s'appliquent aux deux ont donné les
+mêmes 148 alertes sur les mêmes 362 requêtes. Sur 3 000 copies des fichiers de test dont des octets aléatoires ont
+été modifiés, insérés ou coupés, Juntei a lu chaque fichier sans s'arrêter.
 
 ## Artefacts issus du Registre { #registry-derived-artifacts }
 

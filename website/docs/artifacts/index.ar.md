@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**265 أثرًا رقميًا ضمن 60 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**270 أثرًا رقميًا ضمن 63 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -27,13 +27,16 @@
 | ما البرامج والملفات التي فتحها المستخدم، وكم من الوقت استُخدمت البرامج؟ | [المخطط الزمني لـ Windows](activities-cache.md) | [Prefetch](prefetch.md)، [UserAssist](userassist.md)، [Jump Lists](jump-lists.md)، [LNK](lnk.md) |
 | هل نقل برنامج ما كمية كبيرة من البيانات؟ | [SRUM](srum.md) | الجدار الناري، أو الوكيل (proxy)، أو DNS، أو الحزم، أو بيانات EDR |
 | ما مواقع الويب التي زارها المستخدم، وماذا نزّل؟ | [متصفحات الويب](browser.md)، [Internet Explorer وEdge القديم](webcache.md) | سجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN، وDefender، وSRUM |
+| ما الاتصالات التي سمح بها جدار الحماية أو حظرها، ومن أي عناوين وإلى أي منافذ؟ | [سجلات جدار حماية Windows](firewall.md) | أحداث Security ‏5156 و5157، و[SRUM](srum.md)، و[الشبكات](networks.md)، وسجلات الوكيل (proxy) وDNS وأجهزة الكمبيوتر البعيدة |
 | ماذا نزّل `certutil` أو Windows عبر عنوان URL، وهل لا يزال الملف في ذاكرة التخزين المؤقت؟ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)، وأحداث إنشاء العمليات، وسجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN |
 | ما الذي أدرجه برنامج في قائمة انتظار BITS للتنزيل أو الرفع، وما الذي يعمل عند انتهاء المهمة؟ | [مهام BITS](bits.md) | سجل أحداث BITS-Client، وأحداث إنشاء العمليات، و[Prefetch](prefetch.md)، و`$MFT` ودفتر يومية USN، وسجلات الوكيل (proxy) |
 | مع من تبادل المستخدم رسائل البريد الإلكتروني، وماذا أُرفق بها؟ | [Outlook](outlook.md) | سجلات خادم البريد وبوابة البريد، و`$MFT` ودفتر يومية USN، وDefender، وLNK وJump Lists |
 | ما طلبات الويب التي وصلت إلى IIS وأيّها رفضها HTTP.sys؟ | [سجلات IIS W3C وHTTPERR](../commands/execution.md#parse-file-iis) | سجلات تطبيقات الويب وأحداث إنشاء العمليات |
+| ما الطلبات التي وصلت إلى خادم Apache أو Nginx أو Tomcat، وهل بدا أيٌّ منها هجومًا؟ | [سجلات الوصول إلى الويب](web-access-logs.md) | سجلات تطبيقات الويب، والملفات في جذر الويب (`$MFT` ودفتر يومية USN)، وأحداث إنشاء العمليات |
 | ما العملاء والحسابات التي استخدمت هذا الخادم، وفي أي أيام؟ | [تسجيل وصول المستخدمين (UAL)](ual.md) | سجلات أحداث Security، وسجلات SMB وRDP، وسجلات الجدار الناري |
 | من اتصل عبر AnyDesk أو TeamViewer أو Splashtop أو RustDesk أو Atera أو ScreenConnect، ومن أين، وما الذي نقله أو شغّله؟ | [سجلات أدوات الوصول عن بُعد](remote-access-logs.md) | أحداث إنشاء الخدمات وتسجيل الدخول، و[Prefetch](prefetch.md)، و[Amcache](amcache.md)، وسجلات الجدار الناري والوكيل (proxy) |
 | ماذا رأى المستخدم على أجهزة الكمبيوتر التي وصل إليها عبر سطح المكتب البعيد؟ | [ذاكرة التخزين المؤقت لصور RDP النقطية](rdp-cache.md) | [الوصول عن بُعد (جهة المستخدم)](remote-access.md)، و[Jump Lists](jump-lists.md)، وأحداث تسجيل الدخول على أجهزة الكمبيوتر البعيدة، و[UAL](ual.md) |
+| ما حسابات المجال التي أُنشئت أو حُذفت أو أُضيفت إلى مجموعات ذات امتيازات، وأيها يُسمح له بالتفويض (delegation)؟ | [حسابات Active Directory](ntds.md) | سجلات أحداث Security على وحدات التحكم بالمجال (4720، 4726، 4728، 4732، 4756)، [نهج المجموعة في Active Directory](group-policy-ad.md) |
 | هل دفع GPO مهامّ مجدولة أو برامج نصية أو مسؤولين إلى أجهزة كمبيوتر كثيرة، وإلى أيها؟ | [نهج المجموعة في Active Directory](group-policy-ad.md) | سجلات أحداث نهج المجموعة على أجهزة الكمبيوتر، [ذاكرة التخزين المؤقت لجدولة المهام](taskcache.md)، [الخدمات](services.md)، [SAM](sam.md) |
 | هل جرى تكوين آلية استمرارية؟ | [الخدمات](services.md)، [TaskCache](taskcache.md)، [سجل Windows](registry.md) | سجلات الأحداث، Prefetch، `$MFT` |
 | ما المهام المجدولة المسجّلة، وماذا تشغّل، وبأي حساب، ومتى تبدأ؟ ومتى عملت مهمة `.job` آخر مرة؟ | [ملفات المهام المجدولة](scheduled-tasks.md) | [TaskCache](taskcache.md)، سجلات أحداث Task Scheduler وSecurity، [Prefetch](prefetch.md) |
