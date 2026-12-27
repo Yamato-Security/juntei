@@ -128,7 +128,7 @@ explicitly authorized.
 
 ## Analyst cautions
 
-- **No times without a time in the file.** Master keys and CREDHIST entries hold no time, and a
+- **Times come only from the files' contents.** Master keys and CREDHIST entries hold no time, and a
   Credential Manager file's last write time is inside the encrypted part, so it shows only when
   the file is opened. A vault credential's last write time is in clear. File system times are
   never used.
@@ -144,9 +144,9 @@ explicitly authorized.
   opened them (`Master key`). A CREDHIST entry names the SID it belongs to.
 - **App-bound browser keys.** Chrome 127 and later protect the key with SYSTEM's user key, then
   the user's, and Chrome adds a step of its elevation service, marked by a flag: flags `1`
-  (AES-256-GCM) and `2` (ChaCha20-Poly1305) are opened; flag `3` uses a key held by Windows' CNG
-  key storage, which can't be read offline, and is reported as `Not supported` with the flag in
-  `Flags`. A key stored without that step (32 bytes) is read as it is.
+  (AES-256-GCM) and `2` (ChaCha20-Poly1305) are opened; flag `3` encrypts the key with a key from
+  Windows' CNG key storage, which Juntei doesn't read, and is reported as `Not supported` with the
+  flag in `Flags`. A key stored without that step (32 bytes) is read as it is.
 - **Damage** is reported, not fatal: a cut-short or damaged file keeps what could be read and
   `Problems` says what was wrong. A damaged CREDHIST entry stops the chain at that entry, so older
   passwords can't be reached. Master keys with more than 1,000,000 PBKDF2 rounds are not tried.

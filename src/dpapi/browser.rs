@@ -62,7 +62,7 @@ pub fn app_bound_content(clear: &[u8]) -> Option<&[u8]> {
 /// (Chromium and the other browsers store the 32-byte key as it is).
 pub enum AppBound {
     Key(Vec<u8>),
-    /// A flag this version can't undo offline, and why.
+    /// A flag this version can't undo, and why.
     Unsupported(u8, &'static str),
     /// The flag's step was done but its check failed.
     Failed(u8),
@@ -101,7 +101,7 @@ pub fn app_bound_key(content: &[u8]) -> AppBound {
         1 | 2 => AppBound::Unsupported(flag, "the content is not 61 bytes"),
         3 => AppBound::Unsupported(
             3,
-            "the key is encrypted with a key held by the computer's CNG key storage provider, which Juntei can't read offline",
+            "the key is encrypted with a key from the computer's CNG key storage provider, which Juntei doesn't read",
         ),
         _ => AppBound::Unsupported(flag, "an unknown flag"),
     }
