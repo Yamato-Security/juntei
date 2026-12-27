@@ -859,21 +859,29 @@ fn help_names_the_command_and_its_options() {
     }
     let r = run(&["parse-file", "-h"]);
     assert!(r.stdout.contains("web-access-logs"), "{}", r.stdout);
-    // The two runs can fall in different seconds: compare without the start and end times.
+    // The commands may start at different times and take different amounts of time.
     let notices = |stdout: &str| {
         stdout
             .lines()
-            .filter(|line| !line.contains("Start time:") && !line.contains("End time:"))
+            .filter(|line| {
+                !line.contains("Start time:")
+                    && !line.contains("End time:")
+                    && !line.contains("Elapsed time:")
+            })
             .collect::<Vec<_>>()
             .join("\n")
     };
     let r = run(&["parse-file", "web-access-logs", "--rule-notices"]);
     assert_eq!(r.code, 0, "{}", r.all());
     assert!(r.stdout.contains("Start time:"), "{}", r.stdout);
-    assert_eq!(
-        notices(&r.stdout),
-        notices(&run(&["parse-file", "iis", "--rule-notices"]).stdout)
+    assert!(
+        r.stdout.contains("# IIS rule sources and validation"),
+        "{}",
+        r.stdout
     );
+    let iis = run(&["parse-file", "iis", "--rule-notices"]);
+    assert_eq!(iis.code, 0, "{}", iis.all());
+    assert_eq!(notices(&r.stdout), notices(&iis.stdout));
 }
 
 #[test]
