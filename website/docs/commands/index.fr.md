@@ -113,6 +113,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 | Commande | Artefact d'entrée | Guide détaillé |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (avec son fichier `-wal`) | [Chronologie Windows](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (avec son fichier `-wal`) | [Notifications Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Navigateurs web](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 et versions ultérieures) | [Index de Windows Search](../artifacts/windows-search.md) |
 

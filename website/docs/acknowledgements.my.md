@@ -83,6 +83,11 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   **dissect.target** ၏ activitiescache plugin တို့သည် Windows အချိန်လိုင်း database အတွက် ကိုးကားချက်များ
   ဖြစ်ခဲ့ပြီး Plaso နှင့် dissect.database တို့သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုများ ဖြစ်ခဲ့ပါသည်။ DFIR Artifact
   Museum က ၎င်း၏ အများသုံး test database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
+- **Plaso** ၏ `windows_push_notification` parser နှင့် Velocidex ၏ **SQLiteHunter** notification service
+  definition တို့သည် **Velociraptor** အတွက် Zane Gittins ရေးသားသော `Windows.Forensics.NotificationsDatabase`
+  artifact နှင့်အတူ Windows အသိပေးချက် database အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပြီး toast၊ tile နှင့် badge
+  schema များအကြောင်း Microsoft ၏ documentation ကိုလည်း ကိုးကားခဲ့ပါသည်။ Plaso ၏ test database သည် Juntei ၏ test
+  များထဲတွင် ပါဝင်ပါသည်။
 - Fox-IT ၏ **dissect.database** သည် `ntds.dit` ရှိ Active Directory account များအတွက် သီးခြားလွတ်လပ်သော
   ဖတ်ရှုမှု ဖြစ်ခဲ့ပြီး Fortra ၏ **impacket** ESE reader သည် `link_table` ၏ ဒုတိယ ဖတ်ရှုမှု ဖြစ်ခဲ့ပါသည်။
   dissect.database ၏ test များက GOAD lab domain controller နှင့် AD LDS database များကို ပံ့ပိုးပေးခဲ့ပါသည်။

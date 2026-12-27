@@ -161,7 +161,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**66 समूहों में 275 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**67 समूहों में 279 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -185,6 +185,8 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - किसी domain controller के `ntds.dit` के Active Directory accounts: users, computers, groups, managed
   service और trust accounts, उनके flags, delegation, समय और group memberships के साथ
 - Windows टाइमलाइन (`ActivitiesCache.db`): activities, pending uploads और recover की गई deleted rows
+- Windows सूचनाएँ (`wpndatabase.db`): toast, tile, badge और raw notifications उनके text के साथ,
+  notifications के लिए registered apps, push channels और recover की गई deleted notifications
 - Web browser का history, downloads, cookies और form history (Chromium- और Firefox-based browsers)
 - Internet Explorer और legacy Edge का WebCache: history, downloads, cookies और cache entries
 - BITS jobs (`qmgr.db`): हर queued download और upload, उसके URL, local path, owner, state, errors और
@@ -286,6 +288,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -452,7 +456,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `Applications` | ऐप्लिकेशन इतिहास (third-party tools के निशान) |
 | `Applications` | इंस्टॉल किए गए प्रोग्राम |
 | `BrowserActivity` | Web browser का history, downloads, cookies और form history, recover की गई deleted entries सहित; Internet Explorer और legacy Edge का WebCache |
-| `Communication` | Outlook PST, OST, MSG और OFT files: folders, items, recipients, attachments, contacts, calendar items और tasks |
+| `Communication` | Outlook PST, OST, MSG और OFT files: folders, items, recipients, attachments, contacts, calendar items और tasks; Windows सूचनाएँ (`wpndatabase.db`) |
 | `ExternalDevices` | USB devices और volumes |
 | `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open और Save As संवाद, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, thumbnail caches, Windows Search index |
@@ -493,7 +497,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv` और `ActivitiesCache.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` और `Notifications.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` और `Registry-SystemInfo.csv` शामिल हैं।
 सामान्य hive keys और values `Registry-Dump.csv` में होते हैं। Amcache tables
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
@@ -525,7 +529,9 @@ Internet Explorer और legacy Edge की WebCache tables भी वहीं 
 Outlook tables `Communication` में होती हैं: `Outlook-Files.csv`, `Outlook-Folders.csv`,
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv` और `Outlook-Tasks.csv`, साथ में `Outlook-logs.txt`;
-[Outlook](../artifacts/outlook.md#automatic-parsing) देखें।
+[Outlook](../artifacts/outlook.md#automatic-parsing) देखें। Windows सूचनाएँ `Communication/Notifications.csv`
+में होती हैं, साथ में `Notifications-logs.txt`;
+[Windows सूचनाएँ](../artifacts/notifications.md#timeline-behavior) देखें।
 [पूरी SRUM placement table](../artifacts/srum.md#categorized-auto-parse-output) देखें।
 
 Logs capitalized आर्टिफ़ैक्ट नाम से मेल खाते हैं, जैसे `Registry-SAM-logs.txt`, `PrefetchTimeline-logs.txt`

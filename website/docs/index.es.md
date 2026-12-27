@@ -14,7 +14,7 @@ que <em>no</em> son registros de eventos. Convierte las evidencias recopiladas e
 coherentes, y conserva el contexto que un investigador necesita para evitar conclusiones erróneas.
 </p>
 
-[**275 artefactos individuales en 66 familias**](overview/supported-evidence.md#individual-artifacts)
+[**279 artefactos individuales en 67 familias**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [Empiece aquí :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

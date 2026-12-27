@@ -162,7 +162,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
-[**อาร์ติแฟกต์ 275 ชนิดใน 66 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 279 ชนิดใน 67 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
@@ -186,6 +186,8 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - บัญชี Active Directory ใน `ntds.dit` ของ domain controller ได้แก่ ผู้ใช้ คอมพิวเตอร์ กลุ่ม บัญชีบริการที่มีการจัดการ (managed service account)
   และบัญชีความเชื่อถือ (trust account) พร้อมแฟล็ก delegation เวลา และการเป็นสมาชิกกลุ่ม
 - ไทม์ไลน์ของ Windows (`ActivitiesCache.db`): กิจกรรม การอัปโหลดที่รอดำเนินการ และแถวที่ถูกลบซึ่งกู้คืนได้
+- การแจ้งเตือนของ Windows (`wpndatabase.db`): การแจ้งเตือนแบบโทสต์ ไทล์ แบดจ์ และ raw พร้อมข้อความ
+  แอปที่ลงทะเบียนรับการแจ้งเตือน ช่องทางพุช และการแจ้งเตือนที่ถูกลบซึ่งกู้คืนได้
 - ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ (เบราว์เซอร์ที่ใช้ Chromium และ Firefox เป็นพื้นฐาน)
 - WebCache ของ Internet Explorer และ Edge รุ่นเก่า: ประวัติ การดาวน์โหลด คุกกี้ และรายการแคช
 - งาน BITS (`qmgr.db`): การดาวน์โหลดและการอัปโหลดแต่ละรายการที่เข้าคิวไว้ พร้อม URL พาธในเครื่อง เจ้าของ สถานะ
@@ -286,6 +288,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -453,7 +457,7 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `Applications` | ประวัติแอปพลิเคชัน (ร่องรอยของเครื่องมือจากบุคคลที่สาม) |
 | `Applications` | โปรแกรมที่ติดตั้ง |
 | `BrowserActivity` | ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ พร้อมรายการที่ถูกลบซึ่งกู้คืนได้ รวมถึง WebCache ของ Internet Explorer และ Edge รุ่นเก่า |
-| `Communication` | ไฟล์ PST, OST, MSG และ OFT ของ Outlook: โฟลเดอร์ รายการ ผู้รับ สิ่งที่แนบ ผู้ติดต่อ รายการปฏิทิน และงาน |
+| `Communication` | ไฟล์ PST, OST, MSG และ OFT ของ Outlook: โฟลเดอร์ รายการ ผู้รับ สิ่งที่แนบ ผู้ติดต่อ รายการปฏิทิน และงาน รวมถึงการแจ้งเตือนของ Windows (`wpndatabase.db`) |
 | `ExternalDevices` | อุปกรณ์และวอลุ่ม USB |
 | `FileAndFolderOpening` | Jump Lists, ทางลัด LNK, Microsoft Office, รายการ MRU, กล่องโต้ตอบ Open และ Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, แคชรูปขนาดย่อ, ดัชนี Windows Search |
@@ -493,8 +497,8 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv` และ
-`ActivitiesCache.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` และ
+`Notifications.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` และ `Registry-SystemInfo.csv`
 คีย์และค่าของไฮฟ์ทั่วไปอยู่ใน `Registry-Dump.csv` ตาราง Amcache ได้แก่
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
@@ -527,6 +531,8 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv` และ `Outlook-Tasks.csv` พร้อม `Outlook-logs.txt` ดู
 [Outlook](../artifacts/outlook.md#automatic-parsing)
+การแจ้งเตือนของ Windows อยู่ใน `Communication/Notifications.csv` พร้อม `Notifications-logs.txt` ดู
+[การแจ้งเตือนของ Windows](../artifacts/notifications.md#timeline-behavior)
 ดู[ตารางการจัดวาง SRUM ทั้งหมด](../artifacts/srum.md#categorized-auto-parse-output)
 
 บันทึกใช้ชื่อตามชื่ออาร์ติแฟกต์ที่ขึ้นต้นด้วยตัวพิมพ์ใหญ่ เช่น `Registry-SAM-logs.txt`, `PrefetchTimeline-logs.txt`

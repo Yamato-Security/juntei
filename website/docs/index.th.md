@@ -14,7 +14,7 @@ hide:
 ที่สอดคล้องกัน พร้อมเก็บรักษาบริบทที่ผู้ตรวจสอบต้องใช้เพื่อหลีกเลี่ยงข้อสรุปที่ผิดพลาด
 </p>
 
-[**อาร์ติแฟกต์ 275 ชนิดใน 66 กลุ่ม**](overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 279 ชนิดใน 67 กลุ่ม**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [เริ่มต้นที่นี่ :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

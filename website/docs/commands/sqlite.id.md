@@ -3,9 +3,11 @@
 `parse-sqlite` menangani database SQLite. Browser web menyimpan riwayat, unduhan, cookie, dan entri formulirnya
 dalam database SQLite: `History`, `Cookies`, dan `Web Data` milik browser berbasis Chromium, serta
 `places.sqlite`, `cookies.sqlite`, dan `formhistory.sqlite` milik Firefox. Windows 11 22H2 dan yang lebih baru
-juga menyimpan indeks Windows Search dalam database SQLite: `Windows.db` dan `Windows-gather.db`. Juntei
-membacanya tanpa SQLite, beserta perubahan terbaru dari berkas `-wal`-nya, dan tidak pernah menulis ke
-dalamnya. Dari database browser, Juntei juga memulihkan entri yang terhapus.
+juga menyimpan indeks Windows Search dalam database SQLite: `Windows.db` dan `Windows-gather.db`. Windows
+juga menyimpan Timeline-nya (`ActivitiesCache.db`) dan notifikasi setiap pengguna (`wpndatabase.db`) dalam
+SQLite. Juntei membacanya tanpa SQLite, beserta perubahan terbaru dari berkas `-wal`-nya, dan tidak pernah
+menulis ke dalamnya. Dari database browser, Timeline, dan notifikasi, Juntei juga memulihkan entri yang
+terhapus.
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -18,6 +20,7 @@ Commands:
   activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
   browser           Parse browser history, downloads, cookies and form history
   help              Print this message or the help of the given subcommand(s)
+  notifications     Parse Windows notification databases (wpndatabase.db)
   windows-search    Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
@@ -91,6 +94,45 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 Lihat [Browser web](../artifacts/browser.md).
+
+## `parse-sqlite notifications` { #parse-sqlite-notifications }
+
+Notifikasi Windows (`wpndatabase.db`): toast, tile, badge, dan notifikasi raw beserta teksnya, aplikasi yang
+terdaftar untuk notifikasi, channel push, dan notifikasi terhapus yang dipulihkan
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite notifications <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows notification databases (wpndatabase.db)
+  -f, --file <FILE>      File path to one wpndatabase.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite notifications -d Users -o notifications.csv
+juntei parse-sqlite notifications -f wpndatabase.db -t jsonl \
+  | jq 'select(.RecordType == "Notification") | {ArrivalTime, AppID, Title, Body}'
+```
+
+Satu berkas memuat setiap notifikasi, setiap aplikasi yang terdaftar untuk notifikasi (termasuk yang tidak
+memiliki notifikasi), dan setiap channel push, dengan kolom `RecordType`. Lihat
+[Notifikasi Windows](../artifacts/notifications.md).
 
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 

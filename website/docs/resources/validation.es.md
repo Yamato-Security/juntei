@@ -260,6 +260,34 @@ También se leyó con `sqlite3` cada estado confirmado de los archivos `-wal` de
 filas que conservan los WAL son estados anteriores de actividades que siguen en la tabla. En la base de datos
 sintética, la actividad eliminada y la operación subida son las dos filas que recupera Juntei.
 
+## Notificaciones de Windows { #windows-notifications }
+
+`parse-sqlite notifications` lee `wpndatabase.db` con el lector SQLite de
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), aplicando el archivo `-wal`. Se comparó
+en la base de datos pública de Windows 10 de Plaso y en bases de datos creadas para las pruebas: dos que reproducen
+lo que Windows 11, compilación 26300, almacenó en una máquina virtual del laboratorio para notificaciones del
+sistema inventadas, mostradas desde PowerShell con tres identificadores de aplicación (una con todos los cambios
+todavía en el archivo `-wal` y otra después de condensaciones, eliminaciones y un punto de control), y bases de
+datos sintéticas con todos los tipos de notificación, valores atípicos y cargas útiles dañadas.
+
+- Un script de Python que no comparte código con Juntei leyó una copia de cada base de datos con la biblioteca
+  `sqlite3` de Python, convirtió las horas por su cuenta y leyó las cargas útiles con ElementTree: coincidieron
+  los 1566 valores de los 122 registros vigentes, salvo uno, correspondiente a una entidad definida en la declaración de tipo de
+  documento de una carga útil sintética, que ElementTree expande y Juntei conserva tal como está escrita. En cuatro
+  copias de la propia base de datos de la máquina virtual del laboratorio, con notificaciones reales de otras
+  aplicaciones (no publicadas), coincidieron entre 263 y 274 registros y hasta 2724 valores en cada una.
+- Se leyó con `sqlite3` cada estado confirmado de cada archivo `-wal`: cada notificación eliminada que Juntei
+  recupera sin problemas es una fila de un estado anterior, con el mismo identificador, tipo, orden, etiqueta, hora
+  de llegada y carga útil (2 de 2 y 33 de 34 en las dos reproducciones, 77 de 79 en una copia de la máquina
+  virtual). Las demás son formas que encajan con una fila pero no contienen ninguna hora válida, y lo indican en
+  `Problems`.
+- Los valores de prueba de Plaso para su base de datos (el primer controlador y la primera notificación del
+  sistema, con sus horas) son iguales.
+- En la máquina virtual del laboratorio, la hora de llegada de cada notificación del sistema quedó entre las horas
+  que registró el script antes y después de mostrarla, el vencimiento fue el que fijó el script (o, si no, tres
+  días después), la hora de arranque coincidió con la que informó WMI y la hora de creación de un controlador
+  coincidió con la primera notificación del sistema de la aplicación.
+
 ## Internet Explorer y Edge heredado (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` lee `WebCacheV01.dat` con

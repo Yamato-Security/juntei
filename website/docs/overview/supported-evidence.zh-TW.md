@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**66 類，共 275 種鑑識跡證**](#individual-artifacts)
+[**67 類，共 279 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | 網頁瀏覽器（Chromium 與 Firefox 系列） | `parse-sqlite browser` | 造訪過的網頁及造訪方式、下載的檔案及其來源、Cookie、在網頁表單中輸入的值；復原已刪除的造訪、下載與表單項目 | 一次造訪可能是重新導向、框架或其他程式開啟的網頁；Chromium 的 Cookie 值經過加密；瀏覽器將已刪除的項目清零或執行檢查點後，這些項目即無法復原 |
 | Windows 時間軸（`ActivitiesCache.db`） | `parse-sqlite activities-cache` | 使用者開啟的應用程式與檔案、應用程式的使用時間長度、複製與貼上，以及同步的剪貼簿文字，皆依帳戶區分；復原待上傳的作業與已刪除的活動 | 活動可能是從該帳戶的其他裝置同步而來；只有會回報活動的應用程式才會記下其開啟的檔案；記錄約在 30 天後到期（複製與貼上為 7 天） |
 | Outlook（PST、OST、MSG、OFT） | `parse-file outlook` | 電子郵件及其寄件者、收件者、時間與附件；連絡人、行事曆項目與工作；資料夾、隱藏的設定項目，以及依原樣儲存的每一個屬性 | 寄件者的地址可能遭偽造；已不在任何資料夾中的項目不會被復原；尚不讀取離線通訊錄、自動完成與其他 Outlook 檔案 |
+| Windows 通知（`wpndatabase.db`） | `parse-sqlite notifications` | 每位使用者的應用程式送出的快顯通知、動態磚、徽章與原始通知，附有其送達與到期時間，以及酬載中的文字、啟動引數、圖片與動作；每一個已註冊接收通知的應用程式及其設定；推播通道；復原的已刪除通知 | 通知只表示 Windows 收到了它，並不表示使用者看過；Windows 只保留尚未到期的通知，且每個應用程式只保留最新的幾則；文字是應用程式寫入的內容；不讀取早期 Windows 10 的 `appdb.dat` |
 | LNK 捷徑 | `parse-file lnk` | 開啟過的目標、參數、磁碟區、共用資料夾、來源機器 | 即使目標從未執行，也可以建立捷徑 |
 | Jump Lists | `parse-file jump-lists` | 應用程式開啟過的項目、釘選、使用情形與內嵌的 LNK 資料 | 行為與保留方式因應用程式而異 |
 | PowerShell PSReadLine 歷程記錄 | `parse-file powershell-history` | 儲存的命令列、使用者、主機及來源行號 | 沒有逐一命令的時間戳記；檔案修改時間僅為中繼資料 |
@@ -71,7 +72,7 @@
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 66 類，共 275 種鑑識跡證 { #individual-artifacts }
+## 67 類，共 279 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

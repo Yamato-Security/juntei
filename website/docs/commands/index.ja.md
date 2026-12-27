@@ -108,6 +108,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | コマンド | 入力アーティファクト | 詳細ガイド |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (その `-wal` ファイルとともに) | [Windows タイムライン](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (その `-wal` ファイルとともに) | [Windows の通知](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web ブラウザ](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 以降) | [Windows Search のインデックス](../artifacts/windows-search.md) |
 

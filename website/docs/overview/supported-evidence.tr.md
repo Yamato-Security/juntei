@@ -1,6 +1,6 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
-[**66 ailede 275 ayrı adli bilişim artefaktı**](#individual-artifacts)
+[**67 ailede 279 ayrı adli bilişim artefaktı**](#individual-artifacts)
 
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | Web tarayıcıları (Chromium ve Firefox tabanlı) | `parse-sqlite browser` | Ziyaret edilen sayfalar ve bunlara nasıl gelindiği, indirilen dosyalar ve nereden indirildikleri, çerezler, web formlarına yazılan değerler; silinmiş ziyaretler, indirmeler ve form girdileri kurtarılır | Bir ziyaret bir yönlendirme, bir çerçeve veya başka bir programın açtığı bir sayfa olabilir; Chromium çerez değerleri şifrelidir; tarayıcı silinmiş girdileri sıfırladığında veya bir denetim noktası (checkpoint) uyguladığında bu girdiler kaybolur |
 | Windows Zaman Çizelgesi (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Bir kullanıcının açtığı uygulamalar ve dosyalar, uygulamaların ne kadar süre kullanıldığı, kopyalama ve yapıştırmalar ile eşitlenen pano metni, hesap başına; bekleyen yüklemeler ve silinmiş etkinlikler kurtarılır | Bir etkinlik hesabın başka bir cihazından eşitlenmiş olabilir; açtıkları dosyaları yalnızca etkinlik bildiren uygulamalar adlandırır; kayıtların süresi yaklaşık 30 gün sonra dolar (kopyalama ve yapıştırmalar için 7 gün) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | Gönderenleri, alıcıları, zamanları ve ekleriyle birlikte e-postalar; kişiler, takvim öğeleri ve görevler; klasörler, gizli ayar öğeleri ve saklandığı haliyle her özellik | Gönderenin adresi sahte olabilir; artık hiçbir klasörde bulunmayan öğeler kurtarılmaz; çevrimdışı adres defterleri, otomatik tamamlama ve diğer Outlook dosyaları henüz okunmamaktadır |
+| Windows bildirimleri (`wpndatabase.db`) | `parse-sqlite notifications` | Her kullanıcının uygulamalarının gönderdiği toast, kutucuk, rozet ve ham bildirimler; geliş ve süre sonu zamanlarıyla, yükün metni, başlatma bağımsız değişkeni, görselleri ve eylemleriyle birlikte; bildirimler için kayıtlı her uygulama ve ayarları; anında iletme kanalları; kurtarılan silinmiş bildirimler | Bir bildirim, Windows'un onu aldığını gösterir, kullanıcının onu gördüğünü değil; Windows yalnızca süresi dolmamış bildirimleri ve her uygulamanın en yeni bildirimlerini tutar; metin, uygulamanın yazdığı metindir; ilk Windows 10 sürümlerinin `appdb.dat` dosyası okunmaz |
 | LNK kısayolları | `parse-file lnk` | Açılan hedefler, bağımsız değişkenler, birimler, paylaşımlar, kaynak makine | Bir kısayol, hedef çalışmadan oluşturulabilir |
 | Jump Lists | `parse-file jump-lists` | Uygulamaların açtığı öğeler, sabitleme, kullanım ve gömülü LNK verileri | Uygulamaya özgü davranış ve saklama |
 | PowerShell PSReadLine geçmişi | `parse-file powershell-history` | Kaydedilen komut satırları, kullanıcı, konak ve kaynak satır numaraları | Komut başına zaman damgası yoktur; dosya değiştirme zamanı yalnızca meta veridir |
@@ -71,7 +72,7 @@
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | Kayıt defterinde bir iz olup buna karşılık gelen dosyanın olmaması, eksik bir toplamayla veya önbelleğin yenilenmesiyle tutarlı olabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
-## 66 ailede 275 ayrı adli bilişim artefaktı { #individual-artifacts }
+## 67 ailede 279 ayrı adli bilişim artefaktı { #individual-artifacts }
 
 Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
 

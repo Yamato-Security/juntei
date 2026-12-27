@@ -194,6 +194,26 @@ ys-browser-parser 的表單歷程測試資料庫。全部 293 筆造訪、21 筆
 沒有任何活動被刪除，Juntei 也未復原任何活動。記錄檔保留的較舊資料列版本，是仍在資料表中之活動的較早
 狀態。在合成資料庫中，已刪除的活動與已上傳的作業，正是 Juntei 復原的兩個資料列。
 
+## Windows 通知 { #windows-notifications }
+
+`parse-sqlite notifications` 以 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 的 SQLite
+讀取器讀取 `wpndatabase.db`，並套用其 `-wal` 檔案。比較的對象是 Plaso 的公開 Windows 10 資料庫，以及為測試
+製作的資料庫：其中兩個重現了 Windows 11 組建 26300 在實驗室 VM 上，為以三個應用程式 ID 從 PowerShell 發出的
+虛構快顯通知所儲存的內容（一個的所有變更仍在 `-wal` 檔案中，另一個則經過精簡、移除與檢查點之後），另有涵蓋
+每一種通知類型、特殊值與損毀酬載的合成資料庫。
+
+- 一支與 Juntei 不共用任何程式碼的 Python 指令碼，以 Python 的 `sqlite3` 函式庫讀取各資料庫的複本，自行轉換
+  時間，並以 ElementTree 讀取酬載：122 筆現存記錄的 1,566 個值中，除了一個之外全部一致。不一致的是一個由合成
+  酬載的文件類型宣告所定義的實體，ElementTree 會將其展開，而 Juntei 則依原樣保留。在實驗室 VM 本身資料庫的
+  四份複本上（含有其他應用程式的真實通知，未公開），每份 263 至 274 筆記錄、最多 2,724 個值皆一致。
+- 以 `sqlite3` 讀取了每個 `-wal` 檔案的每一個已認可狀態：Juntei 順利復原的每一則已刪除通知，都是某個較早
+  狀態中的資料列，其 ID、類型、順序、標籤、送達時間與酬載皆相同（兩個重現資料庫中分別為 2 筆中的 2 筆與 34 筆中的 33 筆，
+  VM 的一份複本中為 79 筆中的 77 筆）。其餘的則是符合資料列形狀、但沒有有效時間的資料，並會在 `Problems` 中註明。
+- Plaso 為其資料庫準備的測試值（第一個處理常式與快顯通知及其時間）皆相同。
+- 在實驗室 VM 上，每則快顯通知的送達時間都落在指令碼發出通知前後所記錄的時間之間，到期時間是指令碼所設定的
+  時間（未設定時為三天後），開機時間與 WMI 回報的時間一致，而處理常式的建立時間與該應用程式的第一則快顯通知
+  一致。
+
 ## Internet Explorer 與舊版 Edge（WebCache） { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` 使用 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)

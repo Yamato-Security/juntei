@@ -113,6 +113,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 | Perintah | Artefak input | Panduan terperinci |
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (beserta berkas `-wal`-nya) | [Linimasa Windows](../artifacts/activities-cache.md) |
+| `parse-sqlite notifications` | `wpndatabase.db` (beserta berkas `-wal`-nya) | [Notifikasi Windows](../artifacts/notifications.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Browser web](../artifacts/browser.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 dan yang lebih baru) | [Indeks Windows Search](../artifacts/windows-search.md) |
 

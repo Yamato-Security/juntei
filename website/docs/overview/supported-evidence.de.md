@@ -1,6 +1,6 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
-[**275 einzelne Artefakte in 66 Gruppen**](#individual-artifacts)
+[**279 einzelne Artefakte in 67 Gruppen**](#individual-artifacts)
 
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | Webbrowser (Chromium- und Firefox-basiert) | `parse-sqlite browser` | Besuchte Seiten und wie sie aufgerufen wurden, heruntergeladene Dateien und ihre Herkunft, Cookies, in Webformulare eingegebene Werte; wiederhergestellte gelöschte Besuche, Downloads und Formulareinträge | Ein Besuch kann eine Weiterleitung, ein Frame oder eine von einem anderen Programm geöffnete Seite sein; Cookie-Werte von Chromium sind verschlüsselt; gelöschte Einträge sind verloren, sobald der Browser sie mit Nullen überschreibt oder einen Checkpoint ausführt |
 | Windows-Zeitachse (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Anwendungen und Dateien, die ein Benutzer geöffnet hat, wie lange Anwendungen verwendet wurden, Kopier- und Einfügevorgänge und synchronisierter Text der Zwischenablage, je Konto; ausstehende Uploads und wiederhergestellte gelöschte Aktivitäten | Eine Aktivität kann von einem anderen Gerät des Kontos synchronisiert worden sein; nur Anwendungen, die Aktivitäten melden, nennen die Dateien, die sie öffnen; Datensätze laufen nach etwa 30 Tagen ab (7 bei Kopieren und Einfügen) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-Mails mit ihren Absendern, Empfängern, Zeiten und Anhängen; Kontakte, Kalenderelemente und Aufgaben; Ordner, versteckte Einstellungselemente und jede Eigenschaft, wie gespeichert | Die Adresse eines Absenders kann gefälscht sein; Elemente, die in keinem Ordner mehr stehen, werden nicht wiederhergestellt; Offline-Adressbücher, AutoVervollständigen und andere Outlook-Dateien werden noch nicht gelesen |
+| Windows-Benachrichtigungen (`wpndatabase.db`) | `parse-sqlite notifications` | Toasts, Kacheln, Badges und Rohbenachrichtigungen, die die Apps jedes Benutzers gesendet haben, mit Eingangs- und Ablaufzeit sowie Text, Startargument, Bildern und Aktionen der Payload; jede für Benachrichtigungen registrierte App mit ihren Einstellungen; Push-Kanäle; wiederhergestellte gelöschte Benachrichtigungen | Eine Benachrichtigung zeigt, dass Windows sie empfangen hat, nicht, dass der Benutzer sie gesehen hat; Windows behält nur nicht abgelaufene Benachrichtigungen und je App nur die neuesten; der Text ist das, was die App geschrieben hat; die `appdb.dat` früher Versionen von Windows 10 wird nicht gelesen |
 | LNK-Verknüpfungen | `parse-file lnk` | Geöffnete Ziele, Argumente, Volumes, Freigaben, Quellcomputer | Eine Verknüpfung kann erstellt werden, ohne dass das Ziel ausgeführt wird |
 | Jump Lists | `parse-file jump-lists` | Von Anwendungen geöffnete Elemente, Anheften, Nutzung und eingebettete LNK-Daten | Anwendungsspezifisches Verhalten und anwendungsspezifische Aufbewahrung |
 | PowerShell-PSReadLine-Verlauf | `parse-file powershell-history` | Gespeicherte Befehlszeilen, Benutzer, Host und Quellzeilennummern | Keine Zeitstempel pro Befehl; die Dateiänderungszeit ist nur Metadatum |
@@ -71,7 +72,7 @@
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
-## 275 einzelne Artefakte in 66 Gruppen { #individual-artifacts }
+## 279 einzelne Artefakte in 67 Gruppen { #individual-artifacts }
 
 Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
 

@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**275 individual artifacts in 66 families**](#individual-artifacts)
+[**279 individual artifacts in 67 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | Web browsers (Chromium- and Firefox-based) | `parse-sqlite browser` | Pages visited and how, files downloaded and from where, cookies, values typed in web forms; deleted visits, downloads and form entries recovered | A visit can be a redirect, a frame or a page another program opened; Chromium cookie values are encrypted; deleted entries are gone once the browser zeroes or checkpoints them |
 | Windows Timeline (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Applications and files a user opened, how long applications were in use, copies and pastes and synchronized clipboard text, per account; pending uploads and deleted activities recovered | An activity can be synchronized from another device of the account; only applications that report activities name the files they open; records expire after about 30 days (7 for copies and pastes) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mail with its senders, recipients, times and attachments; contacts, calendar items and tasks; folders, hidden settings items and every property as stored | A sender's address can be forged; items no longer in any folder are not recovered; offline address books, autocomplete and other Outlook files are not read yet |
+| Windows notifications (`wpndatabase.db`) | `parse-sqlite notifications` | Toasts, tiles, badges and raw notifications each user's apps sent, with their arrival and expiry times and the text, launch argument, images and actions of the payload; every app registered for notifications with its settings; push channels; deleted notifications recovered | A notification shows that Windows received it, not that the user saw it; Windows keeps only unexpired notifications and the latest ones per app; the text is what the app wrote; the `appdb.dat` of early Windows 10 is not read |
 | LNK shortcuts | `parse-file lnk` | Opened targets, arguments, volumes, shares, source machine | A shortcut can be created without the target running |
 | Jump Lists | `parse-file jump-lists` | Application-opened items, pinning, usage and embedded LNK data | Application-specific behavior and retention |
 | PowerShell PSReadLine history | `parse-file powershell-history` | Saved command lines, user, host and source line numbers | No per-command timestamps; file modification time is metadata only |
@@ -71,7 +72,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 275 individual artifacts in 66 families { #individual-artifacts }
+## 279 individual artifacts in 67 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

@@ -253,6 +253,35 @@ Log များက ထိန်းသိမ်းထားသော row ဗာ�
 ဖြစ်ပါသည်။ Synthetic database တွင် ဖျက်ထားသော activity နှင့် upload လုပ်ပြီးသော operation တို့သည် Juntei
 ပြန်လည်ရယူသော row နှစ်ခု ဖြစ်ပါသည်။
 
+## Windows အသိပေးချက်များ { #windows-notifications }
+
+`parse-sqlite notifications` သည် `wpndatabase.db` ကို
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) ၏ SQLite reader ဖြင့် `-wal` ဖိုင်ကို
+အသုံးချကာ ဖတ်ပါသည်။ ၎င်းကို Plaso ၏ အများသုံး Windows 10 database နှင့် test များအတွက် ပြုလုပ်ထားသော database
+များပေါ်တွင် နှိုင်းယှဉ်ခဲ့ပါသည်: PowerShell မှ app ID သုံးခုဖြင့် ထုတ်ခဲ့သော စိတ်ကူးယဉ် toast များအတွက် Windows 11
+build 26300 က lab VM ပေါ်တွင် သိမ်းဆည်းခဲ့သည်ကို ပြန်လည်ပြုလုပ်ထားသော database နှစ်ခု (ပြောင်းလဲမှုတိုင်း `-wal`
+ဖိုင်ထဲတွင် ရှိနေဆဲ ဖြစ်သော တစ်ခုနှင့် condense လုပ်ခြင်း၊ ဖယ်ရှားခြင်းများနှင့် checkpoint တစ်ခုအပြီး တစ်ခု) နှင့်
+notification အမျိုးအစားတိုင်း၊ ပုံမှန်မဟုတ်သော value များနှင့် ပျက်စီးနေသော payload များ ပါဝင်သော synthetic database
+များ ဖြစ်ပါသည်။
+
+- Juntei နှင့် code မျှဝေမထားသော Python script တစ်ခုသည် database တစ်ခုစီ၏ မိတ္တူကို Python ၏ `sqlite3` library
+  ဖြင့် ဖတ်ပြီး အချိန်များကို ကိုယ်တိုင် ပြောင်းလဲကာ payload များကို ElementTree ဖြင့် ဖတ်ခဲ့ပါသည်: live record 122 ခု၏
+  value 1,566 ခု အားလုံးသည် တစ်ခုမှလွဲ၍ ကိုက်ညီခဲ့ပါသည်။ ထိုတစ်ခုမှာ synthetic payload တစ်ခု၏ document type
+  declaration က သတ်မှတ်ထားသော entity တစ်ခု ဖြစ်ပြီး ElementTree က ၎င်းကို ချဲ့ထွင်ဖော်ပြသော်လည်း Juntei က
+  ရေးထားသည့်အတိုင်း ထားပါသည်။ အခြား app များ၏ တကယ့် notification များ ပါဝင်သော lab VM ၏ ကိုယ်ပိုင် database ၏
+  မိတ္တူ လေးခု (ထုတ်ပြန်ထားခြင်း မရှိ) တွင် record 263 ခုမှ 274 ခုအထိနှင့် value အများဆုံး 2,724 ခုအထိ တစ်ခုစီ
+  ကိုက်ညီခဲ့ပါသည်။
+- `-wal` ဖိုင်တစ်ခုစီ၏ commit လုပ်ထားသော state တိုင်းကို `sqlite3` ဖြင့် ဖတ်ခဲ့ပါသည်: Juntei က ပြဿနာမရှိဘဲ
+  ပြန်လည်ရယူသော ဖျက်ထားသည့် notification တစ်ခုစီသည် ယခင် state တစ်ခု၏ row ဖြစ်ပြီး ID၊ အမျိုးအစား၊ order၊ tag၊
+  ရောက်ရှိချိန်နှင့် payload တူညီပါသည် (replay နှစ်ခုတွင် 2 ခုအနက် 2 ခုနှင့် 34 ခုအနက် 33 ခု၊ VM မှ မိတ္တူတစ်ခုတွင်
+  79 ခုအနက် 77 ခု)။ ကျန်သည်များမှာ row တစ်ခုနှင့် ပုံသဏ္ဌာန် ကိုက်ညီသော်လည်း မှန်ကန်သော အချိန် မပါသည့်အရာများ ဖြစ်ပြီး
+  ထိုအကြောင်းကို `Problems` တွင် ဖော်ပြပါသည်။
+- Plaso ၏ database အတွက် test value များ (ပထမ handler နှင့် toast ကို ၎င်းတို့၏ အချိန်များနှင့်အတူ) တူညီပါသည်။
+- Lab VM ပေါ်တွင် toast တစ်ခုစီ၏ ရောက်ရှိချိန်သည် script က ၎င်းကို မထုတ်မီနှင့် ထုတ်ပြီးနောက် log မှတ်ခဲ့သော
+  အချိန်များကြားတွင် ရှိခဲ့ပြီး သက်တမ်းကုန်ချိန်သည် script သတ်မှတ်ခဲ့သည့်အချိန် (သို့မဟုတ် ရက်သုံးရက်အကြာ) ဖြစ်ခဲ့ကာ
+  boot အချိန်သည် WMI ဖော်ပြခဲ့သည့်အချိန်နှင့် ကိုက်ညီခဲ့ပြီး handler တစ်ခု၏ ဖန်တီးချိန်သည် app ၏ ပထမဆုံး toast နှင့်
+  ကိုက်ညီခဲ့ပါသည်။
+
 ## Internet Explorer နှင့် legacy Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` သည် `WebCacheV01.dat` ကို

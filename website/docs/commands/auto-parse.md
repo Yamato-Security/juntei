@@ -184,7 +184,7 @@ Collected systems' time-zone configuration is available in the
 
 ## Parsers it runs
 
-[**275 individual artifacts in 66 families**](../overview/supported-evidence.md#individual-artifacts)
+[**279 individual artifacts in 67 families**](../overview/supported-evidence.md#individual-artifacts)
 
 One parser failing does not stop the others. `auto-parse` runs these jobs for every discovered
 computer. Jobs use the same source-grouped commands as manual parsing, such as
@@ -208,6 +208,8 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - Active Directory accounts in a domain controller's `ntds.dit`: users, computers, groups, managed
   service and trust accounts with their flags, delegation, times and group memberships
 - Windows Timeline (`ActivitiesCache.db`): activities, pending uploads and recovered deleted rows
+- Windows notifications (`wpndatabase.db`): toasts, tiles, badges and raw notifications with their
+  text, the apps registered for notifications, push channels and recovered deleted notifications
 - Web browser history, downloads, cookies and form history (Chromium- and Firefox-based browsers)
 - Internet Explorer and legacy Edge's WebCache: history, downloads, cookies and cache entries
 - BITS jobs (`qmgr.db`): each queued download and upload with its URL, local path, owner, state,
@@ -313,6 +315,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -479,7 +483,7 @@ CSV keeps separate tables because each artifact has different columns:
 | `Applications` | Application history (third-party tools' traces) |
 | `Applications` | Installed programs |
 | `BrowserActivity` | Web browser history, downloads, cookies and form history, with recovered deleted entries; Internet Explorer and legacy Edge's WebCache |
-| `Communication` | Outlook PST, OST, MSG and OFT files: folders, items, recipients, attachments, contacts, calendar items and tasks |
+| `Communication` | Outlook PST, OST, MSG and OFT files: folders, items, recipients, attachments, contacts, calendar items and tasks; Windows notifications (`wpndatabase.db`) |
 | `ExternalDevices` | USB devices and volumes |
 | `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open and Save As dialogs, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, thumbnail caches, Windows Search index |
@@ -520,7 +524,7 @@ Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpC
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv` and `ActivitiesCache.csv`. Registry-derived tables use the `Registry-` prefix, including
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` and `Notifications.csv`. Registry-derived tables use the `Registry-` prefix, including
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` and `Registry-SystemInfo.csv`.
 General hive keys and values are in `Registry-Dump.csv`. Amcache tables are
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv` and
@@ -552,7 +556,9 @@ WebCache tables are there too: `WebCache-History.csv`, `WebCache-Downloads.csv`,
 Outlook tables are in `Communication`: `Outlook-Files.csv`, `Outlook-Folders.csv`,
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv` and `Outlook-Tasks.csv`, with `Outlook-logs.txt`; see
-[Outlook](../artifacts/outlook.md#automatic-parsing).
+[Outlook](../artifacts/outlook.md#automatic-parsing). Windows notifications are in
+`Communication/Notifications.csv`, with `Notifications-logs.txt`; see
+[Windows Notifications](../artifacts/notifications.md#timeline-behavior).
 See the [complete SRUM placement table](../artifacts/srum.md#categorized-auto-parse-output).
 
 Logs match the capitalized artifact name, such as `Registry-SAM-logs.txt`, `PrefetchTimeline-logs.txt`,

@@ -1259,6 +1259,7 @@ pub(super) mod tests {
             "History",
             "WebCacheV01.dat",
             "ActivitiesCache.db",
+            "wpndatabase.db",
             "Notes.lnk",
             "5f7b5f1e01b83767.automaticDestinations-ms",
             "mail.pst",
@@ -1391,6 +1392,21 @@ pub(super) mod tests {
             let name = format!("ActivitiesCache.db-{suffix}");
             assert!(is_companion(&name, &copied));
             assert!(!is_companion(&name, &HashSet::new()));
+        }
+    }
+
+    #[test]
+    fn notification_database_companions_require_their_database() {
+        let copied = HashSet::from(["wpndatabase.db".to_string()]);
+        for suffix in ["wal", "shm"] {
+            let name = format!("wpndatabase.db-{suffix}");
+            assert!(is_companion(&name, &copied));
+            assert!(!is_companion(&name, &HashSet::new()));
+        }
+        // The service's other files in the folder are not read
+        for name in ["WPNPRMRY.tmp", "appdb.dat"] {
+            assert!(!named_input(name), "{name}");
+            assert!(!is_companion(name, &copied), "{name}");
         }
     }
 

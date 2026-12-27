@@ -253,6 +253,34 @@ Zeilenversionen, die die Logs aufbewahren, sind frühere Zustände von Aktivitä
 In der synthetischen Datenbank sind die gelöschte Aktivität und der hochgeladene Vorgang die beiden Zeilen, die
 Juntei wiederherstellt.
 
+## Windows-Benachrichtigungen { #windows-notifications }
+
+`parse-sqlite notifications` liest `wpndatabase.db` mit dem SQLite-Leser von
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) und wendet dabei die `-wal`-Datei an.
+Es wurde anhand der öffentlichen Windows-10-Datenbank von Plaso und anhand eigens für die Tests erstellter
+Datenbanken verglichen: zwei, die nachbilden, was Windows 11 Build 26300 auf einer Labor-VM für erfundene Toasts
+gespeichert hat, die aus PowerShell unter drei App-IDs ausgelöst wurden (eine mit allen Änderungen noch in der
+`-wal`-Datei, eine nach dem Verdichten, nach Entfernungen und einem Checkpoint), sowie synthetische mit jedem
+Benachrichtigungstyp, ungewöhnlichen Werten und beschädigten Payloads.
+
+- Ein Python-Skript, das keinen Code mit Juntei teilt, las eine Kopie jeder Datenbank mit der Python-Bibliothek
+  `sqlite3`, rechnete die Zeiten selbst um und las die Payloads mit ElementTree: Alle 1.566 Werte der 122
+  vorhandenen Datensätze stimmten bis auf einen überein, eine Entität, die die Dokumenttypdeklaration einer
+  synthetischen Payload definiert; ElementTree expandiert sie, Juntei behält sie so, wie sie geschrieben ist. Bei
+  vier Kopien der eigenen Datenbank der Labor-VM mit echten Benachrichtigungen anderer Apps (nicht veröffentlicht)
+  stimmten jeweils 263 bis 274 Datensätze und bis zu 2.724 Werte überein.
+- Jeder festgeschriebene Zustand jeder `-wal`-Datei wurde mit `sqlite3` gelesen: Jede gelöschte Benachrichtigung,
+  die Juntei ohne Problem wiederherstellt, ist eine Zeile eines früheren Zustands; ID, Typ, Reihenfolge, Tag,
+  Eingangszeit und Payload sind dieselben (2 von 2 und 33 von 34 in den beiden Nachbildungen, 77 von 79 in einer
+  Kopie von der VM). Die übrigen sind Strukturen, die zu einer Zeile passen, aber keine gültige Zeit enthalten, und
+  weisen in `Problems` darauf hin.
+- Die Testwerte von Plaso für seine Datenbank (der erste Handler und der erste Toast mit ihren Zeiten) stimmen
+  überein.
+- Auf der Labor-VM lag die Eingangszeit jedes Toasts zwischen den Zeiten, die das Skript vor und nach dem Auslösen
+  protokolliert hatte, die Ablaufzeit war die vom Skript gesetzte (sonst drei Tage später), die Systemstartzeit
+  stimmte mit der von WMI gemeldeten überein, und die Erstellungszeit eines Handlers stimmte mit dem ersten Toast
+  der App überein.
+
 ## Internet Explorer und Edge Legacy (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` liest `WebCacheV01.dat` mit

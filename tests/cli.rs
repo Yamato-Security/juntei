@@ -746,7 +746,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "app-history" => "Applications",
             "installed-programs" => "Applications",
             "browser" | "webcache" => "BrowserActivity",
-            "outlook" => "Communication",
+            "notifications" | "outlook" => "Communication",
             "usb" => "ExternalDevices",
             "jump-lists" | "lnk" | "mru" | "office" | "opensavemru" | "recentdocs"
             | "shellbags" => "FileAndFolderOpening",
@@ -819,7 +819,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "bits" | "certlog" | "ntds" | "srum" | "ual" | "webcache" | "windows-search" => {
                 ("parse-ese", artifact)
             }
-            "browser" | "activities-cache" => ("parse-sqlite", artifact),
+            "browser" | "activities-cache" | "notifications" => ("parse-sqlite", artifact),
             "prefetch-timeline" => ("parse-file", "prefetch"),
             "prefetch"
             | "lnk"

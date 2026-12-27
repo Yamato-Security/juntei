@@ -211,6 +211,29 @@ ys-browser-parser의 양식 기록 테스트 데이터베이스를 대상으로,
 있는 활동의 이전 상태입니다. 합성 데이터베이스에서는 삭제된 활동과 업로드된 작업이 Juntei가 복구하는 두
 행입니다.
 
+## Windows 알림 { #windows-notifications }
+
+`parse-sqlite notifications`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)의 SQLite 리더로
+`wpndatabase.db`를 읽고 `-wal` 파일을 적용합니다. Plaso의 공개 Windows 10 데이터베이스와 테스트용으로 만든
+데이터베이스를 대상으로 비교했습니다. 테스트용 데이터베이스 중 2개는 실습용 VM에서 PowerShell로 세 가지 앱 ID를
+사용해 띄운 가상의 토스트에 대해 Windows 11 빌드 26300이 저장한 내용을 재현한 것입니다(하나는 모든 변경 사항이
+아직 `-wal` 파일에 있고, 다른 하나는 축약, 제거, 체크포인트를 거친 것입니다). 나머지는 모든 알림 유형, 특이한 값,
+손상된 페이로드를 담은 합성 데이터베이스입니다.
+
+- Juntei와 코드를 공유하지 않는 Python 스크립트가 각 데이터베이스의 사본을 Python `sqlite3` 라이브러리로 읽고,
+  시간을 직접 변환하고, 페이로드를 ElementTree로 읽었습니다. 현재 레코드 122개의 값 1,566개가 하나를 제외하고
+  모두 일치했습니다. 일치하지 않은 하나는 합성 페이로드의 문서 형식 선언이 정의하는 엔터티로, ElementTree는 이를
+  확장하고 Juntei는 작성된 그대로 유지합니다. 다른 앱의 실제 알림이 들어 있는(공개하지 않음) 실습용 VM 자체
+  데이터베이스의 사본 4개에서는 각각 레코드 263~274개와 최대 2,724개의 값이 일치했습니다.
+- 각 `-wal` 파일의 커밋된 모든 상태를 `sqlite3`로 읽었습니다. Juntei가 문제없이 복구한 삭제 알림은 모두 이전
+  상태에 있던 행이었고, ID, 유형, 순서, 태그, 도착 시간, 페이로드가 같았습니다(두 재현본에서 2개 중 2개와 34개 중
+  33개, VM에서 가져온 사본에서 79개 중 77개). 나머지는 행의 형태에는 맞지만 유효한 시간이 없는 것으로, 그 사실이
+  `Problems`에 표시됩니다.
+- Plaso가 해당 데이터베이스에 대해 준비한 테스트 값(첫 번째 처리기와 토스트, 그리고 그 시간)이 같았습니다.
+- 실습용 VM에서 각 토스트의 도착 시간은 스크립트가 토스트를 띄우기 직전과 직후에 기록한 시간 사이에 있었고, 만료
+  시간은 스크립트가 설정한 시간(설정하지 않은 경우 3일 후)이었습니다. 부팅 시간은 WMI가 보고한 시간과 일치했고,
+  처리기의 생성 시간은 해당 앱의 첫 번째 토스트와 일치했습니다.
+
 ## Internet Explorer와 레거시 Edge(WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache`는 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser)로

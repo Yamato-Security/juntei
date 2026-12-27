@@ -161,7 +161,7 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
-[**အုပ်စု 66 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 275 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 67 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 279 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
@@ -186,6 +186,8 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
   service account များနှင့် trust account များကို ၎င်းတို့၏ flag များ၊ delegation၊ အချိန်များနှင့် group membership များနှင့်အတူ
 - Windows အချိန်လိုင်း (`ActivitiesCache.db`): activity များ၊ ဆိုင်းငံ့ထားသော upload များနှင့် ပြန်လည်ရယူထားသော
   ဖျက်ထားသည့် row များ
+- Windows အသိပေးချက်များ (`wpndatabase.db`): toast၊ tile၊ badge နှင့် raw notification များကို ၎င်းတို့၏ စာသားနှင့်အတူ၊
+  notification များအတွက် register လုပ်ထားသော app များ၊ push channel များနှင့် ပြန်လည်ရယူထားသော ဖျက်ထားသည့် notification များ
 - ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history (Chromium-based နှင့် Firefox-based ဘရောက်ဇာများ)
 - Internet Explorer နှင့် legacy Edge ၏ WebCache: history၊ download များ၊ cookie များနှင့် cache entry များ
 - BITS job များ (`qmgr.db`): URL၊ local path၊ ပိုင်ရှင်၊ state၊ error များနှင့် notification command line ပါသော
@@ -288,6 +290,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -454,7 +458,7 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 | `Applications` | Application မှတ်တမ်း (third-party tool များ၏ ခြေရာများ) |
 | `Applications` | ထည့်သွင်းထားသော ပရိုဂရမ်များ |
 | `BrowserActivity` | ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history၊ ပြန်လည်ရယူထားသော ဖျက်ထားသည့် entry များ အပါအဝင်။ Internet Explorer နှင့် legacy Edge ၏ WebCache |
-| `Communication` | Outlook PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ: ဖိုင်တွဲများ၊ item များ၊ လက်ခံသူများ၊ ပူးတွဲဖိုင်များ၊ contact များ၊ ပြက္ခဒိန် item များနှင့် task များ |
+| `Communication` | Outlook PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ: ဖိုင်တွဲများ၊ item များ၊ လက်ခံသူများ၊ ပူးတွဲဖိုင်များ၊ contact များ၊ ပြက္ခဒိန် item များနှင့် task များ။ Windows အသိပေးချက်များ (`wpndatabase.db`) |
 | `ExternalDevices` | USB device များနှင့် volume များ |
 | `FileAndFolderOpening` | Jump Lists၊ LNK shortcut များ၊ Microsoft Office၊ MRU စာရင်းများ၊ Open နှင့် Save As dialog များ၊ RecentDocs၊ ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, thumbnail cache များ, Windows Search အညွှန်း |
@@ -495,7 +499,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`၊ `DefenderLogs.csv`၊ `DefenderQuarantine.csv`၊ `Thumbcache.csv`၊ `WindowsSearch.csv` နှင့် `ActivitiesCache.csv` တို့ ဖြစ်ပါသည်။ Registry မှ ဆင်းသက်လာသော table များသည်
+`DefenderHistory.csv`၊ `DefenderLogs.csv`၊ `DefenderQuarantine.csv`၊ `Thumbcache.csv`၊ `WindowsSearch.csv`၊ `ActivitiesCache.csv` နှင့် `Notifications.csv` တို့ ဖြစ်ပါသည်။ Registry မှ ဆင်းသက်လာသော table များသည်
 `Registry-ShimCache.csv`၊ `Registry-UserAssist.csv`၊ `Registry-BAM.csv` နှင့် `Registry-SystemInfo.csv` အပါအဝင် `Registry-` prefix ကို အသုံးပြုပါသည်။
 ယေဘုယျ hive key များနှင့် value များသည် `Registry-Dump.csv` တွင် ရှိပါသည်။ Amcache table များမှာ
 `FileExistence/Registry-Amcache-Devices.csv`၊ `Registry-Amcache-Files.csv`
@@ -527,7 +531,9 @@ Internet Explorer နှင့် legacy Edge ၏ WebCache table များလ
 Outlook table များသည် `Communication` တွင် ရှိပါသည်: `Outlook-Files.csv`၊ `Outlook-Folders.csv`၊
 `Outlook-Items.csv`၊ `Outlook-Recipients.csv`၊ `Outlook-Attachments.csv`၊ `Outlook-Contacts.csv`၊
 `Outlook-Calendar.csv` နှင့် `Outlook-Tasks.csv` တို့ကို `Outlook-logs.txt` နှင့်အတူ ထားပါသည်။
-[Outlook](../artifacts/outlook.md#automatic-parsing) ကို ကြည့်ပါ။
+[Outlook](../artifacts/outlook.md#automatic-parsing) ကို ကြည့်ပါ။ Windows အသိပေးချက်များသည်
+`Communication/Notifications.csv` တွင် `Notifications-logs.txt` နှင့်အတူ ရှိပါသည်။
+[Windows အသိပေးချက်များ](../artifacts/notifications.md#timeline-behavior) ကို ကြည့်ပါ။
 [SRUM နေရာချထားမှု table အပြည့်အစုံ](../artifacts/srum.md#categorized-auto-parse-output) ကို ကြည့်ပါ။
 
 Log များသည် `Registry-SAM-logs.txt`၊ `PrefetchTimeline-logs.txt`

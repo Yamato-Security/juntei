@@ -64,3 +64,4 @@
 | [`parse-registry user-assist`](../artifacts/userassist.md) | 1 | `UserAssist` |
 | [`parse-sqlite activities-cache`](../artifacts/activities-cache.md) | 3 | `Activity`, `ActivityOperation`, `Activity_PackageId` |
 | [`parse-sqlite browser`](../artifacts/browser.md) | 8 | `Chromium History (visits)`, `Chromium History (downloads)`, `Chromium Cookies`, `Chromium Web Data (autofill)`, `Firefox places.sqlite (moz_historyvisits)`, `Firefox places.sqlite (moz_annos)`, `Firefox cookies.sqlite`, `Firefox formhistory.sqlite` |
+| [`parse-sqlite notifications`](../artifacts/notifications.md) | 4 | `Notification`, `NotificationHandler`, `WNSPushChannel`, `TimedNotification` |

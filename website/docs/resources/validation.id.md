@@ -238,6 +238,33 @@ Versi baris lama yang disimpan log adalah keadaan sebelumnya dari aktivitas yang
 database sintetis, aktivitas yang dihapus dan operasi yang telah diunggah adalah dua baris yang dipulihkan
 Juntei.
 
+## Notifikasi Windows { #windows-notifications }
+
+`parse-sqlite notifications` membaca `wpndatabase.db` dengan pembaca SQLite milik
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), dengan menerapkan berkas `-wal`.
+Perintah ini dibandingkan pada database publik Windows 10 milik Plaso dan pada database yang dibuat untuk
+pengujian: dua database yang memutar ulang apa yang disimpan Windows 11 build 26300 di VM lab untuk toast
+karangan yang dimunculkan dari PowerShell dengan tiga ID aplikasi (satu dengan setiap perubahan masih berada
+di berkas `-wal`, satu lagi setelah peringkasan, penghapusan, dan checkpoint), serta database sintetis dengan
+setiap tipe notifikasi, nilai yang tidak lazim, dan payload yang rusak.
+
+- Skrip Python yang tidak berbagi kode dengan Juntei membaca salinan setiap database dengan pustaka `sqlite3`
+  milik Python, mengonversi waktunya sendiri, dan membaca payload dengan ElementTree: seluruh 1.566 nilai dari
+  122 catatan live cocok kecuali satu, yaitu sebuah entity yang didefinisikan oleh deklarasi tipe dokumen
+  dalam salah satu payload sintetis, yang diekspansi oleh ElementTree dan dipertahankan Juntei sebagaimana
+  tertulis. Pada empat salinan database milik VM lab itu sendiri, yang berisi notifikasi nyata dari aplikasi
+  lain (tidak dipublikasikan), 263 hingga 274 catatan dan hingga 2.724 nilai di setiap salinan cocok.
+- Setiap keadaan yang sudah di-commit dari setiap berkas `-wal` dibaca dengan `sqlite3`: setiap notifikasi
+  terhapus yang dipulihkan Juntei tanpa masalah adalah baris dari keadaan sebelumnya, dengan ID, tipe, urutan,
+  tag, waktu kedatangan, dan payload yang sama (2 dari 2 dan 33 dari 34 pada kedua database putar ulang, 77
+  dari 79 pada salinan dari VM). Sisanya adalah bentuk yang cocok dengan sebuah baris tetapi tidak memuat waktu
+  yang valid, dan hal itu disebutkan di `Problems`.
+- Nilai uji Plaso untuk database-nya (handler dan toast pertama beserta waktunya) sama.
+- Di VM lab, waktu kedatangan setiap toast jatuh di antara waktu yang dicatat skrip sebelum dan sesudah
+  memunculkannya, waktu kedaluwarsanya adalah yang ditetapkan skrip (atau jika tidak, tiga hari kemudian),
+  waktu boot cocok dengan yang dilaporkan WMI, dan waktu pembuatan sebuah handler cocok dengan toast pertama
+  aplikasi tersebut.
+
 ## Internet Explorer dan Edge lama (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` membaca `WebCacheV01.dat` dengan

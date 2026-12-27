@@ -20,6 +20,7 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
 | Internet Explorer y Edge heredado (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Índice de Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (de Windows 7 a 11 21H2; `Windows.db` y `Windows-gather.db` a partir de 22H2) |
 | Escala de tiempo de Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` con sus archivos `-wal` y `-shm` |
+| Notificaciones de Windows | `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db` con sus archivos `-wal` y `-shm` |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` antes de Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, y los archivos `.msg` dondequiera que se hayan guardado |
 | Navegadores web | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` y las carpetas de perfil de los demás navegadores |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` y otras ubicaciones de usuario/sistema |
@@ -61,6 +62,10 @@ De forma predeterminada, Juntei intenta reproducir en memoria los registros de t
 - Recopile `ActivitiesCache.db` junto con el archivo `ActivitiesCache.db-wal` que hay a su lado. El servicio
   mantiene las actividades más recientes en el archivo `-wal`, y en Windows 11 todas las tablas pueden estar ahí
   mientras el archivo de la base de datos es una página vacía.
+- Recopile `wpndatabase.db` junto con el archivo `wpndatabase.db-wal` que hay a su lado: las notificaciones más
+  recientes, y las versiones anteriores de las páginas de las que se recuperan las eliminadas, permanecen en el
+  archivo `-wal` hasta que SQLite copia el registro a la base de datos, de forma predeterminada cuando alcanza unas
+  1000 páginas.
 - Recopile toda la carpeta `WebCache`: Windows mantiene abierto `WebCacheV01.dat` mientras el usuario tiene la
   sesión iniciada, y sus cambios más recientes solo están en los registros de transacciones `V01*.log`, que Juntei
   reproduce en memoria.

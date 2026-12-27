@@ -1,6 +1,6 @@
 # Panduan artefak { #artifact-guide }
 
-[**275 artefak dalam 66 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**279 artefak dalam 67 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,
@@ -33,6 +33,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Apa yang diunduh `certutil` atau Windows melalui URL, dan apakah berkasnya masih ada di cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), peristiwa pembuatan proses, log proxy dan DNS, `$MFT` dan Jurnal USN |
 | Apa yang diantrekan sebuah program untuk diunduh atau diunggah dengan BITS, dan apa yang dijalankan saat job-nya berakhir? | [Job BITS](bits.md) | Log peristiwa BITS-Client, peristiwa pembuatan proses, [Prefetch](prefetch.md), `$MFT` dan Jurnal USN, log proxy |
 | Dengan siapa pengguna bertukar e-mail, dan apa yang dilampirkan? | [Outlook](outlook.md) | Log server dan gateway e-mail, `$MFT` dan Jurnal USN, Defender, LNK dan Jump Lists |
+| Aplikasi mana yang menampilkan notifikasi, dan apa isi pesan, peringatan, dan pengingatnya? | [Notifikasi Windows](notifications.md) | Data milik aplikasi itu sendiri, [SRUM](srum.md), [Outlook](outlook.md), [Browser web](browser.md) |
 | Permintaan web mana yang mencapai IIS atau ditolak oleh HTTP.sys? | [Log IIS W3C dan HTTPERR](../commands/execution.md#parse-file-iis) | Log aplikasi web dan peristiwa pembuatan proses |
 | Permintaan mana yang mencapai server Apache, Nginx, atau Tomcat, dan apakah ada yang tampak seperti serangan? | [Log akses web](web-access-logs.md) | Log aplikasi web, berkas di web root (`$MFT` dan Jurnal USN), peristiwa pembuatan proses |
 | Klien dan akun mana yang menggunakan server ini, dan pada hari apa saja? | [Pencatatan Akses Pengguna (UAL)](ual.md) | Log peristiwa Security, log SMB dan RDP, log firewall |

@@ -4,8 +4,10 @@
 الارتباط (cookies) وإدخالات النماذج في قواعد بيانات SQLite: الملفات `History` و`Cookies` و`Web Data`
 في المتصفحات المبنية على Chromium، والملفات `places.sqlite` و`cookies.sqlite` و`formhistory.sqlite`
 في Firefox. وتحتفظ Windows 11 22H2 والإصدارات الأحدث بفهرس Windows Search في قواعد بيانات SQLite
-أيضًا: `Windows.db` و`Windows-gather.db`. ويقرأها Juntei دون SQLite، مع أحدث التغييرات الموجودة في ملفات
-`-wal` الخاصة بها، ولا يكتب فيها أبدًا. ومن قواعد بيانات المتصفحات يستعيد أيضًا الإدخالات المحذوفة.
+أيضًا: `Windows.db` و`Windows-gather.db`. ويحتفظ Windows كذلك بمخططه الزمني (`ActivitiesCache.db`) وبإشعارات
+كل مستخدم (`wpndatabase.db`) في SQLite. ويقرأها Juntei دون SQLite، مع أحدث التغييرات الموجودة في ملفات
+`-wal` الخاصة بها، ولا يكتب فيها أبدًا. ومن قواعد بيانات المتصفحات والمخطط الزمني والإشعارات يستعيد
+أيضًا الإدخالات المحذوفة.
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -18,6 +20,7 @@ Commands:
   activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
   browser           Parse browser history, downloads, cookies and form history
   help              Print this message or the help of the given subcommand(s)
+  notifications     Parse Windows notification databases (wpndatabase.db)
   windows-search    Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
@@ -91,6 +94,43 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 راجع [متصفحات الويب](../artifacts/browser.md).
+
+## `parse-sqlite notifications` { #parse-sqlite-notifications }
+
+إشعارات Windows ‏(`wpndatabase.db`): الإشعارات المنبثقة والمربعات والشارات والإشعارات الأولية مع نصوصها، والتطبيقات المسجلة لدى منصة الإشعارات، وقنوات الإشعارات الفورية، والإشعارات المحذوفة المستعادة
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite notifications <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows notification databases (wpndatabase.db)
+  -f, --file <FILE>      File path to one wpndatabase.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite notifications -d Users -o notifications.csv
+juntei parse-sqlite notifications -f wpndatabase.db -t jsonl \
+  | jq 'select(.RecordType == "Notification") | {ArrivalTime, AppID, Title, Body}'
+```
+
+يضم ملف واحد كل إشعار، وكل تطبيق مسجل لدى منصة الإشعارات (حتى التطبيقات التي ليس لها أي إشعار)،
+وكل قناة إشعارات فورية، مع عمود `RecordType`. راجع [إشعارات Windows](../artifacts/notifications.md).
 
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 

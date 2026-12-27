@@ -102,6 +102,11 @@ fn raw_field(key: &str) -> bool {
         key,
         "Details"
             | "OtherColumns"
+            // Key and value tables of the notification database: keys as the app wrote them
+            | "NotificationData"
+            | "HandlerSettings"
+            | "HandlerAssets"
+            | "TransientTable"
             | "Raw"
             | "DataRaw"
             | "ValueState"

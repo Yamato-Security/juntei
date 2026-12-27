@@ -241,6 +241,32 @@ Museum databases की `-wal` files की हर committed state (57 और 14
 उन activities की पहले की states हैं जो अब भी table में हैं। Synthetic database में, deleted activity और
 uploaded operation वे दो rows हैं जिन्हें Juntei recover करता है।
 
+## Windows सूचनाएँ { #windows-notifications }
+
+`parse-sqlite notifications` `wpndatabase.db` को
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) के SQLite reader से पढ़ता है, और
+`-wal` file लागू करता है। इसकी तुलना Plaso के सार्वजनिक Windows 10 database और tests के लिए बनाए गए
+databases पर की गई: दो databases जो वह replay करते हैं जो Windows 11 build 26300 ने एक lab VM पर
+PowerShell से तीन app IDs के तहत भेजे गए काल्पनिक toasts के लिए संग्रहीत किया (एक में हर बदलाव अब भी
+`-wal` file में है, दूसरा condensing, removals और एक checkpoint के बाद का है), और synthetic databases
+जिनमें हर notification type, असामान्य values और क्षतिग्रस्त payloads हैं।
+
+- Juntei के साथ कोई code साझा न करने वाली एक Python script ने हर database की एक copy को Python की
+  `sqlite3` library से पढ़ा, समयों को स्वयं convert किया और payloads को ElementTree से पढ़ा: 122 live
+  records के 1,566 values में से एक को छोड़कर सभी मेल खाए। वह एक entity है जिसे एक synthetic payload का
+  document type declaration परिभाषित करता है; ElementTree उसे expand करता है और Juntei उसे जैसा लिखा है
+  वैसा रखता है। Lab VM के अपने database की चार copies पर, जिनमें अन्य apps के असली notifications हैं
+  (प्रकाशित नहीं), हर copy में 263 से 274 records और 2,724 तक values मेल खाए।
+- हर `-wal` file की हर committed state को `sqlite3` से पढ़ा गया: Juntei बिना किसी problem के जो भी deleted
+  notification recover करता है, वह किसी पहले की state की row है, उसी ID, type, order, tag, arrival time और
+  payload के साथ (दोनों replays में 2 में से 2 और 34 में से 33, VM से ली गई एक copy में 79 में से 77)। बाकी
+  ऐसे shapes हैं जो किसी row में fit होते हैं लेकिन उनमें कोई valid समय नहीं होता, और `Problems` में यह बताया
+  जाता है।
+- Plaso के database के लिए उसके test values (पहला handler और toast, उनके समयों के साथ) समान हैं।
+- Lab VM पर, हर toast का arrival time उन समयों के बीच पड़ा जो script ने उसे भेजने से ठीक पहले और बाद में
+  log किए; expiry वही थी जो script ने set की (अन्यथा तीन दिन बाद); boot time WMI द्वारा report किए गए समय
+  से मेल खाया; और किसी handler का creation time app के पहले toast से मेल खाया।
+
 ## Internet Explorer और लेगेसी Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` `WebCacheV01.dat` को

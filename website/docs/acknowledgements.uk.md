@@ -79,6 +79,10 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   плагін activitiescache від **dissect.target** слугували еталоном для бази даних часової шкали Windows,
   а Plaso і dissect.database — незалежними прочитаннями; DFIR Artifact Museum надав свої публічні тестові
   бази даних.
+- Парсер `windows_push_notification` від **Plaso**, визначення служби сповіщень у **SQLiteHunter** від
+  Velocidex і артефакт `Windows.Forensics.NotificationsDatabase` для **Velociraptor** від Зейна
+  Гіттінса разом із документацією Microsoft щодо схем спливаючих сповіщень, плиток та індикаторів
+  слугували еталоном для бази даних сповіщень Windows; тестова база даних Plaso входить до тестів Juntei.
 - **dissect.database** від Fox-IT був незалежним прочитанням облікових записів Active Directory у
   `ntds.dit`, а зчитувач ESE з **impacket** від Fortra — другим прочитанням `link_table`. Тести
   dissect.database надали бази даних контролера домену лабораторії GOAD і AD LDS.

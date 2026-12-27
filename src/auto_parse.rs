@@ -72,7 +72,7 @@ fn artifact_category(artifact: &str) -> &'static str {
         "app-history" => "Applications",
         "installed-programs" => "Applications",
         "browser" | "webcache" => "BrowserActivity",
-        "outlook" => "Communication",
+        "notifications" | "outlook" => "Communication",
         "usb" => "ExternalDevices",
         "jump-lists" | "lnk" | "mru" | "office" | "opensavemru" | "recentdocs" | "shellbags" => {
             "FileAndFolderOpening"
@@ -138,6 +138,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "lsa-secrets" => "Registry-LsaSecrets",
         "mft" => "MFT",
         "networks" => "Registry-Networks",
+        "notifications" => "Notifications",
         "office" => "Registry-Office",
         "outlook" => "Outlook",
         "mru" => "Registry-MRU",
@@ -1776,6 +1777,12 @@ fn build_tasks(
             OutputShape::File,
             &[],
         );
+        add(
+            "notifications",
+            &["parse-sqlite", "notifications"],
+            OutputShape::File,
+            &[],
+        );
         let code_page = opts.code_page.to_string();
         add(
             "lnk",
@@ -2113,6 +2120,7 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
         "activities-cache",
         crate::activities_cache::is_database_name,
     ),
+    ("notifications", crate::notifications::is_database_name),
     ("webcache", crate::webcache::is_database_name),
     ("windows-search", crate::windows_search::is_staged_name),
     ("outlook", crate::outlook::is_outlook_name),

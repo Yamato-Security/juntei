@@ -1,6 +1,6 @@
 # Fuentes de evidencia compatibles { #supported-evidence }
 
-[**275 artefactos individuales en 66 familias**](#individual-artifacts)
+[**279 artefactos individuales en 67 familias**](#individual-artifacts)
 
 | Fuente de evidencia | Comando de Juntei | Más útil para | Limitación importante |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | Navegadores web (basados en Chromium y en Firefox) | `parse-sqlite browser` | Páginas visitadas y cómo se llegó a ellas, archivos descargados y su procedencia, cookies, valores escritos en formularios web; visitas, descargas y entradas de formularios eliminadas recuperadas | Una visita puede ser una redirección, un marco o una página que abrió otro programa; los valores de las cookies de Chromium están cifrados; las entradas eliminadas se pierden en cuanto el navegador las rellena con ceros o ejecuta un punto de control |
 | Escala de tiempo de Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Aplicaciones y archivos que abrió un usuario, cuánto tiempo se usaron las aplicaciones, copias y pegados y texto sincronizado del portapapeles, por cuenta; subidas pendientes y actividades eliminadas recuperadas | Una actividad puede estar sincronizada desde otro dispositivo de la cuenta; solo las aplicaciones que notifican actividades nombran los archivos que abren; los registros caducan al cabo de unos 30 días (7 para las copias y los pegados) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | Correos electrónicos con sus remitentes, destinatarios, horas y adjuntos; contactos, elementos de calendario y tareas; carpetas, elementos ocultos de configuración y cada propiedad tal como está almacenada | La dirección de un remitente puede estar falsificada; los elementos que ya no están en ninguna carpeta no se recuperan; las libretas de direcciones sin conexión, el autocompletado y otros archivos de Outlook todavía no se leen |
+| Notificaciones de Windows (`wpndatabase.db`) | `parse-sqlite notifications` | Notificaciones del sistema, iconos, distintivos y notificaciones sin procesar que enviaron las aplicaciones de cada usuario, con sus horas de llegada y de caducidad y el texto, el argumento de inicio, las imágenes y las acciones de la carga útil; cada aplicación registrada para recibir notificaciones, con su configuración; canales push; notificaciones eliminadas recuperadas | Una notificación demuestra que Windows la recibió, no que el usuario la viera; Windows solo conserva las notificaciones no caducadas y las más recientes de cada aplicación; el texto es el que escribió la aplicación; no se lee el `appdb.dat` de las primeras compilaciones de Windows 10 |
 | Accesos directos LNK | `parse-file lnk` | Destinos abiertos, argumentos, volúmenes, recursos compartidos, equipo de origen | Un acceso directo puede crearse sin que el destino llegue a ejecutarse |
 | Jump Lists | `parse-file jump-lists` | Elementos abiertos por aplicaciones, anclaje, uso y datos LNK incrustados | Comportamiento y retención específicos de cada aplicación |
 | Historial de PowerShell PSReadLine | `parse-file powershell-history` | Líneas de comandos guardadas, usuario, host y números de línea de origen | Sin marcas de tiempo por comando; la fecha de modificación del archivo es solo metadatos |
@@ -71,7 +72,7 @@
 | Estado de las directivas en el Registro | `parse-registry group-policy` | Vínculos, listas e historial de equipo y usuario, controladores de dominio y horas de procesamiento | Una entrada en el Registro sin el archivo correspondiente puede deberse a una recopilación incompleta o a la actualización de la caché. Busque eventos de creación de procesos en ese equipo antes de afirmar que hubo ejecución. |
 | Información del sistema | `parse-registry system-info` | Nombres del equipo y del dominio, versión y fecha de instalación de Windows, zona horaria, último apagado, último usuario, perfiles, SID | La configuración en el momento de la recopilación; `InstallDate` cambia con las actualizaciones de características, y Windows 11 se identifica como Windows 10 |
 
-## 275 artefactos individuales en 66 familias { #individual-artifacts }
+## 279 artefactos individuales en 67 familias { #individual-artifacts }
 
 Cada entrada corresponde a un tipo de archivo, un artefacto del Registro o un conjunto de registros de base de datos. BAM y DAM se cuentan por separado. Las versiones ESE y SQLite de Windows Search forman una sola familia. Las copias, los registros rotados, los archivos de recuperación, las imágenes de disco y las reglas de detección no aumentan el total.
 
