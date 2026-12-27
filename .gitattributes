@@ -35,3 +35,5 @@ test_files/firewall/**/*.log -text
 test_files/firewall/**/*.old -text
 # Web server access logs: CR LF, a byte order mark, invalid UTF-8 and gzip, kept byte for byte
 test_files/web_access_logs/** -text
+# Thumbnail caches and indexes, kept byte for byte (one damaged test file is text named like a cache)
+test_files/thumbcache/**/*.db binary

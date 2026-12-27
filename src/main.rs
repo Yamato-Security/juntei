@@ -67,6 +67,7 @@ mod shell_history;
 mod shimcache;
 mod srum;
 mod super_timeline;
+mod thumbcache;
 mod time_display;
 mod ual;
 mod usn_journal;
@@ -514,6 +515,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = shell_history::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::Thumbcache(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = thumbcache::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

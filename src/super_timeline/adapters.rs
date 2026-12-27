@@ -141,6 +141,7 @@ pub const ARTIFACTS: &[&str] = &[
     "srum",
     "system-info",
     "taskcache",
+    "thumbcache",
     "ual",
     "usb",
     "userassist",
@@ -1730,6 +1731,7 @@ fn build(
         "rdp-cache" => {}
         // A history line has no time either: FileLastWriteTime is the file's, not a command's.
         "powershell-history" => {}
+        "thumbcache" => activity::thumbcache(&mut b),
         "powershell-transcript" => activity::powershell_transcript(&mut b),
         "shell-history" => activity::shell_history(&mut b),
         "pca" => activity::pca(&mut b),

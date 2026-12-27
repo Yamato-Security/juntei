@@ -738,6 +738,47 @@ pub(super) fn cryptnet_url_cache(b: &mut Builder<'_, '_>) {
     );
 }
 
+/// Thumbnail caches (`parse-file thumbcache`): only Windows Vista's index keeps a time, the last
+/// modification of the thumbnail's source file as the index recorded it. The entries of later
+/// versions have no time and stay in the parsed input only.
+pub(super) fn thumbcache(b: &mut Builder<'_, '_>) {
+    for key in [
+        "Cache",
+        "CacheID",
+        "Identifier",
+        "Extension",
+        "ImageType",
+        "Width",
+        "Height",
+        "DataSize",
+        "SHA256",
+        "ImageFile",
+        "IndexCaches",
+        "WrittenBy",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.path = String::new();
+    b.id = format!(
+        "Thumbcache:{}:{}",
+        text(b.value, &["SourceFile"]),
+        text(b.value, &["Offset"])
+    );
+    b.named(
+        &["FileModified"],
+        "Thumbnail source file last modified (Windows Vista thumbnail index)",
+        "file_metadata",
+        true,
+    );
+}
+
 /// BITS jobs (`parse-ese bits`): each file of a job at the job's creation, last modification
 /// and transfer completion, the times BITS stored for the job (UTC). The time of the file at its
 /// source describes the server's copy, not activity on this computer, so it stays in Details. A

@@ -948,6 +948,17 @@ ScreenConnect client's user.config.\n\n{all-args}",
         disable_version_flag = true
     )]
     ShellHistory(ShellHistoryOptions),
+
+    /// Parse Windows thumbnail caches (thumbcache_*.db) and save their images
+    #[command(
+        name = "thumbcache",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file thumbcache <INPUT> [OPTIONS]\n\nRead Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,\nthumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from\nWindows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum\nresults. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    Thumbcache(ThumbcacheOptions),
     /// Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
     #[command(
         name = "web-access-logs",
@@ -2907,6 +2918,69 @@ pub struct RdpCacheOptions {
 impl RdpCacheOptions {
     pub fn output_type(&self) -> RdpCacheOutputType {
         self.output_type.unwrap_or(RdpCacheOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file thumbcache` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThumbcacheOutputType {
+    /// One row per cache entry
+    Csv,
+    /// One pretty-printed JSON object per cache entry
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+#[clap(group(ArgGroup::new("destination").args(["output", "extract"]).multiple(true)))]
+pub struct ThumbcacheOptions {
+    /// Directory to search recursively for thumbnail caches (thumbcache_*.db)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every entry's record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<ThumbcacheOutputType>,
+
+    /// Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+    #[arg(help_heading = Some("Output"), short = 'x', long, value_name = "DIR", display_order = 302)]
+    pub extract: Option<PathBuf>,
+
+    /// The directory as ImageFile shows it, in place of --extract's
+    #[arg(
+        long = "extract-shown-as",
+        value_name = "DIR",
+        requires = "extract",
+        hide = true
+    )]
+    pub extract_shown_as: Option<PathBuf>,
+
+    /// Overwrite files when saving or extracting
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "destination", display_order = 303)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl ThumbcacheOptions {
+    pub fn output_type(&self) -> ThumbcacheOutputType {
+        self.output_type.unwrap_or(ThumbcacheOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.

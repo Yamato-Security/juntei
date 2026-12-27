@@ -1497,6 +1497,42 @@ pub(super) mod tests {
     }
 
     #[test]
+    fn thumbnail_caches_are_staged_by_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let folder = Path::new("C/Users/sample/AppData/Local/Microsoft/Windows/Explorer");
+        for name in ["thumbcache_256.db", "thumbcache_idx.db", "thumbcache_sr.db"] {
+            entry.name = name.into();
+            assert!(
+                matches!(plan(&image, 0, &entry, false, folder), Ok(Some(Plan::Copy))),
+                "{name}"
+            );
+        }
+        // Explorer's icon cache beside them is not read.
+        entry.name = "iconcache_32.db".into();
+        assert!(matches!(
+            plan(&image, 0, &entry, false, folder),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
     fn certlog_databases_and_logs_are_staged_by_folder() {
         let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
         let root = tempfile::tempdir().unwrap();
