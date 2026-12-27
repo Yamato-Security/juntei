@@ -34,7 +34,7 @@ Windows 7 至 Windows 11 21H2，以及同時期的 Windows Server 版本，將�
 - 在沒有記錄檔的情況下讀取的 dirty 資料庫，可能含有其分支頁面尚未指向的頁面。Juntei 會沿著葉頁面自己的鏈結讀取，並在摘要中說明以此方式讀取了多少頁面。其最新的變更仍然留在交易記錄檔中。
 - 位於收集器資料表中、但沒有屬性存放區資料列的項目（`InTables` 為 `Gthr`），表示它曾排入佇列或已編目，而其屬性尚未寫入或已被移除。其路徑、名稱與收集器時間仍然存在。
 - Windows 7 以其專屬的壓縮且經混淆的編碼儲存字串。Juntei 會將其解碼；無法解碼的值會維持十六進位，並在 `Problems` 中加註。
-- SQLite 索引會在其中繼資料的資料表中指名每個屬性的型別，Juntei 會依此型別解碼每一個值。不符合其型別的值會依原樣保留，並在 `Problems` 中加註。ESE 索引以不帶型別的 8 個位元組儲存的值（例如 `System_ThumbnailCacheId`），從 `Windows.edb` 讀取時為十六進位，從 `Windows.db` 讀取時則為數字。
+- SQLite 索引會在其中繼資料的資料表中指名每個屬性的型別，Juntei 會依此型別解碼每一個值。不符合其型別的值會依原樣保留，並在 `Problems` 中加註。`System_ThumbnailCacheId` 在兩種索引中皆為數字。[縮圖快取](thumbcache.md#link-a-thumbnail-to-its-file)說明如何將其與縮圖快取比對。
 
 ## 使用 Juntei 剖析 { #parse-with-juntei }
 

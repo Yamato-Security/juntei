@@ -76,9 +76,9 @@ formatos en la misma salida. Utilice `-f` para un solo archivo.
 - Windows 7 almacena las cadenas en una codificación propia, comprimida y ofuscada. Juntei la decodifica; un valor
   que no se decodifica se queda en hexadecimal, con una nota en `Problems`.
 - El índice SQLite nombra el tipo de cada propiedad en su tabla de metadatos, y Juntei decodifica cada valor según
-  ese tipo. Un valor que no se ajusta a su tipo se queda tal como está almacenado, con una nota en `Problems`. Los
-  valores que el índice ESE almacena como 8 bytes sin tipo, como `System_ThumbnailCacheId`, son hexadecimales desde
-  `Windows.edb` y números desde `Windows.db`.
+  ese tipo. Un valor que no se ajusta a su tipo se queda tal como está almacenado, con una nota en `Problems`.
+  `System_ThumbnailCacheId` es un número en ambos índices. [Caché de miniaturas](thumbcache.md#link-a-thumbnail-to-its-file)
+  explica cómo relacionarlo con las cachés de miniaturas.
 
 ## Análisis con Juntei { #parse-with-juntei }
 

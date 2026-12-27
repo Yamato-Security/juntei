@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**273 artefacts répartis en 65 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**275 artefacts répartis en 66 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,
@@ -19,6 +19,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Quels programmes .NET Framework se sont exécutés sous chaque compte, et quelles bibliothèques ont-ils chargées ? | [Journaux d'utilisation du CLR .NET](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), événements de création de processus, `$MFT` et journal USN |
 | Ce fichier a-t-il jamais été présent ? | [Amcache](amcache.md), [$MFT](mft.md) | [Journal USN](usn-journal.md), [$I30](i30.md), [Index de Windows Search](windows-search.md), ShimCache |
 | Quels fichiers, e-mails et pages se trouvaient sur cet ordinateur, et que disait un document ? | [Index de Windows Search](windows-search.md) | [$MFT](mft.md), [Journal USN](usn-journal.md), [Outlook](outlook.md), [Navigateurs web](browser.md) |
+| À quoi ressemblaient les images, vidéos et documents qu'un utilisateur a parcourus, même après leur suppression ? | [Cache des miniatures](thumbcache.md) | [Index de Windows Search](windows-search.md), [Corbeille](recycle-bin.md), [$MFT](mft.md), [Journal USN](usn-journal.md) |
 | Quand un fichier a-t-il été créé, renommé ou supprimé ? | [Journal USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), quarantaine Defender |
 | Qu'est-ce qu'un utilisateur a mis à la Corbeille, et quand ? | [Corbeille](recycle-bin.md) | [Journal USN](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Quel nom ou quel horodatage existait avant une modification des métadonnées ? | [$LogFile](logfile.md) | [$MFT](mft.md), [Journal USN](usn-journal.md), [$I30](i30.md) |

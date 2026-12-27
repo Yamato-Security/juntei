@@ -1,6 +1,6 @@
 # အထောက်အထား လမ်းညွှန် { #artifact-guide }
 
-[**အုပ်စု 65 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 273 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 66 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 275 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒေတာဘေ့စ်များ၊ user-interface မှတ်တမ်း၊ resource accounting နှင့်
 လုံခြုံရေးထုတ်ကုန်များတွင် တစ်ခုနှင့်တစ်ခု ထပ်နေသော ခြေရာများကို ထိန်းသိမ်းထားသည်။ Juntei သည် ဤရင်းမြစ်များကို
@@ -19,6 +19,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | အကောင့်တစ်ခုစီဖြင့် မည်သည့် .NET Framework ပရိုဂရမ်များ run ခဲ့ပြီး ၎င်းတို့က မည်သည့် library များကို load လုပ်ခဲ့သနည်း။ | [.NET CLR အသုံးပြုမှု မှတ်တမ်းများ](clr-usage-logs.md) | [Prefetch](prefetch.md)၊ [Amcache](amcache.md)၊ process ဖန်တီးမှု event များ၊ `$MFT` နှင့် USN ဂျာနယ် |
 | ဤဖိုင် တစ်ချိန်ချိန်တွင် တည်ရှိခဲ့သလား။ | [Amcache](amcache.md)၊ [$MFT](mft.md) | [USN ဂျာနယ်](usn-journal.md)၊ [$I30](i30.md)၊ [Windows Search အညွှန်း](windows-search.md)၊ ShimCache |
 | ဤကွန်ပျူတာပေါ်တွင် မည်သည့် ဖိုင်များ၊ e-mail များနှင့် စာမျက်နှာများ ရှိခဲ့ပြီး စာရွက်စာတမ်းတစ်ခုတွင် မည်သည့်အရာ ပါခဲ့သနည်း။ | [Windows Search အညွှန်း](windows-search.md) | [$MFT](mft.md)၊ [USN ဂျာနယ်](usn-journal.md)၊ [Outlook](outlook.md)၊ [ဝဘ် ဘရောက်ဇာများ](browser.md) |
+| အသုံးပြုသူ ကြည့်ရှုခဲ့သော ပုံများ၊ ဗီဒီယိုများနှင့် စာရွက်စာတမ်းများသည် ဖျက်ပြီးနောက်တွင်ပင် မည်သို့ ပုံပေါ်ခဲ့သနည်း။ | [Thumbnail ကက်ရှ်](thumbcache.md) | [Windows Search အညွှန်း](windows-search.md)၊ [အမှိုက်ပုံး (Recycle Bin)](recycle-bin.md)၊ [$MFT](mft.md)၊ [USN ဂျာနယ်](usn-journal.md) |
 | ဖိုင်တစ်ခုကို မည်သည့်အချိန်တွင် ဖန်တီး၊ အမည်ပြောင်း သို့မဟုတ် ဖျက်ခဲ့သနည်း။ | [USN ဂျာနယ်](usn-journal.md) | [$MFT](mft.md)၊ [$I30](i30.md)၊ Defender quarantine |
 | အသုံးပြုသူက မည်သည့်အရာကို Recycle Bin ထဲသို့ မည်သည့်အချိန်တွင် ဖျက်ခဲ့သနည်း။ | [အမှိုက်ပုံး (Recycle Bin)](recycle-bin.md) | [USN ဂျာနယ်](usn-journal.md)၊ [$MFT](mft.md)၊ [LNK](lnk.md)၊ [Jump Lists](jump-lists.md) |
 | Metadata ပြောင်းလဲမှုမတိုင်မီ မည်သည့်အမည် သို့မဟုတ် timestamp ရှိခဲ့သနည်း။ | [$LogFile](logfile.md) | [$MFT](mft.md)၊ [USN ဂျာနယ်](usn-journal.md)၊ [$I30](i30.md) |

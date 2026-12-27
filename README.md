@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **273 individual Windows forensic artifacts in 65 families**.
+Juntei supports **275 individual Windows forensic artifacts in 66 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -115,6 +115,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[ShimCache / AppCompatCache](https://yamato-security.github.io/juntei/artifacts/shimcache/)** (`SYSTEM` hive) — Cached application paths, timestamps, and compatibility flags; an entry alone does not prove execution. | Registry | 1 |
 | **[Recycle Bin](https://yamato-security.github.io/juntei/artifacts/recycle-bin/)** (`$I` files) — The files and folders users deleted to the Recycle Bin: original path, size, deletion time and user, and whether the deleted content is still in the bin. | File | 1 |
 | **[Windows Search index](https://yamato-security.github.io/juntei/artifacts/windows-search/)** (`Windows.edb`, `Windows.db`, `Windows-gather.db`) — Every file, folder, e-mail and web page Windows Search indexed, with its path, size, owner, file times, the time it was indexed, title, author, an extract of its text and the computer name; items deleted since stay until the next crawl. Windows 7 to Windows 11 21H2 from `Windows.edb`, and Windows 11 22H2 and later from the SQLite databases with their write-ahead logs, in one table. | ESE, SQLite | 2 |
+| **[Thumbnail cache](https://yamato-security.github.io/juntei/artifacts/thumbcache/)** (`thumbcache_*.db`, `thumbcache_idx.db`) — The thumbnails Windows' shell cached of a user's pictures, videos, documents and folders, from Windows Vista to Windows 11: each one's cache ID, which links it to the file's path in the Windows Search index, image type, dimensions and SHA-256, with its checksums checked; the images can be saved, and entries left in free space are recovered. | File | 2 |
 
 ### File and Folder Opening
 

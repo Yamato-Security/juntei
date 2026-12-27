@@ -125,6 +125,12 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   milik BSI, artefak RDPCache milik **Velociraptor**, dan plugin RDP cache milik **dissect.target**
   menjadi referensi untuk cache bitmap RDP, bersama persistent bitmap cache dan dekoder interleaved
   RLE milik **FreeRDP**.
+- Dokumentasi **libwtcdb** karya Joachim Metz tentang format cache thumbnail Windows Explorer,
+  **Thumbcache Viewer** karya Eric Kutcher, dan **dissect.thumbcache** dari Fox-IT menjadi referensi
+  untuk cache thumbnail, dan dissect.thumbcache menjadi pembacaan independen. Riset Yogesh Khatri, yang
+  diterbitkan dalam artefak ThumbCache miliknya untuk **Velociraptor**, menjelaskan pengenal berkas yang
+  berada di luar disk komputer itu sendiri. DFIR Artifact Museum menyediakan cache publik Windows 10 dan
+  11, dan spesimen Greendale milik dfirlabs menyediakan cache Windows 7 beserta indeks Windows Search-nya.
 
 ## Spesifikasi dan riset { #specifications-and-research }
 

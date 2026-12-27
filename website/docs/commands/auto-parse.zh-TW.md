@@ -34,7 +34,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 使用 `--image-layout auto` 時，復原目錄索引時會將根目錄含有 `Windows` 且沒有收集容器標記的磁碟區視為磁碟。邏輯收集資料（尤其是已直接展開至磁碟區根目錄的資料）請使用 `--image-layout collection`，此時只會讀取已匯出的索引。若要明確復原原生索引，請使用 `--image-layout disk`；原生來源的路徑以 `:$INDEX_ALLOCATION:$I30` 結尾。
 
-Juntei 會將剖析所需的檔案從映像內的 NTFS 磁碟區複製到專用的暫存工作區。例如登錄區、NTFS 中繼資料、資料庫、IIS 等網頁伺服器的記錄、Windows 防火牆記錄、PowerShell 文字記錄、殼層歷程記錄和排程工作。對於 ESE 資料庫，Juntei 也會複製同一資料夾中的交易記錄和檢查點檔案，以便進行[ESE 交易記錄重播](ese-recover.md)。其他一般檔案通常以保留原始修改時間的空白檔案表示。當 `persistence-hunter` 需要檔案內容時，例如自動啟動項目指向的執行檔，才會直接從映像讀取。
+Juntei 會將剖析所需的檔案從映像內的 NTFS 磁碟區複製到專用的暫存工作區。例如登錄區、NTFS 中繼資料、資料庫、IIS 等網頁伺服器的記錄、Windows 防火牆記錄、PowerShell 文字記錄、殼層歷程記錄、縮圖快取和排程工作。對於 ESE 資料庫，Juntei 也會複製同一資料夾中的交易記錄和檢查點檔案，以便進行[ESE 交易記錄重播](ese-recover.md)。其他一般檔案通常以保留原始修改時間的空白檔案表示。當 `persistence-hunter` 需要檔案內容時，例如自動啟動項目指向的執行檔，才會直接從映像讀取。
 
 **除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；PowerShell 歷程記錄來源的更新時刻，以及 LNK 與 Jump List 的來源建立、更新、存取時刻，皆使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
 
@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**65 類，共 273 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**66 類，共 275 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -190,6 +190,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - LNK 捷徑
 - Jump Lists
 - 資源回收筒：已刪除項目的原始路徑、大小、刪除時間與使用者
+- [縮圖快取](../artifacts/thumbcache.md)：檔案總管快取的每一張縮圖，連同其快取 ID、
+  影像類型、大小與 SHA-256（不會儲存影像）
 - 排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`）：每個工作的動作、帳戶、觸發程序、設定與註冊資訊，以及 `.job` 檔案的上次執行
 - RDP 點陣圖快取：使用者看過的遠端畫面圖塊，以及每個快取檔案的
   拼貼圖
@@ -312,6 +314,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -442,7 +446,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `Communication` | Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作 |
 | `ExternalDevices` | USB 裝置與磁碟區 |
 | `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
-| `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
+| `FileExistence` | Amcache、資源回收筒、ShimCache、縮圖快取、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
 | `NetworkActivity` | BITS 工作（已排入佇列的下載與上傳）；CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；IIS 要求，以及指定 `--sigma` 時的 Sigma 警示；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知；Apache、Nginx 與 Tomcat 存取記錄檔及其 Sigma 警示 |
 | `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則；來自 `ntds.dit` 的 Active Directory 帳戶、電腦與群組 |
@@ -479,7 +483,7 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `ScheduledTasks.csv`、
 `Registry-LsaSecrets.csv`、
 `GroupPolicy.csv`、`Registry-GroupPolicy.csv`、
-`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv` 以及
+`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`Thumbcache.csv`、`WindowsSearch.csv` 以及
 `ActivitiesCache.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
 `Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv` 與 `Registry-SystemInfo.csv`。
 一般的登錄區機碼與值位於 `Registry-Dump.csv`。Amcache 資料表為
@@ -741,3 +745,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Unix Shell 與 REPL 歷程記錄 { #unix-shell-and-repl-histories }
 
 會在使用者、服務與系統設定檔，以及 WSL 發行版的主資料夾（`rootfs\home\<user>` 與 `rootfs\root`，以及第一版 WSL 的 `lxss\home\<user>` 與 `lxss\root`）中探索 `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`.local\share\fish\fish_history`、`.python_history` 與 `.node_repl_history`，並在 VHDX/E01 暫存作業期間複製。其他資料夾中的相同名稱會被略過。結果儲存為 `ShellHistory/ShellHistory.csv`（依所選格式也可為 `.json`/`.jsonl`）。這些時間為 UTC，因此 `-Z` 會以其時區偏移顯示，而 `super-timeline` 會為每個有時間的項目產生一個事件。大多數項目沒有時間，只會保留在剖析結果中。請參閱 [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)。
+
+## 縮圖快取 { #thumbnail-caches }
+
+會在任何資料夾中探索 `thumbcache_*.db` 檔案（包括 `thumbcache_idx.db`），並在 VHDX/E01 暫存作業期間複製。結果儲存為 `FileExistence/Thumbcache.csv`（依所選格式也可為 `.json`/`.jsonl`），每張快取的縮圖一列。影像不會儲存；如需影像，請對收集到的 `Explorer` 資料夾執行 `parse-file thumbcache --extract <DIR>`。只有 Windows Vista 的索引有時間，即來源檔案的最後修改時間：`-Z` 會以其時區偏移顯示，而 `super-timeline` 會為每個時間產生一個事件。請參閱 [縮圖快取](../artifacts/thumbcache.md)。

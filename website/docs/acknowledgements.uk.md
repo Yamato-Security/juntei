@@ -115,6 +115,11 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 - **bmc-tools** від ANSSI та бюлетень CERT-FR про цей формат, **RdpCacheStitcher** від BSI, артефакт RDPCache
   у **Velociraptor** і плагін кешу RDP у **dissect.target** слугували еталонами для кешів растрових зображень RDP
   разом із постійним кешем растрових зображень і декодером перемежованого (interleaved) RLE у **FreeRDP**.
+- Документація формату кешу ескізів Windows Explorer у **libwtcdb** Йоахима Метца, **Thumbcache Viewer** Еріка
+  Катчера та **dissect.thumbcache** від Fox-IT слугували еталонами для кешів ескізів, а dissect.thumbcache — ще й
+  незалежним прочитанням. Дослідження Йогеша Кхатрі, опубліковане в його артефакті ThumbCache для **Velociraptor**,
+  описало ідентифікатори файлів поза власними дисками комп'ютера. DFIR Artifact Museum надав публічні кеші
+  Windows 10 і 11, а зразки Greendale від dfirlabs — кеші Windows 7 разом з їхнім індексом Windows Search.
 
 ## Специфікації та дослідження { #specifications-and-research }
 

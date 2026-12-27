@@ -122,6 +122,12 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 - **bmc-tools** ของ ANSSI และประกาศของ CERT-FR เกี่ยวกับรูปแบบนี้, **RdpCacheStitcher** ของ BSI,
   อาร์ติแฟกต์ RDPCache ของ **Velociraptor** และปลั๊กอินแคช RDP ของ **dissect.target** เป็นข้อมูลอ้างอิง
   สำหรับแคชบิตแมปของ RDP ร่วมกับแคชบิตแมปแบบถาวรและตัวถอดรหัส interleaved RLE ของ **FreeRDP**
+- เอกสารรูปแบบแคชรูปขนาดย่อของ Windows Explorer ใน **libwtcdb** ของ Joachim Metz,
+  **Thumbcache Viewer** ของ Eric Kutcher และ **dissect.thumbcache** ของ Fox-IT เป็นข้อมูลอ้างอิงสำหรับ
+  แคชรูปขนาดย่อ และ dissect.thumbcache ยังเป็นการอ่านผลอย่างเป็นอิสระด้วย งานวิจัยของ Yogesh Khatri
+  ซึ่งเผยแพร่ไว้ในอาร์ติแฟกต์ ThumbCache ของ **Velociraptor** อธิบายตัวระบุของไฟล์ที่อยู่นอกดิสก์ของคอมพิวเตอร์เอง
+  DFIR Artifact Museum ให้แคชสาธารณะของ Windows 10 และ 11 ส่วน Greendale specimens ของ dfirlabs ให้แคชของ
+  Windows 7 พร้อมดัชนี Windows Search ของเครื่องเดียวกัน
 
 ## ข้อกำหนดและงานวิจัย { #specifications-and-research }
 

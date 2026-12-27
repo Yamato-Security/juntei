@@ -128,6 +128,13 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 - **bmc-tools** der ANSSI und ihr CERT-FR-Bulletin zum Format, **RdpCacheStitcher** des BSI, das RDPCache-Artefakt
   von **Velociraptor** und das RDP-Cache-Plugin von **dissect.target** dienten als Referenzen für RDP-Bitmap-Caches,
   ergänzt durch den persistenten Bitmap-Cache und den Interleaved-RLE-Decoder von **FreeRDP**.
+- Die **libwtcdb**-Dokumentation von Joachim Metz zum Format des Miniaturansichten-Caches des Windows-Explorers,
+  **Thumbcache Viewer** von Eric Kutcher und **dissect.thumbcache** von Fox-IT dienten als Referenzen für
+  Miniaturansichten-Caches; dissect.thumbcache war außerdem eine unabhängige Lesart. Die Forschung von Yogesh Khatri,
+  veröffentlicht in seinem ThumbCache-Artefakt für **Velociraptor**, beschrieb die Bezeichner von Dateien außerhalb der
+  eigenen Datenträger des Computers. Das DFIR Artifact Museum stellte öffentliche Caches von Windows 10 und 11 bereit,
+  die Greendale-Specimens von dfirlabs stellten Caches von Windows 7 mit dem zugehörigen Windows-Search-Index
+  bereit.
 
 ## Spezifikationen und Forschung { #specifications-and-research }
 

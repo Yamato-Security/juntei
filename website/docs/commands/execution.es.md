@@ -1,7 +1,7 @@
 # Comandos de archivos { #file-commands }
 
 `parse-file` procesa archivos específicos de artefactos: Prefetch, accesos directos, Jump Lists, los registros de uso de .NET Framework, la caché de URL de CryptoAPI, el historial de detecciones, los registros y la cuarentena de
-Defender, los registros del Firewall de Windows, el historial y las transcripciones de PowerShell, los archivos PST, OST, MSG y OFT de Outlook, los archivos de índice de la Papelera de reciclaje, los archivos de tareas del Programador de tareas, los registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect, los registros de acceso de IIS, Apache, Nginx y Tomcat y los historiales de los shells de Unix y de los prompts de Python y Node.js. Los Jump Lists automáticos utilizan un contenedor de archivo compuesto; los Jump Lists personalizados utilizan una
+Defender, los registros del Firewall de Windows, el historial y las transcripciones de PowerShell, los archivos PST, OST, MSG y OFT de Outlook, los archivos de índice de la Papelera de reciclaje, los archivos de tareas del Programador de tareas, los registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect, los registros de acceso de IIS, Apache, Nginx y Tomcat, los historiales de los shells de Unix y de los prompts de Python y Node.js, y las cachés de miniaturas del Explorador. Los Jump Lists automáticos utilizan un contenedor de archivo compuesto; los Jump Lists personalizados utilizan una
 estructura binaria diferente. Ambos pertenecen al mismo comando de artefacto.
 
 Windows 11 22H2+ · [Registros del Asistente para la compatibilidad de programas](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -35,6 +35,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
@@ -778,6 +779,49 @@ de registro. Los archivos `.job` del Programador de tareas 1.0 (`Windows\Tasks\*
 y añaden la última hora de ejecución (en hora local), el código de salida y el estado; no registran ninguna cuenta.
 Las horas se conservan tal como están escritas, con su referencia horaria. El resumen enumera los comandos que
 ejecutan las tareas fuera de `\Microsoft\`. Consulte [Archivos de tareas programadas](../artifacts/scheduled-tasks.md).
+
+## `parse-file thumbcache` { #parse-file-thumbcache }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file thumbcache <INPUT> [OPTIONS]
+
+Read Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,
+thumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from
+Windows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum
+results. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for thumbnail caches (thumbcache_*.db)
+  -f, --file <FILE>      File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+
+Output:
+  -o, --output <FILE>       Save every entry's record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -x, --extract <DIR>       Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+  -C, --clobber             Overwrite files when saving or extracting
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file thumbcache -d evidence/ -o thumbcache.csv --extract thumbnails/
+juntei parse-file thumbcache -f Explorer/thumbcache_256.db -t jsonl
+```
+
+Un registro por cada miniatura de la caché, con su ID de caché, su identificador, el tipo y el tamaño de la imagen, su
+SHA-256 y si coinciden las sumas de comprobación de Windows, y, a partir de `thumbcache_idx.db`, las cachés que
+contienen el mismo ID de caché. `--extract` guarda cada imagen tal como la almacenó Windows, en una carpeta por cada
+archivo de caché. El ID de caché es el `System.ThumbnailCacheId` de Windows Search, que vincula una miniatura con la
+ruta de su archivo. Consulte [Caché de miniaturas](../artifacts/thumbcache.md).
 
 ## `parse-file web-access-logs` { #parse-file-web-access-logs }
 

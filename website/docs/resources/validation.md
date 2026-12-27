@@ -355,6 +355,34 @@ decode all 3,000 to the same pixels. When an order starts on the first row and r
 differ: Juntei follows the specification and FreeRDP's decoder, which keep the first row's rules for
 the whole order, while bmc-tools changes rules in the middle of it.
 
+## Thumbnail caches
+
+`parse-file thumbcache` is Juntei's own parser. An independent reading written in Python for the
+comparison, which shares no code with Juntei, finds the same value in every field of 830 entries
+and index entries (18,234 fields) of caches of every format version: the DFIR Artifact Museum's
+Windows 10 and Windows 11 caches, [dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache)'s
+test caches of Windows Vista, 7, 8.1, 10 and 11, the Windows 7 caches of dfirlabs'
+[Greendale specimens](https://github.com/dfirlabs/greendale-specimens), caches Windows 11 version
+26H2 wrote on a lab VM before and after it made thumbnails of images made for the tests, and
+synthetic caches of Windows Vista to 11. Every header and data checksum of the caches Windows wrote
+matches, and no entries were carved from them. Juntei's tests include the museum's Windows 11
+caches, the three test images' entries from the lab VM and the synthetic caches, with damaged files.
+
+dissect.thumbcache, run as a separate program, reads the same 820 entries, with the same cache IDs,
+identifiers, extensions and image SHA-256s; it doesn't read Windows 8 caches (format version 30).
+It also reads the same index entries, except in Windows 8.1 indexes, where it reads every slot 4
+bytes late: its cache IDs there hold flag bytes, and none of the 51 cache IDs it reads from its own
+Windows 8.1 test index is the ID of an entry in the caches beside it. Juntei reads the slots from byte 120, where the
+slot count and the file size put them and where their offsets point to entries with the same cache
+IDs. No caches Windows 8 wrote were available; the synthetic ones follow libwtcdb's description.
+
+The cache IDs are the ones Windows Search keeps. On the lab VM, the thumbnail IDs Windows returned
+through its thumbnail API (`IThumbnailCache`) and the files' `System.ThumbnailCacheId` were the
+`CacheID` values of their entries, and 13 items of the VM's `Windows.db` link to its caches. The
+museum's Windows 11 and Windows 10 indexes link 7 and 8 items (the latter in its clean and dirty
+copies alike), and the Greendale Windows 7 index 5, as described in
+[Link a thumbnail to its file](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
+
 ## ShimCache
 
 [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) is a maintained fork

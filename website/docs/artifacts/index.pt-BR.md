@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**273 artefatos individuais em 65 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**275 artefatos individuais em 66 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -19,6 +19,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Quais programas do .NET Framework foram executados com cada conta, e quais bibliotecas eles carregaram? | [Logs de uso do CLR do .NET](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), eventos de criação de processos, `$MFT` e Diário USN |
 | Este arquivo chegou a existir? | [Amcache](amcache.md), [$MFT](mft.md) | [Diário USN](usn-journal.md), [$I30](i30.md), [Índice do Windows Search](windows-search.md), ShimCache |
 | Quais arquivos, e-mails e páginas estavam neste computador, e o que um documento dizia? | [Índice do Windows Search](windows-search.md) | [$MFT](mft.md), [Diário USN](usn-journal.md), [Outlook](outlook.md), [Navegadores web](browser.md) |
+| Como eram as imagens, os vídeos e os documentos pelos quais um usuário navegou, mesmo depois de excluídos? | [Cache de miniaturas](thumbcache.md) | [Índice do Windows Search](windows-search.md), [Lixeira](recycle-bin.md), [$MFT](mft.md), [Diário USN](usn-journal.md) |
 | Quando um arquivo foi criado, renomeado ou excluído? | [Diário USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), quarentena do Defender |
 | O que um usuário enviou para a Lixeira, e quando? | [Lixeira](recycle-bin.md) | [Diário USN](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Que nome ou carimbo de data/hora existia antes de uma alteração de metadados? | [$LogFile](logfile.md) | [$MFT](mft.md), [Diário USN](usn-journal.md), [$I30](i30.md) |

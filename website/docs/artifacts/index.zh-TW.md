@@ -1,6 +1,6 @@
 # 跡證指南 { #artifact-guide }
 
-[**65 類，共 273 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**66 類，共 275 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程、資源用量統計與資安產品中
 保留彼此重疊的痕跡。Juntei 會解析這些來源，但每個來源代表什麼意義，仍須由調查人員判讀。
@@ -18,6 +18,7 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 | 各帳戶執行過哪些 .NET Framework 程式，它們又載入了哪些程式庫？ | [.NET CLR 使用記錄檔](clr-usage-logs.md) | [Prefetch](prefetch.md)、[Amcache](amcache.md)、處理程序建立事件、`$MFT` 與 USN Journal |
 | 這個檔案是否曾經存在？ | [Amcache](amcache.md)、[$MFT](mft.md) | [USN Journal](usn-journal.md)、[$I30](i30.md)、[Windows Search 索引](windows-search.md)、ShimCache |
 | 這部電腦上曾有哪些檔案、電子郵件與網頁，而文件中寫了什麼？ | [Windows Search 索引](windows-search.md) | [$MFT](mft.md)、[USN Journal](usn-journal.md)、[Outlook](outlook.md)、[網頁瀏覽器](browser.md) |
+| 使用者瀏覽過的圖片、影片與文件長什麼樣子，即使已被刪除？ | [縮圖快取](thumbcache.md) | [Windows Search 索引](windows-search.md)、[資源回收筒](recycle-bin.md)、[$MFT](mft.md)、[USN Journal](usn-journal.md) |
 | 檔案是何時被建立、重新命名或刪除的？ | [USN Journal](usn-journal.md) | [$MFT](mft.md)、[$I30](i30.md)、Defender 隔離資料 |
 | 使用者將哪些項目刪除到資源回收筒，又是何時刪除的？ | [資源回收筒](recycle-bin.md) | [USN Journal](usn-journal.md)、[$MFT](mft.md)、[LNK](lnk.md)、[Jump Lists](jump-lists.md) |
 | 中繼資料變更之前存在的是什麼名稱或時間戳記？ | [$LogFile](logfile.md) | [$MFT](mft.md)、[USN Journal](usn-journal.md)、[$I30](i30.md) |

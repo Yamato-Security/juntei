@@ -1,7 +1,7 @@
 # Perintah berkas { #file-commands }
 
 `parse-file` menangani berkas yang khusus untuk artefak tertentu: Prefetch, pintasan, Jump Lists, log penggunaan .NET Framework, cache URL
-CryptoAPI, riwayat deteksi, log, dan karantina Defender, log Windows Firewall, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, berkas tugas Task Scheduler, log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect, log akses IIS, Apache, Nginx, dan Tomcat, serta riwayat shell Unix dan prompt Python dan Node.js. Jump List otomatis
+CryptoAPI, riwayat deteksi, log, dan karantina Defender, log Windows Firewall, riwayat dan transkrip PowerShell, berkas PST, OST, MSG, dan OFT milik Outlook, berkas indeks Recycle Bin, berkas tugas Task Scheduler, log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect, log akses IIS, Apache, Nginx, dan Tomcat, riwayat shell Unix dan prompt Python dan Node.js, serta cache thumbnail Explorer. Jump List otomatis
 menggunakan kontainer compound-file; Jump List kustom menggunakan tata letak biner yang berbeda.
 Keduanya termasuk dalam perintah artefak yang sama.
 
@@ -36,6 +36,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
@@ -777,6 +778,49 @@ Task Scheduler 1.0 (`Windows\Tasks\*.job`) mengisi kolom yang sama dan menambahk
 (waktu lokal), kode keluar, dan status; berkas ini tidak mencatat akun. Waktu tetap sebagaimana tertulis, beserta
 dasar zona waktunya. Ringkasan mencantumkan perintah yang dijalankan tugas-tugas di luar `\Microsoft\`. Lihat
 [Berkas Tugas Terjadwal](../artifacts/scheduled-tasks.md).
+
+## `parse-file thumbcache` { #parse-file-thumbcache }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file thumbcache <INPUT> [OPTIONS]
+
+Read Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,
+thumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from
+Windows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum
+results. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for thumbnail caches (thumbcache_*.db)
+  -f, --file <FILE>      File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+
+Output:
+  -o, --output <FILE>       Save every entry's record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -x, --extract <DIR>       Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+  -C, --clobber             Overwrite files when saving or extracting
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file thumbcache -d evidence/ -o thumbcache.csv --extract thumbnails/
+juntei parse-file thumbcache -f Explorer/thumbcache_256.db -t jsonl
+```
+
+Satu rekaman per thumbnail yang di-cache, dengan ID cache, pengenal, tipe dan ukuran gambar, SHA-256, dan
+apakah checksum milik Windows cocok, serta dari `thumbcache_idx.db`, cache-cache yang memuat ID cache yang
+sama. `--extract` menyimpan setiap gambar sebagaimana Windows menyimpannya, satu folder per berkas cache. ID cache
+adalah `System.ThumbnailCacheId` milik Windows Search, yang mengaitkan thumbnail dengan path berkasnya. Lihat
+[Cache Thumbnail](../artifacts/thumbcache.md).
 
 ## `parse-file web-access-logs` { #parse-file-web-access-logs }
 

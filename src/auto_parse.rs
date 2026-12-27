@@ -77,7 +77,9 @@ fn artifact_category(artifact: &str) -> &'static str {
         "jump-lists" | "lnk" | "mru" | "office" | "opensavemru" | "recentdocs" | "shellbags" => {
             "FileAndFolderOpening"
         }
-        "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
+        "amcache" | "recycle-bin" | "shimcache" | "thumbcache" | "windows-search" => {
+            "FileExistence"
+        }
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
         "bits" | "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
             "NetworkActivity"
@@ -168,6 +170,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "srum" => "SRUM",
         "system-info" => "Registry-SystemInfo",
         "taskcache" => "Registry-TaskCache",
+        "thumbcache" => "Thumbcache",
         "usb" => "Registry-USB",
         "ual" => "UAL",
         "web-access-logs" => "WebAccessLogs",
@@ -1835,6 +1838,12 @@ fn build_tasks(
             &[],
         );
         add(
+            "thumbcache",
+            &["parse-file", "thumbcache"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "remote-access-logs",
             &["parse-file", "remote-access"],
             OutputShape::File,
@@ -2111,6 +2120,7 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     ("jump-lists", crate::jump_lists::is_jump_list_name),
     ("recycle-bin", crate::recycle_bin::is_index_name),
     ("rdp-cache", crate::rdp_cache::is_cache_name),
+    ("thumbcache", crate::thumbcache::is_thumbcache_name),
     ("shimcache", crate::shimcache::is_system_name),
     ("boot", crate::boot::is_boot_name),
     ("secure-sds", crate::secure_sds::is_sds_name),
@@ -3383,6 +3393,8 @@ mod tests {
         );
         assert_eq!(artifact_category("shell-history"), "ShellHistory");
         assert_eq!(artifact_filename("shell-history"), "ShellHistory");
+        assert_eq!(artifact_category("thumbcache"), "FileExistence");
+        assert_eq!(artifact_filename("thumbcache"), "Thumbcache");
         assert_eq!(artifact_category("remote-access-logs"), "LateralMovement");
         assert_eq!(artifact_filename("remote-access-logs"), "RemoteAccessLogs");
         assert_eq!(artifact_category("defender-logs"), "SecurityProducts");

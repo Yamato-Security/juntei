@@ -363,6 +363,36 @@ bmc-tools decodifican las 3000 en píxeles idénticos. Cuando una orden empieza 
 de ella, ambos difieren: Juntei sigue la especificación y el decodificador de FreeRDP, que mantienen las reglas de la
 primera fila durante toda la orden, mientras que bmc-tools cambia de reglas a mitad de ella.
 
+## Cachés de miniaturas { #thumbnail-caches }
+
+`parse-file thumbcache` es el analizador propio de Juntei. Una lectura independiente escrita en Python para la
+comparación, que no comparte código con Juntei, obtiene el mismo valor en todos los campos de 830 entradas y entradas
+de índice (18 234 campos) de cachés de todas las versiones del formato: las cachés de Windows 10 y Windows 11 del DFIR
+Artifact Museum, las cachés de prueba de Windows Vista, 7, 8.1, 10 y 11 de
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache), las cachés de Windows 7 de los
+[especímenes de Greendale](https://github.com/dfirlabs/greendale-specimens) de dfirlabs, cachés que Windows 11
+versión 26H2 escribió en una VM de laboratorio antes y después de generar miniaturas de imágenes creadas para las
+pruebas, y cachés sintéticas de Windows Vista a 11. Coinciden todas las sumas de comprobación de encabezado y de datos
+de las cachés que escribió Windows, y no se recuperó en ellas ninguna entrada mediante carving. Las pruebas de Juntei
+incluyen las cachés de Windows 11 del museo, las entradas de las tres imágenes de prueba de la VM de laboratorio y las
+cachés sintéticas, con archivos dañados.
+
+dissect.thumbcache, ejecutado como programa aparte, lee las mismas 820 entradas, con los mismos ID de caché,
+identificadores, extensiones y SHA-256 de imagen; no lee las cachés de Windows 8 (versión 30 del formato). También lee
+las mismas entradas de índice, salvo en los índices de Windows 8.1, donde lee cada ranura 4 bytes más adelante de su
+posición: allí sus ID de caché contienen bytes de indicadores, y ninguno de los 51 ID de caché que lee de su propio
+índice de prueba de Windows 8.1 es el ID de una entrada de las cachés que lo acompañan. Juntei lee las ranuras a partir del byte 120, donde
+las sitúan el número de ranuras y el tamaño del archivo, y donde sus desplazamientos apuntan a entradas con los mismos
+ID de caché. No había disponible ninguna caché escrita por Windows 8; las sintéticas siguen la descripción de
+libwtcdb.
+
+Los ID de caché son los que conserva Windows Search. En la VM de laboratorio, los ID de miniatura que devolvió Windows
+mediante su API de miniaturas (`IThumbnailCache`) y el `System.ThumbnailCacheId` de los archivos eran los valores
+`CacheID` de sus entradas, y 13 elementos del `Windows.db` de la VM se vinculan con sus cachés. Los índices de
+Windows 11 y Windows 10 del museo vinculan 7 y 8 elementos (este último tanto en su copia limpia como en la sucia), y
+el índice de Windows 7 de Greendale, 5, como se describe en
+[Vincular una miniatura con su archivo](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
+
 ## ShimCache { #shimcache }
 
 [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) es una bifurcación

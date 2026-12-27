@@ -1,6 +1,6 @@
 # Посібник з артефактів { #artifact-guide }
 
-[**273 окремі артефакти у 65 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**275 окремі артефакти у 66 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows зберігає сліди, що перетинаються, у файловій системі, реєстрі, базах даних сумісності,
 історії інтерфейсу користувача, обліку ресурсів і засобах захисту. Juntei розбирає ці джерела,
@@ -19,6 +19,7 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Які програми .NET Framework працювали від імені кожного облікового запису і які бібліотеки вони завантажували? | [Журнали використання .NET CLR](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), події створення процесів, `$MFT` і журнал USN |
 | Чи був цей файл колись присутній? | [Amcache](amcache.md), [$MFT](mft.md) | [Журнал USN](usn-journal.md), [$I30](i30.md), [Індекс Windows Search](windows-search.md), ShimCache |
 | Які файли, листи та сторінки були на цьому комп'ютері і що було сказано в документі? | [Індекс Windows Search](windows-search.md) | [$MFT](mft.md), [Журнал USN](usn-journal.md), [Outlook](outlook.md), [Веб-браузери](browser.md) |
+| Який вигляд мали зображення, відео та документи, які переглядав користувач, навіть якщо їх уже видалено? | [Кеш ескізів](thumbcache.md) | [Індекс Windows Search](windows-search.md), [Кошик](recycle-bin.md), [$MFT](mft.md), [Журнал USN](usn-journal.md) |
 | Коли файл було створено, перейменовано або видалено? | [Журнал USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), карантин Defender |
 | Що користувач видалив до кошика і коли? | [Кошик](recycle-bin.md) | [Журнал USN](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Яке ім'я або часова позначка існували до зміни метаданих? | [$LogFile](logfile.md) | [$MFT](mft.md), [журнал USN](usn-journal.md), [$I30](i30.md) |

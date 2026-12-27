@@ -77,8 +77,8 @@ todo índice do seu formato em qualquer profundidade e nomeia os do outro format
   que não decodifica permanece em hexadecimal, com uma nota em `Problems`.
 - O índice SQLite nomeia o tipo de cada propriedade em sua tabela de metadados, e o Juntei decodifica cada valor
   de acordo com ele. Um valor que não se encaixa em seu tipo permanece como armazenado, com uma nota em
-  `Problems`. Valores que o índice ESE armazena como 8 bytes sem tipo, como `System_ThumbnailCacheId`, ficam em
-  hexadecimal a partir do `Windows.edb` e como números a partir do `Windows.db`.
+  `Problems`. `System_ThumbnailCacheId` é um número nos dois índices. O [Cache de miniaturas](thumbcache.md#link-a-thumbnail-to-its-file)
+  explica como relacioná-lo aos caches de miniaturas.
 
 ## Analisar com o Juntei { #parse-with-juntei }
 

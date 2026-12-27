@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**273 artefactos individuales en 65 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**275 artefactos individuales en 66 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
@@ -19,6 +19,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué programas de .NET Framework se ejecutaron con cada cuenta y qué bibliotecas cargaron? | [Registros de uso del CLR de .NET](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), eventos de creación de procesos, `$MFT` y Diario USN |
 | ¿Estuvo presente alguna vez este archivo? | [Amcache](amcache.md), [$MFT](mft.md) | [Diario USN](usn-journal.md), [$I30](i30.md), [Índice de Windows Search](windows-search.md), ShimCache |
 | ¿Qué archivos, correos electrónicos y páginas había en este equipo, y qué decía un documento? | [Índice de Windows Search](windows-search.md) | [$MFT](mft.md), [Diario USN](usn-journal.md), [Outlook](outlook.md), [Navegadores web](browser.md) |
+| ¿Qué aspecto tenían las imágenes, los vídeos y los documentos que examinó un usuario, aunque ya se hayan eliminado? | [Caché de miniaturas](thumbcache.md) | [Índice de Windows Search](windows-search.md), [Papelera de reciclaje](recycle-bin.md), [$MFT](mft.md), [Diario USN](usn-journal.md) |
 | ¿Cuándo se creó, renombró o eliminó un archivo? | [Diario USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), cuarentena de Defender |
 | ¿Qué envió un usuario a la Papelera de reciclaje y cuándo? | [Papelera de reciclaje](recycle-bin.md) | [Diario USN](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | ¿Qué nombre o marca de tiempo existía antes de un cambio de metadatos? | [$LogFile](logfile.md) | [$MFT](mft.md), [Diario USN](usn-journal.md), [$I30](i30.md) |

@@ -1,6 +1,6 @@
 # 아티팩트 가이드 { #artifact-guide }
 
-[**65개 범주에 속하는 아티팩트 273종**](../overview/supported-evidence.md#individual-artifacts)
+[**66개 범주에 속하는 아티팩트 275종**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을
@@ -19,6 +19,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | 각 계정으로 어떤 .NET Framework 프로그램이 실행되었고, 그 프로그램은 어떤 라이브러리를 로드했는가? | [.NET CLR 사용 로그](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), 프로세스 생성 이벤트, `$MFT` 및 USN 저널 |
 | 이 파일이 존재한 적이 있는가? | [Amcache](amcache.md), [$MFT](mft.md) | [USN 저널](usn-journal.md), [$I30](i30.md), [Windows Search 색인](windows-search.md), ShimCache |
 | 이 컴퓨터에 어떤 파일, 이메일, 페이지가 있었고 문서에는 무슨 내용이 적혀 있었는가? | [Windows Search 색인](windows-search.md) | [$MFT](mft.md), [USN 저널](usn-journal.md), [Outlook](outlook.md), [웹 브라우저](browser.md) |
+| 사용자가 살펴본 사진, 동영상, 문서는 삭제된 뒤라도 어떤 모습이었는가? | [썸네일 캐시](thumbcache.md) | [Windows Search 색인](windows-search.md), [휴지통](recycle-bin.md), [$MFT](mft.md), [USN 저널](usn-journal.md) |
 | 파일이 언제 생성, 이름 변경 또는 삭제되었는가? | [USN 저널](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender 격리 데이터 |
 | 사용자가 무엇을 언제 휴지통으로 삭제했는가? | [휴지통](recycle-bin.md) | [USN 저널](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | 메타데이터가 변경되기 전에 어떤 이름 또는 타임스탬프가 존재했는가? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN 저널](usn-journal.md), [$I30](i30.md) |

@@ -125,6 +125,12 @@ Juntei इसलिए अस्तित्व में है क्यों
 - ANSSI का **bmc-tools** और इस format पर उसका CERT-FR bulletin, BSI का **RdpCacheStitcher**,
   **Velociraptor** का RDPCache artifact और **dissect.target** का RDP cache plugin, **FreeRDP** के
   persistent bitmap cache और interleaved RLE decoder के साथ, RDP bitmap caches के लिए संदर्भ रहे।
+- Windows Explorer thumbnail cache format पर Joachim Metz का **libwtcdb** documentation, Eric Kutcher का
+  **Thumbcache Viewer** और Fox-IT का **dissect.thumbcache** thumbnail caches के लिए संदर्भ रहे, और
+  dissect.thumbcache एक स्वतंत्र reading भी रहा। Yogesh Khatri के research ने, जो उनके **Velociraptor**
+  ThumbCache artifact में प्रकाशित है, computer की अपनी disks से बाहर की फ़ाइलों के identifiers का वर्णन किया।
+  DFIR Artifact Museum ने सार्वजनिक Windows 10 और 11 caches दिए, और dfirlabs के Greendale specimens ने Windows 7
+  caches उनके Windows Search index के साथ दिए।
 
 ## Specification और शोध { #specifications-and-research }
 

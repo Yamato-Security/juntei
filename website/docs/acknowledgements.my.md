@@ -133,6 +133,13 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   **Velociraptor** ၏ RDPCache artifact နှင့် **dissect.target** ၏ RDP cache plugin တို့သည် RDP bitmap cache
   များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပြီး **FreeRDP** ၏ persistent bitmap cache နှင့် interleaved RLE decoder
   တို့ကိုလည်း ကိုးကားခဲ့ပါသည်။
+- Windows Explorer thumbnail cache format အကြောင်း Joachim Metz ၏ **libwtcdb** စာတမ်း၊ Eric Kutcher ၏
+  **Thumbcache Viewer** နှင့် Fox-IT ၏ **dissect.thumbcache** တို့သည် thumbnail cache များအတွက် ကိုးကားချက်များ
+  ဖြစ်ခဲ့ပြီး dissect.thumbcache သည် လွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုလည်း ဖြစ်ခဲ့ပါသည်။ Yogesh Khatri ၏ သုတေသနကို ၎င်း၏
+  **Velociraptor** ThumbCache artifact တွင် ထုတ်ပြန်ထားပြီး ကွန်ပျူတာ၏ ကိုယ်ပိုင် disk များ ပြင်ပရှိ ဖိုင်များ၏
+  identifier များကို ဖော်ပြခဲ့ပါသည်။ DFIR Artifact Museum က အများသုံး Windows 10 နှင့် 11 cache များကို
+  ပံ့ပိုးပေးခဲ့ပြီး dfirlabs ၏ Greendale specimens က Windows 7 cache များကို ၎င်းတို့၏ Windows Search အညွှန်းနှင့်အတူ
+  ပံ့ပိုးပေးခဲ့ပါသည်။
 
 ## Spec များနှင့် သုတေသန { #specifications-and-research }
 

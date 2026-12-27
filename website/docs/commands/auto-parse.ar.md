@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 مع `--image-layout auto`، تُعامَل وحدة التخزين التي يوجد مجلد `Windows` في جذرها ولا توجد فيها علامات مجموعة جمع بوصفها قرصًا لاستعادة فهارس المجلدات. استخدم `--image-layout collection` لمجموعة جمع منطقية، ولا سيما إذا سُطّحت إلى جذر وحدة التخزين؛ فهو لا يقرأ إلا الفهارس المصدَّرة. واستخدم `--image-layout disk` لاستعادة فهارس القرص الأصلية صراحةً. وتنتهي المصادر الأصلية بـ `:$INDEX_ALLOCATION:$I30`.
 
-ينسخ Juntei الملفات التي يحتاج إليها التحليل من وحدات تخزين NTFS في صورة القرص إلى مساحة عمل خاصة. من الأمثلة على ذلك خلايا السجل وبيانات NTFS الوصفية وقواعد البيانات وسجلات IIS وخوادم الويب الأخرى وسجلات جدار حماية Windows ونصوص جلسات PowerShell ومحفوظات الأوامر والمهام المجدولة. بالنسبة إلى قواعد بيانات ESE، ينسخ Juntei أيضًا سجلات المعاملات وملفات نقاط التحقق الموجودة في المجلد نفسه (راجع [إعادة تطبيق سجلات ESE](ese-recover.md)). تُمثَّل الملفات العادية الأخرى عادةً بملفات فارغة تحتفظ بوقت التعديل الأصلي. عندما يحتاج `persistence-hunter` إلى محتوى ملف، مثل برنامج يشير إليه إدخال بدء التشغيل، فإنه يقرأه من الصورة مباشرة.
+ينسخ Juntei الملفات التي يحتاج إليها التحليل من وحدات تخزين NTFS في صورة القرص إلى مساحة عمل خاصة. من الأمثلة على ذلك خلايا السجل وبيانات NTFS الوصفية وقواعد البيانات وسجلات IIS وخوادم الويب الأخرى وسجلات جدار حماية Windows ونصوص جلسات PowerShell ومحفوظات الأوامر وذاكرات التخزين المؤقت للصور المصغّرة والمهام المجدولة. بالنسبة إلى قواعد بيانات ESE، ينسخ Juntei أيضًا سجلات المعاملات وملفات نقاط التحقق الموجودة في المجلد نفسه (راجع [إعادة تطبيق سجلات ESE](ese-recover.md)). تُمثَّل الملفات العادية الأخرى عادةً بملفات فارغة تحتفظ بوقت التعديل الأصلي. عندما يحتاج `persistence-hunter` إلى محتوى ملف، مثل برنامج يشير إليه إدخال بدء التشغيل، فإنه يقرأه من الصورة مباشرة.
 
 **وفّر مساحة كافية على القرص للملفات المنسوخة** إضافة إلى النتائج. وتستخدم القراءة مخازن مؤقتة محدودة الحجم؛ وتُكتب المناطق المملوءة بالأصفار كفجوات حيثما يدعم ذلك نظام الملفات المضيف. وتُحفظ أسماء الملفات الأصلية وبنية المجلدات والروابط الصلبة وأوقات تعديل الملفات. وتأتي أوقات تعديل ملفات سجل PowerShell المصدر، وأوقات إنشاء ملفات LNK وJump Lists المصدر وتعديلها والوصول إليها، من لقطة لبيانات NTFS الوصفية الأصلية، لا من الملفات المؤقتة أبدًا. وتُزال مساحة العمل عند الانتهاء الطبيعي، بما في ذلك حالات أخطاء المحللات المُبلَّغ عنها؛ وقد يترك الإنهاء القسري ملفات مؤقتة. وتُفتح الصورة المصدر للقراءة فقط، وتُطبَّق تحديثات سجل VHDX المعلقة في الذاكرة فقط.
 
@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
-[**273 أثرًا رقميًا ضمن 65 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**275 أثرًا رقميًا ضمن 66 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
@@ -196,6 +196,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - اختصارات LNK
 - Jump Lists
 - سلة المحذوفات: المسارات الأصلية للعناصر المحذوفة وأحجامها وأوقات حذفها ومستخدموها
+- [ذاكرات التخزين المؤقت للصور المصغّرة](../artifacts/thumbcache.md): كل صورة مصغّرة خزّنها Explorer مؤقتًا، مع
+  معرّف تخزينها المؤقت ونوع صورتها وحجمها وتجزئة SHA-256 الخاصة بها (لا تُحفظ الصور)
 - ملفات المهام المجدولة (`Windows\System32\Tasks` و`Windows\Tasks\*.job`): إجراءات كل مهمة، والحساب الذي
   تعمل به، ومشغّلاتها، وإعداداتها، وتفاصيل تسجيلها، وآخر تشغيل لملف `.job`
 - ذاكرات التخزين المؤقت لصور RDP النقطية: مربعات الشاشات البعيدة التي رآها المستخدم، مع صورة مجمّعة
@@ -320,6 +322,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -450,7 +454,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `Communication` | ملفات Outlook من نوع PST وOST وMSG وOFT: المجلدات والعناصر والمستلمون والمرفقات وجهات الاتصال وعناصر التقويم والمهام |
 | `ExternalDevices` | أجهزة USB ووحدات التخزين |
 | `FileAndFolderOpening` | Jump Lists، واختصارات LNK، وMicrosoft Office، وقوائم MRU، ومربعات حوار الفتح والحفظ باسم، وRecentDocs، وShellBags |
-| `FileExistence` | Amcache، سلة المحذوفات، ShimCache، فهرس Windows Search |
+| `FileExistence` | Amcache، سلة المحذوفات، ShimCache، ذاكرات التخزين المؤقت للصور المصغّرة، فهرس Windows Search |
 | `FileSystem` | `$Boot`، `$I30`، `$LogFile`، `$MFT`، `$Secure:$SDS`، دفتر يومية USN |
 | `NetworkActivity` | مهام BITS (التنزيلات وعمليات الرفع في قائمة الانتظار)؛ وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI (تنزيلات `certutil -urlcache`، وقوائم CRL، واستجابات OCSP)؛ وسجلات جدار حماية Windows (الاتصالات المسموح بها والحزم المُسقَطة)؛ وطلبات IIS، ومع `--sigma` تنبيهات Sigma الخاصة بها؛ وملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية؛ وسجلات الوصول في Apache وNginx وTomcat مع تنبيهات Sigma الخاصة بها |
 | `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال؛ وحسابات Active Directory وأجهزة الكمبيوتر والمجموعات من `ntds.dit` |
@@ -488,7 +492,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `Registry-LsaSecrets.csv`،
 `GroupPolicy.csv`، `Registry-GroupPolicy.csv`،
 `PrefetchTimeline.csv`، `Prefetch.csv`، `Registry-UserAssist.csv`، `Registry-AppCompat.csv`، `Registry-Office.csv`، `Registry-FeatureUsage.csv`، `Registry-AppHistory.csv`، `Registry-MRU.csv`، `Registry-SystemInfo.csv`، `Registry-RemoteAccess.csv`، `RemoteAccessLogs.csv`، `Registry-OpenSaveMRU.csv`، `Registry-InstalledPrograms.csv`، `Registry-BAM.csv`، `Registry-MuiCache.csv`، `Registry-ShellBags.csv`، `Registry-USB.csv`، `Registry-SecuritySettings.csv`، `Registry-AuditPolicy.csv`، `Registry-Dump.csv`،
-`DefenderHistory.csv`، و`DefenderLogs.csv`، و`DefenderQuarantine.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
+`DefenderHistory.csv`، و`DefenderLogs.csv`، و`DefenderQuarantine.csv`، و`Thumbcache.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
 `Registry-ShimCache.csv` و`Registry-UserAssist.csv` و`Registry-BAM.csv` و`Registry-SystemInfo.csv`.
 وتوجد مفاتيح الخلايا وقيمها العامة في `Registry-Dump.csv`. وجداول Amcache هي
 `FileExistence/Registry-Amcache-Devices.csv` و`Registry-Amcache-Files.csv`
@@ -755,3 +759,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## سجلات أوامر صدفات Unix وREPL { #unix-shell-and-repl-histories }
 
 تُكتشف `.bash_history` و`.sh_history` و`.zsh_history` و`.zhistory` و`.local\share\fish\fish_history` و`.python_history` و`.node_repl_history` في ملفات تعريف المستخدمين والخدمات والنظام، وفي المجلدات الرئيسية لتوزيعات WSL ‏(`rootfs\home\<user>` و`rootfs\root`، و`lxss\home\<user>` و`lxss\root` في إصدار WSL الأول)، وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. وتُستبعد الأسماء نفسها في المجلدات الأخرى. تُحفظ النتائج باسم `ShellHistory/ShellHistory.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). والأوقات بتوقيت UTC، لذا يعرضها `-Z` بإزاحته، وينشئ `super-timeline` حدثًا من كل إدخال له وقت. ومعظم الإدخالات لا وقت لها فتبقى في النتائج المحللة فقط. انظر [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md).
+
+## ذاكرات التخزين المؤقت للصور المصغّرة { #thumbnail-caches }
+
+تُكتشف ملفات `thumbcache_*.db`، ومنها `thumbcache_idx.db`، في أي مجلد، وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. تُحفظ النتائج باسم `FileExistence/Thumbcache.csv` (أو `.json`/`.jsonl` للتنسيق المحدد)، بصف واحد لكل صورة مصغّرة مخزنة مؤقتًا. ولا تُحفظ الصور؛ وللحصول عليها شغّل `parse-file thumbcache --extract <DIR>` على مجلدات `Explorer` المجموعة. ولا أوقات إلا في فهرس Windows Vista، وهي أوقات آخر تعديل للملفات المصدر: يعرضها `-Z` بإزاحته، وينشئ `super-timeline` حدثًا من كل منها. انظر [ذاكرة التخزين المؤقت للصور المصغّرة](../artifacts/thumbcache.md).

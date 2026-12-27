@@ -1,7 +1,7 @@
 # Команди для файлів { #file-commands }
 
 `parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, журнали використання .NET Framework, кеш URL-адрес CryptoAPI, історію виявлень, журнали й карантин Defender, журнали брандмауера Windows, історію й транскрипти PowerShell,
-файли PST, OST, MSG і OFT Outlook, індексні файли кошика, файли завдань Task Scheduler, журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect, журнали доступу IIS, Apache, Nginx і Tomcat, а також історії оболонок Unix та інтерактивних консолей Python і Node.js. Автоматичні Jump Lists використовують контейнер складеного
+файли PST, OST, MSG і OFT Outlook, індексні файли кошика, файли завдань Task Scheduler, журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect, журнали доступу IIS, Apache, Nginx і Tomcat, історії оболонок Unix та інтерактивних консолей Python і Node.js, а також кеші ескізів Explorer. Автоматичні Jump Lists використовують контейнер складеного
 файлу (compound file); користувацькі Jump Lists мають інший двійковий формат. Обидва типи належать
 до тієї самої команди артефакту.
 
@@ -36,6 +36,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
@@ -779,6 +780,49 @@ juntei parse-file scheduled-tasks -f At1.job -t json
 час останнього запуску (місцевий час), код виходу та стан; облікового запису вони не записують. Час залишається
 таким, як його записано, із зазначенням основи часу. Підсумок показує команди, які запускають завдання поза
 `\Microsoft\`. Див. [Файли запланованих завдань](../artifacts/scheduled-tasks.md).
+
+## `parse-file thumbcache` { #parse-file-thumbcache }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file thumbcache <INPUT> [OPTIONS]
+
+Read Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,
+thumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from
+Windows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum
+results. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for thumbnail caches (thumbcache_*.db)
+  -f, --file <FILE>      File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+
+Output:
+  -o, --output <FILE>       Save every entry's record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -x, --extract <DIR>       Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+  -C, --clobber             Overwrite files when saving or extracting
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file thumbcache -d evidence/ -o thumbcache.csv --extract thumbnails/
+juntei parse-file thumbcache -f Explorer/thumbcache_256.db -t jsonl
+```
+
+Один запис на кожен закешований ескіз з ідентифікатором кешу, рядком ідентифікатора, типом і розміром зображення,
+SHA-256 і тим, чи збігаються контрольні суми Windows, а з `thumbcache_idx.db` — кеші, що містять той самий
+ідентифікатор кешу. `--extract` зберігає кожне зображення так, як його зберегла Windows, в окрему папку для
+кожного файлу кешу. Ідентифікатор кешу — це `System.ThumbnailCacheId` з Windows Search, який пов'язує ескіз зі
+шляхом до його файлу. Див. [Кеш ескізів](../artifacts/thumbcache.md).
 
 ## `parse-file web-access-logs` { #parse-file-web-access-logs }
 

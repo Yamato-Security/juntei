@@ -1,6 +1,6 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
-[**65 ailede 273 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**66 ailede 275 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu
@@ -19,6 +19,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Her hesapla hangi .NET Framework programları çalıştı ve hangi kitaplıkları yüklediler? | [.NET CLR Kullanım Günlükleri](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), işlem oluşturma olayları, `$MFT` ve USN Günlüğü |
 | Bu dosya hiç var oldu mu? | [Amcache](amcache.md), [$MFT](mft.md) | [USN Günlüğü](usn-journal.md), [$I30](i30.md), [Windows Search Dizini](windows-search.md), ShimCache |
 | Bu bilgisayarda hangi dosyalar, e-postalar ve sayfalar vardı ve bir belgede ne yazıyordu? | [Windows Search Dizini](windows-search.md) | [$MFT](mft.md), [USN Günlüğü](usn-journal.md), [Outlook](outlook.md), [Web Tarayıcıları](browser.md) |
+| Bir kullanıcının göz attığı resimler, videolar ve belgeler, silinmiş olsalar bile neye benziyordu? | [Küçük Resim Önbelleği](thumbcache.md) | [Windows Search Dizini](windows-search.md), [Geri Dönüşüm Kutusu](recycle-bin.md), [$MFT](mft.md), [USN Günlüğü](usn-journal.md) |
 | Bir dosya ne zaman oluşturuldu, yeniden adlandırıldı veya silindi? | [USN Günlüğü](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender karantinası |
 | Bir kullanıcı neyi ne zaman Geri Dönüşüm Kutusu'na taşıdı? | [Geri Dönüşüm Kutusu](recycle-bin.md) | [USN Günlüğü](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Bir meta veri değişikliğinden önce hangi ad veya zaman damgası vardı? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN Günlüğü](usn-journal.md), [$I30](i30.md) |

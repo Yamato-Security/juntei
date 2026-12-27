@@ -308,6 +308,33 @@ kofu에서는 `Cache????.bin` 파일 3개에 들어 있는 타일 1,911개가 �
 달라집니다. Juntei는 사양과 FreeRDP 디코더를 따라 오더 전체에 첫 행의 규칙을 유지하지만, bmc-tools는 오더
 중간에 규칙을 바꿉니다.
 
+## 썸네일 캐시 { #thumbnail-caches }
+
+`parse-file thumbcache`는 Juntei의 자체 파서입니다. 비교를 위해 Python으로 따로 작성했으며 Juntei와 코드를
+공유하지 않는 독립적인 판독기는, 모든 형식 버전의 캐시에 있는 엔트리와 인덱스 엔트리 830개의 모든 필드(18,234개)에서
+같은 값을 얻습니다. 대상 캐시는 DFIR Artifact Museum의 Windows 10 및 Windows 11 캐시,
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache)의 Windows Vista, 7, 8.1, 10, 11 테스트 캐시,
+dfirlabs의 [Greendale 표본](https://github.com/dfirlabs/greendale-specimens)에 있는 Windows 7 캐시, 실습용 VM에서
+Windows 11 버전 26H2가 테스트용으로 만든 이미지의 썸네일을 만들기 전과 후에 기록한 캐시, 그리고 Windows Vista부터
+11까지의 합성 캐시입니다. Windows가 기록한 캐시의 헤더 체크섬과 데이터 체크섬은 모두 일치하며, 이 캐시에서
+카빙된 엔트리는 없었습니다. Juntei의 테스트에는 DFIR Artifact Museum의 Windows 11 캐시, 실습용 VM에서 얻은 테스트
+이미지 3개의 엔트리, 그리고 손상된 파일을 포함한 합성 캐시가 들어 있습니다.
+
+별도 프로그램으로 실행한 dissect.thumbcache는 같은 엔트리 820개를 같은 캐시 ID, 식별자, 확장명, 이미지
+SHA-256으로 읽습니다. Windows 8 캐시(형식 버전 30)는 읽지 못합니다. 인덱스 엔트리도 같게 읽지만, Windows 8.1
+인덱스에서는 모든 슬롯을 4바이트 늦게 읽습니다. 그 결과 이 인덱스에서 dissect.thumbcache가 출력하는 캐시 ID에는
+플래그 바이트가 들어가며, dissect.thumbcache가 자체 Windows 8.1 테스트 인덱스에서 읽는 캐시 ID 51개 중 어느 것도 옆에 있는
+캐시의 엔트리 ID가 아닙니다. Juntei는 슬롯을 120바이트 위치부터 읽습니다. 슬롯 수와 파일 크기로 계산하면 슬롯은
+그 위치에 있으며, 그렇게 읽은 슬롯의 오프셋은 같은 캐시 ID를 가진 엔트리를 가리킵니다. Windows 8이 기록한 캐시는
+구할 수 없었으며, 합성 캐시는 libwtcdb의 설명을 따릅니다.
+
+캐시 ID는 Windows Search가 보관하는 ID와 같습니다. 실습용 VM에서 Windows가 썸네일 API(`IThumbnailCache`)로
+반환한 썸네일 ID와 파일의 `System.ThumbnailCacheId`는 해당 엔트리의 `CacheID` 값과 같았으며, VM의 `Windows.db`에
+있는 항목 13개가 그 VM의 캐시와 연결됩니다.
+[썸네일을 파일과 연결하기](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file)에서 설명한 방법으로, DFIR
+Artifact Museum의 Windows 11 색인과 Windows 10 색인은 각각 항목 7개와 8개를(Windows 10 색인은 정상 사본과 더티
+사본 모두), Greendale의 Windows 7 색인은 항목 5개를 연결합니다.
+
 ## ShimCache { #shimcache }
 
 [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser)는 Security Ronin의
