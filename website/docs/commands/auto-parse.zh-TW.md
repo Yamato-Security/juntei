@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**64 類，共 272 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**65 類，共 276 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -182,6 +182,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 網域控制站 `ntds.dit` 的群組原則分析，並結合 SYSVOL 與每一台已收集的電腦
 - 網域控制站 `ntds.dit` 中的 Active Directory 帳戶：使用者、電腦、群組、受管理的服務帳戶與信任帳戶，及其旗標、委派、時間與群組成員資格
 - Windows 時間軸（`ActivitiesCache.db`）：活動、等待上傳的作業，以及復原的已刪除資料列
+- Windows 通知（`wpndatabase.db`）：快顯通知、動態磚、徽章與原始通知及其文字、已註冊接收通知的應用程式、推播通道，以及復原的已刪除通知
 - 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程（Chromium 與 Firefox 系列瀏覽器）
 - Internet Explorer 與舊版 Edge 的 WebCache：瀏覽歷程記錄、下載、Cookie 與快取項目
 - BITS 工作（`qmgr.db`）：每個已排入佇列的下載與上傳，包含其 URL、本機路徑、擁有者、狀態、錯誤與通知命令列，以及從資料庫擷取（carving）出的較早記錄
@@ -274,6 +275,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -436,7 +439,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `Applications` | 應用程式歷程（第三方工具的痕跡） |
 | `Applications` | 已安裝程式 |
 | `BrowserActivity` | 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程，以及復原的已刪除項目；Internet Explorer 與舊版 Edge 的 WebCache |
-| `Communication` | Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作 |
+| `Communication` | Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作；Windows 通知（`wpndatabase.db`） |
 | `ExternalDevices` | USB 裝置與磁碟區 |
 | `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
 | `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
@@ -475,8 +478,8 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `ScheduledTasks.csv`、
 `Registry-LsaSecrets.csv`、
 `GroupPolicy.csv`、`Registry-GroupPolicy.csv`、
-`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv` 以及
-`ActivitiesCache.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
+`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv`、`ActivitiesCache.csv` 以及
+`Notifications.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
 `Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv` 與 `Registry-SystemInfo.csv`。
 一般的登錄區機碼與值位於 `Registry-Dump.csv`。Amcache 資料表為
 `FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv` 與
@@ -508,7 +511,9 @@ Internet Explorer 與舊版 Edge 的 WebCache 資料表也位於此處：`WebCac
 Outlook 的資料表位於 `Communication`：`Outlook-Files.csv`、`Outlook-Folders.csv`、
 `Outlook-Items.csv`、`Outlook-Recipients.csv`、`Outlook-Attachments.csv`、`Outlook-Contacts.csv`、
 `Outlook-Calendar.csv` 與 `Outlook-Tasks.csv`，並附有 `Outlook-logs.txt`；請參閱
-[Outlook](../artifacts/outlook.md#automatic-parsing)。
+[Outlook](../artifacts/outlook.md#automatic-parsing)。Windows 通知位於
+`Communication/Notifications.csv`，並附有 `Notifications-logs.txt`；請參閱
+[Windows 通知](../artifacts/notifications.md#timeline-behavior)。
 請參閱 [SRUM 完整配置表](../artifacts/srum.md#categorized-auto-parse-output)。
 
 記錄檔名與首字母大寫的跡證名稱一致，例如 `Registry-SAM-logs.txt`、`PrefetchTimeline-logs.txt`

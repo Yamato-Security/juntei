@@ -80,6 +80,10 @@ Juntei इसलिए अस्तित्व में है क्यों
   **dissect.target** का activitiescache plugin Windows टाइमलाइन database के लिए संदर्भ रहे, और Plaso तथा
   dissect.database ने स्वतंत्र readings दीं; DFIR Artifact Museum ने अपने सार्वजनिक test databases उपलब्ध
   कराए।
+- **Plaso** का `windows_push_notification` parser और Velocidex की **SQLiteHunter** notification service
+  definition, साथ में **Velociraptor** के लिए Zane Gittins का `Windows.Forensics.NotificationsDatabase`
+  artifact, Microsoft के toast, tile और badge schemas के documentation के साथ Windows notification
+  database के लिए संदर्भ रहे; Plaso का test database Juntei के tests में शामिल है।
 - Fox-IT का **dissect.database** `ntds.dit` में Active Directory accounts की स्वतंत्र reading रहा, और
   Fortra के **impacket** का ESE reader `link_table` की दूसरी reading रहा।
   dissect.database के tests ने GOAD lab का domain controller और AD LDS databases उपलब्ध कराए।

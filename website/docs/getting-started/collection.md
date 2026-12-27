@@ -60,9 +60,9 @@ assuming the latest changes are present.
 - Collect `ActivitiesCache.db` with the `ActivitiesCache.db-wal` file beside it. The service keeps
   the newest activities in the `-wal` file, and on Windows 11 every table can be there while the
   database file is an empty page.
-- Collect `wpndatabase.db` with the `wpndatabase.db-wal` file beside it: the newest notifications
-  and the older page versions deleted ones are recovered from stay in the `-wal` file until SQLite
-  copies the log into the database, by default once it holds about 1,000 pages.
+- Collect `wpndatabase.db` with the `wpndatabase.db-wal` file beside it: the newest notifications,
+  and the older page versions that deleted notifications are recovered from, stay in the `-wal`
+  file until SQLite copies the log into the database, by default once it holds about 1,000 pages.
 - Collect the whole `WebCache` folder: Windows keeps `WebCacheV01.dat` open while the user is
   logged on, and its newest changes can be present only in the `V01*.log` transaction logs.
 - Collect Windows Search's whole `Applications\Windows` folder from an image, a volume shadow

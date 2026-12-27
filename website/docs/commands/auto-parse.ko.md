@@ -154,7 +154,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
-[**64개 범주에 속하는 아티팩트 272종**](../overview/supported-evidence.md#individual-artifacts)
+[**65개 범주에 속하는 아티팩트 276종**](../overview/supported-evidence.md#individual-artifacts)
 
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
@@ -177,6 +177,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 도메인 컨트롤러 `ntds.dit`의 그룹 정책 분석(SYSVOL 및 수집된 모든 컴퓨터와 함께)
 - 도메인 컨트롤러 `ntds.dit`의 Active Directory 계정: 사용자, 컴퓨터, 그룹, 관리 서비스 계정, 트러스트 계정과 그 플래그, 위임, 시간, 그룹 구성원 자격
 - Windows 타임라인(`ActivitiesCache.db`): 활동, 업로드 대기 중인 작업 및 복구된 삭제 행
+- Windows 알림(`wpndatabase.db`): 토스트, 타일, 배지, 원시 알림과 그 텍스트, 알림을 받도록 등록된 앱, 푸시 채널 및
+  복구된 삭제 알림
 - 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록(Chromium 및 Firefox 기반 브라우저)
 - Internet Explorer와 레거시 Edge의 WebCache: 방문 기록, 다운로드, 쿠키 및 캐시 항목
 - BITS 작업(`qmgr.db`): 대기열에 있는 각 다운로드와 업로드의 URL, 로컬 경로, 소유자, 상태, 오류 및 알림 명령줄, 그리고 데이터베이스에서 카빙한 이전 레코드
@@ -268,6 +270,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── WebCache-History.csv
 │   │   └── WebCache-logs.txt
 │   ├── Communication/
+│   │   ├── Notifications.csv
+│   │   ├── Notifications-logs.txt
 │   │   ├── Outlook-Attachments.csv
 │   │   ├── Outlook-Calendar.csv
 │   │   ├── Outlook-Contacts.csv
@@ -430,7 +434,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `Applications` | 애플리케이션 기록(서드 파티 도구의 흔적) |
 | `Applications` | 설치된 프로그램 |
 | `BrowserActivity` | 복구된 삭제 항목을 포함한 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록, 그리고 Internet Explorer와 레거시 Edge의 WebCache |
-| `Communication` | Outlook PST, OST, MSG 및 OFT 파일: 폴더, 항목, 받는 사람, 첨부 파일, 연락처, 일정 항목 및 작업 |
+| `Communication` | Outlook PST, OST, MSG 및 OFT 파일: 폴더, 항목, 받는 사람, 첨부 파일, 연락처, 일정 항목 및 작업. Windows 알림(`wpndatabase.db`) |
 | `ExternalDevices` | USB 장치와 볼륨 |
 | `FileAndFolderOpening` | Jump Lists, LNK 바로 가기, Microsoft Office, MRU 목록, 열기 및 다른 이름으로 저장 대화 상자, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, 휴지통, ShimCache, Windows Search 색인 |
@@ -470,7 +474,7 @@ Jump Lists는 각각 접두사가 붙은 테이블 옆에 하나의 공유 로�
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`입니다. 레지스트리에서 파생된 테이블은 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`,
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`, `Notifications.csv`입니다. 레지스트리에서 파생된 테이블은 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`,
 `Registry-BAM.csv`, `Registry-SystemInfo.csv`를 포함하여 `Registry-` 접두사를 사용합니다. 일반 하이브 키와 값은
 `Registry-Dump.csv`에 있습니다. Amcache 테이블은 `FileExistence/Registry-Amcache-Devices.csv`,
 `Registry-Amcache-Files.csv`, `Registry-Amcache-Summary.csv`입니다. Jump Lists는
@@ -500,7 +504,9 @@ Internet Explorer와 레거시 Edge의 WebCache 테이블도 이곳에 있으며
 Outlook 테이블은 `Communication`에 있으며(`Outlook-Files.csv`, `Outlook-Folders.csv`,
 `Outlook-Items.csv`, `Outlook-Recipients.csv`, `Outlook-Attachments.csv`, `Outlook-Contacts.csv`,
 `Outlook-Calendar.csv`, `Outlook-Tasks.csv`), `Outlook-logs.txt`도 함께 있습니다.
-[Outlook](../artifacts/outlook.md#automatic-parsing)을 참조하십시오.
+[Outlook](../artifacts/outlook.md#automatic-parsing)을 참조하십시오. Windows 알림은
+`Communication/Notifications.csv`에 있으며, `Notifications-logs.txt`도 함께 있습니다.
+[Windows 알림](../artifacts/notifications.md#timeline-behavior)을 참조하십시오.
 [SRUM 배치 표 전체](../artifacts/srum.md#categorized-auto-parse-output)를 참조하십시오.
 
 로그는 `Registry-SAM-logs.txt`, `PrefetchTimeline-logs.txt`, `Registry-UserAssist-logs.txt`처럼 대문자로 시작하는

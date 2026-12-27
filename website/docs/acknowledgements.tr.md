@@ -84,6 +84,11 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- **Plaso**'nun `windows_push_notification` ayrıştırıcısı, Velocidex'in **SQLiteHunter** bildirim
+  hizmeti tanımı ve Zane Gittins'in **Velociraptor** için yazdığı
+  `Windows.Forensics.NotificationsDatabase` artefaktı, Microsoft'un toast, kutucuk ve rozet
+  şemalarına ilişkin belgeleriyle birlikte Windows bildirim veritabanı için referans olmuştur.
+  Plaso'nun test veritabanı Juntei'nin testlerinde yer alır.
 - Fox-IT'in **dissect.database** projesi, `ntds.dit` içindeki Active Directory hesaplarının bağımsız
   okuması olmuştur; Fortra'nın **impacket** ESE okuyucusu ise `link_table` için ikinci bir okuma
   sağlamıştır. dissect.database'in testleri, GOAD laboratuvarının etki alanı denetleyicisi ve AD LDS

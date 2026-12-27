@@ -161,7 +161,7 @@ skipped; the other databases are still read.
 | `NotificationData` | The values bound into the payload's `{placeholders}`, by key. |
 | `ExpiresOnReboot` | Whether the notification is removed at the next boot. |
 | `BootTime` | `BootId`: the start of the boot the notification arrived in (UTC). |
-| `HandlerCreatedTime`, `HandlerModifiedTime` | When the handler row was created and last changed (UTC). On notification and channel records they describe the notification's handler. |
+| `HandlerCreatedTime`, `HandlerModifiedTime` | When the handler row was created and last changed (UTC). On notification and channel records they describe the record's handler. |
 | `NotificationCount` | On handler records: the live notifications of the handler. |
 | `HandlerSettings`, `HandlerAssets` | On handler records: the handler's `HandlerSettings` and `HandlerAssets` rows, by key. |
 | `WNSID`, `ParentID` | The handler's `WNSId` (in the samples `NonImmersivePackage` for a desktop program; `System` or a package name for a Windows component; empty for packaged apps) and `ParentId`. |
@@ -176,7 +176,7 @@ skipped; the other databases are still read.
 | `Payload` | The payload as stored: XML text, UTF-16 text with a byte order mark decoded or hexadecimal digits for other bytes. |
 | `OtherColumns` | Columns of the row that are not interpreted, with their values (for example a handler's `WNFEventName` and `ContainerSid`, a push channel's `DeviceVersion` and a timed notification's `TimerEventId` and `WnfStateName`). |
 | `Confidence`, `RecoveredFrom`, `LostColumns` | For a recovered row: how sure the match with its table is, where its record was found (page, offset, free space or an older `-wal` frame) and the columns whose values were lost. |
-| `Problems` | Values that did not decode, times that are not times, payload damage, missing handlers and damage. Do not suppress. |
+| `Problems` | Values that did not decode, times that are not times, payload damage, missing handlers and other damage. Do not suppress. |
 
 `ArrivalTime`, `ExpiryTime`, `BootTime` and the push channel times are stored as FILETIMEs and
 written in UTC with their 100-nanosecond precision. A handler's times are stored as text that
@@ -202,8 +202,8 @@ them to the combined `-j` timeline. `super-timeline` makes one event per time th
 | `PushChannel` | `ChannelCreatedTime` | `Windows push notification channel created` |
 | `PushChannel` | `ChannelExpiryTime` | `Windows push notification channel expiration (scheduled)` |
 
-`<type>` is the notification type. The arrival is `recorded_activity`; the handler and channel
-creation and changes `activity_metadata`; the expirations `configuration_metadata`, scheduled times
+`<type>` is the notification type. The arrival is `recorded_activity`; the handler's creation and
+last change and the channel's creation `activity_metadata`; the expirations `configuration_metadata`, scheduled times
 that do not describe anything that happened. The event's path is the app ID. A handler's times
 appear once, on its own record, not on each notification. `BootTime` and `DisplayTimestamp` make no
 events. A record without any time stays in the parsed output and is counted as untimed.

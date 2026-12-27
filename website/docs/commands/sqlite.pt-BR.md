@@ -3,9 +3,10 @@
 O `parse-sqlite` trata bancos de dados SQLite. Os navegadores web guardam seu histórico, downloads, cookies e entradas
 de formulários em bancos de dados SQLite: `History`, `Cookies` e `Web Data` nos navegadores baseados no Chromium, e
 `places.sqlite`, `cookies.sqlite` e `formhistory.sqlite` no Firefox. O Windows 11 22H2 e posteriores também mantêm o
-índice do Windows Search em bancos de dados SQLite: `Windows.db` e `Windows-gather.db`. O Juntei os lê sem o SQLite,
-com as alterações mais recentes de seus arquivos `-wal`, e nunca grava neles. Dos bancos de dados dos navegadores, ele
-também recupera entradas excluídas.
+índice do Windows Search em bancos de dados SQLite: `Windows.db` e `Windows-gather.db`. O Windows também mantém em
+SQLite a sua Linha do tempo (`ActivitiesCache.db`) e as notificações de cada usuário (`wpndatabase.db`). O Juntei os
+lê sem o SQLite, com as alterações mais recentes de seus arquivos `-wal`, e nunca grava neles. Dos bancos de dados dos
+navegadores, da Linha do tempo e de notificações, ele também recupera entradas excluídas.
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -92,6 +93,45 @@ juntei parse-sqlite browser -f places.sqlite -t jsonl | jq 'select(.Status == "D
 ```
 
 Consulte [Navegadores web](../artifacts/browser.md).
+
+## `parse-sqlite notifications` { #parse-sqlite-notifications }
+
+Notificações do Windows (`wpndatabase.db`): toasts, blocos, selos e notificações brutas com seu texto, os
+aplicativos registrados para notificações, os canais push e as notificações excluídas recuperadas
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-sqlite notifications <INPUT> [OPTIONS]
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows notification databases (wpndatabase.db)
+  -f, --file <FILE>      File path to one wpndatabase.db (its -wal file next to it is read too)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-sqlite notifications -d Users -o notifications.csv
+juntei parse-sqlite notifications -f wpndatabase.db -t jsonl \
+  | jq 'select(.RecordType == "Notification") | {ArrivalTime, AppID, Title, Body}'
+```
+
+Um único arquivo contém todas as notificações, todos os aplicativos registrados para notificações (inclusive os que
+não têm nenhuma) e todos os canais push, com uma coluna `RecordType`. Consulte
+[Notificações do Windows](../artifacts/notifications.md).
 
 ## `parse-sqlite windows-search` { #parse-sqlite-windows-search }
 

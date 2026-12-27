@@ -78,6 +78,10 @@
   والمكوّن الإضافي activitiescache في **dissect.target** مراجع لقاعدة بيانات المخطط الزمني لـ Windows،
   وقدّم Plaso وdissect.database قراءات مستقلة؛ وأتاح DFIR Artifact Museum قواعد بيانات الاختبار العامة
   الخاصة به.
+- كان المحلل `windows_push_notification` في **Plaso** وتعريف خدمة الإشعارات في **SQLiteHunter** من
+  Velocidex، مع أثر `Windows.Forensics.NotificationsDatabase` الذي كتبه Zane Gittins لـ
+  **Velociraptor**، مراجعَ لقاعدة بيانات إشعارات Windows، إلى جانب توثيق Microsoft لمخططات الإشعارات
+  المنبثقة والمربعات والشارات؛ وقاعدة بيانات الاختبار الخاصة بـ Plaso مضمَّنة في اختبارات Juntei.
 - كانت **dissect.database** من Fox-IT القراءةَ المستقلة لحسابات Active Directory في `ntds.dit`، مع قارئ ESE
   في **impacket** من Fortra قراءةً ثانية لـ `link_table`. وقدّمت اختبارات dissect.database قاعدة بيانات
   وحدة التحكم بالمجال في مختبر GOAD وقاعدة بيانات AD LDS.

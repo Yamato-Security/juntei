@@ -81,6 +81,11 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   und das activitiescache-Plugin von **dissect.target** dienten als Referenzen für die Datenbank der
   Windows-Zeitachse, mit Plaso und dissect.database als unabhängigen Lesarten; das DFIR Artifact Museum stellte
   seine öffentlichen Testdatenbanken bereit.
+- Der `windows_push_notification`-Parser von **Plaso** und die Definition des Benachrichtigungsdienstes in
+  **SQLiteHunter** von Velocidex dienten zusammen mit Zane Gittins' Artefakt
+  `Windows.Forensics.NotificationsDatabase` für **Velociraptor** als Referenzen für die Benachrichtigungsdatenbank
+  von Windows, ergänzt um Microsofts Dokumentation der Toast-, Kachel- und Badge-Schemas; die Testdatenbank von
+  Plaso ist in den Tests von Juntei enthalten.
 - **dissect.database** von Fox-IT war die unabhängige Lesart der Active-Directory-Konten in `ntds.dit`, mit dem
   ESE-Leser von **impacket** (Fortra) als zweiter Lesart der `link_table`. Die Tests von dissect.database lieferten
   die Datenbanken des Domänencontrollers aus dem GOAD-Labor und von AD LDS.

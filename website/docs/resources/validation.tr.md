@@ -236,6 +236,36 @@ Günlüklerin tuttuğu eski satır sürümleri, tabloda hâlâ bulunan etkinlikl
 Sentetik veritabanında Juntei'nin kurtardığı iki satır, silinmiş etkinlik ve karşıya yüklenmiş
 işlemdir.
 
+## Windows bildirimleri { #windows-notifications }
+
+`parse-sqlite notifications`, `wpndatabase.db` dosyasını
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) kütüphanesinin SQLite
+okuyucusuyla okur ve `-wal` dosyasını uygular. Plaso'nun herkese açık Windows 10 veritabanında ve testler
+için hazırlanan veritabanlarında karşılaştırıldı: Windows 11 derleme 26300'ün bir laboratuvar sanal
+makinesinde, PowerShell'den üç uygulama kimliği altında gönderilen uydurma toast bildirimleri için
+sakladıklarını yeniden oluşturan iki veritabanı (biri tüm değişiklikleri hâlâ `-wal` dosyasındayken,
+diğeri yoğunlaştırma, silmeler ve bir denetim noktasından sonra) ve her bildirim türünü, olağandışı
+değerleri ve hasarlı yükleri içeren sentetik veritabanları.
+
+- Juntei ile hiçbir kodu paylaşmayan bir Python betiği, her veritabanının bir kopyasını Python'un
+  `sqlite3` kütüphanesiyle okudu, zamanları kendisi dönüştürdü ve yükleri ElementTree ile okudu: 122
+  canlı kaydın 1.566 değerinin biri dışında tamamı eşleşti. Eşleşmeyen değer, sentetik bir yükün belge
+  türü bildiriminin tanımladığı bir varlıktır (entity); ElementTree onu genişletir, Juntei ise yazıldığı
+  gibi tutar. Laboratuvar sanal makinesinin kendi veritabanının, diğer uygulamaların gerçek bildirimlerini
+  içeren dört kopyasında (yayımlanmamıştır) her birinde 263 ile 274 arasında kayıt ve 2.724'e kadar değer
+  eşleşti.
+- Her `-wal` dosyasının işlenmiş (committed) her durumu `sqlite3` ile okundu: Juntei'nin sorunsuz
+  kurtardığı her silinmiş bildirim, önceki bir durumun aynı kimlik, tür, sıra, etiket, geliş zamanı ve
+  yüke sahip bir satırıdır (iki yeniden oluşturmada 2'de 2 ve 34'te 33, sanal makineden alınan bir
+  kopyada 79'da 77). Diğerleri bir satıra uyan ama geçerli bir zaman içermeyen yapılardır ve bunu
+  `Problems` içinde belirtir.
+- Plaso'nun kendi veritabanı için verdiği test değerleri (zamanlarıyla birlikte ilk işleyici ve ilk
+  toast) aynıdır.
+- Laboratuvar sanal makinesinde her toast bildiriminin geliş zamanı, betiğin bildirimi göndermeden hemen
+  önce ve sonra kaydettiği zamanların arasına düştü; süre sonu betiğin ayarladığı zamandı (ayarlanmadıysa
+  üç gün sonrası); önyükleme zamanı WMI'nin bildirdiği zamanla, bir işleyicinin oluşturulma zamanı da
+  uygulamanın ilk toast bildirimiyle eşleşti.
+
 ## Internet Explorer ve eski Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache`, `WebCacheV01.dat` dosyasını

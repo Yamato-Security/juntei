@@ -76,6 +76,10 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 - **Plaso**의 `windows_timeline` 파서, Velocidex의 **SQLiteHunter** ActivitiesCache 정의, **dissect.target**의
   activitiescache 플러그인은 Windows 타임라인 데이터베이스의 참고 자료가 되었으며, Plaso와 dissect.database는
   독립적인 판독 결과를 제공했습니다. DFIR Artifact Museum은 공개 테스트 데이터베이스를 제공했습니다.
+- **Plaso**의 `windows_push_notification` 파서와 Velocidex **SQLiteHunter**의 알림 서비스 정의, 그리고 Zane Gittins가
+  **Velociraptor**용으로 작성한 `Windows.Forensics.NotificationsDatabase` 아티팩트는 토스트, 타일, 배지 스키마에 관한
+  Microsoft 문서와 함께 Windows 알림 데이터베이스의 참고 자료가 되었습니다. Plaso의 테스트 데이터베이스는 Juntei의
+  테스트에 포함되어 있습니다.
 - Fox-IT의 **dissect.database**는 `ntds.dit`에 있는 Active Directory 계정의 독립적인 판독 결과를 제공했으며, Fortra의
   **impacket** ESE 리더는 `link_table`의 두 번째 판독 결과를 제공했습니다. dissect.database의 테스트는 GOAD 랩의
   도메인 컨트롤러와 AD LDS 데이터베이스를 제공했습니다.

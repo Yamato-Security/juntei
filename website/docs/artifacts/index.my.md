@@ -1,6 +1,6 @@
 # အထောက်အထား လမ်းညွှန် { #artifact-guide }
 
-[**အုပ်စု 64 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 272 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 65 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 276 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒေတာဘေ့စ်များ၊ user-interface မှတ်တမ်း၊ resource accounting နှင့်
 လုံခြုံရေးထုတ်ကုန်များတွင် တစ်ခုနှင့်တစ်ခု ထပ်နေသော ခြေရာများကို ထိန်းသိမ်းထားသည်။ Juntei သည် ဤရင်းမြစ်များကို
@@ -31,6 +31,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | `certutil` သို့မဟုတ် Windows က URL မှတစ်ဆင့် မည်သည့်အရာကို download လုပ်ခဲ့ပြီး ထိုဖိုင်သည် cache ထဲတွင် ရှိနေဆဲလား။ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)၊ process ဖန်တီးမှု event များ၊ proxy နှင့် DNS log များ၊ `$MFT` နှင့် USN Journal |
 | program တစ်ခုက BITS ဖြင့် download သို့မဟုတ် upload လုပ်ရန် မည်သည့်အရာကို တန်းစီထားခဲ့ပြီး job ပြီးဆုံးသည့်အခါ မည်သည့်အရာ run မည်နည်း။ | [BITS job များ](bits.md) | BITS-Client event log၊ process ဖန်တီးမှု event များ၊ [Prefetch](prefetch.md)၊ `$MFT` နှင့် USN Journal၊ proxy log များ |
 | အသုံးပြုသူက မည်သူနှင့် e-mail အပြန်အလှန် ပေးပို့ခဲ့ပြီး မည်သည့်အရာများကို ပူးတွဲထားခဲ့သနည်း။ | [Outlook](outlook.md) | Mail server နှင့် gateway log များ၊ `$MFT` နှင့် USN Journal၊ Defender၊ LNK နှင့် Jump Lists |
+| မည်သည့် app များက notification များ ပြခဲ့ပြီး message၊ alert နှင့် reminder များတွင် မည်သို့ ရေးထားသနည်း။ | [Windows အသိပေးချက်များ](notifications.md) | App များ၏ ကိုယ်ပိုင် ဒေတာ၊ [SRUM](srum.md)၊ [Outlook](outlook.md)၊ [ဝဘ် ဘရောက်ဇာများ](browser.md) |
 | မည်သည့် ဝဘ်တောင်းဆိုချက်များ IIS သို့ ရောက်ပြီး မည်သည်တို့ကို HTTP.sys က ငြင်းပယ်ခဲ့သနည်း။ | [IIS W3C နှင့် HTTPERR လော့ဂ်များ](../commands/execution.md#parse-file-iis) | ဝဘ်အက်ပ် လော့ဂ်များနှင့် ပရိုဆက်စ်ဖန်တီးသည့် ဖြစ်ရပ်များ |
 | မည်သည့် ဝဘ်တောင်းဆိုချက်များ Apache၊ Nginx သို့မဟုတ် Tomcat server သို့ ရောက်ခဲ့ပြီး တိုက်ခိုက်မှုနှင့် တူသော တောင်းဆိုချက် ရှိခဲ့သလား။ | [ဝဘ် ဝင်ရောက်မှု မှတ်တမ်းများ](web-access-logs.md) | ဝဘ်အက်ပ် လော့ဂ်များ၊ web root ထဲရှိ ဖိုင်များ (`$MFT` နှင့် USN Journal)၊ ပရိုဆက်စ်ဖန်တီးသည့် ဖြစ်ရပ်များ |
 | ဤ server ကို မည်သည့် client များနှင့် account များက မည်သည့်နေ့များတွင် အသုံးပြုခဲ့သနည်း။ | [အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)](ual.md) | Security event log များ၊ SMB နှင့် RDP log များ၊ firewall log များ |

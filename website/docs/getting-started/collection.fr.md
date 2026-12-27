@@ -20,6 +20,7 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
 | Internet Explorer et l'ancien Edge (WebCache) | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` |
 | Index de Windows Search | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.edb` (de Windows 7 à 11 21H2 ; `Windows.db` et `Windows-gather.db` à partir de 22H2) |
 | Chronologie Windows | `%LOCALAPPDATA%\ConnectedDevicesPlatform\<account folder>\ActivitiesCache.db` avec ses fichiers `-wal` et `-shm` |
+| Notifications Windows | `%LOCALAPPDATA%\Microsoft\Windows\Notifications\wpndatabase.db` avec ses fichiers `-wal` et `-shm` |
 | Outlook | `%LOCALAPPDATA%\Microsoft\Outlook\*.ost`, `%USERPROFILE%\Documents\Outlook Files\*.pst` (`%LOCALAPPDATA%\Microsoft\Outlook\*.pst` avant Outlook 2010), `%APPDATA%\Microsoft\Templates\*.oft`, et les fichiers `.msg` où qu'ils aient été enregistrés |
 | Navigateurs web | `%LOCALAPPDATA%\Google\Chrome\User Data\`, `%LOCALAPPDATA%\Microsoft\Edge\User Data\`, `%APPDATA%\Mozilla\Firefox\Profiles\` et les dossiers de profil des autres navigateurs |
 | LNK / Recent | `%APPDATA%\Microsoft\Windows\Recent\*.lnk` et d'autres emplacements utilisateur/système |
@@ -58,6 +59,10 @@ Pour les bases ESE ci-dessous, Juntei tente par défaut de rejouer les journaux 
 - Collectez `ActivitiesCache.db` avec le fichier `ActivitiesCache.db-wal` situé à côté. Le service conserve les
   activités les plus récentes dans le fichier `-wal`, et sous Windows 11 toutes les tables peuvent s'y trouver
   alors que le fichier de base de données n'est qu'une page vide.
+- Collectez `wpndatabase.db` avec le fichier `wpndatabase.db-wal` situé à côté : les notifications les plus
+  récentes, ainsi que les versions antérieures des pages à partir desquelles les notifications supprimées sont
+  récupérées, restent dans le fichier `-wal` jusqu'à ce que SQLite recopie le journal dans la base de données, par
+  défaut dès qu'il contient environ 1 000 pages.
 - Collectez l'intégralité du dossier `WebCache` : Windows garde `WebCacheV01.dat` ouvert tant que l'utilisateur a
   une session ouverte, et ses modifications les plus récentes ne se trouvent que dans les journaux de transactions
   `V01*.log`, que Juntei rejoue en mémoire.

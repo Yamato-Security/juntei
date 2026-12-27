@@ -1,6 +1,6 @@
 # समर्थित साक्ष्य स्रोत { #supported-evidence }
 
-[**64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
+[**65 समूहों में 276 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
 
 | साक्ष्य स्रोत | Juntei command | सबसे अधिक उपयोगी | महत्वपूर्ण सीमा |
 |---|---|---|---|
@@ -22,6 +22,7 @@
 | वेब ब्राउज़र (Chromium- और Firefox-based) | `parse-sqlite browser` | देखे गए pages और वे कैसे खोले गए, download की गई files और वे कहाँ से आईं, cookies, web forms में टाइप किए गए values; हटाए गए visits, downloads और form entries recover किए जाते हैं | कोई visit redirect, frame या किसी अन्य program द्वारा खोला गया page हो सकता है; Chromium cookie values encrypted होती हैं; browser द्वारा शून्य से भर दिए जाने या checkpoint हो जाने पर deleted entries चली जाती हैं |
 | Windows टाइमलाइन (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | उपयोगकर्ता द्वारा खोले गए applications और files, applications कितनी देर उपयोग में रहे, copies और pastes और synchronize हुआ clipboard text, प्रति account; pending uploads और deleted activities recover की जाती हैं | कोई activity account के किसी अन्य device से synchronize हुई हो सकती है; खोली गई files के नाम केवल वे applications बताते हैं जो activities report करते हैं; records लगभग 30 दिनों बाद expire हो जाते हैं (copies और pastes के लिए 7) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mail, अपने senders, recipients, समयों और attachments सहित; contacts, calendar items और tasks; folders, छिपे हुए settings items और हर property जैसी stored है | Sender का address जाली हो सकता है; जो items अब किसी folder में नहीं हैं, वे recover नहीं किए जाते; offline address books, autocomplete और Outlook की अन्य files अभी नहीं पढ़ी जातीं |
+| Windows सूचनाएँ (`wpndatabase.db`) | `parse-sqlite notifications` | हर user के apps द्वारा भेजे गए toast, tile, badge और raw notifications, उनके arrival और expiry समयों और payload के text, launch argument, images और actions के साथ; notifications के लिए registered हर app, उसकी settings सहित; push channels; recover की गई deleted notifications | Notification दिखाता है कि Windows को वह मिला, यह नहीं कि user ने उसे देखा; Windows केवल वे notifications रखता है जो expire नहीं हुए, और हर app के केवल सबसे नए notifications; text वही है जो app ने लिखा; शुरुआती Windows 10 का `appdb.dat` नहीं पढ़ा जाता |
 | LNK शॉर्टकट | `parse-file lnk` | खोले गए targets, arguments, volumes, shares, स्रोत machine | Target चले बिना भी shortcut बनाया जा सकता है |
 | Jump Lists | `parse-file jump-lists` | Application द्वारा खोले गए items, pinning, उपयोग और अंतर्निहित LNK data | Application-विशिष्ट व्यवहार और retention |
 | PowerShell PSReadLine इतिहास | `parse-file powershell-history` | सहेजी गई कमांड लाइनें, उपयोगकर्ता, होस्ट और स्रोत पंक्ति संख्याएँ | प्रति-कमांड टाइमस्टैम्प नहीं; फ़ाइल संशोधन समय केवल मेटाडेटा है |
@@ -69,7 +70,7 @@
 | रजिस्ट्री में समूह नीति की स्थिति | `parse-registry group-policy` | कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय | रजिस्ट्री में संकेत होने पर भी फ़ाइल न मिलने का कारण अधूरा संग्रह या कैश अपडेट हो सकता है। स्क्रिप्ट चलने की पुष्टि के लिए उसी कंप्यूटर पर प्रोसेस बनने की घटनाएँ देखें। |
 | सिस्टम जानकारी | `parse-registry system-info` | Computer और domain नाम, Windows version और install तिथि, time zone, अंतिम shutdown, अंतिम उपयोगकर्ता, profiles, SIDs | Collection के समय का configuration; `InstallDate` feature upgrades के साथ बदलता है, और Windows 11 स्वयं को Windows 10 कहता है |
 
-## 64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
+## 65 समूहों में 276 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
 
 हर प्रविष्टि एक अलग फ़ाइल प्रकार, रजिस्ट्री आर्टिफ़ैक्ट या डेटाबेस रिकॉर्ड समूह है। BAM और DAM को अलग-अलग गिना जाता है। Windows Search के ESE और SQLite संस्करण एक ही समूह में हैं। प्रतियों, रोटेट किए गए लॉग, रिकवरी फ़ाइलों, डिस्क इमेज और डिटेक्शन नियमों को अलग से नहीं गिना जाता।
 

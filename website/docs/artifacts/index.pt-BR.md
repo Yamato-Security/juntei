@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**272 artefatos individuais em 64 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**276 artefatos individuais em 65 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -31,6 +31,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | O que o `certutil` ou o Windows baixou por URL, e o arquivo ainda está no cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de criação de processos, logs de proxy e DNS, `$MFT` e Diário USN |
 | O que um programa colocou na fila para download ou upload com o BITS, e o que é executado quando o trabalho termina? | [Trabalhos do BITS](bits.md) | Log de eventos BITS-Client, eventos de criação de processos, [Prefetch](prefetch.md), `$MFT` e Diário USN, logs de proxy |
 | Com quem um usuário trocou e-mails, e o que estava anexado? | [Outlook](outlook.md) | Logs de servidores e gateways de e-mail, `$MFT` e Diário USN, Defender, LNK e Jump Lists |
+| Quais aplicativos exibiram notificações, e o que diziam as mensagens, os alertas e os lembretes? | [Notificações do Windows](notifications.md) | Os dados dos próprios aplicativos, [SRUM](srum.md), [Outlook](outlook.md), [Navegadores web](browser.md) |
 | Quais solicitações web chegaram ao IIS ou foram rejeitadas pelo HTTP.sys? | [Logs W3C do IIS e HTTPERR](../commands/execution.md#parse-file-iis) | Logs de aplicativos web e eventos de criação de processos |
 | Quais solicitações chegaram a um servidor Apache, Nginx ou Tomcat, e alguma delas parecia um ataque? | [Logs de acesso web](web-access-logs.md) | Logs de aplicativos web, arquivos na raiz web (`$MFT` e Diário USN), eventos de criação de processos |
 | Quais clientes e contas usaram este servidor, e em quais dias? | [Registro de acesso do usuário (UAL)](ual.md) | Logs de eventos Security, logs de SMB e RDP, logs de firewall |

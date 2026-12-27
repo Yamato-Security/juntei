@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**64 分類、計 272 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**65 分類、計 276 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイスの履歴、リソース使用量の記録、セキュリティ製品に、互いに重なり合う痕跡を残します。Juntei はこれらのソースを解析しますが、それぞれのソースが何を意味するかは調査者が解釈する必要があります。
 
@@ -29,6 +29,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | `certutil` や Windows は URL から何をダウンロードしましたか。そのファイルはまだキャッシュに残っていますか? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)、プロセス作成イベント、プロキシと DNS のログ、`$MFT` と USN ジャーナル |
 | プログラムが BITS でダウンロードまたはアップロードのキューに入れたものは何ですか。ジョブが終了すると何が実行されますか? | [BITS ジョブ](bits.md) | BITS-Client のイベント ログ、プロセス作成イベント、[Prefetch](prefetch.md)、`$MFT` と USN ジャーナル、プロキシのログ |
 | ユーザーは誰と電子メールをやり取りし、何が添付されていましたか? | [Outlook](outlook.md) | メール サーバーとゲートウェイのログ、`$MFT` と USN ジャーナル、Defender、LNK と Jump Lists |
+| どのアプリが通知を表示し、メッセージ、アラート、リマインダーには何が書かれていましたか? | [Windows の通知](notifications.md) | アプリ自体のデータ、[SRUM](srum.md)、[Outlook](outlook.md)、[Web ブラウザ](browser.md) |
 | IIS に届いた Web リクエストと、HTTP.sys に拒否された Web リクエストはどれですか? | [IIS W3C ログと HTTPERR ログ](../commands/execution.md#parse-file-iis) | Web アプリケーションのログとプロセス作成イベント |
 | Apache、Nginx、Tomcat のサーバーにどのリクエストが届きましたか。攻撃のように見えるものはありましたか? | [Web アクセスログ](web-access-logs.md) | Web アプリケーションのログ、Web ルートにあるファイル (`$MFT` と USN ジャーナル)、プロセス作成イベント |
 | このサーバーを利用したのはどのクライアントとアカウントで、それはどの日ですか? | [ユーザーアクセスログ (UAL)](ual.md) | セキュリティ イベント ログ、SMB と RDP のログ、ファイアウォール ログ |

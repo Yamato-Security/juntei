@@ -50,6 +50,7 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 - **Plaso**、**Chainsaw**、**Velociraptor** は、複数のアーティファクトについて、パーサーの比較、テスト証拠、収集を前提とした参照動作を提供しました。
 - Obsidian Forensics の **Hindsight** と Velocidex の **SQLiteHunter** の定義は、ブラウザーの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴の参考資料となりました。
 - **Plaso** の `windows_timeline` パーサー、Velocidex の **SQLiteHunter** の ActivitiesCache 定義、**dissect.target** の activitiescache プラグインは Windows タイムラインのデータベースの参考資料となりました。Plaso と dissect.database は、独立した読み取り結果として照合に使用しています。DFIR Artifact Museum は公開テスト データベースを提供しています。
+- **Plaso** の `windows_push_notification` パーサーと、Velocidex の **SQLiteHunter** の通知サービス定義、そして **Velociraptor** 向けの Zane Gittins の `Windows.Forensics.NotificationsDatabase` アーティファクトは、トースト、タイル、バッジのスキーマに関する Microsoft のドキュメントとともに、Windows の通知データベースの参考資料となりました。Plaso のテスト データベースは Juntei のテストに含まれています。
 - Fox-IT の **dissect.database** は `ntds.dit` の Active Directory アカウントの独立した読み取り結果となり、Fortra の **impacket** の ESE リーダーは `link_table` の 2 つ目の読み取り結果となりました。dissect.database のテストは、GOAD ラボのドメイン コントローラーと AD LDS のデータベースを提供しています。
 - Fox-IT の **dissect.database** の `certlog` ツールとそのテストに含まれる William Billaud の公開 CA データベース、Microsoft の [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/)、**Velociraptor** と **artemis** の CA データベースのリーダーは、AD CS の証明機関データベースの参考資料となりました。dissect.database と Python の **cryptography** パッケージは、独立した読み取り結果として照合に使用しています。SpecterOps の調査 *Certified Pre-Owned* は、ID の注記が探す証明書テンプレートの悪用について解説しています。
 - AbdulRhman Alfaifi の **CryptnetURLCacheParser** と、`wincrypt.h` の URL キャッシュ構造体に関する Microsoft の文書は、CryptnetUrlCache の参考資料となりました。

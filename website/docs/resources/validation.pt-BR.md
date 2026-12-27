@@ -237,6 +237,33 @@ Todo estado confirmado dos arquivos `-wal` dos bancos de dados do museu (57 e 14
 que os logs guardam são estados anteriores de atividades que ainda estão na tabela. No banco de dados sintético, a
 atividade excluída e a operação enviada são as duas linhas que o Juntei recupera.
 
+## Notificações do Windows { #windows-notifications }
+
+O `parse-sqlite notifications` lê o `wpndatabase.db` com o leitor SQLite do
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), aplicando o arquivo `-wal`. Ele foi
+comparado no banco de dados público do Windows 10 do Plaso e em bancos de dados criados para os testes: dois que
+reproduzem o que o Windows 11 build 26300 armazenou em uma VM de laboratório para toasts fictícios disparados pelo
+PowerShell com três IDs de aplicativo (um com todas as alterações ainda no arquivo `-wal`, outro após a condensação,
+remoções e um checkpoint), e bancos de dados sintéticos com todos os tipos de notificação, valores incomuns e cargas
+úteis danificadas.
+
+- Um script Python que não compartilha código com o Juntei leu uma cópia de cada banco de dados com a biblioteca
+  `sqlite3` do Python, converteu os horários por conta própria e leu as cargas úteis com o ElementTree: todos os
+  1.566 valores dos 122 registros ativos coincidiram, exceto um, uma entidade definida pela declaração de tipo de
+  documento de uma carga útil sintética, que o ElementTree expande e o Juntei mantém como escrita. Em quatro cópias
+  do próprio banco de dados da VM de laboratório, com notificações reais de outros aplicativos (não publicadas), de
+  263 a 274 registros e até 2.724 valores em cada uma coincidiram.
+- Todo estado confirmado de cada arquivo `-wal` foi lido com o `sqlite3`: cada notificação excluída que o Juntei
+  recupera sem problemas é uma linha de um estado anterior, com o mesmo ID, tipo, ordem, tag, horário de chegada e
+  carga útil (2 de 2 e 33 de 34 nas duas reproduções, 77 de 79 em uma cópia da VM). As demais são formas que cabem
+  em uma linha mas não contêm um horário válido, e isso é indicado em `Problems`.
+- Os valores de teste do Plaso para o seu banco de dados (o primeiro manipulador e o primeiro toast, com seus
+  horários) são iguais.
+- Na VM de laboratório, o horário de chegada de cada toast ficou entre os horários que o script registrou antes e
+  depois de dispará-lo, a expiração foi a que o script definiu (ou, sem ela, três dias depois), o horário de
+  inicialização coincidiu com o informado pelo WMI e o horário de criação de um manipulador coincidiu com o primeiro
+  toast do aplicativo.
+
 ## Internet Explorer e Edge legado (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 O `parse-ese webcache` lê o `WebCacheV01.dat` com o

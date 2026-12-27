@@ -237,6 +237,35 @@ aucune activité n'y a été supprimée, et Juntei n'en récupère aucune. Les a
 journaux conservent sont des états antérieurs d'activités toujours présentes dans la table. Dans la base de
 données synthétique, l'activité supprimée et l'opération envoyée sont les deux lignes que Juntei récupère.
 
+## Notifications Windows { #windows-notifications }
+
+`parse-sqlite notifications` lit `wpndatabase.db` avec le lecteur SQLite de
+[ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser), en appliquant le fichier `-wal`. Il a
+été comparé sur la base de données publique de Windows 10 de Plaso et sur des bases créées pour les tests : deux
+qui rejouent ce que Windows 11 build 26300 a stocké sur une VM de laboratoire pour des toasts fictifs déclenchés
+depuis PowerShell sous trois identifiants d'application (l'une avec toutes les modifications encore dans le fichier
+`-wal`, l'autre après condensation, suppressions et un point de contrôle), et des bases synthétiques contenant tous
+les types de notifications, des valeurs inhabituelles et des charges utiles endommagées.
+
+- Un script Python qui ne partage aucun code avec Juntei a lu une copie de chaque base de données avec la
+  bibliothèque `sqlite3` de Python, a converti lui-même les dates et a lu les charges utiles avec ElementTree : les
+  1 566 valeurs des 122 enregistrements actuels correspondaient toutes sauf une, une entité définie par la
+  déclaration de type de document d'une charge utile synthétique, qu'ElementTree développe et que Juntei conserve
+  telle qu'elle est écrite. Sur quatre copies de la propre base de données de la VM de laboratoire, avec de vraies
+  notifications d'autres applications (non publiées), de 263 à 274 enregistrements et jusqu'à 2 724 valeurs
+  correspondaient pour chaque copie.
+- Chaque état validé de chaque fichier `-wal` a été lu avec `sqlite3` : chaque notification supprimée que Juntei
+  récupère sans problème est une ligne d'un état antérieur, avec les mêmes identifiant, type, ordre, tag, heure
+  d'arrivée et charge utile (2 sur 2 et 33 sur 34 dans les deux rejeux, 77 sur 79 dans une copie provenant de la
+  VM). Les autres sont des structures qui ont la forme d'une ligne mais ne contiennent aucune date valide, et le
+  signalent dans `Problems`.
+- Les valeurs de test de Plaso pour sa base de données (le premier gestionnaire et le premier toast, avec leurs
+  dates) sont identiques.
+- Sur la VM de laboratoire, l'heure d'arrivée de chaque toast se situait entre les heures que le script avait
+  journalisées avant et après son déclenchement, l'expiration était celle que le script avait définie (sinon trois
+  jours plus tard), l'heure de démarrage correspondait à celle signalée par WMI et la date de création d'un
+  gestionnaire correspondait au premier toast de l'application.
+
 ## Internet Explorer et l'ancien Edge (WebCache) { #internet-explorer-and-legacy-edge-webcache }
 
 `parse-ese webcache` lit `WebCacheV01.dat` avec
