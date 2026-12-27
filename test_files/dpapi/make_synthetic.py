@@ -14,8 +14,8 @@
 
 """Write the synthetic DPAPI fixtures of parse-dpapi: made-up accounts, passwords, master keys,
 CREDHIST, credentials, a vault, machine keys, SYSTEM and SECURITY hives holding a made-up
-DPAPI_SYSTEM, Wi-Fi profiles, Chromium Local State files, a domain backup key (.pvk) and damaged
-copies. Every value comes from a seeded random generator, so the output is the same on every run
+DPAPI_SYSTEM, Wi-Fi profiles, Chromium Local State files, a domain backup key (.pvk), damaged
+copies and a second computer whose profile has the same name. Every value comes from a seeded random generator, so the output is the same on every run
 (with the pycryptodome version the README names).
 
 Usage: python3 make_synthetic.py <OUTPUT_DIR>
@@ -53,6 +53,10 @@ PASSWORD_OLD = "Sample-Pass-2025!"
 PASSWORD = "Sample-Pass-2026!"
 DOMAIN_PASSWORD = "Domain-Pass-2026!"
 LEGACY_PASSWORD = "Legacy-Pass-2026!"
+# a second computer with its own "sample" profile
+SAMPLE_B_SID = "S-1-5-21-1000000011-2000000012-3000000013-1001"
+PASSWORD_B_OLD = "Vista-Pass-2008!"
+PASSWORD_B = "Sample-B-Pass-2026!"
 
 CALG_3DES = 0x6603
 CALG_AES_256 = 0x6610
@@ -197,6 +201,29 @@ def credhist_entry(newer_prekey, sid, sha, nt, guid, rounds=4000):
     entry = (
         struct.pack("<IIII", 1, CALG_SHA_512, rounds, len(sid_raw))
         + struct.pack("<III", CALG_AES_256, 20, 20)
+        + salt
+        + sid_raw
+        + data
+        + struct.pack("<I", 1)
+        + guid_le(guid)
+    )
+    return entry + struct.pack("<I", len(entry) + 4)
+
+
+def credhist_entry_alg(newer_prekey, sid, sha, nt, guid, hash_alg, cipher_alg, rounds=4000):
+    """An entry with other algorithms: the hashes are padded to the cipher's block, 8 bytes for
+    3DES as Windows Vista writes them."""
+    hash_fn = HASHES[hash_alg]
+    key_len, block = CIPHERS[cipher_alg]
+    salt = rnd(16)
+    clear = sha + nt + b"\0" * 4
+    clear += b"\0" * ((-len(clear)) % block)
+    derived = pbkdf2_ms(hash_fn, newer_prekey, salt, rounds, key_len + block)
+    data = cipher(cipher_alg, derived[:key_len], derived[key_len:]).encrypt(clear)
+    sid_raw = sid_bytes(sid)
+    entry = (
+        struct.pack("<IIII", 1, hash_alg, rounds, len(sid_raw))
+        + struct.pack("<III", cipher_alg, 20, 20)
         + salt
         + sid_raw
         + data
@@ -728,6 +755,38 @@ def main(out):
     put(dwifi + "{0D000000-0000-4000-8000-000000000001}.xml", wifi_profile("Cut-WiFi", "WPA2PSK", "AES", "passPhrase", True, wifi_blob.hex().upper())[:300])
     put(dwifi + "{0D000000-0000-4000-8000-000000000002}.xml", wifi_profile("Bad-Hex-WiFi", "WPA2PSK", "AES", "passPhrase", True, "XYZ"))
 
+    # --- a second computer, B: another "sample" profile with its own SID, a Windows Vista style
+    # CREDHIST entry (SHA-1 and 3DES, padded to 8 bytes) and secrets whose encoding matters ----
+    profile_b = "B/Users/sample/"
+    protect_b = profile_b + "AppData/Roaming/Microsoft/Protect/"
+    sha_b_old, nt_b_old = sha1(utf16(PASSWORD_B_OLD)), nt_hash(PASSWORD_B_OLD)
+    sha_b = sha1(utf16(PASSWORD_B))
+    credhist_b = [new_guid(), new_guid()]
+    put(protect_b + "CREDHIST", credhist_file(credhist_b[0], [credhist_entry_alg(user_key(sha_b, SAMPLE_B_SID), SAMPLE_B_SID, sha_b_old, nt_b_old, credhist_b[1], CALG_SHA1, CALG_3DES)]))
+    folder_b = protect_b + SAMPLE_B_SID + "/"
+    current_b_guid, old_b_guid = new_guid(), new_guid()
+    current_b_mk, old_b_mk = rnd(64), rnd(64)
+    put(folder_b + current_b_guid, master_key_file(current_b_guid, 5, key_section(user_key(sha_b, SAMPLE_B_SID), current_b_mk), filler_section(), credhist_b[1]))
+    # still under the Windows Vista password: only the CREDHIST entry opens it
+    put(folder_b + old_b_guid, master_key_file(old_b_guid, 5, key_section(user_key(sha_b_old, SAMPLE_B_SID), old_b_mk, CALG_HMAC, CALG_3DES, 4000), filler_section(), credhist_b[0]))
+    put(folder_b + "Preferred", preferred(current_b_guid, FILETIME_2026 + 90 * 864_000_000_000))
+
+    def cred_b(mk, mk_guid, plain, **algorithms):
+        put(profile_b + local + rnd(16).hex().upper(), credential_file(blob(mk, mk_guid, plain, "Local Credential Data\r\n", flags=0x20000000, **algorithms)))
+
+    # Domain passwords are UTF-16LE; these two are valid UTF-8 as well ("B0D0F0H0J0" and "qgq\\").
+    cred_b(current_b_mk, current_b_guid, credential_plain(2, 2, FILETIME_2026 + 300, "Domain:target=nas.example.test", "EXAMPLE\\sample", utf16("あいうえお")))
+    cred_b(current_b_mk, current_b_guid, credential_plain(4, 2, FILETIME_2026 + 310, "Domain:target=TERMSRV/rdp-b.example.test", "EXAMPLE\\sample", utf16("東山")))
+    # a generic credential in UTF-8 that also reads as UTF-16LE text, as a Git credential helper writes
+    cred_b(current_b_mk, current_b_guid, credential_plain(1, 2, FILETIME_2026 + 320, "git:https://git.example.test", "sample", b"gho-Token-B-2026"))
+    # a Windows Vista style blob (3DES and SHA-1) under the old master key
+    cred_b(old_b_mk, old_b_guid, credential_plain(1, 2, FILETIME_2026 + 330, "LegacyGeneric:target=sample/vista", "sample-vista", utf16("Vista-Secret-8")), cipher_alg=CALG_3DES, hash_alg=CALG_SHA1)
+    vault_b = profile_b + "AppData/Local/Microsoft/Vault/" + vault_guid + "/"
+    key1_b, key2_b = rnd(16), rnd(32)
+    put(vault_b + "Policy.vpol", vault_policy(vault_guid, "Web Credentials", blob(current_b_mk, current_b_guid, vault_keys(key1_b, key2_b))))
+    put(vault_b + web_schema + ".vsch", vault_schema(web_schema, "Windows Web Password Credential"))
+    put(vault_b + rnd(20).hex().upper() + ".vcrd", vault_credential(web_schema, FILETIME_2026 + 340, key1_b, key2_b, "https://intranet.example.test/", "sample@example.test", utf16("東山\0")))
+
     for relative, data in sorted(files.items()):
         write(out, relative, data)
     with open(os.path.join(out, "keys.json"), "w") as f:
@@ -736,6 +795,7 @@ def main(out):
                 "sample": {"sid": SAMPLE_SID, "passwords_oldest_first": [PASSWORD_OLDEST, PASSWORD_OLD, PASSWORD]},
                 "domainuser": {"sid": DOMAIN_SID, "password": DOMAIN_PASSWORD, "nt_hash": nt_hash(DOMAIN_PASSWORD).hex()},
                 "legacyuser": {"sid": LEGACY_SID, "password": LEGACY_PASSWORD, "nt_hash": nt_hash(LEGACY_PASSWORD).hex()},
+                "sample_b": {"sid": SAMPLE_B_SID, "passwords_oldest_first": [PASSWORD_B_OLD, PASSWORD_B]},
                 "dpapi_system": secrets["DPAPI_SYSTEM"],
                 "dpapi_system_old": dpapi_old[4:].hex(),
                 "domain_backup_key_guid": backup_guid,
@@ -748,8 +808,11 @@ def main(out):
                     machine_guid: machine_mk.hex(),
                     old_machine_guid: old_machine_mk.hex(),
                     system_user_guid: system_user_mk.hex(),
+                    current_b_guid: current_b_mk.hex(),
+                    old_b_guid: old_b_mk.hex(),
                 },
                 "vault_keys": [key1.hex(), key2.hex()],
+                "vault_keys_b": [key1_b.hex(), key2_b.hex()],
             },
             f,
             indent=2,

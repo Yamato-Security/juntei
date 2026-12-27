@@ -169,6 +169,8 @@ struct Owner {
     sid: Option<String>,
     user_basis: Option<&'static str>,
     sid_basis: Option<&'static str>,
+    /// The profile folder holding the file (see [`profile_of`]).
+    profile: Option<String>,
 }
 
 impl Owner {
@@ -198,6 +200,72 @@ impl Owner {
             self.user_basis = Some(basis);
         }
     }
+
+    /// Take the owner of the master key a blob needs: its SID wins over one found from the
+    /// profile folder, and its name too when the SIDs differ.
+    fn set_master_key_owner(&mut self, sid: Option<&str>, user: Option<&str>) {
+        if let Some(sid) = sid
+            && let Some(old) = &self.sid
+            && !old.eq_ignore_ascii_case(sid)
+        {
+            self.sid = Some(sid.to_owned());
+            self.sid_basis = Some(MASTER_KEY);
+            if let Some(user) = user {
+                self.user = Some(user.to_owned());
+                self.user_basis = Some(MASTER_KEY);
+            }
+            return;
+        }
+        self.set_sid(sid.map(str::to_owned), MASTER_KEY);
+        self.set_user(user.map(str::to_owned), MASTER_KEY);
+    }
+}
+
+/// The profile folder holding `path` (the path up to `Users\<name>`), lowercase: it pairs a
+/// profile's files with its `Protect\<SID>` folder. The whole path is kept, so that two
+/// computers' profiles with the same name stay apart.
+fn profile_of(path: &Path) -> Option<String> {
+    let lower = lower_parts(path);
+    let i = lower.iter().rposition(|p| p == "users")?;
+    (i + 2 < lower.len()).then(|| lower[..i + 2].join("/"))
+}
+
+/// Whether the master key at `path` is one `DPAPI_SYSTEM` protects: one given with `-f` (no
+/// `root`) whose SID is unknown or a service's, or one in SYSTEM's `Protect` folder
+/// (`Windows\System32\Microsoft\Protect\S-1-5-18` and its `User` folder) or a LOCAL SERVICE or
+/// NETWORK SERVICE profile's, outside any profile folder of the collection under `root`. Users
+/// can't write there, but can make such folders in their own profiles.
+fn is_system_key(path: &Path, root: Option<&Path>, sid: Option<&str>) -> bool {
+    let Some(root) = root else {
+        return sid.is_none_or(keys::is_service_sid);
+    };
+    let relative = lower_parts(path.strip_prefix(root).unwrap_or(path));
+    if relative.iter().any(|p| p == "users") {
+        return false;
+    }
+    let lower = lower_parts(path);
+    let n = lower.len();
+    let ends_with = |folders: &[&str]| {
+        n > folders.len() && lower[n - 1 - folders.len()..n - 1].iter().eq(folders)
+    };
+    let system = ["windows", "system32", "microsoft", "protect", "s-1-5-18"];
+    let service = |name, sid| {
+        let folders = [
+            "windows",
+            "serviceprofiles",
+            name,
+            "appdata",
+            "roaming",
+            "microsoft",
+            "protect",
+            sid,
+        ];
+        ends_with(&folders)
+    };
+    ends_with(&system)
+        || ends_with(&[&system[..], &["user"]].concat())
+        || service("localservice", "s-1-5-19")
+        || service("networkservice", "s-1-5-20")
 }
 
 const SYSTEM_PROFILE: &str = "System profile";
@@ -245,6 +313,7 @@ fn owner_of(path: &Path) -> Owner {
         && i + 2 < lower.len()
     {
         owner.set_user(Some(orig[i + 1].clone()), PROFILE_FOLDER);
+        owner.profile = profile_of(path);
     }
     if let Some(i) = lower.iter().rposition(|p| p == "protect")
         && let Some(sid) = orig.get(i + 1).filter(|s| crate::registry::valid_sid(s))
@@ -300,11 +369,28 @@ const CSV_HEADER: [&str; 40] = [
     "Problems",
 ];
 
-/// A decrypted secret: shown only with `--reveal`. Keys are always shown in hexadecimal.
+/// A decrypted secret: shown only with `--reveal`.
 struct Secret {
     bytes: Vec<u8>,
-    text: bool,
+    kind: SecretKind,
 }
+
+/// How a secret's bytes are shown.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum SecretKind {
+    /// Keys and hashes: always hexadecimal.
+    Binary,
+    /// UTF-16LE by definition (domain passwords, vault passwords), else hexadecimal.
+    Utf16,
+    /// UTF-8 by definition (Wi-Fi keys), else hexadecimal.
+    Utf8,
+    /// Either (generic credentials): UTF-8 when that is text, else UTF-16LE, else hexadecimal.
+    Either,
+}
+
+/// The note added to `Problems`, with `--reveal`, when a secret shown as UTF-8 is text in
+/// UTF-16LE as well.
+const ALSO_UTF16: &str = "the secret also reads as UTF-16LE text; it is shown as UTF-8";
 
 /// One record.
 #[derive(Default)]
@@ -372,8 +458,8 @@ impl Row {
     fn blob(&mut self, result: &keys::BlobResult) {
         self.master_key_guid.clone_from(&result.guid);
         self.description.clone_from(&result.description);
-        self.owner.set_sid(result.sid.clone(), MASTER_KEY);
-        self.owner.set_user(result.user.clone(), MASTER_KEY);
+        self.owner
+            .set_master_key_owner(result.sid.as_deref(), result.user.as_deref());
         self.problems.extend(result.problems.iter().cloned());
         match &result.outcome {
             Ok((_, source)) => self.opened(source.label()),
@@ -381,32 +467,26 @@ impl Row {
         }
     }
 
-    /// The secret's text and format when revealed: text when it is UTF-8 or UTF-16LE without
-    /// control characters, else hexadecimal.
-    fn shown_secret(&self) -> (String, &'static str) {
-        let Some(secret) = &self.secret else {
-            return (String::new(), "");
-        };
-        if secret.bytes.is_empty() {
-            return (String::new(), "");
+    /// The secret's text and format when revealed (see [`shown_secret`]), and a note when the
+    /// other reading is text too.
+    fn shown_secret(&self) -> (String, &'static str, Option<&'static str>) {
+        match &self.secret {
+            Some(secret) if !secret.bytes.is_empty() => shown_secret(&secret.bytes, secret.kind),
+            _ => (String::new(), "", None),
         }
-        if secret.text
-            && let Some((text, format)) = secret_text(&secret.bytes)
-        {
-            return (text, format);
-        }
-        (hex_lower(&secret.bytes), "Hex")
     }
 
     fn values(&self, reveal: bool) -> Vec<(&'static str, Json)> {
         let text = |s: &str| {
             if s.is_empty() { Json::Null } else { json!(s) }
         };
-        let (secret, format) = if reveal {
+        let (secret, format, note) = if reveal {
             self.shown_secret()
         } else {
-            (String::new(), "")
+            (String::new(), "", None)
         };
+        let mut problems = self.problems.clone();
+        problems.extend(note.map(str::to_owned));
         vec![
             ("RecordType", json!(self.record_type)),
             (
@@ -456,43 +536,74 @@ impl Row {
             ),
             ("SecretFormat", text(format)),
             ("SourceFile", json!(self.source_file)),
-            ("Problems", json!(self.problems)),
+            ("Problems", json!(problems)),
         ]
     }
 }
 
-/// `bytes` as text: UTF-8, else UTF-16LE, without the NULs that end it and without control
-/// characters.
-fn secret_text(bytes: &[u8]) -> Option<(String, &'static str)> {
-    let printable = |s: &str| {
-        !s.is_empty()
-            && !s
-                .chars()
-                .any(|c| c.is_control() || matches!(c, '\u{fffd}' | '\u{fffe}' | '\u{ffff}'))
-    };
+/// How a Credential Manager secret is shown: domain passwords (`CRED_TYPE_DOMAIN_PASSWORD` and
+/// `CRED_TYPE_DOMAIN_VISIBLE_PASSWORD`) are UTF-16LE by definition; other types hold what the
+/// program that saved them wrote, UTF-16LE (`cmdkey`, the credential dialog) or UTF-8.
+fn credential_secret_kind(kind: u32) -> SecretKind {
+    match kind {
+        2 | 4 => SecretKind::Utf16,
+        _ => SecretKind::Either,
+    }
+}
+
+/// Whether `s` is shown as text: not empty, and without control or replacement characters.
+fn printable(s: &str) -> bool {
+    !s.is_empty()
+        && !s
+            .chars()
+            .any(|c| c.is_control() || matches!(c, '\u{fffd}' | '\u{fffe}' | '\u{ffff}'))
+}
+
+/// `bytes` as UTF-8 text, without the NULs that end it.
+fn utf8_text(bytes: &[u8]) -> Option<String> {
     let trimmed = &bytes[..bytes.iter().rposition(|&b| b != 0).map_or(0, |i| i + 1)];
-    if let Ok(s) = std::str::from_utf8(trimmed)
-        && printable(s)
-    {
-        return Some((s.to_owned(), "UTF-8"));
+    std::str::from_utf8(trimmed)
+        .ok()
+        .filter(|s| printable(s))
+        .map(str::to_owned)
+}
+
+/// `bytes` as UTF-16LE text, without the NULs that end it.
+fn utf16_text(bytes: &[u8]) -> Option<String> {
+    if !bytes.len().is_multiple_of(2) {
+        return None;
     }
-    if bytes.len().is_multiple_of(2) {
-        let mut units: Vec<u16> = bytes
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .map(|c| u16::from_le_bytes(*c))
-            .collect();
-        while units.last() == Some(&0) {
-            units.pop();
-        }
-        if let Ok(s) = String::from_utf16(&units)
-            && printable(&s)
-        {
-            return Some((s, "UTF-16LE"));
-        }
+    let mut units: Vec<u16> = bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| u16::from_le_bytes(*c))
+        .collect();
+    while units.last() == Some(&0) {
+        units.pop();
     }
-    None
+    String::from_utf16(&units).ok().filter(|s| printable(s))
+}
+
+/// A secret as shown with `--reveal`: its text or hexadecimal digits, its format, and a note
+/// when a secret of either encoding reads as text both ways. An ASCII string of even length is
+/// valid UTF-16LE, and a UTF-16LE string without any ASCII character can be valid UTF-8
+/// (あいうえお is `B0D0F0H0J0`): the bytes can't tell which was written. UTF-8 is shown, as the
+/// first case (tokens that programs such as Git credential helpers store) is the common one, and
+/// the note says the other reading is possible.
+fn shown_secret(bytes: &[u8], kind: SecretKind) -> (String, &'static str, Option<&'static str>) {
+    let hex = || (hex_lower(bytes), "Hex", None);
+    match kind {
+        SecretKind::Binary => hex(),
+        SecretKind::Utf16 => utf16_text(bytes).map_or_else(hex, |t| (t, "UTF-16LE", None)),
+        SecretKind::Utf8 => utf8_text(bytes).map_or_else(hex, |t| (t, "UTF-8", None)),
+        SecretKind::Either => match (utf8_text(bytes), utf16_text(bytes)) {
+            (Some(t), Some(_)) => (t, "UTF-8", Some(ALSO_UTF16)),
+            (Some(t), None) => (t, "UTF-8", None),
+            (None, Some(t)) => (t, "UTF-16LE", None),
+            (None, None) => hex(),
+        },
+    }
 }
 
 fn csv_cell(value: &Json) -> String {
@@ -671,26 +782,81 @@ struct Reader<'a> {
     vaults: RefCell<HashMap<PathBuf, std::rc::Rc<VaultKeys>>>,
     /// `Preferred` files by folder.
     preferred: HashMap<PathBuf, Result<(String, u64), String>>,
-    /// Account names and SIDs paired by the master key folders in profiles.
-    sid_of_user: HashMap<String, String>,
-    user_of_sid: HashMap<String, String>,
+    /// The SID of each profile folder's master keys, `None` when it has keys for more than one
+    /// SID, and the profile folder name of each SID, `None` when there is more than one.
+    sid_of_profile: HashMap<String, Option<String>>,
+    user_of_sid: HashMap<String, Option<String>>,
+    /// The master key and CREDHIST records by path, and the master keys by folder and GUID.
+    master_key_at: HashMap<PathBuf, usize>,
+    credhist_at: HashMap<PathBuf, usize>,
+    in_folder: HashSet<(PathBuf, String)>,
 }
 
-impl Reader<'_> {
-    /// Fill in an owner's SID or name from the other.
+impl<'a> Reader<'a> {
+    fn new(ring: &'a Ring, preferred: HashMap<PathBuf, Result<(String, u64), String>>) -> Self {
+        let mut sid_of_profile: HashMap<String, Option<String>> = HashMap::new();
+        let mut user_of_sid: HashMap<String, Option<String>> = HashMap::new();
+        let mut master_key_at = HashMap::new();
+        let mut in_folder = HashSet::new();
+        for (i, rec) in ring.master_keys.iter().enumerate() {
+            master_key_at.entry(rec.path.clone()).or_insert(i);
+            if let Some(folder) = rec.path.parent() {
+                in_folder.insert((folder.to_path_buf(), rec.guid.clone()));
+            }
+            let Some(sid) = rec.sid.as_ref().filter(|s| !keys::is_service_sid(s)) else {
+                continue;
+            };
+            if let Some(profile) = profile_of(&rec.path) {
+                sid_of_profile
+                    .entry(profile)
+                    .and_modify(|s| {
+                        if s.as_ref() != Some(sid) {
+                            *s = None;
+                        }
+                    })
+                    .or_insert_with(|| Some(sid.clone()));
+            }
+            if let Some(user) = &rec.user {
+                user_of_sid
+                    .entry(sid.clone())
+                    .and_modify(|u| {
+                        if !u.as_ref().is_some_and(|u| u.eq_ignore_ascii_case(user)) {
+                            *u = None;
+                        }
+                    })
+                    .or_insert_with(|| Some(user.clone()));
+            }
+        }
+        let mut credhist_at = HashMap::new();
+        for (i, rec) in ring.credhists.iter().enumerate() {
+            credhist_at.entry(rec.path.clone()).or_insert(i);
+        }
+        Reader {
+            ring,
+            vaults: RefCell::new(HashMap::new()),
+            preferred,
+            sid_of_profile,
+            user_of_sid,
+            master_key_at,
+            credhist_at,
+            in_folder,
+        }
+    }
+
+    /// Fill in an owner's SID from its profile folder's master keys, and its name from its SID.
     fn complete(&self, owner: &mut Owner) {
         if owner.sid.is_none()
-            && let Some(user) = &owner.user
+            && let Some(profile) = &owner.profile
         {
             owner.set_sid(
-                self.sid_of_user.get(&user.to_ascii_lowercase()).cloned(),
+                self.sid_of_profile.get(profile).cloned().flatten(),
                 PROTECT_FOLDER,
             );
         }
         if owner.user.is_none()
             && let Some(sid) = &owner.sid
         {
-            owner.set_user(self.user_of_sid.get(sid).cloned(), PROFILE_FOLDER);
+            owner.set_user(self.user_of_sid.get(sid).cloned().flatten(), PROFILE_FOLDER);
         }
     }
 
@@ -765,12 +931,10 @@ impl Reader<'_> {
     }
 
     fn master_key_rows(&self, input: &Input, owner: Owner) -> Vec<Row> {
-        self.ring
-            .master_keys
-            .iter()
-            .filter(|r| r.path == input.path)
-            .take(1)
-            .map(|rec| self.master_key_row(rec, &input.shown, owner.clone()))
+        self.master_key_at
+            .get(&input.path)
+            .map(|&i| self.master_key_row(&self.ring.master_keys[i], &input.shown, owner))
+            .into_iter()
             .collect()
     }
 
@@ -822,7 +986,7 @@ impl Reader<'_> {
             row.opened(source.label());
             row.secret = Some(Secret {
                 bytes: key.clone(),
-                text: false,
+                kind: SecretKind::Binary,
             });
         } else if given.iter().any(|k| k.source == KeySource::GivenKey) {
             // A key given with --master-key: the items it opens confirm it. It came from the
@@ -831,10 +995,9 @@ impl Reader<'_> {
         } else {
             row.failed(rec.reason());
             if rec.too_many_rounds {
-                row.problems.push(format!(
-                    "not tried: more than {} PBKDF2 rounds",
-                    fmt_num(keys::MAX_ROUNDS as usize)
-                ));
+                row.problems.push(too_many_rounds());
+            } else if rec.over_budget {
+                row.problems.push(over_budget());
             }
             if rec.sid.is_none() && rec.reason() == Reason::NoKey {
                 row.problems.push(
@@ -853,10 +1016,9 @@ impl Reader<'_> {
         let mut row = Row::new("MasterKey", &input.shown, owner);
         match self.preferred.get(folder) {
             Some(Ok((guid, expiry))) => {
-                let present =
-                    self.ring.master_keys.iter().any(|r| {
-                        r.path.parent() == Some(folder) && r.guid.eq_ignore_ascii_case(guid)
-                    });
+                let present = self
+                    .in_folder
+                    .contains(&(folder.to_path_buf(), guid.to_ascii_lowercase()));
                 if present {
                     return Vec::new();
                 }
@@ -877,10 +1039,10 @@ impl Reader<'_> {
     }
 
     fn credhist_rows(&self, input: &Input, owner: Owner) -> Vec<Row> {
-        let Some(rec) = self.ring.credhists.iter().find(|r| r.path == input.path) else {
+        let Some(&i) = self.credhist_at.get(&input.path) else {
             return Vec::new();
         };
-        credhist_rows(rec, &input.shown, owner)
+        credhist_rows(&self.ring.credhists[i], &input.shown, owner)
     }
 
     fn credential_row(&self, input: &Input, owner: Owner, data: &[u8]) -> Row {
@@ -899,6 +1061,7 @@ impl Reader<'_> {
         if let Ok((clear, _)) = &result.outcome {
             match formats::parse_credential(clear) {
                 Ok(cred) => {
+                    let kind = cred.kind;
                     row.credential_type = formats::credential_type(cred.kind);
                     row.flags = format!("0x{:08x}", cred.flags);
                     row.persist = formats::credential_persist(cred.persist);
@@ -911,7 +1074,7 @@ impl Reader<'_> {
                     row.problems.extend(cred.problems);
                     row.secret = Some(Secret {
                         bytes: cred.secret,
-                        text: true,
+                        kind: credential_secret_kind(kind),
                     });
                 }
                 Err(e) => {
@@ -939,7 +1102,7 @@ impl Reader<'_> {
                 row.blob(result);
                 row.secret = Some(Secret {
                     bytes: [key1.as_slice(), key2.as_slice()].concat(),
-                    text: false,
+                    kind: SecretKind::Binary,
                 });
             }
             VaultKeys::Closed {
@@ -1022,7 +1185,7 @@ impl Reader<'_> {
                             3 => {
                                 row.secret = Some(Secret {
                                     bytes: value,
-                                    text: true,
+                                    kind: SecretKind::Utf16,
                                 });
                             }
                             _ => {}
@@ -1032,7 +1195,7 @@ impl Reader<'_> {
                 None => {
                     row.secret = Some(Secret {
                         bytes: clear,
-                        text: true,
+                        kind: SecretKind::Either,
                     });
                 }
             }
@@ -1069,7 +1232,7 @@ impl Reader<'_> {
                 row.opened("Unprotected");
                 row.secret = Some(Secret {
                     bytes: key.into_bytes(),
-                    text: true,
+                    kind: SecretKind::Utf8,
                 });
             }
             (_, Some(hex)) => match lsa::decode_hex(&hex) {
@@ -1079,7 +1242,7 @@ impl Reader<'_> {
                     if let Ok((clear, _)) = result.outcome {
                         row.secret = Some(Secret {
                             bytes: clear,
-                            text: true,
+                            kind: SecretKind::Utf8,
                         });
                     }
                 }
@@ -1125,7 +1288,7 @@ impl Reader<'_> {
                     if let Ok((clear, _)) = result.outcome {
                         row.secret = Some(Secret {
                             bytes: clear,
-                            text: false,
+                            kind: SecretKind::Binary,
                         });
                     }
                 }
@@ -1196,7 +1359,7 @@ impl Reader<'_> {
                 }
                 row.secret = Some(Secret {
                     bytes: key,
-                    text: false,
+                    kind: SecretKind::Binary,
                 });
             }
             browser::AppBound::Unsupported(flag, why) => {
@@ -1260,15 +1423,16 @@ fn credhist_rows(rec: &CredHistRecord, shown: &str, owner: Owner) -> Vec<Row> {
                     row.opened(opened.source.label());
                     row.secret = Some(Secret {
                         bytes: [&opened.sha[..], &opened.nt[..]].concat(),
-                        text: false,
+                        kind: SecretKind::Binary,
                     });
                 }
                 None if entry.section.rounds > keys::MAX_ROUNDS => {
-                    row.failed(Reason::NotSupported);
-                    row.problems.push(format!(
-                        "not tried: more than {} PBKDF2 rounds",
-                        fmt_num(keys::MAX_ROUNDS as usize)
-                    ));
+                    row.failed(Reason::NotTried);
+                    row.problems.push(too_many_rounds());
+                }
+                None if rec.over_budget[i] => {
+                    row.failed(Reason::NotTried);
+                    row.problems.push(over_budget());
                 }
                 None if entry.sid.is_none() => {
                     row.failed(Reason::Damaged);
@@ -1280,6 +1444,22 @@ fn credhist_rows(rec: &CredHistRecord, shown: &str, owner: Owner) -> Vec<Row> {
             row
         })
         .collect()
+}
+
+/// Why a master key or CREDHIST entry with too many rounds was not tried.
+fn too_many_rounds() -> String {
+    format!(
+        "not tried: more than {} PBKDF2 rounds",
+        fmt_num(keys::MAX_ROUNDS as usize)
+    )
+}
+
+/// Why keys were left untried once the run's PBKDF2 budget was spent.
+fn over_budget() -> String {
+    format!(
+        "not tried: the run's limit of {} PBKDF2 rounds was reached; give the password or hash for this user only (USER=) or parse fewer files",
+        fmt_num(usize::try_from(keys::PBKDF2_BUDGET).unwrap_or(usize::MAX))
+    )
 }
 
 // --- run ----------------------------------------------------------------------------------------
@@ -1344,6 +1524,17 @@ pub fn run(opts: &DpapiOptions) -> i32 {
                 shown,
                 kind,
             });
+            // A Preferred file given with -f: the master key it names, from the same folder.
+            if kind == Kind::Preferred
+                && let Ok((guid, _)) = formats::parse_preferred(&head)
+                && let Some(key) = f.parent().and_then(|d| file_in(d, &guid))
+            {
+                inputs.push(Input {
+                    shown: parts(&key).last().cloned().unwrap_or_default(),
+                    path: key,
+                    kind: Kind::MasterKey,
+                });
+            }
         }
         (None, Some(d)) => {
             if !d.is_dir() {
@@ -1413,21 +1604,30 @@ pub fn run(opts: &DpapiOptions) -> i32 {
     let mut ring = Ring::new(material);
     let mut seen: HashSet<PathBuf> = HashSet::new();
     let mut preferred: HashMap<PathBuf, Result<(String, u64), String>> = HashMap::new();
-    let mut key_inputs: Vec<(PathBuf, Kind)> = inputs
+    // Each file with the folder it was found under (none for -f).
+    let root = opts
+        .directory
+        .as_deref()
+        .filter(|_| opts.filepath.is_none());
+    let mut key_inputs: Vec<(PathBuf, Kind, Option<&Path>)> = inputs
         .iter()
         .filter(|i| matches!(i.kind, Kind::MasterKey | Kind::Preferred | Kind::CredHist))
-        .map(|i| (i.path.clone(), i.kind))
+        .map(|i| (i.path.clone(), i.kind, root))
         .collect();
     // A master key given with -f: its folder's Preferred file says whether it is preferred.
     if let (Some(f), Some(Kind::MasterKey)) = (&opts.filepath, inputs.first().map(|i| i.kind))
         && let Some(p) = f.parent().and_then(|d| file_in(d, "Preferred"))
     {
-        key_inputs.push((p, Kind::Preferred));
+        key_inputs.push((p, Kind::Preferred, None));
     }
     for dir in &opts.master_keys {
-        key_inputs.extend(key_files(dir, true));
+        key_inputs.extend(
+            key_files(dir, true)
+                .into_iter()
+                .map(|(path, kind)| (path, kind, Some(dir.as_path()))),
+        );
     }
-    for (path, kind) in key_inputs {
+    for (path, kind, root) in key_inputs {
         if !seen.insert(path.clone()) {
             continue;
         }
@@ -1445,8 +1645,9 @@ pub fn run(opts: &DpapiOptions) -> i32 {
                 } else {
                     file.as_ref().map(|f| f.guid.clone()).unwrap_or(name)
                 };
+                let system = is_system_key(&path, root, owner.sid.as_deref());
                 ring.master_keys.push(MasterKeyRecord::new(
-                    guid, path, owner.sid, owner.user, file,
+                    guid, path, owner.sid, owner.user, file, system,
                 ));
             }
             Kind::Preferred => {
@@ -1506,23 +1707,7 @@ pub fn run(opts: &DpapiOptions) -> i32 {
     }
     ring.solve();
 
-    let mut sid_of_user = HashMap::new();
-    let mut user_of_sid = HashMap::new();
-    for rec in &ring.master_keys {
-        if let (Some(user), Some(sid)) = (&rec.user, &rec.sid)
-            && !keys::is_service_sid(sid)
-        {
-            sid_of_user.insert(user.to_ascii_lowercase(), sid.clone());
-            user_of_sid.insert(sid.clone(), user.clone());
-        }
-    }
-    let reader = Reader {
-        ring: &ring,
-        vaults: RefCell::new(HashMap::new()),
-        preferred,
-        sid_of_user,
-        user_of_sid,
-    };
+    let reader = Reader::new(&ring, preferred);
 
     // --- rows ------------------------------------------------------------------------------------
     let bar = (!data_on_stdout).then(|| progress::progress_bar(inputs.len(), no_color));
@@ -1726,40 +1911,162 @@ mod tests {
 
     #[test]
     fn secret_display() {
-        let utf16: Vec<u8> = "Pass-1".encode_utf16().flat_map(u16::to_le_bytes).collect();
-        assert_eq!(secret_text(&utf16), Some(("Pass-1".to_owned(), "UTF-16LE")));
-        let mut terminated = utf16.clone();
+        let utf16 =
+            |text: &str| -> Vec<u8> { text.encode_utf16().flat_map(u16::to_le_bytes).collect() };
+        let shown = |bytes: &[u8], kind| {
+            let (text, format, note) = shown_secret(bytes, kind);
+            (text, format, note.is_some())
+        };
+        let text = |t: &str, f: &'static str| (t.to_owned(), f, false);
+        let pass = utf16("Pass-1");
+        assert_eq!(shown(&pass, SecretKind::Either), text("Pass-1", "UTF-16LE"));
+        let mut terminated = pass.clone();
         terminated.extend([0, 0]);
         assert_eq!(
-            secret_text(&terminated),
-            Some(("Pass-1".to_owned(), "UTF-16LE"))
+            shown(&terminated, SecretKind::Utf16),
+            text("Pass-1", "UTF-16LE")
         );
         assert_eq!(
-            secret_text(b"key-phrase\0"),
-            Some(("key-phrase".to_owned(), "UTF-8"))
+            shown(b"key-phrase\0", SecretKind::Utf8),
+            text("key-phrase", "UTF-8")
         );
-        assert_eq!(secret_text(&[0, 1, 2, 3, 0xfe, 0xff, 0x10, 0x20]), None);
-        assert_eq!(secret_text(b""), None);
-        // Japanese and Korean passwords, in UTF-16LE (as Credential Manager stores them).
-        for text in ["パスワード-2026", "비밀번호-2026", "Mot-de-passe-été"] {
-            let bytes: Vec<u8> = text.encode_utf16().flat_map(u16::to_le_bytes).collect();
-            assert_eq!(secret_text(&bytes), Some((text.to_owned(), "UTF-16LE")));
+        let binary = [0, 1, 2, 3, 0xfe, 0xff, 0x10, 0x20];
+        for kind in [SecretKind::Either, SecretKind::Utf16, SecretKind::Utf8] {
+            assert_eq!(shown(&binary, kind), text("00010203feff1020", "Hex"));
         }
+        // Keys are always hexadecimal, even when they happen to be text.
+        assert_eq!(shown(b"abcd", SecretKind::Binary), text("61626364", "Hex"));
+        // Japanese, Korean and French passwords in UTF-16LE.
+        for t in ["パスワード-2026", "비밀번호-2026", "Mot-de-passe-été"] {
+            assert_eq!(shown(&utf16(t), SecretKind::Either), text(t, "UTF-16LE"));
+            assert_eq!(shown(&utf16(t), SecretKind::Utf16), text(t, "UTF-16LE"));
+        }
+        // These UTF-16LE strings are valid UTF-8 too (`B0D0F0H0J0` and `qgq\`): a domain or
+        // vault password is UTF-16LE by definition, so it is shown as such.
+        for t in ["あいうえお", "東山"] {
+            assert_eq!(shown(&utf16(t), SecretKind::Utf16), text(t, "UTF-16LE"));
+            // A generic credential can be either: UTF-8 is shown, with a note.
+            let (shown_text, format, note) = shown_secret(&utf16(t), SecretKind::Either);
+            assert_eq!(format, "UTF-8");
+            assert_ne!(shown_text, t);
+            assert_eq!(note, Some(ALSO_UTF16));
+            assert!(!ALSO_UTF16.contains(&shown_text));
+        }
+        // UTF-8 that is not UTF-16LE text (an odd length) gets no note.
+        assert_eq!(
+            shown("Token-Secret-ü".as_bytes(), SecretKind::Either),
+            text("Token-Secret-ü", "UTF-8")
+        );
+        // An odd-length or non-UTF-16LE domain password is hexadecimal, not UTF-8.
+        assert_eq!(shown(b"abc", SecretKind::Utf16), text("616263", "Hex"));
         // A lone surrogate is neither UTF-8 nor UTF-16LE.
-        assert_eq!(secret_text(&[0x00, 0xd8]), None);
+        assert_eq!(
+            shown(&[0x00, 0xd8], SecretKind::Either),
+            text("00d8", "Hex")
+        );
         let row = Row {
             secret: Some(Secret {
-                bytes: vec![0x00, 0xd8],
-                text: true,
+                bytes: utf16("東山"),
+                kind: SecretKind::Either,
             }),
             ..Row::default()
         };
-        assert_eq!(row.shown_secret(), ("00d8".to_owned(), "Hex"));
         let hidden = row.values(false);
-        let get = |name: &str| hidden.iter().find(|(n, _)| *n == name).unwrap().1.clone();
-        assert_eq!(get("Secret"), Json::Null);
-        assert_eq!(get("SecretLength"), json!(2));
-        assert_eq!(get("SecretFormat"), Json::Null);
+        let get = |values: &[(&str, Json)], name: &str| {
+            values.iter().find(|(n, _)| *n == name).unwrap().1.clone()
+        };
+        assert_eq!(get(&hidden, "Secret"), Json::Null);
+        assert_eq!(get(&hidden, "SecretLength"), json!(4));
+        assert_eq!(get(&hidden, "SecretFormat"), Json::Null);
+        // The note is only for --reveal: without it nothing hints at the secret's content.
+        assert_eq!(get(&hidden, "Problems"), json!([]));
+        let revealed = row.values(true);
+        assert_eq!(get(&revealed, "SecretFormat"), json!("UTF-8"));
+        assert_eq!(get(&revealed, "Problems"), json!([ALSO_UTF16]));
+    }
+
+    #[test]
+    fn system_keys_are_where_users_cant_write() {
+        let sid = Some("S-1-5-18");
+        let root = Path::new("case");
+        let system = |path: &str| is_system_key(Path::new(path), Some(root), sid);
+        assert!(system(
+            "case/C/Windows/System32/Microsoft/Protect/S-1-5-18/guid"
+        ));
+        assert!(system(
+            "case/C/Windows/System32/Microsoft/Protect/S-1-5-18/User/guid"
+        ));
+        assert!(system(
+            "case/C/Windows/ServiceProfiles/LocalService/AppData/Roaming/Microsoft/Protect/S-1-5-19/guid"
+        ));
+        assert!(system(
+            "case/C/Windows/ServiceProfiles/NetworkService/AppData/Roaming/Microsoft/Protect/S-1-5-20/guid"
+        ));
+        // Folders a user can make in their own profile.
+        assert!(!system(
+            "case/C/Users/x/AppData/Roaming/Microsoft/Protect/S-1-5-18/guid"
+        ));
+        assert!(!system(
+            "case/C/Users/x/Windows/System32/Microsoft/Protect/S-1-5-18/guid"
+        ));
+        assert!(!system(
+            "case/C/Windows/ServiceProfiles/LocalService/AppData/Roaming/Microsoft/Protect/S-1-5-20/guid"
+        ));
+        // A collection kept under a folder named Users (a macOS home folder).
+        let mac = Path::new("/Users/analyst/case");
+        assert!(is_system_key(
+            Path::new("/Users/analyst/case/C/Windows/System32/Microsoft/Protect/S-1-5-18/guid"),
+            Some(mac),
+            sid
+        ));
+        // --master-keys given SYSTEM's Protect folder itself.
+        let protect = Path::new("case/C/Windows/System32/Microsoft/Protect");
+        assert!(is_system_key(
+            &protect.join("S-1-5-18/guid"),
+            Some(protect),
+            sid
+        ));
+        // A file given with -f: when its SID is unknown or a service's.
+        assert!(is_system_key(Path::new("guid"), None, None));
+        assert!(is_system_key(Path::new("guid"), None, sid));
+        assert!(!is_system_key(
+            Path::new("guid"),
+            None,
+            Some("S-1-5-21-1-2-3-1001")
+        ));
+    }
+
+    #[test]
+    fn many_master_keys_are_found_by_path() {
+        let sid = "S-1-5-21-1-2-3-1001";
+        let mut ring = Ring::new(Material::default());
+        for i in 0..30_000 {
+            let guid = format!("{i:08x}-0000-4000-8000-000000000000");
+            ring.master_keys.push(MasterKeyRecord::new(
+                guid.clone(),
+                PathBuf::from(format!("C/Users/x/Protect/{sid}/{guid}")),
+                Some(sid.into()),
+                Some("x".into()),
+                Err("cut short".into()),
+                false,
+            ));
+        }
+        ring.solve();
+        let reader = Reader::new(&ring, HashMap::new());
+        let start = std::time::Instant::now();
+        for rec in &ring.master_keys {
+            let input = Input {
+                path: rec.path.clone(),
+                shown: String::new(),
+                kind: Kind::MasterKey,
+            };
+            let rows = reader.master_key_rows(&input, Owner::default());
+            assert_eq!(rows.len(), 1);
+            assert_eq!(rows[0].master_key_guid, rec.guid);
+        }
+        // Looking through every record for each file took seconds for 20,000 keys.
+        let elapsed = start.elapsed();
+        assert!(elapsed < std::time::Duration::from_secs(5), "{elapsed:?}");
     }
 
     #[test]

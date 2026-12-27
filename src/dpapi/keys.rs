@@ -28,9 +28,16 @@ use crate::cli::DpapiOptions;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-/// The most PBKDF2 rounds tried for one master key or CREDHIST entry. Windows writes a few
-/// thousand; a damaged or crafted count could otherwise keep Juntei busy for hours.
-pub const MAX_ROUNDS: u32 = 1_000_000;
+/// The most PBKDF2 rounds tried for one master key or CREDHIST entry. Windows 10 and 11 write
+/// 8,000; a damaged or crafted count could otherwise keep Juntei busy for hours.
+pub const MAX_ROUNDS: u32 = 100_000;
+
+/// The most PBKDF2 rounds one run spends on master keys, CREDHIST entries and the PBKDF2 form of
+/// NT hashes, so that planted files can't stall a run (about a minute of work).
+pub const PBKDF2_BUDGET: u64 = 100_000_000;
+
+/// The PBKDF2 rounds of the newer NT hash form (10,000 rounds of SHA-256, then one more).
+const PROTECTED_KEY_ROUNDS: u64 = 10_001;
 
 /// The largest PVK file read.
 const MAX_PVK: u64 = 1024 * 1024;
@@ -70,6 +77,8 @@ pub enum Reason {
     PolicyMissing,
     Damaged,
     NotSupported,
+    /// Not tried: more rounds than [`MAX_ROUNDS`], or the run's [`PBKDF2_BUDGET`] was spent.
+    NotTried,
     NoSecret,
 }
 
@@ -83,6 +92,7 @@ impl Reason {
             Reason::PolicyMissing => "Vault policy missing",
             Reason::Damaged => "Damaged",
             Reason::NotSupported => "Not supported",
+            Reason::NotTried => "Not tried",
             Reason::NoSecret => "No secret stored",
         }
     }
@@ -230,6 +240,8 @@ pub struct MasterKeyRecord {
     pub sid: Option<String>,
     pub user: Option<String>,
     pub file: Result<MasterKeyFile, String>,
+    /// In SYSTEM's Protect folder or a service profile's, where `DPAPI_SYSTEM` protects the keys.
+    pub system_key: bool,
     pub key: Option<Vec<u8>>,
     pub source: Option<KeySource>,
     /// How many candidate keys were tried on it.
@@ -237,6 +249,8 @@ pub struct MasterKeyRecord {
     pvk_tried: bool,
     pub tried_any: bool,
     pub too_many_rounds: bool,
+    /// Keys were left untried because the run's PBKDF2 budget was spent.
+    pub over_budget: bool,
 }
 
 impl MasterKeyRecord {
@@ -246,6 +260,7 @@ impl MasterKeyRecord {
         sid: Option<String>,
         user: Option<String>,
         file: Result<MasterKeyFile, String>,
+        system_key: bool,
     ) -> Self {
         MasterKeyRecord {
             guid,
@@ -253,13 +268,20 @@ impl MasterKeyRecord {
             sid,
             user,
             file,
+            system_key,
             key: None,
             source: None,
             tried: 0,
             pvk_tried: false,
             tried_any: false,
             too_many_rounds: false,
+            over_budget: false,
         }
+    }
+
+    /// Whether keys were left untried (too many rounds, or the budget was spent).
+    pub fn not_tried(&self) -> bool {
+        self.too_many_rounds || self.over_budget
     }
 
     /// Why it was not opened.
@@ -267,7 +289,7 @@ impl MasterKeyRecord {
         match &self.file {
             Err(_) => Reason::Damaged,
             Ok(f) if f.master_key.is_none() && f.domain_key.is_none() => Reason::Damaged,
-            _ if self.too_many_rounds => Reason::NotSupported,
+            _ if self.not_tried() => Reason::NotTried,
             _ if self.tried_any => Reason::WrongKey,
             _ => Reason::NoKey,
         }
@@ -289,6 +311,8 @@ pub struct CredHistRecord {
     pub opened: Vec<Option<OpenedEntry>>,
     tried: Vec<usize>,
     pub tried_any: Vec<bool>,
+    /// Keys were left untried because the run's PBKDF2 budget was spent.
+    pub over_budget: Vec<bool>,
 }
 
 impl CredHistRecord {
@@ -301,6 +325,7 @@ impl CredHistRecord {
             opened: (0..n).map(|_| None).collect(),
             tried: vec![0; n],
             tried_any: vec![false; n],
+            over_budget: vec![false; n],
         }
     }
 }
@@ -331,25 +356,67 @@ pub struct Ring {
     pub master_keys: Vec<MasterKeyRecord>,
     pub credhists: Vec<CredHistRecord>,
     recovered: Vec<Recovered>,
-    base_cache: HashMap<(Option<String>, Option<String>), Vec<Prekey>>,
+    base_cache: HashMap<(Option<String>, Option<String>, bool), Vec<Prekey>>,
     recovered_cache: Vec<Vec<Prekey>>,
+    /// The master keys by GUID, for the first `indexed` records.
+    by_guid: HashMap<String, Vec<usize>>,
+    indexed: usize,
+    /// PBKDF2 rounds left to spend, and whether the budget ran out.
+    budget_left: u64,
+    exhausted: bool,
 }
 
 impl Ring {
     pub fn new(material: Material) -> Self {
         Ring {
             material,
+            budget_left: PBKDF2_BUDGET,
             ..Ring::default()
         }
     }
 
-    /// The keys from the passwords, hashes and `DPAPI_SYSTEM` values for an owner, and from the
-    /// older passwords CREDHIST gave: the latter last, in the order found, so that a count of
-    /// keys tried stays valid as the list grows.
-    fn candidates(&mut self, sid: Option<&str>, user: Option<&str>) -> Vec<Prekey> {
-        let cache_key = (sid.map(str::to_owned), user.map(str::to_ascii_lowercase));
+    /// A ring with a smaller PBKDF2 budget, for tests.
+    #[cfg(test)]
+    pub fn with_budget(material: Material, budget: u64) -> Self {
+        Ring {
+            budget_left: budget,
+            ..Ring::new(material)
+        }
+    }
+
+    /// Spend `rounds` of the budget, or note that it ran out.
+    fn charge(&mut self, rounds: u64) -> bool {
+        if !self.exhausted && self.budget_left >= rounds {
+            self.budget_left -= rounds;
+            true
+        } else {
+            self.budget_left = 0;
+            self.exhausted = true;
+            false
+        }
+    }
+
+    /// Index the master keys by GUID (they are all loaded by now).
+    fn index(&mut self) {
+        self.by_guid.clear();
+        for (i, r) in self.master_keys.iter().enumerate() {
+            self.by_guid.entry(r.guid.clone()).or_default().push(i);
+        }
+        self.indexed = self.master_keys.len();
+    }
+
+    /// The keys from the passwords, hashes and (for keys in SYSTEM's and the service profiles'
+    /// Protect folders, `system`) `DPAPI_SYSTEM` values for an owner, and from the older
+    /// passwords CREDHIST gave: the latter last, in the order found, so that a count of keys
+    /// tried stays valid as the list grows.
+    fn candidates(&mut self, sid: Option<&str>, user: Option<&str>, system: bool) -> Vec<Prekey> {
+        let cache_key = (
+            sid.map(str::to_owned),
+            user.map(str::to_ascii_lowercase),
+            system,
+        );
         if !self.base_cache.contains_key(&cache_key) {
-            let base = self.base(sid, user);
+            let base = self.base(sid, user, system);
             self.base_cache.insert(cache_key.clone(), base);
         }
         let mut out = self.base_cache[&cache_key].clone();
@@ -363,59 +430,77 @@ impl Ring {
         out
     }
 
-    fn base(&self, sid: Option<&str>, user: Option<&str>) -> Vec<Prekey> {
+    fn base(&mut self, sid: Option<&str>, user: Option<&str>, system: bool) -> Vec<Prekey> {
         let mut out = Vec::new();
         // Without the owner's SID (a file outside a Protect\<SID> folder), only passwords and
-        // hashes given for a SID can be tried, with that SID.
+        // hashes given for a SID can be tried, with that SID, each SID once.
         let sids: Vec<String> = match sid {
             Some(s) => vec![s.to_owned()],
-            None => self
-                .material
-                .passwords
-                .iter()
-                .map(|(w, _)| w)
-                .chain(self.material.hashes.iter().map(|(w, _)| w))
-                .filter_map(|w| match w {
-                    Who::Sid(s) => Some(s.clone()),
-                    _ => None,
-                })
-                .collect(),
+            None => {
+                let mut sids: Vec<String> = Vec::new();
+                let given = self.material.passwords.iter().map(|(w, _)| w);
+                for who in given.chain(self.material.hashes.iter().map(|(w, _)| w)) {
+                    if let Who::Sid(s) = who
+                        && !sids.iter().any(|x| x.eq_ignore_ascii_case(s))
+                    {
+                        sids.push(s.clone());
+                    }
+                }
+                sids
+            }
         };
-        for s in &sids {
+        // SYSTEM, LOCAL SERVICE and NETWORK SERVICE have no password.
+        for s in sids.iter().filter(|s| !is_service_sid(s)) {
             let applies = |who: &Who| match sid {
                 Some(_) => who.applies(s, user),
                 None => *who == Who::Sid(s.clone()),
             };
-            for (who, password) in &self.material.passwords {
-                if !applies(who) {
-                    continue;
-                }
+            let passwords: Vec<String> = self
+                .material
+                .passwords
+                .iter()
+                .filter(|(who, _)| applies(who))
+                .map(|(_, p)| p.clone())
+                .collect();
+            let hashes: Vec<[u8; 16]> = self
+                .material
+                .hashes
+                .iter()
+                .filter(|(who, _)| applies(who))
+                .map(|(_, h)| *h)
+                .collect();
+            for password in &passwords {
                 let sha = sha1(&utf16le(password));
                 let nt = nt_hash(password);
-                for key in [
-                    user_key(&sha, s),
-                    user_key(&nt, s),
-                    protected_user_key(&nt, s),
-                ] {
+                out.push(Prekey {
+                    key: user_key(&sha, s),
+                    source: KeySource::Password,
+                });
+                out.push(Prekey {
+                    key: user_key(&nt, s),
+                    source: KeySource::Password,
+                });
+                if self.charge(PROTECTED_KEY_ROUNDS) {
                     out.push(Prekey {
-                        key,
+                        key: protected_user_key(&nt, s),
                         source: KeySource::Password,
                     });
                 }
             }
-            for (who, nt) in &self.material.hashes {
-                if !applies(who) {
-                    continue;
-                }
-                for key in [user_key(nt, s), protected_user_key(nt, s)] {
+            for nt in &hashes {
+                out.push(Prekey {
+                    key: user_key(nt, s),
+                    source: KeySource::NtlmHash,
+                });
+                if self.charge(PROTECTED_KEY_ROUNDS) {
                     out.push(Prekey {
-                        key,
+                        key: protected_user_key(nt, s),
                         source: KeySource::NtlmHash,
                     });
                 }
             }
         }
-        if sid.is_none_or(is_service_sid) {
+        if system {
             for system in &self.material.systems {
                 for key in [system.machine, system.user] {
                     out.push(Prekey {
@@ -431,8 +516,16 @@ impl Ring {
     /// Open every master key and CREDHIST entry the material allows, following CREDHIST until
     /// no older password turns up.
     pub fn solve(&mut self) {
+        self.index();
+        // Keys with fewer rounds first, so that costly ones (which Windows doesn't write) spend
+        // the budget last.
+        let mut order: Vec<usize> = (0..self.master_keys.len()).collect();
+        order.sort_by_key(|&i| match &self.master_keys[i].file {
+            Ok(f) => f.master_key.as_ref().map_or(0, |k| k.rounds),
+            Err(_) => 0,
+        });
         loop {
-            for i in 0..self.master_keys.len() {
+            for &i in &order {
                 self.try_master_key(i);
             }
             let mut grew = false;
@@ -484,10 +577,16 @@ impl Ring {
             self.master_keys[i].too_many_rounds = true;
             return;
         }
-        let (sid, user, tried) = (rec.sid.clone(), rec.user.clone(), rec.tried);
-        let candidates = self.candidates(sid.as_deref(), user.as_deref());
-        let rec = &mut self.master_keys[i];
+        let (sid, user, tried, system) =
+            (rec.sid.clone(), rec.user.clone(), rec.tried, rec.system_key);
+        let candidates = self.candidates(sid.as_deref(), user.as_deref(), system);
         for c in candidates.iter().skip(tried) {
+            if !self.charge(u64::from(section.rounds)) {
+                self.master_keys[i].over_budget = true;
+                return;
+            }
+            let rec = &mut self.master_keys[i];
+            rec.tried += 1;
             rec.tried_any = true;
             if let Some(key) = decrypt_key_section(&section.view(), &c.key) {
                 rec.key = Some(key);
@@ -495,7 +594,7 @@ impl Ring {
                 break;
             }
         }
-        rec.tried = candidates.len();
+        self.master_keys[i].tried = candidates.len();
     }
 
     /// Whether an entry of CREDHIST file `c` gave a new older password.
@@ -516,9 +615,16 @@ impl Ring {
             if entry.section.rounds > MAX_ROUNDS {
                 continue;
             }
-            let candidates = self.candidates(Some(sid), user.as_deref());
+            // Never DPAPI_SYSTEM: CREDHIST holds passwords, which SYSTEM doesn't have.
+            let candidates = self.candidates(Some(sid), user.as_deref(), false);
             let tried = self.credhists[c].tried[e];
+            let mut done = tried;
             for cand in candidates.iter().skip(tried) {
+                if !self.charge(u64::from(entry.section.rounds)) {
+                    self.credhists[c].over_budget[e] = true;
+                    break;
+                }
+                done += 1;
                 self.credhists[c].tried_any[e] = true;
                 if let Some((sha, nt)) =
                     decrypt_credhist(&entry.section.view(), entry.sha_len, &cand.key)
@@ -534,25 +640,26 @@ impl Ring {
                         nt,
                     };
                     if !self.recovered.contains(&found) {
-                        let keys = [
-                            user_key(&sha, sid),
-                            user_key(&nt, sid),
-                            protected_user_key(&nt, sid),
-                        ]
-                        .into_iter()
-                        .map(|key| Prekey {
-                            key,
-                            source: KeySource::CredHist,
-                        })
-                        .collect();
+                        let mut keys = vec![user_key(&sha, sid), user_key(&nt, sid)];
+                        if self.charge(PROTECTED_KEY_ROUNDS) {
+                            keys.push(protected_user_key(&nt, sid));
+                        }
+                        let keys = keys
+                            .into_iter()
+                            .map(|key| Prekey {
+                                key,
+                                source: KeySource::CredHist,
+                            })
+                            .collect();
                         self.recovered.push(found);
                         self.recovered_cache.push(keys);
                         grew = true;
                     }
+                    done = candidates.len();
                     break;
                 }
             }
-            self.credhists[c].tried[e] = candidates.len();
+            self.credhists[c].tried[e] = done;
         }
         grew
     }
@@ -560,9 +667,7 @@ impl Ring {
     /// The keys known for master key `guid`: opened from files, then given.
     pub fn keys_for(&self, guid: &str) -> Vec<KnownKey<'_>> {
         let mut out: Vec<KnownKey> = self
-            .master_keys
-            .iter()
-            .filter(|r| r.guid.eq_ignore_ascii_case(guid))
+            .records_for(guid)
             .filter_map(|r| {
                 Some(KnownKey {
                     key: r.key.as_deref()?,
@@ -587,10 +692,18 @@ impl Ring {
         out
     }
 
-    /// The master key files with GUID `guid`.
+    /// The master key files with GUID `guid` (looked up in the index once [`Ring::solve`] made
+    /// it).
     pub fn records_for(&self, guid: &str) -> impl Iterator<Item = &MasterKeyRecord> {
         let guid = guid.to_ascii_lowercase();
-        self.master_keys.iter().filter(move |r| r.guid == guid)
+        let indexed: Vec<usize> = if self.indexed == self.master_keys.len() {
+            self.by_guid.get(&guid).cloned().unwrap_or_default()
+        } else {
+            (0..self.master_keys.len())
+                .filter(|&i| self.master_keys[i].guid == guid)
+                .collect()
+        };
+        indexed.into_iter().map(|i| &self.master_keys[i])
     }
 
     /// Open the DPAPI blob at the start of `data`.
@@ -625,7 +738,9 @@ impl Ring {
             for k in &keys {
                 match decrypt_blob(&blob.parts(), k.key) {
                     Ok(clear) => {
-                        if result.sid.is_none() {
+                        // The owner of the master key that opened it (a key given on the
+                        // command line has none).
+                        if k.sid.is_some() {
                             result.sid = k.sid.map(str::to_owned);
                             result.user = k.user.map(str::to_owned);
                         }
@@ -665,8 +780,11 @@ impl Ring {
             Reason::MasterKeyMissing
         } else if records.iter().all(|r| r.reason() == Reason::Damaged) {
             Reason::MasterKeyDamaged
-        } else if records.iter().any(|r| r.too_many_rounds) {
-            Reason::NotSupported
+        } else if records.iter().any(|r| r.not_tried()) {
+            result
+                .problems
+                .push("its master key was not tried: see the master key's row".into());
+            Reason::NotTried
         } else if records.iter().any(|r| r.tried_any) {
             Reason::WrongKey
         } else {
@@ -696,6 +814,77 @@ mod tests {
         assert!(Who::User("Analyst".into()).applies("S-1-5-18", Some("analyst")));
         assert!(!Who::User("analyst".into()).applies("S-1-5-18", None));
         assert!(Who::Sid("S-1-5-21-1-2-3-1001".into()).applies("S-1-5-21-1-2-3-1001", None));
+    }
+
+    #[test]
+    fn repeated_sid_options_give_each_key_once() {
+        let sid = "S-1-5-21-1-2-3-1001";
+        let mut m = Material::default();
+        for i in 0..4 {
+            m.passwords.push((Who::Sid(sid.into()), format!("pw-{i}")));
+        }
+        m.hashes.push((Who::Sid(sid.into()), [7; 16]));
+        let mut ring = Ring::new(m);
+        // Each password in its three forms and the hash in its two, once: not once per option.
+        assert_eq!(ring.candidates(None, None, false).len(), 4 * 3 + 2);
+        assert_eq!(ring.candidates(Some(sid), None, false).len(), 4 * 3 + 2);
+    }
+
+    #[test]
+    fn dpapi_system_is_only_for_system_keys_and_passwords_never_for_services() {
+        let mut m = Material::default();
+        m.passwords.push((Who::Everyone, "pw".into()));
+        m.systems.push(DpapiSystem::from_bytes(&[1; 40]).unwrap());
+        let mut ring = Ring::new(m);
+        for service in ["S-1-5-18", "S-1-5-19", "S-1-5-20"] {
+            assert_eq!(ring.candidates(Some(service), None, false).len(), 0);
+            assert_eq!(ring.candidates(Some(service), None, true).len(), 2);
+        }
+        assert_eq!(
+            ring.candidates(Some("S-1-5-21-1-2-3-1001"), None, false)
+                .len(),
+            3
+        );
+    }
+
+    #[test]
+    fn the_pbkdf2_budget_bounds_a_run() {
+        let sid = "S-1-5-21-1000000001-2000000002-3000000003-1001";
+        let guid = "6b1e0cce-34ed-42e2-8b0f-477cf8150c6f";
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("test_files/dpapi/synthetic/C/Users/sample/AppData/Roaming/Microsoft/Protect")
+            .join(sid)
+            .join(guid);
+        let solve = |budget| {
+            let mut m = Material::default();
+            m.passwords
+                .push((Who::Everyone, "Sample-Pass-2026!".into()));
+            let mut ring = Ring::with_budget(m, budget);
+            let file = super::super::formats::parse_master_key_file(&std::fs::read(&path).unwrap());
+            ring.master_keys.push(MasterKeyRecord::new(
+                guid.into(),
+                path.clone(),
+                Some(sid.into()),
+                None,
+                file,
+                false,
+            ));
+            ring.solve();
+            ring
+        };
+        // The key takes 4,000 rounds a try, and the NT hash's PBKDF2 form 10,001 to make.
+        let ring = solve(PBKDF2_BUDGET);
+        assert_eq!(ring.master_keys[0].source, Some(KeySource::Password));
+        let ring = solve(14_001);
+        assert_eq!(ring.master_keys[0].source, Some(KeySource::Password));
+        for budget in [14_000, 5_000] {
+            let ring = solve(budget);
+            let rec = &ring.master_keys[0];
+            assert!(rec.key.is_none());
+            assert!(rec.over_budget);
+            assert!(!rec.tried_any);
+            assert_eq!(rec.reason(), Reason::NotTried);
+        }
     }
 
     #[test]

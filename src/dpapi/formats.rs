@@ -392,9 +392,15 @@ fn parse_credhist_entry(data: &[u8]) -> Option<CredHistEntry> {
     let nt_len = usize::try_from(r.u32()?).ok()?;
     let salt = r.bytes(16)?.to_vec();
     let sid = sid_text(r.bytes(sid_len)?);
+    // The hashes are padded to the cipher's block (8 bytes for 3DES, 16 for AES): the entry's
+    // length, which frames it, says how far, and a version and the GUID end it.
     let total = sha_len.checked_add(nt_len)?;
-    let padded = total.checked_add((16 - total % 16) % 16)?;
-    let encrypted = r.bytes(padded)?.to_vec();
+    let rest = r.rest();
+    let encrypted_len = rest.len().checked_sub(4 + 16)?;
+    if encrypted_len < total {
+        return None;
+    }
+    let encrypted = r.bytes(encrypted_len)?.to_vec();
     r.u32()?;
     let guid = guid(r.bytes(16)?);
     Some(CredHistEntry {
@@ -883,6 +889,45 @@ mod tests {
         assert_eq!(sid_text(&sid).as_deref(), Some("S-1-5-32-544"));
         assert_eq!(sid_text(&sid[..15]), None);
         assert_eq!(utf16_text(&[0x41, 0, 0x42, 0, 0, 0]), "AB");
+    }
+
+    /// A CREDHIST file with one entry whose encrypted hashes take `data_len` bytes.
+    fn credhist_with(cipher_alg: u32, data_len: usize) -> Vec<u8> {
+        let sid = [1u8, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0];
+        let mut entry = Vec::new();
+        for value in [1u32, 0x8004, 4000, 12, cipher_alg, 20, 20] {
+            entry.extend(value.to_le_bytes());
+        }
+        entry.extend([0x11; 16]);
+        entry.extend(sid);
+        entry.extend(vec![0x22; data_len]);
+        entry.extend(1u32.to_le_bytes());
+        entry.extend([0x33; 16]);
+        let len = u32::try_from(entry.len() + 4).unwrap();
+        entry.extend(len.to_le_bytes());
+        let mut file = 1u32.to_le_bytes().to_vec();
+        file.extend([0x44; 16]);
+        file.extend(0u32.to_le_bytes());
+        file.extend(entry);
+        file
+    }
+
+    #[test]
+    fn credhist_entries_are_framed_by_their_length() {
+        // The 40 bytes of hashes padded to 8 bytes (3DES, Windows Vista) and to 16 (AES).
+        for (cipher_alg, data_len) in [(0x6603, 40), (0x6610, 48)] {
+            let file = parse_credhist(&credhist_with(cipher_alg, data_len)).unwrap();
+            assert!(file.problems.is_empty(), "{:?}", file.problems);
+            assert_eq!(file.entries.len(), 1);
+            let entry = &file.entries[0];
+            assert_eq!(entry.section.data.len(), data_len);
+            assert_eq!(entry.sid.as_deref(), Some("S-1-5-18"));
+            assert_eq!(entry.guid, "33333333-3333-3333-3333-333333333333");
+        }
+        // Fewer bytes than the hashes take: damaged.
+        let file = parse_credhist(&credhist_with(0x6603, 32)).unwrap();
+        assert!(file.entries.is_empty());
+        assert!(!file.problems.is_empty());
     }
 
     #[test]

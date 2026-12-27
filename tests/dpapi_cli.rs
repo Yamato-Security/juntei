@@ -44,6 +44,12 @@ const MACHINE: &str = "38744a8e-134c-427f-9768-521ebcfdffad";
 const OLD_MACHINE: &str = "44065613-11ab-4902-afdc-68033b8a6efd";
 const SYSTEM_USER: &str = "2a101e90-1474-4316-bc3a-3cd4c15022ea";
 const BROWSER_KEY: &str = "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f";
+/// The second computer's "sample" profile: another SID, and a key from its Windows Vista password.
+const SAMPLE_B_SID: &str = "S-1-5-21-1000000011-2000000012-3000000013-1001";
+const SAMPLE_B_PASSWORD: &str = "Sample-B-Pass-2026!";
+const CURRENT_B: &str = "0a95841c-dd3b-403c-9356-9e836d3e6097";
+const VISTA_B: &str = "1246888a-fad1-4461-868b-3572c87c9ba1";
+const DOMAIN_SID: &str = "S-1-5-21-3000000004-2000000005-1000000006-1105";
 const LAB_SID: &str = "S-1-5-21-3356285856-4105970591-36318455-1002";
 const LAB_PASSWORD: &str = "analyst=Juntei-Sample-2027!";
 const LAB_OLD_PASSWORD: &str = "analyst=Juntei-Sample-2026!";
@@ -577,7 +583,7 @@ fn reveal_writes_every_secret_and_says_so_once_on_stderr() {
         cng["Problems"][0]
             .as_str()
             .unwrap()
-            .starts_with("flag 3: the key is encrypted with a key held by the computer's CNG"),
+            .starts_with("flag 3: the key is encrypted with a key from the computer's CNG"),
         "{cng}"
     );
 }
@@ -906,8 +912,8 @@ fn damaged_files_are_reported_not_fatal() {
         ),
         (
             "1001/02b72b81-95b9-4076-9a4e-32eef3ab6641",
-            "Not supported",
-            "more than 1,000,000 PBKDF2 rounds",
+            "Not tried",
+            "more than 100,000 PBKDF2 rounds",
         ),
         (
             "1001/5dab1a8f-5c0e-4685-99b3-3c80debab49e",
@@ -1274,4 +1280,238 @@ fn auto_parse_reports_metadata_and_what_the_hives_open_and_the_timelines_get_tim
     for secret in SECRETS {
         assert!(!text.contains(secret), "{secret}");
     }
+}
+
+#[test]
+fn secrets_keep_their_encoding_and_a_windows_vista_credhist_entry_opens() {
+    let rows = rows(&[
+        "-d",
+        &synthetic("B"),
+        "--password",
+        SAMPLE_B_PASSWORD,
+        "--reveal",
+    ]);
+    assert_eq!(
+        counts(&rows),
+        expected(&[
+            ("CredHist", (1, 1)),
+            ("Credential", (4, 4)),
+            ("MasterKey", (2, 2)),
+            ("VaultCredential", (1, 1)),
+            ("VaultPolicy", (1, 1)),
+        ])
+    );
+    // The CREDHIST entry is SHA-1 and 3DES, its hashes padded to 8 bytes: the old password's
+    // hashes in it open the master key still under that password.
+    let entry = one(&rows, |row| text(row, "RecordType") == "CredHist");
+    assert_eq!(text(entry, "HashAlgorithm"), "SHA-1");
+    assert_eq!(text(entry, "CipherAlgorithm"), "3DES");
+    assert_eq!(text(entry, "KeySource"), "Password");
+    assert_eq!(entry["SecretLength"], 36);
+    assert_eq!(entry["Problems"], serde_json::json!([]));
+    assert_eq!(text(master_key(&rows, VISTA_B), "KeySource"), "CredHist");
+    assert_eq!(text(master_key(&rows, CURRENT_B), "KeySource"), "Password");
+    let vista = by_target(&rows, "LegacyGeneric:target=sample/vista");
+    assert_eq!(text(vista, "KeySource"), "CredHist");
+    assert_eq!(text(vista, "Secret"), "Vista-Secret-8");
+
+    // Domain and vault passwords are UTF-16LE, even when the bytes are valid UTF-8 too.
+    for (target, secret) in [
+        ("Domain:target=nas.example.test", "あいうえお"),
+        ("Domain:target=TERMSRV/rdp-b.example.test", "東山"),
+        ("https://intranet.example.test/", "東山"),
+    ] {
+        let row = by_target(&rows, target);
+        assert_eq!(text(row, "Secret"), secret, "{row}");
+        assert_eq!(text(row, "SecretFormat"), "UTF-16LE", "{row}");
+        assert_eq!(row["Problems"], serde_json::json!([]), "{row}");
+    }
+    // A generic credential can be either: UTF-8 is shown, and Problems says (without the
+    // secret) that the bytes read as UTF-16LE text too.
+    let token = by_target(&rows, "git:https://git.example.test");
+    assert_eq!(text(token, "Secret"), "gho-Token-B-2026");
+    assert_eq!(text(token, "SecretFormat"), "UTF-8");
+    assert_eq!(
+        token["Problems"],
+        serde_json::json!(["the secret also reads as UTF-16LE text; it is shown as UTF-8"])
+    );
+    // Without --reveal, nothing hints at the content.
+    let rows = self::rows(&["-d", &synthetic("B"), "--password", SAMPLE_B_PASSWORD]);
+    let token = by_target(&rows, "git:https://git.example.test");
+    assert!(token["Secret"].is_null());
+    assert_eq!(token["Problems"], serde_json::json!([]));
+}
+
+#[test]
+fn profiles_with_the_same_folder_name_keep_their_own_sids() {
+    // Two computers, each with a profile folder named sample.
+    let dir = tempfile::tempdir().unwrap();
+    copy_tree(Path::new(&synthetic("C")), &dir.path().join("host-a"));
+    copy_tree(Path::new(&synthetic("B")), &dir.path().join("host-b"));
+    let root = dir.path().to_str().unwrap();
+    let check = |rows: &[Value]| {
+        let blobs: Vec<&Value> = rows
+            .iter()
+            .filter(|row| {
+                ["Credential", "VaultPolicy", "VaultCredential"].contains(&text(row, "RecordType"))
+                    && text(row, "SourceFile").contains("Users/sample/")
+            })
+            .collect();
+        assert_eq!(blobs.len(), 11 + 6);
+        for row in blobs {
+            let sid = if text(row, "SourceFile").starts_with("host-a/") {
+                SAMPLE_SID
+            } else {
+                SAMPLE_B_SID
+            };
+            assert_eq!(text(row, "User"), "sample", "{row}");
+            assert_eq!(text(row, "UserSID"), sid, "{row}");
+        }
+    };
+    check(&rows(&["-d", root]));
+    let opened = rows(&[
+        "-d",
+        root,
+        "--password",
+        "Sample-Pass-2026!",
+        "--password",
+        SAMPLE_B_PASSWORD,
+    ]);
+    check(&opened);
+    let token = by_target(&opened, "git:https://git.example.test");
+    assert_eq!(text(token, "Decrypted"), "Yes");
+
+    // One profile folder with master keys for two SIDs: each item takes its master key's owner.
+    let dir = tempfile::tempdir().unwrap();
+    let profile = dir.path().join("Users/sample/AppData");
+    copy_tree(
+        Path::new(&synthetic(
+            "C/Users/sample/AppData/Roaming/Microsoft/Protect",
+        )),
+        &profile.join("Roaming/Microsoft/Protect"),
+    );
+    copy_tree(
+        Path::new(&synthetic(
+            "C/Users/domainuser/AppData/Roaming/Microsoft/Protect",
+        )),
+        &profile.join("Roaming/Microsoft/Protect"),
+    );
+    copy_tree(
+        Path::new(&synthetic(
+            "C/Users/sample/AppData/Roaming/Microsoft/Credentials",
+        )),
+        &profile.join("Local/Microsoft/Credentials"),
+    );
+    copy_tree(
+        Path::new(&synthetic(
+            "C/Users/domainuser/AppData/Local/Microsoft/Credentials",
+        )),
+        &profile.join("Local/Microsoft/Credentials"),
+    );
+    let rows = rows(&["-d", dir.path().to_str().unwrap()]);
+    let credentials: Vec<&Value> = rows
+        .iter()
+        .filter(|row| text(row, "RecordType") == "Credential")
+        .collect();
+    assert_eq!(credentials.len(), 4);
+    for row in credentials {
+        let sid = if text(row, "MasterKeyGUID") == DOMAIN {
+            DOMAIN_SID
+        } else {
+            SAMPLE_SID
+        };
+        assert_eq!(text(row, "UserSID"), sid, "{row}");
+        assert_eq!(
+            text(row, "UserSource"),
+            "Profile folder, Master key",
+            "{row}"
+        );
+    }
+}
+
+/// A CREDHIST file with one entry for SYSTEM (S-1-5-18), as a user could plant in a profile.
+fn system_credhist() -> Vec<u8> {
+    let sid = [1u8, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0];
+    let mut entry = Vec::new();
+    for value in [1u32, 0x800e, 4000, 12, 0x6610, 20, 20] {
+        entry.extend(value.to_le_bytes());
+    }
+    entry.extend([0x11; 16]);
+    entry.extend(sid);
+    entry.extend([0x22; 48]);
+    entry.extend(1u32.to_le_bytes());
+    entry.extend([0x33; 16]);
+    let len = u32::try_from(entry.len() + 4).unwrap();
+    entry.extend(len.to_le_bytes());
+    let mut file = 1u32.to_le_bytes().to_vec();
+    file.extend([0x44; 16]);
+    file.extend(0u32.to_le_bytes());
+    file.extend(entry);
+    file
+}
+
+#[test]
+fn dpapi_system_is_tried_only_on_keys_in_system_folders() {
+    let dir = tempfile::tempdir().unwrap();
+    let c = dir.path().join("C");
+    copy_tree(Path::new(&synthetic("C")), &c);
+    let machine_key = c
+        .join("Windows/System32/Microsoft/Protect/S-1-5-18")
+        .join(MACHINE);
+    // A user's copies of SYSTEM's machine key, in folders a user can make, and a CREDHIST file
+    // for SYSTEM.
+    let planted = [
+        "Users/sample/AppData/Roaming/Microsoft/Protect/S-1-5-18",
+        "Users/sample/Windows/System32/Microsoft/Protect/S-1-5-18",
+    ];
+    for folder in planted {
+        std::fs::create_dir_all(c.join(folder)).unwrap();
+        std::fs::copy(&machine_key, c.join(folder).join(MACHINE)).unwrap();
+    }
+    let protect = c.join("Users/planter/AppData/Roaming/Microsoft/Protect");
+    std::fs::create_dir_all(&protect).unwrap();
+    std::fs::write(protect.join("CREDHIST"), system_credhist()).unwrap();
+
+    let rows = rows(&["-d", c.to_str().unwrap()]);
+    let copies: Vec<&Value> = rows
+        .iter()
+        .filter(|row| {
+            text(row, "MasterKeyGUID") == MACHINE && text(row, "SourceFile").starts_with("Users/")
+        })
+        .collect();
+    assert_eq!(copies.len(), 2);
+    for row in copies {
+        assert_eq!(text(row, "Decrypted"), "No", "{row}");
+        assert_eq!(text(row, "Reason"), "No key given", "{row}");
+    }
+    let entry = one(&rows, |row| {
+        text(row, "RecordType") == "CredHist" && text(row, "SourceFile").contains("planter")
+    });
+    assert_eq!(text(entry, "UserSID"), "S-1-5-18");
+    assert_eq!(text(entry, "Reason"), "No key given");
+    // The machine key in its place still opens, and so do the items under it.
+    let machine = one(&rows, |row| {
+        text(row, "MasterKeyGUID") == MACHINE
+            && text(row, "RecordType") == "MasterKey"
+            && text(row, "SourceFile").starts_with("Windows/")
+    });
+    assert_eq!(text(machine, "KeySource"), "DPAPISystem");
+    let wifi = one(&rows, |row| text(row, "SSID") == "Lab-WiFi");
+    assert_eq!(text(wifi, "Decrypted"), "Yes");
+}
+
+#[test]
+fn a_preferred_file_given_alone_reads_the_master_key_it_names() {
+    let preferred = synthetic(&format!(
+        "C/Users/sample/AppData/Roaming/Microsoft/Protect/{SAMPLE_SID}/Preferred"
+    ));
+    let rows = rows(&["-f", &preferred]);
+    assert_eq!(rows.len(), 1);
+    let key = master_key(&rows, CURRENT);
+    assert_eq!(text(key, "Preferred"), "Yes");
+    assert_eq!(text(key, "PreferredExpiryTime"), "2026-03-12T08:00:00Z");
+    assert_eq!(text(key, "Reason"), "No key given");
+    let rows = self::rows(&["-f", &preferred, "--password", SAMPLE_PASSWORD]);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(text(&rows[0], "KeySource"), "Password");
 }

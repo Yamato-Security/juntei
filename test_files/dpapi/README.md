@@ -16,12 +16,13 @@ in `synthetic/keys.json`.
 | `C/Users/sample/AppData/Roaming/Microsoft/Protect/` | The local account `sample` (`S-1-5-21-1000000001-2000000002-3000000003-1001`), whose password went from `Sample-Pass-2024!` to `Sample-Pass-2025!` to `Sample-Pass-2026!`: a SHA-512 and AES-256 master key (in `Preferred`), a Windows Vista style HMAC-SHA-1 and 3DES key, a key still encrypted with the oldest password, and a CREDHIST file with two entries, each opened with the newer password's hash. |
 | `C/Users/sample/AppData/*/Microsoft/Credentials/` | Eight Credential Manager files: generic, domain (with two attributes), domain visible (with an alias), binary, UTF-8, one under the Vista style key, one under the oldest key and one whose master key is not in the collection. |
 | `C/Users/sample/AppData/Local/Microsoft/Vault/4BF4C442-9B8A-41A0-B380-DD4A704DDB28/` | A vault policy, a web credential with its schema file and a credential of a made-up schema whose secret is in attribute 100. |
-| `C/Users/sample/AppData/Local/*/User Data/Local State` | Chrome (DPAPI key and an app-bound key of flag 1, AES-GCM), Edge (DPAPI key and a plain app-bound key), Brave (DPAPI key and flag 2, ChaCha20-Poly1305) and Chromium (flag 3, a key held by CNG, which can't be opened offline). The browser key is `40` to `5f`. |
+| `C/Users/sample/AppData/Local/*/User Data/Local State` | Chrome (DPAPI key and an app-bound key of flag 1, AES-GCM), Edge (DPAPI key and a plain app-bound key), Brave (DPAPI key and flag 2, ChaCha20-Poly1305) and Chromium (flag 3, a key held by CNG, which Juntei doesn't read). The browser key is `40` to `5f`. |
 | `C/Users/domainuser/`, `C/Users/legacyuser/` | Two domain accounts' master keys, each with a domain backup key section for the RSA key in `domain-backup-key.pvk`: `domainuser`'s opens with its NT hash in the PBKDF2 form of Windows 10 and later, `legacyuser`'s with the older NT hash form. `domainuser` has one credential. |
 | `C/Windows/System32/config/SYSTEM`, `SECURITY` | Small hives that hold a made-up boot key, LSA key and `DPAPI_SYSTEM` (current and old value), and the computer name `HOST01`. |
 | `C/Windows/System32/Microsoft/Protect/S-1-5-18/` | SYSTEM's machine keys (one under the current `DPAPI_SYSTEM`, one under the old one) and user key, each folder with its `Preferred` file. |
 | `C/Windows/System32/config/systemprofile/` | A Task Scheduler credential under SYSTEM's user key. |
 | `C/ProgramData/Microsoft/Wlansvc/Profiles/Interfaces/` | Wi-Fi profiles: a WPA2 passphrase under the machine key, an exported profile with the passphrase in clear text and an enterprise profile without a key. |
+| `B/Users/sample/` | A second computer's profile of the same name, with another SID (`S-1-5-21-1000000011-2000000012-3000000013-1001`), whose password went from `Vista-Pass-2008!` to `Sample-B-Pass-2026!`: a master key (in `Preferred`), a Windows Vista style HMAC-SHA-1 and 3DES key under the old password, a CREDHIST entry in the Windows Vista style (SHA-1 and 3DES, its hashes padded to 8 bytes), four Credential Manager files (a domain password `あいうえお` and a domain visible password `東山` in UTF-16LE, which are valid UTF-8 too, a generic token in UTF-8 that is valid UTF-16LE too, and a 3DES and SHA-1 blob under the old key) and a vault with one web credential (`東山`). |
 | `damaged/` | A master key cut short, one whose HMAC does not match, one with 4,294,967,295 rounds, 64 zero bytes named like a master key, a `Preferred` file naming a missing key, a CREDHIST cut short, a credential cut short, one with a damaged signature, one with a damaged length, a vault policy and credential cut short, a Local State that is not JSON, one whose key lacks the `DPAPI` prefix, a Wi-Fi profile cut short and one whose key is not hexadecimal. |
 
 ## lab/
@@ -43,13 +44,26 @@ Impacket 0.13.1's `dpapi` module and `secretsdump` (a modified Apache License 1.
 copied) open the same master keys, CREDHIST entries, credentials, vault policies and credentials,
 Wi-Fi keys, browser keys (with the AES-GCM and ChaCha20-Poly1305 steps done by hand) and
 `DPAPI_SYSTEM` values: all 29 secrets of `synthetic/C` with the passwords and hashes above, the 3
-opened with `domain-backup-key.pvk`, and all of `lab/` with `analyst`'s passwords agree with
-`parse-dpapi --reveal`. Impacket keeps trailing NUL characters in text secrets, which
+opened with `domain-backup-key.pvk`, all 9 of `synthetic/B` and all of `lab/` with `analyst`'s
+passwords agree with `parse-dpapi --reveal`. Impacket reads a CREDHIST entry's hashes as padded to
+16 bytes, so for `synthetic/B` that one length was changed to the cipher's block (8 bytes for
+3DES). Impacket keeps trailing NUL characters in text secrets, which
 `parse-dpapi` removes.
 
 SHA-256 of the files under `synthetic/`:
 
 ```
+546c847b458ab2c39325f013f5dbeaf913e078538ae4bd37776d509f64c30f18  B/Users/sample/AppData/Local/Microsoft/Credentials/3BFFFA84113B999B296A26D15ED93917
+a0f43f677d2713edf9465a4220b03a24252636d3f7ea2d5c101faf13be418bc7  B/Users/sample/AppData/Local/Microsoft/Credentials/7504A53D0751D8117D90C05765D711E8
+1c82981d73e6f41a821e4f7e67af9b693db2f2e797f86ea5003c22a2ccaf140a  B/Users/sample/AppData/Local/Microsoft/Credentials/8312323E1EA39C0D573007171C215F06
+2e5a35631bfe9c283983c655f306531c88fb655961a2200f0daeaf8940dcade7  B/Users/sample/AppData/Local/Microsoft/Credentials/D569C38659E4E7C2DEFAD83D798E2779
+01609971cadfea1f5c8f97b8ef0a88a4934b96c1ee6bede109a12ae19bb526d7  B/Users/sample/AppData/Local/Microsoft/Vault/4BF4C442-9B8A-41A0-B380-DD4A704DDB28/3CCD5499-87A8-4B10-A215-608888DD3B55.vsch
+2be851cb3a3687f45238265f03ef05a2db0fbe0cbba9116b7457e01c78008fc2  B/Users/sample/AppData/Local/Microsoft/Vault/4BF4C442-9B8A-41A0-B380-DD4A704DDB28/A3601D7485862FB5CD60365465761ED76CABEA33.vcrd
+57d2ebdf24644e8c83cd921113098957fe35884b0094bd114e98db380fadf2ef  B/Users/sample/AppData/Local/Microsoft/Vault/4BF4C442-9B8A-41A0-B380-DD4A704DDB28/Policy.vpol
+445c800221db77c4de3f0b4d8db45f0740eb0ae0c5aedc2fdccf2478c047b624  B/Users/sample/AppData/Roaming/Microsoft/Protect/CREDHIST
+79fab5a8b4474d07e5f8bd9b664d1c50d8c163a4793a19be52f4097ddd9765ff  B/Users/sample/AppData/Roaming/Microsoft/Protect/S-1-5-21-1000000011-2000000012-3000000013-1001/0a95841c-dd3b-403c-9356-9e836d3e6097
+216a1b2cc0186ab55a58c678589ba2938524cdfb88b58e074642838b1ff1e21f  B/Users/sample/AppData/Roaming/Microsoft/Protect/S-1-5-21-1000000011-2000000012-3000000013-1001/1246888a-fad1-4461-868b-3572c87c9ba1
+673e22e822d4356d592350f1be2b1ebe8e6cf15e086826ed0ad213fe7a056aed  B/Users/sample/AppData/Roaming/Microsoft/Protect/S-1-5-21-1000000011-2000000012-3000000013-1001/Preferred
 4e566fe45122fa3795730ea901ff43bb329cea4492103eb8e718a07dfd878d20  C/ProgramData/Microsoft/Wlansvc/Profiles/Interfaces/{6B1F2E3D-0000-4000-8000-000000000001}/{0A000000-0000-4000-8000-000000000001}.xml
 a4d928097632a51144f15931193068f3c4a3aaac5314b788e23fdfa0c4eb6646  C/ProgramData/Microsoft/Wlansvc/Profiles/Interfaces/{6B1F2E3D-0000-4000-8000-000000000001}/{0A000000-0000-4000-8000-000000000002}.xml
 846358889820f16ef05965a0368e85020af9c7e78c66fb71ab0e4545792becbc  C/ProgramData/Microsoft/Wlansvc/Profiles/Interfaces/{6B1F2E3D-0000-4000-8000-000000000001}/{0A000000-0000-4000-8000-000000000003}.xml
@@ -103,7 +117,7 @@ f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b  damaged/Users/
 31af7ec9e89bf3ff7337b5d1b05a127bfe14e214948c86c40c3bda8fb98c0f60  damaged/Users/sample/AppData/Roaming/Microsoft/Protect/S-1-5-21-1000000001-2000000002-3000000003-1001/Preferred
 f95d3ec6e85fe17d52197e3c3088d4886ea461f917c9c90e32da8b5e6a980549  damaged/Users/sample/AppData/Roaming/Microsoft/Protect/S-1-5-21-1000000001-2000000002-3000000003-1001/a979fb20-8b07-4c0d-ad3b-1c0f4ddcd089
 1e90cb693b5bc09a2829485dd41d962d6cb98327afc17d28b24e7cef33fd3667  domain-backup-key.pvk
-ad732276e78f91eb410841188b4fa5d7f8aa7cbc635a0b790d4362f44f8f55f1  keys.json
+dde9f2ed9c91fde11f2a9b8f54f56b313c247e8bed76d548711ed7d4f551f668  keys.json
 ```
 
 SHA-256 of the files under `lab/`:
