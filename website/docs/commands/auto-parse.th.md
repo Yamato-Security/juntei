@@ -162,7 +162,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
-[**อาร์ติแฟกต์ 272 ชนิดใน 64 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 274 ชนิดใน 65 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
@@ -196,6 +196,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
   และงาน
 - ทางลัด LNK
 - Jump Lists
+- [แท็บของ Notepad](../artifacts/notepad-tabs.md): แท็บของ Notepad ใน Windows 11 พร้อมไฟล์ การตั้งค่า และข้อความ (เล่นซ้ำการแก้ไขที่ยังไม่ได้บันทึก) และลำดับแท็บของหน้าต่าง
 - ถังรีไซเคิล: พาธเดิม ขนาด เวลาที่ลบ และผู้ใช้ของรายการที่ถูกลบ
 - ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`): action บัญชีที่ใช้รัน ทริกเกอร์
   การตั้งค่า และรายละเอียดการลงทะเบียนของแต่ละงาน และการทำงานครั้งล่าสุดของไฟล์ `.job`
@@ -301,6 +302,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -448,7 +451,7 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `BrowserActivity` | ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ พร้อมรายการที่ถูกลบซึ่งกู้คืนได้ รวมถึง WebCache ของ Internet Explorer และ Edge รุ่นเก่า |
 | `Communication` | ไฟล์ PST, OST, MSG และ OFT ของ Outlook: โฟลเดอร์ รายการ ผู้รับ สิ่งที่แนบ ผู้ติดต่อ รายการปฏิทิน และงาน |
 | `ExternalDevices` | อุปกรณ์และวอลุ่ม USB |
-| `FileAndFolderOpening` | Jump Lists, ทางลัด LNK, Microsoft Office, รายการ MRU, กล่องโต้ตอบ Open และ Save As, RecentDocs, ShellBags |
+| `FileAndFolderOpening` | Jump Lists, ทางลัด LNK, Microsoft Office, รายการ MRU, แท็บของ Notepad, กล่องโต้ตอบ Open และ Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, ดัชนี Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | งาน BITS (การดาวน์โหลดและการอัปโหลดที่เข้าคิวไว้); แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); บันทึกของไฟร์วอลล์ Windows (การเชื่อมต่อที่อนุญาตและแพ็กเก็ตที่ถูกทิ้ง); คำขอ IIS และการแจ้งเตือน Sigma ของคำขอเหล่านั้นเมื่อใช้ `--sigma`; โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM; ล็อกการเข้าถึงของ Apache, Nginx และ Tomcat พร้อมการแจ้งเตือน Sigma |
@@ -478,6 +481,7 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -759,3 +763,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 บันทึกผลเป็น `ShellHistory/ShellHistory.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) เวลาเป็น UTC `-Z`
 จึงแสดงเวลาตามออฟเซ็ตที่ระบุ และ `super-timeline` สร้างหนึ่งเหตุการณ์จากแต่ละรายการที่มีเวลา รายการส่วนใหญ่
 ไม่มีเวลาและจะอยู่ในผลการพาร์สเท่านั้น ดู [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md)
+
+## แท็บของ Notepad { #notepad-tabs }
+
+ค้นหาไฟล์ที่ตั้งชื่อตาม GUID (`<GUID>.bin`, `<GUID>.0.bin` และ `<GUID>.1.bin`) ในโฟลเดอร์ `TabState` และ `WindowState` ของทุกโปรไฟล์ และคัดลอกระหว่างเตรียมไฟล์จาก VHDX/E01 ไฟล์ชื่อเดียวกันในโฟลเดอร์อื่นจะไม่รวมอยู่ด้วย บันทึกผลเป็น `FileAndFolderOpening/NotepadTabs.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) เวลาของไฟล์ที่ Notepad เก็บไว้เป็น UTC `-Z` จึงแสดงเวลาตามออฟเซ็ตที่ระบุ และ `super-timeline` สร้างเหตุการณ์จากเวลาของไฟล์ที่เก็บไว้ในแต่ละแท็บ ดู [แท็บของ Notepad](../artifacts/notepad-tabs.md)

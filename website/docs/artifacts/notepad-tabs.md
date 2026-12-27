@@ -63,7 +63,8 @@ earlier keeps no session, and other editors such as Notepad++ keep theirs elsewh
   last closed. Markdown tabs have no edit chunks: Notepad writes their whole text again.
 - **Line breaks and positions.** Notepad keeps line breaks as CR inside the tab; Juntei shows them
   as LF. The file's own line endings are in `LineEndings`. Selections count UTF-16 code units,
-  with a line break as one. In tests, Notepad stored a file with CR line breaks only as CRLF.
+  with a line break as one. In tests, `LineEndings` was CRLF for a file whose line breaks were CR
+  only.
 - **The window can be one change behind.** The current WindowState copy is the newer one that is
   whole and passes its CRC32 check. A tab that no window lists has no position; check whether all
   the WindowState files were collected.
@@ -162,7 +163,7 @@ user. The times the tab files themselves were written come from the `$MFT`
 2. Read the `Text` of `Unsaved` and `Modified` tabs, then `DeletedText` for what was removed
    since Notepad last closed.
 3. Use `FilePath` as a list of files the user had open in Notepad, and compare it with
-   [Jump Lists](jump-lists.md), [LNK Shortcuts](lnk.md), [Recent Documents](recentdocs.md) and the
+   [Jump Lists](jump-lists.md), [LNK Shortcuts](lnk.md), [RecentDocs](recentdocs.md) and the
    `$MFT`. Compare `FileModified` with the file's own times.
 4. Look at the older WindowState copy and `MissingTabFiles` for a recently closed tab, and at the
    `$MFT` and USN Journal for deleted `TabState` files and the times Notepad wrote the files.

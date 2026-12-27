@@ -1,6 +1,6 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
-[**272 artefacts répartis en 64 familles**](#individual-artifacts)
+[**274 artefacts répartis en 65 familles**](#individual-artifacts)
 
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
@@ -23,6 +23,7 @@
 | Chronologie Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Applications et fichiers qu'un utilisateur a ouverts, durée d'utilisation des applications, copies et collages et texte du presse-papiers synchronisé, par compte ; envois en attente et activités supprimées récupérées | Une activité peut avoir été synchronisée depuis un autre appareil du compte ; seules les applications qui signalent des activités nomment les fichiers qu'elles ouvrent ; les enregistrements expirent après environ 30 jours (7 pour les copies et collages) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mails avec leurs expéditeurs, destinataires, heures et pièces jointes ; contacts, éléments de calendrier et tâches ; dossiers, éléments de paramètres masqués et chaque propriété telle qu'elle est stockée | L'adresse d'un expéditeur peut être falsifiée ; les éléments qui ne sont plus dans aucun dossier ne sont pas récupérés ; les carnets d'adresses en mode hors connexion, la saisie semi-automatique et d'autres fichiers d'Outlook ne sont pas encore lus |
 | Raccourcis LNK | `parse-file lnk` | Cibles ouvertes, arguments, volumes, partages, machine source | Un raccourci peut être créé sans que la cible ne s'exécute |
+| Onglets du Bloc-notes | `parse-file notepad-tabs` | Texte saisi dans le Bloc-notes de Windows 11 et jamais enregistré, modifications non enregistrées de fichiers (éditions rejouées), fichiers ouverts dans le Bloc-notes et ordre des onglets des fenêtres | Seulement la dernière session ; aucune date de saisie ; dans les versions récentes, l'onglet d'un fichier enregistré ne contient aucun texte |
 | Jump Lists | `parse-file jump-lists` | Éléments ouverts par les applications, éléments épinglés, utilisation et données LNK intégrées | Comportement et rétention propres à chaque application |
 | Historique PowerShell PSReadLine | `parse-file powershell-history` | Lignes de commande sauvegardées, utilisateur, hôte et numéros de ligne source | Aucun horodatage par commande ; la date de modification du fichier est une simple métadonnée |
 | Transcriptions PowerShell | `parse-file powershell-transcript` | Commandes avec leur sortie ; utilisateur, ordinateur, application hôte et processus de chaque session ; avec les en-têtes d'invocation, l'heure de début de chaque commande | Heures locales sans décalage ; sans en-têtes d'invocation, les commandes n'ont pas d'heure ; un script exécuté avec `-Command` n'enregistre aucune commande |
@@ -69,7 +70,7 @@
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
-## 272 artefacts répartis en 64 familles { #individual-artifacts }
+## 274 artefacts répartis en 65 familles { #individual-artifacts }
 
 Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
 

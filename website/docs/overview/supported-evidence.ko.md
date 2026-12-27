@@ -1,6 +1,6 @@
 # 지원하는 증거 유형 { #supported-evidence }
 
-[**64개 범주에 속하는 아티팩트 272종**](#individual-artifacts)
+[**65개 범주에 속하는 아티팩트 274종**](#individual-artifacts)
 
 | 증거 출처 | Juntei 명령어 | 가장 유용한 용도 | 중요한 제한 사항 |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | Outlook(PST, OST, MSG, OFT) | `parse-file outlook` | 보낸 사람, 받는 사람, 시각, 첨부 파일이 포함된 이메일. 연락처, 일정 항목, 작업. 폴더, 숨겨진 설정 항목, 저장된 그대로의 모든 속성 | 보낸 사람의 주소는 위조될 수 있음, 더 이상 어느 폴더에도 없는 항목은 복구되지 않음, 오프라인 주소록, 자동 완성 및 기타 Outlook 파일은 아직 읽지 않음 |
 | LNK 바로 가기 | `parse-file lnk` | 열린 대상, 인수, 볼륨, 공유, 원본 머신 | 대상이 실행되지 않아도 바로 가기가 생성될 수 있음 |
 | Jump Lists | `parse-file jump-lists` | 애플리케이션이 연 항목, 고정, 사용 내역 및 포함된 LNK 데이터 | 애플리케이션별로 동작과 보존 방식이 다름 |
+| 메모장 탭 | `parse-file notepad-tabs` | Windows 11 메모장에 입력하고 저장하지 않은 텍스트, 편집을 재생한 파일의 저장되지 않은 변경 사항, 메모장에서 열려 있던 파일, 창의 탭 순서 | 마지막 세션만 남음. 입력 시간 없음. 최근 버전에서는 저장된 파일의 탭에 텍스트가 없음 |
 | PowerShell PSReadLine 기록 | `parse-file powershell-history` | 저장된 명령줄, 사용자, 호스트 및 소스 줄 번호 | 명령별 타임스탬프 없음. 파일 수정 시각은 메타데이터일 뿐임 |
 | PowerShell 트랜스크립트 | `parse-file powershell-transcript` | 명령과 그 출력. 각 세션의 사용자, 컴퓨터, 호스트 애플리케이션, 프로세스. 호출 헤더가 있으면 각 명령의 시작 시간 | 오프셋 없는 로컬 시간. 호출 헤더가 없으면 명령에 시간이 없음. `-Command`로 실행한 스크립트는 명령을 기록하지 않음 |
 | Unix 셸 및 REPL 기록(Git Bash, WSL, Python, Node.js) | `parse-file shell-history` | bash, zsh, fish, ksh93와 Python 및 Node.js 프롬프트에서 입력한 명령. 사용자, WSL 배포판, 셸이 기록한 경우 시간 | 대부분의 항목에 시간이 없음(bash는 `HISTTIMEFORMAT`이 있을 때만 타임스탬프를 기록함). 대부분의 셸은 종료될 때 기록을 저장하며, 기록은 끄거나 편집할 수 있음. WSL 2 디스크는 읽지 않음 |
@@ -69,7 +70,7 @@
 | 레지스트리의 그룹 정책 상태 | `parse-registry group-policy` | 컴퓨터 및 사용자별 정책 링크, 정책 목록, 처리 기록, 도메인 컨트롤러 및 처리 시각 | 레지스트리 흔적만 남은 경우 일부 파일을 수집하지 못했거나 캐시가 갱신되었을 수 있습니다. 실행 사실을 보고하기 전에 해당 호스트에서 프로세스 생성 이벤트를 확인합니다. |
 | 시스템 정보 | `parse-registry system-info` | 컴퓨터 및 도메인 이름, Windows 버전과 설치 날짜, 표준 시간대, 마지막 종료, 마지막 사용자, 프로필, SID | 수집 시점의 구성임, `InstallDate`는 기능 업그레이드 시 바뀌며 Windows 11은 자신을 Windows 10으로 표시함 |
 
-## 64개 범주에 속하는 아티팩트 272종 { #individual-artifacts }
+## 65개 범주에 속하는 아티팩트 274종 { #individual-artifacts }
 
 서로 다른 파일 유형, 레지스트리 아티팩트, 데이터베이스 레코드 집합을 기준으로 집계합니다. BAM과 DAM은 각각 집계합니다. Windows Search의 ESE 버전과 SQLite 버전은 한 범주로 묶습니다. 복사본, 순환 로그, 복구용 파일, 디스크 이미지 및 탐지 규칙은 별도로 세지 않습니다.
 

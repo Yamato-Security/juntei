@@ -53,6 +53,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file iis` | IIS W3C / HTTPERR | [سجلات IIS W3C وHTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`، `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [اختصارات LNK](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | ملفات `TabState` و`WindowState` الخاصة بـ Notepad | [علامات تبويب Notepad](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`، `*.ost`، `*.msg`، `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [سجل PowerShell](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md) |

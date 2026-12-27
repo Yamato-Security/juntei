@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**272 artefacts répartis en 64 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**274 artefacts répartis en 65 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,
@@ -23,6 +23,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Quel nom ou quel horodatage existait avant une modification des métadonnées ? | [$LogFile](logfile.md) | [$MFT](mft.md), [Journal USN](usn-journal.md), [$I30](i30.md) |
 | Qui est propriétaire d'un fichier, et qui peut le modifier ? | [$Secure:$SDS](secure-sds.md) avec [$MFT](mft.md) | [SAM](sam.md), journaux d'événements Security |
 | Sur quel volume se trouvait la cible d'un raccourci ou d'un fichier Prefetch ? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [Périphériques USB](usb.md) |
+| Qu'a-t-on saisi dans le Bloc-notes sans jamais l'enregistrer, et quels fichiers y étaient ouverts ? | [Onglets du Bloc-notes](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` et journal USN |
 | Qu'a ouvert un utilisateur ? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Chronologie Windows](activities-cache.md), SRUM, Prefetch |
 | Quels programmes et fichiers un utilisateur a-t-il ouverts, et combien de temps les programmes ont-ils été utilisés ? | [Chronologie Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Un programme a-t-il transféré une grande quantité de données ? | [SRUM](srum.md) | Télémétrie du pare-feu, du proxy, DNS, des paquets ou de l'EDR |

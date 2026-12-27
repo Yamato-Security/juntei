@@ -1,6 +1,6 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
-[**64 ailede 272 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**65 ailede 274 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu
@@ -24,6 +24,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Bir dosyanın sahibi kim ve onu kim değiştirebilir? | [$MFT](mft.md) ile birlikte [$Secure:$SDS](secure-sds.md) | [SAM](sam.md), Security olay günlükleri |
 | Bir kısayolun veya Prefetch dosyasının hedefi hangi birimdeydi? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [USB aygıtları](usb.md) |
 | Bir kullanıcı neyi açtı? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows Zaman Çizelgesi](activities-cache.md), SRUM, Prefetch |
+| Not Defteri'ne ne yazıldı ve hiç kaydedilmedi, Not Defteri'nde hangi dosyalar açıktı? | [Not Defteri Sekmeleri](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` ve USN Günlüğü |
 | Bir kullanıcı hangi programları ve dosyaları açtı, programlar ne kadar süre kullanıldı? | [Windows Zaman Çizelgesi](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Bir program büyük miktarda veri aktardı mı? | [SRUM](srum.md) | Güvenlik duvarı, proxy, DNS, paket veya EDR telemetrisi |
 | Bir kullanıcı hangi web sitelerini ziyaret etti ve neler indirdi? | [Web Tarayıcıları](browser.md), [Internet Explorer ve Eski Edge](webcache.md) | Proxy ve DNS günlükleri, `$MFT` ve USN Günlüğü, Defender, SRUM |

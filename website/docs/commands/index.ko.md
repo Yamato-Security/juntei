@@ -53,6 +53,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C 및 HTTPERR 로그](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK 바로 가기](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | 메모장의 `TabState` 및 `WindowState` 파일 | [메모장 탭](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell 기록](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell 트랜스크립트](../artifacts/powershell-transcripts.md) |

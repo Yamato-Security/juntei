@@ -54,6 +54,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 | `parse-file iis` | IIS W3C / HTTPERR | [Registros W3C de IIS y HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Accesos directos LNK](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | Archivos `TabState` y `WindowState` del Bloc de notas | [Pestañas del Bloc de notas](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [Historial de PowerShell](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [Transcripciones de PowerShell](../artifacts/powershell-transcripts.md) |

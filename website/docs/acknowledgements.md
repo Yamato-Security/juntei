@@ -118,8 +118,8 @@ embedded in Juntei; consult each project for its license.
 - ogmini's **Notepad-State-Library** (MIT) and blog posts were the reference for Windows 11
   Notepad's tab and window files, with AbdulRhman Alfaifi's write-up *Exploring Windows Artifacts:
   Notepad Files*, his **notepad_parser** (MIT or Apache-2.0) and **Velociraptor**'s
-  `Windows.Forensics.NotepadParser` artifact. Public test files of both projects are in Juntei's
-  tests, and notepad_parser was an independent reading.
+  `Windows.Forensics.NotepadParser` artifact. Public test files of Notepad-State-Library and
+  notepad_parser are in Juntei's tests, and notepad_parser was an independent reading.
 - Microsoft's Task Scheduler schema was the reference for scheduled task files; the DFIR Artifact
   Museum supplied public task files from Windows 10 and Windows Server 2022. Microsoft's
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

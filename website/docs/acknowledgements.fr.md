@@ -102,6 +102,11 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - Le parseur du Pare-feu Windows de **Plaso** et son journal de test ont servi de références pour les journaux du
   Pare-feu Windows, avec la documentation de Microsoft sur les champs du journal ; le journal de test de Plaso figure
   dans les tests de Juntei.
+- La **Notepad-State-Library** (MIT) d'ogmini et ses articles de blog ont servi de référence pour les fichiers
+  d'onglet et de fenêtre du Bloc-notes de Windows 11, avec l'article *Exploring Windows Artifacts: Notepad Files*
+  d'AbdulRhman Alfaifi, son **notepad_parser** (MIT ou Apache-2.0) et l'artefact `Windows.Forensics.NotepadParser`
+  de **Velociraptor**. Des fichiers de test publics de Notepad-State-Library et de notepad_parser figurent dans les
+  tests de Juntei, et notepad_parser a servi de lecture indépendante.
 - Le schéma du Planificateur de tâches de Microsoft a servi de référence pour les fichiers des tâches planifiées ;
   le DFIR Artifact Museum a fourni des fichiers de tâches publics de Windows 10 et de Windows Server 2022. Le format
   de fichier .JOB de

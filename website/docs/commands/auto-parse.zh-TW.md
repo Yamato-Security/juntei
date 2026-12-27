@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**64 類，共 272 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**65 類，共 274 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -189,6 +189,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作
 - LNK 捷徑
 - Jump Lists
+- [記事本索引標籤](../artifacts/notepad-tabs.md)：Windows 11 記事本的索引標籤，包括其檔案、設定與文字（已重播未儲存的編輯），以及其視窗的索引標籤順序
 - 資源回收筒：已刪除項目的原始路徑、大小、刪除時間與使用者
 - 排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`）：每個工作的動作、帳戶、觸發程序、設定與註冊資訊，以及 `.job` 檔案的上次執行
 - RDP 點陣圖快取：使用者看過的遠端畫面圖塊，以及每個快取檔案的
@@ -292,6 +293,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -438,7 +441,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `BrowserActivity` | 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程，以及復原的已刪除項目；Internet Explorer 與舊版 Edge 的 WebCache |
 | `Communication` | Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作 |
 | `ExternalDevices` | USB 裝置與磁碟區 |
-| `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
+| `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、記事本索引標籤、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
 | `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
 | `NetworkActivity` | BITS 工作（已排入佇列的下載與上傳）；CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；IIS 要求，以及指定 `--sigma` 時的 Sigma 警示；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知；Apache、Nginx 與 Tomcat 存取記錄檔及其 Sigma 警示 |
@@ -468,6 +471,7 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `BitsJobs.csv`、
 `CryptnetUrlCache.csv`、
 `FirewallLogs.csv`、
+`NotepadTabs.csv`、
 `WebAccessLogs-Requests.csv`、`WebAccessLogs-SigmaAlerts.csv`、
 `NTDS.csv`、
 `PowerShellHistory.csv`、`PowerShellTranscripts.csv`、
@@ -737,3 +741,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Unix Shell 與 REPL 歷程記錄 { #unix-shell-and-repl-histories }
 
 會在使用者、服務與系統設定檔，以及 WSL 發行版的主資料夾（`rootfs\home\<user>` 與 `rootfs\root`，以及第一版 WSL 的 `lxss\home\<user>` 與 `lxss\root`）中探索 `.bash_history`、`.sh_history`、`.zsh_history`、`.zhistory`、`.local\share\fish\fish_history`、`.python_history` 與 `.node_repl_history`，並在 VHDX/E01 暫存作業期間複製。其他資料夾中的相同名稱會被略過。結果儲存為 `ShellHistory/ShellHistory.csv`（依所選格式也可為 `.json`/`.jsonl`）。這些時間為 UTC，因此 `-Z` 會以其時區偏移顯示，而 `super-timeline` 會為每個有時間的項目產生一個事件。大多數項目沒有時間，只會保留在剖析結果中。請參閱 [Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)。
+
+## 記事本索引標籤 { #notepad-tabs }
+
+會在任何設定檔中探索 `TabState` 與 `WindowState` 資料夾內以 GUID 命名的檔案（`<GUID>.bin`、`<GUID>.0.bin` 與 `<GUID>.1.bin`），並在 VHDX/E01 暫存作業期間複製。其他資料夾中的相同名稱會被略過。結果儲存為 `FileAndFolderOpening/NotepadTabs.csv`（依所選格式也可為 `.json`/`.jsonl`）。記事本保存的檔案時間為 UTC，因此 `-Z` 會以其時區偏移顯示，而 `super-timeline` 會為每個索引標籤保存的檔案時間產生一個事件。請參閱 [記事本索引標籤](../artifacts/notepad-tabs.md)。

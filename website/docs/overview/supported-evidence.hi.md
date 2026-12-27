@@ -1,6 +1,6 @@
 # समर्थित साक्ष्य स्रोत { #supported-evidence }
 
-[**64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
+[**65 समूहों में 274 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
 
 | साक्ष्य स्रोत | Juntei command | सबसे अधिक उपयोगी | महत्वपूर्ण सीमा |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mail, अपने senders, recipients, समयों और attachments सहित; contacts, calendar items और tasks; folders, छिपे हुए settings items और हर property जैसी stored है | Sender का address जाली हो सकता है; जो items अब किसी folder में नहीं हैं, वे recover नहीं किए जाते; offline address books, autocomplete और Outlook की अन्य files अभी नहीं पढ़ी जातीं |
 | LNK शॉर्टकट | `parse-file lnk` | खोले गए targets, arguments, volumes, shares, स्रोत machine | Target चले बिना भी shortcut बनाया जा सकता है |
 | Jump Lists | `parse-file jump-lists` | Application द्वारा खोले गए items, pinning, उपयोग और अंतर्निहित LNK data | Application-विशिष्ट व्यवहार और retention |
+| Notepad टैब | `parse-file notepad-tabs` | Windows 11 Notepad में टाइप किया गया text जो कभी सहेजा नहीं गया, files में बिना सहेजे बदलाव (edits replay करके), Notepad में खुली files और windows का tab क्रम | केवल आख़िरी session; टाइप करने का कोई समय नहीं; हाल के versions में सहेजी गई file के tab में कोई text नहीं होता |
 | PowerShell PSReadLine इतिहास | `parse-file powershell-history` | सहेजी गई कमांड लाइनें, उपयोगकर्ता, होस्ट और स्रोत पंक्ति संख्याएँ | प्रति-कमांड टाइमस्टैम्प नहीं; फ़ाइल संशोधन समय केवल मेटाडेटा है |
 | PowerShell ट्रांसक्रिप्ट | `parse-file powershell-transcript` | Commands उनके output के साथ; हर session का उपयोगकर्ता, computer, host application और process; invocation headers के साथ, हर command का start time | Offset के बिना local times; invocation headers के बिना commands का कोई समय नहीं; `-Command` से चलाई गई script कोई command दर्ज नहीं करती |
 | Unix शेल और REPL इतिहास (Git Bash, WSL, Python, Node.js) | `parse-file shell-history` | bash, zsh, fish, ksh93 और Python तथा Node.js के prompts में टाइप किए गए commands, उपयोगकर्ता, WSL distribution और, जहाँ shell ने लिखा हो, समय के साथ | ज़्यादातर entries का कोई समय नहीं होता (bash time stamps केवल `HISTTIMEFORMAT` के साथ लिखता है); ज़्यादातर shells exit करते समय अपनी history सहेजते हैं, और history को बंद या edit किया जा सकता है; WSL 2 disks नहीं पढ़ी जातीं |
@@ -69,7 +70,7 @@
 | रजिस्ट्री में समूह नीति की स्थिति | `parse-registry group-policy` | कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय | रजिस्ट्री में संकेत होने पर भी फ़ाइल न मिलने का कारण अधूरा संग्रह या कैश अपडेट हो सकता है। स्क्रिप्ट चलने की पुष्टि के लिए उसी कंप्यूटर पर प्रोसेस बनने की घटनाएँ देखें। |
 | सिस्टम जानकारी | `parse-registry system-info` | Computer और domain नाम, Windows version और install तिथि, time zone, अंतिम shutdown, अंतिम उपयोगकर्ता, profiles, SIDs | Collection के समय का configuration; `InstallDate` feature upgrades के साथ बदलता है, और Windows 11 स्वयं को Windows 10 कहता है |
 
-## 64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
+## 65 समूहों में 274 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
 
 हर प्रविष्टि एक अलग फ़ाइल प्रकार, रजिस्ट्री आर्टिफ़ैक्ट या डेटाबेस रिकॉर्ड समूह है। BAM और DAM को अलग-अलग गिना जाता है। Windows Search के ESE और SQLite संस्करण एक ही समूह में हैं। प्रतियों, रोटेट किए गए लॉग, रिकवरी फ़ाइलों, डिस्क इमेज और डिटेक्शन नियमों को अलग से नहीं गिना जाता।
 

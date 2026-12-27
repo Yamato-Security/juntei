@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**272 artefatos individuais em 64 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**274 artefatos individuais em 65 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -23,6 +23,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | Que nome ou carimbo de data/hora existia antes de uma alteração de metadados? | [$LogFile](logfile.md) | [$MFT](mft.md), [Diário USN](usn-journal.md), [$I30](i30.md) |
 | Quem é o proprietário de um arquivo, e quem pode alterá-lo? | [$Secure:$SDS](secure-sds.md) com [$MFT](mft.md) | [SAM](sam.md), logs de eventos Security |
 | Em qual volume estava o destino de um atalho ou de um arquivo Prefetch? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [dispositivos USB](usb.md) |
+| O que foi digitado no Bloco de Notas e nunca salvo, e quais arquivos estavam abertos nele? | [Abas do Bloco de Notas](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` e Diário USN |
 | O que um usuário abriu? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Linha do tempo do Windows](activities-cache.md), SRUM, Prefetch |
 | Quais programas e arquivos um usuário abriu, e por quanto tempo os programas ficaram em uso? | [Linha do tempo do Windows](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | Um programa transferiu uma grande quantidade de dados? | [SRUM](srum.md) | Telemetria de firewall, proxy, DNS, pacotes ou EDR |

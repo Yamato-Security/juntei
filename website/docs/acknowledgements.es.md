@@ -112,6 +112,11 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
 - El analizador del Firewall de Windows de **Plaso** y su registro de prueba sirvieron de referencia para los registros
   del Firewall de Windows, junto con la documentación de Microsoft sobre los campos del registro; el registro de prueba
   de Plaso está en las pruebas de Juntei.
+- La **Notepad-State-Library** (MIT) de ogmini y sus entradas de blog fueron la referencia para los archivos de
+  pestañas y ventanas del Bloc de notas de Windows 11, junto con el artículo *Exploring Windows Artifacts: Notepad
+  Files* de AbdulRhman Alfaifi, su **notepad_parser** (MIT o Apache-2.0) y el artefacto
+  `Windows.Forensics.NotepadParser` de **Velociraptor**. Hay archivos de prueba públicos de Notepad-State-Library y
+  de notepad_parser en las pruebas de Juntei, y notepad_parser sirvió de lectura independiente.
 - El esquema del Programador de tareas de Microsoft sirvió de referencia para los archivos de tareas programadas; el
   DFIR Artifact Museum aportó archivos de tareas públicos de Windows 10 y Windows Server 2022. El formato de archivo
   .JOB de

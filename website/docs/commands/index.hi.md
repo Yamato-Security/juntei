@@ -50,6 +50,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C और HTTPERR लॉग](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK शॉर्टकट](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | Notepad की `TabState` और `WindowState` files | [Notepad टैब](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell इतिहास](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell ट्रांसक्रिप्ट](../artifacts/powershell-transcripts.md) |

@@ -162,7 +162,7 @@ La configuration du fuseau horaire des systèmes collectés est disponible dans 
 
 ## Parseurs exécutés { #parsers-it-runs }
 
-[**272 artefacts répartis en 64 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**274 artefacts répartis en 65 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 L'échec d'un parseur n'arrête pas les autres. `auto-parse` exécute ces tâches pour chaque ordinateur
 découvert. Les tâches utilisent les mêmes commandes regroupées par source que l'analyse manuelle, telles que
@@ -198,6 +198,8 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 - Fichiers PST, OST, MSG et OFT d'Outlook : dossiers, éléments, destinataires, pièces jointes, contacts, éléments de calendrier et tâches
 - Raccourcis LNK
 - Jump Lists
+- [Onglets du Bloc-notes](../artifacts/notepad-tabs.md) : les onglets du Bloc-notes de Windows 11 avec leurs fichiers,
+  leurs paramètres et leur texte (modifications non enregistrées rejouées), et l'ordre des onglets de ses fenêtres
 - Corbeille : chemins d'origine, tailles, dates de suppression et utilisateurs des éléments supprimés
 - Fichiers des tâches planifiées (`Windows\System32\Tasks` et `Windows\Tasks\*.job`) : actions, compte,
   déclencheurs, paramètres et informations d'inscription de chaque tâche, et dernière exécution d'un fichier `.job`
@@ -304,6 +306,8 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -450,7 +454,7 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 | `BrowserActivity` | Historique, téléchargements, cookies et historique des formulaires des navigateurs web, avec les entrées supprimées récupérées ; WebCache d'Internet Explorer et de l'ancien Edge |
 | `Communication` | Fichiers PST, OST, MSG et OFT d'Outlook : dossiers, éléments, destinataires, pièces jointes, contacts, éléments de calendrier et tâches |
 | `ExternalDevices` | Périphériques et volumes USB |
-| `FileAndFolderOpening` | Jump Lists, raccourcis LNK, Microsoft Office, listes MRU, boîtes de dialogue Ouvrir et Enregistrer sous, RecentDocs, ShellBags |
+| `FileAndFolderOpening` | Jump Lists, raccourcis LNK, Microsoft Office, listes MRU, onglets du Bloc-notes, boîtes de dialogue Ouvrir et Enregistrer sous, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Corbeille, ShimCache, index de Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Journal USN |
 | `NetworkActivity` | Tâches BITS (téléchargements et envois mis en file d'attente) ; cache d'URL de CryptoAPI (téléchargements `certutil -urlcache`, CRL et réponses OCSP) ; journaux du Pare-feu Windows (connexions autorisées et paquets rejetés) ; requêtes IIS et, avec `--sigma`, leurs alertes Sigma ; profils réseau, interfaces, partages, proxys de ports et routes ; connexions, trafic et notifications push SRUM ; journaux d'accès d'Apache, de Nginx et de Tomcat avec leurs alertes Sigma |
@@ -480,6 +484,7 @@ Les noms de fichiers CSV par défaut sont `Registry-SAM.csv`, `LNK.csv`, `Recycl
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -752,3 +757,7 @@ Les fichiers nommés `PowerShell_transcript.*.txt` sont découverts dans n'impor
 ## Historiques des shells Unix et des REPL { #unix-shell-and-repl-histories }
 
 Les fichiers `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` et `.node_repl_history` sont découverts dans les profils utilisateur, de service et système, ainsi que dans les dossiers personnels des distributions WSL (`rootfs\home\<user>` et `rootfs\root`, et, pour la première version de WSL, `lxss\home\<user>` et `lxss\root`), et copiés lors de la préparation des images VHDX/E01. Les mêmes noms dans d'autres dossiers sont ignorés. Les résultats sont enregistrés dans `ShellHistory/ShellHistory.csv` (ou `.json`/`.jsonl` selon le format choisi). Les heures sont en UTC : `-Z` les affiche avec son décalage, et `super-timeline` crée un événement pour chaque entrée datée. La plupart des entrées n'ont pas d'heure et restent uniquement dans les résultats de l'analyse. Voir [Historique des shells Unix et des REPL](../artifacts/shell-history.md).
+
+## Onglets du Bloc-notes { #notepad-tabs }
+
+Les fichiers nommés d'après un GUID (`<GUID>.bin`, `<GUID>.0.bin` et `<GUID>.1.bin`) dans les dossiers `TabState` et `WindowState` sont découverts dans n'importe quel profil et copiés lors de la préparation des images VHDX/E01. Les mêmes noms dans d'autres dossiers sont ignorés. Les résultats sont enregistrés dans `FileAndFolderOpening/NotepadTabs.csv` (ou `.json`/`.jsonl` selon le format choisi). Les dates de fichier stockées sont en UTC : `-Z` les affiche avec son décalage, et `super-timeline` crée un événement à partir de la date de fichier stockée de chaque onglet. Voir [Onglets du Bloc-notes](../artifacts/notepad-tabs.md).

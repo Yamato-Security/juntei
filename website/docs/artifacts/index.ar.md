@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**272 أثرًا رقميًا ضمن 64 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**274 أثرًا رقميًا ضمن 65 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -24,6 +24,7 @@
 | من يملك الملف، ومن يحق له تغييره؟ | [$Secure:$SDS](secure-sds.md) مع [$MFT](mft.md) | [SAM](sam.md)، سجلات أحداث Security |
 | على أي وحدة تخزين كان هدف اختصار أو ملف Prefetch؟ | [$Boot](boot.md) | [LNK](lnk.md)، [Prefetch](prefetch.md)، [أجهزة USB](usb.md) |
 | ماذا فتح المستخدم؟ | [Jump Lists](jump-lists.md)، [LNK](lnk.md)، [RecentDocs](recentdocs.md) | [المخطط الزمني لـ Windows](activities-cache.md)، SRUM، Prefetch |
+| ما الذي كُتب في Notepad ولم يُحفظ قط، وما الملفات التي كانت مفتوحة فيه؟ | [علامات تبويب Notepad](notepad-tabs.md) | [Jump Lists](jump-lists.md)، [LNK](lnk.md)، [RecentDocs](recentdocs.md)، و`$MFT` ودفتر يومية USN |
 | ما البرامج والملفات التي فتحها المستخدم، وكم من الوقت استُخدمت البرامج؟ | [المخطط الزمني لـ Windows](activities-cache.md) | [Prefetch](prefetch.md)، [UserAssist](userassist.md)، [Jump Lists](jump-lists.md)، [LNK](lnk.md) |
 | هل نقل برنامج ما كمية كبيرة من البيانات؟ | [SRUM](srum.md) | الجدار الناري، أو الوكيل (proxy)، أو DNS، أو الحزم، أو بيانات EDR |
 | ما مواقع الويب التي زارها المستخدم، وماذا نزّل؟ | [متصفحات الويب](browser.md)، [Internet Explorer وEdge القديم](webcache.md) | سجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN، وDefender، وSRUM |

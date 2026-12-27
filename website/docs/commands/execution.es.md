@@ -1,7 +1,7 @@
 # Comandos de archivos { #file-commands }
 
 `parse-file` procesa archivos específicos de artefactos: Prefetch, accesos directos, Jump Lists, la caché de URL de CryptoAPI, el historial de detecciones, los registros y la cuarentena de
-Defender, los registros del Firewall de Windows, el historial y las transcripciones de PowerShell, los archivos PST, OST, MSG y OFT de Outlook, los archivos de índice de la Papelera de reciclaje, los archivos de tareas del Programador de tareas, los registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect, los registros de acceso de IIS, Apache, Nginx y Tomcat y los historiales de los shells de Unix y de los prompts de Python y Node.js. Los Jump Lists automáticos utilizan un contenedor de archivo compuesto; los Jump Lists personalizados utilizan una
+Defender, los registros del Firewall de Windows, las pestañas que conserva el Bloc de notas de Windows 11, el historial y las transcripciones de PowerShell, los archivos PST, OST, MSG y OFT de Outlook, los archivos de índice de la Papelera de reciclaje, los archivos de tareas del Programador de tareas, los registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect, los registros de acceso de IIS, Apache, Nginx y Tomcat y los historiales de los shells de Unix y de los prompts de Python y Node.js. Los Jump Lists automáticos utilizan un contenedor de archivo compuesto; los Jump Lists personalizados utilizan una
 estructura binaria diferente. Ambos pertenecen al mismo comando de artefacto.
 
 Windows 11 22H2+ · [Registros del Asistente para la compatibilidad de programas](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -367,6 +367,47 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 Consulte [Accesos directos LNK](../artifacts/lnk.md).
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+Un registro por pestaña y uno por copia de WindowState. Una pestaña muestra la ruta, la codificación y los finales
+de línea de su archivo guardado, su configuración y su texto, con las ediciones sin guardar que el Bloc de notas
+conserva después del texto reproducidas. Una ventana muestra sus pestañas en orden, la pestaña activa y su posición
+y tamaño. El resumen enumera cada pestaña con texto sin guardar. Consulte
+[Pestañas del Bloc de notas](../artifacts/notepad-tabs.md).
 
 ## `parse-file outlook` { #parse-file-outlook }
 

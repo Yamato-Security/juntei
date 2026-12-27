@@ -1,6 +1,6 @@
 # Sumber bukti yang didukung { #supported-evidence }
 
-[**272 artefak dalam 64 kelompok**](#individual-artifacts)
+[**274 artefak dalam 65 kelompok**](#individual-artifacts)
 
 | Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
 |---|---|---|---|
@@ -23,6 +23,7 @@
 | Linimasa Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Aplikasi dan berkas yang dibuka pengguna, berapa lama aplikasi digunakan, penyalinan dan penempelan serta teks clipboard yang disinkronkan, per akun; unggahan tertunda dan aktivitas terhapus dipulihkan | Sebuah aktivitas dapat disinkronkan dari perangkat lain milik akun; hanya aplikasi yang melaporkan aktivitas yang menyebutkan berkas yang dibukanya; catatan kedaluwarsa setelah sekitar 30 hari (7 hari untuk penyalinan dan penempelan) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mail beserta pengirim, penerima, waktu, dan lampirannya; kontak, item kalender, dan tugas; folder, item pengaturan tersembunyi, dan setiap properti sebagaimana tersimpan | Alamat pengirim dapat dipalsukan; item yang sudah tidak ada di folder mana pun tidak dipulihkan; buku alamat offline, autocomplete, dan berkas Outlook lainnya belum dibaca |
 | Pintasan LNK | `parse-file lnk` | Target yang dibuka, argumen, volume, share, mesin sumber | Pintasan dapat dibuat tanpa targetnya dijalankan |
+| Tab Notepad | `parse-file notepad-tabs` | Teks yang diketik di Notepad Windows 11 dan tidak pernah disimpan, perubahan yang belum disimpan pada berkas dengan editnya diterapkan ulang, berkas yang terbuka di Notepad, dan urutan tab di jendela | Hanya sesi terakhir; tidak ada waktu pengetikan; pada versi terbaru, tab berkas tersimpan tidak memuat teks |
 | Jump Lists | `parse-file jump-lists` | Item yang dibuka aplikasi, penyematan, penggunaan, dan data LNK yang tertanam | Perilaku dan retensi bergantung pada aplikasi |
 | Riwayat PowerShell PSReadLine | `parse-file powershell-history` | Baris perintah tersimpan, pengguna, host, dan nomor baris sumber | Tidak ada stempel waktu per perintah; waktu modifikasi berkas hanya metadata |
 | Transkrip PowerShell | `parse-file powershell-transcript` | Perintah beserta keluarannya; pengguna, komputer, aplikasi host, dan proses setiap sesi; dengan header pemanggilan, waktu mulai setiap perintah | Waktu lokal tanpa offset; tanpa header pemanggilan, perintah tidak memiliki waktu; skrip yang dijalankan dengan `-Command` tidak mencatat perintah apa pun |
@@ -69,7 +70,7 @@
 | Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
-## 272 artefak dalam 64 kelompok { #individual-artifacts }
+## 274 artefak dalam 65 kelompok { #individual-artifacts }
 
 Setiap entri mewakili jenis berkas, artefak registri, atau kumpulan rekaman basis data yang berbeda. BAM dan DAM dihitung terpisah. Versi ESE dan SQLite dari Windows Search masuk satu kelompok. Salinan, rotasi log, berkas pemulihan, citra disk, dan aturan deteksi tidak menambah jumlah artefak.
 

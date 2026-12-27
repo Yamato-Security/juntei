@@ -1,6 +1,6 @@
 # Команди для файлів { #file-commands }
 
-`parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, кеш URL-адрес CryptoAPI, історію виявлень, журнали й карантин Defender, журнали брандмауера Windows, історію й транскрипти PowerShell,
+`parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, кеш URL-адрес CryptoAPI, історію виявлень, журнали й карантин Defender, журнали брандмауера Windows, збережені вкладки Блокнота Windows 11, історію й транскрипти PowerShell,
 файли PST, OST, MSG і OFT Outlook, індексні файли кошика, файли завдань Task Scheduler, журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect, журнали доступу IIS, Apache, Nginx і Tomcat, а також історії оболонок Unix та інтерактивних консолей Python і Node.js. Автоматичні Jump Lists використовують контейнер складеного
 файлу (compound file); користувацькі Jump Lists мають інший двійковий формат. Обидва типи належать
 до тієї самої команди артефакту.
@@ -369,6 +369,43 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 Див. [Ярлики LNK](../artifacts/lnk.md).
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+По одному запису на кожну вкладку й на кожну копію WindowState. Для вкладки показано шлях, кодування й закінчення рядків збереженого файлу, її налаштування і текст із відтвореними незбереженими правками, які Блокнот тримає після тексту. Для вікна показано його вкладки по порядку, активну вкладку, а також положення й розмір. Підсумок перелічує кожну вкладку з незбереженим текстом. Див. [Вкладки Блокнота](../artifacts/notepad-tabs.md).
 
 ## `parse-file outlook` { #parse-file-outlook }
 

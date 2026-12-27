@@ -1,6 +1,6 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
-[**64 ailede 272 ayrı adli bilişim artefaktı**](#individual-artifacts)
+[**65 ailede 274 ayrı adli bilişim artefaktı**](#individual-artifacts)
 
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
@@ -24,6 +24,7 @@
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | Gönderenleri, alıcıları, zamanları ve ekleriyle birlikte e-postalar; kişiler, takvim öğeleri ve görevler; klasörler, gizli ayar öğeleri ve saklandığı haliyle her özellik | Gönderenin adresi sahte olabilir; artık hiçbir klasörde bulunmayan öğeler kurtarılmaz; çevrimdışı adres defterleri, otomatik tamamlama ve diğer Outlook dosyaları henüz okunmamaktadır |
 | LNK kısayolları | `parse-file lnk` | Açılan hedefler, bağımsız değişkenler, birimler, paylaşımlar, kaynak makine | Bir kısayol, hedef çalışmadan oluşturulabilir |
 | Jump Lists | `parse-file jump-lists` | Uygulamaların açtığı öğeler, sabitleme, kullanım ve gömülü LNK verileri | Uygulamaya özgü davranış ve saklama |
+| Not Defteri sekmeleri | `parse-file notepad-tabs` | Windows 11 Not Defteri'ne yazılıp hiç kaydedilmemiş metin, dosyalardaki kaydedilmemiş değişiklikler (düzenlemeler yeniden uygulanmış olarak), Not Defteri'nde açık olan dosyalar ve pencerelerin sekme sırası | Yalnızca son oturum; yazma zamanı yok; son sürümlerde kaydedilmiş bir dosyanın sekmesi metin tutmaz |
 | PowerShell PSReadLine geçmişi | `parse-file powershell-history` | Kaydedilen komut satırları, kullanıcı, konak ve kaynak satır numaraları | Komut başına zaman damgası yoktur; dosya değiştirme zamanı yalnızca meta veridir |
 | PowerShell transkriptleri | `parse-file powershell-transcript` | Komutlar ve çıktıları; her oturumun kullanıcısı, bilgisayarı, konak uygulaması ve süreci; çağrı üst bilgileriyle her komutun başlangıç zamanı | Ofsetsiz yerel zamanlar; çağrı üst bilgileri yoksa komutların zamanı yoktur; `-Command` ile çalıştırılan bir betik hiçbir komut kaydetmez |
 | Unix kabuğu ve REPL geçmişleri (Git Bash, WSL, Python, Node.js) | `parse-file shell-history` | bash, zsh, fish, ksh93 ile Python ve Node.js istemlerinde yazılan komutlar; kullanıcı, WSL dağıtımı ve kabuk yazmışsa zaman | Girdilerin çoğunun zamanı yoktur (bash zaman damgalarını yalnızca `HISTTIMEFORMAT` ayarlıysa yazar); çoğu kabuk geçmişini kapanırken kaydeder ve geçmiş kapatılabilir veya düzenlenebilir; WSL 2 diskleri okunmaz |
@@ -69,7 +70,7 @@
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | Kayıt defterinde bir iz olup buna karşılık gelen dosyanın olmaması, eksik bir toplamayla veya önbelleğin yenilenmesiyle tutarlı olabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
-## 64 ailede 272 ayrı adli bilişim artefaktı { #individual-artifacts }
+## 65 ailede 274 ayrı adli bilişim artefaktı { #individual-artifacts }
 
 Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
 

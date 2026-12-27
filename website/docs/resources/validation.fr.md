@@ -315,6 +315,31 @@ publiques, les 13 057 cellules de comparaison partagées, y compris les horodat
 parseur de référence. Six fichiers refusés par la référence (listes personnalisées vides, pied de page manquant, ou fichier
 qui n'était pas une Jump List) ont été soit décodés, soit explicitement signalés par Juntei.
 
+## Onglets du Bloc-notes { #notepad-tabs }
+
+`parse-file notepad-tabs` lit les fichiers lui-même. Un lecteur Python indépendant, écrit pour la comparaison à partir
+des descriptions du format par ogmini et AbdulRhman Alfaifi, et qui ne partage aucun code avec Juntei, donne la même
+valeur pour les 1 449 champs des 63 enregistrements des fichiers de test du laboratoire, d'ogmini et synthétiques,
+ainsi que pour quatre instantanés supplémentaires de la session de laboratoire. Les seules différences portent sur les
+fichiers synthétiques endommagés, où Juntei conserve ce qui peut être lu et où le lecteur plus strict ne le fait pas :
+un texte tronqué, la partie lisible d'un bloc de modification tronqué, les enregistrements de fichiers d'état sans
+fichier d'onglet et d'une copie de fenêtre tronquée, et l'onglet placé par la seule copie de fenêtre dont la liste
+d'onglets est complète (qui échoue à son contrôle CRC32). Une date de fichier postérieure à l'an 9999 est vide dans
+Juntei, avec un problème signalé.
+
+[notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 d'Alfaifi, compilé à partir des sources,
+lit 125 fichiers d'onglet : les fichiers du laboratoire à huit moments de la session, les fichiers d'ogmini, les
+fichiers synthétiques et les propres échantillons de notepad_parser, dont les plus volumineux ne figurent pas dans les
+tests de Juntei. Les 1 541 valeurs comparées concordent toutes avec celles de Juntei : le type d'onglet, le chemin, la
+taille, la date du fichier (à la seconde près, telle que notepad_parser l'affiche), le SHA-256, l'encodage, les fins
+de ligne, le texte avec les blocs de modification appliqués, le nombre de blocs et, pour les onglets sans fichier
+d'état, la sélection et les paramètres.
+
+Les fichiers du laboratoire proviennent du Bloc-notes 11.2609 sous Windows 11, piloté par des frappes clavier dans une
+VM. La date stockée de chaque onglet de fichier est égale, à 100 nanosecondes près, à la date de dernière écriture du
+fichier, telle qu'elle avait été fixée avant que le Bloc-notes ne l'ouvre ou telle que l'enregistrement par le
+Bloc-notes l'a laissée, et le texte rejoué de chaque onglet correspond à ce qui a été saisi.
+
 ## Corbeille { #recycle-bin }
 
 `parse-file recycle-bin` est le parseur propre à Juntei. Sur les échantillons publics de

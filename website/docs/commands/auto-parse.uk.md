@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## Парсери, які вона запускає { #parsers-it-runs }
 
-[**272 окремі артефакти у 64 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**274 окремі артефакти у 65 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Збій одного парсера не зупиняє інші. `auto-parse` запускає ці завдання для кожного виявленого
 комп'ютера. Завдання використовують ті самі згруповані за джерелом команди, що й ручний аналіз, як-от
@@ -195,6 +195,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - файли Outlook PST, OST, MSG і OFT: папки, елементи, одержувачі, вкладення, контакти, елементи календаря та завдання
 - ярлики LNK
 - Jump Lists
+- [Вкладки Блокнота](../artifacts/notepad-tabs.md): вкладки Блокнота Windows 11 з їхніми файлами, налаштуваннями й текстом (з відтвореними незбереженими правками) і порядок вкладок у його вікнах
 - кошик: початкові шляхи, розміри, час видалення та користувачі видалених елементів
 - файли запланованих завдань (`Windows\System32\Tasks` і `Windows\Tasks\*.job`): дії, обліковий запис, тригери,
   параметри й відомості про реєстрацію кожного завдання, а також останній запуск із файлу `.job`
@@ -301,6 +302,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -447,7 +450,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `BrowserActivity` | Історія, завантаження, файли cookie та історія форм веб-браузерів разом із відновленими видаленими записами; WebCache Internet Explorer і застарілого Edge |
 | `Communication` | Файли Outlook PST, OST, MSG і OFT: папки, елементи, одержувачі, вкладення, контакти, елементи календаря та завдання |
 | `ExternalDevices` | Пристрої та томи USB |
-| `FileAndFolderOpening` | Jump Lists, ярлики LNK, Microsoft Office, списки MRU, діалоги відкриття та збереження файлів, RecentDocs, ShellBags |
+| `FileAndFolderOpening` | Jump Lists, ярлики LNK, Microsoft Office, списки MRU, вкладки Блокнота, діалоги відкриття та збереження файлів, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, кошик, ShimCache, індекс Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
 | `NetworkActivity` | Завдання BITS (завантаження й вивантаження в черзі); кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); журнали брандмауера Windows (дозволені підключення та відкинуті пакети); запити IIS і, з `--sigma`, сповіщення Sigma для них; мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM; журнали доступу Apache, Nginx і Tomcat з їхніми сповіщеннями Sigma |
@@ -477,6 +480,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -750,3 +754,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Історії оболонок Unix і REPL { #unix-shell-and-repl-histories }
 
 Файли `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` і `.node_repl_history` знаходяться в профілях користувачів, службових і системних профілях, а також у домашніх папках дистрибутивів WSL (`rootfs\home\<user>` і `rootfs\root`, а в першому випуску WSL — `lxss\home\<user>` і `lxss\root`) і копіюються під час підготовки VHDX/E01. Файли з такими самими назвами в інших папках пропускаються. Результати зберігаються як `ShellHistory/ShellHistory.csv` (або `.json`/`.jsonl` для вибраного формату). Час у них — UTC, тому `-Z` показує його із заданим зміщенням, а `super-timeline` створює подію з кожного запису, що має час. Більшість записів часу не мають і залишаються лише в результатах розбору. Див. [Історія оболонок Unix і REPL](../artifacts/shell-history.md).
+
+## Вкладки Блокнота { #notepad-tabs }
+
+Файли, названі за GUID (`<GUID>.bin`, `<GUID>.0.bin` і `<GUID>.1.bin`), у папках `TabState` і `WindowState` знаходяться в будь-якому профілі й копіюються під час підготовки VHDX/E01. Файли з такими самими назвами в інших папках пропускаються. Результати зберігаються як `FileAndFolderOpening/NotepadTabs.csv` (або `.json`/`.jsonl` для вибраного формату). Збережений час файлів указано в UTC, тому `-Z` показує його із заданим зміщенням, а `super-timeline` створює подію зі збереженого часу файлу кожної вкладки. Див. [Вкладки Блокнота](../artifacts/notepad-tabs.md).

@@ -1,7 +1,7 @@
 # คำสั่งสำหรับไฟล์ { #file-commands }
 
 `parse-file` จัดการไฟล์เฉพาะของแต่ละอาร์ติแฟกต์ ได้แก่ Prefetch, ทางลัด, Jump Lists, แคช URL ของ CryptoAPI, ประวัติการตรวจจับของ Defender ล็อกของ Defender และข้อมูลที่ Defender
-กักกัน ล็อกของไฟร์วอลล์ Windows ประวัติและทรานสคริปต์ของ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล ไฟล์งานของ Task Scheduler ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect ล็อกการเข้าถึงของ IIS, Apache, Nginx และ Tomcat และประวัติของเชลล์ Unix และของพรอมต์ Python และ Node.js Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
+กักกัน ล็อกของไฟร์วอลล์ Windows แท็บที่ Notepad ของ Windows 11 เก็บไว้ ประวัติและทรานสคริปต์ของ PowerShell ไฟล์ PST, OST, MSG และ OFT ของ Outlook ไฟล์ดัชนีของถังรีไซเคิล ไฟล์งานของ Task Scheduler ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect ล็อกการเข้าถึงของ IIS, Apache, Nginx และ Tomcat และประวัติของเชลล์ Unix และของพรอมต์ Python และ Node.js Automatic Jump Lists ใช้คอนเทนเนอร์แบบ compound file
 ส่วน custom Jump Lists ใช้โครงสร้างไบนารีที่ต่างออกไป ทั้งสองแบบอยู่ภายใต้คำสั่งอาร์ติแฟกต์เดียวกัน
 
 Windows 11 22H2+ · [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -367,6 +367,43 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 ดู [ทางลัด LNK](../artifacts/lnk.md)
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+หนึ่งเรคคอร์ดต่อหนึ่งแท็บ และหนึ่งเรคคอร์ดต่อสำเนา WindowState แต่ละชุด แท็บแสดงพาธ การเข้ารหัส และอักขระขึ้นบรรทัดใหม่ของไฟล์ที่บันทึกไว้ การตั้งค่า และข้อความของแท็บ โดยเล่นซ้ำการแก้ไขที่ยังไม่ได้บันทึกซึ่ง Notepad เก็บไว้ต่อท้ายข้อความ หน้าต่างแสดงแท็บของตนตามลำดับ แท็บที่ใช้งานอยู่ และตำแหน่งและขนาดของหน้าต่าง สรุปจะแสดงทุกแท็บที่มีข้อความที่ยังไม่ได้บันทึก ดู [แท็บของ Notepad](../artifacts/notepad-tabs.md)
 
 ## `parse-file outlook` { #parse-file-outlook }
 

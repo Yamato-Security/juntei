@@ -1,6 +1,6 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
-[**272 einzelne Artefakte in 64 Gruppen**](#individual-artifacts)
+[**274 einzelne Artefakte in 65 Gruppen**](#individual-artifacts)
 
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
@@ -23,6 +23,7 @@
 | Windows-Zeitachse (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Anwendungen und Dateien, die ein Benutzer geöffnet hat, wie lange Anwendungen verwendet wurden, Kopier- und Einfügevorgänge und synchronisierter Text der Zwischenablage, je Konto; ausstehende Uploads und wiederhergestellte gelöschte Aktivitäten | Eine Aktivität kann von einem anderen Gerät des Kontos synchronisiert worden sein; nur Anwendungen, die Aktivitäten melden, nennen die Dateien, die sie öffnen; Datensätze laufen nach etwa 30 Tagen ab (7 bei Kopieren und Einfügen) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-Mails mit ihren Absendern, Empfängern, Zeiten und Anhängen; Kontakte, Kalenderelemente und Aufgaben; Ordner, versteckte Einstellungselemente und jede Eigenschaft, wie gespeichert | Die Adresse eines Absenders kann gefälscht sein; Elemente, die in keinem Ordner mehr stehen, werden nicht wiederhergestellt; Offline-Adressbücher, AutoVervollständigen und andere Outlook-Dateien werden noch nicht gelesen |
 | LNK-Verknüpfungen | `parse-file lnk` | Geöffnete Ziele, Argumente, Volumes, Freigaben, Quellcomputer | Eine Verknüpfung kann erstellt werden, ohne dass das Ziel ausgeführt wird |
+| Editor-Tabs (Notepad) | `parse-file notepad-tabs` | Im Editor von Windows 11 eingegebener und nie gespeicherter Text, nicht gespeicherte Änderungen an Dateien mit angewendeten Bearbeitungen, im Editor geöffnete Dateien und die Tab-Reihenfolge der Fenster | Nur die letzte Sitzung; kein Zeitpunkt der Eingabe; in neueren Versionen enthält der Tab einer gespeicherten Datei keinen Text |
 | Jump Lists | `parse-file jump-lists` | Von Anwendungen geöffnete Elemente, Anheften, Nutzung und eingebettete LNK-Daten | Anwendungsspezifisches Verhalten und anwendungsspezifische Aufbewahrung |
 | PowerShell-PSReadLine-Verlauf | `parse-file powershell-history` | Gespeicherte Befehlszeilen, Benutzer, Host und Quellzeilennummern | Keine Zeitstempel pro Befehl; die Dateiänderungszeit ist nur Metadatum |
 | PowerShell-Transkripte | `parse-file powershell-transcript` | Befehle mit ihrer Ausgabe; Benutzer, Computer, Hostanwendung und Prozess jeder Sitzung; mit Aufrufheadern die Startzeit jedes Befehls | Ortszeiten ohne Offset; ohne Aufrufheader haben Befehle keine Zeit; ein mit `-Command` ausgeführtes Skript zeichnet keine Befehle auf |
@@ -69,7 +70,7 @@
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
-## 272 einzelne Artefakte in 64 Gruppen { #individual-artifacts }
+## 274 einzelne Artefakte in 65 Gruppen { #individual-artifacts }
 
 Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
 

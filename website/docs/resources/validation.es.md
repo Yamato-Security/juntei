@@ -321,6 +321,30 @@ las marcas de tiempo con precisión de 100 ns, coincidieron con el analizador de
 archivos que la referencia rechazó (listas personalizadas vacías, un pie ausente o un archivo que
 no era una Jump List) fueron decodificados o notificados explícitamente por Juntei.
 
+## Pestañas del Bloc de notas { #notepad-tabs }
+
+`parse-file notepad-tabs` lee los archivos por sí mismo. Un lector independiente en Python, escrito para la
+comparación a partir de las descripciones del formato de ogmini y AbdulRhman Alfaifi y que no comparte código con
+Juntei, da el mismo valor en los 1449 campos de los 63 registros de los archivos de prueba del laboratorio, de ogmini
+y sintéticos, y en otras cuatro instantáneas de la sesión de laboratorio. Las únicas diferencias están en los archivos
+sintéticos dañados, donde Juntei conserva lo que se puede leer y el lector más estricto no: un texto cortado, la parte
+legible de un fragmento de edición cortado, los registros de archivos de estado sin archivo de pestaña y de una copia
+de ventana cortada, y la pestaña que coloca la única copia de ventana con una lista de pestañas completa (que no supera
+su comprobación CRC32). Una hora de archivo posterior al año 9999 queda vacía en Juntei, con un problema notificado.
+
+[notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 de Alfaifi, compilado desde el código
+fuente, lee 125 archivos de pestaña: los archivos del laboratorio en ocho momentos de la sesión, los archivos de
+ogmini, los archivos sintéticos y las muestras propias de notepad_parser, de las que las grandes no están en las
+pruebas de Juntei. Los 1541 valores comparados coinciden con los de Juntei: el tipo de pestaña, la ruta, el tamaño, la
+hora del archivo (al segundo, tal como la muestra notepad_parser), el SHA-256, la codificación, los finales de línea,
+el texto con los fragmentos de edición aplicados, el número de fragmentos y, en las pestañas sin archivo de estado, la
+selección y la configuración.
+
+Los archivos del laboratorio proceden del Bloc de notas 11.2609 en Windows 11, manejado con pulsaciones de teclado en
+una VM. La hora almacenada de cada pestaña de archivo es igual, con precisión de 100 nanosegundos, a la hora de última
+escritura del archivo, tal como estaba antes de que el Bloc de notas lo abriera o tal como la dejó el propio guardado
+del Bloc de notas, y el texto reproducido de cada pestaña coincide con lo que se escribió.
+
 ## Papelera de reciclaje { #recycle-bin }
 
 `parse-file recycle-bin` es un analizador propio de Juntei. En las muestras públicas de

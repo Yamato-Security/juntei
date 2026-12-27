@@ -165,7 +165,7 @@ sonuçlarında bulunur.
 
 ## Çalıştırdığı ayrıştırıcılar { #parsers-it-runs }
 
-[**64 ailede 272 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**65 ailede 274 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Bir ayrıştırıcının başarısız olması diğerlerini durdurmaz. `auto-parse`, keşfedilen her bilgisayar
 için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`
@@ -198,6 +198,7 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - Outlook PST, OST, MSG ve OFT dosyaları: klasörler, öğeler, alıcılar, ekler, kişiler, takvim öğeleri ve görevler
 - LNK kısayolları
 - Jump Lists
+- [Not Defteri Sekmeleri](../artifacts/notepad-tabs.md): Windows 11 Not Defteri'nin sekmeleri (dosyaları, ayarları ve kaydedilmemiş düzenlemeleri yeniden uygulanmış metinleriyle) ve pencerelerinin sekme sırası
 - Geri Dönüşüm Kutusu: silinen öğelerin özgün yolları, boyutları, silinme zamanları ve kullanıcıları
 - Zamanlanmış görev dosyaları (`Windows\System32\Tasks` ve `Windows\Tasks\*.job`): her görevin eylemleri, hesabı,
   tetikleyicileri, ayarları ve kayıt ayrıntıları ile bir `.job` dosyasının son çalıştırması
@@ -307,6 +308,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -453,7 +456,7 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 | `BrowserActivity` | Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi; kurtarılan silinmiş girdilerle birlikte; Internet Explorer'ın ve eski Edge'in WebCache verileri |
 | `Communication` | Outlook PST, OST, MSG ve OFT dosyaları: klasörler, öğeler, alıcılar, ekler, kişiler, takvim öğeleri ve görevler |
 | `ExternalDevices` | USB aygıtları ve birimleri |
-| `FileAndFolderOpening` | Jump Lists, LNK kısayolları, Microsoft Office, MRU listeleri, Aç ve Farklı Kaydet iletişim kutuları, RecentDocs, ShellBags |
+| `FileAndFolderOpening` | Jump Lists, LNK kısayolları, Microsoft Office, MRU listeleri, Not Defteri sekmeleri, Aç ve Farklı Kaydet iletişim kutuları, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Geri Dönüşüm Kutusu, ShimCache, Windows Search dizini |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS işleri (kuyruğa alınmış indirmeler ve karşıya yüklemeler); CryptoAPI'nin URL önbelleği (`certutil -urlcache` indirmeleri, CRL'ler ve OCSP yanıtları); Windows Güvenlik Duvarı günlükleri (izin verilen bağlantılar ve bırakılan paketler); IIS istekleri ve `--sigma` ile bunların Sigma uyarıları; ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar; SRUM bağlantıları, trafik ve anında iletme bildirimleri; Apache, Nginx ve Tomcat erişim günlükleri ve bunların Sigma uyarıları |
@@ -484,6 +487,7 @@ Varsayılan CSV dosya adları şunlardır: `Registry-SAM.csv`, `LNK.csv`, `Recyc
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -766,3 +770,7 @@ Sonuçlar, olağan manifest ve ayrıştırıcı günlük kayıtlarıyla birlikte
 ## Unix kabuğu ve REPL geçmişleri { #unix-shell-and-repl-histories }
 
 `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` ve `.node_repl_history` dosyaları kullanıcı, hizmet ve sistem profillerinde ve WSL dağıtımlarının ev klasörlerinde (`rootfs\home\<user>` ve `rootfs\root` ile ilk WSL sürümündeki `lxss\home\<user>` ve `lxss\root`) bulunur ve VHDX/E01 hazırlığı sırasında kopyalanır. Başka klasörlerdeki aynı adlı dosyalar dışarıda bırakılır. Sonuçlar `ShellHistory/ShellHistory.csv` (veya seçilen biçime göre `.json`/`.jsonl`) olarak kaydedilir. Zamanlar UTC'dir; bu nedenle `-Z` onları belirtilen ofsette gösterir ve `super-timeline` zamanı olan her girdiden bir olay oluşturur. Girdilerin çoğunun zamanı yoktur ve bunlar yalnızca ayrıştırılmış sonuçlarda kalır. Bkz. [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md).
+
+## Not Defteri sekmeleri { #notepad-tabs }
+
+`TabState` ve `WindowState` klasörlerindeki, adı bir GUID olan dosyalar (`<GUID>.bin`, `<GUID>.0.bin` ve `<GUID>.1.bin`) herhangi bir profilde bulunur ve VHDX/E01 hazırlığı sırasında kopyalanır. Başka klasörlerdeki aynı adlı dosyalar dışarıda bırakılır. Sonuçlar `FileAndFolderOpening/NotepadTabs.csv` (veya seçilen biçime göre `.json`/`.jsonl`) olarak kaydedilir. Saklanan dosya zamanları UTC'dir; bu nedenle `-Z` onları belirtilen ofsette gösterir ve `super-timeline` her sekmenin saklanan dosya zamanından bir olay oluşturur. Bkz. [Not Defteri Sekmeleri](../artifacts/notepad-tabs.md).

@@ -54,6 +54,7 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C နှင့် HTTPERR လော့ဂ်များ](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK ဖြတ်လမ်းများ](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | Notepad ၏ `TabState` နှင့် `WindowState` ဖိုင်များ | [Notepad tab များ](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell မှတ်တမ်း](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell transcript ဖိုင်များ](../artifacts/powershell-transcripts.md) |
