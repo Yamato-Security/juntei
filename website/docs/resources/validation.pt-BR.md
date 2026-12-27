@@ -134,6 +134,33 @@ O `parse-ese ual` lê os bancos de dados do UAL com o mesmo leitor ESE. Em 16 ba
 pelo `dissect.esedb`. Em todas as linhas de clientes, o primeiro dia com contagem foi o dia UTC de `InsertDate`,
 o último, o dia UTC de `LastAccess`, e as contagens somavam `TotalAccesses`.
 
+## Contas do Active Directory { #active-directory-accounts }
+
+O `parse-ese ntds` lê o `ntds.dit` com o mesmo leitor ESE e a mesma reprodução dos logs de transação que o
+`gpo-analysis`. Todas as colunas exportadas de todas as entidades de segurança (todas, exceto `SourceFile` e
+`Problems`) foram comparadas com uma leitura independente: o dissect.database 1.1 da Fox-IT para os objetos e seus
+atributos, e o leitor ESE do dissect para as linhas da `link_table`, que o leitor ESE do impacket (0.13.1) leu da
+mesma forma, linha por linha. O próprio script de comparação decodificou, a partir das especificações da
+Microsoft, os metadados das associações a grupos, os metadados de replicação das exclusões, os horários
+LargeInteger e os flags de conta e de grupo.
+
+| Banco de dados | Entidades de segurança | Valores comparados | Diferentes |
+|---|---:|---:|---:|
+| Controlador de domínio do DFIR Artifact Museum, como está (`--no-log-replay`) | 97 | 4.365 | 0 |
+| O mesmo, com os logs reproduzidos (o dissect lendo a cópia gravada pelo `ese-recover`) | 97 | 4.365 | 0 |
+| Controlador de domínio do GOAD (testes do dissect.database) | 183 | 8.235 | 0 |
+| Amostra `fve` do dissect.database | 93 | 4.185 | 0 |
+| Amostra `large` do dissect.database | 41.346 | 1.860.570 | 0 |
+
+Os dois leitores ESE concordaram em todas as linhas da `link_table` (84, 137, 90 e 29.063 linhas). O banco de
+dados do GOAD tem uma associação a grupo removida: os metadados do valor datam a remoção do mesmo segundo que o seu
+`link_deltime`. Nenhuma das amostras contém delegação restrita ou baseada em recursos, conta de serviço
+gerenciada de grupo, conta com data de expiração ou associação desativada, por isso testes de unidade cobrem esses casos
+com valores sintéticos. Os testes também verificam que nenhum valor de um atributo secreto (hashes de senha,
+credenciais suplementares, valores secretos de relações de confiança e da LSA, a PEK) chega a algum formato de
+saída. Um banco de dados do AD LDS é informado e não é lido, e cópias truncadas e danificadas mantêm o que é
+legível. Os detalhes e as somas de verificação estão em `test_files/ntds/README.md`.
+
 ## Navegadores web { #web-browsers }
 
 O [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) é um fork mantido dos crates browser,

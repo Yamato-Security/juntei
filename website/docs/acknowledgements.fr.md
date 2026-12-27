@@ -80,6 +80,9 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   le plugin activitiescache de **dissect.target** ont servi de références pour la base de données de la
   Chronologie Windows, avec Plaso et dissect.database comme lectures indépendantes ; le DFIR Artifact Museum a
   fourni ses bases de données de test publiques.
+- **dissect.database** de Fox-IT a servi de lecture indépendante des comptes Active Directory de `ntds.dit`, avec
+  le lecteur ESE d'**impacket** de Fortra comme seconde lecture de `link_table`. Les tests de dissect.database ont
+  fourni les bases de données du contrôleur de domaine du laboratoire GOAD et d'AD LDS.
 - Le **CryptnetURLCacheParser** d'AbdulRhman Alfaifi et la documentation de Microsoft sur les structures du cache
   d'URL de `wincrypt.h` ont servi de références pour CryptnetUrlCache.
 - L'article d'Andrew Rathbun sur AboutDFIR et son **PCAParser**, les recherches de **Sygnia** et les parseurs PCA

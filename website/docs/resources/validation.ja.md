@@ -64,6 +64,20 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 `parse-ese ual` は、同じ ESE リーダーで UAL データベースを読み取ります。16 の実データベース (308 行、うちクライアント行 145 行) 全体で、すべての値が `dissect.esedb` によって公開された値の独立したデコードと一致しました。すべてのクライアント行で、要求数のある日は `InsertDate` の UTC 日に始まって `LastAccess` の UTC 日に終わり、その合計は `TotalAccesses` と一致しました。
 
+## Active Directory のアカウント { #active-directory-accounts }
+
+`parse-ese ntds` は、`gpo-analysis` と同じ ESE リーダーと同じトランザクション ログの再生処理で `ntds.dit` を読み取ります。すべてのプリンシパルについて、出力されるすべての列 (`SourceFile` と `Problems` を除く) を独立した読み取り結果と比較しました。オブジェクトとその属性には Fox-IT の dissect.database 1.1 を、`link_table` の行には dissect の ESE リーダーを使用しました。これらの行は、impacket の ESE リーダー (0.13.1) で読み取っても 1 行ずつ同じでした。グループ メンバーシップのメタデータ、削除のレプリケーション メタデータ、LargeInteger の時刻、アカウントとグループのフラグは、比較スクリプトが Microsoft の仕様をもとに独自にデコードしました。
+
+| データベース | プリンシパル | 比較した値 | 相違 |
+|---|---:|---:|---:|
+| DFIR Artifact Museum のドメイン コントローラー、そのままの状態 (`--no-log-replay`) | 97 | 4,365 | 0 |
+| 同じデータベース、ログを再生 (`ese-recover` が書き出したコピーを dissect で読み取り) | 97 | 4,365 | 0 |
+| GOAD のドメイン コントローラー (dissect.database のテスト) | 183 | 8,235 | 0 |
+| dissect.database の `fve` サンプル | 93 | 4,185 | 0 |
+| dissect.database の `large` サンプル | 41,346 | 1,860,570 | 0 |
+
+2 つの ESE リーダーは、`link_table` のすべての行 (84 行、137 行、90 行、29,063 行) で一致しました。GOAD のデータベースには削除されたグループ メンバーシップがあり、その値のメタデータが示す削除時刻は、`link_deltime` と同じ秒です。制約付き委任やリソースベースの制約付き委任、グループの管理されたサービス アカウント、有効期限のあるアカウント、無効化されたメンバーシップを含むサンプルはないため、これらは合成した値を使った単体テストで確認しています。テストでは、シークレット属性の値 (パスワード ハッシュ、補足資格情報、信頼と LSA シークレットの値、PEK) がどの出力形式にも含まれないことも確認しています。AD LDS のデータベースは読み取らずに報告し、途中で切れたコピーや破損したコピーからは読み取れる部分を残します。詳細とチェックサムは `test_files/ntds/README.md` にあります。
+
 ## Web ブラウザ { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) は、Sootmark の browser、sqlite、plist クレートの保守フォークで、同じデータベースを対象に別の Rust ライブラリ、および Plaso、Velociraptor (SQLiteHunter)、Hindsight と比較したうえで選定しました。`parse-sqlite browser` は、38 の公開データベースで、各データベースのコピーを `-wal` ファイルとともに読み取った `sqlite3` ライブラリの結果と比較しました。対象は、Plaso のテスト ファイル (Chrome 8 ～ 68、Firefox 2 ～ 118)、Chromium 150 と Firefox 140 で作成したプロファイル、および ys-browser-parser のフォーム入力履歴のテスト データベースです。293 件の閲覧、21 件のダウンロード、692 件の Cookie、41 件のフォーム入力がすべて一致しました。削除済みエントリが復元されたのは、実際にエントリが削除されていた箇所だけでした。すなわち、Firefox 140 の履歴から削除された 2 つのページと 2 件の閲覧 (時刻、URL、タイトルを含む) と、テスト データベースの削除されたフォーム入力です。

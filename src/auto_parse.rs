@@ -81,8 +81,9 @@ fn artifact_category(artifact: &str) -> &'static str {
             "NetworkActivity"
         }
         // Group Policy pushes settings, tasks and scripts from a domain controller to every
-        // computer in scope: like remote access, it is how actions reach other computers.
-        "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
+        // computer in scope: like remote access, it is how actions reach other computers. The
+        // domain's accounts and groups (`ntds`) come from the same database and sit beside it.
+        "gpo-analysis" | "ntds" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
             "LateralMovement"
         }
         "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
@@ -118,6 +119,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "featureusage" => "Registry-FeatureUsage",
         "firewall" => "FirewallLogs",
         "gpo-analysis" => "GPO",
+        "ntds" => "NTDS",
         "group-policy" => "GroupPolicy",
         "registry-group-policy" => "Registry-GroupPolicy",
         "i30" => "I30",
@@ -1527,7 +1529,7 @@ fn build_tasks(
             |artifact: &'static str, command: &[&str], shape: OutputShape, extra: &[&str]| {
                 let output = task_output(&data_dir, artifact, opts.output_type, shape);
                 let mut args: Vec<OsString> = command.iter().map(OsString::from).collect();
-                if artifact == "gpo-analysis"
+                if matches!(artifact, "gpo-analysis" | "ntds")
                     && let Some(db) = &inputs.external_ntds
                 {
                     args.extend(["-f".into(), dot_relative(evidence, db).into_os_string()]);
@@ -1707,6 +1709,8 @@ fn build_tasks(
                 &["--hosts", "."]
             },
         );
+        // The accounts, computers and groups of the same database.
+        add("ntds", &["parse-ese", "ntds"], OutputShape::File, &[]);
         add(
             "webcache",
             &["parse-ese", "webcache"],
@@ -2051,6 +2055,7 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     ("srum", crate::srum::is_database_name),
     ("ual", crate::ual::is_database_name),
     ("gpo-analysis", crate::gpo::is_database_name),
+    ("ntds", crate::ntds::is_database_name),
     ("browser", crate::browser::is_database_name),
     (
         "activities-cache",
@@ -2097,8 +2102,9 @@ impl InputInventory {
             && db.starts_with(evidence)
         {
             let size = db.metadata().map_or(0, |m| m.len());
-            // The task uses -f for this file alone, even if other copies exist.
+            // The tasks use -f for this file alone, even if other copies exist.
             inventory.sizes.insert("gpo-analysis", size);
+            inventory.sizes.insert("ntds", size);
             inventory.total = inventory.total.saturating_add(size);
             inventory.external_ntds = Some(db);
         }
@@ -3127,6 +3133,18 @@ mod tests {
         assert_eq!(arg("-f"), Some(Path::new("./DC01/D/Directory/ntds.dit")));
         assert_eq!(arg("--sysvol"), Some(Path::new("./DC01/C")));
         assert!(gpo.args.iter().any(|a| a == "--no-log-replay"));
+        // The accounts are read from the same registered database, beside the GPO tables.
+        let ntds = tasks.iter().find(|t| t.artifact == "ntds").unwrap();
+        assert_eq!(ntds.input_bytes, 13);
+        assert_eq!(&ntds.args[..2], ["parse-ese", "ntds"]);
+        let f = ntds.args.iter().position(|a| a == "-f").unwrap();
+        assert_eq!(
+            Path::new(&ntds.args[f + 1]),
+            Path::new("./DC01/D/Directory/ntds.dit")
+        );
+        assert!(!ntds.args.iter().any(|a| a == "-d"));
+        assert!(ntds.args.iter().any(|a| a == "--no-log-replay"));
+        assert_eq!(ntds.output.parent(), gpo.output.parent());
 
         // SYSVOL moved with the database: use the folder the registry names.
         tree.text(
@@ -3210,6 +3228,14 @@ mod tests {
         assert_eq!(arg("-d"), Some(Path::new("./DC01/C")));
         assert_eq!(arg("--sysvol"), Some(Path::new("./DC01/D/SYSVOL")));
         assert_eq!(arg("--hosts"), Some(Path::new(".")));
+        let ntds = tasks.iter().find(|t| t.artifact == "ntds").unwrap();
+        assert_eq!(arg_value(&ntds.args, "-d"), Some(Path::new("./DC01/C")));
+    }
+
+    fn arg_value<'a>(args: &'a [OsString], name: &str) -> Option<&'a Path> {
+        args.iter()
+            .position(|a| a == name)
+            .map(|i| Path::new(&args[i + 1]))
     }
 
     #[test]

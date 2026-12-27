@@ -14,7 +14,7 @@ hide:
 مع الحفاظ على السياق الذي يحتاجه المحقق لتجنب الاستنتاجات الخاطئة.
 </p>
 
-[**268 أثرًا رقميًا ضمن 61 فئة**](overview/supported-evidence.md#individual-artifacts)
+[**269 أثرًا رقميًا ضمن 62 فئة**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [ابدأ من هنا :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

@@ -124,6 +124,32 @@ nilai-nilai yang diekspos oleh `dissect.esedb`.
 `dissect.esedb`. Pada setiap baris klien, hari-hari yang memiliki hitungan berlangsung dari hari UTC `InsertDate`
 hingga hari UTC `LastAccess`, dan jumlah hitungannya sama dengan `TotalAccesses`.
 
+## Akun Active Directory { #active-directory-accounts }
+
+`parse-ese ntds` membaca `ntds.dit` dengan pembaca ESE yang sama dan pemutaran ulang log transaksi yang sama
+seperti `gpo-analysis`. Setiap kolom yang diekspor dari setiap principal (semua kecuali `SourceFile` dan
+`Problems`) dibandingkan dengan pembacaan independen: dissect.database 1.1 dari Fox-IT untuk objek beserta
+atributnya, dan pembaca ESE milik dissect untuk baris-baris `link_table`, yang dibaca sama persis, baris demi
+baris, oleh pembaca ESE milik impacket (0.13.1). Skrip perbandingan mendekode sendiri metadata keanggotaan grup,
+metadata replikasi penghapusan, waktu LargeInteger, serta flag akun dan grup, berdasarkan spesifikasi Microsoft.
+
+| Database | Principal | Nilai yang dibandingkan | Berbeda |
+|---|---:|---:|---:|
+| Domain controller DFIR Artifact Museum, apa adanya (`--no-log-replay`) | 97 | 4.365 | 0 |
+| Database yang sama, dengan log diputar ulang (dissect membaca salinan yang ditulis `ese-recover`) | 97 | 4.365 | 0 |
+| Domain controller GOAD (pengujian dissect.database) | 183 | 8.235 | 0 |
+| Sampel `fve` milik dissect.database | 93 | 4.185 | 0 |
+| Sampel `large` milik dissect.database | 41.346 | 1.860.570 | 0 |
+
+Kedua pembaca ESE sepakat pada setiap baris `link_table` (84, 137, 90, dan 29.063 baris). Database GOAD
+memiliki satu keanggotaan grup yang telah dicabut: metadata nilainya menempatkan pencabutan pada detik yang
+sama dengan `link_deltime`-nya. Tidak satu pun sampel memuat constrained delegation atau resource-based
+delegation, group managed service account, akun dengan tanggal kedaluwarsa, atau keanggotaan yang dinonaktifkan,
+sehingga pengujian unit mencakup hal-hal tersebut dengan nilai sintetis. Pengujian juga memastikan bahwa tidak
+ada nilai atribut rahasia (hash kata sandi, supplemental credentials, nilai rahasia trust dan LSA, PEK) yang
+masuk ke format keluaran mana pun. Database AD LDS dilaporkan dan tidak dibaca, dan salinan yang terpotong atau
+rusak tetap mempertahankan apa yang dapat dibaca. Detail dan checksum ada di `test_files/ntds/README.md`.
+
 ## Browser web { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) adalah fork yang dikelola dari crate

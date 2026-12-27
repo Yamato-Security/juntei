@@ -84,6 +84,10 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- Fox-IT'in **dissect.database** projesi, `ntds.dit` içindeki Active Directory hesaplarının bağımsız
+  okuması olmuştur; Fortra'nın **impacket** ESE okuyucusu ise `link_table` için ikinci bir okuma
+  sağlamıştır. dissect.database'in testleri, GOAD laboratuvarının etki alanı denetleyicisi ve AD LDS
+  veritabanlarını sağlamıştır.
 - AbdulRhman Alfaifi'nin **CryptnetURLCacheParser** aracı ve Microsoft'un `wincrypt.h` URL önbelleği
   yapılarına ilişkin belgeleri, CryptnetUrlCache için referans olmuştur.
 - Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun

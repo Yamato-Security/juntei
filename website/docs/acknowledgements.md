@@ -93,6 +93,9 @@ embedded in Juntei; consult each project for its license.
   **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
   with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
   public test databases.
+- Fox-IT's **dissect.database** was the independent reading of Active Directory accounts in
+  `ntds.dit`, with Fortra's **impacket** ESE reader as a second reading of `link_table`.
+  dissect.database's tests supplied the GOAD lab domain controller and AD LDS databases.
 - AbdulRhman Alfaifi's **CryptnetURLCacheParser** and Microsoft's documentation of the
   `wincrypt.h` URL cache structures were references for CryptnetUrlCache.
 - Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and

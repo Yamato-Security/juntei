@@ -14,7 +14,7 @@ Windows 鑑識跡證。它會將收集到的證據轉換為格式一致的 CSV�
 記錄，同時保留調查人員避免得出錯誤結論所需的脈絡。
 </p>
 
-[**61 類，共 268 種鑑識跡證**](overview/supported-evidence.md#individual-artifacts)
+[**62 類，共 269 種鑑識跡證**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [從這裡開始 :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

@@ -134,6 +134,34 @@ dont 145 lignes de clients), chaque valeur correspondait à un décodage indépe
 `dissect.esedb`. Dans chaque ligne de client, le premier jour comportant un décompte était le jour UTC de
 `InsertDate`, le dernier le jour UTC de `LastAccess`, et la somme des décomptes était égale à `TotalAccesses`.
 
+## Comptes Active Directory { #active-directory-accounts }
+
+`parse-ese ntds` lit `ntds.dit` avec le même lecteur ESE et le même rejeu des journaux de transactions que
+`gpo-analysis`. Chaque colonne exportée de chaque principal de sécurité (toutes sauf `SourceFile` et `Problems`) a
+été comparée à une lecture indépendante : dissect.database 1.1 de Fox-IT pour les objets et leurs attributs, et le
+lecteur ESE de dissect pour les lignes de `link_table`, que le lecteur ESE d'impacket (0.13.1) a lues à
+l'identique, ligne par ligne. Le script de comparaison a décodé lui-même, d'après les spécifications de Microsoft,
+les métadonnées des appartenances aux groupes, les métadonnées de réplication des suppressions, les heures
+LargeInteger et les indicateurs de compte et de groupe.
+
+| Base de données | Principaux | Valeurs comparées | Différences |
+|---|---:|---:|---:|
+| Contrôleur de domaine du DFIR Artifact Museum, tel quel (`--no-log-replay`) | 97 | 4 365 | 0 |
+| Le même, journaux rejoués (dissect lit la copie écrite par `ese-recover`) | 97 | 4 365 | 0 |
+| Contrôleur de domaine GOAD (tests de dissect.database) | 183 | 8 235 | 0 |
+| Échantillon `fve` de dissect.database | 93 | 4 185 | 0 |
+| Échantillon `large` de dissect.database | 41 346 | 1 860 570 | 0 |
+
+Les deux lecteurs ESE ont concordé sur chaque ligne de `link_table` (84, 137, 90 et 29 063 lignes). La base de
+données GOAD contient une appartenance à un groupe retirée : les métadonnées de sa valeur datent le retrait de la
+même seconde que son `link_deltime`. Aucun des échantillons ne contient de délégation contrainte ou basée sur les
+ressources, de compte de service administré de groupe, de compte avec une date d'expiration ni d'appartenance
+désactivée ; des tests unitaires couvrent donc ces cas avec des valeurs synthétiques. Les tests vérifient aussi
+qu'aucune valeur d'un attribut secret (hachages de mots de passe, informations d'identification supplémentaires,
+valeurs des secrets d'approbation et LSA, clé PEK) n'atteint un format de sortie. Une base de données AD LDS est
+signalée et non lue, et les copies tronquées ou endommagées conservent ce qui est lisible. Les détails et les
+sommes de contrôle se trouvent dans `test_files/ntds/README.md`.
+
 ## Navigateurs web { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) est un fork maintenu des crates

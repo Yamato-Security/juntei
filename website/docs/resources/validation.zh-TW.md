@@ -130,6 +130,20 @@ SDDL，包括其 3,384 個回呼 ACE 的條件。
 在每一筆用戶端資料列中，有計數的日子都從 `InsertDate` 的 UTC 日期開始、到 `LastAccess` 的
 UTC 日期為止，且其總和等於 `TotalAccesses`。
 
+## Active Directory 帳戶 { #active-directory-accounts }
+
+`parse-ese ntds` 使用與 `gpo-analysis` 相同的 ESE 讀取器與相同的交易記錄重播來讀取 `ntds.dit`。每個安全性主體的每個匯出欄位（`SourceFile` 與 `Problems` 除外）都與獨立的讀取結果比較過：物件及其屬性使用 Fox-IT 的 dissect.database 1.1，`link_table` 的資料列使用 dissect 的 ESE 讀取器，而 impacket 的 ESE 讀取器（0.13.1）逐列讀取這些資料列，也得到相同的結果。比較用的指令碼依據 Microsoft 的規格，自行解碼群組成員資格中繼資料、刪除的複寫中繼資料、LargeInteger 時間，以及帳戶與群組旗標。
+
+| 資料庫 | 安全性主體 | 比較的值 | 差異 |
+|---|---:|---:|---:|
+| DFIR Artifact Museum 的網域控制站，依原樣（`--no-log-replay`） | 97 | 4,365 | 0 |
+| 同一個資料庫，重播記錄檔後（dissect 讀取 `ese-recover` 寫出的副本） | 97 | 4,365 | 0 |
+| GOAD 網域控制站（dissect.database 的測試） | 183 | 8,235 | 0 |
+| dissect.database 的 `fve` 樣本 | 93 | 4,185 | 0 |
+| dissect.database 的 `large` 樣本 | 41,346 | 1,860,570 | 0 |
+
+兩個 ESE 讀取器對 `link_table` 的每一筆資料列（84、137、90 與 29,063 筆）都一致。GOAD 資料庫有一項已移除的群組成員資格：其值的中繼資料所記錄的移除時間，與其 `link_deltime` 在同一秒。沒有任何樣本含有限制委派或以資源為基礎的限制委派、群組受管理的服務帳戶、設有到期日的帳戶或已停用的成員資格，因此由單元測試以合成的值涵蓋這些情況。測試也會確認機密屬性的任何值（密碼雜湊、補充認證、信任與 LSA 機密值、PEK）都不會出現在任何輸出格式中。AD LDS 資料庫只會回報而不會讀取，被截斷或損毀的副本則會保留可讀取的部分。詳細資料與檢查碼請見 `test_files/ntds/README.md`。
+
 ## 網頁瀏覽器 { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) 是 Sootmark 的 browser、

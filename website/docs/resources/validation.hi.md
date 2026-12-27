@@ -133,6 +133,32 @@ client rows) में, हर value `dissect.esedb` द्वारा उज�
 गिनती वाला पहला दिन `InsertDate` का UTC दिन था, आखिरी दिन `LastAccess` का UTC दिन, और गिनतियों का योग
 `TotalAccesses` के बराबर था।
 
+## Active Directory खाते { #active-directory-accounts }
+
+`parse-ese ntds` `ntds.dit` को उसी ESE reader और उसी transaction log replay से पढ़ता है जिनका उपयोग
+`gpo-analysis` करता है। हर principal के हर exported column (`SourceFile` और `Problems` को छोड़कर सभी) की तुलना
+एक स्वतंत्र reading से की गई: objects और उनके attributes के लिए Fox-IT का dissect.database 1.1, और
+`link_table` की rows के लिए dissect का ESE reader, जिन्हें impacket के ESE reader (0.13.1) ने भी row दर row ठीक
+वैसा ही पढ़ा। तुलना करने वाली script ने group membership metadata, deletions का replication metadata,
+LargeInteger समय और account तथा group flags खुद, Microsoft के specifications के आधार पर decode किए।
+
+| Database | Principals | तुलना की गई values | अलग |
+|---|---:|---:|---:|
+| DFIR Artifact Museum का domain controller, जैसा है वैसा (`--no-log-replay`) | 97 | 4,365 | 0 |
+| वही database, logs replay करके (dissect ने वह copy पढ़ी जो `ese-recover` ने लिखी) | 97 | 4,365 | 0 |
+| GOAD domain controller (dissect.database के tests) | 183 | 8,235 | 0 |
+| dissect.database का `fve` sample | 93 | 4,185 | 0 |
+| dissect.database का `large` sample | 41,346 | 1,860,570 | 0 |
+
+दोनों ESE readers `link_table` की हर row पर सहमत रहे (84, 137, 90 और 29,063 rows)। GOAD database में एक हटाई
+गई group membership है: उसकी value का metadata हटाए जाने का समय उसके `link_deltime` के ठीक उसी second पर
+बताता है। किसी भी sample में constrained या resource-based delegation, group managed service account, expiry date वाला
+account या deactivated membership नहीं है, इसलिए unit tests इन्हें synthetic values से जाँचते हैं। Tests यह भी
+जाँचते हैं कि किसी secret attribute (password hashes, supplemental credentials, trust और LSA secret values,
+PEK) की कोई value किसी भी output format तक नहीं पहुँचती। AD LDS database की सूचना दी जाती है पर उसे पढ़ा नहीं
+जाता, और अधूरी और क्षतिग्रस्त copies में जो पढ़ा जा सकता है वह बना रहता है। विवरण और checksums
+`test_files/ntds/README.md` में हैं।
+
 ## वेब ब्राउज़र { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) Sootmark के browser, sqlite और plist

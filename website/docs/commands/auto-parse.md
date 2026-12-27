@@ -183,7 +183,7 @@ Collected systems' time-zone configuration is available in the
 
 ## Parsers it runs
 
-[**268 individual artifacts in 61 families**](../overview/supported-evidence.md#individual-artifacts)
+[**269 individual artifacts in 62 families**](../overview/supported-evidence.md#individual-artifacts)
 
 One parser failing does not stop the others. `auto-parse` runs these jobs for every discovered
 computer. Jobs use the same source-grouped commands as manual parsing, such as
@@ -201,6 +201,8 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
 - SRUM
 - User Access Logging (UAL)
 - Group Policy analysis of a domain controller's `ntds.dit`, with SYSVOL and every collected computer
+- Active Directory accounts in a domain controller's `ntds.dit`: users, computers, groups, managed
+  service and trust accounts with their flags, delegation, times and group memberships
 - Windows Timeline (`ActivitiesCache.db`): activities, pending uploads and recovered deleted rows
 - Web browser history, downloads, cookies and form history (Chromium- and Firefox-based browsers)
 - Internet Explorer and legacy Edge's WebCache: history, downloads, cookies and cache entries
@@ -367,6 +369,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
+│   │   ├── NTDS.csv  # accounts, computers and groups, from a domain controller
+│   │   ├── NTDS-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -458,7 +462,7 @@ CSV keeps separate tables because each artifact has different columns:
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | CryptoAPI's URL cache (`certutil -urlcache` downloads, CRLs and OCSP responses); Windows Firewall logs (allowed connections and dropped packets); network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications; Apache, Nginx and Tomcat access logs with their Sigma alerts |
-| `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL |
+| `LateralMovement` | Users' outbound Remote Desktop, PuTTY and WinSCP connections, mapped drives and shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs; RDP bitmap caches (the remote screens' tiles); User Access Logging (the clients of a server's roles); Group Policy from a domain controller's `ntds.dit` and SYSVOL; Active Directory accounts, computers and groups from `ntds.dit` |
 | `Persistence` | Boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` and `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility, BAM and DAM, FeatureUsage and pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU activity, UserAssist, Windows Timeline (`ActivitiesCache.db`) |
 | `Registry` | General hive keys and values, including recovered records |
@@ -483,6 +487,7 @@ Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpC
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
+`NTDS.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -502,6 +507,8 @@ User Access Logging tables are in `LateralMovement`, one file per table, such as
 Group Policy tables are in `LateralMovement`, one file per table, such as `GPO-GPOs.csv` and
 `GPO-Affected.csv`, with `GPO-logs.txt`; see
 [Group Policy Analysis](gpo-analysis.md#in-auto-parse-and-super-timeline).
+Active Directory accounts are in `LateralMovement/NTDS.csv`, beside the Group Policy tables, with
+`NTDS-logs.txt`; see [Active Directory Accounts](../artifacts/ntds.md#automatic-parsing).
 RDP bitmap cache records are in `LateralMovement/RdpCache.csv`, and each cache file's collage is in
 `LateralMovement/RdpCache/<user>/<cache file>/`, with every tile beside it when
 `--extract-rdp-tiles` is given; see [RDP Bitmap Cache](../artifacts/rdp-cache.md#automatic-parsing).

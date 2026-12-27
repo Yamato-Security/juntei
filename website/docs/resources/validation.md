@@ -134,6 +134,33 @@ the values exposed by `dissect.esedb`.
 `dissect.esedb`. In every client row, the first day with a count was the UTC day of `InsertDate`,
 the last one the UTC day of `LastAccess`, and the counts added up to `TotalAccesses`.
 
+## Active Directory accounts
+
+`parse-ese ntds` reads `ntds.dit` with the same ESE reader and the same transaction log replay as
+`gpo-analysis`. Every exported column of every principal (all but `SourceFile` and `Problems`) was
+compared with an independent reading: Fox-IT's dissect.database 1.1 for the objects and their
+attributes, and dissect's ESE reader for the rows of `link_table`, which impacket's ESE reader
+(0.13.1) read the same, row by row. The comparison script decoded the group membership metadata,
+the replication metadata of deletions, the LargeInteger times and the account and group flags
+itself, from Microsoft's specifications.
+
+| Database | Principals | Values compared | Different |
+|---|---:|---:|---:|
+| DFIR Artifact Museum domain controller, as it is (`--no-log-replay`) | 97 | 4,365 | 0 |
+| The same, logs replayed (dissect reading the copy `ese-recover` wrote) | 97 | 4,365 | 0 |
+| GOAD domain controller (dissect.database's tests) | 183 | 8,235 | 0 |
+| dissect.database's `fve` sample | 93 | 4,185 | 0 |
+| dissect.database's `large` sample | 41,346 | 1,860,570 | 0 |
+
+The two ESE readers agreed on every row of `link_table` (84, 137, 90 and 29,063 rows). The GOAD
+database has a removed group membership: its value's metadata dates the removal to the same
+second as its `link_deltime`. None of the samples holds constrained or resource-based delegation, a
+group managed service account, an account with an expiry date or a deactivated membership, so unit
+tests cover them with synthetic values. The tests also check that no value of a secret attribute
+(password hashes, supplemental credentials, trust and LSA secret values, the PEK) reaches any
+output format. An AD LDS database is reported and not read, and cut-short and damaged copies keep
+what is readable. Details and checksums are in `test_files/ntds/README.md`.
+
 ## Web browsers
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) is a maintained fork of

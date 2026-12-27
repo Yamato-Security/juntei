@@ -735,7 +735,7 @@ fn write_report(
         problem(
             "ntds.dit",
             format!(
-                "{} removed group memberships (deactivated linked values) were left out",
+                "{} removed group memberships (removed or deactivated linked values) were left out",
                 dir.deactivated_links
             ),
         );
