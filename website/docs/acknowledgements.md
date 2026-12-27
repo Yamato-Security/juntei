@@ -97,9 +97,10 @@ embedded in Juntei; consult each project for its license.
   `ntds.dit`, with Fortra's **impacket** ESE reader as a second reading of `link_table`.
   dissect.database's tests supplied the GOAD lab domain controller and AD LDS databases.
 - Fortra's **impacket** (its `dpapi` module and `secretsdump`) was the independent reading of
-  DPAPI master keys, CREDHIST, credentials, vaults, Wi-Fi keys and `DPAPI_SYSTEM`, with
-  Microsoft's documentation of DPAPI and the Credential Manager structures. The published
-  research on Chromium's app-bound encryption was the reference for its key flags.
+  DPAPI master keys, CREDHIST, credentials, vaults, Wi-Fi keys and `DPAPI_SYSTEM`, and
+  Microsoft's documentation of DPAPI and the Credential Manager structures was the reference for
+  the formats. The published research on Chromium's app-bound encryption was the reference for
+  its key flags.
 - Fox-IT's **dissect.database** `certlog` tool and William Billaud's public CA database in its
   tests, Microsoft's
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), and

@@ -34,7 +34,7 @@ used, nor when it was used.
 | Record | File | What it proves |
 |---|---|---|
 | `MasterKey` | `Protect\<SID>\<GUID>` | The account had DPAPI keys, and which key was preferred until when. The key's algorithms show the Windows generation that made it (SHA-512 and AES-256 since Windows 7; an SHA-1 HMAC and 3DES before). A `DomainKey` section shows a domain account; `Preferred` expiry minus 90 days is about when the current key was made. |
-| `MasterKey` | `Preferred` | Which master key is current and when Windows will make a new one. Its expiry is reported on that key's row. |
+| `MasterKey` | `Preferred` | Which master key is current and when Windows will make a new one. Its expiry is reported on that key's row. With `-f`, the key it names is read from the same folder. |
 | `CredHist` | `Protect\CREDHIST` | The account's password was changed: one entry per earlier password. Opened, each entry gives the hashes of that earlier password, which open master keys still encrypted with it. |
 | `Credential` | `Microsoft\Credentials\<32 hex digits>` | A Credential Manager entry: saved Remote Desktop, network share and other Windows credentials (`cmdkey`, "Remember my credentials"), and on SYSTEM's profile, the passwords of scheduled tasks set to run as another account. Without keys, only its master key and description are readable. |
 | `VaultPolicy` | `Vault\<GUID>\Policy.vpol` | The vault (`Web Credentials` or `Windows Credentials`) and the master key that opens its two keys. |
@@ -65,12 +65,12 @@ C:\Windows\System32\config\SYSTEM, SECURITY                DPAPI_SYSTEM (with th
 
 Collect a user's whole `Protect` folder with the credentials and vaults: a blob can't be opened
 without its master key, and a master key made under an older password needs `CREDHIST`. The
-`Protect` folders are hidden and the machine keys are readable only by SYSTEM. Directory input
-finds these files by where Windows keeps them, at any depth, so the folders of a collection or
-mounted image can be given as they are. A `SYSTEM` and `SECURITY` hive pair in one folder (or the
-only one of each) gives `DPAPI_SYSTEM`, with the hives' transaction logs replayed. `-f` reads one
-file of any name, recognized by its name or content, and `--master-keys <DIR>` adds a folder of master keys
-collected elsewhere.
+`Protect` folders are hidden and the machine keys are readable only by SYSTEM. Directory input finds
+these files by where Windows keeps them, at any depth, so the folders of a collection or mounted
+image can be given as they are. `DPAPI_SYSTEM` is read from a `SYSTEM` and a `SECURITY` hive in the
+same folder, or from the only `SYSTEM` and the only `SECURITY` hive found, with their transaction
+logs replayed. `-f` reads one file of any name, recognized by its name or content, and
+`--master-keys <DIR>` adds a folder of master keys collected elsewhere.
 
 ## Key material
 
@@ -81,7 +81,7 @@ Which key opens what:
 | `--password [USER=]PASSWORD` | That user's master keys. Local accounts protect them with the SHA-1 of the password; domain accounts with the NT hash, and from Windows 10 version 1607 with a PBKDF2 key derived from it. Juntei tries all three forms. |
 | `--ntlm-hash [USER=]HASH` | A domain account's master keys, in both NT hash forms. It doesn't open a local account's keys, which need the password itself. |
 | `--pvk FILE` | Every domain user's master keys, whatever their passwords, through the master key's `DomainKey` section. The file is the domain's DPAPI backup key as an unencrypted `.pvk` file (an RSA private key), the format common tools export it in. |
-| `--dpapi-system HEX` | SYSTEM's machine and user keys and the keys of LOCAL SERVICE and NETWORK SERVICE: Wi-Fi keys, SYSTEM's credentials (scheduled task passwords) and the SYSTEM layer of app-bound browser keys. Give the machine key then the user key (40 bytes in hexadecimal; `0x`, `:` and spaces are ignored, and the 44-byte secret with its version also works). Without this option, it is read from the `SYSTEM` and `SECURITY` hives that `-d` finds, current and old value. |
+| `--dpapi-system HEX` | SYSTEM's machine and user keys and the keys of LOCAL SERVICE and NETWORK SERVICE: Wi-Fi keys, SYSTEM's credentials (scheduled task passwords) and the SYSTEM layer of app-bound browser keys. It is tried only on master keys in SYSTEM's `Protect` folder (`Windows\System32\Microsoft\Protect\S-1-5-18` and its `User` folder) and in the LOCAL SERVICE and NETWORK SERVICE profiles, outside any `Users` folder of the collection, and on a master key given with `-f` whose SID is unknown or a service's. Give the machine key then the user key (40 bytes together, in hexadecimal; `0x`, `:` and spaces are ignored, and the 44-byte secret with its version also works). Without this option, it is read from the `SYSTEM` and `SECURITY` hives that `-d` finds, current and old value. |
 | `--master-key GUID:HEX` | Items protected with that master key, given as the 64-byte key or its 20-byte SHA-1, for example from a memory image. Each item is checked against the key's signature, so a wrong key gives `Wrong password or key`. The master key's own row says `GivenKey` and doesn't repeat the key. |
 | `CREDHIST` (found with `-d`) | Opened with the current password or hash, its newest entry gives the previous password's hashes, those open the next entry, and so on. Master keys still encrypted with any of those passwords then open too (`KeySource` `CredHist`). |
 
@@ -92,22 +92,28 @@ give a password that holds `=` as `*=PASSWORD` to try it for every user. Each op
 repeated. A master key outside a `Protect\<SID>` folder is tried only with values given for a SID,
 because the SID is part of the key.
 
-Windows makes a new master key every 90 days and keeps the old ones, so old blobs still open. When
-a user changes their password, Windows encrypts the existing master keys again with the new one and
-adds the old password to CREDHIST. A master key file from before the change, such as one in a
-shadow copy or an earlier collection, is still under the old password, and CREDHIST opens it. A
-password an administrator reset is not added to CREDHIST, because Windows doesn't know the old one:
-keys under it open only with the old password itself or the domain backup key.
+Windows makes a new master key every 90 days and keeps the old ones, so old blobs still open. When a
+user changes their password, Windows encrypts the existing master keys again with the new one and
+adds the old password to CREDHIST. A master key file from before the change, such as one in a shadow
+copy or an earlier collection, is still under the old password, and CREDHIST opens it. When an
+administrator resets a password, the old one is not added to CREDHIST, because Windows doesn't know
+it: keys under it open only with the old password itself or the domain backup key.
 
 ## Secrets and `--reveal` { #reveal }
 
 Without `--reveal`, the output has the same columns, but `Secret` and `SecretFormat` are empty and
 `SecretLength` gives the secret's length in bytes. No hash or other value derived from a secret is
-written. With `--reveal`, Juntei prints one line on stderr that the output holds decrypted
+written. With `--reveal`, Juntei prints a one-line warning on stderr that the output holds decrypted
 passwords and keys, and `Secret` holds:
 
-- a credential's or vault credential's secret, as text (`SecretFormat` `UTF-16LE` or `UTF-8`) when
-  it is valid text without control characters, otherwise in hexadecimal (`Hex`);
+- a credential's or vault credential's secret, as text when it is valid text without control
+  characters, otherwise in hexadecimal (`Hex`). Domain passwords (`CredentialType`
+  `Domain password` and `Domain visible password`) and vault credentials are read as UTF-16LE
+  (`SecretFormat` `UTF-16LE`). Other credentials hold whatever the program that saved them wrote:
+  UTF-16LE from Windows' own tools, often UTF-8 from others, such as Git credential helpers. Juntei
+  shows them as UTF-8 when they are valid UTF-8 text, otherwise as UTF-16LE. Some bytes read as text
+  both ways (the UTF-16LE text `東山` is the UTF-8 text `qgq\`), and `Problems` then says that the
+  secret also reads as UTF-16LE text;
 - a Wi-Fi key as written in the profile (a passphrase as text, a raw key in hexadecimal);
 - in hexadecimal: master keys (64 bytes), the vault policy's two keys one after the other, browser
   keys (32 bytes) and a CREDHIST entry's SHA-1 then NT hash of the earlier password (36 bytes).
@@ -139,17 +145,22 @@ explicitly authorized.
   CREDHIST or a master key from another computer. `Master key missing` means the item names a
   master key that was not found: collect the owner's `Protect` folder or give it with
   `--master-keys`.
-- **The user** comes from the profile folder and the `Protect\<SID>` folder (`UserSource`).
-  Items opened with SYSTEM's keys, such as Wi-Fi keys, take the owner of the master key that
-  opened them (`Master key`). A CREDHIST entry names the SID it belongs to.
-- **App-bound browser keys.** Chrome 127 and later protect the key with SYSTEM's user key, then
-  the user's, and Chrome adds a step of its elevation service, marked by a flag: flags `1`
-  (AES-256-GCM) and `2` (ChaCha20-Poly1305) are opened; flag `3` encrypts the key with a key from
-  Windows' CNG key storage, which Juntei doesn't read, and is reported as `Not supported` with the
-  flag in `Flags`. A key stored without that step (32 bytes) is read as it is.
+- **The user** comes from the profile folder and the `Protect\<SID>` folder in the same profile
+  (`UserSource`). An item whose master key was found takes that key's owner (`Master key`) when the
+  profile gives none or another one: Wi-Fi keys, which SYSTEM's keys open, or items in a profile
+  folder that holds keys for two SIDs. A CREDHIST entry names the SID it belongs to.
+- **App-bound browser keys.** Chrome 127 and later encrypt the key in three layers: a step of
+  Chrome's elevation service, marked by a flag, then the user's DPAPI key, then SYSTEM's user key.
+  Juntei opens them in the opposite order. Flags `1` (AES-256-GCM) and `2` (ChaCha20-Poly1305) are
+  opened; flag `3` encrypts the key with a key from Windows' CNG key storage, which Juntei doesn't
+  read, and is reported as `Not supported` with the flag in `Flags`. A key stored without the flag
+  step (32 bytes) is read as it is.
 - **Damage** is reported, not fatal: a cut-short or damaged file keeps what could be read and
   `Problems` says what was wrong. A damaged CREDHIST entry stops the chain at that entry, so older
-  passwords can't be reached. Master keys with more than 1,000,000 PBKDF2 rounds are not tried.
+  passwords can't be reached. Master keys and CREDHIST entries with more than 100,000 PBKDF2 rounds (Windows 10 and 11 write
+  8,000) are not tried, and a run stops trying keys after 100,000,000 PBKDF2 rounds (about a
+  minute), so that planted files can't stall it: both are reported as `Not tried`. If a run reaches
+  that limit, give each password or hash for its user only (`USER=`) or parse fewer files.
 
 ## Parse with Juntei
 
@@ -166,7 +177,7 @@ Input:
       --master-keys <DIR>  Directory to search for master keys as well (repeatable)
 
 Keys:
-      --password <[USER=]PASSWORD>  A user's password: [USER=]PASSWORD, USER a profile folder name or SID; without USER= it is tried for every user (repeatable)
+      --password <[USER=]PASSWORD>  A user's password: [USER=]PASSWORD, USER a profile folder name or SID; without USER= it is tried for every user, and *=PASSWORD tries a password containing = for every user (repeatable)
       --ntlm-hash <[USER=]HASH>     A user's NT hash: [USER=]HASH, 32 hexadecimal digits (repeatable)
       --pvk <FILE>                  Domain backup key: an unencrypted .pvk file, for domain users' master keys (repeatable)
       --master-key <GUID:HEX>       A decrypted master key: GUID:HEX, the 64-byte key or its 20-byte SHA-1 (repeatable)
@@ -210,11 +221,11 @@ Files larger than 16 MiB (64 MiB for `Local State`) are reported and not read.
 | `RecordType` | `MasterKey`, `CredHist`, `Credential`, `VaultPolicy`, `VaultCredential`, `WifiProfile` or `BrowserKey`. |
 | `Decrypted` | `Yes` when the protected part was opened (or the Wi-Fi key is in clear), else `No`. |
 | `KeySource` | What opened it: `Password`, `NTLMHash`, `CredHist` (an earlier password from CREDHIST), `DomainBackupKey`, `DPAPISystem`, `GivenKey` or `Unprotected` (a Wi-Fi key in clear). An app-bound browser key lists the source of each layer. |
-| `Reason` | Why it was not opened: `No key given`, `Wrong password or key`, `Master key missing`, `Master key damaged`, `Vault policy missing`, `Damaged`, `Not supported` or `No secret stored`. |
+| `Reason` | Why it was not opened: `No key given`, `Wrong password or key`, `Master key missing`, `Master key damaged`, `Vault policy missing`, `Damaged`, `Not supported`, `Not tried` or `No secret stored`. |
 | `MasterKeyGUID` | The master key's GUID, or the master key an item needs (two for an app-bound key: SYSTEM's, then the user's). |
 | `User`, `UserSID`, `UserSource` | The owner, and what says so: `Profile folder`, `Protect folder`, `System profile`, `Master key` or `CREDHIST entry`. |
 | `LastWritten` | A credential's (once opened) or vault credential's last write time, UTC. |
-| `PreferredExpiryTime`, `Preferred` | For a master key: whether the `Preferred` file names it, and when it expires (UTC). |
+| `PreferredExpiryTime`, `Preferred` | For a master key: the expiry the `Preferred` file gives it (UTC), and whether that file names it. |
 | `Version`, `Flags` | The master key's or CREDHIST entry's version and the master key's flags; a credential's flags; an app-bound key's flag. |
 | `HashAlgorithm`, `CipherAlgorithm`, `Rounds` | How the master key or CREDHIST entry is protected, such as `SHA-512`, `AES-256` and `8000`. |
 | `Sections` | The master key file's sections: `MasterKey`, `BackupKey`, `CredHist` and `DomainKey`. |
@@ -245,7 +256,7 @@ vault schemas and the `SYSTEM` and `SECURITY` hives.
 
 ## Timeline behavior
 
-`super-timeline` makes three events, with the user, the master key, the key source and the
+`super-timeline` makes three kinds of event, with the user, the master key, the key source and the
 credential's target, user name, type and comment in the details. No event holds a secret, even from
 an output made with `--reveal`.
 
@@ -256,7 +267,8 @@ an output made with `--reveal`.
 | `DPAPI preferred master key expires` | `PreferredExpiryTime` | The master key's GUID |
 
 The expiry is a deadline, not something that happened, but it dates the current key: Windows set it
-90 days after making the key, so it shows that DPAPI was in use in that profile at about that time.
+90 days after making the key, so it shows that DPAPI was in use in that profile about 90 days before
+the expiry.
 
 ## Investigation strategy
 
@@ -282,12 +294,12 @@ Brave and Chromium keys with app-bound flags 1, 2 and 3, two domain accounts wit
 key, SYSTEM and SECURITY hives with `DPAPI_SYSTEM`, machine and SYSTEM user keys, a scheduled task
 credential, Wi-Fi profiles and 16 damaged files. Files Windows 11 version 26H2 (build 26300) wrote
 for a temporary local account cover a real password change: master keys before and after, CREDHIST,
-six credentials, a vault with two credentials and the keys of Edge 159 and Brave 159. Impacket's
-`dpapi` module and `secretsdump` open every one of these secrets the same; see
+six credentials, a vault with two credentials and the keys of Edge 159 and Brave 1.101 (Chromium
+159). Impacket's `dpapi` module and `secretsdump` open every one of these secrets the same; see
 [Validation](../resources/validation.md#dpapi). Edge and Brave on the lab computer did not write
 app-bound keys, so the flag steps were tested on contents made for the tests: in the synthetic
-files, and on the lab computer inside two DPAPI layers that Windows wrote. No key that Chrome
-itself wrote was available.
+files, and on the lab computer inside two DPAPI layers that Windows wrote. No key that Chrome itself
+wrote was available.
 
 ## Further Details
 
