@@ -91,11 +91,13 @@ pub const ARTIFACTS: &[&str] = &[
     "bcd",
     "bits",
     "boot",
+    "capability-access",
     "certlog",
     "cryptnet-url-cache",
     "defender-history",
     "defender-logs",
     "defender-quarantine",
+    "event-transcript",
     "featureusage",
     "firewall",
     "gpo-analysis",
@@ -1724,6 +1726,8 @@ fn build(
         }
         "browser" => activity::browser(&mut b),
         "activities-cache" => activity::activities_cache(&mut b),
+        "capability-access" => activity::capability_access(&mut b),
+        "event-transcript" => activity::event_transcript(&mut b),
         "outlook" => activity::outlook(&mut b),
         "recycle-bin" => activity::recycle_bin(&mut b),
         // Cached screen tiles have no times: their records stay in the parsed input only.

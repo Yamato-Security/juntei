@@ -20,6 +20,7 @@ mod auto_parse;
 mod bits;
 mod boot;
 mod browser;
+mod capability_access;
 mod carve_evtx;
 mod certlog;
 mod cli;
@@ -31,6 +32,7 @@ mod defender_quarantine;
 mod disk_image;
 mod ese_recover;
 mod ese_replay;
+mod event_transcript;
 mod firewall;
 mod gpo;
 mod group_policy;
@@ -65,6 +67,7 @@ mod secure_sds;
 mod security_descriptor;
 mod shell_history;
 mod shimcache;
+mod sqlite_evidence;
 mod srum;
 mod super_timeline;
 mod time_display;
@@ -238,6 +241,28 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = browser::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            SqliteCommands::CapabilityAccess(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = capability_access::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            SqliteCommands::EventTranscript(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = event_transcript::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

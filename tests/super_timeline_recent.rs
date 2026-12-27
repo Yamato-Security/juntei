@@ -121,6 +121,18 @@ fn newer_parsers_csv_and_jsonl_have_the_same_timestamp_events() {
             "ActivitiesCache.db",
         ),
         (
+            "capability-access",
+            "parse-sqlite",
+            "test_files/capability_access/vm/CapabilityAccessManager.db.gz",
+            "CapabilityAccessManager.db",
+        ),
+        (
+            "event-transcript",
+            "parse-sqlite",
+            "test_files/event_transcript/vm/EventTranscript.db.gz",
+            "EventTranscript.db",
+        ),
+        (
             "outlook",
             "parse-file",
             "test_files/outlook/apache-poi/msgClassAppointment.msg",
@@ -289,6 +301,25 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
         &repo("test_files/activities_cache/museum/Win10-APTSimulatorVM/ActivitiesCache.db.gz"),
         &timeline.join("ActivitiesCache.db"),
     );
+    let cam = evidence.join("HOST/C/ProgramData/Microsoft/Windows/CapabilityAccessManager");
+    fs::create_dir_all(&cam).unwrap();
+    for name in [
+        "CapabilityAccessManager.db",
+        "CapabilityAccessManager.db-wal",
+    ] {
+        unpack(
+            &repo(&format!("test_files/capability_access/vm/{name}.gz")),
+            &cam.join(name),
+        );
+    }
+    let transcript = evidence.join("HOST/C/ProgramData/Microsoft/Diagnosis/EventTranscript");
+    fs::create_dir_all(&transcript).unwrap();
+    for name in ["EventTranscript.db", "EventTranscript.db-wal"] {
+        unpack(
+            &repo(&format!("test_files/event_transcript/vm/{name}.gz")),
+            &transcript.join(name),
+        );
+    }
     fs::create_dir_all(user.join("Documents")).unwrap();
     fs::copy(
         repo("test_files/outlook/apache-poi/msgClassAppointment.msg"),
@@ -334,6 +365,8 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
     for artifact in [
         "activities-cache",
         "browser",
+        "capability-access",
+        "event-transcript",
         "outlook",
         "ual",
         "webcache",
@@ -361,6 +394,8 @@ fn current_auto_parse_manifests_and_combined_native_records_support_new_parsers(
     for artifact in [
         "activities-cache",
         "browser",
+        "capability-access",
+        "event-transcript",
         "outlook",
         "ual",
         "webcache",

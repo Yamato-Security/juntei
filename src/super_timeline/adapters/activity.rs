@@ -11,7 +11,8 @@
 // PURPOSE, QUIET ENJOYMENT, OR NON-INFRINGEMENT. See the RPL for specific language governing rights
 // and limitations under the RPL.
 
-//! Explicit timestamp maps for browser, WebCache, Outlook, UAL and Windows Timeline exports.
+//! Explicit timestamp maps for browser, WebCache, Outlook, UAL, Windows Timeline, Capability
+//! Access Manager and diagnostic data (EventTranscript.db) exports.
 //! Scheduled, expiry, inventory and housekeeping clocks never imply an observed action.
 use super::*;
 
@@ -1623,4 +1624,117 @@ pub(super) fn activities_cache(b: &mut Builder<'_, '_>) {
             ),
         ],
     );
+}
+
+/// Capability Access Manager (`CapabilityAccessManager.db`): when an app or program started and
+/// stopped using a capability (camera, microphone, location and others). Windows writes the row
+/// when the use stops. Prompt, identity and privacy setting rows have no time an investigation
+/// can read as an action, and stay in the parsed records only.
+pub(super) fn capability_access(b: &mut Builder<'_, '_>) {
+    // Rows of transactions that never committed stay in the parsed records only.
+    if matches!(
+        text(b.value, &["Status"]).as_str(),
+        "Uncommitted" | "InvalidWAL"
+    ) || text(b.value, &["RecordType"]) != "Usage"
+    {
+        return;
+    }
+    let table = text(b.value, &["Table"]);
+    context(
+        b,
+        &table,
+        &[
+            "Capability",
+            "AppType",
+            "PackageFamilyName",
+            "BinaryPath",
+            "AppName",
+            "ServiceName",
+            "UserSID",
+            "User",
+            "UserSource",
+            "AccessBlocked",
+            "DurationSeconds",
+            "FileID",
+            "SHA1",
+            "ProgramID",
+            "AccessGUID",
+            "Label",
+            "Context",
+            "RowID",
+            "Problems",
+        ],
+    );
+    b.path = text(b.value, &["BinaryPath", "PackageFamilyName"]);
+    b.user = text(b.value, &["User", "UserSID"]);
+    identity(
+        b,
+        &table,
+        &[
+            "RowID",
+            "Status",
+            "StartTime",
+            "StopTime",
+            "Capability",
+            "BinaryPath",
+            "PackageFamilyName",
+            "UserSID",
+        ],
+    );
+    let capability = match text(b.value, &["Capability"]) {
+        capability if capability.is_empty() => "unknown capability".to_string(),
+        capability => capability,
+    };
+    let started = format!("Capability use started ({capability})");
+    let stopped = format!("Capability use stopped ({capability})");
+    times(
+        b,
+        &[
+            ("StartTime", &started, "recorded_activity"),
+            ("StopTime", &stopped, "recorded_activity"),
+        ],
+    );
+}
+
+/// Diagnostic data (`EventTranscript.db`): the time each diagnostic data event was recorded, by
+/// the telemetry client's clock. The payload stays in the parsed records only: it can be large.
+pub(super) fn event_transcript(b: &mut Builder<'_, '_>) {
+    // Rows of transactions that never committed stay in the parsed records only.
+    if matches!(
+        text(b.value, &["Status"]).as_str(),
+        "Uncommitted" | "InvalidWAL"
+    ) {
+        return;
+    }
+    context(
+        b,
+        "events_persisted",
+        &[
+            "EventName",
+            "Producer",
+            "ProviderGroupGUID",
+            "LoggingBinary",
+            "FriendlyLoggingBinary",
+            "UserSID",
+            "User",
+            "UserSource",
+            "Tags",
+            "Categories",
+            "RowID",
+            "Problems",
+        ],
+    );
+    b.path = text(b.value, &["LoggingBinary"]);
+    b.user = text(b.value, &["User", "UserSID"]);
+    identity(
+        b,
+        "events_persisted",
+        &["RowID", "Status", "Time", "EventName", "UserSID"],
+    );
+    let name = match text(b.value, &["EventName"]) {
+        name if name.is_empty() => "unknown event".to_string(),
+        name => name,
+    };
+    let label = format!("Diagnostic data event ({name})");
+    times(b, &[("Time", &label, "recorded_activity")]);
 }

@@ -90,14 +90,16 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
         | "taskcache" => "Persistence",
-        "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
-        | "pca" | "prefetch-timeline" | "userassist" => "ProcessExecution",
+        "activities-cache" | "appcompat" | "bam" | "capability-access" | "featureusage"
+        | "muicache" | "prefetch" | "pca" | "prefetch-timeline" | "userassist" => {
+            "ProcessExecution"
+        }
         "registry" => "Registry",
         "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
             "SecurityProducts"
         }
         "powershell-history" | "powershell-transcript" | "shell-history" => "ShellHistory",
-        "system-info" | "srum" => "SystemInformation",
+        "event-transcript" | "system-info" | "srum" => "SystemInformation",
         "auditpol" | "group-policy" | "registry-group-policy" => "SystemInformation",
         _ => unreachable!("unclassified auto-parse artifact: {artifact}"),
     }
@@ -111,6 +113,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "bcd" => "Registry-BCD",
         "bits" => "BitsJobs",
         "boot" => "Boot",
+        "capability-access" => "CapabilityAccess",
         "browser" => "Browser",
         "certlog" => "CertLog",
         "appcompat" => "Registry-AppCompat",
@@ -120,6 +123,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "defender-history" => "DefenderHistory",
         "defender-logs" => "DefenderLogs",
         "defender-quarantine" => "DefenderQuarantine",
+        "event-transcript" => "EventTranscript",
         "featureusage" => "Registry-FeatureUsage",
         "firewall" => "FirewallLogs",
         "gpo-analysis" => "GPO",
@@ -1770,6 +1774,18 @@ fn build_tasks(
             OutputShape::File,
             &[],
         );
+        add(
+            "capability-access",
+            &["parse-sqlite", "capability-access"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "event-transcript",
+            &["parse-sqlite", "event-transcript"],
+            OutputShape::File,
+            &[],
+        );
         let code_page = opts.code_page.to_string();
         add(
             "lnk",
@@ -2094,6 +2110,14 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     (
         "activities-cache",
         crate::activities_cache::is_database_name,
+    ),
+    (
+        "capability-access",
+        crate::capability_access::is_database_name,
+    ),
+    (
+        "event-transcript",
+        crate::event_transcript::is_database_name,
     ),
     ("webcache", crate::webcache::is_database_name),
     ("windows-search", crate::windows_search::is_staged_name),
@@ -3358,6 +3382,10 @@ mod tests {
         assert_eq!(artifact_filename("bits"), "BitsJobs");
         assert_eq!(artifact_category("certlog"), "Accounts");
         assert_eq!(artifact_filename("certlog"), "CertLog");
+        assert_eq!(artifact_category("capability-access"), "ProcessExecution");
+        assert_eq!(artifact_filename("capability-access"), "CapabilityAccess");
+        assert_eq!(artifact_category("event-transcript"), "SystemInformation");
+        assert_eq!(artifact_filename("event-transcript"), "EventTranscript");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
         assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");
