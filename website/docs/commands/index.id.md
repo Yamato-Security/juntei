@@ -25,6 +25,7 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 
 | Perintah | Artefak input | Panduan terperinci |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 dan yang lebih baru) | [Job BITS](../artifacts/bits.md) |
 | `parse-ese ntds` | ESE `ntds.dit` (database Active Directory milik domain controller) | [Akun Active Directory](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Pencatatan Akses Pengguna (UAL)](../artifacts/ual.md) |

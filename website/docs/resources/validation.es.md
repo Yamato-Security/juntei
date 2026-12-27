@@ -18,6 +18,31 @@ bifurcación con licencia Apache-2.0 de
 [documentación de salida](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 define todos los campos de ejecutables, dispositivos, hallazgos y resumen.
 
+## Trabajos BITS { #bits-jobs }
+
+`parse-ese bits` lee `qmgr.db` con el lector ESE de
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) y decodifica por sí mismo los registros de
+trabajos y de archivos, que Microsoft no documenta. Como no había ninguna cola pública disponible, las pruebas usan una
+cola real de Windows 11 (compilación 26300) con 16 trabajos creados expresamente en un equipo de laboratorio y
+saneada después. En esos trabajos, 568 valores coincidieron con lo que Windows indicó justo después de que BITS
+cargara la cola copiada (`Get-BitsTransfer -AllUsers` y `bitsadmin /info /verbose`): nombres, descripciones, tipos,
+estados, prioridades, propietarios con sus niveles de integridad, líneas de comandos y marcas de notificación, las
+tres horas de los trabajos, proxies, marcas de ACL, errores, configuración de reintentos, directivas de transferencia,
+métodos HTTP, archivos de respuesta y, de cada archivo, la URL, la ruta local, el tamaño y los bytes transferidos. Una
+decodificación independiente en Python, que lee las filas con `dissect.esedb` de Fox-IT, dio los mismos 58 registros
+con los 2552 valores, incluidos los registros recuperados (carving). [BitsParser](https://github.com/fireeye/BitsParser)
+de Mandiant leyó los mismos nombres, descripciones, estados, prioridades, propietarios, comandos de notificación, horas
+de creación, rutas, URL y tamaños hasta donde llega su estructura; no lee los trabajos ni los archivos de subida, ni
+las horas de un trabajo con un error, y su `ModifiedTime` es otra hora guardada en el trabajo, no la hora de
+modificación que indica Windows.
+
+Una cola sucia creada con el propio ESE de Windows (cambios confirmados, una eliminación y una transacción abierta) se
+lee con su registro reproducido tal como la recupera `esentutl /r` de Windows: los mismos 15 trabajos y 18 archivos.
+Una copia sucia real, que no se publica porque su registro no se pudo sanear, dio las mismas filas que su recuperación
+por parte de Windows. [bits_parser](https://github.com/ANSSI-FR/bits_parser) de la ANSSI lee las colas `qmgr0.dat` y
+`qmgr1.dat` de Windows Vista a 8.1, que Juntei todavía no lee: no había ninguna muestra pública con la que validar un
+lector con el mismo rigor.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` lee los archivos por sí mismo, siguiendo las estructuras que Microsoft

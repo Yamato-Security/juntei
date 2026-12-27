@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**269 artefactos individuales en 62 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**270 artefactos individuales en 63 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
@@ -29,6 +29,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué sitios web visitó un usuario y qué descargó? | [Navegadores web](browser.md), [Internet Explorer y Edge heredado](webcache.md) | Registros de proxy y DNS, `$MFT` y Diario USN, Defender, SRUM |
 | ¿Qué conexiones permitió o bloqueó el firewall, desde qué direcciones y hacia qué puertos? | [Registros del Firewall de Windows](firewall.md) | Eventos Security 5156 y 5157, [SRUM](srum.md), [Redes](networks.md), registros de proxy y DNS y registros de los equipos remotos |
 | ¿Qué descargaron `certutil` o Windows por URL, y sigue el archivo en la caché? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), eventos de creación de procesos, registros de proxy y DNS, `$MFT` y Diario USN |
+| ¿Qué puso un programa en cola para descargar o subir con BITS, y qué se ejecuta cuando termina el trabajo? | [Trabajos BITS](bits.md) | Registro de eventos BITS-Client, eventos de creación de procesos, [Prefetch](prefetch.md), `$MFT` y Diario USN, registros de proxy |
 | ¿Con quién intercambió correos electrónicos un usuario y qué se adjuntó? | [Outlook](outlook.md) | Registros de servidores y pasarelas de correo, `$MFT` y Diario USN, Defender, LNK y Jump Lists |
 | ¿Qué solicitudes web llegaron a IIS y cuáles rechazó HTTP.sys? | [Registros W3C de IIS y HTTPERR](../commands/execution.md#parse-file-iis) | Registros de aplicaciones web y eventos de creación de procesos |
 | ¿Qué solicitudes llegaron a un servidor Apache, Nginx o Tomcat, y alguna parecía un ataque? | [Registros de acceso web](web-access-logs.md) | Registros de aplicaciones web, archivos en la raíz web (`$MFT` y Diario USN), eventos de creación de procesos |

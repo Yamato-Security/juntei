@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**269 أثرًا رقميًا ضمن 62 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**270 أثرًا رقميًا ضمن 63 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -29,6 +29,7 @@
 | ما مواقع الويب التي زارها المستخدم، وماذا نزّل؟ | [متصفحات الويب](browser.md)، [Internet Explorer وEdge القديم](webcache.md) | سجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN، وDefender، وSRUM |
 | ما الاتصالات التي سمح بها جدار الحماية أو حظرها، ومن أي عناوين وإلى أي منافذ؟ | [سجلات جدار حماية Windows](firewall.md) | أحداث Security ‏5156 و5157، و[SRUM](srum.md)، و[الشبكات](networks.md)، وسجلات الوكيل (proxy) وDNS وأجهزة الكمبيوتر البعيدة |
 | ماذا نزّل `certutil` أو Windows عبر عنوان URL، وهل لا يزال الملف في ذاكرة التخزين المؤقت؟ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)، وأحداث إنشاء العمليات، وسجلات الوكيل (proxy) وDNS، و`$MFT` ودفتر يومية USN |
+| ما الذي أدرجه برنامج في قائمة انتظار BITS للتنزيل أو الرفع، وما الذي يعمل عند انتهاء المهمة؟ | [مهام BITS](bits.md) | سجل أحداث BITS-Client، وأحداث إنشاء العمليات، و[Prefetch](prefetch.md)، و`$MFT` ودفتر يومية USN، وسجلات الوكيل (proxy) |
 | مع من تبادل المستخدم رسائل البريد الإلكتروني، وماذا أُرفق بها؟ | [Outlook](outlook.md) | سجلات خادم البريد وبوابة البريد، و`$MFT` ودفتر يومية USN، وDefender، وLNK وJump Lists |
 | ما طلبات الويب التي وصلت إلى IIS وأيّها رفضها HTTP.sys؟ | [سجلات IIS W3C وHTTPERR](../commands/execution.md#parse-file-iis) | سجلات تطبيقات الويب وأحداث إنشاء العمليات |
 | ما الطلبات التي وصلت إلى خادم Apache أو Nginx أو Tomcat، وهل بدا أيٌّ منها هجومًا؟ | [سجلات الوصول إلى الويب](web-access-logs.md) | سجلات تطبيقات الويب، والملفات في جذر الويب (`$MFT` ودفتر يومية USN)، وأحداث إنشاء العمليات |

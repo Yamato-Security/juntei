@@ -160,7 +160,7 @@ Konfigurasi zona waktu sistem yang dikumpulkan tersedia di hasil
 
 ## Parser yang dijalankannya { #parsers-it-runs }
 
-[**269 artefak dalam 62 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**270 artefak dalam 63 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Kegagalan satu parser tidak menghentikan parser lainnya. `auto-parse` menjalankan tugas-tugas ini untuk setiap komputer
 yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasarkan sumber yang sama seperti penguraian manual, seperti
@@ -183,6 +183,8 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - Linimasa Windows (`ActivitiesCache.db`): aktivitas, unggahan tertunda, dan baris terhapus yang dipulihkan
 - Riwayat, unduhan, cookie, dan riwayat formulir browser web (browser berbasis Chromium dan Firefox)
 - WebCache milik Internet Explorer dan Edge lama: riwayat, unduhan, cookie, dan entri cache
+- Job BITS (`qmgr.db`): setiap unduhan dan unggahan dalam antrean beserta URL, path lokal, pemilik,
+  status, error, dan baris perintah notifikasinya, serta record lama yang di-carve dari database
 - Indeks Windows Search: setiap berkas, folder, e-mail, dan halaman web yang diindeks beserta metadata dan
   cuplikan teksnya, dari `Windows.edb` dan dari database SQLite pada Windows 11 22H2 dan yang lebih baru,
   dalam satu tabel
@@ -327,6 +329,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
@@ -434,7 +438,7 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 | `FileAndFolderOpening` | Jump Lists, pintasan LNK, Microsoft Office, daftar MRU, dialog Open dan Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, indeks Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Jurnal USN |
-| `NetworkActivity` | Cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); log Windows Firewall (koneksi yang diizinkan dan paket yang dibuang); profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM; log akses Apache, Nginx, dan Tomcat beserta peringatan Sigma-nya |
+| `NetworkActivity` | Job BITS (unduhan dan unggahan dalam antrean); cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); log Windows Firewall (koneksi yang diizinkan dan paket yang dibuang); profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM; log akses Apache, Nginx, dan Tomcat beserta peringatan Sigma-nya |
 | `LateralMovement` | Koneksi keluar Remote Desktop, PuTTY, dan WinSCP milik pengguna, mapped drive, dan share; log AnyDesk, TeamViewer, Splashtop, RustDesk, Atera, dan ScreenConnect; cache bitmap RDP (tile dari layar jarak jauh); Pencatatan Akses Pengguna (klien dari role-role sebuah server); Kebijakan Grup dari `ntds.dit` dan SYSVOL milik domain controller; akun, komputer, dan grup Active Directory dari `ntds.dit` |
 | `Persistence` | Konfigurasi boot (BCD), autostart registry, layanan, TaskCache, berkas tugas terjadwal (`Windows\System32\Tasks` dan `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Kompatibilitas aplikasi, BAM dan DAM, FeatureUsage dan item yang disematkan, MuiCache, Prefetch, timeline Prefetch, aktivitas aplikasi/CPU SRUM, UserAssist, Linimasa Windows (`ActivitiesCache.db`) |
@@ -457,6 +461,7 @@ di `NetworkActivity`, `ProcessExecution`, dan `SystemInformation`, dengan berkas
 Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache.csv`, `Registry-RecentDocs.csv`, `Registry-ShimCache.csv`, `LogFile.csv`,
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
+`BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,

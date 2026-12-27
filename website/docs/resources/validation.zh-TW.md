@@ -15,6 +15,12 @@ Security Ronin 的
 [輸出文件](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 定義了每一個執行檔、裝置、發現與摘要欄位。
 
+## BITS 工作 { #bits-jobs }
+
+`parse-ese bits` 以 [ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) 的 ESE 讀取器讀取 `qmgr.db`，並自行解碼工作與檔案記錄；Microsoft 並未公開這些記錄的格式。由於沒有公開的佇列可用，測試使用一個真實的 Windows 11（組建 26300）佇列，其中含有在實驗室電腦上為此目的建立的 16 個工作，並已移除敏感資訊。對這些工作而言，有 568 個值與 BITS 載入複製的佇列後 Windows 立即回報的內容（`Get-BitsTransfer -AllUsers` 與 `bitsadmin /info /verbose`）相符：名稱、描述、類型、狀態、優先順序、擁有者及其完整性層級、通知命令列與旗標、工作的三個時間、Proxy、ACL 旗標、錯誤、重試設定、傳輸原則、HTTP 方法、回覆檔案，以及每個檔案的 URL、本機路徑、大小與已傳輸的位元組數。另一套以 Fox-IT 的 `dissect.esedb` 讀取資料列的獨立 Python 解碼，也得到相同的 58 筆記錄與全部 2,552 個值，包括擷取（carving）出的記錄。Mandiant 的 [BitsParser](https://github.com/fireeye/BitsParser) 在其配置所能涵蓋的範圍內，讀取到相同的名稱、描述、狀態、優先順序、擁有者、通知命令、建立時間、路徑、URL 與大小；但它不讀取上傳工作或上傳檔案，也不讀取帶有錯誤之工作的時間，而它的 `ModifiedTime` 則是工作中儲存的另一個時間，並非 Windows 回報的修改時間。
+
+以 Windows 本身的 ESE 建立的 dirty 佇列（含已認可的變更、一筆移除與一個未結束的交易），會依 Windows 的 `esentutl /r` 復原的方式重播其記錄檔後讀取，得到相同的 15 個工作與 18 個檔案。一份真實的 dirty 副本因其記錄檔無法移除敏感資訊而未公開，其讀取結果也與 Windows 復原後的資料列相同。ANSSI 的 [bits_parser](https://github.com/ANSSI-FR/bits_parser) 可讀取 Windows Vista 至 8.1 的 `qmgr0.dat` 與 `qmgr1.dat` 佇列，但 Juntei 尚未支援讀取：目前沒有公開的樣本，可用來以相同標準驗證讀取器。
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` 會依照 Microsoft 在 `wincrypt.h` 中記載的結構，自行讀取這些檔案。沒有任何

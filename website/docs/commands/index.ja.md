@@ -22,6 +22,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | コマンド | 入力アーティファクト | 詳細ガイド |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 以降) | [BITS ジョブ](../artifacts/bits.md) |
 | `parse-ese ntds` | ESE `ntds.dit` (ドメイン コントローラーの Active Directory データベース) | [Active Directory のアカウント](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` | [ユーザーアクセスログ (UAL)](../artifacts/ual.md) |

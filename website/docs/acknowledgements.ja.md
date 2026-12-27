@@ -60,6 +60,7 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 - **Apache httpd**、**Nginx**、**Apache Tomcat** のドキュメントとソース コードは、Web サーバーのアクセスログの参考資料となりました。**Plaso** の Apache アクセスログ パーサーは、独立した読み取り結果として照合に使用しています。Plaso のテスト ファイル `apache_access.log` と、DFIR Artifact Museum の Nginx ログは Juntei のテストに含まれています。
 - Abel Cheung の **rifiuti2** はごみ箱の `$I` ファイルの参考実装となり、libyal の **dtformats** の文書がその形式を説明しています。
 - Alexis Brignoni の **DLEAPP** は、期待される結果付きの AnyDesk のラボ ログと、エンコーディングと時計の測定結果を提供しました。**Plaso** の TeamViewer パーサーとテスト ファイル、DFIR Artifact Museum にあるラボ ログの抜粋を含む Synacktiv の記事 *Legitimate RATs*、Fox-IT の **dissect.target** のリモートアクセス プラグインは、AnyDesk、TeamViewer、Splashtop、RustDesk のログの参考資料となりました。JPCERT/CC とトレンドマイクロによる、ランサムウェア攻撃で悪用された正規ツールの JSAC 2023 の分析は、日本語環境のコンピューターでの Atera のコマンド ログを示しました。
+- Mandiant の **BitsParser** (Apache-2.0) と ANSSI の **bits_parser** (MIT) は、BITS キューのジョブとファイルのレコードの参考資料となりました。BitsParser は `qmgr.db` の独立した読み取り結果にもなり、Fox-IT の **dissect.esedb** は、比較のために作成した 2 つ目のデコードで行を読み取りました。
 - ANSSI の **bmc-tools** と、その形式に関する CERT-FR の文書、BSI の **RdpCacheStitcher**、**Velociraptor** の RDPCache アーティファクト、**dissect.target** の RDP キャッシュ プラグインは、RDP ビットマップキャッシュの参考となりました。**FreeRDP** の永続ビットマップキャッシュとインターリーブ RLE デコーダーも参考にしています。
 
 ## 仕様と研究 { #specifications-and-research }

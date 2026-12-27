@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**269 artefacts répartis en 62 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**270 artefacts répartis en 63 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,
@@ -29,6 +29,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Quels sites web un utilisateur a-t-il visités, et qu'a-t-il téléchargé ? | [Navigateurs web](browser.md), [Internet Explorer et l'ancien Edge](webcache.md) | Journaux du proxy et DNS, `$MFT` et journal USN, Defender, SRUM |
 | Quelles connexions le pare-feu a-t-il autorisées ou bloquées, depuis quelles adresses et vers quels ports ? | [Journaux du Pare-feu Windows](firewall.md) | Événements Security 5156 et 5157, [SRUM](srum.md), [Réseaux](networks.md), journaux du proxy et DNS, journaux des ordinateurs distants |
 | Qu'est-ce que `certutil` ou Windows a téléchargé par URL, et le fichier est-il encore dans le cache ? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), événements de création de processus, journaux du proxy et DNS, `$MFT` et journal USN |
+| Qu'est-ce qu'un programme a mis en file d'attente pour téléchargement ou envoi avec BITS, et qu'est-ce qui s'exécute à la fin de la tâche ? | [Tâches BITS](bits.md) | Journal d'événements BITS-Client, événements de création de processus, [Prefetch](prefetch.md), `$MFT` et journal USN, journaux du proxy |
 | Avec qui un utilisateur a-t-il échangé des e-mails, et qu'est-ce qui y était joint ? | [Outlook](outlook.md) | Journaux des serveurs et passerelles de messagerie, `$MFT` et journal USN, Defender, LNK et Jump Lists |
 | Quelles requêtes web ont atteint IIS ou ont été rejetées par HTTP.sys ? | [Journaux W3C d’IIS et HTTPERR](../commands/execution.md#parse-file-iis) | Journaux des applications web et événements de création de processus |
 | Quelles requêtes ont atteint un serveur Apache, Nginx ou Tomcat, et certaines ressemblaient-elles à une attaque ? | [Journaux d'accès web](web-access-logs.md) | Journaux des applications web, fichiers de la racine web (`$MFT` et journal USN), événements de création de processus |

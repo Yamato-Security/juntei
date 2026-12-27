@@ -1,6 +1,6 @@
 # 아티팩트 가이드 { #artifact-guide }
 
-[**62개 범주에 속하는 아티팩트 269종**](../overview/supported-evidence.md#individual-artifacts)
+[**63개 범주에 속하는 아티팩트 270종**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을
@@ -29,6 +29,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | 사용자가 어떤 웹사이트를 방문했고, 무엇을 다운로드했는가? | [웹 브라우저](browser.md), [Internet Explorer와 레거시 Edge](webcache.md) | 프록시 및 DNS 로그, `$MFT` 및 USN 저널, Defender, SRUM |
 | 방화벽이 어떤 주소에서 어떤 포트로 가는 연결을 허용하거나 차단했는가? | [Windows 방화벽 로그](firewall.md) | Security 5156 및 5157 이벤트, [SRUM](srum.md), [네트워크](networks.md), 프록시 및 DNS 로그, 원격 컴퓨터의 로그 |
 | `certutil`이나 Windows가 URL로 무엇을 다운로드했고, 그 파일이 아직 캐시에 남아 있는가? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), 프로세스 생성 이벤트, 프록시 및 DNS 로그, `$MFT` 및 USN 저널 |
+| 프로그램이 BITS로 무엇을 다운로드 또는 업로드하도록 대기열에 넣었고, 작업이 끝나면 무엇이 실행되는가? | [BITS 작업](bits.md) | BITS-Client 이벤트 로그, 프로세스 생성 이벤트, [Prefetch](prefetch.md), `$MFT` 및 USN 저널, 프록시 로그 |
 | 사용자가 누구와 이메일을 주고받았고, 무엇이 첨부되었는가? | [Outlook](outlook.md) | 메일 서버 및 게이트웨이 로그, `$MFT` 및 USN 저널, Defender, LNK 및 Jump Lists |
 | 어떤 웹 요청이 IIS에 도달했고 어떤 요청을 HTTP.sys가 거부했나요? | [IIS W3C 및 HTTPERR 로그](../commands/execution.md#parse-file-iis) | 웹 애플리케이션 로그 및 프로세스 생성 이벤트 |
 | 어떤 요청이 Apache, Nginx 또는 Tomcat 서버에 도달했고, 그중 공격으로 보이는 요청이 있었는가? | [웹 액세스 로그](web-access-logs.md) | 웹 애플리케이션 로그, 웹 루트의 파일(`$MFT` 및 USN 저널), 프로세스 생성 이벤트 |

@@ -1333,6 +1333,7 @@ pub(super) mod tests {
             "current.mdb",
             "systemidentity.mdb",
             "ntds.dit",
+            "qmgr.db",
         ] {
             let copied = HashSet::from([database.to_string()]);
             for name in [

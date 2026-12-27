@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**62 分類、計 269 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**63 分類、計 270 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイス履歴、リソース アカウンティング、およびセキュリティ製品に重複するトレースを保存します。 Juntei はこれらのソースを解析しますが、調査者は依然として各ソースの意味を解釈する必要があります。
 
@@ -27,6 +27,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | ユーザーはどの Web サイトを閲覧し、何をダウンロードしましたか? | [Web ブラウザ](browser.md)、[Internet Explorer と従来の Edge](webcache.md) | プロキシと DNS のログ、`$MFT` と USN ジャーナル、Defender、SRUM |
 | ファイアウォールは、どのアドレスからどのポートへの接続を許可またはブロックしましたか? | [Windows ファイアウォールのログ](firewall.md) | Security 5156 と 5157 のイベント、[SRUM](srum.md)、[ネットワーク](networks.md)、プロキシと DNS のログ、リモート コンピューターのログ |
 | `certutil` や Windows は URL から何をダウンロードしましたか。そのファイルはまだキャッシュに残っていますか? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)、プロセス作成イベント、プロキシと DNS のログ、`$MFT` と USN ジャーナル |
+| プログラムが BITS でダウンロードまたはアップロードのキューに入れたものは何ですか。ジョブが終了すると何が実行されますか? | [BITS ジョブ](bits.md) | BITS-Client のイベント ログ、プロセス作成イベント、[Prefetch](prefetch.md)、`$MFT` と USN ジャーナル、プロキシのログ |
 | ユーザーは誰と電子メールをやり取りし、何が添付されていましたか? | [Outlook](outlook.md) | メール サーバーとゲートウェイのログ、`$MFT` と USN ジャーナル、Defender、LNK と Jump Lists |
 | どの Web リクエストが IIS に届き、どれが HTTP.sys に拒否されたか。 | [IIS W3C ログと HTTPERR ログ](../commands/execution.md#parse-file-iis) | Web アプリケーションのログとプロセス作成イベント |
 | Apache、Nginx、Tomcat のサーバーにどのリクエストが届きましたか。攻撃のように見えるものはありましたか? | [Web アクセスログ](web-access-logs.md) | Web アプリケーションのログ、Web ルートにあるファイル (`$MFT` と USN ジャーナル)、プロセス作成イベント |

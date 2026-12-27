@@ -1,6 +1,6 @@
 # Artefaktleitfaden { #artifact-guide }
 
-[**269 einzelne Artefakte in 62 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**270 einzelne Artefakte in 63 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows bewahrt sich überschneidende Spuren im Dateisystem, in der Registry, in Kompatibilitätsdatenbanken,
 im Verlauf der Benutzeroberfläche, in der Ressourcenerfassung und in Sicherheitsprodukten. Juntei parst diese Quellen,
@@ -29,6 +29,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Welche Websites hat ein Benutzer besucht, und was hat er heruntergeladen? | [Webbrowser](browser.md), [Internet Explorer und Edge Legacy](webcache.md) | Proxy- und DNS-Protokolle, `$MFT` und USN-Journal, Defender, SRUM |
 | Welche Verbindungen hat die Firewall zugelassen oder blockiert, von welchen Adressen und zu welchen Ports? | [Windows-Firewall-Protokolle](firewall.md) | Security-Ereignisse 5156 und 5157, [SRUM](srum.md), [Netzwerke](networks.md), Proxy- und DNS-Protokolle sowie die Protokolle der entfernten Computer |
 | Was haben `certutil` oder Windows über eine URL heruntergeladen, und liegt die Datei noch im Cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), Prozesserstellungsereignisse, Proxy- und DNS-Protokolle, `$MFT` und USN-Journal |
+| Was hat ein Programm mit BITS zum Download oder Upload in die Warteschlange gestellt, und was wird ausgeführt, wenn der Job endet? | [BITS-Jobs](bits.md) | Ereignisprotokoll BITS-Client, Prozesserstellungsereignisse, [Prefetch](prefetch.md), `$MFT` und USN-Journal, Proxyprotokolle |
 | Mit wem hat ein Benutzer E-Mails ausgetauscht, und was war angehängt? | [Outlook](outlook.md) | Protokolle von Mailservern und Gateways, `$MFT` und USN-Journal, Defender, LNK und Jump Lists |
 | Welche Webanfragen erreichten IIS und welche wies HTTP.sys ab? | [IIS-W3C- und HTTPERR-Protokolle](../commands/execution.md#parse-file-iis) | Webanwendungsprotokolle und Ereignisse zur Prozesserstellung |
 | Welche Anfragen erreichten einen Apache-, Nginx- oder Tomcat-Server, und sah eine davon nach einem Angriff aus? | [Webzugriffsprotokolle](web-access-logs.md) | Webanwendungsprotokolle, Dateien im Web-Stammverzeichnis (`$MFT` und USN-Journal), Ereignisse zur Prozesserstellung |

@@ -17,6 +17,32 @@ bir çatalı olan [ys-amcache-parser](https://github.com/Yamato-Security/ys-amca
 Onun [çıktı belgeleri](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 her yürütülebilir dosya, aygıt, bulgu ve özet alanını tanımlar.
 
+## BITS işleri { #bits-jobs }
+
+`parse-ese bits`, `qmgr.db` dosyasını
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) kütüphanesinin ESE okuyucusuyla okur; iş ve dosya
+kayıtlarını ise kendisi çözümler, çünkü Microsoft bu kayıtları belgelemez. Herkese açık bir kuyruk
+bulunmadığından testler, bir laboratuvar bilgisayarında bu amaçla oluşturulmuş 16 iş içeren ve hassas verileri
+temizlenmiş gerçek bir Windows 11 kuyruğu (derleme 26300) kullanır. Bu işler için 568 değer, BITS kopyalanan
+kuyruğu yükledikten hemen sonra Windows'un bildirdikleriyle (`Get-BitsTransfer -AllUsers` ve
+`bitsadmin /info /verbose`) eşleşti: adlar, açıklamalar, türler, durumlar, öncelikler, bütünlük düzeyleriyle
+birlikte sahipler, bildirim komut satırları ve bayrakları, işin üç zamanı, proxy'ler, ACL bayrakları, hatalar,
+yeniden deneme ayarları, aktarım ilkeleri, HTTP yöntemleri, yanıt dosyaları ve her dosyanın URL'si, yerel yolu,
+boyutu ve aktarılan bayt sayısı. Satırları Fox-IT'nin `dissect.esedb` kitaplığıyla okuyan bağımsız bir Python
+çözümlemesi, oyulmuş kayıtlar dahil aynı 58 kaydı 2.552 değerin tamamıyla birlikte verdi. Mandiant'ın
+[BitsParser](https://github.com/fireeye/BitsParser) aracı, düzeninin eriştiği yerlerde aynı adları,
+açıklamaları, durumları, öncelikleri, sahipleri, bildirim komutlarını, oluşturma zamanlarını, yolları, URL'leri
+ve boyutları okudu; karşıya yükleme işlerini ve karşıya yükleme dosyalarını, hata içeren bir işin zamanlarını da
+okumaz ve onun `ModifiedTime` değeri, Windows'un bildirdiği değiştirilme zamanı değil, işte saklanan başka bir
+zamandır.
+
+Windows'un kendi ESE'siyle oluşturulmuş kirli bir kuyruk (onaylanmış değişiklikler, bir silme ve açık bir işlem),
+günlüğü Windows'un `esentutl /r` komutunun kurtardığı gibi yeniden oynatılarak okunur: aynı 15 iş ve 18 dosya.
+Günlüğündeki hassas veriler temizlenemediği için yayımlanmayan gerçek bir kirli kopya, Windows'un onu
+kurtarmasıyla aynı satırları verdi. ANSSI'nin [bits_parser](https://github.com/ANSSI-FR/bits_parser) aracı
+Windows Vista ile 8.1 arasındaki `qmgr0.dat` ve `qmgr1.dat` kuyruklarını okur; Juntei bunları henüz okumaz,
+çünkü bir okuyucuyu aynı ölçütle doğrulamak için bunların herkese açık bir örneği bulunamadı.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` dosyaları kendisi okur ve Microsoft'un `wincrypt.h` içinde belgelediği
