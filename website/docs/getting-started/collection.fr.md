@@ -36,6 +36,8 @@ Juntei analyse des fichiers déjà collectés sur Windows. Utilisez un outil d'a
 
 ## Fichiers à collecter ensemble { #files-that-must-travel-together }
 
+Pour les bases ESE ci-dessous, Juntei tente par défaut de rejouer les journaux de transactions en mémoire. Collectez avec chaque base la séquence complète des journaux correspondants et le fichier de point de contrôle. Si le rejeu est impossible, Juntei en indique la raison et lit la base d’origine. Vérifiez le résultat du rejeu avant de conclure que les dernières modifications figurent dans la base.
+
 - Collectez les ruches du Registre avec les fichiers `.LOG`, `.LOG1` et `.LOG2` adjacents. Juntei peut rejouer les journaux
   pour les commandes de Registre et pour ShimCache lorsque la ruche est dans un état « dirty ».
 - Collectez le `SRUDB.dat` de SRUM avec les journaux de transactions `SRU*.log` et le fichier `SRU.chk` situés à côté. Lorsque

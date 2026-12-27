@@ -68,7 +68,7 @@ log ที่ใช้ร่วมกันคือ `JumpLists-logs.txt` ใน
 | กลุ่มฟิลด์ | ฟิลด์และการตีความ |
 |---|---|
 | ต้นทาง | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: คอนเทนเนอร์ Jump List และเวลาในระบบไฟล์ของคอนเทนเนอร์ |
-| แอปพลิเคชัน | `AppId`, `AppID-Description`: AppID จากชื่อไฟล์และการจับคู่กับแอปพลิเคชันที่รู้จัก อย่าอนุมานตัวตนจากแฮชที่ไม่รู้จัก |
+| แอปพลิเคชัน | `AppID`, `AppID-Description`: AppID จากชื่อไฟล์และการจับคู่กับแอปพลิเคชันที่รู้จัก อย่าอนุมานตัวตนจากแฮชที่ไม่รู้จัก |
 | คอนเทนเนอร์ | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: โครงสร้าง/เวอร์ชันของ DestList และบริบทของส่วนหัว |
 | ลำดับ | `MRU`, `EntryNumber`: ตำแหน่งการใช้งานล่าสุดและตัวระบุรายการ/สตรีมแบบเลขฐานสิบหก |
 | เมทาดาทาการใช้งาน | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: วงจรชีวิต/การใช้งาน/สถานะการปักหมุดใน DestList ให้ตีความตามเวอร์ชัน |
@@ -81,7 +81,7 @@ log ที่ใช้ร่วมกันคือ `JumpLists-logs.txt` ใน
 
 ## ฟิลด์ CSV ของ CustomDestinations { #customdestinations-csv-fields }
 
-เอาต์พุตแบบกำหนดเองเริ่มต้นด้วย `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+เอาต์พุตแบบกำหนดเองเริ่มต้นด้วย `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description` และ `EntryName` (ชื่อหมวดหมู่หรือ `Tasks`) ตามด้วยฟิลด์ LNK ที่ฝังอยู่ทั้งหมด
 ที่แสดงไว้ด้านบน แล้วตามด้วย `Notes`, `NetworkPath`, `Name`, `IconLocation` และ `Problems`
 

@@ -74,7 +74,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | Field အုပ်စု | Field များနှင့် အဓိပ္ပာယ်ဖော်ပုံ |
 |---|---|
 | Source | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: Jump List container နှင့် ၎င်း၏ ဖိုင်စနစ် အချိန်များ။ |
-| အပလီကေးရှင်း | `AppId`, `AppID-Description`: ဖိုင်အမည်ရှိ AppID နှင့် သိရှိထားသော အပလီကေးရှင်း mapping။ မသိသော hash မှ ကိုယ်ပိုင်အမှတ်အသားကို ကောက်ချက်မချပါနှင့်။ |
+| အပလီကေးရှင်း | `AppID`, `AppID-Description`: ဖိုင်အမည်ရှိ AppID နှင့် သိရှိထားသော အပလီကေးရှင်း mapping။ မသိသော hash မှ ကိုယ်ပိုင်အမှတ်အသားကို ကောက်ချက်မချပါနှင့်။ |
 | Container | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList ဖွဲ့စည်းပုံ/ဗားရှင်းနှင့် header အခြေအနေ။ |
 | အစီအစဉ် | `MRU`, `EntryNumber`: နောက်ဆုံးအသုံးပြုမှု နေရာနှင့် hexadecimal entry/stream identifier။ |
 | အသုံးပြုမှု metadata | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: DestList ၏ သက်တမ်း/အသုံးပြုမှု/ပင်ထိုးမှု အခြေအနေ။ ဗားရှင်းအလိုက် အဓိပ္ပာယ်ဖော်ပါ။ |
@@ -87,7 +87,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 
 ## CustomDestinations CSV field များ { #customdestinations-csv-fields }
 
-Custom output သည် `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+Custom output သည် `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description` နှင့် `EntryName` (category အမည် သို့မဟုတ် `Tasks`) ဖြင့် စတင်ပြီး အထက်တွင် ဖော်ပြထားသော
 ထည့်သွင်းထားသည့် LNK field အားလုံး၊ ထို့နောက် `Notes`, `NetworkPath`, `Name`, `IconLocation` နှင့် `Problems`
 တို့ ဆက်လက်ပါဝင်သည်။

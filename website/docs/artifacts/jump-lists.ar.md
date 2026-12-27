@@ -68,7 +68,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | مجموعة الحقول | الحقول وتفسيرها |
 |---|---|
 | المصدر | `SourceFile`، `SourceCreated`، `SourceModified`، `SourceAccessed`: حاوية Jump List وأوقاتها في نظام الملفات. |
-| التطبيق | `AppId`، `AppID-Description`: معرّف AppID من اسم الملف وتعيين التطبيق المعروف. لا تستنتج الهوية من تجزئة غير معروفة. |
+| التطبيق | `AppID`، `AppID-Description`: معرّف AppID من اسم الملف وتعيين التطبيق المعروف. لا تستنتج الهوية من تجزئة غير معروفة. |
 | الحاوية | `HasSps`، `DestListVersion`، `LastUsedEntryNumber`: بنية/إصدار DestList وسياق الرأس. |
 | الترتيب | `MRU`، `EntryNumber`: موضع آخر استخدام ومعرّف الإدخال/الدفق بالنظام الست عشري. |
 | بيانات الاستخدام الوصفية | `CreationTime`، `LastModified`، `InteractionCount`، `PinStatus`، `PinPosition`: دورة حياة إدخال DestList واستخدامه وحالة تثبيته. فسّرها حسب الإصدار. |
@@ -81,7 +81,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 
 ## حقول CSV لـ CustomDestinations { #customdestinations-csv-fields }
 
-يبدأ الإخراج المخصص بـ `SourceFile` و`SourceCreated` و`SourceModified` و`SourceAccessed` و`AppId`
+يبدأ الإخراج المخصص بـ `SourceFile` و`SourceCreated` و`SourceModified` و`SourceAccessed` و`AppID`
 و`AppID-Description` و`EntryName` (اسم الفئة أو `Tasks`)، تليها جميع حقول LNK المضمّنة المذكورة
 أعلاه، ثم `Notes` و`NetworkPath` و`Name` و`IconLocation` و`Problems`.
 

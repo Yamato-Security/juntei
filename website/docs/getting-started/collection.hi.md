@@ -36,6 +36,8 @@ Juntei Windows से पहले ही एकत्र की गई files �
 
 ## Files जिन्हें साथ रखना आवश्यक है { #files-that-must-travel-together }
 
+नीचे दिए गए ESE डेटाबेस के लिए Juntei डिफ़ॉल्ट रूप से ट्रांज़ैक्शन लॉग को मेमोरी में रीप्ले करने की कोशिश करता है। हर डेटाबेस के साथ उससे मेल खाने वाले लॉग का पूरा क्रम और चेकपॉइंट फ़ाइल एकत्र करें। अगर रीप्ले संभव नहीं है तो Juntei कारण बताता है और मूल डेटाबेस पढ़ता है। यह मानने से पहले कि हाल के बदलाव शामिल हैं, रीप्ले की स्थिति जाँचें।
+
 - Registry hives को साथ की `.LOG`, `.LOG1` और `.LOG2` files के साथ संग्रहित करें। Hive dirty होने पर Juntei
   registry commands और ShimCache के लिए logs को replay कर सकता है।
 - SRUM का `SRUDB.dat` उसके बगल वाले `SRU*.log` transaction logs और `SRU.chk` के साथ संग्रहित करें। Database dirty

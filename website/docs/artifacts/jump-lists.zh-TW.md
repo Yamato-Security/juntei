@@ -67,7 +67,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | 欄位群組 | 欄位與判讀 |
 |---|---|
 | 來源 | `SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`：Jump List 容器及其檔案系統時間。 |
-| 應用程式 | `AppId`、`AppID-Description`：檔案名稱中的 AppID 與已知的應用程式對應。不要從未知的雜湊推斷身分。 |
+| 應用程式 | `AppID`、`AppID-Description`：檔案名稱中的 AppID 與已知的應用程式對應。不要從未知的雜湊推斷身分。 |
 | 容器 | `HasSps`、`DestListVersion`、`LastUsedEntryNumber`：DestList 結構／版本與標頭脈絡。 |
 | 排序 | `MRU`、`EntryNumber`：最近使用的位置，以及十六進位的項目／資料流識別碼。 |
 | 使用中繼資料 | `CreationTime`、`LastModified`、`InteractionCount`、`PinStatus`、`PinPosition`：DestList 的生命週期／使用／釘選狀態。請依版本判讀。 |
@@ -80,7 +80,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 
 ## CustomDestinations CSV 欄位 { #customdestinations-csv-fields }
 
-自訂清單的輸出以 `SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`、`AppId`、
+自訂清單的輸出以 `SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`、`AppID`、
 `AppID-Description` 與 `EntryName`（類別名稱或 `Tasks`）開頭，接著是上方列出的所有內嵌 LNK 欄位，
 然後是 `Notes`、`NetworkPath`、`Name`、`IconLocation` 與 `Problems`。
 

@@ -36,6 +36,8 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
 
 ## Archivos que deben recopilarse juntos { #files-that-must-travel-together }
 
+De forma predeterminada, Juntei intenta reproducir en memoria los registros de transacciones de las bases de datos ESE que se indican a continuación. Recopile con cada base de datos la secuencia completa de registros correspondiente y el punto de control. Si la reproducción no es posible, Juntei indica el motivo y lee la base de datos original. Compruebe el estado de la reproducción antes de dar por hecho que se incluyen los cambios más recientes.
+
 - Recopile los hives del Registro junto con los archivos `.LOG`, `.LOG1` y `.LOG2` adyacentes.
   Juntei puede reproducir los registros de transacciones para los comandos del Registro y para
   ShimCache cuando el hive está sucio (dirty).

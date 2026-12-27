@@ -68,7 +68,7 @@ single `JumpLists.json` or `JumpLists.jsonl` files; the record structure is unch
 | Field group | Fields and interpretation |
 |---|---|
 | Source | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: the Jump List container and its file-system times. |
-| Application | `AppId`, `AppID-Description`: file-name AppID and known application mapping. Do not infer identity from an unknown hash. |
+| Application | `AppID`, `AppID-Description`: file-name AppID and known application mapping. Do not infer identity from an unknown hash. |
 | Container | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList structure/version and header context. |
 | Ordering | `MRU`, `EntryNumber`: most-recent-use position and hexadecimal entry/stream identifier. |
 | Use metadata | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: DestList lifecycle/use/pin state. Interpret by version. |
@@ -81,7 +81,7 @@ single `JumpLists.json` or `JumpLists.jsonl` files; the record structure is unch
 
 ## CustomDestinations CSV fields
 
-Custom output starts with `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+Custom output starts with `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description`, and `EntryName` (category name or `Tasks`), followed by all embedded LNK fields
 listed above, then `Notes`, `NetworkPath`, `Name`, `IconLocation`, and `Problems`.
 

@@ -36,6 +36,8 @@ Juntei analisa arquivos já coletados do Windows. Use uma ferramenta de aquisiç
 
 ## Arquivos que devem ser coletados juntos { #files-that-must-travel-together }
 
+Por padrão, o Juntei tenta reproduzir na memória os logs de transações dos bancos de dados ESE abaixo. Colete com cada banco a sequência completa dos logs correspondentes e o ponto de verificação. Se a reprodução não for possível, o Juntei informa o motivo e lê o banco original. Verifique o estado da reprodução antes de presumir que as alterações mais recentes estão presentes.
+
 - Colete os hives do Registro com os arquivos `.LOG`, `.LOG1` e `.LOG2` adjacentes. O Juntei pode reproduzir os logs
   nos comandos de Registro e no ShimCache quando o hive está sujo (dirty).
 - Colete o `SRUDB.dat` do SRUM com os logs de transação `SRU*.log` e o `SRU.chk` ao lado dele. Quando o banco de

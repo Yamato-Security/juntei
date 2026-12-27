@@ -68,7 +68,7 @@ einzelne Dateien `JumpLists.json` oder `JumpLists.jsonl`; die Datensatzstruktur 
 | Feldgruppe | Felder und Interpretation |
 |---|---|
 | Quelle | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: der Jump-List-Container und seine Dateisystemzeiten. |
-| Anwendung | `AppId`, `AppID-Description`: AppID aus dem Dateinamen und bekannte Anwendungszuordnung. Leiten Sie aus einem unbekannten Hash keine Identität ab. |
+| Anwendung | `AppID`, `AppID-Description`: AppID aus dem Dateinamen und bekannte Anwendungszuordnung. Leiten Sie aus einem unbekannten Hash keine Identität ab. |
 | Container | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList-Struktur/-Version und Header-Kontext. |
 | Reihenfolge | `MRU`, `EntryNumber`: Position der jüngsten Nutzung und hexadezimale Eintrags-/Stream-Kennung. |
 | Nutzungsmetadaten | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: Lebenszyklus-/Nutzungs-/Anheftstatus aus der DestList. Je nach Version interpretieren. |
@@ -81,7 +81,7 @@ einzelne Dateien `JumpLists.json` oder `JumpLists.jsonl`; die Datensatzstruktur 
 
 ## CustomDestinations-CSV-Felder { #customdestinations-csv-fields }
 
-Die benutzerdefinierte Ausgabe beginnt mit `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+Die benutzerdefinierte Ausgabe beginnt mit `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description` und `EntryName` (Kategoriename oder `Tasks`), gefolgt von allen oben aufgeführten eingebetteten LNK-Feldern,
 dann `Notes`, `NetworkPath`, `Name`, `IconLocation` und `Problems`.
 

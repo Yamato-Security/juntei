@@ -68,7 +68,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | Field समूह | Fields और व्याख्या |
 |---|---|
 | स्रोत | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: Jump List container और उसके file-system times। |
-| Application | `AppId`, `AppID-Description`: file-name AppID और ज्ञात application mapping। अज्ञात hash से पहचान का अनुमान न लगाएँ। |
+| Application | `AppID`, `AppID-Description`: file-name AppID और ज्ञात application mapping। अज्ञात hash से पहचान का अनुमान न लगाएँ। |
 | Container | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList structure/version और header context। |
 | क्रम | `MRU`, `EntryNumber`: most-recent-use स्थिति और hexadecimal entry/stream identifier। |
 | उपयोग metadata | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: DestList lifecycle/उपयोग/pin स्थिति। Version के अनुसार व्याख्या करें। |
@@ -81,7 +81,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 
 ## CustomDestinations CSV fields { #customdestinations-csv-fields }
 
-Custom आउटपुट `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+Custom आउटपुट `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description` और `EntryName` (category नाम या `Tasks`) से शुरू होता है, उसके बाद ऊपर सूचीबद्ध सभी embedded LNK fields,
 फिर `Notes`, `NetworkPath`, `Name`, `IconLocation` और `Problems` आते हैं।
 

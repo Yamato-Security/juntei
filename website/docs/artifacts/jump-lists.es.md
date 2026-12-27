@@ -68,7 +68,7 @@ archivos únicos `JumpLists.json` o `JumpLists.jsonl`; la estructura de los regi
 | Grupo de campos | Campos e interpretación |
 |---|---|
 | Origen | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: el contenedor de la Jump List y sus horas del sistema de archivos. |
-| Aplicación | `AppId`, `AppID-Description`: AppID del nombre de archivo y correspondencia con una aplicación conocida. No deduzca la identidad a partir de un hash desconocido. |
+| Aplicación | `AppID`, `AppID-Description`: AppID del nombre de archivo y correspondencia con una aplicación conocida. No deduzca la identidad a partir de un hash desconocido. |
 | Contenedor | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: estructura y versión de DestList y contexto del encabezado. |
 | Orden | `MRU`, `EntryNumber`: posición de uso más reciente e identificador hexadecimal de la entrada o del flujo. |
 | Metadatos de uso | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: ciclo de vida, uso y estado de anclaje en DestList. Interprételos según la versión. |
@@ -81,7 +81,7 @@ archivos únicos `JumpLists.json` o `JumpLists.jsonl`; la estructura de los regi
 
 ## Campos CSV de CustomDestinations { #customdestinations-csv-fields }
 
-La salida personalizada empieza por `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+La salida personalizada empieza por `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description` y `EntryName` (nombre de la categoría o `Tasks`), seguidos de todos los campos de LNK incrustado
 indicados arriba, y después `Notes`, `NetworkPath`, `Name`, `IconLocation` y `Problems`.
 

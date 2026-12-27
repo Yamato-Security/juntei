@@ -71,7 +71,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | 필드 그룹 | 필드 및 해석 |
 |---|---|
 | 원본 | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: Jump List 컨테이너와 그 파일 시스템 시간입니다. |
-| 애플리케이션 | `AppId`, `AppID-Description`: 파일 이름의 AppID와 알려진 애플리케이션 매핑입니다. 알 수 없는 해시로부터 애플리케이션을 추정하지 마십시오. |
+| 애플리케이션 | `AppID`, `AppID-Description`: 파일 이름의 AppID와 알려진 애플리케이션 매핑입니다. 알 수 없는 해시로부터 애플리케이션을 추정하지 마십시오. |
 | 컨테이너 | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList 구조/버전과 헤더 컨텍스트입니다. |
 | 순서 | `MRU`, `EntryNumber`: 최근 사용 위치와 16진수 항목/스트림 식별자입니다. |
 | 사용 메타데이터 | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: DestList의 수명 주기/사용/고정 상태입니다. 버전에 따라 해석하십시오. |
@@ -84,7 +84,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 
 ## CustomDestinations CSV 필드 { #customdestinations-csv-fields }
 
-사용자 지정 출력은 `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+사용자 지정 출력은 `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description`, `EntryName`(범주 이름 또는 `Tasks`)으로 시작하고, 위에 나열된 모든 포함된 LNK 필드가
 이어지며, 그다음 `Notes`, `NetworkPath`, `Name`, `IconLocation`, `Problems`가 옵니다.
 

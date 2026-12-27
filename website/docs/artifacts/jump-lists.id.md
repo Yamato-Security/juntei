@@ -68,7 +68,7 @@ satu berkas `JumpLists.json` atau `JumpLists.jsonl`; struktur record-nya tidak b
 | Kelompok field | Field dan interpretasi |
 |---|---|
 | Sumber | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: kontainer Jump List dan waktu sistem berkasnya. |
-| Aplikasi | `AppId`, `AppID-Description`: AppID dari nama berkas dan pemetaan aplikasi yang dikenal. Jangan menyimpulkan identitas dari hash yang tidak dikenal. |
+| Aplikasi | `AppID`, `AppID-Description`: AppID dari nama berkas dan pemetaan aplikasi yang dikenal. Jangan menyimpulkan identitas dari hash yang tidak dikenal. |
 | Kontainer | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: struktur/versi DestList dan konteks header. |
 | Urutan | `MRU`, `EntryNumber`: posisi penggunaan terbaru dan pengenal entri/stream heksadesimal. |
 | Metadata penggunaan | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: siklus hidup/penggunaan/status pin DestList. Interpretasikan sesuai versi. |
@@ -81,7 +81,7 @@ satu berkas `JumpLists.json` atau `JumpLists.jsonl`; struktur record-nya tidak b
 
 ## Field CSV CustomDestinations { #customdestinations-csv-fields }
 
-Keluaran kustom diawali dengan `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+Keluaran kustom diawali dengan `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description`, dan `EntryName` (nama kategori atau `Tasks`), diikuti oleh semua field LNK yang disematkan
 yang tercantum di atas, lalu `Notes`, `NetworkPath`, `Name`, `IconLocation`, dan `Problems`.
 

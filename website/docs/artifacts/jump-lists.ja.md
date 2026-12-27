@@ -55,7 +55,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | フィールド グループ | フィールドと解釈 |
 |---|---|
 | ソース | `SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`: ジャンプ リストのコンテナー ファイルと、そのファイル システムのタイムスタンプ。 |
-| アプリケーション | `AppId`、`AppID-Description`: ファイル名の AppID と、既知のアプリケーションとの対応。不明なハッシュからアプリケーションを推測しないでください。 |
+| アプリケーション | `AppID`、`AppID-Description`: ファイル名の AppID と、既知のアプリケーションとの対応。不明なハッシュからアプリケーションを推測しないでください。 |
 | コンテナー | `HasSps`、`DestListVersion`、`LastUsedEntryNumber`: DestList の構造とバージョン、ヘッダーの情報。 |
 | 順序 | `MRU`、`EntryNumber`: 最近使った順の位置と、16 進数のエントリ (ストリーム) 識別子。 |
 | 使用状況のメタデータ | `CreationTime`、`LastModified`、`InteractionCount`、`PinStatus`、`PinPosition`: DestList に記録された作成、使用、ピン留めの状態。バージョンに応じて解釈してください。 |
@@ -68,7 +68,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 
 ## CustomDestinations CSV フィールド { #customdestinations-csv-fields }
 
-カスタム リストの出力は、`SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`、`AppId`、`AppID-Description`、`EntryName` (カテゴリ名または `Tasks`) で始まり、上記の埋め込み LNK のフィールドがすべて続き、最後に `Notes`、`NetworkPath`、`Name`、`IconLocation`、`Problems` が続きます。
+カスタム リストの出力は、`SourceFile`、`SourceCreated`、`SourceModified`、`SourceAccessed`、`AppID`、`AppID-Description`、`EntryName` (カテゴリ名または `Tasks`) で始まり、上記の埋め込み LNK のフィールドがすべて続き、最後に `Notes`、`NetworkPath`、`Name`、`IconLocation`、`Problems` が続きます。
 
 JSON/JSONL では、さらに DestList のヘッダー、エントリごとのスコア、チェックサム、プロパティ ストア、`DestListPropertyStore`、複合ファイルのストリーム、カスタム カテゴリ、最後のカテゴリの後のバイト、すべての埋め込み LNK の入れ子になったフィールドも保持されます。
 

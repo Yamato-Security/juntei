@@ -36,6 +36,8 @@ Juntei parst bereits von Windows gesicherte Dateien. Verwenden Sie ein vertrauen
 
 ## Dateien, die zusammen gesichert werden müssen { #files-that-must-travel-together }
 
+Bei den folgenden ESE-Datenbanken versucht Juntei standardmäßig, die Transaktionsprotokolle im Arbeitsspeicher wiederzugeben. Erfassen Sie zu jeder Datenbank die vollständige zugehörige Protokollfolge und die Prüfpunktdatei. Ist die Wiedergabe nicht möglich, nennt Juntei den Grund und liest die ursprüngliche Datenbank. Prüfen Sie den Wiedergabestatus, bevor Sie die neuesten Änderungen als erfasst betrachten.
+
 - Sichern Sie Registry-Hives zusammen mit den benachbarten Dateien `.LOG`, `.LOG1` und `.LOG2`. Juntei kann bei „dirty“ Hives
   die Protokolle für Registry-Befehle und ShimCache einspielen.
 - Sichern Sie `SRUDB.dat` von SRUM zusammen mit den Transaktionsprotokollen `SRU*.log` und `SRU.chk` daneben. Ist

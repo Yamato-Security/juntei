@@ -73,7 +73,7 @@ dosyasıdır; kayıt yapısı değişmez.
 | Alan grubu | Alanlar ve yorumlama |
 |---|---|
 | Kaynak | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: Jump List kapsayıcısı ve dosya sistemi zamanları. |
-| Uygulama | `AppId`, `AppID-Description`: dosya adındaki AppID ve bilinen uygulama eşlemesi. Bilinmeyen bir karmadan kimlik çıkarmayın. |
+| Uygulama | `AppID`, `AppID-Description`: dosya adındaki AppID ve bilinen uygulama eşlemesi. Bilinmeyen bir karmadan kimlik çıkarmayın. |
 | Kapsayıcı | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: DestList yapısı/sürümü ve başlık bağlamı. |
 | Sıralama | `MRU`, `EntryNumber`: en son kullanım konumu ve onaltılık girdi/akış tanımlayıcısı. |
 | Kullanım meta verileri | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: DestList yaşam döngüsü/kullanım/sabitleme durumu. Sürüme göre yorumlayın. |
@@ -86,7 +86,7 @@ dosyasıdır; kayıt yapısı değişmez.
 
 ## CustomDestinations CSV alanları { #customdestinations-csv-fields }
 
-Özel liste çıktısı `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+Özel liste çıktısı `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description` ve `EntryName` (kategori adı veya `Tasks`) ile başlar; ardından yukarıda listelenen tüm
 gömülü LNK alanları, sonra da `Notes`, `NetworkPath`, `Name`, `IconLocation` ve `Problems` gelir.
 

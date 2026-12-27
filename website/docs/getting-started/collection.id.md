@@ -36,6 +36,8 @@ Juntei mengurai berkas yang sudah dikumpulkan dari Windows. Gunakan alat akuisis
 
 ## Berkas yang harus dikumpulkan bersama { #files-that-must-travel-together }
 
+Secara default, Juntei mencoba memutar ulang log transaksi basis data ESE di bawah ini dalam memori. Kumpulkan rangkaian lengkap log yang sesuai dan berkas titik pemeriksaan bersama setiap basis data. Jika pemutaran ulang ditolak, Juntei memberi tahu alasannya dan membaca basis data asli. Periksa status pemutaran ulang sebelum menyimpulkan bahwa perubahan terbaru sudah tercakup.
+
 - Kumpulkan hive registry beserta berkas `.LOG`, `.LOG1`, dan `.LOG2` yang berdampingan. Juntei dapat memutar ulang log
   untuk perintah registry dan ShimCache ketika hive dalam kondisi dirty.
 - Kumpulkan `SRUDB.dat` milik SRUM beserta log transaksi `SRU*.log` dan `SRU.chk` di sampingnya. Jika

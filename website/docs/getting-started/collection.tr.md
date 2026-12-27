@@ -36,6 +36,8 @@ Juntei, Windows'tan önceden toplanmış dosyaları ayrıştırır. Güvenilir b
 
 ## Birlikte toplanması gereken dosyalar { #files-that-must-travel-together }
 
+Juntei, aşağıdaki ESE veritabanlarının işlem günlüklerini varsayılan olarak bellekte yeniden yürütmeyi dener. Her veritabanıyla birlikte ilgili günlük dizisinin tamamını ve denetim noktasını toplayın. Yeniden yürütme mümkün değilse Juntei nedenini bildirir ve özgün veritabanını okur. En son değişikliklerin yer aldığını varsaymadan önce yeniden yürütme durumunu kontrol edin.
+
 - Kayıt defteri kovanlarını yanlarındaki `.LOG`, `.LOG1` ve `.LOG2` dosyalarıyla birlikte toplayın.
   Juntei, kovan kirli olduğunda kayıt defteri komutları ve ShimCache için günlükleri yeniden
   oynatabilir.

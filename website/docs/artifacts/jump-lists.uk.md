@@ -68,7 +68,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 | Група полів | Поля та їх інтерпретація |
 |---|---|
 | Джерело | `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`: контейнер Jump List і часові позначки його файлової системи. |
-| Програма | `AppId`, `AppID-Description`: AppID з імені файлу та відоме зіставлення з програмою. Не робіть висновків про ідентичність на основі невідомого хешу. |
+| Програма | `AppID`, `AppID-Description`: AppID з імені файлу та відоме зіставлення з програмою. Не робіть висновків про ідентичність на основі невідомого хешу. |
 | Контейнер | `HasSps`, `DestListVersion`, `LastUsedEntryNumber`: структура/версія DestList і контекст заголовка. |
 | Впорядкування | `MRU`, `EntryNumber`: позиція за останнім використанням і шістнадцятковий ідентифікатор запису/потоку. |
 | Метадані використання | `CreationTime`, `LastModified`, `InteractionCount`, `PinStatus`, `PinPosition`: життєвий цикл/використання/стан закріплення в DestList. Інтерпретуйте з урахуванням версії. |
@@ -81,7 +81,7 @@ juntei parse-file jump-lists -f sample.automaticDestinations-ms -t jsonl | jq .
 
 ## Поля CSV CustomDestinations { #customdestinations-csv-fields }
 
-Вивід користувацьких списків починається з `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppId`,
+Вивід користувацьких списків починається з `SourceFile`, `SourceCreated`, `SourceModified`, `SourceAccessed`, `AppID`,
 `AppID-Description` і `EntryName` (назва категорії або `Tasks`), за якими йдуть усі вбудовані поля LNK,
 перелічені вище, а потім `Notes`, `NetworkPath`, `Name`, `IconLocation` і `Problems`.
 

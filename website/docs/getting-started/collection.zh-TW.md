@@ -36,6 +36,8 @@ Juntei 剖析已從 Windows 收集的檔案。請使用可信任的擷取工具�
 
 ## 必須一併收集的檔案 { #files-that-must-travel-together }
 
+針對下列 ESE 資料庫，Juntei 預設會嘗試在記憶體中重播交易記錄。請一併收集每個資料庫對應的完整記錄序列和檢查點檔案。如果無法重播，Juntei 會說明原因並讀取原始資料庫。請先檢查重播狀態，再判斷是否包含最新的變更。
+
 - 收集登錄區時，請一併收集相鄰的 `.LOG`、`.LOG1` 與 `.LOG2` 檔案。當登錄區處於 dirty 狀態時，
   Juntei 可在登錄檔命令與 ShimCache 中重播這些記錄檔。
 - 收集 SRUM 的 `SRUDB.dat` 時，請一併收集其旁的 `SRU*.log` 交易記錄檔與 `SRU.chk`。資料庫處於 dirty
