@@ -89,7 +89,7 @@ silently renamed. Apart from the directory indexes staged as described above, na
 streams such as the alternate data stream `Zone.Identifier` are not extracted; already-collected
 artifacts stored as ordinary files inside a triage image remain available.
 
-The separate [`mount` command](mount.md) exposes a filesystem to other programs and still needs
+The separate `mount` command exposes a filesystem to other programs and still needs
 Linux FUSE. It is not used by `auto-parse --vhdx`.
 
 Staging uses a private directory on the output filesystem by default. Use `--temp-dir` to choose an existing staging directory on another disk. Original source metadata is kept separately on the output filesystem, so a full staging disk does not prevent parsing already-readable files. Reserve space for both staged files and results; if the output filesystem itself is full, results cannot be saved. Ctrl+C stops parser processes, cleans the private workspace and exits with code 130. A forced termination such as SIGKILL or power loss can still leave copies. Inaccessible subdirectories are skipped during image discovery; an unreadable input root remains an error.

@@ -23,7 +23,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o PersistenceHunter.
 `medium` है; इसका profile आंशिक allow matches को `LOW` के रूप में वर्गीकृत कर सकता है, भले ही लापता payload या
 signer साक्ष्य पूरी तुलना को रोकता हो। न तो कोई allow match और न ही कोई अपरिचित entry यह तय करती है
 कि कोई चीज़ दुर्भावनापूर्ण है या नहीं। `auto-parse` पहले से ही सभी severities बनाए रखता है और findings को
-हर कंप्यूटर की `persistence/` श्रेणी के अंतर्गत लिखता है।
+हर कंप्यूटर की `Persistence/` श्रेणी के अंतर्गत लिखता है।
 
 किसी एक तंत्र पर ध्यान केंद्रित करने के लिए नीचे से उसका **Check ID** कॉपी करें:
 
@@ -427,7 +427,7 @@ checks किसी स्वतंत्र persistence तंत्र के 
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | सभी non-empty values |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | सभी non-empty values |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | सभी non-empty values |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | सभी non-empty values |
 
 **जाँच कैसे करें:** Remote application deployments जानबूझकर इन settings का उपयोग कर सकते हैं। प्रभावित sessions स्थापित करें और चुने गए commands का process साक्ष्य में अनुसरण करें; केवल registration से remote logon का पता नहीं चलता।
@@ -1148,7 +1148,7 @@ symbolic links का अनुसरण नहीं करता। Start Menu
 
 **जाँच कैसे करें:** `Path` और `SourceFile` activation-trigger आर्टिफ़ैक्ट की पहचान करते हैं। `Value`
 में candidate server command होता है, या resolution उपलब्ध न होने पर CLSID। `Description`
-trigger को CLSID और एकत्र किए गए registry स्रोत से जोड़ता है। `ResolvedPath`/`Sha256` केवल
+trigger को CLSID और एकत्र किए गए registry स्रोत से जोड़ता है। `ResolvedPath`/`SHA256` केवल
 resolve किए गए, एकत्र किए गए payload का वर्णन करते हैं। केवल executable नाम वाला AppID association unresolved रहता है।
 कोई trigger वैध हो सकता है; अस्तित्व sign-in, activation, निष्पादन या हमले को सिद्ध नहीं करता।
 Library URL, class registration, payload, user context और स्वतंत्र निष्पादन logs की जाँच करें।

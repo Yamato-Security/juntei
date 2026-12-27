@@ -23,7 +23,7 @@ Utilisez `--min-severity info` pour obtenir l'inventaire complet des candidats. 
 `medium` ; son profil peut classer des correspondances partielles avec la liste d'autorisation comme `LOW`, même lorsque l'absence de preuves sur la charge utile ou sur
 le signataire empêche une comparaison complète. Ni une correspondance avec la liste d'autorisation ni une entrée inconnue ne permettent de trancher
 si un élément est malveillant. `auto-parse` conserve déjà tous les niveaux de gravité et écrit les résultats
-dans la catégorie `persistence/` de chaque ordinateur.
+dans la catégorie `Persistence/` de chaque ordinateur.
 
 Pour vous concentrer sur un mécanisme, copiez son **ID de vérification** ci-dessous :
 
@@ -427,7 +427,7 @@ Ces paramètres font en sorte qu'une commande ou une bibliothèque s'exécute pe
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | Toutes les valeurs non vides |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | Toutes les valeurs non vides |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | Toutes les valeurs non vides |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | Toutes les valeurs non vides |
 
 **Comment investiguer :** les déploiements d'applications à distance peuvent utiliser ces paramètres intentionnellement. Établissez les sessions concernées et suivez les commandes sélectionnées jusque dans les preuves de processus ; l'enregistrement seul ne montre pas une ouverture de session à distance.
@@ -1149,7 +1149,7 @@ signalés par cette vérification.
 
 **Comment investiguer :** `Path` et `SourceFile` identifient l'artefact déclencheur de l'activation. `Value`
 contient la commande de serveur candidate, ou le CLSID si la résolution n'est pas disponible. `Description`
-relie le déclencheur au CLSID et à la source du Registre collectée. `ResolvedPath`/`Sha256` ne décrivent
+relie le déclencheur au CLSID et à la source du Registre collectée. `ResolvedPath`/`SHA256` ne décrivent
 qu'une charge utile résolue et collectée. Une association AppID ne comportant qu'un nom d'exécutable reste non résolue.
 Un déclencheur peut être légitime ; son existence ne prouve ni une connexion, ni une activation, ni une exécution, ni une attaque.
 Examinez l'URL de la bibliothèque, l'enregistrement de classe, la charge utile, le contexte utilisateur et des journaux d'exécution indépendants.

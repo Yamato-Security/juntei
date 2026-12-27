@@ -23,7 +23,7 @@ Gunakan `--min-severity info` untuk inventaris kandidat yang lengkap. Perintah m
 `medium`; profilnya dapat mengklasifikasikan kecocokan allow parsial sebagai `LOW` bahkan ketika bukti payload atau
 penanda tangan yang hilang mencegah perbandingan penuh. Baik kecocokan allow maupun entri yang tidak dikenal tidak menentukan
 apakah sesuatu berbahaya. `auto-parse` sudah mempertahankan semua tingkat keparahan dan menulis temuan
-di bawah kategori `persistence/` milik setiap komputer.
+di bawah kategori `Persistence/` milik setiap komputer.
 
 Untuk berfokus pada satu mekanisme, salin **Check ID**-nya dari bagian di bawah:
 
@@ -427,7 +427,7 @@ Pengaturan-pengaturan ini mengatur agar perintah atau pustaka berjalan selama bo
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | Semua nilai yang tidak kosong |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | Semua nilai yang tidak kosong |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | Semua nilai yang tidak kosong |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | Semua nilai yang tidak kosong |
 
 **Cara menginvestigasi:** Deployment aplikasi jarak jauh dapat menggunakan pengaturan ini dengan sengaja. Tetapkan sesi yang terdampak dan telusuri perintah yang dipilih ke bukti proses; registrasi saja tidak menunjukkan adanya logon jarak jauh.
@@ -1149,7 +1149,7 @@ dilaporkan oleh pemeriksaan ini.
 
 **Cara menginvestigasi:** `Path` dan `SourceFile` mengidentifikasi artefak pemicu aktivasi. `Value`
 berisi perintah server kandidat, atau CLSID jika resolusi tidak tersedia. `Description`
-menautkan pemicu ke CLSID dan sumber registry yang diambil. `ResolvedPath`/`Sha256` hanya mendeskripsikan
+menautkan pemicu ke CLSID dan sumber registry yang diambil. `ResolvedPath`/`SHA256` hanya mendeskripsikan
 payload yang teresolusi dan dikumpulkan. Asosiasi AppID yang hanya berupa nama executable tetap tidak teresolusi.
 Pemicu bisa saja sah; keberadaannya tidak membuktikan adanya sign-in, aktivasi, eksekusi, atau serangan.
 Periksa URL library, registrasi class, payload, konteks pengguna, dan log eksekusi independen.

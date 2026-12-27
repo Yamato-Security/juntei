@@ -23,7 +23,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o PersistenceHunter.
 `medium`입니다. 해당 프로필은 페이로드나 서명자 증거가 없어 완전한 비교가 불가능한 경우에도 부분적인 허용
 목록 일치를 `LOW`로 분류할 수 있습니다. 허용 목록과 일치한다고 해서, 또는 익숙하지 않은 항목이라고 해서
 악성 여부가 결정되지는 않습니다. `auto-parse`는 이미 모든 심각도를 유지하며, 결과를 각 컴퓨터의
-`persistence/` 범주 아래에 기록합니다.
+`Persistence/` 범주 아래에 기록합니다.
 
 특정 메커니즘에 집중하려면 아래에서 해당 **검사 ID**를 복사하십시오.
 
@@ -426,7 +426,7 @@ ATT&CK ID는 카탈로그에서 물려받은 매핑이자 추가 학습을 위�
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | 비어 있지 않은 모든 값 |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | 비어 있지 않은 모든 값 |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | 비어 있지 않은 모든 값 |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | 비어 있지 않은 모든 값 |
 
 **조사 방법:** 원격 애플리케이션 배포에서 이러한 설정을 의도적으로 사용할 수 있습니다. 영향을 받는 세션을 확인하고 지정된 명령을 프로세스 증거까지 추적하십시오. 등록 정보만으로는 원격 로그온이 있었음을 알 수 없습니다.
@@ -1148,7 +1148,7 @@ COM 코드가 활성화될 수 있습니다. 이 검사는 수집된 빈 디렉�
 
 **조사 방법:** `Path`와 `SourceFile`은 활성화 트리거 아티팩트를 식별합니다. `Value`에는
 후보 서버 명령이 들어 있으며, 확인할 수 없는 경우에는 CLSID가 들어 있습니다. `Description`은
-트리거를 CLSID 및 수집된 레지스트리 원본과 연결합니다. `ResolvedPath`/`Sha256`은 확인되고
+트리거를 CLSID 및 수집된 레지스트리 원본과 연결합니다. `ResolvedPath`/`SHA256`은 확인되고
 수집된 페이로드만 나타냅니다. 실행 파일 이름만 있는 AppID 연결은 확인되지 않은 상태로 남습니다.
 트리거는 정상일 수 있으며, 존재만으로는 로그인, 활성화, 실행 또는 공격이 증명되지 않습니다.
 라이브러리 URL, 클래스 등록, 페이로드, 사용자 컨텍스트 및 독립적인 실행 로그를 확인하십시오.

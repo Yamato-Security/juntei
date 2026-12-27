@@ -1,15 +1,15 @@
 # 一般的な出力パターン { #common-output-patterns }
 
-## 1 つのアーティファクトまたはコレクション { #one-artifact-or-a-collection }
+## 1 つのアーティファクトまたは収集データ { #one-artifact-or-a-collection }
 
 ```bash
 juntei parse-file prefetch -f 'Prefetch/POWERSHELL.EXE-12345678.pf'
 juntei parse-file prefetch -d evidence/
 ```
 
-`-d` は、そのコマンドに適切なファイルを再帰的に検索します。ソースパス列は、結合された出力内のホストとアーティファクトを区別します。
+`-d` は、そのコマンドが対象とするファイルを再帰的に検索します。まとめて出力した結果では、ソース パスの列でホストとアーティファクトを区別できます。
 
-## CSVを保存 { #save-csv }
+## CSV に保存する { #save-csv }
 
 ```bash
 juntei parse-file prefetch -d evidence/ -o prefetch.csv
@@ -23,26 +23,26 @@ juntei parse-ese srum -f SRUDB.dat -o srum-tables
 juntei parse-file jump-lists -d evidence/ -o jump-list-tables
 ```
 
-## ストリーム JSONL { #stream-jsonl }
+## JSONL をストリーム出力する { #stream-jsonl }
 
 ```bash
 juntei parse-registry services -d evidence/ -t jsonl \
   | jq -c 'select(.ImagePath? | test("temp|public"; "i"))'
 ```
 
-メッセージと進行状況は標準エラーに送られます。標準出力は引き続き解析可能です。
+メッセージと進行状況は標準エラー出力に送られるため、標準出力はそのまま解析できます。
 
 ## 意図的に上書きする { #overwrite-intentionally }
 
-Juntei は、デフォルトで既存の出力の上書きを拒否します。ターゲットを確認し、重要な以前の結果を保存してから、`-C` / `--clobber` を追加します。
+Juntei は、デフォルトでは既存の出力を上書きしません。出力先を確認し、残しておくべき以前の結果を退避してから、`-C` / `--clobber` を追加してください。
 
 ```bash
 juntei parse-file prefetch -d evidence/ -o prefetch.csv --clobber
 ```
 
-## 静かなモードとノーカラーモード { #quiet-and-no-color-modes }
+## quiet モードと色なしモード { #quiet-and-no-color-modes }
 
-自動化には `-q` を使用し、端末のカラー コードが不適切な場合には `-K` を使用します。
+自動化には `-q` を使用し、端末の色コードを出力したくない場合は `-K` を使用します。
 
 ```bash
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
@@ -50,7 +50,7 @@ juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 
 ## ケースとパス { #case-and-paths }
 
-シェルの必要に応じて、スペース、`$`、シェル メタ文字、またはバックスラッシュを含む Windows パスを引用符で囲みます。 Bash のようなシェルでは、一重引用符によって `$MFT` および `$J` が変数になるのを防ぎます。
+スペース、`$`、シェルのメタ文字、バックスラッシュを含む Windows パスは、使用するシェルに合わせて引用符で囲んでください。Bash 系のシェルでは、シングル クォートで囲むと `$MFT` や `$J` が変数として展開されません。
 
 ```bash
 juntei parse-ntfs mft -f '/evidence/C/$MFT' -o mft.csv

@@ -23,7 +23,7 @@ Eksiksiz aday envanteri için `--min-severity info` kullanın. Elle çalıştır
 `medium` değeridir; profili, eksik yük (payload) veya imzalayan kanıtı tam bir karşılaştırmayı engellese bile kısmi izin listesi eşleşmelerini `LOW` olarak
 sınıflandırabilir. Ne bir izin listesi eşleşmesi ne de tanıdık olmayan bir girdi, bir şeyin kötü amaçlı olup olmadığını
 kesinleştirir. `auto-parse` zaten tüm önem düzeylerini korur ve bulguları
-her bilgisayarın `persistence/` kategorisi altına yazar.
+her bilgisayarın `Persistence/` kategorisi altına yazar.
 
 Bir mekanizmaya odaklanmak için aşağıdan ilgili **Kontrol kimliği** değerini kopyalayın:
 
@@ -427,7 +427,7 @@ Bu ayarlar, önyükleme, oturum açma veya masaüstü başlatma sırasında bir 
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | Boş olmayan tüm değerler |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | Boş olmayan tüm değerler |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | Boş olmayan tüm değerler |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | Boş olmayan tüm değerler |
 
 **Nasıl incelenir:** Uzak uygulama dağıtımları bu ayarları bilinçli olarak kullanabilir. Etkilenen oturumları belirleyin ve seçilen komutları işlem kanıtlarına kadar izleyin; kayıt tek başına uzak bir oturum açmayı göstermez.
@@ -1149,7 +1149,7 @@ tarafından bildirilmez.
 
 **Nasıl incelenir:** `Path` ve `SourceFile`, etkinleştirme tetikleyicisi artefaktını belirler. `Value`,
 aday sunucu komutunu veya çözümleme yapılamıyorsa CLSID'yi içerir. `Description`,
-tetikleyiciyi CLSID'ye ve toplanmış kayıt defteri kaynağına bağlar. `ResolvedPath`/`Sha256` yalnızca
+tetikleyiciyi CLSID'ye ve toplanmış kayıt defteri kaynağına bağlar. `ResolvedPath`/`SHA256` yalnızca
 çözümlenmiş, toplanmış bir yükü açıklar. Yalnızca yürütülebilir dosya adı içeren bir AppID ilişkilendirmesi çözümsüz kalır.
 Bir tetikleyici meşru olabilir; varlığı bir oturum açmayı, etkinleştirmeyi, yürütmeyi veya saldırıyı kanıtlamaz.
 Kitaplık URL'sini, sınıf kaydını, yükü, kullanıcı bağlamını ve bağımsız yürütme günlüklerini inceleyin.

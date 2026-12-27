@@ -1,6 +1,6 @@
 # ESE コマンド { #ese-commands }
 
-`parse-ese` は、Extensible Storage Engine データベースを処理します。 SRUM の `SRUDB.dat` は ESE データベースです。オプションの SOFTWARE ハイブにより、アカウント名と Wi-Fi 名が強化されます。Windows Server のユーザーアクセスログのデータベース (`Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb`) も ESE データベースで、Internet Explorer と従来の Edge が閲覧履歴、ダウンロード、Cookie、キャッシュを保存する `WebCacheV01.dat` と、Windows 11 21H2 までの Windows Search のインデックスである `Windows.edb` も同様です (22H2 以降の SQLite のインデックスは [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) が読み取ります)。
+`parse-ese` は、Extensible Storage Engine データベースを解析します。SRUM の `SRUDB.dat` は ESE データベースで、SOFTWARE ハイブを追加で指定すると、アカウント名と Wi-Fi 名を補完できます。Windows Server のユーザーアクセスログのデータベース (`Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb`) も ESE データベースで、Internet Explorer と従来の Edge が閲覧履歴、ダウンロード、Cookie、キャッシュを保存する `WebCacheV01.dat` と、Windows 11 21H2 までの Windows Search のインデックスである `Windows.edb` も同様です (22H2 以降の SQLite のインデックスは [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) が読み取ります)。
 
 稼働中のシステムからコピーしたデータベースは、通常ダーティな状態です。最新の変更はまだトランザクション ログにしか存在しません。すべての `parse-ese` コマンドは、既定で、ダーティなデータベースの隣にあるログをどのファイルも変更せずにメモリ上で再生し、再生した内容を表示します。`--no-log-replay` を指定すると、データベースをそのまま読み取ります。[`ese-recover`](ese-recover.md) は復旧済みのコピーを書き出します。詳しくは [ESE ログの再生](ese-recover.md) を参照してください。
 

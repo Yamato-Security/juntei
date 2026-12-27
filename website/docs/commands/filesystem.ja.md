@@ -1,6 +1,6 @@
 # NTFS コマンド { #ntfs-commands }
 
-`parse-ntfs` は、NTFS メタデータ (ファイル レコード、ファイル システム トランザクション、変更ジャーナル、ディレクトリ インデックス、ブート セクター、セキュリティ記述子) を処理します。オプションと出力フィールドは各アーティファクトに固有のままです。
+`parse-ntfs` は、NTFS メタデータ (ファイル レコード、ファイル システム トランザクション、変更ジャーナル、ディレクトリ インデックス、ブート セクター、セキュリティ記述子) を処理します。オプションと出力フィールドはアーティファクトごとに異なります。
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -54,7 +54,7 @@ juntei parse-ntfs boot -d evidence/ -o boot.csv
 juntei parse-ntfs boot -f volume.dd -t json
 ```
 
-「[ブート セクター ($Boot)](../artifacts/boot.md)」を参照してください。
+[ブート セクター ($Boot)](../artifacts/boot.md) を参照してください。
 
 ## `parse-ntfs i30` { #parse-ntfs-i30 }
 
@@ -95,7 +95,7 @@ juntei parse-ntfs i30 -f export.bin --input-kind index --slack-only --no-copies 
 juntei parse-ntfs i30 -f disk.raw -o carved-i30.csv
 ```
 
-「[ディレクトリインデックス($I30)](../artifacts/i30.md)」を参照してください。
+[ディレクトリ インデックス ($I30)](../artifacts/i30.md) を参照してください。
 
 ## `parse-ntfs logfile` { #parse-ntfs-logfile }
 
@@ -136,9 +136,9 @@ juntei parse-ntfs logfile -d evidence -o all-logs.csv
 juntei parse-ntfs logfile -f '$LogFile' --raw-data -t jsonl
 ```
 
-ディレクトリ モードでは、すべてのレコードの入力と `SourceFile` が結合されます。 LSN の順序はボリューム全体ではなく、入力ごとです。このコマンドは、一度に 1 つのログ全体をメモリに読み取ります。コンピュータに複数のボリュームがある場合、`auto-parse` は、代わりに `<COMPUTER>/FileSystem/LogFile.csv` (または JSON/JSONL) を番号付きファイルとともに書き込みます。
+ディレクトリ モードでは複数の入力を 1 つの出力にまとめ、すべてのレコードに `SourceFile` を付けます。LSN の順序は入力ごとのもので、ボリュームをまたいだ順序ではありません。このコマンドは、ログを 1 つずつ丸ごとメモリに読み込みます。`auto-parse` の場合は代わりに `<COMPUTER>/FileSystem/LogFile.csv` (または JSON/JSONL) に書き込み、コンピューターに複数のボリュームがあるときは番号付きのファイルに分けます。
 
-フィールドの意味とフォレンジック制限については、[NTFS トランザクション ログ](../artifacts/logfile.md) を参照してください。
+フィールドの意味とフォレンジック上の限界については、[NTFS トランザクション ログ](../artifacts/logfile.md) を参照してください。
 
 ## `parse-ntfs mft` { #parse-ntfs-mft }
 
@@ -196,7 +196,7 @@ juntei parse-ntfs mft -f '$MFT' -D 0x270-5
 juntei parse-ntfs mft -f '$MFT' -L '\Windows\System32'
 ```
 
-[マスター ファイル テーブル](../artifacts/mft.md)を参照してください。
+[マスター ファイル テーブル](../artifacts/mft.md) を参照してください。
 
 ## `parse-ntfs secure-sds` { #parse-ntfs-secure-sds }
 
@@ -230,7 +230,7 @@ juntei parse-ntfs secure-sds -d evidence/ -o sds.csv
 juntei parse-ntfs secure-sds -f '$Secure_$SDS' -t jsonl
 ```
 
-「[セキュリティ記述子 ($Secure:$SDS)](../artifacts/secure-sds.md)」を参照してください。
+[セキュリティ記述子 ($Secure:$SDS)](../artifacts/secure-sds.md) を参照してください。
 
 ## `parse-ntfs usn-journal` { #parse-ntfs-usn-journal }
 

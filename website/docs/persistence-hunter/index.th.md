@@ -23,7 +23,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o PersistenceHunter.
 `medium` โปรไฟล์ของคำสั่งอาจจัดผลที่ตรงกับรายการอนุญาตเพียงบางส่วนเป็น `LOW` แม้ว่าการขาดหลักฐานของ payload หรือ
 ผู้ลงนามจะทำให้เปรียบเทียบได้ไม่ครบถ้วน ทั้งการตรงกับรายการอนุญาตและรายการที่ไม่คุ้นเคยต่างก็ไม่ได้ชี้ขาด
 ว่าสิ่งใดเป็นอันตราย `auto-parse` เก็บผลทุกระดับความรุนแรงไว้อยู่แล้ว และเขียนผลการตรวจพบ
-ไว้ในหมวด `persistence/` ของแต่ละคอมพิวเตอร์
+ไว้ในหมวด `Persistence/` ของแต่ละคอมพิวเตอร์
 
 หากต้องการเจาะจงที่กลไกใดกลไกหนึ่ง ให้คัดลอก **Check ID** ของกลไกนั้นจากด้านล่าง:
 
@@ -427,7 +427,7 @@ ATT&CK ID เป็นการจับคู่ที่สืบทอดม�
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | ค่าที่ไม่ว่างทั้งหมด |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | ค่าที่ไม่ว่างทั้งหมด |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | ค่าที่ไม่ว่างทั้งหมด |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | ค่าที่ไม่ว่างทั้งหมด |
 
 **แนวทางการสืบสวน:** การติดตั้งใช้งานแอปพลิเคชันระยะไกลอาจตั้งใจใช้การตั้งค่าเหล่านี้ ให้ระบุเซสชันที่ได้รับผลกระทบและติดตามคำสั่งที่เลือกไปยังหลักฐานของโพรเซส การลงทะเบียนเพียงอย่างเดียวไม่ได้แสดงว่ามีการลงชื่อเข้าใช้ระยะไกล
@@ -1149,7 +1149,7 @@ symbolic link ไฟล์ library ทั่วไปที่อยู่นอ
 
 **แนวทางการสืบสวน:** `Path` และ `SourceFile` ระบุอาร์ติแฟกต์ที่เป็นทริกเกอร์การเปิดใช้งาน `Value`
 มีคำสั่ง server ที่เป็นผู้ต้องสงสัย หรือ CLSID หากระบุไม่ได้ `Description`
-เชื่อมโยงทริกเกอร์กับ CLSID และแหล่งรีจิสทรีที่เก็บรวบรวมมา `ResolvedPath`/`Sha256` อธิบายเฉพาะ
+เชื่อมโยงทริกเกอร์กับ CLSID และแหล่งรีจิสทรีที่เก็บรวบรวมมา `ResolvedPath`/`SHA256` อธิบายเฉพาะ
 payload ที่ระบุได้และเก็บรวบรวมมาแล้วเท่านั้น ความเชื่อมโยงกับ AppID ที่มีเพียงชื่อไฟล์ปฏิบัติการจะคงสถานะระบุไม่ได้
 ทริกเกอร์อาจเป็นสิ่งที่ถูกต้อง การมีอยู่ไม่ได้พิสูจน์ว่ามีการลงชื่อเข้าใช้ การเปิดใช้งาน การเรียกใช้งาน หรือการโจมตี
 ให้ตรวจสอบ URL ของ library การลงทะเบียนคลาส payload บริบทของผู้ใช้ และ log การเรียกใช้งานที่เป็นอิสระ

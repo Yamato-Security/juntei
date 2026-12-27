@@ -23,7 +23,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o PersistenceHunter.
 `medium`; її профіль може класифікувати часткові збіги зі списком дозволених як `LOW`, навіть якщо через відсутність доказів щодо корисного навантаження чи
 підписувача повне порівняння неможливе. Ні збіг зі списком дозволених, ні незнайомий запис не вирішують питання,
 чи є щось шкідливим. `auto-parse` уже зберігає всі рівні серйозності та записує результати
-в категорію `persistence/` кожного комп'ютера.
+в категорію `Persistence/` кожного комп'ютера.
 
 Щоб зосередитися на певному механізмі, скопіюйте його **ідентифікатор перевірки** (Check ID) з наведеного нижче:
 
@@ -427,7 +427,7 @@ juntei persistence-hunter -d evidence/ --check run_keys,scheduled_task_files --m
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | Усі непорожні значення |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | Усі непорожні значення |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | Усі непорожні значення |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | Усі непорожні значення |
 
 **Як розслідувати:** розгортання віддалених програм можуть навмисно використовувати ці параметри. Установіть, яких сеансів це стосується, і простежте вибрані команди в доказах процесів; сама реєстрація не свідчить про віддалений вхід.
@@ -1149,7 +1149,7 @@ Component Object Model (COM) дає змогу програмам активув
 
 **Як розслідувати:** `Path` і `SourceFile` визначають артефакт, що слугує тригером активації. `Value`
 містить команду сервера-кандидата або CLSID, якщо визначення недоступне. `Description`
-пов'язує тригер із CLSID і зібраним джерелом у реєстрі. `ResolvedPath`/`Sha256` описують лише
+пов'язує тригер із CLSID і зібраним джерелом у реєстрі. `ResolvedPath`/`SHA256` описують лише
 визначене та зібране корисне навантаження. Асоціація AppID, що містить лише ім'я виконуваного файлу, залишається невизначеною.
 Тригер може бути легітимним; його наявність не доводить входу, активації, виконання чи атаки.
 Перевірте URL-адресу бібліотеки, реєстрацію класу, корисне навантаження, контекст користувача та незалежні журнали виконання.

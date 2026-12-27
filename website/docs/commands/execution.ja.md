@@ -1,6 +1,6 @@
 # ファイルコマンド { #file-commands }
 
-`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、Jump Lists、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、タスク スケジューラのタスク ファイル、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ、および Unix シェルと、Python と Node.js のプロンプトの履歴) を処理します。自動 Jump Lists は複合ファイル コンテナーを使用します。カスタム Jump Lists は異なるバイナリ レイアウトを使用します。両方とも同じアーティファクト コマンドに属します。
+`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、ジャンプ リスト、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離ファイル、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、タスク スケジューラのタスク ファイル、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ、および Unix シェルと、Python と Node.js のプロンプトの履歴) を処理します。自動ジャンプ リストは複合ファイルのコンテナーを使用し、カスタム ジャンプ リストはそれとは異なるバイナリ レイアウトを使用しますが、どちらも同じコマンドで処理します。
 
 Windows 11 22H2+ · [プログラム互換性アシスタントのログ](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
@@ -173,11 +173,11 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv
 juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract isolated-output/
 ```
 
-抽出ではバイナリ セキュリティ ストリームが保存され、所有権、権限、および SDDL を含む読み取り可能な `.security_descriptor.txt` レポートも作成されます。 「[Defender 隔離」](../artifacts/defender-quarantine.md) を参照してください。
+抽出時には、バイナリのセキュリティ ストリームをそのまま保存し、所有者、アクセス許可、SDDL を記載した読みやすい `.security_descriptor.txt` レポートも作成します。[Defender 隔離](../artifacts/defender-quarantine.md) を参照してください。
 
 ## `parse-file group-policy` { #parse-file-group-policy }
 
-[グループポリシーのファイル](../artifacts/group-policy.md#files) — ローカルポリシー、キャッシュ、レジストリ設定、セキュリティテンプレート、基本設定、スクリプトの登録内容
+[グループポリシーのファイル](../artifacts/group-policy.md#files) — ローカルポリシー、キャッシュされたテンプレート、レジストリ設定、セキュリティテンプレート、基本設定、スクリプトの登録内容
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -216,11 +216,11 @@ IIS W3C ログは、各リクエストの時点で有効なフィールドヘッ
 
 `cs-uri-stem` を含む `#Fields:` ヘッダーがある IIS の `.log` ファイルを使用します。Juntei は、最初の対応するヘッダーより前の行をスキップします。
 
-Juntei は、`#Fields:` ヘッダーに `cs-uri` と `s-reason` がある HTTP.sys のエラーログにも対応しています。既定の保存先は `Windows/System32/LogFiles/HTTPERR` です。`LogType` を `HTTPERR` に絞り、`ErrorReason` と `QueueName` を確認してください。IIS に届く前にエラーが記録されることがあります。ステータスが空欄なら、応答の有無は判断できません。単一レコードの Sigma ルールを適用し、IIS の相関分析からは除外します。
+Juntei は、`#Fields:` ヘッダーに `cs-uri` と `s-reason` がある HTTP.sys のエラーログにも対応しています。既定の保存先は `Windows/System32/LogFiles/HTTPERR` です。`LogType` を `HTTPERR` に絞り、`ErrorReason` と `QueueName` を確認してください。HTTP.sys は、リクエストが IIS に届く前にエラーを記録することがあります。ステータスが記録されていなくても、それだけではリクエストの結果を判断できません。これらのエラーには単一レコードの Sigma ルールが適用されますが、IIS の相関ルールの対象からは除外されます。
 
 `LoggedURI` には HTTP.sys が記録した `cs-uri` の値全体が入ります。記録時にデコードや切り詰めが行われている場合があるため、最初の `?` を境に分けた `URIStem` と `URIQuery` は目安です。
 
-HTTPERR のレコードが独自の相関ルールの参照先に一致すると、スキャンごとに 1 回、抑制されたアラートの件数を含む警告が表示されます。個別のアラートを残すには、Sigma の `correlation` 内に `generate: true` を指定します。HTTPERR は引き続き相関分析の対象外です。
+独自の相関ルールが使うベース ルールに HTTPERR のレコードが一致すると、スキャンごとに 1 回警告が表示され、抑制されたアラートの件数が示されます。個別のアラートを残すには、Sigma の `correlation` ブロックに `generate: true` を指定してください。その場合も、HTTPERR のレコードは相関分析の対象外です。
 
 IIS2heal 由来のルールは、不審なユーザーエージェント、ペイロードの断片、Web シェルの可能性があるパスを検出します。相関ルールの一つは、同じクライアントとサイトでリダイレクトまたはアクセス拒否の後、30 分未満で `200` が返されたリクエストを調べます。二つのパスは表記が異なり、正規化すると一致する必要があります。後のリクエストの `cs-username` に `-` が記録されている場合が対象です。列自体がない場合は対象外です。
 
@@ -233,11 +233,11 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Sigma スキャンは任意です。同梱ルールには NemesIIS と IIS2Bleed のリクエスト指標が含まれます。探索や失敗した試行でも検知されるため、コード実行の有無は HTTP ステータスと端末側の証拠を照合して判断してください。`--sigma-rules` では Sigma の相関ルールも読み込めます。同梱の IIS2Bleed 相関ルールは、8.3 形式の短いファイル名へのリクエストに続いて、同じクライアントに範囲応答が返された場合に検知します。サーバーとサイトが一致するリクエストを関連付けます。IIS ログにこれらの項目がない場合は、サイトごとにディレクトリを分け、ローテーションしたログを同じディレクトリにまとめてください。
 
-[共通の IIS ルール](https://github.com/Yamato-Security/iis-sigma-rules)は、デコードした URI から SQL インジェクション、クロスサイトスクリプティング、OS コマンドインジェクション、パストラバーサル、サーバーサイドリクエストフォージェリを検知します。ペイロードを調べる 6 件のルールは通常の `404` 応答を除外します。ただし、`404.5`、`404.11`、`404.18`、`404.19` は IIS の要求フィルターが攻撃をブロックした可能性があるため、ペイロードが一致した場合に限り検知します。ログのエクスポート時には `sc-substatus` を残してください。標準の W3C ログには POST の本文が記録されません。
+[共通の IIS ルール](https://github.com/Yamato-Security/iis-sigma-rules)は、デコードした URI から SQL インジェクション、クロスサイトスクリプティング、OS コマンドインジェクション、パストラバーサル、サーバーサイドリクエストフォージェリを検知します。ペイロードを調べる 6 件のルールは通常の `404` 応答を除外します。ただし、`404.5`、`404.11`、`404.18`、`404.19` は IIS の要求フィルターが試行をブロックした可能性があるため、ペイロードが一致すればこれらの応答でも検知します。ログのエクスポート時には `sc-substatus` を残してください。標準の W3C ログには POST の本文が記録されません。
 
 IIS ログから Exchange の ProxyShell に特徴的なルーティング、Exchange の静的ファイルへの不審な POST、SharePoint の ToolShell の痕跡、ワイルドカードを使った 8.3 形式の短いファイル名の探索、F5 iControl の Bash エンドポイントへの POST も検知します。記録されている場合は `cs-uri-query` と `cs(Referer)` も残してください。
 
-このほか、機密ファイルへのリクエスト、強制ブラウジング、アップロード用フォルダー内のスクリプトへのアクセス、スキャナーのユーザーエージェントも検知します。`304` 応答にファイルの内容は含まれません。スクリプトのパスへの `PUT` が成功した場合は、WebDAV の `MOVE` や `COPY` よりも優先して調査します。移動先やコピー先はファイル操作の記録で確認してください。パスワード推測のルールは、同じクライアントから同じサイトへの IIS ログオンが 5 分以内に 20 回以上失敗すると検知します。
+このほか、機密ファイルへのリクエスト、強制ブラウジング、アップロード用フォルダー内のスクリプトへのアクセス、スキャナーのユーザーエージェントも検知します。`304` 応答にファイルの内容は含まれません。スクリプトのパスへの `PUT` の成功は、WebDAV の `MOVE` や `COPY` よりも高い優先度で検知されます。移動先やコピー先はファイル操作の記録で確認してください。パスワード推測のルールは、同じクライアントから同じサイトへの IIS ログオンが 5 分以内に 20 回以上失敗すると検知します。
 
 CVE-2026-105519 のルールは、`cs-uri-stem` と `cs-uri-query` を結合し、パスとクエリの境界に現れるトラバーサルのパターンを検知します。サーバーがエラーを返した試行も検知対象です。`200` 応答だけでは認可の回避に成功したとは判断できません。
 
@@ -311,7 +311,7 @@ juntei parse-file lnk -d evidence/ -o lnk.csv
 juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
-「[LNK ショートカット](../artifacts/lnk.md)」を参照してください。
+[LNK ショートカット](../artifacts/lnk.md) を参照してください。
 
 ## `parse-file outlook` { #parse-file-outlook }
 
@@ -348,7 +348,7 @@ juntei parse-file outlook -f mailbox.ost -t jsonl | jq 'select(.Table == "Items"
 juntei parse-file outlook -f invoice.msg -o msg-csv --properties --extract-attachments isolated-output/
 ```
 
-テーブルは、読み取ったファイル、そのフォルダー、すべてのアイテム (フォルダーの非表示アイテムと、添付ファイルに埋め込まれたアイテムを含む)、受信者、添付ファイル、連絡先、予定表アイテム、タスクで、`--properties` を指定すると、保存されているとおりのすべてのプロパティも含まれます。[Outlook](../artifacts/outlook.md)を参照してください。
+出力されるテーブルは、読み取ったファイル、そのフォルダー、すべてのアイテム (フォルダーの非表示アイテムと、添付ファイルに埋め込まれたアイテムを含みます)、受信者、添付ファイル、連絡先、予定表アイテム、タスクです。`--properties` を指定すると、保存されているとおりのすべてのプロパティも出力します。[Outlook](../artifacts/outlook.md)を参照してください。
 
 ## `parse-file pca` { #parse-file-pca }
 
@@ -551,7 +551,7 @@ juntei parse-file recycle-bin -d evidence/ -o recycle-bin.csv
 juntei parse-file recycle-bin -f '$IABC123.docx' -t jsonl | jq .
 ```
 
-「[ごみ箱](../artifacts/recycle-bin.md)」を参照してください。
+[ごみ箱](../artifacts/recycle-bin.md) を参照してください。
 
 ## `parse-file remote-access` { #parse-file-remote-access }
 
@@ -666,4 +666,4 @@ juntei parse-file scheduled-tasks -f exported-task.xml -t jsonl
 juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
-各タスクのアクションごとに 1 つのレコード (アクションのないタスクでは 1 つ) を出力します。各レコードには、コマンドまたは COM ハンドラー、タスクを実行するアカウント、文章で表したトリガー、すべての設定、登録情報が含まれます。タスク スケジューラ 1.0 の `.job` ファイル (`Windows\Tasks\*.job`) も同じ列を埋め、最終実行時刻 (ローカル時刻)、終了コード、状態を加えます。これらのファイルにはアカウントは記録されません。時刻は書かれたままで、どのタイムゾーンを基準にしているかも示します。概要には、`\Microsoft\` 以外のタスクが実行するコマンドが表示されます。[スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) を参照してください。
+各タスクのアクションごとに 1 つのレコード (アクションのないタスクでは 1 つ) を出力します。各レコードには、コマンドまたは COM ハンドラー、タスクを実行するアカウント、文章で表したトリガー、すべての設定、登録情報が含まれます。タスク スケジューラ 1.0 の `.job` ファイル (`Windows\Tasks\*.job`) も同じ列に出力され、さらに最終実行時刻 (ローカル時刻)、終了コード、状態が加わります。これらのファイルにはアカウントは記録されません。時刻は書かれたままで、どのタイムゾーンを基準にしているかも示します。概要には、`\Microsoft\` 以外のタスクが実行するコマンドが表示されます。[スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) を参照してください。

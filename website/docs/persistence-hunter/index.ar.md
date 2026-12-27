@@ -23,7 +23,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o PersistenceHunter.
 `medium`؛ ويمكن لملفه الشخصي أن يصنّف التطابقات الجزئية مع قائمة السماح على أنها `LOW` حتى عندما يحول
 غياب أدلة الحمولة أو الموقِّع دون إجراء مقارنة كاملة. ولا يحسم تطابقٌ مع قائمة السماح ولا إدخالٌ غير مألوف
 ما إذا كان الشيء ضارًا. ويحتفظ `auto-parse` أصلًا بجميع مستويات الخطورة، ويكتب النتائج ضمن الفئة
-`persistence/` لكل حاسوب.
+`Persistence/` لكل حاسوب.
 
 للتركيز على آلية بعينها، انسخ **معرّف الفحص** الخاص بها مما يلي:
 
@@ -427,7 +427,7 @@ juntei persistence-hunter -d evidence/ --check run_keys,scheduled_task_files --m
 |---|---|
 | `HKLM\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services` | `InitialProgram` |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Run` | جميع القيم غير الفارغة |
-| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\Runonce` | جميع القيم غير الفارغة |
+| `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnce` | جميع القيم غير الفارغة |
 | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Terminal Server\Install\Software\Microsoft\Windows\CurrentVersion\RunOnceEx` | جميع القيم غير الفارغة |
 
 **كيفية التحقيق:** قد تستخدم عمليات نشر التطبيقات البعيدة هذه الإعدادات عمدًا. حدّد الجلسات المتأثرة وتتبّع الأوامر المختارة في أدلة العمليات؛ فالتسجيل وحده لا يُظهر حدوث تسجيل دخول عن بُعد.
@@ -1149,7 +1149,7 @@ juntei persistence-hunter -d evidence/ --check run_keys,scheduled_task_files --m
 
 **كيفية التحقيق:** يحدد `Path` و`SourceFile` الأثر الرقمي المشغِّل للتفعيل. ويحتوي `Value`
 على أمر الخادم المرشح، أو على CLSID إذا تعذر الحل. ويربط `Description`
-المشغّل بمعرّف CLSID ومصدره الملتقط في سجل Windows. ولا يصف `ResolvedPath`/`Sha256` إلا
+المشغّل بمعرّف CLSID ومصدره الملتقط في سجل Windows. ولا يصف `ResolvedPath`/`SHA256` إلا
 حمولة محلولة ومجمّعة. ويظل ارتباط AppID المقتصر على اسم الملف التنفيذي دون حل.
 وقد يكون المشغّل مشروعًا؛ فوجوده لا يثبت حدوث تسجيل دخول أو تفعيل أو تنفيذ أو هجوم.
 افحص عنوان URL للمكتبة، وتسجيل الفئة، والحمولة، وسياق المستخدم، وسجلات التنفيذ المستقلة.
