@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**272 artefacts répartis en 64 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**273 artefacts répartis en 65 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,
@@ -16,6 +16,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Qu'a-t-on saisi dans Git Bash, dans une distribution WSL ou aux invites de Python et de Node.js ? | [Historique des shells Unix et des REPL](shell-history.md) | [Historique PowerShell](powershell-history.md), événements de création de processus, [Prefetch](prefetch.md), `$MFT` et journal USN |
 | Cet exécutable a-t-il été exécuté ? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), journaux d'événements |
 | Quand un utilisateur a-t-il lancé un programme pour la dernière fois sous Windows 11, et ce programme a-t-il planté ? | [Journaux de l'Assistant Compatibilité des programmes](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| Quels programmes .NET Framework se sont exécutés sous chaque compte, et quelles bibliothèques ont-ils chargées ? | [Journaux d'utilisation du CLR .NET](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), événements de création de processus, `$MFT` et journal USN |
 | Ce fichier a-t-il jamais été présent ? | [Amcache](amcache.md), [$MFT](mft.md) | [Journal USN](usn-journal.md), [$I30](i30.md), [Index de Windows Search](windows-search.md), ShimCache |
 | Quels fichiers, e-mails et pages se trouvaient sur cet ordinateur, et que disait un document ? | [Index de Windows Search](windows-search.md) | [$MFT](mft.md), [Journal USN](usn-journal.md), [Outlook](outlook.md), [Navigateurs web](browser.md) |
 | Quand un fichier a-t-il été créé, renommé ou supprimé ? | [Journal USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), quarantaine Defender |

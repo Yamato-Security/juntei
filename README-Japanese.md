@@ -91,7 +91,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[アプリケーション互換性](https://yamato-security.github.io/juntei/ja/artifacts/appcompat/)** (`SOFTWARE`、`NTUSER.DAT`) — 互換性レイヤー、Program Compatibility Assistant が実行を認識したプログラム、CIT のプログラム・モジュール使用情報、カスタム互換性データベース。 | Registry | 7 |
 | **[Prefetch](https://yamato-security.github.io/juntei/ja/artifacts/prefetch/)** (`*.pf`) — プログラムの実行回数、直近の実行時刻、参照ファイル。 | File | 1 |
 | **[プログラム互換性アシスタントのログ](https://yamato-security.github.io/juntei/ja/artifacts/pca/)** (Windows 11 の `PcaAppLaunchDic.txt`、`PcaGeneralDb*.txt`) — 各プログラムの最後の起動、異常終了とその終了コード、ブロックされたドライバー、失敗したインストーラー。Amcache のプログラム ID も記録します。 | File | 2 |
-| **[.NET CLR 使用状況ログ](https://yamato-security.github.io/juntei/ja/artifacts/clr-usage-logs/)** (`CLR_v4.0\UsageLogs\*.log`) — 各プロファイルで実行された .NET Framework のプログラム。ログのファイル名がプログラムを示し、ランタイムのアーキテクチャと、プログラムが読み込んだ GAC アセンブリとネイティブイメージも示します。ログには時刻が記録されません。 | File | 1 |
+| **[.NET CLR 使用状況ログ](https://yamato-security.github.io/juntei/ja/artifacts/clr-usage-logs/)** (`CLR_v4.0\UsageLogs\*.log`) — 各プロファイルで実行された .NET Framework のプログラムの名前と、ランタイムのアーキテクチャ、プログラムが読み込んだ GAC アセンブリとネイティブイメージを示します。ログには時刻が記録されません。 | File | 1 |
 | **[SRUM](https://yamato-security.github.io/juntei/ja/artifacts/srum/)** (`SRUDB.dat`) — アプリケーションとユーザーのリソース使用情報。ネットワーク送受信バイト数などを含みます。 | ESE | 14 |
 | **[UserAssist](https://yamato-security.github.io/juntei/ja/artifacts/userassist/)** (`NTUSER.DAT`) — ユーザーが Explorer から起動したプログラムとショートカット。実行回数、フォーカス時間、最終実行時刻を含みます。 | Registry | 1 |
 | **[FeatureUsage とピン留め](https://yamato-security.github.io/juntei/ja/artifacts/featureusage/)** (`NTUSER.DAT`) — アプリの切り替え・起動・クリックの回数、最近使ったアプリとファイル、タスクバーのピン留め、スタートメニューのプログラム。 | Registry | 4 |

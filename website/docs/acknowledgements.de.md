@@ -91,6 +91,8 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
   AD CS-Zertifizierungsstellen; dissect.database mit dem Python-Paket **cryptography** war die unabhängige Lesart.
   Die Forschung *Certified Pre-Owned* von SpecterOps beschrieb den Missbrauch von Zertifikatvorlagen, nach dem die
   Identitätshinweise suchen.
+- Die Forschung von **bohops** zur Manipulation von .NET-CLR-Nutzungsprotokollen diente als Referenz dafür, wann die
+  Laufzeitumgebung Nutzungsprotokolle schreibt, und für die Einstellung `NGenAssemblyUsageLog`.
 - Der **CryptnetURLCacheParser** von AbdulRhman Alfaifi und die Microsoft-Dokumentation der URL-Cache-Strukturen in
   `wincrypt.h` dienten als Referenzen für CryptnetUrlCache.
 - Der Fachbeitrag von Andrew Rathbun auf AboutDFIR und sein **PCAParser**, die Forschung von **Sygnia** und die

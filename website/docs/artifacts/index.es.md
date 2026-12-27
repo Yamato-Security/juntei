@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**272 artefactos individuales en 64 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**273 artefactos individuales en 65 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
@@ -16,6 +16,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué se tecleó en Git Bash, en una distribución de WSL o en los prompts de Python y Node.js? | [Historial de shells Unix y REPL](shell-history.md) | [Historial de PowerShell](powershell-history.md), eventos de creación de procesos, [Prefetch](prefetch.md), `$MFT` y Diario USN |
 | ¿Se ejecutó este ejecutable? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), registros de eventos |
 | ¿Cuándo inició un usuario un programa por última vez en Windows 11, y se cerró de forma inesperada? | [Registros del Asistente para la compatibilidad de programas](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| ¿Qué programas de .NET Framework se ejecutaron con cada cuenta y qué bibliotecas cargaron? | [Registros de uso del CLR de .NET](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), eventos de creación de procesos, `$MFT` y Diario USN |
 | ¿Estuvo presente alguna vez este archivo? | [Amcache](amcache.md), [$MFT](mft.md) | [Diario USN](usn-journal.md), [$I30](i30.md), [Índice de Windows Search](windows-search.md), ShimCache |
 | ¿Qué archivos, correos electrónicos y páginas había en este equipo, y qué decía un documento? | [Índice de Windows Search](windows-search.md) | [$MFT](mft.md), [Diario USN](usn-journal.md), [Outlook](outlook.md), [Navegadores web](browser.md) |
 | ¿Cuándo se creó, renombró o eliminó un archivo? | [Diario USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), cuarentena de Defender |

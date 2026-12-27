@@ -1,6 +1,6 @@
 # 파일 명령어 { #file-commands }
 
-`parse-file`는 아티팩트별 파일을 처리합니다: Prefetch, 바로 가기, Jump Lists, CryptoAPI의 URL 캐시, Defender
+`parse-file`는 아티팩트별 파일을 처리합니다: Prefetch, 바로 가기, Jump Lists, .NET Framework의 사용 로그, CryptoAPI의 URL 캐시, Defender
 탐지 기록, 로그 및 격리 데이터, Windows 방화벽 로그, PowerShell 기록 및 트랜스크립트, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, 작업 스케줄러의 작업 파일, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그, IIS, Apache, Nginx 및 Tomcat의 액세스 로그, 그리고 Unix 셸과 Python 및 Node.js 프롬프트의 기록. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
 Jump Lists는 다른 바이너리 레이아웃을 사용합니다. 두 가지 모두 같은 아티팩트 명령어에 속합니다.
 
@@ -40,6 +40,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file clr-usage-logs` { #parse-file-clr-usage-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file clr-usage-logs <INPUT> [OPTIONS]
+
+Read the logs the .NET Framework 4 runtime writes for Auto NGen: UsageLogs\<program>.log in the
+CLR_v4.0, CLR_v4.0_32 and CLR_v4.0_ARM64 folders of each profile's AppData\Local\Microsoft. One row
+per log, with the program it is named after, the user from the profile path and the GAC assemblies
+and native images the program loaded. The logs hold no times.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CLR usage logs (.log files in Microsoft\CLR_*\UsageLogs folders)
+  -f, --file <FILE>      File path to one CLR usage log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file clr-usage-logs -d evidence/ -o clr-usage-logs.csv
+juntei parse-file clr-usage-logs -f Users/analyst/AppData/Local/Microsoft/CLR_v4.0/UsageLogs/powershell.exe.log -t json
+```
+
+로그마다 레코드를 하나씩 출력하며, 로그 이름의 바탕이 된 프로그램, 프로필 경로에서 얻은 사용자, 런타임의
+아키텍처, 그리고 로그의 줄에서 얻은 바인딩 컨텍스트, GAC 어셈블리, 네이티브 이미지가 포함됩니다. 로그에는 시간이
+없으므로 대신 파일의 `$MFT` 시간을 확인하십시오. 요약에는 사용자와 프로그램이 나열됩니다.
+[.NET CLR 사용 로그](../artifacts/clr-usage-logs.md)를 참조하십시오.
 
 ## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
 

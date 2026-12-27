@@ -92,6 +92,8 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   ဖြစ်ခဲ့ပြီး Python ၏ **cryptography** package နှင့်အတူ dissect.database သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှု
   ဖြစ်ခဲ့ပါသည်။ SpecterOps ၏ *Certified Pre-Owned* သုတေသနက identity မှတ်ချက်များ ရှာဖွေသော certificate template
   အလွဲသုံးစားမှုကို ဖော်ပြခဲ့ပါသည်။
+- .NET CLR အသုံးပြုမှု မှတ်တမ်းများကို လိမ်လည်ပြင်ဆင်ခြင်းဆိုင်ရာ **bohops** ၏ သုတေသနသည် runtime က အသုံးပြုမှု မှတ်တမ်းများကို
+  မည်သည့်အခါ ရေးသည်နှင့် `NGenAssemblyUsageLog` setting အတွက် ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။
 - AbdulRhman Alfaifi ၏ **CryptnetURLCacheParser** နှင့် `wincrypt.h` URL cache structure များအကြောင်း Microsoft ၏
   စာတမ်းတို့သည် CryptnetUrlCache အတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
 - AboutDFIR ပေါ်ရှိ Andrew Rathbun ၏ write-up နှင့် ၎င်း၏ **PCAParser**၊ **Sygnia** ၏ သုတေသနနှင့် **Plaso** ၏ PCA

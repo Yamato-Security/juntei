@@ -161,7 +161,7 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
-[**အုပ်စု 64 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 272 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 65 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 273 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
@@ -219,6 +219,7 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 - ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ
 - LSA secret များ၏ အမည်များနှင့် အချိန်များ၊ အသုံးပြုဆဲ cached domain logon များ (မည်သည့်အရာကိုမျှ decrypt မလုပ်ပါ)
 - [ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ](../artifacts/pca.md)
+- [.NET CLR အသုံးပြုမှု မှတ်တမ်းများ](../artifacts/clr-usage-logs.md)
 - [PowerShell မှတ်တမ်း](../artifacts/powershell-history.md), [PowerShell transcript ဖိုင်များ](../artifacts/powershell-transcripts.md), [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows Firewall မှတ်တမ်းများ](../artifacts/firewall.md)
@@ -401,6 +402,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -455,7 +458,7 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 | `NetworkActivity` | BITS job များ (တန်းစီထားသော download နှင့် upload များ)။ CryptoAPI ၏ URL cache (`certutil -urlcache` download များ၊ CRL များနှင့် OCSP response များ)။ Windows Firewall log များ (ခွင့်ပြုခဲ့သော connection များနှင့် drop လုပ်ခဲ့သော packet များ)။ IIS တောင်းဆိုချက်များနှင့် `--sigma` ဖြင့် ၎င်းတို့၏ Sigma သတိပေးချက်များ။ ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ၊ SRUM ချိတ်ဆက်မှုများ၊ traffic နှင့် push notification များ။ Apache၊ Nginx နှင့် Tomcat access log များနှင့် ၎င်းတို့၏ Sigma alert များ |
 | `LateralMovement` | အသုံးပြုသူများ၏ အပြင်ဘက်သို့ Remote Desktop၊ PuTTY နှင့် WinSCP ချိတ်ဆက်မှုများ၊ map လုပ်ထားသော drive များနှင့် share များ။ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect log များ။ RDP bitmap cache များ (အဝေးရှိ မျက်နှာပြင်များ၏ tile များ)။ အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (server တစ်ခု၏ role များကို အသုံးပြုသော client များ)။ domain controller ၏ `ntds.dit` နှင့် SYSVOL မှ Group Policy။ `ntds.dit` မှ Active Directory account များ၊ ကွန်ပျူတာများနှင့် group များ |
 | `Persistence` | Persistence Hunter ၏ တွေ့ရှိချက်များ၊ boot ပြင်ဆင်မှု (BCD)၊ registry autostart များ၊ service များ၊ TaskCache၊ scheduled task ဖိုင်များ (`Windows\System32\Tasks` နှင့် `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Application compatibility၊ BAM နှင့် DAM၊ FeatureUsage နှင့် pin များ၊ MuiCache၊ Prefetch၊ Prefetch timeline၊ SRUM application/CPU လှုပ်ရှားမှု၊ UserAssist၊ Windows အချိန်လိုင်း (`ActivitiesCache.db`) |
+| `ProcessExecution` | Application compatibility၊ BAM နှင့် DAM၊ .NET CLR အသုံးပြုမှု မှတ်တမ်းများ၊ FeatureUsage နှင့် pin များ၊ MuiCache၊ Prefetch၊ Prefetch timeline၊ SRUM application/CPU လှုပ်ရှားမှု၊ UserAssist၊ Windows အချိန်လိုင်း (`ActivitiesCache.db`) |
 | `Registry` | ပြန်လည်ရယူထားသော record များ အပါအဝင် ယေဘုယျ hive key များနှင့် value များ |
 | `SecurityProducts` | Defender detection history၊ Defender quarantine metadata နှင့် ရွေးချယ်နိုင်သော ထုတ်ယူထားသည့် အကြောင်းအရာ၊ လုံခြုံရေးဆက်တင်များ (Defender၊ UAC၊ credential ကာကွယ်မှု၊ RDP၊ firewall၊ logging) |
 | `ShellHistory` | PowerShell PSReadLine command မှတ်တမ်း။ ဖိုင်ပြင်ဆင်ချိန်သည် metadata သာဖြစ်ပြီး command လုပ်ဆောင်ချိန်များ မပါဝင်ပါ။ Unix shell များ (Git Bash နှင့် WSL) နှင့် Python၊ Node.js prompt များ၏ မှတ်တမ်းများ |
@@ -476,6 +479,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,

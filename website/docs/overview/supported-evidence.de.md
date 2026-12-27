@@ -1,6 +1,6 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
-[**272 einzelne Artefakte in 64 Gruppen**](#individual-artifacts)
+[**273 einzelne Artefakte in 65 Gruppen**](#individual-artifacts)
 
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | NTFS `$LogFile` | `parse-ntfs logfile` | Redo-/Undo-Metadaten, alte Namen und Zeitstempel, Schreibvorgänge in das USN-Journal | Kurze zirkuläre Aufbewahrung; Metadatenzeiten sind keine Transaktionszeiten; kein Einspielen |
 | Prefetch | `parse-file prefetch` | Programmausführung, Ausführungszähler, letzte Ausführungszeiten, geladene Dateien | Nur ein begrenzter Verlauf der Ausführungszeiten wird aufbewahrt |
 | Protokolle des Programmkompatibilitäts-Assistenten (Windows 11) | `parse-file pca` | Letzter Start jedes Programms, abnormale Beendigungen mit Exit-Codes, blockierte Treiber und fehlgeschlagene Installationsprogramme, mit Amcache-Programm-IDs | Nur manche Starts werden aufgezeichnet (keine von der Befehlszeile oder durch geplante Aufgaben); eine Startzeit ist nur die letzte |
+| .NET-CLR-Nutzungsprotokolle | `parse-file clr-usage-logs` | Die Namen der .NET-Framework-Programme, die unter den einzelnen Konten liefen, mit den geladenen GAC-Assemblys und nativen Images | Keine Zeiten in der Datei (lesen Sie ihre `$MFT`-Zeiten); nur bei normaler Beendigung geschrieben, höchstens einmal am Tag und auf dem getesteten Build der Laufzeitumgebung nur mit gesetztem Registrierungswert |
 | USN-Journal `$J` | `parse-ntfs usn-journal` | Erstellungen, Löschungen, Umbenennungen, Schreibvorgänge, historische Pfade | Zirkuläres Journal; zeichnet Änderungen auf, keine Dateiinhalte |
 | Verzeichnisindizes `$I30` | `parse-ntfs i30` | Dateien in einem Verzeichnis; Namen, Zeiten und Größen möglicherweise gelöschter oder umbenannter Dateien, die im Index-Slack verblieben sind | Slack ist unvollständig und sagt nichts darüber aus, wann ein Eintrag entfernt wurde |
 | NTFS-Bootsektor `$Boot` | `parse-ntfs boot` | Die von LNK, Jump Lists und Prefetch aufgezeichnete Volume-Seriennummer; Geometrie und Lage der `$MFT`; Hash des Bootcodes zum Vergleich zwischen Hosts | Seriennummern können geändert werden oder sich wiederholen; ein abweichender Bootcode ist ein Ansatzpunkt, kein Beweis für ein Bootkit |
@@ -69,7 +70,7 @@
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
-## 272 einzelne Artefakte in 64 Gruppen { #individual-artifacts }
+## 273 einzelne Artefakte in 65 Gruppen { #individual-artifacts }
 
 Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
 

@@ -1,6 +1,6 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
-[**272 artefacts répartis en 64 familles**](#individual-artifacts)
+[**273 artefacts répartis en 65 familles**](#individual-artifacts)
 
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | `$LogFile` NTFS | `parse-ntfs logfile` | Métadonnées redo/undo, anciens noms et horodatages, écritures dans le journal USN | Rétention circulaire courte ; les heures des métadonnées ne sont pas des heures de transaction ; pas de rejeu |
 | Prefetch | `parse-file prefetch` | Exécution de programmes, nombre d'exécutions, heures d'exécution récentes, fichiers chargés | Seul un historique limité des heures d'exécution est conservé |
 | Journaux de l'Assistant Compatibilité des programmes (Windows 11) | `parse-file pca` | Dernier lancement de chaque programme, fins anormales avec codes de sortie, pilotes bloqués et programmes d'installation en échec, avec les ID de programme Amcache | Seuls certains lancements sont enregistrés (pas ceux depuis la ligne de commande ni par des tâches planifiées) ; une heure de lancement n'est que la dernière |
+| Journaux d'utilisation du CLR .NET | `parse-file clr-usage-logs` | Les noms des programmes .NET Framework exécutés sous chaque compte, avec les assemblys du GAC et les images natives qu'ils ont chargés | Aucune heure dans le fichier (lisez ses heures `$MFT`) ; écrit seulement lors d'une fin normale, au plus une fois par jour et, sur la build testée du runtime, seulement si une valeur de registre est définie |
 | Journal USN `$J` | `parse-ntfs usn-journal` | Créations, suppressions, renommages, écritures, chemins historiques | Journal circulaire ; enregistre des modifications, pas le contenu des fichiers |
 | Index de répertoires `$I30` | `parse-ntfs i30` | Fichiers d'un répertoire ; noms, heures et tailles de fichiers éventuellement supprimés ou renommés restés dans le slack de l'index | Le slack est partiel et n'indique pas quand une entrée a été supprimée |
 | Secteur de démarrage NTFS `$Boot` | `parse-ntfs boot` | Numéro de série du volume enregistré par LNK, les Jump Lists et Prefetch ; géométrie et emplacement de la `$MFT` ; empreinte du code de démarrage à comparer entre hôtes | Les numéros de série peuvent être modifiés ou répétés ; un code de démarrage différent est une piste, et non la preuve d'un bootkit |
@@ -69,7 +70,7 @@
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
-## 272 artefacts répartis en 64 familles { #individual-artifacts }
+## 273 artefacts répartis en 65 familles { #individual-artifacts }
 
 Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
 

@@ -170,7 +170,7 @@ La configuración de zona horaria de los sistemas recopilados está disponible e
 
 ## Analizadores que ejecuta { #parsers-it-runs }
 
-[**272 artefactos individuales en 64 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**273 artefactos individuales en 65 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 El fallo de un analizador no detiene a los demás. `auto-parse` ejecuta estos trabajos para cada
 equipo descubierto. Los trabajos usan los mismos comandos agrupados por fuente que el análisis
@@ -227,6 +227,7 @@ manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `par
 - nombres y horas de los secretos LSA, e inicios de sesión de dominio en caché en uso (no se
   descifra nada)
 - [Registros del Asistente para la compatibilidad de programas](../artifacts/pca.md)
+- [Registros de uso del CLR de .NET](../artifacts/clr-usage-logs.md)
 - [Historial de PowerShell](../artifacts/powershell-history.md), [Transcripciones de PowerShell](../artifacts/powershell-transcripts.md), [Historial de shells Unix y REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Registros del Firewall de Windows](../artifacts/firewall.md)
@@ -412,6 +413,8 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -466,7 +469,7 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 | `NetworkActivity` | Trabajos BITS (descargas y subidas en cola); caché de URL de CryptoAPI (descargas de `certutil -urlcache`, CRL y respuestas OCSP); registros del Firewall de Windows (conexiones permitidas y paquetes descartados); solicitudes de IIS y, con `--sigma`, sus alertas Sigma; perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas; conexiones, tráfico y notificaciones push de SRUM; registros de acceso de Apache, Nginx y Tomcat con sus alertas de Sigma |
 | `LateralMovement` | Conexiones salientes de Escritorio remoto, PuTTY y WinSCP de los usuarios, unidades asignadas y recursos compartidos; registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect; cachés de mapas de bits de RDP (las teselas de las pantallas remotas); registro de acceso de usuarios (los clientes de los roles de un servidor); directivas de grupo a partir del `ntds.dit` y de SYSVOL de un controlador de dominio; cuentas, equipos y grupos de Active Directory a partir del `ntds.dit` |
 | `Persistence` | Hallazgos de Persistence Hunter, configuración de arranque (BCD), inicios automáticos del Registro, servicios, TaskCache, archivos de tareas programadas (`Windows\System32\Tasks` y `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Compatibilidad de aplicaciones, BAM y DAM, FeatureUsage y elementos anclados, MuiCache, Prefetch, línea de tiempo de Prefetch, actividad de aplicaciones/CPU de SRUM, UserAssist, Escala de tiempo de Windows (`ActivitiesCache.db`) |
+| `ProcessExecution` | Compatibilidad de aplicaciones, BAM y DAM, registros de uso del CLR de .NET, FeatureUsage y elementos anclados, MuiCache, Prefetch, línea de tiempo de Prefetch, actividad de aplicaciones/CPU de SRUM, UserAssist, Escala de tiempo de Windows (`ActivitiesCache.db`) |
 | `Registry` | Claves y valores generales de los hives, incluidos los registros recuperados |
 | `SecurityProducts` | Historial de detecciones de Defender; metadatos de la cuarentena de Defender y contenido extraído opcional; configuración de seguridad (Defender, UAC, protección de credenciales, RDP, cortafuegos, registro) |
 | `ShellHistory` | Historial de comandos de PowerShell PSReadLine (la fecha de modificación del archivo es un metadato; no hay horas de ejecución de comandos); historiales de los shells de Unix (Git Bash y WSL) y de los prompts de Python y Node.js |
@@ -488,6 +491,7 @@ Los nombres de archivo CSV predeterminados son `Registry-SAM.csv`, `LNK.csv`, `R
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,

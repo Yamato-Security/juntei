@@ -1,6 +1,6 @@
 # Посібник з артефактів { #artifact-guide }
 
-[**272 окремі артефакти у 64 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**273 окремі артефакти у 65 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows зберігає сліди, що перетинаються, у файловій системі, реєстрі, базах даних сумісності,
 історії інтерфейсу користувача, обліку ресурсів і засобах захисту. Juntei розбирає ці джерела,
@@ -16,6 +16,7 @@ Windows зберігає сліди, що перетинаються, у фай�
 | Що вводили в Git Bash, у дистрибутиві WSL або в інтерактивних консолях Python і Node.js? | [Історія оболонок Unix і REPL](shell-history.md) | [Історія PowerShell](powershell-history.md), події створення процесів, [Prefetch](prefetch.md), `$MFT` і журнал USN |
 | Чи запускався цей виконуваний файл? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), журнали подій |
 | Коли користувач востаннє запускав програму у Windows 11 і чи вона аварійно завершилася? | [Журнали помічника із сумісності програм](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| Які програми .NET Framework працювали від імені кожного облікового запису і які бібліотеки вони завантажували? | [Журнали використання .NET CLR](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), події створення процесів, `$MFT` і журнал USN |
 | Чи був цей файл колись присутній? | [Amcache](amcache.md), [$MFT](mft.md) | [Журнал USN](usn-journal.md), [$I30](i30.md), [Індекс Windows Search](windows-search.md), ShimCache |
 | Які файли, листи та сторінки були на цьому комп'ютері і що було сказано в документі? | [Індекс Windows Search](windows-search.md) | [$MFT](mft.md), [Журнал USN](usn-journal.md), [Outlook](outlook.md), [Веб-браузери](browser.md) |
 | Коли файл було створено, перейменовано або видалено? | [Журнал USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), карантин Defender |
