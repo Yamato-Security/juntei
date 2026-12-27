@@ -2,10 +2,10 @@
 
 ## What the database records
 
-Through the Windows Push Notification Platform apps raise toast notifications, update their Start
-tiles and badges and receive raw push notifications. Each user's Windows Push
-Notifications User Service (`WpnUserService_<id>`) keeps them in an SQLite database,
-`wpndatabase.db`, in the user's profile:
+Apps use the Windows Push Notification Platform to raise toast notifications, update their Start
+tiles and badges and receive raw push notifications. Each user's Windows Push Notifications User
+Service (`WpnUserService_<id>`) keeps them in an SQLite database, `wpndatabase.db`, in the user's
+profile:
 
 - `Notification`: one row per notification Windows holds, with its type (`toast`, `tile`,
   `badge` or `raw`; `toastCondensed` marks a toast reduced to a placeholder), the XML payload the
@@ -22,12 +22,12 @@ Notifications User Service (`WpnUserService_<id>`) keeps them in an SQLite datab
 - `Metadata`: how many notifications of each type Windows keeps per app.
 
 A notification stays in the table until it expires or until the user, the app or the app's limit
-removes it. On the lab VM a toast expired three days after
-it arrived unless the app set another time; dismissing or removing it deleted its row; and past 20
-toasts per app (`toast:maxCount`) Windows replaced the oldest toasts with `toastCondensed` rows that
-keep the ID, tag, group and times but no payload. Replacing a toast with one of the same tag and
-group deleted the old row and wrote a new one with a new ID. A scheduled toast was written only
-when Windows delivered it. Tiles and badges of desktop apps that are not packaged were not stored.
+removes it. On the lab VM a toast expired three days after it arrived unless the app set another
+time; dismissing or removing it deleted its row; and past 20 toasts per app (`toast:maxCount`)
+Windows replaced the oldest toasts with `toastCondensed` rows that keep the ID, tag, group and
+times but no payload. Replacing a toast with one of the same tag and group deleted the old row and
+wrote a new one with a new ID. A scheduled toast was written only when Windows delivered it. Tiles
+and badges of desktop apps that are not packaged were not stored.
 
 <span class="evidence-strength">Best conclusion:</span> Windows received the notification from the
 app at the arrival time, with the text and actions the app gave it. Its presence does not show
@@ -41,13 +41,14 @@ C:\Users\<user>\AppData\Local\Microsoft\Windows\Notifications\wpndatabase.db-wal
 C:\Users\<user>\AppData\Local\Microsoft\Windows\Notifications\wpndatabase.db-shm
 ```
 
-The database is in SQLite's write-ahead log (WAL) mode and the service keeps it open while the
-user is signed in. Its newest changes are only in `wpndatabase.db-wal` until SQLite copies them
-into the database file, which by default happens once the log holds about 1,000 pages: on the
-lab VM all the toasts of a test session were still only in the `-wal` file. Always collect the `-wal` file beside the database; the
-`-shm` file is only an index of the log. The file system times of the open files can lag behind
-their contents, so do not date the notifications by them. Directory input and `auto-parse` read
-every `wpndatabase.db` at any depth with the files beside it; use `-f` for one database.
+The database is in SQLite's write-ahead log (WAL) mode and the service keeps it open while the user
+is signed in. Its newest changes are only in `wpndatabase.db-wal` until SQLite copies them into the
+database file, which by default happens once the log holds about 1,000 pages: on the lab VM all the
+toasts of a test session were still only in the `-wal` file. Always collect the `-wal` file beside
+the database; the `-shm` file is only an index of the log. The file system times of the open files
+can lag behind their contents, so do not date the notifications by them. Directory input and
+`auto-parse` read every `wpndatabase.db` at any depth with the files beside it; use `-f` for one
+database.
 
 Early builds of Windows 10 kept notifications in a different file, `appdb.dat`, in the same
 folder. Juntei does not read it.
@@ -124,12 +125,12 @@ as the notifications keeps every app's context in one table; filter on `RecordTy
 them. The tables and their columns are found by name, so the Windows 10 and Windows 11 schemas are
 both read; columns it does not interpret keep their values in `OtherColumns`.
 
-The payload XML is read without its document type declaration, within limits on its size, depth
-and number of elements. The title is the first text of the first binding that has text and the
-body the rest of that binding's text; a text placed as attribution is kept apart. A tile repeats its text
-in a binding per size, so only the first is read; the templates of all are listed. A payload that
-is not well-formed keeps what was read before the damage, with a note in `Problems`. Raw
-notifications carry the app's own data, which is kept as stored and not read as XML.
+The payload XML is read without its document type declaration, within limits on its size, depth and
+number of elements. The title is the first text of the first binding that has text and the body the
+rest of that binding's text; a text placed as attribution is kept apart. A tile repeats its text in
+a binding per size, so only the first is read; the templates of all are listed. A payload that is
+not well-formed keeps what was read before the damage, with a note in `Problems`. Raw notifications
+carry the app's own data, which is kept as stored and not read as XML.
 
 The summary counts the databases (and how many had a `-wal` file applied), the users, the schema
 versions, the notifications by type, the apps with notifications, the handlers, the push channels,
