@@ -76,6 +76,9 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 - **Plaso**의 `windows_timeline` 파서, Velocidex의 **SQLiteHunter** ActivitiesCache 정의, **dissect.target**의
   activitiescache 플러그인은 Windows 타임라인 데이터베이스의 참고 자료가 되었으며, Plaso와 dissect.database는
   독립적인 판독 결과를 제공했습니다. DFIR Artifact Museum은 공개 테스트 데이터베이스를 제공했습니다.
+- Fox-IT의 **dissect.database**는 `ntds.dit`에 있는 Active Directory 계정의 독립적인 판독 결과를 제공했으며, Fortra의
+  **impacket** ESE 리더는 `link_table`의 두 번째 판독 결과를 제공했습니다. dissect.database의 테스트는 GOAD 랩의
+  도메인 컨트롤러와 AD LDS 데이터베이스를 제공했습니다.
 - Fox-IT **dissect.database**의 `certlog` 도구와 그 테스트에 포함된 William Billaud의 공개 CA 데이터베이스,
   Microsoft의 [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), **Velociraptor**와
   **artemis**의 CA 데이터베이스 리더는 AD CS 인증 기관 데이터베이스의 참고 자료가 되었으며, dissect.database와
@@ -89,11 +92,16 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   PowerShell 소스 코드와 함께 PowerShell 트랜스크립트의 참고 자료가 되었습니다.
 - **Plaso**의 bash, zsh, fish 기록 파서와 그 테스트 파일은, 기록을 쓰고 읽는 bash, zsh, fish, ksh93,
   CPython, libedit, Node.js의 소스 코드와 함께 셸 기록의 참고 자료가 되었습니다.
+- **Plaso**의 Windows 방화벽 파서와 그 테스트 로그는, 로그 필드에 관한 Microsoft의 문서와 함께 Windows 방화벽
+  로그의 참고 자료가 되었습니다. plaso의 테스트 로그는 Juntei의 테스트에 포함되어 있습니다.
 - Microsoft의 작업 스케줄러 스키마는 예약된 작업 파일의 참고 자료가 되었으며, DFIR Artifact Museum은
   Windows 10과 Windows Server 2022의 공개 작업 파일을 제공했습니다. Microsoft의
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   .JOB 파일 형식은 작업 스케줄러 1.0 `.job` 파일의 참고 자료가 되었고, **Plaso**의 `winjob` 파서가 두 번째
   참고 자료가 되었습니다. Plaso의 `wintask.job` 테스트 파일은 Juntei의 테스트에 포함되어 있습니다.
+- **Apache httpd**, **Nginx**, **Apache Tomcat**의 문서와 소스 코드는 웹 서버 액세스 로그의 참고 자료가
+  되었으며, **Plaso**의 Apache 액세스 로그 파서는 독립적인 판독 결과를 제공했습니다. Plaso의
+  `apache_access.log` 테스트 파일과 DFIR Artifact Museum의 Nginx 로그는 Juntei의 테스트에 포함되어 있습니다.
 - Abel Cheung의 **rifiuti2**는 휴지통 `$I` 파일의 참고 자료가 되었으며, libyal의 **dtformats**
   문서가 그 형식을 설명합니다.
 - Alexis Brignoni의 **DLEAPP**는 예상 결과가 포함된 AnyDesk 실습 로그와 인코딩 및 시계의 측정 결과를

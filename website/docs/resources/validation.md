@@ -149,6 +149,33 @@ the values exposed by `dissect.esedb`.
 `dissect.esedb`. In every client row, the first day with a count was the UTC day of `InsertDate`,
 the last one the UTC day of `LastAccess`, and the counts added up to `TotalAccesses`.
 
+## Active Directory accounts
+
+`parse-ese ntds` reads `ntds.dit` with the same ESE reader and the same transaction log replay as
+`gpo-analysis`. Every exported column of every principal (all but `SourceFile` and `Problems`) was
+compared with an independent reading: Fox-IT's dissect.database 1.1 for the objects and their
+attributes, and dissect's ESE reader for the rows of `link_table`, which impacket's ESE reader
+(0.13.1) read the same, row by row. The comparison script decoded the group membership metadata,
+the replication metadata of deletions, the LargeInteger times and the account and group flags
+itself, from Microsoft's specifications.
+
+| Database | Principals | Values compared | Different |
+|---|---:|---:|---:|
+| DFIR Artifact Museum domain controller, as it is (`--no-log-replay`) | 97 | 4,365 | 0 |
+| The same, logs replayed (dissect reading the copy `ese-recover` wrote) | 97 | 4,365 | 0 |
+| GOAD domain controller (dissect.database's tests) | 183 | 8,235 | 0 |
+| dissect.database's `fve` sample | 93 | 4,185 | 0 |
+| dissect.database's `large` sample | 41,346 | 1,860,570 | 0 |
+
+The two ESE readers agreed on every row of `link_table` (84, 137, 90 and 29,063 rows). The GOAD
+database has a removed group membership: its value's metadata dates the removal to the same
+second as its `link_deltime`. None of the samples holds constrained or resource-based delegation, a
+group managed service account, an account with an expiry date or a deactivated membership, so unit
+tests cover them with synthetic values. The tests also check that no value of a secret attribute
+(password hashes, supplemental credentials, trust and LSA secret values, the PEK) reaches any
+output format. An AD LDS database is reported and not read, and cut-short and damaged copies keep
+what is readable. Details and checksums are in `test_files/ntds/README.md`.
+
 ## Web browsers
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) is a maintained fork of
@@ -356,6 +383,44 @@ copies that still hold a task, and Juntei reads every copy without stopping. Jun
 the specification calls the size of the trigger array as a count of triggers, as Windows writes it
 and plaso reads it. No other public `.job` files under a compatible license were found (the DFIR
 Artifact Museum has task XML only).
+
+## Windows Firewall logs
+
+`parse-file firewall` reads the logs itself, by each log's `#Fields` header. An independent reading
+written in Python for the comparison, which shares no code with Juntei, finds the same value in
+every field of all 530 records of the 16 test logs (11,660 fields), in the CSV, JSON and JSONL
+output alike, and the same number of problems on each record. The logs are three that Windows 11
+version 26H2 wrote on a lab VM (the current log with one `INFO-EVENTS-LOST` line, and two
+`pfirewall.log.old` files from different rotations, one with NUL padding, every address replaced), plaso's public test log in the 17-field
+layout and synthetic logs with the Windows Vista to Windows 10 layout, other field orders and time
+formats, repeated and missing headers and damaged lines. plaso's log gives the 15 entries plaso's
+tests expect, and all ten values they check for one of them: the time, both addresses and ports,
+the size, the TCP flags and the sequence, acknowledgment and window numbers. Juntei's tests also
+compare every record of the Windows 11 logs with the fields of its line.
+
+## Web server access logs
+
+`parse-file web-access-logs` reads the logs itself, following the documented formats of Apache
+httpd's mod_log_config, Nginx's log module and Tomcat's AccessLogValve. The test logs are plaso's
+Apache test log, an Nginx log from the DFIR Artifact Museum, logs that Apache httpd 2.4.71, Nginx
+1.30.6 and Apache Tomcat 10.1.63 wrote for the tests (ten logs covering the common and combined
+formats, Apache's `vhost_common`, Debian's `vhost_combined`, Nginx's `main` and formats with extra
+fields) with the same 29 requests, among them attacks and the escapes each server writes, and
+synthetic files with rare variants, damaged lines, rotated and gzip copies and files that are not
+access logs.
+
+An independent reading written in Python for the comparison matches each line with regular
+expressions built from the documented formats and decodes the escapes with each server's rules,
+taken from its source code. On the 23 access logs, 391 lines, it finds the same 11 lines that are
+not access log lines and the same 18 values in each of the other 380 lines (6,840 values), and the
+CSV output holds the same values as the JSONL (9,384 cells). plaso's Apache test log gives the 14
+entries and the values plaso's tests expect; Juntei also keeps line 8, which plaso skips with a
+warning, and decodes the `\"` that plaso keeps.
+
+For the Sigma scan, the requests of every file were written into an IIS W3C log with the same
+fields and scanned with `parse-file iis --sigma`. The 20 bundled detection rules that apply to both
+gave the same 148 alerts on the same 362 requests. On 3,000 copies of the test files with random
+bytes changed, inserted or cut off, Juntei read every file without stopping.
 
 ## Registry-derived artifacts
 

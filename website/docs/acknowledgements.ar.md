@@ -78,6 +78,9 @@
   والمكوّن الإضافي activitiescache في **dissect.target** مراجع لقاعدة بيانات المخطط الزمني لـ Windows،
   وقدّم Plaso وdissect.database قراءات مستقلة؛ وأتاح DFIR Artifact Museum قواعد بيانات الاختبار العامة
   الخاصة به.
+- كانت **dissect.database** من Fox-IT القراءةَ المستقلة لحسابات Active Directory في `ntds.dit`، مع قارئ ESE
+  في **impacket** من Fortra قراءةً ثانية لـ `link_table`. وقدّمت اختبارات dissect.database قاعدة بيانات
+  وحدة التحكم بالمجال في مختبر GOAD وقاعدة بيانات AD LDS.
 - كانت أداة `certlog` في **dissect.database** من Fox-IT وقاعدة بيانات المرجع المصدق العامة من William Billaud في
   اختباراتها، ووثيقة
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) من Microsoft، وقارئا قاعدة بيانات
@@ -90,11 +93,15 @@
   **Plaso** مراجعَ لسجلات مساعد توافق البرامج؛ وأتاح DFIR Artifact Museum ملفات عامة.
 - كان محلل نصوص جلسات PowerShell في **Plaso** ونصوص جلسات الاختبار الإنجليزية والألمانية الخاصة به مراجعَ لنصوص جلسات PowerShell، إلى جانب الشيفرة المصدرية لـ PowerShell التي تكتبها.
 - كانت محللات سجلات أوامر bash وzsh وfish في **Plaso** وملفات الاختبار الخاصة بها مراجعَ لسجلات أوامر الصدفات، إلى جانب الشيفرة المصدرية لـ bash وzsh وfish وksh93 وCPython وlibedit وNode.js، التي تكتبها وتقرؤها.
+- كان محلل جدار حماية Windows في **Plaso** وسجل الاختبار الخاص به مرجعَين لسجلات جدار حماية Windows، إلى جانب توثيق Microsoft لحقول السجل؛ ويوجد سجل الاختبار من plaso في اختبارات Juntei.
 - كان مخطط Task Scheduler من Microsoft المرجعَ لملفات المهام المجدولة؛ وأتاح DFIR Artifact Museum ملفات مهام
   عامة من Windows 10 وWindows Server 2022. وكان تنسيق ملفات .JOB في
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   من Microsoft المرجعَ لملفات `.job` الخاصة بـ Task Scheduler 1.0، مع المحلل `winjob` في **Plaso** مرجعًا ثانيًا؛
   ويوجد ملف الاختبار `wintask.job` من Plaso في اختبارات Juntei.
+- كانت وثائق **Apache httpd** و**Nginx** و**Apache Tomcat** وشيفرتها المصدرية المراجعَ لسجلات الوصول في خوادم
+  الويب، مع محلل سجلات الوصول في Apache من **Plaso** قراءةً مستقلة؛ ويوجد ملف الاختبار `apache_access.log` من
+  Plaso وسجل Nginx من DFIR Artifact Museum في اختبارات Juntei.
 - كانت أداة **rifiuti2** من Abel Cheung المرجع لملفات `$I` في سلة المحذوفات، إلى جانب
   توثيق libyal لهذا التنسيق في **dtformats**.
 - قدّمت أداة **DLEAPP** من Alexis Brignoni سجلات AnyDesk من المختبر مع نتائجها المتوقعة وترميزاتها

@@ -93,6 +93,9 @@ embedded in Juntei; consult each project for its license.
   **dissect.target**'s activitiescache plugin were references for the Windows Timeline database,
   with Plaso and dissect.database as independent readings; the DFIR Artifact Museum supplied its
   public test databases.
+- Fox-IT's **dissect.database** was the independent reading of Active Directory accounts in
+  `ntds.dit`, with Fortra's **impacket** ESE reader as a second reading of `link_table`.
+  dissect.database's tests supplied the GOAD lab domain controller and AD LDS databases.
 - Fox-IT's **dissect.database** `certlog` tool and William Billaud's public CA database in its
   tests, Microsoft's
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), and
@@ -110,11 +113,17 @@ embedded in Juntei; consult each project for its license.
 - **Plaso**'s bash, zsh and fish history parsers and their test files were references for shell
   histories, with the source code of bash, zsh, fish, ksh93, CPython, libedit and Node.js, which
   write and read them.
+- **Plaso**'s Windows Firewall parser and its test log were references for Windows Firewall
+  logs, with Microsoft's documentation of the log's fields; plaso's test log is in Juntei's tests.
 - Microsoft's Task Scheduler schema was the reference for scheduled task files; the DFIR Artifact
   Museum supplied public task files from Windows 10 and Windows Server 2022. Microsoft's
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   .JOB file format was the reference for Task Scheduler 1.0 `.job` files, with **Plaso**'s `winjob`
   parser as a second reference; Plaso's `wintask.job` test file is in Juntei's tests.
+- The documentation and source code of **Apache httpd**, **Nginx** and **Apache Tomcat** were the
+  references for web server access logs, with **Plaso**'s Apache access log parser as an
+  independent reading; Plaso's `apache_access.log` test file and an Nginx log from the DFIR
+  Artifact Museum are in Juntei's tests.
 - Abel Cheung's **rifiuti2** was the reference for Recycle Bin `$I` files, with libyal's
   **dtformats** documentation of the format.
 - Alexis Brignoni's **DLEAPP** supplied AnyDesk lab logs with their expected results and measured

@@ -1,7 +1,7 @@
 # Команди для файлів { #file-commands }
 
-`parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, кеш URL-адрес CryptoAPI, історію виявлень, журнали й карантин Defender, історію й транскрипти PowerShell,
-файли PST, OST, MSG і OFT Outlook, індексні файли кошика, файли завдань Task Scheduler, журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect, а також історії оболонок Unix та інтерактивних консолей Python і Node.js. Автоматичні Jump Lists використовують контейнер складеного
+`parse-file` обробляє файли окремих артефактів: Prefetch, ярлики, Jump Lists, кеш URL-адрес CryptoAPI, історію виявлень, журнали й карантин Defender, журнали брандмауера Windows, історію й транскрипти PowerShell,
+файли PST, OST, MSG і OFT Outlook, індексні файли кошика, файли завдань Task Scheduler, журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect, журнали доступу IIS, Apache, Nginx і Tomcat, а також історії оболонок Unix та інтерактивних консолей Python і Node.js. Автоматичні Jump Lists використовують контейнер складеного
 файлу (compound file); користувацькі Jump Lists мають інший двійковий формат. Обидва типи належать
 до тієї самої команди артефакту.
 
@@ -19,6 +19,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -34,6 +35,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
@@ -186,6 +188,47 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 Видобування зберігає двійкові потоки безпеки, а також створює зручні для читання звіти `.security_descriptor.txt` із
 відомостями про власника, дозволи та SDDL. Див. [Карантин Defender](../artifacts/defender-quarantine.md).
 
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+Один запис на кожен рядок журналу: кожне підключення, яке брандмауер дозволив, кожен відкинутий пакет і
+кожен рядок про втрачені події. Рядки читаються за заголовком `#Fields` самого журналу, а час залишається таким, як
+його записано, — за місцевим часом комп'ютера. Підсумок перелічує джерела відкинутих пакетів і дозволені вхідні
+підключення за локальним портом. Див. [Журнали брандмауера Windows](../artifacts/firewall.md).
+
 ## `parse-file group-policy` { #parse-file-group-policy }
 
 [Файли групової політики](../artifacts/group-policy.md#files) — Локальні політики, кешовані шаблони, параметри реєстру, шаблони безпеки, налаштування та зареєстровані сценарії
@@ -253,6 +296,8 @@ juntei auto-parse -d evidence -o parsed --sigma
 Правило CVE-2026-105519 перевіряє `cs-uri-stem` і `cs-uri-query` разом, щоб виявити ознаки обходу каталогів на межі шляху й рядка запиту. Воно виявляє спроби, навіть коли сервер повертає помилку. Сама лише відповідь `200` не доводить, що перевірку прав доступу вдалося обійти.
 
 Juntei пропускає трафік IIS, який можна ідентифікувати як FTP, SMTP або NNTP. Завантажений сервер може записати мільйони запитів, тому [`super-timeline`](super-timeline.md) за замовчуванням додає лише сповіщення Sigma; щоб додати всі запити, вкажіть `--include-iis-requests`.
+
+Для Apache, Nginx і Tomcat використовуйте [`parse-file web-access-logs`](#parse-file-web-access-logs): ця команда записує ті самі стовпці запитів і застосовує правила, які не призначені лише для IIS.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -692,3 +737,53 @@ juntei parse-file scheduled-tasks -f At1.job -t json
 час останнього запуску (місцевий час), код виходу та стан; облікового запису вони не записують. Час залишається
 таким, як його записано, із зазначенням основи часу. Підсумок показує команди, які запускають завдання поза
 `\Microsoft\`. Див. [Файли запланованих завдань](../artifacts/scheduled-tasks.md).
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+Один запис на кожен запит у форматах Common і Combined Log Format, з віртуальним хостом і додатковими
+полями чи без них, у звичайному вигляді або стиснений gzip, у стовпцях запитів `parse-file iis`: час в
+UTC із записаним зміщенням, клієнт, запит, розділений на метод, шлях і рядок запиту, код стану, розмір,
+користувач, агент користувача та referer. Екрановані послідовності декодуються, а `Raw` зберігає рядок
+у записаному вигляді. Рядки, що не є рядками журналу доступу, зберігають свій запис із причиною в
+`Problems`. Вхідний каталог розпізнає журнали за вмістом. `--sigma` перевіряє запити за вбудованими
+правилами для вебсерверів, які не призначені лише для IIS (їх 21). Див.
+[Журнали доступу вебсерверів](../artifacts/web-access-logs.md).

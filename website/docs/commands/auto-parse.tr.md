@@ -163,7 +163,7 @@ sonuçlarında bulunur.
 
 ## Çalıştırdığı ayrıştırıcılar { #parsers-it-runs }
 
-[**60 ailede 266 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**63 ailede 271 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Bir ayrıştırıcının başarısız olması diğerlerini durdurmaz. `auto-parse`, keşfedilen her bilgisayar
 için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`
@@ -184,6 +184,8 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
   verilen sertifikası ve istek, istek sahibinden başka bir kimlik belirttiğinde notlarla birlikte
 - [Sertifika iptal listeleri](../artifacts/certlog.md#crls)
 - Bir etki alanı denetleyicisinin `ntds.dit` veritabanının SYSVOL ve toplanan her bilgisayarla birlikte Grup İlkesi analizi
+- Bir etki alanı denetleyicisinin `ntds.dit` veritabanındaki Active Directory hesapları: bayrakları, yetki devri
+  ayarları, zamanları ve grup üyelikleriyle birlikte kullanıcılar, bilgisayarlar, gruplar, yönetilen hizmet hesapları ve güven hesapları
 - Windows Zaman Çizelgesi (`ActivitiesCache.db`): etkinlikler, bekleyen yüklemeler ve kurtarılan silinmiş satırlar
 - Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi (Chromium ve Firefox tabanlı tarayıcılar)
 - Internet Explorer'ın ve eski Edge'in WebCache verileri: geçmiş, indirmeler, çerezler ve önbellek girdileri
@@ -218,7 +220,9 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - [Program Uyumluluk Yardımcısı Günlükleri](../artifacts/pca.md)
 - [PowerShell geçmişi](../artifacts/powershell-history.md), [PowerShell transkriptleri](../artifacts/powershell-transcripts.md), [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [Windows Güvenlik Duvarı Günlükleri](../artifacts/firewall.md)
 - [IIS W3C ve HTTPERR günlükleri](execution.md#parse-file-iis)
+- [Web Erişim Günlükleri](../artifacts/web-access-logs.md) (Apache, Nginx ve Tomcat)
 - [Defender Koruma Günlükleri](../artifacts/defender-logs.md)
 - [Uygulama Uyumluluğu](../artifacts/appcompat.md), [FeatureUsage, RecentApps ve Görev Çubuğuna Sabitlenmiş Öğeler](../artifacts/featureusage.md), [Uygulama Geçmişi](../artifacts/app-history.md)
 - [En Son Kullanılan (MRU) Listeleri](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [Güvenlik Ayarları](../artifacts/security-settings.md)
@@ -336,14 +340,21 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   ├── NetworkActivity/
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
+│   │   ├── FirewallLogs.csv
+│   │   ├── FirewallLogs-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
 │   │   ├── SRUM-NetworkUsages.csv
-│   │   └── SRUM-PushNotifications.csv
+│   │   ├── SRUM-PushNotifications.csv
+│   │   ├── WebAccessLogs-Requests.csv
+│   │   ├── WebAccessLogs-SigmaAlerts.csv
+│   │   └── WebAccessLogs-logs.txt
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
+│   │   ├── NTDS.csv  # accounts, computers and groups, from a domain controller
+│   │   ├── NTDS-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -434,8 +445,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 | `FileAndFolderOpening` | Jump Lists, LNK kısayolları, Microsoft Office, MRU listeleri, Aç ve Farklı Kaydet iletişim kutuları, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Geri Dönüşüm Kutusu, ShimCache, Windows Search dizini |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | CryptoAPI'nin URL önbelleği (`certutil -urlcache` indirmeleri, CRL'ler ve OCSP yanıtları); ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar; SRUM bağlantıları, trafik ve anında iletme bildirimleri |
-| `LateralMovement` | Kullanıcıların giden Uzak Masaüstü, PuTTY ve WinSCP bağlantıları, eşlenmiş sürücüler ve paylaşımlar; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ve ScreenConnect günlükleri; RDP bitmap önbellekleri (uzak ekranların karoları); Kullanıcı Erişim Günlüğü (bir sunucunun rollerinin istemcileri); bir etki alanı denetleyicisinin `ntds.dit` veritabanından ve SYSVOL'dan Grup İlkesi |
+| `NetworkActivity` | CryptoAPI'nin URL önbelleği (`certutil -urlcache` indirmeleri, CRL'ler ve OCSP yanıtları); Windows Güvenlik Duvarı günlükleri (izin verilen bağlantılar ve bırakılan paketler); ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar; SRUM bağlantıları, trafik ve anında iletme bildirimleri; Apache, Nginx ve Tomcat erişim günlükleri ve bunların Sigma uyarıları |
+| `LateralMovement` | Kullanıcıların giden Uzak Masaüstü, PuTTY ve WinSCP bağlantıları, eşlenmiş sürücüler ve paylaşımlar; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ve ScreenConnect günlükleri; RDP bitmap önbellekleri (uzak ekranların karoları); Kullanıcı Erişim Günlüğü (bir sunucunun rollerinin istemcileri); bir etki alanı denetleyicisinin `ntds.dit` veritabanından ve SYSVOL'dan Grup İlkesi; `ntds.dit` veritabanından Active Directory hesapları, bilgisayarları ve grupları |
 | `Persistence` | Önyükleme yapılandırması (BCD), kayıt defteri otomatik başlatmaları, hizmetler, TaskCache, zamanlanmış görev dosyaları (`Windows\System32\Tasks` ve `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Uygulama uyumluluğu, BAM ve DAM, FeatureUsage ve sabitlenmiş öğeler, MuiCache, Prefetch, Prefetch zaman çizelgesi, SRUM uygulama/CPU etkinliği, UserAssist, Windows Zaman Çizelgesi (`ActivitiesCache.db`) |
 | `Registry` | Kurtarılmış kayıtlar dahil genel kovan anahtarları ve değerleri |
@@ -459,6 +470,9 @@ Varsayılan CSV dosya adları şunlardır: `Registry-SAM.csv`, `LNK.csv`, `Recyc
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`FirewallLogs.csv`,
+`WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
+`NTDS.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -478,6 +492,8 @@ Kullanıcı Erişim Günlüğü tabloları `LateralMovement` içindedir; her tab
 Grup İlkesi tabloları `LateralMovement` içindedir; her tablo için bir dosya vardır, örneğin `GPO-GPOs.csv` ve
 `GPO-Affected.csv`, bunlarla birlikte `GPO-logs.txt` bulunur; bkz.
 [Grup İlkesi Analizi](gpo-analysis.md#in-auto-parse-and-super-timeline).
+Active Directory hesapları, Grup İlkesi tablolarının yanında `LateralMovement/NTDS.csv` içindedir ve bunlarla
+birlikte `NTDS-logs.txt` bulunur; bkz. [Active Directory Hesapları](../artifacts/ntds.md#automatic-parsing).
 RDP bitmap önbelleği kayıtları `LateralMovement/RdpCache.csv` içindedir; her önbellek dosyasının kolajı
 `LateralMovement/RdpCache/<user>/<cache file>/` içindedir ve `--extract-rdp-tiles` verildiğinde tüm karolar da
 yanında bulunur; bkz. [RDP Bitmap Önbelleği](../artifacts/rdp-cache.md#automatic-parsing).
@@ -646,8 +662,8 @@ Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
-IIS Sigma:
-      --sigma               Scan IIS requests with the bundled webserver Sigma rules
+Web Server Sigma:
+      --sigma               Scan IIS, Apache, Nginx and Tomcat requests with the bundled webserver Sigma rules
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:

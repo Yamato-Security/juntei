@@ -6,6 +6,7 @@ User Access Logging databases (`Current.mdb`, `{GUID}.mdb` और `SystemIdentit
 `WebCacheV01.dat` भी, जिसमें Internet Explorer और legacy Edge अपना history, downloads, cookies और cache रखते हैं,
 और `Windows.edb` भी, जो Windows 11 21H2 तक का Windows Search index है (22H2 और बाद का SQLite index
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) पढ़ता है)।
+किसी domain controller का Active Directory database, `ntds.dit`, भी एक ESE database है।
 Active Directory Certificate Services की certification authority का database, `Windows\System32\CertLog`
 में `<CA name>.edb`, भी ESE database है।
 
@@ -25,6 +26,7 @@ Usage:
 Commands:
   certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -71,6 +73,47 @@ juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes 
 ```
 
 [AD CS प्रमाणन प्राधिकरण डेटाबेस](../artifacts/certlog.md) देखें।
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+हर user, computer, domain controller, managed service account, trust account, group और foreign security
+principal के लिए एक record, हटाए गए objects सहित। Password hashes और अन्य secrets कभी नहीं पढ़े जाते। AD LDS
+instance databases की सूचना दी जाती है, पर उन्हें पढ़ा नहीं जाता।
+[Active Directory खाते](../artifacts/ntds.md) देखें।
 
 ## `parse-ese srum` { #parse-ese-srum }
 

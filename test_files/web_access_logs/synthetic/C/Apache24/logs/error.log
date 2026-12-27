@@ -1,0 +1,2 @@
+[Sat Dec 26 10:00:00.123456 2026] [core:error] [pid 1234:tid 5678] [client 203.0.113.60:50000] AH00126: Invalid URI in request GET /..%2f..%2f HTTP/1.1
+[Sat Dec 26 10:00:01.000001 2026] [mpm_winnt:notice] [pid 1234:tid 400] AH00354: Child: Starting 150 worker threads.

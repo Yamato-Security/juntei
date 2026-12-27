@@ -6,6 +6,7 @@ acesso do usuário do Windows Server (`Current.mdb`, `{GUID}.mdb` e `SystemIdent
 de dados ESE, assim como o `WebCacheV01.dat`, onde o Internet Explorer e o Edge legado guardam seu histórico,
 downloads, cookies e cache, e o `Windows.edb`, o índice do Windows Search até o Windows 11 21H2 (o índice
 SQLite do 22H2 e posteriores é lido pelo [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+O `ntds.dit`, o banco de dados do Active Directory de um controlador de domínio, também é um banco de dados ESE.
 O mesmo vale para o banco de dados de uma autoridade de certificação dos Serviços de Certificados
 do Active Directory, o `<CA name>.edb` em `Windows\System32\CertLog`.
 
@@ -24,6 +25,7 @@ Usage:
 Commands:
   certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -70,6 +72,47 @@ juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes 
 ```
 
 Consulte [Banco de dados da autoridade de certificação do AD CS](../artifacts/certlog.md).
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+Um registro por usuário, computador, controlador de domínio, conta de serviço gerenciada, conta de
+confiança, grupo e entidade de segurança externa, inclusive os excluídos. Hashes de senha e outros
+segredos nunca são lidos. Bancos de dados de instâncias do AD LDS são informados, mas não lidos. Consulte
+[Contas do Active Directory](../artifacts/ntds.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

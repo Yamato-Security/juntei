@@ -78,6 +78,9 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   และปลั๊กอิน activitiescache ของ **dissect.target** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลไทม์ไลน์ของ Windows
   โดยมี Plaso และ dissect.database เป็นการอ่านผลอย่างเป็นอิสระ ส่วน DFIR Artifact Museum
   ให้ฐานข้อมูลทดสอบสาธารณะของตน
+- **dissect.database** ของ Fox-IT เป็นการอ่านผลอย่างเป็นอิสระสำหรับบัญชี Active Directory ใน `ntds.dit`
+  โดยมีตัวอ่าน ESE ของ **impacket** จาก Fortra เป็นการอ่าน `link_table` อีกชุดหนึ่ง
+  ชุดทดสอบของ dissect.database ให้ฐานข้อมูลของ domain controller ในแล็บ GOAD และฐานข้อมูล AD LDS
 - เครื่องมือ `certlog` ของ **dissect.database** จาก Fox-IT และฐานข้อมูล CA สาธารณะของ William Billaud ในชุดทดสอบ
   ของเครื่องมือนั้น
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) ของ Microsoft และตัวอ่านฐานข้อมูล CA
@@ -93,11 +96,16 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   เป็นข้อมูลอ้างอิงสำหรับทรานสคริปต์ PowerShell ร่วมกับซอร์สโค้ดของ PowerShell ที่เขียนทรานสคริปต์เหล่านี้
 - พาร์เซอร์ประวัติ bash, zsh และ fish ของ **Plaso** และไฟล์ทดสอบของพาร์เซอร์เหล่านี้เป็นข้อมูลอ้างอิงสำหรับประวัติเชลล์
   ร่วมกับซอร์สโค้ดของ bash, zsh, fish, ksh93, CPython, libedit และ Node.js ซึ่งเป็นโปรแกรมที่เขียนและอ่านไฟล์เหล่านี้
+- พาร์เซอร์ไฟร์วอลล์ Windows ของ **Plaso** และล็อกทดสอบของพาร์เซอร์นี้เป็นข้อมูลอ้างอิงสำหรับล็อกของไฟร์วอลล์ Windows
+  ร่วมกับเอกสารของ Microsoft ที่อธิบายฟิลด์ของล็อก และล็อกทดสอบของ plaso อยู่ในการทดสอบของ Juntei
 - สคีมาของ Task Scheduler ของ Microsoft เป็นข้อมูลอ้างอิงสำหรับไฟล์งานตามกำหนดเวลา
   ส่วน DFIR Artifact Museum ให้ไฟล์งานสาธารณะจาก Windows 10 และ Windows Server 2022 รูปแบบไฟล์ .JOB ใน
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   ของ Microsoft เป็นข้อมูลอ้างอิงสำหรับไฟล์ `.job` ของ Task Scheduler 1.0 โดยมีพาร์เซอร์ `winjob` ของ **Plaso**
   เป็นข้อมูลอ้างอิงที่สอง และไฟล์ทดสอบ `wintask.job` ของ Plaso อยู่ในการทดสอบของ Juntei
+- เอกสารและซอร์สโค้ดของ **Apache httpd**, **Nginx** และ **Apache Tomcat** เป็นข้อมูลอ้างอิงสำหรับล็อกการเข้าถึง
+  ของเว็บเซิร์ฟเวอร์ โดยมีพาร์เซอร์ล็อกการเข้าถึง Apache ของ **Plaso** เป็นการอ่านแยกต่างหาก ไฟล์ทดสอบ
+  `apache_access.log` ของ Plaso และล็อก Nginx จาก DFIR Artifact Museum อยู่ในการทดสอบของ Juntei
 - **rifiuti2** ของ Abel Cheung เป็นข้อมูลอ้างอิงสำหรับไฟล์ `$I` ของถังรีไซเคิล ร่วมกับเอกสาร
   **dtformats** ของ libyal ที่อธิบายรูปแบบนี้
 - **DLEAPP** ของ Alexis Brignoni ให้ล็อกจากแล็บของ AnyDesk พร้อมผลลัพธ์ที่คาดหวัง และข้อมูลการเข้ารหัสอักขระ

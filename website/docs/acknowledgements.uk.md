@@ -79,6 +79,9 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   плагін activitiescache від **dissect.target** слугували еталоном для бази даних часової шкали Windows,
   а Plaso і dissect.database — незалежними прочитаннями; DFIR Artifact Museum надав свої публічні тестові
   бази даних.
+- **dissect.database** від Fox-IT був незалежним прочитанням облікових записів Active Directory у
+  `ntds.dit`, а зчитувач ESE з **impacket** від Fortra — другим прочитанням `link_table`. Тести
+  dissect.database надали бази даних контролера домену лабораторії GOAD і AD LDS.
 - Інструмент `certlog` з **dissect.database** від Fox-IT і публічна база даних ЦС Вільяма Бійо з його тестів,
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) від Microsoft, а також
   читачі бази даних ЦС у **Velociraptor** і **artemis** слугували еталоном для баз даних центрів сертифікації
@@ -92,7 +95,9 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   публічні файли.
 - Парсер транскриптів PowerShell у **Plaso** та його англійські й німецькі тестові транскрипти разом із вихідним кодом PowerShell, який їх записує, слугували еталоном для транскриптів PowerShell.
 - Парсери історії bash, zsh і fish у **Plaso** та їхні тестові файли разом із вихідним кодом bash, zsh, fish, ksh93, CPython, libedit і Node.js, які їх записують і читають, слугували еталоном для історій оболонок.
+- Парсер журналів брандмауера Windows у **Plaso** та його тестовий журнал разом з документацією Microsoft щодо полів журналу слугували еталоном для журналів брандмауера Windows; тестовий журнал plaso входить до тестів Juntei.
 - Схема Task Scheduler від Microsoft слугувала еталоном для файлів запланованих завдань; DFIR Artifact Museum надав публічні файли завдань із Windows 10 і Windows Server 2022. Формат файлу .JOB з [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) від Microsoft слугував еталоном для файлів `.job` Планувальника завдань 1.0, а парсер `winjob` у **Plaso** — другим еталоном; тестовий файл Plaso `wintask.job` входить до тестів Juntei.
+- Документація та вихідний код **Apache httpd**, **Nginx** і **Apache Tomcat** слугували еталоном для журналів доступу вебсерверів, а парсер журналів доступу Apache у **Plaso** — незалежним прочитанням; тестовий файл Plaso `apache_access.log` і журнал Nginx із DFIR Artifact Museum входять до тестів Juntei.
 - **rifiuti2** Абеля Чеунга разом з документацією цього формату в **dtformats** від libyal слугував
   еталоном для файлів `$I` кошика.
 - **DLEAPP** Алексіса Бріньоні надав лабораторні журнали AnyDesk з очікуваними результатами, а також

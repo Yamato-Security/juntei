@@ -84,6 +84,10 @@ kendisine başvurun.
   **dissect.target**'ın activitiescache eklentisi, Windows Zaman Çizelgesi veritabanı için referans
   olmuştur; Plaso ve dissect.database bağımsız okumalar sağlamıştır. DFIR Artifact Museum ise herkese açık
   test veritabanlarını sağlamıştır.
+- Fox-IT'in **dissect.database** projesi, `ntds.dit` içindeki Active Directory hesaplarının bağımsız
+  okuması olmuştur; Fortra'nın **impacket** ESE okuyucusu ise `link_table` için ikinci bir okuma
+  sağlamıştır. dissect.database'in testleri, GOAD laboratuvarının etki alanı denetleyicisi ve AD LDS
+  veritabanlarını sağlamıştır.
 - Fox-IT'nin **dissect.database** `certlog` aracı ile testlerindeki William Billaud'nun herkese açık CA
   veritabanı, Microsoft'un
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) belgesi ve
@@ -98,7 +102,9 @@ kendisine başvurun.
   herkese açık dosyalar sağlamıştır.
 - **Plaso**'nun PowerShell transkript ayrıştırıcısı ile İngilizce ve Almanca test transkriptleri, bunları yazan PowerShell kaynak koduyla birlikte PowerShell transkriptleri için referans olmuştur.
 - **Plaso**'nun bash, zsh ve fish geçmişi ayrıştırıcıları ile test dosyaları, bu geçmişleri yazan ve okuyan bash, zsh, fish, ksh93, CPython, libedit ve Node.js kaynak kodlarıyla birlikte kabuk geçmişleri için referans olmuştur.
+- **Plaso**'nun Windows Güvenlik Duvarı ayrıştırıcısı ile test günlüğü, Microsoft'un günlük alanlarına ilişkin belgeleriyle birlikte Windows Güvenlik Duvarı günlükleri için referans olmuştur; plaso'nun test günlüğü Juntei'nin testlerinde yer alır.
 - Microsoft'un Task Scheduler şeması zamanlanmış görev dosyaları için referans olmuştur; DFIR Artifact Museum, Windows 10 ve Windows Server 2022'den herkese açık görev dosyaları sağlamıştır. Microsoft'un [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) .JOB dosya biçimi Görev Zamanlayıcı 1.0 `.job` dosyaları için referans olmuş, **Plaso**'nun `winjob` ayrıştırıcısı da ikinci referans olarak kullanılmıştır; Plaso'nun `wintask.job` test dosyası Juntei'nin testlerinde yer alır.
+- **Apache httpd**, **Nginx** ve **Apache Tomcat**'in belgeleri ve kaynak kodları web sunucusu erişim günlükleri için referans olmuş, **Plaso**'nun Apache erişim günlüğü ayrıştırıcısı da bağımsız bir okuma olarak kullanılmıştır; Plaso'nun `apache_access.log` test dosyası ve DFIR Artifact Museum'dan bir Nginx günlüğü Juntei'nin testlerinde yer alır.
 - Abel Cheung'un **rifiuti2** aracı, libyal'ın bu biçimi belgeleyen **dtformats** belgeleriyle birlikte Geri Dönüşüm
   Kutusu `$I` dosyaları için referans olmuştur.
 - Alexis Brignoni'nin **DLEAPP** aracı, beklenen sonuçları ve ölçülmüş kodlama ve saat bilgileriyle birlikte

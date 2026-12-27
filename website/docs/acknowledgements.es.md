@@ -89,6 +89,9 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   ActivitiesCache y el plugin activitiescache de **dissect.target** sirvieron de referencia para la base de datos
   de la Escala de tiempo de Windows, con Plaso y dissect.database como lecturas independientes; el DFIR Artifact
   Museum aportó sus bases de datos de prueba públicas.
+- **dissect.database** de Fox-IT fue la lectura independiente de las cuentas de Active Directory de `ntds.dit`,
+  con el lector ESE de **impacket** de Fortra como segunda lectura de `link_table`. Las pruebas de dissect.database
+  aportaron las bases de datos del controlador de dominio del laboratorio GOAD y de AD LDS.
 - La herramienta `certlog` de **dissect.database** de Fox-IT y la base de datos pública de una CA de William Billaud
   incluida en sus pruebas, [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) de
   Microsoft y los lectores de la base de datos de la CA de **Velociraptor** y **artemis** sirvieron de referencia para
@@ -106,12 +109,19 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
 - Los analizadores de historial de bash, zsh y fish de **Plaso** y sus archivos de prueba sirvieron de referencia para
   los historiales de shell, junto con el código fuente de bash, zsh, fish, ksh93, CPython, libedit y Node.js, que los
   escriben y los leen.
+- El analizador del Firewall de Windows de **Plaso** y su registro de prueba sirvieron de referencia para los registros
+  del Firewall de Windows, junto con la documentación de Microsoft sobre los campos del registro; el registro de prueba
+  de Plaso está en las pruebas de Juntei.
 - El esquema del Programador de tareas de Microsoft sirvió de referencia para los archivos de tareas programadas; el
   DFIR Artifact Museum aportó archivos de tareas públicos de Windows 10 y Windows Server 2022. El formato de archivo
   .JOB de
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   de Microsoft sirvió de referencia para los archivos `.job` del Programador de tareas 1.0, con el analizador `winjob`
   de **Plaso** como segunda referencia; el archivo de prueba `wintask.job` de Plaso está en las pruebas de Juntei.
+- La documentación y el código fuente de **Apache httpd**, **Nginx** y **Apache Tomcat** sirvieron de referencia para
+  los registros de acceso de servidores web, con el analizador de registros de acceso de Apache de **Plaso** como
+  lectura independiente; el archivo de prueba `apache_access.log` de Plaso y un registro de Nginx del DFIR Artifact
+  Museum están en las pruebas de Juntei.
 - **rifiuti2** de Abel Cheung sirvió de referencia para los archivos `$I` de la Papelera de reciclaje, junto
   con la documentación **dtformats** de libyal sobre ese formato.
 - **DLEAPP** de Alexis Brignoni aportó registros de laboratorio de AnyDesk con sus resultados esperados, además de

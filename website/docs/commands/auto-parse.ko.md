@@ -152,7 +152,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
-[**60개 범주에 속하는 아티팩트 266종**](../overview/supported-evidence.md#individual-artifacts)
+[**63개 범주에 속하는 아티팩트 271종**](../overview/supported-evidence.md#individual-artifacts)
 
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
@@ -173,6 +173,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
   아닌 다른 ID가 지정된 경우의 메모
 - [인증서 해지 목록](../artifacts/certlog.md#crls)
 - 도메인 컨트롤러 `ntds.dit`의 그룹 정책 분석(SYSVOL 및 수집된 모든 컴퓨터와 함께)
+- 도메인 컨트롤러 `ntds.dit`의 Active Directory 계정: 사용자, 컴퓨터, 그룹, 관리 서비스 계정, 트러스트 계정과 그 플래그, 위임, 시간, 그룹 구성원 자격
 - Windows 타임라인(`ActivitiesCache.db`): 활동, 업로드 대기 중인 작업 및 복구된 삭제 행
 - 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록(Chromium 및 Firefox 기반 브라우저)
 - Internet Explorer와 레거시 Edge의 WebCache: 방문 기록, 다운로드, 쿠키 및 캐시 항목
@@ -202,7 +203,9 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - [프로그램 호환성 관리자 로그](../artifacts/pca.md)
 - [PowerShell 기록](../artifacts/powershell-history.md), [PowerShell 트랜스크립트](../artifacts/powershell-transcripts.md), [Unix 셸 및 REPL 기록](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
+- [Windows 방화벽 로그](../artifacts/firewall.md)
 - [IIS W3C 및 HTTPERR 로그](execution.md#parse-file-iis)
+- [웹 액세스 로그](../artifacts/web-access-logs.md)(Apache, Nginx 및 Tomcat)
 - [Defender 보호 로그](../artifacts/defender-logs.md)
 - [애플리케이션 호환성](../artifacts/appcompat.md), [FeatureUsage, RecentApps 및 작업 표시줄 고정 항목](../artifacts/featureusage.md), [애플리케이션 기록](../artifacts/app-history.md)
 - [MRU(최근 사용) 목록](../artifacts/mru.md), [Microsoft Office](../artifacts/office.md), [보안 설정](../artifacts/security-settings.md)
@@ -317,14 +320,21 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   ├── NetworkActivity/
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
+│   │   ├── FirewallLogs.csv
+│   │   ├── FirewallLogs-logs.txt
 │   │   ├── Registry-Networks.csv
 │   │   ├── Registry-Networks-logs.txt
 │   │   ├── SRUM-NetworkConnections.csv
 │   │   ├── SRUM-NetworkUsages.csv
-│   │   └── SRUM-PushNotifications.csv
+│   │   ├── SRUM-PushNotifications.csv
+│   │   ├── WebAccessLogs-Requests.csv
+│   │   ├── WebAccessLogs-SigmaAlerts.csv
+│   │   └── WebAccessLogs-logs.txt
 │   ├── LateralMovement/
 │   │   ├── GPO-GPOs.csv  # and the other GPO-<Table>.csv tables, from a domain controller
 │   │   ├── GPO-logs.txt
+│   │   ├── NTDS.csv  # accounts, computers and groups, from a domain controller
+│   │   ├── NTDS-logs.txt
 │   │   ├── RdpCache/  # collages; also every tile with --extract-rdp-tiles
 │   │   ├── RdpCache.csv
 │   │   ├── RdpCache-logs.txt
@@ -415,8 +425,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `FileAndFolderOpening` | Jump Lists, LNK 바로 가기, Microsoft Office, MRU 목록, 열기 및 다른 이름으로 저장 대화 상자, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, 휴지통, ShimCache, Windows Search 색인 |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN 저널 |
-| `NetworkActivity` | CryptoAPI의 URL 캐시(`certutil -urlcache` 다운로드, CRL 및 OCSP 응답). 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로. SRUM 연결, 트래픽 및 푸시 알림 |
-| `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트). 도메인 컨트롤러의 `ntds.dit`와 SYSVOL에서 가져온 그룹 정책 |
+| `NetworkActivity` | CryptoAPI의 URL 캐시(`certutil -urlcache` 다운로드, CRL 및 OCSP 응답). Windows 방화벽 로그(허용된 연결과 드롭된 패킷). 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로. SRUM 연결, 트래픽 및 푸시 알림. Apache, Nginx 및 Tomcat 액세스 로그와 그 Sigma 경보 |
+| `LateralMovement` | 사용자의 아웃바운드 원격 데스크톱, PuTTY 및 WinSCP 연결, 매핑된 드라이브 및 공유. AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect 로그. RDP 비트맵 캐시(원격 화면의 타일). 사용자 액세스 로깅(서버 역할의 클라이언트). 도메인 컨트롤러의 `ntds.dit`와 SYSVOL에서 가져온 그룹 정책. `ntds.dit`에서 가져온 Active Directory 계정, 컴퓨터, 그룹 |
 | `Persistence` | 부팅 구성(BCD), 레지스트리 자동 실행, 서비스, TaskCache, 예약된 작업 파일(`Windows\System32\Tasks` 및 `Windows\Tasks\*.job`) |
 | `ProcessExecution` | 애플리케이션 호환성, BAM 및 DAM, FeatureUsage 및 고정 항목, MuiCache, Prefetch, Prefetch 타임라인, SRUM 애플리케이션/CPU 활동, UserAssist, Windows 타임라인(`ActivitiesCache.db`) |
 | `Registry` | 복구된 레코드를 포함한 일반 하이브 키와 값 |
@@ -439,6 +449,9 @@ Jump Lists는 각각 접두사가 붙은 테이블 옆에 하나의 공유 로�
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PCA.csv`,
 `CryptnetUrlCache.csv`,
+`FirewallLogs.csv`,
+`WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
+`NTDS.csv`,
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-SecuritySettings.csv`,
@@ -456,6 +469,8 @@ Amcache나 Jump Lists의 하위 디렉터리는 없습니다. SRUM 테이블은 
 그룹 정책 테이블은 `LateralMovement`에 테이블마다 하나의 파일로 있으며(예: `GPO-GPOs.csv`,
 `GPO-Affected.csv`), `GPO-logs.txt`도 함께 있습니다.
 [그룹 정책 분석](gpo-analysis.md#in-auto-parse-and-super-timeline)을 참조하십시오.
+Active Directory 계정은 그룹 정책 테이블 옆의 `LateralMovement/NTDS.csv`에 있으며, `NTDS-logs.txt`도 함께 있습니다.
+[Active Directory 계정](../artifacts/ntds.md#automatic-parsing)을 참조하십시오.
 RDP 비트맵 캐시 레코드는 `LateralMovement/RdpCache.csv`에 있고, 각 캐시 파일의 콜라주는
 `LateralMovement/RdpCache/<user>/<cache file>/`에 있으며, `--extract-rdp-tiles`를 지정하면 모든 타일이
 그 옆에 저장됩니다. [RDP 비트맵 캐시](../artifacts/rdp-cache.md#automatic-parsing)를 참조하십시오.
@@ -608,8 +623,8 @@ Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
 Usage:
   juntei auto-parse -d <EVIDENCE> -o <OUTPUT> [OPTIONS]
 
-IIS Sigma:
-      --sigma               Scan IIS requests with the bundled webserver Sigma rules
+Web Server Sigma:
+      --sigma               Scan IIS, Apache, Nginx and Tomcat requests with the bundled webserver Sigma rules
       --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
 
 Input:

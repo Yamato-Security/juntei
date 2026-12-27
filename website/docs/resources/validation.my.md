@@ -148,6 +148,34 @@ database 11 ခုတွင် ထုတ်ပေးခဲ့သော entry 45,
 လွတ်လပ်သော decoding နှင့် ကိုက်ညီခဲ့ပါသည်။ Client row တိုင်းတွင် အရေအတွက်ရှိသော နေ့များသည် `InsertDate` ၏ UTC နေ့မှ
 `LastAccess` ၏ UTC နေ့အထိ ရှိခဲ့ပြီး ၎င်းတို့၏ ပေါင်းလဒ်သည် `TotalAccesses` နှင့် ညီခဲ့ပါသည်။
 
+## Active Directory အကောင့်များ { #active-directory-accounts }
+
+`parse-ese ntds` သည် `ntds.dit` ကို `gpo-analysis` နှင့် တူညီသော ESE reader နှင့် တူညီသော transaction log replay
+ဖြင့် ဖတ်ပါသည်။ Principal တိုင်း၏ export လုပ်သော column တိုင်း (`SourceFile` နှင့် `Problems` မှလွဲ၍ အားလုံး) ကို
+သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုနှင့် နှိုင်းယှဉ်ခဲ့ပါသည်- object များနှင့် ၎င်းတို့၏ attribute များအတွက် Fox-IT ၏
+dissect.database 1.1 ကိုလည်းကောင်း၊ `link_table` ၏ row များအတွက် dissect ၏ ESE reader ကိုလည်းကောင်း အသုံးပြုခဲ့ပြီး
+ထို row များကို impacket ၏ ESE reader (0.13.1) ကလည်း row တစ်ခုချင်းစီ တူညီစွာ ဖတ်ခဲ့ပါသည်။ နှိုင်းယှဉ်သည့် script
+သည် group membership metadata၊ ဖျက်ခြင်းများ၏ replication metadata၊ LargeInteger အချိန်များနှင့် account နှင့် group
+flag များကို Microsoft ၏ specification များအတိုင်း ကိုယ်တိုင် decode လုပ်ခဲ့ပါသည်။
+
+| Database | Principal | နှိုင်းယှဉ်ခဲ့သော value | ကွာခြားမှု |
+|---|---:|---:|---:|
+| DFIR Artifact Museum domain controller၊ မူလအတိုင်း (`--no-log-replay`) | 97 | 4,365 | 0 |
+| ထို database ပင်၊ log များကို replay လုပ်ပြီး (`ese-recover` ရေးသော မိတ္တူကို dissect က ဖတ်သည်) | 97 | 4,365 | 0 |
+| GOAD domain controller (dissect.database ၏ test များ) | 183 | 8,235 | 0 |
+| dissect.database ၏ `fve` နမူနာ | 93 | 4,185 | 0 |
+| dissect.database ၏ `large` နမူနာ | 41,346 | 1,860,570 | 0 |
+
+ESE reader နှစ်ခုသည် `link_table` ၏ row တိုင်း (row 84၊ 137၊ 90 နှင့် 29,063 ခု) တွင် ကိုက်ညီခဲ့ပါသည်။ GOAD
+database တွင် ဖယ်ရှားထားသော group membership တစ်ခု ရှိပါသည်- ၎င်း၏ value ၏ metadata က ဖယ်ရှားချိန်ကို ၎င်း၏
+`link_deltime` နှင့် တူညီသော စက္ကန့်အဖြစ် ဖော်ပြပါသည်။ မည်သည့် နမူနာတွင်မျှ constrained သို့မဟုတ် resource-based
+delegation၊ group managed service account၊ သက်တမ်းကုန်ရက် ပါသော account သို့မဟုတ် deactivate လုပ်ထားသော membership
+မပါသောကြောင့် unit test များက ၎င်းတို့ကို synthetic value များဖြင့် စစ်ဆေးပါသည်။ Test များသည် လျှို့ဝှက် attribute
+(password hash များ၊ supplemental credential များ၊ trust နှင့် LSA secret value များ၊ PEK) ၏ value တစ်ခုမျှ မည်သည့်
+output format ထဲသို့မျှ မရောက်ကြောင်းကိုလည်း စစ်ဆေးပါသည်။ AD LDS database ကို ဖော်ပြသော်လည်း မဖတ်ပါ။
+ဖြတ်တောက်ခံထားရသော မိတ္တူများနှင့် ပျက်စီးနေသော မိတ္တူများသည် ဖတ်နိုင်သမျှကို ထိန်းထားပါသည်။ အသေးစိတ်နှင့် checksum
+များသည် `test_files/ntds/README.md` တွင် ရှိပါသည်။
+
 ## ဝဘ် ဘရောက်ဇာများ { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) သည် Sootmark ၏ browser၊ sqlite နှင့်
@@ -360,6 +388,47 @@ field 280,413 ခုလုံး၌ ဖတ်ရှုမှု နှစ်ခ�
 က trigger array ၏ size ဟု ခေါ်သော field ကို Juntei သည် Windows ရေးသည့်အတိုင်းနှင့် plaso ဖတ်သည့်အတိုင်း trigger
 အရေအတွက်အဖြစ် ဖတ်ပါသည်။ ကိုက်ညီသော license ဖြင့် အခြား အများသုံး `.job` ဖိုင်များကို မတွေ့ရပါ (DFIR Artifact Museum
 တွင် task XML သာ ရှိပါသည်)။
+
+## Windows Firewall မှတ်တမ်းများ { #windows-firewall-logs }
+
+`parse-file firewall` သည် log တစ်ခုစီ၏ `#Fields` header အတိုင်း log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ နှိုင်းယှဉ်ရန်အတွက်
+Python ဖြင့် ရေးထားပြီး Juntei နှင့် code မျှဝေခြင်း မရှိသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုသည် စမ်းသပ် log 16 ခုရှိ
+record 530 ခုလုံး၏ field တိုင်းတွင် (field 11,660 ခု) CSV၊ JSON နှင့် JSONL output အားလုံး၌ တူညီသော value ကို
+တွေ့ရှိပြီး record တစ်ခုစီရှိ problem အရေအတွက်လည်း တူညီပါသည်။ log များမှာ Windows 11 version 26H2 က lab VM ပေါ်တွင်
+ရေးခဲ့သော log သုံးခု (`INFO-EVENTS-LOST` စာကြောင်းတစ်ကြောင်း ပါသော လက်ရှိ log နှင့်
+မတူညီသော rotation များမှ `pfirewall.log.old` ဖိုင် နှစ်ခု၊ ၎င်းတို့ထဲမှ တစ်ခုတွင် NUL padding ပါသည်၊ address တိုင်းကို အစားထိုးထားသည်)၊ 17-field layout ရှိ plaso ၏
+အများသုံး စမ်းသပ် log နှင့် Windows Vista မှ Windows 10 အထိ၏ layout၊ အခြား field အစီအစဉ်များနှင့် time format များ၊
+ထပ်နေသော နှင့် ပျောက်နေသော header များနှင့် ပျက်စီးနေသော စာကြောင်းများ ပါဝင်သော synthetic log များ ဖြစ်ပါသည်။
+plaso ၏ log သည် plaso ၏ စမ်းသပ်မှုများ မျှော်လင့်ထားသော entry 15 ခုကို ပေးပြီး ၎င်းတို့ထဲမှ တစ်ခုအတွက် စစ်ဆေးသော
+value ဆယ်ခုလုံးကိုလည်း ပေးပါသည်- အချိန်၊ address နှင့် port နှစ်ခုစလုံး၊ size၊ TCP flag များနှင့် sequence၊
+acknowledgment နှင့် window နံပါတ်များ။ Juntei ၏ စမ်းသပ်မှုများသည် Windows 11 log များ၏ record တိုင်းကို ၎င်း၏
+စာကြောင်းရှိ field များနှင့်လည်း နှိုင်းယှဉ်ပါသည်။
+
+## ဝဘ်ဆာဗာ access log များ { #web-server-access-logs }
+
+`parse-file web-access-logs` သည် Apache httpd ၏ mod_log_config၊ Nginx ၏ log module နှင့် Tomcat ၏ AccessLogValve
+တို့၏ စာတမ်းပြုစုထားသော format များကို လိုက်နာ၍ log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ စမ်းသပ် log များမှာ plaso ၏
+Apache စမ်းသပ် log၊ DFIR Artifact Museum မှ Nginx log တစ်ခု၊ Apache httpd 2.4.71၊ Nginx 1.30.6 နှင့် Apache
+Tomcat 10.1.63 တို့က စမ်းသပ်မှုများအတွက် (common နှင့် combined format များ၊ Apache ၏ `vhost_common`၊ Debian ၏
+`vhost_combined`၊ Nginx ၏ `main` နှင့် အပို field များပါသော format များဖြင့် log ဆယ်ခု) တူညီသော request 29 ခုကို
+ရေးခဲ့သော log များ
+(၎င်းတို့ထဲတွင် တိုက်ခိုက်မှုများနှင့် server တစ်ခုစီ ရေးသော escape များ ပါဝင်သည်) နှင့် ရှားပါးသော ပုံစံကွဲများ၊
+ပျက်စီးနေသော စာကြောင်းများ၊ rotate လုပ်ထားသော မိတ္တူများ၊ gzip မိတ္တူများနှင့် access log မဟုတ်သော ဖိုင်များ ပါသော
+synthetic ဖိုင်များ ဖြစ်ပါသည်။
+
+နှိုင်းယှဉ်ရန်အတွက် Python ဖြင့် ရေးထားသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခုသည် စာကြောင်းတစ်ကြောင်းစီကို
+စာတမ်းပြုစုထားသော format များမှ တည်ဆောက်ထားသော regular expression များဖြင့် ကိုက်ညီမှု စစ်ဆေးပြီး escape များကို
+server တစ်ခုစီ၏ source code မှ ယူထားသော ၎င်း၏ စည်းမျဉ်းများဖြင့် decode လုပ်ပါသည်။ access log 23 ခု၊ စာကြောင်း
+391 ကြောင်းတွင် ၎င်းသည် access log စာကြောင်း မဟုတ်သော တူညီသည့် စာကြောင်း 11 ကြောင်းကို တွေ့ရှိပြီး ကျန်စာကြောင်း
+380 ကြောင်း တစ်ကြောင်းစီတွင် တူညီသော value 18 ခုစီ (value 6,840 ခု) ကို တွေ့ရှိပါသည်။ CSV output တွင် JSONL နှင့်
+တူညီသော value များ ပါဝင်ပါသည် (cell 9,384 ခု)။ plaso ၏ Apache စမ်းသပ် log သည် plaso ၏ စမ်းသပ်မှုများ
+မျှော်လင့်ထားသော entry 14 ခုနှင့် value များကို ပေးပါသည်။ Juntei သည် plaso က warning ဖြင့် ကျော်သွားသော စာကြောင်း
+8 ကိုလည်း ထိန်းထားပြီး plaso က မပြောင်းဘဲ ထားသော `\"` ကို decode လုပ်ပါသည်။
+
+Sigma scan အတွက် ဖိုင်တိုင်း၏ request များကို တူညီသော field များပါသည့် IIS W3C log တစ်ခုထဲသို့ ရေးပြီး
+`parse-file iis --sigma` ဖြင့် scan လုပ်ခဲ့ပါသည်။ နှစ်မျိုးလုံးတွင် အကျုံးဝင်သော ပါဝင်ပြီးသား detection rule 20 ခုသည်
+တူညီသော request 362 ခုပေါ်တွင် တူညီသော alert 148 ခုကို ပေးခဲ့ပါသည်။ စမ်းသပ်ဖိုင်များ၏ byte များကို ကျပန်း
+ပြောင်းလဲ၊ ထည့်သွင်း သို့မဟုတ် ဖြတ်ထားသော မိတ္တူ 3,000 ခုတွင် Juntei သည် ဖိုင်တိုင်းကို ရပ်တန့်မသွားဘဲ ဖတ်ခဲ့ပါသည်။
 
 ## Registry မှ ဆင်းသက်လာသော artifact များ { #registry-derived-artifacts }
 

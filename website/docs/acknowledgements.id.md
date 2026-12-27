@@ -80,6 +80,9 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   plugin activitiescache milik **dissect.target** menjadi referensi untuk database Linimasa Windows, dengan
   Plaso dan dissect.database sebagai pembacaan independen; DFIR Artifact Museum menyediakan database uji
   publiknya.
+- **dissect.database** dari Fox-IT menjadi pembacaan independen atas akun Active Directory di
+  `ntds.dit`, dengan pembaca ESE **impacket** milik Fortra sebagai pembacaan kedua atas `link_table`.
+  Pengujian dissect.database menyediakan database domain controller lab GOAD dan AD LDS.
 - Alat `certlog` **dissect.database** dari Fox-IT dan database CA publik karya William Billaud dalam pengujiannya,
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) dari Microsoft, serta pembaca database CA
   milik **Velociraptor** dan **artemis** menjadi referensi untuk database otoritas sertifikasi AD CS;
@@ -94,11 +97,16 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 - Parser riwayat bash, zsh, dan fish milik **Plaso** beserta berkas ujinya menjadi referensi untuk riwayat
   shell, bersama kode sumber bash, zsh, fish, ksh93, CPython, libedit, dan Node.js yang menulis dan
   membacanya.
+- Parser Windows Firewall milik **Plaso** beserta log ujinya menjadi referensi untuk log Windows Firewall,
+  bersama dokumentasi Microsoft tentang field log tersebut; log uji milik plaso ada dalam pengujian Juntei.
 - Skema Task Scheduler milik Microsoft menjadi referensi untuk berkas tugas terjadwal; DFIR Artifact Museum
   menyediakan berkas tugas publik dari Windows 10 dan Windows Server 2022. Format berkas .JOB dalam
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   milik Microsoft menjadi referensi untuk berkas `.job` Task Scheduler 1.0, dengan parser `winjob` milik
   **Plaso** sebagai referensi kedua; berkas uji `wintask.job` milik Plaso ada dalam pengujian Juntei.
+- Dokumentasi dan kode sumber **Apache httpd**, **Nginx**, dan **Apache Tomcat** menjadi referensi untuk log akses
+  server web, dengan parser log akses Apache milik **Plaso** sebagai pembacaan independen; berkas uji
+  `apache_access.log` milik Plaso dan log Nginx dari DFIR Artifact Museum ada dalam pengujian Juntei.
 - **rifiuti2** dari Abel Cheung menjadi referensi untuk berkas `$I` Recycle Bin, bersama
   dokumentasi format tersebut dalam **dtformats** milik libyal.
 - **DLEAPP** milik Alexis Brignoni menyediakan log lab AnyDesk beserta hasil yang diharapkan serta encoding dan

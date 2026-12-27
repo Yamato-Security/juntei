@@ -1,5 +1,6 @@
 | [`gpo-analysis`](../artifacts/group-policy-ad.md) | 3 | `groupPolicyContainer`, `gPLink`, `msWMI-Som` |
 | [`parse-ese certlog`](../artifacts/certlog.md) | 2 | `Requests + Certificates + RequestAttributes + CertificateExtensions`, `CRLs` |
+| [`parse-ese ntds`](../artifacts/ntds.md) | 1 | `datatable principals + link_table memberships` |
 | [`parse-ese srum`](../artifacts/srum.md) | 14 | `AppResourceUseInfo`, `AppTimelineProvider`, `EnergyEstimation`, `EnergyUsage`, `NetworkBytes`, `NetworkConnections`, `NetworkUsages`, `ProcessorTime`, `PushNotifications`, `SizeInBytes`, `SruDbIdMapTable`, `TaggedEnergy`, `TotalUsed`, `vfuprov` |
 | [`parse-ese ual`](../artifacts/ual.md) | 7 | `CLIENTS`, `ROLE_ACCESS`, `DNS`, `VIRTUALMACHINES`, `SYSTEM_IDENTITY`, `CHAINED_DATABASES`, `ROLE_IDS` |
 | [`parse-ese webcache`](../artifacts/webcache.md) | 5 | `WebCache History`, `WebCache Downloads`, `WebCache Cookies`, `WebCache Entries`, `WebCache Containers` |
@@ -8,6 +9,7 @@
 | [`parse-file defender-history`](../artifacts/defender-history.md) | 1 | `DetectionHistory` |
 | [`parse-file defender-logs`](../artifacts/defender-logs.md) | 2 | `MPLog-*.log`, `MPDetection-*.log` |
 | [`parse-file defender-quarantine`](../artifacts/defender-quarantine.md) | 3 | `Quarantine\Entries`, `Quarantine\Resources`, `Quarantine\ResourceData` |
+| [`parse-file firewall`](../artifacts/firewall.md) | 1 | `pfirewall.log` |
 | [`parse-file group-policy`](../artifacts/group-policy.md#files) | 8 | `GPT.ini`, `Registry.pol`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, `GPO.cmt`, `comment.cmtx`, `Preferences\*.xml` |
 | [`parse-file iis`](../commands/execution.md#parse-file-iis) | 2 | `IIS W3C`, `HTTPERR` |
 | [`parse-file jump-lists`](../artifacts/jump-lists.md) | 2 | `*.automaticDestinations-ms`, `*.customDestinations-ms` |
@@ -22,6 +24,7 @@
 | [`parse-file remote-access`](../artifacts/remote-access-logs.md) | 11 | `AnyDesk connection_trace.txt`, `AnyDesk file_transfer_trace.txt`, `AnyDesk *.trace`, `TeamViewer Connections_incoming.txt`, `TeamViewer Connections.txt`, `TeamViewer*_Logfile.log`, `Splashtop SPLog.txt`, `Splashtop FTCLog.txt`, `RustDesk`, `Atera log.txt`, `ScreenConnect user.config` |
 | [`parse-file scheduled-tasks`](../artifacts/scheduled-tasks.md) | 2 | `Task Scheduler 2.0 XML`, `Task Scheduler 1.0 (*.job)` |
 | [`parse-file shell-history`](../artifacts/shell-history.md) | 6 | `.bash_history`, `.sh_history`, `.zsh_history / .zhistory`, `fish_history`, `.python_history`, `.node_repl_history` |
+| [`parse-file web-access-logs`](../artifacts/web-access-logs.md) | 3 | `Apache httpd access log`, `Nginx access log`, `Tomcat AccessLogValve log` |
 | [`parse-ntfs boot`](../artifacts/boot.md) | 1 | `$Boot` |
 | [`parse-ntfs i30`](../artifacts/i30.md) | 1 | `$I30` |
 | [`parse-ntfs logfile`](../artifacts/logfile.md) | 1 | `$LogFile` |
