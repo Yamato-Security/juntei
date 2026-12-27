@@ -984,6 +984,76 @@ fn missing_and_damaged_wal_files_are_reported_and_the_file_is_still_read() {
 }
 
 #[test]
+fn an_unrelated_table_named_notification_is_not_windows_evidence() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = unpack("synthetic/minimal", temp.path());
+    // Keep the SQLite layout intact while removing the Windows column names.
+    let mut bytes = std::fs::read(&db).unwrap();
+    for (old, new) in [
+        ("HandlerId", "SessionId"),
+        ("Order", "Count"),
+        ("Payload", "Message"),
+    ] {
+        let start = bytes
+            .windows(old.len())
+            .position(|w| w == old.as_bytes())
+            .unwrap();
+        bytes[start..start + old.len()].copy_from_slice(new.as_bytes());
+    }
+    std::fs::write(&db, bytes).unwrap();
+    let r = run(&[
+        "parse-sqlite",
+        "notifications",
+        "-f",
+        arg(&db),
+        "-t",
+        "jsonl",
+        "-K",
+        "-q",
+    ]);
+    assert_ne!(r.code, 0, "{}", r.all());
+    assert!(r.stdout.is_empty(), "{}", r.all());
+    assert!(
+        r.all()
+            .contains("Not read as a Windows notification database"),
+        "{}",
+        r.all()
+    );
+}
+
+#[test]
+fn a_reused_handler_number_does_not_attribute_a_pending_toast_to_the_live_app() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = unpack("synthetic/rollback", temp.path());
+    // Page 2 has one handler with a one-byte payload length and rowid. Give the
+    // committed handler the same ID as the different app in the uncommitted WAL.
+    let mut bytes = std::fs::read(&db).unwrap();
+    let page = &mut bytes[4096..8192];
+    let cell = u16::from_be_bytes([page[8], page[9]]) as usize;
+    assert_eq!(&page[cell..cell + 2], &[97, 1]);
+    page[cell + 1] = 2;
+    std::fs::write(&db, bytes).unwrap();
+    let r = run(&[
+        "parse-sqlite",
+        "notifications",
+        "-f",
+        arg(&db),
+        "-t",
+        "jsonl",
+        "-K",
+        "-q",
+    ]);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let rows = jsonl(&r.stdout);
+    assert!(rows.iter().any(|r| r["Status"] == "Live"
+        && r["HandlerID"] == 2
+        && r["AppID"] == "Sample.Desktop.App"));
+    let pending = notification(&rows, "Uncommitted", "pending");
+    assert_eq!(pending["HandlerID"], 2);
+    assert!(pending["AppID"].is_null(), "{pending}");
+}
+
+#[test]
 fn speculative_wal_rows_are_marked_and_kept_out_of_the_timeline() {
     let temp = tempfile::tempdir().unwrap();
     let db = unpack("synthetic/rollback", &temp.path().join("source"));

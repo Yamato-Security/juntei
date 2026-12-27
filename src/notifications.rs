@@ -525,18 +525,20 @@ impl Stats {
             self.apps.insert(app.clone());
         }
         if let Json::String(arrival) = get("ArrivalTime") {
-            // RFC 3339 UTC with a fixed format: text order is time order
+            // FILETIMEs are always UTC, but the fraction is optional. Comparing
+            // the trailing Z would put a whole second after its fractions.
+            let time = arrival.trim_end_matches('Z');
             if self
                 .first
                 .as_deref()
-                .is_none_or(|first| arrival.as_str() < first)
+                .is_none_or(|first| time < first.trim_end_matches('Z'))
             {
                 self.first = Some(arrival.clone());
             }
             if self
                 .last
                 .as_deref()
-                .is_none_or(|last| arrival.as_str() > last)
+                .is_none_or(|last| time > last.trim_end_matches('Z'))
             {
                 self.last = Some(arrival.clone());
             }
@@ -615,6 +617,25 @@ fn parse(
             why.push_str(&notes);
         }
         return Err(Skip::NotNotifications(why));
+    }
+    // Many applications have a Notification table. Recognize either Windows
+    // table independently so a missing table or an older schema is still usable.
+    let notifications = db.table(Kind::Notification.table()).is_some_and(|table| {
+        let columns = Columns::new(table);
+        columns.has("Id")
+            && columns.has("HandlerId")
+            && ["Type", "Payload", "ArrivalTime"]
+                .iter()
+                .any(|name| columns.has(name))
+    });
+    let handlers = db.table(Kind::Handler.table()).is_some_and(|table| {
+        let columns = Columns::new(table);
+        columns.has("RecordId") && columns.has("PrimaryId")
+    });
+    if !notifications && !handlers {
+        return Err(Skip::NotNotifications(
+            "the table columns do not match a Windows notification database".into(),
+        ));
     }
     *stats.versions.entry(db.header.user_version).or_default() += 1;
     for kind in [Kind::Notification, Kind::Handler] {
@@ -1116,9 +1137,14 @@ fn payload_text(value: &Value, problems: &mut Vec<String>) -> Option<String> {
         Value::Text(text) => Some(text.clone()),
         Value::Blob(bytes) if bytes.is_empty() => None,
         Value::Blob(bytes) => {
-            if let Some(utf16) = bytes.strip_prefix(&[0xff, 0xfe]) {
+            if let [0xff, 0xfe, utf16 @ ..] | [0xfe, 0xff, utf16 @ ..] = bytes.as_slice() {
                 let (pairs, extra) = utf16.as_chunks::<2>();
-                let units = pairs.iter().copied().map(u16::from_le_bytes);
+                let decode = if bytes[0] == 0xff {
+                    u16::from_le_bytes
+                } else {
+                    u16::from_be_bytes
+                };
+                let units = pairs.iter().copied().map(decode);
                 if extra.is_empty()
                     && let Ok(text) = char::decode_utf16(units).collect::<Result<String, _>>()
                 {
@@ -1506,6 +1532,10 @@ fn build(
     let handler_id = get("HandlerId").as_integer();
     let joined = |set: &mut dyn FnMut(&'static str, Json), problems: &mut Vec<String>| {
         set("HandlerID", typed(get("HandlerId")));
+        // The same number can belong to a different app in the committed database.
+        if state.uncertain() {
+            return;
+        }
         match handler_id.and_then(|id| joins.handlers.get(&id)) {
             Some(handler) => {
                 set("AppID", handler.app.clone());
@@ -1538,9 +1568,14 @@ fn build(
             joined(&mut set, &mut problems);
             let payload = payload_text(get("Payload"), &mut problems);
             // Raw notifications carry the app's own data, which is kept as stored only
-            if let Some(xml) = payload.as_deref().filter(|p| {
-                !notification_type.eq_ignore_ascii_case("raw") && p.trim_start().starts_with('<')
-            }) {
+            if let Some(xml) = payload
+                .as_deref()
+                .map(|p| p.trim_start_matches('\u{feff}'))
+                .filter(|p| {
+                    !notification_type.eq_ignore_ascii_case("raw")
+                        && p.trim_start().starts_with('<')
+                })
+            {
                 let content = content(xml, &mut problems);
                 if let Some(root) = &content.root
                     && ["toast", "tile", "badge"]
@@ -2265,6 +2300,55 @@ mod tests {
     }
 
     #[test]
+    fn arrival_range_keeps_subsecond_precision_next_to_a_whole_second() {
+        let mut stats = Stats::default();
+        let first = "2024-01-01T00:00:00Z";
+        let last = "2024-01-01T00:00:00.001000100Z";
+        for time in [
+            last,
+            first,
+            "2024-01-01T00:00:00.001Z",
+            "2024-01-01T00:00:00.000000100Z",
+        ] {
+            stats.record(&Record {
+                kind: Kind::Notification,
+                state: RowState::Live,
+                columns: vec![("ArrivalTime".to_string(), json!(time))],
+            });
+        }
+        assert_eq!(stats.first.as_deref(), Some(first));
+        assert_eq!(stats.last.as_deref(), Some(last));
+    }
+
+    #[test]
+    fn text_payload_keeps_the_bom_without_losing_the_toast() {
+        let source = Source {
+            path: PathBuf::from("wpndatabase.db"),
+            shown: "wpndatabase.db".into(),
+            user: None,
+            user_source: None,
+        };
+        let columns = Columns {
+            names: vec!["Payload".into(), "Type".into()],
+            types: vec!["TEXT".into(), "TEXT".into()],
+            by_name: HashMap::from([("payload".into(), 0), ("type".into(), 1)]),
+        };
+        let xml = "\u{feff}<toast><visual><binding><text>通知</text></binding></visual></toast>";
+        let values = [Value::Text(xml.into()), Value::Text("toast".into())];
+        let record = build(
+            &source,
+            Kind::Notification,
+            &columns,
+            &values,
+            &Joins::default(),
+            None,
+        );
+        let row: Map<_, _> = record.columns.into_iter().collect();
+        assert_eq!(row["Payload"], xml);
+        assert_eq!(row["Title"], "通知");
+    }
+
+    #[test]
     fn payloads_are_utf8_or_utf16_text_and_other_bytes_stay_hexadecimal() {
         let mut problems = Vec::new();
         assert_eq!(
@@ -2278,6 +2362,18 @@ mod tests {
         assert_eq!(
             payload_text(&Value::Blob(utf16), &mut problems).as_deref(),
             Some("<a/>")
+        );
+        let utf16be: Vec<u8> = [0xfe, 0xff]
+            .into_iter()
+            .chain(
+                "<text>通知</text>"
+                    .encode_utf16()
+                    .flat_map(u16::to_be_bytes),
+            )
+            .collect();
+        assert_eq!(
+            payload_text(&Value::Blob(utf16be), &mut problems).as_deref(),
+            Some("<text>通知</text>")
         );
         assert!(problems.is_empty());
         assert_eq!(
