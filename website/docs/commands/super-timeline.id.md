@@ -126,7 +126,7 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | Database SQLite browser | Kunjungan, kunjungan terakhir yang dipulihkan, awal/akhir unduhan, waktu cookie dan penggunaan/penghapusan formulir. Akhir unduhan tidak membuktikan sukses/eksekusi; kedaluwarsa cookie adalah konfigurasi. Status pemulihan, keyakinan dan asal disimpan. |
 | Internet Explorer / Edge lama WebCache | Akses, pembuatan/modifikasi, kedaluwarsa, sinkronisasi, unduhan, cookie dan pemeliharaan kontainer. Administrasi cache tidak otomatis membuktikan kunjungan pengguna. |
 | Outlook PST, OST, MSG dan OFT | Pengiriman/penerimaan, pembuatan/modifikasi folder/item/lampiran, jadwal kalender/tugas/pengingat dan properti waktu bertipe eksplisit. Jadwal tidak membuktikan rapat, pengingat atau eksekusi; penerimaan tidak membuktikan pembacaan. |
-| Pencatatan Akses Pengguna (UAL) | Metadata akses pertama/terakhir, penyisipan/pembuatan basis data, waktu boot sistem operasi yang pertama/terakhir dilihat dan disimpan. Peran, akun, alamat sumber, dan penghitung harian tetap sesuai konteks. Tanggal/penghitungan harian tidak ditemukan saat masuk tengah malam; identitas tanpa batas waktu dan baris DNS tetap berada dalam hasil parsing asli. |
+| Pencatatan Akses Pengguna (UAL) | Metadata akses pertama/terakhir, penyisipan/pembuatan basis data, waktu boot sistem operasi yang pertama/terakhir dilihat dan disimpan. Peran, akun, alamat sumber, dan penghitung harian tetap sesuai konteks. Tanggal/penghitungan harian tidak ditemukan saat masuk tengah malam; baris identitas dan DNS tanpa waktu tetap berada dalam hasil parsing asli. |
 | Analisis Kebijakan Grup | Pembuatan dan perubahan GPO dan filter WMI serta perubahan terakhir setiap atribut GPO, link, dan filter WMI dari metadata replikasi (beserta versinya dan domain controller-nya). Penyuntingan preferensi dan pemrosesan Kebijakan Grup merupakan peristiwa dari berkas Kebijakan Grup dan status Kebijakan Grup di registri. Waktu perubahan tidak menunjukkan siapa yang melakukan perubahan; waktu berkas SYSVOL diserahkan kepada `$MFT`. |
 | Amcache | Waktu tulis kunci inventaris, volume induk, pemasangan dan metadata tautan PE. Kehadiran inventaris atau LinkDate tidak membuktikan eksekusi. |
 | ShimCache | Modifikasi berkas, pembaruan cache dan penulisan kunci bukan otomatis waktu eksekusi. |
@@ -179,7 +179,7 @@ Tiga kategori dikecualikan secara default:
 
 ## Keluaran dan lewati catatan { #output-and-skipped-records }
 
-Perintah ini menulis **hanya garis waktu** yang dipilih dengan `-o`, dalam format yang dipilih dengan `-t` (`csv` secara default, atau `jsonl`). Itu tidak membuat file pendamping tanpa batas waktu, diagnostik atau ringkasan, atau gulungan diagnostik per rekaman. File pendamping yang ada dari proses sebelumnya tidak tersentuh.
+Perintah ini menulis **hanya garis waktu** yang dipilih dengan `-o`, dalam format yang dipilih dengan `-t` (`csv` secara default, atau `jsonl`). Itu tidak membuat file pendamping untuk rekaman tanpa waktu, diagnostik atau ringkasan, atau gulungan diagnostik per rekaman. File pendamping yang ada dari proses sebelumnya tidak tersentuh.
 
 Secara bawaan, keluaran menggunakan format ringkas dan kompresi gzip. `-o SuperTimeline.csv` menghasilkan `SuperTimeline.csv.gz`. Untuk berkas tanpa kompresi, gunakan `--no-compression` dengan nama tanpa akhiran `.gz`. `--full` mempertahankan pesan asli, detail, dan baris terpisah untuk nama pendek MFT. Kedua opsi dapat digunakan secara terpisah.
 
@@ -187,11 +187,11 @@ Nama pendek MFT hanya digabungkan jika pasangannya unik di kedua arah dan waktu 
 
 Jika rujukan sumber nama pendek berbeda dari nama panjangnya, periksa `ShortNameInputRecord`, `ShortNameLocation`, atau `ShortNameSourceField` di `Details`.
 
-Ringkasan terminal melaporkan jumlah peristiwa garis waktu dan catatan tanpa batas waktu. Stempel waktu tidak valid bukan nol dan jumlah zona waktu yang belum terselesaikan ditampilkan secara terpisah. Dengan `--sort`, ia juga melaporkan jumlah duplikat terkonsolidasi. Selain itu, ringkasan melaporkan berapa banyak waktu nama pendek yang disimpan pada nama panjang dan, dengan `--merge-times`, berapa banyak peristiwa yang digabung ke baris peristiwa lain. Simpan hasil penguraian asli untuk rekaman yang tidak menghasilkan peristiwa garis waktu dan untuk konteks artefak lengkap.
+Ringkasan terminal melaporkan jumlah peristiwa garis waktu dan rekaman tanpa waktu. Stempel waktu tidak valid bukan nol dan jumlah zona waktu yang belum terselesaikan ditampilkan secara terpisah. Dengan `--sort`, ia juga melaporkan jumlah duplikat terkonsolidasi. Selain itu, ringkasan melaporkan berapa banyak waktu nama pendek yang disimpan pada nama panjang dan, dengan `--merge-times`, berapa banyak peristiwa yang digabung ke baris peristiwa lain. Simpan hasil penguraian asli untuk rekaman yang tidak menghasilkan peristiwa garis waktu dan untuk konteks artefak lengkap.
 
 Tanggal valid yang menunggu asumsi zona waktu yang dibenarkan dihitung sebagai zona waktu yang belum terselesaikan, bukan stempel waktu yang tidak valid. Tidak ada stempel waktu yang ditemukan, dan catatan tanpa waktu yang dapat dipetakan tidak dimasukkan ke dalam garis waktu sebagai peristiwa zaman sintetis.
 
-Catatan dengan waktu valid di luar rentang yang diminta dihitung sebagai difilter, bukan tanpa batas waktu. Ekspor yang berhasil berarti input parsing yang dipilih berhasil diproses; ini tidak berarti setiap artefak dikumpulkan, setiap bidang memiliki stempel waktu, atau setiap serangan dapat dideteksi.
+Catatan dengan waktu valid di luar rentang yang diminta dihitung sebagai difilter, bukan tanpa waktu. Ekspor yang berhasil berarti input parsing yang dipilih berhasil diproses; ini tidak berarti setiap artefak dikumpulkan, setiap bidang memiliki stempel waktu, atau setiap serangan dapat dideteksi.
 
 CSV bisa meratakan profil sistem, mount point pengguna USB dan shell item; JSON/JSONL asli lebih kaya. Data yang hilang dari CSV tidak bisa dipulihkan. Artefak tak didukung atau masukan rusak menghasilkan kesalahan, bukan sukses parsial.
 
@@ -225,6 +225,6 @@ Input Juntei saat ini menggunakan label yang disingkat seperti `Comp`, `Filename
 
 JSON/JSONL asli membawa nama tabel. Dalam CSV mandiri, browser, WebCache dan Outlook memakai skema kolom, sehingga nama CSV atau akhiran sumber tidak mengubah interpretasi. UAL memakai bidang waktu dikenal; penghitung dan teks mirip tanggal tidak ditebak.
 
-Properti Outlook hanya diproyeksikan jika jenisnya waktu atau banyak waktu. Tanggal dalam string tetap string. Pesan tertanam mempertahankan ID/induk; ekstraksi tidak mengganti waktu lampiran tersimpan. Baris tanpa waktu tetap terlacak dalam hasil asli dan laporan pendamping.
+Properti Outlook hanya diproyeksikan jika jenisnya waktu atau banyak waktu. Tanggal dalam string tetap string. Pesan tertanam mempertahankan ID/induk; ekstraksi tidak mengganti waktu lampiran tersimpan. Baris berkas, penerima, kontak, atau properti tanpa waktu tetap ada dalam hasil asli, dan ringkasan terminal menghitungnya sebagai rekaman tanpa waktu.
 
 Skema CSV/JSONL tetap sama; artefak baru tidak menambah ratusan kolom CSV. Konteks khusus ada di `Details`.

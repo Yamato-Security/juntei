@@ -1,23 +1,23 @@
-# 自動コレクション解析 { #automatic-collection-parsing }
+# 収集データの自動解析 { #automatic-collection-parsing }
 
-`auto-parse` は、複数のコンピューター Windows トリアージ コレクションを構造化分析ディレクトリに変換する最も簡単な方法です。証拠のルートと新しい出力ディレクトリを指定します。収集されたシステムを検出し、そのコンピュータ名を識別し、互換性のあるすべての Juntei パーサーを並行して実行します。
+`auto-parse` は、複数のコンピューターから収集した Windows のトリアージ データを、分析しやすく整理されたディレクトリに変換する最も手軽な方法です。証拠のルートと新しい出力ディレクトリを指定すると、収集されたシステムを検出してそれぞれのコンピューター名を特定し、対応するすべての Juntei パーサーを並列に実行します。
 
 ```bash
 juntei auto-parse -d <EVIDENCE> -o <OUTPUT>
 ```
 
-デフォルトの出力は CSV です。 CSV の結果を維持しながら、`jq` または SIEM インポート用の JSONL タイムラインを追加します。
+既定の出力は CSV です。CSV の結果はそのままに、`jq` での処理や SIEM への取り込みに使う JSONL タイムラインを追加するには、次のようにします。
 
 ```bash
 juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 ```
 
-!!! warning "出力ツリーと証拠ツリーを分離しておきます。"
-    Juntei は、`<EVIDENCE>` 内にある出力ディレクトリ、または `<EVIDENCE>` を含む出力ディレクトリを拒否します。これにより、生成されたデータが証拠として再発見されるのを防ぎ、`--clobber` がソース コレクション内のファイルにアクセスするのを防ぎます。
+!!! warning "出力先と証拠のディレクトリ ツリーは分けてください"
+    Juntei は、`<EVIDENCE>` 内にある出力ディレクトリや、`<EVIDENCE>` を含む出力ディレクトリを受け付けません。これにより、生成したデータが証拠として再び検出されることを防ぎ、`--clobber` が元の収集データ内のファイルに触れることも防ぎます。
 
 ## VHDX ディスクイメージ { #vhdx-disk-images }
 
-VHDX、E01、Ex01 内の NTFS で Windows Overlay Filter（WOF）による圧縮データがローカルにある場合、Juntei はチャンク単位で展開します（XPRESS4K、XPRESS8K、XPRESS16K、LZX）。展開後の内容を調べ、アプリ実行エイリアスとディレクトリのジャンクションはスキップします。読み取れないファイルは `ImageErrors` に記録します。 OneDrive でダウンロード済みのファイルと OneDrive のフォルダーは、他のファイルやフォルダーと同じように読み取ります。シンボリックリンクとオンライン専用のファイルにはローカルのデータがないため、空のプレースホルダーになり、パーサーが読み取る場合にのみ `ImageErrors` に記録します。
+VHDX、E01、Ex01 内の NTFS で Windows Overlay Filter（WOF）による圧縮データがローカルにある場合、Juntei はチャンク単位で展開します（XPRESS4K、XPRESS8K、XPRESS16K、LZX）。展開後の内容を調べ、アプリ実行エイリアスとディレクトリのジャンクションはスキップします。読み取れないファイルは `ImageErrors` に記録します。OneDrive でダウンロード済みのファイルと OneDrive のフォルダーは、他のファイルやフォルダーと同じように読み取ります。シンボリックリンクとオンライン専用のファイルにはローカルのデータがないため、空のプレースホルダーになり、パーサーが読み取る場合にのみ `ImageErrors` に記録します。
 
 `--vhdx` を指定すると、`auto-parse` は [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) を使用して
 **Linux、macOS、Windows** で VHDX をネイティブに読み取ります。OS へのマウント、FUSE ドライバー、管理者権限は不要です。
@@ -29,9 +29,9 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
-既定の `--image-layout auto` は、ルートに `Windows` があり収集コンテナの目印がないボリュームをディスクとして扱います。論理収集データ、特にルート直下に展開したものには `--image-layout collection` を指定してください。収集時に書き出されたインデックスだけを読み取ります。ディスク自体のインデックスを解析するには `--image-layout disk` を指定します。ソースパスの末尾は `:$INDEX_ALLOCATION:$I30` です。
+`--image-layout auto` では、ルートに `Windows` があり収集データの目印がないボリュームをディスクとみなして、ディレクトリ インデックスを復元します。論理収集データ、特にボリュームのルート直下に展開したものには `--image-layout collection` を指定してください。この場合は収集時に書き出されたインデックスだけを読み取ります。ディスク自体のインデックスを明示的に復元するには `--image-layout disk` を指定します。ディスク自体のインデックスから得たソースは、末尾が `:$INDEX_ALLOCATION:$I30` になります。
 
-各パーサーはファイルパスを必要とするため、リーダーが公開する NTFS ボリュームから、パーサーが読み取るファイル（レジストリハイブとそのトランザクションログ、NTFS メタデータファイル、データベース、Prefetch、ショートカット、Jump List、Outlook ファイル、PSReadLine 履歴ファイル、ごみ箱のインデックス ファイル、RDP ビットマップキャッシュ、リモートアクセスツールのログ、Defender の検出履歴ファイル、Defender の検疫フォルダー）を専用の一時作業領域にコピーしてから通常の解析を行います。ESE データベースの隣にあるトランザクションログとチェックポイント ファイルはデータベースと一緒にコピーされるため、ダーティなデータベースはログを再生したうえで読み取られます ([ESE ログの再生](ese-recover.md) を参照してください)。
+各パーサーはファイルパスを必要とするため、リーダーが公開する NTFS ボリュームから、パーサーが読み取るファイル（レジストリハイブとそのトランザクションログ、NTFS メタデータファイル、データベース、Prefetch、ショートカット、Jump List、Outlook ファイル、PSReadLine 履歴ファイル、ごみ箱のインデックス ファイル、RDP ビットマップキャッシュ、リモートアクセスツールのログ、Defender の検出履歴ファイル、Defender の隔離フォルダー）を専用の一時作業領域にコピーしてから通常の解析を行います。ESE データベースの隣にあるトランザクションログとチェックポイント ファイルはデータベースと一緒にコピーされるため、ダーティなデータベースはログを再生したうえで読み取られます ([ESE ログの再生](ese-recover.md) を参照してください)。
 それ以外のファイルは、元の更新時刻を持つ空のプレースホルダーになるため、ディレクトリとパスはディスク上と同じに見えます。
 persistence-hunter は、永続化エントリが参照する実行ファイルなど、必要になったプレースホルダーの内容だけをイメージから読み取ります。
 **出力結果に加えて、コピーするファイルを保存する一時ディスク容量が必要です。**
@@ -41,7 +41,7 @@ LNK と Jump List のソース作成・更新・アクセス時刻、および P
 一時ディレクトリは、パーサーエラーが報告された場合を含めて正常な終了処理で削除されますが、強制終了時には残る場合があります。
 元のイメージは読み取り専用で開き、未反映の VHDX ログもメモリ上でのみ適用します。
 
-ホスト名の検出、ホスト別の出力、CSV/JSON/JSONL、`-j` は通常の証拠ディレクトリと同じ解析処理を使用します。
+コンピューターの検出、ホスト別の出力、CSV/JSON/JSONL、`-j` は通常の証拠ディレクトリと同じ解析処理を使用します。
 `manifest.json` の `Image` は元のイメージを、`EvidenceRoot` はイメージ内の相対パスを示します。
 読み取れないイメージ、ボリューム、ファイル、安全に表現できないファイル名は、`ImageErrors` と
 `manifest.csv` の失敗行に記録します。読み取れる証拠の解析は継続し、不完全な入力があれば終了コードは 1 になります。
@@ -51,7 +51,7 @@ LNK と Jump List のソース作成・更新・アクセス時刻、および P
 他のプログラムにファイルシステムを公開する [`mount` コマンド](mount.md) は、引き続き Linux の FUSE を必要とします。
 `auto-parse --vhdx` はこのコマンドを使用しません。
 
-ステージングは既定で出力先のファイルシステム上の専用ディレクトリを使用します。 `--temp-dir` で別ディスク上の既存のディレクトリを指定できます。元のメタデータは出力側に別途保持するため、ステージング先が満杯でも、読み取れたファイルの解析を続行できます。コピーと結果の両方に必要な空き容量を確保してください。出力先自体が満杯の場合は結果を保存できません。Ctrl+C はパーサープロセスを停止し、専用作業領域を削除して終了コード 130 を返します。SIGKILL や電源断ではコピーが残る場合があります。イメージ検索では読み取れないサブディレクトリをスキップしますが、入力ルートが読めない場合はエラーです。
+ステージングは既定で出力先のファイルシステム上の専用ディレクトリを使用します。`--temp-dir` で別ディスク上の既存のディレクトリを指定できます。元のメタデータは出力側に別途保持するため、ステージング先が満杯でも、読み取れたファイルの解析を続行できます。コピーと結果の両方に必要な空き容量を確保してください。出力先自体が満杯の場合は結果を保存できません。Ctrl+C はパーサープロセスを停止し、専用作業領域を削除して終了コード 130 を返します。SIGKILL や電源断ではコピーが残る場合があります。イメージ検索では読み取れないサブディレクトリをスキップしますが、入力ルートが読めない場合はエラーです。
 
 ステージング先は出力ディレクトリの外に指定してください。Linux と macOS では、SIGTERM と SIGHUP でもパーサープロセスを停止し、作業領域を削除します。
 
@@ -85,9 +85,9 @@ juntei auto-parse --e01 -d disk.E01 --map-drive D=Volume-3 -o parsed
 
 ## 出力タイムゾーン { #output-time-zone }
 
-解析されたタイムスタンプは、アナリスト コンピュータのローカル タイム ゾーンに関係なく、デフォルトで UTC になります。 UTC は、`2026-10-20T08:46:38.2001668Z` 形式の Windows イベント ログを使用します。ISO 8601 日付/時刻、日付と時刻の間の `T`、および UTC の `Z`。使用可能な小数桁は保持されます。`manifest.json` の `GeneratedUTC` もこの形式を使用します。コンソールの `Start time` と `End time` は、出力タイム ゾーンに関係なく、アナリスト コンピュータのローカル時刻 (例: `2026-11-04 09:15:02`) です。
+解析したタイムスタンプは、分析用コンピューターのローカル タイムゾーンにかかわらず、既定で UTC で出力されます。UTC の時刻は、Windows イベント ログと同じ `2026-10-20T08:46:38.2001668Z` の形式です。ISO 8601 の日付と時刻の間に `T` を置き、末尾に UTC を表す `Z` を付けます。元の値にある小数部の桁はそのまま保持されます。`manifest.json` の `GeneratedUTC` もこの形式です。コンソールに表示される `Start time` と `End time` は、出力タイムゾーンにかかわらず、分析用コンピューターのローカル時刻 (`2026-11-04 09:15:02` など) です。
 
-`-Z, --timezone` で固定ディスプレイ オフセットを選択します。
+表示に使う固定オフセットは `-Z, --timezone` で指定します。
 
 ```bash
 juntei auto-parse -d evidence/ -o parsed-jst/ --timezone "+09:00"
@@ -95,54 +95,54 @@ juntei auto-parse -d evidence/ -o parsed-offset/ -Z "-01:00"
 juntei auto-parse -d evidence/ -o parsed-half-hour/ -Z "+02:30"
 ```
 
-オフセットは、符号付きの 2 桁の `HH:MM` 値 (時間 `00–23`、分 `00–59`) です。 `JST` などの名前、`+9` などの短縮値、および無効な範囲では、構文例でエラーが発生します。オプションを省略するか、UTC には `--timezone "+00:00"` を使用します。固定オフセットには夏時間ルールは適用されません。
+オフセットは、符号付きの 2 桁の `HH:MM` 形式で指定します (時は `00–23`、分は `00–59`)。`JST` などの名前、`+9` のような省略形、範囲外の値はエラーになり、正しい書式の例が表示されます。UTC で出力するには、オプションを省略するか `--timezone "+00:00"` を指定します。固定オフセットでは夏時間は考慮されません。
 
-このオプションは、アーティファクトごとの CSV、JSON、および JSONL の結果と、追加の `-j` JSONL エクスポートの解析されたタイムスタンプに適用されます。たとえば、`2026-10-20T08:46:38.2001668Z` は `2026-10-20T17:46:38.2001668+09:00` になります。どちらも同じ瞬間を表しています。
+このオプションは、アーティファクトごとの CSV、JSON、JSONL の結果と、追加の `-j` JSONL エクスポートに含まれる解析済みのタイムスタンプに適用されます。たとえば、`2026-10-20T08:46:38.2001668Z` は `2026-10-20T17:46:38.2001668+09:00` になります。どちらも同じ時点を表します。
 
-フィールド名は、`UTC` で終わる既存の名前を含め、安定したままになります。変換された値には、選択されたオフセットが明示的に伝えられます。両方のマニフェストの `OutputTimeZone` は要求された表示オフセットを記録しますが、`GeneratedUTC` は UTC 実行メタデータのままです。パーサーごとのログには、パーサーのネイティブ UTC 概要が保持されます。
+フィールド名は、`UTC` で終わる既存の名前も含めて変わりません。変換後の値には、選択したオフセットが明示されます。両方のマニフェストの `OutputTimeZone` には指定した表示オフセットが記録され、`GeneratedUTC` は引き続き UTC の実行メタデータです。パーサーごとのログには、各パーサーが本来出力する UTC の概要がそのまま残ります。
 
-生の FILETIME/エポック番号、レジストリ値ディクショナリ、ソース タイムゾーン構成、テキスト メタデータ、日付のみの値、および既知のオフセットのないローカル クロック値が保存されます。 Juntei は、不明な現地時間に `Z` を追加しません。 FAT から派生したシェル項目クロック (ShellBags/OpenSaveMRU および LNK/ジャンプ リスト `TargetItems` の `Item*UTC`) には記録されたオフセットがありません。従来の UTC ラベルまたはレンダリングされた `Z` サフィックスは UTC であることを証明しないため、オフセット オプションによりそれらが保持されます。フリーテキストの概要を含む CSV 列には、記録されたテキストが保持されます。 JSON/JSONL は、ネストされた解析されたタイムスタンプを構造化フィールドとして保存します。
+FILETIME やエポックの生の数値、レジストリ値の辞書、元のシステムのタイムゾーン設定、テキストのメタデータ、日付だけの値、オフセットが不明なローカル時刻は、そのまま残します。Juntei は、オフセットが不明なローカル時刻に `Z` を付けません。FAT 由来のシェル アイテムの時刻 (ShellBags/OpenSaveMRU と LNK/Jump List の `TargetItems` にある `Item*UTC`) には、オフセットが記録されていません。従来の UTC というラベルや表示上の `Z` は UTC であることを示すものではないため、オフセット オプションを指定してもこれらは変換しません。自由記述の概要を含む CSV 列は、記録されたテキストのまま残ります。JSON/JSONL では、ネストされた解析済みのタイムスタンプを構造化されたフィールドとして保持します。
 
-UTC は、既存のパーサー出力を直接使用します。明示的なゼロ以外のオフセットにより、各パーサー ワーカー内にストリーミング フォーマット パスが追加されます。証拠を変更せずに表示値を変更します。
+UTC の場合は、パーサーの出力をそのまま使います。0 以外のオフセットを明示すると、各パーサー ワーカー内で書式を変換するストリーミング処理が 1 回加わります。変わるのは表示上の値だけで、証拠は変更されません。
 
-オフセットによってタイムスタンプが `0000–9999` 年を超えて移動する場合、その値は元の明示的なオフセットを維持します。小数点以下の桁が 9 桁を超える値も、四捨五入されずに変更されません。 Juntei は、パーサーの `*-logs.txt` ファイルに警告を記録し、他のタイムスタンプを変換します。不正な形式の CSV/JSON または出力エラーでもタスクは失敗し、影響を受ける元の結果ファイルは変更されないままになります。
+オフセットを適用するとタイムスタンプが `0000–9999` 年の範囲外になる場合、その値は元の明示的なオフセットのまま残ります。小数部が 9 桁を超える値も、丸めずにそのまま残ります。このとき Juntei はパーサーの `*-logs.txt` ファイルに警告を記録し、ほかのタイムスタンプは変換します。CSV/JSON の形式が不正な場合や出力エラーが発生した場合は、引き続きタスクが失敗し、対象の元の結果ファイルは変更されません。
 
-## それが発見するもの { #what-it-discovers }
+## 検出されるもの { #what-it-discovers }
 
-Juntei は、`System32`、`Prefetch`、または `AppCompat` ディレクトリを含む `Windows` という名前のディレクトリを大文字と小文字を区別せずに再帰的に検索します。後者の 2 つを認識すると、Prefetch または Amcache のみを含むターゲット コレクションもサポートされます。これには、`AppData\Roaming\Microsoft\Windows` などのユーザー プロファイル ディレクトリは除外されます。 `C:\Windows.old\Windows` などのネストされたレガシー インストールは、重複コンピューターになるのではなく、外側の収集されたボリュームに割り当てられます。デフォルトの最大深さは 10 です。これは、次のような一般的な Velociraptor パスをカバーします。
+Juntei は、`System32`、`Prefetch`、`AppCompat` のいずれかのディレクトリを含む `Windows` という名前のディレクトリを、大文字と小文字を区別せずに再帰的に検索します。後の 2 つも目印にしているため、Prefetch や Amcache だけを対象に収集したデータにも対応します。この条件により、`AppData\Roaming\Microsoft\Windows` のようなユーザー プロファイル内のディレクトリは除外されます。`C:\Windows.old\Windows` のように入れ子になった古いインストールは、別のコンピューターとして重複させず、外側の収集ボリュームに割り当てます。最大深さの既定値は 10 で、次のような一般的な Velociraptor のパスに対応できます。
 
 ```text
 <EVIDENCE>/<collection>/uploads/auto/C%3A/Windows
 ```
 
-コレクションがより深くネストされている場合にのみ、制限を変更します。
+収集データがこれより深い階層にある場合にだけ、上限を変更してください。
 
 ```bash
 juntei auto-parse -d evidence -o parsed --max-depth 15
 ```
 
-検出されたシステムごとに、コンピューター名が次の順序で選択されます。
+検出した各システムのコンピューター名は、次の優先順位で決まります。
 
-1. 最も近い祖先 `client_info.json` 内の `hostname` (その値はマニフェスト内で `FQDN` として保持されます)。
+1. 最も近い上位ディレクトリにある `client_info.json` の `hostname` (この値はマニフェストの `FQDN` にも残ります)。
 2. 収集された `SYSTEM` レジストリ ハイブ内の `ComputerName`。
-3. 最も近い有用なコレクション ディレクトリ名。ドライブと Velociraptor `uploads/auto` スキャフォールディングがスキップされ、`_F.…` などのサフィックスが削除されます。
+3. 名前として使える最も近い収集ディレクトリの名前。ドライブや Velociraptor の `uploads/auto` などの中間の階層は飛ばし、`_F.…` のような接尾辞は取り除きます。
 
-名前はディレクトリ名として安全に使用できるようになります。重複する名前には、出力ディレクトリと `Comp` 値の両方に数値接尾辞が付けられるため、JSON 内で個別のシステムを区別できるようになります。マニフェストでは、別の `Hostname` フィールドで検出されたホスト名を正確に保持します。
+名前は、ディレクトリ名として安全に使える形に変換します。名前が重複した場合は、出力ディレクトリと `Comp` の値の両方に番号の接尾辞を付けるため、JSON でも別々のシステムを区別できます。マニフェストには、検出したとおりのホスト名が別の `Hostname` フィールドに記録されます。
 
-システムをリストした後、`auto-parse` は `Parser tasks` のすぐ上に `Timezone:` の 1 行を出力します。選択された出力タイムゾーンが表示されます。デフォルトでは `UTC`、`--timezone "+09:00"` が使用されている場合は `UTC+09:00` などの値が表示されます。ラベルは緑色で、値には他の概要値と同様に、端末のデフォルトのテキスト色が使用されます。 `-K, --no-color` はラインをプレーンに保ちます。収集されたシステムのタイムゾーン構成は、[システム情報](../artifacts/system-info.md)の結果で確認できます。
+システムの一覧を表示した後、`auto-parse` は `Parser tasks` のすぐ上に `Timezone:` の行を 1 行表示します。この行には選択した出力タイムゾーンが表示され、既定では `UTC`、`--timezone "+09:00"` を指定した場合は `UTC+09:00` のようになります。ラベルは緑色で、値はほかの概要の値と同じく端末の既定の文字色で表示されます。`-K, --no-color` を指定すると、この行も色なしで表示されます。収集したシステム自体のタイムゾーン設定は、[システム情報](../artifacts/system-info.md)の結果で確認できます。
 
 ## 実行されるパーサー { #parsers-it-runs }
 
 [**59 分類、計 264 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
-1 つのパーサーが失敗しても、他のパーサーは停止しません。 `auto-parse` は、検出されたすべてのコンピューターに対してこれらのジョブを実行します。ジョブは、手動解析と同じソース グループ化されたコマンド (`parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum`、`parse-file prefetch` など) を使用します。
+1 つのパーサーが失敗しても、ほかのパーサーは止まりません。`auto-parse` は、検出したすべてのコンピューターに対して次のジョブを実行します。各ジョブでは、手動で解析するときと同じ、ソースの種類ごとにまとめられたコマンド (`parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum`、`parse-file prefetch` など) を使います。
 
 - Amcache
 - [グループポリシーのファイル](../artifacts/group-policy.md#files) (`parse-file group-policy`)
 - [レジストリに残るグループポリシーの状態](../artifacts/group-policy.md#registry) (`parse-registry group-policy`)
 - `$MFT`
-- `$LogFile` NTFS やり直し/元に戻すレコード
-- Prefetch レコードと別の Prefetch 実行タイムライン
+- `$LogFile` の NTFS redo/undo レコード
+- Prefetch のレコードと、別ファイルの Prefetch 実行タイムライン
 - USN ジャーナル
 - `$I30` ディレクトリ インデックス
 - `$Boot` ブート セクターと `$Secure:$SDS` セキュリティ記述子
@@ -161,10 +161,10 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - RDP ビットマップキャッシュ: ユーザーが見たリモート画面のタイルと、キャッシュ ファイルごとのコラージュ画像
 - AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ: 接続、セッション要求、リモート ID とアドレス、認証、ファイル転送、コマンド、セッションの終了
 - ShimCache
-- Persistence Hunter (許可/ブロック プロファイルを使用した 131 クロスソース永続性チェック)
+- Persistence Hunter (複数のソースにまたがる 131 の永続化チェック。許可/ブロック プロファイル付き)
 - Defender の検出履歴: 隔離されなかった脅威を含む、すべての検出とその状態、ユーザー、プロセス、リソース
 - Defender 隔離メタデータ
-- 「開いて名前を付けて保存」ダイアログの履歴
+- 「開く」と「名前を付けて保存」ダイアログの履歴
 - 回復可能な削除されたデータを含む、すべてのレジストリ キーと値
 - サービス、RecentDocs、TaskCache、SAM アカウント、レジストリの自動起動の場所、UserAssist、BAM、インストールされたプログラム、MuiCache、ShellBags、および USB デバイス
 - システム情報: 名前、Windows バージョン、タイムゾーン、最終シャットダウン、プロファイル、SID
@@ -178,21 +178,21 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - [IIS W3C ログと HTTPERR ログ](execution.md#parse-file-iis)
 - [Defender の保護ログ](../artifacts/defender-logs.md)
 - [アプリケーションの互換性](../artifacts/appcompat.md)、[FeatureUsage、RecentApps およびタスクバー ピン](../artifacts/featureusage.md)、[アプリケーション履歴](../artifacts/app-history.md)
-- [最近使用したリスト](../artifacts/mru.md)、[Microsoft オフィス](../artifacts/office.md)、[セキュリティ設定](../artifacts/security-settings.md)
+- [最近使用したリスト](../artifacts/mru.md)、[Microsoft Office](../artifacts/office.md)、[セキュリティ設定](../artifacts/security-settings.md)
 
-Persistence Hunter は、部分的な許可一致を含むすべての重大度 (`--min-severity info`) を保持します。 `LOW` は調査すべき分類です。署名メタデータが欠落していると、悪意のあるコマンドに対しても署名メタデータが生成される可能性があります。自動インベントリは、手動コマンドのデフォルトの中しきい値を使用して、これらのエントリを破棄しません。
+Persistence Hunter の結果は、許可プロファイルに部分的に一致したものも含め、すべての重大度 (`--min-severity info`) を残します。`LOW` は調査が必要な分類です。署名のメタデータがないと、悪意のあるコマンドでもこの分類になることがあります。自動解析では、手動コマンドの既定のしきい値 (medium) でこれらのエントリを除外することはありません。
 
-ハンターは、各自動パーサー プロセス内で 1 人のワーカーを使用します。これにより、`auto-parse -T <N>` のプロセス バジェットがすべての子内の CPU サイズの別のプールで増加することがなくなります。スタンドアロン `persistence-hunter -T <N>` は、ハンター自身のワーカー スレッドを制御します。
+自動解析の各パーサー プロセス内では、Persistence Hunter はワーカーを 1 つだけ使います。これにより、子プロセスごとに CPU 数分のワーカー プールが作られて、`auto-parse -T <N>` で指定したプロセス数がさらに何倍にもなることを防ぎます。単独で実行する `persistence-hunter -T <N>` では、Persistence Hunter 自身のワーカー スレッド数を指定します。
 
 CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含まれます。レジストリの出力には、生データと `REG_QWORD` 値の FILETIME としての解釈が含まれます。SRUM の JSON・JSONL 出力には、値の状態を示すメタデータが含まれます。Defender のファイルや `$MFT` のレジデントストリームは、**自動では抽出されません**。
 
-`--mft-slack` を指定すると、`$MFT` の出力には FILE レコードのスラックに残ったファイル名も、[`parse-ntfs mft -x`](../artifacts/mft.md) と同じ形で含まれます。CSV では `FromSlack` が付いた行、JSON・JSONL では `SlackFileNames` です。`--code-page` は LNK ファイル、ジャンプ リスト、ShellBags、OpenSaveMRU に適用されます。
+`--mft-slack` を指定すると、`$MFT` の出力には FILE レコードのスラックに残ったファイル名も、[`parse-ntfs mft -x`](../artifacts/mft.md) と同じ形で含まれます。CSV では `FromSlack` が付いた行、JSON・JSONL では `SlackFileNames` です。`--code-page` は LNK ファイル、Jump Lists、ShellBags、OpenSaveMRU に適用されます。
 
 収集されなかったアーティファクトは通常の `skipped` タスクであり、失敗ではありません。
 
 ## 出力レイアウト { #output-layout }
 
-結果はコンピュータおよび調査のカテゴリ別に整理されます。カテゴリ ディレクトリでは、`Accounts` や `FileAndFolderOpening` など、PascalCase を使用します。 Amcache テーブルと Jump Lists テーブルは、ファイル名プレフィックスが付いたカテゴリに直接配置されます。コンピュータのディレクトリ名は、検出されたスペルを保持します。既存の出力ディレクトリは移行されません。古い名前から切り替える場合は、新しい出力ディレクトリを選択してください。各パーサーは、アーティファクトが収集されなかった場合も含め、その結果の横に `<artifact>-logs.txt` ファイルを書き込みます。各アーティファクトには異なる列があるため、CSV は個別のテーブルを保持します。
+結果はコンピューターごと、調査カテゴリごとに整理されます。カテゴリのディレクトリ名は、`Accounts` や `FileAndFolderOpening` のような PascalCase です。Amcache と Jump Lists のテーブルは、ファイル名に接頭辞を付けてカテゴリの直下に置かれます。コンピューターのディレクトリ名は、検出したときの表記のままです。既存の出力ディレクトリは新しい形式に移行されないため、以前の命名から切り替えるときは新しい出力ディレクトリを指定してください。各パーサーは、アーティファクトが収集されていなかった場合も含め、結果の隣に `<artifact>-logs.txt` ファイルを書き込みます。アーティファクトごとに列が異なるため、CSV ではテーブルを分けて出力します。
 
 ```text
 <OUTPUT>/
@@ -367,67 +367,65 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 | カテゴリ | アーティファクト |
 |---|---|
 | `Accounts` | SAM ローカル アカウント、LSA シークレットの名前と時刻 |
-| `Applications` | アプリケーション履歴 (サードパーティツールのトレース) |
+| `Applications` | アプリケーション履歴 (サードパーティ製ツールの痕跡) |
 | `Applications` | インストールされているプログラム |
 | `BrowserActivity` | Web ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴 (復元された削除済みエントリを含む)、Internet Explorer と従来の Edge の WebCache |
 | `Communication` | Outlook の PST、OST、MSG、OFT ファイル: フォルダー、アイテム、受信者、添付ファイル、連絡先、予定表アイテム、タスク |
 | `ExternalDevices` | USB デバイスとボリューム |
-| `FileAndFolderOpening` | Jump Lists、LNK ショートカット、Microsoft Office、MRU リスト、開くダイアログと名前を付けて保存ダイアログ、RecentDocs、ShellBags |
+| `FileAndFolderOpening` | Jump Lists、LNK ショートカット、Microsoft Office、MRU リスト、「開く」と「名前を付けて保存」ダイアログ、RecentDocs、ShellBags |
 | `FileExistence` | Amcache、ごみ箱、ShimCache、Windows Search のインデックス |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN ジャーナル |
-| `NetworkActivity` | CryptoAPI の URL キャッシュ (`certutil -urlcache` のダウンロード、CRL、OCSP 応答)。ネットワーク プロファイル、インターフェイス、共有、ポート プロキシ、およびルート。 SRUM 接続、トラフィック、プッシュ通知 |
-| `LateralMovement` | ユーザーの送信リモート デスクトップ、PuTTY および WinSCP 接続、マップされたドライブと共有。AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ。RDP ビットマップキャッシュ (リモート画面のタイル)。ユーザーアクセスログ (サーバーの役割のクライアント)。ドメイン コントローラーの `ntds.dit` と SYSVOL から得たグループ ポリシー |
+| `NetworkActivity` | CryptoAPI の URL キャッシュ (`certutil -urlcache` のダウンロード、CRL、OCSP 応答)。ネットワーク プロファイル、インターフェイス、共有、ポート プロキシ、およびルート。SRUM の接続、通信量、プッシュ通知 |
+| `LateralMovement` | ユーザーがリモート デスクトップ、PuTTY、WinSCP で外部に接続した記録、マップされたドライブと共有。AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ。RDP ビットマップキャッシュ (リモート画面のタイル)。ユーザーアクセスログ (サーバーの役割のクライアント)。ドメイン コントローラーの `ntds.dit` と SYSVOL から得たグループ ポリシー |
 | `Persistence` | ブート構成 (BCD)、レジストリ自動起動、サービス、TaskCache、スケジュールされたタスクのファイル (`Windows\System32\Tasks` と `Windows\Tasks\*.job`) |
 | `ProcessExecution` | アプリケーションの互換性、BAM および DAM、FeatureUsage とピン、MuiCache、Prefetch、Prefetch タイムライン、SRUM アプリケーション/CPU アクティビティ、UserAssist、Windows タイムライン (`ActivitiesCache.db`) |
-| `Registry` | 一般的なハイブキーと値 (回復されたレコードを含む) |
-| `SecurityProducts` | Defender の検出履歴。Defender 隔離メタデータとオプションの抽出コンテンツ。セキュリティ設定 (Defender、UAC、資格情報の保護、RDP、ファイアウォール、ログ) |
+| `Registry` | ハイブ全般のキーと値 (復元したレコードを含む) |
+| `SecurityProducts` | Defender の検出履歴。Defender の隔離メタデータと、指定した場合に抽出した内容。セキュリティ設定 (Defender、UAC、資格情報の保護、RDP、ファイアウォール、ログ) |
 | `ShellHistory` | PowerShell PSReadLine のコマンド履歴。ファイル更新時刻はメタデータであり、コマンド実行時刻はありません。Unix シェル (Git Bash と WSL) と、Python と Node.js のプロンプトの履歴 |
-| `SystemInformation` | 名前、Windows バージョン、タイムゾーン、最終シャットダウン、プロファイル、SID、監査ポリシー。 SRUM エネルギー/容量、ID マップ、および不明なプロバイダー |
+| `SystemInformation` | 名前、Windows バージョン、タイムゾーン、最終シャットダウン、プロファイル、SID、監査ポリシー。SRUM のエネルギー/容量、ID マップ、未知のプロバイダー |
 
-カテゴリは調査を整理するのに役立ちます。それらは特定の活動の証拠ではありません。たとえば、Amcache および ShimCache エントリだけでは実行は確立されません。 SRUM はリソースの使用状況を記録します。実行中のプログラムについて結論を出す前に、アーティファクト ガイドを参照してください。
+カテゴリは調査を整理するためのもので、特定の行為の証拠ではありません。たとえば、Amcache や ShimCache のエントリだけでは実行を立証できません。SRUM が記録するのはリソースの使用状況です。プログラムが実行されたと結論づける前に、各アーティファクトのガイドを参照してください。
 
-CSV、JSON、および JSONL は同じカテゴリを使用します。パーサー ジョブごとに 1 つの `<artifact>-logs.txt` ファイルには、その正確なコマンドとメッセージが含まれます。たとえば、`HOST1/FileSystem/MFT-logs.txt` や `HOST1/ProcessExecution/Prefetch-logs.txt` などです。 JSON と JSONL は同じログ ファイル名を使用します。 Amcache と Jump Lists にはそれぞれ、プレフィックス付きテーブルの横に 1 つの共有ログがあります。 SRUM プロバイダー テーブルは、共有 `SystemInformation/SRUM-logs.txt` ファイルを使用して、`NetworkActivity`、`ProcessExecution`、および `SystemInformation` に直接配置されます。 `logs/` サブディレクトリは作成されません。
+CSV、JSON、JSONL のいずれでも同じカテゴリを使います。パーサー ジョブごとに 1 つ作られる `<artifact>-logs.txt` ファイルには、実行したコマンドそのものとメッセージが記録されます。たとえば、`HOST1/FileSystem/MFT-logs.txt` や `HOST1/ProcessExecution/Prefetch-logs.txt` です。JSON と JSONL でもログのファイル名は同じです。Amcache と Jump Lists は、接頭辞付きのテーブルの隣に、それぞれ共有のログを 1 つ置きます。SRUM のプロバイダー テーブルは `NetworkActivity`、`ProcessExecution`、`SystemInformation` の直下に置かれ、ログは共有の `SystemInformation/SRUM-logs.txt` ファイルに記録されます。`logs/` サブディレクトリは作成されません。
 
-デフォルトの CSV ファイル名は、`Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、`I30.csv`、`MFT.csv`、`UsnJournal.csv`、 `Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、`CryptnetUrlCache.csv`、`ShellHistory.csv`、`ScheduledTasks.csv`、`Registry-SecuritySettings.csv`、`PrefetchTimeline.csv`、 `Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、 `Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv`、および `ActivitiesCache.csv`。レジストリ派生テーブルでは、`Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv`、`Registry-SystemInfo.csv` など、`Registry-` プレフィックスが使用されます。一般的なハイブのキーと値は `Registry-Dump.csv` にあります。 Amcache テーブルは、`FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv`、および `Registry-Amcache-Summary.csv` です。 Jump Lists は `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` と `JumpLists-CustomDestinations.csv` を使用します。 Amcache または Jump Lists サブディレクトリはありません。 SRUM テーブルは、そのカテゴリの直下で `SRUM-` ファイル名を使用します (例: `NetworkActivity/SRUM-NetworkConnections.csv`)。ユーザーアクセスログのテーブルは `LateralMovement` にあり、`UAL-Clients.csv` や `UAL-SystemIdentity.csv` のようにテーブルごとに 1 つのファイルとなり、`UAL-logs.txt` も作成されます。[ユーザーアクセスログ (UAL)](../artifacts/ual.md#automatic-parsing) を参照してください。グループ ポリシーのテーブルは `LateralMovement` にあり、`GPO-GPOs.csv` や `GPO-Affected.csv` のようにテーブルごとに 1 つのファイルとなり、`GPO-logs.txt` も作成されます。[グループ ポリシー分析](gpo-analysis.md#in-auto-parse-and-super-timeline) を参照してください。RDP ビットマップキャッシュのレコードは `LateralMovement/RdpCache.csv` にあり、各キャッシュ ファイルのコラージュは `LateralMovement/RdpCache/<user>/<cache file>/` にあります。`--extract-rdp-tiles` を指定した場合は、すべてのタイルがその横に保存されます。[RDP ビットマップキャッシュ](../artifacts/rdp-cache.md#automatic-parsing) を参照してください。Web ブラウザのテーブルは `BrowserActivity` にあり、`Browser-History.csv`、`Browser-Downloads.csv`、`Browser-Cookies.csv`、`Browser-FormHistory.csv` と `Browser-logs.txt` が作成されます。[Web ブラウザ](../artifacts/browser.md#automatic-parsing) を参照してください。Internet Explorer と従来の Edge の WebCache のテーブルも同じ場所にあり、`WebCache-History.csv`、`WebCache-Downloads.csv`、`WebCache-Cookies.csv`、`WebCache-Entries.csv`、`WebCache-Containers.csv` と `WebCache-logs.txt` が作成されます。[Internet Explorer と従来の Edge](../artifacts/webcache.md#automatic-parsing) を参照してください。 Outlook のテーブルは `Communication` にあり、`Outlook-Files.csv`、`Outlook-Folders.csv`、`Outlook-Items.csv`、`Outlook-Recipients.csv`、`Outlook-Attachments.csv`、`Outlook-Contacts.csv`、`Outlook-Calendar.csv`、`Outlook-Tasks.csv` と `Outlook-logs.txt` が作成されます。[Outlook](../artifacts/outlook.md#automatic-parsing) を参照してください。 [完全な SRUM 配置テーブル](../artifacts/srum.md#categorized-auto-parse-output) を参照してください。
+既定の CSV ファイル名は、`Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、`I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、`PCA.csv`、`CryptnetUrlCache.csv`、`ShellHistory.csv`、`ScheduledTasks.csv`、`Registry-SecuritySettings.csv`、`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv`、`ActivitiesCache.csv` です。レジストリから得たテーブルには、`Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv`、`Registry-SystemInfo.csv` のように `Registry-` 接頭辞が付きます。ハイブ全般のキーと値は `Registry-Dump.csv` にあります。Amcache のテーブルは `FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv`、`Registry-Amcache-Summary.csv` です。Jump Lists は `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` と `JumpLists-CustomDestinations.csv` を使います。Amcache や Jump Lists のサブディレクトリはありません。SRUM のテーブルは、`SRUM-` で始まるファイル名でカテゴリの直下に置かれます (例: `NetworkActivity/SRUM-NetworkConnections.csv`)。ユーザーアクセスログのテーブルは `LateralMovement` にあり、`UAL-Clients.csv` や `UAL-SystemIdentity.csv` のようにテーブルごとに 1 つのファイルとなり、`UAL-logs.txt` も作成されます。[ユーザーアクセスログ (UAL)](../artifacts/ual.md#automatic-parsing) を参照してください。グループ ポリシーのテーブルは `LateralMovement` にあり、`GPO-GPOs.csv` や `GPO-Affected.csv` のようにテーブルごとに 1 つのファイルとなり、`GPO-logs.txt` も作成されます。[グループ ポリシー分析](gpo-analysis.md#in-auto-parse-and-super-timeline) を参照してください。RDP ビットマップキャッシュのレコードは `LateralMovement/RdpCache.csv` にあり、各キャッシュ ファイルのコラージュは `LateralMovement/RdpCache/<user>/<cache file>/` にあります。`--extract-rdp-tiles` を指定した場合は、すべてのタイルがその横に保存されます。[RDP ビットマップキャッシュ](../artifacts/rdp-cache.md#automatic-parsing) を参照してください。Web ブラウザのテーブルは `BrowserActivity` にあり、`Browser-History.csv`、`Browser-Downloads.csv`、`Browser-Cookies.csv`、`Browser-FormHistory.csv` と `Browser-logs.txt` が作成されます。[Web ブラウザ](../artifacts/browser.md#automatic-parsing) を参照してください。Internet Explorer と従来の Edge の WebCache のテーブルも同じ場所にあり、`WebCache-History.csv`、`WebCache-Downloads.csv`、`WebCache-Cookies.csv`、`WebCache-Entries.csv`、`WebCache-Containers.csv` と `WebCache-logs.txt` が作成されます。[Internet Explorer と従来の Edge](../artifacts/webcache.md#automatic-parsing) を参照してください。 Outlook のテーブルは `Communication` にあり、`Outlook-Files.csv`、`Outlook-Folders.csv`、`Outlook-Items.csv`、`Outlook-Recipients.csv`、`Outlook-Attachments.csv`、`Outlook-Contacts.csv`、`Outlook-Calendar.csv`、`Outlook-Tasks.csv` と `Outlook-logs.txt` が作成されます。[Outlook](../artifacts/outlook.md#automatic-parsing) を参照してください。SRUM の各テーブルの配置先は、[SRUM の配置先の一覧](../artifacts/srum.md#categorized-auto-parse-output)を参照してください。
 
-Windows 11 22H2 以降のプログラム互換性アシスタントのログは、ProcessExecution フォルダーの `PCA.csv` に出力されます。
-
-ログは、`Registry-SAM-logs.txt`、`PrefetchTimeline-logs.txt`、`Registry-UserAssist-logs.txt` などの大文字のアーティファクト名と一致します。 JSON/JSONL ファイルは同じステムを使用します (例: `MFT.jsonl`)。レコードの `Artifact` 識別子は、クエリの場合は `mft` です。マルチテーブル出力では、テーブルの横に `Registry-Amcache-logs.txt` または `JumpLists-logs.txt` が表示されます。共有 SRUM ログは `SystemInformation` にあります。
+ログのファイル名は、`Registry-SAM-logs.txt`、`PrefetchTimeline-logs.txt`、`Registry-UserAssist-logs.txt` のように、大文字で始まるアーティファクト名に合わせています。JSON/JSONL ファイルも、拡張子を除いて同じ名前を使います (例: `MFT.jsonl`)。クエリで使うレコードの `Artifact` 識別子は `mft` です。複数のテーブルを出力するものでは、テーブルの隣に `Registry-Amcache-logs.txt` または `JumpLists-logs.txt` があります。共有の SRUM ログは `SystemInformation` にあります。
 
 
-`manifest.json` は、検出された元の `Hostname`、一意の出力/レコード `Comp` ID、ホスト名の来歴、証拠パス、アーティファクト `Category`、コマンド ライン、期間、終了コード、結果パス、ログ パス、要求された JSONL タイムラインとエクスポート エラー、Defender の抽出が要求されたかどうか、各タスクが成功したか、スキップされたか、失敗したかを記録します。ダーティな ESE データベースを読み取ったタスクは、それらを `EseLogReplay` に列挙し、再生したトランザクションログ、または再生しなかった理由を示します。
+`manifest.json` には、検出した元の `Hostname`、出力とレコードで使う一意の `Comp` 識別子、ホスト名の取得元、証拠のパス、アーティファクトの `Category`、コマンドライン、所要時間、終了コード、結果のパス、ログのパス、指定した JSONL タイムラインとそのエクスポート エラー、Defender の抽出を指定したかどうか、各タスクが成功・スキップ・失敗のどれだったかが記録されます。ダーティな ESE データベースを読み取ったタスクは、それらを `EseLogReplay` に列挙し、再生したトランザクションログ、または再生しなかった理由を示します。
 
-自動解析では絶対パスが書き込まれないため、証拠、結果、または Juntei が分析システム上のどこにあるかを示さずに結果を共有できます。
+auto-parse は絶対パスを一切書き込まないため、分析システム上で証拠、結果、Juntei がどこにあるかを明かさずに結果を共有できます。
 
-- 証拠のパスは証拠のディレクトリに対する相対パスです。ターミナルは各コンピュータを証拠 (`HOST1: ./HOST1_F`) 内のディレクトリとともにリストし、パーサーは証拠ディレクトリ内で実行され、そのようなパスが与えられます。結果のソース パス列 (`SourceFile`、`SourcePath`、…)、ログ、マニフェストの `EvidenceRoot` および `WindowsDirectories` は、証拠 (`./HOST1_F/C/Windows/Prefetch/CMD.EXE-6D6290C5.pf`) 内の各ファイルの場所を示します。
-- マニフェストとログの結果パス (`Output`、`OutputFiles`、`Log`、`JSON-Timeline`、`Command` の出力パス) と Defender の `ExtractedFile` は出力ディレクトリに対する相対パスです。 (その横のタイムラインは `./HOST1/ProcessExecution/Prefetch.csv`、`../siem.jsonl`)。 `Command` はプログラム名 (`juntei`) で始まります。その証拠パスは証拠ディレクトリに対する相対パスであり、その出力パスは出力ディレクトリに対する相対パスです。
-- `EvidenceDirectory` と `OutputDirectory` は 2 つのディレクトリの名前です。 `ManifestVersion` 2 は、出力ディレクトリからの結果パスを記録するマニフェストをマークします。以前のマニフェストには `ManifestVersion` がなく、`-o` に与えられたものとして記録されます。 `-C` を再実行すると、両方が読み取られます。
-- ターミナルには、相対パスの場合は指定された出力パスまたはタイムライン パスが表示され、絶対パス (`../results/`) の場合は現在のディレクトリからのパスが表示されます。
+- 証拠のパスは、証拠ディレクトリからの相対パスです。ターミナルには各コンピューターが証拠内のディレクトリとともに表示され (`HOST1: ./HOST1_F`)、パーサーは証拠ディレクトリで実行されて、このような相対パスを受け取ります。結果のソース パス列 (`SourceFile`、`SourcePath`、…)、ログ、マニフェストの `EvidenceRoot` と `WindowsDirectories` は、各ファイルが証拠内のどこにあるかを示します (`./HOST1_F/C/Windows/Prefetch/CMD.EXE-6D6290C5.pf`)。
+- マニフェストとログに記録される結果のパス (`Output`、`OutputFiles`、`Log`、`JSON-Timeline`、`Command` 内の出力パス) と Defender の `ExtractedFile` は、出力ディレクトリからの相対パスです (`./HOST1/ProcessExecution/Prefetch.csv`、出力ディレクトリと同じ階層に置いたタイムラインなら `../siem.jsonl`)。`Command` はプログラム名 (`juntei`) で始まり、その中の証拠のパスは証拠ディレクトリからの、出力パスは出力ディレクトリからの相対パスです。
+- `EvidenceDirectory` と `OutputDirectory` は、それぞれのディレクトリの名前です。`ManifestVersion` 2 は、結果のパスを出力ディレクトリからの相対パスで記録したマニフェストであることを示します。それより前のマニフェストには `ManifestVersion` がなく、結果のパスは `-o` に指定したとおりに記録されています。`-C` で再実行すると、どちらの形式も読み取れます。
+- ターミナルには、出力パスやタイムラインのパスが相対パスで指定された場合はそのまま表示され、絶対パスで指定された場合は現在のディレクトリからの相対パスで表示されます (`../results/`)。
 
-並列プロセスの数の後に、端末には、見つかった Windows システムのファイルの合計サイズ (`Total filesize: 26.1 MiB`) が表示されます。
+ターミナルには、並列プロセス数の次に、検出した Windows システムのファイルの合計サイズが表示されます (`Total filesize: 26.1 MiB`)。
 
-進行状況メッセージには、アクティブなコンピューターとアーティファクトに続いて、おおよその入力サイズ (`HOST1 / prefetch (~2.0 MiB)` など) が表示されます。ファイルのグループは、それらを組み合わせたサイズを使用します。各 MFT、LogFile、または USN ジャーナル タスクには、個別の入力サイズが表示されます。推定には補助トランザクション ログとエンリッチメント ファイルは含まれておらず、解析された出力のサイズは予測されません。
+進行状況のメッセージには、処理中のコンピューターとアーティファクトに続いて、おおよその入力サイズが表示されます (例: `HOST1 / prefetch (~2.0 MiB)`)。複数のファイルをまとめて処理するタスクでは合計サイズを、MFT、LogFile、USN ジャーナルの各タスクではそれぞれの入力サイズを表示します。この推定値には補助的なトランザクション ログや情報付加用のファイルは含まれず、解析後の出力サイズを予測するものでもありません。
 
-`manifest.csv` は、スプレッドシート対応テーブルと同じタスク インデックスを提供し、パーサー タスクごとに 1 行が含まれます。これには、`Comp`、オリジナル `Hostname`、`FQDN`、`HostnameSource`、`EvidenceRoot`、`Artifact`、`Category`、`OutputType`、`Purpose`、が含まれます。 `Status`、`DurationMs`、`ExitCode`、`Output`、`OutputFiles`、`Log`、`Error`、および `Command`。 `Purpose` は、分類された結果の場合は `artifact`、CSV で使用される追加のネイティブ JSONL パスの場合は `json_timeline` です。 `OutputType` は、実際のパーサー出力形式です。 `Command` は、スペースと引用符を保持した、実行可能ファイルとその引数の JSON 配列です。 SRUM の場合、`Output` はコンピュータ ディレクトリ、`OutputFiles` は正確なプロバイダ出力パスの JSON 配列、`Category` は共有ログの場所 (`SystemInformation`) の名前です。ファイルは個別に分類されます。 `OutputFiles` は JSON マニフェストにも表示されます。
+`manifest.csv` は、同じタスクの一覧をスプレッドシートで扱いやすい表にしたもので、パーサー タスクごとに 1 行です。列は `Comp`、元の `Hostname`、`FQDN`、`HostnameSource`、`EvidenceRoot`、`Artifact`、`Category`、`OutputType`、`Purpose`、`Status`、`DurationMs`、`ExitCode`、`Output`、`OutputFiles`、`Log`、`Error`、`Command` です。`Purpose` は、カテゴリ別の結果では `artifact`、CSV 出力時に追加で行うネイティブ JSONL の処理では `json_timeline` です。`OutputType` はパーサーが実際に出力した形式です。`Command` は実行ファイルとその引数を並べた JSON 配列で、空白や引用符もそのまま保持されます。SRUM の場合、`Output` はコンピューターのディレクトリ、`OutputFiles` は各プロバイダーの出力パスを正確に並べた JSON 配列で、`Category` は共有ログの場所 (`SystemInformation`) を示します。ファイルは個別にカテゴリ分けされます。`OutputFiles` は JSON マニフェストにも含まれます。
 
-`Status` を `skipped` または `failed` にフィルタリングして、レビューが必要なタスクを見つけます。スキップされたタスクの `Error` は空である場合があり、その説明は `Log` ファイルにあります。
+確認が必要なタスクを探すには、`Status` を `skipped` または `failed` で絞り込んでください。スキップされたタスクでは `Error` が空のことがあり、その理由は `Log` ファイルに記録されています。
 
-ターミナルの概要には、マニフェスト、パーサー ログ、抽出されたファイルの両方を含む、現在出力ディレクトリの下にある通常のファイルの合計数とサイズが含まれます。シンボリックリンクはたどられません。サイズは、`Total filesize` と同じフォーマッタを使用して、`KiB`、`MiB`、`GiB` などの単位で自動的にスケールされます。
+ターミナルの概要には、出力ディレクトリの下にある通常のファイルの合計数と合計サイズが表示されます。これには両方のマニフェスト、パーサーのログ、抽出したファイルも含まれます。シンボリック リンクはたどりません。サイズは `Total filesize` と同じ書式で、`KiB`、`MiB`、`GiB` などの単位に自動で換算されます。
 
 ```text
 Results saved: output/ ( 125 files / 40.5 MiB )
 ```
 
-複数のソース データベースが収集された場合、Amcache テーブルと SRUM テーブルは、`-Source1`、`-Source2` などを使用します。共有パーサー ログには元のパスから最終的なパスまでが記録され、JSON/JSONL レコードにはソースの出所が保持されます。 CSV Amcache/Jump Lists タスクは、マニフェスト `OutputFiles` に正確なテーブル パスをリストします。彼らの `Output` は調査カテゴリのディレクトリです。 JSON および JSONL Amcache および Jump Lists エクスポートは、すでに `Registry-Amcache.json[l]` および `JumpLists.json[l]` という名前の単一ファイルになっています。結合された `-j` タイムラインは、同じレコード内容と `Artifact` 値を保持します。 `--clobber` は、前述のマニフェストを使用して、無関係なカテゴリ ファイルを保持しながら、以前の名前を含む記録された出力をクリアします。通常の単一ボリューム コレクションは、`$MFT` および USN ジャーナル レコードを `FileSystem/MFT.csv` および `FileSystem/UsnJournal.csv` に直接書き込みます。追加の収集ボリュームは、`FileSystem/MFT-2.csv` や `FileSystem/MFT-2-logs.txt` などの番号付き兄弟ファイルを使用します。
+ソース データベースが複数収集されている場合、Amcache と SRUM のテーブル名には `-Source1`、`-Source2` などが付きます。共有のパーサー ログには元のパスと最終的なパスの対応が記録され、JSON/JSONL のレコードには取得元の情報が残ります。CSV の Amcache/Jump Lists タスクでは、マニフェストの `OutputFiles` に各テーブルのパスが正確に列挙され、`Output` は調査カテゴリのディレクトリになります。JSON と JSONL の Amcache と Jump Lists の出力は、もともと `Registry-Amcache.json[l]` と `JumpLists.json[l]` という単一のファイルです。結合された `-j` タイムラインでも、レコードの内容と `Artifact` の値は同じです。`--clobber` は前回のマニフェストを使って、以前の名前のものも含めて記録済みの出力を消去し、無関係なカテゴリのファイルは残します。通常の単一ボリュームの収集データでは、`$MFT` と USN ジャーナルのレコードを `FileSystem/MFT.csv` と `FileSystem/UsnJournal.csv` に直接書き込みます。追加で収集されたボリュームには、`FileSystem/MFT-2.csv` や `FileSystem/MFT-2-logs.txt` のように番号を付けた同じ階層のファイルを使います。
 
 ## JSON および SIEM の取り込み { #json-and-siem-ingestion }
 
-すべての JSON または JSONL レコードは、次の 2 つのトップレベル フィールドを受け取ります。
+JSON と JSONL のすべてのレコードには、次の 2 つのトップレベル フィールドが付きます。
 
-- `Comp`: ソース システム。
+- `Comp`: 取得元のシステム。
 - `Artifact`: レコードを生成した Juntei パーサー (`mft` や `prefetch-timeline` など)。
 
-`-j, --json-timeline <FILE>` は、個々の結果の形式に関係なく、追加の JSONL ファイルを 1 つ作成します。すべての分類された出力とそのログが保持されます。
+`-j, --json-timeline <FILE>` は、個々の結果の形式にかかわらず、追加の JSONL ファイルを 1 つ作成します。カテゴリ別の出力とそのログもすべて残ります。
 
 ```bash
 # Default CSV tables plus a SIEM timeline
@@ -440,11 +438,11 @@ juntei auto-parse -d evidence -o parsed-json -t json -j parsed-json/timeline.jso
 juntei auto-parse -d evidence -o parsed-jsonl -t jsonl -j parsed-jsonl/timeline.jsonl
 ```
 
-ファイル名は指定されたとおりに使用されます。相対パスは、現在の作業ディレクトリからの相対パスです。これは、出力ルート、予約されていない別の出力サブディレクトリ、または出力ディレクトリの外部にある可能性があります。証拠、マニフェスト、コンピューターごとの結果/ログ、および一時パーサー ディレクトリを宛先として使用することはできません。既存のファイルには `-C` が必要です。エクスポートが失敗しても、そのまま残ります。
+ファイル名は指定したとおりに使い、相対パスは現在の作業ディレクトリを基準にします。出力先は、出力ディレクトリのルート、予約されていない別の出力サブディレクトリ、出力ディレクトリの外のいずれでもかまいません。証拠、マニフェスト、コンピューターごとの結果やログ、パーサーの一時ディレクトリは出力先にできません。既存のファイルに書き込むには `-C` が必要です。エクスポートに失敗した場合、既存のファイルはそのまま残ります。
 
-**CSV モード**、Juntei では、追加のネイティブ JSONL パスが実行されるため、SIEM ファイルは、CSV テーブルが省略できる数値型とブール型、ネストされたデータ、生のフィールド、およびメタデータを保持します。追加のジョブは同じ `-T` 同時実行制限を共有し、隔離コンテンツを再度抽出せず、別個の `*-json-timeline-logs.txt` サイドカー ログを持ちます。どちらのマニフェストも、その目的と出力形式を区別します。一時 JSONL ファイルは、実行が成功すると削除されます。パーサーまたはエクスポートが失敗した場合でも、それらは保持されます。追加の処理時間と一時ディスク容量を計画してください。
+**CSV モード**では、Juntei はネイティブの JSONL 出力を追加で実行します。これにより SIEM 用のファイルには、CSV のテーブルでは省かれることがある数値型やブール型、ネストされたデータ、生のフィールド、メタデータが保持されます。追加のジョブも同じ `-T` の同時実行数の上限に含まれ、隔離された内容を再び抽出することはなく、ログは別の `*-json-timeline-logs.txt` ファイルに記録されます。どちらのマニフェストでも、目的と出力形式でこれらのジョブを区別します。一時的な JSONL ファイルは、実行が成功すると削除され、パーサーやエクスポートが失敗した場合は残ります。追加の処理時間と一時ディスク容量を見込んでおいてください。
 
-**JSON モード** では、Juntei は証拠を再解析せずに、既存の結果をコンパクトな JSONL にストリーミングします。 Amcache レポートは、ネイティブ JSONL と同じ個別の概要、ファイル、およびデバイス レコードに拡張されます。 **JSONL モード** では、既存の注釈付きレコードが直接結合されます。すべてのモードで同じ SIEM レコード構造が使用されます。データセットはネイティブのタイムスタンプとアーティファクト フィールドを保持します。共通のイベント タイムスタンプを作成したり、異種アーティファクトをグローバルに並べ替えたりすることはありません。
+**JSON モード**では、証拠を再解析せず、既存の結果をストリーミングでコンパクトな JSONL に変換します。Amcache のレポートは、ネイティブの JSONL と同じく、概要、ファイル、デバイスの個別のレコードに展開されます。**JSONL モード**では、フィールドが付加された既存のレコードをそのまま結合します。どのモードでも SIEM 用のレコード構造は同じです。データセットには各アーティファクト本来のタイムスタンプとフィールドが残ります。共通のイベント タイムスタンプを作ったり、種類の異なるアーティファクトを全体で並べ替えたりすることはありません。
 
 過去のレポートに `Findings` テーブルがある場合は保持しますが、新しいパーサー出力では作成しません。
 
@@ -453,11 +451,11 @@ jq -c 'select(.Comp == "HOST1" and .Artifact == "prefetch")' parsed/timeline.jso
 jq -r 'select(.Artifact == "mft") | .FullPath? // empty' parsed/timeline.jsonl
 ```
 
-`manifest.json` は、要求された `JSON-Timeline` パスとすべての `JSON-TimelineError` を記録します。そのタスク レコードと `manifest.csv` は、依然として保持されたアーティファクト出力を指しています。成功した CSV タイムラインのみのジョブは、削除された一時ファイルではなく、最終的な JSONL ファイルを参照します。いずれかのパーサーが失敗した場合、実行は失敗して終了し、タイムラインには成功した結果のみが含まれます。完了したものとして扱う前に、マニフェストとカテゴリのログを検査してください。ファイル数/サイズの概要には、出力ディレクトリ内のファイルが含まれます。外部タイムラインは `JSONL timeline: <FILE>` として個別に報告されます。
+`manifest.json` には、指定した `JSON-Timeline` のパスと、発生した場合は `JSON-TimelineError` が記録されます。タスクのレコードと `manifest.csv` は、引き続き残されたアーティファクトの出力を指します。CSV モードでタイムライン用にだけ実行されて成功したジョブは、削除された一時ファイルではなく、最終的な JSONL ファイルを参照します。いずれかのパーサーが失敗すると、実行は失敗として終了し、タイムラインには成功した結果だけが含まれます。完全なものとして扱う前に、マニフェストとカテゴリのログを確認してください。ファイル数とサイズの概要は出力ディレクトリ内のファイルが対象で、出力ディレクトリの外に置いたタイムラインは `JSONL timeline: <FILE>` として別に表示されます。
 
 ## パフォーマンス { #performance }
 
-パーサー ジョブは別個のプロセスであるため、CPU の負荷が高いアーティファクトを同時に実行することができ、1 つのパーサーの損傷によって完全な実行が終了することはありません。デフォルトでは、Juntei は論理 CPU カウントを使用します。証拠が遅いディスク上にある場合、またはシステムのメモリが少ない場合は、同時実行を制限します。
+パーサーのジョブはそれぞれ別のプロセスで動くため、CPU 負荷の高いアーティファクトを同時に処理でき、1 つのパーサーで問題が起きても実行全体が終了することはありません。既定では、論理 CPU 数と同じ数のパーサーを同時に実行します。証拠が低速なディスクにある場合やメモリが少ない場合は、同時実行数を制限してください。
 
 ```bash
 juntei auto-parse -d evidence -o parsed -T 4
@@ -510,14 +508,14 @@ Display Settings:
   -q, --quiet     Quiet mode: do not display the launch banner
 ```
 
-実際には新しい出力ディレクトリを使用してください。 `-C` は、この実行に対して生成された正確なターゲットのみを削除または上書きするため、現在欠落しているアーティファクトによって古い結果が残ることはありません。無関係なファイルや完全な出力ツリーは削除されません。また、新しい実行で `-x` や `--extract-rdp-tiles` を使用するかどうかに関係なく、解析前に、各コンピューターの `SecurityProducts/DefenderQuarantined/` ディレクトリと `LateralMovement/RdpCache/` ディレクトリ、および以前のフラット レイアウトの予約された `defender-quarantined/` ディレクトリが削除されます。
+可能であれば新しい出力ディレクトリを使用してください。`-C` が削除または上書きするのは今回の実行で生成する対象だけなので、今回は収集されていないアーティファクトの古い結果が残ることはありません。無関係なファイルや出力ツリー全体を削除することはありません。また、新しい実行で `-x` や `--extract-rdp-tiles` を使うかどうかにかかわらず、解析前に各コンピューターの `SecurityProducts/DefenderQuarantined/` と `LateralMovement/RdpCache/` ディレクトリ、および以前のフラットなレイアウトで予約されていた `defender-quarantined/` ディレクトリを削除します。
 
-古いフラット レイアウトから切り替える場合は、新しい出力ディレクトリを使用します。以前の CSV/JSON ファイルは、自動的に再配置または削除されません。
+以前のフラットなレイアウトから切り替える場合は、新しい出力ディレクトリを使用してください。以前の CSV/JSON ファイルは、自動的に移動も削除もされません。
 
-!!! danger "抽出された Defender コンテンツをマルウェアとして扱う"
-    `-x, --extract-defender-quarantined` は、隔離されたコンテンツを各コンピューターの `SecurityProducts/DefenderQuarantined/` ディレクトリの下のディスクに書き込みます。回復されたバイナリ ストリームは `.quarantined` で終わり、Juntei は実行権限を削除します。各バイナリ セキュリティ記述子は、所有権、権限、および SDDL を含む読み取り可能な `.security_descriptor.txt` レポートも取得します。復元されたペイロードは決して実行しないでください。分離された分析システムを使用し、ウイルス対策ソフトウェアまたは EDR ソフトウェアが回復されたコンテンツについて警告するか、削除することを期待してください。
+!!! danger "抽出した Defender の内容はマルウェアとして扱ってください"
+    `-x, --extract-defender-quarantined` は、隔離された内容を各コンピューターの `SecurityProducts/DefenderQuarantined/` ディレクトリに書き出します。復元したバイナリ ストリームのファイル名は `.quarantined` で終わり、Juntei は実行権限を外します。バイナリのセキュリティ記述子ごとに、所有者、アクセス許可、SDDL を記載した読みやすい `.security_descriptor.txt` レポートも作成します。復元したペイロードは絶対に実行しないでください。隔離された分析用システムを使い、ウイルス対策ソフトや EDR が復元した内容を検知したり削除したりすることを想定しておいてください。
 
-レポート フィールドとそのフォレンジック制限については、[回復されたセキュリティ記述子の読み取り](../artifacts/defender-quarantine.md#reading-the-recovered-security-descriptor)を参照してください。
+レポートの各フィールドとフォレンジック上の制約については、[復元されたセキュリティ記述子の読み取り](../artifacts/defender-quarantine.md#reading-the-recovered-security-descriptor)を参照してください。
 
 自動解析は、ユーザーのリモート接続 (RDP、PuTTY、WinSCP、およびマップされたドライブ) も読み取ります。
 

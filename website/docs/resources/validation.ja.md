@@ -1,12 +1,12 @@
 # パーサーの検証 { #parser-validation }
 
-Juntei が維持するパーサー クレートは、公的証拠と独立した実装に対してテストされています。これらの比較は、回帰や解釈の違いを検出するのに役立ちます。パーサーを確実なものにするわけではありません。ソース証拠を保存し、各レコードの問題または損傷フィールドを確認し、結果として得られた発見を別のアーティファクトまたは実装で検証します。
+Juntei が保守しているパーサー クレートは、公開されている証拠と、独立した別の実装を使ってテストしています。こうした比較はリグレッションや解釈の違いを見つけるのに役立ちますが、どのパーサーにも誤りがないことを保証するものではありません。元の証拠を保全し、各レコードの問題や破損を示すフィールドを確認したうえで、重要な発見は別のアーティファクトや別の実装でも検証してください。
 
-以下のステートメントは、Juntei のメイン README に以前保存されていた検証情報を保存します。現在のテスト フィクスチャと実装の詳細については、リンクされたパーサー リポジトリに従ってください。
+以下の内容は、以前 Juntei のメインの README に記載していた検証情報を引き継いだものです。最新のテスト フィクスチャと実装の詳細は、リンク先の各パーサーのリポジトリを参照してください。
 
 ## Amcache { #amcache }
 
-Juntei 用途 [ys-amcache-パーサー](https://github.com/Yamato-Security/ys-amcache-parser)、アパッチ-2.0 Security Ronin のフォーク [amcache-フォレンジック](https://github.com/SecurityRonin/amcache-forensic)。その [出力ドキュメント](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md) すべての実行可能ファイル、デバイス、検索結果、および概要フィールドを定義します。
+Juntei は、Security Ronin の [amcache-forensic](https://github.com/SecurityRonin/amcache-forensic) を Apache-2.0 ライセンスに基づいてフォークした [ys-amcache-parser](https://github.com/Yamato-Security/ys-amcache-parser) を使用しています。実行ファイル、デバイス、検出結果、サマリーのすべてのフィールドは、ys-amcache-parser の[出力ドキュメント](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)で定義されています。
 
 ## CryptnetUrlCache { #cryptneturlcache }
 
@@ -14,15 +14,15 @@ Juntei 用途 [ys-amcache-パーサー](https://github.com/Yamato-Security/ys-am
 
 ## マスターファイルテーブル { #master-file-table }
 
-[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の mft クレートは、Omer Ben-Amram の [mft](https://github.com/omerbenamram/mft) クレートの保守フォークです。 8 つの `$MFT` ファイル (クレートのサンプル、NIST ハッキング ケース、6 つの DFIR Artifact Museum ファイル) 全体で、1,048,733 CSV の行と列が順番に参照パーサーと一致しました。比較では、デフォルトの出力、`--all-times`、`--short-names`、および `--cutoff` を対象としました。タイムスタンプの表示は意図的に異なっていました。
+[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の mft クレートは、Omer Ben-Amram の [mft](https://github.com/omerbenamram/mft) クレートの保守フォークです。8 つの `$MFT` ファイル (クレートのサンプル、NIST のハッキング事例、DFIR Artifact Museum の 6 ファイル) で、CSV の 1,048,733 行が、列も含めて順序どおりに参照パーサーと一致しました。比較の対象は、デフォルトの出力、`--all-times`、`--short-names`、`--cutoff` です。タイムスタンプの表示形式だけは意図的に異なります。
 
 ## NTFS トランザクション ログ ($LogFile) { #ntfs-transaction-log-logfile }
 
-[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) のログファイル クレートは、[Sootmark ntfslog](https://github.com/Sootmark/ntfslog) から維持されます。その検証では、6 つの完全な DFIR Artifact Museum ログ、パブリック バージョン 1.1 および 2.0 フィクスチャ、デコードされた REDO/UNDO メタデータ、および個別に解析された NTFS データと比較されたジャーナル書き込みが対象となります。詳細な範囲と既知の違いについては、パーサー リポジトリを参照してください。
+[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の logfile クレートは、[Sootmark ntfslog](https://github.com/Sootmark/ntfslog) をもとに保守しています。検証の対象は、DFIR Artifact Museum の完全なログ 6 つ、バージョン 1.1 と 2.0 の公開フィクスチャ、デコードした redo/undo メタデータ、そして独立に解析した NTFS データと照合したジャーナルの書き込みです。対象範囲の詳細と既知の違いは、パーサーのリポジトリを参照してください。
 
-Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコード) 上のすべての CSV フィールドを JSON および JSONL と比較し、個別の REDO/UNDO データと生のペイロード長を検証し、破損したログをテストし、証拠の上書きを拒否し、最新の状態を維持する CLI テストを追加します。次の再利用レコード番号からの MFT パス。回帰ケースでは、影響を受ける MFT レコードを、そのレコードが書き込むオープン属性から区別し、フラットなディレクトリ エントリ/データ属性メタデータをチェックし、クロスボリューム MFT ペアリングを防ぎます。マルチボリューム `auto-parse` テストは、個別の CSV ファイルと、出所付きの単一の JSONL ファイルを対象としています。
+Juntei 側では、さらに CLI テストを追加しています。これらのテストは、公開されている go-ntfs のテスト ボリューム (2,129 レコード) ですべての CSV フィールドを JSON および JSONL と比較し、redo と undo のデータが別々に出力されることと生のペイロード長を検証し、破損したログでもテストし、証拠の上書きを拒否すること、レコード番号が再利用されている場合に現在の MFT パスを当てはめないことを確認します。リグレッション テストでは、影響を受けた MFT レコードと、書き込みに使われたオープン属性とを区別し、フラットな形式のディレクトリ エントリ／データ属性メタデータを確認し、別のボリュームの MFT と組み合わせてしまうことを防ぎます。複数ボリュームでの `auto-parse` のテストでは、ボリュームごとの CSV ファイルと、出所の情報を含む 1 つの JSONL ファイルの両方を確認します。
 
-このコマンドは、プライベートに収集された 6 つの Windows ログでもチェックされました。708,465 でエクスポートされたすべての CSV レコードは、フィールドごとに JSONL フィールドと一致し、ホストごとの `auto-parse` エクスポートでは同じレコード数が保持されました。ソース証拠はリポジトリとともに配布されません。これらのチェックでは、出力の一貫性が検証されますが、ログに記録されたすべてのトランザクションが完了したユーザー アクションを表しているかどうかは検証されません。
+このコマンドは、非公開で収集した Windows のログ 6 つでも確認しました。出力した CSV の 708,465 レコードすべてがフィールド単位で JSONL と一致し、ホストごとの `auto-parse` の出力でもレコード数は変わりませんでした。元の証拠はリポジトリでは配布していません。これらの確認で検証しているのは出力の一貫性であり、ログに記録された各トランザクションが、完了したユーザー操作を表しているかどうかではありません。
 
 ## PowerShell トランスクリプト { #powershell-transcripts }
 
@@ -42,27 +42,27 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 ## USN ジャーナル { #usn-journal }
 
-[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の usn クレートは、[Sootmark usn](https://github.com/Sootmark/usn) の保守フォークです。 6 つの実際のジャーナルでは、Juntei の時間認識親パスは、パーサーがパスを解決した場合はどこでも、独立したパーサーと一致しました。 Juntei は、比較で未解決のままになっていた 4,321 レコードも解決しました。そのカーバーは、`$MFT` データの 880 MB に対してテストしたときに、誤ったレコードを生成しませんでした。
+[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の usn クレートは、[Sootmark usn](https://github.com/Sootmark/usn) の保守フォークです。実際のジャーナル 6 つで、Juntei が時刻を考慮して求めた親パスは、独立した別のパーサーがパスを解決できたすべての箇所で、そのパーサーと一致しました。さらに Juntei は、比較対象のパーサーでは未解決のままだった 4,321 レコードも解決しました。カーバーは、880 MB の `$MFT` データでテストしても、誤ったレコードを 1 件も生成しませんでした。
 
 ## ディレクトリインデックス ($I30) { #directory-indexes-i30 }
 
-[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の mft クレートの `i30` モジュールは、INDX レコードとそのスラックを読み取ります。 ntfs-3g で構築されたボリュームの 2 つの `$I30` ストリーム (Juntei の `test_files/i30/`) と、Windows で作成された 3 つのパブリック `$I30` サンプルでは、使用中のエントリとスラック中のエントリが Maxim Suhanov のエントリと一致しました。 [dfir_ntfs](https://github.com/msuhanov/dfir_ntfs)、名前と時間が同じです。 dfir_ntfs が 32 ビット (親に上書きされたバイト数) を超えた親参照を報告する場合、Juntei は親を空のままにします。
+[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の mft クレートにある `i30` モジュールは、INDX レコードとそのスラックを読み取ります。ntfs-3g で作成したボリュームの 2 つの `$I30` ストリーム (Juntei の `test_files/i30/`) と、Windows が書き込んだ公開の `$I30` サンプル 3 つで、使用中のエントリとスラック内のエントリは Maxim Suhanov の [dfir_ntfs](https://github.com/msuhanov/dfir_ntfs) のものと一致し、名前も日時も同じでした。dfir_ntfs が 32 ビットを超える親参照を報告する箇所 (親参照の部分が別のバイトで上書きされている箇所) では、Juntei は親を空のままにします。
 
 ## ブートセクタ ($Boot) { #boot-sector-boot }
 
-[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) のブート クレートは Yamato Security 独自のものです。 DFIR Artifact Museum の 5 つの公開 `$Boot` ファイル (Windows 10、11、およびサーバー 2012 R2) では、すべてのフィールドが参照パーサーと一致しました。 512、1,024、および 4,096 バイトのセクターと 4 KiB ～ 64 KiB クラスターを備えた `mkntfs` で作成されたボリュームのサイズ、`$MFT` および `$MFTMirr`クラスターとシリアル番号は The Sleuth Kit の `fsstat` と一致しました。博物館の Windows 11 `$Boot` には、同じホストの LNK ファイルに記録されているボリューム シリアル番号があり、5 つのファイルは同じブート コードを持っています。
+[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の boot クレートは Yamato Security 独自のものです。DFIR Artifact Museum の公開 `$Boot` ファイル 5 つ (Windows 10、11、Server 2012 R2) では、すべてのフィールドが参照パーサーと一致しました。`mkntfs` で作成した、セクター サイズ 512、1,024、4,096 バイト、クラスター サイズ 4 KiB ～ 64 KiB のボリュームでは、各サイズ、`$MFT` と `$MFTMirr` のクラスター、シリアル番号が The Sleuth Kit の `fsstat` と一致しました。DFIR Artifact Museum の Windows 11 の `$Boot` には、同じホストの LNK ファイルに記録されているボリューム シリアル番号が入っており、5 つのファイルのブート コードはすべて同じです。
 
 ## セキュリティ記述子 ($Secure:$SDS) { #security-descriptors-securesds }
 
-[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の安全なクレートは Yamato Security 独自のものです。博物館の 5 つの `$SDS` ストリーム (7,808 記述子、60,781 ACE) 全体で、セキュリティ ID、ハッシュ、オフセット、所有者、グループ、制御フラグ、および ACE カウントが参照パーサーと一致し、すべての ACE のタイプ、フラグ、マスク、 SID とオブジェクト タイプが `dissect.ntfs` に一致しました。記録されたすべてのハッシュはその記述子のものであり、すべてのミラー コピーはそのエントリと一致し、すべての記述子には 3,384 コールバック ACE の条件を含む SDDL があります。
+[ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) の secure クレートは Yamato Security 独自のものです。DFIR Artifact Museum の 5 つの `$SDS` ストリーム (記述子 7,808 個、ACE 60,781 個) で、セキュリティ ID、ハッシュ、オフセット、所有者、グループ、制御フラグ、ACE の数が参照パーサーと一致し、すべての ACE の種類、フラグ、マスク、SID、オブジェクト タイプが `dissect.ntfs` と一致しました。記録されているハッシュはすべてその記述子のものであり、ミラーのコピーはすべて対応するエントリと一致し、すべての記述子に SDDL があります。その SDDL には、3,384 個のコールバック ACE の条件も含まれます。
 
 ## SRUM { #srum }
 
-[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) は、Sootmark の [ese](https://github.com/Sootmark/ese) および [srum](https://github.com/Sootmark/srum) クレートに基づいています。 11 の実データベース全体で、45,255 が出力したエントリのすべての列は、`dissect.esedb` によって公開された値の独立したデコードと一致しました。
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) は、Sootmark の [ese](https://github.com/Sootmark/ese) および [srum](https://github.com/Sootmark/srum) クレートに基づいています。実際のデータベース 11 個で、出力された 45,255 件のエントリのすべての列が、`dissect.esedb` で読み出した値を独立にデコードした結果と一致しました。
 
 ## ユーザーアクセスログ { #user-access-logging }
 
-`parse-ese ual` は、同じ ESE リーダーで UAL データベースを読み取ります。16 の実データベース (308 行、うちクライアント行 145 行) 全体で、すべての値が `dissect.esedb` によって公開された値の独立したデコードと一致しました。すべてのクライアント行で、要求数のある日は `InsertDate` の UTC 日に始まって `LastAccess` の UTC 日に終わり、その合計は `TotalAccesses` と一致しました。
+`parse-ese ual` は、同じ ESE リーダーで UAL データベースを読み取ります。実際のデータベース 16 個 (308 行、うちクライアント行 145 行) で、すべての値が `dissect.esedb` で読み出した値を独立にデコードした結果と一致しました。すべてのクライアント行で、要求数のある日は `InsertDate` の UTC 日に始まって `LastAccess` の UTC 日に終わり、その合計は `TotalAccesses` と一致しました。
 
 ## Web ブラウザ { #web-browsers }
 
@@ -98,11 +98,11 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 ## LNK のショートカット { #lnk-shortcuts }
 
-[ys-lnk-parser](https://github.com/Yamato-Security/ys-lnk-parser) は、Sootmark の [shell](https://github.com/Sootmark/shell) クレートの保守フォークです。 1,118 パブリック ショートカット間で比較されました。参照パーサーと共有される 30 CSV 列のうち、16 の個々の値は異なります。破損した、切り捨てられた、プレースホルダー、MTP、またはコントロール パネル項目を含む 13 ターゲット パス。不明なブロックまたは切り捨てられたブロックを含む 2 つの追加データ ブロック リスト。もう 1 つは、参照パーサーが異なるバイトから読み取った MFT 参照です。 Juntei は、構造をサイレントに正規化するのではなく、損傷した構造を報告します。
+[ys-lnk-parser](https://github.com/Yamato-Security/ys-lnk-parser) は、Sootmark の [shell](https://github.com/Sootmark/shell) クレートの保守フォークです。公開されている 1,118 個のショートカットで比較しました。参照パーサーと共通する 30 の CSV 列で、異なっていた値は 16 個です。内訳は、破損した項目、切り詰められた項目、プレースホルダー、MTP、コントロール パネルの項目を含むターゲット パスが 13 個、不明なブロックや切り詰められたブロックを含む追加データ ブロックの一覧が 2 個、参照パーサーが別のバイトから読み取った MFT 参照が 1 個です。Juntei は、破損した構造を黙って正規化せず、破損として報告します。
 
 ## Jump Lists { #jump-lists }
 
-[ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) は、`ys-lnk-parser` によってデコードされた埋め込みリンクを使用して、Sootmark の複合ファイルとジャンプ リストの作業を使用します。 77 パブリック Jump Lists 全体で、100 ns までのタイムスタンプを含むすべての 13,057 共有比較セルが参照パーサーと一致しました。参照が拒否した 6 つのファイル (空のカスタム リスト、欠落しているフッター、またはジャンプ リストではないファイル) はデコードされたか、Juntei によって明示的に報告されました。
+[ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser) は、Sootmark による複合ファイルと Jump List の実装を利用しており、埋め込まれたリンクは `ys-lnk-parser` でデコードします。公開されている 77 個の Jump List で、比較対象として共通する 13,057 個のセルすべてが、100 ns 単位のタイムスタンプも含めて参照パーサーと一致しました。参照パーサーが読み取りを拒否した 6 つのファイル (空のカスタム リスト、フッターが欠けたファイル、Jump List ではないファイル) は、Juntei がデコードするか、明示的に報告しました。
 
 ## ごみ箱 { #recycle-bin }
 
@@ -116,11 +116,11 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 ## ShimCache { #shimcache }
 
-[ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) は、Security Ronin の [shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) の保守フォークであり、レジストリ ハイブとトランザクション ログをサポートしています。 20 パブリック `SYSTEM` ハイブ (24 コントロール セットおよび 7,290 エントリ) と 17 スタンドアロン AppCompatCache 値では、すべてのエントリが参照パーサーによって出力されたパス、時間、実行フラグ、フラグ、位置と一致しました。
+[ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) は、Security Ronin の [shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) の保守フォークで、レジストリ ハイブとトランザクション ログの読み取りに対応しています。公開されている 20 個の `SYSTEM` ハイブ (コントロール セット 24 個、エントリ 7,290 個) と、単体の AppCompatCache 値 17 個で、すべてのエントリのパス、日時、実行フラグ、フラグ、位置が参照パーサーの出力と一致しました。
 
 ## Microsoft Defender 隔離 { #microsoft-defender-quarantine }
 
-[ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) は、Sootmark の [defender](https://github.com/Sootmark/defender) クレートの保守フォークです。パーサーのテスト ツールによって Defender の形式で書き込まれた隔離フォルダーは、独立した `dissect.target` 隔離リーダーによって一貫してデコードされます。
+[ys-defender-history-parser](https://github.com/Yamato-Security/ys-defender-history-parser) は、Sootmark の [defender](https://github.com/Sootmark/defender) クレートの保守フォークです。パーサーのテスト用ツールが Defender の形式で書き込んだ隔離フォルダーは、独立した実装である `dissect.target` の隔離リーダーでも矛盾なくデコードされます。
 
 ## Microsoft Defender の保護ログ { #microsoft-defender-protection-logs }
 
@@ -138,11 +138,11 @@ Juntei は、パブリック go-ntfs テスト ボリューム (2,129 レコー�
 
 ## レジストリ由来のアーティファクト { #registry-derived-artifacts }
 
-[ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) は、割り当てられたキー、値、ダーティ ハイブ トランザクション リプレイ、フリーセル リカバリ、セル スラック、ハイブ ビンを超えたデータ、およびリプレイによって削除または置換されたレコードについて [yarp](https://github.com/msuhanov/yarp) と比較されます。アーティファクト固有の比較には次のものが含まれます。
+[ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) は、割り当て済みのキーと値、ダーティ ハイブでのトランザクション ログの再生、空きセルからの復元、セル スラック、ハイブ ビンの外にあるデータ、再生によって削除または置き換えられたレコードについて、[yarp](https://github.com/msuhanov/yarp) と比較しています。アーティファクトごとの比較には、次のものがあります。
 
-- Windows 7 およびダーティ Windows 11 `SYSTEM` ハイブからのサービス、値、および失敗アクション。
-- RecentDocs は 9 つのパブリック `NTUSER.DAT` ハイブにわたって yarp と libfwsi でデコードされました。
-- スケジュールされたタスクは、Windows 7 ～ 11、サーバー 2012 R2、およびサーバー 2022 をカバーする 7 つのパブリック `SOFTWARE` ハイブ全体で yarp を使用して個別にデコードされます。そして
-- 7 つのパブリック `SAM` ハイブにおける SAM アカウント構造と `dissect.target` の比較。
+- Windows 7 とダーティな Windows 11 の `SYSTEM` ハイブにあるサービス、値、障害時のアクション
+- 公開されている 9 つの `NTUSER.DAT` ハイブで、yarp と libfwsi を使ってデコードした RecentDocs
+- Windows 7 ～ 11、Server 2012 R2、Server 2022 にわたる、公開されている 7 つの `SOFTWARE` ハイブで、yarp を使って独立にデコードしたスケジュールされたタスク
+- 公開されている 7 つの `SAM` ハイブで、`dissect.target` と比較した SAM アカウントの構造
 
-参照ツール、フォーマット調査、仕様、および公開証拠ソースの完全なリストについては、[Acknowledgements](../acknowledgements.md) を参照してください。
+参照したツール、形式の調査、仕様、公開されている証拠の入手元の一覧は、[謝辞](../acknowledgements.md)を参照してください。

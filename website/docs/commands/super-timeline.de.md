@@ -179,7 +179,7 @@ Standardmäßig sind drei optionale Kategorien ausgeschlossen:
 
 ## Ausgegebene und übersprungene Datensätze { #output-and-skipped-records }
 
-Der Befehl schreibt **nur die mit `-o` ausgewählte Zeitleiste** in dem mit `-t` gewählten Format (standardmäßig `csv` oder `jsonl`). Es werden keine zeitunabhängigen Diagnose- oder Zusammenfassungs-Begleitdateien oder datensatzbezogenen Diagnose-Spools erstellt. Vorhandene Begleitdateien aus früheren Läufen bleiben unberührt.
+Der Befehl schreibt **nur die mit `-o` ausgewählte Zeitleiste** in dem mit `-t` gewählten Format (standardmäßig `csv` oder `jsonl`). Es werden keine Begleitdateien für zeitlose Datensätze, Diagnosen oder Zusammenfassungen und keine datensatzbezogenen Diagnose-Spools erstellt. Vorhandene Begleitdateien aus früheren Läufen bleiben unberührt.
 
 Standardmäßig ist die Ausgabe kompakt und gzip-komprimiert. `-o SuperTimeline.csv` erzeugt `SuperTimeline.csv.gz`. Für eine unkomprimierte Datei verwende `--no-compression` und einen Namen ohne `.gz`. `--full` erhält alle ursprünglichen Meldungen, Details und separaten MFT-Kurznamenzeilen. Beide Optionen sind unabhängig.
 
@@ -187,7 +187,7 @@ Ein MFT-Kurzname wird nur zusammengeführt, wenn die Zuordnung in beiden Richtun
 
 Abweichende Quellverweise des Kurznamens stehen in `Details` unter `ShortNameInputRecord`, `ShortNameLocation` oder `ShortNameSourceField`.
 
-Die Terminalzusammenfassung meldet die Anzahl der Zeitleistenereignisse und nicht zeitgesteuerten Datensätze. Ungültige Zeitstempel ungleich Null und die Anzahl der nicht aufgelösten Zeitzonen werden separat angezeigt. Mit `--sort` wird auch die Anzahl der konsolidierten Duplikate gemeldet. Außerdem meldet sie, wie viele Kurznamenzeiten beim Langnamen vermerkt wurden, und mit `--merge-times`, wie viele Ereignisse in die Zeile eines anderen Ereignisses zusammengeführt wurden. Behalten Sie die ursprünglichen Analyseergebnisse für Datensätze bei, die kein Zeitachsenereignis erzeugen, und für den gesamten Artefaktkontext.
+Die Terminalzusammenfassung meldet die Anzahl der Zeitleistenereignisse und zeitlosen Datensätze. Ungültige Zeitstempel ungleich Null und die Anzahl der nicht aufgelösten Zeitzonen werden separat angezeigt. Mit `--sort` wird auch die Anzahl der konsolidierten Duplikate gemeldet. Außerdem meldet sie, wie viele Kurznamenzeiten beim Langnamen vermerkt wurden, und mit `--merge-times`, wie viele Ereignisse in die Zeile eines anderen Ereignisses zusammengeführt wurden. Behalten Sie die ursprünglichen Analyseergebnisse für Datensätze bei, die kein Zeitachsenereignis erzeugen, und für den gesamten Artefaktkontext.
 
 Gültige Daten, die auf eine begründete Zeitzonenannahme warten, gelten als unaufgelöste Zeitzonen und nicht als ungültige Zeitstempel. Es wird kein Zeitstempel erfunden und Datensätze ohne nutzbare zugeordnete Zeit werden nicht als synthetische Epochenereignisse in die Zeitleiste eingefügt.
 
@@ -225,6 +225,6 @@ Aktuell Juntei Eingaben verwenden abgekürzte Bezeichnungen wie z `Comp`, `Filen
 
 Natives JSON/JSONL enthält Tabellennamen. Bei einzelnen CSV-Dateien erkennen Browser-, WebCache- und Outlook-Adapter die Tabelle am Spaltenschema; Umbenennung oder Quellsuffixe ändern die Zeitinterpretation nicht. CSV wird ebenso unterstützt. UAL nutzt bekannte Zeitfelder, ohne Zähler oder ähnlich aussehenden Text als Datum zu erraten.
 
-Outlook-Eigenschaften werden nur bei deklariertem Zeit-/Mehrfachzeittyp projiziert. Datumstext bleibt Text. Eingebettete Nachrichten behalten IDs und Elternverweise; Extraktionszeiten ersetzen keine gespeicherten Anlagenzeiten. Zeitlose Datei-, Empfänger-, Kontakt- und Eigenschaftszeilen bleiben im nativen Ergebnis und Begleitbericht auffindbar.
+Outlook-Eigenschaften werden nur bei deklariertem Zeit-/Mehrfachzeittyp projiziert. Datumstext bleibt Text. Eingebettete Nachrichten behalten IDs und Elternverweise; Extraktionszeiten ersetzen keine gespeicherten Anlagenzeiten. Zeitlose Datei-, Empfänger-, Kontakt- und Eigenschaftszeilen bleiben im nativen Ergebnis, und die Terminalzusammenfassung zählt sie als zeitlose Datensätze.
 
 Für diese Parser gelten dieselben CSV-/JSONL-Schemas. Neue Artefakte erzeugen keine Hunderte CSV-Spalten; spezifischer Kontext bleibt in `Details`.
