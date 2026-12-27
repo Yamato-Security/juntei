@@ -115,6 +115,8 @@ tools. See [ESE Log Replay](ese-recover.md).
 |---|---|---|
 | `parse-sqlite activities-cache` | `ActivitiesCache.db` (with its `-wal` file) | [Windows Timeline](../artifacts/activities-cache.md) |
 | `parse-sqlite browser` | `History`, `Cookies`, `Web Data`, `places.sqlite`, `cookies.sqlite`, `formhistory.sqlite` | [Web Browsers](../artifacts/browser.md) |
+| `parse-sqlite capability-access` | `CapabilityAccessManager.db`, `CapabilityConsentStorage.db` (with their `-wal` files) | [Capability Access Manager](../artifacts/capability-access.md) |
+| `parse-sqlite event-transcript` | `EventTranscript.db` (with its `-wal` file) | [Diagnostic Data](../artifacts/event-transcript.md) |
 | `parse-sqlite windows-search` | `Windows.db`, `Windows-gather.db` (Windows 11 22H2 and later) | [Windows Search Index](../artifacts/windows-search.md) |
 
 ## Source types and format changes

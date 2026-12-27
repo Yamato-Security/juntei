@@ -1740,6 +1740,7 @@ nav:
           - Application Compatibility: artifacts/appcompat.md
           - FeatureUsage and Pins: artifacts/featureusage.md
           - BAM and DAM: artifacts/bam.md
+          - Capability Access Manager: artifacts/capability-access.md
           - MuiCache: artifacts/muicache.md
           - Prefetch: artifacts/prefetch.md
           - Program Compatibility Assistant Logs: artifacts/pca.md
@@ -1807,6 +1808,7 @@ nav:
           - AD CS Certification Authority Database: artifacts/certlog.md
       - System Information:
           - Audit Policy: artifacts/auditpol.md
+          - Diagnostic Data: artifacts/event-transcript.md
           - Group Policy: artifacts/group-policy.md
       - Applications:
           - Application History: artifacts/app-history.md

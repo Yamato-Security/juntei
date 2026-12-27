@@ -14,10 +14,12 @@ Usage:
   juntei parse-sqlite <COMMAND> [OPTIONS]
 
 Commands:
-  activities-cache  Parse Windows Timeline databases (ActivitiesCache.db)
-  browser           Parse browser history, downloads, cookies and form history
-  help              Print this message or the help of the given subcommand(s)
-  windows-search    Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
+  activities-cache   Parse Windows Timeline databases (ActivitiesCache.db)
+  browser            Parse browser history, downloads, cookies and form history
+  capability-access  Parse the Capability Access Manager databases (camera, microphone and location use)
+  event-transcript   Parse the diagnostic data that Diagnostic Data Viewer shows (EventTranscript.db)
+  help               Print this message or the help of the given subcommand(s)
+  windows-search     Parse the Windows Search index of Windows 11 22H2 and later (Windows.db)
 
 Options:
   -h, --help  Print help
