@@ -1,7 +1,7 @@
 # Commandes de fichiers { #file-commands }
 
-`parse-file` traite les fichiers propres à certains artefacts : Prefetch, raccourcis, Jump Lists, cache d'URL de CryptoAPI, historique des détections, journaux et quarantaine
-Defender, journaux du Pare-feu Windows, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, fichiers de tâches du Planificateur de tâches, journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect, journaux d'accès d'IIS, d'Apache, de Nginx et de Tomcat, et historiques des shells Unix et des invites de Python et de Node.js. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
+`parse-file` traite les fichiers propres à certains artefacts : Prefetch, raccourcis, Jump Lists, journaux d'utilisation du .NET Framework, cache d'URL de CryptoAPI, historique des détections, journaux et quarantaine
+Defender, journaux du Pare-feu Windows, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, fichiers de tâches du Planificateur de tâches, journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect, journaux d'accès d'IIS, d'Apache, de Nginx et de Tomcat, historiques des shells Unix et des invites de Python et de Node.js, et caches de miniatures de l'Explorateur. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
 disposition binaire différente. Les deux relèvent de la même commande d'artefact.
 
 Windows 11 22H2+ · [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -14,6 +14,7 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
+  clr-usage-logs         Parse the .NET Framework's assembly usage logs (CLR_v4.0\UsageLogs\<program>.log)
   cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
@@ -34,11 +35,53 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file clr-usage-logs` { #parse-file-clr-usage-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file clr-usage-logs <INPUT> [OPTIONS]
+
+Read the logs the .NET Framework 4 runtime writes for Auto NGen: UsageLogs\<program>.log in the
+CLR_v4.0, CLR_v4.0_32 and CLR_v4.0_ARM64 folders of each profile's AppData\Local\Microsoft. One row
+per log, with the program it is named after, the user from the profile path and the GAC assemblies
+and native images the program loaded. The logs hold no times.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CLR usage logs (.log files in Microsoft\CLR_*\UsageLogs folders)
+  -f, --file <FILE>      File path to one CLR usage log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file clr-usage-logs -d evidence/ -o clr-usage-logs.csv
+juntei parse-file clr-usage-logs -f Users/analyst/AppData/Local/Microsoft/CLR_v4.0/UsageLogs/powershell.exe.log -t json
+```
+
+Un enregistrement par journal : le programme dont il porte le nom, l'utilisateur tiré du chemin du profil,
+l'architecture du runtime, ainsi que les contextes de liaison, les assemblys du GAC et les images natives de ses
+lignes. Les journaux ne contiennent aucune heure ; lisez plutôt les heures `$MFT` des fichiers. Le résumé liste les
+utilisateurs et les programmes. Voir [Journaux d'utilisation du CLR .NET](../artifacts/clr-usage-logs.md).
 
 ## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
 
@@ -739,6 +782,49 @@ les mêmes colonnes et y ajoutent la dernière heure d'exécution (heure locale)
 n'enregistrent pas de compte. Les heures restent telles qu'elles sont écrites, avec leur référence horaire. Le résumé
 liste les commandes qu'exécutent les tâches situées hors de `\Microsoft\`. Voir
 [Fichiers des tâches planifiées](../artifacts/scheduled-tasks.md).
+
+## `parse-file thumbcache` { #parse-file-thumbcache }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file thumbcache <INPUT> [OPTIONS]
+
+Read Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,
+thumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from
+Windows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum
+results. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for thumbnail caches (thumbcache_*.db)
+  -f, --file <FILE>      File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+
+Output:
+  -o, --output <FILE>       Save every entry's record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -x, --extract <DIR>       Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+  -C, --clobber             Overwrite files when saving or extracting
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file thumbcache -d evidence/ -o thumbcache.csv --extract thumbnails/
+juntei parse-file thumbcache -f Explorer/thumbcache_256.db -t jsonl
+```
+
+Un enregistrement par miniature mise en cache, avec son ID de cache, son identifiant, le type et la taille de l'image,
+son SHA-256 et la concordance ou non des sommes de contrôle de Windows, ainsi que, d'après `thumbcache_idx.db`, les
+caches qui contiennent le même ID de cache. `--extract` enregistre chaque image telle que Windows l'a stockée, dans un
+dossier par fichier de cache. L'ID de cache est le `System.ThumbnailCacheId` de Windows Search, qui relie une miniature
+au chemin de son fichier. Voir [Cache des miniatures](../artifacts/thumbcache.md).
 
 ## `parse-file web-access-logs` { #parse-file-web-access-logs }
 

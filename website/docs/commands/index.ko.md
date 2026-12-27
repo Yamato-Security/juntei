@@ -44,6 +44,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | 명령어 | 입력 아티팩트 | 상세 가이드 |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [.NET CLR 사용 로그](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` 및 `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender 탐지 기록](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Defender 보호 로그](../artifacts/defender-logs.md) |
@@ -63,6 +64,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, RustDesk 로그, Atera의 `log.txt`, ScreenConnect의 `user.config` | [원격 액세스 도구 로그](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, 내보낸 작업 XML | [예약된 작업 파일](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Unix 셸 및 REPL 기록](../artifacts/shell-history.md) |
+| `parse-file thumbcache` | `thumbcache_*.db`, `thumbcache_idx.db` | [썸네일 캐시](../artifacts/thumbcache.md) |
 | `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` 및 순환되었거나 gzip으로 압축된 사본 | [웹 액세스 로그](../artifacts/web-access-logs.md) |
 
 ## [NTFS 명령어](filesystem.md) { #ntfs-commands }

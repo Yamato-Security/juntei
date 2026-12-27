@@ -91,6 +91,8 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   ของ **Velociraptor** และ **artemis** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลผู้ออกใบรับรองของ AD CS โดยมี dissect.database
   ร่วมกับแพ็กเกจ **cryptography** ของ Python เป็นการอ่านผลอย่างเป็นอิสระ งานวิจัย *Certified Pre-Owned* ของ SpecterOps
   อธิบายการใช้แม่แบบใบรับรองในทางที่ผิดซึ่งหมายเหตุเกี่ยวกับตัวตนใช้ตรวจหา
+- งานวิจัยของ **bohops** เรื่องการปลอมแปลงบันทึกการใช้งาน .NET CLR เป็นข้อมูลอ้างอิงว่า runtime เขียนบันทึกการใช้งาน
+  เมื่อใด และเป็นข้อมูลอ้างอิงสำหรับการตั้งค่า `NGenAssemblyUsageLog`
 - **CryptnetURLCacheParser** ของ AbdulRhman Alfaifi และเอกสารของ Microsoft ที่อธิบายโครงสร้างแคช URL
   ใน `wincrypt.h` เป็นข้อมูลอ้างอิงสำหรับ CryptnetUrlCache
 - บทความของ Andrew Rathbun บน AboutDFIR และ **PCAParser** ของเขา งานวิจัยของ **Sygnia** และพาร์เซอร์ PCA
@@ -124,6 +126,12 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 - **bmc-tools** ของ ANSSI และประกาศของ CERT-FR เกี่ยวกับรูปแบบนี้, **RdpCacheStitcher** ของ BSI,
   อาร์ติแฟกต์ RDPCache ของ **Velociraptor** และปลั๊กอินแคช RDP ของ **dissect.target** เป็นข้อมูลอ้างอิง
   สำหรับแคชบิตแมปของ RDP ร่วมกับแคชบิตแมปแบบถาวรและตัวถอดรหัส interleaved RLE ของ **FreeRDP**
+- เอกสารรูปแบบแคชรูปขนาดย่อของ Windows Explorer ใน **libwtcdb** ของ Joachim Metz,
+  **Thumbcache Viewer** ของ Eric Kutcher และ **dissect.thumbcache** ของ Fox-IT เป็นข้อมูลอ้างอิงสำหรับ
+  แคชรูปขนาดย่อ และ dissect.thumbcache ยังเป็นการอ่านผลอย่างเป็นอิสระด้วย งานวิจัยของ Yogesh Khatri
+  ซึ่งเผยแพร่ไว้ในอาร์ติแฟกต์ ThumbCache ของ **Velociraptor** อธิบายตัวระบุของไฟล์ที่อยู่นอกดิสก์ของคอมพิวเตอร์เอง
+  DFIR Artifact Museum ให้แคชสาธารณะของ Windows 10 และ 11 ส่วน Greendale specimens ของ dfirlabs ให้แคชของ
+  Windows 7 พร้อมดัชนี Windows Search ของเครื่องเดียวกัน
 
 ## ข้อกำหนดและงานวิจัย { #specifications-and-research }
 

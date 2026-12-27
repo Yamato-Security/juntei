@@ -125,6 +125,21 @@ mit [libscca](https://github.com/libyal/libscca) verglichen, der unabhängigen P
 231 Zeilen des [PCAParser](https://github.com/AndrewRathbun/PCAParser) von Andrew Rathbun Feld für Feld überein, und
 die Testdateien von plaso ergeben die Werte, die die PCA-Parser von plaso erwarten.
 
+## .NET-CLR-Nutzungsprotokolle { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` liest die Protokolle selbst. Ein für den Vergleich in Python geschriebenes, unabhängiges
+Einlesen, das keinen Code mit Juntei teilt (das Python-Modul `csv` für die Werte und reguläre Ausdrücke für die drei
+Zeilenformate der Laufzeitumgebung), findet in jeder Spalte aller 31 Protokolle des Testsatzes denselben Wert, in der
+CSV-, JSON- und JSONL-Ausgabe gleichermaßen, und meldet Probleme bei genau den Protokollen, bei denen auch Juntei
+Probleme meldet. Die Protokolle sind 19, die `clr.dll` 4.8.10011.0 auf einer Labor-VM mit Windows 11 Version 26H2
+(ARM64) für Testprogramme und Windows PowerShell geschrieben hat, ausgeführt als Benutzer, SYSTEM, LocalService und
+NetworkService in den x64-, x86- und ARM64-Laufzeitumgebungen, sowie 12 synthetische Protokolle: leer, mit NUL
+gefüllt, abgeschnitten, aufgefüllt, UTF-16 und UTF-8 mit Byte Order Mark, LF-Zeilenumbrüche, Bytes, die kein UTF-8
+sind, eine Zeile mit 60.000 Zeichen, fehlerhafte Zeilen, gemischte Architekturen und der Ordner einer paketierten App.
+Die VM-Läufe haben außerdem ermittelt, wann die Laufzeitumgebung ein Protokoll schreibt: nur bei normaler Beendigung,
+höchstens einmal in 24 Stunden, wobei sie die Datei ersetzt, nie über 32 KiB und auf diesem Build nur, wenn
+`AllowPotentiallyInsecureAutoNgenBehaviors` gesetzt ist.
+
 ## USN-Journal { #usn-journal }
 
 Das Crate usn von [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ist ein gepflegter
@@ -370,6 +385,34 @@ MS-RDPBCGR 3.1.9 verwenden, wobei kein Befehl über das Ende der ersten Zeile ei
 bmc-tools dekodieren alle 3.000 zu denselben Pixeln. Beginnt ein Befehl in der ersten Zeile und reicht über sie hinaus,
 unterscheiden sich die beiden: Juntei folgt der Spezifikation und dem Decoder von FreeRDP, die die Regeln der ersten
 Zeile für den gesamten Befehl beibehalten, während bmc-tools die Regeln mitten im Befehl wechselt.
+
+## Miniaturansichten-Caches { #thumbnail-caches }
+
+`parse-file thumbcache` ist Junteis eigener Parser. Eine für den Vergleich in Python geschriebene unabhängige Lesart,
+die keinen Code mit Juntei teilt, findet in jedem Feld von 830 Einträgen und Indexeinträgen (18.234 Feldern) aus
+Caches aller Formatversionen denselben Wert: in den Windows-10- und Windows-11-Caches des DFIR Artifact Museum, den
+Testcaches von Windows Vista, 7, 8.1, 10 und 11 aus [dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache),
+den Windows-7-Caches der [Greendale-Specimens](https://github.com/dfirlabs/greendale-specimens) von dfirlabs, in
+Caches, die Windows 11 Version 26H2 auf einer Labor-VM geschrieben hat, bevor und nachdem es Miniaturansichten von
+eigens für die Tests erstellten Bildern angelegt hatte, und in synthetischen Caches von Windows Vista bis 11. Jede
+Header- und Datenprüfsumme der von Windows geschriebenen Caches stimmt, und aus ihnen wurden keine Einträge gecarvt.
+Die Tests von Juntei enthalten die Windows-11-Caches des Museums, die Einträge der drei Testbilder von der Labor-VM und
+die synthetischen Caches, darunter beschädigte Dateien.
+
+dissect.thumbcache, als separates Programm ausgeführt, liest dieselben 820 Einträge mit denselben Cache-IDs,
+Bezeichnern, Erweiterungen und SHA-256-Werten der Bilder; Caches von Windows 8 (Formatversion 30) liest es nicht. Es
+liest auch dieselben Indexeinträge, außer in Indizes von Windows 8.1, in denen es jeden Slot 4 Bytes zu spät liest:
+Seine Cache-IDs enthalten dort Flag-Bytes, und keine der 51 Cache-IDs, die es aus seinem eigenen Windows-8.1-Testindex liest,
+ist die ID eines Eintrags in den Caches daneben. Juntei liest die Slots ab Byte 120, wo die Anzahl der Slots und die Dateigröße
+sie verorten und wo ihre Offsets auf Einträge mit denselben Cache-IDs zeigen. Von Windows 8 geschriebene Caches standen
+nicht zur Verfügung; die synthetischen folgen der Beschreibung in libwtcdb.
+
+Die Cache-IDs sind dieselben, die Windows Search speichert. Auf der Labor-VM waren die IDs, die Windows über seine API
+für Miniaturansichten (`IThumbnailCache`) zurückgab, und die `System.ThumbnailCacheId` der Dateien die `CacheID`-Werte
+ihrer Einträge, und 13 Elemente der `Windows.db` der VM sind mit ihren Caches verknüpft. Die Windows-11- und
+Windows-10-Indizes des Museums verknüpfen 7 bzw. 8 Elemente (letzterer in seiner sauberen und in seiner „dirty“ Kopie
+gleichermaßen), der Windows-7-Index von Greendale 5, wie unter
+[Eine Miniaturansicht mit ihrer Datei verknüpfen](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file) beschrieben.
 
 ## ShimCache { #shimcache }
 

@@ -114,6 +114,10 @@ libyal의 독립적인 Prefetch 구현인 [libscca](https://github.com/libyal/li
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) 결과 231개 행이 모든 필드에서 일치하며, plaso의 테스트
 파일에서는 plaso의 PCA 파서가 기대하는 값이 나옵니다.
 
+## .NET CLR 사용 로그 { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs`는 로그를 직접 읽습니다. 비교를 위해 Python으로 따로 작성했으며 Juntei와 코드를 공유하지 않는 독립적인 판독기(값은 Python의 `csv` 모듈로, 런타임의 세 가지 줄 형식은 정규식으로 읽음)는, 테스트 세트의 로그 31개 모두의 모든 열에서 CSV, JSON, JSONL 출력 모두 같은 값을 얻으며, 문제를 보고하는 로그도 Juntei가 문제를 보고하는 로그와 정확히 같습니다. 테스트 로그는 실습용 VM의 Windows 11 버전 26H2(ARM64)에서 `clr.dll` 4.8.10011.0이 기록한 로그 19개와 합성 로그 12개입니다. 앞의 로그는 테스트 프로그램과 Windows PowerShell을 사용자, SYSTEM, LocalService, NetworkService로, x64, x86, ARM64 런타임에서 실행해 얻었습니다. 합성 로그는 빈 파일, NUL로 채운 파일, 잘린 파일, 패딩이 있는 파일, UTF-16과 바이트 순서 표시가 있는 UTF-8, LF 줄 바꿈, UTF-8이 아닌 바이트, 60,000자짜리 줄, 형식이 잘못된 줄, 섞인 아키텍처, 패키지 앱의 폴더입니다. VM 실행으로 런타임이 로그를 기록하는 조건도 확인했습니다. 정상 종료 시에만, 24시간에 최대 한 번, 파일을 통째로 교체하며, 32 KiB를 넘지 않고, 해당 빌드에서는 `AllowPotentiallyInsecureAutoNgenBehaviors`가 설정된 경우에만 기록합니다.
+
 ## USN 저널 { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser)의 usn 크레이트는
@@ -326,6 +330,33 @@ kofu에서는 `Cache????.bin` 파일 3개에 들어 있는 타일 1,911개가 �
 3,000개 모두를 같은 픽셀로 디코딩합니다. 오더가 첫 행에서 시작해 그 행을 넘어 이어지면 둘의 결과가
 달라집니다. Juntei는 사양과 FreeRDP 디코더를 따라 오더 전체에 첫 행의 규칙을 유지하지만, bmc-tools는 오더
 중간에 규칙을 바꿉니다.
+
+## 썸네일 캐시 { #thumbnail-caches }
+
+`parse-file thumbcache`는 Juntei의 자체 파서입니다. 비교를 위해 Python으로 따로 작성했으며 Juntei와 코드를
+공유하지 않는 독립적인 판독기는, 모든 형식 버전의 캐시에 있는 엔트리와 인덱스 엔트리 830개의 모든 필드(18,234개)에서
+같은 값을 얻습니다. 대상 캐시는 DFIR Artifact Museum의 Windows 10 및 Windows 11 캐시,
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache)의 Windows Vista, 7, 8.1, 10, 11 테스트 캐시,
+dfirlabs의 [Greendale 표본](https://github.com/dfirlabs/greendale-specimens)에 있는 Windows 7 캐시, 실습용 VM에서
+Windows 11 버전 26H2가 테스트용으로 만든 이미지의 썸네일을 만들기 전과 후에 기록한 캐시, 그리고 Windows Vista부터
+11까지의 합성 캐시입니다. Windows가 기록한 캐시의 헤더 체크섬과 데이터 체크섬은 모두 일치하며, 이 캐시에서
+카빙된 엔트리는 없었습니다. Juntei의 테스트에는 DFIR Artifact Museum의 Windows 11 캐시, 실습용 VM에서 얻은 테스트
+이미지 3개의 엔트리, 그리고 손상된 파일을 포함한 합성 캐시가 들어 있습니다.
+
+별도 프로그램으로 실행한 dissect.thumbcache는 같은 엔트리 820개를 같은 캐시 ID, 식별자, 확장명, 이미지
+SHA-256으로 읽습니다. Windows 8 캐시(형식 버전 30)는 읽지 못합니다. 인덱스 엔트리도 같게 읽지만, Windows 8.1
+인덱스에서는 모든 슬롯을 4바이트 늦게 읽습니다. 그 결과 이 인덱스에서 dissect.thumbcache가 출력하는 캐시 ID에는
+플래그 바이트가 들어가며, dissect.thumbcache가 자체 Windows 8.1 테스트 인덱스에서 읽는 캐시 ID 51개 중 어느 것도 옆에 있는
+캐시의 엔트리 ID가 아닙니다. Juntei는 슬롯을 120바이트 위치부터 읽습니다. 슬롯 수와 파일 크기로 계산하면 슬롯은
+그 위치에 있으며, 그렇게 읽은 슬롯의 오프셋은 같은 캐시 ID를 가진 엔트리를 가리킵니다. Windows 8이 기록한 캐시는
+구할 수 없었으며, 합성 캐시는 libwtcdb의 설명을 따릅니다.
+
+캐시 ID는 Windows Search가 보관하는 ID와 같습니다. 실습용 VM에서 Windows가 썸네일 API(`IThumbnailCache`)로
+반환한 썸네일 ID와 파일의 `System.ThumbnailCacheId`는 해당 엔트리의 `CacheID` 값과 같았으며, VM의 `Windows.db`에
+있는 항목 13개가 그 VM의 캐시와 연결됩니다.
+[썸네일을 파일과 연결하기](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file)에서 설명한 방법으로, DFIR
+Artifact Museum의 Windows 11 색인과 Windows 10 색인은 각각 항목 7개와 8개를(Windows 10 색인은 정상 사본과 더티
+사본 모두), Greendale의 Windows 7 색인은 항목 5개를 연결합니다.
 
 ## ShimCache { #shimcache }
 

@@ -85,6 +85,8 @@ Juntei 中；授權條款請參閱各專案。
   **artemis** 的 CA 資料庫讀取器，是 AD CS 憑證授權單位資料庫的參考依據，dissect.database 搭配 Python 的
   **cryptography** 套件則提供了獨立的讀取結果。SpecterOps 的 *Certified Pre-Owned* 研究說明了身分註記所要
   找出的憑證範本濫用手法。
+- **bohops** 對竄改 .NET CLR 使用記錄檔手法的研究，是執行階段何時寫入使用記錄檔以及
+  `NGenAssemblyUsageLog` 設定的參考依據。
 - AbdulRhman Alfaifi 的 **CryptnetURLCacheParser**，以及 Microsoft 針對 `wincrypt.h` 中 URL 快取結構的
   說明文件，是 CryptnetUrlCache 的參考依據。
 - Andrew Rathbun 在 AboutDFIR 上的文章及其 **PCAParser**、**Sygnia** 的研究，以及 **Plaso** 的 PCA 剖析器，
@@ -111,6 +113,11 @@ Juntei 中；授權條款請參閱各專案。
 - ANSSI 的 **bmc-tools** 及其關於此格式的 CERT-FR 公告、BSI 的 **RdpCacheStitcher**、**Velociraptor** 的
   RDPCache 跡證定義，以及 **dissect.target** 的 RDP 快取外掛程式，是 RDP 點陣圖快取的參考依據；
   **FreeRDP** 的持續性點陣圖快取與交錯式 RLE 解碼器亦然。
+- Joachim Metz 的 **libwtcdb** 對 Windows 檔案總管縮圖快取格式的說明文件、Eric Kutcher 的 **Thumbcache Viewer**
+  與 Fox-IT 的 **dissect.thumbcache** 是縮圖快取的參考依據，dissect.thumbcache 也提供了獨立的讀取結果。
+  Yogesh Khatri 發表於其 **Velociraptor** ThumbCache 跡證定義中的研究，說明了電腦本身磁碟以外之檔案的識別碼。
+  DFIR Artifact Museum 提供了公開的 Windows 10 與 11 快取，dfirlabs 的 Greendale 範例則提供了 Windows 7 的快取
+  及其 Windows Search 索引。
 
 ## 規格與研究 { #specifications-and-research }
 

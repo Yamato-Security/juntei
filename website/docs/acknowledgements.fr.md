@@ -94,6 +94,8 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   références pour les bases de données des autorités de certification AD CS ; dissect.database avec le package Python
   **cryptography** a constitué la lecture indépendante. Les travaux *Certified Pre-Owned* de SpecterOps ont décrit
   l'abus de modèles de certificats que recherchent les notes d'identité.
+- Les recherches de **bohops** sur la falsification des journaux d'utilisation du CLR .NET ont servi de référence pour
+  savoir quand le runtime écrit les journaux d'utilisation et pour le paramètre `NGenAssemblyUsageLog`.
 - Le **CryptnetURLCacheParser** d'AbdulRhman Alfaifi et la documentation de Microsoft sur les structures du cache
   d'URL de `wincrypt.h` ont servi de références pour CryptnetUrlCache.
 - L'article d'Andrew Rathbun sur AboutDFIR et son **PCAParser**, les recherches de **Sygnia** et les parseurs PCA
@@ -133,6 +135,12 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - **bmc-tools** de l'ANSSI et son bulletin du CERT-FR sur le format, **RdpCacheStitcher** du BSI, l'artefact RDPCache
   de **Velociraptor** et le plugin de cache RDP de **dissect.target** ont servi de références pour les caches bitmap
   RDP, avec le cache bitmap persistant et le décodeur RLE entrelacé de **FreeRDP**.
+- La documentation **libwtcdb** de Joachim Metz sur le format du cache des miniatures de l'Explorateur Windows,
+  **Thumbcache Viewer** d'Eric Kutcher et **dissect.thumbcache** de Fox-IT ont servi de références pour les caches de
+  miniatures, et dissect.thumbcache a fourni une lecture indépendante. Les recherches de Yogesh Khatri, publiées dans
+  son artefact ThumbCache pour **Velociraptor**, ont décrit les identifiants des fichiers situés hors des disques de
+  l'ordinateur lui-même. Le DFIR Artifact Museum a fourni des caches publics de Windows 10 et 11, et les spécimens
+  Greendale de dfirlabs ont fourni des caches de Windows 7 avec leur index Windows Search.
 
 ## Spécifications et recherches { #specifications-and-research }
 

@@ -115,6 +115,20 @@ milik libyal.
 seluruh 231 baris [PCAParser](https://github.com/AndrewRathbun/PCAParser) milik Andrew Rathbun sama untuk
 setiap field, dan berkas uji plaso menghasilkan nilai yang diharapkan oleh parser PCA milik plaso.
 
+## Log Penggunaan .NET CLR { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` membaca sendiri log-log tersebut. Pembacaan independen yang ditulis dengan Python untuk
+perbandingan, yang tidak berbagi kode dengan Juntei (modul `csv` Python untuk nilai-nilainya dan ekspresi reguler
+untuk tiga format baris runtime), menemukan nilai yang sama di setiap kolom dari seluruh 31 log dalam set uji, baik
+di keluaran CSV, JSON, maupun JSONL, dan melaporkan masalah tepat pada log yang juga dilaporkan bermasalah oleh
+Juntei. Log tersebut terdiri atas 19 log yang ditulis `clr.dll` 4.8.10011.0 di VM lab Windows 11 versi 26H2 (ARM64)
+untuk program uji dan Windows PowerShell, yang dijalankan sebagai pengguna, SYSTEM, LocalService, dan NetworkService
+di runtime x64, x86, dan ARM64, serta 12 log sintetis: kosong, berisi NUL, terpotong, ber-padding, UTF-16 dan UTF-8
+dengan byte order mark, jeda baris LF, byte yang bukan UTF-8, baris sepanjang 60.000 karakter, baris yang salah
+format, arsitektur campuran, dan folder aplikasi terpaket. Eksekusi di VM juga memastikan kapan runtime menulis log:
+hanya saat berhenti secara normal, paling banyak sekali dalam 24 jam, dengan mengganti berkasnya, tidak pernah
+melebihi 32 KiB, dan pada build tersebut hanya jika `AllowPotentiallyInsecureAutoNgenBehaviors` diatur.
+
 ## Jurnal USN { #usn-journal }
 
 Crate usn dari [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) adalah fork yang
@@ -359,6 +373,34 @@ mendekode seluruh 3.000 tile tersebut menjadi piksel yang sama. Ketika sebuah or
 dan berlanjut melewatinya, hasil keduanya berbeda: Juntei mengikuti spesifikasi dan dekoder FreeRDP, yang
 mempertahankan aturan baris pertama untuk seluruh order, sedangkan bmc-tools mengganti aturan di tengah
 order tersebut.
+
+## Cache thumbnail { #thumbnail-caches }
+
+`parse-file thumbcache` adalah parser milik Juntei sendiri. Sebuah pembacaan independen yang ditulis dalam
+Python khusus untuk perbandingan ini, dan tidak berbagi kode dengan Juntei, menemukan nilai yang sama di setiap
+field dari 830 entri dan entri indeks (18.234 field) dalam cache dari setiap versi format: cache Windows 10 dan
+Windows 11 milik DFIR Artifact Museum, cache uji Windows Vista, 7, 8.1, 10, dan 11 milik
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache), cache Windows 7 dari
+[spesimen Greendale](https://github.com/dfirlabs/greendale-specimens) milik dfirlabs, cache yang ditulis
+Windows 11 versi 26H2 di sebuah VM lab sebelum dan sesudah membuat thumbnail dari gambar yang dibuat untuk
+pengujian, serta cache sintetis Windows Vista hingga 11. Setiap checksum header dan data dari cache yang ditulis
+Windows cocok, dan tidak ada entri yang di-carve dari cache tersebut. Pengujian Juntei mencakup cache Windows 11
+milik museum, entri ketiga gambar uji dari VM lab, dan cache sintetis, termasuk berkas yang rusak.
+
+dissect.thumbcache, yang dijalankan sebagai program terpisah, membaca 820 entri yang sama, dengan ID cache,
+pengenal, ekstensi, dan SHA-256 gambar yang sama; alat ini tidak membaca cache Windows 8 (versi format 30).
+Alat ini juga membaca entri indeks yang sama, kecuali di indeks Windows 8.1, tempat alat ini membaca setiap slot
+4 byte terlambat: ID cache-nya di sana berisi byte flag, dan tak satu pun dari 51 ID cache yang dibacanya dari indeks uji
+Windows 8.1 miliknya sendiri merupakan ID sebuah entri di cache yang ada di sampingnya. Juntei membaca slot mulai dari byte
+120, tempat jumlah slot dan ukuran berkas menempatkannya dan tempat offset-nya menunjuk ke entri dengan ID cache
+yang sama. Tidak tersedia cache yang ditulis Windows 8; cache sintetisnya mengikuti deskripsi libwtcdb.
+
+ID cache tersebut adalah ID yang disimpan Windows Search. Di VM lab, ID thumbnail yang dikembalikan Windows
+melalui API thumbnail-nya (`IThumbnailCache`) dan `System.ThumbnailCacheId` milik berkas-berkasnya adalah nilai
+`CacheID` dari entri-entrinya, dan 13 item di `Windows.db` milik VM tersebut terkait dengan cache-nya. Indeks
+Windows 11 dan Windows 10 milik museum mengaitkan 7 dan 8 item (yang terakhir sama di salinan bersih maupun
+salinan dirty-nya), dan indeks Windows 7 Greendale 5 item, seperti dijelaskan di
+[Mengaitkan thumbnail dengan berkasnya](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
 
 ## ShimCache { #shimcache }
 

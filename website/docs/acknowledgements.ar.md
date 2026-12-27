@@ -91,6 +91,8 @@
   المرجع المصدق في **Velociraptor** و**artemis** مراجعَ لقواعد بيانات المرجع المصدق في AD CS؛ وقدّمت dissect.database
   مع حزمة **cryptography** في Python القراءةَ المستقلة. ووصفت أبحاث *Certified Pre-Owned* من SpecterOps إساءة استخدام
   قوالب الشهادات التي تبحث عنها ملاحظات الهوية.
+- كانت أبحاث **bohops** حول التلاعب بسجلات استخدام .NET CLR مرجعًا لمعرفة متى تكتب بيئة التشغيل سجلات
+  الاستخدام، ولإعداد `NGenAssemblyUsageLog`.
 - كانت أداة **CryptnetURLCacheParser** من AbdulRhman Alfaifi وتوثيق Microsoft لبنى ذاكرة التخزين المؤقت
   لعناوين URL في `wincrypt.h` مراجعَ لـ CryptnetUrlCache.
 - كانت مقالة Andrew Rathbun على AboutDFIR وأداته **PCAParser**، وأبحاث **Sygnia**، ومحللات PCA في
@@ -121,6 +123,12 @@
   RDPCache في **Velociraptor**، ومكوّن ذاكرة التخزين المؤقت لـ RDP الإضافي في **dissect.target**، مراجعَ لذاكرات
   التخزين المؤقت لصور RDP النقطية، إلى جانب ذاكرة التخزين المؤقت الدائمة للصور النقطية ومفكك ضغط interleaved RLE
   في **FreeRDP**.
+- كانت وثائق **libwtcdb** التي كتبها Joachim Metz عن تنسيق ذاكرة التخزين المؤقت للصور المصغّرة في Windows
+  Explorer، وأداة **Thumbcache Viewer** من Eric Kutcher، و**dissect.thumbcache** من Fox-IT، مراجعَ لذاكرات
+  التخزين المؤقت للصور المصغّرة، وكانت dissect.thumbcache أيضًا قراءةً مستقلة. ووصف بحث Yogesh Khatri، المنشور
+  في أثر ThumbCache الذي كتبه لـ **Velociraptor**، معرّفاتِ الملفات الموجودة خارج أقراص الكمبيوتر نفسه. وقدّم
+  DFIR Artifact Museum ذاكرات تخزين مؤقت عامة من Windows 10 و11، وقدّمت عينات Greendale من dfirlabs ذاكرات
+  تخزين مؤقت من Windows 7 مع فهرس Windows Search الخاص بها.
 
 ## المواصفات والأبحاث { #specifications-and-research }
 

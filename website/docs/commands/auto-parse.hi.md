@@ -35,7 +35,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 `--image-layout auto` के साथ, जिस वॉल्यूम के रूट में `Windows` हो और संग्रह का कोई चिह्न न हो, उसे डायरेक्टरी इंडेक्स की पुनर्प्राप्ति के लिए डिस्क माना जाता है। तार्किक संग्रह के लिए `--image-layout collection` उपयोग करें, ख़ासकर तब जब उसकी फ़ाइलें सीधे वॉल्यूम के रूट में रख दी गई हों; यह केवल निर्यात किए गए इंडेक्स पढ़ता है। डिस्क के मूल इंडेक्स को स्पष्ट रूप से पुनर्प्राप्त करने के लिए `--image-layout disk` उपयोग करें। मूल स्रोतों के पथ के अंत में `:$INDEX_ALLOCATION:$I30` होता है।
 
-Juntei इमेज के NTFS वॉल्यूम से पार्सिंग के लिए ज़रूरी फ़ाइलें एक निजी कार्यक्षेत्र में कॉपी करता है। इनमें रजिस्ट्री हाइव, NTFS मेटाडेटा, डेटाबेस, IIS और अन्य वेब सर्वर के लॉग, Windows फ़ायरवॉल के लॉग, PowerShell ट्रांसक्रिप्ट, शेल का इतिहास और शेड्यूल किए गए कार्य शामिल हैं। ESE डेटाबेस के लिए Juntei उसी फ़ोल्डर में मौजूद ट्रांज़ैक्शन लॉग और चेकपॉइंट फ़ाइलें भी कॉपी करता है (देखें [ESE लॉग रीप्ले](ese-recover.md))। अन्य सामान्य फ़ाइलों की जगह आम तौर पर ऐसी खाली फ़ाइलें दिखाई देती हैं जिनमें बदलाव का मूल समय बना रहता है। किसी फ़ाइल की सामग्री की ज़रूरत पड़ने पर `persistence-hunter` उसे सीधे इमेज से पढ़ता है, जैसे स्टार्टअप एंट्री में दर्ज प्रोग्राम की सामग्री।
+Juntei इमेज के NTFS वॉल्यूम से पार्सिंग के लिए ज़रूरी फ़ाइलें एक निजी कार्यक्षेत्र में कॉपी करता है। इनमें रजिस्ट्री हाइव, NTFS मेटाडेटा, डेटाबेस, IIS और अन्य वेब सर्वर के लॉग, Windows फ़ायरवॉल के लॉग, PowerShell ट्रांसक्रिप्ट, शेल का इतिहास, थंबनेल कैश और शेड्यूल किए गए कार्य शामिल हैं। ESE डेटाबेस के लिए Juntei उसी फ़ोल्डर में मौजूद ट्रांज़ैक्शन लॉग और चेकपॉइंट फ़ाइलें भी कॉपी करता है (देखें [ESE लॉग रीप्ले](ese-recover.md))। अन्य सामान्य फ़ाइलों की जगह आम तौर पर ऐसी खाली फ़ाइलें दिखाई देती हैं जिनमें बदलाव का मूल समय बना रहता है। किसी फ़ाइल की सामग्री की ज़रूरत पड़ने पर `persistence-hunter` उसे सीधे इमेज से पढ़ता है, जैसे स्टार्टअप एंट्री में दर्ज प्रोग्राम की सामग्री।
 
 **परिणामों के अलावा कॉपी की गई फ़ाइलों के लिए पर्याप्त स्थान रखें।** समर्थित होने पर शून्य क्षेत्रों को स्पार्स रूप में लिखा जाता है। नाम, संरचना, हार्ड लिंक और संशोधन समय सुरक्षित रहते हैं। LNK और Jump List के स्रोत समय मूल NTFS मेटाडेटा स्नैपशॉट से आते हैं, अस्थायी फ़ाइलों से नहीं। पार्सर त्रुटियों सहित सामान्य समापन प्रतियाँ हटाता है; जबरन समाप्ति उन्हें छोड़ सकती है। स्रोत केवल पढ़ने योग्य रहता है; लंबित VHDX लॉग सिर्फ़ मेमोरी में लागू होते हैं।
 
@@ -161,7 +161,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**65 समूहों में 276 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**67 समूहों में 279 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -198,6 +198,8 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - LNK shortcuts
 - Jump Lists
 - Recycle Bin: deleted items के मूल paths, sizes, deletion times और users
+- [Thumbnail caches](../artifacts/thumbcache.md): Explorer द्वारा cache किया गया हर thumbnail, उसके cache ID,
+  image type, size और SHA-256 के साथ (images सहेजी नहीं जातीं)
 - Scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`): हर task के actions, account, triggers,
   settings और registration details, साथ ही `.job` file का last run
 - RDP bitmap caches: उपयोगकर्ता द्वारा देखी गई remote screens के tiles, हर cache file की collage
@@ -219,6 +221,7 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - network profiles, interfaces, shares, port proxies और routes
 - LSA secrets के नाम और times, और उपयोग में cached domain logons (कुछ भी decrypt नहीं किया जाता)
 - [प्रोग्राम संगतता सहायक लॉग](../artifacts/pca.md)
+- [.NET CLR उपयोग लॉग](../artifacts/clr-usage-logs.md)
 - [PowerShell इतिहास](../artifacts/powershell-history.md), [PowerShell ट्रांसक्रिप्ट](../artifacts/powershell-transcripts.md), [Unix शेल और REPL इतिहास](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
 - [Windows फ़ायरवॉल लॉग](../artifacts/firewall.md)
@@ -324,6 +327,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -403,6 +408,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── PrefetchTimeline-logs.txt
 │   │   ├── PCA.csv
 │   │   ├── PCA-logs.txt
+│   │   ├── CLRUsageLogs.csv
+│   │   ├── CLRUsageLogs-logs.txt
 │   │   ├── SRUM-AppResourceUseInfo.csv
 │   │   ├── SRUM-AppTimelineProvider.csv
 │   │   ├── Registry-UserAssist.csv
@@ -452,12 +459,12 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `Communication` | Outlook PST, OST, MSG और OFT files: folders, items, recipients, attachments, contacts, calendar items और tasks; Windows सूचनाएँ (`wpndatabase.db`) |
 | `ExternalDevices` | USB devices और volumes |
 | `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open और Save As संवाद, RecentDocs, ShellBags |
-| `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
+| `FileExistence` | Amcache, Recycle Bin, ShimCache, thumbnail caches, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS jobs (queued downloads और uploads); CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); Windows Firewall logs (allowed connections और dropped packets); IIS requests और, `--sigma` के साथ, उनके Sigma alerts; network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications; Apache, Nginx और Tomcat के access logs, उनके Sigma alerts के साथ |
 | `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect logs; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति; `ntds.dit` से Active Directory accounts, computers और groups |
 | `Persistence` | Persistence Hunter के findings, boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`) |
-| `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
+| `ProcessExecution` | Application compatibility, BAM और DAM, .NET CLR usage logs, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
 | `Registry` | सामान्य hive keys और values, recover किए गए records सहित |
 | `SecurityProducts` | Defender detection history; Defender quarantine metadata और वैकल्पिक रूप से extract किया गया content; security settings (Defender, UAC, credential protection, RDP, firewall, logging) |
 | `ShellHistory` | PowerShell PSReadLine कमांड इतिहास; फ़ाइल संशोधन समय मेटाडेटा है, कमांड निष्पादन समय नहीं होते; Unix शेल (Git Bash और WSL) और Python तथा Node.js प्रॉम्प्ट के इतिहास |
@@ -478,6 +485,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`CLRUsageLogs.csv`,
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
@@ -489,7 +497,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` और `Notifications.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv` और `Notifications.csv` हैं। Registry से प्राप्त tables `Registry-` prefix का उपयोग करती हैं, जिनमें
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` और `Registry-SystemInfo.csv` शामिल हैं।
 सामान्य hive keys और values `Registry-Dump.csv` में होते हैं। Amcache tables
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
@@ -755,3 +763,7 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Unix शेल और REPL इतिहास { #unix-shell-and-repl-histories }
 
 `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` और `.node_repl_history` उपयोगकर्ता, सेवा और सिस्टम प्रोफ़ाइलों में और WSL डिस्ट्रीब्यूशन के होम फ़ोल्डरों (`rootfs\home\<user>` और `rootfs\root`, और पहली WSL रिलीज़ के `lxss\home\<user>` और `lxss\root`) में खोजी जाती हैं, और VHDX/E01 स्टेजिंग में कॉपी होती हैं। दूसरे फ़ोल्डरों में इन्हीं नामों वाली फ़ाइलें शामिल नहीं होतीं। परिणाम `ShellHistory/ShellHistory.csv` (या चुने प्रारूप के लिए `.json`/`.jsonl`) में सहेजे जाते हैं। समय UTC में हैं, इसलिए `-Z` उन्हें अपने ऑफ़सेट पर दिखाता है, और `super-timeline` समय वाली हर प्रविष्टि से एक इवेंट बनाता है। ज़्यादातर प्रविष्टियों का कोई समय नहीं होता, और वे केवल पार्स किए गए परिणामों में रहती हैं। [Unix शेल और REPL इतिहास](../artifacts/shell-history.md) देखें।
+
+## थंबनेल कैश { #thumbnail-caches }
+
+`thumbcache_idx.db` सहित `thumbcache_*.db` फ़ाइलें किसी भी फ़ोल्डर में खोजी जाती हैं और VHDX/E01 स्टेजिंग में कॉपी होती हैं। परिणाम `FileExistence/Thumbcache.csv` (या चुने प्रारूप के लिए `.json`/`.jsonl`) में सहेजे जाते हैं, हर कैश किए गए थंबनेल के लिए एक पंक्ति। इमेज सहेजी नहीं जातीं; उनके लिए एकत्र किए गए `Explorer` फ़ोल्डरों पर `parse-file thumbcache --extract <DIR>` चलाएँ। केवल Windows Vista के इंडेक्स में समय होते हैं, यानी स्रोत फ़ाइलों के अंतिम संशोधन समय: `-Z` उन्हें अपने ऑफ़सेट पर दिखाता है, और `super-timeline` हर एक से एक इवेंट बनाता है। [थंबनेल कैश](../artifacts/thumbcache.md) देखें।

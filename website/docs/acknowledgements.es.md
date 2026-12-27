@@ -103,6 +103,8 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   las bases de datos de entidades de certificación de AD CS; dissect.database con el paquete **cryptography** de Python
   fue la lectura independiente. La investigación *Certified Pre-Owned* de SpecterOps describió el abuso de plantillas
   de certificado que buscan las notas de identidad.
+- La investigación de **bohops** sobre la manipulación de los registros de uso del CLR de .NET sirvió de referencia
+  sobre cuándo escribe el runtime los registros de uso y sobre la opción `NGenAssemblyUsageLog`.
 - El **CryptnetURLCacheParser** de AbdulRhman Alfaifi y la documentación de Microsoft sobre las estructuras de la
   caché de URL de `wincrypt.h` sirvieron de referencia para CryptnetUrlCache.
 - El artículo de Andrew Rathbun en AboutDFIR y su **PCAParser**, la investigación de **Sygnia** y los analizadores
@@ -143,6 +145,12 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   RDPCache de **Velociraptor** y el plugin de caché de RDP de **dissect.target** sirvieron de referencia para las
   cachés de mapas de bits de RDP, junto con la caché persistente de mapas de bits y el decodificador de RLE
   entrelazado de **FreeRDP**.
+- La documentación de **libwtcdb** de Joachim Metz sobre el formato de la caché de miniaturas del Explorador de
+  Windows, **Thumbcache Viewer** de Eric Kutcher y **dissect.thumbcache** de Fox-IT sirvieron de referencia para las
+  cachés de miniaturas, y dissect.thumbcache fue además una lectura independiente. La investigación de Yogesh Khatri,
+  publicada en su artefacto ThumbCache de **Velociraptor**, describió los identificadores de los archivos situados
+  fuera de los discos del propio equipo. El DFIR Artifact Museum aportó cachés públicas de Windows 10 y 11, y los
+  especímenes de Greendale de dfirlabs aportaron cachés de Windows 7 con su índice de Windows Search.
 
 ## Especificaciones e investigación { #specifications-and-research }
 

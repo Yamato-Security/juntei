@@ -6,6 +6,7 @@
 | [`parse-ese ual`](../artifacts/ual.md) | 7 | `CLIENTS`, `ROLE_ACCESS`, `DNS`, `VIRTUALMACHINES`, `SYSTEM_IDENTITY`, `CHAINED_DATABASES`, `ROLE_IDS` |
 | [`parse-ese webcache`](../artifacts/webcache.md) | 5 | `WebCache History`, `WebCache Downloads`, `WebCache Cookies`, `WebCache Entries`, `WebCache Containers` |
 | [`parse-ese windows-search`](../artifacts/windows-search.md)<br>[`parse-sqlite windows-search`](../artifacts/windows-search.md) | 2 | `SystemIndex_PropertyStore`, `SystemIndex_Gthr + SystemIndex_GthrPth` |
+| [`parse-file clr-usage-logs`](../artifacts/clr-usage-logs.md) | 1 | `CLR_v4.0*\UsageLogs\*.log` |
 | [`parse-file cryptnet-url-cache`](../artifacts/cryptnet-url-cache.md) | 2 | `CryptnetUrlCache\MetaData`, `CryptnetUrlCache\Content` |
 | [`parse-file defender-history`](../artifacts/defender-history.md) | 1 | `DetectionHistory` |
 | [`parse-file defender-logs`](../artifacts/defender-logs.md) | 2 | `MPLog-*.log`, `MPDetection-*.log` |
@@ -25,6 +26,7 @@
 | [`parse-file remote-access`](../artifacts/remote-access-logs.md) | 11 | `AnyDesk connection_trace.txt`, `AnyDesk file_transfer_trace.txt`, `AnyDesk *.trace`, `TeamViewer Connections_incoming.txt`, `TeamViewer Connections.txt`, `TeamViewer*_Logfile.log`, `Splashtop SPLog.txt`, `Splashtop FTCLog.txt`, `RustDesk`, `Atera log.txt`, `ScreenConnect user.config` |
 | [`parse-file scheduled-tasks`](../artifacts/scheduled-tasks.md) | 2 | `Task Scheduler 2.0 XML`, `Task Scheduler 1.0 (*.job)` |
 | [`parse-file shell-history`](../artifacts/shell-history.md) | 6 | `.bash_history`, `.sh_history`, `.zsh_history / .zhistory`, `fish_history`, `.python_history`, `.node_repl_history` |
+| [`parse-file thumbcache`](../artifacts/thumbcache.md) | 2 | `thumbcache_*.db`, `thumbcache_idx.db` |
 | [`parse-file web-access-logs`](../artifacts/web-access-logs.md) | 3 | `Apache httpd access log`, `Nginx access log`, `Tomcat AccessLogValve log` |
 | [`parse-ntfs boot`](../artifacts/boot.md) | 1 | `$Boot` |
 | [`parse-ntfs i30`](../artifacts/i30.md) | 1 | `$I30` |

@@ -120,6 +120,23 @@ Kodu çözülmüş çıktısı, libyal'ın bağımsız Prefetch uygulaması olan
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) aracının 231 satırının tümü alan alan aynıdır; plaso'nun
 test dosyaları da plaso'nun PCA ayrıştırıcılarının beklediği değerleri verir.
 
+## .NET CLR kullanım günlükleri { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` günlükleri kendisi okur. Karşılaştırma için Python'da yazılan ve Juntei ile
+hiçbir kodu paylaşmayan bağımsız bir okuma (değerler için Python'un `csv` modülü, çalışma zamanının üç
+satır biçimi için düzenli ifadeler), test kümesindeki 31 günlüğün tamamında, CSV, JSON ve JSONL
+çıktısında aynı şekilde, her sütunda aynı değeri bulur ve tam olarak Juntei'nin sorun bildirdiği
+günlükler için sorun bildirir. Günlüklerin 19'u, `clr.dll` 4.8.10011.0 dosyasının bir Windows 11 sürüm
+26H2 (ARM64) laboratuvar sanal makinesinde test programları ve Windows PowerShell için yazdığı
+günlüklerdir; programlar bir kullanıcı, SYSTEM, LocalService ve NetworkService olarak x64, x86 ve ARM64
+çalışma zamanlarında çalıştırıldı. Kalan 12'si sentetik günlüklerdir: boş, NUL ile doldurulmuş,
+kesilmiş, dolgulu, UTF-16 ve bayt sırası işaretli UTF-8 dosyalar, LF satır sonları, UTF-8 olmayan
+baytlar, 60.000 karakterlik bir satır, hatalı biçimlendirilmiş satırlar, karışık mimariler ve
+paketlenmiş bir uygulamanın klasörü. Sanal makinedeki çalıştırmalar, çalışma zamanının bir günlüğü ne
+zaman yazdığını da ortaya koydu: yalnızca normal bir kapanmada, 24 saatte en fazla bir kez, dosyanın
+yerine yenisini yazarak, hiçbir zaman 32 KiB'ı aşmadan ve bu yapıda yalnızca
+`AllowPotentiallyInsecureAutoNgenBehaviors` ayarlıyken.
+
 ## USN Günlüğü { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) içindeki usn crate'i,
@@ -373,6 +390,35 @@ rastgele 16 bitlik karo; bu karolarda hiçbir komut karonun ilk satırının son
 karonun hepsini aynı piksellere çözer. Bir komut ilk satırda başlayıp bu satırın ötesine geçtiğinde ikisi ayrışır:
 Juntei, komutun tamamı boyunca ilk satırın kurallarını koruyan spesifikasyonu ve FreeRDP'nin kod çözücüsünü izler;
 bmc-tools ise komutun ortasında kural değiştirir.
+
+## Küçük resim önbellekleri { #thumbnail-caches }
+
+`parse-file thumbcache`, Juntei'nin kendi ayrıştırıcısıdır. Karşılaştırma için Python ile yazılmış ve Juntei ile
+hiçbir kodu paylaşmayan bağımsız bir okuma, her biçim sürümünden önbelleklerdeki 830 girdi ve indeks girdisinin
+(18.234 alan) her alanında aynı değeri bulur. Bu önbellekler şunlardır: DFIR Artifact Museum'un Windows 10 ve
+Windows 11 önbellekleri, [dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache) aracının Windows Vista,
+7, 8.1, 10 ve 11 test önbellekleri, dfirlabs'in [Greendale örneklerindeki](https://github.com/dfirlabs/greendale-specimens)
+Windows 7 önbellekleri, Windows 11 sürüm 26H2'nin bir laboratuvar sanal makinesinde, testler için hazırlanan
+görüntülerin küçük resimlerini oluşturmadan önce ve sonra yazdığı önbellekler ve Windows Vista'dan 11'e kadar
+sentetik önbellekler. Windows'un yazdığı önbelleklerin her başlık ve veri sağlama toplamı uyar ve bunlardan hiçbir
+girdi oyulmamıştır. Juntei'nin testleri müzenin Windows 11 önbelleklerini, laboratuvar sanal makinesindeki üç test
+görüntüsünün girdilerini ve hasarlı dosyalarla birlikte sentetik önbellekleri içerir.
+
+Ayrı bir program olarak çalıştırılan dissect.thumbcache, aynı 820 girdiyi aynı önbellek kimlikleri, tanımlayıcılar,
+uzantılar ve görüntü SHA-256 değerleriyle okur; Windows 8 önbelleklerini (biçim sürümü 30) okumaz. Aynı indeks
+girdilerini de okur; ancak Windows 8.1 indekslerinde her yuvayı 4 bayt geç okur: oradaki önbellek kimlikleri bayrak
+baytları içerir ve kendi Windows 8.1 test indeksinden okuduğu 51 önbellek kimliğinin hiçbiri, yanındaki
+önbelleklerde bulunan bir girdinin kimliği değildir. Juntei yuvaları, yuva sayısı ile dosya boyutunun yuvaları yerleştirdiği ve ofsetlerinin
+aynı önbellek kimliklerine sahip girdileri gösterdiği yerden, yani 120. bayttan itibaren okur. Windows 8'in yazdığı
+hiçbir önbellek bulunamadı; sentetik olanlar libwtcdb'nin açıklamasını izler.
+
+Önbellek kimlikleri, Windows Search'ün tuttuğu kimliklerdir. Laboratuvar sanal makinesinde Windows'un küçük resim
+API'si (`IThumbnailCache`) aracılığıyla döndürdüğü küçük resim kimlikleri ve dosyaların `System.ThumbnailCacheId`
+değerleri, girdilerinin `CacheID` değerleriydi; sanal makinenin `Windows.db` dosyasındaki 13 öğe önbelleklerine
+bağlanır. Müzenin Windows 11 ve Windows 10 dizinleri sırasıyla 7 ve 8 öğeyi (ikincisi temiz ve kirli kopyalarında
+aynı şekilde), Greendale Windows 7 dizini ise 5 öğeyi bağlar; bu bağlantılar
+[Küçük resmi dosyasına bağlama](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file) bölümünde anlatıldığı gibi
+kurulur.
 
 ## ShimCache { #shimcache }
 

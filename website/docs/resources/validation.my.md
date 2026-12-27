@@ -126,6 +126,20 @@ ForensicRS ၏ [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) �
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) ၏ row 231 ခုလုံးသည် field တိုင်း တူညီပြီး plaso ၏ စမ်းသပ်ဖိုင်များသည်
 plaso ၏ PCA parser များ မျှော်လင့်ထားသော value များကို ပေးပါသည်။
 
+## .NET CLR အသုံးပြုမှု မှတ်တမ်းများ { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` သည် log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ နှိုင်းယှဉ်ရန်အတွက် Python ဖြင့် ရေးထားပြီး Juntei နှင့်
+code မျှဝေခြင်း မရှိသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခု (value များအတွက် Python ၏ `csv` module နှင့် runtime ၏ စာကြောင်း
+ပုံစံ သုံးမျိုးအတွက် regular expression များ) သည် စမ်းသပ်အစုရှိ log 31 ခုလုံး၏ column တိုင်းတွင် CSV၊ JSON နှင့် JSONL output
+အားလုံး၌ တူညီသော value ကို တွေ့ရှိပြီး Juntei က problem ဖော်ပြသော log များအတွက်သာ problem များကို ဖော်ပြပါသည်။ log များမှာ
+Windows 11 version 26H2 (ARM64) lab VM ပေါ်တွင် `clr.dll` 4.8.10011.0 က ရေးခဲ့သော log 19 ခု (စမ်းသပ်ပရိုဂရမ်များနှင့် Windows
+PowerShell ကို အသုံးပြုသူ၊ SYSTEM၊ LocalService နှင့် NetworkService အဖြစ် x64၊ x86 နှင့် ARM64 runtime များတွင် run ခဲ့သည်)
+နှင့် synthetic log 12 ခု ဖြစ်ပါသည်- ဗလာ၊ NUL ဖြင့် ပြည့်နေသော၊ ပြတ်နေသော၊ padding ပါသော၊ UTF-16 နှင့် byte order mark ပါသော
+UTF-8၊ LF line break များ၊ UTF-8 မဟုတ်သော byte များ၊ စာလုံး 60,000 ပါသော စာကြောင်းတစ်ကြောင်း၊ ပုံစံမမှန်သော စာကြောင်းများ၊
+ရောနှောနေသော architecture များနှင့် packaged app တစ်ခု၏ ဖိုင်တွဲ။ VM run များက runtime သည် log ကို မည်သည့်အခါ ရေးသည်ကိုလည်း
+အတည်ပြုခဲ့ပါသည်- ပုံမှန် shutdown ဖြစ်ချိန်တွင်သာ၊ 24 နာရီအတွင်း အများဆုံး တစ်ကြိမ်၊ ဖိုင်ကို အစားထိုး၍၊ 32 KiB ထက် ဘယ်တော့မှ
+မကျော်ဘဲ ထို build တွင် `AllowPotentiallyInsecureAutoNgenBehaviors` သတ်မှတ်ထားမှသာ ရေးပါသည်။
+
 ## USN ဂျာနယ် { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ၏ usn crate သည်
@@ -376,6 +390,37 @@ tile များ ပါဝင်သော အများသုံး `.bmc` ca
 decode လုပ်ပါသည်။ order တစ်ခုသည် ပထမ row တွင် စတင်ပြီး ထို row ကို ကျော်လွန်၍ ဆက်သွားသည့်အခါ နှစ်ခု၏ ရလဒ်
 ကွဲပြားပါသည်- Juntei သည် order တစ်ခုလုံးအတွက် ပထမ row ၏ စည်းမျဉ်းများကို ဆက်ထိန်းထားသော specification နှင့်
 FreeRDP ၏ decoder ကို လိုက်နာပြီး bmc-tools မူ order ၏ အလယ်တွင် စည်းမျဉ်းကို ပြောင်းလဲပါသည်။
+
+## Thumbnail cache များ { #thumbnail-caches }
+
+`parse-file thumbcache` သည် Juntei ၏ ကိုယ်ပိုင် parser ဖြစ်ပါသည်။ နှိုင်းယှဉ်ရန်အတွက် Python ဖြင့် ရေးသားထားပြီး Juntei
+နှင့် code မျှဝေခြင်း မရှိသော သီးခြားလွတ်လပ်သည့် ဖတ်ရှုမှုတစ်ခုသည် format ဗားရှင်းတိုင်း၏ cache များရှိ entry နှင့်
+index entry 830 ခု (field 18,234 ခု) ၏ field တိုင်းတွင် တူညီသော value ကို တွေ့ရှိပါသည်- DFIR Artifact Museum ၏
+Windows 10 နှင့် Windows 11 cache များ၊ [dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache) ၏
+Windows Vista၊ 7၊ 8.1၊ 10 နှင့် 11 test cache များ၊ dfirlabs ၏
+[Greendale specimens](https://github.com/dfirlabs/greendale-specimens) ၏ Windows 7 cache များ၊ စမ်းသပ်မှုအတွက်
+ပြုလုပ်ထားသော ပုံများ၏ thumbnail များကို မဖန်တီးမီနှင့် ဖန်တီးပြီးနောက် lab VM ပေါ်ရှိ Windows 11 version 26H2 က
+ရေးခဲ့သော cache များနှင့် Windows Vista မှ 11 အထိ synthetic cache များ ဖြစ်ပါသည်။ Windows ရေးခဲ့သော cache များ၏
+header နှင့် data checksum တိုင်း ကိုက်ညီပြီး ၎င်းတို့မှ carve လုပ်ခဲ့သော entry တစ်ခုမျှ မရှိပါ။ Juntei ၏
+စမ်းသပ်မှုများတွင် DFIR Artifact Museum ၏ Windows 11 cache များ၊ lab VM မှ test ပုံ သုံးပုံ၏ entry များနှင့်
+ပျက်စီးနေသော ဖိုင်များ ပါဝင်သည့် synthetic cache များ ပါဝင်ပါသည်။
+
+သီးခြား program အဖြစ် run ထားသော dissect.thumbcache သည် တူညီသော entry 820 ခုကို တူညီသော cache ID များ၊
+identifier များ၊ extension များနှင့် ပုံ၏ SHA-256 များဖြင့် ဖတ်ပါသည်။ ၎င်းသည် Windows 8 cache များ (format version
+30) ကို မဖတ်ပါ။ တူညီသော index entry များကိုလည်း ဖတ်ပါသည်။ ခြွင်းချက်မှာ Windows 8.1 index များ ဖြစ်ပြီး ထိုနေရာတွင်
+၎င်းသည် slot တိုင်းကို 4 byte နောက်ကျ၍ ဖတ်ပါသည်- ထိုနေရာရှိ ၎င်း၏ cache ID များတွင် flag byte များ ပါနေပြီး ၎င်း၏
+ကိုယ်ပိုင် Windows 8.1 test index မှ ၎င်းဖတ်သော cache ID 51 ခုအနက် တစ်ခုမျှ ဘေးရှိ cache များထဲမှ entry တစ်ခု၏ ID မဟုတ်ပါ။ Juntei
+သည် slot များကို byte 120 မှ စ၍ ဖတ်ပါသည်- ၎င်းသည် slot အရေအတွက်နှင့် ဖိုင်အရွယ်အစားအရ slot များ ရှိရမည့်နေရာ
+ဖြစ်ပြီး ၎င်းတို့၏ offset များက တူညီသော cache ID ပါသည့် entry များကို ညွှန်ပြသည့်နေရာလည်း ဖြစ်ပါသည်။ Windows 8
+ရေးခဲ့သော cache များကို မရရှိခဲ့ပါ။ synthetic cache များသည် libwtcdb ၏ ဖော်ပြချက်အတိုင်း ဖြစ်ပါသည်။
+
+cache ID များသည် Windows Search ထိန်းထားသော ID များ ဖြစ်ပါသည်။ lab VM ပေါ်တွင် Windows က ၎င်း၏ thumbnail API
+(`IThumbnailCache`) မှတစ်ဆင့် ပြန်ပေးခဲ့သော thumbnail ID များနှင့် ဖိုင်များ၏ `System.ThumbnailCacheId` တို့သည်
+၎င်းတို့၏ entry များ၏ `CacheID` value များ ဖြစ်ခဲ့ပြီး VM ၏ `Windows.db` ရှိ item 13 ခုသည် ၎င်း၏ cache များနှင့်
+ချိတ်ဆက်ပါသည်။ DFIR Artifact Museum ၏ Windows 11 နှင့် Windows 10 အညွှန်းများသည် item 7 ခုနှင့် 8 ခုကို
+(နောက်တစ်ခုမှာ ၎င်း၏ clean နှင့် dirty မိတ္တူ နှစ်ခုစလုံးတွင်) ချိတ်ဆက်ပြီး Greendale ၏ Windows 7 အညွှန်းသည် 5 ခုကို
+ချိတ်ဆက်ပါသည်။ [Thumbnail တစ်ခုကို ၎င်း၏ ဖိုင်နှင့် ချိတ်ဆက်ခြင်း](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file)
+တွင် ဖော်ပြထားသည့်အတိုင်း ဖြစ်ပါသည်။
 
 ## ShimCache { #shimcache }
 

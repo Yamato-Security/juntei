@@ -1,6 +1,6 @@
 # Sumber bukti yang didukung { #supported-evidence }
 
-[**276 artefak dalam 65 kelompok**](#individual-artifacts)
+[**279 artefak dalam 67 kelompok**](#individual-artifacts)
 
 | Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | NTFS `$LogFile` | `parse-ntfs logfile` | Metadata redo/undo, nama dan timestamp lama, penulisan ke Jurnal USN | Retensi sirkular yang singkat; waktu metadata bukan waktu transaksi; tidak ada pemutaran ulang |
 | Prefetch | `parse-file prefetch` | Eksekusi program, jumlah eksekusi, waktu eksekusi terbaru, berkas yang dimuat | Hanya riwayat waktu eksekusi yang terbatas yang disimpan |
 | Log Asisten Kompatibilitas Program (Windows 11) | `parse-file pca` | Peluncuran terakhir setiap program, abnormal exit beserta kode keluarnya, driver yang diblokir, dan installer yang gagal, dengan ID program Amcache | Hanya sebagian peluncuran yang tercatat (tidak dari baris perintah atau scheduled task); waktu peluncuran hanyalah peluncuran terakhir |
+| Log penggunaan .NET CLR | `parse-file clr-usage-logs` | Nama program .NET Framework yang berjalan sebagai setiap akun, beserta assembly GAC dan native image yang dimuatnya | Tidak ada waktu di dalam berkas (baca waktu `$MFT`-nya); hanya ditulis saat keluar secara normal, paling banyak sekali sehari, dan pada build runtime yang diuji hanya jika sebuah nilai registry diatur |
 | Jurnal USN `$J` | `parse-ntfs usn-journal` | Pembuatan, penghapusan, penggantian nama, penulisan, path historis | Jurnal sirkular; mencatat perubahan, bukan konten berkas |
 | Indeks direktori `$I30` | `parse-ntfs i30` | Berkas dalam sebuah direktori; nama, waktu, dan ukuran berkas yang mungkin telah dihapus atau diganti namanya yang tertinggal di slack indeks | Slack bersifat parsial dan tidak menyatakan apa pun tentang kapan sebuah entri dihapus |
 | Sektor boot NTFS `$Boot` | `parse-ntfs boot` | Nomor seri volume yang dicatat oleh LNK, Jump Lists, dan Prefetch; geometri dan lokasi `$MFT`; hash boot code untuk dibandingkan antar-host | Nomor seri dapat diubah atau berulang; boot code yang berbeda adalah petunjuk, bukan bukti adanya bootkit |
@@ -19,6 +20,7 @@
 | [Log IIS W3C dan HTTPERR](../commands/execution.md#parse-file-iis) | `parse-file iis` | Permintaan web, kode status, kesalahan HTTP.sys, dan kecocokan Sigma opsional | HTTP.sys dapat menolak permintaan sebelum mencapai IIS. Kecocokan saja tidak membuktikan serangan berhasil. |
 | [Log akses Apache, Nginx, dan Tomcat](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | Permintaan web beserta waktu UTC dan offset yang tercatat, kode status, pengguna, agen pengguna, dan kecocokan Sigma opsional | Tidak ada body permintaan; klien bisa berupa proxy; kecocokan saja tidak membuktikan serangan berhasil |
 | Indeks Windows Search | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 dan yang lebih baru) | Setiap berkas, folder, e-mail, dan halaman web yang dibaca pengindeks, beserta path, ukuran, pemilik, waktu berkas, waktu pengindeksan, judul, penulis, cuplikan teks, dan nama komputernya; item yang dihapus sejak perayapan terakhir | Waktunya adalah salinan yang diambil pengindeks; indeks menunjukkan bahwa pengindeks membaca sebuah item, bukan bahwa pengguna membukanya; `Windows.edb` yang dirty kehilangan perubahan di log transaksinya, dan database SQLite yang dikumpulkan tanpa berkas `-wal`-nya kehilangan perubahan terbarunya |
+| Cache thumbnail | `parse-file thumbcache` | Thumbnail yang dibuat Explorer dari gambar, video, dokumen, dan folder milik pengguna, yang dapat bertahan lebih lama daripada berkasnya: setiap gambar (disimpan dengan `--extract`), SHA-256-nya, dan ID cache-nya, yang dikaitkan indeks Windows Search dengan path berkas; entri hasil carving | Tidak ada waktu kecuali waktu modifikasi sumber di Windows Vista; sebagian besar entri tidak menyebutkan nama berkasnya; Disk Cleanup dapat mengosongkan cache |
 | Browser web (berbasis Chromium dan Firefox) | `parse-sqlite browser` | Halaman yang dikunjungi dan caranya, berkas yang diunduh dan asalnya, cookie, nilai yang diketik di formulir web; kunjungan, unduhan, dan entri formulir yang terhapus dipulihkan | Sebuah kunjungan bisa berupa redirect, frame, atau halaman yang dibuka program lain; nilai cookie Chromium terenkripsi; entri terhapus hilang setelah browser mengisinya dengan nol atau melakukan checkpoint |
 | Linimasa Windows (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Aplikasi dan berkas yang dibuka pengguna, berapa lama aplikasi digunakan, penyalinan dan penempelan serta teks clipboard yang disinkronkan, per akun; unggahan tertunda dan aktivitas terhapus dipulihkan | Sebuah aktivitas dapat disinkronkan dari perangkat lain milik akun; hanya aplikasi yang melaporkan aktivitas yang menyebutkan berkas yang dibukanya; catatan kedaluwarsa setelah sekitar 30 hari (7 hari untuk penyalinan dan penempelan) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mail beserta pengirim, penerima, waktu, dan lampirannya; kontak, item kalender, dan tugas; folder, item pengaturan tersembunyi, dan setiap properti sebagaimana tersimpan | Alamat pengirim dapat dipalsukan; item yang sudah tidak ada di folder mana pun tidak dipulihkan; buku alamat offline, autocomplete, dan berkas Outlook lainnya belum dibaca |
@@ -70,7 +72,7 @@
 | Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
-## 276 artefak dalam 65 kelompok { #individual-artifacts }
+## 279 artefak dalam 67 kelompok { #individual-artifacts }
 
 Setiap entri mewakili jenis berkas, artefak registri, atau kumpulan rekaman basis data yang berbeda. BAM dan DAM dihitung terpisah. Versi ESE dan SQLite dari Windows Search masuk satu kelompok. Salinan, rotasi log, berkas pemulihan, citra disk, dan aturan deteksi tidak menambah jumlah artefak.
 

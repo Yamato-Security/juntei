@@ -23,6 +23,7 @@ mod browser;
 mod carve_evtx;
 mod certlog;
 mod cli;
+mod clr_usage_logs;
 mod color;
 mod cryptnet_url_cache;
 mod defender_history;
@@ -68,6 +69,7 @@ mod shell_history;
 mod shimcache;
 mod srum;
 mod super_timeline;
+mod thumbcache;
 mod time_display;
 mod ual;
 mod usn_journal;
@@ -498,6 +500,17 @@ fn main() {
                 }
                 code
             }
+            FileCommands::ClrUsageLogs(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = clr_usage_logs::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
             FileCommands::Firewall(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {
@@ -526,6 +539,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = shell_history::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::Thumbcache(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = thumbcache::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

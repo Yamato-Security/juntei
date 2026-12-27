@@ -107,6 +107,8 @@ embedded in Juntei; consult each project for its license.
   certification authority databases; dissect.database with Python's **cryptography** package was
   the independent reading. SpecterOps' *Certified Pre-Owned* research described the certificate
   template abuse the identity notes look for.
+- **bohops**' research on .NET CLR usage log tampering was a reference for when the runtime writes
+  usage logs and for the `NGenAssemblyUsageLog` setting.
 - AbdulRhman Alfaifi's **CryptnetURLCacheParser** and Microsoft's documentation of the
   `wincrypt.h` URL cache structures were references for CryptnetUrlCache.
 - Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and
@@ -142,6 +144,12 @@ embedded in Juntei; consult each project for its license.
 - ANSSI's **bmc-tools** and its CERT-FR bulletin on the format, BSI's **RdpCacheStitcher**,
   **Velociraptor**'s RDPCache artifact and **dissect.target**'s RDP cache plugin were references for
   RDP bitmap caches, with **FreeRDP**'s persistent bitmap cache and interleaved RLE decoder.
+- Joachim Metz's **libwtcdb** documentation of the Windows Explorer thumbnail cache format, Eric
+  Kutcher's **Thumbcache Viewer** and Fox-IT's **dissect.thumbcache** were references for thumbnail
+  caches, and dissect.thumbcache was an independent reading. Yogesh Khatri's research, published in
+  his **Velociraptor** ThumbCache artifact, described the identifiers of files outside the
+  computer's own disks. The DFIR Artifact Museum supplied public Windows 10 and 11 caches, and
+  dfirlabs' Greendale specimens supplied Windows 7 caches with their Windows Search index.
 
 ## Specifications and research
 

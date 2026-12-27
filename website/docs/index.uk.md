@@ -14,7 +14,7 @@ hide:
 зберігаючи контекст, потрібний слідчому, щоб уникнути хибних висновків.
 </p>
 
-[**276 окремих артефактів у 65 групах**](overview/supported-evidence.md#individual-artifacts)
+[**279 окремих артефактів у 67 групах**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [Почніть тут :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

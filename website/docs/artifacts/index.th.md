@@ -1,6 +1,6 @@
 # คู่มืออาร์ติแฟกต์ { #artifact-guide }
 
-[**อาร์ติแฟกต์ 276 ชนิดใน 65 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 279 ชนิดใน 67 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows เก็บรักษาร่องรอยที่ซ้อนทับกันไว้ในระบบไฟล์ รีจิสทรี ฐานข้อมูลความเข้ากันได้
 ประวัติของส่วนติดต่อผู้ใช้ การบันทึกการใช้ทรัพยากร และผลิตภัณฑ์ความปลอดภัย Juntei วิเคราะห์แหล่งข้อมูลเหล่านี้
@@ -16,8 +16,10 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | มีการพิมพ์อะไรใน Git Bash ดิสทริบิวชัน WSL หรือพรอมต์ของ Python และ Node.js | [ประวัติเชลล์ Unix และ REPL](shell-history.md) | [ประวัติ PowerShell](powershell-history.md), เหตุการณ์การสร้างโปรเซส, [Prefetch](prefetch.md), `$MFT` และ USN Journal |
 | ไฟล์ปฏิบัติการนี้เคยทำงานหรือไม่ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), event log |
 | ผู้ใช้เปิดใช้โปรแกรมบน Windows 11 ครั้งล่าสุดเมื่อใด และโปรแกรมแครชหรือไม่ | [บันทึกของตัวช่วยความเข้ากันได้ของโปรแกรม](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| โปรแกรม .NET Framework ใดบ้างที่ทำงานภายใต้แต่ละบัญชี และโปรแกรมเหล่านั้นโหลดไลบรารีใด | [บันทึกการใช้งาน .NET CLR](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), เหตุการณ์การสร้างโปรเซส, `$MFT` และ USN Journal |
 | ไฟล์นี้เคยมีอยู่หรือไม่ | [Amcache](amcache.md), [$MFT](mft.md) | [USN Journal](usn-journal.md), [$I30](i30.md), [ดัชนี Windows Search](windows-search.md), ShimCache |
 | ไฟล์ อีเมล และหน้าเว็บใดบ้างที่เคยอยู่บนคอมพิวเตอร์เครื่องนี้ และเอกสารมีเนื้อหาว่าอย่างไร | [ดัชนี Windows Search](windows-search.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [Outlook](outlook.md), [เว็บเบราว์เซอร์](browser.md) |
+| รูปภาพ วิดีโอ และเอกสารที่ผู้ใช้เปิดดูมีหน้าตาอย่างไร แม้จะถูกลบไปแล้ว | [แคชรูปขนาดย่อ](thumbcache.md) | [ดัชนี Windows Search](windows-search.md), [ถังรีไซเคิล](recycle-bin.md), [$MFT](mft.md), [USN Journal](usn-journal.md) |
 | ไฟล์ถูกสร้าง เปลี่ยนชื่อ หรือลบเมื่อใด | [USN Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), ข้อมูลที่ Defender กักกัน |
 | ผู้ใช้ลบอะไรลงถังรีไซเคิล และลบเมื่อใด | [ถังรีไซเคิล](recycle-bin.md) | [USN Journal](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | ชื่อหรือ timestamp ใดมีอยู่ก่อนเมทาดาทาจะเปลี่ยนแปลง | [$LogFile](logfile.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [$I30](i30.md) |

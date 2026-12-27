@@ -1,6 +1,6 @@
 # समर्थित साक्ष्य स्रोत { #supported-evidence }
 
-[**65 समूहों में 276 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
+[**67 समूहों में 279 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
 
 | साक्ष्य स्रोत | Juntei command | सबसे अधिक उपयोगी | महत्वपूर्ण सीमा |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | NTFS `$LogFile` | `parse-ntfs logfile` | Redo/undo metadata, पुराने नाम और timestamps, USN Journal में writes | छोटा circular retention; metadata समय transaction समय नहीं हैं; कोई replay नहीं |
 | Prefetch | `parse-file prefetch` | Program निष्पादन, run count, हाल के run समय, load की गई फ़ाइलें | केवल सीमित run-time इतिहास रखा जाता है |
 | प्रोग्राम संगतता सहायक लॉग (Windows 11) | `parse-file pca` | हर program का आख़िरी launch, exit codes के साथ abnormal exits, block किए गए drivers और विफल installers, Amcache program IDs के साथ | केवल कुछ launches दर्ज होते हैं (command line या scheduled tasks से किए गए नहीं); launch का समय केवल आख़िरी launch का होता है |
+| .NET CLR उपयोग लॉग | `parse-file clr-usage-logs` | हर account के रूप में चले .NET Framework programs के नाम, उनके द्वारा load की गई GAC assemblies और native images के साथ | File में कोई समय नहीं (उसके `$MFT` समय पढ़ें); केवल सामान्य exit पर, दिन में अधिकतम एक बार, और परीक्षित runtime build पर केवल तब लिखा जाता है जब एक registry value set हो |
 | USN जर्नल `$J` | `parse-ntfs usn-journal` | निर्माण, deletion, rename, writes, ऐतिहासिक paths | Circular journal; बदलाव दर्ज करता है, फ़ाइल contents नहीं |
 | डायरेक्टरी इंडेक्स `$I30` | `parse-ntfs i30` | किसी directory में फ़ाइलें; index slack में छूटी संभावित हटाई गई या rename की गई फ़ाइलों के नाम, समय और आकार | Slack आंशिक होता है और यह कुछ नहीं बताता कि entry कब हटाई गई |
 | NTFS बूट सेक्टर `$Boot` | `parse-ntfs boot` | LNK, Jump Lists और Prefetch द्वारा दर्ज volume serial number; geometry और `$MFT` का स्थान; hosts के बीच तुलना के लिए boot code hash | Serial numbers बदले या दोहराए जा सकते हैं; भिन्न boot code एक सुराग है, bootkit का प्रमाण नहीं |
@@ -19,6 +20,7 @@
 | [IIS W3C और HTTPERR लॉग](../commands/execution.md#parse-file-iis) | `parse-file iis` | वेब अनुरोध, स्थिति कोड, HTTP.sys की त्रुटियाँ और वैकल्पिक Sigma मिलान | HTTP.sys किसी अनुरोध को IIS तक पहुँचने से पहले ही अस्वीकार कर सकता है। केवल मिलान से हमले की सफलता साबित नहीं होती। |
 | [Apache, Nginx और Tomcat के एक्सेस लॉग](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | वेब अनुरोध, उनके UTC समय और लॉग में दर्ज offset के साथ, स्थिति कोड, उपयोगकर्ता, यूज़र एजेंट और वैकल्पिक Sigma मिलान | अनुरोध का मुख्य भाग (body) दर्ज नहीं होता; क्लाइंट कोई proxy हो सकता है; केवल मिलान से हमले की सफलता साबित नहीं होती |
 | Windows Search index | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 और बाद के संस्करण) | Indexer ने जो हर फ़ाइल, folder, e-mail और web page पढ़ा, उसके path, आकार, owner, file times, index किए जाने के समय, title, author, एक text extract और computer के नाम के साथ; आखिरी crawl के बाद delete किए गए items | समय indexer द्वारा ली गई copies हैं; index यह दिखाता है कि indexer ने item पढ़ा, यह नहीं कि किसी user ने उसे खोला; dirty `Windows.edb` में उसके transaction logs के बदलाव नहीं होते, और अपनी `-wal` file के बिना एकत्र किए गए SQLite database में उसके सबसे नए बदलाव नहीं होते |
+| Thumbnail caches | `parse-file thumbcache` | किसी उपयोगकर्ता की pictures, videos, documents और folders के वे thumbnails जो Explorer ने बनाए, और जो files के बाद भी बचे रह सकते हैं: हर image (`--extract` से सहेजी जाती है), उसका SHA-256 और उसका cache ID, जिसे Windows Search index file के path से जोड़ता है; carved entries | Windows Vista के source modification times के अलावा कोई समय नहीं; ज़्यादातर entries अपनी file का नाम नहीं बतातीं; Disk Cleanup caches को साफ़ कर सकता है |
 | वेब ब्राउज़र (Chromium- और Firefox-based) | `parse-sqlite browser` | देखे गए pages और वे कैसे खोले गए, download की गई files और वे कहाँ से आईं, cookies, web forms में टाइप किए गए values; हटाए गए visits, downloads और form entries recover किए जाते हैं | कोई visit redirect, frame या किसी अन्य program द्वारा खोला गया page हो सकता है; Chromium cookie values encrypted होती हैं; browser द्वारा शून्य से भर दिए जाने या checkpoint हो जाने पर deleted entries चली जाती हैं |
 | Windows टाइमलाइन (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | उपयोगकर्ता द्वारा खोले गए applications और files, applications कितनी देर उपयोग में रहे, copies और pastes और synchronize हुआ clipboard text, प्रति account; pending uploads और deleted activities recover की जाती हैं | कोई activity account के किसी अन्य device से synchronize हुई हो सकती है; खोली गई files के नाम केवल वे applications बताते हैं जो activities report करते हैं; records लगभग 30 दिनों बाद expire हो जाते हैं (copies और pastes के लिए 7) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mail, अपने senders, recipients, समयों और attachments सहित; contacts, calendar items और tasks; folders, छिपे हुए settings items और हर property जैसी stored है | Sender का address जाली हो सकता है; जो items अब किसी folder में नहीं हैं, वे recover नहीं किए जाते; offline address books, autocomplete और Outlook की अन्य files अभी नहीं पढ़ी जातीं |
@@ -70,7 +72,7 @@
 | रजिस्ट्री में समूह नीति की स्थिति | `parse-registry group-policy` | कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय | रजिस्ट्री में संकेत होने पर भी फ़ाइल न मिलने का कारण अधूरा संग्रह या कैश अपडेट हो सकता है। स्क्रिप्ट चलने की पुष्टि के लिए उसी कंप्यूटर पर प्रोसेस बनने की घटनाएँ देखें। |
 | सिस्टम जानकारी | `parse-registry system-info` | Computer और domain नाम, Windows version और install तिथि, time zone, अंतिम shutdown, अंतिम उपयोगकर्ता, profiles, SIDs | Collection के समय का configuration; `InstallDate` feature upgrades के साथ बदलता है, और Windows 11 स्वयं को Windows 10 कहता है |
 
-## 65 समूहों में 276 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
+## 67 समूहों में 279 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
 
 हर प्रविष्टि एक अलग फ़ाइल प्रकार, रजिस्ट्री आर्टिफ़ैक्ट या डेटाबेस रिकॉर्ड समूह है। BAM और DAM को अलग-अलग गिना जाता है। Windows Search के ESE और SQLite संस्करण एक ही समूह में हैं। प्रतियों, रोटेट किए गए लॉग, रिकवरी फ़ाइलों, डिस्क इमेज और डिटेक्शन नियमों को अलग से नहीं गिना जाता।
 

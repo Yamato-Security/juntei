@@ -1,7 +1,7 @@
 # أوامر الملفات { #file-commands }
 
-يتعامل `parse-file` مع الملفات الخاصة بآثار رقمية محددة: Prefetch، والاختصارات، وJump Lists، وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI، وسجل اكتشافات
-Defender وسجلاته وحجره، وسجلات جدار حماية Windows، وسجل PowerShell ونصوص جلساته، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وملفات المهام في Task Scheduler، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect، وسجلات الوصول في IIS وApache وNginx وTomcat، وسجلات أوامر صدفات Unix وموجّهات Python وNode.js. تستخدم Jump Lists التلقائية حاوية ملف مركّب
+يتعامل `parse-file` مع الملفات الخاصة بآثار رقمية محددة: Prefetch، والاختصارات، وJump Lists، وسجلات استخدام .NET Framework، وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI، وسجل اكتشافات
+Defender وسجلاته وحجره، وسجلات جدار حماية Windows، وسجل PowerShell ونصوص جلساته، وملفات PST وOST وMSG وOFT الخاصة بـ Outlook، وملفات الفهرس في سلة المحذوفات، وملفات المهام في Task Scheduler، وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect، وسجلات الوصول في IIS وApache وNginx وTomcat، وسجلات أوامر صدفات Unix وموجّهات Python وNode.js، وذاكرات التخزين المؤقت للصور المصغّرة في Explorer. تستخدم Jump Lists التلقائية حاوية ملف مركّب
 (compound file)؛ بينما تستخدم Jump Lists المخصصة بنية ثنائية مختلفة. وكلتاهما تتبعان أمر الأثر
 الرقمي نفسه.
 
@@ -15,6 +15,7 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
+  clr-usage-logs         Parse the .NET Framework's assembly usage logs (CLR_v4.0\UsageLogs\<program>.log)
   cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
@@ -35,11 +36,53 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file clr-usage-logs` { #parse-file-clr-usage-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file clr-usage-logs <INPUT> [OPTIONS]
+
+Read the logs the .NET Framework 4 runtime writes for Auto NGen: UsageLogs\<program>.log in the
+CLR_v4.0, CLR_v4.0_32 and CLR_v4.0_ARM64 folders of each profile's AppData\Local\Microsoft. One row
+per log, with the program it is named after, the user from the profile path and the GAC assemblies
+and native images the program loaded. The logs hold no times.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CLR usage logs (.log files in Microsoft\CLR_*\UsageLogs folders)
+  -f, --file <FILE>      File path to one CLR usage log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file clr-usage-logs -d evidence/ -o clr-usage-logs.csv
+juntei parse-file clr-usage-logs -f Users/analyst/AppData/Local/Microsoft/CLR_v4.0/UsageLogs/powershell.exe.log -t json
+```
+
+سجل واحد لكل ملف سجل: البرنامج الذي يحمل الملف اسمه، والمستخدم من مسار ملف التعريف، ومعمارية بيئة
+التشغيل، وسياقات الربط وتجميعات GAC والصور الأصلية من أسطره. ولا تحتوي ملفات السجل على أوقات؛ فاقرأ بدلًا
+من ذلك أوقات الملفات في `$MFT`. ويسرد الملخص المستخدمين والبرامج. راجع
+[سجلات استخدام .NET CLR](../artifacts/clr-usage-logs.md).
 
 ## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
 
@@ -733,6 +776,49 @@ juntei parse-file scheduled-tasks -f At1.job -t json
 Task Scheduler 1.0 ‏(`Windows\Tasks\*.job`) الأعمدة نفسها، وتضيف وقت آخر تشغيل (بالتوقيت المحلي) ورمز الخروج
 والحالة؛ لكنها لا تسجّل أي حساب. وتبقى الأوقات كما كُتبت، مع أساس منطقتها الزمنية. ويسرد الملخص الأوامر التي
 تشغّلها المهام الموجودة خارج `\Microsoft\`. راجع [ملفات المهام المجدولة](../artifacts/scheduled-tasks.md).
+
+## `parse-file thumbcache` { #parse-file-thumbcache }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file thumbcache <INPUT> [OPTIONS]
+
+Read Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,
+thumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from
+Windows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum
+results. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for thumbnail caches (thumbcache_*.db)
+  -f, --file <FILE>      File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+
+Output:
+  -o, --output <FILE>       Save every entry's record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -x, --extract <DIR>       Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+  -C, --clobber             Overwrite files when saving or extracting
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file thumbcache -d evidence/ -o thumbcache.csv --extract thumbnails/
+juntei parse-file thumbcache -f Explorer/thumbcache_256.db -t jsonl
+```
+
+سجل واحد لكل صورة مصغّرة مخزنة مؤقتًا، مع معرّف تخزينها المؤقت، ومعرّفها، ونوع الصورة وحجمها، وتجزئة SHA-256،
+وما إذا كانت المجاميع الاختبارية التي كتبها Windows متطابقة، ومن `thumbcache_idx.db` ذاكرات التخزين المؤقت التي
+تحتفظ بمعرّف التخزين المؤقت نفسه. ويحفظ `--extract` كل صورة كما خزّنها Windows، في مجلد لكل ملف ذاكرة تخزين
+مؤقت. ومعرّف التخزين المؤقت هو `System.ThumbnailCacheId` في Windows Search، الذي يربط الصورة المصغّرة بمسار
+ملفها. راجع [ذاكرة التخزين المؤقت للصور المصغّرة](../artifacts/thumbcache.md).
 
 ## `parse-file web-access-logs` { #parse-file-web-access-logs }
 

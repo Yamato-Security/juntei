@@ -121,6 +121,20 @@ ForensicRS के [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch)
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) की सभी 231 rows हर field में बराबर हैं, और plaso की
 test files वही values देती हैं जिनकी plaso के PCA parsers अपेक्षा करते हैं।
 
+## .NET CLR उपयोग लॉग { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` logs को स्वयं पढ़ता है। तुलना के लिए Python में लिखी गई एक स्वतंत्र reading, जो
+Juntei के साथ कोई code साझा नहीं करती (values के लिए Python का `csv` module और runtime के तीन line formats के
+लिए regular expressions), test set के सभी 31 logs के हर column में वही value पाती है, CSV, JSON और JSONL
+output में समान रूप से, और ठीक उन्हीं logs के लिए problems report करती है जिनके लिए Juntei problems report
+करता है। इनमें से 19 logs `clr.dll` 4.8.10011.0 ने Windows 11 version 26H2 (ARM64) की एक lab VM पर test
+programs और Windows PowerShell के लिए लिखे, जिन्हें एक user, SYSTEM, LocalService और NetworkService के रूप
+में x64, x86 और ARM64 runtimes में चलाया गया, और 12 synthetic logs हैं: खाली, NUL से भरा, कटा हुआ, padded,
+UTF-16 और byte order mark वाला UTF-8, LF line breaks, ऐसे bytes जो UTF-8 नहीं हैं, 60,000 characters की एक
+line, malformed lines, mixed architectures और एक packaged app का folder। VM runs से यह भी तय हुआ कि runtime
+log कब लिखता है: केवल सामान्य shutdown पर, 24 घंटे में अधिकतम एक बार, file को बदलते हुए, कभी 32 KiB से
+अधिक नहीं, और उस build पर केवल तब जब `AllowPotentiallyInsecureAutoNgenBehaviors` set हो।
+
 ## USN जर्नल { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) का usn crate
@@ -355,6 +369,32 @@ files से किया गया: चारों color depths के uncompr
 bmc-tools सभी 3,000 को समान pixels में decode करते हैं। जब कोई order पहली row पर शुरू होकर उससे आगे चला
 जाता है, तब दोनों के परिणाम अलग होते हैं: Juntei specification और FreeRDP के decoder का पालन करता है, जो
 पूरे order के लिए पहली row के नियम बनाए रखते हैं, जबकि bmc-tools order के बीच में ही नियम बदल देता है।
+
+## थंबनेल कैश { #thumbnail-caches }
+
+`parse-file thumbcache` Juntei का अपना parser है। तुलना के लिए Python में लिखी गई एक स्वतंत्र reading, जो
+Juntei के साथ कोई code साझा नहीं करती, हर format version के caches की 830 entries और index entries (18,234
+fields) के हर field में वही value पाती है: DFIR Artifact Museum के Windows 10 और Windows 11 caches,
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache) के Windows Vista, 7, 8.1, 10 और 11 के test
+caches, dfirlabs के [Greendale specimens](https://github.com/dfirlabs/greendale-specimens) के Windows 7 caches,
+वे caches जो Windows 11 version 26H2 ने एक lab VM पर tests के लिए बनाई गई images के thumbnails बनाने से पहले और
+बाद में लिखे, और Windows Vista से 11 तक के synthetic caches। Windows द्वारा लिखे गए caches का हर header और data
+checksum मेल खाता है, और उनसे कोई entry carve नहीं हुई। Juntei के tests में museum के Windows 11 caches, lab VM
+से तीन test images की entries और क्षतिग्रस्त files सहित synthetic caches शामिल हैं।
+
+अलग program के रूप में चलाया गया dissect.thumbcache वही 820 entries पढ़ता है, उन्हीं cache IDs, identifiers,
+extensions और image SHA-256s के साथ; यह Windows 8 caches (format version 30) नहीं पढ़ता। यह वही index entries भी
+पढ़ता है, सिवाय Windows 8.1 indexes के, जहाँ यह हर slot को 4 bytes देर से पढ़ता है: वहाँ इसके cache IDs में flag
+bytes होते हैं, और अपने ही Windows 8.1 test index से पढ़े गए इसके 51 cache IDs में से कोई भी बगल वाले caches की
+किसी entry का ID नहीं है। Juntei slots को byte 120 से पढ़ता है, जहाँ slot count और file size उन्हें रखते हैं और
+जहाँ से उनके offsets उन्हीं cache IDs वाली entries की ओर point करते हैं। Windows 8 द्वारा लिखा कोई cache उपलब्ध
+नहीं था; synthetic caches libwtcdb के विवरण का पालन करते हैं।
+
+Cache IDs वही हैं जो Windows Search रखता है। Lab VM पर, Windows ने अपने thumbnail API (`IThumbnailCache`) के ज़रिए
+जो thumbnail IDs लौटाए और files के `System.ThumbnailCacheId`, उनकी entries के `CacheID` values थे, और VM के
+`Windows.db` के 13 items उसके caches से जुड़ते हैं। Museum के Windows 11 और Windows 10 indexes क्रमशः 7 और 8 items
+जोड़ते हैं (Windows 10 वाला अपनी clean और dirty, दोनों copies में), और Greendale का Windows 7 index 5, जैसा
+[Thumbnail को उसकी फ़ाइल से जोड़ें](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file) में बताया गया है।
 
 ## ShimCache { #shimcache }
 
