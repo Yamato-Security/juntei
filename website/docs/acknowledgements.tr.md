@@ -95,6 +95,8 @@ kendisine başvurun.
   referans olmuştur; bağımsız okumayı Python'un **cryptography** paketiyle birlikte dissect.database
   sağlamıştır. SpecterOps'un *Certified Pre-Owned* araştırması, kimlik notlarının aradığı sertifika şablonu
   kötüye kullanımını tanımlamıştır.
+- **bohops**'un .NET CLR kullanım günlüklerinin kurcalanması üzerine araştırması, çalışma zamanının
+  kullanım günlüklerini ne zaman yazdığı ve `NGenAssemblyUsageLog` ayarı için referans olmuştur.
 - AbdulRhman Alfaifi'nin **CryptnetURLCacheParser** aracı ve Microsoft'un `wincrypt.h` URL önbelleği
   yapılarına ilişkin belgeleri, CryptnetUrlCache için referans olmuştur.
 - Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun

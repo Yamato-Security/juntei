@@ -125,6 +125,21 @@ implementation.
 rows of Andrew Rathbun's [PCAParser](https://github.com/AndrewRathbun/PCAParser) are equal field
 for field, and plaso's test files give the values plaso's PCA parsers expect.
 
+## .NET CLR usage logs
+
+`parse-file clr-usage-logs` reads the logs itself. An independent reading written in Python for the
+comparison, which shares no code with Juntei (Python's `csv` module for the values and regular
+expressions for the runtime's three line formats), finds the same value in every column of all 31
+logs of the test set, in the CSV, JSON and JSONL output alike, and reports problems for exactly the
+logs Juntei reports problems for. The logs are 19 that `clr.dll` 4.8.10011.0 wrote on a Windows 11
+version 26H2 (ARM64) lab VM for test programs and Windows PowerShell, run as a user, SYSTEM,
+LocalService and NetworkService in the x64, x86 and ARM64 runtimes, and 12 synthetic logs: empty,
+NUL-filled, cut, padded, UTF-16 and UTF-8 with a byte order mark, LF line breaks, bytes that are not
+UTF-8, a 60,000-character line, malformed lines, mixed architectures and a packaged app's folder.
+The VM runs also established when the runtime writes a log: at a normal shutdown only, at most once
+in 24 hours, replacing the file, never over 32 KiB and, on that build, only with
+`AllowPotentiallyInsecureAutoNgenBehaviors` set.
+
 ## USN Journal
 
 The usn crate of [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) is a maintained

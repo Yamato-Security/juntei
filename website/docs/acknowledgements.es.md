@@ -98,6 +98,8 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   las bases de datos de entidades de certificación de AD CS; dissect.database con el paquete **cryptography** de Python
   fue la lectura independiente. La investigación *Certified Pre-Owned* de SpecterOps describió el abuso de plantillas
   de certificado que buscan las notas de identidad.
+- La investigación de **bohops** sobre la manipulación de los registros de uso del CLR de .NET sirvió de referencia
+  sobre cuándo escribe el runtime los registros de uso y sobre la opción `NGenAssemblyUsageLog`.
 - El **CryptnetURLCacheParser** de AbdulRhman Alfaifi y la documentación de Microsoft sobre las estructuras de la
   caché de URL de `wincrypt.h` sirvieron de referencia para CryptnetUrlCache.
 - El artículo de Andrew Rathbun en AboutDFIR y su **PCAParser**, la investigación de **Sygnia** y los analizadores

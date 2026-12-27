@@ -114,6 +114,10 @@ libyal의 독립적인 Prefetch 구현인 [libscca](https://github.com/libyal/li
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) 결과 231개 행이 모든 필드에서 일치하며, plaso의 테스트
 파일에서는 plaso의 PCA 파서가 기대하는 값이 나옵니다.
 
+## .NET CLR 사용 로그 { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs`는 로그를 직접 읽습니다. 비교를 위해 Python으로 따로 작성했으며 Juntei와 코드를 공유하지 않는 독립적인 판독기(값은 Python의 `csv` 모듈로, 런타임의 세 가지 줄 형식은 정규식으로 읽음)는, 테스트 세트의 로그 31개 모두의 모든 열에서 CSV, JSON, JSONL 출력 모두 같은 값을 얻으며, 문제를 보고하는 로그도 Juntei가 문제를 보고하는 로그와 정확히 같습니다. 테스트 로그는 실습용 VM의 Windows 11 버전 26H2(ARM64)에서 `clr.dll` 4.8.10011.0이 기록한 로그 19개와 합성 로그 12개입니다. 앞의 로그는 테스트 프로그램과 Windows PowerShell을 사용자, SYSTEM, LocalService, NetworkService로, x64, x86, ARM64 런타임에서 실행해 얻었습니다. 합성 로그는 빈 파일, NUL로 채운 파일, 잘린 파일, 패딩이 있는 파일, UTF-16과 바이트 순서 표시가 있는 UTF-8, LF 줄 바꿈, UTF-8이 아닌 바이트, 60,000자짜리 줄, 형식이 잘못된 줄, 섞인 아키텍처, 패키지 앱의 폴더입니다. VM 실행으로 런타임이 로그를 기록하는 조건도 확인했습니다. 정상 종료 시에만, 24시간에 최대 한 번, 파일을 통째로 교체하며, 32 KiB를 넘지 않고, 해당 빌드에서는 `AllowPotentiallyInsecureAutoNgenBehaviors`가 설정된 경우에만 기록합니다.
+
 ## USN 저널 { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser)의 usn 크레이트는

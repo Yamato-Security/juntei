@@ -44,6 +44,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | คำสั่ง | อาร์ติแฟกต์อินพุต | คู่มือโดยละเอียด |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [บันทึกการใช้งาน .NET CLR](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` และ `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [ประวัติการตรวจจับของ Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [บันทึกการป้องกันของ Defender](../artifacts/defender-logs.md) |

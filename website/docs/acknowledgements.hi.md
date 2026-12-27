@@ -88,6 +88,8 @@ Juntei इसलिए अस्तित्व में है क्यों
   CA database readers AD CS certification authority databases के लिए संदर्भ रहे; Python के **cryptography**
   package के साथ dissect.database ने स्वतंत्र reading दी। SpecterOps के *Certified Pre-Owned* research ने उस
   certificate template abuse का वर्णन किया जिसे identity notes खोजते हैं।
+- .NET CLR usage log tampering पर **bohops** का research इस बात के लिए संदर्भ रहा कि runtime usage logs कब
+  लिखता है, और `NGenAssemblyUsageLog` setting के लिए भी।
 - AbdulRhman Alfaifi का **CryptnetURLCacheParser** और `wincrypt.h` की URL cache structures पर Microsoft का
   documentation CryptnetUrlCache के लिए संदर्भ रहे।
 - AboutDFIR पर Andrew Rathbun का write-up और उनका **PCAParser**, **Sygnia** का research और **Plaso** के PCA

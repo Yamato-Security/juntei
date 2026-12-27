@@ -92,8 +92,10 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
         | "taskcache" => "Persistence",
-        "activities-cache" | "appcompat" | "bam" | "featureusage" | "muicache" | "prefetch"
-        | "pca" | "prefetch-timeline" | "userassist" => "ProcessExecution",
+        "activities-cache" | "appcompat" | "bam" | "clr-usage-logs" | "featureusage"
+        | "muicache" | "prefetch" | "pca" | "prefetch-timeline" | "userassist" => {
+            "ProcessExecution"
+        }
         "registry" => "Registry",
         "defender-history" | "defender-logs" | "defender-quarantine" | "security-settings" => {
             "SecurityProducts"
@@ -147,6 +149,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "powershell-transcript" => "PowerShellTranscripts",
         "shell-history" => "ShellHistory",
         "pca" => "PCA",
+        "clr-usage-logs" => "CLRUsageLogs",
         "cryptnet-url-cache" => "CryptnetUrlCache",
         "prefetch" => "Prefetch",
         "prefetch-timeline" => "PrefetchTimeline",
@@ -1848,6 +1851,12 @@ fn build_tasks(
         );
         add("pca", &["parse-file", "pca"], OutputShape::File, &[]);
         add(
+            "clr-usage-logs",
+            &["parse-file", "clr-usage-logs"],
+            OutputShape::File,
+            &[],
+        );
+        add(
             "cryptnet-url-cache",
             &["parse-file", "cryptnet-url-cache"],
             OutputShape::File,
@@ -2216,6 +2225,9 @@ impl InputInventory {
             }
             if crate::pca::is_log_path(&path) {
                 found.add_size("pca", size);
+            }
+            if crate::clr_usage_logs::is_log_path(&path) {
+                found.add_size("clr-usage-logs", size);
             }
             if crate::cryptnet_url_cache::is_cache_path(&path) {
                 found.add_size("cryptnet-url-cache", size);
@@ -3358,6 +3370,8 @@ mod tests {
         }
         assert_eq!(artifact_category("pca"), "ProcessExecution");
         assert_eq!(artifact_filename("pca"), "PCA");
+        assert_eq!(artifact_category("clr-usage-logs"), "ProcessExecution");
+        assert_eq!(artifact_filename("clr-usage-logs"), "CLRUsageLogs");
         assert_eq!(artifact_category("cryptnet-url-cache"), "NetworkActivity");
         assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
         assert_eq!(artifact_category("firewall"), "NetworkActivity");

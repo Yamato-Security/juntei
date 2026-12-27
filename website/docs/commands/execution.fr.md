@@ -1,6 +1,6 @@
 # Commandes de fichiers { #file-commands }
 
-`parse-file` traite les fichiers propres à certains artefacts : Prefetch, raccourcis, Jump Lists, cache d'URL de CryptoAPI, historique des détections, journaux et quarantaine
+`parse-file` traite les fichiers propres à certains artefacts : Prefetch, raccourcis, Jump Lists, journaux d'utilisation du .NET Framework, cache d'URL de CryptoAPI, historique des détections, journaux et quarantaine
 Defender, journaux du Pare-feu Windows, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, fichiers de tâches du Planificateur de tâches, journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect, journaux d'accès d'IIS, d'Apache, de Nginx et de Tomcat, historiques des shells Unix et des invites de Python et de Node.js, et caches de miniatures de l'Explorateur. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
 disposition binaire différente. Les deux relèvent de la même commande d'artefact.
 
@@ -14,6 +14,7 @@ Usage:
   juntei parse-file <COMMAND> [OPTIONS]
 
 Commands:
+  clr-usage-logs         Parse the .NET Framework's assembly usage logs (CLR_v4.0\UsageLogs\<program>.log)
   cryptnet-url-cache     Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
@@ -40,6 +41,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-file clr-usage-logs` { #parse-file-clr-usage-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file clr-usage-logs <INPUT> [OPTIONS]
+
+Read the logs the .NET Framework 4 runtime writes for Auto NGen: UsageLogs\<program>.log in the
+CLR_v4.0, CLR_v4.0_32 and CLR_v4.0_ARM64 folders of each profile's AppData\Local\Microsoft. One row
+per log, with the program it is named after, the user from the profile path and the GAC assemblies
+and native images the program loaded. The logs hold no times.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CLR usage logs (.log files in Microsoft\CLR_*\UsageLogs folders)
+  -f, --file <FILE>      File path to one CLR usage log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file clr-usage-logs -d evidence/ -o clr-usage-logs.csv
+juntei parse-file clr-usage-logs -f Users/analyst/AppData/Local/Microsoft/CLR_v4.0/UsageLogs/powershell.exe.log -t json
+```
+
+Un enregistrement par journal : le programme dont il porte le nom, l'utilisateur tiré du chemin du profil,
+l'architecture du runtime, ainsi que les contextes de liaison, les assemblys du GAC et les images natives de ses
+lignes. Les journaux ne contiennent aucune heure ; lisez plutôt les heures `$MFT` des fichiers. Le résumé liste les
+utilisateurs et les programmes. Voir [Journaux d'utilisation du CLR .NET](../artifacts/clr-usage-logs.md).
 
 ## `parse-file cryptnet-url-cache` { #parse-file-cryptnet-url-cache }
 

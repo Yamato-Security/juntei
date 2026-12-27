@@ -45,6 +45,7 @@ herramientas. Consulte [Reproducción de registros de ESE](ese-recover.md).
 
 | Comando | Artefacto de entrada | Guía detallada |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [Registros de uso del CLR de .NET](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` y `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Historial de detecciones de Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Registros de protección de Defender](../artifacts/defender-logs.md) |

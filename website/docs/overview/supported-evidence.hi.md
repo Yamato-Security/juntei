@@ -1,6 +1,6 @@
 # समर्थित साक्ष्य स्रोत { #supported-evidence }
 
-[**65 समूहों में 274 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
+[**66 समूहों में 275 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
 
 | साक्ष्य स्रोत | Juntei command | सबसे अधिक उपयोगी | महत्वपूर्ण सीमा |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | NTFS `$LogFile` | `parse-ntfs logfile` | Redo/undo metadata, पुराने नाम और timestamps, USN Journal में writes | छोटा circular retention; metadata समय transaction समय नहीं हैं; कोई replay नहीं |
 | Prefetch | `parse-file prefetch` | Program निष्पादन, run count, हाल के run समय, load की गई फ़ाइलें | केवल सीमित run-time इतिहास रखा जाता है |
 | प्रोग्राम संगतता सहायक लॉग (Windows 11) | `parse-file pca` | हर program का आख़िरी launch, exit codes के साथ abnormal exits, block किए गए drivers और विफल installers, Amcache program IDs के साथ | केवल कुछ launches दर्ज होते हैं (command line या scheduled tasks से किए गए नहीं); launch का समय केवल आख़िरी launch का होता है |
+| .NET CLR उपयोग लॉग | `parse-file clr-usage-logs` | हर account के रूप में चले .NET Framework programs के नाम, उनके द्वारा load की गई GAC assemblies और native images के साथ | File में कोई समय नहीं (उसके `$MFT` समय पढ़ें); केवल सामान्य exit पर, दिन में अधिकतम एक बार, और परीक्षित runtime build पर केवल तब लिखा जाता है जब एक registry value set हो |
 | USN जर्नल `$J` | `parse-ntfs usn-journal` | निर्माण, deletion, rename, writes, ऐतिहासिक paths | Circular journal; बदलाव दर्ज करता है, फ़ाइल contents नहीं |
 | डायरेक्टरी इंडेक्स `$I30` | `parse-ntfs i30` | किसी directory में फ़ाइलें; index slack में छूटी संभावित हटाई गई या rename की गई फ़ाइलों के नाम, समय और आकार | Slack आंशिक होता है और यह कुछ नहीं बताता कि entry कब हटाई गई |
 | NTFS बूट सेक्टर `$Boot` | `parse-ntfs boot` | LNK, Jump Lists और Prefetch द्वारा दर्ज volume serial number; geometry और `$MFT` का स्थान; hosts के बीच तुलना के लिए boot code hash | Serial numbers बदले या दोहराए जा सकते हैं; भिन्न boot code एक सुराग है, bootkit का प्रमाण नहीं |
@@ -70,7 +71,7 @@
 | रजिस्ट्री में समूह नीति की स्थिति | `parse-registry group-policy` | कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय | रजिस्ट्री में संकेत होने पर भी फ़ाइल न मिलने का कारण अधूरा संग्रह या कैश अपडेट हो सकता है। स्क्रिप्ट चलने की पुष्टि के लिए उसी कंप्यूटर पर प्रोसेस बनने की घटनाएँ देखें। |
 | सिस्टम जानकारी | `parse-registry system-info` | Computer और domain नाम, Windows version और install तिथि, time zone, अंतिम shutdown, अंतिम उपयोगकर्ता, profiles, SIDs | Collection के समय का configuration; `InstallDate` feature upgrades के साथ बदलता है, और Windows 11 स्वयं को Windows 10 कहता है |
 
-## 65 समूहों में 274 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
+## 66 समूहों में 275 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
 
 हर प्रविष्टि एक अलग फ़ाइल प्रकार, रजिस्ट्री आर्टिफ़ैक्ट या डेटाबेस रिकॉर्ड समूह है। BAM और DAM को अलग-अलग गिना जाता है। Windows Search के ESE और SQLite संस्करण एक ही समूह में हैं। प्रतियों, रोटेट किए गए लॉग, रिकवरी फ़ाइलों, डिस्क इमेज और डिटेक्शन नियमों को अलग से नहीं गिना जाता।
 

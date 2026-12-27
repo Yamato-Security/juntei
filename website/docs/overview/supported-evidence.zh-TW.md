@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**65 類，共 274 種鑑識跡證**](#individual-artifacts)
+[**66 類，共 275 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | NTFS `$LogFile` | `parse-ntfs logfile` | redo／undo 中繼資料、舊名稱與時間戳記、對 USN 日誌的寫入 | 循環保留時間短；中繼資料時間並非交易時間；不進行重播 |
 | Prefetch | `parse-file prefetch` | 程式執行、執行次數、最近的執行時間、載入的檔案 | 只保留有限的執行時間歷程 |
 | 程式相容性助理記錄檔（Windows 11） | `parse-file pca` | 每個程式的最後一次啟動、附結束代碼的異常結束、遭封鎖的驅動程式與失敗的安裝程式，並附有 Amcache 程式 ID | 只有部分啟動會被記錄（從命令列或排程工作啟動的不會）；啟動時間只是最後一次啟動 |
+| .NET CLR 使用記錄檔 | `parse-file clr-usage-logs` | 以各帳戶身分執行過的 .NET Framework 程式的名稱，以及它們載入的 GAC 組件與原生映像 | 檔案中沒有時間（請改看其 `$MFT` 時間）；只在正常結束時寫入，最多一天一次，且在測試過的執行階段組建上，只有設定了某個登錄值時才會寫入 |
 | USN 日誌 `$J` | `parse-ntfs usn-journal` | 建立、刪除、重新命名、寫入、歷史路徑 | 循環日誌；記錄的是變更，而非檔案內容 |
 | 目錄索引 `$I30` | `parse-ntfs i30` | 目錄中的檔案；殘留於索引 slack 中、可能已刪除或已重新命名之檔案的名稱、時間與大小 | slack 並不完整，也無法說明項目何時被移除 |
 | NTFS 開機磁區 `$Boot` | `parse-ntfs boot` | LNK、Jump Lists 與 Prefetch 所記錄的磁碟區序號；幾何資訊與 `$MFT` 位置；可跨主機比較的開機程式碼雜湊值 | 序號可能被變更或重複；開機程式碼不同只是線索，並非 bootkit 的證明 |
@@ -70,7 +71,7 @@
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 65 類，共 274 種鑑識跡證 { #individual-artifacts }
+## 66 類，共 275 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

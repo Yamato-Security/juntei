@@ -82,6 +82,8 @@ Juntei 中；授權條款請參閱各專案。
   **artemis** 的 CA 資料庫讀取器，是 AD CS 憑證授權單位資料庫的參考依據，dissect.database 搭配 Python 的
   **cryptography** 套件則提供了獨立的讀取結果。SpecterOps 的 *Certified Pre-Owned* 研究說明了身分註記所要
   找出的憑證範本濫用手法。
+- **bohops** 對竄改 .NET CLR 使用記錄檔手法的研究，是執行階段何時寫入使用記錄檔以及
+  `NGenAssemblyUsageLog` 設定的參考依據。
 - AbdulRhman Alfaifi 的 **CryptnetURLCacheParser**，以及 Microsoft 針對 `wincrypt.h` 中 URL 快取結構的
   說明文件，是 CryptnetUrlCache 的參考依據。
 - Andrew Rathbun 在 AboutDFIR 上的文章及其 **PCAParser**、**Sygnia** 的研究，以及 **Plaso** 的 PCA 剖析器，

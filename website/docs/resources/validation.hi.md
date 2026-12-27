@@ -121,6 +121,20 @@ ForensicRS के [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch)
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) की सभी 231 rows हर field में बराबर हैं, और plaso की
 test files वही values देती हैं जिनकी plaso के PCA parsers अपेक्षा करते हैं।
 
+## .NET CLR उपयोग लॉग { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` logs को स्वयं पढ़ता है। तुलना के लिए Python में लिखी गई एक स्वतंत्र reading, जो
+Juntei के साथ कोई code साझा नहीं करती (values के लिए Python का `csv` module और runtime के तीन line formats के
+लिए regular expressions), test set के सभी 31 logs के हर column में वही value पाती है, CSV, JSON और JSONL
+output में समान रूप से, और ठीक उन्हीं logs के लिए problems report करती है जिनके लिए Juntei problems report
+करता है। इनमें से 19 logs `clr.dll` 4.8.10011.0 ने Windows 11 version 26H2 (ARM64) की एक lab VM पर test
+programs और Windows PowerShell के लिए लिखे, जिन्हें एक user, SYSTEM, LocalService और NetworkService के रूप
+में x64, x86 और ARM64 runtimes में चलाया गया, और 12 synthetic logs हैं: खाली, NUL से भरा, कटा हुआ, padded,
+UTF-16 और byte order mark वाला UTF-8, LF line breaks, ऐसे bytes जो UTF-8 नहीं हैं, 60,000 characters की एक
+line, malformed lines, mixed architectures और एक packaged app का folder। VM runs से यह भी तय हुआ कि runtime
+log कब लिखता है: केवल सामान्य shutdown पर, 24 घंटे में अधिकतम एक बार, file को बदलते हुए, कभी 32 KiB से
+अधिक नहीं, और उस build पर केवल तब जब `AllowPotentiallyInsecureAutoNgenBehaviors` set हो।
+
 ## USN जर्नल { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) का usn crate

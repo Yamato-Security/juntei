@@ -124,6 +124,22 @@ de libyal.
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) d'Andrew Rathbun sont identiques champ par champ, et les
 fichiers de test de plaso donnent les valeurs qu'attendent les parseurs PCA de plaso.
 
+## Journaux d'utilisation du CLR .NET { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` lit lui-même les journaux. Une lecture indépendante écrite en Python pour la comparaison,
+qui ne partage aucun code avec Juntei (le module `csv` de Python pour les valeurs et des expressions régulières pour
+les trois formats de ligne du runtime), trouve la même valeur dans chaque colonne des 31 journaux du jeu de test,
+aussi bien dans la sortie CSV que dans les sorties JSON et JSONL, et signale des problèmes exactement pour les
+journaux pour lesquels Juntei en signale. Ces journaux sont 19 journaux écrits par `clr.dll` 4.8.10011.0 sur une VM
+de laboratoire Windows 11 version 26H2 (ARM64) pour des programmes de test et pour Windows PowerShell, exécutés en
+tant qu'utilisateur, SYSTEM, LocalService et NetworkService dans les runtimes x64, x86 et ARM64, et 12 journaux
+synthétiques : un journal vide, un journal rempli de NUL, un journal coupé, un journal avec remplissage, de l'UTF-16
+et de l'UTF-8 avec marque d'ordre des octets, des fins de ligne LF, des octets qui ne sont pas de l'UTF-8, une ligne
+de 60 000 caractères, des lignes mal formées, des architectures mélangées et le dossier d'une application
+empaquetée. Les exécutions sur la VM ont aussi établi quand le runtime écrit un journal : seulement lors d'un arrêt
+normal, au plus une fois toutes les 24 heures, en remplaçant le fichier, jamais au-delà de 32 Kio et, sur cette
+build, seulement si `AllowPotentiallyInsecureAutoNgenBehaviors` est défini.
+
 ## Journal USN { #usn-journal }
 
 La crate usn de [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) est un fork

@@ -126,6 +126,20 @@ ForensicRS ၏ [frnsc-prefetch](https://github.com/ForensicRS/frnsc-prefetch) �
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) ၏ row 231 ခုလုံးသည် field တိုင်း တူညီပြီး plaso ၏ စမ်းသပ်ဖိုင်များသည်
 plaso ၏ PCA parser များ မျှော်လင့်ထားသော value များကို ပေးပါသည်။
 
+## .NET CLR အသုံးပြုမှု မှတ်တမ်းများ { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` သည် log များကို ကိုယ်တိုင် ဖတ်ပါသည်။ နှိုင်းယှဉ်ရန်အတွက် Python ဖြင့် ရေးထားပြီး Juntei နှင့်
+code မျှဝေခြင်း မရှိသော သီးခြားလွတ်လပ်သော ဖတ်ရှုမှုတစ်ခု (value များအတွက် Python ၏ `csv` module နှင့် runtime ၏ စာကြောင်း
+ပုံစံ သုံးမျိုးအတွက် regular expression များ) သည် စမ်းသပ်အစုရှိ log 31 ခုလုံး၏ column တိုင်းတွင် CSV၊ JSON နှင့် JSONL output
+အားလုံး၌ တူညီသော value ကို တွေ့ရှိပြီး Juntei က problem ဖော်ပြသော log များအတွက်သာ problem များကို ဖော်ပြပါသည်။ log များမှာ
+Windows 11 version 26H2 (ARM64) lab VM ပေါ်တွင် `clr.dll` 4.8.10011.0 က ရေးခဲ့သော log 19 ခု (စမ်းသပ်ပရိုဂရမ်များနှင့် Windows
+PowerShell ကို အသုံးပြုသူ၊ SYSTEM၊ LocalService နှင့် NetworkService အဖြစ် x64၊ x86 နှင့် ARM64 runtime များတွင် run ခဲ့သည်)
+နှင့် synthetic log 12 ခု ဖြစ်ပါသည်- ဗလာ၊ NUL ဖြင့် ပြည့်နေသော၊ ပြတ်နေသော၊ padding ပါသော၊ UTF-16 နှင့် byte order mark ပါသော
+UTF-8၊ LF line break များ၊ UTF-8 မဟုတ်သော byte များ၊ စာလုံး 60,000 ပါသော စာကြောင်းတစ်ကြောင်း၊ ပုံစံမမှန်သော စာကြောင်းများ၊
+ရောနှောနေသော architecture များနှင့် packaged app တစ်ခု၏ ဖိုင်တွဲ။ VM run များက runtime သည် log ကို မည်သည့်အခါ ရေးသည်ကိုလည်း
+အတည်ပြုခဲ့ပါသည်- ပုံမှန် shutdown ဖြစ်ချိန်တွင်သာ၊ 24 နာရီအတွင်း အများဆုံး တစ်ကြိမ်၊ ဖိုင်ကို အစားထိုး၍၊ 32 KiB ထက် ဘယ်တော့မှ
+မကျော်ဘဲ ထို build တွင် `AllowPotentiallyInsecureAutoNgenBehaviors` သတ်မှတ်ထားမှသာ ရေးပါသည်။
+
 ## USN ဂျာနယ် { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ၏ usn crate သည်

@@ -84,6 +84,8 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   **artemis**의 CA 데이터베이스 리더는 AD CS 인증 기관 데이터베이스의 참고 자료가 되었으며, dissect.database와
   Python의 **cryptography** 패키지는 독립적인 판독 결과를 제공했습니다. SpecterOps의 *Certified Pre-Owned*
   연구는 ID 메모가 찾아내는 인증서 템플릿 악용을 설명했습니다.
+- **bohops**의 .NET CLR 사용 로그 변조 기법 연구는 런타임이 사용 로그를 기록하는 조건과
+  `NGenAssemblyUsageLog` 설정의 참고 자료가 되었습니다.
 - AbdulRhman Alfaifi의 **CryptnetURLCacheParser**와 `wincrypt.h`의 URL 캐시 구조체에 관한 Microsoft 문서는
   CryptnetUrlCache의 참고 자료가 되었습니다.
 - AboutDFIR에 실린 Andrew Rathbun의 분석 글과 그의 **PCAParser**, **Sygnia**의 연구, **Plaso**의 PCA 파서는

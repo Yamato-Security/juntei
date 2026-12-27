@@ -127,6 +127,21 @@ O `parse-file pca` lê os arquivos por conta própria. Nos arquivos do Windows 1
 todas as 231 linhas do [PCAParser](https://github.com/AndrewRathbun/PCAParser) de Andrew Rathbun coincidem
 campo a campo, e os arquivos de teste do plaso dão os valores que os analisadores de PCA do plaso esperam.
 
+## Logs de uso do CLR do .NET { #net-clr-usage-logs }
+
+O `parse-file clr-usage-logs` lê os logs por conta própria. Uma leitura independente, escrita em Python para a
+comparação e sem nenhum código em comum com o Juntei (o módulo `csv` do Python para os valores e expressões regulares
+para os três formatos de linha do runtime), encontra o mesmo valor em todas as colunas dos 31 logs do conjunto de
+teste, tanto na saída CSV quanto na JSON e na JSONL, e relata problemas exatamente nos logs em que o Juntei relata
+problemas. Os logs são 19 que o `clr.dll` 4.8.10011.0 gravou em uma VM de laboratório com o Windows 11 versão 26H2
+(ARM64) para programas de teste e o Windows PowerShell, executados como um usuário, SYSTEM, LocalService e
+NetworkService nos runtimes x64, x86 e ARM64, e 12 logs sintéticos: vazio, preenchido com NUL, cortado, com
+preenchimento, UTF-16 e UTF-8 com marca de ordem de bytes, quebras de linha LF, bytes que não são UTF-8, uma linha de
+60.000 caracteres, linhas malformadas, arquiteturas misturadas e a pasta de um aplicativo empacotado. As execuções na
+VM também estabeleceram quando o runtime grava um log: apenas em um encerramento normal, no máximo uma vez em 24
+horas, substituindo o arquivo, nunca acima de 32 KiB e, nesse build, apenas com
+`AllowPotentiallyInsecureAutoNgenBehaviors` definido.
+
 ## Diário USN { #usn-journal }
 
 O crate usn do [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) é um fork mantido

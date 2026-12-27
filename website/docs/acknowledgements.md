@@ -103,6 +103,8 @@ embedded in Juntei; consult each project for its license.
   certification authority databases; dissect.database with Python's **cryptography** package was
   the independent reading. SpecterOps' *Certified Pre-Owned* research described the certificate
   template abuse the identity notes look for.
+- **bohops**' research on .NET CLR usage log tampering was a reference for when the runtime writes
+  usage logs and for the `NGenAssemblyUsageLog` setting.
 - AbdulRhman Alfaifi's **CryptnetURLCacheParser** and Microsoft's documentation of the
   `wincrypt.h` URL cache structures were references for CryptnetUrlCache.
 - Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and

@@ -41,6 +41,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 
 | Perintah | Artefak input | Panduan terperinci |
 |---|---|---|
+| `parse-file clr-usage-logs` | `CLR_v4.0*\UsageLogs\<program>.log` | [Log Penggunaan .NET CLR](../artifacts/clr-usage-logs.md) |
 | `parse-file cryptnet-url-cache` | `CryptnetUrlCache\MetaData` dan `Content` | [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md) |
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Riwayat Deteksi Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Log Perlindungan Defender](../artifacts/defender-logs.md) |

@@ -87,6 +87,8 @@
   المرجع المصدق في **Velociraptor** و**artemis** مراجعَ لقواعد بيانات المرجع المصدق في AD CS؛ وقدّمت dissect.database
   مع حزمة **cryptography** في Python القراءةَ المستقلة. ووصفت أبحاث *Certified Pre-Owned* من SpecterOps إساءة استخدام
   قوالب الشهادات التي تبحث عنها ملاحظات الهوية.
+- كانت أبحاث **bohops** حول التلاعب بسجلات استخدام .NET CLR مرجعًا لمعرفة متى تكتب بيئة التشغيل سجلات
+  الاستخدام، ولإعداد `NGenAssemblyUsageLog`.
 - كانت أداة **CryptnetURLCacheParser** من AbdulRhman Alfaifi وتوثيق Microsoft لبنى ذاكرة التخزين المؤقت
   لعناوين URL في `wincrypt.h` مراجعَ لـ CryptnetUrlCache.
 - كانت مقالة Andrew Rathbun على AboutDFIR وأداته **PCAParser**، وأبحاث **Sygnia**، ومحللات PCA في

@@ -120,6 +120,23 @@ Kodu çözülmüş çıktısı, libyal'ın bağımsız Prefetch uygulaması olan
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) aracının 231 satırının tümü alan alan aynıdır; plaso'nun
 test dosyaları da plaso'nun PCA ayrıştırıcılarının beklediği değerleri verir.
 
+## .NET CLR kullanım günlükleri { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` günlükleri kendisi okur. Karşılaştırma için Python'da yazılan ve Juntei ile
+hiçbir kodu paylaşmayan bağımsız bir okuma (değerler için Python'un `csv` modülü, çalışma zamanının üç
+satır biçimi için düzenli ifadeler), test kümesindeki 31 günlüğün tamamında, CSV, JSON ve JSONL
+çıktısında aynı şekilde, her sütunda aynı değeri bulur ve tam olarak Juntei'nin sorun bildirdiği
+günlükler için sorun bildirir. Günlüklerin 19'u, `clr.dll` 4.8.10011.0 dosyasının bir Windows 11 sürüm
+26H2 (ARM64) laboratuvar sanal makinesinde test programları ve Windows PowerShell için yazdığı
+günlüklerdir; programlar bir kullanıcı, SYSTEM, LocalService ve NetworkService olarak x64, x86 ve ARM64
+çalışma zamanlarında çalıştırıldı. Kalan 12'si sentetik günlüklerdir: boş, NUL ile doldurulmuş,
+kesilmiş, dolgulu, UTF-16 ve bayt sırası işaretli UTF-8 dosyalar, LF satır sonları, UTF-8 olmayan
+baytlar, 60.000 karakterlik bir satır, hatalı biçimlendirilmiş satırlar, karışık mimariler ve
+paketlenmiş bir uygulamanın klasörü. Sanal makinedeki çalıştırmalar, çalışma zamanının bir günlüğü ne
+zaman yazdığını da ortaya koydu: yalnızca normal bir kapanmada, 24 saatte en fazla bir kez, dosyanın
+yerine yenisini yazarak, hiçbir zaman 32 KiB'ı aşmadan ve bu yapıda yalnızca
+`AllowPotentiallyInsecureAutoNgenBehaviors` ayarlıyken.
+
 ## USN Günlüğü { #usn-journal }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) içindeki usn crate'i,

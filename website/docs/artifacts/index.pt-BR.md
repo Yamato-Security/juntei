@@ -1,6 +1,6 @@
 # Guia de artefatos { #artifact-guide }
 
-[**274 artefatos individuais em 65 famílias**](../overview/supported-evidence.md#individual-artifacts)
+[**275 artefatos individuais em 66 famílias**](../overview/supported-evidence.md#individual-artifacts)
 
 O Windows preserva vestígios sobrepostos no sistema de arquivos, no Registro, em bancos de dados de compatibilidade,
 no histórico da interface do usuário, na contabilização de recursos e em produtos de segurança. O Juntei analisa essas fontes,
@@ -16,6 +16,7 @@ mas o investigador ainda precisa interpretar o que cada fonte significa.
 | O que foi digitado no Git Bash, em uma distribuição do WSL ou nos prompts do Python e do Node.js? | [Histórico de shells Unix e REPLs](shell-history.md) | [Histórico do PowerShell](powershell-history.md), eventos de criação de processos, [Prefetch](prefetch.md), `$MFT` e Diário USN |
 | Este executável foi executado? | [Prefetch](prefetch.md) | [ShimCache](shimcache.md), [SRUM](srum.md), logs de eventos |
 | Quando um usuário iniciou um programa pela última vez no Windows 11, e ele travou? | [Logs do Assistente de Compatibilidade de Programas](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
+| Quais programas do .NET Framework foram executados com cada conta, e quais bibliotecas eles carregaram? | [Logs de uso do CLR do .NET](clr-usage-logs.md) | [Prefetch](prefetch.md), [Amcache](amcache.md), eventos de criação de processos, `$MFT` e Diário USN |
 | Este arquivo chegou a existir? | [Amcache](amcache.md), [$MFT](mft.md) | [Diário USN](usn-journal.md), [$I30](i30.md), [Índice do Windows Search](windows-search.md), ShimCache |
 | Quais arquivos, e-mails e páginas estavam neste computador, e o que um documento dizia? | [Índice do Windows Search](windows-search.md) | [$MFT](mft.md), [Diário USN](usn-journal.md), [Outlook](outlook.md), [Navegadores web](browser.md) |
 | Como eram as imagens, os vídeos e os documentos pelos quais um usuário navegou, mesmo depois de excluídos? | [Cache de miniaturas](thumbcache.md) | [Índice do Windows Search](windows-search.md), [Lixeira](recycle-bin.md), [$MFT](mft.md), [Diário USN](usn-journal.md) |

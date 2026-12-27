@@ -125,6 +125,21 @@ mit [libscca](https://github.com/libyal/libscca) verglichen, der unabhängigen P
 231 Zeilen des [PCAParser](https://github.com/AndrewRathbun/PCAParser) von Andrew Rathbun Feld für Feld überein, und
 die Testdateien von plaso ergeben die Werte, die die PCA-Parser von plaso erwarten.
 
+## .NET-CLR-Nutzungsprotokolle { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` liest die Protokolle selbst. Ein für den Vergleich in Python geschriebenes, unabhängiges
+Einlesen, das keinen Code mit Juntei teilt (das Python-Modul `csv` für die Werte und reguläre Ausdrücke für die drei
+Zeilenformate der Laufzeitumgebung), findet in jeder Spalte aller 31 Protokolle des Testsatzes denselben Wert, in der
+CSV-, JSON- und JSONL-Ausgabe gleichermaßen, und meldet Probleme bei genau den Protokollen, bei denen auch Juntei
+Probleme meldet. Die Protokolle sind 19, die `clr.dll` 4.8.10011.0 auf einer Labor-VM mit Windows 11 Version 26H2
+(ARM64) für Testprogramme und Windows PowerShell geschrieben hat, ausgeführt als Benutzer, SYSTEM, LocalService und
+NetworkService in den x64-, x86- und ARM64-Laufzeitumgebungen, sowie 12 synthetische Protokolle: leer, mit NUL
+gefüllt, abgeschnitten, aufgefüllt, UTF-16 und UTF-8 mit Byte Order Mark, LF-Zeilenumbrüche, Bytes, die kein UTF-8
+sind, eine Zeile mit 60.000 Zeichen, fehlerhafte Zeilen, gemischte Architekturen und der Ordner einer paketierten App.
+Die VM-Läufe haben außerdem ermittelt, wann die Laufzeitumgebung ein Protokoll schreibt: nur bei normaler Beendigung,
+höchstens einmal in 24 Stunden, wobei sie die Datei ersetzt, nie über 32 KiB und auf diesem Build nur, wenn
+`AllowPotentiallyInsecureAutoNgenBehaviors` gesetzt ist.
+
 ## USN-Journal { #usn-journal }
 
 Das Crate usn von [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ist ein gepflegter

@@ -115,6 +115,20 @@ milik libyal.
 seluruh 231 baris [PCAParser](https://github.com/AndrewRathbun/PCAParser) milik Andrew Rathbun sama untuk
 setiap field, dan berkas uji plaso menghasilkan nilai yang diharapkan oleh parser PCA milik plaso.
 
+## Log Penggunaan .NET CLR { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` membaca sendiri log-log tersebut. Pembacaan independen yang ditulis dengan Python untuk
+perbandingan, yang tidak berbagi kode dengan Juntei (modul `csv` Python untuk nilai-nilainya dan ekspresi reguler
+untuk tiga format baris runtime), menemukan nilai yang sama di setiap kolom dari seluruh 31 log dalam set uji, baik
+di keluaran CSV, JSON, maupun JSONL, dan melaporkan masalah tepat pada log yang juga dilaporkan bermasalah oleh
+Juntei. Log tersebut terdiri atas 19 log yang ditulis `clr.dll` 4.8.10011.0 di VM lab Windows 11 versi 26H2 (ARM64)
+untuk program uji dan Windows PowerShell, yang dijalankan sebagai pengguna, SYSTEM, LocalService, dan NetworkService
+di runtime x64, x86, dan ARM64, serta 12 log sintetis: kosong, berisi NUL, terpotong, ber-padding, UTF-16 dan UTF-8
+dengan byte order mark, jeda baris LF, byte yang bukan UTF-8, baris sepanjang 60.000 karakter, baris yang salah
+format, arsitektur campuran, dan folder aplikasi terpaket. Eksekusi di VM juga memastikan kapan runtime menulis log:
+hanya saat berhenti secara normal, paling banyak sekali dalam 24 jam, dengan mengganti berkasnya, tidak pernah
+melebihi 32 KiB, dan pada build tersebut hanya jika `AllowPotentiallyInsecureAutoNgenBehaviors` diatur.
+
 ## Jurnal USN { #usn-journal }
 
 Crate usn dari [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) adalah fork yang

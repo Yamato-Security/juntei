@@ -1,6 +1,6 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
-[**65 ailede 274 ayrı adli bilişim artefaktı**](#individual-artifacts)
+[**66 ailede 275 ayrı adli bilişim artefaktı**](#individual-artifacts)
 
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
@@ -9,6 +9,7 @@
 | NTFS `$LogFile` | `parse-ntfs logfile` | Redo/undo meta verileri, eski adlar ve zaman damgaları, USN Günlüğü'ne yazılanlar | Kısa döngüsel saklama; meta veri zamanları işlem zamanları değildir; yeniden oynatma yoktur |
 | Prefetch | `parse-file prefetch` | Program yürütme, çalıştırma sayısı, son çalıştırma zamanları, yüklenen dosyalar | Yalnızca sınırlı bir çalıştırma zamanı geçmişi saklanır |
 | Program Uyumluluk Yardımcısı günlükleri (Windows 11) | `parse-file pca` | Her programın son başlatılması, çıkış kodlarıyla anormal çıkışlar, engellenen sürücüler ve başarısız yükleyiciler; Amcache program kimlikleriyle birlikte | Başlatmaların yalnızca bir kısmı kaydedilir (komut satırından veya zamanlanmış görevlerle yapılanlar kaydedilmez); bir başlatma zamanı yalnızca son başlatmayı gösterir |
+| .NET CLR kullanım günlükleri | `parse-file clr-usage-logs` | Her hesapla çalışan .NET Framework programlarının adları; bunların yüklediği GAC derlemeleri ve yerel görüntülerle birlikte | Dosyada zaman yoktur (`$MFT` zamanlarını okuyun); yalnızca normal bir çıkışta, en fazla günde bir kez ve test edilen çalışma zamanı yapısında yalnızca bir kayıt defteri değeri ayarlıysa yazılır |
 | USN Journal `$J` | `parse-ntfs usn-journal` | Oluşturma, silme, yeniden adlandırma, yazma işlemleri, geçmişteki yollar | Döngüsel günlük; dosya içeriklerini değil, değişiklikleri kaydeder |
 | Dizin indeksleri `$I30` | `parse-ntfs i30` | Bir dizindeki dosyalar; index slack'te kalmış, silinmiş veya yeniden adlandırılmış olabilecek dosyaların adları, zamanları ve boyutları | Slack kısmidir ve bir girdinin ne zaman kaldırıldığı hakkında hiçbir şey söylemez |
 | NTFS önyükleme sektörü `$Boot` | `parse-ntfs boot` | LNK, Jump Lists ve Prefetch'in kaydettiği birim seri numarası; geometri ve `$MFT` konumu; ana bilgisayarlar arasında karşılaştırmak için önyükleme kodu karması | Seri numaraları değiştirilebilir veya tekrarlanabilir; farklı bir önyükleme kodu bir ipucudur, bootkit kanıtı değildir |
@@ -70,7 +71,7 @@
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | Kayıt defterinde bir iz olup buna karşılık gelen dosyanın olmaması, eksik bir toplamayla veya önbelleğin yenilenmesiyle tutarlı olabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
-## 65 ailede 274 ayrı adli bilişim artefaktı { #individual-artifacts }
+## 66 ailede 275 ayrı adli bilişim artefaktı { #individual-artifacts }
 
 Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
 

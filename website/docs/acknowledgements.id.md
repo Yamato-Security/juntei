@@ -88,6 +88,8 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   milik **Velociraptor** dan **artemis** menjadi referensi untuk database otoritas sertifikasi AD CS;
   dissect.database bersama paket **cryptography** Python menjadi pembacaan independen. Riset *Certified Pre-Owned*
   dari SpecterOps menjelaskan penyalahgunaan templat sertifikat yang dicari oleh keterangan identitas.
+- Riset **bohops** tentang manipulasi log penggunaan .NET CLR menjadi referensi tentang kapan runtime menulis log
+  penggunaan dan tentang pengaturan `NGenAssemblyUsageLog`.
 - **CryptnetURLCacheParser** milik AbdulRhman Alfaifi dan dokumentasi Microsoft tentang struktur cache URL
   `wincrypt.h` menjadi referensi untuk CryptnetUrlCache.
 - Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik

@@ -130,6 +130,21 @@ independiente de Prefetch de libyal.
 filas del [PCAParser](https://github.com/AndrewRathbun/PCAParser) de Andrew Rathbun coinciden campo por campo, y los
 archivos de prueba de plaso dan los valores que esperan los analizadores de PCA de plaso.
 
+## Registros de uso del CLR de .NET { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` lee los archivos por sí mismo. Una lectura independiente escrita en Python para la
+comparación, que no comparte código con Juntei (el módulo `csv` de Python para los valores y expresiones regulares
+para los tres formatos de línea del runtime), encuentra el mismo valor en cada columna de los 31 archivos del
+conjunto de prueba, por igual en la salida CSV, JSON y JSONL, y notifica problemas exactamente en los archivos en los
+que Juntei los notifica. Los archivos son 19 que `clr.dll` 4.8.10011.0 escribió en una VM de laboratorio con Windows
+11 versión 26H2 (ARM64) para programas de prueba y Windows PowerShell, ejecutados como un usuario, SYSTEM,
+LocalService y NetworkService en los runtimes x64, x86 y ARM64, y 12 archivos sintéticos: vacío, lleno de NUL,
+cortado, con relleno, UTF-16 y UTF-8 con marca de orden de bytes, saltos de línea LF, bytes que no son UTF-8, una
+línea de 60 000 caracteres, líneas mal formadas, arquitecturas mezcladas y la carpeta de una aplicación empaquetada.
+Las ejecuciones en la VM también establecieron cuándo escribe el runtime un registro: solo en un cierre normal, como
+mucho una vez cada 24 horas, reemplazando el archivo, nunca por encima de 32 KiB y, en esa compilación, solo con
+`AllowPotentiallyInsecureAutoNgenBehaviors` establecido.
+
 ## Diario USN { #usn-journal }
 
 El crate usn de [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) es una

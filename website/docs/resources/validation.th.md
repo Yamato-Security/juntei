@@ -119,6 +119,19 @@ Node.js เขียนประวัติสำหรับการทดส
 [PCAParser](https://github.com/AndrewRathbun/PCAParser) ของ Andrew Rathbun ครบทั้ง 231 แถวทุกฟิลด์ และไฟล์ทดสอบของ
 plaso ให้ค่าที่พาร์เซอร์ PCA ของ plaso คาดหวัง
 
+## บันทึกการใช้งาน .NET CLR { #net-clr-usage-logs }
+
+`parse-file clr-usage-logs` อ่านล็อกด้วยตัวเอง การอ่านแยกต่างหากที่เขียนขึ้นด้วย Python เพื่อใช้เปรียบเทียบ ซึ่งไม่ได้ใช้โค้ด
+ร่วมกับ Juntei (ใช้โมดูล `csv` ของ Python อ่านค่า และใช้ regular expression อ่านรูปแบบบรรทัดสามแบบของ runtime)
+พบค่าเดียวกันในทุกคอลัมน์ของล็อกทั้ง 31 ไฟล์ในชุดทดสอบ ทั้งในเอาต์พุต CSV, JSON และ JSONL และรายงานปัญหา
+ในล็อกชุดเดียวกับที่ Juntei รายงานปัญหาพอดี ล็อกเหล่านี้ได้แก่ ล็อก 19 ไฟล์ที่ `clr.dll` 4.8.10011.0 เขียนบน VM
+ในห้องแล็บที่ใช้ Windows 11 เวอร์ชัน 26H2 (ARM64) จากโปรแกรมทดสอบและ Windows PowerShell ที่รันในฐานะผู้ใช้
+SYSTEM, LocalService และ NetworkService ใน runtime แบบ x64, x86 และ ARM64 และล็อกสังเคราะห์ 12 ไฟล์ ได้แก่
+ไฟล์ว่าง ไฟล์ที่เต็มไปด้วย NUL ไฟล์ที่ถูกตัด ไฟล์ที่มีส่วนเติม UTF-16 และ UTF-8 ที่มี byte order mark การขึ้นบรรทัดแบบ LF
+ไบต์ที่ไม่ใช่ UTF-8 บรรทัดยาว 60,000 อักขระ บรรทัดที่ผิดรูปแบบ สถาปัตยกรรมปะปนกัน และโฟลเดอร์ของแอปแบบแพ็กเกจ
+การรันบน VM ยังยืนยันด้วยว่า runtime เขียนล็อกเมื่อใด คือเขียนเฉพาะเมื่อปิดตัวตามปกติ ไม่เกินหนึ่งครั้งใน 24 ชั่วโมง
+เขียนแทนที่ไฟล์เดิม ไม่เกิน 32 KiB และใน build นั้นจะเขียนเฉพาะเมื่อตั้งค่า `AllowPotentiallyInsecureAutoNgenBehaviors` ไว้
+
 ## USN Journal { #usn-journal }
 
 crate usn ของ [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) เป็น fork ที่ดูแลต่อจาก

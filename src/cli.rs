@@ -770,6 +770,17 @@ pub enum FileCommands {
     #[command(author = AUTHOR, version = VERSION, disable_help_flag = true)]
     Iis(crate::iis::Options),
 
+    /// Parse the .NET Framework's assembly usage logs (CLR_v4.0\UsageLogs\<program>.log)
+    #[command(
+        name = "clr-usage-logs",
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-file clr-usage-logs <INPUT> [OPTIONS]\n\nRead the logs the .NET Framework 4 runtime writes for Auto NGen: UsageLogs\\<program>.log in the\nCLR_v4.0, CLR_v4.0_32 and CLR_v4.0_ARM64 folders of each profile's AppData\\Local\\Microsoft. One row\nper log, with the program it is named after, the user from the profile path and the GAC assemblies\nand native images the program loaded. The logs hold no times.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    ClrUsageLogs(ClrUsageLogsOptions),
+
     /// Parse CryptoAPI's URL cache (certutil -urlcache downloads, CRLs and OCSP responses)
     #[command(
         name = "cryptnet-url-cache",
@@ -3243,6 +3254,55 @@ pub struct DefenderLogsOptions {
 impl DefenderLogsOptions {
     pub fn output_type(&self) -> DefenderLogsOutputType {
         self.output_type.unwrap_or(DefenderLogsOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none() && self.output_type.is_some()
+    }
+}
+
+/// What `parse-file clr-usage-logs` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ClrUsageLogsOutputType {
+    /// One row per log
+    Csv,
+    /// One pretty-printed JSON object per log
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct ClrUsageLogsOptions {
+    /// Directory to search recursively for CLR usage logs (.log files in Microsoft\CLR_*\UsageLogs folders)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one CLR usage log
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Save every record to a file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 301)]
+    pub output_type: Option<ClrUsageLogsOutputType>,
+
+    /// Overwrite files when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 302)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl ClrUsageLogsOptions {
+    pub fn output_type(&self) -> ClrUsageLogsOutputType {
+        self.output_type.unwrap_or(ClrUsageLogsOutputType::Csv)
     }
 
     /// Records on stdout (`-t` without `-o`): nothing but the data may be printed there.
