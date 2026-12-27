@@ -105,7 +105,20 @@ fn main() {
     }
 
     let start = Instant::now();
-    let cli = Cli::parse();
+    let private_args = args.get(1).is_some_and(|a| a == "parse-dpapi");
+    let cli = Cli::try_parse_from(args).unwrap_or_else(|error| {
+        // A value split by the shell, or one beginning with "--", can appear
+        // verbatim in clap's diagnostics before a SecretArg is constructed.
+        if private_args && error.use_stderr() {
+            let kind = error.kind();
+            clap::Error::raw(
+                kind,
+                format!("{kind} for parse-dpapi. See 'juntei parse-dpapi --help'.\n"),
+            )
+            .exit();
+        }
+        error.exit()
+    });
     let code = match &cli.cmd {
         Commands::CarveEvtx(opts) => {
             display_logo(opts.common.quiet, opts.common.no_color, true, false);

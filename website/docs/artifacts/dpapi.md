@@ -101,6 +101,8 @@ it: keys under it open only with the old password itself or the domain backup ke
 
 ## Secrets and `--reveal` { #reveal }
 
+Choose a restricted folder outside the evidence tree for `-o`. Juntei rejects symbolic links as report destinations. With `-C`, it replaces the previous report only after the new file has been written successfully. On Linux and macOS, only the owner has access by default. On Windows, check the folder permissions. If you redirect standard output, the shell controls file creation.
+
 Without `--reveal`, the output has the same columns, but `Secret` and `SecretFormat` are empty and
 `SecretLength` gives the secret's length in bytes. No hash or other value derived from a secret is
 written. With `--reveal`, Juntei prints a one-line warning on stderr that the output holds decrypted

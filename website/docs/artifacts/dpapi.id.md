@@ -103,6 +103,8 @@ sendiri atau dengan kunci cadangan domain.
 
 ## Rahasia dan `--reveal` { #reveal }
 
+Untuk `-o`, pilih folder dengan akses terbatas di luar pohon direktori bukti. Juntei menolak tautan simbolis sebagai tujuan laporan. Dengan `-C`, laporan lama baru diganti setelah berkas baru berhasil ditulis. Di Linux dan macOS, secara bawaan hanya pemilik yang memiliki akses. Di Windows, periksa izin folder tujuan. Jika Anda mengalihkan keluaran standar, shell mengatur pembuatan berkas.
+
 Tanpa `--reveal`, keluaran memiliki kolom yang sama, tetapi `Secret` dan `SecretFormat` kosong, dan
 `SecretLength` berisi panjang rahasia dalam byte. Tidak ada hash atau nilai lain yang diturunkan dari rahasia yang
 ditulis. Dengan `--reveal`, Juntei mencetak peringatan satu baris di stderr bahwa keluaran berisi kata sandi dan

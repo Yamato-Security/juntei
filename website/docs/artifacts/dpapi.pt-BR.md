@@ -100,6 +100,8 @@ conhece: as chaves criptografadas com ela só abrem com a própria senha antiga 
 
 ## Segredos e `--reveal` { #reveal }
 
+Para `-o`, escolha uma pasta com acesso restrito fora da árvore de evidências. O Juntei rejeita links simbólicos como destino do relatório. Com `-C`, só substitui o relatório anterior após a gravação bem-sucedida do novo arquivo. No Linux e no macOS, apenas o proprietário tem acesso por padrão. No Windows, verifique as permissões da pasta. Se você redirecionar a saída padrão, o shell controlará a criação do arquivo.
+
 Sem `--reveal`, a saída tem as mesmas colunas, mas `Secret` e `SecretFormat` ficam vazios e `SecretLength`
 informa o tamanho do segredo em bytes. Nenhum hash nem outro valor derivado de um segredo é gravado. Com
 `--reveal`, o Juntei exibe no stderr um aviso de uma linha informando que a saída contém senhas e chaves

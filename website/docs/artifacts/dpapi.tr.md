@@ -102,6 +102,8 @@ açılır.
 
 ## Sırlar ve `--reveal` { #reveal }
 
+`-o` için kanıt dizin ağacının dışında, erişimi kısıtlı bir klasör seçin. Juntei, rapor hedefi olarak sembolik bağlantıları kabul etmez. `-C` kullanıldığında önceki raporu yalnızca yeni dosya başarıyla yazıldıktan sonra değiştirir. Linux ve macOS üzerinde varsayılan olarak yalnızca dosya sahibi erişebilir. Windows üzerinde klasör izinlerini kontrol edin. Standart çıktıyı yönlendirirseniz dosyanın oluşturulmasını kabuk yönetir.
+
 `--reveal` olmadan çıktıda aynı sütunlar bulunur, ancak `Secret` ve `SecretFormat` boştur ve `SecretLength`
 sırrın bayt cinsinden uzunluğunu verir. Bir sırdan türetilen hiçbir karma veya başka bir değer yazılmaz.
 `--reveal` ile Juntei, stderr'e çıktının şifresi çözülmüş parolalar ve anahtarlar içerdiğini belirten tek satırlık bir uyarı

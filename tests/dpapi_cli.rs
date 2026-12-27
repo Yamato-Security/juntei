@@ -146,6 +146,133 @@ fn dpapi(args: &[&str]) -> Run {
     run(&all)
 }
 
+#[test]
+fn report_safety_argument_errors_do_not_echo_values() {
+    for args in [
+        &["--password", "placeholder", "PRIVATE_MARKER"][..],
+        &["--password", "--PRIVATE_MARKER"],
+        &["--password", "placeholder", "-t", "PRIVATE_MARKER"],
+    ] {
+        let r = dpapi(args);
+        assert_eq!(r.code, 2);
+        assert!(!r.all().contains("PRIVATE_MARKER"));
+        assert!(r.stderr.contains("parse-dpapi --help"));
+    }
+    let help = run(&["parse-dpapi", "--help"]);
+    assert_eq!(help.code, 0);
+    assert!(help.stdout.contains("Usage:"));
+}
+
+// The only input used by the report tests is an inert, all-zero metadata record.
+fn empty_preferred(dir: &Path) -> PathBuf {
+    let path = dir.join("Preferred");
+    std::fs::write(&path, [0; 24]).unwrap();
+    path
+}
+
+#[test]
+fn report_safety_staged_files_match_stdout_in_all_formats() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = empty_preferred(temp.path());
+    for format in ["csv", "json", "jsonl"] {
+        let dest = temp.path().join("reports").join(format);
+        let args = ["-f", input.to_str().unwrap(), "-t", format];
+        let stdout = dpapi(&args);
+        let saved = dpapi(&[&args[..], &["-o", dest.to_str().unwrap()]].concat());
+        assert_eq!(stdout.code, 0, "{}", stdout.all());
+        assert_eq!(saved.code, 0, "{}", saved.all());
+        assert!(!stdout.stdout.is_empty());
+        assert_eq!(std::fs::read(dest).unwrap(), stdout.stdout.as_bytes());
+    }
+}
+
+#[test]
+fn report_safety_clobber_protects_secondary_inputs_and_their_aliases() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = empty_preferred(temp.path());
+    let aux = temp.path().join("Protect/S-1-5-21-1-2-3-1000");
+    std::fs::create_dir_all(&aux).unwrap();
+    let secondary = empty_preferred(&aux);
+    let alias = temp.path().join("alias.csv");
+    std::fs::hard_link(&secondary, &alias).unwrap();
+    for out in [&alias, &secondary, &input] {
+        let r = dpapi(&[
+            "-f",
+            input.to_str().unwrap(),
+            "--master-keys",
+            aux.to_str().unwrap(),
+            "-C",
+            "-o",
+            out.to_str().unwrap(),
+        ]);
+        assert_eq!(r.code, 1, "{}", r.all());
+        assert!(r.all().contains("input file"), "{}", r.all());
+        for path in [&input, &secondary, &alias] {
+            assert_eq!(std::fs::read(path).unwrap(), [0; 24]);
+        }
+    }
+}
+
+#[test]
+fn report_safety_exclusive_create_and_private_replacement() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = empty_preferred(temp.path());
+    let path = temp.path().join("report.csv");
+    let previous = temp.path().join("previous.csv");
+    let args = ["-f", input.to_str().unwrap(), "-o", path.to_str().unwrap()];
+    let r = dpapi(&args);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let expected = std::fs::read(&path).unwrap();
+    assert!(!expected.is_empty());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o077, 0);
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+    }
+    std::fs::write(&path, b"previous report").unwrap();
+    std::fs::hard_link(&path, &previous).unwrap();
+    assert_ne!(dpapi(&args).code, 0);
+    assert_eq!(std::fs::read(&path).unwrap(), b"previous report");
+    let r = dpapi(&[&args[..], &["-C"]].concat());
+    assert_eq!(r.code, 0, "{}", r.all());
+    assert_eq!(std::fs::read(&path).unwrap(), expected);
+    assert_eq!(std::fs::read(previous).unwrap(), b"previous report");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(path.metadata().unwrap().permissions().mode() & 0o077, 0);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn report_safety_output_links_are_never_followed() {
+    let temp = tempfile::tempdir().unwrap();
+    let input = empty_preferred(temp.path());
+    let target = temp.path().join("other");
+    let link = temp.path().join("report.csv");
+    std::os::unix::fs::symlink(&target, &link).unwrap();
+    for existing in [false, true] {
+        if existing {
+            std::fs::write(&target, b"untouched").unwrap();
+        }
+        let r = dpapi(&[
+            "-f",
+            input.to_str().unwrap(),
+            "-o",
+            link.to_str().unwrap(),
+            "-C",
+        ]);
+        assert_eq!(r.code, 1, "{}", r.all());
+        assert!(link.is_symlink());
+        assert_eq!(target.exists(), existing);
+        if existing {
+            assert_eq!(std::fs::read(&target).unwrap(), b"untouched");
+        }
+    }
+}
+
 /// The records of `-t jsonl` on stdout, and stderr.
 fn rows_and_stderr(args: &[&str]) -> (Vec<Value>, String) {
     let mut all = args.to_vec();

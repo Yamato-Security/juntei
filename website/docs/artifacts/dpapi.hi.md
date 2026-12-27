@@ -100,6 +100,8 @@ administrator password reset करता है, तो पुराना pass
 
 ## Secrets और `--reveal` { #reveal }
 
+`-o` के लिए साक्ष्य की डायरेक्टरी से बाहर ऐसा फ़ोल्डर चुनें जिसकी पहुँच सीमित हो। Juntei रिपोर्ट की फ़ाइल के लिए सिंबॉलिक लिंक स्वीकार नहीं करता। `-C` के साथ भी पुरानी रिपोर्ट तभी बदली जाती है जब नई फ़ाइल सफलतापूर्वक लिखी जा चुकी हो। Linux और macOS पर डिफ़ॉल्ट रूप से केवल मालिक को पहुँच मिलती है। Windows पर फ़ोल्डर की अनुमतियाँ जाँचें। मानक आउटपुट को रीडायरेक्ट करने पर फ़ाइल बनाने का काम शेल करता है।
+
 `--reveal` के बिना output में वही columns होते हैं, लेकिन `Secret` और `SecretFormat` खाली रहते हैं और
 `SecretLength` secret की length bytes में देता है। किसी secret से derive किया गया कोई hash या अन्य value नहीं
 लिखी जाती। `--reveal` के साथ Juntei stderr पर एक line की चेतावनी लिखता है कि output में decrypted passwords और keys हैं,

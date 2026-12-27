@@ -22,6 +22,7 @@ mod crypto;
 mod formats;
 mod keys;
 mod lsa;
+mod report;
 mod wifi;
 
 use crate::cli::{DpapiOptions, DpapiOutputType};
@@ -1711,15 +1712,7 @@ pub fn run(opts: &DpapiOptions) -> i32 {
 
     // --- rows ------------------------------------------------------------------------------------
     let bar = (!data_on_stdout).then(|| progress::progress_bar(inputs.len(), no_color));
-    let start_output = || {
-        crate::registry::sink(opts.output.as_ref(), opts.clobber, data_on_stdout, || {
-            inputs.iter().map(|i| i.path.clone()).collect()
-        })?
-        .map(|sink| Records::new(sink, opts.output_type()))
-        .transpose()
-        .map_err(|e| format!("Could not write the records: {e}"))
-    };
-    let mut records: Option<Records> = None;
+    let mut report = None;
     let mut started = false;
     let mut stats = Stats::default();
     let mut printed = 0usize;
@@ -1732,8 +1725,8 @@ pub fn run(opts: &DpapiOptions) -> i32 {
                 for row in rows {
                     if !started {
                         started = true;
-                        match start_output() {
-                            Ok(r) => records = r,
+                        match report::Report::start(opts, &inputs, &seen, &walked) {
+                            Ok(r) => report = r,
                             Err(msg) => {
                                 if let Some(b) = &bar {
                                     b.abandon();
@@ -1746,8 +1739,8 @@ pub fn run(opts: &DpapiOptions) -> i32 {
                     let entry = stats.rows.entry(row.record_type).or_default();
                     entry.0 += 1;
                     entry.1 += usize::from(row.decrypted);
-                    if let Some(r) = records.as_mut()
-                        && let Err(e) = r.write(&row, opts.reveal)
+                    if let Some(r) = report.as_mut()
+                        && let Err(e) = r.records.write(&row, opts.reveal)
                     {
                         if let Some(b) = &bar {
                             b.abandon();
@@ -1784,8 +1777,8 @@ pub fn run(opts: &DpapiOptions) -> i32 {
     if let Some(b) = &bar {
         b.finish_with_message(progress::finished_message(no_color));
     }
-    if let Some(records) = records
-        && let Err(e) = records.finish()
+    if let Some(report) = report
+        && let Err(e) = report.finish(opts.clobber)
     {
         report_error(None, &format!("Could not write the records: {e}"));
         return 1;

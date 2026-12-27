@@ -101,6 +101,8 @@ clave de copia de seguridad del dominio.
 
 ## Secretos y `--reveal` { #reveal }
 
+Para `-o`, elija una carpeta de acceso restringido fuera del árbol de evidencias. Juntei rechaza los enlaces simbólicos como destino del informe. Con `-C`, solo sustituye el informe anterior cuando termina de escribir el nuevo archivo sin errores. En Linux y macOS, solo el propietario tiene acceso de forma predeterminada. En Windows, compruebe los permisos de la carpeta. Si redirige la salida estándar, el intérprete de comandos controla la creación del archivo.
+
 Sin `--reveal`, la salida tiene las mismas columnas, pero `Secret` y `SecretFormat` están vacías y
 `SecretLength` da la longitud del secreto en bytes. No se escribe ningún hash ni ningún otro valor derivado de un
 secreto. Con `--reveal`, Juntei muestra en stderr una advertencia de una línea que indica que la salida contiene

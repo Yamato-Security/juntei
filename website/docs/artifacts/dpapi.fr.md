@@ -104,6 +104,8 @@ ne s'ouvrent qu'avec cet ancien mot de passe lui-même ou avec la clé de sauveg
 
 ## Secrets et `--reveal` { #reveal }
 
+Pour `-o`, choisissez un dossier à accès restreint en dehors de l’arborescence des preuves. Juntei refuse les liens symboliques comme fichiers de destination. Avec `-C`, il ne remplace le rapport précédent qu’après avoir écrit le nouveau fichier avec succès. Sous Linux et macOS, seul le propriétaire y a accès par défaut. Sous Windows, vérifiez les autorisations du dossier. Si vous redirigez la sortie standard, le shell gère la création du fichier.
+
 Sans `--reveal`, la sortie comporte les mêmes colonnes, mais `Secret` et `SecretFormat` sont vides et
 `SecretLength` donne la longueur du secret en octets. Aucun hachage ni aucune autre valeur dérivée d'un secret
 n'est écrit. Avec `--reveal`, Juntei affiche sur stderr un avertissement d'une ligne signalant que la sortie

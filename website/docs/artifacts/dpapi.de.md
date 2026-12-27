@@ -105,6 +105,8 @@ lassen sich nur mit diesem alten Kennwort selbst oder mit dem Domänen-Sicherung
 
 ## Geheimnisse und `--reveal` { #reveal }
 
+Wählen Sie für `-o` einen zugriffsbeschränkten Ordner außerhalb des Beweisverzeichnisses. Juntei lehnt symbolische Links als Berichtsdateien ab. Mit `-C` ersetzt es den bisherigen Bericht erst nach erfolgreichem Schreiben der neuen Datei. Unter Linux und macOS hat standardmäßig nur der Eigentümer Zugriff. Prüfen Sie unter Windows die Ordnerberechtigungen. Wenn Sie die Standardausgabe umleiten, erstellt die Shell die Datei.
+
 Ohne `--reveal` hat die Ausgabe dieselben Spalten, aber `Secret` und `SecretFormat` sind leer, und `SecretLength`
 gibt die Länge des Geheimnisses in Byte an. Es wird kein Hash und kein anderer aus einem Geheimnis abgeleiteter
 Wert geschrieben. Mit `--reveal` gibt Juntei auf stderr eine einzeilige Warnung aus, dass die Ausgabe

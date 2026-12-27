@@ -66,6 +66,8 @@ Windows 每 90 天會建立新的主金鑰，並保留舊的主金鑰，因此�
 
 ## 機密資訊與 `--reveal` { #reveal }
 
+使用 `-o` 時，請在證據目錄樹之外選擇存取受限的資料夾。Juntei 不接受符號連結作為報告的輸出檔。指定 `-C` 時，只有在新檔案寫入成功後才會取代原有報告。在 Linux 和 macOS 上，預設只有擁有者可存取檔案。在 Windows 上，請檢查目的資料夾的權限。如果重新導向標準輸出，檔案的建立方式由殼層控制。
+
 未指定 `--reveal` 時，輸出的欄位相同，但 `Secret` 與 `SecretFormat` 為空白，`SecretLength` 則提供機密資訊的位元組長度。不會寫出任何雜湊或其他從機密資訊衍生的值。指定 `--reveal` 時，Juntei 會在標準錯誤輸出印出一行警告，說明輸出含有已解密的密碼與金鑰，而 `Secret` 會包含：
 
 - 認證資訊或保存庫認證資訊的機密資訊：若為不含控制字元的有效文字，則以文字表示，否則以十六進位表示（`Hex`）。網域密碼（`CredentialType` 為 `Domain password` 與 `Domain visible password`）與保存庫認證資訊會以 UTF-16LE 讀取（`SecretFormat` 為 `UTF-16LE`）。其他認證資訊則包含儲存它的程式所寫入的任何內容：Windows 本身的工具寫入 UTF-16LE，其他程式（例如 Git 的認證協助程式）則常寫入 UTF-8。若為有效的 UTF-8 文字，Juntei 會以 UTF-8 顯示，否則以 UTF-16LE 顯示。有些位元組以兩種方式都能讀成文字（UTF-16LE 文字 `東山` 就是 UTF-8 文字 `qgq\`），此時 `Problems` 會說明該機密資訊也能讀成 UTF-16LE 文字；
