@@ -1757,6 +1757,7 @@ nav:
           - ShimCache: artifacts/shimcache.md
           - Recycle Bin: artifacts/recycle-bin.md
           - Windows Search Index: artifacts/windows-search.md
+          - Thumbnail Cache: artifacts/thumbcache.md
       - File and Folder Opening:
           - LNK Shortcuts: artifacts/lnk.md
           - Microsoft Office: artifacts/office.md

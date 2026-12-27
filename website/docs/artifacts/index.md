@@ -1,6 +1,6 @@
 # Artifact Guide
 
-[**272 individual artifacts in 64 families**](../overview/supported-evidence.md#individual-artifacts)
+[**274 individual artifacts in 65 families**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows preserves overlapping traces in the file system, registry, compatibility databases,
 user-interface history, resource accounting, and security products. Juntei parses these sources,
@@ -18,6 +18,7 @@ but the investigator must still interpret what each source means.
 | When did a user last launch a program on Windows 11, and did it crash? | [Program Compatibility Assistant Logs](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Was this file ever present? | [Amcache](amcache.md), [$MFT](mft.md) | [USN Journal](usn-journal.md), [$I30](i30.md), [Windows Search Index](windows-search.md), ShimCache |
 | Which files, e-mails and pages were on this computer, and what did a document say? | [Windows Search Index](windows-search.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [Outlook](outlook.md), [Web Browsers](browser.md) |
+| What did the pictures, videos and documents a user browsed look like, even after they were deleted? | [Thumbnail Cache](thumbcache.md) | [Windows Search Index](windows-search.md), [Recycle Bin](recycle-bin.md), [$MFT](mft.md), [USN Journal](usn-journal.md) |
 | When was a file created, renamed, or deleted? | [USN Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender quarantine |
 | What did a user delete to the Recycle Bin, and when? | [Recycle Bin](recycle-bin.md) | [USN Journal](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | What name or timestamp existed before a metadata change? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN Journal](usn-journal.md), [$I30](i30.md) |

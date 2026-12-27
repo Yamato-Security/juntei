@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**272 individual artifacts in 64 families**](#individual-artifacts)
+[**274 individual artifacts in 65 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -19,6 +19,7 @@
 | [IIS W3C and HTTPERR logs](../commands/execution.md#parse-file-iis) | `parse-file iis` | Web requests, status codes, HTTP.sys errors and optional Sigma matches | HTTP.sys can reject a request before it reaches IIS. A match alone does not prove the attack succeeded. |
 | [Apache, Nginx and Tomcat access logs](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | Web requests with their UTC times and logged offsets, status codes, users, user agents and optional Sigma matches | No request bodies; the client can be a proxy; a match alone does not prove the attack succeeded |
 | Windows Search index | `parse-ese windows-search` (`Windows.edb`), `parse-sqlite windows-search` (`Windows.db`, Windows 11 22H2 and later) | Every file, folder, e-mail and web page the indexer read, with its path, size, owner, file times, the time it was indexed, title, author, a text extract and the computer name; items deleted since the last crawl | The times are copies the indexer took; the index shows that the indexer read an item, not that a user opened it; a dirty `Windows.edb` misses the changes in its transaction logs, and an SQLite database collected without its `-wal` file misses its newest changes |
+| Thumbnail caches | `parse-file thumbcache` | Thumbnails Explorer made of a user's pictures, videos, documents and folders, which can outlive the files: each image (saved with `--extract`), its SHA-256 and its cache ID, which the Windows Search index links to the file's path; carved entries | No times except Windows Vista's source modification times; most entries don't name their file; Disk Cleanup can clear the caches |
 | Web browsers (Chromium- and Firefox-based) | `parse-sqlite browser` | Pages visited and how, files downloaded and from where, cookies, values typed in web forms; deleted visits, downloads and form entries recovered | A visit can be a redirect, a frame or a page another program opened; Chromium cookie values are encrypted; deleted entries are gone once the browser zeroes or checkpoints them |
 | Windows Timeline (`ActivitiesCache.db`) | `parse-sqlite activities-cache` | Applications and files a user opened, how long applications were in use, copies and pastes and synchronized clipboard text, per account; pending uploads and deleted activities recovered | An activity can be synchronized from another device of the account; only applications that report activities name the files they open; records expire after about 30 days (7 for copies and pastes) |
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mail with its senders, recipients, times and attachments; contacts, calendar items and tasks; folders, hidden settings items and every property as stored | A sender's address can be forged; items no longer in any folder are not recovered; offline address books, autocomplete and other Outlook files are not read yet |
@@ -69,7 +70,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 272 individual artifacts in 64 families { #individual-artifacts }
+## 274 individual artifacts in 65 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

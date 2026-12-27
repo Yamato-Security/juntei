@@ -79,7 +79,8 @@ the other format for the other command. `auto-parse` reads both formats into the
 - The SQLite index names each property's type in its metadata table, and Juntei decodes every
   value by it. A value that does not fit its type stays as stored, with a note in `Problems`.
   Values the ESE index stores as 8 bytes without a type, such as `System_ThumbnailCacheId`, are
-  hexadecimal from `Windows.edb` and numbers from `Windows.db`.
+  hexadecimal from `Windows.edb` and numbers from `Windows.db`. [Thumbnail Cache](thumbcache.md#link-a-thumbnail-to-its-file)
+  explains how to match `System_ThumbnailCacheId` with the thumbnail caches.
 
 ## Parse with Juntei
 
