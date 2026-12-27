@@ -82,6 +82,12 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
 - **dissect.database** від Fox-IT був незалежним прочитанням облікових записів Active Directory у
   `ntds.dit`, а зчитувач ESE з **impacket** від Fortra — другим прочитанням `link_table`. Тести
   dissect.database надали бази даних контролера домену лабораторії GOAD і AD LDS.
+- Інструмент `certlog` з **dissect.database** від Fox-IT і публічна база даних ЦС Вільяма Бійо з його тестів,
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) від Microsoft, а також
+  читачі бази даних ЦС у **Velociraptor** і **artemis** слугували еталоном для баз даних центрів сертифікації
+  AD CS; незалежним прочитанням був dissect.database разом із пакетом **cryptography** мови Python.
+  Дослідження *Certified Pre-Owned* від SpecterOps описало зловживання шаблонами сертифікатів, ознаки якого
+  шукають примітки про ідентичність.
 - **CryptnetURLCacheParser** Абдулрахмана Алфайфі та документація Microsoft щодо структур кешу URL-адрес
   у `wincrypt.h` слугували еталоном для CryptnetUrlCache.
 - Стаття Ендрю Ратбана на AboutDFIR і його **PCAParser**, дослідження **Sygnia** та парсери PCA у
@@ -101,6 +107,9 @@ Juntei існує завдяки тому, що спільноти DFIR та в�
   TeamViewer, Splashtop і RustDesk. Аналіз JPCERT/CC і Trend Micro на JSAC 2023 про легітимні
   інструменти, якими зловживають в атаках програм-вимагачів, показав журнал команд Atera на японському
   комп'ютері.
+- **BitsParser** від Mandiant (Apache-2.0) і **bits_parser** від ANSSI (MIT) слугували еталонами для записів
+  завдань і файлів у чергах BITS. BitsParser також слугував незалежним читанням `qmgr.db`, а **dissect.esedb**
+  від Fox-IT читав рядки для другого декодування, написаного для порівняння.
 - **bmc-tools** від ANSSI та бюлетень CERT-FR про цей формат, **RdpCacheStitcher** від BSI, артефакт RDPCache
   у **Velociraptor** і плагін кешу RDP у **dissect.target** слугували еталонами для кешів растрових зображень RDP
   разом із постійним кешем растрових зображень і декодером перемежованого (interleaved) RLE у **FreeRDP**.

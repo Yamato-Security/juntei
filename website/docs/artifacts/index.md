@@ -1,6 +1,6 @@
 # Artifact Guide
 
-[**269 individual artifacts in 62 families**](../overview/supported-evidence.md#individual-artifacts)
+[**272 individual artifacts in 64 families**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows preserves overlapping traces in the file system, registry, compatibility databases,
 user-interface history, resource accounting, and security products. Juntei parses these sources,
@@ -29,6 +29,7 @@ but the investigator must still interpret what each source means.
 | Which websites did a user visit, and what did they download? | [Web Browsers](browser.md), [Internet Explorer and Legacy Edge](webcache.md) | Proxy and DNS logs, `$MFT` and USN Journal, Defender, SRUM |
 | Which connections did the firewall allow or block, from which addresses and to which ports? | [Windows Firewall Logs](firewall.md) | Security 5156 and 5157 events, [SRUM](srum.md), [Networks](networks.md), proxy, DNS and remote computers' logs |
 | What did `certutil` or Windows download by URL, and is the file still in the cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy and DNS logs, `$MFT` and USN Journal |
+| What did a program queue for download or upload with BITS, and what runs when the job ends? | [BITS Jobs](bits.md) | BITS-Client event log, process creation events, [Prefetch](prefetch.md), `$MFT` and USN Journal, proxy logs |
 | Who did a user exchange e-mail with, and what was attached? | [Outlook](outlook.md) | Mail server and gateway logs, `$MFT` and USN Journal, Defender, LNK and Jump Lists |
 | Which web requests reached IIS or were rejected by HTTP.sys? | [IIS W3C and HTTPERR logs](../commands/execution.md#parse-file-iis) | Web application logs and process creation events |
 | Which requests reached an Apache, Nginx or Tomcat server, and did any look like an attack? | [Web Access Logs](web-access-logs.md) | Web application logs, files in the web root (`$MFT` and USN Journal), process creation events |
@@ -43,6 +44,7 @@ but the investigator must still interpret what each source means.
 | Which programs did Defender scan, and which command lines and files did it report? | [Defender Protection Logs](defender-logs.md) | [Defender Detection History](defender-history.md), [Prefetch](prefetch.md), event logs |
 | What did Defender remove? | [Defender Quarantine](defender-quarantine.md) | Event logs, `$MFT`, USN Journal |
 | Were local accounts added or changed? | [SAM](sam.md) | Security event logs and registry transaction history |
+| Who got a certificate from the CA, and for which identity? Can it log on as someone else? | [AD CS Certification Authority Database](certlog.md) | Domain controllers' Security logs (event 4768 with certificate fields), CA audit events, [UAL](ual.md) |
 
 ## Read warnings before fields
 

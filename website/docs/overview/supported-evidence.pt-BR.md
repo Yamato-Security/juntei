@@ -1,6 +1,6 @@
 # Fontes de evidência compatíveis { #supported-evidence }
 
-[**269 artefatos individuais em 62 famílias**](#individual-artifacts)
+[**272 artefatos individuais em 64 famílias**](#individual-artifacts)
 
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
@@ -50,6 +50,7 @@
 | Dispositivos USB | `parse-registry usb` | Armazenamento USB e outros dispositivos, números de série, horários de instalação/chegada/remoção, letras de unidade, nomes e números de série de volumes, usuários que os montaram | Somente a última chegada e a última remoção são mantidas; letras de unidade são reutilizadas |
 | MuiCache | `parse-registry muicache` | Caminhos, descrições e empresas de programas em cache associados ao perfil do shell de um usuário | Sem horário por programa; o perfil não é necessariamente a conta do processo, e os metadados podem ser forjados |
 | UserAssist | `parse-registry user-assist` | Programas e atalhos que um usuário iniciou pelo Explorer, com contagem de execuções, tempo em foco e última execução | Somente as inicializações pelo Explorer são contadas; perfis novos recebem itens padrão |
+| Trabalhos do BITS (`qmgr.db`) | `parse-ese bits` | Downloads e uploads colocados na fila com o BITS: URLs, caminhos locais, proprietários, estados, erros, proxies, o comando de notificação que um trabalho executa quando termina, os horários do trabalho; versões anteriores recuperadas do arquivo por carving | Trabalhos concluídos saem da fila; o estado é o do último salvamento do BITS; `qmgr0.dat` e `qmgr1.dat` do Windows Vista ao 8.1 não são lidos |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | URLs que a CryptoAPI e o `certutil -urlcache` baixaram, com os horários da última sincronização, os detalhes da resposta HTTP e os hashes do conteúdo | Apenas a última sincronização de cada URL é mantida; a maioria das entradas são verificações de certificados do próprio Windows |
 | Logs do Firewall do Windows | `parse-file firewall` | Conexões que o firewall permitiu e pacotes que descartou, com protocolo, endereços, portas, direção e, nas versões recentes do Windows 11, o ID do processo | Desativado por padrão, e só é registrado o que foi configurado; horários locais sem deslocamento; só um arquivo rotacionado é mantido |
 | Redes | `parse-registry networks` | Redes às quais o sistema se conectou, com horários da primeira/última conexão, MACs de gateway, interfaces e concessões DHCP, compartilhamentos, proxies de porta, rotas | Os horários dos perfis são locais, convertidos com o fuso horário atual; nomes como "Network 2" se repetem |
@@ -58,6 +59,7 @@
 | Listas MRU | `parse-registry mru` | Comandos da caixa de diálogo Executar, caminhos digitados no Explorer, pesquisas no Explorer, endereços digitados no Internet Explorer (com seus horários), arquivos do Paint e do WordPad | Somente a entrada mais recente de cada lista é datada, exceto os endereços digitados; digitado não significa executado |
 | Acesso remoto (lado do usuário) | `parse-registry remote-access` | Computadores que um usuário acessou com Área de Trabalho Remota, PuTTY e WinSCP, chaves de host SSH aceitas, unidades mapeadas e compartilhamentos | Um destino salvo ou digitado não é uma conexão bem-sucedida; as chaves de lista têm um único horário para todos os seus itens |
 | Programas instalados | `parse-registry installed-programs` | Programas instalados (para toda a máquina e por usuário), produtos do Windows Installer, App Paths, distribuições WSL e aplicativos empacotados | A data de instalação é a do instalador; programas desinstalados de forma limpa não deixam entrada |
+| Banco de dados da autoridade de certificação do AD CS · [Listas de revogação de certificados](../artifacts/certlog.md#crls) | `parse-ese certlog` | Todas as solicitações de certificado que uma AC recebeu: quem as fez e quando, se foram emitidas, negadas ou revogadas, e os nomes, as finalidades e o SID do certificado; observações quando um certificado indica uma identidade diferente da do solicitante | Uma observação é uma pista, não um veredito; os nomes são comparados apenas dentro do banco de dados; um banco de dados sujo lido sem seus logs não traz as solicitações mais recentes |
 | SAM | `parse-registry sam` | Contas locais, flags, RIDs, metadados de logon/senha | Apenas contas locais; os valores de último logon não são um histórico completo de logons |
 | Segredos LSA | `parse-registry lsa-secrets` | Quais segredos a LSA contém (logon automático, contas de serviço, conta de computador) e quando foram definidos; logons de domínio em cache em uso | Apenas nomes e horários, nada é descriptografado; `DefaultPassword` pode existir mesmo sem logon automático |
 | Política de auditoria | `parse-registry auditpol` | Quais eventos de segurança o sistema estava configurado para registrar e, portanto, quais eventos não teriam sido registrados de qualquer forma | A política de quando o hive foi gravado pela última vez; alterações são registradas pelo evento 4719 |
@@ -67,7 +69,7 @@
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
 | Informações do sistema | `parse-registry system-info` | Nomes do computador e do domínio, versão e data de instalação do Windows, fuso horário, último desligamento, último usuário, perfis, SIDs | A configuração no momento da coleta; `InstallDate` muda com atualizações de recursos, e o Windows 11 se identifica como Windows 10 |
 
-## 269 artefatos individuais em 62 famílias { #individual-artifacts }
+## 272 artefatos individuais em 64 famílias { #individual-artifacts }
 
 Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjunto de registros de banco de dados. BAM e DAM são contados separadamente. As versões ESE e SQLite do Windows Search formam uma única família. Cópias, logs rotacionados, arquivos de recuperação, imagens de disco e regras de detecção não aumentam o total.
 

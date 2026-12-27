@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**62 類，共 269 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**64 類，共 272 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -177,11 +177,14 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - `$Boot` 開機磁區與 `$Secure:$SDS` 安全性描述元
 - SRUM
 - 使用者存取記錄 (UAL)
+- [AD CS 憑證授權單位資料庫](../artifacts/certlog.md)：CA 收到的每一筆憑證要求及其憑證，並在其中指定了要求者以外的身分時加上註記
+- [憑證撤銷清單](../artifacts/certlog.md#crls)
 - 網域控制站 `ntds.dit` 的群組原則分析，並結合 SYSVOL 與每一台已收集的電腦
 - 網域控制站 `ntds.dit` 中的 Active Directory 帳戶：使用者、電腦、群組、受管理的服務帳戶與信任帳戶，及其旗標、委派、時間與群組成員資格
 - Windows 時間軸（`ActivitiesCache.db`）：活動、等待上傳的作業，以及復原的已刪除資料列
 - 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程（Chromium 與 Firefox 系列瀏覽器）
 - Internet Explorer 與舊版 Edge 的 WebCache：瀏覽歷程記錄、下載、Cookie 與快取項目
+- BITS 工作（`qmgr.db`）：每個已排入佇列的下載與上傳，包含其 URL、本機路徑、擁有者、狀態、錯誤與通知命令列，以及從資料庫擷取（carving）出的較早記錄
 - Windows Search 索引：每一個已建立索引的檔案、資料夾、電子郵件與網頁，連同其中繼資料與文字摘錄，來自 `Windows.edb` 以及 Windows 11 22H2 及之後版本的 SQLite 資料庫，並合併於同一個表格中
 - Outlook 的 PST、OST、MSG 與 OFT 檔案：資料夾、項目、收件者、附件、連絡人、行事曆項目與工作
 - LNK 捷徑
@@ -246,6 +249,9 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -321,6 +327,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
@@ -424,7 +432,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 
 | 類別 | 跡證 |
 |---|---|
-| `Accounts` | SAM 本機帳戶、LSA 機密資訊的名稱與時間 |
+| `Accounts` | SAM 本機帳戶、LSA 機密資訊的名稱與時間、AD CS 憑證要求 |
 | `Applications` | 應用程式歷程（第三方工具的痕跡） |
 | `Applications` | 已安裝程式 |
 | `BrowserActivity` | 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程，以及復原的已刪除項目；Internet Explorer 與舊版 Edge 的 WebCache |
@@ -433,7 +441,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 | `FileAndFolderOpening` | Jump Lists、LNK 捷徑、Microsoft Office、MRU 清單、開啟與另存新檔對話方塊、RecentDocs、ShellBags |
 | `FileExistence` | Amcache、資源回收筒、ShimCache、Windows Search 索引 |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN Journal |
-| `NetworkActivity` | CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；IIS 要求，以及指定 `--sigma` 時的 Sigma 警示；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知；Apache、Nginx 與 Tomcat 存取記錄檔及其 Sigma 警示 |
+| `NetworkActivity` | BITS 工作（已排入佇列的下載與上傳）；CryptoAPI 的 URL 快取（`certutil -urlcache` 下載、CRL 與 OCSP 回應）；Windows 防火牆記錄檔（允許的連線與丟棄的封包）；IIS 要求，以及指定 `--sigma` 時的 Sigma 警示；網路設定檔、介面、共用、連接埠 Proxy 與路由；SRUM 連線、流量與推播通知；Apache、Nginx 與 Tomcat 存取記錄檔及其 Sigma 警示 |
 | `LateralMovement` | 使用者對外的遠端桌面、PuTTY 與 WinSCP 連線、對應的磁碟機與共用；AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔；RDP 點陣圖快取（遠端畫面的圖塊）；使用者存取記錄（伺服器角色的用戶端）；來自網域控制站 `ntds.dit` 與 SYSVOL 的群組原則；來自 `ntds.dit` 的 Active Directory 帳戶、電腦與群組 |
 | `Persistence` | Persistence Hunter 的發現項目、開機設定（BCD）、登錄自動啟動項目、服務、TaskCache、排程工作檔案（`Windows\System32\Tasks` 與 `Windows\Tasks\*.job`） |
 | `ProcessExecution` | 應用程式相容性、BAM 與 DAM、FeatureUsage 與釘選項目、MuiCache、Prefetch、Prefetch 時間軸、SRUM 應用程式／CPU 活動、UserAssist、Windows 時間軸（`ActivitiesCache.db`） |
@@ -457,6 +465,7 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、
 `PersistenceHunter.csv`、
 `PCA.csv`、
+`BitsJobs.csv`、
 `CryptnetUrlCache.csv`、
 `FirewallLogs.csv`、
 `WebAccessLogs-Requests.csv`、`WebAccessLogs-SigmaAlerts.csv`、

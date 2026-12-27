@@ -162,7 +162,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
-[**อาร์ติแฟกต์ 269 ชนิดใน 62 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 272 ชนิดใน 64 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
@@ -179,12 +179,17 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - บูตเซกเตอร์ `$Boot` และตัวบอกความปลอดภัย `$Secure:$SDS`
 - SRUM
 - การบันทึกการเข้าถึงของผู้ใช้ (UAL)
+- [ฐานข้อมูลผู้ออกใบรับรองของ AD CS](../artifacts/certlog.md): คำขอใบรับรองทุกรายการของ CA พร้อมใบรับรอง
+  และหมายเหตุเมื่อคำขอระบุตัวตนอื่นที่ไม่ใช่ผู้ขอ
+- [รายการเพิกถอนใบรับรอง](../artifacts/certlog.md#crls)
 - การวิเคราะห์นโยบายกลุ่มจาก `ntds.dit` ของ domain controller พร้อม SYSVOL และคอมพิวเตอร์ทุกเครื่องที่เก็บรวบรวมมา
 - บัญชี Active Directory ใน `ntds.dit` ของ domain controller ได้แก่ ผู้ใช้ คอมพิวเตอร์ กลุ่ม บัญชีบริการที่มีการจัดการ (managed service account)
   และบัญชีความเชื่อถือ (trust account) พร้อมแฟล็ก delegation เวลา และการเป็นสมาชิกกลุ่ม
 - ไทม์ไลน์ของ Windows (`ActivitiesCache.db`): กิจกรรม การอัปโหลดที่รอดำเนินการ และแถวที่ถูกลบซึ่งกู้คืนได้
 - ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ (เบราว์เซอร์ที่ใช้ Chromium และ Firefox เป็นพื้นฐาน)
 - WebCache ของ Internet Explorer และ Edge รุ่นเก่า: ประวัติ การดาวน์โหลด คุกกี้ และรายการแคช
+- งาน BITS (`qmgr.db`): การดาวน์โหลดและการอัปโหลดแต่ละรายการที่เข้าคิวไว้ พร้อม URL พาธในเครื่อง เจ้าของ สถานะ
+  ข้อผิดพลาด และบรรทัดคำสั่งแจ้งเตือน รวมถึงเรคคอร์ดก่อนหน้าที่กู้คืนจากฐานข้อมูลด้วยการ carving
 - ดัชนี Windows Search: ไฟล์ โฟลเดอร์ อีเมล และหน้าเว็บทุกรายการที่ทำดัชนีไว้ พร้อมเมทาดาทาและ
   ข้อความที่คัดมาบางส่วน จาก `Windows.edb` และจากฐานข้อมูล SQLite ของ Windows 11 22H2 ขึ้นไป รวมไว้ในตารางเดียว
 - ไฟล์ PST, OST, MSG และ OFT ของ Outlook: โฟลเดอร์ รายการ ผู้รับ สิ่งที่แนบ ผู้ติดต่อ รายการปฏิทิน
@@ -253,6 +258,9 @@ CSV แยกตารางออกจากกันเพราะแต่�
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -328,6 +336,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
@@ -432,7 +442,7 @@ CSV แยกตารางออกจากกันเพราะแต่�
 
 | หมวดหมู่ | อาร์ติแฟกต์ |
 |---|---|
-| `Accounts` | บัญชีภายในเครื่อง SAM, ชื่อและเวลาของ LSA secrets |
+| `Accounts` | บัญชีภายในเครื่อง SAM, ชื่อและเวลาของ LSA secrets, คำขอใบรับรองของ AD CS |
 | `Applications` | ประวัติแอปพลิเคชัน (ร่องรอยของเครื่องมือจากบุคคลที่สาม) |
 | `Applications` | โปรแกรมที่ติดตั้ง |
 | `BrowserActivity` | ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ พร้อมรายการที่ถูกลบซึ่งกู้คืนได้ รวมถึง WebCache ของ Internet Explorer และ Edge รุ่นเก่า |
@@ -441,7 +451,7 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `FileAndFolderOpening` | Jump Lists, ทางลัด LNK, Microsoft Office, รายการ MRU, กล่องโต้ตอบ Open และ Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, ดัชนี Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); บันทึกของไฟร์วอลล์ Windows (การเชื่อมต่อที่อนุญาตและแพ็กเก็ตที่ถูกทิ้ง); คำขอ IIS และการแจ้งเตือน Sigma ของคำขอเหล่านั้นเมื่อใช้ `--sigma`; โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM; ล็อกการเข้าถึงของ Apache, Nginx และ Tomcat พร้อมการแจ้งเตือน Sigma |
+| `NetworkActivity` | งาน BITS (การดาวน์โหลดและการอัปโหลดที่เข้าคิวไว้); แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); บันทึกของไฟร์วอลล์ Windows (การเชื่อมต่อที่อนุญาตและแพ็กเก็ตที่ถูกทิ้ง); คำขอ IIS และการแจ้งเตือน Sigma ของคำขอเหล่านั้นเมื่อใช้ `--sigma`; โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM; ล็อกการเข้าถึงของ Apache, Nginx และ Tomcat พร้อมการแจ้งเตือน Sigma |
 | `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); นโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller; รวมถึงบัญชี คอมพิวเตอร์ และกลุ่มของ Active Directory จาก `ntds.dit` |
 | `Persistence` | ผลการตรวจพบของ Persistence Hunter, การกำหนดค่าบูต (BCD), การเริ่มอัตโนมัติผ่านรีจิสทรี, บริการ, TaskCache, ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`) |
 | `ProcessExecution` | ความเข้ากันได้ของแอปพลิเคชัน, BAM และ DAM, FeatureUsage และรายการที่ปักหมุด, MuiCache, Prefetch, ไทม์ไลน์ Prefetch, กิจกรรมแอปพลิเคชัน/CPU ของ SRUM, UserAssist, ไทม์ไลน์ของ Windows (`ActivitiesCache.db`) |
@@ -465,6 +475,7 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,

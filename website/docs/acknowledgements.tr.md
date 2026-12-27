@@ -88,6 +88,13 @@ kendisine başvurun.
   okuması olmuştur; Fortra'nın **impacket** ESE okuyucusu ise `link_table` için ikinci bir okuma
   sağlamıştır. dissect.database'in testleri, GOAD laboratuvarının etki alanı denetleyicisi ve AD LDS
   veritabanlarını sağlamıştır.
+- Fox-IT'nin **dissect.database** `certlog` aracı ile testlerindeki William Billaud'nun herkese açık CA
+  veritabanı, Microsoft'un
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) belgesi ve
+  **Velociraptor** ile **artemis**'in CA veritabanı okuyucuları, AD CS sertifika yetkilisi veritabanları için
+  referans olmuştur; bağımsız okumayı Python'un **cryptography** paketiyle birlikte dissect.database
+  sağlamıştır. SpecterOps'un *Certified Pre-Owned* araştırması, kimlik notlarının aradığı sertifika şablonu
+  kötüye kullanımını tanımlamıştır.
 - AbdulRhman Alfaifi'nin **CryptnetURLCacheParser** aracı ve Microsoft'un `wincrypt.h` URL önbelleği
   yapılarına ilişkin belgeleri, CryptnetUrlCache için referans olmuştur.
 - Andrew Rathbun'ın AboutDFIR'daki yazısı ve **PCAParser** aracı, **Sygnia**'nın araştırması ve **Plaso**'nun
@@ -107,6 +114,9 @@ kendisine başvurun.
   günlükleri için referans olmuştur. JPCERT/CC ve Trend Micro'nun, fidye yazılımı saldırılarında kötüye
   kullanılan meşru araçlara ilişkin JSAC 2023 analizi, Japonca ayarlı bir bilgisayardaki Atera komut
   günlüğünü göstermiştir.
+- Mandiant'ın **BitsParser** (Apache-2.0) ve ANSSI'nin **bits_parser** (MIT) araçları BITS kuyruklarındaki iş ve
+  dosya kayıtları için referans olmuştur. BitsParser ayrıca `qmgr.db` dosyasının bağımsız bir okumasını sağlamış,
+  Fox-IT'nin **dissect.esedb** kitaplığı da karşılaştırma için yazılan ikinci bir çözümlemede satırları okumuştur.
 - ANSSI'nin **bmc-tools** aracı ve biçim hakkındaki CERT-FR bülteni, BSI'nin **RdpCacheStitcher** aracı,
   **Velociraptor**'ın RDPCache artefaktı ve **dissect.target**'ın RDP önbelleği eklentisi, **FreeRDP**'nin kalıcı
   bitmap önbelleği ve serpiştirmeli (interleaved) RLE kod çözücüsüyle birlikte RDP bitmap önbellekleri için referans

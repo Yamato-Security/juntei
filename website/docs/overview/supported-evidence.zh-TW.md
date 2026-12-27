@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**62 類，共 269 種鑑識跡證**](#individual-artifacts)
+[**64 類，共 272 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -50,6 +50,7 @@
 | USB 裝置 | `parse-registry usb` | USB 儲存裝置與其他裝置、序號、安裝／連接／移除時間、磁碟機代號、磁碟區名稱與序號、掛載過裝置的使用者 | 只保留最後一次連接與移除；磁碟機代號會被重複使用 |
 | MuiCache | `parse-registry muicache` | 與使用者 Shell 設定檔相關聯的快取程式路徑、描述與公司 | 沒有個別程式的時間；設定檔不一定是處理程序的帳戶，且中繼資料可被偽造 |
 | UserAssist | `parse-registry user-assist` | 使用者從檔案總管啟動的程式與捷徑，以及執行次數、焦點時間與最後執行時間 | 只計算從檔案總管的啟動；新設定檔會預先植入預設項目 |
+| BITS 工作（`qmgr.db`） | `parse-ese bits` | 以 BITS 排入佇列的下載與上傳：URL、本機路徑、擁有者、狀態、錯誤、Proxy、工作結束時執行的通知命令、工作的時間，以及從檔案中擷取（carving）的較早版本 | 已完成的工作會離開佇列；狀態以 BITS 最後一次儲存時為準；不讀取 Windows Vista 至 8.1 的 `qmgr0.dat` 與 `qmgr1.dat` |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI 與 `certutil -urlcache` 下載的 URL，以及最後同步時間、HTTP 回應詳細資料與內容的雜湊 | 每個 URL 只保留最後一次同步；大多數項目是 Windows 本身的憑證檢查 |
 | Windows 防火牆記錄檔 | `parse-file firewall` | 防火牆允許的連線與丟棄的封包，以及通訊協定、位址、連接埠、方向，在較新的 Windows 11 上還有處理程序 ID | 預設為關閉，且只記錄已設定的項目；本機時間不含時區偏移；只保留一個輪替後的檔案 |
 | 網路 | `parse-registry networks` | 加入過的網路及其首次／最後連線時間、閘道 MAC、介面與 DHCP 租約、共用資料夾、連接埠 Proxy、路由 | 設定檔時間為當地時間，並以目前的時區轉換；「Network 2」之類的名稱會重複出現 |
@@ -58,6 +59,7 @@
 | MRU 清單 | `parse-registry mru` | 「執行」對話方塊的命令、在檔案總管輸入的路徑、檔案總管的搜尋、在 Internet Explorer 輸入的網址（附時間）、小畫家與 WordPad 的檔案 | 除了輸入的網址之外，只有每份清單中最近的項目附有時間；輸入過不等於執行過 |
 | 遠端存取（使用者端） | `parse-registry remote-access` | 使用者以遠端桌面、PuTTY 與 WinSCP 連線過的電腦、已接受的 SSH 主機金鑰、對應的磁碟機與共用資料夾 | 儲存或輸入過的目標不等於連線成功；清單機碼的所有項目只共用一個時間 |
 | 已安裝程式 | `parse-registry installed-programs` | 已安裝的程式（全機與個別使用者）、Windows Installer 產品、App Paths、WSL 發行版與封裝應用程式 | 安裝日期由安裝程式寫入；乾淨解除安裝的程式不會留下項目 |
+| AD CS 憑證授權單位資料庫 · [憑證撤銷清單](../artifacts/certlog.md#crls) | `parse-ese certlog` | CA 收到的每一筆憑證要求：由誰在何時提出、是否已核發、遭拒或撤銷，以及憑證的名稱、用途與 SID；憑證指定了要求者以外的身分時會加上註記 | 註記是線索而非定論；名稱只在同一個資料庫內比對；不搭配交易記錄檔讀取的 dirty 資料庫會缺少最新的要求 |
 | SAM | `parse-registry sam` | 本機帳戶、旗標、RID、登入／密碼中繼資料 | 僅限本機帳戶；最後登入值並非完整的登入歷程 |
 | LSA 機密資訊 | `parse-registry lsa-secrets` | LSA 持有哪些機密資訊（自動登入、服務帳戶、電腦帳戶）及其設定時間；使用中的快取網域登入 | 只有名稱與時間，不解密任何內容；即使沒有設定自動登入，也可能存在 `DefaultPassword` |
 | 稽核原則 | `parse-registry auditpol` | 系統被設定為記錄哪些安全性事件，因而得知哪些事件本來就不會被記錄 | 這是登錄區最後一次寫入時的原則；變更會由事件 4719 記錄 |
@@ -67,7 +69,7 @@
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 62 類，共 269 種鑑識跡證 { #individual-artifacts }
+## 64 類，共 272 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

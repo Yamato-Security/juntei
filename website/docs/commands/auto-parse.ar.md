@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
-[**269 أثرًا رقميًا ضمن 62 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**272 أثرًا رقميًا ضمن 64 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
@@ -179,12 +179,17 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - قطاعات الإقلاع `$Boot` وواصفات الأمان `$Secure:$SDS`
 - SRUM
 - تسجيل وصول المستخدمين (UAL)
+- [قاعدة بيانات المرجع المصدق في AD CS](../artifacts/certlog.md): كل طلبات الشهادات لدى المرجع المصدق، مع شهادة
+  كل طلب، وملاحظات حين يذكر الطلب هوية غير هوية مقدّمه
+- [قوائم إبطال الشهادات](../artifacts/certlog.md#crls)
 - تحليل نهج المجموعة من `ntds.dit` الخاص بوحدة تحكم بالمجال، مع SYSVOL وكل أجهزة الكمبيوتر المجمّعة
 - حسابات Active Directory في `ntds.dit` الخاص بوحدة تحكم بالمجال: المستخدمون وأجهزة الكمبيوتر والمجموعات وحسابات
   الخدمة المُدارة (managed service accounts) وحسابات الثقة (trust accounts)، مع أعلامها والتفويض والأوقات وعضويات المجموعات
 - المخطط الزمني لـ Windows ‏(`ActivitiesCache.db`): الأنشطة، وعمليات الرفع المعلّقة، والصفوف المحذوفة المستعادة
 - سجل التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج في متصفحات الويب (المتصفحات المبنية على Chromium وFirefox)
 - قاعدة WebCache الخاصة بـ Internet Explorer وEdge القديم: سجل التصفح والتنزيلات وملفات تعريف الارتباط وإدخالات ذاكرة التخزين المؤقت
+- مهام BITS ‏(`qmgr.db`): كل تنزيل وعملية رفع في قائمة الانتظار مع عنوان URL والمسار المحلي والمالك والحالة
+  والأخطاء وسطر أوامر الإشعار، والسجلات السابقة المستخرجة من قاعدة البيانات (carving)
 - فهرس Windows Search: كل ملف ومجلد ورسالة بريد إلكتروني وصفحة ويب مفهرسة مع بياناتها الوصفية ومقتطف من نصها،
   من `Windows.edb` ومن قواعد بيانات SQLite في Windows 11 22H2 والإصدارات الأحدث، في جدول واحد
 - ملفات Outlook من نوع PST وOST وMSG وOFT: المجلدات والعناصر والمستلمون والمرفقات وجهات الاتصال وعناصر التقويم والمهام
@@ -252,6 +257,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -327,6 +335,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
@@ -430,7 +440,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 
 | الفئة | الآثار الرقمية |
 |---|---|
-| `Accounts` | حسابات SAM المحلية، وأسماء أسرار LSA وأوقاتها |
+| `Accounts` | حسابات SAM المحلية، وأسماء أسرار LSA وأوقاتها، وطلبات شهادات AD CS |
 | `Applications` | سجل التطبيقات (آثار أدوات الجهات الخارجية) |
 | `Applications` | البرامج المثبتة |
 | `BrowserActivity` | سجل التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج في متصفحات الويب، مع الإدخالات المحذوفة المستعادة؛ وقاعدة WebCache الخاصة بـ Internet Explorer وEdge القديم |
@@ -439,7 +449,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `FileAndFolderOpening` | Jump Lists، واختصارات LNK، وMicrosoft Office، وقوائم MRU، ومربعات حوار الفتح والحفظ باسم، وRecentDocs، وShellBags |
 | `FileExistence` | Amcache، سلة المحذوفات، ShimCache، فهرس Windows Search |
 | `FileSystem` | `$Boot`، `$I30`، `$LogFile`، `$MFT`، `$Secure:$SDS`، دفتر يومية USN |
-| `NetworkActivity` | ذاكرة التخزين المؤقت لعناوين URL في CryptoAPI (تنزيلات `certutil -urlcache`، وقوائم CRL، واستجابات OCSP)؛ وسجلات جدار حماية Windows (الاتصالات المسموح بها والحزم المُسقَطة)؛ وطلبات IIS، ومع `--sigma` تنبيهات Sigma الخاصة بها؛ وملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية؛ وسجلات الوصول في Apache وNginx وTomcat مع تنبيهات Sigma الخاصة بها |
+| `NetworkActivity` | مهام BITS (التنزيلات وعمليات الرفع في قائمة الانتظار)؛ وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI (تنزيلات `certutil -urlcache`، وقوائم CRL، واستجابات OCSP)؛ وسجلات جدار حماية Windows (الاتصالات المسموح بها والحزم المُسقَطة)؛ وطلبات IIS، ومع `--sigma` تنبيهات Sigma الخاصة بها؛ وملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية؛ وسجلات الوصول في Apache وNginx وTomcat مع تنبيهات Sigma الخاصة بها |
 | `LateralMovement` | اتصالات المستخدمين الصادرة عبر سطح المكتب البعيد وPuTTY وWinSCP، ومحركات الأقراص المعيّنة والمشاركات؛ وسجلات AnyDesk وTeamViewer وSplashtop وRustDesk وAtera وScreenConnect؛ وذاكرات التخزين المؤقت لصور RDP النقطية (مربعات الشاشات البعيدة)؛ وتسجيل وصول المستخدمين (عملاء أدوار الخادم)؛ ونهج المجموعة من `ntds.dit` وSYSVOL الخاصين بوحدة تحكم بالمجال؛ وحسابات Active Directory وأجهزة الكمبيوتر والمجموعات من `ntds.dit` |
 | `Persistence` | نتائج Persistence Hunter، وتكوين الإقلاع (BCD)، والتشغيل التلقائي عبر سجل Windows، والخدمات، وTaskCache، وملفات المهام المجدولة (`Windows\System32\Tasks` و`Windows\Tasks\*.job`) |
 | `ProcessExecution` | توافق التطبيقات، وBAM وDAM، وFeatureUsage والعناصر المثبتة، وMuiCache، وPrefetch، والجدول الزمني لـ Prefetch، ونشاط التطبيقات/CPU في SRUM، وUserAssist، والمخطط الزمني لـ Windows ‏(`ActivitiesCache.db`) |
@@ -463,6 +473,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `I30.csv`، `MFT.csv`، `UsnJournal.csv`، `Boot.csv`، `SecureSDS.csv`، `Registry-Networks.csv`، `Registry-Persistence.csv`، `Registry-Services.csv`، `Registry-TaskCache.csv`، `Registry-BCD.csv`،
 `PersistenceHunter.csv`،
 `PCA.csv`،
+`BitsJobs.csv`،
 `CryptnetUrlCache.csv`،
 `FirewallLogs.csv`،
 `WebAccessLogs-Requests.csv`، `WebAccessLogs-SigmaAlerts.csv`،

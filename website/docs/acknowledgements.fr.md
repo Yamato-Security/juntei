@@ -83,6 +83,12 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - **dissect.database** de Fox-IT a servi de lecture indépendante des comptes Active Directory de `ntds.dit`, avec
   le lecteur ESE d'**impacket** de Fortra comme seconde lecture de `link_table`. Les tests de dissect.database ont
   fourni les bases de données du contrôleur de domaine du laboratoire GOAD et d'AD LDS.
+- L'outil `certlog` de **dissect.database** de Fox-IT et la base de données d'AC publique de William Billaud qui
+  figure dans ses tests, [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) de
+  Microsoft, ainsi que les lecteurs de la base de données de l'AC de **Velociraptor** et d'**artemis** ont servi de
+  références pour les bases de données des autorités de certification AD CS ; dissect.database avec le package Python
+  **cryptography** a constitué la lecture indépendante. Les travaux *Certified Pre-Owned* de SpecterOps ont décrit
+  l'abus de modèles de certificats que recherchent les notes d'identité.
 - Le **CryptnetURLCacheParser** d'AbdulRhman Alfaifi et la documentation de Microsoft sur les structures du cache
   d'URL de `wincrypt.h` ont servi de références pour CryptnetUrlCache.
 - L'article d'Andrew Rathbun sur AboutDFIR et son **PCAParser**, les recherches de **Sygnia** et les parseurs PCA
@@ -115,6 +121,10 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   TeamViewer, de Splashtop et de RustDesk. L'analyse de JPCERT/CC et de Trend Micro présentée à la JSAC 2023 sur les
   outils légitimes détournés lors d'attaques par rançongiciel a montré le journal de commandes d'Atera sur un
   ordinateur japonais.
+- **BitsParser** de Mandiant (Apache-2.0) et **bits_parser** de l'ANSSI (MIT) ont servi de références pour les
+  enregistrements de tâches et de fichiers des files d'attente BITS. BitsParser a également servi de lecture
+  indépendante de `qmgr.db`, et **dissect.esedb** de Fox-IT a lu les lignes pour un second décodage, écrit pour la
+  comparaison.
 - **bmc-tools** de l'ANSSI et son bulletin du CERT-FR sur le format, **RdpCacheStitcher** du BSI, l'artefact RDPCache
   de **Velociraptor** et le plugin de cache RDP de **dissect.target** ont servi de références pour les caches bitmap
   RDP, avec le cache bitmap persistant et le décodeur RLE entrelacé de **FreeRDP**.

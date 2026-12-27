@@ -77,6 +77,11 @@ Juntei 中；授權條款請參閱各專案。
 - Fox-IT 的 **dissect.database** 是 `ntds.dit` 中 Active Directory 帳戶的獨立讀取依據，Fortra 的 **impacket**
   ESE 讀取器則是 `link_table` 的第二個讀取依據。dissect.database 的測試提供了 GOAD 實驗室網域控制站與 AD LDS
   資料庫。
+- Fox-IT **dissect.database** 的 `certlog` 工具及其測試中 William Billaud 的公開 CA 資料庫、Microsoft 的
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/)，以及 **Velociraptor** 與
+  **artemis** 的 CA 資料庫讀取器，是 AD CS 憑證授權單位資料庫的參考依據，dissect.database 搭配 Python 的
+  **cryptography** 套件則提供了獨立的讀取結果。SpecterOps 的 *Certified Pre-Owned* 研究說明了身分註記所要
+  找出的憑證範本濫用手法。
 - AbdulRhman Alfaifi 的 **CryptnetURLCacheParser**，以及 Microsoft 針對 `wincrypt.h` 中 URL 快取結構的
   說明文件，是 CryptnetUrlCache 的參考依據。
 - Andrew Rathbun 在 AboutDFIR 上的文章及其 **PCAParser**、**Sygnia** 的研究，以及 **Plaso** 的 PCA 剖析器，
@@ -98,6 +103,8 @@ Juntei 中；授權條款請參閱各專案。
   DFIR Artifact Museum 的實驗室記錄檔摘錄，以及 Fox-IT 的 **dissect.target** 遠端存取外掛程式，是
   AnyDesk、TeamViewer、Splashtop 與 RustDesk 記錄檔的參考依據。JPCERT/CC 與趨勢科技在 JSAC 2023 對勒索軟體攻擊中
   遭濫用之合法工具的分析，呈現了日文環境電腦上的 Atera 命令記錄檔。
+- Mandiant 的 **BitsParser**（Apache-2.0）與 ANSSI 的 **bits_parser**（MIT）是 BITS 佇列中工作與檔案記錄的參考依據。
+  BitsParser 也是 `qmgr.db` 的獨立讀取依據，而 Fox-IT 的 **dissect.esedb** 則在為此比較而撰寫的第二套解碼中讀取資料列。
 - ANSSI 的 **bmc-tools** 及其關於此格式的 CERT-FR 公告、BSI 的 **RdpCacheStitcher**、**Velociraptor** 的
   RDPCache 跡證定義，以及 **dissect.target** 的 RDP 快取外掛程式，是 RDP 點陣圖快取的參考依據；
   **FreeRDP** 的持續性點陣圖快取與交錯式 RLE 解碼器亦然。

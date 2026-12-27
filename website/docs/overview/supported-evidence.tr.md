@@ -1,6 +1,6 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
-[**62 ailede 269 ayrı adli bilişim artefaktı**](#individual-artifacts)
+[**64 ailede 272 ayrı adli bilişim artefaktı**](#individual-artifacts)
 
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
@@ -50,6 +50,7 @@
 | USB aygıtları | `parse-registry usb` | USB depolama ve diğer aygıtlar, seri numaraları, kurulum/bağlanma/çıkarılma zamanları, sürücü harfleri, birim adları ve seri numaraları, bunları bağlayan kullanıcılar | Yalnızca son bağlanma ve çıkarılma saklanır; sürücü harfleri yeniden kullanılır |
 | MuiCache | `parse-registry muicache` | Bir kullanıcının kabuk profiliyle ilişkili önbelleğe alınmış program yolları, açıklamaları ve şirketleri | Program başına zaman yoktur; profil, işlemin hesabı olmak zorunda değildir ve meta veriler sahte olabilir |
 | UserAssist | `parse-registry user-assist` | Kullanıcının Explorer'dan başlattığı programlar ve kısayollar; çalıştırma sayıları, odak süresi ve son çalıştırma ile birlikte | Yalnızca Explorer'dan yapılan başlatmalar sayılır; yeni profiller varsayılan öğelerle başlatılır |
+| BITS işleri (`qmgr.db`) | `parse-ese bits` | BITS ile kuyruğa alınan indirmeler ve karşıya yüklemeler: URL'ler, yerel yollar, sahipler, durumlar, hatalar, proxy'ler, bir işin bittiğinde çalıştırdığı bildirim komutu, işin zamanları; dosyadan oyma ile kurtarılan önceki sürümler | Biten işler kuyruktan çıkar; durum, BITS'in son kaydetme anındaki durumdur; Windows Vista ile 8.1 arasındaki `qmgr0.dat` ve `qmgr1.dat` okunmaz |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI'nin ve `certutil -urlcache` komutunun indirdiği URL'ler; son eşitleme zamanları, HTTP yanıt ayrıntıları ve içeriğin karmalarıyla birlikte | Her URL'nin yalnızca son eşitlemesi saklanır; girdilerin çoğu Windows'un kendi sertifika denetimleridir |
 | Windows Güvenlik Duvarı günlükleri | `parse-file firewall` | Güvenlik duvarının izin verdiği bağlantılar ve bıraktığı paketler; protokol, adresler, bağlantı noktaları, yön ve yeni Windows 11 sürümlerinde işlem kimliğiyle birlikte | Varsayılan olarak kapalıdır ve yalnızca yapılandırılan olaylar kaydedilir; yerel zamanlar ofset içermez; döndürülmüş dosyalardan yalnızca biri saklanır |
 | Ağlar | `parse-registry networks` | İlk/son bağlantı zamanlarıyla katılınan ağlar, ağ geçidi MAC adresleri, arabirimler ve DHCP kiralamaları, paylaşımlar, port proxy'leri, yönlendirmeler | Profil zamanları yereldir ve geçerli saat dilimiyle dönüştürülür; "Network 2" gibi adlar tekrarlanır |
@@ -58,6 +59,7 @@
 | MRU listeleri | `parse-registry mru` | Çalıştır iletişim kutusu komutları, Explorer'a yazılan yollar, Explorer aramaları, Internet Explorer'a yazılan adresler (zamanlarıyla), Paint ve WordPad dosyaları | Yazılan adresler dışında yalnızca her listenin en son girdisinin tarihi vardır; yazılmış olmak yürütülmüş olmak demek değildir |
 | Uzaktan erişim (kullanıcı tarafı) | `parse-registry remote-access` | Kullanıcının Uzak Masaüstü, PuTTY ve WinSCP ile ulaştığı bilgisayarlar, kabul edilen SSH ana bilgisayar anahtarları, eşlenen sürücüler ve paylaşımlar | Kaydedilmiş veya yazılmış bir hedef başarılı bir bağlantı değildir; liste anahtarları tüm öğeleri için tek bir zamana sahiptir |
 | Yüklü programlar | `parse-registry installed-programs` | Yüklü programlar (makine genelinde ve kullanıcı başına), Windows Installer ürünleri, App Paths, WSL dağıtımları ve paketlenmiş uygulamalar | Yükleme tarihi yükleyiciye aittir; düzgün biçimde kaldırılan programlar girdi bırakmaz |
+| AD CS sertifika yetkilisi veritabanı · [Sertifika iptal listeleri](../artifacts/certlog.md#crls) | `parse-ese certlog` | Bir CA'nın aldığı her sertifika isteği: kimin ve ne zaman istediği, sonucu (verildi, reddedildi veya iptal edildi) ve sertifikanın adları, amaçları ve SID'si; bir sertifika istek sahibinden başka bir kimlik belirttiğinde notlar | Not bir ipucudur, hüküm değildir; adlar yalnızca veritabanı içinde karşılaştırılır; günlükleri olmadan okunan kirli bir veritabanında en yeni istekler eksik kalır |
 | SAM | `parse-registry sam` | Yerel hesaplar, bayraklar, RID'ler, oturum açma/parola meta verileri | Yalnızca yerel hesaplar; son oturum açma değerleri eksiksiz bir oturum açma geçmişi değildir |
 | LSA sırları | `parse-registry lsa-secrets` | LSA'nın hangi sırları tuttuğu (otomatik oturum açma, hizmet hesapları, makine hesabı) ve bunların ne zaman ayarlandığı; kullanımdaki önbelleğe alınmış etki alanı oturum açma bilgileri | Yalnızca adlar ve zamanlar, hiçbir şeyin şifresi çözülmez; `DefaultPassword` otomatik oturum açma olmadan da bulunabilir |
 | Denetim ilkesi | `parse-registry auditpol` | Sistemin hangi güvenlik olaylarını günlüğe kaydedecek şekilde ayarlandığı ve dolayısıyla hangi olayların zaten kaydedilmeyeceği | Kovanın en son yazıldığı andaki ilke; değişiklikler 4719 olayıyla günlüğe kaydedilir |
@@ -67,7 +69,7 @@
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | Kayıt defterinde bir iz olup buna karşılık gelen dosyanın olmaması, eksik bir toplamayla veya önbelleğin yenilenmesiyle tutarlı olabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
-## 62 ailede 269 ayrı adli bilişim artefaktı { #individual-artifacts }
+## 64 ailede 272 ayrı adli bilişim artefaktı { #individual-artifacts }
 
 Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
 

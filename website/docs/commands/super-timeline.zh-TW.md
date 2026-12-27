@@ -130,6 +130,8 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | 群組原則分析 | GPO 與 WMI 篩選器的建立與變更，以及取自複寫中繼資料的每個 GPO、連結與 WMI 篩選器屬性的最後一次變更（附上其版本與網域控制站）。喜好設定的編輯與群組原則處理屬於群組原則檔案與登錄狀態的事件。變更時間並不能說明是誰做了變更；SYSVOL 檔案的時間則交由 `$MFT` 判讀。 |
 | [群組原則](../artifacts/group-policy.md#timeline)（`group-policy`、`registry-group-policy`） | 時間軸區分喜好設定編輯時間（UTC）、所屬登錄機碼的最後寫入時間，以及處理的開始與結束時間。原始重新整理字串缺少可靠的時差，與無時間戳記的指令碼登錄記錄一樣不納入時間軸。 |
 | [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | 物件建立與刪除、密碼變更、帳戶到期、群組成員異動，以及上次登入時間（此網域控制站的記錄與複寫的記錄）。複寫的上次登入時間最多可能落後 14 天。 |
+| [AD CS (CertLog)](../artifacts/certlog.md#timeline-behavior) | 申請提交、處理結果確定與撤銷的時間，以及首次嘗試發佈 CRL 的時間和最後一次嘗試的時間（若兩者不同）。憑證的有效期無法證明實際使用時間。 |
+| [BITS](../artifacts/bits.md#timeline-behavior) | 工作的建立、最後修改和傳輸完成時間。來源檔案的時間保留在詳細資料中。 |
 | Amcache | Inventory 機碼的最後寫入時間、上層磁碟區機碼的脈絡、所記錄的安裝日期，以及 PE 連結中繼資料。僅憑出現在 Inventory 中或 LinkDate，並不能證明曾經執行。 |
 | ShimCache | 所儲存的檔案修改時間、快取更新中繼資料，以及快取機碼的最後寫入時間。這些都不會自動被視為執行時間戳記。 |
 | SRUM | 提供者時間戳記／彙總區間、連線開始、明確的開始／結束區間欄位，以及應用程式識別碼中繼資料。位元組數、持續時間與其他計數器都不是日期。 |

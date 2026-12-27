@@ -26,6 +26,8 @@ Los registros están junto a la base de datos y comparten un nombre base de tres
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -51,7 +53,7 @@ Sin el hive, Juntei también busca en la carpeta `Windows\Logs` junto a `Windows
 
 ## En los analizadores { #in-the-parsers }
 
-`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` y `parse-ese windows-search` reproducen los registros de
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` y `parse-ese windows-search` reproducen los registros de
 forma predeterminada cuando una base de datos está sucia y sus registros y su punto de control están junto a ella.
 La consola indica lo que se ha reproducido:
 

@@ -1,6 +1,6 @@
 # आर्टिफ़ैक्ट मार्गदर्शिका { #artifact-guide }
 
-[**62 समूहों में 269 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows file system, registry, compatibility databases,
 user-interface history, resource accounting और सुरक्षा उत्पादों में एक-दूसरे से जुड़े (overlapping) निशान सुरक्षित रखता है। Juntei इन स्रोतों को parse करता है,
@@ -29,6 +29,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | उपयोगकर्ता ने किन websites पर visit किया, और क्या download किया? | [वेब ब्राउज़र](browser.md), [Internet Explorer और लेगेसी Edge](webcache.md) | Proxy और DNS logs, `$MFT` और USN Journal, Defender, SRUM |
 | Firewall ने कौन-से connections allow या block किए, किन addresses से और किन ports पर? | [Windows फ़ायरवॉल लॉग](firewall.md) | Security 5156 और 5157 events, [SRUM](srum.md), [नेटवर्क](networks.md), proxy, DNS और remote computers के logs |
 | `certutil` या Windows ने URL से क्या download किया, और क्या वह file अब भी cache में है? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), process creation events, proxy और DNS logs, `$MFT` और USN Journal |
+| किसी program ने BITS से download या upload के लिए क्या queue किया, और job ख़त्म होने पर क्या चलता है? | [BITS जॉब्स](bits.md) | BITS-Client event log, process creation events, [Prefetch](prefetch.md), `$MFT` और USN Journal, proxy logs |
 | उपयोगकर्ता ने किसके साथ e-mail का आदान-प्रदान किया, और उनके साथ क्या attach था? | [Outlook](outlook.md) | Mail server और gateway logs, `$MFT` और USN Journal, Defender, LNK और Jump Lists |
 | कौन से वेब अनुरोध IIS तक पहुँचे और किन्हें HTTP.sys ने अस्वीकार किया? | [IIS W3C और HTTPERR लॉग](../commands/execution.md#parse-file-iis) | वेब ऐप्लिकेशन लॉग और प्रोसेस बनाने के इवेंट |
 | कौन से अनुरोध Apache, Nginx या Tomcat सर्वर तक पहुँचे, और क्या उनमें से कोई हमले जैसा दिखा? | [वेब एक्सेस लॉग](web-access-logs.md) | वेब ऐप्लिकेशन लॉग, वेब रूट की फ़ाइलें (`$MFT` और USN Journal), प्रोसेस बनाने के इवेंट |
@@ -43,6 +44,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | Defender ने किन programs को scan किया, और उसने कौन-सी command lines और files report कीं? | [Defender सुरक्षा लॉग](defender-logs.md) | [Defender पहचान इतिहास](defender-history.md), [Prefetch](prefetch.md), event logs |
 | Defender ने क्या हटाया? | [Defender क्वारंटीन](defender-quarantine.md) | Event logs, `$MFT`, USN Journal |
 | क्या local accounts जोड़े या बदले गए? | [SAM](sam.md) | Security event logs और registry transaction history |
+| CA से किसे certificate मिला, और किस identity के लिए? क्या उससे किसी और के रूप में log on किया जा सकता है? | [AD CS प्रमाणन प्राधिकरण डेटाबेस](certlog.md) | Domain controllers के Security logs (certificate fields वाला event 4768), CA audit events, [UAL](ual.md) |
 
 ## Fields से पहले चेतावनियाँ पढ़ें { #read-warnings-before-fields }
 

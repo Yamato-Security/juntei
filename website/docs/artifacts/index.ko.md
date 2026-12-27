@@ -1,6 +1,6 @@
 # 아티팩트 가이드 { #artifact-guide }
 
-[**62개 범주에 속하는 아티팩트 269종**](../overview/supported-evidence.md#individual-artifacts)
+[**64개 범주에 속하는 아티팩트 272종**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사용자 인터페이스 기록, 리소스 사용량 기록 및
 보안 제품에 서로 겹치는 흔적을 보존합니다. Juntei는 이러한 출처를 파싱하지만, 각 출처가 무엇을
@@ -29,6 +29,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | 사용자가 어떤 웹사이트를 방문했고, 무엇을 다운로드했는가? | [웹 브라우저](browser.md), [Internet Explorer와 레거시 Edge](webcache.md) | 프록시 및 DNS 로그, `$MFT` 및 USN 저널, Defender, SRUM |
 | 방화벽이 어떤 주소에서 어떤 포트로 가는 연결을 허용하거나 차단했는가? | [Windows 방화벽 로그](firewall.md) | Security 5156 및 5157 이벤트, [SRUM](srum.md), [네트워크](networks.md), 프록시 및 DNS 로그, 원격 컴퓨터의 로그 |
 | `certutil`이나 Windows가 URL로 무엇을 다운로드했고, 그 파일이 아직 캐시에 남아 있는가? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), 프로세스 생성 이벤트, 프록시 및 DNS 로그, `$MFT` 및 USN 저널 |
+| 프로그램이 BITS로 무엇을 다운로드 또는 업로드하도록 대기열에 넣었고, 작업이 끝나면 무엇이 실행되는가? | [BITS 작업](bits.md) | BITS-Client 이벤트 로그, 프로세스 생성 이벤트, [Prefetch](prefetch.md), `$MFT` 및 USN 저널, 프록시 로그 |
 | 사용자가 누구와 이메일을 주고받았고, 무엇이 첨부되었는가? | [Outlook](outlook.md) | 메일 서버 및 게이트웨이 로그, `$MFT` 및 USN 저널, Defender, LNK 및 Jump Lists |
 | 어떤 웹 요청이 IIS에 도달했고, 어떤 요청이 HTTP.sys에서 거부되었는가? | [IIS W3C 및 HTTPERR 로그](../commands/execution.md#parse-file-iis) | 웹 애플리케이션 로그 및 프로세스 생성 이벤트 |
 | 어떤 요청이 Apache, Nginx 또는 Tomcat 서버에 도달했고, 그중 공격으로 보이는 요청이 있었는가? | [웹 액세스 로그](web-access-logs.md) | 웹 애플리케이션 로그, 웹 루트의 파일(`$MFT` 및 USN 저널), 프로세스 생성 이벤트 |
@@ -43,6 +44,7 @@ Windows는 파일 시스템, 레지스트리, 호환성 데이터베이스, 사�
 | Defender가 어떤 프로그램을 검사했으며, 어떤 명령줄과 파일을 보고했는가? | [Defender 보호 로그](defender-logs.md) | [Defender 탐지 기록](defender-history.md), [Prefetch](prefetch.md), 이벤트 로그 |
 | Defender가 무엇을 제거했는가? | [Defender 격리 데이터](defender-quarantine.md) | 이벤트 로그, `$MFT`, USN 저널 |
 | 로컬 계정이 추가되거나 변경되었는가? | [SAM](sam.md) | Security 이벤트 로그 및 레지스트리 트랜잭션 기록 |
+| 누가 CA에서 인증서를 받았으며, 어떤 ID의 인증서인가? 그 인증서로 다른 사람으로 로그온할 수 있는가? | [AD CS 인증 기관 데이터베이스](certlog.md) | 도메인 컨트롤러의 Security 이벤트 로그(인증서 필드가 있는 이벤트 4768), CA 감사 이벤트, [UAL](ual.md) |
 
 ## 필드보다 경고를 먼저 읽기 { #read-warnings-before-fields }
 

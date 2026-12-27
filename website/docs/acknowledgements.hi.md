@@ -83,6 +83,11 @@ Juntei इसलिए अस्तित्व में है क्यों
 - Fox-IT का **dissect.database** `ntds.dit` में Active Directory accounts की स्वतंत्र reading रहा, और
   Fortra के **impacket** का ESE reader `link_table` की दूसरी reading रहा।
   dissect.database के tests ने GOAD lab का domain controller और AD LDS databases उपलब्ध कराए।
+- Fox-IT का **dissect.database** `certlog` tool और उसके tests में William Billaud का सार्वजनिक CA database,
+  Microsoft का [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), और **Velociraptor** तथा **artemis** के
+  CA database readers AD CS certification authority databases के लिए संदर्भ रहे; Python के **cryptography**
+  package के साथ dissect.database ने स्वतंत्र reading दी। SpecterOps के *Certified Pre-Owned* research ने उस
+  certificate template abuse का वर्णन किया जिसे identity notes खोजते हैं।
 - AbdulRhman Alfaifi का **CryptnetURLCacheParser** और `wincrypt.h` की URL cache structures पर Microsoft का
   documentation CryptnetUrlCache के लिए संदर्भ रहे।
 - AboutDFIR पर Andrew Rathbun का write-up और उनका **PCAParser**, **Sygnia** का research और **Plaso** के PCA
@@ -112,6 +117,9 @@ Juntei इसलिए अस्तित्व में है क्यों
   AnyDesk, TeamViewer, Splashtop और RustDesk logs के लिए संदर्भ रहे। Ransomware हमलों में दुरुपयोग किए गए
   वैध tools पर JPCERT/CC और Trend Micro के JSAC 2023 विश्लेषण ने एक Japanese computer पर Atera का command
   log दिखाया।
+- Mandiant का **BitsParser** (Apache-2.0) और ANSSI का **bits_parser** (MIT) BITS queues के job और file
+  records के लिए संदर्भ रहे। BitsParser `qmgr.db` की एक स्वतंत्र reading भी था, और Fox-IT के
+  **dissect.esedb** ने तुलना के लिए लिखी गई एक दूसरी decoding के लिए rows पढ़ीं।
 - ANSSI का **bmc-tools** और इस format पर उसका CERT-FR bulletin, BSI का **RdpCacheStitcher**,
   **Velociraptor** का RDPCache artifact और **dissect.target** का RDP cache plugin, **FreeRDP** के
   persistent bitmap cache और interleaved RLE decoder के साथ, RDP bitmap caches के लिए संदर्भ रहे।

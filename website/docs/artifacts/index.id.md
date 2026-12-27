@@ -1,6 +1,6 @@
 # Panduan artefak { #artifact-guide }
 
-[**269 artefak dalam 62 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**272 artefak dalam 64 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,
@@ -29,6 +29,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Situs web mana yang dikunjungi pengguna, dan apa yang diunduhnya? | [Browser web](browser.md), [Internet Explorer dan Edge lama](webcache.md) | Log proxy dan DNS, `$MFT` dan Jurnal USN, Defender, SRUM |
 | Koneksi mana yang diizinkan atau diblokir firewall, dari alamat mana dan ke port mana? | [Log Windows Firewall](firewall.md) | Peristiwa Security 5156 dan 5157, [SRUM](srum.md), [Jaringan](networks.md), log proxy, DNS, dan log komputer jarak jauh |
 | Apa yang diunduh `certutil` atau Windows melalui URL, dan apakah berkasnya masih ada di cache? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), peristiwa pembuatan proses, log proxy dan DNS, `$MFT` dan Jurnal USN |
+| Apa yang diantrekan sebuah program untuk diunduh atau diunggah dengan BITS, dan apa yang dijalankan saat job-nya berakhir? | [Job BITS](bits.md) | Log peristiwa BITS-Client, peristiwa pembuatan proses, [Prefetch](prefetch.md), `$MFT` dan Jurnal USN, log proxy |
 | Dengan siapa pengguna bertukar e-mail, dan apa yang dilampirkan? | [Outlook](outlook.md) | Log server dan gateway e-mail, `$MFT` dan Jurnal USN, Defender, LNK dan Jump Lists |
 | Permintaan web mana yang mencapai IIS atau ditolak oleh HTTP.sys? | [Log IIS W3C dan HTTPERR](../commands/execution.md#parse-file-iis) | Log aplikasi web dan peristiwa pembuatan proses |
 | Permintaan mana yang mencapai server Apache, Nginx, atau Tomcat, dan apakah ada yang tampak seperti serangan? | [Log akses web](web-access-logs.md) | Log aplikasi web, berkas di web root (`$MFT` dan Jurnal USN), peristiwa pembuatan proses |
@@ -43,6 +44,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Program mana yang dipindai Defender, dan baris perintah serta berkas apa yang dilaporkannya? | [Log Perlindungan Defender](defender-logs.md) | [Riwayat Deteksi Defender](defender-history.md), [Prefetch](prefetch.md), log peristiwa |
 | Apa yang dihapus oleh Defender? | [Karantina Defender](defender-quarantine.md) | Log peristiwa, `$MFT`, Jurnal USN |
 | Apakah akun lokal ditambahkan atau diubah? | [SAM](sam.md) | Log peristiwa Security dan riwayat transaksi registry |
+| Siapa yang mendapat sertifikat dari CA, dan untuk identitas apa? Dapatkah sertifikat itu dipakai untuk logon sebagai orang lain? | [Database Otoritas Sertifikasi AD CS](certlog.md) | Log Security domain controller (peristiwa 4768 dengan field sertifikat), peristiwa audit CA, [UAL](ual.md) |
 
 ## Baca peringatan sebelum field { #read-warnings-before-fields }
 

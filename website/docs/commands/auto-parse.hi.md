@@ -161,7 +161,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**62 समूहों में 269 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -178,12 +178,17 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
 - `$Boot` boot sectors और `$Secure:$SDS` security descriptors
 - SRUM
 - User Access Logging (UAL)
+- [AD CS प्रमाणन प्राधिकरण डेटाबेस](../artifacts/certlog.md): किसी CA का हर certificate request, उसके
+  certificate के साथ, और जहाँ वह requester के अलावा किसी दूसरी identity का नाम देता है, वहाँ notes
+- [प्रमाणपत्र निरस्तीकरण सूचियाँ](../artifacts/certlog.md#crls)
 - किसी domain controller के `ntds.dit` का समूह नीति विश्लेषण, SYSVOL और हर संग्रहित computer के साथ
 - किसी domain controller के `ntds.dit` के Active Directory accounts: users, computers, groups, managed
   service और trust accounts, उनके flags, delegation, समय और group memberships के साथ
 - Windows टाइमलाइन (`ActivitiesCache.db`): activities, pending uploads और recover की गई deleted rows
 - Web browser का history, downloads, cookies और form history (Chromium- और Firefox-based browsers)
 - Internet Explorer और legacy Edge का WebCache: history, downloads, cookies और cache entries
+- BITS jobs (`qmgr.db`): हर queued download और upload, उसके URL, local path, owner, state, errors और
+  notification command line के साथ, और database से carve किए गए पुराने records
 - Windows Search index: हर indexed फ़ाइल, folder, e-mail और web page, उसके metadata और text extract के
   साथ, `Windows.edb` से और Windows 11 22H2 और बाद के SQLite databases से, एक ही table में
 - Outlook PST, OST, MSG और OFT files: folders, items, recipients, attachments, contacts, calendar
@@ -253,6 +258,9 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -328,6 +336,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
@@ -431,7 +441,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 
 | श्रेणी | आर्टिफ़ैक्ट |
 |---|---|
-| `Accounts` | SAM स्थानीय खाते, LSA secrets के नाम और times |
+| `Accounts` | SAM स्थानीय खाते, LSA secrets के नाम और times, AD CS certificate requests |
 | `Applications` | ऐप्लिकेशन इतिहास (third-party tools के निशान) |
 | `Applications` | इंस्टॉल किए गए प्रोग्राम |
 | `BrowserActivity` | Web browser का history, downloads, cookies और form history, recover की गई deleted entries सहित; Internet Explorer और legacy Edge का WebCache |
@@ -440,7 +450,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open और Save As संवाद, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); Windows Firewall logs (allowed connections और dropped packets); IIS requests और, `--sigma` के साथ, उनके Sigma alerts; network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications; Apache, Nginx और Tomcat के access logs, उनके Sigma alerts के साथ |
+| `NetworkActivity` | BITS jobs (queued downloads और uploads); CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); Windows Firewall logs (allowed connections और dropped packets); IIS requests और, `--sigma` के साथ, उनके Sigma alerts; network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications; Apache, Nginx और Tomcat के access logs, उनके Sigma alerts के साथ |
 | `LateralMovement` | उपयोगकर्ताओं के outbound Remote Desktop, PuTTY और WinSCP connections, mapped drives और shares; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect logs; RDP bitmap caches (remote screens के tiles); User Access Logging (किसी server के roles के clients); किसी domain controller के `ntds.dit` और SYSVOL से समूह नीति; `ntds.dit` से Active Directory accounts, computers और groups |
 | `Persistence` | Persistence Hunter के findings, boot configuration (BCD), registry autostarts, services, TaskCache, scheduled task files (`Windows\System32\Tasks` और `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Application compatibility, BAM और DAM, FeatureUsage और pins, MuiCache, Prefetch, Prefetch timeline, SRUM application/CPU गतिविधि, UserAssist, Windows टाइमलाइन (`ActivitiesCache.db`) |
@@ -464,6 +474,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,

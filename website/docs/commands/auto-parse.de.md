@@ -161,7 +161,7 @@ Die Zeitzonenkonfiguration der gesicherten Systeme finden Sie in den Ergebnissen
 
 ## Ausgeführte Parser { #parsers-it-runs }
 
-[**269 einzelne Artefakte in 62 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**272 einzelne Artefakte in 64 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Fällt ein Parser aus, werden die übrigen nicht angehalten. `auto-parse` führt für jeden erkannten
 Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Befehle wie das manuelle Parsen, etwa
@@ -178,6 +178,9 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 - `$Boot`-Bootsektoren und `$Secure:$SDS`-Sicherheitsbeschreibungen
 - SRUM
 - Benutzerzugriffsprotokollierung (UAL)
+- [Datenbank der AD CS-Zertifizierungsstelle](../artifacts/certlog.md): jede Zertifikatanforderung einer
+  Zertifizierungsstelle, mit ihrem Zertifikat und Hinweisen, wenn sie eine andere Identität als die des Anforderers nennt
+- [Zertifikatsperrlisten](../artifacts/certlog.md#crls)
 - Gruppenrichtlinienanalyse der `ntds.dit` eines Domänencontrollers, mit SYSVOL und jedem gesicherten Computer
 - Active-Directory-Konten in der `ntds.dit` eines Domänencontrollers: Benutzer, Computer, Gruppen, verwaltete
   Dienstkonten und Vertrauensstellungskonten mit ihren Flags, ihrer Delegierung, ihren Zeitpunkten und
@@ -185,6 +188,8 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 - Windows-Zeitachse (`ActivitiesCache.db`): Aktivitäten, ausstehende Uploads und wiederhergestellte gelöschte Zeilen
 - Webbrowser-Verlauf, Downloads, Cookies und Formularverlauf (Chromium- und Firefox-basierte Browser)
 - WebCache von Internet Explorer und dem alten Edge: Verlauf, Downloads, Cookies und Cache-Einträge
+- BITS-Jobs (`qmgr.db`): jeder in die Warteschlange gestellte Download und Upload mit URL, lokalem Pfad, Besitzer,
+  Status, Fehlern und Benachrichtigungsbefehlszeile sowie ältere, aus der Datenbank gecarvte Datensätze
 - Windows-Search-Index: alle indizierten Dateien, Ordner, E-Mails und Webseiten mit ihren Metadaten und ihrem Textauszug, aus `Windows.edb` und aus den SQLite-Datenbanken von Windows 11 22H2 und neuer, in einer Tabelle
 - PST-, OST-, MSG- und OFT-Dateien von Outlook: Ordner, Elemente, Empfänger, Anhänge, Kontakte, Kalenderelemente und Aufgaben
 - LNK-Verknüpfungen
@@ -252,6 +257,9 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -327,6 +335,8 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
@@ -430,7 +440,7 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 
 | Kategorie | Artefakte |
 |---|---|
-| `Accounts` | Lokale SAM-Konten, Namen und Zeitstempel der LSA-Secrets |
+| `Accounts` | Lokale SAM-Konten, Namen und Zeitstempel der LSA-Secrets, AD CS-Zertifikatanforderungen |
 | `Applications` | Anwendungsverlauf (Spuren von Drittanbieterwerkzeugen) |
 | `Applications` | Installierte Programme |
 | `BrowserActivity` | Webbrowser-Verlauf, Downloads, Cookies und Formularverlauf, mit wiederhergestellten gelöschten Einträgen; WebCache von Internet Explorer und dem alten Edge |
@@ -439,7 +449,7 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 | `FileAndFolderOpening` | Jump Lists, LNK-Verknüpfungen, Microsoft Office, MRU-Listen, Dialoge zum Öffnen und Speichern unter, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Papierkorb, ShimCache, Windows-Search-Index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN-Journal |
-| `NetworkActivity` | URL-Cache von CryptoAPI (Downloads mit `certutil -urlcache`, CRLs und OCSP-Antworten); Protokolle der Windows-Firewall (zugelassene Verbindungen und verworfene Pakete); IIS-Anfragen und mit `--sigma` deren Sigma-Treffer; Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen; SRUM-Verbindungen, -Datenverkehr und -Push-Benachrichtigungen; Zugriffsprotokolle von Apache, Nginx und Tomcat mit ihren Sigma-Alarmen |
+| `NetworkActivity` | BITS-Jobs (in die Warteschlange gestellte Downloads und Uploads); URL-Cache von CryptoAPI (Downloads mit `certutil -urlcache`, CRLs und OCSP-Antworten); Protokolle der Windows-Firewall (zugelassene Verbindungen und verworfene Pakete); IIS-Anfragen und mit `--sigma` deren Sigma-Treffer; Netzwerkprofile, Schnittstellen, Freigaben, Portproxys und Routen; SRUM-Verbindungen, -Datenverkehr und -Push-Benachrichtigungen; Zugriffsprotokolle von Apache, Nginx und Tomcat mit ihren Sigma-Alarmen |
 | `LateralMovement` | Ausgehende Remotedesktop-, PuTTY- und WinSCP-Verbindungen der Benutzer, zugeordnete Laufwerke und Freigaben; Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect; RDP-Bitmap-Caches (die Kacheln der entfernten Bildschirme); Benutzerzugriffsprotokollierung (die Clients der Rollen eines Servers); Gruppenrichtlinien aus der `ntds.dit` und SYSVOL eines Domänencontrollers; Active-Directory-Konten, Computer und Gruppen aus der `ntds.dit` |
 | `Persistence` | Befunde von Persistence Hunter, Startkonfiguration (BCD), Registry-Autostarts, Dienste, TaskCache, Dateien geplanter Aufgaben (`Windows\System32\Tasks` und `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Anwendungskompatibilität, BAM und DAM, FeatureUsage und angeheftete Elemente, MuiCache, Prefetch, Prefetch-Zeitleiste, SRUM-Anwendungs-/CPU-Aktivität, UserAssist, Windows-Zeitachse (`ActivitiesCache.db`) |
@@ -463,6 +473,7 @@ Die standardmäßigen CSV-Dateinamen sind `Registry-SAM.csv`, `LNK.csv`, `Recycl
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,

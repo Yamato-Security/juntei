@@ -25,6 +25,8 @@ Windows Search ‏(`Windows.edb`)، وتسجيل وصول المستخدمين U
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -50,7 +52,7 @@ Windows Search ‏(`Windows.edb`)، وتسجيل وصول المستخدمين U
 
 ## في المحللات { #in-the-parsers }
 
-تعيد `parse-ese ntds` و`parse-ese srum` و`parse-ese ual` و`parse-ese webcache` و`parse-ese windows-search` تطبيق السجلات
+تعيد `parse-ese bits` و`parse-ese certlog` و`parse-ese ntds` و`parse-ese srum` و`parse-ese ual` و`parse-ese webcache` و`parse-ese windows-search` تطبيق السجلات
 افتراضيًا عندما تكون قاعدة البيانات غير متسقة وتكون سجلاتها ونقطة التحقق بجانبها. وتذكر الطرفية ما أُعيد تطبيقه:
 
 ```text

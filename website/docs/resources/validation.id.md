@@ -16,6 +16,47 @@ fork berlisensi Apache-2.0 dari
 [Dokumentasi keluarannya](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 mendefinisikan setiap field executable, device, finding, dan summary.
 
+## Job BITS { #bits-jobs }
+
+`parse-ese bits` membaca `qmgr.db` dengan pembaca ESE milik
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) dan mendekode sendiri record job dan
+berkas; Microsoft tidak mendokumentasikannya. Tidak ada antrean publik yang tersedia, sehingga pengujian
+menggunakan antrean Windows 11 nyata (build 26300) berisi 16 job yang sengaja dibuat di komputer lab, lalu
+disanitasi. Untuk job-job tersebut, 568 nilai cocok dengan apa yang dilaporkan Windows tepat setelah BITS
+memuat antrean yang disalin (`Get-BitsTransfer -AllUsers` dan `bitsadmin /info /verbose`): nama, deskripsi,
+jenis, status, prioritas, pemilik beserta integrity level-nya, baris perintah dan flag notifikasi, ketiga
+waktu job, proxy, flag ACL, error, pengaturan retry, kebijakan transfer, metode HTTP, berkas balasan, serta
+URL, path lokal, ukuran, dan byte yang telah ditransfer dari setiap berkas. Dekode Python independen, yang
+membaca baris-baris database dengan `dissect.esedb` dari Fox-IT, menghasilkan 58 record yang sama dengan
+seluruh 2.552 nilainya, termasuk record hasil carving.
+[BitsParser](https://github.com/fireeye/BitsParser) milik Mandiant membaca nama, deskripsi, status,
+prioritas, pemilik, perintah notifikasi, waktu pembuatan, path, URL, dan ukuran yang sama sejauh tata
+letaknya menjangkau; alat itu tidak membaca job unggahan atau berkas unggahan, juga tidak membaca waktu job
+yang memiliki error, dan `ModifiedTime` miliknya adalah waktu lain yang
+tersimpan di job, bukan waktu modifikasi yang dilaporkan Windows.
+
+Antrean dirty yang dibuat dengan ESE milik Windows sendiri (perubahan yang sudah di-commit, satu penghapusan,
+dan satu transaksi terbuka) dibaca dengan log-nya diputar ulang, sama seperti `esentutl /r` milik Windows
+memulihkannya: 15 job dan 18 berkas yang sama. Salinan dirty nyata, yang tidak dipublikasikan karena log-nya
+tidak dapat disanitasi, menghasilkan baris yang sama dengan hasil pemulihan Windows atas salinan tersebut.
+[bits_parser](https://github.com/ANSSI-FR/bits_parser) milik ANSSI membaca antrean `qmgr0.dat` dan
+`qmgr1.dat` dari Windows Vista hingga 8.1, yang belum dibaca Juntei: tidak ada sampel publik dari berkas
+tersebut untuk memvalidasi sebuah pembaca dengan standar yang sama.
+
+## Database otoritas sertifikasi AD CS { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` membaca database CA dengan pembaca ESE milik
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) dan mendekode sertifikat dengan pembaca
+encoding DER miliknya sendiri. Hasilnya dibandingkan dengan pembacaan independen: pembaca ESE `dissect.database`
+untuk baris-barisnya, paket `cryptography` Python dan `pyasn1` untuk sertifikat dan ekstensi Microsoft, serta
+aturan yang terdokumentasi untuk nama, kode, dan keterangan identitas. Pada database publik dari CA Windows Server
+2019 yang berasal dari pengujian dissect.database, seluruh 528 field dari 11 permintaannya cocok. Sebuah database
+sintetis yang ditulis dengan ESE milik Windows 11 sendiri dalam tata letak yang sama dibiarkan dirty bersama log
+transaksinya: pemutaran ulang Juntei di memori menghasilkan 16 catatan yang sama dengan salinannya yang
+dipulihkan oleh `esentutl /r`, dan seluruh 768 field cocok dengan pembacaan independen atas salinan tersebut
+(dissect.database diajari membaca kompresi LZ4 pada ESE Windows 11 dengan dekoder milik `dissect.util`). Nomor
+seri, hash, dan masa berlaku yang disimpan CA cocok dengan sertifikat di kedua database.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` membaca sendiri berkas-berkas tersebut, mengikuti struktur yang didokumentasikan

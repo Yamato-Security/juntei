@@ -132,7 +132,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 実行されるパーサー { #parsers-it-runs }
 
-[**62 分類、計 269 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**64 分類、計 272 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 1 つのパーサーが失敗しても、ほかのパーサーは止まりません。`auto-parse` は、検出したすべてのコンピューターに対して次のジョブを実行します。各ジョブでは、手動で解析するときと同じ、ソースの種類ごとにまとめられたコマンド (`parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum`、`parse-file prefetch` など) を使います。
 
@@ -147,11 +147,14 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - `$Boot` ブート セクターと `$Secure:$SDS` セキュリティ記述子
 - SRUM
 - ユーザーアクセスログ (UAL)
+- [AD CS 証明機関データベース](../artifacts/certlog.md): CA が受け付けたすべての証明書要求と、その証明書、および要求者以外の ID が指定されている場合の注記
+- [証明書失効リスト](../artifacts/certlog.md#crls)
 - ドメイン コントローラーの `ntds.dit` を、SYSVOL とすべての収集済みコンピューターとあわせて使うグループ ポリシー分析
 - ドメイン コントローラーの `ntds.dit` にある Active Directory のアカウント: ユーザー、コンピューター、グループ、管理されたサービス アカウント、信頼アカウントと、そのフラグ、委任、時刻、グループ メンバーシップ
 - Windows タイムライン (`ActivitiesCache.db`): アクティビティ、アップロード待ちの操作、復元された削除済みの行
 - Web ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴 (Chromium 系および Firefox 系ブラウザ)
 - Internet Explorer と従来の Edge の WebCache: 閲覧履歴、ダウンロード、Cookie、キャッシュ エントリ
+- BITS ジョブ (`qmgr.db`): キューに入っている各ダウンロードとアップロードの URL、ローカル パス、所有者、状態、エラー、通知コマンドライン、およびデータベースからカービングした以前のレコード
 - Windows Search のインデックス: インデックス化されたすべてのファイル、フォルダー、電子メール、Web ページと、そのメタデータおよび本文の抜粋 (`Windows.edb` と Windows 11 22H2 以降の SQLite データベースの両方から、1 つの表に出力)
 - Outlook の PST、OST、MSG、OFT ファイル: フォルダー、アイテム、受信者、添付ファイル、連絡先、予定表アイテム、タスク
 - LNK のショートカット
@@ -202,6 +205,9 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -277,6 +283,8 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
@@ -380,7 +388,7 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 
 | カテゴリ | アーティファクト |
 |---|---|
-| `Accounts` | SAM ローカル アカウント、LSA シークレットの名前と時刻 |
+| `Accounts` | SAM ローカル アカウント、LSA シークレットの名前と時刻、AD CS の証明書要求 |
 | `Applications` | アプリケーション履歴 (サードパーティ製ツールの痕跡) |
 | `Applications` | インストールされているプログラム |
 | `BrowserActivity` | Web ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴 (復元された削除済みエントリを含む)、Internet Explorer と従来の Edge の WebCache |
@@ -389,7 +397,7 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 | `FileAndFolderOpening` | Jump Lists、LNK ショートカット、Microsoft Office、MRU リスト、「開く」と「名前を付けて保存」ダイアログ、RecentDocs、ShellBags |
 | `FileExistence` | Amcache、ごみ箱、ShimCache、Windows Search のインデックス |
 | `FileSystem` | `$Boot`、`$I30`、`$LogFile`、`$MFT`、`$Secure:$SDS`、USN ジャーナル |
-| `NetworkActivity` | CryptoAPI の URL キャッシュ (`certutil -urlcache` のダウンロード、CRL、OCSP 応答)。Windows ファイアウォールのログ (許可された接続と破棄されたパケット)。IIS のリクエストと、`--sigma` を指定した場合はその Sigma アラート。ネットワーク プロファイル、インターフェイス、共有、ポート プロキシ、およびルート。SRUM の接続、通信量、プッシュ通知。Apache、Nginx、Tomcat のアクセスログとその Sigma アラート |
+| `NetworkActivity` | BITS ジョブ (キューに入っているダウンロードとアップロード)。CryptoAPI の URL キャッシュ (`certutil -urlcache` のダウンロード、CRL、OCSP 応答)。Windows ファイアウォールのログ (許可された接続と破棄されたパケット)。IIS のリクエストと、`--sigma` を指定した場合はその Sigma アラート。ネットワーク プロファイル、インターフェイス、共有、ポート プロキシ、およびルート。SRUM の接続、通信量、プッシュ通知。Apache、Nginx、Tomcat のアクセスログとその Sigma アラート |
 | `LateralMovement` | ユーザーがリモート デスクトップ、PuTTY、WinSCP で外部に接続した記録、マップされたドライブと共有。AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ。RDP ビットマップキャッシュ (リモート画面のタイル)。ユーザーアクセスログ (サーバーの役割のクライアント)。ドメイン コントローラーの `ntds.dit` と SYSVOL から得たグループ ポリシー。`ntds.dit` から得た Active Directory のアカウント、コンピューター、グループ |
 | `Persistence` | Persistence Hunter の検出結果、ブート構成 (BCD)、レジストリ自動起動、サービス、TaskCache、スケジュールされたタスクのファイル (`Windows\System32\Tasks` と `Windows\Tasks\*.job`) |
 | `ProcessExecution` | アプリケーションの互換性、BAM および DAM、FeatureUsage とピン、MuiCache、Prefetch、Prefetch タイムライン、SRUM アプリケーション/CPU アクティビティ、UserAssist、Windows タイムライン (`ActivitiesCache.db`) |
@@ -402,7 +410,7 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 
 CSV、JSON、JSONL のいずれでも同じカテゴリを使います。パーサー ジョブごとに 1 つ作られる `<artifact>-logs.txt` ファイルには、実行したコマンドそのものとメッセージが記録されます。たとえば、`HOST1/FileSystem/MFT-logs.txt` や `HOST1/ProcessExecution/Prefetch-logs.txt` です。JSON と JSONL でもログのファイル名は同じです。Amcache と Jump Lists は、接頭辞付きのテーブルの隣に、それぞれ共有のログを 1 つ置きます。SRUM のプロバイダー テーブルは `NetworkActivity`、`ProcessExecution`、`SystemInformation` の直下に置かれ、ログは共有の `SystemInformation/SRUM-logs.txt` ファイルに記録されます。`logs/` サブディレクトリは作成されません。
 
-既定の CSV ファイル名は、`Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、`I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、`PersistenceHunter.csv`、`PCA.csv`、`CryptnetUrlCache.csv`、`FirewallLogs.csv`、`WebAccessLogs-Requests.csv`、`WebAccessLogs-SigmaAlerts.csv`、`NTDS.csv`、`PowerShellHistory.csv`、`PowerShellTranscripts.csv`、`ShellHistory.csv`、`ScheduledTasks.csv`、`Registry-LsaSecrets.csv`、`GroupPolicy.csv`、`Registry-GroupPolicy.csv`、`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv`、`ActivitiesCache.csv` です。レジストリから得たテーブルには、`Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv`、`Registry-SystemInfo.csv` のように `Registry-` 接頭辞が付きます。ハイブ全般のキーと値は `Registry-Dump.csv` にあります。Amcache のテーブルは `FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv`、`Registry-Amcache-Summary.csv` です。Jump Lists は `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` と `JumpLists-CustomDestinations.csv` を使います。Amcache や Jump Lists のサブディレクトリはありません。SRUM のテーブルは、`SRUM-` で始まるファイル名でカテゴリの直下に置かれます (例: `NetworkActivity/SRUM-NetworkConnections.csv`)。IIS のリクエストは `NetworkActivity/IIS-Requests.csv` にあり、`IIS-logs.txt` も作成されます。`--sigma` または `--sigma-rules` を指定した場合、ルールに一致した結果は `IIS-SigmaAlerts.csv` に保存されます。[IIS W3C ログと HTTPERR ログ](execution.md#parse-file-iis) を参照してください。ユーザーアクセスログのテーブルは `LateralMovement` にあり、`UAL-Clients.csv` や `UAL-SystemIdentity.csv` のようにテーブルごとに 1 つのファイルとなり、`UAL-logs.txt` も作成されます。[ユーザーアクセスログ (UAL)](../artifacts/ual.md#automatic-parsing) を参照してください。グループ ポリシーのテーブルは `LateralMovement` にあり、`GPO-GPOs.csv` や `GPO-Affected.csv` のようにテーブルごとに 1 つのファイルとなり、`GPO-logs.txt` も作成されます。[グループ ポリシー分析](gpo-analysis.md#in-auto-parse-and-super-timeline) を参照してください。RDP ビットマップキャッシュのレコードは `LateralMovement/RdpCache.csv` にあり、各キャッシュ ファイルのコラージュは `LateralMovement/RdpCache/<user>/<cache file>/` にあります。`--extract-rdp-tiles` を指定した場合は、すべてのタイルがその横に保存されます。[RDP ビットマップキャッシュ](../artifacts/rdp-cache.md#automatic-parsing) を参照してください。Web ブラウザのテーブルは `BrowserActivity` にあり、`Browser-History.csv`、`Browser-Downloads.csv`、`Browser-Cookies.csv`、`Browser-FormHistory.csv` と `Browser-logs.txt` が作成されます。[Web ブラウザ](../artifacts/browser.md#automatic-parsing) を参照してください。Internet Explorer と従来の Edge の WebCache のテーブルも同じ場所にあり、`WebCache-History.csv`、`WebCache-Downloads.csv`、`WebCache-Cookies.csv`、`WebCache-Entries.csv`、`WebCache-Containers.csv` と `WebCache-logs.txt` が作成されます。[Internet Explorer と従来の Edge](../artifacts/webcache.md#automatic-parsing) を参照してください。Outlook のテーブルは `Communication` にあり、`Outlook-Files.csv`、`Outlook-Folders.csv`、`Outlook-Items.csv`、`Outlook-Recipients.csv`、`Outlook-Attachments.csv`、`Outlook-Contacts.csv`、`Outlook-Calendar.csv`、`Outlook-Tasks.csv` と `Outlook-logs.txt` が作成されます。[Outlook](../artifacts/outlook.md#automatic-parsing) を参照してください。Active Directory のアカウントは、グループ ポリシーのテーブルと同じ場所の `LateralMovement/NTDS.csv` にあり、`NTDS-logs.txt` も作成されます。[Active Directory のアカウント](../artifacts/ntds.md#automatic-parsing) を参照してください。SRUM の各テーブルの配置先は、[SRUM の配置先の一覧](../artifacts/srum.md#categorized-auto-parse-output)を参照してください。
+既定の CSV ファイル名は、`Registry-SAM.csv`、`LNK.csv`、`RecycleBin.csv`、`RdpCache.csv`、`Registry-RecentDocs.csv`、`Registry-ShimCache.csv`、`LogFile.csv`、`I30.csv`、`MFT.csv`、`UsnJournal.csv`、`Boot.csv`、`SecureSDS.csv`、`Registry-Networks.csv`、`Registry-Persistence.csv`、`Registry-Services.csv`、`Registry-TaskCache.csv`、`Registry-BCD.csv`、`PersistenceHunter.csv`、`PCA.csv`、`BitsJobs.csv`、`CryptnetUrlCache.csv`、`FirewallLogs.csv`、`WebAccessLogs-Requests.csv`、`WebAccessLogs-SigmaAlerts.csv`、`NTDS.csv`、`PowerShellHistory.csv`、`PowerShellTranscripts.csv`、`ShellHistory.csv`、`ScheduledTasks.csv`、`Registry-LsaSecrets.csv`、`GroupPolicy.csv`、`Registry-GroupPolicy.csv`、`PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv`、`ActivitiesCache.csv` です。レジストリから得たテーブルには、`Registry-ShimCache.csv`、`Registry-UserAssist.csv`、`Registry-BAM.csv`、`Registry-SystemInfo.csv` のように `Registry-` 接頭辞が付きます。ハイブ全般のキーと値は `Registry-Dump.csv` にあります。Amcache のテーブルは `FileExistence/Registry-Amcache-Devices.csv`、`Registry-Amcache-Files.csv`、`Registry-Amcache-Summary.csv` です。Jump Lists は `FileAndFolderOpening/JumpLists-AutomaticDestinations.csv` と `JumpLists-CustomDestinations.csv` を使います。Amcache や Jump Lists のサブディレクトリはありません。SRUM のテーブルは、`SRUM-` で始まるファイル名でカテゴリの直下に置かれます (例: `NetworkActivity/SRUM-NetworkConnections.csv`)。IIS のリクエストは `NetworkActivity/IIS-Requests.csv` にあり、`IIS-logs.txt` も作成されます。`--sigma` または `--sigma-rules` を指定した場合、ルールに一致した結果は `IIS-SigmaAlerts.csv` に保存されます。[IIS W3C ログと HTTPERR ログ](execution.md#parse-file-iis) を参照してください。ユーザーアクセスログのテーブルは `LateralMovement` にあり、`UAL-Clients.csv` や `UAL-SystemIdentity.csv` のようにテーブルごとに 1 つのファイルとなり、`UAL-logs.txt` も作成されます。[ユーザーアクセスログ (UAL)](../artifacts/ual.md#automatic-parsing) を参照してください。グループ ポリシーのテーブルは `LateralMovement` にあり、`GPO-GPOs.csv` や `GPO-Affected.csv` のようにテーブルごとに 1 つのファイルとなり、`GPO-logs.txt` も作成されます。[グループ ポリシー分析](gpo-analysis.md#in-auto-parse-and-super-timeline) を参照してください。RDP ビットマップキャッシュのレコードは `LateralMovement/RdpCache.csv` にあり、各キャッシュ ファイルのコラージュは `LateralMovement/RdpCache/<user>/<cache file>/` にあります。`--extract-rdp-tiles` を指定した場合は、すべてのタイルがその横に保存されます。[RDP ビットマップキャッシュ](../artifacts/rdp-cache.md#automatic-parsing) を参照してください。Web ブラウザのテーブルは `BrowserActivity` にあり、`Browser-History.csv`、`Browser-Downloads.csv`、`Browser-Cookies.csv`、`Browser-FormHistory.csv` と `Browser-logs.txt` が作成されます。[Web ブラウザ](../artifacts/browser.md#automatic-parsing) を参照してください。Internet Explorer と従来の Edge の WebCache のテーブルも同じ場所にあり、`WebCache-History.csv`、`WebCache-Downloads.csv`、`WebCache-Cookies.csv`、`WebCache-Entries.csv`、`WebCache-Containers.csv` と `WebCache-logs.txt` が作成されます。[Internet Explorer と従来の Edge](../artifacts/webcache.md#automatic-parsing) を参照してください。Outlook のテーブルは `Communication` にあり、`Outlook-Files.csv`、`Outlook-Folders.csv`、`Outlook-Items.csv`、`Outlook-Recipients.csv`、`Outlook-Attachments.csv`、`Outlook-Contacts.csv`、`Outlook-Calendar.csv`、`Outlook-Tasks.csv` と `Outlook-logs.txt` が作成されます。[Outlook](../artifacts/outlook.md#automatic-parsing) を参照してください。Active Directory のアカウントは、グループ ポリシーのテーブルと同じ場所の `LateralMovement/NTDS.csv` にあり、`NTDS-logs.txt` も作成されます。[Active Directory のアカウント](../artifacts/ntds.md#automatic-parsing) を参照してください。SRUM の各テーブルの配置先は、[SRUM の配置先の一覧](../artifacts/srum.md#categorized-auto-parse-output)を参照してください。
 
 ログのファイル名は、`Registry-SAM-logs.txt`、`PrefetchTimeline-logs.txt`、`Registry-UserAssist-logs.txt` のように、大文字で始まるアーティファクト名に合わせています。JSON/JSONL ファイルも、拡張子を除いて同じ名前を使います (例: `MFT.jsonl`)。クエリで使うレコードの `Artifact` 識別子は `mft` です。複数のテーブルを出力するものでは、テーブルの隣に `Registry-Amcache-logs.txt` または `JumpLists-logs.txt` があります。共有の SRUM ログは `SystemInformation` にあります。
 

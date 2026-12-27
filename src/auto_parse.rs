@@ -66,7 +66,9 @@ const CATEGORIES: &[&str] = &[
 /// Investigative categories are independent of a parser's storage format or command group.
 fn artifact_category(artifact: &str) -> &'static str {
     match artifact {
-        "lsa-secrets" | "sam" => "Accounts",
+        // Certificates are credentials: the CA's database says which account got one, and for
+        // whom.
+        "certlog" | "lsa-secrets" | "sam" => "Accounts",
         "app-history" => "Applications",
         "installed-programs" => "Applications",
         "browser" | "webcache" => "BrowserActivity",
@@ -77,7 +79,7 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-        "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
+        "bits" | "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
             "NetworkActivity"
         }
         // Group Policy pushes settings, tasks and scripts from a domain controller to every
@@ -107,8 +109,10 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "activities-cache" => "ActivitiesCache",
         "amcache" => "Registry-Amcache",
         "bcd" => "Registry-BCD",
+        "bits" => "BitsJobs",
         "boot" => "Boot",
         "browser" => "Browser",
+        "certlog" => "CertLog",
         "appcompat" => "Registry-AppCompat",
         "auditpol" => "Registry-AuditPolicy",
         "app-history" => "Registry-AppHistory",
@@ -361,6 +365,25 @@ struct Task {
     args: Vec<OsString>,
     output: PathBuf,
     log: PathBuf,
+}
+
+/// The CRL table belongs to the same CA task and log replay as its requests. It
+/// has a different schema, so keep the two files separate in every output format.
+fn crl_output(primary: &Path, format: AutoOutputType) -> PathBuf {
+    primary.with_file_name(format!("CertLog-CRLs.{}", format.as_str()))
+}
+
+impl Task {
+    fn data_files(&self) -> Vec<PathBuf> {
+        if self.artifact == "certlog" {
+            vec![
+                self.output.clone(),
+                crl_output(&self.output, self.output_type),
+            ]
+        } else {
+            json_files(&self.output, self.output_type)
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
@@ -957,7 +980,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
             let files = if task.artifact == "srum" && !task.timeline_only {
                 result.output_files.iter().map(PathBuf::from).collect()
             } else {
-                json_files(&task.output, task.output_type)
+                task.data_files()
             };
             if files.is_empty() {
                 result.status = TaskStatus::Failed;
@@ -1556,6 +1579,13 @@ fn build_tasks(
                 );
                 args.push("-t".into());
                 args.push(opts.output_type.as_str().into());
+                if artifact == "certlog" {
+                    let primary = task_output(&parser_data_dir, artifact, opts.output_type, shape);
+                    args.extend([
+                        "--crl-output".into(),
+                        crl_output(&primary, opts.output_type).into_os_string(),
+                    ]);
+                }
                 args.extend(extra.iter().map(OsString::from));
                 if opts.no_log_replay && command.first() == Some(&"parse-ese") {
                     args.push("--no-log-replay".into());
@@ -1696,6 +1726,9 @@ fn build_tasks(
             &[],
         );
         add("ual", &["parse-ese", "ual"], OutputShape::CsvDirectory, &[]);
+        add("bits", &["parse-ese", "bits"], OutputShape::File, &[]);
+        // An AD CS database and its CRLs, replayed together.
+        add("certlog", &["parse-ese", "certlog"], OutputShape::File, &[]);
         // A domain controller's ntds.dit, with SYSVOL and the transaction logs beside the
         // database in the same collection, and every collected computer of the evidence to
         // confirm what applied (the parsers run in the evidence directory).
@@ -2054,6 +2087,7 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     ("prefetch-timeline", crate::prefetch::is_prefetch_name),
     ("srum", crate::srum::is_database_name),
     ("ual", crate::ual::is_database_name),
+    ("bits", crate::bits::is_database_name),
     ("gpo-analysis", crate::gpo::is_database_name),
     ("ntds", crate::ntds::is_database_name),
     ("browser", crate::browser::is_database_name),
@@ -2112,6 +2146,13 @@ impl InputInventory {
             inventory.external_sysvol =
                 crate::ese_replay::registered_sysvol(root).filter(|dir| dir.starts_with(evidence));
         }
+        if root != evidence {
+            for db in crate::certlog::other_volumes(root, evidence) {
+                let size = db.metadata().map_or(0, |m| m.len());
+                inventory.add_size("certlog", size);
+                inventory.total = inventory.total.saturating_add(size);
+            }
+        }
         inventory
     }
 
@@ -2168,6 +2209,11 @@ impl InputInventory {
             }
             if crate::cryptnet_url_cache::is_cache_path(&path) {
                 found.add_size("cryptnet-url-cache", size);
+            }
+            if crate::certlog::is_database_path(&path)
+                || (crate::certlog::is_edb_name(&name) && crate::certlog::holds_ca_tables(&path))
+            {
+                found.add_size("certlog", size);
             }
             if crate::scheduled_tasks::is_task_path(&path) {
                 found.add_size("scheduled-tasks", size);
@@ -2383,6 +2429,9 @@ fn clear_generated_outputs(tasks: &[Task], work: &Path) -> io::Result<()> {
     srum_outputs::clear_previous(work, tasks)?;
     for task in tasks {
         remove_generated_path(&task.output, work)?;
+        if task.artifact == "certlog" {
+            remove_generated_path(&crl_output(&task.output, task.output_type), work)?;
+        }
     }
     Ok(())
 }
@@ -2590,7 +2639,17 @@ fn run_task(
         command,
         output: (status == TaskStatus::Succeeded)
             .then(|| task.output.to_string_lossy().to_string()),
-        output_files: Vec::new(),
+        output_files: if task.artifact == "certlog"
+            && !task.timeline_only
+            && status == TaskStatus::Succeeded
+        {
+            task.data_files()
+                .into_iter()
+                .map(|p| p.to_string_lossy().into_owned())
+                .collect()
+        } else {
+            Vec::new()
+        },
         log: task.log.to_string_lossy().to_string(),
         error,
         image_errors,
@@ -3295,6 +3354,10 @@ mod tests {
         assert_eq!(artifact_filename("firewall"), "FirewallLogs");
         assert_eq!(artifact_category("web-access-logs"), "NetworkActivity");
         assert_eq!(artifact_filename("web-access-logs"), "WebAccessLogs");
+        assert_eq!(artifact_category("bits"), "NetworkActivity");
+        assert_eq!(artifact_filename("bits"), "BitsJobs");
+        assert_eq!(artifact_category("certlog"), "Accounts");
+        assert_eq!(artifact_filename("certlog"), "CertLog");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
         assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");

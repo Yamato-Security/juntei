@@ -29,6 +29,8 @@ record များကို ဆက်လက် ထိန်းသိမ်း�
 
 | ညွှန်ကြားချက် | Input အထောက်အထား | အသေးစိတ် လမ်းညွှန် |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 နှင့် နောက်ပိုင်း) | [BITS job များ](../artifacts/bits.md) |
+| `parse-ese certlog` | `Windows\System32\CertLog` ရှိ ESE `<CA name>.edb` | [AD CS Certification Authority ဒေတာဘေ့စ်](../artifacts/certlog.md) |
 | `parse-ese ntds` | ESE `ntds.dit` (domain controller ၏ Active Directory database) | [Active Directory အကောင့်များ](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း (UAL)](../artifacts/ual.md) |

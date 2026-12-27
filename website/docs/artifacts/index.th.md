@@ -1,6 +1,6 @@
 # คู่มืออาร์ติแฟกต์ { #artifact-guide }
 
-[**อาร์ติแฟกต์ 269 ชนิดใน 62 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 272 ชนิดใน 64 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows เก็บรักษาร่องรอยที่ซ้อนทับกันไว้ในระบบไฟล์ รีจิสทรี ฐานข้อมูลความเข้ากันได้
 ประวัติของส่วนติดต่อผู้ใช้ การบันทึกการใช้ทรัพยากร และผลิตภัณฑ์ความปลอดภัย Juntei วิเคราะห์แหล่งข้อมูลเหล่านี้
@@ -29,6 +29,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | ผู้ใช้เข้าชมเว็บไซต์ใดบ้าง และดาวน์โหลดอะไร | [เว็บเบราว์เซอร์](browser.md), [Internet Explorer และ Edge รุ่นเก่า](webcache.md) | บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal, Defender, SRUM |
 | ไฟร์วอลล์อนุญาตหรือบล็อกการเชื่อมต่อใดบ้าง จากที่อยู่ใด และไปยังพอร์ตใด | [บันทึกของไฟร์วอลล์ Windows](firewall.md) | เหตุการณ์ Security 5156 และ 5157, [SRUM](srum.md), [เครือข่าย](networks.md), บันทึกของพร็อกซี DNS และคอมพิวเตอร์ระยะไกล |
 | `certutil` หรือ Windows ดาวน์โหลดอะไรผ่าน URL และไฟล์ยังอยู่ในแคชหรือไม่ | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), เหตุการณ์การสร้างโปรเซส, บันทึกของพร็อกซีและ DNS, `$MFT` และ USN Journal |
+| โปรแกรมเข้าคิวอะไรไว้ให้ BITS ดาวน์โหลดหรืออัปโหลด และอะไรจะทำงานเมื่องานสิ้นสุด | [งาน BITS](bits.md) | event log ของ BITS-Client, เหตุการณ์การสร้างโปรเซส, [Prefetch](prefetch.md), `$MFT` และ USN Journal, บันทึกของพร็อกซี |
 | ผู้ใช้รับส่งอีเมลกับใคร และมีอะไรแนบมาบ้าง | [Outlook](outlook.md) | บันทึกของเมลเซิร์ฟเวอร์และเกตเวย์, `$MFT` และ USN Journal, Defender, LNK และ Jump Lists |
 | คำขอเว็บใดถึง IIS และคำขอใดถูก HTTP.sys ปฏิเสธ | [ล็อก IIS W3C และ HTTPERR](../commands/execution.md#parse-file-iis) | ล็อกเว็บแอปพลิเคชันและเหตุการณ์สร้างโปรเซส |
 | คำขอใดถึงเซิร์ฟเวอร์ Apache, Nginx หรือ Tomcat และมีคำขอใดที่ดูเหมือนการโจมตีหรือไม่ | [บันทึกการเข้าถึงเว็บ](web-access-logs.md) | ล็อกเว็บแอปพลิเคชัน, ไฟล์ในเว็บรูท (`$MFT` และ USN Journal), เหตุการณ์สร้างโปรเซส |
@@ -43,6 +44,7 @@ Windows เก็บรักษาร่องรอยที่ซ้อนท
 | Defender สแกนโปรแกรมใดบ้าง และรายงานบรรทัดคำสั่งและไฟล์ใดบ้าง | [บันทึกการป้องกันของ Defender](defender-logs.md) | [ประวัติการตรวจจับของ Defender](defender-history.md), [Prefetch](prefetch.md), Event log |
 | Defender ลบอะไรออกไปบ้าง | [ข้อมูลที่ Defender กักกัน](defender-quarantine.md) | Event log, `$MFT`, USN Journal |
 | มีการเพิ่มหรือเปลี่ยนแปลงบัญชีภายในเครื่องหรือไม่ | [SAM](sam.md) | Security event log และประวัติ transaction ของรีจิสทรี |
+| ใครได้รับใบรับรองจาก CA และในนามของตัวตนใด ใบรับรองนั้นใช้เข้าสู่ระบบในฐานะบุคคลอื่นได้หรือไม่ | [ฐานข้อมูลผู้ออกใบรับรองของ AD CS](certlog.md) | Security event log ของ domain controller (เหตุการณ์ 4768 ที่มีฟิลด์ใบรับรอง), เหตุการณ์การตรวจสอบ (audit) ของ CA, [UAL](ual.md) |
 
 ## อ่านคำเตือนก่อนอ่านฟิลด์ { #read-warnings-before-fields }
 

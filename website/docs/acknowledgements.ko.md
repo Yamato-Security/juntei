@@ -79,6 +79,11 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 - Fox-IT의 **dissect.database**는 `ntds.dit`에 있는 Active Directory 계정의 독립적인 판독 결과를 제공했으며, Fortra의
   **impacket** ESE 리더는 `link_table`의 두 번째 판독 결과를 제공했습니다. dissect.database의 테스트는 GOAD 랩의
   도메인 컨트롤러와 AD LDS 데이터베이스를 제공했습니다.
+- Fox-IT **dissect.database**의 `certlog` 도구와 그 테스트에 포함된 William Billaud의 공개 CA 데이터베이스,
+  Microsoft의 [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), **Velociraptor**와
+  **artemis**의 CA 데이터베이스 리더는 AD CS 인증 기관 데이터베이스의 참고 자료가 되었으며, dissect.database와
+  Python의 **cryptography** 패키지는 독립적인 판독 결과를 제공했습니다. SpecterOps의 *Certified Pre-Owned*
+  연구는 ID 메모가 찾아내는 인증서 템플릿 악용을 설명했습니다.
 - AbdulRhman Alfaifi의 **CryptnetURLCacheParser**와 `wincrypt.h`의 URL 캐시 구조체에 관한 Microsoft 문서는
   CryptnetUrlCache의 참고 자료가 되었습니다.
 - AboutDFIR에 실린 Andrew Rathbun의 분석 글과 그의 **PCAParser**, **Sygnia**의 연구, **Plaso**의 PCA 파서는
@@ -104,6 +109,9 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   포함한 Synacktiv의 글 *Legitimate RATs*, Fox-IT의 **dissect.target** 원격 액세스 플러그인은 AnyDesk,
   TeamViewer, Splashtop, RustDesk 로그의 참고 자료가 되었습니다. 랜섬웨어 공격에 악용된 정상 도구에 관한
   JPCERT/CC와 Trend Micro의 JSAC 2023 분석은 일본어 환경의 컴퓨터에 남은 Atera 명령 로그를 보여 주었습니다.
+- Mandiant의 **BitsParser**(Apache-2.0)와 ANSSI의 **bits_parser**(MIT)는 BITS 대기열의 작업 레코드와 파일 레코드의
+  참고 자료가 되었습니다. BitsParser는 `qmgr.db`의 독립적인 판독 결과도 되었으며, Fox-IT의 **dissect.esedb**는
+  비교를 위해 작성한 두 번째 디코딩에서 행을 읽었습니다.
 - ANSSI의 **bmc-tools**와 이 형식에 관한 CERT-FR 공지, BSI의 **RdpCacheStitcher**, **Velociraptor**의
   RDPCache 아티팩트, **dissect.target**의 RDP 캐시 플러그인은 RDP 비트맵 캐시의 참고 자료가 되었으며,
   **FreeRDP**의 영구 비트맵 캐시와 인터리브 RLE 디코더도 참고했습니다.

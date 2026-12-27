@@ -39,6 +39,7 @@ use serde_json::{Value, json};
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
+pub(crate) mod certsvc;
 mod ntds;
 pub(crate) use ntds::{
     Registration, Sysvol, external_database, is_volume, registered_sysvol, registration,
@@ -352,11 +353,11 @@ struct Placement {
 /// Probe the headers before reading entire streams. A valid checkpoint by itself is
 /// insufficient: LogSet::for_database can otherwise return the unrelated logs next to it.
 fn registered_stream<'a>(
-    folders: &'a ntds::Folders,
+    folders: &'a [PathBuf],
     header: &ese::Header,
 ) -> io::Result<Option<(&'a Path, String)>> {
     let mut selected: Option<(&Path, String)> = None;
-    for dir in &folders.logs {
+    for dir in folders {
         for file in std::fs::read_dir(dir)? {
             let file = file?;
             let name = file.file_name();
@@ -379,7 +380,7 @@ fn registered_stream<'a>(
             if let Some((other, other_base)) = &selected {
                 if *other != dir || !other_base.eq_ignore_ascii_case(base) {
                     return Err(io::Error::other(
-                        "multiple matching NTDS log streams in the registered locations; select one with -l",
+                        "multiple matching ESE log streams in the registered locations",
                     ));
                 }
             } else {
@@ -409,7 +410,7 @@ fn registered_checkpoint(
             {
                 if found.is_some() {
                     return Err(io::Error::other(
-                        "multiple matching NTDS checkpoints in the registered working directories",
+                        "multiple matching ESE checkpoints in the registered working directories",
                     ));
                 }
                 found = Some((
@@ -428,18 +429,27 @@ fn log_set(
     path: &Path,
     explicit: Option<&Path>,
     header: &ese::Header,
+    ca: Option<&certsvc::Streams>,
 ) -> io::Result<(Option<LogSet<'static>>, Placement)> {
     let folder = directory_of(path);
     let search = explicit.unwrap_or(&folder);
-    let registered = explicit.is_none().then(|| ntds::folders(path)).flatten();
+    let ntds = (explicit.is_none() && ca.is_none())
+        .then(|| ntds::folders(path))
+        .flatten();
+    let registered = ntds
+        .as_ref()
+        .map(|d| (&d.logs, &d.working))
+        .or_else(|| ca.map(|c| (&c.logs, &c.working)));
     let mut placement = Placement::default();
-    let mut set = if let Some(found) = &registered
-        && let Some((dir, base)) = registered_stream(found, header)?
+    let mut set = if let Some((logs, _)) = registered
+        && let Some((dir, base)) = registered_stream(logs, header)?
     {
         let stream = LogSet::from_directory(dir, &base)?;
         if !same_folder(dir, &folder) {
             placement.logs = Some(dir.to_path_buf());
-            placement.named_by = Some(found.named_by());
+            placement.named_by = ntds.as_ref().map(ntds::Folders::named_by).or_else(|| {
+                ca.map(|c| format!("DBLogDirectory (CertSvc in {})", report_path(&c.hive)))
+            });
         }
         Some(stream)
     } else {
@@ -467,8 +477,8 @@ fn log_set(
 
     if let Some(stream) = set.as_mut().filter(|s| !s.is_empty()) {
         placement.checkpoint = placement.logs.clone();
-        if let Some(found) = &registered
-            && let Some((dir, name, bytes)) = registered_checkpoint(&found.working, header)?
+        if let Some((_, working)) = registered
+            && let Some((dir, name, bytes)) = registered_checkpoint(working, header)?
         {
             stream.set_checkpoint(name, bytes);
             placement.checkpoint = Some(dir);
@@ -496,6 +506,29 @@ pub fn open_with_logs_in<'a>(
     explicit: Option<&Path>,
     replay: bool,
 ) -> Result<Opened<'a>, ese::Error> {
+    open_registered(data, path, explicit, replay, None)
+}
+
+/// Read a CA database with its collected CertSvc log and checkpoint locations.
+pub(crate) fn open_certlog<'a>(
+    data: &'a [u8],
+    path: &Path,
+    replay: bool,
+    ca: Option<&certsvc::Streams>,
+) -> Result<Opened<'a>, ese::Error> {
+    // An unregistered CA uses adjacent logs only, even if someone named the
+    // database ntds.dit. Do not let it trigger Active Directory hive discovery.
+    let local = ca.is_none().then(|| directory_of(path));
+    open_registered(data, path, local.as_deref(), replay, ca)
+}
+
+fn open_registered<'a>(
+    data: &'a [u8],
+    path: &Path,
+    explicit: Option<&Path>,
+    replay: bool,
+    ca: Option<&certsvc::Streams>,
+) -> Result<Opened<'a>, ese::Error> {
     let db = Database::open(data)?;
     if db.header.state != DatabaseState::DirtyShutdown {
         return Ok(Opened {
@@ -511,7 +544,7 @@ pub fn open_with_logs_in<'a>(
             logs_named_by: None,
         });
     }
-    let (set, placement) = match log_set(path, explicit, &db.header) {
+    let (set, placement) = match log_set(path, explicit, &db.header, ca) {
         Ok((Some(set), placement)) => (set, placement),
         Ok((None, _)) => {
             return Ok(Opened {
@@ -582,7 +615,7 @@ fn shown_in(dir: Option<&Path>, folder: &Path, name: &str) -> String {
 }
 
 /// The folder a database is in (`.` for a bare file name).
-fn directory_of(path: &Path) -> PathBuf {
+pub(crate) fn directory_of(path: &Path) -> PathBuf {
     path.parent()
         .filter(|parent| !parent.as_os_str().is_empty())
         .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
@@ -611,10 +644,11 @@ pub fn is_ntds_log_head(name: &str, head: &[u8]) -> bool {
 }
 
 /// Whether a file name is one of the ESE databases Juntei's parsers read: `SRUDB.dat`, the UAL
-/// `.mdb` files, `WebCacheV01.dat`, `Windows.edb` and `ntds.dit`. Disk-image staging copies the log streams
-/// beside them.
+/// `.mdb` files, `WebCacheV01.dat`, `Windows.edb`, `ntds.dit` and BITS's `qmgr.db`. Disk-image
+/// staging copies the log streams beside them.
 pub fn is_database_name(name: &str) -> bool {
     crate::srum::is_database_name(name)
+        || crate::bits::is_database_name(name)
         || crate::ual::is_database_name(name)
         || crate::webcache::is_database_name(name)
         || name.eq_ignore_ascii_case("Windows.edb")
@@ -738,6 +772,7 @@ mod tests {
             "WebCacheV01.dat",
             "windows.edb",
             "NTDS.dit",
+            "qmgr.db",
         ] {
             assert!(is_database_name(name), "{name}");
         }

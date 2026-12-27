@@ -16,6 +16,44 @@ Security Ronin के
 [output documentation](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 हर executable, device, finding और summary field को परिभाषित करता है।
 
+## BITS जॉब्स { #bits-jobs }
+
+`parse-ese bits` `qmgr.db` को
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) के ESE reader से पढ़ता है और job तथा
+file records को स्वयं decode करता है; Microsoft इन्हें document नहीं करता। कोई सार्वजनिक queue उपलब्ध नहीं
+थी, इसलिए tests एक वास्तविक Windows 11 queue (build 26300) का उपयोग करते हैं, जिसमें इसी उद्देश्य से एक lab
+computer पर बनाए गए 16 jobs हैं, sanitize किए हुए। उन jobs के लिए 568 values ठीक वैसी ही निकलीं जैसा Windows ने
+BITS द्वारा copy की गई queue load करने के तुरंत बाद रिपोर्ट किया (`Get-BitsTransfer -AllUsers` और
+`bitsadmin /info /verbose`): नाम, descriptions, types, states, priorities, owners उनके integrity levels के साथ,
+notification command lines और flags, job के तीनों times, proxies, ACL flags, errors, retry settings, transfer
+policies, HTTP methods, reply files, और हर file का URL, local path, size और transfer हुए bytes। Fox-IT के
+`dissect.esedb` से rows पढ़ने वाली एक स्वतंत्र Python decoding ने वही 58 records सभी 2,552 values के साथ दिए,
+carved records सहित। Mandiant के [BitsParser](https://github.com/fireeye/BitsParser) ने, जहाँ तक उसका layout
+पहुँचता है, वही नाम, descriptions, states, priorities, owners, notification commands, creation times, paths,
+URLs और sizes पढ़े; वह upload jobs या upload files नहीं पढ़ता, न ही error वाले job के times, और उसका
+`ModifiedTime` job में संग्रहीत एक अलग time है, वह modification time नहीं जो Windows रिपोर्ट करता है।
+
+Windows के अपने ESE से बनाई गई एक dirty queue (committed changes, एक removal और एक open transaction) उसके log
+को replay करके वैसे ही पढ़ी जाती है जैसे Windows का `esentutl /r` उसे recover करता है: वही 15 jobs और 18 files।
+एक वास्तविक dirty copy, जो प्रकाशित नहीं की गई क्योंकि उसका log sanitize नहीं किया जा सका, ने वही rows दीं जो
+Windows की recovery ने उससे दीं। ANSSI का [bits_parser](https://github.com/ANSSI-FR/bits_parser) Windows Vista से
+8.1 तक की `qmgr0.dat` और `qmgr1.dat` queues पढ़ता है, जिन्हें Juntei अभी नहीं पढ़ता: उनका कोई सार्वजनिक sample
+उपलब्ध नहीं था जिससे किसी reader को उसी मानक तक validate किया जा सके।
+
+## AD CS प्रमाणन प्राधिकरण डेटाबेस { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` CA database को
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) के ESE reader से पढ़ता है, और certificates को
+उनके DER encoding के अपने reader से decode करता है। इसकी तुलना एक स्वतंत्र reading से की गई: rows के लिए
+`dissect.database` का ESE reader, certificates और Microsoft extensions के लिए Python का `cryptography` package
+और `pyasn1`, और names, codes और identity notes के लिए documented नियम। dissect.database के tests से लिए गए
+Windows Server 2019 CA के सार्वजनिक database पर, उसके 11 requests के सभी 528 fields मेल खाए। Windows 11 के
+अपने ESE से उसी layout में लिखा गया एक synthetic database उसके transaction logs के साथ dirty छोड़ा गया: Juntei
+के मेमोरी में किए गए replay ने वही 16 records दिए जो `esentutl /r` से recover की गई उसकी copy में थे, और सभी
+768 fields उस copy की स्वतंत्र reading से मेल खाए (dissect.database को `dissect.util` के decoder की मदद से
+Windows 11 के ESE का LZ4 compression पढ़ना सिखाया गया)। CA द्वारा stored serial numbers, hashes और validity
+दोनों databases में certificates से मेल खाए।
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` files को स्वयं पढ़ता है, उन structures के अनुसार जिन्हें Microsoft ने

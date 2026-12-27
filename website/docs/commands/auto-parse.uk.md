@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## Парсери, які вона запускає { #parsers-it-runs }
 
-[**269 окремі артефакти у 62 групах**](../overview/supported-evidence.md#individual-artifacts)
+[**272 окремі артефакти у 64 групах**](../overview/supported-evidence.md#individual-artifacts)
 
 Збій одного парсера не зупиняє інші. `auto-parse` запускає ці завдання для кожного виявленого
 комп'ютера. Завдання використовують ті самі згруповані за джерелом команди, що й ручний аналіз, як-от
@@ -179,12 +179,17 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - завантажувальні сектори `$Boot` і дескриптори безпеки `$Secure:$SDS`
 - SRUM
 - журналювання доступу користувачів (UAL)
+- [база даних центру сертифікації AD CS](../artifacts/certlog.md): кожен запит на сертифікат до ЦС разом
+  із виданим сертифікатом і примітками, якщо запит вказує іншу ідентичність, ніж запитувач
+- [Списки відкликаних сертифікатів](../artifacts/certlog.md#crls)
 - аналіз групової політики з `ntds.dit` контролера домену разом із SYSVOL і кожним зібраним комп'ютером
 - облікові записи Active Directory з `ntds.dit` контролера домену: користувачі, комп'ютери, групи, керовані
   облікові записи служб і облікові записи довіри з їхніми прапорцями, делегуванням, часовими позначками та членством у групах
 - часова шкала Windows (`ActivitiesCache.db`): дії, очікувані вивантаження та відновлені видалені рядки
 - історія, завантаження, файли cookie та історія форм веб-браузерів (браузери на основі Chromium і Firefox)
 - WebCache Internet Explorer і застарілого Edge: історія, завантаження, файли cookie та записи кешу
+- завдання BITS (`qmgr.db`): кожне завантаження й вивантаження в черзі з URL, локальним шляхом, власником,
+  станом, помилками та командним рядком сповіщення, а також давніші записи, вирізані з бази даних
 - індекс Windows Search: кожен проіндексований файл, папка, лист електронної пошти та веб-сторінка з метаданими та витягом тексту,
   із `Windows.edb` і з баз даних SQLite у Windows 11 22H2 і новіших, в одній таблиці
 - файли Outlook PST, OST, MSG і OFT: папки, елементи, одержувачі, вкладення, контакти, елементи календаря та завдання
@@ -253,6 +258,9 @@ CSV зберігає окремі таблиці, оскільки кожен а
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -328,6 +336,8 @@ CSV зберігає окремі таблиці, оскільки кожен а
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
@@ -431,7 +441,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 
 | Категорія | Артефакти |
 |---|---|
-| `Accounts` | Локальні облікові записи SAM, імена та час секретів LSA |
+| `Accounts` | Локальні облікові записи SAM, імена та час секретів LSA, запити на сертифікати AD CS |
 | `Applications` | Історія програм (сліди сторонніх інструментів) |
 | `Applications` | Встановлені програми |
 | `BrowserActivity` | Історія, завантаження, файли cookie та історія форм веб-браузерів разом із відновленими видаленими записами; WebCache Internet Explorer і застарілого Edge |
@@ -440,7 +450,7 @@ CSV зберігає окремі таблиці, оскільки кожен а
 | `FileAndFolderOpening` | Jump Lists, ярлики LNK, Microsoft Office, списки MRU, діалоги відкриття та збереження файлів, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, кошик, ShimCache, індекс Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, журнал USN |
-| `NetworkActivity` | Кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); журнали брандмауера Windows (дозволені підключення та відкинуті пакети); запити IIS і, з `--sigma`, сповіщення Sigma для них; мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM; журнали доступу Apache, Nginx і Tomcat з їхніми сповіщеннями Sigma |
+| `NetworkActivity` | Завдання BITS (завантаження й вивантаження в черзі); кеш URL-адрес CryptoAPI (завантаження `certutil -urlcache`, CRL і відповіді OCSP); журнали брандмауера Windows (дозволені підключення та відкинуті пакети); запити IIS і, з `--sigma`, сповіщення Sigma для них; мережеві профілі, інтерфейси, спільні ресурси, проксі портів і маршрути; підключення, трафік і push-сповіщення SRUM; журнали доступу Apache, Nginx і Tomcat з їхніми сповіщеннями Sigma |
 | `LateralMovement` | Вихідні підключення користувачів через віддалений робочий стіл, PuTTY і WinSCP, підключені диски та спільні ресурси; журнали AnyDesk, TeamViewer, Splashtop, RustDesk, Atera і ScreenConnect; кеші растрових зображень RDP (плитки віддалених екранів); журналювання доступу користувачів (клієнти ролей сервера); групова політика з `ntds.dit` і SYSVOL контролера домену; облікові записи, комп'ютери та групи Active Directory з `ntds.dit` |
 | `Persistence` | Результати Persistence Hunter, конфігурація завантаження (BCD), автозапуск через реєстр, служби, TaskCache, файли запланованих завдань (`Windows\System32\Tasks` і `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Сумісність програм, BAM і DAM, FeatureUsage і закріплені елементи, MuiCache, Prefetch, хронологія Prefetch, активність програм/CPU у SRUM, UserAssist, часова шкала Windows (`ActivitiesCache.db`) |
@@ -464,6 +474,7 @@ Amcache і Jump Lists мають по одному спільному журна
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,

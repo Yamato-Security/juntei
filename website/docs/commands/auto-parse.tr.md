@@ -165,7 +165,7 @@ sonuçlarında bulunur.
 
 ## Çalıştırdığı ayrıştırıcılar { #parsers-it-runs }
 
-[**62 ailede 269 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**64 ailede 272 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Bir ayrıştırıcının başarısız olması diğerlerini durdurmaz. `auto-parse`, keşfedilen her bilgisayar
 için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`
@@ -182,12 +182,17 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - `$Boot` önyükleme sektörleri ve `$Secure:$SDS` güvenlik tanımlayıcıları
 - SRUM
 - Kullanıcı Erişim Günlüğü (UAL)
+- [AD CS Sertifika Yetkilisi Veritabanı](../artifacts/certlog.md): bir CA'nın aldığı her sertifika isteği;
+  verilen sertifikası ve istek, istek sahibinden başka bir kimlik belirttiğinde notlarla birlikte
+- [Sertifika iptal listeleri](../artifacts/certlog.md#crls)
 - Bir etki alanı denetleyicisinin `ntds.dit` veritabanının SYSVOL ve toplanan her bilgisayarla birlikte Grup İlkesi analizi
 - Bir etki alanı denetleyicisinin `ntds.dit` veritabanındaki Active Directory hesapları: bayrakları, yetki devri
   ayarları, zamanları ve grup üyelikleriyle birlikte kullanıcılar, bilgisayarlar, gruplar, yönetilen hizmet hesapları ve güven hesapları
 - Windows Zaman Çizelgesi (`ActivitiesCache.db`): etkinlikler, bekleyen yüklemeler ve kurtarılan silinmiş satırlar
 - Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi (Chromium ve Firefox tabanlı tarayıcılar)
 - Internet Explorer'ın ve eski Edge'in WebCache verileri: geçmiş, indirmeler, çerezler ve önbellek girdileri
+- BITS işleri (`qmgr.db`): kuyruktaki her indirme ve karşıya yükleme; URL'si, yerel yolu, sahibi, durumu,
+  hataları ve bildirim komut satırıyla birlikte; ayrıca veritabanından oyma (carving) ile kurtarılan önceki kayıtlar
 - Windows Search dizini: dizine eklenen her dosya, klasör, e-posta ve web sayfası; meta verileri ve metin alıntısıyla birlikte;
   `Windows.edb` dosyasından ve Windows 11 22H2 ve sonrasının SQLite veritabanlarından, tek bir tabloda
 - Outlook PST, OST, MSG ve OFT dosyaları: klasörler, öğeler, alıcılar, ekler, kişiler, takvim öğeleri ve görevler
@@ -259,6 +264,9 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -334,6 +342,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── UsnJournal.csv
 │   │   └── UsnJournal-logs.txt
 │   ├── NetworkActivity/
+│   │   ├── BitsJobs.csv
+│   │   ├── BitsJobs-logs.txt
 │   │   ├── CryptnetUrlCache.csv
 │   │   ├── CryptnetUrlCache-logs.txt
 │   │   ├── FirewallLogs.csv
@@ -437,7 +447,7 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 
 | Kategori | Artefaktlar |
 |---|---|
-| `Accounts` | SAM yerel hesapları, LSA sırlarının adları ve zamanları |
+| `Accounts` | SAM yerel hesapları, LSA sırlarının adları ve zamanları, AD CS sertifika istekleri |
 | `Applications` | Uygulama geçmişi (üçüncü taraf araçların izleri) |
 | `Applications` | Yüklü programlar |
 | `BrowserActivity` | Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi; kurtarılan silinmiş girdilerle birlikte; Internet Explorer'ın ve eski Edge'in WebCache verileri |
@@ -446,7 +456,7 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 | `FileAndFolderOpening` | Jump Lists, LNK kısayolları, Microsoft Office, MRU listeleri, Aç ve Farklı Kaydet iletişim kutuları, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Geri Dönüşüm Kutusu, ShimCache, Windows Search dizini |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
-| `NetworkActivity` | CryptoAPI'nin URL önbelleği (`certutil -urlcache` indirmeleri, CRL'ler ve OCSP yanıtları); Windows Güvenlik Duvarı günlükleri (izin verilen bağlantılar ve bırakılan paketler); IIS istekleri ve `--sigma` ile bunların Sigma uyarıları; ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar; SRUM bağlantıları, trafik ve anında iletme bildirimleri; Apache, Nginx ve Tomcat erişim günlükleri ve bunların Sigma uyarıları |
+| `NetworkActivity` | BITS işleri (kuyruğa alınmış indirmeler ve karşıya yüklemeler); CryptoAPI'nin URL önbelleği (`certutil -urlcache` indirmeleri, CRL'ler ve OCSP yanıtları); Windows Güvenlik Duvarı günlükleri (izin verilen bağlantılar ve bırakılan paketler); IIS istekleri ve `--sigma` ile bunların Sigma uyarıları; ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar; SRUM bağlantıları, trafik ve anında iletme bildirimleri; Apache, Nginx ve Tomcat erişim günlükleri ve bunların Sigma uyarıları |
 | `LateralMovement` | Kullanıcıların giden Uzak Masaüstü, PuTTY ve WinSCP bağlantıları, eşlenmiş sürücüler ve paylaşımlar; AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ve ScreenConnect günlükleri; RDP bitmap önbellekleri (uzak ekranların karoları); Kullanıcı Erişim Günlüğü (bir sunucunun rollerinin istemcileri); bir etki alanı denetleyicisinin `ntds.dit` veritabanından ve SYSVOL'dan Grup İlkesi; `ntds.dit` veritabanından Active Directory hesapları, bilgisayarları ve grupları |
 | `Persistence` | Persistence Hunter bulguları, önyükleme yapılandırması (BCD), kayıt defteri otomatik başlatmaları, hizmetler, TaskCache, zamanlanmış görev dosyaları (`Windows\System32\Tasks` ve `Windows\Tasks\*.job`) |
 | `ProcessExecution` | Uygulama uyumluluğu, BAM ve DAM, FeatureUsage ve sabitlenmiş öğeler, MuiCache, Prefetch, Prefetch zaman çizelgesi, SRUM uygulama/CPU etkinliği, UserAssist, Windows Zaman Çizelgesi (`ActivitiesCache.db`) |
@@ -471,6 +481,7 @@ Varsayılan CSV dosya adları şunlardır: `Registry-SAM.csv`, `LNK.csv`, `Recyc
 `I30.csv`, `MFT.csv`, `UsnJournal.csv`, `Boot.csv`, `SecureSDS.csv`, `Registry-Networks.csv`, `Registry-Persistence.csv`, `Registry-Services.csv`, `Registry-TaskCache.csv`, `Registry-BCD.csv`,
 `PersistenceHunter.csv`,
 `PCA.csv`,
+`BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,

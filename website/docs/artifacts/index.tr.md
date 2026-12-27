@@ -1,6 +1,6 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
-[**62 ailede 269 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**64 ailede 272 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu
@@ -29,6 +29,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Bir kullanıcı hangi web sitelerini ziyaret etti ve neler indirdi? | [Web Tarayıcıları](browser.md), [Internet Explorer ve Eski Edge](webcache.md) | Proxy ve DNS günlükleri, `$MFT` ve USN Günlüğü, Defender, SRUM |
 | Güvenlik duvarı hangi bağlantılara izin verdi, hangilerini engelledi; bunlar hangi adreslerden geldi ve hangi bağlantı noktalarına gitti? | [Windows Güvenlik Duvarı Günlükleri](firewall.md) | Security 5156 ve 5157 olayları, [SRUM](srum.md), [Ağlar](networks.md), proxy, DNS ve uzak bilgisayarların günlükleri |
 | `certutil` veya Windows URL üzerinden neler indirdi ve dosya hâlâ önbellekte mi? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md), işlem oluşturma olayları, proxy ve DNS günlükleri, `$MFT` ve USN Günlüğü |
+| Bir program BITS ile indirme veya karşıya yükleme için neyi kuyruğa aldı ve iş bittiğinde ne çalışacak? | [BITS İşleri](bits.md) | BITS-Client olay günlüğü, işlem oluşturma olayları, [Prefetch](prefetch.md), `$MFT` ve USN Günlüğü, proxy günlükleri |
 | Bir kullanıcı kimlerle e-posta alışverişinde bulundu ve iletilere neler eklenmişti? | [Outlook](outlook.md) | Posta sunucusu ve ağ geçidi günlükleri, `$MFT` ve USN Günlüğü, Defender, LNK ve Jump Lists |
 | Hangi web istekleri IIS’e ulaştı, hangilerini HTTP.sys reddetti? | [IIS W3C ve HTTPERR günlükleri](../commands/execution.md#parse-file-iis) | Web uygulaması günlükleri ve işlem oluşturma olayları |
 | Hangi istekler bir Apache, Nginx veya Tomcat sunucusuna ulaştı ve bunlardan herhangi biri saldırıya benziyor muydu? | [Web Erişim Günlükleri](web-access-logs.md) | Web uygulaması günlükleri, web kök dizinindeki dosyalar (`$MFT` ve USN Günlüğü), işlem oluşturma olayları |
@@ -43,6 +44,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Defender hangi programları taradı ve hangi komut satırlarını ve dosyaları raporladı? | [Defender Koruma Günlükleri](defender-logs.md) | [Defender Tespit Geçmişi](defender-history.md), [Prefetch](prefetch.md), olay günlükleri |
 | Defender neyi kaldırdı? | [Defender Karantinası](defender-quarantine.md) | Olay günlükleri, `$MFT`, USN Journal |
 | Yerel hesaplar eklendi veya değiştirildi mi? | [SAM](sam.md) | Security olay günlükleri ve kayıt defteri işlem geçmişi |
+| CA'dan kim sertifika aldı ve hangi kimlik için? Sertifikayla başka biri olarak oturum açılabilir mi? | [AD CS Sertifika Yetkilisi Veritabanı](certlog.md) | Etki alanı denetleyicilerinin Security olay günlükleri (sertifika alanlarını içeren 4768 olayı), CA denetim olayları, [UAL](ual.md) |
 
 ## Alanlardan önce uyarıları okuyun { #read-warnings-before-fields }
 

@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**62 分類、計 269 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**64 分類、計 272 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイスの履歴、リソース使用量の記録、セキュリティ製品に、互いに重なり合う痕跡を残します。Juntei はこれらのソースを解析しますが、それぞれのソースが何を意味するかは調査者が解釈する必要があります。
 
@@ -27,6 +27,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | ユーザーはどの Web サイトを閲覧し、何をダウンロードしましたか? | [Web ブラウザ](browser.md)、[Internet Explorer と従来の Edge](webcache.md) | プロキシと DNS のログ、`$MFT` と USN ジャーナル、Defender、SRUM |
 | ファイアウォールは、どのアドレスからどのポートへの接続を許可またはブロックしましたか? | [Windows ファイアウォールのログ](firewall.md) | Security 5156 と 5157 のイベント、[SRUM](srum.md)、[ネットワーク](networks.md)、プロキシと DNS のログ、リモート コンピューターのログ |
 | `certutil` や Windows は URL から何をダウンロードしましたか。そのファイルはまだキャッシュに残っていますか? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)、プロセス作成イベント、プロキシと DNS のログ、`$MFT` と USN ジャーナル |
+| プログラムが BITS でダウンロードまたはアップロードのキューに入れたものは何ですか。ジョブが終了すると何が実行されますか? | [BITS ジョブ](bits.md) | BITS-Client のイベント ログ、プロセス作成イベント、[Prefetch](prefetch.md)、`$MFT` と USN ジャーナル、プロキシのログ |
 | ユーザーは誰と電子メールをやり取りし、何が添付されていましたか? | [Outlook](outlook.md) | メール サーバーとゲートウェイのログ、`$MFT` と USN ジャーナル、Defender、LNK と Jump Lists |
 | IIS に届いた Web リクエストと、HTTP.sys に拒否された Web リクエストはどれですか? | [IIS W3C ログと HTTPERR ログ](../commands/execution.md#parse-file-iis) | Web アプリケーションのログとプロセス作成イベント |
 | Apache、Nginx、Tomcat のサーバーにどのリクエストが届きましたか。攻撃のように見えるものはありましたか? | [Web アクセスログ](web-access-logs.md) | Web アプリケーションのログ、Web ルートにあるファイル (`$MFT` と USN ジャーナル)、プロセス作成イベント |
@@ -41,6 +42,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | Defender はどのプログラムをスキャンし、どのコマンドラインとファイルを報告しましたか? | [Defender の保護ログ](defender-logs.md) | [Defender の検出履歴](defender-history.md)、[Prefetch](prefetch.md)、イベント ログ |
 | Defender は何を削除しましたか? | [Defender 隔離](defender-quarantine.md) | イベント ログ、`$MFT`、USN ジャーナル |
 | ローカルアカウントは追加または変更されましたか? | [SAM](sam.md) | セキュリティ イベント ログとレジストリ トランザクション履歴 |
+| CA から証明書を取得したのは誰で、どの ID の証明書ですか? その証明書で別のユーザーとしてログオンできますか? | [AD CS 証明機関データベース](certlog.md) | ドメイン コントローラーのセキュリティ イベント ログ (証明書のフィールドを含むイベント 4768)、CA の監査イベント、[UAL](ual.md) |
 
 ## フィールドより先に注意点を読む { #read-warnings-before-fields }
 

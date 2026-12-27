@@ -83,6 +83,11 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 - **dissect.database** dari Fox-IT menjadi pembacaan independen atas akun Active Directory di
   `ntds.dit`, dengan pembaca ESE **impacket** milik Fortra sebagai pembacaan kedua atas `link_table`.
   Pengujian dissect.database menyediakan database domain controller lab GOAD dan AD LDS.
+- Alat `certlog` **dissect.database** dari Fox-IT dan database CA publik karya William Billaud dalam pengujiannya,
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) dari Microsoft, serta pembaca database CA
+  milik **Velociraptor** dan **artemis** menjadi referensi untuk database otoritas sertifikasi AD CS;
+  dissect.database bersama paket **cryptography** Python menjadi pembacaan independen. Riset *Certified Pre-Owned*
+  dari SpecterOps menjelaskan penyalahgunaan templat sertifikat yang dicari oleh keterangan identitas.
 - **CryptnetURLCacheParser** milik AbdulRhman Alfaifi dan dokumentasi Microsoft tentang struktur cache URL
   `wincrypt.h` menjadi referensi untuk CryptnetUrlCache.
 - Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik
@@ -110,6 +115,10 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   Fox-IT menjadi referensi untuk log AnyDesk, TeamViewer, Splashtop, dan RustDesk. Analisis JPCERT/CC dan
   Trend Micro di JSAC 2023 tentang alat sah yang disalahgunakan dalam serangan ransomware menunjukkan log
   perintah Atera di komputer berbahasa Jepang.
+- **BitsParser** (Apache-2.0) milik Mandiant dan **bits_parser** (MIT) milik ANSSI menjadi referensi untuk
+  record job dan berkas dalam antrean BITS. BitsParser juga menjadi pembacaan independen atas `qmgr.db`, dan
+  **dissect.esedb** dari Fox-IT membaca baris-barisnya untuk dekode kedua yang ditulis khusus untuk
+  perbandingan tersebut.
 - **bmc-tools** milik ANSSI beserta buletin CERT-FR-nya tentang format tersebut, **RdpCacheStitcher**
   milik BSI, artefak RDPCache milik **Velociraptor**, dan plugin RDP cache milik **dissect.target**
   menjadi referensi untuk cache bitmap RDP, bersama persistent bitmap cache dan dekoder interleaved

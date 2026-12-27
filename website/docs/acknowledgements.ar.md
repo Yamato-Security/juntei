@@ -81,6 +81,12 @@
 - كانت **dissect.database** من Fox-IT القراءةَ المستقلة لحسابات Active Directory في `ntds.dit`، مع قارئ ESE
   في **impacket** من Fortra قراءةً ثانية لـ `link_table`. وقدّمت اختبارات dissect.database قاعدة بيانات
   وحدة التحكم بالمجال في مختبر GOAD وقاعدة بيانات AD LDS.
+- كانت أداة `certlog` في **dissect.database** من Fox-IT وقاعدة بيانات المرجع المصدق العامة من William Billaud في
+  اختباراتها، ووثيقة
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) من Microsoft، وقارئا قاعدة بيانات
+  المرجع المصدق في **Velociraptor** و**artemis** مراجعَ لقواعد بيانات المرجع المصدق في AD CS؛ وقدّمت dissect.database
+  مع حزمة **cryptography** في Python القراءةَ المستقلة. ووصفت أبحاث *Certified Pre-Owned* من SpecterOps إساءة استخدام
+  قوالب الشهادات التي تبحث عنها ملاحظات الهوية.
 - كانت أداة **CryptnetURLCacheParser** من AbdulRhman Alfaifi وتوثيق Microsoft لبنى ذاكرة التخزين المؤقت
   لعناوين URL في `wincrypt.h` مراجعَ لـ CryptnetUrlCache.
 - كانت مقالة Andrew Rathbun على AboutDFIR وأداته **PCAParser**، وأبحاث **Sygnia**، ومحللات PCA في
@@ -104,6 +110,9 @@
   من Fox-IT، مراجعَ لسجلات AnyDesk وTeamViewer وSplashtop وRustDesk. وأظهر تحليل JPCERT/CC وTrend Micro
   في JSAC 2023 للأدوات المشروعة التي يُساء استخدامها في هجمات برامج الفدية سجلَّ أوامر Atera على حاسوب
   ياباني.
+- كانت أداة **BitsParser** من Mandiant ‏(ترخيص Apache-2.0) وأداة **bits_parser** من ANSSI ‏(ترخيص MIT) مرجعَين لسجلات
+  المهام والملفات في قوائم انتظار BITS. وكانت BitsParser أيضًا قراءةً مستقلة لـ `qmgr.db`، وقرأت **dissect.esedb** من
+  Fox-IT الصفوف لفك ترميز ثانٍ كُتب من أجل المقارنة.
 - كانت أداة **bmc-tools** من ANSSI ونشرة CERT-FR عن التنسيق، وأداة **RdpCacheStitcher** من BSI، وأثر
   RDPCache في **Velociraptor**، ومكوّن ذاكرة التخزين المؤقت لـ RDP الإضافي في **dissect.target**، مراجعَ لذاكرات
   التخزين المؤقت لصور RDP النقطية، إلى جانب ذاكرة التخزين المؤقت الدائمة للصور النقطية ومفكك ضغط interleaved RLE

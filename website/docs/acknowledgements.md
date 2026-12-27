@@ -96,6 +96,13 @@ embedded in Juntei; consult each project for its license.
 - Fox-IT's **dissect.database** was the independent reading of Active Directory accounts in
   `ntds.dit`, with Fortra's **impacket** ESE reader as a second reading of `link_table`.
   dissect.database's tests supplied the GOAD lab domain controller and AD LDS databases.
+- Fox-IT's **dissect.database** `certlog` tool and William Billaud's public CA database in its
+  tests, Microsoft's
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), and
+  **Velociraptor**'s and **artemis**'s readers of the CA database were references for AD CS
+  certification authority databases; dissect.database with Python's **cryptography** package was
+  the independent reading. SpecterOps' *Certified Pre-Owned* research described the certificate
+  template abuse the identity notes look for.
 - AbdulRhman Alfaifi's **CryptnetURLCacheParser** and Microsoft's documentation of the
   `wincrypt.h` URL cache structures were references for CryptnetUrlCache.
 - Andrew Rathbun's write-up on AboutDFIR and his **PCAParser**, **Sygnia**'s research and
@@ -125,6 +132,9 @@ embedded in Juntei; consult each project for its license.
   **dissect.target** remote access plugins were references for AnyDesk, TeamViewer, Splashtop and
   RustDesk logs. JPCERT/CC and Trend Micro's JSAC 2023 analysis of legitimate tools abused in
   ransomware attacks showed Atera's command log on a Japanese computer.
+- Mandiant's **BitsParser** (Apache-2.0) and ANSSI's **bits_parser** (MIT) were references for the
+  job and file records of BITS queues. BitsParser was also an independent reading of `qmgr.db`,
+  and Fox-IT's **dissect.esedb** read the rows for a second decoding written for the comparison.
 - ANSSI's **bmc-tools** and its CERT-FR bulletin on the format, BSI's **RdpCacheStitcher**,
   **Velociraptor**'s RDPCache artifact and **dissect.target**'s RDP cache plugin were references for
   RDP bitmap caches, with **FreeRDP**'s persistent bitmap cache and interleaved RLE decoder.

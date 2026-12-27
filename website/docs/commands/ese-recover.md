@@ -26,6 +26,8 @@ The logs are beside the database and share a three-character base name:
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -51,7 +53,7 @@ Without the hive, Juntei also looks in the `Windows\Logs` folder next to `Window
 
 ## In the parsers
 
-`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`,
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`,
 `parse-ese webcache` and `parse-ese windows-search` attempt replay by default for dirty
 databases. The console reports what was replayed or why the database was read as collected.
 

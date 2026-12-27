@@ -26,6 +26,8 @@ Log berada di sebelah basis data dan memakai nama dasar yang sama sepanjang tiga
 | `SRUDB.dat` | `C:\Windows\System32\sru\` | `SRU` |
 | `WebCacheV01.dat` | `%LOCALAPPDATA%\Microsoft\Windows\WebCache\` | `V01` |
 | `Windows.edb` | `C:\ProgramData\Microsoft\Search\Data\Applications\Windows\` | `MSS`, `edb` (`*.jtx`, `*.jcp`) |
+| `qmgr.db` | `C:\ProgramData\Microsoft\Network\Downloader\` | `edb` |
+| `<CA name>.edb` | `C:\Windows\System32\CertLog\` | `edb` |
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
@@ -51,7 +53,7 @@ Tanpa hive itu, Juntei juga mencari di folder `Windows\Logs` di samping `Windows
 
 ## Di dalam parser { #in-the-parsers }
 
-`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache`, dan `parse-ese windows-search` secara default
+`parse-ese bits`, `parse-ese certlog`, `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache`, dan `parse-ese windows-search` secara default
 memutar ulang log ketika basis data dirty dan log serta checkpoint-nya ada di sebelahnya. Konsol
 menyebutkan apa yang diputar ulang:
 

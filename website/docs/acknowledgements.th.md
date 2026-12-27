@@ -81,6 +81,12 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
 - **dissect.database** ของ Fox-IT เป็นการอ่านผลอย่างเป็นอิสระสำหรับบัญชี Active Directory ใน `ntds.dit`
   โดยมีตัวอ่าน ESE ของ **impacket** จาก Fortra เป็นการอ่าน `link_table` อีกชุดหนึ่ง
   ชุดทดสอบของ dissect.database ให้ฐานข้อมูลของ domain controller ในแล็บ GOAD และฐานข้อมูล AD LDS
+- เครื่องมือ `certlog` ของ **dissect.database** จาก Fox-IT และฐานข้อมูล CA สาธารณะของ William Billaud ในชุดทดสอบ
+  ของเครื่องมือนั้น
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) ของ Microsoft และตัวอ่านฐานข้อมูล CA
+  ของ **Velociraptor** และ **artemis** เป็นข้อมูลอ้างอิงสำหรับฐานข้อมูลผู้ออกใบรับรองของ AD CS โดยมี dissect.database
+  ร่วมกับแพ็กเกจ **cryptography** ของ Python เป็นการอ่านผลอย่างเป็นอิสระ งานวิจัย *Certified Pre-Owned* ของ SpecterOps
+  อธิบายการใช้แม่แบบใบรับรองในทางที่ผิดซึ่งหมายเหตุเกี่ยวกับตัวตนใช้ตรวจหา
 - **CryptnetURLCacheParser** ของ AbdulRhman Alfaifi และเอกสารของ Microsoft ที่อธิบายโครงสร้างแคช URL
   ใน `wincrypt.h` เป็นข้อมูลอ้างอิงสำหรับ CryptnetUrlCache
 - บทความของ Andrew Rathbun บน AboutDFIR และ **PCAParser** ของเขา งานวิจัยของ **Sygnia** และพาร์เซอร์ PCA
@@ -108,6 +114,9 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   **dissect.target** จาก Fox-IT เป็นข้อมูลอ้างอิงสำหรับล็อกของ AnyDesk, TeamViewer, Splashtop และ RustDesk
   การวิเคราะห์ของ JPCERT/CC และ Trend Micro ในงาน JSAC 2023 เกี่ยวกับเครื่องมือที่ถูกต้องตามกฎหมายซึ่งถูกนำไปใช้
   ในการโจมตีด้วยแรนซัมแวร์ แสดงล็อกคำสั่งของ Atera บนคอมพิวเตอร์ภาษาญี่ปุ่น
+- **BitsParser** ของ Mandiant (Apache-2.0) และ **bits_parser** ของ ANSSI (MIT) เป็นข้อมูลอ้างอิงสำหรับเรคคอร์ดงานและ
+  เรคคอร์ดไฟล์ในคิวของ BITS นอกจากนี้ BitsParser ยังเป็นการอ่าน `qmgr.db` โดยอิสระ และ **dissect.esedb** ของ Fox-IT
+  ใช้อ่านแถวสำหรับการถอดรหัสชุดที่สองซึ่งเขียนขึ้นเพื่อการเปรียบเทียบนี้
 - **bmc-tools** ของ ANSSI และประกาศของ CERT-FR เกี่ยวกับรูปแบบนี้, **RdpCacheStitcher** ของ BSI,
   อาร์ติแฟกต์ RDPCache ของ **Velociraptor** และปลั๊กอินแคช RDP ของ **dissect.target** เป็นข้อมูลอ้างอิง
   สำหรับแคชบิตแมปของ RDP ร่วมกับแคชบิตแมปแบบถาวรและตัวถอดรหัส interleaved RLE ของ **FreeRDP**

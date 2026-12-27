@@ -6,7 +6,9 @@
 - Windows Server speichert die Benutzerzugriffsprotokolle in `Current.mdb`, `{GUID}.mdb` und `SystemIdentity.mdb`.
 - Internet Explorer und der alte Edge speichern Verlauf, Downloads, Cookies und Cache-Einträge in `WebCacheV01.dat`.
 - Windows Search verwendete bis Windows 11 21H2 die Datei `Windows.edb`. Für die SQLite-Indizes ab 22H2 verwenden Sie [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search).
+- Ab Windows 10 speichert der intelligente Hintergrundübertragungsdienst (BITS) seine Auftragswarteschlange in `qmgr.db`.
 - Domänencontroller speichern Active Directory-Konten und -Gruppen in `ntds.dit`.
+- Eine Zertifizierungsstelle der Active Directory-Zertifikatdienste speichert `<CA name>.edb` normalerweise in `Windows\System32\CertLog`.
 
 Bei einer im laufenden Betrieb kopierten Datenbank können die letzten Änderungen noch ausschließlich in den Transaktionsprotokollen stehen. Standardmäßig versucht jeder `parse-ese`-Befehl, diese Protokolle im Arbeitsspeicher wiederzugeben. Ist das nicht möglich, nennt Juntei den Grund und liest die Datenbank im erfassten Zustand. Die Quelldateien bleiben unverändert. Mit `--no-log-replay` überspringen Sie die Wiedergabe, mit [`ese-recover`](ese-recover.md) schreiben Sie eine wiederhergestellte Kopie. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 
@@ -18,6 +20,8 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
+  certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
   ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
@@ -28,6 +32,82 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese bits` { #parse-ese-bits }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese bits <INPUT> [OPTIONS]
+
+Read the Background Intelligent Transfer Service's job queue: each file of each job with the job's
+owner, state, notification command line, proxy, errors and times, and older records carved from it.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for BITS queue databases (qmgr.db)
+  -f, --file <FILE>      File path to one qmgr.db
+      --no-log-replay    Read a dirty qmgr.db as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese bits -f qmgr.db -o bits.csv
+juntei parse-ese bits -d evidence/ -t jsonl \
+  | jq 'select(.NotifyCommandLine != null) | {JobName, OwnerSID, NotifyCommandLine, Record}'
+```
+
+Siehe [BITS-Jobs](../artifacts/bits.md).
+
+## `parse-ese certlog` { #parse-ese-certlog }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese certlog <INPUT> [OPTIONS]
+
+Read an Active Directory Certificate Services CA database (<CA name>.edb in Windows\System32\CertLog):
+one record per certificate request, joined with its issued certificate, request attributes and extensions.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CA databases (.edb files in CertLog folders and other .edb files with the CA tables)
+  -f, --file <FILE>      File path to one CA database (<CA name>.edb), whatever its name
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every certificate request to this file
+      --crl-output <FILE>   Also save certificate revocation lists to a separate file in the same format
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
+```
+
+Siehe [Datenbank der AD CS-Zertifizierungsstelle](../artifacts/certlog.md).
 
 ## `parse-ese ntds` { #parse-ese-ntds }
 

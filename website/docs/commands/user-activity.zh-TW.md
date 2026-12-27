@@ -6,7 +6,9 @@
 - Windows Server 會將使用者存取記錄儲存在 `Current.mdb`、`{GUID}.mdb` 和 `SystemIdentity.mdb`。
 - Internet Explorer 和舊版 Edge 會將瀏覽歷程記錄、下載、Cookie 和快取項目儲存在 `WebCacheV01.dat`。
 - 截至 Windows 11 21H2，Windows Search 一直使用 `Windows.edb`。若要讀取 22H2 以後版本的 SQLite 索引，請使用 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)。
+- 從 Windows 10 起，背景智慧型傳送服務 (BITS) 會將工作佇列儲存在 `qmgr.db`。
 - 網域控制站將 Active Directory 帳戶和群組儲存在 `ntds.dit`。
+- Active Directory 憑證服務的憑證授權單位通常將 `<CA name>.edb` 儲存在 `Windows\System32\CertLog`。
 
 從執行中的系統複製資料庫時，某些最新變更可能只存在於交易記錄中。每個 `parse-ese` 命令預設都會嘗試在記憶體中重播記錄。如果無法重播，Juntei 會說明原因，並直接讀取收集時的資料庫。來源檔案保持不變。使用 `--no-log-replay` 可略過重播，使用 [`ese-recover`](ese-recover.md) 則可寫出復原後的複本。詳見[ESE 交易記錄重播](ese-recover.md)。
 
@@ -18,6 +20,8 @@ Usage:
   juntei parse-ese <COMMAND> [OPTIONS]
 
 Commands:
+  bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
+  certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
   ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
@@ -28,6 +32,82 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese bits` { #parse-ese-bits }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese bits <INPUT> [OPTIONS]
+
+Read the Background Intelligent Transfer Service's job queue: each file of each job with the job's
+owner, state, notification command line, proxy, errors and times, and older records carved from it.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for BITS queue databases (qmgr.db)
+  -f, --file <FILE>      File path to one qmgr.db
+      --no-log-replay    Read a dirty qmgr.db as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every record to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese bits -f qmgr.db -o bits.csv
+juntei parse-ese bits -d evidence/ -t jsonl \
+  | jq 'select(.NotifyCommandLine != null) | {JobName, OwnerSID, NotifyCommandLine, Record}'
+```
+
+請參閱 [BITS 工作](../artifacts/bits.md)。
+
+## `parse-ese certlog` { #parse-ese-certlog }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese certlog <INPUT> [OPTIONS]
+
+Read an Active Directory Certificate Services CA database (<CA name>.edb in Windows\System32\CertLog):
+one record per certificate request, joined with its issued certificate, request attributes and extensions.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CA databases (.edb files in CertLog folders and other .edb files with the CA tables)
+  -f, --file <FILE>      File path to one CA database (<CA name>.edb), whatever its name
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every certificate request to this file
+      --crl-output <FILE>   Also save certificate revocation lists to a separate file in the same format
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
+```
+
+請參閱 [AD CS 憑證授權單位資料庫](../artifacts/certlog.md)。
 
 ## `parse-ese ntds` { #parse-ese-ntds }
 

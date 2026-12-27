@@ -169,6 +169,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer と従来の Edge
         Communication: コミュニケーション
         Network Activity: ネットワークの活動
+        BITS Jobs: BITS ジョブ
         CryptnetUrlCache: CryptnetUrlCache
         Networks: ネットワーク
         Windows Firewall Logs: Windows ファイアウォールのログ
@@ -200,6 +201,7 @@ plugins:
         Accounts: アカウント
         SAM Local Accounts: SAM ローカル アカウント
         LSA Secrets: LSA シークレット
+        AD CS Certification Authority Database: "AD CS 証明機関データベース"
         System Information: システム情報
         Audit Policy: 監査ポリシー
         Group Policy: グループポリシー
@@ -263,6 +265,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer 與舊版 Edge
         Communication: 通訊
         Network Activity: 網路活動
+        BITS Jobs: BITS 工作
         CryptnetUrlCache: CryptnetUrlCache
         Networks: 網路
         Windows Firewall Logs: Windows 防火牆記錄檔
@@ -293,6 +296,7 @@ plugins:
         Accounts: 帳戶
         SAM Local Accounts: SAM 本機帳戶
         LSA Secrets: LSA 機密資訊
+        AD CS Certification Authority Database: "AD CS 憑證授權單位資料庫"
         System Information: 系統資訊
         Audit Policy: 稽核原則
         Group Policy: 群組原則
@@ -375,6 +379,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer와 레거시 Edge
         Communication: 커뮤니케이션
         Network Activity: 네트워크 활동
+        BITS Jobs: BITS 작업
         CryptnetUrlCache: CryptnetUrlCache
         Networks: 네트워크
         Windows Firewall Logs: Windows 방화벽 로그
@@ -405,6 +410,7 @@ plugins:
         Accounts: 계정
         SAM Local Accounts: SAM 로컬 계정
         LSA Secrets: LSA 비밀 정보
+        AD CS Certification Authority Database: "AD CS 인증 기관 데이터베이스"
         System Information: 시스템 정보
         Audit Policy: 감사 정책
         Group Policy: 그룹 정책
@@ -487,6 +493,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer und Edge Legacy
         Communication: Kommunikation
         Network Activity: Netzwerkaktivität
+        BITS Jobs: BITS-Jobs
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Netzwerke
         Windows Firewall Logs: Windows-Firewall-Protokolle
@@ -517,6 +524,7 @@ plugins:
         Accounts: Konten
         SAM Local Accounts: Lokale SAM-Konten
         LSA Secrets: LSA-Secrets
+        AD CS Certification Authority Database: "Datenbank der AD CS-Zertifizierungsstelle"
         System Information: Systeminformationen
         Audit Policy: Überwachungsrichtlinie
         Group Policy: Gruppenrichtlinien
@@ -599,6 +607,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer ve Eski Edge
         Communication: İletişim
         Network Activity: Ağ Etkinliği
+        BITS Jobs: BITS İşleri
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Ağlar
         Windows Firewall Logs: Windows Güvenlik Duvarı Günlükleri
@@ -629,6 +638,7 @@ plugins:
         Accounts: Hesaplar
         SAM Local Accounts: SAM Yerel Hesapları
         LSA Secrets: LSA Sırları
+        AD CS Certification Authority Database: "AD CS Sertifika Yetkilisi Veritabanı"
         System Information: Sistem Bilgileri
         Audit Policy: Denetim İlkesi
         Group Policy: Grup İlkesi
@@ -711,6 +721,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer et l'ancien Edge
         Communication: Communication
         Network Activity: Activité réseau
+        BITS Jobs: Tâches BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Réseaux
         Windows Firewall Logs: Journaux du Pare-feu Windows
@@ -741,6 +752,7 @@ plugins:
         Accounts: Comptes
         SAM Local Accounts: Comptes locaux SAM
         LSA Secrets: Secrets LSA
+        AD CS Certification Authority Database: "Base de données de l'autorité de certification AD CS"
         System Information: Informations système
         Audit Policy: Stratégie d’audit
         Group Policy: Stratégie de groupe
@@ -823,6 +835,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer y Edge heredado
         Communication: Comunicación
         Network Activity: Actividad de red
+        BITS Jobs: Trabajos BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Redes
         Windows Firewall Logs: Registros del Firewall de Windows
@@ -853,6 +866,7 @@ plugins:
         Accounts: Cuentas
         SAM Local Accounts: Cuentas locales SAM
         LSA Secrets: Secretos LSA
+        AD CS Certification Authority Database: "Base de datos de la entidad de certificación de AD CS"
         System Information: Información del sistema
         Audit Policy: Directiva de auditoría
         Group Policy: Directiva de grupo
@@ -935,6 +949,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer e Edge legado
         Communication: Comunicação
         Network Activity: Atividade de rede
+        BITS Jobs: Trabalhos do BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Redes
         Windows Firewall Logs: Logs do Firewall do Windows
@@ -965,6 +980,7 @@ plugins:
         Accounts: Contas
         SAM Local Accounts: Contas locais SAM
         LSA Secrets: Segredos LSA
+        AD CS Certification Authority Database: "Banco de dados da autoridade de certificação do AD CS"
         System Information: Informações do sistema
         Audit Policy: Política de auditoria
         Group Policy: Política de Grupo
@@ -1047,6 +1063,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer і застарілий Edge
         Communication: Комунікації
         Network Activity: Мережева активність
+        BITS Jobs: Завдання BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Мережі
         Windows Firewall Logs: Журнали брандмауера Windows
@@ -1077,6 +1094,7 @@ plugins:
         Accounts: Облікові записи
         SAM Local Accounts: Локальні облікові записи SAM
         LSA Secrets: Секрети LSA
+        AD CS Certification Authority Database: "База даних центру сертифікації AD CS"
         System Information: Відомості про систему
         Audit Policy: Політика аудиту
         Group Policy: Групова політика
@@ -1159,6 +1177,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer और लेगेसी Edge
         Communication: संचार
         Network Activity: नेटवर्क गतिविधि
+        BITS Jobs: BITS जॉब्स
         CryptnetUrlCache: CryptnetUrlCache
         Networks: नेटवर्क
         Windows Firewall Logs: Windows फ़ायरवॉल लॉग
@@ -1189,6 +1208,7 @@ plugins:
         Accounts: खाते
         SAM Local Accounts: SAM स्थानीय खाते
         LSA Secrets: LSA सीक्रेट
+        AD CS Certification Authority Database: "AD CS प्रमाणन प्राधिकरण डेटाबेस"
         System Information: सिस्टम जानकारी
         Audit Policy: ऑडिट नीति
         Group Policy: समूह नीति
@@ -1271,6 +1291,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer dan Edge lama
         Communication: Komunikasi
         Network Activity: Aktivitas jaringan
+        BITS Jobs: Job BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: Jaringan
         Windows Firewall Logs: Log Windows Firewall
@@ -1301,6 +1322,7 @@ plugins:
         Accounts: Akun
         SAM Local Accounts: Akun lokal SAM
         LSA Secrets: Rahasia LSA
+        AD CS Certification Authority Database: "Database Otoritas Sertifikasi AD CS"
         System Information: Informasi sistem
         Audit Policy: Kebijakan audit
         Group Policy: Kebijakan Grup
@@ -1383,6 +1405,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer နှင့် legacy Edge
         Communication: ဆက်သွယ်ရေး
         Network Activity: ကွန်ရက် လှုပ်ရှားမှု
+        BITS Jobs: BITS job များ
         CryptnetUrlCache: CryptnetUrlCache
         Networks: ကွန်ရက်များ
         Windows Firewall Logs: Windows Firewall မှတ်တမ်းများ
@@ -1413,6 +1436,7 @@ plugins:
         Accounts: အကောင့်များ
         SAM Local Accounts: SAM စက်တွင်းအကောင့်များ
         LSA Secrets: LSA လျှို့ဝှက်ဒေတာ
+        AD CS Certification Authority Database: "AD CS Certification Authority ဒေတာဘေ့စ်"
         System Information: စနစ်အချက်အလက်
         Audit Policy: စစ်ဆေးမှတ်တမ်း မူဝါဒ
         Group Policy: အုပ်စုမူဝါဒ
@@ -1495,6 +1519,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer และ Edge รุ่นเก่า
         Communication: การสื่อสาร
         Network Activity: กิจกรรมเครือข่าย
+        BITS Jobs: งาน BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: เครือข่าย
         Windows Firewall Logs: บันทึกของไฟร์วอลล์ Windows
@@ -1525,6 +1550,7 @@ plugins:
         Accounts: บัญชี
         SAM Local Accounts: บัญชีภายในเครื่อง SAM
         LSA Secrets: ความลับ LSA
+        AD CS Certification Authority Database: "ฐานข้อมูลผู้ออกใบรับรองของ AD CS"
         System Information: ข้อมูลระบบ
         Audit Policy: นโยบายการตรวจสอบ
         Group Policy: นโยบายกลุ่ม
@@ -1607,6 +1633,7 @@ plugins:
         Internet Explorer and Legacy Edge: Internet Explorer وEdge القديم
         Communication: الاتصالات
         Network Activity: نشاط الشبكة
+        BITS Jobs: مهام BITS
         CryptnetUrlCache: CryptnetUrlCache
         Networks: الشبكات
         Windows Firewall Logs: سجلات جدار حماية Windows
@@ -1637,6 +1664,7 @@ plugins:
         Accounts: الحسابات
         SAM Local Accounts: حسابات SAM المحلية
         LSA Secrets: أسرار LSA
+        AD CS Certification Authority Database: "قاعدة بيانات المرجع المصدق في AD CS"
         System Information: معلومات النظام
         Audit Policy: نهج التدقيق
         Group Policy: نهج المجموعة
@@ -1745,6 +1773,7 @@ nav:
       - Communication:
           - Outlook: artifacts/outlook.md
       - Network Activity:
+          - BITS Jobs: artifacts/bits.md
           - CryptnetUrlCache: artifacts/cryptnet-url-cache.md
           - Networks: artifacts/networks.md
           - Windows Firewall Logs: artifacts/firewall.md
@@ -1775,6 +1804,7 @@ nav:
       - Accounts:
           - SAM Local Accounts: artifacts/sam.md
           - LSA Secrets: artifacts/lsa-secrets.md
+          - AD CS Certification Authority Database: artifacts/certlog.md
       - System Information:
           - Audit Policy: artifacts/auditpol.md
           - Group Policy: artifacts/group-policy.md

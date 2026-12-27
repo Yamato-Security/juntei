@@ -25,6 +25,8 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | Команда | Вхідний артефакт | Докладний посібник |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 і новіші) | [Завдання BITS](../artifacts/bits.md) |
+| `parse-ese certlog` | ESE `<CA name>.edb` у `Windows\System32\CertLog` | [База даних центру сертифікації AD CS](../artifacts/certlog.md) |
 | `parse-ese ntds` | ESE `ntds.dit` (база даних Active Directory контролера домену) | [Облікові записи Active Directory](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Журналювання доступу користувачів (UAL)](../artifacts/ual.md) |

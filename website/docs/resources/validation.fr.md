@@ -16,6 +16,46 @@ fork sous licence Apache-2.0 de
 [documentation de sortie](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md)
 définit chaque champ d'exécutable, de périphérique, de constat et de résumé.
 
+## Tâches BITS { #bits-jobs }
+
+`parse-ese bits` lit `qmgr.db` avec le lecteur ESE de
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) et décode lui-même les enregistrements de tâches
+et de fichiers, que Microsoft ne documente pas. Faute de file d'attente publique, les tests utilisent une vraie file
+d'attente de Windows 11 (build 26300) contenant 16 tâches créées à cet effet sur un ordinateur de laboratoire, puis
+nettoyée. Pour ces tâches, 568 valeurs étaient identiques à ce que Windows a indiqué juste après le chargement de la
+file copiée par BITS (`Get-BitsTransfer -AllUsers` et `bitsadmin /info /verbose`) : noms, descriptions, types,
+états, priorités, propriétaires avec leur niveau d'intégrité, lignes de commande et indicateurs de notification, les
+trois heures des tâches, proxys, indicateurs d'ACL, erreurs, paramètres de nouvelle tentative, stratégies de
+transfert, méthodes HTTP, fichiers de réponse, ainsi que l'URL, le chemin local, la taille et les octets transférés
+de chaque fichier. Un décodage indépendant en Python, qui lit les lignes avec `dissect.esedb` de Fox-IT, a donné les
+mêmes 58 enregistrements avec l'ensemble des 2 552 valeurs, enregistrements récupérés par carving compris. Le
+[BitsParser](https://github.com/fireeye/BitsParser) de Mandiant a lu les mêmes noms, descriptions, états, priorités,
+propriétaires, commandes de notification, heures de création, chemins, URL et tailles, dans la limite de ce que
+couvre sa disposition ; il ne lit ni les tâches ni les fichiers d'envoi, ni les heures d'une tâche en erreur, et son
+`ModifiedTime` est une autre heure stockée dans la tâche, et non l'heure de modification qu'indique Windows.
+
+Une file d'attente « dirty » créée avec l'ESE de Windows lui-même (modifications validées, une suppression et une
+transaction ouverte) est lue avec son journal rejoué, comme la récupère la commande Windows `esentutl /r` : les mêmes
+15 tâches et 18 fichiers. Une vraie copie « dirty », non publiée faute d'avoir pu nettoyer son journal, a donné les
+mêmes lignes que sa récupération par Windows. Le [bits_parser](https://github.com/ANSSI-FR/bits_parser) de l'ANSSI
+lit les files d'attente `qmgr0.dat` et `qmgr1.dat` de Windows Vista à 8.1, que Juntei ne lit pas encore : aucun
+échantillon public n'était disponible pour valider un lecteur selon les mêmes exigences.
+
+## Base de données de l'autorité de certification AD CS { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` lit la base de données de l'AC avec le lecteur ESE de
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) et décode les certificats avec son propre lecteur
+de leur encodage DER. Il a été comparé à une lecture indépendante : le lecteur ESE de `dissect.database` pour les
+lignes, le package Python `cryptography` et `pyasn1` pour les certificats et les extensions Microsoft, et les règles
+documentées pour les noms, les codes et les notes d'identité. Sur la base de données publique d'une AC
+Windows Server 2019 issue des tests de dissect.database, les 528 champs de ses 11 demandes correspondaient tous. Une
+base de données synthétique, écrite avec le moteur ESE de Windows 11 lui-même selon la même disposition, a été laissée
+« dirty » avec ses journaux de transactions : le rejeu en mémoire de Juntei a donné les mêmes 16 enregistrements que sa
+copie récupérée par `esentutl /r`, et les 768 champs correspondaient tous à la lecture indépendante de cette copie
+(dissect.database a été complété par le décodeur de `dissect.util` pour lire la compression LZ4 de l'ESE de
+Windows 11). Les numéros de série, les empreintes et la validité que stocke l'AC correspondaient aux certificats dans
+les deux bases de données.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` lit lui-même les fichiers, selon les structures que Microsoft documente dans
