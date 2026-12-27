@@ -154,7 +154,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
-[**64개 범주에 속하는 아티팩트 272종**](../overview/supported-evidence.md#individual-artifacts)
+[**65개 범주에 속하는 아티팩트 280종**](../overview/supported-evidence.md#individual-artifacts)
 
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
@@ -203,6 +203,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 부팅 구성(BCD 및 BCD-Template)
 - 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로
 - LSA 비밀 정보의 이름과 시간, 사용 중인 캐시된 도메인 로그온(아무것도 복호화하지 않음)
+- [DPAPI 자격 증명 및 키](../artifacts/dpapi.md): 마스터 키, CREDHIST, 자격 증명 관리자 파일, 볼트, Wi-Fi 프로필, Chromium 계열 브라우저의 키, 그리고 컴퓨터 자체의 `DPAPI_SYSTEM`으로 열 수 있는 항목(암호를 받지 않으며 비밀 정보를 노출하지 않음)
 - [프로그램 호환성 관리자 로그](../artifacts/pca.md)
 - [PowerShell 기록](../artifacts/powershell-history.md), [PowerShell 트랜스크립트](../artifacts/powershell-transcripts.md), [Unix 셸 및 REPL 기록](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
@@ -246,6 +247,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -426,7 +429,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 
 | 범주 | 아티팩트 |
 |---|---|
-| `Accounts` | SAM 로컬 계정, LSA 비밀 정보의 이름과 시간, AD CS 인증서 요청 |
+| `Accounts` | SAM 로컬 계정, LSA 비밀 정보의 이름과 시간, DPAPI 마스터 키, 자격 증명, 볼트, Wi-Fi 프로필 및 브라우저 키, AD CS 인증서 요청 |
 | `Applications` | 애플리케이션 기록(서드 파티 도구의 흔적) |
 | `Applications` | 설치된 프로그램 |
 | `BrowserActivity` | 복구된 삭제 항목을 포함한 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록, 그리고 Internet Explorer와 레거시 Edge의 WebCache |
@@ -468,6 +471,7 @@ Jump Lists는 각각 접두사가 붙은 테이블 옆에 하나의 공유 로�
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
+`DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, `ActivitiesCache.csv`입니다. 레지스트리에서 파생된 테이블은 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`,
@@ -488,6 +492,7 @@ IIS 요청은 `NetworkActivity/IIS-Requests.csv`에 있으며, `IIS-logs.txt`도
 [그룹 정책 분석](gpo-analysis.md#in-auto-parse-and-super-timeline)을 참조하십시오.
 Active Directory 계정은 그룹 정책 테이블 옆의 `LateralMovement/NTDS.csv`에 있으며, `NTDS-logs.txt`도 함께 있습니다.
 [Active Directory 계정](../artifacts/ntds.md#automatic-parsing)을 참조하십시오.
+DPAPI 레코드는 `Accounts/DPAPI.csv`에 있으며, `DPAPI-logs.txt`도 함께 있습니다. 레코드에는 메타데이터와 컴퓨터 자체의 `DPAPI_SYSTEM`으로 열 수 있는 내용이 들어 있으며, 비밀 정보는 길이만 기록됩니다. [DPAPI 자격 증명 및 키](../artifacts/dpapi.md#automatic-parsing)를 참조하십시오.
 RDP 비트맵 캐시 레코드는 `LateralMovement/RdpCache.csv`에 있고, 각 캐시 파일의 콜라주는
 `LateralMovement/RdpCache/<user>/<cache file>/`에 있으며, `--extract-rdp-tiles`를 지정하면 모든 타일이
 그 옆에 저장됩니다. [RDP 비트맵 캐시](../artifacts/rdp-cache.md#automatic-parsing)를 참조하십시오.

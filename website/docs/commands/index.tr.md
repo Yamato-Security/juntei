@@ -135,6 +135,10 @@ sınıflandırması, yük (payload) meta verileri, kapsam ve zaman damgası ili�
 
 `juntei gpo-analysis -f <NTDS.DIT> -o <DIR>`, Grup İlkesi'ni bir etki alanı denetleyicisinin veritabanından, varsa SYSVOL ve toplanan bilgisayarlarla birlikte çevrimdışı olarak yeniden oluşturur: GPO'lar ve değişiklikleri, bağlantıları, izinleri ve WMI filtreleri, her GPO'nun kimlere uygulandığı, SYSVOL klasöründeki ayarları ve her bilgisayarın neyi uyguladığını söylediği.
 
+## [DPAPI](../artifacts/dpapi.md) { #dpapi }
+
+`juntei parse-dpapi -d <DIR>`, DPAPI ana anahtarlarını, CREDHIST'i, Kimlik Bilgileri Yöneticisi dosyalarını, kasaları, Wi-Fi profillerini ve Chromium tarayıcılarının `Local State` dosyalarındaki anahtarları tek bir komutla birlikte okur, çünkü korunan her öğe için kendi ana anahtarı gerekir. Anahtar malzemesi olmadan açık olarak saklananları ve toplanan `DPAPI_SYSTEM` değerinin açtıklarını bildirir; geri kalanını `--password`, `--ntlm-hash`, `--pvk`, `--master-key` ve `--dpapi-system` açar. Sırlar yalnızca `--reveal` ile yazılır.
+
 ## [Olay Günlüğü Oyma](carve-evtx.md) { #event-log-carving }
 
 `juntei carve-evtx -f <FILE> -o <RESULTS>`, temizlenen veya silinen bir günlükten geriye kalan olay günlüğü chunk'larını bir disk imajından, boş alandan, sayfa dosyasından veya bellek imajından kurtarır ve Hayabusa için kanal başına bir `.evtx` günlüğü yazar. NTFS disk imajlarında canlı günlüklerin chunk'larını dışarıda bırakır ve silinmiş günlükleri `$MFT` üzerinden yeniden oluşturur.
@@ -155,6 +159,7 @@ Commands:
   gpo-analysis        Reconstruct Group Policy from ntds.dit, SYSVOL and collected computers
   help                Print this message or the help of the given subcommand(s)
   mount               Mount a VHDX or E01 disk image read-only (FUSE)
+  parse-dpapi         Parse and decrypt DPAPI master keys, credentials, vaults, Wi-Fi profiles and browser keys
   parse-ese           Parse ESE databases
   parse-file          Parse file artifacts
   parse-ntfs          Parse NTFS artifacts

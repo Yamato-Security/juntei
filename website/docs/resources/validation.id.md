@@ -66,6 +66,35 @@ Alfaifi membaca URL, waktu sinkronisasi terakhir, waktu Last-Modified, ukuran ko
 sama dari setiap entri yang dapat dibacanya. Tata letaknya juga telah diperiksa terhadap cache nyata yang tidak
 bersifat publik.
 
+## DPAPI { #dpapi }
+
+`parse-dpapi` membaca berkas dan melakukan kriptografinya sendiri, dengan crate RustCrypto untuk hash dan cipher
+serta `num-bigint` untuk langkah RSA pada kunci cadangan domain (crate `rsa` dihindari karena advisori timing attack
+yang masih terbuka, RUSTSEC-2023-0071). Setiap rahasia dibandingkan dengan impacket 0.13.1 dari Fortra: modul
+`dpapi`-nya untuk master key, CREDHIST, kredensial, vault, dan kunci Wi-Fi, serta `secretsdump` untuk `DPAPI_SYSTEM`
+dari hive `SYSTEM` dan `SECURITY`, dengan langkah-langkah kunci browser yang terikat ke aplikasi (AES-GCM dan
+ChaCha20-Poly1305) dikerjakan secara terpisah dengan pycryptodome. Perbandingan ini hanya menjalankan impacket;
+tidak ada kode impacket di dalam Juntei.
+
+| Berkas uji | Materi kunci | Rahasia yang dibandingkan | Berbeda |
+|---|---|---:|---:|
+| Koleksi sintetis (`synthetic/C`) | Kata sandi lokal, dua hash NT, `DPAPI_SYSTEM` dari hive | 29, serta kedua nilai `DPAPI_SYSTEM` | 0 |
+| Akun domain sintetis (`synthetic/C/Users`) | Kunci cadangan domain (`.pvk`) | 3 | 0 |
+| Akun Windows 11 26H2 setelah perubahan kata sandi (`lab/after`) | Kata sandi baru, dengan rantai CREDHIST | 15 | 0 |
+| Akun yang sama sebelum perubahan (`lab/before`) | Kata sandi lama | 1 | 0 |
+
+Rahasia sintetis mencakup semua rahasia dalam koleksi kecuali satu kunci Wi-Fi yang disimpan tanpa enkripsi. Di
+antaranya terdapat master key bergaya Windows Vista dengan HMAC-SHA-1 dan 3DES, kunci yang hanya dapat dibuka melalui
+CREDHIST, kedua bentuk hash NT akun domain, serta kunci mesin dan kunci pengguna SYSTEM di bawah `DPAPI_SYSTEM` saat
+ini dan yang lama. Di komputer lab, proses yang dijalankan dengan hive `SYSTEM` dan `SECURITY` serta kunci mesin milik
+komputer itu sendiri juga membuka kredensial scheduled task yang disimpan Windows untuk akun tersebut, kunci Wi-Fi
+yang dilindungi dengan kunci mesin, dan kunci browser yang terikat ke aplikasi yang dua lapisan DPAPI-nya ditulis
+Windows, sebagai SYSTEM dan sebagai akun tersebut, di sekitar isi yang dibuat untuk pengujian (flag 1, 2, dan 3 serta
+satu kunci biasa): impacket memberikan 24 rahasia yang sama. Berkas-berkas tersebut memuat kunci komputer itu dan
+tidak dipublikasikan. Pengujian Juntei juga memastikan bahwa tanpa `--reveal` tidak ada rahasia yang masuk ke
+keluaran CSV, JSON, atau JSONL, ringkasan, log, maupun linimasa gabungan, dan bahwa berkas yang rusak atau terpotong
+dilaporkan tanpa menghentikan proses. Detail dan checksum ada di `test_files/dpapi/README.md`.
+
 ## Master File Table { #master-file-table }
 
 Crate mft dari [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) adalah fork yang dikelola dari crate

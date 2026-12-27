@@ -14,7 +14,7 @@ yang <em>bukan</em> log peristiwa. Juntei mengubah bukti yang dikumpulkan menjad
 yang konsisten sambil mempertahankan konteks yang dibutuhkan investigator untuk menghindari kesimpulan yang keliru.
 </p>
 
-[**272 artefak dalam 64 kelompok**](overview/supported-evidence.md#individual-artifacts)
+[**280 artefak dalam 65 kelompok**](overview/supported-evidence.md#individual-artifacts)
 
 <div class="jt-cta" markdown>
 [Mulai di sini :material-rocket-launch:](getting-started/index.md){ .md-button .md-button--primary }

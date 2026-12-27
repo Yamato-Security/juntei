@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
-[**272 أثرًا رقميًا ضمن 64 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**280 أثرًا رقميًا ضمن 65 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
@@ -216,6 +216,9 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - تكوين الإقلاع (BCD وBCD-Template)
 - ملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات
 - أسماء أسرار LSA وأوقاتها، وعمليات تسجيل الدخول المخزنة مؤقتًا للمجال قيد الاستخدام (لا يُفك تشفير أي شيء)
+- [بيانات الاعتماد والمفاتيح في DPAPI](../artifacts/dpapi.md): المفاتيح الرئيسية، وCREDHIST، وملفات إدارة
+  بيانات الاعتماد، والخزائن، وملفات تعريف Wi-Fi، ومفاتيح متصفحات Chromium، مع ما يفتحه `DPAPI_SYSTEM`
+  الخاص بالكمبيوتر نفسه (لا تُستخدم أي كلمة مرور ولا يُكشف أي سرّ)
 - [سجلات مساعد توافق البرامج](../artifacts/pca.md)
 - [سجل PowerShell](../artifacts/powershell-history.md)، [نصوص جلسات PowerShell](../artifacts/powershell-transcripts.md)، [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
@@ -260,6 +263,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -440,7 +445,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 
 | الفئة | الآثار الرقمية |
 |---|---|
-| `Accounts` | حسابات SAM المحلية، وأسماء أسرار LSA وأوقاتها، وطلبات شهادات AD CS |
+| `Accounts` | حسابات SAM المحلية، وأسماء أسرار LSA وأوقاتها، والمفاتيح الرئيسية لـ DPAPI وبيانات الاعتماد والخزائن وملفات تعريف Wi-Fi ومفاتيح المتصفحات، وطلبات شهادات AD CS |
 | `Applications` | سجل التطبيقات (آثار أدوات الجهات الخارجية) |
 | `Applications` | البرامج المثبتة |
 | `BrowserActivity` | سجل التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج في متصفحات الويب، مع الإدخالات المحذوفة المستعادة؛ وقاعدة WebCache الخاصة بـ Internet Explorer وEdge القديم |
@@ -482,6 +487,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `ShellHistory.csv`،
 `ScheduledTasks.csv`،
 `Registry-LsaSecrets.csv`،
+`DPAPI.csv`،
 `GroupPolicy.csv`، `Registry-GroupPolicy.csv`،
 `PrefetchTimeline.csv`، `Prefetch.csv`، `Registry-UserAssist.csv`، `Registry-AppCompat.csv`، `Registry-Office.csv`، `Registry-FeatureUsage.csv`، `Registry-AppHistory.csv`، `Registry-MRU.csv`، `Registry-SystemInfo.csv`، `Registry-RemoteAccess.csv`، `RemoteAccessLogs.csv`، `Registry-OpenSaveMRU.csv`، `Registry-InstalledPrograms.csv`، `Registry-BAM.csv`، `Registry-MuiCache.csv`، `Registry-ShellBags.csv`، `Registry-USB.csv`، `Registry-SecuritySettings.csv`، `Registry-AuditPolicy.csv`، `Registry-Dump.csv`،
 `DefenderHistory.csv`، و`DefenderLogs.csv`، و`DefenderQuarantine.csv`، و`WindowsSearch.csv`، و`ActivitiesCache.csv`. وتستخدم الجداول المستمدة من سجل Windows البادئة `Registry-`، بما في ذلك
@@ -504,6 +510,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 [تحليل نهج المجموعة](gpo-analysis.md#in-auto-parse-and-super-timeline).
 وتوجد حسابات Active Directory في `LateralMovement/NTDS.csv`، بجانب جداول نهج المجموعة، مع
 `NTDS-logs.txt`؛ راجع [حسابات Active Directory](../artifacts/ntds.md#automatic-parsing).
+وتوجد سجلات DPAPI في `Accounts/DPAPI.csv`، مع `DPAPI-logs.txt`. وتحتوي على البيانات الوصفية وما يفتحه
+`DPAPI_SYSTEM` الخاص بالكمبيوتر نفسه، مع أطوال الأسرار فقط؛ راجع
+[بيانات الاعتماد والمفاتيح في DPAPI](../artifacts/dpapi.md#automatic-parsing).
 وتوجد سجلات ذاكرة التخزين المؤقت لصور RDP النقطية في `LateralMovement/RdpCache.csv`، والصورة المجمّعة لكل
 ملف من ملفات ذاكرة التخزين المؤقت في `LateralMovement/RdpCache/<user>/<cache file>/`، ومعها كل المربعات
 عند تحديد `--extract-rdp-tiles`؛ راجع [ذاكرة التخزين المؤقت لصور RDP النقطية](../artifacts/rdp-cache.md#automatic-parsing).

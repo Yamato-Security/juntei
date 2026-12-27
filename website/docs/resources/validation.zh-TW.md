@@ -41,6 +41,19 @@ Security Ronin 的
 從它能讀取的每個項目中，讀取到相同的 URL、最後同步時間、Last-Modified 時間、內容大小、ETag 與 Content
 MD5。這種檔案結構也已在不公開的真實快取上驗證過。
 
+## DPAPI { #dpapi }
+
+`parse-dpapi` 會自行讀取這些檔案並執行密碼學運算：雜湊與加密演算法使用 RustCrypto 的 crate，網域備份金鑰的 RSA 步驟則使用 `num-bigint`（`rsa` crate 有一則尚未解決的時序攻擊安全公告 RUSTSEC-2023-0071，因此未採用）。每一項機密資訊都與 Fortra 的 impacket 0.13.1 比較過：主金鑰、CREDHIST、認證資訊、保存庫與 Wi-Fi 金鑰使用其 `dpapi` 模組，`SYSTEM` 與 `SECURITY` 登錄區中的 `DPAPI_SYSTEM` 使用 `secretsdump`，瀏覽器應用程式繫結加密的步驟（AES-GCM 與 ChaCha20-Poly1305）則另外以 pycryptodome 執行。比較時只是執行 impacket；Juntei 並未包含它的任何程式碼。
+
+| 測試檔案 | 金鑰資料 | 比較的機密資訊 | 差異 |
+|---|---|---:|---:|
+| 合成收集資料（`synthetic/C`） | 本機密碼、兩個 NT 雜湊、取自登錄區的 `DPAPI_SYSTEM` | 29 項，以及兩個 `DPAPI_SYSTEM` 值 | 0 |
+| 合成網域帳戶（`synthetic/C/Users`） | 網域備份金鑰（`.pvk`） | 3 | 0 |
+| 變更密碼後的 Windows 11 26H2 帳戶（`lab/after`） | 新密碼，搭配 CREDHIST 鏈 | 15 | 0 |
+| 同一帳戶變更密碼前的狀態（`lab/before`） | 舊密碼 | 1 | 0 |
+
+合成資料比較的機密資訊是收集資料中的每一項，只有一個以明文儲存的 Wi-Fi 金鑰除外。其中包括 Windows Vista 樣式的 HMAC-SHA-1 與 3DES 主金鑰、只能透過 CREDHIST 開啟的金鑰、網域帳戶的兩種 NT 雜湊形式，以及以目前與舊的 `DPAPI_SYSTEM` 保護的機器金鑰與 SYSTEM 使用者金鑰。在實驗室電腦上，以該電腦自己的 `SYSTEM` 與 `SECURITY` 登錄區及機器金鑰執行時，還開啟了 Windows 為該帳戶儲存的排程工作認證資訊、以機器金鑰保護的 Wi-Fi 金鑰，以及應用程式繫結的瀏覽器金鑰。這些瀏覽器金鑰的內容是為測試而製作的（旗標 1、2、3 與一把未經額外處理的金鑰），外層的兩層 DPAPI 則由 Windows 分別以 SYSTEM 與該帳戶的身分寫入。impacket 得出相同的 24 項機密資訊。這些檔案含有該電腦的金鑰，因此不公開。Juntei 的測試也會確認：未指定 `--reveal` 時，任何機密資訊都不會出現在 CSV、JSON 或 JSONL 輸出、摘要、記錄檔或超級時間軸中；損毀或被截斷的檔案會被回報，而不會中斷執行。詳細資訊與總和檢查碼請參閱 `test_files/dpapi/README.md`。
+
 ## 主檔案表 { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) 的 mft crate 是 Omer

@@ -66,6 +66,36 @@ Alfaifi obtiene los mismos valores de URL, hora de la última sincronización, h
 contenido, ETag y MD5 del archivo Content en todas las entradas que puede leer. La estructura también se cotejó con cachés reales que no son
 públicas.
 
+## DPAPI { #dpapi }
+
+`parse-dpapi` lee los archivos y realiza la criptografía por sí mismo, con los crates de RustCrypto para los hashes
+y los cifrados y `num-bigint` para el paso RSA de las claves de copia de seguridad del dominio (se evitó el crate
+`rsa` por su aviso de seguridad abierto sobre un ataque de temporización, RUSTSEC-2023-0071). Cada secreto se
+comparó con impacket 0.13.1 de Fortra: su módulo `dpapi` para las claves maestras, CREDHIST, las credenciales, las
+bóvedas y las claves Wi-Fi, y `secretsdump` para `DPAPI_SYSTEM` a partir de los hives `SYSTEM` y `SECURITY`; los
+pasos de las claves de navegador vinculadas a la aplicación (AES-GCM y ChaCha20-Poly1305) se hicieron por separado
+con pycryptodome. La comparación solo ejecutó impacket; nada de su código está en Juntei.
+
+| Archivos de prueba | Material de claves | Secretos comparados | Diferentes |
+|---|---|---:|---:|
+| Recopilación sintética (`synthetic/C`) | Contraseña local, dos hashes NT, `DPAPI_SYSTEM` de los hives | 29, y los dos valores de `DPAPI_SYSTEM` | 0 |
+| Cuentas de dominio sintéticas (`synthetic/C/Users`) | Clave de copia de seguridad del dominio (`.pvk`) | 3 | 0 |
+| Cuenta de Windows 11 26H2 tras un cambio de contraseña (`lab/after`) | La contraseña nueva, con la cadena de CREDHIST | 15 | 0 |
+| La misma cuenta antes del cambio (`lab/before`) | La contraseña anterior | 1 | 0 |
+
+Los secretos sintéticos son todos los de la recopilación, excepto una clave Wi-Fi almacenada en claro. Incluyen una
+clave maestra al estilo de Windows Vista con HMAC-SHA-1 y 3DES, claves que solo se abren a través de CREDHIST, las
+dos formas del hash NT de las cuentas de dominio y las claves de máquina y de usuario de SYSTEM con el
+`DPAPI_SYSTEM` actual y con el anterior. En el equipo del laboratorio, una ejecución con sus propios hives `SYSTEM`
+y `SECURITY` y sus claves de máquina abrió además una credencial de tarea programada que Windows guardó para la
+cuenta, una clave Wi-Fi protegida con la clave de máquina y claves de navegador vinculadas a la aplicación cuyas dos
+capas de DPAPI escribió Windows, como SYSTEM y como la cuenta, alrededor de contenidos creados para la prueba
+(indicadores 1, 2 y 3 y una clave simple): impacket dio los mismos 24 secretos. Esos archivos contienen las claves
+del equipo y no se publican. Las pruebas de Juntei también comprueban que ningún secreto llega a la salida CSV,
+JSON o JSONL, al resumen, al registro de ejecución ni a la súper línea de tiempo sin `--reveal`, y que los archivos
+dañados o truncados se notifican sin detener la ejecución. Los detalles y las sumas de comprobación están en
+`test_files/dpapi/README.md`.
+
 ## Tabla maestra de archivos { #master-file-table }
 
 El crate mft de [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) es una

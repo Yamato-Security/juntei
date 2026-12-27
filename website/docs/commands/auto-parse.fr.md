@@ -162,7 +162,7 @@ La configuration du fuseau horaire des systèmes collectés est disponible dans 
 
 ## Parseurs exécutés { #parsers-it-runs }
 
-[**272 artefacts répartis en 64 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**280 artefacts répartis en 65 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 L'échec d'un parseur n'arrête pas les autres. `auto-parse` exécute ces tâches pour chaque ordinateur
 découvert. Les tâches utilisent les mêmes commandes regroupées par source que l'analyse manuelle, telles que
@@ -219,6 +219,9 @@ découvert. Les tâches utilisent les mêmes commandes regroupées par source qu
 - configuration de démarrage (BCD et BCD-Template)
 - profils réseau, interfaces, partages, proxys de ports et routes
 - noms et horodatages des secrets LSA, et ouvertures de session de domaine mises en cache en cours d'utilisation (rien n'est déchiffré)
+- [Identifiants et clés DPAPI](../artifacts/dpapi.md) : clés maîtresses, CREDHIST, fichiers du Gestionnaire
+  d'identification, coffres, profils Wi-Fi et clés des navigateurs Chromium, avec ce qu'ouvre le propre
+  `DPAPI_SYSTEM` de l'ordinateur (aucun mot de passe n'est accepté et aucun secret n'est révélé)
 - [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md)
 - [Historique PowerShell](../artifacts/powershell-history.md), [Transcriptions PowerShell](../artifacts/powershell-transcripts.md), [Historique des shells Unix et des REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
@@ -264,6 +267,8 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -444,7 +449,7 @@ Le format CSV conserve des tables séparées, car chaque artefact possède des c
 
 | Catégorie | Artefacts |
 |---|---|
-| `Accounts` | Comptes locaux SAM, noms et horodatages des secrets LSA, demandes de certificat AD CS |
+| `Accounts` | Comptes locaux SAM, noms et horodatages des secrets LSA, clés maîtresses, identifiants, coffres, profils Wi-Fi et clés de navigateur DPAPI, demandes de certificat AD CS |
 | `Applications` | Historique des applications (traces d'outils tiers) |
 | `Applications` | Programmes installés |
 | `BrowserActivity` | Historique, téléchargements, cookies et historique des formulaires des navigateurs web, avec les entrées supprimées récupérées ; WebCache d'Internet Explorer et de l'ancien Edge |
@@ -486,6 +491,7 @@ Les noms de fichiers CSV par défaut sont `Registry-SAM.csv`, `LNK.csv`, `Recycl
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
+`DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` et `ActivitiesCache.csv`. Les tables issues du Registre utilisent le préfixe `Registry-`, notamment
@@ -508,6 +514,9 @@ exemple `GPO-GPOs.csv` et `GPO-Affected.csv`, avec `GPO-logs.txt` ; consultez
 [Analyse des stratégies de groupe](gpo-analysis.md#in-auto-parse-and-super-timeline).
 Les comptes Active Directory se trouvent dans `LateralMovement/NTDS.csv`, à côté des tables des stratégies de
 groupe, avec `NTDS-logs.txt` ; consultez [Comptes Active Directory](../artifacts/ntds.md#automatic-parsing).
+Les enregistrements DPAPI se trouvent dans `Accounts/DPAPI.csv`, avec `DPAPI-logs.txt`. Ils contiennent les
+métadonnées et ce qu'ouvre le propre `DPAPI_SYSTEM` de l'ordinateur, avec seulement la longueur des secrets ;
+consultez [Identifiants et clés DPAPI](../artifacts/dpapi.md#automatic-parsing).
 Les enregistrements du cache bitmap RDP se trouvent dans `LateralMovement/RdpCache.csv`, et le collage de chaque
 fichier de cache dans `LateralMovement/RdpCache/<user>/<cache file>/`, avec chaque tuile à côté lorsque
 `--extract-rdp-tiles` est indiqué ; consultez [Cache bitmap RDP](../artifacts/rdp-cache.md#automatic-parsing).

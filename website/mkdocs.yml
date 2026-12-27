@@ -201,6 +201,7 @@ plugins:
         Accounts: アカウント
         SAM Local Accounts: SAM ローカル アカウント
         LSA Secrets: LSA シークレット
+        DPAPI Credentials and Keys: DPAPI の資格情報とキー
         AD CS Certification Authority Database: "AD CS 証明機関データベース"
         System Information: システム情報
         Audit Policy: 監査ポリシー
@@ -296,6 +297,7 @@ plugins:
         Accounts: 帳戶
         SAM Local Accounts: SAM 本機帳戶
         LSA Secrets: LSA 機密資訊
+        DPAPI Credentials and Keys: DPAPI 認證資訊與金鑰
         AD CS Certification Authority Database: "AD CS 憑證授權單位資料庫"
         System Information: 系統資訊
         Audit Policy: 稽核原則
@@ -410,6 +412,7 @@ plugins:
         Accounts: 계정
         SAM Local Accounts: SAM 로컬 계정
         LSA Secrets: LSA 비밀 정보
+        DPAPI Credentials and Keys: DPAPI 자격 증명 및 키
         AD CS Certification Authority Database: "AD CS 인증 기관 데이터베이스"
         System Information: 시스템 정보
         Audit Policy: 감사 정책
@@ -524,6 +527,7 @@ plugins:
         Accounts: Konten
         SAM Local Accounts: Lokale SAM-Konten
         LSA Secrets: LSA-Secrets
+        DPAPI Credentials and Keys: DPAPI-Anmeldeinformationen und -Schlüssel
         AD CS Certification Authority Database: "Datenbank der AD CS-Zertifizierungsstelle"
         System Information: Systeminformationen
         Audit Policy: Überwachungsrichtlinie
@@ -638,6 +642,7 @@ plugins:
         Accounts: Hesaplar
         SAM Local Accounts: SAM Yerel Hesapları
         LSA Secrets: LSA Sırları
+        DPAPI Credentials and Keys: DPAPI Kimlik Bilgileri ve Anahtarları
         AD CS Certification Authority Database: "AD CS Sertifika Yetkilisi Veritabanı"
         System Information: Sistem Bilgileri
         Audit Policy: Denetim İlkesi
@@ -752,6 +757,7 @@ plugins:
         Accounts: Comptes
         SAM Local Accounts: Comptes locaux SAM
         LSA Secrets: Secrets LSA
+        DPAPI Credentials and Keys: Identifiants et clés DPAPI
         AD CS Certification Authority Database: "Base de données de l'autorité de certification AD CS"
         System Information: Informations système
         Audit Policy: Stratégie d’audit
@@ -866,6 +872,7 @@ plugins:
         Accounts: Cuentas
         SAM Local Accounts: Cuentas locales SAM
         LSA Secrets: Secretos LSA
+        DPAPI Credentials and Keys: Credenciales y claves de DPAPI
         AD CS Certification Authority Database: "Base de datos de la entidad de certificación de AD CS"
         System Information: Información del sistema
         Audit Policy: Directiva de auditoría
@@ -980,6 +987,7 @@ plugins:
         Accounts: Contas
         SAM Local Accounts: Contas locais SAM
         LSA Secrets: Segredos LSA
+        DPAPI Credentials and Keys: Credenciais e chaves do DPAPI
         AD CS Certification Authority Database: "Banco de dados da autoridade de certificação do AD CS"
         System Information: Informações do sistema
         Audit Policy: Política de auditoria
@@ -1094,6 +1102,7 @@ plugins:
         Accounts: Облікові записи
         SAM Local Accounts: Локальні облікові записи SAM
         LSA Secrets: Секрети LSA
+        DPAPI Credentials and Keys: Облікові дані та ключі DPAPI
         AD CS Certification Authority Database: "База даних центру сертифікації AD CS"
         System Information: Відомості про систему
         Audit Policy: Політика аудиту
@@ -1208,6 +1217,7 @@ plugins:
         Accounts: खाते
         SAM Local Accounts: SAM स्थानीय खाते
         LSA Secrets: LSA सीक्रेट
+        DPAPI Credentials and Keys: DPAPI क्रेडेंशियल और कुंजियाँ
         AD CS Certification Authority Database: "AD CS प्रमाणन प्राधिकरण डेटाबेस"
         System Information: सिस्टम जानकारी
         Audit Policy: ऑडिट नीति
@@ -1322,6 +1332,7 @@ plugins:
         Accounts: Akun
         SAM Local Accounts: Akun lokal SAM
         LSA Secrets: Rahasia LSA
+        DPAPI Credentials and Keys: Kredensial dan Kunci DPAPI
         AD CS Certification Authority Database: "Database Otoritas Sertifikasi AD CS"
         System Information: Informasi sistem
         Audit Policy: Kebijakan audit
@@ -1436,6 +1447,7 @@ plugins:
         Accounts: အကောင့်များ
         SAM Local Accounts: SAM စက်တွင်းအကောင့်များ
         LSA Secrets: LSA လျှို့ဝှက်ဒေတာ
+        DPAPI Credentials and Keys: DPAPI credential များနှင့် key များ
         AD CS Certification Authority Database: "AD CS Certification Authority ဒေတာဘေ့စ်"
         System Information: စနစ်အချက်အလက်
         Audit Policy: စစ်ဆေးမှတ်တမ်း မူဝါဒ
@@ -1550,6 +1562,7 @@ plugins:
         Accounts: บัญชี
         SAM Local Accounts: บัญชีภายในเครื่อง SAM
         LSA Secrets: ความลับ LSA
+        DPAPI Credentials and Keys: ข้อมูลรับรองและคีย์ของ DPAPI
         AD CS Certification Authority Database: "ฐานข้อมูลผู้ออกใบรับรองของ AD CS"
         System Information: ข้อมูลระบบ
         Audit Policy: นโยบายการตรวจสอบ
@@ -1664,6 +1677,7 @@ plugins:
         Accounts: الحسابات
         SAM Local Accounts: حسابات SAM المحلية
         LSA Secrets: أسرار LSA
+        DPAPI Credentials and Keys: بيانات الاعتماد والمفاتيح في DPAPI
         AD CS Certification Authority Database: "قاعدة بيانات المرجع المصدق في AD CS"
         System Information: معلومات النظام
         Audit Policy: نهج التدقيق

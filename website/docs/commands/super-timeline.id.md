@@ -148,6 +148,7 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | BAM, UserAssist, FeatureUsage | Aktivitas tercatat dipisahkan dari penulisan kunci. Penghitung tanpa waktu tidak menghasilkan peristiwa. |
 | RecentDocs, MRU, Buka/Simpan MRU, ShellBags, Office | Waktu penggunaan/kepercayaan/shell dan konteks kunci. Waktu kunci daftar bukan penggunaan terakhir setiap item. |
 | SAM dan rahasia LSA | Metadata login/kata sandi/kedaluwarsa/rahasia dan kunci tidak menggantikan log autentikasi. |
+| [DPAPI](../artifacts/dpapi.md#timeline-behavior) | Waktu penulisan terakhir kredensial Credential Manager (hanya setelah dibuka, karena waktunya terenkripsi), waktu penulisan terakhir kredensial vault, dan waktu kedaluwarsa master key pilihan, dengan target atau berkas sebagai path. Tidak ada peristiwa yang berisi rahasia, bahkan dari keluaran yang dibuat dengan `--reveal`. Master key dan entri CREDHIST tidak menyimpan waktunya sendiri. |
 | Layanan, TaskCache, persistensi registry, BCD | Metadata kunci/konfigurasi dan waktu tugas eksplisit. Penulisan kunci layanan tidak membuktikan eksekusinya. |
 | Jaringan dan USB | Profil/sewa jaringan, pemasangan/kedatangan/pelepasan perangkat dan kunci. Waktu pengguna USB MountPoints2 asli tetap merujuk hive pengguna terkait. |
 | Informasi sistem, program terpasang, AppCompat, riwayat aplikasi | Metadata pemasangan, shutdown, inventaris/aktivitas dan kunci. Array profil/versi asli mempertahankan waktu bertingkat. |

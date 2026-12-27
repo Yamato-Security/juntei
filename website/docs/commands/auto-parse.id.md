@@ -162,7 +162,7 @@ Konfigurasi zona waktu sistem yang dikumpulkan tersedia di hasil
 
 ## Parser yang dijalankannya { #parsers-it-runs }
 
-[**272 artefak dalam 64 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**280 artefak dalam 65 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Kegagalan satu parser tidak menghentikan parser lainnya. `auto-parse` menjalankan tugas-tugas ini untuk setiap komputer
 yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasarkan sumber yang sama seperti penguraian manual, seperti
@@ -217,6 +217,9 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - konfigurasi boot (BCD dan BCD-Template)
 - profil jaringan, antarmuka, share, port proxy, dan route
 - nama dan waktu LSA secrets, serta cached domain logon yang sedang digunakan (tidak ada yang didekripsi)
+- [Kredensial dan Kunci DPAPI](../artifacts/dpapi.md): master key, CREDHIST, berkas Credential Manager, vault,
+  profil Wi-Fi, dan kunci browser Chromium, beserta apa yang dibuka oleh `DPAPI_SYSTEM` milik komputer itu sendiri
+  (tidak ada kata sandi yang diterima dan tidak ada rahasia yang diungkap)
 - [Log Asisten Kompatibilitas Program](../artifacts/pca.md)
 - [Riwayat PowerShell](../artifacts/powershell-history.md), [Transkrip PowerShell](../artifacts/powershell-transcripts.md), [Riwayat shell Unix dan REPL](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
@@ -262,6 +265,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -442,7 +447,7 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 
 | Kategori | Artefak |
 |---|---|
-| `Accounts` | Akun lokal SAM, nama dan waktu LSA secrets, permintaan sertifikat AD CS |
+| `Accounts` | Akun lokal SAM, nama dan waktu LSA secrets, master key, kredensial, vault, profil Wi-Fi, dan kunci browser DPAPI, permintaan sertifikat AD CS |
 | `Applications` | Riwayat aplikasi (jejak alat pihak ketiga) |
 | `Applications` | Program terinstal |
 | `BrowserActivity` | Riwayat, unduhan, cookie, dan riwayat formulir browser web, termasuk entri terhapus yang dipulihkan; WebCache milik Internet Explorer dan Edge lama |
@@ -484,6 +489,7 @@ Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, 
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
+`DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv`, dan `ActivitiesCache.csv`. Tabel yang berasal dari registry menggunakan prefiks `Registry-`, termasuk
@@ -506,6 +512,9 @@ Tabel Kebijakan Grup berada di `LateralMovement`, satu berkas per tabel, seperti
 [Analisis Kebijakan Grup](gpo-analysis.md#in-auto-parse-and-super-timeline).
 Akun Active Directory berada di `LateralMovement/NTDS.csv`, di samping tabel Kebijakan Grup, beserta
 `NTDS-logs.txt`; lihat [Akun Active Directory](../artifacts/ntds.md#automatic-parsing).
+Record DPAPI berada di `Accounts/DPAPI.csv`, beserta `DPAPI-logs.txt`. Record ini berisi metadata dan apa yang
+dibuka oleh `DPAPI_SYSTEM` milik komputer itu sendiri, hanya dengan panjang rahasianya; lihat
+[Kredensial dan Kunci DPAPI](../artifacts/dpapi.md#automatic-parsing).
 Record cache bitmap RDP berada di `LateralMovement/RdpCache.csv`, dan kolase setiap berkas cache berada di
 `LateralMovement/RdpCache/<user>/<cache file>/`, dengan setiap tile di sampingnya bila
 `--extract-rdp-tiles` diberikan; lihat [Cache Bitmap RDP](../artifacts/rdp-cache.md#automatic-parsing).

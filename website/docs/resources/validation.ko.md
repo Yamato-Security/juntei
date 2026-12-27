@@ -57,6 +57,19 @@ dissect.database 테스트에 포함된 Windows Server 2019 CA의 공개 데이�
 엔트리에서 같은 URL, 마지막 동기화 시간, Last-Modified 시간, 콘텐츠 크기, ETag, Content MD5를 읽습니다.
 레이아웃은 공개되지 않은 실제 캐시와도 대조했습니다.
 
+## DPAPI { #dpapi }
+
+`parse-dpapi`는 파일을 직접 읽고 암호 연산도 직접 수행합니다. 해시와 암호화에는 RustCrypto의 크레이트를, 도메인 백업 키의 RSA 단계에는 `num-bigint`를 사용합니다(`rsa` 크레이트는 해결되지 않은 타이밍 권고 RUSTSEC-2023-0071 때문에 사용하지 않았습니다). 모든 비밀 정보를 Fortra의 impacket 0.13.1과 비교했습니다. 마스터 키, CREDHIST, 자격 증명, 볼트, Wi-Fi 키는 impacket의 `dpapi` 모듈과, `SYSTEM`과 `SECURITY` 하이브에서 얻는 `DPAPI_SYSTEM`은 `secretsdump`와 비교했으며, 앱 바인딩 브라우저 키의 단계(AES-GCM과 ChaCha20-Poly1305)는 pycryptodome으로 따로 처리했습니다. 비교할 때 impacket을 실행했을 뿐이며, 그 코드는 Juntei에 전혀 포함되어 있지 않습니다.
+
+| 테스트 파일 | 키 자료 | 비교한 비밀 정보 | 차이 |
+|---|---|---:|---:|
+| 합성 수집 데이터(`synthetic/C`) | 로컬 암호, NT 해시 두 개, 하이브에서 얻은 `DPAPI_SYSTEM` | 29개와 `DPAPI_SYSTEM` 값 두 개 | 0 |
+| 합성 도메인 계정(`synthetic/C/Users`) | 도메인 백업 키(`.pvk`) | 3 | 0 |
+| 암호를 변경한 뒤의 Windows 11 26H2 계정(`lab/after`) | 새 암호와 CREDHIST 체인 | 15 | 0 |
+| 변경 전의 같은 계정(`lab/before`) | 이전 암호 | 1 | 0 |
+
+합성 데이터의 비밀 정보는 평문으로 저장된 Wi-Fi 키 하나를 제외한 수집 데이터의 모든 비밀 정보입니다. 여기에는 Windows Vista 방식의 HMAC-SHA-1 및 3DES 마스터 키, CREDHIST를 통해서만 열리는 키, 도메인 계정의 두 가지 NT 해시 형식, 그리고 현재와 이전 `DPAPI_SYSTEM`으로 보호된 컴퓨터 키와 SYSTEM 사용자 키가 포함됩니다. 랩 컴퓨터에서는 그 컴퓨터 자체의 `SYSTEM`과 `SECURITY` 하이브 및 컴퓨터 키로 실행하여 다음 항목도 열었습니다. Windows가 그 계정을 위해 저장한 예약된 작업 자격 증명, 컴퓨터 키로 보호된 Wi-Fi 키, 그리고 테스트용으로 만든 내용(플래그 1, 2, 3과 일반 키)을 Windows가 SYSTEM으로 한 번, 해당 계정으로 한 번, 두 겹의 DPAPI 계층으로 감싸 기록한 앱 바인딩 브라우저 키입니다. impacket도 같은 비밀 정보 24개를 얻었습니다. 이 파일에는 컴퓨터의 키가 들어 있으므로 공개하지 않습니다. Juntei의 테스트는 `--reveal`을 지정하지 않으면 어떤 비밀 정보도 CSV, JSON, JSONL 출력, 요약, 로그 또는 슈퍼 타임라인에 나타나지 않는지, 그리고 손상되거나 중간에 잘린 파일을 실행을 멈추지 않고 보고하는지도 확인합니다. 자세한 내용과 체크섬은 `test_files/dpapi/README.md`에 있습니다.
+
 ## 마스터 파일 테이블 { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser)의 mft 크레이트는 Omer Ben-Amram의

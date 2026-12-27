@@ -165,7 +165,7 @@ sonuçlarında bulunur.
 
 ## Çalıştırdığı ayrıştırıcılar { #parsers-it-runs }
 
-[**64 ailede 272 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**65 ailede 280 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Bir ayrıştırıcının başarısız olması diğerlerini durdurmaz. `auto-parse`, keşfedilen her bilgisayar
 için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`
@@ -221,6 +221,9 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - ağ profilleri, arabirimler, paylaşımlar, bağlantı noktası proxy'leri ve yollar
 - LSA sırlarının adları ve zamanları ile kullanımdaki önbelleğe alınmış etki alanı oturum açmaları
   (hiçbir şeyin şifresi çözülmez)
+- [DPAPI Kimlik Bilgileri ve Anahtarları](../artifacts/dpapi.md): ana anahtarlar, CREDHIST, Kimlik Bilgileri
+  Yöneticisi dosyaları, kasalar, Wi-Fi profilleri ve Chromium tarayıcı anahtarları ile bilgisayarın kendi
+  `DPAPI_SYSTEM` değerinin açtıkları (hiçbir parola alınmaz ve hiçbir sır açığa çıkarılmaz)
 - [Program Uyumluluk Yardımcısı Günlükleri](../artifacts/pca.md)
 - [PowerShell geçmişi](../artifacts/powershell-history.md), [PowerShell transkriptleri](../artifacts/powershell-transcripts.md), [Unix kabuğu ve REPL geçmişi](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
@@ -267,6 +270,8 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -447,7 +452,7 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 
 | Kategori | Artefaktlar |
 |---|---|
-| `Accounts` | SAM yerel hesapları, LSA sırlarının adları ve zamanları, AD CS sertifika istekleri |
+| `Accounts` | SAM yerel hesapları, LSA sırlarının adları ve zamanları, DPAPI ana anahtarları, kimlik bilgileri, kasalar, Wi-Fi profilleri ve tarayıcı anahtarları, AD CS sertifika istekleri |
 | `Applications` | Uygulama geçmişi (üçüncü taraf araçların izleri) |
 | `Applications` | Yüklü programlar |
 | `BrowserActivity` | Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi; kurtarılan silinmiş girdilerle birlikte; Internet Explorer'ın ve eski Edge'in WebCache verileri |
@@ -490,6 +495,7 @@ Varsayılan CSV dosya adları şunlardır: `Registry-SAM.csv`, `LNK.csv`, `Recyc
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
+`DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` ve `ActivitiesCache.csv`. Kayıt defterinden türetilen tablolar `Registry-` önekini kullanır; buna
@@ -512,6 +518,9 @@ Grup İlkesi tabloları `LateralMovement` içindedir; her tablo için bir dosya 
 [Grup İlkesi Analizi](gpo-analysis.md#in-auto-parse-and-super-timeline).
 Active Directory hesapları, Grup İlkesi tablolarının yanında `LateralMovement/NTDS.csv` içindedir ve bunlarla
 birlikte `NTDS-logs.txt` bulunur; bkz. [Active Directory Hesapları](../artifacts/ntds.md#automatic-parsing).
+DPAPI kayıtları `Accounts/DPAPI.csv` içindedir ve bunlarla birlikte `DPAPI-logs.txt` bulunur. Kayıtlar meta
+verileri ve bilgisayarın kendi `DPAPI_SYSTEM` değerinin açtıklarını yalnızca sır uzunluklarıyla içerir; bkz.
+[DPAPI Kimlik Bilgileri ve Anahtarları](../artifacts/dpapi.md#automatic-parsing).
 RDP bitmap önbelleği kayıtları `LateralMovement/RdpCache.csv` içindedir; her önbellek dosyasının kolajı
 `LateralMovement/RdpCache/<user>/<cache file>/` içindedir ve `--extract-rdp-tiles` verildiğinde tüm karolar da
 yanında bulunur; bkz. [RDP Bitmap Önbelleği](../artifacts/rdp-cache.md#automatic-parsing).

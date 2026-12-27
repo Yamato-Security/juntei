@@ -1,6 +1,6 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
-[**272 einzelne Artefakte in 64 Gruppen**](#individual-artifacts)
+[**280 einzelne Artefakte in 65 Gruppen**](#individual-artifacts)
 
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
@@ -62,6 +62,7 @@
 | Datenbank der AD CS-Zertifizierungsstelle · [Zertifikatsperrlisten](../artifacts/certlog.md#crls) | `parse-ese certlog` | Jede Zertifikatanforderung, die eine Zertifizierungsstelle erhalten hat: wer sie wann gestellt hat, ob sie abgelehnt oder das Zertifikat ausgestellt oder gesperrt wurde, sowie Namen, Verwendungszwecke und SID des Zertifikats; Hinweise, wenn ein Zertifikat eine andere Identität als den Anforderer nennt | Ein Hinweis ist ein Anhaltspunkt, kein Urteil; Namen werden nur innerhalb der Datenbank verglichen; einer „dirty“ Datenbank, die ohne ihre Protokolle gelesen wird, fehlen die neuesten Anforderungen |
 | SAM | `parse-registry sam` | Lokale Konten, Flags, RIDs, Anmelde-/Kennwortmetadaten | Nur lokale Konten; Werte der letzten Anmeldung sind kein vollständiger Anmeldeverlauf |
 | LSA-Secrets | `parse-registry lsa-secrets` | Welche Secrets die LSA enthält (Autologon, Dienstkonten, Computerkonto) und wann sie gesetzt wurden; belegte zwischengespeicherte Domänenanmeldungen | Nur Namen und Zeiten, nichts wird entschlüsselt; `DefaultPassword` kann auch ohne Autologon vorhanden sein |
+| [DPAPI-Anmeldeinformationen und -Schlüssel](../artifacts/dpapi.md) (Masterschlüssel, `CREDHIST`, Anmeldeinformationsverwaltung, Tresore, WLAN-Profile, `Local State` von Chromium) | `parse-dpapi` | Gespeicherte Windows-Anmeldeinformationen mit Zielen, Benutzernamen und letzten Schreibzeiten, Tresoreinträge, WLANs, Kennwortänderungen und Ablauf des bevorzugten Schlüssels; mit einem Kennwort, NT-Hash, Domänen-Sicherungsschlüssel oder `DPAPI_SYSTEM` die Geheimnisse selbst (nur mit `--reveal`) | Eine gespeicherte Anmeldeinformation beweist nicht, dass sie verwendet wurde; Anmeldeinformationen von Benutzern erfordern das Schlüsselmaterial des Kontos; Kennwörter und Cookies der Browser werden nicht entschlüsselt |
 | Überwachungsrichtlinie | `parse-registry auditpol` | Welche Sicherheitsereignisse das System protokollieren sollte und welche Ereignisse daher ohnehin nicht aufgezeichnet worden wären | Die Richtlinie zum Zeitpunkt des letzten Schreibens des Hives; Änderungen werden durch Ereignis 4719 protokolliert |
 | [Active-Directory-Konten](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Benutzer, Computer, Gruppen, verwaltete Dienstkonten und Vertrauensstellungskonten, auch gelöschte: Konto-Flags, SPNs und Delegierung; Erstellungs-, Kennwort-, Anmelde- und Löschzeitpunkte; Gruppenmitgliedschaften mit den Zeitpunkten ihrer Aufnahme und Entfernung | `lastLogon` und `badPasswordTime` gelten nur für einen Domänencontroller; `lastLogonTimestamp` liegt bis zu 14 Tage zurück; der Kopie einer anderen Domäne in einem globalen Katalog fehlen viele Kontoattribute; Tombstones behalten wenige Attribute |
 | [Gruppenrichtlinien in Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, Verknüpfungen, Berechtigungen und Geltungsbereich auf einem Domänencontroller | Eine Verknüpfung belegt keine Anwendung der Richtlinie. Vergleichen Sie die Registry und die zwischengespeicherten Richtliniendateien auf dem Endgerät. |
@@ -69,7 +70,7 @@
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
-## 272 einzelne Artefakte in 64 Gruppen { #individual-artifacts }
+## 280 einzelne Artefakte in 65 Gruppen { #individual-artifacts }
 
 Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
 

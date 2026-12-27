@@ -1,6 +1,6 @@
 # Guide des artefacts { #artifact-guide }
 
-[**272 artefacts répartis en 64 familles**](../overview/supported-evidence.md#individual-artifacts)
+[**280 artefacts répartis en 65 familles**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserve des traces qui se recoupent dans le système de fichiers, le Registre, les bases de données de compatibilité,
 l'historique de l'interface utilisateur, la comptabilisation des ressources et les produits de sécurité. Juntei analyse ces sources,
@@ -44,6 +44,7 @@ mais l'enquêteur doit toujours interpréter ce que signifie chacune d'elles.
 | Quels programmes Defender a-t-il analysés, et quels fichiers et lignes de commande a-t-il signalés ? | [Journaux de protection Defender](defender-logs.md) | [Historique des détections Defender](defender-history.md), [Prefetch](prefetch.md), journaux d'événements |
 | Qu'a supprimé Defender ? | [Quarantaine Defender](defender-quarantine.md) | Journaux d'événements, `$MFT`, journal USN |
 | Des comptes locaux ont-ils été ajoutés ou modifiés ? | [SAM](sam.md) | Journaux d'événements Security et historique des transactions du Registre |
+| Quels identifiants un utilisateur a-t-il enregistrés, pour quels serveurs et quels sites, et quels réseaux Wi-Fi l'ordinateur connaissait-il ? | [Identifiants et clés DPAPI](dpapi.md) | Événements d'ouverture de session (4624, et 4648 pour les identifiants explicites), [Accès à distance (côté utilisateur)](remote-access.md), [Réseaux](networks.md), [Secrets LSA](lsa-secrets.md) |
 | Qui a obtenu un certificat de l'AC, et pour quelle identité ? Ce certificat permet-il d'ouvrir une session sous l'identité de quelqu'un d'autre ? | [Base de données de l'autorité de certification AD CS](certlog.md) | Journaux Security des contrôleurs de domaine (événement 4768 avec champs de certificat), événements d'audit de l'AC, [UAL](ual.md) |
 
 ## Lire les avertissements avant les champs { #read-warnings-before-fields }

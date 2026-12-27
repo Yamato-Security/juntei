@@ -1,6 +1,6 @@
 # Panduan artefak { #artifact-guide }
 
-[**272 artefak dalam 64 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**280 artefak dalam 65 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,
@@ -44,6 +44,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Program mana yang dipindai Defender, dan baris perintah serta berkas apa yang dilaporkannya? | [Log Perlindungan Defender](defender-logs.md) | [Riwayat Deteksi Defender](defender-history.md), [Prefetch](prefetch.md), log peristiwa |
 | Apa yang dihapus oleh Defender? | [Karantina Defender](defender-quarantine.md) | Log peristiwa, `$MFT`, Jurnal USN |
 | Apakah akun lokal ditambahkan atau diubah? | [SAM](sam.md) | Log peristiwa Security dan riwayat transaksi registry |
+| Kredensial apa yang disimpan pengguna, untuk server dan situs mana, dan jaringan Wi-Fi mana yang dikenal komputer? | [Kredensial dan Kunci DPAPI](dpapi.md) | Peristiwa logon (4624, dan 4648 dengan kredensial eksplisit), [Akses jarak jauh (sisi pengguna)](remote-access.md), [Jaringan](networks.md), [Rahasia LSA](lsa-secrets.md) |
 | Siapa yang mendapat sertifikat dari CA, dan untuk identitas apa? Dapatkah sertifikat itu dipakai untuk logon sebagai orang lain? | [Database Otoritas Sertifikasi AD CS](certlog.md) | Log Security domain controller (peristiwa 4768 dengan field sertifikat), peristiwa audit CA, [UAL](ual.md) |
 
 ## Baca peringatan sebelum field { #read-warnings-before-fields }

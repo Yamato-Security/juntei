@@ -148,6 +148,7 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | BAM, UserAssist, FeatureUsage | Kayıtlı etkinlik ve ayrı anahtar yazma bağlamı. Zamansız sayaç olay üretmez. |
 | RecentDocs, MRU, Aç/Kaydet MRU, ShellBags, Office | Kullanım/güven/shell zamanları ve anahtar bağlamı. Liste anahtarının zamanı her öğenin son kullanımı değildir. |
 | SAM ve LSA sırları | Hesap giriş/parola/son kullanma, sır güncelleme ve anahtar metaverileri kimlik doğrulama olay günlüklerinin yerini almaz. |
+| [DPAPI](../artifacts/dpapi.md#timeline-behavior) | Bir Kimlik Bilgileri Yöneticisi kimlik bilgisinin son yazılma zamanı (yalnızca kimlik bilgisi açıldıktan sonra: bu zaman şifrelidir), bir kasa kimlik bilgisinin son yazılma zamanı ve tercih edilen ana anahtarın son kullanma tarihi; yol olarak hedef veya dosya kullanılır. `--reveal` ile oluşturulmuş bir çıktıdan bile hiçbir olay sır içermez. Ana anahtarlar ve CREDHIST girdileri kendilerine ait bir zaman içermez. |
 | Hizmetler, TaskCache, kayıt defteri kalıcılığı, BCD | Anahtar/yapılandırma ve açık görev zamanları. Hizmet anahtarı yazımı çalıştırılma kanıtı değildir. |
 | Ağlar ve USB | Ağ profili/kira, aygıt kurma/geliş/çıkarma ve anahtar bağlamı. Yerel USB kullanıcı MountPoints2 zamanları ilgili kullanıcı kovanını korur. |
 | Sistem bilgisi, kurulu programlar, AppCompat, uygulama geçmişi | Kurulum, kapanma, envanter/etkinlik ve anahtar metaverileri. Yerel profil/sürüm dizilerinin iç zamanları korunur. |

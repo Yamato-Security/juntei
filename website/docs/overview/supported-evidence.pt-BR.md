@@ -1,6 +1,6 @@
 # Fontes de evidência compatíveis { #supported-evidence }
 
-[**272 artefatos individuais em 64 famílias**](#individual-artifacts)
+[**280 artefatos individuais em 65 famílias**](#individual-artifacts)
 
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
@@ -62,6 +62,7 @@
 | Banco de dados da autoridade de certificação do AD CS · [Listas de revogação de certificados](../artifacts/certlog.md#crls) | `parse-ese certlog` | Todas as solicitações de certificado que uma AC recebeu: quem as fez e quando, se foram emitidas, negadas ou revogadas, e os nomes, as finalidades e o SID do certificado; observações quando um certificado indica uma identidade diferente da do solicitante | Uma observação é uma pista, não um veredito; os nomes são comparados apenas dentro do banco de dados; um banco de dados sujo lido sem seus logs não traz as solicitações mais recentes |
 | SAM | `parse-registry sam` | Contas locais, flags, RIDs, metadados de logon/senha | Apenas contas locais; os valores de último logon não são um histórico completo de logons |
 | Segredos LSA | `parse-registry lsa-secrets` | Quais segredos a LSA contém (logon automático, contas de serviço, conta de computador) e quando foram definidos; logons de domínio em cache em uso | Apenas nomes e horários, nada é descriptografado; `DefaultPassword` pode existir mesmo sem logon automático |
+| [Credenciais e chaves do DPAPI](../artifacts/dpapi.md) (chaves mestras, `CREDHIST`, Gerenciador de Credenciais, cofres, perfis de Wi-Fi, `Local State` do Chromium) | `parse-dpapi` | Credenciais do Windows salvas com seus destinos, nomes de usuário e últimas gravações, entradas dos cofres, redes Wi-Fi, alterações de senha e expiração da chave preferida; com uma senha, um hash NT, uma chave de backup do domínio ou o `DPAPI_SYSTEM`, os próprios segredos (apenas com `--reveal`) | Uma credencial salva não prova que foi usada; credenciais de usuários exigem o material de chaves da conta; senhas e cookies dos navegadores não são descriptografados |
 | Política de auditoria | `parse-registry auditpol` | Quais eventos de segurança o sistema estava configurado para registrar e, portanto, quais eventos não teriam sido registrados de qualquer forma | A política de quando o hive foi gravado pela última vez; alterações são registradas pelo evento 4719 |
 | [Contas do Active Directory](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Usuários, computadores, grupos, contas de serviço gerenciadas e contas de confiança, inclusive os excluídos: flags de conta, SPNs e delegação; horários de criação, de senha, de logon e de exclusão; associações a grupos com os horários em que foram adicionadas e removidas | `lastLogon` e `badPasswordTime` são de um único controlador de domínio; `lastLogonTimestamp` pode estar até 14 dias atrasado; a cópia de outro domínio em um catálogo global não tem muitos atributos de conta; os tombstones guardam poucos atributos |
 | [Política de Grupo no Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, vínculos, permissões e escopo em um controlador de domínio | Um vínculo não comprova que o computador aplicou a política. Compare com o Registro e os arquivos de política em cache no computador. |
@@ -69,7 +70,7 @@
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
 | Informações do sistema | `parse-registry system-info` | Nomes do computador e do domínio, versão e data de instalação do Windows, fuso horário, último desligamento, último usuário, perfis, SIDs | A configuração no momento da coleta; `InstallDate` muda com atualizações de recursos, e o Windows 11 se identifica como Windows 10 |
 
-## 272 artefatos individuais em 64 famílias { #individual-artifacts }
+## 280 artefatos individuais em 65 famílias { #individual-artifacts }
 
 Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjunto de registros de banco de dados. BAM e DAM são contados separadamente. As versões ESE e SQLite do Windows Search formam uma única família. Cópias, logs rotacionados, arquivos de recuperação, imagens de disco e regras de detecção não aumentam o total.
 

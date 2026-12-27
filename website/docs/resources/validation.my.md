@@ -66,6 +66,19 @@ Windows 11 ESE ၏ LZ4 compression ကို ဖတ်နိုင်အော�
 သည် ၎င်းဖတ်နိုင်သော entry တိုင်းမှ တူညီသော URL၊ နောက်ဆုံး sync အချိန်၊ Last-Modified အချိန်၊ content အရွယ်အစား၊ ETag
 နှင့် Content MD5 တို့ကို ဖတ်ပါသည်။ Layout ကို အများသုံး မဟုတ်သော တကယ့် cache များနှင့်လည်း တိုက်စစ်ထားပါသည်။
 
+## DPAPI { #dpapi }
+
+`parse-dpapi` သည် ဖိုင်များကို ဖတ်ပြီး cryptography ကို ကိုယ်တိုင် လုပ်ဆောင်ပါသည်။ hash များနှင့် cipher များအတွက် RustCrypto ၏ crate များကို၊ domain backup key များ၏ RSA အဆင့်အတွက် `num-bigint` ကို အသုံးပြုပါသည် (`rsa` crate တွင် ဖြေရှင်းမပြီးသေးသော timing advisory RUSTSEC-2023-0071 ရှိသောကြောင့် ရှောင်ခဲ့ပါသည်)။ Secret တိုင်းကို Fortra ၏ impacket 0.13.1 နှင့် နှိုင်းယှဉ်ခဲ့ပါသည်- master key များ၊ CREDHIST၊ credential များ၊ vault များနှင့် Wi-Fi key များအတွက် ၎င်း၏ `dpapi` module ကို၊ `SYSTEM` နှင့် `SECURITY` hive များမှ `DPAPI_SYSTEM` အတွက် `secretsdump` ကို အသုံးပြုခဲ့ပြီး app-bound ဘရောက်ဇာ အဆင့်များ (AES-GCM နှင့် ChaCha20-Poly1305) ကို pycryptodome ဖြင့် သီးခြား လုပ်ဆောင်ခဲ့ပါသည်။ နှိုင်းယှဉ်မှုသည် impacket ကို run ရုံသာ ဖြစ်ပြီး ၎င်း၏ code တစ်စုံတစ်ရာမျှ Juntei တွင် မပါဝင်ပါ။
+
+| စမ်းသပ်ဖိုင်များ | Key material | နှိုင်းယှဉ်ခဲ့သော secret | ကွာခြားမှု |
+|---|---|---:|---:|
+| Synthetic collection (`synthetic/C`) | Local password၊ NT hash နှစ်ခု၊ hive များမှ `DPAPI_SYSTEM` | 29 နှင့် `DPAPI_SYSTEM` value နှစ်ခုလုံး | 0 |
+| Synthetic domain အကောင့်များ (`synthetic/C/Users`) | Domain backup key (`.pvk`) | 3 | 0 |
+| Password ပြောင်းပြီးနောက် Windows 11 26H2 အကောင့် (`lab/after`) | Password အသစ်နှင့် CREDHIST chain | 15 | 0 |
+| ပြောင်းလဲမှု မတိုင်မီ ထိုအကောင့်ပင် (`lab/before`) | Password အဟောင်း | 1 | 0 |
+
+Synthetic secret များသည် စာသားအတိုင်း သိမ်းထားသော Wi-Fi key တစ်ခုမှလွဲ၍ collection ထဲရှိ secret အားလုံး ဖြစ်ပါသည်။ ၎င်းတို့တွင် Windows Vista ပုံစံ HMAC-SHA-1 နှင့် 3DES master key တစ်ခု၊ CREDHIST မှတစ်ဆင့်သာ ဖွင့်နိုင်သော key များ၊ domain အကောင့်များ၏ NT hash ပုံစံ နှစ်မျိုးလုံးနှင့် လက်ရှိနှင့် ယခင် `DPAPI_SYSTEM` အောက်ရှိ machine key နှင့် SYSTEM user key များ ပါဝင်ပါသည်။ Lab ကွန်ပျူတာပေါ်တွင် ၎င်း၏ ကိုယ်ပိုင် `SYSTEM` နှင့် `SECURITY` hive များနှင့် machine key များဖြင့် run သည့်အခါ Windows က ထိုအကောင့်အတွက် သိမ်းထားသော scheduled task credential တစ်ခု၊ machine key ဖြင့် ကာကွယ်ထားသော Wi-Fi key တစ်ခုနှင့် app-bound ဘရောက်ဇာ key များကိုလည်း ဖွင့်နိုင်ခဲ့ပါသည်။ ထို ဘရောက်ဇာ key များ၏ DPAPI အလွှာနှစ်ခုကို Windows က SYSTEM အဖြစ်နှင့် ထိုအကောင့်အဖြစ် ရေးခဲ့ပြီး အတွင်းရှိ အကြောင်းအရာကို test အတွက် ပြုလုပ်ထားခြင်း ဖြစ်ပါသည် (flag 1၊ 2 နှင့် 3 နှင့် ရိုးရိုး key တစ်ခု)- impacket သည် တူညီသော secret 24 ခုကို ပေးခဲ့ပါသည်။ ထိုဖိုင်များတွင် ကွန်ပျူတာ၏ key များ ပါဝင်သောကြောင့် ထုတ်ပြန်မထားပါ။ `--reveal` မပါဘဲ မည်သည့် secret ကမျှ CSV၊ JSON သို့မဟုတ် JSONL output၊ အနှစ်ချုပ်၊ log သို့မဟုတ် super timeline သို့ မရောက်ကြောင်းနှင့် ပျက်စီးနေသော ဖိုင်များနှင့် အဆုံးထိ မပါသော ဖိုင်များကို run ကို မရပ်ဘဲ အစီရင်ခံကြောင်းကိုလည်း Juntei ၏ test များက စစ်ဆေးပါသည်။ အသေးစိတ်နှင့် checksum များကို `test_files/dpapi/README.md` တွင် ကြည့်ပါ။
+
 ## ပင်မဖိုင်ဇယား { #master-file-table }
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ၏ mft crate သည် Omer

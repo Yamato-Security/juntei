@@ -88,6 +88,12 @@ kendisine başvurun.
   okuması olmuştur; Fortra'nın **impacket** ESE okuyucusu ise `link_table` için ikinci bir okuma
   sağlamıştır. dissect.database'in testleri, GOAD laboratuvarının etki alanı denetleyicisi ve AD LDS
   veritabanlarını sağlamıştır.
+- Fortra'nın **impacket** projesi (`dpapi` modülü ve `secretsdump`), DPAPI ana anahtarlarının, CREDHIST'in,
+  kimlik bilgilerinin, kasaların, Wi-Fi anahtarlarının ve `DPAPI_SYSTEM` değerinin bağımsız okuması olmuştur;
+  biçimler için Microsoft'un DPAPI ve Kimlik Bilgileri Yöneticisi yapılarına ilişkin belgelerinden de
+  yararlanılmıştır.
+  Chromium'un uygulamaya bağlı şifrelemesi üzerine yayımlanmış araştırmalar, bu şifrelemenin anahtar
+  bayrakları için başvuru kaynağı olmuştur.
 - Fox-IT'nin **dissect.database** `certlog` aracı ile testlerindeki William Billaud'nun herkese açık CA
   veritabanı, Microsoft'un
   [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) belgesi ve

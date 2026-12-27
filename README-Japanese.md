@@ -153,7 +153,7 @@ E01 または VHDX のイメージ、RAW のディスク、ページファイル
 | **[ローカルアカウント](https://yamato-security.github.io/juntei/ja/artifacts/sam/)** (`SAM`) — ローカルユーザー名、RID、アカウントフラグ、記録されたログオンとパスワードのメタデータ。 | Registry | 1 |
 | **[LSA シークレット](https://yamato-security.github.io/juntei/ja/artifacts/lsa-secrets/)** (`SECURITY`) — LSA が保持するシークレット（自動ログオン、サービスアカウント、コンピュータアカウントのパスワードなど）の種類と設定時刻、使用中のキャッシュ済みドメインログオン。名前と時刻のみを扱い、復号は行いません。 | Registry | 2 |
 | **[AD CS 証明機関のデータベース](https://yamato-security.github.io/juntei/ja/artifacts/certlog/)** (`<CA name>.edb`) — 証明書要求とその処理結果、発行された証明書、要求者と証明書の名前の差異に関する注記、公開された証明書失効リスト（CRL）。 | ESE | 2 |
-| **[DPAPI の資格情報と鍵](https://yamato-security.github.io/juntei/ja/artifacts/dpapi/)** (`Protect\<SID>`、`Preferred`、`CREDHIST`、`Credentials`、`Policy.vpol`、`*.vcrd`、Wi-Fi プロファイル、`Local State`) — アカウントごとの DPAPI マスターキーとパスワード履歴、資格情報マネージャーと Vault の資格情報、Wi-Fi のキー、Chromium 系ブラウザーのキーです。接続先、ユーザー名、時刻を示し、パスワード、NT ハッシュ、ドメインのバックアップキーがあれば秘密そのものも復号します（出力するのは `--reveal` を付けたときだけです）。 | File | 8 |
+| **[DPAPI の資格情報とキー](https://yamato-security.github.io/juntei/ja/artifacts/dpapi/)** (`Protect\<SID>`、`Preferred`、`CREDHIST`、`Credentials`、`Policy.vpol`、`*.vcrd`、Wi-Fi プロファイル、`Local State`) — アカウントごとの DPAPI マスターキーとパスワード履歴、資格情報マネージャーと Vault の資格情報、Wi-Fi のキー、Chromium 系ブラウザのキーです。ターゲット、ユーザー名、時刻を示し、パスワード、NT ハッシュ、ドメインのバックアップキーのいずれかがあれば、シークレットそのものも復号します（出力するのは `--reveal` を指定した場合だけです）。 | File | 8 |
 
 ### アプリケーション
 

@@ -1,6 +1,6 @@
 # समर्थित साक्ष्य स्रोत { #supported-evidence }
 
-[**64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
+[**65 समूहों में 280 अलग-अलग आर्टिफ़ैक्ट**](#individual-artifacts)
 
 | साक्ष्य स्रोत | Juntei command | सबसे अधिक उपयोगी | महत्वपूर्ण सीमा |
 |---|---|---|---|
@@ -62,6 +62,7 @@
 | AD CS प्रमाणन प्राधिकरण डेटाबेस · [प्रमाणपत्र निरस्तीकरण सूचियाँ](../artifacts/certlog.md#crls) | `parse-ese certlog` | किसी CA को मिला हर certificate request: किसने और कब माँगा, वह issue, deny या revoke हुआ या नहीं, और certificate के names, purposes और SID; जहाँ certificate requester के अलावा किसी दूसरी identity का नाम देता है, वहाँ notes | Note एक lead है, निर्णय नहीं; names की तुलना केवल database के भीतर होती है; अपने logs के बिना पढ़े गए dirty database में उसके सबसे नए requests नहीं होते |
 | SAM | `parse-registry sam` | Local accounts, flags, RIDs, logon/password metadata | केवल local accounts; last-logon values पूर्ण logon इतिहास नहीं हैं |
 | LSA सीक्रेट | `parse-registry lsa-secrets` | LSA कौन-से secrets रखता है (autologon, service accounts, machine account) और वे कब सेट किए गए; उपयोग में cached domain logons | केवल नाम और समय, कुछ भी decrypt नहीं; `DefaultPassword` autologon के बिना भी मौजूद हो सकता है |
+| [DPAPI क्रेडेंशियल और कुंजियाँ](../artifacts/dpapi.md) (master keys, `CREDHIST`, Credential Manager, vaults, Wi-Fi profiles, Chromium `Local State`) | `parse-dpapi` | Saved Windows credentials, उनके targets, user names और last write times के साथ; vault entries, Wi-Fi networks, password बदलाव और preferred key की expiry; password, NT hash, domain backup key या `DPAPI_SYSTEM` के साथ स्वयं secrets (केवल `--reveal` के साथ) | Saved credential इस बात का प्रमाण नहीं कि उसका उपयोग हुआ; users के credentials के लिए account का key material चाहिए; browser passwords और cookies decrypt नहीं किए जाते |
 | ऑडिट नीति | `parse-registry auditpol` | सिस्टम किन security events को log करने के लिए सेट था, और इसलिए कौन-से events वैसे भी दर्ज नहीं होते | Hive के आख़िरी बार लिखे जाने के समय की policy; बदलाव event 4719 द्वारा log किए जाते हैं |
 | [Active Directory खाते](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Users, computers, groups, managed service और trust accounts, हटाए गए accounts सहित: account flags, SPNs और delegation; बनाए जाने, password, logon और हटाए जाने के समय; group memberships, उनके जोड़े और हटाए जाने के समय सहित | `lastLogon` और `badPasswordTime` केवल एक domain controller के होते हैं; `lastLogonTimestamp` 14 दिन तक पीछे रह सकता है; किसी global catalog में दूसरे domain की copy में कई account attributes नहीं होते; tombstones में कुछ ही attributes बचते हैं |
 | [Active Directory की समूह नीति](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | डोमेन नियंत्रक पर GPO, लिंक, अनुमतियाँ और दायरा | लिंक से यह साबित नहीं होता कि कंप्यूटर ने नीति लागू की। उस कंप्यूटर की रजिस्ट्री और कैश की गई नीति फ़ाइलों से मिलान करें। |
@@ -69,7 +70,7 @@
 | रजिस्ट्री में समूह नीति की स्थिति | `parse-registry group-policy` | कंप्यूटर और उपयोगकर्ता की नीति के लिंक, सूची, इतिहास, डोमेन नियंत्रक और प्रोसेसिंग का समय | रजिस्ट्री में संकेत होने पर भी फ़ाइल न मिलने का कारण अधूरा संग्रह या कैश अपडेट हो सकता है। स्क्रिप्ट चलने की पुष्टि के लिए उसी कंप्यूटर पर प्रोसेस बनने की घटनाएँ देखें। |
 | सिस्टम जानकारी | `parse-registry system-info` | Computer और domain नाम, Windows version और install तिथि, time zone, अंतिम shutdown, अंतिम उपयोगकर्ता, profiles, SIDs | Collection के समय का configuration; `InstallDate` feature upgrades के साथ बदलता है, और Windows 11 स्वयं को Windows 10 कहता है |
 
-## 64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
+## 65 समूहों में 280 अलग-अलग आर्टिफ़ैक्ट { #individual-artifacts }
 
 हर प्रविष्टि एक अलग फ़ाइल प्रकार, रजिस्ट्री आर्टिफ़ैक्ट या डेटाबेस रिकॉर्ड समूह है। BAM और DAM को अलग-अलग गिना जाता है। Windows Search के ESE और SQLite संस्करण एक ही समूह में हैं। प्रतियों, रोटेट किए गए लॉग, रिकवरी फ़ाइलों, डिस्क इमेज और डिटेक्शन नियमों को अलग से नहीं गिना जाता।
 

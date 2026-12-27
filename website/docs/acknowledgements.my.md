@@ -86,6 +86,7 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
 - Fox-IT ၏ **dissect.database** သည် `ntds.dit` ရှိ Active Directory account များအတွက် သီးခြားလွတ်လပ်သော
   ဖတ်ရှုမှု ဖြစ်ခဲ့ပြီး Fortra ၏ **impacket** ESE reader သည် `link_table` ၏ ဒုတိယ ဖတ်ရှုမှု ဖြစ်ခဲ့ပါသည်။
   dissect.database ၏ test များက GOAD lab domain controller နှင့် AD LDS database များကို ပံ့ပိုးပေးခဲ့ပါသည်။
+- Fortra ၏ **impacket** (၎င်း၏ `dpapi` module နှင့် `secretsdump`) သည် DPAPI master key များ၊ CREDHIST၊ credential များ၊ vault များ၊ Wi-Fi key များနှင့် `DPAPI_SYSTEM` အတွက် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှု ဖြစ်ခဲ့ပြီး DPAPI နှင့် Credential Manager structure များအကြောင်း Microsoft ၏ documentation သည် format များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။ Chromium ၏ app-bound encryption အကြောင်း ထုတ်ပြန်ထားသော သုတေသနသည် ၎င်း၏ key flag များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပါသည်။
 - Fox-IT ၏ **dissect.database** `certlog` tool နှင့် ၎င်း၏ test များရှိ William Billaud ၏ အများသုံး CA database၊
   Microsoft ၏ [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) နှင့် **Velociraptor** နှင့်
   **artemis** တို့၏ CA database reader များသည် AD CS certification authority database များအတွက် ကိုးကားချက်များ

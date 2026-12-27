@@ -79,6 +79,7 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 - Fox-IT의 **dissect.database**는 `ntds.dit`에 있는 Active Directory 계정의 독립적인 판독 결과를 제공했으며, Fortra의
   **impacket** ESE 리더는 `link_table`의 두 번째 판독 결과를 제공했습니다. dissect.database의 테스트는 GOAD 랩의
   도메인 컨트롤러와 AD LDS 데이터베이스를 제공했습니다.
+- Fortra의 **impacket**(`dpapi` 모듈과 `secretsdump`)은 DPAPI 마스터 키, CREDHIST, 자격 증명, 볼트, Wi-Fi 키, `DPAPI_SYSTEM`의 독립적인 판독 결과를 제공했고, DPAPI와 자격 증명 관리자 구조체에 관한 Microsoft 문서는 형식의 참고 자료가 되었습니다. Chromium의 앱 바인딩 암호화에 관해 공개된 연구는 그 키 플래그의 참고 자료가 되었습니다.
 - Fox-IT **dissect.database**의 `certlog` 도구와 그 테스트에 포함된 William Billaud의 공개 CA 데이터베이스,
   Microsoft의 [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), **Velociraptor**와
   **artemis**의 CA 데이터베이스 리더는 AD CS 인증 기관 데이터베이스의 참고 자료가 되었으며, dissect.database와

@@ -1,6 +1,6 @@
 # Sumber bukti yang didukung { #supported-evidence }
 
-[**272 artefak dalam 64 kelompok**](#individual-artifacts)
+[**280 artefak dalam 65 kelompok**](#individual-artifacts)
 
 | Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
 |---|---|---|---|
@@ -62,6 +62,7 @@
 | Database otoritas sertifikasi AD CS · [Daftar pencabutan sertifikat](../artifacts/certlog.md#crls) | `parse-ese certlog` | Setiap permintaan sertifikat yang diterima CA: siapa yang memintanya dan kapan, apakah permintaan itu diterbitkan, ditolak, atau dicabut, serta nama, tujuan penggunaan, dan SID sertifikat; keterangan bila sertifikat menyebut identitas selain pemohon | Keterangan adalah petunjuk, bukan vonis; nama hanya dibandingkan di dalam database; database dirty yang dibaca tanpa log-nya tidak memuat permintaan terbarunya |
 | SAM | `parse-registry sam` | Akun lokal, flag, RID, metadata logon/kata sandi | Hanya akun lokal; nilai last-logon bukan riwayat logon yang lengkap |
 | Rahasia LSA | `parse-registry lsa-secrets` | Rahasia apa yang disimpan LSA (autologon, akun layanan, akun mesin) dan kapan ditetapkan; logon domain yang di-cache yang sedang digunakan | Hanya nama dan waktu, tidak ada yang didekripsi; `DefaultPassword` bisa ada meskipun tanpa autologon |
+| [Kredensial dan kunci DPAPI](../artifacts/dpapi.md) (master key, `CREDHIST`, Credential Manager, vault, profil Wi-Fi, `Local State` Chromium) | `parse-dpapi` | Kredensial Windows yang tersimpan beserta target, nama pengguna, dan waktu penulisan terakhirnya, entri vault, jaringan Wi-Fi, perubahan kata sandi, dan waktu kedaluwarsa kunci pilihan; dengan kata sandi, hash NT, kunci cadangan domain, atau `DPAPI_SYSTEM`, rahasianya sendiri (hanya dengan `--reveal`) | Kredensial yang tersimpan bukan bukti bahwa kredensial itu digunakan; kredensial pengguna memerlukan materi kunci akun tersebut; kata sandi dan cookie browser tidak didekripsi |
 | Kebijakan audit | `parse-registry auditpol` | Peristiwa keamanan mana yang diatur untuk dicatat oleh sistem, dan dengan demikian peristiwa mana yang memang tidak akan tercatat | Kebijakan pada saat hive terakhir ditulis; perubahan dicatat oleh event 4719 |
 | [Akun Active Directory](../artifacts/ntds.md) (`ntds.dit`) | `parse-ese ntds` | Pengguna, komputer, grup, akun layanan terkelola, dan akun trust, termasuk yang telah dihapus: flag akun, SPN, dan delegasi; waktu pembuatan, penetapan kata sandi, logon, dan penghapusan; keanggotaan grup beserta waktu ditambahkan dan dicabut | `lastLogon` dan `badPasswordTime` hanya milik satu pengontrol domain; `lastLogonTimestamp` tertinggal hingga 14 hari; salinan domain lain di katalog global tidak memiliki banyak atribut akun; tombstone hanya menyimpan sedikit atribut |
 | [Kebijakan Grup di Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPO, tautan, izin, dan cakupan pada pengontrol domain | Tautan tidak membuktikan komputer menerapkan kebijakan. Bandingkan dengan registri dan berkas kebijakan yang disimpan dalam cache komputer tersebut. |
@@ -69,7 +70,7 @@
 | Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
-## 272 artefak dalam 64 kelompok { #individual-artifacts }
+## 280 artefak dalam 65 kelompok { #individual-artifacts }
 
 Setiap entri mewakili jenis berkas, artefak registri, atau kumpulan rekaman basis data yang berbeda. BAM dan DAM dihitung terpisah. Versi ESE dan SQLite dari Windows Search masuk satu kelompok. Salinan, rotasi log, berkas pemulihan, citra disk, dan aturan deteksi tidak menambah jumlah artefak.
 

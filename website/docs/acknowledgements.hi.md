@@ -83,6 +83,10 @@ Juntei इसलिए अस्तित्व में है क्यों
 - Fox-IT का **dissect.database** `ntds.dit` में Active Directory accounts की स्वतंत्र reading रहा, और
   Fortra के **impacket** का ESE reader `link_table` की दूसरी reading रहा।
   dissect.database के tests ने GOAD lab का domain controller और AD LDS databases उपलब्ध कराए।
+- Fortra का **impacket** (उसका `dpapi` module और `secretsdump`) DPAPI master keys, CREDHIST, credentials,
+  vaults, Wi-Fi keys और `DPAPI_SYSTEM` की स्वतंत्र reading रहा, और DPAPI तथा Credential
+  Manager structures पर Microsoft का documentation formats के लिए संदर्भ रहा। Chromium के app-bound encryption पर प्रकाशित research
+  उसके key flags के लिए संदर्भ रहा।
 - Fox-IT का **dissect.database** `certlog` tool और उसके tests में William Billaud का सार्वजनिक CA database,
   Microsoft का [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/), और **Velociraptor** तथा **artemis** के
   CA database readers AD CS certification authority databases के लिए संदर्भ रहे; Python के **cryptography**

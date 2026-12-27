@@ -161,7 +161,7 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
-[**အုပ်စု 64 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 272 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 65 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 280 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
@@ -218,6 +218,7 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
 - Boot ပြင်ဆင်မှု (BCD နှင့် BCD-Template)
 - ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ
 - LSA secret များ၏ အမည်များနှင့် အချိန်များ၊ အသုံးပြုဆဲ cached domain logon များ (မည်သည့်အရာကိုမျှ decrypt မလုပ်ပါ)
+- [DPAPI credential များနှင့် key များ](../artifacts/dpapi.md): master key များ၊ CREDHIST၊ Credential Manager ဖိုင်များ၊ vault များ၊ Wi-Fi profile များနှင့် Chromium ဘရောက်ဇာ key များ၊ ကွန်ပျူတာ၏ ကိုယ်ပိုင် `DPAPI_SYSTEM` က ဖွင့်ပေးသည့်အရာများနှင့်အတူ (password မယူပါ၊ မည်သည့် secret ကိုမျှ မဖော်ပြပါ)
 - [ပရိုဂရမ် ကိုက်ညီမှု အကူ မှတ်တမ်းများ](../artifacts/pca.md)
 - [PowerShell မှတ်တမ်း](../artifacts/powershell-history.md), [PowerShell transcript ဖိုင်များ](../artifacts/powershell-transcripts.md), [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
@@ -263,6 +264,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -443,7 +446,7 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 
 | အမျိုးအစား | Artifact များ |
 |---|---|
-| `Accounts` | SAM စက်တွင်း account များ၊ LSA secret များ၏ အမည်များနှင့် အချိန်များ၊ AD CS certificate request များ |
+| `Accounts` | SAM စက်တွင်း account များ၊ LSA secret များ၏ အမည်များနှင့် အချိန်များ၊ DPAPI master key များ၊ credential များ၊ vault များ၊ Wi-Fi profile များနှင့် ဘရောက်ဇာ key များ၊ AD CS certificate request များ |
 | `Applications` | Application မှတ်တမ်း (third-party tool များ၏ ခြေရာများ) |
 | `Applications` | ထည့်သွင်းထားသော ပရိုဂရမ်များ |
 | `BrowserActivity` | ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history၊ ပြန်လည်ရယူထားသော ဖျက်ထားသည့် entry များ အပါအဝင်။ Internet Explorer နှင့် legacy Edge ၏ WebCache |
@@ -485,6 +488,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 `ShellHistory.csv`,
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
+`DPAPI.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
 `DefenderHistory.csv`၊ `DefenderLogs.csv`၊ `DefenderQuarantine.csv`၊ `WindowsSearch.csv` နှင့် `ActivitiesCache.csv` တို့ ဖြစ်ပါသည်။ Registry မှ ဆင်းသက်လာသော table များသည်
@@ -507,6 +511,7 @@ Group Policy table များသည် `LateralMovement` တွင် table �
 [Group Policy ခွဲခြမ်းစိတ်ဖြာခြင်း](gpo-analysis.md#in-auto-parse-and-super-timeline) ကို ကြည့်ပါ။
 Active Directory account များသည် Group Policy table များဘေးရှိ `LateralMovement/NTDS.csv` တွင် ရှိပြီး
 `NTDS-logs.txt` နှင့်အတူ ထားပါသည်။ [Active Directory အကောင့်များ](../artifacts/ntds.md#automatic-parsing) ကို ကြည့်ပါ။
+DPAPI record များသည် `Accounts/DPAPI.csv` တွင် `DPAPI-logs.txt` နှင့်အတူ ရှိပါသည်။ ၎င်းတို့တွင် metadata နှင့် ကွန်ပျူတာ၏ ကိုယ်ပိုင် `DPAPI_SYSTEM` က ဖွင့်ပေးသည့်အရာများကို secret ၏ အရှည်များဖြင့်သာ ထားပါသည်။ [DPAPI credential များနှင့် key များ](../artifacts/dpapi.md#automatic-parsing) ကို ကြည့်ပါ။
 RDP bitmap cache record များသည် `LateralMovement/RdpCache.csv` တွင် ရှိပြီး cache ဖိုင်တစ်ခုစီ၏ collage သည်
 `LateralMovement/RdpCache/<user>/<cache file>/` တွင် ရှိပါသည်။ `--extract-rdp-tiles` ကို ပေးထားလျှင် tile
 တိုင်းကိုလည်း ၎င်း၏ဘေးတွင် ထားပါသည်။ [RDP ဘစ်မက် ကက်ရှ်](../artifacts/rdp-cache.md#automatic-parsing) ကို ကြည့်ပါ။

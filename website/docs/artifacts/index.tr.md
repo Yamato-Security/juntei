@@ -1,6 +1,6 @@
 # Artefakt Kılavuzu { #artifact-guide }
 
-[**64 ailede 272 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**65 ailede 280 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows; dosya sisteminde, kayıt defterinde, uyumluluk veritabanlarında, kullanıcı arabirimi geçmişinde,
 kaynak kullanım muhasebesinde ve güvenlik ürünlerinde birbiriyle örtüşen izler saklar. Juntei bu
@@ -44,6 +44,7 @@ kaynakları ayrıştırır, ancak her kaynağın ne anlama geldiğini yine de in
 | Defender hangi programları taradı ve hangi komut satırlarını ve dosyaları raporladı? | [Defender Koruma Günlükleri](defender-logs.md) | [Defender Tespit Geçmişi](defender-history.md), [Prefetch](prefetch.md), olay günlükleri |
 | Defender neyi kaldırdı? | [Defender Karantinası](defender-quarantine.md) | Olay günlükleri, `$MFT`, USN Journal |
 | Yerel hesaplar eklendi veya değiştirildi mi? | [SAM](sam.md) | Security olay günlükleri ve kayıt defteri işlem geçmişi |
+| Bir kullanıcı hangi sunucular ve siteler için hangi kimlik bilgilerini kaydetti, bilgisayar hangi Wi-Fi ağlarını biliyordu? | [DPAPI Kimlik Bilgileri ve Anahtarları](dpapi.md) | Oturum açma olayları (4624 ve açık kimlik bilgileriyle yapılan oturum açmalar için 4648), [Uzaktan Erişim (Kullanıcı Tarafı)](remote-access.md), [Ağlar](networks.md), [LSA Sırları](lsa-secrets.md) |
 | CA'dan kim sertifika aldı ve hangi kimlik için? Sertifikayla başka biri olarak oturum açılabilir mi? | [AD CS Sertifika Yetkilisi Veritabanı](certlog.md) | Etki alanı denetleyicilerinin Security olay günlükleri (sertifika alanlarını içeren 4768 olayı), CA denetim olayları, [UAL](ual.md) |
 
 ## Alanlardan önce uyarıları okuyun { #read-warnings-before-fields }

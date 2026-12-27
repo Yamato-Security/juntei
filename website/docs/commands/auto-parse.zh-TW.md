@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**64 類，共 272 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**65 類，共 280 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -208,6 +208,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - 開機設定（BCD 與 BCD-Template）
 - 網路設定檔、介面、共用、連接埠 Proxy 與路由
 - LSA 機密資訊的名稱與時間，以及使用中的快取網域登入（不會解密任何內容）
+- [DPAPI 認證資訊與金鑰](../artifacts/dpapi.md)：主金鑰、CREDHIST、認證管理員檔案、保存庫、Wi-Fi 設定檔與 Chromium 瀏覽器金鑰，以及電腦本身的 `DPAPI_SYSTEM` 能開啟的內容（不接受密碼，也不會揭露任何機密資訊）
 - [程式相容性助理記錄檔](../artifacts/pca.md)
 - [PowerShell 歷程記錄](../artifacts/powershell-history.md)、[PowerShell 文字記錄](../artifacts/powershell-transcripts.md)、[Unix Shell 與 REPL 歷程記錄](../artifacts/shell-history.md)
 - [CryptnetUrlCache](../artifacts/cryptnet-url-cache.md)
@@ -252,6 +253,8 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 │   │   ├── CertLog.csv
 │   │   ├── CertLog-CRLs.csv
 │   │   ├── CertLog-logs.txt
+│   │   ├── DPAPI.csv
+│   │   ├── DPAPI-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -432,7 +435,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 
 | 類別 | 跡證 |
 |---|---|
-| `Accounts` | SAM 本機帳戶、LSA 機密資訊的名稱與時間、AD CS 憑證要求 |
+| `Accounts` | SAM 本機帳戶、LSA 機密資訊的名稱與時間、DPAPI 主金鑰、認證資訊、保存庫、Wi-Fi 設定檔與瀏覽器金鑰、AD CS 憑證要求 |
 | `Applications` | 應用程式歷程（第三方工具的痕跡） |
 | `Applications` | 已安裝程式 |
 | `BrowserActivity` | 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程，以及復原的已刪除項目；Internet Explorer 與舊版 Edge 的 WebCache |
@@ -474,6 +477,7 @@ Amcache 與 Jump Lists 各有一個共用的記錄檔，放在其帶前綴的資
 `ShellHistory.csv`、
 `ScheduledTasks.csv`、
 `Registry-LsaSecrets.csv`、
+`DPAPI.csv`、
 `GroupPolicy.csv`、`Registry-GroupPolicy.csv`、
 `PrefetchTimeline.csv`、`Prefetch.csv`、`Registry-UserAssist.csv`、`Registry-AppCompat.csv`、`Registry-Office.csv`、`Registry-FeatureUsage.csv`、`Registry-AppHistory.csv`、`Registry-MRU.csv`、`Registry-SystemInfo.csv`、`Registry-RemoteAccess.csv`、`RemoteAccessLogs.csv`、`Registry-OpenSaveMRU.csv`、`Registry-InstalledPrograms.csv`、`Registry-BAM.csv`、`Registry-MuiCache.csv`、`Registry-ShellBags.csv`、`Registry-USB.csv`、`Registry-SecuritySettings.csv`、`Registry-AuditPolicy.csv`、`Registry-Dump.csv`、`DefenderHistory.csv`、`DefenderLogs.csv`、`DefenderQuarantine.csv`、`WindowsSearch.csv` 以及
 `ActivitiesCache.csv`。從登錄檔衍生的資料表使用 `Registry-` 前綴，包括
@@ -496,6 +500,7 @@ IIS 要求位於 `NetworkActivity/IIS-Requests.csv`，並附有 `IIS-logs.txt`�
 [群組原則分析](gpo-analysis.md#in-auto-parse-and-super-timeline)。
 Active Directory 帳戶位於 `LateralMovement/NTDS.csv`，與群組原則的資料表放在一起，並附有 `NTDS-logs.txt`；請參閱
 [Active Directory 帳戶](../artifacts/ntds.md#automatic-parsing)。
+DPAPI 記錄位於 `Accounts/DPAPI.csv`，並附有 `DPAPI-logs.txt`。其中包含中繼資料，以及電腦本身的 `DPAPI_SYSTEM` 能開啟的內容，機密資訊只記錄長度；請參閱 [DPAPI 認證資訊與金鑰](../artifacts/dpapi.md#automatic-parsing)。
 RDP 點陣圖快取的記錄位於 `LateralMovement/RdpCache.csv`，每個快取檔案的拼貼圖則位於
 `LateralMovement/RdpCache/<user>/<cache file>/`；指定 `--extract-rdp-tiles` 時，每個圖塊也會存放在
 旁邊；請參閱 [RDP 點陣圖快取](../artifacts/rdp-cache.md#automatic-parsing)。
