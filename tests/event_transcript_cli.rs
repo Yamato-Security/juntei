@@ -686,6 +686,66 @@ fn synthetic_events_cover_lookups_unusual_values_and_recovered_rows() {
 }
 
 #[test]
+fn a_null_producer_id_does_not_link_an_event_by_physical_row_number() {
+    let temp = tempfile::tempdir().unwrap();
+    let base = unpack("synthetic/windows11", temp.path()).join(DB);
+    let db = temp.path().join("without-wal.db");
+    // A rowid alias has a NULL placeholder in the record. Make this an
+    // ordinary nullable column in each copy of the schema in the base file.
+    let mut bytes = std::fs::read(&base).unwrap();
+    let create = b"CREATE TABLE producers";
+    let key = b"PRIMARY KEY";
+    for start in 0..=bytes.len() - create.len() {
+        if &bytes[start..start + create.len()] == create {
+            let offset = start
+                + bytes[start..]
+                    .windows(key.len())
+                    .position(|w| w == key)
+                    .unwrap();
+            bytes[offset..offset + key.len()].fill(b' ');
+        }
+    }
+    std::fs::write(&db, bytes).unwrap();
+    let r = records_of(&db);
+    assert_eq!(r.code, 0, "{}", r.all());
+    let records = jsonl(&r.stdout);
+    let first = records
+        .iter()
+        .find(|r| r["RowID"] == 1 && r["Status"] == "Live")
+        .unwrap();
+    assert_eq!(first["ProducerID"], 1);
+    assert!(first["Producer"].is_null());
+    assert!(
+        first["Problems"]
+            .as_str()
+            .unwrap()
+            .contains("producer_id 1 is not in producers")
+    );
+}
+
+#[test]
+fn events_persisted_alone_does_not_identify_a_transcript() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = unpack("synthetic/events-only", temp.path()).join(DB);
+    let mut bytes = std::fs::read(&db).unwrap();
+    // Keep the SQLite layout, but remove both event-name columns.
+    for i in 0..=bytes.len() - 15 {
+        if &bytes[i..i + 15] == b"full_event_name" {
+            bytes[i..i + 15].copy_from_slice(b"application_tag");
+        }
+    }
+    std::fs::write(&db, bytes).unwrap();
+    let r = records_of(&db);
+    assert_ne!(r.code, 0);
+    assert!(r.stdout.is_empty());
+    assert!(
+        r.stderr.contains("Not read as a diagnostic data database"),
+        "{}",
+        r.all()
+    );
+}
+
+#[test]
 fn older_damaged_and_foreign_databases_are_reported_without_losing_the_rest() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("evidence");

@@ -174,16 +174,6 @@ struct Lookups {
     has_groups: bool,
 }
 
-/// An integer key column: its value, or the rowid when it is the table's `INTEGER PRIMARY KEY`
-/// (which SQLite stores as the rowid).
-fn key(columns: &Columns, values: &[Value], name: &str, rowid: i64) -> Option<i64> {
-    match columns.get(values, name) {
-        Value::Integer(id) => Some(*id),
-        Value::Null if columns.has(name) => Some(rowid),
-        _ => None,
-    }
-}
-
 /// A text value as stored, NULL and empty as nothing.
 fn stored_text(value: &Value) -> Option<String> {
     match value {
@@ -198,7 +188,7 @@ impl Lookups {
     fn read(db: &Database<'_>, problems: &mut Vec<String>) -> Self {
         let mut lookups = Self::default();
         // Each table's rows; a damaged table keeps the rows read before the damage.
-        let mut each = |name: &str, f: &mut dyn FnMut(&Columns, &[Value], i64) -> bool| {
+        let mut each = |name: &str, f: &mut dyn FnMut(&Columns, &[Value]) -> bool| {
             let Some(table) = db.table(name) else {
                 return false;
             };
@@ -206,7 +196,7 @@ impl Lookups {
             match db.rows(&table.name) {
                 Ok(mut rows) => {
                     for row in &mut rows {
-                        if !f(&columns, &row.values, row.rowid) {
+                        if !f(&columns, &row.values) {
                             problems.push(format!(
                                 "{}: only the first {} rows were read",
                                 table.name,
@@ -226,19 +216,21 @@ impl Lookups {
             true
         };
         // The producer's name is producer_id_text (user_version 11) or producer_id_name (12)
-        lookups.has_producers = each("producers", &mut |columns, values, rowid| {
+        // The SQLite reader has already substituted the rowid for an integer
+        // primary key. Substituting it for an ordinary NULL invents a link.
+        lookups.has_producers = each("producers", &mut |columns, values| {
             let name = ["producer_id_text", "producer_id_name"]
                 .iter()
-                .find(|name| columns.has(name))
-                .and_then(|name| stored_text(columns.get(values, name)));
-            if let (Some(id), Some(name)) = (key(columns, values, "producer_id", rowid), name) {
+                .find_map(|name| stored_text(columns.get(values, name)));
+            if let (Some(id), Some(name)) = (columns.get(values, "producer_id").as_integer(), name)
+            {
                 lookups.producers.insert(id, name);
             }
             true
         });
-        lookups.has_groups = each("provider_groups", &mut |columns, values, rowid| {
+        lookups.has_groups = each("provider_groups", &mut |columns, values| {
             if let (Some(id), Some(guid)) = (
-                key(columns, values, "group_id", rowid),
+                columns.get(values, "group_id").as_integer(),
                 stored_text(columns.get(values, "group_guid")),
             ) {
                 lookups.groups.insert(id, guid);
@@ -247,7 +239,7 @@ impl Lookups {
         });
         // Tag names: the en-US description when there is one, else the first
         let mut tag_names: HashMap<i64, (bool, String)> = HashMap::new();
-        each("tag_descriptions", &mut |columns, values, _| {
+        each("tag_descriptions", &mut |columns, values| {
             if let (Value::Integer(id), Some(name)) = (
                 columns.get(values, "tag_id"),
                 stored_text(columns.get(values, "tag_name")),
@@ -265,9 +257,9 @@ impl Lookups {
             true
         });
         let mut category_names: HashMap<i64, String> = HashMap::new();
-        each("categories", &mut |columns, values, rowid| {
+        each("categories", &mut |columns, values| {
             if let (Some(id), Some(name)) = (
-                key(columns, values, "category_id", rowid),
+                columns.get(values, "category_id").as_integer(),
                 stored_text(columns.get(values, "category_id_text")),
             ) {
                 category_names.insert(id, name);
@@ -293,7 +285,7 @@ impl Lookups {
         ] {
             let mut read = 0usize;
             let mut seen: HashSet<(i64, i64)> = HashSet::new();
-            each(table, &mut |columns, values, _| {
+            each(table, &mut |columns, values| {
                 read += 1;
                 if read > MAX_TAG_ROWS {
                     return false;
@@ -431,6 +423,13 @@ fn parse(
         return Err(Skip::NotTranscript(why));
     };
     let columns = Columns::new(table);
+    if !(columns.has("full_event_name") || columns.has("full_event_name_hash"))
+        || !(columns.has("timestamp") || columns.has("payload"))
+    {
+        return Err(Skip::NotTranscript(format!(
+            "{EVENTS} columns do not match Windows diagnostic data"
+        )));
+    }
     for name in ["timestamp", "full_event_name", "payload"] {
         if !columns.has(name) {
             parsed
@@ -459,17 +458,20 @@ fn parse(
                     capped = true;
                     break;
                 }
-                live.copies.insert(fingerprint(&row.values));
-                let time = columns.get(&row.values, "timestamp");
-                live.ids
-                    .insert(json!([row.rowid, sq::typed(time)]).to_string());
-                live.names.insert(
-                    json!([
-                        sq::typed(time),
-                        sq::typed(columns.get(&row.values, "full_event_name_hash"))
-                    ])
-                    .to_string(),
-                );
+                live.copies.insert(sq::fingerprint(&row.values));
+                if let Some(time) = columns
+                    .get(&row.values, "timestamp")
+                    .as_integer()
+                    .filter(|t| *t > 0)
+                {
+                    live.ids.insert((row.rowid, time));
+                    if let Some(hash) = columns
+                        .get(&row.values, "full_event_name_hash")
+                        .as_integer()
+                    {
+                        live.names.insert((time, hash));
+                    }
+                }
                 let record = build(
                     source,
                     &columns,
@@ -547,20 +549,15 @@ fn parse(
     Ok(parsed)
 }
 
-/// A row's values as one string, to compare rows.
-fn fingerprint(values: &[Value]) -> String {
-    Json::Array(values.iter().map(sq::typed).collect()).to_string()
-}
-
 /// What the live events are known by.
 #[derive(Default)]
 struct Live {
     /// Their values
-    copies: HashSet<String>,
+    copies: HashSet<[u8; 32]>,
     /// Their rowid and time
-    ids: HashSet<String>,
+    ids: HashSet<(i64, i64)>,
     /// Their time and event name hash, for a recovered copy whose rowid was lost
-    names: HashSet<String>,
+    names: HashSet<(i64, i64)>,
 }
 
 /// The recovered rows to report: not a copy of a live event (an older page version of an event
@@ -586,21 +583,22 @@ fn recovered_rows<'r>(
         )
     };
     let mut kept: Vec<(&RecoveredRecord, Vec<Value>)> = Vec::new();
-    let mut at: HashMap<(RowState, String), usize> = HashMap::new();
+    let mut at: HashMap<(RowState, [u8; 32]), usize> = HashMap::new();
     for record in found {
         let values = sq::recovered_values(record);
-        let print = fingerprint(&values);
-        let time = sq::typed(columns.get(&values, "timestamp"));
-        let copy = match record.rowid {
-            Some(rowid) => live.ids.contains(&json!([rowid, time]).to_string()),
-            None => live.names.contains(
-                &json!([
-                    time,
-                    sq::typed(columns.get(&values, "full_event_name_hash"))
-                ])
-                .to_string(),
-            ),
-        };
+        let print = sq::fingerprint(&values);
+        // Missing timestamps and hashes cannot establish that two events
+        // are copies. In that case only suppress exact matches.
+        let copy = columns
+            .get(&values, "timestamp")
+            .as_integer()
+            .is_some_and(|time| match record.rowid {
+                Some(rowid) => live.ids.contains(&(rowid, time)),
+                None => columns
+                    .get(&values, "full_event_name_hash")
+                    .as_integer()
+                    .is_some_and(|hash| live.names.contains(&(time, hash))),
+            });
         if copy || live.copies.contains(&print) {
             continue;
         }
@@ -668,15 +666,22 @@ fn payload(value: &Value, problems: &mut Vec<String>) -> Json {
     let text = match value {
         Value::Null => return Json::Null,
         Value::Text(text) if text.is_empty() => return Json::Null,
-        Value::Text(text) => text.clone(),
+        Value::Text(text) => text.as_str(),
         Value::Blob(bytes) => match std::str::from_utf8(bytes) {
-            Ok(text) => text.to_string(),
+            Ok(text) => text,
             Err(_) => {
-                problems.push(format!(
-                    "payload: {} bytes that are not UTF-8 text, kept in hexadecimal",
-                    bytes.len()
-                ));
                 let shown = &bytes[..bytes.len().min(MAX_PAYLOAD_BYTES / 2)];
+                if shown.len() == bytes.len() {
+                    problems.push(format!(
+                        "payload: {} bytes that are not UTF-8 text, kept in hexadecimal",
+                        bytes.len()
+                    ));
+                } else {
+                    problems.push(format!(
+                        "payload: {} bytes that are not UTF-8 text; only the first {} bytes kept in hexadecimal",
+                        fmt_num(bytes.len()), fmt_num(shown.len())
+                    ));
+                }
                 return json!(sq::hex(shown));
             }
         },
@@ -694,7 +699,7 @@ fn payload(value: &Value, problems: &mut Vec<String>) -> Json {
         ));
         return json!(text[..end]);
     }
-    match serde_json::from_str::<Json>(&text) {
+    match serde_json::from_str::<Json>(text.strip_prefix('\u{feff}').unwrap_or(text)) {
         Ok(parsed @ Json::Object(_)) => parsed,
         Ok(_) => {
             problems.push("payload: JSON that is not an object, kept as text".into());
@@ -1176,6 +1181,42 @@ mod tests {
         let mut problems = Vec::new();
         assert!(payload(&Value::Text(deep), &mut problems).is_string());
         assert_eq!(problems.len(), 1);
+    }
+
+    #[test]
+    fn recovery_keeps_binary_payloads_distinct_from_identical_looking_hex_text() {
+        use sq::fingerprint;
+        assert_ne!(
+            fingerprint(&[Value::Blob(vec![0xab])]),
+            fingerprint(&[Value::Text("AB".into())])
+        );
+        assert_ne!(
+            fingerprint(&[Value::Text("ab".into()), Value::Text("c".into())]),
+            fingerprint(&[Value::Text("a".into()), Value::Text("bc".into())])
+        );
+    }
+
+    #[test]
+    fn utf8_bom_does_not_hide_a_json_object() {
+        let mut problems = Vec::new();
+        let data = "\u{feff}{\"message\":\"通知\"}";
+        assert_eq!(
+            payload(&Value::Blob(data.as_bytes().to_vec()), &mut problems),
+            json!({"message":"通知"})
+        );
+        assert!(problems.is_empty());
+    }
+
+    #[test]
+    fn binary_payloads_report_every_truncation() {
+        let mut problems = Vec::new();
+        let data = Value::Blob(vec![0xff; MAX_PAYLOAD_BYTES / 2 + 1]);
+        let shown = payload(&data, &mut problems);
+        assert_eq!(shown.as_str().unwrap().len(), MAX_PAYLOAD_BYTES);
+        assert!(
+            problems.iter().any(|p| p.contains("only the first")),
+            "{problems:?}"
+        );
     }
 
     #[test]

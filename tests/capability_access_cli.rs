@@ -238,7 +238,7 @@ fn the_lab_vms_rows_are_read_from_the_wal_file() {
             1,
             "2026-12-27T09:12:55.619214800Z",
             "2026-12-27T09:13:00.637823600Z",
-            5.018,
+            5.0186088,
             POWERSHELL,
             "Windows PowerShell 5.1",
         ),
@@ -246,7 +246,7 @@ fn the_lab_vms_rows_are_read_from_the_wal_file() {
             2,
             "2026-12-27T09:14:20.494807300Z",
             "2026-12-27T09:14:45.720186100Z",
-            25.225,
+            25.2253788,
             POWERSHELL,
             "Windows PowerShell 5.1",
         ),
@@ -254,7 +254,7 @@ fn the_lab_vms_rows_are_read_from_the_wal_file() {
             3,
             "2026-12-27T09:15:42.149816200Z",
             "2026-12-27T09:15:50.075486200Z",
-            7.925,
+            7.92567,
             PROBE,
             "Juntei capability probe",
         ),
@@ -262,7 +262,7 @@ fn the_lab_vms_rows_are_read_from_the_wal_file() {
             4,
             "2026-12-27T09:15:54.158104Z",
             "2026-12-27T09:16:00.093771300Z",
-            5.935,
+            5.9356673,
             PROBE,
             "Juntei capability probe",
         ),
@@ -758,6 +758,36 @@ fn synthetic_databases_cover_packaged_apps_references_and_recovered_rows() {
         .find(|r| r["Table"] == "UserGlobal" && r["UserSID"] == "S-1-5-18")
         .unwrap();
     assert_eq!(system["User"], "NT AUTHORITY\\SYSTEM");
+}
+
+#[test]
+fn table_names_alone_do_not_prove_a_database_records_privacy_settings() {
+    let temp = tempfile::tempdir().unwrap();
+    let db = unpack("synthetic/windows11", temp.path()).join(CONSENT);
+    let mut bytes = std::fs::read(&db).unwrap();
+    // Rename the capability columns while retaining the App table and its Value column.
+    for i in 0..=bytes.len() - 10 {
+        if &bytes[i..i + 10] == b"Capability" {
+            bytes[i..i + 10].copy_from_slice(b"Preference");
+        }
+    }
+    std::fs::write(&db, bytes).unwrap();
+    let r = run(&[
+        "parse-sqlite",
+        "capability-access",
+        "-f",
+        arg(&db),
+        "-t",
+        "jsonl",
+    ]);
+    assert_ne!(r.code, 0);
+    assert!(r.stdout.is_empty());
+    assert!(
+        r.stderr
+            .contains("Not read as a Capability Access Manager database"),
+        "{}",
+        r.all()
+    );
 }
 
 #[test]

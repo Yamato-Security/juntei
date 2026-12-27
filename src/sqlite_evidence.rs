@@ -19,6 +19,7 @@
 use crate::util::{self, fmt_num};
 use browser_sqlite::{Database, PageState, RecoveredRecord, Table, Value};
 use serde_json::{Value as Json, json};
+use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{self, Read};
@@ -315,6 +316,37 @@ pub(crate) fn recovery_columns(
     }
 }
 
+/// Keep a fixed-size identity for each row while comparing live and recovered
+/// values. Encoding the SQLite types and lengths distinguishes BLOBs from
+/// their hexadecimal display text without retaining every event payload.
+pub(crate) fn fingerprint(values: &[Value]) -> [u8; 32] {
+    let mut hash = Sha256::new();
+    for value in values {
+        match value {
+            Value::Null => hash.update(b"N"),
+            Value::Integer(n) => {
+                hash.update(b"I");
+                hash.update(n.to_le_bytes());
+            }
+            Value::Real(n) => {
+                hash.update(b"R");
+                hash.update(n.to_le_bytes());
+            }
+            Value::Text(s) => {
+                hash.update(b"T");
+                hash.update((s.len() as u64).to_le_bytes());
+                hash.update(s.as_bytes());
+            }
+            Value::Blob(bytes) => {
+                hash.update(b"B");
+                hash.update((bytes.len() as u64).to_le_bytes());
+                hash.update(bytes);
+            }
+        }
+    }
+    hash.finalize().into()
+}
+
 /// A value as stored, typed: integers and reals as numbers, text as text, a BLOB as hexadecimal
 /// digits.
 pub(crate) fn typed(value: &Value) -> Json {
@@ -330,7 +362,9 @@ pub(crate) fn typed(value: &Value) -> Json {
 }
 
 pub(crate) fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02X}")).collect()
+    let mut result = util::hex_lower(bytes);
+    result.make_ascii_uppercase();
+    result
 }
 
 /// Text, nothing for NULL or an empty string; anything else typed.

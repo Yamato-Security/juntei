@@ -148,6 +148,32 @@ struct Spec {
     named_values: bool,
 }
 
+impl Spec {
+    /// Some table names, especially App, occur in unrelated databases.
+    /// Require identifying columns, allowing for older or incomplete schemas.
+    fn matches(&self, columns: &Columns) -> bool {
+        match self.kind {
+            Kind::Usage => {
+                columns.has("Capability")
+                    && (columns.has("LastUsedTimeStart") || columns.has("LastUsedTimeStop"))
+            }
+            Kind::Prompt => {
+                columns.has("Capability")
+                    && (columns.has("UserSid")
+                        || columns.has("ShownTime")
+                        || columns.has("PackageFamilyName"))
+            }
+            Kind::Identity => {
+                columns.has("BinaryFullPath")
+                    && (columns.has("FileID")
+                        || columns.has("ProgramID")
+                        || columns.has("LastObservedTime"))
+            }
+            Kind::Consent => columns.has("Capability") && columns.has("Value"),
+        }
+    }
+}
+
 const SPECS: &[Spec] = &[
     Spec {
         table: "NonPackagedUsageHistory",
@@ -360,13 +386,16 @@ impl Lookups {
                 }
             };
             for row in &mut rows {
+                let Some(id) = columns.get(&row.values, "ID").as_integer() else {
+                    continue;
+                };
                 match columns.get(&row.values, "StringValue") {
                     Value::Text(text) => {
-                        map.insert(row.rowid, text.clone());
+                        map.insert(id, text.clone());
                     }
                     Value::Null => {}
                     other => {
-                        map.insert(row.rowid, sq::cell(&sq::typed(other)));
+                        map.insert(id, sq::cell(&sq::typed(other)));
                     }
                 }
             }
@@ -526,7 +555,18 @@ fn parse(
     };
     let present: Vec<&Spec> = SPECS
         .iter()
-        .filter(|spec| db.table(spec.table).is_some())
+        .filter(|spec| {
+            let Some(table) = db.table(spec.table) else {
+                return false;
+            };
+            if spec.matches(&Columns::new(table)) {
+                return true;
+            }
+            parsed
+                .problems
+                .push(format!("{} has no matching Windows columns", spec.table));
+            false
+        })
         .collect();
     if present.is_empty() {
         let mut why = "no usage history or consent tables".to_string();
@@ -586,7 +626,7 @@ fn parse(
         match db.rows(&table.name) {
             Ok(mut rows) => {
                 for row in &mut rows {
-                    live.copies.insert(fingerprint(&row.values));
+                    live.copies.insert(sq::fingerprint(&row.values));
                     if let Some(key) = row_key(spec, &columns, Some(row.rowid), &row.values) {
                         live.keys.insert(key);
                     }
@@ -644,16 +684,11 @@ fn parse(
     Ok(parsed)
 }
 
-/// A row's values as one string, to compare rows.
-fn fingerprint(values: &[Value]) -> String {
-    Json::Array(values.iter().map(sq::typed).collect()).to_string()
-}
-
 /// What the live rows of a table are known by.
 #[derive(Default)]
 struct Live {
     /// Their values
-    copies: HashSet<String>,
+    copies: HashSet<[u8; 32]>,
     /// Their keys (`row_key`)
     keys: HashSet<String>,
 }
@@ -679,7 +714,12 @@ fn row_key(spec: &Spec, columns: &Columns, rowid: Option<i64>, values: &[Value])
         .names
         .iter()
         .zip(values)
-        .filter(|(name, _)| name.as_str() != "ID" && !CHANGING_COLUMNS.contains(&name.as_str()))
+        .filter(|(name, _)| {
+            !name.eq_ignore_ascii_case("ID")
+                && !CHANGING_COLUMNS
+                    .iter()
+                    .any(|changing| name.eq_ignore_ascii_case(changing))
+        })
         .map(|(_, value)| match value {
             Value::Text(text) => json!(text.to_lowercase()),
             value => sq::typed(value),
@@ -713,10 +753,10 @@ fn recovered_rows<'r>(
         )
     };
     let mut kept: Vec<(&RecoveredRecord, Vec<Value>)> = Vec::new();
-    let mut at: HashMap<(RowState, String), usize> = HashMap::new();
+    let mut at: HashMap<(RowState, [u8; 32]), usize> = HashMap::new();
     for record in found {
         let values = sq::recovered_values(record);
-        let print = fingerprint(&values);
+        let print = sq::fingerprint(&values);
         if live.copies.contains(&print)
             || row_key(spec, columns, record.rowid, &values)
                 .is_some_and(|key| live.keys.contains(&key))
@@ -833,8 +873,8 @@ fn build(
     ) {
         (Some(from), Some(to)) if !start.is_null() && !stop.is_null() => {
             if to >= from {
-                // Milliseconds are enough to compare with other records
-                json!(((to - from) / 10_000) as f64 / 1000.0)
+                // Subtract FILETIME ticks before converting to seconds.
+                json!((to - from) as f64 / 10_000_000.0)
             } else {
                 problems.push("LastUsedTimeStop is before LastUsedTimeStart".into());
                 Json::Null
