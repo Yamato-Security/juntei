@@ -1,6 +1,6 @@
 # 지원하는 증거 유형 { #supported-evidence }
 
-[**63개 범주에 속하는 아티팩트 271종**](#individual-artifacts)
+[**64개 범주에 속하는 아티팩트 272종**](#individual-artifacts)
 
 | 증거 출처 | Juntei 명령어 | 가장 유용한 용도 | 중요한 제한 사항 |
 |---|---|---|---|
@@ -50,6 +50,7 @@
 | USB 장치 | `parse-registry usb` | USB 저장 장치 및 기타 장치, 일련 번호, 설치/연결/제거 시간, 드라이브 문자, 볼륨 이름과 일련 번호, 장치를 마운트한 사용자 | 마지막 연결과 제거만 보존됨, 드라이브 문자는 재사용됨 |
 | MuiCache | `parse-registry muicache` | 사용자의 셸 프로필과 연관된 캐시된 프로그램 경로, 설명 및 회사 | 프로그램별 시간이 없음, 프로필이 반드시 프로세스 계정인 것은 아니며 메타데이터는 위조될 수 있음 |
 | UserAssist | `parse-registry user-assist` | 사용자가 탐색기에서 시작한 프로그램과 바로 가기, 실행 횟수, 포커스 시간 및 마지막 실행 | 탐색기에서의 시작만 집계됨, 새 프로필에는 기본 항목이 미리 채워짐 |
+| BITS 작업(`qmgr.db`) | `parse-ese bits` | BITS로 대기열에 넣은 다운로드와 업로드: URL, 로컬 경로, 소유자, 상태, 오류, 프록시, 작업이 끝날 때 실행되는 알림 명령, 작업의 시간, 파일에서 카빙한 이전 버전 | 완료된 작업은 대기열에서 사라짐, 상태는 BITS가 마지막으로 저장한 시점 기준, Windows Vista부터 8.1까지의 `qmgr0.dat`와 `qmgr1.dat`는 읽지 않음 |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI와 `certutil -urlcache`가 다운로드한 URL, 마지막 동기화 시간, HTTP 응답 정보, 콘텐츠의 해시 | URL마다 마지막 동기화만 보관됨, 대부분의 엔트리는 Windows 자체의 인증서 확인임 |
 | Windows 방화벽 로그 | `parse-file firewall` | 방화벽이 허용한 연결과 드롭한 패킷과 그 프로토콜, 주소, 포트, 방향, 최근 Windows 11에서는 프로세스 ID | 기본적으로 꺼져 있고 설정된 항목만 기록됨, 오프셋 없는 로컬 시간, 순환된 파일은 하나만 보관됨 |
 | 네트워크 | `parse-registry networks` | 연결한 네트워크와 최초/마지막 연결 시간, 게이트웨이 MAC, 인터페이스와 DHCP 임대, 공유, 포트 프록시, 경로 | 프로필 시간은 로컬 시간이며 현재 표준 시간대로 변환됨, "Network 2" 같은 이름은 반복됨 |
@@ -68,7 +69,7 @@
 | 레지스트리의 그룹 정책 상태 | `parse-registry group-policy` | 컴퓨터 및 사용자별 정책 링크, 정책 목록, 처리 기록, 도메인 컨트롤러 및 처리 시각 | 레지스트리 흔적만 남은 경우 일부 파일을 수집하지 못했거나 캐시가 갱신되었을 수 있습니다. 실행 사실을 보고하기 전에 해당 호스트에서 프로세스 생성 이벤트를 확인합니다. |
 | 시스템 정보 | `parse-registry system-info` | 컴퓨터 및 도메인 이름, Windows 버전과 설치 날짜, 표준 시간대, 마지막 종료, 마지막 사용자, 프로필, SID | 수집 시점의 구성임, `InstallDate`는 기능 업그레이드 시 바뀌며 Windows 11은 자신을 Windows 10으로 표시함 |
 
-## 63개 범주에 속하는 아티팩트 271종 { #individual-artifacts }
+## 64개 범주에 속하는 아티팩트 272종 { #individual-artifacts }
 
 서로 다른 파일 유형, 레지스트리 아티팩트, 데이터베이스 레코드 집합을 기준으로 집계합니다. BAM과 DAM은 각각 집계합니다. Windows Search의 ESE 버전과 SQLite 버전은 한 범주로 묶습니다. 복사본, 순환 로그, 복구용 파일, 디스크 이미지 및 탐지 규칙은 별도로 세지 않습니다.
 

@@ -8,6 +8,12 @@ Juntei が維持するパーサー クレートは、公的証拠と独立した
 
 Juntei 用途 [ys-amcache-パーサー](https://github.com/Yamato-Security/ys-amcache-parser)、アパッチ-2.0 Security Ronin のフォーク [amcache-フォレンジック](https://github.com/SecurityRonin/amcache-forensic)。その [出力ドキュメント](https://github.com/Yamato-Security/ys-amcache-parser/blob/main/docs/output.md) すべての実行可能ファイル、デバイス、検索結果、および概要フィールドを定義します。
 
+## BITS ジョブ { #bits-jobs }
+
+`parse-ese bits` は、[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) の ESE リーダーで `qmgr.db` を読み取り、ジョブとファイルのレコードは独自にデコードします。これらのレコードは Microsoft が文書化していません。公開されているキューがなかったため、テストには、ラボのコンピューターで検証用に作成した 16 個のジョブを含む実際の Windows 11 (ビルド 26300) のキューを、サニタイズして使用しています。これらのジョブについて、コピーしたキューを BITS が読み込んだ直後に Windows が報告した内容 (`Get-BitsTransfer -AllUsers` と `bitsadmin /info /verbose`) と、568 個の値が一致しました。対象は、名前、説明、種類、状態、優先度、所有者とその整合性レベル、通知コマンドラインとフラグ、ジョブの 3 つの時刻、プロキシ、ACL フラグ、エラー、再試行の設定、転送ポリシー、HTTP メソッド、応答ファイル、および各ファイルの URL、ローカル パス、サイズ、転送済みバイト数です。Fox-IT の `dissect.esedb` で行を読み取る独立した Python のデコードでも、カービングしたレコードを含めて同じ 58 件のレコードが得られ、2,552 個の値がすべて一致しました。Mandiant の [BitsParser](https://github.com/fireeye/BitsParser) は、そのレイアウトが対応している範囲で、同じ名前、説明、状態、優先度、所有者、通知コマンド、作成時刻、パス、URL、サイズを読み取りました。ただし、アップロード ジョブとアップロードのファイルは読み取らず、エラーを抱えたジョブの時刻も読み取りません。また、BitsParser の `ModifiedTime` は、ジョブに保存されている別の時刻であり、Windows が報告する変更時刻ではありません。
+
+Windows 自身の ESE で作成したダーティなキュー (コミット済みの変更、削除、未完了のトランザクションを含む) は、Windows の `esentutl /r` による復旧と同じようにログを再生して読み取られ、同じ 15 個のジョブと 18 個のファイルが得られます。ログをサニタイズできないため公開していない実際のダーティなコピーでも、Windows で復旧した場合と同じ行が得られました。ANSSI の [bits_parser](https://github.com/ANSSI-FR/bits_parser) は Windows Vista から 8.1 の `qmgr0.dat` と `qmgr1.dat` のキューを読み取りますが、Juntei はまだこれらを読み取りません。同じ水準でリーダーを検証するための公開サンプルがなかったためです。
+
 ## AD CS 証明機関データベース { #ad-cs-certification-authority-database }
 
 `parse-ese certlog` は、[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) の ESE リーダーで CA データベースを読み取り、証明書は DER エンコードを読む独自のリーダーでデコードします。比較には、独立した読み取り結果を使用しました。行は `dissect.database` の ESE リーダーで、証明書と Microsoft 独自の拡張機能は Python の `cryptography` パッケージと `pyasn1` で読み取り、名前、コード、ID の注記は文書化された規則に従って求めました。dissect.database のテストに含まれる Windows Server 2019 の CA の公開データベースでは、11 件の要求の 528 個のフィールドがすべて一致しました。Windows 11 自身の ESE で同じレイアウトに書き込んだ合成データベースは、トランザクション ログとともにダーティな状態のまま残しました。Juntei がメモリ上で再生した結果は、`esentutl /r` で復旧したコピーと同じ 16 件のレコードとなり、768 個のフィールドすべてが、そのコピーの独立した読み取り結果と一致しました (dissect.database は、`dissect.util` のデコーダーを使って Windows 11 の ESE の LZ4 圧縮を読めるようにしました)。CA が保存しているシリアル番号、ハッシュ、有効期間は、どちらのデータベースでも証明書と一致しました。

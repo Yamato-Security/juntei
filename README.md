@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **271 individual Windows forensic artifacts in 63 families**.
+Juntei supports **272 individual Windows forensic artifacts in 64 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -209,6 +209,7 @@ for coverage reporting, resource limits, and interpreting matches.
 
 | Artifact family | Type | Count |
 | --- | --- | ---: |
+| **[BITS jobs](https://yamato-security.github.io/juntei/artifacts/bits/)** (`qmgr.db`) — Downloads and uploads programs queued with the Background Intelligent Transfer Service: each file's URL and local path, the job's owner, state, errors, proxy and the command BITS runs when the job ends, with the job's times; earlier versions of jobs carved from the database file. | ESE | 1 |
 | **[CryptnetUrlCache](https://yamato-security.github.io/juntei/artifacts/cryptnet-url-cache/)** (`CryptnetUrlCache\MetaData`, `Content`) — URLs CryptoAPI and `certutil -urlcache` downloaded, with each one's last sync time, HTTP response details and the content's hashes and kind. | File | 2 |
 | **[IIS W3C and HTTPERR logs](https://yamato-security.github.io/juntei/commands/execution/#parse-file-iis)** — Site requests, HTTP.sys errors and optional Sigma alerts with source line numbers. | File | 2 |
 | **[Apache, Nginx and Tomcat access logs](https://yamato-security.github.io/juntei/artifacts/web-access-logs/)** (`access.log`, `access_log`, `localhost_access_log.*.txt`) — Requests in the Common and Combined Log Formats with their UTC times and logged offsets, and optional Sigma alerts with source line numbers. | File | 3 |

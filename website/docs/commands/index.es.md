@@ -29,6 +29,7 @@ registros nativos.
 
 | Comando | Artefacto de entrada | Guía detallada |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 y posteriores) | [Trabajos BITS](../artifacts/bits.md) |
 | `parse-ese certlog` | ESE `<CA name>.edb` en `Windows\System32\CertLog` | [Base de datos de la entidad de certificación de AD CS](../artifacts/certlog.md) |
 | `parse-ese ntds` | ESE `ntds.dit` (la base de datos de Active Directory de un controlador de dominio) | [Cuentas de Active Directory](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |

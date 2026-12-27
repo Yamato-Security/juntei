@@ -28,6 +28,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | 명령어 | 입력 아티팩트 | 상세 가이드 |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db`(Windows 10 이상) | [BITS 작업](../artifacts/bits.md) |
 | `parse-ese certlog` | `Windows\System32\CertLog`의 ESE `<CA name>.edb` | [AD CS 인증 기관 데이터베이스](../artifacts/certlog.md) |
 | `parse-ese ntds` | ESE `ntds.dit`(도메인 컨트롤러의 Active Directory 데이터베이스) | [Active Directory 계정](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |

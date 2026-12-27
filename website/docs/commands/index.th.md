@@ -28,6 +28,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | คำสั่ง | อาร์ติแฟกต์อินพุต | คู่มือโดยละเอียด |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 ขึ้นไป) | [งาน BITS](../artifacts/bits.md) |
 | `parse-ese certlog` | ESE `<CA name>.edb` ใน `Windows\System32\CertLog` | [ฐานข้อมูลผู้ออกใบรับรองของ AD CS](../artifacts/certlog.md) |
 | `parse-ese ntds` | ESE `ntds.dit` (ฐานข้อมูล Active Directory ของ domain controller) | [บัญชี Active Directory](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |

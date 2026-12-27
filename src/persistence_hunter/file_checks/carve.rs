@@ -366,21 +366,9 @@ fn bits_job(data: &[u8], owner_start: usize) -> Option<BitsJob> {
     })
 }
 
+/// Job GUIDs as `parse-ese bits` and `bitsadmin` write them.
 fn guid(raw: &[u8; 16]) -> String {
-    format!(
-        "{{{:08X}-{:04X}-{:04X}-{:02X}{:02X}-{:02X}{:02X}{:02X}{:02X}{:02X}{:02X}}}",
-        u32::from_le_bytes(raw[..4].try_into().expect("slice")),
-        u16::from_le_bytes(raw[4..6].try_into().expect("slice")),
-        u16::from_le_bytes(raw[6..8].try_into().expect("slice")),
-        raw[8],
-        raw[9],
-        raw[10],
-        raw[11],
-        raw[12],
-        raw[13],
-        raw[14],
-        raw[15]
-    )
+    crate::bits::guid_text(raw)
 }
 
 pub(super) fn bits(check: &mut Check<'_>) {
@@ -440,15 +428,8 @@ pub(super) fn bits(check: &mut Check<'_>) {
             if program.is_empty() {
                 continue;
             }
-            let parameters = job.parameters.trim();
-            let command = if parameters
-                .to_lowercase()
-                .starts_with(&program.to_lowercase())
-            {
-                parameters.to_string()
-            } else {
-                format!("{program} {parameters}").trim().to_string()
-            };
+            // The command line as parse-ese bits shows it.
+            let command = crate::bits::notify_command_line(program, &job.parameters);
             let access = bits_owner_access(&job.owner);
             let mut f = check.file_finding(&file, &command, access);
             f.path = format!("{}\\{}", f.path, guid(&job.guid));

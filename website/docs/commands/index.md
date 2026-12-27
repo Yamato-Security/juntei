@@ -28,6 +28,7 @@ chronological order and duplicate consolidation. `auto-parse -j` continues to re
 
 | Command | Input artifact | Detailed guide |
 |---|---|---|
+| `parse-ese bits` | ESE `qmgr.db` (Windows 10 and later) | [BITS Jobs](../artifacts/bits.md) |
 | `parse-ese certlog` | ESE `<CA name>.edb` in `Windows\System32\CertLog` | [AD CS Certification Authority Database](../artifacts/certlog.md) |
 | `parse-ese ntds` | ESE `ntds.dit` (a domain controller's Active Directory database) | [Active Directory Accounts](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |

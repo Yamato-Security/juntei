@@ -1,4 +1,5 @@
 | [`gpo-analysis`](../artifacts/group-policy-ad.md) | 3 | `groupPolicyContainer`, `gPLink`, `msWMI-Som` |
+| [`parse-ese bits`](../artifacts/bits.md) | 1 | `qmgr.db` |
 | [`parse-ese certlog`](../artifacts/certlog.md) | 2 | `Requests + Certificates + RequestAttributes + CertificateExtensions`, `CRLs` |
 | [`parse-ese ntds`](../artifacts/ntds.md) | 1 | `datatable principals + link_table memberships` |
 | [`parse-ese srum`](../artifacts/srum.md) | 14 | `AppResourceUseInfo`, `AppTimelineProvider`, `EnergyEstimation`, `EnergyUsage`, `NetworkBytes`, `NetworkConnections`, `NetworkUsages`, `ProcessorTime`, `PushNotifications`, `SizeInBytes`, `SruDbIdMapTable`, `TaggedEnergy`, `TotalUsed`, `vfuprov` |

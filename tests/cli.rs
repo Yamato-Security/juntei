@@ -397,7 +397,7 @@ fn source_help_lists_artifacts_and_leaf_help_shows_the_full_command() {
         (
             "parse-ese",
             "Parse ESE databases",
-            &["certlog", "ntds", "srum", "ual"][..],
+            &["bits", "certlog", "ntds", "srum", "ual"][..],
         ),
         (
             "parse-file",
@@ -752,7 +752,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "shellbags" => "FileAndFolderOpening",
             "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
             "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-            "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
+            "bits" | "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
                 "NetworkActivity"
             }
             "gpo-analysis" | "ntds" | "rdp-cache" | "remote-access" | "remote-access-logs"
@@ -812,7 +812,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "mft" | "usn-journal" | "logfile" | "i30" | "boot" | "secure-sds" => {
                 ("parse-ntfs", artifact)
             }
-            "certlog" | "ntds" | "srum" | "ual" | "webcache" | "windows-search" => {
+            "bits" | "certlog" | "ntds" | "srum" | "ual" | "webcache" | "windows-search" => {
                 ("parse-ese", artifact)
             }
             "browser" | "activities-cache" => ("parse-sqlite", artifact),

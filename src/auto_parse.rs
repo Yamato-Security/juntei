@@ -79,7 +79,7 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-        "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
+        "bits" | "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
             "NetworkActivity"
         }
         // Group Policy pushes settings, tasks and scripts from a domain controller to every
@@ -109,6 +109,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "activities-cache" => "ActivitiesCache",
         "amcache" => "Registry-Amcache",
         "bcd" => "Registry-BCD",
+        "bits" => "BitsJobs",
         "boot" => "Boot",
         "browser" => "Browser",
         "certlog" => "CertLog",
@@ -1725,6 +1726,7 @@ fn build_tasks(
             &[],
         );
         add("ual", &["parse-ese", "ual"], OutputShape::CsvDirectory, &[]);
+        add("bits", &["parse-ese", "bits"], OutputShape::File, &[]);
         // An AD CS database and its CRLs, replayed together.
         add("certlog", &["parse-ese", "certlog"], OutputShape::File, &[]);
         // A domain controller's ntds.dit, with SYSVOL and the transaction logs beside the
@@ -2085,6 +2087,7 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     ("prefetch-timeline", crate::prefetch::is_prefetch_name),
     ("srum", crate::srum::is_database_name),
     ("ual", crate::ual::is_database_name),
+    ("bits", crate::bits::is_database_name),
     ("gpo-analysis", crate::gpo::is_database_name),
     ("ntds", crate::ntds::is_database_name),
     ("browser", crate::browser::is_database_name),
@@ -3351,6 +3354,8 @@ mod tests {
         assert_eq!(artifact_filename("firewall"), "FirewallLogs");
         assert_eq!(artifact_category("web-access-logs"), "NetworkActivity");
         assert_eq!(artifact_filename("web-access-logs"), "WebAccessLogs");
+        assert_eq!(artifact_category("bits"), "NetworkActivity");
+        assert_eq!(artifact_filename("bits"), "BitsJobs");
         assert_eq!(artifact_category("certlog"), "Accounts");
         assert_eq!(artifact_filename("certlog"), "CertLog");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
