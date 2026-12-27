@@ -1,6 +1,6 @@
 # အထောက်အထား လမ်းညွှန် { #artifact-guide }
 
-[**အုပ်စု 63 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 270 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 64 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 272 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒေတာဘေ့စ်များ၊ user-interface မှတ်တမ်း၊ resource accounting နှင့်
 လုံခြုံရေးထုတ်ကုန်များတွင် တစ်ခုနှင့်တစ်ခု ထပ်နေသော ခြေရာများကို ထိန်းသိမ်းထားသည်။ Juntei သည် ဤရင်းမြစ်များကို
@@ -44,6 +44,7 @@ Windows သည် ဖိုင်စနစ်၊ registry၊ compatibility ဒ�
 | Defender က မည်သည့် program များကို scan လုပ်ခဲ့ပြီး မည်သည့် command line များနှင့် ဖိုင်များကို ဖော်ပြခဲ့သနည်း။ | [Defender ကာကွယ်မှု မှတ်တမ်းများ](defender-logs.md) | [Defender ရှာဖွေတွေ့ရှိမှု မှတ်တမ်း](defender-history.md)၊ [Prefetch](prefetch.md)၊ event log များ |
 | Defender က မည်သည့်အရာကို ဖယ်ရှားခဲ့သနည်း။ | [Defender သီးခြားခွဲထားသော ဒေတာ](defender-quarantine.md) | Event log များ၊ `$MFT`၊ USN Journal |
 | Local အကောင့်များကို ထပ်ထည့်ခဲ့ သို့မဟုတ် ပြောင်းလဲခဲ့သလား။ | [SAM](sam.md) | Security event log များနှင့် registry transaction မှတ်တမ်း |
+| CA ထံမှ မည်သူက certificate ရခဲ့ပြီး မည်သည့် identity အတွက်နည်း။ ၎င်းဖြင့် အခြားသူအဖြစ် logon ဝင်နိုင်သလား။ | [AD CS Certification Authority ဒေတာဘေ့စ်](certlog.md) | Domain controller များ၏ Security log များ (certificate field များပါသော event 4768)၊ CA audit event များ၊ [UAL](ual.md) |
 
 ## Field များမတိုင်မီ သတိပေးချက်များကို ဖတ်ပါ { #read-warnings-before-fields }
 

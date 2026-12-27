@@ -159,7 +159,7 @@ Die Zeitzonenkonfiguration der gesicherten Systeme finden Sie in den Ergebnissen
 
 ## Ausgeführte Parser { #parsers-it-runs }
 
-[**270 einzelne Artefakte in 63 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**272 einzelne Artefakte in 64 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Fällt ein Parser aus, werden die übrigen nicht angehalten. `auto-parse` führt für jeden erkannten
 Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Befehle wie das manuelle Parsen, etwa
@@ -176,6 +176,9 @@ Computer diese Jobs aus. Die Jobs verwenden dieselben nach Quelle gruppierten Be
 - `$Boot`-Bootsektoren und `$Secure:$SDS`-Sicherheitsbeschreibungen
 - SRUM
 - Benutzerzugriffsprotokollierung (UAL)
+- [Datenbank der AD CS-Zertifizierungsstelle](../artifacts/certlog.md): jede Zertifikatanforderung einer
+  Zertifizierungsstelle, mit ihrem Zertifikat und Hinweisen, wenn sie eine andere Identität als die des Anforderers nennt
+- [Zertifikatsperrlisten](../artifacts/certlog.md#crls)
 - Gruppenrichtlinienanalyse der `ntds.dit` eines Domänencontrollers, mit SYSVOL und jedem gesicherten Computer
 - Active-Directory-Konten in der `ntds.dit` eines Domänencontrollers: Benutzer, Computer, Gruppen, verwaltete
   Dienstkonten und Vertrauensstellungskonten mit ihren Flags, ihrer Delegierung, ihren Zeitpunkten und
@@ -252,6 +255,9 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -427,7 +433,7 @@ CSV behält getrennte Tabellen bei, da jedes Artefakt andere Spalten hat:
 
 | Kategorie | Artefakte |
 |---|---|
-| `Accounts` | Lokale SAM-Konten, Namen und Zeitstempel der LSA-Secrets |
+| `Accounts` | Lokale SAM-Konten, Namen und Zeitstempel der LSA-Secrets, AD CS-Zertifikatanforderungen |
 | `Applications` | Anwendungsverlauf (Spuren von Drittanbieterwerkzeugen) |
 | `Applications` | Installierte Programme |
 | `BrowserActivity` | Webbrowser-Verlauf, Downloads, Cookies und Formularverlauf, mit wiederhergestellten gelöschten Einträgen; WebCache von Internet Explorer und dem alten Edge |

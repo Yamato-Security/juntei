@@ -1,6 +1,6 @@
 # Unterstützte Beweisquellen { #supported-evidence }
 
-[**270 einzelne Artefakte in 63 Gruppen**](#individual-artifacts)
+[**272 einzelne Artefakte in 64 Gruppen**](#individual-artifacts)
 
 | Beweisquelle | Juntei-Befehl | Am nützlichsten für | Wichtige Einschränkung |
 |---|---|---|---|
@@ -59,6 +59,7 @@
 | MRU-Listen | `parse-registry mru` | Befehle im Ausführen-Dialog, im Explorer eingegebene Pfade, Explorer-Suchen, im Internet Explorer eingegebene Adressen (mit ihren Zeiten), Paint- und WordPad-Dateien | Abgesehen von eingegebenen Adressen ist nur der jüngste Eintrag jeder Liste datiert; eingegeben heißt nicht ausgeführt |
 | Fernzugriff (Benutzerseite) | `parse-registry remote-access` | Computer, die ein Benutzer mit Remotedesktop, PuTTY und WinSCP erreicht hat, akzeptierte SSH-Hostschlüssel, zugeordnete Laufwerke und Freigaben | Ein gespeichertes oder eingegebenes Ziel ist keine erfolgreiche Verbindung; Listenschlüssel haben eine gemeinsame Zeit für alle ihre Elemente |
 | Installierte Programme | `parse-registry installed-programs` | Installierte Programme (systemweit und pro Benutzer), Windows Installer-Produkte, App Paths, WSL-Distributionen und paketierte Apps | Das Installationsdatum stammt vom Installationsprogramm; sauber deinstallierte Programme hinterlassen keinen Eintrag |
+| Datenbank der AD CS-Zertifizierungsstelle · [Zertifikatsperrlisten](../artifacts/certlog.md#crls) | `parse-ese certlog` | Jede Zertifikatanforderung, die eine Zertifizierungsstelle erhalten hat: wer sie wann gestellt hat, ob sie abgelehnt oder das Zertifikat ausgestellt oder gesperrt wurde, sowie Namen, Verwendungszwecke und SID des Zertifikats; Hinweise, wenn ein Zertifikat eine andere Identität als den Anforderer nennt | Ein Hinweis ist ein Anhaltspunkt, kein Urteil; Namen werden nur innerhalb der Datenbank verglichen; einer „dirty“ Datenbank, die ohne ihre Protokolle gelesen wird, fehlen die neuesten Anforderungen |
 | SAM | `parse-registry sam` | Lokale Konten, Flags, RIDs, Anmelde-/Kennwortmetadaten | Nur lokale Konten; Werte der letzten Anmeldung sind kein vollständiger Anmeldeverlauf |
 | LSA-Secrets | `parse-registry lsa-secrets` | Welche Secrets die LSA enthält (Autologon, Dienstkonten, Computerkonto) und wann sie gesetzt wurden; belegte zwischengespeicherte Domänenanmeldungen | Nur Namen und Zeiten, nichts wird entschlüsselt; `DefaultPassword` existiert auch ohne Autologon |
 | Überwachungsrichtlinie | `parse-registry auditpol` | Welche Sicherheitsereignisse das System protokollieren sollte und welche fehlenden Ereignisse daher nichts aussagen | Die Richtlinie zum Zeitpunkt des letzten Schreibens des Hives; Änderungen werden durch Ereignis 4719 protokolliert |
@@ -68,7 +69,7 @@
 | Gruppenrichtlinien in der Registrierung | `parse-registry group-policy` | Verknüpfungen, Listen und Verlauf für Computer und Benutzer, Domänencontroller und Verarbeitungszeiten | Ein Registrierungseintrag ohne passende Datei kann auf eine unvollständige Sicherung oder einen erneuerten Cache zurückgehen. Prüfen Sie vor Aussagen zur Ausführung die Prozessstartereignisse auf dem Computer. |
 | Systeminformationen | `parse-registry system-info` | Computer- und Domänennamen, Windows-Version und Installationsdatum, Zeitzone, letztes Herunterfahren, letzter Benutzer, Profile, SIDs | Die Konfiguration zum Zeitpunkt der Sicherung; `InstallDate` ändert sich mit Funktionsupdates, und Windows 11 bezeichnet sich selbst als Windows 10 |
 
-## 270 einzelne Artefakte in 63 Gruppen { #individual-artifacts }
+## 272 einzelne Artefakte in 64 Gruppen { #individual-artifacts }
 
 Jeder Eintrag steht für einen eigenen Dateityp, ein Registry-Artefakt oder eine Gruppe von Datenbankeinträgen. BAM und DAM zählen einzeln. Die ESE- und SQLite-Varianten von Windows Search bilden eine Gruppe. Kopien, rotierte Protokolle, Wiederherstellungsdateien, Datenträgerabbilder und Erkennungsregeln zählen nicht mit.
 

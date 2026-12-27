@@ -168,7 +168,7 @@ La configuración de zona horaria de los sistemas recopilados está disponible e
 
 ## Analizadores que ejecuta { #parsers-it-runs }
 
-[**270 artefactos individuales en 63 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**272 artefactos individuales en 64 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 El fallo de un analizador no detiene a los demás. `auto-parse` ejecuta estos trabajos para cada
 equipo descubierto. Los trabajos usan los mismos comandos agrupados por fuente que el análisis
@@ -185,6 +185,9 @@ manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `par
 - Sectores de arranque `$Boot` y descriptores de seguridad `$Secure:$SDS`
 - SRUM
 - Registro de acceso de usuarios (UAL)
+- [Base de datos de la entidad de certificación de AD CS](../artifacts/certlog.md): cada solicitud de certificado
+  de una CA, con su certificado y notas cuando nombra una identidad distinta de la del solicitante
+- [Listas de revocación de certificados](../artifacts/certlog.md#crls)
 - Análisis de directivas de grupo del `ntds.dit` de un controlador de dominio, con SYSVOL y todos los equipos recopilados
 - Cuentas de Active Directory del `ntds.dit` de un controlador de dominio: usuarios, equipos, grupos, cuentas de
   servicio administradas y cuentas de confianza, con sus indicadores, su delegación, sus horas y sus pertenencias a
@@ -266,6 +269,9 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -441,7 +447,7 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 
 | Categoría | Artefactos |
 |---|---|
-| `Accounts` | Cuentas locales SAM, nombres y horas de los secretos LSA |
+| `Accounts` | Cuentas locales SAM, nombres y horas de los secretos LSA, solicitudes de certificado de AD CS |
 | `Applications` | Historial de aplicaciones (rastros de herramientas de terceros) |
 | `Applications` | Programas instalados |
 | `BrowserActivity` | Historial, descargas, cookies e historial de formularios de los navegadores web, con las entradas eliminadas recuperadas; WebCache de Internet Explorer y del Edge heredado |

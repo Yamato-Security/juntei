@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**270 أثرًا رقميًا ضمن 63 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**272 أثرًا رقميًا ضمن 64 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -44,6 +44,7 @@
 | ما البرامج التي فحصها Defender، وما أسطر الأوامر والملفات التي أبلغ عنها؟ | [سجلات حماية Defender](defender-logs.md) | [سجل اكتشافات Defender](defender-history.md)، [Prefetch](prefetch.md)، سجلات الأحداث |
 | ما الذي أزاله Defender؟ | [حجر Defender](defender-quarantine.md) | سجلات الأحداث، `$MFT`، دفتر يومية USN |
 | هل أُضيفت حسابات محلية أو غُيّرت؟ | [SAM](sam.md) | سجلات أحداث Security وسجل معاملات سجل Windows |
+| من حصل على شهادة من المرجع المصدق، ولأي هوية؟ وهل يمكن تسجيل الدخول بها باسم شخص آخر؟ | [قاعدة بيانات المرجع المصدق في AD CS](certlog.md) | سجلات أحداث Security على وحدات التحكم بالمجال (الحدث 4768 مع حقول الشهادة)، وأحداث تدقيق المرجع المصدق، و[UAL](ual.md) |
 
 ## اقرأ التحذيرات قبل الحقول { #read-warnings-before-fields }
 

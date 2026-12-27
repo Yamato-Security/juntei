@@ -43,6 +43,20 @@ tidak dapat disanitasi, menghasilkan baris yang sama dengan hasil pemulihan Wind
 `qmgr1.dat` dari Windows Vista hingga 8.1, yang belum dibaca Juntei: tidak ada sampel publik dari berkas
 tersebut untuk memvalidasi sebuah pembaca dengan standar yang sama.
 
+## Database otoritas sertifikasi AD CS { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` membaca database CA dengan pembaca ESE milik
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) dan mendekode sertifikat dengan pembaca
+encoding DER miliknya sendiri. Hasilnya dibandingkan dengan pembacaan independen: pembaca ESE `dissect.database`
+untuk baris-barisnya, paket `cryptography` Python dan `pyasn1` untuk sertifikat dan ekstensi Microsoft, serta
+aturan yang terdokumentasi untuk nama, kode, dan keterangan identitas. Pada database publik dari CA Windows Server
+2019 yang berasal dari pengujian dissect.database, seluruh 528 field dari 11 permintaannya cocok. Sebuah database
+sintetis yang ditulis dengan ESE milik Windows 11 sendiri dalam tata letak yang sama dibiarkan dirty bersama log
+transaksinya: pemutaran ulang Juntei di memori menghasilkan 16 catatan yang sama dengan salinannya yang
+dipulihkan oleh `esentutl /r`, dan seluruh 768 field cocok dengan pembacaan independen atas salinan tersebut
+(dissect.database diajari membaca kompresi LZ4 pada ESE Windows 11 dengan dekoder milik `dissect.util`). Nomor
+seri, hash, dan masa berlaku yang disimpan CA cocok dengan sertifikat di kedua database.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` membaca berkas-berkas itu sendiri, mengikuti struktur yang didokumentasikan

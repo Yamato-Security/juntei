@@ -9,6 +9,8 @@ SQLite do 22H2 e posteriores é lido pelo [`parse-sqlite windows-search`](sqlite
 e o `qmgr.db`, a fila de trabalhos do Serviço de Transferência Inteligente em Segundo Plano (BITS) do Windows 10
 e posteriores.
 O `ntds.dit`, o banco de dados do Active Directory de um controlador de domínio, também é um banco de dados ESE.
+O mesmo vale para o banco de dados de uma autoridade de certificação dos Serviços de Certificados
+do Active Directory, o `<CA name>.edb` em `Windows\System32\CertLog`.
 
 Um banco de dados copiado de um sistema em execução costuma estar sujo (dirty): suas alterações mais recentes ainda
 ficam apenas nos seus logs de transação. Por padrão, todo comando `parse-ese` reproduz em memória os logs ao lado de
@@ -24,6 +26,7 @@ Usage:
 
 Commands:
   bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
+  certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
   ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
@@ -72,6 +75,44 @@ juntei parse-ese bits -d evidence/ -t jsonl \
 ```
 
 Consulte [Trabalhos do BITS](../artifacts/bits.md).
+
+## `parse-ese certlog` { #parse-ese-certlog }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese certlog <INPUT> [OPTIONS]
+
+Read an Active Directory Certificate Services CA database (<CA name>.edb in Windows\System32\CertLog):
+one record per certificate request, joined with its issued certificate, request attributes and extensions.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CA databases (.edb files in CertLog folders and other .edb files with the CA tables)
+  -f, --file <FILE>      File path to one CA database (<CA name>.edb), whatever its name
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every certificate request to this file
+      --crl-output <FILE>   Also save certificate revocation lists to a separate file in the same format
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
+```
+
+Consulte [Banco de dados da autoridade de certificação do AD CS](../artifacts/certlog.md).
 
 ## `parse-ese ntds` { #parse-ese-ntds }
 

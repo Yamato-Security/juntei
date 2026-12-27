@@ -14,6 +14,10 @@ Juntei 用途 [ys-amcache-パーサー](https://github.com/Yamato-Security/ys-am
 
 Windows 自身の ESE で作成したダーティなキュー (コミット済みの変更、削除、未完了のトランザクションを含む) は、Windows の `esentutl /r` による復旧と同じようにログを再生して読み取られ、同じ 15 個のジョブと 18 個のファイルが得られます。ログをサニタイズできないため公開していない実際のダーティなコピーでも、Windows で復旧した場合と同じ行が得られました。ANSSI の [bits_parser](https://github.com/ANSSI-FR/bits_parser) は Windows Vista から 8.1 の `qmgr0.dat` と `qmgr1.dat` のキューを読み取りますが、Juntei はまだこれらを読み取りません。同じ水準でリーダーを検証するための公開サンプルがなかったためです。
 
+## AD CS 証明機関データベース { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` は、[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) の ESE リーダーで CA データベースを読み取り、証明書は DER エンコードを読む独自のリーダーでデコードします。比較には、独立した読み取り結果を使用しました。行は `dissect.database` の ESE リーダーで、証明書と Microsoft 独自の拡張機能は Python の `cryptography` パッケージと `pyasn1` で読み取り、名前、コード、ID の注記は文書化された規則に従って求めました。dissect.database のテストに含まれる Windows Server 2019 の CA の公開データベースでは、11 件の要求の 528 個のフィールドがすべて一致しました。Windows 11 自身の ESE で同じレイアウトに書き込んだ合成データベースは、トランザクション ログとともにダーティな状態のまま残しました。Juntei がメモリ上で再生した結果は、`esentutl /r` で復旧したコピーと同じ 16 件のレコードとなり、768 個のフィールドすべてが、そのコピーの独立した読み取り結果と一致しました (dissect.database は、`dissect.util` のデコーダーを使って Windows 11 の ESE の LZ4 圧縮を読めるようにしました)。CA が保存しているシリアル番号、ハッシュ、有効期間は、どちらのデータベースでも証明書と一致しました。
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` は、Microsoft が `wincrypt.h` で文書化している構造体に従って、ファイルを独自に読み取ります。これらのファイルを含む公開コレクションはないため、テストには合成キャッシュを使用しています。AbdulRhman Alfaifi の [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) は、読み取れるすべてのエントリから同じ URL、最終同期時刻、Last-Modified 時刻、コンテンツのサイズ、ETag、Content の MD5 を読み取ります。レイアウトは、公開されていない実際のキャッシュでも確認しました。

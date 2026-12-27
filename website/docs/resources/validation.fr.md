@@ -41,6 +41,21 @@ mêmes lignes que sa récupération par Windows. Le [bits_parser](https://github
 lit les files d'attente `qmgr0.dat` et `qmgr1.dat` de Windows Vista à 8.1, que Juntei ne lit pas encore : aucun
 échantillon public n'était disponible pour valider un lecteur selon les mêmes exigences.
 
+## Base de données de l'autorité de certification AD CS { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` lit la base de données de l'AC avec le lecteur ESE de
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) et décode les certificats avec son propre lecteur
+de leur encodage DER. Il a été comparé à une lecture indépendante : le lecteur ESE de `dissect.database` pour les
+lignes, le package Python `cryptography` et `pyasn1` pour les certificats et les extensions Microsoft, et les règles
+documentées pour les noms, les codes et les notes d'identité. Sur la base de données publique d'une AC
+Windows Server 2019 issue des tests de dissect.database, les 528 champs de ses 11 demandes correspondaient tous. Une
+base de données synthétique, écrite avec le moteur ESE de Windows 11 lui-même selon la même disposition, a été laissée
+« dirty » avec ses journaux de transactions : le rejeu en mémoire de Juntei a donné les mêmes 16 enregistrements que sa
+copie récupérée par `esentutl /r`, et les 768 champs correspondaient tous à la lecture indépendante de cette copie
+(dissect.database a été complété par le décodeur de `dissect.util` pour lire la compression LZ4 de l'ESE de
+Windows 11). Les numéros de série, les empreintes et la validité que stocke l'AC correspondaient aux certificats dans
+les deux bases de données.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` lit lui-même les fichiers, selon les structures que Microsoft documente dans

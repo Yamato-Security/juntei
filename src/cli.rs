@@ -696,6 +696,16 @@ pub enum EseCommands {
     )]
     Bits(BitsOptions),
 
+    /// Parse AD CS certification authority databases (CertLog)
+    #[command(
+        author = AUTHOR,
+        version = VERSION,
+        help_template = "\nVersion: {version}\n{author-with-newline}\n{usage-heading}\n  juntei parse-ese certlog <INPUT> [OPTIONS]\n\nRead an Active Directory Certificate Services CA database (<CA name>.edb in Windows\\System32\\CertLog):\none record per certificate request, joined with its issued certificate, request attributes and extensions.\n\n{all-args}",
+        disable_help_flag = true,
+        disable_version_flag = true
+    )]
+    Certlog(CertLogOptions),
+
     /// Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
     #[command(
         author = AUTHOR,
@@ -2261,6 +2271,68 @@ impl NtdsOptions {
             && matches!(
                 self.output_type,
                 Some(NtdsOutputType::Json | NtdsOutputType::Jsonl)
+            )
+    }
+}
+
+/// What `parse-ese certlog` writes.
+#[derive(ValueEnum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CertLogOutputType {
+    /// One CSV row per certificate request
+    Csv,
+    /// One pretty-printed JSON object per certificate request
+    Json,
+    /// One JSON object per line
+    Jsonl,
+}
+
+#[derive(Args, Clone, Debug, Default)]
+#[clap(group(ArgGroup::new("input").args(["directory", "filepath"]).required(true).multiple(false)))]
+pub struct CertLogOptions {
+    /// Directory to search recursively for CA databases (.edb files in CertLog folders and other .edb files with the CA tables)
+    #[arg(help_heading = Some("Input"), short = 'd', long, value_name = "DIR", display_order = 100)]
+    pub directory: Option<PathBuf>,
+
+    /// File path to one CA database (<CA name>.edb), whatever its name
+    #[arg(help_heading = Some("Input"), short = 'f', long = "file", value_name = "FILE", display_order = 101)]
+    pub filepath: Option<PathBuf>,
+
+    /// Read a dirty database as it is, without replaying its transaction logs (edb*.log, edb.chk)
+    #[arg(help_heading = Some("Input"), long, display_order = 102)]
+    pub no_log_replay: bool,
+
+    /// Save every certificate request to this file
+    #[arg(help_heading = Some("Output"), short = 'o', long, value_name = "FILE", display_order = 300)]
+    pub output: Option<PathBuf>,
+
+    /// Also save certificate revocation lists to a separate file in the same format
+    #[arg(help_heading = Some("Output"), long, value_name = "FILE", requires = "output", display_order = 301)]
+    pub crl_output: Option<PathBuf>,
+
+    /// Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+    #[arg(help_heading = Some("Output"), short = 't', long = "output-type", value_name = "TYPE", value_enum, hide_possible_values = true, display_order = 302)]
+    pub output_type: Option<CertLogOutputType>,
+
+    /// Overwrite the output file when saving
+    #[arg(help_heading = Some("Output"), short = 'C', long, requires = "output", display_order = 303)]
+    pub clobber: bool,
+
+    #[clap(flatten)]
+    pub common: CommonOptions,
+}
+
+impl CertLogOptions {
+    pub fn output_type(&self) -> CertLogOutputType {
+        self.output_type.unwrap_or(CertLogOutputType::Csv)
+    }
+
+    /// Records on stdout (`-t json` or `-t jsonl` without `-o`): nothing but the data may be
+    /// printed there.
+    pub fn data_on_stdout(&self) -> bool {
+        self.output.is_none()
+            && matches!(
+                self.output_type,
+                Some(CertLogOutputType::Json | CertLogOutputType::Jsonl)
             )
     }
 }

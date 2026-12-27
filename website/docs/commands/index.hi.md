@@ -26,6 +26,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | Command | Input आर्टिफ़ैक्ट | विस्तृत मार्गदर्शिका |
 |---|---|---|
 | `parse-ese bits` | ESE `qmgr.db` (Windows 10 और बाद के versions) | [BITS जॉब्स](../artifacts/bits.md) |
+| `parse-ese certlog` | `Windows\System32\CertLog` में ESE `<CA name>.edb` | [AD CS प्रमाणन प्राधिकरण डेटाबेस](../artifacts/certlog.md) |
 | `parse-ese ntds` | ESE `ntds.dit` (किसी domain controller का Active Directory database) | [Active Directory खाते](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [उपयोगकर्ता एक्सेस लॉगिंग (UAL)](../artifacts/ual.md) |

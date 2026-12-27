@@ -152,7 +152,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
-[**63개 범주에 속하는 아티팩트 270종**](../overview/supported-evidence.md#individual-artifacts)
+[**64개 범주에 속하는 아티팩트 272종**](../overview/supported-evidence.md#individual-artifacts)
 
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
@@ -169,6 +169,9 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - `$Boot` 부트 섹터와 `$Secure:$SDS` 보안 설명자
 - SRUM
 - 사용자 액세스 로깅 (UAL)
+- [AD CS 인증 기관 데이터베이스](../artifacts/certlog.md): CA가 받은 모든 인증서 요청과 해당 인증서, 그리고 요청자가
+  아닌 다른 ID가 지정된 경우의 메모
+- [인증서 해지 목록](../artifacts/certlog.md#crls)
 - 도메인 컨트롤러 `ntds.dit`의 그룹 정책 분석(SYSVOL 및 수집된 모든 컴퓨터와 함께)
 - 도메인 컨트롤러 `ntds.dit`의 Active Directory 계정: 사용자, 컴퓨터, 그룹, 관리 서비스 계정, 트러스트 계정과 그 플래그, 위임, 시간, 그룹 구성원 자격
 - Windows 타임라인(`ActivitiesCache.db`): 활동, 업로드 대기 중인 작업 및 복구된 삭제 행
@@ -238,6 +241,9 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -413,7 +419,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 
 | 범주 | 아티팩트 |
 |---|---|
-| `Accounts` | SAM 로컬 계정, LSA 비밀 정보의 이름과 시간 |
+| `Accounts` | SAM 로컬 계정, LSA 비밀 정보의 이름과 시간, AD CS 인증서 요청 |
 | `Applications` | 애플리케이션 기록(서드 파티 도구의 흔적) |
 | `Applications` | 설치된 프로그램 |
 | `BrowserActivity` | 복구된 삭제 항목을 포함한 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록, 그리고 Internet Explorer와 레거시 Edge의 WebCache |

@@ -26,6 +26,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | 命令 | 輸入跡證 | 詳細指南 |
 |---|---|---|
 | `parse-ese bits` | ESE `qmgr.db`（Windows 10 及更新版本） | [BITS 工作](../artifacts/bits.md) |
+| `parse-ese certlog` | `Windows\System32\CertLog` 中的 ESE `<CA name>.edb` | [AD CS 憑證授權單位資料庫](../artifacts/certlog.md) |
 | `parse-ese ntds` | ESE `ntds.dit`（網域控制站的 Active Directory 資料庫） | [Active Directory 帳戶](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb` | [使用者存取記錄 (UAL)](../artifacts/ual.md) |

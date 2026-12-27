@@ -1,6 +1,6 @@
 # Fontes de evidência compatíveis { #supported-evidence }
 
-[**270 artefatos individuais em 63 famílias**](#individual-artifacts)
+[**272 artefatos individuais em 64 famílias**](#individual-artifacts)
 
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
@@ -59,6 +59,7 @@
 | Listas MRU | `parse-registry mru` | Comandos da caixa de diálogo Executar, caminhos digitados no Explorer, pesquisas no Explorer, endereços digitados no Internet Explorer (com seus horários), arquivos do Paint e do WordPad | Somente a entrada mais recente de cada lista é datada, exceto os endereços digitados; digitado não significa executado |
 | Acesso remoto (lado do usuário) | `parse-registry remote-access` | Computadores que um usuário acessou com Área de Trabalho Remota, PuTTY e WinSCP, chaves de host SSH aceitas, unidades mapeadas e compartilhamentos | Um destino salvo ou digitado não é uma conexão bem-sucedida; as chaves de lista têm um único horário para todos os seus itens |
 | Programas instalados | `parse-registry installed-programs` | Programas instalados (para toda a máquina e por usuário), produtos do Windows Installer, App Paths, distribuições WSL e aplicativos empacotados | A data de instalação é a do instalador; programas desinstalados de forma limpa não deixam entrada |
+| Banco de dados da autoridade de certificação do AD CS · [Listas de revogação de certificados](../artifacts/certlog.md#crls) | `parse-ese certlog` | Todas as solicitações de certificado que uma AC recebeu: quem as fez e quando, se foram emitidas, negadas ou revogadas, e os nomes, as finalidades e o SID do certificado; observações quando um certificado indica uma identidade diferente da do solicitante | Uma observação é uma pista, não um veredito; os nomes são comparados apenas dentro do banco de dados; um banco de dados sujo lido sem seus logs não traz as solicitações mais recentes |
 | SAM | `parse-registry sam` | Contas locais, flags, RIDs, metadados de logon/senha | Apenas contas locais; os valores de último logon não são um histórico completo de logons |
 | Segredos LSA | `parse-registry lsa-secrets` | Quais segredos a LSA contém (logon automático, contas de serviço, conta de computador) e quando foram definidos; logons de domínio em cache em uso | Apenas nomes e horários, nada é descriptografado; `DefaultPassword` existe mesmo sem logon automático |
 | Política de auditoria | `parse-registry auditpol` | Quais eventos de segurança o sistema estava configurado para registrar e, portanto, quais eventos ausentes não significam nada | A política de quando o hive foi gravado pela última vez; alterações são registradas pelo evento 4719 |
@@ -68,7 +69,7 @@
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
 | Informações do sistema | `parse-registry system-info` | Nomes do computador e do domínio, versão e data de instalação do Windows, fuso horário, último desligamento, último usuário, perfis, SIDs | A configuração no momento da coleta; `InstallDate` muda com atualizações de recursos, e o Windows 11 se identifica como Windows 10 |
 
-## 270 artefatos individuais em 63 famílias { #individual-artifacts }
+## 272 artefatos individuais em 64 famílias { #individual-artifacts }
 
 Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjunto de registros de banco de dados. BAM e DAM são contados separadamente. As versões ESE e SQLite do Windows Search formam uma única família. Cópias, logs rotacionados, arquivos de recuperação, imagens de disco e regras de detecção não aumentam o total.
 

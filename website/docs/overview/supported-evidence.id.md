@@ -1,6 +1,6 @@
 # Sumber bukti yang didukung { #supported-evidence }
 
-[**270 artefak dalam 63 kelompok**](#individual-artifacts)
+[**272 artefak dalam 64 kelompok**](#individual-artifacts)
 
 | Sumber bukti | Perintah Juntei | Paling berguna untuk | Keterbatasan penting |
 |---|---|---|---|
@@ -59,6 +59,7 @@
 | Daftar MRU | `parse-registry mru` | Perintah dialog Run, path Explorer yang diketik, pencarian Explorer, alamat Internet Explorer yang diketik (beserta waktunya), berkas Paint dan WordPad | Hanya entri terbaru di setiap daftar yang memiliki waktu, kecuali alamat yang diketik; diketik bukan berarti dieksekusi |
 | Akses jarak jauh (sisi pengguna) | `parse-registry remote-access` | Komputer yang dijangkau pengguna dengan Remote Desktop, PuTTY, dan WinSCP, host key SSH yang diterima, drive yang dipetakan, dan share | Target yang disimpan atau diketik bukan koneksi yang berhasil; kunci daftar memiliki satu waktu untuk semua itemnya |
 | Program terinstal | `parse-registry installed-programs` | Program terinstal (untuk seluruh mesin dan per pengguna), produk Windows Installer, App Paths, distribusi WSL, dan aplikasi terpaket | Tanggal instalasi adalah milik installer; program yang di-uninstall secara bersih tidak meninggalkan entri |
+| Database otoritas sertifikasi AD CS · [Daftar pencabutan sertifikat](../artifacts/certlog.md#crls) | `parse-ese certlog` | Setiap permintaan sertifikat yang diterima CA: siapa yang memintanya dan kapan, apakah permintaan itu diterbitkan, ditolak, atau dicabut, serta nama, tujuan penggunaan, dan SID sertifikat; keterangan bila sertifikat menyebut identitas selain pemohon | Keterangan adalah petunjuk, bukan vonis; nama hanya dibandingkan di dalam database; database dirty yang dibaca tanpa log-nya tidak memuat permintaan terbarunya |
 | SAM | `parse-registry sam` | Akun lokal, flag, RID, metadata logon/kata sandi | Hanya akun lokal; nilai last-logon bukan riwayat logon yang lengkap |
 | Rahasia LSA | `parse-registry lsa-secrets` | Rahasia apa yang disimpan LSA (autologon, akun layanan, akun mesin) dan kapan ditetapkan; logon domain yang di-cache yang sedang digunakan | Hanya nama dan waktu, tidak ada yang didekripsi; `DefaultPassword` ada meskipun tanpa autologon |
 | Kebijakan audit | `parse-registry auditpol` | Peristiwa keamanan mana yang diatur untuk dicatat oleh sistem, dan dengan demikian ketiadaan peristiwa mana yang tidak bermakna apa-apa | Kebijakan pada saat hive terakhir ditulis; perubahan dicatat oleh event 4719 |
@@ -68,7 +69,7 @@
 | Status Kebijakan Grup di registri | `parse-registry group-policy` | Tautan, daftar dan riwayat kebijakan untuk komputer dan pengguna, pengontrol domain, serta waktu pemrosesan | Jejak registri tanpa berkas yang sesuai bisa disebabkan pengumpulan yang tidak lengkap atau penyegaran cache. Periksa peristiwa pembuatan proses pada komputer tersebut sebelum menyimpulkan skrip dijalankan. |
 | Informasi sistem | `parse-registry system-info` | Nama komputer dan domain, versi Windows dan tanggal instalasi, zona waktu, shutdown terakhir, pengguna terakhir, profil, SID | Konfigurasi pada saat pengumpulan; `InstallDate` bergeser dengan feature upgrade, dan Windows 11 menyebut dirinya Windows 10 |
 
-## 270 artefak dalam 63 kelompok { #individual-artifacts }
+## 272 artefak dalam 64 kelompok { #individual-artifacts }
 
 Setiap entri mewakili jenis berkas, artefak registri, atau kumpulan rekaman basis data yang berbeda. BAM dan DAM dihitung terpisah. Versi ESE dan SQLite dari Windows Search masuk satu kelompok. Salinan, rotasi log, berkas pemulihan, citra disk, dan aturan deteksi tidak menambah jumlah artefak.
 

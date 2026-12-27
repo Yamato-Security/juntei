@@ -1,6 +1,6 @@
 # Guía de artefactos { #artifact-guide }
 
-[**270 artefactos individuales en 63 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**272 artefactos individuales en 64 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows conserva rastros que se solapan en el sistema de archivos, el Registro, las bases de datos de compatibilidad,
 el historial de la interfaz de usuario, la contabilidad de recursos y los productos de seguridad. Juntei analiza estas fuentes,
@@ -44,6 +44,7 @@ pero el investigador sigue teniendo que interpretar lo que significa cada una.
 | ¿Qué programas analizó Defender y qué líneas de comandos y archivos notificó? | [Registros de protección de Defender](defender-logs.md) | [Historial de detecciones de Defender](defender-history.md), [Prefetch](prefetch.md), registros de eventos |
 | ¿Qué eliminó Defender? | [Cuarentena de Defender](defender-quarantine.md) | Registros de eventos, `$MFT`, Diario USN |
 | ¿Se añadieron o modificaron cuentas locales? | [SAM](sam.md) | Registros de eventos Security e historial de transacciones del Registro |
+| ¿Quién obtuvo un certificado de la CA y para qué identidad? ¿Permite iniciar sesión como otra persona? | [Base de datos de la entidad de certificación de AD CS](certlog.md) | Registros Security de los controladores de dominio (evento 4768 con campos de certificado), eventos de auditoría de la CA, [UAL](ual.md) |
 
 ## Leer las advertencias antes que los campos { #read-warnings-before-fields }
 

@@ -133,7 +133,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 実行されるパーサー { #parsers-it-runs }
 
-[**63 分類、計 270 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**64 分類、計 272 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 1 つのパーサーが失敗しても、他のパーサーは停止しません。 `auto-parse` は、検出されたすべてのコンピューターに対してこれらのジョブを実行します。ジョブは、手動解析と同じソース グループ化されたコマンド (`parse-ntfs mft`、`parse-registry amcache`、`parse-ese srum`、`parse-file prefetch` など) を使用します。
 
@@ -148,6 +148,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - `$Boot` ブート セクターと `$Secure:$SDS` セキュリティ記述子
 - SRUM
 - ユーザーアクセスログ (UAL)
+- [AD CS 証明機関データベース](../artifacts/certlog.md): CA が受け付けたすべての証明書要求と、その証明書、および要求者以外の ID が指定されている場合の注記
+- [証明書失効リスト](../artifacts/certlog.md#crls)
 - ドメイン コントローラーの `ntds.dit` を、SYSVOL とすべての収集済みコンピューターとあわせて使うグループ ポリシー分析
 - ドメイン コントローラーの `ntds.dit` にある Active Directory のアカウント: ユーザー、コンピューター、グループ、管理されたサービス アカウント、信頼アカウントと、そのフラグ、委任、時刻、グループ メンバーシップ
 - Windows タイムライン (`ActivitiesCache.db`): アクティビティ、アップロード待ちの操作、復元された削除済みの行
@@ -204,6 +206,9 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -379,7 +384,7 @@ CSV の `$MFT` 出力には、すべての時刻と短いファイル名が含�
 
 | カテゴリ | アーティファクト |
 |---|---|
-| `Accounts` | SAM ローカル アカウント、LSA シークレットの名前と時刻 |
+| `Accounts` | SAM ローカル アカウント、LSA シークレットの名前と時刻、AD CS の証明書要求 |
 | `Applications` | アプリケーション履歴 (サードパーティツールのトレース) |
 | `Applications` | インストールされているプログラム |
 | `BrowserActivity` | Web ブラウザの閲覧履歴、ダウンロード、Cookie、フォーム入力履歴 (復元された削除済みエントリを含む)、Internet Explorer と従来の Edge の WebCache |

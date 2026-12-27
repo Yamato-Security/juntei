@@ -1,6 +1,6 @@
 # ESE コマンド { #ese-commands }
 
-`parse-ese` は、Extensible Storage Engine データベースを処理します。 SRUM の `SRUDB.dat` は ESE データベースです。オプションの SOFTWARE ハイブにより、アカウント名と Wi-Fi 名が強化されます。Windows Server のユーザーアクセスログのデータベース (`Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb`) も ESE データベースで、Internet Explorer と従来の Edge が閲覧履歴、ダウンロード、Cookie、キャッシュを保存する `WebCacheV01.dat`、Windows 11 21H2 までの Windows Search のインデックスである `Windows.edb` (22H2 以降の SQLite のインデックスは [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) が読み取ります)、Windows 10 以降のバックグラウンド インテリジェント転送サービス (BITS) のジョブ キューである `qmgr.db` も同様です。ドメイン コントローラーの Active Directory データベースである `ntds.dit` も ESE データベースです。
+`parse-ese` は、Extensible Storage Engine データベースを処理します。 SRUM の `SRUDB.dat` は ESE データベースです。オプションの SOFTWARE ハイブにより、アカウント名と Wi-Fi 名が強化されます。Windows Server のユーザーアクセスログのデータベース (`Current.mdb`、`{GUID}.mdb`、`SystemIdentity.mdb`) も ESE データベースで、Internet Explorer と従来の Edge が閲覧履歴、ダウンロード、Cookie、キャッシュを保存する `WebCacheV01.dat`、Windows 11 21H2 までの Windows Search のインデックスである `Windows.edb` (22H2 以降の SQLite のインデックスは [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) が読み取ります)、Windows 10 以降のバックグラウンド インテリジェント転送サービス (BITS) のジョブ キューである `qmgr.db` も同様です。ドメイン コントローラーの Active Directory データベースである `ntds.dit` も ESE データベースです。 Active Directory 証明書サービス (AD CS) の証明機関のデータベースである、`Windows\System32\CertLog` 内の `<CA name>.edb` も ESE データベースです。
 
 稼働中のシステムからコピーしたデータベースは、通常ダーティな状態です。最新の変更はまだトランザクション ログにしか存在しません。すべての `parse-ese` コマンドは、既定で、ダーティなデータベースの隣にあるログをどのファイルも変更せずにメモリ上で再生し、再生した内容を表示します。`--no-log-replay` を指定すると、データベースをそのまま読み取ります。[`ese-recover`](ese-recover.md) は復旧済みのコピーを書き出します。詳しくは [ESE ログの再生](ese-recover.md) を参照してください。
 
@@ -13,6 +13,7 @@ Usage:
 
 Commands:
   bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
+  certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
   ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
@@ -61,6 +62,44 @@ juntei parse-ese bits -d evidence/ -t jsonl \
 ```
 
 [BITS ジョブ](../artifacts/bits.md)を参照してください。
+
+## `parse-ese certlog` { #parse-ese-certlog }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese certlog <INPUT> [OPTIONS]
+
+Read an Active Directory Certificate Services CA database (<CA name>.edb in Windows\System32\CertLog):
+one record per certificate request, joined with its issued certificate, request attributes and extensions.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CA databases (.edb files in CertLog folders and other .edb files with the CA tables)
+  -f, --file <FILE>      File path to one CA database (<CA name>.edb), whatever its name
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every certificate request to this file
+      --crl-output <FILE>   Also save certificate revocation lists to a separate file in the same format
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
+```
+
+[AD CS 証明機関データベース](../artifacts/certlog.md)を参照してください。
 
 ## `parse-ese ntds` { #parse-ese-ntds }
 

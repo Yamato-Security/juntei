@@ -160,7 +160,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
-[**270 أثرًا رقميًا ضمن 63 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**272 أثرًا رقميًا ضمن 64 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
@@ -177,6 +177,9 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - قطاعات الإقلاع `$Boot` وواصفات الأمان `$Secure:$SDS`
 - SRUM
 - تسجيل وصول المستخدمين (UAL)
+- [قاعدة بيانات المرجع المصدق في AD CS](../artifacts/certlog.md): كل طلبات الشهادات لدى المرجع المصدق، مع شهادة
+  كل طلب، وملاحظات حين يذكر الطلب هوية غير هوية مقدّمه
+- [قوائم إبطال الشهادات](../artifacts/certlog.md#crls)
 - تحليل نهج المجموعة من `ntds.dit` الخاص بوحدة تحكم بالمجال، مع SYSVOL وكل أجهزة الكمبيوتر المجمّعة
 - حسابات Active Directory في `ntds.dit` الخاص بوحدة تحكم بالمجال: المستخدمون وأجهزة الكمبيوتر والمجموعات وحسابات
   الخدمة المُدارة (managed service accounts) وحسابات الثقة (trust accounts)، مع أعلامها والتفويض والأوقات وعضويات المجموعات
@@ -252,6 +255,9 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -427,7 +433,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 
 | الفئة | الآثار الرقمية |
 |---|---|
-| `Accounts` | حسابات SAM المحلية، وأسماء أسرار LSA وأوقاتها |
+| `Accounts` | حسابات SAM المحلية، وأسماء أسرار LSA وأوقاتها، وطلبات شهادات AD CS |
 | `Applications` | سجل التطبيقات (آثار أدوات الجهات الخارجية) |
 | `Applications` | البرامج المثبتة |
 | `BrowserActivity` | سجل التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج في متصفحات الويب، مع الإدخالات المحذوفة المستعادة؛ وقاعدة WebCache الخاصة بـ Internet Explorer وEdge القديم |

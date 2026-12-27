@@ -89,6 +89,13 @@ cada projeto para conhecer sua licença.
   `ntds.dit`, com o leitor ESE do **impacket**, da Fortra, como segunda leitura da `link_table`. Os
   testes do dissect.database forneceram os bancos de dados do controlador de domínio do laboratório GOAD
   e do AD LDS.
+- A ferramenta `certlog` do **dissect.database**, da Fox-IT, e o banco de dados público de AC de William
+  Billaud incluído nos testes do projeto, a
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) da Microsoft e os leitores
+  do banco de dados da AC do **Velociraptor** e do **artemis** serviram de referência para os bancos de dados de
+  autoridades de certificação do AD CS; o dissect.database com o pacote **cryptography** do Python foi a leitura
+  independente. A pesquisa *Certified Pre-Owned* da SpecterOps descreveu o abuso de modelos de certificado que
+  as observações de identidade procuram.
 - O **CryptnetURLCacheParser** de AbdulRhman Alfaifi e a documentação da Microsoft sobre as estruturas do cache
   de URLs em `wincrypt.h` serviram de referência para o CryptnetUrlCache.
 - O artigo de Andrew Rathbun no AboutDFIR e o **PCAParser** dele, a pesquisa da **Sygnia** e os analisadores de

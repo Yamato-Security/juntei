@@ -42,6 +42,22 @@ ihr Protokoll nicht bereinigen ließ, ergab dieselben Zeilen wie ihre Wiederhers
 von Windows Vista bis 8.1, die Juntei noch nicht liest: Es gab keine öffentlichen Beispiele davon, um einen Leser nach
 demselben Maßstab zu validieren.
 
+## Datenbank der AD CS-Zertifizierungsstelle { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` liest die Datenbank der Zertifizierungsstelle mit dem ESE-Leser von
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) und dekodiert die Zertifikate mit einem eigenen
+Leser für ihre DER-Kodierung. Verglichen wurde mit einer unabhängigen Auswertung: dem ESE-Leser von
+`dissect.database` für die Zeilen, dem Python-Paket `cryptography` und `pyasn1` für die Zertifikate und die
+Microsoft-Erweiterungen sowie den dokumentierten Regeln für die Namen, Codes und Identitätshinweise. Bei der
+öffentlichen Datenbank einer Zertifizierungsstelle unter Windows Server 2019 aus den Tests von dissect.database
+stimmten alle 528 Felder ihrer 11 Anforderungen überein. Eine synthetische Datenbank, die mit der ESE von Windows 11
+selbst im selben Layout geschrieben wurde, blieb mit ihren Transaktionsprotokollen „dirty“: Junteis Wiedergabe im
+Arbeitsspeicher ergab dieselben 16 Datensätze wie ihre mit `esentutl /r` wiederhergestellte Kopie, und alle 768
+Felder stimmten mit der unabhängigen Auswertung dieser Kopie überein (dafür wurde dissect.database mit dem Decoder
+von `dissect.util` um die LZ4-Komprimierung der ESE von Windows 11 erweitert). Die Seriennummern, Hashes und
+Gültigkeitszeiträume, die die Zertifizierungsstelle speichert, stimmten in beiden Datenbanken mit den Zertifikaten
+überein.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` liest die Dateien selbst und folgt dabei den Strukturen, die Microsoft in

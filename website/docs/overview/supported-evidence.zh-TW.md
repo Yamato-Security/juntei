@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**63 類，共 270 種鑑識跡證**](#individual-artifacts)
+[**64 類，共 272 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -59,6 +59,7 @@
 | MRU 清單 | `parse-registry mru` | 「執行」對話方塊的命令、在檔案總管輸入的路徑、檔案總管的搜尋、在 Internet Explorer 輸入的網址（附時間）、小畫家與 WordPad 的檔案 | 除了輸入的網址之外，只有每份清單中最近的項目附有時間；輸入過不等於執行過 |
 | 遠端存取（使用者端） | `parse-registry remote-access` | 使用者以遠端桌面、PuTTY 與 WinSCP 連線過的電腦、已接受的 SSH 主機金鑰、對應的磁碟機與共用資料夾 | 儲存或輸入過的目標不等於連線成功；清單機碼的所有項目只共用一個時間 |
 | 已安裝程式 | `parse-registry installed-programs` | 已安裝的程式（全機與個別使用者）、Windows Installer 產品、App Paths、WSL 發行版與封裝應用程式 | 安裝日期由安裝程式寫入；乾淨解除安裝的程式不會留下項目 |
+| AD CS 憑證授權單位資料庫 · [憑證撤銷清單](../artifacts/certlog.md#crls) | `parse-ese certlog` | CA 收到的每一筆憑證要求：由誰在何時提出、是否已核發、遭拒或撤銷，以及憑證的名稱、用途與 SID；憑證指定了要求者以外的身分時會加上註記 | 註記是線索而非定論；名稱只在同一個資料庫內比對；不搭配交易記錄檔讀取的 dirty 資料庫會缺少最新的要求 |
 | SAM | `parse-registry sam` | 本機帳戶、旗標、RID、登入／密碼中繼資料 | 僅限本機帳戶；最後登入值並非完整的登入歷程 |
 | LSA 機密資訊 | `parse-registry lsa-secrets` | LSA 持有哪些機密資訊（自動登入、服務帳戶、電腦帳戶）及其設定時間；使用中的快取網域登入 | 只有名稱與時間，不解密任何內容；即使沒有自動登入，也會存在 `DefaultPassword` |
 | 稽核原則 | `parse-registry auditpol` | 系統被設定為記錄哪些安全性事件，從而得知哪些事件的缺席不具意義 | 這是登錄區最後一次寫入時的原則；變更會由事件 4719 記錄 |
@@ -68,7 +69,7 @@
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 63 類，共 270 種鑑識跡證 { #individual-artifacts }
+## 64 類，共 272 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

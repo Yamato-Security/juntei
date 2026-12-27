@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**63 分類、計 270 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**64 分類、計 272 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイス履歴、リソース アカウンティング、およびセキュリティ製品に重複するトレースを保存します。 Juntei はこれらのソースを解析しますが、調査者は依然として各ソースの意味を解釈する必要があります。
 
@@ -42,6 +42,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | Defender はどのプログラムをスキャンし、どのコマンドラインとファイルを報告しましたか? | [Defender の保護ログ](defender-logs.md) | [Defender の検出履歴](defender-history.md)、[Prefetch](prefetch.md)、イベント ログ |
 | Defender は何を削除しましたか? | [Defender 隔離](defender-quarantine.md) | イベント ログ、`$MFT`、USN ジャーナル |
 | ローカルアカウントは追加または変更されましたか? | [SAM](sam.md) | セキュリティ イベント ログとレジストリ トランザクション履歴 |
+| CA から証明書を取得したのは誰で、どの ID の証明書ですか? その証明書で別のユーザーとしてログオンできますか? | [AD CS 証明機関データベース](certlog.md) | ドメイン コントローラーのセキュリティ イベント ログ (証明書のフィールドを含むイベント 4768)、CA の監査イベント、[UAL](ual.md) |
 
 ## フィールドの前に警告を読む { #read-warnings-before-fields }
 

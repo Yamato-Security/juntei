@@ -83,6 +83,12 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - **dissect.database** de Fox-IT a servi de lecture indépendante des comptes Active Directory de `ntds.dit`, avec
   le lecteur ESE d'**impacket** de Fortra comme seconde lecture de `link_table`. Les tests de dissect.database ont
   fourni les bases de données du contrôleur de domaine du laboratoire GOAD et d'AD LDS.
+- L'outil `certlog` de **dissect.database** de Fox-IT et la base de données d'AC publique de William Billaud qui
+  figure dans ses tests, [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) de
+  Microsoft, ainsi que les lecteurs de la base de données de l'AC de **Velociraptor** et d'**artemis** ont servi de
+  références pour les bases de données des autorités de certification AD CS ; dissect.database avec le package Python
+  **cryptography** a constitué la lecture indépendante. Les travaux *Certified Pre-Owned* de SpecterOps ont décrit
+  l'abus de modèles de certificats que recherchent les notes d'identité.
 - Le **CryptnetURLCacheParser** d'AbdulRhman Alfaifi et la documentation de Microsoft sur les structures du cache
   d'URL de `wincrypt.h` ont servi de références pour CryptnetUrlCache.
 - L'article d'Andrew Rathbun sur AboutDFIR et son **PCAParser**, les recherches de **Sygnia** et les parseurs PCA

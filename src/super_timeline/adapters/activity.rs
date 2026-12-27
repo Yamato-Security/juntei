@@ -822,6 +822,119 @@ pub(super) fn bits(b: &mut Builder<'_, '_>) {
     );
 }
 
+/// AD CS certificate requests (`parse-ese certlog`): the CA's own times for a request, in UTC:
+/// when it received the request, when it issued, denied or failed it, and when an administrator
+/// revoked the certificate. The time a revocation takes effect, which the administrator chooses
+/// and can set in the past, and the certificate's validity stay in the details.
+pub(super) fn certlog(b: &mut Builder<'_, '_>) {
+    if field(b.value, "CRL-RowID").is_some() {
+        // The scheduled next publication, the validity interval and the estimated
+        // propagation time do not show that an action took place.
+        b.id = format!("CertLog:CRL:{}:{}", b.source, text(b.value, &["CRL-RowID"]));
+        b.path = text(b.value, &["IssuerDN"]);
+        for key in [
+            "CRL-RowID",
+            "CRL-Number",
+            "CA-KeyID",
+            "Kind",
+            "MinBase",
+            "PartitionIndex",
+            "EntryCount",
+            "PublishAttempts",
+            "PublishFlags",
+            "PublishStatusCode",
+            "PublishError",
+            "SHA256",
+            "Problems",
+        ] {
+            if let Some((actual, value)) =
+                field(b.value, key).filter(|(_, v)| !v.is_null() && v.as_str() != Some(""))
+            {
+                b.extra.insert(actual.into(), compact(value, 0));
+            }
+        }
+        b.named(
+            &["ThisPublishTime"],
+            "AD CS CRL publication attempt",
+            "crl_publication",
+            true,
+        );
+        if text(b.value, &["LastPublishTime"]) != text(b.value, &["ThisPublishTime"]) {
+            b.named(
+                &["LastPublishTime"],
+                "AD CS CRL last publication attempt",
+                "crl_last_publication",
+                true,
+            );
+        }
+        return;
+    }
+    for key in [
+        "RequestID",
+        "Disposition",
+        "Caller",
+        "Template",
+        "SubjectDN",
+        "SanUPN",
+        "SanDNS",
+        "SanSID",
+        "ExtensionSID",
+        "ClientAuthentication",
+        "IdentityNotes",
+        "SerialNumber",
+        "NotBefore",
+        "NotAfter",
+        "CertificateHash",
+        "RevocationEffectiveTime",
+        "RevocationReason",
+        "StatusCode",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    // The first name of a list: an array in JSON, `|` between the names in CSV.
+    let first = |key: &str| match field(b.value, key) {
+        Some((_, Value::Array(items))) => items.first().map(string).unwrap_or_default(),
+        Some((_, value)) => string(value).split('|').next().unwrap_or("").to_string(),
+        None => String::new(),
+    };
+    b.user = text(b.value, &["Requester"]);
+    b.path = [
+        first("SanUPN"),
+        first("SanDNS"),
+        text(b.value, &["SubjectDN"]),
+    ]
+    .into_iter()
+    .find(|name| !name.is_empty())
+    .unwrap_or_default();
+    b.id = format!("CertLog:{}:{}", b.source, text(b.value, &["RequestID"]));
+    b.named(
+        &["SubmittedTime"],
+        "AD CS certificate request submitted",
+        "request_submitted",
+        true,
+    );
+    let (label, role) = match text(b.value, &["DispositionValue"]).as_str() {
+        "20" | "21" => ("AD CS certificate issued", "certificate_issued"),
+        "30" => ("AD CS certificate request failed", "request_failed"),
+        "31" => ("AD CS certificate request denied", "request_denied"),
+        _ => ("AD CS certificate request resolved", "request_resolved"),
+    };
+    b.named(&["ResolvedTime"], label, role, true);
+    b.named(
+        &["RevokedTime"],
+        "AD CS certificate revoked",
+        "certificate_revoked",
+        true,
+    );
+}
+
 /// Scheduled tasks (`parse-file scheduled-tasks`): each action at its task's registration date,
 /// which the task's author or the program that registered it wrote and which can be missing or
 /// set to any value, and a `.job` file's task at its most recent run, which the Task Scheduler

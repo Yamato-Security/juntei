@@ -158,7 +158,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 執行的剖析器 { #parsers-it-runs }
 
-[**63 類，共 270 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
+[**64 類，共 272 種鑑識跡證**](../overview/supported-evidence.md#individual-artifacts)
 
 某個剖析器失敗並不會中止其他剖析器。`auto-parse` 會為每台找到的
 電腦執行下列工作。這些工作使用與手動剖析相同、依來源分組的命令，例如
@@ -175,6 +175,8 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - `$Boot` 開機磁區與 `$Secure:$SDS` 安全性描述元
 - SRUM
 - 使用者存取記錄 (UAL)
+- [AD CS 憑證授權單位資料庫](../artifacts/certlog.md)：CA 收到的每一筆憑證要求及其憑證，並在其中指定了要求者以外的身分時加上註記
+- [憑證撤銷清單](../artifacts/certlog.md#crls)
 - 網域控制站 `ntds.dit` 的群組原則分析，並結合 SYSVOL 與每一台已收集的電腦
 - 網域控制站 `ntds.dit` 中的 Active Directory 帳戶：使用者、電腦、群組、受管理的服務帳戶與信任帳戶，及其旗標、委派、時間與群組成員資格
 - Windows 時間軸（`ActivitiesCache.db`）：活動、等待上傳的作業，以及復原的已刪除資料列
@@ -246,6 +248,9 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -421,7 +426,7 @@ PascalCase，例如 `Accounts` 與 `FileAndFolderOpening`。Amcache 與 Jump Lis
 
 | 類別 | 跡證 |
 |---|---|
-| `Accounts` | SAM 本機帳戶、LSA 機密資訊的名稱與時間 |
+| `Accounts` | SAM 本機帳戶、LSA 機密資訊的名稱與時間、AD CS 憑證要求 |
 | `Applications` | 應用程式歷程（第三方工具的痕跡） |
 | `Applications` | 已安裝程式 |
 | `BrowserActivity` | 網頁瀏覽器的瀏覽歷程、下載、Cookie 與表單歷程，以及復原的已刪除項目；Internet Explorer 與舊版 Edge 的 WebCache |

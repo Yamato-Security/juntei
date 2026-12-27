@@ -84,6 +84,13 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 - **dissect.database** von Fox-IT war die unabhängige Lesart der Active-Directory-Konten in `ntds.dit`, mit dem
   ESE-Leser von **impacket** (Fortra) als zweiter Lesart der `link_table`. Die Tests von dissect.database lieferten
   die Datenbanken des Domänencontrollers aus dem GOAD-Labor und von AD LDS.
+- Das `certlog`-Werkzeug aus **dissect.database** von Fox-IT und die öffentliche Zertifizierungsstellendatenbank von
+  William Billaud in den Tests des Projekts, Microsofts
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) sowie die Leser der
+  Zertifizierungsstellendatenbank von **Velociraptor** und **artemis** dienten als Referenzen für die Datenbanken von
+  AD CS-Zertifizierungsstellen; dissect.database mit dem Python-Paket **cryptography** war die unabhängige Lesart.
+  Die Forschung *Certified Pre-Owned* von SpecterOps beschrieb den Missbrauch von Zertifikatvorlagen, nach dem die
+  Identitätshinweise suchen.
 - Der **CryptnetURLCacheParser** von AbdulRhman Alfaifi und die Microsoft-Dokumentation der URL-Cache-Strukturen in
   `wincrypt.h` dienten als Referenzen für CryptnetUrlCache.
 - Der Fachbeitrag von Andrew Rathbun auf AboutDFIR und sein **PCAParser**, die Forschung von **Sygnia** und die

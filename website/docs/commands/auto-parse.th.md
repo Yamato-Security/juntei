@@ -160,7 +160,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
-[**อาร์ติแฟกต์ 270 ชนิดใน 63 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 272 ชนิดใน 64 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
@@ -177,6 +177,9 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - บูตเซกเตอร์ `$Boot` และตัวบอกความปลอดภัย `$Secure:$SDS`
 - SRUM
 - การบันทึกการเข้าถึงของผู้ใช้ (UAL)
+- [ฐานข้อมูลผู้ออกใบรับรองของ AD CS](../artifacts/certlog.md): คำขอใบรับรองทุกรายการของ CA พร้อมใบรับรอง
+  และหมายเหตุเมื่อคำขอระบุตัวตนอื่นที่ไม่ใช่ผู้ขอ
+- [รายการเพิกถอนใบรับรอง](../artifacts/certlog.md#crls)
 - การวิเคราะห์นโยบายกลุ่มจาก `ntds.dit` ของ domain controller พร้อม SYSVOL และคอมพิวเตอร์ทุกเครื่องที่เก็บรวบรวมมา
 - บัญชี Active Directory ใน `ntds.dit` ของ domain controller ได้แก่ ผู้ใช้ คอมพิวเตอร์ กลุ่ม บัญชีบริการที่มีการจัดการ (managed service account)
   และบัญชีความเชื่อถือ (trust account) พร้อมแฟล็ก delegation เวลา และการเป็นสมาชิกกลุ่ม
@@ -253,6 +256,9 @@ CSV แยกตารางออกจากกันเพราะแต่�
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -429,7 +435,7 @@ CSV แยกตารางออกจากกันเพราะแต่�
 
 | หมวดหมู่ | อาร์ติแฟกต์ |
 |---|---|
-| `Accounts` | บัญชีภายในเครื่อง SAM, ชื่อและเวลาของ LSA secrets |
+| `Accounts` | บัญชีภายในเครื่อง SAM, ชื่อและเวลาของ LSA secrets, คำขอใบรับรองของ AD CS |
 | `Applications` | ประวัติแอปพลิเคชัน (ร่องรอยของเครื่องมือจากบุคคลที่สาม) |
 | `Applications` | โปรแกรมที่ติดตั้ง |
 | `BrowserActivity` | ประวัติ การดาวน์โหลด คุกกี้ และประวัติฟอร์มของเว็บเบราว์เซอร์ พร้อมรายการที่ถูกลบซึ่งกู้คืนได้ รวมถึง WebCache ของ Internet Explorer และ Edge รุ่นเก่า |

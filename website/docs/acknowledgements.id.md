@@ -83,6 +83,11 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
 - **dissect.database** dari Fox-IT menjadi pembacaan independen atas akun Active Directory di
   `ntds.dit`, dengan pembaca ESE **impacket** milik Fortra sebagai pembacaan kedua atas `link_table`.
   Pengujian dissect.database menyediakan database domain controller lab GOAD dan AD LDS.
+- Alat `certlog` **dissect.database** dari Fox-IT dan database CA publik karya William Billaud dalam pengujiannya,
+  [MS-CSRA](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-csra/) dari Microsoft, serta pembaca database CA
+  milik **Velociraptor** dan **artemis** menjadi referensi untuk database otoritas sertifikasi AD CS;
+  dissect.database bersama paket **cryptography** Python menjadi pembacaan independen. Riset *Certified Pre-Owned*
+  dari SpecterOps menjelaskan penyalahgunaan templat sertifikat yang dicari oleh keterangan identitas.
 - **CryptnetURLCacheParser** milik AbdulRhman Alfaifi dan dokumentasi Microsoft tentang struktur cache URL
   `wincrypt.h` menjadi referensi untuk CryptnetUrlCache.
 - Tulisan Andrew Rathbun di AboutDFIR dan **PCAParser** miliknya, riset **Sygnia**, serta parser PCA milik

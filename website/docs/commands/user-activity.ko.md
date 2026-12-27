@@ -8,6 +8,8 @@
 읽습니다), Windows 10 이상에서 BITS(Background Intelligent Transfer Service)의 작업 대기열인 `qmgr.db`도
 마찬가지입니다.
 도메인 컨트롤러의 Active Directory 데이터베이스인 `ntds.dit`도 ESE 데이터베이스입니다.
+Active Directory 인증서 서비스(AD CS) 인증 기관의 데이터베이스인 `Windows\System32\CertLog`의
+`<CA name>.edb`도 ESE 데이터베이스입니다.
 
 실행 중인 시스템에서 복사한 데이터베이스는 보통 더티 상태이며, 최신 변경 사항은 아직 트랜잭션 로그에만
 있습니다. 모든 `parse-ese` 명령어는 기본적으로 더티 데이터베이스 옆에 있는 로그를 어떤 파일도 변경하지 않고
@@ -24,6 +26,7 @@ Usage:
 
 Commands:
   bits            Parse BITS job queues (qmgr.db of Windows 10 and later)
+  certlog         Parse AD CS certification authority databases (CertLog)
   help            Print this message or the help of the given subcommand(s)
   ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
@@ -72,6 +75,44 @@ juntei parse-ese bits -d evidence/ -t jsonl \
 ```
 
 [BITS 작업](../artifacts/bits.md)을 참조하십시오.
+
+## `parse-ese certlog` { #parse-ese-certlog }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese certlog <INPUT> [OPTIONS]
+
+Read an Active Directory Certificate Services CA database (<CA name>.edb in Windows\System32\CertLog):
+one record per certificate request, joined with its issued certificate, request attributes and extensions.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for CA databases (.edb files in CertLog folders and other .edb files with the CA tables)
+  -f, --file <FILE>      File path to one CA database (<CA name>.edb), whatever its name
+      --no-log-replay    Read a dirty database as it is, without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every certificate request to this file
+      --crl-output <FILE>   Also save certificate revocation lists to a separate file in the same format
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese certlog -d CertLog -o certlog.csv --crl-output crls.csv
+juntei parse-ese certlog -f EXAMPLE-CA.edb -t jsonl | jq 'select(.IdentityNotes | length > 0)'
+```
+
+[AD CS 인증 기관 데이터베이스](../artifacts/certlog.md)를 참조하십시오.
 
 ## `parse-ese ntds` { #parse-ese-ntds }
 

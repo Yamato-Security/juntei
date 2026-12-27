@@ -36,6 +36,19 @@ Windows 자체의 ESE로 만든 더티 대기열(커밋된 변경, 삭제, 열�
 `qmgr1.dat` 대기열을 읽지만, Juntei는 아직 이를 읽지 않습니다. 같은 수준으로 리더를 검증할 수 있는 공개 샘플이
 없었기 때문입니다.
 
+## AD CS 인증 기관 데이터베이스 { #ad-cs-certification-authority-database }
+
+`parse-ese certlog`는 [ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser)의 ESE 리더로 CA
+데이터베이스를 읽고, 인증서는 DER 인코딩을 읽는 자체 리더로 디코딩합니다. 이 결과를 독립적인 판독 결과와
+비교했습니다. 독립 판독에서는 행을 `dissect.database`의 ESE 리더로, 인증서와 Microsoft 확장을 Python의
+`cryptography` 패키지와 `pyasn1`로 읽었으며, 이름, 코드, ID 메모는 문서화된 규칙에 따라 도출했습니다.
+dissect.database 테스트에 포함된 Windows Server 2019 CA의 공개 데이터베이스에서는 요청 11개의 필드 528개가 모두
+일치했습니다. Windows 11 자체의 ESE로 같은 레이아웃에 따라 작성한 합성 데이터베이스는 트랜잭션 로그와 함께
+더티 상태로 두었습니다. Juntei가 메모리에서 재생한 결과는 `esentutl /r`로 복구한 사본과 같은 레코드 16개였고,
+필드 768개가 모두 그 사본의 독립적인 판독 결과와 일치했습니다(dissect.database가 Windows 11 ESE의 LZ4 압축을
+읽을 수 있도록 `dissect.util`의 디코더를 사용했습니다). CA가 저장한 일련 번호, 해시, 유효 기간은 두
+데이터베이스 모두에서 인증서와 일치했습니다.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache`는 Microsoft가 `wincrypt.h`에 문서화한 구조체에 따라 파일을 직접 읽습니다. 이

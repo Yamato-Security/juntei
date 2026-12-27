@@ -1,6 +1,6 @@
 # Artefaktleitfaden { #artifact-guide }
 
-[**270 einzelne Artefakte in 63 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**272 einzelne Artefakte in 64 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows bewahrt sich überschneidende Spuren im Dateisystem, in der Registry, in Kompatibilitätsdatenbanken,
 im Verlauf der Benutzeroberfläche, in der Ressourcenerfassung und in Sicherheitsprodukten. Juntei parst diese Quellen,
@@ -44,6 +44,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Welche Programme hat Defender gescannt, und welche Befehlszeilen und Dateien hat es gemeldet? | [Defender-Schutzprotokolle](defender-logs.md) | [Defender-Erkennungsverlauf](defender-history.md), [Prefetch](prefetch.md), Ereignisprotokolle |
 | Was hat Defender entfernt? | [Defender-Quarantäne](defender-quarantine.md) | Ereignisprotokolle, `$MFT`, USN-Journal |
 | Wurden lokale Konten hinzugefügt oder geändert? | [SAM](sam.md) | Security-Ereignisprotokolle und Transaktionsverlauf der Registry |
+| Wer hat von der Zertifizierungsstelle ein Zertifikat erhalten, und für welche Identität? Kann man sich damit als jemand anderes anmelden? | [Datenbank der AD CS-Zertifizierungsstelle](certlog.md) | Security-Ereignisprotokolle der Domänencontroller (Ereignis 4768 mit Zertifikatfeldern), Überwachungsereignisse der Zertifizierungsstelle, [UAL](ual.md) |
 
 ## Warnungen vor den Feldern lesen { #read-warnings-before-fields }
 

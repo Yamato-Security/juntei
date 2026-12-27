@@ -160,7 +160,7 @@ Konfigurasi zona waktu sistem yang dikumpulkan tersedia di hasil
 
 ## Parser yang dijalankannya { #parsers-it-runs }
 
-[**270 artefak dalam 63 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**272 artefak dalam 64 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Kegagalan satu parser tidak menghentikan parser lainnya. `auto-parse` menjalankan tugas-tugas ini untuk setiap komputer
 yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasarkan sumber yang sama seperti penguraian manual, seperti
@@ -177,6 +177,9 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - Sektor boot `$Boot` dan deskriptor keamanan `$Secure:$SDS`
 - SRUM
 - Pencatatan Akses Pengguna (UAL)
+- [Database Otoritas Sertifikasi AD CS](../artifacts/certlog.md): setiap permintaan sertifikat ke
+  sebuah CA, beserta sertifikatnya dan keterangan bila permintaan itu menyebut identitas selain pemohon
+- [Daftar pencabutan sertifikat](../artifacts/certlog.md#crls)
 - Analisis Kebijakan Grup atas `ntds.dit` milik domain controller, bersama SYSVOL dan setiap komputer yang dikumpulkan
 - Akun Active Directory di `ntds.dit` milik domain controller: pengguna, komputer, grup, akun layanan
   terkelola, dan akun trust, beserta flag, delegasi, waktu, dan keanggotaan grupnya
@@ -254,6 +257,9 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -429,7 +435,7 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 
 | Kategori | Artefak |
 |---|---|
-| `Accounts` | Akun lokal SAM, nama dan waktu LSA secrets |
+| `Accounts` | Akun lokal SAM, nama dan waktu LSA secrets, permintaan sertifikat AD CS |
 | `Applications` | Riwayat aplikasi (jejak alat pihak ketiga) |
 | `Applications` | Program terinstal |
 | `BrowserActivity` | Riwayat, unduhan, cookie, dan riwayat formulir browser web, termasuk entri terhapus yang dipulihkan; WebCache milik Internet Explorer dan Edge lama |

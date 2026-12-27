@@ -1,6 +1,6 @@
 # Desteklenen Kanıt Türleri { #supported-evidence }
 
-[**63 ailede 270 ayrı adli bilişim artefaktı**](#individual-artifacts)
+[**64 ailede 272 ayrı adli bilişim artefaktı**](#individual-artifacts)
 
 | Kanıt kaynağı | Juntei komutu | En faydalı olduğu alan | Önemli sınırlama |
 |---|---|---|---|
@@ -59,6 +59,7 @@
 | MRU listeleri | `parse-registry mru` | Çalıştır iletişim kutusu komutları, Explorer'a yazılan yollar, Explorer aramaları, Internet Explorer'a yazılan adresler (zamanlarıyla), Paint ve WordPad dosyaları | Yazılan adresler dışında yalnızca her listenin en son girdisinin tarihi vardır; yazılmış olmak yürütülmüş olmak demek değildir |
 | Uzaktan erişim (kullanıcı tarafı) | `parse-registry remote-access` | Kullanıcının Uzak Masaüstü, PuTTY ve WinSCP ile ulaştığı bilgisayarlar, kabul edilen SSH ana bilgisayar anahtarları, eşlenen sürücüler ve paylaşımlar | Kaydedilmiş veya yazılmış bir hedef başarılı bir bağlantı değildir; liste anahtarları tüm öğeleri için tek bir zamana sahiptir |
 | Yüklü programlar | `parse-registry installed-programs` | Yüklü programlar (makine genelinde ve kullanıcı başına), Windows Installer ürünleri, App Paths, WSL dağıtımları ve paketlenmiş uygulamalar | Yükleme tarihi yükleyiciye aittir; düzgün biçimde kaldırılan programlar girdi bırakmaz |
+| AD CS sertifika yetkilisi veritabanı · [Sertifika iptal listeleri](../artifacts/certlog.md#crls) | `parse-ese certlog` | Bir CA'nın aldığı her sertifika isteği: kimin ve ne zaman istediği, sonucu (verildi, reddedildi veya iptal edildi) ve sertifikanın adları, amaçları ve SID'si; bir sertifika istek sahibinden başka bir kimlik belirttiğinde notlar | Not bir ipucudur, hüküm değildir; adlar yalnızca veritabanı içinde karşılaştırılır; günlükleri olmadan okunan kirli bir veritabanında en yeni istekler eksik kalır |
 | SAM | `parse-registry sam` | Yerel hesaplar, bayraklar, RID'ler, oturum açma/parola meta verileri | Yalnızca yerel hesaplar; son oturum açma değerleri eksiksiz bir oturum açma geçmişi değildir |
 | LSA sırları | `parse-registry lsa-secrets` | LSA'nın hangi sırları tuttuğu (otomatik oturum açma, hizmet hesapları, makine hesabı) ve bunların ne zaman ayarlandığı; kullanımdaki önbelleğe alınmış etki alanı oturum açma bilgileri | Yalnızca adlar ve zamanlar, hiçbir şeyin şifresi çözülmez; `DefaultPassword` otomatik oturum açma olmadan da bulunur |
 | Denetim ilkesi | `parse-registry auditpol` | Sistemin hangi güvenlik olaylarını günlüğe kaydedecek şekilde ayarlandığı ve dolayısıyla hangi eksik olayların hiçbir şey ifade etmediği | Kovanın en son yazıldığı andaki ilke; değişiklikler 4719 olayıyla günlüğe kaydedilir |
@@ -68,7 +69,7 @@
 | Grup İlkesi kayıt defteri durumu | `parse-registry group-policy` | Bilgisayar ve kullanıcı bağlantıları, ilke listeleri, geçmiş, etki alanı denetleyicileri ve işleme zamanları | İlgili dosyanın bulunmaması eksik toplama veya önbelleğin yenilenmesinden kaynaklanabilir. Çalıştırıldığını bildirmeden önce o bilgisayardaki işlem oluşturma olaylarını inceleyin. |
 | Sistem bilgileri | `parse-registry system-info` | Bilgisayar ve etki alanı adları, Windows sürümü ve yükleme tarihi, saat dilimi, son kapatma, son kullanıcı, profiller, SID'ler | Toplama anındaki yapılandırma; `InstallDate` özellik yükseltmeleriyle değişir ve Windows 11 kendisini Windows 10 olarak adlandırır |
 
-## 63 ailede 270 ayrı adli bilişim artefaktı { #individual-artifacts }
+## 64 ailede 272 ayrı adli bilişim artefaktı { #individual-artifacts }
 
 Her öğe farklı bir dosya türünü, kayıt defteri artefaktını veya veritabanı kayıt kümesini temsil eder. BAM ve DAM ayrı sayılır. Windows Search’ün ESE ve SQLite sürümleri tek ailedir. Kopyalar, dönüşümlü günlükler, kurtarma dosyaları, disk imajları ve algılama kuralları sayıya eklenmez.
 

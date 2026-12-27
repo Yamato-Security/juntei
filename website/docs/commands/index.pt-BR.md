@@ -30,6 +30,7 @@ continua mantendo os registros nativos.
 | Comando | Artefato de entrada | Guia detalhado |
 |---|---|---|
 | `parse-ese bits` | ESE `qmgr.db` (Windows 10 e posteriores) | [Trabalhos do BITS](../artifacts/bits.md) |
+| `parse-ese certlog` | ESE `<CA name>.edb` em `Windows\System32\CertLog` | [Banco de dados da autoridade de certificação do AD CS](../artifacts/certlog.md) |
 | `parse-ese ntds` | ESE `ntds.dit` (o banco de dados do Active Directory de um controlador de domínio) | [Contas do Active Directory](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Registro de acesso do usuário (UAL)](../artifacts/ual.md) |

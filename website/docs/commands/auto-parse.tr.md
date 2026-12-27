@@ -163,7 +163,7 @@ sonuçlarında bulunur.
 
 ## Çalıştırdığı ayrıştırıcılar { #parsers-it-runs }
 
-[**63 ailede 270 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
+[**64 ailede 272 ayrı adli bilişim artefaktı**](../overview/supported-evidence.md#individual-artifacts)
 
 Bir ayrıştırıcının başarısız olması diğerlerini durdurmaz. `auto-parse`, keşfedilen her bilgisayar
 için aşağıdaki işleri çalıştırır. İşler, `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`
@@ -180,6 +180,9 @@ ve `parse-file prefetch` gibi, el ile ayrıştırmayla aynı kaynağa göre grup
 - `$Boot` önyükleme sektörleri ve `$Secure:$SDS` güvenlik tanımlayıcıları
 - SRUM
 - Kullanıcı Erişim Günlüğü (UAL)
+- [AD CS Sertifika Yetkilisi Veritabanı](../artifacts/certlog.md): bir CA'nın aldığı her sertifika isteği;
+  verilen sertifikası ve istek, istek sahibinden başka bir kimlik belirttiğinde notlarla birlikte
+- [Sertifika iptal listeleri](../artifacts/certlog.md#crls)
 - Bir etki alanı denetleyicisinin `ntds.dit` veritabanının SYSVOL ve toplanan her bilgisayarla birlikte Grup İlkesi analizi
 - Bir etki alanı denetleyicisinin `ntds.dit` veritabanındaki Active Directory hesapları: bayrakları, yetki devri
   ayarları, zamanları ve grup üyelikleriyle birlikte kullanıcılar, bilgisayarlar, gruplar, yönetilen hizmet hesapları ve güven hesapları
@@ -259,6 +262,9 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 ├── manifest.csv
 ├── HOST1/
 │   ├── Accounts/
+│   │   ├── CertLog.csv
+│   │   ├── CertLog-CRLs.csv
+│   │   ├── CertLog-logs.txt
 │   │   ├── Registry-LsaSecrets.csv
 │   │   ├── Registry-LsaSecrets-logs.txt
 │   │   ├── Registry-SAM.csv
@@ -434,7 +440,7 @@ artefaktın farklı sütunları olduğundan CSV ayrı tablolar tutar:
 
 | Kategori | Artefaktlar |
 |---|---|
-| `Accounts` | SAM yerel hesapları, LSA sırlarının adları ve zamanları |
+| `Accounts` | SAM yerel hesapları, LSA sırlarının adları ve zamanları, AD CS sertifika istekleri |
 | `Applications` | Uygulama geçmişi (üçüncü taraf araçların izleri) |
 | `Applications` | Yüklü programlar |
 | `BrowserActivity` | Web tarayıcısı geçmişi, indirmeleri, çerezleri ve form geçmişi; kurtarılan silinmiş girdilerle birlikte; Internet Explorer'ın ve eski Edge'in WebCache verileri |

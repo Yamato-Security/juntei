@@ -40,6 +40,20 @@ Windows की recovery ने उससे दीं। ANSSI का [bits_pars
 8.1 तक की `qmgr0.dat` और `qmgr1.dat` queues पढ़ता है, जिन्हें Juntei अभी नहीं पढ़ता: उनका कोई सार्वजनिक sample
 उपलब्ध नहीं था जिससे किसी reader को उसी मानक तक validate किया जा सके।
 
+## AD CS प्रमाणन प्राधिकरण डेटाबेस { #ad-cs-certification-authority-database }
+
+`parse-ese certlog` CA database को
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) के ESE reader से पढ़ता है, और certificates को
+उनके DER encoding के अपने reader से decode करता है। इसकी तुलना एक स्वतंत्र reading से की गई: rows के लिए
+`dissect.database` का ESE reader, certificates और Microsoft extensions के लिए Python का `cryptography` package
+और `pyasn1`, और names, codes और identity notes के लिए documented नियम। dissect.database के tests से लिए गए
+Windows Server 2019 CA के सार्वजनिक database पर, उसके 11 requests के सभी 528 fields मेल खाए। Windows 11 के
+अपने ESE से उसी layout में लिखा गया एक synthetic database उसके transaction logs के साथ dirty छोड़ा गया: Juntei
+के मेमोरी में किए गए replay ने वही 16 records दिए जो `esentutl /r` से recover की गई उसकी copy में थे, और सभी
+768 fields उस copy की स्वतंत्र reading से मेल खाए (dissect.database को `dissect.util` के decoder की मदद से
+Windows 11 के ESE का LZ4 compression पढ़ना सिखाया गया)। CA द्वारा stored serial numbers, hashes और validity
+दोनों databases में certificates से मेल खाए।
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` files को स्वयं पढ़ता है, उन structures के अनुसार जिन्हें Microsoft ने

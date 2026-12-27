@@ -145,14 +145,20 @@ pub(super) fn run(opts: &AutoParseOptions) -> i32 {
 /// Resolve only REG_BINARY drive-letter values from a clean or recovered hive.
 /// Ignore device paths and volume names. Preserve conflicting values for the
 /// resolver so a corrupt duplicate cannot turn into a unique assignment.
-fn mounted_devices(image: &Image) -> Result<Vec<(char, Vec<u8>)>, String> {
+#[derive(Default)]
+struct ImageSettings {
+    devices: Vec<(char, Vec<u8>)>,
+    ca: crate::ese_replay::certsvc::Directories,
+}
+
+fn image_settings(image: &Image) -> Result<ImageSettings, String> {
     let Some(raw) = image.windows_system_hive().map_err(|e| e.to_string())? else {
-        return Ok(Vec::new());
+        return Ok(ImageSettings::default());
     };
     drive_records(raw)
 }
 
-fn drive_records(raw: vhdx_mount::drives::SystemHive) -> Result<Vec<(char, Vec<u8>)>, String> {
+fn drive_records(raw: vhdx_mount::drives::SystemHive) -> Result<ImageSettings, String> {
     let logs = raw
         .logs
         .into_iter()
@@ -162,8 +168,12 @@ fn drive_records(raw: vhdx_mount::drives::SystemHive) -> Result<Vec<(char, Vec<u
     if recovery.dirty && !recovery.recovered {
         return Err("SYSTEM is dirty and could not be recovered".into());
     }
+    let ca = crate::ese_replay::certsvc::directories(&hive).unwrap_or_default();
     let Some(key) = hive.key("MountedDevices") else {
-        return Ok(Vec::new());
+        return Ok(ImageSettings {
+            devices: vec![],
+            ca,
+        });
     };
     let (values, problems) = key.values();
     if !problems.is_empty() || values.len() != key.value_count() as usize {
@@ -185,7 +195,7 @@ fn drive_records(raw: vhdx_mount::drives::SystemHive) -> Result<Vec<(char, Vec<u
         };
         devices.push((char::from(*letter), data));
     }
-    Ok(devices)
+    Ok(ImageSettings { devices, ca })
 }
 
 fn run_inner(opts: &AutoParseOptions) -> i32 {
@@ -443,7 +453,7 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
             storage_full = e.kind() == io::ErrorKind::StorageFull;
             continue;
         }
-        let devices = mounted_devices(&image).unwrap_or_else(|why| {
+        let settings = image_settings(&image).unwrap_or_else(|why| {
             p(
                 None,
                 &format!(
@@ -452,10 +462,11 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
                 ),
                 true,
             );
-            Vec::new()
+            ImageSettings::default()
         });
         let letters = match image.drive_letters(
-            devices
+            settings
+                .devices
                 .iter()
                 .map(|(letter, bytes)| (*letter, bytes.as_slice())),
             &opts.map_drive,
@@ -484,6 +495,7 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
                 &format!("    {volume} at byte {offset_bytes}: {assignment}"),
                 true,
             );
+            let ca_folder = settings.ca.image_folder(drive.as_ref().map(|d| d.letter()));
             let volume_root = if let Some(drive) = drive {
                 inputs.drives.push(super::ImageDriveMapping {
                     image: source.clone(),
@@ -507,6 +519,7 @@ fn run_inner(opts: &AutoParseOptions) -> i32 {
                 opts.image_layout,
                 &source,
                 &point,
+                ca_folder.as_deref(),
                 &mut inputs,
             ) {
                 if e.kind() == io::ErrorKind::Interrupted {
@@ -709,9 +722,9 @@ fn is_companion(name: &str, copied: &HashSet<String>) -> bool {
 fn copied_with(name: &str, copied: &HashSet<String>) -> bool {
     is_companion(name, copied)
         || (crate::ese_replay::is_log_name(name)
-            && copied
-                .iter()
-                .any(|copied| crate::ese_replay::is_database_name(copied)))
+            && copied.iter().any(|copied| {
+                crate::ese_replay::is_database_name(copied) || crate::certlog::is_edb_name(copied)
+            }))
 }
 
 /// A Defender quarantine folder holds `Entries`, `ResourceData` and `Resources`. The parser
@@ -779,6 +792,8 @@ fn plan(
         || crate::pca::is_log_path(&parent.join(&entry.name))
         // CryptoAPI's URL cache: every MetaData and Content file of a CryptnetUrlCache folder.
         || crate::cryptnet_url_cache::is_cache_path(&parent.join(&entry.name))
+        // An AD CS CA database and its transaction logs and checkpoint, in a CertLog folder.
+        || crate::certlog::is_staged_path(&parent.join(&entry.name))
         // Task Scheduler task definitions: every file below Windows\System32\Tasks, and the
         // .job files in Windows\Tasks.
         || crate::scheduled_tasks::is_task_path(&parent.join(&entry.name))
@@ -804,25 +819,16 @@ fn plan(
     }
     if stat.size > 0 {
         let mut head = Vec::new();
-        match image
-            .file_reader(volume, entry.record)
-            .and_then(|reader| reader.take(HEAD_BYTES).read_to_end(&mut head))
+        let mut reader = image.file_reader(volume, entry.record)?;
+        reader.by_ref().take(HEAD_BYTES).read_to_end(&mut head)?;
+        if content_input(&entry.name, &head)
+            || crate::ese_replay::is_ntds_log_head(&entry.name, &head)
+            || (crate::iis::is_w3c_head(&entry.name, &head)
+                && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
+            || crate::web_access_logs::is_log_head(&entry.name, &head, stat.size <= HEAD_BYTES)
+            || crate::certlog::image_catalog(&entry.name, head, reader)?
         {
-            Ok(_) => {
-                if content_input(&entry.name, &head)
-                    || crate::ese_replay::is_ntds_log_head(&entry.name, &head)
-                    || (crate::iis::is_w3c_head(&entry.name, &head)
-                        && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
-                    || crate::web_access_logs::is_log_head(
-                        &entry.name,
-                        &head,
-                        stat.size <= HEAD_BYTES,
-                    )
-                {
-                    return Ok(Some(Plan::Copy));
-                }
-            }
-            Err(error) => return Err(error),
+            return Ok(Some(Plan::Copy));
         }
     }
     Ok(Some(Plan::Placeholder(stat)))
@@ -843,6 +849,7 @@ fn stage_volume(
     layout: crate::cli::ImageLayout,
     source: &str,
     point: &Path,
+    ca_folder: Option<&Path>,
     inputs: &mut Images,
 ) -> io::Result<()> {
     if let Err(error) = fs::create_dir_all(root) {
@@ -918,6 +925,13 @@ fn stage_volume(
         let mut names = HashSet::new();
         // Decide every file first. A companion depends on the files beside it.
         let mut accepted = Vec::with_capacity(entries.len());
+        let registered_ca = ca_folder.is_some_and(|folder| {
+            directory.strip_prefix(root).is_ok_and(|relative| {
+                relative
+                    .as_os_str()
+                    .eq_ignore_ascii_case(folder.as_os_str())
+            })
+        });
         for entry in entries.iter() {
             crate::interrupt::check()?;
             let relative = format!("{display}/{}", entry.name)
@@ -932,7 +946,9 @@ fn stage_volume(
                 );
                 continue;
             }
-            match plan(image, volume, entry, copy_all, &directory) {
+            let ca_db =
+                registered_ca && !entry.directory && crate::certlog::is_edb_name(&entry.name);
+            match plan(image, volume, entry, copy_all || ca_db, &directory) {
                 Ok(Some(selection)) => accepted.push((entry, relative, selection)),
                 Ok(None) => continue,
                 Err(e) if e.kind() == io::ErrorKind::Interrupted => return Err(e),
@@ -1181,7 +1197,8 @@ pub(super) mod tests {
             primary: Builder::new().hive(&tree, "SYSTEM"),
             logs: vec![],
         })
-        .unwrap();
+        .unwrap()
+        .devices;
         records.sort_by_key(|(letter, _)| letter.to_ascii_uppercase());
         // Keep invalid records as empty entries so duplicate letters are still ambiguous.
         assert_eq!(
@@ -1477,6 +1494,65 @@ pub(super) mod tests {
             ),
             Ok(Some(Plan::Placeholder(_)))
         ));
+    }
+
+    #[test]
+    fn certlog_databases_and_logs_are_staged_by_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for name in [
+            "EXAMPLE-CA.edb",
+            "edb.chk",
+            "edb.log",
+            "edb0000A.log",
+            "edbres00001.jrs",
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(
+                        &image,
+                        0,
+                        &entry,
+                        false,
+                        Path::new("C/Windows/System32/CertLog")
+                    ),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{name}"
+            );
+        }
+        // The same names elsewhere, and other files of the folder, are not the CA's.
+        for (folder, name) in [
+            ("C/Windows/System32", "EXAMPLE-CA.edb"),
+            ("C/Windows/System32/CertLog", "certsrv.log"),
+            ("C/Windows/System32/CertLog", "tmp.edb"),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{folder}/{name}"
+            );
+        }
     }
 
     #[test]
@@ -2248,6 +2324,7 @@ pub(super) mod tests {
             crate::cli::ImageLayout::Disk,
             "./sample.vhdx",
             &point,
+            None,
             &mut inputs,
         )
         .unwrap();
@@ -2464,6 +2541,7 @@ pub(super) mod tests {
             crate::cli::ImageLayout::Disk,
             "./sample.vhdx",
             &point,
+            None,
             &mut inputs,
         )
         .unwrap();
@@ -2553,6 +2631,7 @@ pub(super) mod tests {
             crate::cli::ImageLayout::Disk,
             "./sample.vhdx",
             &point,
+            None,
             &mut inputs,
         )
         .unwrap();

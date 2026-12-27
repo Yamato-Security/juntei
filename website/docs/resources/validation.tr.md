@@ -43,6 +43,21 @@ kurtarmasıyla aynı satırları verdi. ANSSI'nin [bits_parser](https://github.c
 Windows Vista ile 8.1 arasındaki `qmgr0.dat` ve `qmgr1.dat` kuyruklarını okur; Juntei bunları henüz okumaz,
 çünkü bir okuyucuyu aynı ölçütle doğrulamak için bunların herkese açık bir örneği bulunamadı.
 
+## AD CS sertifika yetkilisi veritabanı { #ad-cs-certification-authority-database }
+
+`parse-ese certlog`, CA veritabanını
+[ys-srum-parser](https://github.com/Yamato-Security/ys-srum-parser) kütüphanesinin ESE okuyucusuyla okur ve
+sertifikaların DER kodlamasını kendi okuyucusuyla çözer. Bağımsız bir okumayla karşılaştırıldı: satırlar
+için `dissect.database` kütüphanesinin ESE okuyucusu, sertifikalar ve Microsoft uzantıları için Python'un
+`cryptography` paketi ile `pyasn1`, adlar, kodlar ve kimlik notları için de belgelenmiş kurallar.
+dissect.database testlerinde yer alan, bir Windows Server 2019 CA'sına ait herkese açık veritabanında 11
+isteğin 528 alanının tamamı eşleşti. Windows 11'in kendi ESE'siyle aynı düzende yazılan sentetik bir
+veritabanı, işlem günlükleriyle birlikte kirli bırakıldı: Juntei'nin bellekte yeniden oynatması,
+`esentutl /r` ile kurtarılan kopyasıyla aynı 16 kaydı verdi ve 768 alanın tamamı bu kopyanın bağımsız
+okumasıyla eşleşti (bunun için dissect.database, Windows 11 ESE'sinin LZ4 sıkıştırmasını `dissect.util`
+kod çözücüsüyle okuyabilecek şekilde genişletildi). CA'nın sakladığı seri numaraları, karmalar ve geçerlilik süreleri iki
+veritabanında da sertifikalarla eşleşti.
+
 ## CryptnetUrlCache { #cryptneturlcache }
 
 `parse-file cryptnet-url-cache` dosyaları kendisi okur ve Microsoft'un `wincrypt.h` içinde belgelediği

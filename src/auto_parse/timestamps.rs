@@ -13,7 +13,7 @@
 
 //! Convert only generated, parsed timestamp fields. Raw evidence text and unknown wall clocks
 //! are not interpreted. UTC output needs no rewrite, preserving the default scan's performance.
-use super::{AutoOutputType, Task, json_files, replace_generated_file, unused_sibling};
+use super::{AutoOutputType, Task, replace_generated_file, unused_sibling};
 use crate::time_display::OutputOffset;
 use serde_json::Value;
 use std::fs::{self, File, OpenOptions};
@@ -87,6 +87,9 @@ fn timestamp_field(key: &str) -> bool {
                 | "CreatedInCloud"
                 | "LastModifiedOnClient"
                 | "OriginalLastModifiedOnClient"
+                // A certificate's validity (parse-ese certlog).
+                | "NotBefore"
+                | "NotAfter"
         )
         || ["LastRun", "PreviousRun"].iter().any(|prefix| {
             key.strip_prefix(prefix)
@@ -260,7 +263,7 @@ pub(super) fn rewrite(task: &Task, offset: OutputOffset, output: &Path) -> io::R
     if offset.is_utc() {
         return Ok(warnings);
     }
-    for path in json_files(&task.output, task.output_type) {
+    for path in task.data_files() {
         let retained = rewrite_file(&path, task.output_type, task.artifact, offset)?;
         if let Some(first) = retained.first {
             warnings.push(format!(

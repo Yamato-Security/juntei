@@ -397,7 +397,7 @@ fn source_help_lists_artifacts_and_leaf_help_shows_the_full_command() {
         (
             "parse-ese",
             "Parse ESE databases",
-            &["bits", "ntds", "srum", "ual"][..],
+            &["bits", "certlog", "ntds", "srum", "ual"][..],
         ),
         (
             "parse-file",
@@ -742,7 +742,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             );
         }
         let category = match artifact {
-            "lsa-secrets" | "sam" => "Accounts",
+            "certlog" | "lsa-secrets" | "sam" => "Accounts",
             "app-history" => "Applications",
             "installed-programs" => "Applications",
             "browser" | "webcache" => "BrowserActivity",
@@ -812,7 +812,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "mft" | "usn-journal" | "logfile" | "i30" | "boot" | "secure-sds" => {
                 ("parse-ntfs", artifact)
             }
-            "bits" | "ntds" | "srum" | "ual" | "webcache" | "windows-search" => {
+            "bits" | "certlog" | "ntds" | "srum" | "ual" | "webcache" | "windows-search" => {
                 ("parse-ese", artifact)
             }
             "browser" | "activities-cache" => ("parse-sqlite", artifact),
