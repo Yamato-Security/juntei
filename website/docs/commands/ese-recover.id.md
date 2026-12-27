@@ -51,7 +51,7 @@ Tanpa hive itu, Juntei juga mencari di folder `Windows\Logs` di samping `Windows
 
 ## Di dalam parser { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache`, dan `parse-ese windows-search` secara default
+`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache`, dan `parse-ese windows-search` secara default
 memutar ulang log ketika basis data dirty dan log serta checkpoint-nya ada di sebelahnya. Konsol
 menyebutkan apa yang diputar ulang:
 

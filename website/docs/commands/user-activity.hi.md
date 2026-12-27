@@ -1,17 +1,14 @@
 # ESE कमांड { #ese-commands }
 
-`parse-ese` Extensible Storage Engine databases को संभालता है। SRUM का `SRUDB.dat` एक ESE database है;
-वैकल्पिक SOFTWARE hive account और Wi-Fi के नामों से जानकारी को समृद्ध करता है। Windows Server के
-User Access Logging databases (`Current.mdb`, `{GUID}.mdb` और `SystemIdentity.mdb`) भी ESE databases हैं, और
-`WebCacheV01.dat` भी, जिसमें Internet Explorer और legacy Edge अपना history, downloads, cookies और cache रखते हैं,
-और `Windows.edb` भी, जो Windows 11 21H2 तक का Windows Search index है (22H2 और बाद का SQLite index
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) पढ़ता है)।
+`parse-ese` से Extensible Storage Engine डेटाबेस पढ़े जा सकते हैं।
 
-चल रहे system से copy किया गया database आमतौर पर dirty होता है: उसके सबसे नए बदलाव अब भी केवल उसके
-transaction logs में होते हैं। हर `parse-ese` command default रूप से dirty database के पास मौजूद logs को
-मेमोरी में replay करता है, किसी भी file को बदले बिना, और बताता है कि उसने क्या replay किया;
-`--no-log-replay` database को जैसा है वैसा पढ़ता है। [`ese-recover`](ese-recover.md) recover की गई copy
-लिखता है। [ESE लॉग रीप्ले](ese-recover.md) देखें।
+- SRUM संसाधनों के उपयोग का रिकॉर्ड `SRUDB.dat` में रखता है। वैकल्पिक SOFTWARE हाइव से खातों और Wi-Fi नेटवर्क के नाम मिलते हैं।
+- Windows Server उपयोगकर्ता ऐक्सेस लॉग को `Current.mdb`, `{GUID}.mdb` और `SystemIdentity.mdb` में रखता है।
+- Internet Explorer और पुराने Edge में ब्राउज़िंग इतिहास, डाउनलोड, कुकी और कैश की प्रविष्टियाँ `WebCacheV01.dat` में रहती हैं।
+- Windows 11 21H2 तक Windows Search में `Windows.edb` का उपयोग होता था। 22H2 और उसके बाद के संस्करणों के SQLite इंडेक्स के लिए [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) का उपयोग करें।
+- डोमेन कंट्रोलर Active Directory के खातों और समूहों को `ntds.dit` में रखते हैं।
+
+चलते हुए सिस्टम से कॉपी किए गए डेटाबेस के हाल के बदलाव सिर्फ़ ट्रांज़ैक्शन लॉग में हो सकते हैं। हर `parse-ese` कमांड डिफ़ॉल्ट रूप से लॉग को मेमोरी में रीप्ले करने की कोशिश करता है। अगर रीप्ले संभव नहीं है, तो Juntei इसका कारण बताता है और डेटाबेस को उसी स्थिति में पढ़ता है जिसमें उसे एकत्र किया गया था। स्रोत फ़ाइलें नहीं बदलती हैं। रीप्ले छोड़ने के लिए `--no-log-replay` का और रिकवर की गई कॉपी लिखने के लिए [`ese-recover`](ese-recover.md) का उपयोग करें। [ESE लॉग रीप्ले](ese-recover.md) देखें।
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -22,6 +19,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -30,6 +28,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+हर user, computer, domain controller, managed service account, trust account, group और foreign security
+principal के लिए एक record, हटाए गए objects सहित। Password hashes और अन्य secrets कभी नहीं पढ़े जाते। AD LDS
+instance databases की सूचना दी जाती है, पर उन्हें पढ़ा नहीं जाता।
+[Active Directory खाते](../artifacts/ntds.md) देखें।
 
 ## `parse-ese srum` { #parse-ese-srum }
 

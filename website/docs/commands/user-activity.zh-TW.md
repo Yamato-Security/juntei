@@ -1,13 +1,14 @@
 # ESE 命令 { #ese-commands }
 
-`parse-ese` 處理 Extensible Storage Engine（ESE）資料庫。SRUM 的 `SRUDB.dat` 即為 ESE 資料庫；
-選用的 SOFTWARE 登錄區可用來補充帳戶與 Wi-Fi 名稱。Windows Server 的使用者存取記錄資料庫
-（`Current.mdb`、`{GUID}.mdb` 與 `SystemIdentity.mdb`）同樣是 ESE 資料庫；Internet Explorer 與
-舊版 Edge 保存其瀏覽歷程記錄、下載、Cookie 與快取的 `WebCacheV01.dat`，以及到 Windows 11 21H2 為止的
-Windows Search 索引 `Windows.edb` 亦然（22H2 及之後版本的 SQLite 索引由
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) 讀取）。
+`parse-ese` 可讀取 Extensible Storage Engine 資料庫。
 
-從執行中系統複製的資料庫通常處於 dirty 狀態：其最新的變更仍只存在於交易記錄檔中。每個 `parse-ese` 命令預設都會在記憶體中重播 dirty 資料庫旁的記錄檔，不會變更任何檔案，並會說明重播了哪些內容；`--no-log-replay` 則會依原樣讀取資料庫。[`ese-recover`](ese-recover.md) 會寫出復原後的副本。請參閱 [ESE 交易記錄重播](ese-recover.md)。
+- SRUM 會將資源使用情形記錄在 `SRUDB.dat`。若另行提供 SOFTWARE 登錄區，還能解析帳戶名稱和 Wi-Fi 名稱。
+- Windows Server 會將使用者存取記錄儲存在 `Current.mdb`、`{GUID}.mdb` 和 `SystemIdentity.mdb`。
+- Internet Explorer 和舊版 Edge 會將瀏覽歷程記錄、下載、Cookie 和快取項目儲存在 `WebCacheV01.dat`。
+- 截至 Windows 11 21H2，Windows Search 一直使用 `Windows.edb`。若要讀取 22H2 以後版本的 SQLite 索引，請使用 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)。
+- 網域控制站將 Active Directory 帳戶和群組儲存在 `ntds.dit`。
+
+從執行中的系統複製資料庫時，某些最新變更可能只存在於交易記錄中。每個 `parse-ese` 命令預設都會嘗試在記憶體中重播記錄。如果無法重播，Juntei 會說明原因，並直接讀取收集時的資料庫。來源檔案保持不變。使用 `--no-log-replay` 可略過重播，使用 [`ese-recover`](ese-recover.md) 則可寫出復原後的複本。詳見[ESE 交易記錄重播](ese-recover.md)。
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -18,6 +19,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -26,6 +28,45 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+每個使用者、電腦、網域控制站、受管理的服務帳戶、信任帳戶、群組與外部安全性主體各一筆記錄，包括已刪除者。
+絕不讀取密碼雜湊與其他機密。AD LDS 執行個體資料庫只會回報而不會讀取。請參閱 [Active Directory 帳戶](../artifacts/ntds.md)。
 
 ## `parse-ese srum` { #parse-ese-srum }
 

@@ -45,7 +45,7 @@ Juntei はこれらのログを読み取り、Windows 自身のソフト リカ�
 
 ## パーサーでの再生 { #in-the-parsers }
 
-`parse-ese srum`、`parse-ese ual`、`parse-ese webcache`、`parse-ese windows-search` は、データベースがダーティで、そのログとチェックポイントが隣にある場合、既定でログを再生します。コンソールには再生した内容が表示されます。
+`parse-ese ntds`、`parse-ese srum`、`parse-ese ual`、`parse-ese webcache`、`parse-ese windows-search` は、データベースがダーティな場合、既定でログの再生を試みます。コンソールには再生結果が表示され、再生できなかった場合はその理由が表示されます。
 
 ```text
 SRUDB.dat: recovered the dirty database in memory with its transaction logs (SRU.chk and 12 log files): generations 0x7 to 0xC (2026-12-17 06:55:05.642 UTC to 2026-12-17 06:55:05.811 UTC), 3356 log records, 237 page changes redone (1415 already in the file), 61 transactions committed, 0 left open and rolled back.

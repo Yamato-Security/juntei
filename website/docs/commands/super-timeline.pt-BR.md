@@ -160,6 +160,7 @@ um ataque. Os adaptadores preservam intencionalmente estas distinções:
 | Registro de acesso do usuário (UAL) | Metadados do primeiro/último acesso, inserção/criação no banco de dados, primeira/última vez em que foi visto e horário de inicialização do sistema operacional armazenado. Função, conta, endereço de origem e contadores diários permanecem no contexto. As datas/contagens diárias não viram logons inventados à meia-noite; as linhas de identidade e DNS sem horário permanecem nos resultados originais analisados. |
 | Análise de Política de Grupo | Criação e alteração de GPOs e de filtros WMI e a última alteração de cada atributo de GPO, de vínculo e de filtro WMI segundo os metadados de replicação (com sua versão e o controlador de domínio). As edições de preferências e o processamento da Política de Grupo são eventos dos arquivos de Política de Grupo e do estado das políticas no Registro. Um horário de alteração não diz quem fez a alteração; os horários dos arquivos do SYSVOL ficam a cargo do `$MFT`. |
 | [Política de Grupo](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | A linha do tempo distingue a edição da preferência em UTC, a última gravação na chave e o início e fim do processamento. O horário de atualização sem deslocamento confiável e os scripts cadastrados sem horário ficam de fora. |
+| [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | Criação e exclusão de objetos, alterações de senha, expiração da conta e alterações de associação a grupos. O último logon replicado pode estar defasado em relação ao registro local. |
 | Amcache | Últimas gravações das chaves de inventário, contexto da chave do volume pai, datas de instalação registradas e metadados de link do PE. A presença no inventário ou o LinkDate, por si sós, não provam execução. |
 | ShimCache | Modificação de arquivo armazenada, metadados de atualização do cache e última gravação da chave do cache. Nenhum deles é, automaticamente, um carimbo de data/hora de execução. |
 | SRUM | Carimbo de data/hora/intervalo do provedor, início da conexão, campos explícitos de intervalo de início/fim e metadados do identificador do aplicativo. Bytes, duração e outros contadores não são datas. |
@@ -181,7 +182,9 @@ um ataque. Os adaptadores preservam intencionalmente estas distinções:
 | Informações do sistema, programas instalados, AppCompat, histórico de aplicativos | Campos explícitos de instalação, desligamento, inventário/atividade e metadados de chave. Nos dados nativos das Informações do sistema, os arrays de perfis/versões mantêm seus horários aninhados. |
 | Política de auditoria, configurações de segurança, MuiCache, Registro genérico | Horários de última gravação das chaves, quando fornecidos; valores/contadores sem horário continuam disponíveis na entrada nativa. |
 | Persistence Hunter | Última gravação da chave que sustenta a constatação e horário da alteração correlacionada. Uma constatação não é, por si só, uma instalação com data e hora nem um veredicto de comprometimento. |
+| Logs do Firewall do Windows | O horário de cada linha, rotulado com o que o firewall fez (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) ou, no caso de uma linha `INFO-EVENTS-LOST`, `Windows Firewall could not log every event`, com o protocolo, os endereços e as portas como caminho. Os horários são locais e não têm deslocamento, então exigem `--assume-offset`. Uma conexão permitida não mostra que a sessão funcionou. |
 | IIS | Horário registrado de cada solicitação que correspondeu a uma regra Sigma, com o título da regra como tipo de carimbo de data/hora. Use `--include-iis-requests` para adicionar todas as linhas de `IIS-Requests` junto com os alertas. Uma correspondência pode ser uma sondagem ou uma tentativa sem sucesso; verifique o status HTTP. |
+| Logs de acesso do Apache, Nginx e Tomcat | O mesmo para `WebAccessLogs-SigmaAlerts`: cada correspondência no horário da solicitação, convertido para UTC a partir do deslocamento registrado. Use `--include-web-requests` para adicionar todas as linhas de `WebAccessLogs-Requests`; as linhas que não são linhas de log de acesso não têm horário e ficam de fora. |
 | Hayabusa | Carimbo de data/hora do evento/alerta com regra, nível, canal, ID do evento e o contexto de detalhes disponível. Várias regras e linhas de correlação distintas permanecem separadas. |
 
 A exportação padrão mantém todas as projeções de carimbos de data/hora, incluindo metadados repetidos; apenas
@@ -226,13 +229,16 @@ Valores só com data também exigem essa opção. A meia-noite usada como âncor
 verão não são aceitos. Valores ausentes, zerados, inválidos ou fora do intervalo não geram eventos sintéticos
 na data do epoch. Uma data válida de 1970 registrada explicitamente é mantida.
 
-Três categorias opcionais ficam de fora por padrão:
+Quatro categorias opcionais ficam de fora por padrão:
 
 - `--include-collection-times`: metadados dos arquivos de origem LNK/Jump Lists no sistema de arquivos de
   coleta/análise. Esses eventos recebem o rótulo `collection_filesystem`, separados da atividade do endpoint.
 - `--include-interpreted-times`: valores QWORD genéricos do Registro que o leitor do Registro exibe como
   FILETIME. Eles recebem o rótulo `interpreted_value` porque muitos desses valores são, na verdade, contadores.
 - `--include-iis-requests`: todas as solicitações do IIS, inclusive as que geraram alertas. Elas recebem o rótulo `IIS HTTP request`. Um servidor web movimentado pode registrar milhões delas.
+- `--include-web-requests`: todas as solicitações do Apache, do Nginx e do Tomcat, inclusive as que geraram
+  alertas. Elas recebem o rótulo `Apache HTTP request`, `Nginx HTTP request` ou `Tomcat HTTP request`
+  (`Web server HTTP request` quando o servidor não é conhecido).
 
 ## Saída e registros ignorados { #output-and-skipped-records }
 

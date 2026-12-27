@@ -25,6 +25,7 @@ Gunakan [`juntei super-timeline -d <PARSED> -o SuperTimeline.csv`](super-timelin
 
 | Perintah | Artefak input | Panduan terperinci |
 |---|---|---|
+| `parse-ese ntds` | ESE `ntds.dit` (database Active Directory milik domain controller) | [Akun Active Directory](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [Pencatatan Akses Pengguna (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer dan Edge lama](../artifacts/webcache.md) |
@@ -42,6 +43,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Riwayat Deteksi Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [Log Perlindungan Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Pohon atau entri karantina Defender | [Karantina Defender](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`, `pfirewall.log.old`, dan log di path lain | [Log Windows Firewall](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [Berkas Kebijakan Grup](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [Log IIS W3C dan HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
@@ -56,6 +58,7 @@ lain. Lihat [Pemutaran Ulang Log ESE](ese-recover.md).
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, log RustDesk, `log.txt` milik Atera, `user.config` milik ScreenConnect | [Log alat akses jarak jauh](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML tugas hasil ekspor | [Berkas Tugas Terjadwal](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [Riwayat shell Unix dan REPL](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt`, beserta salinan rotasi atau gzip-nya | [Log akses web](../artifacts/web-access-logs.md) |
 
 ## [Perintah NTFS](filesystem.md) { #ntfs-commands }
 

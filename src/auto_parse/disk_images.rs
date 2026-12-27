@@ -676,14 +676,16 @@ fn named_input(name: &str) -> bool {
 
 /// The longest prefix [`content_input`] inspects.
 const HEAD_BYTES: u64 = 4096;
+const _: () = assert!(crate::firewall::HEAD_BYTES as u64 == HEAD_BYTES);
 
 /// Files the parsers recognize by content wherever they are: registry hives, `$I30` files,
-/// `$Boot` copies and `$SDS` streams.
+/// `$Boot` copies, `$SDS` streams and Windows Firewall logs at a configured path.
 fn content_input(name: &str, head: &[u8]) -> bool {
     crate::registry::is_hive_head(name, head)
         || crate::i30::is_i30_head(head)
         || crate::boot::is_boot_head(head)
         || crate::secure_sds::is_sds_head(head)
+        || crate::firewall::is_staged_head(name, head)
 }
 
 /// Files read together with a selected file beside them: registry transaction logs, and
@@ -762,6 +764,9 @@ fn plan(
         || named_input(&entry.name)
         || crate::group_policy::is_policy_file(&parent.join(&entry.name))
         || crate::iis::is_log_path(&parent.join(&entry.name))
+        // Apache, Nginx and Tomcat access logs by name in the servers' folders. Others are
+        // recognized by their first lines below.
+        || crate::web_access_logs::is_log_path(&parent.join(&entry.name))
         // `*_history.txt` is PowerShell's only in a PSReadLine folder.
         || crate::powershell_history::is_history_path(&parent.join(&entry.name))
         // PowerShell transcripts, by name, in any folder.
@@ -780,7 +785,9 @@ fn plan(
         // Defender's detection history files are small, and recognized by their content.
         || crate::defender_history::is_history_path(&parent.join(&entry.name))
         // Defender's protection and detection logs, by name.
-        || crate::defender_logs::is_log_path(&parent.join(&entry.name));
+        || crate::defender_logs::is_log_path(&parent.join(&entry.name))
+        // Windows Firewall logs by Windows' names; logs at another path by their header.
+        || crate::firewall::is_log_path(&parent.join(&entry.name));
     if !local {
         // Keep the name and times. Report the file only when a parser would have read it.
         return if selected {
@@ -806,6 +813,11 @@ fn plan(
                     || crate::ese_replay::is_ntds_log_head(&entry.name, &head)
                     || (crate::iis::is_w3c_head(&entry.name, &head)
                         && !crate::iis::in_non_web_folder(&parent.join(&entry.name)))
+                    || crate::web_access_logs::is_log_head(
+                        &entry.name,
+                        &head,
+                        stat.size <= HEAD_BYTES,
+                    )
                 {
                     return Ok(Some(Plan::Copy));
                 }
@@ -1238,7 +1250,7 @@ pub(super) mod tests {
             "$Secure_$SDS",
             "Users_$I30",
             "client_info.json",
-            // gpo-analysis copies the database; its logs and SYSVOL are read on demand
+            // gpo-analysis and ntds copy the database; its logs and SYSVOL are read on demand
             "ntds.dit",
             "NTDS.DIT",
             // Windows Search: the ESE index, and the SQLite databases of Windows 11 22H2 and later
@@ -1276,6 +1288,12 @@ pub(super) mod tests {
         for head in [&[][..], b"MZ\x90\x00", &[0u8; 4096]] {
             assert!(!content_input("file.bin", head));
         }
+        // A Windows Firewall log at a configured path, and its rotated copy.
+        let firewall =
+            b"#Version: 1.5\r\n#Software: Microsoft Windows Firewall\r\n#Time Format: Local\r\n";
+        assert!(content_input("domainfw.log", firewall));
+        assert!(content_input("domainfw.log.old", firewall));
+        assert!(!content_input("firewall.bin", firewall));
 
         let copied: HashSet<String> = [
             "ntuser.dat",
@@ -1559,6 +1577,103 @@ pub(super) mod tests {
             ("C/Windows/Tasks", "desktop.ini"),
             ("C/Users/sample/Tasks", "GameOver"),
             ("C/Users/sample/Tasks", "At1.job"),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Placeholder(_)))
+                ),
+                "{folder}/{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn firewall_logs_are_staged_by_name() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let folder = Path::new("C/Windows/System32/LogFiles/Firewall");
+        for name in ["pfirewall.log", "pfirewall.log.old", "PFIREWALL.LOG"] {
+            entry.name = name.into();
+            assert!(
+                matches!(plan(&image, 0, &entry, false, folder), Ok(Some(Plan::Copy))),
+                "{name}"
+            );
+        }
+        // Another name is copied only when its first bytes are the firewall's header, and this
+        // file's are not.
+        entry.name = "domainfw.log".into();
+        assert!(matches!(
+            plan(&image, 0, &entry, false, folder),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn web_access_logs_are_staged_by_name_in_server_folders() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        for (folder, name) in [
+            ("C/xampp/apache/logs", "access.log"),
+            ("C/Apache24/logs", "ssl_access.log.1"),
+            ("C/nginx-1.30.6/logs", "access.log.2.gz"),
+            (
+                "C/Program Files/Apache Software Foundation/Tomcat 10.1/logs",
+                "localhost_access_log.2026-12-26.txt",
+            ),
+            (
+                "C/Users/sample/Documents",
+                "tomcat_access_log.2026-12-26.txt",
+            ),
+        ] {
+            entry.name = name.into();
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // A server's other logs, and access logs outside a server folder, are read only when
+        // their first lines are access log lines (this file's are not).
+        for (folder, name) in [
+            ("C/xampp/apache/logs", "error.log"),
+            ("C/Users/sample/Documents", "access.log"),
+            ("C/Windows/Logs", "access.log"),
         ] {
             entry.name = name.into();
             assert!(

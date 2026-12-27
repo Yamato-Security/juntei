@@ -50,7 +50,7 @@ Kovan yoksa Juntei, bazı etki alanı denetleyicilerinin günlüklerini tuttuğu
 
 ## Ayrıştırıcılarda { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` ve `parse-ese windows-search`, bir veritabanı kirliyse ve
+`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` ve `parse-ese windows-search`, bir veritabanı kirliyse ve
 günlükleri ile denetim noktası yanındaysa günlükleri varsayılan olarak yeniden oynatır. Konsol neyin yeniden
 oynatıldığını belirtir:
 

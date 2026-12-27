@@ -85,6 +85,10 @@ cada projeto para conhecer sua licença.
   ActivitiesCache e o plugin activitiescache do **dissect.target** serviram de referência para o banco de dados
   da Linha do tempo do Windows, com o Plaso e o dissect.database como leituras independentes; o DFIR Artifact
   Museum forneceu seus bancos de dados de teste públicos.
+- O **dissect.database** da Fox-IT foi a leitura independente das contas do Active Directory no
+  `ntds.dit`, com o leitor ESE do **impacket**, da Fortra, como segunda leitura da `link_table`. Os
+  testes do dissect.database forneceram os bancos de dados do controlador de domínio do laboratório GOAD
+  e do AD LDS.
 - O **CryptnetURLCacheParser** de AbdulRhman Alfaifi e a documentação da Microsoft sobre as estruturas do cache
   de URLs em `wincrypt.h` serviram de referência para o CryptnetUrlCache.
 - O artigo de Andrew Rathbun no AboutDFIR e o **PCAParser** dele, a pesquisa da **Sygnia** e os analisadores de
@@ -95,11 +99,18 @@ cada projeto para conhecer sua licença.
 - Os analisadores de histórico de bash, zsh e fish do **Plaso** e os arquivos de teste deles serviram de referência
   para os históricos de shell, junto com o código-fonte do bash, zsh, fish, ksh93, CPython, libedit e Node.js, que
   os gravam e leem.
+- O analisador do Firewall do Windows do **Plaso** e o log de teste dele serviram de referência para os logs do
+  Firewall do Windows, junto com a documentação da Microsoft sobre os campos do log; o log de teste do plaso está nos
+  testes do Juntei.
 - O esquema do Agendador de Tarefas da Microsoft serviu de referência para os arquivos de tarefas agendadas; o DFIR
   Artifact Museum forneceu arquivos de tarefas públicos do Windows 10 e do Windows Server 2022. O formato de arquivo
   .JOB do [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   da Microsoft serviu de referência para os arquivos `.job` do Agendador de Tarefas 1.0, com o analisador `winjob` do
   **Plaso** como segunda referência; o arquivo de teste `wintask.job` do Plaso está nos testes do Juntei.
+- A documentação e o código-fonte do **Apache httpd**, do **Nginx** e do **Apache Tomcat** serviram de
+  referência para os logs de acesso de servidores web, com o analisador de logs de acesso do Apache do **Plaso**
+  como leitura independente; o arquivo de teste `apache_access.log` do Plaso e um log do Nginx do DFIR Artifact
+  Museum estão nos testes do Juntei.
 - O **rifiuti2**, de Abel Cheung, serviu de referência para os arquivos `$I` da Lixeira, junto com a
   documentação **dtformats** da libyal sobre o formato.
 - O **DLEAPP**, de Alexis Brignoni, forneceu logs de laboratório do AnyDesk com os resultados esperados e com as

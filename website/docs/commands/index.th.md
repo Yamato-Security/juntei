@@ -28,6 +28,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | คำสั่ง | อาร์ติแฟกต์อินพุต | คู่มือโดยละเอียด |
 |---|---|---|
+| `parse-ese ntds` | ESE `ntds.dit` (ฐานข้อมูล Active Directory ของ domain controller) | [บัญชี Active Directory](../artifacts/ntds.md) |
 | `parse-ese srum` | ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ESE `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | [การบันทึกการเข้าถึงของผู้ใช้ (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ESE `WebCacheV01.dat` | [Internet Explorer และ Edge รุ่นเก่า](../artifacts/webcache.md) |
@@ -45,6 +46,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [ประวัติการตรวจจับของ Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`, `MPDetection-*.log` | [บันทึกการป้องกันของ Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | ทรีหรือรายการกักกันของ Defender | [ข้อมูลที่ Defender กักกัน](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`, `pfirewall.log.old` และล็อกในพาธอื่น | [บันทึกของไฟร์วอลล์ Windows](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [ไฟล์นโยบายกลุ่ม](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [ล็อก IIS W3C และ HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
@@ -59,6 +61,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`, `file_transfer_trace.txt`, `*.trace`, `Connections_incoming.txt`, `Connections.txt`, `TeamViewer*_Logfile.log`, `SPLog.txt`, `FTCLog.txt`, ล็อกของ RustDesk, `log.txt` ของ Atera, `user.config` ของ ScreenConnect | [บันทึกของเครื่องมือเข้าถึงระยะไกล](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`, `Windows\Tasks\*.job`, XML ของงานที่ส่งออกมา | [ไฟล์งานตามกำหนดเวลา](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `fish_history`, `.python_history`, `.node_repl_history` | [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`, `access_log`, `localhost_access_log.*.txt` และสำเนาที่ถูกหมุนเวียนหรือบีบอัดด้วย gzip | [บันทึกการเข้าถึงเว็บ](../artifacts/web-access-logs.md) |
 
 ## [คำสั่ง NTFS](filesystem.md) { #ntfs-commands }
 

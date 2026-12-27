@@ -1,7 +1,7 @@
 # ဖိုင် ညွှန်ကြားချက်များ { #file-commands }
 
 `parse-file` သည် အထောက်အထားအမျိုးအစား သီးသန့်ဖိုင်များကို ကိုင်တွယ်သည်- Prefetch၊ ဖြတ်လမ်းများ၊ Jump Lists၊ CryptoAPI ၏ URL
-cache၊ Defender detection history၊ log များနှင့် quarantine၊ PowerShell မှတ်တမ်းနှင့် transcript ဖိုင်များ၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များ၊ Task Scheduler ၏ task ဖိုင်များ၊ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များနှင့် Unix shell များ၊ Python နှင့် Node.js prompt များ၏ မှတ်တမ်းများ။ Automatic Jump Lists သည် compound-file container ကို
+cache၊ Defender detection history၊ log များနှင့် quarantine၊ Windows Firewall log များ၊ PowerShell မှတ်တမ်းနှင့် transcript ဖိုင်များ၊ Outlook ၏ PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ၊ Recycle Bin ၏ index ဖိုင်များ၊ Task Scheduler ၏ task ဖိုင်များ၊ AnyDesk၊ TeamViewer၊ Splashtop၊ RustDesk၊ Atera နှင့် ScreenConnect ၏ log များ၊ IIS၊ Apache၊ Nginx နှင့် Tomcat ၏ access log များနှင့် Unix shell များ၊ Python နှင့် Node.js prompt များ၏ မှတ်တမ်းများ။ Automatic Jump Lists သည် compound-file container ကို
 အသုံးပြုပြီး custom Jump Lists သည် မတူညီသော binary layout ကို အသုံးပြုသည်။ နှစ်မျိုးစလုံးသည် တူညီသော အထောက်အထား
 ညွှန်ကြားချက်တစ်ခုတည်းတွင် ပါဝင်သည်။
 
@@ -19,6 +19,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -34,6 +35,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
@@ -185,6 +187,48 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 ထုတ်ယူခြင်း (extraction) သည် binary security stream များကို ထိန်းသိမ်းထားပြီး ပိုင်ဆိုင်မှု၊ ခွင့်ပြုချက်များနှင့် SDDL
 ပါဝင်သော ဖတ်ရှုနိုင်သည့် `.security_descriptor.txt` အစီရင်ခံစာများကိုလည်း ဖန်တီးပေးသည်။ [Defender သီးခြားခွဲထားသော ဒေတာ](../artifacts/defender-quarantine.md) ကို ကြည့်ပါ။
 
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+log ၏ စာကြောင်းတစ်ကြောင်းလျှင် record တစ်ခု ဖြစ်သည်- firewall က ခွင့်ပြုခဲ့သော connection တစ်ခုစီ၊ drop လုပ်ခဲ့သော
+packet တစ်ခုစီနှင့် lost-events စာကြောင်းတစ်ကြောင်းစီကို log ၏ ကိုယ်ပိုင် `#Fields` header အတိုင်း ဖတ်ပြီး အချိန်ကို
+ကွန်ပျူတာ၏ local time ဖြင့် ရေးထားသည့်အတိုင်း ထားသည်။ အနှစ်ချုပ်တွင် drop လုပ်ခဲ့သော packet များ၏ ရင်းမြစ်များနှင့်
+ခွင့်ပြုခဲ့သော inbound connection များကို local port အလိုက် စာရင်းပြုစုပြသည်။
+[Windows Firewall မှတ်တမ်းများ](../artifacts/firewall.md) ကို ကြည့်ပါ။
+
 ## `parse-file group-policy` { #parse-file-group-policy }
 
 [အုပ်စုမူဝါဒဖိုင်များ](../artifacts/group-policy.md#files) — စက်တွင်းမူဝါဒများ၊ ကက်ရှ်ထဲရှိ ပုံစံများ၊ Registry ဆက်တင်များ၊ လုံခြုံရေးပုံစံများ၊ စိတ်ကြိုက်ဆက်တင်များနှင့် စခရစ်မှတ်ပုံတင်ထားမှုများ
@@ -252,6 +296,8 @@ IIS မှတ်တမ်းများမှ Exchange ProxyShell နှင့�
 CVE-2026-105519 စည်းမျဉ်းသည် `cs-uri-stem` နှင့် `cs-uri-query` ကို ပေါင်းစစ်ပြီး လမ်းကြောင်းနှင့် ကွေရီ ဆုံရာတွင် အထက်အဆင့် ဖိုင်တွဲသို့ တက်သည့် ပုံစံကို ရှာသည်။ ဆာဗာက အမှားပြန်ပေးလျှင်လည်း ကြိုးပမ်းမှုကို မှတ်သားသည်။ `200` တုံ့ပြန်ချက်တစ်ခုတည်းဖြင့် ဝင်ရောက်ခွင့် စစ်ဆေးမှုကို ကျော်လွှားနိုင်ခဲ့ကြောင်း အတည်မပြုနိုင်ပါ။
 
 Juntei သည် IIS မှတ်တမ်းများထဲတွင် FTP၊ SMTP သို့မဟုတ် NNTP ဟု ခွဲခြားနိုင်သော traffic ကို ကျော်သွားပါသည်။ အသုံးများသော server တစ်ခုသည် တောင်းဆိုချက် သန်းပေါင်းများစွာကို မှတ်တမ်းတင်နိုင်သောကြောင့် [`super-timeline`](super-timeline.md) သည် မူလအားဖြင့် Sigma သတိပေးချက်များကိုသာ ထည့်ပါသည်။ တောင်းဆိုချက်အားလုံးကို ထည့်ရန် `--include-iis-requests` ကို သုံးပါ။
+
+Apache၊ Nginx နှင့် Tomcat အတွက် [`parse-file web-access-logs`](#parse-file-web-access-logs) ကို သုံးပါ။ ၎င်းသည် တူညီသော တောင်းဆိုချက် ကော်လံများကို ရေးပြီး IIS သီးသန့် မဟုတ်သော စည်းမျဉ်းများဖြင့် စစ်ဆေးသည်။
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -692,3 +738,53 @@ task တစ်ခုစီ၏ action တစ်ခုလျှင် record တ�
 run ချိန် (local time)၊ exit code နှင့် status ကို ထပ်ထည့်သည်။ ၎င်းတို့တွင် account ကို မှတ်တမ်းမတင်ပါ။ အချိန်များကို
 ၎င်းတို့၏ time zone အခြေခံနှင့်အတူ ရေးထားသည့်အတိုင်း ထားသည်။ `\Microsoft\` အပြင်ဘက်ရှိ task များက run သည့်
 command များကို အနှစ်ချုပ်တွင် စာရင်းပြုစုသည်။ [Scheduled task ဖိုင်များ](../artifacts/scheduled-tasks.md) ကို ကြည့်ပါ။
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+Common နှင့် Combined Log Format များရှိ request တစ်ခုလျှင် row တစ်ခုကို virtual host နှင့် အပို field များ
+ပါသည်ဖြစ်စေ မပါသည်ဖြစ်စေ၊ ရိုးရိုး ဖိုင် သို့မဟုတ် gzip ဖြင့် ချုံ့ထားသော ဖိုင် ဖြစ်စေ `parse-file iis` ၏ request column
+များဖြင့် ရေးသည်- မှတ်တမ်းတင်ထားသော offset နှင့်အတူ UTC အချိန်၊ client၊ method၊ path နှင့် query အဖြစ် ခွဲထားသော
+request၊ status၊ အရွယ်အစား၊ user၊ user agent နှင့် referer။ Escape များကို decode လုပ်ပြီး `Raw` သည် စာကြောင်းကို
+မှတ်တမ်းတင်ထားသည့်အတိုင်း ထိန်းထားသည်။ access log စာကြောင်း မဟုတ်သော စာကြောင်းများသည် `Problems` ထဲရှိ
+အကြောင်းရင်းနှင့်အတူ ၎င်းတို့၏ row ကို ထိန်းထားသည်။ Directory input သည် log များကို ၎င်းတို့၏ အကြောင်းအရာဖြင့်
+သိရှိသည်။ `--sigma` သည် request များကို IIS သီးသန့် မဟုတ်သော ပါဝင်ပြီးသား webserver rule 21 ခုဖြင့် scan လုပ်သည်။
+[ဝဘ် ဝင်ရောက်မှု မှတ်တမ်းများ](../artifacts/web-access-logs.md) ကို ကြည့်ပါ။

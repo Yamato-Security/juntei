@@ -51,7 +51,7 @@ Juntei читає ці журнали та відтворює їх у пам’�
 
 ## У парсерах { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` і `parse-ese windows-search` за замовчуванням
+`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` і `parse-ese windows-search` за замовчуванням
 відтворюють журнали, коли база даних «брудна», а її журнали та контрольна точка лежать поруч із нею.
 Консоль повідомляє, що було відтворено:
 

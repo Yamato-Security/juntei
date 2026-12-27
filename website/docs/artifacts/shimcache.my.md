@@ -40,7 +40,6 @@ ControlSet00N\Control\Session Manager\AppCompatCache\AppCompatCache
 - အစီအစဉ်သည် အသုံးဝင်သော်လည်း နေရာတိုင်းတွင် တိကျသော timeline မဟုတ်ပါ။ Control set များ/slack တစ်လျှောက် ထပ်နေသော entry များ ရှိတတ်သည်။
 - `FromSlack` entry များကို active cache ၏ ပြင်ပမှ ပြန်လည်ရယူထားခြင်းဖြစ်ပြီး ထပ်ဆောင်း သတိထားရန် လိုအပ်သည်။
 - အသုံးပြုနိုင်သော log များမရှိသည့် dirty `SYSTEM` တွင် လက်ရှိ record များ ပျောက်နေနိုင်သည်။ Recovery အနှစ်ချုပ်ကို ဖတ်ပါ။
-- Finding များသည် သံသယဖြစ်ဖွယ် အမည်ပေးပုံ/path ပုံစံများကို ညွှန်ပြခြင်းသာဖြစ်ပြီး malware စီရင်ချက် မဟုတ်ပါ။
 
 ## Juntei ဖြင့် ခွဲခြမ်းစိတ်ဖြာခြင်း { #parse-with-juntei }
 
@@ -86,13 +85,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | ဤ entry ၏ control set သည် `SYSTEM\Select\Current` နှင့် တူညီခြင်း ရှိ/မရှိ။ ဘေးကင်းစွာ မသိရှိနိုင်ပါက ဗလာ။ |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | အခြေအနေနှင့် recovery ခွဲခြမ်းစိတ်ဖြာမှုအတွက် raw `SYSTEM\Select` control-set နံပါတ်များ။ |
 
-JSON/JSONL သည် ထို့အပြင် entry ဒေတာ၊ tag များ၊ packaged-app subrecord များ၊ ဖွဲ့စည်းထားသော finding များ၊
+JSON/JSONL သည် ထို့အပြင် entry ဒေတာ၊ tag များ၊ packaged-app subrecord များ၊
 cache ပြဿနာများနှင့် recovery အသေးစိတ်များကို ထိန်းသိမ်းထားသည်။
 
 ## စုံစမ်းစစ်ဆေးမှု ဗျူဟာ { #investigation-strategy }
 
 1. လက်ရှိ control set ကို ဦးစားပေးသော်လည်း အခြား set များနှင့် slack ကို သမိုင်းဆိုင်ရာ အထောက်အထားအဖြစ် ထိန်းသိမ်းထားပါ။
-2. Path များနှင့် finding များကို ရှာဖွေပါ။ `LastModifiedTimeUTC` ကို လုပ်ဆောင်ချိန်အဖြစ် မသုံးပါနှင့်။
+2. ဖိုင်လမ်းကြောင်းများကို ရှာဖွေပါ။ `LastModifiedTimeUTC` ကို လုပ်ဆောင်ချိန်အဖြစ် မသုံးပါနှင့်။
 3. `Executed == Yes` ဖြစ်သည့်နေရာတွင် Prefetch၊ SRUM၊ event log များ သို့မဟုတ် အခြား runtime သဲလွန်စများဖြင့် ထပ်မံအတည်ပြုပါ။
 4. ဖန်တီးမှု၊ ဖျက်ခြင်းနှင့် metadata သမိုင်းကြောင်းကို ဆုံးဖြတ်ရန် path များကို `$MFT`/USN နှင့် တိုက်ဆိုင်စစ်ဆေးပါ။
 5. Transaction log များကို replay လုပ်ခဲ့ခြင်း ရှိ/မရှိနှင့် live cache ကို flush မလုပ်ရသေးခြင်း ဖြစ်နိုင်/မဖြစ်နိုင်ကို အစီရင်ခံပါ။

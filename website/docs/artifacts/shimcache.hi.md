@@ -84,13 +84,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | क्या इस entry का control set `SYSTEM\Select\Current` के बराबर है; सुरक्षित रूप से ज्ञात न होने पर खाली। |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | संदर्भ और recovery विश्लेषण के लिए कच्चे `SYSTEM\Select` control-set numbers। |
 
-JSON/JSONL अतिरिक्त रूप से entry data, tags, packaged-app subrecords, संरचित findings,
+JSON/JSONL अतिरिक्त रूप से entry data, tags, packaged-app subrecords,
 cache समस्याएँ और recovery विवरण सुरक्षित रखते हैं।
 
 ## जाँच की रणनीति { #investigation-strategy }
 
 1. वर्तमान control set को प्राथमिकता दें, लेकिन अन्य sets और slack को ऐतिहासिक साक्ष्य के रूप में रखें।
-2. Paths और findings में खोजें; `LastModifiedTimeUTC` को निष्पादन समय के रूप में उपयोग न करें।
+2. फ़ाइल पथों में खोजें। `LastModifiedTimeUTC` को निष्पादन का समय न मानें।
 3. जहाँ `Executed == Yes` हो, Prefetch, SRUM, event logs या अन्य runtime निशानों से पुष्टि करें।
 4. निर्माण, deletion और metadata इतिहास निर्धारित करने के लिए paths को `$MFT`/USN से मिलाएँ।
 5. Report करें कि क्या transaction logs replay किए गए और क्या live cache शायद flush नहीं हुआ था।

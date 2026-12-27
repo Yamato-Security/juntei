@@ -51,7 +51,7 @@ hive न होने पर Juntei `Windows\NTDS` के बगल वाले
 
 ## पार्सरों में { #in-the-parsers }
 
-जब डेटाबेस dirty हो और उसके लॉग तथा चेकपॉइंट उसके पास हों, तो `parse-ese srum`, `parse-ese ual`,
+जब डेटाबेस dirty हो और उसके लॉग तथा चेकपॉइंट उसके पास हों, तो `parse-ese ntds`, `parse-ese srum`, `parse-ese ual`,
 `parse-ese webcache` और `parse-ese windows-search` डिफ़ॉल्ट रूप से लॉग रीप्ले करते हैं। कंसोल बताता है कि
 क्या रीप्ले किया गया:
 

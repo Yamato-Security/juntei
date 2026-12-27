@@ -43,8 +43,7 @@ adlandırır; `SOFTWARE` içindeki `ProfileList` ise her kullanıcının SID'ini
   korunur). Bir güncelleme tarihi değiştirmeden girdiyi yeniden yazabilir veya program pek değişmeden tarihi
   değiştirebilir: `InstallDate` ile `KeyLastWrittenUTC` değerlerini karşılaştırın.
 - **Kaldırılmış yazılımlar.** Düzgün biçimde kaldırılan bir program anahtarlarını kaybeder. Silinmiş `Uninstall`
-  anahtarları için `parse-registry read
-  --recover-deleted`, geride kalan izler için de Amcache, Prefetch ve `$MFT` kullanın.
+  anahtarları için `parse-registry read --recover-deleted`, geride kalan izler için de Amcache, Prefetch ve `$MFT` kullanın.
 - **Kullanıcı başına kayıtlar.** `NTUSER.DAT` girdileri bir profil için kaydedilmiş yazılımları belirtir.
   Bu kapsam, yükleyiciyi kimin çalıştırdığını veya yönetici haklarının kullanılıp kullanılmadığını göstermez.
 - **Gizli girdiler.** `SystemComponent` bir girdiyi *Programlar ve Özellikler*'den gizler; `DisplayName`

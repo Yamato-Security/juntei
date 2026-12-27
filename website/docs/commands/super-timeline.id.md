@@ -129,6 +129,7 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | Pencatatan Akses Pengguna (UAL) | Metadata akses pertama/terakhir, penyisipan/pembuatan basis data, waktu pertama/terakhir terlihat, dan waktu boot sistem operasi yang tersimpan. Peran, akun, alamat sumber, dan penghitung harian tetap menjadi konteks. Tanggal/hitungan harian tidak diubah menjadi logon tengah malam rekaan; baris identitas dan DNS tanpa waktu tetap berada dalam hasil parsing asli. |
 | Analisis Kebijakan Grup | Pembuatan dan perubahan GPO dan filter WMI serta perubahan terakhir setiap atribut GPO, link, dan filter WMI dari metadata replikasi (beserta versinya dan domain controller-nya). Penyuntingan preferensi dan pemrosesan Kebijakan Grup merupakan peristiwa dari berkas Kebijakan Grup dan status Kebijakan Grup di registri. Waktu perubahan tidak menunjukkan siapa yang melakukan perubahan; waktu berkas SYSVOL diserahkan kepada `$MFT`. |
 | [Kebijakan Grup](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | Linimasa membedakan waktu penyuntingan preferensi dalam UTC, penulisan terakhir ke kunci, serta awal dan akhir pemrosesan. Waktu penyegaran tanpa offset yang pasti dan pendaftaran skrip tanpa waktu tidak masuk linimasa. |
+| [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | Pembuatan dan penghapusan objek, perubahan kata sandi, masa berlaku akun berakhir, serta perubahan keanggotaan grup. Waktu masuk terakhir yang direplikasi bisa tertinggal dari catatan lokal. |
 | Amcache | Waktu tulis kunci inventaris, volume induk, pemasangan dan metadata tautan PE. Kehadiran inventaris atau LinkDate tidak membuktikan eksekusi. |
 | ShimCache | Modifikasi berkas, pembaruan cache dan penulisan kunci bukan otomatis waktu eksekusi. |
 | SRUM | Waktu/bucket penyedia, awal koneksi, interval eksplisit dan ID aplikasi. Byte, durasi dan penghitung bukan tanggal. |
@@ -150,7 +151,9 @@ Waktu menggambarkan objek tercatat, bukan bukti eksekusi atau serangan dengan se
 | Informasi sistem, program terpasang, AppCompat, riwayat aplikasi | Metadata pemasangan, shutdown, inventaris/aktivitas dan kunci. Array profil/versi asli mempertahankan waktu bertingkat. |
 | Kebijakan audit, pengaturan keamanan, MuiCache, registry umum | Penulisan terakhir kunci jika ada; nilai/penghitung tanpa waktu tetap dalam masukan asli. |
 | Persistence Hunter | Penulisan kunci dan perubahan terkait. Temuan bukan otomatis instalasi bertanggal atau putusan bahwa sistem telah disusupi. |
+| Log Windows Firewall | Waktu setiap baris, diberi label sesuai tindakan firewall (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) atau, untuk baris `INFO-EVENTS-LOST`, `Windows Firewall could not log every event`, dengan protokol, alamat, dan port sebagai path. Waktunya lokal tanpa offset, sehingga memerlukan `--assume-offset`. Koneksi yang diizinkan tidak menunjukkan bahwa sesinya berhasil. |
 | IIS | Waktu tercatat setiap permintaan yang cocok dengan aturan Sigma, dengan judul aturan sebagai jenis timestamp. Gunakan `--include-iis-requests` untuk menambahkan semua baris dari `IIS-Requests` bersama peringatan. Kecocokan bisa berupa penjajakan atau percobaan yang gagal, jadi periksa status HTTP. |
+| Log akses Apache, Nginx, dan Tomcat | Sama untuk `WebAccessLogs-SigmaAlerts`: setiap kecocokan pada waktu permintaannya, dikonversi ke UTC dari offset yang tercatat. Gunakan `--include-web-requests` untuk menambahkan semua baris dari `WebAccessLogs-Requests`; baris yang bukan baris log akses tidak memiliki waktu dan tidak disertakan. |
 | Hayabusa | Waktu peristiwa/alert dengan aturan, tingkat, kanal, ID dan konteks. Aturan serta korelasi berbeda tidak digabung. |
 
 Ekspor default mempertahankan semua proyeksi waktu, termasuk metadata berulang; hanya waktu FN nama pendek 8.3 yang mengulang waktu nama panjangnya yang ditulis sekali, seperti dijelaskan di atas. Ekspor ini tidak melakukan pengurutan global atau konsolidasi duplikat. Dengan `--sort`, proyeksi duplikat digabung sehingga jumlah barisnya bisa lebih sedikit daripada ekspor tak terurut dari masukan yang sama. Waktu sama dengan makna/sumber berbeda tetap dipertahankan di kedua mode. Identitas duplikat mencakup komputer, sumber, artefak, rekaman, makna waktu dan pemulihan. Hasil gabungan menyimpan `DuplicateCount` dan referensi alternatif terbatas. Sumber berbeda tidak digabung hanya karena jalur/waktu mirip. Tanpa sumber mentah, identitas masukan mencegah penggabungan koleksi berbeda.
@@ -172,11 +175,12 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 Tanggal saja juga memerlukan opsi itu; tengah malam adalah asumsi **presisi harian**, bukan peristiwa teramati. Nama zona dan DST tidak diterima. Nilai hilang/nol/rusak/di luar rentang tidak membuat peristiwa epoch palsu; tanggal 1970 yang sah dipertahankan.
 
-Tiga kategori dikecualikan secara default:
+Empat kategori dikecualikan secara default:
 
 - `--include-collection-times`: metadata berkas LNK/Jump List di sistem koleksi/analisis, ditandai `collection_filesystem` dan dibedakan dari aktivitas endpoint.
 - `--include-interpreted-times`: nilai registry umum QWORD ditafsir sebagai FILETIME dan berlabel `interpreted_value` karena banyak sebenarnya penghitung.
 - `--include-iis-requests`: semua permintaan IIS, termasuk yang memicu peringatan, berlabel `IIS HTTP request`. Server web yang sibuk dapat mencatat jutaan permintaan.
+- `--include-web-requests`: semua permintaan Apache, Nginx, dan Tomcat, termasuk yang memicu peringatan, berlabel `Apache HTTP request`, `Nginx HTTP request`, atau `Tomcat HTTP request` (`Web server HTTP request` bila server tidak diketahui).
 
 ## Keluaran dan catatan yang dilewati { #output-and-skipped-records }
 

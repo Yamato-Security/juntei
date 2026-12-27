@@ -39,7 +39,6 @@ Kumpulkan `SYSTEM`, `SYSTEM.LOG1`, dan `SYSTEM.LOG2`. Juntei membaca semua contr
 - Urutan berguna tetapi bukan timeline presisi yang universal; duplikat muncul di berbagai control set/slack.
 - Entri `FromSlack` dipulihkan dari luar cache aktif dan memerlukan kehati-hatian tambahan.
 - `SYSTEM` yang dirty tanpa log yang dapat digunakan mungkin tidak memuat catatan terkini. Baca ringkasan pemulihan.
-- Temuan menunjukkan pola penamaan/path yang mencurigakan, bukan putusan malware.
 
 ## Mengurai dengan Juntei { #parse-with-juntei }
 
@@ -85,13 +84,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | Apakah control set entri ini sama dengan `SYSTEM\Select\Current`; kosong jika tidak dapat diketahui dengan pasti. |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | Nomor control set `SYSTEM\Select` mentah untuk konteks dan analisis pemulihan. |
 
-JSON/JSONL juga mempertahankan data entri, tag, sub-catatan aplikasi terpaket, temuan terstruktur,
+JSON/JSONL juga mempertahankan data entri, tag, sub-catatan aplikasi terpaket,
 masalah cache, dan detail pemulihan.
 
 ## Strategi investigasi { #investigation-strategy }
 
 1. Utamakan control set saat ini tetapi simpan set lain dan slack sebagai bukti historis.
-2. Telusuri path dan temuan; jangan gunakan `LastModifiedTimeUTC` sebagai waktu eksekusi.
+2. Telusuri jalur berkas. Jangan gunakan `LastModifiedTimeUTC` sebagai waktu eksekusi.
 3. Bila `Executed == Yes`, korroborasi dengan Prefetch, SRUM, log peristiwa, atau jejak runtime lainnya.
 4. Cocokkan path dengan `$MFT`/USN untuk menentukan riwayat pembuatan, penghapusan, dan metadata.
 5. Laporkan apakah log transaksi diputar ulang dan apakah cache live mungkin belum di-flush.

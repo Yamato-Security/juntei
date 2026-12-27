@@ -52,7 +52,7 @@ Sans la ruche, Juntei cherche aussi dans le dossier `Windows\Logs` à côté de 
 
 ## Dans les parseurs { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` et `parse-ese windows-search` rejouent les journaux par
+`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` et `parse-ese windows-search` rejouent les journaux par
 défaut lorsqu'une base de données est dans un état « dirty » et que ses journaux et son point de contrôle se
 trouvent à côté. La console indique ce qui a été rejoué :
 

@@ -1,17 +1,14 @@
 # ESE Komutları { #ese-commands }
 
-`parse-ese`, Extensible Storage Engine veritabanlarını işler. SRUM'un `SRUDB.dat` dosyası bir ESE veritabanıdır;
-isteğe bağlı SOFTWARE kovanı hesap ve Wi-Fi adlarını zenginleştirir. Windows Server'ın Kullanıcı Erişim Günlüğü
-veritabanları (`Current.mdb`, `{GUID}.mdb` ve `SystemIdentity.mdb`) da ESE veritabanlarıdır; Internet Explorer
-ile eski Edge'in geçmişlerini, indirmelerini, çerezlerini ve önbelleklerini tuttuğu `WebCacheV01.dat` dosyası ve
-Windows 11 21H2'ye kadarki Windows Search dizini olan `Windows.edb` de öyledir (22H2 ve sonrasının SQLite
-dizinini [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) okur).
+`parse-ese`, Extensible Storage Engine veritabanlarını okur.
 
-Çalışan bir sistemden kopyalanan bir veritabanı genellikle kirlidir: en yeni değişiklikleri hâlâ yalnızca işlem
-günlüklerindedir. Her `parse-ese` komutu, kirli bir veritabanının yanındaki günlükleri varsayılan olarak hiçbir
-dosyayı değiştirmeden bellekte yeniden oynatır ve neyi yeniden oynattığını belirtir; `--no-log-replay`
-veritabanını olduğu haliyle okur. [`ese-recover`](ese-recover.md) kurtarılmış bir kopya yazar. Bkz.
-[ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
+- SRUM, kaynak kullanımını `SRUDB.dat` dosyasına kaydeder. İsteğe bağlı SOFTWARE kovanı hesap ve Wi-Fi ağ adlarını sağlar.
+- Windows Server, kullanıcı erişim günlüklerini `Current.mdb`, `{GUID}.mdb` ve `SystemIdentity.mdb` dosyalarında tutar.
+- Internet Explorer ve eski Edge, geçmişi, indirmeleri, tanımlama bilgilerini ve önbellek girdilerini `WebCacheV01.dat` dosyasına kaydeder.
+- Windows Search, Windows 11 21H2 dahil olmak üzere bu sürüme kadar `Windows.edb` dosyasını kullandı. 22H2 ve sonraki sürümlerin SQLite dizinleri için [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) komutunu kullanın.
+- Etki alanı denetleyicileri Active Directory hesaplarını ve gruplarını `ntds.dit` dosyasında depolar.
+
+Çalışan bir sistemden kopyalanan veritabanının son değişiklikleri henüz yalnızca işlem günlüklerinde olabilir. Her `parse-ese` komutu varsayılan olarak günlükleri bellekte yeniden yürütmeyi dener. Bu mümkün değilse Juntei nedenini bildirir ve veritabanını toplandığı haliyle okur. Kaynak dosyalar değişmez. Yeniden yürütmeyi atlamak için `--no-log-replay`, kurtarılmış bir kopya yazmak için [`ese-recover`](ese-recover.md) kullanın. Bkz. [ESE Günlüklerinin Yeniden Oynatılması](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -22,6 +19,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -30,6 +28,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+Silinmiş olanlar dahil her kullanıcı, bilgisayar, etki alanı denetleyicisi, yönetilen hizmet hesabı,
+güven hesabı, grup ve yabancı güvenlik sorumlusu için bir kayıt yazılır. Parola karmaları ve diğer
+sırlar hiçbir zaman okunmaz. AD LDS örneklerinin veritabanları bildirilir, ancak okunmaz. Bkz.
+[Active Directory Hesapları](../artifacts/ntds.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

@@ -42,8 +42,7 @@ o `ProfileList` do `SOFTWARE` fornece o SID de cada usuário.
   horário local; alguns instaladores não a gravam, e outros gravam em outro formato (mantido como gravado em
   `InstallDateRaw`). Uma atualização pode regravar a entrada sem alterar a data, ou alterar a data
   sem que o programa mude muito: compare `InstallDate` com `KeyLastWrittenUTC`.
-- **Software desinstalado.** Um programa removido de forma limpa perde suas chaves. Use `parse-registry read
-  --recover-deleted` para chaves `Uninstall` excluídas, e o Amcache, o Prefetch e o `$MFT` para os vestígios
+- **Software desinstalado.** Um programa removido de forma limpa perde suas chaves. Use `parse-registry read --recover-deleted` para chaves `Uninstall` excluídas, e o Amcache, o Prefetch e o `$MFT` para os vestígios
   deixados.
 - **Registros por usuário.** As entradas do `NTUSER.DAT` identificam software registrado para um perfil.
   Esse escopo não estabelece quem executou o instalador nem se foram usados direitos de administrador.

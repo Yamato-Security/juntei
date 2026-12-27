@@ -51,7 +51,7 @@ Sin el hive, Juntei también busca en la carpeta `Windows\Logs` junto a `Windows
 
 ## En los analizadores { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` y `parse-ese windows-search` reproducen los registros de
+`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` y `parse-ese windows-search` reproducen los registros de
 forma predeterminada cuando una base de datos está sucia y sus registros y su punto de control están junto a ella.
 La consola indica lo que se ha reproducido:
 

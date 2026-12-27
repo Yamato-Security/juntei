@@ -1,5 +1,17 @@
 # Changes
 
+## Unreleased
+
+**New Features:**
+
+- `parse-file firewall` reads Windows Firewall's text logs (`pfirewall.log` and `pfirewall.log.old`, or a log at a path a policy set): one row per allowed connection, dropped packet or lost-events line, each read by the log's `#Fields` header, so the older 17-field layout and Windows 11's `pid` field both work. Times stay in the computer's local time as written, with a `TimeZone` column. `auto-parse` finds the logs by name and by header and saves them as `NetworkActivity/FirewallLogs.csv`, and `super-timeline` adds every line when you give `--assume-offset`. (#201) (@YamatoSecurity)
+- Add `parse-file web-access-logs` for the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat: one row per request in the Common and Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed, in the request columns of `parse-file iis`. Times keep the logged UTC offset and are converted to UTC, each server's escapes are decoded, and lines that are not access log lines are kept with the reason in `Problems`. Logs are recognized by their content, so renamed and rotated copies are read and other `.log` files are not. `--sigma` scans the requests with the 21 bundled webserver rules that are not IIS-only (20 detections and a correlation). `auto-parse` saves the requests and alerts under `NetworkActivity`, its `--sigma` scans these logs too, and disk-image staging includes them; `super-timeline` adds the alerts, and every request with the new `--include-web-requests`. (#283) (@YamatoSecurity)
+- Add `parse-ese ntds` for the accounts in a domain controller's Active Directory database (`ntds.dit`): one record per user, computer, domain controller, managed service account, trust account, group and foreign security principal, deleted objects included. Each record holds the account name, UPN, SID, RID, DN, `userAccountControl` flags by name, `adminCount`, primary group, SPNs, delegation (unconstrained, constrained with its services and resource-based with the principals it allows), description, host name and operating system; the creation, change, password, logon, bad password, expiry and deletion times; and the direct group memberships by name and SID with the time each was added, also those since removed with the time of removal. Password hashes, Kerberos keys, trust passwords and other secrets are never read. The transaction logs are replayed as in `gpo-analysis`, principals from a global catalog's partial copy of another domain are marked, and AD LDS databases are reported and not read. `auto-parse` saves the accounts beside the `gpo-analysis` tables in `LateralMovement`, and `super-timeline` places account creation, password changes, both kinds of last logon, real expiry dates, deletions and membership changes. (#281) (@YamatoSecurity)
+
+**Bug Fixes:**
+
+- `gpo-analysis` no longer counts a group membership that was removed or deactivated in `link_table` as a current membership. (#281) (@YamatoSecurity)
+
 ## 1.5.1 [2026/12/25] - Christmas Release
 
 **Enhancements:**

@@ -50,7 +50,7 @@ Windows Search ‏(`Windows.edb`)، وتسجيل وصول المستخدمين U
 
 ## في المحللات { #in-the-parsers }
 
-تعيد `parse-ese srum` و`parse-ese ual` و`parse-ese webcache` و`parse-ese windows-search` تطبيق السجلات
+تعيد `parse-ese ntds` و`parse-ese srum` و`parse-ese ual` و`parse-ese webcache` و`parse-ese windows-search` تطبيق السجلات
 افتراضيًا عندما تكون قاعدة البيانات غير متسقة وتكون سجلاتها ونقطة التحقق بجانبها. وتذكر الطرفية ما أُعيد تطبيقه:
 
 ```text

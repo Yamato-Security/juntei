@@ -29,6 +29,7 @@ mod defender_quarantine;
 mod disk_image;
 mod ese_recover;
 mod ese_replay;
+mod firewall;
 mod gpo;
 mod group_policy;
 mod hive;
@@ -44,6 +45,7 @@ mod mft;
 mod mft_csv;
 mod mft_inspect;
 mod mount;
+mod ntds;
 mod outlook;
 mod output_schema;
 mod pca;
@@ -67,6 +69,7 @@ mod time_display;
 mod ual;
 mod usn_journal;
 mod util;
+mod web_access_logs;
 mod webcache;
 mod windows_search;
 mod yara_scan;
@@ -252,6 +255,17 @@ fn main() {
             }
         },
         Commands::ParseEse(source) => match &source.cmd {
+            EseCommands::Ntds(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = ntds::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
             EseCommands::Srum(opts) => {
                 let data_only = opts.data_on_stdout();
                 if !data_only {
@@ -306,6 +320,18 @@ fn main() {
             FileCommands::Iis(opts) => {
                 display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 let code = match iis::run(opts) {
+                    Ok(()) => 0,
+                    Err(error) => {
+                        eprintln!("{error:#}");
+                        1
+                    }
+                };
+                print_elapsed(start, opts.common.no_color);
+                code
+            }
+            FileCommands::WebAccessLogs(opts) => {
+                display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                let code = match web_access_logs::run(opts) {
                     Ok(()) => 0,
                     Err(error) => {
                         eprintln!("{error:#}");
@@ -431,6 +457,17 @@ fn main() {
                     display_logo(opts.common.quiet, opts.common.no_color, true, false);
                 }
                 let code = cryptnet_url_cache::run(opts);
+                if !data_only {
+                    print_elapsed(start, opts.common.no_color);
+                }
+                code
+            }
+            FileCommands::Firewall(opts) => {
+                let data_only = opts.data_on_stdout();
+                if !data_only {
+                    display_logo(opts.common.quiet, opts.common.no_color, true, false);
+                }
+                let code = firewall::run(opts);
                 if !data_only {
                     print_elapsed(start, opts.common.no_color);
                 }

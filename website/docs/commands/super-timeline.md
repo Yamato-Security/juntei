@@ -163,6 +163,7 @@ attack. The adapters intentionally keep these distinctions:
 | User Access Logging (UAL) | First/last access metadata, database insertion/creation, first/last seen and stored operating-system boot time. Role, account, source address and daily counters remain context. Daily dates/counts are not invented midnight logons; untimed identity and DNS rows remain in the original parsed results. |
 | Group Policy analysis | GPO and WMI filter creation and change and the last change of each GPO, link and WMI filter attribute from replication metadata (with its version and domain controller). Preference edits and Group Policy processing are the Group Policy files' and registry state's events. A change time doesn't say who made the change; SYSVOL file times are left to the `$MFT`. |
 | [Group Policy](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | The timeline distinguishes a preference edit in UTC, the containing key's last write and processing start and end times. The original refresh string has no reliable offset. It stays out of the timeline, as do untimed script registrations. |
+| [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | Object creation and deletion, password changes, account expiration and changes to group membership. A replicated last logon can lag behind the local record. |
 | Amcache | Inventory key last writes, parent volume key context, recorded install dates and PE link metadata. Inventory presence or LinkDate alone does not prove execution. |
 | ShimCache | Stored file modification, cache-update metadata and cache key last write. None is automatically an execution timestamp. |
 | SRUM | Provider timestamp/bucket, connection start, explicit start/end interval fields and application-identifier metadata. Bytes, duration and other counters are not dates. |
@@ -184,7 +185,9 @@ attack. The adapters intentionally keep these distinctions:
 | System Info, installed programs, AppCompat, application history | Explicit install, shutdown, inventory/activity and key metadata fields. Native System Info profile/version arrays retain their nested times. |
 | Audit policy, security settings, MuiCache, generic registry | Key last-write times when supplied; untimed values/counters remain available in native input. |
 | Persistence Hunter | Supporting key last write and correlated change time. A finding is not itself a timestamped installation or a verdict of compromise. |
+| Windows Firewall logs | Every line's time, labeled with what the firewall did (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) or, for an `INFO-EVENTS-LOST` line, `Windows Firewall could not log every event`, with the protocol, addresses and ports as the path. The times are local without an offset, so they need `--assume-offset`. An allowed connection does not show that the session worked. |
 | IIS | The logged time of each request that matched a Sigma rule, with the rule title as the timestamp type. Use `--include-iis-requests` to add every row from `IIS-Requests` alongside the alerts. A match can be a probe or a failed attempt, so check the HTTP status. |
+| Apache, Nginx and Tomcat access logs | The same for `WebAccessLogs-SigmaAlerts`: each match at its request time, converted to UTC from the logged offset. Use `--include-web-requests` to add every row from `WebAccessLogs-Requests`; lines that are not access log lines have no time and are left out. |
 | Hayabusa | Event/alert timestamp with rule, level, channel, event ID and available detail context. Multiple rules and distinct correlation rows remain separate. |
 
 The default export retains every timestamp projection, including repeated metadata; only an 8.3
@@ -228,7 +231,7 @@ Date-only values require that option too. Their midnight anchor is labeled as an
 are not accepted. Missing, zero, invalid and out-of-range values do not produce synthetic epoch
 events. An explicitly recorded valid 1970 date is retained.
 
-Three optional categories are excluded by default:
+Four optional categories are excluded by default:
 
 - `--include-collection-times`: LNK/Jump List source-file metadata on the collection/analysis
   filesystem. These events are labeled `collection_filesystem`, separate from endpoint activity.
@@ -236,6 +239,9 @@ Three optional categories are excluded by default:
   reader. They are labeled `interpreted_value` because many such values are actually counters.
 - `--include-iis-requests`: all IIS requests, including those that generated alerts, labeled `IIS HTTP request`. A
   busy web server can log millions of them.
+- `--include-web-requests`: all Apache, Nginx and Tomcat requests, including those that generated
+  alerts, labeled `Apache HTTP request`, `Nginx HTTP request` or `Tomcat HTTP request`
+  (`Web server HTTP request` when the server is not known).
 
 ## Output and skipped records { #output-and-skipped-records }
 

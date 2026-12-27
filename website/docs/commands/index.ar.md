@@ -28,6 +28,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 
 | الأمر | الأثر الرقمي المُدخل | الدليل التفصيلي |
 |---|---|---|
+| `parse-ese ntds` | ملف ESE `ntds.dit` (قاعدة بيانات Active Directory على وحدة التحكم بالمجال) | [حسابات Active Directory](../artifacts/ntds.md) |
 | `parse-ese srum` | ملف ESE `SRUDB.dat` | [SRUM](../artifacts/srum.md) |
 | `parse-ese ual` | ملفات ESE `Current.mdb` و`{GUID}.mdb` و`SystemIdentity.mdb` | [تسجيل وصول المستخدمين (UAL)](../artifacts/ual.md) |
 | `parse-ese webcache` | ملف ESE `WebCacheV01.dat` | [Internet Explorer وEdge القديم](../artifacts/webcache.md) |
@@ -45,6 +46,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [سجل اكتشافات Defender](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`، `MPDetection-*.log` | [سجلات حماية Defender](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | شجرة حجر Defender أو أحد إدخالاتها | [حجر Defender](../artifacts/defender-quarantine.md) |
+| `parse-file firewall` | `pfirewall.log`، `pfirewall.log.old` والسجلات في مسارات أخرى | [سجلات جدار حماية Windows](../artifacts/firewall.md) |
 | `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [ملفات نهج المجموعة](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [سجلات IIS W3C وHTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`، `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
@@ -59,6 +61,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file remote-access` | `connection_trace.txt`، `file_transfer_trace.txt`، `*.trace`، `Connections_incoming.txt`، `Connections.txt`، `TeamViewer*_Logfile.log`، `SPLog.txt`، `FTCLog.txt`، سجلات RustDesk، و`log.txt` الخاص بـ Atera، و`user.config` الخاص بـ ScreenConnect | [سجلات أدوات الوصول عن بُعد](../artifacts/remote-access-logs.md) |
 | `parse-file scheduled-tasks` | `Windows\System32\Tasks\...`، و`Windows\Tasks\*.job`، وملفات XML المُصدَّرة للمهام | [ملفات المهام المجدولة](../artifacts/scheduled-tasks.md) |
 | `parse-file shell-history` | `.bash_history`، `.sh_history`، `.zsh_history`، `.zhistory`، `fish_history`، `.python_history`، `.node_repl_history` | [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md) |
+| `parse-file web-access-logs` | `access.log`، `access_log`، `localhost_access_log.*.txt` والنسخ المدوّرة أو المضغوطة بـ gzip | [سجلات الوصول إلى الويب](../artifacts/web-access-logs.md) |
 
 ## [أوامر NTFS](filesystem.md) { #ntfs-commands }
 

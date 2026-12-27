@@ -42,8 +42,7 @@ Collect `SOFTWARE`, every `NTUSER.DAT`, and their transaction logs. `SYSTEM` nam
   local time; some installers don't write it, and some write another format (kept as written in
   `InstallDateRaw`). An update can rewrite the entry without changing the date, or change the date
   without the program changing much: compare `InstallDate` with `KeyLastWrittenUTC`.
-- **Uninstalled software.** A program removed cleanly loses its keys. Use `parse-registry read
-  --recover-deleted` for deleted `Uninstall` keys, and Amcache, Prefetch and the `$MFT` for traces
+- **Uninstalled software.** A program removed cleanly loses its keys. Use `parse-registry read --recover-deleted` for deleted `Uninstall` keys, and Amcache, Prefetch and the `$MFT` for traces
   left behind.
 - **Per-user registrations.** `NTUSER.DAT` entries identify software registered for a profile.
   That scope does not establish who ran the installer or whether administrator rights were used.

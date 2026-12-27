@@ -77,10 +77,13 @@ fn artifact_category(artifact: &str) -> &'static str {
         }
         "amcache" | "recycle-bin" | "shimcache" | "windows-search" => "FileExistence",
         "boot" | "i30" | "logfile" | "mft" | "secure-sds" | "usn-journal" => "FileSystem",
-        "cryptnet-url-cache" | "iis" | "networks" => "NetworkActivity",
+        "cryptnet-url-cache" | "firewall" | "iis" | "networks" | "web-access-logs" => {
+            "NetworkActivity"
+        }
         // Group Policy pushes settings, tasks and scripts from a domain controller to every
-        // computer in scope: like remote access, it is how actions reach other computers.
-        "gpo-analysis" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
+        // computer in scope: like remote access, it is how actions reach other computers. The
+        // domain's accounts and groups (`ntds`) come from the same database and sit beside it.
+        "gpo-analysis" | "ntds" | "rdp-cache" | "remote-access" | "remote-access-logs" | "ual" => {
             "LateralMovement"
         }
         "bcd" | "persistence" | "persistence-hunter" | "scheduled-tasks" | "services"
@@ -114,7 +117,9 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "defender-logs" => "DefenderLogs",
         "defender-quarantine" => "DefenderQuarantine",
         "featureusage" => "Registry-FeatureUsage",
+        "firewall" => "FirewallLogs",
         "gpo-analysis" => "GPO",
+        "ntds" => "NTDS",
         "group-policy" => "GroupPolicy",
         "registry-group-policy" => "Registry-GroupPolicy",
         "i30" => "I30",
@@ -158,6 +163,7 @@ fn artifact_filename(artifact: &str) -> &'static str {
         "taskcache" => "Registry-TaskCache",
         "usb" => "Registry-USB",
         "ual" => "UAL",
+        "web-access-logs" => "WebAccessLogs",
         "usn-journal" => "UsnJournal",
         "userassist" => "Registry-UserAssist",
         "webcache" => "WebCache",
@@ -892,6 +898,7 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
                 | "jump-lists"
                 | "outlook"
                 | "ual"
+                | "web-access-logs"
                 | "webcache"
         ) && task.output_type == AutoOutputType::Csv
             && result.status == TaskStatus::Succeeded
@@ -980,7 +987,9 @@ fn run_evidence(opts: &AutoParseOptions, images: Option<&Images>) -> i32 {
                 });
             }
             if result.status == TaskStatus::Succeeded {
-                if matches!(task.artifact, "iis" | "gpo-analysis") && !task.timeline_only {
+                if matches!(task.artifact, "iis" | "gpo-analysis" | "web-access-logs")
+                    && !task.timeline_only
+                {
                     result.output_files = annotated
                         .iter()
                         .map(|f| f.path.to_string_lossy().into_owned())
@@ -1486,8 +1495,8 @@ fn build_tasks(
     // `link/..` to where the link points, as the containment check does, while removing it from
     // the text would name another directory, which can be inside the evidence. `TaskPaths`
     // spells it the same way, so that the parsers' messages show it as `.`.
-    let custom_iis_rules = opts
-        .iis_sigma
+    let custom_web_rules = opts
+        .web_sigma
         .sigma_rules
         .as_deref()
         .map(std::path::absolute)
@@ -1520,7 +1529,7 @@ fn build_tasks(
             |artifact: &'static str, command: &[&str], shape: OutputShape, extra: &[&str]| {
                 let output = task_output(&data_dir, artifact, opts.output_type, shape);
                 let mut args: Vec<OsString> = command.iter().map(OsString::from).collect();
-                if artifact == "gpo-analysis"
+                if matches!(artifact, "gpo-analysis" | "ntds")
                     && let Some(db) = &inputs.external_ntds
                 {
                     args.extend(["-f".into(), dot_relative(evidence, db).into_os_string()]);
@@ -1572,10 +1581,24 @@ fn build_tasks(
                         "--code-page".into(),
                         opts.code_page.to_string().into(),
                     ]);
-                    if opts.iis_sigma.sigma {
+                    if opts.web_sigma.sigma {
                         args.push("--sigma".into());
                     }
-                    if let Some(path) = &custom_iis_rules {
+                    if let Some(path) = &custom_web_rules {
+                        args.extend(["--sigma-rules".into(), path.as_os_str().into()]);
+                    }
+                }
+                if artifact == "web-access-logs" {
+                    args.extend([
+                        "--computer".into(),
+                        host.computer.clone().into(),
+                        "--source-prefix".into(),
+                        root.clone().into_os_string(),
+                    ]);
+                    if opts.web_sigma.sigma {
+                        args.push("--sigma".into());
+                    }
+                    if let Some(path) = &custom_web_rules {
                         args.extend(["--sigma-rules".into(), path.as_os_str().into()]);
                     }
                 }
@@ -1666,6 +1689,12 @@ fn build_tasks(
             srum_extra,
         );
         add("iis", &["parse-file", "iis"], OutputShape::Directory, &[]);
+        add(
+            "web-access-logs",
+            &["parse-file", "web-access-logs"],
+            OutputShape::Directory,
+            &[],
+        );
         add("ual", &["parse-ese", "ual"], OutputShape::CsvDirectory, &[]);
         // A domain controller's ntds.dit, with SYSVOL and the transaction logs beside the
         // database in the same collection, and every collected computer of the evidence to
@@ -1680,6 +1709,8 @@ fn build_tasks(
                 &["--hosts", "."]
             },
         );
+        // The accounts, computers and groups of the same database.
+        add("ntds", &["parse-ese", "ntds"], OutputShape::File, &[]);
         add(
             "webcache",
             &["parse-ese", "webcache"],
@@ -1783,6 +1814,12 @@ fn build_tasks(
         add(
             "scheduled-tasks",
             &["parse-file", "scheduled-tasks"],
+            OutputShape::File,
+            &[],
+        );
+        add(
+            "firewall",
+            &["parse-file", "firewall"],
             OutputShape::File,
             &[],
         );
@@ -2018,6 +2055,7 @@ pub(super) const NAMED_INPUTS: &[(&str, NamePredicate)] = &[
     ("srum", crate::srum::is_database_name),
     ("ual", crate::ual::is_database_name),
     ("gpo-analysis", crate::gpo::is_database_name),
+    ("ntds", crate::ntds::is_database_name),
     ("browser", crate::browser::is_database_name),
     (
         "activities-cache",
@@ -2064,8 +2102,9 @@ impl InputInventory {
             && db.starts_with(evidence)
         {
             let size = db.metadata().map_or(0, |m| m.len());
-            // The task uses -f for this file alone, even if other copies exist.
+            // The tasks use -f for this file alone, even if other copies exist.
             inventory.sizes.insert("gpo-analysis", size);
+            inventory.sizes.insert("ntds", size);
             inventory.total = inventory.total.saturating_add(size);
             inventory.external_ntds = Some(db);
         }
@@ -2106,6 +2145,9 @@ impl InputInventory {
             if crate::iis::is_directory_input(&path) {
                 found.add_size("iis", size);
             }
+            if crate::web_access_logs::is_directory_input(&path) {
+                found.add_size("web-access-logs", size);
+            }
             if crate::group_policy::is_policy_file(&path) {
                 found.add_size("group-policy", size);
             }
@@ -2129,6 +2171,10 @@ impl InputInventory {
             }
             if crate::scheduled_tasks::is_task_path(&path) {
                 found.add_size("scheduled-tasks", size);
+            }
+            // Windows Firewall logs, by name or by the header of a .log or .old file.
+            if crate::firewall::is_directory_input(&path) {
+                found.add_size("firewall", size);
             }
             if crate::i30::is_i30_file(&path) {
                 found.add_size("i30", size);
@@ -3087,6 +3133,18 @@ mod tests {
         assert_eq!(arg("-f"), Some(Path::new("./DC01/D/Directory/ntds.dit")));
         assert_eq!(arg("--sysvol"), Some(Path::new("./DC01/C")));
         assert!(gpo.args.iter().any(|a| a == "--no-log-replay"));
+        // The accounts are read from the same registered database, beside the GPO tables.
+        let ntds = tasks.iter().find(|t| t.artifact == "ntds").unwrap();
+        assert_eq!(ntds.input_bytes, 13);
+        assert_eq!(&ntds.args[..2], ["parse-ese", "ntds"]);
+        let f = ntds.args.iter().position(|a| a == "-f").unwrap();
+        assert_eq!(
+            Path::new(&ntds.args[f + 1]),
+            Path::new("./DC01/D/Directory/ntds.dit")
+        );
+        assert!(!ntds.args.iter().any(|a| a == "-d"));
+        assert!(ntds.args.iter().any(|a| a == "--no-log-replay"));
+        assert_eq!(ntds.output.parent(), gpo.output.parent());
 
         // SYSVOL moved with the database: use the folder the registry names.
         tree.text(
@@ -3170,6 +3228,14 @@ mod tests {
         assert_eq!(arg("-d"), Some(Path::new("./DC01/C")));
         assert_eq!(arg("--sysvol"), Some(Path::new("./DC01/D/SYSVOL")));
         assert_eq!(arg("--hosts"), Some(Path::new(".")));
+        let ntds = tasks.iter().find(|t| t.artifact == "ntds").unwrap();
+        assert_eq!(arg_value(&ntds.args, "-d"), Some(Path::new("./DC01/C")));
+    }
+
+    fn arg_value<'a>(args: &'a [OsString], name: &str) -> Option<&'a Path> {
+        args.iter()
+            .position(|a| a == name)
+            .map(|i| Path::new(&args[i + 1]))
     }
 
     #[test]
@@ -3225,6 +3291,10 @@ mod tests {
         assert_eq!(artifact_filename("pca"), "PCA");
         assert_eq!(artifact_category("cryptnet-url-cache"), "NetworkActivity");
         assert_eq!(artifact_filename("cryptnet-url-cache"), "CryptnetUrlCache");
+        assert_eq!(artifact_category("firewall"), "NetworkActivity");
+        assert_eq!(artifact_filename("firewall"), "FirewallLogs");
+        assert_eq!(artifact_category("web-access-logs"), "NetworkActivity");
+        assert_eq!(artifact_filename("web-access-logs"), "WebAccessLogs");
         assert_eq!(artifact_category("scheduled-tasks"), "Persistence");
         assert_eq!(artifact_filename("scheduled-tasks"), "ScheduledTasks");
         assert_eq!(artifact_category("powershell-history"), "ShellHistory");

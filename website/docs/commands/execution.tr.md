@@ -1,7 +1,7 @@
 # Dosya Komutları { #file-commands }
 
-`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, CryptoAPI'nin URL önbelleği, Defender tespit geçmişi, günlükleri ve karantinası, PowerShell geçmişi ve transkriptleri,
-Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları, Görev Zamanlayıcı'nın görev dosyaları, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri ve Unix kabukları ile Python ve Node.js istemlerinin geçmişleri. Otomatik Jump Lists bileşik dosya (compound file)
+`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, CryptoAPI'nin URL önbelleği, Defender tespit geçmişi, günlükleri ve karantinası, Windows Güvenlik Duvarı günlükleri, PowerShell geçmişi ve transkriptleri,
+Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları, Görev Zamanlayıcı'nın görev dosyaları, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri, IIS, Apache, Nginx ve Tomcat erişim günlükleri ve Unix kabukları ile Python ve Node.js istemlerinin geçmişleri. Otomatik Jump Lists bileşik dosya (compound file)
 kapsayıcısı kullanır; özel Jump Lists farklı bir ikili düzen kullanır. Her ikisi de aynı artefakt
 komutuna aittir.
 
@@ -19,6 +19,7 @@ Commands:
   defender-history       Parse Defender detection history
   defender-logs          Parse Defender MPLog and MPDetection logs
   defender-quarantine    Parse Defender quarantine
+  firewall               Parse Windows Firewall logs (pfirewall.log and pfirewall.log.old)
   group-policy           Read cached, local and SYSVOL Group Policy files
   help                   Print this message or the help of the given subcommand(s)
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
@@ -34,6 +35,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
   -h, --help  Print help
@@ -185,6 +187,47 @@ juntei parse-file defender-quarantine -d evidence/ -o quarantine.csv --extract i
 Çıkarma işlemi ikili güvenlik akışlarını korur ve ayrıca sahiplik, izinler ve SDDL içeren okunabilir
 `.security_descriptor.txt` raporları oluşturur. Bkz. [Defender Karantinası](../artifacts/defender-quarantine.md).
 
+## `parse-file firewall` { #parse-file-firewall }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file firewall <INPUT> [OPTIONS]
+
+Read Windows Firewall's text logs: pfirewall.log and pfirewall.log.old in
+Windows\System32\LogFiles\Firewall, or a log at another path. One row per allowed connection,
+dropped packet or lost-events line, each read by the log's #Fields header. Times stay as written, in
+the computer's local time.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Windows Firewall logs (pfirewall.log, pfirewall.log.old and .log or .old files with the firewall's header)
+  -f, --file <FILE>      File path to one Windows Firewall log
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file firewall -d evidence/ -o firewall.csv
+juntei parse-file firewall -f Windows/System32/LogFiles/Firewall/pfirewall.log -t jsonl
+```
+
+Günlüğün her satırı için bir kayıt: güvenlik duvarının izin verdiği her bağlantı, bıraktığı her paket ve
+kaybolan olayları bildiren her satır. Satırlar günlüğün kendi `#Fields` başlığına göre okunur; zaman, bilgisayarın yerel saatiyle
+yazıldığı gibi kalır. Özet, bırakılan paketlerin kaynaklarını ve izin verilen gelen bağlantıları yerel bağlantı
+noktasına göre listeler. Bkz. [Windows Güvenlik Duvarı Günlükleri](../artifacts/firewall.md).
+
 ## `parse-file group-policy` { #parse-file-group-policy }
 
 [Grup İlkesi dosyaları](../artifacts/group-policy.md#files) — Yerel ilkeler, önbellekteki şablonlar, kayıt defteri ayarları, güvenlik şablonları, tercihler ve betik kayıtları
@@ -252,6 +295,8 @@ Diğer kurallar hassas yollara yapılan istekleri, zorla gezinmeyi, yükleme kla
 CVE-2026-105519 kuralı, yol ile sorgunun birleştiği noktada dizin geçişi örüntüsü aramak için `cs-uri-stem` ve `cs-uri-query` alanlarını birlikte inceler. Sunucu hata döndürse bile girişimi bildirir. Tek başına `200` yanıtı, yetkilendirme denetiminin aşıldığını kanıtlamaz.
 
 Juntei, IIS günlüklerinde FTP, SMTP veya NNTP olarak tanımlanabilen trafiği atlar. Yoğun bir sunucu milyonlarca istek kaydedebildiğinden [`super-timeline`](super-timeline.md) varsayılan olarak yalnızca Sigma uyarılarını ekler; tüm istekleri eklemek için `--include-iis-requests` kullanın.
+
+Apache, Nginx ve Tomcat için aynı istek sütunlarını yazan ve yalnızca IIS'e özgü olmayan kuralları çalıştıran [`parse-file web-access-logs`](#parse-file-web-access-logs) komutunu kullanın.
 
 [IIS W3C](https://learn.microsoft.com/en-us/iis/configuration/system.applicationhost/sites/site/logfile/) · [Sigma / NemesIIS](https://github.com/Yamato-Security/juntei/blob/dev/THIRD_PARTY_NOTICES/iis/README.md)
 
@@ -691,3 +736,53 @@ içerir. Görev Zamanlayıcı 1.0 `.job` dosyaları (`Windows\Tasks\*.job`) ayn�
 zamanını (yerel saat), çıkış kodunu ve durumu ekler; bu dosyalar hesap kaydetmez. Zamanlar, saat dilimi
 dayanaklarıyla birlikte yazıldığı gibi kalır. Özet, `\Microsoft\` dışındaki görevlerin çalıştırdığı komutları
 listeler. Bkz. [Zamanlanmış Görev Dosyaları](../artifacts/scheduled-tasks.md).
+
+## `parse-file web-access-logs` { #parse-file-web-access-logs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file web-access-logs <INPUT> -o <DIR> [OPTIONS]
+
+Read the access logs of Apache httpd (including XAMPP), Nginx and Apache Tomcat in the Common and
+Combined Log Formats, with or without a virtual host and extra fields, plain or gzip-compressed: one
+request per line with its time in UTC and the logged UTC offset, in the request model of parse-file iis.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for access logs (recognized by their content)
+  -f, --file <FILE>      File path to one access log (plain text or gzip)
+      --computer <NAME>  Computer name for the Comp column
+
+Output:
+  -o, --output <DIR>        Directory to save WebAccessLogs-Requests and WebAccessLogs-SigmaAlerts in
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl
+  -C, --clobber             Replace existing result tables
+
+Sigma:
+      --sigma               Scan the requests with the bundled webserver Sigma rules that are not IIS-only
+      --sigma-rules <PATH>  Also load webserver rules from a YAML file or directory (enables the scan)
+      --rule-notices        Print source credits and license texts for the bundled rules
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file web-access-logs -d evidence/ -o web-logs --sigma
+juntei parse-file web-access-logs -f access.log.2.gz -o web-logs -t jsonl
+```
+
+Common ve Combined Log Format'taki her istek için bir kayıt yazılır (sanal ana bilgisayar ve ek alanlar
+olsun ya da olmasın, düz veya gzip ile sıkıştırılmış); kayıt `parse-file iis` komutunun istek sütunlarını
+kullanır: kaydedilen ofsetle birlikte UTC zamanı, istemci, yöntem, yol ve sorgu olarak bölünmüş istek,
+durum kodu, boyut, kullanıcı, kullanıcı aracısı ve referer. Kaçış dizilerinin kodu çözülür ve `Raw`
+satırı kaydedildiği gibi tutar. Erişim günlüğü satırı olmayan satırlar da kayıtlarını korur ve nedeni
+`Problems` alanına yazılır. Dizin girdisi günlükleri içeriklerinden tanır. `--sigma`, istekleri
+yalnızca IIS'e özgü olmayan 21 yerleşik web sunucusu kuralıyla tarar. Bkz.
+[Web Erişim Günlükleri](../artifacts/web-access-logs.md).

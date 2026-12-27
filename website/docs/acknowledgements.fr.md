@@ -80,6 +80,9 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
   le plugin activitiescache de **dissect.target** ont servi de références pour la base de données de la
   Chronologie Windows, avec Plaso et dissect.database comme lectures indépendantes ; le DFIR Artifact Museum a
   fourni ses bases de données de test publiques.
+- **dissect.database** de Fox-IT a servi de lecture indépendante des comptes Active Directory de `ntds.dit`, avec
+  le lecteur ESE d'**impacket** de Fortra comme seconde lecture de `link_table`. Les tests de dissect.database ont
+  fourni les bases de données du contrôleur de domaine du laboratoire GOAD et d'AD LDS.
 - Le **CryptnetURLCacheParser** d'AbdulRhman Alfaifi et la documentation de Microsoft sur les structures du cache
   d'URL de `wincrypt.h` ont servi de références pour CryptnetUrlCache.
 - L'article d'Andrew Rathbun sur AboutDFIR et son **PCAParser**, les recherches de **Sygnia** et les parseurs PCA
@@ -90,12 +93,19 @@ intégré à Juntei ; consultez chaque projet pour connaître sa licence.
 - Les parseurs d'historique bash, zsh et fish de **Plaso** et leurs fichiers de test ont servi de références pour les
   historiques de shell, avec le code source de bash, zsh, fish, ksh93, CPython, libedit et Node.js, qui les écrivent et
   les lisent.
+- Le parseur du Pare-feu Windows de **Plaso** et son journal de test ont servi de références pour les journaux du
+  Pare-feu Windows, avec la documentation de Microsoft sur les champs du journal ; le journal de test de Plaso figure
+  dans les tests de Juntei.
 - Le schéma du Planificateur de tâches de Microsoft a servi de référence pour les fichiers des tâches planifiées ;
   le DFIR Artifact Museum a fourni des fichiers de tâches publics de Windows 10 et de Windows Server 2022. Le format
   de fichier .JOB de
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)
   de Microsoft a servi de référence pour les fichiers `.job` du Planificateur de tâches 1.0, avec le parseur `winjob`
   de **Plaso** comme seconde référence ; le fichier de test `wintask.job` de Plaso figure dans les tests de Juntei.
+- La documentation et le code source d'**Apache httpd**, de **Nginx** et d'**Apache Tomcat** ont servi de référence
+  pour les journaux d'accès des serveurs web, avec le parseur de journaux d'accès Apache de **Plaso** comme lecture
+  indépendante ; le fichier de test `apache_access.log` de Plaso et un journal Nginx du DFIR Artifact Museum figurent
+  dans les tests de Juntei.
 - **rifiuti2** d'Abel Cheung a servi de référence pour les fichiers `$I` de la Corbeille, avec la
   documentation **dtformats** de libyal sur ce format.
 - **DLEAPP** d'Alexis Brignoni a fourni des journaux de laboratoire AnyDesk avec leurs résultats attendus, ainsi que des

@@ -1,16 +1,14 @@
 # أوامر ESE { #ese-commands }
 
-يتعامل `parse-ese` مع قواعد بيانات Extensible Storage Engine (ESE). والملف `SRUDB.dat` الخاص
-بـ SRUM قاعدة بيانات ESE؛ وتُثري خلية SOFTWARE الاختيارية أسماء الحسابات وشبكات Wi-Fi. وكذلك قواعد بيانات
-تسجيل وصول المستخدمين (User Access Logging) في Windows Server ‏(`Current.mdb` و`{GUID}.mdb` و`SystemIdentity.mdb`)، والملف
-`WebCacheV01.dat` الذي يحتفظ فيه Internet Explorer وEdge القديم بسجل التصفح والتنزيلات وملفات تعريف الارتباط
-وذاكرة التخزين المؤقت، والملف `Windows.edb`، وهو فهرس Windows Search حتى Windows 11 21H2 (أما فهرس SQLite في 22H2 والإصدارات
-الأحدث فيقرؤه [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+يقرأ `parse-ese` قواعد بيانات Extensible Storage Engine.
 
-تكون قاعدة البيانات المنسوخة من نظام قيد التشغيل عادةً غير متسقة (dirty): فأحدث تغييراتها لا تزال في سجلات
-معاملاتها فقط. ويعيد كل أمر من أوامر `parse-ese` افتراضيًا تطبيق السجلات الموجودة بجانب قاعدة بيانات غير متسقة
-في الذاكرة، دون تغيير أي ملف، ويذكر ما أعاد تطبيقه؛ أما `--no-log-replay` فيقرأ قاعدة البيانات كما هي. ويكتب
-[`ese-recover`](ese-recover.md) نسخة مستعادة. راجع [إعادة تطبيق سجلات ESE](ese-recover.md).
+- يسجّل SRUM استخدام الموارد في `SRUDB.dat`. تتيح خلية SOFTWARE الاختيارية معرفة أسماء الحسابات وشبكات Wi-Fi.
+- يحتفظ Windows Server بسجلات وصول المستخدمين في `Current.mdb` و`{GUID}.mdb` و`SystemIdentity.mdb`.
+- يحفظ Internet Explorer والإصدار القديم من Edge سجل التصفح والتنزيلات وملفات تعريف الارتباط ومدخلات ذاكرة التخزين المؤقت في `WebCacheV01.dat`.
+- استخدم Windows Search ملف `Windows.edb` حتى Windows 11 21H2. لفهارس SQLite في 22H2 والإصدارات الأحدث، استخدم [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search).
+- تخزّن وحدات التحكم بالمجال حسابات Active Directory ومجموعاته في `ntds.dit`.
+
+عند نسخ قاعدة بيانات من نظام قيد التشغيل، قد لا تظهر التغييرات الأخيرة إلا في سجلات المعاملات. يحاول كل أمر من أوامر `parse-ese` إعادة تطبيق تلك السجلات في الذاكرة افتراضيًا. إذا تعذر ذلك، يوضح Juntei السبب ويقرأ قاعدة البيانات كما جُمعت. تبقى الملفات المصدر دون تغيير. استخدم `--no-log-replay` لتخطي إعادة التطبيق أو [`ese-recover`](ese-recover.md) لكتابة نسخة مستردة. راجع [إعادة تطبيق سجلات ESE](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -21,6 +19,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -29,6 +28,46 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+سجل واحد لكل مستخدم وكمبيوتر ووحدة تحكم بالمجال وحساب خدمة مُدار وحساب ثقة ومجموعة وكيان أمان خارجي
+(foreign security principal)، بما فيها المحذوفة. ولا تُقرأ تجزئات كلمات المرور والأسرار الأخرى أبدًا. ويُبلَّغ
+عن قواعد بيانات مثيلات AD LDS دون قراءتها. راجع [حسابات Active Directory](../artifacts/ntds.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

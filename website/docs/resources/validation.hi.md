@@ -133,6 +133,32 @@ client rows) में, हर value `dissect.esedb` द्वारा उज�
 गिनती वाला पहला दिन `InsertDate` का UTC दिन था, आखिरी दिन `LastAccess` का UTC दिन, और गिनतियों का योग
 `TotalAccesses` के बराबर था।
 
+## Active Directory खाते { #active-directory-accounts }
+
+`parse-ese ntds` `ntds.dit` को उसी ESE reader और उसी transaction log replay से पढ़ता है जिनका उपयोग
+`gpo-analysis` करता है। हर principal के हर exported column (`SourceFile` और `Problems` को छोड़कर सभी) की तुलना
+एक स्वतंत्र reading से की गई: objects और उनके attributes के लिए Fox-IT का dissect.database 1.1, और
+`link_table` की rows के लिए dissect का ESE reader, जिन्हें impacket के ESE reader (0.13.1) ने भी row दर row ठीक
+वैसा ही पढ़ा। तुलना करने वाली script ने group membership metadata, deletions का replication metadata,
+LargeInteger समय और account तथा group flags खुद, Microsoft के specifications के आधार पर decode किए।
+
+| Database | Principals | तुलना की गई values | अलग |
+|---|---:|---:|---:|
+| DFIR Artifact Museum का domain controller, जैसा है वैसा (`--no-log-replay`) | 97 | 4,365 | 0 |
+| वही database, logs replay करके (dissect ने वह copy पढ़ी जो `ese-recover` ने लिखी) | 97 | 4,365 | 0 |
+| GOAD domain controller (dissect.database के tests) | 183 | 8,235 | 0 |
+| dissect.database का `fve` sample | 93 | 4,185 | 0 |
+| dissect.database का `large` sample | 41,346 | 1,860,570 | 0 |
+
+दोनों ESE readers `link_table` की हर row पर सहमत रहे (84, 137, 90 और 29,063 rows)। GOAD database में एक हटाई
+गई group membership है: उसकी value का metadata हटाए जाने का समय उसके `link_deltime` के ठीक उसी second पर
+बताता है। किसी भी sample में constrained या resource-based delegation, group managed service account, expiry date वाला
+account या deactivated membership नहीं है, इसलिए unit tests इन्हें synthetic values से जाँचते हैं। Tests यह भी
+जाँचते हैं कि किसी secret attribute (password hashes, supplemental credentials, trust और LSA secret values,
+PEK) की कोई value किसी भी output format तक नहीं पहुँचती। AD LDS database की सूचना दी जाती है पर उसे पढ़ा नहीं
+जाता, और अधूरी और क्षतिग्रस्त copies में जो पढ़ा जा सकता है वह बना रहता है। विवरण और checksums
+`test_files/ntds/README.md` में हैं।
+
 ## वेब ब्राउज़र { #web-browsers }
 
 [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) Sootmark के browser, sqlite और plist
@@ -329,6 +355,42 @@ offsets, file से लंबी strings, file से बड़े trigger coun
 Specification जिस field को trigger array का size कहती है, उसे Juntei triggers की संख्या के रूप में पढ़ता है,
 जैसे Windows उसे लिखता है और plaso उसे पढ़ता है। Compatible license वाली कोई दूसरी सार्वजनिक `.job` files नहीं
 मिलीं (DFIR Artifact Museum में केवल task XML है)।
+
+## Windows फ़ायरवॉल लॉग { #windows-firewall-logs }
+
+`parse-file firewall` logs को स्वयं पढ़ता है, हर log के `#Fields` header के अनुसार। तुलना के लिए Python में
+लिखी गई एक स्वतंत्र reading, जो Juntei के साथ कोई code साझा नहीं करती, 16 test logs के सभी 530 records के हर
+field में वही value पाती है (11,660 fields), CSV, JSON और JSONL तीनों outputs में, और हर record पर problems की
+संख्या भी वही होती है। ये logs हैं: Windows 11 version 26H2 द्वारा एक lab VM पर लिखे गए तीन logs (एक `INFO-EVENTS-LOST`
+line वाला current log, और अलग-अलग rotations से दो `pfirewall.log.old` files, जिनमें से एक में NUL padding है;
+हर address बदल दिया गया है), 17-field layout में plaso का सार्वजनिक test log, और synthetic logs, जिनमें Windows Vista से Windows 10 तक
+का layout, दूसरे field orders और time formats, दोहराए गए और गायब headers तथा क्षतिग्रस्त lines हैं। plaso का log
+वे 15 entries देता है जिनकी plaso के tests अपेक्षा करते हैं, और उनमें से एक के लिए वे सभी दस values भी जिन्हें
+tests जाँचते हैं: time, दोनों addresses और ports, size, TCP flags, और sequence, acknowledgment और window numbers।
+Juntei के tests Windows 11 logs के हर record की तुलना उसकी line के fields से भी करते हैं।
+
+## वेब सर्वर एक्सेस लॉग { #web-server-access-logs }
+
+`parse-file web-access-logs` Apache httpd के mod_log_config, Nginx के log module और Tomcat के AccessLogValve
+के documented formats का पालन करते हुए logs को स्वयं पढ़ता है। Test logs ये हैं: plaso का Apache test log,
+DFIR Artifact Museum का एक Nginx log, वे logs जिन्हें Apache httpd 2.4.71, Nginx 1.30.6 और Apache Tomcat
+10.1.63 ने tests के लिए लिखा (common और combined formats, Apache के `vhost_common`, Debian के `vhost_combined`,
+Nginx के `main` और extra fields वाले formats में दस logs), एक जैसी 29 requests के साथ, जिनमें attacks और हर
+server द्वारा लिखे जाने वाले escapes शामिल हैं, और दुर्लभ variants, क्षतिग्रस्त lines, rotated और gzip copies और access log
+न होने वाली files वाली synthetic files।
+
+तुलना के लिए Python में लिखी गई एक स्वतंत्र reading हर line का मिलान documented formats से बनाए गए regular
+expressions से करती है, और escapes को हर server के नियमों से decode करती है, जो उसके source code से लिए गए
+हैं। 23 access logs की 391 lines पर वह वही 11 lines पाती है जो access log lines नहीं हैं, और बाकी 380 lines
+में से हर एक में वही 18 values (6,840 values), और CSV output में वही values होती हैं जो JSONL में (9,384
+cells)। plaso का Apache test log वे 14 entries और values देता है जिनकी plaso के tests अपेक्षा करते हैं; Juntei
+line 8 भी रखता है, जिसे plaso एक warning के साथ छोड़ देता है, और उस `\"` को decode करता है जिसे plaso
+वैसा ही रखता है।
+
+Sigma scan के लिए हर file की requests को उन्हीं fields वाले एक IIS W3C log में लिखा गया और
+`parse-file iis --sigma` से scan किया गया। दोनों पर लागू होने वाले 20 bundled detection नियमों ने उन्हीं 362
+requests पर वही 148 alerts दिए। Test files की 3,000 copies पर, जिनमें random bytes बदले, जोड़े या काटे गए,
+Juntei ने हर file को बिना रुके पढ़ा।
 
 ## Registry से प्राप्त आर्टिफ़ैक्ट { #registry-derived-artifacts }
 

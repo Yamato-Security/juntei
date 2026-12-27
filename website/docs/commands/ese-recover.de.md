@@ -51,7 +51,7 @@ Ohne den Hive sucht Juntei auch im Ordner `Windows\Logs` neben `Windows\NTDS`, i
 
 ## In den Parsern { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` und `parse-ese windows-search` spielen die Protokolle
+`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` und `parse-ese windows-search` spielen die Protokolle
 standardmäßig ein, wenn eine Datenbank „dirty“ ist und ihre Protokolle und ihr Checkpoint daneben liegen. Die
 Konsole zeigt, was eingespielt wurde:
 

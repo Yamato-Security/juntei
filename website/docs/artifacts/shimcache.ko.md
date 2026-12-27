@@ -40,7 +40,6 @@ ControlSet00N\Control\Session Manager\AppCompatCache\AppCompatCache
 - `FromSlack` 엔트리는 활성 캐시 밖에서 복구된 것이므로 추가적인 주의가 필요합니다.
 - 사용 가능한 로그가 없는 더티(dirty) `SYSTEM`에서는 현재 레코드가 누락될 수 있습니다. 복구 요약을
   확인하십시오.
-- 발견 사항은 의심스러운 이름/경로 패턴을 나타낼 뿐 맬웨어 판정이 아닙니다.
 
 ## Juntei로 파싱하기 { #parse-with-juntei }
 
@@ -86,13 +85,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | 이 엔트리의 제어 집합이 `SYSTEM\Select\Current`와 같은지 여부입니다. 확실히 알 수 없으면 비어 있습니다. |
 | `SelectCurrent`, `SelectDefault`, `SelectLastKnownGood`, `SelectFailed` | 컨텍스트 및 복구 분석을 위한 원시 `SYSTEM\Select` 제어 집합 번호입니다. |
 
-JSON/JSONL은 추가로 엔트리 데이터, 태그, 패키지 앱 하위 레코드, 구조화된 발견 사항, 캐시 문제 및 복구 세부
+JSON/JSONL은 추가로 엔트리 데이터, 태그, 패키지 앱 하위 레코드, 캐시 문제 및 복구 세부
 정보를 보존합니다.
 
 ## 조사 전략 { #investigation-strategy }
 
 1. 현재 제어 집합을 우선하되, 다른 제어 집합과 슬랙도 과거 증거로 보존하십시오.
-2. 경로와 발견 사항을 검색하십시오. `LastModifiedTimeUTC`를 실행 시간으로 사용하지 마십시오.
+2. 경로를 검색하세요. `LastModifiedTimeUTC`를 실행 시각으로 사용하지 마세요.
 3. `Executed == Yes`인 경우 Prefetch, SRUM, 이벤트 로그 또는 기타 런타임 흔적으로 뒷받침하십시오.
 4. 경로를 `$MFT`/USN과 매칭하여 생성, 삭제 및 메타데이터 이력을 확인하십시오.
 5. 트랜잭션 로그가 재생되었는지, 그리고 라이브 캐시가 플러시되지 않았을 가능성이 있는지 보고하십시오.

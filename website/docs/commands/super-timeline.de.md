@@ -129,6 +129,7 @@ Ein Zeitstempel beschreibt ein gespeichertes Objekt und beweist allein weder Aus
 | Benutzerzugriffsprotokollierung (UAL) | Metadaten des ersten/letzten Zugriffs, Einfügung/Erstellung in der Datenbank, erstmals/zuletzt gesehen und die gespeicherte Startzeit des Betriebssystems. Rolle, Konto, Quelladresse und Tageszähler bleiben Kontext. Tagesdaten und Tageszählungen werden nicht zu erfundenen Anmeldungen um Mitternacht; Identitäts- und DNS-Zeilen ohne Zeitangabe bleiben in den ursprünglichen geparsten Ergebnissen. |
 | Gruppenrichtlinienanalyse | Erstellung und Änderung von GPOs und WMI-Filtern sowie die letzte Änderung jedes GPO-, Verknüpfungs- und WMI-Filter-Attributs aus den Replikationsmetadaten (mit Version und Domänencontroller). Bearbeitungen von Elementen der Gruppenrichtlinieneinstellungen und die Gruppenrichtlinienverarbeitung sind Ereignisse der Gruppenrichtliniendateien und der Gruppenrichtlinien in der Registrierung. Ein Änderungszeitpunkt sagt nicht aus, wer die Änderung vorgenommen hat; die Zeitstempel der SYSVOL-Dateien bleiben der `$MFT` überlassen. |
 | [Gruppenrichtlinien](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | Die Zeitleiste unterscheidet die Bearbeitung einer Einstellung in UTC, den letzten Schreibzugriff auf den Schlüssel sowie Beginn und Ende der Verarbeitung. Die Aktualisierungszeit ohne gesicherten UTC-Versatz und Skriptzuweisungen ohne Zeitangabe entfallen. |
+| [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | Erstellung und Löschung von Objekten, Kennwortänderungen, Kontoablauf und Änderungen der Gruppenmitgliedschaft. Die replizierte letzte Anmeldung kann gegenüber dem lokalen Eintrag veraltet sein. |
 | Amcache | Inventarschlüssel-Schreibzeiten, übergeordneter Volume-Schlüssel, Installationsdaten und PE-Linkmetadaten. Inventareintrag oder LinkDate allein beweist keine Ausführung. |
 | ShimCache | Gespeicherte Dateiänderung, Cache-Aktualisierung und Schlüssel-Schreibzeit sind nicht automatisch Ausführungszeiten. |
 | SRUM | Anbieterzeit/-intervall, Verbindungsbeginn, explizite Beginn-/Endfelder und Anwendungskennungen. Bytes, Dauer und Zähler sind keine Datumswerte. |
@@ -150,7 +151,9 @@ Ein Zeitstempel beschreibt ein gespeichertes Objekt und beweist allein weder Aus
 | Systeminformationen, installierte Programme, AppCompat, Anwendungsverlauf | Explizite Installations-, Herunterfahr-, Inventar-/Aktivitäts- und Schlüsselmetadaten. Native Systeminformations-Arrays behalten verschachtelte Profil-/Versionszeiten. |
 | Überwachungsrichtlinien, Sicherheitseinstellungen, MuiCache, allgemeine Registrierung | Schlüssel-Schreibzeiten, sofern vorhanden; Werte/Zähler ohne Zeit bleiben in der nativen Eingabe verfügbar. |
 | Persistence Hunter | Schlüssel-Schreib- und korrelierte Änderungszeiten. Ein Fund beweist allein weder zeitlich bestimmte Installation noch Kompromittierung. |
+| Windows-Firewall-Protokolle | Die Zeit jeder Zeile, beschriftet mit dem, was die Firewall getan hat (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) oder, bei einer `INFO-EVENTS-LOST`-Zeile, mit `Windows Firewall could not log every event`; Protokoll, Adressen und Ports bilden den Pfad. Die Zeiten sind lokal ohne Offset und erfordern daher `--assume-offset`. Eine zugelassene Verbindung zeigt nicht, dass die Sitzung zustande kam. |
 | IIS | Protokollierte Zeit jeder Anfrage, die eine Sigma-Regel ausgelöst hat; der Regeltitel ist der Zeitstempeltyp. Mit `--include-iis-requests` kommen alle Zeilen aus `IIS-Requests` zu den Alarmen hinzu. Ein Treffer kann eine Sondierung oder ein erfolgloser Versuch sein; prüfen Sie den HTTP-Status. |
+| Zugriffsprotokolle von Apache, Nginx und Tomcat | Dasselbe für `WebAccessLogs-SigmaAlerts`: jeder Treffer zu seiner Anfragezeit, aus dem protokollierten Offset in UTC umgerechnet. Mit `--include-web-requests` kommen alle Zeilen aus `WebAccessLogs-Requests` hinzu; Zeilen, die keine Zugriffsprotokollzeilen sind, haben keine Zeit und werden ausgelassen. |
 | Hayabusa | Ereignis-/Alarmzeit mit Regel, Schweregrad, Kanal, Ereignis-ID und Kontext. Verschiedene Regeln und Korrelationszeilen bleiben getrennt. |
 
 Der Standardexport enthält jede Zeitstempelprojektion, auch wiederholte Metadaten; nur die FN-Zeiten eines 8.3-Kurznamens, die die seines Langnamens wiederholen, werden wie oben beschrieben einmal geschrieben. Er sortiert nicht global und führt keine Duplikate zusammen. Mit `--sort` werden doppelte Projektionen zusammengeführt; die Ausgabe kann dadurch weniger Zeilen haben als ein unsortierter Export derselben Eingaben. Gleiche Zeiten mit unterschiedlicher Bedeutung oder Herkunft bleiben in beiden Modi erhalten. Die Duplikatidentität berücksichtigt Rechner, Quelle, Artefakt, Datensatz, Zeitbedeutung und Wiederherstellungszustand. Zusammengeführte Zeilen enthalten `DuplicateCount` und begrenzte Alternativpfade/-felder. Ähnlichkeit allein führt nie zum Zusammenführen verschiedener Quellen. Bei unbekannter Rohquelle verhindert die Eingabedatensatzkennung das Vermischen verschiedener Erfassungen.
@@ -172,11 +175,14 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 Reine Datumswerte benötigen diese Option ebenfalls; ihr Mitternachtsanker ist eine Annahme mit **Tagesgenauigkeit**, kein beobachtetes Ereignis. Zeitzonennamen und Sommerzeitregeln sind unzulässig. Fehlende, Null-, ungültige oder außerhalb des Bereichs liegende Werte erzeugen keine künstlichen Epochenereignisse; gültige explizite 1970-Daten bleiben erhalten.
 
-Standardmäßig sind drei optionale Kategorien ausgeschlossen:
+Standardmäßig sind vier optionale Kategorien ausgeschlossen:
 
 - `--include-collection-times`: LNK-/Jump-List-Quelldateimetadaten des Erfassungs-/Analysesystems. Mit `collection_filesystem` markiert und von Endpunktaktivität getrennt.
 - `--include-interpreted-times`: allgemeine Registrierungs-QWORD-Werte, vom Leser als FILETIME interpretiert. Markierung `interpreted_value`, da viele tatsächlich Zähler sind.
 - `--include-iis-requests`: alle IIS-Anfragen, einschließlich der Anfragen mit Sigma-Treffer, markiert als `IIS HTTP request`. Ein stark genutzter Webserver kann Millionen davon protokollieren.
+- `--include-web-requests`: alle Apache-, Nginx- und Tomcat-Anfragen, einschließlich der Anfragen mit Sigma-Treffer,
+  markiert als `Apache HTTP request`, `Nginx HTTP request` oder `Tomcat HTTP request`
+  (`Web server HTTP request`, wenn der Server nicht bekannt ist).
 
 ## Ausgegebene und übersprungene Datensätze { #output-and-skipped-records }
 

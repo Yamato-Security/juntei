@@ -39,7 +39,6 @@ ControlSet00N\Control\Session Manager\AppCompatCache\AppCompatCache
 - 順序很有用，但並非普遍適用的精確時間軸；跨控制集／slack 會出現重複項目。
 - `FromSlack` 項目是從作用中快取之外復原的，需要更加謹慎。
 - 沒有可用交易記錄的不一致（dirty）`SYSTEM` 可能遺漏目前的記錄。請閱讀復原摘要。
-- 發現項目表示可疑的命名／路徑模式，而非惡意軟體判定。
 
 ## 使用 Juntei 剖析 { #parse-with-juntei }
 
@@ -85,13 +84,13 @@ juntei parse-registry shimcache -d evidence/ -t jsonl \
 | `IsCurrent` | 此項目的控制集是否等於 `SYSTEM\Select\Current`；若無法確實得知則為空。 |
 | `SelectCurrent`、`SelectDefault`、`SelectLastKnownGood`、`SelectFailed` | 原始的 `SYSTEM\Select` 控制集編號，用於脈絡與復原分析。 |
 
-JSON／JSONL 另外會保留項目資料、標籤、封裝應用程式的子記錄、結構化的發現項目、
+JSON／JSONL 另外會保留項目資料、標籤、封裝應用程式的子記錄、
 快取問題與復原細節。
 
 ## 調查策略 { #investigation-strategy }
 
 1. 優先採用目前的控制集，但保留其他控制集與 slack 作為歷史證據。
-2. 搜尋路徑與發現項目；請勿將 `LastModifiedTimeUTC` 當作執行時間。
+2. 搜尋檔案路徑。請勿將 `LastModifiedTimeUTC` 當作執行時間。
 3. 當 `Executed == Yes` 時，以 Prefetch、SRUM、事件記錄或其他執行期痕跡加以佐證。
 4. 將路徑與 `$MFT`／USN 比對，以判斷建立、刪除與中繼資料的歷程。
 5. 回報是否已重播交易記錄，以及即時快取是否可能尚未寫出。

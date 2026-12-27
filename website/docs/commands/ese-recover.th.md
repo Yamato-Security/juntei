@@ -51,7 +51,7 @@ domain controller เก็บฐานข้อมูล Active Directory ไ�
 
 ## ในพาร์เซอร์ { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` และ `parse-ese windows-search` จะเล่นซ้ำบันทึก
+`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` และ `parse-ese windows-search` จะเล่นซ้ำบันทึก
 เป็นค่าเริ่มต้นเมื่อฐานข้อมูลอยู่ในสถานะ dirty และมีบันทึกกับเช็กพอยต์อยู่ข้างฐานข้อมูล คอนโซลจะแสดงสิ่งที่ถูกเล่นซ้ำ:
 
 ```text

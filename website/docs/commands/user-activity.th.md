@@ -1,16 +1,14 @@
 # คำสั่ง ESE { #ese-commands }
 
-`parse-ese` จัดการฐานข้อมูล Extensible Storage Engine โดย `SRUDB.dat` ของ SRUM เป็นฐานข้อมูล ESE
-และไฮฟ์ SOFTWARE (ไม่บังคับ) ช่วยเติมชื่อบัญชีและชื่อ Wi-Fi ให้สมบูรณ์ขึ้น ฐานข้อมูลการบันทึกการเข้าถึงของผู้ใช้
-(User Access Logging) ของ Windows Server (`Current.mdb`, `{GUID}.mdb` และ `SystemIdentity.mdb`) ก็เป็นฐานข้อมูล ESE เช่นกัน
-เช่นเดียวกับ `WebCacheV01.dat` ซึ่ง Internet Explorer และ Edge รุ่นเก่าใช้เก็บประวัติ การดาวน์โหลด คุกกี้ และแคช
-และ `Windows.edb` ซึ่งเป็นดัชนี Windows Search จนถึง Windows 11 21H2 (ดัชนี SQLite ของ 22H2 ขึ้นไปอ่านด้วย
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search))
+`parse-ese` อ่านฐานข้อมูล Extensible Storage Engine
 
-ฐานข้อมูลที่คัดลอกจากระบบที่กำลังทำงานมักอยู่ในสถานะ dirty โดยการเปลี่ยนแปลงล่าสุดยังคงมีอยู่เฉพาะในบันทึกธุรกรรม
-ทุกคำสั่ง `parse-ese` จะเล่นซ้ำบันทึกที่อยู่ข้างฐานข้อมูลที่อยู่ในสถานะ dirty ในหน่วยความจำเป็นค่าเริ่มต้น
-โดยไม่เปลี่ยนแปลงไฟล์ใด ๆ และแจ้งว่าได้เล่นซ้ำอะไรบ้าง ส่วน `--no-log-replay` จะอ่านฐานข้อมูลตามสภาพที่เป็นอยู่
-[`ese-recover`](ese-recover.md) จะเขียนสำเนาที่กู้คืนแล้ว ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)
+- SRUM บันทึกการใช้ทรัพยากรใน `SRUDB.dat` หากระบุไฮฟ์ SOFTWARE ด้วย จะสามารถระบุชื่อบัญชีและชื่อเครือข่าย Wi-Fi ได้
+- Windows Server เก็บบันทึกการเข้าถึงของผู้ใช้ไว้ใน `Current.mdb`, `{GUID}.mdb` และ `SystemIdentity.mdb`
+- Internet Explorer และ Edge รุ่นเก่าเก็บประวัติการเข้าชม การดาวน์โหลด คุกกี้ และรายการแคชไว้ใน `WebCacheV01.dat`
+- Windows Search ใช้ `Windows.edb` จนถึง Windows 11 21H2 สำหรับดัชนี SQLite ในเวอร์ชัน 22H2 และรุ่นใหม่กว่า ให้ใช้ [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)
+- ตัวควบคุมโดเมนเก็บบัญชีและกลุ่มของ Active Directory ใน `ntds.dit`
+
+เมื่อคัดลอกฐานข้อมูลจากระบบที่กำลังทำงาน การเปลี่ยนแปลงล่าสุดอาจยังอยู่ในบันทึกธุรกรรมเท่านั้น โดยค่าเริ่มต้นคำสั่ง `parse-ese` แต่ละคำสั่งจะพยายามเล่นบันทึกซ้ำในหน่วยความจำ หากทำไม่ได้ Juntei จะแจ้งเหตุผลและอ่านฐานข้อมูลตามสภาพที่เก็บมา ไฟล์ต้นทางจะไม่เปลี่ยนแปลง ใช้ `--no-log-replay` เพื่อข้ามการเล่นซ้ำ หรือใช้ [`ese-recover`](ese-recover.md) เพื่อบันทึกสำเนาที่กู้คืนแล้ว ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -21,6 +19,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -29,6 +28,46 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+หนึ่งเรคคอร์ดต่อผู้ใช้ คอมพิวเตอร์ domain controller บัญชีบริการที่มีการจัดการ บัญชีความเชื่อถือ กลุ่ม
+และ foreign security principal แต่ละรายการ รวมถึงที่ถูกลบแล้ว Juntei ไม่อ่านแฮชรหัสผ่านและความลับอื่น ๆ เลย
+ฐานข้อมูลของอินสแตนซ์ AD LDS จะถูกรายงานไว้แต่ไม่ถูกอ่าน ดู [บัญชี Active Directory](../artifacts/ntds.md)
 
 ## `parse-ese srum` { #parse-ese-srum }
 

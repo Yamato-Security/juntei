@@ -7,8 +7,8 @@ logs first and to the database file later. A database copied while Windows had i
 therefore usually *dirty*: its header says Dirty Shutdown, and the newest changes of committed
 transactions are still only in the logs.
 
-Juntei reads those logs and replays them in memory, as Windows' own soft recovery (`esentutl /r`)
-does, without changing the database or the logs.
+Juntei tries to replay those logs in memory, following the same approach as Windows soft
+recovery (`esentutl /r`). It leaves the original database and logs unchanged.
 
 ## Files of a log stream
 
@@ -51,9 +51,9 @@ Without the hive, Juntei also looks in the `Windows\Logs` folder next to `Window
 
 ## In the parsers
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` and `parse-ese windows-search` replay the
-logs by default when a database is dirty and its logs and checkpoint are beside it. The console
-says what was replayed:
+`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`,
+`parse-ese webcache` and `parse-ese windows-search` attempt replay by default for dirty
+databases. The console reports what was replayed or why the database was read as collected.
 
 ```text
 SRUDB.dat: recovered the dirty database in memory with its transaction logs (SRU.chk and 12 log files): generations 0x7 to 0xC (2026-12-17 06:55:05.642 UTC to 2026-12-17 06:55:05.811 UTC), 3356 log records, 237 page changes redone (1415 already in the file), 61 transactions committed, 0 left open and rolled back.

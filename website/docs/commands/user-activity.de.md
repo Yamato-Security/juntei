@@ -1,17 +1,14 @@
 # ESE-Befehle { #ese-commands }
 
-`parse-ese` verarbeitet Datenbanken der Extensible Storage Engine. `SRUDB.dat` von SRUM ist eine ESE-Datenbank;
-der optionale SOFTWARE-Hive ergänzt Konto- und WLAN-Namen. Auch die Datenbanken der Benutzerzugriffsprotokollierung
-von Windows Server (`Current.mdb`, `{GUID}.mdb` und `SystemIdentity.mdb`) sind ESE-Datenbanken, ebenso `WebCacheV01.dat`,
-in der Internet Explorer und der alte Edge ihren Verlauf, ihre Downloads, Cookies und ihren Cache speichern, und
-`Windows.edb`, der Windows-Search-Index bis Windows 11 21H2 (den SQLite-Index von 22H2 und neuer liest
-[`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
+`parse-ese` liest Datenbanken der Extensible Storage Engine.
 
-Eine von einem laufenden System kopierte Datenbank ist meist „dirty“: Ihre neuesten Änderungen stehen noch nur in
-ihren Transaktionsprotokollen. Jeder `parse-ese`-Befehl spielt die Protokolle neben einer „dirty“ Datenbank
-standardmäßig im Arbeitsspeicher ein, ohne eine Datei zu verändern, und gibt an, was er eingespielt hat;
-`--no-log-replay` liest die Datenbank so, wie sie ist. [`ese-recover`](ese-recover.md) schreibt eine
-wiederhergestellte Kopie. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
+- SRUM zeichnet die Ressourcennutzung in `SRUDB.dat` auf. Der optionale SOFTWARE-Hive liefert Konto- und WLAN-Namen.
+- Windows Server speichert die Benutzerzugriffsprotokolle in `Current.mdb`, `{GUID}.mdb` und `SystemIdentity.mdb`.
+- Internet Explorer und der alte Edge speichern Verlauf, Downloads, Cookies und Cache-Einträge in `WebCacheV01.dat`.
+- Windows Search verwendete bis Windows 11 21H2 die Datei `Windows.edb`. Für die SQLite-Indizes ab 22H2 verwenden Sie [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search).
+- Domänencontroller speichern Active Directory-Konten und -Gruppen in `ntds.dit`.
+
+Bei einer im laufenden Betrieb kopierten Datenbank können die letzten Änderungen noch ausschließlich in den Transaktionsprotokollen stehen. Standardmäßig versucht jeder `parse-ese`-Befehl, diese Protokolle im Arbeitsspeicher wiederzugeben. Ist das nicht möglich, nennt Juntei den Grund und liest die Datenbank im erfassten Zustand. Die Quelldateien bleiben unverändert. Mit `--no-log-replay` überspringen Sie die Wiedergabe, mit [`ese-recover`](ese-recover.md) schreiben Sie eine wiederhergestellte Kopie. Siehe [ESE-Log-Wiedergabe](ese-recover.md).
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -22,6 +19,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -30,6 +28,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+Ein Datensatz pro Benutzer, Computer, Domänencontroller, verwaltetem Dienstkonto, Vertrauensstellungskonto, Gruppe
+und fremdem Sicherheitsprinzipal, auch für gelöschte. Kennwort-Hashes und andere Geheimnisse werden nie gelesen.
+Datenbanken von AD-LDS-Instanzen werden gemeldet, aber nicht gelesen. Siehe
+[Active-Directory-Konten](../artifacts/ntds.md).
 
 ## `parse-ese srum` { #parse-ese-srum }
 

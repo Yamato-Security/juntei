@@ -42,8 +42,7 @@ C:\Users\<user>\NTUSER.DAT
   일부 설치 프로그램은 이 값을 기록하지 않고, 일부는 다른 형식으로 기록합니다(`InstallDateRaw`에 기록된
   그대로 보존됨). 업데이트는 날짜를 바꾸지 않고 엔트리를 다시 쓰거나, 프로그램이 거의 바뀌지 않았는데
   날짜만 바꿀 수 있습니다. `InstallDate`와 `KeyLastWrittenUTC`를 비교하십시오.
-- **제거된 소프트웨어.** 깨끗하게 제거된 프로그램은 키가 사라집니다. 삭제된 `Uninstall` 키는 `parse-registry read
-  --recover-deleted`를 사용하고, 남아 있는 흔적은 Amcache, Prefetch 및 `$MFT`를 사용하십시오.
+- **제거된 소프트웨어.** 깨끗하게 제거된 프로그램은 키가 사라집니다. 삭제된 `Uninstall` 키는 `parse-registry read --recover-deleted`를 사용하고, 남아 있는 흔적은 Amcache, Prefetch 및 `$MFT`를 사용하십시오.
 - **사용자별 등록.** `NTUSER.DAT` 엔트리는 프로필에 등록된 소프트웨어를 식별합니다. 이 범위만으로는 누가
   설치 프로그램을 실행했는지, 관리자 권한이 사용되었는지는 확정되지 않습니다.
 - **숨겨진 엔트리.** `SystemComponent`는 엔트리를 *프로그램 및 기능*에서 숨깁니다. `DisplayName`이 없는

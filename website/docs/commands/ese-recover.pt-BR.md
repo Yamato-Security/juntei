@@ -51,7 +51,7 @@ Sem o hive, o Juntei também procura na pasta `Windows\Logs` ao lado de `Windows
 
 ## Nos parsers { #in-the-parsers }
 
-`parse-ese srum`, `parse-ese ual`, `parse-ese webcache` e `parse-ese windows-search` reproduzem os logs por padrão
+`parse-ese ntds`, `parse-ese srum`, `parse-ese ual`, `parse-ese webcache` e `parse-ese windows-search` reproduzem os logs por padrão
 quando um banco de dados está sujo e seus logs e seu checkpoint estão ao lado dele. O console informa o que foi
 reproduzido:
 

@@ -157,6 +157,7 @@ CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체
 | 사용자 액세스 로깅(UAL) | 최초/마지막 액세스 메타데이터, 데이터베이스 삽입/생성, 최초/마지막 확인 시간, 저장된 운영 체제 부팅 시간입니다. 역할, 계정, 소스 주소, 일별 카운터는 컨텍스트로 유지됩니다. 일별 날짜/횟수를 자정에 일어난 로그온으로 지어내지 않습니다. 시간 정보가 없는 ID 및 DNS 행은 원래 파싱 결과에 남습니다. |
 | 그룹 정책 분석 | GPO 및 WMI 필터의 생성과 변경, 그리고 복제 메타데이터에서 가져온 각 GPO·링크·WMI 필터 특성의 마지막 변경(그 버전 및 도메인 컨트롤러 포함)입니다. 기본 설정 편집과 그룹 정책 처리는 그룹 정책 파일 및 레지스트리의 그룹 정책 상태에서 나오는 이벤트입니다. 변경 시간은 누가 변경했는지 알려 주지 않습니다. SYSVOL 파일의 시간은 `$MFT`에 맡깁니다. |
 | [그룹 정책](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | 타임라인은 기본 설정 편집 시각(UTC), 키의 마지막 쓰기 시각, 처리 시작 및 종료 시각을 구분합니다. 새로 고침 시각 문자열은 시차가 불분명하여 시각이 없는 스크립트 등록 정보와 함께 타임라인에서 제외됩니다. |
+| [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | 개체 생성과 삭제, 암호 변경, 계정 만료 및 그룹 구성원 변경 시각. 복제된 마지막 로그온 시각은 로컬 기록보다 오래되었을 수 있습니다. |
 | Amcache | 인벤토리 키의 마지막 쓰기 시간, 상위 볼륨 키 컨텍스트, 기록된 설치 날짜, PE 링크 메타데이터입니다. 인벤토리에 있다는 사실이나 LinkDate만으로는 실행이 증명되지 않습니다. |
 | ShimCache | 저장된 파일 수정 시간, 캐시 업데이트 메타데이터, 캐시 키의 마지막 쓰기 시간입니다. 이 중 어느 것도 그 자체로 실행 시각은 아닙니다. |
 | SRUM | 공급자 타임스탬프/버킷, 연결 시작, 명시적인 시작/종료 구간 필드, 애플리케이션 식별자 메타데이터입니다. 바이트 수, 지속 시간 등의 카운터는 날짜가 아닙니다. |
@@ -178,7 +179,9 @@ CSV에서 `Details`는 따옴표로 묶인 JSON 셀이고, JSONL에서는 개체
 | 시스템 정보, 설치된 프로그램, AppCompat, 애플리케이션 기록 | 명시적인 설치, 종료, 인벤토리/활동 필드와 키 메타데이터 필드입니다. 네이티브 시스템 정보 출력의 프로필/버전 배열은 중첩된 시간을 유지합니다. |
 | 감사 정책, 보안 설정, MuiCache, 일반 레지스트리 | 제공된 경우 키의 마지막 쓰기 시간입니다. 시간 정보가 없는 값/카운터는 네이티브 입력에서 계속 확인할 수 있습니다. |
 | Persistence Hunter | 근거가 되는 키의 마지막 쓰기 시간과 상관된 변경 시간입니다. 탐지 결과 자체는 타임스탬프가 있는 설치 기록도, 침해 판정도 아닙니다. |
+| Windows 방화벽 로그 | 각 줄의 시간입니다. 방화벽이 한 일(`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) 또는 `INFO-EVENTS-LOST` 줄의 경우 `Windows Firewall could not log every event`를 레이블로 붙이고, 프로토콜, 주소, 포트를 경로로 사용합니다. 시간은 오프셋 없는 로컬 시간이므로 `--assume-offset`이 필요합니다. 허용된 연결이 세션의 성공을 보여 주지는 않습니다. |
 | IIS | Sigma 규칙과 일치한 각 요청의 기록 시간이며, 규칙 제목이 타임스탬프 유형이 됩니다. `--include-iis-requests`를 지정하면 경보와 함께 `IIS-Requests`의 모든 행이 추가됩니다. 탐색이나 실패한 시도도 일치할 수 있으므로 HTTP 상태를 확인하십시오. |
+| Apache, Nginx 및 Tomcat 액세스 로그 | `WebAccessLogs-SigmaAlerts`도 같습니다. 일치한 각 요청을 요청 시간에 추가하며, 이 시간은 기록된 오프셋을 사용해 UTC로 변환됩니다. `--include-web-requests`를 지정하면 `WebAccessLogs-Requests`의 모든 행이 추가됩니다. 액세스 로그 행이 아닌 행은 시간이 없으므로 제외됩니다. |
 | Hayabusa | 규칙, 수준, 채널, 이벤트 ID, 가능한 세부 컨텍스트를 포함한 이벤트/경보 타임스탬프입니다. 여러 규칙과 서로 다른 상관 규칙 행은 각각 별도로 유지됩니다. |
 
 기본 내보내기는 반복되는 메타데이터를 포함하여 모든 타임스탬프 투영을 유지합니다. 단, 위에서 설명한 대로 긴 이름의
@@ -216,13 +219,16 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 값, 0, 유효하지 않은 값, 범위를 벗어난 값으로 에포크 시각의 합성 이벤트를 만들지 않습니다. 명시적으로 기록된
 유효한 1970년 날짜는 유지됩니다.
 
-다음 세 가지 선택적 범주는 기본적으로 제외됩니다.
+다음 네 가지 선택적 범주는 기본적으로 제외됩니다.
 
 - `--include-collection-times`: 수집/분석용 파일 시스템에 있는 LNK/Jump List 소스 파일의 메타데이터입니다. 이
   이벤트에는 `collection_filesystem` 레이블이 붙어 엔드포인트 활동과 구분됩니다.
 - `--include-interpreted-times`: 레지스트리 리더가 FILETIME으로 해석해 표시한 일반 레지스트리 QWORD 값입니다.
   이러한 값 중 상당수는 실제로는 카운터이므로 `interpreted_value` 레이블이 붙습니다.
 - `--include-iis-requests`: 경보를 생성한 요청을 포함하여 모든 IIS 요청을 추가합니다. `IIS HTTP request` 레이블이 붙습니다. 요청이 많은 웹 서버에서는 수백만 건이 될 수 있습니다.
+- `--include-web-requests`: 경보를 생성한 요청을 포함하여 모든 Apache, Nginx 및 Tomcat 요청을 추가합니다.
+  `Apache HTTP request`, `Nginx HTTP request` 또는 `Tomcat HTTP request` 레이블이 붙으며, 서버를 알 수 없으면
+  `Web server HTTP request` 레이블이 붙습니다.
 
 ## 출력 및 건너뛴 레코드 { #output-and-skipped-records }
 

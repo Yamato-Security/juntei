@@ -133,8 +133,7 @@ kullanıcı için on binlerce dosya anlamına gelebilir. Disk imajlarından önb
 1. Kolajları açın ve metin arayın: bilgisayar ve kullanıcı adları, dosya yolları, komutlar, konsol pencereleri,
    tarayıcı adres çubukları ve iletişim kutuları.
 2. `--extract` ile kaydedilmiş bir karo klasöründen RdpCacheStitcher ile ekranları yeniden oluşturun.
-3. Kullanıcının bağlandığı bilgisayarları istemcinin kayıt defterinden (`parse-registry
-   remote-access`), `.rdp` dosyalarından ve `mstsc.exe` uygulamasının Jump Lists verilerinden bulun. Bu
+3. Kullanıcının bağlandığı bilgisayarları istemcinin kayıt defterinden (`parse-registry remote-access`), `.rdp` dosyalarından ve `mstsc.exe` uygulamasının Jump Lists verilerinden bulun. Bu
    bilgisayarlarda eşleşen RDP oturum açma olaylarını ve Kullanıcı Erişim Günlüğü (UAL) kayıtlarını arayın.
 4. Karoların ne zaman yazıldığını daraltmak için önbellek dosyalarının ve bunların birim gölge kopyalarındaki
    kopyalarının `$MFT` zamanlarını kullanın.

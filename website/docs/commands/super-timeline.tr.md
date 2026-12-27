@@ -129,6 +129,7 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | Kullanıcı Erişim Günlüğü (UAL) | İlk/son erişim metaverileri, veritabanına ekleme/oluşturma, ilk/son görülme ve kayıtlı işletim sistemi önyükleme zamanı. Rol, hesap, kaynak adresi ve günlük sayaçlar bağlam olarak kalır. Günlük tarihler ve sayılar uydurma gece yarısı oturum açma olaylarına dönüştürülmez; zamansız kimlik ve DNS satırları özgün ayrıştırılmış sonuçlarda kalır. |
 | Grup İlkesi analizi | GPO ve WMI filtresi oluşturma ve değiştirme ile çoğaltma meta verilerinden her GPO, bağlantı ve WMI filtresi özniteliğinin son değişikliği (sürümü ve etki alanı denetleyicisiyle). Tercih düzenlemeleri ve Grup İlkesi işlemesi, Grup İlkesi dosyalarının ve kayıt defteri durumunun olaylarıdır. Bir değişiklik zamanı, değişikliği kimin yaptığını söylemez; SYSVOL dosya zamanları `$MFT` kayıtlarına bırakılır. |
 | [Grup İlkesi](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | Zaman çizelgesi tercihin düzenlendiği UTC saatini, anahtara son yazma zamanını ve işlemenin başlangıç ve bitişini ayırır. Saat farkı bilinmeyen yenileme metni ve zaman damgasız betik kayıtları çizelgeye alınmaz. |
+| [Active Directory (NTDS)](../artifacts/ntds.md#timeline-behavior) | Nesne oluşturma ve silme, parola değişiklikleri, hesap süresinin dolması ve grup üyeliği değişiklikleri. Çoğaltılan son oturum açma zamanı yerel kayıttan daha eski olabilir. |
 | Amcache | Envanter anahtarı yazımı, üst birim bağlamı, kurulum ve PE bağlama metaverileri. Envanter veya LinkDate tek başına yürütme kanıtı değildir. |
 | ShimCache | Dosya değişikliği, önbellek güncellemesi ve anahtar son yazımı otomatik olarak yürütme zamanı değildir. |
 | SRUM | Sağlayıcı zamanı/aralığı, bağlantı başlangıcı, açık başlangıç/bitiş ve uygulama kimlikleri. Bayt, süre ve sayaçlar tarih değildir. |
@@ -150,7 +151,9 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | Sistem bilgisi, kurulu programlar, AppCompat, uygulama geçmişi | Kurulum, kapanma, envanter/etkinlik ve anahtar metaverileri. Yerel profil/sürüm dizilerinin iç zamanları korunur. |
 | Denetim ilkesi, güvenlik ayarları, MuiCache, genel kayıt defteri | Varsa anahtar son yazımı; zamansız değer ve sayaçlar yerel girdide kalır. |
 | Persistence Hunter | Destekleyici anahtar yazımı ve ilişkili değişim. Bulgu tek başına zaman damgalı bir kurulum veya ihlal hükmü değildir. |
+| Windows Güvenlik Duvarı günlükleri | Güvenlik duvarının ne yaptığıyla etiketlenmiş olarak her satırın zamanı (`Windows Firewall allowed inbound connection`, `Windows Firewall dropped inbound packet`) ya da bir `INFO-EVENTS-LOST` satırı için `Windows Firewall could not log every event`; yol olarak protokol, adresler ve bağlantı noktaları kullanılır. Zamanlar ofsetsiz yerel saattir, bu nedenle `--assume-offset` gerektirir. İzin verilen bir bağlantı, oturumun başarılı olduğunu göstermez. |
 | IIS | Bir Sigma kuralıyla eşleşen her isteğin kayıtlı zamanı; zaman damgası türü kural başlığıdır. Uyarılara `IIS-Requests` içindeki tüm satırları eklemek için `--include-iis-requests` kullanın. Eşleşme bir yoklama ya da başarısız bir girişim olabilir; HTTP durumunu kontrol edin. |
+| Apache, Nginx ve Tomcat erişim günlükleri | `WebAccessLogs-SigmaAlerts` için de aynısı geçerlidir: her eşleşme, kaydedilen ofsetten UTC'ye dönüştürülen istek zamanında eklenir. `WebAccessLogs-Requests` içindeki tüm satırları eklemek için `--include-web-requests` kullanın; erişim günlüğü satırı olmayan satırların zamanı yoktur ve dışarıda bırakılır. |
 | Hayabusa | Kural, seviye, kanal, olay ID ve bağlamla olay/uyarı zamanı. Farklı kurallar ve korelasyon satırları ayrı kalır. |
 
 Varsayılan dışa aktarım, yinelenen metaveriler dahil zaman damgalarından üretilen her olayı korur; yalnızca 8.3 kısa adın uzun adınkini tekrarlayan FN zamanları, yukarıda açıklandığı gibi bir kez yazılır. Genel sıralama yapmaz ve yinelenenleri birleştirmez. `--sort` ile yinelenen olaylar birleştirildiğinden aynı girdilerin sıralanmamış dışa aktarımından daha az satır çıkabilir. Eşit zamanlı fakat anlamı veya kaynağı farklı olaylar her iki modda da korunur. Yinelenen sayılmak için bilgisayar, kaynak, artefakt, kayıt, zaman anlamı ve kurtarma durumunun aynı olması gerekir. Birleştirmeler `DuplicateCount` ve sınırlı alternatif referansları taşır. Yalnızca benzer yol/zamanla farklı kaynaklar birleşmez. Ham kaynak yoksa girdi kimliği ayrı toplamaları korur.
@@ -172,11 +175,12 @@ juntei super-timeline -f Amcache.jsonl --input-artifact amcache \
 
 Yalnızca tarihler de bu seçeneği gerektirir; gece yarısı **gün hassasiyetli** varsayımdır, gözlenen olay değildir. Saat dilimi adları ve yaz saati kabul edilmez. Eksik, sıfır, bozuk veya aralık dışı değerler yapay epoch olayı üretmez; geçerli açık 1970 tarihi korunur.
 
-Üç kategori varsayılan olarak dışlanır:
+Dört kategori varsayılan olarak dışlanır:
 
 - `--include-collection-times`: toplama/analiz sistemindeki LNK/Jump List kaynak dosya zamanları, `collection_filesystem` olarak uç nokta etkinliğinden ayrılır.
 - `--include-interpreted-times`: okuyucunun FILETIME olarak yorumladığı genel kayıt defteri QWORD değerleri. Çoğu sayaç olduğundan `interpreted_value` etiketi taşır.
 - `--include-iis-requests`: uyarı oluşturanlar da dahil olmak üzere tüm IIS istekleri, `IIS HTTP request` etiketiyle. Yoğun bir web sunucusu bunlardan milyonlarcasını kaydedebilir.
+- `--include-web-requests`: uyarı oluşturanlar da dahil olmak üzere tüm Apache, Nginx ve Tomcat istekleri; `Apache HTTP request`, `Nginx HTTP request` veya `Tomcat HTTP request` etiketiyle (sunucu bilinmiyorsa `Web server HTTP request`).
 
 ## Çıktı ve atlanan kayıtlar { #output-and-skipped-records }
 

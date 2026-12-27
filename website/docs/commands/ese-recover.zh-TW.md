@@ -45,7 +45,7 @@ Juntei 會讀取這些記錄檔，並如同 Windows 本身的軟復原（`esentu
 
 ## 在解析器中 { #in-the-parsers }
 
-當資料庫處於 dirty 狀態，且其記錄檔與檢查點位於旁邊時，`parse-ese srum`、`parse-ese ual`、`parse-ese webcache` 與 `parse-ese windows-search` 預設會重播記錄檔。主控台會說明重播了哪些內容：
+當資料庫處於 dirty 狀態，且其記錄檔與檢查點位於旁邊時，`parse-ese ntds`、`parse-ese srum`、`parse-ese ual`、`parse-ese webcache` 與 `parse-ese windows-search` 預設會重播記錄檔。主控台會說明重播了哪些內容：
 
 ```text
 SRUDB.dat: recovered the dirty database in memory with its transaction logs (SRU.chk and 12 log files): generations 0x7 to 0xC (2026-12-17 06:55:05.642 UTC to 2026-12-17 06:55:05.811 UTC), 3356 log records, 237 page changes redone (1415 already in the file), 61 transactions committed, 0 left open and rolled back.

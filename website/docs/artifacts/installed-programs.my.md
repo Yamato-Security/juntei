@@ -44,8 +44,7 @@ C:\Users\<user>\NTUSER.DAT
   တွင် ရေးသားထားသည့်အတိုင်း ထိန်းသိမ်းထားသည်)။ Update တစ်ခုက ရက်စွဲကို မပြောင်းလဲဘဲ entry ကို ပြန်ရေးနိုင်သလို
   ပရိုဂရမ် များများစားစား မပြောင်းလဲဘဲ ရက်စွဲကို ပြောင်းလဲနိုင်သည်- `InstallDate` ကို `KeyLastWrittenUTC` နှင့် နှိုင်းယှဉ်ပါ။
 - **Uninstall လုပ်ထားသော software။** သန့်ရှင်းစွာ ဖယ်ရှားခဲ့သော ပရိုဂရမ်သည် ၎င်း၏ key များကို ဆုံးရှုံးသည်။ ဖျက်ထားသော
-  `Uninstall` key များအတွက် `parse-registry read
-  --recover-deleted` ကို အသုံးပြုပြီး ကျန်ရစ်ခဲ့သော သဲလွန်စများအတွက် Amcache၊ Prefetch နှင့် `$MFT` ကို အသုံးပြုပါ။
+  `Uninstall` key များအတွက် `parse-registry read --recover-deleted` ကို အသုံးပြုပြီး ကျန်ရစ်ခဲ့သော သဲလွန်စများအတွက် Amcache၊ Prefetch နှင့် `$MFT` ကို အသုံးပြုပါ။
 - **အသုံးပြုသူအလိုက် register လုပ်ခြင်းများ။** `NTUSER.DAT` entry များသည် profile တစ်ခုအတွက် register လုပ်ထားသော
   software ကို ဖော်ထုတ်ပေးသည်။ ထို scope က installer ကို မည်သူ run ခဲ့သည် သို့မဟုတ် administrator အခွင့်အရေး
   အသုံးပြုခဲ့ခြင်း ရှိ/မရှိကို သက်သေမပြပါ။

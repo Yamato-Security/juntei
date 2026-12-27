@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**59 分類、計 264 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**62 分類、計 269 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイスの履歴、リソース使用量の記録、セキュリティ製品に、互いに重なり合う痕跡を残します。Juntei はこれらのソースを解析しますが、それぞれのソースが何を意味するかは調査者が解釈する必要があります。
 
@@ -25,12 +25,15 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | ユーザーはどのプログラムとファイルを開き、プログラムをどのくらいの時間使用しましたか? | [Windows タイムライン](activities-cache.md) | [Prefetch](prefetch.md)、[UserAssist](userassist.md)、[Jump Lists](jump-lists.md)、[LNK](lnk.md) |
 | プログラムが大量のデータを転送しましたか? | [SRUM](srum.md) | ファイアウォール、プロキシ、DNS、パケットまたは EDR テレメトリ |
 | ユーザーはどの Web サイトを閲覧し、何をダウンロードしましたか? | [Web ブラウザ](browser.md)、[Internet Explorer と従来の Edge](webcache.md) | プロキシと DNS のログ、`$MFT` と USN ジャーナル、Defender、SRUM |
+| ファイアウォールは、どのアドレスからどのポートへの接続を許可またはブロックしましたか? | [Windows ファイアウォールのログ](firewall.md) | Security 5156 と 5157 のイベント、[SRUM](srum.md)、[ネットワーク](networks.md)、プロキシと DNS のログ、リモート コンピューターのログ |
 | `certutil` や Windows は URL から何をダウンロードしましたか。そのファイルはまだキャッシュに残っていますか? | [CryptnetUrlCache](cryptnet-url-cache.md) | [Prefetch](prefetch.md)、プロセス作成イベント、プロキシと DNS のログ、`$MFT` と USN ジャーナル |
 | ユーザーは誰と電子メールをやり取りし、何が添付されていましたか? | [Outlook](outlook.md) | メール サーバーとゲートウェイのログ、`$MFT` と USN ジャーナル、Defender、LNK と Jump Lists |
 | IIS に届いた Web リクエストと、HTTP.sys に拒否された Web リクエストはどれですか? | [IIS W3C ログと HTTPERR ログ](../commands/execution.md#parse-file-iis) | Web アプリケーションのログとプロセス作成イベント |
+| Apache、Nginx、Tomcat のサーバーにどのリクエストが届きましたか。攻撃のように見えるものはありましたか? | [Web アクセスログ](web-access-logs.md) | Web アプリケーションのログ、Web ルートにあるファイル (`$MFT` と USN ジャーナル)、プロセス作成イベント |
 | このサーバーを利用したのはどのクライアントとアカウントで、それはどの日ですか? | [ユーザーアクセスログ (UAL)](ual.md) | セキュリティ イベント ログ、SMB と RDP のログ、ファイアウォール ログ |
 | AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect で接続したのは誰で、どこから接続し、何を転送または実行しましたか? | [リモートアクセスツールのログ](remote-access-logs.md) | サービスの作成とログオンのイベント、[Prefetch](prefetch.md)、[Amcache](amcache.md)、ファイアウォールとプロキシのログ |
 | ユーザーはリモート デスクトップで接続したコンピューター上で何を見ましたか? | [RDP ビットマップキャッシュ](rdp-cache.md) | [リモートアクセス (ユーザー側)](remote-access.md)、[Jump Lists](jump-lists.md)、接続先コンピューターのログオン イベントと [UAL](ual.md) |
+| どのドメイン アカウントが作成または削除されたり、特権グループに追加されたりしましたか? 委任が可能なアカウントはどれですか? | [Active Directory のアカウント](ntds.md) | ドメイン コントローラーのセキュリティ イベント ログ (4720、4726、4728、4732、4756)、[Active Directory のグループ ポリシー](group-policy-ad.md) |
 | GPO がタスク、スクリプト、管理者を多数のコンピューターに配布しましたか? 配布先はどのコンピューターですか? | [Active Directory のグループ ポリシー](group-policy-ad.md) | コンピューターのグループ ポリシーのイベント ログ、[タスクスケジューラキャッシュ](taskcache.md)、[サービス](services.md)、[SAM](sam.md) |
 | 永続化が設定されていましたか? | [サービス](services.md)、[TaskCache](taskcache.md)、[レジストリ](registry.md) | イベントログ、Prefetch、`$MFT` |
 | どのスケジュールされたタスクが登録されていて、それぞれ何を、どのアカウントで、いつ実行しますか? `.job` のタスクが最後に実行されたのはいつですか? | [スケジュールされたタスクのファイル](scheduled-tasks.md) | [TaskCache](taskcache.md)、タスク スケジューラとセキュリティのイベント ログ、[Prefetch](prefetch.md) |

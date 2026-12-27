@@ -51,7 +51,7 @@ hive မရှိလျှင် Juntei သည် `Windows\NTDS` ဘေးရှ
 
 ## Parser များတွင် { #in-the-parsers }
 
-`parse-ese srum`၊ `parse-ese ual`၊ `parse-ese webcache` နှင့် `parse-ese windows-search` တို့သည် database သည်
+`parse-ese ntds`၊ `parse-ese srum`၊ `parse-ese ual`၊ `parse-ese webcache` နှင့် `parse-ese windows-search` တို့သည် database သည်
 dirty ဖြစ်ပြီး ၎င်း၏ log များနှင့် checkpoint သည် ၎င်းဘေးတွင် ရှိလျှင် မူလအားဖြင့် log များကို replay လုပ်သည်။ Console
 က replay လုပ်ခဲ့သည့်အရာကို ဖော်ပြသည်-
 

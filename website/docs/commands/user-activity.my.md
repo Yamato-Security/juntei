@@ -1,17 +1,14 @@
 # ESE ညွှန်ကြားချက်များ { #ese-commands }
 
-`parse-ese` သည် Extensible Storage Engine ဒေတာဘေ့စ်များကို ကိုင်တွယ်သည်။ SRUM ၏ `SRUDB.dat` သည် ESE ဒေတာဘေ့စ် ဖြစ်သည်။
-ရွေးချယ်နိုင်သော SOFTWARE hive က အကောင့်နှင့် Wi-Fi အမည်များကို ဖြည့်စွက်ပေးသည်။ Windows Server ၏ အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်း
-(User Access Logging) ဒေတာဘေ့စ်များ (`Current.mdb`၊ `{GUID}.mdb` နှင့် `SystemIdentity.mdb`) သည်လည်း ESE ဒေတာဘေ့စ်များ ဖြစ်သည်။
-Internet Explorer နှင့် legacy Edge တို့က ၎င်းတို့၏ history၊ download များ၊ cookie များနှင့် cache ကို သိမ်းဆည်းသော
-`WebCacheV01.dat` နှင့် Windows 11 21H2 အထိ Windows Search အညွှန်း ဖြစ်သော `Windows.edb` တို့သည်လည်း ESE ဒေတာဘေ့စ်များ
-ဖြစ်သည် (22H2 နှင့် နောက်ပိုင်း၏ SQLite အညွှန်းကို [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) က ဖတ်သည်)။
+`parse-ese` သည် Extensible Storage Engine ဒေတာဘေ့စ်များကို ဖတ်သည်။
 
-လည်ပတ်နေသော စနစ်မှ ကူးယူထားသော ဒေတာဘေ့စ်သည် များသောအားဖြင့် dirty ဖြစ်နေပြီး ၎င်း၏ နောက်ဆုံး ပြောင်းလဲမှုများသည်
-၎င်း၏ transaction log များတွင်သာ ရှိနေသေးသည်။ `parse-ese` ညွှန်ကြားချက်တိုင်းသည် မူလအားဖြင့် dirty ဒေတာဘေ့စ်ဘေးရှိ log များကို
-memory ထဲတွင် မည်သည့်ဖိုင်ကိုမျှ မပြောင်းလဲဘဲ replay လုပ်ပြီး replay လုပ်ခဲ့သည့်အရာကို ဖော်ပြသည်။ `--no-log-replay` သည်
-ဒေတာဘေ့စ်ကို ရှိသည့်အတိုင်း ဖတ်သည်။ [`ese-recover`](ese-recover.md) သည် recover လုပ်ထားသော မိတ္တူကို ရေးသည်။
-[ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ။
+- SRUM သည် ရင်းမြစ်အသုံးပြုမှုကို `SRUDB.dat` တွင် မှတ်တမ်းတင်သည်။ SOFTWARE hive ကိုပါ ပေးထားလျှင် အကောင့်နှင့် Wi-Fi အမည်များကို ဖော်ထုတ်နိုင်သည်။
+- Windows Server သည် အသုံးပြုသူ ဝင်ရောက်မှု မှတ်တမ်းများကို `Current.mdb`၊ `{GUID}.mdb` နှင့် `SystemIdentity.mdb` တို့တွင် သိမ်းဆည်းသည်။
+- Internet Explorer နှင့် Edge ဗားရှင်းဟောင်းတို့သည် ကြည့်ရှုမှုမှတ်တမ်း၊ ဒေါင်းလုဒ်များ၊ cookie များနှင့် cache အချက်အလက်များကို `WebCacheV01.dat` တွင် သိမ်းဆည်းသည်။
+- Windows 11 21H2 အထိ Windows Search က `Windows.edb` ကို အသုံးပြုခဲ့သည်။ 22H2 နှင့် နောက်ပိုင်း SQLite အညွှန်းများအတွက် [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search) ကို သုံးပါ။
+- ဒိုမိန်းထိန်းချုပ်စက်များသည် Active Directory အကောင့်များနှင့် အုပ်စုများကို `ntds.dit` တွင် သိမ်းဆည်းသည်။
+
+လည်ပတ်နေသည့်စနစ်မှ ကူးယူသော ဒေတာဘေ့စ်၏ နောက်ဆုံးပြောင်းလဲမှုများသည် လုပ်ငန်းစဉ် မှတ်တမ်းများတွင်သာ ရှိနေနိုင်သည်။ `parse-ese` အမိန့်တစ်ခုစီသည် ပုံမှန်အားဖြင့် မှတ်တမ်းများကို မမ်မိုရီထဲတွင် ပြန်လည်အသုံးချရန် ကြိုးစားသည်။ မရပါက Juntei က အကြောင်းရင်းကို ဖော်ပြပြီး ကောက်ယူထားသည့်အတိုင်း ဒေတာဘေ့စ်ကို ဖတ်သည်။ မူရင်းဖိုင်များ မပြောင်းလဲပါ။ ပြန်လည်အသုံးချခြင်းကို ကျော်ရန် `--no-log-replay` ကို သုံးပါ။ ပြန်လည်ရယူထားသည့် မိတ္တူရေးရန် [`ese-recover`](ese-recover.md) ကို သုံးပါ။ [ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ။
 
 ```text
 Version: 1.5.1 (Christmas Release)
@@ -22,6 +19,7 @@ Usage:
 
 Commands:
   help            Print this message or the help of the given subcommand(s)
+  ntds            Parse the accounts, computers and groups of a domain controller's database (ntds.dit)
   srum            Parse SRUM databases
   ual             Parse User Access Logging (UAL) databases
   webcache        Parse Internet Explorer and legacy Edge's WebCache databases
@@ -30,6 +28,47 @@ Commands:
 Options:
   -h, --help  Print help
 ```
+
+## `parse-ese ntds` { #parse-ese-ntds }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-ese ntds <INPUT> [OPTIONS]
+
+List every user, computer, group, managed service account, trust account and foreign security
+principal, deleted ones included, with account flags, delegation, times and direct group
+memberships. Password hashes and other secrets are never read.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Active Directory databases (ntds.dit)
+  -f, --file <FILE>      File path to one ntds.dit
+      --no-log-replay    Read ntds.dit without replaying its transaction logs (edb*.log, edb.chk)
+
+Output:
+  -o, --output <FILE>       Save every security principal to this file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, json and jsonl records are written to stdout
+  -C, --clobber             Overwrite the output file when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-ese ntds -f NTDS/ntds.dit -o accounts.csv
+juntei parse-ese ntds -d evidence/ -t jsonl | jq 'select(any(.MemberOf[]?; endswith("\\Domain Admins")))'
+```
+
+User၊ ကွန်ပျူတာ၊ domain controller၊ managed service account၊ trust account၊ group နှင့် foreign security principal
+တစ်ခုလျှင် record တစ်ခုစီ ရှိပြီး ဖျက်ထားသည်များလည်း ပါဝင်သည်။ Password hash များနှင့် အခြား လျှို့ဝှက်ဒေတာများကို
+ဘယ်တော့မှ မဖတ်ပါ။ AD LDS instance ဒေတာဘေ့စ်များကို ဖော်ပြသော်လည်း မဖတ်ပါ။
+[Active Directory အကောင့်များ](../artifacts/ntds.md) ကို ကြည့်ပါ။
 
 ## `parse-ese srum` { #parse-ese-srum }
 

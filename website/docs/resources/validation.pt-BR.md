@@ -134,6 +134,33 @@ O `parse-ese ual` lê os bancos de dados do UAL com o mesmo leitor ESE. Em 16 ba
 pelo `dissect.esedb`. Em todas as linhas de clientes, o primeiro dia com contagem foi o dia UTC de `InsertDate`,
 o último, o dia UTC de `LastAccess`, e as contagens somavam `TotalAccesses`.
 
+## Contas do Active Directory { #active-directory-accounts }
+
+O `parse-ese ntds` lê o `ntds.dit` com o mesmo leitor ESE e a mesma reprodução dos logs de transação que o
+`gpo-analysis`. Todas as colunas exportadas de todas as entidades de segurança (todas, exceto `SourceFile` e
+`Problems`) foram comparadas com uma leitura independente: o dissect.database 1.1 da Fox-IT para os objetos e seus
+atributos, e o leitor ESE do dissect para as linhas da `link_table`, que o leitor ESE do impacket (0.13.1) leu da
+mesma forma, linha por linha. O próprio script de comparação decodificou, a partir das especificações da
+Microsoft, os metadados das associações a grupos, os metadados de replicação das exclusões, os horários
+LargeInteger e os flags de conta e de grupo.
+
+| Banco de dados | Entidades de segurança | Valores comparados | Diferentes |
+|---|---:|---:|---:|
+| Controlador de domínio do DFIR Artifact Museum, como está (`--no-log-replay`) | 97 | 4.365 | 0 |
+| O mesmo, com os logs reproduzidos (o dissect lendo a cópia gravada pelo `ese-recover`) | 97 | 4.365 | 0 |
+| Controlador de domínio do GOAD (testes do dissect.database) | 183 | 8.235 | 0 |
+| Amostra `fve` do dissect.database | 93 | 4.185 | 0 |
+| Amostra `large` do dissect.database | 41.346 | 1.860.570 | 0 |
+
+Os dois leitores ESE concordaram em todas as linhas da `link_table` (84, 137, 90 e 29.063 linhas). O banco de
+dados do GOAD tem uma associação a grupo removida: os metadados do valor datam a remoção do mesmo segundo que o seu
+`link_deltime`. Nenhuma das amostras contém delegação restrita ou baseada em recursos, conta de serviço
+gerenciada de grupo, conta com data de expiração ou associação desativada, por isso testes de unidade cobrem esses casos
+com valores sintéticos. Os testes também verificam que nenhum valor de um atributo secreto (hashes de senha,
+credenciais suplementares, valores secretos de relações de confiança e da LSA, a PEK) chega a algum formato de
+saída. Um banco de dados do AD LDS é informado e não é lido, e cópias truncadas e danificadas mantêm o que é
+legível. Os detalhes e as somas de verificação estão em `test_files/ntds/README.md`.
+
 ## Navegadores web { #web-browsers }
 
 O [ys-browser-parser](https://github.com/Yamato-Security/ys-browser-parser) é um fork mantido dos crates browser,
@@ -338,6 +365,43 @@ as duas leituras concordam em todos os 280.413 campos das 2.952 cópias que aind
 todas as cópias sem parar. O Juntei lê o campo que a especificação chama de tamanho do array de gatilhos como uma
 contagem de gatilhos, como o Windows o grava e o plaso o lê. Nenhum outro arquivo `.job` público com licença
 compatível foi encontrado (o DFIR Artifact Museum só tem XML de tarefas).
+
+## Logs do Firewall do Windows { #windows-firewall-logs }
+
+O `parse-file firewall` lê os logs por conta própria, pelo cabeçalho `#Fields` de cada log. Uma leitura independente,
+escrita em Python para a comparação e sem nenhum código em comum com o Juntei, encontra o mesmo valor em todos os
+campos dos 530 registros dos 16 logs de teste (11.660 campos), tanto na saída CSV quanto na JSON e na JSONL, e o mesmo
+número de problemas em cada registro. Os logs são três que o Windows 11 versão 26H2 gravou em uma VM de laboratório
+(o log atual, com uma linha `INFO-EVENTS-LOST`, e dois arquivos `pfirewall.log.old` de rotações diferentes, um
+deles com preenchimento NUL, com todos os endereços substituídos), o log de teste público do plaso no layout de 17 campos e logs sintéticos com o layout do
+Windows Vista ao Windows 10, outras ordens de campos e formatos de horário, cabeçalhos repetidos e ausentes e linhas
+danificadas. O log do plaso dá as 15 entradas que os testes do plaso esperam e todos os dez valores que eles verificam
+em uma delas: o horário, os dois endereços e as duas portas, o tamanho, as flags TCP e os números de sequência, de
+confirmação e de janela. Os testes do Juntei também comparam cada registro dos logs do Windows 11 com os campos da
+linha correspondente.
+
+## Logs de acesso de servidores web { #web-server-access-logs }
+
+O `parse-file web-access-logs` lê os logs por conta própria, seguindo os formatos documentados do mod_log_config
+do Apache httpd, do módulo de log do Nginx e da AccessLogValve do Tomcat. Os logs de teste são o log de teste do
+Apache do plaso, um log do Nginx do DFIR Artifact Museum, logs que o Apache httpd 2.4.71, o Nginx 1.30.6 e o
+Apache Tomcat 10.1.63 gravaram para os testes (dez logs nos formatos common e combined, `vhost_common` do
+Apache, `vhost_combined` do Debian, `main` do Nginx e formatos com campos extras) com as mesmas 29 solicitações, entre elas
+ataques e os escapes que cada servidor grava, e arquivos sintéticos com variantes raras, linhas danificadas,
+cópias rotacionadas e gzip e arquivos que não são logs de acesso.
+
+Uma leitura independente, escrita em Python para a comparação, confronta cada linha com expressões regulares
+construídas a partir dos formatos documentados e decodifica os escapes com as regras de cada servidor, tiradas
+do código-fonte dele. Nos 23 logs de acesso, com 391 linhas, ela encontra as mesmas 11 linhas que não são linhas
+de log de acesso e os mesmos 18 valores em cada uma das outras 380 linhas (6.840 valores), e a saída CSV contém
+os mesmos valores que a JSONL (9.384 células). O log de teste do Apache do plaso dá as 14 entradas e os valores
+que os testes do plaso esperam; o Juntei também mantém a linha 8, que o plaso ignora com um aviso, e decodifica o
+`\"` que o plaso mantém.
+
+Para a varredura Sigma, as solicitações de cada arquivo foram gravadas em um log IIS W3C com os mesmos campos e
+verificadas com `parse-file iis --sigma`. As 20 regras de detecção incluídas que se aplicam aos dois deram os
+mesmos 148 alertas nas mesmas 362 solicitações. Em 3.000 cópias dos arquivos de teste com bytes aleatórios
+alterados, inseridos ou cortados, o Juntei leu todos os arquivos sem parar.
 
 ## Artefatos derivados do Registro { #registry-derived-artifacts }
 
