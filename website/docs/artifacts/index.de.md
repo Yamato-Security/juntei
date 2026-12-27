@@ -1,6 +1,6 @@
 # Artefaktleitfaden { #artifact-guide }
 
-[**272 einzelne Artefakte in 64 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
+[**274 einzelne Artefakte in 65 Gruppen**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows bewahrt sich überschneidende Spuren im Dateisystem, in der Registry, in Kompatibilitätsdatenbanken,
 im Verlauf der Benutzeroberfläche, in der Ressourcenerfassung und in Sicherheitsprodukten. Juntei parst diese Quellen,
@@ -18,6 +18,7 @@ doch die Ermittlerin oder der Ermittler muss weiterhin interpretieren, was jede 
 | Wann hat ein Benutzer ein Programm unter Windows 11 zuletzt gestartet, und ist es abgestürzt? | [Protokolle des Programmkompatibilitäts-Assistenten](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | War diese Datei jemals vorhanden? | [Amcache](amcache.md), [$MFT](mft.md) | [USN-Journal](usn-journal.md), [$I30](i30.md), [Windows-Search-Index](windows-search.md), ShimCache |
 | Welche Dateien, E-Mails und Seiten befanden sich auf diesem Computer, und was stand in einem Dokument? | [Windows-Search-Index](windows-search.md) | [$MFT](mft.md), [USN-Journal](usn-journal.md), [Outlook](outlook.md), [Webbrowser](browser.md) |
+| Wie sahen die Bilder, Videos und Dokumente aus, die ein Benutzer durchsucht hat, auch nachdem sie gelöscht wurden? | [Miniaturansichten-Cache](thumbcache.md) | [Windows-Search-Index](windows-search.md), [Papierkorb](recycle-bin.md), [$MFT](mft.md), [USN-Journal](usn-journal.md) |
 | Wann wurde eine Datei erstellt, umbenannt oder gelöscht? | [USN-Journal](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender-Quarantäne |
 | Was hat ein Benutzer in den Papierkorb verschoben, und wann? | [Papierkorb](recycle-bin.md) | [USN-Journal](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Welcher Name oder Zeitstempel existierte vor einer Metadatenänderung? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN-Journal](usn-journal.md), [$I30](i30.md) |

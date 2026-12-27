@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 Con `--image-layout auto`, un volumen con `Windows` en su raíz y sin marcas de recopilación se trata como un disco para recuperar los índices de directorio. Use `--image-layout collection` para una recopilación lógica, sobre todo si se ha aplanado en la raíz del volumen; así solo se leen los índices exportados. Use `--image-layout disk` para recuperar explícitamente los índices nativos. Las fuentes nativas terminan en `:$INDEX_ALLOCATION:$I30`.
 
-Juntei copia los archivos que necesita para el análisis desde los volúmenes NTFS de la imagen a un espacio de trabajo privado. Algunos ejemplos son los subárboles del Registro, los metadatos NTFS, las bases de datos, los registros de IIS y otros servidores web, los del Firewall de Windows, las transcripciones de PowerShell, los historiales de comandos y las tareas programadas. Para las bases de datos ESE, Juntei también copia los registros de transacciones y los archivos de punto de control de la misma carpeta para la [Reproducción de registros de ESE](ese-recover.md). Los demás archivos normales suelen representarse mediante archivos vacíos con la fecha de modificación original. Cuando `persistence-hunter` necesita el contenido de un archivo, por ejemplo un programa de inicio automático, lo lee directamente de la imagen.
+Juntei copia los archivos que necesita para el análisis desde los volúmenes NTFS de la imagen a un espacio de trabajo privado. Algunos ejemplos son los subárboles del Registro, los metadatos NTFS, las bases de datos, los registros de IIS y otros servidores web, los del Firewall de Windows, las transcripciones de PowerShell, los historiales de comandos, las cachés de miniaturas y las tareas programadas. Para las bases de datos ESE, Juntei también copia los registros de transacciones y los archivos de punto de control de la misma carpeta para la [Reproducción de registros de ESE](ese-recover.md). Los demás archivos normales suelen representarse mediante archivos vacíos con la fecha de modificación original. Cuando `persistence-hunter` necesita el contenido de un archivo, por ejemplo un programa de inicio automático, lo lee directamente de la imagen.
 
 **Reserve suficiente espacio temporal en disco para los archivos copiados**, además del que ocupan los resultados. Las lecturas usan búferes limitados; las regiones llenas de ceros se escriben como huecos cuando el sistema de archivos del equipo lo admite. Se conservan los nombres de archivo originales, la estructura de directorios, los vínculos físicos y las fechas de modificación de los archivos. Las fechas de modificación de origen del historial de PowerShell y las fechas de creación, modificación y acceso de origen de LNK y Jump Lists proceden de una copia de los metadatos NTFS originales, nunca de los archivos temporales. El espacio de trabajo se elimina al terminar con normalidad, aunque se hayan notificado errores de los analizadores; una terminación forzada puede dejar archivos temporales. La imagen de origen se abre en modo de solo lectura, y las actualizaciones pendientes del registro de VHDX se aplican solo en memoria.
 
@@ -170,7 +170,7 @@ La configuración de zona horaria de los sistemas recopilados está disponible e
 
 ## Analizadores que ejecuta { #parsers-it-runs }
 
-[**272 artefactos individuales en 64 familias**](../overview/supported-evidence.md#individual-artifacts)
+[**274 artefactos individuales en 65 familias**](../overview/supported-evidence.md#individual-artifacts)
 
 El fallo de un analizador no detiene a los demás. `auto-parse` ejecuta estos trabajos para cada
 equipo descubierto. Los trabajos usan los mismos comandos agrupados por fuente que el análisis
@@ -203,6 +203,8 @@ manual, como `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum` y `par
 - Accesos directos LNK
 - Jump Lists
 - Papelera de reciclaje: rutas originales, tamaños, horas de eliminación y usuarios de los elementos eliminados
+- [Cachés de miniaturas](../artifacts/thumbcache.md): cada miniatura que el Explorador guardó en la caché, con su ID
+  de caché, su tipo de imagen, su tamaño y su SHA-256 (las imágenes no se guardan)
 - Archivos de tareas programadas (`Windows\System32\Tasks` y `Windows\Tasks\*.job`): acciones, cuenta,
   desencadenadores, configuración y datos de registro de cada tarea, y la última ejecución de un archivo `.job`
 - Cachés de mapas de bits de RDP: las teselas de las pantallas remotas que vio un usuario, con una imagen de collage
@@ -333,6 +335,8 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -461,7 +465,7 @@ CSV mantiene tablas separadas porque cada artefacto tiene columnas diferentes:
 | `Communication` | Archivos PST, OST, MSG y OFT de Outlook: carpetas, elementos, destinatarios, adjuntos, contactos, elementos de calendario y tareas |
 | `ExternalDevices` | Dispositivos y volúmenes USB |
 | `FileAndFolderOpening` | Jump Lists, accesos directos LNK, Microsoft Office, listas MRU, cuadros de diálogo Abrir y Guardar como, RecentDocs, ShellBags |
-| `FileExistence` | Amcache, Papelera de reciclaje, ShimCache, índice de Windows Search |
+| `FileExistence` | Amcache, Papelera de reciclaje, ShimCache, cachés de miniaturas, índice de Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Diario USN |
 | `NetworkActivity` | Trabajos BITS (descargas y subidas en cola); caché de URL de CryptoAPI (descargas de `certutil -urlcache`, CRL y respuestas OCSP); registros del Firewall de Windows (conexiones permitidas y paquetes descartados); solicitudes de IIS y, con `--sigma`, sus alertas Sigma; perfiles de red, interfaces, recursos compartidos, proxies de puertos y rutas; conexiones, tráfico y notificaciones push de SRUM; registros de acceso de Apache, Nginx y Tomcat con sus alertas de Sigma |
 | `LateralMovement` | Conexiones salientes de Escritorio remoto, PuTTY y WinSCP de los usuarios, unidades asignadas y recursos compartidos; registros de AnyDesk, TeamViewer, Splashtop, RustDesk, Atera y ScreenConnect; cachés de mapas de bits de RDP (las teselas de las pantallas remotas); registro de acceso de usuarios (los clientes de los roles de un servidor); directivas de grupo a partir del `ntds.dit` y de SYSVOL de un controlador de dominio; cuentas, equipos y grupos de Active Directory a partir del `ntds.dit` |
@@ -499,7 +503,7 @@ Los nombres de archivo CSV predeterminados son `Registry-SAM.csv`, `LNK.csv`, `R
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
 `PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`,
-`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` y `ActivitiesCache.csv`. Las tablas derivadas del Registro usan el prefijo `Registry-`, incluidas
+`DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv` y `ActivitiesCache.csv`. Las tablas derivadas del Registro usan el prefijo `Registry-`, incluidas
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` y `Registry-SystemInfo.csv`.
 Las claves y valores generales de los hives están en `Registry-Dump.csv`. Las tablas de Amcache son
 `FileExistence/Registry-Amcache-Devices.csv`, `Registry-Amcache-Files.csv`
@@ -788,3 +792,7 @@ Los archivos llamados `PowerShell_transcript.*.txt` se encuentran en cualquier c
 ## Historiales de shells Unix y REPL { #unix-shell-and-repl-histories }
 
 `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` y `.node_repl_history` se encuentran en los perfiles de usuario, de servicio y del sistema y en las carpetas personales de las distribuciones de WSL (`rootfs\home\<user>` y `rootfs\root`, y, en la primera versión de WSL, `lxss\home\<user>` y `lxss\root`), y se copian durante la preparación de las imágenes VHDX/E01. Los mismos nombres en otras carpetas se omiten. Los resultados se guardan como `ShellHistory/ShellHistory.csv` (o `.json`/`.jsonl` según el formato elegido). Las horas están en UTC, por lo que `-Z` las muestra con su desfase, y `super-timeline` genera un evento por cada entrada con hora. La mayoría de las entradas no tienen hora y quedan solo en los resultados del análisis. Véase [Historial de shells Unix y REPL](../artifacts/shell-history.md).
+
+## Cachés de miniaturas { #thumbnail-caches }
+
+Los archivos `thumbcache_*.db`, entre ellos `thumbcache_idx.db`, se encuentran en cualquier carpeta y se copian durante la preparación de las imágenes VHDX/E01. Los resultados se guardan como `FileExistence/Thumbcache.csv` (o `.json`/`.jsonl` según el formato elegido), con una fila por cada miniatura de la caché. Las imágenes no se guardan; para obtenerlas, ejecute `parse-file thumbcache --extract <DIR>` sobre las carpetas `Explorer` recopiladas. Solo el índice de Windows Vista tiene horas, las de la última modificación de los archivos de origen: `-Z` las muestra con su desfase y `super-timeline` genera un evento por cada una. Véase [Caché de miniaturas](../artifacts/thumbcache.md).

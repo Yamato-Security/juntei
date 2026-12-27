@@ -63,6 +63,7 @@ Juntei が存在するのは、DFIR およびオープンソース コミュニ�
 - Alexis Brignoni の **DLEAPP** は、AnyDesk のラボ ログを、期待される結果と、実測したエンコーディングおよび時刻の基準とともに提供しました。**Plaso** の TeamViewer パーサーとテスト ファイル、DFIR Artifact Museum にあるラボ ログの抜粋を含む Synacktiv の記事 *Legitimate RATs*、Fox-IT の **dissect.target** のリモートアクセス プラグインは、AnyDesk、TeamViewer、Splashtop、RustDesk のログの参考資料となりました。JPCERT/CC とトレンドマイクロによる、ランサムウェア攻撃で悪用された正規ツールの JSAC 2023 の分析は、日本語環境のコンピューターでの Atera のコマンド ログを示しました。
 - Mandiant の **BitsParser** (Apache-2.0) と ANSSI の **bits_parser** (MIT) は、BITS キューのジョブとファイルのレコードの参考資料となりました。BitsParser は `qmgr.db` の独立した読み取り結果にもなり、Fox-IT の **dissect.esedb** は、比較のために作成した 2 つ目のデコードで行を読み取りました。
 - ANSSI の **bmc-tools** と、その形式に関する CERT-FR の文書、BSI の **RdpCacheStitcher**、**Velociraptor** の RDPCache アーティファクト、**dissect.target** の RDP キャッシュ プラグインは、RDP ビットマップキャッシュの参考となりました。**FreeRDP** の永続ビットマップキャッシュとインターリーブ RLE デコーダーも参考にしています。
+- Joachim Metz による Windows エクスプローラーのサムネイルキャッシュ形式の **libwtcdb** ドキュメント、Eric Kutcher の **Thumbcache Viewer**、Fox-IT の **dissect.thumbcache** は、サムネイルキャッシュの参考となりました。dissect.thumbcache は独立した読み取り結果にもなりました。Yogesh Khatri の研究は、本人の **Velociraptor** の ThumbCache アーティファクトで公開されており、コンピューター自身のディスク以外にあるファイルの識別子を説明しています。DFIR Artifact Museum は公開されている Windows 10 と 11 のキャッシュを、dfirlabs の Greendale specimens は Windows 7 のキャッシュとその Windows Search のインデックスを提供しました。
 
 ## 仕様と研究 { #specifications-and-research }
 

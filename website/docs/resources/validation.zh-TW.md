@@ -282,6 +282,28 @@ Plaso 測試資料中的 `$I` 檔案，得出的時間、大小與路徑都與 P
 解碼為相同的像素。當某個指令從第一列開始並延續到該列之後時，兩者的結果就會不同：Juntei 遵循規格與
 FreeRDP 的解碼器，在整個指令中沿用第一列的規則，而 bmc-tools 則會在指令中途改變規則。
 
+## 縮圖快取 { #thumbnail-caches }
+
+`parse-file thumbcache` 是 Juntei 自有的剖析器。另一套為此比較而以 Python 撰寫、與 Juntei 不共用任何程式碼的
+獨立讀取實作，在各種格式版本的快取中，對 830 個項目與索引項目的每一個欄位（共 18,234 個欄位）都讀取到相同的值。
+這些快取包括：DFIR Artifact Museum 的 Windows 10 與 Windows 11 快取、[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache)
+的 Windows Vista、7、8.1、10 與 11 測試快取、dfirlabs 的 [Greendale 範例](https://github.com/dfirlabs/greendale-specimens)中的
+Windows 7 快取、Windows 11 版本 26H2 在實驗室 VM 上為測試用影像建立縮圖前後所寫入的快取，以及 Windows Vista 至 11 的
+合成快取。Windows 寫入的快取中，每一個標頭與資料的總和檢查碼都相符，也沒有從中擷取（carving）出任何項目。
+Juntei 的測試包含 Museum 的 Windows 11 快取、實驗室 VM 上三張測試影像的項目，以及合成快取，並包含損毀的檔案。
+
+以獨立程式執行的 dissect.thumbcache 讀取到相同的 820 個項目，其快取 ID、識別碼、副檔名與影像的 SHA-256 都相同；
+它不讀取 Windows 8 的快取（格式版本 30）。它也讀取到相同的索引項目，但 Windows 8.1 的索引除外：它讀取每個槽位時
+都晚了 4 個位元組，因此它在其中讀到的快取 ID 含有旗標位元組，而它從自己的 Windows 8.1 測試索引讀到的 51 個快取 ID，沒有
+一個是旁邊快取中某個項目的 ID。Juntei 從位移 120 開始讀取槽位：槽位數量與檔案大小決定了槽位位於該處，而從該處
+讀取時，槽位的位移會指向具有相同快取 ID 的項目。目前沒有 Windows 8 寫入的快取可用；合成快取依循 libwtcdb 的說明。
+
+這些快取 ID 就是 Windows Search 所保存的 ID。在實驗室 VM 上，Windows 透過其縮圖 API（`IThumbnailCache`）傳回的
+縮圖 ID 與檔案的 `System.ThumbnailCacheId`，都是其項目的 `CacheID` 值，而該 VM 的 `Windows.db` 中有 13 個項目
+連結到其快取。依[將縮圖連結到其檔案](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file)所述的方法，Museum 的
+Windows 11 與 Windows 10 索引分別連結 7 個與 8 個項目（後者的正常關閉副本與 dirty 副本皆然），Greendale 的
+Windows 7 索引則連結 5 個。
+
 ## ShimCache { #shimcache }
 
 [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) 是

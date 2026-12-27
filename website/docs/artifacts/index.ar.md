@@ -1,6 +1,6 @@
 # دليل الآثار الرقمية { #artifact-guide }
 
-[**272 أثرًا رقميًا ضمن 64 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**274 أثرًا رقميًا ضمن 65 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 يحتفظ Windows بآثار متداخلة في نظام الملفات، وسجل Windows، وقواعد بيانات التوافق، وسجل واجهة
 المستخدم، ومحاسبة الموارد، ومنتجات الأمان. يحلل Juntei هذه المصادر، لكن يبقى على المحقق أن يفسّر ما
@@ -18,6 +18,7 @@
 | متى شغّل المستخدم برنامجًا آخر مرة على Windows 11، وهل تعطّل؟ | [سجلات مساعد توافق البرامج](pca.md) | [Amcache](amcache.md)، [Prefetch](prefetch.md)، [BAM](bam.md) |
 | هل كان هذا الملف موجودًا في أي وقت؟ | [Amcache](amcache.md)، [$MFT](mft.md) | [دفتر يومية USN](usn-journal.md)، [$I30](i30.md)، [فهرس Windows Search](windows-search.md)، ShimCache |
 | ما الملفات ورسائل البريد الإلكتروني والصفحات التي كانت على هذا الكمبيوتر، وماذا جاء في مستند ما؟ | [فهرس Windows Search](windows-search.md) | [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md)، [Outlook](outlook.md)، [متصفحات الويب](browser.md) |
+| كيف كانت تبدو الصور ومقاطع الفيديو والمستندات التي تصفحها المستخدم، حتى بعد حذفها؟ | [ذاكرة التخزين المؤقت للصور المصغّرة](thumbcache.md) | [فهرس Windows Search](windows-search.md)، [سلة المحذوفات](recycle-bin.md)، [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md) |
 | متى أُنشئ ملف أو أُعيدت تسميته أو حُذف؟ | [دفتر يومية USN](usn-journal.md) | [$MFT](mft.md)، [$I30](i30.md)، حجر Defender |
 | ما الذي حذفه المستخدم إلى سلة المحذوفات، ومتى؟ | [سلة المحذوفات](recycle-bin.md) | [دفتر يومية USN](usn-journal.md)، [$MFT](mft.md)، [LNK](lnk.md)، [Jump Lists](jump-lists.md) |
 | ما الاسم أو الطابع الزمني الذي كان موجودًا قبل تغيير البيانات الوصفية؟ | [$LogFile](logfile.md) | [$MFT](mft.md)، [دفتر يومية USN](usn-journal.md)، [$I30](i30.md) |

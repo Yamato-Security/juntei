@@ -75,8 +75,8 @@ format का हर index पढ़ता है और दूसरे format 
   करता है; जो value decode नहीं होती वह hexadecimal ही रहती है, `Problems` में एक note के साथ।
 - SQLite index अपनी metadata table में हर property का type बताता है, और Juntei हर value को उसी type के
   अनुसार decode करता है। जो value अपने type में fit नहीं होती वह जैसी संग्रहीत है वैसी ही रहती है,
-  `Problems` में एक note के साथ। जिन values को ESE index बिना type के 8 bytes के रूप में रखता है, जैसे
-  `System_ThumbnailCacheId`, वे `Windows.edb` से hexadecimal और `Windows.db` से संख्याएँ होती हैं।
+  `Problems` में एक note के साथ। `System_ThumbnailCacheId` दोनों indexes से संख्या के रूप में आता है।
+  इसे thumbnail caches से कैसे मिलाएँ, यह [थंबनेल कैश](thumbcache.md#link-a-thumbnail-to-its-file) बताता है।
 
 ## Juntei से parse करें { #parse-with-juntei }
 

@@ -1,6 +1,6 @@
 # アーティファクトガイド { #artifact-guide }
 
-[**64 分類、計 272 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
+[**65 分類、計 274 種類のアーティファクト**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows は、ファイル システム、レジストリ、互換性データベース、ユーザー インターフェイスの履歴、リソース使用量の記録、セキュリティ製品に、互いに重なり合う痕跡を残します。Juntei はこれらのソースを解析しますが、それぞれのソースが何を意味するかは調査者が解釈する必要があります。
 
@@ -16,6 +16,7 @@ Windows は、ファイル システム、レジストリ、互換性データ�
 | Windows 11 でユーザーがプログラムを最後に起動したのはいつで、そのプログラムはクラッシュしましたか? | [プログラム互換性アシスタントのログ](pca.md) | [Amcache](amcache.md)、[Prefetch](prefetch.md)、[BAM](bam.md) |
 | このファイルは存在したことがありますか? | [Amcache](amcache.md)、[$MFT](mft.md) | [USN ジャーナル](usn-journal.md)、[$I30](i30.md)、[Windows Search のインデックス](windows-search.md)、ShimCache |
 | このコンピューターにはどのファイル、電子メール、ページがあり、ドキュメントには何が書かれていましたか? | [Windows Search のインデックス](windows-search.md) | [$MFT](mft.md)、[USN ジャーナル](usn-journal.md)、[Outlook](outlook.md)、[Web ブラウザ](browser.md) |
+| ユーザーが閲覧した画像、動画、ドキュメントは、削除された後でも、どのような見た目だったかわかりますか? | [サムネイルキャッシュ](thumbcache.md) | [Windows Search のインデックス](windows-search.md)、[ごみ箱](recycle-bin.md)、[$MFT](mft.md)、[USN ジャーナル](usn-journal.md) |
 | ファイルが作成、名前変更、または削除されたのはいつですか? | [USN ジャーナル](usn-journal.md) | [$MFT](mft.md)、[$I30](i30.md)、Defender 隔離 |
 | ユーザーはいつ、何をごみ箱に移動しましたか? | [ごみ箱](recycle-bin.md) | [USN ジャーナル](usn-journal.md)、[$MFT](mft.md)、[LNK](lnk.md)、[ジャンプ リスト](jump-lists.md) |
 | メタデータが変更される前に存在していた名前またはタイムスタンプは何ですか? | [$LogFile](logfile.md) | [$MFT](mft.md)、[USN ジャーナル](usn-journal.md)、[$I30](i30.md) |

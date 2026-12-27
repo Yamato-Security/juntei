@@ -340,6 +340,35 @@ bmc-tools decodificam todos os 3.000 para os mesmos pixels. Quando uma ordem com
 dela, os dois diferem: o Juntei segue a especificação e o decodificador do FreeRDP, que mantêm as regras da primeira
 linha durante toda a ordem, enquanto o bmc-tools muda de regras no meio dela.
 
+## Caches de miniaturas { #thumbnail-caches }
+
+O `parse-file thumbcache` é um analisador próprio do Juntei. Uma leitura independente escrita em Python para a
+comparação, que não compartilha código com o Juntei, encontra o mesmo valor em todos os campos de 830 entradas e
+entradas de índice (18.234 campos) de caches de todas as versões do formato: os caches do Windows 10 e do Windows 11
+do DFIR Artifact Museum, os caches de teste do Windows Vista, 7, 8.1, 10 e 11 do
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache), os caches do Windows 7 dos
+[Greendale specimens](https://github.com/dfirlabs/greendale-specimens) da dfirlabs, caches que o Windows 11 versão
+26H2 gravou em uma VM de laboratório antes e depois de criar miniaturas de imagens feitas para os testes, e caches
+sintéticos do Windows Vista ao 11. Todas as somas de verificação de cabeçalho e de dados dos caches que o Windows
+gravou conferem, e nenhuma entrada foi recuperada deles por carving. Os testes do Juntei incluem os caches do
+Windows 11 do museu, as entradas das três imagens de teste da VM de laboratório e os caches sintéticos, com arquivos
+danificados.
+
+O dissect.thumbcache, executado como um programa separado, lê as mesmas 820 entradas, com os mesmos IDs de cache,
+identificadores, extensões e SHA-256 das imagens; ele não lê caches do Windows 8 (versão 30 do formato). Ele também
+lê as mesmas entradas de índice, exceto nos índices do Windows 8.1, em que lê cada slot 4 bytes depois de onde ele
+começa: ali, os seus IDs de cache contêm bytes de flags, e nenhum dos 51 IDs de cache que ele lê do seu próprio
+índice de teste do Windows 8.1 é o ID de uma entrada nos caches ao lado dele. O Juntei lê os slots a partir do byte 120, onde a
+contagem de slots e o tamanho do arquivo os colocam e onde os seus deslocamentos apontam para entradas com os mesmos
+IDs de cache. Não havia caches gravados pelo Windows 8 disponíveis; os sintéticos seguem a descrição da libwtcdb.
+
+Os IDs de cache são os que o Windows Search mantém. Na VM de laboratório, os IDs de miniatura que o Windows retornou
+pela sua API de miniaturas (`IThumbnailCache`) e o `System.ThumbnailCacheId` dos arquivos eram os valores `CacheID`
+das suas entradas, e 13 itens do `Windows.db` da VM se ligam aos seus caches. Os índices do Windows 11 e do
+Windows 10 do museu ligam 7 e 8 itens (o último tanto na cópia limpa quanto na suja), e o índice do Windows 7 do
+Greendale, 5, conforme descrito em
+[Relacionar uma miniatura ao seu arquivo](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
+
 ## ShimCache { #shimcache }
 
 O [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) é um fork mantido

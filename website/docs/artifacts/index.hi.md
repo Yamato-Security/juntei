@@ -1,6 +1,6 @@
 # आर्टिफ़ैक्ट मार्गदर्शिका { #artifact-guide }
 
-[**64 समूहों में 272 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**65 समूहों में 274 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows file system, registry, compatibility databases,
 user-interface history, resource accounting और सुरक्षा उत्पादों में एक-दूसरे से जुड़े (overlapping) निशान सुरक्षित रखता है। Juntei इन स्रोतों को parse करता है,
@@ -18,6 +18,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | Windows 11 पर उपयोगकर्ता ने किसी program को आख़िरी बार कब launch किया, और क्या वह crash हुआ? | [प्रोग्राम संगतता सहायक लॉग](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | क्या यह फ़ाइल कभी मौजूद थी? | [Amcache](amcache.md), [$MFT](mft.md) | [USN जर्नल](usn-journal.md), [$I30](i30.md), [Windows Search इंडेक्स](windows-search.md), ShimCache |
 | इस computer पर कौन सी फ़ाइलें, e-mails और pages थे, और किसी document में क्या लिखा था? | [Windows Search इंडेक्स](windows-search.md) | [$MFT](mft.md), [USN जर्नल](usn-journal.md), [Outlook](outlook.md), [वेब ब्राउज़र](browser.md) |
+| उपयोगकर्ता ने जो pictures, videos और documents browse किए, वे कैसे दिखते थे, भले ही वे delete हो चुके हों? | [थंबनेल कैश](thumbcache.md) | [Windows Search इंडेक्स](windows-search.md), [रीसायकल बिन](recycle-bin.md), [$MFT](mft.md), [USN जर्नल](usn-journal.md) |
 | कोई फ़ाइल कब बनाई गई, rename की गई या हटाई गई? | [USN जर्नल](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), Defender क्वारंटीन |
 | उपयोगकर्ता ने रीसायकल बिन में क्या delete किया, और कब? | [रीसायकल बिन](recycle-bin.md) | [USN जर्नल](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Metadata बदलाव से पहले कौन-सा नाम या timestamp मौजूद था? | [$LogFile](logfile.md) | [$MFT](mft.md), [USN जर्नल](usn-journal.md), [$I30](i30.md) |

@@ -115,6 +115,11 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
 - ANSSI의 **bmc-tools**와 이 형식에 관한 CERT-FR 공지, BSI의 **RdpCacheStitcher**, **Velociraptor**의
   RDPCache 아티팩트, **dissect.target**의 RDP 캐시 플러그인은 RDP 비트맵 캐시의 참고 자료가 되었으며,
   **FreeRDP**의 영구 비트맵 캐시와 인터리브 RLE 디코더도 참고했습니다.
+- Joachim Metz의 **libwtcdb**에 있는 Windows 탐색기 썸네일 캐시 형식 문서, Eric Kutcher의 **Thumbcache Viewer**,
+  Fox-IT의 **dissect.thumbcache**는 썸네일 캐시의 참고 자료가 되었으며, dissect.thumbcache는 독립적인 판독 결과도
+  제공했습니다. Yogesh Khatri가 자신의 **Velociraptor** ThumbCache 아티팩트로 공개한 연구는 컴퓨터 자체의 디스크
+  밖에 있는 파일의 식별자를 설명했습니다. DFIR Artifact Museum은 공개된 Windows 10 및 11 캐시를, dfirlabs의
+  Greendale 표본(specimens)은 Windows 7 캐시와 그 Windows Search 색인을 제공했습니다.
 
 ## 사양과 연구 { #specifications-and-research }
 

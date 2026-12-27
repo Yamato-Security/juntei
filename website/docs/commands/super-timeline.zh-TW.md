@@ -143,6 +143,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | 資源回收筒 | 每個項目被移至回收筒的時間，並附上回收筒的使用者、原始路徑，以及已刪除的內容是否已被收集。這不是清空回收筒的時間，也不是項目本身的檔案時間。 |
 | 遠端存取工具記錄檔 | 每個事件的時間，並以工具與事件加上標籤（`AnyDesk session request`、`TeamViewer connection`），以及連線的結束時間。不含時區偏移的本機時間需要 `--assume-offset`；Splashtop 的 `SPLog.txt` 不寫入年份，ScreenConnect 的 `user.config` 不寫入時間，因此這些記錄仍無時間戳記。 |
 | Windows Search 索引 | 索引子從每個項目複製而來的建立、修改與存取時間、它為該項目建立索引的時間、Internet Explorer 歷程記錄項目的造訪時間，以及活動的開始與結束；收集器的修改時間只用於屬性存放區沒有其修改時間的項目。ESE 索引與 SQLite 索引皆是如此。建立索引的時間是索引子讀取該項目的時間，而不是使用者開啟它的時間。 |
+| [縮圖快取](../artifacts/thumbcache.md#timeline-behavior) | 只有 Windows Vista 的索引有時間：來源檔案的最後修改時間，保存該縮圖的每個快取各一次。這不是縮圖建立或顯示的時間。Windows 7 及之後版本的快取不會產生事件。 |
 | Defender 偵測歷程記錄 | 首次偵測、最後一次狀態變更與修復的時間，位於每筆資源記錄上。追蹤開始時間是一個被解讀為 FILETIME 的整數，只有在使用 `--include-interpreted-times` 時才會採用。 |
 | Defender 隔離資料 | 項目時間戳記，以及所儲存的資源建立／存取／寫入時間。擷取時間並不是端點活動的證據。 |
 | BAM、UserAssist、FeatureUsage | 存在時所記錄的活動欄位，並另外保留機碼最後寫入時間的脈絡。沒有時間的計數器不會產生事件。 |

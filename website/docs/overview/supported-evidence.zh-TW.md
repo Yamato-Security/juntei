@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**64 類，共 272 種鑑識跡證**](#individual-artifacts)
+[**65 類，共 274 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -19,6 +19,7 @@
 | [IIS W3C 與 HTTPERR 記錄檔](../commands/execution.md#parse-file-iis) | `parse-file iis` | 網頁要求、狀態碼、HTTP.sys 錯誤與選用的 Sigma 規則比對結果 | HTTP.sys 可能在要求抵達 IIS 前就拒絕它。符合規則並不能證明攻擊成功。 |
 | [Apache、Nginx 與 Tomcat 存取記錄檔](../artifacts/web-access-logs.md) | `parse-file web-access-logs` | 網頁要求及其 UTC 時間與記錄的 UTC 時差、狀態碼、使用者、使用者代理程式與選用的 Sigma 規則比對結果 | 不含要求本文；用戶端可能是 Proxy；符合規則並不能證明攻擊成功。 |
 | Windows Search 索引 | `parse-ese windows-search`（`Windows.edb`）、`parse-sqlite windows-search`（`Windows.db`，Windows 11 22H2 及之後版本） | 索引子讀取過的每一個檔案、資料夾、電子郵件與網頁，連同其路徑、大小、擁有者、檔案時間、建立索引的時間、標題、作者、文字摘錄與電腦名稱；自上次編目以來已刪除的項目 | 這些時間是索引子複製的副本；索引顯示的是索引子曾讀取某個項目，而非使用者曾開啟它；dirty 的 `Windows.edb` 會缺少其交易記錄檔中的變更，而未連同其 `-wal` 檔案一起收集的 SQLite 資料庫會缺少其最新的變更 |
+| 縮圖快取 | `parse-file thumbcache` | 檔案總管為使用者的圖片、影片、文件與資料夾建立的縮圖，可能在檔案消失後仍然存在：每張影像（以 `--extract` 儲存）、其 SHA-256 與快取 ID（Windows Search 索引會將快取 ID 連結到檔案的路徑）；擷取（carving）出的項目 | 除了 Windows Vista 的來源修改時間之外沒有任何時間；大多數項目不會指名其檔案；磁碟清理可能會清除這些快取 |
 | 網頁瀏覽器（Chromium 與 Firefox 系列） | `parse-sqlite browser` | 造訪過的網頁及造訪方式、下載的檔案及其來源、Cookie、在網頁表單中輸入的值；復原已刪除的造訪、下載與表單項目 | 一次造訪可能是重新導向、框架或其他程式開啟的網頁；Chromium 的 Cookie 值經過加密；瀏覽器將已刪除的項目清零或執行檢查點後，這些項目即無法復原 |
 | Windows 時間軸（`ActivitiesCache.db`） | `parse-sqlite activities-cache` | 使用者開啟的應用程式與檔案、應用程式的使用時間長度、複製與貼上，以及同步的剪貼簿文字，皆依帳戶區分；復原待上傳的作業與已刪除的活動 | 活動可能是從該帳戶的其他裝置同步而來；只有會回報活動的應用程式才會記下其開啟的檔案；記錄約在 30 天後到期（複製與貼上為 7 天） |
 | Outlook（PST、OST、MSG、OFT） | `parse-file outlook` | 電子郵件及其寄件者、收件者、時間與附件；連絡人、行事曆項目與工作；資料夾、隱藏的設定項目，以及依原樣儲存的每一個屬性 | 寄件者的地址可能遭偽造；已不在任何資料夾中的項目不會被復原；尚不讀取離線通訊錄、自動完成與其他 Outlook 檔案 |
@@ -69,7 +70,7 @@
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 64 類，共 272 種鑑識跡證 { #individual-artifacts }
+## 65 類，共 274 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

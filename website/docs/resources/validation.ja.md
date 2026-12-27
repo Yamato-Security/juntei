@@ -138,6 +138,14 @@ Juntei 側では、さらに CLI テストを追加しています。これら�
 
 タイルを含む公開の `.bmc` キャッシュは見つかりませんでした。上記のサンプルは、ほかの Windows 10 以降のクライアントと同様に、空の `bcache24.bmc` しか持っていません。そのため `.bmc` の読み取りは、形式どおりに作成したファイルでテストしました。4 種類すべての色深度の非圧縮タイル、小さいタイルの後に以前のタイルの末尾が続くもの、破損したスロット、そして MS-RDPBCGR 3.1.9 のすべてのオーダーを使う、RLE 圧縮されたランダムな 16 ビット タイル 3,000 個です。この 3,000 個では、タイルの最初の行の終わりを越えて続くオーダーはありません。Juntei と bmc-tools は 3,000 個すべてを同じピクセルにデコードします。オーダーが最初の行で始まり、その行を越えて続く場合は、両者の結果が異なります。Juntei は仕様と FreeRDP のデコーダーに従ってオーダー全体で最初の行の規則を使い続けますが、bmc-tools はオーダーの途中で規則を切り替えます。
 
+## サムネイルキャッシュ { #thumbnail-caches }
+
+`parse-file thumbcache` は Juntei 独自のパーサーです。比較のために Python で書いた、Juntei とコードを共有しない独立した読み取り処理は、すべての形式バージョンのキャッシュにある 830 個のエントリとインデックス エントリ (18,234 個のフィールド) について、すべてのフィールドで同じ値を得ます。対象は、DFIR Artifact Museum の Windows 10 と Windows 11 のキャッシュ、[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache) のテスト用の Windows Vista、7、8.1、10、11 のキャッシュ、dfirlabs の [Greendale specimens](https://github.com/dfirlabs/greendale-specimens) の Windows 7 のキャッシュ、ラボの VM で Windows 11 バージョン 26H2 が、テスト用に作成した画像のサムネイルを作る前と後に書き込んだキャッシュ、Windows Vista から 11 までの合成キャッシュです。Windows が書き込んだキャッシュでは、すべてのヘッダーとデータのチェックサムが一致し、カービングされたエントリはありませんでした。Juntei のテストには、DFIR Artifact Museum の Windows 11 のキャッシュ、ラボの VM から得た 3 つのテスト画像のエントリ、破損したファイルを含む合成キャッシュが含まれています。
+
+別のプログラムとして実行した dissect.thumbcache は、同じ 820 個のエントリを、同じキャッシュ ID、識別子、拡張子、画像の SHA-256 とともに読み取ります。ただし、Windows 8 のキャッシュ (形式バージョン 30) は読み取りません。インデックス エントリも同じものを読み取りますが、Windows 8.1 のインデックスだけは例外で、すべてのスロットを 4 バイト後ろにずれた位置から読み取ります。そのため、そこでのキャッシュ ID にはフラグのバイトが入り、dissect.thumbcache が自身の Windows 8.1 のテスト用インデックスから読み取る 51 個のキャッシュ ID のうち、隣にあるキャッシュのエントリの ID と一致するものは 1 つもありません。Juntei はスロットをオフセット 120 から読み取ります。これはスロット数とファイル サイズから決まる位置であり、そこから読み取ったスロットのオフセットは、同じキャッシュ ID を持つエントリを指します。Windows 8 が書き込んだキャッシュは入手できなかったため、合成キャッシュは libwtcdb の説明に従って作成しました。
+
+キャッシュ ID は、Windows Search が保持しているものと同じです。ラボの VM では、Windows がサムネイル API (`IThumbnailCache`) を通じて返したサムネイル ID と、ファイルの `System.ThumbnailCacheId` が、それぞれのエントリの `CacheID` の値と一致し、VM の `Windows.db` の 13 項目がそのキャッシュと結び付きます。[サムネイルをファイルと結び付ける](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file)で説明している方法で、DFIR Artifact Museum の Windows 11 と Windows 10 のインデックスはそれぞれ 7 項目と 8 項目 (後者はクリーンなコピーとダーティなコピーのどちらでも)、Greendale の Windows 7 のインデックスは 5 項目を結び付けます。
+
 ## ShimCache { #shimcache }
 
 [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) は、Security Ronin の [shimcache-forensic](https://github.com/SecurityRonin/shimcache-forensic) の保守フォークで、レジストリ ハイブとトランザクション ログの読み取りに対応しています。公開されている 20 個の `SYSTEM` ハイブ (コントロール セット 24 個、エントリ 7,290 個) と、単体の AppCompatCache 値 17 個で、すべてのエントリのパス、日時、実行フラグ、フラグ、位置が参照パーサーの出力と一致しました。

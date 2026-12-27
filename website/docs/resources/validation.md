@@ -356,8 +356,8 @@ caches, the three test images' entries from the lab VM and the synthetic caches,
 dissect.thumbcache, run as a separate program, reads the same 820 entries, with the same cache IDs,
 identifiers, extensions and image SHA-256s; it doesn't read Windows 8 caches (format version 30).
 It also reads the same index entries, except in Windows 8.1 indexes, where it reads every slot 4
-bytes late: its cache IDs there hold flag bytes, and none of the 51 of its own Windows 8.1 test
-index is the ID of an entry in the caches beside it. Juntei reads the slots from byte 120, where the
+bytes late: its cache IDs there hold flag bytes, and none of the 51 cache IDs it reads from its own
+Windows 8.1 test index is the ID of an entry in the caches beside it. Juntei reads the slots from byte 120, where the
 slot count and the file size put them and where their offsets point to entries with the same cache
 IDs. No caches Windows 8 wrote were available; the synthetic ones follow libwtcdb's description.
 

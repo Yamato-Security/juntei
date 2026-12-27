@@ -1,6 +1,6 @@
 # Panduan artefak { #artifact-guide }
 
-[**272 artefak dalam 64 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**274 artefak dalam 65 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows menyimpan jejak yang saling tumpang tindih di sistem berkas, registry, database kompatibilitas,
 riwayat antarmuka pengguna, pencatatan penggunaan sumber daya, dan produk keamanan. Juntei mengurai sumber-sumber ini,
@@ -18,6 +18,7 @@ tetapi investigator tetap harus menginterpretasikan makna dari setiap sumber.
 | Kapan pengguna terakhir kali menjalankan sebuah program di Windows 11, dan apakah program itu crash? | [Log Asisten Kompatibilitas Program](pca.md) | [Amcache](amcache.md), [Prefetch](prefetch.md), [BAM](bam.md) |
 | Apakah berkas ini pernah ada? | [Amcache](amcache.md), [$MFT](mft.md) | [Jurnal USN](usn-journal.md), [$I30](i30.md), [Indeks Windows Search](windows-search.md), ShimCache |
 | Berkas, e-mail, dan halaman apa saja yang ada di komputer ini, dan apa isi sebuah dokumen? | [Indeks Windows Search](windows-search.md) | [$MFT](mft.md), [Jurnal USN](usn-journal.md), [Outlook](outlook.md), [Browser web](browser.md) |
+| Seperti apa gambar, video, dan dokumen yang dijelajahi pengguna, bahkan setelah semuanya dihapus? | [Cache Thumbnail](thumbcache.md) | [Indeks Windows Search](windows-search.md), [Keranjang Sampah (Recycle Bin)](recycle-bin.md), [$MFT](mft.md), [Jurnal USN](usn-journal.md) |
 | Kapan sebuah berkas dibuat, diubah namanya, atau dihapus? | [Jurnal USN](usn-journal.md) | [$MFT](mft.md), [$I30](i30.md), karantina Defender |
 | Apa yang dihapus pengguna ke Recycle Bin, dan kapan? | [Keranjang Sampah (Recycle Bin)](recycle-bin.md) | [Jurnal USN](usn-journal.md), [$MFT](mft.md), [LNK](lnk.md), [Jump Lists](jump-lists.md) |
 | Nama atau timestamp apa yang ada sebelum perubahan metadata? | [$LogFile](logfile.md) | [$MFT](mft.md), [Jurnal USN](usn-journal.md), [$I30](i30.md) |

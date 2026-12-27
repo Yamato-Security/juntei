@@ -132,6 +132,12 @@ cada projeto para conhecer sua licença.
 - O **bmc-tools** da ANSSI e seu boletim do CERT-FR sobre o formato, o **RdpCacheStitcher** do BSI, o artefato
   RDPCache do **Velociraptor** e o plugin de cache RDP do **dissect.target** serviram de referência para os caches
   de bitmaps do RDP, junto com o cache persistente de bitmaps e o decodificador de RLE intercalado do **FreeRDP**.
+- A documentação do formato do cache de miniaturas do Windows Explorer na **libwtcdb**, de Joachim Metz, o
+  **Thumbcache Viewer**, de Eric Kutcher, e o **dissect.thumbcache** da Fox-IT serviram de referência para os caches
+  de miniaturas, e o dissect.thumbcache serviu como leitura independente. A pesquisa de Yogesh Khatri, publicada no
+  seu artefato ThumbCache do **Velociraptor**, descreveu os identificadores de arquivos fora dos discos do próprio
+  computador. O DFIR Artifact Museum forneceu caches públicos do Windows 10 e 11, e os Greendale specimens da
+  dfirlabs forneceram caches do Windows 7 com o seu índice do Windows Search.
 
 ## Especificações e pesquisas { #specifications-and-research }
 

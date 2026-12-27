@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 เมื่อใช้ `--image-layout auto` โวลุ่มที่มี `Windows` อยู่ที่รากและไม่มีเครื่องหมายของชุดข้อมูลที่เก็บรวบรวม จะถูกถือว่าเป็นดิสก์สำหรับการกู้คืนดัชนีไดเรกทอรี สำหรับชุดข้อมูลที่เก็บรวบรวมแบบเชิงตรรกะ โดยเฉพาะชุดที่ไฟล์ถูกวางรวมไว้ที่รากของโวลุ่ม ให้ใช้ `--image-layout collection` ซึ่งจะอ่านเฉพาะดัชนีที่ส่งออกมาแล้ว ใช้ `--image-layout disk` เพื่อกู้คืนดัชนีดั้งเดิมของดิสก์อย่างชัดแจ้ง แหล่งที่มาของดัชนีดั้งเดิมจะลงท้ายด้วย `:$INDEX_ALLOCATION:$I30`
 
-Juntei คัดลอกไฟล์ที่จำเป็นสำหรับการแยกวิเคราะห์จากโวลุ่ม NTFS ในอิมเมจไปยังพื้นที่ทำงานส่วนตัว ตัวอย่างเช่น ไฮฟ์รีจิสทรี เมตาดาตาของ NTFS ฐานข้อมูล บันทึกของ IIS และเว็บเซิร์ฟเวอร์อื่น บันทึกของ Windows Firewall บันทึกข้อความของ PowerShell ประวัติเชลล์ และงานตามกำหนดเวลา สำหรับฐานข้อมูล ESE นั้น Juntei จะคัดลอกบันทึกธุรกรรมและไฟล์จุดตรวจสอบที่อยู่ในโฟลเดอร์เดียวกันด้วย (ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)) โดยทั่วไปไฟล์ปกติอื่น ๆ จะแสดงเป็นไฟล์ว่างที่คงเวลาแก้ไขเดิมไว้ เมื่อ `persistence-hunter` ต้องใช้เนื้อหาของไฟล์ เช่น โปรแกรมที่รายการเริ่มต้นระบบอ้างถึง จึงจะอ่านเนื้อหานั้นจากอิมเมจโดยตรง
+Juntei คัดลอกไฟล์ที่จำเป็นสำหรับการแยกวิเคราะห์จากโวลุ่ม NTFS ในอิมเมจไปยังพื้นที่ทำงานส่วนตัว ตัวอย่างเช่น ไฮฟ์รีจิสทรี เมตาดาตาของ NTFS ฐานข้อมูล บันทึกของ IIS และเว็บเซิร์ฟเวอร์อื่น บันทึกของ Windows Firewall บันทึกข้อความของ PowerShell ประวัติเชลล์ แคชรูปขนาดย่อ และงานตามกำหนดเวลา สำหรับฐานข้อมูล ESE นั้น Juntei จะคัดลอกบันทึกธุรกรรมและไฟล์จุดตรวจสอบที่อยู่ในโฟลเดอร์เดียวกันด้วย (ดู [การเล่นซ้ำล็อก ESE](ese-recover.md)) โดยทั่วไปไฟล์ปกติอื่น ๆ จะแสดงเป็นไฟล์ว่างที่คงเวลาแก้ไขเดิมไว้ เมื่อ `persistence-hunter` ต้องใช้เนื้อหาของไฟล์ เช่น โปรแกรมที่รายการเริ่มต้นระบบอ้างถึง จึงจะอ่านเนื้อหานั้นจากอิมเมจโดยตรง
 
 **ต้องมีพื้นที่ดิสก์ชั่วคราวเพียงพอสำหรับไฟล์ที่คัดลอก** นอกเหนือจากผลลัพธ์ การอ่านใช้บัฟเฟอร์ที่มีขนาดจำกัด และส่วนที่เป็นศูนย์ทั้งหมดจะถูกเขียนเป็นช่องว่าง (hole) หากระบบไฟล์ของเครื่องรองรับ ชื่อไฟล์ โครงสร้างไดเรกทอรี ฮาร์ดลิงก์ และเวลาแก้ไขไฟล์เดิมจะถูกรักษาไว้ เวลาแก้ไขของไฟล์ประวัติ PowerShell ต้นทาง และเวลาสร้าง แก้ไข และเข้าถึงของไฟล์ LNK และ Jump List ต้นทาง มาจากสแนปช็อตของเมทาดาทา NTFS เดิม ไม่ใช่จากไฟล์ชั่วคราว พื้นที่ทำงานจะถูกลบเมื่อจบการทำงานตามปกติ รวมถึงเมื่อมีการรายงานข้อผิดพลาดของพาร์เซอร์ แต่การบังคับหยุดอาจทิ้งไฟล์ชั่วคราวไว้ อิมเมจต้นทางถูกเปิดแบบอ่านอย่างเดียว และการอัปเดตล็อก VHDX ที่ค้างอยู่จะถูกนำมาใช้ในหน่วยความจำเท่านั้น
 
@@ -162,7 +162,7 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 
 ## พาร์เซอร์ที่เรียกใช้ { #parsers-it-runs }
 
-[**อาร์ติแฟกต์ 272 ชนิดใน 64 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
+[**อาร์ติแฟกต์ 274 ชนิดใน 65 กลุ่ม**](../overview/supported-evidence.md#individual-artifacts)
 
 พาร์เซอร์หนึ่งตัวที่ล้มเหลวจะไม่หยุดพาร์เซอร์ตัวอื่น `auto-parse` เรียกใช้งานเหล่านี้กับคอมพิวเตอร์ทุกเครื่อง
 ที่ค้นพบ งานแต่ละงานใช้คำสั่งที่จัดกลุ่มตามแหล่งที่มาเดียวกับการพาร์สด้วยตนเอง เช่น
@@ -197,6 +197,8 @@ manifest จะเก็บชื่อโฮสต์ตามที่ค้�
 - ทางลัด LNK
 - Jump Lists
 - ถังรีไซเคิล: พาธเดิม ขนาด เวลาที่ลบ และผู้ใช้ของรายการที่ถูกลบ
+- [แคชรูปขนาดย่อ](../artifacts/thumbcache.md): รูปขนาดย่อทุกรูปที่ Explorer แคชไว้ พร้อม ID แคช ชนิดของภาพ ขนาด
+  และ SHA-256 (ไม่ได้บันทึกตัวภาพ)
 - ไฟล์งานตามกำหนดเวลา (`Windows\System32\Tasks` และ `Windows\Tasks\*.job`): action บัญชีที่ใช้รัน ทริกเกอร์
   การตั้งค่า และรายละเอียดการลงทะเบียนของแต่ละงาน และการทำงานครั้งล่าสุดของไฟล์ `.job`
 - แคชบิตแมปของ RDP: ไทล์ของหน้าจอระยะไกลที่ผู้ใช้เห็น พร้อมภาพคอลลาจของแคชแต่ละไฟล์
@@ -320,6 +322,8 @@ CSV แยกตารางออกจากกันเพราะแต่�
 │   │   ├── Registry-Amcache-logs.txt
 │   │   ├── Registry-ShimCache.csv
 │   │   ├── Registry-ShimCache-logs.txt
+│   │   ├── Thumbcache.csv
+│   │   ├── Thumbcache-logs.txt
 │   │   ├── WindowsSearch.csv
 │   │   └── WindowsSearch-logs.txt
 │   ├── FileSystem/
@@ -449,7 +453,7 @@ CSV แยกตารางออกจากกันเพราะแต่�
 | `Communication` | ไฟล์ PST, OST, MSG และ OFT ของ Outlook: โฟลเดอร์ รายการ ผู้รับ สิ่งที่แนบ ผู้ติดต่อ รายการปฏิทิน และงาน |
 | `ExternalDevices` | อุปกรณ์และวอลุ่ม USB |
 | `FileAndFolderOpening` | Jump Lists, ทางลัด LNK, Microsoft Office, รายการ MRU, กล่องโต้ตอบ Open และ Save As, RecentDocs, ShellBags |
-| `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, ดัชนี Windows Search |
+| `FileExistence` | Amcache, ถังรีไซเคิล, ShimCache, แคชรูปขนาดย่อ, ดัชนี Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | งาน BITS (การดาวน์โหลดและการอัปโหลดที่เข้าคิวไว้); แคช URL ของ CryptoAPI (การดาวน์โหลดด้วย `certutil -urlcache`, CRL และการตอบกลับ OCSP); บันทึกของไฟร์วอลล์ Windows (การเชื่อมต่อที่อนุญาตและแพ็กเก็ตที่ถูกทิ้ง); คำขอ IIS และการแจ้งเตือน Sigma ของคำขอเหล่านั้นเมื่อใช้ `--sigma`; โปรไฟล์เครือข่าย อินเทอร์เฟซ แชร์ port proxy และเส้นทาง; การเชื่อมต่อ ปริมาณการรับส่งข้อมูล และ push notification ของ SRUM; ล็อกการเข้าถึงของ Apache, Nginx และ Tomcat พร้อมการแจ้งเตือน Sigma |
 | `LateralMovement` | การเชื่อมต่อขาออกของผู้ใช้ผ่าน Remote Desktop, PuTTY และ WinSCP, ไดรฟ์ที่แมปและแชร์; ล็อกของ AnyDesk, TeamViewer, Splashtop, RustDesk, Atera และ ScreenConnect; แคชบิตแมปของ RDP (ไทล์ของหน้าจอระยะไกล); การบันทึกการเข้าถึงของผู้ใช้ (ไคลเอนต์ของบทบาทต่าง ๆ บนเซิร์ฟเวอร์); นโยบายกลุ่มจาก `ntds.dit` และ SYSVOL ของ domain controller; รวมถึงบัญชี คอมพิวเตอร์ และกลุ่มของ Active Directory จาก `ntds.dit` |
@@ -485,7 +489,7 @@ Amcache และ Jump Lists แต่ละตัวมีบันทึกท
 `ScheduledTasks.csv`,
 `Registry-LsaSecrets.csv`,
 `GroupPolicy.csv`, `Registry-GroupPolicy.csv`,
-`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `WindowsSearch.csv` และ
+`PrefetchTimeline.csv`, `Prefetch.csv`, `Registry-UserAssist.csv`, `Registry-AppCompat.csv`, `Registry-Office.csv`, `Registry-FeatureUsage.csv`, `Registry-AppHistory.csv`, `Registry-MRU.csv`, `Registry-SystemInfo.csv`, `Registry-RemoteAccess.csv`, `RemoteAccessLogs.csv`, `Registry-OpenSaveMRU.csv`, `Registry-InstalledPrograms.csv`, `Registry-BAM.csv`, `Registry-MuiCache.csv`, `Registry-ShellBags.csv`, `Registry-USB.csv`, `Registry-SecuritySettings.csv`, `Registry-AuditPolicy.csv`, `Registry-Dump.csv`, `DefenderHistory.csv`, `DefenderLogs.csv`, `DefenderQuarantine.csv`, `Thumbcache.csv`, `WindowsSearch.csv` และ
 `ActivitiesCache.csv` ตารางที่ได้จากรีจิสทรีใช้คำนำหน้า `Registry-` รวมถึง
 `Registry-ShimCache.csv`, `Registry-UserAssist.csv`, `Registry-BAM.csv` และ `Registry-SystemInfo.csv`
 คีย์และค่าของไฮฟ์ทั่วไปอยู่ใน `Registry-Dump.csv` ตาราง Amcache ได้แก่
@@ -759,3 +763,12 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 บันทึกผลเป็น `ShellHistory/ShellHistory.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) เวลาเป็น UTC `-Z`
 จึงแสดงเวลาตามออฟเซ็ตที่ระบุ และ `super-timeline` สร้างหนึ่งเหตุการณ์จากแต่ละรายการที่มีเวลา รายการส่วนใหญ่
 ไม่มีเวลาและจะอยู่ในผลการพาร์สเท่านั้น ดู [ประวัติเชลล์ Unix และ REPL](../artifacts/shell-history.md)
+
+## แคชรูปขนาดย่อ { #thumbnail-caches }
+
+ค้นหาไฟล์ `thumbcache_*.db` ซึ่งรวมถึง `thumbcache_idx.db` ในทุกโฟลเดอร์ และคัดลอกระหว่างเตรียมไฟล์จาก VHDX/E01
+บันทึกผลเป็น `FileExistence/Thumbcache.csv` (หรือ `.json`/`.jsonl` ตามรูปแบบที่เลือก) หนึ่งแถวต่อรูปขนาดย่อ
+ที่แคชไว้หนึ่งรูป ไม่ได้บันทึกตัวภาพ หากต้องการภาพ ให้รัน `parse-file thumbcache --extract <DIR>` กับโฟลเดอร์
+`Explorer` ที่เก็บรวบรวมมา มีเพียงดัชนีของ Windows Vista ที่มีเวลา คือเวลาแก้ไขครั้งล่าสุดของไฟล์ต้นทาง `-Z`
+จะแสดงเวลาเหล่านี้ตามออฟเซ็ตที่ระบุ และ `super-timeline` สร้างหนึ่งเหตุการณ์จากแต่ละเวลา ดู
+[แคชรูปขนาดย่อ](../artifacts/thumbcache.md)

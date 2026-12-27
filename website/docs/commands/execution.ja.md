@@ -1,6 +1,6 @@
 # ファイルコマンド { #file-commands }
 
-`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、ジャンプ リスト、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離ファイル、Windows ファイアウォールのログ、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、タスク スケジューラのタスク ファイル、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ、IIS、Apache、Nginx、Tomcat のアクセスログ、および Unix シェルと、Python と Node.js のプロンプトの履歴) を処理します。自動ジャンプ リストは複合ファイルのコンテナーを使用し、カスタム ジャンプ リストはそれとは異なるバイナリ レイアウトを使用しますが、どちらも同じコマンドで処理します。
+`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、ジャンプ リスト、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離ファイル、Windows ファイアウォールのログ、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、タスク スケジューラのタスク ファイル、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ、IIS、Apache、Nginx、Tomcat のアクセスログ、Unix シェルと、Python と Node.js のプロンプトの履歴、およびエクスプローラーのサムネイルキャッシュ) を処理します。自動ジャンプ リストは複合ファイルのコンテナーを使用し、カスタム ジャンプ リストはそれとは異なるバイナリ レイアウトを使用しますが、どちらも同じコマンドで処理します。
 
 Windows 11 22H2+ · [プログラム互換性アシスタントのログ](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
@@ -32,6 +32,7 @@ Commands:
   remote-access          Parse AnyDesk, TeamViewer, Splashtop, RustDesk, Atera and ScreenConnect logs
   scheduled-tasks        Parse scheduled task definitions (Windows\System32\Tasks XML, Windows\Tasks .job files and exports)
   shell-history          Parse Unix shell, Python and Node.js command histories (Git Bash and WSL)
+  thumbcache             Parse Windows thumbnail caches (thumbcache_*.db) and save their images
   web-access-logs        Parse Apache, Nginx and Tomcat access logs and optionally evaluate Sigma rules
 
 Options:
@@ -709,6 +710,45 @@ juntei parse-file scheduled-tasks -f At1.job -t json
 ```
 
 各タスクのアクションごとに 1 つのレコード (アクションのないタスクでは 1 つ) を出力します。各レコードには、コマンドまたは COM ハンドラー、タスクを実行するアカウント、文章で表したトリガー、すべての設定、登録情報が含まれます。タスク スケジューラ 1.0 の `.job` ファイル (`Windows\Tasks\*.job`) も同じ列に出力され、さらに最終実行時刻 (ローカル時刻)、終了コード、状態が加わります。これらのファイルにはアカウントは記録されません。時刻は書かれたままで、どのタイムゾーンを基準にしているかも示します。概要には、`\Microsoft\` 以外のタスクが実行するコマンドが表示されます。[スケジュールされたタスクのファイル](../artifacts/scheduled-tasks.md) を参照してください。
+
+## `parse-file thumbcache` { #parse-file-thumbcache }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file thumbcache <INPUT> [OPTIONS]
+
+Read Explorer's thumbnail caches (thumbcache_16.db to thumbcache_2560.db, thumbcache_sr.db, thumbcache_wide.db,
+thumbcache_exif.db, thumbcache_wide_alternate.db, thumbcache_custom_stream.db) and thumbcache_idx.db from
+Windows Vista to Windows 11: one row per cached entry with its cache ID, image type, size, SHA-256 and checksum
+results. Windows Search keeps the same cache ID for each indexed file (System.ThumbnailCacheId).
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for thumbnail caches (thumbcache_*.db)
+  -f, --file <FILE>      File path to one thumbnail cache file or thumbcache_idx.db (a cache file is read with the thumbcache_idx.db beside it)
+
+Output:
+  -o, --output <FILE>       Save every entry's record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -x, --extract <DIR>       Save each cached image as Windows stored it (BMP, JPEG or PNG), a folder per cache file
+  -C, --clobber             Overwrite files when saving or extracting
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file thumbcache -d evidence/ -o thumbcache.csv --extract thumbnails/
+juntei parse-file thumbcache -f Explorer/thumbcache_256.db -t jsonl
+```
+
+キャッシュされたサムネイルごとに 1 つのレコードを出力します。各レコードには、キャッシュ ID、識別子、画像の形式とサイズ、SHA-256、Windows のチェックサムが一致するかどうかが含まれ、`thumbcache_idx.db` からは同じキャッシュ ID を保持するキャッシュが加わります。`--extract` は、各画像を Windows が保存したとおりの形式で、キャッシュ ファイルごとのフォルダーに保存します。キャッシュ ID は Windows Search の `System.ThumbnailCacheId` で、これによってサムネイルをそのファイルのパスと結び付けられます。[サムネイルキャッシュ](../artifacts/thumbcache.md) を参照してください。
 
 ## `parse-file web-access-logs` { #parse-file-web-access-logs }
 

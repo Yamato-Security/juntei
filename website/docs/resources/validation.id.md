@@ -333,6 +333,34 @@ dan berlanjut melewatinya, hasil keduanya berbeda: Juntei mengikuti spesifikasi 
 mempertahankan aturan baris pertama untuk seluruh order, sedangkan bmc-tools mengganti aturan di tengah
 order tersebut.
 
+## Cache thumbnail { #thumbnail-caches }
+
+`parse-file thumbcache` adalah parser milik Juntei sendiri. Sebuah pembacaan independen yang ditulis dalam
+Python khusus untuk perbandingan ini, dan tidak berbagi kode dengan Juntei, menemukan nilai yang sama di setiap
+field dari 830 entri dan entri indeks (18.234 field) dalam cache dari setiap versi format: cache Windows 10 dan
+Windows 11 milik DFIR Artifact Museum, cache uji Windows Vista, 7, 8.1, 10, dan 11 milik
+[dissect.thumbcache](https://github.com/fox-it/dissect.thumbcache), cache Windows 7 dari
+[spesimen Greendale](https://github.com/dfirlabs/greendale-specimens) milik dfirlabs, cache yang ditulis
+Windows 11 versi 26H2 di sebuah VM lab sebelum dan sesudah membuat thumbnail dari gambar yang dibuat untuk
+pengujian, serta cache sintetis Windows Vista hingga 11. Setiap checksum header dan data dari cache yang ditulis
+Windows cocok, dan tidak ada entri yang di-carve dari cache tersebut. Pengujian Juntei mencakup cache Windows 11
+milik museum, entri ketiga gambar uji dari VM lab, dan cache sintetis, termasuk berkas yang rusak.
+
+dissect.thumbcache, yang dijalankan sebagai program terpisah, membaca 820 entri yang sama, dengan ID cache,
+pengenal, ekstensi, dan SHA-256 gambar yang sama; alat ini tidak membaca cache Windows 8 (versi format 30).
+Alat ini juga membaca entri indeks yang sama, kecuali di indeks Windows 8.1, tempat alat ini membaca setiap slot
+4 byte terlambat: ID cache-nya di sana berisi byte flag, dan tak satu pun dari 51 ID cache yang dibacanya dari indeks uji
+Windows 8.1 miliknya sendiri merupakan ID sebuah entri di cache yang ada di sampingnya. Juntei membaca slot mulai dari byte
+120, tempat jumlah slot dan ukuran berkas menempatkannya dan tempat offset-nya menunjuk ke entri dengan ID cache
+yang sama. Tidak tersedia cache yang ditulis Windows 8; cache sintetisnya mengikuti deskripsi libwtcdb.
+
+ID cache tersebut adalah ID yang disimpan Windows Search. Di VM lab, ID thumbnail yang dikembalikan Windows
+melalui API thumbnail-nya (`IThumbnailCache`) dan `System.ThumbnailCacheId` milik berkas-berkasnya adalah nilai
+`CacheID` dari entri-entrinya, dan 13 item di `Windows.db` milik VM tersebut terkait dengan cache-nya. Indeks
+Windows 11 dan Windows 10 milik museum mengaitkan 7 dan 8 item (yang terakhir sama di salinan bersih maupun
+salinan dirty-nya), dan indeks Windows 7 Greendale 5 item, seperti dijelaskan di
+[Mengaitkan thumbnail dengan berkasnya](../artifacts/thumbcache.md#link-a-thumbnail-to-its-file).
+
 ## ShimCache { #shimcache }
 
 [ys-shimcache-parser](https://github.com/Yamato-Security/ys-shimcache-parser) adalah fork yang dikelola

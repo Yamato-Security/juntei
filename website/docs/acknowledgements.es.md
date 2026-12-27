@@ -138,6 +138,12 @@ que su código esté incluido en Juntei; consulte la licencia de cada proyecto.
   RDPCache de **Velociraptor** y el plugin de caché de RDP de **dissect.target** sirvieron de referencia para las
   cachés de mapas de bits de RDP, junto con la caché persistente de mapas de bits y el decodificador de RLE
   entrelazado de **FreeRDP**.
+- La documentación de **libwtcdb** de Joachim Metz sobre el formato de la caché de miniaturas del Explorador de
+  Windows, **Thumbcache Viewer** de Eric Kutcher y **dissect.thumbcache** de Fox-IT sirvieron de referencia para las
+  cachés de miniaturas, y dissect.thumbcache fue además una lectura independiente. La investigación de Yogesh Khatri,
+  publicada en su artefacto ThumbCache de **Velociraptor**, describió los identificadores de los archivos situados
+  fuera de los discos del propio equipo. El DFIR Artifact Museum aportó cachés públicas de Windows 10 y 11, y los
+  especímenes de Greendale de dfirlabs aportaron cachés de Windows 7 con su índice de Windows Search.
 
 ## Especificaciones e investigación { #specifications-and-research }
 

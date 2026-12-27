@@ -121,6 +121,12 @@ kendisine başvurun.
   **Velociraptor**'ın RDPCache artefaktı ve **dissect.target**'ın RDP önbelleği eklentisi, **FreeRDP**'nin kalıcı
   bitmap önbelleği ve serpiştirmeli (interleaved) RLE kod çözücüsüyle birlikte RDP bitmap önbellekleri için referans
   olmuştur.
+- Joachim Metz'in Windows Explorer küçük resim önbelleği biçimini anlatan **libwtcdb** belgeleri, Eric Kutcher'ın
+  **Thumbcache Viewer** aracı ve Fox-IT'nin **dissect.thumbcache** kitaplığı küçük resim önbellekleri için referans
+  olmuştur; dissect.thumbcache ayrıca bağımsız bir okuma sağlamıştır. Yogesh Khatri'nin **Velociraptor** ThumbCache
+  artefaktında yayımlanan araştırması, bilgisayarın kendi diskleri dışındaki dosyaların tanımlayıcılarını
+  açıklamıştır. DFIR Artifact Museum herkese açık Windows 10 ve 11 önbelleklerini, dfirlabs'in Greendale örnekleri de
+  Windows Search dizinleriyle birlikte Windows 7 önbelleklerini sağlamıştır.
 
 ## Spesifikasyonlar ve araştırmalar { #specifications-and-research }
 

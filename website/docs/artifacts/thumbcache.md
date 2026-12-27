@@ -113,7 +113,8 @@ and a cache file is read with the `thumbcache_idx.db` beside it, if there is one
 Damage does not stop the run. Juntei follows the entries from the first one; where an entry can't
 be followed, it searches the rest of the file for entries whose header checksum matches, and it
 searches the free space the same way. An entry that is cut short, claims more bytes than the file
-has, or has an identifier or image that runs past its end keeps what could be read, and `Problems`
+has, or has an identifier or image that runs past the end of the entry keeps what could be read,
+and `Problems`
 says what was wrong. Cache files larger than 4 GiB, indexes larger than 64 MiB and Windows 8
 pre-release caches (versions 26 and 28) are not read.
 

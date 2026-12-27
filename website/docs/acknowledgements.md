@@ -143,7 +143,7 @@ embedded in Juntei; consult each project for its license.
   caches, and dissect.thumbcache was an independent reading. Yogesh Khatri's research, published in
   his **Velociraptor** ThumbCache artifact, described the identifiers of files outside the
   computer's own disks. The DFIR Artifact Museum supplied public Windows 10 and 11 caches, and
-  dfirlabs' Greendale specimens Windows 7 caches with their Windows Search index.
+  dfirlabs' Greendale specimens supplied Windows 7 caches with their Windows Search index.
 
 ## Specifications and research
 
