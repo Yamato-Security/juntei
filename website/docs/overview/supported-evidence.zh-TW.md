@@ -1,6 +1,6 @@
 # 支援的證據類型 { #supported-evidence }
 
-[**67 類，共 279 種鑑識跡證**](#individual-artifacts)
+[**68 類，共 281 種鑑識跡證**](#individual-artifacts)
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
@@ -27,6 +27,7 @@
 | Windows 通知（`wpndatabase.db`） | `parse-sqlite notifications` | 每位使用者的應用程式送出的快顯通知、動態磚、徽章與原始通知，附有其送達與到期時間，以及酬載中的文字、啟動引數、圖片與動作；每一個已註冊接收通知的應用程式及其設定；推播通道；復原的已刪除通知 | 通知只表示 Windows 收到了它，並不表示使用者看過；Windows 只保留尚未到期的通知，且每個應用程式只保留最新的幾則；文字是應用程式寫入的內容；不讀取早期 Windows 10 的 `appdb.dat` |
 | LNK 捷徑 | `parse-file lnk` | 開啟過的目標、參數、磁碟區、共用資料夾、來源機器 | 即使目標從未執行，也可以建立捷徑 |
 | Jump Lists | `parse-file jump-lists` | 應用程式開啟過的項目、釘選、使用情形與內嵌的 LNK 資料 | 行為與保留方式因應用程式而異 |
+| 記事本索引標籤 | `parse-file notepad-tabs` | 在 Windows 11 記事本中輸入但從未儲存的文字、檔案的未儲存變更（已重播編輯）、在記事本中開啟的檔案，以及視窗的索引標籤順序 | 只有最後一個工作階段；沒有輸入的時間；在較新的版本中，已儲存檔案的索引標籤不含文字 |
 | PowerShell PSReadLine 歷程記錄 | `parse-file powershell-history` | 儲存的命令列、使用者、主機及來源行號 | 沒有逐一命令的時間戳記；檔案修改時間僅為中繼資料 |
 | PowerShell 文字記錄 | `parse-file powershell-transcript` | 命令及其輸出；每個工作階段的使用者、電腦、主機應用程式與處理程序；使用叫用標頭時，每個命令的開始時間 | 本機時間不含時區偏移；沒有叫用標頭時，命令沒有時間；以 `-Command` 執行的指令碼不會記錄任何命令 |
 | Unix Shell 與 REPL 歷程記錄（Git Bash、WSL、Python、Node.js） | `parse-file shell-history` | 在 bash、zsh、fish、ksh93 以及 Python 與 Node.js 提示字元中輸入的命令，附有使用者、WSL 發行版，以及 shell 有寫入時的時間 | 大多數項目沒有時間（bash 只有在設定 `HISTTIMEFORMAT` 時才寫入時間戳記）；大多數 shell 在結束時才儲存歷程記錄，且歷程記錄可以關閉或編輯；不讀取 WSL 2 磁碟 |
@@ -72,7 +73,7 @@
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
 | 系統資訊 | `parse-registry system-info` | 電腦與網域名稱、Windows 版本與安裝日期、時區、上次關機、上次登入的使用者、設定檔、SID | 這是收集當時的設定；`InstallDate` 會隨功能更新而變動，而 Windows 11 會自稱為 Windows 10 |
 
-## 67 類，共 279 種鑑識跡證 { #individual-artifacts }
+## 68 類，共 281 種鑑識跡證 { #individual-artifacts }
 
 以檔案類型、登錄跡證或資料庫記錄集為單位計算。BAM 和 DAM 分開計算。Windows Search 的 ESE 和 SQLite 版本歸入同一類。複本、輪替的記錄檔、復原檔案、磁碟映像檔和偵測規則均不另計。
 

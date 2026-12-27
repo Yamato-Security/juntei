@@ -1,6 +1,6 @@
 # Dateibefehle { #file-commands }
 
-`parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, Verknüpfungen, Jump Lists, die Nutzungsprotokolle von .NET Framework, den URL-Cache von CryptoAPI, den Defender-Erkennungsverlauf, die Defender-Protokolle und die Defender-Quarantäne, die Protokolle der Windows-Firewall,
+`parse-file` verarbeitet artefaktspezifische Dateien: Prefetch, Verknüpfungen, Jump Lists, die Nutzungsprotokolle von .NET Framework, den URL-Cache von CryptoAPI, den Defender-Erkennungsverlauf, die Defender-Protokolle und die Defender-Quarantäne, die Protokolle der Windows-Firewall, die gespeicherten Tabs des Editors von Windows 11,
 den PowerShell-Verlauf und die PowerShell-Transkripte,
 die PST-, OST-, MSG- und OFT-Dateien von Outlook, die Indexdateien des Papierkorbs, die Aufgabendateien der Aufgabenplanung, die Protokolle von AnyDesk, TeamViewer, Splashtop, RustDesk, Atera und ScreenConnect, die Zugriffsprotokolle von IIS, Apache, Nginx und Tomcat die Verläufe von Unix-Shells und der Eingabeaufforderungen von Python und Node.js sowie die Miniaturansichten-Caches des Explorers. Automatische Jump Lists verwenden einen Compound-File-Container; benutzerdefinierte Jump Lists verwenden ein anderes
 binäres Layout. Beide gehören zum selben Artefaktbefehl.
@@ -26,6 +26,7 @@ Commands:
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists             Parse Jump Lists
   lnk                    Parse shortcuts
+  notepad-tabs           Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
   outlook                Parse Outlook PST, OST, MSG and OFT files
   pca                    Parse Windows 11 Program Compatibility Assistant logs
   powershell-history     Parse PowerShell command history (PSReadLine)
@@ -411,6 +412,47 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 Siehe [LNK-Verknüpfungen](../artifacts/lnk.md).
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+Ein Datensatz pro Tab und einer pro WindowState-Kopie. Ein Tab zeigt Pfad, Kodierung und Zeilenenden seiner
+gespeicherten Datei, seine Einstellungen und seinen Text, wobei die nicht gespeicherten Bearbeitungen angewendet sind,
+die der Editor hinter dem Text aufbewahrt. Ein Fenster zeigt seine Tabs in Reihenfolge, den aktiven Tab sowie seine
+Position und Größe. Die Zusammenfassung listet jeden Tab mit nicht gespeichertem Text auf. Siehe
+[Editor-Tabs (Notepad)](../artifacts/notepad-tabs.md).
 
 ## `parse-file outlook` { #parse-file-outlook }
 

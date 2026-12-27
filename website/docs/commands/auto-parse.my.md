@@ -161,7 +161,7 @@ Manifest သည် hostname ကို ရှာဖွေတွေ့ရှိသ
 
 ## ၎င်း လည်ပတ်စေသော parser များ { #parsers-it-runs }
 
-[**အုပ်စု 67 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 279 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
+[**အုပ်စု 68 ခုရှိ မှုခင်းစစ်ဆေးရေး အထောက်အထား 281 မျိုး**](../overview/supported-evidence.md#individual-artifacts)
 
 Parser တစ်ခု မအောင်မြင်ခြင်းက အခြား parser များကို မရပ်တန့်စေပါ။ `auto-parse` သည် ရှာဖွေတွေ့ရှိသော ကွန်ပျူတာတိုင်းအတွက်
 ဤ job များကို လည်ပတ်စေပါသည်။ Job များသည် `parse-ntfs mft`၊ `parse-registry amcache`၊ `parse-ese srum` နှင့်
@@ -199,6 +199,7 @@ Parser တစ်ခု မအောင်မြင်ခြင်းက အခ�
   ပြက္ခဒိန် item များနှင့် task များ
 - LNK shortcut များ
 - Jump Lists
+- [Notepad tab များ](../artifacts/notepad-tabs.md): Windows 11 Notepad ၏ tab များ၊ ၎င်းတို့၏ ဖိုင်များ၊ ဆက်တင်များနှင့် စာသား (မသိမ်းရသေးသော edit များကို replay လုပ်ထားသည်) နှင့် ၎င်း၏ window များ၏ tab အစီအစဉ်
 - Recycle Bin: ဖျက်ထားသော item များ၏ မူလ path၊ အရွယ်အစား၊ ဖျက်ချိန်နှင့် အသုံးပြုသူ
 - [Thumbnail cache များ](../artifacts/thumbcache.md): Explorer က cache လုပ်ထားသော thumbnail တစ်ခုစီ၊ ၎င်း၏ cache ID၊
   ပုံအမျိုးအစား၊ အရွယ်အစားနှင့် SHA-256 တို့နှင့်အတူ (ပုံများကို မသိမ်းဆည်းပါ)
@@ -310,6 +311,8 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -460,7 +463,7 @@ Artifact တစ်ခုစီတွင် မတူညီသော column မ�
 | `BrowserActivity` | ဝဘ် ဘရောက်ဇာ history၊ download များ၊ cookie များနှင့် form history၊ ပြန်လည်ရယူထားသော ဖျက်ထားသည့် entry များ အပါအဝင်။ Internet Explorer နှင့် legacy Edge ၏ WebCache |
 | `Communication` | Outlook PST၊ OST၊ MSG နှင့် OFT ဖိုင်များ: ဖိုင်တွဲများ၊ item များ၊ လက်ခံသူများ၊ ပူးတွဲဖိုင်များ၊ contact များ၊ ပြက္ခဒိန် item များနှင့် task များ။ Windows အသိပေးချက်များ (`wpndatabase.db`) |
 | `ExternalDevices` | USB device များနှင့် volume များ |
-| `FileAndFolderOpening` | Jump Lists၊ LNK shortcut များ၊ Microsoft Office၊ MRU စာရင်းများ၊ Open နှင့် Save As dialog များ၊ RecentDocs၊ ShellBags |
+| `FileAndFolderOpening` | Jump Lists၊ LNK shortcut များ၊ Microsoft Office၊ MRU စာရင်းများ၊ Notepad tab များ၊ Open နှင့် Save As dialog များ၊ RecentDocs၊ ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, thumbnail cache များ, Windows Search အညွှန်း |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS job များ (တန်းစီထားသော download နှင့် upload များ)။ CryptoAPI ၏ URL cache (`certutil -urlcache` download များ၊ CRL များနှင့် OCSP response များ)။ Windows Firewall log များ (ခွင့်ပြုခဲ့သော connection များနှင့် drop လုပ်ခဲ့သော packet များ)။ IIS တောင်းဆိုချက်များနှင့် `--sigma` ဖြင့် ၎င်းတို့၏ Sigma သတိပေးချက်များ။ ကွန်ရက် profile များ၊ interface များ၊ share များ၊ port proxy များနှင့် route များ၊ SRUM ချိတ်ဆက်မှုများ၊ traffic နှင့် push notification များ။ Apache၊ Nginx နှင့် Tomcat access log များနှင့် ၎င်းတို့၏ Sigma alert များ |
@@ -491,6 +494,7 @@ Amcache နှင့် Jump Lists တို့တွင် ၎င်းတိ�
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -769,6 +773,10 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Unix shell နှင့် REPL မှတ်တမ်းများ { #unix-shell-and-repl-histories }
 
 `.bash_history`၊ `.sh_history`၊ `.zsh_history`၊ `.zhistory`၊ `.local\share\fish\fish_history`၊ `.python_history` နှင့် `.node_repl_history` ဖိုင်များကို အသုံးပြုသူ၊ service နှင့် system profile များတွင်လည်းကောင်း၊ WSL distribution များ၏ home folder များ (`rootfs\home\<user>` နှင့် `rootfs\root`၊ ပထမဆုံး WSL release ၏ `lxss\home\<user>` နှင့် `lxss\root`) တွင်လည်းကောင်း ရှာဖွေပြီး VHDX/E01 staging လုပ်စဉ် ကူးယူသည်။ အခြား folder များရှိ တူညီသောအမည်ရှိ ဖိုင်များကို ချန်လှပ်သည်။ ရလဒ်များကို `ShellHistory/ShellHistory.csv` (သို့မဟုတ် ရွေးထားသည့်ပုံစံအလိုက် `.json`/`.jsonl`) အဖြစ် သိမ်းသည်။ အချိန်များသည် UTC ဖြစ်သောကြောင့် `-Z` သည် ၎င်းတို့ကို ၎င်း၏ offset ဖြင့် ပြသပြီး `super-timeline` သည် အချိန်ပါသော entry တစ်ခုစီမှ event တစ်ခုကို ဖန်တီးသည်။ entry အများစုတွင် အချိန် မပါသဖြင့် ခွဲခြမ်းစိတ်ဖြာထားသော ရလဒ်များတွင်သာ ကျန်သည်။ [Unix shell နှင့် REPL မှတ်တမ်း](../artifacts/shell-history.md) ကို ကြည့်ပါ။
+
+## Notepad tab များ { #notepad-tabs }
+
+`TabState` နှင့် `WindowState` folder များထဲရှိ GUID ဖြင့် အမည်ပေးထားသော ဖိုင်များ (`<GUID>.bin`၊ `<GUID>.0.bin` နှင့် `<GUID>.1.bin`) ကို မည်သည့် profile တွင်မဆို ရှာဖွေပြီး VHDX/E01 staging လုပ်စဉ် ကူးယူသည်။ အခြား folder များရှိ တူညီသောအမည်ရှိ ဖိုင်များကို ချန်လှပ်သည်။ ရလဒ်များကို `FileAndFolderOpening/NotepadTabs.csv` (သို့မဟုတ် ရွေးထားသည့်ပုံစံအလိုက် `.json`/`.jsonl`) အဖြစ် သိမ်းသည်။ Notepad သိမ်းထားသော ဖိုင်အချိန်များသည် UTC ဖြစ်သောကြောင့် `-Z` သည် ၎င်းတို့ကို ၎င်း၏ offset ဖြင့် ပြသပြီး `super-timeline` သည် tab တစ်ခုစီတွင် သိမ်းထားသော ဖိုင်အချိန်မှ event တစ်ခုကို ဖန်တီးသည်။ [Notepad tab များ](../artifacts/notepad-tabs.md) ကို ကြည့်ပါ။
 
 ## Thumbnail cache များ { #thumbnail-caches }
 

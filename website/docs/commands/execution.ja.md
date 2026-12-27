@@ -1,6 +1,6 @@
 # ファイルコマンド { #file-commands }
 
-`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、ジャンプ リスト、.NET Framework の使用状況ログ、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離ファイル、Windows ファイアウォールのログ、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、タスク スケジューラのタスク ファイル、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ、IIS、Apache、Nginx、Tomcat のアクセスログ、Unix シェルと、Python と Node.js のプロンプトの履歴、およびエクスプローラーのサムネイルキャッシュ) を処理します。自動ジャンプ リストは複合ファイルのコンテナーを使用し、カスタム ジャンプ リストはそれとは異なるバイナリ レイアウトを使用しますが、どちらも同じコマンドで処理します。
+`parse-file` は、アーティファクト固有のファイル (Prefetch、ショートカット、ジャンプ リスト、.NET Framework の使用状況ログ、CryptoAPI の URL キャッシュ、Defender の検出履歴、ログ、隔離ファイル、Windows ファイアウォールのログ、Windows 11 のメモ帳が保存したタブ、PowerShell の履歴とトランスクリプト、Outlook の PST、OST、MSG、OFT ファイル、ごみ箱のインデックス ファイル、タスク スケジューラのタスク ファイル、AnyDesk、TeamViewer、Splashtop、RustDesk、Atera、ScreenConnect のログ、IIS、Apache、Nginx、Tomcat のアクセスログ、Unix シェルと、Python と Node.js のプロンプトの履歴、およびエクスプローラーのサムネイルキャッシュ) を処理します。自動ジャンプ リストは複合ファイルのコンテナーを使用し、カスタム ジャンプ リストはそれとは異なるバイナリ レイアウトを使用しますが、どちらも同じコマンドで処理します。
 
 Windows 11 22H2+ · [プログラム互換性アシスタントのログ](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
 
@@ -23,6 +23,7 @@ Commands:
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists             Parse Jump Lists
   lnk                    Parse shortcuts
+  notepad-tabs           Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
   outlook                Parse Outlook PST, OST, MSG and OFT files
   pca                    Parse Windows 11 Program Compatibility Assistant logs
   powershell-history     Parse PowerShell command history (PSReadLine)
@@ -394,6 +395,43 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 [LNK ショートカット](../artifacts/lnk.md) を参照してください。
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+タブごとに 1 つ、WindowState のコピーごとに 1 つのレコードを出力します。タブのレコードには、保存されたファイルのパス、エンコーディング、改行コード、設定、テキストが含まれます。テキストには、その後ろにメモ帳が保持している未保存の編集を再現します。ウィンドウのレコードには、タブの並び順、アクティブなタブ、位置とサイズが含まれます。概要には、未保存のテキストがあるすべてのタブが一覧表示されます。[メモ帳のタブ](../artifacts/notepad-tabs.md)を参照してください。
 
 ## `parse-file outlook` { #parse-file-outlook }
 

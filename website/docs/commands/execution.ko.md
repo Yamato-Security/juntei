@@ -1,7 +1,7 @@
 # 파일 명령어 { #file-commands }
 
 `parse-file`는 아티팩트별 파일을 처리합니다: Prefetch, 바로 가기, Jump Lists, .NET Framework의 사용 로그, CryptoAPI의 URL 캐시, Defender
-탐지 기록, 로그 및 격리 데이터, Windows 방화벽 로그, PowerShell 기록 및 트랜스크립트, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, 작업 스케줄러의 작업 파일, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그, IIS, Apache, Nginx 및 Tomcat의 액세스 로그, Unix 셸과 Python 및 Node.js 프롬프트의 기록, 그리고 탐색기의 썸네일 캐시. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
+탐지 기록, 로그 및 격리 데이터, Windows 방화벽 로그, Windows 11 메모장이 보관한 탭, PowerShell 기록 및 트랜스크립트, Outlook의 PST, OST, MSG 및 OFT 파일, 휴지통의 인덱스 파일, 작업 스케줄러의 작업 파일, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera 및 ScreenConnect의 로그, IIS, Apache, Nginx 및 Tomcat의 액세스 로그, Unix 셸과 Python 및 Node.js 프롬프트의 기록, 그리고 탐색기의 썸네일 캐시. 자동(Automatic) Jump Lists는 복합 파일(compound file) 컨테이너를 사용하고, 사용자 지정(Custom)
 Jump Lists는 다른 바이너리 레이아웃을 사용합니다. 두 가지 모두 같은 아티팩트 명령어에 속합니다.
 
 Windows 11 22H2+ · [프로그램 호환성 관리자 로그](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -25,6 +25,7 @@ Commands:
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists             Parse Jump Lists
   lnk                    Parse shortcuts
+  notepad-tabs           Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
   outlook                Parse Outlook PST, OST, MSG and OFT files
   pca                    Parse Windows 11 Program Compatibility Assistant logs
   powershell-history     Parse PowerShell command history (PSReadLine)
@@ -405,6 +406,43 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 [LNK 바로 가기](../artifacts/lnk.md)를 참조하십시오.
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+탭마다 레코드를 하나씩, WindowState 사본마다 레코드를 하나씩 출력합니다. 탭 레코드에는 저장된 파일의 경로, 인코딩, 줄 끝 형식, 설정, 텍스트가 들어 있으며, 텍스트에는 메모장이 텍스트 뒤에 보관하는 저장되지 않은 편집이 재생되어 있습니다. 창 레코드에는 탭 순서, 활성 탭, 창의 위치와 크기가 들어 있습니다. 요약에는 저장되지 않은 텍스트가 있는 모든 탭이 나열됩니다. [메모장 탭](../artifacts/notepad-tabs.md)을 참조하십시오.
 
 ## `parse-file outlook` { #parse-file-outlook }
 

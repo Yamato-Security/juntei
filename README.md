@@ -23,7 +23,7 @@ supported artifact, interpret each output field, and avoid common forensic-analy
 
 ## Supported artifacts
 
-Juntei supports **279 individual Windows forensic artifacts in 67 families**.
+Juntei supports **281 individual Windows forensic artifacts in 68 families**.
 The count for each family covers distinct evidence sources, such as BAM and DAM.
 [See the full inventory and counting method](https://yamato-security.github.io/juntei/overview/supported-evidence/#individual-artifacts).
 
@@ -128,6 +128,7 @@ for coverage reporting, resource limits, and interpreting matches.
 | **[Recent documents](https://yamato-security.github.io/juntei/artifacts/recentdocs/)** (`NTUSER.DAT` `RecentDocs`) — Recently accessed files and folders in most-recently-used order. | Registry | 1 |
 | **[Open and Save As dialogs](https://yamato-security.github.io/juntei/artifacts/opensavemru/)** (`NTUSER.DAT` `ComDlg32`) — Files opened or saved through the common dialogs, by extension, and the programs and folders that used them. | Registry | 5 |
 | **[ShellBags](https://yamato-security.github.io/juntei/artifacts/shellbags/)** (`UsrClass.dat`, `NTUSER.DAT` `BagMRU`) — Folders a user opened in Explorer, including removable drives, network shares, portable devices, ZIP archives and FTP sites, as full paths. | Registry | 1 |
+| **[Notepad tabs](https://yamato-security.github.io/juntei/artifacts/notepad-tabs/)** (`TabState`, `WindowState`) — The tabs Windows 11 Notepad keeps between sessions: each saved file's path, encoding and settings, the text of unsaved tabs and unsaved changes with the edits replayed, and each window's tab order. | File | 2 |
 
 ### External Devices
 

@@ -1,7 +1,7 @@
 # Comandos de arquivos { #file-commands }
 
 `parse-file` trata arquivos específicos de artefatos: Prefetch, atalhos, Jump Lists, os logs de uso do .NET Framework, o cache de URLs da CryptoAPI, o histórico de detecções, os logs e a quarentena do
-Defender, os logs do Firewall do Windows, o histórico e as transcrições do PowerShell, os arquivos PST, OST, MSG e OFT do Outlook, os arquivos de índice da Lixeira, os arquivos de tarefas do Agendador de Tarefas, os logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect, os logs de acesso do IIS, Apache, Nginx e Tomcat, os históricos dos shells Unix e dos prompts do Python e do Node.js e os caches de miniaturas do Explorer. As Jump Lists automáticas usam um contêiner de arquivo composto; as Jump Lists personalizadas usam um
+Defender, os logs do Firewall do Windows, as abas guardadas pelo Bloco de Notas do Windows 11, o histórico e as transcrições do PowerShell, os arquivos PST, OST, MSG e OFT do Outlook, os arquivos de índice da Lixeira, os arquivos de tarefas do Agendador de Tarefas, os logs do AnyDesk, TeamViewer, Splashtop, RustDesk, Atera e ScreenConnect, os logs de acesso do IIS, Apache, Nginx e Tomcat, os históricos dos shells Unix e dos prompts do Python e do Node.js e os caches de miniaturas do Explorer. As Jump Lists automáticas usam um contêiner de arquivo composto; as Jump Lists personalizadas usam um
 layout binário diferente. Ambas pertencem ao mesmo comando de artefato.
 
 Windows 11 22H2+ · [Logs do Assistente de Compatibilidade de Programas](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -25,6 +25,7 @@ Commands:
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists             Parse Jump Lists
   lnk                    Parse shortcuts
+  notepad-tabs           Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
   outlook                Parse Outlook PST, OST, MSG and OFT files
   pca                    Parse Windows 11 Program Compatibility Assistant logs
   powershell-history     Parse PowerShell command history (PSReadLine)
@@ -409,6 +410,46 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 Consulte [Atalhos LNK](../artifacts/lnk.md).
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+Um registro por aba e um por cópia de WindowState. Uma aba mostra o caminho, a codificação e os finais de linha do
+arquivo salvo, as configurações e o texto, com as edições não salvas que o Bloco de Notas guarda depois do texto
+reaplicadas. Uma janela mostra suas abas em ordem, a aba ativa e sua posição e tamanho. O resumo lista cada aba com
+texto não salvo. Consulte [Abas do Bloco de Notas](../artifacts/notepad-tabs.md).
 
 ## `parse-file outlook` { #parse-file-outlook }
 

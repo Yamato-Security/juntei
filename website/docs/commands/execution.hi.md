@@ -1,7 +1,7 @@
 # फ़ाइल कमांड { #file-commands }
 
 `parse-file` आर्टिफ़ैक्ट-विशिष्ट फ़ाइलों को संभालता है: Prefetch, शॉर्टकट, Jump Lists, .NET Framework के usage logs, CryptoAPI का URL cache, Defender
-पहचान इतिहास, logs और क्वारंटीन, Windows Firewall logs, PowerShell इतिहास और ट्रांसक्रिप्ट, Outlook की PST, OST, MSG और OFT फ़ाइलें, रीसायकल बिन की index फ़ाइलें, Task Scheduler की task फ़ाइलें, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect के logs, IIS, Apache, Nginx और Tomcat के access logs, Unix shells तथा Python और Node.js prompts की histories, और Explorer के thumbnail caches। Automatic Jump Lists एक compound-file
+पहचान इतिहास, logs और क्वारंटीन, Windows Firewall logs, Windows 11 Notepad के सहेजे गए tabs, PowerShell इतिहास और ट्रांसक्रिप्ट, Outlook की PST, OST, MSG और OFT फ़ाइलें, रीसायकल बिन की index फ़ाइलें, Task Scheduler की task फ़ाइलें, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera और ScreenConnect के logs, IIS, Apache, Nginx और Tomcat के access logs, Unix shells तथा Python और Node.js prompts की histories, और Explorer के thumbnail caches। Automatic Jump Lists एक compound-file
 container का उपयोग करती हैं; custom Jump Lists एक अलग binary layout का उपयोग करती हैं। दोनों एक ही
 आर्टिफ़ैक्ट command के अंतर्गत आती हैं।
 
@@ -26,6 +26,7 @@ Commands:
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists             Parse Jump Lists
   lnk                    Parse shortcuts
+  notepad-tabs           Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
   outlook                Parse Outlook PST, OST, MSG and OFT files
   pca                    Parse Windows 11 Program Compatibility Assistant logs
   powershell-history     Parse PowerShell command history (PSReadLine)
@@ -410,6 +411,43 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 [LNK शॉर्टकट](../artifacts/lnk.md) देखें।
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+हर tab के लिए एक record और हर WindowState copy के लिए एक record। Tab अपनी सहेजी गई file का path, encoding और line endings, अपनी settings और अपना text दिखाता है, जिसमें Notepad द्वारा text के बाद रखे गए बिना सहेजे edits replay किए जाते हैं। Window अपने tabs क्रम में, active tab और अपनी position और size दिखाती है। सारांश बिना सहेजे text वाले हर tab की सूची देता है। [Notepad टैब](../artifacts/notepad-tabs.md) देखें।
 
 ## `parse-file outlook` { #parse-file-outlook }
 

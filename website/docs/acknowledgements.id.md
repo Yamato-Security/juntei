@@ -105,6 +105,11 @@ disematkan di dalam Juntei; periksa lisensi masing-masing proyek.
   membacanya.
 - Parser Windows Firewall milik **Plaso** beserta log ujinya menjadi referensi untuk log Windows Firewall,
   bersama dokumentasi Microsoft tentang field log tersebut; log uji milik plaso ada dalam pengujian Juntei.
+- **Notepad-State-Library** (MIT) dan tulisan blog dari ogmini menjadi referensi untuk berkas tab dan jendela
+  Notepad Windows 11, bersama tulisan AbdulRhman Alfaifi *Exploring Windows Artifacts: Notepad Files*,
+  **notepad_parser** miliknya (MIT atau Apache-2.0), dan artefak `Windows.Forensics.NotepadParser` dari
+  **Velociraptor**. Berkas uji publik dari Notepad-State-Library dan
+  notepad_parser ada dalam pengujian Juntei, dan notepad_parser menjadi pembacaan independen.
 - Skema Task Scheduler milik Microsoft menjadi referensi untuk berkas tugas terjadwal; DFIR Artifact Museum
   menyediakan berkas tugas publik dari Windows 10 dan Windows Server 2022. Format berkas .JOB dalam
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

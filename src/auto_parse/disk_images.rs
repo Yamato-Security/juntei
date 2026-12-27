@@ -804,7 +804,9 @@ fn plan(
         // Defender's protection and detection logs, by name.
         || crate::defender_logs::is_log_path(&parent.join(&entry.name))
         // Windows Firewall logs by Windows' names; logs at another path by their header.
-        || crate::firewall::is_log_path(&parent.join(&entry.name));
+        || crate::firewall::is_log_path(&parent.join(&entry.name))
+        // Windows 11 Notepad's tab and window files, by name, in TabState and WindowState.
+        || crate::notepad_tabs::is_state_path(&parent.join(&entry.name));
     if !local {
         // Keep the name and times. Report the file only when a parser would have read it.
         return if selected {
@@ -1509,6 +1511,61 @@ pub(super) mod tests {
                 &entry,
                 false,
                 Path::new("C/Users/sample/AppData/LocalLow/Microsoft/MetaData")
+            ),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+    }
+
+    #[test]
+    fn notepad_tab_and_window_files_are_staged_by_folder() {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let root = tempfile::tempdir().unwrap();
+        let image_path = root.path().join("sample.vhdx");
+        let gz = File::open(repo.join("test_files/vhdx/sample.vhdx.gz")).unwrap();
+        io::copy(
+            &mut flate2::read::GzDecoder::new(gz),
+            &mut File::create(&image_path).unwrap(),
+        )
+        .unwrap();
+        let image = Arc::new(Image::open(&image_path).unwrap());
+        let mut record = ROOT_RECORD;
+        let mut entry = None;
+        for name in ["C", "Users", "sample", "Data", "small.txt"] {
+            let next = image.volumes[0].lookup(record, name).unwrap().unwrap();
+            record = next.record;
+            entry = Some(next);
+        }
+        let mut entry = entry.unwrap();
+        let local = "C/Users/sample/AppData/Local/Packages/Microsoft.WindowsNotepad_8wekyb3d8bbwe/LocalState";
+        for (folder, name) in [
+            ("TabState", "8f26d31e-5348-4473-a2ee-abaae49a1e9c.bin"),
+            ("TabState", "8f26d31e-5348-4473-a2ee-abaae49a1e9c.1.bin"),
+            ("WindowState", "51a0c5de-5d34-46c0-82c7-4dc615c0dfec.0.bin"),
+        ] {
+            entry.name = name.into();
+            let folder = format!("{local}/{folder}");
+            assert!(
+                matches!(
+                    plan(&image, 0, &entry, false, Path::new(&folder)),
+                    Ok(Some(Plan::Copy))
+                ),
+                "{folder}/{name}"
+            );
+        }
+        // The same name elsewhere, and another name in TabState, are not Notepad's.
+        entry.name = "8f26d31e-5348-4473-a2ee-abaae49a1e9c.bin".into();
+        assert!(matches!(
+            plan(&image, 0, &entry, false, Path::new(local)),
+            Ok(Some(Plan::Placeholder(_)))
+        ));
+        entry.name = "notes.bin".into();
+        assert!(matches!(
+            plan(
+                &image,
+                0,
+                &entry,
+                false,
+                Path::new(&format!("{local}/TabState"))
             ),
             Ok(Some(Plan::Placeholder(_)))
         ));

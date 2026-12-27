@@ -162,7 +162,7 @@ Konfigurasi zona waktu sistem yang dikumpulkan tersedia di hasil
 
 ## Parser yang dijalankannya { #parsers-it-runs }
 
-[**279 artefak dalam 67 kelompok**](../overview/supported-evidence.md#individual-artifacts)
+[**281 artefak dalam 68 kelompok**](../overview/supported-evidence.md#individual-artifacts)
 
 Kegagalan satu parser tidak menghentikan parser lainnya. `auto-parse` menjalankan tugas-tugas ini untuk setiap komputer
 yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasarkan sumber yang sama seperti penguraian manual, seperti
@@ -198,6 +198,8 @@ yang ditemukan. Tugas-tugas ini menggunakan perintah yang dikelompokkan berdasar
 - Berkas PST, OST, MSG, dan OFT Outlook: folder, item, penerima, lampiran, kontak, item kalender, dan tugas
 - Pintasan LNK
 - Jump Lists
+- [Tab Notepad](../artifacts/notepad-tabs.md): tab Notepad Windows 11 beserta berkas, pengaturan, dan teksnya (edit
+  yang belum disimpan diterapkan ulang) serta urutan tab di jendela-jendelanya
 - Recycle Bin: path asli, ukuran, waktu penghapusan, dan pengguna dari item yang dihapus
 - [Cache thumbnail](../artifacts/thumbcache.md): setiap thumbnail yang di-cache Explorer, dengan ID cache,
   tipe gambar, ukuran, dan SHA-256-nya (gambarnya tidak disimpan)
@@ -309,6 +311,8 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -459,7 +463,7 @@ CSV menyimpan tabel terpisah karena setiap artefak memiliki kolom yang berbeda:
 | `BrowserActivity` | Riwayat, unduhan, cookie, dan riwayat formulir browser web, termasuk entri terhapus yang dipulihkan; WebCache milik Internet Explorer dan Edge lama |
 | `Communication` | Berkas PST, OST, MSG, dan OFT Outlook: folder, item, penerima, lampiran, kontak, item kalender, dan tugas; notifikasi Windows (`wpndatabase.db`) |
 | `ExternalDevices` | Perangkat dan volume USB |
-| `FileAndFolderOpening` | Jump Lists, pintasan LNK, Microsoft Office, daftar MRU, dialog Open dan Save As, RecentDocs, ShellBags |
+| `FileAndFolderOpening` | Jump Lists, pintasan LNK, Microsoft Office, daftar MRU, tab Notepad, dialog Open dan Save As, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, cache thumbnail, indeks Windows Search |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, Jurnal USN |
 | `NetworkActivity` | Job BITS (unduhan dan unggahan dalam antrean); cache URL CryptoAPI (unduhan `certutil -urlcache`, CRL, dan respons OCSP); log Windows Firewall (koneksi yang diizinkan dan paket yang dibuang); permintaan IIS dan, dengan `--sigma`, peringatan Sigma-nya; profil jaringan, antarmuka, share, port proxy, dan route; koneksi, lalu lintas, dan push notification SRUM; log akses Apache, Nginx, dan Tomcat beserta peringatan Sigma-nya |
@@ -490,6 +494,7 @@ Nama berkas CSV default adalah `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, 
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -764,6 +769,10 @@ Berkas bernama `PowerShell_transcript.*.txt` ditemukan di folder mana pun dan di
 ## Riwayat shell Unix dan REPL { #unix-shell-and-repl-histories }
 
 Berkas `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history`, dan `.node_repl_history` ditemukan di profil pengguna, layanan, dan sistem serta di folder home distribusi WSL (`rootfs\home\<user>` dan `rootfs\root`, serta `lxss\home\<user>` dan `lxss\root` pada rilis WSL pertama), lalu disalin saat staging VHDX/E01. Nama yang sama di folder lain dikecualikan. Hasil disimpan sebagai `ShellHistory/ShellHistory.csv` (atau `.json`/`.jsonl` sesuai format pilihan). Waktunya dalam UTC, sehingga `-Z` menampilkannya pada offset yang dipilih, dan `super-timeline` membuat peristiwa dari setiap entri yang memiliki waktu. Sebagian besar entri tidak memiliki waktu dan hanya ada dalam hasil penguraian. Lihat [Riwayat shell Unix dan REPL](../artifacts/shell-history.md).
+
+## Tab Notepad { #notepad-tabs }
+
+Berkas yang dinamai dengan GUID (`<GUID>.bin`, `<GUID>.0.bin`, dan `<GUID>.1.bin`) di folder `TabState` dan `WindowState` ditemukan di profil mana pun, lalu disalin saat staging VHDX/E01. Nama yang sama di folder lain dikecualikan. Hasil disimpan sebagai `FileAndFolderOpening/NotepadTabs.csv` (atau `.json`/`.jsonl` sesuai format pilihan). Waktu berkas yang tersimpan dalam UTC, sehingga `-Z` menampilkannya pada offset yang dipilih, dan `super-timeline` membuat peristiwa dari waktu berkas tersimpan milik setiap tab. Lihat [Tab Notepad](../artifacts/notepad-tabs.md).
 
 ## Cache thumbnail { #thumbnail-caches }
 

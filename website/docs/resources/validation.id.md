@@ -345,6 +345,30 @@ publik, seluruh 13.057 sel perbandingan bersama—termasuk timestamp hingga 100 
 parser referensi. Enam berkas yang ditolak parser referensi (custom list kosong, footer yang hilang, atau berkas
 yang bukan Jump List) didekode atau dilaporkan secara eksplisit oleh Juntei.
 
+## Tab Notepad { #notepad-tabs }
+
+`parse-file notepad-tabs` membaca berkas-berkas itu sendiri. Sebuah pembaca Python independen yang ditulis untuk
+perbandingan ini berdasarkan deskripsi format dari ogmini dan AbdulRhman Alfaifi, dan tidak berbagi kode dengan
+Juntei, memberikan nilai yang sama pada seluruh 1.449 field dari 63 catatan dalam berkas uji lab, ogmini, dan
+sintetis, serta pada empat snapshot tambahan dari sesi lab. Satu-satunya perbedaan ada pada berkas sintetis yang
+rusak, tempat Juntei mempertahankan apa yang dapat dibaca sedangkan pembaca yang lebih ketat tidak: teks yang
+terpotong, bagian yang masih terbaca dari potongan edit yang terpotong, catatan berkas status tanpa berkas tab dan
+salinan jendela yang terpotong, serta tab yang ditempatkan oleh satu-satunya salinan jendela dengan daftar tab yang
+utuh (yang gagal dalam pemeriksaan CRC32-nya). Waktu berkas setelah tahun 9999 kosong di Juntei, disertai masalah
+yang dilaporkan.
+
+[notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 karya Alfaifi, yang dibangun dari kode
+sumber, membaca 125 berkas tab: berkas lab pada delapan titik sesi, berkas ogmini, berkas sintetis, dan sampel milik
+notepad_parser sendiri, dengan sampel yang besar tidak dimasukkan ke dalam pengujian Juntei. Seluruh 1.541 nilai yang
+dibandingkan cocok dengan nilai Juntei: jenis tab, path, ukuran, waktu berkas (hingga detik, sebagaimana ditampilkan
+notepad_parser), SHA-256, encoding, akhir baris, teks dengan potongan edit diterapkan, jumlah potongan, dan, untuk
+tab tanpa berkas status, seleksi dan pengaturannya.
+
+Berkas lab berasal dari Notepad 11.2609 di Windows 11, yang dioperasikan dengan ketukan tombol pada sebuah VM. Waktu
+tersimpan setiap tab berkas sama dengan waktu tulis terakhir berkasnya, hingga ketelitian 100 nanodetik, sebagaimana
+diatur sebelum Notepad membukanya atau sebagaimana ditinggalkan oleh penyimpanan Notepad sendiri, dan teks hasil
+penerapan ulang setiap tab cocok dengan apa yang diketik.
+
 ## Keranjang Sampah (Recycle Bin) { #recycle-bin }
 
 `parse-file recycle-bin` adalah parser milik Juntei sendiri. Pada sampel publik

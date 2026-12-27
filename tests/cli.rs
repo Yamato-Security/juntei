@@ -748,8 +748,8 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             "browser" | "webcache" => "BrowserActivity",
             "notifications" | "outlook" => "Communication",
             "usb" => "ExternalDevices",
-            "jump-lists" | "lnk" | "mru" | "office" | "opensavemru" | "recentdocs"
-            | "shellbags" => "FileAndFolderOpening",
+            "jump-lists" | "lnk" | "mru" | "notepad-tabs" | "office" | "opensavemru"
+            | "recentdocs" | "shellbags" => "FileAndFolderOpening",
             "amcache" | "recycle-bin" | "shimcache" | "thumbcache" | "windows-search" => {
                 "FileExistence"
             }
@@ -837,6 +837,7 @@ fn auto_parse_creates_host_csvs_and_one_siem_ready_jsonl() {
             | "clr-usage-logs"
             | "cryptnet-url-cache"
             | "firewall"
+            | "notepad-tabs"
             | "scheduled-tasks"
             | "rdp-cache"
             | "recycle-bin"

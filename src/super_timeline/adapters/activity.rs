@@ -1160,6 +1160,48 @@ pub(super) fn firewall(b: &mut Builder<'_, '_>) {
     b.named(&["Time"], &label, role, false);
 }
 
+/// Windows 11 Notepad's tabs (`parse-file notepad-tabs`): a file tab at the file's last write
+/// time as Notepad last read or saved it (UTC), which it keeps only while the tab has unsaved
+/// changes. It is the file's time, not when the tab was opened or edited. Untitled tabs, file
+/// tabs without unsaved changes and window records have no time and stay in the parsed input.
+pub(super) fn notepad_tabs(b: &mut Builder<'_, '_>) {
+    for key in [
+        "TabType",
+        "TabStatus",
+        "SavedFileSize",
+        "FileSHA256",
+        "Encoding",
+        "LineEndings",
+        "Text",
+        "UnsavedChunks",
+        "DeletedText",
+        "WindowID",
+        "TabPosition",
+        "IsActiveTab",
+        "StateFile",
+        "Problems",
+    ] {
+        if let Some((actual, value)) = field(b.value, key).filter(|(_, value)| {
+            !value.is_null()
+                && value.as_str() != Some("")
+                && value.as_array().is_none_or(|items| !items.is_empty())
+        }) {
+            b.extra.insert(actual.into(), compact(value, 0));
+        }
+    }
+    b.user = text(b.value, &["User"]);
+    b.path = text(b.value, &["FilePath"]);
+    b.id = format!("NotepadTab:{}:{}", text(b.value, &["TabID"]), b.source);
+    if text(b.value, &["RecordType"]) == "Tab" {
+        b.named(
+            &["FileModified"],
+            "Notepad tab stored file modification",
+            "target_metadata",
+            true,
+        );
+    }
+}
+
 /// PowerShell transcripts (`parse-file powershell-transcript`): each session's start and end, and
 /// each command at the start time PowerShell wrote for it. The times are the computer's local
 /// time without an offset, so they need `--assume-offset`. A command without a start time (no

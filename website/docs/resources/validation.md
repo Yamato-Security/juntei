@@ -353,6 +353,29 @@ Jump Lists, all 13,057 shared comparison cellsâ€”including timestamps to 100 nsâ
 reference parser. Six files the reference refused (empty custom lists, a missing footer, or a file
 that was not a Jump List) were either decoded or explicitly reported by Juntei.
 
+## Notepad tabs
+
+`parse-file notepad-tabs` reads the files itself. An independent Python reader written for the
+comparison from ogmini's and AbdulRhman Alfaifi's descriptions of the format, which shares no code
+with Juntei, gives the same value in all 1,449 fields of the 63 records of the lab, ogmini and
+synthetic test files, and in four more snapshots of the lab session. The only differences are on
+the damaged synthetic files, where Juntei keeps what can be read and the stricter reader does not:
+a cut text, the readable part of a cut edit chunk, the records of state files without a tab file
+and of a cut window copy and the tab placed by the only window copy with a whole tab list (which
+fails its CRC32 check). A file time past the year 9999 is empty in Juntei, with a problem.
+
+Alfaifi's [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0, built from
+source, reads 125 tab files: the lab files at eight points of the session, ogmini's files, the
+synthetic files and notepad_parser's own samples, with the large ones left out of Juntei's tests.
+All 1,541 compared values agree with Juntei's: the tab type, path, size, file time (to the second,
+as notepad_parser shows it), SHA-256, encoding, line endings, the text with the edit chunks
+applied, the number of chunks and, for tabs without a state file, the selection and settings.
+
+The lab files are from Notepad 11.2609 on Windows 11, driven with keystrokes on a VM. Each file
+tab's stored time equals the file's last write time, to the 100 nanoseconds, as set before Notepad
+opened it or as Notepad's own save left it, and the replayed text of every tab matches what was
+typed.
+
 ## Recycle Bin
 
 `parse-file recycle-bin` is Juntei's own parser. On the public samples of

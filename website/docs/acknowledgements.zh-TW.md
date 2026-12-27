@@ -97,6 +97,7 @@ Juntei 中；授權條款請參閱各專案。
   寫入與讀取這些歷程記錄的 bash、zsh、fish、ksh93、CPython、libedit 與 Node.js 原始碼。
 - **Plaso** 的 Windows 防火牆剖析器及其測試記錄檔，是 Windows 防火牆記錄檔的參考依據，另外也參考了
   Microsoft 對記錄檔欄位的說明文件；plaso 的測試記錄檔收錄於 Juntei 的測試中。
+- ogmini 的 **Notepad-State-Library**（MIT）與部落格文章是 Windows 11 記事本索引標籤與視窗檔案的參考依據，另外也參考了 AbdulRhman Alfaifi 的文章 *Exploring Windows Artifacts: Notepad Files*、他的 **notepad_parser**（MIT 或 Apache-2.0），以及 **Velociraptor** 的 `Windows.Forensics.NotepadParser` 跡證定義。Notepad-State-Library 與 notepad_parser 的公開測試檔案收錄於 Juntei 的測試中，notepad_parser 則提供了獨立的讀取結果。
 - Microsoft 的工作排程器結構描述是排程工作檔案的參考依據；DFIR Artifact Museum 提供了 Windows 10 與 Windows Server 2022 的公開工作檔案。Microsoft [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18) 的 .JOB 檔案格式是工作排程器 1.0 `.job` 檔案的參考依據，**Plaso** 的 `winjob` 剖析器則是第二個參考依據；Plaso 的 `wintask.job` 測試檔案收錄於 Juntei 的測試中。
 - **Apache httpd**、**Nginx** 與 **Apache Tomcat** 的說明文件與原始碼是網頁伺服器存取記錄檔的參考依據，
   **Plaso** 的 Apache 存取記錄剖析器則提供了獨立的讀取結果；Plaso 的 `apache_access.log` 測試檔案，以及

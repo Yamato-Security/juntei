@@ -359,6 +359,29 @@ Jump Lists hinweg stimmten alle 13.057 gemeinsamen Vergleichszellen – einschli
 Referenzparser überein. Sechs Dateien, die die Referenz ablehnte (leere benutzerdefinierte Listen, eine fehlende Fußzeile oder eine Datei,
 die keine Jump List war), wurden von Juntei entweder dekodiert oder ausdrücklich gemeldet.
 
+## Editor-Tabs { #notepad-tabs }
+
+`parse-file notepad-tabs` liest die Dateien selbst. Ein unabhängiger Python-Leser, der für den Vergleich anhand der
+Formatbeschreibungen von ogmini und AbdulRhman Alfaifi geschrieben wurde und keinen Code mit Juntei teilt, liefert in
+allen 1.449 Feldern der 63 Datensätze aus den Labor-, ogmini- und synthetischen Testdateien sowie in vier weiteren
+Snapshots der Laborsitzung denselben Wert. Die einzigen Unterschiede betreffen die beschädigten synthetischen Dateien,
+bei denen Juntei behält, was lesbar ist, der strengere Leser aber nicht: einen abgeschnittenen Text, den lesbaren Teil
+eines abgeschnittenen Bearbeitungsblocks, die Datensätze von Zustandsdateien ohne Tab-Datei und einer abgeschnittenen
+Fensterkopie sowie den Tab, den die einzige Fensterkopie mit vollständiger Tab-Liste einordnet (die ihre
+CRC32-Prüfung nicht besteht). Eine Dateizeit nach dem Jahr 9999 ist in Juntei leer, und Juntei meldet ein Problem.
+
+[notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 von Alfaifi, aus dem Quellcode gebaut,
+liest 125 Tab-Dateien: die Labordateien zu acht Zeitpunkten der Sitzung, die Dateien von ogmini, die synthetischen
+Dateien und die eigenen Beispieldateien von notepad_parser, von denen die großen nicht in den Tests von Juntei
+enthalten sind. Alle 1.541 verglichenen Werte stimmen mit denen von Juntei überein: Tab-Typ, Pfad, Größe, Dateizeit
+(auf die Sekunde, wie notepad_parser sie anzeigt), SHA-256, Kodierung, Zeilenenden, der Text mit angewendeten
+Bearbeitungsblöcken, die Anzahl der Blöcke und, bei Tabs ohne Zustandsdatei, Auswahl und Einstellungen.
+
+Die Labordateien stammen vom Editor 11.2609 unter Windows 11, gesteuert per Tastatureingaben in einer VM. Die
+gespeicherte Zeit jedes Datei-Tabs entspricht auf 100 Nanosekunden genau der letzten Schreibzeit der Datei, wie sie
+vor dem Öffnen im Editor gesetzt war oder wie das Speichern durch den Editor sie hinterlassen hat, und der angewendete
+Text jedes Tabs stimmt mit dem eingegebenen überein.
+
 ## Papierkorb { #recycle-bin }
 
 `parse-file recycle-bin` ist Junteis eigener Parser. Bei den öffentlichen Beispieldateien von

@@ -100,6 +100,7 @@
 - كان محلل نصوص جلسات PowerShell في **Plaso** ونصوص جلسات الاختبار الإنجليزية والألمانية الخاصة به مراجعَ لنصوص جلسات PowerShell، إلى جانب الشيفرة المصدرية لـ PowerShell التي تكتبها.
 - كانت محللات سجلات أوامر bash وzsh وfish في **Plaso** وملفات الاختبار الخاصة بها مراجعَ لسجلات أوامر الصدفات، إلى جانب الشيفرة المصدرية لـ bash وzsh وfish وksh93 وCPython وlibedit وNode.js، التي تكتبها وتقرؤها.
 - كان محلل جدار حماية Windows في **Plaso** وسجل الاختبار الخاص به مرجعَين لسجلات جدار حماية Windows، إلى جانب توثيق Microsoft لحقول السجل؛ ويوجد سجل الاختبار من plaso في اختبارات Juntei.
+- كانت **Notepad-State-Library** ‏(MIT) من ogmini وتدويناته المرجعَ لملفات علامات التبويب والنوافذ في Notepad على Windows 11، إلى جانب مقالة AbdulRhman Alfaifi ‏*Exploring Windows Artifacts: Notepad Files*، وأداته **notepad_parser** ‏(MIT أو Apache-2.0)، والأثر `Windows.Forensics.NotepadParser` في **Velociraptor**. وتوجد ملفات الاختبار العامة من Notepad-State-Library وnotepad_parser في اختبارات Juntei، وقدّم notepad_parser قراءةً مستقلة.
 - كان مخطط Task Scheduler من Microsoft المرجعَ لملفات المهام المجدولة؛ وأتاح DFIR Artifact Museum ملفات مهام
   عامة من Windows 10 وWindows Server 2022. وكان تنسيق ملفات .JOB في
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

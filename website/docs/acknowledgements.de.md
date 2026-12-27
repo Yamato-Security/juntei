@@ -110,6 +110,11 @@ in Juntei eingebettet ist; die jeweilige Lizenz entnehmen Sie bitte dem einzelne
 - Der Windows-Firewall-Parser von **Plaso** und sein Testprotokoll dienten als Referenzen für die Protokolle der
   Windows-Firewall, ergänzt durch die Dokumentation von Microsoft zu den Feldern des Protokolls; das Testprotokoll von
   Plaso ist in den Tests von Juntei enthalten.
+- Die **Notepad-State-Library** (MIT) und die Blogbeiträge von ogmini dienten als Referenz für die Tab- und
+  Fensterdateien des Editors von Windows 11, ergänzt durch den Artikel *Exploring Windows Artifacts: Notepad Files*
+  von AbdulRhman Alfaifi, seinen **notepad_parser** (MIT oder Apache-2.0) und das Artefakt
+  `Windows.Forensics.NotepadParser` von **Velociraptor**. Öffentliche Testdateien der Notepad-State-Library und von
+  notepad_parser sind in den Tests von Juntei enthalten, und notepad_parser diente als unabhängige Lesart.
 - Das Schema der Aufgabenplanung von Microsoft diente als Referenz für die Dateien geplanter Aufgaben; das DFIR Artifact
   Museum stellte öffentliche Aufgabendateien von Windows 10 und Windows Server 2022 bereit. Das .JOB-Dateiformat aus
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

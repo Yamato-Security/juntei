@@ -1,6 +1,6 @@
 # Sources de preuve prises en charge { #supported-evidence }
 
-[**279 artefacts répartis en 67 familles**](#individual-artifacts)
+[**281 artefacts répartis en 68 familles**](#individual-artifacts)
 
 | Source de preuve | Commande Juntei | Particulièrement utile pour | Limitation importante |
 |---|---|---|---|
@@ -26,6 +26,7 @@
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mails avec leurs expéditeurs, destinataires, heures et pièces jointes ; contacts, éléments de calendrier et tâches ; dossiers, éléments de paramètres masqués et chaque propriété telle qu'elle est stockée | L'adresse d'un expéditeur peut être falsifiée ; les éléments qui ne sont plus dans aucun dossier ne sont pas récupérés ; les carnets d'adresses en mode hors connexion, la saisie semi-automatique et d'autres fichiers d'Outlook ne sont pas encore lus |
 | Notifications Windows (`wpndatabase.db`) | `parse-sqlite notifications` | Toasts, vignettes, badges et notifications brutes envoyés par les applications de chaque utilisateur, avec leurs heures d'arrivée et d'expiration et le texte, l'argument de lancement, les images et les actions de la charge utile ; chaque application inscrite aux notifications, avec ses paramètres ; canaux push ; notifications supprimées récupérées | Une notification montre que Windows l'a reçue, pas que l'utilisateur l'a vue ; Windows ne conserve que les notifications non expirées et les plus récentes de chaque application ; le texte est celui que l'application a écrit ; le fichier `appdb.dat` des premières versions de Windows 10 n'est pas lu |
 | Raccourcis LNK | `parse-file lnk` | Cibles ouvertes, arguments, volumes, partages, machine source | Un raccourci peut être créé sans que la cible ne s'exécute |
+| Onglets du Bloc-notes | `parse-file notepad-tabs` | Texte saisi dans le Bloc-notes de Windows 11 et jamais enregistré, modifications non enregistrées de fichiers (éditions rejouées), fichiers ouverts dans le Bloc-notes et ordre des onglets des fenêtres | Seulement la dernière session ; aucune date de saisie ; dans les versions récentes, l'onglet d'un fichier enregistré ne contient aucun texte |
 | Jump Lists | `parse-file jump-lists` | Éléments ouverts par les applications, éléments épinglés, utilisation et données LNK intégrées | Comportement et rétention propres à chaque application |
 | Historique PowerShell PSReadLine | `parse-file powershell-history` | Lignes de commande sauvegardées, utilisateur, hôte et numéros de ligne source | Aucun horodatage par commande ; la date de modification du fichier est une simple métadonnée |
 | Transcriptions PowerShell | `parse-file powershell-transcript` | Commandes avec leur sortie ; utilisateur, ordinateur, application hôte et processus de chaque session ; avec les en-têtes d'invocation, l'heure de début de chaque commande | Heures locales sans décalage ; sans en-têtes d'invocation, les commandes n'ont pas d'heure ; un script exécuté avec `-Command` n'enregistre aucune commande |
@@ -72,7 +73,7 @@
 | État des stratégies dans le registre | `parse-registry group-policy` | Liens, listes et historique par ordinateur et par utilisateur, contrôleurs de domaine et heures de traitement | Une trace dans le registre sans fichier correspondant peut résulter d’une collecte incomplète ou d’une actualisation du cache. Cherchez des événements de création de processus sur l’hôte avant de conclure à une exécution. |
 | Informations système | `parse-registry system-info` | Noms de l'ordinateur et du domaine, version et date d'installation de Windows, fuseau horaire, dernier arrêt, dernier utilisateur, profils, SID | Configuration au moment de la collecte ; `InstallDate` change avec les mises à niveau de fonctionnalités, et Windows 11 se présente comme Windows 10 |
 
-## 279 artefacts répartis en 67 familles { #individual-artifacts }
+## 281 artefacts répartis en 68 familles { #individual-artifacts }
 
 Chaque entrée désigne un type de fichier, un artefact du Registre ou un ensemble d’enregistrements de base de données. BAM et DAM comptent séparément. Les versions ESE et SQLite de Windows Search forment une seule famille. Les copies, les rotations de journaux, les fichiers de récupération, les images disque et les règles de détection ne sont pas comptés en plus.
 

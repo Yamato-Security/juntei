@@ -49,6 +49,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C 與 HTTPERR 記錄檔](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`、`*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK 捷徑](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | 記事本的 `TabState` 與 `WindowState` 檔案 | [記事本索引標籤](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`、`*.ost`、`*.msg`、`*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell 歷程記錄](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell 文字記錄](../artifacts/powershell-transcripts.md) |

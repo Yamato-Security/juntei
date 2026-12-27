@@ -104,6 +104,7 @@ Juntei เกิดขึ้นได้เพราะชุมชน DFIR แ�
   ร่วมกับซอร์สโค้ดของ bash, zsh, fish, ksh93, CPython, libedit และ Node.js ซึ่งเป็นโปรแกรมที่เขียนและอ่านไฟล์เหล่านี้
 - พาร์เซอร์ไฟร์วอลล์ Windows ของ **Plaso** และล็อกทดสอบของพาร์เซอร์นี้เป็นข้อมูลอ้างอิงสำหรับล็อกของไฟร์วอลล์ Windows
   ร่วมกับเอกสารของ Microsoft ที่อธิบายฟิลด์ของล็อก และล็อกทดสอบของ plaso อยู่ในการทดสอบของ Juntei
+- **Notepad-State-Library** (MIT) และบล็อกโพสต์ของ ogmini เป็นข้อมูลอ้างอิงสำหรับไฟล์แท็บและไฟล์หน้าต่างของ Notepad ใน Windows 11 ร่วมกับบทความ *Exploring Windows Artifacts: Notepad Files* ของ AbdulRhman Alfaifi, **notepad_parser** (MIT หรือ Apache-2.0) ของเขา และอาร์ติแฟกต์ `Windows.Forensics.NotepadParser` ของ **Velociraptor** ไฟล์ทดสอบสาธารณะของ Notepad-State-Library และ notepad_parser อยู่ในการทดสอบของ Juntei และ notepad_parser เป็นการอ่านไฟล์โดยอิสระ
 - สคีมาของ Task Scheduler ของ Microsoft เป็นข้อมูลอ้างอิงสำหรับไฟล์งานตามกำหนดเวลา
   ส่วน DFIR Artifact Museum ให้ไฟล์งานสาธารณะจาก Windows 10 และ Windows Server 2022 รูปแบบไฟล์ .JOB ใน
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

@@ -1,6 +1,6 @@
 # Supported Evidence
 
-[**279 individual artifacts in 67 families**](#individual-artifacts)
+[**281 individual artifacts in 68 families**](#individual-artifacts)
 
 | Evidence source | Juntei command | Most useful for | Important limitation |
 |---|---|---|---|
@@ -27,6 +27,7 @@
 | Windows notifications (`wpndatabase.db`) | `parse-sqlite notifications` | Toasts, tiles, badges and raw notifications each user's apps sent, with their arrival and expiry times and the text, launch argument, images and actions of the payload; every app registered for notifications with its settings; push channels; deleted notifications recovered | A notification shows that Windows received it, not that the user saw it; Windows keeps only unexpired notifications and the latest ones per app; the text is what the app wrote; the `appdb.dat` of early Windows 10 is not read |
 | LNK shortcuts | `parse-file lnk` | Opened targets, arguments, volumes, shares, source machine | A shortcut can be created without the target running |
 | Jump Lists | `parse-file jump-lists` | Application-opened items, pinning, usage and embedded LNK data | Application-specific behavior and retention |
+| Notepad tabs | `parse-file notepad-tabs` | Text typed in Windows 11 Notepad and never saved, unsaved changes to files with the edits replayed, files open in Notepad and the windows' tab order | Only the last session; no time of typing; a saved file's tab holds no text in recent versions |
 | PowerShell PSReadLine history | `parse-file powershell-history` | Saved command lines, user, host and source line numbers | No per-command timestamps; file modification time is metadata only |
 | PowerShell transcripts | `parse-file powershell-transcript` | Commands with their output; each session's user, computer, host application and process; with invocation headers, each command's start time | Local times without an offset; without invocation headers, commands have no time; a script run with `-Command` records no commands |
 | Unix shell and REPL histories (Git Bash, WSL, Python, Node.js) | `parse-file shell-history` | Commands typed in bash, zsh, fish, ksh93 and the Python and Node.js prompts, with the user, the WSL distribution and, where the shell wrote one, the time | Most entries have no time (bash writes time stamps only with `HISTTIMEFORMAT`); most shells save their history when they exit, and it can be turned off or edited; WSL 2 disks are not read |
@@ -72,7 +73,7 @@
 | Group Policy registry state | `parse-registry group-policy` | Machine and user links, policy lists, history, domain controllers and processing times | A trace in the registry and no matching file can be consistent with a partial collection or a cache refresh. Look for process creation events on that host before reporting execution. |
 | System information | `parse-registry system-info` | Computer and domain names, Windows version and install date, time zone, last shutdown, last user, profiles, SIDs | The configuration when collected; `InstallDate` moves with feature upgrades, and Windows 11 calls itself Windows 10 |
 
-## 279 individual artifacts in 67 families { #individual-artifacts }
+## 281 individual artifacts in 68 families { #individual-artifacts }
 
 Each entry below is a distinct file type, registry artifact or database record set. BAM and DAM count separately. The ESE and SQLite versions of Windows Search share one family. Copies, rotated logs, recovery files, disk images and detection rules do not add to the count.
 

@@ -162,7 +162,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## المحللات التي يشغّلها { #parsers-it-runs }
 
-[**279 أثرًا رقميًا ضمن 67 فئة**](../overview/supported-evidence.md#individual-artifacts)
+[**281 أثرًا رقميًا ضمن 68 فئة**](../overview/supported-evidence.md#individual-artifacts)
 
 لا يوقف فشل محلل واحد المحللات الأخرى. ويشغّل `auto-parse` هذه المهام لكل حاسوب
 مكتشف. وتستخدم المهام الأوامر نفسها المجمعة حسب المصدر المستخدمة في التحليل اليدوي، مثل
@@ -197,6 +197,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - ملفات Outlook من نوع PST وOST وMSG وOFT: المجلدات والعناصر والمستلمون والمرفقات وجهات الاتصال وعناصر التقويم والمهام
 - اختصارات LNK
 - Jump Lists
+- [علامات تبويب Notepad](../artifacts/notepad-tabs.md): علامات تبويب Notepad في Windows 11 مع ملفاتها وإعداداتها ونصوصها (بعد إعادة تطبيق التعديلات غير المحفوظة)، وترتيب علامات التبويب في نوافذه
 - سلة المحذوفات: المسارات الأصلية للعناصر المحذوفة وأحجامها وأوقات حذفها ومستخدموها
 - [ذاكرات التخزين المؤقت للصور المصغّرة](../artifacts/thumbcache.md): كل صورة مصغّرة خزّنها Explorer مؤقتًا، مع
   معرّف تخزينها المؤقت ونوع صورتها وحجمها وتجزئة SHA-256 الخاصة بها (لا تُحفظ الصور)
@@ -307,6 +308,8 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -457,7 +460,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 | `BrowserActivity` | سجل التصفح والتنزيلات وملفات تعريف الارتباط وسجل النماذج في متصفحات الويب، مع الإدخالات المحذوفة المستعادة؛ وقاعدة WebCache الخاصة بـ Internet Explorer وEdge القديم |
 | `Communication` | ملفات Outlook من نوع PST وOST وMSG وOFT: المجلدات والعناصر والمستلمون والمرفقات وجهات الاتصال وعناصر التقويم والمهام؛ وإشعارات Windows ‏(`wpndatabase.db`) |
 | `ExternalDevices` | أجهزة USB ووحدات التخزين |
-| `FileAndFolderOpening` | Jump Lists، واختصارات LNK، وMicrosoft Office، وقوائم MRU، ومربعات حوار الفتح والحفظ باسم، وRecentDocs، وShellBags |
+| `FileAndFolderOpening` | Jump Lists، واختصارات LNK، وMicrosoft Office، وقوائم MRU، وعلامات تبويب Notepad، ومربعات حوار الفتح والحفظ باسم، وRecentDocs، وShellBags |
 | `FileExistence` | Amcache، سلة المحذوفات، ShimCache، ذاكرات التخزين المؤقت للصور المصغّرة، فهرس Windows Search |
 | `FileSystem` | `$Boot`، `$I30`، `$LogFile`، `$MFT`، `$Secure:$SDS`، دفتر يومية USN |
 | `NetworkActivity` | مهام BITS (التنزيلات وعمليات الرفع في قائمة الانتظار)؛ وذاكرة التخزين المؤقت لعناوين URL في CryptoAPI (تنزيلات `certutil -urlcache`، وقوائم CRL، واستجابات OCSP)؛ وسجلات جدار حماية Windows (الاتصالات المسموح بها والحزم المُسقَطة)؛ وطلبات IIS، ومع `--sigma` تنبيهات Sigma الخاصة بها؛ وملفات تعريف الشبكات، والواجهات، والمشاركات، ووكلاء المنافذ، والمسارات؛ واتصالات SRUM وحركة المرور والإشعارات الفورية؛ وسجلات الوصول في Apache وNginx وTomcat مع تنبيهات Sigma الخاصة بها |
@@ -488,6 +491,7 @@ PascalCase، مثل `Accounts` و`FileAndFolderOpening`. وتوجد جداول A
 `BitsJobs.csv`،
 `CryptnetUrlCache.csv`،
 `FirewallLogs.csv`،
+`NotepadTabs.csv`،
 `WebAccessLogs-Requests.csv`، `WebAccessLogs-SigmaAlerts.csv`،
 `NTDS.csv`،
 `PowerShellHistory.csv`، `PowerShellTranscripts.csv`،
@@ -765,6 +769,10 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## سجلات أوامر صدفات Unix وREPL { #unix-shell-and-repl-histories }
 
 تُكتشف `.bash_history` و`.sh_history` و`.zsh_history` و`.zhistory` و`.local\share\fish\fish_history` و`.python_history` و`.node_repl_history` في ملفات تعريف المستخدمين والخدمات والنظام، وفي المجلدات الرئيسية لتوزيعات WSL ‏(`rootfs\home\<user>` و`rootfs\root`، و`lxss\home\<user>` و`lxss\root` في إصدار WSL الأول)، وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. وتُستبعد الأسماء نفسها في المجلدات الأخرى. تُحفظ النتائج باسم `ShellHistory/ShellHistory.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). والأوقات بتوقيت UTC، لذا يعرضها `-Z` بإزاحته، وينشئ `super-timeline` حدثًا من كل إدخال له وقت. ومعظم الإدخالات لا وقت لها فتبقى في النتائج المحللة فقط. انظر [سجل أوامر صدفات Unix وREPL](../artifacts/shell-history.md).
+
+## علامات تبويب Notepad { #notepad-tabs }
+
+تُكتشف الملفات التي اسمها معرّف GUID ‏(`<GUID>.bin` و`<GUID>.0.bin` و`<GUID>.1.bin`) في المجلدين `TabState` و`WindowState` في أي ملف تعريف، وتُنسخ أثناء التجهيز المؤقت لـ VHDX/E01. وتُستبعد الأسماء نفسها في المجلدات الأخرى. تُحفظ النتائج باسم `FileAndFolderOpening/NotepadTabs.csv` (أو `.json`/`.jsonl` للتنسيق المحدد). وأوقات الملفات المخزنة بتوقيت UTC، لذا يعرضها `-Z` بإزاحته، وينشئ `super-timeline` حدثًا من وقت الملف المخزن لكل علامة تبويب. انظر [علامات تبويب Notepad](../artifacts/notepad-tabs.md).
 
 ## ذاكرات التخزين المؤقت للصور المصغّرة { #thumbnail-caches }
 

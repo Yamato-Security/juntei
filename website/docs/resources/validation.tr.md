@@ -364,6 +364,14 @@ hücresinin tümü referans ayrıştırıcıyla eşleşti. Referansın reddetti�
 eksik bir altbilgi veya Jump List olmayan bir dosya) Juntei tarafından ya kodu çözüldü ya da açıkça
 raporlandı.
 
+## Not Defteri sekmeleri { #notepad-tabs }
+
+`parse-file notepad-tabs` dosyaları kendisi okur. Karşılaştırma için ogmini'nin ve AbdulRhman Alfaifi'nin biçim açıklamalarından yazılmış ve Juntei ile hiçbir kodu paylaşmayan bağımsız bir Python okuyucusu, laboratuvar, ogmini ve yapay test dosyalarının 63 kaydındaki 1.449 alanın tamamında ve laboratuvar oturumunun dört ek anlık görüntüsünde aynı değeri verir. Tek farklar, Juntei'nin okunabileni koruduğu, daha katı okuyucunun ise korumadığı hasarlı yapay dosyalardadır: kesik bir metin, kesik bir düzenleme parçasının okunabilen kısmı, sekme dosyası olmayan durum dosyalarının ve kesik bir pencere kopyasının kayıtları ve sekme listesi bütün olan tek pencere kopyasının (bu kopya CRC32 denetiminden geçemez) yerleştirdiği sekme. 9999 yılından sonraki bir dosya zamanı Juntei'de boştur ve bir sorun olarak bildirilir.
+
+Alfaifi'nin kaynaktan derlenen [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 aracı 125 sekme dosyasını okur: oturumun sekiz noktasındaki laboratuvar dosyaları, ogmini'nin dosyaları, yapay dosyalar ve notepad_parser'ın kendi örnekleri; büyük olanlar Juntei'nin testlerine alınmamıştır. Karşılaştırılan 1.541 değerin tamamı Juntei'ninkilerle aynıdır: sekme türü, yol, boyut, dosya zamanı (notepad_parser'ın gösterdiği gibi saniyeye kadar), SHA-256, kodlama, satır sonları, düzenleme parçaları uygulanmış metin, parça sayısı ve durum dosyası olmayan sekmeler için seçim ve ayarlar.
+
+Laboratuvar dosyaları, bir sanal makinede tuş vuruşlarıyla kullanılan Windows 11 üzerindeki Not Defteri 11.2609'dan alınmıştır. Her dosya sekmesinin saklanan zamanı, dosyanın son yazma zamanına 100 nanosaniyeye kadar eşittir: Not Defteri dosyayı açmadan önce ayarlanan zamana ya da Not Defteri'nin kendi kaydetmesinin bıraktığı zamana. Her sekmenin yeniden uygulanmış metni de yazılanla eşleşir.
+
 ## Geri Dönüşüm Kutusu { #recycle-bin }
 
 `parse-file recycle-bin`, Juntei'nin kendi ayrıştırıcısıdır. [rifiuti2](https://github.com/abelcheung/rifiuti2)

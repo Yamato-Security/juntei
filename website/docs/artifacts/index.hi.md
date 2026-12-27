@@ -1,6 +1,6 @@
 # आर्टिफ़ैक्ट मार्गदर्शिका { #artifact-guide }
 
-[**67 समूहों में 279 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**68 समूहों में 281 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 Windows file system, registry, compatibility databases,
 user-interface history, resource accounting और सुरक्षा उत्पादों में एक-दूसरे से जुड़े (overlapping) निशान सुरक्षित रखता है। Juntei इन स्रोतों को parse करता है,
@@ -26,6 +26,7 @@ user-interface history, resource accounting और सुरक्षा उत�
 | किसी फ़ाइल का owner कौन है, और उसे कौन बदल सकता है? | [$MFT](mft.md) के साथ [$Secure:$SDS](secure-sds.md) | [SAM](sam.md), Security event logs |
 | किसी शॉर्टकट या Prefetch फ़ाइल का target किस volume पर था? | [$Boot](boot.md) | [LNK](lnk.md), [Prefetch](prefetch.md), [USB डिवाइस](usb.md) |
 | उपयोगकर्ता ने क्या खोला? | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md) | [Windows टाइमलाइन](activities-cache.md), SRUM, Prefetch |
+| Notepad में क्या टाइप किया गया जो कभी सहेजा नहीं गया, और उसमें कौन-सी files खुली थीं? | [Notepad टैब](notepad-tabs.md) | [Jump Lists](jump-lists.md), [LNK](lnk.md), [RecentDocs](recentdocs.md), `$MFT` और USN Journal |
 | उपयोगकर्ता ने कौन-से programs और files खोले, और programs कितनी देर उपयोग में रहे? | [Windows टाइमलाइन](activities-cache.md) | [Prefetch](prefetch.md), [UserAssist](userassist.md), [Jump Lists](jump-lists.md), [LNK](lnk.md) |
 | क्या किसी प्रोग्राम ने बड़ी मात्रा में data transfer किया? | [SRUM](srum.md) | Firewall, proxy, DNS, packet या EDR telemetry |
 | उपयोगकर्ता ने किन websites पर visit किया, और क्या download किया? | [वेब ब्राउज़र](browser.md), [Internet Explorer और लेगेसी Edge](webcache.md) | Proxy और DNS logs, `$MFT` और USN Journal, Defender, SRUM |

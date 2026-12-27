@@ -1,7 +1,7 @@
 # Commandes de fichiers { #file-commands }
 
 `parse-file` traite les fichiers propres à certains artefacts : Prefetch, raccourcis, Jump Lists, journaux d'utilisation du .NET Framework, cache d'URL de CryptoAPI, historique des détections, journaux et quarantaine
-Defender, journaux du Pare-feu Windows, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, fichiers de tâches du Planificateur de tâches, journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect, journaux d'accès d'IIS, d'Apache, de Nginx et de Tomcat, historiques des shells Unix et des invites de Python et de Node.js, et caches de miniatures de l'Explorateur. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
+Defender, journaux du Pare-feu Windows, onglets mémorisés du Bloc-notes de Windows 11, historique et transcriptions PowerShell, fichiers PST, OST, MSG et OFT d'Outlook, fichiers d'index de la Corbeille, fichiers de tâches du Planificateur de tâches, journaux d'AnyDesk, de TeamViewer, de Splashtop, de RustDesk, d'Atera et de ScreenConnect, journaux d'accès d'IIS, d'Apache, de Nginx et de Tomcat, historiques des shells Unix et des invites de Python et de Node.js, et caches de miniatures de l'Explorateur. Les Jump Lists automatiques utilisent un conteneur de fichier composé (compound file) ; les Jump Lists personnalisées utilisent une
 disposition binaire différente. Les deux relèvent de la même commande d'artefact.
 
 Windows 11 22H2+ · [Journaux de l'Assistant Compatibilité des programmes](../artifacts/pca.md) · `PcaAppLaunchDic.txt` · `PcaGeneralDb*.txt`
@@ -25,6 +25,7 @@ Commands:
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists             Parse Jump Lists
   lnk                    Parse shortcuts
+  notepad-tabs           Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
   outlook                Parse Outlook PST, OST, MSG and OFT files
   pca                    Parse Windows 11 Program Compatibility Assistant logs
   powershell-history     Parse PowerShell command history (PSReadLine)
@@ -410,6 +411,47 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 Voir [Raccourcis LNK](../artifacts/lnk.md).
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+Un enregistrement par onglet et un par copie WindowState. Un onglet indique le chemin, l'encodage et les fins de
+ligne de son fichier enregistré, ses paramètres et son texte, en rejouant les modifications non enregistrées que le
+Bloc-notes conserve après le texte. Une fenêtre indique ses onglets dans l'ordre, l'onglet actif, ainsi que sa
+position et sa taille. Le résumé liste chaque onglet contenant du texte non enregistré. Voir
+[Onglets du Bloc-notes](../artifacts/notepad-tabs.md).
 
 ## `parse-file outlook` { #parse-file-outlook }
 

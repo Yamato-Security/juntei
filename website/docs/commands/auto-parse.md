@@ -184,7 +184,7 @@ Collected systems' time-zone configuration is available in the
 
 ## Parsers it runs
 
-[**279 individual artifacts in 67 families**](../overview/supported-evidence.md#individual-artifacts)
+[**281 individual artifacts in 68 families**](../overview/supported-evidence.md#individual-artifacts)
 
 One parser failing does not stop the others. `auto-parse` runs these jobs for every discovered
 computer. Jobs use the same source-grouped commands as manual parsing, such as
@@ -221,6 +221,8 @@ computer. Jobs use the same source-grouped commands as manual parsing, such as
   items and tasks
 - LNK shortcuts
 - Jump Lists
+- [Notepad Tabs](../artifacts/notepad-tabs.md): Windows 11 Notepad's tabs with their files, settings
+  and text (unsaved edits replayed) and its windows' tab order
 - Recycle Bin: deleted items' original paths, sizes, deletion times and users
 - [Thumbnail caches](../artifacts/thumbcache.md): each thumbnail Explorer cached, with its cache ID,
   image type, size and SHA-256 (the images are not saved)
@@ -335,6 +337,8 @@ CSV keeps separate tables because each artifact has different columns:
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -485,7 +489,7 @@ CSV keeps separate tables because each artifact has different columns:
 | `BrowserActivity` | Web browser history, downloads, cookies and form history, with recovered deleted entries; Internet Explorer and legacy Edge's WebCache |
 | `Communication` | Outlook PST, OST, MSG and OFT files: folders, items, recipients, attachments, contacts, calendar items and tasks; Windows notifications (`wpndatabase.db`) |
 | `ExternalDevices` | USB devices and volumes |
-| `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open and Save As dialogs, RecentDocs, ShellBags |
+| `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Notepad tabs, Open and Save As dialogs, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, thumbnail caches, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS jobs (queued downloads and uploads); CryptoAPI's URL cache (`certutil -urlcache` downloads, CRLs and OCSP responses); Windows Firewall logs (allowed connections and dropped packets); IIS requests and, with `--sigma`, their Sigma alerts; network profiles, interfaces, shares, port proxies and routes; SRUM connections, traffic and push notifications; Apache, Nginx and Tomcat access logs with their Sigma alerts |
@@ -516,6 +520,7 @@ Default CSV filenames are `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpC
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -814,6 +819,15 @@ in other folders are left out. Results are saved as `ShellHistory/ShellHistory.c
 `.json`/`.jsonl` for the selected format). The times are UTC, so `-Z` shows them at its offset, and
 `super-timeline` makes an event of each entry with a time. Most entries have none and stay in the
 parsed results only. See [Unix Shell and REPL History](../artifacts/shell-history.md).
+
+## Notepad tabs
+
+Files named after a GUID (`<GUID>.bin`, `<GUID>.0.bin` and `<GUID>.1.bin`) in the `TabState` and
+`WindowState` folders are found in any profile and copied during VHDX/E01 staging. The same names
+in other folders are left out. Results are saved as `FileAndFolderOpening/NotepadTabs.csv` (or
+`.json`/`.jsonl` for the selected format). The stored file times are UTC, so `-Z` shows them at its
+offset, and `super-timeline` makes an event of each tab's stored file time. See
+[Notepad Tabs](../artifacts/notepad-tabs.md).
 
 ## Thumbnail caches
 

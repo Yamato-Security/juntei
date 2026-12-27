@@ -355,6 +355,30 @@ públicas, todas as 13.057 células de comparação em comum — incluindo carim
 analisador de referência. Seis arquivos que a referência recusou (listas personalizadas vazias, um rodapé ausente ou um arquivo
 que não era uma Jump List) foram decodificados ou relatados explicitamente pelo Juntei.
 
+## Abas do Bloco de Notas { #notepad-tabs }
+
+O `parse-file notepad-tabs` lê os arquivos por conta própria. Um leitor independente em Python, escrito para a
+comparação a partir das descrições do formato feitas por ogmini e AbdulRhman Alfaifi e que não compartilha código
+com o Juntei, fornece o mesmo valor em todos os 1.449 campos dos 63 registros dos arquivos de teste do laboratório,
+de ogmini e sintéticos, e em mais quatro snapshots da sessão do laboratório. As únicas diferenças estão nos arquivos
+sintéticos danificados, em que o Juntei mantém o que pode ser lido e o leitor mais rigoroso não: um texto cortado, a
+parte legível de um bloco de edição cortado, os registros de arquivos de estado sem arquivo de aba e de uma cópia de
+janela cortada, e a aba posicionada pela única cópia de janela com uma lista de abas inteira (que falha na sua
+verificação CRC32). Um horário de arquivo depois do ano 9999 fica vazio no Juntei, com um problema relatado.
+
+O [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 de Alfaifi, compilado a partir do
+código-fonte, lê 125 arquivos de aba: os arquivos do laboratório em oito momentos da sessão, os arquivos de ogmini,
+os arquivos sintéticos e as amostras do próprio notepad_parser, das quais as grandes ficaram fora dos testes do
+Juntei. Todos os 1.541 valores comparados coincidem com os do Juntei: o tipo de aba, o caminho, o tamanho, o horário
+do arquivo (com precisão de segundos, como o notepad_parser o mostra), o SHA-256, a codificação, os finais de linha,
+o texto com os blocos de edição aplicados, o número de blocos e, nas abas sem arquivo de estado, a seleção e as
+configurações.
+
+Os arquivos do laboratório vêm do Bloco de Notas 11.2609 no Windows 11, operado com pressionamentos de tecla em uma
+VM. O horário armazenado de cada aba de arquivo é igual, com precisão de 100 nanossegundos, ao horário da última
+gravação do arquivo, como estava definido antes de o Bloco de Notas abri-lo ou como o próprio salvamento do Bloco de
+Notas o deixou, e o texto reaplicado de cada aba coincide com o que foi digitado.
+
 ## Lixeira { #recycle-bin }
 
 O `parse-file recycle-bin` é um analisador próprio do Juntei. Nas amostras públicas do

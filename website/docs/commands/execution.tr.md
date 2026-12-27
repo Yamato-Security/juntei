@@ -1,6 +1,6 @@
 # Dosya Komutları { #file-commands }
 
-`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, .NET Framework'ün kullanım günlükleri, CryptoAPI'nin URL önbelleği, Defender tespit geçmişi, günlükleri ve karantinası, Windows Güvenlik Duvarı günlükleri, PowerShell geçmişi ve transkriptleri,
+`parse-file`, artefakta özgü dosyaları işler: Prefetch, kısayollar, Jump Lists, .NET Framework'ün kullanım günlükleri, CryptoAPI'nin URL önbelleği, Defender tespit geçmişi, günlükleri ve karantinası, Windows Güvenlik Duvarı günlükleri, Windows 11 Not Defteri'nin kaydedilmiş sekmeleri, PowerShell geçmişi ve transkriptleri,
 Outlook'un PST, OST, MSG ve OFT dosyaları, Geri Dönüşüm Kutusu'nun indeks dosyaları, Görev Zamanlayıcı'nın görev dosyaları, AnyDesk, TeamViewer, Splashtop, RustDesk, Atera ile ScreenConnect günlükleri, IIS, Apache, Nginx ve Tomcat erişim günlükleri, Unix kabukları ile Python ve Node.js istemlerinin geçmişleri ve Explorer'ın küçük resim önbellekleri. Otomatik Jump Lists bileşik dosya (compound file)
 kapsayıcısı kullanır; özel Jump Lists farklı bir ikili düzen kullanır. Her ikisi de aynı artefakt
 komutuna aittir.
@@ -26,6 +26,7 @@ Commands:
   iis                    Parse IIS W3C and HTTPERR logs and optionally evaluate Sigma rules
   jump-lists             Parse Jump Lists
   lnk                    Parse shortcuts
+  notepad-tabs           Parse Windows 11 Notepad's saved tabs and windows (TabState and WindowState)
   outlook                Parse Outlook PST, OST, MSG and OFT files
   pca                    Parse Windows 11 Program Compatibility Assistant logs
   powershell-history     Parse PowerShell command history (PSReadLine)
@@ -410,6 +411,43 @@ juntei parse-file lnk -f suspicious.lnk -t jsonl | jq .
 ```
 
 Bkz. [LNK Kısayolları](../artifacts/lnk.md).
+
+## `parse-file notepad-tabs` { #parse-file-notepad-tabs }
+
+```text
+Version: 1.5.1 (Christmas Release)
+Yamato Security (https://github.com/Yamato-Security/juntei - @SecurityYamato)
+
+Usage:
+  juntei parse-file notepad-tabs <INPUT> [OPTIONS]
+
+Read the files Windows 11 Notepad keeps its session in (LocalState\TabState and WindowState in its
+package folder): each tab's file path, encoding, settings and text, with unsaved edits replayed, and
+each window's tab order and position.
+
+Input:
+  -d, --directory <DIR>  Directory to search recursively for Notepad's TabState and WindowState folders
+  -f, --file <FILE>      File path to one tab or WindowState file (the files of the same tab or window beside it are read too)
+
+Output:
+  -o, --output <FILE>       Save every record to a file
+  -t, --output-type <TYPE>  Output type: csv (default), json, jsonl. Without -o, the records are written to stdout
+  -C, --clobber             Overwrite files when saving
+
+General Options:
+  -h, --help  Show the help menu
+
+Display Settings:
+  -K, --no-color  Disable color output
+  -q, --quiet     Quiet mode: do not display the launch banner
+```
+
+```bash
+juntei parse-file notepad-tabs -d evidence/ -o notepad-tabs.csv
+juntei parse-file notepad-tabs -f LocalState/TabState/a5fe7595-b7c3-4a7a-9c86-a14c41a5812d.bin -t jsonl
+```
+
+Her sekme için bir kayıt ve her WindowState kopyası için bir kayıt. Bir sekme, kaydedilmiş dosyasının yolunu, kodlamasını ve satır sonlarını, ayarlarını ve metnini gösterir; Not Defteri'nin metnin arkasında tuttuğu kaydedilmemiş düzenlemeler metne yeniden uygulanır. Bir pencere sekmelerini sırayla, etkin sekmeyi ve pencerenin konumunu ve boyutunu gösterir. Özet, kaydedilmemiş metni olan her sekmeyi listeler. Bkz. [Not Defteri Sekmeleri](../artifacts/notepad-tabs.md).
 
 ## `parse-file outlook` { #parse-file-outlook }
 

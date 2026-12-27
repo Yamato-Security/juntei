@@ -111,6 +111,7 @@ Juntei ထဲတွင် ထည့်သွင်းထားသည်ဟု �
   ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။
 - **Plaso** ၏ Windows Firewall parser နှင့် ၎င်း၏ test log တို့သည် log ၏ field များအကြောင်း Microsoft ၏ စာတမ်းနှင့်အတူ
   Windows Firewall log များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ plaso ၏ test log သည် Juntei ၏ စမ်းသပ်မှုများတွင် ပါဝင်ပါသည်။
+- ogmini ၏ **Notepad-State-Library** (MIT) နှင့် blog post များသည် AbdulRhman Alfaifi ၏ ဆောင်းပါး *Exploring Windows Artifacts: Notepad Files*၊ သူ၏ **notepad_parser** (MIT သို့မဟုတ် Apache-2.0) နှင့် **Velociraptor** ၏ `Windows.Forensics.NotepadParser` artifact တို့နှင့်အတူ Windows 11 Notepad ၏ tab နှင့် window ဖိုင်များအတွက် ကိုးကားချက်များ ဖြစ်ခဲ့ပါသည်။ Notepad-State-Library နှင့် notepad_parser ၏ အများသုံး test ဖိုင်များသည် Juntei ၏ စမ်းသပ်မှုများတွင် ပါဝင်ပြီး notepad_parser သည် သီးခြားလွတ်လပ်သော ဖတ်ရှုမှု ဖြစ်ခဲ့ပါသည်။
 - Microsoft ၏ Task Scheduler schema သည် scheduled task ဖိုင်များအတွက် ကိုးကားချက် ဖြစ်ခဲ့ပြီး DFIR Artifact
   Museum က Windows 10 နှင့် Windows Server 2022 မှ အများသုံး task ဖိုင်များကို ပံ့ပိုးပေးခဲ့ပါသည်။ Microsoft ၏
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

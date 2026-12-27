@@ -154,7 +154,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 
 ## 실행되는 파서 { #parsers-it-runs }
 
-[**67개 범주에 속하는 아티팩트 279종**](../overview/supported-evidence.md#individual-artifacts)
+[**68개 범주에 속하는 아티팩트 281종**](../overview/supported-evidence.md#individual-artifacts)
 
 하나의 파서가 실패해도 다른 파서는 중단되지 않습니다. `auto-parse`는 발견된 모든 컴퓨터에 대해 다음 작업을
 실행합니다. 작업은 `parse-ntfs mft`, `parse-registry amcache`, `parse-ese srum`, `parse-file prefetch` 등
@@ -186,6 +186,7 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - Outlook PST, OST, MSG 및 OFT 파일: 폴더, 항목, 받는 사람, 첨부 파일, 연락처, 일정 항목 및 작업
 - LNK 바로 가기
 - Jump Lists
+- [메모장 탭](../artifacts/notepad-tabs.md): Windows 11 메모장의 탭(파일, 설정, 저장되지 않은 편집을 재생한 텍스트)과 창의 탭 순서
 - 휴지통: 삭제된 항목의 원래 경로, 크기, 삭제 시각, 사용자
 - [썸네일 캐시](../artifacts/thumbcache.md): 탐색기가 캐시한 각 썸네일과 그 캐시 ID, 이미지 형식, 크기,
   SHA-256(이미지는 저장하지 않음)
@@ -293,6 +294,8 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -443,7 +446,7 @@ CSV `$MFT` 출력에는 모든 타임스탬프와 짧은 이름이 포함됩니�
 | `BrowserActivity` | 복구된 삭제 항목을 포함한 웹 브라우저 방문 기록, 다운로드, 쿠키 및 양식 기록, 그리고 Internet Explorer와 레거시 Edge의 WebCache |
 | `Communication` | Outlook PST, OST, MSG 및 OFT 파일: 폴더, 항목, 받는 사람, 첨부 파일, 연락처, 일정 항목 및 작업. Windows 알림(`wpndatabase.db`) |
 | `ExternalDevices` | USB 장치와 볼륨 |
-| `FileAndFolderOpening` | Jump Lists, LNK 바로 가기, Microsoft Office, MRU 목록, 열기 및 다른 이름으로 저장 대화 상자, RecentDocs, ShellBags |
+| `FileAndFolderOpening` | Jump Lists, LNK 바로 가기, Microsoft Office, MRU 목록, 메모장 탭, 열기 및 다른 이름으로 저장 대화 상자, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, 휴지통, ShimCache, 썸네일 캐시, Windows Search 색인 |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN 저널 |
 | `NetworkActivity` | BITS 작업(대기열에 있는 다운로드 및 업로드). CryptoAPI의 URL 캐시(`certutil -urlcache` 다운로드, CRL 및 OCSP 응답). Windows 방화벽 로그(허용된 연결과 드롭된 패킷). IIS 요청 및 `--sigma` 지정 시 해당 Sigma 경보. 네트워크 프로필, 인터페이스, 공유, 포트 프록시 및 경로. SRUM 연결, 트래픽 및 푸시 알림. Apache, Nginx 및 Tomcat 액세스 로그와 그 Sigma 경보 |
@@ -474,6 +477,7 @@ Jump Lists는 각각 접두사가 붙은 테이블 옆에 하나의 공유 로�
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -741,6 +745,10 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Unix 셸 및 REPL 기록 { #unix-shell-and-repl-histories }
 
 `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history`, `.node_repl_history`를 사용자, 서비스 및 시스템 프로필과 WSL 배포판의 홈 폴더(`rootfs\home\<user>`와 `rootfs\root`, 그리고 첫 번째 WSL 릴리스의 `lxss\home\<user>`와 `lxss\root`)에서 찾아 VHDX/E01 준비 과정에서 복사합니다. 다른 폴더에 있는 같은 이름의 파일은 제외합니다. 결과는 `ShellHistory/ShellHistory.csv` 또는 선택한 형식의 `.json`/`.jsonl`로 저장합니다. 시간은 UTC이므로 `-Z`를 지정하면 해당 오프셋으로 표시되며, `super-timeline`은 시간이 있는 각 항목으로 이벤트를 만듭니다. 대부분의 항목에는 시간이 없으므로 파싱 결과에만 남습니다. [Unix 셸 및 REPL 기록](../artifacts/shell-history.md)을 참조하십시오.
+
+## 메모장 탭 { #notepad-tabs }
+
+모든 프로필에서 `TabState` 및 `WindowState` 폴더에 있는, GUID를 이름으로 하는 파일(`<GUID>.bin`, `<GUID>.0.bin`, `<GUID>.1.bin`)을 찾아 VHDX/E01 준비 과정에서 복사합니다. 다른 폴더에 있는 같은 이름의 파일은 제외합니다. 결과는 `FileAndFolderOpening/NotepadTabs.csv` 또는 선택한 형식의 `.json`/`.jsonl`로 저장합니다. 메모장이 보관한 파일 시간은 UTC이므로 `-Z`를 지정하면 해당 오프셋으로 표시되며, `super-timeline`은 각 탭에 보관된 파일 시간으로 이벤트를 만듭니다. [메모장 탭](../artifacts/notepad-tabs.md)을 참조하십시오.
 
 ## 썸네일 캐시 { #thumbnail-caches }
 

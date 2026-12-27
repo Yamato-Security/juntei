@@ -343,6 +343,14 @@ Jump Lists में, सभी 13,057 साझा तुलना cells—100 
 parser से मेल खाए। जिन छह files को संदर्भ ने अस्वीकार किया (खाली custom lists, अनुपस्थित footer, या ऐसी file
 जो Jump List नहीं थी), उन्हें Juntei ने या तो decode किया या स्पष्ट रूप से रिपोर्ट किया।
 
+## Notepad टैब { #notepad-tabs }
+
+`parse-file notepad-tabs` files को स्वयं पढ़ता है। तुलना के लिए ogmini और AbdulRhman Alfaifi के format विवरणों से लिखा गया एक स्वतंत्र Python reader, जो Juntei के साथ कोई code साझा नहीं करता, lab, ogmini और synthetic test files के 63 records के सभी 1,449 fields में वही value देता है, और lab session के चार और snapshots में भी। अंतर केवल क्षतिग्रस्त synthetic files पर हैं, जहाँ Juntei जो पढ़ा जा सके वह रखता है और ज़्यादा सख़्त reader नहीं रखता: एक कटा हुआ text, एक कटे हुए edit chunk का पढ़ा जा सकने वाला हिस्सा, tab file के बिना state files के और एक कटी हुई window copy के records, और वह tab जिसकी जगह पूरी tab list वाली एकमात्र window copy (जो अपनी CRC32 check में fail होती है) से तय होती है। वर्ष 9999 के बाद का file time Juntei में खाली होता है, एक problem के साथ।
+
+Source से build किया गया Alfaifi का [notepad_parser](https://github.com/AbdulRhmanAlfaifi/notepad_parser) 0.2.0 125 tab files पढ़ता है: session के आठ points पर ली गई lab files, ogmini की files, synthetic files और notepad_parser के अपने samples, जिनमें से बड़े samples Juntei के tests में शामिल नहीं हैं। तुलना किए गए सभी 1,541 values Juntei के values से मेल खाते हैं: tab type, path, size, file time (seconds तक, जैसा notepad_parser दिखाता है), SHA-256, encoding, line endings, edit chunks लागू करके text, chunks की संख्या और, state file के बिना tabs के लिए, selection और settings।
+
+Lab files Windows 11 पर Notepad 11.2609 की हैं, जिसे एक VM पर keystrokes से चलाया गया। हर file tab का संग्रहीत time file के last write time के बराबर है, 100 nanoseconds तक, जैसा वह Notepad के file खोलने से पहले set किया गया था या जैसा Notepad के अपने save ने छोड़ा, और हर tab का replay किया गया text वही है जो टाइप किया गया था।
+
 ## रीसायकल बिन { #recycle-bin }
 
 `parse-file recycle-bin` Juntei का अपना parser है। [rifiuti2](https://github.com/abelcheung/rifiuti2) के

@@ -51,6 +51,7 @@ d'autres outils. Voir [Rejeu des journaux ESE](ese-recover.md).
 | `parse-file iis` | IIS W3C / HTTPERR | [Journaux W3C d’IIS et HTTPERR](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`, `*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [Raccourcis LNK](../artifacts/lnk.md) |
+| `parse-file notepad-tabs` | Fichiers `TabState` et `WindowState` du Bloc-notes | [Onglets du Bloc-notes](../artifacts/notepad-tabs.md) |
 | `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [Historique PowerShell](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [Transcriptions PowerShell](../artifacts/powershell-transcripts.md) |

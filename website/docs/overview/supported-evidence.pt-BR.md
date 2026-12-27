@@ -1,6 +1,6 @@
 # Fontes de evidência compatíveis { #supported-evidence }
 
-[**279 artefatos individuais em 67 famílias**](#individual-artifacts)
+[**281 artefatos individuais em 68 famílias**](#individual-artifacts)
 
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
@@ -26,6 +26,7 @@
 | Outlook (PST, OST, MSG, OFT) | `parse-file outlook` | E-mails com seus remetentes, destinatários, horários e anexos; contatos, itens de calendário e tarefas; pastas, itens ocultos de configurações e cada propriedade como está armazenada | O endereço de um remetente pode ser forjado; itens que não estão mais em nenhuma pasta não são recuperados; catálogos de endereços offline, o preenchimento automático e outros arquivos do Outlook ainda não são lidos |
 | Notificações do Windows (`wpndatabase.db`) | `parse-sqlite notifications` | Toasts, blocos, selos e notificações brutas que os aplicativos de cada usuário enviaram, com seus horários de chegada e de expiração e o texto, o argumento de inicialização, as imagens e as ações da carga útil; cada aplicativo registrado para notificações, com suas configurações; canais push; notificações excluídas recuperadas | Uma notificação mostra que o Windows a recebeu, não que o usuário a viu; o Windows mantém apenas as notificações não expiradas e as mais recentes de cada aplicativo; o texto é o que o aplicativo escreveu; o `appdb.dat` das primeiras versões do Windows 10 não é lido |
 | Atalhos LNK | `parse-file lnk` | Destinos abertos, argumentos, volumes, compartilhamentos, máquina de origem | Um atalho pode ser criado sem que o destino seja executado |
+| Abas do Bloco de Notas | `parse-file notepad-tabs` | Texto digitado no Bloco de Notas do Windows 11 e nunca salvo, alterações não salvas em arquivos com as edições reaplicadas, arquivos abertos no Bloco de Notas e a ordem das abas das janelas | Somente a última sessão; sem horário da digitação; nas versões recentes, a aba de um arquivo salvo não guarda texto |
 | Jump Lists | `parse-file jump-lists` | Itens abertos por aplicativos, itens fixados, uso e dados LNK embutidos | Comportamento e retenção específicos de cada aplicativo |
 | Histórico do PowerShell PSReadLine | `parse-file powershell-history` | Linhas de comando salvas, usuário, host e números de linha de origem | Sem horários por comando; o horário de modificação do arquivo é apenas metadado |
 | Transcrições do PowerShell | `parse-file powershell-transcript` | Comandos com a saída; usuário, computador, aplicativo host e processo de cada sessão; com cabeçalhos de invocação, o horário de início de cada comando | Horários locais sem deslocamento; sem cabeçalhos de invocação, os comandos não têm horário; um script executado com `-Command` não registra comandos |
@@ -72,7 +73,7 @@
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
 | Informações do sistema | `parse-registry system-info` | Nomes do computador e do domínio, versão e data de instalação do Windows, fuso horário, último desligamento, último usuário, perfis, SIDs | A configuração no momento da coleta; `InstallDate` muda com atualizações de recursos, e o Windows 11 se identifica como Windows 10 |
 
-## 279 artefatos individuais em 67 famílias { #individual-artifacts }
+## 281 artefatos individuais em 68 famílias { #individual-artifacts }
 
 Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjunto de registros de banco de dados. BAM e DAM são contados separadamente. As versões ESE e SQLite do Windows Search formam uma única família. Cópias, logs rotacionados, arquivos de recuperação, imagens de disco e regras de detecção não aumentam o total.
 

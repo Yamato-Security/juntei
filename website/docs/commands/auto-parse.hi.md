@@ -161,7 +161,7 @@ terminal के default text color का उपयोग करती है।
 
 ## यह कौन-से parsers चलाता है { #parsers-it-runs }
 
-[**67 समूहों में 279 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
+[**68 समूहों में 281 अलग-अलग आर्टिफ़ैक्ट**](../overview/supported-evidence.md#individual-artifacts)
 
 एक parser का विफल होना अन्य को नहीं रोकता। `auto-parse` हर खोजे गए
 computer के लिए ये jobs चलाता है। Jobs manual parsing जैसे ही source-grouped commands का उपयोग करते हैं, जैसे
@@ -197,6 +197,7 @@ computer के लिए ये jobs चलाता है। Jobs manual pars
   items और tasks
 - LNK shortcuts
 - Jump Lists
+- [Notepad टैब](../artifacts/notepad-tabs.md): Windows 11 Notepad के tabs, उनकी files, settings और text (बिना सहेजे edits replay करके) के साथ, और उसकी windows का tab क्रम
 - Recycle Bin: deleted items के मूल paths, sizes, deletion times और users
 - [Thumbnail caches](../artifacts/thumbcache.md): Explorer द्वारा cache किया गया हर thumbnail, उसके cache ID,
   image type, size और SHA-256 के साथ (images सहेजी नहीं जातीं)
@@ -308,6 +309,8 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 │   │   ├── JumpLists-logs.txt
 │   │   ├── LNK.csv
 │   │   ├── LNK-logs.txt
+│   │   ├── NotepadTabs.csv
+│   │   ├── NotepadTabs-logs.txt
 │   │   ├── Registry-Office.csv
 │   │   ├── Registry-Office-logs.txt
 │   │   ├── Registry-MRU.csv
@@ -458,7 +461,7 @@ CSV अलग-अलग tables रखता है क्योंकि प्�
 | `BrowserActivity` | Web browser का history, downloads, cookies और form history, recover की गई deleted entries सहित; Internet Explorer और legacy Edge का WebCache |
 | `Communication` | Outlook PST, OST, MSG और OFT files: folders, items, recipients, attachments, contacts, calendar items और tasks; Windows सूचनाएँ (`wpndatabase.db`) |
 | `ExternalDevices` | USB devices और volumes |
-| `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Open और Save As संवाद, RecentDocs, ShellBags |
+| `FileAndFolderOpening` | Jump Lists, LNK shortcuts, Microsoft Office, MRU lists, Notepad tabs, Open और Save As संवाद, RecentDocs, ShellBags |
 | `FileExistence` | Amcache, Recycle Bin, ShimCache, thumbnail caches, Windows Search index |
 | `FileSystem` | `$Boot`, `$I30`, `$LogFile`, `$MFT`, `$Secure:$SDS`, USN Journal |
 | `NetworkActivity` | BITS jobs (queued downloads और uploads); CryptoAPI का URL cache (`certutil -urlcache` downloads, CRLs और OCSP responses); Windows Firewall logs (allowed connections और dropped packets); IIS requests और, `--sigma` के साथ, उनके Sigma alerts; network profiles, interfaces, shares, port proxies और routes; SRUM connections, traffic और push notifications; Apache, Nginx और Tomcat के access logs, उनके Sigma alerts के साथ |
@@ -489,6 +492,7 @@ Default CSV filenames `Registry-SAM.csv`, `LNK.csv`, `RecycleBin.csv`, `RdpCache
 `BitsJobs.csv`,
 `CryptnetUrlCache.csv`,
 `FirewallLogs.csv`,
+`NotepadTabs.csv`,
 `WebAccessLogs-Requests.csv`, `WebAccessLogs-SigmaAlerts.csv`,
 `NTDS.csv`,
 `PowerShellHistory.csv`, `PowerShellTranscripts.csv`,
@@ -763,6 +767,10 @@ juntei super-timeline -d output/ -o SuperTimeline.csv --sort
 ## Unix शेल और REPL इतिहास { #unix-shell-and-repl-histories }
 
 `.bash_history`, `.sh_history`, `.zsh_history`, `.zhistory`, `.local\share\fish\fish_history`, `.python_history` और `.node_repl_history` उपयोगकर्ता, सेवा और सिस्टम प्रोफ़ाइलों में और WSL डिस्ट्रीब्यूशन के होम फ़ोल्डरों (`rootfs\home\<user>` और `rootfs\root`, और पहली WSL रिलीज़ के `lxss\home\<user>` और `lxss\root`) में खोजी जाती हैं, और VHDX/E01 स्टेजिंग में कॉपी होती हैं। दूसरे फ़ोल्डरों में इन्हीं नामों वाली फ़ाइलें शामिल नहीं होतीं। परिणाम `ShellHistory/ShellHistory.csv` (या चुने प्रारूप के लिए `.json`/`.jsonl`) में सहेजे जाते हैं। समय UTC में हैं, इसलिए `-Z` उन्हें अपने ऑफ़सेट पर दिखाता है, और `super-timeline` समय वाली हर प्रविष्टि से एक इवेंट बनाता है। ज़्यादातर प्रविष्टियों का कोई समय नहीं होता, और वे केवल पार्स किए गए परिणामों में रहती हैं। [Unix शेल और REPL इतिहास](../artifacts/shell-history.md) देखें।
+
+## Notepad टैब { #notepad-tabs }
+
+`TabState` और `WindowState` फ़ोल्डरों में GUID के नाम वाली फ़ाइलें (`<GUID>.bin`, `<GUID>.0.bin` और `<GUID>.1.bin`) किसी भी प्रोफ़ाइल में खोजी जाती हैं, और VHDX/E01 स्टेजिंग में कॉपी होती हैं। दूसरे फ़ोल्डरों में इन्हीं नामों वाली फ़ाइलें शामिल नहीं होतीं। परिणाम `FileAndFolderOpening/NotepadTabs.csv` (या चुने प्रारूप के लिए `.json`/`.jsonl`) में सहेजे जाते हैं। संग्रहीत फ़ाइल समय UTC में हैं, इसलिए `-Z` उन्हें अपने ऑफ़सेट पर दिखाता है, और `super-timeline` हर टैब के संग्रहीत फ़ाइल समय से एक इवेंट बनाता है। [Notepad टैब](../artifacts/notepad-tabs.md) देखें।
 
 ## थंबनेल कैश { #thumbnail-caches }
 

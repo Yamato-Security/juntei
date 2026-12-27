@@ -100,6 +100,7 @@ Juntei는 DFIR 및 오픈 소스 커뮤니티가 공개한 파서, 형식 연구
   CPython, libedit, Node.js의 소스 코드와 함께 셸 기록의 참고 자료가 되었습니다.
 - **Plaso**의 Windows 방화벽 파서와 그 테스트 로그는, 로그 필드에 관한 Microsoft의 문서와 함께 Windows 방화벽
   로그의 참고 자료가 되었습니다. plaso의 테스트 로그는 Juntei의 테스트에 포함되어 있습니다.
+- ogmini의 **Notepad-State-Library**(MIT)와 블로그 글은 AbdulRhman Alfaifi의 글 *Exploring Windows Artifacts: Notepad Files*, 그의 **notepad_parser**(MIT 또는 Apache-2.0), **Velociraptor**의 `Windows.Forensics.NotepadParser` 아티팩트와 함께 Windows 11 메모장의 탭 및 창 파일의 참고 자료가 되었습니다. Notepad-State-Library와 notepad_parser의 공개 테스트 파일은 Juntei의 테스트에 포함되어 있으며, notepad_parser는 독립적인 판독 결과가 되었습니다.
 - Microsoft의 작업 스케줄러 스키마는 예약된 작업 파일의 참고 자료가 되었으며, DFIR Artifact Museum은
   Windows 10과 Windows Server 2022의 공개 작업 파일을 제공했습니다. Microsoft의
   [MS-TSCH](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch/96446df7-7683-40e0-a713-b01933b93b18)

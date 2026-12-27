@@ -106,6 +106,7 @@ Juntei इसलिए अस्तित्व में है क्यों
   पढ़ते हैं।
 - **Plaso** का Windows Firewall parser और उसका test log, log के fields पर Microsoft के documentation के साथ,
   Windows फ़ायरवॉल लॉग के लिए संदर्भ रहे; plaso का test log Juntei के tests में है।
+- ogmini की **Notepad-State-Library** (MIT) और उनके blog posts Windows 11 Notepad की tab और window files के लिए संदर्भ रहे, साथ में AbdulRhman Alfaifi का write-up *Exploring Windows Artifacts: Notepad Files*, उनका **notepad_parser** (MIT या Apache-2.0) और **Velociraptor** का `Windows.Forensics.NotepadParser` artifact भी। Notepad-State-Library और notepad_parser की सार्वजनिक test files Juntei के tests में हैं, और notepad_parser एक स्वतंत्र reading रहा।
 - Microsoft का Task Scheduler schema scheduled task files के लिए संदर्भ रहा; DFIR Artifact Museum ने
   Windows 10 और Windows Server 2022 की सार्वजनिक task files उपलब्ध कराईं। Task Scheduler 1.0 की `.job` files
   के लिए Microsoft के
