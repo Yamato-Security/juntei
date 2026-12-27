@@ -496,6 +496,31 @@ fn damaged_files_keep_what_can_be_read() {
     assert!(problems(copies[1]).contains("holds 1 of the 2 tab IDs"));
     assert!(copies[1]["SlackBytes"].is_null());
     assert_eq!(row(4)["WindowID"], "44444444-0000-4000-8000-000000000001");
+    assert!(row(4)["IsActiveTab"].is_null());
+    assert!(problems(row(4)).contains("damaged WindowState"));
+}
+
+#[test]
+fn state_only_tab_names_the_copy_that_supplied_its_selection() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path().join("TabState");
+    std::fs::create_dir(&dir).unwrap();
+    let id = "11111111-0000-4000-8000-000000000004";
+    let earlier = fixture(&format!(
+        "{SYNTHETIC}/Users/sample/AppData/Local/Packages/Microsoft.WindowsNotepad_8wekyb3d8bbwe/LocalState/TabState/{id}.0.bin"
+    ));
+    std::fs::copy(earlier, dir.join(format!("{id}.0.bin"))).unwrap();
+    std::fs::copy(
+        fixture(&format!("{SYNTHETIC}/exported/state-copy.dat")),
+        dir.join(format!("{id}.1.bin")),
+    )
+    .unwrap();
+    let records = rows(&["-d", temp.path().to_str().unwrap()]);
+    assert_eq!(records.len(), 1);
+    let record = &records[0];
+    assert_eq!(record["SelectionStart"], 8);
+    assert_eq!(record["StateFile"], format!("TabState/{id}.1.bin"));
+    assert_eq!(record["SourceFile"], record["StateFile"]);
 }
 
 #[test]

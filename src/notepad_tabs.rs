@@ -173,7 +173,9 @@ fn profile_user(parts: &[String]) -> Option<String> {
     let folders = parts.split_last()?.1;
     let package = folders.iter().rposition(|name| {
         name.len() > PACKAGE_PREFIX.len()
-            && name[..PACKAGE_PREFIX.len()].eq_ignore_ascii_case(PACKAGE_PREFIX)
+            && name
+                .get(..PACKAGE_PREFIX.len())
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(PACKAGE_PREFIX))
     })?;
     match &folders[..package] {
         [.., user, data, local, packages]
@@ -679,7 +681,7 @@ fn read_tab(data: &[u8], tab: &mut Tab) -> Result<(), String> {
             let length = c.leb("the path length")?;
             let path = c.units(length, "the path");
             let (Ok(units) | Err((units, _))) = &path;
-            tab.path = Some(String::from_utf16_lossy(units));
+            tab.path = Some(decode_utf16(units, &mut tab.problems, "The file path"));
             path.map_err(|(_, message)| message)?;
             tab.saved_size = Some(c.leb("the file size")?);
             tab.encoding = Some(c.u8("the encoding")?);
@@ -968,7 +970,9 @@ fn sniff(data: &[u8]) -> Option<Folder> {
         return None;
     }
     let window = parse_window(data);
-    if window.complete && window.crc_ok && window.slack == Some(0) {
+    // Notepad rewrites windows in place. A shorter list leaves bytes after
+    // the checksum even in a valid copy exported under a different name.
+    if window.complete && window.crc_ok {
         return Some(Folder::Window);
     }
     let tab = parse_tab(data);
@@ -993,7 +997,8 @@ enum RecordType {
 struct Place {
     window: String,
     position: usize,
-    active: bool,
+    active: Option<bool>,
+    damaged: bool,
 }
 
 #[derive(Default)]
@@ -1018,13 +1023,17 @@ struct Record {
     status: &'static str,
 }
 
-fn utf16_text(units: &[u16], problems: &mut Vec<String>, what: &str) -> String {
-    let text = String::from_utf16(units).unwrap_or_else(|_| {
+fn decode_utf16(units: &[u16], problems: &mut Vec<String>, what: &str) -> String {
+    String::from_utf16(units).unwrap_or_else(|_| {
         problems.push(format!(
             "{what} holds unpaired UTF-16 surrogates, shown as U+FFFD"
         ));
         String::from_utf16_lossy(units)
-    });
+    })
+}
+
+fn utf16_text(units: &[u16], problems: &mut Vec<String>, what: &str) -> String {
+    let text = decode_utf16(units, problems, what);
     // Notepad keeps CR line breaks; show them as line feeds.
     text.replace("\r\n", "\n").replace('\r', "\n")
 }
@@ -1251,7 +1260,11 @@ fn read_group(group: &Group, bar: Option<&ProgressBar>) -> GroupResult {
                 places.entry(tab.clone()).or_default().push(Place {
                     window: guid.clone(),
                     position: position + 1,
-                    active: window.active == Some(position as u64),
+                    active: window
+                        .active
+                        .filter(|&active| active < window.tabs.len() as u64)
+                        .map(|active| active == position as u64),
+                    damaged: !window.complete || !window.crc_ok,
                 });
             }
         }
@@ -1305,6 +1318,9 @@ fn read_group(group: &Group, bar: Option<&ProgressBar>) -> GroupResult {
             ));
         }
         let place = place.and_then(|list| list.first().cloned());
+        if place.as_ref().is_some_and(|p| p.damaged) {
+            place_problems.push("The tab position comes from a damaged WindowState copy".into());
+        }
         let mut made = false;
         for (input, data) in read_inputs(tab_inputs, &mut unreadable) {
             if data.is_empty() {
@@ -1347,12 +1363,9 @@ fn read_group(group: &Group, bar: Option<&ProgressBar>) -> GroupResult {
                 problems.push(format!("No tab file {guid}.bin was found"));
             }
             let state = pick_state(&states, None, &mut problems);
-            let source = states
-                .iter()
-                .map(|(input, _)| input.shown.as_str())
-                .next()
-                .unwrap_or_default()
-                .to_owned();
+            let source = state
+                .as_ref()
+                .map_or_else(|| states[0].0.shown.clone(), |(path, _)| path.clone());
             records.push(Record {
                 tab_id: guid.clone(),
                 state,
@@ -2036,6 +2049,22 @@ mod tests {
     }
 
     #[test]
+    fn folders_do_not_need_a_character_boundary_at_the_package_prefix_length() {
+        let folder = format!("{}資料", "a".repeat(PACKAGE_PREFIX.len() - 1));
+        assert!(profile_user(&[folder, "TabState".into(), "tab.bin".into()]).is_none());
+    }
+
+    #[test]
+    fn damaged_utf16_in_a_file_path_is_reported() {
+        let mut bytes = b"NP\x00\x01\x02".to_vec();
+        bytes.extend(0xd800u16.to_le_bytes());
+        bytes.extend(utf16("Z"));
+        let tab = parse_tab(&bytes);
+        assert_eq!(tab.path.as_deref(), Some("\u{fffd}Z"));
+        assert!(tab.problems.iter().any(|p| p.contains("unpaired UTF-16")));
+    }
+
+    #[test]
     fn names_follow_notepads_pattern() {
         let guid = "8f26d31e-5348-4473-a2ee-abaae49a1e9c";
         assert_eq!(
@@ -2209,6 +2238,7 @@ mod tests {
         assert_eq!(w.active, Some(1));
         assert_eq!(w.rect, Some([-8, 0, 952, 460, 960, 468]));
         assert_eq!(w.slack, Some(3));
+        assert_eq!(sniff(&d), Some(Folder::Window));
         assert_eq!(sniff(&d[..d.len() - 3]), Some(Folder::Window));
     }
 }
