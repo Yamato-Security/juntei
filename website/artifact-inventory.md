@@ -6,6 +6,7 @@
 | [`parse-ese ual`](../artifacts/ual.md) | 7 | `CLIENTS`, `ROLE_ACCESS`, `DNS`, `VIRTUALMACHINES`, `SYSTEM_IDENTITY`, `CHAINED_DATABASES`, `ROLE_IDS` |
 | [`parse-ese webcache`](../artifacts/webcache.md) | 5 | `WebCache History`, `WebCache Downloads`, `WebCache Cookies`, `WebCache Entries`, `WebCache Containers` |
 | [`parse-ese windows-search`](../artifacts/windows-search.md)<br>[`parse-sqlite windows-search`](../artifacts/windows-search.md) | 2 | `SystemIndex_PropertyStore`, `SystemIndex_Gthr + SystemIndex_GthrPth` |
+| [`parse-file clr-usage-logs`](../artifacts/clr-usage-logs.md) | 1 | `CLR_v4.0*\UsageLogs\*.log` |
 | [`parse-file cryptnet-url-cache`](../artifacts/cryptnet-url-cache.md) | 2 | `CryptnetUrlCache\MetaData`, `CryptnetUrlCache\Content` |
 | [`parse-file defender-history`](../artifacts/defender-history.md) | 1 | `DetectionHistory` |
 | [`parse-file defender-logs`](../artifacts/defender-logs.md) | 2 | `MPLog-*.log`, `MPDetection-*.log` |

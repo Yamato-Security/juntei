@@ -1740,6 +1740,7 @@ nav:
           - Application Compatibility: artifacts/appcompat.md
           - FeatureUsage and Pins: artifacts/featureusage.md
           - BAM and DAM: artifacts/bam.md
+          - .NET CLR Usage Logs: artifacts/clr-usage-logs.md
           - MuiCache: artifacts/muicache.md
           - Prefetch: artifacts/prefetch.md
           - Program Compatibility Assistant Logs: artifacts/pca.md
