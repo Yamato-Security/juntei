@@ -6,7 +6,7 @@ Windows peut conserver un lien malgré un cache incomplet. La présence d’un s
 
 ## Emplacements à examiner { #sources }
 
-Conservez l’arborescence pour identifier la stratégie et sa portée. Recueillez les journaux de transactions voisins des ruches pour permettre leur relecture automatique. Sur un contrôleur de domaine, cherchez aussi les modèles dans SYSVOL.
+Conservez l’arborescence pour identifier la stratégie et sa portée. Recueillez les journaux de transactions voisins des ruches pour permettre leur rejeu automatique. Sur un contrôleur de domaine, cherchez aussi les modèles dans SYSVOL.
 
 - `%SystemRoot%\System32\GroupPolicy` · `%SystemRoot%\System32\GroupPolicyUsers\<SID>`
 - `%SystemRoot%\System32\GroupPolicy\DataStore\0\sysvol\<domain>\Policies\{GUID}`

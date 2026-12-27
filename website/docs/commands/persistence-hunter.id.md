@@ -195,7 +195,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o all-persistence.cs
 | `LOW` | Kondisi wajib dari aturan allow cocok, tetapi metadata penanda tangan tidak cocok atau tidak tersedia |
 | `INFO` | Aturan allow cocok sepenuhnya |
 
-Ini adalah klasifikasi kebijakan, bukan probabilitas kompromi yang terukur. Entri `MEDIUM` default
+Ini adalah klasifikasi kebijakan, bukan probabilitas terukur bahwa sistem telah disusupi. Entri `MEDIUM` default
 bukan bukti adanya malware. `INFO` tidak menetapkan bahwa sebuah berkas memiliki signature yang valid atau bahwa
 penyerang tidak menyalahgunakannya. Kecocokan allow parsial berada di bawah ambang default, jadi sertakan
 `--min-severity low` atau `info` saat meninjau hasil pengumpulan yang minim atau menyesuaikan allowlist.

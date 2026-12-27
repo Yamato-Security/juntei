@@ -51,7 +51,7 @@ CSV est le format de fichier par défaut. Avec `-t csv`, `-t json` ou `-t jsonl`
 | `LineNumber` | Numéro de ligne physique à partir de 1, y compris les lignes vides ignorées. |
 | `EntryStartLine` | Première ligne physique de la chaîne de continuation, ou numéro de cette ligne elle-même. |
 | `Command` | Ligne physique décodée sans sa fin de ligne, soumise à la limite documentée. |
-| `FileLastWriteTime` | Date de modification du fichier source, répétée sur chaque ligne. **Métadonnée du fichier, jamais une date d’exécution de commande.** L’analyse d’image utilise les métadonnées sources d’origine, pas la date de staging. |
+| `FileLastWriteTime` | Date de modification du fichier source, répétée sur chaque ligne. **Métadonnée du fichier, jamais une date d’exécution de commande.** Lors de l’analyse d’une image, c’est la date d’origine du fichier source qui est utilisée, et non celle de sa copie temporaire. |
 | `FileSize` | Taille du fichier source en octets. |
 | `Encoding` | `UTF-8`, `UTF-8-BOM`, `UTF-16LE` ou `UTF-16BE`. |
 | `Problems` | Diagnostics d’altération et de troncature des lignes ; séparés par des points-virgules en CSV, sous forme de tableau en JSON/JSONL. Les diagnostics du fichier figurent aussi dans le journal. |

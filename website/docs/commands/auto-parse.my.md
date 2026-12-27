@@ -36,7 +36,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 
 ပုံမှန် `--image-layout auto` သည် root တွင် `Windows` ရှိပြီး စုဆောင်းမှု အမှတ်အသားများ မရှိလျှင် disk ဟု သတ်မှတ်သည်။ Root ထဲသို့ ဖြည်ထားသည့် စုဆောင်းမှုအပါအဝင် logical collection များအတွက် `--image-layout collection` သည် ထုတ်ယူထားသော index များကိုသာ ဖတ်သည်။ `--image-layout disk` သည် မူရင်း disk index များကို ဖတ်ပြီး source လမ်းကြောင်းသည် `:$INDEX_ALLOCATION:$I30` ဖြင့် ဆုံးသည်။
 
-Parser များအတွက် ဖိုင်လမ်းကြောင်း လိုအပ်သဖြင့် parser များ ဖတ်သောဖိုင်များ (registry hive နှင့် ၎င်းတို့၏ transaction log၊ NTFS metadata ဖိုင်၊ database၊ prefetch ဖိုင်၊ shortcut၊ Jump List၊ Outlook ဖိုင်၊ PSReadLine မှတ်တမ်းဖိုင်၊ Recycle Bin index ဖိုင်၊ RDP bitmap cache၊ remote access tool log၊ Defender detection history ဖိုင်နှင့် Defender quarantine folder) ကို သီးသန့်ယာယီနေရာသို့ ကန့်သတ် buffer ဖြင့် ကူးယူသည်။ ESE database ဘေးရှိ transaction log နှင့် checkpoint ဖိုင်များကို database နှင့်အတူ ကူးယူသောကြောင့် dirty database ကို ၎င်း၏ log များ replay လုပ်ပြီးသည့် အခြေအနေဖြင့် ဖတ်သည် ([ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ)။ အခြားဖိုင်တိုင်းသည် မူရင်း modification time ပါသော ဗလာ placeholder ဖြစ်သဖြင့် directory နှင့် လမ်းကြောင်းများသည် disk ပေါ်ကအတိုင်း မြင်ရသည်။ persistence-hunter သည် persistence entry က ညွှန်းသော executable ကဲ့သို့ လိုအပ်မှသာ placeholder ၏ အကြောင်းအရာကို image မှ ဖတ်သည်။ **ရလဒ်များအပြင် ကူးယူသောဖိုင်များအတွက် disk နေရာ လိုအပ်သည်။** ပံ့ပိုးလျှင် သုညဧရိယာများကို sparse အဖြစ် ရေးသည်။ အမည်၊ ဖွဲ့စည်းပုံ၊ hard link နှင့် modification time များကို ထိန်းသိမ်းသည်။ LNK နှင့် Jump List source time များသည် ယာယီဖိုင်များမှ မဟုတ်ဘဲ မူရင်း NTFS metadata snapshot မှ လာသည်။ Parser error ရှိလည်း ပုံမှန်အဆုံးသတ်ပါက မိတ္တူများကို ဖယ်ရှားပြီး forced termination တွင် ကျန်နိုင်သည်။ မူရင်းကို read-only ထားပြီး pending VHDX log များကို memory ထဲတွင်သာ အသုံးချသည်။
+Parser များအတွက် ဖိုင်လမ်းကြောင်း လိုအပ်သဖြင့် parser များ ဖတ်သောဖိုင်များ (registry hive နှင့် ၎င်းတို့၏ transaction log၊ NTFS metadata ဖိုင်၊ database၊ prefetch ဖိုင်၊ shortcut၊ Jump List၊ Outlook ဖိုင်၊ PSReadLine မှတ်တမ်းဖိုင်၊ Recycle Bin index ဖိုင်၊ RDP bitmap cache၊ remote access tool log၊ Defender detection history ဖိုင်နှင့် Defender quarantine folder) ကို သီးသန့်ယာယီနေရာသို့ ကန့်သတ် buffer ဖြင့် ကူးယူသည်။ ESE database ဘေးရှိ transaction log နှင့် checkpoint ဖိုင်များကို database နှင့်အတူ ကူးယူသောကြောင့် dirty database ကို ၎င်း၏ log များ replay လုပ်ပြီးသည့် အခြေအနေဖြင့် ဖတ်သည် ([ESE မှတ်တမ်း ပြန်လည်ဖွင့်ခြင်း](ese-recover.md) ကို ကြည့်ပါ)။ အခြားဖိုင်တိုင်းသည် မူရင်း modification time ပါသော ဗလာ placeholder ဖြစ်သဖြင့် directory နှင့် လမ်းကြောင်းများသည် disk ပေါ်ကအတိုင်း မြင်ရသည်။ persistence-hunter သည် persistence entry က ညွှန်းသော executable ကဲ့သို့ လိုအပ်မှသာ placeholder ၏ အကြောင်းအရာကို image မှ ဖတ်သည်။ **ရလဒ်များအပြင် ကူးယူသောဖိုင်များအတွက် disk နေရာ လိုအပ်သည်။** ပံ့ပိုးလျှင် သုညဧရိယာများကို sparse အဖြစ် ရေးသည်။ အမည်၊ ဖွဲ့စည်းပုံ၊ hard link နှင့် modification time များကို ထိန်းသိမ်းသည်။ PowerShell history source modification time နှင့် LNK နှင့် Jump List source time များသည် ယာယီဖိုင်များမှ မဟုတ်ဘဲ မူရင်း NTFS metadata snapshot မှ လာသည်။ Parser error ရှိလည်း ပုံမှန်အဆုံးသတ်ပါက မိတ္တူများကို ဖယ်ရှားပြီး forced termination တွင် ကျန်နိုင်သည်။ မူရင်းကို read-only ထားပြီး pending VHDX log များကို memory ထဲတွင်သာ အသုံးချသည်။
 
 Host ရှာဖွေမှု၊ CSV/JSON/JSONL နှင့် `-j` သည် ပုံမှန် pipeline ကို သုံးသည်။ `manifest.json` ရှိ `Image` သည် မူရင်း image ဖြစ်ပြီး `EvidenceRoot` သည် အတွင်း relative path ဖြစ်သည်။ Read error နှင့် မလုံခြုံသောအမည်များကို `ImageErrors` နှင့် `manifest.csv` failed row များတွင် မှတ်တမ်းတင်သည်။ ဖတ်နိုင်သောရလဒ်များကို ထိန်းသိမ်းပြီး input မပြည့်စုံလျှင် exit code 1 ပြန်ပေးသည်။ မလုံခြုံသော သို့မဟုတ် မရှင်းလင်းသောအမည်များကို ပြောင်းမပေးပါ။ အထက်တွင် ဖော်ပြထားသော directory index များမှလွဲ၍ alternate data stream `Zone.Identifier` ကဲ့သို့သော Named NTFS stream များကို မထုတ်ပေးသော်လည်း သာမန်ဖိုင်အဖြစ် စုဆောင်းထားသော artifact များကို အသုံးပြုနိုင်သည်။
 
@@ -511,16 +511,16 @@ code၊ ရလဒ် path၊ log path၊ တောင်းဆိုထားသ
 Auto-parse သည် absolute path ကို မရေးသားသောကြောင့် အထောက်အထား၊ ရလဒ်များ သို့မဟုတ် Juntei တို့သည် ခွဲခြမ်းစိတ်ဖြာရေး စနစ်ပေါ်တွင်
 မည်သည့်နေရာ၌ ရှိသည်ကို မပြသဘဲ ရလဒ်များကို မျှဝေနိုင်ပါသည်။
 
-- အထောက်အထား path များသည် အထောက်အထား ဖိုင်တွဲနှင့် နှိုင်းယှဉ်ထားသော relative path များ ဖြစ်ပါသည်။ Terminal သည် ကွန်ပျူတာတစ်ခုစီကို
+- အထောက်အထား path များသည် အထောက်အထား ဖိုင်တွဲမှ relative path များ ဖြစ်ပါသည်။ Terminal သည် ကွန်ပျူတာတစ်ခုစီကို
   အထောက်အထားအတွင်းရှိ ၎င်း၏ ဖိုင်တွဲနှင့်အတူ ဖော်ပြပြီး (`HOST1: ./HOST1_F`) parser များသည် အထောက်အထား ဖိုင်တွဲတွင် လည်ပတ်ကာ
   ထိုကဲ့သို့ path များကို ရရှိပါသည်။ ရလဒ်များ၏ ရင်းမြစ် path column များ (`SourceFile`, `SourcePath`, …)၊ log များ
   နှင့် manifest များ၏ `EvidenceRoot` နှင့် `WindowsDirectories` သည် ဖိုင်တစ်ခုစီ အထောက်အထားအတွင်း မည်သည့်နေရာတွင်
   ရှိသည်ကို ပြသပါသည် (`./HOST1_F/C/Windows/Prefetch/CMD.EXE-6D6290C5.pf`)။
 - Manifest များနှင့် log များ၏ ရလဒ် path များ (`Output`, `OutputFiles`, `Log`, `JSON-Timeline`၊ `Command` ရှိ
-  output path များ) နှင့် Defender ၏ `ExtractedFile` တို့သည် output ဖိုင်တွဲနှင့် နှိုင်းယှဉ်ထားသော relative path များ ဖြစ်ပါသည်
+  output path များ) နှင့် Defender ၏ `ExtractedFile` တို့သည် output ဖိုင်တွဲမှ relative path များ ဖြစ်ပါသည်
   (`./HOST1/ProcessExecution/Prefetch.csv`၊ ၎င်းဘေးရှိ timeline အတွက် `../siem.jsonl`)။ `Command`
-  သည် ပရိုဂရမ်အမည် (`juntei`) ဖြင့် စတင်ပါသည်။ ၎င်း၏ အထောက်အထား path များသည် အထောက်အထား ဖိုင်တွဲနှင့် နှိုင်းယှဉ်ထားပြီး
-  output path များသည် output ဖိုင်တွဲနှင့် နှိုင်းယှဉ်ထားပါသည်။
+  သည် ပရိုဂရမ်အမည် (`juntei`) ဖြင့် စတင်ပါသည်။ ၎င်း၏ အထောက်အထား path များသည် အထောက်အထား ဖိုင်တွဲမှ relative ဖြစ်ပြီး
+  output path များသည် output ဖိုင်တွဲမှ relative ဖြစ်ပါသည်။
 - `EvidenceDirectory` နှင့် `OutputDirectory` တို့သည် ဖိုင်တွဲနှစ်ခု၏ အမည်များ ဖြစ်ပါသည်။ `ManifestVersion` 2
   သည် output ဖိုင်တွဲမှ ရလဒ် path များကို မှတ်တမ်းတင်သော manifest များကို အမှတ်အသားပြုပါသည်။ ယခင် manifest များတွင်
   `ManifestVersion` မရှိဘဲ ၎င်းတို့ကို `-o` သို့ ပေးထားသည့်အတိုင်း မှတ်တမ်းတင်ပါသည်။ `-C` rerun သည် နှစ်မျိုးလုံးကို ဖတ်ပါသည်။
@@ -588,7 +588,7 @@ juntei auto-parse -d evidence -o parsed-json -t json -j parsed-json/timeline.jso
 juntei auto-parse -d evidence -o parsed-jsonl -t jsonl -j parsed-jsonl/timeline.jsonl
 ```
 
-ဖိုင်အမည်ကို ပေးထားသည့်အတိုင်း အသုံးပြုပါသည်။ Relative path များသည် လက်ရှိ working directory နှင့် နှိုင်းယှဉ်ထားပါသည်။
+ဖိုင်အမည်ကို ပေးထားသည့်အတိုင်း အသုံးပြုပါသည်။ Relative path များသည် လက်ရှိ working directory မှ relative ဖြစ်ပါသည်။
 ၎င်းသည် output root၊ အခြား reserve မလုပ်ထားသော output subdirectory သို့မဟုတ် output ဖိုင်တွဲ၏ အပြင်ဘက်တွင် ရှိနိုင်ပါသည်။
 အထောက်အထား၊ manifest များ၊ ကွန်ပျူတာတစ်ခုချင်းစီ၏ ရလဒ်/log များနှင့် ယာယီ parser ဖိုင်တွဲများကို ဦးတည်ရာအဖြစ် အသုံးမပြုနိုင်ပါ။
 ရှိပြီးသား ဖိုင်တစ်ခုအတွက် `-C` လိုအပ်ပါသည်။ မအောင်မြင်သော export သည် ၎င်းကို မထိခိုက်ဘဲ ထားပါသည်။

@@ -61,7 +61,7 @@ veya `Content` alt klasörleri varsa okunur. Kumade, SYSTEM'in ve hizmet hesapla
   `NextUpdate` ve `PublishTime` sunucudan veya indirilen nesneden gelir. Başka bir yerde barındırılan
   aynı yükü (payload) ilişkilendirmeye yarayabilirler, ancak bilgisayardaki etkinliği göstermezler.
 - **Zamanlar UTC'dir.** Tüm zamanlar UTC olarak yazılmış FILETIME değerleridir.
-- **Adı kontrol edin.** Ad uyuşmazsa `NameMatchesURL` değeri `false` olur. URL doğrulanamıyorsa alan boş kalır. Tek başına uyuşmazlık dosyanın kaynağını göstermez. `Problems` alanını inceleyin.
+- **Önbellek adını kontrol edin.** Ad uyuşmazsa `NameMatchesURL` değeri `false` olur. URL doğrulanamıyorsa alan boş kalır. Tek başına uyuşmazlık dosyanın kaynağını göstermez. `Problems` alanını inceleyin.
 
 ## Juntei ile ayrıştırma { #parse-with-juntei }
 

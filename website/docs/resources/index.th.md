@@ -8,7 +8,7 @@
 - [โปสเตอร์ SANS Windows Forensic Analysis](https://www.sans.org/posters/windows-forensic-analysis/) — แผนภาพแสดงอาร์ติแฟกต์และตำแหน่งที่พบบ่อยของ Windows
 - [โปสเตอร์ SANS Hunt Evil](https://www.sans.org/posters/hunt-evil/) — จุดเชื่อมโยงสำหรับการล่าภัยคุกคามในทางปฏิบัติและข้อเตือนใจในการตรวจสอบ Windows
 - [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum) — ตัวอย่างอาร์ติแฟกต์สาธารณะสำหรับการเรียนรู้และการตรวจสอบความถูกต้องของพาร์เซอร์
-- [ข้อมูลอ้างอิงอาร์ติแฟกต์ของ Velociraptor](https://docs.velociraptor.app/artifact_references/) — คำอธิบายที่เน้นการเก็บรวบรวมและการใช้งาน VQL สำหรับอาร์ติแฟกต์ Windows จำนวนมาก
+- [ข้อมูลอ้างอิงอาร์ติแฟกต์ของ Velociraptor](https://docs.velociraptor.app/artifact_references/) — คำอธิบายที่เน้นการเก็บรวบรวมและโค้ด VQL สำหรับอาร์ติแฟกต์ Windows จำนวนมาก
 - [เอกสาร Plaso](https://plaso.readthedocs.io/) — แนวคิดเรื่องไทม์ไลน์และพาร์เซอร์สำหรับการวิเคราะห์ข้ามอาร์ติแฟกต์
 
 ## อาร์ติแฟกต์ระบบไฟล์ { #file-system-artifacts }
@@ -53,7 +53,7 @@
 
 - [Microsoft: กู้คืนไฟล์ที่ถูกกักกันใน Defender](https://learn.microsoft.com/en-us/defender-endpoint/restore-quarantined-files-microsoft-defender-antivirus)
 - [ปลั๊กอิน Defender ของ dissect.target](https://docs.dissect.tools/en/latest/projects/dissect.target/plugins/os/windows/defender.html)
-- [defender-dump](https://github.com/knez/defender-dump) — การใช้งานสำหรับการวิจัย/การแยกไฟล์ที่พัฒนาแยกต่างหาก
+- [defender-dump](https://github.com/knez/defender-dump) — โปรแกรมสำหรับการวิจัย/การแยกไฟล์ที่เขียนขึ้นแยกต่างหาก
 - [FIRST Malware Analysis Fundamentals](https://www.first.org/global/sigs/malware/analysis/) — แหล่งข้อมูลด้านการจัดการและการวิเคราะห์
 
 ## การล่าภัยคุกคามด้วย YARA { #yara-hunting }

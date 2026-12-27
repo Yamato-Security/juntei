@@ -50,7 +50,7 @@ Utilice `-q` para la automatización y `-K` cuando los códigos de color del ter
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## Mayúsculas y rutas { #case-and-paths }
+## Rutas entre comillas { #case-and-paths }
 
 Ponga entre comillas las rutas de Windows que contengan espacios, `$`, metacaracteres del shell o barras invertidas, según lo requiera su
 shell. En los shells de tipo Bash, las comillas simples impiden que `$MFT` y `$J` se conviertan en variables:

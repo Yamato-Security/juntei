@@ -79,7 +79,7 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `FailedLogonCount`, `LogonCount` | Kumulative/zustandsbezogene Zähler mit Windows-spezifischem Aktualisierungsverhalten; als Kontext verwenden, nicht als exakte Ereignisanzahl. |
 | `PasswordHint` | Sensibler, vom Benutzer angegebener Hinweis; kann Kennwortmuster offenlegen. Angemessen behandeln. |
 | `InternetUserName` | Identität des verknüpften Microsoft-Kontos, sofern vorhanden. |
-| `HiddenFromLogonUI` | Ausblendungszustand auf der Oberfläche. Hohe RIDs/unerwartete benutzerdefinierte Konten prüfen; bedeutet nicht deaktiviert. |
+| `HiddenFromLogonUI` | Ausblendungszustand auf der Anmeldeoberfläche (`HiddenFromLogonUi` in JSON). Hohe RIDs/unerwartete benutzerdefinierte Konten prüfen; bedeutet nicht deaktiviert. |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | Umgebungs-/Anmeldekonfiguration des lokalen Kontos; ungewöhnliche Skripte/UNC-Pfade können auf Persistenz hindeuten. |
 | `KeyLastWrittenUTC` | Änderungszeitpunkt des RID-Kontoschlüssels. Auf Schlüsselebene, nicht feldspezifisch. |
 | `NamesKeyLastWrittenUTC` | Änderungszeitpunkt des Schlüssels für die Zuordnung des Benutzernamens; nützliche Näherung für den Lebenszyklus des Kontos. |

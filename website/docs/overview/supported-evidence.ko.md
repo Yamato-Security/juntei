@@ -57,9 +57,9 @@
 | 원격 액세스 (사용자 측) | `parse-registry remote-access` | 사용자가 원격 데스크톱, PuTTY, WinSCP로 접속한 컴퓨터, 수락한 SSH 호스트 키, 매핑된 드라이브와 공유 | 저장되거나 입력된 대상이 성공한 연결은 아님, 목록 키에는 모든 항목에 대해 하나의 시간만 있음 |
 | 설치된 프로그램 | `parse-registry installed-programs` | 설치된 프로그램(머신 전체 및 사용자별), Windows Installer 제품, App Paths, WSL 배포판 및 패키지 앱 | 설치 날짜는 설치 프로그램이 기록한 값임, 깨끗하게 제거된 프로그램은 엔트리를 남기지 않음 |
 | SAM | `parse-registry sam` | 로컬 계정, 플래그, RID, 로그온/암호 메타데이터 | 로컬 계정만 해당, 마지막 로그온 값은 완전한 로그온 기록이 아님 |
-| LSA 비밀 정보 | `parse-registry lsa-secrets` | LSA가 보유한 비밀 정보(자동 로그온, 서비스 계정, 컴퓨터 계정)와 설정 시점, 사용 중인 캐시된 도메인 로그온 | 이름과 시간만 제공하며 아무것도 복호화하지 않음, `DefaultPassword`는 자동 로그온 없이도 존재함 |
-| 감사 정책 | `parse-registry auditpol` | 시스템이 기록하도록 설정된 보안 이벤트, 따라서 이벤트가 없어도 아무것도 의미하지 않는 경우 | 하이브가 마지막으로 기록된 시점의 정책임, 변경 사항은 이벤트 4719로 기록됨 |
-| [Active Directory 그룹 정책](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | 도메인 컨트롤러의 GPO, 링크, 권한 및 적용 범위 | 링크만으로 컴퓨터가 정책을 적용했다고 볼 수 없습니다. 엔드포인트의 레지스트리와 캐시된 정책 파일을 대조하세요. |
+| LSA 비밀 정보 | `parse-registry lsa-secrets` | LSA가 보유한 비밀 정보(자동 로그온, 서비스 계정, 컴퓨터 계정)와 설정 시점, 사용 중인 캐시된 도메인 로그온 | 이름과 시간만 제공하며 아무것도 복호화하지 않음, `DefaultPassword`는 자동 로그온을 설정하지 않아도 존재할 수 있음 |
+| 감사 정책 | `parse-registry auditpol` | 시스템이 기록하도록 설정된 보안 이벤트, 그리고 그에 따라 어차피 기록되지 않았을 이벤트 | 하이브가 마지막으로 기록된 시점의 정책임, 변경 사항은 이벤트 4719로 기록됨 |
+| [Active Directory 그룹 정책](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | 도메인 컨트롤러의 GPO, 링크, 권한 및 적용 범위 | 링크만으로 컴퓨터가 정책을 적용했다고 볼 수 없습니다. 엔드포인트의 레지스트리와 캐시된 정책 파일을 대조하십시오. |
 | 그룹 정책 파일 | `parse-file group-policy` | 로컬 정책, 캐시된 템플릿, 레지스트리 설정, 보안 템플릿, 기본 설정 및 스크립트 등록 정보 | 로컬 캐시가 불완전해도 Windows에 링크가 남을 수 있습니다. 스크립트 등록만으로는 실행을 입증할 수 없습니다. |
 | 레지스트리의 그룹 정책 상태 | `parse-registry group-policy` | 컴퓨터 및 사용자별 정책 링크, 정책 목록, 처리 기록, 도메인 컨트롤러 및 처리 시각 | 레지스트리 흔적만 남은 경우 일부 파일을 수집하지 못했거나 캐시가 갱신되었을 수 있습니다. 실행 사실을 보고하기 전에 해당 호스트에서 프로세스 생성 이벤트를 확인합니다. |
 | 시스템 정보 | `parse-registry system-info` | 컴퓨터 및 도메인 이름, Windows 버전과 설치 날짜, 표준 시간대, 마지막 종료, 마지막 사용자, 프로필, SID | 수집 시점의 구성임, `InstallDate`는 기능 업그레이드 시 바뀌며 Windows 11은 자신을 Windows 10으로 표시함 |
@@ -80,8 +80,8 @@
 
 | 증거 출처 | Juntei 명령어 | 가장 유용한 용도 | 중요한 제한 사항 |
 |---|---|---|---|
-| VHDX 디스크 이미지 | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; 명명된 NTFS 스트림 중 `auto-parse`는 디렉터리 인덱스(`$I30`)만 추출하며 `Zone.Identifier` 같은 대체 데이터 스트림은 추출하지 않음 |
-| E01 / Ex01 디스크 이미지 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; 명명된 NTFS 스트림 중 `auto-parse`는 디렉터리 인덱스(`$I30`)만 추출하며 `Zone.Identifier` 같은 대체 데이터 스트림은 추출하지 않음 |
+| VHDX 디스크 이미지 | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows, 임시 파일 사용; `mount`: Linux/FUSE. 명명된 NTFS 스트림 중 `auto-parse`는 디렉터리 인덱스(`$I30`)만 추출하며 `Zone.Identifier` 같은 대체 데이터 스트림은 추출하지 않음 |
+| E01 / Ex01 디스크 이미지 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows, 임시 파일 사용; `mount`: Linux/FUSE. 명명된 NTFS 스트림 중 `auto-parse`는 디렉터리 인덱스(`$I30`)만 추출하며 `Zone.Identifier` 같은 대체 데이터 스트림은 추출하지 않음 |
 
 Juntei는 `-f`로 단일 아티팩트를 받거나 `-d`로 수집본을 재귀적으로 검색합니다. 디렉터리 모드는 각 호스트에
 `C/Windows/System32/config/SYSTEM`이나 `C/Users/alice/NTUSER.DAT` 같은 경로가 들어 있는 일반적인 트리아지

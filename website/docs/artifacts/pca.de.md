@@ -101,7 +101,7 @@ nennt, was nicht stimmte.
 | `EventType` | `LastLaunch`, `InstallerFailed`, `DriverBlocked`, `AbnormalExit`, `PcaResolve` oder `Other` für einen anderen Datensatztyp. |
 | `RecordType` | Der Datensatztyp der allgemeinen Datenbank, wie geschrieben (`0` bis `4`). Andere Tools nennen ihn den Ausführungsstatus (run status). |
 | `Path` | Der Pfad des Programms, wie geschrieben. |
-| `PathUser` | Profilordner unter `Users` im Stammverzeichnis des Volumes. Leer bei maskierten Namen, Netzwerkfreigaben und gleichnamigen Unterordnern an anderen Stellen. Der Pfad allein belegt nicht, wer das Programm gestartet hat. |
+| `PathUser` | Profilordner unter `Users` im Stammverzeichnis des Volumes. Leer bei maskierten Namen, Netzwerkfreigaben und nicht zugehörigen verschachtelten Ordnern. Der Pfad allein belegt nicht, wer das Programm gestartet hat. |
 | `Description` | Die Beschreibung der Datei, aus der allgemeinen Datenbank. |
 | `Vendor` | Der Hersteller (das Unternehmen) der Datei, aus der allgemeinen Datenbank. |
 | `Version` | Die Version der Datei, aus der allgemeinen Datenbank. |

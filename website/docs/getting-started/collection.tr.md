@@ -39,17 +39,18 @@ Juntei, Windows'tan önceden toplanmış dosyaları ayrıştırır. Güvenilir b
 - Kayıt defteri kovanlarını yanlarındaki `.LOG`, `.LOG1` ve `.LOG2` dosyalarıyla birlikte toplayın.
   Juntei, kovan kirli olduğunda kayıt defteri komutları ve ShimCache için günlükleri yeniden
   oynatabilir.
-- SRUM'un `SRUDB.dat` dosyasını tutarlı bir şekilde toplayın. Juntei şu anda kirli bir ESE
-  veritabanını raporlar, ancak `SRU*.log` dosyalarını yeniden oynatmaz; yalnızca bu günlüklerde
-  bulunan kayıtlar kullanılamaz.
+- SRUM'un `SRUDB.dat` dosyasını yanındaki `SRU*.log` işlem günlükleri ve `SRU.chk` ile birlikte toplayın.
+  Veritabanı kirliyse Juntei günlükleri bellekte yeniden oynatır; günlükler olmadan, yalnızca bu
+  günlüklerde bulunan kayıtlar kullanılamaz.
 - Mümkün olduğunda `$MFT` dosyasını `$Extend/$J` ile birlikte toplayın. USN kaydı tam bir yol değil,
   üst dosya başvurularını saklar; MFT yol çözümlemesini iyileştirir.
 - `$LogFile` dosyasını aynı birimin `$MFT` dosyasıyla zaman olarak mümkün olduğunca yakın toplayın.
   `$LogFile` hızla başa sarar; daha sonra yapılan toplama, önceki redo/undo kayıtlarını tamamen
   kaybedebilir.
 - Hesap ve Wi-Fi profil adlarını çözümlemek için SRUM'u eşleşen `SOFTWARE` kovanıyla birlikte toplayın.
-- Kullanıcı Erişim Günlüğü'nün `Sum` dizininin tamamını toplayın: `SystemIdentity.mdb` rolleri ve yıllık
-  `{GUID}.mdb` veritabanlarını adlandırır. Juntei bunun `Svc*.log` işlem günlüklerini de yeniden oynatmaz.
+- Kullanıcı Erişim Günlüğü'nün `Sum` dizininin tamamını toplayın: `SystemIdentity.mdb` rol adlarını verir ve yıllık
+  `{GUID}.mdb` veritabanlarını listeler. SRUM'da olduğu gibi Juntei, kirli bir veritabanının yanındaki `Svc*.log` işlem
+  günlüklerini ve `Svc.chk` dosyasını yeniden oynatır.
 - Tarayıcı veritabanlarını yanlarındaki `-wal` dosyalarıyla birlikte toplayın (`places.sqlite-wal`,
   `cookies.sqlite-wal`): en yeni değişiklikler ve silinmiş girdilerin kurtarıldığı eski sayfa sürümleri
   yalnızca tarayıcı bir denetim noktası (checkpoint) uygulayana kadar orada bulunur.
@@ -58,10 +59,10 @@ Juntei, Windows'tan önceden toplanmış dosyaları ayrıştırır. Güvenilir b
   tablo orada olabilir.
 - `WebCache` klasörünün tamamını toplayın: Windows, kullanıcı oturum açtığı sürece `WebCacheV01.dat`
   dosyasını açık tutar ve en yeni değişiklikleri yalnızca `V01*.log` işlem günlüklerinde bulunur; Juntei
-  bu günlükleri yeniden oynatmaz.
+  bu günlükleri bellekte yeniden oynatır.
 - Windows Search'ün `Applications\Windows` klasörünün tamamını bir imajdan, bir birim gölge kopyasından veya
   `WSearch` hizmetini durdurduktan sonra toplayın: hizmet çalışırken `Windows.edb` açıktır ve en yeni
-  değişiklikleri yalnızca `MSS*.log` işlem günlüklerinde bulunur; Juntei bu günlükleri yeniden oynatmaz.
+  değişiklikleri yalnızca `MSS*.log` işlem günlüklerinde bulunur; Juntei bu günlükleri bellekte yeniden oynatır.
   Windows 11 22H2 ve sonrasında `Windows.db` ve `Windows-gather.db` dosyalarının en yeni değişiklikleri,
   Juntei'nin okuduğu `-wal` dosyalarındadır: bunları da toplayın.
 - Outlook'un OST ve PST dosyalarını Outlook kapalıyken ya da bir disk imajından veya bir birim gölge
@@ -71,8 +72,7 @@ Juntei, Windows'tan önceden toplanmış dosyaları ayrıştırır. Güvenilir b
   tamamını toplayın.
 - Bir etki alanı denetleyicisinin NTDS klasörünün tamamını (`ntds.dit`, tüm `edb*.log` dosyaları ve
   `edb.chk`) aynı anda ve aynı etki alanı denetleyicisinin SYSVOL'u ile birlikte toplayın. Veritabanının en
-  yeni değişiklikleri yalnızca günlüklerde olabilir; Juntei bu günlüklerde arama yapar ancak onları yeniden
-  oynatmaz: bkz. [Kirli bir veritabanı](../commands/gpo-analysis.md#a-dirty-database).
+  yeni değişiklikleri yalnızca günlüklerde olabilir; Juntei bu günlükleri bellekte yeniden oynatır: bkz. [Kirli bir veritabanı](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Canlı sistem uyarıları { #live-system-cautions }
 

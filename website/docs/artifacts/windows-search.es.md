@@ -33,7 +33,7 @@ C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.db
 C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows-gather.db
 ```
 
-De Windows 7 a Windows 11 21H2, y las versiones de Windows Server de los mismos años, guardan el índice en
+Desde Windows 7 hasta Windows 11 21H2, y en las versiones de Windows Server de los mismos años, el índice se guarda en
 `Windows.edb`, que lee `parse-ese windows-search`. Windows 11 22H2 y posteriores lo guardan en bases de datos SQLite
 en la misma carpeta, que lee `parse-sqlite windows-search`: `Windows.db` con `Windows-gather.db` junto a ella, cada
 una con su archivo `-wal`. `Windows-usn.db`, que también está ahí, no se lee. Un sistema actualizado a 22H2 puede
@@ -52,7 +52,8 @@ formatos en la misma salida. Utilice `-f` para un solo archivo.
 
 ## Precauciones para el analista { #analyst-cautions }
 
-- Analiza una copia de evidencia inmutable. Juntei mapea el archivo en memoria para acceder a él eficientemente; no modifiques ni trunques la base de datos mientras se lee.
+- Analice una copia inmutable de la evidencia. No modifique ni trunque la base de datos mientras se lee: Juntei
+  proyecta el archivo en memoria para acceder a él de forma eficiente.
 - `GatherTime` es cuándo leyó el indizador el elemento, no cuándo un usuario lo creó, modificó o abrió. La
   indización se ejecuta en segundo plano, a menudo de minutos a horas después de un cambio, y se detiene mientras
   el equipo está ocupado o funciona con batería.
@@ -175,7 +176,7 @@ restantes, y el resumen indica lo que no se pudo leer. Un archivo llamado `Windo
 | `PropertyCount` | Cuántas propiedades contiene el almacén de propiedades para el elemento. |
 | `OtherProperties` | Todas las demás propiedades, como `Name=Value` separadas por `; `. |
 | `SourceFile` | La base de datos leída, relativa al directorio de entrada, o su nombre con `-f`. En el índice SQLite, `Windows.db`, o `Windows-gather.db` cuando se lee sola. |
-| `Problems` | Valores que no se decodificaron, horas que no son horas, filas duplicadas y daños. No lo suprima. Consulte las advertencias de la base de datos sobre archivos WAL ausentes y tramas omitidas. Es normal que el WAL no exista tras algunos puntos de control. |
+| `Problems` | Valores que no se decodificaron, horas que no son horas, filas duplicadas y daños. No lo suprima. Consulte las advertencias de la base de datos sobre archivos WAL ausentes y tramas omitidas. Que falte el WAL puede ser normal tras un punto de control. |
 
 JSON y JSONL conservan los mismos campos con valores tipados: los números siguen siendo números y los valores ausentes son
 `null`. En lugar de `OtherProperties` tienen `Properties`, cada propiedad del elemento con su nombre, su

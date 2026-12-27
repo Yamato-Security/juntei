@@ -76,7 +76,7 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `Host`, `SourcePath` | Contexto del host y hive SAM exacto. |
 | `RID` | Relative Identifier. Pivote sólido de identidad de la cuenta; 500 es el Administrator integrado. |
 | `User` | Nombre actual de la cuenta local. Puede cambiarse; correlacione por RID. |
-| `FullName`, `Comment`, `UserComment` | Texto descriptivo; lo controla el atacante y es útil para revisar suplantaciones. |
+| `FullName`, `Comment`, `UserComment` | Texto descriptivo; un atacante puede controlarlo y es útil para revisar suplantaciones. |
 | `AccountFlags` | Estados decodificados como deshabilitada, bloqueada, contraseña no requerida, cuenta normal o contraseña que nunca caduca. |
 | `AccountFlagsValue` | Indicadores numéricos sin procesar para la validación y para bits no admitidos. |
 | `CountryCode`, `CodePage` | Metadatos de configuración regional y página de códigos de la cuenta; normalmente contexto, no atribución. |
@@ -87,7 +87,7 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `FailedLogonCount`, `LogonCount` | Contadores acumulados o de estado con un comportamiento de actualización propio de Windows; úselos como contexto, no como recuento exacto de eventos. |
 | `PasswordHint` | Pista sensible proporcionada por el usuario; puede revelar patrones de contraseña. Trátela adecuadamente. |
 | `InternetUserName` | Identidad de la cuenta Microsoft vinculada, si existe. |
-| `HiddenFromLogonUI` | Estado de ocultación en la interfaz. Revise los RID altos y las cuentas personalizadas inesperadas; no significa que esté deshabilitada. |
+| `HiddenFromLogonUI` | Estado de ocultación en la interfaz (`HiddenFromLogonUi` en JSON). Revise los RID altos y las cuentas personalizadas inesperadas; no significa que esté deshabilitada. |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | Configuración del entorno y del inicio de sesión de la cuenta local; los scripts o rutas UNC inusuales pueden indicar persistencia. |
 | `KeyLastWrittenUTC` | Hora de cambio de la clave de la cuenta del RID. A nivel de clave, no específica de un campo. |
 | `NamesKeyLastWrittenUTC` | Hora de cambio de la clave de asignación del nombre de usuario; útil como aproximación del ciclo de vida de la cuenta. |

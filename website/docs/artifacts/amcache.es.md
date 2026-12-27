@@ -1,6 +1,6 @@
 # Amcache { #amcache }
 
-Juntei conserva los registros, los metadatos y los diagnósticos de análisis. Las reglas de detección de cada analizador se evalúan en Juntei Pro. Persistence Hunter conserva sus comprobaciones y perfiles de política existentes.
+Juntei conserva los registros de los artefactos, sus metadatos y los diagnósticos del análisis. Las reglas de detección propias de cada analizador se evalúan en Juntei Pro. Persistence Hunter sigue disponible con sus comprobaciones y perfiles de política existentes.
 
 ## Qué es Amcache { #what-amcache-is }
 
@@ -22,7 +22,7 @@ dispositivo registrado. Un registro de ejecutable es **evidencia de presencia, n
 C:\Windows\AppCompat\Programs\Amcache.hve
 ```
 
-Recopile el hive y los archivos adyacentes `Amcache.hve.LOG`, `.LOG1` y `.LOG2`. Si el hive está sucio, `parse-registry amcache` reproduce automáticamente en memoria los registros de transacciones utilizables antes del análisis, sin modificar la evidencia. Los detalles aparecen en el registro del parser o en la terminal; al transmitir registros a stdout, los diagnósticos van a stderr. Los registros ausentes o inutilizables pueden dejar datos incompletos o impedir leer un hive inconsistente.
+Recopile el hive y los archivos adyacentes `Amcache.hve.LOG`, `.LOG1` y `.LOG2`. Si el hive está sucio, `parse-registry amcache` reproduce automáticamente en memoria los registros de transacciones utilizables antes del análisis, sin modificar la evidencia. Los detalles de la recuperación se anotan en el registro del analizador o en la salida de la terminal; cuando los registros se envían a stdout, los diagnósticos van a stderr. Si faltan registros de transacciones o no se pueden usar, los registros pueden quedar incompletos o un hive incoherente puede resultar ilegible.
 
 ## Precauciones para el analista { #analyst-cautions }
 

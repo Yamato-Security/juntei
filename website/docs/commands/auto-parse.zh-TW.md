@@ -21,7 +21,7 @@ juntei auto-parse -d <EVIDENCE> -o <OUTPUT> -j <OUTPUT>/timeline.jsonl
 
 ## VHDX 磁碟映像檔 { #vhdx-disk-images }
 
-對於 VHDX、E01 和 Ex01 映像內的 NTFS，Juntei 會逐區塊讀取儲存在本機的 Windows Overlay Filter（WOF）壓縮檔案（XPRESS4K、XPRESS8K、XPRESS16K 及 LZX），檢查解壓縮後的內容，略過應用程式執行別名及目錄連接點，並在 `ImageErrors` 記錄無法讀取的檔案。 已從 OneDrive 下載的檔案及 OneDrive 資料夾會與其他檔案及資料夾一樣讀取。符號連結及僅線上提供的檔案沒有本機資料，會成為空白預留位置，只有在解析器需要讀取時才記錄於 `ImageErrors`。
+對於 VHDX、E01 和 Ex01 映像內的 NTFS，Juntei 會逐區塊讀取儲存在本機的 Windows Overlay Filter（WOF）壓縮檔案（XPRESS4K、XPRESS8K、XPRESS16K 及 LZX），檢查解壓縮後的內容，略過應用程式執行別名及目錄連接點，並在 `ImageErrors` 記錄無法讀取的檔案。已從 OneDrive 下載的檔案及 OneDrive 資料夾會與其他檔案及資料夾一樣讀取。符號連結及僅線上提供的檔案沒有本機資料，會成為空白預留位置，只有在解析器需要讀取時才記錄於 `ImageErrors`。
 
 使用 `--vhdx` 時，`auto-parse` 透過 [ys-vhdx-parser](https://github.com/Yamato-Security/ys-vhdx-parser) 在 **Linux、macOS、Windows** 原生讀取 VHDX，無需 OS 掛載、FUSE 或系統管理員權限。
 
@@ -32,17 +32,17 @@ juntei auto-parse -d /cases/vhdx --vhdx -o parsed
 juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 ```
 
-預設的 `--image-layout auto` 將根目錄含有 `Windows` 且沒有收集容器標記的磁碟區視為磁碟。邏輯收集資料（包含直接展開至根目錄的情形）請使用 `--image-layout collection`，只讀取已匯出的索引。`--image-layout disk` 讀取原生索引，來源路徑以 `:$INDEX_ALLOCATION:$I30` 結尾。
+使用 `--image-layout auto` 時，復原目錄索引時會將根目錄含有 `Windows` 且沒有收集容器標記的磁碟區視為磁碟。邏輯收集資料（尤其是已直接展開至磁碟區根目錄的資料）請使用 `--image-layout collection`，此時只會讀取已匯出的索引。若要明確復原原生索引，請使用 `--image-layout disk`；原生來源的路徑以 `:$INDEX_ALLOCATION:$I30` 結尾。
 
-解析器需要檔案路徑，因此會將讀取器公開的 NTFS 檔案中解析器會讀取的檔案（登錄 Hive 及其交易記錄、NTFS 中繼資料檔、資料庫、Prefetch 檔、捷徑、Jump List、Outlook 檔案、PSReadLine 歷程記錄檔案、資源回收筒索引檔、RDP 點陣圖快取、遠端存取工具記錄檔、Defender 偵測歷程記錄檔案與 Defender 隔離資料夾）串流複製至專用暫存目錄。ESE 資料庫旁的交易記錄檔與檢查點檔案會隨資料庫一併複製，因此 dirty 資料庫會在重播其記錄檔後讀取（請參閱 [ESE 交易記錄重播](ese-recover.md)）。其他檔案則成為保留原始更新時刻的空白預留位置，因此目錄與路徑看起來與磁碟上相同。persistence-hunter 僅在需要時才從映像檔讀取預留位置的內容，例如持續性項目所指向的執行檔。**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；LNK 與 Jump List 的來源建立、更新、存取時刻使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
+解析器需要檔案路徑，因此會將讀取器公開的 NTFS 檔案中解析器會讀取的檔案（登錄 Hive 及其交易記錄、NTFS 中繼資料檔、資料庫、Prefetch 檔、捷徑、Jump List、Outlook 檔案、PSReadLine 歷程記錄檔案、資源回收筒索引檔、RDP 點陣圖快取、遠端存取工具記錄檔、Defender 偵測歷程記錄檔案與 Defender 隔離資料夾）串流複製至專用暫存目錄。ESE 資料庫旁的交易記錄檔與檢查點檔案會隨資料庫一併複製，因此 dirty 資料庫會在重播其記錄檔後讀取（請參閱 [ESE 交易記錄重播](ese-recover.md)）。其他檔案則成為保留原始更新時刻的空白預留位置，因此目錄與路徑看起來與磁碟上相同。persistence-hunter 僅在需要時才從映像檔讀取預留位置的內容，例如持續性項目所指向的執行檔。**除結果外，請預留足夠空間容納複製的檔案。**讀取緩衝區有大小限制；若主機支援，零區域會保留為稀疏區域。保留名稱、目錄、硬連結和更新時刻；PowerShell 歷程記錄來源的更新時刻，以及 LNK 與 Jump List 的來源建立、更新、存取時刻，皆使用原始 NTFS 中繼資料快照，絕不採用暫存副本的時刻。正常結束（包含解析器錯誤）會刪除副本，強制終止可能留下檔案。來源維持唯讀，未反映的 VHDX 日誌僅套用至記憶體。
 
-主機偵測、CSV/JSON/JSONL 和 `-j` 使用一般證據目錄的解析流程。`manifest.json` 中的 `Image` 識別原始映像；`EvidenceRoot` 識別內部相對路徑。讀取失敗或不安全的名稱會記錄在 `ImageErrors` 與 `manifest.csv` 的失敗列。保留可讀取資料的結果；輸入不完整時結束代碼為 1。不會擅自重新命名不安全或曖昧的名稱，除上述目錄索引外，也不會抽取具名 NTFS 串流（例如替代資料串流 `Zone.Identifier`）；初步蒐證映像中已收集為一般檔案的證據仍可使用。
+主機偵測、CSV/JSON/JSONL 和 `-j` 使用一般證據目錄的解析流程。`manifest.json` 中的 `Image` 識別原始映像；`EvidenceRoot` 識別內部相對路徑。無法讀取的映像檔、磁碟區、檔案，以及無法安全表示的檔名，會記錄在 `ImageErrors` 與 `manifest.csv` 的失敗列中。可讀取的證據仍會解析；若有任何映像檔輸入不完整，結束代碼為 1。不安全或有歧義的名稱會被拒絕，而不會擅自重新命名。除上述目錄索引外，也不會抽取具名 NTFS 串流（例如替代資料串流 `Zone.Identifier`）；初步蒐證映像中已收集為一般檔案的證據仍可使用。
 
 獨立的 [`mount` 命令](mount.md) 將檔案系統公開給其他程式，仍需要 Linux FUSE；`auto-parse --vhdx` 不使用此命令。
 
-暫存作業預設使用輸出檔案系統上的專用目錄。可用 `--temp-dir` 指定另一磁碟上已存在的目錄。原始中繼資料另存於輸出檔案系統，因此暫存磁碟滿載時仍可解析已讀取的檔案。請為暫存檔與結果保留空間；若輸出檔案系統本身已滿，結果將無法儲存。Ctrl+C 會停止解析程序、清除專用工作區，並以代碼 130 結束。SIGKILL 或斷電仍可能留下副本。搜尋映像檔時會略過無法讀取的子目錄，但輸入根目錄無法讀取仍屬錯誤。
+暫存作業預設使用輸出檔案系統上的專用目錄。可用 `--temp-dir` 指定另一磁碟上已存在的目錄。原始中繼資料另存於輸出檔案系統，因此暫存磁碟滿載時仍可解析已讀取的檔案。請為暫存檔與結果保留空間；若輸出檔案系統本身已滿，結果將無法儲存。Ctrl+C 會停止解析器處理程序、清除專用工作區，並以代碼 130 結束。SIGKILL 或斷電仍可能留下副本。搜尋映像檔時會略過無法讀取的子目錄，但輸入根目錄無法讀取仍屬錯誤。
 
-暫存目錄必須位於輸出目錄之外。在 Linux 和 macOS 上，SIGTERM 和 SIGHUP 也會停止解析程序並清理工作區。
+暫存目錄必須位於輸出目錄之外。在 Linux 和 macOS 上，SIGTERM 和 SIGHUP 也會停止解析器處理程序並清理工作區。
 
 ```bash
 juntei auto-parse --vhdx -d evidence.vhdx -o parsed --temp-dir /large-disk/work
@@ -188,7 +188,6 @@ juntei auto-parse -d evidence -o parsed --max-depth 15
 - RDP 點陣圖快取：使用者看過的遠端畫面圖塊，以及每個快取檔案的
   拼貼圖
 - AnyDesk、TeamViewer、Splashtop、RustDesk、Atera 與 ScreenConnect 記錄檔：連線、工作階段要求、遠端 ID 與位址、驗證、檔案傳輸、命令與工作階段結束
-  與工作階段結束
 - ShimCache
 - Persistence Hunter（131 項跨來源的持續存取檢查，含允許／封鎖設定檔）
 - Defender 偵測歷程記錄：每一次偵測及其狀態、使用者、處理程序與資源，

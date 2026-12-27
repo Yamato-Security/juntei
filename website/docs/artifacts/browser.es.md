@@ -82,7 +82,12 @@ navegador vuelva a ejecutarse.
   con el resto de la evidencia.
 - Que no haya filas eliminadas no significa que no se eliminara nada: el espacio rellenado con ceros y un punto de
   control no dejan nada que recuperar. Las cookies eliminadas todavía no se recuperan.
-- El contenido determina la familia del navegador. Una ruta de perfil compatible precisa `Browser` como Chrome o Firefox; una ruta contradictoria no cambia la familia. En otro caso se usa `Chromium-based`, `Firefox-based` o `Safari` (`Unknown` si no se puede determinar). `User` y `Profile` proceden de la ruta y pueden perderse al copiar archivos.
+- `Browser` procede en primer lugar del contenido de la base de datos: sus tablas distinguen una base de datos basada
+  en Chromium de una basada en Firefox. Después, una carpeta de perfil de la misma familia nombra el navegador (Chrome,
+  Edge, Firefox…); una carpeta de otra familia, como cuando la evidencia se copia en otro perfil, no lo cambia. Sin una
+  carpeta de navegador, la etiqueta es `Chromium-based`, `Firefox-based` o `Safari`; cuando ni el contenido ni la ruta
+  lo indican, es `Unknown`. `User` y `Profile` proceden solo de la ruta y se pierden cuando los archivos se copian a
+  otro lugar.
 - No se leen los diarios de reversión (`-journal`). El `WebCacheV01.dat` de Internet Explorer y del Edge heredado lo
   lee `parse-ese webcache`: consulte [Internet Explorer y Edge heredado](webcache.md).
 
@@ -188,7 +193,7 @@ Todas las tablas empiezan con estos campos:
 | `Count` | Cuántas veces se introdujo el valor. |
 | `GUID` | El identificador de la entrada en Firefox, que nombran los registros de eliminación. |
 | `Sources` | Desde dónde guardó Firefox la entrada, en las versiones que lo conservan (separados por una barra vertical en CSV). |
-| `RowID` | ID de fila; vacío/null si se perdió durante la recuperación. Un cero realmente registrado permanece como `0`. |
+| `RowID` | El id de fila de la entrada; vacío cuando un registro recuperado lo perdió. Un id de fila cero se mantiene como `0`. |
 
 ## Análisis automático { #automatic-parsing }
 

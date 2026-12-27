@@ -43,7 +43,7 @@ tel.
   octet. Juntei en lit la date et le chemin, laisse `FileSize` vide et signale un problème.
 - `RecycledFileFound` décrit la collecte, pas le poste d'origine : `false` peut signifier que le collecteur n'a pas récupéré
   les fichiers `$R`, ou que l'élément n'est plus dans la Corbeille.
-- Les corbeilles des volumes non système utilisent uniquement les profils du même ordinateur collecté, identifié par les métadonnées ou une structure connue de dossiers de lecteurs/volumes. Si l’attribution est ambiguë, l’utilisateur reste inconnu ; aucun profil d’un autre hôte n’est emprunté.
+- Les corbeilles des volumes non système utilisent uniquement les profils du même ordinateur collecté, identifié par les métadonnées de collecte ou par des dossiers de lecteurs/volumes reconnus. Si l’attribution est ambiguë, l’utilisateur reste inconnu ; aucun profil d’un autre hôte n’est emprunté.
 
 ## Analyser avec Juntei { #parse-with-juntei }
 

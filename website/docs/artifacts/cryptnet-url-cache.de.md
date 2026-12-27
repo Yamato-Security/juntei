@@ -57,12 +57,12 @@ von SYSTEM und den Dienstkonten.
   Cache dieses Benutzers. Läuft es als SYSTEM, etwa aus einem Dienst oder einer geplanten Aufgabe, schreibt es in
   `systemprofile`. Dienste, die als LocalService oder NetworkService laufen, schreiben in den Cache des jeweiligen Kontos.
   Juntei schreibt das Konto in `Profile` und das Paket eines App-Containers in `Package`.
-- **Prüfen Sie zuerst die Erfassung.** Eine Datei kann bei der Erfassung fehlen, in Quarantäne sein oder gelöscht worden sein. `certutil -urlcache <URL> delete` löscht einen Eintrag und `certutil -urlcache * delete` alle Einträge. Prüfen Sie `Problems`. Unterscheiden sich mehrere Namen nur in der Großschreibung, ordnet Juntei nur eindeutige, exakt gleiche Namen einander zu.
+- **Prüfen Sie die Sicherung, bevor Sie auf eine Löschung schließen.** Eine fehlende Datei kann auf eine unvollständige Sicherung, eine Quarantäne oder eine Löschung zurückgehen. `certutil -urlcache <URL> delete` löscht einen Eintrag und `certutil -urlcache * delete` alle Einträge. Prüfen Sie `Problems`. Unterscheiden sich mehrere Namen nur in der Großschreibung, ordnet Juntei nur eindeutige, exakt gleiche Namen einander zu.
 - **Die Zeiten des Servers beschreiben die Datei auf dem Server.** `LastModified`, das ETag, `ThisUpdate`,
   `NextUpdate` und `PublishTime` stammen vom Server oder aus dem heruntergeladenen Objekt. Sie können dieselbe, an
   anderer Stelle gehostete Payload verknüpfen, sind aber keine Aktivität auf dem Computer.
 - **Die Zeiten sind UTC.** Alle Zeiten sind FILETIMEs in UTC.
-- **Prüfen Sie den Namen.** Bei einer Abweichung ist `NameMatchesURL` gleich `false`. Ist die URL nicht überprüfbar, bleibt das Feld leer. Die Abweichung allein belegt keine Herkunft. Prüfen Sie `Problems`.
+- **Prüfen Sie den Namen im Cache.** Bei einer Abweichung ist `NameMatchesURL` gleich `false`. Ist die URL nicht überprüfbar, bleibt das Feld leer. Eine Abweichung allein erklärt nicht, wie die Datei dorthin gelangt ist. Prüfen Sie `Problems`.
 
 ## Mit Juntei parsen { #parse-with-juntei }
 
@@ -106,7 +106,7 @@ was nicht stimmte.
 | `Host` | Der Hostname oder die Adresse der URL. |
 | `Profile` | Das Konto des Caches: der Ordner unter `Users` oder `ServiceProfiles`, `SYSTEM` oder `SYSTEM (SysWOW64)`. Leer, wenn der Pfad keines erkennen lässt. |
 | `Package` | Das Paket des App-Containers, bei einem Cache unter `Packages\<package>\AC`. |
-| `ObjectType` | `None` (keine Prefetch-Informationen, kein Beleg für `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` oder `PinRulesCab` (die Vertrauenslisten von Windows Update) oder `Unknown (n)`. |
+| `ObjectType` | `None` (keine Prefetch-Informationen, woran allein sich `certutil -urlcache` nicht erkennen lässt), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` oder `PinRulesCab` (die Vertrauenslisten von Windows Update) oder `Unknown (n)`. |
 | `ContentKind` | Was die ersten Bytes der Content-Datei zeigen: `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1` (eine einzelne DER-Struktur in der Größe der Datei), `Text`, `Data` oder `Empty`. Leer, wenn es keine Content-Datei gibt. |
 | `ContentSize` | Größe laut MetaData. Fehlt diese Angabe, verwendet Juntei die Größe der lesbaren Content-Datei. |
 | `MD5`, `SHA1`, `SHA256` | Hashes der Content-Datei. |

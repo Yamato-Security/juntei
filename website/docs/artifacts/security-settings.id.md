@@ -22,7 +22,7 @@ nilai pengaturan dan makna nilai tersebut.
 
 <span class="evidence-strength">Kesimpulan terbaik:</span> pengaturan ini memiliki nilai ini ketika hive
 disimpan, dan kunci tersebut terakhir ditulis pada waktu ini. Pengaturan yang dilemahkan adalah petunjuk, bukan bukti
-kompromi. Administrator, Group Policy, produk keamanan lain, dan versi Windows yang lebih lama juga menetapkan
+bahwa sistem telah disusupi. Administrator, Group Policy, produk keamanan lain, dan versi Windows yang lebih lama juga menetapkan
 sebagian nilai ini, dan bagian makna menyebutkannya bila hal itu umum terjadi.
 
 ## Lokasi { #location }
@@ -61,7 +61,8 @@ mungkin hanya ada di log.
 
 - **Konfigurasi yang tersimpan bukanlah status proteksi yang efektif.** Nilai registry yang dikumpulkan dan baris diagnostik untuk daftar nilai yang rusak
   dilaporkan. Data yang tidak ada dapat mencerminkan default, sumber yang tidak dikumpulkan, atau mekanisme
-  manajemen lain; itu bukan bukti bahwa proteksi diaktifkan atau dinonaktifkan.
+  manajemen lain; itu bukan bukti bahwa proteksi diaktifkan atau dinonaktifkan. Evaluasi nilai yang tersimpan
+  sesuai versi Windows dan konteks manajemennya.
 - **Flag Defender lawas mungkin diabaikan.** `DisableAntiSpyware` dan `DisableAntivirus` tidak
   membuktikan bahwa Defender berhenti. Keberlakuannya bergantung pada versi platform, onboarding, dan tamper
   protection. [Microsoft menjelaskan pengaturan lawas ini](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/security-malware-windows-defender-disableantispyware).
@@ -137,8 +138,8 @@ pengecualian Defender.
 
 ## Strategi investigasi { #investigation-strategy }
 
-1. Jalankan dengan Juntei pada setiap host, dan bandingkan host satu sama lain: pengaturan
-   yang hanya dimiliki satu host akan menonjol.
+1. Urai setiap host dan bandingkan pengaturan yang tersimpan: pengaturan yang hanya dimiliki satu host
+   akan menonjol.
 2. Periksa setiap pengecualian Defender terhadap alat yang ditemukan di host dan di log Defender
    (Event 5007 mencatat perubahan konfigurasi).
 3. Korelasikan waktu kunci dengan logon, instalasi layanan, dan pembuatan proses. Cari command line

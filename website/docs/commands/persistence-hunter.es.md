@@ -195,7 +195,7 @@ juntei persistence-hunter -d evidence/ --min-severity info -o all-persistence.cs
 | `LOW` | Las condiciones estrictas de una regla de permitidos coincidieron, pero los metadatos del firmante no coincidieron o no estaban disponibles |
 | `INFO` | Una regla de permitidos coincidió por completo |
 
-Se trata de clasificaciones de directiva, no de probabilidades medidas de compromiso. Una entrada `MEDIUM`
+Se trata de clasificaciones según una directiva, no de probabilidades medidas de que el sistema esté comprometido. Una entrada `MEDIUM`
 predeterminada no demuestra la presencia de malware. `INFO` no establece que un archivo tenga una firma válida ni que
 un atacante no haya abusado de él. Una coincidencia parcial con la lista de permitidos queda por debajo del umbral predeterminado, por lo que debe incluir
 `--min-severity low` o `info` al revisar recopilaciones escasas o al ajustar la lista de permitidos.

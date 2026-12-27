@@ -51,7 +51,7 @@ C:\Windows\ServiceProfiles\NetworkService\AppData\LocalLow\Microsoft\CryptnetUrl
   SYSTEM 身分執行時（例如從服務或排程工作執行），則會寫入 `systemprofile`。以 LocalService 或
   NetworkService 身分執行的服務會寫入各自的快取。Juntei 會將帳戶放在 `Profile`，並將應用程式容器的
   套件放在 `Package`。
-- **判斷檔案遭刪除前，先確認蒐集範圍。** 檔案缺失可能是因為漏收、隔離或刪除。`certutil -urlcache <URL> delete` 會刪除一筆項目，`certutil -urlcache * delete` 會刪除全部項目。請查看 `Problems`。多個名稱只有大小寫不同時，Juntei 只配對完全相符且唯一的名稱。
+- **判斷檔案遭刪除前，先確認收集範圍。** 檔案缺失可能是因為漏收、隔離或刪除。`certutil -urlcache <URL> delete` 會刪除一筆項目，`certutil -urlcache * delete` 會刪除全部項目。請查看 `Problems`。多個名稱只有大小寫不同時，Juntei 只配對完全相符且唯一的名稱。
 - **伺服器的時間描述的是伺服器上的檔案。** `LastModified`、ETag、`ThisUpdate`、`NextUpdate` 與
   `PublishTime` 來自伺服器或下載的物件。它們可以將存放在其他位置的相同酬載關聯起來，但並不代表
   電腦上的活動。
@@ -96,7 +96,7 @@ Juntei 會為每個項目寫入一筆記錄，依路徑順序逐一處理各快�
 | `Host` | URL 的主機名稱或位址。 |
 | `Profile` | 快取所屬的帳戶：`Users` 或 `ServiceProfiles` 下的資料夾、`SYSTEM` 或 `SYSTEM (SysWOW64)`。無法從路徑得知時為空。 |
 | `Package` | 位於 `Packages\<package>\AC` 下的快取所屬的應用程式容器套件。 |
-| `ObjectType` | `None` (沒有預先擷取資訊，單憑此值無法判斷是否使用了 `certutil -urlcache`)、`Blob`、`CRL`、`OCSP`、`AutoRootCab`、`DisallowedCertCab` 或 `PinRulesCab`（Windows Update 的信任清單），或 `Unknown (n)`。 |
+| `ObjectType` | `None`（沒有預先擷取資訊，單憑此值無法判斷是否使用了 `certutil -urlcache`）、`Blob`、`CRL`、`OCSP`、`AutoRootCab`、`DisallowedCertCab` 或 `PinRulesCab`（Windows Update 的信任清單），或 `Unknown (n)`。 |
 | `ContentKind` | 依 Content 檔案開頭位元組判斷的種類：`PE`、`ELF`、`CAB`、`ZIP`、`7z`、`RAR`、`GZIP`、`OLE`、`PDF`、`PEM`、`ASN.1`（一個與檔案同樣大小的 DER 結構）、`Text`、`Data` 或 `Empty`。沒有 Content 檔案時為空。 |
 | `ContentSize` | MetaData 記錄的大小。若無法取得，則使用可讀取的 Content 檔案大小。 |
 | `MD5`、`SHA1`、`SHA256` | Content 檔案的雜湊。 |

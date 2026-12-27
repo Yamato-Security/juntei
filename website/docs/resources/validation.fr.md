@@ -310,7 +310,7 @@ diffèrent, par l'espace final que Juntei supprime. Les listes de connexions de 
 test de plaso, ont donné les valeurs de plaso, et son journal les 1 013 entrées de plaso ; convertie avec le décalage de
 ses lignes `Start:`, la session du journal correspond au début et à la fin de la connexion entrante. Les tests comparent
 aussi la liste de connexions d'AnyDesk à ses traces pour les mêmes demandes. Aucun fichier réel d'Atera ou de
-ScreenConnect sous une licence adaptée n'a été trouvé : leurs tests utilisent des fichiers écrits à partir des lignes
+ScreenConnect pouvant être publié n'a été trouvé : leurs tests utilisent des fichiers écrits à partir des lignes
 publiées par Synacktiv, JPCERT/CC et Trend Micro (Atera) et du format de paramètres de .NET (ScreenConnect).
 
 ## Fichiers des tâches planifiées { #scheduled-task-files }
@@ -348,8 +348,8 @@ compatible n'a été trouvé (le DFIR Artifact Museum ne contient que du XML de 
 ## Artefacts issus du Registre { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) est comparé à
-[yarp](https://github.com/msuhanov/yarp) pour les clés et valeurs allouées, la relecture des transactions des ruches « dirty »,
-la récupération des cellules libres, le cell slack, les données au-delà des hive bins, ainsi que les enregistrements supprimés ou remplacés par la relecture.
+[yarp](https://github.com/msuhanov/yarp) pour les clés et valeurs allouées, le rejeu des transactions des ruches « dirty »,
+la récupération des cellules libres, le cell slack, les données au-delà des hive bins, ainsi que les enregistrements supprimés ou remplacés par le rejeu.
 Les comparaisons propres aux artefacts comprennent :
 
 - les services, les valeurs et les actions en cas d'échec provenant de ruches `SYSTEM` de Windows 7 et de Windows 11 « dirty » ;

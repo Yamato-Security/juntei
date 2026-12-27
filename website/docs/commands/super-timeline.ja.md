@@ -70,6 +70,8 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 単体の入力はファイル名で参照します。同名の入力が複数ある場合は `./Inputs/<ID>/<filename>` で区別します。証拠ルートが不明な絶対パスには `./Sources/<ID>/<filename>` という識別子を使います。これにより、解析者の絶対ディレクトリ名を出力せずに異なる出典を区別できます。元のパスは `ParsedFile` と `InputRecord` を使ってネイティブレコードで確認してください。Windows の実行ファイルパスなど、証拠自体に記録されたパスは変更しません。
 
+現在の Juntei の入力では、`Comp`、`Filename`、`Args`、`Attr` などの短縮ラベルを使用します。MFT CSV では、現在の `File`、`SN`、`ParentEntryNum`、`ParentSN`、`Type`、`USN`、`LogfileSN`、`HasADS` ヘッダーも受け付け、シーケンス番号による世代の区別と DOS/ADS の区別をそのまま維持します。以前にエクスポートされた古いラベルも引き続き受け付け、`SourceField` には実際の入力での表記がそのまま残ります。Hayabusa の入力では、独自の `Computer` フィールドを保持します。イベントのタイムスタンプがないブート セクターとセキュリティ記述子のメタデータは元の解析結果に残り、タイムライン イベントにはなりません。
+
 ## 共通のイベントフィールド { #common-event-fields }
 
 | フィールド | 意味 |
@@ -112,8 +114,6 @@ CSV の `Details` は引用符付きの JSON セルで、JSONL ではオブジ�
 
 ## 各時刻の意味 { #what-the-times-mean }
 
-[グループポリシー](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — タイムラインでは基本設定の編集時刻 (UTC)、キーの最終書き込み時刻、処理の開始・終了時刻を区別します。時差が不明な更新日時の文字列と時刻がないスクリプト登録はタイムラインに含めません。
-
 タイムスタンプは記録された対象についての証拠であり、それだけで実行や攻撃を証明しません。アダプターは次の意味を区別します。
 
 | アーティファクト | タイムラインでの解釈 |
@@ -128,6 +128,7 @@ CSV の `Details` は引用符付きの JSON セルで、JSONL ではオブジ�
 | Outlook の PST、OST、MSG、OFT | メールの送信／配信、フォルダー・アイテム・添付の作成／変更、予定表・タスク・リマインダーの時刻、明示的に時刻型のプロパティ。予定時刻は会議の実施、通知の発火、プログラム実行を証明しません。配信時刻も既読の証拠ではありません。 |
 | ユーザーアクセスログ (UAL) | 最初／最後のアクセス情報、データベースへの挿入／作成、最初／最後の確認日時、保存されたオペレーティング システムの起動時刻。ロール、アカウント、送信元アドレス、日次カウンターは補足情報として保持します。日付と日次件数から午前 0 時のログオンを作り出すことはありません。時刻のない ID の行や DNS の行は元の解析結果に残ります。 |
 | グループ ポリシー分析 | GPO と WMI フィルターの作成と変更、およびレプリケーション メタデータから得た GPO、リンク、WMI フィルターの各属性の最終変更 (そのバージョンとドメイン コントローラーを含む) です。基本設定の編集とグループ ポリシー処理は、グループ ポリシーのファイルとレジストリに残る状態のイベントです。変更時刻は、誰が変更したかを示しません。SYSVOL のファイルの時刻は扱わず、`$MFT` に任せます。 |
+| [グループポリシー](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | タイムラインでは基本設定の編集時刻 (UTC)、キーの最終書き込み時刻、処理の開始・終了時刻を区別します。時差が不明な更新日時の文字列と時刻がないスクリプト登録はタイムラインに含めません。 |
 | Amcache | インベントリキーの最終書き込み、親ボリュームキーの情報、インストール日、PE リンク情報。登録の存在や LinkDate だけでは実行を証明しません。 |
 | ShimCache | 保存されたファイル変更、キャッシュ更新、キーの最終書き込み。いずれも実行時刻とは断定できません。 |
 | SRUM | プロバイダーの時刻／集計枠、接続開始、明示的な開始・終了、アプリ識別情報。バイト数、継続時間、カウンターを日時として扱いません。 |
@@ -211,16 +212,6 @@ Ctrl+C を押すと、処理の区切りで安全に中断し、専用のソー�
 
 既存のタイムラインを置き換える場合は `-C` が必要です。入力ファイル、マニフェスト、参照先の証拠や保護された証拠ディレクトリへの上書きは拒否します。入力の読み込みやソートに失敗しても、既存のタイムラインはそのまま残します。完成したタイムラインを出力先と同じ場所の一時ファイルに保存し、完了後にアトミックに置き換えます。以前の結果も保管する場合は、実行ごとに異なる出力ファイル名を使ってください。
 
-## さらに詳しく { #further-details }
-
-- [Timesketch の CSV／JSONL インポート](https://timesketch.org/guides/user/import-from-json-csv/)
-- [Plaso の時刻展開と旧 CSV 形式](https://plaso.readthedocs.io/en/latest/sources/user/Output-format-l2tcsv.html)
-- [Plaso の出力と書式](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
-- [証拠と解釈](../overview/evidence-model.md)
-- [出力形式](../getting-started/output-formats.md)
-
-現在の Juntei の入力では、`Comp`、`Filename`、`Args`、`Attr` などの短縮ラベルを使用します。MFT CSV では、現在の `File`、`SN`、`ParentEntryNum`、`ParentSN`、`Type`、`USN`、`LogfileSN`、`HasADS` ヘッダーも受け付け、シーケンス番号による世代の区別と DOS/ADS の区別をそのまま維持します。以前にエクスポートされた古いラベルも引き続き受け付け、`SourceField` には実際の入力での表記がそのまま残ります。Hayabusa の入力では、独自の `Computer` フィールドを保持します。イベントのタイムスタンプがないブート セクターとセキュリティ記述子のメタデータは元の解析結果に残り、タイムライン イベントにはなりません。
-
 ## 新しい複数テーブル形式のパーサー { #newer-multi-table-parsers }
 
 ネイティブ JSON／JSONL はテーブル名を持ちます。単体の CSV では、ブラウザー、WebCache、Outlook のアダプターが列構成からテーブルを識別するため、CSV の改名や自動解析の出典サフィックスで時刻の解釈は変わりません。UAL は明示的に対応した時刻フィールドを使い、カウンターや日付に似た無関係の文字列を日時と推測しません。
@@ -228,3 +219,11 @@ Ctrl+C を押すと、処理の区切りで安全に中断し、専用のソー�
 Outlook のプロパティは、宣言された型が単一時刻または複数時刻の場合だけ展開します。日付の文字列は文字列のままです。埋め込みメッセージのアイテムIDと親参照を保持し、添付の抽出時刻を保存済み時刻の代わりに使いません。時刻のないファイル、受信者、連絡先、プロパティはネイティブ出力に残り、端末のサマリーでは時刻なしレコードとして数えます。
 
 これらにも同じ CSV／JSONL 出力スキーマを使います。アーティファクトを追加しても CSV の列が何百も増えることはなく、固有情報は `Details` に入ります。
+
+## さらに詳しく { #further-details }
+
+- [Timesketch の CSV／JSONL インポート](https://timesketch.org/guides/user/import-from-json-csv/)
+- [Plaso の時刻展開と旧 CSV 形式](https://plaso.readthedocs.io/en/latest/sources/user/Output-format-l2tcsv.html)
+- [Plaso の出力と書式](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
+- [証拠と解釈](../overview/evidence-model.md)
+- [出力形式](../getting-started/output-formats.md)

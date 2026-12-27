@@ -70,6 +70,8 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 獨立輸入以其檔名作為參照。檔名相同的輸入會使用各自不同的 `./Inputs/<ID>/<filename>` 參照。位於已知證據根目錄之外的絕對原始來源路徑，則使用 `./Sources/<ID>/<filename>` 識別碼。這些不透明的參照能保留來源之間的區別，又不會匯出分析人員的絕對目錄名稱；若要查看原本的來源，請透過 `ParsedFile` 與 `InputRecord` 查閱原生記錄。證據中所記錄的路徑（例如 Windows 執行檔路徑）則維持不變。
 
+目前的 Juntei 輸入使用縮寫標籤，例如 `Comp`、`Filename`、`Args` 與 `Attr`。MFT CSV 也接受目前的 `File`、`SN`、`ParentEntryNum`、`ParentSN`、`Type`、`USN`、`LogfileSN` 與 `HasADS` 標頭，並完整保留以序號區分的各代項目，以及 DOS／ADS 的區別。舊版匯出的標籤仍可接受，而 `SourceField` 會保留實際輸入中的拼寫。Hayabusa 輸入則保留其本身的 `Computer` 欄位。沒有事件時間戳記的開機磁區與安全性描述元中繼資料，仍保留在原始的剖析結果中；它們不會產生時間軸事件。
+
 ## 共通事件欄位 { #common-event-fields }
 
 | 欄位 | 意義 |
@@ -112,8 +114,6 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 
 ## 各時間代表的意義 { #what-the-times-mean }
 
-[群組原則](../artifacts/group-policy.md#timeline)（`group-policy`、`registry-group-policy`）— 時間軸區分喜好設定編輯時間（UTC）、所屬登錄機碼的最後寫入時間，以及處理的開始與結束時間。原始重新整理字串缺少可靠的時差，與無時間戳記的指令碼登錄記錄一樣不納入時間軸。
-
 時間戳記是關於某個被記錄物件的證據。單憑它本身，並不能證明有執行或攻擊發生。各轉換器刻意保留以下區別：
 
 | 跡證 | 在時間軸上的判讀 |
@@ -128,6 +128,7 @@ juntei super-timeline -d parsed/ -o IncidentTimeline.jsonl -t jsonl \
 | Outlook PST、OST、MSG 與 OFT | 郵件的送出／傳遞；資料夾、項目與附件的建立／修改；行事曆的開始／結束／提醒；工作的開始／到期／完成／提醒；以及明確宣告為時間型別的屬性。排定的時間並不能證明會議確實舉行、提醒確實觸發或程式確實執行。所儲存的傳遞時間並不能證明郵件已被閱讀。 |
 | 使用者存取記錄（UAL） | 首次／最後一次存取中繼資料、資料庫插入／建立時間、首次／最後一次出現時間，以及所儲存的作業系統開機時間。角色、帳戶、來源位址與每日計數器則保留為脈絡。每日的日期／次數不會被轉成虛構的午夜登入事件；無時間戳記的身分與 DNS 資料列仍保留在原始的剖析結果中。 |
 | 群組原則分析 | GPO 與 WMI 篩選器的建立與變更，以及取自複寫中繼資料的每個 GPO、連結與 WMI 篩選器屬性的最後一次變更（附上其版本與網域控制站）。喜好設定的編輯與群組原則處理屬於群組原則檔案與登錄狀態的事件。變更時間並不能說明是誰做了變更；SYSVOL 檔案的時間則交由 `$MFT` 判讀。 |
+| [群組原則](../artifacts/group-policy.md#timeline)（`group-policy`、`registry-group-policy`） | 時間軸區分喜好設定編輯時間（UTC）、所屬登錄機碼的最後寫入時間，以及處理的開始與結束時間。原始重新整理字串缺少可靠的時差，與無時間戳記的指令碼登錄記錄一樣不納入時間軸。 |
 | Amcache | Inventory 機碼的最後寫入時間、上層磁碟區機碼的脈絡、所記錄的安裝日期，以及 PE 連結中繼資料。僅憑出現在 Inventory 中或 LinkDate，並不能證明曾經執行。 |
 | ShimCache | 所儲存的檔案修改時間、快取更新中繼資料，以及快取機碼的最後寫入時間。這些都不會自動被視為執行時間戳記。 |
 | SRUM | 提供者時間戳記／彙總區間、連線開始、明確的開始／結束區間欄位，以及應用程式識別碼中繼資料。位元組數、持續時間與其他計數器都不是日期。 |
@@ -211,16 +212,6 @@ Ctrl+C 會以合作式取消的方式停止作業：刪除專用的排序／暫�
 
 輸出檔已存在時需要 `-C`。時間軸不得覆寫輸入、清單檔、所參照的本機證據或其受保護的證據目錄。發生輸入錯誤或排序失敗時，既有的時間軸不會被更動。完成的時間軸會先暫存在目的地旁，再以不可分割的單一操作取代目的地檔案。若需要保留先前完整的匯出結果，請每次執行都使用新的輸出檔名。
 
-## 更多細節 { #further-details }
-
-- [Timesketch CSV／JSONL 匯入](https://timesketch.org/guides/user/import-from-json-csv/)
-- [Plaso 時間戳記展開與舊版 CSV](https://plaso.readthedocs.io/en/latest/sources/user/Output-format-l2tcsv.html)
-- [Plaso 輸出與格式化](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
-- [證據與判讀](../overview/evidence-model.md)
-- [輸出格式](../getting-started/output-formats.md)
-
-目前的 Juntei 輸入使用縮寫標籤，例如 `Comp`、`Filename`、`Args` 與 `Attr`。MFT CSV 也接受目前的 `File`、`SN`、`ParentEntryNum`、`ParentSN`、`Type`、`USN`、`LogfileSN` 與 `HasADS` 標頭，並完整保留以序號區分的各代項目，以及 DOS／ADS 的區別。舊版匯出的標籤仍可接受，而 `SourceField` 會保留實際輸入中的拼寫。Hayabusa 輸入則保留其本身的 `Computer` 欄位。沒有事件時間戳記的開機磁區與安全性描述元中繼資料，仍保留在原始的剖析結果中；它們不會產生時間軸事件。
-
 ## 較新的多資料表剖析器 { #newer-multi-table-parsers }
 
 原生 JSON／JSONL 帶有各資料表的名稱。對於獨立的 CSV，瀏覽器、WebCache 與 Outlook 轉換器會依欄位結構描述辨識其資料表，因此即使重新命名 CSV，或使用自動剖析的來源後綴，也不會改變時間戳記的判讀。UAL 維持只採用其明確已知的時間戳記欄位；存取計數器與看似日期但無關的文字，不會被猜測為日期。
@@ -228,3 +219,11 @@ Ctrl+C 會以合作式取消的方式停止作業：刪除專用的排序／暫�
 Outlook 屬性資料列只有在其宣告的型別為時間或多值時間型別時，才會被投影。包含日期的字串仍然是字串。內嵌郵件會保留其項目 ID 與父項參照，且附件的擷取時間不會取代所儲存的附件時間戳記。無時間戳記的檔案、收件者、連絡人或屬性資料列仍保留在原生輸出中，終端摘要會將它們計入無時間戳記記錄。
 
 相同的 CSV 與 JSONL 輸出結構描述也適用於這些剖析器；新增跡證並不會增加數百個 CSV 欄位。跡證特有的脈絡會保留在 `Details` 中。
+
+## 更多細節 { #further-details }
+
+- [Timesketch CSV／JSONL 匯入](https://timesketch.org/guides/user/import-from-json-csv/)
+- [Plaso 時間戳記展開與舊版 CSV](https://plaso.readthedocs.io/en/latest/sources/user/Output-format-l2tcsv.html)
+- [Plaso 輸出與格式化](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
+- [證據與判讀](../overview/evidence-model.md)
+- [輸出格式](../getting-started/output-formats.md)

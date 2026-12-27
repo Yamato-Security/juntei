@@ -18,7 +18,7 @@ mendefinisikan setiap field executable, device, finding, dan summary.
 
 ## CryptnetUrlCache { #cryptneturlcache }
 
-`parse-file cryptnet-url-cache` membaca berkas-berkas itu sendiri, mengikuti struktur yang didokumentasikan
+`parse-file cryptnet-url-cache` membaca sendiri berkas-berkas tersebut, mengikuti struktur yang didokumentasikan
 Microsoft di `wincrypt.h`. Tidak ada koleksi publik yang memuat berkas ini, sehingga pengujian menggunakan cache
 sintetis. [CryptnetURLCacheParser](https://github.com/AbdulRhmanAlfaifi/CryptnetURLCacheParser) karya AbdulRhman
 Alfaifi membaca URL, waktu sinkronisasi terakhir, waktu Last-Modified, ukuran konten, ETag, dan MD5 Content yang
@@ -55,11 +55,11 @@ keluaran, bukan bahwa setiap transaksi yang tercatat merepresentasikan tindakan 
 
 ## Transkrip PowerShell { #powershell-transcripts }
 
-`parse-file powershell-transcript` membaca berkas-berkas itu sendiri. Transkrip Windows PowerShell 5.1 milik plaso dalam bahasa Inggris dan Jerman menghasilkan nilai header, perintah, dan keluaran yang diharapkan oleh pengujian plaso. Transkrip yang ditulis PowerShell 7.6.6 (sesi interaktif dengan header pemanggilan, eksekusi `-Command`, header minimal dengan sesi yang ditambahkan, sesi yang prosesnya dimatikan, dan transkripsi melalui kebijakan) dibaca sesi demi sesi.
+`parse-file powershell-transcript` membaca sendiri berkas-berkas tersebut. Transkrip Windows PowerShell 5.1 milik plaso dalam bahasa Inggris dan Jerman menghasilkan nilai header, perintah, dan keluaran yang diharapkan oleh pengujian plaso. Transkrip yang ditulis PowerShell 7.6.6 (sesi interaktif dengan header pemanggilan, eksekusi `-Command`, header minimal dengan sesi yang ditambahkan, sesi yang prosesnya dimatikan, dan transkripsi melalui kebijakan) dibaca sesi demi sesi.
 
 ## Riwayat shell Unix dan REPL { #unix-shell-and-repl-histories }
 
-`parse-file shell-history` membaca berkas-berkas itu sendiri, mengikuti kode setiap program yang menulis dan membacanya: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit, serta Node.js 22 dan 24. Sampel bash, zsh, dan fish milik plaso menghasilkan entri dan waktu yang diharapkan oleh pengujian plaso. bash, zsh, fish, ksh93, Python, libedit, dan Node.js menulis riwayat untuk pengujian, dan setiap program membaca kembali berkasnya dengan perintah dan waktu yang sama seperti Juntei: `history -r` (bash, dengan `HISTTIMEFORMAT`), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93), `read_history_file` (REPL baru Python), `read_history()` (libedit), dan `setupHistory()` (Node.js 24). Pembacaan terpisah dengan Python atas setiap berkas uji menghasilkan baris yang sama, baik dalam CSV maupun JSON.
+`parse-file shell-history` membaca sendiri berkas-berkas tersebut, mengikuti kode setiap program yang menulis dan membacanya: bash 5.3, zsh, fish, ksh93, CPython 3.14, libedit, serta Node.js 22 dan 24. Sampel bash, zsh, dan fish milik plaso menghasilkan entri dan waktu yang diharapkan oleh pengujian plaso. bash, zsh, fish, ksh93, Python, libedit, dan Node.js menulis riwayat untuk pengujian, dan setiap program membaca kembali berkasnya dengan perintah dan waktu yang sama seperti Juntei: `history -r` (bash, dengan `HISTTIMEFORMAT`), `fc -R` (zsh), `history` (fish), `hist -l` (ksh93), `read_history_file` (REPL baru Python), `read_history()` (libedit), dan `setupHistory()` (Node.js 24). Pembacaan terpisah dengan Python atas setiap berkas uji menghasilkan baris yang sama, baik dalam CSV maupun JSON.
 
 ## Prefetch { #prefetch }
 
@@ -70,7 +70,7 @@ milik libyal.
 
 ## Log Asisten Kompatibilitas Program { #program-compatibility-assistant-logs }
 
-`parse-file pca` membaca berkas-berkas itu sendiri. Pada berkas Windows 11 22H2 dari DFIRArtifactMuseum,
+`parse-file pca` membaca sendiri berkas-berkas tersebut. Pada berkas Windows 11 22H2 dari DFIRArtifactMuseum,
 seluruh 231 baris [PCAParser](https://github.com/AndrewRathbun/PCAParser) milik Andrew Rathbun sama untuk
 setiap field, dan berkas uji plaso menghasilkan nilai yang diharapkan oleh parser PCA milik plaso.
 
@@ -300,15 +300,15 @@ di akhir yang dihapus Juntei. Daftar koneksi TeamViewer 15.50.5, dari berkas uji
 sama dengan plaso, dan log-nya menghasilkan 1.013 entri seperti plaso; setelah dikonversi dengan offset dari baris
 `Start:`-nya, sesi dalam log cocok dengan waktu mulai dan selesai koneksi masuk. Pengujian juga memeriksa daftar
 koneksi AnyDesk terhadap trace-nya untuk permintaan yang sama. Tidak ditemukan berkas Atera atau ScreenConnect
-asli yang berlisensi: pengujiannya memakai berkas yang ditulis dari baris-baris yang dipublikasikan Synacktiv,
+asli yang boleh dipublikasikan: pengujiannya memakai berkas yang ditulis dari baris-baris yang dipublikasikan Synacktiv,
 JPCERT/CC, dan Trend Micro (Atera) serta dari format pengaturan .NET (ScreenConnect).
 
 ## Berkas tugas terjadwal { #scheduled-task-files }
 
-`parse-file scheduled-tasks` membaca XML-nya sendiri, mengikuti skema Task Scheduler milik Microsoft. Pembacaan
+`parse-file scheduled-tasks` membaca sendiri XML tersebut, mengikuti skema Task Scheduler milik Microsoft. Pembacaan
 independen yang ditulis dengan ElementTree milik Python untuk perbandingan menemukan nilai detail registrasi,
 pengaturan, pemicu (beserta dasar waktu setiap batas), principal, dan tindakan yang sama di semua 204 berkas tugas
-dari mesin Windows 10 dan Windows Server 2022 di DFIR Artifact Museum, total 5,976 field, dan keluaran CSV memuat
+dari mesin Windows 10 dan Windows Server 2022 di DFIR Artifact Museum, total 5.976 field, dan keluaran CSV memuat
 nilai yang sama dengan JSONL. Berkas uji sintetis mencakup setiap jenis pemicu dan tindakan, setiap pengaturan,
 UTF-16 dalam kedua urutan byte, UTF-8, padding, elemen tak dikenal, dan berkas rusak; ElementTree menolak berkas
 yang rusak, sehingga pengujian memeriksa apa yang dipertahankan Juntei dari berkas-berkas tersebut.
@@ -321,14 +321,14 @@ berpanjang tetap, waktu eksekusi terakhir, string, data pengguna dan data cadang
 hari, minggu, dan bulan untuk setiap jenis pemicu), serta tanda tangan job. Pembacaan ini mengambil nama
 `SCHED_*` dari daftar konstanta kesalahan dan keberhasilan Task Scheduler milik Microsoft, yang memuat 43 nama
 yang sama dengan tabel Juntei. Pada berkas uji Windows 7 milik plaso, `wintask.job`, dan 17 berkas sintetis
-berisi konten `.job`, pembacaan ini menemukan nilai yang sama di semua 3,181 field, dan keluaran CSV memuat nilai
+berisi konten `.job`, pembacaan ini menemukan nilai yang sama di semua 3.181 field, dan keluaran CSV memuat nilai
 yang sama dengan JSONL (792 sel). `wintask.job` juga menghasilkan nilai yang diharapkan pengujian plaso: eksekusi
 terakhir pada 2013-08-24 12:42:00.112, pemicu harian mulai 2013-07-12 15:42 tanpa tanggal akhir, program,
 parameter, dan penulis `Brian`. Berkas sintetis mencakup versi produk Windows Vista, 7, 8, 8.1, dan 10,
 setiap field dan jenis pemicu, kode status, tanda tangan job, versi dan nilai yang tidak dikenal, offset di luar
 berkas, string yang lebih panjang dari berkasnya, jumlah pemicu yang lebih besar dari berkasnya, 300 pemicu, dan
-berkas yang terpotong. Pada 3,000 salinan berkas-berkas ini yang byte-nya diubah, disisipi, atau dipotong secara
-acak, kedua pembacaan sepakat pada semua 280,413 field dari 2,952 salinan yang masih memuat tugas, dan Juntei
+berkas yang terpotong. Pada 3.000 salinan berkas-berkas ini yang byte-nya diubah, disisipi, atau dipotong secara
+acak, kedua pembacaan sepakat pada semua 280.413 field dari 2.952 salinan yang masih memuat tugas, dan Juntei
 membaca setiap salinan tanpa berhenti. Juntei membaca field yang oleh spesifikasi disebut ukuran array pemicu
 sebagai jumlah pemicu, sebagaimana Windows menulisnya dan plaso membacanya. Tidak ditemukan berkas `.job` publik
 lain dengan lisensi yang kompatibel (DFIR Artifact Museum hanya memiliki XML tugas).

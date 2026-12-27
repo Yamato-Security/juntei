@@ -1,4 +1,4 @@
-# Gemeinsame Ausgabemuster { #common-output-patterns }
+# Übliche Ausgabemuster { #common-output-patterns }
 
 ## Ein Artefakt oder eine Sammlung { #one-artifact-or-a-collection }
 
@@ -50,7 +50,7 @@ Verwenden Sie `-q` für die Automatisierung und `-K`, wenn Farbcodes des Termina
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## Groß-/Kleinschreibung und Pfade { #case-and-paths }
+## Pfade in Anführungszeichen setzen { #case-and-paths }
 
 Setzen Sie Windows-Pfade, die Leerzeichen, `$`, Shell-Metazeichen oder Backslashes enthalten, so in Anführungszeichen, wie es Ihre
 Shell erfordert. In Bash-ähnlichen Shells verhindern einfache Anführungszeichen, dass `$MFT` und `$J` als Variablen interpretiert werden:

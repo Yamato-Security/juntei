@@ -63,7 +63,7 @@ juntei parse-registry services -f SYSTEM --all-control-sets -t jsonl \
 
 ## 출력 필드 { #output-fields }
 
-CSV에서 `DependOnService`, `DependOnGroup`, `RequiredPrivileges`는 레지스트리에 기록된 순서대로 JSON 배열로 저장된다. 빈 배열(`[]`)은 값이 존재하며 목록이 비어 있음을 뜻한다. 값이 없거나 읽을 수 없으면 셀이 비어 있다. 읽기 오류는 `Problems`에서 확인한다.
+CSV에서 `DependOnService`, `DependOnGroup`, `RequiredPrivileges`는 레지스트리에 기록된 순서대로 JSON 배열로 저장됩니다. 빈 배열(`[]`)은 값이 존재하며 명시적으로 비어 있음을 뜻합니다. 셀이 비어 있으면 값이 없거나 읽을 수 없었다는 뜻입니다. 읽을 수 없는 값은 `Problems`에서 확인하십시오.
 
 | 필드 | 해석 |
 |---|---|
@@ -79,8 +79,8 @@ CSV에서 `DependOnService`, `DependOnGroup`, `RequiredPrivileges`는 레지스�
 | `ErrorControl` | 부팅/시작 시 오류 처리 수준입니다. 주로 운영상의 컨텍스트입니다. |
 | `ObjectName` | 구성된 서비스 계정 또는 드라이버 개체 이름입니다. 설치자의 신원이 아닙니다. |
 | `Group` | 로드 순서 그룹으로, 특히 boot/system 드라이버에서 중요합니다. |
-| `DependOnService`, `DependOnGroup` | 서비스 시작에 필요한 종속 항목이다. 이름을 지정한 서비스는 먼저 시작해야 한다. 로드 순서 그룹의 경우 Windows가 각 구성원의 시작을 시도하며, 하나 이상이 실행 중이어야 한다. |
-| `RequiredPrivileges` | 서비스에 설정된 권한이다. 설정이 없으면 서비스 제어 관리자는 프로세스 토큰의 기본 권한을 사용한다. 프로세스를 공유하면 각 서비스에 필요한 권한의 합집합을 사용한다. 토큰에 `SeChangeNotifyPrivilege`가 이미 있으면 목록에 없어도 Windows가 유지한다. |
+| `DependOnService`, `DependOnGroup` | 서비스 시작에 필요한 종속 항목입니다. 이름이 지정된 서비스는 먼저 시작되어야 합니다. 로드 순서 그룹의 경우 Windows가 그 구성원의 시작을 시도하며, 하나 이상이 실행 중이어야 합니다. |
+| `RequiredPrivileges` | 서비스에 설정된 권한입니다. 이 설정이 없으면 서비스 제어 관리자는 프로세스 토큰의 기본 권한을 사용합니다. 공유 프로세스는 그 서비스들에 필요한 권한의 합집합을 사용합니다. 토큰에 `SeChangeNotifyPrivilege`가 이미 있으면 목록에 없더라도 Windows가 유지합니다. |
 | `ServiceSidType` | `none`, `unrestricted`, `restricted` 중 하나로, 토큰에 서비스 고유 SID(`NT SERVICE\<name>`)가 포함되는지를 나타냅니다. ACL은 이 SID에 접근 권한을 부여할 수 있습니다. `restricted`이면 토큰이 쓰기 제한 토큰도 됩니다. |
 | `UserServiceFlags` | 사용자별 서비스 플래그를 저장된 숫자 그대로 출력합니다. 사용자별 서비스 템플릿과 그 인스턴스에 있습니다. |
 | `FailureResetPeriod` | 실패 횟수가 초기화되기까지의 초 단위 시간입니다. `4294967295`는 초기화되지 않음을 의미합니다. |

@@ -8,7 +8,7 @@ les services, les comptes, la configuration réseau, l'activité des utilisateur
 de l'état de Windows.
 
 Le lecteur générique de Juntei décode n'importe quelle ruche principale, rejoue les journaux de transactions, signale les dommages et peut
-récupérer les enregistrements supprimés/de cellules libres, de cell slack, rémanents, antérieurs à la relecture et présents uniquement dans les journaux de transactions.
+récupérer les enregistrements supprimés/de cellules libres, de cell slack, rémanents, antérieurs au rejeu et présents uniquement dans les journaux de transactions.
 
 <span class="evidence-strength">Meilleure conclusion :</span> la ruche contenait, ou conservait de manière récupérable,
 l'état de la clé/valeur. L'heure de dernière écriture d'une clé montre que la clé a changé, et non quelle valeur a changé ni pourquoi.
@@ -114,7 +114,7 @@ juntei parse-registry read -f SOFTWARE --raw-data -o software.jsonl -t jsonl
 | `deleted_complete` | Une clé/valeur supprimée a été récupérée avec un chemin/des données connus complets. Il s'agit toujours d'un état historique, et non actif. |
 | `deleted_partial` | Une partie du chemin, de la liste de valeurs, de la valeur ou des données a été écrasée ou est illisible. Ne comblez pas les lacunes à partir de cellules réutilisées. |
 | `residual_value_only` | La valeur a survécu sans contexte de clé suffisant ; `KeyPath` peut être absent. |
-| `transaction_log_recovered` | L'état n'existe que dans les versions antérieures à la relecture/des journaux, et non dans les enregistrements alloués/libres actuels. |
+| `transaction_log_recovered` | L'état n'existe que dans les versions antérieures au rejeu ou issues des journaux, et non dans les enregistrements alloués/libres actuels. |
 
 ## Stratégie d'investigation { #investigation-strategy }
 

@@ -165,7 +165,7 @@ est vide (seule la table Affected peut être omise sur demande) :
 
 ## Une base de données « dirty » { #a-dirty-database }
 
-Les dernières modifications de stratégie de groupe peuvent ne figurer que dans les journaux. Juntei examine d’abord les dossiers indiqués par le Registre du contrôleur de domaine (`NTDS\Parameters`), puis celui de `ntds.dit` (généralement `Windows\NTDS`). Si aucune configuration du Registre ne correspond à la base, il peut aussi utiliser `Windows\Logs`. Il les rejoue en mémoire sans modifier les preuves. Si la relecture est risquée ou si vous utilisez `--no-log-replay`, Juntei lit les pages d’origine. Il recherche toujours les GUID des GPO dans les journaux. Un GUID seul ne prouve pas la validation d’une transaction.
+Les dernières modifications de stratégie de groupe peuvent ne figurer que dans les journaux. Juntei examine d’abord les dossiers indiqués par le Registre du contrôleur de domaine (`NTDS\Parameters`), puis celui de `ntds.dit` (généralement `Windows\NTDS`). Si aucune configuration du Registre ne correspond à la base, il peut aussi utiliser `Windows\Logs`. Il les rejoue en mémoire sans modifier les preuves. Si le rejeu n’est pas sûr ou si vous utilisez `--no-log-replay`, Juntei lit les pages d’origine. Il recherche toujours les GUID des GPO dans les journaux. Un GUID seul ne prouve pas la validation d’une transaction.
 
 Pour obtenir une copie cohérente, récupérez une copie du dossier entier sur un ordinateur Windows. N'exécutez jamais
 ces commandes sur les preuves originales :

@@ -26,7 +26,7 @@ Options:
 
 ## `parse-sqlite activities-cache` { #parse-sqlite-activities-cache }
 
-часова шкала Windows (`ActivitiesCache.db`): дії, очікувані вивантаження та відновлені видалені рядки
+Часова шкала Windows (`ActivitiesCache.db`): дії, очікувані вивантаження та відновлені видалені рядки
 
 ```text
 Version: 1.5.1 (Christmas Release)

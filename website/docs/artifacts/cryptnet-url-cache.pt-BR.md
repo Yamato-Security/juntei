@@ -60,7 +60,7 @@ inclusive os do SYSTEM e das contas de serviço.
   `NextUpdate` e `PublishTime` vêm do servidor ou do objeto baixado. Eles podem relacionar a mesma carga útil
   hospedada em outro lugar, mas não representam atividade no computador.
 - **Os horários estão em UTC.** Todos os horários são FILETIMEs em UTC.
-- **Confira o nome.** `NameMatchesURL` recebe `false` quando há divergência e fica vazio se não for possível verificar a URL. A divergência por si só não revela a origem do arquivo. Confira `Problems`.
+- **Confira o nome no cache.** `NameMatchesURL` recebe `false` quando há divergência e fica vazio se não for possível verificar a URL. A divergência por si só não explica como o arquivo chegou ali. Confira `Problems`.
 
 ## Analisar com o Juntei { #parse-with-juntei }
 
@@ -103,7 +103,7 @@ ou um cabeçalho com outro layout mantém tudo o que pôde ser lido, e `Problems
 | `Host` | O nome de host ou o endereço da URL. |
 | `Profile` | A conta do cache: a pasta em `Users` ou `ServiceProfiles`, `SYSTEM` ou `SYSTEM (SysWOW64)`. Vazio quando o caminho não indica uma. |
 | `Package` | O pacote do contêiner de aplicativo, para um cache em `Packages\<package>\AC`. |
-| `ObjectType` | `None` (sem informações de pré-busca, o que não comprova o uso de `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` ou `PinRulesCab` (as listas de confiança do Windows Update), ou `Unknown (n)`. |
+| `ObjectType` | `None` (sem informações de pré-busca, o que por si só não identifica o `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` ou `PinRulesCab` (as listas de confiança do Windows Update), ou `Unknown (n)`. |
 | `ContentKind` | O que os primeiros bytes do arquivo Content mostram: `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1` (uma única estrutura DER que ocupa o arquivo inteiro), `Text`, `Data` ou `Empty`. Vazio quando não há arquivo Content. |
 | `ContentSize` | Tamanho registrado em MetaData. Se esse valor faltar, usa-se o tamanho do arquivo Content que foi possível ler. |
 | `MD5`, `SHA1`, `SHA256` | Hashes do arquivo Content. |
@@ -137,7 +137,7 @@ usuário. Os horários do servidor ficam nos detalhes.
 
 1. Leia a lista do resumo com os downloads que não são dados de certificado: executáveis, scripts, arquivos
    compactados e documentos obtidos por URL.
-2. Confira as entradas de endereços IP ou hosts desconhecidos, inclusive nas contas de serviço e em SYSTEM. Se `ObjectType` for `None`, compare o conteúdo com os logs de processos para identificar o programa.
+2. Confira as entradas de endereços IP ou hosts desconhecidos, inclusive nas contas de serviço e em SYSTEM. Se `ObjectType` for `None`, examine o conteúdo e correlacione-o com os logs de processos para identificar o programa.
 3. Pesquise os hashes em fontes de inteligência de ameaças e no disco: a cópia salva pode ter sido renomeada ou
    excluída enquanto o cache ainda a guarda.
 4. Compare os horários da última sincronização com os eventos de criação de processos (Security 4688 ou

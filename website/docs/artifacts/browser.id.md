@@ -81,7 +81,12 @@ berikutnya. Salin berkas `-wal` bersama database-nya, dan lakukan sebelum browse
   dan bukti lainnya.
 - Tidak adanya baris terhapus tidak berarti tidak ada yang dihapus: ruang yang diisi nol dan checkpoint tidak
   menyisakan apa pun untuk dipulihkan. Cookie yang terhapus belum dipulihkan.
-- Isi database menentukan keluarga browser. Path profil yang sesuai memperinci `Browser` menjadi Chrome atau Firefox; path yang bertentangan tidak mengubah keluarga. Selain itu labelnya `Chromium-based`, `Firefox-based`, atau `Safari` (`Unknown` jika tidak diketahui). `User` dan `Profile` berasal dari path dan dapat hilang saat file disalin.
+- `Browser` pertama-tama ditentukan dari isi database: tabel-tabelnya membedakan database berbasis Chromium
+  dari database berbasis Firefox. Folder profil dari keluarga yang sama kemudian menentukan nama browsernya
+  (Chrome, Edge, Firefox …); folder dari keluarga lain, seperti saat bukti disalin ke profil lain, tidak
+  mengubahnya. Tanpa folder browser, labelnya `Chromium-based`, `Firefox-based`, atau `Safari`; bila baik isi
+  maupun path tidak memberi petunjuk, labelnya `Unknown`. `User` dan `Profile` hanya berasal dari path, dan
+  hilang saat berkas disalin ke tempat lain.
 - Rollback journal (`-journal`) tidak dibaca. `WebCacheV01.dat` milik Internet Explorer dan Edge lama
   (legacy) dibaca oleh `parse-ese webcache`: lihat [Internet Explorer dan Edge lama](webcache.md).
 
@@ -187,7 +192,7 @@ Setiap tabel diawali dengan field berikut:
 | `Count` | Berapa kali nilai tersebut dimasukkan. |
 | `GUID` | Pengenal entri milik Firefox, yang dirujuk oleh record penghapusan. |
 | `Sources` | Dari mana Firefox menyimpan entri tersebut, pada versi yang menyimpannya (dipisahkan dengan garis vertikal dalam CSV). |
-| `RowID` | ID baris entri; kosong/null jika hilang saat pemulihan. Nol yang benar-benar tercatat tetap `0`. |
+| `RowID` | Row id entri; kosong jika record yang dipulihkan kehilangannya. Row id bernilai nol tetap `0`. |
 
 ## Penguraian otomatis { #automatic-parsing }
 

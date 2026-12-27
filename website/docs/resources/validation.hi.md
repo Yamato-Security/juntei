@@ -297,7 +297,7 @@ Juntei के tests logs के अपने text में हर प्रक�
 Juntei हटा देता है। plaso की test files से TeamViewer 15.50.5 की connection lists ने plaso की values दीं, और
 उसके log ने plaso की 1,013 entries दीं; उसकी `Start:` lines के offset से convert करने पर log का session
 incoming connection की शुरुआत और अंत से मेल खाता है। Tests एक ही requests के लिए AnyDesk की connection list की
-तुलना उसके traces से भी करते हैं। Licensed असली Atera या ScreenConnect files नहीं मिलीं: उनके tests ऐसी files
+तुलना उसके traces से भी करते हैं। ऐसी असली Atera या ScreenConnect files नहीं मिलीं जिन्हें प्रकाशित किया जा सके: उनके tests ऐसी files
 का उपयोग करते हैं जो Synacktiv, JPCERT/CC और Trend Micro द्वारा प्रकाशित lines (Atera) और .NET के settings
 format (ScreenConnect) से लिखी गईं।
 

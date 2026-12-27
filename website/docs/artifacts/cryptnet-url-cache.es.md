@@ -61,7 +61,7 @@ incluidas las de SYSTEM y las de las cuentas de servicio.
   `NextUpdate` y `PublishTime` proceden del servidor o del objeto descargado. Pueden relacionar la misma carga útil
   alojada en otro sitio, pero no reflejan actividad en el equipo.
 - **Las horas están en UTC.** Todas las horas son valores FILETIME en UTC.
-- **Compruebe el nombre.** `NameMatchesURL` vale `false` si hay una discrepancia y queda vacío si no se puede verificar la URL. La discrepancia por sí sola no identifica el origen del archivo. Consulte `Problems`.
+- **Compruebe el nombre en la caché.** `NameMatchesURL` vale `false` si hay una discrepancia y queda vacío si no se puede verificar la URL. Una discrepancia por sí sola no explica cómo llegó allí el archivo. Consulte `Problems`.
 
 ## Análisis con Juntei { #parse-with-juntei }
 
@@ -117,7 +117,7 @@ estaba mal.
 | `ThisUpdate`, `NextUpdate` | Las horas this-update y next-update de una CRL, una respuesta OCSP o una lista de confianza (UTC). |
 | `PublishTime` | Hora prevista de publicación de la próxima actualización, si consta (UTC). |
 | `PreFetchStatus` | La actualización en segundo plano que hace Windows de una CRL, una respuesta OCSP o una lista de confianza: `Pending`, `OCSP offline` (error 4304), `Unchanged` (error 4350), `Invalid content` (error 13) o `Error n`. |
-| `ExpireTime` | Caducidad del objeto (UTC). La eliminación depende de la política de caché. |
+| `ExpireTime` | Caducidad del objeto (UTC). La eliminación real depende de la política de caché. |
 | `FlushExemptSeconds` | `Default` (el valor del Registro `CryptnetDefaultFlushExemptSeconds`, 28 días salvo que se haya cambiado), `Disabled` (nunca se elimina) o un número de segundos. |
 | `ProxyID` | Parte del hash MD5 que Windows calcula a partir de los encabezados `Via`, ETag y `Last-Modified` de la respuesta, en hexadecimal. Vacío cuando es cero. |
 | `NameMatchesURL` | Si el nombre del archivo (sin el `<hash>_` inicial, si lo hay) es el MD5 de la URL. |

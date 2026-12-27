@@ -1,6 +1,6 @@
 # Configuración de seguridad { #security-settings }
 
-Juntei conserva los registros, los metadatos y los diagnósticos de análisis. Las reglas de detección de cada analizador se evalúan en Juntei Pro. Persistence Hunter conserva sus comprobaciones y perfiles de política existentes.
+Juntei conserva los registros de los artefactos, sus metadatos y los diagnósticos del análisis. Las reglas de detección propias de cada analizador se evalúan en Juntei Pro. Persistence Hunter sigue disponible con sus comprobaciones y perfiles de política existentes.
 
 ## Qué son { #what-they-are }
 
@@ -22,7 +22,7 @@ valor del ajuste y lo que significa el valor.
 
 <span class="evidence-strength">Mejor conclusión:</span> este ajuste tenía este valor cuando se guardó el
 hive, y la clave se escribió por última vez a esta hora. Un ajuste debilitado es una pista, no una prueba de
-compromiso. Los administradores, la directiva de grupo, otros productos de seguridad y las versiones anteriores de Windows también establecen
+que el sistema esté comprometido. Los administradores, la directiva de grupo, otros productos de seguridad y las versiones anteriores de Windows también establecen
 algunos de estos valores, y el significado lo indica cuando es habitual.
 
 ## Ubicación { #location }
@@ -61,7 +61,8 @@ puede encontrarse únicamente en los registros de transacciones.
 
 - **La configuración almacenada no es el estado efectivo de la protección.** Se notifican los valores del Registro recopilados y las filas de diagnóstico de las listas de valores
   dañadas. La ausencia de datos puede reflejar valores predeterminados, fuentes no recopiladas u otro mecanismo de
-  administración; no prueba que la protección esté habilitada o deshabilitada.
+  administración; no prueba que la protección esté habilitada o deshabilitada. Evalúe el valor almacenado según la
+  versión de Windows y el modo de administración del equipo.
 - **Los indicadores heredados de Defender pueden ignorarse.** `DisableAntiSpyware` y `DisableAntivirus` no
   prueban que Defender se detuviera. Su aplicabilidad depende de la versión de la plataforma, la incorporación y la protección contra
   alteraciones. [Microsoft explica estos ajustes heredados](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/security-malware-windows-defender-disableantispyware).
@@ -137,7 +138,7 @@ las exclusiones de Defender.
 
 ## Estrategia de investigación { #investigation-strategy }
 
-1. Ejecute con Juntei en todos los hosts y compárelos entre sí: un ajuste
+1. Analice todos los hosts y compare sus ajustes almacenados: un ajuste
    que solo tiene un host destaca.
 2. Compare cada exclusión de Defender con las herramientas encontradas en el host y en los registros de Defender
    (el evento 5007 registra los cambios de configuración).
@@ -157,5 +158,5 @@ las exclusiones de Defender.
 - [Microsoft: about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)
 - [MITRE ATT&CK T1562.001: Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/)
 - [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
-- [Microsoft: NTFS LastAccessTime behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
-- [Microsoft: Defender exclusion risks](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)
+- [Microsoft: comportamiento de LastAccessTime en NTFS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
+- [Microsoft: riesgos de las exclusiones de Defender](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)

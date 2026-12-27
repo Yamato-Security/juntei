@@ -27,7 +27,7 @@ C:\Windows\System32\LogFiles\Sum\Svc*.log, Svc.chk   (transaction logs)
 
 `Current.mdb` menyimpan aktivitas terbaru. `SystemIdentity.mdb` mendeskripsikan server, menamai
 role-role, dan mencantumkan berkas `{GUID}.mdb` yang menyimpan setiap tahun (`CHAINED_DATABASES`). Layanan UAL
-selalu membuka database tersebut: kumpulkan seluruh direktori `Sum` dengan collector forensik atau dari
+membiarkan database tersebut tetap terbuka: kumpulkan seluruh direktori `Sum` dengan collector forensik atau dari
 snapshot volume.
 
 !!! warning "Database dirty"
@@ -50,8 +50,8 @@ snapshot volume.
   menghentikan User Access Logging Service), dan database dirty yang dibaca tanpa
   log-nya kehilangan perubahan terbarunya.
 - Tanpa `SystemIdentity.mdb`, `RoleName` berasal dari nama yang diberikan Windows Server untuk role-rolenya.
-- `LastAccess` bernilai nol atau tidak valid tidak menentukan tahun. Juntei kemudian memakai `InsertDate` yang valid, lalu metadata basis data tahunan; tanpa tahun yang valid, `DayOfYear` dipertahankan.
-- Total ringkasan menjumlahkan semua baris sumber. `Current.mdb`, basis data tahunan, dan snapshot dapat tumpang tindih; ini bukan jumlah koneksi atau logon yang telah dideduplikasi.
+- `LastAccess` bernilai nol atau tidak valid tidak dapat menentukan tahun. Juntei kemudian memakai `InsertDate` yang valid, lalu metadata database tahunan; tanpa tahun yang valid, `DayOfYear` dipertahankan.
+- Total ringkasan menjumlahkan semua baris sumber. `Current.mdb`, database tahunan, dan snapshot dapat tumpang tindih; ini bukan jumlah koneksi atau logon yang telah dideduplikasi.
 
 ## Mengurai dengan Juntei { #parse-with-juntei }
 

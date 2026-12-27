@@ -39,7 +39,7 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 With `--image-layout auto`, a volume with `Windows` at its root and no collection markers is treated as a disk for directory-index recovery. Use `--image-layout collection` for a logical collection, especially if it has been flattened to the volume root. This reads only exported indexes. Use `--image-layout disk` to recover native indexes explicitly. Native sources end in `:$INDEX_ALLOCATION:$I30`.
 
 The artifact parsers need filesystem paths. Juntei therefore copies the files they read from the
-reader's NTFS volumes into a private staging workspace, then runs the usual parsers: registry
+image's NTFS volumes into a private staging workspace, then runs the usual parsers: registry
 hives and their transaction logs, NTFS metadata files, databases, prefetch files, shortcuts, jump
 lists, Outlook files, PSReadLine history files, Recycle Bin index files, RDP bitmap caches, remote access tool logs, Defender detection history files and Defender quarantine folders. The transaction logs and checkpoint files beside an ESE database are copied with it, so that a dirty database is read with its logs replayed (see [ESE Log Replay](ese-recover.md)). Every other file is an empty placeholder
 with its original modification time, so directories and paths look as they do on the disk.

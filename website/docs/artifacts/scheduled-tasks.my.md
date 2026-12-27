@@ -231,7 +231,7 @@ trigger များကို task XML trigger များနှင့် တ�
 | `JobDetails` | `.job` ဖိုင်၏ ကျန်အရာများ- `ProductVersion` နှင့် `ProductName` (၎င်းကို ရေးခဲ့သော Windows version)၊ `FileVersion`၊ `UUID`၊ `ApplicationNameOffset`၊ `TriggerOffset`၊ `LastRunSystemTime` (raw field များ)၊ `RunningInstanceCount`၊ `UserDataSize`၊ `StartError` နှင့် `TaskFlags` ပါသော `ReservedDataSize`၊ `TriggerCount`၊ `Signature` နှင့် trigger များနောက်ရှိ data။ task XML အတွက် ဗလာ။ |
 | `UnknownXML` | schema တွင် မပါသော သို့မဟုတ် အခြား namespace တွင် ရှိသော element များနှင့် attribute များကို ရေးထားသည့်အတိုင်း ၎င်းတို့ ရှိရာနေရာနှင့်အတူ (`Task/Settings: <Shiny>true</Shiny>`)။ |
 | `Format`, `FormatVersion` | `XML` နှင့် `<Task>` ၏ `version` attribute (task ကို သိမ်းစဉ် ရည်ရွယ်ခဲ့သော schema version) သို့မဟုတ် `JOB` နှင့် `.job` ဖိုင်၏ format version (`1`)။ |
-| `SourceFile` | input directory နှင့် နှိုင်းယှဉ်ထားသော task ဖိုင် (`-f` ဖြင့်ဆိုလျှင် ၎င်း၏ အမည်)။ |
+| `SourceFile` | Task ဖိုင်၊ input directory မှ relative path (`-f` ဖြင့်ဆိုလျှင် ၎င်း၏ အမည်)။ |
 | `Problems` | XML error များနှင့် ဖတ်ခြင်း ရပ်သွားသည့်နေရာ၊ ရက်စွဲ သို့မဟုတ် Boolean မဟုတ်သော value များ၊ ပျောက်နေသော command များ သို့မဟုတ် class ID များ၊ မည်သည့် principal ကိုမျှ အမည်မပေးသော `Context`၊ principal တစ်ခုထက်ပိုခြင်းနှင့် မှန်ကန်သော UTF-16 သို့မဟုတ် UTF-8 မဟုတ်သော စာသား။ `.job` ဖိုင်အတွက်- ဖိုင်နှင့် မကိုက်ညီသော offset၊ length နှင့် count များ၊ မသိသော version၊ priority နှင့် trigger အမျိုးအစားများ၊ မမှန်ကန်သော ရက်စွဲနှင့် အချိန်များနှင့် signature မဟုတ်သော trigger များနောက်ရှိ data။ မဖျောက်ပါနှင့်။ |
 
 CSV တွင် စာသားစာရင်းများကို `; ` ဖြင့် ဆက်ထားပြီး အသေးစိတ်များသည် compact JSON ဖြစ်သည်။ JSON နှင့် JSONL တို့သည်

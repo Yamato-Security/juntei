@@ -40,8 +40,8 @@ Sichern Sie `NTUSER.DAT` mit seinen Transaktionsprotokollen für jedes Profil.
 - **Eingegeben, nicht ausgeführt.** RunMRU zeichnet auf, was in das Dialogfeld „Ausführen“ eingegeben wurde, unabhängig davon, ob es
   erfolgreich ausgeführt wurde. Windows speichert jeden Befehl mit einem nachgestellten `\1`; Juntei entfernt es. Korrelieren Sie
   mit Prefetch, BAM, UserAssist und Ereignissen zur Prozesserstellung.
-- **Die Listen sind kurz.** Jede behält nur ihre jüngsten Einträge, und Datenschutzeinstellungen sowie Bereinigungs-
-  werkzeuge leeren sie. Verwenden Sie `parse-registry read --recover-deleted` für gelöschte Werte.
+- **Die Listen sind kurz.** Jede behält nur ihre jüngsten Einträge, und Datenschutzeinstellungen sowie
+  Bereinigungswerkzeuge leeren sie. Verwenden Sie `parse-registry read --recover-deleted` für gelöschte Werte.
 - **Begriffe sind das Eingegebene.** WordWheelQuery speichert den eingegebenen Text, nicht das Gefundene.
 - **Die Reihenfolge stammt aus der Liste.** `MRUList` von RunMRU und `MRUListEx` von WordWheelQuery geben die
   Reihenfolge an; bei den übrigen tut dies die Nummer des Werts (`url1` und `File1` sind die jüngsten).
@@ -72,8 +72,8 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
   | jq 'select(.Value | test("powershell|cmd|mshta"; "i"))'
 ```
 
-Die Zusammenfassung führt die Einträge je Liste sowie die zuletzt datierten Einträge (eingegebene Adressen und den jeweils
-jüngsten Eintrag jeder Liste) auf, die neuesten zuerst.
+Die Zusammenfassung zeigt, wie viele Einträge jede Liste hat, und dann die Einträge mit den spätesten Daten
+(eingegebene Adressen und den jüngsten Eintrag jeder Liste), die neuesten zuerst.
 
 ## Ausgabefelder { #output-fields }
 
@@ -93,8 +93,8 @@ jüngsten Eintrag jeder Liste) auf, die neuesten zuerst.
 
 ## Untersuchungsstrategie { #investigation-strategy }
 
-1. Lesen Sie RunMRU auf Befehle, Skripte, Netzwerkfreigaben und Administrationswerkzeuge, die der Benutzer eingegeben hat.
-2. Lesen Sie TypedPaths und WordWheelQuery auf Ordner und Dateien, nach denen der Benutzer gesucht hat:
+1. Durchsuchen Sie RunMRU nach Befehlen, Skripten, Netzwerkfreigaben und Administrationswerkzeugen, die der Benutzer eingegeben hat.
+2. Prüfen Sie in TypedPaths und WordWheelQuery, nach welchen Ordnern und Dateien der Benutzer gesucht hat:
    Anmeldedaten, Exporte, Archive, Wechseldatenträger und Netzwerkspeicherorte.
 3. Nehmen Sie eingegebene Adressen mit `TypedTimeUTC` in die Zeitleiste auf.
 4. Korrelieren Sie mit Prefetch, BAM, UserAssist, ShellBags, LNK-Dateien, Jump Lists und dem Browserverlauf.

@@ -1,10 +1,10 @@
 # Perintah ESE { #ese-commands }
 
 `parse-ese` menangani basis data Extensible Storage Engine. `SRUDB.dat` milik SRUM adalah basis data ESE;
-hive SOFTWARE yang bersifat opsional memperkaya nama akun dan nama Wi-Fi. Demikian pula basis data
-Pencatatan Akses Pengguna (User Access Logging) milik Windows Server (`Current.mdb`, `{GUID}.mdb`, dan `SystemIdentity.mdb`),
-serta `WebCacheV01.dat`, tempat Internet Explorer dan Edge lama menyimpan riwayat, unduhan, cookie, dan cache-nya,
-dan `Windows.edb`, indeks Windows Search hingga Windows 11 21H2 (indeks SQLite pada 22H2 dan yang lebih baru
+hive SOFTWARE yang bersifat opsional memperkaya nama akun dan nama Wi-Fi. Basis data Pencatatan Akses Pengguna
+(User Access Logging) milik Windows Server (`Current.mdb`, `{GUID}.mdb`, dan `SystemIdentity.mdb`) juga merupakan
+basis data ESE, demikian pula `WebCacheV01.dat`, tempat Internet Explorer dan Edge lama menyimpan riwayat, unduhan,
+cookie, dan cache-nya, serta `Windows.edb`, indeks Windows Search hingga Windows 11 21H2 (indeks SQLite pada 22H2 dan yang lebih baru
 dibaca oleh [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).
 
 Basis data yang disalin dari sistem yang sedang berjalan biasanya dirty: perubahan terbarunya masih hanya

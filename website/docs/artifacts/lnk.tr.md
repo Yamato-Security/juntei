@@ -1,6 +1,6 @@
 # LNK Kısayolları { #lnk-shortcuts }
 
-Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter mevcut kontrollerini ve politika profillerini korur.
+Juntei, artefakt kayıtlarını, meta verileri ve ayrıştırma tanılarını korur. Ayrıştırıcıya özgü tespit kuralları Juntei Pro içinde değerlendirilir. Persistence Hunter, mevcut denetimleri ve ilke profilleriyle kullanılabilir olmaya devam eder.
 
 ## LNK dosyaları nedir { #what-lnk-files-are }
 

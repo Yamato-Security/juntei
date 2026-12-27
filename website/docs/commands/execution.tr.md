@@ -226,11 +226,11 @@ Her IIS W3C isteği o sırada geçerli olan alan başlığına göre ayrıştır
 
 `#Fields:` başlığında `cs-uri-stem` bulunan IIS `.log` dosyalarını kullanın. Juntei, desteklenen ilk başlıktan önceki satırları atlar.
 
-Juntei, `#Fields:` başlığında `cs-uri` ve `s-reason` bulunan HTTP.sys hata günlüklerini de `Windows/System32/LogFiles/HTTPERR` dizininden okur. `LogType` alanını `HTTPERR` değerine göre filtreleyip `ErrorReason` ve `QueueName` alanlarını inceleyin. İstek IIS’e ulaşmadan önce hata oluşabilir. Durum kodu yoksa sonuç bilinmez. Sigma kuralları her kaydı ayrı ayrı değerlendirir. IIS ilişkilendirmeleri bu hataları dışarıda bırakır.
+Juntei, `#Fields:` başlığında `cs-uri` ve `s-reason` bulunan HTTP.sys hata günlüklerini de `Windows/System32/LogFiles/HTTPERR` dizininden okur. `LogType` alanını `HTTPERR` değerine göre filtreleyip `ErrorReason` ve `QueueName` alanlarını inceleyin. İstek IIS’e ulaşmadan önce hata oluşabilir. Durum kodu yoksa sonuç bilinmez. Tek kayıtlık Sigma kuralları bu hatalarda da çalışır; IIS korelasyonları ise bu hataları dışarıda bırakır.
 
 `LoggedURI`, HTTP.sys tarafından kaydedilen `cs-uri` değerinin tamamını saklar. HTTP.sys değerin kodunu çözmüş veya değeri kısaltmış olabileceğinden ilk `?` işaretinde `URIStem` ve `URIQuery` olarak yapılan ayrım yaklaşık bir sonuç verir.
 
-Bir HTTPERR kaydı özel bir korelasyonun temel kuralıyla eşleşirse her taramada bir kez bastırılan uyarı sayısı bildirilir. Tekil uyarıları korumak için Sigma'nın `correlation` bloğuna `generate: true` ekleyin. HTTPERR kayıtları korelasyon dışında kalır.
+Bir HTTPERR kaydı özel bir korelasyonda kullanılan bir temel kuralla eşleşirse Juntei her taramada bir kez uyarı verir ve bastırılan uyarıları sayar. Tekil uyarıları korumak için Sigma'nın `correlation` bloğuna `generate: true` ekleyin. HTTPERR kayıtları korelasyon dışında kalır.
 
 IIS2heal kuralları şüpheli kullanıcı aracılarını, yük parçalarını ve olası web kabuğu yollarını işaretler. Bir korelasyon kuralı, aynı istemci ve site için yönlendirme veya ret sonrasında 30 dakika dolmadan gelen `200` yanıtını arar. Yollar farklı yazılmış olmalı ve normalleştirildikten sonra eşleşmelidir. İkinci isteğin `cs-username` sütununda `-` bulunmalıdır. Sütun yoksa koşul sağlanmaz.
 
@@ -247,7 +247,7 @@ juntei auto-parse -d evidence -o parsed --sigma
 
 Kurallar ayrıca IIS günlüklerinde Exchange ProxyShell yönlendirme kalıplarını, statik Exchange kaynaklarına yapılan olağan dışı POST isteklerini, SharePoint ToolShell belirtilerini, joker karakterlerle yapılan 8.3 dosya adı sorgularını ve F5 iControl Bash uç noktasına gönderilen POST isteklerini algılar. Varsa `cs-uri-query` ve `cs(Referer)` alanlarını koruyun.
 
-Diğer kurallar hassas yollara yapılan istekleri, zorla gezinmeyi, yükleme klasörlerindeki betikleri ve tarayıcı araçların kullanıcı aracısı dizelerini işaretler. `304` yanıtında dosya içeriği yer almaz. Betik yoluna başarılı bir `PUT` isteği, WebDAV `MOVE` veya `COPY` işlemlerinden daha yüksek önceliklidir. Hedefi belirlemek için dosya işlemlerini inceleyin. Parola tahmini kuralı, aynı istemci beş dakika içinde aynı sitede en az 20 kez IIS oturumu açamadığında uyarı verir.
+Diğer kurallar hassas yollara yapılan istekleri, zorla gezinmeyi, yükleme klasörlerindeki betikleri ve tarama araçlarının kullanıcı aracısı dizelerini işaretler. `304` yanıtında dosya içeriği yer almaz. Betik yoluna başarılı bir `PUT` isteği, WebDAV `MOVE` veya `COPY` işlemlerinden daha yüksek önceliklidir. Hedefi belirlemek için dosya işlemlerini inceleyin. Parola tahmini kuralı, aynı istemci beş dakika içinde aynı sitede en az 20 kez IIS oturumu açamadığında uyarı verir.
 
 CVE-2026-105519 kuralı, yol ile sorgunun birleştiği noktada dizin geçişi örüntüsü aramak için `cs-uri-stem` ve `cs-uri-query` alanlarını birlikte inceler. Sunucu hata döndürse bile girişimi bildirir. Tek başına `200` yanıtı, yetkilendirme denetiminin aşıldığını kanıtlamaz.
 

@@ -88,7 +88,7 @@ die Testdateien von plaso ergeben die Werte, die die PCA-Parser von plaso erwart
 Das Crate usn von [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) ist ein gepflegter
 Fork von [Sootmark usn](https://github.com/Sootmark/usn). Bei sechs echten Journalen stimmten Junteis
 zeitbezogene Pfade übergeordneter Verzeichnisse überall dort mit einem unabhängigen Parser überein, wo dieser Parser einen Pfad auflöste. Juntei
-löste zudem 4.321 Datensätze auf, die im Vergleich ungelöst blieben. Sein Carver erzeugte keine falschen
+löste zudem 4.321 Datensätze auf, die beim Vergleich unaufgelöst blieben. Sein Carver erzeugte keine falschen
 Datensätze, als er mit 880 MB `$MFT`-Daten getestet wurde.
 
 ## Verzeichnisindizes ($I30) { #directory-indexes-i30 }
@@ -130,8 +130,8 @@ der von `dissect.esedb` bereitgestellten Werte überein.
 
 `parse-ese ual` liest UAL-Datenbanken mit demselben ESE-Leser. Über 16 echte Datenbanken hinweg (308 Zeilen, davon
 145 Client-Zeilen) stimmte jeder Wert mit einer unabhängigen Dekodierung der von `dissect.esedb` bereitgestellten
-Werte überein. In jeder Client-Zeile reichten die Tage mit Anzahlen vom UTC-Tag von `InsertDate` bis zum UTC-Tag von
-`LastAccess` und ergaben in der Summe `TotalAccesses`.
+Werte überein. In jeder Client-Zeile war der erste Tag mit einer Anzahl der UTC-Tag von `InsertDate`, der letzte der
+UTC-Tag von `LastAccess`, und die Anzahlen ergaben zusammen `TotalAccesses`.
 
 ## Webbrowser { #web-browsers }
 
@@ -307,7 +307,7 @@ nachgestellte Leerzeichen, das Juntei entfernt. Die Verbindungslisten von TeamVi
 ergaben die Werte von plaso, und sein Protokoll ergab die 1.013 Einträge von plaso; mit dem Offset seiner `Start:`-Zeilen
 umgerechnet, stimmt die Sitzung im Protokoll mit Beginn und Ende der eingehenden Verbindung überein. Die Tests gleichen
 außerdem die Verbindungsliste von AnyDesk für dieselben Anfragen mit seinen Traces ab. Echte Dateien von Atera oder
-ScreenConnect mit passender Lizenz wurden nicht gefunden: Ihre Tests verwenden Dateien, die aus den von Synacktiv,
+ScreenConnect, die veröffentlicht werden dürfen, wurden nicht gefunden: Ihre Tests verwenden Dateien, die aus den von Synacktiv,
 JPCERT/CC und Trend Micro veröffentlichten Zeilen (Atera) bzw. im Einstellungsformat von .NET (ScreenConnect)
 geschrieben wurden.
 
@@ -346,7 +346,7 @@ Museum enthält nur Aufgaben-XML).
 ## Aus der Registry abgeleitete Artefakte { #registry-derived-artifacts }
 
 [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser) wird mit
-[yarp](https://github.com/msuhanov/yarp) verglichen, und zwar bei zugeordneten Schlüsseln, Werten, dem Einspielen von Transaktionen bei „dirty“ Hives,
+[yarp](https://github.com/msuhanov/yarp) verglichen, und zwar bei belegten Schlüsseln, Werten, dem Einspielen von Transaktionen bei „dirty“ Hives,
 der Wiederherstellung freier Zellen, Zell-Slack, Daten jenseits der Hive-Bins sowie Datensätzen, die durch das Einspielen entfernt oder ersetzt wurden.
 Artefaktspezifische Vergleiche umfassen:
 

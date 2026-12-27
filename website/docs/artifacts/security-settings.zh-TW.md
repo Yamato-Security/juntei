@@ -1,6 +1,6 @@
 # 安全性設定 { #security-settings }
 
-Juntei 保留鑑識成品記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
+Juntei 會保留跡證記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
 
 ## 這些是什麼 { #what-they-are }
 
@@ -61,7 +61,7 @@ C:\Users\<user>\NTUSER.DAT
 
 - **儲存的設定並非實際生效的保護狀態。**會回報所收集的登錄值，以及損毀之值清單的診斷資料列。
   缺少的資料可能反映的是預設值、未收集的來源或其他管理
-  機制；它並不能證明保護已啟用或已停用。
+  機制；它並不能證明保護已啟用或已停用。請依 Windows 版本與管理脈絡評估所儲存的值。
 - **舊式的 Defender 旗標可能被忽略。**`DisableAntiSpyware` 與 `DisableAntivirus` 並不能
   證明 Defender 已停止。是否適用取決於平台版本、上線（onboarding）狀態與竄改
   防護。[Microsoft 說明了這些舊式設定](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/security-malware-windows-defender-disableantispyware)。
@@ -78,7 +78,7 @@ C:\Users\<user>\NTUSER.DAT
   - 請依 Windows 版本與原則脈絡解讀 `NtfsDisableLastAccessUpdate`。在 Windows 10 1803 及更新版本中，`0x80000001` 表示由使用者管理且停用上次存取時間更新的模式。單憑此值無法確定由誰設定，也無法證明是互動式操作造成的變更。
   - `RunAsPPL`、`LsaCfgFlags` 與 `UseLogonCredential` 的預設值隨 Windows 版本而改變，請依主機的
     版本解讀。
-- **Defender 排除項目：** 每個路徑、副檔名、處理程序或位址都是一筆記錄。排除項目可能降低保護，請檢視其範圍與來源，包括 `TemporaryPaths`。單憑機碼名稱無法判定排除項目無害，也無法證明是攻擊者活動。請留意使用者可寫入的資料夾、`.ps1`/`.exe` 副檔名與 LOLBin（`rundll32.exe`、`powershell.exe`）。
+- **Defender 排除項目：**每個路徑、副檔名、處理程序或位址都是一筆記錄。排除項目可能降低保護，請檢視其範圍與來源，包括 `TemporaryPaths`。單憑機碼名稱無法判定排除項目無害，也無法證明是攻擊者活動。請留意使用者可寫入的資料夾、`.ps1`/`.exe` 副檔名與 LOLBin（`rundll32.exe`、`powershell.exe`）。
 - **原則機碼**（`Policy` = True）會由群組原則、工具，以及知道
   原則優先於本機設定的攻擊者寫入。請與網域的 GPO 交叉比對。
 - **事件記錄通道：**只會回報 25 個與資安相關的通道，並標示 Windows
@@ -137,7 +137,7 @@ Defender 排除項目。
 
 ## 調查策略 { #investigation-strategy }
 
-1. 在每台主機上以 Juntei 執行，並將主機彼此比較：只有一台主機
+1. 剖析每台主機，並比較它們所儲存的設定：只有一台主機
    具有的設定會格外醒目。
 2. 將每個 Defender 排除項目與在主機上及 Defender 記錄中找到的工具互相核對
    （事件 5007 會記錄設定變更）。
@@ -157,5 +157,5 @@ Defender 排除項目。
 - [Microsoft：about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)
 - [MITRE ATT&CK T1562.001：Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/)
 - [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
-- [Microsoft: NTFS LastAccessTime behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
-- [Microsoft: Defender exclusion risks](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)
+- [Microsoft：NTFS LastAccessTime 的行為](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
+- [Microsoft：Defender 排除項目的風險](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)

@@ -72,8 +72,8 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
   | jq 'select(.Value | test("powershell|cmd|mshta"; "i"))'
 ```
 
-Le résumé indique le nombre d'entrées par liste et les dernières entrées datées (adresses saisies et entrée la plus récente de chaque
-liste), de la plus récente à la plus ancienne.
+Le résumé indique combien d'entrées compte chaque liste, puis les entrées aux dates les plus récentes (adresses saisies et entrée la
+plus récente de chaque liste), de la plus récente à la plus ancienne.
 
 ## Champs de sortie { #output-fields }
 

@@ -81,7 +81,7 @@ juntei parse-file recycle-bin -f '$IABC123.docx' -t jsonl | jq .
 JSON ve JSONL aynı alanlara sahiptir; sayılar ve boole değerleri kendi türleriyle, bir kayıtta bulunmayan değerler
 `null` olarak ve `Problems` bir liste olarak verilir.
 
-Kutu dizini listelenemiyorsa veya içerik adı belirsizse `RecycledFileFound` bilinmez olur (boş CSV hücresi veya JSON `null`); neden `Problems` alanındadır. Çıktı, sabit bağlantılar üzerinden de olsa geri dönüştürülen içeriği değiştiremez veya silinmiş bir klasörün içine yazılamaz. Hiçbir dizin dosyası okunamazsa mevcut sonuçlar korunur.
+Kutu dizini listelenemiyorsa veya içerik adı belirsizse `RecycledFileFound` bilinmez olur (boş CSV hücresi veya JSON `null`); neden `Problems` alanındadır. Çıktı, sabit bağlantılar üzerinden bile Geri Dönüşüm Kutusu'ndaki içeriğin yerine yazılamaz ve Geri Dönüşüm Kutusu'na taşınmış bir klasörün içine yazılamaz. Hiçbir indeks okunamazsa var olan sonuçlar korunur.
 
 ## Otomatik ayrıştırma { #automatic-parsing }
 

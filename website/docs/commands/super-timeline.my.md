@@ -70,6 +70,8 @@ Raw source ကို record ကိုယ်တိုင်မှ သို့မ
 
 Standalone input ကို ၎င်း၏ ဖိုင်အမည်ဖြင့် reference လုပ်ပါသည်။ ဖိုင်အမည်တူသော input များသည် တစ်ခုနှင့်တစ်ခု ကွဲပြားသော `./Inputs/<ID>/<filename>` reference များကို အသုံးပြုပါသည်။ သိရှိထားသော အထောက်အထား root များ၏ အပြင်ဘက်ရှိ absolute raw-source path များသည် `./Sources/<ID>/<filename>` identifier များကို အသုံးပြုပါသည်။ ဤ opaque reference များသည် analyst ၏ absolute ဖိုင်တွဲအမည်များကို export မလုပ်ဘဲ ရင်းမြစ်များကြား ကွဲပြားမှုကို ထိန်းထားပါသည်။ မူလ ရင်းမြစ်ကို သိရန် `ParsedFile` နှင့် `InputRecord` ကို အသုံးပြု၍ native record ကို ကြည့်ပါ။ Windows executable path များကဲ့သို့ အထောက်အထားထဲတွင် မှတ်တမ်းတင်ထားသော path များကိုမူ မပြောင်းလဲဘဲ ထားပါသည်။
 
+လက်ရှိ Juntei input များသည် `Comp`၊ `Filename`၊ `Args` နှင့် `Attr` ကဲ့သို့သော အတိုကောက် label များကို အသုံးပြုပါသည်။ MFT CSV သည် လက်ရှိ `File`၊ `SN`၊ `ParentEntryNum`၊ `ParentSN`၊ `Type`၊ `USN`၊ `LogfileSN` နှင့် `HasADS` header များကိုလည်း လက်ခံပြီး sequence number ဖြင့် ခွဲခြားထားသော entry မျိုးဆက်များနှင့် DOS/ADS ကွဲပြားချက်များကို မပျက်မစီး ထိန်းထားပါသည်။ ယခင် export label များကိုလည်း ဆက်လက် လက်ခံပြီး `SourceField` တွင် အမှန်တကယ် input ထဲရှိ စာလုံးပေါင်းအတိုင်း ထိန်းထားပါသည်။ Hayabusa input သည် ၎င်း၏ ကိုယ်ပိုင် `Computer` field ကို ထိန်းထားပါသည်။ Event timestamp မပါသော boot-sector နှင့် security-descriptor metadata သည် မူလ parse လုပ်ထားသော ရလဒ်များတွင် ကျန်ရှိပြီး timeline event များကို မဖန်တီးပါ။
+
 ## ဘုံ event field များ { #common-event-fields }
 
 | Field | အဓိပ္ပာယ် |
@@ -112,8 +114,6 @@ Timeline ကို သေးငယ်စေရန် `Details` သည် မူ�
 
 ## အချိန်များ၏ အဓိပ္ပာယ် { #what-the-times-mean }
 
-[အုပ်စုမူဝါဒ](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — အချိန်ဇယားတွင် စိတ်ကြိုက်ဆက်တင် ပြင်ချိန် (UTC)၊ ကီးကို နောက်ဆုံးရေးချိန်၊ လုပ်ငန်းစချိန်နှင့် ပြီးချိန်ကို ခွဲဖော်ပြသည်။ အချိန်ဇုန်ကွာခြားချက် မသေချာသော ပြန်လည်မွမ်းမံချိန်နှင့် အချိန်မပါသော စခရစ်စာရင်းများကို မထည့်ပါ။
-
 Timestamp သည် မှတ်တမ်းတင်ထားသော object တစ်ခုအကြောင်း အထောက်အထား ဖြစ်ပါသည်။ ၎င်းတစ်ခုတည်းဖြင့် ပရိုဂရမ် run ခဲ့ခြင်း (execution) သို့မဟုတ် တိုက်ခိုက်မှုကို သက်သေမပြနိုင်ပါ။ Adapter များသည် အောက်ပါ ကွဲပြားချက်များကို ရည်ရွယ်ချက်ရှိရှိ ထိန်းထားပါသည်:
 
 | Artifact များ | Timeline တွင် အဓိပ္ပာယ်ဖော်ပုံ |
@@ -128,6 +128,7 @@ Timestamp သည် မှတ်တမ်းတင်ထားသော object �
 | Outlook PST၊ OST၊ MSG နှင့် OFT | Message ကို submit လုပ်ခဲ့သည့်အချိန်/ရောက်ရှိခဲ့သည့်အချိန်၊ ဖိုင်တွဲ၊ item နှင့် ပူးတွဲဖိုင် ဖန်တီးချိန်/ပြင်ဆင်ချိန်၊ ပြက္ခဒိန် စတင်ချိန်/ပြီးဆုံးချိန်/reminder များ၊ task စတင်ချိန်/သတ်မှတ်ရက်/ပြီးစီးချိန်/reminder များနှင့် time type အဖြစ် တိကျစွာ သတ်မှတ်ထားသော property များ။ စီစဉ်ထားသော အချိန်များသည် အစည်းအဝေး ကျင်းပခဲ့ကြောင်း၊ reminder ပေါ်လာခဲ့ကြောင်း သို့မဟုတ် ပရိုဂရမ်တစ်ခု run ခဲ့ကြောင်း သက်သေမပြပါ။ သိမ်းဆည်းထားသော ရောက်ရှိချိန်သည် message ကို ဖတ်ခဲ့ကြောင်း သက်သေမပြပါ။ |
 | အသုံးပြုသူ ဝင်ရောက်ခွင့် မှတ်တမ်း (UAL) | ပထမ/နောက်ဆုံး access metadata၊ database ထဲသို့ ထည့်သွင်းချိန်/ဖန်တီးချိန်၊ ပထမ/နောက်ဆုံး တွေ့ရှိချိန် (first/last seen) နှင့် သိမ်းဆည်းထားသော operating system boot အချိန်။ Role၊ account၊ source address နှင့် နေ့စဉ် counter များကို context အဖြစ်သာ ထားပါသည်။ နေ့စဉ် ရက်စွဲ/အရေအတွက်များမှ သန်းခေါင်ယံ logon event အတုများကို မဖန်တီးပါ။ အချိန်မပါသော identity နှင့် DNS row များသည် မူလ parse လုပ်ထားသော ရလဒ်များတွင် ကျန်ရှိပါသည်။ |
 | Group Policy ခွဲခြမ်းစိတ်ဖြာခြင်း | GPO နှင့် WMI filter ဖန်တီးခြင်းနှင့် ပြောင်းလဲခြင်းနှင့် replication metadata မှ GPO၊ link နှင့် WMI filter attribute တစ်ခုစီ၏ နောက်ဆုံး ပြောင်းလဲမှု (၎င်း၏ version နှင့် domain controller နှင့်အတူ)။ Preference ပြင်ဆင်မှုများနှင့် Group Policy processing တို့သည် အုပ်စုမူဝါဒဖိုင်များနှင့် Registry ရှိ အုပ်စုမူဝါဒ အခြေအနေ၏ event များ ဖြစ်ပါသည်။ ပြောင်းလဲချိန်သည် ပြောင်းလဲမှုကို မည်သူ ပြုလုပ်ခဲ့သည်ကို မဖော်ပြပါ။ SYSVOL ဖိုင်အချိန်များကို `$MFT` ထံ ချန်ထားပါသည်။ |
+| [အုပ်စုမူဝါဒ](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | အချိန်ဇယားတွင် စိတ်ကြိုက်ဆက်တင် ပြင်ချိန် (UTC)၊ ကီးကို နောက်ဆုံးရေးချိန်၊ လုပ်ငန်းစချိန်နှင့် ပြီးချိန်ကို ခွဲဖော်ပြသည်။ အချိန်ဇုန်ကွာခြားချက် မသေချာသော ပြန်လည်မွမ်းမံချိန်နှင့် အချိန်မပါသော စခရစ်စာရင်းများကို မထည့်ပါ။ |
 | Amcache | Inventory key ၏ last-write အချိန်များ၊ parent volume key context၊ မှတ်တမ်းတင်ထားသော install ရက်စွဲများနှင့် PE link metadata။ Inventory ထဲတွင် ရှိနေခြင်း သို့မဟုတ် LinkDate တစ်ခုတည်းဖြင့် ပရိုဂရမ် run ခဲ့ကြောင်း သက်သေမပြနိုင်ပါ။ |
 | ShimCache | သိမ်းဆည်းထားသော ဖိုင်ပြင်ဆင်ချိန်၊ cache update metadata နှင့် cache key ၏ last-write အချိန်။ ၎င်းတို့အနက် မည်သည့်အချိန်မျှ execution timestamp (ပရိုဂရမ် run ခဲ့သည့်အချိန်) အဖြစ် အလိုအလျောက် မမှတ်ယူနိုင်ပါ။ |
 | SRUM | Provider timestamp/bucket၊ connection စတင်ချိန်၊ တိကျစွာ ဖော်ပြထားသော start/end interval field များနှင့် application identifier metadata။ Byte အရေအတွက်၊ ကြာချိန်နှင့် အခြား counter များသည် ရက်စွဲများ မဟုတ်ပါ။ |
@@ -211,16 +212,6 @@ Ctrl+C သည် လုပ်ငန်းကို စနစ်တကျ ရပ�
 
 ရှိပြီးသား output ကို အစားထိုးရေးရန် `-C` လိုအပ်ပါသည်။ Timeline သည် input များ၊ manifest များ၊ ကိုးကားထားသော local အထောက်အထားများ သို့မဟုတ် ၎င်းတို့၏ ကာကွယ်ထားသော အထောက်အထား ဖိုင်တွဲများကို ထပ်ရေး၍ မရပါ။ Input error သို့မဟုတ် sort မအောင်မြင်မှု ဖြစ်ပါက ရှိပြီးသား timeline ကို မထိဘဲ ထားပါသည်။ ပြီးစီးသော timeline ကို ၎င်း၏ destination ဘေးတွင် stage လုပ်ပြီးမှ destination ကို atomic အစားထိုးပါသည်။ ယခင် ပြည့်စုံသော export ကို ထိန်းထားရန် အရေးကြီးပါက run တိုင်းအတွက် output ဖိုင်အမည်အသစ်ကို အသုံးပြုပါ။
 
-## နောက်ထပ် အသေးစိတ်များ { #further-details }
-
-- [Timesketch CSV/JSONL import](https://timesketch.org/guides/user/import-from-json-csv/)
-- [Plaso timestamp ချဲ့ထွင်ခြင်းနှင့် legacy CSV](https://plaso.readthedocs.io/en/latest/sources/user/Output-format-l2tcsv.html)
-- [Plaso output နှင့် formatting](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
-- [အထောက်အထားနှင့် အဓိပ္ပာယ်ဖော်ခြင်း](../overview/evidence-model.md)
-- [ထုတ်ယူမှု ပုံစံများ](../getting-started/output-formats.md)
-
-လက်ရှိ Juntei input များသည် `Comp`၊ `Filename`၊ `Args` နှင့် `Attr` ကဲ့သို့သော အတိုကောက် label များကို အသုံးပြုပါသည်။ MFT CSV သည် လက်ရှိ `File`၊ `SN`၊ `ParentEntryNum`၊ `ParentSN`၊ `Type`၊ `USN`၊ `LogfileSN` နှင့် `HasADS` header များကိုလည်း လက်ခံပြီး sequence number ဖြင့် ခွဲခြားထားသော entry မျိုးဆက်များနှင့် DOS/ADS ကွဲပြားချက်များကို မပျက်မစီး ထိန်းထားပါသည်။ ယခင် export label များကိုလည်း ဆက်လက် လက်ခံပြီး `SourceField` တွင် အမှန်တကယ် input ထဲရှိ စာလုံးပေါင်းအတိုင်း ထိန်းထားပါသည်။ Hayabusa input သည် ၎င်း၏ ကိုယ်ပိုင် `Computer` field ကို ထိန်းထားပါသည်။ Event timestamp မပါသော boot-sector နှင့် security-descriptor metadata သည် မူလ parse လုပ်ထားသော ရလဒ်များတွင် ကျန်ရှိပြီး timeline event များကို မဖန်တီးပါ။
-
 ## ပိုမိုသစ်သော multi-table parser များ { #newer-multi-table-parsers }
 
 Native JSON/JSONL တွင် table အမည်တစ်ခုစီ ပါဝင်ပါသည်။ Standalone CSV အတွက် ဘရောက်ဇာ၊ WebCache နှင့် Outlook adapter များသည် column schema မှ ၎င်း၏ table ကို ခွဲခြားသိရှိသောကြောင့် CSV ကို အမည်ပြောင်းခြင်း သို့မဟုတ် အလိုအလျောက် parsing ၏ source suffix များကို အသုံးပြုခြင်းက timestamp အဓိပ္ပာယ်ဖော်ပုံကို မပြောင်းလဲစေပါ။ UAL သည် ၎င်း၏ တိကျစွာ သိရှိထားသော timestamp field များကို ထိန်းထားပါသည်။ Access counter များနှင့် မသက်ဆိုင်သော ရက်စွဲနှင့်တူသည့် စာသားများကို ရက်စွဲများအဖြစ် ခန့်မှန်းယူဆခြင်း မပြုပါ။
@@ -228,3 +219,11 @@ Native JSON/JSONL တွင် table အမည်တစ်ခုစီ ပါဝ
 Outlook property row များကို ၎င်းတို့၏ ကြေညာထားသော type သည် time သို့မဟုတ် multiple-time type ဖြစ်မှသာ project လုပ်ပါသည်။ ရက်စွဲပါဝင်သော string သည် string အဖြစ်သာ ကျန်ရှိပါသည်။ Embedded message များသည် ၎င်းတို့၏ item ID များနှင့် parent reference များကို ထိန်းထားပြီး ပူးတွဲဖိုင်ကို extract လုပ်ခဲ့သည့်အချိန်များကို သိမ်းဆည်းထားသော ပူးတွဲဖိုင် timestamp များအစား အစားထိုး အသုံးမပြုပါ။ အချိန်မပါသော file၊ recipient၊ contact သို့မဟုတ် property row များသည် native output တွင် ကျန်ရှိနေပြီး terminal အနှစ်ချုပ်က ၎င်းတို့ကို အချိန်မပါသော မှတ်တမ်းများအဖြစ် ရေတွက်ပါသည်။
 
 ဤ parser များအတွက်လည်း တူညီသော CSV နှင့် JSONL output schema များကို အသုံးပြုပါသည်။ Artifact အသစ်တစ်ခု ထပ်ထည့်ခြင်းက CSV column ရာနှင့်ချီ မတိုးစေပါ။ Artifact အလိုက် context ကို `Details` တွင်သာ ထားပါသည်။
+
+## နောက်ထပ် အသေးစိတ်များ { #further-details }
+
+- [Timesketch CSV/JSONL import](https://timesketch.org/guides/user/import-from-json-csv/)
+- [Plaso timestamp ချဲ့ထွင်ခြင်းနှင့် legacy CSV](https://plaso.readthedocs.io/en/latest/sources/user/Output-format-l2tcsv.html)
+- [Plaso output နှင့် formatting](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
+- [အထောက်အထားနှင့် အဓိပ္ပာယ်ဖော်ခြင်း](../overview/evidence-model.md)
+- [ထုတ်ယူမှု ပုံစံများ](../getting-started/output-formats.md)

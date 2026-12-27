@@ -87,8 +87,8 @@ campo a campo, e os arquivos de teste do plaso dão os valores que os analisador
 ## Diário USN { #usn-journal }
 
 O crate usn do [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) é um fork mantido
-do [Sootmark usn](https://github.com/Sootmark/usn). Em seis diários reais, os caminhos do pai do Juntei,
-que levam em conta o tempo, coincidiram com os de um analisador independente sempre que esse analisador resolveu um caminho. O Juntei
+do [Sootmark usn](https://github.com/Sootmark/usn). Em seis diários reais, os caminhos das pastas pai que o Juntei
+reconstrói levando em conta o tempo coincidiram com os de um analisador independente sempre que esse analisador resolveu um caminho. O Juntei
 também resolveu 4.321 registros que a comparação deixou sem resolução. Seu carver não produziu nenhum registro
 falso nos testes com 880 MB de dados do `$MFT`.
 
@@ -305,7 +305,7 @@ conexões do TeamViewer 15.50.5, dos arquivos de teste do plaso, produziram os v
 produziu as 1.013 entradas do plaso; convertida com o deslocamento das linhas `Start:` do log, a sessão do
 log coincide com o início e o fim da conexão de entrada. Os testes também comparam a lista de conexões do
 AnyDesk com os logs de rastreamento das mesmas solicitações. Não foram encontrados arquivos reais do
-Atera nem do ScreenConnect com licença de uso: os testes deles usam arquivos escritos a partir das linhas
+Atera nem do ScreenConnect que possam ser publicados: os testes deles usam arquivos escritos a partir das linhas
 publicadas pela Synacktiv, pelo JPCERT/CC e pela Trend Micro (Atera) e a partir do formato de
 configurações do .NET (ScreenConnect).
 

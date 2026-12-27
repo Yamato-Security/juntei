@@ -153,7 +153,7 @@ Juntei는 이벤트마다 레코드를 하나씩 파일과 줄 순서대로 기�
 | `Time` | 이벤트의 시간입니다. 도구가 UTC나 오프셋을 기록하면 UTC(RFC 3339, `Z`로 끝남), 둘 다 기록하지 않으면 오프셋 없는 로컬 시간이며, 완전한 날짜가 없거나(Splashtop의 `SPLog.txt`), 시간이 전혀 없거나(ScreenConnect의 `user.config`), 일과 월을 구별할 수 없으면(Atera) 비어 있습니다. 정밀도는 기록된 그대로입니다. |
 | `EndTime` | TeamViewer 연결 목록에 있는 연결 종료 시간(UTC)입니다. |
 | `TimeWritten` | 로그에 기록된 그대로의 날짜와 시간입니다. |
-| `TimeZone` | `Time`을 만든 방식입니다: `UTC`, `+09:00` 같은 기록된 오프셋, `Local` 또는 `Local (no year)`. 오프셋이 잘못된 경우 `Time`은 비워 둡니다. `Problems`를 확인하세요. |
+| `TimeZone` | `Time`을 만든 방식입니다: `UTC`, `+09:00` 같은 기록된 오프셋, `Local` 또는 `Local (no year)`. 오프셋이 잘못된 경우 `Time`은 비워 둡니다. `Problems`를 확인하십시오. |
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera` 또는 `ScreenConnect`입니다. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, 또는 `--all-lines` 사용 시 `Line`입니다. |
 | `Direction` | 로그에 나와 있는 경우, 로그를 기록한 쪽에서 본 `Incoming` 또는 `Outgoing`입니다. |
@@ -213,7 +213,7 @@ JSON과 JSONL에는 같은 필드가 있습니다. `Line`은 숫자, `Problems`�
   있는 세션을 UTC로 나타내면 수신 연결의 시작 및 종료와 일치합니다.
 - DFIRArtifactMuseum에 있는, Synacktiv 실습 환경의 AnyDesk 7.0 및 Splashtop 3.52 로그 발췌본.
 - 테스트를 위해 RustDesk 형식으로 작성한 RustDesk 로그.
-- Synacktiv(프랑스어 환경의 컴퓨터)와 JPCERT/CC 및 트렌드마이크로(일본어 환경의 컴퓨터)가 공개한 줄로 테스트를 위해 작성한
+- Synacktiv(프랑스어 환경의 컴퓨터)와 JPCERT/CC 및 Trend Micro(일본어 환경의 컴퓨터)가 공개한 줄로 테스트를 위해 작성한
   Atera 명령 로그: 각각 일 우선 형식과 연도 우선 형식으로 읽습니다.
 - 테스트를 위해 작성한 ScreenConnect `user.config`: 비교할 공개 파일은 찾지 못했습니다.
 - 빈 파일, 다른 내용의 파일, 유효한 UTF-8이나 UTF-16이 아닌 텍스트, 존재하지 않는 날짜.
@@ -231,4 +231,4 @@ JSON과 JSONL에는 같은 필드가 있습니다. `Line`은 숫자, `Problems`�
 - [DLEAPP AnyDesk 아티팩트](https://github.com/abrignoni/DLEAPP/blob/main/scripts/artifacts/anyDesk.py)
 - [plaso TeamViewer 파서](https://github.com/log2timeline/plaso/blob/main/plaso/parsers/text_plugins/teamviewer.py)
 - [RustDesk](https://github.com/rustdesk/rustdesk)
-- [JPCERT/CC 및 트렌드마이크로: Analysis on legit tools abused in human operated ransomware (JSAC 2023)](https://jsac.jpcert.or.jp/archive/2023/pdf/JSAC2023_1_1_yamashige-nakatani-tanaka_en.pdf)
+- [JPCERT/CC 및 Trend Micro: Analysis on legit tools abused in human operated ransomware (JSAC 2023)](https://jsac.jpcert.or.jp/archive/2023/pdf/JSAC2023_1_1_yamashige-nakatani-tanaka_en.pdf)

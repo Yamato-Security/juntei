@@ -50,7 +50,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv --clobber
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## 대소문자와 경로 { #case-and-paths }
+## 경로를 따옴표로 묶기 { #case-and-paths }
 
 공백, `$`, 셸 메타 문자 또는 백슬래시가 포함된 Windows 경로는 사용하는 셸에 맞게 따옴표로 묶으십시오.
 Bash 계열 셸에서는 작은따옴표를 사용하면 `$MFT`와 `$J`가 변수로 해석되지 않습니다.

@@ -1,6 +1,6 @@
 # LNK 捷徑 { #lnk-shortcuts }
 
-Juntei 保留鑑識成品記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
+Juntei 會保留跡證記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
 
 ## 什麼是 LNK 檔案 { #what-lnk-files-are }
 
@@ -102,4 +102,4 @@ LNK 標頭中的目標 FILETIME 與追蹤器時間仍是可轉換的絕對時間
 - [Sootmark shell](https://github.com/Sootmark/shell)
 - [LnkParse3](https://github.com/Matmaus/LnkParse3)
 
-`TargetItemTypes`: CSV (`|`): `RootFolder|FileEntry|CdBurn`; JSON/JSONL: `["RootFolder", "FileEntry", "CdBurn"]`.
+`TargetItemTypes`：CSV（`|`）：`RootFolder|FileEntry|CdBurn`；JSON/JSONL：`["RootFolder", "FileEntry", "CdBurn"]`。

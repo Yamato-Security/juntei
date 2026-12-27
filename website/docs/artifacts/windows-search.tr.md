@@ -158,7 +158,7 @@ dizini olmayan bir dosya raporlanır ve atlanır. Diğer veritabanları yine de 
 | `Store` | `System_Search_Store`: `file`, `mapi` (Outlook), `iehistory`, `csc` (çevrimdışı dosyalar) veya `winrt` (Windows uygulamaları). |
 | `IsFolder`, `IsDeleted` | Saklandığı hâliyle `System_IsFolder` ve `System_IsDeleted`. |
 | `DeletedCount` | Toplayıcı satırının silme sayacı. |
-| `Size` | Bayt cinsinden `System_Size`. Bir yer tutucu barındıran klasörler için boştur. |
+| `Size` | Bayt cinsinden `System_Size`. Klasörler için boştur; klasörlerde yalnızca bir yer tutucu bulunur. |
 | `FileAttributes` | Sayı olarak `System_FileAttributes` (16 dizin, 32 arşiv, 2 gizli, …). |
 | `FileOwner` | Dizin oluşturucunun okuduğu hâliyle `System_FileOwner` (`DOMAIN\user`). |
 | `DateCreated`, `DateModified`, `DateAccessed` | Dizin oluşturucunun kopyaladığı hâliyle dosyanın zamanları (UTC). |

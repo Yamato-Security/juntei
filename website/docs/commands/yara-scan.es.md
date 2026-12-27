@@ -1,6 +1,6 @@
 # Análisis YARA { #yara-scan }
 
-Analiza archivos recopilados con un motor Rust portátil. Compatible con Windows, macOS y Linux. Los archivos se leen como datos y nunca se ejecutan. Este comando es independiente del análisis automático de artefactos.
+Este comando analiza los archivos recopilados con el motor portátil escrito en Rust. Es compatible con Windows, macOS y Linux. Los archivos se leen como datos y nunca se ejecutan. Este comando es independiente del análisis automático de artefactos.
 
 ## Elegir reglas { #choose-rules }
 
@@ -13,11 +13,11 @@ juntei yara-scan -d evidence/ --ruleset full -o yara-full/ -t jsonl
 juntei yara-scan -d evidence/ --rules local-rules/ -o yara-offline/
 ```
 
-`--rules <FILE_OR_DIRECTORY>`: Usa un archivo o directorio local de reglas UTF-8, sin descargar nada. Los directorios se recorren recursivamente. Las inclusiones permanecen en el directorio seleccionado y se expanden una vez, en orden de dependencia. Las reglas inválidas o no compatibles detienen la compilación en lugar de descartarse silenciosamente.
+`--rules <FILE_OR_DIRECTORY>`: Un archivo o directorio local de reglas UTF-8; no se descarga nada. Los directorios se recorren recursivamente. Las inclusiones permanecen en el directorio seleccionado y se expanden una vez, en orden de dependencia. Las reglas inválidas o no compatibles detienen la compilación en lugar de descartarse silenciosamente.
 
 ## Límites y alcance { #limits-and-scope }
 
-Se admiten todos los archivos normales, incluidos los recuperados de cuarentena. Se omiten enlaces simbólicos y archivos especiales. No se descomprimen archivos ni imágenes de disco ni se analiza memoria en vivo. Usa archivos extraídos estables y un directorio de salida nuevo fuera de las pruebas.
+Se admiten todos los archivos normales, incluidos los recuperados de cuarentena. Se omiten enlaces simbólicos y archivos especiales. No se descomprimen archivos ni imágenes de disco ni se analiza memoria en vivo. Use archivos extraídos estables y un directorio de salida nuevo fuera de las evidencias.
 
 - `-T, --threads <N>`: Análisis paralelos; por defecto, número de CPU limitado a 8.
 - `--timeout <SECONDS>`: Tiempo máximo de evaluación por archivo en segundos; predeterminado: 60.
@@ -26,13 +26,13 @@ Se admiten todos los archivos normales, incluidos los recuperados de cuarentena.
 
 ## Resultados { #results }
 
-- `YaraDetections.csv` / `YaraDetections.jsonl`: Coincidencias de regla y archivo, con rutas relativas, nombres de los equipos de origen, hashes, metadatos y posiciones limitadas. No se exportan los bytes coincidentes.
+- `YaraDetections.csv` / `YaraDetections.jsonl`: Coincidencias de regla y archivo, con rutas relativas, nombres de los equipos de origen, hashes, metadatos y un número limitado de desplazamientos de las coincidencias. No se exportan los bytes coincidentes.
 - `YaraFiles.csv` / `YaraFiles.jsonl`: Cobertura por archivo, incluidas omisiones, errores de lectura, tiempos agotados y resultados parciales.
 - `Summary.json`: Estado final, opciones, cantidades, versión del motor y hashes de las fuentes.
 - `Rules.yar`: Reglas descargadas exactas o una instantánea de las reglas locales con inclusiones resueltas.
 - `CompilationWarnings.txt` / `CompilationError.txt`: Advertencias de compilación o error si falla la compilación.
 
-Códigos de salida: 0 indica finalización, 3 cobertura incompleta, 2 fallo de configuración/salida y 130 cancelación. Una coincidencia es una pista, no prueba de compromiso; ninguna coincidencia no garantiza seguridad. Revisa el título de la regla y el contexto del artefacto. Descifra la cuarentena antes de identificar su contenido.
+Códigos de salida: 0 indica finalización, 3 cobertura incompleta, 2 fallo de configuración/salida y 130 cancelación. Una coincidencia es una pista para la búsqueda, no una prueba de que el sistema esté comprometido; que no haya coincidencias no demuestra que el sistema sea seguro. Revise los títulos de las reglas y el contexto del artefacto. La cuarentena debe decodificarse antes de poder identificar su contenido.
 
 ## Coincidencias MFT y recuperación { #mft-recovery }
 
@@ -40,7 +40,7 @@ Las MFT se procesan una a una, sin límite de tamaño predeterminado, en dos pas
 
 `--max-file-mib <MIB>` → `--max-mft-mib <MIB>` · `--max-mft-recoveries <N>`
 
-La recuperación se limita por defecto a 1000 flujos por ejecución. Se indican los límites, registros dañados y tiempos agotados. Los nombres guardados llevan una extensión de cuarentena; no se recrean los directorios de las pruebas.
+La recuperación se limita por defecto a 1000 flujos por ejecución. Se indican los límites, registros dañados y tiempos agotados. Los nombres guardados llevan una extensión de cuarentena; no se recrean los directorios de las evidencias.
 
 `YaraMFTResults.csv` / `YaraMFTResults.jsonl` · `RecoveredMFT/` · `.quarantined`
 

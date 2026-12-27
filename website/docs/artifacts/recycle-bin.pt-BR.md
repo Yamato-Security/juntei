@@ -40,7 +40,7 @@ evidência por si só e pode ser malware: trate-o como tal.
   Juntei lê o horário e o caminho deles e deixa `FileSize` vazio e relata um problema.
 - `RecycledFileFound` descreve a coleta, não o endpoint: `false` pode significar que o coletor não coletou os arquivos
   `$R`, ou que o item não está mais na Lixeira.
-- Lixeiras em volumes não pertencentes ao sistema usam apenas perfis do mesmo computador coletado, identificado por metadados ou pela estrutura conhecida de pastas de unidades/volumes. Se a atribuição for ambígua, o usuário permanece desconhecido; perfis de outro host não são usados.
+- Lixeiras em volumes não pertencentes ao sistema usam apenas perfis do mesmo computador coletado, identificado pelos metadados da coleta ou por pastas de unidades/volumes reconhecidas. Se a atribuição for ambígua, o usuário permanece desconhecido; perfis de outro host não são usados.
 
 ## Analisar com o Juntei { #parse-with-juntei }
 

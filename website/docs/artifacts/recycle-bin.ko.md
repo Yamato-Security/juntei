@@ -80,7 +80,7 @@ juntei parse-file recycle-bin -f '$IABC123.docx' -t jsonl | jq .
 JSON과 JSONL에는 같은 필드가 있으며, 숫자와 부울 값은 타입이 지정되고, 레코드에 없는 값은 `null`,
 `Problems`는 목록입니다.
 
-휴지통 디렉터리를 나열할 수 없거나 콘텐츠 이름이 모호하면 `RecycledFileFound`는 알 수 없음(CSV 빈 셀 또는 JSON `null`)이며 원인은 `Problems`에 기록됩니다. 하드 링크를 통한 경우를 포함해 휴지통 콘텐츠를 덮어쓰거나 삭제된 폴더 안에 출력할 수 없습니다. 어떤 인덱스도 읽지 못하면 기존 결과를 보존합니다.
+휴지통 디렉터리를 나열할 수 없거나 콘텐츠 이름이 모호하면 `RecycledFileFound`는 알 수 없음(CSV 빈 셀 또는 JSON `null`)이며 원인은 `Problems`에 기록됩니다. 출력은 하드 링크를 통한 경우를 포함해 휴지통 콘텐츠를 교체할 수 없으며, 휴지통으로 옮겨진 폴더 안에 기록될 수도 없습니다. 어떤 인덱스도 읽지 못하면 기존 결과를 보존합니다.
 
 ## 자동 분석 { #automatic-parsing }
 

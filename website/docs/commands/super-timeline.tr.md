@@ -70,6 +70,8 @@ Ham kaynak, kaydın kendisinden veya belirsizlik taşımayan bir manifest komutu
 
 Bağımsız bir girdi, dosya adıyla gösterilir. Aynı dosya adına sahip girdiler birbirinden ayrı `./Inputs/<ID>/<filename>` referansları alır. Bilinen kanıt köklerinin dışındaki mutlak ham kaynak yolları `./Sources/<ID>/<filename>` tanımlayıcılarını kullanır. Bu opak referanslar, analistin mutlak dizin adlarını dışa aktarmadan kaynakları birbirinden ayırt etmeyi sağlar; özgün kaynak için `ParsedFile` ve `InputRecord` ile yerel kayda bakın. Windows yürütülebilir dosya yolları gibi kanıtta kayıtlı yollar değişmeden kalır.
 
+Güncel Juntei girdileri `Comp`, `Filename`, `Args` ve `Attr` gibi kısaltılmış etiketler kullanır. MFT CSV ayrıca güncel `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN` ve `HasADS` başlıklarını da kabul eder; sıra numarasıyla ayrılan giriş kuşaklarını ve DOS/ADS ayrımlarını olduğu gibi korur. Eski dışa aktarım etiketleri de kabul edilmeye devam eder ve `SourceField` gerçek girdideki yazımı korur. Hayabusa girdisi kendi `Computer` alanını korur. Olay zaman damgası içermeyen önyükleme sektörü ve güvenlik tanımlayıcısı metaverileri özgün ayrıştırılmış sonuçlarda kalır; zaman çizelgesi olayı oluşturmaz.
+
 ## Ortak olay alanları { #common-event-fields }
 
 | Alan | Anlam |
@@ -112,8 +114,6 @@ Bu MFT varsayılanları, bu sütunları her zaman içeren Juntei MFT CSV çıkt�
 
 ## Zamanların anlamı { #what-the-times-mean }
 
-[Grup İlkesi](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) — Zaman çizelgesi tercihin düzenlendiği UTC saatini, anahtara son yazma zamanını ve işlemenin başlangıç ve bitişini ayırır. Saat farkı bilinmeyen yenileme metni ve zaman damgasız betik kayıtları çizelgeye alınmaz.
-
 Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme veya saldırı kanıtı değildir. Adaptörler şu ayrımları korur:
 
 | Artefaktlar | Zaman çizelgesindeki yorum |
@@ -128,6 +128,7 @@ Zaman damgası kayıtlı nesneye ilişkin kanıttır; tek başına yürütme vey
 | Outlook PST, OST, MSG ve OFT | İleti gönderimi/teslimi, klasör/öğe/ek oluşturma-değiştirme, takvim ve görev zamanları, hatırlatmalar ve açıkça zaman türündeki özellikler. Planlanan saat toplantı, hatırlatma veya yürütme kanıtı değildir; teslim, okuma kanıtı değildir. |
 | Kullanıcı Erişim Günlüğü (UAL) | İlk/son erişim metaverileri, veritabanına ekleme/oluşturma, ilk/son görülme ve kayıtlı işletim sistemi önyükleme zamanı. Rol, hesap, kaynak adresi ve günlük sayaçlar bağlam olarak kalır. Günlük tarihler ve sayılar uydurma gece yarısı oturum açma olaylarına dönüştürülmez; zamansız kimlik ve DNS satırları özgün ayrıştırılmış sonuçlarda kalır. |
 | Grup İlkesi analizi | GPO ve WMI filtresi oluşturma ve değiştirme ile çoğaltma meta verilerinden her GPO, bağlantı ve WMI filtresi özniteliğinin son değişikliği (sürümü ve etki alanı denetleyicisiyle). Tercih düzenlemeleri ve Grup İlkesi işlemesi, Grup İlkesi dosyalarının ve kayıt defteri durumunun olaylarıdır. Bir değişiklik zamanı, değişikliği kimin yaptığını söylemez; SYSVOL dosya zamanları `$MFT` kayıtlarına bırakılır. |
+| [Grup İlkesi](../artifacts/group-policy.md#timeline) (`group-policy`, `registry-group-policy`) | Zaman çizelgesi tercihin düzenlendiği UTC saatini, anahtara son yazma zamanını ve işlemenin başlangıç ve bitişini ayırır. Saat farkı bilinmeyen yenileme metni ve zaman damgasız betik kayıtları çizelgeye alınmaz. |
 | Amcache | Envanter anahtarı yazımı, üst birim bağlamı, kurulum ve PE bağlama metaverileri. Envanter veya LinkDate tek başına yürütme kanıtı değildir. |
 | ShimCache | Dosya değişikliği, önbellek güncellemesi ve anahtar son yazımı otomatik olarak yürütme zamanı değildir. |
 | SRUM | Sağlayıcı zamanı/aralığı, bağlantı başlangıcı, açık başlangıç/bitiş ve uygulama kimlikleri. Bayt, süre ve sayaçlar tarih değildir. |
@@ -211,16 +212,6 @@ Ctrl+C işlemi denetimli biçimde iptal eder: özel sıralama/hazırlama dizinle
 
 Var olan bir çıktının üzerine yazmak için `-C` gerekir. Zaman çizelgesi girdilerin, manifestlerin, başvurulan yerel kanıtların veya bunların korunan kanıt dizinlerinin üzerine yazamaz. Girdi hataları veya sıralama hataları mevcut zaman çizelgesini değiştirmez. Tamamlanan zaman çizelgesi hedefin yanında hazırlanır ve hedefin yerine atomik olarak geçer. Önceki tam bir dışa aktarımı korumak önemliyse her çalıştırmada yeni bir çıktı dosya adı kullanın.
 
-## Ayrıntılar { #further-details }
-
-- [Timesketch CSV/JSONL aktarımı](https://timesketch.org/guides/user/import-from-json-csv/)
-- [Plaso zaman genişletme ve eski CSV](https://plaso.readthedocs.io/en/latest/sources/user/Output-format-l2tcsv.html)
-- [Plaso çıktı ve biçimlendirme](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
-- [Kanıt ve yorumlama](../overview/evidence-model.md)
-- [Çıktı biçimleri](../getting-started/output-formats.md)
-
-Güncel Juntei girdileri `Comp`, `Filename`, `Args` ve `Attr` gibi kısaltılmış etiketler kullanır. MFT CSV ayrıca güncel `File`, `SN`, `ParentEntryNum`, `ParentSN`, `Type`, `USN`, `LogfileSN` ve `HasADS` başlıklarını da kabul eder; sıra numarasıyla ayrılan giriş kuşaklarını ve DOS/ADS ayrımlarını olduğu gibi korur. Eski dışa aktarım etiketleri de kabul edilmeye devam eder ve `SourceField` gerçek girdideki yazımı korur. Hayabusa girdisi kendi `Computer` alanını korur. Olay zaman damgası içermeyen önyükleme sektörü ve güvenlik tanımlayıcısı metaverileri özgün ayrıştırılmış sonuçlarda kalır; zaman çizelgesi olayı oluşturmaz.
-
 ## Yeni çok tablolu ayrıştırıcılar { #newer-multi-table-parsers }
 
 Yerel JSON/JSONL her tablonun adını taşır. Bağımsız bir CSV için tarayıcı, WebCache ve Outlook adaptörleri tabloyu sütun şemasından tanır; bu nedenle CSV dosyasını yeniden adlandırmak veya otomatik ayrıştırmanın kaynak eklerini kullanmak zaman damgalarının yorumunu değiştirmez. UAL yalnızca açıkça bilinen zaman alanlarını kullanır; erişim sayaçları ve tarihe benzeyen ilgisiz metinler tarih olarak tahmin edilmez.
@@ -228,3 +219,11 @@ Yerel JSON/JSONL her tablonun adını taşır. Bağımsız bir CSV için tarayı
 Outlook özellik satırları yalnızca bildirilen türleri zaman veya çoklu zaman türüyse yansıtılır. Tarih içeren bir metin, metin olarak kalır. Gömülü iletiler kimlik/üst referanslarını korur; çıkarma zamanı ekin kayıtlı zamanı yerine geçmez. Zamansız dosya, alıcı, kişi veya özellik satırları yerel veride kalır ve terminal özeti bunları zamansız kayıt olarak sayar.
 
 Aynı CSV/JSONL şemaları geçerlidir; yeni artefakt yüzlerce CSV sütunu eklemez. Artefakta özgü bağlam `Details` içinde kalır.
+
+## Ayrıntılar { #further-details }
+
+- [Timesketch CSV/JSONL aktarımı](https://timesketch.org/guides/user/import-from-json-csv/)
+- [Plaso zaman genişletme ve eski CSV](https://plaso.readthedocs.io/en/latest/sources/user/Output-format-l2tcsv.html)
+- [Plaso çıktı ve biçimlendirme](https://plaso.readthedocs.io/en/latest/sources/user/Output-and-formatting.html)
+- [Kanıt ve yorumlama](../overview/evidence-model.md)
+- [Çıktı biçimleri](../getting-started/output-formats.md)

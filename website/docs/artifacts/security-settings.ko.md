@@ -57,7 +57,7 @@ C:\Users\<user>\NTUSER.DAT
 
 - **저장된 구성은 실제로 적용되는 보호 상태가 아닙니다.** 수집된 레지스트리 값과 손상된 값 목록에 대한 진단
   행이 보고됩니다. 데이터가 없다는 것은 기본값, 수집되지 않은 출처, 또는 다른 관리 메커니즘을 반영할 수
-  있으며, 보호 기능이 활성화되었거나 비활성화되었다는 증명이 아닙니다.
+  있으며, 보호 기능이 활성화되었거나 비활성화되었다는 증명이 아닙니다. 저장된 값은 Windows 버전과 관리 방식의 맥락에서 평가하십시오.
 - **레거시 Defender 플래그는 무시될 수 있습니다.** `DisableAntiSpyware`와 `DisableAntivirus`는 Defender가
   중지되었음을 증명하지 않습니다. 적용 여부는 플랫폼 버전, 온보딩 및 변조 방지(tamper protection)에 따라
   달라집니다. [Microsoft의 레거시 설정 설명](https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/security-malware-windows-defender-disableantispyware)을 참조하십시오.
@@ -132,7 +132,7 @@ juntei parse-registry security-settings -d evidence/ -t jsonl \
 
 ## 조사 전략 { #investigation-strategy }
 
-1. 모든 호스트에서 Juntei로 실행하고 호스트끼리 비교하십시오. 한 호스트에만 있는 설정이
+1. 모든 호스트를 파싱하고 저장된 설정을 호스트끼리 비교하십시오. 한 호스트에만 있는 설정이
    두드러집니다.
 2. 각 Defender 제외 항목을 호스트에서 발견된 도구 및 Defender 로그(이벤트 5007은 구성 변경을 기록함)와
    대조하십시오.
@@ -152,5 +152,5 @@ juntei parse-registry security-settings -d evidence/ -t jsonl \
 - [Microsoft: about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)
 - [MITRE ATT&CK T1562.001: Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/)
 - [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
-- [Microsoft: NTFS LastAccessTime behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
-- [Microsoft: Defender exclusion risks](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)
+- [Microsoft: NTFS LastAccessTime 동작](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
+- [Microsoft: Defender 제외 항목의 위험](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)

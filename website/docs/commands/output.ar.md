@@ -50,7 +50,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv --clobber
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## حالة الأحرف والمسارات { #case-and-paths }
+## وضع المسارات بين علامات اقتباس { #case-and-paths }
 
 ضع مسارات Windows التي تحتوي على مسافات، أو `$`، أو أحرف الصدفة الخاصة (shell metacharacters)، أو
 الشرطات المائلة العكسية بين علامات اقتباس حسب ما تتطلبه الصدفة لديك. وفي الصدفات المشابهة لـ Bash،

@@ -199,7 +199,7 @@ propriedades não contém horário de modificação. Um item sem nenhum desses h
    caso. O índice nomeia arquivos que desde então foram excluídos.
 2. Leia `GatherTime` como o último horário em que o arquivo existia com os metadados registrados, e
    `DateModified` como seu horário de modificação naquele momento.
-3. Use `FileOwner` e `User` para associar um arquivo a uma conta, e depois confirme com a `$MFT`, o Diário USN e
+3. Use `FileOwner` e `User` para associar um arquivo a uma conta, e depois confirme com o `$MFT`, o Diário USN e
    `$Secure:$SDS`.
 4. Para e-mail (`Store` `mapi`) e histórico do Internet Explorer (`iehistory`), pivote para os arquivos do Outlook
    e para o WebCache a fim de obter os registros completos.

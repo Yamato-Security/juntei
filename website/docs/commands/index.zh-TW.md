@@ -40,11 +40,11 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-file defender-history` | `DetectionHistory\<nn>\<GUID>` | [Defender 偵測歷程記錄](../artifacts/defender-history.md) |
 | `parse-file defender-logs` | `MPLog-*.log`、`MPDetection-*.log` | [Defender 防護記錄檔](../artifacts/defender-logs.md) |
 | `parse-file defender-quarantine` | Defender 隔離資料樹狀結構或項目 | [Defender 隔離資料](../artifacts/defender-quarantine.md) |
-| `parse-file group-policy` | `Registry.pol`, `GPT.ini`, `GptTmpl.inf`, `scripts.ini`, `psscripts.ini`, XML | [群組原則檔案](../artifacts/group-policy.md#files) |
+| `parse-file group-policy` | `Registry.pol`、`GPT.ini`、`GptTmpl.inf`、`scripts.ini`、`psscripts.ini`、XML | [群組原則檔案](../artifacts/group-policy.md#files) |
 | `parse-file iis` | IIS W3C / HTTPERR | [IIS W3C 與 HTTPERR 記錄檔](execution.md#parse-file-iis) |
 | `parse-file jump-lists` | `*.automaticDestinations-ms`、`*.customDestinations-ms` | [Jump Lists](../artifacts/jump-lists.md) |
 | `parse-file lnk` | `*.lnk` | [LNK 捷徑](../artifacts/lnk.md) |
-| `parse-file outlook` | `*.pst`, `*.ost`, `*.msg`, `*.oft` | [Outlook](../artifacts/outlook.md) |
+| `parse-file outlook` | `*.pst`、`*.ost`、`*.msg`、`*.oft` | [Outlook](../artifacts/outlook.md) |
 | `parse-file powershell-history` | `PSReadLine\*_history.txt` | [PowerShell 歷程記錄](../artifacts/powershell-history.md) |
 | `parse-file powershell-transcript` | `PowerShell_transcript.*.txt` | [PowerShell 文字記錄](../artifacts/powershell-transcripts.md) |
 | `parse-file pca` | `PcaAppLaunchDic.txt`、`PcaGeneralDb*.txt` | [程式相容性助理記錄檔](../artifacts/pca.md) |
@@ -78,7 +78,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv
 | `parse-registry auditpol` | `SECURITY` | [稽核原則](../artifacts/auditpol.md) |
 | `parse-registry office` | `NTUSER.DAT` | [Microsoft Office](../artifacts/office.md) |
 | `parse-registry feature-usage` | `NTUSER.DAT` | [FeatureUsage、RecentApps 與工作列釘選項目](../artifacts/featureusage.md) |
-| `parse-registry group-policy` | `SOFTWARE`, `NTUSER.DAT` | [群組原則登錄狀態](../artifacts/group-policy.md#registry) |
+| `parse-registry group-policy` | `SOFTWARE`、`NTUSER.DAT` | [群組原則登錄狀態](../artifacts/group-policy.md#registry) |
 | `parse-registry app-history` | `NTUSER.DAT` | [應用程式歷程](../artifacts/app-history.md) |
 | `parse-registry mru` | `NTUSER.DAT` | [最近使用（MRU）清單](../artifacts/mru.md) |
 | `parse-registry bam` | `SYSTEM`（搭配 `SAM`、`SOFTWARE` 以取得使用者名稱） | [BAM / DAM](../artifacts/bam.md) |

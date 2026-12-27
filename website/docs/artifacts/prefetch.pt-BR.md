@@ -1,6 +1,6 @@
 # Prefetch { #prefetch }
 
-O Juntei preserva registros, metadados e diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
+O Juntei preserva os registros dos artefatos, os metadados e os diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
 
 ## O que é o Prefetch { #what-prefetch-is }
 
@@ -72,7 +72,7 @@ juntei parse-file prefetch -d Prefetch/ -t jsonl \
 | `ExecutableName` | Nome do executável no cabeçalho. Sem distinção entre maiúsculas e minúsculas para a maior parte da caça a ameaças; preserve a grafia original. |
 | `ExecutablePath` | Caminho carregado resolvido pelo Juntei, quando possível. Confirme-o com `Files` e outros artefatos. |
 | `PathValidated` | O caminho selecionado corresponde ao hash de caminho SCCA. Isso valida sua atribuição, não o conteúdo ou a confiabilidade do arquivo. |
-| `PathAmbiguous` | Vários caminhos carregados permanecem possíveis; `ExecutablePath` mantém o nome do cabeçalho. Confira `Files` e outros artefatos. |
+| `PathAmbiguous` | Vários caminhos carregados permanecem possíveis; `ExecutablePath` mantém o nome do cabeçalho. Confira `Files` e corrobore com outros artefatos. |
 | `PrefetchHash` | Hash que o Windows usa no nome do arquivo `.pf`; não é um hash criptográfico do conteúdo do arquivo. |
 | `FormatVersion` | Versão da estrutura do Prefetch; determina os campos disponíveis e a quantidade de carimbos de data/hora. |
 | `RunCount` | Contador cumulativo registrado pelo Windows. Útil para frequência, não para o histórico exato. |
@@ -94,7 +94,7 @@ juntei parse-file prefetch -d Prefetch/ -t jsonl \
 | `RunTime` | Um horário de execução mantido pelo Prefetch. |
 | `ExecutableName`, `ExecutablePath` | Contexto de identidade/caminho do programa. |
 | `PathValidated` | O caminho selecionado corresponde ao hash de caminho SCCA. Isso valida sua atribuição, não o conteúdo ou a confiabilidade do arquivo. |
-| `PathAmbiguous` | Vários caminhos carregados permanecem possíveis; `ExecutablePath` mantém o nome do cabeçalho. Confira `Files` e outros artefatos. |
+| `PathAmbiguous` | Vários caminhos carregados permanecem possíveis; `ExecutablePath` mantém o nome do cabeçalho. Confira `Files` e corrobore com outros artefatos. |
 | `PrefetchHash` | Separa variantes/caminhos que compartilham um nome de executável. |
 | `RunCount` | Contador do arquivo Prefetch; é repetido em cada linha da linha do tempo. |
 | `SourceFile` | `.pf` de origem para validação. |

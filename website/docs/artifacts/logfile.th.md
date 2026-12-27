@@ -220,10 +220,10 @@ jq 'select(any(.RedoFileNames[]?, .UndoFileNames[]?;
 ## รายละเอียดเพิ่มเติม { #further-details }
 
 - [logfile crate ของ ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser/tree/main/logfile): โครงสร้างที่รองรับ ชุดข้อมูลสำหรับตรวจสอบความถูกต้อง และข้อจำกัดที่ทราบ
-- [Sootmark ntfslog](https://github.com/Sootmark/ntfslog): การพัฒนาด้วย Rust ต้นทาง (upstream)
+- [Sootmark ntfslog](https://github.com/Sootmark/ntfslog): พาร์เซอร์ภาษา Rust ต้นทาง (upstream)
 - [เอกสารรูปแบบ NTFS ของ libfsntfs](https://github.com/libyal/libfsntfs/tree/main/documentation): หน้า log, fixup และโครงสร้างเมทาดาทา
-- [dfir_ntfs](https://github.com/msuhanov/dfir_ntfs): งานวิจัยและการพัฒนาการวิเคราะห์ NTFS ที่เป็นอิสระ
+- [dfir_ntfs](https://github.com/msuhanov/dfir_ntfs): งานวิจัยและโค้ดสำหรับพาร์ส NTFS ที่เป็นอิสระ
 - [LogFileParser โดย Joakim Schicht](https://github.com/jschicht/LogFileParser): การวิเคราะห์ transaction log อย่างละเอียด
 - [ntfs-linker โดย Stroz Friedberg](https://github.com/strozfriedberg/ntfs-linker): การเชื่อมโยงแหล่งข้อมูล NTFS เข้าเป็นประวัติของไฟล์
 - [DFIR Artifact Museum](https://github.com/AndrewRathbun/DFIRArtifactMuseum): ตัวอย่าง NTFS จริงของ Windows
-- [Velocidex go-ntfs](https://github.com/Velocidex/go-ntfs): การพัฒนา NTFS และวอลุ่มทดสอบสาธารณะ
+- [Velocidex go-ntfs](https://github.com/Velocidex/go-ntfs): ตัวอ่าน NTFS และวอลุ่มทดสอบสาธารณะ

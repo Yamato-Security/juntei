@@ -165,7 +165,7 @@ CSV هو تنسيق الملف الافتراضي. باستخدام `-t csv` أ�
 | `Tool` | `AnyDesk` أو `TeamViewer` أو `Splashtop` أو `RustDesk` أو `Atera` أو `ScreenConnect`. |
 | `EventType` | `Connection`، `ConnectionRequest`، `ConnectionAccepted`، `SessionRequest`، `SessionStart`، `SessionEnd`، `Participant`، `ParticipantRemoved`، `RemoteID`، `RemoteAddress`، `RemoteInfo`، `LocalID`، `LocalAddress`، `Authentication`، `AuthenticationFailed`، `FileTransfer`، `CommandLine`، `Command`، `CommandOutput`، `WorkingDirectory`، `Setting`، أو `Line` مع `--all-lines`. |
 | `Direction` | `Incoming` أو `Outgoing`، من منظور الجانب الذي كتب السجل، عندما يذكر السجل ذلك. |
-| `RemoteID` | معرّف AnyDesk أو TeamViewer للطرف الآخر. عند تسجيل `RemoteAddress` في AnyDesk يستخدم Juntei المعرّف السابق مباشرة مرة واحدة فقط ضمن العملية وخيط التنفيذ نفسيهما. إذا سُجّل معرّف الليف فيجب أن يتطابق أيضًا. |
+| `RemoteID` | معرّف AnyDesk أو TeamViewer للطرف الآخر. عند تسجيل `RemoteAddress` في AnyDesk يستخدم Juntei المعرّف السابق مباشرة مرة واحدة فقط ضمن العملية وخيط التنفيذ نفسيهما. وإذا سُجّل معرّف الـ fiber فيجب أن يتطابق أيضًا. |
 | `RemoteName` | اسم الطرف الآخر كما قدّمه: اسم حاسوب، أو اسم حساب TeamViewer، أو اسم عرض في Splashtop. وفي ScreenConnect، هو خادم الترحيل. |
 | `RemoteAddress` | عنوان الطرف الآخر ومنفذه، كما كُتبا. |
 | `LocalID` | معرّف AnyDesk أو TeamViewer الخاص بهذا الحاسوب، من الأسطر السابقة في السجل نفسه. |

@@ -66,16 +66,16 @@ juntei auto-parse -d host1.vhdx --vhdx -o parsed -j timeline.jsonl
 With `--image-layout auto`, a volume with `Windows` at its root and no collection markers is treated as a disk for directory-index recovery. Use `--image-layout collection` for a logical collection, especially if it has been flattened to the volume root. This reads only exported indexes. Use `--image-layout disk` to recover native indexes explicitly. Native sources end in `:$INDEX_ALLOCATION:$I30`.
 
 The artifact parsers need filesystem paths. Juntei therefore copies the files they read from the
-reader's NTFS volumes into a private staging workspace, then runs the usual parsers: registry
+image's NTFS volumes into a private staging workspace, then runs the usual parsers: registry
 hives and their transaction logs, NTFS metadata files, databases, prefetch files, shortcuts, jump
-lists, Outlook files, Recycle Bin index files, RDP bitmap caches and Defender quarantine folders. Every other file is an empty placeholder
+lists, Outlook files, PSReadLine history files, Recycle Bin index files, RDP bitmap caches, remote access tool logs, Defender detection history files and Defender quarantine folders. The transaction logs and checkpoint files beside an ESE database are copied with it, so that a dirty database is read with its logs replayed (see [ESE Log Replay](ese-recover.md)). Every other file is an empty placeholder
 with its original modification time, so directories and paths look as they do on the disk.
 persistence-hunter reads a placeholder's content from the image only when it needs it, such as
 an executable that a persistence entry refers to.
 **Allow enough temporary disk space for the copied files**, in addition to the results.
 Reads use bounded buffers; zero-filled regions are written as holes where the host filesystem
 supports them. Original filenames, directory structure, hard links, and file modification times
-are preserved. LNK and Jump List source creation/modification/access times come from a snapshot of the original NTFS metadata, never the temporary files. The workspace is removed on normal completion, including reported parser errors;
+are preserved. PowerShell history source modification times and LNK and Jump List source creation/modification/access times come from a snapshot of the original NTFS metadata, never the temporary files. The workspace is removed on normal completion, including reported parser errors;
 a forced termination can leave temporary files. The source image is opened read-only, and pending
 VHDX log updates are applied in memory only.
 

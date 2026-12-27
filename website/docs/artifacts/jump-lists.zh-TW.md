@@ -1,6 +1,6 @@
 # Jump Lists { #jump-lists }
 
-Juntei 保留鑑識成品記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
+Juntei 會保留跡證記錄、中繼資料及剖析診斷資訊。各剖析器的偵測規則由 Juntei Pro 評估。Persistence Hunter 的現有檢查與原則設定檔仍可使用。
 
 ## 什麼是 Jump Lists { #what-jump-lists-are }
 
@@ -103,4 +103,4 @@ JSON/JSONL 另外保留 DestList 標頭、每個項目的分數／檢查碼／�
 - [ys-jump-lists-parser](https://github.com/Yamato-Security/ys-jump-lists-parser)
 - [JumpList 剖析器測試／參考專案](https://github.com/AbdulRhmanAlfaifi/jumplist_parser)
 
-`TargetItemTypes`: CSV (`|`): `RootFolder|FileEntry|CdBurn`; JSON/JSONL: `["RootFolder", "FileEntry", "CdBurn"]`.
+`TargetItemTypes`：CSV（`|`）：`RootFolder|FileEntry|CdBurn`；JSON/JSONL：`["RootFolder", "FileEntry", "CdBurn"]`。

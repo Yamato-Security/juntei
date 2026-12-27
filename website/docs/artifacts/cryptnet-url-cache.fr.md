@@ -59,13 +59,13 @@ lu s'il contient des sous-dossiers `MetaData` ou `Content`. Kumade collecte par 
   un service ou une tâche planifiée, il écrit dans `systemprofile`. Les services exécutés en tant que
   LocalService ou NetworkService écrivent dans le leur. Juntei place le compte dans `Profile` et le
   package d'un conteneur d'application dans `Package`.
-- **Vérifiez la collecte avant de conclure à une suppression.** Un fichier peut manquer à cause de la collecte, d’une mise en quarantaine ou d’une suppression. `certutil -urlcache <URL> delete` supprime une entrée et `certutil -urlcache * delete` les supprime toutes. Consultez `Problems`. Si plusieurs noms ne diffèrent que par la casse, Juntei associe uniquement les paires exactes et uniques.
+- **Vérifiez la collecte avant de conclure à une suppression.** Un fichier peut manquer à cause d’une collecte incomplète, d’une mise en quarantaine ou d’une suppression. `certutil -urlcache <URL> delete` supprime une entrée et `certutil -urlcache * delete` les supprime toutes. Consultez `Problems`. Si plusieurs noms ne diffèrent que par la casse, Juntei associe uniquement les paires exactes et uniques.
 - **Les heures du serveur décrivent le fichier du serveur.** `LastModified`, l'ETag, `ThisUpdate`,
   `NextUpdate` et `PublishTime` proviennent du serveur ou de l'objet téléchargé. Elles peuvent permettre
   de rapprocher une même charge utile hébergée ailleurs, mais ne traduisent aucune activité sur
   l'ordinateur.
 - **Les heures sont en UTC.** Toutes les heures sont des FILETIME en UTC.
-- **Vérifiez le nom.** `NameMatchesURL` vaut `false` en cas de divergence et reste vide si l’URL est invérifiable. Une divergence seule ne permet pas de déduire l’origine du fichier. Consultez `Problems`.
+- **Vérifiez le nom dans le cache.** `NameMatchesURL` vaut `false` en cas de divergence et reste vide si l’URL est invérifiable. Une divergence seule ne permet pas de déduire l’origine du fichier. Consultez `Problems`.
 
 ## Analyser avec Juntei { #parse-with-juntei }
 
@@ -109,7 +109,7 @@ et `Problems` indique ce qui n'allait pas.
 | `Host` | Le nom d'hôte ou l'adresse de l'URL. |
 | `Profile` | Le compte du cache : le dossier sous `Users` ou `ServiceProfiles`, `SYSTEM` ou `SYSTEM (SysWOW64)`. Vide lorsque le chemin n'en indique aucun. |
 | `Package` | Le package du conteneur d'application, pour un cache situé sous `Packages\<package>\AC`. |
-| `ObjectType` | `None` (aucune information de préchargement, ce qui ne prouve pas l’utilisation de `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` ou `PinRulesCab` (les listes de confiance de Windows Update), ou `Unknown (n)`. |
+| `ObjectType` | `None` (aucune information de préchargement, ce qui, à lui seul, ne permet pas d’identifier `certutil -urlcache`), `Blob`, `CRL`, `OCSP`, `AutoRootCab`, `DisallowedCertCab` ou `PinRulesCab` (les listes de confiance de Windows Update), ou `Unknown (n)`. |
 | `ContentKind` | Ce que révèlent les premiers octets du fichier Content : `PE`, `ELF`, `CAB`, `ZIP`, `7z`, `RAR`, `GZIP`, `OLE`, `PDF`, `PEM`, `ASN.1` (une seule structure DER de la taille du fichier), `Text`, `Data` ou `Empty`. Vide lorsqu'il n'y a pas de fichier Content. |
 | `ContentSize` | Taille enregistrée dans MetaData ou, à défaut, taille du fichier Content si celui-ci est lisible. |
 | `MD5`, `SHA1`, `SHA256` | Les empreintes du fichier Content. |
@@ -143,7 +143,7 @@ cache comme utilisateur. Les heures du serveur restent dans les détails.
 
 1. Lisez, dans le résumé, la liste des téléchargements qui ne sont pas des certificats : exécutables,
    scripts, archives et documents récupérés par URL.
-2. Vérifiez les entrées provenant d’adresses IP ou d’hôtes inconnus, y compris pour SYSTEM et les comptes de service. Si `ObjectType` vaut `None`, comparez le contenu aux journaux de processus pour identifier le programme.
+2. Vérifiez les entrées provenant d’adresses IP ou d’hôtes inconnus, y compris pour SYSTEM et les comptes de service. Si `ObjectType` vaut `None`, examinez le contenu et recoupez-le avec les journaux de processus pour identifier le programme.
 3. Recherchez les empreintes dans le renseignement sur les menaces et sur le disque : la copie
    enregistrée a pu être renommée ou supprimée alors que le cache la conserve encore.
 4. Comparez les heures de dernière synchronisation avec les événements de création de processus

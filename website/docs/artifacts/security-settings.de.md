@@ -137,7 +137,7 @@ Defender-Ausschluss.
 
 ## Untersuchungsstrategie { #investigation-strategy }
 
-1. Führen Sie das Kommando mit Juntei auf jedem Host aus und vergleichen Sie die Hosts miteinander: Eine Einstellung,
+1. Parsen Sie jeden Host und vergleichen Sie die gespeicherten Einstellungen der Hosts: Eine Einstellung,
    die nur ein Host hat, fällt auf.
 2. Prüfen Sie jeden Defender-Ausschluss anhand der auf dem Host und in den Defender-Protokollen gefundenen Werkzeuge
    (Ereignis 5007 zeichnet Konfigurationsänderungen auf).
@@ -157,5 +157,5 @@ Defender-Ausschluss.
 - [Microsoft: about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)
 - [MITRE ATT&CK T1562.001: Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/)
 - [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
-- [Microsoft: NTFS LastAccessTime behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
-- [Microsoft: Defender exclusion risks](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)
+- [Microsoft: Verhalten von NTFS LastAccessTime](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
+- [Microsoft: Risiken von Defender-Ausschlüssen](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)

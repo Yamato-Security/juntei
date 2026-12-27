@@ -79,7 +79,11 @@ Browsers SQLite के `secure_delete` के साथ delete करते ह�
   मिलाकर जाँचें।
 - कोई deleted row न मिलने का अर्थ यह नहीं कि कुछ भी delete नहीं हुआ: शून्य से भरा गया space और checkpoint
   recover करने के लिए कुछ नहीं छोड़ते। Deleted cookies अभी recover नहीं की जातीं।
-- डेटाबेस की सामग्री ब्राउज़र परिवार निर्धारित करती है। संगत प्रोफ़ाइल पथ `Browser` को Chrome या Firefox जैसे उत्पाद तक सीमित करता है; विरोधी पथ परिवार नहीं बदलता। अन्यथा नाम `Chromium-based`, `Firefox-based` या `Safari` है (अनिश्चित होने पर `Unknown`)। `User` और `Profile` पथ से आते हैं और फ़ाइल कॉपी करने पर खो सकते हैं।
+- `Browser` पहले database की सामग्री से तय होता है: उसकी tables बताती हैं कि database Chromium-based है या
+  Firefox-based। फिर उसी परिवार का profile folder browser का नाम बताता है (Chrome, Edge, Firefox …); किसी दूसरे
+  परिवार का folder, जैसे जब साक्ष्य किसी दूसरी profile में copy किया गया हो, इसे नहीं बदलता। Browser folder के
+  बिना label `Chromium-based`, `Firefox-based` या `Safari` होता है; जब न सामग्री से पता चले और न path से, तो
+  यह `Unknown` होता है। `User` और `Profile` केवल path से आते हैं, और files को कहीं और copy करने पर खो जाते हैं।
 - Rollback journals (`-journal`) नहीं पढ़े जाते। Internet Explorer तथा legacy Edge का `WebCacheV01.dat`
   `parse-ese webcache` पढ़ता है: [Internet Explorer और लेगेसी Edge](webcache.md) देखें।
 

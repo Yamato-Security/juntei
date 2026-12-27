@@ -599,7 +599,7 @@ Los servicios de Windows y los componentes extensibles del sistema ofrecen mucha
 
 **ID de comprobación:** `netsh_helper` · **ATT&CK del catálogo:** [T1546.007](https://attack.mitre.org/techniques/T1546/007/)
 
-**Qué comprueba Juntei:** enumera los valores no vacíos bajo la clave de registro de aplicaciones auxiliares `NetSh` del equipo. Las aplicaciones auxiliares pueden ampliar `netsh.exe` con comandos basados en DLL.
+**Qué comprueba Juntei:** enumera los valores no vacíos bajo la clave del Registro de aplicaciones auxiliares `NetSh` del equipo. Las aplicaciones auxiliares pueden ampliar `netsh.exe` con comandos basados en DLL.
 
 **Evidencias examinadas:**
 
@@ -682,7 +682,7 @@ Los servicios de Windows y los componentes extensibles del sistema ofrecen mucha
 
 **ID de comprobación:** `snmp_extension_agent` · **ATT&CK del catálogo:** [T1574](https://attack.mitre.org/techniques/T1574/)
 
-**Qué comprueba Juntei:** enumera los valores bajo la clave de registro `ExtensionAgents` del servicio SNMP. Los valores pueden identificar otra ubicación del Registro en lugar de una ruta directa a una DLL.
+**Qué comprueba Juntei:** enumera los valores bajo la clave del Registro `ExtensionAgents` del servicio SNMP. Los valores pueden identificar otra ubicación del Registro en lugar de una ruta directa a una DLL.
 
 **Evidencias examinadas:**
 

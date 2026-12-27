@@ -61,7 +61,7 @@ juntei parse-registry mru -f NTUSER.DAT --list runmru -t jsonl \
   | jq 'select(.Value | test("powershell|cmd|mshta"; "i"))'
 ```
 
-概要には、リストごとのエントリと、日時が新しいエントリ (入力されたアドレスと、各リストの最新のエントリ) が新しい順に表示されます。
+概要には、リストごとのエントリ数と、日時が最も新しいエントリ (入力されたアドレスと、各リストの最新のエントリ) が新しい順に表示されます。
 
 ## 出力フィールド { #output-fields }
 

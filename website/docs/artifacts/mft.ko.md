@@ -28,7 +28,7 @@ C:\$MFT
 ## 분석 시 주의 사항 { #analyst-cautions }
 
 - 삭제된 레코드는 부분적으로 덮어써졌거나 레코드 번호가 재사용되었을 수 있습니다.
-- `SN`는 같은 엔트리 번호의 세대를 구별합니다. 엔트리와 시퀀스를 **모두** 대조하십시오.
+- `SN`은 같은 엔트리 번호의 세대를 구별합니다. 엔트리와 시퀀스를 **모두** 대조하십시오.
 - `$STANDARD_INFORMATION`(`0x10`)과 `$FILE_NAME`(`0x30`) 타임스탬프는 업데이트 동작이 다릅니다. 어느
   쪽도 조작으로부터 안전하지 않습니다.
 - `SI<FN`, `uSecZeros` 및 `Copied`는 단서일 뿐이며, 자동으로 타임스톰핑(timestomping)이라고 판정하는
@@ -102,7 +102,7 @@ juntei parse-ntfs mft -f '$MFT' -L '\Users\alice\Downloads'
 
 | 필드 | 해석 |
 |---|---|
-| `EntryNum` (Entry Number) | MFT 레코드 번호입니다. 레코드 번호는 재사용되므로 `SN`와 함께 사용하십시오. |
+| `EntryNum` (Entry Number) | MFT 레코드 번호입니다. 레코드 번호는 재사용되므로 `SN`과 함께 사용하십시오. |
 | `SN` (Sequence Number) | NTFS 참조에서 사용하는 세대 카운터입니다. 불일치는 오래되었거나 삭제된 관계를 드러낼 수 있습니다. |
 | `InUse` | 수집 시점의 할당 플래그입니다. `false`는 레코드가 비어 있거나 삭제되었다는 뜻이며, 모든 바이트가 온전하다는 뜻은 아닙니다. |
 | `ParentEntryNum` (ParentEntryNumber), `ParentSN` (Parent Sequence Number) | `$FILE_NAME`의 상위 디렉터리 참조입니다. 두 부분을 모두 검증하십시오. |
@@ -131,7 +131,7 @@ juntei parse-ntfs mft -f '$MFT' -L '\Users\alice\Downloads'
 | `SourceFile` | 입력 `$MFT`로, 여러 호스트나 볼륨을 결합할 때 필수적입니다. |
 | `ResidentDataBase64`, `ResidentDataHex`, `ResidentDataASCII` | `-i` 사용 시: 행의 상주 `$DATA`(파일 또는 대체 데이터 스트림의 데이터) 콘텐츠를 Base64, 바이트(`41-42`), 그리고 출력 가능한 ASCII인 경우 텍스트로 나타냅니다. 데이터가 비상주이거나 `-E`/`-M`으로 필터링된 경우 비어 있습니다. |
 | `ParseErrors` | 이 행에 영향을 주는 손상 또는 지원되지 않는 관계입니다. 필터링 중에 이 열을 절대 버리지 마십시오. |
-| `FromSlack` | `-x` 사용 시: FILE 레코드의 슬랙에서 복구된 이름이면 `True`입니다. 해당 `EntryNum`과 `SN`는 그 이름이 가리키던 파일이며(엔트리 헤더가 덮어써진 경우 비어 있음), 복구된 타임스탬프는 `(FN)` 열에 있고 `InUse`는 `False`입니다. |
+| `FromSlack` | `-x` 사용 시: FILE 레코드의 슬랙에서 복구된 이름이면 `True`입니다. 해당 `EntryNum`과 `SN`은 그 이름이 가리키던 파일이며(엔트리 헤더가 덮어써진 경우 비어 있음), 복구된 타임스탬프는 `(FN)` 열에 있고 `InUse`는 `False`입니다. |
 | `SlackRecord`, `SlackOffset` | `-x` 사용 시: 이름이 들어 있던 슬랙을 가진 FILE 레코드(레코드 내부에 기록된 레코드 번호가 아니라 `$MFT` 내 위치 기준이며, 확장 레코드의 이름이 기본 레코드와 함께 나열되더라도 확장 레코드 자체의 위치)와, `$MFT` 내 이름의 바이트 오프셋입니다. 슬랙 행의 `ParseErrors`는 `fixup values do not match` 같은 해당 레코드의 문제이며, 복구된 바이트가 영향을 받았을 수 있습니다. |
 | `CopyOfEntryInUse` | `-x` 사용 시: 사용 중인 파일이 같은 디렉터리에 여전히 이 이름을 가지고 있습니다(참조가 남아 있는 경우 같은 파일임). 사용 중인 어떤 파일도 가지고 있지 않은 이름이 주목할 만한 대상입니다. 삭제되었거나 이름이 변경되었거나 재사용된 레코드의 이전 점유자입니다. |
 
@@ -157,7 +157,7 @@ CSV에서 저수준 구조가 생략되는 경우 이를 사용하십시오. `-x
 2. 전체 경로, 의심스러운 이중 확장자, ADS, 스테이징 디렉터리 및 알려진 해시/이름을 검색하십시오.
    `-x`를 사용할 때는 사용 중인 어떤 파일도 가지고 있지 않은 슬랙 이름(`CopyOfEntryInUse` `False`)을
    포함하고, `-i -E ps1,bat,vbs,js`를 사용하면 작은 스크립트를 CSV에서 바로 읽을 수 있습니다.
-3. 엔트리/시퀀스와 `USN`를 USN 저널로 피벗하십시오.
+3. 엔트리/시퀀스와 `USN`을 USN 저널로 피벗하십시오.
 4. Prefetch/LNK/Jump List의 MFT 참조를 대상 레코드와 비교하십시오.
 5. 삭제를 Defender 격리 데이터 또는 USN `FILE_DELETE`/이름 변경 활동과 상관 분석하십시오.
 

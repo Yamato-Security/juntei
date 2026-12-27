@@ -221,11 +221,11 @@ juntei parse-file group-policy -f Registry.pol -t jsonl
 
 ## `parse-file iis` { #parse-file-iis }
 
-Cada solicitação no log IIS W3C segue o cabeçalho de campos vigente. A hora é UTC. O caminho e a consulta mantêm sua codificação. Localize a evidência pelo arquivo original e pelo número da linha.
+O Juntei analisa os logs W3C do IIS usando o cabeçalho de campos vigente para cada solicitação. O horário de acesso está em UTC. O caminho e a consulta da solicitação mantêm a codificação registrada. Use o arquivo de origem e o número da linha para encontrar a evidência original.
 
 Use arquivos `.log` do IIS com um cabeçalho `#Fields:` que inclua `cs-uri-stem`. O Juntei ignora as linhas anteriores ao primeiro cabeçalho compatível.
 
-O Juntei também lê os erros do HTTP.sys em `Windows/System32/LogFiles/HTTPERR` quando o cabeçalho `#Fields:` contém `cs-uri` e `s-reason`. Filtre `LogType` por `HTTPERR` e verifique `ErrorReason` e `QueueName`. Um erro pode ocorrer antes que a solicitação chegue ao IIS. Sem o código de status, o resultado é desconhecido. As regras Sigma avaliam cada registro. As correlações do IIS excluem esses erros.
+O Juntei também lê os logs de erros do HTTP.sys cujo cabeçalho `#Fields:` declara `cs-uri` e `s-reason`. Procure-os em `Windows/System32/LogFiles/HTTPERR`. Filtre `LogType` por `HTTPERR` e verifique `ErrorReason` e `QueueName`. O HTTP.sys pode registrar um erro antes de a solicitação chegar ao IIS. Sem o código de status, o resultado não fica estabelecido. As regras Sigma de registro único são executadas nesses erros. As correlações do IIS os excluem.
 
 `LoggedURI` preserva o valor completo de `cs-uri` registrado pelo HTTP.sys. Como o HTTP.sys pode ter decodificado ou truncado o valor, a divisão em `URIStem` e `URIQuery` no primeiro `?` é aproximada.
 
@@ -240,7 +240,7 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-A análise Sigma opcional inclui indicadores de solicitações NemesIIS e IIS2Bleed. Sondagens e tentativas sem sucesso podem gerar alertas. Verifique o status HTTP e os registros do servidor para confirmar a execução. `--sigma-rules` também carrega regras de correlação do Sigma. A correlação de IIS2Bleed incluída alerta quando uma solicitação de nome curto 8.3 é seguida de uma resposta parcial (intervalo de bytes) ao mesmo cliente. O Juntei correlaciona as solicitações por servidor e site. Se o IIS omitir esses campos, agrupe os arquivos de log rotacionados de cada site em um diretório próprio.
+A análise Sigma é opcional. As regras incluídas trazem indicadores de solicitações do NemesIIS e do IIS2Bleed. Um alerta pode identificar uma sondagem ou uma tentativa sem sucesso. Verifique o status HTTP e as evidências do endpoint antes de concluir que um código foi executado. `--sigma-rules` também carrega regras de correlação do Sigma. A correlação de IIS2Bleed incluída alerta quando uma solicitação de nome curto 8.3 é seguida de uma resposta parcial (intervalo de bytes) ao mesmo cliente. O Juntei correlaciona as solicitações por servidor e site. Se o IIS omitir esses campos, agrupe os arquivos de log rotacionados de cada site em um diretório próprio.
 
 As [regras compartilhadas do IIS](https://github.com/Yamato-Security/iis-sigma-rules) procuram no URI decodificado sinais de injeção de SQL, scripts entre sites (XSS), injeção de comandos do sistema operacional, travessia de diretórios e falsificação de solicitações do lado do servidor (SSRF). As seis regras que analisam a carga do URI ignoram respostas `404` comuns. Se a carga corresponder ao padrão, elas também alertam sobre `404.5`, `404.11`, `404.18` e `404.19`, pois o filtro de solicitações do IIS pode ter bloqueado a tentativa. Mantenha `sc-substatus` ao exportar os logs. Os logs W3C padrão omitem o corpo das solicitações POST.
 

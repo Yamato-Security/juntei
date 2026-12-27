@@ -1,6 +1,6 @@
 # Atalhos LNK { #lnk-shortcuts }
 
-O Juntei preserva registros, metadados e diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
+O Juntei preserva os registros dos artefatos, os metadados e os diagnósticos de análise. As regras de detecção específicas dos parsers são avaliadas no Juntei Pro. As verificações e os perfis de política existentes do Persistence Hunter continuam disponíveis.
 
 ## O que são arquivos LNK { #what-lnk-files-are }
 

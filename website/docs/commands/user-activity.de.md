@@ -1,8 +1,8 @@
 # ESE-Befehle { #ese-commands }
 
 `parse-ese` verarbeitet Datenbanken der Extensible Storage Engine. `SRUDB.dat` von SRUM ist eine ESE-Datenbank;
-der optionale SOFTWARE-Hive ergänzt Konto- und WLAN-Namen. Ebenso sind die Datenbanken der Benutzerzugriffsprotokollierung
-von Windows Server (`Current.mdb`, `{GUID}.mdb` und `SystemIdentity.mdb`) ESE-Datenbanken, ebenso wie `WebCacheV01.dat`,
+der optionale SOFTWARE-Hive ergänzt Konto- und WLAN-Namen. Auch die Datenbanken der Benutzerzugriffsprotokollierung
+von Windows Server (`Current.mdb`, `{GUID}.mdb` und `SystemIdentity.mdb`) sind ESE-Datenbanken, ebenso `WebCacheV01.dat`,
 in der Internet Explorer und der alte Edge ihren Verlauf, ihre Downloads, Cookies und ihren Cache speichern, und
 `Windows.edb`, der Windows-Search-Index bis Windows 11 21H2 (den SQLite-Index von 22H2 und neuer liest
 [`parse-sqlite windows-search`](sqlite.md#parse-sqlite-windows-search)).

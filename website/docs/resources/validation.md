@@ -306,7 +306,7 @@ space Juntei removes. TeamViewer 15.50.5's connection lists, from
 plaso's test files, gave plaso's values, and its log gave plaso's 1,013 entries; converted with the
 offset of its `Start:` lines, the log's session matches the incoming connection's start and end.
 The tests also check AnyDesk's connection list against its traces for the same requests. No
-licensed real Atera or ScreenConnect files were found: their tests use files written from the lines
+real Atera or ScreenConnect files that may be published were found: their tests use files written from the lines
 Synacktiv, JPCERT/CC and Trend Micro published (Atera) and from .NET's settings format
 (ScreenConnect).
 

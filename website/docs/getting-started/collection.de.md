@@ -38,15 +38,17 @@ Juntei parst bereits von Windows gesicherte Dateien. Verwenden Sie ein vertrauen
 
 - Sichern Sie Registry-Hives zusammen mit den benachbarten Dateien `.LOG`, `.LOG1` und `.LOG2`. Juntei kann bei „dirty“ Hives
   die Protokolle für Registry-Befehle und ShimCache einspielen.
-- Sichern Sie `SRUDB.dat` von SRUM konsistent. Juntei meldet derzeit eine „dirty“ ESE-Datenbank, spielt aber
-  `SRU*.log` nicht ein; Datensätze, die nur in diesen Protokollen existieren, sind nicht verfügbar.
+- Sichern Sie `SRUDB.dat` von SRUM zusammen mit den Transaktionsprotokollen `SRU*.log` und `SRU.chk` daneben. Ist
+  die Datenbank „dirty“, spielt Juntei die Protokolle im Arbeitsspeicher ein; ohne sie sind Datensätze, die nur in
+  den Protokollen existieren, nicht verfügbar.
 - Sichern Sie `$MFT` nach Möglichkeit zusammen mit `$Extend/$J`. Der USN-Datensatz speichert Dateireferenzen auf das übergeordnete Verzeichnis,
   keinen vollständigen Pfad; die MFT verbessert die Pfadauflösung.
 - Sichern Sie `$LogFile` zeitlich möglichst nah zusammen mit der `$MFT` desselben Volumes. `$LogFile` wird
   schnell überschrieben; bei einer späteren Sicherung können die früheren Redo/Undo-Datensätze vollständig verloren gehen.
 - Sichern Sie SRUM zusammen mit dem passenden `SOFTWARE`-Hive, um Konto- und WLAN-Profilnamen aufzulösen.
 - Sichern Sie das gesamte Verzeichnis `Sum` der Benutzerzugriffsprotokollierung: `SystemIdentity.mdb` benennt die Rollen
-  und die jährlichen `{GUID}.mdb`-Datenbanken. Auch deren Transaktionsprotokolle `Svc*.log` spielt Juntei nicht ein.
+  und die jährlichen `{GUID}.mdb`-Datenbanken. Wie bei SRUM spielt Juntei die Transaktionsprotokolle `Svc*.log` und `Svc.chk` neben einer
+  „dirty“ Datenbank ein.
 - Sichern Sie Browserdatenbanken zusammen mit den `-wal`-Dateien daneben (`places.sqlite-wal`,
   `cookies.sqlite-wal`): Die neuesten Änderungen und die älteren Seitenversionen, aus denen gelöschte Einträge
   wiederhergestellt werden, sind nur dort vorhanden, bis der Browser einen Checkpoint ausführt.
@@ -54,11 +56,11 @@ Juntei parst bereits von Windows gesicherte Dateien. Verwenden Sie ein vertrauen
   neuesten Aktivitäten in der `-wal`-Datei, und unter Windows 11 können alle Tabellen dort stehen, während die
   Datenbankdatei eine leere Seite ist.
 - Sichern Sie den gesamten Ordner `WebCache`: Windows hält `WebCacheV01.dat` geöffnet, solange der Benutzer
-  angemeldet ist, und die neuesten Änderungen stehen nur in den Transaktionsprotokollen `V01*.log`, die Juntei nicht
-  einspielt.
+  angemeldet ist, und die neuesten Änderungen stehen nur in den Transaktionsprotokollen `V01*.log`, die Juntei im
+  Arbeitsspeicher einspielt.
 - Sichern Sie den gesamten Ordner `Applications\Windows` von Windows Search aus einem Abbild, einer
   Volumeschattenkopie oder nach dem Beenden des Dienstes `WSearch`: `Windows.edb` ist geöffnet, solange der Dienst
-  läuft, und die neuesten Änderungen stehen nur in den Transaktionsprotokollen `MSS*.log`, die Juntei nicht einspielt.
+  läuft, und die neuesten Änderungen stehen nur in den Transaktionsprotokollen `MSS*.log`, die Juntei im Arbeitsspeicher einspielt.
   Unter Windows 11 22H2 und neuer stehen die neuesten Änderungen von `Windows.db` und `Windows-gather.db` in ihren
   `-wal`-Dateien, die Juntei liest: Sichern Sie diese ebenfalls.
 - Sichern Sie die OST- und PST-Dateien von Outlook bei geschlossenem Outlook oder aus einem Datenträgerabbild bzw. einer
@@ -67,7 +69,7 @@ Juntei parst bereits von Windows gesicherte Dateien. Verwenden Sie ein vertrauen
 - Sichern Sie den gesamten Defender-Verzeichnisbaum `Quarantine`, damit Entries, ResourceData und Resources einander zugeordnet werden können.
 - Sichern Sie den gesamten NTDS-Ordner eines Domänencontrollers (`ntds.dit`, jede `edb*.log` und `edb.chk`) zu
   einem einzigen Zeitpunkt, zusammen mit SYSVOL vom selben Domänencontroller. Die neuesten Änderungen der Datenbank
-  können nur in den Protokollen stehen, die Juntei durchsucht, aber nicht einspielt: siehe
+  können nur in den Protokollen stehen, die Juntei im Arbeitsspeicher einspielt: siehe
   [Eine „dirty“ Datenbank](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Hinweise zu Live-Systemen { #live-system-cautions }

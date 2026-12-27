@@ -137,7 +137,7 @@ exclusion de Defender.
 
 ## Stratégie d'investigation { #investigation-strategy }
 
-1. Exécutez avec Juntei sur chaque hôte et comparez les hôtes entre eux : un paramètre
+1. Analysez chaque hôte et comparez les paramètres enregistrés de chacun : un paramètre
    présent sur un seul hôte se remarque.
 2. Confrontez chaque exclusion de Defender aux outils trouvés sur l'hôte et dans les journaux de Defender
    (l'événement 5007 enregistre les modifications de configuration).
@@ -157,5 +157,5 @@ exclusion de Defender.
 - [Microsoft : about_Logging_Windows](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows)
 - [MITRE ATT&CK T1562.001 : Impair Defenses: Disable or Modify Tools](https://attack.mitre.org/techniques/T1562/001/)
 - [ys-registry-parser](https://github.com/Yamato-Security/ys-registry-parser)
-- [Microsoft: NTFS LastAccessTime behavior](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
-- [Microsoft: Defender exclusion risks](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)
+- [Microsoft : comportement de LastAccessTime dans NTFS](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/4e3695bd-7574-4f24-a223-b4679c065b63)
+- [Microsoft : risques liés aux exclusions de Defender](https://learn.microsoft.com/en-us/defender-endpoint/defender-endpoint-exclusions-common-mistakes)

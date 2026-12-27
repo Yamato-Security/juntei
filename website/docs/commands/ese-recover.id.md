@@ -29,9 +29,9 @@ Log berada di sebelah basis data dan memakai nama dasar yang sama sepanjang tiga
 | `ntds.dit` | `C:\Windows\NTDS\`, `C:\Windows\Logs\` | `edb` |
 | `Current.mdb`, `{GUID}.mdb`, `SystemIdentity.mdb` | `C:\Windows\System32\LogFiles\Sum\` | `Svc` |
 
-Kumpulkan setiap basis data bersama seluruh foldernya, agar berkas log-nya ikut terkumpul. Jika folder itu juga berisi log basis data lain, Juntei mengenali berkas log basis data ini dari tanda tangan di dalam berkasnya, apa pun namanya, dan mengabaikan berkas lainnya.
+Kumpulkan setiap basis data bersama seluruh foldernya, agar berkas log-nya ikut terkumpul. Jika folder itu juga berisi log basis data lain, Juntei mengenali berkas log basis data ini dari signature di dalam berkasnya, apa pun namanya, dan mengabaikan berkas lainnya.
 
-Untuk membaca berkas basis data tanpa log-nya, gunakan `auto-parse --no-log-replay`. Tabel dan lini masa JSONL kemudian hanya menampilkan isi berkas itu sendiri. Pada `ese-recover`, `-l` menentukan satu-satunya folder tempat mencari log. Salinan hasil pemulihan tidak pernah menggantikan basis data asli atau log-nya, bahkan dengan `-C`.
+Untuk membaca berkas basis data tanpa log-nya, gunakan `auto-parse --no-log-replay`. Tabel dan timeline JSONL kemudian hanya menampilkan isi berkas itu sendiri. Pada `ese-recover`, `-l` menentukan satu-satunya folder tempat mencari log. Salinan hasil pemulihan tidak pernah menggantikan basis data asli atau log-nya, bahkan dengan `-C`.
 
 ### Log domain controller di folder lain { #domain-controller-logs-in-another-folder }
 

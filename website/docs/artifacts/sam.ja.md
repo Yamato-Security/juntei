@@ -73,7 +73,7 @@ juntei parse-registry sam -d evidence/ -t jsonl \
 | `FailedLogonCount`, `LogonCount` | Windows 固有の方法で更新される累積や状態のカウンター。正確なイベント数ではなく、参考情報として使用してください。 |
 | `PasswordHint` | ユーザーが入力した、機密性の高いヒント。パスワードの傾向がわかる場合があるため、適切に取り扱ってください。 |
 | `InternetUserName` | リンクされた Microsoft アカウントの ID (ある場合)。 |
-| `HiddenFromLogonUI` | サインイン画面で非表示になっているかどうか。大きな RID や予想外の独自アカウントは確認してください。無効であることを意味するものではありません。 |
+| `HiddenFromLogonUI` | サインイン画面で非表示になっているかどうか (JSON では `HiddenFromLogonUi`)。大きな RID や予想外の独自アカウントは確認してください。無効であることを意味するものではありません。 |
 | `HomeDirectory`, `HomeDrive`, `ProfilePath`, `LogonScript` | ローカル アカウントの環境とログオンの設定。普通でないスクリプトや UNC パスは、永続化を示している可能性があります。 |
 | `KeyLastWrittenUTC` | RID のアカウント キーの変更日時。キー単位の日時であり、特定のフィールドの変更日時ではありません。 |
 | `NamesKeyLastWrittenUTC` | ユーザー名の対応付けキーの変更日時。アカウントのライフサイクルのおおよその目安として役立ちます。 |

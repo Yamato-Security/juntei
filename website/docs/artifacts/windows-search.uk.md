@@ -33,7 +33,7 @@ C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows.db
 C:\ProgramData\Microsoft\Search\Data\Applications\Windows\Windows-gather.db
 ```
 
-Від Windows 7 до Windows 11 21H2, а також випуски Windows Server тих самих років, зберігають індекс у
+Windows від 7 до 11 21H2, а також випуски Windows Server тих самих років зберігають індекс у
 `Windows.edb`, який читає `parse-ese windows-search`. Windows 11 22H2 і новіші зберігають його в базах
 даних SQLite у тій самій папці, які читає `parse-sqlite windows-search`: `Windows.db` з
 `Windows-gather.db` поруч, кожна зі своїм файлом `-wal`. `Windows-usn.db`, що теж лежить там, не
@@ -156,13 +156,13 @@ SQLite, прочитані разом з їхніми журналами вип�
 | `Store` | `System_Search_Store`: `file`, `mapi` (Outlook), `iehistory`, `csc` (автономні файли) або `winrt` (програми Windows). |
 | `IsFolder`, `IsDeleted` | `System_IsFolder` і `System_IsDeleted`, як збережено. |
 | `DeletedCount` | Лічильник видалень із рядка збирача. |
-| `Size` | `System_Size` у байтах. Порожнє для папок, які містять заповнювач. |
+| `Size` | `System_Size` у байтах. Порожнє для папок: вони містять заповнювач. |
 | `FileAttributes` | `System_FileAttributes` у вигляді числа (16 — каталог, 32 — архівний, 2 — прихований, …). |
 | `FileOwner` | `System_FileOwner` (`DOMAIN\user`) таким, яким його прочитав індексатор. |
 | `DateCreated`, `DateModified`, `DateAccessed` | Часи файлу так, як їх скопіював індексатор (UTC). |
 | `ItemDate` | `System_ItemDate`: власна дата елемента, як-от час надсилання повідомлення або дата зйомки фотографії; для файлу зазвичай його час зміни з точністю до секунди. |
 | `GatherTime` | `System_Search_GatherTime`: коли індексатор прочитав елемент (UTC). |
-| `GatherLastModified` | `LastModified` рядка збирача: час зміни елемента на момент, коли обхідник поставив його в чергу (UTC). Нуль або один такт означає, що час не задано. Значення залишається лише в необроблених даних збирача. |
+| `GatherLastModified` | `LastModified` рядка збирача: час зміни елемента на момент, коли обхідник поставив його в чергу (UTC). Нуль або один такт означає, що час не задано; такі значення залишаються лише в сирих даних збирача. |
 | `Title`, `Author` | `System_Title` і `System_Author`. |
 | `AutoSummary` | `System_Search_AutoSummary`: початок тексту елемента. |
 | `CompName` | `System_ComputerName`: комп'ютер, якому належить індекс. |
@@ -203,7 +203,7 @@ JSON і JSONL мають ті самі поля з типізованими зн
 3. Використовуйте `FileOwner` і `User`, щоб пов'язати файл з обліковим записом, а потім підтвердьте це
    за `$MFT`, журналом USN і `$Secure:$SDS`.
 4. Для електронної пошти (`Store` `mapi`) та історії Internet Explorer (`iehistory`) переходьте до
-   файлів Outlook і WebCache по повні записи.
+   файлів Outlook і WebCache, щоб отримати повні записи.
 5. Порівнюйте індекс між хостами: `CompName` називає комп'ютер, якому належить індекс, а індекс,
    зібраний з образу, називає файли на цьому образі.
 

@@ -50,7 +50,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv --clobber
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## ตัวพิมพ์และพาธ { #case-and-paths }
+## การใส่เครื่องหมายคำพูดครอบพาธ { #case-and-paths }
 
 ใส่เครื่องหมายคำพูดครอบพาธ Windows ที่มีช่องว่าง `$` อักขระพิเศษของ shell หรือแบ็กสแลชตามที่ shell
 ของคุณต้องการ บน shell แบบ Bash เครื่องหมายคำพูดเดี่ยวจะป้องกันไม่ให้ `$MFT` และ `$J` กลายเป็นตัวแปร

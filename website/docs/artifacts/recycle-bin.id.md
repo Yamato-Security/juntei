@@ -87,7 +87,7 @@ apa pun namanya.
 JSON dan JSONL memiliki field yang sama, dengan angka dan boolean yang bertipe, `null` untuk nilai
 yang tidak dimiliki record, dan `Problems` sebagai daftar.
 
-Jika direktori tidak dapat didaftar atau nama konten ambigu, `RecycledFileFound` tidak diketahui (sel CSV kosong atau JSON `null`), dengan penyebab di `Problems`. Output tidak boleh menimpa konten Recycle Bin, termasuk melalui hard link, atau ditulis di dalam folder yang dihapus. Hasil lama dipertahankan jika tidak ada indeks yang dapat dibaca.
+Jika direktori tidak dapat didaftar atau nama konten ambigu, `RecycledFileFound` tidak diketahui (sel CSV kosong atau JSON `null`), dengan penyebab di `Problems`. Keluaran tidak dapat menimpa konten Recycle Bin, termasuk melalui hard link, atau ditulis di dalam folder yang dihapus ke Recycle Bin. Hasil lama dipertahankan jika tidak ada indeks yang dapat dibaca.
 
 ## Penguraian otomatis { #automatic-parsing }
 

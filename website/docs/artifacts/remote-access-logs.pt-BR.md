@@ -185,7 +185,7 @@ motivo. Um arquivo que não é UTF-8 nem UTF-16 válido é lido com os bytes inv
 | `File` | O arquivo ou a pasta de uma transferência, a pasta de trabalho do Atera ou o `SendFilesDirectory` do ScreenConnect, como foi gravado. |
 | `FileAction` | O que aconteceu com ele, como `download start`, `upload finish`, `prepare`, `send`, `write` ou `upload completed`. |
 | `Detail` | O restante do evento: o relay, uma impressão digital, o sistema operacional ou a versão, o motivo do encerramento de uma sessão, o método e o tamanho da transferência, a linha de comando, um comando do Atera ou a saída dele, uma configuração do ScreenConnect. |
-| `Message` | A entrada original com as linhas de continuação. Quando há vários retransmissores do ScreenConnect, `Setting` mantém a entrada XML completa e cada `RemoteAddress` mantém o respectivo mapeamento de host e endereço. |
+| `Message` | A entrada original com as linhas de continuação. Quando há vários relays do ScreenConnect, `Setting` mantém a entrada XML completa e cada `RemoteAddress` mantém o respectivo mapeamento de host e endereço. |
 | `Log` | Qual dos logs da ferramenta: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log` ou `user.config`. |
 | `SourceFile` | O arquivo lido, relativo ao diretório de entrada, ou o nome dele com `-f`. |
 | `Line` | O número da linha no arquivo; no `user.config`, a linha em que a configuração começa. |

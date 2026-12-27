@@ -222,15 +222,15 @@ juntei parse-file group-policy -f Registry.pol -t jsonl
 
 각 요청에 적용되는 필드 헤더로 IIS W3C 로그를 분석합니다. 접근 시각은 UTC이며 경로와 쿼리는 기록된 인코딩을 유지합니다. 원본 파일과 행 번호로 증거를 확인할 수 있습니다.
 
-`#Fields:` 헤더에 `cs-uri-stem`이 포함된 IIS `.log` 파일을 사용하세요. Juntei는 지원되는 첫 번째 헤더 앞의 행을 건너뜁니다.
+`#Fields:` 헤더에 `cs-uri-stem`이 포함된 IIS `.log` 파일을 사용하십시오. Juntei는 지원되는 첫 번째 헤더 앞의 행을 건너뜁니다.
 
-Juntei는 `#Fields:` 헤더에 `cs-uri`와 `s-reason`이 있는 HTTP.sys 오류 로그도 읽습니다. 기본 위치는 `Windows/System32/LogFiles/HTTPERR`입니다. `LogType`을 `HTTPERR`로 필터링한 뒤 `ErrorReason`과 `QueueName`을 확인하세요. 요청이 IIS에 도달하기 전에 오류가 발생할 수 있습니다. 상태 코드가 없으면 결과를 알 수 없습니다. 개별 레코드에 Sigma 규칙을 적용하고 IIS 상관 분석에서는 제외합니다.
+Juntei는 `#Fields:` 헤더에 `cs-uri`와 `s-reason`이 있는 HTTP.sys 오류 로그도 읽습니다. 기본 위치는 `Windows/System32/LogFiles/HTTPERR`입니다. `LogType`을 `HTTPERR`로 필터링한 뒤 `ErrorReason`과 `QueueName`을 확인하십시오. HTTP.sys는 요청이 IIS에 도달하기 전에 오류를 기록할 수 있습니다. 상태 코드가 없으면 결과를 알 수 없습니다. 단일 레코드 Sigma 규칙은 이 오류에도 적용되지만, IIS 상관 분석에서는 제외됩니다.
 
 `LoggedURI`에는 HTTP.sys가 기록한 `cs-uri` 값 전체가 보존됩니다. HTTP.sys가 이미 값을 디코딩하거나 잘랐을 수 있으므로 첫 번째 `?`를 기준으로 구분한 `URIStem`과 `URIQuery`는 추정값입니다.
 
-HTTPERR 레코드가 사용자 지정 상관 분석 규칙에서 참조하는 기본 규칙과 일치하면 스캔당 한 번 억제된 알림 수와 함께 경고가 표시됩니다. 개별 알림을 유지하려면 Sigma의 `correlation` 블록에 `generate: true`를 추가하세요. HTTPERR 레코드는 계속 상관 분석에서 제외됩니다.
+HTTPERR 레코드가 사용자 지정 상관 분석 규칙에서 참조하는 기본 규칙과 일치하면 스캔당 한 번 억제된 알림 수와 함께 경고가 표시됩니다. 개별 알림을 유지하려면 Sigma의 `correlation` 블록에 `generate: true`를 추가하십시오. HTTPERR 레코드는 계속 상관 분석에서 제외됩니다.
 
-IIS2heal 규칙은 의심스러운 사용자 에이전트, 페이로드 조각, 웹 셸로 의심되는 경로를 탐지합니다. 상관 규칙 중 하나는 동일한 클라이언트와 사이트에서 리디렉션 또는 접근 거부 후 30분이 지나기 전에 `200` 응답이 반환된 경우를 찾습니다. 두 경로는 표기가 달라도 정규화하면 같아야 합니다. 두 번째 요청의 `cs-username` 열에 `-`가 기록되어야 하며 열 자체가 없으면 조건을 충족하지 않습니다.
+IIS2heal 규칙은 의심스러운 사용자 에이전트, 페이로드 조각, 웹 셸로 의심되는 경로를 탐지합니다. 상관 규칙 중 하나는 동일한 클라이언트와 사이트에서 리디렉션 또는 접근 거부 후 30분이 지나기 전에 `200` 응답이 반환된 경우를 찾습니다. 두 경로는 표기가 달라야 하지만, 정규화하면 같은 값이 되어야 합니다. 두 번째 요청의 `cs-username` 열에 `-`가 기록되어야 하며 열 자체가 없으면 조건을 충족하지 않습니다.
 
 ```sh
 juntei parse-file iis -d evidence -o iis-results --sigma
@@ -239,13 +239,13 @@ juntei parse-file iis -f u_ex261210.log -o json-results -t jsonl --sigma-rules l
 juntei auto-parse -d evidence -o parsed --sigma
 ```
 
-선택 사항인 Sigma 검사에는 NemesIIS 및 IIS2Bleed 요청 지표가 포함됩니다. 탐색이나 실패한 시도에서도 경보가 발생할 수 있습니다. 코드 실행 여부는 HTTP 상태와 엔드포인트 증거를 대조해 판단하십시오. `--sigma-rules`로 Sigma 상관 규칙도 불러올 수 있습니다. 내장된 IIS2Bleed 상관 규칙은 8.3 짧은 이름 요청 뒤에 같은 클라이언트로 범위 응답이 이어지면 탐지합니다. Juntei는 서버와 사이트가 같은 요청을 연결합니다. IIS에 해당 필드가 없으면 사이트별로 디렉터리를 나누고 같은 사이트의 순환 로그를 한곳에 모으세요.
+선택 사항인 Sigma 검사에는 NemesIIS 및 IIS2Bleed 요청 지표가 포함됩니다. 탐색이나 실패한 시도에서도 경보가 발생할 수 있습니다. 코드 실행 여부는 HTTP 상태와 엔드포인트 증거를 대조해 판단하십시오. `--sigma-rules`로 Sigma 상관 규칙도 불러올 수 있습니다. 내장된 IIS2Bleed 상관 규칙은 8.3 짧은 이름 요청 뒤에 같은 클라이언트로 범위 응답이 이어지면 탐지합니다. Juntei는 서버와 사이트가 같은 요청을 연결합니다. IIS에 해당 필드가 없으면 사이트별로 디렉터리를 나누고 같은 사이트의 순환 로그를 한곳에 모으십시오.
 
-[공통 IIS 규칙](https://github.com/Yamato-Security/iis-sigma-rules)은 디코딩된 URI에서 SQL 삽입, 크로스 사이트 스크립팅, 운영 체제 명령 삽입, 경로 탐색 공격, 서버 측 요청 위조의 흔적을 찾습니다. 페이로드를 검사하는 6개 규칙은 일반적인 `404` 응답을 제외합니다. 하지만 `404.5`, `404.11`, `404.18`, `404.19` 응답은 IIS 요청 필터가 공격 시도를 차단했을 수 있으므로 페이로드가 일치하면 경고합니다. 로그를 내보낼 때 `sc-substatus` 필드를 유지하세요. 표준 W3C 로그에는 POST 요청 본문이 기록되지 않습니다.
+[공통 IIS 규칙](https://github.com/Yamato-Security/iis-sigma-rules)은 디코딩된 URI에서 SQL 삽입, 크로스 사이트 스크립팅, 운영 체제 명령 삽입, 경로 탐색 공격, 서버 측 요청 위조의 흔적을 찾습니다. 페이로드를 검사하는 6개 규칙은 일반적인 `404` 응답을 제외합니다. 하지만 `404.5`, `404.11`, `404.18`, `404.19` 응답은 IIS 요청 필터가 공격 시도를 차단했을 수 있으므로 페이로드가 일치하면 경고합니다. 로그를 내보낼 때 `sc-substatus` 필드를 유지하십시오. 표준 W3C 로그에는 POST 요청 본문이 기록되지 않습니다.
 
-IIS 로그에서 Exchange ProxyShell의 특징적인 라우팅, Exchange 정적 리소스에 대한 비정상적인 POST 요청, SharePoint ToolShell의 흔적, 와일드카드를 이용한 8.3 파일 이름 탐색, F5 iControl Bash 엔드포인트에 대한 POST 요청도 탐지합니다. `cs-uri-query`와 `cs(Referer)` 필드가 있으면 유지하세요.
+IIS 로그에서 Exchange ProxyShell의 특징적인 라우팅, Exchange 정적 리소스에 대한 비정상적인 POST 요청, SharePoint ToolShell의 흔적, 와일드카드를 이용한 8.3 파일 이름 탐색, F5 iControl Bash 엔드포인트에 대한 POST 요청도 탐지합니다. `cs-uri-query`와 `cs(Referer)` 필드가 있으면 유지하십시오.
 
-다른 규칙은 민감한 경로에 대한 요청, 강제 브라우징, 업로드 폴더의 스크립트, 스캐너의 사용자 에이전트를 탐지합니다. `304` 응답에는 파일 내용이 포함되지 않습니다. 스크립트 경로에 대한 `PUT` 성공은 WebDAV의 `MOVE` 또는 `COPY`보다 우선순위가 높습니다. 파일 작업 기록에서 대상 경로를 확인하세요. 암호 추측 규칙은 같은 클라이언트가 동일한 사이트에서 5분 이내에 IIS 로그온에 20회 이상 실패하면 경고합니다.
+다른 규칙은 민감한 경로에 대한 요청, 강제 브라우징, 업로드 폴더의 스크립트, 스캐너의 사용자 에이전트를 탐지합니다. `304` 응답에는 파일 내용이 포함되지 않습니다. 스크립트 경로에 대한 `PUT` 성공은 WebDAV의 `MOVE` 또는 `COPY`보다 우선순위가 높습니다. 파일 작업 기록에서 대상 경로를 확인하십시오. 암호 추측 규칙은 같은 클라이언트가 동일한 사이트에서 5분 이내에 IIS 로그온에 20회 이상 실패하면 경고합니다.
 
 CVE-2026-105519 규칙은 `cs-uri-stem`과 `cs-uri-query`를 결합하여 경로와 쿼리의 경계에서 디렉터리 탐색 패턴을 찾습니다. 서버가 오류를 반환한 시도도 탐지합니다. `200` 응답만으로는 권한 검사를 우회했다고 단정할 수 없습니다.
 
@@ -422,7 +422,7 @@ juntei parse-file powershell-history -d evidence/ -o powershell-history.csv
 juntei parse-file powershell-history -f copied-history.txt -t jsonl
 ```
 
-`-o` 없이 레코드를 stdout으로 쓰려면 `-t`를 지정하세요. 둘 다 없으면 요약을 표시합니다. `json`은 읽기 좋게 정렬된 개별 객체를 쓰고 `jsonl`은 한 줄에 객체 하나를 씁니다. 독립 실행 명령에는 `-Z` 옵션이 없습니다. 인코딩 및 해석은 [PowerShell 기록](../artifacts/powershell-history.md)을 참조하세요.
+`-o` 없이 레코드를 stdout으로 쓰려면 `-t`를 지정하십시오. 둘 다 없으면 요약을 표시합니다. `json`은 읽기 좋게 정렬된 개별 객체를 쓰고 `jsonl`은 한 줄에 객체 하나를 씁니다. 독립 실행 명령에는 `-Z` 옵션이 없습니다. 인코딩 및 해석은 [PowerShell 기록](../artifacts/powershell-history.md)을 참조하십시오.
 
 ## `parse-file powershell-transcript` { #parse-file-powershell-transcript }
 

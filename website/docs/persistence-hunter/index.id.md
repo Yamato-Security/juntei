@@ -746,7 +746,7 @@ Layanan Windows dan komponen sistem yang dapat diperluas menyediakan banyak cara
 |---|---|
 | `HKLM\SYSTEM\<ControlSet>\Services\wuauserv\Parameters` | `ServiceDll` |
 
-**Cara menginvestigasi:** Bandingkan pustaka dengan build Windows dan status servicing terinstal yang sama. Pemeriksaan ini tumpang tindih dengan inventaris ServiceDll generik dan tidak merepresentasikan kompromi kedua yang terpisah.
+**Cara menginvestigasi:** Bandingkan pustaka dengan build Windows dan status servicing terinstal yang sama. Pemeriksaan ini tumpang tindih dengan inventaris ServiceDll generik dan tidak merepresentasikan penyusupan kedua yang terpisah.
 
 ## Scheduled task { #scheduled-tasks }
 

@@ -83,7 +83,7 @@ test dosyaları da plaso'nun PCA ayrıştırıcılarının beklediği değerleri
 
 [ys-ntfs-parser](https://github.com/Yamato-Security/ys-ntfs-parser) içindeki usn crate'i,
 [Sootmark usn](https://github.com/Sootmark/usn) projesinin sürdürülen bir çatalıdır. Altı gerçek
-günlükte Juntei'nin zamanı dikkate alan üst yolları, bağımsız bir ayrıştırıcının yol çözümlediği her
+günlükte Juntei'nin zamanı dikkate alan üst dizin yolları, bağımsız bir ayrıştırıcının yol çözümlediği her
 yerde onunla eşleşti. Juntei ayrıca karşılaştırmanın çözümlenmemiş bıraktığı 4.321 kaydı da çözümledi.
 Oyma bileşeni, 880 MB `$MFT` verisine karşı test edildiğinde hiçbir sahte kayıt üretmedi.
 
@@ -309,7 +309,7 @@ komut satırı, Juntei'nin kaldırdığı sondaki boşluk kadar farklıdır. pla
 TeamViewer 15.50.5 bağlantı listeleri plaso'nun değerlerini, günlüğü ise plaso'nun 1.013 girdisini
 verdi; günlükteki oturum, `Start:` satırlarının ofsetiyle dönüştürüldüğünde gelen bağlantının başlangıcı
 ve bitişiyle eşleşir. Testler ayrıca AnyDesk'in bağlantı listesini aynı istekler için izleme
-günlükleriyle karşılaştırır. Lisansı kullanıma uygun gerçek Atera veya ScreenConnect dosyası
+günlükleriyle karşılaştırır. Yayımlanabilecek gerçek Atera veya ScreenConnect dosyası
 bulunamadı: bunların testleri, Synacktiv, JPCERT/CC ve Trend Micro'nun yayımladığı satırlardan (Atera) ve
 .NET'in ayar biçiminden (ScreenConnect) yazılmış dosyalar kullanır.
 

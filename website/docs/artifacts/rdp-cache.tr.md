@@ -145,6 +145,6 @@ kullanıcı için on binlerce dosya anlamına gelebilir. Disk imajlarından önb
 - [ANSSI — bmc-tools](https://github.com/ANSSI-FR/bmc-tools)
 - [BSI — RdpCacheStitcher](https://github.com/BSI-Bund/RdpCacheStitcher)
 - [Velociraptor — Windows.Forensics.RDPCache](https://github.com/Velocidex/velociraptor/blob/master/artifacts/definitions/Windows/Forensics/RDPCache.yaml)
-- [dissect.target — RDP cache plugin](https://github.com/fox-it/dissect.target/blob/main/dissect/target/plugins/os/windows/rdpcache.py)
+- [dissect.target — RDP önbelleği eklentisi](https://github.com/fox-it/dissect.target/blob/main/dissect/target/plugins/os/windows/rdpcache.py)
 - [Microsoft — MS-RDPBCGR 3.1.9: Interleaved RLE-Based Bitmap Compression](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr/b6a3f5c2-0804-4c10-9d25-a321720fd23e)
-- [FreeRDP — persistent bitmap cache](https://github.com/FreeRDP/FreeRDP/blob/master/libfreerdp/cache/persistent.c)
+- [FreeRDP — kalıcı bitmap önbelleği](https://github.com/FreeRDP/FreeRDP/blob/master/libfreerdp/cache/persistent.c)

@@ -63,7 +63,7 @@ juntei parse-registry services -f SYSTEM --all-control-sets -t jsonl \
 
 ## Campos de salida { #output-fields }
 
-En CSV, `DependOnService`, `DependOnGroup` y `RequiredPrivileges` son matrices JSON en el orden del registro. Una matriz vacía (`[]`) indica que el valor existe y contiene una lista vacía. Una celda en blanco indica que el valor no existe o no se pudo leer. Consulte `Problems` para detectar errores de lectura.
+En CSV, `DependOnService`, `DependOnGroup` y `RequiredPrivileges` son matrices JSON en el orden del Registro. Una matriz vacía (`[]`) indica que el valor existe y contiene una lista vacía. Una celda en blanco indica que el valor no existe o no se pudo leer. Consulte `Problems` para detectar errores de lectura.
 
 | Campo | Interpretación |
 |---|---|

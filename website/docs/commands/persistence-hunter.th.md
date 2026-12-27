@@ -291,7 +291,7 @@ accessibility ขึ้นอยู่กับเมทาดาทาลาย
 
 ## รายละเอียดเพิ่มเติม { #further-details }
 
-- [การใช้งานและโปรไฟล์ของ PyrsistenceSniper](https://github.com/hexastrike/PyrsistenceSniper)
+- [โค้ดและโปรไฟล์ของ PyrsistenceSniper](https://github.com/hexastrike/PyrsistenceSniper)
 - [เทคนิคการคงอยู่ใน MITRE ATT&CK](https://attack.mitre.org/tactics/TA0003/)
 - [Microsoft: Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns)
 - [inventory การเริ่มอัตโนมัติผ่านรีจิสทรี](../artifacts/persistence.md)

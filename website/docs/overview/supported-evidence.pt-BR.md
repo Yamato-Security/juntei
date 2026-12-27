@@ -57,8 +57,8 @@
 | Acesso remoto (lado do usuário) | `parse-registry remote-access` | Computadores que um usuário acessou com Área de Trabalho Remota, PuTTY e WinSCP, chaves de host SSH aceitas, unidades mapeadas e compartilhamentos | Um destino salvo ou digitado não é uma conexão bem-sucedida; as chaves de lista têm um único horário para todos os seus itens |
 | Programas instalados | `parse-registry installed-programs` | Programas instalados (para toda a máquina e por usuário), produtos do Windows Installer, App Paths, distribuições WSL e aplicativos empacotados | A data de instalação é a do instalador; programas desinstalados de forma limpa não deixam entrada |
 | SAM | `parse-registry sam` | Contas locais, flags, RIDs, metadados de logon/senha | Apenas contas locais; os valores de último logon não são um histórico completo de logons |
-| Segredos LSA | `parse-registry lsa-secrets` | Quais segredos a LSA contém (logon automático, contas de serviço, conta de computador) e quando foram definidos; logons de domínio em cache em uso | Apenas nomes e horários, nada é descriptografado; `DefaultPassword` existe mesmo sem logon automático |
-| Política de auditoria | `parse-registry auditpol` | Quais eventos de segurança o sistema estava configurado para registrar e, portanto, quais eventos ausentes não significam nada | A política de quando o hive foi gravado pela última vez; alterações são registradas pelo evento 4719 |
+| Segredos LSA | `parse-registry lsa-secrets` | Quais segredos a LSA contém (logon automático, contas de serviço, conta de computador) e quando foram definidos; logons de domínio em cache em uso | Apenas nomes e horários, nada é descriptografado; `DefaultPassword` pode existir mesmo sem logon automático |
+| Política de auditoria | `parse-registry auditpol` | Quais eventos de segurança o sistema estava configurado para registrar e, portanto, quais eventos não teriam sido registrados de qualquer forma | A política de quando o hive foi gravado pela última vez; alterações são registradas pelo evento 4719 |
 | [Política de Grupo no Active Directory](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | GPOs, vínculos, permissões e escopo em um controlador de domínio | Um vínculo não comprova que o computador aplicou a política. Compare com o Registro e os arquivos de política em cache no computador. |
 | Arquivos de Política de Grupo | `parse-file group-policy` | Políticas locais, modelos em cache, configurações do Registro, modelos de segurança, preferências e scripts cadastrados | O Windows pode manter um vínculo mesmo com o cache incompleto. O cadastro de um script por si só não comprova sua execução. |
 | Estado das políticas no Registro | `parse-registry group-policy` | Vínculos, listas e histórico do computador e do usuário, controladores de domínio e horários de processamento | Um vestígio no Registro sem o arquivo correspondente pode decorrer de coleta incompleta ou atualização do cache. Verifique os eventos de criação de processos no computador antes de afirmar que houve execução. |
@@ -80,12 +80,12 @@ Cada item corresponde a um tipo de arquivo, um artefato do Registro ou um conjun
 
 | Fonte de evidência | Comando do Juntei | Mais útil para | Limitação importante |
 |---|---|---|---|
-| Imagens de disco VHDX | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dos streams NTFS nomeados, `auto-parse` extrai apenas os índices de diretório (`$I30`); fluxos de dados alternativos como `Zone.Identifier` não |
-| Imagens de disco E01 / Ex01 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; Dos streams NTFS nomeados, `auto-parse` extrai apenas os índices de diretório (`$I30`); fluxos de dados alternativos como `Zone.Identifier` não |
+| Imagens de disco VHDX | `mount`, `auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows, arquivos temporários; `mount`: Linux/FUSE. Dos streams NTFS nomeados, o `auto-parse` extrai apenas os índices de diretório (`$I30`); fluxos de dados alternativos como `Zone.Identifier` não são extraídos |
+| Imagens de disco E01 / Ex01 | `mount`, `auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows, arquivos temporários; `mount`: Linux/FUSE. Dos streams NTFS nomeados, o `auto-parse` extrai apenas os índices de diretório (`$I30`); fluxos de dados alternativos como `Zone.Identifier` não são extraídos |
 
 O Juntei aceita um único artefato com `-f` ou pesquisa uma coleta recursivamente com `-d`.
 O modo de diretório foi projetado para layouts comuns de triagem, em que cada host contém caminhos como
 `C/Windows/System32/config/SYSTEM` ou `C/Users/alice/NTUSER.DAT`.
 
-Consulte [Coleta de evidências](../getting-started/collection.md) antes de analisar Registros ou bancos de dados ESE
+Consulte [Coleta de evidências](../getting-started/collection.md) antes de analisar hives do Registro ou bancos de dados ESE
 copiados: os logs de transação relacionados podem ser essenciais para reconstruir o estado que o Windows via.

@@ -48,7 +48,7 @@ juntei parse-file prefetch -d evidence/ -o prefetch.csv --clobber
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## ケースとパス { #case-and-paths }
+## パスを引用符で囲む { #case-and-paths }
 
 スペース、`$`、シェルのメタ文字、バックスラッシュを含む Windows パスは、使用するシェルに合わせて引用符で囲んでください。Bash 系のシェルでは、シングル クォートで囲むと `$MFT` や `$J` が変数として展開されません。
 

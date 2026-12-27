@@ -165,7 +165,7 @@ byte yang tidak valid diganti, dan `Problems` menyebutkannya.
 | `Tool` | `AnyDesk`, `TeamViewer`, `Splashtop`, `RustDesk`, `Atera`, atau `ScreenConnect`. |
 | `EventType` | `Connection`, `ConnectionRequest`, `ConnectionAccepted`, `SessionRequest`, `SessionStart`, `SessionEnd`, `Participant`, `ParticipantRemoved`, `RemoteID`, `RemoteAddress`, `RemoteInfo`, `LocalID`, `LocalAddress`, `Authentication`, `AuthenticationFailed`, `FileTransfer`, `CommandLine`, `Command`, `CommandOutput`, `WorkingDirectory`, `Setting`, atau `Line` dengan `--all-lines`. |
 | `Direction` | `Incoming` atau `Outgoing`, dilihat dari sisi yang menulis log, bila log menyebutkannya. |
-| `RemoteID` | ID AnyDesk atau TeamViewer pihak lain. Untuk `RemoteAddress` AnyDesk, Juntei hanya memakai sekali ID tepat sebelumnya dalam proses dan utas yang sama. Jika fiber tercatat, fiber juga harus sama. |
+| `RemoteID` | ID AnyDesk atau TeamViewer pihak lain. Untuk `RemoteAddress` AnyDesk, Juntei memakai ID sebelumnya hanya satu kali, dalam proses, utas, dan fiber (bila tercatat) yang sama. |
 | `RemoteName` | Nama pihak lain, sebagaimana diberikannya: nama komputer, nama akun TeamViewer, atau nama tampilan Splashtop. Untuk ScreenConnect, host relay. |
 | `RemoteAddress` | Alamat dan port pihak lain, sebagaimana tertulis. |
 | `LocalID` | ID AnyDesk atau TeamViewer komputer ini, dari baris-baris sebelumnya dalam log yang sama. |
@@ -178,7 +178,7 @@ byte yang tidak valid diganti, dan `Problems` menyebutkannya.
 | `File` | Berkas atau folder dari sebuah transfer, folder kerja Atera, atau `SendFilesDirectory` milik ScreenConnect, sebagaimana tertulis. |
 | `FileAction` | Apa yang terjadi padanya, seperti `download start`, `upload finish`, `prepare`, `send`, `write`, atau `upload completed`. |
 | `Detail` | Sisa peristiwa: relay, fingerprint, sistem operasi atau versi, alasan sesi ditutup, metode dan ukuran transfer, baris perintah, perintah Atera atau keluarannya, pengaturan ScreenConnect. |
-| `Message` | Entri asli beserta baris lanjutannya. Jika ada beberapa relai ScreenConnect, `Setting` menyimpan entri XML lengkap dan setiap `RemoteAddress` menyimpan pasangan host dan alamatnya sendiri. |
+| `Message` | Entri asli beserta baris lanjutannya. Jika ada beberapa relay ScreenConnect, `Setting` menyimpan entri XML lengkap dan setiap `RemoteAddress` menyimpan pasangan host dan alamatnya sendiri. |
 | `Log` | Log mana dari alat tersebut: `connection_trace`, `file_transfer_trace`, `trace`, `Connections_incoming`, `Connections`, `Logfile`, `SPLog`, `FTCLog`, `log`, `package log`, atau `user.config`. |
 | `SourceFile` | Berkas yang dibaca, relatif terhadap direktori masukan, atau namanya dengan `-f`. |
 | `Line` | Nomor baris dalam berkas; untuk `user.config`, baris tempat pengaturan itu dimulai. |

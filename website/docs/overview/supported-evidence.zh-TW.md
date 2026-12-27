@@ -50,15 +50,15 @@
 | MuiCache | `parse-registry muicache` | 與使用者 Shell 設定檔相關聯的快取程式路徑、描述與公司 | 沒有個別程式的時間；設定檔不一定是處理程序的帳戶，且中繼資料可被偽造 |
 | UserAssist | `parse-registry user-assist` | 使用者從檔案總管啟動的程式與捷徑，以及執行次數、焦點時間與最後執行時間 | 只計算從檔案總管的啟動；新設定檔會預先植入預設項目 |
 | CryptnetUrlCache | `parse-file cryptnet-url-cache` | CryptoAPI 與 `certutil -urlcache` 下載的 URL，以及最後同步時間、HTTP 回應詳細資料與內容的雜湊 | 每個 URL 只保留最後一次同步；大多數項目是 Windows 本身的憑證檢查 |
-| 網路 | `parse-registry networks` | 加入過的網路及其首次／最後連線時間、閘道 MAC、介面與 DHCP 租約、共用資料夾、連接埠 Proxy、路由 | 設定檔時間為當地時間，並以目前的時區轉換；"Network 2" 之類的名稱會重複出現 |
+| 網路 | `parse-registry networks` | 加入過的網路及其首次／最後連線時間、閘道 MAC、介面與 DHCP 租約、共用資料夾、連接埠 Proxy、路由 | 設定檔時間為當地時間，並以目前的時區轉換；「Network 2」之類的名稱會重複出現 |
 | 安全性設定 | `parse-registry security-settings` | Defender（及其排除項目）、UAC、WDigest／LSA 保護、RDP、防火牆、SMBv1、PowerShell 記錄與 AMSI、事件記錄與證據相關設定，並標示削弱預設值的設定 | 被削弱的設定並非遭入侵的證明；不存在的值（Windows 的預設值）不會被回報 |
 | 應用程式歷程 | `parse-registry app-history` | 使用者執行過的 Sysinternals 工具、壓縮檔與資料夾歷程（WinRAR、7-Zip、WinZip）、OneDrive 帳戶、Adobe 最近使用的檔案、TeamViewer 與 CCleaner 的值 | 大多數清單項目沒有時間；只有每份清單中最近的項目附有時間 |
 | MRU 清單 | `parse-registry mru` | 「執行」對話方塊的命令、在檔案總管輸入的路徑、檔案總管的搜尋、在 Internet Explorer 輸入的網址（附時間）、小畫家與 WordPad 的檔案 | 除了輸入的網址之外，只有每份清單中最近的項目附有時間；輸入過不等於執行過 |
 | 遠端存取（使用者端） | `parse-registry remote-access` | 使用者以遠端桌面、PuTTY 與 WinSCP 連線過的電腦、已接受的 SSH 主機金鑰、對應的磁碟機與共用資料夾 | 儲存或輸入過的目標不等於連線成功；清單機碼的所有項目只共用一個時間 |
 | 已安裝程式 | `parse-registry installed-programs` | 已安裝的程式（全機與個別使用者）、Windows Installer 產品、App Paths、WSL 發行版與封裝應用程式 | 安裝日期由安裝程式寫入；乾淨解除安裝的程式不會留下項目 |
 | SAM | `parse-registry sam` | 本機帳戶、旗標、RID、登入／密碼中繼資料 | 僅限本機帳戶；最後登入值並非完整的登入歷程 |
-| LSA 機密資訊 | `parse-registry lsa-secrets` | LSA 持有哪些機密資訊（自動登入、服務帳戶、電腦帳戶）及其設定時間；使用中的快取網域登入 | 只有名稱與時間，不解密任何內容；即使沒有自動登入，也會存在 `DefaultPassword` |
-| 稽核原則 | `parse-registry auditpol` | 系統被設定為記錄哪些安全性事件，從而得知哪些事件的缺席不具意義 | 這是登錄區最後一次寫入時的原則；變更會由事件 4719 記錄 |
+| LSA 機密資訊 | `parse-registry lsa-secrets` | LSA 持有哪些機密資訊（自動登入、服務帳戶、電腦帳戶）及其設定時間；使用中的快取網域登入 | 只有名稱與時間，不解密任何內容；即使沒有設定自動登入，也可能存在 `DefaultPassword` |
+| 稽核原則 | `parse-registry auditpol` | 系統被設定為記錄哪些安全性事件，因而得知哪些事件本來就不會被記錄 | 這是登錄區最後一次寫入時的原則；變更會由事件 4719 記錄 |
 | [Active Directory 群組原則](../artifacts/group-policy-ad.md) (`ntds.dit`) | `gpo-analysis` | 網域控制站上的 GPO、連結、權限與適用範圍 | 有連結不代表電腦已套用原則。請比對端點的登錄與快取的原則檔案。 |
 | 群組原則檔案 | `parse-file group-policy` | 本機原則、快取範本、登錄設定、安全性範本、喜好設定及指令碼登錄資訊 | 本機快取不完整時，Windows 仍可能保留連結。指令碼已登錄並不能證明它曾執行。 |
 | 群組原則登錄狀態 | `parse-registry group-policy` | 電腦與使用者的原則連結、清單、歷程記錄、網域控制站及處理時間 | 只有登錄痕跡而沒有對應檔案，可能是收集不完整或快取已更新。報告執行前，請先查核該主機的處理程序建立事件。 |
@@ -80,11 +80,11 @@
 
 | 證據來源 | Juntei 命令 | 最適合的用途 | 重要限制 |
 |---|---|---|---|
-| VHDX 磁碟映像檔 | `mount`、`auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; 具名 NTFS 串流中，`auto-parse` 僅擷取目錄索引（`$I30`），不擷取 `Zone.Identifier` 等替代資料串流 |
-| E01 / Ex01 磁碟映像檔 | `mount`、`auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`: Linux/macOS/Windows (TMP); `mount`: Linux/FUSE; 具名 NTFS 串流中，`auto-parse` 僅擷取目錄索引（`$I30`），不擷取 `Zone.Identifier` 等替代資料串流 |
+| VHDX 磁碟映像檔 | `mount`、`auto-parse --vhdx` | NTFS → CSV / JSON / JSONL | `auto-parse`：Linux/macOS/Windows，使用暫存檔；`mount`：Linux/FUSE。在具名 NTFS 串流中，`auto-parse` 僅擷取目錄索引（`$I30`），不擷取 `Zone.Identifier` 等替代資料串流 |
+| E01 / Ex01 磁碟映像檔 | `mount`、`auto-parse --e01` | NTFS → CSV / JSON / JSONL | `auto-parse`：Linux/macOS/Windows，使用暫存檔；`mount`：Linux/FUSE。在具名 NTFS 串流中，`auto-parse` 僅擷取目錄索引（`$I30`），不擷取 `Zone.Identifier` 等替代資料串流 |
 
 Juntei 可以使用 `-f` 接受單一跡證，或使用 `-d` 以遞迴方式搜尋收集資料。
-目錄模式是為常見的分類（triage）配置而設計，其中每台主機都包含
+目錄模式是為常見的分類（triage）收集資料目錄結構而設計，其中每台主機都包含
 `C/Windows/System32/config/SYSTEM` 或 `C/Users/alice/NTUSER.DAT` 之類的路徑。
 
 在分析複製而來的登錄或 ESE 資料庫之前，請先參閱[收集證據](../getting-started/collection.md)：

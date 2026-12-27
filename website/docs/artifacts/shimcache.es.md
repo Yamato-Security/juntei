@@ -1,6 +1,6 @@
 # ShimCache (AppCompatCache) { #shimcache-appcompatcache }
 
-Juntei conserva los registros, los metadatos y los diagnósticos de análisis. Las reglas de detección de cada analizador se evalúan en Juntei Pro. Persistence Hunter conserva sus comprobaciones y perfiles de política existentes.
+Juntei conserva los registros de los artefactos, sus metadatos y los diagnósticos del análisis. Las reglas de detección propias de cada analizador se evalúan en Juntei Pro. Persistence Hunter sigue disponible con sus comprobaciones y perfiles de política existentes.
 
 ## Qué es ShimCache { #what-shimcache-is }
 

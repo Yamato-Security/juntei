@@ -38,16 +38,16 @@ Juntei Windows से पहले ही एकत्र की गई files �
 
 - Registry hives को साथ की `.LOG`, `.LOG1` और `.LOG2` files के साथ संग्रहित करें। Hive dirty होने पर Juntei
   registry commands और ShimCache के लिए logs को replay कर सकता है।
-- SRUM का `SRUDB.dat` सुसंगत रूप से संग्रहित करें। Juntei वर्तमान में dirty ESE database की रिपोर्ट करता है, लेकिन
-  `SRU*.log` को replay नहीं करता; केवल उन logs में मौजूद records उपलब्ध नहीं होते।
+- SRUM का `SRUDB.dat` उसके बगल वाले `SRU*.log` transaction logs और `SRU.chk` के साथ संग्रहित करें। Database dirty
+  होने पर Juntei logs को memory में replay करता है; उनके बिना, केवल logs में मौजूद records उपलब्ध नहीं होते।
 - जहाँ संभव हो, `$MFT` को `$Extend/$J` के साथ संग्रहित करें। USN record parent file references संग्रहीत करता है,
   पूर्ण path नहीं; MFT path resolution को बेहतर बनाता है।
 - `$LogFile` को उसी volume के `$MFT` के साथ, समय में यथासंभव निकट, संग्रहित करें। `$LogFile` तेज़ी से
   wrap होता है; बाद में संग्रह करने पर पहले के redo/undo records पूरी तरह खो सकते हैं।
 - Account और Wi-Fi profile नामों को resolve करने के लिए SRUM को मेल खाने वाले `SOFTWARE` hive के साथ संग्रहित करें।
 - पूरी User Access Logging `Sum` directory संग्रहित करें: `SystemIdentity.mdb` roles के नाम देता है और वार्षिक
-  `{GUID}.mdb` databases को सूचीबद्ध करता है। SRUM की तरह, Juntei UAL के `Svc*.log` transaction logs को replay
-  नहीं करता।
+  `{GUID}.mdb` databases को सूचीबद्ध करता है। SRUM की तरह, dirty database के बगल वाले `Svc*.log` transaction
+  logs और `Svc.chk` को Juntei replay करता है।
 - Browser databases को उनके बगल वाली `-wal` files (`places.sqlite-wal`, `cookies.sqlite-wal`) के साथ
   संग्रहित करें: सबसे नए बदलाव, और वे पुराने page versions जिनसे deleted entries recover की जाती हैं, केवल
   तब तक वहाँ रहते हैं जब तक browser checkpoint नहीं करता।
@@ -55,10 +55,10 @@ Juntei Windows से पहले ही एकत्र की गई files �
   नई activities `-wal` file में रखती है, और Windows 11 पर हर table वहीं हो सकती है जबकि database file एक
   खाली page होती है।
 - पूरा `WebCache` folder संग्रहित करें: उपयोगकर्ता के logged on रहते Windows `WebCacheV01.dat` को खुला
-  रखता है, और उसके सबसे नए बदलाव केवल `V01*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता।
+  रखता है, और उसके सबसे नए बदलाव केवल `V01*.log` transaction logs में होते हैं, जिन्हें Juntei memory में replay करता है।
 - Windows Search का पूरा `Applications\Windows` folder किसी image, volume shadow copy से, या `WSearch`
   service को रोकने के बाद संग्रहित करें: service के चलते रहते `Windows.edb` खुला रहता है, और उसके सबसे नए
-  बदलाव केवल `MSS*.log` transaction logs में होते हैं, जिन्हें Juntei replay नहीं करता। Windows 11 22H2 और
+  बदलाव केवल `MSS*.log` transaction logs में होते हैं, जिन्हें Juntei memory में replay करता है। Windows 11 22H2 और
   बाद में, `Windows.db` और `Windows-gather.db` के सबसे नए बदलाव उनकी `-wal` files में होते हैं, जिन्हें
   Juntei पढ़ता है: उन्हें भी संग्रहित करें।
 - Outlook की OST और PST files को Outlook बंद करके, या disk image या volume shadow copy से संग्रहित
@@ -67,7 +67,7 @@ Juntei Windows से पहले ही एकत्र की गई files �
 - पूरा Defender `Quarantine` tree संग्रहित करें ताकि Entries, ResourceData और Resources का मिलान किया जा सके।
 - किसी domain controller का पूरा NTDS folder (`ntds.dit`, हर `edb*.log` और `edb.chk`) एक ही समय पर,
   उसी domain controller के SYSVOL के साथ संग्रहित करें। Database के सबसे नए बदलाव केवल logs में हो सकते
-  हैं, जिन्हें Juntei खोजता है लेकिन replay नहीं करता:
+  हैं, जिन्हें Juntei memory में replay करता है:
   [Dirty database](../commands/gpo-analysis.md#a-dirty-database) देखें।
 
 ## Live system के लिए सावधानियाँ { #live-system-cautions }

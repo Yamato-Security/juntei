@@ -24,7 +24,7 @@ juntei parse-ese srum -f SRUDB.dat -o srum-tables
 juntei parse-file jump-lists -d evidence/ -o jump-list-tables
 ```
 
-## Diffuser en JSONL { #stream-jsonl }
+## Produire du JSONL en flux { #stream-jsonl }
 
 ```bash
 juntei parse-registry services -d evidence/ -t jsonl \
@@ -50,7 +50,7 @@ Utilisez `-q` pour l'automatisation et `-K` lorsque les codes de couleur du term
 juntei parse-ntfs mft -f '$MFT' -o mft.csv -q -K
 ```
 
-## Casse et chemins { #case-and-paths }
+## Mettre les chemins entre guillemets { #case-and-paths }
 
 Mettez entre guillemets les chemins Windows contenant des espaces, `$`, des métacaractères du shell ou des barres obliques inverses, selon les exigences de votre
 shell. Dans les shells de type Bash, les guillemets simples empêchent `$MFT` et `$J` de devenir des variables :

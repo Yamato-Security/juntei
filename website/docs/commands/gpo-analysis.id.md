@@ -65,7 +65,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 
 ## Masukan { #inputs }
 
-- `-f` membaca satu berkas `ntds.dit` dan mencari log transaksi serta titik pemeriksaannya.
+- `-f` membaca satu berkas `ntds.dit` dan mencari log transaksi serta checkpoint-nya.
 - `-d` membaca setiap `ntds.dit` di bawah direktori tersebut (satu subfolder keluaran per database bila ada
   beberapa), folder GPO di SYSVOL (`Policies\{GUID}`, juga di bawah `SYSVOL_DFSR`), dan setiap komputer yang
   dikumpulkan, yang ditemukan dengan cara yang sama seperti `auto-parse` menemukannya.
@@ -75,7 +75,7 @@ juntei gpo-analysis -f ntds.dit -o gpo --affected-limit 1000
 - `--hosts` menunjuk koleksi komputer. Juntei membaca hive `SOFTWARE` setiap komputer, `NTUSER.DAT` para penggunanya,
   cache Kebijakan Grup-nya, dan kebijakan lokalnya (`System32\GroupPolicy`), dengan log transaksi hive diputar ulang.
 
-`auto-parse` mengikuti jalur SYSVOL yang tercatat di `Netlogon\Parameters\SysVol` meskipun `ntds.dit` dan SYSVOL berada di drive yang berbeda. Pilih folder yang berisi volume pengontrol domain. `gpo-analysis -d` mencantumkan salinan lain di `Files` dan `Settings` serta menjelaskan alasan pengecualian di `Problems`. Untuk membandingkan pasangan tertentu, gunakan `-f` bersama `--sysvol`.
+`auto-parse` mengikuti jalur SYSVOL yang tercatat di `Netlogon\Parameters\SysVol` meskipun `ntds.dit` dan SYSVOL berada di drive yang berbeda. Pilih folder yang berisi volume-volume domain controller tersebut. `gpo-analysis -d` mencantumkan salinan lain di `Files` dan `Settings` serta menjelaskan alasan pengecualian di `Problems`. Untuk membandingkan pasangan tertentu, gunakan `-f` bersama `--sysvol`.
 
 Berkas kebijakan dan status Kebijakan Grup komputer dibaca dengan parser `parse-file group-policy` dan
 `parse-registry group-policy`; lihat
@@ -161,7 +161,7 @@ kosong (hanya tabel Affected yang dapat dihilangkan bila diminta):
 
 ## Database yang dirty { #a-dirty-database }
 
-Perubahan Kebijakan Grup terbaru mungkin hanya ada di log. Juntei memeriksa folder yang ditentukan oleh registri pengontrol domain (`NTDS\Parameters`) terlebih dahulu, lalu folder yang memuat `ntds.dit` (biasanya `Windows\NTDS`). Jika tidak ada konfigurasi registri yang cocok, Juntei juga dapat menggunakan `Windows\Logs` dan memutar ulang log di memori tanpa mengubah bukti. Jika pemutaran ulang tidak aman atau Anda menggunakan `--no-log-replay`, Juntei membaca halaman asli. Pencarian GUID GPO di log tetap berjalan. GUID saja tidak membuktikan bahwa transaksi telah dikomit.
+Perubahan Kebijakan Grup terbaru mungkin hanya ada di log. Juntei memeriksa folder yang ditentukan oleh registri domain controller (`NTDS\Parameters`) terlebih dahulu, lalu folder yang memuat `ntds.dit` (biasanya `Windows\NTDS`). Jika tidak ada konfigurasi registri yang cocok, Juntei juga dapat menggunakan `Windows\Logs`. Juntei memutar ulang log di memori dan tidak mengubah bukti. Jika pemutaran ulang tidak aman atau Anda menggunakan `--no-log-replay`, Juntei membaca halaman asli. Pencarian GUID GPO di log tetap berjalan. GUID saja tidak membuktikan bahwa transaksi telah dikomit.
 
 Untuk mendapatkan salinan yang konsisten, pulihkan salinan seluruh folder di komputer Windows. Jangan pernah
 menjalankan ini pada bukti asli:

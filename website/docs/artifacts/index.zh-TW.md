@@ -9,8 +9,8 @@ Windows 會在檔案系統、登錄、相容性資料庫、使用者介面歷程
 
 | 調查問題 | 從這裡開始 | 佐證來源 |
 |---|---|---|
-| 哪個原則可能將啟動指令碼部署到這部電腦？ | [群組原則登錄狀態](group-policy.md#registry) | [群組原則檔案](group-policy.md#files), [Prefetch](prefetch.md) |
-| 儲存了哪些 PowerShell 命令列？ | [PowerShell 歷程記錄](powershell-history.md) | PowerShell 事件記錄、程序遙測、Prefetch |
+| 哪個原則可能將啟動指令碼部署到這部電腦？ | [群組原則登錄狀態](group-policy.md#registry) | [群組原則檔案](group-policy.md#files)、[Prefetch](prefetch.md) |
+| 儲存了哪些 PowerShell 命令列？ | [PowerShell 歷程記錄](powershell-history.md) | PowerShell 事件記錄、處理程序遙測、Prefetch |
 | PowerShell 工作階段執行了什麼，又顯示了什麼？ | [PowerShell 文字記錄](powershell-transcripts.md) | [PowerShell 歷程記錄](powershell-history.md)、PowerShell 事件記錄、處理程序遙測 |
 | 在 Git Bash、WSL 發行版或 Python 與 Node.js 的提示字元中輸入了什麼？ | [Unix Shell 與 REPL 歷程記錄](shell-history.md) | [PowerShell 歷程記錄](powershell-history.md)、處理程序建立事件、[Prefetch](prefetch.md)、`$MFT` 與 USN Journal |
 | 這個執行檔是否曾經執行？ | [Prefetch](prefetch.md) | [ShimCache](shimcache.md)、[SRUM](srum.md)、事件記錄 |

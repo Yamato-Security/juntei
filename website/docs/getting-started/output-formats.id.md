@@ -67,7 +67,7 @@ Hanya label keluaran yang berubah; nilai bukti dan nama nilai registry mentah me
 | `UserNameSource` | `UserSource` |
 | `Users` | `User` |
 
-Output CSV MFT memakai nama kolom khusus: `File` (Filename), `SN` (Sequence Number), `ParentEntryNum` (ParentEntryNumber), `ParentSN` (Parent Sequence Number), `USN` (Update Sequence Number), `LogfileSN` (Logfile Sequence Number), `SID` (Security ID), `Type` (Name Type), dan `RefCnt` (Reference Count). Nama ini juga berlaku untuk CSV MFT dari `auto-parse`; lihat [kolom output MFT](../artifacts/mft.md#csv-output-fields).
+Keluaran CSV MFT memakai label khusus artefak: `File` (Filename), `SN` (Sequence Number), `ParentEntryNum` (ParentEntryNumber), `ParentSN` (Parent Sequence Number), `USN` (Update Sequence Number), `LogfileSN` (Logfile Sequence Number), `SID` (Security ID), `Type` (Name Type), dan `RefCnt` (Reference Count). Nama ini juga berlaku untuk CSV MFT dari `auto-parse`; lihat [field keluaran MFT](../artifacts/mft.md#csv-output-fields).
 
 Waktu JSON native untuk informasi sistem adalah `CompNameLastWritten` (CSV:
 `CompNameLastWrittenUTC`). `HasADS` adalah indikator Boolean; `Dir` di Prefetch berisi daftar

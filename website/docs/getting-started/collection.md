@@ -38,16 +38,17 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
 
 - Collect registry hives with adjacent `.LOG`, `.LOG1`, and `.LOG2` files. Juntei can replay logs
   for registry commands and ShimCache when the hive is dirty.
-- Collect SRUM's `SRUDB.dat` consistently. Juntei currently reports a dirty ESE database but does
-  not replay `SRU*.log`; records existing only in those logs are unavailable.
+- Collect SRUM's `SRUDB.dat` with the `SRU*.log` transaction logs and `SRU.chk` beside it. When the
+  database is dirty, Juntei replays the logs in memory; without them, records existing only in the
+  logs are unavailable.
 - Collect `$MFT` beside `$Extend/$J` when possible. The USN record stores parent file references,
   not a complete path; the MFT improves path resolution.
 - Collect `$LogFile` with the same volume's `$MFT` as close in time as possible. `$LogFile` wraps
   rapidly; later collection can lose the earlier redo/undo records entirely.
 - Collect SRUM with the matching `SOFTWARE` hive to resolve account and Wi-Fi profile names.
 - Collect the whole User Access Logging `Sum` directory: `SystemIdentity.mdb` gives the role names
-  and lists the yearly `{GUID}.mdb` databases. As with SRUM, Juntei does not replay its `Svc*.log`
-  transaction logs.
+  and lists the yearly `{GUID}.mdb` databases. As with SRUM, Juntei replays the `Svc*.log`
+  transaction logs and `Svc.chk` beside a dirty database.
 - Collect browser databases with the `-wal` files beside them (`places.sqlite-wal`,
   `cookies.sqlite-wal`): the newest changes, and the older page versions deleted entries are
   recovered from, are only there until the browser checkpoints.
@@ -55,11 +56,11 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
   the newest activities in the `-wal` file, and on Windows 11 every table can be there while the
   database file is an empty page.
 - Collect the whole `WebCache` folder: Windows keeps `WebCacheV01.dat` open while the user is
-  logged on, and its newest changes are only in the `V01*.log` transaction logs, which Juntei does
-  not replay.
+  logged on, and its newest changes are only in the `V01*.log` transaction logs, which Juntei
+  replays in memory.
 - Collect Windows Search's whole `Applications\Windows` folder from an image, a volume shadow
   copy, or after stopping the `WSearch` service: `Windows.edb` is open while the service runs, and
-  its newest changes are only in the `MSS*.log` transaction logs, which Juntei does not replay. On
+  its newest changes are only in the `MSS*.log` transaction logs, which Juntei replays in memory. On
   Windows 11 22H2 and later, the newest changes of `Windows.db` and `Windows-gather.db` are in
   their `-wal` files, which Juntei reads: collect them too.
 - Collect Outlook's OST and PST files with Outlook closed, or from a disk image or a volume shadow
@@ -68,7 +69,7 @@ Juntei parses files already collected from Windows. Use a trusted acquisition to
 - Collect the whole Defender `Quarantine` tree so Entries, ResourceData, and Resources can be matched.
 - Collect a domain controller's whole NTDS folder (`ntds.dit`, every `edb*.log` and `edb.chk`) at
   one point in time, with SYSVOL from the same domain controller. The database's newest changes
-  can be only in the logs, which Juntei searches but does not replay: see
+  can be only in the logs, which Juntei replays in memory: see
   [A dirty database](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Live-system cautions

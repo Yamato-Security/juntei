@@ -39,9 +39,9 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
 - Recopile los hives del Registro junto con los archivos `.LOG`, `.LOG1` y `.LOG2` adyacentes.
   Juntei puede reproducir los registros de transacciones para los comandos del Registro y para
   ShimCache cuando el hive está sucio (dirty).
-- Recopile el `SRUDB.dat` de SRUM de forma coherente. Actualmente, Juntei informa de que una base de
-  datos ESE está sucia, pero no reproduce `SRU*.log`; los registros que solo existen en esos
-  archivos de registro no están disponibles.
+- Recopile el `SRUDB.dat` de SRUM junto con los registros de transacciones `SRU*.log` y el `SRU.chk` que están a su
+  lado. Cuando la base de datos está sucia, Juntei reproduce los registros en memoria; sin ellos, los registros que
+  solo existen en esos archivos de registro no están disponibles.
 - Recopile `$MFT` junto con `$Extend/$J` siempre que sea posible. El registro USN almacena
   referencias al archivo principal, no una ruta completa; la MFT mejora la resolución de rutas.
 - Recopile `$LogFile` con la `$MFT` del mismo volumen, lo más próximas en el tiempo que sea
@@ -51,7 +51,7 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
   perfil Wi-Fi.
 - Recopile todo el directorio `Sum` del registro de acceso de usuarios: `SystemIdentity.mdb` proporciona
   los nombres de los roles y enumera las bases de datos anuales `{GUID}.mdb`. Al igual que con SRUM,
-  Juntei no reproduce los registros de transacciones `Svc*.log` de UAL.
+  Juntei reproduce los registros de transacciones `Svc*.log` y el `Svc.chk` que están junto a una base de datos sucia.
 - Recopile las bases de datos de los navegadores con los archivos `-wal` que están junto a ellas
   (`places.sqlite-wal`, `cookies.sqlite-wal`): los cambios más recientes, y las versiones anteriores de las páginas
   de las que se recuperan las entradas eliminadas, solo están ahí hasta que el navegador ejecuta un punto de
@@ -61,10 +61,10 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
   mientras el archivo de la base de datos es una página vacía.
 - Recopile toda la carpeta `WebCache`: Windows mantiene abierto `WebCacheV01.dat` mientras el usuario tiene la
   sesión iniciada, y sus cambios más recientes solo están en los registros de transacciones `V01*.log`, que Juntei
-  no reproduce.
+  reproduce en memoria.
 - Recopile toda la carpeta `Applications\Windows` de Windows Search desde una imagen, una instantánea de volumen
   o tras detener el servicio `WSearch`: `Windows.edb` está abierto mientras el servicio se ejecuta, y sus cambios
-  más recientes solo están en los registros de transacciones `MSS*.log`, que Juntei no reproduce. En Windows 11 22H2
+  más recientes solo están en los registros de transacciones `MSS*.log`, que Juntei reproduce en memoria. En Windows 11 22H2
   y posteriores, los cambios más recientes de `Windows.db` y `Windows-gather.db` están en sus archivos `-wal`, que
   Juntei lee: recopílelos también.
 - Recopile los archivos OST y PST de Outlook con Outlook cerrado, o desde una imagen de disco o una instantánea de
@@ -74,7 +74,7 @@ Juntei analiza archivos ya recopilados de Windows. Use una herramienta de adquis
   Resources.
 - Recopile toda la carpeta NTDS de un controlador de dominio (`ntds.dit`, todos los `edb*.log` y `edb.chk`) en un
   mismo momento, junto con SYSVOL del mismo controlador de dominio. Los cambios más recientes de la base de datos
-  pueden estar solo en los registros, que Juntei examina pero no reproduce: consulte
+  pueden estar solo en los registros, que Juntei reproduce en memoria: consulte
   [Una base de datos sucia](../commands/gpo-analysis.md#a-dirty-database).
 
 ## Precauciones en sistemas en vivo { #live-system-cautions }

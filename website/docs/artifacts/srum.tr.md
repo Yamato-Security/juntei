@@ -27,7 +27,7 @@ SRUM, Windows 8 ve sonraki sürümlerde bulunur. `SRUDB.dat` dosyasını tutarl�
 anlık görüntüden veya bir adli bilişim toplayıcısıyla kopyalayın. Ayrıca `SOFTWARE` kovanını ve `sru`
 dizinindeki ESE işlem/günlük dosyalarını da toplayın.
 
-Eşleşen SOFTWARE kovanı ESE veritabanından ayrıdır: kovan dirty durumundaysa Juntei, yanındaki Registry işlem günlüklerini (`SOFTWARE.LOG`, `.LOG1`, `.LOG2`) bellekte otomatik olarak yeniden oynatır. Bu dosyaları da toplayın. Kurtarma ayrıntıları ve uyarılar gösterilir; günlükler yoksa hesap veya Wi-Fi adları eksik ya da eski olabilir.
+Eşleşen SOFTWARE kovanı ESE veritabanından ayrıdır: kovan kirliyse Juntei, yanındaki kayıt defteri işlem günlüklerini (`SOFTWARE.LOG`, `.LOG1`, `.LOG2`) bellekte otomatik olarak yeniden oynatır. Bu dosyaları da toplayın. Kurtarma ayrıntıları ve uyarılar gösterilir; günlükler yoksa hesap veya Wi-Fi adları eksik ya da eski olabilir.
 
 !!! warning "Kirli veritabanları"
     Çalışan bir sistemden kopyalanan `SRUDB.dat` dosyası genellikle kirlidir: en yeni değişiklikleri yalnızca

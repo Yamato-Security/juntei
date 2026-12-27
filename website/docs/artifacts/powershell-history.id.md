@@ -37,7 +37,7 @@ CSV adalah format berkas bawaan. Dengan `-t csv`, `-t json`, atau `-t jsonl` tan
 
 - Penanda urutan byte UTF-8, UTF-16LE, atau UTF-16BE menentukan encoding dan dihapus dari awal berkas. Tanpa BOM, masukan selalu diperlakukan sebagai UTF-8. UTF-16 tanpa BOM tidak ditebak; karakter NUL dipertahankan dan dilaporkan sebagai kemungkinan kerusakan encoding.
 - Urutan UTF-8 yang tidak valid dan surrogate UTF-16 tanpa pasangan menjadi U+FFFD, dengan kerusakan dilaporkan dalam `Problems`. Byte UTF-16 sisa di akhir dan kesalahan baca juga dilaporkan; baris yang dapat dibaca tetap disimpan. Periksa `Problems` dan log parser sebelum mengandalkan kelengkapannya.
-- Berkas diproses secara streaming. Maksimal 1,048,576 byte masukan dipertahankan per baris fisik, tidak termasuk BOM dan pemisah LF (CR sebelum LF dihitung dalam batas). Baris yang lebih panjang dipotong pada batas karakter utuh; byte sisanya tetap dibaca dan `Problems` melaporkan jumlah byte yang dihilangkan. Batas berlaku untuk byte masukan yang dikodekan, bukan jumlah karakter.
+- Berkas diproses secara streaming. Maksimal 1.048.576 byte masukan dipertahankan per baris fisik, tidak termasuk BOM dan pemisah LF (CR sebelum LF dihitung dalam batas). Baris yang lebih panjang dipotong pada batas karakter utuh; byte sisanya tetap dibaca dan `Problems` melaporkan jumlah byte yang dihilangkan. Batas berlaku untuk byte masukan yang dikodekan, bukan jumlah karakter.
 - Akhir baris LF dan CRLF dihapus, begitu pula CR terakhir pada baris tanpa terminator. Spasi dan tab lain dipertahankan. Baris kosong tidak menghasilkan rekaman, tetapi tetap dihitung dalam nomor baris dan mengakhiri rantai kelanjutan; baris yang hanya berisi whitespace tetap menjadi rekaman. Kesalahan baca dapat menghasilkan baris diagnostik kosong untuk menandai titik berhentinya pembacaan.
 - Baris tetap terpisah, dengan backtick dan indentasi dipertahankan. `EntryStartLine` menunjuk ke baris pertama dalam rantai berurutan yang baris-baris sebelumnya berakhir dengan backtick. Sintaks shell tidak ditafsirkan dan perintah tidak direkonstruksi. Pemotongan dapat memengaruhi atribusi kelanjutan; periksa `Problems` sebelum mengelompokkan baris tersebut.
 
@@ -69,7 +69,7 @@ JSON dan JSONL memiliki kolom yang sama, dengan angka yang bertipe, `null` untuk
 1. Baca riwayat setiap profil, termasuk `Windows\System32\config\systemprofile` dan profil-profil di bawah `Windows\ServiceProfiles`, yang menyimpan perintah yang diketik di shell yang berjalan sebagai akun-akun tersebut.
 2. Baca entri multibaris secara bersamaan, dan cari unduhan, perintah yang dienkode, perubahan pengaturan keamanan, perintah akun dan kredensial, serta koneksi jarak jauh.
 3. Cocokkan dengan log peristiwa PowerShell (pencatatan script block, peristiwa 4104), peristiwa pembuatan proses, dan berkas Prefetch milik `powershell.exe` dan `pwsh.exe`.
-4. Bandingkan `FileLastWriteTime` dengan waktu `$MFT` dan USN Journal milik berkas riwayat, serta dengan logon, untuk mempersempit kapan baris-baris terakhir ditambahkan.
+4. Bandingkan `FileLastWriteTime` dengan waktu `$MFT` dan Jurnal USN milik berkas riwayat, serta dengan logon, untuk mempersempit kapan baris-baris terakhir ditambahkan.
 
 ## Detail lebih lanjut { #further-details }
 
